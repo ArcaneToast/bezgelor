@@ -28,6 +28,28 @@ defmodule BezgelorWorld.Quest.ObjectiveHandler do
   | 10   | 52    | Loot item from creature |
   | 24   | 39    | Escort to location |
   | 18   | 35    | Defend location |
+  | 15   | 26    | Discover point of interest |
+  | 9    | 18    | Complete dungeon event |
+  | 20   | 11    | Activate datacube/lore |
+  | 21   | 10    | Scan creature |
+  | 35   | 10    | Complete challenge |
+  | 44   | 7     | Earn achievement |
+  | 36   | 6     | Reach reputation level |
+  | 28   | 5     | Win PvP match |
+  | 37   | 4     | Reach character level |
+  | 13   | 3     | Craft item |
+  | 19   | 2     | Complete path mission |
+  | 29   | 2     | Capture objective point |
+  | 39   | 2     | Housing interaction |
+  | 40   | 2     | Mount related |
+  | 41   | 2     | Costume/appearance |
+  | 42   | 2     | Earn title |
+  | 47   | 2     | Social interaction |
+  | 48   | 2     | Guild related |
+  | 6    | ?     | Deliver item to NPC |
+  | 7    | ?     | Equip specific item |
+  | 27   | 1     | Special scripted |
+  | 46   | 1     | Earn/spend currency |
 
   ## Usage
 
@@ -39,35 +61,84 @@ defmodule BezgelorWorld.Quest.ObjectiveHandler do
   """
 
   alias BezgelorData.Store
-  alias BezgelorDb.Quests
-  alias BezgelorWorld.Handler.QuestHandler
 
   require Logger
 
-  # Objective type constants
-  @type_kill_creature 2
-  @type_collect_item 3
-  @type_talk_to_npc 4
-  @type_enter_location 5
-  @type_use_item 8
-  @type_escort_npc 14
-  @type_interact_object 12
-  @type_timed_event 16
-  @type_use_ability 17
-  @type_defend_location 18
-  @type_kill_creature_type 22
-  @type_kill_elite 23
-  @type_escort_to_location 24
-  @type_explore 25
-  @type_complete_event 31
-  @type_achieve_condition 32
-  @type_gather_resource 33
-  @type_generic 38
-  @type_loot_item 10
-  @type_objective_sequence 11
+  # ============================================================================
+  # Objective Type Constants (all 40 types from quest_objectives data)
+  # ============================================================================
+
+  # Combat objectives
+  @type_kill_creature 2        # 598 objectives - Kill specific creature
+  @type_kill_creature_type 22  # 511 objectives - Kill creatures of type/tier
+  @type_kill_elite 23          # 96 objectives - Kill elite creature
+
+  # Item objectives
+  @type_collect_item 3         # 350 objectives - Collect/loot item
+  @type_loot_item 10           # 52 objectives - Loot item from creature
+  @type_use_item 8             # 498 objectives - Use an item
+  @type_deliver_item 6         # Deliver item to NPC
+  @type_equip_item 7           # Equip specific item
+  @type_craft_item 13          # 3 objectives - Craft item
+
+  # Interaction objectives
+  @type_talk_to_npc 4          # 327 objectives - Talk to NPC
+  @type_interact_object 12     # 1187 objectives - Interact with object
+  @type_activate_datacube 20   # 11 objectives - Activate datacube/lore
+  @type_scan_creature 21       # 10 objectives - Scan creature
+
+  # Location objectives
+  @type_enter_location 5       # 1556 objectives - Enter location/zone
+  @type_explore 25             # 152 objectives - Explore location
+  @type_discover_poi 15        # 26 objectives - Discover point of interest
+
+  # Escort/defense objectives
+  @type_escort_npc 14          # 426 objectives - Escort/protect NPC
+  @type_defend_location 18     # 35 objectives - Defend location
+  @type_escort_to_location 24  # 39 objectives - Escort NPC to location
+
+  # Ability objectives
+  @type_use_ability 17         # 199 objectives - Use spell/ability
+
+  # Resource objectives
+  @type_gather_resource 33     # 215 objectives - Gather resource node
+
+  # Event/sequence objectives
+  @type_complete_event 31      # 260 objectives - Complete public event
+  @type_achieve_condition 32   # 709 objectives - Achieve condition/state
+  @type_objective_sequence 11  # 128 objectives - Complete objective sequence
+  @type_complete_dungeon 9     # 18 objectives - Complete dungeon event
+  @type_timed_event 16         # 55 objectives - Complete timed event
+
+  # Path objectives
+  @type_path_mission 19        # 2 objectives - Complete path mission
+
+  # PvP/competitive objectives
+  @type_win_pvp 28             # 5 objectives - Win PvP match/battleground
+  @type_capture_point 29       # 2 objectives - Capture objective point
+  @type_challenge 35           # 10 objectives - Complete challenge
+
+  # Specialized objectives
+  @type_reputation 36          # 6 objectives - Reach reputation level
+  @type_level_requirement 37   # 4 objectives - Reach character level
+  @type_housing 39             # 2 objectives - Housing interaction
+  @type_mount 40               # 2 objectives - Mount related
+  @type_costume 41             # 2 objectives - Costume/appearance
+  @type_title 42               # 2 objectives - Earn title
+  @type_achievement 44         # 7 objectives - Earn achievement
+  @type_currency 46            # 1 objective - Earn/spend currency
+  @type_social 47              # 2 objectives - Social interaction
+  @type_guild 48               # 2 objectives - Guild related
+
+  # Generic/script-triggered (most common - fallback for many types)
+  @type_generic 38             # 2520 objectives - Script-triggered
+  @type_special 27             # 1 objective - Special scripted
 
   @doc """
   Process a game event and update relevant quest objectives.
+
+  Sends the event to the Connection process for session-based tracking.
+  The Connection will delegate to SessionQuestManager.
 
   Events:
   - `:kill` - Creature killed, data: %{creature_id: id}
@@ -78,36 +149,41 @@ defmodule BezgelorWorld.Quest.ObjectiveHandler do
   - `:use_item` - Used an item, data: %{item_id: id}
   - `:use_ability` - Used an ability, data: %{spell_id: id}
   - `:gather` - Gathered a resource, data: %{node_id: id, resource_type: type}
+  - `:deliver_item` - Item delivered to NPC, data: %{item_id: id, npc_id: id}
+  - `:equip_item` - Item equipped, data: %{item_id: id}
+  - `:craft` - Item crafted, data: %{item_id: id}
+  - `:datacube` - Datacube/lore activated, data: %{datacube_id: id}
+  - `:scan` - Creature scanned, data: %{creature_id: id}
+  - `:discover_poi` - Point of interest discovered, data: %{poi_id: id}
+  - `:escort_complete` - Escort completed, data: %{escort_id: id}
+  - `:defend_complete` - Defense completed, data: %{location_id: id}
+  - `:dungeon_complete` - Dungeon event completed, data: %{dungeon_id: id}
+  - `:sequence_step` - Objective sequence step, data: %{sequence_id: id}
+  - `:timed_complete` - Timed event completed, data: %{timer_id: id}
+  - `:path_complete` - Path mission completed, data: %{mission_id: id}
+  - `:pvp_win` - PvP victory, data: %{battleground_id: id}
+  - `:capture` - Capture point taken, data: %{point_id: id}
+  - `:challenge_complete` - Challenge completed, data: %{challenge_id: id}
+  - `:complete_event` - Public event completed, data: %{event_id: id}
+  - `:condition_met` - Condition achieved, data: %{condition_id: id}
+  - `:reputation_gain` - Reputation earned, data: %{faction_id: id, level: n}
+  - `:level_up` - Character leveled up, data: %{level: n}
+  - `:housing` - Housing interaction, data: %{housing_id: id}
+  - `:mount` - Mount used, data: %{mount_id: id}
+  - `:costume` - Costume changed, data: %{costume_id: id}
+  - `:title` - Title earned, data: %{title_id: id}
+  - `:achievement` - Achievement earned, data: %{achievement_id: id}
+  - `:currency` - Currency transaction, data: %{currency_id: id, amount: n}
+  - `:social` - Social interaction, data: %{social_type: type}
+  - `:guild` - Guild activity, data: %{guild_action: action}
+  - `:special` - Special scripted event, data: %{special_id: id}
   """
   @spec process_event(atom(), pid(), non_neg_integer(), map()) :: :ok
-  def process_event(event_type, connection_pid, character_id, event_data) do
-    # Get all active quests for character
-    quests = Quests.get_active_quests(character_id)
-
-    Enum.each(quests, fn quest ->
-      process_quest_objectives(event_type, connection_pid, character_id, quest, event_data)
-    end)
-
+  def process_event(event_type, connection_pid, _character_id, event_data) do
+    # Send game event to the connection process for session-based tracking
+    # Connection.handle_info will delegate to SessionQuestManager
+    send(connection_pid, {:game_event, event_type, event_data})
     :ok
-  end
-
-  # Process objectives for a single quest
-  defp process_quest_objectives(event_type, connection_pid, character_id, quest, event_data) do
-    objectives = get_in(quest.progress, ["objectives"]) || []
-
-    Enum.each(objectives, fn obj ->
-      obj_type = obj["type"]
-      obj_data = obj["data"]
-      current = obj["current"] || 0
-      target = obj["target"] || 1
-      index = obj["index"]
-
-      if current < target and matches_event?(event_type, obj_type, obj_data, event_data) do
-        # Increment the objective
-        QuestHandler.increment_objective(connection_pid, character_id, quest.quest_id, index)
-        Logger.debug("Quest #{quest.quest_id} objective #{index} incremented for #{event_type}")
-      end
-    end)
   end
 
   # Check if an event matches an objective type
@@ -209,22 +285,6 @@ defmodule BezgelorWorld.Quest.ObjectiveHandler do
     end
   end
 
-  defp matches_event?(:defend, obj_type, obj_data, %{location_id: location_id}) do
-    case obj_type do
-      @type_defend_location -> obj_data == location_id
-      @type_generic -> obj_data == location_id
-      _ -> false
-    end
-  end
-
-  defp matches_event?(:escort_complete, obj_type, obj_data, %{npc_id: npc_id}) do
-    case obj_type do
-      @type_escort_npc -> obj_data == npc_id
-      @type_generic -> obj_data == npc_id
-      _ -> false
-    end
-  end
-
   defp matches_event?(:condition_met, obj_type, obj_data, %{condition_id: condition_id}) do
     case obj_type do
       @type_achieve_condition -> obj_data == condition_id
@@ -233,6 +293,89 @@ defmodule BezgelorWorld.Quest.ObjectiveHandler do
     end
   end
 
+  # Item delivery to NPC
+  defp matches_event?(:deliver_item, obj_type, obj_data, %{item_id: item_id, npc_id: npc_id}) do
+    case obj_type do
+      @type_deliver_item -> obj_data == item_id or obj_data == npc_id
+      @type_generic -> obj_data == item_id
+      _ -> false
+    end
+  end
+
+  # Equipment changes
+  defp matches_event?(:equip_item, obj_type, obj_data, %{item_id: item_id}) do
+    case obj_type do
+      @type_equip_item -> obj_data == item_id
+      @type_generic -> obj_data == item_id
+      _ -> false
+    end
+  end
+
+  # Crafting
+  defp matches_event?(:craft, obj_type, obj_data, %{item_id: item_id}) do
+    case obj_type do
+      @type_craft_item -> obj_data == item_id
+      @type_generic -> obj_data == item_id
+      _ -> false
+    end
+  end
+
+  # Datacube/lore activation
+  defp matches_event?(:datacube, obj_type, obj_data, %{datacube_id: datacube_id}) do
+    case obj_type do
+      @type_activate_datacube -> obj_data == datacube_id
+      @type_generic -> obj_data == datacube_id
+      _ -> false
+    end
+  end
+
+  # Creature scanning
+  defp matches_event?(:scan, obj_type, obj_data, %{creature_id: creature_id}) do
+    case obj_type do
+      @type_scan_creature -> obj_data == creature_id
+      @type_generic -> obj_data == creature_id
+      _ -> false
+    end
+  end
+
+  # Point of interest discovery
+  defp matches_event?(:discover_poi, obj_type, obj_data, %{poi_id: poi_id}) do
+    case obj_type do
+      @type_discover_poi -> obj_data == poi_id
+      @type_generic -> obj_data == poi_id
+      _ -> false
+    end
+  end
+
+  # Escort NPC completion
+  defp matches_event?(:escort_complete, obj_type, obj_data, %{escort_id: escort_id}) do
+    case obj_type do
+      @type_escort_npc -> obj_data == escort_id
+      @type_escort_to_location -> obj_data == escort_id
+      @type_generic -> obj_data == escort_id
+      _ -> false
+    end
+  end
+
+  # Defense objective completion
+  defp matches_event?(:defend_complete, obj_type, obj_data, %{location_id: location_id}) do
+    case obj_type do
+      @type_defend_location -> obj_data == location_id
+      @type_generic -> obj_data == location_id
+      _ -> false
+    end
+  end
+
+  # Dungeon event completion
+  defp matches_event?(:dungeon_complete, obj_type, obj_data, %{dungeon_id: dungeon_id}) do
+    case obj_type do
+      @type_complete_dungeon -> obj_data == dungeon_id
+      @type_generic -> obj_data == dungeon_id
+      _ -> false
+    end
+  end
+
+  # Objective sequence step
   defp matches_event?(:sequence_step, obj_type, obj_data, %{sequence_id: sequence_id}) do
     case obj_type do
       @type_objective_sequence -> obj_data == sequence_id
@@ -241,10 +384,146 @@ defmodule BezgelorWorld.Quest.ObjectiveHandler do
     end
   end
 
-  defp matches_event?(:timer_complete, obj_type, obj_data, %{timer_id: timer_id}) do
+  # Timed event completion
+  defp matches_event?(:timed_complete, obj_type, obj_data, %{timer_id: timer_id}) do
     case obj_type do
       @type_timed_event -> obj_data == timer_id
       @type_generic -> obj_data == timer_id
+      _ -> false
+    end
+  end
+
+  # Path mission completion
+  defp matches_event?(:path_complete, obj_type, obj_data, %{mission_id: mission_id}) do
+    case obj_type do
+      @type_path_mission -> obj_data == mission_id
+      @type_generic -> obj_data == mission_id
+      _ -> false
+    end
+  end
+
+  # PvP victory
+  defp matches_event?(:pvp_win, obj_type, obj_data, %{battleground_id: battleground_id}) do
+    case obj_type do
+      @type_win_pvp -> obj_data == 0 or obj_data == battleground_id
+      @type_generic -> obj_data == battleground_id
+      _ -> false
+    end
+  end
+
+  # Capture point
+  defp matches_event?(:capture, obj_type, obj_data, %{point_id: point_id}) do
+    case obj_type do
+      @type_capture_point -> obj_data == point_id
+      @type_generic -> obj_data == point_id
+      _ -> false
+    end
+  end
+
+  # Challenge completion
+  defp matches_event?(:challenge_complete, obj_type, obj_data, %{challenge_id: challenge_id}) do
+    case obj_type do
+      @type_challenge -> obj_data == challenge_id
+      @type_generic -> obj_data == challenge_id
+      _ -> false
+    end
+  end
+
+  # Reputation gain
+  defp matches_event?(:reputation_gain, obj_type, obj_data, %{faction_id: faction_id, level: level}) do
+    case obj_type do
+      @type_reputation -> obj_data == faction_id and level >= 0
+      @type_generic -> obj_data == faction_id
+      _ -> false
+    end
+  end
+
+  # Level up
+  defp matches_event?(:level_up, obj_type, obj_data, %{level: level}) do
+    case obj_type do
+      @type_level_requirement -> level >= obj_data
+      @type_generic -> level >= obj_data
+      _ -> false
+    end
+  end
+
+  # Housing interaction
+  defp matches_event?(:housing, obj_type, obj_data, %{housing_id: housing_id}) do
+    case obj_type do
+      @type_housing -> obj_data == housing_id or obj_data == 0
+      @type_generic -> obj_data == housing_id
+      _ -> false
+    end
+  end
+
+  # Mount usage
+  defp matches_event?(:mount, obj_type, obj_data, %{mount_id: mount_id}) do
+    case obj_type do
+      @type_mount -> obj_data == mount_id or obj_data == 0
+      @type_generic -> obj_data == mount_id
+      _ -> false
+    end
+  end
+
+  # Costume/appearance change
+  defp matches_event?(:costume, obj_type, obj_data, %{costume_id: costume_id}) do
+    case obj_type do
+      @type_costume -> obj_data == costume_id or obj_data == 0
+      @type_generic -> obj_data == costume_id
+      _ -> false
+    end
+  end
+
+  # Title earned
+  defp matches_event?(:title, obj_type, obj_data, %{title_id: title_id}) do
+    case obj_type do
+      @type_title -> obj_data == title_id
+      @type_generic -> obj_data == title_id
+      _ -> false
+    end
+  end
+
+  # Achievement earned
+  defp matches_event?(:achievement, obj_type, obj_data, %{achievement_id: achievement_id}) do
+    case obj_type do
+      @type_achievement -> obj_data == achievement_id
+      @type_generic -> obj_data == achievement_id
+      _ -> false
+    end
+  end
+
+  # Currency transaction
+  defp matches_event?(:currency, obj_type, obj_data, %{currency_id: currency_id, amount: amount}) do
+    case obj_type do
+      @type_currency -> obj_data == currency_id and amount > 0
+      @type_generic -> obj_data == currency_id
+      _ -> false
+    end
+  end
+
+  # Social interaction (emotes, /say to NPC, etc.)
+  defp matches_event?(:social, obj_type, obj_data, %{social_type: social_type}) do
+    case obj_type do
+      @type_social -> obj_data == social_type or obj_data == 0
+      @type_generic -> obj_data == social_type
+      _ -> false
+    end
+  end
+
+  # Guild activity
+  defp matches_event?(:guild, obj_type, obj_data, %{guild_action: guild_action}) do
+    case obj_type do
+      @type_guild -> obj_data == guild_action or obj_data == 0
+      @type_generic -> obj_data == guild_action
+      _ -> false
+    end
+  end
+
+  # Special scripted events
+  defp matches_event?(:special, obj_type, obj_data, %{special_id: special_id}) do
+    case obj_type do
+      @type_special -> obj_data == special_id
+      @type_generic -> obj_data == special_id
       _ -> false
     end
   end
@@ -303,25 +582,59 @@ defmodule BezgelorWorld.Quest.ObjectiveHandler do
   Get objective type name for debugging.
   """
   @spec type_name(non_neg_integer()) :: String.t()
+  # Combat
   def type_name(@type_kill_creature), do: "kill_creature"
-  def type_name(@type_collect_item), do: "collect_item"
-  def type_name(@type_talk_to_npc), do: "talk_to_npc"
-  def type_name(@type_enter_location), do: "enter_location"
-  def type_name(@type_use_item), do: "use_item"
-  def type_name(@type_interact_object), do: "interact_object"
-  def type_name(@type_escort_npc), do: "escort_npc"
-  def type_name(@type_timed_event), do: "timed_event"
-  def type_name(@type_use_ability), do: "use_ability"
-  def type_name(@type_defend_location), do: "defend_location"
   def type_name(@type_kill_creature_type), do: "kill_creature_type"
   def type_name(@type_kill_elite), do: "kill_elite"
-  def type_name(@type_escort_to_location), do: "escort_to_location"
+  # Items
+  def type_name(@type_collect_item), do: "collect_item"
+  def type_name(@type_loot_item), do: "loot_item"
+  def type_name(@type_use_item), do: "use_item"
+  def type_name(@type_deliver_item), do: "deliver_item"
+  def type_name(@type_equip_item), do: "equip_item"
+  def type_name(@type_craft_item), do: "craft_item"
+  # Interaction
+  def type_name(@type_talk_to_npc), do: "talk_to_npc"
+  def type_name(@type_interact_object), do: "interact_object"
+  def type_name(@type_activate_datacube), do: "activate_datacube"
+  def type_name(@type_scan_creature), do: "scan_creature"
+  # Location
+  def type_name(@type_enter_location), do: "enter_location"
   def type_name(@type_explore), do: "explore"
+  def type_name(@type_discover_poi), do: "discover_poi"
+  # Escort/defense
+  def type_name(@type_escort_npc), do: "escort_npc"
+  def type_name(@type_defend_location), do: "defend_location"
+  def type_name(@type_escort_to_location), do: "escort_to_location"
+  # Ability
+  def type_name(@type_use_ability), do: "use_ability"
+  # Resource
+  def type_name(@type_gather_resource), do: "gather_resource"
+  # Event/sequence
   def type_name(@type_complete_event), do: "complete_event"
   def type_name(@type_achieve_condition), do: "achieve_condition"
-  def type_name(@type_gather_resource), do: "gather_resource"
-  def type_name(@type_generic), do: "generic"
-  def type_name(@type_loot_item), do: "loot_item"
   def type_name(@type_objective_sequence), do: "objective_sequence"
+  def type_name(@type_complete_dungeon), do: "complete_dungeon"
+  def type_name(@type_timed_event), do: "timed_event"
+  # Path
+  def type_name(@type_path_mission), do: "path_mission"
+  # PvP/competitive
+  def type_name(@type_win_pvp), do: "win_pvp"
+  def type_name(@type_capture_point), do: "capture_point"
+  def type_name(@type_challenge), do: "challenge"
+  # Specialized
+  def type_name(@type_reputation), do: "reputation"
+  def type_name(@type_level_requirement), do: "level_requirement"
+  def type_name(@type_housing), do: "housing"
+  def type_name(@type_mount), do: "mount"
+  def type_name(@type_costume), do: "costume"
+  def type_name(@type_title), do: "title"
+  def type_name(@type_achievement), do: "achievement"
+  def type_name(@type_currency), do: "currency"
+  def type_name(@type_social), do: "social"
+  def type_name(@type_guild), do: "guild"
+  # Generic/special
+  def type_name(@type_generic), do: "generic"
+  def type_name(@type_special), do: "special"
   def type_name(type), do: "unknown_#{type}"
 end
