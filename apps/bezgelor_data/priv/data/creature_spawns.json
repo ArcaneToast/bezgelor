@@ -1164055,6 +1164055,88 @@
       "sub_zones": [
         "Evil from the Ether"
       ]
+    },
+    {
+      "world_id": 1634,
+      "zone_name": "Gambler's Ruin (Exile Tutorial)",
+      "creature_spawns": [
+        {
+          "creature_id": 2370,
+          "position": [
+            4090.0,
+            -7.5,
+            -5.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "display_info": 28333,
+          "entity_type": 0
+        },
+        {
+          "creature_id": 2370,
+          "position": [
+            4085.0,
+            -7.5,
+            0.0
+          ],
+          "rotation": [
+            -1.57,
+            0.0,
+            0.0
+          ],
+          "display_info": 28333,
+          "entity_type": 0
+        }
+      ],
+      "sub_zones": [
+        "Cryo Awakening Protocol"
+      ],
+      "resource_spawns": [],
+      "object_spawns": []
+    },
+    {
+      "world_id": 1537,
+      "zone_name": "Destiny (Dominion Tutorial)",
+      "creature_spawns": [
+        {
+          "creature_id": 18925,
+          "position": [
+            4608.0,
+            -7.5,
+            493.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "display_info": 28345,
+          "entity_type": 0
+        },
+        {
+          "creature_id": 18925,
+          "position": [
+            4603.0,
+            -7.5,
+            497.0
+          ],
+          "rotation": [
+            1.57,
+            0.0,
+            0.0
+          ],
+          "display_info": 28345,
+          "entity_type": 0
+        }
+      ],
+      "sub_zones": [
+        "Cryo Awakening Protocol"
+      ],
+      "resource_spawns": [],
+      "object_spawns": []
     }
   ]
 }
