@@ -1,0 +1,68 @@
+# Spell thresholds (multi-tap abilities): client findings
+
+Status: research notes, not implemented. NexusForever has the four packet models
+(`ServerSpellThreshold{Start,Update,Clear,Cancel}`) but no logic using them, so
+the server flow below is inferred from the client and still needs a client check.
+
+## Why it matters
+
+The Warrior's slot-1 filler, Relentless Strikes (Spell4Base 18309, Spell4 32078),
+is a threshold spell: `castMethod` 6, `thresholdTime` 4000 ms. Spell4Thresholds
+chains it:
+
+| orderIndex | spell4IdToCast | iconReplacement |
+|---|---|---|
+| (first press) | 32078 itself (its Proxy effect casts 70033, the damage) | |
+| 0 | 32079 | Icon_SkillPhysical_UI_wr_lng |
+| 1 | 32080 | Icon_SkillPhysical_UI_wr_lng |
+
+Today every press casts 32078, so it works but never chains.
+
+## Client handlers (WildStar64.exe, Ghidra)
+
+Dispatch: `handler_switch.csv` 0x0814–0x0817 jump to `FUN_1403bee40` (Clear),
+`FUN_1403bed60` (Cancel), `FUN_1403be940` (Start) and `FUN_1403bea90` (Update).
+Each first removes the spell from a pending set at `player+0x15a0`, then:
+
+- **Start** (`Spell4Id`, `RootSpell4Id`, `ParentSpell4Id`, `ServerUniqueId`):
+  `FUN_1403be620`. If the spell has no open threshold (map at `player+0x1580`),
+  the client opens one. It stores root, parent and cast id, and starts a timer
+  of the spell's `thresholdTime` (Spell4 +0x184); expiry calls `FUN_1403bf2c0`.
+  It fires the Lua event `StartSpellThreshold(spell, count, castMethod)`, where
+  count is the number of Spell4Thresholds rows + 1 (just the row count for
+  castMethod 7). castMethods 2 and 7 also start a second timer, from a
+  per-castMethod lookup (`FUN_140564f40`).
+- **Update** (`Spell4Id`, `CurrentThreshold` int8): sets the threshold index and
+  fires `UpdateSpellThreshold(spell, index + 1)`. If index < count, castMethod 7
+  restarts its timer and re-fires `StartSpellThreshold`. If index ≥ count, the
+  threshold is complete: it's marked done, and castMethod 6 (Relentless Strikes)
+  calls `FUN_14046b1e0` on the root spell. That function also runs on Clear with
+  ProcessCooldown, so it's most likely "show the cooldown".
+- **Clear** (`Spell4Id`, `ProcessCooldown` bit): `FUN_1403bf4e0` stops both
+  timers and refreshes the action bar. With ProcessCooldown, it calls
+  `FUN_14046b1e0` on the root spell (or the spell itself when there's no root).
+  Then it frees the threshold entry.
+- **Cancel** (`SpellId`): `FUN_1403bef30(spell, 0)`. Per NexusForever's comment
+  it's for PressHold and RapidTap spells only, not ChargeRelease.
+
+## Proposed server flow (to verify)
+
+1. The first press of a threshold spell (`thresholdTime` > 0 with Spell4Thresholds
+   rows): cast it as now, then send ThresholdStart(spell, root, parent, cast id)
+   and open a server-side window of `thresholdTime`.
+2. A press of the same ability inside the window: cast the `spell4IdToCast` for
+   the current index (not user-initiated; parent and root set), then send
+   ThresholdUpdate(spell, index).
+3. After the last row, or when the window expires: send ThresholdClear(spell,
+   ProcessCooldown = true), and start the root spell's cooldown, if it has one.
+
+Open questions:
+- Does the client send another ClientCastSpell (same bag index) on presses 2
+  and 3, or something else? The pack side of ClientCastSpell and the input path
+  for an open threshold haven't been traced yet.
+- Is Update's index 0-based before or after the cast? The UI shows index + 1.
+- What are castMethods 2, 6 and 7 called? 6 is Relentless Strikes' multi-tap; 7
+  restarts its timer per tap (RapidTap?); 2 has the second timer (PressHold?).
+
+Decompiled files are in `$XDG_DATA_HOME/bezgelor/re/ghidra/decomp/` (`0x1403be620`,
+`0x1403be940`, `0x1403bea90`, `0x1403bed60`, `0x1403bee40`, `0x1403bf4e0`).
