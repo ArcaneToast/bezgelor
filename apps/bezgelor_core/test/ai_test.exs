@@ -250,7 +250,8 @@ defmodule BezgelorCore.AITest do
     end
 
     test "returns :none when idle" do
-      ai = make_ai(%{state: :idle})
+      # Wandering is a random roll; this test is about the idle state itself.
+      ai = %{make_ai(%{state: :idle}) | wander_enabled: false}
       assert :none == AI.tick(ai, %{})
     end
 
