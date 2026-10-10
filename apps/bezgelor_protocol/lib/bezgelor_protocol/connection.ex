@@ -740,22 +740,7 @@ defmodule BezgelorProtocol.Connection do
       GenServer.stop(handler, :normal)
     end
 
-    # Leave the zone first: the zone instance owns the player's world state, so
-    # its final entity is what gets persisted (it also tells other players).
-    state = leave_zone(state)
-
-    # Persist any dirty quests before shutdown
-    character = get_in(state.session_data, [:character])
-
-    if character && character.id do
-      QuestPersistence.persist_on_logout(character.id, state.session_data)
-      persist_position_on_logout(character, state.session_data)
-    end
-
-    # Forget which creatures this connection could see (rows for a dead pid would
-    # only cost wasted casts, but keep the registry accurate).
-    if state.connection_type == :world,
-      do: BezgelorProtocol.CreatureView.clear(state.session_data)
+    _state = leave_world(state)
 
     # Unregister session from WorldManager
     if account_id = get_in(state.session_data, [:account_id]) do
@@ -765,7 +750,54 @@ defmodule BezgelorProtocol.Connection do
     :ok
   end
 
-  # Broadcast player despawn to other players and unregister from WorldManager
+  @doc """
+  Take the connection's player out of the world: on logout back to character
+  select (the connection stays open) and on disconnect.
+
+  The zone instance drops the player (other players get ServerEntityDestroy),
+  quests and position are persisted, the WorldManager session is unregistered,
+  and the connection stops being a viewer of any creature. The client has unloaded the world by then, so a creature
+  ServerEntityCommand reaching it is an "Unhandled network message" error.
+
+  The world keys are removed from session_data so a late movement packet can't
+  re-register creature views. Calling it when not in the world does nothing.
+  Must run in the connection process.
+  """
+  @spec leave_world(map()) :: map()
+  def leave_world(%{connection_type: :world} = state) do
+    if get_in(state.session_data, [:entity_guid]) != nil do
+      # Leave the zone first: the zone instance owns the player's world state, so
+      # its final entity is what gets persisted.
+      state = leave_zone(state)
+      character = get_in(state.session_data, [:character])
+
+      if character && character.id do
+        QuestPersistence.persist_on_logout(character.id, state.session_data)
+        persist_position_on_logout(character, state.session_data)
+      end
+
+      # The in-world session (chat, whispers); world entry registers it again.
+      if account_id = get_in(state.session_data, [:account_id]),
+        do: BezgelorWorld.WorldManager.unregister_session(account_id)
+    end
+
+    BezgelorProtocol.CreatureView.clear(state.session_data)
+
+    update_in(
+      state.session_data,
+      &Map.drop(&1, [
+        :entity_guid,
+        :entity,
+        :world_id,
+        :instance_id,
+        :visible_creatures,
+        :last_view_sync
+      ])
+    )
+  end
+
+  def leave_world(state), do: state
+
   # Remove the player from its zone instance and adopt the zone's final entity
   # (authoritative position/rotation) for logout persistence.
   defp leave_zone(state) do

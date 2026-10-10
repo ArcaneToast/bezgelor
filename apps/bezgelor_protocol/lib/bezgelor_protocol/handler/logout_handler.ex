@@ -8,8 +8,10 @@ defmodule BezgelorProtocol.Handler.LogoutHandler do
   ## Flow
 
   1. Client sends ClientLogoutRequest with Initiated=true to start logout
-  2. Server sends ServerLogout with Requested=true to confirm
-  3. Client returns to character select screen
+  2. The player leaves the world (`Connection.leave_world/1`), as NexusForever
+     removes the player from the map when logout finishes
+  3. Server sends ServerLogout with Requested=true to confirm
+  4. Client returns to character select screen (same connection)
 
   ## Future Enhancement
 
@@ -19,7 +21,7 @@ defmodule BezgelorProtocol.Handler.LogoutHandler do
 
   @behaviour BezgelorProtocol.Handler
 
-  alias BezgelorProtocol.PacketReader
+  alias BezgelorProtocol.{Connection, PacketReader}
   alias BezgelorProtocol.PacketWriter
 
   require Logger
@@ -49,7 +51,7 @@ defmodule BezgelorProtocol.Handler.LogoutHandler do
 
       payload = PacketWriter.to_binary(writer)
 
-      {:reply_world_encrypted, :server_logout, payload, state}
+      {:reply_world_encrypted, :server_logout, payload, Connection.leave_world(state)}
     else
       # Player cancelled logout - just acknowledge
       Logger.debug("Player logout cancelled")
