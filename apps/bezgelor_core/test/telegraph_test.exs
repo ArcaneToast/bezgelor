@@ -1,0 +1,85 @@
+defmodule BezgelorCore.TelegraphTest do
+  use ExUnit.Case, async: true
+
+  alias BezgelorCore.Telegraph
+
+  # Conventions (NexusForever MathsExtensions): at yaw 0 the caster faces -Z;
+  # positive angles are to the caster's left.
+  @origin {0.0, 0.0, 0.0}
+
+  # TelegraphDamage 168 (Warrior Relentless Strikes / Rampage / Kick): cone,
+  # start 1, radius 7, angle 100.
+  @cone_168 %{id: 168, damageShapeEnum: 4, param00: 1.0, param01: 7.0, param02: 100.0}
+
+  defp ahead(distance, degrees_left \\ 0) do
+    a = degrees_left * :math.pi() / 180 + :math.pi() / 2
+    Telegraph.point_for_telegraph(@origin, a, distance)
+  end
+
+  describe "cone (telegraph 168)" do
+    setup do: %{t: Telegraph.new(@cone_168, @origin, 0.0)}
+
+    test "hits a unit straight ahead within range", %{t: t} do
+      assert Telegraph.inside?(t, ahead(5.0), 1.0)
+    end
+
+    test "misses a unit behind the caster", %{t: t} do
+      refute Telegraph.inside?(t, {0.0, 0.0, 5.0}, 1.0)
+    end
+
+    test "misses beyond the radius and inside the start radius", %{t: t} do
+      refute Telegraph.inside?(t, ahead(10.0), 1.0)
+      refute Telegraph.inside?(t, ahead(0.3), 1.0)
+    end
+
+    test "hits within the half-angle on either side, misses well outside it", %{t: t} do
+      assert Telegraph.inside?(t, ahead(4.0, 45), 1.0)
+      assert Telegraph.inside?(t, ahead(4.0, -45), 1.0)
+      refute Telegraph.inside?(t, ahead(4.0, 80), 1.0)
+      refute Telegraph.inside?(t, ahead(4.0, -120), 1.0)
+    end
+
+    test "follows the caster's yaw" do
+      # Facing +Z (yaw pi): a unit at +Z is ahead, a unit at -Z is behind.
+      t = Telegraph.new(@cone_168, @origin, :math.pi())
+      assert Telegraph.inside?(t, {0.0, 0.0, 5.0}, 1.0)
+      refute Telegraph.inside?(t, {0.0, 0.0, -5.0}, 1.0)
+    end
+  end
+
+  test "circle hits within radius plus half the unit's hit radius" do
+    t = Telegraph.new(%{damageShapeEnum: 0, param00: 5.0}, @origin, 0.0)
+    assert Telegraph.inside?(t, {5.4, 0.0, 0.0}, 1.0)
+    refute Telegraph.inside?(t, {6.0, 0.0, 0.0}, 1.0)
+  end
+
+  test "rectangle extends forward only; square extends both ways" do
+    dims = %{param00: 2.0, param01: 5.0, param02: 10.0}
+    rect = Telegraph.new(Map.put(dims, :damageShapeEnum, 7), @origin, 0.0)
+    square = Telegraph.new(Map.put(dims, :damageShapeEnum, 2), @origin, 0.0)
+
+    assert Telegraph.inside?(rect, ahead(5.0), 0.0)
+    refute Telegraph.inside?(rect, {0.0, 0.0, 5.0}, 0.0)
+    assert Telegraph.inside?(square, {0.0, 0.0, 5.0}, 0.0)
+    # height limit
+    refute Telegraph.inside?(rect, {0.0, 6.0, -5.0}, 0.0)
+  end
+
+  test "position offsets move the telegraph forward" do
+    t = Telegraph.new(%{damageShapeEnum: 0, param00: 1.0, zPositionOffset: 3.0}, @origin, 0.0)
+    assert Telegraph.inside?(t, ahead(3.0), 0.0)
+    refute Telegraph.inside?(t, @origin, 0.0)
+  end
+
+  test "rotation offsets turn the telegraph" do
+    # Rotated 180 degrees: the cone now points behind the caster.
+    t = Telegraph.new(Map.put(@cone_168, :rotationDegrees, 180.0), @origin, 0.0)
+    assert Telegraph.inside?(t, {0.0, 0.0, 5.0}, 1.0)
+    refute Telegraph.inside?(t, ahead(5.0), 1.0)
+  end
+
+  test "unhandled shapes hit nothing" do
+    t = Telegraph.new(%{damageShapeEnum: 6, param00: 100.0}, @origin, 0.0)
+    refute Telegraph.inside?(t, ahead(1.0), 1.0)
+  end
+end
