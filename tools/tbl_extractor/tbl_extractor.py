@@ -30,13 +30,13 @@ class DataType(IntEnum):
     UINT = 3       # 4 bytes, unsigned 32-bit integer
     FLOAT = 4      # 4 bytes, IEEE 754 float
     BOOL = 11      # 4 bytes, boolean as uint32
-    ULONG = 20     # 8 bytes, unsigned 64-bit integer
-    STRING = 130   # 8 bytes, two uint32 offsets into string table
+    ULONG = 20     # 8 bytes (8-byte aligned), unsigned 64-bit integer
+    STRING = 130   # 8 bytes (8-byte aligned), uint64 offset to a UTF-16LE string
 
 
 @dataclass
 class GameTableHeader:
-    """Header structure for .tbl files (104 bytes)."""
+    """Header structure for .tbl files (96 bytes, 0x60)."""
     signature: int       # 4 bytes - 0x4C424454 ("TBLD" little-endian, "LBDT" in memory)
     version: int         # 4 bytes
     name_length: int     # 8 bytes
@@ -51,7 +51,7 @@ class GameTableHeader:
     lookup_offset: int   # 8 bytes
     unknown2: int        # 8 bytes
 
-    STRUCT_FORMAT = '<II QQQQQQQQQQ Q'  # 104 bytes total
+    STRUCT_FORMAT = '<II QQQQQQQQQQ Q'  # 96 bytes total
     STRUCT_SIZE = struct.calcsize(STRUCT_FORMAT)
 
     @classmethod
@@ -136,13 +136,9 @@ class TblExtractor:
                 f"(expected 0x{self.SIGNATURE:08X})"
             )
 
-        # Calculate string table offset
-        records_end = (
-            GameTableHeader.STRUCT_SIZE +
-            self.header.record_offset +
-            (self.header.record_size * self.header.record_count)
-        )
-        self._string_table_offset = records_end
+        # String offsets in records are relative to the start of the record block
+        # (strings are stored after the records, inside the same block).
+        self._string_table_offset = GameTableHeader.STRUCT_SIZE + self.header.record_offset
 
     def _read_fields(self):
         """Read field definitions."""
@@ -193,6 +189,11 @@ class TblExtractor:
         field_offset = offset
 
         for field in self.fields:
+            # 64-bit fields (ULONG, STRING) are 8-byte aligned within the record,
+            # like C struct members. Without this, every field after a padded
+            # string/ulong is read one column late.
+            if field.data_type in (DataType.ULONG, DataType.STRING):
+                field_offset += (-(field_offset - offset)) % 8
             value, size = self._read_field_value(field_offset, field.data_type)
             record[field.name] = value
             field_offset += size
@@ -224,28 +225,23 @@ class TblExtractor:
             return value, 8
 
         elif data_type == DataType.STRING:
-            # Two uint32 offsets - use the larger one
-            offset1, offset2 = struct.unpack_from('<II', self._data, offset)
-            string_offset = max(offset1, offset2)
-
-            if string_offset > 0:
-                string_start = self._string_table_offset + string_offset
-                # Read null-terminated string
-                string_end = self._data.find(b'\x00', string_start)
-                if string_end == -1:
-                    string_end = len(self._data)
-                try:
-                    value = self._data[string_start:string_end].decode('utf-8')
-                except UnicodeDecodeError:
-                    value = ""
-            else:
-                value = ""
-
+            string_offset = struct.unpack_from('<Q', self._data, offset)[0]
+            value = self._read_wide_string(self._string_table_offset + string_offset) if string_offset else ""
             return value, 8
 
         else:
             # Unknown type - assume 4 bytes
             return None, 4
+
+    def _read_wide_string(self, start: int) -> str:
+        """Read a UTF-16LE string terminated by a double NUL on a 2-byte boundary."""
+        end = start
+        while end + 1 < len(self._data) and self._data[end:end + 2] != b'\x00\x00':
+            end += 2
+        try:
+            return self._data[start:end].decode('utf-16-le')
+        except UnicodeDecodeError:
+            return ""
 
     def get_info(self) -> Dict[str, Any]:
         """Get metadata about the .tbl file."""
