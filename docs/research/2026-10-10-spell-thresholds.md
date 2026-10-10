@@ -1,8 +1,17 @@
 # Spell thresholds (multi-tap abilities): client findings
 
-Status: research notes, not implemented. NexusForever has the four packet models
+Status: the proposed flow below is implemented for castMethod 6 (`Spell.Caster`,
+2026-10-10) and awaits a client check. NexusForever has the four packet models
 (`ServerSpellThreshold{Start,Update,Clear,Cancel}`) but no logic using them, so
-the server flow below is inferred from the client and still needs a client check.
+the flow is inferred from the client. Choices made where the client is
+ambiguous: Update is sent with the new stage index (1 after the first tap);
+after the last row the server sends Update then Clear; taps go through the
+normal global cooldown (and queue); threshold spells start their cooldown on
+Clear.
+
+In-client evidence (2026-10-10): without threshold packets, Relentless Strikes
+and Rampage showed dimmed with red keybinds, and holding the key animated only
+the first cast although the server kept casting it.
 
 ## Why it matters
 
@@ -57,9 +66,10 @@ Each first removes the spell from a pending set at `player+0x15a0`, then:
    ProcessCooldown = true), and start the root spell's cooldown, if it has one.
 
 Open questions:
-- Does the client send another ClientCastSpell (same bag index) on presses 2
-  and 3, or something else? The pack side of ClientCastSpell and the input path
-  for an open threshold haven't been traced yet.
+- Presses 2 and 3: with continuous casting on, the client sends
+  ClientCastSpellContinuous for the same bag index (pressed/released pairs
+  ~100 ms apart while held), as for the first press. Single taps are presumably
+  ClientCastSpell; not yet confirmed for an open threshold.
 - Is Update's index 0-based before or after the cast? The UI shows index + 1.
 - What are castMethods 2, 6 and 7 called? 6 is Relentless Strikes' multi-tap; 7
   restarts its timer per tap (RapidTap?); 2 has the second timer (PressHold?).

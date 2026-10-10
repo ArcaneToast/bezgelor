@@ -12,6 +12,17 @@ defmodule BezgelorWorld.Spell.Caster do
     * `{:damage, target_guid, amount}` - take `amount` health from a creature; the
       zone applies it and tells the creature's viewers (health update, death)
     * `{:schedule_queued, delay_ms}` - call `cast_queued/3` after the delay
+    * `{:schedule_threshold, delay_ms, spell4_id}` - call `threshold_expired/3` after the delay
+
+  Threshold (multi-tap) spells, castMethod 6 with a `thresholdTime` and
+  Spell4Thresholds rows (e.g. Relentless Strikes 32078 -> 32079 -> 32080): the
+  first press casts the spell and opens a window (ServerSpellThresholdStart);
+  each further press inside it casts the next row's spell (parented to the
+  first) and advances it (ServerSpellThresholdUpdate); after the last row, or
+  when the window expires, it closes (ServerSpellThresholdClear with
+  ProcessCooldown) and the first spell's cooldown starts. NexusForever has the
+  packets but no logic; the flow follows the client's handlers (see
+  docs/research/2026-10-10-spell-thresholds.md).
 
   A player cast blocked only by the global cooldown is queued (one slot, the
   latest press wins) and cast when the global cooldown ends, instead of being
@@ -30,7 +41,8 @@ defmodule BezgelorWorld.Spell.Caster do
   cast so far). Other effect types are skipped, as NexusForever skips effects it
   has no handler for.
 
-  Not yet modelled: threshold/charge-up and channelled casts, ability charges,
+  Not yet modelled: other threshold cast methods (charge-up, press-hold,
+  rapid-tap), channelled casts, ability charges,
   cast prerequisites, crowd-control conditions, creature casters.
   """
 
@@ -46,6 +58,9 @@ defmodule BezgelorWorld.Spell.Caster do
     ServerSpellCooldownStart,
     ServerSpellGo,
     ServerSpellInterrupted1,
+    ServerSpellThresholdClear,
+    ServerSpellThresholdStart,
+    ServerSpellThresholdUpdate,
     ServerSpellStart
   }
 
@@ -79,14 +94,16 @@ defmodule BezgelorWorld.Spell.Caster do
             global_cooldown_until: nil,
             cooldowns: %{},
             pending: %{},
-            queued: nil
+            queued: nil,
+            thresholds: %{}
 
   @type t :: %__MODULE__{
           next_cast_id: pos_integer(),
           global_cooldown_until: integer() | nil,
           cooldowns: %{non_neg_integer() => integer()},
           pending: %{pos_integer() => map()},
-          queued: request() | nil
+          queued: request() | nil,
+          thresholds: %{non_neg_integer() => map()}
         }
 
   @type request :: %{
@@ -102,6 +119,7 @@ defmodule BezgelorWorld.Spell.Caster do
           | {:schedule, non_neg_integer(), pos_integer()}
           | {:damage, non_neg_integer(), non_neg_integer()}
           | {:schedule_queued, non_neg_integer()}
+          | {:schedule_threshold, non_neg_integer(), non_neg_integer()}
 
   @typedoc """
   How execution sees the world: `units_near.(position, radius)` returns candidate
@@ -141,8 +159,12 @@ defmodule BezgelorWorld.Spell.Caster do
     client_cast_id = Map.get(request, :client_cast_id, 0)
 
     with {:ok, spell4} <- fetch_spell4(request, tier),
-         :ok <- check_cast(caster, spell4, request, now) do
-      start(caster, spell4, request, unit, now)
+         {:ok, spell4, cast_request, threshold} <- threshold_step(caster, spell4, request, now),
+         :ok <- check_cast(caster, spell4, cast_request, now) do
+      cast_id = caster.next_cast_id
+      {caster, actions} = start(caster, spell4, cast_request, unit, now)
+      {caster, threshold_actions} = advance_threshold(caster, threshold, cast_id, now)
+      {caster, actions ++ threshold_actions}
     else
       :error ->
         {caster, [cast_result(client_cast_id, 0, @cast_result_spell_unknown)]}
@@ -156,6 +178,18 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   @doc """
+  A threshold spell's window may have expired: close it (ServerSpellThresholdClear)
+  and start the spell's cooldown. Ignored if it was closed or reopened since.
+  """
+  @spec threshold_expired(t(), non_neg_integer(), integer()) :: {t(), [action()]}
+  def threshold_expired(%__MODULE__{} = caster, spell4_id, now) do
+    case Map.get(caster.thresholds, spell4_id) do
+      %{expires_at: expires_at} = open when expires_at <= now -> close_threshold(caster, open, now)
+      _ -> {caster, []}
+    end
+  end
+
+  @doc """
   The global cooldown a queued cast was waiting for has ended: cast it (it's
   queued again if the global cooldown was extended meanwhile).
   """
@@ -164,6 +198,109 @@ defmodule BezgelorWorld.Spell.Caster do
 
   def cast_queued(%__MODULE__{queued: request} = caster, unit, now),
     do: cast(%{caster | queued: nil}, request, unit, now)
+
+  # -- thresholds ----------------------------------------------------------------
+
+  # What a press of `spell4` casts: with its threshold window open, the next
+  # Spell4Thresholds row's spell (parented to it); otherwise the spell itself,
+  # opening a window if it's a threshold spell. Returns the threshold step to
+  # apply once the cast starts.
+  defp threshold_step(caster, spell4, request, now) do
+    case Map.get(caster.thresholds, spell4.id) do
+      %{expires_at: expires_at, index: index, rows: rows} = open when expires_at > now ->
+        row = Enum.at(rows, index)
+
+        case Store.get(:spells, row.spell4IdToCast) do
+          {:ok, next} ->
+            tap =
+              Map.merge(request, %{
+                spell4_id: next.id,
+                parent_spell4_id: spell4.id,
+                root_spell4_id: spell4.id
+              })
+
+            {:ok, next, tap, {:advance, open}}
+
+          :error ->
+            :error
+        end
+
+      _ ->
+        case thresholds(spell4) do
+          [] -> {:ok, spell4, request, nil}
+          rows -> {:ok, spell4, request, {:open, spell4, rows}}
+        end
+    end
+  end
+
+  defp thresholds(%{threshold_time: time} = spell4) when is_integer(time) and time > 0,
+    do: Store.get_spell4_thresholds(spell4.id)
+
+  defp thresholds(_spell4), do: []
+
+  defp advance_threshold(caster, nil, _cast_id, _now), do: {caster, []}
+
+  defp advance_threshold(caster, {:open, spell4, rows}, cast_id, now) do
+    open = %{
+      spell4: spell4,
+      rows: rows,
+      index: 0,
+      expires_at: now + spell4.threshold_time
+    }
+
+    {%{caster | thresholds: Map.put(caster.thresholds, spell4.id, open)},
+     [
+       {:to_caster, :server_spell_threshold_start,
+        encode(%ServerSpellThresholdStart{
+          spell4_id: spell4.id,
+          root_spell4_id: spell4.id,
+          server_unique_id: cast_id
+        })},
+       {:schedule_threshold, spell4.threshold_time, spell4.id}
+     ]}
+  end
+
+  # The client shows threshold `index + 1` (stage 2 after the first tap).
+  defp advance_threshold(caster, {:advance, open}, _cast_id, now) do
+    index = open.index + 1
+
+    update =
+      {:to_caster, :server_spell_threshold_update,
+       encode(%ServerSpellThresholdUpdate{spell4_id: open.spell4.id, current_threshold: index})}
+
+    if index >= length(open.rows) do
+      {caster, clear} = close_threshold(caster, open, now)
+      {caster, [update | clear]}
+    else
+      open = %{open | index: index}
+      {%{caster | thresholds: Map.put(caster.thresholds, open.spell4.id, open)}, [update]}
+    end
+  end
+
+  # Close a window: ThresholdClear (ProcessCooldown) and the spell's cooldown,
+  # which threshold spells start here rather than on their first execution.
+  defp close_threshold(caster, open, now) do
+    spell4 = open.spell4
+    caster = %{caster | thresholds: Map.delete(caster.thresholds, spell4.id)}
+
+    clear =
+      {:to_caster, :server_spell_threshold_clear,
+       encode(%ServerSpellThresholdClear{spell4_id: spell4.id, process_cooldown: true})}
+
+    {caster, cooldown_actions} = start_cooldown(caster, spell4, now)
+    {caster, [clear | cooldown_actions]}
+  end
+
+  defp start_cooldown(caster, %{cooldown: cooldown} = spell4, now)
+       when is_integer(cooldown) and cooldown > 0 do
+    {%{caster | cooldowns: Map.put(caster.cooldowns, spell4.id, now + cooldown)},
+     [
+       {:to_caster, :server_spell_cooldown_start,
+        encode(%ServerSpellCooldownStart{spell4_id: spell4.id, time_remaining_ms: cooldown})}
+     ]}
+  end
+
+  defp start_cooldown(caster, _spell4, _now), do: {caster, []}
 
   # Queue a cast blocked by the global cooldown. Only the first queued cast
   # schedules the wake-up; later presses replace the request.
@@ -192,19 +329,11 @@ defmodule BezgelorWorld.Spell.Caster do
         spell4 = cast.spell4
         caster = %{caster | pending: pending}
 
+        # Threshold spells start their cooldown when their window closes.
         {caster, cooldown_actions} =
-          if spell4.cooldown > 0 do
-            {%{caster | cooldowns: Map.put(caster.cooldowns, spell4.id, now + spell4.cooldown)},
-             [
-               {:to_caster, :server_spell_cooldown_start,
-                encode(%ServerSpellCooldownStart{
-                  spell4_id: spell4.id,
-                  time_remaining_ms: spell4.cooldown
-                })}
-             ]}
-          else
-            {caster, []}
-          end
+          if thresholds(spell4) == [],
+            do: start_cooldown(caster, spell4, now),
+            else: {caster, []}
 
         # Player telegraphs are placed at execution, at the caster's current
         # position and facing (NexusForever SelectTargets -> InitialiseTelegraphs).

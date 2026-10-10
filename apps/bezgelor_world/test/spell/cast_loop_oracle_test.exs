@@ -61,7 +61,8 @@ defmodule BezgelorWorld.Spell.CastLoopOracleTest do
     world = %{units_near: fn _, _ -> units end}
 
     for base <- [38017, 18309] do
-      {caster, [_, {:schedule, 0, id}] = actions} =
+      # Relentless Strikes also opens its threshold window (ThresholdStart).
+      {caster, [_, {:schedule, 0, id} | _] = actions} =
         Caster.cast(Caster.new(), %{spell4_base_id: base}, player, 0)
 
       check(actions)

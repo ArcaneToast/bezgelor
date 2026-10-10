@@ -86,9 +86,16 @@ defmodule BezgelorWorld.Spell.CasterTest do
     assert actions == []
     assert caster.queued.client_cast_id == 7
 
-    # At the end of the global cooldown the queued cast starts.
+    # At the end of the global cooldown the queued press is cast: Relentless
+    # Strikes' threshold window is open, so it's the second stage.
     {caster, actions} = Caster.cast_queued(caster, @unit, 750)
-    assert [{:to_all, :server_spell_start, _}, {:schedule, 0, _}] = actions
+
+    assert [
+             {:to_all, :server_spell_start, _},
+             {:schedule, 0, _},
+             {:to_caster, :server_spell_threshold_update, _}
+           ] = actions
+
     assert caster.queued == nil
 
     # Nothing queued: nothing to do.

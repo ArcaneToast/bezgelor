@@ -716,6 +716,15 @@ defmodule BezgelorWorld.Zone.Instance do
      update_caster(state, guid, fn caster, entity -> Caster.cast_queued(caster, entity, now) end)}
   end
 
+  # A threshold spell's window may have expired.
+  @impl true
+  def handle_info({:spell_threshold, guid, spell4_id}, state) do
+    now = System.monotonic_time(:millisecond)
+
+    {:noreply,
+     update_caster(state, guid, fn caster -> Caster.threshold_expired(caster, spell4_id, now) end)}
+  end
+
   # A cast's cast time elapsed.
   @impl true
   def handle_info({:spell_execute, guid, cast_id}, state) do
@@ -874,6 +883,9 @@ defmodule BezgelorWorld.Zone.Instance do
 
   defp perform_spell_action(_state, guid, _info, {:schedule_queued, delay_ms}),
     do: Process.send_after(self(), {:spell_queued, guid}, max(delay_ms, 0))
+
+  defp perform_spell_action(_state, guid, _info, {:schedule_threshold, delay_ms, spell4_id}),
+    do: Process.send_after(self(), {:spell_threshold, guid, spell4_id}, max(delay_ms, 0))
 
   # CreatureManager owns creature health and tells the creature's viewers.
   defp perform_spell_action(_state, guid, _info, {:damage, target_guid, amount}),

@@ -86,7 +86,7 @@ defmodule BezgelorWorld.Spell.SpellDamageTest do
   end
 
   defp execute(base_id, units, roll \\ 9_999) do
-    {caster, [_, {:schedule, 0, id}]} =
+    {caster, [_, {:schedule, 0, id} | _threshold]} =
       Caster.cast(Caster.new(), %{spell4_base_id: base_id}, @player, 0)
 
     Caster.execute(caster, id, @player, 0, world(units, roll))

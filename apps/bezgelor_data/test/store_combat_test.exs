@@ -38,4 +38,9 @@ defmodule BezgelorData.StoreCombatTest do
     assert Store.get_model_hit_radius(3) == 1.4
     assert Store.get_model_hit_radius(999_999) == nil
   end
+  test "spell thresholds (multi-tap follow-ups) by parent, in order" do
+    assert [32079, 32080] = Enum.map(Store.get_spell4_thresholds(32078), & &1.spell4IdToCast)
+    assert [66987, 71125, 71126] = Enum.map(Store.get_spell4_thresholds(58524), & &1.spell4IdToCast)
+    assert Store.get_spell4_thresholds(58591) == []
+  end
 end

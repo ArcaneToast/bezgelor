@@ -142,6 +142,17 @@ TABLE_CONFIG = {
         'transform': lambda records: [columns(r, 'budget', 'budgets') for r in records],
         'compact': True
     },
+    # Threshold (multi-tap) spells: the spell each further press casts
+    'Spell4Thresholds.tbl': {
+        'output': 'Spell4Thresholds.json',
+        'key': 'spell4thresholds',
+        'transform': lambda records: [
+            select_fields(r, ['ID', 'spell4IdParent', 'spell4IdToCast', 'orderIndex',
+                              'thresholdDuration', 'vitalEnumCostType00', 'vitalEnumCostType01',
+                              'vitalCostValue00', 'vitalCostValue01'])
+            for r in records],
+        'compact': True
+    },
     'ItemStat.tbl': {
         'output': 'ItemStat.json',
         'key': 'itemstat',

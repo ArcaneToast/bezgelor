@@ -144,6 +144,7 @@ defmodule BezgelorData.Store do
     :spell4_effects,
     :spell4_telegraphs,
     :telegraph_damage,
+    :spell4_thresholds,
     # Damage formulas, unit property defaults, factions, model hit radii
     :game_formulas,
     :unit_properties,
@@ -211,7 +212,9 @@ defmodule BezgelorData.Store do
     :telegraphs_by_spell,
     # Faction2 children by parent, Faction2Relationship rows by factionId0
     :factions_by_parent,
-    :faction_relationships_by_faction
+    :faction_relationships_by_faction,
+    # Spell4Thresholds rows by spell4IdParent
+    :spell4_thresholds_by_parent
   ]
 
   # Client API
@@ -1800,6 +1803,15 @@ defmodule BezgelorData.Store do
     end
   end
 
+  @doc "Spell4Thresholds rows (further presses of a threshold spell) for a Spell4, by orderIndex."
+  @spec get_spell4_thresholds(non_neg_integer()) :: [map()]
+  def get_spell4_thresholds(spell4_id) do
+    :spell4_thresholds_by_parent
+    |> lookup_index(spell4_id)
+    |> then(&fetch_by_ids(:spell4_thresholds, &1))
+    |> Enum.sort_by(&Map.get(&1, :orderIndex, 0))
+  end
+
   @doc "Faction2 entry by id."
   @spec get_faction2(non_neg_integer()) :: {:ok, map()} | :error
   def get_faction2(id), do: get(:factions2, id)
@@ -2333,6 +2345,7 @@ defmodule BezgelorData.Store do
       fn -> load_client_table(:spell4_effects, "Spell4Effects.json", "spell4effects") end,
       fn -> load_client_table(:spell4_telegraphs, "Spell4Telegraph.json", "spell4telegraph") end,
       fn -> load_client_table(:telegraph_damage, "TelegraphDamage.json", "telegraphdamage") end,
+      fn -> load_client_table(:spell4_thresholds, "Spell4Thresholds.json", "spell4thresholds") end,
       fn -> load_client_table(:game_formulas, "GameFormula.json", "gameformula") end,
       fn -> load_client_table(:unit_properties, "UnitProperty2.json", "unitproperty2") end,
       fn -> load_client_table(:factions2, "Faction2.json", "faction2") end,
@@ -3554,7 +3567,8 @@ defmodule BezgelorData.Store do
       fn -> build_index(:spell4_effects, :effects_by_spell, :spellId) end,
       fn -> build_index(:spell4_telegraphs, :telegraphs_by_spell, :spell4Id) end,
       fn -> build_index(:factions2, :factions_by_parent, :faction2IdParent) end,
-      fn -> build_index(:faction_relationships, :faction_relationships_by_faction, :factionId0) end
+      fn -> build_index(:faction_relationships, :faction_relationships_by_faction, :factionId0) end,
+      fn -> build_index(:spell4_thresholds, :spell4_thresholds_by_parent, :spell4IdParent) end
     ]
 
     Enum.each(index_builders, fn builder -> builder.() end)

@@ -12,7 +12,10 @@ defmodule BezgelorProtocol.ClientOracle.SpellPacketsTest do
     ServerSpellFinish,
     ServerSpellGo,
     ServerSpellInterrupted1,
-    ServerSpellStart
+    ServerSpellStart,
+    ServerSpellThresholdClear,
+    ServerSpellThresholdStart,
+    ServerSpellThresholdUpdate
   }
 
   @caster 0x2000_0001
@@ -90,5 +93,31 @@ defmodule BezgelorProtocol.ClientOracle.SpellPacketsTest do
                  cancel_cast: true
                }
              )
+  end
+  test "threshold packets (multi-tap spells)" do
+    assert :ok =
+             accepts(:server_spell_threshold_start, ServerSpellThresholdStart, %ServerSpellThresholdStart{
+               spell4_id: 32078,
+               root_spell4_id: 32078,
+               server_unique_id: 42
+             })
+
+    assert :ok =
+             accepts(
+               :server_spell_threshold_update,
+               ServerSpellThresholdUpdate,
+               %ServerSpellThresholdUpdate{spell4_id: 32078, current_threshold: 1}
+             )
+
+    assert :ok =
+             accepts(
+               :server_spell_threshold_clear,
+               ServerSpellThresholdClear,
+               %ServerSpellThresholdClear{spell4_id: 32078, process_cooldown: true}
+             )
+
+    # A truncated update (no CurrentThreshold byte) is rejected.
+    assert {:error, _} =
+             ClientOracle.accepts?(:server_spell_threshold_update, <<0x4E, 0x7D, 0x00>>)
   end
 end
