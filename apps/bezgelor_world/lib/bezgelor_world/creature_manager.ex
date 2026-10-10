@@ -672,7 +672,11 @@ defmodule BezgelorWorld.CreatureManager do
 
         # Build AI options, including patrol path if specified
         # Pass world_id, position, and spline_index for efficient automatic spline matching
-        ai_opts = build_ai_options(spawn_def, world_id, position, spline_index)
+        ai_opts =
+          if static_entity?(spawn_def),
+            do: [wander_enabled: false],
+            else: build_ai_options(spawn_def, world_id, position, spline_index)
+
         ai = AI.new(position, ai_opts)
 
         # Don't start movement on spawn - wait for players to enter zone
@@ -692,6 +696,11 @@ defmodule BezgelorWorld.CreatureManager do
         {:ok, guid, creature_state}
     end
   end
+
+  # World objects spawned through the creature pipeline (NexusForever entity types
+  # Simple 10, AiTurret 13, SimpleCollidable 32: arrows, pads, barriers, holograms)
+  # never wander or auto-patrol; only NonPlayer (0) units move.
+  defp static_entity?(spawn_def), do: (spawn_def[:entity_type] || 0) != 0
 
   # Build AI options from spawn definition
   # Supports:
