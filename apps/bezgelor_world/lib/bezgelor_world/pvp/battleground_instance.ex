@@ -10,7 +10,8 @@ defmodule BezgelorWorld.PvP.BattlegroundInstance do
   - Player spawning and respawning
   """
 
-  use GenServer
+  # A match that ends (or is stopped) must not be restarted by its supervisor.
+  use GenServer, restart: :temporary
 
   require Logger
 

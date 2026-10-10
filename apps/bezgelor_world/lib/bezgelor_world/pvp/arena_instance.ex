@@ -11,7 +11,8 @@ defmodule BezgelorWorld.PvP.ArenaInstance do
   - Rating calculations at match end
   """
 
-  use GenServer
+  # A match that ends (or is stopped) must not be restarted by its supervisor.
+  use GenServer, restart: :temporary
 
   require Logger
 
