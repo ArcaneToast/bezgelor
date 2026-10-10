@@ -56,7 +56,11 @@ defmodule BezgelorCore.AI do
             | :back_and_forth
             | :back_and_forth_reverse,
           patrol_direction: :forward | :backward,
-          patrol_pause_until: integer() | nil
+          patrol_pause_until: integer() | nil,
+          # Table spline patrol (client-driven SetPositionSpline); see BezgelorCore.Spline
+          patrol_spline: BezgelorCore.Spline.t() | nil,
+          patrol_spline_elapsed: float(),
+          patrol_spline_done: boolean()
         }
 
   defstruct state: :idle,
@@ -83,7 +87,10 @@ defmodule BezgelorCore.AI do
             patrol_speed: 2.0,
             patrol_mode: :cyclic,
             patrol_direction: :forward,
-            patrol_pause_until: nil
+            patrol_pause_until: nil,
+            patrol_spline: nil,
+            patrol_spline_elapsed: 0.0,
+            patrol_spline_done: false
 
   @doc """
   Create new AI state for a creature.
@@ -97,11 +104,15 @@ defmodule BezgelorCore.AI do
   - `:patrol_waypoints` - List of waypoint maps with :position and :pause_ms keys
   - `:patrol_speed` - Movement speed while patrolling (default: 2.0)
   - `:patrol_mode` - :cyclic or :back_and_forth (default: :cyclic)
+  - `:patrol_spline` - a `BezgelorCore.Spline` the client follows by itself
+    (takes precedence over waypoints)
+  - `:patrol_spline_elapsed` - where on the spline to start, in ms from its start
   """
   @spec new(position :: {float(), float(), float()}, opts :: keyword()) :: t()
   def new(spawn_position, opts \\ []) do
     patrol_waypoints = Keyword.get(opts, :patrol_waypoints, [])
-    patrol_enabled = length(patrol_waypoints) > 1
+    patrol_spline = Keyword.get(opts, :patrol_spline)
+    patrol_enabled = patrol_spline != nil or length(patrol_waypoints) > 1
 
     %__MODULE__{
       spawn_position: spawn_position,
@@ -114,7 +125,9 @@ defmodule BezgelorCore.AI do
       patrol_enabled: patrol_enabled,
       patrol_waypoints: patrol_waypoints,
       patrol_speed: Keyword.get(opts, :patrol_speed, 2.0),
-      patrol_mode: Keyword.get(opts, :patrol_mode, :cyclic)
+      patrol_mode: Keyword.get(opts, :patrol_mode, :cyclic),
+      patrol_spline: patrol_spline,
+      patrol_spline_elapsed: Keyword.get(opts, :patrol_spline_elapsed, 0.0) / 1
     }
   end
 
@@ -153,6 +166,7 @@ defmodule BezgelorCore.AI do
 
   def enter_combat(%__MODULE__{} = ai, target_guid) do
     now = System.monotonic_time(:millisecond)
+    ai = pause_spline_patrol(ai, now)
 
     %{
       ai
@@ -224,7 +238,19 @@ defmodule BezgelorCore.AI do
   """
   @spec respawn(t()) :: t()
   def respawn(%__MODULE__{} = ai) do
-    %{ai | state: :idle, combat_participants: MapSet.new()}
+    %{
+      ai
+      | state: :idle,
+        combat_participants: MapSet.new(),
+        # Back at the spawn point: pick the patrol up from there again
+        patrol_spline_elapsed:
+          if(ai.patrol_spline,
+            do: BezgelorCore.Spline.elapsed_nearest(ai.patrol_spline, ai.spawn_position),
+            else: 0.0
+          ),
+        patrol_spline_done: false,
+        movement_start_time: nil
+    }
   end
 
   @doc """
@@ -423,6 +449,9 @@ defmodule BezgelorCore.AI do
   - {:wander_complete, ai} - Wandering finished (returns updated AI)
   - {:start_patrol, ai} - Start patrol movement (returns updated AI with path)
   - {:patrol_segment_complete, ai} - Patrol segment done, may pause or continue
+  - {:start_spline_patrol, ai, position} - Launch the table spline (client moves the unit)
+  - {:spline_patrol_moved, ai, position} - Server-side position along the spline
+  - {:spline_patrol_complete, ai, position} - A one-shot spline reached its end
   - :none - No action needed
   """
   @spec tick(t(), map()) ::
@@ -432,8 +461,43 @@ defmodule BezgelorCore.AI do
           | {:wander_complete, t()}
           | {:start_patrol, t()}
           | {:patrol_segment_complete, t()}
+          | {:start_spline_patrol, t(), {float(), float(), float()}}
+          | {:spline_patrol_moved, t(), {float(), float(), float()}}
+          | {:spline_patrol_complete, t(), {float(), float(), float()}}
           | :none
   def tick(%__MODULE__{state: :dead}, _context), do: :none
+
+  # Table spline patrol: the client animates the whole spline from one command,
+  # so the server only launches it and tracks the position.
+  def tick(
+        %__MODULE__{state: :idle, patrol_enabled: true, patrol_spline: %BezgelorCore.Spline{}} =
+          ai,
+        _context
+      ) do
+    if ai.patrol_spline_done do
+      :none
+    else
+      now = System.monotonic_time(:millisecond)
+      new_ai = %{ai | state: :patrol, movement_start_time: now - trunc(ai.patrol_spline_elapsed)}
+      {:start_spline_patrol, new_ai, spline_position(new_ai, now)}
+    end
+  end
+
+  def tick(
+        %__MODULE__{state: :patrol, patrol_spline: %BezgelorCore.Spline{} = spline} = ai,
+        _context
+      ) do
+    now = System.monotonic_time(:millisecond)
+    elapsed = now - ai.movement_start_time
+    position = BezgelorCore.Spline.position_at(spline, elapsed)
+
+    if BezgelorCore.Spline.finished?(spline, elapsed) do
+      {:spline_patrol_complete,
+       %{ai | state: :idle, patrol_spline_done: true, movement_start_time: nil}, position}
+    else
+      {:spline_patrol_moved, ai, position}
+    end
+  end
 
   def tick(%__MODULE__{state: :idle, patrol_enabled: true} = ai, context) do
     # Patrol takes priority over wandering
@@ -692,6 +756,39 @@ defmodule BezgelorCore.AI do
       # Default fallback - treat as cyclic forward
       _ ->
         {rem(current + 1, length(waypoints)), direction}
+    end
+  end
+
+  @doc """
+  Elapsed milliseconds along the patrol spline, and the client time parameter
+  (`SetPositionSpline` position) for it. `nil` unless following a spline.
+  """
+  @spec spline_progress(t(), integer()) :: {float(), float()} | nil
+  def spline_progress(
+        %__MODULE__{state: :patrol, patrol_spline: %BezgelorCore.Spline{} = spline} = ai,
+        now
+      )
+      when is_integer(ai.movement_start_time) do
+    elapsed = (now - ai.movement_start_time) / 1
+    {elapsed, BezgelorCore.Spline.t_at(spline, elapsed)}
+  end
+
+  def spline_progress(_ai, _now), do: nil
+
+  @doc "Server-side position along the patrol spline (`nil` unless following one)."
+  @spec spline_position(t(), integer()) :: {float(), float(), float()} | nil
+  def spline_position(%__MODULE__{patrol_spline: spline} = ai, now) do
+    case spline_progress(ai, now) do
+      {elapsed, _t} -> BezgelorCore.Spline.position_at(spline, elapsed)
+      nil -> nil
+    end
+  end
+
+  # Remember how far along the spline the creature got so it resumes there.
+  defp pause_spline_patrol(%__MODULE__{} = ai, now) do
+    case spline_progress(ai, now) do
+      {elapsed, _t} -> %{ai | patrol_spline_elapsed: elapsed, movement_start_time: nil}
+      nil -> ai
     end
   end
 

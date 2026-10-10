@@ -62,6 +62,31 @@ defmodule BezgelorWorld.CreatureViewTest do
     assert MapSet.size(session.visible_creatures) == 0
   end
 
+  test "a creature following a table spline is sent the spline from where it is now" do
+    nodes = for x <- [-10.0, 0.0, 30.0, 60.0, 70.0], do: %{position: {x, 0.0, 0.0}, delay: 0.0}
+    {:ok, spline} = BezgelorCore.Spline.new(2903, nodes, 0, 2, 3.0)
+
+    ai = BezgelorCore.AI.new({0.0, 0.0, 0.0}, patrol_spline: spline, patrol_spline_elapsed: 5_000)
+    {:start_spline_patrol, ai, position} = BezgelorCore.AI.tick(ai, %{})
+
+    creature = %{
+      entity: %BezgelorCore.Entity{guid: 77, type: :creature, position: position, creature_id: 1},
+      template: %{display_info: 0, max_health: 100, level: 1},
+      ai: ai,
+      spawn_def: %{}
+    }
+
+    assert [{:server_entity_create, _}, {:server_entity_command, command}] =
+             CreatureView.packets_for(creature)
+
+    {_elapsed, t} = BezgelorCore.AI.spline_progress(ai, System.monotonic_time(:millisecond))
+    expected = BezgelorProtocol.CreatureMovement.spline_commands(spline, t)
+
+    # Same commands the AI broadcast launches with (time and t may differ by a few ms)
+    assert byte_size(command) == byte_size(BezgelorProtocol.CreatureMovement.encode(77, expected))
+    assert_in_delta t, 5_000 / spline.cycle_ms, 0.01
+  end
+
   test "small moves within the throttle don't re-sync" do
     {_packets, session} = CreatureView.enter_world(%{}, @world, {14_000.0, 0.0, 14_000.0})
     state = %{session_data: Map.merge(state_at({14_001.0, 0.0, 14_000.0}).session_data, session)}

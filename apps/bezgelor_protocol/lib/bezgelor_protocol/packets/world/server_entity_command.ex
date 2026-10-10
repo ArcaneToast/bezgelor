@@ -21,7 +21,11 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCommand do
 
   - `:set_position` - Instant position change
   - `:set_position_path` - Path following with waypoints
+  - `:set_position_spline` - Follow a client Spline2 table spline by id
   - `:set_state` - State change (idle, moving, etc.)
+  - `:set_state_default` - Let the client derive the state (includes ground snapping)
+  - `:set_mode` / `:set_mode_default` - Movement mode (0 Walk, 1 Swim, 2 Slide, 3 Free)
+  - `:set_velocity_defaults` - Reset velocity
   - `:set_rotation` - Rotation update
   - `:set_move` - Movement direction
   - `:set_move_defaults` - Reset movement
@@ -67,11 +71,16 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCommand do
   # Entity command types (5 bits) - only defining those currently in use
   @cmd_set_position 2
   @cmd_set_position_path 4
+  @cmd_set_position_spline 5
+  @cmd_set_velocity_defaults 10
   @cmd_set_move 11
   @cmd_set_move_defaults 13
   @cmd_set_rotation 14
   @cmd_set_rotation_defaults 21
   @cmd_set_state 24
+  @cmd_set_state_default 26
+  @cmd_set_mode 27
+  @cmd_set_mode_default 29
 
   # Spline types (2 bits)
   @spline_type_linear 0
@@ -104,7 +113,22 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCommand do
               offset: non_neg_integer(),
               blend: boolean()
             }
+          | %{
+              type: :set_position_spline,
+              spline_id: non_neg_integer(),
+              speed: float(),
+              position: float(),
+              mode: 0..10,
+              offset: non_neg_integer(),
+              blend: boolean(),
+              is_continuing: boolean(),
+              adjust_speed_to_length: boolean()
+            }
           | %{type: :set_state, state: non_neg_integer()}
+          | %{required(:type) => :set_state_default, optional(:strafe) => boolean()}
+          | %{type: :set_mode, mode: non_neg_integer()}
+          | %{type: :set_mode_default}
+          | %{required(:type) => :set_velocity_defaults, optional(:blend) => boolean()}
           | %{type: :set_rotation, rotation: position(), blend: boolean()}
           | %{type: :set_rotation_defaults, blend: boolean()}
           | %{type: :set_move, move: position(), blend: boolean()}
@@ -165,6 +189,47 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCommand do
     |> PacketWriter.write_bits(spline_mode_to_int(Map.get(cmd, :spline_mode, :one_shot)), 4)
     |> PacketWriter.write_uint32_bits(Map.get(cmd, :offset, 0))
     |> PacketWriter.write_bits(bool_to_bit(Map.get(cmd, :blend, true)), 1)
+  end
+
+  # NexusForever SetPositionSplineCommand; client unpack 0x1400adec0. `position`
+  # is the spline time parameter to start from (0.0 = first travelled node).
+  defp write_command(%{type: :set_position_spline} = cmd, writer) do
+    writer
+    |> PacketWriter.write_bits(@cmd_set_position_spline, 5)
+    |> PacketWriter.write_uint32_bits(cmd.spline_id)
+    |> PacketWriter.write_float32_bits(Map.get(cmd, :speed, 0.0) / 1)
+    |> PacketWriter.write_float32_bits(Map.get(cmd, :position, 0.0) / 1)
+    |> PacketWriter.write_packed_vector3(Map.get(cmd, :formation, {0.0, 0.0, 0.0}))
+    |> PacketWriter.write_bits(Map.get(cmd, :mode, 0), 4)
+    |> PacketWriter.write_uint32_bits(Map.get(cmd, :offset, 0))
+    |> PacketWriter.write_bits(bool_to_bit(Map.get(cmd, :blend, false)), 1)
+    |> PacketWriter.write_bits(bool_to_bit(Map.get(cmd, :is_continuing, false)), 1)
+    |> PacketWriter.write_bits(bool_to_bit(Map.get(cmd, :adjust_speed_to_length, true)), 1)
+  end
+
+  # The *Default commands each carry one bit (NexusForever: Strafe / Unused / Blend).
+  defp write_command(%{type: :set_state_default} = cmd, writer) do
+    writer
+    |> PacketWriter.write_bits(@cmd_set_state_default, 5)
+    |> PacketWriter.write_bits(bool_to_bit(Map.get(cmd, :strafe, false)), 1)
+  end
+
+  defp write_command(%{type: :set_mode} = cmd, writer) do
+    writer
+    |> PacketWriter.write_bits(@cmd_set_mode, 5)
+    |> PacketWriter.write_uint32_bits(Map.get(cmd, :mode, 0))
+  end
+
+  defp write_command(%{type: :set_mode_default}, writer) do
+    writer
+    |> PacketWriter.write_bits(@cmd_set_mode_default, 5)
+    |> PacketWriter.write_bits(0, 1)
+  end
+
+  defp write_command(%{type: :set_velocity_defaults} = cmd, writer) do
+    writer
+    |> PacketWriter.write_bits(@cmd_set_velocity_defaults, 5)
+    |> PacketWriter.write_bits(bool_to_bit(Map.get(cmd, :blend, false)), 1)
   end
 
   defp write_command(%{type: :set_state} = cmd, writer) do
