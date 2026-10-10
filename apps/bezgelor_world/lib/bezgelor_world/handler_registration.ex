@@ -44,7 +44,6 @@ defmodule BezgelorWorld.HandlerRegistration do
     QuestHandler,
     ReputationHandler,
     SocialHandler,
-    SpellHandler,
     StorefrontHandler,
     TitleHandler,
     TradeskillHandler
@@ -56,7 +55,6 @@ defmodule BezgelorWorld.HandlerRegistration do
   # modules were written against an invented layout. Registering them would make the
   # handlers misparse real client traffic, so they stay off until ported from NF.
   @pending_port [
-    :client_cast_spell,
     :client_chat,
     :client_emote,
     :client_quest_share,
@@ -71,9 +69,6 @@ defmodule BezgelorWorld.HandlerRegistration do
     # Chat
     {:client_chat, ChatHandler},
     {:client_emote, ChatHandler},
-    # Spells
-    {:client_cast_spell, SpellHandler},
-    {:client_cancel_cast, SpellHandler},
     # Combat
     {:client_set_target, CombatHandler},
     {:client_respawn, CombatHandler},

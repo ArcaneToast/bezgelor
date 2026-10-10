@@ -1,62 +1,65 @@
 defmodule BezgelorProtocol.Packets.World.ServerSpellStart do
   @moduledoc """
-  Spell cast started notification.
-
-  ## Overview
-
-  Sent when a spell cast begins. Used to show the cast bar on clients.
-  Instant spells (cast_time = 0) skip this and go directly to finish.
-
-  ## Wire Format
+  ServerSpellStart (0x07FF): a unit started casting (NexusForever `ServerSpellStart`).
 
   ```
-  caster_guid  : uint64  - Entity casting the spell
-  spell_id     : uint32  - Spell being cast
-  cast_time    : uint32  - Duration in milliseconds
-  target_guid  : uint64  - Target entity (0 for self/ground)
+  server_unique_id          : uint32 (casting id, echoed by ServerSpellGo/Finish)
+  spell4_id                 : 18 bits
+  root_spell4_id            : 18 bits
+  parent_spell4_id          : 18 bits
+  caster_id                 : uint32
+  unused                    : uint16
+  primary_target_id         : uint32
+  field_position            : Position
+  yaw                       : float32
+  initial_positions         : count(8) + InitialPosition
+  telegraph_positions       : count(8) + TelegraphPosition
+  user_initiated_spell_cast : bit
+  use_creature_overrides    : bit
   ```
+
+  The client takes the cast time from its own Spell4 table.
   """
-
   @behaviour BezgelorProtocol.Packet.Writable
 
   alias BezgelorProtocol.PacketWriter
+  alias BezgelorProtocol.Packets.World.SpellPositions
 
-  defstruct [:caster_guid, :spell_id, :cast_time, :target_guid]
-
-  @type t :: %__MODULE__{
-          caster_guid: non_neg_integer(),
-          spell_id: non_neg_integer(),
-          cast_time: non_neg_integer(),
-          target_guid: non_neg_integer()
-        }
+  defstruct server_unique_id: 0,
+            spell4_id: 0,
+            root_spell4_id: 0,
+            parent_spell4_id: 0,
+            caster_id: 0,
+            primary_target_id: 0,
+            field_position: {0.0, 0.0, 0.0},
+            yaw: 0.0,
+            initial_positions: [],
+            telegraph_positions: [],
+            user_initiated_spell_cast: true,
+            use_creature_overrides: false
 
   @impl true
   def opcode, do: :server_spell_start
 
   @impl true
-  @spec write(t(), PacketWriter.t()) :: {:ok, PacketWriter.t()}
-  def write(%__MODULE__{} = packet, writer) do
-    writer =
-      writer
-      |> PacketWriter.write_uint64(packet.caster_guid)
-      |> PacketWriter.write_uint32(packet.spell_id)
-      |> PacketWriter.write_uint32(packet.cast_time)
-      |> PacketWriter.write_uint64(packet.target_guid || 0)
-
-    {:ok, writer}
+  def write(%__MODULE__{} = p, writer) do
+    {:ok,
+     writer
+     |> PacketWriter.write_uint32(p.server_unique_id)
+     |> PacketWriter.write_bits(p.spell4_id, 18)
+     |> PacketWriter.write_bits(p.root_spell4_id, 18)
+     |> PacketWriter.write_bits(p.parent_spell4_id, 18)
+     |> PacketWriter.write_uint32(p.caster_id)
+     |> PacketWriter.write_uint16(0)
+     |> PacketWriter.write_uint32(p.primary_target_id)
+     |> SpellPositions.write_position(p.field_position)
+     |> PacketWriter.write_float32(p.yaw / 1)
+     |> SpellPositions.write_initial_positions(p.initial_positions)
+     |> SpellPositions.write_telegraph_positions(p.telegraph_positions)
+     |> PacketWriter.write_bits(bit(p.user_initiated_spell_cast), 1)
+     |> PacketWriter.write_bits(bit(p.use_creature_overrides), 1)}
   end
 
-  @doc """
-  Create a spell start packet.
-  """
-  @spec new(non_neg_integer(), non_neg_integer(), non_neg_integer(), non_neg_integer() | nil) ::
-          t()
-  def new(caster_guid, spell_id, cast_time, target_guid \\ nil) do
-    %__MODULE__{
-      caster_guid: caster_guid,
-      spell_id: spell_id,
-      cast_time: cast_time,
-      target_guid: target_guid || 0
-    }
-  end
+  defp bit(true), do: 1
+  defp bit(_), do: 0
 end
