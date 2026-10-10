@@ -83,11 +83,19 @@ defmodule BezgelorWorld.CreatureManager do
     GenServer.call(__MODULE__, :list_creatures)
   end
 
-  @doc "Get live creatures in a world within range of a position."
-  @spec get_creatures_in_range(non_neg_integer(), {float(), float(), float()}, float()) ::
+  @doc """
+  Get live creatures in a world within range of a position. With
+  `include_dead: true`, corpses too: a dead creature stays visible until it
+  respawns (NexusForever keeps dead units on the map), so player views want
+  them while spells don't.
+  """
+  @spec get_creatures_in_range(non_neg_integer(), {float(), float(), float()}, float(), keyword()) ::
           [creature_state()]
-  def get_creatures_in_range(world_id, position, range) do
-    GenServer.call(__MODULE__, {:get_creatures_in_range, world_id, position, range})
+  def get_creatures_in_range(world_id, position, range, opts \\ []) do
+    GenServer.call(
+      __MODULE__,
+      {:get_creatures_in_range, world_id, position, range, Keyword.get(opts, :include_dead, false)}
+    )
   end
 
   @doc "Apply damage to a creature from a player."
@@ -269,13 +277,13 @@ defmodule BezgelorWorld.CreatureManager do
   end
 
   @impl true
-  def handle_call({:get_creatures_in_range, world_id, position, range}, _from, state) do
+  def handle_call({:get_creatures_in_range, world_id, position, range, include_dead}, _from, state) do
     now = System.monotonic_time(:millisecond)
 
     creatures =
       for {_guid, creature_state} <- state.creatures,
           Map.get(creature_state, :world_id) == world_id,
-          not AI.dead?(creature_state.ai),
+          include_dead or not AI.dead?(creature_state.ai),
           creature_state = at_current_position(creature_state, now),
           AI.distance(creature_state.entity.position, position) <= range,
           do: creature_state

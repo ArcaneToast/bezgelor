@@ -157,7 +157,9 @@ defmodule BezgelorProtocol.CreatureView do
   end
 
   defp creatures_in_range(world_id, position, range) do
-    CreatureManager.get_creatures_in_range(world_id, position, range)
+    # Corpses stay in view (their ServerEntityCreate carries 0 health) until
+    # they respawn.
+    CreatureManager.get_creatures_in_range(world_id, position, range, include_dead: true)
   catch
     :exit, reason ->
       Logger.warning("CreatureManager unavailable for view sync: #{inspect(reason)}")

@@ -87,6 +87,23 @@ defmodule BezgelorWorld.CreatureViewTest do
     assert_in_delta t, 5_000 / spline.cycle_ms, 0.01
   end
 
+  test "a creature killed in view stays in view as a corpse" do
+    {:ok, guid} = CreatureManager.spawn_creature(1, {15_000.0, 0.0, 15_000.0}, @world)
+    {_packets, session} = CreatureView.enter_world(%{}, @world, {15_000.0, 0.0, 15_000.0})
+    {:ok, :killed, _} = CreatureManager.damage_creature(guid, 12_345, 100_000)
+
+    # A later re-sync (in-client, a second after the kill) used to destroy it.
+    state =
+      %{
+        session_data:
+          Map.merge(state_at({15_000.0, 0.0, 15_000.0}).session_data, %{session | last_view_sync: nil})
+      }
+      |> CreatureView.maybe_sync()
+
+    assert receive_sent() == []
+    assert MapSet.member?(state.session_data.visible_creatures, guid)
+  end
+
   test "small moves within the throttle don't re-sync" do
     {_packets, session} = CreatureView.enter_world(%{}, @world, {14_000.0, 0.0, 14_000.0})
     state = %{session_data: Map.merge(state_at({14_001.0, 0.0, 14_000.0}).session_data, session)}

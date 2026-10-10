@@ -60,7 +60,7 @@ defmodule BezgelorWorld.CreatureManagerTest do
     end
   end
 
-  describe "get_creatures_in_range/3" do
+  describe "get_creatures_in_range/4" do
     test "returns creatures within range" do
       {:ok, _} = CreatureManager.spawn_creature(1, {1000.0, 1000.0, 1000.0}, 1)
       {:ok, _} = CreatureManager.spawn_creature(2, {1005.0, 1000.0, 1000.0}, 1)
@@ -93,6 +93,16 @@ defmodule BezgelorWorld.CreatureManagerTest do
 
       # Dead creature should not be included
       refute Enum.any?(creatures, fn c -> c.entity.guid == guid end)
+    end
+
+    test "include_dead: true returns corpses, so player views keep them until respawn" do
+      {:ok, guid} = CreatureManager.spawn_creature(1, {2100.0, 2100.0, 2100.0}, 1)
+      {:ok, :killed, _} = CreatureManager.damage_creature(guid, 12345, 1000)
+
+      assert [%{entity: %{guid: ^guid, health: 0}}] =
+               CreatureManager.get_creatures_in_range(1, {2100.0, 2100.0, 2100.0}, 10.0,
+                 include_dead: true
+               )
     end
   end
 
