@@ -11,6 +11,7 @@ defmodule BezgelorProtocol.ClientOracle.WorldPacketsTest do
 
   alias BezgelorProtocol.Packets.World.{
     ServerEntityCommand,
+    ServerEntityCreate,
     ServerEntityDestroy,
     ServerQuestList,
     ServerStoreCategories
@@ -140,6 +141,80 @@ defmodule BezgelorProtocol.ClientOracle.WorldPacketsTest do
                ClientOracle.accepts?(
                  :server_store_categories,
                  ClientOracle.encode(ServerStoreCategories, packet)
+               )
+    end
+  end
+
+  describe "ServerEntityCreate (0x0262)" do
+    defp creature_state(entity_type) do
+      %{
+        entity: %BezgelorCore.Entity{
+          guid: 0x4000_0001,
+          type: :creature,
+          name: "Holoring",
+          level: 3,
+          position: {91.0, -850.0, -470.0},
+          rotation: {1.5, 0.0, 0.0},
+          health: 100,
+          max_health: 100,
+          creature_id: 73416,
+          faction: 219
+        },
+        template: %{display_info: 29333, max_health: 100, level: 3, faction: :neutral},
+        ai: BezgelorCore.AI.new({91.0, -850.0, -470.0}, wander_enabled: false),
+        spawn_def: %{
+          entity_type: entity_type,
+          creature_id: 73416,
+          display_info: 29333,
+          faction1: 219,
+          faction2: 219
+        },
+        world_id: 3460
+      }
+    end
+
+    for {name, type} <- [non_player: 0, simple: 10, simple_collidable: 32] do
+      test "creature spawn as #{name}" do
+        packet = ServerEntityCreate.from_creature(creature_state(unquote(type)))
+
+        assert :ok =
+                 ClientOracle.accepts?(
+                   :server_entity_create,
+                   ClientOracle.encode(ServerEntityCreate, packet)
+                 )
+      end
+    end
+
+    test "player with stats, appearance and gear" do
+      packet = %ServerEntityCreate{
+        guid: 0x2000_0001,
+        entity_type: 20,
+        character_id: 1,
+        realm_id: 1,
+        name: "Tester",
+        race: 1,
+        class: 1,
+        sex: 0,
+        group_id: 0,
+        bones: [0.1, -0.2, 0.0],
+        title: 0,
+        create_flags: 0,
+        stats: [{0, 0, 500}, {10, 0, 3}, {15, 0, 1}],
+        properties: [{7, 500.0, 500.0}],
+        time: 1234,
+        visible_items: [{24, 5, 0, 0}, {25, 135, 0, 0}, {1, 4567, 0, -1}],
+        faction1: 167,
+        faction2: 167,
+        display_info: 0,
+        outfit_info: 0,
+        position: {61.8, -848.5, -500.3},
+        rotation: {-2.75, 0.0, 0.0}
+      }
+
+      assert :ok =
+               ClientOracle.accepts?(
+                 :server_entity_create,
+                 ClientOracle.encode(ServerEntityCreate, packet)
                )
     end
   end
