@@ -109,11 +109,6 @@ class EntityStat:
 class SQLParser:
     """Parses NexusForever SQL dump files."""
 
-    # Regex for INSERT INTO entity VALUES
-    ENTITY_INSERT_RE = re.compile(
-        r"INSERT INTO `entity`.*?VALUES\s*(.*?);",
-        re.IGNORECASE | re.DOTALL
-    )
 
     # Regex for individual value tuples
     VALUE_TUPLE_RE = re.compile(
@@ -121,29 +116,15 @@ class SQLParser:
         re.DOTALL
     )
 
-    # Regex for INSERT INTO entity_spline VALUES
-    SPLINE_INSERT_RE = re.compile(
-        r"INSERT INTO `entity_spline`.*?VALUES\s*(.*?);",
-        re.IGNORECASE | re.DOTALL
-    )
 
-    # Regex for INSERT INTO entity_stats VALUES
-    STATS_INSERT_RE = re.compile(
-        r"INSERT INTO `entity_stats`.*?VALUES\s*(.*?);",
-        re.IGNORECASE | re.DOTALL
-    )
 
     @classmethod
     def parse_sql_file(cls, filepath: Path) -> Tuple[List[EntitySpawn], List[EntitySpline], List[EntityStat]]:
-        """Parse a SQL file and extract entity data."""
+        """Parse a SQL file and extract entity, spline and stat data."""
         with open(filepath, 'r', encoding='utf-8') as f:
             content = f.read()
 
-        entities = cls._parse_entities(content)
-        splines = cls._parse_splines(content)
-        stats = cls._parse_stats(content)
-
-        return entities, splines, stats
+        return cls._parse_all(content)
 
     # Regex for @GUID+N pattern
     GUID_VAR_RE = re.compile(r'@GUID\s*\+\s*(\d+)', re.IGNORECASE)
@@ -167,36 +148,37 @@ class SQLParser:
         # Try parsing as regular integer
         return int(value)
 
-    # INSERT INTO `entity` (<columns>) VALUES <tuples>;  (columns vary per block)
-    ENTITY_BLOCK_RE = re.compile(
-        r"INSERT INTO `entity`\s*\(([^)]*)\)\s*VALUES\s*(.*?);",
+    # INSERT INTO `<table>` (<columns>) VALUES <tuples>;  (columns vary per block)
+    TABLE_BLOCK_RE = re.compile(
+        r"INSERT INTO `(entity|entity_spline|entity_stats)`\s*\(([^)]*)\)\s*VALUES\s*(.*?);",
         re.IGNORECASE | re.DOTALL
     )
     SET_GUID_RE = re.compile(r"SET\s+@GUID\s*=", re.IGNORECASE)
 
     @classmethod
-    def _parse_entities(cls, content: str) -> List[EntitySpawn]:
-        """Extract entity spawn data from SQL content.
+    def _parse_all(cls, content: str) -> Tuple[List[EntitySpawn], List[EntitySpline], List[EntityStat]]:
+        """Extract entities, splines and stats in one ordered pass.
 
         Columns are read by name from each INSERT's column list (blocks differ:
         QuestChecklistIdx/ActivePropId are optional). @GUID is emulated the way
         the SQL evaluates it: each `SET @GUID = (SELECT MAX(id) ...)` rebases to
-        the highest id inserted so far.
+        the highest entity id inserted so far, and entity_spline/entity_stats rows
+        in the same block resolve @GUID+N against that same base.
         """
-        entities = []
+        entities: List[EntitySpawn] = []
+        splines: List[EntitySpline] = []
+        stats: List[EntityStat] = []
 
         world_id = 0
         world_match = re.search(r'SET\s+@WORLD\s*=\s*(\d+)', content, re.IGNORECASE)
         if world_match:
             world_id = int(world_match.group(1))
 
-        # Walk statements in order so @GUID rebasing matches SQL semantics.
         max_id = 0
         guid_base = 0
-        pos = 0
         events = sorted(
             [(m.start(), 'set', m) for m in cls.SET_GUID_RE.finditer(content)] +
-            [(m.start(), 'insert', m) for m in cls.ENTITY_BLOCK_RE.finditer(content)],
+            [(m.start(), 'insert', m) for m in cls.TABLE_BLOCK_RE.finditer(content)],
             key=lambda e: e[0]
         )
         for _, kind, match in events:
@@ -204,91 +186,58 @@ class SQLParser:
                 guid_base = max_id
                 continue
 
-            columns = [c.strip().strip('`').lower() for c in match.group(1).split(',')]
-            for tuple_match in cls.VALUE_TUPLE_RE.finditer(match.group(2)):
+            table = match.group(1).lower()
+            columns = [c.strip().strip('`').lower() for c in match.group(2).split(',')]
+            for tuple_match in cls.VALUE_TUPLE_RE.finditer(match.group(3)):
                 values = cls._parse_values(tuple_match.group(1))
                 if len(values) != len(columns):
-                    print(f"Warning: column/value count mismatch ({len(columns)} vs {len(values)})", file=sys.stderr)
+                    print(f"Warning: {table} column/value count mismatch ({len(columns)} vs {len(values)})", file=sys.stderr)
                     continue
                 row = dict(zip(columns, (v.strip() for v in values)))
+
+                def ref(key):
+                    return cls._parse_int_or_var(row[key], guid_base, world_id)
 
                 def opt_int(key):
                     v = row.get(key)
                     return None if v in (None, '', 'NULL') else cls._parse_int_or_var(v, guid_base, world_id)
 
                 try:
-                    spawn_id = cls._parse_int_or_var(row['id'], guid_base, world_id)
-                    max_id = max(max_id, spawn_id)
-                    entities.append(EntitySpawn(
-                        id=spawn_id,
-                        entity_type=int(row['type']),
-                        creature_id=int(row['creature']),
-                        world_id=cls._parse_int_or_var(row['world'], 0, world_id),
-                        area_id=int(row.get('area', 0)),
-                        x=float(row['x']), y=float(row['y']), z=float(row['z']),
-                        rx=float(row['rx']), ry=float(row['ry']), rz=float(row['rz']),
-                        display_info=int(row.get('displayinfo', 0)),
-                        outfit_info=int(row.get('outfitinfo', 0)),
-                        faction1=int(row.get('faction1', 0)),
-                        faction2=int(row.get('faction2', 0)),
-                        quest_checklist_idx=opt_int('questchecklistidx') or 0,
-                        active_prop_id=opt_int('activepropid'),
-                    ))
+                    if table == 'entity':
+                        spawn_id = ref('id')
+                        max_id = max(max_id, spawn_id)
+                        entities.append(EntitySpawn(
+                            id=spawn_id,
+                            entity_type=int(row['type']),
+                            creature_id=int(row['creature']),
+                            world_id=cls._parse_int_or_var(row['world'], 0, world_id),
+                            area_id=int(row.get('area', 0)),
+                            x=float(row['x']), y=float(row['y']), z=float(row['z']),
+                            rx=float(row['rx']), ry=float(row['ry']), rz=float(row['rz']),
+                            display_info=int(row.get('displayinfo', 0)),
+                            outfit_info=int(row.get('outfitinfo', 0)),
+                            faction1=int(row.get('faction1', 0)),
+                            faction2=int(row.get('faction2', 0)),
+                            quest_checklist_idx=opt_int('questchecklistidx') or 0,
+                            active_prop_id=opt_int('activepropid'),
+                        ))
+                    elif table == 'entity_spline':
+                        splines.append(EntitySpline(
+                            entity_id=ref('id'),
+                            spline_id=int(row['splineid']),
+                            spline_mode=int(row['mode']),
+                            speed=float(row['speed']),
+                        ))
+                    else:
+                        stats.append(EntityStat(
+                            entity_id=ref('id'),
+                            stat_id=int(row['stat']),
+                            value=float(row['value']),
+                        ))
                 except (ValueError, KeyError) as e:
-                    print(f"Warning: Failed to parse entity: {e!r}", file=sys.stderr)
+                    print(f"Warning: Failed to parse {table} row: {e!r}", file=sys.stderr)
 
-        return entities
-
-    @classmethod
-    def _parse_splines(cls, content: str) -> List[EntitySpline]:
-        """Extract entity spline data from SQL content."""
-        splines = []
-
-        for match in cls.SPLINE_INSERT_RE.finditer(content):
-            values_block = match.group(1)
-
-            for tuple_match in cls.VALUE_TUPLE_RE.finditer(values_block):
-                values_str = tuple_match.group(1)
-                values = cls._parse_values(values_str)
-
-                if len(values) >= 4:
-                    try:
-                        spline = EntitySpline(
-                            entity_id=int(values[0]),
-                            spline_id=int(values[1]),
-                            spline_mode=int(values[2]),
-                            speed=float(values[3])
-                        )
-                        splines.append(spline)
-                    except (ValueError, IndexError) as e:
-                        print(f"Warning: Failed to parse spline: {e}", file=sys.stderr)
-
-        return splines
-
-    @classmethod
-    def _parse_stats(cls, content: str) -> List[EntityStat]:
-        """Extract entity stat data from SQL content."""
-        stats = []
-
-        for match in cls.STATS_INSERT_RE.finditer(content):
-            values_block = match.group(1)
-
-            for tuple_match in cls.VALUE_TUPLE_RE.finditer(values_block):
-                values_str = tuple_match.group(1)
-                values = cls._parse_values(values_str)
-
-                if len(values) >= 3:
-                    try:
-                        stat = EntityStat(
-                            entity_id=int(values[0]),
-                            stat_id=int(values[1]),
-                            value=float(values[2])
-                        )
-                        stats.append(stat)
-                    except (ValueError, IndexError) as e:
-                        print(f"Warning: Failed to parse stat: {e}", file=sys.stderr)
-
-        return stats
+        return entities, splines, stats
 
     @staticmethod
     def _parse_values(values_str: str) -> List[str]:

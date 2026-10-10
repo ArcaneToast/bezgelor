@@ -725,10 +725,18 @@ defmodule BezgelorWorld.CreatureManager do
   # Supports:
   #   - patrol_waypoints: [...] - pre-enriched patrol waypoints from entity_spline matching
   #   - patrol_path: "path_name" - named patrol path from patrol_paths.json
+  #   - patrol_path_id: 123 - NexusForever entity_spline (Spline2 id + mode + speed)
   #   - spline_id: 123 - numeric spline ID from client Spline2.tbl data
-  #   - auto_spline: true - automatically find nearest spline within threshold
-  #   - (default) - automatic spline matching when no explicit patrol is set
+  #   - auto_spline: true - opt-in: guess the nearest spline within 15 units
+  #   - wander: true - opt-in random wandering
+  # With none of these the creature stands still, like NexusForever spawns
+  # without an entity_spline.
   defp build_ai_options(spawn_def, world_id, position, spline_index) do
+    patrol_opts(spawn_def, world_id, position, spline_index) ++
+      [wander_enabled: Map.get(spawn_def, :wander, false)]
+  end
+
+  defp patrol_opts(spawn_def, world_id, position, spline_index) do
     # Check for pre-enriched patrol data first (from entity_spline matching during load)
     waypoints = Map.get(spawn_def, :patrol_waypoints)
 
@@ -740,6 +748,21 @@ defmodule BezgelorWorld.CreatureManager do
           patrol_speed: Map.get(spawn_def, :patrol_speed, 3.0),
           patrol_mode: Map.get(spawn_def, :patrol_mode, :cyclic)
         ]
+
+      # NexusForever entity_spline: spline id with its own mode and speed
+      spline_id = Map.get(spawn_def, :patrol_path_id) ->
+        case BezgelorData.Store.get_spline_as_patrol(spline_id) do
+          {:ok, patrol_data} ->
+            [
+              patrol_waypoints: patrol_data.waypoints,
+              patrol_speed: nf_spline_speed(Map.get(spawn_def, :patrol_speed), patrol_data.speed),
+              patrol_mode: nf_spline_mode(Map.get(spawn_def, :patrol_mode))
+            ]
+
+          :error ->
+            Logger.warning("Spline #{spline_id} not found for creature spawn")
+            []
+        end
 
       # Check for explicit spline_id (numeric client spline)
       spline_id = Map.get(spawn_def, :spline_id) ->
@@ -771,15 +794,28 @@ defmodule BezgelorWorld.CreatureManager do
             []
         end
 
-      # Auto-match to nearest spline within threshold (default behavior)
-      # Only triggers for creatures without explicit spline/patrol assignments
-      Map.get(spawn_def, :auto_spline, true) ->
+      # Opt-in guess: nearest spline within threshold
+      Map.get(spawn_def, :auto_spline, false) ->
         find_auto_spline(spline_index, world_id, position)
 
       true ->
         []
     end
   end
+
+  # NexusForever SplineMode (Game.Static/Entity/Movement/Spline/SplineMode.cs).
+  # Modes 6+ are unimplemented in NexusForever too; treat them as cyclic.
+  defp nf_spline_mode(0), do: :one_shot
+  defp nf_spline_mode(1), do: :back_and_forth
+  defp nf_spline_mode(2), do: :cyclic
+  defp nf_spline_mode(3), do: :one_shot_reverse
+  defp nf_spline_mode(4), do: :back_and_forth_reverse
+  defp nf_spline_mode(5), do: :cyclic_reverse
+  defp nf_spline_mode(_), do: :cyclic
+
+  # entity_spline Speed: -1 (or missing) means "use the spline's default".
+  defp nf_spline_speed(speed, _default) when is_number(speed) and speed > 0, do: speed / 1
+  defp nf_spline_speed(_, default), do: default
 
   # Find the nearest spline to the spawn position for automatic patrol assignment
   # Uses pre-built spatial index for efficient O(n) lookup instead of O(n*m)
