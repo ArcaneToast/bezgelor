@@ -273,16 +273,37 @@ defmodule BezgelorProtocol.Connection do
 
   @impl GenServer
   def handle_cast({:send_packet, opcode, payload}, state) do
-    # World server uses encrypted packets, other servers use plain
-    state =
-      if state.connection_type == :world do
-        do_send_encrypted_world_packet(state, opcode, payload)
-      else
-        do_send_packet(state, opcode, payload)
-      end
+    cond do
+      stale_creature_command?(opcode, payload, state) ->
+        {:noreply, state}
 
-    {:noreply, state}
+      # World server uses encrypted packets, other servers use plain
+      state.connection_type == :world ->
+        {:noreply, do_send_encrypted_world_packet(state, opcode, payload)}
+
+      true ->
+        {:noreply, do_send_packet(state, opcode, payload)}
+    end
   end
+
+  # Movement for a creature this client no longer has (destroyed when it left
+  # view) is dropped: the creature AI can look up its viewers just before a view
+  # sync removes this connection, and the client reports commands for unknown
+  # units as "Unhandled network message".
+  defp stale_creature_command?(:server_entity_command, <<guid::little-32, _::bitstring>>, %{
+         connection_type: :world,
+         session_data: session_data
+       }) do
+    case session_data[:visible_creatures] do
+      %MapSet{} = visible ->
+        BezgelorCore.EntityId.creature?(guid) and not MapSet.member?(visible, guid)
+
+      _ ->
+        false
+    end
+  end
+
+  defp stale_creature_command?(_opcode, _payload, _state), do: false
 
   # Private functions
 
