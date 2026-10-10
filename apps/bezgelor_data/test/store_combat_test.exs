@@ -1,0 +1,41 @@
+defmodule BezgelorData.StoreCombatTest do
+  use ExUnit.Case
+
+  alias BezgelorData.Store
+
+  describe "damage formula data" do
+    test "GameFormula entries carry the client's armor and power constants" do
+      # 1234: armor mitigation (cap 75%), 1266: assault/support power scaling.
+      assert {:ok, %{dataint01: 75, datafloat0: 50.0, datafloat01: 0.008}} =
+               Store.get_game_formula(1234)
+
+      assert {:ok, %{datafloat0: 0.25, datafloat01: 0.25}} = Store.get_game_formula(1266)
+    end
+
+    test "UnitProperty2 defaults" do
+      assert Store.unit_property_default(0) == 1.0
+      # DamageDealtMultiplierPhysical
+      assert Store.unit_property_default(141) == 1.0
+      # AssaultRating
+      assert Store.unit_property_default(35) == 0.0
+      # CriticalHitSeverityMultiplier
+      assert Store.unit_property_default(127) == 1.5
+      assert Store.unit_property_default(9_999) == 0.0
+    end
+  end
+
+  describe "factions" do
+    test "faction tree and relationships" do
+      assert {:ok, %{id: 166}} = Store.get_faction2(166)
+      assert Enum.all?(Store.get_faction2_children(165), &(&1.faction2IdParent == 165))
+
+      assert [%{factionId0: 166} | _] = Store.get_faction2_relationships(166)
+      assert Store.get_faction2_relationships(0) == []
+    end
+  end
+
+  test "model hit radius" do
+    assert Store.get_model_hit_radius(3) == 1.4
+    assert Store.get_model_hit_radius(999_999) == nil
+  end
+end

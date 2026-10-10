@@ -67,6 +67,39 @@ TABLE_CONFIG = {
         'transform': lambda records: records,
         'compact': True
     },
+    # Damage formulas and unit property defaults (DamageCalculator)
+    'GameFormula.tbl': {
+        'output': 'GameFormula.json',
+        'key': 'gameformula',
+        'transform': lambda records: records,
+        'compact': True
+    },
+    'UnitProperty2.tbl': {
+        'output': 'UnitProperty2.json',
+        'key': 'unitproperty2',
+        'transform': lambda records: [select_fields(r, ['ID', 'enumName', 'defaultValue']) for r in records],
+        'compact': True
+    },
+    # Faction tree and friendships (who may attack whom)
+    'Faction2.tbl': {
+        'output': 'Faction2.json',
+        'key': 'faction2',
+        'transform': lambda records: [select_fields(r, ['ID', 'faction2IdParent', 'flags']) for r in records],
+        'compact': True
+    },
+    'Faction2Relationship.tbl': {
+        'output': 'Faction2Relationship.json',
+        'key': 'faction2relationship',
+        'transform': lambda records: records,
+        'compact': True
+    },
+    # Unit hit radius for telegraph hit tests
+    'Creature2ModelInfo.tbl': {
+        'output': 'Creature2ModelInfo.json',
+        'key': 'creature2modelinfo',
+        'transform': lambda records: [select_fields(r, ['ID', 'hitRadius']) for r in records],
+        'compact': True
+    },
     'Class.tbl': {
         'output': 'Class.json',
         'key': 'class',

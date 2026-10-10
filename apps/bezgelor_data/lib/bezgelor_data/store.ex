@@ -143,7 +143,13 @@ defmodule BezgelorData.Store do
     # Spell effects and telegraphs (client Spell4Effects, Spell4Telegraph, TelegraphDamage)
     :spell4_effects,
     :spell4_telegraphs,
-    :telegraph_damage
+    :telegraph_damage,
+    # Damage formulas, unit property defaults, factions, model hit radii
+    :game_formulas,
+    :unit_properties,
+    :factions2,
+    :faction_relationships,
+    :creature_model_infos
   ]
 
   # Secondary index tables for efficient lookups by foreign key
@@ -189,7 +195,10 @@ defmodule BezgelorData.Store do
     :spells_by_base,
     # Spell4Effects and Spell4Telegraph rows by Spell4 id
     :effects_by_spell,
-    :telegraphs_by_spell
+    :telegraphs_by_spell,
+    # Faction2 children by parent, Faction2Relationship rows by factionId0
+    :factions_by_parent,
+    :faction_relationships_by_faction
   ]
 
   # Client API
@@ -1765,6 +1774,49 @@ defmodule BezgelorData.Store do
     end)
   end
 
+  @doc "GameFormula entry (dataint0..04, datafloat0..04) by id."
+  @spec get_game_formula(non_neg_integer()) :: {:ok, map()} | :error
+  def get_game_formula(id), do: get(:game_formulas, id)
+
+  @doc "UnitProperty2 default value for a property id (0.0 for unknown properties)."
+  @spec unit_property_default(non_neg_integer()) :: float()
+  def unit_property_default(property_id) do
+    case get(:unit_properties, property_id) do
+      {:ok, %{defaultValue: value}} -> value / 1
+      _ -> 0.0
+    end
+  end
+
+  @doc "Faction2 entry by id."
+  @spec get_faction2(non_neg_integer()) :: {:ok, map()} | :error
+  def get_faction2(id), do: get(:factions2, id)
+
+  @doc "Faction2 entries whose parent is `faction_id`."
+  @spec get_faction2_children(non_neg_integer()) :: [map()]
+  def get_faction2_children(faction_id) do
+    :factions_by_parent
+    |> lookup_index(faction_id)
+    |> then(&fetch_by_ids(:factions2, &1))
+  end
+
+  @doc "Faction2Relationship rows from `faction_id` (factionId0), in table order."
+  @spec get_faction2_relationships(non_neg_integer()) :: [map()]
+  def get_faction2_relationships(faction_id) do
+    :faction_relationships_by_faction
+    |> lookup_index(faction_id)
+    |> then(&fetch_by_ids(:faction_relationships, &1))
+    |> Enum.sort_by(& &1.id)
+  end
+
+  @doc "Creature2ModelInfo hit radius (nil when the model is unknown)."
+  @spec get_model_hit_radius(non_neg_integer()) :: float() | nil
+  def get_model_hit_radius(model_info_id) do
+    case get(:creature_model_infos, model_info_id) do
+      {:ok, info} -> Map.get(info, :hitRadius, 0) / 1
+      :error -> nil
+    end
+  end
+
   @doc "List all character creation templates."
   @spec get_all_character_creations() :: [map()]
   def get_all_character_creations, do: list(:character_creations)
@@ -2268,6 +2320,13 @@ defmodule BezgelorData.Store do
       fn -> load_client_table(:spell4_effects, "Spell4Effects.json", "spell4effects") end,
       fn -> load_client_table(:spell4_telegraphs, "Spell4Telegraph.json", "spell4telegraph") end,
       fn -> load_client_table(:telegraph_damage, "TelegraphDamage.json", "telegraphdamage") end,
+      fn -> load_client_table(:game_formulas, "GameFormula.json", "gameformula") end,
+      fn -> load_client_table(:unit_properties, "UnitProperty2.json", "unitproperty2") end,
+      fn -> load_client_table(:factions2, "Faction2.json", "faction2") end,
+      fn ->
+        load_client_table(:faction_relationships, "Faction2Relationship.json", "faction2relationship")
+      end,
+      fn -> load_client_table(:creature_model_infos, "Creature2ModelInfo.json", "creature2modelinfo") end,
       # Character customization
       fn -> load_character_customizations() end,
       # Item display source entries
@@ -3470,7 +3529,9 @@ defmodule BezgelorData.Store do
       # Spell4 tiers by Spell4Base
       fn -> build_index(:spells, :spells_by_base, :base_spell_id) end,
       fn -> build_index(:spell4_effects, :effects_by_spell, :spellId) end,
-      fn -> build_index(:spell4_telegraphs, :telegraphs_by_spell, :spell4Id) end
+      fn -> build_index(:spell4_telegraphs, :telegraphs_by_spell, :spell4Id) end,
+      fn -> build_index(:factions2, :factions_by_parent, :faction2IdParent) end,
+      fn -> build_index(:faction_relationships, :faction_relationships_by_faction, :factionId0) end
     ]
 
     Enum.each(index_builders, fn builder -> builder.() end)
