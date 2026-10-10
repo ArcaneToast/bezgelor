@@ -42,7 +42,37 @@ TABLE_CONFIG = {
         'key': 'items',
         'transform': lambda records: [transform_item(r) for r in records if should_include_item(r)]
     },
+    # Raw client tables (uppercase ID, loaded with Store.load_client_table)
+    'Class.tbl': {
+        'output': 'Class.json',
+        'key': 'class',
+        'transform': lambda records: records
+    },
+    'SpellLevel.tbl': {
+        'output': 'SpellLevel.json',
+        'key': 'spelllevel',
+        'transform': lambda records: records
+    },
+    'Spell4Base.tbl': {
+        'output': 'Spell4Base.json',
+        'key': 'spell4base',
+        'transform': lambda records: [select_fields(r, SPELL4BASE_FIELDS) for r in records],
+        'compact': True
+    },
 }
+
+# Spell4Base columns the server uses (the full table is ~45k rows x 42 columns).
+SPELL4BASE_FIELDS = [
+    'ID', 'localizedTextIdName', 'spell4HitResultId', 'spell4TargetMechanicId',
+    'spell4TargetAngleId', 'spell4PrerequisiteId', 'spell4ValidTargetId',
+    'parameterAEAngle', 'parameterAEMaxAngle', 'parameterAEDistance', 'parameterAEMaxDistance',
+    'spell4BaseIdPrerequisiteSpell', 'spell4SpellTypesIdSpellType', 'castMethod', 'school',
+    'spellClass', 'weaponSlot', 'castBarType', 'classIdPlayer', 'targetingFlags', 'telegraphFlagsEnum',
+]
+
+
+def select_fields(record: dict, fields: list) -> dict:
+    return {f: record[f] for f in fields if f in record}
 
 
 def should_include_creature(record: dict) -> bool:
@@ -193,7 +223,10 @@ def extract_table(tbl_path: Path, config: dict, output_dir: Path) -> bool:
         output_data = {config['key']: transformed}
 
         with open(output_path, 'w', encoding='utf-8') as f:
-            json.dump(output_data, f, indent=2, ensure_ascii=False)
+            if config.get('compact'):
+                json.dump(output_data, f, separators=(',', ':'), ensure_ascii=False)
+            else:
+                json.dump(output_data, f, indent=2, ensure_ascii=False)
 
         print(f"  Wrote {output_path}")
         return True
@@ -215,6 +248,12 @@ def main():
         'output_dir',
         nargs='?',
         help='Output directory (default: ../../apps/bezgelor_data/priv/data/)'
+    )
+    parser.add_argument(
+        '--only',
+        nargs='+',
+        metavar='TBL',
+        help='Only extract these tables (e.g. --only Class.tbl SpellLevel.tbl)'
     )
 
     args = parser.parse_args()
@@ -242,6 +281,8 @@ def main():
     failed = 0
 
     for tbl_name, config in TABLE_CONFIG.items():
+        if args.only and tbl_name not in args.only:
+            continue
         tbl_path = tbl_dir / tbl_name
         if extract_table(tbl_path, config, output_dir):
             success += 1

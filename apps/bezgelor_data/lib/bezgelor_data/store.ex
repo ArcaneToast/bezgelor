@@ -134,7 +134,11 @@ defmodule BezgelorData.Store do
     :splines,
     :spline_nodes,
     # Entity spline mappings (from NexusForever.WorldDatabase)
-    :entity_splines
+    :entity_splines,
+    # Class abilities (client Class, SpellLevel and Spell4Base tables)
+    :classes,
+    :spell_levels,
+    :spell4_bases
   ]
 
   # Secondary index tables for efficient lookups by foreign key
@@ -1684,6 +1688,23 @@ defmodule BezgelorData.Store do
   @spec get_character_creation(non_neg_integer()) :: {:ok, map()} | :error
   def get_character_creation(id), do: get(:character_creations, id)
 
+  @doc "Client Class table entry (innate, attack and resurrect spells per class)."
+  @spec get_class(non_neg_integer()) :: {:ok, map()} | :error
+  def get_class(class_id), do: get(:classes, class_id)
+
+  @doc "SpellLevel entries for a class: which Spell4 ids unlock at which character level."
+  @spec get_class_spell_levels(non_neg_integer()) :: [map()]
+  def get_class_spell_levels(class_id) do
+    :spell_levels
+    |> list()
+    |> Enum.filter(&(&1.classId == class_id))
+    |> Enum.sort_by(&{&1.characterLevel, &1.id})
+  end
+
+  @doc "Client Spell4Base entry (ability identity: name, spell type, cast method, targeting)."
+  @spec get_spell4_base(non_neg_integer()) :: {:ok, map()} | :error
+  def get_spell4_base(id), do: get(:spell4_bases, id)
+
   @doc "List all character creation templates."
   @spec get_all_character_creations() :: [map()]
   def get_all_character_creations, do: list(:character_creations)
@@ -2180,6 +2201,9 @@ defmodule BezgelorData.Store do
       fn -> load_harvest_loot() end,
       # Character creation templates
       fn -> load_client_table(:character_creations, "CharacterCreation.json", "charactercreation") end,
+      fn -> load_client_table(:classes, "Class.json", "class") end,
+      fn -> load_client_table(:spell_levels, "SpellLevel.json", "spelllevel") end,
+      fn -> load_client_table(:spell4_bases, "Spell4Base.json", "spell4base") end,
       # Character customization
       fn -> load_character_customizations() end,
       # Item display source entries
