@@ -63,11 +63,11 @@ defmodule BezgelorWorld.CreatureManager do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
-  @doc "Spawn a creature from a template at a position."
-  @spec spawn_creature(non_neg_integer(), {float(), float(), float()}) ::
+  @doc "Spawn a creature from a template at a position in a world."
+  @spec spawn_creature(non_neg_integer(), {float(), float(), float()}, non_neg_integer() | nil) ::
           {:ok, non_neg_integer()} | {:error, term()}
-  def spawn_creature(template_id, position) do
-    GenServer.call(__MODULE__, {:spawn_creature, template_id, position})
+  def spawn_creature(template_id, position, world_id \\ nil) do
+    GenServer.call(__MODULE__, {:spawn_creature, template_id, position, world_id})
   end
 
   @doc "Get a creature by GUID."
@@ -82,10 +82,11 @@ defmodule BezgelorWorld.CreatureManager do
     GenServer.call(__MODULE__, :list_creatures)
   end
 
-  @doc "Get creatures within range of a position."
-  @spec get_creatures_in_range({float(), float(), float()}, float()) :: [creature_state()]
-  def get_creatures_in_range(position, range) do
-    GenServer.call(__MODULE__, {:get_creatures_in_range, position, range})
+  @doc "Get live creatures in a world within range of a position."
+  @spec get_creatures_in_range(non_neg_integer(), {float(), float(), float()}, float()) ::
+          [creature_state()]
+  def get_creatures_in_range(world_id, position, range) do
+    GenServer.call(__MODULE__, {:get_creatures_in_range, world_id, position, range})
   end
 
   @doc "Apply damage to a creature from a player."
@@ -187,7 +188,7 @@ defmodule BezgelorWorld.CreatureManager do
   end
 
   @impl true
-  def handle_call({:spawn_creature, template_id, position}, _from, state) do
+  def handle_call({:spawn_creature, template_id, position, world_id}, _from, state) do
     case CreatureTemplate.get(template_id) do
       nil ->
         {:reply, {:error, :template_not_found}, state}
@@ -215,7 +216,8 @@ defmodule BezgelorWorld.CreatureManager do
           template: template,
           ai: ai,
           spawn_position: position,
-          respawn_timer: nil
+          respawn_timer: nil,
+          world_id: world_id
         }
 
         creatures = Map.put(state.creatures, guid, creature_state)
@@ -236,12 +238,13 @@ defmodule BezgelorWorld.CreatureManager do
   end
 
   @impl true
-  def handle_call({:get_creatures_in_range, position, range}, _from, state) do
+  def handle_call({:get_creatures_in_range, world_id, position, range}, _from, state) do
     creatures =
       state.creatures
       |> Map.values()
-      |> Enum.filter(fn %{entity: entity, ai: ai} ->
-        not AI.dead?(ai) and AI.distance(entity.position, position) <= range
+      |> Enum.filter(fn %{entity: entity, ai: ai} = creature_state ->
+        Map.get(creature_state, :world_id) == world_id and not AI.dead?(ai) and
+          AI.distance(entity.position, position) <= range
       end)
 
     {:reply, creatures, state}
@@ -285,7 +288,9 @@ defmodule BezgelorWorld.CreatureManager do
   def handle_call({:load_zone_spawns, world_id}, _from, state) do
     case Store.get_creature_spawns(world_id) do
       {:ok, zone_data} ->
-        {spawned_count, new_state} = spawn_from_definitions(zone_data.creature_spawns, world_id, state)
+        {spawned_count, new_state} =
+          spawn_from_definitions(zone_data.creature_spawns, world_id, state)
+
         Logger.info("Loaded #{spawned_count} creature spawns for world #{world_id}")
         {:reply, {:ok, spawned_count}, new_state}
 
@@ -328,7 +333,9 @@ defmodule BezgelorWorld.CreatureManager do
   def handle_cast({:load_zone_spawns_async, world_id}, state) do
     case Store.get_creature_spawns(world_id) do
       {:ok, zone_data} ->
-        {spawned_count, new_state} = spawn_from_definitions(zone_data.creature_spawns, world_id, state)
+        {spawned_count, new_state} =
+          spawn_from_definitions(zone_data.creature_spawns, world_id, state)
+
         Logger.info("Loaded #{spawned_count} creature spawns for world #{world_id}")
         {:noreply, new_state}
 
@@ -475,10 +482,10 @@ defmodule BezgelorWorld.CreatureManager do
         needs_ai_processing?(creature_state, now)
       end)
 
-
     # Process the filtered creatures
     creatures =
-      Enum.reduce(creatures_needing_update, state.creatures, fn {guid, creature_state}, creatures ->
+      Enum.reduce(creatures_needing_update, state.creatures, fn {guid, creature_state},
+                                                                creatures ->
         case process_creature_ai(creature_state, now) do
           {:no_change, _} ->
             creatures
@@ -498,8 +505,8 @@ defmodule BezgelorWorld.CreatureManager do
     ai = creature_state.ai
 
     # Always process creatures in combat or evading
+    # Process creatures in zones with players
     ai.state == :combat or ai.state == :evade or
-      # Process creatures in zones with players
       MapSet.member?(active_zones, world_id)
   end
 
@@ -582,7 +589,13 @@ defmodule BezgelorWorld.CreatureManager do
       {:start_wander, new_ai} ->
         # Creature is starting to wander - broadcast movement to players in zone
         world_id = Map.get(creature_state, :world_id)
-        broadcast_creature_movement(entity.guid, new_ai.movement_path, new_ai.wander_speed, world_id)
+
+        broadcast_creature_movement(
+          entity.guid,
+          new_ai.movement_path,
+          new_ai.wander_speed,
+          world_id
+        )
 
         # Update entity position to path end (client will animate the movement)
         end_position = List.last(new_ai.movement_path) || entity.position
@@ -597,7 +610,13 @@ defmodule BezgelorWorld.CreatureManager do
       {:start_patrol, new_ai} ->
         # Creature is starting a patrol segment - broadcast movement to players in zone
         world_id = Map.get(creature_state, :world_id)
-        broadcast_creature_movement(entity.guid, new_ai.movement_path, new_ai.patrol_speed, world_id)
+
+        broadcast_creature_movement(
+          entity.guid,
+          new_ai.movement_path,
+          new_ai.patrol_speed,
+          world_id
+        )
 
         # Update entity position to path end (client will animate the movement)
         end_position = List.last(new_ai.movement_path) || entity.position
@@ -1010,7 +1029,8 @@ defmodule BezgelorWorld.CreatureManager do
     # Armor reduces damage (capped at 75% mitigation)
     mitigation = min(armor, 0.75)
     final_damage = round(base_damage * (1 - mitigation))
-    max(final_damage, 1)  # Always deal at least 1 damage
+    # Always deal at least 1 damage
+    max(final_damage, 1)
   end
 
   # Get defensive stats for a player target
@@ -1102,7 +1122,9 @@ defmodule BezgelorWorld.CreatureManager do
     # Zone.Instance.broadcast routes via WorldManager's zone_index
     ZoneInstance.broadcast({world_id, 1}, {:server_entity_command, packet_data})
 
-    Logger.debug("Broadcast movement for creature #{creature_guid} in zone #{world_id}, path length: #{length(path)}")
+    Logger.debug(
+      "Broadcast movement for creature #{creature_guid} in zone #{world_id}, path length: #{length(path)}"
+    )
   end
 
   defp broadcast_creature_movement(_creature_guid, _path, _speed, _world_id), do: :ok

@@ -60,24 +60,36 @@ defmodule BezgelorWorld.CreatureManagerTest do
     end
   end
 
-  describe "get_creatures_in_range/2" do
+  describe "get_creatures_in_range/3" do
     test "returns creatures within range" do
-      {:ok, _} = CreatureManager.spawn_creature(1, {1000.0, 1000.0, 1000.0})
-      {:ok, _} = CreatureManager.spawn_creature(2, {1005.0, 1000.0, 1000.0})
-      {:ok, _} = CreatureManager.spawn_creature(3, {1050.0, 1000.0, 1000.0})
+      {:ok, _} = CreatureManager.spawn_creature(1, {1000.0, 1000.0, 1000.0}, 1)
+      {:ok, _} = CreatureManager.spawn_creature(2, {1005.0, 1000.0, 1000.0}, 1)
+      {:ok, _} = CreatureManager.spawn_creature(3, {1050.0, 1000.0, 1000.0}, 1)
 
-      creatures = CreatureManager.get_creatures_in_range({1000.0, 1000.0, 1000.0}, 10.0)
+      creatures = CreatureManager.get_creatures_in_range(1, {1000.0, 1000.0, 1000.0}, 10.0)
 
       assert length(creatures) == 2
     end
 
+    test "excludes creatures in other worlds at the same coordinates" do
+      {:ok, here} = CreatureManager.spawn_creature(1, {3000.0, 3000.0, 3000.0}, 1)
+      {:ok, other} = CreatureManager.spawn_creature(1, {3000.0, 3000.0, 3000.0}, 2)
+
+      guids =
+        CreatureManager.get_creatures_in_range(1, {3000.0, 3000.0, 3000.0}, 10.0)
+        |> Enum.map(& &1.entity.guid)
+
+      assert here in guids
+      refute other in guids
+    end
+
     test "excludes dead creatures" do
-      {:ok, guid} = CreatureManager.spawn_creature(1, {2000.0, 2000.0, 2000.0})
+      {:ok, guid} = CreatureManager.spawn_creature(1, {2000.0, 2000.0, 2000.0}, 1)
 
       # Kill the creature
       {:ok, :killed, _} = CreatureManager.damage_creature(guid, 12345, 1000)
 
-      creatures = CreatureManager.get_creatures_in_range({2000.0, 2000.0, 2000.0}, 10.0)
+      creatures = CreatureManager.get_creatures_in_range(1, {2000.0, 2000.0, 2000.0}, 10.0)
 
       # Dead creature should not be included
       refute Enum.any?(creatures, fn c -> c.entity.guid == guid end)
