@@ -14,7 +14,7 @@ defmodule BezgelorProtocol.CreatureView do
 
   @compile {:no_warn_undefined, [BezgelorWorld.CreatureManager, BezgelorWorld.CreatureViewers]}
 
-  alias BezgelorProtocol.Connection
+  alias BezgelorProtocol.{Connection, CreatureMovement}
   alias BezgelorProtocol.Packets.World.{ServerEntityCreate, ServerEntityDestroy}
   alias BezgelorProtocol.PacketWriter
   alias BezgelorWorld.{CreatureManager, CreatureViewers}
@@ -81,11 +81,27 @@ defmodule BezgelorProtocol.CreatureView do
     ai = creature_state.ai
 
     movement =
-      if ai.state in [:patrol, :wandering] and length(ai.movement_path || []) > 1,
-        do: build_movement_packet(creature_state),
-        else: []
+      cond do
+        spline = spline_movement(creature_state) -> [spline]
+        ai.state in [:patrol, :wandering] and length(ai.movement_path || []) > 1 ->
+          build_movement_packet(creature_state)
+        true -> []
+      end
 
     [create_packet | movement]
+  end
+
+  # A creature following a client table spline: send the spline from where it is
+  # now; the client carries on from that time parameter.
+  defp spline_movement(%{ai: ai, entity: entity}) do
+    case BezgelorCore.AI.spline_progress(ai, now()) do
+      {_elapsed, t} ->
+        {:server_entity_command,
+         CreatureMovement.encode(entity.guid, CreatureMovement.spline_commands(ai.patrol_spline, t))}
+
+      nil ->
+        nil
+    end
   end
 
   defp sync(session_data, world_id, position) do
@@ -157,7 +173,6 @@ defmodule BezgelorProtocol.CreatureView do
   # Build a movement packet for a creature that's already moving
   # Calculates remaining path based on elapsed time to avoid sending stale movement
   defp build_movement_packet(creature_state) do
-    alias BezgelorProtocol.Packets.World.ServerEntityCommand
     alias BezgelorCore.Movement
 
     ai = creature_state.ai
@@ -196,32 +211,8 @@ defmodule BezgelorProtocol.CreatureView do
 
       # Only send if we have a valid path
       if length(adjusted_path) >= 2 do
-        # Build movement commands (same as CreatureManager.broadcast_creature_movement)
-        state_command = %{type: :set_state, state: 0x02}
-        move_defaults = %{type: :set_move_defaults, blend: false}
-        rotation_defaults = %{type: :set_rotation_defaults, blend: false}
-
-        path_command = %{
-          type: :set_position_path,
-          positions: adjusted_path,
-          speed: speed,
-          spline_type: :linear,
-          spline_mode: :one_shot,
-          offset: 0,
-          blend: true
-        }
-
-        packet = %ServerEntityCommand{
-          guid: guid,
-          time: BezgelorCore.EntityClock.now(),
-          time_reset: false,
-          server_controlled: true,
-          commands: [state_command, move_defaults, rotation_defaults, path_command]
-        }
-
-        writer = PacketWriter.new()
-        {:ok, writer} = ServerEntityCommand.write(packet, writer)
-        data = PacketWriter.to_binary(writer)
+        # Same commands as CreatureManager.broadcast_creature_movement
+        data = CreatureMovement.encode(guid, CreatureMovement.path_commands(adjusted_path, speed))
 
         [{:server_entity_command, data}]
       else

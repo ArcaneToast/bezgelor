@@ -7,7 +7,7 @@ defmodule BezgelorProtocol.ClientOracle.WorldPacketsTest do
 
   @moduletag :client_oracle
 
-  alias BezgelorProtocol.ClientOracle
+  alias BezgelorProtocol.{ClientOracle, CreatureMovement}
 
   alias BezgelorProtocol.Packets.World.{
     ServerEntityCommand,
@@ -71,6 +71,36 @@ defmodule BezgelorProtocol.ClientOracle.WorldPacketsTest do
                  :server_entity_command,
                  ClientOracle.encode(ServerEntityCommand, packet)
                )
+    end
+
+    test "table spline patrol launch as sent by the creature AI" do
+      nodes =
+        for x <- [-5.0, 0.0, 10.0, 20.0, 25.0],
+            do: %{position: {x, -700.0, 100.0}, delay: 10.0}
+
+      {:ok, spline} = BezgelorCore.Spline.new(15022, nodes, 1, 8, 3.0)
+      payload = CreatureMovement.encode(0x4000_0001, CreatureMovement.spline_commands(spline, 1.37))
+
+      assert :ok = ClientOracle.accepts?(:server_entity_command, payload)
+    end
+
+    test "creature stop, path and default commands" do
+      for commands <- [
+            CreatureMovement.stop_commands({4706.3, -734.7, -5662.1}),
+            CreatureMovement.path_commands([{1.0, 2.0, 3.0}, {4.0, 5.0, 6.0}], 2.5),
+            [
+              %{type: :set_velocity_defaults, blend: false},
+              %{type: :set_state_default},
+              %{type: :set_mode_default},
+              %{type: :set_mode, mode: 3}
+            ]
+          ] do
+        assert :ok =
+                 ClientOracle.accepts?(
+                   :server_entity_command,
+                   CreatureMovement.encode(0x4000_0001, commands)
+                 )
+      end
     end
 
     test "position, rotation and move commands" do
@@ -183,6 +213,39 @@ defmodule BezgelorProtocol.ClientOracle.WorldPacketsTest do
                    ClientOracle.encode(ServerEntityCreate, packet)
                  )
       end
+    end
+
+    test "vendor creature with captured spawn stats (Data-type StandState) and two factions" do
+      state = creature_state(0)
+
+      state = %{
+        state
+        | spawn_def:
+            Map.merge(state.spawn_def, %{
+              vendor: true,
+              faction2: 166,
+              stat_overrides: [
+                %{stat_id: 0, value: 51_803_840.0},
+                %{stat_id: 10, value: 50.0},
+                %{stat_id: 12, value: 1.0},
+                %{stat_id: 13, value: 0.0},
+                %{stat_id: 14, value: 4745.0},
+                %{stat_id: 15, value: 1.0},
+                %{stat_id: 20, value: 46_024_420.0},
+                %{stat_id: 21, value: 2.0},
+                %{stat_id: 22, value: 0.0}
+              ]
+            })
+      }
+
+      packet = ServerEntityCreate.from_creature(state)
+      assert packet.create_flags == 0x04
+
+      assert :ok =
+               ClientOracle.accepts?(
+                 :server_entity_create,
+                 ClientOracle.encode(ServerEntityCreate, packet)
+               )
     end
 
     test "player with stats, appearance and gear" do

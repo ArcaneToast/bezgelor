@@ -30,7 +30,8 @@ defmodule BezgelorWorld.CreatureManager do
 
   require Logger
 
-  alias BezgelorCore.{AI, CreatureTemplate, Entity}
+  alias BezgelorCore.{AI, CreatureTemplate, Entity, Spline}
+  alias BezgelorProtocol.CreatureMovement
   alias BezgelorWorld.{CombatBroadcaster, CreatureDeath, TickScheduler, WorldManager}
   alias BezgelorData.Store
   alias BezgelorWorld.Zone.Instance, as: ZoneInstance
@@ -357,8 +358,7 @@ defmodule BezgelorWorld.CreatureManager do
           state
 
         creature_state ->
-          ai = AI.enter_combat(creature_state.ai, target_guid)
-          new_creature_state = %{creature_state | ai: ai}
+          new_creature_state = enter_combat(creature_state, target_guid)
           %{state | creatures: Map.put(state.creatures, creature_guid, new_creature_state)}
       end
 
@@ -407,16 +407,16 @@ defmodule BezgelorWorld.CreatureManager do
   ## Private Functions
 
   defp apply_damage_to_creature(creature_state, attacker_guid, damage, state) do
-    entity = Entity.apply_damage(creature_state.entity, damage)
     ai = AI.add_threat(creature_state.ai, attacker_guid, damage)
 
     # Enter combat if not already
-    ai =
-      if not AI.in_combat?(ai) do
-        AI.enter_combat(ai, attacker_guid)
-      else
-        ai
-      end
+    creature_state =
+      if AI.in_combat?(ai),
+        do: %{creature_state | ai: ai},
+        else: enter_combat(%{creature_state | ai: ai}, attacker_guid)
+
+    ai = creature_state.ai
+    entity = Entity.apply_damage(creature_state.entity, damage)
 
     if Entity.dead?(entity) do
       # Creature died
@@ -627,6 +627,45 @@ defmodule BezgelorWorld.CreatureManager do
       {:patrol_segment_complete, new_ai} ->
         # Patrol segment finished, creature may be pausing or continuing
         {:updated, %{creature_state | ai: new_ai}}
+
+      {:start_spline_patrol, new_ai, position} ->
+        # One command; the client follows the whole spline from here on.
+        {_elapsed, t} = AI.spline_progress(new_ai, System.monotonic_time(:millisecond))
+
+        broadcast_entity_commands(
+          entity.guid,
+          CreatureMovement.spline_commands(new_ai.patrol_spline, t)
+        )
+
+        {:updated, %{creature_state | ai: new_ai, entity: %{entity | position: position}}}
+
+      {:spline_patrol_moved, new_ai, position} ->
+        {:updated, %{creature_state | ai: new_ai, entity: %{entity | position: position}}}
+
+      {:spline_patrol_complete, new_ai, position} ->
+        {:updated, %{creature_state | ai: new_ai, entity: %{entity | position: position}}}
+    end
+  end
+
+  # Entering combat while following a client spline: the client would keep the
+  # creature walking its patrol, so stop it where the server thinks it is. The AI
+  # remembers the spot and resumes the spline from there once it is idle again.
+  defp enter_combat(creature_state, target_guid) do
+    now = System.monotonic_time(:millisecond)
+    stop_at = AI.spline_position(creature_state.ai, now)
+    ai = AI.enter_combat(creature_state.ai, target_guid)
+
+    case stop_at do
+      nil ->
+        %{creature_state | ai: ai}
+
+      position ->
+        broadcast_entity_commands(
+          creature_state.entity.guid,
+          CreatureMovement.stop_commands(position)
+        )
+
+        %{creature_state | ai: ai, entity: %{creature_state.entity | position: position}}
     end
   end
 
@@ -708,7 +747,7 @@ defmodule BezgelorWorld.CreatureManager do
           ai: ai,
           spawn_position: position,
           respawn_timer: nil,
-          spawn_def: spawn_def,
+          spawn_def: Map.put(spawn_def, :vendor, vendor?(creature_id)),
           world_id: world_id
         }
 
@@ -720,6 +759,14 @@ defmodule BezgelorWorld.CreatureManager do
   # Simple 10, AiTurret 13, SimpleCollidable 32: arrows, pads, barriers, holograms)
   # never wander or auto-patrol; only NonPlayer (0) units move.
   defp static_entity?(spawn_def), do: (spawn_def[:entity_type] || 0) != 0
+
+  # Vendors are created with HasInteractionPrereq, which is what makes the client
+  # show them as vendors (and give them a nameplate).
+  defp vendor?(creature_id) do
+    match?({:ok, _}, Store.get_vendor_by_creature(creature_id))
+  rescue
+    ArgumentError -> false
+  end
 
   # Build AI options from spawn definition
   # Supports:
@@ -749,20 +796,10 @@ defmodule BezgelorWorld.CreatureManager do
           patrol_mode: Map.get(spawn_def, :patrol_mode, :cyclic)
         ]
 
-      # NexusForever entity_spline: spline id with its own mode and speed
+      # NexusForever entity_spline: the client follows the Spline2 table spline
+      # itself (SetPositionSpline with the spline id, mode and speed).
       spline_id = Map.get(spawn_def, :patrol_path_id) ->
-        case BezgelorData.Store.get_spline_as_patrol(spline_id) do
-          {:ok, patrol_data} ->
-            [
-              patrol_waypoints: patrol_data.waypoints,
-              patrol_speed: nf_spline_speed(Map.get(spawn_def, :patrol_speed), patrol_data.speed),
-              patrol_mode: nf_spline_mode(Map.get(spawn_def, :patrol_mode))
-            ]
-
-          :error ->
-            Logger.warning("Spline #{spline_id} not found for creature spawn")
-            []
-        end
+        table_spline_opts(spawn_def, spline_id, position)
 
       # Check for explicit spline_id (numeric client spline)
       spline_id = Map.get(spawn_def, :spline_id) ->
@@ -803,19 +840,40 @@ defmodule BezgelorWorld.CreatureManager do
     end
   end
 
-  # NexusForever SplineMode (Game.Static/Entity/Movement/Spline/SplineMode.cs).
-  # Modes 6+ are unimplemented in NexusForever too; treat them as cyclic.
-  defp nf_spline_mode(0), do: :one_shot
-  defp nf_spline_mode(1), do: :back_and_forth
-  defp nf_spline_mode(2), do: :cyclic
-  defp nf_spline_mode(3), do: :one_shot_reverse
-  defp nf_spline_mode(4), do: :back_and_forth_reverse
-  defp nf_spline_mode(5), do: :cyclic_reverse
-  defp nf_spline_mode(_), do: :cyclic
+  # entity_spline Mode is the client's spline mode (0-10, all implemented by the
+  # client; 8, the most common, is an out-and-back patrol pausing once at each
+  # end). Speed -1 means the client times the spline from the nodes' frameTime.
+  # The creature starts at the point of its first pass nearest its spawn
+  # position (NexusForever captured spawns part-way along their patrols).
+  defp table_spline_opts(spawn_def, spline_id, position) do
+    mode = Map.get(spawn_def, :patrol_mode) || 0
+    speed = Map.get(spawn_def, :patrol_speed) || -1.0
 
-  # entity_spline Speed: -1 (or missing) means "use the spline's default".
-  defp nf_spline_speed(speed, _default) when is_number(speed) and speed > 0, do: speed / 1
-  defp nf_spline_speed(_, default), do: default
+    with {:ok, spline} <- Store.get_spline(spline_id),
+         nodes =
+           Enum.map(spline.nodes, fn node ->
+             %{
+               position: {node.position0, node.position1, node.position2},
+               delay: node.delay || 0.0,
+               frame_time: node.frame_time || 0.0
+             }
+           end),
+         {:ok, patrol_spline} <-
+           Spline.new(spline_id, nodes, spline.spline_type || 1, mode, speed) do
+      [
+        patrol_spline: patrol_spline,
+        patrol_spline_elapsed: Spline.elapsed_nearest(patrol_spline, position)
+      ]
+    else
+      :error ->
+        Logger.warning("Spline #{spline_id} not found for creature spawn")
+        []
+
+      {:error, reason} ->
+        Logger.warning("Spline #{spline_id} unusable for creature spawn: #{inspect(reason)}")
+        []
+    end
+  end
 
   # Find the nearest spline to the spawn position for automatic patrol assignment
   # Uses pre-built spatial index for efficient O(n) lookup instead of O(n*m)
@@ -1115,56 +1173,30 @@ defmodule BezgelorWorld.CreatureManager do
 
   # Broadcast creature movement to players in the same zone
   defp broadcast_creature_movement(creature_guid, path, speed, world_id) when length(path) > 1 do
-    alias BezgelorProtocol.Packets.World.ServerEntityCommand
-    alias BezgelorProtocol.PacketWriter
-
-    # Build movement commands using map format
-    # Set move state (0x02 = Move flag per NexusForever StateFlags)
-    state_command = %{type: :set_state, state: 0x02}
-
-    # Reset move direction to defaults
-    move_defaults = %{type: :set_move_defaults, blend: false}
-
-    # SetRotationDefaults makes entity auto-face along path movement
-    # (delegates to position command's GetRotation when path/spline/keys active)
-    rotation_defaults = %{type: :set_rotation_defaults, blend: false}
-
-    # Path following command
-    path_command = %{
-      type: :set_position_path,
-      positions: path,
-      speed: speed,
-      spline_type: :linear,
-      spline_mode: :one_shot,
-      offset: 0,
-      blend: true
-    }
-
-    packet = %ServerEntityCommand{
-      guid: creature_guid,
-      time: BezgelorCore.EntityClock.now(),
-      time_reset: false,
-      server_controlled: true,
-      commands: [state_command, move_defaults, rotation_defaults, path_command]
-    }
-
-    # Serialize the packet
-    writer = PacketWriter.new()
-    {:ok, writer} = ServerEntityCommand.write(packet, writer)
-    packet_data = PacketWriter.to_binary(writer)
-
-    # Only players who were sent this creature know its unit id; anyone else would
-    # report "Unhandled network message" (see BezgelorWorld.CreatureViewers).
-    viewers = BezgelorWorld.CreatureViewers.viewers(creature_guid)
-
-    Enum.each(viewers, fn pid ->
-      BezgelorProtocol.Connection.send_packet(pid, :server_entity_command, packet_data)
-    end)
+    viewers =
+      broadcast_entity_commands(creature_guid, CreatureMovement.path_commands(path, speed))
 
     Logger.debug(
-      "Movement for creature #{creature_guid} (world #{world_id}) to #{length(viewers)} viewers, path length: #{length(path)}"
+      "Movement for creature #{creature_guid} (world #{world_id}) to #{viewers} viewers, path length: #{length(path)}"
     )
   end
 
   defp broadcast_creature_movement(_creature_guid, _path, _speed, _world_id), do: :ok
+
+  # Send entity commands for a creature to the players who can see it. Only
+  # players who were sent this creature know its unit id; anyone else would
+  # report "Unhandled network message" (see BezgelorWorld.CreatureViewers).
+  defp broadcast_entity_commands(creature_guid, commands) do
+    viewers = BezgelorWorld.CreatureViewers.viewers(creature_guid)
+
+    if viewers != [] do
+      packet_data = CreatureMovement.encode(creature_guid, commands)
+
+      Enum.each(viewers, fn pid ->
+        BezgelorProtocol.Connection.send_packet(pid, :server_entity_command, packet_data)
+      end)
+    end
+
+    length(viewers)
+  end
 end

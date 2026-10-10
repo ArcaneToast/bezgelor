@@ -1,0 +1,95 @@
+defmodule BezgelorProtocol.CreatureMovement do
+  @moduledoc """
+  ServerEntityCommand payloads for server-driven creature movement, shared by
+  the creature AI broadcasts and the view sync that sends a creature's current
+  movement to a player who has just come into range.
+
+  ## State flags
+
+  The client keeps a server-controlled unit on the ground only while its state
+  has bit `0x100` (set by the client itself for Walk mode under SetStateDefault).
+  With an explicit state lacking it, the unit is drawn at its raw position and
+  floats wherever that is above the terrain (client movement tick 0x1405b5070).
+  So moving creatures get `Move | 0x100`, and resting creatures SetStateDefault.
+  """
+
+  alias BezgelorCore.Spline
+  alias BezgelorProtocol.Packets.World.ServerEntityCommand
+  alias BezgelorProtocol.PacketWriter
+
+  # NexusForever StateFlags: Move = 0x02, Unknown100 = 0x100 (on the ground)
+  @state_move_on_ground 0x0102
+  # ModeType.Walk
+  @mode_walk 0
+
+  @doc "Commands for walking a linear path (wander, waypoint patrols)."
+  @spec path_commands([{float(), float(), float()}], float()) :: [map()]
+  def path_commands(path, speed) do
+    [
+      %{type: :set_state, state: @state_move_on_ground},
+      %{type: :set_move_defaults, blend: false},
+      # Auto-face along the path
+      %{type: :set_rotation_defaults, blend: false},
+      %{
+        type: :set_position_path,
+        positions: path,
+        speed: speed,
+        spline_type: :linear,
+        spline_mode: :one_shot,
+        offset: 0,
+        blend: true
+      }
+    ]
+  end
+
+  @doc """
+  Commands for following a client table spline from time parameter `t`
+  (NexusForever SplineAI: SetMode(Walk) + LaunchSpline). The client animates the
+  whole spline, including mode, pauses and Catmull-Rom curves, by itself.
+  """
+  @spec spline_commands(Spline.t(), float()) :: [map()]
+  def spline_commands(%Spline{} = spline, t) do
+    [
+      %{type: :set_mode, mode: @mode_walk},
+      %{type: :set_state, state: @state_move_on_ground},
+      %{type: :set_move_defaults, blend: false},
+      %{type: :set_rotation_defaults, blend: false},
+      %{
+        type: :set_position_spline,
+        spline_id: spline.spline_id,
+        speed: spline.speed,
+        position: t,
+        mode: spline.mode,
+        offset: 0,
+        blend: false,
+        is_continuing: false,
+        adjust_speed_to_length: true
+      }
+    ]
+  end
+
+  @doc "Commands that stop a creature where it is (e.g. a patrol interrupted by combat)."
+  @spec stop_commands({float(), float(), float()}) :: [map()]
+  def stop_commands(position) do
+    [
+      %{type: :set_state_default},
+      %{type: :set_move_defaults, blend: false},
+      %{type: :set_position, position: position, blend: true}
+    ]
+  end
+
+  @doc "Serialize commands into a ServerEntityCommand payload for `guid`."
+  @spec encode(non_neg_integer(), [map()]) :: binary()
+  def encode(guid, commands) do
+    packet = %ServerEntityCommand{
+      guid: guid,
+      time: BezgelorCore.EntityClock.now(),
+      time_reset: false,
+      server_controlled: true,
+      commands: commands
+    }
+
+    {:ok, writer} = ServerEntityCommand.write(packet, PacketWriter.new())
+    PacketWriter.to_binary(writer)
+  end
+end

@@ -1,0 +1,168 @@
+defmodule BezgelorCore.SplineTest do
+  use ExUnit.Case, async: true
+
+  alias BezgelorCore.{AI, Spline}
+
+  # An open, straight Catmull-Rom path along +x: control node, travelled nodes at
+  # x = 0, 10, 20, 30, control node. Delays (seconds) on the travelled ends.
+  defp nodes(first_delay \\ 0.0, last_delay \\ 0.0) do
+    [
+      %{position: {-50.0, 40.0, 0.0}, delay: 0.0},
+      %{position: {0.0, 0.0, 0.0}, delay: first_delay},
+      %{position: {10.0, 0.0, 0.0}, delay: 0.0},
+      %{position: {20.0, 0.0, 0.0}, delay: 0.0},
+      %{position: {30.0, 0.0, 0.0}, delay: last_delay},
+      %{position: {80.0, -40.0, 0.0}, delay: 0.0}
+    ]
+  end
+
+  defp spline(mode, opts \\ []) do
+    {:ok, spline} =
+      Spline.new(
+        42,
+        nodes(Keyword.get(opts, :first_delay, 0.0), Keyword.get(opts, :last_delay, 0.0)),
+        Keyword.get(opts, :type, 0),
+        mode,
+        Keyword.get(opts, :speed, 3.0)
+      )
+
+    spline
+  end
+
+  defp x_at(spline, seconds) do
+    {x, _y, _z} = Spline.position_at(spline, seconds * 1000)
+    x
+  end
+
+  describe "new/5" do
+    test "needs the two control nodes plus at least two travelled nodes" do
+      assert {:error, :too_few_nodes} = Spline.new(1, Enum.take(nodes(), 3), 0, 2, 3.0)
+      assert {:error, :invalid_mode} = Spline.new(1, nodes(), 0, 11, 3.0)
+    end
+
+    test "cycle time is travel time over the travelled nodes plus their delays" do
+      # 30 units at 3 u/s = 10 s, plus 5 s + 7 s of delays
+      assert_in_delta spline(2, first_delay: 5.0, last_delay: 7.0).cycle_ms, 22_000.0, 1.0
+    end
+
+    test "speed -1 times the spline from frameTime (which includes delays)" do
+      timed =
+        nodes(2.0, 0.0)
+        |> Enum.zip([0.0, 0.0, 6.0, 8.0, 10.0, 12.0])
+        |> Enum.map(fn {node, ft} -> Map.put(node, :frame_time, ft) end)
+
+      {:ok, spline} = Spline.new(1, timed, 0, 2, -1)
+      # travel 4 + 2 + 2 s, plus the 2 s delay
+      assert_in_delta spline.cycle_ms, 10_000.0, 1.0
+    end
+  end
+
+  describe "position_at/2 never visits the control nodes" do
+    for mode <- 0..10 do
+      test "mode #{mode}" do
+        spline = spline(unquote(mode), type: 1)
+
+        for ms <- 0..60_000//500 do
+          {x, y, _z} = Spline.position_at(spline, ms)
+          assert x >= -0.001 and x <= 30.001
+          # Catmull-Rom tangents come from the control nodes but the curve
+          # passes through every travelled node
+          assert abs(y) < 5.0
+        end
+      end
+    end
+  end
+
+  describe "modes" do
+    test "cyclic (2) wraps from the last node to the first" do
+      spline = spline(2)
+      assert_in_delta x_at(spline, 5), 15.0, 0.01
+      assert_in_delta x_at(spline, 12), 6.0, 0.01
+    end
+
+    test "back and forth (1) reverses at the end" do
+      spline = spline(1)
+      assert_in_delta x_at(spline, 5), 15.0, 0.01
+      assert_in_delta x_at(spline, 12), 24.0, 0.01
+    end
+
+    test "one shot (0) stops at the end and finishes" do
+      spline = spline(0)
+      refute Spline.finished?(spline, 9_000)
+      assert Spline.finished?(spline, 10_000)
+      assert_in_delta x_at(spline, 30), 30.0, 0.01
+    end
+
+    test "reverse modes start from the last node" do
+      assert_in_delta x_at(spline(3), 0), 30.0, 0.01
+      assert_in_delta x_at(spline(5), 2), 24.0, 0.01
+    end
+
+    test "mode 8 leaves at once, pauses once at each end and comes back" do
+      # travel 10 s each way, 5 s pauses
+      spline = spline(8, first_delay: 5.0, last_delay: 5.0)
+
+      # moving immediately (mode 1 would wait the first 5 s)
+      assert_in_delta x_at(spline, 2), 6.0, 0.05
+      assert_in_delta x_at(spline, 10), 30.0, 0.05
+      # one 5 s pause at the far end
+      assert_in_delta x_at(spline, 14), 30.0, 0.05
+      assert_in_delta x_at(spline, 17), 24.0, 0.05
+      # back at the start after 25 s, pause 5 s, then out again
+      assert_in_delta x_at(spline, 27), 0.0, 0.05
+      assert_in_delta x_at(spline, 32), 6.0, 0.05
+      refute Spline.finished?(spline, 1_000_000)
+    end
+  end
+
+  describe "elapsed_nearest/2" do
+    test "starts a creature at the point of its first pass nearest its spawn" do
+      spline = spline(8, first_delay: 5.0, last_delay: 5.0)
+      elapsed = Spline.elapsed_nearest(spline, {18.0, 0.5, 0.0})
+      assert_in_delta x_at(spline, elapsed / 1000), 18.0, 0.5
+    end
+
+    test "one-shot splines always start at the beginning" do
+      assert Spline.elapsed_nearest(spline(0), {18.0, 0.0, 0.0}) == 0.0
+    end
+  end
+
+  describe "AI spline patrol" do
+    test "launches the spline once, then tracks the position" do
+      ai = AI.new({0.0, 0.0, 0.0}, patrol_spline: spline(2))
+      assert ai.patrol_enabled
+
+      assert {:start_spline_patrol, ai, {x, _, _}} = AI.tick(ai, %{})
+      assert ai.state == :patrol
+      assert_in_delta x, 0.0, 0.5
+      assert {_elapsed, t} = AI.spline_progress(ai, System.monotonic_time(:millisecond))
+      assert t >= 0.0 and t < 0.01
+
+      assert {:spline_patrol_moved, ^ai, _position} = AI.tick(ai, %{})
+    end
+
+    test "combat pauses the spline and idle resumes it from the same point" do
+      ai = AI.new({0.0, 0.0, 0.0}, patrol_spline: spline(2), patrol_spline_elapsed: 5_000)
+      {:start_spline_patrol, ai, {x, _, _}} = AI.tick(ai, %{})
+      assert_in_delta x, 15.0, 0.2
+
+      ai = AI.enter_combat(ai, 99)
+      assert ai.state == :combat
+      assert_in_delta ai.patrol_spline_elapsed, 5_000, 200
+      assert AI.spline_position(ai, System.monotonic_time(:millisecond)) == nil
+
+      ai = AI.exit_combat(ai)
+      {:start_spline_patrol, _ai, {x, _, _}} = AI.tick(ai, %{})
+      assert_in_delta x, 15.0, 0.2
+    end
+
+    test "a finished one-shot spline is not relaunched" do
+      ai = AI.new({0.0, 0.0, 0.0}, patrol_spline: spline(0), patrol_spline_elapsed: 20_000)
+      {:start_spline_patrol, ai, _} = AI.tick(ai, %{})
+      assert {:spline_patrol_complete, ai, {x, _, _}} = AI.tick(ai, %{})
+      assert_in_delta x, 30.0, 0.01
+      assert ai.state == :idle
+      assert AI.tick(ai, %{}) == :none
+    end
+  end
+end
