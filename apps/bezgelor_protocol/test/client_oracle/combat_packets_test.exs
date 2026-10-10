@@ -1,0 +1,110 @@
+defmodule BezgelorProtocol.ClientOracle.CombatPacketsTest do
+  @moduledoc "Damage packets (M4), checked against the client's parser."
+  use ExUnit.Case, async: true
+
+  @moduletag :client_oracle
+
+  alias BezgelorProtocol.ClientOracle
+
+  alias BezgelorProtocol.Packets.World.{
+    ServerCombatLog,
+    ServerEntityDeathState,
+    ServerEntityHealthUpdate,
+    ServerSpellGo
+  }
+
+  @caster 0x2000_0001
+  @mob 0x4000_0123
+  @pos {29.1, -853.8, -560.1}
+  @cast_data %{caster_id: @caster, target_id: @mob, spell4_id: 58591, combat_result: 2}
+
+  @damage %{
+    damage_type: 1,
+    combat_result: 2,
+    raw_damage: 12,
+    raw_scaled_damage: 12,
+    adjusted_damage: 11,
+    shield_absorb_amount: 1,
+    absorbed_amount: 0,
+    glance_amount: 0,
+    overkill_amount: 0,
+    killed_target: false
+  }
+
+  defp accepts(opcode, module, packet),
+    do: ClientOracle.accepts?(opcode, ClientOracle.encode(module, packet))
+
+  test "ServerEntityHealthUpdate" do
+    assert :ok =
+             accepts(:server_entity_health_update, ServerEntityHealthUpdate, %ServerEntityHealthUpdate{
+               unit_id: @mob,
+               health: 239
+             })
+  end
+
+  test "ServerEntityDeathState, dead and alive" do
+    for {dead, rez} <- [{true, 0}, {false, 250}] do
+      packet = %ServerEntityDeathState{unit_id: @mob, dead: dead, rez_health: rez}
+      assert :ok = accepts(:server_entity_death_state, ServerEntityDeathState, packet)
+    end
+  end
+
+  test "ServerCombatLog damage and deflect entries" do
+    damage =
+      {:damage,
+       %{
+         mitigated_damage: 11,
+         raw_damage: 12,
+         shield: 1,
+         overkill: 0,
+         killed: true,
+         damage_type: 1,
+         effect_type: 8,
+         cast_data: @cast_data
+       }}
+
+    deflect = {:deflect, %{cast_data: %{@cast_data | combat_result: 0}}}
+
+    for entry <- [damage, deflect] do
+      assert :ok = accepts(:server_combat_log, ServerCombatLog, %ServerCombatLog{entry: entry})
+    end
+  end
+
+  test "ServerSpellGo with hit targets and effect results" do
+    targets = [
+      %{
+        unit_id: @mob,
+        target_flags: 1,
+        instance_count: 1,
+        combat_result: 2,
+        effects: [
+          # CCStateSet (no result) and Damage (with a result)
+          %{spell4_effect_id: 140_382, effect_unique_id: 7},
+          %{spell4_effect_id: 140_383, effect_unique_id: 8, damage: @damage}
+        ]
+      },
+      %{
+        unit_id: @mob + 1,
+        effects: [
+          %{
+            spell4_effect_id: 140_383,
+            effect_unique_id: 8,
+            damage: %{@damage | killed_target: true, overkill_amount: 4}
+          }
+        ]
+      }
+    ]
+
+    packet = %ServerSpellGo{
+      server_unique_id: 42,
+      primary_destination: @pos,
+      target_infos: targets,
+      initial_positions: [%{unit_id: @caster, position: @pos, yaw: 1.25}],
+      telegraph_positions: [
+        %{telegraph_id: 168, attached_unit_id: @caster, position: @pos, yaw: 1.25}
+      ]
+    }
+
+    assert :ok = accepts(:server_spell_go, ServerSpellGo, packet)
+  end
+end

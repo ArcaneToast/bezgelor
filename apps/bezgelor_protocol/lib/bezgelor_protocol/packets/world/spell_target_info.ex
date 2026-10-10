@@ -1,0 +1,80 @@
+defmodule BezgelorProtocol.Packets.World.SpellTargetInfo do
+  @moduledoc """
+  TargetInfo, EffectInfo and SpellEffectResult (NexusForever
+  `Message/Model/Shared/TargetInfo`, `EffectInfo`, `Spell/SpellEffectResult`):
+  the units a spell hit and what each effect did to them, carried in
+  ServerSpellGo.
+
+  ```
+  TargetInfo:  unit_id uint32, ndx uint8, target_flags uint8, instance_count uint16,
+               combat_result 4 bits, effects count(8) + EffectInfo
+  EffectInfo:  spell4_effect_id 19 bits, effect_unique_id uint32, delay_time uint32,
+               time_remaining int32, info_type 2 bits,
+               then SpellEffectResult when info_type == 1, else one 0 bit
+  SpellEffectResult: raw_damage, raw_scaled_damage, absorbed_amount,
+               shield_absorb_amount, adjusted_damage, overkill_amount, glance (uint32),
+               killed_target bit, combat_result 4 bits, damage_type 3 bits,
+               additional results count(8) (always 0 here)
+  ```
+
+  Targets are maps: `%{unit_id, target_flags, instance_count, combat_result, effects}`;
+  effects are maps with `:spell4_effect_id`, `:effect_unique_id` and, for damage,
+  `:damage` (a DamageCalculator description plus `:overkill_amount`/`:killed_target`).
+  """
+
+  alias BezgelorProtocol.PacketWriter
+
+  @doc "Write a count(8)-prefixed TargetInfo list."
+  def write_target_infos(writer, targets) do
+    Enum.reduce(targets, PacketWriter.write_bits(writer, length(targets), 8), &write_target/2)
+  end
+
+  defp write_target(t, writer) do
+    effects = Map.get(t, :effects, [])
+
+    writer
+    |> PacketWriter.write_uint32(t.unit_id)
+    |> PacketWriter.write_bits(Map.get(t, :ndx, 0), 8)
+    |> PacketWriter.write_bits(Map.get(t, :target_flags, 1), 8)
+    |> PacketWriter.write_bits(Map.get(t, :instance_count, 1), 16)
+    |> PacketWriter.write_bits(Map.get(t, :combat_result, 2), 4)
+    |> PacketWriter.write_bits(length(effects), 8)
+    |> then(&Enum.reduce(effects, &1, fn e, w -> write_effect(e, w) end))
+  end
+
+  defp write_effect(e, writer) do
+    damage = Map.get(e, :damage)
+
+    writer =
+      writer
+      |> PacketWriter.write_bits(e.spell4_effect_id, 19)
+      |> PacketWriter.write_uint32(e.effect_unique_id)
+      |> PacketWriter.write_uint32(Map.get(e, :delay_time, 0))
+      |> PacketWriter.write_int32(Map.get(e, :time_remaining, -1))
+
+    if damage do
+      writer
+      |> PacketWriter.write_bits(1, 2)
+      |> write_effect_result(damage)
+    else
+      writer
+      |> PacketWriter.write_bits(0, 2)
+      |> PacketWriter.write_bits(0, 1)
+    end
+  end
+
+  defp write_effect_result(writer, d) do
+    writer
+    |> PacketWriter.write_uint32(Map.get(d, :raw_damage, 0))
+    |> PacketWriter.write_uint32(Map.get(d, :raw_scaled_damage, 0))
+    |> PacketWriter.write_uint32(Map.get(d, :absorbed_amount, 0))
+    |> PacketWriter.write_uint32(Map.get(d, :shield_absorb_amount, 0))
+    |> PacketWriter.write_uint32(Map.get(d, :adjusted_damage, 0))
+    |> PacketWriter.write_uint32(Map.get(d, :overkill_amount, 0))
+    |> PacketWriter.write_uint32(Map.get(d, :glance_amount, 0))
+    |> PacketWriter.write_bits(if(Map.get(d, :killed_target, false), do: 1, else: 0), 1)
+    |> PacketWriter.write_bits(Map.get(d, :combat_result, 2), 4)
+    |> PacketWriter.write_bits(Map.get(d, :damage_type, 0), 3)
+    |> PacketWriter.write_bits(0, 8)
+  end
+end

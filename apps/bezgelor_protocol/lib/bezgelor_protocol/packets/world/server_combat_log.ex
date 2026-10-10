@@ -1,0 +1,65 @@
+defmodule BezgelorProtocol.Packets.World.ServerCombatLog do
+  @moduledoc """
+  ServerCombatLog (0x0247): one combat log entry (NexusForever `ServerCombatLog`
+  and the `CombatLog*` writers): type (6 bits) then the entry.
+
+  Supported entries:
+
+    * `{:damage, %{...}}` - CombatLogDamage (type 3): mitigated, raw, shield,
+      absorption, overkill and glance amounts (uint32 each), target vulnerable,
+      killed and periodic bits, damage type (3 bits), effect type (8 bits),
+      cast data.
+    * `{:deflect, %{multi_hit: bool, cast_data: ...}}` - CombatLogDeflect (type 17).
+
+  Cast data (CombatLogCastData): caster id, target id (uint32), spell4 id (18 bits),
+  combat result (4 bits).
+  """
+  @behaviour BezgelorProtocol.Packet.Writable
+
+  alias BezgelorProtocol.PacketWriter
+
+  @type_damage 3
+  @type_deflect 17
+
+  defstruct [:entry]
+
+  @impl true
+  def opcode, do: :server_combat_log
+
+  @impl true
+  def write(%__MODULE__{entry: {:damage, d}}, writer) do
+    {:ok,
+     writer
+     |> PacketWriter.write_bits(@type_damage, 6)
+     |> PacketWriter.write_uint32(Map.get(d, :mitigated_damage, 0))
+     |> PacketWriter.write_uint32(Map.get(d, :raw_damage, 0))
+     |> PacketWriter.write_uint32(Map.get(d, :shield, 0))
+     |> PacketWriter.write_uint32(Map.get(d, :absorption, 0))
+     |> PacketWriter.write_uint32(Map.get(d, :overkill, 0))
+     |> PacketWriter.write_uint32(Map.get(d, :glance, 0))
+     |> write_bool(Map.get(d, :target_vulnerable, false))
+     |> write_bool(Map.get(d, :killed, false))
+     |> write_bool(Map.get(d, :periodic, false))
+     |> PacketWriter.write_bits(Map.get(d, :damage_type, 0), 3)
+     |> PacketWriter.write_bits(Map.get(d, :effect_type, 0), 8)
+     |> write_cast_data(d.cast_data)}
+  end
+
+  def write(%__MODULE__{entry: {:deflect, d}}, writer) do
+    {:ok,
+     writer
+     |> PacketWriter.write_bits(@type_deflect, 6)
+     |> write_bool(Map.get(d, :multi_hit, false))
+     |> write_cast_data(d.cast_data)}
+  end
+
+  defp write_cast_data(writer, c) do
+    writer
+    |> PacketWriter.write_uint32(c.caster_id)
+    |> PacketWriter.write_uint32(c.target_id)
+    |> PacketWriter.write_bits(c.spell4_id, 18)
+    |> PacketWriter.write_bits(c.combat_result, 4)
+  end
+
+  defp write_bool(writer, value), do: PacketWriter.write_bits(writer, if(value, do: 1, else: 0), 1)
+end
