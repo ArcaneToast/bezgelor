@@ -99,7 +99,7 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
     {:ok, active_quests, completed_quest_ids} = QuestCache.load_quests_for_character(character.id)
 
     # Build quest list packet
-    quest_list_packet = build_quest_list_packet(active_quests)
+    quest_list_packet = build_quest_list_packet(active_quests, completed_quest_ids)
     quest_writer = PacketWriter.new()
     {:ok, quest_writer} = ServerQuestList.write(quest_list_packet, quest_writer)
     quest_packet_data = PacketWriter.to_binary(quest_writer)
@@ -228,24 +228,18 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
   end
 
   # Convert session quests to format expected by ServerQuestList packet
-  defp build_quest_list_packet(active_quests) do
-    quests =
+  defp build_quest_list_packet(active_quests, completed_quest_ids) do
+    active =
       active_quests
       |> Map.values()
       |> Enum.map(fn quest ->
-        # Convert session objectives to packet format
-        objectives =
-          Enum.map(quest.objectives, fn obj ->
-            %{"current" => obj.current, "target" => obj.target}
-          end)
-
         %{
           quest_id: quest.quest_id,
           state: quest.state,
-          progress: %{"objectives" => objectives}
+          objectives: Enum.map(quest.objectives, &%{current: &1.current})
         }
       end)
 
-    %ServerQuestList{quests: quests}
+    %ServerQuestList{completed: Enum.to_list(completed_quest_ids || []), active: active}
   end
 end

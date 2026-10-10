@@ -1,1 +1,4 @@
-ExUnit.start()
+# Client-oracle tests need the (non-redistributable) WildStar client binary and the
+# local reverse-engineering workspace; see BezgelorProtocol.ClientOracle.
+exclude = if BezgelorProtocol.ClientOracle.available?(), do: [], else: [:client_oracle]
+ExUnit.start(exclude: exclude)
