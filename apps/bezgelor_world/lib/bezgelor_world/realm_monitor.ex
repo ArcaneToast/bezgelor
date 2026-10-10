@@ -85,7 +85,7 @@ defmodule BezgelorWorld.RealmMonitor do
     }
 
     # Mark current realm as online immediately
-    mark_current_realm_online()
+    with_database(&mark_current_realm_online/0)
 
     # Schedule first check
     schedule_check(check_interval)
@@ -97,18 +97,30 @@ defmodule BezgelorWorld.RealmMonitor do
 
   @impl true
   def handle_cast(:check_realms, state) do
-    do_check_realms(state.connect_timeout)
+    with_database(fn -> do_check_realms(state.connect_timeout) end)
     {:noreply, state}
   end
 
   @impl true
   def handle_info(:check_realms, state) do
-    do_check_realms(state.connect_timeout)
+    with_database(fn -> do_check_realms(state.connect_timeout) end)
     schedule_check(state.check_interval)
     {:noreply, state}
   end
 
   # Private Functions
+
+  # Realm status upkeep is best-effort: a database error is logged and retried on
+  # the next check rather than crashing. Crashing here (including in init) used
+  # to exhaust the world supervisor's restarts and stop the whole world server
+  # (seen in the test suite, where the sandbox refuses this process's queries).
+  defp with_database(fun) do
+    fun.()
+  rescue
+    error -> Logger.warning("RealmMonitor database error: #{Exception.message(error)}")
+  catch
+    :exit, reason -> Logger.warning("RealmMonitor database unavailable: #{inspect(reason)}")
+  end
 
   defp do_check_realms(connect_timeout) do
     current_id = current_realm_id()
