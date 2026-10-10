@@ -69,7 +69,7 @@ defmodule BezgelorWorld.Spell.Unit do
       max_health: entity.max_health || entity.health || 0,
       shield: 0,
       max_shield: 0,
-      properties: Map.get(entity, :properties) || %{},
+      properties: creature_properties(entity),
       alive?: (entity.health || 0) > 0 and not (ai && ai.state == :dead)
     }
   end
@@ -81,6 +81,15 @@ defmodule BezgelorWorld.Spell.Unit do
   @spec attackable?(map()) :: boolean()
   def attackable?(%{entity_type: type}),
     do: type in [@entity_type_non_player, @entity_type_player]
+
+  # Client-side defaults for the creature's level (CreatureLevel x multipliers).
+  defp creature_properties(%{creature_id: id, level: level} = entity) when is_integer(id) do
+    id
+    |> BezgelorWorld.CreatureProperties.properties(level || 1)
+    |> Map.merge(Map.get(entity, :properties) || %{})
+  end
+
+  defp creature_properties(entity), do: Map.get(entity, :properties) || %{}
 
   # NexusForever InitialiseHitRadius: Creature2ModelInfo.hitRadius x Creature2.modelScale.
   defp hit_radius(nil), do: @default_hit_radius

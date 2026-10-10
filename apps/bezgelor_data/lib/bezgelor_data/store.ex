@@ -149,7 +149,12 @@ defmodule BezgelorData.Store do
     :unit_properties,
     :factions2,
     :faction_relationships,
-    :creature_model_infos
+    :creature_model_infos,
+    # Creature default properties (CreatureLevel x archetype/difficulty/tier multipliers)
+    :creature_levels,
+    :creature_archetypes,
+    :creature_difficulties,
+    :creature_tiers
   ]
 
   # Secondary index tables for efficient lookups by foreign key
@@ -2327,6 +2332,10 @@ defmodule BezgelorData.Store do
         load_client_table(:faction_relationships, "Faction2Relationship.json", "faction2relationship")
       end,
       fn -> load_client_table(:creature_model_infos, "Creature2ModelInfo.json", "creature2modelinfo") end,
+      fn -> load_client_table(:creature_levels, "CreatureLevel.json", "creaturelevel") end,
+      fn -> load_client_table(:creature_archetypes, "Creature2ArcheType.json", "creature2archetype") end,
+      fn -> load_client_table(:creature_difficulties, "Creature2Difficulty.json", "creature2difficulty") end,
+      fn -> load_client_table(:creature_tiers, "Creature2Tier.json", "creature2tier") end,
       # Character customization
       fn -> load_character_customizations() end,
       # Item display source entries

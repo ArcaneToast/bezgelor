@@ -77,7 +77,33 @@ TABLE_CONFIG = {
     'UnitProperty2.tbl': {
         'output': 'UnitProperty2.json',
         'key': 'unitproperty2',
-        'transform': lambda records: [select_fields(r, ['ID', 'enumName', 'defaultValue']) for r in records],
+        'transform': lambda records: [select_fields(r, ['ID', 'enumName', 'defaultValue', 'flags']) for r in records],
+        'compact': True
+    },
+    # Creature default properties: CreatureLevel values x archetype, difficulty
+    # and tier multipliers (NexusForever NonPlayerEntity.CalculateDefaultProperty)
+    'CreatureLevel.tbl': {
+        'output': 'CreatureLevel.json',
+        'key': 'creaturelevel',
+        'transform': lambda records: [columns(r, 'unitPropertyValue', 'values') for r in records],
+        'compact': True
+    },
+    'Creature2ArcheType.tbl': {
+        'output': 'Creature2ArcheType.json',
+        'key': 'creature2archetype',
+        'transform': lambda records: [columns(r, 'unitPropertyMultiplier', 'multipliers') for r in records],
+        'compact': True
+    },
+    'Creature2Difficulty.tbl': {
+        'output': 'Creature2Difficulty.json',
+        'key': 'creature2difficulty',
+        'transform': lambda records: [columns(r, 'unitPropertyMultiplier', 'multipliers') for r in records],
+        'compact': True
+    },
+    'Creature2Tier.tbl': {
+        'output': 'Creature2Tier.json',
+        'key': 'creature2tier',
+        'transform': lambda records: [columns(r, 'unitPropertyMultiplier', 'multipliers') for r in records],
         'compact': True
     },
     # Faction tree and friendships (who may attack whom)
@@ -131,6 +157,12 @@ SPELL4BASE_FIELDS = [
 def sparse(record: dict, keep=('ID',)) -> dict:
     """Drop zero/empty values (except `keep` keys) to shrink large, mostly-zero tables."""
     return {k: v for k, v in record.items() if k in keep or v not in (0, 0.0, '', False)}
+
+
+def columns(record: dict, prefix: str, name: str) -> dict:
+    """Collapse numbered columns (prefix00, prefix01, ...) into one list, in order."""
+    keys = sorted((k for k in record if k.startswith(prefix)), key=lambda k: int(k[len(prefix):]))
+    return {'ID': record['ID'], name: [record[k] for k in keys]}
 
 
 def select_fields(record: dict, fields: list) -> dict:

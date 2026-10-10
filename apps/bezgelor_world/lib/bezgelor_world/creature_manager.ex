@@ -418,7 +418,7 @@ defmodule BezgelorWorld.CreatureManager do
           # Respawn the creature
           new_entity = %{
             creature_state.entity
-            | health: creature_state.template.max_health,
+            | health: creature_state.entity.max_health || creature_state.template.max_health,
               position: creature_state.spawn_position
           }
 
@@ -754,6 +754,12 @@ defmodule BezgelorWorld.CreatureManager do
       {:ok, template, display_info, outfit_info} ->
         guid = WorldManager.generate_guid(:creature)
 
+        # The level the client is told (the spawn's captured Level stat, else
+        # the template's) and the max health it derives from it.
+        level = spawn_level(spawn_def, template.level)
+        max_health = BezgelorWorld.CreatureProperties.max_health(creature_id, level)
+        max_health = if max_health > 0, do: max_health, else: template.max_health
+
         entity = %Entity{
           guid: guid,
           type: :creature,
@@ -761,11 +767,11 @@ defmodule BezgelorWorld.CreatureManager do
           display_info: display_info,
           outfit_info: outfit_info,
           faction: spawn_def[:faction1] || faction_to_int(template.faction),
-          level: template.level,
+          level: level,
           position: position,
           creature_id: creature_id,
-          health: template.max_health,
-          max_health: template.max_health
+          health: max_health,
+          max_health: max_health
         }
 
         # Build AI options, including patrol path if specified
@@ -793,6 +799,14 @@ defmodule BezgelorWorld.CreatureManager do
 
         {:ok, guid, creature_state}
     end
+  end
+
+  # NexusForever entity_stats Level (stat 10), as sent in ServerEntityCreate.
+  defp spawn_level(spawn_def, default) do
+    Enum.find_value(spawn_def[:stat_overrides] || [], default, fn
+      %{stat_id: 10, value: level} when level > 0 -> trunc(level)
+      _ -> nil
+    end)
   end
 
   # World objects spawned through the creature pipeline (NexusForever entity types
