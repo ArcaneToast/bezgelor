@@ -3,7 +3,7 @@ defmodule BezgelorWorld.Spell.CasterTest do
 
   alias BezgelorData.Store
   alias BezgelorProtocol.PacketWriter
-  alias BezgelorProtocol.Packets.World.ServerSpellCastResult
+  alias BezgelorProtocol.Packets.World.{ServerSpellCastResult, ServerSpellInterrupted1}
   alias BezgelorWorld.Spell.Caster
 
   # Warrior spells (Spell4Base ids): Kick (instant, 20s cooldown, global cooldown
@@ -22,6 +22,16 @@ defmodule BezgelorWorld.Spell.CasterTest do
           spell4_id: spell4,
           cast_result: result
         },
+        PacketWriter.new()
+      )
+
+    PacketWriter.to_binary(w)
+  end
+
+  defp encode_interrupted(cast_id, result) do
+    {:ok, w} =
+      ServerSpellInterrupted1.write(
+        %ServerSpellInterrupted1{server_unique_id: cast_id, cast_result: result},
         PacketWriter.new()
       )
 
@@ -81,14 +91,28 @@ defmodule BezgelorWorld.Spell.CasterTest do
   test "moving cancels a cast with a cast time" do
     spell = Store.list(:spells) |> Enum.find(&(&1.cast_time > 0 and &1.tier_index == 1))
 
-    {caster, [_, {:schedule, delay, _}]} =
+    {caster, [_, {:schedule, delay, id}]} =
       Caster.cast(Caster.new(), %{spell4_base_id: spell.base_spell_id}, @unit, 0)
 
     assert delay == spell.cast_time
 
     {caster, actions} = Caster.moved(caster)
-    assert [{:to_caster, :server_spell_cast_result, payload}] = actions
-    assert payload == encode_result(0, spell.id, 0x16)
+    assert [{:to_caster, :server_spell_interrupted1, payload}] = actions
+    assert payload == encode_interrupted(id, 0x16)
+    refute Caster.casting?(caster)
+    assert {_, []} = Caster.execute(caster, id, @unit, delay)
+  end
+
+  test "the player can cancel a pending cast (SpellCancelled); unknown casts are ignored" do
+    spell = Store.list(:spells) |> Enum.find(&(&1.cast_time > 0 and &1.tier_index == 1))
+
+    {caster, [_, {:schedule, _, id}]} =
+      Caster.cast(Caster.new(), %{spell4_base_id: spell.base_spell_id}, @unit, 0)
+
+    assert {^caster, []} = Caster.stop(caster, id + 100)
+
+    {caster, actions} = Caster.stop(caster, id)
+    assert actions == [{:to_caster, :server_spell_interrupted1, encode_interrupted(id, 0x06)}]
     refute Caster.casting?(caster)
   end
 

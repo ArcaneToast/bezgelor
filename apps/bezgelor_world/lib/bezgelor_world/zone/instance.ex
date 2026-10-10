@@ -145,6 +145,12 @@ defmodule BezgelorWorld.Zone.Instance do
     GenServer.cast(via_tuple(zone_id, instance_id), {:cast_spell, guid, request})
   end
 
+  @doc "A player cancelled one of its casts (ClientSpellStopCast)."
+  @spec stop_cast({non_neg_integer(), instance_id()}, non_neg_integer(), non_neg_integer()) :: :ok
+  def stop_cast({zone_id, instance_id}, guid, cast_id) do
+    GenServer.cast(via_tuple(zone_id, instance_id), {:stop_cast, guid, cast_id})
+  end
+
   @doc "A player moved (from its decoded ClientEntityCommand). Non-blocking."
   @spec player_moved(
           {non_neg_integer(), instance_id()},
@@ -438,6 +444,10 @@ defmodule BezgelorWorld.Zone.Instance do
     {:noreply,
      update_caster(state, guid, fn caster, entity -> Caster.cast(caster, request, entity, now) end)}
   end
+
+  @impl true
+  def handle_cast({:stop_cast, guid, cast_id}, state),
+    do: {:noreply, update_caster(state, guid, fn caster -> Caster.stop(caster, cast_id) end)}
 
   @impl true
   def handle_cast({:player_moved, guid, position, rotation}, state) do

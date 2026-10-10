@@ -37,6 +37,7 @@ defmodule BezgelorWorld.Spell.Caster do
     ServerSpellCastResult,
     ServerSpellCooldownStart,
     ServerSpellGo,
+    ServerSpellInterrupted1,
     ServerSpellStart
   }
 
@@ -205,7 +206,7 @@ defmodule BezgelorWorld.Spell.Caster do
 
   @doc """
   The caster moved: cancel casts with a cast time (NexusForever cancels every
-  cast with CastTime > 0 on movement).
+  cast with CastTime > 0 on movement, with ServerSpellInterrupted1).
   """
   @spec moved(t()) :: {t(), [action()]}
   def moved(%__MODULE__{} = caster) do
@@ -213,11 +214,25 @@ defmodule BezgelorWorld.Spell.Caster do
       Enum.split_with(caster.pending, fn {_id, cast} -> cast.spell4.cast_time > 0 end)
 
     actions =
-      Enum.map(cancelled, fn {_id, cast} ->
-        cast_result(cast.client_cast_id, cast.spell4.id, @cast_result_caster_movement)
-      end)
+      Enum.map(cancelled, fn {id, _cast} -> interrupted(id, @cast_result_caster_movement) end)
 
     {%{caster | pending: Map.new(kept)}, actions}
+  end
+
+  @doc """
+  The player cancelled a cast (ClientSpellStopCast): NexusForever
+  `UnitEntity.CancelSpellCast` cancels it with SpellCancelled. Casts that already
+  executed (or don't exist) are ignored.
+  """
+  @spec stop(t(), non_neg_integer()) :: {t(), [action()]}
+  def stop(%__MODULE__{} = caster, cast_id) do
+    case Map.pop(caster.pending, cast_id) do
+      {nil, _} ->
+        {caster, []}
+
+      {_cast, pending} ->
+        {%{caster | pending: pending}, [interrupted(cast_id, @cast_result_spell_cancelled)]}
+    end
   end
 
   @doc "Is anything being cast?"
@@ -528,6 +543,16 @@ defmodule BezgelorWorld.Spell.Caster do
        client_spell_cast_unique_id: client_cast_id,
        spell4_id: spell4_id,
        cast_result: result
+     })}
+  end
+
+  # NexusForever Spell.CancelCast: to the caster only, CasterUnitId left 0.
+  defp interrupted(cast_id, result) do
+    {:to_caster, :server_spell_interrupted1,
+     encode(%ServerSpellInterrupted1{
+       server_unique_id: cast_id,
+       cast_result: result,
+       cancel_cast: true
      })}
   end
 

@@ -11,6 +11,7 @@ defmodule BezgelorProtocol.ClientOracle.SpellPacketsTest do
     ServerSpellCooldownStart,
     ServerSpellFinish,
     ServerSpellGo,
+    ServerSpellInterrupted1,
     ServerSpellStart
   }
 
@@ -76,5 +77,18 @@ defmodule BezgelorProtocol.ClientOracle.SpellPacketsTest do
              accepts(:server_spell_finish, ServerSpellFinish, %ServerSpellFinish{
                server_unique_id: 42
              })
+  end
+
+  test "ServerSpellInterrupted1" do
+    assert :ok =
+             accepts(
+               :server_spell_interrupted1,
+               ServerSpellInterrupted1,
+               %ServerSpellInterrupted1{
+                 server_unique_id: 42,
+                 cast_result: 0x16,
+                 cancel_cast: true
+               }
+             )
   end
 end
