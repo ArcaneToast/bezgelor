@@ -454,7 +454,6 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
 
     # Extract position and rotation from spawn tuples
     {x, y, z} = spawn.position
-    {_rx, _ry, rz} = spawn.rotation
 
     # Get bones from appearance if available
     bones =
@@ -531,7 +530,9 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       display_info: 0,
       outfit_info: 0,
       position: {x, y, z},
-      rotation: {0.0, rz, 0.0}
+      # Rotation vector as the client sends it in SetRotation (yaw is the first
+      # component, as in NexusForever); pass it through unchanged.
+      rotation: spawn.rotation
     }
   end
 
