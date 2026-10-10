@@ -31,9 +31,19 @@ defmodule BezgelorDb.Characters do
   @min_name_length 3
   @max_name_length 24
 
-  # WildStar race/faction mapping
-  @exile_races [:human, :granok, :aurin, :mordesh]
-  @dominion_races [:cassian, :draken, :mechari, :chua]
+  # Valid {race_id, faction_id} pairs, from the client's CharacterCreation table.
+  # Faction 166 = Dominion, 167 = Exile (NexusForever Faction enum). Race 1 (Human)
+  # is playable on both sides: Exile Humans and Dominion Cassians share the race id.
+  @valid_race_factions MapSet.new([
+                         {1, 166},
+                         {1, 167},
+                         {3, 167},
+                         {4, 167},
+                         {5, 166},
+                         {12, 166},
+                         {13, 166},
+                         {16, 167}
+                       ])
 
   @doc """
   List all characters for an account.
@@ -292,6 +302,7 @@ defmodule BezgelorDb.Characters do
   """
   @spec total_xp_for_level(non_neg_integer()) :: non_neg_integer()
   def total_xp_for_level(1), do: 0
+
   def total_xp_for_level(level) when level > 1 do
     1..(level - 1)
     |> Enum.map(&xp_for_level/1)
@@ -343,7 +354,7 @@ defmodule BezgelorDb.Characters do
     case Repo.get_by(CharacterCurrency, character_id: character_id) do
       nil ->
         # Check if character exists
-        if Repo.exists?(from c in Character, where: c.id == ^character_id) do
+        if Repo.exists?(from(c in Character, where: c.id == ^character_id)) do
           %CharacterCurrency{}
           |> CharacterCurrency.changeset(%{character_id: character_id})
           |> Repo.insert()
@@ -367,12 +378,11 @@ defmodule BezgelorDb.Characters do
 
   WildStar has faction-locked races:
   - Exile: Human, Granok, Aurin, Mordesh
-  - Dominion: Cassian, Draken, Mechari, Chua
+  - Dominion: Cassian (race 1, shared with Human), Draken, Mechari, Chua
   """
   @spec valid_race_faction?(integer(), integer()) :: boolean()
   def valid_race_faction?(race, faction_id) when is_integer(race) and is_integer(faction_id) do
-    race_atom = race_id_to_atom(race)
-    valid_race_faction_atom?(race_atom, faction_id)
+    MapSet.member?(@valid_race_factions, {race, faction_id})
   end
 
   # Private functions
@@ -462,25 +472,6 @@ defmodule BezgelorDb.Characters do
     |> CharacterAppearance.changeset(appearance_attrs)
     |> Repo.insert()
   end
-
-  # Race ID to atom mapping (matches NexusForever Race enum)
-  # See: NexusForever/Source/NexusForever.Game.Static/Entity/Race.cs
-  defp race_id_to_atom(1), do: :human
-  defp race_id_to_atom(2), do: :cassian     # Eshara in code, Cassian in lore
-  defp race_id_to_atom(3), do: :granok
-  defp race_id_to_atom(4), do: :aurin
-  defp race_id_to_atom(5), do: :draken
-  defp race_id_to_atom(12), do: :mechari
-  defp race_id_to_atom(13), do: :chua
-  defp race_id_to_atom(16), do: :mordesh
-  defp race_id_to_atom(_), do: :unknown
-
-  # Faction IDs (matches NexusForever Faction enum)
-  # See: NexusForever/Source/NexusForever.Game.Static/Reputation/Faction.cs
-  # 166 = Dominion, 167 = Exile
-  defp valid_race_faction_atom?(race, 166) when race in @dominion_races, do: true
-  defp valid_race_faction_atom?(race, 167) when race in @exile_races, do: true
-  defp valid_race_faction_atom?(_, _), do: false
 
   # ============================================================================
   # Admin Functions

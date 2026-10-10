@@ -138,6 +138,21 @@ defmodule BezgelorDb.CharactersTest do
       assert {:error, :invalid_faction} = Characters.create_character(account.id, attrs)
     end
 
+    test "allows Cassian (race 1) with dominion faction", %{account: account} do
+      attrs = %{
+        name: "CassianChar",
+        sex: 0,
+        race: 1,
+        class: 1,
+        faction_id: 166,
+        realm_id: 1,
+        world_id: 1,
+        world_zone_id: 1
+      }
+
+      assert {:ok, _character} = Characters.create_character(account.id, attrs)
+    end
+
     test "allows dominion race with dominion faction", %{account: account} do
       attrs = %{
         name: "DominionChar",
