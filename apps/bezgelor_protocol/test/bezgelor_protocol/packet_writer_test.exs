@@ -113,4 +113,14 @@ defmodule BezgelorProtocol.PacketWriterTest do
       end
     end
   end
+
+  test "to_binary includes a pending partial byte" do
+    binary =
+      PacketWriter.new()
+      |> PacketWriter.write_uint32(0)
+      |> PacketWriter.write_bits(0b101, 3)
+      |> PacketWriter.to_binary()
+
+    assert binary == <<0, 0, 0, 0, 0b101>>
+  end
 end

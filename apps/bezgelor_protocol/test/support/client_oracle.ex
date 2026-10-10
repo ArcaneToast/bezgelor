@@ -39,20 +39,32 @@ defmodule BezgelorProtocol.ClientOracle do
   end
 
   @doc """
-  Accepted means: HRESULT 0 and every bit consumed except the final byte's padding.
+  Accepted means: HRESULT 0, no bits read past the end of the payload, and every
+  bit consumed except the final byte's padding.
   """
   def accepts?(opcode, payload) do
     case unpack(opcode, payload) do
-      {:ok, %{consumed_bits: c, total_bits: t}} when t - c < 8 -> :ok
-      {:ok, %{consumed_bits: c, total_bits: t}} -> {:error, "client consumed #{c} of #{t} bits"}
-      error -> error
+      # The emulated reader is padded with zeros past the payload, so the client
+      # reading *more* bits than we sent (a truncated packet) must fail too.
+      {:ok, %{consumed_bits: c, total_bits: t}} when c <= t and t - c < 8 ->
+        :ok
+
+      {:ok, %{consumed_bits: c, total_bits: t}} when c > t ->
+        {:error, "client read #{c} bits but only #{t} were sent"}
+
+      {:ok, %{consumed_bits: c, total_bits: t}} ->
+        {:error, "client consumed #{c} of #{t} bits"}
+
+      error ->
+        error
     end
   end
 
-  @doc "Serialize a Writable packet struct to payload bytes."
+  @doc "Serialize a Writable packet struct to payload bytes the way handlers do."
   def encode(module, packet) do
+    # Exactly what handlers do (no explicit flush), so encoding bugs show up here.
     {:ok, writer} = module.write(packet, PacketWriter.new())
-    writer |> PacketWriter.flush_bits() |> PacketWriter.to_binary()
+    PacketWriter.to_binary(writer)
   end
 
   defp parse(out) do

@@ -38,9 +38,13 @@ defmodule BezgelorProtocol.PacketWriter do
     }
   end
 
-  @doc "Convert writer contents to binary."
+  @doc "Convert writer contents to binary, padding a pending partial byte with zero bits."
   @spec to_binary(t()) :: binary()
-  def to_binary(%__MODULE__{buffer: buffer}) do
+  def to_binary(%__MODULE__{} = writer) do
+    # Include any pending partial byte. Dropping it silently truncated every
+    # packet whose length isn't a whole number of bytes (most callers never
+    # flush explicitly), e.g. ServerStoreCategories lost its last 3 bits.
+    %__MODULE__{buffer: buffer} = flush_bits(writer)
     IO.iodata_to_binary(buffer)
   end
 
