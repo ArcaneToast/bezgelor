@@ -106,4 +106,22 @@ defmodule BezgelorWorld.Spell.CasterTest do
     {_, actions} = Caster.cast(caster, %{spell4_base_id: @kick}, @unit, now + 1_000)
     assert [{:to_caster, :server_spell_cast_result, _}] = actions
   end
+
+  test "the spell's telegraphs are placed at the caster on execution" do
+    {caster, [_, {:schedule, 0, id}]} =
+      Caster.cast(Caster.new(), %{spell4_base_id: @kick}, @unit, 0)
+
+    {_caster, _actions} = Caster.execute(caster, id, @unit, 0)
+
+    {:ok, kick} = Store.get_spell4_for_tier(@kick, 1)
+
+    assert [
+             %BezgelorCore.Telegraph{
+               telegraph_damage: %{id: 168},
+               position: {1.0, 2.0, 3.0},
+               yaw: 1.5
+             }
+           ] =
+             Caster.telegraphs(kick, @unit)
+  end
 end

@@ -119,11 +119,16 @@ defmodule BezgelorWorld.Spell.Caster do
             {caster, []}
           end
 
+        # Player telegraphs are placed at execution, at the caster's current
+        # position and facing (NexusForever SelectTargets -> InitialiseTelegraphs).
+        telegraphs = telegraphs(spell4, unit)
+
         go =
           encode(%ServerSpellGo{
             server_unique_id: cast_id,
             primary_destination: unit.position,
-            initial_positions: [initial_position(unit)]
+            initial_positions: [initial_position(unit)],
+            telegraph_positions: Enum.map(telegraphs, &telegraph_position(&1, unit))
           })
 
         {caster, cooldown_actions ++ [{:to_all, :server_spell_go, go}]}
@@ -222,6 +227,23 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   defp initial_position(unit), do: %{unit_id: unit.guid, position: unit.position, yaw: yaw(unit)}
+
+  @doc "The spell's telegraphs placed for `unit` (position and yaw), as `BezgelorCore.Telegraph`s."
+  @spec telegraphs(map(), map()) :: [BezgelorCore.Telegraph.t()]
+  def telegraphs(spell4, unit) do
+    spell4.id
+    |> Store.get_spell4_telegraphs()
+    |> Enum.map(&BezgelorCore.Telegraph.new(&1, unit.position, yaw(unit)))
+  end
+
+  defp telegraph_position(%BezgelorCore.Telegraph{} = t, unit) do
+    %{
+      telegraph_id: t.telegraph_damage.id,
+      attached_unit_id: unit.guid,
+      position: t.position,
+      yaw: t.yaw
+    }
+  end
 
   # Yaw is the first rotation component (as the client sends it in SetRotation).
   defp yaw(%{rotation: {yaw, _, _}}) when is_number(yaw), do: yaw / 1
