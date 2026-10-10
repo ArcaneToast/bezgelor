@@ -13,7 +13,7 @@ defmodule BezgelorWorld.Integration.SpellDamageTest do
     test "damage spell reduces creature health via CreatureManager" do
       # Spawn a Training Dummy (id 1, 100 health)
       {:ok, creature_guid} = CreatureManager.spawn_creature(1, {8000.0, 8000.0, 0.0})
-      player_guid = WorldManager.generate_guid(:player)
+      player_guid = BezgelorCore.EntityId.player(System.unique_integer([:positive]))
 
       # Verify creature starts at full health
       creature = CreatureManager.get_creature(creature_guid)
@@ -21,7 +21,9 @@ defmodule BezgelorWorld.Integration.SpellDamageTest do
 
       # Simulate what SpellHandler should do: apply damage effect
       damage_amount = 25
-      {:ok, :damaged, result} = CreatureManager.damage_creature(creature_guid, player_guid, damage_amount)
+
+      {:ok, :damaged, result} =
+        CreatureManager.damage_creature(creature_guid, player_guid, damage_amount)
 
       assert result.remaining_health == 75
       assert result.max_health == 100
@@ -34,7 +36,7 @@ defmodule BezgelorWorld.Integration.SpellDamageTest do
     test "lethal damage kills creature and returns XP reward" do
       # Spawn a Training Dummy (id 1, 100 health, 10 XP)
       {:ok, creature_guid} = CreatureManager.spawn_creature(1, {8100.0, 8000.0, 0.0})
-      player_guid = WorldManager.generate_guid(:player)
+      player_guid = BezgelorCore.EntityId.player(System.unique_integer([:positive]))
 
       # Deal lethal damage
       {:ok, :killed, result} = CreatureManager.damage_creature(creature_guid, player_guid, 200)
@@ -52,7 +54,7 @@ defmodule BezgelorWorld.Integration.SpellDamageTest do
 
     test "killing creature returns creature_guid in result for death notification" do
       {:ok, creature_guid} = CreatureManager.spawn_creature(1, {8200.0, 8000.0, 0.0})
-      player_guid = WorldManager.generate_guid(:player)
+      player_guid = BezgelorCore.EntityId.player(System.unique_integer([:positive]))
 
       {:ok, :killed, result} = CreatureManager.damage_creature(creature_guid, player_guid, 200)
 
@@ -63,7 +65,7 @@ defmodule BezgelorWorld.Integration.SpellDamageTest do
 
     test "creature enters combat when damaged" do
       {:ok, creature_guid} = CreatureManager.spawn_creature(2, {8300.0, 8000.0, 0.0})
-      player_guid = WorldManager.generate_guid(:player)
+      player_guid = BezgelorCore.EntityId.player(System.unique_integer([:positive]))
 
       {:ok, :damaged, _result} = CreatureManager.damage_creature(creature_guid, player_guid, 10)
 
@@ -77,7 +79,7 @@ defmodule BezgelorWorld.Integration.SpellDamageTest do
       {:ok, creature_guid} = CreatureManager.spawn_creature(1, {8400.0, 8000.0, 0.0})
 
       # Register player session with self() as connection
-      player_guid = WorldManager.generate_guid(:player)
+      player_guid = BezgelorCore.EntityId.player(System.unique_integer([:positive]))
       account_id = 99999
       WorldManager.register_session(account_id, 1, "TestKiller", self())
       WorldManager.set_entity_guid(account_id, player_guid)

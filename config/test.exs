@@ -36,4 +36,8 @@ config :bezgelor_auth, start_server: false
 config :bezgelor_realm, start_server: false
 config :bezgelor_world, start_server: false
 
+# Don't spawn every world's creatures (67k+) at startup in tests; tests that need
+# zones start them explicitly.
+config :bezgelor_world, initialize_zones: false
+
 config :logger, level: :warning

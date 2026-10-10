@@ -117,12 +117,14 @@ defmodule BezgelorWorld.Application do
     # Initialize zones after supervisor is running
     case result do
       {:ok, _pid} ->
-        # Spawn task to initialize zones (non-blocking)
-        Task.start(fn ->
-          # Small delay to ensure all processes are ready
-          Process.sleep(100)
-          BezgelorWorld.Zone.Manager.initialize_zones()
-        end)
+        if Application.get_env(:bezgelor_world, :initialize_zones, true) do
+          # Spawn task to initialize zones (non-blocking)
+          Task.start(fn ->
+            # Small delay to ensure all processes are ready
+            Process.sleep(100)
+            BezgelorWorld.Zone.Manager.initialize_zones()
+          end)
+        end
 
       _ ->
         :ok

@@ -26,7 +26,7 @@ defmodule BezgelorWorld.Integration.CreatureAttackTest do
 
     # Register a test player session with self() as connection PID
     account_id = 88888
-    player_guid = WorldManager.generate_guid(:player)
+    player_guid = BezgelorCore.EntityId.player(System.unique_integer([:positive]))
     WorldManager.register_session(account_id, zone_id, "TestVictim", self())
     WorldManager.set_entity_guid(account_id, player_guid)
 

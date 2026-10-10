@@ -11,7 +11,7 @@ defmodule BezgelorWorld.CombatBroadcasterTest do
   setup do
     # Register a test player session with self() as connection PID
     account_id = 12345
-    player_guid = WorldManager.generate_guid(:player)
+    player_guid = BezgelorCore.EntityId.player(System.unique_integer([:positive]))
     WorldManager.register_session(account_id, 1, "TestPlayer", self())
     WorldManager.set_entity_guid(account_id, player_guid)
 
@@ -51,6 +51,7 @@ defmodule BezgelorWorld.CombatBroadcasterTest do
 
       assert_receive {:send_packet, :server_spell_effect, packet_data}, 1000
       assert is_binary(packet_data)
+
       # Effect packet: caster(8) + target(8) + spell_id(4) + type(1) + amount(4) + flags(1) = 26 bytes
       assert byte_size(packet_data) == 26
     end

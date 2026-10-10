@@ -31,8 +31,6 @@ defmodule BezgelorWorld.WorldManager do
 
   use GenServer
 
-  import Bitwise
-
   require Logger
 
   @type session :: %{
@@ -48,15 +46,13 @@ defmodule BezgelorWorld.WorldManager do
           sessions: %{non_neg_integer() => session()},
           name_to_account: %{String.t() => non_neg_integer()},
           zone_index: %{{non_neg_integer(), non_neg_integer()} => MapSet.t(non_neg_integer())},
-          entities: %{non_neg_integer() => any()},
-          next_guid_counter: non_neg_integer()
+          entities: %{non_neg_integer() => any()}
         }
 
-  # Entity type bits
-  @entity_type_player 1
-  @entity_type_creature 2
-  @entity_type_object 3
-  @entity_type_vehicle 4
+  # Lock-free unit id counter (:atomics in :persistent_term). Spawning a world
+  # allocates tens of thousands of ids; routing each through this GenServer made it
+  # a startup bottleneck that starved session lookups and broadcasts.
+  @guid_counter_key {__MODULE__, :guid_counter}
 
   ## Client API
 
@@ -65,16 +61,38 @@ defmodule BezgelorWorld.WorldManager do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
-  @doc "Generate a unique entity GUID."
-  @spec generate_guid(atom()) :: non_neg_integer()
-  def generate_guid(entity_type \\ :player) do
-    GenServer.call(__MODULE__, {:generate_guid, entity_type})
+  @doc """
+  Generate a unique uint32 unit id for a non-player entity.
+
+  See `BezgelorCore.EntityId` for the id ranges. Player ids come from
+  `BezgelorCore.EntityId.player/1`.
+  """
+  @spec generate_guid(:creature | :object | :vehicle | :corpse) :: non_neg_integer()
+  def generate_guid(entity_type) when entity_type in [:creature, :object, :vehicle, :corpse] do
+    counter = :atomics.add_get(guid_counter(), 1, 1)
+    BezgelorCore.EntityId.build(entity_type, counter)
+  end
+
+  # The counter survives WorldManager restarts so ids of live entities are never reused.
+  defp guid_counter do
+    case :persistent_term.get(@guid_counter_key, nil) do
+      nil ->
+        ref = :atomics.new(1, signed: false)
+        :persistent_term.put(@guid_counter_key, ref)
+        ref
+
+      ref ->
+        ref
+    end
   end
 
   @doc "Register a player session."
   @spec register_session(non_neg_integer(), non_neg_integer(), String.t() | nil, pid()) :: :ok
   def register_session(account_id, character_id, character_name, connection_pid) do
-    GenServer.call(__MODULE__, {:register_session, account_id, character_id, character_name, connection_pid})
+    GenServer.call(
+      __MODULE__,
+      {:register_session, account_id, character_id, character_name, connection_pid}
+    )
   end
 
   @doc "Update session with entity GUID."
@@ -114,9 +132,18 @@ defmodule BezgelorWorld.WorldManager do
   end
 
   @doc "Broadcast chat to nearby players."
-  @spec broadcast_chat(non_neg_integer(), String.t(), atom(), String.t(), {float(), float(), float()}) :: :ok
+  @spec broadcast_chat(
+          non_neg_integer(),
+          String.t(),
+          atom(),
+          String.t(),
+          {float(), float(), float()}
+        ) :: :ok
   def broadcast_chat(sender_guid, sender_name, channel, message, position) do
-    GenServer.cast(__MODULE__, {:broadcast_chat, sender_guid, sender_name, channel, message, position})
+    GenServer.cast(
+      __MODULE__,
+      {:broadcast_chat, sender_guid, sender_name, channel, message, position}
+    )
   end
 
   @doc "Send whisper to a specific player by name."
@@ -174,27 +201,22 @@ defmodule BezgelorWorld.WorldManager do
       sessions: %{},
       name_to_account: %{},
       zone_index: %{},
-      entities: %{},
-      next_guid_counter: 1
+      entities: %{}
     }
+
+    # Create the id counter here (once per VM) so concurrent first callers can't race.
+    _ = guid_counter()
 
     Logger.info("WorldManager started")
     {:ok, state}
   end
 
   @impl true
-  def handle_call({:generate_guid, entity_type}, _from, state) do
-    type_bits = entity_type_to_bits(entity_type)
-    counter = state.next_guid_counter
-
-    # Format: [type:4][reserved:12][counter:48]
-    guid = bsl(type_bits, 60) ||| (counter &&& 0xFFFFFFFFFFFF)
-
-    {:reply, guid, %{state | next_guid_counter: counter + 1}}
-  end
-
-  @impl true
-  def handle_call({:register_session, account_id, character_id, character_name, connection_pid}, _from, state) do
+  def handle_call(
+        {:register_session, account_id, character_id, character_name, connection_pid},
+        _from,
+        state
+      ) do
     session = %{
       character_id: character_id,
       character_name: character_name,
@@ -344,7 +366,13 @@ defmodule BezgelorWorld.WorldManager do
 
       session ->
         # Remove from old zone index if exists
-        zone_index = remove_from_zone_index(state.zone_index, account_id, session.zone_id, session.instance_id)
+        zone_index =
+          remove_from_zone_index(
+            state.zone_index,
+            account_id,
+            session.zone_id,
+            session.instance_id
+          )
 
         # Add to new zone index
         zone_index = add_to_zone_index(zone_index, account_id, zone_id, instance_id)
@@ -384,7 +412,9 @@ defmodule BezgelorWorld.WorldManager do
 
     sessions = Map.delete(state.sessions, account_id)
     Logger.debug("Unregistered session for account #{account_id}")
-    {:noreply, %{state | sessions: sessions, name_to_account: name_to_account, zone_index: zone_index}}
+
+    {:noreply,
+     %{state | sessions: sessions, name_to_account: name_to_account, zone_index: zone_index}}
   end
 
   @impl true
@@ -412,12 +442,6 @@ defmodule BezgelorWorld.WorldManager do
   end
 
   # Private
-
-  defp entity_type_to_bits(:player), do: @entity_type_player
-  defp entity_type_to_bits(:creature), do: @entity_type_creature
-  defp entity_type_to_bits(:object), do: @entity_type_object
-  defp entity_type_to_bits(:vehicle), do: @entity_type_vehicle
-  defp entity_type_to_bits(_), do: @entity_type_object
 
   defp find_session_by_name_in_state(sessions, name_to_account, character_name) do
     # O(1) lookup using name index
@@ -451,7 +475,8 @@ defmodule BezgelorWorld.WorldManager do
 
   defp add_to_zone_index(zone_index, _account_id, nil, _instance_id), do: zone_index
 
-  defp remove_from_zone_index(zone_index, account_id, zone_id, instance_id) when not is_nil(zone_id) do
+  defp remove_from_zone_index(zone_index, account_id, zone_id, instance_id)
+       when not is_nil(zone_id) do
     key = {zone_id, instance_id || 0}
 
     case Map.get(zone_index, key) do
@@ -517,7 +542,8 @@ defmodule BezgelorWorld.WorldManager do
 
   defp get_zone_instance_sessions_from_state(state, nil), do: Map.values(state.sessions)
 
-  defp get_zone_instance_sessions_from_state(state, %{zone_id: nil}), do: Map.values(state.sessions)
+  defp get_zone_instance_sessions_from_state(state, %{zone_id: nil}),
+    do: Map.values(state.sessions)
 
   defp get_zone_instance_sessions_from_state(state, %{zone_id: zone_id, instance_id: instance_id}) do
     key = {zone_id, instance_id || 0}

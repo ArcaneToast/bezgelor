@@ -21,8 +21,6 @@ defmodule BezgelorCore.Entity do
   - Unique counter (low 48 bits)
   """
 
-  import Bitwise
-
   @type entity_type :: :player | :creature | :object | :vehicle | :corpse
 
   @type position :: {float(), float(), float()}
@@ -236,10 +234,7 @@ defmodule BezgelorCore.Entity do
   # Generate a unique GUID for corpse entities
   # Uses a simple counter + timestamp approach
   defp generate_corpse_guid do
-    # Corpse GUID format: type (5) in high bits + unique counter
-    type_bits = @entity_type_corpse <<< 60
-    unique = :erlang.unique_integer([:positive, :monotonic])
-    type_bits ||| (unique &&& 0x0FFFFFFFFFFFFFFF)
+    BezgelorCore.EntityId.build(:corpse, :erlang.unique_integer([:positive, :monotonic]))
   end
 
   @doc """

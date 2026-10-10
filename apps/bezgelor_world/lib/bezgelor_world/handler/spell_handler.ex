@@ -34,8 +34,6 @@ defmodule BezgelorWorld.Handler.SpellHandler do
   alias BezgelorCore.{Spell, BuffDebuff}
   alias BezgelorWorld.{BuffManager, CombatBroadcaster, CreatureManager, SpellManager}
 
-  import Bitwise
-
   require Logger
 
   @impl true
@@ -220,18 +218,22 @@ defmodule BezgelorWorld.Handler.SpellHandler do
     buff_type = (original_effect && original_effect.buff_type) || :absorb
     duration = (original_effect && original_effect.duration) || effect.duration || 10_000
 
-    buff = BuffDebuff.new(%{
-      id: spell.id,
-      spell_id: spell.id,
-      buff_type: buff_type,
-      amount: effect.amount,
-      duration: duration,
-      is_debuff: is_debuff
-    })
+    buff =
+      BuffDebuff.new(%{
+        id: spell.id,
+        spell_id: spell.id,
+        buff_type: buff_type,
+        amount: effect.amount,
+        duration: duration,
+        is_debuff: is_debuff
+      })
 
     case BuffManager.apply_buff(target_guid, buff, caster_guid) do
       {:ok, _timer_ref} ->
-        Logger.debug("Applied #{if is_debuff, do: "debuff", else: "buff"} #{spell.id} to #{target_guid}")
+        Logger.debug(
+          "Applied #{if is_debuff, do: "debuff", else: "buff"} #{spell.id} to #{target_guid}"
+        )
+
         # Broadcast buff apply to the target
         CombatBroadcaster.send_buff_apply(target_guid, caster_guid, buff)
         :ok
@@ -249,15 +251,16 @@ defmodule BezgelorWorld.Handler.SpellHandler do
     duration = (original_effect && original_effect.duration) || effect.duration || 10_000
 
     # For periodic effects, we use :periodic buff type
-    buff = BuffDebuff.new(%{
-      id: spell.id,
-      spell_id: spell.id,
-      buff_type: :periodic,
-      amount: effect.amount,
-      duration: duration,
-      tick_interval: tick_interval,
-      is_debuff: is_debuff
-    })
+    buff =
+      BuffDebuff.new(%{
+        id: spell.id,
+        spell_id: spell.id,
+        buff_type: :periodic,
+        amount: effect.amount,
+        duration: duration,
+        tick_interval: tick_interval,
+        is_debuff: is_debuff
+      })
 
     case BuffManager.apply_buff(target_guid, buff, caster_guid) do
       {:ok, _timer_ref} ->
@@ -286,13 +289,7 @@ defmodule BezgelorWorld.Handler.SpellHandler do
     end
   end
 
-  # Check if GUID is a creature (type bits = 2 in bits 60-63)
-  defp is_creature_guid?(guid) when is_integer(guid) and guid > 0 do
-    type_bits = bsr(guid, 60) &&& 0xF
-    type_bits == 2
-  end
-
-  defp is_creature_guid?(_), do: false
+  defp is_creature_guid?(guid), do: BezgelorCore.EntityId.creature?(guid)
 
   defp handle_cast_start(spell, packet, player_guid, cast_time, state) do
     target_guid = if packet.target_guid == 0, do: player_guid, else: packet.target_guid
@@ -405,7 +402,13 @@ defmodule BezgelorWorld.Handler.SpellHandler do
   defp build_effect_packet(caster_guid, target_guid, spell_id, effect) do
     case effect.type do
       :damage ->
-        ServerSpellEffect.damage(caster_guid, target_guid, spell_id, effect.amount, effect.is_crit)
+        ServerSpellEffect.damage(
+          caster_guid,
+          target_guid,
+          spell_id,
+          effect.amount,
+          effect.is_crit
+        )
 
       :heal ->
         ServerSpellEffect.heal(caster_guid, target_guid, spell_id, effect.amount, effect.is_crit)
@@ -414,7 +417,13 @@ defmodule BezgelorWorld.Handler.SpellHandler do
         ServerSpellEffect.buff(caster_guid, target_guid, spell_id, effect.amount)
 
       _ ->
-        ServerSpellEffect.damage(caster_guid, target_guid, spell_id, effect.amount, effect.is_crit)
+        ServerSpellEffect.damage(
+          caster_guid,
+          target_guid,
+          spell_id,
+          effect.amount,
+          effect.is_crit
+        )
     end
   end
 
