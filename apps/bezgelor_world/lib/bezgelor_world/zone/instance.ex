@@ -13,6 +13,17 @@ defmodule BezgelorWorld.Zone.Instance do
   - **Dungeon**: Private instances per group
   - **Housing**: Private instances per player/guild
 
+  ## Player ownership
+
+  The instance is the authority for its players' world state: the entity
+  (position, rotation, health, ...), the player's connection process, and the
+  data needed to describe the player to others. Connections register with
+  `enter/4`, forward movement with `player_moved/4` and leave with `leave/2`
+  (which returns the final entity for persistence). The instance monitors each
+  connection, so a dropped connection is cleaned up even if it never calls
+  `leave/2`. Packets to players go straight to their connections - no
+  WorldManager lookup per broadcast.
+
   ## Usage
 
       # Add a player to the zone
@@ -28,6 +39,8 @@ defmodule BezgelorWorld.Zone.Instance do
   use GenServer
 
   alias BezgelorCore.{Entity, SpatialGrid}
+  alias BezgelorProtocol.{Connection, PacketWriter}
+  alias BezgelorProtocol.Packets.World.{ServerEntityCreate, ServerEntityDestroy}
   alias BezgelorWorld.{CreatureManager, HarvestNodeManager}
 
   require Logger
@@ -41,8 +54,12 @@ defmodule BezgelorWorld.Zone.Instance do
           entities: %{non_neg_integer() => Entity.t()},
           spatial_grid: SpatialGrid.t(),
           players: MapSet.t(non_neg_integer()),
-          creatures: MapSet.t(non_neg_integer())
+          creatures: MapSet.t(non_neg_integer()),
+          player_info: %{non_neg_integer() => player_info()}
         }
+
+  # Per-player data the instance needs besides the entity.
+  @type player_info :: %{connection: pid(), monitor: reference(), character: map()}
 
   # Client API
 
@@ -91,6 +108,40 @@ defmodule BezgelorWorld.Zone.Instance do
   @call_timeout 10_000
 
   @doc """
+  Register a player (owned by `connection`) in the zone.
+
+  `character` is the character record used to describe the player to others
+  (name, race, class, appearance, gear). Other players are sent this player's
+  ServerEntityCreate and this player is sent theirs.
+  """
+  @spec enter({non_neg_integer(), instance_id()}, Entity.t(), map(), pid()) :: :ok
+  def enter({zone_id, instance_id}, %Entity{type: :player} = entity, character, connection) do
+    GenServer.call(
+      via_tuple(zone_id, instance_id),
+      {:enter, entity, character, connection},
+      @call_timeout
+    )
+  end
+
+  @doc "Remove a player; returns its final entity (authoritative state for persistence)."
+  @spec leave({non_neg_integer(), instance_id()}, non_neg_integer()) :: {:ok, Entity.t()} | :error
+  def leave({zone_id, instance_id}, guid) do
+    GenServer.call(via_tuple(zone_id, instance_id), {:leave, guid}, @call_timeout)
+  end
+
+  @doc "A player moved (from its decoded ClientEntityCommand). Non-blocking."
+  @spec player_moved(
+          {non_neg_integer(), instance_id()},
+          non_neg_integer(),
+          Entity.position(),
+          Entity.rotation() | nil
+        ) ::
+          :ok
+  def player_moved({zone_id, instance_id}, guid, position, rotation) do
+    GenServer.cast(via_tuple(zone_id, instance_id), {:player_moved, guid, position, rotation})
+  end
+
+  @doc """
   Get an entity by GUID.
   """
   @spec get_entity(pid() | {non_neg_integer(), instance_id()}, non_neg_integer()) ::
@@ -116,20 +167,32 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   def get_entity_creature_id({zone_id, instance_id}, guid) do
-    GenServer.call(via_tuple(zone_id, instance_id), {:get_entity_creature_id, guid}, @call_timeout)
+    GenServer.call(
+      via_tuple(zone_id, instance_id),
+      {:get_entity_creature_id, guid},
+      @call_timeout
+    )
   end
 
   @doc """
   Update an entity's state.
   """
-  @spec update_entity(pid() | {non_neg_integer(), instance_id()}, non_neg_integer(), (Entity.t() -> Entity.t())) ::
+  @spec update_entity(
+          pid() | {non_neg_integer(), instance_id()},
+          non_neg_integer(),
+          (Entity.t() -> Entity.t())
+        ) ::
           :ok | :error
   def update_entity(instance, guid, update_fn) when is_pid(instance) do
     GenServer.call(instance, {:update_entity, guid, update_fn}, @call_timeout)
   end
 
   def update_entity({zone_id, instance_id}, guid, update_fn) do
-    GenServer.call(via_tuple(zone_id, instance_id), {:update_entity, guid, update_fn}, @call_timeout)
+    GenServer.call(
+      via_tuple(zone_id, instance_id),
+      {:update_entity, guid, update_fn},
+      @call_timeout
+    )
   end
 
   @doc """
@@ -138,14 +201,22 @@ defmodule BezgelorWorld.Zone.Instance do
   This is more efficient than update_entity when only the position changes,
   as it avoids the overhead of a full entity update.
   """
-  @spec update_entity_position(pid() | {non_neg_integer(), instance_id()}, non_neg_integer(), Entity.position()) ::
+  @spec update_entity_position(
+          pid() | {non_neg_integer(), instance_id()},
+          non_neg_integer(),
+          Entity.position()
+        ) ::
           :ok | :error
   def update_entity_position(instance, guid, position) when is_pid(instance) do
     GenServer.call(instance, {:update_entity_position, guid, position}, @call_timeout)
   end
 
   def update_entity_position({zone_id, instance_id}, guid, position) do
-    GenServer.call(via_tuple(zone_id, instance_id), {:update_entity_position, guid, position}, @call_timeout)
+    GenServer.call(
+      via_tuple(zone_id, instance_id),
+      {:update_entity_position, guid, position},
+      @call_timeout
+    )
   end
 
   @doc """
@@ -158,7 +229,11 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   def entities_in_range({zone_id, instance_id}, position, radius) do
-    GenServer.call(via_tuple(zone_id, instance_id), {:entities_in_range, position, radius}, @call_timeout)
+    GenServer.call(
+      via_tuple(zone_id, instance_id),
+      {:entities_in_range, position, radius},
+      @call_timeout
+    )
   end
 
   @doc """
@@ -227,7 +302,8 @@ defmodule BezgelorWorld.Zone.Instance do
       entities: %{},
       spatial_grid: SpatialGrid.new(50.0),
       players: MapSet.new(),
-      creatures: MapSet.new()
+      creatures: MapSet.new(),
+      player_info: %{}
     }
 
     Logger.info("Zone instance started: #{zone_data[:name] || zone_id} (instance #{instance_id})")
@@ -255,10 +331,20 @@ defmodule BezgelorWorld.Zone.Instance do
     state =
       case entity.type do
         :player ->
-          %{state | entities: entities, spatial_grid: spatial_grid, players: MapSet.put(state.players, entity.guid)}
+          %{
+            state
+            | entities: entities,
+              spatial_grid: spatial_grid,
+              players: MapSet.put(state.players, entity.guid)
+          }
 
         :creature ->
-          %{state | entities: entities, spatial_grid: spatial_grid, creatures: MapSet.put(state.creatures, entity.guid)}
+          %{
+            state
+            | entities: entities,
+              spatial_grid: spatial_grid,
+              creatures: MapSet.put(state.creatures, entity.guid)
+          }
 
         _ ->
           %{state | entities: entities, spatial_grid: spatial_grid}
@@ -269,6 +355,10 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   @impl true
+  def handle_cast({:remove_entity, guid}, state) when is_map_key(state.player_info, guid) do
+    {:noreply, drop_player(state, guid, :disconnect)}
+  end
+
   def handle_cast({:remove_entity, guid}, state) do
     entity = Map.get(state.entities, guid)
     entities = Map.delete(state.entities, guid)
@@ -278,10 +368,20 @@ defmodule BezgelorWorld.Zone.Instance do
       if entity do
         case entity.type do
           :player ->
-            %{state | entities: entities, spatial_grid: spatial_grid, players: MapSet.delete(state.players, guid)}
+            %{
+              state
+              | entities: entities,
+                spatial_grid: spatial_grid,
+                players: MapSet.delete(state.players, guid)
+            }
 
           :creature ->
-            %{state | entities: entities, spatial_grid: spatial_grid, creatures: MapSet.delete(state.creatures, guid)}
+            %{
+              state
+              | entities: entities,
+                spatial_grid: spatial_grid,
+                creatures: MapSet.delete(state.creatures, guid)
+            }
 
           _ ->
             %{state | entities: entities, spatial_grid: spatial_grid}
@@ -296,32 +396,98 @@ defmodule BezgelorWorld.Zone.Instance do
 
   @impl true
   def handle_cast({:broadcast, message}, state) do
-    # Broadcast to all player connection processes in this zone instance
-    sessions = BezgelorWorld.WorldManager.get_zone_instance_sessions(state.zone_id, state.instance_id)
-
     case message do
       # Packet broadcast: {opcode, packet_data}
       {opcode, packet_data} when is_atom(opcode) and is_binary(packet_data) ->
-        Enum.each(sessions, fn session ->
-          BezgelorWorld.WorldManager.send_packet(session.connection_pid, opcode, packet_data)
-        end)
+        send_to_players(state, opcode, packet_data, nil)
 
       # Packet broadcast with exclusion: {opcode, packet_data, exclude_guid}
       {opcode, packet_data, exclude_guid} when is_atom(opcode) and is_binary(packet_data) ->
-        Enum.each(sessions, fn session ->
-          if session.entity_guid != exclude_guid do
-            BezgelorWorld.WorldManager.send_packet(session.connection_pid, opcode, packet_data)
-          end
-        end)
+        send_to_players(state, opcode, packet_data, exclude_guid)
 
       # Legacy/debug message format
       _ ->
         Logger.debug(
-          "Zone #{state.zone_id} broadcast: #{inspect(message)} to #{length(sessions)} players"
+          "Zone #{state.zone_id} broadcast: #{inspect(message)} to #{map_size(state.player_info)} players"
         )
     end
 
     {:noreply, state}
+  end
+
+  @impl true
+  def handle_cast({:player_moved, guid, position, rotation}, state) do
+    case Map.get(state.entities, guid) do
+      %Entity{type: :player} = entity ->
+        updated = %{entity | position: position, rotation: rotation || entity.rotation}
+
+        {:noreply,
+         %{
+           state
+           | entities: Map.put(state.entities, guid, updated),
+             spatial_grid: SpatialGrid.update(state.spatial_grid, guid, position)
+         }}
+
+      _ ->
+        {:noreply, state}
+    end
+  end
+
+  @impl true
+  def handle_call({:enter, entity, character, connection}, _from, state) do
+    # Re-entering (e.g. back to character select and in again on the same
+    # connection) replaces the previous registration.
+    state = drop_player(state, entity.guid, :reenter)
+
+    others = Map.to_list(state.player_info)
+
+    info = %{connection: connection, monitor: Process.monitor(connection), character: character}
+
+    state = %{
+      state
+      | entities: Map.put(state.entities, entity.guid, entity),
+        spatial_grid: SpatialGrid.insert(state.spatial_grid, entity.guid, entity.position),
+        players: MapSet.put(state.players, entity.guid),
+        player_info: Map.put(state.player_info, entity.guid, info)
+    }
+
+    # Players see each other zone-wide: describe the newcomer to the others and
+    # the others to the newcomer, from their current (authoritative) entities.
+    if others != [] do
+      case player_create_packet(entity, character) do
+        {:ok, data} ->
+          Enum.each(others, fn {_guid, other} ->
+            Connection.send_packet(other.connection, :server_entity_create, data)
+          end)
+
+        :error ->
+          :ok
+      end
+
+      Enum.each(others, fn {guid, other} ->
+        with %Entity{} = other_entity <- Map.get(state.entities, guid),
+             {:ok, data} <- player_create_packet(other_entity, other.character) do
+          Connection.send_packet(connection, :server_entity_create, data)
+        end
+      end)
+    end
+
+    Logger.debug(
+      "Player #{entity.guid} entered zone #{state.zone_id} (#{MapSet.size(state.players)} players)"
+    )
+
+    {:reply, :ok, state}
+  end
+
+  @impl true
+  def handle_call({:leave, guid}, _from, state) do
+    case Map.get(state.entities, guid) do
+      %Entity{type: :player} = entity ->
+        {:reply, {:ok, entity}, drop_player(state, guid, :disconnect)}
+
+      _ ->
+        {:reply, :error, state}
+    end
   end
 
   @impl true
@@ -434,5 +600,76 @@ defmodule BezgelorWorld.Zone.Instance do
     }
 
     {:reply, info, state}
+  end
+
+  # A player's connection died without calling leave/2.
+  @impl true
+  def handle_info({:DOWN, ref, :process, _pid, _reason}, state) do
+    case Enum.find(state.player_info, fn {_guid, info} -> info.monitor == ref end) do
+      {guid, _info} ->
+        Logger.debug("Player #{guid} connection went down; removing from zone #{state.zone_id}")
+        {:noreply, drop_player(state, guid, :disconnect)}
+
+      nil ->
+        {:noreply, state}
+    end
+  end
+
+  def handle_info(_msg, state), do: {:noreply, state}
+
+  # Remove a player and tell the remaining players it's gone.
+  defp drop_player(state, guid, reason) do
+    case Map.pop(state.player_info, guid) do
+      {nil, _} ->
+        state
+
+      {info, player_info} ->
+        Process.demonitor(info.monitor, [:flush])
+
+        state = %{
+          state
+          | entities: Map.delete(state.entities, guid),
+            spatial_grid: SpatialGrid.remove(state.spatial_grid, guid),
+            players: MapSet.delete(state.players, guid),
+            player_info: player_info
+        }
+
+        if reason != :reenter do
+          {:ok, writer} =
+            ServerEntityDestroy.write(
+              %ServerEntityDestroy{guid: guid, reason: reason},
+              PacketWriter.new()
+            )
+
+          send_to_players(state, :server_entity_destroy, PacketWriter.to_binary(writer), guid)
+        end
+
+        state
+    end
+  end
+
+  defp send_to_players(state, opcode, data, exclude_guid) do
+    Enum.each(state.player_info, fn {guid, info} ->
+      if guid != exclude_guid, do: Connection.send_packet(info.connection, opcode, data)
+    end)
+  end
+
+  # ServerEntityCreate for a player as other players see it, at its current position.
+  defp player_create_packet(entity, character) do
+    packet =
+      ServerEntityCreate.from_character(character, %{
+        position: entity.position,
+        rotation: entity.rotation
+      })
+
+    {:ok, writer} = ServerEntityCreate.write(packet, PacketWriter.new())
+    {:ok, PacketWriter.to_binary(writer)}
+  rescue
+    error ->
+      Logger.warning(
+        "Could not build player create packet for #{entity.guid}: #{Exception.message(error)}"
+      )
+
+      :error
   end
 end

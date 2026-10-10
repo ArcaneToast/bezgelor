@@ -740,6 +740,10 @@ defmodule BezgelorProtocol.Connection do
       GenServer.stop(handler, :normal)
     end
 
+    # Leave the zone first: the zone instance owns the player's world state, so
+    # its final entity is what gets persisted (it also tells other players).
+    state = leave_zone(state)
+
     # Persist any dirty quests before shutdown
     character = get_in(state.session_data, [:character])
 
@@ -753,37 +757,32 @@ defmodule BezgelorProtocol.Connection do
     if state.connection_type == :world,
       do: BezgelorProtocol.CreatureView.clear(state.session_data)
 
-    # Broadcast player despawn and unregister session for multiplayer
-    broadcast_player_despawn(state)
+    # Unregister session from WorldManager
+    if account_id = get_in(state.session_data, [:account_id]) do
+      BezgelorWorld.WorldManager.unregister_session(account_id)
+    end
 
     :ok
   end
 
   # Broadcast player despawn to other players and unregister from WorldManager
-  defp broadcast_player_despawn(state) do
+  # Remove the player from its zone instance and adopt the zone's final entity
+  # (authoritative position/rotation) for logout persistence.
+  defp leave_zone(state) do
     entity_guid = get_in(state.session_data, [:entity_guid])
     # Zone.Instance is keyed by world id; session_data[:zone_id] is the WorldZone.
     world_id = get_in(state.session_data, [:world_id])
     instance_id = get_in(state.session_data, [:instance_id]) || 1
-    account_id = get_in(state.session_data, [:account_id])
 
-    if entity_guid && world_id do
-      # Remove the player from the zone so it stops counting as occupied (AI ticks)
-      # and other players' views drop it.
-      BezgelorWorld.Zone.Instance.remove_entity({world_id, instance_id}, entity_guid)
-
-      BezgelorWorld.VisibilityBroadcaster.broadcast_player_despawn(
-        entity_guid,
-        world_id,
-        instance_id,
-        :disconnect
-      )
+    with true <- state.connection_type == :world and entity_guid != nil and world_id != nil,
+         {:ok, entity} <- BezgelorWorld.Zone.Instance.leave({world_id, instance_id}, entity_guid) do
+      put_in(state.session_data[:entity], entity)
+    else
+      _ -> state
     end
-
-    # Unregister session from WorldManager
-    if account_id do
-      BezgelorWorld.WorldManager.unregister_session(account_id)
-    end
+  catch
+    # Zone instance gone or busy: fall back to the connection's own copy.
+    :exit, _ -> state
   end
 
   # Persist dirty quests and return updated state

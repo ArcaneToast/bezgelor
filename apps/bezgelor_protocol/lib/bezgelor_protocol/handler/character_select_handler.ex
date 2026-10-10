@@ -166,16 +166,8 @@ defmodule BezgelorProtocol.Handler.CharacterSelectHandler do
           "Account #{account_id} entering world with character '#{character.name}' (ID: #{character.id})"
         )
 
-        # Register player entity with zone instance for visibility tracking
-        # This enables creature AI processing for zones with players
-        player_entity = %BezgelorCore.Entity{
-          guid: player_guid,
-          type: :player,
-          name: character.name,
-          position: spawn.position
-        }
-
-        BezgelorWorld.Zone.Instance.add_entity({spawn.world_id, 1}, player_entity)
+        # The player joins its zone instance at world entry (WorldEntryHandler),
+        # once the client has loaded the world.
 
         # Send all initialization packets (order matters!)
         # Order based on NexusForever Player.OnAddToMap() and Player.AddVisible():

@@ -47,12 +47,14 @@ defmodule BezgelorProtocol.Handler.EntityCommandHandler do
   """
 
   @behaviour BezgelorProtocol.Handler
-  @compile {:no_warn_undefined, [BezgelorWorld.VisibilityBroadcaster]}
+  @compile {:no_warn_undefined,
+            [BezgelorWorld.VisibilityBroadcaster, BezgelorWorld.Zone.Instance]}
 
   alias BezgelorProtocol.Handler.MovementHandler
   alias BezgelorProtocol.Packets.World.ClientEntityCommand
   alias BezgelorProtocol.PacketWriter
   alias BezgelorWorld.VisibilityBroadcaster
+  alias BezgelorWorld.Zone.Instance, as: ZoneInstance
 
   require Logger
 
@@ -89,7 +91,21 @@ defmodule BezgelorProtocol.Handler.EntityCommandHandler do
         state
 
       position ->
-        MovementHandler.apply_movement(state, position, ClientEntityCommand.rotation(packet))
+        rotation = ClientEntityCommand.rotation(packet)
+
+        # The zone instance owns the authoritative position; the connection keeps
+        # its own copy for trigger volumes, its creature view and periodic saves.
+        with world_id when not is_nil(world_id) <- state.session_data[:world_id],
+             guid when not is_nil(guid) <- state.session_data[:entity_guid] do
+          ZoneInstance.player_moved(
+            {world_id, state.session_data[:instance_id] || 1},
+            guid,
+            position,
+            rotation
+          )
+        end
+
+        MovementHandler.apply_movement(state, position, rotation)
     end
   end
 

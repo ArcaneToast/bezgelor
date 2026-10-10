@@ -25,7 +25,8 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
               BezgelorWorld.Creature.ZoneManager,
               BezgelorWorld.CreatureManager,
               BezgelorWorld.WorldManager,
-              BezgelorWorld.VisibilityBroadcaster
+              BezgelorWorld.Zone.Instance,
+              BezgelorWorld.Zone.InstanceSupervisor
             ]}
 
   alias BezgelorProtocol.Packets.World.{
@@ -41,7 +42,8 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
   alias BezgelorWorld.TriggerManager
   alias BezgelorWorld.Cinematic.CinematicManager
   alias BezgelorWorld.WorldManager
-  alias BezgelorWorld.VisibilityBroadcaster
+  alias BezgelorWorld.Zone.Instance, as: ZoneInstance
+  alias BezgelorWorld.Zone.InstanceSupervisor
 
   require Logger
 
@@ -159,8 +161,9 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
     # Use world_id (not zone_id) since Zone.Instance is keyed by world_id
     WorldManager.update_session_zone(account_id, world_id, instance_id)
 
-    # Broadcast player spawn to other players in the zone (use world_id to match Zone.Instance)
-    VisibilityBroadcaster.broadcast_player_spawn(character, world_id, instance_id, guid)
+    # The zone instance owns the player's world state from here on. It also
+    # introduces this player and the players already there to each other.
+    enter_zone(world_id, instance_id, entity, character)
 
     # Schedule periodic quest persistence timer
     send(self(), :schedule_quest_persistence)
@@ -241,5 +244,17 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
       end)
 
     %ServerQuestList{completed: Enum.to_list(completed_quest_ids || []), active: active}
+  end
+
+  defp enter_zone(world_id, instance_id, entity, character) do
+    case InstanceSupervisor.get_or_start_instance(world_id, instance_id) do
+      {:ok, _pid} ->
+        ZoneInstance.enter({world_id, instance_id}, entity, character, self())
+
+      {:error, reason} ->
+        Logger.error(
+          "Could not enter zone instance #{world_id}/#{instance_id}: #{inspect(reason)}"
+        )
+    end
   end
 end
