@@ -261,8 +261,15 @@ defmodule BezgelorProtocol.Connection do
     end
   end
 
+  defp do_send_packet(state, opcode, payload) when is_atom(opcode) do
+    case resolve_opcode(state, opcode) do
+      {:ok, opcode_int} -> do_send_packet(state, opcode_int, payload)
+      :error -> state
+    end
+  end
+
   defp do_send_packet(%{socket: socket, transport: transport, connection_type: conn_type} = state, opcode, payload) do
-    opcode_int = if is_atom(opcode), do: Opcode.to_integer(opcode), else: opcode
+    opcode_int = opcode
     packet = Framing.frame_packet(opcode_int, payload)
 
     case transport.send(socket, packet) do
@@ -280,8 +287,15 @@ defmodule BezgelorProtocol.Connection do
   # Uses opcode 0x03DC instead of 0x0076.
   defp do_send_encrypted_world_packet(%{state: :disconnected} = state, _opcode, _payload), do: state
 
+  defp do_send_encrypted_world_packet(state, opcode, payload) when is_atom(opcode) do
+    case resolve_opcode(state, opcode) do
+      {:ok, opcode_int} -> do_send_encrypted_world_packet(state, opcode_int, payload)
+      :error -> state
+    end
+  end
+
   defp do_send_encrypted_world_packet(%{socket: socket, transport: transport, connection_type: conn_type, encryption: encryption} = state, opcode, payload) do
-    opcode_int = if is_atom(opcode), do: Opcode.to_integer(opcode), else: opcode
+    opcode_int = opcode
 
     # Build inner packet: opcode (16 bits) + payload
     inner = PacketWriter.new()
@@ -324,8 +338,15 @@ defmodule BezgelorProtocol.Connection do
   # then wrapped in a ServerAuthEncrypted container.
   defp do_send_encrypted_packet(%{state: :disconnected} = state, _opcode, _payload), do: state
 
+  defp do_send_encrypted_packet(state, opcode, payload) when is_atom(opcode) do
+    case resolve_opcode(state, opcode) do
+      {:ok, opcode_int} -> do_send_encrypted_packet(state, opcode_int, payload)
+      :error -> state
+    end
+  end
+
   defp do_send_encrypted_packet(%{socket: socket, transport: transport, connection_type: conn_type, encryption: encryption} = state, opcode, payload) do
-    opcode_int = if is_atom(opcode), do: Opcode.to_integer(opcode), else: opcode
+    opcode_int = opcode
 
     # Build inner packet: opcode (16 bits) + payload
     inner = PacketWriter.new()
@@ -360,6 +381,19 @@ defmodule BezgelorProtocol.Connection do
       {:error, reason} ->
         Logger.error("[#{server_name(conn_type)}] Encryption failed for #{Opcode.name(opcode)}: #{inspect(reason)}")
         state
+    end
+  end
+
+  # Unknown opcode atoms (invented names not in the NexusForever table) are dropped
+  # with an error rather than crashing the connection.
+  defp resolve_opcode(state, opcode) do
+    case Opcode.fetch(opcode) do
+      {:ok, value} ->
+        {:ok, value}
+
+      :error ->
+        Logger.error("[#{server_name(state.connection_type)}] Dropping packet with unknown opcode #{inspect(opcode)}")
+        :error
     end
   end
 

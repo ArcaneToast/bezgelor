@@ -20,7 +20,7 @@ defmodule BezgelorWorld.HandlerRegistration do
   the supervision tree starts.
   """
 
-  alias BezgelorProtocol.PacketRegistry
+  alias BezgelorProtocol.{Opcode, PacketRegistry}
 
   alias BezgelorWorld.Handler.{
     AchievementHandler,
@@ -50,137 +50,156 @@ defmodule BezgelorWorld.HandlerRegistration do
     TradeskillHandler
   }
 
+  require Logger
+
+  # Opcodes whose names now resolve to real NexusForever opcodes, but whose packet
+  # modules were written against an invented layout. Registering them would make the
+  # handlers misparse real client traffic, so they stay off until ported from NF.
+  @pending_port [
+    :client_cast_spell,
+    :client_chat,
+    :client_emote,
+    :client_quest_share,
+    :client_mail_send,
+    :client_mail_delete,
+    :client_mail_take_attachment,
+    :client_mail_return,
+    :client_tradeskill_learn
+  ]
+
+  @registrations [
+    # Chat
+    {:client_chat, ChatHandler},
+    {:client_emote, ChatHandler},
+    # Spells
+    {:client_cast_spell, SpellHandler},
+    {:client_cancel_cast, SpellHandler},
+    # Combat
+    {:client_set_target, CombatHandler},
+    {:client_respawn, CombatHandler},
+    # Social
+    {:client_friend_add, SocialHandler},
+    {:client_friend_remove, SocialHandler},
+    {:client_ignore_add, SocialHandler},
+    {:client_ignore_remove, SocialHandler},
+    # Inventory
+    {:client_swap_items, InventoryHandler},
+    {:client_split_stack, InventoryHandler},
+    {:client_delete_item, InventoryHandler},
+    {:client_use_item, InventoryHandler},
+    # NPC interaction
+    {:client_npc_interact, NpcHandler},
+    # Quests
+    {:client_accept_quest, QuestHandler},
+    {:client_abandon_quest, QuestHandler},
+    {:client_turn_in_quest, QuestHandler},
+    {:client_quest_share, QuestHandler},
+    # Achievements
+    {:client_achievement_track, AchievementHandler},
+    {:client_achievement_claim, AchievementHandler},
+    # Paths
+    {:client_path_ability, PathHandler},
+    {:client_path_unlock, PathHandler},
+    # Guilds
+    {:client_guild_create, GuildHandler},
+    {:client_guild_invite, GuildHandler},
+    {:client_guild_leave, GuildHandler},
+    {:client_guild_kick, GuildHandler},
+    {:client_guild_promote, GuildHandler},
+    {:client_guild_demote, GuildHandler},
+    {:client_guild_message, GuildHandler},
+    {:client_guild_info_request, GuildHandler},
+    # Mail
+    {:client_mail_send, MailHandler},
+    {:client_mail_read, MailHandler},
+    {:client_mail_delete, MailHandler},
+    {:client_mail_take_attachment, MailHandler},
+    {:client_mail_return, MailHandler},
+    # Housing
+    {:client_housing_enter, HousingHandler},
+    {:client_housing_leave, HousingHandler},
+    {:client_housing_decor_place, HousingHandler},
+    {:client_housing_decor_remove, HousingHandler},
+    # Reputation
+    {:client_reputation_info, ReputationHandler},
+    # Mounts
+    {:client_mount_summon, MountHandler},
+    {:client_mount_dismiss, MountHandler},
+    {:client_mount_set_favorite, MountHandler},
+    # Pets
+    {:client_pet_summon, PetHandler},
+    {:client_pet_dismiss, PetHandler},
+    {:client_pet_rename, PetHandler},
+    # Titles
+    {:client_set_active_title, TitleHandler},
+    # Tradeskills
+    {:client_tradeskill_learn, TradeskillHandler},
+    {:client_tradeskill_unlearn, TradeskillHandler},
+    {:client_tradeskill_talent, TradeskillHandler},
+    # Crafting
+    {:client_craft_start, CraftingHandler},
+    {:client_craft_cancel, CraftingHandler},
+    {:client_craft_additive, CraftingHandler},
+    # Gathering
+    {:client_gather_start, GatheringHandler},
+    {:client_gather_complete, GatheringHandler},
+    # Public events
+    {:client_event_join, EventHandler},
+    {:client_event_leave, EventHandler},
+    # Group finder
+    {:client_group_finder_join, GroupFinderHandler},
+    {:client_group_finder_leave, GroupFinderHandler},
+    {:client_group_finder_ready, GroupFinderHandler},
+    # Loot
+    {:client_loot_roll, LootHandler},
+    {:client_loot_settings, LootHandler},
+    {:client_loot_master_assign, LootHandler},
+    {:client_loot_corpse, LootHandler},
+    # Duels
+    {:client_duel_request, DuelHandler},
+    {:client_duel_response, DuelHandler},
+    {:client_duel_cancel, DuelHandler},
+    # Battlegrounds
+    {:client_battleground_join, BattlegroundHandler},
+    {:client_battleground_leave, BattlegroundHandler},
+    {:client_battleground_ready, BattlegroundHandler},
+    # Storefront
+    {:client_store_browse, StorefrontHandler},
+    {:client_store_purchase, StorefrontHandler},
+    {:client_store_get_daily_deals, StorefrontHandler}
+  ]
+
   @doc """
   Register all world handlers with the packet registry.
+
+  Only registrations whose opcode exists in the NexusForever opcode table (and is
+  not pending a port) are installed. Everything else is logged once at startup so
+  unwired handlers are visible instead of silently dead.
 
   This must be called before any packets are dispatched.
   """
   @spec register_all() :: :ok
   def register_all do
-    # Chat
-    PacketRegistry.register(:client_chat, ChatHandler)
-    PacketRegistry.register(:client_emote, ChatHandler)
+    {live, dead} =
+      Enum.split_with(@registrations, fn {opcode, _} ->
+        Opcode.known?(opcode) and opcode not in @pending_port
+      end)
 
-    # Spells
-    PacketRegistry.register(:client_cast_spell, SpellHandler)
-    PacketRegistry.register(:client_cancel_cast, SpellHandler)
+    Enum.each(live, fn {opcode, handler} -> PacketRegistry.register(opcode, handler) end)
 
-    # Combat
-    PacketRegistry.register(:client_set_target, CombatHandler)
-    PacketRegistry.register(:client_respawn, CombatHandler)
-
-    # Social
-    PacketRegistry.register(:client_friend_add, SocialHandler)
-    PacketRegistry.register(:client_friend_remove, SocialHandler)
-    PacketRegistry.register(:client_ignore_add, SocialHandler)
-    PacketRegistry.register(:client_ignore_remove, SocialHandler)
-
-    # Inventory
-    PacketRegistry.register(:client_swap_items, InventoryHandler)
-    PacketRegistry.register(:client_split_stack, InventoryHandler)
-    PacketRegistry.register(:client_delete_item, InventoryHandler)
-    PacketRegistry.register(:client_use_item, InventoryHandler)
-
-    # NPC interaction
-    PacketRegistry.register(:client_npc_interact, NpcHandler)
-
-    # Quests
-    PacketRegistry.register(:client_accept_quest, QuestHandler)
-    PacketRegistry.register(:client_abandon_quest, QuestHandler)
-    PacketRegistry.register(:client_turn_in_quest, QuestHandler)
-    PacketRegistry.register(:client_quest_share, QuestHandler)
-
-    # Achievements
-    PacketRegistry.register(:client_achievement_track, AchievementHandler)
-    PacketRegistry.register(:client_achievement_claim, AchievementHandler)
-
-    # Paths
-    PacketRegistry.register(:client_path_ability, PathHandler)
-    PacketRegistry.register(:client_path_unlock, PathHandler)
-
-    # Guilds
-    PacketRegistry.register(:client_guild_create, GuildHandler)
-    PacketRegistry.register(:client_guild_invite, GuildHandler)
-    PacketRegistry.register(:client_guild_leave, GuildHandler)
-    PacketRegistry.register(:client_guild_kick, GuildHandler)
-    PacketRegistry.register(:client_guild_promote, GuildHandler)
-    PacketRegistry.register(:client_guild_demote, GuildHandler)
-    PacketRegistry.register(:client_guild_message, GuildHandler)
-    PacketRegistry.register(:client_guild_info_request, GuildHandler)
-
-    # Mail
-    PacketRegistry.register(:client_mail_send, MailHandler)
-    PacketRegistry.register(:client_mail_read, MailHandler)
-    PacketRegistry.register(:client_mail_delete, MailHandler)
-    PacketRegistry.register(:client_mail_take_attachment, MailHandler)
-    PacketRegistry.register(:client_mail_return, MailHandler)
-
-    # Housing
-    PacketRegistry.register(:client_housing_enter, HousingHandler)
-    PacketRegistry.register(:client_housing_leave, HousingHandler)
-    PacketRegistry.register(:client_housing_decor_place, HousingHandler)
-    PacketRegistry.register(:client_housing_decor_remove, HousingHandler)
-
-    # Reputation
-    PacketRegistry.register(:client_reputation_info, ReputationHandler)
-
-    # Mounts
-    PacketRegistry.register(:client_mount_summon, MountHandler)
-    PacketRegistry.register(:client_mount_dismiss, MountHandler)
-    PacketRegistry.register(:client_mount_set_favorite, MountHandler)
-
-    # Pets
-    PacketRegistry.register(:client_pet_summon, PetHandler)
-    PacketRegistry.register(:client_pet_dismiss, PetHandler)
-    PacketRegistry.register(:client_pet_rename, PetHandler)
-
-    # Titles
-    PacketRegistry.register(:client_set_active_title, TitleHandler)
-
-    # Tradeskills
-    PacketRegistry.register(:client_tradeskill_learn, TradeskillHandler)
-    PacketRegistry.register(:client_tradeskill_unlearn, TradeskillHandler)
-    PacketRegistry.register(:client_tradeskill_talent, TradeskillHandler)
-
-    # Crafting
-    PacketRegistry.register(:client_craft_start, CraftingHandler)
-    PacketRegistry.register(:client_craft_cancel, CraftingHandler)
-    PacketRegistry.register(:client_craft_additive, CraftingHandler)
-
-    # Gathering
-    PacketRegistry.register(:client_gather_start, GatheringHandler)
-    PacketRegistry.register(:client_gather_complete, GatheringHandler)
-
-    # Public events
-    PacketRegistry.register(:client_event_join, EventHandler)
-    PacketRegistry.register(:client_event_leave, EventHandler)
-
-    # Group finder
-    PacketRegistry.register(:client_group_finder_join, GroupFinderHandler)
-    PacketRegistry.register(:client_group_finder_leave, GroupFinderHandler)
-    PacketRegistry.register(:client_group_finder_ready, GroupFinderHandler)
-
-    # Loot
-    PacketRegistry.register(:client_loot_roll, LootHandler)
-    PacketRegistry.register(:client_loot_settings, LootHandler)
-    PacketRegistry.register(:client_loot_master_assign, LootHandler)
-    PacketRegistry.register(:client_loot_corpse, LootHandler)
-
-    # Duels
-    PacketRegistry.register(:client_duel_request, DuelHandler)
-    PacketRegistry.register(:client_duel_response, DuelHandler)
-    PacketRegistry.register(:client_duel_cancel, DuelHandler)
-
-    # Battlegrounds
-    PacketRegistry.register(:client_battleground_join, BattlegroundHandler)
-    PacketRegistry.register(:client_battleground_leave, BattlegroundHandler)
-    PacketRegistry.register(:client_battleground_ready, BattlegroundHandler)
-
-    # Storefront
-    PacketRegistry.register(:client_store_browse, StorefrontHandler)
-    PacketRegistry.register(:client_store_purchase, StorefrontHandler)
-    PacketRegistry.register(:client_store_get_daily_deals, StorefrontHandler)
+    if dead != [] do
+      Logger.warning(
+        "#{length(dead)} world handler registrations not wired (unknown opcode or pending NF port): " <>
+          Enum.map_join(dead, ", ", fn {opcode, handler} -> "#{opcode}->#{inspect(handler)}" end)
+      )
+    end
 
     :ok
   end
+
+  @doc "All declared `{opcode, handler}` registrations, wired or not."
+  def registrations, do: @registrations
+
+  @doc "Opcodes awaiting a NexusForever-accurate packet port."
+  def pending_port, do: @pending_port
 end

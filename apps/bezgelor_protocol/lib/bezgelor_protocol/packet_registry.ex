@@ -12,7 +12,7 @@ defmodule BezgelorProtocol.PacketRegistry do
 
   Some handlers are registered by default:
 
-  - `:client_hello_auth` -> `BezgelorProtocol.Handler.AuthHandler`
+  - `:client_hello_auth` -> `BezgelorProtocol.Handler.RealmAuthHandler`
   - `:client_encrypted` -> `BezgelorProtocol.Handler.EncryptedHandler`
 
   ## Custom Handlers
@@ -26,7 +26,7 @@ defmodule BezgelorProtocol.PacketRegistry do
 
   use Agent
 
-  alias BezgelorProtocol.Handler
+  alias BezgelorProtocol.{Handler, Opcode}
 
   @doc "Start the packet registry."
   def start_link(_opts) do
@@ -36,6 +36,8 @@ defmodule BezgelorProtocol.PacketRegistry do
   @doc "Look up the handler for an opcode."
   @spec lookup(atom()) :: module() | nil
   def lookup(opcode) when is_atom(opcode) do
+    opcode = Opcode.canonical(opcode)
+
     case Process.whereis(__MODULE__) do
       nil ->
         # Registry not started, use default handlers
@@ -49,6 +51,8 @@ defmodule BezgelorProtocol.PacketRegistry do
   @doc "Register a handler for an opcode."
   @spec register(atom(), module()) :: :ok
   def register(opcode, handler) when is_atom(opcode) and is_atom(handler) do
+    opcode = Opcode.canonical(opcode)
+
     case Process.whereis(__MODULE__) do
       nil ->
         {:ok, _} = start_link([])
@@ -68,18 +72,28 @@ defmodule BezgelorProtocol.PacketRegistry do
     end
   end
 
+  @doc "The built-in handler map (canonical opcode atoms), ignoring runtime registrations."
+  @spec defaults() :: %{atom() => module()}
+  def defaults, do: default_handlers()
+
   # Private
 
   defp init_handlers do
     default_handlers()
   end
 
-  defp default_handlers do
+  defp canonical_defaults do
+    Map.new(raw_default_handlers(), fn {opcode, handler} ->
+      {Opcode.canonical(opcode), handler}
+    end)
+  end
+
+  defp default_handlers, do: canonical_defaults()
+
+  defp raw_default_handlers do
     %{
       # Connection state (ignored, sent by client during handshake)
       client_state: Handler.StateHandler,
-      # STS Server handlers (port 6600)
-      client_hello_auth: Handler.AuthHandler,
       client_encrypted: Handler.EncryptedHandler,
       # Realm Server handlers (port 23115)
       client_hello_auth_realm: Handler.RealmAuthHandler,
@@ -98,7 +112,6 @@ defmodule BezgelorProtocol.PacketRegistry do
       client_realm_select: Handler.RealmSelectHandler,
       client_entered_world: Handler.WorldEntryHandler,
       client_logout_request: Handler.LogoutHandler,
-      client_movement: Handler.MovementHandler,
       # Client statistics/telemetry
       client_statistics_connection: Handler.StatisticsConnectionHandler,
       client_statistics_framerate: Handler.StatisticsFramerateHandler,
