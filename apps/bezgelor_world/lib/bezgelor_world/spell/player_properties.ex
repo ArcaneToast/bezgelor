@@ -1,0 +1,89 @@
+defmodule BezgelorWorld.Spell.PlayerProperties do
+  @moduledoc """
+  A player's base unit properties: NexusForever `Player.SetBaseCharacterProperties`
+  with the `property_base` seed data from NexusForever's character database
+  (`CharacterContext`, type 0 = every player, type 1 = per class).
+
+  `ModType` LevelScale (3) values are multiplied by the player's level; the rest
+  are flat. Properties not listed take their UnitProperty2 default. Equipment
+  properties (weapon assault/support rating, armor) are not added yet.
+  """
+
+  # {property, mod_type, value}: NexusForever property_base, type 0.
+  @player [
+    # Strength, Dexterity, Technology, Magic, Wisdom
+    {0, 0, 0.0},
+    {1, 0, 0.0},
+    {2, 0, 0.0},
+    {3, 0, 0.0},
+    {4, 0, 0.0},
+    # Base HP per level
+    {7, 3, 200.0},
+    # Endurance and its regen
+    {9, 0, 500.0},
+    {16, 0, 0.0225},
+    # Assault / Support Rating per level
+    {35, 3, 18.0},
+    {36, 3, 18.0},
+    # Dash energy and its regen
+    {38, 0, 200.0},
+    {39, 0, 0.045},
+    # Shield capacity base
+    {41, 0, 0.0},
+    # Movement speed
+    {100, 0, 1.0},
+    # Avoid (deflect) and crit chance
+    {101, 0, 0.05},
+    {102, 0, 0.05},
+    # Focus recovery in / out of combat
+    {107, 0, 0.0},
+    {108, 0, 0.0},
+    # Multi-hit amount
+    {112, 0, 0.3},
+    # Gravity multiplier
+    {130, 0, 0.8},
+    # Damage taken offsets: physical, tech, magic
+    {150, 0, 1.0},
+    {151, 0, 1.0},
+    {152, 0, 1.0},
+    # Multi-hit chance, damage reflect amount
+    {154, 0, 0.05},
+    {155, 0, 0.05},
+    # Mount movement speed
+    {191, 0, 1.0},
+    # Glance amount
+    {195, 0, 0.3},
+    # "Warrior - Base Kinetic Energy Regen" (seeded as type 0 in NexusForever)
+    {17, 0, 1.0}
+  ]
+
+  # NexusForever property_base, type 1 (subtype = class id).
+  @class %{
+    # Warrior: kinetic energy cap
+    1 => [{10, 0, 1000.0}],
+    # Engineer: volatile energy cap
+    2 => [{10, 0, 100.0}],
+    # Esper: psi point cap
+    3 => [{10, 0, 5.0}],
+    # Medic: medic core cap
+    4 => [{10, 0, 4.0}],
+    # Stalker: suit power cap and regen
+    5 => [{12, 0, 100.0}, {19, 0, 0.035}],
+    # Spellslinger: spell power cap
+    7 => [{13, 0, 100.0}]
+  }
+
+  @level_scale 3
+
+  @doc "Base properties (`%{property_id => value}`) for a class at a level."
+  @spec base(non_neg_integer() | nil, non_neg_integer() | nil) :: %{non_neg_integer() => float()}
+  def base(class, level) do
+    level = max(level || 1, 1)
+
+    (@player ++ Map.get(@class, class, []))
+    |> Map.new(fn
+      {property, @level_scale, value} -> {property, value * level}
+      {property, _mod_type, value} -> {property, value}
+    end)
+  end
+end

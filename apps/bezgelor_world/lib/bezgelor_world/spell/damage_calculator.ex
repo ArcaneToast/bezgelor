@@ -123,7 +123,8 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
       {damage, result} = crit(attacker, damage, random)
       {damage, glance} = glance(victim, damage, random)
 
-      shielded = min(field(victim, :shield), trunc(damage * property(victim, @shield_mitigation_max)))
+      shielded =
+        min(field(victim, :shield), trunc(damage * property(victim, @shield_mitigation_max)))
 
       {:hit,
        %{

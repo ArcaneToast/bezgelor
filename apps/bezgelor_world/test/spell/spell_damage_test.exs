@@ -1,0 +1,283 @@
+defmodule BezgelorWorld.Spell.SpellDamageTest do
+  @moduledoc """
+  Cast execution against units: telegraph target selection, the Damage and
+  Proxy effects, combat logs and ServerSpellGo target results.
+  """
+  use ExUnit.Case, async: true
+
+  alias BezgelorCore.Telegraph
+  alias BezgelorProtocol.PacketWriter
+  alias BezgelorProtocol.Packets.World.{ServerCombatLog, ServerSpellGo}
+  alias BezgelorWorld.Spell.Caster
+
+  # Warrior Kick (Spell4Base 38017 -> Spell4 58591): telegraph 168 (7-unit cone),
+  # effects 140382 (CCStateSet, unhandled) and 140383 (Damage, physical).
+  @kick 38017
+  # Relentless Strikes (18309 -> 32078): Proxy (caster) -> 70033, which damages
+  # units in telegraph 2554.
+  @relentless_strikes 18309
+
+  @pos {100.0, 0.0, 100.0}
+  @yaw 1.5
+  @player %{
+    guid: 0x2000_0001,
+    type: :player,
+    entity_type: 20,
+    position: @pos,
+    rotation: {@yaw, 0.0, 0.0},
+    hit_radius: 1.0,
+    faction: 166,
+    level: 3,
+    health: 300,
+    max_health: 300,
+    properties: %{35 => 1_000.0}
+  }
+
+  # Hostile Northern Wilds creature faction.
+  @hostile 171
+  @friendly 219
+
+  defp ahead(distance, degrees_left \\ 0),
+    do:
+      Telegraph.point_for_telegraph(
+        @pos,
+        @yaw + :math.pi() / 2 + degrees_left * :math.pi() / 180,
+        distance
+      )
+
+  defp creature(n, position, attrs \\ %{}) do
+    Map.merge(
+      %{
+        guid: 0x4000_0000 + n,
+        type: :creature,
+        entity_type: 0,
+        position: position,
+        rotation: {0.0, 0.0, 0.0},
+        hit_radius: 1.0,
+        faction: @hostile,
+        level: 3,
+        health: 250,
+        max_health: 250,
+        shield: 0,
+        max_shield: 0,
+        properties: %{},
+        alive?: true
+      },
+      attrs
+    )
+  end
+
+  # Variance 100%, every chance roll fails (no deflect/crit/glance) unless `roll` says so.
+  defp world(units, roll \\ 9_999) do
+    counter = :counters.new(1, [])
+
+    %{
+      units_near: fn _position, _radius -> units end,
+      unit: fn guid -> Enum.find(units, &(&1.guid == guid)) end,
+      random: fn
+        95, 103 -> 100
+        1, 10_000 -> roll
+      end,
+      effect_id: fn ->
+        :counters.add(counter, 1, 1)
+        :counters.get(counter, 1)
+      end
+    }
+  end
+
+  defp execute(base_id, units, roll \\ 9_999) do
+    {caster, [_, {:schedule, 0, id}]} =
+      Caster.cast(Caster.new(), %{spell4_base_id: base_id}, @player, 0)
+
+    Caster.execute(caster, id, @player, 0, world(units, roll))
+  end
+
+  defp encode(%module{} = packet) do
+    {:ok, w} = module.write(packet, PacketWriter.new())
+    PacketWriter.to_binary(w)
+  end
+
+  defp damage_actions(actions), do: for({:damage, guid, amount} <- actions, do: {guid, amount})
+  defp payload(actions, opcode), do: for({_, ^opcode, bin} <- actions, do: bin)
+
+  # Kick's damage for @player (AssaultRating 1000, level 3):
+  # ceil(1000 x 0.25 x 0.0656) + 3 x 4.16 = 17 + 12.48 -> 29
+  @kick_damage 29
+
+  test "Kick damages a hostile creature in front and reports it in SpellGo" do
+    mob = creature(1, ahead(4.0))
+    {_caster, actions} = execute(@kick, [mob])
+
+    assert damage_actions(actions) == [{mob.guid, @kick_damage}]
+
+    damage = %{
+      damage_type: 1,
+      combat_result: 2,
+      raw_damage: @kick_damage,
+      raw_scaled_damage: @kick_damage,
+      adjusted_damage: @kick_damage,
+      shield_absorb_amount: 0,
+      absorbed_amount: 0,
+      glance_amount: 0,
+      overkill_amount: 0,
+      killed_target: false
+    }
+
+    # Effect ids: 1 = Damage (CCStateSet isn't handled).
+    expected_go =
+      encode(%ServerSpellGo{
+        server_unique_id: 1,
+        primary_destination: @pos,
+        target_infos: [
+          %{
+            unit_id: mob.guid,
+            target_flags: 1,
+            instance_count: 1,
+            combat_result: 2,
+            effects: [
+              %{
+                spell4_effect_id: 140_383,
+                effect_unique_id: 1,
+                time_remaining: -1,
+                damage: damage
+              }
+            ]
+          }
+        ],
+        initial_positions: [%{unit_id: @player.guid, position: @pos, yaw: @yaw}],
+        telegraph_positions: [
+          %{telegraph_id: 168, attached_unit_id: @player.guid, position: @pos, yaw: @yaw}
+        ]
+      })
+
+    assert payload(actions, :server_spell_go) == [expected_go]
+
+    assert payload(actions, :server_combat_log) == [
+             encode(%ServerCombatLog{
+               entry:
+                 {:damage,
+                  %{
+                    mitigated_damage: @kick_damage,
+                    raw_damage: @kick_damage,
+                    shield: 0,
+                    absorption: 0,
+                    overkill: 0,
+                    glance: 0,
+                    killed: false,
+                    damage_type: 1,
+                    effect_type: 8,
+                    cast_data: %{
+                      caster_id: @player.guid,
+                      target_id: mob.guid,
+                      spell4_id: 58591,
+                      combat_result: 2
+                    }
+                  }}
+             })
+           ]
+
+    # The combat log and damage come before SpellGo (NexusForever order).
+    assert Enum.map(actions, &elem(&1, 1)) == [
+             :server_spell_cooldown_start,
+             :server_combat_log,
+             mob.guid,
+             :server_spell_go
+           ]
+  end
+
+  test "Kick misses creatures behind the caster or out of range" do
+    behind = creature(1, ahead(4.0, 180))
+    far = creature(2, ahead(12.0))
+    {_caster, actions} = execute(@kick, [behind, far])
+
+    assert damage_actions(actions) == []
+    assert payload(actions, :server_combat_log) == []
+  end
+
+  test "an AoE hits every hostile creature inside the telegraph" do
+    mobs = [creature(1, ahead(3.0)), creature(2, ahead(5.0, 30)), creature(3, ahead(5.0, -30))]
+    {_caster, actions} = execute(@kick, mobs)
+
+    assert damage_actions(actions) == Enum.map(mobs, &{&1.guid, @kick_damage})
+  end
+
+  test "friendly NPCs, objects and dead units aren't damaged" do
+    units = [
+      creature(1, ahead(3.0), %{faction: @friendly}),
+      creature(2, ahead(4.0), %{entity_type: 10}),
+      creature(3, ahead(5.0), %{health: 0, alive?: false})
+    ]
+
+    {_caster, actions} = execute(@kick, units)
+    assert damage_actions(actions) == []
+  end
+
+  test "a killing blow deals the remaining health and reports overkill" do
+    mob = creature(1, ahead(4.0), %{health: 10})
+    {_caster, actions} = execute(@kick, [mob])
+
+    assert damage_actions(actions) == [{mob.guid, 10}]
+    [log] = payload(actions, :server_combat_log)
+
+    assert log ==
+             encode(%ServerCombatLog{
+               entry:
+                 {:damage,
+                  %{
+                    mitigated_damage: @kick_damage,
+                    raw_damage: @kick_damage,
+                    shield: 0,
+                    absorption: 0,
+                    overkill: @kick_damage - 10,
+                    glance: 0,
+                    killed: true,
+                    damage_type: 1,
+                    effect_type: 8,
+                    cast_data: %{
+                      caster_id: @player.guid,
+                      target_id: mob.guid,
+                      spell4_id: 58591,
+                      combat_result: 2
+                    }
+                  }}
+             })
+  end
+
+  test "a deflect deals no damage, logs a deflect and leaves the target out of SpellGo" do
+    mob = creature(1, ahead(4.0), %{properties: %{101 => 1.0}})
+    {_caster, actions} = execute(@kick, [mob], 1)
+
+    assert damage_actions(actions) == []
+
+    assert payload(actions, :server_combat_log) == [
+             encode(%ServerCombatLog{
+               entry:
+                 {:deflect,
+                  %{
+                    multi_hit: false,
+                    cast_data: %{
+                      caster_id: @player.guid,
+                      target_id: mob.guid,
+                      spell4_id: 58591,
+                      combat_result: 0
+                    }
+                  }}
+             })
+           ]
+  end
+
+  test "Relentless Strikes proxies to the spell that does the damage" do
+    {caster, actions} = execute(@relentless_strikes, [])
+
+    # The caster casts 70033 (not user-initiated), which executes like any cast.
+    assert [{:to_all, :server_spell_go, _}, {:to_all, :server_spell_start, _}, {:schedule, 0, id}] =
+             actions
+
+    mob = creature(1, ahead(2.0))
+    {_caster, actions} = Caster.execute(caster, id, @player, 0, world([mob]))
+    assert [{guid, amount}] = damage_actions(actions)
+    assert guid == mob.guid
+    # 70033: ceil(1000 x 0.25 x 0.2285) + 3 x 7.24 = 58 + 21.72 -> 79
+    assert amount == 79
+  end
+end

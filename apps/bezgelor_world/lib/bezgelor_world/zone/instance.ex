@@ -42,7 +42,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorProtocol.{Connection, PacketWriter}
   alias BezgelorProtocol.Packets.World.{ServerEntityCreate, ServerEntityDestroy}
   alias BezgelorWorld.{CreatureManager, HarvestNodeManager}
-  alias BezgelorWorld.Spell.Caster
+  alias BezgelorWorld.Spell.{Caster, Unit}
 
   require Logger
 
@@ -643,8 +643,14 @@ defmodule BezgelorWorld.Zone.Instance do
     now = System.monotonic_time(:millisecond)
 
     {:noreply,
-     update_caster(state, guid, fn caster, entity ->
-       Caster.execute(caster, cast_id, entity, now)
+     update_caster(state, guid, fn caster, entity, info ->
+       Caster.execute(
+         caster,
+         cast_id,
+         Unit.from_player(entity, info.character),
+         now,
+         spell_world(state)
+       )
      end)}
   end
 
@@ -726,6 +732,7 @@ defmodule BezgelorWorld.Zone.Instance do
         case Function.info(fun, :arity) do
           {:arity, 1} -> fun.(caster)
           {:arity, 2} -> fun.(caster, entity)
+          {:arity, 3} -> fun.(caster, entity, info)
         end
 
       Enum.each(actions, &perform_spell_action(state, guid, info, &1))
@@ -743,4 +750,39 @@ defmodule BezgelorWorld.Zone.Instance do
 
   defp perform_spell_action(_state, guid, _info, {:schedule, delay_ms, cast_id}),
     do: Process.send_after(self(), {:spell_execute, guid, cast_id}, max(delay_ms, 0))
+
+  # CreatureManager owns creature health and tells the creature's viewers.
+  defp perform_spell_action(_state, guid, _info, {:damage, target_guid, amount}) do
+    case CreatureManager.apply_spell_damage(target_guid, guid, amount) do
+      {:ok, _} ->
+        :ok
+
+      {:error, reason} ->
+        Logger.debug("Spell damage to #{target_guid} not applied: #{inspect(reason)}")
+    end
+  end
+
+  # What a cast executing in this zone can hit: creatures (from CreatureManager,
+  # keyed by this zone's world id) and the zone's players.
+  defp spell_world(state) do
+    %{
+      units_near: fn position, radius ->
+        state.zone_id
+        |> CreatureManager.get_creatures_in_range(position, radius)
+        |> Enum.map(&Unit.from_creature/1)
+      end,
+      unit: fn guid ->
+        case Map.get(state.player_info, guid) do
+          %{character: character} ->
+            Unit.from_player(Map.fetch!(state.entities, guid), character)
+
+          nil ->
+            case CreatureManager.get_creature(guid) do
+              %{entity: _} = creature -> Unit.from_creature(creature)
+              _ -> nil
+            end
+        end
+      end
+    }
+  end
 end

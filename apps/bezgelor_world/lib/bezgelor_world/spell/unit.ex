@@ -1,0 +1,98 @@
+defmodule BezgelorWorld.Spell.Unit do
+  @moduledoc """
+  Snapshot of a unit as the spell pipeline sees it: identity, placement, faction,
+  vitals and properties. Built from a player entity or a CreatureManager creature.
+
+      %{guid, type: :player | :creature, entity_type, position, rotation, hit_radius,
+        faction, level, health, max_health, shield, max_shield, properties, alive?}
+
+  `entity_type` is NexusForever's EntityType (0 NonPlayer, 20 Player, ...).
+  """
+
+  alias BezgelorData.Store
+  alias BezgelorProtocol.Packets.World.ServerEntityCreate
+  alias BezgelorWorld.Spell.PlayerProperties
+
+  @entity_type_non_player 0
+  @entity_type_player 20
+
+  # NexusForever UnitEntity.HitRadius default.
+  @default_hit_radius 1.0
+
+  @doc "A player's unit from its zone entity and character record."
+  @spec from_player(map(), map() | nil) :: map()
+  def from_player(entity, character) do
+    character = character || %{}
+    level = entity.level || Map.get(character, :level) || 1
+
+    properties =
+      character
+      |> Map.get(:class)
+      |> PlayerProperties.base(level)
+      |> Map.merge(Map.get(entity, :properties) || %{})
+
+    %{
+      guid: entity.guid,
+      type: :player,
+      entity_type: @entity_type_player,
+      position: entity.position,
+      rotation: entity.rotation,
+      hit_radius: @default_hit_radius,
+      faction: Map.get(character, :faction_id) || 166,
+      level: level,
+      health: entity.health || 0,
+      max_health: entity.max_health || entity.health || 0,
+      shield: 0,
+      max_shield: 0,
+      properties: properties,
+      alive?: (entity.health || 0) > 0
+    }
+  end
+
+  @doc "A creature's unit from its CreatureManager state."
+  @spec from_creature(map()) :: map()
+  def from_creature(%{entity: entity} = creature_state) do
+    spawn_def = Map.get(creature_state, :spawn_def) || %{}
+    {faction, _} = ServerEntityCreate.creature_factions(creature_state)
+    ai = Map.get(creature_state, :ai)
+
+    %{
+      guid: entity.guid,
+      type: :creature,
+      entity_type: spawn_def[:entity_type] || @entity_type_non_player,
+      position: entity.position,
+      rotation: entity.rotation,
+      hit_radius: hit_radius(entity.creature_id),
+      faction: faction,
+      level: entity.level || 1,
+      health: entity.health || 0,
+      max_health: entity.max_health || entity.health || 0,
+      shield: 0,
+      max_shield: 0,
+      properties: Map.get(entity, :properties) || %{},
+      alive?: (entity.health || 0) > 0 and not (ai && ai.state == :dead)
+    }
+  end
+
+  @doc """
+  NexusForever `IsValidAttackTarget`: players and non-player creatures. Objects,
+  harvest nodes, doors and the like can't be attacked.
+  """
+  @spec attackable?(map()) :: boolean()
+  def attackable?(%{entity_type: type}),
+    do: type in [@entity_type_non_player, @entity_type_player]
+
+  # NexusForever InitialiseHitRadius: Creature2ModelInfo.hitRadius x Creature2.modelScale.
+  defp hit_radius(nil), do: @default_hit_radius
+
+  defp hit_radius(creature_id) do
+    with {:ok, creature} <- Store.get(:creatures, creature_id),
+         model_info when is_integer(model_info) and model_info > 0 <-
+           Map.get(creature, :model_info_id),
+         radius when is_float(radius) <- Store.get_model_hit_radius(model_info) do
+      radius * ((Map.get(creature, :model_scale) || 1.0) / 1)
+    else
+      _ -> @default_hit_radius
+    end
+  end
+end

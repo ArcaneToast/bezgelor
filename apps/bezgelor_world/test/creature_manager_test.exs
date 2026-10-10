@@ -221,4 +221,57 @@ defmodule BezgelorWorld.CreatureManagerTest do
       assert creature.entity.health == creature.template.max_health
     end
   end
+
+  describe "apply_spell_damage/3" do
+    alias BezgelorProtocol.PacketWriter
+    alias BezgelorProtocol.Packets.World.{ServerEntityDeathState, ServerEntityHealthUpdate}
+
+    defp encoded(%module{} = packet) do
+      {:ok, w} = module.write(packet, PacketWriter.new())
+      PacketWriter.to_binary(w)
+    end
+
+    test "takes health and tells the creature's viewers" do
+      {:ok, guid} = CreatureManager.spawn_creature(1, {6000.0, 6000.0, 6000.0}, 1)
+      BezgelorWorld.CreatureViewers.add(guid, self())
+      max = CreatureManager.get_creature(guid).entity.max_health
+
+      assert {:ok, %{health: health, killed: false}} =
+               CreatureManager.apply_spell_damage(guid, 0x2000_0001, 10)
+
+      assert health == max - 10
+      expected = encoded(%ServerEntityHealthUpdate{unit_id: guid, health: health})
+      assert_receive {:"$gen_cast", {:send_packet, :server_entity_health_update, ^expected}}
+
+      # Spell damage doesn't start the (pre-M6) combat AI.
+      refute AI.in_combat?(CreatureManager.get_creature(guid).ai)
+      BezgelorWorld.CreatureViewers.remove(guid, self())
+    end
+
+    test "a killing blow kills the creature: death state, dead AI, further damage refused" do
+      {:ok, guid} = CreatureManager.spawn_creature(1, {6100.0, 6000.0, 6000.0}, 1)
+      BezgelorWorld.CreatureViewers.add(guid, self())
+
+      assert {:ok, %{health: 0, killed: true}} =
+               CreatureManager.apply_spell_damage(guid, 0x2000_0001, 1_000_000)
+
+      dead = encoded(%ServerEntityDeathState{unit_id: guid, dead: true, rez_health: 0})
+      assert_receive {:"$gen_cast", {:send_packet, :server_entity_death_state, ^dead}}
+
+      assert AI.dead?(CreatureManager.get_creature(guid).ai)
+      assert {:error, :creature_dead} = CreatureManager.apply_spell_damage(guid, 0x2000_0001, 1)
+
+      # Respawn: alive again at full health, and the viewers are told.
+      send(CreatureManager, {:respawn_creature, guid})
+      max = CreatureManager.get_creature(guid).entity.max_health
+      alive = encoded(%ServerEntityDeathState{unit_id: guid, dead: false, rez_health: max})
+      assert_receive {:"$gen_cast", {:send_packet, :server_entity_death_state, ^alive}}
+      refute AI.dead?(CreatureManager.get_creature(guid).ai)
+      BezgelorWorld.CreatureViewers.remove(guid, self())
+    end
+
+    test "unknown creatures" do
+      assert {:error, :creature_not_found} = CreatureManager.apply_spell_damage(0x4FFF_FFFF, 1, 1)
+    end
+  end
 end

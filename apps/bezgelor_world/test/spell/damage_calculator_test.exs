@@ -82,7 +82,9 @@ defmodule BezgelorWorld.Spell.DamageCalculatorTest do
 
   test "deflect" do
     dodgy = %{@mob | properties: %{101 => 0.5}}
-    assert :deflect == DamageCalculator.calculate(@player, dodgy, @kick_damage, random: fixed(100, 1))
+
+    assert :deflect ==
+             DamageCalculator.calculate(@player, dodgy, @kick_damage, random: fixed(100, 1))
   end
 
   test "crit uses the 150% severity multiplier" do

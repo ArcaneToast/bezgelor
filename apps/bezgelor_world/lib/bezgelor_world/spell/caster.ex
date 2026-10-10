@@ -8,19 +8,32 @@ defmodule BezgelorWorld.Spell.Caster do
 
     * `{:to_caster, opcode, payload}` - send to the casting player
     * `{:to_all, opcode, payload}` - send to every player in the zone (including the caster)
-    * `{:schedule, delay_ms, cast_id}` - call `execute/4` for `cast_id` after the delay
+    * `{:schedule, delay_ms, cast_id}` - call `execute/5` for `cast_id` after the delay
+    * `{:damage, target_guid, amount}` - take `amount` health from a creature; the
+      zone applies it and tells the creature's viewers (health update, death)
 
   All times are monotonic milliseconds supplied by the caller.
 
-  Not yet modelled (later milestones): targets, telegraphs and effects (M4),
-  threshold/charge-up and channelled casts, ability charges, prerequisites and
-  crowd-control conditions.
+  Execution (NexusForever `Spell.Execute`): place the telegraphs, select targets
+  (the caster, the primary target, units inside each telegraph), run each
+  Spell4Effects row on the targets its TargetFlags select, then send the combat
+  logs and ServerSpellGo with the per-target effect results. Handled effects:
+  Damage (8) and Proxy (26, the target casts another spell; only the caster can
+  cast so far). Other effect types are skipped, as NexusForever skips effects it
+  has no handler for.
+
+  Not yet modelled: threshold/charge-up and channelled casts, ability charges,
+  prerequisites, crowd-control conditions, creature casters.
   """
 
+  alias BezgelorCore.Telegraph
   alias BezgelorData.Store
   alias BezgelorProtocol.PacketWriter
+  alias BezgelorWorld.Faction
+  alias BezgelorWorld.Spell.{DamageCalculator, Unit}
 
   alias BezgelorProtocol.Packets.World.{
+    ServerCombatLog,
     ServerSpellCastResult,
     ServerSpellCooldownStart,
     ServerSpellGo,
@@ -33,6 +46,23 @@ defmodule BezgelorWorld.Spell.Caster do
   @cast_result_spell_global_cooldown 0x0E
   @cast_result_spell_cooldown 0x0F
   @cast_result_caster_movement 0x16
+
+  # SpellEffectTargetFlags
+  @target_caster 0x01
+  @target_primary 0x02
+  @target_telegraph 0x04
+
+  # SpellEffectType
+  @effect_damage 0x08
+  @effect_proxy 0x1A
+
+  # CombatResult
+  @combat_result_avoid 0
+  @combat_result_hit 2
+
+  # Units are searched this far beyond a telegraph's own radius (hit radii and
+  # the 3D distance used by the creature search).
+  @search_margin 20.0
 
   # Times are monotonic ms, which are usually negative on the BEAM: "no cooldown"
   # is nil / absent, never 0.
@@ -56,6 +86,20 @@ defmodule BezgelorWorld.Spell.Caster do
           {:to_caster, atom(), binary()}
           | {:to_all, atom(), binary()}
           | {:schedule, non_neg_integer(), pos_integer()}
+          | {:damage, non_neg_integer(), non_neg_integer()}
+
+  @typedoc """
+  How execution sees the world: `units_near.(position, radius)` returns candidate
+  units (`BezgelorWorld.Spell.Unit` maps) and `unit.(guid)` one unit or nil.
+  `random` (C# `Random.Next` semantics) and `effect_id` let tests fix the
+  damage rolls and effect ids.
+  """
+  @type world :: %{
+          optional(:units_near) => (tuple(), float() -> [map()]),
+          optional(:unit) => (non_neg_integer() -> map() | nil),
+          optional(:random) => (integer(), integer() -> integer()),
+          optional(:effect_id) => (-> non_neg_integer())
+        }
 
   @doc "New, idle caster."
   @spec new() :: t()
@@ -81,7 +125,7 @@ defmodule BezgelorWorld.Spell.Caster do
     tier = Map.get(request, :tier, 1)
     client_cast_id = Map.get(request, :client_cast_id, 0)
 
-    with {:ok, spell4} <- Store.get_spell4_for_tier(request.spell4_base_id, tier),
+    with {:ok, spell4} <- fetch_spell4(request, tier),
          :ok <- check_cast(caster, spell4, now) do
       start(caster, spell4, request, unit, now)
     else
@@ -93,9 +137,13 @@ defmodule BezgelorWorld.Spell.Caster do
     end
   end
 
-  @doc "Execute a pending cast whose cast time has elapsed."
-  @spec execute(t(), pos_integer(), map(), integer()) :: {t(), [action()]}
-  def execute(%__MODULE__{} = caster, cast_id, unit, now) do
+  @doc """
+  Execute a pending cast whose cast time has elapsed. `unit` is the caster
+  (a `BezgelorWorld.Spell.Unit` map, or at least guid, position and rotation);
+  `world` supplies the units it can hit.
+  """
+  @spec execute(t(), pos_integer(), map(), integer(), world()) :: {t(), [action()]}
+  def execute(%__MODULE__{} = caster, cast_id, unit, now, world \\ %{}) do
     case Map.pop(caster.pending, cast_id) do
       {nil, _} ->
         # Cancelled or already executed.
@@ -122,16 +170,36 @@ defmodule BezgelorWorld.Spell.Caster do
         # Player telegraphs are placed at execution, at the caster's current
         # position and facing (NexusForever SelectTargets -> InitialiseTelegraphs).
         telegraphs = telegraphs(spell4, unit)
+        targets = select_targets(cast, unit, telegraphs, world)
+
+        {targets, effect_actions, proxies} = execute_effects(spell4, unit, targets, world)
+
+        # Proxy effects on the caster: it casts the proxied spell, which runs
+        # through the same loop (not user-initiated, parented to this spell).
+        {caster, proxy_actions} =
+          Enum.reduce(proxies, {caster, []}, fn proxied_id, {caster, acc} ->
+            request = %{
+              spell4_id: proxied_id,
+              user_initiated: false,
+              parent_spell4_id: spell4.id,
+              root_spell4_id: Map.get(cast, :root_spell4_id) || spell4.id
+            }
+
+            {caster, actions} = cast(caster, request, unit, now)
+            {caster, acc ++ actions}
+          end)
 
         go =
           encode(%ServerSpellGo{
             server_unique_id: cast_id,
             primary_destination: unit.position,
+            target_infos: target_infos(targets),
             initial_positions: [initial_position(unit)],
             telegraph_positions: Enum.map(telegraphs, &telegraph_position(&1, unit))
           })
 
-        {caster, cooldown_actions ++ [{:to_all, :server_spell_go, go}]}
+        {caster,
+         cooldown_actions ++ effect_actions ++ [{:to_all, :server_spell_go, go}] ++ proxy_actions}
     end
   end
 
@@ -185,6 +253,7 @@ defmodule BezgelorWorld.Spell.Caster do
       spell4: spell4,
       client_cast_id: Map.get(request, :client_cast_id, 0),
       target_id: Map.get(request, :target_id, 0),
+      root_spell4_id: Map.get(request, :root_spell4_id, 0),
       started_at: now
     }
 
@@ -199,20 +268,256 @@ defmodule BezgelorWorld.Spell.Caster do
       encode(%ServerSpellStart{
         server_unique_id: cast_id,
         spell4_id: spell4.id,
+        root_spell4_id: Map.get(request, :root_spell4_id, 0),
+        parent_spell4_id: Map.get(request, :parent_spell4_id, 0),
         caster_id: unit.guid,
         # NexusForever sends the caster as primary target for player casts.
         primary_target_id: unit.guid,
         field_position: unit.position,
         yaw: yaw(unit),
         initial_positions: [initial_position(unit)],
-        user_initiated_spell_cast: true
+        user_initiated_spell_cast: Map.get(request, :user_initiated, true)
       })
 
     {caster,
      [{:to_all, :server_spell_start, start_packet}, {:schedule, spell4.cast_time, cast_id}]}
   end
 
+  defp fetch_spell4(%{spell4_id: id}, _tier), do: Store.get(:spells, id)
+  defp fetch_spell4(request, tier), do: Store.get_spell4_for_tier(request.spell4_base_id, tier)
+
   defp active?(until, now), do: is_integer(until) and until > now
+
+  # -- targets and effects (NexusForever SelectTargets / ExecuteEffects) --------
+
+  # Targets in selection order: %{flags, unit, effects: []}. A unit inside two
+  # telegraphs is selected twice, as in NexusForever.
+  defp select_targets(cast, unit, telegraphs, world) do
+    primary =
+      with id when is_integer(id) and id != 0 <- cast.target_id,
+           false <- id == unit.guid,
+           lookup when is_function(lookup, 1) <- Map.get(world, :unit),
+           %{} = target <- lookup.(id) do
+        [target(@target_primary, target)]
+      else
+        _ -> []
+      end
+
+    telegraphed =
+      for t <- telegraphs,
+          candidate <- units_near(world, t.position, Telegraph.search_radius(t) + @search_margin),
+          candidate.guid != unit.guid,
+          Telegraph.inside?(t, candidate.position, Map.get(candidate, :hit_radius, 1.0)),
+          do: target(@target_telegraph, candidate)
+
+    [target(@target_caster, unit) | primary] ++ telegraphed
+  end
+
+  defp target(flags, unit), do: %{flags: flags, unit: unit, effects: []}
+
+  defp units_near(world, position, radius) do
+    case Map.get(world, :units_near) do
+      fun when is_function(fun, 2) -> fun.(position, radius)
+      _ -> []
+    end
+  end
+
+  # Run every effect row on its targets. Returns the targets with their effect
+  # results, the actions (combat logs, damage) and the spells proxied to the caster.
+  defp execute_effects(spell4, caster_unit, targets, world) do
+    random = Map.get(world, :random)
+    calc_opts = if random, do: [random: random], else: []
+
+    spell4.id
+    |> Store.get_spell4_effects()
+    |> Enum.reduce({targets, [], []}, fn effect, {targets, actions, proxies} ->
+      flags = Map.get(effect, :targetFlags, 0)
+      type = Map.get(effect, :effectType, 0)
+
+      if type in [@effect_damage, @effect_proxy] do
+        effect_id = next_effect_id(world)
+
+        {targets, actions, proxies} =
+          targets
+          |> Enum.with_index()
+          |> Enum.reduce({targets, actions, proxies}, fn {t, index}, acc ->
+            if Bitwise.band(t.flags, flags) != 0,
+              do:
+                apply_effect(
+                  type,
+                  effect,
+                  effect_id,
+                  t,
+                  index,
+                  spell4,
+                  caster_unit,
+                  calc_opts,
+                  acc
+                ),
+              else: acc
+          end)
+
+        {targets, actions, proxies}
+      else
+        {targets, actions, proxies}
+      end
+    end)
+  end
+
+  defp apply_effect(@effect_proxy, effect, effect_id, t, index, _spell4, caster_unit, _opts, acc) do
+    {targets, actions, proxies} = acc
+    info = %{entry: effect, effect_unique_id: effect_id, proxy: true}
+    targets = List.replace_at(targets, index, %{t | effects: t.effects ++ [info]})
+
+    proxies =
+      if t.unit.guid == caster_unit.guid,
+        do: proxies ++ [Map.get(effect, :dataBits00, 0)],
+        else: proxies
+
+    {targets, actions, proxies}
+  end
+
+  defp apply_effect(@effect_damage, effect, effect_id, t, index, spell4, caster_unit, opts, acc) do
+    {targets, actions, proxies} = acc
+    victim = current_unit(targets, t.unit)
+    info = %{entry: effect, effect_unique_id: effect_id}
+
+    {info, new_actions} =
+      if can_damage?(victim, caster_unit) do
+        damage_target(victim, caster_unit, effect, spell4, info, opts)
+      else
+        {info, []}
+      end
+
+    targets = List.replace_at(targets, index, %{t | effects: t.effects ++ [info]})
+    targets = track_health(targets, victim.guid, Map.get(info, :damage))
+    {targets, actions ++ new_actions, proxies}
+  end
+
+  # NexusForever HandleEffectDamage: target.CanAttack(caster). Players can't be
+  # attacked by players (no PvP yet).
+  defp can_damage?(victim, caster_unit) do
+    Map.get(victim, :type) == :creature and Unit.attackable?(victim) and victim.alive? and
+      victim.health > 0 and
+      Faction.can_attack?(victim.faction, Map.get(caster_unit, :faction, 166))
+  end
+
+  defp damage_target(victim, caster_unit, effect, spell4, info, opts) do
+    cast_data = fn result ->
+      %{
+        caster_id: caster_unit.guid,
+        target_id: victim.guid,
+        spell4_id: spell4.id,
+        combat_result: result
+      }
+    end
+
+    case DamageCalculator.calculate(attacker(caster_unit), victim, effect, opts) do
+      :deflect ->
+        log =
+          encode(%ServerCombatLog{
+            entry: {:deflect, %{multi_hit: false, cast_data: cast_data.(@combat_result_avoid)}}
+          })
+
+        {Map.put(info, :dropped, true), [{:to_all, :server_combat_log, log}]}
+
+      {:hit, d} ->
+        dealt = min(d.adjusted_damage, victim.health)
+        killed = d.adjusted_damage >= victim.health
+
+        d =
+          Map.merge(d, %{
+            overkill_amount: d.adjusted_damage - dealt,
+            killed_target: killed
+          })
+
+        log =
+          encode(%ServerCombatLog{
+            entry:
+              {:damage,
+               %{
+                 mitigated_damage: d.adjusted_damage,
+                 raw_damage: d.raw_damage,
+                 shield: d.shield_absorb_amount,
+                 absorption: d.absorbed_amount,
+                 overkill: d.overkill_amount,
+                 glance: d.glance_amount,
+                 killed: killed,
+                 damage_type: d.damage_type,
+                 effect_type: @effect_damage,
+                 cast_data: cast_data.(d.combat_result)
+               }}
+          })
+
+        {Map.put(info, :damage, d),
+         [{:to_all, :server_combat_log, log}, {:damage, victim.guid, dealt}]}
+    end
+  end
+
+  defp attacker(unit) do
+    Map.merge(
+      %{level: 1, health: 0, max_health: 0, shield: 0, max_shield: 0, properties: %{}},
+      unit
+    )
+  end
+
+  # The latest health of a unit hit earlier in this execution.
+  defp current_unit(targets, unit) do
+    Enum.find_value(targets, unit, fn t ->
+      if t.unit.guid == unit.guid and Map.has_key?(t.unit, :health_after), do: t.unit
+    end)
+    |> case do
+      %{health_after: h} = u -> %{u | health: h}
+      u -> u
+    end
+  end
+
+  defp track_health(targets, _guid, nil), do: targets
+
+  defp track_health(targets, guid, damage) do
+    Enum.map(targets, fn t ->
+      if t.unit.guid == guid do
+        health = Map.get(t.unit, :health_after, t.unit.health)
+        %{t | unit: Map.put(t.unit, :health_after, max(health - damage.adjusted_damage, 0))}
+      else
+        t
+      end
+    end)
+  end
+
+  # NexusForever SendSpellGo: targets with effects; targets whose every effect
+  # was dropped (deflected) are left out; proxy effects aren't listed.
+  defp target_infos(targets) do
+    targets
+    |> Enum.filter(fn t ->
+      t.effects != [] and Enum.any?(t.effects, &(not Map.get(&1, :dropped, false)))
+    end)
+    |> Enum.map(fn t ->
+      %{
+        unit_id: t.unit.guid,
+        target_flags: 1,
+        instance_count: 1,
+        combat_result: @combat_result_hit,
+        effects:
+          t.effects
+          |> Enum.reject(&(Map.get(&1, :dropped, false) or Map.get(&1, :proxy, false)))
+          |> Enum.map(fn e ->
+            %{
+              spell4_effect_id: e.entry.id,
+              effect_unique_id: e.effect_unique_id,
+              time_remaining: -1,
+              damage: Map.get(e, :damage)
+            }
+          end)
+      }
+    end)
+  end
+
+  # NexusForever GlobalSpellManager.NextEffectId: unique per server.
+  defp next_effect_id(%{effect_id: fun}) when is_function(fun, 0), do: fun.()
+
+  defp next_effect_id(_world),
+    do: Bitwise.band(System.unique_integer([:positive, :monotonic]), 0xFFFFFFFF)
 
   defp later(nil, time), do: time
   defp later(current, time), do: max(current, time)

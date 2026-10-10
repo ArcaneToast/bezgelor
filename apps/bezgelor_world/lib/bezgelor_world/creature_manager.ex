@@ -97,6 +97,18 @@ defmodule BezgelorWorld.CreatureManager do
     GenServer.call(__MODULE__, {:damage_creature, creature_guid, attacker_guid, damage})
   end
 
+  @doc """
+  Spell damage (the M4 spell pipeline): take `amount` health from a creature and
+  tell its viewers (ServerEntityHealthUpdate, and ServerEntityDeathState when it
+  dies). A dead creature stops moving and respawns after its respawn time.
+  Doesn't start combat AI (creatures fighting back is M6).
+  """
+  @spec apply_spell_damage(non_neg_integer(), non_neg_integer(), non_neg_integer()) ::
+          {:ok, %{health: non_neg_integer(), killed: boolean()}} | {:error, term()}
+  def apply_spell_damage(creature_guid, attacker_guid, amount) do
+    GenServer.call(__MODULE__, {:apply_spell_damage, creature_guid, attacker_guid, amount})
+  end
+
   @doc "Set creature's target (for player targeting creature)."
   @spec creature_enter_combat(non_neg_integer(), non_neg_integer()) :: :ok
   def creature_enter_combat(creature_guid, target_guid) do
@@ -270,6 +282,28 @@ defmodule BezgelorWorld.CreatureManager do
   end
 
   @impl true
+  def handle_call({:apply_spell_damage, guid, _attacker_guid, amount}, _from, state) do
+    case Map.get(state.creatures, guid) do
+      nil ->
+        {:reply, {:error, :creature_not_found}, state}
+
+      %{ai: %{state: :dead}} ->
+        {:reply, {:error, :creature_dead}, state}
+
+      creature_state ->
+        entity = creature_state.entity
+        health = max((entity.health || 0) - amount, 0)
+        creature_state = %{creature_state | entity: %{entity | health: health}}
+        broadcast_to_viewers(guid, health_update(guid, health))
+
+        creature_state = if health == 0, do: kill(creature_state), else: creature_state
+
+        {:reply, {:ok, %{health: health, killed: health == 0}},
+         %{state | creatures: Map.put(state.creatures, guid, creature_state)}}
+    end
+  end
+
+  @impl true
   def handle_call({:creature_targetable, guid}, _from, state) do
     result =
       case Map.get(state.creatures, guid) do
@@ -396,6 +430,12 @@ defmodule BezgelorWorld.CreatureManager do
               ai: new_ai,
               respawn_timer: nil
           }
+
+          # Back to life at its spawn point for anyone who saw it die
+          # (NexusForever DeathState = null). Corpses and despawning are M5.
+          broadcast_entity_commands(guid, CreatureMovement.stop_commands(new_entity.position))
+          broadcast_to_viewers(guid, death_state(guid, false, new_entity.health))
+          broadcast_to_viewers(guid, health_update(guid, new_entity.health))
 
           Logger.debug("Respawned creature #{new_entity.name} (#{guid})")
           %{state | creatures: Map.put(state.creatures, guid, new_creature_state)}
@@ -1186,6 +1226,62 @@ defmodule BezgelorWorld.CreatureManager do
   # Send entity commands for a creature to the players who can see it. Only
   # players who were sent this creature know its unit id; anyone else would
   # report "Unhandled network message" (see BezgelorWorld.CreatureViewers).
+  # A creature killed by spell damage: dead AI (no more patrol or wandering),
+  # stopped where it is, ServerEntityDeathState to its viewers, respawn timer.
+  defp kill(creature_state) do
+    guid = creature_state.entity.guid
+    now = System.monotonic_time(:millisecond)
+
+    creature_state =
+      case AI.spline_position(creature_state.ai, now) do
+        nil ->
+          creature_state
+
+        position ->
+          broadcast_entity_commands(guid, CreatureMovement.stop_commands(position))
+          %{creature_state | entity: %{creature_state.entity | position: position}}
+      end
+
+    broadcast_to_viewers(guid, death_state(guid, true, 0))
+
+    spawn_def = Map.get(creature_state, :spawn_def) || %{}
+    respawn_ms = spawn_def[:respawn_time_ms] || creature_state.template.respawn_time
+
+    timer =
+      if is_integer(respawn_ms) and respawn_ms > 0,
+        do: Process.send_after(self(), {:respawn_creature, guid}, respawn_ms)
+
+    %{creature_state | ai: AI.set_dead(creature_state.ai), respawn_timer: timer}
+  end
+
+  defp health_update(guid, health) do
+    {:server_entity_health_update,
+     encode_packet(%BezgelorProtocol.Packets.World.ServerEntityHealthUpdate{
+       unit_id: guid,
+       health: health
+     })}
+  end
+
+  defp death_state(guid, dead, rez_health) do
+    {:server_entity_death_state,
+     encode_packet(%BezgelorProtocol.Packets.World.ServerEntityDeathState{
+       unit_id: guid,
+       dead: dead,
+       rez_health: rez_health
+     })}
+  end
+
+  defp encode_packet(%module{} = packet) do
+    {:ok, writer} = module.write(packet, BezgelorProtocol.PacketWriter.new())
+    BezgelorProtocol.PacketWriter.to_binary(writer)
+  end
+
+  defp broadcast_to_viewers(creature_guid, {opcode, data}) do
+    creature_guid
+    |> BezgelorWorld.CreatureViewers.viewers()
+    |> Enum.each(&BezgelorProtocol.Connection.send_packet(&1, opcode, data))
+  end
+
   defp broadcast_entity_commands(creature_guid, commands) do
     viewers = BezgelorWorld.CreatureViewers.viewers(creature_guid)
 

@@ -29,4 +29,50 @@ defmodule BezgelorWorld.Spell.CastLoopOracleTest do
     {_, actions} = Caster.cast(caster, %{spell4_base_id: 38017, client_cast_id: 4}, @unit, 100)
     check(actions)
   end
+
+  test "Kick hitting and killing creatures, a deflect, and Relentless Strikes' proxy" do
+    ahead = fn d ->
+      BezgelorCore.Telegraph.point_for_telegraph(@unit.position, 1.5 + :math.pi() / 2, d)
+    end
+
+    mob = fn n, attrs ->
+      Map.merge(
+        %{
+          guid: 0x4000_0000 + n,
+          type: :creature,
+          entity_type: 0,
+          position: ahead.(3.0 + n),
+          hit_radius: 1.0,
+          faction: 171,
+          level: 3,
+          health: 250,
+          max_health: 250,
+          shield: 0,
+          max_shield: 0,
+          properties: %{},
+          alive?: true
+        },
+        attrs
+      )
+    end
+
+    units = [mob.(1, %{}), mob.(2, %{health: 3}), mob.(3, %{properties: %{101 => 1.0}})]
+    player = Map.merge(@unit, %{faction: 166, level: 3, properties: %{35 => 500.0}})
+    world = %{units_near: fn _, _ -> units end}
+
+    for base <- [38017, 18309] do
+      {caster, [_, {:schedule, 0, id}] = actions} =
+        Caster.cast(Caster.new(), %{spell4_base_id: base}, player, 0)
+
+      check(actions)
+      {caster, actions} = Caster.execute(caster, id, player, 0, world)
+      check(actions)
+
+      # Relentless Strikes: the proxied 70033 cast.
+      for {:schedule, 0, proxied} <- actions do
+        {_caster, actions} = Caster.execute(caster, proxied, player, 0, world)
+        check(actions)
+      end
+    end
+  end
 end
