@@ -42,6 +42,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorProtocol.{Connection, PacketWriter}
   alias BezgelorProtocol.Packets.World.{ServerEntityCreate, ServerEntityDestroy}
   alias BezgelorWorld.{CreatureManager, HarvestNodeManager}
+  alias BezgelorWorld.Spell.Caster
 
   require Logger
 
@@ -59,7 +60,12 @@ defmodule BezgelorWorld.Zone.Instance do
         }
 
   # Per-player data the instance needs besides the entity.
-  @type player_info :: %{connection: pid(), monitor: reference(), character: map()}
+  @type player_info :: %{
+          connection: pid(),
+          monitor: reference(),
+          character: map(),
+          caster: Caster.t()
+        }
 
   # Client API
 
@@ -127,6 +133,15 @@ defmodule BezgelorWorld.Zone.Instance do
   @spec leave({non_neg_integer(), instance_id()}, non_neg_integer()) :: {:ok, Entity.t()} | :error
   def leave({zone_id, instance_id}, guid) do
     GenServer.call(via_tuple(zone_id, instance_id), {:leave, guid}, @call_timeout)
+  end
+
+  @doc """
+  A player cast an ability (resolved to its Spell4Base id and tier by the
+  connection). Non-blocking; results go to the players as spell packets.
+  """
+  @spec cast_spell({non_neg_integer(), instance_id()}, non_neg_integer(), Caster.request()) :: :ok
+  def cast_spell({zone_id, instance_id}, guid, request) do
+    GenServer.cast(via_tuple(zone_id, instance_id), {:cast_spell, guid, request})
   end
 
   @doc "A player moved (from its decoded ClientEntityCommand). Non-blocking."
@@ -416,17 +431,32 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   @impl true
+  def handle_cast({:cast_spell, guid, request}, state) do
+    now = System.monotonic_time(:millisecond)
+
+    {:noreply,
+     update_caster(state, guid, fn caster, entity -> Caster.cast(caster, request, entity, now) end)}
+  end
+
+  @impl true
   def handle_cast({:player_moved, guid, position, rotation}, state) do
     case Map.get(state.entities, guid) do
       %Entity{type: :player} = entity ->
         updated = %{entity | position: position, rotation: rotation || entity.rotation}
 
-        {:noreply,
-         %{
-           state
-           | entities: Map.put(state.entities, guid, updated),
-             spatial_grid: SpatialGrid.update(state.spatial_grid, guid, position)
-         }}
+        state = %{
+          state
+          | entities: Map.put(state.entities, guid, updated),
+            spatial_grid: SpatialGrid.update(state.spatial_grid, guid, position)
+        }
+
+        # Only an actual change of position interrupts casts (rotation alone doesn't).
+        state =
+          if position != entity.position,
+            do: update_caster(state, guid, fn caster -> Caster.moved(caster) end),
+            else: state
+
+        {:noreply, state}
 
       _ ->
         {:noreply, state}
@@ -441,7 +471,12 @@ defmodule BezgelorWorld.Zone.Instance do
 
     others = Map.to_list(state.player_info)
 
-    info = %{connection: connection, monitor: Process.monitor(connection), character: character}
+    info = %{
+      connection: connection,
+      monitor: Process.monitor(connection),
+      character: character,
+      caster: Caster.new()
+    }
 
     state = %{
       state
@@ -602,8 +637,18 @@ defmodule BezgelorWorld.Zone.Instance do
     {:reply, info, state}
   end
 
-  # A player's connection died without calling leave/2.
+  # A cast's cast time elapsed.
   @impl true
+  def handle_info({:spell_execute, guid, cast_id}, state) do
+    now = System.monotonic_time(:millisecond)
+
+    {:noreply,
+     update_caster(state, guid, fn caster, entity ->
+       Caster.execute(caster, cast_id, entity, now)
+     end)}
+  end
+
+  # A player's connection died without calling leave/2.
   def handle_info({:DOWN, ref, :process, _pid, _reason}, state) do
     case Enum.find(state.player_info, fn {_guid, info} -> info.monitor == ref end) do
       {guid, _info} ->
@@ -672,4 +717,30 @@ defmodule BezgelorWorld.Zone.Instance do
 
       :error
   end
+
+  # Run a Caster function for a player and perform the resulting actions.
+  defp update_caster(state, guid, fun) do
+    with %{caster: caster} = info <- Map.get(state.player_info, guid),
+         %Entity{} = entity <- Map.get(state.entities, guid) do
+      {caster, actions} =
+        case Function.info(fun, :arity) do
+          {:arity, 1} -> fun.(caster)
+          {:arity, 2} -> fun.(caster, entity)
+        end
+
+      Enum.each(actions, &perform_spell_action(state, guid, info, &1))
+      %{state | player_info: Map.put(state.player_info, guid, %{info | caster: caster})}
+    else
+      _ -> state
+    end
+  end
+
+  defp perform_spell_action(_state, _guid, info, {:to_caster, opcode, data}),
+    do: Connection.send_packet(info.connection, opcode, data)
+
+  defp perform_spell_action(state, _guid, _info, {:to_all, opcode, data}),
+    do: send_to_players(state, opcode, data, nil)
+
+  defp perform_spell_action(_state, guid, _info, {:schedule, delay_ms, cast_id}),
+    do: Process.send_after(self(), {:spell_execute, guid, cast_id}, max(delay_ms, 0))
 end

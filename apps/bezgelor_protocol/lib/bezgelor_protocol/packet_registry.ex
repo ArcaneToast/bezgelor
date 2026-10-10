@@ -120,6 +120,9 @@ defmodule BezgelorProtocol.PacketRegistry do
       client_statistics_gfx: Handler.StatisticsGfxHandler,
       # Movement/Entity commands
       client_entity_command: Handler.EntityCommandHandler,
+      # Spell casting (cast loop runs in the zone instance)
+      client_cast_spell: Handler.CastSpellHandler,
+      client_cast_spell_continuous: Handler.CastSpellContinuousHandler,
       client_zone_change: Handler.ZoneChangeHandler,
       client_player_movement_speed_update: Handler.MovementSpeedUpdateHandler,
       # Settings/Options

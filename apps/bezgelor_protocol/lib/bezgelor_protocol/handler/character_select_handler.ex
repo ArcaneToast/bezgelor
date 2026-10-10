@@ -158,6 +158,12 @@ defmodule BezgelorProtocol.Handler.CharacterSelectHandler do
         state = put_in(state.session_data[:player_guid], player_guid)
         state = put_in(state.session_data[:zone_id], spawn.world_id)
         state = put_in(state.session_data[:instance_id], 1)
+        # Ability inventory order: a cast's BagIndex indexes this list.
+        state =
+          put_in(
+            state.session_data[:abilities],
+            BezgelorProtocol.AbilityPackets.abilities(character)
+          )
 
         # Set character metadata for log tracing
         Logger.metadata(char: character.name)

@@ -11,11 +11,18 @@ defmodule BezgelorWorld.MixProject do
       lockfile: "../../mix.lock",
       elixir: "~> 1.19",
       start_permanent: Mix.env() == :prod,
+      elixirc_paths: elixirc_paths(Mix.env()),
       deps: deps()
     ]
   end
 
   # Run "mix help compile.app" to learn about applications.
+  # Tests reuse the protocol app's client oracle helper.
+  defp elixirc_paths(:test),
+    do: ["lib", Path.expand("../bezgelor_protocol/test/support", __DIR__)]
+
+  defp elixirc_paths(_), do: ["lib"]
+
   def application do
     [
       extra_applications: [:logger],

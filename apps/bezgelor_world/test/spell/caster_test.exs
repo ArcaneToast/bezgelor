@@ -1,0 +1,109 @@
+defmodule BezgelorWorld.Spell.CasterTest do
+  use ExUnit.Case, async: true
+
+  alias BezgelorData.Store
+  alias BezgelorProtocol.PacketWriter
+  alias BezgelorProtocol.Packets.World.ServerSpellCastResult
+  alias BezgelorWorld.Spell.Caster
+
+  # Warrior spells (Spell4Base ids): Kick (instant, 20s cooldown, global cooldown
+  # enum 3), Relentless Strikes (instant, global cooldown enum 0, GCD 750 ms).
+  @kick 38017
+  @relentless_strikes 18309
+  @unit %{guid: 0x2000_0001, position: {1.0, 2.0, 3.0}, rotation: {1.5, 0.0, 0.0}}
+
+  defp opcodes(actions), do: Enum.map(actions, fn a -> {elem(a, 0), elem(a, 1)} end)
+
+  defp encode_result(client_id, spell4, result) do
+    {:ok, w} =
+      ServerSpellCastResult.write(
+        %ServerSpellCastResult{
+          client_spell_cast_unique_id: client_id,
+          spell4_id: spell4,
+          cast_result: result
+        },
+        PacketWriter.new()
+      )
+
+    PacketWriter.to_binary(w)
+  end
+
+  test "an instant cast starts, executes immediately, then goes and starts its cooldown" do
+    {caster, actions} = Caster.cast(Caster.new(), %{spell4_base_id: @kick}, @unit, 1_000)
+
+    assert [{:to_all, :server_spell_start, _}, {:schedule, 0, cast_id}] = actions
+    assert Caster.casting?(caster)
+
+    {caster, actions} = Caster.execute(caster, cast_id, @unit, 1_000)
+
+    assert opcodes(actions) == [
+             {:to_caster, :server_spell_cooldown_start},
+             {:to_all, :server_spell_go}
+           ]
+
+    refute Caster.casting?(caster)
+    assert caster.cooldowns == %{58591 => 21_000}
+  end
+
+  test "casting during the spell's cooldown is rejected with SpellCooldown" do
+    {caster, [_, {:schedule, 0, id}]} =
+      Caster.cast(Caster.new(), %{spell4_base_id: @kick, client_cast_id: 9}, @unit, 0)
+
+    {caster, _} = Caster.execute(caster, id, @unit, 0)
+
+    {_caster, actions} =
+      Caster.cast(caster, %{spell4_base_id: @kick, client_cast_id: 10}, @unit, 5_000)
+
+    assert [{:to_caster, :server_spell_cast_result, payload}] = actions
+    assert payload == encode_result(10, 58591, 0x0F)
+
+    {_caster, actions} = Caster.cast(caster, %{spell4_base_id: @kick}, @unit, 20_001)
+    assert [{:to_all, :server_spell_start, _} | _] = actions
+  end
+
+  test "spells with global cooldown enum 0 respect the global cooldown" do
+    {caster, _} = Caster.cast(Caster.new(), %{spell4_base_id: @relentless_strikes}, @unit, 0)
+
+    {_, actions} = Caster.cast(caster, %{spell4_base_id: @relentless_strikes}, @unit, 500)
+    assert [{:to_caster, :server_spell_cast_result, payload}] = actions
+    assert payload == encode_result(0, 32078, 0x0E)
+
+    {_, actions} = Caster.cast(caster, %{spell4_base_id: @relentless_strikes}, @unit, 751)
+    assert [{:to_all, :server_spell_start, _} | _] = actions
+  end
+
+  test "an unknown spell is rejected with SpellUnknown" do
+    {caster, actions} = Caster.cast(Caster.new(), %{spell4_base_id: 999_999_999}, @unit, 0)
+    assert [{:to_caster, :server_spell_cast_result, _}] = actions
+    refute Caster.casting?(caster)
+  end
+
+  test "moving cancels a cast with a cast time" do
+    spell = Store.list(:spells) |> Enum.find(&(&1.cast_time > 0 and &1.tier_index == 1))
+
+    {caster, [_, {:schedule, delay, _}]} =
+      Caster.cast(Caster.new(), %{spell4_base_id: spell.base_spell_id}, @unit, 0)
+
+    assert delay == spell.cast_time
+
+    {caster, actions} = Caster.moved(caster)
+    assert [{:to_caster, :server_spell_cast_result, payload}] = actions
+    assert payload == encode_result(0, spell.id, 0x16)
+    refute Caster.casting?(caster)
+  end
+
+  test "moving doesn't cancel instant casts" do
+    {caster, _} = Caster.cast(Caster.new(), %{spell4_base_id: @kick}, @unit, 0)
+    assert {^caster, []} = Caster.moved(caster)
+  end
+
+  test "works with negative monotonic clocks (the BEAM's usual range)" do
+    now = -576_460_000_000
+    {caster, actions} = Caster.cast(Caster.new(), %{spell4_base_id: @kick}, @unit, now)
+    assert [{:to_all, :server_spell_start, _}, {:schedule, 0, id}] = actions
+
+    {caster, _} = Caster.execute(caster, id, @unit, now)
+    {_, actions} = Caster.cast(caster, %{spell4_base_id: @kick}, @unit, now + 1_000)
+    assert [{:to_caster, :server_spell_cast_result, _}] = actions
+  end
+end

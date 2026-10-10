@@ -21,11 +21,28 @@ defmodule BezgelorWorld.Zone.InstancePlayersTest do
   end
 
   defp player(id, position \\ {1.0, 2.0, 3.0}) do
-    %Entity{guid: EntityId.player(id), type: :player, name: "P#{id}", level: 1, position: position, rotation: {0.5, 0.0, 0.0}}
+    %Entity{
+      guid: EntityId.player(id),
+      type: :player,
+      name: "P#{id}",
+      level: 1,
+      position: position,
+      rotation: {0.5, 0.0, 0.0}
+    }
   end
 
   defp character(id),
-    do: %{id: id, name: "P#{id}", race: 1, class: 1, sex: 0, level: 1, faction_id: 167, title: 0, appearance: nil}
+    do: %{
+      id: id,
+      name: "P#{id}",
+      race: 1,
+      class: 1,
+      sex: 0,
+      level: 1,
+      faction_id: 167,
+      title: 0,
+      appearance: nil
+    }
 
   # A fake connection process that forwards what the zone sends it.
   defp fake_connection do
@@ -100,6 +117,39 @@ defmodule BezgelorWorld.Zone.InstancePlayersTest do
 
     assert_receive {:sent, ^b, :server_entity_command}
     refute_receive {:sent, ^a, :server_entity_command}
+  end
+
+  test "a cast runs in the zone: start and go to everyone, cooldown to the caster", %{zone: zone} do
+    caster_conn = fake_connection()
+    other_conn = fake_connection()
+    :ok = Instance.enter(zone, player(1), character(1), caster_conn)
+    :ok = Instance.enter(zone, player(2), character(2), other_conn)
+    flush()
+
+    # Kick (Spell4Base 38017): instant, 20 s cooldown
+    Instance.cast_spell(zone, EntityId.player(1), %{
+      spell4_base_id: 38017,
+      tier: 1,
+      client_cast_id: 1
+    })
+
+    for conn <- [caster_conn, other_conn] do
+      assert_receive {:sent, ^conn, :server_spell_start}
+      assert_receive {:sent, ^conn, :server_spell_go}
+    end
+
+    assert_receive {:sent, ^caster_conn, :server_spell_cooldown_start}
+    refute_receive {:sent, ^other_conn, :server_spell_cooldown_start}
+
+    # On cooldown now: only the caster hears about it.
+    Instance.cast_spell(zone, EntityId.player(1), %{
+      spell4_base_id: 38017,
+      tier: 1,
+      client_cast_id: 2
+    })
+
+    assert_receive {:sent, ^caster_conn, :server_spell_cast_result}
+    refute_receive {:sent, ^other_conn, :server_spell_start}
   end
 
   defp flush do
