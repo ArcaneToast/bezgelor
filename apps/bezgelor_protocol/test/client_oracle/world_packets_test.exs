@@ -8,7 +8,13 @@ defmodule BezgelorProtocol.ClientOracle.WorldPacketsTest do
   @moduletag :client_oracle
 
   alias BezgelorProtocol.ClientOracle
-  alias BezgelorProtocol.Packets.World.{ServerEntityCommand, ServerEntityDestroy, ServerQuestList}
+
+  alias BezgelorProtocol.Packets.World.{
+    ServerEntityCommand,
+    ServerEntityDestroy,
+    ServerQuestList,
+    ServerStoreCategories
+  }
 
   describe "ServerQuestInit (0x035F)" do
     test "empty quest log" do
@@ -93,5 +99,48 @@ defmodule BezgelorProtocol.ClientOracle.WorldPacketsTest do
                :server_entity_destroy,
                ClientOracle.encode(ServerEntityDestroy, packet)
              )
+  end
+
+  describe "ServerStoreCategories (0x0988)" do
+    test "empty storefront (what the server sends today)" do
+      packet = %ServerStoreCategories{categories: [], real_currency: 1}
+
+      assert :ok =
+               ClientOracle.accepts?(
+                 :server_store_categories,
+                 ClientOracle.encode(ServerStoreCategories, packet)
+               )
+    end
+
+    test "categories and currency packages" do
+      packet = %ServerStoreCategories{
+        categories: [
+          %{
+            name: "Mounts",
+            description: "Ride in style",
+            category_id: 1,
+            parent_category_id: 0,
+            index: 1,
+            visible: true
+          },
+          %{
+            name: "Hoverboards",
+            description: "",
+            category_id: 2,
+            parent_category_id: 1,
+            index: 2,
+            visible: false
+          }
+        ],
+        real_currency: 1,
+        currency_packages: [%{id: 1, name: "1000 NCoin", count: 1000, price: 9.99}]
+      }
+
+      assert :ok =
+               ClientOracle.accepts?(
+                 :server_store_categories,
+                 ClientOracle.encode(ServerStoreCategories, packet)
+               )
+    end
   end
 end
