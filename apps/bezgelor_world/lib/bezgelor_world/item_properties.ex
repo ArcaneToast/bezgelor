@@ -1,0 +1,275 @@
+defmodule BezgelorWorld.ItemProperties do
+  @moduledoc """
+  The unit properties an item gives when equipped, ported from NexusForever
+  `ItemInfo.CalculateProperties` (item power, explicit stat budgets, and the
+  implicit assault/support rating, armor, max health or shield values).
+
+  `player/1` sums the equipped items' properties, as NexusForever
+  `Player.CalculatePropertyValue` adds item properties to the base value.
+  Imbuements and runes are not modelled (TODO in NexusForever too).
+  """
+
+  alias BezgelorData.Store
+
+  # Property
+  @base_health 7
+  @assault_rating 35
+  @support_rating 36
+  @shield_capacity_max 41
+  @armor 42
+  @pvp_offensive_rating 48
+  @pvp_defensive_rating 49
+  @shield_mitigation_max 175
+  @shield_regen_pct 176
+  @shield_reboot_time 178
+  @shield_properties [
+    @shield_capacity_max,
+    @shield_mitigation_max,
+    @shield_regen_pct,
+    @shield_reboot_time
+  ]
+
+  # ItemStatType
+  @stat_standard 1
+
+  # UnitProperty2 flag: item stat budgets apply to properties with it.
+  @property_budgeted 0x04
+  # SecondaryItemFlags.Unknown0400: shield items.
+  @secondary_shield 0x400
+  # ItemFlags.PlayerVsPlayer
+  @item_pvp 0x8000
+  # EquippedItem.Shields
+  @slot_shields 15
+
+  @family_armor 1
+  @family_weapon 2
+  @family_26 26
+  @family_runes 33
+
+  @doc "Summed properties (`%{property_id => value}`) of equipped Item2 ids."
+  @spec sum([non_neg_integer()]) :: %{non_neg_integer() => float()}
+  def sum(item_ids) do
+    item_ids
+    |> Enum.map(&properties/1)
+    |> Enum.reduce(%{}, fn props, acc -> Map.merge(acc, props, fn _k, a, b -> a + b end) end)
+  end
+
+  @doc "Properties (`%{property_id => value}`) an Item2 id gives when equipped."
+  @spec properties(non_neg_integer()) :: %{non_neg_integer() => float()}
+  def properties(item_id) do
+    with {:ok, item} <- Store.get(:items, item_id),
+         {:ok, family} <- Store.get(:item_families, item.family_id),
+         {:ok, category} <- Store.get(:item_categories, item.category_id),
+         {:ok, type} <- Store.get(:item_types, item.type_id) do
+      slot =
+        case Store.get(:item_slots, Map.get(type, :itemSlotId, 0)) do
+          {:ok, s} -> s
+          :error -> nil
+        end
+
+      info = %{
+        item: item,
+        family_id: family.id,
+        category: category,
+        slot: slot,
+        power_level: item.power_level || 0,
+        secondary_flags:
+          Bitwise.bor(
+            Bitwise.bor(Map.get(family, :flags, 0), Map.get(category, :flags, 0)),
+            Map.get(type, :flags, 0)
+          ),
+        support: support_power(item_id)
+      }
+
+      info = Map.put(info, :item_power, item_power(info))
+      {properties, budgets} = explicit(info)
+      implicit(info, properties, budgets)
+    else
+      _ -> %{}
+    end
+  end
+
+  # -- item power ---------------------------------------------------------------
+
+  defp item_power(info) do
+    formula_id =
+      if info.family_id == @family_runes do
+        cond do
+          info.power_level < 50 -> 991
+          info.power_level < 130 -> 65
+          true -> 253
+        end
+      else
+        cond do
+          info.power_level < 50 -> 1028
+          info.power_level < 130 -> 1027
+          true -> 1255
+        end
+      end
+
+    power_curve(formula(formula_id), info.power_level) *
+      slot_value(info.slot, :armorModifier, 1.0)
+  end
+
+  # e^(f01 x p) x f0 + p^f03 x f02, with p = power level - dataint0
+  defp power_curve(f, power_level) do
+    p = power_level - f.dataint0
+    :math.exp(f.datafloat01 * p) * f.datafloat0 + pow(p, f.datafloat03) * f.datafloat02
+  end
+
+  # -- explicit stats (ItemBudget x ItemStat) -------------------------------------
+
+  defp explicit(info) do
+    with {:ok, budget} <- Store.get(:item_budgets, Map.get(info.item, :budget_id, 0)),
+         {:ok, stat} <- Store.get(:item_stats, Map.get(info.item, :stat_id, 0)) do
+      budgets =
+        [stat.types, stat.data, budget.budgets]
+        |> Enum.zip()
+        |> Enum.reduce(%{}, fn
+          {@stat_standard, property, amount}, acc -> Map.put(acc, property, amount / 1)
+          _, acc -> acc
+        end)
+
+      properties =
+        for {property, amount} <- budgets,
+            property not in @shield_properties,
+            {:ok, entry} <- [Store.get(:unit_properties, property)],
+            Bitwise.band(Map.get(entry, :flags, 0), @property_budgeted) != 0,
+            into: %{},
+            do: {property, amount * info.item_power * (Map.get(entry, :valuePerPoint, 0) / 1)}
+
+      {properties, budgets}
+    else
+      _ -> {%{}, %{}}
+    end
+  end
+
+  # -- implicit properties ---------------------------------------------------------
+
+  defp implicit(%{slot: nil}, properties, _budgets), do: properties
+  defp implicit(%{power_level: 0}, properties, _budgets), do: properties
+
+  defp implicit(info, properties, budgets) do
+    shield_slot? = Bitwise.band(slot_flags(info.slot), Bitwise.bsl(1, @slot_shields)) != 0
+
+    if shield_slot? and Bitwise.band(info.secondary_flags, @secondary_shield) != 0 do
+      Map.merge(properties, shield(info, budgets))
+    else
+      properties
+      |> Map.merge(primary(info))
+      |> Map.merge(armor(info))
+      |> Map.merge(max_health(info))
+    end
+  end
+
+  # Assault and support rating (and PvP ratings for PvP items).
+  defp primary(%{family_id: @family_26}), do: %{}
+
+  defp primary(info) do
+    value =
+      power_curve(
+        formula(if info.family_id == @family_weapon, do: 1288, else: 549),
+        info.power_level
+      )
+
+    f2 = formula(1265)
+    support = info.support
+
+    v14 =
+      ((1.0 - abs(support)) * f2.datafloat0 + 1.0) *
+        (value * slot_value(info.slot, :armorModifier, 1.0))
+
+    v25 = f2.datafloat01 * v14
+    v19 = (support + 1.0) * 0.5
+    v22 = v14 - v25
+
+    pvp =
+      if Bitwise.band(Map.get(info.item, :flags, 0), @item_pvp) != 0,
+        do: %{
+          @pvp_offensive_rating => v25 * f2.datafloat02,
+          @pvp_defensive_rating => v25 * f2.datafloat03
+        },
+        else: %{}
+
+    Map.merge(pvp, %{@assault_rating => (1.0 - v19) * v22, @support_rating => v19 * v22})
+  end
+
+  defp armor(%{family_id: @family_armor} = info) do
+    f =
+      cond do
+        info.power_level < 50 -> formula(547)
+        info.power_level < 120 -> formula(1286)
+        true -> formula(1287)
+      end
+
+    armor =
+      (f.datafloat0 * f.datafloat03 + f.datafloat02 * (info.power_level - f.dataint0)) *
+        (Map.get(info.category, :armorModifier, 0) * slot_value(info.slot, :armorModifier, 1.0))
+
+    %{@armor => armor}
+  end
+
+  defp armor(_info), do: %{}
+
+  defp max_health(%{family_id: @family_armor} = info) do
+    f = formula(67)
+
+    health =
+      (f.datafloat03 * f.datafloat0 + info.power_level * f.datafloat02) *
+        (slot_value(info.slot, :armorModifier, 1.0) *
+           slot_value(info.slot, :itemLevelModifier, 1.0))
+
+    %{@base_health => health}
+  end
+
+  defp max_health(_info), do: %{}
+
+  defp shield(info, budgets) do
+    budget = fn property -> Map.get(budgets, property, 0.5) end
+    f548 = formula(548)
+    f1260 = formula(1260)
+    f1261 = formula(1261)
+
+    capacity =
+      (f548.datafloat03 * f548.datafloat0 + info.power_level * f548.datafloat02) *
+        ((f1260.datafloat01 - f1260.datafloat0) * budget.(@shield_capacity_max) + f1260.datafloat0)
+
+    %{
+      @shield_capacity_max => capacity,
+      @shield_mitigation_max =>
+        (f1261.datafloat01 - f1261.datafloat0) * budget.(@shield_mitigation_max) +
+          f1261.datafloat0,
+      @shield_regen_pct =>
+        (f1260.datafloat03 - f1260.datafloat02) * budget.(@shield_regen_pct) + f1260.datafloat02,
+      @shield_reboot_time =>
+        (f1261.dataint0 - f1261.dataint01) * (1.0 - budget.(@shield_reboot_time)) +
+          f1261.dataint01 +
+          0.0000099999997
+    }
+  end
+
+  # -- helpers -----------------------------------------------------------------------
+
+  defp support_power(item_id) do
+    case Store.get(:item_support_power, item_id) do
+      {:ok, %{supportPowerPercentage: s}} -> s / 1
+      :error -> 0.0
+    end
+  end
+
+  defp formula(id) do
+    {:ok, f} = Store.get_game_formula(id)
+    f
+  end
+
+  defp slot_flags(nil), do: 0
+  defp slot_flags(slot), do: Map.get(slot, :equippedSlotFlags) || 0
+
+  defp slot_value(nil, _key, default), do: default
+  defp slot_value(slot, key, default), do: (Map.get(slot, key) || default) / 1
+
+  # C# MathF.Pow: a negative base with a fractional exponent is NaN; treat as 0.
+  defp pow(base, exponent) when base < 0 and exponent != trunc(exponent), do: 0.0
+  defp pow(base, exponent) when base == 0 and exponent < 0, do: 0.0
+  defp pow(base, exponent), do: :math.pow(base, exponent)
+end

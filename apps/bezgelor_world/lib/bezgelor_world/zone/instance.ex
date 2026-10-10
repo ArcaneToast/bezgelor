@@ -64,6 +64,7 @@ defmodule BezgelorWorld.Zone.Instance do
           connection: pid(),
           monitor: reference(),
           character: map(),
+          properties: map(),
           caster: Caster.t()
         }
 
@@ -475,6 +476,8 @@ defmodule BezgelorWorld.Zone.Instance do
       connection: connection,
       monitor: Process.monitor(connection),
       character: character,
+      # Base + equipment properties for spell damage (refreshed on re-entry).
+      properties: BezgelorWorld.Spell.PlayerProperties.for_character(character),
       caster: Caster.new()
     }
 
@@ -647,7 +650,7 @@ defmodule BezgelorWorld.Zone.Instance do
        Caster.execute(
          caster,
          cast_id,
-         Unit.from_player(entity, info.character),
+         Unit.from_player(entity, info.character, info.properties),
          now,
          spell_world(state)
        )
@@ -773,8 +776,8 @@ defmodule BezgelorWorld.Zone.Instance do
       end,
       unit: fn guid ->
         case Map.get(state.player_info, guid) do
-          %{character: character} ->
-            Unit.from_player(Map.fetch!(state.entities, guid), character)
+          %{character: character} = info ->
+            Unit.from_player(Map.fetch!(state.entities, guid), character, info.properties)
 
           nil ->
             case CreatureManager.get_creature(guid) do

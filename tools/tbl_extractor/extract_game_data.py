@@ -77,7 +77,7 @@ TABLE_CONFIG = {
     'UnitProperty2.tbl': {
         'output': 'UnitProperty2.json',
         'key': 'unitproperty2',
-        'transform': lambda records: [select_fields(r, ['ID', 'enumName', 'defaultValue', 'flags']) for r in records],
+        'transform': lambda records: [select_fields(r, ['ID', 'enumName', 'defaultValue', 'flags', 'valuePerPoint']) for r in records],
         'compact': True
     },
     # Creature default properties: CreatureLevel values x archetype, difficulty
@@ -104,6 +104,51 @@ TABLE_CONFIG = {
         'output': 'Creature2Tier.json',
         'key': 'creature2tier',
         'transform': lambda records: [columns(r, 'unitPropertyMultiplier', 'multipliers') for r in records],
+        'compact': True
+    },
+    # Item property calculation (NexusForever ItemInfo.CalculateProperties).
+    # items.json carries family/category/type/budget/stat ids and power level;
+    # Item2SupportPower adds the support power split for items that have one.
+    'Item2SupportPower': {
+        'source': 'Item2.tbl',
+        'output': 'Item2SupportPower.json',
+        'key': 'item2supportpower',
+        'transform': lambda records: [
+            {'ID': r['ID'], 'supportPowerPercentage': r['supportPowerPercentage']}
+            for r in records if r.get('supportPowerPercentage')],
+        'compact': True
+    },
+    'Item2Family.tbl': {
+        'output': 'Item2Family.json',
+        'key': 'item2family',
+        'transform': lambda records: [select_fields(r, ['ID', 'flags']) for r in records],
+        'compact': True
+    },
+    'Item2Category.tbl': {
+        'output': 'Item2Category.json',
+        'key': 'item2category',
+        'transform': lambda records: [select_fields(r, ['ID', 'flags', 'armorModifier', 'item2FamilyId']) for r in records],
+        'compact': True
+    },
+    'ItemSlot.tbl': {
+        'output': 'ItemSlot.json',
+        'key': 'itemslot',
+        'transform': lambda records: [select_fields(r, ['ID', 'EnumName', 'equippedSlotFlags', 'armorModifier', 'itemLevelModifier']) for r in records],
+        'compact': True
+    },
+    'ItemBudget.tbl': {
+        'output': 'ItemBudget.json',
+        'key': 'itembudget',
+        'transform': lambda records: [columns(r, 'budget', 'budgets') for r in records],
+        'compact': True
+    },
+    'ItemStat.tbl': {
+        'output': 'ItemStat.json',
+        'key': 'itemstat',
+        'transform': lambda records: [
+            {'ID': r['ID'],
+             'types': columns(r, 'itemStatTypeEnum', 'v')['v'],
+             'data': columns(r, 'itemStatData', 'v')['v']} for r in records],
         'compact': True
     },
     # Faction tree and friendships (who may attack whom)
@@ -387,7 +432,7 @@ def main():
     for tbl_name, config in TABLE_CONFIG.items():
         if args.only and tbl_name not in args.only:
             continue
-        tbl_path = tbl_dir / tbl_name
+        tbl_path = tbl_dir / config.get('source', tbl_name)
         if extract_table(tbl_path, config, output_dir):
             success += 1
         else:

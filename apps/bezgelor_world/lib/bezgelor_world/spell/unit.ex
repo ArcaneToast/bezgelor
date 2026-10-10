@@ -19,16 +19,18 @@ defmodule BezgelorWorld.Spell.Unit do
   # NexusForever UnitEntity.HitRadius default.
   @default_hit_radius 1.0
 
-  @doc "A player's unit from its zone entity and character record."
-  @spec from_player(map(), map() | nil) :: map()
-  def from_player(entity, character) do
+  @doc """
+  A player's unit from its zone entity and character record. `properties`
+  defaults to the base properties for the character's class and level (the
+  zone passes `PlayerProperties.for_character/1`, which adds equipment).
+  """
+  @spec from_player(map(), map() | nil, map() | nil) :: map()
+  def from_player(entity, character, properties \\ nil) do
     character = character || %{}
     level = entity.level || Map.get(character, :level) || 1
 
     properties =
-      character
-      |> Map.get(:class)
-      |> PlayerProperties.base(level)
+      (properties || PlayerProperties.base(Map.get(character, :class), level))
       |> Map.merge(Map.get(entity, :properties) || %{})
 
     %{

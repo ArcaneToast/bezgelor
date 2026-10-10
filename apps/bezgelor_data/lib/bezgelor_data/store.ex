@@ -154,7 +154,15 @@ defmodule BezgelorData.Store do
     :creature_levels,
     :creature_archetypes,
     :creature_difficulties,
-    :creature_tiers
+    :creature_tiers,
+    # Item property calculation (ItemInfo): families, categories, slots, budgets,
+    # stat layouts and support power splits
+    :item_families,
+    :item_categories,
+    :item_slots,
+    :item_budgets,
+    :item_stats,
+    :item_support_power
   ]
 
   # Secondary index tables for efficient lookups by foreign key
@@ -2336,6 +2344,12 @@ defmodule BezgelorData.Store do
       fn -> load_client_table(:creature_archetypes, "Creature2ArcheType.json", "creature2archetype") end,
       fn -> load_client_table(:creature_difficulties, "Creature2Difficulty.json", "creature2difficulty") end,
       fn -> load_client_table(:creature_tiers, "Creature2Tier.json", "creature2tier") end,
+      fn -> load_client_table(:item_families, "Item2Family.json", "item2family") end,
+      fn -> load_client_table(:item_categories, "Item2Category.json", "item2category") end,
+      fn -> load_client_table(:item_slots, "ItemSlot.json", "itemslot") end,
+      fn -> load_client_table(:item_budgets, "ItemBudget.json", "itembudget") end,
+      fn -> load_client_table(:item_stats, "ItemStat.json", "itemstat") end,
+      fn -> load_client_table(:item_support_power, "Item2SupportPower.json", "item2supportpower") end,
       # Character customization
       fn -> load_character_customizations() end,
       # Item display source entries

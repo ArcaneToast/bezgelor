@@ -5,9 +5,13 @@ defmodule BezgelorWorld.Spell.PlayerProperties do
   (`CharacterContext`, type 0 = every player, type 1 = per class).
 
   `ModType` LevelScale (3) values are multiplied by the player's level; the rest
-  are flat. Properties not listed take their UnitProperty2 default. Equipment
-  properties (weapon assault/support rating, armor) are not added yet.
+  are flat. Properties not listed take their UnitProperty2 default.
+  `for_character/1` adds the equipped items' properties
+  (`BezgelorWorld.ItemProperties`), as NexusForever adds item properties to the
+  base value.
   """
+
+  require Logger
 
   # {property, mod_type, value}: NexusForever property_base, type 0.
   @player [
@@ -74,6 +78,33 @@ defmodule BezgelorWorld.Spell.PlayerProperties do
   }
 
   @level_scale 3
+
+  @doc """
+  A character's properties: base for its class and level plus its equipped items.
+  Without a database (or on error) only the base properties.
+  """
+  @spec for_character(map()) :: %{non_neg_integer() => float()}
+  def for_character(character) do
+    base = base(Map.get(character, :class), Map.get(character, :level))
+    Map.merge(base, equipment(character), fn _property, a, b -> a + b end)
+  end
+
+  defp equipment(%{id: id}) when is_integer(id) do
+    id
+    |> BezgelorDb.Inventory.get_items(:equipped)
+    |> Enum.map(& &1.item_id)
+    |> BezgelorWorld.ItemProperties.sum()
+  rescue
+    error ->
+      Logger.debug("No equipment properties for character #{id}: #{Exception.message(error)}")
+      %{}
+  catch
+    :exit, reason ->
+      Logger.debug("No equipment properties for character #{id}: #{inspect(reason)}")
+      %{}
+  end
+
+  defp equipment(_character), do: %{}
 
   @doc "Base properties (`%{property_id => value}`) for a class at a level."
   @spec base(non_neg_integer() | nil, non_neg_integer() | nil) :: %{non_neg_integer() => float()}

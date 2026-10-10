@@ -29,7 +29,16 @@ defmodule BezgelorWorld.Spell.ZoneDamageTest do
     :sys.replace_state(CreatureManager, fn state ->
       update_in(state, [:creatures, guid], fn c ->
         c
-        |> Map.put(:entity, %{c.entity | health: health})
+        # No deflect or glance rolls: the creature's real stats include small chances.
+        |> Map.put(
+          :entity,
+          Map.put(%{c.entity | health: health}, :properties, %{
+            33 => 0.0,
+            101 => 0.0,
+            58 => 0.0,
+            164 => 0.0
+          })
+        )
         |> Map.put(:spawn_def, %{faction1: 171, faction2: 171, entity_type: 0})
       end)
     end)
@@ -71,7 +80,8 @@ defmodule BezgelorWorld.Spell.ZoneDamageTest do
   end
 
   defp kick(zone, n),
-    do: Instance.cast_spell(zone, EntityId.player(77), %{spell4_base_id: 38017, client_cast_id: n})
+    do:
+      Instance.cast_spell(zone, EntityId.player(77), %{spell4_base_id: 38017, client_cast_id: n})
 
   test "Kick damages the creature and its viewers see the health drop", %{zone: zone, world_id: w} do
     conn = fake_connection()
