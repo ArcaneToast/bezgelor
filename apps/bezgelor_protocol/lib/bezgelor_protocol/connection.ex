@@ -220,6 +220,48 @@ defmodule BezgelorProtocol.Connection do
     {:noreply, state}
   end
 
+  # Raw packets sent as plain messages (CombatBroadcaster, GossipManager); same
+  # path as the send_packet/3 cast.
+  def handle_info({:send_packet, opcode, payload}, state) when is_binary(payload) do
+    handle_cast({:send_packet, opcode, payload}, state)
+  end
+
+  # Admin kick/ban from the portal: stop normally so terminate/2 runs the logout
+  # path (quest/position persistence, despawn, session cleanup).
+  def handle_info({:disconnect, reason}, state) do
+    Logger.info(
+      "[#{server_name(state.connection_type)}] Disconnecting client: #{inspect(reason)}"
+    )
+
+    {:stop, :normal, state}
+  end
+
+  # Chat delivery and teleport-to-bind need packets that haven't been ported from
+  # NexusForever yet (ServerChat is still an invented layout); don't send them.
+  def handle_info({tag, _} = msg, state) when tag in [:system_message] do
+    Logger.debug("Not delivered (chat packets not ported): #{inspect(msg)}")
+    {:noreply, state}
+  end
+
+  def handle_info({:send_chat, _sender_guid, _sender_name, _channel, _message} = msg, state) do
+    Logger.debug("Not delivered (chat packets not ported): #{inspect(msg)}")
+    {:noreply, state}
+  end
+
+  def handle_info({:teleport_to_bind}, state) do
+    Logger.warning("Teleport to bind point requested but not implemented")
+    {:noreply, state}
+  end
+
+  # Never let an unexpected message crash the player's connection.
+  def handle_info(msg, state) do
+    Logger.warning(
+      "[#{server_name(state.connection_type)}] Unhandled message: #{inspect(msg, limit: 10)}"
+    )
+
+    {:noreply, state}
+  end
+
   # Public API
 
   @doc "Send a packet to the client."
