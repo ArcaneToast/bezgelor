@@ -53,7 +53,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCommand do
 
       packet = %ServerEntityCommand{
         guid: creature_guid,
-        time: System.monotonic_time(:millisecond) |> rem(0xFFFFFFFF),
+        time: BezgelorCore.EntityClock.now(),
         time_reset: false,
         server_controlled: true,
         commands: commands
@@ -189,7 +189,8 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCommand do
   defp write_command(%{type: :set_move} = cmd, writer) do
     writer
     |> PacketWriter.write_bits(@cmd_set_move, 5)
-    |> PacketWriter.write_vector3(Map.get(cmd, :move, {0.0, 0.0, 0.0}))
+    # NexusForever SetMoveCommand: WritePackedVector3 (3 x 16-bit floats)
+    |> PacketWriter.write_packed_vector3(Map.get(cmd, :move, {0.0, 0.0, 0.0}))
     |> PacketWriter.write_bits(bool_to_bit(Map.get(cmd, :blend, false)), 1)
   end
 

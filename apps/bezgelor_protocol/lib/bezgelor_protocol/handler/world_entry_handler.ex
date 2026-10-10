@@ -296,7 +296,7 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
 
           packet = %ServerEntityCommand{
             guid: guid,
-            time: System.monotonic_time(:millisecond) |> rem(0xFFFFFFFF),
+            time: BezgelorCore.EntityClock.now(),
             time_reset: false,
             server_controlled: true,
             commands: [state_command, move_defaults, rotation_defaults, path_command]
@@ -377,7 +377,7 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
 
         packet = %ServerEntityCommand{
           guid: guid,
-          time: System.monotonic_time(:millisecond) |> rem(0xFFFFFFFF),
+          time: BezgelorCore.EntityClock.now(),
           time_reset: false,
           server_controlled: true,
           commands: [state_command, move_defaults, rotation_defaults, path_command]

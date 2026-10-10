@@ -105,7 +105,7 @@ defmodule BezgelorWorld.VisibilityBroadcaster do
     # Build position command packet
     command_packet = %ServerEntityCommand{
       guid: entity_guid,
-      time: :os.system_time(:millisecond) |> rem(0xFFFFFFFF),
+      time: BezgelorCore.EntityClock.now(),
       time_reset: false,
       server_controlled: false,
       commands: [
