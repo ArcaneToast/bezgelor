@@ -74,10 +74,13 @@ defmodule BezgelorProtocol.PacketReader do
   end
 
   @doc "Read a little-endian float32."
-  @spec read_float32(t()) :: {:ok, float(), t()} | {:error, :eof}
+  @spec read_float32(t()) :: {:ok, float(), t()} | {:error, :eof | :invalid_float}
   def read_float32(%__MODULE__{} = reader) do
     case take_bytes(reader, 4) do
       {:ok, <<value::little-float-32>>, reader} -> {:ok, value, reader}
+      # NaN/Infinity bit patterns don't match an Elixir float; previously the raw
+      # bytes fell through as if they were the value.
+      {:ok, <<_::binary-size(4)>>, _reader} -> {:error, :invalid_float}
       error -> error
     end
   end

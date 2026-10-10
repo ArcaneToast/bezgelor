@@ -105,4 +105,14 @@ defmodule BezgelorProtocol.PacketReaderTest do
       assert {:ok, 6, _reader} = PacketReader.read_bits(reader, 3)
     end
   end
+
+  test "read_float32 rejects NaN/Infinity bit patterns instead of returning raw bytes" do
+    assert {:error, :invalid_float} =
+             PacketReader.read_float32(PacketReader.new(<<0, 0, 0xC0, 0x7F>>))
+
+    assert {:error, :invalid_float} =
+             PacketReader.read_float32(PacketReader.new(<<0, 0, 0x80, 0x7F>>))
+
+    assert {:ok, 1.5, _} = PacketReader.read_float32(PacketReader.new(<<0, 0, 0xC0, 0x3F>>))
+  end
 end
