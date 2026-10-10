@@ -1,0 +1,113 @@
+defmodule BezgelorWorld.Spell.ZoneDamageTest do
+  @moduledoc """
+  End to end in a zone: a player casts Kick at a hostile creature held by
+  CreatureManager; the creature loses health, its viewers are told, and a
+  killing blow kills it.
+  """
+  # Uses the application's CreatureManager.
+  use ExUnit.Case, async: false
+
+  alias BezgelorCore.{Entity, EntityId, Telegraph}
+  alias BezgelorWorld.{CreatureManager, CreatureViewers}
+  alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
+
+  @pos {500.0, 10.0, 500.0}
+  @yaw 0.75
+
+  setup do
+    world_id = 930_000 + System.unique_integer([:positive])
+    {:ok, _} = InstanceSupervisor.start_instance(world_id, 1, %{id: world_id, name: "Test"})
+    on_exit(fn -> InstanceSupervisor.stop_instance(world_id, 1) end)
+    {:ok, zone: {world_id, 1}, world_id: world_id}
+  end
+
+  # A creature 4 units in front of the player, made hostile (faction 171).
+  defp hostile_creature(world_id, health) do
+    position = Telegraph.point_for_telegraph(@pos, @yaw + :math.pi() / 2, 4.0)
+    {:ok, guid} = CreatureManager.spawn_creature(1, position, world_id)
+
+    :sys.replace_state(CreatureManager, fn state ->
+      update_in(state, [:creatures, guid], fn c ->
+        c
+        |> Map.put(:entity, %{c.entity | health: health})
+        |> Map.put(:spawn_def, %{faction1: 171, faction2: 171, entity_type: 0})
+      end)
+    end)
+
+    guid
+  end
+
+  # Forwards each packet the zone or CreatureManager sends this "connection".
+  defp fake_connection do
+    test = self()
+
+    spawn_link(fn ->
+      loop = fn loop ->
+        receive do
+          {:"$gen_cast", {:send_packet, opcode, _data}} -> send(test, {:sent, opcode})
+        end
+
+        loop.(loop)
+      end
+
+      loop.(loop)
+    end)
+  end
+
+  defp enter(zone, conn) do
+    player = %Entity{
+      guid: EntityId.player(77),
+      type: :player,
+      name: "Hitter",
+      level: 3,
+      position: @pos,
+      rotation: {@yaw, 0.0, 0.0},
+      health: 600,
+      max_health: 600
+    }
+
+    :ok =
+      Instance.enter(zone, player, %{id: 77, class: 1, level: 3, faction_id: 166}, conn)
+  end
+
+  defp kick(zone, n),
+    do: Instance.cast_spell(zone, EntityId.player(77), %{spell4_base_id: 38017, client_cast_id: n})
+
+  test "Kick damages the creature and its viewers see the health drop", %{zone: zone, world_id: w} do
+    conn = fake_connection()
+    guid = hostile_creature(w, 250)
+    CreatureViewers.add(guid, conn)
+    enter(zone, conn)
+
+    kick(zone, 1)
+
+    assert_receive {:sent, :server_spell_start}
+    assert_receive {:sent, :server_spell_cooldown_start}
+    assert_receive {:sent, :server_combat_log}
+    assert_receive {:sent, :server_entity_health_update}
+    assert_receive {:sent, :server_spell_go}
+
+    creature = CreatureManager.get_creature(guid)
+    assert creature.entity.health < 250
+    refute_receive {:sent, :server_entity_death_state}
+    CreatureViewers.remove(guid, conn)
+  end
+
+  test "a killing blow kills the creature", %{zone: zone, world_id: w} do
+    conn = fake_connection()
+    guid = hostile_creature(w, 5)
+    CreatureViewers.add(guid, conn)
+    enter(zone, conn)
+
+    kick(zone, 1)
+
+    assert_receive {:sent, :server_entity_health_update}
+    assert_receive {:sent, :server_entity_death_state}
+    assert_receive {:sent, :server_spell_go}
+
+    creature = CreatureManager.get_creature(guid)
+    assert creature.entity.health == 0
+    assert creature.ai.state == :dead
+    CreatureViewers.remove(guid, conn)
+  end
+end
