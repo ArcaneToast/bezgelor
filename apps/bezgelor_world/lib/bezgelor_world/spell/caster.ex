@@ -11,6 +11,14 @@ defmodule BezgelorWorld.Spell.Caster do
     * `{:schedule, delay_ms, cast_id}` - call `execute/5` for `cast_id` after the delay
     * `{:damage, target_guid, amount}` - take `amount` health from a creature; the
       zone applies it and tells the creature's viewers (health update, death)
+    * `{:schedule_queued, delay_ms}` - call `cast_queued/3` after the delay
+
+  A player cast blocked only by the global cooldown is queued (one slot, the
+  latest press wins) and cast when the global cooldown ends, instead of being
+  rejected. The client expects this: it sends casts its own check reports as
+  Queued (CastResult 0x13D), and with continuous casting it resends a held key
+  every ~100 ms. NexusForever rejects them (SpellGlobalCooldown), which the
+  client shows as "You can't do that yet".
 
   All times are monotonic milliseconds supplied by the caller.
 
@@ -23,7 +31,7 @@ defmodule BezgelorWorld.Spell.Caster do
   has no handler for.
 
   Not yet modelled: threshold/charge-up and channelled casts, ability charges,
-  prerequisites, crowd-control conditions, creature casters.
+  cast prerequisites, crowd-control conditions, creature casters.
   """
 
   alias BezgelorCore.Telegraph
@@ -67,13 +75,18 @@ defmodule BezgelorWorld.Spell.Caster do
 
   # Times are monotonic ms, which are usually negative on the BEAM: "no cooldown"
   # is nil / absent, never 0.
-  defstruct next_cast_id: 1, global_cooldown_until: nil, cooldowns: %{}, pending: %{}
+  defstruct next_cast_id: 1,
+            global_cooldown_until: nil,
+            cooldowns: %{},
+            pending: %{},
+            queued: nil
 
   @type t :: %__MODULE__{
           next_cast_id: pos_integer(),
           global_cooldown_until: integer() | nil,
           cooldowns: %{non_neg_integer() => integer()},
-          pending: %{pos_integer() => map()}
+          pending: %{pos_integer() => map()},
+          queued: request() | nil
         }
 
   @type request :: %{
@@ -88,6 +101,7 @@ defmodule BezgelorWorld.Spell.Caster do
           | {:to_all, atom(), binary()}
           | {:schedule, non_neg_integer(), pos_integer()}
           | {:damage, non_neg_integer(), non_neg_integer()}
+          | {:schedule_queued, non_neg_integer()}
 
   @typedoc """
   How execution sees the world: `units_near.(position, radius)` returns candidate
@@ -133,9 +147,33 @@ defmodule BezgelorWorld.Spell.Caster do
       :error ->
         {caster, [cast_result(client_cast_id, 0, @cast_result_spell_unknown)]}
 
+      {:error, @cast_result_spell_global_cooldown, _spell4_id} ->
+        queue(caster, request, now)
+
       {:error, result, spell4_id} ->
         {caster, [cast_result(client_cast_id, spell4_id, result)]}
     end
+  end
+
+  @doc """
+  The global cooldown a queued cast was waiting for has ended: cast it (it's
+  queued again if the global cooldown was extended meanwhile).
+  """
+  @spec cast_queued(t(), map(), integer()) :: {t(), [action()]}
+  def cast_queued(%__MODULE__{queued: nil} = caster, _unit, _now), do: {caster, []}
+
+  def cast_queued(%__MODULE__{queued: request} = caster, unit, now),
+    do: cast(%{caster | queued: nil}, request, unit, now)
+
+  # Queue a cast blocked by the global cooldown. Only the first queued cast
+  # schedules the wake-up; later presses replace the request.
+  defp queue(caster, request, now) do
+    actions =
+      if caster.queued == nil,
+        do: [{:schedule_queued, max(caster.global_cooldown_until - now, 0)}],
+        else: []
+
+    {%{caster | queued: request}, actions}
   end
 
   @doc """

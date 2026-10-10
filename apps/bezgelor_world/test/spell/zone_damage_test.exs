@@ -129,6 +129,24 @@ defmodule BezgelorWorld.Spell.ZoneDamageTest do
     CreatureViewers.remove(guid, conn)
   end
 
+  # A second press inside the global cooldown is queued and cast when it ends,
+  # not rejected ("You can't do that yet" in the client).
+  test "a press during the global cooldown is cast when it ends", %{zone: zone} do
+    conn = fake_connection()
+    enter(zone, conn)
+
+    relentless = fn n ->
+      Instance.cast_spell(zone, EntityId.player(77), %{spell4_base_id: 18309, client_cast_id: n})
+    end
+
+    relentless.(1)
+    relentless.(2)
+
+    # Each Relentless Strikes cast starts 32078, which proxies 70033: two starts.
+    for _ <- 1..4, do: assert_receive({:sent, :server_spell_start}, 1_500)
+    refute_received {:sent, :server_spell_cast_result}
+  end
+
   test "a killing blow kills the creature", %{zone: zone, world_id: w} do
     conn = fake_connection()
     guid = hostile_creature(w, 5)

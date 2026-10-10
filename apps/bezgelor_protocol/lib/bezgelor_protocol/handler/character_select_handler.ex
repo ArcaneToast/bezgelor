@@ -140,7 +140,7 @@ defmodule BezgelorProtocol.Handler.CharacterSelectHandler do
               id: item.id,
               item_id: item.item_id,
               container_type: item.container_type,
-              slot: item.slot,
+              slot: client_slot(item),
               quantity: item.quantity,
               durability: item.durability,
               charges: 0
@@ -205,6 +205,17 @@ defmodule BezgelorProtocol.Handler.CharacterSelectHandler do
          ] ++ BezgelorProtocol.AbilityPackets.initial_packets(character), state}
     end
   end
+
+  # Equipped items are stored by ItemSlot id; the client wants the EquippedItem
+  # index (the character sheet shows nothing in a wrong slot).
+  defp client_slot(%{container_type: :equipped, slot: slot}) when is_integer(slot) do
+    case BezgelorProtocol.EquippedSlot.from_item_slot(slot) do
+      {:ok, index} -> index
+      :error -> slot
+    end
+  end
+
+  defp client_slot(item), do: item.slot
 
   defp encode_packet(%ServerWorldEnter{} = packet) do
     writer = PacketWriter.new()

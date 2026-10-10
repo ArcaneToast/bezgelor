@@ -71,15 +71,47 @@ defmodule BezgelorWorld.Spell.CasterTest do
     assert [{:to_all, :server_spell_start, _} | _] = actions
   end
 
-  test "spells with global cooldown enum 0 respect the global cooldown" do
+  test "spells with global cooldown enum 0 wait for the global cooldown (queued, not rejected)" do
     {caster, _} = Caster.cast(Caster.new(), %{spell4_base_id: @relentless_strikes}, @unit, 0)
 
-    {_, actions} = Caster.cast(caster, %{spell4_base_id: @relentless_strikes}, @unit, 500)
-    assert [{:to_caster, :server_spell_cast_result, payload}] = actions
-    assert payload == encode_result(0, 32078, 0x0E)
+    # Pressed 500 ms into the 750 ms global cooldown: queued, woken at its end.
+    {caster, actions} = Caster.cast(caster, %{spell4_base_id: @relentless_strikes}, @unit, 500)
+    assert [{:schedule_queued, 250}] = actions
+    assert caster.queued.spell4_base_id == @relentless_strikes
 
-    {_, actions} = Caster.cast(caster, %{spell4_base_id: @relentless_strikes}, @unit, 751)
-    assert [{:to_all, :server_spell_start, _} | _] = actions
+    # Held key (continuous casting) resends: still one queued cast, no new wake-up.
+    {caster, actions} =
+      Caster.cast(caster, %{spell4_base_id: @relentless_strikes, client_cast_id: 7}, @unit, 600)
+
+    assert actions == []
+    assert caster.queued.client_cast_id == 7
+
+    # At the end of the global cooldown the queued cast starts.
+    {caster, actions} = Caster.cast_queued(caster, @unit, 750)
+    assert [{:to_all, :server_spell_start, _}, {:schedule, 0, _}] = actions
+    assert caster.queued == nil
+
+    # Nothing queued: nothing to do.
+    assert {^caster, []} = Caster.cast_queued(caster, @unit, 800)
+  end
+
+  test "a queued cast still blocked when woken is queued again" do
+    {caster, _} = Caster.cast(Caster.new(), %{spell4_base_id: @relentless_strikes}, @unit, 0)
+    {caster, [{:schedule_queued, 250}]} =
+      Caster.cast(caster, %{spell4_base_id: @relentless_strikes}, @unit, 500)
+
+    assert {caster, [{:schedule_queued, 50}]} = Caster.cast_queued(caster, @unit, 700)
+    assert caster.queued != nil
+  end
+
+  test "spell cooldowns are still rejected, not queued" do
+    {caster, _} = Caster.cast(Caster.new(), %{spell4_base_id: @kick}, @unit, 0)
+    {caster, _} = Caster.execute(caster, 1, @unit, 0)
+
+    {caster, actions} = Caster.cast(caster, %{spell4_base_id: @kick}, @unit, 5_000)
+    assert [{:to_caster, :server_spell_cast_result, payload}] = actions
+    assert payload == encode_result(0, 58591, 0x0F)
+    assert caster.queued == nil
   end
 
   test "an unknown spell is rejected with SpellUnknown" do

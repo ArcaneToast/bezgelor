@@ -458,7 +458,7 @@ defmodule BezgelorWorld.Zone.Instance do
     now = System.monotonic_time(:millisecond)
 
     {:noreply,
-     update_caster(state, guid, fn caster, entity -> Caster.cast(caster, request, entity, now) end)}
+     update_caster(state, guid, fn caster, entity -> traced_cast(caster, request, entity, now) end)}
   end
 
   @impl true
@@ -473,7 +473,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
          spell4_id ->
            request = %{spell4_id: spell4_id, target_id: info.target || 0}
-           Caster.cast(caster, request, entity, now)
+           traced_cast(caster, request, entity, now)
        end
      end)}
   end
@@ -707,6 +707,15 @@ defmodule BezgelorWorld.Zone.Instance do
     {:reply, info, state}
   end
 
+  # The global cooldown a queued cast was waiting for ended.
+  @impl true
+  def handle_info({:spell_queued, guid}, state) do
+    now = System.monotonic_time(:millisecond)
+
+    {:noreply,
+     update_caster(state, guid, fn caster, entity -> Caster.cast_queued(caster, entity, now) end)}
+  end
+
   # A cast's cast time elapsed.
   @impl true
   def handle_info({:spell_execute, guid, cast_id}, state) do
@@ -826,6 +835,34 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
+  # A player's cast, logged (debug) with whether it started and the cooldown
+  # state it met, for diagnosing casts the client thinks should have worked.
+  defp traced_cast(caster, request, entity, now) do
+    {new_caster, actions} = Caster.cast(caster, request, entity, now)
+
+    spell =
+      case request do
+        %{spell4_id: id} -> "spell4 #{id}"
+        %{spell4_base_id: id} -> "base #{id}"
+      end
+
+    gcd_left = max((caster.global_cooldown_until || now) - now, 0)
+
+    outcome =
+      case for({:to_caster, :server_spell_cast_result, bin} <- actions, do: bin) do
+        [] when new_caster.queued != nil and new_caster.queued == request -> "queued"
+        [] -> "started"
+        [bin | _] -> "rejected (ServerSpellCastResult #{Base.encode16(bin)})"
+      end
+
+    Logger.debug(
+      "[Cast] #{entity.guid} #{spell} #{outcome}; global cooldown left #{gcd_left}ms, " <>
+        "target #{Map.get(request, :target_id, 0)}"
+    )
+
+    {new_caster, actions}
+  end
+
   defp perform_spell_action(_state, _guid, info, {:to_caster, opcode, data}),
     do: Connection.send_packet(info.connection, opcode, data)
 
@@ -834,6 +871,9 @@ defmodule BezgelorWorld.Zone.Instance do
 
   defp perform_spell_action(_state, guid, _info, {:schedule, delay_ms, cast_id}),
     do: Process.send_after(self(), {:spell_execute, guid, cast_id}, max(delay_ms, 0))
+
+  defp perform_spell_action(_state, guid, _info, {:schedule_queued, delay_ms}),
+    do: Process.send_after(self(), {:spell_queued, guid}, max(delay_ms, 0))
 
   # CreatureManager owns creature health and tells the creature's viewers.
   defp perform_spell_action(_state, guid, _info, {:damage, target_guid, amount}),
