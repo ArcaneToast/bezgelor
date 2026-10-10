@@ -492,6 +492,17 @@ defmodule BezgelorProtocol.Connection do
     end
   end
 
+  # Plain {:reply, ...}/{:reply_multi, ...} from handlers. On the world connection
+  # every game message must be inside the encrypted ServerRealmEncrypted wrapper -
+  # the client rejects anything else except ServerHello ("message from [id]
+  # without wrapper", WildStar64+0x150cc). Realm/auth replies are unchanged.
+  defp send_reply(%{connection_type: :world} = state, opcode, payload)
+       when opcode != :server_hello do
+    do_send_encrypted_world_packet(state, opcode, payload)
+  end
+
+  defp send_reply(state, opcode, payload), do: do_send_packet(state, opcode, payload)
+
   # Unknown opcode atoms (invented names not in the NexusForever table) are dropped
   # with an error rather than crashing the connection.
   defp resolve_opcode(state, opcode) do
@@ -602,7 +613,7 @@ defmodule BezgelorProtocol.Connection do
             {:ok, new_state}
 
           {:reply, reply_opcode, reply_payload, new_state} ->
-            do_send_packet(
+            send_reply(
               %{state | session_data: new_state.session_data},
               reply_opcode,
               reply_payload
@@ -633,7 +644,7 @@ defmodule BezgelorProtocol.Connection do
             updated_state = %{state | session_data: new_state.session_data}
 
             Enum.each(responses, fn {op, pl} ->
-              do_send_packet(updated_state, op, pl)
+              send_reply(updated_state, op, pl)
             end)
 
             Logger.debug(
