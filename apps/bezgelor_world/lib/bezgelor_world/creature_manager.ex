@@ -747,7 +747,7 @@ defmodule BezgelorWorld.CreatureManager do
           ai: ai,
           spawn_position: position,
           respawn_timer: nil,
-          spawn_def: spawn_def,
+          spawn_def: Map.put(spawn_def, :vendor, vendor?(creature_id)),
           world_id: world_id
         }
 
@@ -759,6 +759,14 @@ defmodule BezgelorWorld.CreatureManager do
   # Simple 10, AiTurret 13, SimpleCollidable 32: arrows, pads, barriers, holograms)
   # never wander or auto-patrol; only NonPlayer (0) units move.
   defp static_entity?(spawn_def), do: (spawn_def[:entity_type] || 0) != 0
+
+  # Vendors are created with HasInteractionPrereq, which is what makes the client
+  # show them as vendors (and give them a nameplate).
+  defp vendor?(creature_id) do
+    match?({:ok, _}, Store.get_vendor_by_creature(creature_id))
+  rescue
+    ArgumentError -> false
+  end
 
   # Build AI options from spawn definition
   # Supports:

@@ -215,6 +215,39 @@ defmodule BezgelorProtocol.ClientOracle.WorldPacketsTest do
       end
     end
 
+    test "vendor creature with captured spawn stats (Data-type StandState) and two factions" do
+      state = creature_state(0)
+
+      state = %{
+        state
+        | spawn_def:
+            Map.merge(state.spawn_def, %{
+              vendor: true,
+              faction2: 166,
+              stat_overrides: [
+                %{stat_id: 0, value: 51_803_840.0},
+                %{stat_id: 10, value: 50.0},
+                %{stat_id: 12, value: 1.0},
+                %{stat_id: 13, value: 0.0},
+                %{stat_id: 14, value: 4745.0},
+                %{stat_id: 15, value: 1.0},
+                %{stat_id: 20, value: 46_024_420.0},
+                %{stat_id: 21, value: 2.0},
+                %{stat_id: 22, value: 0.0}
+              ]
+            })
+      }
+
+      packet = ServerEntityCreate.from_creature(state)
+      assert packet.create_flags == 0x04
+
+      assert :ok =
+               ClientOracle.accepts?(
+                 :server_entity_create,
+                 ClientOracle.encode(ServerEntityCreate, packet)
+               )
+    end
+
     test "player with stats, appearance and gear" do
       packet = %ServerEntityCreate{
         guid: 0x2000_0001,

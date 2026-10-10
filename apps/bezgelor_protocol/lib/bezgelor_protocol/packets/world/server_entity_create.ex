@@ -99,7 +99,33 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
 
   # StatType values
   @stat_type_integer 0
-  # @stat_type_float 1
+  @stat_type_float 1
+  # Data stats carry a value and a data word (NexusForever StatValueInitial)
+  @stat_type_data 2
+
+  # NexusForever Stat attribute types for the per-spawn stats captured in
+  # entity_stats (creature_spawns.json stat_overrides). Health and Shield are
+  # not taken from there: NexusForever replaces them with the creature's maximum.
+  @spawn_stat_types %{
+    10 => @stat_type_integer,
+    11 => @stat_type_integer,
+    12 => @stat_type_data,
+    13 => @stat_type_integer,
+    14 => @stat_type_integer,
+    15 => @stat_type_integer,
+    17 => @stat_type_integer,
+    19 => @stat_type_float,
+    21 => @stat_type_integer,
+    22 => @stat_type_integer,
+    23 => @stat_type_float,
+    24 => @stat_type_float,
+    25 => @stat_type_float,
+    26 => @stat_type_integer
+  }
+
+  # EntityCreateFlag (NexusForever): the client's "Vendor" activation, and so a
+  # vendor's nameplate, is driven by this flag alone (client 0x140479560).
+  @create_flag_has_interaction_prereq 0x04
 
   # Property enum values (from NexusForever)
   @property_base_health 7
@@ -108,11 +134,15 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   @cmd_set_platform 1
   @cmd_set_position 2
   @cmd_set_velocity 8
+  @cmd_set_velocity_defaults 10
   @cmd_set_move 11
+  @cmd_set_move_defaults 13
   @cmd_set_rotation 14
   @cmd_set_scale 22
   @cmd_set_state 24
+  @cmd_set_state_default 26
   @cmd_set_mode 27
+  @cmd_set_mode_default 29
 
   defstruct guid: 0,
             entity_type: @entity_type_player,
@@ -147,7 +177,11 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
             outfit_info: 0,
             # Position/rotation for commands
             position: {0.0, 0.0, 0.0},
-            rotation: {0.0, 0.0, 0.0}
+            rotation: {0.0, 0.0, 0.0},
+            # Initial movement commands: :explicit (zero velocity/move, state 0,
+            # mode Walk) or :client_defaults (NexusForever's commands for a fresh
+            # entity: the client derives velocity, move, state and mode itself)
+            initial_commands: :explicit
 
   @type stat :: {stat_id :: non_neg_integer(), stat_type :: 0 | 1, value :: number()}
   @type property :: {property_id :: non_neg_integer(), base_value :: float(), value :: float()}
@@ -182,7 +216,8 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
           display_info: non_neg_integer(),
           outfit_info: non_neg_integer(),
           position: {float(), float(), float()},
-          rotation: {float(), float(), float()}
+          rotation: {float(), float(), float()},
+          initial_commands: :explicit | :client_defaults
         }
 
   @impl true
@@ -340,6 +375,13 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
     PacketWriter.write_float32_bits(writer, value / 1.0)
   end
 
+  defp write_stat_value(writer, 2, value) do
+    # Data type - value as uint32, then the data word (unused by spawns)
+    writer
+    |> PacketWriter.write_bits(trunc(value), 32)
+    |> PacketWriter.write_bits(0, 32)
+  end
+
   # Write properties array - each property is {property_id, base_value, value}
   # Both values are floats
   defp write_properties(writer, []), do: writer
@@ -381,8 +423,46 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
     PacketWriter.write_bits(writer, value, 32)
   end
 
-  # Write default movement commands for a stationary entity
-  # This matches NexusForever's MovementManager.GetInitialNetworkEntityCommands()
+  # NexusForever's commands for a fresh, stationary entity
+  # (MovementManager.GetNetworkEntityCommands after each command group's
+  # Initialise): Platform, Position, VelocityDefaults, MoveDefaults, Rotation,
+  # Scale, StateDefault, ModeDefault.
+  #
+  # StateDefault matters: the client then derives the state, including bit 0x100
+  # for Walk mode, and only with that bit does it lower a server-controlled unit
+  # onto the ground (client movement tick 0x1405b5070). Explicit SetState(0)
+  # leaves units floating wherever their position is above the terrain.
+  defp write_default_commands(writer, %{initial_commands: :client_defaults} = packet) do
+    writer
+    |> PacketWriter.write_bits(8, 5)
+    |> write_command(@cmd_set_platform, &PacketWriter.write_bits(&1, 0, 32))
+    |> write_command(@cmd_set_position, fn w ->
+      w
+      |> PacketWriter.write_vector3(packet.position)
+      |> PacketWriter.write_bits(0, 1)
+    end)
+    # Blend = false
+    |> write_command(@cmd_set_velocity_defaults, &PacketWriter.write_bits(&1, 0, 1))
+    |> write_command(@cmd_set_move_defaults, &PacketWriter.write_bits(&1, 0, 1))
+    |> write_command(@cmd_set_rotation, fn w ->
+      w
+      |> PacketWriter.write_vector3(packet.rotation)
+      |> PacketWriter.write_bits(0, 1)
+    end)
+    |> write_command(@cmd_set_scale, fn w ->
+      w
+      |> PacketWriter.write_packed_float(1.0)
+      |> PacketWriter.write_bits(0, 1)
+    end)
+    # Strafe = false
+    |> write_command(@cmd_set_state_default, &PacketWriter.write_bits(&1, 0, 1))
+    # Unused bit
+    |> write_command(@cmd_set_mode_default, &PacketWriter.write_bits(&1, 0, 1))
+  end
+
+  # Explicit zero velocity/move, state 0 and mode Walk (what NexusForever's
+  # GetInitialNetworkEntityCommands sends when a loading entity needs
+  # resynchronisation). Used for players.
   defp write_default_commands(writer, packet) do
     # 8 commands
     writer
@@ -632,16 +712,28 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
         true -> 0
       end
 
+    # Faction2 is sent separately (the client uses Faction1, falling back to
+    # Faction2 when Faction1 doesn't resolve).
+    faction2 =
+      cond do
+        spawn_def[:faction2] && spawn_def[:faction2] > 0 -> spawn_def[:faction2]
+        true -> faction
+      end
+
     # Build stats - creatures need health and level
     health = entity.health || template.max_health || 100
     max_health = entity.max_health || template.max_health || health
     level = entity.level || template.level || 1
 
-    stats = [
-      {@stat_health, @stat_type_integer, health},
-      {@stat_level, @stat_type_integer, level},
-      {@stat_sheathed, @stat_type_integer, 0}
-    ]
+    stats =
+      merge_spawn_stats(
+        [
+          {@stat_health, @stat_type_integer, health},
+          {@stat_level, @stat_type_integer, level},
+          {@stat_sheathed, @stat_type_integer, 0}
+        ],
+        spawn_def[:stat_overrides]
+      )
 
     # Properties - BaseHealth for max health display
     properties = [
@@ -661,19 +753,41 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       entity_type: spawn_entity_type(spawn_def),
       creature_id: creature_id,
       quest_checklist_idx: spawn_def[:quest_checklist_idx] || 0,
-      create_flags: 0,
+      create_flags: creature_create_flags(spawn_def),
       stats: stats,
       properties: properties,
       time: BezgelorCore.EntityClock.now(),
       visible_items: [],
       faction1: faction,
-      faction2: faction,
+      faction2: faction2,
       display_info: display_info,
       outfit_info: outfit_info,
       position: {pos_x, pos_y, pos_z},
-      rotation: rotation
+      rotation: rotation,
+      initial_commands: :client_defaults
     }
   end
+
+  # NexusForever NonPlayerEntity sets HasInteractionPrereq for vendors.
+  defp creature_create_flags(spawn_def) do
+    if spawn_def[:vendor], do: @create_flag_has_interaction_prereq, else: 0
+  end
+
+  # Per-spawn stats captured by NexusForever (entity_stats), e.g. the level a
+  # creature was seen at, sheathed weapons, StandState (sitting, lying down).
+  # They replace our computed values; Health and Shield are ours.
+  defp merge_spawn_stats(stats, overrides) when is_list(overrides) do
+    spawn_stats =
+      for %{stat_id: id, value: value} <- overrides,
+          type = Map.get(@spawn_stat_types, id),
+          type != nil,
+          do: {id, type, value}
+
+    ids = MapSet.new(spawn_stats, &elem(&1, 0))
+    Enum.reject(stats, fn {id, _, _} -> MapSet.member?(ids, id) end) ++ spawn_stats
+  end
+
+  defp merge_spawn_stats(stats, _overrides), do: stats
 
   defp spawn_entity_type(spawn_def) do
     case spawn_def[:entity_type] do
