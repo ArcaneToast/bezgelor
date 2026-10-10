@@ -7,21 +7,15 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityDestroy do
   Sent to remove an entity from the world. Used when entities
   leave visibility range, die, or disconnect.
 
-  ## Wire Format
+  ## Wire Format (NexusForever ServerEntityDestroy, opcode 0x0355)
 
   ```
-  guid   : uint64 - Entity GUID to remove
-  reason : uint32 - Removal reason code
+  guid     : uint32 - unit id to remove
+  unknown0 : 1 bit
   ```
 
-  ## Reason Codes
-
-  | Code | Name | Description |
-  |------|------|-------------|
-  | 0 | Out of range | Entity left visibility range |
-  | 1 | Death | Entity died |
-  | 2 | Disconnect | Player disconnected |
-  | 3 | Teleport | Entity teleported away |
+  `reason` (:out_of_range | :death | :disconnect | :teleport) is kept for
+  server-side callers but is not sent.
   """
 
   @behaviour BezgelorProtocol.Packet.Writable
@@ -52,12 +46,12 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityDestroy do
   @impl true
   @spec write(t(), PacketWriter.t()) :: {:ok, PacketWriter.t()}
   def write(%__MODULE__{} = packet, writer) do
-    reason_code = reason_to_code(packet.reason)
-
+    # NexusForever ServerEntityDestroy: Guid uint32, Unknown0 bool. `reason` is
+    # server-side bookkeeping only; it is not part of the wire format.
     writer =
       writer
-      |> PacketWriter.write_uint64(packet.guid)
-      |> PacketWriter.write_uint32(reason_code)
+      |> PacketWriter.write_uint32(packet.guid)
+      |> PacketWriter.write_bits(0, 1)
 
     {:ok, writer}
   end

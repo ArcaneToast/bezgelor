@@ -1117,7 +1117,6 @@ defmodule BezgelorWorld.CreatureManager do
   defp broadcast_creature_movement(creature_guid, path, speed, world_id) when length(path) > 1 do
     alias BezgelorProtocol.Packets.World.ServerEntityCommand
     alias BezgelorProtocol.PacketWriter
-    alias BezgelorWorld.Zone.Instance, as: ZoneInstance
 
     # Build movement commands using map format
     # Set move state (0x02 = Move flag per NexusForever StateFlags)
@@ -1154,12 +1153,16 @@ defmodule BezgelorWorld.CreatureManager do
     {:ok, writer} = ServerEntityCommand.write(packet, writer)
     packet_data = PacketWriter.to_binary(writer)
 
-    # Broadcast to players in the same zone (instance_id = 1 for now)
-    # Zone.Instance.broadcast routes via WorldManager's zone_index
-    ZoneInstance.broadcast({world_id, 1}, {:server_entity_command, packet_data})
+    # Only players who were sent this creature know its unit id; anyone else would
+    # report "Unhandled network message" (see BezgelorWorld.CreatureViewers).
+    viewers = BezgelorWorld.CreatureViewers.viewers(creature_guid)
+
+    Enum.each(viewers, fn pid ->
+      BezgelorProtocol.Connection.send_packet(pid, :server_entity_command, packet_data)
+    end)
 
     Logger.debug(
-      "Broadcast movement for creature #{creature_guid} in zone #{world_id}, path length: #{length(path)}"
+      "Movement for creature #{creature_guid} (world #{world_id}) to #{length(viewers)} viewers, path length: #{length(path)}"
     )
   end
 

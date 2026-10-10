@@ -112,6 +112,9 @@ defmodule BezgelorWorld.Application do
     children = base_children ++ server_children
     opts = [strategy: :one_for_one, name: BezgelorWorld.Supervisor]
 
+    # Created here (application master owns it) so it outlives any single worker.
+    BezgelorWorld.CreatureViewers.init_table()
+
     result = Supervisor.start_link(children, opts)
 
     # Initialize zones after supervisor is running

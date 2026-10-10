@@ -67,7 +67,13 @@ defmodule BezgelorProtocol.Handler.EntityCommandHandler do
         end
 
         broadcast_movement(packet, payload, state)
-        {:ok, apply_position(packet, state)}
+
+        state =
+          packet
+          |> apply_position(state)
+          |> BezgelorProtocol.CreatureView.maybe_sync()
+
+        {:ok, state}
 
       {:error, reason} ->
         Logger.warning("[EntityCommand] Failed to parse: #{inspect(reason)}")
