@@ -52,3 +52,18 @@ consistent with the byte-alignment bug fixed in `89bd040`.
   when no `Malformed Packet`, `Unknown Message` or `without wrapper` lines remain.
 - Map the crash call-stack offsets (e.g. `WildStar64+0x150cc`, the error reporter) with Ghidra (plan P5).
 - Find what "reason 4" means in the spell-creation error.
+
+## Session 2026-10-09 (after opcode table + bit-continuous reader/writer)
+
+Verified in the real client: login, character select, world entry, movement and jumping, appearance, portrait,
+map boundaries. Five non-fatal client error reports:
+
+| Message | Error | When | Likely cause |
+|---|---|---|---|
+| ServerPremiumRewards 0x092C | Unhandled | char select | Sent before the client's in-game handler is active (handled at `0x1403ed64c` in the game switch) |
+| ServerStoreCategories 0x0988 | unPack failure | char select | Wrong layout. The surrounding ServerRealmEncrypted (0x03DC) is then reported invalid. |
+| ServerStoreOffers 0x098B | Unhandled | char select | State/timing |
+| ServerQuestInit 0x035F | unPack failure | world entry | Layout still wrong after the alignment fix |
+| ServerEntityCommand 0x0638 | Unhandled | in world | Movement for a unit ID the client doesn't know. Matches the observed single creature snapping between two spawn points (unit ID mismatch, review H4). |
+
+Gone since December: malformed ServerCharacterList/Create/ItemAdd, unknown 0x0593/0x0620, and most entity-command spam.
