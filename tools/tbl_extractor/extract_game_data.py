@@ -320,6 +320,14 @@ def transform_spell(record: dict) -> dict:
         'spell_channel_flags': record.get('spellChannelFlags', 0),
         'ability_charge_count': record.get('abilityChargeCount', 0),
         'ability_recharge_time': record.get('abilityRechargeTime', 0),
+        # Caster vital requirements: Vital id, value and comparison (eval)
+        'caster_innate_requirements': [
+            [record.get(f'casterInnateRequirement{i}', 0),
+             record.get(f'casterInnateRequirementValue{i}', 0),
+             record.get(f'casterInnateRequirementEval{i}', 0)]
+            for i in (0, 1)
+            if record.get(f'casterInnateRequirement{i}', 0)
+        ],
     }
 
 

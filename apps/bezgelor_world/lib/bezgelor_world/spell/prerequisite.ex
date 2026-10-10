@@ -15,17 +15,31 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       its proxies cast Relentless Strikes if 221 holds for it, else Menacing Strike,
       else a plain strike. Every Warrior knows Relentless Strikes from level 1, so
       a "known" check (that's type 214) would make the other two unreachable.
+    * 73 Vital - the unit's Vital `objectId` compared with `value` (Rampage:
+      Kinetic Energy >= 250). NexusForever has the check but disabled until it
+      has vitals; this enables it (`BezgelorWorld.Spell.Vital`).
+    * 15 UnderSpell - the unit is under (has an active) Spell4 `value`.
+      NexusForever doesn't handle it. Units have no auras yet, so it's never
+      Equal and always NotEqual: Relentless Strikes' Kinetic Energy grant is
+      gated on "not under 42908".
   """
 
   alias BezgelorData.Store
+  alias BezgelorWorld.Spell.Vital
 
   require Logger
 
+  @type_under_spell 15
+  @type_vital 73
   @type_spell_base_id 214
   @type_action_set_spell_base 221
 
   @equal 1
   @not_equal 2
+  @greater_or_equal 3
+  @greater 4
+  @less_or_equal 5
+  @less 6
 
   @eval_and 0
   @eval_or 1
@@ -62,6 +76,12 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   defp condition_met?({@type_action_set_spell_base, comparison, object_id, _value}, unit),
     do: compare_membership(comparison, object_id, Map.get(unit, :action_set, []))
 
+  defp condition_met?({@type_vital, comparison, vital, value}, unit),
+    do: compare_value(comparison, Vital.value(unit, vital), value)
+
+  defp condition_met?({@type_under_spell, comparison, _object_id, spell4_id}, unit),
+    do: compare_membership(comparison, spell4_id, Map.get(unit, :auras, []))
+
   defp condition_met?({type, _comparison, _object_id, _value}, _unit) do
     Logger.debug("Unhandled prerequisite type #{type}")
     false
@@ -70,4 +90,12 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   defp compare_membership(@equal, object_id, set), do: object_id in set
   defp compare_membership(@not_equal, object_id, set), do: object_id not in set
   defp compare_membership(_comparison, _object_id, _set), do: false
+
+  defp compare_value(@equal, actual, value), do: actual == value
+  defp compare_value(@not_equal, actual, value), do: actual != value
+  defp compare_value(@greater_or_equal, actual, value), do: actual >= value
+  defp compare_value(@greater, actual, value), do: actual > value
+  defp compare_value(@less_or_equal, actual, value), do: actual <= value
+  defp compare_value(@less, actual, value), do: actual < value
+  defp compare_value(_comparison, _actual, _value), do: false
 end

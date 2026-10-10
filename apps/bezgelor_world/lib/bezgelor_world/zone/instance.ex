@@ -40,9 +40,15 @@ defmodule BezgelorWorld.Zone.Instance do
 
   alias BezgelorCore.{Entity, SpatialGrid}
   alias BezgelorProtocol.{AbilityPackets, Connection, PacketWriter}
-  alias BezgelorProtocol.Packets.World.{ServerEntityCreate, ServerEntityDestroy}
+
+  alias BezgelorProtocol.Packets.World.{
+    ServerEntityCreate,
+    ServerEntityDestroy,
+    ServerEntityStatUpdateFloat
+  }
+
   alias BezgelorWorld.{CreatureManager, HarvestNodeManager}
-  alias BezgelorWorld.Spell.{Caster, DefaultAttack, PlayerProperties, Unit}
+  alias BezgelorWorld.Spell.{Caster, DefaultAttack, PlayerProperties, Unit, Vital}
 
   require Logger
 
@@ -65,6 +71,7 @@ defmodule BezgelorWorld.Zone.Instance do
           monitor: reference(),
           character: map(),
           properties: map(),
+          vitals: %{non_neg_integer() => float()},
           caster: Caster.t()
         }
 
@@ -458,7 +465,7 @@ defmodule BezgelorWorld.Zone.Instance do
     now = System.monotonic_time(:millisecond)
 
     {:noreply,
-     update_caster(state, guid, fn caster, entity -> traced_cast(caster, request, entity, now) end)}
+     update_caster(state, guid, fn caster, unit -> traced_cast(caster, request, unit, now) end)}
   end
 
   @impl true
@@ -466,14 +473,14 @@ defmodule BezgelorWorld.Zone.Instance do
     now = System.monotonic_time(:millisecond)
 
     {:noreply,
-     update_caster(state, guid, fn caster, entity, info ->
+     update_caster(state, guid, fn caster, unit, info ->
        case info.default_attack do
          nil ->
            {caster, []}
 
          spell4_id ->
            request = %{spell4_id: spell4_id, target_id: info.target || 0}
-           traced_cast(caster, request, entity, now)
+           traced_cast(caster, request, unit, now)
        end
      end)}
   end
@@ -543,6 +550,9 @@ defmodule BezgelorWorld.Zone.Instance do
         action_set: character |> AbilityPackets.default_action_set() |> Map.values()
       },
       target: nil,
+      # Class resources (Kinetic Energy, ...), from 0 on each entry; the client
+      # starts at 0 too.
+      vitals: %{},
       caster: Caster.new()
     }
 
@@ -713,7 +723,7 @@ defmodule BezgelorWorld.Zone.Instance do
     now = System.monotonic_time(:millisecond)
 
     {:noreply,
-     update_caster(state, guid, fn caster, entity -> Caster.cast_queued(caster, entity, now) end)}
+     update_caster(state, guid, fn caster, unit -> Caster.cast_queued(caster, unit, now) end)}
   end
 
   # A threshold spell's window may have expired.
@@ -731,14 +741,8 @@ defmodule BezgelorWorld.Zone.Instance do
     now = System.monotonic_time(:millisecond)
 
     {:noreply,
-     update_caster(state, guid, fn caster, entity, info ->
-       Caster.execute(
-         caster,
-         cast_id,
-         Unit.from_player(entity, info.character, info.properties, info.spells),
-         now,
-         spell_world(state)
-       )
+     update_caster(state, guid, fn caster, unit ->
+       Caster.execute(caster, cast_id, unit, now, spell_world(state))
      end)}
   end
 
@@ -826,19 +830,53 @@ defmodule BezgelorWorld.Zone.Instance do
       :error
   end
 
-  # Run a Caster function for a player and perform the resulting actions.
+  # Run a Caster function for a player (given its caster, and optionally its
+  # spell unit and player info) and perform the resulting actions.
   defp update_caster(state, guid, fun) do
     with %{caster: caster} = info <- Map.get(state.player_info, guid),
          %Entity{} = entity <- Map.get(state.entities, guid) do
       {caster, actions} =
         case Function.info(fun, :arity) do
           {:arity, 1} -> fun.(caster)
-          {:arity, 2} -> fun.(caster, entity)
-          {:arity, 3} -> fun.(caster, entity, info)
+          {:arity, 2} -> fun.(caster, player_unit(entity, info))
+          {:arity, 3} -> fun.(caster, player_unit(entity, info), info)
         end
 
+      {vital_actions, actions} = Enum.split_with(actions, &match?({:modify_vital, _, _, _}, &1))
       Enum.each(actions, &perform_spell_action(state, guid, info, &1))
-      %{state | player_info: Map.put(state.player_info, guid, %{info | caster: caster})}
+      state = %{state | player_info: Map.put(state.player_info, guid, %{info | caster: caster})}
+
+      Enum.reduce(vital_actions, state, fn {:modify_vital, target, vital, delta}, state ->
+        modify_vital(state, target, vital, delta)
+      end)
+    else
+      _ -> state
+    end
+  end
+
+  defp player_unit(entity, info),
+    do: Unit.from_player(entity, info.character, info.properties, info.spells, info.vitals)
+
+  # A VitalModifier on a player: store the new value and tell everyone (the
+  # client shows a Warrior's Kinetic Energy from Stat Resource1). Creatures have
+  # no class resources.
+  defp modify_vital(state, guid, vital, delta) do
+    with %{vitals: vitals, properties: properties} = info <- Map.get(state.player_info, guid),
+         {:changed, vitals, stat, value} <- Vital.modify(vitals, properties, vital, delta) do
+      {:ok, writer} =
+        ServerEntityStatUpdateFloat.write(
+          %ServerEntityStatUpdateFloat{unit_id: guid, stat: stat, value: value},
+          PacketWriter.new()
+        )
+
+      send_to_players(
+        state,
+        :server_entity_stat_update_float,
+        PacketWriter.to_binary(writer),
+        nil
+      )
+
+      put_in(state.player_info[guid], %{info | vitals: vitals})
     else
       _ -> state
     end
@@ -904,13 +942,8 @@ defmodule BezgelorWorld.Zone.Instance do
       end,
       unit: fn guid ->
         case Map.get(state.player_info, guid) do
-          %{character: character} = info ->
-            Unit.from_player(
-              Map.fetch!(state.entities, guid),
-              character,
-              info.properties,
-              info.spells
-            )
+          %{character: _} = info ->
+            player_unit(Map.fetch!(state.entities, guid), info)
 
           nil ->
             creature_query(nil, fn ->

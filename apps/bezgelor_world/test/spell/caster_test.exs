@@ -104,6 +104,7 @@ defmodule BezgelorWorld.Spell.CasterTest do
 
   test "a queued cast still blocked when woken is queued again" do
     {caster, _} = Caster.cast(Caster.new(), %{spell4_base_id: @relentless_strikes}, @unit, 0)
+
     {caster, [{:schedule_queued, 250}]} =
       Caster.cast(caster, %{spell4_base_id: @relentless_strikes}, @unit, 500)
 

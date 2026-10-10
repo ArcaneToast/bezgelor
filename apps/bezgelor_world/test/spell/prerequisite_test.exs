@@ -35,14 +35,31 @@ defmodule BezgelorWorld.Spell.PrerequisiteTest do
     refute Prerequisite.met?(23083, %{abilities: [@relentless], action_set: []})
   end
 
+  test "type 73 compares a vital: Rampage's 19411 is Kinetic Energy >= 250 OR under 42908" do
+    refute Prerequisite.met?(19411, %{vitals: %{}, auras: []})
+    refute Prerequisite.met?(19411, %{vitals: %{6 => 249.0}, auras: []})
+    assert Prerequisite.met?(19411, %{vitals: %{6 => 250.0}, auras: []})
+    # The OR's other branch (type 15).
+    assert Prerequisite.met?(19411, %{vitals: %{}, auras: [42908]})
+  end
+
+  test "type 15 is the spells a unit is under (none tracked yet)" do
+    # Relentless Strikes' Kinetic Energy grant: not under 42908.
+    assert Prerequisite.met?(24581, %{auras: []})
+    refute Prerequisite.met?(24581, %{auras: [42908]})
+    # Under 42908.
+    refute Prerequisite.met?(19750, %{})
+    assert Prerequisite.met?(19750, %{auras: [42908]})
+  end
+
   test "unknown prerequisites and unhandled types fail, as in NexusForever" do
     refute Prerequisite.met?(999_999_999, %{action_set: []})
 
-    # Find an entry using only unhandled types (e.g. UnderSpell, 15).
+    # Find an entry using only an unhandled type (e.g. Level, 2).
     {:ok, entry} =
       BezgelorData.Store.list(:prerequisites)
       |> Enum.find(
-        &(&1.prerequisiteTypeId0 == 15 and &1.prerequisiteTypeId1 == 0 and
+        &(&1.prerequisiteTypeId0 == 2 and &1.prerequisiteTypeId1 == 0 and
             Map.get(&1, :flags, 0) == 0)
       )
       |> then(&{:ok, &1})

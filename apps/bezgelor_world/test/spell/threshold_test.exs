@@ -12,12 +12,19 @@ defmodule BezgelorWorld.Spell.ThresholdTest do
 
   @relentless_base 18309
   @rampage_base 37968
-  @unit %{guid: 0x2000_0001, position: {1.0, 2.0, 3.0}, rotation: {1.5, 0.0, 0.0}}
+  # Enough Kinetic Energy (Vital 6) for Rampage, which needs 250.
+  @unit %{
+    guid: 0x2000_0001,
+    position: {1.0, 2.0, 3.0},
+    rotation: {1.5, 0.0, 0.0},
+    vitals: %{6 => 1000.0}
+  }
 
   defp press(caster, base, now) do
     {caster, actions} = Caster.cast(caster, %{spell4_base_id: base}, @unit, now)
 
-    for {_, opcode, payload} <- actions, is_binary(payload),
+    for {_, opcode, payload} <- actions,
+        is_binary(payload),
         do: assert({^opcode, :ok} = {opcode, ClientOracle.accepts?(opcode, payload)})
 
     # Run the cast (instant) so it's no longer pending.
@@ -33,8 +40,10 @@ defmodule BezgelorWorld.Spell.ThresholdTest do
   defp ops(actions), do: for(a <- actions, do: elem(a, 1))
 
   # Press and report which spell4 the press cast (from its pending entry).
-  defp cast_spell(caster, base, now) do
-    {caster, actions} = Caster.cast(caster, %{spell4_base_id: base}, @unit, now)
+  defp cast_spell(caster, base, now), do: cast_spell_as(caster, base, now, @unit)
+
+  defp cast_spell_as(caster, base, now, unit) do
+    {caster, actions} = Caster.cast(caster, %{spell4_base_id: base}, unit, now)
     spell = for({:schedule, 0, id} <- actions, do: caster.pending[id].spell4.id) |> List.first()
     {caster, actions, spell}
   end
@@ -52,8 +61,12 @@ defmodule BezgelorWorld.Spell.ThresholdTest do
 
     {c, a, spell} = cast_spell(c, @relentless_base, 1600)
     assert spell == 32080
+
     assert [:server_spell_threshold_update, :server_spell_threshold_clear] =
-             Enum.filter(ops(a), &(&1 in [:server_spell_threshold_update, :server_spell_threshold_clear]))
+             Enum.filter(
+               ops(a),
+               &(&1 in [:server_spell_threshold_update, :server_spell_threshold_clear])
+             )
 
     {_c, a, spell} = cast_spell(c, @relentless_base, 2400)
     assert spell == 32078
@@ -84,6 +97,32 @@ defmodule BezgelorWorld.Spell.ThresholdTest do
 
     {_c, a} = Caster.cast(c, %{spell4_base_id: @rampage_base}, @unit, 5_000)
     assert [:server_spell_cast_result] = ops(a)
+  end
+
+  test "Rampage needs 250 Kinetic Energy to start, not to continue" do
+    poor = %{@unit | vitals: %{6 => 249.0}}
+
+    {_c, a} =
+      Caster.cast(Caster.new(), %{spell4_base_id: @rampage_base, client_cast_id: 3}, poor, 0)
+
+    # CastResult CasterVitalCostResource1 (0x33), and nothing started.
+    assert [{:to_caster, :server_spell_cast_result, payload}] = a
+    assert :ok = ClientOracle.accepts?(:server_spell_cast_result, payload)
+
+    assert payload ==
+             ClientOracle.encode(
+               BezgelorProtocol.Packets.World.ServerSpellCastResult,
+               %BezgelorProtocol.Packets.World.ServerSpellCastResult{
+                 client_spell_cast_unique_id: 3,
+                 spell4_id: 58524,
+                 cast_result: 0x33
+               }
+             )
+
+    # Opened with enough, the follow-ups don't need it.
+    {c, _a} = press(Caster.new(), @rampage_base, 0)
+    {_c, _a, spell} = cast_spell_as(c, @rampage_base, 600, poor)
+    assert spell == 66987
   end
 
   test "all threshold packets parse in the client" do

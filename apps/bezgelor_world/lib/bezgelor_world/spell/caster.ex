@@ -50,7 +50,7 @@ defmodule BezgelorWorld.Spell.Caster do
   alias BezgelorData.Store
   alias BezgelorProtocol.PacketWriter
   alias BezgelorWorld.Faction
-  alias BezgelorWorld.Spell.{DamageCalculator, Prerequisite, Unit}
+  alias BezgelorWorld.Spell.{DamageCalculator, Prerequisite, Unit, Vital}
 
   alias BezgelorProtocol.Packets.World.{
     ServerCombatLog,
@@ -77,6 +77,7 @@ defmodule BezgelorWorld.Spell.Caster do
   @target_telegraph 0x04
 
   # SpellEffectType
+  @effect_vital_modifier 0x01
   @effect_damage 0x08
   @effect_proxy 0x1A
 
@@ -118,6 +119,7 @@ defmodule BezgelorWorld.Spell.Caster do
           | {:to_all, atom(), binary()}
           | {:schedule, non_neg_integer(), pos_integer()}
           | {:damage, non_neg_integer(), non_neg_integer()}
+          | {:modify_vital, non_neg_integer(), non_neg_integer(), integer()}
           | {:schedule_queued, non_neg_integer()}
           | {:schedule_threshold, non_neg_integer(), non_neg_integer()}
 
@@ -160,7 +162,7 @@ defmodule BezgelorWorld.Spell.Caster do
 
     with {:ok, spell4} <- fetch_spell4(request, tier),
          {:ok, spell4, cast_request, threshold} <- threshold_step(caster, spell4, request, now),
-         :ok <- check_cast(caster, spell4, cast_request, now) do
+         :ok <- check_cast(caster, spell4, cast_request, unit, now) do
       cast_id = caster.next_cast_id
       {caster, actions} = start(caster, spell4, cast_request, unit, now)
       {caster, threshold_actions} = advance_threshold(caster, threshold, cast_id, now)
@@ -184,8 +186,11 @@ defmodule BezgelorWorld.Spell.Caster do
   @spec threshold_expired(t(), non_neg_integer(), integer()) :: {t(), [action()]}
   def threshold_expired(%__MODULE__{} = caster, spell4_id, now) do
     case Map.get(caster.thresholds, spell4_id) do
-      %{expires_at: expires_at} = open when expires_at <= now -> close_threshold(caster, open, now)
-      _ -> {caster, []}
+      %{expires_at: expires_at} = open when expires_at <= now ->
+        close_threshold(caster, open, now)
+
+      _ ->
+        {caster, []}
     end
   end
 
@@ -342,12 +347,15 @@ defmodule BezgelorWorld.Spell.Caster do
 
         {targets, effect_actions, proxies} = execute_effects(spell4, unit, targets, world)
 
-        # Proxy effects on the caster: it casts the proxied spell, which runs
-        # through the same loop (not user-initiated, parented to this spell).
+        # Proxy effects: the caster casts the proxied spell (at the target the
+        # proxy hit, if not itself), which runs through the same loop (not
+        # user-initiated, parented to this spell).
         {caster, proxy_actions} =
           Enum.reduce(proxies, {caster, []}, fn proxied, {caster, acc} ->
             request =
-              Map.merge(proxied, %{
+              proxied
+              |> Map.delete(:proxy_effect_id)
+              |> Map.merge(%{
                 user_initiated: false,
                 parent_spell4_id: spell4.id,
                 root_spell4_id: root_spell4_id(cast, spell4)
@@ -406,24 +414,32 @@ defmodule BezgelorWorld.Spell.Caster do
   @spec casting?(t()) :: boolean()
   def casting?(%__MODULE__{pending: pending}), do: map_size(pending) > 0
 
-  # NexusForever Spell.CheckCast (cooldown and global cooldown parts).
-  defp check_cast(caster, spell4, request, now) do
-    cond do
-      active?(Map.get(caster.cooldowns, spell4.id), now) ->
-        {:error, @cast_result_spell_cooldown, spell4.id}
+  # NexusForever Spell.CheckCast (cooldown and global cooldown parts), plus the
+  # caster's vital requirements (Spell4 casterInnateRequirement, which
+  # NexusForever doesn't check). Vitals come before the global cooldown so a
+  # cast that can't be afforded isn't queued.
+  defp check_cast(caster, spell4, request, unit, now) do
+    requirements = Map.get(spell4, :caster_innate_requirements, [])
 
-      # "this isn't entirely correct, research GlobalCooldownEnum" (NexusForever):
-      # only spells with enum 0 are blocked by the global cooldown. Unlike
-      # NexusForever, casts proxied by another spell aren't: the global cooldown
-      # belongs to the cast the player started (the Warrior auto-attack, which
-      # starts one, proxies Relentless Strikes, which is blocked by one).
-      user_initiated?(request) and spell4.global_cooldown_enum == 0 and
-          active?(caster.global_cooldown_until, now) ->
-        {:error, @cast_result_spell_global_cooldown, spell4.id}
-
-      true ->
-        :ok
+    with false <- active?(Map.get(caster.cooldowns, spell4.id), now),
+         :ok <- Vital.check_requirements(unit, requirements) do
+      check_global_cooldown(caster, spell4, request, now)
+    else
+      true -> {:error, @cast_result_spell_cooldown, spell4.id}
+      {:error, vital} -> {:error, Vital.cast_result(vital), spell4.id}
     end
+  end
+
+  # "this isn't entirely correct, research GlobalCooldownEnum" (NexusForever):
+  # only spells with enum 0 are blocked by the global cooldown. Unlike
+  # NexusForever, casts proxied by another spell aren't: the global cooldown
+  # belongs to the cast the player started (the Warrior auto-attack, which
+  # starts one, proxies Relentless Strikes, which is blocked by one).
+  defp check_global_cooldown(caster, spell4, request, now) do
+    if user_initiated?(request) and spell4.global_cooldown_enum == 0 and
+         active?(caster.global_cooldown_until, now),
+       do: {:error, @cast_result_spell_global_cooldown, spell4.id},
+       else: :ok
   end
 
   defp start(caster, spell4, request, unit, now) do
@@ -529,7 +545,7 @@ defmodule BezgelorWorld.Spell.Caster do
 
       # Effects gated on the caster (e.g. the Warrior auto-attack's proxies)
       # only run when it meets their prerequisite.
-      if type in [@effect_damage, @effect_proxy] and
+      if type in [@effect_vital_modifier, @effect_damage, @effect_proxy] and
            Prerequisite.met?(Map.get(effect, :prerequisiteIdCasterApply, 0), caster_unit) do
         effect_id = next_effect_id(world)
 
@@ -560,17 +576,58 @@ defmodule BezgelorWorld.Spell.Caster do
     end)
   end
 
+  # A proxy makes the caster cast another spell (NexusForever has the *target*
+  # cast it; the tables disagree: spells proxied from telegraph targets put
+  # their effects on the primary target or the caster, as Relentless Strikes'
+  # hit does with its Kinetic Energy grant, Vital on the caster). On a target
+  # other than the caster, that target is the proxied cast's primary target.
+  #
+  # dataBits04 caps the proxied casts per execution (1, or 0xFFFFFFFF for one
+  # per target) and dataBits06 is a caster prerequisite (all 470 non-zero
+  # values are Prerequisite ids).
   defp apply_effect(@effect_proxy, effect, effect_id, t, index, _spell4, caster_unit, _opts, acc) do
     {targets, actions, proxies} = acc
     info = %{entry: effect, effect_unique_id: effect_id, proxy: true}
     targets = List.replace_at(targets, index, %{t | effects: t.effects ++ [info]})
 
+    fired = Enum.count(proxies, &(&1.proxy_effect_id == effect_id))
+
     proxies =
-      if t.unit.guid == caster_unit.guid,
-        do: proxies ++ [proxied_spell(effect)],
-        else: proxies
+      if fired < proxy_limit(effect) and
+           Prerequisite.met?(Map.get(effect, :dataBits06, 0), caster_unit) do
+        target = if t.unit.guid == caster_unit.guid, do: %{}, else: %{target_id: t.unit.guid}
+
+        proxies ++
+          [effect |> proxied_spell() |> Map.merge(target) |> Map.put(:proxy_effect_id, effect_id)]
+      else
+        proxies
+      end
 
     {targets, actions, proxies}
+  end
+
+  # VitalModifier: change the target's Vital dataBits00 by dataBits01 (signed).
+  # The zone applies it (players only) and tells the client the new value.
+  defp apply_effect(
+         @effect_vital_modifier,
+         effect,
+         effect_id,
+         t,
+         index,
+         _spell4,
+         _caster,
+         _opts,
+         acc
+       ) do
+    {targets, actions, proxies} = acc
+    info = %{entry: effect, effect_unique_id: effect_id}
+    targets = List.replace_at(targets, index, %{t | effects: t.effects ++ [info]})
+
+    action =
+      {:modify_vital, t.unit.guid, Map.get(effect, :dataBits00, 0),
+       Vital.signed(Map.get(effect, :dataBits01, 0))}
+
+    {targets, actions ++ [action], proxies}
   end
 
   defp apply_effect(@effect_damage, effect, effect_id, t, index, spell4, caster_unit, opts, acc) do
@@ -593,6 +650,13 @@ defmodule BezgelorWorld.Spell.Caster do
   # dataBits00 is the Spell4 to cast, or with dataBits08 = 1 a Spell4Base cast at
   # the caster's tier (the Warrior auto-attack proxies Relentless Strikes, base
   # 18309, this way; read as a Spell4 id, 18309 is an unrelated Brawler stun).
+  defp proxy_limit(effect) do
+    case Map.get(effect, :dataBits04, 0) do
+      n when is_integer(n) and n > 0 and n < 0xFFFF_FFFF -> n
+      _ -> :infinity
+    end
+  end
+
   defp proxied_spell(effect) do
     case Map.get(effect, :dataBits08, 0) do
       1 -> %{spell4_base_id: Map.get(effect, :dataBits00, 0), tier: 1}

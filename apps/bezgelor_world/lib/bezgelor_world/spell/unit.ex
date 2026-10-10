@@ -5,10 +5,12 @@ defmodule BezgelorWorld.Spell.Unit do
 
       %{guid, type: :player | :creature, entity_type, position, rotation, hit_radius,
         faction, level, health, max_health, shield, max_shield, properties, alive?,
-        abilities, action_set}
+        abilities, action_set, vitals, auras}
 
   `abilities` (known) and `action_set` (Limited Action Set) are Spell4Base ids,
   for prerequisites (`BezgelorWorld.Spell.Prerequisite`); empty for creatures.
+  `vitals` are class resources (`BezgelorWorld.Spell.Vital`), `auras` the
+  Spell4 ids the unit is under (none are tracked yet).
 
   `entity_type` is NexusForever's EntityType (0 NonPlayer, 20 Player, ...).
   """
@@ -27,10 +29,11 @@ defmodule BezgelorWorld.Spell.Unit do
   A player's unit from its zone entity and character record. `properties`
   defaults to the base properties for the character's class and level (the
   zone passes `PlayerProperties.for_character/1`, which adds equipment).
-  `spells` may give the player's `:abilities` and `:action_set`.
+  `spells` may give the player's `:abilities` and `:action_set`, `vitals` its
+  class resources.
   """
-  @spec from_player(map(), map() | nil, map() | nil, map()) :: map()
-  def from_player(entity, character, properties \\ nil, spells \\ %{}) do
+  @spec from_player(map(), map() | nil, map() | nil, map(), map()) :: map()
+  def from_player(entity, character, properties \\ nil, spells \\ %{}, vitals \\ %{}) do
     character = character || %{}
     level = entity.level || Map.get(character, :level) || 1
 
@@ -54,7 +57,9 @@ defmodule BezgelorWorld.Spell.Unit do
       properties: properties,
       alive?: (entity.health || 0) > 0,
       abilities: Map.get(spells, :abilities, []),
-      action_set: Map.get(spells, :action_set, [])
+      action_set: Map.get(spells, :action_set, []),
+      vitals: vitals,
+      auras: []
     }
   end
 
@@ -81,7 +86,9 @@ defmodule BezgelorWorld.Spell.Unit do
       properties: creature_properties(entity),
       alive?: (entity.health || 0) > 0 and not (ai && ai.state == :dead),
       abilities: [],
-      action_set: []
+      action_set: [],
+      vitals: %{},
+      auras: []
     }
   end
 

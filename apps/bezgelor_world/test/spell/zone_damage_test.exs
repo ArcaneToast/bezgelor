@@ -147,6 +147,77 @@ defmodule BezgelorWorld.Spell.ZoneDamageTest do
     refute_received {:sent, :server_spell_cast_result}
   end
 
+  # Relentless Strikes' hit proxies 53865 at the creature it hit; 53865's
+  # VitalModifier on its caster builds 180 Kinetic Energy, which the client is
+  # told (Stat Resource1). Rampage needs 250: refused before, castable after two.
+  test "Relentless Strikes builds Kinetic Energy, which Rampage needs", %{zone: zone, world_id: w} do
+    test = self()
+
+    conn =
+      spawn_link(fn ->
+        loop = fn loop ->
+          receive do
+            {:"$gen_cast", {:send_packet, opcode, data}} -> send(test, {:sent, opcode, data})
+          end
+
+          loop.(loop)
+        end
+
+        loop.(loop)
+      end)
+
+    guid = hostile_creature(w, 100_000)
+    enter(zone, conn)
+    player = EntityId.player(77)
+
+    rampage = fn n ->
+      Instance.cast_spell(zone, player, %{spell4_base_id: 37968, client_cast_id: n})
+    end
+
+    relentless = fn n ->
+      Instance.cast_spell(zone, player, %{spell4_base_id: 18309, client_cast_id: n})
+    end
+
+    kinetic_energy = fn value ->
+      BezgelorProtocol.ClientOracle.encode(
+        BezgelorProtocol.Packets.World.ServerEntityStatUpdateFloat,
+        %BezgelorProtocol.Packets.World.ServerEntityStatUpdateFloat{
+          unit_id: player,
+          stat: 3,
+          value: value
+        }
+      )
+    end
+
+    rampage.(1)
+    assert_receive {:sent, :server_spell_cast_result, _}
+
+    relentless.(2)
+    first = kinetic_energy.(180.0)
+    assert_receive {:sent, :server_entity_stat_update_float, ^first}, 1_000
+
+    # The second press is Relentless Strikes 2 (after the 750 ms global cooldown).
+    relentless.(3)
+    second = kinetic_energy.(360.0)
+    assert_receive {:sent, :server_entity_stat_update_float, ^second}, 2_000
+
+    Process.sleep(800)
+
+    flush = fn flush ->
+      receive do
+        {:sent, _, _} -> flush.(flush)
+      after
+        0 -> :ok
+      end
+    end
+
+    flush.(flush)
+    rampage.(4)
+    assert_receive {:sent, :server_spell_start, _}, 1_000
+    refute_received {:sent, :server_spell_cast_result, _}
+    assert CreatureManager.get_creature(guid).entity.health < 100_000
+  end
+
   test "a killing blow kills the creature", %{zone: zone, world_id: w} do
     conn = fake_connection()
     guid = hostile_creature(w, 5)

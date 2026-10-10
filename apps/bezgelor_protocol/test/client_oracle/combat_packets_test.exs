@@ -10,6 +10,7 @@ defmodule BezgelorProtocol.ClientOracle.CombatPacketsTest do
     ServerCombatLog,
     ServerEntityDeathState,
     ServerEntityHealthUpdate,
+    ServerEntityStatUpdateFloat,
     ServerSpellGo
   }
 
@@ -40,6 +41,20 @@ defmodule BezgelorProtocol.ClientOracle.CombatPacketsTest do
                unit_id: @mob,
                health: 239
              })
+  end
+
+  test "ServerEntityStatUpdateFloat: the client reads Kinetic Energy (Resource1) as sent" do
+    packet = %ServerEntityStatUpdateFloat{unit_id: @caster, stat: 3, value: 180.0}
+    payload = ClientOracle.encode(ServerEntityStatUpdateFloat, packet)
+    assert :ok = ClientOracle.accepts?(:server_entity_stat_update_float, payload)
+
+    {:ok, %{struct: struct}} = ClientOracle.unpack(:server_entity_stat_update_float, payload)
+    # 180.0 as a little-endian float32
+    assert String.contains?(String.upcase(struct), "00003443")
+
+    # Without its value the packet is rejected.
+    assert {:error, _} =
+             ClientOracle.accepts?(:server_entity_stat_update_float, binary_part(payload, 0, 5))
   end
 
   test "ServerEntityDeathState, dead and alive" do
