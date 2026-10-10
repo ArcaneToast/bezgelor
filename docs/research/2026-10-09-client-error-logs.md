@@ -85,3 +85,46 @@ Open observations (not yet investigated):
 - Some patrolling creatures take odd, repeating paths (animation fine). Suspects: our handling of
   NexusForever spline modes (mode 8 is most common and unimplemented in NF too; treated as cyclic) and
   linear interpolation between spline nodes; spline node heights may also explain some floating.
+
+### Investigation of the open observations (client decompile + data)
+
+**Patrols** (fixed in `33413e2`). Client spline semantics, from the decompile:
+- Spline2Node `nodes[0]` and `nodes[n-1]` are control points for both Linear and CatmullRom splines;
+  only `nodes[1..n-2]` are travelled (build 0x1407a4700, timing table 0x1407a4ce0; needs > 3 nodes).
+  We used to walk to them: 807 patrol spawns have a control point > 5 units off the path, 293 more than
+  3 units vertically (floating at the ends).
+- SetPositionSpline (unpack 0x1400adec0: id u32, speed f32, position f32, formation 3x16, mode 4,
+  offset u32, blend/isContinuing/adjustSpeedToLength bits) matches NF. Per tick
+  `t = (offset - start + now) * 0.001 * rate + position`, `rate = 1 / (travel time + node delays)`;
+  speed -1 means time the spline from node frameTime (cumulative, includes delays).
+- Mode is a plain enum, all 0-10 implemented by the client (switch at 0x1407a3400): 0 OneShot,
+  1 BackAndForth, 2 Cyclic, 3 OneShotReverse, 4 BackAndForthReverse, 5 CyclicReverse, 6 = 1 with fixed
+  forward facing, 7 = 4 with fixed backward facing, 8 = ping-pong pausing once per turnaround
+  (`t' = t + floor((t+p5)/p6)*p3 + (floor(t/p6)+1)*p2`, then mod-2 reflection; p2/p3 the normalized
+  delays of the first/last travelled node, p5 = 1-p3, p6 = 2-p2-p3), 9 = 0 facing backward,
+  10 = 3 facing forward. Modes 0, 3, 9, 10 terminate at t >= 1.
+- Data: mode 8 (1,672 spawns) is 1,663 open paths, 1,559 with delays on both travelled ends (out and
+  back, pausing at each end); we treated it as cyclic, so creatures cut straight back to the start.
+  Mode 2 is 930/1,074 closed loops.
+- Now: one SetPositionSpline per launch (as NF's SplineAI, but passing modes 6-10 and speed -1 too);
+  `BezgelorCore.Spline` tracks the position server-side with the client's curve and mode formulas.
+
+**Floating** (fixed in `b200d7a`, needs in-client confirmation). The client lowers a server-controlled
+unit onto the ground only while its state has bit 0x100 (movement tick 0x1405b5070; terrain probe from
+2 units up; offset clamped to >= -2.0 with 0x100, >= 0 without, applied to the drawn position only).
+SetStateDefault derives 0x100 for Walk mode (0x280 Swim, 0x480 Slide, 0x80 Free); our explicit
+SetState(0) in ServerEntityCreate, and SetState(0x02) for movement, never had it. SetModeDefault is
+identical to SetMode(0). Units more than 2 units above the terrain will still float by the excess.
+
+**Nameplates.** `Unit:ShouldShowNamePlate()` is false when Creature2.uiFlags & 0x20 (0x140649c40):
+178 of the 534 NonPlayer spawns in world 426 (46 of 112 in 3460). With the stock addon defaults
+friendly NPCs only get a nameplate as vendors, taxis, quest givers/receivers, TalkTo targets or quest
+reward units. Vendor activation comes only from create flag 0x04 (0x140479560), which we never sent
+(fixed in `b200d7a`); quest activations come from Creature2.questIdGiven/Receive checked against the
+quest log we send, taxis from Creature2.taxiNodeId. Disposition uses Faction1, Faction2 as fallback.
+
+**Veteran start (world 426).** NF's coordinate {4110.71, -658.6249, -5145.48} is 2.24 above a spawned
+Simple entity at the same x/z: creature 13649 "Player Granok Drop Pod - Northern Wilds"
+(y -660.86, spawn stats StandState 0, 13 = 0, 14 = 4745, now sent). Not resolved; the pod is
+subject to the same client ground adjustment (raised out of the terrain if its origin is below it),
+which would lift its floor above the player. Needs an in-client look at the pod with the new commands.
