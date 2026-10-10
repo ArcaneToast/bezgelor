@@ -138,7 +138,8 @@ defmodule BezgelorData.Store do
     # Class abilities (client Class, SpellLevel and Spell4Base tables)
     :classes,
     :spell_levels,
-    :spell4_bases
+    :spell4_bases,
+    :spell_cooldowns
   ]
 
   # Secondary index tables for efficient lookups by foreign key
@@ -179,7 +180,9 @@ defmodule BezgelorData.Store do
     # Item display source entries indexed by source_id for efficient lookup
     :display_sources_by_source_id,
     # Spline nodes indexed by spline_id for efficient lookup
-    :spline_nodes_by_spline
+    :spline_nodes_by_spline,
+    # Spell4 entries (tiers) by their Spell4Base id
+    :spells_by_base
   ]
 
   # Client API
@@ -1705,6 +1708,28 @@ defmodule BezgelorData.Store do
   @spec get_spell4_base(non_neg_integer()) :: {:ok, map()} | :error
   def get_spell4_base(id), do: get(:spell4_bases, id)
 
+  @doc "The Spell4 entry for a Spell4Base id at a tier (TierIndex), if any."
+  @spec get_spell4_for_tier(non_neg_integer(), non_neg_integer()) :: {:ok, map()} | :error
+  def get_spell4_for_tier(spell4_base_id, tier) do
+    :spells_by_base
+    |> lookup_index(spell4_base_id)
+    |> then(&fetch_by_ids(:spells, &1))
+    |> Enum.find(&(&1.tier_index == tier))
+    |> case do
+      nil -> :error
+      spell4 -> {:ok, spell4}
+    end
+  end
+
+  @doc "Cooldown time (ms) of a SpellCoolDown entry (e.g. a spell's global cooldown id)."
+  @spec get_spell_cooldown_time(non_neg_integer()) :: non_neg_integer() | nil
+  def get_spell_cooldown_time(id) do
+    case get(:spell_cooldowns, id) do
+      {:ok, %{cooldownTime: ms}} -> ms
+      _ -> nil
+    end
+  end
+
   @doc "List all character creation templates."
   @spec get_all_character_creations() :: [map()]
   def get_all_character_creations, do: list(:character_creations)
@@ -2204,6 +2229,7 @@ defmodule BezgelorData.Store do
       fn -> load_client_table(:classes, "Class.json", "class") end,
       fn -> load_client_table(:spell_levels, "SpellLevel.json", "spelllevel") end,
       fn -> load_client_table(:spell4_bases, "Spell4Base.json", "spell4base") end,
+      fn -> load_client_table(:spell_cooldowns, "SpellCoolDown.json", "spellcooldown") end,
       # Character customization
       fn -> load_character_customizations() end,
       # Item display source entries
@@ -3402,7 +3428,9 @@ defmodule BezgelorData.Store do
       fn -> build_index(:world_locations, :world_locations_by_world, :worldId) end,
       fn -> build_index(:world_locations, :world_locations_by_zone, :worldZoneId) end,
       # Spline node index
-      fn -> build_index(:spline_nodes, :spline_nodes_by_spline, :spline_id) end
+      fn -> build_index(:spline_nodes, :spline_nodes_by_spline, :spline_id) end,
+      # Spell4 tiers by Spell4Base
+      fn -> build_index(:spells, :spells_by_base, :base_spell_id) end
     ]
 
     Enum.each(index_builders, fn builder -> builder.() end)

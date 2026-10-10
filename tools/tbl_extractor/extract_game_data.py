@@ -43,6 +43,11 @@ TABLE_CONFIG = {
         'transform': lambda records: [transform_item(r) for r in records if should_include_item(r)]
     },
     # Raw client tables (uppercase ID, loaded with Store.load_client_table)
+    'SpellCoolDown.tbl': {
+        'output': 'SpellCoolDown.json',
+        'key': 'spellcooldown',
+        'transform': lambda records: records
+    },
     'Class.tbl': {
         'output': 'Class.json',
         'key': 'class',
@@ -160,6 +165,16 @@ def transform_spell(record: dict) -> dict:
         'min_range': record.get('targetMinRange', 0.0),
         'max_range': record.get('targetMaxRange', 0.0),
         'ravel_instance_id': record.get('ravelInstanceId', 0),
+        # Casting rules (NexusForever Spell.CheckCast / CharacterSpell)
+        'global_cooldown_id': record.get('spellCoolDownIdGlobal', 0),
+        'global_cooldown_enum': record.get('globalCooldownEnum', 0),
+        'threshold_time': record.get('thresholdTime', 0),
+        'channel_initial_delay': record.get('channelInitialDelay', 0),
+        'channel_max_time': record.get('channelMaxTime', 0),
+        'channel_pulse_time': record.get('channelPulseTime', 0),
+        'spell_channel_flags': record.get('spellChannelFlags', 0),
+        'ability_charge_count': record.get('abilityChargeCount', 0),
+        'ability_recharge_time': record.get('abilityRechargeTime', 0),
     }
 
 
