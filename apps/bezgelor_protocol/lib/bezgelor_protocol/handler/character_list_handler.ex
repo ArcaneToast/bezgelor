@@ -14,6 +14,11 @@ defmodule BezgelorProtocol.Handler.CharacterListHandler do
   4. ServerAccountTier
   5. ServerMaxCharacterLevelAchieved
   6. ServerCharacterList
+
+  This matches NexusForever's CharacterListManager. ServerPremiumRewards
+  (ServerRewardPropertySet) is not sent here: NexusForever sends it after the
+  player is added to the map, and the client rejects it at character select
+  ("Unhandled network message ... #2348").
   """
 
   @behaviour BezgelorProtocol.Handler
@@ -24,7 +29,6 @@ defmodule BezgelorProtocol.Handler.CharacterListHandler do
     ServerGenericUnlockAccountList,
     ServerAccountEntitlements,
     ServerAccountTier,
-    ServerRewardPropertySet,
     ServerMaxCharacterLevelAchieved,
     ServerCharacterList
   }
@@ -88,7 +92,6 @@ defmodule BezgelorProtocol.Handler.CharacterListHandler do
       }
 
       tier = %ServerAccountTier{tier: account_tier}
-      reward_properties = ServerRewardPropertySet.with_character_slots(total_slots)
       max_level_packet = %ServerMaxCharacterLevelAchieved{level: max_level}
 
       # Build gear visuals for each character
@@ -105,7 +108,6 @@ defmodule BezgelorProtocol.Handler.CharacterListHandler do
         {:server_generic_unlock_account_list, encode_packet(unlock_list)},
         {:server_account_entitlements, encode_packet(entitlements)},
         {:server_account_tier, encode_packet(tier)},
-        {:server_reward_property_set, encode_packet(reward_properties)},
         {:server_max_character_level_achieved, encode_packet(max_level_packet)},
         {:server_character_list, encode_packet(character_list)}
       ]
@@ -135,12 +137,6 @@ defmodule BezgelorProtocol.Handler.CharacterListHandler do
   defp encode_packet(%ServerAccountTier{} = packet) do
     writer = PacketWriter.new()
     {:ok, writer} = ServerAccountTier.write(packet, writer)
-    PacketWriter.to_binary(writer)
-  end
-
-  defp encode_packet(%ServerRewardPropertySet{} = packet) do
-    writer = PacketWriter.new()
-    {:ok, writer} = ServerRewardPropertySet.write(packet, writer)
     PacketWriter.to_binary(writer)
   end
 
