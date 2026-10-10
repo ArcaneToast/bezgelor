@@ -51,31 +51,37 @@ defmodule BezgelorProtocol.Handler.MovementHandler do
   end
 
   defp do_process_movement(packet, state) do
+    {:ok, apply_movement(state, ClientMovement.position(packet), ClientMovement.rotation(packet))}
+  end
+
+  @doc """
+  Apply a new player position (and optional rotation) to the session.
+
+  Updates the in-memory entity (persisted on logout), saves to the database at
+  most every #{@position_save_interval_ms}ms, and checks trigger volumes. Used by
+  `EntityCommandHandler`, which decodes the client's real movement packet.
+  """
+  @spec apply_movement(map(), {float(), float(), float()}, {float(), float(), float()} | nil) ::
+          map()
+  def apply_movement(state, new_position, new_rotation) do
     entity = state.session_data[:entity]
-    character_id = state.session_data[:character_id]
 
-    # Get old position before update
-    old_position = if entity, do: entity.position, else: {0.0, 0.0, 0.0}
+    if entity do
+      old_position = entity.position || new_position
+      rotation = new_rotation || entity.rotation || {0.0, 0.0, 0.0}
+      updated_entity = Entity.update_position(entity, new_position, rotation)
 
-    # Update entity position in memory
-    new_position = ClientMovement.position(packet)
-    new_rotation = ClientMovement.rotation(packet)
-    updated_entity = Entity.update_position(entity, new_position, new_rotation)
-
-    # Update state
-    state = put_in(state.session_data[:entity], updated_entity)
-
-    # Throttle database saves
-    state = maybe_save_position(character_id, packet, state)
-
-    # Check trigger volumes for area-based objectives
-    state = check_trigger_volumes(old_position, new_position, state)
-
-    {:ok, state}
+      state
+      |> put_in([Access.key(:session_data), :entity], updated_entity)
+      |> maybe_save_position(state.session_data[:character_id], updated_entity)
+      |> check_trigger_volumes(old_position, new_position)
+    else
+      state
+    end
   end
 
   # Check if player entered any trigger volumes
-  defp check_trigger_volumes(old_position, new_position, state) do
+  defp check_trigger_volumes(state, old_position, new_position) do
     triggers = state.session_data[:zone_triggers] || []
     active_triggers = state.session_data[:active_triggers] || MapSet.new()
 
@@ -116,32 +122,35 @@ defmodule BezgelorProtocol.Handler.MovementHandler do
   end
 
   # Throttle database position saves
-  defp maybe_save_position(character_id, packet, state) do
+  defp maybe_save_position(state, character_id, entity) do
     now = System.monotonic_time(:millisecond)
     last_save = state.session_data[:last_position_save] || 0
 
-    if now - last_save >= @position_save_interval_ms do
-      save_position(character_id, packet)
+    if character_id && now - last_save >= @position_save_interval_ms do
+      save_position(character_id, entity)
       put_in(state.session_data[:last_position_save], now)
     else
       state
     end
   end
 
-  defp save_position(character_id, packet) do
+  defp save_position(character_id, entity) do
     case Characters.get_character(character_id) do
       nil ->
         Logger.warning("Character #{character_id} not found for position update")
         :ok
 
       character ->
+        {x, y, z} = entity.position
+        {rx, ry, rz} = entity.rotation || {0.0, 0.0, 0.0}
+
         position_attrs = %{
-          location_x: packet.position_x,
-          location_y: packet.position_y,
-          location_z: packet.position_z,
-          rotation_x: packet.rotation_x,
-          rotation_y: packet.rotation_y,
-          rotation_z: packet.rotation_z
+          location_x: x,
+          location_y: y,
+          location_z: z,
+          rotation_x: rx,
+          rotation_y: ry,
+          rotation_z: rz
         }
 
         case Characters.update_position(character, position_attrs) do
@@ -149,7 +158,10 @@ defmodule BezgelorProtocol.Handler.MovementHandler do
             :ok
 
           {:error, reason} ->
-            Logger.warning("Failed to save position for character #{character_id}: #{inspect(reason)}")
+            Logger.warning(
+              "Failed to save position for character #{character_id}: #{inspect(reason)}"
+            )
+
             :ok
         end
     end
