@@ -56,10 +56,9 @@ defmodule BezgelorProtocol.PacketWriterTest do
       writer = PacketWriter.write_wide_string(writer, "hello")
       binary = PacketWriter.to_binary(writer)
 
-      # Should have 4-byte length prefix (5) + 10 bytes of UTF-16LE
-      assert byte_size(binary) == 14
-      <<length::little-32, utf16::binary>> = binary
-      assert length == 5
+      # NF WriteStringWide: 1 bit extended=0 + 7 bits length=5 (= byte 0x0A), then UTF-16LE
+      assert byte_size(binary) == 11
+      <<0x0A, utf16::binary>> = binary
       assert :unicode.characters_to_binary(utf16, {:utf16, :little}, :utf8) == "hello"
     end
   end
@@ -67,11 +66,51 @@ defmodule BezgelorProtocol.PacketWriterTest do
   describe "write_bits/3" do
     test "writes specified number of bits" do
       writer = PacketWriter.new()
-      writer = PacketWriter.write_bits(writer, 22, 5)  # 0b10110
-      writer = PacketWriter.write_bits(writer, 6, 3)   # 0b110
+      # 0b10110
+      writer = PacketWriter.write_bits(writer, 22, 5)
+      # 0b110
+      writer = PacketWriter.write_bits(writer, 6, 3)
       writer = PacketWriter.flush_bits(writer)
       # Combined: 0b110_10110 = 0xD6
       assert PacketWriter.to_binary(writer) == <<0xD6>>
+    end
+  end
+
+  describe "bit continuity (matches NexusForever GamePacketWriter)" do
+    test "uint32 after a single bit continues the bit stream" do
+      binary =
+        PacketWriter.new()
+        |> PacketWriter.write_bits(1, 1)
+        |> PacketWriter.write_uint32(0xFFFFFFFF)
+        |> PacketWriter.flush_bits()
+        |> PacketWriter.to_binary()
+
+      assert binary == <<0xFF, 0xFF, 0xFF, 0xFF, 0x01>>
+    end
+
+    test "typed writes equal write_bits of the same width" do
+      for {fun, value, bits} <- [
+            {:write_byte, 0xA5, 8},
+            {:write_uint16, 0xBEEF, 16},
+            {:write_uint32, 0xDEADBEEF, 32},
+            {:write_uint64, 0x0123456789ABCDEF, 64}
+          ] do
+        typed =
+          PacketWriter.new()
+          |> PacketWriter.write_bits(3, 2)
+          |> then(&apply(PacketWriter, fun, [&1, value]))
+          |> PacketWriter.flush_bits()
+          |> PacketWriter.to_binary()
+
+        raw =
+          PacketWriter.new()
+          |> PacketWriter.write_bits(3, 2)
+          |> PacketWriter.write_bits(value, bits)
+          |> PacketWriter.flush_bits()
+          |> PacketWriter.to_binary()
+
+        assert typed == raw, "#{fun} differs from write_bits(#{bits})"
+      end
     end
   end
 end

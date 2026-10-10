@@ -1,7 +1,7 @@
 defmodule BezgelorProtocol.PacketReaderTest do
   use ExUnit.Case, async: true
 
-  alias BezgelorProtocol.PacketReader
+  alias BezgelorProtocol.{PacketReader, PacketWriter}
 
   describe "new/1" do
     test "creates reader from binary" do
@@ -48,16 +48,48 @@ defmodule BezgelorProtocol.PacketReaderTest do
   end
 
   describe "read_string/1" do
-    test "reads null-terminated string" do
-      reader = PacketReader.new(<<"hello", 0, "world">>)
+    test "reads bit-length-prefixed ASCII string" do
+      # extended=0 (1 bit) + length 5 (7 bits) = 0x0A, then bytes
+      reader = PacketReader.new(<<0x0A, "hello", "world">>)
       assert {:ok, "hello", _reader} = PacketReader.read_string(reader)
+    end
+  end
+
+  describe "bit continuity (matches NexusForever GamePacketReader)" do
+    test "uint32 after a single bit is read from the bit stream, not the next byte" do
+      # 1 bit = 1, then uint32 0xFFFFFFFF -> 33 one-bits -> FF FF FF FF 01
+      reader = PacketReader.new(<<0xFF, 0xFF, 0xFF, 0xFF, 0x01>>)
+      assert {:ok, 1, reader} = PacketReader.read_bit(reader)
+      assert {:ok, 0xFFFFFFFF, _reader} = PacketReader.read_uint32(reader)
+    end
+
+    test "round-trips mixed fields through the writer" do
+      binary =
+        PacketWriter.new()
+        |> PacketWriter.write_bits(5, 3)
+        |> PacketWriter.write_uint16(0xBEEF)
+        |> PacketWriter.write_float32(1.5)
+        |> PacketWriter.write_bytes(<<1, 2, 3>>)
+        |> PacketWriter.write_uint64(0x0123456789ABCDEF)
+        |> PacketWriter.flush_bits()
+        |> PacketWriter.to_binary()
+
+      # 3 + 16 + 32 + 24 + 64 = 139 bits -> 18 bytes, no padding between fields
+      assert byte_size(binary) == 18
+
+      reader = PacketReader.new(binary)
+      assert {:ok, 5, reader} = PacketReader.read_bits(reader, 3)
+      assert {:ok, 0xBEEF, reader} = PacketReader.read_uint16(reader)
+      assert {:ok, 1.5, reader} = PacketReader.read_float32(reader)
+      assert {:ok, <<1, 2, 3>>, reader} = PacketReader.read_bytes(reader, 3)
+      assert {:ok, 0x0123456789ABCDEF, _reader} = PacketReader.read_uint64(reader)
     end
   end
 
   describe "read_wide_string/1" do
     test "reads UTF-16LE string with length prefix" do
-      # Length = 5, then "hello" in UTF-16LE
-      data = <<5, 0, 0, 0>> <> :unicode.characters_to_binary("hello", :utf8, {:utf16, :little})
+      # NF ReadWideString: 1 bit extended=0 + 7 bits length=5 (= byte 0x0A), then UTF-16LE
+      data = <<0x0A>> <> :unicode.characters_to_binary("hello", :utf8, {:utf16, :little})
       reader = PacketReader.new(data)
       assert {:ok, "hello", _reader} = PacketReader.read_wide_string(reader)
     end

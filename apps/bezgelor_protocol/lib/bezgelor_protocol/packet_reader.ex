@@ -4,8 +4,9 @@ defmodule BezgelorProtocol.PacketReader do
 
   ## Overview
 
-  WildStar packets use bit-packed serialization. This reader supports both
-  byte-aligned and bit-level reads, maintaining position state.
+  WildStar packets use bit-packed serialization with no byte alignment between
+  fields (matching NexusForever's GamePacketReader). Every read continues at the
+  current bit position; use `reset_bits/1` only where NF explicitly calls ResetBits.
 
   ## Example
 
@@ -39,9 +40,7 @@ defmodule BezgelorProtocol.PacketReader do
   @doc "Read a single byte."
   @spec read_byte(t()) :: {:ok, non_neg_integer(), t()} | {:error, :eof}
   def read_byte(%__MODULE__{} = reader) do
-    reader = flush_bits(reader)
-
-    case read_raw_bytes(reader, 1) do
+    case take_bytes(reader, 1) do
       {:ok, <<byte>>, reader} -> {:ok, byte, reader}
       error -> error
     end
@@ -50,9 +49,7 @@ defmodule BezgelorProtocol.PacketReader do
   @doc "Read a little-endian uint16."
   @spec read_uint16(t()) :: {:ok, non_neg_integer(), t()} | {:error, :eof}
   def read_uint16(%__MODULE__{} = reader) do
-    reader = flush_bits(reader)
-
-    case read_raw_bytes(reader, 2) do
+    case take_bytes(reader, 2) do
       {:ok, <<value::little-16>>, reader} -> {:ok, value, reader}
       error -> error
     end
@@ -61,9 +58,7 @@ defmodule BezgelorProtocol.PacketReader do
   @doc "Read a little-endian uint32."
   @spec read_uint32(t()) :: {:ok, non_neg_integer(), t()} | {:error, :eof}
   def read_uint32(%__MODULE__{} = reader) do
-    reader = flush_bits(reader)
-
-    case read_raw_bytes(reader, 4) do
+    case take_bytes(reader, 4) do
       {:ok, <<value::little-32>>, reader} -> {:ok, value, reader}
       error -> error
     end
@@ -72,9 +67,7 @@ defmodule BezgelorProtocol.PacketReader do
   @doc "Read a little-endian uint64."
   @spec read_uint64(t()) :: {:ok, non_neg_integer(), t()} | {:error, :eof}
   def read_uint64(%__MODULE__{} = reader) do
-    reader = flush_bits(reader)
-
-    case read_raw_bytes(reader, 8) do
+    case take_bytes(reader, 8) do
       {:ok, <<value::little-64>>, reader} -> {:ok, value, reader}
       error -> error
     end
@@ -83,9 +76,7 @@ defmodule BezgelorProtocol.PacketReader do
   @doc "Read a little-endian float32."
   @spec read_float32(t()) :: {:ok, float(), t()} | {:error, :eof}
   def read_float32(%__MODULE__{} = reader) do
-    reader = flush_bits(reader)
-
-    case read_raw_bytes(reader, 4) do
+    case take_bytes(reader, 4) do
       {:ok, <<value::little-float-32>>, reader} -> {:ok, value, reader}
       error -> error
     end
@@ -94,23 +85,20 @@ defmodule BezgelorProtocol.PacketReader do
   @doc "Read specified number of bytes."
   @spec read_bytes(t(), non_neg_integer()) :: {:ok, binary(), t()} | {:error, :eof}
   def read_bytes(%__MODULE__{} = reader, count) when count >= 0 do
-    reader = flush_bits(reader)
-    read_raw_bytes(reader, count)
+    take_bytes(reader, count)
   end
 
-  @doc "Read a null-terminated ASCII string."
+  @doc """
+  Read an ASCII string with bit-packed length prefix.
+
+  Matches NexusForever's GamePacketReader.ReadString(): 1 bit extended flag,
+  7 or 15 bits length in bytes, then the bytes.
+  """
   @spec read_string(t()) :: {:ok, String.t(), t()} | {:error, :eof}
-  def read_string(%__MODULE__{data: data, byte_pos: pos} = reader) do
-    reader = flush_bits(reader)
-
-    case find_null(data, pos) do
-      {:ok, null_pos} ->
-        length = null_pos - pos
-        <<_::binary-size(pos), string::binary-size(length), 0, _::binary>> = data
-        {:ok, string, %{reader | byte_pos: null_pos + 1}}
-
-      :error ->
-        {:error, :eof}
+  def read_string(%__MODULE__{} = reader) do
+    with {:ok, extended, reader} <- read_bit(reader),
+         {:ok, length, reader} <- read_bits(reader, if(extended == 1, do: 15, else: 7)) do
+      take_bytes(reader, length)
     end
   end
 
@@ -211,10 +199,20 @@ defmodule BezgelorProtocol.PacketReader do
     %{reader | bit_pos: 0, bit_value: 0, byte_pos: byte_pos + 1}
   end
 
-  defp flush_bits(%__MODULE__{bit_pos: 0} = reader), do: reader
+  # Reads are bit-continuous (NexusForever's GamePacketReader never aligns): when
+  # mid-byte, bytes are assembled 8 bits at a time from the current bit position.
+  defp take_bytes(%__MODULE__{bit_pos: 0} = reader, count), do: read_raw_bytes(reader, count)
 
-  defp flush_bits(%__MODULE__{bit_pos: bit_pos, byte_pos: byte_pos} = reader) when bit_pos > 0 do
-    %{reader | bit_pos: 0, bit_value: 0, byte_pos: byte_pos + 1}
+  defp take_bytes(reader, count), do: take_bytes_bits(reader, count, [])
+
+  defp take_bytes_bits(reader, 0, acc),
+    do: {:ok, acc |> Enum.reverse() |> IO.iodata_to_binary(), reader}
+
+  defp take_bytes_bits(reader, count, acc) do
+    case read_bits(reader, 8) do
+      {:ok, byte, reader} -> take_bytes_bits(reader, count - 1, [byte | acc])
+      error -> error
+    end
   end
 
   defp read_bits_acc(reader, 0, value, _shift), do: {:ok, value, reader}
@@ -234,7 +232,12 @@ defmodule BezgelorProtocol.PacketReader do
           if new_bit_pos == 8 do
             %{new_reader | bit_pos: 0, bit_value: 0}
           else
-            %{new_reader | bit_pos: new_bit_pos, bit_value: new_bit_value, byte_pos: new_reader.byte_pos - 1}
+            %{
+              new_reader
+              | bit_pos: new_bit_pos,
+                bit_value: new_bit_value,
+                byte_pos: new_reader.byte_pos - 1
+            }
           end
 
         read_bits_acc(updated_reader, remaining - bits_to_read, new_value, shift + bits_to_read)
@@ -244,7 +247,12 @@ defmodule BezgelorProtocol.PacketReader do
     end
   end
 
-  defp read_bits_acc(%__MODULE__{bit_pos: bit_pos, bit_value: bit_value, byte_pos: byte_pos} = reader, remaining, value, shift) do
+  defp read_bits_acc(
+         %__MODULE__{bit_pos: bit_pos, bit_value: bit_value, byte_pos: byte_pos} = reader,
+         remaining,
+         value,
+         shift
+       ) do
     bits_available = 8 - bit_pos
     bits_to_read = min(remaining, bits_available)
     mask = (1 <<< bits_to_read) - 1
@@ -261,12 +269,5 @@ defmodule BezgelorProtocol.PacketReader do
       end
 
     read_bits_acc(updated_reader, remaining - bits_to_read, new_value, shift + bits_to_read)
-  end
-
-  defp find_null(data, pos) do
-    case :binary.match(data, <<0>>, scope: {pos, byte_size(data) - pos}) do
-      {null_pos, 1} -> {:ok, null_pos}
-      :nomatch -> :error
-    end
   end
 end

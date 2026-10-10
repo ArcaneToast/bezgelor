@@ -4,8 +4,9 @@ defmodule BezgelorProtocol.PacketWriter do
 
   ## Overview
 
-  WildStar packets use bit-packed serialization. This writer supports both
-  byte-aligned and bit-level writes, building up binary data.
+  WildStar packets use bit-packed serialization with no byte alignment between
+  fields (matching NexusForever's GamePacketWriter). Every write continues at the
+  current bit position; call `flush_bits/1` once at the end of a packet.
 
   ## Example
 
@@ -43,60 +44,67 @@ defmodule BezgelorProtocol.PacketWriter do
     IO.iodata_to_binary(buffer)
   end
 
-  @doc "Write a single byte."
+  # All writes are bit-continuous, matching NexusForever's GamePacketWriter, which
+  # never byte-aligns inside a message. Values are little-endian; because bits are
+  # emitted LSB-first, writing the little-endian bytes 8 bits at a time is identical
+  # to write_bits(value, n). Only flush_bits/1 (end of packet) pads to a byte.
+
+  @doc "Write a single byte (8 bits)."
   @spec write_byte(t(), non_neg_integer()) :: t()
   def write_byte(%__MODULE__{} = writer, byte) when byte >= 0 and byte <= 255 do
-    writer
-    |> flush_bits()
-    |> append_bytes(<<byte>>)
+    put_binary(writer, <<byte>>)
   end
 
-  @doc "Write a little-endian uint16."
+  @doc "Write a little-endian uint16 (16 bits)."
   @spec write_uint16(t(), non_neg_integer()) :: t()
   def write_uint16(%__MODULE__{} = writer, value) do
-    writer
-    |> flush_bits()
-    |> append_bytes(<<value::little-16>>)
+    put_binary(writer, <<value::little-16>>)
   end
 
-  @doc "Write a little-endian uint32."
+  @doc "Write a little-endian uint32 (32 bits)."
   @spec write_uint32(t(), non_neg_integer()) :: t()
   def write_uint32(%__MODULE__{} = writer, value) do
-    writer
-    |> flush_bits()
-    |> append_bytes(<<value::little-32>>)
+    put_binary(writer, <<value::little-32>>)
   end
 
-  @doc "Write a little-endian signed int32."
+  @doc "Write a little-endian signed int32 (32 bits)."
   @spec write_int32(t(), integer()) :: t()
   def write_int32(%__MODULE__{} = writer, value) do
-    writer
-    |> flush_bits()
-    |> append_bytes(<<value::little-signed-32>>)
+    put_binary(writer, <<value::little-signed-32>>)
   end
 
-  @doc "Write a little-endian uint64."
+  @doc "Write a little-endian uint64 (64 bits)."
   @spec write_uint64(t(), non_neg_integer()) :: t()
   def write_uint64(%__MODULE__{} = writer, value) do
-    writer
-    |> flush_bits()
-    |> append_bytes(<<value::little-64>>)
+    put_binary(writer, <<value::little-64>>)
   end
 
-  @doc "Write a little-endian float32."
+  @doc "Write a little-endian float32 (32 bits)."
   @spec write_float32(t(), float()) :: t()
   def write_float32(%__MODULE__{} = writer, value) do
-    writer
-    |> flush_bits()
-    |> append_bytes(<<value::little-float-32>>)
+    put_binary(writer, <<value::little-float-32>>)
   end
 
-  @doc "Write raw bytes (byte-aligned)."
+  @doc "Write raw bytes, 8 bits each, continuing the current bit position."
   @spec write_bytes(t(), binary()) :: t()
   def write_bytes(%__MODULE__{} = writer, bytes) when is_binary(bytes) do
+    put_binary(writer, bytes)
+  end
+
+  @doc """
+  Write an ASCII string with bit-packed length prefix.
+
+  Matches NexusForever's GamePacketWriter.WriteString(): 1 bit extended flag,
+  7 or 15 bits length in bytes, then the bytes.
+  """
+  @spec write_string(t(), String.t()) :: t()
+  def write_string(%__MODULE__{} = writer, string) when is_binary(string) do
+    extended = byte_size(string) > 0x7F
+
     writer
-    |> flush_bits()
-    |> append_bytes(bytes)
+    |> write_bits(if(extended, do: 1, else: 0), 1)
+    |> write_bits(byte_size(string), if(extended, do: 15, else: 7))
+    |> put_binary(string)
   end
 
   @doc """
@@ -107,11 +115,7 @@ defmodule BezgelorProtocol.PacketWriter do
   """
   @spec write_bytes_bits(t(), binary()) :: t()
   def write_bytes_bits(%__MODULE__{} = writer, bytes) when is_binary(bytes) do
-    bytes
-    |> :binary.bin_to_list()
-    |> Enum.reduce(writer, fn byte, w ->
-      write_bits(w, byte, 8)
-    end)
+    put_binary(writer, bytes)
   end
 
   @doc """
@@ -266,13 +270,25 @@ defmodule BezgelorProtocol.PacketWriter do
 
   # Private functions
 
+  defp put_binary(%__MODULE__{bit_pos: 0} = writer, bytes), do: append_bytes(writer, bytes)
+
+  defp put_binary(%__MODULE__{} = writer, bytes) do
+    for <<byte <- bytes>>, reduce: writer do
+      w -> write_bits(w, byte, 8)
+    end
+  end
+
   defp append_bytes(%__MODULE__{buffer: buffer} = writer, bytes) do
     %{writer | buffer: [buffer, bytes]}
   end
 
   defp write_bits_acc(writer, _value, 0), do: writer
 
-  defp write_bits_acc(%__MODULE__{bit_pos: bit_pos, bit_value: bit_value} = writer, value, remaining) do
+  defp write_bits_acc(
+         %__MODULE__{bit_pos: bit_pos, bit_value: bit_value} = writer,
+         value,
+         remaining
+       ) do
     bits_available = 8 - bit_pos
     bits_to_write = min(remaining, bits_available)
     mask = (1 <<< bits_to_write) - 1
