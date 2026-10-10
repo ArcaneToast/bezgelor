@@ -152,7 +152,8 @@ defmodule BezgelorProtocol.PacketFuzzingTest do
           {:ok, value, _reader} when is_float(value) ->
             assert true
 
-          {:ok, value, _reader} when value in [:nan, :infinity, :neg_infinity] ->
+          # NaN/Infinity bit patterns aren't representable as Elixir floats
+          {:error, :invalid_float} ->
             assert true
 
           {:error, :eof} ->

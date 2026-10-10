@@ -189,6 +189,8 @@ defmodule BezgelorProtocol.Handler.CharacterSelectHandler do
         # 8. Instance settings (difficulty, etc.)
         # 9. Movement control - gives player control of their character
         # 10. Player create - full player state (inventory, currencies, etc.)
+        # 11. Abilities - ability items, ability book, action sets, AMPs, cooldowns
+        #     (NexusForever SpellManager.SendInitialPackets, right after player create)
         {:reply_multi_world_encrypted,
          [
            {:server_world_enter, world_enter_data},
@@ -202,7 +204,7 @@ defmodule BezgelorProtocol.Handler.CharacterSelectHandler do
            {:server_instance_settings, instance_settings_data},
            {:server_movement_control, movement_control_data},
            {:server_player_create, player_create_data}
-         ], state}
+         ] ++ BezgelorProtocol.AbilityPackets.initial_packets(character), state}
     end
   end
 

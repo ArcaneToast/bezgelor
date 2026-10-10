@@ -1,0 +1,93 @@
+defmodule BezgelorProtocol.ClientOracle.AbilityPacketsTest do
+  @moduledoc "Ability book / action set packets (M2), checked against the client's parser."
+  use ExUnit.Case, async: true
+
+  @moduletag :client_oracle
+
+  alias BezgelorProtocol.ClientOracle
+
+  alias BezgelorProtocol.Packets.World.{
+    ServerAbilityBook,
+    ServerAbilityPoints,
+    ServerActionSet,
+    ServerAmpList,
+    ServerCooldownList,
+    ServerItemAdd
+  }
+
+  # Level 1 Warrior: Relentless Strikes, Rampage, Kick (Spell4Base ids)
+  @las %{0 => 18309, 1 => 37968, 2 => 38017}
+
+  test "ServerAbilityBook" do
+    spells =
+      for base <- [18309, 37968, 38017], spec <- 0..3 do
+        %{spell4_base_id: base, tier: 1, spec_index: spec}
+      end ++ [%{spell4_base_id: 35927, tier: 1, spec_index: 0}]
+
+    assert :ok =
+             ClientOracle.accepts?(
+               :server_ability_book,
+               ClientOracle.encode(ServerAbilityBook, %ServerAbilityBook{spells: spells})
+             )
+  end
+
+  test "ServerAbilityPoints" do
+    packet = %ServerAbilityPoints{ability_points: 42, total_ability_points: 42}
+
+    assert :ok =
+             ClientOracle.accepts?(
+               :server_ability_points,
+               ClientOracle.encode(ServerAbilityPoints, packet)
+             )
+  end
+
+  test "ServerActionSet with three abilities and 45 empty slots" do
+    packet = %ServerActionSet{spec_index: 0, unlocked: 1, spells: @las}
+
+    assert :ok =
+             ClientOracle.accepts?(
+               :server_action_set,
+               ClientOracle.encode(ServerActionSet, packet)
+             )
+  end
+
+  test "ServerAmpList (empty and populated)" do
+    for amps <- [[], [101, 202, 303]] do
+      packet = %ServerAmpList{spec_index: 1, amps: amps}
+
+      assert :ok =
+               ClientOracle.accepts?(:server_amp_list, ClientOracle.encode(ServerAmpList, packet))
+    end
+  end
+
+  test "ServerCooldownList" do
+    packet = %ServerCooldownList{cooldowns: [%{spell_id: 32078, time_remaining_ms: 1500}]}
+
+    assert :ok =
+             ClientOracle.accepts?(
+               :server_cooldown_list,
+               ClientOracle.encode(ServerCooldownList, packet)
+             )
+  end
+
+  test "ServerItemAdd for an ability item (Spell4Base id in the Ability location)" do
+    packet = %ServerItemAdd{
+      guid: 9_000_001,
+      item_id: 18309,
+      location: :ability,
+      bag_index: 0,
+      stack_count: 1,
+      durability: 0.0
+    }
+
+    assert :ok =
+             ClientOracle.accepts?(:server_item_add, ClientOracle.encode(ServerItemAdd, packet))
+  end
+
+  test "every packet AbilityPackets sends for a level 1 Warrior" do
+    for {opcode, payload} <-
+          BezgelorProtocol.AbilityPackets.initial_packets(%{id: 1, class: 1, level: 1}) do
+      assert {^opcode, :ok} = {opcode, ClientOracle.accepts?(opcode, payload)}
+    end
+  end
+end

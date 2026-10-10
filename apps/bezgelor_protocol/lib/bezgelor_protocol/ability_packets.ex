@@ -1,0 +1,163 @@
+defmodule BezgelorProtocol.AbilityPackets do
+  @moduledoc """
+  A character's abilities and Limited Action Set, and the packets that give them
+  to the client on world entry.
+
+  Mirrors NexusForever `SpellManager`:
+
+    * Abilities (`GrantSpells`): every SpellLevel entry for the class at or below
+      the character's level without a prerequisite, plus the Class table's innate
+      active/passive, primary attack and unarmed attack spells. Each is identified
+      by its Spell4Base id (Spell4.base_spell_id), at tier 1.
+    * Default action set (`ClientCharacterCreateHandler`): the class's level-1
+      SpellLevel abilities in LAS slots 0, 1, 2, ...
+    * `SendInitialPackets`: one ServerItemAdd per ability (Ability inventory
+      location, Spell4Base id as the item id), ServerAbilityBook,
+      ServerAbilityPoints, a ServerActionSet and ServerAmpList per spec, and
+      ServerCooldownList. Sent right after ServerPlayerCreate.
+
+  Action sets aren't persisted yet: every login gets the default set.
+  """
+
+  alias BezgelorData.Store
+  alias BezgelorProtocol.PacketWriter
+
+  alias BezgelorProtocol.Packets.World.{
+    ServerAbilityBook,
+    ServerAbilityPoints,
+    ServerActionSet,
+    ServerAmpList,
+    ServerCooldownList,
+    ServerItemAdd
+  }
+
+  @max_action_sets 4
+  @max_tier_points 42
+  # Spell4SpellTypes id for class abilities (one ability-book entry per spec).
+  @spell_type_class_ability 5
+  # Ability items are client-side spellbook entries, not database items; keep their
+  # guids far above database item ids.
+  @ability_item_guid_base 0x7000_0000_0000
+
+  @class_spell_fields [
+    :spell4IdInnateAbilityActive00,
+    :spell4IdInnateAbilityActive01,
+    :spell4IdInnateAbilityActive02,
+    :spell4IdInnateAbilityPassive00,
+    :spell4IdInnateAbilityPassive01,
+    :spell4IdInnateAbilityPassive02,
+    :spell4IdAttackPrimary00,
+    :spell4IdAttackPrimary01,
+    :spell4IdAttackUnarmed00,
+    :spell4IdAttackUnarmed01
+  ]
+
+  @doc "Spell4Base ids the character knows, in grant order."
+  @spec abilities(map()) :: [non_neg_integer()]
+  def abilities(%{class: class_id} = character) do
+    level = Map.get(character, :level) || 1
+
+    from_levels =
+      for entry <- Store.get_class_spell_levels(class_id),
+          entry.characterLevel <= level,
+          entry.prerequisiteId == 0,
+          base = spell4_base_id(entry.spell4Id),
+          do: base
+
+    from_class =
+      case Store.get_class(class_id) do
+        {:ok, class} ->
+          for field <- @class_spell_fields,
+              spell4_id = Map.get(class, field, 0),
+              spell4_id > 0,
+              base = spell4_base_id(spell4_id),
+              do: base
+
+        :error ->
+          []
+      end
+
+    Enum.uniq(from_levels ++ from_class)
+  end
+
+  @doc "Default LAS for spec 0: the class's level-1 abilities in slots 0, 1, 2, ..."
+  @spec default_action_set(map()) :: %{non_neg_integer() => non_neg_integer()}
+  def default_action_set(%{class: class_id}) do
+    class_id
+    |> Store.get_class_spell_levels()
+    |> Enum.filter(&(&1.characterLevel == 1))
+    |> Enum.map(&spell4_base_id(&1.spell4Id))
+    |> Enum.reject(&is_nil/1)
+    |> Enum.uniq()
+    |> Enum.with_index()
+    |> Map.new(fn {base, slot} -> {slot, base} end)
+  end
+
+  @doc "Encoded `{opcode, payload}` packets to send after ServerPlayerCreate."
+  @spec initial_packets(map()) :: [{atom(), binary()}]
+  def initial_packets(character) do
+    abilities = abilities(character)
+    action_set = default_action_set(character)
+
+    item_packets =
+      abilities
+      |> Enum.with_index()
+      |> Enum.map(fn {base, index} ->
+        encode(%ServerItemAdd{
+          guid: @ability_item_guid_base + character.id * 1_000 + index,
+          item_id: base,
+          location: :ability,
+          bag_index: index,
+          stack_count: 1,
+          durability: 0.0
+        })
+      end)
+
+    book = encode(%ServerAbilityBook{spells: Enum.flat_map(abilities, &book_entries/1)})
+
+    points =
+      encode(%ServerAbilityPoints{
+        ability_points: @max_tier_points,
+        total_ability_points: @max_tier_points
+      })
+
+    action_sets =
+      for spec <- 0..(@max_action_sets - 1) do
+        encode(%ServerActionSet{
+          spec_index: spec,
+          unlocked: 1,
+          spells: if(spec == 0, do: action_set, else: %{})
+        })
+      end
+
+    amps = for spec <- 0..(@max_action_sets - 1), do: encode(%ServerAmpList{spec_index: spec})
+
+    item_packets ++ [book, points] ++ action_sets ++ amps ++ [encode(%ServerCooldownList{})]
+  end
+
+  # Class abilities appear once per spec, everything else once.
+  defp book_entries(base) do
+    specs =
+      case Store.get_spell4_base(base) do
+        {:ok, %{spell4SpellTypesIdSpellType: @spell_type_class_ability}} ->
+          0..(@max_action_sets - 1)
+
+        _ ->
+          0..0
+      end
+
+    for spec <- specs, do: %{spell4_base_id: base, tier: 1, spec_index: spec}
+  end
+
+  defp spell4_base_id(spell4_id) do
+    case Store.get(:spells, spell4_id) do
+      {:ok, %{base_spell_id: base}} when is_integer(base) and base > 0 -> base
+      _ -> nil
+    end
+  end
+
+  defp encode(%module{} = packet) do
+    {:ok, writer} = module.write(packet, PacketWriter.new())
+    {module.opcode(), PacketWriter.to_binary(writer)}
+  end
+end
