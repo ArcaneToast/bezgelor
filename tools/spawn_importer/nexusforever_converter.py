@@ -26,14 +26,19 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 
-# NexusForever entity types
+# NexusForever entity types (NexusForever.Game.Static/Entity/EntityType.cs)
 class EntityType:
     """Entity type constants from NexusForever."""
-    NPC = 0           # Non-player character (vendors, quest givers)
-    RESOURCE = 5      # Gathering nodes
-    OBJECT = 8        # Interactive objects
-    CREATURE = 10     # Standard creatures/mobs
-    STRUCTURE = 32    # Buildings, collision objects
+    NON_PLAYER = 0          # NPCs and creatures (vendors, quest givers, mobs)
+    HARVEST_UNIT = 5        # Gathering nodes
+    COLLECTABLE_UNIT = 8    # Interactive/collectable objects
+    SIMPLE = 10             # Simple world objects (arrows, rings, props)
+    AI_TURRET = 13
+    SIMPLE_COLLIDABLE = 32  # Collidable world objects (barriers, projectors)
+
+    # Types whose ServerEntityCreate model is {CreatureId(18), QuestChecklistIdx(8)}
+    # and which the server spawns through the creature pipeline.
+    UNIT_MODEL = (NON_PLAYER, SIMPLE, AI_TURRET, SIMPLE_COLLIDABLE)
 
 
 @dataclass
@@ -69,7 +74,9 @@ class EntitySpawn:
         """Convert to Bezgelor spawn format."""
         return {
             "id": self.id,
+            "entity_type": self.entity_type,
             "creature_id": self.creature_id,
+            "quest_checklist_idx": self.quest_checklist_idx,
             "position": self.position,
             "rotation": self.rotation,
             "area_id": self.area_id,
@@ -160,53 +167,75 @@ class SQLParser:
         # Try parsing as regular integer
         return int(value)
 
+    # INSERT INTO `entity` (<columns>) VALUES <tuples>;  (columns vary per block)
+    ENTITY_BLOCK_RE = re.compile(
+        r"INSERT INTO `entity`\s*\(([^)]*)\)\s*VALUES\s*(.*?);",
+        re.IGNORECASE | re.DOTALL
+    )
+    SET_GUID_RE = re.compile(r"SET\s+@GUID\s*=", re.IGNORECASE)
+
     @classmethod
     def _parse_entities(cls, content: str) -> List[EntitySpawn]:
-        """Extract entity spawn data from SQL content."""
-        entities = []
-        entity_id_counter = 0
+        """Extract entity spawn data from SQL content.
 
-        # Extract @WORLD value if set
+        Columns are read by name from each INSERT's column list (blocks differ:
+        QuestChecklistIdx/ActivePropId are optional). @GUID is emulated the way
+        the SQL evaluates it: each `SET @GUID = (SELECT MAX(id) ...)` rebases to
+        the highest id inserted so far.
+        """
+        entities = []
+
         world_id = 0
         world_match = re.search(r'SET\s+@WORLD\s*=\s*(\d+)', content, re.IGNORECASE)
         if world_match:
             world_id = int(world_match.group(1))
 
-        for match in cls.ENTITY_INSERT_RE.finditer(content):
-            values_block = match.group(1)
+        # Walk statements in order so @GUID rebasing matches SQL semantics.
+        max_id = 0
+        guid_base = 0
+        pos = 0
+        events = sorted(
+            [(m.start(), 'set', m) for m in cls.SET_GUID_RE.finditer(content)] +
+            [(m.start(), 'insert', m) for m in cls.ENTITY_BLOCK_RE.finditer(content)],
+            key=lambda e: e[0]
+        )
+        for _, kind, match in events:
+            if kind == 'set':
+                guid_base = max_id
+                continue
 
-            for tuple_match in cls.VALUE_TUPLE_RE.finditer(values_block):
-                values_str = tuple_match.group(1)
-                values = cls._parse_values(values_str)
+            columns = [c.strip().strip('`').lower() for c in match.group(1).split(',')]
+            for tuple_match in cls.VALUE_TUPLE_RE.finditer(match.group(2)):
+                values = cls._parse_values(tuple_match.group(1))
+                if len(values) != len(columns):
+                    print(f"Warning: column/value count mismatch ({len(columns)} vs {len(values)})", file=sys.stderr)
+                    continue
+                row = dict(zip(columns, (v.strip() for v in values)))
 
-                if len(values) >= 16:
-                    try:
-                        # Handle @GUID+N or literal ID
-                        entity_id_counter += 1
-                        spawn_id = cls._parse_int_or_var(values[0], entity_id_counter, world_id)
+                def opt_int(key):
+                    v = row.get(key)
+                    return None if v in (None, '', 'NULL') else cls._parse_int_or_var(v, guid_base, world_id)
 
-                        entity = EntitySpawn(
-                            id=spawn_id,
-                            entity_type=int(values[1]),
-                            creature_id=int(values[2]),
-                            world_id=cls._parse_int_or_var(values[3], 0, world_id),
-                            area_id=int(values[4]),
-                            x=float(values[5]),
-                            y=float(values[6]),
-                            z=float(values[7]),
-                            rx=float(values[8]),
-                            ry=float(values[9]),
-                            rz=float(values[10]),
-                            display_info=int(values[11]),
-                            outfit_info=int(values[12]),
-                            faction1=int(values[13]),
-                            faction2=int(values[14]),
-                            quest_checklist_idx=cls._parse_int_or_var(values[15], 0, 0) if values[15].strip() not in ('NULL', '') else 0,
-                            active_prop_id=cls._parse_int_or_var(values[16], 0, 0) if len(values) > 16 and values[16].strip() not in ('NULL', '') else None
-                        )
-                        entities.append(entity)
-                    except (ValueError, IndexError) as e:
-                        print(f"Warning: Failed to parse entity: {e}", file=sys.stderr)
+                try:
+                    spawn_id = cls._parse_int_or_var(row['id'], guid_base, world_id)
+                    max_id = max(max_id, spawn_id)
+                    entities.append(EntitySpawn(
+                        id=spawn_id,
+                        entity_type=int(row['type']),
+                        creature_id=int(row['creature']),
+                        world_id=cls._parse_int_or_var(row['world'], 0, world_id),
+                        area_id=int(row.get('area', 0)),
+                        x=float(row['x']), y=float(row['y']), z=float(row['z']),
+                        rx=float(row['rx']), ry=float(row['ry']), rz=float(row['rz']),
+                        display_info=int(row.get('displayinfo', 0)),
+                        outfit_info=int(row.get('outfitinfo', 0)),
+                        faction1=int(row.get('faction1', 0)),
+                        faction2=int(row.get('faction2', 0)),
+                        quest_checklist_idx=opt_int('questchecklistidx') or 0,
+                        active_prop_id=opt_int('activepropid'),
+                    ))
+                except (ValueError, KeyError) as e:
+                    print(f"Warning: Failed to parse entity: {e!r}", file=sys.stderr)
 
         return entities
 
@@ -313,9 +342,12 @@ def convert_to_bezgelor_format(
 
     for world_id, world_entities in sorted(by_world.items()):
         # Separate by entity type
-        creatures = [e for e in world_entities if e.entity_type in (EntityType.NPC, EntityType.CREATURE)]
-        resources = [e for e in world_entities if e.entity_type == EntityType.RESOURCE]
-        objects = [e for e in world_entities if e.entity_type == EntityType.OBJECT]
+        creatures = [e for e in world_entities if e.entity_type in EntityType.UNIT_MODEL]
+        resources = [e for e in world_entities if e.entity_type == EntityType.HARVEST_UNIT]
+        objects = [e for e in world_entities if e.entity_type == EntityType.COLLECTABLE_UNIT]
+        skipped = len(world_entities) - len(creatures) - len(resources) - len(objects)
+        if skipped:
+            print(f"  World {world_id}: skipped {skipped} entities of unsupported types", file=sys.stderr)
 
         zone_data = {
             "world_id": world_id,
@@ -426,9 +458,9 @@ def process_single_file(input_path: Path, output_path: Optional[Path] = None):
     print(f"  Found {len(entities)} entities, {len(splines)} splines, {len(stats)} stats")
 
     # Count by type
-    creatures = sum(1 for e in entities if e.entity_type in (EntityType.NPC, EntityType.CREATURE))
-    resources = sum(1 for e in entities if e.entity_type == EntityType.RESOURCE)
-    objects = sum(1 for e in entities if e.entity_type == EntityType.OBJECT)
+    creatures = sum(1 for e in entities if e.entity_type in EntityType.UNIT_MODEL)
+    resources = sum(1 for e in entities if e.entity_type == EntityType.HARVEST_UNIT)
+    objects = sum(1 for e in entities if e.entity_type == EntityType.COLLECTABLE_UNIT)
     print(f"  Breakdown: {creatures} creatures, {resources} resources, {objects} objects")
 
     result = convert_to_bezgelor_format(entities, splines, stats, zone_name)

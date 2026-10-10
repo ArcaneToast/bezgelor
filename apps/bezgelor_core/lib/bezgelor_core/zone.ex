@@ -23,9 +23,7 @@ defmodule BezgelorCore.Zone do
 
   New characters spawn based on their CharacterCreationStart type and faction:
 
-  - Novice/Arkship (0, 4): Faction-specific tutorial arkship
-    - Exile: World 1634 (Gambler's Ruin), Zone 4844 (Cryo Awakening Protocol)
-    - Dominion: World 1537 (Destiny), Zone 4813 (Cryo Awakening Protocol)
+  - Novice/Arkship (0, 4): New Player Experience, World 3460, Zone 6009 (both factions)
   - Veteran (3): Faction-specific Nexus starting zone
   - Level 50 (5): Faction capital city (Thayd/Illium)
 
@@ -47,27 +45,19 @@ defmodule BezgelorCore.Zone do
   @creation_start_pretutorial 4
   @creation_start_level50 5
 
-  # Novice tutorial arkship spawns (PreTutorial = 4)
-  # These are the cryopod awakening tutorial instances where players
-  # wake up from cryosleep and begin the game
-
-  # Exile tutorial: Gambler's Ruin - Cryo Awakening Protocol
-  # World 1634, Zone 4844 - Location 50231
-  @exile_tutorial_start %{
-    world_id: 1634,
-    zone_id: 4844,
-    position: {4088.164551, -7.53978, -3.654721},
-    rotation: {0.0, 0.0, 0.0}
+  # Novice start (PreTutorial = 4): the New Player Experience, world 3460.
+  # Both factions start here (NexusForever CharacterContext starting locations;
+  # matches client WorldLocation2 51596, zone 6009). The older Arkship tutorials
+  # (Exile 1634 Gambler's Ruin, Dominion 1537 Destiny) have no captured spawn data.
+  @novice_start %{
+    world_id: 3460,
+    zone_id: 6009,
+    position: {29.1286, -853.8716, -560.188},
+    rotation: {-2.751458, 0.0, 0.0}
   }
 
-  # Dominion tutorial: Destiny - Cryo Awakening Protocol
-  # World 1537, Zone 4813 - Location 50230
-  @dominion_tutorial_start %{
-    world_id: 1537,
-    zone_id: 4813,
-    position: {4605.650391, -7.57124, 494.995911},
-    rotation: {0.0, 0.0, 0.0}
-  }
+  @exile_tutorial_start @novice_start
+  @dominion_tutorial_start @novice_start
 
   # Exile starting zone on Nexus (Veteran/Nexus = 3)
   @exile_nexus_start %{
@@ -110,24 +100,27 @@ defmodule BezgelorCore.Zone do
 
   ## CharacterCreationStart Types
 
-  - 4 (PreTutorial/Novice): Faction-specific tutorial arkship cryopod awakening
+  - 4 (PreTutorial/Novice): New Player Experience (world 3460)
   - 3 (Nexus/Veteran): Open world on Nexus
   - 5 (Level50): Capital city (Thayd/Illium)
 
   ## Examples
 
       iex> Zone.starting_location(4, 167)  # Novice Exile
-      %{world_id: 1634, zone_id: 4844, position: {4088.164551, -7.53978, -3.654721}, rotation: {0.0, 0.0, 0.0}}
+      %{world_id: 3460, zone_id: 6009, position: {29.1286, -853.8716, -560.188}, rotation: {-2.751458, 0.0, 0.0}}
 
       iex> Zone.starting_location(4, 166)  # Novice Dominion
-      %{world_id: 1537, zone_id: 4813, position: {4605.650391, -7.57124, 494.995911}, rotation: {0.0, 0.0, 0.0}}
+      %{world_id: 3460, zone_id: 6009, position: {29.1286, -853.8716, -560.188}, rotation: {-2.751458, 0.0, 0.0}}
   """
   @spec starting_location(non_neg_integer(), non_neg_integer()) :: spawn_location()
   def starting_location(creation_start, faction_id)
 
   # PreTutorial (Novice = 4) - Faction-specific tutorial arkship cryopod awakening
   def starting_location(@creation_start_pretutorial, @faction_exile), do: @exile_tutorial_start
-  def starting_location(@creation_start_pretutorial, @faction_dominion), do: @dominion_tutorial_start
+
+  def starting_location(@creation_start_pretutorial, @faction_dominion),
+    do: @dominion_tutorial_start
+
   # Fallback for PreTutorial with unknown faction - use Exile arkship
   def starting_location(@creation_start_pretutorial, _faction_id), do: @exile_tutorial_start
 

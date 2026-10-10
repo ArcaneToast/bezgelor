@@ -73,8 +73,24 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   alias BezgelorDb.Inventory
 
   # EntityType values (from NexusForever)
+  # NexusForever EntityType values (NexusForever.Game.Static/Entity/EntityType.cs)
   @entity_type_nonplayer 0
+  @entity_type_simple 10
+  @entity_type_ai_turret 13
   @entity_type_player 20
+  @entity_type_simple_collidable 32
+
+  # Entity types whose model is {CreatureId(18), QuestChecklistIdx(8)}
+  # (NonPlayer/Simple/AiTurret/SimpleCollidableEntityModel in NexusForever).
+  @unit_model_types [
+    @entity_type_nonplayer,
+    @entity_type_simple,
+    @entity_type_ai_turret,
+    @entity_type_simple_collidable
+  ]
+
+  @doc "Entity types spawnable through the creature pipeline (share the NonPlayer model)."
+  def unit_model_types, do: @unit_model_types
 
   # Stat enum values (from NexusForever)
   @stat_health 0
@@ -135,7 +151,9 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
 
   @type stat :: {stat_id :: non_neg_integer(), stat_type :: 0 | 1, value :: number()}
   @type property :: {property_id :: non_neg_integer(), base_value :: float(), value :: float()}
-  @type item_visual :: {slot :: non_neg_integer(), display_id :: non_neg_integer(), colour_set_id :: non_neg_integer(), dye_data :: integer()}
+  @type item_visual ::
+          {slot :: non_neg_integer(), display_id :: non_neg_integer(),
+           colour_set_id :: non_neg_integer(), dye_data :: integer()}
 
   @type t :: %__MODULE__{
           guid: non_neg_integer(),
@@ -229,7 +247,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   end
 
   # Branch entity model writing based on entity type
-  defp write_entity_model(writer, %{entity_type: @entity_type_nonplayer} = packet) do
+  defp write_entity_model(writer, %{entity_type: type} = packet) when type in @unit_model_types do
     write_nonplayer_entity_model(writer, packet)
   end
 
@@ -238,8 +256,10 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   end
 
   # Default to player model for unknown types (shouldn't happen)
-  defp write_entity_model(writer, packet) do
-    write_player_entity_model(writer, packet)
+  # Every other type has its own model layout; writing one with the wrong layout
+  # desynchronizes the rest of the packet, so refuse instead of guessing.
+  defp write_entity_model(_writer, %{entity_type: type}) do
+    raise ArgumentError, "no entity model writer for entity type #{inspect(type)}"
   end
 
   # NonPlayer entity model (creatures, NPCs)
@@ -437,17 +457,18 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
     {_rx, _ry, rz} = spawn.rotation
 
     # Get bones from appearance if available
-    bones = case character do
-      %{appearance: %{bones: bones}} when is_list(bones) -> bones
-      _ -> []
-    end
+    bones =
+      case character do
+        %{appearance: %{bones: bones}} when is_list(bones) -> bones
+        _ -> []
+      end
 
     # Build initial stats for player
     # Health must be > 0 or player spawns dead
     level = character.level || 1
     # Base health calculation - simple formula for now
     # WildStar base health is roughly 200 + (level * 50)
-    max_health = 200 + (level * 50)
+    max_health = 200 + level * 50
 
     stats = [
       {@stat_health, @stat_type_integer, max_health},
@@ -463,18 +484,20 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
 
     # Build visible items from appearance visuals (body parts: face, hair, skin, etc.)
     # Each visual is stored as %{slot: n, display_id: n} or %{"slot" => n, "display_id" => n}
-    appearance_items = case character do
-      %{appearance: %{visuals: visuals}} when is_list(visuals) ->
-        Enum.map(visuals, fn visual ->
-          slot = visual[:slot] || visual["slot"] || 0
-          display_id = visual[:display_id] || visual["display_id"] || 0
-          colour_set_id = visual[:colour_set_id] || visual["colour_set_id"] || 0
-          dye_data = visual[:dye_data] || visual["dye_data"] || 0
-          {slot, display_id, colour_set_id, dye_data}
-        end)
-      _ ->
-        []
-    end
+    appearance_items =
+      case character do
+        %{appearance: %{visuals: visuals}} when is_list(visuals) ->
+          Enum.map(visuals, fn visual ->
+            slot = visual[:slot] || visual["slot"] || 0
+            display_id = visual[:display_id] || visual["display_id"] || 0
+            colour_set_id = visual[:colour_set_id] || visual["colour_set_id"] || 0
+            dye_data = visual[:dye_data] || visual["dye_data"] || 0
+            {slot, display_id, colour_set_id, dye_data}
+          end)
+
+        _ ->
+          []
+      end
 
     # Get gear visuals (equipped items: armor, weapons)
     gear_items = get_gear_visuals(character.id, character.class)
@@ -482,7 +505,9 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
     # Combine appearance and gear visuals
     visible_items = appearance_items ++ gear_items
 
-    Logger.debug("ServerEntityCreate: #{length(appearance_items)} appearance + #{length(gear_items)} gear = #{length(visible_items)} visible items")
+    Logger.debug(
+      "ServerEntityCreate: #{length(appearance_items)} appearance + #{length(gear_items)} gear = #{length(visible_items)} visible items"
+    )
 
     %__MODULE__{
       guid: player_guid,
@@ -593,7 +618,8 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       cond do
         spawn_def[:faction1] && spawn_def[:faction1] > 0 -> spawn_def[:faction1]
         entity.faction && entity.faction > 0 -> entity.faction
-        true -> 219  # Default neutral faction
+        # Default neutral faction
+        true -> 219
       end
 
     # Get display_info from spawn_def, entity, or template
@@ -631,7 +657,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
 
     %__MODULE__{
       guid: entity.guid,
-      entity_type: @entity_type_nonplayer,
+      entity_type: spawn_entity_type(spawn_def),
       creature_id: creature_id,
       quest_checklist_idx: spawn_def[:quest_checklist_idx] || 0,
       create_flags: 0,
@@ -646,6 +672,13 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       position: {pos_x, pos_y, pos_z},
       rotation: rotation
     }
+  end
+
+  defp spawn_entity_type(spawn_def) do
+    case spawn_def[:entity_type] do
+      type when type in @unit_model_types -> type
+      _ -> @entity_type_nonplayer
+    end
   end
 
   # Get gear visuals for a character from their equipped inventory items
