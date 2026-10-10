@@ -139,7 +139,11 @@ defmodule BezgelorData.Store do
     :classes,
     :spell_levels,
     :spell4_bases,
-    :spell_cooldowns
+    :spell_cooldowns,
+    # Spell effects and telegraphs (client Spell4Effects, Spell4Telegraph, TelegraphDamage)
+    :spell4_effects,
+    :spell4_telegraphs,
+    :telegraph_damage
   ]
 
   # Secondary index tables for efficient lookups by foreign key
@@ -182,7 +186,10 @@ defmodule BezgelorData.Store do
     # Spline nodes indexed by spline_id for efficient lookup
     :spline_nodes_by_spline,
     # Spell4 entries (tiers) by their Spell4Base id
-    :spells_by_base
+    :spells_by_base,
+    # Spell4Effects and Spell4Telegraph rows by Spell4 id
+    :effects_by_spell,
+    :telegraphs_by_spell
   ]
 
   # Client API
@@ -1730,6 +1737,34 @@ defmodule BezgelorData.Store do
     end
   end
 
+  @doc """
+  Spell4Effects rows for a Spell4 id, in execution order (orderIndex).
+
+  Rows are stored sparse: zero-valued fields are absent, so read them with
+  `Map.get(effect, field, 0)`.
+  """
+  @spec get_spell4_effects(non_neg_integer()) :: [map()]
+  def get_spell4_effects(spell4_id) do
+    :effects_by_spell
+    |> lookup_index(spell4_id)
+    |> then(&fetch_by_ids(:spell4_effects, &1))
+    |> Enum.sort_by(&{Map.get(&1, :orderIndex, 0), &1.id})
+  end
+
+  @doc "TelegraphDamage entries (shapes) a Spell4 uses."
+  @spec get_spell4_telegraphs(non_neg_integer()) :: [map()]
+  def get_spell4_telegraphs(spell4_id) do
+    :telegraphs_by_spell
+    |> lookup_index(spell4_id)
+    |> then(&fetch_by_ids(:spell4_telegraphs, &1))
+    |> Enum.flat_map(fn link ->
+      case get(:telegraph_damage, link.telegraphDamageId) do
+        {:ok, telegraph} -> [telegraph]
+        :error -> []
+      end
+    end)
+  end
+
   @doc "List all character creation templates."
   @spec get_all_character_creations() :: [map()]
   def get_all_character_creations, do: list(:character_creations)
@@ -2230,6 +2265,9 @@ defmodule BezgelorData.Store do
       fn -> load_client_table(:spell_levels, "SpellLevel.json", "spelllevel") end,
       fn -> load_client_table(:spell4_bases, "Spell4Base.json", "spell4base") end,
       fn -> load_client_table(:spell_cooldowns, "SpellCoolDown.json", "spellcooldown") end,
+      fn -> load_client_table(:spell4_effects, "Spell4Effects.json", "spell4effects") end,
+      fn -> load_client_table(:spell4_telegraphs, "Spell4Telegraph.json", "spell4telegraph") end,
+      fn -> load_client_table(:telegraph_damage, "TelegraphDamage.json", "telegraphdamage") end,
       # Character customization
       fn -> load_character_customizations() end,
       # Item display source entries
@@ -3430,7 +3468,9 @@ defmodule BezgelorData.Store do
       # Spline node index
       fn -> build_index(:spline_nodes, :spline_nodes_by_spline, :spline_id) end,
       # Spell4 tiers by Spell4Base
-      fn -> build_index(:spells, :spells_by_base, :base_spell_id) end
+      fn -> build_index(:spells, :spells_by_base, :base_spell_id) end,
+      fn -> build_index(:spell4_effects, :effects_by_spell, :spellId) end,
+      fn -> build_index(:spell4_telegraphs, :telegraphs_by_spell, :spell4Id) end
     ]
 
     Enum.each(index_builders, fn builder -> builder.() end)

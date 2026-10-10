@@ -48,6 +48,25 @@ TABLE_CONFIG = {
         'key': 'spellcooldown',
         'transform': lambda records: records
     },
+    'Spell4Effects.tbl': {
+        'output': 'Spell4Effects.json',
+        'key': 'spell4effects',
+        # 131k rows x 42 columns, mostly zero: omit zero fields (readers default to 0).
+        'transform': lambda records: [sparse(r, keep=('ID', 'spellId')) for r in records],
+        'compact': True
+    },
+    'Spell4Telegraph.tbl': {
+        'output': 'Spell4Telegraph.json',
+        'key': 'spell4telegraph',
+        'transform': lambda records: records,
+        'compact': True
+    },
+    'TelegraphDamage.tbl': {
+        'output': 'TelegraphDamage.json',
+        'key': 'telegraphdamage',
+        'transform': lambda records: records,
+        'compact': True
+    },
     'Class.tbl': {
         'output': 'Class.json',
         'key': 'class',
@@ -74,6 +93,11 @@ SPELL4BASE_FIELDS = [
     'spell4BaseIdPrerequisiteSpell', 'spell4SpellTypesIdSpellType', 'castMethod', 'school',
     'spellClass', 'weaponSlot', 'castBarType', 'classIdPlayer', 'targetingFlags', 'telegraphFlagsEnum',
 ]
+
+
+def sparse(record: dict, keep=('ID',)) -> dict:
+    """Drop zero/empty values (except `keep` keys) to shrink large, mostly-zero tables."""
+    return {k: v for k, v in record.items() if k in keep or v not in (0, 0.0, '', False)}
 
 
 def select_fields(record: dict, fields: list) -> dict:
