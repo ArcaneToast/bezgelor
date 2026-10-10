@@ -255,7 +255,12 @@ defmodule BezgelorWorld.CreatureManager do
 
   @impl true
   def handle_call({:get_creature, guid}, _from, state) do
-    {:reply, Map.get(state.creatures, guid), state}
+    now = System.monotonic_time(:millisecond)
+
+    case Map.get(state.creatures, guid) do
+      nil -> {:reply, nil, state}
+      creature_state -> {:reply, at_current_position(creature_state, now), state}
+    end
   end
 
   @impl true
@@ -265,13 +270,15 @@ defmodule BezgelorWorld.CreatureManager do
 
   @impl true
   def handle_call({:get_creatures_in_range, world_id, position, range}, _from, state) do
+    now = System.monotonic_time(:millisecond)
+
     creatures =
-      state.creatures
-      |> Map.values()
-      |> Enum.filter(fn %{entity: entity, ai: ai} = creature_state ->
-        Map.get(creature_state, :world_id) == world_id and not AI.dead?(ai) and
-          AI.distance(entity.position, position) <= range
-      end)
+      for {_guid, creature_state} <- state.creatures,
+          Map.get(creature_state, :world_id) == world_id,
+          not AI.dead?(creature_state.ai),
+          creature_state = at_current_position(creature_state, now),
+          AI.distance(creature_state.entity.position, position) <= range,
+          do: creature_state
 
     {:reply, creatures, state}
   end
@@ -479,6 +486,16 @@ defmodule BezgelorWorld.CreatureManager do
 
         {{:ok, %{health: health, killed: health == 0}},
          %{state | creatures: Map.put(state.creatures, guid, creature_state)}}
+    end
+  end
+
+  # A moving creature's entity.position is where its current leg ends (the client
+  # animates the leg from one command); spells and other readers want where it
+  # is now.
+  defp at_current_position(creature_state, now) do
+    case AI.current_position(creature_state.ai, now) do
+      nil -> creature_state
+      position -> put_in(creature_state.entity.position, position)
     end
   end
 
@@ -1292,7 +1309,7 @@ defmodule BezgelorWorld.CreatureManager do
     now = System.monotonic_time(:millisecond)
 
     creature_state =
-      case AI.spline_position(creature_state.ai, now) do
+      case AI.current_position(creature_state.ai, now) do
         nil ->
           creature_state
 

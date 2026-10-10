@@ -278,4 +278,21 @@ defmodule BezgelorCore.AITest do
       assert :none == AI.tick(ai, %{attack_speed: 2000})
     end
   end
+  describe "current_position/2" do
+    test "halfway through a wander leg the creature is halfway along it" do
+      ai = AI.start_wander(AI.new({0.0, 0.0, 0.0}), [{0.0, 0.0, 0.0}, {10.0, 0.0, 0.0}], 4_000, 1_000)
+
+      {x, _y, _z} = AI.current_position(ai, 3_000)
+      assert_in_delta x, 5.0, 0.01
+      assert {10.0, +0.0, +0.0} = AI.current_position(ai, 9_000)
+    end
+
+    test "idle or finished creatures aren't moving" do
+      ai = AI.new({1.0, 2.0, 3.0})
+      assert AI.current_position(ai, 0) == nil
+
+      done = ai |> AI.start_wander([{0.0, 0.0, 0.0}, {10.0, 0.0, 0.0}], 4_000, 0) |> AI.complete_wander()
+      assert AI.current_position(done, 1_000) == nil
+    end
+  end
 end

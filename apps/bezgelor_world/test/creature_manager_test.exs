@@ -283,6 +283,31 @@ defmodule BezgelorWorld.CreatureManagerTest do
     end
   end
 
+  describe "moving creatures" do
+    # The client animates a whole wander leg from one command; the server stores
+    # the leg's end, but range queries (spell targets) must use where it is now.
+    test "range queries see a wandering creature where it is along its path" do
+      start = {7000.0, 0.0, 7000.0}
+      finish = {7040.0, 0.0, 7000.0}
+      {:ok, guid} = CreatureManager.spawn_creature(1, start, 1)
+      now = System.monotonic_time(:millisecond)
+
+      :sys.replace_state(CreatureManager, fn state ->
+        update_in(state, [:creatures, guid], fn c ->
+          ai = AI.start_wander(c.ai, [start, finish], 20_000, now - 10_000)
+          %{c | ai: ai, entity: %{c.entity | position: finish}}
+        end)
+      end)
+
+      in_range = &Enum.map(CreatureManager.get_creatures_in_range(1, &1, 3.0), fn c -> c.entity.guid end)
+      assert guid in in_range.({7020.0, 0.0, 7000.0})
+      refute guid in in_range.(finish)
+
+      {x, _, _} = CreatureManager.get_creature(guid).entity.position
+      assert_in_delta x, 7020.0, 1.0
+    end
+  end
+
   describe "load_zone_spawns" do
     # A zone instance asks for its world's spawns every time it starts, including
     # supervisor restarts: a second load must not duplicate every creature.

@@ -784,6 +784,24 @@ defmodule BezgelorCore.AI do
     end
   end
 
+  @doc """
+  Where a moving creature is now: along its patrol spline, or along the path of
+  the wander or patrol leg in progress (the client animates the whole leg from
+  one command). `nil` when it isn't moving.
+  """
+  @spec current_position(t(), integer()) :: {float(), float(), float()} | nil
+  def current_position(%__MODULE__{} = ai, now) do
+    case spline_position(ai, now) do
+      nil ->
+        if ai.state in [:wandering, :patrol] and is_integer(ai.movement_start_time) and
+             ai.movement_path != [],
+           do: get_movement_position(ai, now)
+
+      position ->
+        position
+    end
+  end
+
   # Remember how far along the spline the creature got so it resumes there.
   defp pause_spline_patrol(%__MODULE__{} = ai, now) do
     case spline_progress(ai, now) do
