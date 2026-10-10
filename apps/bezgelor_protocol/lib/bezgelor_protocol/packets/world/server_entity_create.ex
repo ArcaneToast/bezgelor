@@ -694,14 +694,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
     # Get spawn_def for faction/display overrides
     spawn_def = Map.get(creature_state, :spawn_def, %{})
 
-    # Get faction from spawn_def, entity, or template
-    faction =
-      cond do
-        spawn_def[:faction1] && spawn_def[:faction1] > 0 -> spawn_def[:faction1]
-        entity.faction && entity.faction > 0 -> entity.faction
-        # Default neutral faction
-        true -> 219
-      end
+    {faction, faction2} = creature_factions(creature_state)
 
     # Get display_info from spawn_def, entity, or template
     display_info =
@@ -710,14 +703,6 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
         entity.display_info && entity.display_info > 0 -> entity.display_info
         template.display_info && template.display_info > 0 -> template.display_info
         true -> 0
-      end
-
-    # Faction2 is sent separately (the client uses Faction1, falling back to
-    # Faction2 when Faction1 doesn't resolve).
-    faction2 =
-      cond do
-        spawn_def[:faction2] && spawn_def[:faction2] > 0 -> spawn_def[:faction2]
-        true -> faction
       end
 
     # Build stats - creatures need health and level
@@ -766,6 +751,28 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       rotation: rotation,
       initial_commands: :client_defaults
     }
+  end
+
+  @doc """
+  A creature's `{faction1, faction2}`: the spawn's factions, else the entity's,
+  else 219 (neutral). The client uses Faction1, falling back to Faction2 when
+  Faction1 doesn't resolve.
+  """
+  @spec creature_factions(map()) :: {non_neg_integer(), non_neg_integer()}
+  def creature_factions(%{entity: entity} = creature_state) do
+    spawn_def = Map.get(creature_state, :spawn_def) || %{}
+
+    faction =
+      cond do
+        spawn_def[:faction1] && spawn_def[:faction1] > 0 -> spawn_def[:faction1]
+        entity.faction && entity.faction > 0 -> entity.faction
+        true -> 219
+      end
+
+    faction2 =
+      if spawn_def[:faction2] && spawn_def[:faction2] > 0, do: spawn_def[:faction2], else: faction
+
+    {faction, faction2}
   end
 
   # NexusForever NonPlayerEntity sets HasInteractionPrereq for vendors.

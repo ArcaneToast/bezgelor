@@ -1,0 +1,317 @@
+defmodule BezgelorWorld.Spell.DamageCalculator do
+  @moduledoc """
+  Spell damage, ported from NexusForever `DamageCalculator`.
+
+  Order: deflect roll -> base damage (stat parameters + entity parameters, scaled
+  by the effect's multiplier and the attacker's damage-dealt multiplier) ->
+  variance (95-102%) -> armor mitigation -> crit -> glance -> shield absorb.
+
+  Units are maps:
+
+      %{level: 3, health: 500, max_health: 500, shield: 0, max_shield: 0,
+        properties: %{property_id => value}}
+
+  Properties missing from `:properties` take their UnitProperty2 default.
+
+  Deviations from NexusForever, each a fix to an evident bug there:
+
+    * Physical damage uses DamageMitigationPctOffsetPhysical (NF reads the
+      Magic offset for both Physical and Magic).
+    * Crit severity starts from CriticalHitSeverityMultiplier (UnitProperty2
+      default 1.5); NF's base is 0, so a crit would deal no damage.
+  """
+
+  alias BezgelorData.Store
+
+  # SpellEffectType
+  @transference 0x05
+  @damage 0x08
+  @heal 0x0A
+  @distance_dependent_damage 0x0C
+  @distributed_damage 0x21
+  @heal_shields 0x76
+  @damage_shields 0x8A
+
+  # SpellEffectParameterType
+  @brutality 1
+  @finesse 2
+  @tech 3
+  @moxie 4
+  @insight 5
+  @target_max_health 7
+  @caster_max_health 8
+  @per_level 10
+  @grit 11
+  @assault_power 12
+  @support_power 13
+  @caster_shield_capacity 14
+  @target_shield_capacity 15
+  @caster_max_shield_capacity 16
+  @target_max_shield_capacity 17
+  @item_budget 18
+  @target_current_health 19
+  @target_missing_health 21
+  @target_missing_shields 22
+  @caster_current_health 23
+  @caster_missing_health 25
+  @caster_missing_shields 26
+
+  # Property
+  @strength 0
+  @dexterity 1
+  @technology 2
+  @magic 3
+  @wisdom 4
+  @rating_avoid_increase 33
+  @rating_crit_chance_increase 34
+  @assault_rating 35
+  @support_rating 36
+  @stamina 40
+  @armor 42
+  @rating_crit_severity_increase 47
+  @rating_glance_chance 58
+  @rating_glance_amount 61
+  @base_avoid_chance 101
+  @base_crit_chance 102
+  @critical_hit_severity_multiplier 127
+  @damage_mitigation_physical 144
+  @damage_mitigation_tech 145
+  @damage_mitigation_magic 146
+  @base_glance_chance 164
+  @shield_mitigation_max 175
+  @base_glance_amount 195
+
+  # DamageType
+  @physical 1
+  @tech_damage 2
+  @magic_damage 3
+
+  # CombatResult
+  @critical 1
+  @hit 2
+
+  @type unit :: map()
+  @type description :: %{
+          damage_type: non_neg_integer(),
+          combat_result: non_neg_integer(),
+          raw_damage: non_neg_integer(),
+          raw_scaled_damage: non_neg_integer(),
+          adjusted_damage: non_neg_integer(),
+          shield_absorb_amount: non_neg_integer(),
+          absorbed_amount: non_neg_integer(),
+          glance_amount: non_neg_integer()
+        }
+
+  @doc """
+  Damage `effect` (a Spell4Effects row) from `attacker` deals to `victim`.
+
+  Returns `:deflect` or `{:hit, description}`. `opts[:random]` is
+  `fn low, high -> integer end` with C# `Random.Next` semantics (high
+  exclusive); tests pass a fixed one.
+  """
+  @spec calculate(unit(), unit(), map(), keyword()) :: :deflect | {:hit, description()}
+  def calculate(attacker, victim, effect, opts \\ []) do
+    random = Keyword.get(opts, :random, &next/2)
+    damage_type = field(effect, :damageType)
+
+    if success?(rating_percent(victim, @rating_avoid_increase), random) do
+      :deflect
+    else
+      base = base_damage(attacker, victim, effect)
+      damage = trunc(base * (random.(95, 103) / 100))
+      damage = armor_mitigation(victim, damage_type, damage)
+      {damage, result} = crit(attacker, damage, random)
+      {damage, glance} = glance(victim, damage, random)
+
+      shielded = min(field(victim, :shield), trunc(damage * property(victim, @shield_mitigation_max)))
+
+      {:hit,
+       %{
+         damage_type: damage_type,
+         combat_result: result,
+         raw_damage: base,
+         raw_scaled_damage: base,
+         adjusted_damage: damage - shielded,
+         shield_absorb_amount: shielded,
+         absorbed_amount: 0,
+         glance_amount: glance
+       }}
+    end
+  end
+
+  @doc "Base damage before variance and mitigation (NexusForever CalculateBaseDamage)."
+  @spec base_damage(unit(), unit(), map()) :: non_neg_integer()
+  def base_damage(attacker, victim, effect) do
+    property_damage = property_damage(attacker, effect)
+    entity_damage = entity_damage(attacker, victim, effect)
+
+    {multiplier, type_base} =
+      case field(effect, :effectType) do
+        @transference ->
+          {bits_to_float(field(effect, :dataBits02)), field(effect, :dataBits03)}
+
+        type
+        when type in [
+               @damage,
+               @heal,
+               @distance_dependent_damage,
+               @distributed_damage,
+               @heal_shields,
+               @damage_shields
+             ] ->
+          {bits_to_float(field(effect, :dataBits00)), field(effect, :dataBits01)}
+
+        _ ->
+          {1.0, 0}
+      end
+
+    base = property_damage + (type_base + entity_damage) * multiplier
+    dealt_multiplier = property(attacker, field(effect, :damageType) + 140)
+    max(trunc(dealt_multiplier * base), 0)
+  end
+
+  # NexusForever CalculateBasePropertyDamage: primary stats and power ratings.
+  defp property_damage(caster, effect) do
+    {ap_scale, sp_scale} =
+      case Store.get_game_formula(1266) do
+        {:ok, f} -> {f.datafloat0, f.datafloat01}
+        :error -> {0.25, 0.25}
+      end
+
+    value =
+      parameters(effect)
+      |> Enum.reduce(0.0, fn {type, scale}, acc ->
+        stat =
+          case type do
+            @brutality -> property(caster, @strength)
+            @finesse -> property(caster, @dexterity)
+            @tech -> property(caster, @technology)
+            @moxie -> property(caster, @magic)
+            @insight -> property(caster, @wisdom)
+            @grit -> property(caster, @stamina)
+            @assault_power -> property(caster, @assault_rating) * ap_scale
+            @support_power -> property(caster, @support_rating) * sp_scale
+            _ -> 0.0
+          end
+
+        acc + stat * scale
+      end)
+
+    if value >= 0, do: Float.ceil(value), else: Float.floor(value)
+  end
+
+  # NexusForever CalculateBaseEntityDamage: health, shields, level, item budget.
+  defp entity_damage(caster, target, effect) do
+    parameters(effect)
+    |> Enum.reduce(0.0, fn {type, scale}, acc ->
+      value =
+        case type do
+          @target_max_health -> field(target, :max_health)
+          @caster_max_health -> field(caster, :max_health)
+          @caster_shield_capacity -> field(caster, :shield)
+          @target_shield_capacity -> field(target, :shield)
+          @caster_max_shield_capacity -> field(caster, :max_shield)
+          @target_max_shield_capacity -> field(target, :max_shield)
+          @item_budget -> scale
+          @target_current_health -> field(target, :health)
+          @target_missing_health -> field(target, :max_health) - field(target, :health)
+          @target_missing_shields -> field(target, :max_shield) - field(target, :shield)
+          @caster_current_health -> field(caster, :health)
+          @caster_missing_health -> field(caster, :max_health) - field(caster, :health)
+          @caster_missing_shields -> field(caster, :max_shield) - field(caster, :shield)
+          @per_level -> level(caster)
+          _ -> 0
+        end
+
+      acc + value * scale
+    end)
+  end
+
+  defp armor_mitigation(victim, damage_type, damage) do
+    {:ok, f} = Store.get_game_formula(1234)
+    maximum = f.dataint01 * 0.01
+
+    pct = f.datafloat0 / level(victim) * f.datafloat01 * property(victim, @armor) / 100
+
+    pct =
+      pct +
+        case damage_type do
+          @physical -> property(victim, @damage_mitigation_physical)
+          @tech_damage -> property(victim, @damage_mitigation_tech)
+          @magic_damage -> property(victim, @damage_mitigation_magic)
+          _ -> 0.0
+        end
+
+    if pct > 0, do: round(damage * (1 - min(max(pct, 0.0), maximum))), else: damage
+  end
+
+  defp crit(attacker, damage, random) do
+    rate = rating_percent(attacker, @rating_crit_chance_increase)
+
+    if rate > 0 and success?(rate, random) do
+      {round(damage * rating_percent(attacker, @rating_crit_severity_increase)), @critical}
+    else
+      {damage, @hit}
+    end
+  end
+
+  defp glance(victim, damage, random) do
+    chance = rating_percent(victim, @rating_glance_chance)
+
+    if chance > 0 and success?(chance, random) do
+      glanced = round(damage * (1 - rating_percent(victim, @rating_glance_amount)))
+      {glanced, damage - glanced}
+    else
+      {damage, 0}
+    end
+  end
+
+  # NexusForever GetRatingPercentMod / GetBasePercentMod.
+  @rating_formulas %{
+    @rating_avoid_increase => {1235, @base_avoid_chance},
+    @rating_crit_chance_increase => {1231, @base_crit_chance},
+    @rating_crit_severity_increase => {1232, @critical_hit_severity_multiplier},
+    @rating_glance_chance => {1245, @base_glance_chance},
+    @rating_glance_amount => {1271, @base_glance_amount}
+  }
+
+  defp rating_percent(unit, rating) do
+    {formula_id, base_property} = Map.fetch!(@rating_formulas, rating)
+    {:ok, f} = Store.get_game_formula(formula_id)
+
+    rating_mod = f.datafloat0 / level(unit) * f.datafloat01 * property(unit, rating)
+    min((property(unit, base_property) + rating_mod) * 100, f.dataint01) / 100
+  end
+
+  # NexusForever IsSuccessfulChance: Random.Next(1, 10000) <= pct * 10000.
+  defp success?(pct, random), do: random.(1, 10_000) <= pct * 10_000
+
+  defp next(low, high), do: low + :rand.uniform(high - low) - 1
+
+  defp parameters(effect) do
+    for i <- 0..3,
+        type = field(effect, :"parameterType0#{i}"),
+        type != 0,
+        do: {type, field(effect, :"parameterValue0#{i}") / 1}
+  end
+
+  defp property(unit, id) do
+    case unit |> Map.get(:properties, %{}) |> Map.fetch(id) do
+      {:ok, value} -> value / 1
+      :error -> Store.unit_property_default(id)
+    end
+  end
+
+  # Spell4Effects rows are sparse (absent = 0); units may omit vitals too.
+  defp field(map, key), do: Map.get(map, key) || 0
+
+  defp level(unit), do: max(field(unit, :level), 1)
+
+  # DataBits hold a float's raw bits; NaN/Infinity patterns count as 0.
+  defp bits_to_float(bits) do
+    case <<bits::unsigned-32>> do
+      <<value::float-32>> -> value
+      _ -> 0.0
+    end
+  end
+end
