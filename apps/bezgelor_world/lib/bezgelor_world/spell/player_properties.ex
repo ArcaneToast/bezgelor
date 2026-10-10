@@ -80,31 +80,34 @@ defmodule BezgelorWorld.Spell.PlayerProperties do
   @level_scale 3
 
   @doc """
-  A character's properties: base for its class and level plus its equipped items.
-  Without a database (or on error) only the base properties.
+  A character's properties: base for its class and level plus its equipped items
+  (`equipped_items/1` unless given). Without a database (or on error) only the
+  base properties.
   """
-  @spec for_character(map()) :: %{non_neg_integer() => float()}
-  def for_character(character) do
+  @spec for_character(map(), [map()] | nil) :: %{non_neg_integer() => float()}
+  def for_character(character, items \\ nil) do
+    items = items || equipped_items(character)
     base = base(Map.get(character, :class), Map.get(character, :level))
-    Map.merge(base, equipment(character), fn _property, a, b -> a + b end)
+
+    equipment = items |> Enum.map(& &1.item_id) |> BezgelorWorld.ItemProperties.sum()
+    Map.merge(base, equipment, fn _property, a, b -> a + b end)
   end
 
-  defp equipment(%{id: id}) when is_integer(id) do
-    id
-    |> BezgelorDb.Inventory.get_items(:equipped)
-    |> Enum.map(& &1.item_id)
-    |> BezgelorWorld.ItemProperties.sum()
+  @doc "A character's equipped inventory items ([] without a database or on error)."
+  @spec equipped_items(map()) :: [map()]
+  def equipped_items(%{id: id}) when is_integer(id) do
+    BezgelorDb.Inventory.get_items(id, :equipped)
   rescue
     error ->
-      Logger.debug("No equipment properties for character #{id}: #{Exception.message(error)}")
-      %{}
+      Logger.debug("No equipment for character #{id}: #{Exception.message(error)}")
+      []
   catch
     :exit, reason ->
-      Logger.debug("No equipment properties for character #{id}: #{inspect(reason)}")
-      %{}
+      Logger.debug("No equipment for character #{id}: #{inspect(reason)}")
+      []
   end
 
-  defp equipment(_character), do: %{}
+  def equipped_items(_character), do: []
 
   @doc "Base properties (`%{property_id => value}`) for a class at a level."
   @spec base(non_neg_integer() | nil, non_neg_integer() | nil) :: %{non_neg_integer() => float()}

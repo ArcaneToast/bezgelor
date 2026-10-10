@@ -30,7 +30,7 @@ defmodule BezgelorWorld.Spell.Caster do
   alias BezgelorData.Store
   alias BezgelorProtocol.PacketWriter
   alias BezgelorWorld.Faction
-  alias BezgelorWorld.Spell.{DamageCalculator, Unit}
+  alias BezgelorWorld.Spell.{DamageCalculator, Prerequisite, Unit}
 
   alias BezgelorProtocol.Packets.World.{
     ServerCombatLog,
@@ -127,7 +127,7 @@ defmodule BezgelorWorld.Spell.Caster do
     client_cast_id = Map.get(request, :client_cast_id, 0)
 
     with {:ok, spell4} <- fetch_spell4(request, tier),
-         :ok <- check_cast(caster, spell4, now) do
+         :ok <- check_cast(caster, spell4, request, now) do
       start(caster, spell4, request, unit, now)
     else
       :error ->
@@ -178,13 +178,13 @@ defmodule BezgelorWorld.Spell.Caster do
         # Proxy effects on the caster: it casts the proxied spell, which runs
         # through the same loop (not user-initiated, parented to this spell).
         {caster, proxy_actions} =
-          Enum.reduce(proxies, {caster, []}, fn proxied_id, {caster, acc} ->
-            request = %{
-              spell4_id: proxied_id,
-              user_initiated: false,
-              parent_spell4_id: spell4.id,
-              root_spell4_id: Map.get(cast, :root_spell4_id) || spell4.id
-            }
+          Enum.reduce(proxies, {caster, []}, fn proxied, {caster, acc} ->
+            request =
+              Map.merge(proxied, %{
+                user_initiated: false,
+                parent_spell4_id: spell4.id,
+                root_spell4_id: root_spell4_id(cast, spell4)
+              })
 
             {caster, actions} = cast(caster, request, unit, now)
             {caster, acc ++ actions}
@@ -240,14 +240,18 @@ defmodule BezgelorWorld.Spell.Caster do
   def casting?(%__MODULE__{pending: pending}), do: map_size(pending) > 0
 
   # NexusForever Spell.CheckCast (cooldown and global cooldown parts).
-  defp check_cast(caster, spell4, now) do
+  defp check_cast(caster, spell4, request, now) do
     cond do
       active?(Map.get(caster.cooldowns, spell4.id), now) ->
         {:error, @cast_result_spell_cooldown, spell4.id}
 
       # "this isn't entirely correct, research GlobalCooldownEnum" (NexusForever):
-      # only spells with enum 0 are blocked by the global cooldown.
-      spell4.global_cooldown_enum == 0 and active?(caster.global_cooldown_until, now) ->
+      # only spells with enum 0 are blocked by the global cooldown. Unlike
+      # NexusForever, casts proxied by another spell aren't: the global cooldown
+      # belongs to the cast the player started (the Warrior auto-attack, which
+      # starts one, proxies Relentless Strikes, which is blocked by one).
+      user_initiated?(request) and spell4.global_cooldown_enum == 0 and
+          active?(caster.global_cooldown_until, now) ->
         {:error, @cast_result_spell_global_cooldown, spell4.id}
 
       true ->
@@ -259,7 +263,7 @@ defmodule BezgelorWorld.Spell.Caster do
     cast_id = caster.next_cast_id
 
     global_cooldown =
-      case Store.get_spell_cooldown_time(spell4.global_cooldown_id) do
+      case user_initiated?(request) && Store.get_spell_cooldown_time(spell4.global_cooldown_id) do
         ms when is_integer(ms) and ms > 0 -> ms
         _ -> 0
       end
@@ -291,7 +295,7 @@ defmodule BezgelorWorld.Spell.Caster do
         field_position: unit.position,
         yaw: yaw(unit),
         initial_positions: [initial_position(unit)],
-        user_initiated_spell_cast: Map.get(request, :user_initiated, true)
+        user_initiated_spell_cast: user_initiated?(request)
       })
 
     {caster,
@@ -302,6 +306,13 @@ defmodule BezgelorWorld.Spell.Caster do
   defp fetch_spell4(request, tier), do: Store.get_spell4_for_tier(request.spell4_base_id, tier)
 
   defp active?(until, now), do: is_integer(until) and until > now
+
+  defp user_initiated?(request), do: Map.get(request, :user_initiated, true)
+
+  defp root_spell4_id(%{root_spell4_id: root}, _spell4) when is_integer(root) and root > 0,
+    do: root
+
+  defp root_spell4_id(_cast, spell4), do: spell4.id
 
   # -- targets and effects (NexusForever SelectTargets / ExecuteEffects) --------
 
@@ -349,7 +360,10 @@ defmodule BezgelorWorld.Spell.Caster do
       flags = Map.get(effect, :targetFlags, 0)
       type = Map.get(effect, :effectType, 0)
 
-      if type in [@effect_damage, @effect_proxy] do
+      # Effects gated on the caster (e.g. the Warrior auto-attack's proxies)
+      # only run when it meets their prerequisite.
+      if type in [@effect_damage, @effect_proxy] and
+           Prerequisite.met?(Map.get(effect, :prerequisiteIdCasterApply, 0), caster_unit) do
         effect_id = next_effect_id(world)
 
         {targets, actions, proxies} =
@@ -386,7 +400,7 @@ defmodule BezgelorWorld.Spell.Caster do
 
     proxies =
       if t.unit.guid == caster_unit.guid,
-        do: proxies ++ [Map.get(effect, :dataBits00, 0)],
+        do: proxies ++ [proxied_spell(effect)],
         else: proxies
 
     {targets, actions, proxies}
@@ -407,6 +421,16 @@ defmodule BezgelorWorld.Spell.Caster do
     targets = List.replace_at(targets, index, %{t | effects: t.effects ++ [info]})
     targets = track_health(targets, victim.guid, Map.get(info, :damage))
     {targets, actions ++ new_actions, proxies}
+  end
+
+  # dataBits00 is the Spell4 to cast, or with dataBits08 = 1 a Spell4Base cast at
+  # the caster's tier (the Warrior auto-attack proxies Relentless Strikes, base
+  # 18309, this way; read as a Spell4 id, 18309 is an unrelated Brawler stun).
+  defp proxied_spell(effect) do
+    case Map.get(effect, :dataBits08, 0) do
+      1 -> %{spell4_base_id: Map.get(effect, :dataBits00, 0), tier: 1}
+      _ -> %{spell4_id: Map.get(effect, :dataBits00, 0)}
+    end
   end
 
   # NexusForever HandleEffectDamage: target.CanAttack(caster). Players can't be

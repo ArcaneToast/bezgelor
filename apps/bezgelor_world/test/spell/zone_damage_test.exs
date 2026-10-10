@@ -103,6 +103,32 @@ defmodule BezgelorWorld.Spell.ZoneDamageTest do
     CreatureViewers.remove(guid, conn)
   end
 
+  # No database here, so no equipped weapon: the Warrior's default attack is the
+  # unarmed punch (26434), which damages the selected (primary) target.
+  test "the default attack hits the selected target", %{zone: zone, world_id: w} do
+    conn = fake_connection()
+    guid = hostile_creature(w, 250)
+    CreatureViewers.add(guid, conn)
+    enter(zone, conn)
+
+    Instance.set_target(zone, EntityId.player(77), guid)
+    Instance.default_attack(zone, EntityId.player(77))
+
+    assert_receive {:sent, :server_spell_start}
+    assert_receive {:sent, :server_combat_log}
+    assert_receive {:sent, :server_entity_health_update}
+    assert_receive {:sent, :server_spell_go}
+    assert CreatureManager.get_creature(guid).entity.health < 250
+
+    # Without a target the punch hits nothing.
+    Instance.set_target(zone, EntityId.player(77), 0)
+    Process.sleep(1_100)
+    Instance.default_attack(zone, EntityId.player(77))
+    assert_receive {:sent, :server_spell_go}
+    refute_receive {:sent, :server_entity_health_update}, 200
+    CreatureViewers.remove(guid, conn)
+  end
+
   test "a killing blow kills the creature", %{zone: zone, world_id: w} do
     conn = fake_connection()
     guid = hostile_creature(w, 5)

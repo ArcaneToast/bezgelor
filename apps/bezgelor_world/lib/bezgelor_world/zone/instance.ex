@@ -39,10 +39,10 @@ defmodule BezgelorWorld.Zone.Instance do
   use GenServer
 
   alias BezgelorCore.{Entity, SpatialGrid}
-  alias BezgelorProtocol.{Connection, PacketWriter}
+  alias BezgelorProtocol.{AbilityPackets, Connection, PacketWriter}
   alias BezgelorProtocol.Packets.World.{ServerEntityCreate, ServerEntityDestroy}
   alias BezgelorWorld.{CreatureManager, HarvestNodeManager}
-  alias BezgelorWorld.Spell.{Caster, Unit}
+  alias BezgelorWorld.Spell.{Caster, DefaultAttack, PlayerProperties, Unit}
 
   require Logger
 
@@ -143,6 +143,22 @@ defmodule BezgelorWorld.Zone.Instance do
   @spec cast_spell({non_neg_integer(), instance_id()}, non_neg_integer(), Caster.request()) :: :ok
   def cast_spell({zone_id, instance_id}, guid, request) do
     GenServer.cast(via_tuple(zone_id, instance_id), {:cast_spell, guid, request})
+  end
+
+  @doc """
+  A player's default attack (ClientCastDefaultAttack): casts its class's
+  default attack spell (`BezgelorWorld.Spell.DefaultAttack`) at its target.
+  """
+  @spec default_attack({non_neg_integer(), instance_id()}, non_neg_integer()) :: :ok
+  def default_attack({zone_id, instance_id}, guid) do
+    GenServer.cast(via_tuple(zone_id, instance_id), {:default_attack, guid})
+  end
+
+  @doc "A player selected a target (ClientEntitySelect); 0 clears it."
+  @spec set_target({non_neg_integer(), instance_id()}, non_neg_integer(), non_neg_integer()) ::
+          :ok
+  def set_target({zone_id, instance_id}, guid, target_guid) do
+    GenServer.cast(via_tuple(zone_id, instance_id), {:set_target, guid, target_guid})
   end
 
   @doc "A player cancelled one of its casts (ClientSpellStopCast)."
@@ -446,6 +462,35 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   @impl true
+  def handle_cast({:default_attack, guid}, state) do
+    now = System.monotonic_time(:millisecond)
+
+    {:noreply,
+     update_caster(state, guid, fn caster, entity, info ->
+       case info.default_attack do
+         nil ->
+           {caster, []}
+
+         spell4_id ->
+           request = %{spell4_id: spell4_id, target_id: info.target || 0}
+           Caster.cast(caster, request, entity, now)
+       end
+     end)}
+  end
+
+  @impl true
+  def handle_cast({:set_target, guid, target_guid}, state) do
+    case Map.get(state.player_info, guid) do
+      nil ->
+        {:noreply, state}
+
+      info ->
+        target = if target_guid > 0, do: target_guid
+        {:noreply, put_in(state.player_info[guid], %{info | target: target})}
+    end
+  end
+
+  @impl true
   def handle_cast({:stop_cast, guid, cast_id}, state),
     do: {:noreply, update_caster(state, guid, fn caster -> Caster.stop(caster, cast_id) end)}
 
@@ -481,13 +526,23 @@ defmodule BezgelorWorld.Zone.Instance do
     state = drop_player(state, entity.guid, :reenter)
 
     others = Map.to_list(state.player_info)
+    equipped = PlayerProperties.equipped_items(character)
 
     info = %{
       connection: connection,
       monitor: Process.monitor(connection),
       character: character,
-      # Base + equipment properties for spell damage (refreshed on re-entry).
-      properties: BezgelorWorld.Spell.PlayerProperties.for_character(character),
+      # Base + equipment properties for spell damage, and the default attack
+      # (which depends on the equipped weapon); refreshed on re-entry.
+      properties: PlayerProperties.for_character(character, equipped),
+      default_attack: DefaultAttack.spell4_id(character, equipped),
+      # Known abilities and the Limited Action Set (Spell4Base ids), for spell
+      # prerequisites. Action sets aren't persisted: the client has the default.
+      spells: %{
+        abilities: AbilityPackets.abilities(character),
+        action_set: character |> AbilityPackets.default_action_set() |> Map.values()
+      },
+      target: nil,
       caster: Caster.new()
     }
 
@@ -662,7 +717,7 @@ defmodule BezgelorWorld.Zone.Instance do
        Caster.execute(
          caster,
          cast_id,
-         Unit.from_player(entity, info.character, info.properties),
+         Unit.from_player(entity, info.character, info.properties, info.spells),
          now,
          spell_world(state)
        )
@@ -798,7 +853,12 @@ defmodule BezgelorWorld.Zone.Instance do
       unit: fn guid ->
         case Map.get(state.player_info, guid) do
           %{character: character} = info ->
-            Unit.from_player(Map.fetch!(state.entities, guid), character, info.properties)
+            Unit.from_player(
+              Map.fetch!(state.entities, guid),
+              character,
+              info.properties,
+              info.spells
+            )
 
           nil ->
             creature_query(nil, fn ->

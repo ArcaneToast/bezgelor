@@ -4,7 +4,11 @@ defmodule BezgelorWorld.Spell.Unit do
   vitals and properties. Built from a player entity or a CreatureManager creature.
 
       %{guid, type: :player | :creature, entity_type, position, rotation, hit_radius,
-        faction, level, health, max_health, shield, max_shield, properties, alive?}
+        faction, level, health, max_health, shield, max_shield, properties, alive?,
+        abilities, action_set}
+
+  `abilities` (known) and `action_set` (Limited Action Set) are Spell4Base ids,
+  for prerequisites (`BezgelorWorld.Spell.Prerequisite`); empty for creatures.
 
   `entity_type` is NexusForever's EntityType (0 NonPlayer, 20 Player, ...).
   """
@@ -23,9 +27,10 @@ defmodule BezgelorWorld.Spell.Unit do
   A player's unit from its zone entity and character record. `properties`
   defaults to the base properties for the character's class and level (the
   zone passes `PlayerProperties.for_character/1`, which adds equipment).
+  `spells` may give the player's `:abilities` and `:action_set`.
   """
-  @spec from_player(map(), map() | nil, map() | nil) :: map()
-  def from_player(entity, character, properties \\ nil) do
+  @spec from_player(map(), map() | nil, map() | nil, map()) :: map()
+  def from_player(entity, character, properties \\ nil, spells \\ %{}) do
     character = character || %{}
     level = entity.level || Map.get(character, :level) || 1
 
@@ -47,7 +52,9 @@ defmodule BezgelorWorld.Spell.Unit do
       shield: 0,
       max_shield: 0,
       properties: properties,
-      alive?: (entity.health || 0) > 0
+      alive?: (entity.health || 0) > 0,
+      abilities: Map.get(spells, :abilities, []),
+      action_set: Map.get(spells, :action_set, [])
     }
   end
 
@@ -72,7 +79,9 @@ defmodule BezgelorWorld.Spell.Unit do
       shield: 0,
       max_shield: 0,
       properties: creature_properties(entity),
-      alive?: (entity.health || 0) > 0 and not (ai && ai.state == :dead)
+      alive?: (entity.health || 0) > 0 and not (ai && ai.state == :dead),
+      abilities: [],
+      action_set: []
     }
   end
 
