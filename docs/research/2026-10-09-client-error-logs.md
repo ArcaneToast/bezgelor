@@ -67,3 +67,21 @@ map boundaries. Five non-fatal client error reports:
 | ServerEntityCommand 0x0638 | Unhandled | in world | Movement for a unit ID the client doesn't know. Matches the observed single creature snapping between two spawn points (unit ID mismatch, review H4). |
 
 Gone since December: malformed ServerCharacterList/Create/ItemAdd, unknown 0x0593/0x0620, and most entity-command spam.
+
+## Session 2026-10-10 (Northern Wilds visibility test)
+
+Client log after `d115415` (to_binary partial-byte fix): ServerStoreCategories and ServerStoreOffers errors gone.
+Remaining: ServerPremiumRewards unhandled at character select (timing, same as NexusForever), and two
+ServerEntityCommand "unhandled" right after a creature left view (race, fixed in `8dcd904`).
+
+Verified in client: creatures stream in as the player moves (server visible set matched in-range counts);
+spawn facing restored after relog; quest dialog (text, steps, navigation) renders from client tables;
+quest accept is sent (ClientQuestAccept) but unhandled.
+
+Open observations (not yet investigated):
+- Spawned slightly under the platform at NexusForever's Northern Wilds veteran start coordinate.
+- Some creatures/NPCs float from a few to 10+ feet above the ground.
+- Not all friendly NPCs show nameplates.
+- Some patrolling creatures take odd, repeating paths (animation fine). Suspects: our handling of
+  NexusForever spline modes (mode 8 is most common and unimplemented in NF too; treated as cyclic) and
+  linear interpolation between spline nodes; spline node heights may also explain some floating.
