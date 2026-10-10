@@ -119,6 +119,49 @@ defmodule BezgelorWorld.Zone.InstanceSupervisorTest do
     end
   end
 
+  describe "list_zones_with_players/0" do
+    test "lists zones with players, from the instances' published counts" do
+      zone = System.unique_integer([:positive])
+      empty = System.unique_integer([:positive])
+      {:ok, _} = InstanceSupervisor.start_instance(zone, 1)
+      {:ok, _} = InstanceSupervisor.start_instance(empty, 1)
+
+      Instance.add_entity({zone, 1}, %Entity{guid: 1, type: :player})
+      Instance.add_entity({empty, 1}, %Entity{guid: 2, type: :creature})
+      # Casts are processed in order: a call after them sees them done.
+      Instance.player_count({zone, 1})
+      Instance.player_count({empty, 1})
+
+      zones = InstanceSupervisor.list_zones_with_players()
+      assert MapSet.member?(zones, zone)
+      refute MapSet.member?(zones, empty)
+
+      Instance.remove_entity({zone, 1}, 1)
+      Instance.player_count({zone, 1})
+      refute MapSet.member?(InstanceSupervisor.list_zones_with_players(), zone)
+    end
+
+    # The creature AI tick calls this. It used to call each instance, which
+    # deadlocked when an instance was itself waiting on CreatureManager (a
+    # spell's damage), crashing the zone.
+    test "doesn't wait on a busy instance" do
+      zone = System.unique_integer([:positive])
+      {:ok, pid} = InstanceSupervisor.start_instance(zone, 1)
+      Instance.add_entity({zone, 1}, %Entity{guid: 1, type: :player})
+      Instance.player_count({zone, 1})
+
+      :sys.suspend(pid)
+
+      try do
+        task = Task.async(&InstanceSupervisor.list_zones_with_players/0)
+        assert {:ok, zones} = Task.yield(task, 500)
+        assert MapSet.member?(zones, zone)
+      after
+        :sys.resume(pid)
+      end
+    end
+  end
+
   describe "find_best_instance/2" do
     test "returns instance with lowest player count" do
       zone = System.unique_integer([:positive])

@@ -109,6 +109,16 @@ defmodule BezgelorWorld.CreatureManager do
     GenServer.call(__MODULE__, {:apply_spell_damage, creature_guid, attacker_guid, amount})
   end
 
+  @doc """
+  `apply_spell_damage/3` without waiting for the result. Zone instances use this
+  so that a busy CreatureManager (loading a large world, say) can't time out
+  and take the zone down with it.
+  """
+  @spec apply_spell_damage_async(non_neg_integer(), non_neg_integer(), non_neg_integer()) :: :ok
+  def apply_spell_damage_async(creature_guid, attacker_guid, amount) do
+    GenServer.cast(__MODULE__, {:apply_spell_damage, creature_guid, attacker_guid, amount})
+  end
+
   @doc "Set creature's target (for player targeting creature)."
   @spec creature_enter_combat(non_neg_integer(), non_neg_integer()) :: :ok
   def creature_enter_combat(creature_guid, target_guid) do
@@ -183,6 +193,9 @@ defmodule BezgelorWorld.CreatureManager do
     state = %{
       creatures: %{},
       spawn_definitions: [],
+      # Worlds whose static spawns are loaded. A zone instance asks again
+      # when it restarts; loading twice would duplicate every creature.
+      loaded_worlds: MapSet.new(),
       spline_index: spline_index
     }
 
@@ -283,24 +296,8 @@ defmodule BezgelorWorld.CreatureManager do
 
   @impl true
   def handle_call({:apply_spell_damage, guid, _attacker_guid, amount}, _from, state) do
-    case Map.get(state.creatures, guid) do
-      nil ->
-        {:reply, {:error, :creature_not_found}, state}
-
-      %{ai: %{state: :dead}} ->
-        {:reply, {:error, :creature_dead}, state}
-
-      creature_state ->
-        entity = creature_state.entity
-        health = max((entity.health || 0) - amount, 0)
-        creature_state = %{creature_state | entity: %{entity | health: health}}
-        broadcast_to_viewers(guid, health_update(guid, health))
-
-        creature_state = if health == 0, do: kill(creature_state), else: creature_state
-
-        {:reply, {:ok, %{health: health, killed: health == 0}},
-         %{state | creatures: Map.put(state.creatures, guid, creature_state)}}
-    end
+    {result, state} = do_apply_spell_damage(state, guid, amount)
+    {:reply, result, state}
   end
 
   @impl true
@@ -321,13 +318,16 @@ defmodule BezgelorWorld.CreatureManager do
 
   @impl true
   def handle_call({:load_zone_spawns, world_id}, _from, state) do
-    case Store.get_creature_spawns(world_id) do
+    case world_spawns(state, world_id) do
+      :loaded ->
+        {:reply, {:ok, 0}, state}
+
       {:ok, zone_data} ->
         {spawned_count, new_state} =
           spawn_from_definitions(zone_data.creature_spawns, world_id, state)
 
         Logger.info("Loaded #{spawned_count} creature spawns for world #{world_id}")
-        {:reply, {:ok, spawned_count}, new_state}
+        {:reply, {:ok, spawned_count}, mark_loaded(new_state, world_id)}
 
       :error ->
         Logger.warning("No spawn data found for world #{world_id}")
@@ -356,7 +356,7 @@ defmodule BezgelorWorld.CreatureManager do
     end
 
     Logger.info("Cleared #{map_size(state.creatures)} creatures")
-    {:reply, :ok, %{state | creatures: %{}, spawn_definitions: []}}
+    {:reply, :ok, %{state | creatures: %{}, spawn_definitions: [], loaded_worlds: MapSet.new()}}
   end
 
   @impl true
@@ -365,14 +365,29 @@ defmodule BezgelorWorld.CreatureManager do
   end
 
   @impl true
+  def handle_cast({:apply_spell_damage, guid, _attacker_guid, amount}, state) do
+    case do_apply_spell_damage(state, guid, amount) do
+      {{:ok, _}, state} ->
+        {:noreply, state}
+
+      {{:error, reason}, state} ->
+        Logger.debug("Spell damage to #{guid} not applied: #{inspect(reason)}")
+        {:noreply, state}
+    end
+  end
+
+  @impl true
   def handle_cast({:load_zone_spawns_async, world_id}, state) do
-    case Store.get_creature_spawns(world_id) do
+    case world_spawns(state, world_id) do
+      :loaded ->
+        {:noreply, state}
+
       {:ok, zone_data} ->
         {spawned_count, new_state} =
           spawn_from_definitions(zone_data.creature_spawns, world_id, state)
 
         Logger.info("Loaded #{spawned_count} creature spawns for world #{world_id}")
-        {:noreply, new_state}
+        {:noreply, mark_loaded(new_state, world_id)}
 
       :error ->
         # Tutorial zones may not have spawn data - don't warn for known empty zones
@@ -445,6 +460,36 @@ defmodule BezgelorWorld.CreatureManager do
   end
 
   ## Private Functions
+
+  defp do_apply_spell_damage(state, guid, amount) do
+    case Map.get(state.creatures, guid) do
+      nil ->
+        {{:error, :creature_not_found}, state}
+
+      %{ai: %{state: :dead}} ->
+        {{:error, :creature_dead}, state}
+
+      creature_state ->
+        entity = creature_state.entity
+        health = max((entity.health || 0) - amount, 0)
+        creature_state = %{creature_state | entity: %{entity | health: health}}
+        broadcast_to_viewers(guid, health_update(guid, health))
+
+        creature_state = if health == 0, do: kill(creature_state), else: creature_state
+
+        {{:ok, %{health: health, killed: health == 0}},
+         %{state | creatures: Map.put(state.creatures, guid, creature_state)}}
+    end
+  end
+
+  defp world_spawns(state, world_id) do
+    if MapSet.member?(state.loaded_worlds, world_id),
+      do: :loaded,
+      else: Store.get_creature_spawns(world_id)
+  end
+
+  defp mark_loaded(state, world_id),
+    do: %{state | loaded_worlds: MapSet.put(state.loaded_worlds, world_id)}
 
   defp apply_damage_to_creature(creature_state, attacker_guid, damage, state) do
     ai = AI.add_threat(creature_state.ai, attacker_guid, damage)

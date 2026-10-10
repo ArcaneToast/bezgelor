@@ -116,7 +116,9 @@ defmodule BezgelorWorld.HarvestNodeManager do
   def init(_opts) do
     state = %{
       nodes: %{},
-      spawn_definitions: []
+      spawn_definitions: [],
+      # Worlds whose static spawns are loaded (zone restarts ask again).
+      loaded_worlds: MapSet.new()
     }
 
     Logger.info("HarvestNodeManager started")
@@ -125,7 +127,7 @@ defmodule BezgelorWorld.HarvestNodeManager do
 
   @impl true
   def handle_call({:load_zone_spawns, world_id}, _from, state) do
-    resource_spawns = Store.get_resource_spawns(world_id)
+    resource_spawns = world_spawns(state, world_id)
 
     if Enum.empty?(resource_spawns) do
       Logger.debug("No resource spawns found for world #{world_id}")
@@ -133,7 +135,7 @@ defmodule BezgelorWorld.HarvestNodeManager do
     else
       {spawned_count, new_state} = spawn_from_definitions(resource_spawns, state)
       Logger.info("Loaded #{spawned_count} harvest node spawns for world #{world_id}")
-      {:reply, {:ok, spawned_count}, new_state}
+      {:reply, {:ok, spawned_count}, mark_loaded(new_state, world_id)}
     end
   end
 
@@ -188,21 +190,31 @@ defmodule BezgelorWorld.HarvestNodeManager do
     end
 
     Logger.info("Cleared #{map_size(state.nodes)} harvest nodes")
-    {:reply, :ok, %{state | nodes: %{}, spawn_definitions: []}}
+    {:reply, :ok, %{state | nodes: %{}, spawn_definitions: [], loaded_worlds: MapSet.new()}}
   end
 
   @impl true
   def handle_cast({:load_zone_spawns_async, world_id}, state) do
-    resource_spawns = Store.get_resource_spawns(world_id)
+    resource_spawns = world_spawns(state, world_id)
 
     if Enum.empty?(resource_spawns) do
       {:noreply, state}
     else
       {spawned_count, new_state} = spawn_from_definitions(resource_spawns, state)
       Logger.info("Loaded #{spawned_count} harvest node spawns for world #{world_id}")
-      {:noreply, new_state}
+      {:noreply, mark_loaded(new_state, world_id)}
     end
   end
+
+  # Already-loaded worlds have nothing (more) to spawn.
+  defp world_spawns(state, world_id) do
+    if MapSet.member?(state.loaded_worlds, world_id),
+      do: [],
+      else: Store.get_resource_spawns(world_id)
+  end
+
+  defp mark_loaded(state, world_id),
+    do: %{state | loaded_worlds: MapSet.put(state.loaded_worlds, world_id)}
 
   @impl true
   def handle_info({:respawn_node, guid}, state) do

@@ -273,5 +273,27 @@ defmodule BezgelorWorld.CreatureManagerTest do
     test "unknown creatures" do
       assert {:error, :creature_not_found} = CreatureManager.apply_spell_damage(0x4FFF_FFFF, 1, 1)
     end
+
+    test "the async form (used by zones) applies the same damage" do
+      {:ok, guid} = CreatureManager.spawn_creature(1, {6200.0, 6000.0, 6000.0}, 1)
+      max = CreatureManager.get_creature(guid).entity.max_health
+
+      :ok = CreatureManager.apply_spell_damage_async(guid, 0x2000_0001, 10)
+      assert CreatureManager.get_creature(guid).entity.health == max - 10
+    end
+  end
+
+  describe "load_zone_spawns" do
+    # A zone instance asks for its world's spawns every time it starts, including
+    # supervisor restarts: a second load must not duplicate every creature.
+    test "loads a world's static spawns once" do
+      world_id = 3404
+      {:ok, _} = CreatureManager.load_zone_spawns(world_id)
+      count = CreatureManager.creature_count()
+
+      assert {:ok, 0} = CreatureManager.load_zone_spawns(world_id)
+      :ok = CreatureManager.load_zone_spawns_async(world_id)
+      assert CreatureManager.creature_count() == count
+    end
   end
 end

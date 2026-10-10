@@ -373,7 +373,7 @@ defmodule BezgelorWorld.Zone.Instance do
       end
 
     Logger.debug("Entity #{entity.guid} (#{entity.type}) added to zone #{state.zone_id}")
-    {:noreply, state}
+    {:noreply, publish_player_count(state)}
   end
 
   @impl true
@@ -413,7 +413,7 @@ defmodule BezgelorWorld.Zone.Instance do
       end
 
     Logger.debug("Entity #{guid} removed from zone #{state.zone_id}")
-    {:noreply, state}
+    {:noreply, publish_player_count(state)}
   end
 
   @impl true
@@ -498,6 +498,8 @@ defmodule BezgelorWorld.Zone.Instance do
         players: MapSet.put(state.players, entity.guid),
         player_info: Map.put(state.player_info, entity.guid, info)
     }
+
+    state = publish_player_count(state)
 
     # Players see each other zone-wide: describe the newcomer to the others and
     # the others to the newcomer, from their current (authoritative) entities.
@@ -708,8 +710,22 @@ defmodule BezgelorWorld.Zone.Instance do
           send_to_players(state, :server_entity_destroy, PacketWriter.to_binary(writer), guid)
         end
 
-        state
+        publish_player_count(state)
     end
+  end
+
+  # The zone's player count, kept in its ZoneRegistry value so that other
+  # processes (the creature AI tick, via InstanceSupervisor.list_zones_with_players)
+  # can read it without calling the zone. A call would deadlock while the zone
+  # is itself waiting on a call into CreatureManager.
+  defp publish_player_count(state) do
+    Registry.update_value(
+      BezgelorWorld.ZoneRegistry,
+      {state.zone_id, state.instance_id},
+      fn _ -> MapSet.size(state.players) end
+    )
+
+    state
   end
 
   defp send_to_players(state, opcode, data, exclude_guid) do
@@ -765,24 +781,19 @@ defmodule BezgelorWorld.Zone.Instance do
     do: Process.send_after(self(), {:spell_execute, guid, cast_id}, max(delay_ms, 0))
 
   # CreatureManager owns creature health and tells the creature's viewers.
-  defp perform_spell_action(_state, guid, _info, {:damage, target_guid, amount}) do
-    case CreatureManager.apply_spell_damage(target_guid, guid, amount) do
-      {:ok, _} ->
-        :ok
-
-      {:error, reason} ->
-        Logger.debug("Spell damage to #{target_guid} not applied: #{inspect(reason)}")
-    end
-  end
+  defp perform_spell_action(_state, guid, _info, {:damage, target_guid, amount}),
+    do: CreatureManager.apply_spell_damage_async(target_guid, guid, amount)
 
   # What a cast executing in this zone can hit: creatures (from CreatureManager,
   # keyed by this zone's world id) and the zone's players.
   defp spell_world(state) do
     %{
       units_near: fn position, radius ->
-        state.zone_id
-        |> CreatureManager.get_creatures_in_range(position, radius)
-        |> Enum.map(&Unit.from_creature/1)
+        creature_query([], fn ->
+          state.zone_id
+          |> CreatureManager.get_creatures_in_range(position, radius)
+          |> Enum.map(&Unit.from_creature/1)
+        end)
       end,
       unit: fn guid ->
         case Map.get(state.player_info, guid) do
@@ -790,12 +801,25 @@ defmodule BezgelorWorld.Zone.Instance do
             Unit.from_player(Map.fetch!(state.entities, guid), character, info.properties)
 
           nil ->
-            case CreatureManager.get_creature(guid) do
-              %{entity: _} = creature -> Unit.from_creature(creature)
-              _ -> nil
-            end
+            creature_query(nil, fn ->
+              case CreatureManager.get_creature(guid) do
+                %{entity: _} = creature -> Unit.from_creature(creature)
+                _ -> nil
+              end
+            end)
         end
       end
     }
+  end
+
+  # A CreatureManager read for a cast. If CreatureManager is too busy to answer
+  # (loading a large world's spawns, say), the cast hits nothing rather than
+  # the timeout taking down the zone and every player in it.
+  defp creature_query(default, fun) do
+    fun.()
+  catch
+    :exit, {:timeout, _} = reason ->
+      Logger.warning("CreatureManager query for a cast failed: #{inspect(reason)}")
+      default
   end
 end

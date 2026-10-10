@@ -208,15 +208,14 @@ defmodule BezgelorWorld.Zone.InstanceSupervisor do
   """
   @spec list_zones_with_players() :: MapSet.t(non_neg_integer())
   def list_zones_with_players do
-    list_instances()
-    |> Enum.filter(fn {_zone_id, _instance_id, pid} ->
-      try do
-        Instance.player_count(pid) > 0
-      catch
-        :exit, _ -> false
-      end
+    # Each instance publishes its player count as its registry value, so this
+    # never calls an instance (see Instance.publish_player_count/1).
+    BezgelorWorld.ZoneRegistry
+    |> ProcessLookup.list_with_meta()
+    |> Enum.flat_map(fn
+      {{zone_id, _instance_id}, _pid, count} when is_integer(count) and count > 0 -> [zone_id]
+      _ -> []
     end)
-    |> Enum.map(fn {zone_id, _instance_id, _pid} -> zone_id end)
     |> MapSet.new()
   end
 end
