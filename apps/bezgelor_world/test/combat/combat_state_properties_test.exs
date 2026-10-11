@@ -274,4 +274,37 @@ defmodule BezgelorWorld.Combat.CombatStatePropertiesTest do
       if ai.threat_table != %{}, do: refute(AI.highest_threat_target(ai) == removed)
     end
   end
+
+  # -- diminishing returns ------------------------------------------------------------
+
+  property "taunt and pacify: at most 3 in any rolling 10 s, each 25% shorter; other CC undiminished" do
+    check all(
+            gaps <- StreamData.list_of(StreamData.integer(0..6_000), min_length: 1, max_length: 30),
+            cc <- StreamData.member_of([13, 14, 0, 8, 2])
+          ) do
+      {accepted, _history, _now} =
+        Enum.reduce(gaps, {[], %{}, 0}, fn gap, {acc, history, now} ->
+          now = now + gap
+
+          case BezgelorWorld.Spell.DiminishingReturns.apply(history, cc, now) do
+            {:ok, factor, history} -> {[{now, factor} | acc], history, now}
+            {:immune, history} -> {acc, history, now}
+          end
+        end)
+
+      accepted = Enum.reverse(accepted)
+
+      if cc in [13, 14] do
+        for {t, factor} <- accepted do
+          earlier = Enum.count(accepted, fn {u, _} -> u < t and t - u < 10_000 end)
+          same_time = Enum.count(accepted, fn {u, _} -> u == t end)
+          assert earlier + same_time <= 3
+          assert factor in [1.0, 0.75, 0.5]
+        end
+      else
+        assert length(accepted) == length(gaps)
+        assert Enum.all?(accepted, fn {_, f} -> f == 1.0 end)
+      end
+    end
+  end
 end

@@ -109,6 +109,11 @@ defmodule BezgelorWorld.CombatCase do
 
     character = %{
       id: id,
+      name: "Fighter#{id}",
+      race: 1,
+      sex: 0,
+      flags: 0,
+      world_zone_id: nil,
       class: Keyword.get(opts, :class, 1),
       level: level,
       faction_id: Keyword.get(opts, :faction, 166)
