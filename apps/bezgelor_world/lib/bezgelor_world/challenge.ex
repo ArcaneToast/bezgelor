@@ -302,7 +302,7 @@ defmodule BezgelorWorld.Challenge do
       not r.unlocked and not force and not Map.get(ctx, :shared, false) ->
         {s, [result(id, :generic_fail), {:log, :warning, "activate #{id} refused: not unlocked"}]}
 
-      r.cooldown_until && r.cooldown_until > now and not force ->
+      is_integer(r.cooldown_until) and r.cooldown_until > now and not force ->
         {s, [result(id, :cooldown_active), {:log, :warning, "activate #{id} refused: cooldown"}]}
 
       info.completion_limit != @unlimited and r.completion_count >= info.completion_limit and not force ->

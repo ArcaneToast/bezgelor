@@ -106,7 +106,8 @@ defmodule BezgelorWorld.Zone.PublicEvents do
       template == nil and by not in [:script] ->
         {state, {:error, :unknown_event}}
 
-      template != nil and template.world_id not in [state.zone_id, 0] and by not in [:script] ->
+      template != nil and template.world_id not in [state.zone_id, 0] and by not in [:script] and
+          not Map.has_key?(pe.definitions, id) ->
         {state, {:error, {:other_world, template.world_id}}}
 
       true ->
@@ -243,7 +244,7 @@ defmodule BezgelorWorld.Zone.PublicEvents do
 
     cond do
       Map.has_key?(pe.events, id) -> state
-      Map.get(pe.cooldowns, id, 0) > now -> state
+      Map.get(pe.cooldowns, id, now) > now -> state
       true -> start_if_due(state, d, now, effect)
     end
   end
@@ -843,7 +844,7 @@ defmodule BezgelorWorld.Zone.PublicEvents do
           id: id,
           name: name(id),
           start: d.start.kind,
-          cooldown_until_ms: max(Map.get(pe.cooldowns, id, 0) - now, 0),
+          cooldown_until_ms: max(Map.get(pe.cooldowns, id, now) - now, 0),
           next_timer_ms: if(t = pe.next_timer[id], do: max(t - now, 0)),
           active: Map.has_key?(pe.events, id)
         }
