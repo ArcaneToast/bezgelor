@@ -10314,6 +10314,223 @@
    ]
   },
   {
+   "slug": "tower-engineer-renhakul",
+   "name": "Tower-Engineer Renhakul",
+   "public_event": {
+    "public_event_id": 870,
+    "name": "Tower-Engineer Renhakul [GROUP 20+]",
+    "min_player_level": 50,
+    "flags": 256,
+    "reward_rotation_content_id": 37,
+    "label": "derived"
+   },
+   "world": {
+    "world_id": 3335,
+    "asset_path": "Map\\Arcterra",
+    "label": "derived"
+   },
+   "zones": [
+    {
+     "world_zone_id": 4763,
+     "name": "Arcterra"
+    },
+    {
+     "world_zone_id": 4762,
+     "name": "Arcterra"
+    }
+   ],
+   "boss": {
+    "creature_id": 70445,
+    "name": "Tower-Engineer Renhakul",
+    "internal": "(Zone Boss) Tower-Engineer - Tower-Engineer Renhakul - Pell High Priest Raid Boss - PE### - Arcterra - Tract 1 - ETS",
+    "label": "derived",
+    "level": [
+     50,
+     50
+    ],
+    "faction_id": 1416,
+    "difficulty_id": 18,
+    "difficulty": "Raid Prime (20 Man)",
+    "tier_id": 6,
+    "archetype_id": 22,
+    "est_max_health": 10698440,
+    "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)"
+   },
+   "respawn_controller": {
+    "creature_id": 72905,
+    "name": "Tower-Engineer Renhakul",
+    "internal": "(Zone Boss) Tower-Engineer Renhakul - Invisible World Boss Force Respawn Unit",
+    "label": "derived",
+    "level": [
+     50,
+     50
+    ],
+    "faction_id": 219,
+    "difficulty_id": 0,
+    "difficulty": null,
+    "tier_id": 4,
+    "archetype_id": 22
+   },
+   "boss_location": {
+    "world_location2_id": 51106,
+    "world_id": 3335,
+    "world_zone_id": 4960,
+    "zone": "Winterbone Woods",
+    "position": [
+     -914.56,
+     -844.56,
+     169.19
+    ],
+    "radius": 30.0,
+    "facing_quat": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "label": "derived"
+   },
+   "data_cache": {
+    "creature_id": 71753,
+    "location": {
+     "world_location2_id": 51106,
+     "world_id": 3335,
+     "world_zone_id": 4960,
+     "zone": "Winterbone Woods",
+     "position": [
+      -914.56,
+      -844.56,
+      169.19
+     ],
+     "radius": 30.0,
+     "facing_quat": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "label": "derived"
+    },
+    "summon_item_id": 81325,
+    "summon_item": "Progenitor Access Particle",
+    "summon_count": 75,
+    "reset_timer_ms": 3600000,
+    "label": "derived"
+   },
+   "arrival_countdown_ms": 300000,
+   "objectives": [
+    {
+     "objective_id": 5120,
+     "type": 1,
+     "count": 1,
+     "flags": 67175440,
+     "label": "derived",
+     "location": {
+      "world_location2_id": 51106,
+      "world_id": 3335,
+      "world_zone_id": 4960,
+      "zone": "Winterbone Woods",
+      "position": [
+       -914.56,
+       -844.56,
+       169.19
+      ],
+      "radius": 30.0,
+      "facing_quat": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "label": "derived"
+     }
+    },
+    {
+     "objective_id": 5142,
+     "type": 13,
+     "count": 0,
+     "flags": 5,
+     "label": "derived",
+     "location": {
+      "world_location2_id": 51106,
+      "world_id": 3335,
+      "world_zone_id": 4960,
+      "zone": "Winterbone Woods",
+      "position": [
+       -914.56,
+       -844.56,
+       169.19
+      ],
+      "radius": 30.0,
+      "facing_quat": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "label": "derived"
+     },
+     "timer_ms": 3600000
+    },
+    {
+     "objective_id": 5143,
+     "type": 7,
+     "count": 75,
+     "flags": 4,
+     "label": "derived",
+     "target_group_id": 36,
+     "location": {
+      "world_location2_id": 51106,
+      "world_id": 3335,
+      "world_zone_id": 4960,
+      "zone": "Winterbone Woods",
+      "position": [
+       -914.56,
+       -844.56,
+       169.19
+      ],
+      "radius": 30.0,
+      "facing_quat": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "label": "derived"
+     }
+    },
+    {
+     "objective_id": 5144,
+     "type": 13,
+     "count": 0,
+     "flags": 4,
+     "label": "derived",
+     "location": {
+      "world_location2_id": 51106,
+      "world_id": 3335,
+      "world_zone_id": 4960,
+      "zone": "Winterbone Woods",
+      "position": [
+       -914.56,
+       -844.56,
+       169.19
+      ],
+      "radius": 30.0,
+      "facing_quat": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "label": "derived"
+     },
+     "timer_ms": 300000
+    }
+   ],
+   "adds": [],
+   "abilities": []
+  },
+  {
    "slug": "sulak",
    "name": "Sulak the Xenophage",
    "public_event": {

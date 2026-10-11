@@ -787,7 +787,39 @@
       "RavelSignal"
      ]
     }
-   ]
+   ],
+   "reference": {
+    "reference_health": 23170014,
+    "phases": [
+     {
+      "name": "single",
+      "label": "reference"
+     }
+    ],
+    "enrage": {
+     "type": "soft",
+     "text": "loss of floor hexes",
+     "label": "reference",
+     "source": "https://wildstar.fandom.com/wiki/Experiment_X-89"
+    },
+    "timers": [
+     {
+      "ability": "Strain Bomb",
+      "note": "every 4th targets the tank",
+      "label": "reference",
+      "source": "https://wildstar.fandom.com/wiki/Experiment_X-89"
+     },
+     {
+      "ability": "all",
+      "note": "no published cadence; guess Shout 30s, Spew 25s, Shockwave 12s, Globule 15s, Strain Bomb 40s",
+      "label": "guess"
+     }
+    ],
+    "hex_count": {
+     "value": 36,
+     "label": "guess (challenge objective 2702 counts 36)"
+    }
+   }
   },
   {
    "key": "kuralak",
@@ -1773,7 +1805,86 @@
       "RavelSignal"
      ]
     }
-   ]
+   ],
+   "reference": {
+    "reference_health": 29001722,
+    "phases": [
+     {
+      "name": "P1",
+      "text": "Tainted Ventilation lasers + 2x Vanish into Darkness",
+      "label": "reference"
+     },
+     {
+      "name": "P2",
+      "at_health_pct": 70,
+      "text": "pillars explode; Outbreak, Chromosome Corruption, eggs, DNA Siphon",
+      "label": "guess (RaidCore warns P2 at 74%)"
+     }
+    ],
+    "timers": [
+     {
+      "ability": "Vanish into Darkness",
+      "spell4_id": 60121,
+      "repeat_s": 47,
+      "label": "reference",
+      "source": "https://github.com/Immemor/RaidCore/blob/master/Encounters/GA/Kuralak.lua"
+     },
+     {
+      "ability": "Outbreak",
+      "spell4_id": 60623,
+      "first_s": 15,
+      "repeat_s": 45,
+      "label": "reference",
+      "source": "https://github.com/Immemor/RaidCore/blob/master/Encounters/GA/Kuralak.lua"
+     },
+     {
+      "ability": "Cultivate Corruption",
+      "spell4_id": 60446,
+      "first_s": 73,
+      "repeat_s": 66,
+      "label": "reference",
+      "source": "https://github.com/Immemor/RaidCore/blob/master/Encounters/GA/Kuralak.lua"
+     },
+     {
+      "ability": "DNA Siphon",
+      "spell4_id": 56589,
+      "first_s": 37,
+      "repeat_s": 88,
+      "label": "reference",
+      "source": "https://github.com/Immemor/RaidCore/blob/master/Encounters/GA/Kuralak.lua"
+     }
+    ],
+    "enrage": {
+     "type": "mechanic",
+     "text": "16 cocoons",
+     "label": "reference",
+     "source": "https://wildstar.fandom.com/wiki/Kuralak_the_Defiler"
+    },
+    "pillars_inner": {
+     "E": [
+      194.44,
+      -110.8,
+      -483.2
+     ],
+     "S": [
+      165.79,
+      -110.8,
+      -464.84
+     ],
+     "W": [
+      144.2,
+      -110.8,
+      -494.38
+     ],
+     "N": [
+      175.0,
+      -110.8,
+      -513.31
+     ],
+     "label": "reference",
+     "source": "https://github.com/Immemor/RaidCore/blob/master/Encounters/GA/Kuralak.lua"
+    }
+   }
   },
   {
    "key": "phagetech_prototypes",
@@ -2761,7 +2872,29 @@
       64842
      ]
     }
-   ]
+   ],
+   "reference": {
+    "reference_health": 8501722,
+    "rotation": {
+     "order": [
+      "Commander",
+      "Augmentor",
+      "Protector",
+      "Fabricator"
+     ],
+     "second_active_s": 20,
+     "swap_every_s": 60,
+     "active_count": 2,
+     "label": "reference",
+     "source": "https://github.com/Immemor/RaidCore/blob/master/Encounters/GA/Prototypes.lua"
+    },
+    "enrage": {
+     "type": "berserk",
+     "seconds": 585,
+     "label": "reference",
+     "source": "https://github.com/Immemor/RaidCore/blob/master/Encounters/GA/Prototypes.lua"
+    }
+   }
   },
   {
    "key": "phage_maw",
@@ -3992,7 +4125,42 @@
       "Fluff"
      ]
     }
-   ]
+   ],
+   "reference": {
+    "reference_health": 18351722,
+    "timers": [
+     {
+      "ability": "Detonation Bombs",
+      "spell4_id": 60612,
+      "waves_s": [
+       20,
+       49,
+       78
+      ],
+      "timeout_s": 104,
+      "after": "augmented shield destroyed",
+      "label": "reference",
+      "source": "https://github.com/Immemor/RaidCore/blob/master/Encounters/GA/Phagemaw.lua"
+     }
+    ],
+    "phases": [
+     {
+      "name": "ground",
+      "label": "reference"
+     },
+     {
+      "name": "air",
+      "text": "Aerial Bombardment then Crater; shield bubble is the safe zone",
+      "label": "reference"
+     }
+    ],
+    "enrage": {
+     "type": "soft",
+     "text": "Crater kills everyone outside the shield",
+     "label": "guess"
+    },
+    "note": "RaidCore Phagemaw.lua pillar coordinates are copied from Y-83; ignore"
+   }
   },
   {
    "key": "phageborn_convergence",
@@ -7166,7 +7334,57 @@
       "physical"
      ]
     }
-   ]
+   ],
+   "reference": {
+    "reference_health_each": 10000000,
+    "roster": {
+     "text": "4 of 5 bosses, weekly",
+     "label": "reference",
+     "source": "https://wildstar.fandom.com/wiki/Phageborn_Convergence"
+    },
+    "roles": {
+     "Golgox the Lifecrusher": "Tank",
+     "Fleshmonger Vratorg": "DPS",
+     "Terax Blightweaver": "Healer",
+     "Ersoth Curseform": "Controller",
+     "Noxmind the Insidious": "Leader",
+     "label": "reference (wiki behaviour) matched to derived TMNS role tags"
+    },
+    "timers": [
+     {
+      "ability": "midphase",
+      "first_s": 87,
+      "repeat_s": 60,
+      "timeout_s": 29.5,
+      "label": "reference",
+      "source": "https://github.com/Immemor/RaidCore/blob/master/Encounters/GA/PhageCouncil.lua"
+     },
+     {
+      "ability": "Equalize",
+      "spell4_id": 57232,
+      "first_s": 31.5,
+      "repeat_s": 37,
+      "label": "reference",
+      "source": "https://github.com/Immemor/RaidCore/blob/master/Encounters/GA/PhageCouncil.lua"
+     }
+    ],
+    "interrupt_armor": {
+     "Golgox midphase": 20,
+     "Ersoth midphase": 10,
+     "Terax Stitching Strain": 4,
+     "label": "reference",
+     "source": "https://wildstar.fandom.com/wiki/Phageborn_Convergence"
+    },
+    "enrage": {
+     "type": "closing ring",
+     "spells": [
+      58494,
+      58476
+     ],
+     "text": "Impending Demise after two bosses die",
+     "label": "reference + derived"
+    }
+   }
   },
   {
    "key": "dreadphage_ohmna",
@@ -8362,7 +8580,68 @@
       "RavelSignal"
      ]
     }
-   ]
+   ],
+   "reference": {
+    "reference_health": 24500000,
+    "phases": [
+     {
+      "name": "P1",
+      "until_pct": 50,
+      "label": "reference"
+     },
+     {
+      "name": "P2 tentacles",
+      "at_pct": 50,
+      "label": "reference"
+     },
+     {
+      "name": "P3 Ravenous Maws",
+      "at_pct": 15,
+      "label": "reference"
+     },
+     {
+      "name": "final (Might of the Dreadphage)",
+      "label": "reference"
+     }
+    ],
+    "timers": [
+     {
+      "ability": "Genetic Torrent",
+      "spell4_id": 47364,
+      "repeat_s": 60,
+      "final_phase_repeat_s": 40,
+      "label": "reference",
+      "source": "https://github.com/Immemor/RaidCore/blob/master/Encounters/GA/Ohmna.lua"
+     },
+     {
+      "ability": "threat reset (bored)",
+      "repeat_s": 45,
+      "label": "reference",
+      "source": "https://github.com/Immemor/RaidCore/blob/master/Encounters/GA/Ohmna.lua"
+     },
+     {
+      "ability": "plasma leech drain",
+      "repeat_s": 25,
+      "label": "reference",
+      "source": "https://github.com/Immemor/RaidCore/blob/master/Encounters/GA/Ohmna.lua"
+     },
+     {
+      "ability": "tentacles (P2)",
+      "repeat_s": 20,
+      "label": "reference",
+      "source": "https://github.com/Immemor/RaidCore/blob/master/Encounters/GA/Ohmna.lua"
+     }
+    ],
+    "interrupt_armor": {
+     "Devour": 4,
+     "label": "reference"
+    },
+    "enrage": {
+     "type": "unknown",
+     "text": "none published; guess core drain is the fail condition",
+     "label": "guess"
+    }
+   }
   }
  ],
  "minibosses": [
@@ -16788,5 +17067,27 @@
     "UnitPropertyModifier"
    ]
   }
- ]
+ ],
+ "reference": {
+  "entrance": {
+   "zone": "Biomech Facility Alpha, Western Grimvault",
+   "label": "reference",
+   "source": "https://wildstar.fandom.com/wiki/Biomech_Facility_Alpha"
+  },
+  "attunement": {
+   "text": "Genesis Key; final step ATTUNEMENT: Over the Gorge (kill Kythria, Veteran Kel Voreth)",
+   "label": "reference",
+   "source": "https://wildstar.fandom.com/wiki/ATTUNEMENT:_Over_the_Gorge"
+  },
+  "lockout": {
+   "text": "weekly, Wednesday 2am PST; any boss or miniboss kill saves",
+   "label": "reference",
+   "source": "https://wildstar.fandom.com/wiki/Raid"
+  },
+  "order": {
+   "text": "Act 1: X-89 and Kuralak (either order; X-89 first advised); Fetid Miscreation unlocks Act 2. Act 2: Phage Maw, Prototypes, Convergence (any order). Four Malfunctioning minibosses unlock Ohmna.",
+   "label": "reference",
+   "source": "https://wildstar.fandom.com/wiki/Genetic_Archives"
+  }
+ }
 }
