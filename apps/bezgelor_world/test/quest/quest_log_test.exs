@@ -258,9 +258,11 @@ defmodule BezgelorWorld.Quest.QuestLogTest do
       assert %{level: 3, levels_gained: [2, 3], total_xp: 2000} = Experience.grant(1, 0, 2000, 3)
     end
 
-    test "creature kills get NexusForever's 50% rest bonus; level 50 gets nothing" do
+    test "creature kills get the 50% rest bonus out of the rested pool; level 50 gets nothing" do
       assert %{packet: %{total_xp_gained: 150, rest_xp_amount: 50}} =
-               Experience.grant(1, 0, 100, 2)
+               Experience.grant(1, 0, 100, 2, 1_000)
+
+      assert %{packet: %{total_xp_gained: 100, rest_xp_amount: 0}} = Experience.grant(1, 0, 100, 2)
 
       assert %{packet: nil} = Experience.grant(50, 0, 100, 3)
     end

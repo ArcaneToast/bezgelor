@@ -14,8 +14,8 @@ defmodule BezgelorWorld.KillExperience do
              player, -10% per level below, within 50%..150%; nothing for
              creatures 6 or more levels below
 
-  A standard level 3 creature is worth 24 to a level 3 player (36 with
-  NexusForever's flat 50% rest bonus on kills, applied by `Quest.Experience`).
+  A standard level 3 creature is worth 24 to a level 3 player (36 while the
+  character has rested experience, applied by `Quest.Experience`).
   """
 
   alias BezgelorData.Store

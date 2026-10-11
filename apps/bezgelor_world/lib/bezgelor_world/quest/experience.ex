@@ -10,8 +10,10 @@ defmodule BezgelorWorld.Quest.Experience do
   `BezgelorWorld.Zone.PlayerQuests`). Granting spells on level up isn't ported
   yet (it needs the Ability inventory).
 
-  Signature (subscriber) bonus experience is never given (no subscriptions),
-  and rest experience is NexusForever's flat 50% on creature kills.
+  Signature (subscriber) bonus experience is never given (no subscriptions).
+  Rest experience: NexusForever's 50% bonus on creature kills, but only out of
+  the character's rested pool (`rest_pool`; NexusForever gives it always),
+  which it uses up (see `BezgelorProtocol.RestedXp` for how it fills).
   """
 
   alias BezgelorData.Store
@@ -32,13 +34,17 @@ defmodule BezgelorWorld.Quest.Experience do
   `total_xp`. Returns the packet to send (nil when nothing was granted), the new
   level and total, and each level reached.
   """
-  @spec grant(pos_integer(), non_neg_integer(), non_neg_integer(), non_neg_integer()) :: result()
-  def grant(level, total_xp, earned, reason) do
+  @spec grant(pos_integer(), non_neg_integer(), non_neg_integer(), non_neg_integer(), non_neg_integer()) ::
+          result()
+  def grant(level, total_xp, earned, reason, rest_pool \\ 0) do
     if earned < 1 or level >= @max_level do
-      %{packet: nil, level: level, total_xp: total_xp, levels_gained: []}
+      %{packet: nil, level: level, total_xp: total_xp, levels_gained: [], rest_used: 0}
     else
       signature_xp = 0
-      rest_xp = if reason == @reason_kill_creature, do: trunc(earned * 0.5), else: 0
+
+      rest_xp =
+        if reason == @reason_kill_creature, do: min(trunc(earned * 0.5), max(rest_pool, 0)), else: 0
+
       gained = earned + signature_xp + rest_xp
       new_total = total_xp + gained
 
@@ -53,7 +59,8 @@ defmodule BezgelorWorld.Quest.Experience do
         },
         level: new_level,
         total_xp: new_total,
-        levels_gained: Enum.reverse(levels)
+        levels_gained: Enum.reverse(levels),
+        rest_used: rest_xp
       }
     end
   end

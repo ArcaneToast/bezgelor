@@ -16,7 +16,12 @@ defmodule BezgelorWorld.Quest.Store do
   @callback save_quest(character_id :: integer(), quest :: map()) :: :ok
   @callback delete_quest(character_id :: integer(), quest_id :: integer()) :: :ok
   @callback complete_quest(character_id :: integer(), quest :: map()) :: :ok
-  @callback save_experience(character_id :: integer(), total_xp :: integer(), level :: integer()) ::
+  @callback save_experience(
+              character_id :: integer(),
+              total_xp :: integer(),
+              level :: integer(),
+              rest_bonus_xp :: integer()
+            ) ::
               :ok
   @callback add_currency(
               character_id :: integer(),

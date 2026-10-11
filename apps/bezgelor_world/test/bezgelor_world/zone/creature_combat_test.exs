@@ -356,16 +356,16 @@ defmodule BezgelorWorld.Zone.CreatureCombatTest do
     CreatureViewers.remove(guid, conn)
   end
 
-  test "killing a creature gives experience", %{zone: zone, world_id: w} do
+  test "killing a creature gives experience, plus rest from the rested pool", %{zone: zone, world_id: w} do
     conn = connection()
-    enter(zone, conn)
+    enter(zone, conn, @player_pos, %{rest_bonus_xp: 1000})
     # Out of aggro range, so it's the player who starts the fight.
     guid = snowstalker(w, {1030.0, 10.0, 1000.0})
     {:ok, :killed, _} = CreatureManager.damage_creature(w, guid, @player, 1_000_000)
 
     xp = await(:server_experience_gained)
-    # 24 for a same-level standard creature, plus NexusForever's 50% rest bonus;
-    # ExpReason KillCreature (2).
+    # 24 for a same-level standard creature, plus the 50% rest bonus from the
+    # rested pool; ExpReason KillCreature (2).
     assert <<36::little-32, 12::little-32, 0::little-32, 2::little-32, _::binary>> = xp
   end
 

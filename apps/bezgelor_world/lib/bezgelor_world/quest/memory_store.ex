@@ -24,8 +24,12 @@ defmodule BezgelorWorld.Quest.MemoryStore do
   def complete_quest(character_id, quest), do: save_quest(character_id, quest)
 
   @impl true
-  def save_experience(character_id, total_xp, level),
-    do: update(character_id, &Map.merge(&1, %{total_xp: total_xp, level: level}))
+  def save_experience(character_id, total_xp, level, rest_bonus_xp),
+    do:
+      update(
+        character_id,
+        &Map.merge(&1, %{total_xp: total_xp, level: level, rest_bonus_xp: rest_bonus_xp})
+      )
 
   @impl true
   def add_currency(character_id, currency_type, amount) do

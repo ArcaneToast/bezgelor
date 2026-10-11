@@ -150,16 +150,23 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     level = Map.get(character, :level) || 1
     total = Map.get(character, :total_xp) || 0
 
-    case Experience.grant(level, total, amount, reason) do
+    rest_pool = Map.get(character, :rest_bonus_xp) || 0
+
+    case Experience.grant(level, total, amount, reason, rest_pool) do
       %{packet: nil} ->
         {info, []}
 
-      %{packet: packet, level: new_level, total_xp: new_total, levels_gained: levels} ->
-        character = character |> Map.put(:level, new_level) |> Map.put(:total_xp, new_total)
+      %{packet: packet, level: new_level, total_xp: new_total, levels_gained: levels, rest_used: used} ->
+        character =
+          character
+          |> Map.put(:level, new_level)
+          |> Map.put(:total_xp, new_total)
+          |> Map.put(:rest_bonus_xp, rest_pool - used)
+
         info = %{info | character: character}
 
         if is_integer(Map.get(character, :id)),
-          do: Store.impl().save_experience(character.id, new_total, new_level)
+          do: Store.impl().save_experience(character.id, new_total, new_level, rest_pool - used)
 
         {info, level_out} = levels_gained(info, levels)
         {info, [player(packet) | level_out]}

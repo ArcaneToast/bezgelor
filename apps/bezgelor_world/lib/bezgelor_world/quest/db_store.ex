@@ -95,9 +95,11 @@ defmodule BezgelorWorld.Quest.DbStore do
       safely("complete quest #{quest.id}", fn -> Quests.complete_quest(character_id, quest.id) end)
 
   @impl true
-  def save_experience(character_id, total_xp, level),
+  def save_experience(character_id, total_xp, level, rest_bonus_xp),
     do:
-      safely("save experience", fn -> Characters.set_experience(character_id, total_xp, level) end)
+      safely("save experience", fn ->
+        Characters.set_experience(character_id, total_xp, level, rest_bonus_xp)
+      end)
 
   @impl true
   def add_currency(character_id, currency_type, amount) do

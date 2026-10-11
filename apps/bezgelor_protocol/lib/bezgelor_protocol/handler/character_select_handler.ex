@@ -57,6 +57,9 @@ defmodule BezgelorProtocol.Handler.CharacterSelectHandler do
         {:error, :character_not_found}
 
       character ->
+        # Rested experience earned while offline (before last_online moves on).
+        character = accrue_rest(character)
+
         # Update last login time
         {:ok, _updated} = Characters.update_last_online(character)
 
@@ -86,5 +89,25 @@ defmodule BezgelorProtocol.Handler.CharacterSelectHandler do
         # once the client has loaded the world.
         {:reply_multi_world_encrypted, packets, state}
     end
+  end
+
+  defp accrue_rest(character) do
+    pool = character.rest_bonus_xp || 0
+
+    rest =
+      BezgelorProtocol.RestedXp.accrue(
+        pool,
+        character.level || 1,
+        BezgelorProtocol.RestedXp.offline_seconds(character)
+      )
+
+    if rest != pool do
+      :ok = Characters.set_experience(character.id, character.total_xp || 0, character.level || 1, rest)
+      Logger.info("Character #{character.id} rested: #{pool} -> #{rest} rest experience")
+    end
+
+    %{character | rest_bonus_xp: rest}
+  rescue
+    _ -> character
   end
 end

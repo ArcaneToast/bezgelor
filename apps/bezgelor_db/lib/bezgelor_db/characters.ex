@@ -291,10 +291,14 @@ defmodule BezgelorDb.Characters do
   the level is derived from XpPerLevel by the world server).
   """
   @spec set_experience(integer(), non_neg_integer(), pos_integer()) :: :ok | {:error, :not_found}
-  def set_experience(character_id, total_xp, level) do
+  def set_experience(character_id, total_xp, level, rest_bonus_xp \\ nil) do
+    changes =
+      [total_xp: total_xp, level: level] ++
+        if(rest_bonus_xp, do: [rest_bonus_xp: rest_bonus_xp], else: [])
+
     case Character
          |> where([c], c.id == ^character_id)
-         |> Repo.update_all(set: [total_xp: total_xp, level: level]) do
+         |> Repo.update_all(set: changes) do
       {1, _} -> :ok
       _ -> {:error, :not_found}
     end
