@@ -187,6 +187,97 @@ TABLE_CONFIG = {
         'transform': lambda records: [columns(r, 'budget', 'budgets') for r in records],
         'compact': True
     },
+    # Account layer (NexusForever Account/*, GameTable AccountCurrencyType,
+    # AccountItem, Entitlement, GenericUnlockEntry/Set, RewardProperty*)
+    'AccountCurrencyType.tbl': {
+        'output': 'AccountCurrencyType.json',
+        'key': 'accountcurrencytype',
+        'transform': lambda records: [select_fields(r, ['ID', 'localizedTextId', 'accountItemId']) for r in records],
+        'compact': True
+    },
+    'AccountItem.tbl': {
+        'output': 'AccountItem.json',
+        'key': 'accountitem',
+        'transform': lambda records: [
+            select_fields(r, ['ID', 'flags', 'item2Id', 'entitlementId', 'entitlementCount',
+                              'entitlementScopeEnum', 'instantEventEnum', 'accountCurrencyEnum',
+                              'accountCurrencyAmount', 'prerequisiteId', 'accountItemCooldownGroupId',
+                              'genericUnlockSetId'])
+            for r in records],
+        'compact': True
+    },
+    'Entitlement.tbl': {
+        'output': 'Entitlement.json',
+        'key': 'entitlement',
+        'transform': lambda records: [
+            select_fields(r, ['ID', 'maxCount', 'flags', 'spell4IdPersistentBuff', 'characterTitleId',
+                              'localizedTextIdName'])
+            for r in records],
+        'compact': True
+    },
+    'GenericUnlockEntry.tbl': {
+        'output': 'GenericUnlockEntry.json',
+        'key': 'genericunlockentry',
+        'transform': lambda records: [
+            select_fields(r, ['ID', 'genericUnlockTypeEnum', 'unlockObject', 'localizedTextIdDescription'])
+            for r in records],
+        'compact': True
+    },
+    'GenericUnlockSet.tbl': {
+        'output': 'GenericUnlockSet.json',
+        'key': 'genericunlockset',
+        'transform': lambda records: records,
+        'compact': True
+    },
+    # Items that unlock generic unlock sets (dyes): ClientItemGenericUnlock
+    'Item2GenericUnlock': {
+        'source': 'Item2.tbl',
+        'output': 'Item2GenericUnlock.json',
+        'key': 'item2genericunlock',
+        'transform': lambda records: [
+            {'ID': r['ID'], 'genericUnlockSetId': r['genericUnlockSetId']}
+            for r in records if r.get('genericUnlockSetId')],
+        'compact': True
+    },
+    'RewardProperty.tbl': {
+        'output': 'RewardProperty.json',
+        'key': 'rewardproperty',
+        'transform': lambda records: [select_fields(r, ['ID', 'rewardModifierValueTypeEnum']) for r in records],
+        'compact': True
+    },
+    'RewardPropertyPremiumModifier.tbl': {
+        'output': 'RewardPropertyPremiumModifier.json',
+        'key': 'rewardpropertypremiummodifier',
+        'transform': lambda records: records,
+        'compact': True
+    },
+    # Costumes and dyes (NexusForever CostumeManager, GameTable DyeColorRamp, ItemDisplay)
+    'DyeColorRamp.tbl': {
+        'output': 'DyeColorRamp.json',
+        'key': 'dyecolorramp',
+        'transform': lambda records: [
+            select_fields(r, ['ID', 'flags', 'localizedTextIdName', 'rampIndex', 'costMultiplier',
+                              'componentMapEnum', 'prerequisiteId'])
+            for r in records],
+        'compact': True
+    },
+    # ItemDisplay rows that have dye channels (bit n = channel n can be dyed)
+    'ItemDisplayDye': {
+        'source': 'ItemDisplay.tbl',
+        'output': 'ItemDisplayDye.json',
+        'key': 'itemdisplaydye',
+        'transform': lambda records: [
+            {'ID': r['ID'], 'dyeChannelFlags': r['dyeChannelFlags']}
+            for r in records if r.get('dyeChannelFlags')],
+        'compact': True
+    },
+    # Vanity pet flair (NexusForever PetCustomisationManager)
+    'PetFlair.tbl': {
+        'output': 'PetFlair.json',
+        'key': 'petflair',
+        'transform': lambda records: records,
+        'compact': True
+    },
     # Threshold (multi-tap) spells: the spell each further press casts
     'Spell4Thresholds.tbl': {
         'output': 'Spell4Thresholds.json',
