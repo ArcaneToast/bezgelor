@@ -138,6 +138,9 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
       ["currency" | args] ->
         if allowed?(state), do: currency(args, state), else: denied(state)
 
+      ["mount" | args] ->
+        if allowed?(state), do: mount(args, state), else: denied(state)
+
       ["creature", "attack", id] ->
         if allowed?(state), do: creature_attack(id, state), else: denied(state)
 
@@ -150,7 +153,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
           "Commands: !teleport coordinates <x> <y> <z> [world] | !teleport location <id> | " <>
             "!character xp <amount> | !character level <level> | !item add <id> [quantity] | " <>
             "!currency character add credits <amount> | !path [xp <n> | mission complete <id> | " <>
-            "activate <path> | unlock <path>]"
+            "activate <path> | unlock <path>] | !mount unlock|summon <spell4Id> | !mount dismount"
         )
 
       [] ->
@@ -226,6 +229,42 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
   end
 
   defp currency(_args, state), do: reply(state, "Usage: !currency character add credits <amount>")
+
+  # Mounts (no NexusForever command): unlock a mount spell as its UnlockMount
+  # item would, cast it, or get off. E.g. 2823 "[PMOUNT] Summon Spell - Ground
+  # Mount - Equivar".
+  @summon_mount_effect 0x24
+
+  defp mount([action, id], state) when action in ["unlock", "summon"] do
+    with {spell4_id, ""} <- Integer.parse(id),
+         true <- mount_spell?(spell4_id) do
+      case action do
+        "unlock" ->
+          zone_cast(state, &Instance.unlock_mount(&1, &2, spell4_id))
+          reply(state, "Unlocking mount spell #{spell4_id}.")
+
+        "summon" ->
+          zone_cast(state, &Instance.cast_spell(&1, &2, %{spell4_id: spell4_id}))
+          reply(state, "Summoning mount spell #{spell4_id}.")
+      end
+    else
+      _ -> reply(state, "#{id} isn't a mount spell (a Spell4 with a SummonMount effect, e.g. 2823).")
+    end
+  end
+
+  defp mount(["dismount"], state) do
+    zone_cast(state, &Instance.dismount(&1, &2))
+    reply(state, "Dismounting.")
+  end
+
+  defp mount(_args, state),
+    do: reply(state, "Usage: !mount unlock <spell4Id> | !mount summon <spell4Id> | !mount dismount")
+
+  defp mount_spell?(spell4_id) do
+    spell4_id
+    |> BezgelorData.Store.get_spell4_effects()
+    |> Enum.any?(&(Map.get(&1, :effectType) == @summon_mount_effect))
+  end
 
   # Testing aid for creature attack animations (issue #62): the targeted
   # creature attacks with this spell from now on; 0 restores its own.

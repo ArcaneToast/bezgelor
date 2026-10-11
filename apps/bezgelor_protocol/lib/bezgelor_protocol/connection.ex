@@ -234,6 +234,13 @@ defmodule BezgelorProtocol.Connection do
      update_in(state.session_data[:abilities], &((&1 || []) ++ spell4_base_ids))}
   end
 
+  # Mount spells unlocked in play: their Ability slots follow the ones sent at
+  # entry (AbilityPackets.mount_slot/1).
+  def handle_info({:mounts_added, spell4_base_ids}, state) do
+    {:noreply,
+     update_in(state.session_data[:mount_abilities], &((&1 || []) ++ spell4_base_ids))}
+  end
+
   # Teleport requested by the player's zone instance (a spell's Teleport or
   # RapidTransport effect): NexusForever Player.TeleportTo, see BezgelorProtocol.Teleport.
   def handle_info({:teleport_to, location}, state) do

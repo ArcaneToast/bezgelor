@@ -96,26 +96,6 @@ defmodule BezgelorProtocol.Packets.World.ServerPathScientistUnitScanParameters d
   end
 end
 
-defmodule BezgelorProtocol.Packets.World.ServerInteractionChange do
-  @moduledoc """
-  ServerInteractionChange (0x0237): switches the client's interaction to
-  `interaction_unit_id` (closing the active interaction window when it differs).
-  NexusForever sends 0 when a pilot boards a mount.
-  """
-  @behaviour BezgelorProtocol.Packet.Writable
-
-  alias BezgelorProtocol.PacketWriter
-
-  defstruct interaction_unit_id: 0
-
-  @impl true
-  def opcode, do: :server_interaction_change
-
-  @impl true
-  def write(%__MODULE__{} = p, writer),
-    do: {:ok, PacketWriter.write_uint32(writer, p.interaction_unit_id)}
-end
-
 defmodule BezgelorProtocol.Packets.World.ServerEntityFaction do
   @moduledoc "ServerEntityFaction (0x0934): `unit_id`'s faction becomes `faction` (14 bits)."
   @behaviour BezgelorProtocol.Packet.Writable

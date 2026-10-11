@@ -21,6 +21,10 @@ defmodule BezgelorWorld.Spell.Caster do
       those units (besides the caster): quest SpellSuccess objectives
     * `{:quest_advance, target_guid, objective_id, amount}` - a QuestAdvanceObjective
       effect (0x2A) hit a unit: that player's QuestObjective advances
+    * `{:summon_mount, player_guid, effect}` - a SummonMount effect: the zone
+      summons the player's mount (`BezgelorWorld.Zone.Mounts`), after ServerSpellGo
+    * `{:unlock_mount, player_guid, spell4_id}` - an UnlockMount effect: the
+      mount spell joins the player's spells
 
   Threshold (multi-tap) spells, castMethod 6 with a `thresholdTime` and
   Spell4Thresholds rows (e.g. Relentless Strikes 32078 -> 32079 -> 32080): the
@@ -94,6 +98,8 @@ defmodule BezgelorWorld.Spell.Caster do
   @effect_unit_property_modifier 0x0B
   @effect_fluff 0x11
   @effect_rapid_transport 0x8B
+  @effect_summon_mount 0x24
+  @effect_unlock_mount 0x7D
 
   # Lasting effect types kept as auras on their targets.
   @aura_types [@effect_cc_state_set, @effect_unit_property_modifier, @effect_fluff]
@@ -401,8 +407,10 @@ defmodule BezgelorWorld.Spell.Caster do
           end)
 
         # Teleports go after ServerSpellGo: NexusForever's TeleportTo only
-        # queues the map change, which happens after the cast has finished.
-        {teleports, effect_actions} = Enum.split_with(effect_actions, &match?({:teleport, _, _}, &1))
+        # queues the map change, which happens after the cast has finished;
+        # so does a summoned mount (added to the map at its next update).
+        {teleports, effect_actions} =
+          Enum.split_with(effect_actions, &match?({tag, _, _} when tag in [:teleport, :summon_mount], &1))
 
         # Proxy effects: the caster casts the proxied spell (at the target the
         # proxy hit, if not itself), which runs through the same loop (not
@@ -675,6 +683,17 @@ defmodule BezgelorWorld.Spell.Caster do
               else: acc
           end)
 
+        type in [@effect_summon_mount, @effect_unlock_mount] ->
+          effect_id = next_effect_id(world)
+
+          targets
+          |> Enum.with_index()
+          |> Enum.reduce({targets, actions, proxies}, fn {t, index}, acc ->
+            if Bitwise.band(t.flags, flags) != 0,
+              do: apply_mount_effect(type, effect, effect_id, t, index, spell4, acc),
+              else: acc
+          end)
+
         # Lasting effects (auras): crowd control, property modifiers and fluff
         # with a duration land on their targets for that long (see
         # `{:apply_aura, ...}`).
@@ -798,6 +817,39 @@ defmodule BezgelorWorld.Spell.Caster do
 
       _ ->
         acc
+    end
+  end
+
+  # SummonMount (NexusForever HandleEffectSummonMount: dataBits00 Creature2,
+  # dataBits01 UnitVehicle, dataBits04 the pilot's ItemDisplay) and UnlockMount
+  # (HandleEffectUnlockMount: dataBits00 the mount's Spell4) on a player: the
+  # zone summons the mount (`{:summon_mount, guid, effect}`) or adds the mount
+  # spell to the player's spells (`{:unlock_mount, guid, spell4_id}`).
+  defp apply_mount_effect(type, effect, effect_id, t, index, spell4, acc) do
+    {targets, actions, proxies} = acc
+
+    if Map.get(t.unit, :type) == :player do
+      info = %{entry: effect, effect_unique_id: effect_id}
+      targets = List.replace_at(targets, index, %{t | effects: t.effects ++ [info]})
+
+      action =
+        case type do
+          @effect_summon_mount ->
+            {:summon_mount, t.unit.guid,
+             %{
+               spell4_id: spell4.id,
+               creature_id: Map.get(effect, :dataBits00, 0),
+               vehicle_id: Map.get(effect, :dataBits01, 0),
+               item_display_id: Map.get(effect, :dataBits04, 0)
+             }}
+
+          @effect_unlock_mount ->
+            {:unlock_mount, t.unit.guid, Map.get(effect, :dataBits00, 0)}
+        end
+
+      {targets, actions ++ [action], proxies}
+    else
+      acc
     end
   end
 

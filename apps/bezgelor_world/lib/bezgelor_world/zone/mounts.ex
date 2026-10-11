@@ -1,0 +1,275 @@
+defmodule BezgelorWorld.Zone.Mounts do
+  @moduledoc """
+  A player's mount in a zone instance, ported from NexusForever's
+  `SpellHandler.HandleEffectSummonMount`, `MountEntity`, `VehicleEntity`
+  (PassengerAdd / PassengerRemove) and `Player.Dismount`.
+
+  The zone keeps the mount in the pilot's player info (`info.mount`); these
+  functions build it and the packets, which the instance sends. Outbound items
+  are `{:player, packet}` (the pilot), `{:all, packet}` (everyone in the zone,
+  the pilot included) and `{:others, packet}` (everyone but the pilot); players
+  see each other zone-wide, so NexusForever's "visible" is the zone here.
+
+  Summoning (SummonMount effect: dataBits00 Creature2, dataBits01 UnitVehicle
+  (else the creature's), dataBits04 the pilot's ItemDisplay, used by
+  hoverboards):
+
+    1. the mount appears at the pilot (ServerEntityCreate, entity type 7, no
+       faction yet, UseDefaultBirthSequence);
+    2. the pilot boards it (NexusForever delays this a world tick so the mount
+       exists at the client; our packets arrive in order):
+       ServerPathScientistUnitScanParameters, ServerInteractionChange and
+       Server089B to the pilot, ServerVehiclePassengerAdd to everyone,
+       ServerMovementControl for the mount to the pilot (it now moves the
+       mount), ServerEntityFaction (the pilot's) for the mount to everyone,
+       and the pilot's entity commands to everyone: SetPlatform(mount) with
+       its position and rotation reset (now relative to the mount).
+
+  Dismounting: ServerMovementControl back to the pilot, ServerVehiclePassengerRemove
+  and the mount's ServerEntityDestroy to everyone, then the pilot's commands to
+  the others: no platform, standing where the mount was.
+
+  While mounted the client moves the mount (ClientEntityCommand, relayed as the
+  mount's movement); the pilot's position follows it.
+  """
+
+  alias BezgelorData.Store
+
+  alias BezgelorProtocol.Packets.World.{
+    Server089B,
+    ServerCombatLog,
+    ServerEntityCommand,
+    ServerEntityCreate,
+    ServerEntityDestroy,
+    ServerEntityFaction,
+    ServerInteractionChange,
+    ServerMovementControl,
+    ServerPathScientistUnitScanParameters,
+    ServerVehiclePassengerAdd,
+    ServerVehiclePassengerRemove
+  }
+
+  # VehicleSeatType.Pilot, seat 0.
+  @pilot 0
+
+  # NexusForever MountEntity: UnitVehicle 411 is a hoverboard.
+  @hoverboard_vehicle 411
+  # ItemSlot.Mount: the pilot's hoverboard visual.
+  @item_slot_mount 65
+
+  # SummonMount also casts the riding skill and mount sprint (NexusForever
+  # "FIXME: also cast"): UnitPropertyModifier effects on MountSpeedMultiplier.
+  @riding_spells [52539, 80530]
+  @mount_speed_multiplier 191
+
+  @combat_result_hit 2
+
+  @type mount :: %{
+          guid: non_neg_integer(),
+          owner: non_neg_integer(),
+          spell4_id: non_neg_integer(),
+          creature_id: non_neg_integer(),
+          vehicle_id: non_neg_integer(),
+          item_display_id: non_neg_integer(),
+          display_info: non_neg_integer(),
+          position: {float(), float(), float()},
+          rotation: {float(), float(), float()},
+          faction: non_neg_integer()
+        }
+
+  @type outbound :: [{:player | :all | :others, struct()}]
+
+  @doc "Spells cast on the pilot when its mount is summoned (NexusForever)."
+  def riding_spells, do: @riding_spells
+
+  @doc "The MountSpeedMultiplier property the riding spells modify."
+  def mount_speed_property, do: @mount_speed_multiplier
+
+  @doc """
+  A new mount for `player` (`%{guid, position, rotation, faction}`) from a
+  SummonMount effect (`%{spell4_id, creature_id, vehicle_id, item_display_id}`),
+  and the packets that summon it and seat the pilot.
+  """
+  @spec summon(map(), map(), non_neg_integer()) :: {mount(), outbound()}
+  def summon(player, effect, mount_guid) do
+    creature =
+      case Store.get_mount_creature(effect.creature_id) do
+        {:ok, c} -> c
+        :error -> %{}
+      end
+
+    vehicle_id =
+      case Map.get(effect, :vehicle_id, 0) do
+        id when is_integer(id) and id > 0 -> id
+        _ -> Map.get(creature, :unitVehicleId, 0)
+      end
+
+    mount = %{
+      guid: mount_guid,
+      owner: player.guid,
+      spell4_id: effect.spell4_id,
+      creature_id: effect.creature_id,
+      vehicle_id: vehicle_id,
+      item_display_id: Map.get(effect, :item_display_id) || 0,
+      display_info: Map.get(creature, :displayInfo, 0),
+      position: player.position,
+      rotation: player.rotation || {0.0, 0.0, 0.0},
+      faction: player.faction
+    }
+
+    # Created before the pilot boards: no faction, no passengers.
+    create = create_packet(%{mount | faction: 0}, [], 0x01)
+
+    {mount, [{:all, create} | board(mount)]}
+  end
+
+  # NexusForever VehicleEntity.PassengerAdd for the pilot.
+  defp board(mount) do
+    player = mount.owner
+
+    [
+      {:player,
+       %ServerPathScientistUnitScanParameters{unit_id: mount.guid, scan_reward_flags: 0, scannable: true}},
+      {:player, %ServerInteractionChange{unit_id: 0}},
+      {:player, %Server089B{self: player, vehicle: mount.guid, seat_type: @pilot, seat_position: 0}},
+      {:all,
+       %ServerVehiclePassengerAdd{self: mount.guid, seat_type: @pilot, seat_position: 0, unit_id: player}},
+      {:player, %ServerMovementControl{ticket: 1, immediate: true, unit_id: mount.guid}},
+      {:all, %ServerEntityFaction{unit_id: mount.guid, faction: mount.faction}},
+      # The pilot stands on the mount; while it rides, the server controls
+      # the pilot's own unit, so the pilot is told too.
+      {:all, on_mount_command(mount)}
+    ]
+  end
+
+  # The pilot's entity commands while it rides: SetPlatform(mount), position
+  # and rotation reset (relative to the mount).
+  defp on_mount_command(mount) do
+    %ServerEntityCommand{
+      guid: mount.owner,
+      time: BezgelorCore.EntityClock.now(),
+      server_controlled: true,
+      commands: [
+        %{type: :set_platform, unit_id: mount.guid},
+        %{type: :set_position, position: {0.0, 0.0, 0.0}, blend: false},
+        %{type: :set_rotation, rotation: {0.0, 0.0, 0.0}, blend: false}
+      ]
+    }
+  end
+
+  @doc """
+  The packets that take the pilot off `mount` and remove it (NexusForever
+  VehicleEntity.PassengerRemove: the last passenger leaving removes the
+  vehicle). With `dismounted_by_damage: true`, a CombatLogMount (dismounted)
+  entry tells everyone.
+  """
+  @spec dismount(mount(), keyword()) :: outbound()
+  def dismount(mount, opts \\ []) do
+    player = mount.owner
+
+    log =
+      if Keyword.get(opts, :dismounted_by_damage, false),
+        do: [{:all, combat_log(mount, true)}],
+        else: []
+
+    [
+      {:player, %ServerMovementControl{ticket: 1, immediate: true, unit_id: player}},
+      {:all, %ServerVehiclePassengerRemove{self: mount.guid, passenger: player}},
+      {:all, %ServerEntityDestroy{guid: mount.guid}}
+    ] ++
+      log ++
+      [
+        {:others,
+         %ServerEntityCommand{
+           guid: player,
+           time: BezgelorCore.EntityClock.now(),
+           server_controlled: false,
+           commands: [
+             %{type: :set_platform, unit_id: 0},
+             %{type: :set_position, position: mount.position, blend: false},
+             %{type: :set_rotation, rotation: mount.rotation, blend: false}
+           ]
+         }}
+      ]
+  end
+
+  @doc """
+  The packets for a player who arrives while `mount` is out: the mount with its
+  pilot (NexusForever's create for a later viewer: Immediate, the pilot's
+  faction, the passenger list).
+  """
+  @spec introduce(mount()) :: [struct()]
+  def introduce(mount) do
+    [
+      create_packet(mount, [%{seat_type: @pilot, seat_position: 0, unit_id: mount.owner}], 0x02),
+      # The pilot's own commands (NexusForever's create for the pilot carries
+      # them): on the mount.
+      on_mount_command(mount)
+    ]
+  end
+
+  @doc "The mount moved with its pilot."
+  @spec moved(mount(), tuple(), tuple() | nil) :: mount()
+  def moved(mount, position, rotation),
+    do: %{mount | position: position, rotation: rotation || mount.rotation}
+
+  @doc """
+  The pilot's item visual while riding, if the effect names one (NexusForever
+  MountEntity.PilotDisplayInfo in ItemSlot.Mount: the board of a hoverboard,
+  UnitVehicle #{@hoverboard_vehicle}).
+  """
+  @spec pilot_visual(mount() | nil) :: {non_neg_integer(), non_neg_integer(), 0, 0} | nil
+  def pilot_visual(%{item_display_id: display}) when is_integer(display) and display > 0,
+    do: {@item_slot_mount, display, 0, 0}
+
+  def pilot_visual(_mount), do: nil
+
+  @doc """
+  The riding spells' MountSpeedMultiplier modifiers, as auras the player's
+  properties include while mounted (NexusForever applies them for good: its
+  modifier removal is a TODO).
+  """
+  @spec speed_auras(mount() | nil) :: [map()]
+  def speed_auras(nil), do: []
+
+  def speed_auras(_mount) do
+    for spell4_id <- @riding_spells,
+        effect <- Store.get_spell4_effects(spell4_id),
+        Map.get(effect, :effectType) == 0x0B,
+        do: %{
+          spell4_id: spell4_id,
+          modifier: BezgelorWorld.Spell.PropertyModifiers.from_effect(effect)
+        }
+  end
+
+  defp combat_log(mount, dismounted) do
+    %ServerCombatLog{
+      entry:
+        {:mount,
+         %{
+           dismounted: dismounted,
+           cast_data: %{
+             caster_id: mount.owner,
+             target_id: mount.owner,
+             spell4_id: mount.spell4_id,
+             combat_result: @combat_result_hit
+           }
+         }}
+    }
+  end
+
+  defp create_packet(mount, passengers, flags) do
+    ServerEntityCreate.mount(%{
+      guid: mount.guid,
+      creature_id: mount.creature_id,
+      vehicle_id: mount.vehicle_id,
+      owner_id: mount.owner,
+      display_info: mount.display_info,
+      position: mount.position,
+      rotation: mount.rotation,
+      passengers: passengers,
+      faction: mount.faction,
+      create_flags: flags
+    })
+  end
+end

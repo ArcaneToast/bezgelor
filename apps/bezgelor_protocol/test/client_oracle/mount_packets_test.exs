@@ -90,7 +90,7 @@ defmodule BezgelorProtocol.ClientOracle.MountPacketsTest do
   end
 
   test "ServerInteractionChange" do
-    check(:server_interaction_change, ServerInteractionChange, %ServerInteractionChange{interaction_unit_id: 0})
+    check(:server_interaction_change, ServerInteractionChange, %ServerInteractionChange{unit_id: 0})
   end
 
   test "ServerEntityFaction" do
@@ -148,6 +148,19 @@ defmodule BezgelorProtocol.ClientOracle.MountPacketsTest do
            }}
       })
     end
+  end
+
+  test "unlocking a mount: its ability item (Ability slot 256), ServerSpellUpdate, ServerUnlockMount" do
+    packets = BezgelorProtocol.AbilityPackets.mount_unlock_packets(%{id: 7}, 2823, 0)
+    assert Enum.map(packets, &elem(&1, 0)) == [:server_item_add, :server_spell_update, :server_unlock_mount]
+
+    for {opcode, payload} <- packets do
+      assert :ok = ClientOracle.accepts?(opcode, payload)
+      assert {:error, _} = ClientOracle.accepts?(opcode, cut(payload))
+    end
+
+    # Not a spell: nothing.
+    assert BezgelorProtocol.AbilityPackets.mount_unlock_packets(%{id: 7}, 999_999_999, 0) == []
   end
 
   test "ClientVehicleDisembark has no fields" do

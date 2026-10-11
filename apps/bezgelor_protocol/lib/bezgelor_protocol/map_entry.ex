@@ -89,7 +89,9 @@ defmodule BezgelorProtocol.MapEntry do
         zone_id: spawn.zone_id,
         instance_id: 1,
         # Ability inventory order: a cast's BagIndex indexes this list.
-        abilities: AbilityPackets.abilities(character)
+        abilities: AbilityPackets.abilities(character),
+        # Unlocked mount spells, from Ability slot AbilityPackets.mount_slot_base().
+        mount_abilities: AbilityPackets.mount_abilities(character)
       })
 
     {packets, %{state | session_data: session_data}}
