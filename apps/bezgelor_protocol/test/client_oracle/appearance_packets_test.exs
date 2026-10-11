@@ -123,6 +123,37 @@ defmodule BezgelorProtocol.ClientOracle.AppearancePacketsTest do
     end
   end
 
+  test "a vanity pet entity (ServerEntityCreate, entity type 24)" do
+    pet = fn flags ->
+      BezgelorProtocol.Packets.World.ServerEntityCreate.vanity_pet(%{
+        guid: 0x4000_0123,
+        creature_id: 69_027,
+        owner_id: 0x2000_0001,
+        display_info: 24_065,
+        position: {1000.0, 10.0, 1000.0},
+        rotation: {0.5, 0.0, 0.0},
+        faction: 167,
+        create_flags: flags
+      })
+    end
+
+    check(:server_entity_create, BezgelorProtocol.Packets.World.ServerEntityCreate, pet.(0x01))
+    check(:server_entity_create, BezgelorProtocol.Packets.World.ServerEntityCreate, pet.(0x02))
+  end
+
+  test "ServerPlayerCreate with character entitlements" do
+    packet =
+      BezgelorProtocol.Packets.World.ServerPlayerCreate.from_character(
+        %{total_xp: 0, rest_bonus_xp: 0, class: 1, active_spec: 0, faction_id: 167, active_costume_index: 2},
+        [],
+        %{},
+        [],
+        [{3, 2}, {12, 10}]
+      )
+
+    check(:server_player_create, BezgelorProtocol.Packets.World.ServerPlayerCreate, packet)
+  end
+
   test "ServerUnlockPetFlair, ServerUnlockVanityPet, ServerPetClearFlair" do
     check(:server_unlock_pet_flair, ServerUnlockPetFlair, %ServerUnlockPetFlair{pet_flair_id: 335})
     check(:server_unlock_vanity_pet, ServerUnlockVanityPet, %ServerUnlockVanityPet{spell4_id: 78_178})
