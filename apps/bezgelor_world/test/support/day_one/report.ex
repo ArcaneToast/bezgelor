@@ -10,6 +10,7 @@ defmodule BezgelorWorld.DayOne.Report do
 
   defstruct config: %{},
             started_at: nil,
+            started_ms: nil,
             finished_at: nil,
             runtime_s: 0,
             result: nil,
@@ -25,7 +26,12 @@ defmodule BezgelorWorld.DayOne.Report do
   @type t :: %__MODULE__{}
 
   def new(config) do
-    %__MODULE__{config: config, started_at: DateTime.utc_now() |> DateTime.to_iso8601(), counters: %{}}
+    %__MODULE__{
+      config: config,
+      started_at: DateTime.utc_now() |> DateTime.to_iso8601(),
+      started_ms: System.monotonic_time(:millisecond),
+      counters: %{}
+    }
   end
 
   @doc "Count something (kills, deaths, loot_items, ...)."
@@ -50,7 +56,8 @@ defmodule BezgelorWorld.DayOne.Report do
       Map.get(report.quests, quest_id, %{id: quest_id, title: attrs[:title], level: attrs[:level], events: []})
 
     entry = Map.merge(entry, Map.drop(attrs, [:title, :level]))
-    entry = %{entry | events: entry.events ++ [%{event: event, at_ms: now}]}
+    at_s = if report.started_ms, do: round1((now - report.started_ms) / 1000), else: nil
+    entry = %{entry | events: entry.events ++ [%{event: event, at_ms: now, at_s: at_s}]}
 
     entry =
       case event do
