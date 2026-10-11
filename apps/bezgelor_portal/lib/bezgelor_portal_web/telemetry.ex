@@ -19,6 +19,8 @@ defmodule BezgelorPortalWeb.Telemetry do
     Supervisor.init(children, strategy: :one_for_one)
   end
 
+  # The game server's metrics (gameplay counters, zone tick, database, VM) come from
+  # BezgelorWorld.Telemetry; LiveDashboard at /admin/dashboard charts this whole list.
   def metrics do
     [
       # Phoenix Metrics
@@ -51,12 +53,6 @@ defmodule BezgelorPortalWeb.Telemetry do
         tags: [:event],
         unit: {:native, :millisecond}
       ),
-
-      # VM Metrics
-      summary("vm.memory.total", unit: {:byte, :kilobyte}),
-      summary("vm.total_run_queue_lengths.total"),
-      summary("vm.total_run_queue_lengths.cpu"),
-      summary("vm.total_run_queue_lengths.io"),
 
       # Client Connection Stats (from game client)
       summary("bezgelor.client.connection.rtt_ms",
@@ -100,7 +96,7 @@ defmodule BezgelorPortalWeb.Telemetry do
         unit: :millisecond,
         description: "Client main loop buffer time (should be ~1000ms)"
       )
-    ]
+    ] ++ BezgelorWorld.Telemetry.metrics()
   end
 
   defp periodic_measurements do

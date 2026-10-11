@@ -80,6 +80,8 @@ permissions = [
   %{key: "server.reload_data", category: "server", description: "Hot-reload game data from ETS"},
   %{key: "server.kick_players", category: "server", description: "Force disconnect players"},
   %{key: "server.view_logs", category: "server", description: "View recent errors/warnings"},
+  %{key: "server.view_metrics", category: "server", description: "View live metrics, alerts, health and LiveDashboard"},
+  %{key: "server.set_log_levels", category: "server", description: "Change log levels per subsystem while the server runs"},
 
   # Chat moderation (docs/research/2026-10-11-social.md)
   %{key: "chat.view_logs", category: "chat", description: "Search the chat log (whispers included); searches are audited"},

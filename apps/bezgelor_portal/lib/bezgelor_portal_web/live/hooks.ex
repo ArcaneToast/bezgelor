@@ -19,6 +19,8 @@ defmodule BezgelorPortalWeb.Live.Hooks do
   - `:fetch_current_account` - Loads the current account if logged in (does not require auth)
   - `:require_auth` - Requires authentication, redirects to login if not authenticated
   - `:require_admin` - Requires authentication AND at least one admin permission AND TOTP enabled
+  - `{:require_permission, key}` - `:require_admin`, and the permission `key` (Phoenix LiveDashboard
+    and the metrics pages use `"server.view_metrics"`)
   """
 
   import Phoenix.LiveView
@@ -99,6 +101,25 @@ defmodule BezgelorPortalWeb.Live.Hooks do
     end
   end
 
+  def on_mount({:require_permission, key}, params, session, socket) do
+    case on_mount(:require_admin, params, session, socket) do
+      {:cont, socket} ->
+        if Authorization.has_permission?(socket.assigns.current_account, key) do
+          {:cont, socket}
+        else
+          socket =
+            socket
+            |> put_flash(:error, "You don't have the #{key} permission.")
+            |> redirect(to: "/admin")
+
+          {:halt, socket}
+        end
+
+      {:halt, socket} ->
+        {:halt, socket}
+    end
+  end
+
   defp assign_current_account(socket, session) do
     case session[@session_key] || session["current_account_id"] do
       nil ->
@@ -120,6 +141,8 @@ defmodule BezgelorPortalWeb.Live.Hooks do
     "economy.view_transactions",
     "events.broadcast_message",
     "server.view_logs",
+    "server.view_metrics",
+    "server.set_log_levels",
     "chat.view_logs",
     "chat.mute",
     "chat.whisper",
