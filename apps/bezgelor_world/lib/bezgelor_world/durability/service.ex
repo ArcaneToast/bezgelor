@@ -90,7 +90,10 @@ defmodule BezgelorWorld.Durability.Service do
          }}
 
       {:error, reason} = error ->
-        Logger.warning("[Durability] character #{character_id}: could not save: #{inspect(reason)}")
+        Logger.warning(
+          "[Durability] character #{character_id}: could not save: #{inspect(reason)}"
+        )
+
         error
     end
   end
@@ -98,7 +101,10 @@ defmodule BezgelorWorld.Durability.Service do
   @doc "The ServerItemDurabilityUpdate for an item at a durability percent."
   @spec update_packet(integer(), number()) :: ServerItemDurabilityUpdate.t()
   def update_packet(item_guid, percent),
-    do: %ServerItemDurabilityUpdate{item_guid: item_guid, durability: Durability.fraction(percent)}
+    do: %ServerItemDurabilityUpdate{
+      item_guid: item_guid,
+      durability: Durability.fraction(percent)
+    }
 
   @doc "The combat log entry of a death's durability loss (CombatLogDurabilityLoss)."
   @spec death_log(non_neg_integer(), number()) :: ServerCombatLog.t()

@@ -25,11 +25,20 @@ defmodule BezgelorPortalWeb.Admin.CharacterServicesTest do
   defp character(owner \\ nil) do
     owner =
       owner ||
-        elem(Accounts.create_account("owner#{System.unique_integer([:positive])}@test.local", "password"), 1)
+        elem(
+          Accounts.create_account(
+            "owner#{System.unique_integer([:positive])}@test.local",
+            "password"
+          ),
+          1
+        )
 
     realm =
       List.first(Realms.list_realms()) ||
-        elem(Realms.create_realm(%{name: "Portal", address: "127.0.0.1", port: 24000, type: :pve}), 1)
+        elem(
+          Realms.create_realm(%{name: "Portal", address: "127.0.0.1", port: 24000, type: :pve}),
+          1
+        )
 
     {:ok, character} =
       Characters.create_character(owner.id, %{
@@ -89,7 +98,10 @@ defmodule BezgelorPortalWeb.Admin.CharacterServicesTest do
       assert html =~ "The bank is empty."
     end
 
-    test "put items in the bank and move one to the bags, both audited", %{conn: conn, admin: admin} do
+    test "put items in the bank and move one to the bags, both audited", %{
+      conn: conn,
+      admin: admin
+    } do
       character = character()
       {view, _} = open(conn, character, "Bank")
 
@@ -180,7 +192,10 @@ defmodule BezgelorPortalWeb.Admin.CharacterServicesTest do
   end
 
   describe "the bind point tab" do
-    test "an unbound character, then bind, clear and end the cooldown", %{conn: conn, admin: admin} do
+    test "an unbound character, then bind, clear and end the cooldown", %{
+      conn: conn,
+      admin: admin
+    } do
       character = character()
       {view, html} = open(conn, character, "Bind point")
 
@@ -252,7 +267,10 @@ defmodule BezgelorPortalWeb.Admin.CharacterServicesTest do
   end
 
   describe "the player's own page" do
-    test "the Services tab shows the bank, durability and bind point read-only", %{conn: conn, admin: admin} do
+    test "the Services tab shows the bank, durability and bind point read-only", %{
+      conn: conn,
+      admin: admin
+    } do
       mine = character(admin)
       put_item(mine, @stackable, :bank, 0, quantity: 3, max_stack: 20)
       put_item(mine, @chest, :equipped, 0, durability: 40)

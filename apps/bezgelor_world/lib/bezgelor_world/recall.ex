@@ -72,7 +72,8 @@ defmodule BezgelorWorld.Recall do
           {:ok, BindPoint.t()} | {:error, atom()}
   def bind(session, character_id, unit_id) do
     with {:ok, unit} <- Interaction.unit(session, unit_id) |> or_else(:no_unit),
-         id when is_integer(id) <- BindPoint.for_creature(unit.creature_id) || {:error, :not_a_terminal},
+         id when is_integer(id) <-
+           BindPoint.for_creature(unit.creature_id) || {:error, :not_a_terminal},
          true <- unit.entity_type == BindPoint.entity_type() || {:error, :not_a_terminal},
          true <- Interaction.in_range?(session, unit.position) || {:error, :too_far},
          %{} = bind_point <- BindPoint.get(id) || {:error, :unknown_bind_point},

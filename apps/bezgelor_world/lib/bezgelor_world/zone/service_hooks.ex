@@ -41,7 +41,11 @@ defmodule BezgelorWorld.Zone.ServiceHooks do
             :ok
 
           {:ok, result} ->
-            send_packets(connection, result.packets ++ [Service.death_log(guid, Durability.death_loss())])
+            send_packets(
+              connection,
+              result.packets ++ [Service.death_log(guid, Durability.death_loss())]
+            )
+
             if result.broken_changed?, do: ZoneInstance.refresh_equipment(zone, guid)
 
           {:error, _} ->
@@ -113,12 +117,20 @@ defmodule BezgelorWorld.Zone.ServiceHooks do
   """
   @spec recall(map(), non_neg_integer()) :: map()
   def recall(state, guid) do
-    with %{character: %{id: character_id}, connection: connection} = info <- state.player_info[guid] do
+    with %{character: %{id: character_id}, connection: connection} = info <-
+           state.player_info[guid] do
       case if(info[:ghost], do: {:error, :dead}, else: Recall.destination(character_id)) do
         {:ok, location} ->
-          Logger.info("[Recall] character #{character_id} recalls to #{inspect(location.position)}")
+          Logger.info(
+            "[Recall] character #{character_id} recalls to #{inspect(location.position)}"
+          )
+
           Recall.cooldown_started(character_id)
-          :telemetry.execute([:bezgelor, :recall, :cast], %{count: 1}, %{character_id: character_id})
+
+          :telemetry.execute([:bezgelor, :recall, :cast], %{count: 1}, %{
+            character_id: character_id
+          })
+
           send(connection, {:teleport_to, location})
 
         {:error, reason} ->

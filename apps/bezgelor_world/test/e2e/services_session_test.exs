@@ -66,7 +66,10 @@ defmodule BezgelorWorld.E2E.ServicesSessionTest do
 
     realm =
       List.first(Realms.list_realms()) ||
-        elem(Realms.create_realm(%{name: "E2E", address: "127.0.0.1", port: 24000, type: :pve}), 1)
+        elem(
+          Realms.create_realm(%{name: "E2E", address: "127.0.0.1", port: 24000, type: :pve}),
+          1
+        )
 
     {x, y, z} = position
     {world, zone} = Keyword.get(opts, :area, {51, 21})
@@ -209,7 +212,9 @@ defmodule BezgelorWorld.E2E.ServicesSessionTest do
     # ... and take it back to Inventory slot 1.
     client = item_move(client, {2, 3}, {1, 1})
     {client, _} = TestClient.expect(client, :server_item_move)
-    assert [%{container_type: :bag, slot: 1}] = Db.get_items(p.character.id, :bag) |> Enum.filter(&(&1.item_id == @stackable))
+
+    assert [%{container_type: :bag, slot: 1}] =
+             Db.get_items(p.character.id, :bag) |> Enum.filter(&(&1.item_id == @stackable))
 
     # A bank bag slot beyond the two free ones is locked.
     client = item_move(client, {1, 2}, {0, 23})
@@ -232,7 +237,11 @@ defmodule BezgelorWorld.E2E.ServicesSessionTest do
     # The bag now goes into BankBag2 (EquippedItem 23) and the bank grows by 4.
     client = item_move(client, {1, 2}, {0, 23})
     {client, _} = TestClient.expect(client, :server_item_move)
-    assert Enum.any?(Db.get_items(p.character.id, :equipped), &(&1.item_id == @bag4 and &1.slot == 23))
+
+    assert Enum.any?(
+             Db.get_items(p.character.id, :equipped),
+             &(&1.item_id == @bag4 and &1.slot == 23)
+           )
 
     # The client closes the bank (ClientEntityInteract, unit 0, type 0x65): moves
     # into the bank are refused and the item stays.
@@ -279,10 +288,16 @@ defmodule BezgelorWorld.E2E.ServicesSessionTest do
 
     :ok =
       BezgelorWorld.Zone.Instance.update_creature(zone, yeti.entity.guid, fn c ->
-        %{c | entity: %{c.entity | position: {x + 2.0, y, z}}, ai: BezgelorCore.AI.new({x + 2.0, y, z}, wander_enabled: false)}
+        %{
+          c
+          | entity: %{c.entity | position: {x + 2.0, y, z}},
+            ai: BezgelorCore.AI.new({x + 2.0, y, z}, wander_enabled: false)
+        }
       end)
 
-    client = TestClient.send_packet(client, :client_entity_select, <<yeti.entity.guid::little-32>>)
+    client =
+      TestClient.send_packet(client, :client_entity_select, <<yeti.entity.guid::little-32>>)
+
     client = TestClient.send_packet(client, :client_cast_default_attack, <<1>>)
     {client, _} = TestClient.expect(client, :server_player_health_update, 60_000)
 
@@ -305,7 +320,16 @@ defmodule BezgelorWorld.E2E.ServicesSessionTest do
 
     # Repair at Gallow's armorer: first the sword alone, then everything.
     {:ok, _} = Db.set_durabilities([{chest.id, 0}, {sword.id, 50}])
-    {:ok, _} = Characters.update_position(Characters.get_character(p.character.id), %{world_id: 51, world_zone_id: 21, location_x: elem(@armorer, 0), location_y: elem(@armorer, 1), location_z: elem(@armorer, 2)})
+
+    {:ok, _} =
+      Characters.update_position(Characters.get_character(p.character.id), %{
+        world_id: 51,
+        world_zone_id: 21,
+        location_x: elem(@armorer, 0),
+        location_y: elem(@armorer, 1),
+        location_z: elem(@armorer, 2)
+      })
+
     p = %{p | zone: 21}
     Process.sleep(1_000)
 
@@ -337,7 +361,11 @@ defmodule BezgelorWorld.E2E.ServicesSessionTest do
     # Nothing left to repair: nothing is sent, nothing charged.
     client = repair(TestClient.clear(client), 0)
     {client, packets} = TestClient.collect(client, 800)
-    refute Enum.any?(packets, fn {op, _} -> op in [:server_repair_completed, :server_combat_reward] end)
+
+    refute Enum.any?(packets, fn {op, _} ->
+             op in [:server_repair_completed, :server_combat_reward]
+           end)
+
     TestClient.close(client)
   end
 
@@ -373,7 +401,13 @@ defmodule BezgelorWorld.E2E.ServicesSessionTest do
 
     # Right-click the terminal: the client casts "Bind to Transmat Terminal" and,
     # on Yes, sends ClientCastBindPointSpell (cast id, unit).
-    client = TestClient.send_packet(client, :client_cast_bind_point_spell, <<1::little-32, terminal::little-32>>)
+    client =
+      TestClient.send_packet(
+        client,
+        :client_cast_bind_point_spell,
+        <<1::little-32, terminal::little-32>>
+      )
+
     {client, bind} = TestClient.expect(client, :server_bind_point)
     assert <<6::little-16>> = bind
     assert CharacterServices.get(p.character.id).bind_point_id == 6
@@ -381,7 +415,14 @@ defmodule BezgelorWorld.E2E.ServicesSessionTest do
 
     # Back at the vendors, 120 units away: Recall (10 second cast).
     {x, y, z} = @far
-    {:ok, _} = Characters.update_position(Characters.get_character(p.character.id), %{location_x: x, location_y: y, location_z: z})
+
+    {:ok, _} =
+      Characters.update_position(Characters.get_character(p.character.id), %{
+        location_x: x,
+        location_y: y,
+        location_z: z
+      })
+
     Process.sleep(1_000)
 
     client = enter(ctx.port, p)
@@ -392,7 +433,11 @@ defmodule BezgelorWorld.E2E.ServicesSessionTest do
 
     c = Characters.get_character(p.character.id)
     {tx, _, tz} = @terminal
-    assert_in_delta :math.sqrt(:math.pow(c.location_x - tx, 2) + :math.pow(c.location_z - tz, 2)), 3.0, 4.0
+
+    assert_in_delta :math.sqrt(:math.pow(c.location_x - tx, 2) + :math.pow(c.location_z - tz, 2)),
+                    3.0,
+                    4.0
+
     assert c.recall_ready_at != nil
     TestClient.close(client)
 
@@ -415,7 +460,9 @@ defmodule BezgelorWorld.E2E.ServicesSessionTest do
     assert BezgelorWorld.Services.online?(p.character.id)
 
     # Into the bank: the client gets the item (ServerItemAdd).
-    assert {:ok, %{item_id: @stackable}} = BezgelorWorld.Services.bank_grant(p.character.id, @stackable, 3)
+    assert {:ok, %{item_id: @stackable}} =
+             BezgelorWorld.Services.bank_grant(p.character.id, @stackable, 3)
+
     {client, add} = TestClient.expect(client, :server_item_add)
     assert byte_size(add) > 0
     assert [%{container_type: :bank}] = Db.get_items(p.character.id, :bank)

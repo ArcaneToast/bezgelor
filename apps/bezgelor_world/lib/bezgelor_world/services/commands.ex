@@ -57,10 +57,17 @@ defmodule BezgelorWorld.Services.Commands do
 
   defp run("bank", ["buyslot"], cid, state) do
     exec(state, Services.buy_bank_slot_fun(cid), fn
-      {:ok, r} -> "Bought bank bag slot #{r.bought} for #{r.price} copper. You now have #{r.bag_slots}."
-      {:error, :maxed} -> "You have bought every bank bag slot."
-      {:error, :not_enough_credits} -> "You can't afford the next bank bag slot."
-      {:error, reason} -> "Could not buy a bank bag slot: #{reason}."
+      {:ok, r} ->
+        "Bought bank bag slot #{r.bought} for #{r.price} copper. You now have #{r.bag_slots}."
+
+      {:error, :maxed} ->
+        "You have bought every bank bag slot."
+
+      {:error, :not_enough_credits} ->
+        "You can't afford the next bank bag slot."
+
+      {:error, reason} ->
+        "Could not buy a bank bag slot: #{reason}."
     end)
   end
 

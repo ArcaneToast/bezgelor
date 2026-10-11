@@ -66,7 +66,9 @@ defmodule BezgelorDb.CharacterServices do
     {count, _} =
       Character
       |> where([c], c.id == ^character_id)
-      |> Repo.update_all(set: fields ++ [updated_at: DateTime.truncate(DateTime.utc_now(), :second)])
+      |> Repo.update_all(
+        set: fields ++ [updated_at: DateTime.truncate(DateTime.utc_now(), :second)]
+      )
 
     if count == 1, do: :ok, else: {:error, :not_found}
   end

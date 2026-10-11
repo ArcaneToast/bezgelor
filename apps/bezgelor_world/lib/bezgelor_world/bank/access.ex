@@ -49,8 +49,11 @@ defmodule BezgelorWorld.Bank.Access do
 
       unit_id ->
         case Interaction.unit(session, unit_id) do
-          {:ok, unit} -> Bank.banker?(unit.creature_id) and Interaction.in_range?(session, unit.position)
-          :error -> false
+          {:ok, unit} ->
+            Bank.banker?(unit.creature_id) and Interaction.in_range?(session, unit.position)
+
+          :error ->
+            false
         end
     end
   end

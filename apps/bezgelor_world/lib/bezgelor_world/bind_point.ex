@@ -97,7 +97,8 @@ defmodule BezgelorWorld.BindPoint do
     %{
       world_id: bind_point.world_id,
       zone_id: bind_point.zone_id,
-      position: {x + :math.sin(yaw) * @arrival_distance, y, z + :math.cos(yaw) * @arrival_distance},
+      position:
+        {x + :math.sin(yaw) * @arrival_distance, y, z + :math.cos(yaw) * @arrival_distance},
       rotation: {yaw, 0.0, 0.0}
     }
   end

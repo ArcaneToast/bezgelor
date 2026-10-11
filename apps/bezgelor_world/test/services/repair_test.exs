@@ -54,19 +54,25 @@ defmodule BezgelorWorld.RepairTest do
   end
 
   test "repair all restores 100% and charges once" do
-    assert {:ok, repaired, [{1, -41}], [%ServerRepairCompleted{}]} = Repair.repair(model(), %{1 => 100}, 0)
+    assert {:ok, repaired, [{1, -41}], [%ServerRepairCompleted{}]} =
+             Repair.repair(model(), %{1 => 100}, 0)
 
     assert Repair.repairable(repaired) == []
 
-    updates = for %ServerItemDurabilityUpdate{} = p <- repaired.packets, do: {p.item_guid, p.durability}
+    updates =
+      for %ServerItemDurabilityUpdate{} = p <- repaired.packets, do: {p.item_guid, p.durability}
+
     assert Enum.sort(updates) == [{2, 1.0}, {5, 1.0}, {10, 1.0}]
 
     # the model carries the new durability to the database
-    assert {:durability, _, 100} = Enum.find(Inventory.changes(repaired), &match?({:durability, %{id: 2}, _}, &1))
+    assert {:durability, _, 100} =
+             Enum.find(Inventory.changes(repaired), &match?({:durability, %{id: 2}, _}, &1))
   end
 
   test "repair one item by its guid" do
-    assert {:ok, repaired, [{1, -11}], [%ServerRepairCompleted{}]} = Repair.repair(model(), %{1 => 100}, 5)
+    assert {:ok, repaired, [{1, -11}], [%ServerRepairCompleted{}]} =
+             Repair.repair(model(), %{1 => 100}, 5)
+
     assert [2, 10] = Repair.repairable(repaired) |> Enum.map(& &1.id)
   end
 

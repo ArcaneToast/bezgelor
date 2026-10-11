@@ -22,11 +22,15 @@ defmodule BezgelorWorld.ServicesDbTest do
     :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
     Ecto.Adapters.SQL.Sandbox.mode(Repo, {:shared, self()})
 
-    {:ok, account} = Accounts.create_account("svc#{System.unique_integer([:positive])}@test.com", "password123")
+    {:ok, account} =
+      Accounts.create_account("svc#{System.unique_integer([:positive])}@test.com", "password123")
 
     realm =
       List.first(Realms.list_realms()) ||
-        elem(Realms.create_realm(%{name: "Svc", address: "127.0.0.1", port: 24000, type: :pve}), 1)
+        elem(
+          Realms.create_realm(%{name: "Svc", address: "127.0.0.1", port: 24000, type: :pve}),
+          1
+        )
 
     {:ok, character} =
       Characters.create_character(account.id, %{
@@ -65,7 +69,8 @@ defmodule BezgelorWorld.ServicesDbTest do
 
   describe "the character's service state" do
     test "defaults, bind point, bank slots and the recall cooldown persist", %{character: c} do
-      assert %{bind_point_id: 0, bank_slots_bought: 0, recall_ready_at: nil} = CharacterServices.get(c.id)
+      assert %{bind_point_id: 0, bank_slots_bought: 0, recall_ready_at: nil} =
+               CharacterServices.get(c.id)
 
       assert :ok = CharacterServices.set_bind_point(c.id, 6)
       assert :ok = CharacterServices.set_bank_slots_bought(c.id, 3)
@@ -102,7 +107,10 @@ defmodule BezgelorWorld.ServicesDbTest do
       assert {:ok, _} = Services.bank_grant(c.id, @stackable, 5)
 
       state = Services.bank_state(c.id)
-      assert [%{item_id: @chest, slot: 0}, %{item_id: @stackable, slot: 1, quantity: 5}] = state.items
+
+      assert [%{item_id: @chest, slot: 0}, %{item_id: @stackable, slot: 1, quantity: 5}] =
+               state.items
+
       assert state.free == 30
 
       [chest | _] = state.items
@@ -216,7 +224,12 @@ defmodule BezgelorWorld.ServicesDbTest do
       equip(c, @chest, 0)
       equip(c, 8534, 15)
       assert {:ok, %{items: 1}} = Services.set_durability(c.id, 33)
-      assert [33, 100] = Db.get_items(c.id, :equipped) |> Enum.sort_by(& &1.slot) |> Enum.map(& &1.durability)
+
+      assert [33, 100] =
+               Db.get_items(c.id, :equipped)
+               |> Enum.sort_by(& &1.slot)
+               |> Enum.map(& &1.durability)
+
       assert {:error, :out_of_range} = Services.set_durability(c.id, 101)
     end
 
@@ -224,7 +237,10 @@ defmodule BezgelorWorld.ServicesDbTest do
       sword = equip(c, @sword, 16)
       whole = BezgelorWorld.Spell.PlayerProperties.for_character(c, Db.get_items(c.id, :equipped))
       {:ok, _} = Db.set_durabilities([{sword.id, 0}])
-      broken = BezgelorWorld.Spell.PlayerProperties.for_character(c, Db.get_items(c.id, :equipped))
+
+      broken =
+        BezgelorWorld.Spell.PlayerProperties.for_character(c, Db.get_items(c.id, :equipped))
+
       bare = BezgelorWorld.Spell.PlayerProperties.for_character(c, [])
 
       assert broken == bare
@@ -263,8 +279,12 @@ defmodule BezgelorWorld.ServicesDbTest do
       bank = %{location: 2, bag_index: 0}
       bag = %{location: 1, bag_index: 0}
 
-      assert {:error, :item_not_valid_for_slot} = BezgelorWorld.Bank.Access.check(session, [bag, bank])
-      assert {:error, :item_not_valid_for_slot} = BezgelorWorld.Bank.Access.check(session, [%{location: 0, bag_index: 21}])
+      assert {:error, :item_not_valid_for_slot} =
+               BezgelorWorld.Bank.Access.check(session, [bag, bank])
+
+      assert {:error, :item_not_valid_for_slot} =
+               BezgelorWorld.Bank.Access.check(session, [%{location: 0, bag_index: 21}])
+
       assert :ok = BezgelorWorld.Bank.Access.check(session, [bag, %{location: 1, bag_index: 1}])
       assert :ok = BezgelorWorld.Bank.Access.check(session, [%{location: 0, bag_index: 17}, bag])
       refute BezgelorWorld.Bank.Access.open?(session)

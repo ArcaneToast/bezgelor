@@ -24,7 +24,17 @@ defmodule BezgelorWorld.Services do
     ServerRewardPropertySet
   }
 
-  alias BezgelorWorld.{Bank, BindPoint, Durability, Inventory, Recall, Repair, Vendor, WorldManager}
+  alias BezgelorWorld.{
+    Bank,
+    BindPoint,
+    Durability,
+    Inventory,
+    Recall,
+    Repair,
+    Vendor,
+    WorldManager
+  }
+
   alias BezgelorWorld.Durability.Service, as: DurabilityService
 
   require Logger
@@ -118,7 +128,10 @@ defmodule BezgelorWorld.Services do
            nil <- Inventory.can_move_item(model, item, @location_bag, index),
            model = Inventory.move(model, item, {@location_bag, index}),
            {:ok, packets} <- Inventory.commit(model) do
-        Logger.info("[Bank] character #{character_id}: item #{item.item_id} withdrawn by an admin")
+        Logger.info(
+          "[Bank] character #{character_id}: item #{item.item_id} withdrawn by an admin"
+        )
+
         {{:ok, %{item_id: item.item_id}}, DurabilityService.encode(packets), state}
       else
         nil -> {{:error, :no_item}, [], state}
@@ -145,9 +158,14 @@ defmodule BezgelorWorld.Services do
       model = Inventory.load(character_id)
 
       with {:ok, model} <-
-             Inventory.create(model, item_id, quantity, :player_requested, location: @location_bank),
+             Inventory.create(model, item_id, quantity, :player_requested,
+               location: @location_bank
+             ),
            {:ok, packets} <- Inventory.commit(model) do
-        Logger.info("[Bank] character #{character_id}: #{quantity} x item #{item_id} granted to the bank")
+        Logger.info(
+          "[Bank] character #{character_id}: #{quantity} x item #{item_id} granted to the bank"
+        )
+
         {{:ok, %{item_id: item_id, quantity: quantity}}, DurabilityService.encode(packets), state}
       else
         {:error, :item_inventory_full} -> {{:error, :bank_full}, [], state}
@@ -168,15 +186,23 @@ defmodule BezgelorWorld.Services do
   @doc false
   def buy_bank_slot_fun(character_id) do
     fn state ->
-      with %{bank_slots_bought: bought} <- CharacterServices.get(character_id) || {:error, :no_character},
+      with %{bank_slots_bought: bought} <-
+             CharacterServices.get(character_id) || {:error, :no_character},
            price when is_integer(price) <- Bank.slot_price(bought),
            true <- Map.get(Db.money(character_id), 1, 0) >= price || {:error, :not_enough_credits},
            {:ok, rewards} <- charge_and_unlock(character_id, price, bought + 1) do
-        Logger.info("[Bank] character #{character_id} bought bank bag slot #{bought + 1} for #{price}")
-        :telemetry.execute([:bezgelor, :bank, :slot_bought], %{copper: price}, %{character_id: character_id})
+        Logger.info(
+          "[Bank] character #{character_id} bought bank bag slot #{bought + 1} for #{price}"
+        )
+
+        :telemetry.execute([:bezgelor, :bank, :slot_bought], %{copper: price}, %{
+          character_id: character_id
+        })
 
         packets = DurabilityService.encode(rewards ++ slot_packets(bought + 1))
-        {{:ok, %{bought: bought + 1, price: price, bag_slots: Bank.bag_slots(bought + 1)}}, packets, state}
+
+        {{:ok, %{bought: bought + 1, price: price, bag_slots: Bank.bag_slots(bought + 1)}},
+         packets, state}
       else
         :none -> {{:error, :maxed}, [], state}
         {:error, reason} -> {{:error, reason}, [], state}
@@ -207,7 +233,6 @@ defmodule BezgelorWorld.Services do
       end
     end
   end
-
 
   defp charge_and_unlock(character_id, price, bought) do
     BezgelorDb.Repo.transaction(fn ->
@@ -241,13 +266,18 @@ defmodule BezgelorWorld.Services do
     items =
       model
       |> Inventory.items()
-      |> Enum.filter(&(&1.location in [@location_equipped, @location_bag] and Durability.durable?(&1.item_id)))
+      |> Enum.filter(
+        &(&1.location in [@location_equipped, @location_bag] and Durability.durable?(&1.item_id))
+      )
       |> Enum.sort_by(&{&1.location, &1.index})
       |> Enum.map(fn item ->
         percent = Durability.percent(item.stored)
 
         item_row(item)
-        |> Map.merge(%{percent: percent, repair_cost: Durability.repair_cost(item.item_id, percent)})
+        |> Map.merge(%{
+          percent: percent,
+          repair_cost: Durability.repair_cost(item.item_id, percent)
+        })
       end)
 
     %{items: items, repair_all_cost: items |> Enum.map(& &1.repair_cost) |> Enum.sum()}
@@ -264,8 +294,16 @@ defmodule BezgelorWorld.Services do
 
       with {:ok, model, extra} <- Repair.repair_free(model),
            {:ok, packets} <- Inventory.commit(model) do
-        repaired = Enum.count(packets, &match?(%BezgelorProtocol.Packets.World.ServerItemDurabilityUpdate{}, &1))
-        Logger.info("[Durability] character #{character_id}: #{repaired} item(s) repaired by an admin")
+        repaired =
+          Enum.count(
+            packets,
+            &match?(%BezgelorProtocol.Packets.World.ServerItemDurabilityUpdate{}, &1)
+          )
+
+        Logger.info(
+          "[Durability] character #{character_id}: #{repaired} item(s) repaired by an admin"
+        )
+
         refresh_equipment(character_id)
         {{:ok, %{repaired: repaired}}, DurabilityService.encode(packets ++ extra), state}
       else
@@ -304,7 +342,6 @@ defmodule BezgelorWorld.Services do
       end
     end
   end
-
 
   # Broken items give no stats: the zone recomputes the player's properties.
   defp refresh_equipment(character_id) do

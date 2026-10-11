@@ -21,11 +21,18 @@ defmodule BezgelorWorld.Zone.ServiceHooksTest do
     :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
     Ecto.Adapters.SQL.Sandbox.mode(Repo, {:shared, self()})
 
-    {:ok, account} = Accounts.create_account("hooks#{System.unique_integer([:positive])}@test.com", "password123")
+    {:ok, account} =
+      Accounts.create_account(
+        "hooks#{System.unique_integer([:positive])}@test.com",
+        "password123"
+      )
 
     realm =
       List.first(Realms.list_realms()) ||
-        elem(Realms.create_realm(%{name: "Hooks", address: "127.0.0.1", port: 24000, type: :pve}), 1)
+        elem(
+          Realms.create_realm(%{name: "Hooks", address: "127.0.0.1", port: 24000, type: :pve}),
+          1
+        )
 
     {:ok, character} =
       Characters.create_character(account.id, %{

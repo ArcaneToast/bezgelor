@@ -38,10 +38,14 @@ defmodule BezgelorProtocol.ClientOracle.ServicesPacketsTest do
   describe "server packets" do
     test "ServerItemDurabilityUpdate (0x01A7): item guid and the durability fraction" do
       payload =
-        check(:server_item_durability_update, ServerItemDurabilityUpdate, %ServerItemDurabilityUpdate{
-          item_guid: 0x1122_3344_5566,
-          durability: 0.75
-        })
+        check(
+          :server_item_durability_update,
+          ServerItemDurabilityUpdate,
+          %ServerItemDurabilityUpdate{
+            item_guid: 0x1122_3344_5566,
+            durability: 0.75
+          }
+        )
 
       assert <<0x1122_3344_5566::little-64, 0.75::little-float-32>> = payload
     end
@@ -72,7 +76,11 @@ defmodule BezgelorProtocol.ClientOracle.ServicesPacketsTest do
     end
 
     test "ServerPremiumRewards (0x092C) with the BankSlots property" do
-      check(:server_reward_property_set, ServerRewardPropertySet, ServerRewardPropertySet.with_bank_slots(5))
+      check(
+        :server_reward_property_set,
+        ServerRewardPropertySet,
+        ServerRewardPropertySet.with_bank_slots(5)
+      )
     end
 
     test "ServerCombatLog (0x0247) durability loss, type 29" do
@@ -133,7 +141,10 @@ defmodule BezgelorProtocol.ClientOracle.ServicesPacketsTest do
       assert :ok = ClientOracle.accepts?(:server_entity_create, payload)
 
       assert {:error, _} =
-               ClientOracle.accepts?(:server_entity_create, binary_part(payload, 0, byte_size(payload) - 4))
+               ClientOracle.accepts?(
+                 :server_entity_create,
+                 binary_part(payload, 0, byte_size(payload) - 4)
+               )
     end
   end
 

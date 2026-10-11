@@ -12,7 +12,8 @@ defmodule BezgelorWorld.DurabilityTest do
   @shield 8534
   @stackable 987
 
-  defp stored(id, item_id, durability \\ 100), do: %{id: id, item_id: item_id, durability: durability}
+  defp stored(id, item_id, durability \\ 100),
+    do: %{id: id, item_id: item_id, durability: durability}
 
   describe "what has durability" do
     test "Armor and Weapon family items only" do
@@ -41,7 +42,9 @@ defmodule BezgelorWorld.DurabilityTest do
     test "death takes 10% of every durable item, never below 0" do
       items = [stored(1, @chest), stored(2, @sword, 4), stored(3, @shield), stored(4, @stackable)]
 
-      assert [{%{id: 1}, 100, 90}, {%{id: 2}, 4, 0}] = Durability.lose(items, Durability.death_loss())
+      assert [{%{id: 1}, 100, 90}, {%{id: 2}, 4, 0}] =
+               Durability.lose(items, Durability.death_loss())
+
       assert Durability.death_loss() == 10
     end
 
