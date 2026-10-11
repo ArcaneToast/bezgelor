@@ -10,8 +10,8 @@ defmodule BezgelorProtocol.Packets.World.Chat.ClientChat do
   Formats (item/quest links) aren't parsed: when a line has any, `formats` is
   their count and `chat_message_id` is nil. Commands are plain text.
 
-  Supersedes `BezgelorProtocol.Packets.World.ClientChat`, which was written
-  against an invented layout.
+  (An earlier `BezgelorProtocol.Packets.World.ClientChat` with an invented layout
+  was removed in the F1 cleanup.)
   """
   @behaviour BezgelorProtocol.Packet.Readable
 

@@ -17,8 +17,8 @@ defmodule BezgelorProtocol.Packets.World.Chat.ServerChat do
   `system/1` builds a System-channel message (NexusForever
   `GlobalChatManager.SendMessage`, what command replies use).
 
-  Supersedes `BezgelorProtocol.Packets.World.ServerChat`, which was written
-  against an invented layout.
+  (An earlier `BezgelorProtocol.Packets.World.ServerChat` with an invented layout
+  was removed in the F1 cleanup.)
   """
   @behaviour BezgelorProtocol.Packet.Writable
 
