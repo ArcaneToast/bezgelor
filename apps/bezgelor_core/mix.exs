@@ -27,7 +27,8 @@ defmodule BezgelorCore.MixProject do
   defp deps do
     [
       {:phoenix_pubsub, "~> 2.1"},
-      {:jason, "~> 1.2"}
+      {:jason, "~> 1.2"},
+      {:stream_data, "~> 1.0", only: [:test, :dev]}
     ]
   end
 end

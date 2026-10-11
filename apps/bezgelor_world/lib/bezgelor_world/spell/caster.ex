@@ -1571,18 +1571,11 @@ defmodule BezgelorWorld.Spell.Caster do
         {Map.put(info, :dropped, true), [{:to_all, :server_combat_log, log}, {:avoided, victim.guid, caster_unit.guid}]}
 
       {:hit, d} ->
-        # An absorb shield (SupportEffects' Absorption) takes the damage first.
-        absorbed = min(Map.get(victim, :absorb, 0) || 0, d.adjusted_damage)
-        d = %{d | adjusted_damage: d.adjusted_damage - absorbed, absorbed_amount: absorbed}
-
-        dealt = min(d.adjusted_damage, victim.health)
-        killed = d.adjusted_damage >= victim.health
-
-        d =
-          Map.merge(d, %{
-            overkill_amount: d.adjusted_damage - dealt,
-            killed_target: killed
-          })
+        # An absorb shield (SupportEffects' Absorption) takes the damage
+        # first, then health (DamageCalculator.land/2).
+        {d, dealt} = DamageCalculator.land(victim, d)
+        absorbed = d.absorbed_amount
+        killed = d.killed_target
 
         log =
           encode(%ServerCombatLog{

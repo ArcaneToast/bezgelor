@@ -64,6 +64,12 @@ Within each area the most gameplay-relevant entries come first.
   no mitigation of any kind; only friendly living players, capped at missing
   health. NF has no heal handler. Where: `spell/damage_calculator.ex` `heal/4`,
   `spell/support_effects.ex`. Status: designed.
+- **Rating percentages are kept within 0 and their formula's cap**; crit
+  severity is at least 100%; ShieldMitigationMax is used within 0-100%.
+  NF caps only the top, so a debuffed (negative) glance amount or shield
+  share added damage and a shield could absorb a negative amount (found by
+  `test/combat/damage_properties_test.exs`). Where: `spell/damage_calculator.ex`
+  `rating_percent/2`, `crit/3`, `calculate/4`. Status: NF deviation.
 - **Absorption:** same formula without crit; one pool per player (the largest
   unexpired grant), `durationTime` ms, taken before health. Where:
   `spell/support_effects.ex`. Status: designed.

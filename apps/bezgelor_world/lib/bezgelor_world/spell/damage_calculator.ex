@@ -124,8 +124,11 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
       {damage, result} = crit(attacker, damage, random)
       {damage, glance} = glance(victim, damage, random)
 
-      shielded =
-        min(field(victim, :shield), trunc(damage * property(victim, @shield_mitigation_max)))
+      # ShieldMitigationMax is a share of the hit: kept within 0-100%, so a
+      # debuffed (negative) or over-stacked value never adds damage or takes
+      # more than the hit (found by the damage property tests).
+      share = property(victim, @shield_mitigation_max) |> max(0.0) |> min(1.0)
+      shielded = min(max(field(victim, :shield), 0), trunc(damage * share))
 
       {:hit,
        %{
@@ -139,6 +142,32 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
          glance_amount: glance
        }}
     end
+  end
+
+  @doc """
+  What a hit (`calculate/4`'s description) does to `victim`: an absorb
+  shield (`victim.absorb`, Spell.SupportEffects' Absorption) takes the damage
+  first, then health takes what is left, never more than the victim has.
+
+  Returns `{description, dealt}`: the description with `adjusted_damage` after
+  the absorb, `absorbed_amount`, `overkill_amount` (damage beyond the health
+  left) and `killed_target`; `dealt` is the health actually lost, so
+  `dealt + overkill_amount == adjusted_damage`.
+  """
+  @spec land(map(), description()) :: {map(), non_neg_integer()}
+  def land(victim, d) do
+    absorb = max(Map.get(victim, :absorb, 0) || 0, 0)
+    health = max(Map.get(victim, :health, 0) || 0, 0)
+    absorbed = min(absorb, d.adjusted_damage)
+    adjusted = d.adjusted_damage - absorbed
+    dealt = min(adjusted, health)
+
+    {Map.merge(d, %{
+       adjusted_damage: adjusted,
+       absorbed_amount: absorbed,
+       overkill_amount: adjusted - dealt,
+       killed_target: health > 0 and adjusted >= health
+     }), dealt}
   end
 
   # DamageType Heal (NexusForever DamageType.Heal = 4).
@@ -287,7 +316,9 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
     rate = rating_percent(attacker, @rating_crit_chance_increase)
 
     if rate > 0 and success?(rate, random) do
-      {round(damage * rating_percent(attacker, @rating_crit_severity_increase)), @critical}
+      # A crit never deals less than the hit (severity at least 100%).
+      severity = max(rating_percent(attacker, @rating_crit_severity_increase), 1.0)
+      {round(damage * severity), @critical}
     else
       {damage, @hit}
     end
@@ -318,7 +349,10 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
     {:ok, f} = Store.get_game_formula(formula_id)
 
     rating_mod = f.datafloat0 / level(unit) * f.datafloat01 * property(unit, rating)
-    min((property(unit, base_property) + rating_mod) * 100, f.dataint01) / 100
+
+    # Within 0 and the formula's cap: a debuff below zero is no chance (a
+    # negative glance amount would add damage; property tests).
+    ((property(unit, base_property) + rating_mod) * 100) |> min(f.dataint01 / 1) |> max(0.0) |> Kernel./(100)
   end
 
   # NexusForever IsSuccessfulChance: Random.Next(1, 10000) <= pct * 10000.
