@@ -79,7 +79,7 @@ defmodule BezgelorProtocol.Handler.CharacterSelectHandler do
         {packets, state} = MapEntry.add_to_map(state, character, spawn)
 
         # Set character metadata for log tracing
-        Logger.metadata(char: character.name)
+        Logger.metadata(char: character.name, character_id: character.id)
 
         Logger.info(
           "Account #{account_id} entering world with character '#{character.name}' (ID: #{character.id})"

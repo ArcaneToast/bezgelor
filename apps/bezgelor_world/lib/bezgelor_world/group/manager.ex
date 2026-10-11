@@ -94,6 +94,7 @@ defmodule BezgelorWorld.Group.Manager do
 
   @impl true
   def init(_opts) do
+    Logger.metadata(service: :group)
     if :ets.whereis(@table) == :undefined,
       do: :ets.new(@table, [:named_table, :protected, :set, read_concurrency: true])
 

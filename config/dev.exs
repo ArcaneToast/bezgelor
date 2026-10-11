@@ -91,6 +91,12 @@ config :bezgelor_core,
     max_files: 3            # Keep 3 rotated files
   ]
 
+# Per-subsystem log levels applied at boot (BezgelorWorld.Telemetry.LogLevels). The
+# per-packet debug lines of every connection are off by default so the console and
+# logs/dev.log stay readable; switch them on from the portal (/admin/logging) or here
+# (packets: :debug) when chasing a protocol problem.
+config :bezgelor_world, log_levels: [packets: :info]
+
 # Set a higher stacktrace during development. Avoid configuring such
 # in production as building large stacktraces may be expensive.
 config :phoenix, :stacktrace_depth, 20

@@ -101,6 +101,7 @@ defmodule BezgelorWorld.Social.Friends do
 
   @impl true
   def init(_opts) do
+    Logger.metadata(service: :friends)
     # Housekeeping: expired invites go (they are ignored when listed anyway).
     Process.send_after(self(), :expire_invites, 60_000)
     {:ok, %{}}

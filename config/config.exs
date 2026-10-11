@@ -62,11 +62,13 @@ config :tailwind,
   ]
 
 # Configure Elixir's Logger
-# Metadata appears at end with pipe: account (email), char (character name), conn_id (session ID)
+# Metadata appears at end with pipe: account (email), char (character name), conn_id (session ID),
+# then zone=<zone_id>/<instance_id>, svc=<service>, script=<name> (see BezgelorCore.LogFormatter).
+# LOG_FORMAT=json switches to one JSON object per line (config/runtime.exs, docs/observability.md).
 # Pipe only shown when metadata exists (via custom formatter)
 config :logger, :default_formatter,
   format: {BezgelorCore.LogFormatter, :format},
-  metadata: [:account, :char, :conn_id]
+  metadata: [:account, :char, :conn_id, :zone_id, :instance_id, :service, :script]
 
 # Use Jason for JSON parsing in Phoenix
 config :phoenix, :json_library, Jason

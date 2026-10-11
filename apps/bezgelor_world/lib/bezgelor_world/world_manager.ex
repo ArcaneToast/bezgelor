@@ -200,6 +200,7 @@ defmodule BezgelorWorld.WorldManager do
 
   @impl true
   def init(_opts) do
+    Logger.metadata(service: :world_manager)
     state = %{
       sessions: %{},
       name_to_account: %{},

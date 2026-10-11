@@ -76,6 +76,7 @@ defmodule BezgelorWorld.RealmMonitor do
 
   @impl true
   def init(opts) do
+    Logger.metadata(service: :realm_monitor)
     check_interval = Keyword.get(opts, :check_interval, default_check_interval())
     connect_timeout = Keyword.get(opts, :connect_timeout, default_connect_timeout())
 

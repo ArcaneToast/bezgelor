@@ -131,6 +131,7 @@ defmodule BezgelorWorld.Social.Presence do
 
   @impl true
   def init(_opts) do
+    Logger.metadata(service: :presence)
     # After a restart the tables still hold the records: watch their connections again.
     monitors =
       Enum.reduce(all(), %{}, fn %{connection: pid, character_id: cid}, acc ->
