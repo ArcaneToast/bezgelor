@@ -371,6 +371,19 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     end
   end
 
+  @doc """
+  Rewards from another system (public events, challenges): `{:xp, amount,
+  reason}`, `{:currency, type, amount}`, `{:item, item_id, count}`, carried
+  out as quest rewards are.
+  """
+  @spec reward(map(), [tuple()]) :: {map(), outbound()}
+  def reward(info, actions) do
+    Enum.reduce(actions, {info, []}, fn action, {info, out} ->
+      {info, more} = perform(info, action)
+      {info, out ++ more}
+    end)
+  end
+
   @doc "Grant experience (NexusForever `XpManager.GrantXp`), with level ups."
   @spec grant_xp(map(), non_neg_integer(), non_neg_integer()) :: {map(), outbound()}
   def grant_xp(info, amount, reason) do

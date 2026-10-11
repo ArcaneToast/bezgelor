@@ -1,0 +1,136 @@
+{
+  "_comment": "How open-world public events run on this server (BezgelorWorld.PublicEvent.Definitions). Designed: the client tables give each event's objectives but not what starts it, its area or its units. Every entry is labelled: 'derived' = from client tables and spawn data, 'guess' = designed. Positions are world coordinates (x, y, z). See docs/research/2026-10-11-events-challenges.md.",
+  "events": [
+    {
+      "id": 154,
+      "name": "Dominion Ultrabot (Northern Wilds, Camp Icefury)",
+      "label": "derived anchor and unit (Creature2 12526 'Dominion Ultrabot', the only static spawn, 55 units from the event's WorldLocation2 9200); proximity start and radius are guesses",
+      "start": {"kind": "proximity"},
+      "anchor": [4388.0, -699.0, -5131.0],
+      "radius": 80,
+      "units": [{"objective": 371, "creature_ids": [12526]}]
+    },
+    {
+      "id": 252,
+      "name": "Firestorm's Fury (Everstar Grove, Fort Firestorm)",
+      "label": "derived anchor and unit (Creature2 27575 'Firestorm Tank' at WorldLocation2 22247); proximity start and radius are guesses",
+      "start": {"kind": "proximity"},
+      "anchor": [620.0, -948.0, -3428.0],
+      "radius": 80,
+      "units": [{"objective": 999, "creature_ids": [27575]}]
+    },
+    {
+      "id": 163,
+      "name": "The Iron Sentry (Levian Bay, Greyshore)",
+      "label": "derived unit (objective text '$creature=25992' = Exile Warbot, one static spawn); the event has no WorldLocation2, so the anchor is the spawn; proximity start and radius are guesses",
+      "start": {"kind": "proximity"},
+      "anchor": [-2434.0, -972.0, -4911.0],
+      "radius": 80,
+      "units": [{"objective": 417, "creature_ids": [25992]}]
+    },
+    {
+      "id": 142,
+      "name": "The Last Resistance (Crimson Isle, Megatech Station)",
+      "label": "derived units from the objective texts (Megatech Contractor 31895, Megatech Merc 31864, Megatech Warbot 31792 at WorldLocation2 24546); the contractors and mercs have no spawn data, so the event spawns them around the station (guess); order from the flags (773 initial, 308 completes) and display order",
+      "start": {"kind": "proximity"},
+      "anchor": [-7962.4, -941.2, -1344.8],
+      "radius": 100,
+      "units": [{"objective": 308, "creature_ids": [31792]}],
+      "objective_spawns": {
+        "773": [{"creature_id": 31895, "count": 5, "radius": 18, "aggro": true}],
+        "774": [{"creature_id": 31864, "count": 8, "radius": 24, "aggro": true}]
+      },
+      "sequence": [[773], [774], [308]]
+    },
+    {
+      "id": 147,
+      "name": "Marauders have Landed! (Deradune, Bloodtalon Lowlands)",
+      "label": "derived area (WorldLocation2 17764, radius 50) and order (320 'Prepare to repel waves' initial TimedWin 30 s, then 319); the invaders are guesses (Redmoon Marauder 10788, no spawn data); a timer start every 20-30 min is a guess",
+      "start": {"kind": "timer", "interval_ms": 1200000, "jitter_ms": 600000, "initial_delay_ms": 600000},
+      "anchor": [-4303.9, -931.7, -1431.5],
+      "radius": 90,
+      "objective_spawns": {"319": [{"creature_id": 10788, "count": 8, "radius": 25, "aggro": true}]},
+      "sequence": [[320], [319]]
+    },
+    {
+      "id": 96,
+      "name": "Bloodfire Blood Ritual (Deradune, Bloodfire Village)",
+      "label": "derived (objective 232 ActivateTargetGroup 2328 = Draken Pike 9993/10041, 10 static spawns at WorldLocation2 7250); proximity start and radius are guesses",
+      "start": {"kind": "proximity"},
+      "anchor": [-5596.9, -957.9, -706.0],
+      "radius": 70,
+      "cooldown_ms": 300000
+    },
+    {
+      "id": 100,
+      "name": "Bloodfire Arena (Deradune, Bloodfire Beach)",
+      "label": "derived (255 TimedWin 10 min completes the event; Exterminate waves 341-360 of TargetGroup 2450 = Stonetusk Goliath 11790, Enraged Stonetusk 11791; no spawn data); wave sizes and the proximity start are guesses",
+      "start": {"kind": "proximity"},
+      "anchor": [-5762.5, -997.0, -481.2],
+      "radius": 45,
+      "cooldown_ms": 300000,
+      "sequence": [[341], [342], [343], [344], [345], [346], [347], [348], [349], [350], [351], [352], [353], [354], [355], [356], [357], [358], [359], [360]],
+      "objective_spawns": {
+        "341": [{"creature_id": 11791, "count": 2, "radius": 12, "aggro": true}],
+        "342": [{"creature_id": 11791, "count": 2, "radius": 12, "aggro": true}],
+        "343": [{"creature_id": 11791, "count": 3, "radius": 12, "aggro": true}],
+        "344": [{"creature_id": 11791, "count": 3, "radius": 12, "aggro": true}],
+        "345": [{"creature_id": 11790, "count": 1, "radius": 0, "aggro": true}],
+        "346": [{"creature_id": 11791, "count": 3, "radius": 12, "aggro": true}],
+        "347": [{"creature_id": 11791, "count": 4, "radius": 12, "aggro": true}],
+        "348": [{"creature_id": 11791, "count": 4, "radius": 12, "aggro": true}],
+        "349": [{"creature_id": 11791, "count": 4, "radius": 12, "aggro": true}],
+        "350": [{"creature_id": 11790, "count": 1, "radius": 0, "aggro": true}, {"creature_id": 11791, "count": 2, "radius": 12, "aggro": true}],
+        "351": [{"creature_id": 11791, "count": 4, "radius": 12, "aggro": true}],
+        "352": [{"creature_id": 11791, "count": 5, "radius": 12, "aggro": true}],
+        "353": [{"creature_id": 11791, "count": 5, "radius": 12, "aggro": true}],
+        "354": [{"creature_id": 11791, "count": 5, "radius": 12, "aggro": true}],
+        "355": [{"creature_id": 11790, "count": 2, "radius": 8, "aggro": true}],
+        "356": [{"creature_id": 11791, "count": 5, "radius": 12, "aggro": true}],
+        "357": [{"creature_id": 11791, "count": 6, "radius": 12, "aggro": true}],
+        "358": [{"creature_id": 11791, "count": 6, "radius": 12, "aggro": true}],
+        "359": [{"creature_id": 11791, "count": 6, "radius": 12, "aggro": true}],
+        "360": [{"creature_id": 11790, "count": 2, "radius": 8, "aggro": true}, {"creature_id": 11791, "count": 4, "radius": 12, "aggro": true}]
+      }
+    },
+    {
+      "id": 437,
+      "name": "Crushing Waves! (Ellevar, Lake Sterling)",
+      "label": "derived (objective 1709 Exterminate 'Kill the Tidal Lord' = Creature2 37108 at WorldLocation2 29380, a health bar); the Tidal Lord has no spawn data, so the event spawns it (guess); a timer start every 30-40 min is a guess",
+      "start": {"kind": "timer", "interval_ms": 1800000, "jitter_ms": 600000, "initial_delay_ms": 900000},
+      "anchor": [-1357.6, -748.3, -3425.5],
+      "radius": 100,
+      "objective_spawns": {"1709": [{"creature_id": 37108, "count": 1, "radius": 0}]}
+    },
+    {
+      "id": 49,
+      "name": "Pikefall Expedition (Algoroc, Demonclaw Pass)",
+      "label": "partly: derived kill objectives (61 Stalagmight 18628, a static spawn; 218 Demonroot Stumpkin 22287 and 60's Rockgnasher Canimid 21809, spawned here as they have no spawn data); 59's supply depots and 60's mining drills are not built (guess: a Canimid kill counts 5 towards 60)",
+      "start": {"kind": "proximity"},
+      "anchor": [2881.8, -967.8, -3743.9],
+      "radius": 150,
+      "cooldown_ms": 600000,
+      "units": [{"objective": 61, "creature_ids": [18628]}],
+      "spawns": [
+        {"creature_id": 22287, "count": 15, "radius": 35, "offset": [-15.0, 0.0, -110.0]},
+        {"creature_id": 21809, "count": 10, "radius": 30, "offset": [-15.0, 0.0, -120.0]}
+      ],
+      "credit": {
+        "218": {"kill": [22287]},
+        "60": {"kill": [21809], "amount": 5}
+      },
+      "sequence": [[60, 218, 214], [61]],
+      "may_fail": [214]
+    },
+    {
+      "id": 169,
+      "name": "Kraggar the Earth-Render (Algoroc, Rockridge Hollow)",
+      "label": "started by the WorldBoss script (docs/world-bosses/kraggar.md); area = WorldLocation2 20146 (radius 44) widened for the fight (guess)",
+      "start": {"kind": "script"},
+      "anchor": [3536.9, -928.1, -3314.5],
+      "radius": 150,
+      "units": [{"objective": 506, "creature_ids": [26732]}],
+      "may_fail": [507]
+    }
+  ]
+}

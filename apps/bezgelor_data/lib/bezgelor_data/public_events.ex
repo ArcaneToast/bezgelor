@@ -234,6 +234,7 @@ defmodule BezgelorData.PublicEvents do
       display_order: Map.get(o, :displayOrder, 0),
       text_id: Map.get(o, :localizedTextId, 0),
       other_team_text_id: Map.get(o, :localizedTextIdOtherTeam, 0),
+      start_text_id: Map.get(o, :localizedTextIdStart, 0),
       initial?: Bitwise.band(flags, @flag_initial) != 0,
       dynamic_max?: Bitwise.band(flags, @flag_dynamic_max) != 0
     }

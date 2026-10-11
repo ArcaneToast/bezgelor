@@ -1,0 +1,163 @@
+defmodule BezgelorWorld.PublicEvent.Definitions do
+  @moduledoc """
+  How each open-world public event runs on this server: what starts it, where
+  its area is, which creatures are its units, which objectives follow which,
+  and the extra credit rules. The client tables say what an event's
+  objectives are but not how it is driven (the retail server knew; NexusForever
+  drives only instanced events, from scripts), so these are **designed** and
+  labelled in `priv/data/public_event_definitions.json` (bezgelor_data), one
+  entry per event with its basis.
+
+  Fields (all optional except `id`):
+
+    * `start` - `%{kind: :proximity | :timer | :zone | :script, ...}`:
+      * `:proximity` - starts when a player comes within `radius` of the anchor
+        and the event's static units are alive (a boss standing in its camp);
+      * `:timer` - starts every `interval_ms` (+ up to `jitter_ms`), first after
+        `initial_delay_ms`, while players are in the world;
+      * `:zone` - starts when a player enters `zone_id` (or a sub-zone);
+      * `:script` (default) - only scripts, GM commands and the portal start it.
+    * `anchor` - `{x, y, z}`; default the event's WorldLocation2, else its
+      first objective's.
+    * `radius` - the event area: players inside are members (default the
+      location's radius x 2, at least #{100}).
+    * `units` - `[%{objective: id | nil, creature_ids: [...]}]`: static spawns
+      near the anchor that are the event's (objective) units.
+    * `spawns`, `objective_spawns` (`%{objective_id => [spec]}`),
+      `phase_spawns` - creatures the event spawns when it starts, when an
+      objective activates, or on a phase: `%{creature_id, count, radius,
+      offset}` (offset from the anchor).
+    * `sequence` - `[[objective ids], ...]`: each step activates when the
+      previous one has succeeded (the first with the initial objectives).
+    * `credit` - `%{objective_id => %{kill: [ids], activate: [ids],
+      interact: [ids], collect: [item ids]}}`: what else counts.
+    * `may_fail` - Main objectives whose failure doesn't fail the event.
+    * `thresholds` - bronze, silver, gold contribution (default 25, 50, 100).
+    * `cooldown_ms` - before a proximity or zone event can start again
+      (default #{60_000}).
+    * `idle_reset_ms` - an event nobody is in ends quietly after this
+      (default #{180_000}).
+  """
+
+  require Logger
+
+  @file_name "public_event_definitions.json"
+  @default_radius 100.0
+
+  @doc "Every definition, by event id."
+  @spec all() :: %{non_neg_integer() => map()}
+  def all do
+    case :persistent_term.get({__MODULE__, :all}, nil) do
+      nil ->
+        defs = load()
+        :persistent_term.put({__MODULE__, :all}, defs)
+        defs
+
+      defs ->
+        defs
+    end
+  end
+
+  @doc "The definition of an event (an empty one when none is written)."
+  @spec get(non_neg_integer()) :: map()
+  def get(id), do: Map.get(all(), id, %{id: id})
+
+  @doc "Definitions of a world's events (by the client table's worldId)."
+  @spec for_world(non_neg_integer()) :: [map()]
+  def for_world(world_id) do
+    all()
+    |> Map.values()
+    |> Enum.filter(fn d ->
+      case BezgelorData.PublicEvents.template(d.id) do
+        %{world_id: ^world_id} -> true
+        _ -> false
+      end
+    end)
+  end
+
+  @doc "Read the file again (the portal's reload, tests)."
+  def reload do
+    :persistent_term.erase({__MODULE__, :all})
+    all()
+  end
+
+  @doc "The default area radius."
+  def default_radius, do: @default_radius
+
+  @doc "Parse definitions from decoded JSON (string keys), for tests."
+  def parse(%{"events" => events}), do: Map.new(events, &{&1["id"], parse_event(&1)})
+
+  defp load do
+    path = Path.join(:code.priv_dir(:bezgelor_data), "data/" <> @file_name)
+
+    with {:ok, body} <- File.read(path),
+         {:ok, json} <- Jason.decode(body) do
+      parse(json)
+    else
+      error ->
+        Logger.warning("[PublicEvent] No event definitions (#{path}): #{inspect(error)}")
+        %{}
+    end
+  end
+
+  defp parse_event(e) do
+    %{
+      id: e["id"],
+      name: e["name"],
+      label: e["label"],
+      start: parse_start(e["start"] || %{"kind" => "script"}),
+      anchor: vec(e["anchor"]),
+      radius: num(e["radius"]),
+      units: Enum.map(e["units"] || [], &%{objective: &1["objective"], creature_ids: &1["creature_ids"] || []}),
+      spawns: Enum.map(e["spawns"] || [], &spec/1),
+      objective_spawns: int_map(e["objective_spawns"], fn specs -> Enum.map(specs, &spec/1) end),
+      phase_spawns: int_map(e["phase_spawns"], fn specs -> Enum.map(specs, &spec/1) end),
+      sequence: e["sequence"] || [],
+      credit:
+        int_map(e["credit"], fn c ->
+          %{
+            kill: c["kill"] || [],
+            activate: c["activate"] || [],
+            interact: c["interact"] || [],
+            collect: c["collect"] || [],
+            amount: c["amount"] || 1
+          }
+        end),
+      may_fail: e["may_fail"] || [],
+      thresholds: e["thresholds"] || [25, 50, 100],
+      cooldown_ms: e["cooldown_ms"] || 60_000,
+      idle_reset_ms: e["idle_reset_ms"] || 180_000
+    }
+    |> Enum.reject(fn {_k, v} -> is_nil(v) end)
+    |> Map.new()
+  end
+
+  defp parse_start(s) do
+    %{
+      kind: Map.get(%{"proximity" => :proximity, "timer" => :timer, "zone" => :zone}, s["kind"], :script),
+      interval_ms: s["interval_ms"] || 1_800_000,
+      jitter_ms: s["jitter_ms"] || 0,
+      initial_delay_ms: s["initial_delay_ms"] || 300_000,
+      zone_id: s["zone_id"]
+    }
+  end
+
+  defp spec(s) do
+    %{
+      creature_id: s["creature_id"],
+      count: s["count"] || 1,
+      radius: num(s["radius"]) || 10.0,
+      offset: vec(s["offset"]) || {0.0, 0.0, 0.0},
+      aggro: s["aggro"] || false
+    }
+  end
+
+  defp int_map(nil, _fun), do: %{}
+  defp int_map(map, fun), do: Map.new(map, fn {k, v} -> {String.to_integer(k), fun.(v)} end)
+
+  defp vec([x, y, z]), do: {x / 1, y / 1, z / 1}
+  defp vec(_), do: nil
+
+  defp num(nil), do: nil
+  defp num(n), do: n / 1
+end

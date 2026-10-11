@@ -1,0 +1,931 @@
+defmodule BezgelorWorld.Zone.PublicEvents do
+  @moduledoc """
+  The public events of one zone instance (kept in its state as
+  `public_events`; NexusForever `PublicEventManager`, one per map): starts
+  them (by proximity, timer, zone entry, a script, a GM or the portal), keeps
+  their members (the players in the event's area: ServerPublicEventStart on
+  joining, ServerPublicEventLeave on leaving), feeds them the zone's kills,
+  damage, activations and interactions, ticks them once a second, and carries
+  out what `BezgelorWorld.PublicEvent` returns: packets (encoded once per
+  broadcast), unit spawns, rewards, achievements, script hooks
+  (`BezgelorWorld.Zone.ScriptHooks.public_event_transitions/4`) and the
+  history (`BezgelorDb.PublicEvents`, written off the zone process).
+
+  The zone calls one function per event, each taking the zone state and its
+  `effect` function (`{:reward, guid, actions}`, `{:introduce_creature, guid}`)
+  and returning the new state.
+
+  Logging is tagged `[PublicEvent]`; telemetry is `[:bezgelor, :public_event,
+  :started | :joined | :left | :objective | :finished]`.
+  """
+
+  require Logger
+
+  alias BezgelorCore.Entity
+  alias BezgelorData.PublicEvents, as: Data
+  alias BezgelorProtocol.{Connection, PacketWriter}
+  alias BezgelorProtocol.Packets.World
+  alias BezgelorWorld.{Progress, PublicEvent}
+  alias BezgelorWorld.PublicEvent.{Definitions, Rewards}
+  alias BezgelorWorld.Quest.Relations
+  alias BezgelorWorld.Zone.ScriptHooks
+
+  @tick_ms 1_000
+  @leave_margin 1.25
+  @max_last 20
+
+  defstruct events: %{},
+            definitions: %{},
+            cooldowns: %{},
+            next_timer: %{},
+            last: %{},
+            meta: %{},
+            zones: %{},
+            empty_since: %{}
+
+  @type t :: %__MODULE__{}
+
+  # -- state ----------------------------------------------------------------------
+
+  @doc "The zone's public events."
+  def get(state), do: Map.get(state, :public_events) || %__MODULE__{}
+
+  defp put(state, %__MODULE__{} = pe), do: Map.put(state, :public_events, pe)
+
+  @doc "The tick interval (ms)."
+  def tick_ms, do: @tick_ms
+
+  # -- zone lifecycle ---------------------------------------------------------------
+
+  @doc """
+  The zone loaded: its world's event definitions (`zone_data[:public_events]`,
+  a list of definitions, replaces them in tests); timer events get their
+  first start time.
+  """
+  def zone_loaded(state) do
+    defs =
+      case get_in(state, [:zone_data, :public_events]) do
+        nil -> Definitions.for_world(state.zone_id)
+        list -> list
+      end
+
+    now = now()
+
+    next =
+      for %{start: %{kind: :timer} = s} = d <- defs, into: %{} do
+        {d.id, now + s.initial_delay_ms + jitter(s.jitter_ms)}
+      end
+
+    if defs != [] do
+      Logger.info("[PublicEvent] World #{state.zone_id}: #{length(defs)} open-world events defined",
+        zone_id: state.zone_id
+      )
+    end
+
+    put(state, %__MODULE__{definitions: Map.new(defs, &{&1.id, &1}), next_timer: next})
+  end
+
+  defp jitter(0), do: 0
+  defp jitter(ms), do: :rand.uniform(ms)
+
+  # -- starting and stopping -------------------------------------------------------------
+
+  @doc """
+  Start event `id` (`by`: :proximity, :timer, :zone, :script, :gm, :portal):
+  `{state, :ok | {:error, reason}}`. An event the client tables don't have
+  only starts from a script (a stand-in template).
+  """
+  def start(state, id, by, effect) do
+    pe = get(state)
+    template = Data.template(id)
+
+    cond do
+      Map.has_key?(pe.events, id) ->
+        {state, {:error, :already_active}}
+
+      template == nil and by not in [:script] ->
+        {state, {:error, :unknown_event}}
+
+      template != nil and template.world_id not in [state.zone_id, 0] and by not in [:script] ->
+        {state, {:error, {:other_world, template.world_id}}}
+
+      true ->
+        template = template || PublicEvent.synthetic_template(id)
+        definition = Map.get(pe.definitions, id) || Definitions.get(id)
+        now = now()
+        {event, out} = PublicEvent.new(template, definition, now)
+
+        pe = %{
+          pe
+          | events: Map.put(pe.events, id, event),
+            meta: Map.put(pe.meta, id, %{started_by: by, started_at: DateTime.utc_now(), anchor: anchor(template, definition)}),
+            empty_since: Map.put(pe.empty_since, id, now)
+        }
+
+        Logger.info("[PublicEvent] #{name(id)} (#{id}) started (#{by}) in world #{state.zone_id}",
+          zone_id: state.zone_id,
+          public_event_id: id
+        )
+
+        :telemetry.execute([:bezgelor, :public_event, :started], %{count: 1}, %{
+          event_id: id,
+          by: by,
+          zone_id: state.zone_id
+        })
+
+        state = state |> put(pe) |> apply_out(id, out, effect)
+        state = tag_static_units(state, id, effect)
+        state = update_members(state, id, effect)
+        {state, :ok}
+    end
+  end
+
+  @doc "Stop event `id`: `:failure` ends it as failed (End packets), `:reset` quietly (Leave packets)."
+  def stop(state, id, how, effect) do
+    case get(state).events[id] do
+      nil ->
+        {state, {:error, :not_active}}
+
+      event ->
+        {event, out} =
+          case how do
+            :reset -> PublicEvent.reset(event, now())
+            :success -> PublicEvent.finish(event, :success, now())
+            _ -> PublicEvent.finish(event, :failure, now())
+          end
+
+        state = put_event(state, id, event)
+        {apply_out(state, id, out, effect), :ok}
+    end
+  end
+
+  @doc "A script's `{:public_event, op, ...}` action (`BezgelorWorld.Script.Actions`)."
+  def script_op(state, :start, id, _arg, effect), do: elem(start(state, id, :script, effect), 0)
+
+  def script_op(state, :advance, id, {objective_id, amount}, effect),
+    do: with_event(state, id, effect, &PublicEvent.advance(&1, objective_id, amount, &2))
+
+  def script_op(state, :activate, id, {objective_id, max}, effect),
+    do: with_event(state, id, effect, &PublicEvent.activate(&1, objective_id, &2, max))
+
+  def script_op(state, :activate, id, objective_id, effect) when is_integer(objective_id),
+    do: with_event(state, id, effect, &PublicEvent.activate(&1, objective_id, &2))
+
+  def script_op(state, :phase, id, phase, effect),
+    do: with_event(state, id, effect, fn e, _now -> PublicEvent.set_phase(e, phase) end)
+
+  def script_op(state, :complete, id, result, effect),
+    do: with_event(state, id, effect, &PublicEvent.finish(&1, if(result == :failure, do: :failure, else: :success), &2))
+
+  def script_op(state, :vote, id, {vote_id, default}, effect) do
+    case Data.vote(vote_id) do
+      nil -> state
+      vote -> with_event(state, id, effect, &PublicEvent.start_vote(&1, vote, default, &2))
+    end
+  end
+
+  def script_op(state, op, id, arg, _effect) do
+    Logger.warning("[PublicEvent] Unknown script operation #{inspect(op)} on #{id} (#{inspect(arg)})")
+    state
+  end
+
+  @doc "GM and portal: advance an objective (activating it first if inactive)."
+  def advance(state, id, objective_id, amount, effect) do
+    if get(state).events[id],
+      do: {with_event(state, id, effect, &PublicEvent.advance(&1, objective_id, amount, &2)), :ok},
+      else: {state, {:error, :not_active}}
+  end
+
+  @doc "GM and portal: activate an objective."
+  def activate(state, id, objective_id, effect) do
+    if get(state).events[id],
+      do: {with_event(state, id, effect, &PublicEvent.activate(&1, objective_id, &2)), :ok},
+      else: {state, {:error, :not_active}}
+  end
+
+  defp with_event(state, id, effect, fun) do
+    case get(state).events[id] do
+      nil ->
+        state
+
+      event ->
+        {event, out} = fun.(event, now())
+        state |> put_event(id, event) |> apply_out(id, out, effect)
+    end
+  end
+
+  defp put_event(state, id, event) do
+    pe = get(state)
+    put(state, %{pe | events: Map.put(pe.events, id, event)})
+  end
+
+  # -- the tick -------------------------------------------------------------------------
+
+  @doc """
+  Once a second: start proximity, zone and timer events whose time has come,
+  update every event's members, tick its objectives and vote, and end events
+  nobody has been in for their idle time.
+  """
+  def tick(state, effect) do
+    now = now()
+    state = Enum.reduce(Map.values(get(state).definitions), state, &maybe_start(&2, &1, now, effect))
+
+    Enum.reduce(Map.keys(get(state).events), state, fn id, state ->
+      state
+      |> tag_static_units(id, effect)
+      |> update_members(id, effect)
+      |> tick_event(id, now, effect)
+    end)
+  end
+
+  defp maybe_start(state, %{id: id} = d, now, effect) do
+    pe = get(state)
+
+    cond do
+      Map.has_key?(pe.events, id) -> state
+      Map.get(pe.cooldowns, id, 0) > now -> state
+      true -> start_if_due(state, d, now, effect)
+    end
+  end
+
+  defp start_if_due(state, %{start: %{kind: :proximity}} = d, _now, effect) do
+    template = Data.template(d.id)
+
+    with %{} <- template,
+         anchor when anchor != nil <- anchor(template, d),
+         true <- players_near(state, anchor, radius(template, d)) != [],
+         true <- static_units_alive?(state, d, anchor, radius(template, d)) do
+      elem(start(state, d.id, :proximity, effect), 0)
+    else
+      _ -> state
+    end
+  end
+
+  defp start_if_due(state, %{start: %{kind: :timer} = s} = d, now, effect) do
+    pe = get(state)
+
+    if Map.get(pe.next_timer, d.id, now + 1) <= now do
+      pe = %{pe | next_timer: Map.put(pe.next_timer, d.id, now + s.interval_ms + jitter(s.jitter_ms))}
+      state = put(state, pe)
+      if map_size(state.player_info) > 0, do: elem(start(state, d.id, :timer, effect), 0), else: state
+    else
+      state
+    end
+  end
+
+  defp start_if_due(state, %{start: %{kind: :zone, zone_id: zone_id}} = d, _now, effect) when is_integer(zone_id) do
+    if Enum.any?(get(state).zones, fn {_guid, z} -> zone_id in zone_and_parents(z) end),
+      do: elem(start(state, d.id, :zone, effect), 0),
+      else: state
+  end
+
+  defp start_if_due(state, _d, _now, _effect), do: state
+
+  defp static_units_alive?(state, d, anchor, radius) do
+    ids = d |> Map.get(:units, []) |> Enum.flat_map(& &1.creature_ids)
+
+    ids == [] or
+      Enum.all?(ids, fn cid -> find_creatures(state, [cid], anchor, radius * 2) != [] end)
+  end
+
+  defp tick_event(state, id, now, effect) do
+    case get(state).events[id] do
+      nil ->
+        state
+
+      event ->
+        presence = presence(state, event)
+        {event, out} = PublicEvent.tick(event, now, presence)
+        {event, vote_out} = PublicEvent.vote_tick(event, now)
+        state = state |> put_event(id, event) |> apply_out(id, out ++ vote_out, effect)
+        idle_check(state, id, now, effect)
+    end
+  end
+
+  # Members within an objective's WorldLocation2 radius (ParticipantsInTriggerVolume).
+  defp presence(state, event) do
+    for {oid, %{status: :active, def: %{type: :participants_in_trigger_volume, location: loc}}} <- event.objectives,
+        loc > 0,
+        {:ok, wl} <- [BezgelorData.get_world_location(loc)],
+        into: %{} do
+      center = {wl.position0, wl.position1, wl.position2}
+      r = max(wl.radius || 0.0, 5.0)
+
+      {oid,
+       Enum.count(event.members, fn {guid, _} ->
+         case state.entities[guid] do
+           %Entity{position: p} -> distance(p, center) <= r
+           _ -> false
+         end
+       end)}
+    end
+  end
+
+  defp idle_check(state, id, now, effect) do
+    pe = get(state)
+
+    case pe.events[id] do
+      %PublicEvent{members: members} = event when map_size(members) == 0 ->
+        since = Map.get(pe.empty_since, id, now)
+        idle = Map.get(event.definition, :idle_reset_ms, 180_000)
+
+        if now - since >= idle do
+          Logger.info("[PublicEvent] #{name(id)} (#{id}) reset: nobody took part for #{div(idle, 1000)} s",
+            zone_id: state.zone_id
+          )
+
+          {event, out} = PublicEvent.reset(event, now)
+          state |> put_event(id, event) |> apply_out(id, out, effect)
+        else
+          put(state, %{pe | empty_since: Map.put_new(pe.empty_since, id, since)})
+        end
+
+      %PublicEvent{} ->
+        put(state, %{pe | empty_since: Map.delete(pe.empty_since, id)})
+
+      nil ->
+        state
+    end
+  end
+
+  # -- members ----------------------------------------------------------------------------
+
+  # Players in the event's area join (ServerPublicEventStart); members who
+  # moved well out of it leave (ServerPublicEventLeave, LeftArea).
+  defp update_members(state, id, effect) do
+    pe = get(state)
+
+    with %PublicEvent{status: :active} = event <- pe.events[id],
+         {_, _, _} = anchor <- pe.meta[id][:anchor] do
+      r = radius(event.template, event.definition)
+      level_ok = fn guid -> (state.entities[guid].level || 1) >= event.template.min_level end
+
+      joining =
+        for guid <- players_near(state, anchor, r),
+            not PublicEvent.member?(event, guid),
+            level_ok.(guid),
+            do: guid
+
+      leaving =
+        for {guid, _} <- event.members,
+            match?(%Entity{}, state.entities[guid]),
+            distance(state.entities[guid].position, anchor) > r * @leave_margin,
+            do: guid
+
+      gone = for {guid, _} <- event.members, not Map.has_key?(state.player_info, guid), do: guid
+
+      state = Enum.reduce(joining, state, &join(&2, id, &1, effect))
+      state = Enum.reduce(leaving, state, &leave(&2, id, &1, :left_area, effect))
+      Enum.reduce(gone, state, &leave(&2, id, &1, :logout, effect))
+    else
+      _ -> state
+    end
+  end
+
+  defp join(state, id, guid, effect) do
+    case player(state, guid) do
+      nil ->
+        state
+
+      player ->
+        event = get(state).events[id]
+        {event, out} = PublicEvent.join(event, player, now())
+        vote = PublicEvent.vote_packet(event, guid, now())
+        out = if vote, do: out ++ [{:send, guid, vote}], else: out
+
+        if out != [] do
+          Logger.info("[PublicEvent] Character #{player.character_id} joined #{name(id)} (#{id})",
+            zone_id: state.zone_id,
+            character_id: player.character_id
+          )
+
+          :telemetry.execute([:bezgelor, :public_event, :joined], %{count: 1}, %{event_id: id, zone_id: state.zone_id})
+        end
+
+        state |> put_event(id, event) |> apply_out(id, out, effect)
+    end
+  end
+
+  defp leave(state, id, guid, reason, effect) do
+    case get(state).events[id] do
+      nil ->
+        state
+
+      event ->
+        {event, out} = PublicEvent.leave(event, guid, reason)
+
+        if out != [] do
+          Logger.debug("[PublicEvent] Player #{guid} left #{id} (#{reason})")
+          :telemetry.execute([:bezgelor, :public_event, :left], %{count: 1}, %{event_id: id, reason: reason})
+        end
+
+        state |> put_event(id, event) |> apply_out(id, out, effect)
+    end
+  end
+
+  defp player(state, guid) do
+    with %{character: c} <- state.player_info[guid],
+         %Entity{} = e <- state.entities[guid] do
+      %{
+        guid: guid,
+        character_id: Map.get(c, :id) || guid,
+        name: Map.get(c, :name) || e.name,
+        class: Map.get(c, :class) || 0,
+        path: Map.get(c, :active_path) || 0,
+        level: e.level || Map.get(c, :level) || 1,
+        faction: Map.get(c, :faction_id)
+      }
+    else
+      _ -> nil
+    end
+  end
+
+  @doc "A player is leaving the zone (any reason; NF `OnRemoveFromMap`): it leaves every event."
+  def player_removed(state, guid, reason, effect) do
+    reason = if reason in [:logout, :disconnect], do: :logout, else: :left_area
+    state = Enum.reduce(Map.keys(get(state).events), state, &leave(&2, &1, guid, reason, effect))
+    pe = get(state)
+    put(state, %{pe | zones: Map.delete(pe.zones, guid)})
+  end
+
+  @doc "A player entered a WorldZone (ClientZoneChange): zone-started events."
+  def zone_entered(state, guid, world_zone_id) do
+    pe = get(state)
+    put(state, %{pe | zones: Map.put(pe.zones, guid, world_zone_id)})
+  end
+
+  @doc "A player died: the deaths stat of its events."
+  def player_died(state, guid) do
+    pe = get(state)
+    put(state, %{pe | events: Map.new(pe.events, fn {id, e} -> {id, PublicEvent.died(e, guid)} end)})
+  end
+
+  # -- zone events -----------------------------------------------------------------------
+
+  @doc """
+  A creature died (`credited`: the players credited with the kill, killer
+  first): event units and kill objectives of every active event.
+  """
+  def creature_killed(state, credited, %Entity{guid: guid, creature_id: cid}, effect) when is_integer(cid) do
+    pe = get(state)
+
+    if map_size(pe.events) == 0 do
+      state
+    else
+      groups = Relations.target_groups(cid)
+      killer = Enum.find(List.wrap(credited), &Map.has_key?(state.player_info, &1))
+
+      Enum.reduce(Map.keys(pe.events), state, fn id, state ->
+        state = if killer && Map.has_key?(get(state).events[id].units, guid), do: join(state, id, killer, effect), else: state
+        with_event(state, id, effect, &PublicEvent.unit_killed(&1, guid, cid, groups, killer, &2))
+      end)
+    end
+  end
+
+  def creature_killed(state, _credited, _creature, _effect), do: state
+
+  @doc "A player damaged a creature: stats, contribution, health bars; hitting an event unit joins the event."
+  def creature_damaged(state, attacker, target, amount, effect) do
+    pe = get(state)
+
+    if map_size(pe.events) == 0 or not Map.has_key?(state.player_info, attacker) do
+      state
+    else
+      health =
+        case state.zone_creatures.creatures[target] do
+          %{entity: %Entity{health: h, max_health: m}} -> {h || 0, m || 0}
+          _ -> nil
+        end
+
+      Enum.reduce(Map.keys(pe.events), state, fn id, state ->
+        event = get(state).events[id]
+
+        state =
+          if Map.has_key?(event.units, target) and not PublicEvent.member?(event, attacker),
+            do: join(state, id, attacker, effect),
+            else: state
+
+        event = get(state).events[id]
+        put_event(state, id, PublicEvent.damaged(event, attacker, target, amount, health))
+      end)
+    end
+  end
+
+  @doc "A player activated (`:activate`) or interacted with (`:interact`) a creature."
+  def creature_used(state, guid, kind, creature_id, effect) when kind in [:activate, :interact] do
+    pe = get(state)
+
+    if map_size(pe.events) == 0 do
+      state
+    else
+      groups = Relations.target_groups(creature_id)
+      depot = depot_for(creature_id)
+
+      Enum.reduce(Map.keys(pe.events), state, fn id, state ->
+        state = with_event(state, id, effect, &PublicEvent.credit(&1, guid, {kind, creature_id, groups}, &2))
+        if depot, do: with_event(state, id, effect, &PublicEvent.credit(&1, guid, {:depot, depot}, &2)), else: state
+      end)
+    end
+  end
+
+  # PublicEventDepot rows by depot creature: interacting with it counts for
+  # InteractDepot objectives (designed: without taking the item).
+  defp depot_for(creature_id) do
+    case :persistent_term.get({__MODULE__, :depots}, nil) do
+      nil ->
+        map = Map.new(BezgelorData.Store.list(:public_event_depots), &{&1.creature2Id, &1.id})
+        if map_size(map) > 0, do: :persistent_term.put({__MODULE__, :depots}, map)
+        Map.get(map, creature_id)
+
+      map ->
+        Map.get(map, creature_id)
+    end
+  end
+
+  @doc "ClientPublicEventVote."
+  def vote(state, guid, %{event_id: id, vote_id: vote_id, choice: choice}, effect),
+    do: with_event(state, id, effect, &PublicEvent.vote(&1, guid, vote_id, choice, &2))
+
+  @doc "ClientPublicEventRequestScoreboard: the event's stats to the asking member (ServerPublicEventStatsUpdate)."
+  def scoreboard(state, guid, %{event_id: id}) do
+    case get(state).events[id] do
+      %PublicEvent{} = e ->
+        packet = %World.ServerPublicEventStatsUpdate{
+          event_id: id,
+          team_stats: PublicEvent.summary_team_stats(e),
+          participants: PublicEvent.summary_participants(e)
+        }
+
+        send_to(state, guid, packet)
+        state
+
+      nil ->
+        state
+    end
+  end
+
+  # -- out ------------------------------------------------------------------------------
+
+  defp apply_out(state, _id, [], _effect), do: state
+
+  defp apply_out(state, id, out, effect) do
+    {state, transitions} =
+      Enum.reduce(out, {state, []}, fn item, {state, ts} -> apply_item(state, id, item, ts, effect) end)
+
+    transitions = Enum.reverse(transitions)
+    state = log_transitions(state, id, transitions)
+    state = ScriptHooks.public_event_transitions(state, id, transitions, effect)
+
+    if Enum.any?(transitions, &match?({:finished, _}, &1)), do: finished(state, id, transitions), else: state
+  end
+
+  defp apply_item(state, _id, {:send, guid, packet}, ts, _effect) do
+    send_to(state, guid, packet)
+    {state, ts}
+  end
+
+  defp apply_item(state, id, {:members, %module{} = packet}, ts, _effect) do
+    case get(state).events[id] do
+      %PublicEvent{members: members} when map_size(members) > 0 ->
+        data = encode(packet)
+
+        for {guid, _} <- members, %{connection: conn} <- [state.player_info[guid]],
+            do: Connection.send_packet(conn, module.opcode(), data)
+
+      _ ->
+        :ok
+    end
+
+    {state, ts}
+  end
+
+  defp apply_item(state, _id, {:transition, t}, ts, _effect), do: {state, [t | ts]}
+
+  defp apply_item(state, id, {:spawn, objective_id, spec}, ts, effect) do
+    {spawn_units(state, id, objective_id, spec, effect), ts}
+  end
+
+  defp apply_item(state, _id, {:despawn_units, guids}, ts, effect) do
+    {Enum.reduce(guids, state, &ScriptHooks.despawn_unit(&2, &1, effect)), ts}
+  end
+
+  defp apply_item(state, id, {:reward, guid, character_id, tier, contribution}, ts, effect) do
+    level = (state.entities[guid] && state.entities[guid].level) || 1
+    actions = Rewards.for_event(tier, level)
+
+    Logger.info(
+      "[PublicEvent] Character #{character_id} completed #{name(id)} (#{id}): tier #{tier}, contribution #{contribution}",
+      zone_id: state.zone_id,
+      character_id: character_id
+    )
+
+    Progress.publish(character_id, {:public_event, id, tier})
+    {effect.(state, {:reward, guid, actions}), ts}
+  end
+
+  defp apply_item(state, _id, {:vote_finished, vote_id, winner}, ts, _effect),
+    do: {state, [{:vote, vote_id, winner} | ts]}
+
+  defp apply_item(state, _id, other, ts, _effect) do
+    Logger.warning("[PublicEvent] Unknown output #{inspect(other, limit: 5)}")
+    {state, ts}
+  end
+
+  defp log_transitions(state, id, transitions) do
+    Enum.each(transitions, fn
+      {:objective, oid, status, count} when status in [:succeeded, :failed, :active] ->
+        Logger.debug("[PublicEvent] #{id} objective #{oid} #{status} (#{count})")
+        :telemetry.execute([:bezgelor, :public_event, :objective], %{count: 1}, %{event_id: id, objective_id: oid, status: status})
+
+      _ ->
+        :ok
+    end)
+
+    state
+  end
+
+  # The event ended: its record goes to the history (off the zone process),
+  # the cooldown starts, and the summary is kept for scripts and the portal.
+  defp finished(state, id, transitions) do
+    pe = get(state)
+    event = pe.events[id]
+    meta = Map.get(pe.meta, id, %{})
+    {:finished, result} = Enum.find(transitions, &match?({:finished, _}, &1))
+    now = now()
+
+    Logger.info("[PublicEvent] #{name(id)} (#{id}) finished: #{result}", zone_id: state.zone_id, public_event_id: id)
+
+    :telemetry.execute([:bezgelor, :public_event, :finished], %{duration: PublicEvent.elapsed(event, now), participants: map_size(event.participants)}, %{
+      event_id: id,
+      result: result,
+      zone_id: state.zone_id
+    })
+
+    record_run(state, event, meta, result, now)
+    cooldown = Map.get(event.definition, :cooldown_ms, 60_000)
+    summary = PublicEvent.summary(event, now) |> Map.put(:finished_at, DateTime.utc_now())
+
+    put(state, %{
+      pe
+      | events: Map.delete(pe.events, id),
+        meta: Map.delete(pe.meta, id),
+        empty_since: Map.delete(pe.empty_since, id),
+        cooldowns: Map.put(pe.cooldowns, id, now + cooldown),
+        last: pe.last |> Map.put(id, summary) |> trim_last()
+    })
+  end
+
+  defp trim_last(last) when map_size(last) <= @max_last, do: last
+
+  defp trim_last(last),
+    do: last |> Enum.sort_by(fn {_id, s} -> s.finished_at end, {:desc, DateTime}) |> Enum.take(@max_last) |> Map.new()
+
+  defp record_run(state, event, meta, result, now) do
+    if Application.get_env(:bezgelor_world, :public_event_history, true) and not Map.get(event.template, :synthetic, false) do
+      finished_at = DateTime.utc_now()
+      started_at = Map.get(meta, :started_at, finished_at)
+
+      attrs = %{
+        event_id: event.id,
+        world_id: state.zone_id,
+        instance_id: state.instance_id,
+        result: to_string(if(result in [:success, :failure, :reset], do: result, else: :stopped)),
+        started_by: to_string(Map.get(meta, :started_by, :script)),
+        started_at: started_at,
+        finished_at: finished_at,
+        duration_ms: PublicEvent.elapsed(event, now),
+        participants: map_size(event.participants),
+        objectives: Map.new(event.objectives, fn {oid, o} -> {to_string(oid), %{"status" => to_string(o.status), "count" => o.count}} end)
+      }
+
+      participations =
+        for {cid, p} <- event.participants, is_integer(cid) do
+          contribution = trunc(Map.get(p.stats, :contributions, 0))
+
+          %{
+            character_id: cid,
+            result: attrs.result,
+            tier: if(result == :success, do: PublicEvent.tier(event, contribution), else: 0),
+            contribution: contribution,
+            stats: Map.new(p.stats, fn {k, v} -> {to_string(k), trunc(v)} end)
+          }
+        end
+
+      Task.start(fn ->
+        case BezgelorDb.PublicEvents.record_run(attrs, participations) do
+          {:ok, _} -> :ok
+          error -> Logger.warning("[PublicEvent] History of #{event.id} not written: #{inspect(error, limit: 5)}")
+        end
+      end)
+    end
+  rescue
+    error -> Logger.warning("[PublicEvent] History of #{event.id} not written: #{Exception.message(error)}")
+  end
+
+  # -- units ----------------------------------------------------------------------------
+
+  # The definition's static units near the anchor become the event's units
+  # (a boss spawned later by a script is found on a later tick).
+  defp tag_static_units(state, id, effect) do
+    pe = get(state)
+
+    with %PublicEvent{status: :active} = event <- pe.events[id],
+         [_ | _] = defs <- Map.get(event.definition, :units, []),
+         {_, _, _} = anchor <- pe.meta[id][:anchor] do
+      r = radius(event.template, event.definition) * 2
+
+      Enum.reduce(defs, state, fn %{objective: oid, creature_ids: cids}, state ->
+        state
+        |> find_creatures(cids, anchor, r)
+        |> Enum.reject(&Map.has_key?(get(state).events[id].units, &1.entity.guid))
+        |> Enum.reduce(state, fn c, state ->
+          unit = %{creature_id: c.entity.creature_id, health: c.entity.health, max_health: c.entity.max_health, spawned: false}
+          with_event(state, id, effect, fn e, _now -> PublicEvent.add_unit(e, c.entity.guid, oid, unit) end)
+        end)
+      end)
+    else
+      _ -> state
+    end
+  end
+
+  defp find_creatures(state, creature_ids, anchor, radius) do
+    state.zone_creatures.creatures
+    |> Map.values()
+    |> Enum.filter(fn c ->
+      c.entity.creature_id in creature_ids and (c.entity.health || 0) > 0 and
+        Map.get(c[:ai] || %{}, :state) != :dead and distance(c.entity.position, anchor) <= radius
+    end)
+  end
+
+  defp spawn_units(state, id, objective_id, spec, effect) do
+    pe = get(state)
+
+    case pe.meta[id][:anchor] do
+      {ax, ay, az} ->
+        {ox, oy, oz} = spec.offset
+        {cx, cy, cz} = {ax + ox, ay + oy, az + oz}
+        count = spec.count
+
+        Enum.reduce(0..(count - 1)//1, state, fn i, state ->
+          angle = 2 * :math.pi() * i / max(count, 1)
+          r = if count == 1, do: 0.0, else: spec.radius
+          position = {cx + r * :math.cos(angle), cy, cz + r * :math.sin(angle)}
+
+          case ScriptHooks.spawn_unit(state, spec.creature_id, position, %{aggro: spec.aggro}, effect) do
+            {state, nil} ->
+              state
+
+            {state, guid} ->
+              c = state.zone_creatures.creatures[guid]
+
+              unit = %{
+                creature_id: spec.creature_id,
+                health: c && c.entity.health,
+                max_health: c && c.entity.max_health,
+                spawned: true
+              }
+
+              with_event(state, id, effect, fn e, _now -> PublicEvent.add_unit(e, guid, objective_id, unit) end)
+          end
+        end)
+
+      _ ->
+        Logger.warning("[PublicEvent] #{id}: no anchor to spawn #{spec.creature_id} at")
+        state
+    end
+  end
+
+  # -- views ----------------------------------------------------------------------------
+
+  @doc """
+  For scripts and tests: event id => `%{status, phase, objectives: %{id =>
+  count}}`, the running events and the last result of finished ones.
+  """
+  def summaries(state) do
+    pe = get(state)
+    now = now()
+    running = Map.new(pe.events, fn {id, e} -> {id, PublicEvent.summary(e, now)} end)
+    Map.merge(pe.last, running)
+  end
+
+  @doc "For the portal: running events with names, members and objectives, and recently finished ones."
+  def list(state) do
+    pe = get(state)
+    now = now()
+
+    running =
+      for {id, e} <- pe.events do
+        meta = Map.get(pe.meta, id, %{})
+
+        PublicEvent.summary(e, now)
+        |> Map.merge(%{
+          name: name(id),
+          started_by: Map.get(meta, :started_by),
+          started_at: Map.get(meta, :started_at),
+          members_list:
+            for {guid, cid} <- e.members do
+              p = e.participants[cid]
+              %{guid: guid, character_id: cid, name: p && p.name, contribution: PublicEvent.contribution(e, cid)}
+            end
+        })
+      end
+
+    defined =
+      for {id, d} <- pe.definitions do
+        %{
+          id: id,
+          name: name(id),
+          start: d.start.kind,
+          cooldown_until_ms: max(Map.get(pe.cooldowns, id, 0) - now, 0),
+          next_timer_ms: if(t = pe.next_timer[id], do: max(t - now, 0)),
+          active: Map.has_key?(pe.events, id)
+        }
+      end
+
+    %{
+      running: running,
+      defined: Enum.sort_by(defined, & &1.id),
+      finished: pe.last |> Enum.map(fn {id, s} -> Map.put(s, :name, name(id)) end) |> Enum.sort_by(& &1.finished_at, {:desc, DateTime})
+    }
+  end
+
+  # -- helpers ----------------------------------------------------------------------------
+
+  defp anchor(template, definition) do
+    case Map.get(definition || %{}, :anchor) do
+      {_, _, _} = a -> a
+      _ -> location_position(template)
+    end
+  end
+
+  defp location_position(%{location: loc} = t) when loc > 0, do: wl_position(loc) || objective_position(t)
+  defp location_position(t), do: objective_position(t)
+
+  defp objective_position(%{objectives: objectives}) do
+    Enum.find_value(objectives, fn o -> o.location > 0 && wl_position(o.location) end)
+  end
+
+  defp objective_position(_), do: nil
+
+  defp wl_position(loc) do
+    case BezgelorData.get_world_location(loc) do
+      {:ok, wl} -> {wl.position0 / 1, wl.position1 / 1, wl.position2 / 1}
+      _ -> nil
+    end
+  end
+
+  defp radius(template, definition) do
+    case Map.get(definition || %{}, :radius) do
+      r when is_number(r) ->
+        r
+
+      _ ->
+        location_radius =
+          case Map.get(template, :location, 0) > 0 && BezgelorData.get_world_location(template.location) do
+            {:ok, %{radius: r}} when is_number(r) -> r * 2
+            _ -> 0.0
+          end
+
+        max(location_radius, Definitions.default_radius())
+    end
+  end
+
+  defp players_near(state, anchor, radius) do
+    for {guid, _info} <- state.player_info,
+        %Entity{position: p} <- [state.entities[guid]],
+        p != nil and distance(p, anchor) <= radius,
+        do: guid
+  end
+
+  defp distance({x1, y1, z1}, {x2, y2, z2}),
+    do: :math.sqrt((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2) + (z1 - z2) * (z1 - z2))
+
+  defp distance(_, _), do: :infinity
+
+  defp zone_and_parents(zone_id, depth \\ 0)
+  defp zone_and_parents(nil, _), do: []
+  defp zone_and_parents(0, _), do: []
+  defp zone_and_parents(_zone_id, 16), do: []
+
+  defp zone_and_parents(zone_id, depth) do
+    case BezgelorData.Store.get(:zones, zone_id) do
+      {:ok, %{parent_zone_id: parent}} when is_integer(parent) and parent > 0 -> [zone_id | zone_and_parents(parent, depth + 1)]
+      _ -> [zone_id]
+    end
+  end
+
+  defp send_to(state, guid, %module{} = packet) do
+    with %{connection: conn} <- state.player_info[guid],
+         do: Connection.send_packet(conn, module.opcode(), encode(packet))
+  end
+
+  defp encode(%module{} = packet) do
+    {:ok, writer} = module.write(packet, PacketWriter.new())
+    PacketWriter.to_binary(writer)
+  end
+
+  @doc "An event's name."
+  def name(id), do: Data.name(id)
+
+  defp now, do: System.monotonic_time(:millisecond)
+end
