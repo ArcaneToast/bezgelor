@@ -1,0 +1,252 @@
+defmodule BezgelorWorld.Housing.RulesTest do
+  @moduledoc """
+  Housing's pure rules and residence operations: privacy and relations, decor
+  placement validation (bounds, rotation, scale, plots, parents), limits
+  (placed, owned, category), remodel options, plug placement, names, and the
+  decor operations of `Housing.Residence`.
+  """
+  use ExUnit.Case, async: true
+
+  alias BezgelorData.Housing, as: Data
+  alias BezgelorWorld.Housing.{Names, Residence, Rules}
+
+  # A residence as the zone holds it: 7 plots, no decor.
+  defp residence(opts \\ []) do
+    plots = Map.new(Rules.default_plots(35), &{&1.index, &1})
+
+    %{
+      id: 1,
+      owner_id: 100,
+      owner_name: "Owner",
+      name: "Owner's House",
+      property_info_id: 35,
+      privacy_level: Keyword.get(opts, :privacy, 0),
+      wallpaper_id: 0,
+      roof_decor_info_id: 0,
+      entryway_decor_info_id: 0,
+      door_decor_info_id: 0,
+      ground_wallpaper_id: 0,
+      music_id: 0,
+      sky_wallpaper_id: 0,
+      flags: 0,
+      resource_sharing: 0,
+      garden_sharing: 0,
+      plots: plots,
+      decor: Keyword.get(opts, :decor, %{}),
+      neighbours: Keyword.get(opts, :neighbours, %{})
+    }
+  end
+
+  defp update(attrs) do
+    Map.merge(
+      %{
+        id: 0,
+        decor_info_id: 4,
+        decor_type: 4,
+        hook_index: 0,
+        plot_index: 0x7FFF_FFFF,
+        scale: 1.0,
+        position: {10.0, -700.0, 20.0},
+        rotation: {0.0, 0.0, 0.0, 1.0},
+        parent_id: 0,
+        colour_shift: 0
+      },
+      Map.new(attrs)
+    )
+  end
+
+  defp crated(id, info \\ 4), do: %{Residence.new_crated(info) | id: id}
+
+  describe "a new residence" do
+    test "the sky plot's seven plots, plot 0 with the Construction Yard in progress (NexusForever)" do
+      plots = Rules.default_plots(35)
+      assert Enum.map(plots, & &1.index) == [0, 1, 2, 3, 4, 5, 6]
+      assert %{plug_item_id: 531, build_state: 4, plot_info_id: 165} = hd(plots)
+      assert Enum.all?(tl(plots), &(&1.plug_item_id == 0 and &1.build_state == 0 and &1.plug_facing == 2))
+      assert Rules.default_name("Tester") == "Tester's House"
+      assert Data.property_world(35) == 1229
+      assert %{world_id: 1229, position: {x, _, _}} = Data.entrance(35)
+      assert_in_delta x, 1573.51, 0.01
+    end
+  end
+
+  describe "privacy" do
+    test "levels, flags (ServerHousingBasics) and who may visit" do
+      assert Enum.map(0..3, &Rules.privacy_flags/1) == [0, 2, 4, 1]
+
+      for level <- 0..3, do: assert(Rules.may_visit?(level, :owner))
+      assert Rules.may_visit?(0, :visitor)
+      refute Rules.may_visit?(1, :visitor)
+      assert Rules.may_visit?(1, :neighbour)
+      assert Rules.may_visit?(1, :roommate)
+      refute Rules.may_visit?(2, :neighbour)
+      assert Rules.may_visit?(2, :roommate)
+      refute Rules.may_visit?(3, :roommate)
+    end
+
+    test "relations: owner, roommate, neighbour, visitor; who decorates and manages" do
+      r = residence(neighbours: %{5 => %{character_id: 5, permission: 1}, 6 => %{character_id: 6, permission: 0}})
+      assert Rules.relation(r, 100) == :owner
+      assert Rules.relation(r, 5) == :roommate
+      assert Rules.relation(r, 6) == :neighbour
+      assert Rules.relation(r, 7) == :visitor
+      assert Rules.may_decorate?(:roommate)
+      refute Rules.may_decorate?(:neighbour)
+      assert Rules.may_manage?(:owner)
+      refute Rules.may_manage?(:roommate)
+      assert Enum.map([:owner, :roommate, :neighbour], &Rules.ownership/1) == [2, 1, 0]
+    end
+  end
+
+  describe "decor placement" do
+    test "a free-placed decor inside the bounds is accepted, its rotation normalized" do
+      r = residence()
+      info = Data.decor(4)
+      assert {:ok, u} = Rules.validate_placement(r, info, update(rotation: {0.0, 2.0, 0.0, 2.0}))
+      {_, y, _, w} = u.rotation
+      assert_in_delta y, 0.7071, 0.001
+      assert_in_delta w, 0.7071, 0.001
+    end
+
+    test "outside the bounds, not finite, or a zero rotation: refused" do
+      r = residence()
+      info = Data.decor(4)
+      %{x: bx, y_max: ymax} = Rules.bounds()
+      assert {:error, 20} = Rules.validate_placement(r, info, update(position: {bx + 1.0, 0.0, 0.0}))
+      assert {:error, 20} = Rules.validate_placement(r, info, update(position: {0.0, ymax + 1.0, 0.0}))
+      assert {:error, 20} = Rules.validate_placement(r, info, update(position: {1.0e31, 0.0, 0.0}))
+      assert {:error, 24} = Rules.validate_placement(r, info, update(rotation: {0.0, 0.0, 0.0, 0.0}))
+      assert {:error, 24} = Rules.validate_placement(r, info, update(decor_type: 5))
+    end
+
+    test "scale within HousingDecorInfo minScale..maxScale for scaled types; 0 becomes 1.0" do
+      r = residence()
+      info = Data.decor(4)
+      assert info.minScale > 0 and info.maxScale > info.minScale
+      assert {:ok, %{scale: 1.0}} = Rules.validate_placement(r, info, update(scale: 0.0))
+      assert {:error, 24} = Rules.validate_placement(r, info, update(scale: info.maxScale + 1.0))
+      assert {:error, 24} = Rules.validate_placement(r, info, update(scale: info.minScale / 2))
+      assert {:error, 24} = Rules.validate_placement(r, info, update(scale: -1.0))
+    end
+
+    test "hook and wallpaper decor carry zeros and are kept as sent" do
+      r = residence()
+
+      assert {:ok, %{rotation: {+0.0, +0.0, +0.0, +0.0}, scale: +0.0}} =
+               Rules.validate_placement(r, Data.decor(4), update(decor_type: 2, rotation: {0.0, 0.0, 0.0, 0.0}, scale: 0.0, position: {0.0, 0.0, 0.0}))
+    end
+
+    test "plots: one of the residence's or none; a parent must be another decor of the residence" do
+      r = residence(decor: %{50 => crated(50)})
+      info = Data.decor(4)
+      assert {:ok, _} = Rules.validate_placement(r, info, update(plot_index: 3))
+      assert {:error, 20} = Rules.validate_placement(r, info, update(plot_index: 99))
+      assert {:ok, _} = Rules.validate_placement(r, info, update(id: 51, parent_id: 50))
+      assert {:error, 24} = Rules.validate_placement(r, info, update(id: 51, parent_id: 77))
+      assert {:error, 24} = Rules.validate_placement(r, info, update(id: 50, parent_id: 50))
+    end
+
+    test "limits: placed (GameFormula 1178: 500), owned (GameFormula 1035: 1000), per category" do
+      assert Rules.placed_limit(residence()) == 500
+      assert Rules.owned_limit() == 1000
+
+      light = Enum.find(Data.decor_list(), &(&1.housingDecorLimitCategoryId == 2))
+      assert Data.category_limit(2) == 40
+      placed = List.duplicate(light, 40)
+      assert {:error, 22} = Rules.placement_limits(residence(), light, placed)
+      assert :ok = Rules.placement_limits(residence(), light, Enum.take(placed, 39))
+      assert {:error, 22} = Rules.placement_limits(residence(), Data.decor(4), List.duplicate(Data.decor(4), 500))
+    end
+
+    test "price: HousingDecorInfo cost and currency" do
+      assert {1, 22_500} = Rules.decor_price(Data.decor(4))
+      assert Rules.decor_price(%{cost: 0, costCurrencyTypeId: 1}) == nil
+    end
+  end
+
+  describe "remodel and plugs" do
+    test "remodel: decor rows for roof/entryway/door, wallpaper rows with their flag for sky/music/ground" do
+      r = residence()
+      assert {:ok, %{roof_decor_info_id: 13, door_decor_info_id: 26}, _} = Rules.remodel(r, %{roof: 13, door: 26})
+      sky = Enum.find(BezgelorData.Store.list(:housing_wallpaper_info), &(Bitwise.band(&1.flags, 0x40) != 0))
+      assert {:ok, %{sky_wallpaper_id: id}, _} = Rules.remodel(r, %{sky: sky.id})
+      assert id == sky.id
+      not_music = Enum.find(BezgelorData.Store.list(:housing_wallpaper_info), &(Bitwise.band(&1.flags, 0x100) == 0))
+      assert {:error, :invalid_option} = Rules.remodel(r, %{music: not_music.id})
+      assert {:error, :invalid_option} = Rules.remodel(r, %{roof: 999_999})
+      # Unchanged and zero fields change nothing.
+      assert {:ok, attrs, []} = Rules.remodel(%{r | roof_decor_info_id: 13}, %{roof: 13, wallpaper: 0})
+      assert attrs == %{}
+    end
+
+    test "plugs: houses on the house plot only, FABkits on a plot of their type" do
+      plots = Map.new(Rules.default_plots(35), &{&1.index, &1})
+      cozy = Data.plug(80)
+      small = Data.plug(2)
+      large = Data.plug(12)
+      assert :ok = Rules.plug_fits?(plots[0], cozy)
+      assert {:error, 33} = Rules.plug_fits?(plots[2], cozy)
+      assert :ok = Rules.plug_fits?(plots[2], small)
+      assert {:error, 33} = Rules.plug_fits?(plots[1], small)
+      assert :ok = Rules.plug_fits?(plots[1], large)
+      assert Rules.build_ms(cozy) > 0
+      refute Rules.vendor_plug?(Data.plug(531))
+      assert Rules.vendor_plug?(cozy)
+    end
+
+    test "names: 3-24 characters, no edge or double spaces (HousingResidenceName)" do
+      assert {:ok, "Sky Hut"} = Names.validate("Sky Hut")
+      assert {:error, 47} = Names.validate("ab")
+      assert {:error, 47} = Names.validate(String.duplicate("a", 25))
+      assert {:error, 47} = Names.validate(" Sky")
+      assert {:error, 47} = Names.validate("Sky  Hut")
+    end
+  end
+
+  describe "residence decor operations" do
+    test "buy into the crate, buy placed, refused unknown or over the owned limit" do
+      r = residence()
+      assert {:ok, %{decor_type: 0, decor_info_id: 4}, {1, 22_500}} = Residence.create_decor(r, update(decor_type: 0))
+      assert {:ok, %{decor_type: 4, position: {10.0, -700.0, 20.0}}, _} = Residence.create_decor(r, update([]))
+      assert {:error, 31} = Residence.create_decor(r, update(decor_info_id: 9_999_999))
+      full = residence(decor: Map.new(1..1000, &{&1, crated(&1)}))
+      assert {:error, 45} = Residence.create_decor(full, update(decor_type: 0))
+    end
+
+    test "change: crate to world, move, back to the crate; unknown decor refused" do
+      r = residence(decor: %{7 => crated(7)})
+      assert {:ok, r, %{decor_type: 4, position: {10.0, -700.0, 20.0}}} = Residence.change_decor(r, update(id: 7))
+      assert [%{id: 7}] = Residence.placed(r)
+      assert {:ok, r, %{position: {11.0, -700.0, 20.0}}} = Residence.change_decor(r, update(id: 7, position: {11.0, -700.0, 20.0}))
+      assert {:error, 20} = Residence.change_decor(r, update(id: 7, position: {5000.0, 0.0, 0.0}))
+      assert {:ok, r, %{decor_type: 0, scale: +0.0, plot_index: 0x7FFF_FFFF}} = Residence.change_decor(r, update(id: 7, decor_type: 0))
+      assert [%{id: 7}] = Residence.crated(r)
+      assert {:error, 31} = Residence.change_decor(r, update(id: 8))
+    end
+
+    test "placing from the crate counts against the placed limit" do
+      decor = Map.new(1..500, &{&1, %{crated(&1) | decor_type: 4}}) |> Map.put(501, crated(501))
+      r = residence(decor: decor)
+      assert {:error, 22} = Residence.change_decor(r, update(id: 501))
+      # Moving an already placed one is fine.
+      assert {:ok, _, _} = Residence.change_decor(r, update(id: 1, position: {1.0, -700.0, 1.0}))
+    end
+
+    test "delete, crate all, interior wallpaper slots" do
+      r = residence(decor: %{1 => %{crated(1) | decor_type: 4}, 2 => crated(2)})
+      assert {:ok, r2} = Residence.delete_decor(r, 2)
+      refute Map.has_key?(r2.decor, 2)
+      assert {:error, 31} = Residence.delete_decor(r2, 2)
+      {r3, crated} = Residence.crate_all(r)
+      assert [%{id: 1, decor_type: 0}] = crated
+      assert Residence.placed(r3) == []
+
+      wall = %{crated(9) | decor_type: 3, hook_index: 2}
+      r = residence(decor: %{9 => wall})
+      assert {:ok, r2, [9], %{decor_type: 3, hook_index: 2, decor_info_id: 4}, _} = Residence.set_wallpaper(r, 2, 4)
+      refute Map.has_key?(r2.decor, 9)
+      assert {:ok, _, [9], nil, nil} = Residence.set_wallpaper(r, 2, 5)
+      assert {:error, 24} = Residence.set_wallpaper(r, 7, 4)
+    end
+  end
+end

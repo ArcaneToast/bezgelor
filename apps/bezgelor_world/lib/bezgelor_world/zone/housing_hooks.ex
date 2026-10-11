@@ -255,7 +255,7 @@ defmodule BezgelorWorld.Zone.HousingHooks do
     with true <- target(request.residence) == r.id || {:error, 38},
          true <- Rules.may_manage?(ctx.relation) || {:error, 14},
          {:ok, attrs, prices} <- Rules.remodel(r, request) |> remodel_error(),
-         :ok <- pay(ctx, prices, fn -> Db.update(r.id, attrs) end) do
+         :ok <- pay(ctx, prices, fn -> with({:ok, _} <- Db.update(r.id, attrs), do: :ok) end) do
       r = Residence.update(r, attrs)
       broadcast(state, [%P.ServerHousingResidences{residences: [Residence.packet_residence(r)]}])
       Logger.info("[Housing] #{ctx.character.name} remodelled residence #{r.id}: #{inspect(attrs)}")

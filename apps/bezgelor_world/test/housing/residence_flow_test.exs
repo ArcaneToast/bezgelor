@@ -1,0 +1,332 @@
+defmodule BezgelorWorld.Housing.ResidenceFlowTest do
+  @moduledoc """
+  Housing through the real handlers and the residence's zone instance: a
+  character of level 14 owns a residence (ServerHousingBasics), goes home
+  (an instance keyed by the residence, its residence/plots/bar on map entry),
+  decorates (crate, place, move, refused moves, buying with credits),
+  remodels, and visitors: a player in the residence sees the changes, privacy
+  keeps a stranger out and sends a no-longer-welcome visitor out; relogging
+  inside puts the owner back; recall to house. The test process is the
+  owner's connection.
+  """
+  use BezgelorDb.DataCase
+
+  import BezgelorWorld.TestHelpers
+
+  alias BezgelorCore.{Entity, EntityId}
+  alias BezgelorDb.{Accounts, Characters, Realms}
+  alias BezgelorDb.Housing, as: Db
+  alias BezgelorProtocol.Connection
+  alias BezgelorProtocol.Handler.{CharacterSelectHandler, WorldEntryHandler}
+  alias BezgelorProtocol.Packets.World.Housing, as: P
+  alias BezgelorWorld.{Housing, Instances}
+  alias BezgelorWorld.Housing.Commands
+  alias BezgelorWorld.Instances.Manager
+  alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
+
+  @open 625
+  @house 1229
+
+  setup do
+    {:ok, account} = Accounts.create_account("house#{System.unique_integer([:positive])}@test.com", "password123")
+
+    realm =
+      List.first(Realms.list_realms()) ||
+        elem(Realms.create_realm(%{name: "HouseRealm", address: "127.0.0.1", port: 24000, type: :pve}), 1)
+
+    make = fn prefix, level ->
+      {:ok, c} =
+        Characters.create_character(account.id, %{
+          realm_id: realm.id,
+          name: "#{prefix}#{System.unique_integer([:positive])}",
+          sex: 0,
+          race: 1,
+          class: 1,
+          faction_id: 166,
+          level: level,
+          world_id: @open,
+          world_zone_id: 0,
+          location_x: 10.0,
+          location_y: 20.0,
+          location_z: 30.0
+        })
+
+      c
+    end
+
+    owner = make.("Owner", 14)
+    visitor = make.("Visitor", 14)
+    stranger = make.("Stranger", 14)
+
+    on_exit(fn ->
+      for {world, id} <- [{@open, 1}] ++ Enum.map(Instances.list(), & &1.key) do
+        Instances.force_reset({world, id})
+        InstanceSupervisor.stop_instance(world, id)
+      end
+    end)
+
+    state = %Connection{connection_type: :world, state: :authenticated, buffer: <<>>, session_data: %{account_id: account.id}}
+    {:ok, owner: owner, visitor: visitor, stranger: stranger, state: state}
+  end
+
+  defp log_in(state, character) do
+    {:reply_multi_world_encrypted, [{:server_world_enter, _} | _] = packets, state} =
+      CharacterSelectHandler.handle(<<character.id::little-64>>, state)
+
+    {packets, enter_world(state)}
+  end
+
+  defp enter_world(state) do
+    {:reply_multi_world_encrypted, packets, state} = WorldEntryHandler.handle(<<>>, state)
+    assert {:server_player_entered_world, _} = List.last(packets)
+    _ = Manager.call(:list)
+    state
+  end
+
+  defp world_of(packets) do
+    {:server_world_enter, <<low, high, _::binary>>} = List.keyfind(packets, :server_world_enter, 0)
+    Bitwise.band(low + high * 256, 0x7FFF)
+  end
+
+  # A connection for a second player in the zone: forwards what it is sent.
+  defp forwarder(tag) do
+    test = self()
+
+    spawn_link(fn ->
+      loop = fn loop ->
+        receive do
+          {:"$gen_cast", {:send_packet, opcode, _data}} -> send(test, {tag, opcode})
+          {:run, _from, _ref, _fun} -> send(test, {tag, :run})
+          _ -> :ok
+        end
+
+        loop.(loop)
+      end
+
+      loop.(loop)
+    end)
+  end
+
+  defp join(key, character, conn) do
+    character = Characters.get_character(character.id)
+
+    entity = %Entity{
+      guid: EntityId.player(character.id),
+      type: :player,
+      name: character.name,
+      level: character.level,
+      position: {1573.0, -707.0, 1322.0},
+      rotation: {0.0, 0.0, 0.0}
+    }
+
+    :ok = Instance.enter(key, entity, character, conn)
+  end
+
+  defp summary(key), do: GenServer.call(Instance.via_tuple(key |> elem(0), key |> elem(1)), {:housing, :summary})
+
+  defp decor_entry(rid, id, attrs) do
+    Map.merge(
+      %{
+        residence: {1, rid},
+        id: id,
+        decor_type: 4,
+        mannequin: 0,
+        flags: 0,
+        hook_index: 0,
+        plot_index: 0x7FFF_FFFF,
+        scale: 1.0,
+        position: {50.0, -700.0, -100.0},
+        rotation: {0.0, 0.0, 0.0, 1.0},
+        decor_info_id: 4,
+        active_prop_unit_id: 0,
+        parent_id: 0,
+        colour_shift: 0,
+        use_service_token: false
+      },
+      Map.new(attrs)
+    )
+  end
+
+  defp flush_packets do
+    receive do
+      {:"$gen_cast", {:send_packet, _, _}} -> flush_packets()
+    after
+      50 -> :ok
+    end
+  end
+
+  test "level 14 owns a residence; home is its instance; decorate, buy, remodel; a visitor sees it; privacy",
+       %{owner: owner, visitor: visitor, stranger: stranger, state: state} do
+    {packets, state} = log_in(state, owner)
+
+    # ServerHousingBasics carries the residence created at level 14 (IsResidenceOwner).
+    assert {:server_housing_basics, <<rid::little-64, 0::little-64, 0::little-32>>} =
+             List.keyfind(packets, :server_housing_basics, 0)
+
+    assert %{id: ^rid, name: name} = Housing.residence_of(owner.id)
+    assert name == "#{owner.name}'s House"
+    assert List.keyfind(packets, :server_housing_neighbours, 0)
+
+    # Home: the residence world, keyed to the residence; its state comes with the map entry.
+    {packets, state} = Commands.run(["home"], state)
+    assert world_of(packets) == @house
+    assert List.keyfind(packets, :server_housing_residences, 0)
+    assert List.keyfind(packets, :server_housing_plots, 0)
+    assert List.keyfind(packets, :server_show_action_bar, 0)
+    # No decor yet: no decor message (never an empty one).
+    refute List.keyfind(packets, :server_housing_residence_decor, 0)
+    assert %{world_id: @open, position: {10.0, 20.0, 30.0}} = state.session_data.instance_return
+
+    state = enter_world(state)
+    assert {@house, _} = key = state.session_data.zone_key
+    assert [%{key: ^key, kind: :residence, owner: {:residence, ^rid}}] = Instances.list()
+    assert_receive {:"$gen_cast", {:send_packet, :server_housing_ownership, <<_::binary>>}}, 2_000
+    # The Construction Yard plug entity.
+    assert_receive {:"$gen_cast", {:send_packet, :server_entity_create, _}}, 2_000
+
+    # A visitor in the residence.
+    join(key, visitor, forwarder(:visitor))
+    flush_packets()
+
+    # Decor into the crate (GM).
+    {_, state} = Commands.run(["decor", "add", "4", "2"], state)
+    assert_receive {:visitor, :server_housing_residence_decor}, 2_000
+    [d1, d2] = Db.load(rid).decor
+    assert d1.decor_type == 0 and d2.decor_type == 0
+
+    # Place one from the crate (ClientHousingDecorUpdate Change).
+    Housing.zone_request(state.session_data, {:decor_update, 1, [decor_entry(rid, d1.id, [])]})
+    assert {:ok, %{placed: 1, crated: 1}} = summary(key)
+    assert %{decor_type: 4, x: 50.0, z: -100.0, scale: 1.0} = BezgelorDb.Repo.get(BezgelorDb.Schema.ResidenceDecor, d1.id)
+    assert_receive {:visitor, :server_housing_residence_decor}, 2_000
+
+    # Move it.
+    Housing.zone_request(state.session_data, {:decor_update, 1, [decor_entry(rid, d1.id, position: {60.0, -700.0, -90.0})]})
+    _ = summary(key)
+    assert %{x: 60.0} = BezgelorDb.Repo.get(BezgelorDb.Schema.ResidenceDecor, d1.id)
+
+    # Out of bounds: refused, the client is told where it really is.
+    flush_packets()
+    Housing.zone_request(state.session_data, {:decor_update, 1, [decor_entry(rid, d1.id, position: {9000.0, -700.0, 0.0})]})
+    _ = summary(key)
+    assert_receive {:"$gen_cast", {:send_packet, :server_housing_result, _}}, 2_000
+    assert_receive {:"$gen_cast", {:send_packet, :server_housing_residence_decor, _}}, 2_000
+    assert %{x: 60.0} = BezgelorDb.Repo.get(BezgelorDb.Schema.ResidenceDecor, d1.id)
+
+    # Buying (Create into the crate): refused without the credits, then paid.
+    flush_packets()
+    Housing.zone_request(state.session_data, {:decor_update, 0, [decor_entry(rid, 0, decor_type: 0)]})
+    _ = summary(key)
+    assert_receive {:"$gen_cast", {:send_packet, :server_housing_result, _}}, 2_000
+    assert {:ok, %{crated: 1}} = summary(key)
+
+    {:ok, _} = BezgelorDb.Inventory.modify_currency(owner.id, :gold, 30_000)
+    Housing.zone_request(state.session_data, {:decor_update, 0, [decor_entry(rid, 0, decor_type: 0)]})
+    assert {:ok, %{crated: 2}} = summary(key)
+    assert BezgelorDb.Inventory.money(owner.id)[1] == 7_500
+    assert_receive {:"$gen_cast", {:send_packet, :server_combat_reward, _}}, 2_000
+
+    # Destroy the crated one; crate all.
+    Housing.zone_request(state.session_data, {:decor_update, 2, [decor_entry(rid, d2.id, decor_type: 0)]})
+    assert {:ok, %{crated: 1, placed: 1}} = summary(key)
+    Housing.zone_request(state.session_data, {:crate_all, {1, rid}})
+    assert {:ok, %{crated: 2, placed: 0}} = summary(key)
+
+    # Remodel (roof, door; their HousingDecorInfo costs, 25007 + 50 credits):
+    # refused short of the credits, then paid; everyone in the residence is told.
+    flush_packets()
+    remodel = {:remodel, %{residence: {1, rid}, wallpaper: 0, roof: 13, entryway: 0, door: 26, sky: 0, music: 0, ground: 0, operation: 1}}
+    Housing.zone_request(state.session_data, remodel)
+    _ = summary(key)
+    assert_receive {:"$gen_cast", {:send_packet, :server_housing_result, _}}, 2_000
+    assert %{roof_decor_info_id: 0} = Db.get(rid)
+
+    {:ok, _} = BezgelorDb.Inventory.modify_currency(owner.id, :gold, 30_000)
+    Housing.zone_request(state.session_data, remodel)
+    _ = summary(key)
+    assert %{roof_decor_info_id: 13, door_decor_info_id: 26} = Db.get(rid)
+    assert BezgelorDb.Inventory.money(owner.id)[1] == 37_500 - 25_057
+    assert_receive {:visitor, :server_housing_residences}, 2_000
+
+    # Rename (through the zone).
+    assert [] = Housing.rename(state.session_data, {1, rid}, "Sky Hut")
+    assert %{name: "Sky Hut"} = Db.get(rid)
+    assert [%P.ServerHousingResult{result: 47}] = Housing.rename(state.session_data, {1, rid}, "x")
+
+    # Privacy: neighbours only. The visitor isn't a neighbour: sent out.
+    assert [] = Housing.set_privacy(state.session_data, 1)
+    assert_receive {:visitor, :run}, 2_000
+    assert %{privacy_level: 1} = Db.get(rid)
+
+    # A stranger can't visit; a neighbour can.
+    stranger_state = %{state | session_data: %{character: stranger, character_id: stranger.id}}
+
+    assert {[%P.ServerHousingResult{result: 26}], _} =
+             Housing.visit(stranger_state, %{player_name: owner.name, target: {0, 0}})
+
+    :ok = Db.link(rid, owner.id, elem(Housing.ensure_residence(visitor), 1).id, visitor.id)
+    assert Housing.may_visit?(Db.get(rid), visitor.id)
+    refute Housing.may_visit?(Db.get(rid), stranger.id)
+
+    # Back to public: the random list offers it to the stranger, by its owner's identity.
+    assert [] = Housing.set_privacy(state.session_data, 0)
+    [list] = Housing.random_list(stranger_state.session_data)
+    assert Enum.any?(list.residences, &(&1.id == owner.id and &1.name == "Sky Hut"))
+  end
+
+  test "relog inside the residence: back in it; recall to house; take me home", %{owner: owner, state: state} do
+    {_, state} = log_in(state, owner)
+    {_, state} = Commands.run(["home"], state)
+    state = enter_world(state)
+    key = state.session_data.zone_key
+
+    state = Connection.leave_world(state)
+    _ = Manager.call(:list)
+
+    {packets, state} = log_in(state, owner)
+    assert world_of(packets) == @house
+    assert List.keyfind(packets, :server_housing_plots, 0)
+    assert state.session_data.zone_key == key
+
+    # Leave, then Recall - House's destination is the residence's entrance.
+    {_, state} = Commands.run(["leave"], state)
+    state = enter_world(state)
+    assert state.session_data.zone_key == {@open, 1}
+    assert {:ok, %{world_id: @house, instance: %{owner: {:residence, _}}}} = BezgelorWorld.Recall.house_destination(owner.id)
+
+    # Take me home works from anywhere.
+    {packets, state} = Housing.take_me_home(state)
+    assert world_of(packets) == @house
+    state = enter_world(state)
+    assert state.session_data.zone_key == key
+  end
+
+  test "below level 14 there's no residence until one is made", %{state: state} do
+    {:ok, account} = Accounts.create_account("young#{System.unique_integer([:positive])}@test.com", "password123")
+    realm = List.first(Realms.list_realms())
+
+    {:ok, young} =
+      Characters.create_character(account.id, %{
+        realm_id: realm.id,
+        name: "Young#{System.unique_integer([:positive])}",
+        sex: 0,
+        race: 1,
+        class: 1,
+        faction_id: 166,
+        level: 3,
+        world_id: @open,
+        world_zone_id: 0
+      })
+
+    {packets, state} = log_in(%{state | session_data: %{account_id: account.id}}, young)
+    assert {:server_housing_basics, <<0::little-64, _::binary>>} = List.keyfind(packets, :server_housing_basics, 0)
+    assert Housing.residence_of(young.id) == nil
+    assert {:error, :no_residence} = BezgelorWorld.Recall.house_destination(young.id)
+
+    # !house makes one.
+    {packets, _state} = Commands.run(["home"], state)
+    assert world_of(packets) == @house
+    assert Housing.residence_of(young.id)
+    wait_until(fn -> Instances.list() != [] end)
+  end
+end

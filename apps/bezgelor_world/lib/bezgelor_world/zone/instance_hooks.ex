@@ -51,7 +51,7 @@ defmodule BezgelorWorld.Zone.InstanceHooks do
         exclude = defeated_creatures(doc, instance)
 
         opts =
-          if doc && not Data.world_spawns?(doc) and Data.spawns(doc, :normal) != [] do
+          if doc != nil and not Data.world_spawns?(doc) and Data.spawns(doc, :normal) != [] do
             [spawns: spawn_defs(doc, Rules.difficulty_name(instance[:difficulty] || 0)), exclude: exclude]
           else
             [exclude: exclude]
