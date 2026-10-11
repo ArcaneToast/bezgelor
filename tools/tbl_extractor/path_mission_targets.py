@@ -1,0 +1,181 @@
+#!/usr/bin/env python3
+"""
+Derive the server-side data the client tables don't hold for path missions
+(writes apps/bezgelor_data/priv/data/path_mission_targets.json).
+
+Usage: python tools/tbl_extractor/path_mission_targets.py $XDG_DATA_HOME/bezgelor/client-data/DB
+
+The client knows a mission's table row (PathMission objectId -> PathSoldierEvent,
+PathScientistCreatureInfo, ...) but not which creatures take part: in live that
+came from server scripts and spawn data. What this derives, and from what:
+
+* holdouts (PathMission type 0): the beacon is the Creature2 whose
+  pathMissionIdSoldier is the mission (reference: a client column); the
+  attackers, bosses and defend units are the Creature2 rows whose designer
+  description is tagged "M<mission id>" (derived: e.g. "Northern Wilds Holdout -
+  M33 - Bruiser"); the number of waves is the event's PathSoldierEventWave rows
+  (reference); the wave composition (3 + wave index creatures, rising
+  difficulty, the boss in the last wave) is a guess.
+* scan targets (Scan 2, ScanChecklist 14, FieldStudy 20, SpecimenSurvey 23):
+  creatures tagged "M<mission id>" (derived); when none are tagged, creatures of
+  the episode's world within 600 units of the mission location whose name holds
+  the mission title's first word ("BIOLOGY: Skeech Physiology" -> Skeech)
+  (guess).
+* settler resource nodes: the "<item> - Common Settler Resource" creatures for
+  each resource item, by name (derived).
+* datacube creatures (Creature2.datacubeId) and experimentation creatures
+  (Creature2.pathScientistExperimentationId) (reference).
+"""
+import collections
+import json
+import math
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+from tbl_extractor import TblExtractor  # noqa: E402
+
+DATA = Path(__file__).parent / "../../apps/bezgelor_data/priv/data"
+EVENT_TYPES = ["Holdout", "Defend", "Timed", "TimedDefend", "TowerDefense", "WhackAMole",
+               "WhackAMoleTimed", "StopTheThieves", "StopTheThievesTimed"]
+OBJECT = re.compile(r"drop ?pod|burrow|invisible|invis caster|transport|drilldozer|collision|beam|ship|"
+                    r"artifact|spawner|teleporter|flavor|control panel|amplifier|target -", re.I)
+DEFEND = re.compile(r"defend|protectee|defendant|injured survivor|tester koree|researcher", re.I)
+SCAN_RADIUS = 600.0
+
+
+def tbl(db, name):
+    return TblExtractor(str(Path(db) / f"{name}.tbl")).extract()
+
+
+def main():
+    db = Path(sys.argv[1]).expanduser()
+    texts = json.load(open(DATA / "texts.json"))["texts"]
+    t = lambda i: texts.get(str(i), "")
+    c2 = {r["ID"]: r for r in tbl(db, "Creature2")}
+    name = lambda cid: t(c2[cid]["localizedTextIdName"]) if cid in c2 else ""
+    missions = {m["ID"]: m for m in tbl(db, "PathMission")}
+    episodes = {e["ID"]: e for e in tbl(db, "PathEpisode")}
+    events = {e["ID"]: e for e in tbl(db, "PathSoldierEvent")}
+    waves = collections.defaultdict(list)
+    for w in tbl(db, "PathSoldierEventWave"):
+        waves[w["pathSoldierEventId"]].append(w)
+    locations = {w["ID"]: w for w in json.load(open(DATA / "world_locations.json"))["worldlocation2"]}
+    spawns = collections.defaultdict(list)
+    for zone in json.load(open(DATA / "creature_spawns.json"))["zone_spawns"]:
+        for s in zone["creature_spawns"]:
+            spawns[zone["world_id"]].append((s["creature_id"], s["position"]))
+
+    tagged = collections.defaultdict(list)
+    for cid, row in c2.items():
+        for mid in re.findall(r"\bM(\d{1,4})\b", row["description"] or ""):
+            tagged[int(mid)].append(cid)
+    beacons = collections.defaultdict(list)
+    for cid, row in c2.items():
+        if row.get("pathMissionIdSoldier"):
+            beacons[row["pathMissionIdSoldier"]].append(cid)
+
+    def loc(m):
+        w = locations.get(m["worldLocation2Id00"])
+        if not w:
+            return None
+        return {"id": w["ID"], "world": w["worldId"], "radius": round(w["radius"], 2),
+                "position": [round(w["position0"], 2), round(w["position1"], 2), round(w["position2"], 2)]}
+
+    holdouts, scans = {}, {}
+    for mid, m in sorted(missions.items()):
+        ty = m["pathMissionTypeEnum"]
+        if ty == 0 and m["objectId"] in events:
+            e = events[m["objectId"]]
+            tags = [c for c in tagged[mid] if c not in beacons[mid]]
+            defend = [c for c in tags if DEFEND.search(c2[c]["description"])]
+            objects = [c for c in tags if OBJECT.search(c2[c]["description"]) and c not in defend]
+            attackers = [c for c in tags if c not in defend and c not in objects]
+            boss = [c for c in attackers if re.search(r"boss", c2[c]["description"], re.I)]
+            if not boss:
+                top = max((c2[c]["creature2DifficultyId"] for c in attackers), default=0)
+                if top >= 5:
+                    boss = [max(attackers, key=lambda c: (c2[c]["creature2DifficultyId"], c))]
+            boss = boss[:1]
+            trash = sorted([c for c in attackers if c not in boss],
+                           key=lambda c: (c2[c]["creature2DifficultyId"], c))
+            idx = sorted({w["waveIndex"] for w in waves[e["ID"]]}) or [0, 1, 2]
+            plan = []
+            for k, wi in enumerate(idx):
+                pool = [c for c in trash if c2[c]["creature2DifficultyId"] <= 2 + k] or trash[:1]
+                comp = collections.Counter(pool[j % len(pool)] for j in range(3 + k)) if pool else collections.Counter()
+                last = wi == idx[-1]
+                if boss and last:
+                    comp[boss[0]] += 1
+                plan.append({"wave": wi, "boss": bool(boss and last),
+                             "spawns": [[c, n] for c, n in sorted(comp.items())]})
+            holdouts[mid] = {
+                "event": e["ID"], "type": e["pathSoldierEventType"],
+                "type_name": EVENT_TYPES[e["pathSoldierEventType"]] if e["pathSoldierEventType"] < len(EVENT_TYPES) else "?",
+                "max_time_between_waves": e["maxTimeBetweenWaves"], "max_event_time": e["maxEventTime"],
+                "initial_spawn_time": e["initialSpawnTime"], "location": loc(m),
+                "beacons": beacons[mid], "defend": defend, "objects": objects, "boss": boss,
+                "waves": plan,
+                "basis": {"beacons": "reference", "creatures": "derived", "wave_count": "reference",
+                          "wave_composition": "guess"},
+            }
+        elif ty in (2, 14, 20, 23):
+            ep = episodes.get(m["pathEpisodeId"])
+            l = loc(m)
+            world = ep["worldId"] if ep else None
+            spawned = {cid for cid, _ in spawns.get(world, [])}
+            targets = [c for c in tagged[mid] if c in spawned]
+            basis = "derived"
+            if not targets and ep and l:
+                title = t(m["localizedTextIdName"]).split(":", 1)[-1]
+                summary = t(m["localizedTextIdSummary"])
+                words = re.findall(r"[A-Z][a-z]{3,}", title) + list(reversed(re.findall(r"[A-Z][a-z]{4,}", summary)))
+                for word in words:
+                    stem = word.lower().rstrip("s")
+                    near = {cid for cid, p in spawns[world]
+                            if math.dist(p, l["position"]) <= SCAN_RADIUS and stem in name(cid).lower()
+                            and not c2.get(cid, {}).get("pathMissionIdSoldier")}
+                    if near:
+                        targets = sorted(near)
+                        basis = f"guess (name holds '{word}')"
+                        break
+            scans[mid] = {"type": ty, "object": m["objectId"], "creatures": sorted(set(targets)), "basis": basis,
+                          "location": l}
+
+    resources = {}
+    for cid, row in c2.items():
+        mt = re.match(r"(.+?) - Common Settler Resource", row["description"] or "")
+        if mt:
+            resources[mt.group(1).strip().lower()] = cid
+    items = {i["id"]: i for i in json.load(open(DATA / "items.json"))["items"]}
+    hubs = tbl(db, "PathSettlerHub")
+    resource_nodes = {}
+    for h in hubs:
+        for k in range(3):
+            item = h[f"item2IdResource0{k}"]
+            if not item or item in resource_nodes:
+                continue
+            nm = t(items.get(item, {}).get("name_text_id", 0)).split("{")[0].strip().lower()
+            for key, cid in resources.items():
+                if key.rstrip("s") == nm.rstrip("s"):
+                    resource_nodes[item] = cid
+    datacubes = {cid: r["datacubeId"] for cid, r in c2.items() if r["datacubeId"]}
+    experiments = {cid: r["pathScientistExperimentationId"] for cid, r in c2.items() if r["pathScientistExperimentationId"]}
+
+    out = {
+        "source": "tools/tbl_extractor/path_mission_targets.py (Creature2, PathMission, PathSoldierEvent*, spawns)",
+        "holdouts": {str(k): v for k, v in holdouts.items()},
+        "scans": {str(k): v for k, v in scans.items()},
+        "settler_resource_nodes": {str(k): v for k, v in sorted(resource_nodes.items())},
+        "datacube_creatures": {str(k): v for k, v in sorted(datacubes.items())},
+        "experimentation_creatures": {str(k): v for k, v in sorted(experiments.items())},
+    }
+    path = DATA / "path_mission_targets.json"
+    json.dump(out, open(path, "w"), separators=(",", ":"))
+    print(f"wrote {path}: {len(holdouts)} holdouts, {len(scans)} scan missions, "
+          f"{len(resource_nodes)} resource items, {len(datacubes)} datacube creatures")
+
+
+if __name__ == "__main__":
+    main()

@@ -145,6 +145,7 @@ defmodule BezgelorData.Store do
     :path_settler_infrastructures,
     :path_settler_mayors,
     :path_settler_sheriffs,
+    :datacubes,
     # Challenge data
     :challenges,
     :challenge_tiers,
@@ -2404,6 +2405,7 @@ defmodule BezgelorData.Store do
       fn -> load_client_table(:path_settler_infrastructures, "PathSettlerInfrastructure.json", "pathsettlerinfrastructure") end,
       fn -> load_client_table(:path_settler_mayors, "PathSettlerMayor.json", "pathsettlermayor") end,
       fn -> load_client_table(:path_settler_sheriffs, "PathSettlerSheriff.json", "pathsettlersheriff") end,
+      fn -> load_client_table(:datacubes, "Datacube.json", "datacube") end,
       # Challenge data
       fn -> load_client_table(:challenges, "challenges.json", "challenge") end,
       fn -> load_client_table(:challenge_tiers, "challenge_tiers.json", "challengetier") end,

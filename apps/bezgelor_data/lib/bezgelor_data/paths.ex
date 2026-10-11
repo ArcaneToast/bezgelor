@@ -301,6 +301,100 @@ defmodule BezgelorData.Paths do
   def improvement_groups_for_depot(creature_id),
     do: Map.get(grouped(:improvement_group, :creature2IdDepot), creature_id, [])
 
+  # ---------------------------------------------------------------------------
+  # Derived mission targets (priv/data/path_mission_targets.json, written by
+  # tools/tbl_extractor/path_mission_targets.py; each entry says its basis)
+
+  @doc """
+  The holdout plan of a Soldier holdout mission: `%{event, type, location,
+  beacons, defend, objects, boss, waves: [%{wave, boss, spawns: [{creature, n}]}],
+  max_time_between_waves, max_event_time, initial_spawn_time}`, or nil.
+  """
+  @spec holdout(non_neg_integer()) :: map() | nil
+  def holdout(mission_id), do: get_in(targets(), [:holdouts, mission_id])
+
+  @doc "The holdout mission whose beacon is this creature, or nil."
+  @spec holdout_for_beacon(non_neg_integer()) :: non_neg_integer() | nil
+  def holdout_for_beacon(creature_id), do: Map.get(targets().beacons, creature_id)
+
+  @doc "Creature2 ids a scan-type mission (Scan, ScanChecklist, FieldStudy, SpecimenSurvey) counts."
+  @spec scan_targets(non_neg_integer()) :: [non_neg_integer()]
+  def scan_targets(mission_id), do: get_in(targets(), [:scans, mission_id, :creatures]) || []
+
+  @doc "The settler resource node creature of a resource item, or nil."
+  @spec resource_node(non_neg_integer()) :: non_neg_integer() | nil
+  def resource_node(item_id), do: Map.get(targets().resource_nodes, item_id)
+
+  @doc "The resource item a settler resource node creature gives, or nil."
+  @spec resource_item(non_neg_integer()) :: non_neg_integer() | nil
+  def resource_item(creature_id), do: Map.get(targets().resource_items, creature_id)
+
+  @doc "The Datacube id a creature holds (Creature2.datacubeId), or nil."
+  @spec datacube_for_creature(non_neg_integer()) :: non_neg_integer() | nil
+  def datacube_for_creature(creature_id), do: Map.get(targets().datacubes, creature_id)
+
+  @doc "The PathScientistExperimentation id of a creature, or nil."
+  @spec experimentation_for_creature(non_neg_integer()) :: non_neg_integer() | nil
+  def experimentation_for_creature(creature_id), do: Map.get(targets().experiments, creature_id)
+
+  defp targets do
+    cached(:targets, fn ->
+      path = Application.app_dir(:bezgelor_data, "priv/data/path_mission_targets.json")
+
+      with {:ok, json} <- File.read(path),
+           {:ok, data} <- Jason.decode(json) do
+        holdouts = Map.new(data["holdouts"], fn {k, v} -> {String.to_integer(k), holdout_entry(v)} end)
+        nodes = int_map(data["settler_resource_nodes"])
+
+        %{
+          holdouts: holdouts,
+          beacons: for({mid, h} <- holdouts, b <- h.beacons, into: %{}, do: {b, mid}),
+          scans:
+            Map.new(data["scans"], fn {k, v} ->
+              {String.to_integer(k), %{type: v["type"], object: v["object"], creatures: v["creatures"], basis: v["basis"]}}
+            end),
+          resource_nodes: nodes,
+          resource_items: Map.new(nodes, fn {item, creature} -> {creature, item} end),
+          datacubes: int_map(data["datacube_creatures"]),
+          experiments: int_map(data["experimentation_creatures"])
+        }
+      else
+        _ -> %{holdouts: %{}, beacons: %{}, scans: %{}, resource_nodes: %{}, resource_items: %{}, datacubes: %{}, experiments: %{}}
+      end
+    end)
+  end
+
+  defp int_map(map), do: Map.new(map || %{}, fn {k, v} -> {String.to_integer(k), v} end)
+
+  defp holdout_entry(v) do
+    location =
+      case v["location"] do
+        %{"world" => world, "position" => [x, y, z], "radius" => r, "id" => id} ->
+          %{id: id, world: world, position: {x / 1, y / 1, z / 1}, radius: r / 1}
+
+        _ ->
+          nil
+      end
+
+    %{
+      event: v["event"],
+      type: v["type"],
+      type_name: v["type_name"],
+      max_time_between_waves: v["max_time_between_waves"],
+      max_event_time: v["max_event_time"],
+      initial_spawn_time: v["initial_spawn_time"],
+      location: location,
+      beacons: v["beacons"],
+      defend: v["defend"],
+      objects: v["objects"],
+      boss: v["boss"],
+      waves:
+        Enum.map(v["waves"], fn w ->
+          %{wave: w["wave"], boss: w["boss"], spawns: Enum.map(w["spawns"], fn [c, n] -> {c, n} end)}
+        end)
+    }
+  end
+
   defp grouped(kind, field) do
     cached({:grouped, kind, field}, fn ->
       kind |> rows() |> Enum.group_by(&Map.get(&1, field))

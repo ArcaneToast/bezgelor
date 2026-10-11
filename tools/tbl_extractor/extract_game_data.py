@@ -653,6 +653,12 @@ TABLE_CONFIG = {
         'key': 'pathsettlersheriff',
         'transform': lambda records: records
     },
+    # Datacubes (Scientist DatacubeDiscovery missions: a datacube's zone).
+    'Datacube.tbl': {
+        'output': 'Datacube.json',
+        'key': 'datacube',
+        'transform': lambda records: [select_fields(r, ['ID', 'datacubeTypeEnum', 'localizedTextIdTitle', 'worldZoneId', 'datacubeFactionEnum', 'worldLocation2Id']) for r in records]
+    },
     # Communicator calls that offer quests (NexusForever CommunicatorMessage):
     # the server accepts a quest without a giver when one of these delivers it.
     'CommunicatorMessages.tbl': {
