@@ -184,7 +184,7 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
     TestClient.close(client)
   end
 
-  test "accept Reporting for Duty, kill a yeti for it, over the wire", ctx do
+  test "accept Reporting for Duty, kill a yeti for it (credit, experience, loot), over the wire", ctx do
     client = ctx |> log_in() |> enter_world(ctx.character)
     {client, _} = TestClient.collect(client, 500)
     client = TestClient.clear(client)
@@ -212,6 +212,10 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
     {:ok, :killed, _} = BezgelorWorld.CreatureManager.damage_creature(426, yeti.entity.guid, player, 1_000_000)
     {client, _} = TestClient.expect(client, :server_quest_objective_update)
     {client, _} = TestClient.expect(client, :server_experience_gained)
+
+    # And its loot: credits (loot channel, then the new total).
+    {client, _} = TestClient.expect(client, :server_channel_update_loot)
+    {client, _} = TestClient.expect(client, :server_combat_reward)
     TestClient.close(client)
   end
 

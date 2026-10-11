@@ -42,6 +42,8 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorProtocol.{AbilityPackets, Connection, PacketWriter}
 
   alias BezgelorProtocol.Packets.World.{
+    ServerChannelUpdateLoot,
+    ServerCombatReward,
     ServerEntityCreate,
     ServerEntityDeathState,
     ServerEntityDestroy,
@@ -55,7 +57,7 @@ defmodule BezgelorWorld.Zone.Instance do
     ServerUnitEnteredCombat
   }
 
-  alias BezgelorWorld.{HarvestNodeManager, KillExperience, WorldManager}
+  alias BezgelorWorld.{HarvestNodeManager, KillExperience, KillLoot, WorldManager}
   alias BezgelorWorld.Zone.PlayerQuests
   alias BezgelorWorld.Spell.{Caster, DefaultAttack, PlayerProperties, Unit, Vital}
   alias BezgelorWorld.Zone.Creatures
@@ -1268,8 +1270,11 @@ defmodule BezgelorWorld.Zone.Instance do
   # Kill rewards for every player on the creature's threat list, and the
   # killer: quest kill credit (NexusForever UnitEntity.RewardKiller) and
   # experience (BezgelorWorld.KillExperience; a TODO in NexusForever).
-  defp credit_kill(state, guids, %Entity{creature_id: creature_id} = creature)
+  defp credit_kill(state, [killer | _] = guids, %Entity{creature_id: creature_id} = creature)
        when is_integer(creature_id) do
+    if Map.has_key?(state.player_info, killer),
+      do: give_loot(state, killer, KillLoot.roll(creature_id, creature.level || 1))
+
     guids
     |> Enum.uniq()
     |> Enum.filter(&Map.has_key?(state.player_info, &1))
@@ -1284,6 +1289,43 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   defp credit_kill(state, _guids, _creature), do: state
+
+  # The killer's loot (BezgelorWorld.KillLoot), straight into its purse and bag:
+  # ServerChannelUpdateLoot + ServerCombatReward for credits (NexusForever
+  # CurrencyManager with isLoot), ServerItemAdd (reason Loot) for items.
+  defp give_loot(state, guid, %{credits: credits, items: items}) do
+    character_id = state.player_info |> Map.get(guid, %{}) |> Map.get(:character, %{}) |> Map.get(:id)
+
+    if is_integer(character_id) do
+      if credits > 0 do
+        case BezgelorDb.Inventory.modify_currency(character_id, :gold, credits) do
+          {:ok, currency} ->
+            send_packet_to_player(state, guid, %ServerChannelUpdateLoot{currency_id: 1, amount: credits})
+            send_packet_to_player(state, guid, ServerCombatReward.currency(1, currency.gold))
+
+          error ->
+            Logger.debug("Loot credits for #{guid} not added: #{inspect(error)}")
+        end
+      end
+
+      Enum.each(items, fn {item_id, count} ->
+        model = BezgelorWorld.Inventory.load(character_id)
+
+        with {:ok, model} <- BezgelorWorld.Inventory.create(model, item_id, count, :loot),
+             {:ok, packets} <- BezgelorWorld.Inventory.commit(model) do
+          Enum.each(packets, &send_packet_to_player(state, guid, &1))
+        else
+          error -> Logger.debug("Loot item #{item_id} for #{guid} not added: #{inspect(error)}")
+        end
+      end)
+    end
+
+    :ok
+  rescue
+    error ->
+      Logger.warning("Loot for #{guid} failed: #{Exception.message(error)}")
+      :ok
+  end
 
   # Property 7 (BaseHealth).
   defp player_max_health(properties, entity) do
