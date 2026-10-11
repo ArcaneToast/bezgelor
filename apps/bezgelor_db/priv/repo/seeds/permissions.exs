@@ -86,6 +86,11 @@ permissions = [
   %{key: "server.view_metrics", category: "server", description: "View live metrics, alerts, health and LiveDashboard"},
   %{key: "server.set_log_levels", category: "server", description: "Change log levels per subsystem while the server runs"},
 
+  # Game event stream (F12, docs/research/2026-10-11-event-stream.md)
+  %{key: "stream.view", category: "stream", description: "Explore the event stream, player timelines, dashboards and abuse alerts"},
+  %{key: "stream.export", category: "stream", description: "Export event stream rows as CSV (audited)"},
+  %{key: "stream.debug", category: "stream", description: "Switch debug recording on or off for a character or everyone (audited)"},
+
   # Chat moderation (docs/research/2026-10-11-social.md)
   %{key: "chat.view_logs", category: "chat", description: "Search the chat log (whispers included); searches are audited"},
   %{key: "chat.mute", category: "chat", description: "Silence and unsilence characters, close custom chat channels"},

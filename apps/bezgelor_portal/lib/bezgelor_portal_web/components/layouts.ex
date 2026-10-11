@@ -145,6 +145,7 @@ defmodule BezgelorPortalWeb.Layouts do
               >
                 <li><a href="/dashboard">Dashboard</a></li>
                 <li><a href="/characters">Characters</a></li>
+                <li><a href="/activity">My Activity</a></li>
                 <li :if={@has_admin_access}><a href="/admin">Admin Panel</a></li>
                 <hr class="my-1 border-base-300" />
                 <li><a href="/settings">Account Settings</a></li>
@@ -245,7 +246,10 @@ defmodule BezgelorPortalWeb.Layouts do
             %{href: "/admin/analytics", label: "Analytics", permission: "server.view_logs"},
             %{href: "/admin/metrics", label: "Metrics", permission: "server.view_metrics"},
             %{href: "/admin/logging", label: "Log Levels", permission: "server.view_metrics"},
-            %{href: "/admin/dashboard", label: "LiveDashboard", permission: "server.view_metrics"}
+            %{href: "/admin/dashboard", label: "LiveDashboard", permission: "server.view_metrics"},
+            %{href: "/admin/event-stream", label: "Event Stream", permission: "stream.view"},
+            %{href: "/admin/insights", label: "Insights", permission: "stream.view"},
+            %{href: "/admin/abuse", label: "Abuse", permission: "stream.view"}
           ]}
         />
 
