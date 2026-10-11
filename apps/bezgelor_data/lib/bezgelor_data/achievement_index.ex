@@ -1,179 +1,150 @@
 defmodule BezgelorData.AchievementIndex do
   @moduledoc """
-  Builds and queries event-indexed achievement lookups.
+  Achievements indexed by what advances them, so an event finds its
+  achievements without scanning all 4,943 (`persistent_term`: read-mostly,
+  built once when the game data loads).
 
-  Index structure:
-  - `{:kill, creature_id}` => [achievement_defs]
-  - `{:kill, :any}` => [counter achievements]
-  - `{:quest_complete, quest_id}` => [achievement_defs]
-  - etc.
+  Only player achievements (not `AchievementFlags.Guild`) whose type is
+  implemented (`BezgelorData.AchievementTypes`) are indexed. An index entry is
 
-  This provides O(1) lookup for achievements that match a specific event,
-  instead of scanning all 4,943 achievements on every event.
+      %{def: definition, row: checklist_row | nil}
+
+  where `definition` is
+
+      %{id, type_id, kind, style, alt, object_id, object_id_alt, value, points,
+        title_id, prerequisite_ids, checklist: [row]}
+
+  and a checklist `row` is `%{bit, object_id, object_id_alt, prerequisite_ids}`.
+  Keys are `{kind, object_id}`, or `{kind, :any}` for counters that match
+  every event of their kind. Checklist rows with no object id (script-driven)
+  are not indexed; the achievement can then never complete, as in NexusForever.
   """
 
   require Logger
 
   alias BezgelorData.{AchievementTypes, Store}
 
-  @table :bezgelor_achievement_index
+  @key {__MODULE__, :index}
+  @defs_key {__MODULE__, :defs}
 
-  @doc """
-  Build index from loaded achievements. Called at startup.
+  @type definition :: map()
+  @type entry :: %{def: definition(), row: map() | nil}
 
-  Creates an ETS bag table that maps `{event_type, target}` to achievement
-  definition maps for fast lookup.
-  """
+  @doc "Build the index from the loaded achievement tables."
   @spec build_index() :: :ok
   def build_index do
-    # Create ETS table if not exists
-    if :ets.whereis(@table) == :undefined do
-      :ets.new(@table, [:bag, :public, :named_table, read_concurrency: true])
-    end
-
-    # Clear existing entries
-    :ets.delete_all_objects(@table)
-
-    # Pre-build set of achievement IDs that have checklists (avoids N*M scan)
-    checklist_achievement_ids =
+    checklists =
       Store.list(:achievement_checklists)
-      |> Enum.map(fn c -> c.achievementId end)
-      |> MapSet.new()
+      |> Enum.group_by(& &1.achievementId)
 
-    # Index all achievements
-    achievements = Store.list(:achievements)
+    defs =
+      for a <- Store.list(:achievements),
+          band(a.flags, AchievementTypes.guild_flag()) == 0,
+          type = AchievementTypes.info(a.achievementTypeId),
+          do: definition(a, type, Map.get(checklists, a.id, []))
 
-    indexed_count =
-      achievements
-      |> Enum.map(&index_achievement(&1, checklist_achievement_ids))
-      |> Enum.count(& &1)
+    index =
+      Enum.reduce(defs, %{}, fn definition, acc ->
+        definition
+        |> entries()
+        |> Enum.reduce(acc, fn {key, entry}, acc ->
+          Map.update(acc, key, [entry], &[entry | &1])
+        end)
+      end)
+      |> Map.new(fn {key, entries} -> {key, Enum.reverse(entries)} end)
 
-    Logger.debug("Achievement index built: #{indexed_count} achievements indexed")
-
+    :persistent_term.put(@key, index)
+    :persistent_term.put(@defs_key, Map.new(defs, &{&1.id, &1}))
+    Logger.debug("[Achievements] indexed #{length(defs)} achievements under #{map_size(index)} keys")
     :ok
   end
 
   @doc """
-  Lookup achievements matching an event.
-
-  Returns a list of achievement definition maps that could be triggered
-  by the given event type and target.
-
-  ## Examples
-
-      iex> AchievementIndex.lookup(:kill, 2790)
-      [%{id: 123, type: :kill, ...}, ...]
-
-      iex> AchievementIndex.lookup(:quest_complete, 14069)
-      [%{id: 456, type: :quest_complete, ...}]
-
+  Entries that an event of `kind` about `object_id` can advance: those indexed
+  under the exact object plus the counters that match any object.
   """
-  @spec lookup(atom(), term()) :: [map()]
-  def lookup(event_type, target) do
-    # Get specific target matches
-    specific =
-      :ets.lookup(@table, {event_type, target})
-      |> Enum.map(fn {_key, def} -> def end)
-
-    # Get "any" target matches (for counter achievements)
-    any =
-      :ets.lookup(@table, {event_type, :any})
-      |> Enum.map(fn {_key, def} -> def end)
-
-    specific ++ any
+  @spec lookup(atom(), non_neg_integer()) :: [entry()]
+  def lookup(kind, object_id) do
+    index = index()
+    Map.get(index, {kind, object_id}, []) ++ Map.get(index, {kind, :any}, [])
   end
 
-  @doc """
-  Lookup achievements by zone.
+  @doc "The definition of an indexed (implemented, player) achievement."
+  @spec definition(non_neg_integer()) :: definition() | nil
+  def definition(achievement_id), do: Map.get(defs(), achievement_id)
 
-  Returns achievements that are zone-specific regardless of event type.
-  """
-  @spec lookup_by_zone(non_neg_integer()) :: [map()]
-  def lookup_by_zone(zone_id) do
-    :ets.lookup(@table, {:zone, zone_id})
-    |> Enum.map(fn {_key, def} -> def end)
-  end
-
-  @doc """
-  Get the count of indexed achievements.
-  """
+  @doc "Number of indexed achievements."
   @spec count() :: non_neg_integer()
-  def count do
-    :ets.info(@table, :size)
+  def count, do: map_size(defs())
+
+  @doc "All indexed definitions."
+  @spec all() :: [definition()]
+  def all, do: Map.values(defs())
+
+  @doc "Definition of any player achievement row, whether or not its type is implemented (admin grants)."
+  @spec definition_for_row(map()) :: definition()
+  def definition_for_row(a) do
+    type = AchievementTypes.info(a.achievementTypeId) || %{kind: nil, style: nil, zero: :skip, alt: :equal}
+    definition(a, type, checklist_rows(a.id))
   end
 
-  @doc """
-  Get all unique event types in the index.
-  """
-  @spec event_types() :: [atom()]
-  def event_types do
-    :ets.tab2list(@table)
-    |> Enum.map(fn {{event_type, _target}, _def} -> event_type end)
-    |> Enum.uniq()
+  defp index, do: :persistent_term.get(@key, %{})
+  defp defs, do: :persistent_term.get(@defs_key, %{})
+
+  defp checklist_rows(achievement_id) do
+    Store.list(:achievement_checklists) |> Enum.filter(&(&1.achievementId == achievement_id))
   end
 
-  # Index a single achievement into the ETS table
-  # Returns true if indexed, false if skipped (unknown type)
-  defp index_achievement(achievement, checklist_set) do
-    type_id = Map.get(achievement, :achievementTypeId)
-    event_type = AchievementTypes.event_type(type_id)
-
-    if event_type do
-      def_map = build_def_map(achievement, event_type, type_id, checklist_set)
-
-      if AchievementTypes.uses_object_id?(type_id) and get_object_id(achievement) > 0 do
-        # Index by specific object
-        :ets.insert(@table, {{event_type, get_object_id(achievement)}, def_map})
-      else
-        # Index as "any" for counter achievements
-        :ets.insert(@table, {{event_type, :any}, def_map})
-      end
-
-      # Also index by zone if present (for zone-specific achievements)
-      zone_id = get_zone_id(achievement)
-
-      if zone_id > 0 do
-        :ets.insert(@table, {{:zone, zone_id}, def_map})
-      end
-
-      true
-    else
-      false
-    end
-  end
-
-  defp build_def_map(achievement, event_type, type_id, checklist_set) do
-    achievement_id = Map.get(achievement, :id) || Map.get(achievement, :ID)
-
+  defp definition(a, type, checklist) do
     %{
-      id: achievement_id,
-      type: event_type,
-      type_id: type_id,
-      object_id: get_object_id(achievement),
-      target: get_value(achievement),
-      zone_id: get_zone_id(achievement),
-      title_id: Map.get(achievement, :characterTitleId, 0),
-      points: AchievementTypes.points_for_enum(Map.get(achievement, :achievementPointEnum, 0)),
-      has_checklist: MapSet.member?(checklist_set, achievement_id)
+      id: a.id,
+      type_id: a.achievementTypeId,
+      kind: type.kind,
+      style: if(checklist != [] and type.style != :reach, do: :checklist, else: type.style),
+      alt: type.alt,
+      zero: type.zero,
+      object_id: a.objectId,
+      object_id_alt: a.objectIdAlt,
+      value: a.value,
+      points: AchievementTypes.points_for_enum(a.achievementPointEnum),
+      title_id: a.characterTitleId,
+      flags: a.flags,
+      prerequisite_ids: prerequisites([a.prerequisiteId, a.prerequisiteIdServer]),
+      checklist:
+        checklist
+        |> Enum.map(fn c ->
+          %{
+            bit: c.bit,
+            object_id: c.objectId,
+            object_id_alt: c.objectIdAlt,
+            prerequisite_ids: prerequisites([c.prerequisiteId, c.prerequisiteIdAlt])
+          }
+        end)
+        |> Enum.sort_by(& &1.bit)
     }
   end
 
-  # Helper to get object ID with fallback for different key formats
-  defp get_object_id(achievement) do
-    Map.get(achievement, :objectId) ||
-      Map.get(achievement, :objectId00) ||
-      0
+  defp prerequisites(ids), do: ids |> Enum.reject(&(&1 in [0, nil])) |> Enum.uniq()
+
+  # {key, entry} pairs for one definition
+  defp entries(%{style: :checklist, kind: kind, checklist: rows} = definition) do
+    for row <- rows, row.object_id != 0 or row.object_id_alt != 0 do
+      key = if row.object_id == 0, do: {kind, :any}, else: {kind, row.object_id}
+      {key, %{def: definition, row: row}}
+    end
   end
 
-  # Helper to get value/target with fallback
-  defp get_value(achievement) do
-    Map.get(achievement, :value) ||
-      Map.get(achievement, :objectIdCount) ||
-      1
+  defp entries(%{kind: kind, zero: zero, object_id: object_id} = definition) do
+    key =
+      cond do
+        object_id != 0 -> {kind, object_id}
+        zero == :any -> {kind, :any}
+        zero == :exact -> {kind, 0}
+        true -> nil
+      end
+
+    if key, do: [{key, %{def: definition, row: nil}}], else: []
   end
 
-  # Helper to get zone ID with fallback
-  defp get_zone_id(achievement) do
-    Map.get(achievement, :worldZoneId, 0)
-  end
+  defp band(a, b), do: Bitwise.band(a, b)
 end

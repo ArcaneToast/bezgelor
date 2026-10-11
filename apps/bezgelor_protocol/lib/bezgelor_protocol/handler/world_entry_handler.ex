@@ -20,8 +20,8 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
             [
               BezgelorWorld.Zone.PlayerQuests,
               BezgelorWorld.Quest.QuestLog,
-              BezgelorWorld.Handler.AchievementHandler,
               BezgelorWorld.Mail.Service,
+              BezgelorWorld.Progress,
               BezgelorWorld.Cinematic.CinematicManager,
               BezgelorWorld.TriggerManager,
               BezgelorWorld.CreatureManager,
@@ -41,7 +41,7 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
 
   alias BezgelorProtocol.PacketWriter
   alias BezgelorCore.Entity
-  alias BezgelorWorld.Handler.AchievementHandler
+  alias BezgelorWorld.Progress
   alias BezgelorWorld.TriggerManager
   alias BezgelorWorld.Cinematic.CinematicManager
   alias BezgelorWorld.WorldManager
@@ -114,24 +114,20 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
     # Note: Inventory is sent via ServerPlayerCreate in CharacterSelectHandler during loading.
     # ServerItemAdd packets are only for runtime item additions, not initial load.
 
-    # Start achievement handler for this character
     account_id = state.session_data[:account_id]
 
-    # Connection PID is self() since handlers run in the Connection GenServer
-    connection_pid = self()
-
-    # One achievement handler per connection: world entry happens again after
-    # every teleport (NexusForever re-sends AchievementManager's initial packets).
-    achievement_handler = achievement_handler(state, connection_pid, character, account_id)
-
-    # Send achievement list to client
-    AchievementHandler.send_achievement_list(connection_pid, character.id)
+    # The player's progression tracker (achievements, titles, reputation): one
+    # per character, kept across teleports (world entry happens again after
+    # each; NexusForever re-sends AchievementManager's initial packets), and
+    # stopped when the player leaves the world. Handlers run in the Connection
+    # process, so the client is `self()`.
+    Progress.start_tracker(self(), character)
+    Progress.send_initial(character.id)
 
     # Update session state
     state = put_in(state.session_data[:entity_guid], guid)
     state = put_in(state.session_data[:entity], entity)
     state = put_in(state.session_data[:in_world], true)
-    state = put_in(state.session_data[:achievement_handler], achievement_handler)
 
     # Load trigger volumes for the zone
     spawn_location = state.session_data[:spawn_location]
@@ -161,9 +157,10 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
     WorldManager.set_entity_guid(account_id, guid)
     # Use world_id (not zone_id) since Zone.Instance is keyed by world_id
     WorldManager.update_session_zone(account_id, world_id, instance_id)
+    Progress.attach_zone(character.id, {world_id, instance_id}, guid)
 
     # The inbox, to a fresh connection only (a teleport's re-entry sends nothing).
-    BezgelorWorld.Mail.Service.login(character.id, connection_pid)
+    BezgelorWorld.Mail.Service.login(character.id, self())
 
     # The zone instance owns the player's world state from here on. It also
     # introduces this player and the players already there to each other.
@@ -243,21 +240,6 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
       data = PacketWriter.to_binary(writer)
       {opcode, data}
     end)
-  end
-
-  defp achievement_handler(state, connection_pid, character, account_id) do
-    case state.session_data[:achievement_handler] do
-      pid when is_pid(pid) ->
-        if Process.alive?(pid), do: pid, else: start_achievement_handler(connection_pid, character, account_id)
-
-      _ ->
-        start_achievement_handler(connection_pid, character, account_id)
-    end
-  end
-
-  defp start_achievement_handler(connection_pid, character, account_id) do
-    {:ok, pid} = AchievementHandler.start_link(connection_pid, character.id, account_id: account_id)
-    pid
   end
 
   # Still registered in another zone instance (ClientEnteredWorld without a

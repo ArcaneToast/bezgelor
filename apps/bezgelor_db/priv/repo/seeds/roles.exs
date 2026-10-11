@@ -59,6 +59,7 @@ roles_config = [
       "characters.restore",
       "characters.view_mail",
       "characters.view_trades",
+      "characters.modify_reputation",
       # Collections
       "collections.grant_achievements",
       "collections.grant_titles",

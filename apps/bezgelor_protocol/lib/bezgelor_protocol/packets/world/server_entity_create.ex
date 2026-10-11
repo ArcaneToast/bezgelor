@@ -641,7 +641,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       sex: character.sex || 0,
       group_id: 0,
       bones: bones,
-      title: 0,
+      title: Map.get(character, :title) || 0,
       create_flags: 0,
       stats: stats,
       properties: properties,

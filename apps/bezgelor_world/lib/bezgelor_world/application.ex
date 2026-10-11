@@ -43,7 +43,11 @@ defmodule BezgelorWorld.Application do
       # Groups (parties) across zone instances (NexusForever GroupServer)
       BezgelorWorld.Group.Manager,
       # Mail across characters and zones: pushes, timed delivery, expiry, send rate limit
-      BezgelorWorld.Mail.Service
+      BezgelorWorld.Mail.Service,
+      # Per-player progression (achievements, titles, reputation): trackers are
+      # found by character id and supervised apart from connections and zones
+      {Registry, keys: :unique, name: BezgelorWorld.Progress.Registry},
+      {DynamicSupervisor, strategy: :one_for_one, name: BezgelorWorld.Progress.Supervisor}
     ]
 
     server_children =

@@ -12,6 +12,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
   - Item grant (offline characters, into their bags)
   - Currency grant
   - Duels: record, recent duels, the "ignore duel requests" setting
+  - Achievements, titles and reputation (`CharacterProgressComponent`)
   """
   use BezgelorPortalWeb, :live_view
 
@@ -185,7 +186,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
       <!-- Tabs -->
       <div role="tablist" class="tabs tabs-boxed bg-base-100 p-1 w-fit">
         <button
-          :for={tab <- [:overview, :inventory, :currencies, :duels]}
+          :for={tab <- [:overview, :inventory, :currencies, :duels, :achievements, :titles, :reputation]}
           type="button"
           role="tab"
           class={"tab #{if @active_tab == tab, do: "tab-active"}"}
@@ -208,6 +209,15 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
               <.currencies_tab currencies={@currencies} />
             <% :duels -> %>
               <.duels_tab character={@character} record={@duel_record} duels={@duels} />
+            <% section when section in [:achievements, :titles, :reputation] -> %>
+              <.live_component
+                module={BezgelorPortalWeb.Admin.CharacterProgressComponent}
+                id={"progress-#{section}"}
+                character={@character}
+                admin={@current_account}
+                permissions={@permissions}
+                section={section}
+              />
           <% end %>
         </div>
       </div>
@@ -936,6 +946,8 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
     id = socket.assigns.character.id
     assign(socket, duel_record: BezgelorDb.Duels.record_for(id), duels: BezgelorDb.Duels.recent(20, id))
   end
+  # Achievements, titles and reputation load themselves (CharacterProgressComponent).
+  defp load_tab_data(socket, tab) when tab in [:achievements, :titles, :reputation], do: socket
 
   defp load_tab_data(socket, :currencies) do
     character_id = socket.assigns.character.id
@@ -947,6 +959,9 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
   defp tab_label(:inventory), do: "Inventory"
   defp tab_label(:currencies), do: "Currencies"
   defp tab_label(:duels), do: "Duels"
+  defp tab_label(:achievements), do: "Achievements"
+  defp tab_label(:titles), do: "Titles"
+  defp tab_label(:reputation), do: "Reputation"
 
   defp format_datetime(nil), do: "-"
   defp format_datetime(datetime), do: Calendar.strftime(datetime, "%Y-%m-%d %H:%M")

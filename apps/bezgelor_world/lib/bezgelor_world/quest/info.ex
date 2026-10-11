@@ -181,6 +181,56 @@ defmodule BezgelorWorld.Quest.Info do
     end
   end
 
+  @doc """
+  Reputation rewarded on completion: `[{faction_id, amount}]`.
+
+  NexusForever has none (it skips Quest2Reward type 2). The client tables
+  give two sources, both used here (designed; docs/design/designed-values.md):
+
+    * the quest's own columns `faction2IdRewardReputation00/01`, each worth
+      `rewardReputationOverride0N` or, with no override, the rule the table's
+      other reward columns follow: Quest2Difficulty.repRewardMultiplier x
+      XpPerLevel[conLevel].baseRepRewardPerLevel (as XP is
+      xpMultiplier x baseQuestXpPerLevel);
+    * Quest2Reward rows of type 2 (Reputation): objectId = faction,
+      objectAmount = amount. Where a row and a column name the same faction
+      the row's explicit amount wins, so nothing is counted twice.
+  """
+  @spec reward_reputations(t()) :: [{non_neg_integer(), non_neg_integer()}]
+  def reward_reputations(info) do
+    from_columns =
+      for {faction_key, override_key} <- [
+            {:faction2IdRewardReputation00, :rewardReputationOverride00},
+            {:faction2IdRewardReputation01, :rewardReputationOverride01}
+          ],
+          faction = field(info, faction_key),
+          faction != 0,
+          do: {faction, default_reputation(info, field(info, override_key))}
+
+    from_rows =
+      for %{quest2RewardTypeId: 2, objectId: faction, objectAmount: amount} <- Map.values(info.rewards),
+          faction != 0,
+          do: {faction, amount}
+
+    rows = Map.new(from_rows)
+
+    (Enum.reject(from_columns, fn {faction, _} -> Map.has_key?(rows, faction) end) ++
+       Enum.sort(from_rows))
+    |> Enum.reject(fn {_faction, amount} -> amount <= 0 end)
+  end
+
+  defp default_reputation(_info, override) when is_number(override) and override > 0,
+    do: trunc(override)
+
+  defp default_reputation(info, _override) do
+    with {:ok, difficulty} <- Store.get_quest2_difficulty(field(info, :quest2DifficultyId)),
+         {:ok, xp} <- Store.get_xp_per_level(field(info, :conLevel)) do
+      trunc(f32(f32(Map.get(difficulty, :repRewardMultiplier, 0)) * Map.get(xp, :baseRepRewardPerLevel, 0)))
+    else
+      _ -> 0
+    end
+  end
+
   # Objectives (QuestObjectiveInfo / QuestObjective)
 
   def sequential?(objective), do: (objective.flags &&& @objective_sequential) != 0

@@ -62,6 +62,8 @@ defmodule BezgelorWorld.Quest.QuestLog do
   @currency_credits 1
   @reward_item 1
   @reward_money 3
+  # Reputation rewards (type 2) are folded into Info.reward_reputations/1 with the Quest2 columns
+  @reward_reputation 2
 
   # QuestObjectiveType CollectItem
   @collect_item 4
@@ -641,7 +643,8 @@ defmodule BezgelorWorld.Quest.QuestLog do
       {:ok,
        entries ++
          if(xp != 0, do: [{:xp, xp, @exp_reason_quest}], else: []) ++
-         if(money != 0, do: [{:currency, @currency_credits, money}], else: [])}
+         if(money != 0, do: [{:currency, @currency_credits, money}], else: []) ++
+         for({faction, amount} <- Info.reward_reputations(info), do: {:reputation, faction, amount})}
     end
   end
 
@@ -649,6 +652,7 @@ defmodule BezgelorWorld.Quest.QuestLog do
     case Map.get(entry, :quest2RewardTypeId) do
       @reward_item -> [{:item, entry.objectId, entry.objectAmount}]
       @reward_money -> [{:currency, entry.objectId, entry.objectAmount}]
+      @reward_reputation -> []
       other -> [{:unhandled_reward, other, entry.id}]
     end
   end

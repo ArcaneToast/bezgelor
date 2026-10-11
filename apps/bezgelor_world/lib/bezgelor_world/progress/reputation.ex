@@ -1,0 +1,296 @@
+defmodule BezgelorWorld.Progress.Reputation do
+  @moduledoc """
+  Reputation rules (pure): levels and standings, which factions the client
+  tracks, and what a quest or a kill is worth.
+
+  ## What the client does
+
+  The server sends reputation as `Faction2 id -> float` (the list in
+  ServerPlayerCreate, then ServerReputationUpdate **deltas**). The client keeps
+  the totals, works the level out itself and builds the window from Faction2.
+  The level function was read from the client (`0x1407a2a00`):
+
+      value >= 32000 Beloved (10)   >= 16000 Esteemed (9)   >= 8000 Popular (8)
+            >= 4000  Accepted (7)   >= 2000  Liked (6)      > -2000 Neutral (5)
+            > -4000  Wary (4)       > -8000  Disliked (3)   > -16000 Shunned (2)
+            > -32000 Hated (1)      otherwise Reviled (0)
+
+  (NexusForever's `FactionNode.GetFactionLevel` has the positive half right
+  but is one step off for negative values: it calls -2000 Wary where the
+  client calls it Neutral.) Level names are the client's text ids 12345-12355.
+
+  The client ignores an update for the player's own base faction, for a delta
+  of 0, and for a Faction2 with flag bit 0 set or no name. `tracked?/1` is that
+  rule.
+
+  ## What the server decides
+
+  See `docs/design/designed-values.md` (area "Reputation") for the basis of
+  each: the amount a quest gives when its row has no override, kill reputation,
+  and the bounds.
+  """
+
+  alias BezgelorData.Store
+
+  @type amounts :: %{non_neg_integer() => float()}
+
+  # FactionLevel (client ladder) with its name text id (Reviled 12345 .. Beloved 12355)
+  @levels [
+    {0, 12345, "Reviled"},
+    {1, 12346, "Hated"},
+    {2, 12347, "Shunned"},
+    {3, 12348, "Disliked"},
+    {4, 12349, "Wary"},
+    {5, 12350, "Neutral"},
+    {6, 12351, "Liked"},
+    {7, 12352, "Accepted"},
+    {8, 12353, "Popular"},
+    {9, 12354, "Esteemed"},
+    {10, 12355, "Beloved"}
+  ]
+
+  # Lower bound of each level >= Neutral and upper bound of each level below it.
+  @positive_floors %{6 => 2000.0, 7 => 4000.0, 8 => 8000.0, 9 => 16000.0, 10 => 32000.0}
+  @negative_ceilings %{0 => -32000.0, 1 => -16000.0, 2 => -8000.0, 3 => -4000.0, 4 => -2000.0}
+
+  # Designed bounds on the stored amount (the client has no cap; Beloved's bar
+  # needs a maximum).
+  @max_amount 42_000.0
+  @min_amount -42_000.0
+
+  # Faction2.flags
+  @flag_untracked 1
+  @flag_label 2
+  @flag_tab 4
+
+  # Designed kill reputation (see designed-values.md); config :bezgelor_world, :kill_reputation
+  @kill_amount 5.0
+  @kill_cap 4000.0
+
+  @doc "The client's reputation level (0 Reviled .. 10 Beloved) for an amount."
+  @spec level(number()) :: 0..10
+  def level(amount) when amount > 0 do
+    cond do
+      amount >= 32_000 -> 10
+      amount >= 16_000 -> 9
+      amount >= 8_000 -> 8
+      amount >= 4_000 -> 7
+      amount >= 2_000 -> 6
+      true -> 5
+    end
+  end
+
+  def level(amount) do
+    cond do
+      amount <= -32_000 -> 0
+      amount <= -16_000 -> 1
+      amount <= -8_000 -> 2
+      amount <= -4_000 -> 3
+      amount <= -2_000 -> 4
+      true -> 5
+    end
+  end
+
+  @doc "Name of a level."
+  @spec level_name(0..10) :: String.t()
+  def level_name(level) do
+    {_, _, name} = Enum.find(@levels, fn {l, _, _} -> l == level end)
+    name
+  end
+
+  @doc "All levels as `{level, name}`."
+  @spec levels() :: [{0..10, String.t()}]
+  def levels, do: Enum.map(@levels, fn {l, _, n} -> {l, n} end)
+
+  @doc """
+  The amounts a level spans, `{min, max}` (the bar in the window: Neutral is
+  -2000 to 2000, Beloved 32000 to the cap).
+  """
+  @spec range(0..10) :: {float(), float()}
+  def range(10), do: {32_000.0, @max_amount}
+  def range(0), do: {@min_amount, -32_000.0}
+  def range(5), do: {-2000.0, 2000.0}
+  def range(level) when level > 5, do: {@positive_floors[level], @positive_floors[level + 1]}
+  def range(level), do: {@negative_ceilings[level - 1], @negative_ceilings[level]}
+
+  @doc "A standing: amount, level, name and the bar's bounds."
+  @spec standing(number()) :: map()
+  def standing(amount) do
+    level = level(amount)
+    {min, max} = range(level)
+    %{amount: amount * 1.0, level: level, name: level_name(level), min: min, max: max}
+  end
+
+  @doc "Clamp an amount to the stored bounds."
+  @spec clamp(number()) :: float()
+  def clamp(amount), do: amount |> max(@min_amount) |> min(@max_amount) |> Kernel.*(1.0)
+
+  @doc """
+  Add `delta` to a faction's amount in `amounts`. Returns the new amounts and
+  what changed (`nil` when nothing did - an untracked faction or no change).
+
+  `cap` limits a gain (kills stop at a ceiling; the gain is cut, not refused).
+  """
+  @spec apply_delta(amounts(), non_neg_integer(), number(), keyword()) ::
+          {amounts(), map() | nil}
+  def apply_delta(amounts, faction_id, delta, opts \\ []) do
+    old = Map.get(amounts, faction_id, 0.0)
+
+    new =
+      case Keyword.get(opts, :cap) do
+        cap when is_number(cap) and delta > 0 -> if old >= cap, do: old, else: min(old + delta, cap)
+        _ -> old + delta
+      end
+      |> clamp()
+
+    applied = new - old
+
+    if applied == 0.0 do
+      {amounts, nil}
+    else
+      {Map.put(amounts, faction_id, new),
+       %{
+         faction_id: faction_id,
+         old: old,
+         new: new,
+         delta: applied,
+         old_level: level(old),
+         new_level: level(new)
+       }}
+    end
+  end
+
+  @doc """
+  Does the client track reputation with this faction? (Faction2 flag bit 0
+  clear and a name text; the client drops updates for any other.)
+  """
+  @spec tracked?(non_neg_integer()) :: boolean()
+  def tracked?(faction_id) do
+    case Store.get_faction2(faction_id) do
+      {:ok, f} ->
+        Bitwise.band(Map.get(f, :flags, 0), @flag_untracked) == 0 and
+          Map.get(f, :localizedTextIdName, 0) != 0
+
+      :error ->
+        false
+    end
+  end
+
+  @doc """
+  Is the faction one the reputation window lists: tracked, not a header, and
+  under one of the window's tabs (an ancestor with Faction2 flag bit 2, e.g.
+  The Exiles 903, The Dominion 914, Unaligned 984)? Factions outside the tabs
+  (NPC groups, the Player root) are combat factions, not reputations.
+  """
+  @spec reputation_faction?(non_neg_integer()) :: boolean()
+  def reputation_faction?(faction_id) do
+    tracked?(faction_id) and not label?(faction_id) and under_tab?(faction_id, 0)
+  end
+
+  defp under_tab?(_, 16), do: false
+
+  defp under_tab?(faction_id, depth) do
+    case Store.get_faction2(faction_id) do
+      {:ok, %{faction2IdParent: 0}} -> false
+      {:ok, %{faction2IdParent: parent}} -> tab?(parent) or under_tab?(parent, depth + 1)
+      _ -> false
+    end
+  end
+
+  defp tab?(faction_id) do
+    case Store.get_faction2(faction_id) do
+      {:ok, f} -> Bitwise.band(Map.get(f, :flags, 0), @flag_tab) != 0
+      :error -> false
+    end
+  end
+
+  @doc "Is the Faction2 a header in the reputation window (flag bit 1)?"
+  @spec label?(non_neg_integer()) :: boolean()
+  def label?(faction_id) do
+    case Store.get_faction2(faction_id) do
+      {:ok, f} -> Bitwise.band(Map.get(f, :flags, 0), @flag_label) != 0
+      :error -> false
+    end
+  end
+
+  @doc "The faction's name from the client text table (\"Faction 123\" when unknown)."
+  @spec name(non_neg_integer()) :: String.t()
+  def name(faction_id) do
+    with {:ok, f} <- Store.get_faction2(faction_id),
+         {:ok, text} <- BezgelorData.get_text(Map.get(f, :localizedTextIdName, 0)) do
+      text
+    else
+      _ -> "Faction #{faction_id}"
+    end
+  end
+
+  @doc """
+  The factions a player earns reputation with by killing a creature of
+  `creature_faction` (designed; see designed-values.md): tracked, non-label
+  factions that regard the creature's faction as an enemy (a Faction2Relationship
+  row creature faction -> faction at level Reviled or Hated, on the creature's
+  faction or one of its ancestors) and that the player's own faction is not at
+  odds with.
+  """
+  @spec kill_factions(non_neg_integer(), non_neg_integer()) :: [non_neg_integer()]
+  def kill_factions(creature_faction, player_faction) do
+    enemies_of = enemy_index()
+
+    creature_faction
+    |> ancestors_and_self()
+    |> Enum.flat_map(&Map.get(enemies_of, &1, []))
+    |> Enum.uniq()
+    |> Enum.filter(fn faction ->
+      reputation_faction?(faction) and
+        BezgelorWorld.Faction.disposition(faction, player_faction) != :hostile
+    end)
+    |> Enum.sort()
+  end
+
+  @doc "`[{faction_id, amount, cap}]` earned for a kill of a creature of `creature_faction`."
+  @spec kill_gains(non_neg_integer(), non_neg_integer()) :: [{non_neg_integer(), float(), float()}]
+  def kill_gains(creature_faction, player_faction) do
+    {amount, cap} = kill_settings()
+    for faction <- kill_factions(creature_faction, player_faction), do: {faction, amount, cap}
+  end
+
+  @doc "Reputation per kill and the level kills stop at: `{amount, cap}` (config `:kill_reputation`)."
+  @spec kill_settings() :: {float(), float()}
+  def kill_settings do
+    config = Application.get_env(:bezgelor_world, :kill_reputation, [])
+    {Keyword.get(config, :amount, @kill_amount) * 1.0, Keyword.get(config, :cap, @kill_cap) * 1.0}
+  end
+
+  # {creature faction => [factions that count it an enemy]}, from Faction2Relationship.
+  defp enemy_index do
+    key = {__MODULE__, :enemy_index}
+
+    case :persistent_term.get(key, nil) do
+      nil ->
+        # A row "factionId0 regards factionId1 at level N" with N <= Hated says
+        # faction 0 treats faction 1 as an enemy: killing faction 0's creatures
+        # serves faction 1.
+        index =
+          Store.list_faction_relationships()
+          |> Enum.filter(&(Map.get(&1, :factionLevel, 5) <= 1 and &1.factionId0 != &1.factionId1))
+          |> Enum.group_by(& &1.factionId0, & &1.factionId1)
+
+        :persistent_term.put(key, index)
+        index
+
+      cached ->
+        cached
+    end
+  end
+
+  defp ancestors_and_self(faction_id, depth \\ 0)
+  defp ancestors_and_self(0, _), do: []
+  defp ancestors_and_self(_, 16), do: []
+
+  defp ancestors_and_self(faction_id, depth) do
+    case Store.get_faction2(faction_id) do
+      {:ok, f} -> [faction_id | ancestors_and_self(Map.get(f, :faction2IdParent, 0), depth + 1)]
+      :error -> [faction_id]
+    end
+  end
+end

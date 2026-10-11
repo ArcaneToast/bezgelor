@@ -26,6 +26,7 @@ permissions = [
   %{key: "characters.restore", category: "character_management", description: "Restore deleted characters"},
   %{key: "characters.view_mail", category: "character_management", description: "View sent/received mail"},
   %{key: "characters.view_trades", category: "character_management", description: "View trade history"},
+  %{key: "characters.modify_reputation", category: "character_management", description: "Add, set or reset faction reputation"},
 
   # Mail (system mail from the portal; see docs/research/2026-10-11-mail.md)
   %{key: "mail.send_system", category: "mail", description: "Send system mail to characters (credits need economy.grant_currency, items economy.grant_items)"},
@@ -35,8 +36,8 @@ permissions = [
   %{key: "mail.delete", category: "mail", description: "Delete a character's mail, and restore what expired or was deleted"},
 
   # Achievements & Collections
-  %{key: "collections.grant_achievements", category: "collections", description: "Unlock achievements"},
-  %{key: "collections.grant_titles", category: "collections", description: "Unlock titles"},
+  %{key: "collections.grant_achievements", category: "collections", description: "Grant or revoke achievements (character page)"},
+  %{key: "collections.grant_titles", category: "collections", description: "Grant or revoke titles, set the active one (character page)"},
   %{key: "collections.grant_mounts", category: "collections", description: "Add mounts to collection"},
   %{key: "collections.grant_costumes", category: "collections", description: "Unlock costume pieces"},
 

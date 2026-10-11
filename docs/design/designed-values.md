@@ -813,7 +813,8 @@ Ported from NexusForever `MailManager`; see `docs/research/2026-10-11-mail.md`.
   `priv/data/instances/` replaces them. Status: dropped.
 - **Other BezgelorData tables for removed systems kept** (tradeskills, public
   events, event spawn points and loot tables, Mythic+ affixes, PvP, housing,
-  titles, loot and harvest tables, resource spawns): cheap to load; trim each
+  loot and harvest tables, resource spawns; the invented `titles.json` and
+  `factions.json` were deleted with the progression port): cheap to load; trim each
   family when its feature is rebuilt. Status: kept.
 - **HarvestNodeManager dropped:** its nodes never became zone entities or
   reached a client. The resource spawn data stays for the gathering port.
@@ -822,6 +823,94 @@ Ported from NexusForever `MailManager`; see `docs/research/2026-10-11-mail.md`.
   `20261011000000_drop_invented_system_tables`; `down/0` recreates them from
   a schema dump. `accounts.active_title_id` and the `events.*` and
   `instances.*` permission seeds are kept. Status: dropped or kept (F1).
+
+## Achievements, titles and reputation
+
+Research and evidence: `docs/research/2026-10-11-progression.md`. The
+progress system is `BezgelorWorld.Progress` (event feed, engine, tracker).
+
+- **Achievement criteria types:** the client has no table of what each
+  `achievementTypeId` counts, so the 83 types were classified from their
+  descriptions and the ids in their checklist rows. 16 are implemented, 67
+  are not reachable yet (script ids, tradeskills, PvP, guilds, housing,
+  instances); each unreachable one has a reason in `AchievementTypes`.
+  NexusForever names only 1, 2, 3, 53 and 80. Where: `BezgelorData.AchievementTypes`.
+  Status: designed (from the data; re-check as systems land).
+- **Achievement points 10 / 25 / 50** for `achievementPointEnum` 1 / 2 / 3.
+  NexusForever's value; the old repo code used 5 / 10 / 25 (invented, dropped).
+  Where: `AchievementTypes.points_for_enum/1`. Status: NF-default.
+- **Checklist completion needs `value` rows when `2 <= value <= rows`, else
+  all rows.** NexusForever completes only on all rows, which cannot be right
+  for "find and complete 15 quests" with 27 rows (type 45); `value` 0 or 1
+  goes with "complete each ..." in the data. The client's own progress text may
+  differ; check the Algoroc "Quest Finder" display. Where:
+  `Progress.Achievements.needed/1`. Status: NF deviation, to tune.
+- **Achievement-level prerequisites apply to checklists too** (the faction
+  filter on almost every achievement). NexusForever checks them only for
+  non-checklist achievements. Where: `Progress.Achievements.advance/6`.
+  Status: NF deviation.
+- **Prerequisites the achievement tables use that NexusForever lacks or the
+  spell code lacked:** 250 BaseFaction (Dominion 166 / Exile 167), 52 Path,
+  7 AchievementState, 288 PurchasedTitle, 109 WorldRequirement (compares the
+  entry's first world only). Other unhandled types fail the prerequisite
+  (143 Difficulty, 193, 203, 290), so those achievements never progress.
+  Where: `Spell.Prerequisite`. Status: designed (109 basis unknown beyond the
+  data).
+- **Kill credit by TargetGroup:** types 1 and 9 list Creature2 ids, 12 Creature2
+  `unitRaceId`s, 3 `factionId`s (including descendant factions), 10 and 11
+  other groups. NexusForever has none of this (it names TargetGroup type 9 and
+  12 "unknown"). Where: `Progress.Targets`. Status: designed.
+- **Taxi nodes count as visited when a flight over them is bought** (origin
+  and destination). Node unlocking is not modelled (`Taxi.unlocked_nodes/1`
+  returns `[]`), and the "unlocked all kiosks" achievement needs it. Where:
+  `TaxiHandler.purchase/2`. Status: designed.
+- **Emote achievements read the emote id and the targeted creature** from
+  ClientEmote. Where: `EmoteHandler`. Status: designed (alt = Emotes id, from
+  the data).
+- **Item rewards:** none exist. Achievement.tbl has a title (`characterTitleId`)
+  and points only; TradeskillAchievementReward gives schematics and talent
+  points to tradeskill achievements (unreachable). Status: nothing to design.
+- **Realm First** announcements (ServerRealmFirstAchievement) go to everyone
+  when the first completer of a type 116 achievement finishes it. The packet
+  has no player-vs-guild rule beyond the flag. Where: `Progress.Effects`.
+  Status: designed (no type 116 achievement is reachable yet; GM grants only).
+- **Title activation:** a title the player owns and has not lost; choosing the
+  active one again does nothing (NexusForever). Where: `Progress.Titles.set_active/2`.
+  Status: NF-default.
+- **Timed titles count down once a minute while online**, and a title that
+  reaches 0 is revoked. NexusForever updates per tick; the client counts the
+  same value itself. Where: `Progress.Tracker` `@title_tick_ms`. Status: designed.
+- **A revoked title can be granted again** and restarts its lifetime.
+  Where: `Progress.Titles.add/2`. Status: NF-default.
+- **Quest reputation:** the Quest2 columns `faction2IdRewardReputation00/01`
+  give `rewardReputationOverride0N`, or with none
+  `Quest2Difficulty.repRewardMultiplier x XpPerLevel[conLevel].baseRepRewardPerLevel`
+  (as quest XP uses `xpMultiplier x baseQuestXpPerLevel`). Quest2Reward type 2
+  rows (objectId faction, objectAmount) are added; a row beats a column for
+  the same faction. NexusForever skips both. Where: `Quest.Info.reward_reputations/1`.
+  Status: designed (the default formula is by analogy with XP; the columns
+  exist in the table).
+- **Kill reputation:** killing a creature of faction C gives `+5` reputation
+  with each window faction F (tracked, not a header, under a window tab) that
+  a Faction2Relationship row says C treats as an enemy (level Reviled or
+  Hated, on C or an ancestor), unless the player's base faction is hostile to
+  F. Kills stop adding at `4000` (Accepted). Nothing takes reputation away.
+  NexusForever has no sources at all. Where: `Progress.Reputation`
+  (`kill_gains/2`, config `:kill_reputation, amount:/cap:`). Status: designed,
+  to tune.
+- **Reputation levels use the client's ladder** (read from the client:
+  Neutral between -2000 and 2000, then 2000 / 4000 / 8000 / 16000 / 32000 up to
+  Beloved, mirrored below). NexusForever's negative half is one step off.
+  Where: `Progress.Reputation.level/1`. Status: NF deviation (client rule).
+- **Reputation bounds -42000 .. 42000:** the client has no cap; Beloved's bar
+  needs a maximum. Where: `Progress.Reputation` `@max_amount`. Status:
+  designed, to tune.
+- **Reputation with the player's own base faction and with factions the
+  client does not track** (Faction2 flag bit 0, or no name) is not stored or
+  sent: the client ignores those updates. Where: `Progress.Engine`. Status:
+  client rule.
+- **Reputation does not yet change what creatures do** (dispositions, vendor
+  discounts). `BezgelorWorld.Faction` still ignores it. Status: open.
 
 ## Logging, testing and tooling
 

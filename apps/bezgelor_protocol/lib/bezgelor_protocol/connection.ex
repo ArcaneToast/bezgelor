@@ -3,6 +3,7 @@ defmodule BezgelorProtocol.Connection do
             [
               BezgelorWorld.WorldManager,
               BezgelorWorld.VisibilityBroadcaster,
+              BezgelorWorld.Progress,
               BezgelorWorld.Zone.Instance
             ]}
 
@@ -176,7 +177,7 @@ defmodule BezgelorProtocol.Connection do
     {:stop, :normal, %{state | state: :disconnected}}
   end
 
-  # Handle packets sent as structs (from handlers like AchievementHandler)
+  # Handle packets sent as structs (from handlers)
   def handle_info({:send_packet, packet}, state) when is_struct(packet) do
     {:noreply, deliver_packet(state, packet)}
   end
@@ -758,11 +759,6 @@ defmodule BezgelorProtocol.Connection do
       Process.cancel_timer(state.quest_persist_timer)
     end
 
-    # Stop achievement handler if running
-    if handler = get_in(state.session_data, [:achievement_handler]) do
-      GenServer.stop(handler, :normal)
-    end
-
     _state = leave_world(state)
 
     # Unregister session from WorldManager
@@ -794,6 +790,10 @@ defmodule BezgelorProtocol.Connection do
       # Mid-flight on a taxi: land at the destination first, so that's saved.
       state = state |> BezgelorProtocol.TaxiFlight.land() |> leave_zone()
       character = get_in(state.session_data, [:character])
+
+      # The player's progression tracker (achievements, titles, reputation) ends
+      # with the session; its changes were written as they happened.
+      if character && character.id, do: BezgelorWorld.Progress.stop(character.id)
 
       if character && character.id do
         persist_position_on_logout(character, state.session_data)

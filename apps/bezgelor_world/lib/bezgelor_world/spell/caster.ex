@@ -25,6 +25,8 @@ defmodule BezgelorWorld.Spell.Caster do
       summons the player's mount (`BezgelorWorld.Zone.Mounts`), after ServerSpellGo
     * `{:unlock_mount, player_guid, spell4_id}` - an UnlockMount effect: the
       mount spell joins the player's spells
+    * `{:title_grant, player_guid, title_id}` - a TitleGrant effect (0x42,
+      dataBits00 the CharacterTitle): the title joins the player's titles
     * `{:schedule_recharge, delay_ms, spell4_id}` - call `recharge/3` after the delay
     * `{:modify_vital, guid, vital, delta}` - change a player's class resource
     * `{:heal, guid, amount}` - restore a player's health
@@ -133,6 +135,7 @@ defmodule BezgelorWorld.Spell.Caster do
   @effect_rapid_transport 0x8B
   @effect_summon_mount 0x24
   @effect_unlock_mount 0x7D
+  @effect_title_grant 0x42
 
   # Lasting effect types kept as auras on their targets.
   @aura_types [@effect_cc_state_set, @effect_unit_property_modifier, @effect_fluff]
@@ -185,6 +188,7 @@ defmodule BezgelorWorld.Spell.Caster do
           | {:schedule_threshold, non_neg_integer(), non_neg_integer()}
           | {:spell_success, non_neg_integer(), [non_neg_integer()]}
           | {:quest_advance, non_neg_integer(), non_neg_integer(), pos_integer()}
+          | {:title_grant, non_neg_integer(), non_neg_integer()}
           | {:schedule_recharge, non_neg_integer(), non_neg_integer()}
           | {:heal, non_neg_integer(), non_neg_integer()}
           | {:absorb, non_neg_integer(), non_neg_integer(), non_neg_integer()}
@@ -1132,6 +1136,19 @@ defmodule BezgelorWorld.Spell.Caster do
                 do: {:quest_advance, t.unit.guid, objective, amount}
 
           {targets, actions ++ advances, proxies}
+
+        # TitleGrant (NexusForever HandleEffectTitleGrant): dataBits00 is the
+        # CharacterTitle, granted to each player it hits.
+        type == @effect_title_grant and
+            Prerequisite.met?(Map.get(effect, :prerequisiteIdCasterApply, 0), caster_unit) ->
+          title_id = Map.get(effect, :dataBits00, 0)
+
+          grants =
+            for t <- targets,
+                Bitwise.band(t.flags, flags) != 0 and title_id != 0 and Map.get(t.unit, :type) == :player,
+                do: {:title_grant, t.unit.guid, title_id}
+
+          {targets, actions ++ grants, proxies}
 
         # Effects gated on the caster (e.g. the Warrior auto-attack's proxies)
         # only run when it meets their prerequisite.

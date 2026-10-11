@@ -28,10 +28,10 @@ defmodule BezgelorPortal.GameData do
     7 => %{name: "Spellslinger", icon: "spellslinger", color: "#E74C3C"}
   }
 
-  # Faction IDs
+  # Faction IDs (NexusForever Faction enum; Faction2 ids): Dominion 166, Exile 167
   @factions %{
-    166 => %{name: "Exile", color: "#3498DB", icon: "exile"},
-    167 => %{name: "Dominion", color: "#E74C3C", icon: "dominion"}
+    166 => %{name: "Dominion", color: "#E74C3C", icon: "dominion"},
+    167 => %{name: "Exile", color: "#3498DB", icon: "exile"}
   }
 
   # Path IDs

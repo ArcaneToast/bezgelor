@@ -7,7 +7,7 @@ defmodule BezgelorProtocol.Handler.EmoteHandler do
   """
 
   @behaviour BezgelorProtocol.Handler
-  @compile {:no_warn_undefined, [BezgelorWorld.Zone.Instance]}
+  @compile {:no_warn_undefined, [BezgelorWorld.Zone.Instance, BezgelorWorld.Progress]}
 
   alias BezgelorProtocol.PacketReader
   alias BezgelorProtocol.Packets.World.ServerEmote
@@ -34,6 +34,8 @@ defmodule BezgelorProtocol.Handler.EmoteHandler do
         },
         guid
       )
+
+      publish_emote(state, emote)
     else
       {:error, reason} -> Logger.warning("Failed to parse ClientEmote: #{inspect(reason)}")
       _ -> :ok
@@ -41,6 +43,23 @@ defmodule BezgelorProtocol.Handler.EmoteHandler do
 
     {:ok, state}
   end
+
+  # Achievements: an emote aimed at a creature ("You found X and flexed at him").
+  defp publish_emote(state, %{targeted: true, target_unit_id: target} = emote) when target != 0 do
+    session = state.session_data
+
+    with character_id when is_integer(character_id) <- session[:character_id],
+         %{entity: %{creature_id: creature_id}} when is_integer(creature_id) <-
+           ZoneInstance.get_creature({session[:world_id], session[:instance_id] || 1}, target) do
+      BezgelorWorld.Progress.publish(character_id, {:emote, creature_id, emote.emote_id})
+    else
+      _ -> :ok
+    end
+  catch
+    :exit, _ -> :ok
+  end
+
+  defp publish_emote(_state, _emote), do: :ok
 
   @doc "Parse ClientEmote."
   @spec read(binary()) :: {:ok, map()} | {:error, term()}

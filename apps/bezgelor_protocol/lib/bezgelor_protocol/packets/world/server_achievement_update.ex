@@ -1,27 +1,33 @@
 defmodule BezgelorProtocol.Packets.World.ServerAchievementUpdate do
   @moduledoc """
-  Achievement progress updated.
+  ServerAchievementUpdate (0x00AF): achievements whose progress changed
+  (NexusForever `ServerAchievementUpdate`). The client stores each one and
+  fires AchievementUpdated (and AlertAchievement / AchievementGranted when one
+  completed).
 
-  ## Wire Format
-  achievement_id : uint32
-  progress       : uint32
+  ```
+  deleted      : 1 bit - the client forgets these achievements
+  count        : uint32
+  achievements : Achievement * count   (see ServerAchievementList)
+  ```
   """
   @behaviour BezgelorProtocol.Packet.Writable
 
   alias BezgelorProtocol.PacketWriter
+  alias BezgelorProtocol.Packets.World.ServerAchievementList
 
-  defstruct [:achievement_id, :progress]
+  defstruct deleted: false, achievements: []
 
   @impl true
   def opcode, do: :server_achievement_update
 
   @impl true
-  def write(%__MODULE__{} = packet, writer) do
+  def write(%__MODULE__{deleted: deleted, achievements: achievements}, writer) do
     writer =
       writer
-      |> PacketWriter.write_uint32(packet.achievement_id)
-      |> PacketWriter.write_uint32(packet.progress)
+      |> PacketWriter.write_bits(if(deleted, do: 1, else: 0), 1)
+      |> PacketWriter.write_bits(length(achievements), 32)
 
-    {:ok, writer}
+    {:ok, Enum.reduce(achievements, writer, &ServerAchievementList.write_achievement(&2, &1))}
   end
 end

@@ -1,0 +1,186 @@
+defmodule BezgelorWorld.Progress do
+  @moduledoc """
+  The progression event feed: achievements, titles and reputation.
+
+  Anything that happens to a character which might count towards something -
+  a kill, a quest, a level, a zone entered, credits earned, a taxi taken, a
+  group joined, a path mission - is **published** here with `publish/2`. That
+  is a message to the character's `BezgelorWorld.Progress.Tracker` (found in a
+  Registry), never a call: the zone tick, a quest turn-in or a loot roll does
+  not wait, and with no tracker (the player left, or a test) the event is
+  dropped. The tracker evaluates it (`BezgelorWorld.Progress.Engine`),
+  persists what changed, tells the client and, for a new active title, the
+  zone.
+
+  ## Events
+
+      {:kill, creature_id, creature_faction}
+      {:quest_complete, quest_id}
+      {:level, level}
+      {:zone_entered, [world_zone_id | parents], world_id}
+      {:path_mission_completed, path}
+      {:path_level, path, level}
+      {:path_changed, path}
+      {:currency, currency_type, amount}      earned (loot, quests), never spent
+      {:taxi_node, taxi_node_id}
+      {:group_joined}
+      {:emote, creature_id, emote_id}         an emote aimed at a creature
+      {:title_grant, title_id}                quest, path, spell or achievement reward
+      {:reputation_gain, faction_id, amount, source}
+
+  `achievement criteria` that no event feeds yet are listed in
+  `BezgelorData.AchievementTypes` and the research doc.
+
+  ## Players and the feed
+
+  `start_tracker/2` is called at world entry, `stop/1` when the player leaves
+  the world. `attach_zone/3` tells the tracker where the player is, so a title
+  change reaches the right zone. Admin and GM changes use `command/2`, which
+  works for online characters (through the tracker, with packets) and offline
+  ones (straight on the stored data).
+  """
+
+  alias BezgelorWorld.Progress.{Effects, Engine, Store, Tracker}
+
+  require Logger
+
+  @registry BezgelorWorld.Progress.Registry
+  @supervisor BezgelorWorld.Progress.Supervisor
+
+  @doc "Publish an event for a character. Never blocks."
+  @spec publish(integer() | nil, tuple()) :: :ok
+  def publish(character_id, event) when is_integer(character_id) do
+    case whereis(character_id) do
+      nil ->
+        :telemetry.execute([:bezgelor, :progress, :dropped], %{count: 1}, %{kind: elem(event, 0)})
+
+      pid ->
+        send(pid, {:progress, event})
+    end
+
+    :ok
+  end
+
+  def publish(_character_id, _event), do: :ok
+
+  @doc "The tracker of an online character, or nil."
+  @spec whereis(integer()) :: pid() | nil
+  def whereis(character_id) do
+    case Registry.lookup(@registry, character_id) do
+      [{pid, _}] -> pid
+      [] -> nil
+    end
+  end
+
+  @doc """
+  Start (or find) the tracker for `character` whose client is `connection`.
+  """
+  @spec start_tracker(pid(), map()) :: {:ok, pid()} | {:error, term()}
+  def start_tracker(connection, character) do
+    args = %{
+      connection: connection,
+      character: Map.take(character, [:id, :name, :level, :race, :class, :faction_id, :active_path, :world_id, :world_zone_id])
+    }
+
+    case DynamicSupervisor.start_child(@supervisor, {Tracker, args}) do
+      {:ok, pid} ->
+        {:ok, pid}
+
+      {:error, {:already_started, pid}} ->
+        {:ok, pid}
+
+      {:error, reason} = error ->
+        Logger.error("[Progress] Could not start tracker for character #{character.id}: #{inspect(reason)}")
+        error
+    end
+  end
+
+  @doc "Stop a character's tracker (the player left the world)."
+  @spec stop(integer()) :: :ok
+  def stop(character_id) do
+    case whereis(character_id) do
+      nil -> :ok
+      pid -> GenServer.stop(pid, :normal)
+    end
+  catch
+    :exit, _ -> :ok
+  end
+
+  @doc "Tell the tracker which zone instance and entity the player is in."
+  @spec attach_zone(integer(), {non_neg_integer(), non_neg_integer()}, non_neg_integer()) :: :ok
+  def attach_zone(character_id, zone, guid) do
+    if pid = whereis(character_id), do: GenServer.cast(pid, {:attach_zone, zone, guid})
+    :ok
+  end
+
+  @doc "Send the client its achievement list (ServerAchievementInit) from the tracker's state."
+  @spec send_initial(integer()) :: :ok
+  def send_initial(character_id) do
+    if pid = whereis(character_id), do: GenServer.cast(pid, :send_initial)
+    :ok
+  end
+
+  # ---------------------------------------------------------------------------
+  # Commands (GM chat, portal) and inspection
+  # ---------------------------------------------------------------------------
+
+  @doc """
+  Run an `Engine.command/3` command on a character, online or not. Returns
+  `:ok` or `{:error, reason}`. Online, the player's client is told; offline,
+  the stored data is changed.
+  """
+  @spec command(integer(), tuple()) :: :ok | {:error, term()}
+  def command(character_id, command) do
+    case whereis(character_id) do
+      nil -> offline_command(character_id, command)
+      pid -> GenServer.call(pid, {:command, command}, 5_000)
+    end
+  catch
+    :exit, reason -> {:error, {:unavailable, reason}}
+  end
+
+  @doc "A character's progression state (`Engine.t()`), online or from the store."
+  @spec state(integer()) :: {:ok, Engine.t()} | {:error, :no_character}
+  def state(character_id) do
+    case whereis(character_id) do
+      nil -> load_offline(character_id)
+      pid -> {:ok, GenServer.call(pid, :state, 5_000)}
+    end
+  catch
+    :exit, _ -> load_offline(character_id)
+  end
+
+  defp offline_command(character_id, command) do
+    with {:ok, engine} <- load_offline(character_id) do
+      {_engine, result, effects} = Engine.command(engine, command, DateTime.utc_now() |> DateTime.truncate(:second))
+
+      Effects.run(effects, %{
+        character_id: character_id,
+        name: engine.name,
+        connection: nil,
+        zone: nil,
+        guid: nil
+      })
+
+      result
+    else
+      {:error, :no_character} -> {:error, :no_character}
+    end
+  end
+
+  defp load_offline(character_id) do
+    case BezgelorDb.Characters.get_character(character_id) do
+      nil ->
+        {:error, :no_character}
+
+      character ->
+        {:ok,
+         Engine.new(
+           character.id,
+           character.name,
+           Map.take(character, [:level, :race, :class, :faction_id, :active_path, :world_id, :world_zone_id]),
+           Store.impl().load(character.id)
+         )}
+    end
+  end
+end

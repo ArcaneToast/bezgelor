@@ -1,0 +1,510 @@
+defmodule BezgelorWorld.Progress.Engine do
+  @moduledoc """
+  What a character's progression does with an event or a command (pure).
+
+  The state (`t:t/0`) holds a character's achievements, titles and reputation
+  (`BezgelorWorld.Progress.Achievements`, `Titles`, `Reputation`) and the few
+  facts about the character that achievement prerequisites read. `handle/3`
+  takes a published event (see `BezgelorWorld.Progress`) and `command/3` an
+  admin or GM command; both return the new state and a list of **effects** for
+  `BezgelorWorld.Progress.Effects` to carry out:
+
+      {:send, packet}                  to the player's connection
+      {:save_achievements, rows} | {:delete_achievement, id}
+      {:save_titles, rows} | {:save_active_title, id}
+      {:save_reputation, faction, amount} | {:delete_reputation, faction}
+      {:zone_title, title_id}          the zone shows the new active title
+      {:realm_first, achievement_id}   announce if nobody completed it before
+      {:log, level, message} | {:telemetry, name, measurements, metadata}
+
+  Events cascade inside one call: completing an achievement can grant a title,
+  a title raises the "titles owned" count, a reputation gain that crosses a
+  level is itself an event. They are handled in order, so one call settles it
+  all.
+  """
+
+  alias BezgelorProtocol.Packets.World.{
+    ServerAchievementUpdate,
+    ServerReputationUpdate,
+    ServerTitleSet,
+    ServerTitleUpdate
+  }
+
+  alias BezgelorWorld.Progress.{Achievements, Reputation, Targets, Titles}
+  alias BezgelorWorld.Spell.Prerequisite
+
+  @type t :: %{
+          character_id: integer(),
+          name: String.t(),
+          character: map(),
+          achievements: Achievements.t(),
+          titles: Titles.t(),
+          reputation: Reputation.amounts()
+        }
+
+  # BezgelorData title ids granted by Achievement.tbl are 14-bit
+  @max_title 0x3FFF
+
+  @doc """
+  A state from what the store loaded (`BezgelorWorld.Progress.Store.loaded()`).
+  `character` carries `:level, :race, :class, :faction_id, :active_path, :world_id, :world_zone_id`.
+  """
+  @spec new(integer(), String.t(), map(), map()) :: t()
+  def new(character_id, name, character, loaded) do
+    %{
+      character_id: character_id,
+      name: name,
+      character: character,
+      achievements: Achievements.new(loaded.achievements),
+      titles: Titles.new(loaded.titles, loaded.active_title),
+      reputation: loaded.reputations
+    }
+  end
+
+  # ---------------------------------------------------------------------------
+  # Events
+  # ---------------------------------------------------------------------------
+
+  @doc "Handle one published event (and what it sets off). Returns `{state, effects}`."
+  @spec handle(t(), tuple(), DateTime.t()) :: {t(), [tuple()]}
+  def handle(state, event, now), do: run(state, [event], now, [])
+
+  defp run(state, [], _now, effects), do: {state, effects}
+
+  defp run(state, [event | rest], now, effects) do
+    {state, more_effects, follow_ups} = event(state, event, now)
+    run(state, rest ++ follow_ups, now, effects ++ more_effects)
+  end
+
+  # Update the facts prerequisites read, then count the event.
+  defp event(state, {:level, level} = event, now) do
+    state = put_character(state, :level, level)
+    count(state, event, now)
+  end
+
+  defp event(state, {:zone_entered, zone_ids, world_id} = event, now) do
+    state =
+      state
+      |> put_character(:world_id, world_id)
+      |> put_character(:world_zone_id, List.first(zone_ids))
+
+    count(state, event, now)
+  end
+
+  defp event(state, {:path_changed, path}, _now), do: {put_character(state, :active_path, path), [], []}
+
+  defp event(state, {:kill, creature_id, creature_faction} = event, now) do
+    {state, effects, follow_ups} = count(state, event, now)
+
+    gains =
+      for {faction, amount, cap} <-
+            Reputation.kill_gains(creature_faction || 0, state.character[:faction_id] || 0),
+          do: {:reputation_gain, faction, amount, {:kill, creature_id}, [cap: cap]}
+
+    {state, effects, follow_ups ++ gains}
+  end
+
+  defp event(state, {:title_grant, title_id}, _now), do: grant_title(state, title_id)
+
+  defp event(state, {:reputation_gain, faction, amount, source}, now),
+    do: event(state, {:reputation_gain, faction, amount, source, []}, now)
+
+  defp event(state, {:reputation_gain, faction, amount, source, opts}, _now),
+    do: reputation_gain(state, faction, amount, source, opts)
+
+  defp event(state, event, now), do: count(state, event, now)
+
+  # The achievement criteria an event feeds.
+  defp count(state, event, now) do
+    case probes(event) do
+      [] ->
+        {state, [], []}
+
+      probes ->
+        {achievements, changes} =
+          Achievements.apply_probes(state.achievements, probes, meets_fun(state), now)
+
+        state = %{state | achievements: achievements}
+        achieved(state, changes)
+    end
+  end
+
+  # Persist and send the changed rows; reward each completion.
+  defp achieved(state, []), do: {state, [], []}
+
+  defp achieved(state, changes) do
+    rows = Enum.map(changes, &Map.take(Achievements.client_entry(&1.id, &1.row), [:achievement_id, :data0, :data1, :date_completed]))
+
+    effects = [
+      {:save_achievements, rows},
+      {:send, %ServerAchievementUpdate{achievements: Enum.map(changes, &Achievements.client_entry(&1.id, &1.row))}}
+    ]
+
+    Enum.reduce(changes, {state, effects, []}, fn
+      %{completed?: false}, acc ->
+        acc
+
+      %{completed?: true} = change, {state, effects, follow_ups} ->
+        {state, more, ups} = completed(state, change)
+        {state, effects ++ more, follow_ups ++ ups}
+    end)
+  end
+
+  defp completed(state, %{id: id, def: definition}) do
+    points = Achievements.points(state.achievements)
+
+    effects = [
+      {:log, :info,
+       "[Achievement] #{state.name} completed achievement #{id} (#{definition.points} points, #{points} in all)"},
+      {:telemetry, [:bezgelor, :achievement, :completed], %{points: definition.points},
+       %{character_id: state.character_id, achievement_id: id, type_id: definition.type_id}}
+    ]
+
+    # type 116 is "Realm First: ..." (announced to the realm when nobody completed it before)
+    effects = if definition.type_id == 116, do: effects ++ [{:realm_first, id}], else: effects
+
+    follow_ups =
+      if definition.title_id in [0, nil] or definition.title_id > @max_title,
+        do: [],
+        else: [{:title_grant, definition.title_id}]
+
+    {state, effects, follow_ups}
+  end
+
+  # TitleManager.AddTitle
+  defp grant_title(state, title_id) do
+    case Titles.add(state.titles, title_id) do
+      {titles, {:error, :unknown_title}} ->
+        {%{state | titles: titles}, [{:log, :warning, "[Title] #{state.name}: title #{title_id} is not in CharacterTitle.tbl"}], []}
+
+      {titles, {:already_owned, _}} ->
+        {%{state | titles: titles}, [{:send, %ServerTitleUpdate{title_id: title_id, already_owned: true}}], []}
+
+      {titles, {_added_or_restored, _}} ->
+        state = %{state | titles: titles}
+
+        effects = [
+          {:save_titles, Titles.rows(titles) |> Enum.filter(&(&1.title_id == title_id))},
+          {:send, %ServerTitleUpdate{title_id: title_id}},
+          {:log, :info, "[Title] #{state.name} gained title #{title_id}"},
+          {:telemetry, [:bezgelor, :title, :granted], %{count: 1},
+           %{character_id: state.character_id, title_id: title_id}}
+        ]
+
+        {state, effects, [{:title_count, Titles.owned_count(titles)}]}
+    end
+  end
+
+  # ReputationManager.UpdateReputation, with the client's tracking rules.
+  defp reputation_gain(state, faction, amount, source, opts) do
+    cond do
+      not Reputation.tracked?(faction) ->
+        {state, [{:log, :warning, "[Reputation] #{state.name}: faction #{faction} is not tracked by the client (#{inspect(source)}); ignored"}], []}
+
+      faction == state.character[:faction_id] ->
+        {state, [{:log, :debug, "[Reputation] #{state.name}: base faction #{faction} ignored"}], []}
+
+      true ->
+        {amounts, change} = Reputation.apply_delta(state.reputation, faction, amount, opts)
+        apply_reputation_change(%{state | reputation: amounts}, change, source)
+    end
+  end
+
+  defp apply_reputation_change(state, nil, _source), do: {state, [], []}
+
+  defp apply_reputation_change(state, change, source) do
+    effects = [
+      {:save_reputation, change.faction_id, change.new},
+      {:send, %ServerReputationUpdate{faction_id: change.faction_id, value: change.delta}},
+      # (kill reputation arrives with every kill: debug; quests and admin changes: info)
+      {:log, if(source_kind(source) == :kill, do: :debug, else: :info),
+       "[Reputation] #{state.name} #{signed(change.delta)} with #{Reputation.name(change.faction_id)} " <>
+         "(#{change.faction_id}) -> #{round(change.new)} #{Reputation.level_name(change.new_level)} (#{inspect(source)})"},
+      {:telemetry, [:bezgelor, :reputation, :changed], %{delta: change.delta},
+       %{character_id: state.character_id, faction_id: change.faction_id, source: source_kind(source)}}
+    ]
+
+    {state, effects, [{:reputation_level, change.faction_id, change.new_level}]}
+  end
+
+  defp signed(delta) when delta >= 0, do: "+#{round(delta)}"
+  defp signed(delta), do: "#{round(delta)}"
+
+  defp source_kind(source) when is_tuple(source), do: elem(source, 0)
+  defp source_kind(source), do: source
+
+  # ---------------------------------------------------------------------------
+  # Events as achievement probes: {kind, object_id, alt, amount}
+  # ---------------------------------------------------------------------------
+
+  @doc false
+  @spec probes(tuple()) :: [Achievements.probe()]
+  def probes({:kill, creature_id, _faction}) do
+    [{:kill_creature, creature_id, 0, 1}] ++
+      for group <- Targets.groups(creature_id), do: {:kill_group, group, 0, 1}
+  end
+
+  def probes({:quest_complete, quest_id}), do: [{:quest, quest_id, 0, 1}]
+  def probes({:level, level}), do: [{:level, 0, 0, level}]
+  def probes({:zone_entered, zone_ids, _world}), do: for(id <- zone_ids, do: {:zone, id, 0, 1})
+  def probes({:path_mission_completed, _path}), do: [{:path_mission, 0, 0, 1}]
+  def probes({:path_level, path, level}), do: [{:path_level, path, 0, level}]
+  def probes({:currency, type, amount}) when amount > 0, do: [{:currency, type, 0, amount}]
+  def probes({:taxi_node, node_id}), do: [{:taxi, node_id, 0, 1}]
+  def probes({:group_joined}), do: [{:group_joined, 0, 0, 1}]
+  def probes({:emote, creature_id, emote_id}), do: [{:emote, creature_id, emote_id, 1}]
+  def probes({:reputation_level, faction, level}), do: [{:reputation, faction, level, 1}]
+  def probes({:title_count, count}), do: [{:title_count, 0, 0, count}]
+  def probes(_event), do: []
+
+  # The unit Prerequisite.tbl entries are checked against.
+  defp meets_fun(state) do
+    character = state.character
+
+    unit = %{
+      level: character[:level] || 1,
+      race: character[:race],
+      class: character[:class],
+      faction: character[:faction_id],
+      path: character[:active_path],
+      world_id: character[:world_id],
+      achievements: MapSet.new(Achievements.completed_ids(state.achievements)),
+      titles: MapSet.new(Titles.owned_ids(state.titles))
+    }
+
+    fn prerequisite_id -> Prerequisite.met?(prerequisite_id, unit) end
+  end
+
+  defp put_character(state, key, value), do: put_in(state.character[key], value)
+
+  # ---------------------------------------------------------------------------
+  # Commands (GM chat and the admin portal)
+  # ---------------------------------------------------------------------------
+
+  @doc """
+  Run a command: returns the new state, a result and the effects.
+
+    * `{:grant_achievement, id}` / `{:revoke_achievement, id}` /
+      `{:set_achievement_progress, id, data0}`
+    * `{:grant_title, id}` / `{:revoke_title, id}` / `{:set_active_title, id}`
+    * `{:add_reputation, faction, delta}` / `{:set_reputation, faction, amount}` /
+      `{:reset_reputation, faction}`
+    * `{:grant_all_titles}` / `{:revoke_all_titles}`
+  """
+  @spec command(t(), tuple(), DateTime.t()) :: {t(), :ok | {:error, term()}, [tuple()]}
+  def command(state, {:grant_achievement, id}, now) do
+    case Achievements.grant(state.achievements, id, now) do
+      {_, {:error, reason}} ->
+        {state, {:error, reason}, []}
+
+      {achievements, change} ->
+        {state, effects, follow_ups} = achieved(%{state | achievements: achievements}, [change])
+        {state, effects} = settle(state, follow_ups, now, effects)
+        {state, :ok, effects}
+    end
+  end
+
+  def command(state, {:revoke_achievement, id}, _now) do
+    case Achievements.revoke(state.achievements, id) do
+      {_, false} ->
+        {state, {:error, :not_found}, []}
+
+      {achievements, true} ->
+        entry = %{achievement_id: id, data0: 0, data1: 0, date_completed: nil}
+
+        {%{state | achievements: achievements}, :ok,
+         [
+           {:delete_achievement, id},
+           {:send, %ServerAchievementUpdate{deleted: true, achievements: [entry]}},
+           {:log, :info, "[Achievement] #{state.name}: achievement #{id} revoked"}
+         ]}
+    end
+  end
+
+  def command(state, {:set_achievement_progress, id, data0}, now) do
+    case Achievements.set_progress(state.achievements, id, data0, now) do
+      {_, {:error, reason}} ->
+        {state, {:error, reason}, []}
+
+      {achievements, change} ->
+        {state, effects, follow_ups} = achieved(%{state | achievements: achievements}, [change])
+        {state, effects} = settle(state, follow_ups, now, effects)
+        {state, :ok, effects}
+    end
+  end
+
+  def command(state, {:grant_title, title_id}, now) do
+    if Titles.exists?(title_id) do
+      {state, effects, follow_ups} = grant_title(state, title_id)
+      {state, effects} = settle(state, follow_ups, now, effects)
+      {state, :ok, effects}
+    else
+      {state, {:error, :unknown_title}, []}
+    end
+  end
+
+  def command(state, {:revoke_title, title_id}, now) do
+    case Titles.revoke(state.titles, title_id) do
+      {_, {:error, reason}} ->
+        {state, {:error, reason}, []}
+
+      {titles, changes} ->
+        state = %{state | titles: titles}
+
+        effects =
+          [
+            {:save_titles, Enum.filter(Titles.rows(titles), &(&1.title_id == title_id))},
+            {:send, %ServerTitleUpdate{title_id: title_id, revoked: true}},
+            {:log, :info, "[Title] #{state.name} lost title #{title_id}"},
+            {:telemetry, [:bezgelor, :title, :revoked], %{count: 1}, %{character_id: state.character_id, title_id: title_id}}
+          ] ++ active_title_cleared(state, changes)
+
+        {state, effects} = settle(state, [{:title_count, Titles.owned_count(titles)}], now, effects)
+        {state, :ok, effects}
+    end
+  end
+
+  def command(state, {:set_active_title, title_id}, _now) do
+    case Titles.set_active(state.titles, title_id) do
+      {_, {:error, reason}} ->
+        {state, {:error, reason}, [{:log, :warning, "[Title] #{state.name}: cannot use title #{title_id}: #{reason}"}]}
+
+      {_, :unchanged} ->
+        {state, :ok, []}
+
+      {titles, :ok} ->
+        state = %{state | titles: titles}
+
+        {state, :ok,
+         [
+           {:save_active_title, title_id},
+           {:zone_title, title_id},
+           {:log, :info, "[Title] #{state.name} set active title #{title_id}"},
+           {:telemetry, [:bezgelor, :title, :set], %{count: 1}, %{character_id: state.character_id, title_id: title_id}}
+         ]}
+    end
+  end
+
+  def command(state, {:grant_all_titles}, now) do
+    # "client crashes if too many single title updates are sent" (NexusForever):
+    # the titles are added without a packet each and the list is sent whole.
+    ids = BezgelorData.Store.list_character_titles() |> Enum.map(& &1.id) |> Enum.filter(&(&1 <= @max_title))
+
+    titles =
+      Enum.reduce(ids, state.titles, fn id, titles -> elem(Titles.add(titles, id), 0) end)
+
+    state = %{state | titles: titles}
+
+    {state, effects} =
+      settle(state, [{:title_count, Titles.owned_count(titles)}], now, [
+        {:save_titles, Titles.rows(titles)},
+        {:send, titles_packet(titles)}
+      ])
+
+    {state, :ok, effects}
+  end
+
+  def command(state, {:revoke_all_titles}, now) do
+    {titles, _} =
+      Enum.reduce(Titles.owned_ids(state.titles), {state.titles, []}, fn id, {titles, acc} ->
+        case Titles.revoke(titles, id) do
+          {titles, changes} when is_list(changes) -> {titles, acc ++ changes}
+          {titles, _} -> {titles, acc}
+        end
+      end)
+
+    state = %{state | titles: titles}
+
+    effects = [
+      {:save_titles, Titles.rows(titles)},
+      {:send, titles_packet(titles)},
+      {:save_active_title, titles.active},
+      {:zone_title, titles.active}
+    ]
+
+    {state, effects} = settle(state, [{:title_count, 0}], now, effects)
+    {state, :ok, effects}
+  end
+
+  def command(state, {:add_reputation, faction, delta}, now) do
+    {state, effects, follow_ups} = reputation_gain(state, faction, delta, :admin, [])
+    {state, effects} = settle(state, follow_ups, now, effects)
+    {state, reputation_result(effects, faction), effects}
+  end
+
+  def command(state, {:set_reputation, faction, amount}, now) do
+    command(state, {:add_reputation, faction, Reputation.clamp(amount) - Map.get(state.reputation, faction, 0.0)}, now)
+  end
+
+  def command(state, {:reset_reputation, faction}, _now) do
+    case Map.pop(state.reputation, faction) do
+      {nil, _} ->
+        {state, {:error, :not_found}, []}
+
+      {old, amounts} ->
+        # The client holds a running total, so undo it with a delta.
+        effects = [
+          {:delete_reputation, faction},
+          {:send, %ServerReputationUpdate{faction_id: faction, value: -old}},
+          {:log, :info, "[Reputation] #{state.name}: reputation with #{faction} reset"}
+        ]
+
+        {%{state | reputation: amounts}, :ok, effects}
+    end
+  end
+
+  defp reputation_result(effects, faction) do
+    if Enum.any?(effects, &match?({:save_reputation, ^faction, _}, &1)),
+      do: :ok,
+      else: if(Reputation.tracked?(faction), do: :ok, else: {:error, :untracked_faction})
+  end
+
+  defp active_title_cleared(state, changes) do
+    if {:active, 0} in changes do
+      [{:save_active_title, 0}, {:zone_title, 0}, {:log, :info, "[Title] #{state.name}: active title cleared"}]
+    else
+      []
+    end
+  end
+
+  # Handle the events a command set off.
+  defp settle(state, follow_ups, now, effects) do
+    {state, more} = run(state, follow_ups, now, [])
+    {state, effects ++ more}
+  end
+
+  @doc "ServerTitles for the whole list (login, bulk grants)."
+  @spec titles_packet(Titles.t()) :: struct()
+  def titles_packet(titles) do
+    %BezgelorProtocol.Packets.World.ServerTitles{
+      titles: for(t <- Titles.rows(titles), do: Map.take(t, [:title_id, :revoked, :time_remaining]))
+    }
+  end
+
+  @doc "The active title as a ServerTitleSet for the player `guid`."
+  @spec title_set_packet(non_neg_integer(), non_neg_integer()) :: struct()
+  def title_set_packet(guid, title_id), do: %ServerTitleSet{guid: guid, title: title_id}
+
+  @doc "Elapsed play seconds: timed titles count down. Returns `{state, effects}`."
+  @spec tick(t(), non_neg_integer(), DateTime.t()) :: {t(), [tuple()]}
+  def tick(state, seconds, now) do
+    case Titles.tick(state.titles, seconds) do
+      {titles, []} ->
+        {%{state | titles: titles}, [{:save_titles, Enum.filter(Titles.rows(titles), &(&1.time_remaining > 0))}]}
+
+      {titles, changes} ->
+        state = %{state | titles: titles}
+
+        expired = for {:revoked, id} <- changes, do: id
+
+        effects =
+          [{:save_titles, Titles.rows(titles)}] ++
+            for(id <- expired, do: {:send, %ServerTitleUpdate{title_id: id, revoked: true}}) ++
+            active_title_cleared(state, changes) ++
+            [{:log, :info, "[Title] #{state.name}: timed titles expired: #{inspect(expired)}"}]
+
+        {state, more} = settle(state, [{:title_count, Titles.owned_count(titles)}], now, effects)
+        {state, more}
+    end
+  end
+end
