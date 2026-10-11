@@ -41,7 +41,8 @@ defmodule BezgelorPortalWeb.Admin.AccountLayerTest do
     {view, html}
   end
 
-  defp audit_actions(admin), do: Authorization.list_audit_log(admin_id: admin.id) |> Enum.map(& &1.action)
+  # (sorted: entries made in the same second have no defined order)
+  defp audit_actions(admin), do: Authorization.list_audit_log(admin_id: admin.id) |> Enum.map(& &1.action) |> Enum.sort()
 
   describe "currencies" do
     test "lists all 17 account currencies with the balances", %{conn: conn} do

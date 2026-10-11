@@ -44,7 +44,8 @@ defmodule BezgelorPortalWeb.Admin.CharacterAppearanceTest do
     {view, html}
   end
 
-  defp audit_actions(admin), do: Authorization.list_audit_log(admin_id: admin.id) |> Enum.map(& &1.action)
+  # (sorted: entries made in the same second have no defined order)
+  defp audit_actions(admin), do: Authorization.list_audit_log(admin_id: admin.id) |> Enum.map(& &1.action) |> Enum.sort()
 
   describe "costumes" do
     test "shows the slots, the saved costumes with their pieces, and the unlocked count", %{conn: conn} do
@@ -98,7 +99,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterAppearanceTest do
       assert length(GenericUnlocks.list(character.account_id)) == 251
       assert has_element?(view, "#dye-count", "251 of 251")
 
-      assert audit_actions(admin) == ["account.dye_unlock", "account.dye_revoke", "account.dye_unlock"]
+      assert audit_actions(admin) == ["account.dye_revoke", "account.dye_unlock", "account.dye_unlock"]
     end
 
     test "an unknown dye entry is refused", %{conn: conn, admin: admin} do
