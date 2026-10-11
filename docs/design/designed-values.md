@@ -546,9 +546,99 @@ stated.
 - **`!character xp`** grants with ExpReason Cheat; **`!character level`** takes
   2-50. Status: NF-default / NF deviation (see Experience).
 - **Non-command chat:** Say, Yell and Emote reach players within **155 units**
-  (NF GlobalChatManager); Zone chat reaches the zone; other channels are not
-  ported. Where: `zone/instance.ex` `@local_chat_distance`. Status:
-  NF-default.
+  (NF GlobalChatManager); Zone chat reaches the zone instance; the other
+  channels are in "Social" below. Where: `social/zone_hooks.ex`
+  `@local_chat_distance`. Status: NF-default.
+
+## Social: friends, ignore, presence, chat channels, /who, moderation
+
+Research and evidence: `docs/research/2026-10-11-social.md`. Tunables are
+`config :bezgelor_world, :social, [...]` (`Social.Config`), plus
+`:chat_log_retention_days` and `:chat_log_channels`.
+
+- **List limits 100 friends, 100 rivals, 100 ignores, 100 account friends; 10
+  invites waiting; invites last 7 days (10080 min); /who 50 results, 10 asks
+  per 60 s; 20 custom channels per player.** Where: `Social.Config`. Status:
+  NF-default (config).
+- **Zone chat is a server-side channel per world instance**, chat id
+  `10^12 + world id`, joined on entering a world (the old one left on a world
+  change), lines carry the id. NF has no zone chat; main sent chat id 0, which
+  the client cannot map to a channel (ChatChannel.tbl: Zone is server side,
+  flag 0x80). Scope unchanged: the zone instance. Where: `Social.Chat`
+  `zone_chat_id/1`. Status: designed (client decompile).
+- **Trade and Nexus are realm-wide** and joined at login; ServerChatZoneChange
+  is sent at login and on every zone change so the client names them. Whether
+  retail scoped them by zone is unknown. Where: `Social.Chat`. Status:
+  NF-default, open question.
+- **Offline time is positive days, never exactly 0** (one second for "just
+  logged out"); NF sends negative days, which the FriendsList addon shows as
+  "1 minute". Where: `Friends.Core.days_offline/2`. Status: NF deviation.
+- **A teleport is a presence move, not a logout and login** (same
+  connection), so friends see location changes, not flapping. Where:
+  `Social.Presence`. Status: designed.
+- **Friend invite confirmation:** the inviter gets `RequestSent` (NF is
+  silent on success). Where: `Social.Friends`. Status: NF deviation.
+- **Ignore semantics:** whispers from an ignored player are dropped and the
+  sender gets the normal accept (the list isn't revealed); channel, Trade,
+  Nexus, Zone and Say lines are skipped for the ignorer; group invites and
+  join requests are declined at once; friend invites are denied with "request
+  denied"; the ignorer may still whisper the ignored player. NF has no ignore
+  checks. Where: `Social.Whisper`, `Social.Chat.deliver/6`,
+  `Social.ZoneHooks.chat/4`, `Group.Core.invite/4` and `request_join/4`,
+  `Friends.Core.validate_add/2`. Status: designed.
+- **Invite refusals beyond NF** (its validator has TODOs): invitee blocks
+  requests (`FriendsBlocked`), ignores strangers (`BlockedForStrangers`; a
+  stranger is anyone not on the invitee's friend list). Status: designed.
+- **Away/busy auto-response:** a whisper to a player whose presence is away or
+  busy with a message set answers the sender with that message (ServerChat
+  with the auto-response bit, from the recipient, once per whisper). Presence,
+  both messages and the two flags are per account. Where: `Social.Whisper`,
+  `Friends.Accounts`. Status: designed.
+- **Invisible players look offline** to everyone but their account and their
+  friends: whisper fails, not in /who, last-seen in player info, no
+  characters in account friends' lists. Status: designed.
+- **Whisper limits:** same faction (NF), not yourself, 1-500 characters, 10
+  per 5 s. **Channel lines:** 1-500 characters, 15 per 5 s. Where:
+  `Social.Config` `:max_text_length`, `:whisper_throttle`, `:chat_throttle`.
+  Status: designed, to tune.
+- **Custom channel names** 1-32 characters (letters, digits, space, `_ . ' -`),
+  passwords 1-32 characters; the target of a kick also receives the action
+  line; an owner leaving passes ownership to a moderator, else the lowest
+  member id. Where: `Social.Chat.Core`. Status: designed (NF defers to its
+  text filter, which has no rules here).
+- **/who:** no parameters mean the asker's zone (NF's comment); a truncated
+  answer is `Partial`; invisible players are not listed; the level maximum is
+  exclusive (NF); a combo takes the first of race, path, class, zone, else
+  the name (NF; path 4 = none). Where: `Social.Who`. Status: NF-default plus
+  designed, open question.
+- **Account friends:** mutual, one row; each side a private note; the
+  display name is the nickname (1-32 characters: letters, digits, space,
+  `_ . ' -`; unique, case-insensitive) or `Account <id>`, never the email;
+  the invite by email reveals nothing but "player not found". Where:
+  `Friends.Accounts`. Status: designed.
+- **Item links** relay as item ids (NF's own TODO); unresolved links are
+  dropped; ServerChatAccept carries no ItemFull yet. Where:
+  `Chat.Formats.relay/2`, `Social.Text`. Status: NF-default, gap.
+- **No server-side profanity filter:** the client filters (`chat.filter`).
+  Status: designed, from the Lua UI.
+- **Chat log:** every line of the channel types 4 5 6 7 9 11 18 33 34 is kept
+  **7 days** and then pruned hourly; `0` days logs nothing. Written in batches
+  every second; 1000 lines are retried if the database is down. Searches
+  return at most 500 rows (the console shows 200). Where:
+  `Social.Config.chat_log_retention_days/0`, `chat_log_channels/0`,
+  `Social.Moderation`. Status: user decision (retention default 7 days,
+  configurable), designed (the rest).
+- **Mutes:** checked on every chat line (not `!` commands); a refused line
+  gets `GMMuted` and a System line at most every 30 s; expiry is checked at
+  use and swept every 30 s; an account-wide option. Where: `Social.Moderation`.
+  Status: designed.
+- **GM whisper:** shown from `"GM <label>"` (default label `Team`, 24
+  characters), with the GM bit of ServerChat; players can't reply. Where:
+  `Social.Moderation.gm_whisper/4`. Status: designed.
+- **Permissions** `chat.view_logs`, `chat.mute`, `chat.whisper`; Moderator and
+  Admin roles have all three. Every moderation action and every log search is
+  audited. Where: `seeds/permissions.exs`, `seeds/roles.exs`, `Admin.ChatLive`.
+  Status: designed.
 ## Network and session
 
 - **Creature visibility: send at 200 units, forget at 220**, re-check after

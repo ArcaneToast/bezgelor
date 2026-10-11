@@ -309,6 +309,23 @@ checklist"):
 
 Report what each tier shows: window, centre text, chat line.
 
+## O. Friends, ignore, presence, whispers, channels, /who, chat moderation (new)
+
+Needs a second Exile character on a second account in a second client. The
+full checklist (26 steps, including the admin portal) and the open questions
+are in `docs/research/2026-10-11-social.md`. The short version:
+
+1. Login: Zone, Trade and Nexus channels exist and are named after the zone.
+2. `/friend Second`: invite popup, accept, mutual; friends come online and go
+   offline with a chat line; their zone and level update.
+3. Ignore: whispers, channel lines, zone chat and group invites from an ignored
+   player don't arrive, and the ignored player isn't told.
+4. `/w`, reply, whisper to an offline name, away/busy auto-response, invisible.
+5. `/join Tanks`, talk, owner/moderator/mute/kick/password; `/trade`, `/nexus`, `/z`.
+6. `/who`, `/who Name`, `/who 3-5`.
+7. Portal `/admin/social` and `/admin/chat`: log search, mute (the player is
+   told, chat refused, ends by itself), GM whisper, announcement.
+
 ## Not in this round
 
 - Loot tables: kills give credits and, half the time, a family junk item

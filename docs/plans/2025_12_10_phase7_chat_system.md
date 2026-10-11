@@ -1,5 +1,9 @@
 # Phase 7: Chat System - Implementation Plan
 
+> **Superseded (2026-10-11).** This plan was written without the real protocol and
+> its code was removed in F1. Chat, whispers, channels, friends and /who are
+> `BezgelorWorld.Social` now; see `docs/research/2026-10-11-social.md`.
+
 **Status:** ✅ Complete
 
 **Goal:** Implement basic chat functionality so players can communicate in the game world.
