@@ -9,7 +9,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
   - Teleport
   - Rename
   - Delete/Restore
-  - Item grant (via mail)
+  - Item grant (offline characters, into their bags)
   - Currency grant
   """
   use BezgelorPortalWeb, :live_view
@@ -589,7 +589,8 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
           />
         </div>
         <p class="text-sm text-base-content/70">
-          Item will be sent via system mail.
+          Added straight to the character's bags (offline characters only; system mail
+          delivery comes with the mail port).
         </p>
         <div class="modal-action">
           <button type="button" class="btn" phx-click="hide_item_modal">Cancel</button>
@@ -764,9 +765,8 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
 
     with {item_id, ""} <- Integer.parse(item_id_str),
          {quantity, ""} <- Integer.parse(qty_str) do
-      # Send via mail system
-      case BezgelorDb.Mail.send_system_mail(character.id, "Admin Item Grant", "You have received an item from an administrator.", attachments: [{item_id, quantity}]) do
-        {:ok, _} ->
+      case BezgelorWorld.Portal.grant_item(character.id, item_id, quantity) do
+        :ok ->
           Authorization.log_action(admin, "character.grant_item", "character", character.id, %{
             item_id: item_id,
             quantity: quantity
@@ -774,11 +774,18 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
 
           {:noreply,
            socket
-           |> put_flash(:info, "Item sent via mail")
+           |> put_flash(:info, "Item added to #{character.name}'s bags")
            |> assign(show_item_modal: false)}
 
-        {:error, _} ->
-          {:noreply, put_flash(socket, :error, "Failed to send item")}
+        {:error, :online} ->
+          {:noreply,
+           put_flash(socket, :error, "#{character.name} is online: use !item add in game, or grant after logout")}
+
+        {:error, :item_inventory_full} ->
+          {:noreply, put_flash(socket, :error, "#{character.name}'s bags are full")}
+
+        {:error, reason} ->
+          {:noreply, put_flash(socket, :error, "Failed to grant item: #{inspect(reason)}")}
       end
     else
       _ -> {:noreply, put_flash(socket, :error, "Invalid input")}

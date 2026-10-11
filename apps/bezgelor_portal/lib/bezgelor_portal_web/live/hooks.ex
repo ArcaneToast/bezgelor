@@ -118,7 +118,6 @@ defmodule BezgelorPortalWeb.Live.Hooks do
     "characters.modify_items",
     "economy.view_stats",
     "economy.view_transactions",
-    "events.manage",
     "events.broadcast_message",
     "server.view_logs",
     "admin.manage_roles",
@@ -156,7 +155,7 @@ defmodule BezgelorPortalWeb.Live.Hooks do
     try do
       BezgelorWorld.Portal.server_status()
     rescue
-      _ -> %{online_players: 0, maintenance_mode: false, uptime_seconds: 0}
+      _ -> %{online_players: 0, active_zones: 0, uptime_seconds: 0}
     end
   end
 end

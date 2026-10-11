@@ -5,7 +5,7 @@ defmodule BezgelorPortalWeb.Admin.EconomyLive do
   Features:
   - Economy statistics overview
   - Transaction log viewer
-  - Gift/grant tools for currency and items
+  - Currency grants (item gifts wait for the mail port)
 
   Note: Full economy tracking is not yet implemented.
   This provides the UI framework for when the backend is ready.
@@ -13,7 +13,6 @@ defmodule BezgelorPortalWeb.Admin.EconomyLive do
   use BezgelorPortalWeb, :live_view
 
   alias BezgelorDb.{Authorization, Characters, Inventory}
-  alias BezgelorDb.Mail
 
   @impl true
   def mount(_params, _session, socket) do
@@ -25,9 +24,7 @@ defmodule BezgelorPortalWeb.Admin.EconomyLive do
        gift_form: %{
          "recipient_type" => "character",
          "recipient" => "",
-         "gift_type" => "item",
-         "item_id" => "",
-         "quantity" => "1",
+         "gift_type" => "currency",
          "currency_type" => "1",
          "amount" => "",
          "reason" => ""
@@ -203,7 +200,9 @@ defmodule BezgelorPortalWeb.Admin.EconomyLive do
         <div class="card-body">
           <h2 class="card-title">Send Gift</h2>
           <p class="text-sm text-base-content/70 mb-4">
-            Send items or currency to a character. All gifts are logged to the audit log.
+            Grant currency to a character (written to the database; an online player sees it
+            after relogging). Item gifts arrive with the mail port. All grants are logged to
+            the audit log.
           </p>
 
           <form phx-submit="send_gift" class="space-y-4">
@@ -222,49 +221,9 @@ defmodule BezgelorPortalWeb.Admin.EconomyLive do
               />
             </div>
 
-            <!-- Gift Type -->
-            <div class="form-control">
-              <label class="label">
-                <span class="label-text">Gift Type</span>
-              </label>
-              <select name="gift_type" class="select select-bordered" phx-change="update_gift_type">
-                <option value="item" selected={@form["gift_type"] == "item"}>Item</option>
-                <option value="currency" selected={@form["gift_type"] == "currency"}>Currency</option>
-              </select>
-            </div>
-
-            <!-- Item fields -->
-            <div :if={@form["gift_type"] == "item"} class="space-y-4">
-              <div class="form-control">
-                <label class="label">
-                  <span class="label-text">Item ID</span>
-                </label>
-                <input
-                  type="number"
-                  name="item_id"
-                  value={@form["item_id"]}
-                  class="input input-bordered"
-                  required
-                />
-              </div>
-              <div class="form-control">
-                <label class="label">
-                  <span class="label-text">Quantity</span>
-                </label>
-                <input
-                  type="number"
-                  name="quantity"
-                  min="1"
-                  max="999"
-                  value={@form["quantity"]}
-                  class="input input-bordered"
-                  required
-                />
-              </div>
-            </div>
-
             <!-- Currency fields -->
-            <div :if={@form["gift_type"] == "currency"} class="space-y-4">
+            <input type="hidden" name="gift_type" value="currency" />
+            <div class="space-y-4">
               <div class="form-control">
                 <label class="label">
                   <span class="label-text">Currency Type</span>
@@ -374,12 +333,6 @@ defmodule BezgelorPortalWeb.Admin.EconomyLive do
   end
 
   @impl true
-  def handle_event("update_gift_type", %{"gift_type" => gift_type}, socket) do
-    form = Map.put(socket.assigns.gift_form, "gift_type", gift_type)
-    {:noreply, assign(socket, gift_form: form)}
-  end
-
-  @impl true
   def handle_event("send_gift", params, socket) do
     admin = socket.assigns.current_account
     recipient_name = params["recipient"]
@@ -393,32 +346,6 @@ defmodule BezgelorPortalWeb.Admin.EconomyLive do
       character ->
         result = send_gift(admin, character, gift_type, params, reason)
         {:noreply, assign(socket, gift_result: result)}
-    end
-  end
-
-  defp send_gift(admin, character, "item", params, reason) do
-    with {item_id, ""} <- Integer.parse(params["item_id"] || ""),
-         {quantity, ""} <- Integer.parse(params["quantity"] || "1") do
-      case Mail.send_system_mail(
-             character.id,
-             "Admin Gift",
-             "You have received a gift from an administrator. Reason: #{reason}",
-             attachments: [{item_id, quantity}]
-           ) do
-        {:ok, _} ->
-          Authorization.log_action(admin, "character.grant_item", "character", character.id, %{
-            item_id: item_id,
-            quantity: quantity,
-            reason: reason
-          })
-
-          %{success: true, message: "Sent #{quantity}x Item ##{item_id} to #{character.name}"}
-
-        {:error, _} ->
-          %{success: false, message: "Failed to send mail"}
-      end
-    else
-      _ -> %{success: false, message: "Invalid item ID or quantity"}
     end
   end
 
@@ -451,6 +378,9 @@ defmodule BezgelorPortalWeb.Admin.EconomyLive do
       _ -> %{success: false, message: "Invalid currency type or amount"}
     end
   end
+
+  defp send_gift(_admin, _character, _type, _params, _reason),
+    do: %{success: false, message: "Only currency grants are available"}
 
   # Map legacy numeric IDs to atom-based currency types
   defp currency_id_to_atom(1), do: :gold

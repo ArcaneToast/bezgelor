@@ -106,10 +106,7 @@ defmodule BezgelorPortalWeb.Router do
       live "/roles", RolesLive, :index
       live "/roles/:id/edit", RoleEditLive, :edit
 
-      # Event Management
-      live "/events", EventsLive, :index
-
-      # Instance Management
+      # Zone instances
       live "/instances", InstancesLive, :index
 
       # Server Operations
