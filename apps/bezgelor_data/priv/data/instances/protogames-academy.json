@@ -1,0 +1,6342 @@
+{
+ "schema": "bezgelor.instance.v1",
+ "generated_by": "docs/dungeons research pass 2026-10-10 (not wired into code)",
+ "slug": "protogames-academy",
+ "name": "Protogames Academy",
+ "kind": "dungeon",
+ "level": {
+  "normal_creature_level": 10,
+  "queue_min": 10,
+  "veteran_creature_level": 50
+ },
+ "difficulties": {
+  "normal": {
+   "creature_tier": 1,
+   "matching_game_map_id": 70
+  },
+  "veteran": {
+   "creature_tier": 5
+  },
+  "prime": {
+   "matching_game_map_ids": [
+    95,
+    127
+   ]
+  }
+ },
+ "expected_completion_minutes": 30,
+ "timer_bonus_minutes": 23,
+ "world_id": 3173,
+ "world_asset": "Map/UltimateProtogamesJuniors",
+ "zone_ids": [
+  4505,
+  4507,
+  4508,
+  4509,
+  4651,
+  4652
+ ],
+ "public_event_ids": [
+  667
+ ],
+ "matching_game_map_ids": [
+  70,
+  95,
+  127
+ ],
+ "coordinate_note": "position = [x, y, z] with y up (WorldLocation2 position0..2); yaw in degrees about +y from the WorldLocation2 facing quaternion",
+ "labels": {
+  "derived": "from client tables (table and row cited in basis)",
+  "reference": "from a public guide or video (URL in basis)",
+  "guess": "extrapolated (reasoning in basis)"
+ },
+ "entrances": [
+  {
+   "label": "instance start (Basic Confrontation Zone gather point)",
+   "position": [
+    -24400.12,
+    -974.67,
+    -28977.07
+   ],
+   "yaw": 228.3,
+   "world_location_id": 48842,
+   "source": "guess",
+   "basis": "Objective 4490 anchors at WorldLocation2 48842 r15."
+  },
+  {
+   "label": "open-world entrance portals (capital-adjacent zones)",
+   "position": [
+    4171.57,
+    -1051.77,
+    -4066.24
+   ],
+   "yaw": 98.0,
+   "source": "derived",
+   "basis": "NF world DB captures: creature 67845 (InstancePortal 170) in Algoroc (nf-worlddb/repo/Alizar/Algoroc.sql line 29989, world 51), Celestion (line 40599), Ellevar (Olyssia/Ellevar.sql line 31020, world 22) and Deradune (line 31890). Position given is the Algoroc one."
+  }
+ ],
+ "objectives": [
+  {
+   "event_id": 667,
+   "objective_id": 4341,
+   "type": 5,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 667,
+   "objective_id": 4342,
+   "type": 0,
+   "count": 0,
+   "target_group_id": 12356,
+   "creature_ids": [
+    67475,
+    71082
+   ],
+   "world_location_id": 50173,
+   "medal_points": 500,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -24330.6,
+    -974.09,
+    -28917.8
+   ]
+  },
+  {
+   "event_id": 667,
+   "objective_id": 4343,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 7934,
+   "creature_ids": [
+    52593
+   ],
+   "world_location_id": 48846,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -19804.34,
+    -945.54,
+    -29483.94
+   ]
+  },
+  {
+   "event_id": 667,
+   "objective_id": 4345,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 7940,
+   "creature_ids": [
+    33847
+   ],
+   "world_location_id": 48850,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -15760.69,
+    -904.84,
+    -29638.53
+   ]
+  },
+  {
+   "event_id": 667,
+   "objective_id": 4346,
+   "type": 5,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": 50175,
+   "medal_points": 500,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -15808.7,
+    -900.04,
+    -29596.8
+   ]
+  },
+  {
+   "event_id": 667,
+   "objective_id": 4436,
+   "type": 5,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 3500,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 667,
+   "objective_id": 4437,
+   "type": 5,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 667,
+   "objective_id": 4438,
+   "type": 5,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 667,
+   "objective_id": 4439,
+   "type": 5,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 667,
+   "objective_id": 4487,
+   "type": 5,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 667,
+   "objective_id": 4490,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 7932,
+   "creature_ids": [
+    26444
+   ],
+   "world_location_id": 48842,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -24400.12,
+    -974.67,
+    -28977.07
+   ]
+  },
+  {
+   "event_id": 667,
+   "objective_id": 4491,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 7934,
+   "creature_ids": [
+    52593
+   ],
+   "world_location_id": 48846,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -19804.34,
+    -945.54,
+    -29483.94
+   ]
+  },
+  {
+   "event_id": 667,
+   "objective_id": 4492,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 7932,
+   "creature_ids": [
+    26444
+   ],
+   "world_location_id": 48842,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -24400.12,
+    -974.67,
+    -28977.07
+   ]
+  },
+  {
+   "event_id": 667,
+   "objective_id": 4493,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 7933,
+   "creature_ids": [
+    52589
+   ],
+   "world_location_id": 48843,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -24504.89,
+    -974.75,
+    -28857.48
+   ]
+  },
+  {
+   "event_id": 667,
+   "objective_id": 4494,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 7934,
+   "creature_ids": [
+    52593
+   ],
+   "world_location_id": 48846,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -19804.34,
+    -945.54,
+    -29483.94
+   ]
+  },
+  {
+   "event_id": 667,
+   "objective_id": 4495,
+   "type": 0,
+   "count": 0,
+   "target_group_id": 12358,
+   "creature_ids": [
+    67663,
+    71538
+   ],
+   "world_location_id": 48346,
+   "medal_points": 750,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -24360.97,
+    -972.7,
+    -28943.9
+   ]
+  },
+  {
+   "event_id": 667,
+   "objective_id": 4496,
+   "type": 0,
+   "count": 0,
+   "target_group_id": 12357,
+   "creature_ids": [
+    67594,
+    71319
+   ],
+   "world_location_id": 48386,
+   "medal_points": 500,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -24424.6,
+    -974.09,
+    -28788.1
+   ]
+  },
+  {
+   "event_id": 667,
+   "objective_id": 4497,
+   "type": 0,
+   "count": 1,
+   "target_group_id": 12359,
+   "creature_ids": [
+    67668,
+    71203
+   ],
+   "world_location_id": 50174,
+   "medal_points": 500,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -19777.14,
+    -946.84,
+    -29457.42
+   ]
+  },
+  {
+   "event_id": 667,
+   "objective_id": 4498,
+   "type": 0,
+   "count": 0,
+   "target_group_id": 12360,
+   "creature_ids": [
+    67757,
+    71205
+   ],
+   "world_location_id": 50174,
+   "medal_points": 500,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -19777.14,
+    -946.84,
+    -29457.42
+   ]
+  },
+  {
+   "event_id": 667,
+   "objective_id": 4499,
+   "type": 0,
+   "count": 0,
+   "target_group_id": 12361,
+   "creature_ids": [
+    68096,
+    71209
+   ],
+   "world_location_id": 50174,
+   "medal_points": 750,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -19777.14,
+    -946.84,
+    -29457.42
+   ]
+  },
+  {
+   "event_id": 667,
+   "objective_id": 4500,
+   "type": 19,
+   "count": 1,
+   "target_group_id": 7939,
+   "creature_ids": [],
+   "world_location_id": 48846,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -19804.34,
+    -945.54,
+    -29483.94
+   ]
+  },
+  {
+   "event_id": 667,
+   "objective_id": 4501,
+   "type": 19,
+   "count": 1,
+   "target_group_id": 7936,
+   "creature_ids": [],
+   "world_location_id": 48842,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -24400.12,
+    -974.67,
+    -28977.07
+   ]
+  },
+  {
+   "event_id": 667,
+   "objective_id": 4517,
+   "type": 5,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 667,
+   "objective_id": 4518,
+   "type": 5,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 667,
+   "objective_id": 4519,
+   "type": 5,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 667,
+   "objective_id": 4694,
+   "type": 17,
+   "count": null,
+   "target_group_id": 12590,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 667,
+   "objective_id": 4930,
+   "type": 5,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 500,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 667,
+   "objective_id": 4931,
+   "type": 5,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 500,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 667,
+   "objective_id": 4932,
+   "type": 5,
+   "count": 30,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 500,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 667,
+   "objective_id": 4933,
+   "type": 5,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 500,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 667,
+   "objective_id": 4934,
+   "type": 5,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 500,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 667,
+   "objective_id": 4935,
+   "type": 5,
+   "count": 5,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 500,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 667,
+   "objective_id": 4936,
+   "type": 5,
+   "count": 15,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 500,
+   "category": 3,
+   "fail_ms": 10000,
+   "source": "derived"
+  },
+  {
+   "event_id": 667,
+   "objective_id": 4960,
+   "type": 25,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 2500,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 667,
+   "objective_id": 5156,
+   "type": 5,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 667,
+   "objective_id": 5181,
+   "type": 5,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived"
+  }
+ ],
+ "anchors": [
+  {
+   "world_location_id": 48284,
+   "position": [
+    -29439.25,
+    -775.67,
+    -29386.15
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4509,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 48285,
+   "position": [
+    -24411.86,
+    -974.06,
+    -28988.45
+   ],
+   "yaw": 223.4,
+   "radius": 1.0,
+   "zone_id": 4651,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 48292,
+   "position": [
+    -19820.11,
+    -945.4,
+    -29495.1
+   ],
+   "yaw": 234.1,
+   "radius": 1.0,
+   "zone_id": 4507,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 48294,
+   "position": [
+    -15647.39,
+    -885.17,
+    -29715.36
+   ],
+   "yaw": 134.9,
+   "radius": 1.0,
+   "zone_id": 4508,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 48346,
+   "position": [
+    -24360.97,
+    -972.7,
+    -28943.9
+   ],
+   "yaw": 141.3,
+   "radius": 1.0,
+   "zone_id": 4651,
+   "referenced_by": "QuestDirectionEntry3797.worldLocation2Id'';PublicEventObjective4495.worldLocation2Id'Defeat $(creature=67663) by interrupting him and running to '",
+   "use": "objective 4495 Iruki",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 48347,
+   "position": [
+    -24463.41,
+    -973.47,
+    -28822.16
+   ],
+   "yaw": -44.8,
+   "radius": 1.0,
+   "zone_id": 4652,
+   "referenced_by": "QuestDirectionEntry3799.worldLocation2Id''",
+   "use": "Iruki room, quest direction",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 48385,
+   "position": [
+    -24510.5,
+    -974.72,
+    -28862.3
+   ],
+   "yaw": 229.9,
+   "radius": 1.0,
+   "zone_id": 4652,
+   "referenced_by": "Spell76206.effTeleport.db0",
+   "use": "Gromka teleport target (Spell4 76206)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 48386,
+   "position": [
+    -24424.6,
+    -974.09,
+    -28788.1
+   ],
+   "yaw": 47.6,
+   "radius": 1.0,
+   "zone_id": 4652,
+   "referenced_by": "PublicEventObjective4496.worldLocation2Id'Defeat $(creature=67594) by avoiding telegraphs and interrup';Spell76207.effTeleport.db0",
+   "use": "objective 4496 Gromka",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 48842,
+   "position": [
+    -24400.12,
+    -974.67,
+    -28977.07
+   ],
+   "yaw": 228.3,
+   "radius": 15.0,
+   "zone_id": 4651,
+   "referenced_by": "QuestDirectionEntry3798.worldLocation2Id'';PublicEventObjective4490.worldLocation2Id'Gather in the Basic Confrontation Zone to begin your first a';PublicEventObjective4492.worldLocation2Id'Gather to begin the next assessment';PublicEventObjective4501.worldLocation2Id'Make your way to the teleporter to go to the next event!'",
+   "use": "Basic Confrontation Zone gather point (r15)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 48843,
+   "position": [
+    -24504.89,
+    -974.75,
+    -28857.48
+   ],
+   "yaw": 0.0,
+   "radius": 15.0,
+   "zone_id": 4652,
+   "referenced_by": "QuestDirectionEntry3796.worldLocation2Id'';PublicEventObjective4493.worldLocation2Id'Gather to begin the next assessment'",
+   "use": "second Basic Confrontation room gather point (r15)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 48846,
+   "position": [
+    -19804.34,
+    -945.54,
+    -29483.94
+   ],
+   "yaw": 225.2,
+   "radius": 15.0,
+   "zone_id": 4507,
+   "referenced_by": "PublicEventObjective4343.worldLocation2Id'Gather to begin the next assessment';PublicEventObjective4491.worldLocation2Id'Gather to begin the next assessment';PublicEventObjective4494.worldLocation2Id'Gather to begin the next assessment';PublicEventObjective4500.worldLocation2Id'Make your way to the teleporter to go to the next event!'",
+   "use": "Intermediate Survival Seminar gather point (r15)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 48850,
+   "position": [
+    -15760.69,
+    -904.84,
+    -29638.53
+   ],
+   "yaw": 136.7,
+   "radius": 15.0,
+   "zone_id": 4508,
+   "referenced_by": "PublicEventObjective4345.worldLocation2Id'Meet with $(creature=67504)'",
+   "use": "Mandatory Review Zone meeting point (r15)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 49006,
+   "position": [
+    -24417.3,
+    -974.35,
+    -28994.21
+   ],
+   "yaw": 224.2,
+   "radius": 1.0,
+   "zone_id": 4651,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 49007,
+   "position": [
+    -19820.33,
+    -945.23,
+    -29494.85
+   ],
+   "yaw": 226.2,
+   "radius": 1.0,
+   "zone_id": 4507,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 49008,
+   "position": [
+    -15760.69,
+    -904.98,
+    -29638.54
+   ],
+   "yaw": 137.7,
+   "radius": 1.0,
+   "zone_id": 4508,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 49038,
+   "position": [
+    -24397.5,
+    -974.4,
+    -29013.1
+   ],
+   "yaw": 167.9,
+   "radius": 1.0,
+   "zone_id": 4651,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 49039,
+   "position": [
+    -24538.5,
+    -974.47,
+    -28852.13
+   ],
+   "yaw": 229.2,
+   "radius": 1.0,
+   "zone_id": 4652,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 49040,
+   "position": [
+    -19831.98,
+    -945.79,
+    -29494.76
+   ],
+   "yaw": 233.4,
+   "radius": 1.0,
+   "zone_id": 4507,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 49041,
+   "position": [
+    -15755.38,
+    -905.09,
+    -29626.15
+   ],
+   "yaw": 87.0,
+   "radius": 1.0,
+   "zone_id": 4508,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 49626,
+   "position": [
+    -29439.26,
+    -776.49,
+    -29392.18
+   ],
+   "yaw": 43.1,
+   "radius": 1.0,
+   "zone_id": 4509,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 50164,
+   "position": [
+    -24400.19,
+    -971.72,
+    -28977.15
+   ],
+   "yaw": 232.2,
+   "radius": 1.0,
+   "zone_id": 4651,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 50165,
+   "position": [
+    -24504.9,
+    -971.17,
+    -28857.5
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4652,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 50166,
+   "position": [
+    -19804.98,
+    -944.04,
+    -29484.44
+   ],
+   "yaw": 220.2,
+   "radius": 1.0,
+   "zone_id": 4507,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 50167,
+   "position": [
+    -15760.67,
+    -901.98,
+    -29638.55
+   ],
+   "yaw": 137.6,
+   "radius": 1.0,
+   "zone_id": 4508,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 50173,
+   "position": [
+    -24330.6,
+    -974.09,
+    -28917.8
+   ],
+   "yaw": 50.4,
+   "radius": 1.0,
+   "zone_id": 4651,
+   "referenced_by": "PublicEventObjective4342.worldLocation2Id'Defeat $(creature=67475) by interrupting its abilities'",
+   "use": "objective 4342 Invulnotron",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 50174,
+   "position": [
+    -19777.14,
+    -946.84,
+    -29457.42
+   ],
+   "yaw": 0.0,
+   "radius": 48.7,
+   "zone_id": 4507,
+   "referenced_by": "PublicEventObjective4497.worldLocation2Id'Defeat $(creature=67668) and destroy $m(creature=67724)';PublicEventObjective4498.worldLocation2Id'Defeat the $(creature=67757)';PublicEventObjective4499.worldLocation2Id'Defeat the $(creature=68096)'",
+   "use": "Seek-N-Slaughter / Icebox / Super-Invulnotron arena (r49)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 50175,
+   "position": [
+    -15808.7,
+    -900.04,
+    -29596.8
+   ],
+   "yaw": 31.9,
+   "radius": 37.2,
+   "zone_id": 4508,
+   "referenced_by": "PublicEventObjective4346.worldLocation2Id'Defeat $(creature=67944)'",
+   "use": "objective 4346 Wrathbone (r37)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 50305,
+   "position": [
+    -24306.0,
+    -974.59,
+    -28892.7
+   ],
+   "yaw": 49.0,
+   "radius": 1.0,
+   "zone_id": 4651,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 50312,
+   "position": [
+    -24419.4,
+    -974.22,
+    -28994.0
+   ],
+   "yaw": 46.3,
+   "radius": 1.0,
+   "zone_id": 4651,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 50541,
+   "position": [
+    -24381.8,
+    -973.85,
+    -28918.4
+   ],
+   "yaw": -41.7,
+   "radius": 1.0,
+   "zone_id": 4651,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 50542,
+   "position": [
+    -24340.0,
+    -974.84,
+    -28965.0
+   ],
+   "yaw": 137.8,
+   "radius": 1.0,
+   "zone_id": 4651,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 50581,
+   "position": [
+    -24468.7,
+    -973.47,
+    -28825.5
+   ],
+   "yaw": 231.0,
+   "radius": 1.0,
+   "zone_id": 4652,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 51103,
+   "position": [
+    -15795.9,
+    -904.14,
+    -29615.2
+   ],
+   "yaw": -84.4,
+   "radius": 1.0,
+   "zone_id": 4508,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  }
+ ],
+ "doors": [],
+ "spawns": [
+  {
+   "id": "pa-invulnotron",
+   "label": "Invulnotron (boss 1)",
+   "creature_id": {
+    "normal": 67475,
+    "veteran": 71082
+   },
+   "name": "Invulnotron",
+   "position": [
+    -24330.6,
+    -974.09,
+    -28917.8
+   ],
+   "yaw": 50.4,
+   "encounter": "invulnotron",
+   "role": "boss",
+   "source": "guess",
+   "basis": "Objective 4342 anchor (derived)."
+  },
+  {
+   "id": "pa-gromka",
+   "label": "Gromka the Flamewitch (boss 2)",
+   "creature_id": {
+    "normal": 67594,
+    "veteran": 71319
+   },
+   "name": "Gromka the Flamewitch",
+   "position": [
+    -24424.6,
+    -974.09,
+    -28788.1
+   ],
+   "yaw": 47.6,
+   "encounter": "gromka",
+   "role": "boss",
+   "source": "guess",
+   "basis": "Objective 4496 anchor (derived)."
+  },
+  {
+   "id": "pa-iruki",
+   "label": "Iruki Boldbeard (boss 3)",
+   "creature_id": {
+    "normal": 67663,
+    "veteran": 71538
+   },
+   "name": "Iruki Boldbeard",
+   "position": [
+    -24360.97,
+    -972.7,
+    -28943.9
+   ],
+   "yaw": 141.3,
+   "encounter": "iruki",
+   "role": "boss",
+   "source": "guess",
+   "basis": "Objective 4495 anchor (derived)."
+  },
+  {
+   "id": "pa-seek-n-slaughter",
+   "label": "Seek-N-Slaughter (boss 4)",
+   "creature_id": {
+    "normal": 67668,
+    "veteran": 71203
+   },
+   "name": "Seek-N-Slaughter",
+   "position": [
+    -19777.14,
+    -946.84,
+    -29457.42
+   ],
+   "yaw": 0.0,
+   "encounter": "seek_n_slaughter",
+   "role": "boss",
+   "source": "guess",
+   "basis": "Objective 4497 arena anchor WL50174 r49 (derived); the three Seminar bosses share it, one after another (guess)."
+  },
+  {
+   "id": "pa-icebox",
+   "label": "Icebox Mk. 2 (boss 5)",
+   "creature_id": {
+    "normal": 67757,
+    "veteran": 71205
+   },
+   "name": "Icebox Mk. 2",
+   "position": [
+    -19777.14,
+    -946.84,
+    -29457.42
+   ],
+   "yaw": 0.0,
+   "encounter": "icebox",
+   "role": "boss",
+   "source": "guess",
+   "basis": "Objective 4498, same arena (derived)."
+  },
+  {
+   "id": "pa-super-invulnotron",
+   "label": "Super-Invulnotron (boss 6)",
+   "creature_id": {
+    "normal": 68096,
+    "veteran": 71209
+   },
+   "name": "Super-Invulnotron",
+   "position": [
+    -19777.14,
+    -946.84,
+    -29457.42
+   ],
+   "yaw": 0.0,
+   "encounter": "super_invulnotron",
+   "role": "boss",
+   "source": "guess",
+   "basis": "Objective 4499, same arena (derived)."
+  },
+  {
+   "id": "pa-wrathbone",
+   "label": "Wrathbone (final boss)",
+   "creature_id": {
+    "normal": 67944,
+    "veteran": 71226
+   },
+   "name": "Wrathbone",
+   "position": [
+    -15808.7,
+    -900.04,
+    -29596.8
+   ],
+   "yaw": 31.9,
+   "encounter": "wrathbone",
+   "role": "boss",
+   "source": "guess",
+   "basis": "Objective 4346 anchor WL50175 r37 (derived)."
+  },
+  {
+   "id": "pa-exit",
+   "label": "Exit Protogames Academy",
+   "creature_id": {
+    "normal": 69790
+   },
+   "name": "Exit Protogames Academy",
+   "position": [
+    -15760.69,
+    -904.84,
+    -29638.53
+   ],
+   "yaw": 136.7,
+   "role": "portal",
+   "source": "guess",
+   "basis": "Creature2 69790 (InstancePortal 188)."
+  }
+ ],
+ "encounters": [
+  {
+   "id": "invulnotron",
+   "name": "Invulnotron",
+   "objective_id": 4342,
+   "creature_id": {
+    "normal": 67475,
+    "veteran": 71082
+   },
+   "notes": "\"Defeat Invulnotron by interrupting its abilities\" (derived objective text). Shield and Destroy: 30 s cast that wipes unless interrupted; 5 interrupts, 4 after 2016-03-30 (reference https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/, https://wildstar.fandom.com/wiki/Patch_03/30/2016); second cast adds knockback and tethers, third knockback and disarm.",
+   "abilities": [
+    {
+     "name": "Shield and Destroy",
+     "spell4_id": 76101,
+     "spell4_base_id": 52288,
+     "client_description": "[UPJ] e4342 - Invulnotron - IA Cycle - Knockdown (Cast) - Tier 1",
+     "cast_ms": 30000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "proxies_spell4_ids": [
+      76102,
+      76103,
+      76329
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Knockdown",
+     "spell4_id": 76102,
+     "spell4_base_id": 52289,
+     "client_description": "[UPJ] e4342 - Invulnotron - IA Cycle - Knockdown (Effect) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shielded",
+     "spell4_id": 76103,
+     "spell4_base_id": 52290,
+     "client_description": "[UPJ] e4342 - Invulnotron - IA Cycle - Interrupt Armor (Buff) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Dispel Interrupt Armor",
+     "spell4_id": 76104,
+     "spell4_base_id": 52291,
+     "client_description": "[UPJ] e4342 - Invulnotron - Interrupt Armor (Dispel) [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Moment of Opportunity",
+     "spell4_id": 76107,
+     "spell4_base_id": 52294,
+     "client_description": "[UPJ] e4342 - Invulnotron - IA Cycle - MOO - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "proxies_spell4_ids": [
+      78066
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shield and Destroy",
+     "spell4_id": 76109,
+     "spell4_base_id": 52296,
+     "client_description": "[UPJ] e4342 - Invulnotron - IA Cycle - Tether (Cast) - Tier 1",
+     "cast_ms": 30000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "proxies_spell4_ids": [
+      76103,
+      76110,
+      76329
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Tether",
+     "spell4_id": 76110,
+     "spell4_base_id": 52297,
+     "client_description": "[UPJ] e4342 - Invulnotron - IA Cycle - Tether (Effect) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shield and Destroy",
+     "spell4_id": 76111,
+     "spell4_base_id": 52298,
+     "client_description": "[UPJ] e4342 - Invulnotron - IA Cycle - Subdue (Cast) - Tier 1",
+     "cast_ms": 30000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "proxies_spell4_ids": [
+      76103,
+      76112,
+      76329
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Subdue",
+     "spell4_id": 76112,
+     "spell4_base_id": 52299,
+     "client_description": "[UPJ] e4342 - Invulnotron - IA Cycle - Subdue (Effect) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shield and Destroy",
+     "spell4_id": 76164,
+     "spell4_base_id": 52345,
+     "client_description": "[UPJ] e4342 - Invulnotron - IA Cycle - Basic (Cast) - Tier 1",
+     "cast_ms": 30000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "proxies_spell4_ids": [
+      76103,
+      76329,
+      78069
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Successful Interrupt",
+     "spell4_id": 78065,
+     "spell4_base_id": 53930,
+     "client_description": "[UPJ] e4342 - Invulnotron - IA Cycle - Successful Interrupt - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[UPJ] Room 1 - Boss 1 - IA Cycle - Dispel Buff [DNT]",
+     "spell4_id": 78066,
+     "spell4_base_id": 53931,
+     "client_description": "[UPJ] e4342 - Invulnotron - IA Cycle - Dispel Buff [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[UPJ] Room 1 - Boss 1 - IA Cycle - Proc [DNT]",
+     "spell4_id": 78069,
+     "spell4_base_id": 53934,
+     "client_description": "[UPJ] e4342 - Invulnotron - IA Cycle - Proc [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Disintegrate",
+     "spell4_id": 80556,
+     "spell4_base_id": 56070,
+     "client_description": "[UPJ] e4342 - Invulnotron - Disintegrate - Base (V) - Tier 1",
+     "cast_ms": 3000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 15298,
+       "shape": "square",
+       "params": [
+        80.0,
+        0.5,
+        4.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      81694
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Smash",
+     "spell4_id": 80564,
+     "spell4_base_id": 56076,
+     "client_description": "[UPJ] e4342 - Invulnotron - Auto Attack #1 (V) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      8.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Bash",
+     "spell4_id": 80565,
+     "spell4_base_id": 56077,
+     "client_description": "[UPJ] e4342 - Invulnotron - Auto Attack #2 (V) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      8.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Unstable Energy",
+     "spell4_id": 81669,
+     "spell4_base_id": 57168,
+     "client_description": "[UPJ] e4342 - Invulnotron - Unstable Energy (V) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 15310,
+       "shape": "circle",
+       "params": [
+        2.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Unstable Energy",
+     "spell4_id": 81670,
+     "spell4_base_id": 57169,
+     "client_description": "[UPJ] e4342 - Invulnotron - Unstable Energy - Player (V) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 15310,
+       "shape": "circle",
+       "params": [
+        2.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Impenetrable Shield",
+     "spell4_id": 81672,
+     "spell4_base_id": 57171,
+     "client_description": "[UPJ] e4342 - Invulnotron - Impenetrable Field (V) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shield and Destroy",
+     "spell4_id": 81673,
+     "spell4_base_id": 57172,
+     "client_description": "[UPJ] e4342 - Invulnotron - Shield and Destroy (V) - Tier 1",
+     "cast_ms": 25000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "proxies_spell4_ids": [
+      81672
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Interrupt Armor",
+     "spell4_id": 81676,
+     "spell4_base_id": 57175,
+     "client_description": "[UPJ] e4342 - Invulnotron - Interrupt Armor (V) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Disintegrate",
+     "spell4_id": 81694,
+     "spell4_base_id": 57193,
+     "client_description": "[UPJ] e4342 - Invulnotron - Disintegrate - Aura Proxy (V) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 15298,
+       "shape": "square",
+       "params": [
+        80.0,
+        0.5,
+        4.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      81711
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Strip Shield",
+     "spell4_id": 81695,
+     "spell4_base_id": 57194,
+     "client_description": "[UPJ] e4342 - Invulnotron - Strip Shield - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Build Up",
+     "spell4_id": 81700,
+     "spell4_base_id": 57198,
+     "client_description": "[UPJ] e4342 - Invulnotron - Build Up - Stacking Buff - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Discharge",
+     "spell4_id": 81701,
+     "spell4_base_id": 57199,
+     "client_description": "[UPJ] e4342 - Invulnotron - Discharge - Tier 1",
+     "cast_ms": 500,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Disintegrate",
+     "spell4_id": 81711,
+     "spell4_base_id": 57209,
+     "client_description": "[UPJ] e4342 - Invulnotron - Disintegrate - Damage Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Build Up",
+     "spell4_id": 81825,
+     "spell4_base_id": 57300,
+     "client_description": "[UPJ] e4342 - Invulnotron - Build Up - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "proxies_spell4_ids": [
+      81700
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Corroded Armor",
+     "spell4_id": 81835,
+     "spell4_base_id": 57310,
+     "client_description": "[UPJ] e4342 - Invulnotron - Corroded Armor - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      300.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shield and Destroy",
+     "spell4_id": 87035,
+     "spell4_base_id": 62138,
+     "client_description": "[UPJ] e4342 - Invulnotron - IA Cycle - Failed interrupt - Tier 1",
+     "cast_ms": 30000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "proxies_spell4_ids": [
+      76103,
+      76329,
+      78069
+     ],
+     "source": "derived"
+    }
+   ],
+   "sources": []
+  },
+  {
+   "id": "gromka",
+   "name": "Gromka the Flamewitch",
+   "objective_id": 4496,
+   "creature_id": {
+    "normal": 67594,
+    "veteran": 71319
+   },
+   "notes": "IA 3; Shield and Destroy (35 s); spinning Fire Totems (67609) with cones; teleports to the far side; Flamethrower, Flame Wave, Fire Bolt (reference https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/).",
+   "abilities": [
+    {
+     "name": "Firebolt",
+     "spell4_id": 76199,
+     "spell4_base_id": 52379,
+     "client_description": "[UPJ] e4496 - Gromka - Auto-Attack #1 - Tier 1",
+     "cast_ms": 725,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Firebolt",
+     "spell4_id": 76200,
+     "spell4_base_id": 52380,
+     "client_description": "[UPJ] e4496 - Gromka - Auto-Attack #2 - Tier 1",
+     "cast_ms": 300,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shield and Destroy",
+     "spell4_id": 76201,
+     "spell4_base_id": 52381,
+     "client_description": "[UPJ] e4496 - Gromka - IA Cycle - Base (N) - Tier 1",
+     "cast_ms": 35000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "proxies_spell4_ids": [
+      76202,
+      76329
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shielded",
+     "spell4_id": 76202,
+     "spell4_base_id": 52382,
+     "client_description": "[UPJ] e4496 - Gromka - IA Cycle - Interrupt Armor (Buff) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Dispel",
+     "spell4_id": 76203,
+     "spell4_base_id": 52383,
+     "client_description": "[UPJ] e4496 - Gromka - IA Cycle - Interrupt Armor (Dispel) [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Moment of Opportunity",
+     "spell4_id": 76204,
+     "spell4_base_id": 52384,
+     "client_description": "[UPJ] e4496 - Gromka - IA Cycle - MOO - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Teleport",
+     "spell4_id": 76206,
+     "spell4_base_id": 52386,
+     "client_description": "[UPJ] e4496 - Gromka - Teleport (Bottom) [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Teleport",
+     "spell4_id": 76207,
+     "spell4_base_id": 52387,
+     "client_description": "[UPJ] e4496 - Gromka - Teleport (Top) [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Flamethrower",
+     "spell4_id": 76209,
+     "spell4_base_id": 52389,
+     "client_description": "[UPJ] e4496 - Gromka - Fire Totem - Flamethrower - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 14062,
+       "shape": "cone",
+       "params": [
+        3.5,
+        22.0,
+        35.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 15.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      76210
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Random Spin",
+     "spell4_id": 76210,
+     "spell4_base_id": 52390,
+     "client_description": "[UPJ] e4496 - Gromka - Fire Totem - Random Spin [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "proxies_spell4_ids": [
+      76212
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Spin Left",
+     "spell4_id": 76211,
+     "spell4_base_id": 52391,
+     "client_description": "[UPJ] e4496 - Gromka - Fire Totem - Spin Left [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Spin Right",
+     "spell4_id": 76212,
+     "spell4_base_id": 52392,
+     "client_description": "[UPJ] e4496 - Gromka - Fire Totem - Spin Right [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Flame Wave",
+     "spell4_id": 76221,
+     "spell4_base_id": 52401,
+     "client_description": "[UPJ] e4496 - Gromka - Flame Wave (Aura) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 14068,
+       "shape": "square",
+       "params": [
+        10.0,
+        0.5,
+        2.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        -1.5
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Flame Wave",
+     "spell4_id": 76222,
+     "spell4_base_id": 52402,
+     "client_description": "[UPJ] e4496 - Gromka - Flame Wave (Move) [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 10000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shield and Destroy",
+     "spell4_id": 81963,
+     "spell4_base_id": 57425,
+     "client_description": "[UPJ] e4496 - Gromka - IA Cycle - Base (V) - Tier 1",
+     "cast_ms": 10000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "proxies_spell4_ids": [
+      76202
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Demon's Step",
+     "spell4_id": 81984,
+     "spell4_base_id": 57446,
+     "client_description": "[UPJ] e4496 - Gromka - Demon's Step - Base - Tier 1",
+     "cast_ms": 3000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 15349,
+       "shape": "circle",
+       "params": [
+        8.0,
+        20.0,
+        60.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      82187,
+      83224
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Inferno",
+     "spell4_id": 81987,
+     "spell4_base_id": 57449,
+     "client_description": "[UPJ] e4496 - Gromka - Inferno - Base - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Inferno",
+     "spell4_id": 82054,
+     "spell4_base_id": 57507,
+     "client_description": "[UPJ] e4496 - Gromka - Inferno - Wave (Outgoing) - Tier 1",
+     "cast_ms": 17000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "proxies_spell4_ids": [
+      82099
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Inferno",
+     "spell4_id": 82099,
+     "spell4_base_id": 57552,
+     "client_description": "[UPJ] e4496 - Gromka - Inferno - Aura Proxy (Outgoing) - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 15350,
+       "shape": "square",
+       "params": [
+        85.0,
+        30.0,
+        150.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        -75.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Hellfire Rift",
+     "spell4_id": 82114,
+     "spell4_base_id": 57567,
+     "client_description": "[UPJ] e4496 - Gromka - Hellfire - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 15392,
+       "shape": "circle",
+       "params": [
+        7.0,
+        20.0,
+        60.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Demon's Step",
+     "spell4_id": 82187,
+     "spell4_base_id": 57636,
+     "client_description": "[UPJ] e4496 - Gromka - Demon's Step - Torch Target Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 15349,
+       "shape": "circle",
+       "params": [
+        8.0,
+        20.0,
+        60.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      82189
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Demon's Step",
+     "spell4_id": 82188,
+     "spell4_base_id": 57637,
+     "client_description": "[UPJ] e4496 - Gromka - Demon's Step - Challenge Fail Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Eruption",
+     "spell4_id": 82189,
+     "spell4_base_id": 57638,
+     "client_description": "[UPJ] e4496 - Gromka - Eruption - Base - Tier 1",
+     "cast_ms": 500,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 15481,
+       "shape": "circle",
+       "params": [
+        45.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      82202
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Concussion",
+     "spell4_id": 82202,
+     "spell4_base_id": 57651,
+     "client_description": "[UPJ] e4496 - Gromka - Blunt Force Trauma - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Inferno",
+     "spell4_id": 82849,
+     "spell4_base_id": 58223,
+     "client_description": "[UPJ] e4496 - Gromka - Inferno - Wave (Incoming) - Tier 1",
+     "cast_ms": 25000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "proxies_spell4_ids": [
+      82850
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Inferno",
+     "spell4_id": 82850,
+     "spell4_base_id": 58224,
+     "client_description": "[UPJ] e4496 - Gromka - Inferno - Aura Proxy (Incoming) - Tier 1",
+     "cast_ms": 4000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      300.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 15478,
+       "shape": "square",
+       "params": [
+        85.0,
+        30.0,
+        150.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        75.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Inferno",
+     "spell4_id": 82851,
+     "spell4_base_id": 58225,
+     "client_description": "[UPJ] e4496 - Gromka - Inferno - Cast Tele (Out) - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 15479,
+       "shape": "square",
+       "params": [
+        85.0,
+        30.0,
+        150.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        -75.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Inferno",
+     "spell4_id": 82853,
+     "spell4_base_id": 58227,
+     "client_description": "[UPJ] e4496 - Gromka - Inferno - Cast Tele (In) - Tier 1",
+     "cast_ms": 4000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 15480,
+       "shape": "square",
+       "params": [
+        85.0,
+        30.0,
+        150.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        75.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Concentrated Heat",
+     "spell4_id": 83224,
+     "spell4_base_id": 58535,
+     "client_description": "[UPJ] e4496 - Gromka - Concentrated Heat - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    }
+   ],
+   "sources": []
+  },
+  {
+   "id": "iruki",
+   "name": "Iruki Boldbeard",
+   "objective_id": 4495,
+   "creature_id": {
+    "normal": 67663,
+    "veteran": 71538
+   },
+   "notes": "IA 2; Annihilate (10 s, room red except a safe bubble from the Shield Generator 67690); Meteor Fire follows each player (reference https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/). Objective: \"interrupting him and running to the safe zone\" (derived).",
+   "abilities": [
+    {
+     "name": "Energy Bolt",
+     "spell4_id": 76263,
+     "spell4_base_id": 52443,
+     "client_description": "[UPJ] e4495 - Iruki - (N) Auto-Attack - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Meteor Fire",
+     "spell4_id": 76268,
+     "spell4_base_id": 52448,
+     "client_description": "[UPJ] e4495 - Iruki - Tracking (Target Selection - 5 Target) [DNT] - Tier 1",
+     "cast_ms": 700,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "proxies_spell4_ids": [
+      76269
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Meteor Fire",
+     "spell4_id": 76269,
+     "spell4_base_id": 52449,
+     "client_description": "[UPJ] e4495 - Iruki - Tracking (Target Cast) - Tier 1",
+     "cast_ms": 5000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 14078,
+       "shape": "circle",
+       "params": [
+        6.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      76271
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Meteor Fire",
+     "spell4_id": 76271,
+     "spell4_base_id": 52451,
+     "client_description": "[UPJ] e4495 - Iruki - Tracking (Field Cast) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 14091,
+       "shape": "circle",
+       "params": [
+        6.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      76278
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Meteor Fire",
+     "spell4_id": 76278,
+     "spell4_base_id": 52458,
+     "client_description": "[UPJ] e4495 - Iruki - Tracking (Field) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 14084,
+       "shape": "circle",
+       "params": [
+        6.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      76532
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Annihilate",
+     "spell4_id": 76290,
+     "spell4_base_id": 52470,
+     "client_description": "[UPJ] e4495 - Iruki - Donut #1 (Target Selection) [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Annihilate",
+     "spell4_id": 76292,
+     "spell4_base_id": 52472,
+     "client_description": "[UPJ] e4495 - Iruki - Donut #1 (Cast) - Tier 1",
+     "cast_ms": 19000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 14092,
+       "shape": "ring",
+       "params": [
+        10.0,
+        135.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 14157,
+       "shape": "circle",
+       "params": [
+        9.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "summons_creature_ids": [
+      68957
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shield and Destroy",
+     "spell4_id": 76300,
+     "spell4_base_id": 52480,
+     "client_description": "[UPJ] e4495 - Iruki - IA Cycle - Basic (Cast) - Tier 1",
+     "cast_ms": 15000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "proxies_spell4_ids": [
+      76301,
+      76329
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shielded",
+     "spell4_id": 76301,
+     "spell4_base_id": 52481,
+     "client_description": "[UPJ] e4495 - Iruki - IA Cycle - Interrupt Armor (Buff) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shield and Destroy",
+     "spell4_id": 76302,
+     "spell4_base_id": 52482,
+     "client_description": "[UPJ] e4495 - Iruki - IA Cycle - Interrupt Armor (Dispel) [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Moment of Opportunity",
+     "spell4_id": 76303,
+     "spell4_base_id": 52483,
+     "client_description": "[UPJ] e4495 - Iruki - IA Cycle - MOO - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Annihilate",
+     "spell4_id": 76323,
+     "spell4_base_id": 52503,
+     "client_description": "[UPJ] e4495 - Iruki - Donut #2 (Target Selection) [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Annihilate",
+     "spell4_id": 76324,
+     "spell4_base_id": 52504,
+     "client_description": "[UPJ] e4495 - Iruki - Donut #2 (Cast) - Tier 1",
+     "cast_ms": 16000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 14092,
+       "shape": "ring",
+       "params": [
+        10.0,
+        135.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 14157,
+       "shape": "circle",
+       "params": [
+        9.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "summons_creature_ids": [
+      68957
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Annihilate",
+     "spell4_id": 76325,
+     "spell4_base_id": 52505,
+     "client_description": "[UPJ] e4495 - Iruki - Donut #3 (Target Selection) [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Annihilate",
+     "spell4_id": 76326,
+     "spell4_base_id": 52506,
+     "client_description": "[UPJ] e4495 - Iruki - Donut #3 (Cast) - Tier 1",
+     "cast_ms": 13000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 14092,
+       "shape": "ring",
+       "params": [
+        10.0,
+        135.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 14157,
+       "shape": "circle",
+       "params": [
+        9.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "summons_creature_ids": [
+      68957
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Annihilate",
+     "spell4_id": 76327,
+     "spell4_base_id": 52507,
+     "client_description": "[UPJ] e4495 - Iruki - Donut #4 (Target Selection) [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Annihilate",
+     "spell4_id": 76328,
+     "spell4_base_id": 52508,
+     "client_description": "[UPJ] e4495 - Iruki - Donut #4 (Cast) - Tier 1",
+     "cast_ms": 10000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 14092,
+       "shape": "ring",
+       "params": [
+        10.0,
+        135.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 14157,
+       "shape": "circle",
+       "params": [
+        9.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "summons_creature_ids": [
+      68957
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Meteor Fire",
+     "spell4_id": 76532,
+     "spell4_base_id": 52707,
+     "client_description": "[UPJ] e4495 - Iruki - Tracking (Damage) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Annihilate",
+     "spell4_id": 76639,
+     "spell4_base_id": 52814,
+     "client_description": "[UPJ] e4495 - Iruki - Donut (Telegraph Flash) [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 14174,
+       "shape": "ring",
+       "params": [
+        10.0,
+        135.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Annihilate",
+     "spell4_id": 82235,
+     "spell4_base_id": 57681,
+     "client_description": "[UPJ] e4495 - Iruki - (V) Annihilate - Base - Tier 1",
+     "cast_ms": 20000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "proxies_spell4_ids": [
+      82237,
+      82247,
+      82265,
+      83392
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Annihilate",
+     "spell4_id": 82237,
+     "spell4_base_id": 57683,
+     "client_description": "[UPJ] e4495 - Iruki - (V) Annihilate - Visual Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Impenetrable Shield",
+     "spell4_id": 82238,
+     "spell4_base_id": 57684,
+     "client_description": "[UPJ] e4495 - Iruki - (V) Shield - Detect Player - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 15405,
+       "shape": "circle",
+       "params": [
+        9.5,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Annihilate",
+     "spell4_id": 82247,
+     "spell4_base_id": 57691,
+     "client_description": "[UPJ] e4495 - Iruki - (V) Annihilate - Damage Proxy - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 15407,
+       "shape": "circle",
+       "params": [
+        90.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 15406,
+       "shape": "circle",
+       "params": [
+        90.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Impenetrable Shield",
+     "spell4_id": 82254,
+     "spell4_base_id": 57698,
+     "client_description": "[UPJ] e4495 - Iruki - (V) Shield - Barrier Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 15597,
+       "shape": "circle",
+       "params": [
+        9.5,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Anti-Matter Field",
+     "spell4_id": 82260,
+     "spell4_base_id": 57704,
+     "client_description": "[UPJ] e4495 - Iruki - (V) Shield - Anti-Matter Field - Aura - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 15408,
+       "shape": "square",
+       "params": [
+        14.0,
+        20.0,
+        14.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      82906
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Initializing",
+     "spell4_id": 82261,
+     "spell4_base_id": 57705,
+     "client_description": "[UPJ] e4495 - Iruki - (V) Shield - Initializing - Base - Tier 1",
+     "cast_ms": 3000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 15483,
+       "shape": "circle",
+       "params": [
+        10.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      82238
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Static Instability",
+     "spell4_id": 82265,
+     "spell4_base_id": 57709,
+     "client_description": "[UPJ] e4495 - Iruki - (V) Static Instability - Bsse - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "proxies_spell4_ids": [
+      82266,
+      83386
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Static Anomaly",
+     "spell4_id": 82266,
+     "spell4_base_id": 57710,
+     "client_description": "[UPJ] e4495 - Iruki - (V) Static Anomoly - Tracking Proxy - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 15411,
+       "shape": "circle",
+       "params": [
+        1.75,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      82267
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Static Anomaly",
+     "spell4_id": 82267,
+     "spell4_base_id": 57711,
+     "client_description": "[UPJ] e4495 - Iruki - (V) Static Anomoly - Tracking (Field Cast) [DNT] - Tier 1",
+     "cast_ms": 1000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 15411,
+       "shape": "circle",
+       "params": [
+        1.75,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      82268
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Static Anomaly",
+     "spell4_id": 82268,
+     "spell4_base_id": 57712,
+     "client_description": "[UPJ] e4495 - Iruki - (V) Static Anomoly - Field - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 15411,
+       "shape": "circle",
+       "params": [
+        1.75,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shield and Destroy",
+     "spell4_id": 82272,
+     "spell4_base_id": 57716,
+     "client_description": "[UPJ] e4495 - Iruki - (V) IA Cycle - Basic (Cast) - Tier 1",
+     "cast_ms": 8000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "proxies_spell4_ids": [
+      76301
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Energy Bolt",
+     "spell4_id": 82273,
+     "spell4_base_id": 57717,
+     "client_description": "[UPJ] e4495 - Iruki - (V) Auto-Attack - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      10.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Meteor Fire",
+     "spell4_id": 82274,
+     "spell4_base_id": 57718,
+     "client_description": "[UPJ] e4495 - Iruki - (V) Meteor Fire - Base - Tier 1",
+     "cast_ms": 500,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "proxies_spell4_ids": [
+      82275
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Meteor Fire",
+     "spell4_id": 82275,
+     "spell4_base_id": 57719,
+     "client_description": "[UPJ] e4495 - Iruki - (V) Meteor Fire - Tracking Proxy - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 15412,
+       "shape": "circle",
+       "params": [
+        7.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      82277
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Meteor Fire",
+     "spell4_id": 82276,
+     "spell4_base_id": 57720,
+     "client_description": "[UPJ] e4495 - Iruki - (V) Meteor Fire - Field Cast - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 15412,
+       "shape": "circle",
+       "params": [
+        7.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      82277
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Meteor Fire",
+     "spell4_id": 82277,
+     "spell4_base_id": 57721,
+     "client_description": "[UPJ] e4495 - Iruki - (V) Meteor Fire - (Field) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 15413,
+       "shape": "circle",
+       "params": [
+        7.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      82906
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Matter Distortion",
+     "spell4_id": 82906,
+     "spell4_base_id": 58280,
+     "client_description": "[UPJ] e4495 - Iruki - (V) Matter Distortion - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Static Emission",
+     "spell4_id": 82911,
+     "spell4_base_id": 58285,
+     "client_description": "[UPJ] e4495 - Iruki - (V) Static Emission - Aura - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 15485,
+       "shape": "circle",
+       "params": [
+        4.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      82912
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Anti-Matter",
+     "spell4_id": 82912,
+     "spell4_base_id": 58286,
+     "client_description": "[UPJ] e4495 - Iruki - (V) Shield - Anti-Matter Field - Base - Tier 1",
+     "cast_ms": 250,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 15408,
+       "shape": "square",
+       "params": [
+        14.0,
+        20.0,
+        14.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      82260
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Static Emission",
+     "spell4_id": 83386,
+     "spell4_base_id": 58692,
+     "client_description": "[UPJ] e4495 - Iruki - (V) Static Emission - Base - DNT - Tier 1",
+     "cast_ms": 3000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 15485,
+       "shape": "circle",
+       "params": [
+        4.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      82911
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Vortex",
+     "spell4_id": 83392,
+     "spell4_base_id": 58695,
+     "client_description": "[UPJ] e4495 - Iruki - (V) Vortex - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    }
+   ],
+   "sources": []
+  },
+  {
+   "id": "seek_n_slaughter",
+   "name": "Seek-N-Slaughter",
+   "objective_id": 4497,
+   "creature_id": {
+    "normal": 67668,
+    "veteran": 71203
+   },
+   "notes": "Barrage (8 s, interruptible); filling circle on one player; Bomb-O-Tron adds (67724) explode unless killed (reference https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/).",
+   "abilities": [
+    {
+     "name": "Punch",
+     "spell4_id": 76176,
+     "spell4_base_id": 52357,
+     "client_description": "[UPJ] e4497 - Seek-N-Slaughter - Auto Attack #1 - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Bash",
+     "spell4_id": 76177,
+     "spell4_base_id": 52358,
+     "client_description": "[UPJ] e4497 - Seek-N-Slaughter - Auto Attack #2 - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Barrage",
+     "spell4_id": 76262,
+     "spell4_base_id": 52442,
+     "client_description": "[UPJ] e4497 - Seek-N-Slaughter - Barrage - Tier 1",
+     "cast_ms": 8000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      80.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Homing Missile",
+     "spell4_id": 76282,
+     "spell4_base_id": 52462,
+     "client_description": "[UPJ] e4497 - Seek-N-Slaughter - Battlebot - Missile - Base - Tier 1",
+     "cast_ms": 6000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 14093,
+       "shape": "circle",
+       "params": [
+        5.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 3000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      76287
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Homing Missile",
+     "spell4_id": 76287,
+     "spell4_base_id": 52467,
+     "client_description": "[UPJ] e4497 - Seek-N-Slaughter - Missile Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 14094,
+       "shape": "circle",
+       "params": [
+        5.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      76304
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Homing Missile",
+     "spell4_id": 76304,
+     "spell4_base_id": 52484,
+     "client_description": "[UPJ] e4497 - Seek-N-Slaughter - Damage Proxy - Normal - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 14094,
+       "shape": "circle",
+       "params": [
+        5.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Explosion",
+     "spell4_id": 76342,
+     "spell4_base_id": 52522,
+     "client_description": "[UPJ] e4497 - Seek-N-Slaughter - Bomb Explosion - Normal - Tier 1",
+     "cast_ms": 20000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 14112,
+       "shape": "circle",
+       "params": [
+        200.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Wallop",
+     "spell4_id": 76343,
+     "spell4_base_id": 52523,
+     "client_description": "[UPJ] e4497 - Seek-N-Slaughter - Auto Attack #1 - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Bonk",
+     "spell4_id": 76344,
+     "spell4_base_id": 52524,
+     "client_description": "[UPJ] e4497 - Seek-N-Slaughter - Auto Attack #2 - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Spawn Battlebot",
+     "spell4_id": 76345,
+     "spell4_base_id": 52525,
+     "client_description": "[UPJ] e4497 - Seek-N-Slaughter - Spawn Battlebot - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "summons_creature_ids": [
+      67724
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Spawn Explosive",
+     "spell4_id": 76346,
+     "spell4_base_id": 52526,
+     "client_description": "[UPJ] e4497 - Seek-N-Slaughter - Spawn Explosive - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shredding Barrage",
+     "spell4_id": 81647,
+     "spell4_base_id": 57147,
+     "client_description": "[UPJ] e4497 - Seek-N-Slaughter - Barrage - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 4500,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      30.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 15305,
+       "shape": "rectangle",
+       "params": [
+        4.0,
+        10.0,
+        30.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      82333
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Short Fuse",
+     "spell4_id": 81663,
+     "spell4_base_id": 57162,
+     "client_description": "[UPJ] e4497 - Seek-N-Slaughter - Bomb Fuse - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 180000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Explosion",
+     "spell4_id": 81665,
+     "spell4_base_id": 57164,
+     "client_description": "[UPJ] e4497 - Seek-N-Slaughter - Bomb Explosion - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 14112,
+       "shape": "circle",
+       "params": [
+        200.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Homing Missile",
+     "spell4_id": 81702,
+     "spell4_base_id": 57200,
+     "client_description": "[UPJ] e4497 - Seek-N-Slaughter - Homing Missile Base - Veteran - Tier 1",
+     "cast_ms": 3500,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 15325,
+       "shape": "circle",
+       "params": [
+        12.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 3000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      81703
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Homing Missile",
+     "spell4_id": 81703,
+     "spell4_base_id": 57201,
+     "client_description": "[UPJ] e4497 - Seek-N-Slaughter - Missile Proxy - Veteran - Tier 1",
+     "cast_ms": 500,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 15326,
+       "shape": "circle",
+       "params": [
+        12.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      81704
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Homing Missile",
+     "spell4_id": 81704,
+     "spell4_base_id": 57202,
+     "client_description": "[UPJ] e4497 - Seek-N-Slaughter - Damage Proxy - Veteran - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 15326,
+       "shape": "circle",
+       "params": [
+        12.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shredding Barrage",
+     "spell4_id": 82333,
+     "spell4_base_id": 57767,
+     "client_description": "[UPJ] e4497 - Seek-N-Slaughter - Barrage - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      50.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Invulnerability Shield",
+     "spell4_id": 83210,
+     "spell4_base_id": 58521,
+     "client_description": "[UPJ] e4497 - Seek-N-Slaughter - Invulnerability - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    }
+   ],
+   "sources": []
+  },
+  {
+   "id": "icebox",
+   "name": "Icebox Mk. 2",
+   "objective_id": 4498,
+   "creature_id": {
+    "normal": 67757,
+    "veteran": 71205
+   },
+   "notes": "Frost Machine (67738) hazard and Melee Mech probes (68242) (derived). Jabbithole names this boss \"Borerbot\" (reference https://web.archive.org/web/20150417173034/http://www.jabbithole.com/public-events/protogames-academy-667); the client name is Icebox Mk. 2.",
+   "abilities": [
+    {
+     "name": "Blast",
+     "spell4_id": 76460,
+     "spell4_base_id": 52635,
+     "client_description": "[UPJ] e4498 - Icebox Mk. 2 - Blast - Normal - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      3.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 14147,
+       "shape": "rectangle",
+       "params": [
+        3.0,
+        17.0,
+        25.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        1.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Mash",
+     "spell4_id": 76533,
+     "spell4_base_id": 52708,
+     "client_description": "[UPJ] e4498 - Icebox Mk. 2 - Auto-Attack #1 - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Punch",
+     "spell4_id": 76534,
+     "spell4_base_id": 52709,
+     "client_description": "[UPJ] e4498 - Icebox Mk. 2 - Auto-Attack #2 - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Ice Shards",
+     "spell4_id": 76563,
+     "spell4_base_id": 52738,
+     "client_description": "[UNUSED] [UPJ] e4498 - Icebox Mk. 2 - Ice Shards - Tier 1",
+     "cast_ms": 3000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Frost Blast",
+     "spell4_id": 76576,
+     "spell4_base_id": 52751,
+     "client_description": "[UPJ] e4498 - Icebox Mk. 2 - Frost Machine - Frost Blast Aura - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 14164,
+       "shape": "pie",
+       "params": [
+        8.0,
+        90.0,
+        90.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 14207,
+       "shape": "circle",
+       "params": [
+        8.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Frost Blast",
+     "spell4_id": 76587,
+     "spell4_base_id": 52762,
+     "client_description": "[UPJ] e4498 - Icebox Mk. 2 - Frost Blast - Veteran - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 14207,
+       "shape": "circle",
+       "params": [
+        8.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 14164,
+       "shape": "pie",
+       "params": [
+        8.0,
+        90.0,
+        90.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 14210,
+       "shape": "ring",
+       "params": [
+        65.0,
+        90.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[DNT] Tower - 0",
+     "spell4_id": 76807,
+     "spell4_base_id": 52975,
+     "client_description": "[UPJ] e4498 - Borerbot - Tower 0 - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Zap",
+     "spell4_id": 77292,
+     "spell4_base_id": 53284,
+     "client_description": "[UPJ] e4498 - Icebox Mk. 2 - Melee Mech - Auto-Attack - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      4.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Frost Blast",
+     "spell4_id": 79253,
+     "spell4_base_id": 54966,
+     "client_description": "[UPJ] e4498 - Icebox Mk. 2 - Frost Blast - Base - Normal - Tier 1",
+     "cast_ms": 10000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 14208,
+       "shape": "pie",
+       "params": [
+        8.0,
+        90.0,
+        90.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 14854,
+       "shape": "circle",
+       "params": [
+        8.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      76576
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Frost Blast",
+     "spell4_id": 79254,
+     "spell4_base_id": 54967,
+     "client_description": "[UPJ] e4498 - Icebox Mk. 2 - Frost Machine - Frost Blast - Base - Veteran - Tier 1",
+     "cast_ms": 5000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 14854,
+       "shape": "circle",
+       "params": [
+        8.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 14208,
+       "shape": "pie",
+       "params": [
+        8.0,
+        90.0,
+        90.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 14211,
+       "shape": "ring",
+       "params": [
+        65.0,
+        90.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      76587,
+      81722,
+      81737
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Ice Spikes",
+     "spell4_id": 81722,
+     "spell4_base_id": 57219,
+     "client_description": "[UPJ] e4498 - Icebox Mk. 2 - Frost Machine - Ice Spikes - Tier 1",
+     "cast_ms": 20000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 14167,
+       "shape": "ring",
+       "params": [
+        9.5,
+        20.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 5000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 14168,
+       "shape": "ring",
+       "params": [
+        21.5,
+        35.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 5000,
+       "end_ms": 10000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 14169,
+       "shape": "ring",
+       "params": [
+        36.5,
+        50.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 10000,
+       "end_ms": 15000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 14209,
+       "shape": "ring",
+       "params": [
+        51.5,
+        65.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 15000,
+       "end_ms": 20000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Frost Blast",
+     "spell4_id": 81737,
+     "spell4_base_id": 57234,
+     "client_description": "[UPJ] e4498 - Icebox Mk. 2 - Frost Machine - Spin Proxy CCW - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Frost Blast",
+     "spell4_id": 81738,
+     "spell4_base_id": 57235,
+     "client_description": "[UPJ] e4498 - Icebox Mk. 2 - Frost Machine - Spin Proxy CW - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Hypercooled Plasma Blast",
+     "spell4_id": 81788,
+     "spell4_base_id": 57276,
+     "client_description": "[UPJ] e4498 - Icebox Mk. 2 - Blast - Veteran - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      3.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 15338,
+       "shape": "cone",
+       "params": [
+        3.0,
+        25.0,
+        35.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        -2.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Detonate",
+     "spell4_id": 81891,
+     "spell4_base_id": 57362,
+     "client_description": "[UPJ] e4498 - Icebox Mk. 2 - Melee Mech - Self Explosion - Tier 1",
+     "cast_ms": 600,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 15343,
+       "shape": "circle",
+       "params": [
+        18.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Detonate Probes",
+     "spell4_id": 81894,
+     "spell4_base_id": 57365,
+     "client_description": "[UPJ] e4498 - Icebox Mk. 2 - Melee Mech - Self Explosion - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    }
+   ],
+   "sources": []
+  },
+  {
+   "id": "super_invulnotron",
+   "name": "Super-Invulnotron",
+   "objective_id": 4499,
+   "creature_id": {
+    "normal": 68096,
+    "veteran": 71209
+   },
+   "notes": "Botherbots (68101) and Energized Generators (68062) (derived); challenge: nobody hit by Botherbots (derived objective 4519).",
+   "abilities": [
+    {
+     "name": "Electro Pulse",
+     "spell4_id": 76981,
+     "spell4_base_id": 53055,
+     "client_description": "[UPJ] e4499 - Super-Invulnotron - Pillar Explosion - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Super ProtoShield",
+     "spell4_id": 77001,
+     "spell4_base_id": 53075,
+     "client_description": "[UPJ] e4499 - Super-Invulnotron - Shield (Buff) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Moment of Opportunity",
+     "spell4_id": 77002,
+     "spell4_base_id": 53076,
+     "client_description": "[UPJ] e4499 - Super-Invulnotron - MOO - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Smash",
+     "spell4_id": 77033,
+     "spell4_base_id": 53105,
+     "client_description": "[UPJ] e4499 - Super-Invulnotron - Auto-Attack #1 - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 14233,
+       "shape": "cone",
+       "params": [
+        4.0,
+        15.0,
+        90.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        -3.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Swipe",
+     "spell4_id": 77034,
+     "spell4_base_id": 53106,
+     "client_description": "[UPJ] e4499 - Super-Invulnotron - Auto-Attack #2 - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 14233,
+       "shape": "cone",
+       "params": [
+        4.0,
+        15.0,
+        90.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        -3.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Blast",
+     "spell4_id": 77044,
+     "spell4_base_id": 53116,
+     "client_description": "[UPJ] e4499 - Super-Invulnotron - Blast - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 14251,
+       "shape": "rectangle",
+       "params": [
+        4.0,
+        17.0,
+        40.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        1.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Smash and Pound",
+     "spell4_id": 77057,
+     "spell4_base_id": 53118,
+     "client_description": "[UPJ] e4499 - Super-Invulnotron - Smash and Pound - Tier 1",
+     "cast_ms": 3000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Smashy",
+     "spell4_id": 77081,
+     "spell4_base_id": 53126,
+     "client_description": "[UPJ] e4499 - Super-Invulnotron - Botherbot - Smashy - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      10.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 14243,
+       "shape": "circle",
+       "params": [
+        6.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 14244,
+       "shape": "circle",
+       "params": [
+        6.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      81965
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[DNT] Forced Move",
+     "spell4_id": 77084,
+     "spell4_base_id": 53129,
+     "client_description": "[UPJ] e4499 - Super-Invulnotron - Botherbot - Force Move - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "proxies_spell4_ids": [
+      77081
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[DNT] Bots",
+     "spell4_id": 77136,
+     "spell4_base_id": 53158,
+     "client_description": "[UNUSED][UPJ] e4499 - Super-Invulnotron - 3 Bots - 2nd - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[DNT] Bots",
+     "spell4_id": 77137,
+     "spell4_base_id": 53159,
+     "client_description": "[UNUSED][UPJ] e4499 - Super-Invulnotron - 3 Bots - 3rd - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Explosion",
+     "spell4_id": 77139,
+     "spell4_base_id": 53161,
+     "client_description": "[UPJ] e4499 - Super-Invulnotron - Pillar - Damage - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "proxies_spell4_ids": [
+      77002
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shielded",
+     "spell4_id": 77178,
+     "spell4_base_id": 53200,
+     "client_description": "[UNUSED][UPJ] e4499 - Super-Invulnotron - Shield (Buff) - Final - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Electrical Field",
+     "spell4_id": 78985,
+     "spell4_base_id": 54754,
+     "client_description": "[UPJ] e4499 - Super-Invulnotron - Tower - Signal - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      10.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 14725,
+       "shape": "circle",
+       "params": [
+        8.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      76981
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[DNT] Bots",
+     "spell4_id": 79077,
+     "spell4_base_id": 54844,
+     "client_description": "[UNUSED][UPJ] e4499 - Super-Invulnotron - 3 Bots - 1st - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Kinetic Lance",
+     "spell4_id": 81943,
+     "spell4_base_id": 57405,
+     "client_description": "[UPJ] e4499 - Super-Invulnotron - Kinetic Lance - Base - Tier 1",
+     "cast_ms": 4500,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 15348,
+       "shape": "rectangle",
+       "params": [
+        6.0,
+        10.0,
+        80.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      82212
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Bothersome Blade",
+     "spell4_id": 81965,
+     "spell4_base_id": 57427,
+     "client_description": "[UPJ] e4499 - Super-Invulnotron - Botherbot - Shrapnel Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Kinetic Lance",
+     "spell4_id": 82212,
+     "spell4_base_id": 57661,
+     "client_description": "[UPJ] e4499 - Super-Invulnotron - Kinetic Lance - Dmg - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 15402,
+       "shape": "rectangle",
+       "params": [
+        6.0,
+        10.0,
+        80.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    }
+   ],
+   "sources": []
+  },
+  {
+   "id": "wrathbone",
+   "name": "Wrathbone",
+   "objective_id": 4346,
+   "creature_id": {
+    "normal": 67944,
+    "veteran": 71226
+   },
+   "notes": "Gorganoth; Flamelings (67977), meteor and rock units (derived); Magma Rock and Magma Shard; jumps to the centre after each phase transition (reference https://wildstar.fandom.com/wiki/Patch_09/29/2015).",
+   "abilities": [
+    {
+     "name": "Smack",
+     "spell4_id": 76740,
+     "spell4_base_id": 52915,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Auto-Attack #1 - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      7.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Smack",
+     "spell4_id": 76741,
+     "spell4_base_id": 52916,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Auto-Attack #2 - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      7.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Ground and Pound",
+     "spell4_id": 76742,
+     "spell4_base_id": 52917,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Channel - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 30000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "proxies_spell4_ids": [
+      77040,
+      77041
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Flame Breath",
+     "spell4_id": 76762,
+     "spell4_base_id": 52936,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Breath - Tier 1",
+     "cast_ms": 3366,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      30.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 14198,
+       "shape": "cone",
+       "params": [
+        8.0,
+        40.0,
+        35.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 14199,
+       "shape": "cone",
+       "params": [
+        8.0,
+        40.0,
+        35.0,
+        0.0
+       ],
+       "start_ms": 3366,
+       "end_ms": 4500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 14235,
+       "shape": "circle",
+       "params": [
+        6.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 14236,
+       "shape": "circle",
+       "params": [
+        6.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 3366,
+       "end_ms": 4500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Burn",
+     "spell4_id": 76774,
+     "spell4_base_id": 52948,
+     "client_description": "[UPJ] e4346 - Room 3 - Fire Add - Auto-Attack #1 - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      7.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Burn",
+     "spell4_id": 76776,
+     "spell4_base_id": 52950,
+     "client_description": "[UPJ] e4346 - Room 3 - Fire Add - Auto-Attack #2 - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      7.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Instability",
+     "spell4_id": 76777,
+     "spell4_base_id": 52951,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Adds (Buff) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Detonate",
+     "spell4_id": 76781,
+     "spell4_base_id": 52955,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Adds (Detonate) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[UPJ] Room 3 - Boss - Leap [DNT]",
+     "spell4_id": 76806,
+     "spell4_base_id": 52974,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Leap [DNT] - Tier 1",
+     "cast_ms": 1000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shielded",
+     "spell4_id": 76815,
+     "spell4_base_id": 52983,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Immune - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Meteor Strike",
+     "spell4_id": 76820,
+     "spell4_base_id": 52987,
+     "client_description": "[UPJ] e4346 - Room 3 - Meteor Add - Meteor - Tier 1",
+     "cast_ms": 1500,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      25.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 14213,
+       "shape": "circle",
+       "params": [
+        5.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[UPJ] Room 3 - Boss - Adds (Summon) [DNT]",
+     "spell4_id": 76848,
+     "spell4_base_id": 53015,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Adds (Summon) [DNT] (N) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "summons_creature_ids": [
+      67977
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[UPJ] Room 3 - Boss - Transition Signal (Dance) [DNT]",
+     "spell4_id": 76919,
+     "spell4_base_id": 53018,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Transition Signal (Dance) [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[UPJ] Room 3 - Boss - Transition Signal (Adds) [DNT]",
+     "spell4_id": 76974,
+     "spell4_base_id": 53048,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Transition Signal (Adds) [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Meteor Storm",
+     "spell4_id": 76975,
+     "spell4_base_id": 53049,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Transition (Dance) - Tier 1",
+     "cast_ms": 30000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "proxies_spell4_ids": [
+      76112,
+      76815
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Elemental Swarm",
+     "spell4_id": 76982,
+     "spell4_base_id": 53056,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Transition (Adds) (N) - Tier 1",
+     "cast_ms": 33000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "proxies_spell4_ids": [
+      76777,
+      76815,
+      76848,
+      82106
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[UPJ] Room 3 - Boss - Transition (Adds - Dispel) [DNT]",
+     "spell4_id": 76983,
+     "spell4_base_id": 53057,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Transition (Adds - Dispel) [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Inevitable Destruction",
+     "spell4_id": 76991,
+     "spell4_base_id": 53065,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Burn Down (Cast) - Tier 1",
+     "cast_ms": 18000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "proxies_spell4_ids": [
+      76992,
+      76995,
+      83872
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[UPJ] Room 3 - Boss - Burn Down (Summon) [DNT]",
+     "spell4_id": 76992,
+     "spell4_base_id": 53066,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Burn Down (Summon) [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "summons_creature_ids": [
+      68079
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Detonate",
+     "spell4_id": 76994,
+     "spell4_base_id": 53068,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Burn Down (Detonate - AOE) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[UPJ] Room 3 - Boss - Burn Down (Detonate - Targets) [DNT]",
+     "spell4_id": 76995,
+     "spell4_base_id": 53069,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Burn Down (Detonate - Targets) [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "proxies_spell4_ids": [
+      76994
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[UPJ] Room 3 - Boss - Rock (Target Selection) [DNT]",
+     "spell4_id": 76998,
+     "spell4_base_id": 53072,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Rock (Target Selection) [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Magma Rock",
+     "spell4_id": 76999,
+     "spell4_base_id": 53073,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Rock (Cast) - Tier 1",
+     "cast_ms": 5000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 14202,
+       "shape": "circle",
+       "params": [
+        5.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      77000
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[UPJ] Room 3 - Boss - Rock (GTAE Cast) [DNT]",
+     "spell4_id": 77000,
+     "spell4_base_id": 53074,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Rock (GTAE Cast) [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 14230,
+       "shape": "circle",
+       "params": [
+        5.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      77003
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Magma Rock",
+     "spell4_id": 77003,
+     "spell4_base_id": 53077,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Rock (GTAE Action) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 14231,
+       "shape": "circle",
+       "params": [
+        5.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      77004,
+      77018,
+      77020,
+      77022,
+      77024,
+      77026,
+      77028,
+      77030
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[UPJ] Room 3 - Boss - Rock (Sharpnel 0) [DNT]",
+     "spell4_id": 77004,
+     "spell4_base_id": 53078,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Rock (Sharpnel 0) [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 14232,
+       "shape": "circle",
+       "params": [
+        2.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      77006
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[UPJ] Room 3 - Boss - Rock (Shrapnel 0 - Move Angle 0) [DNT]",
+     "spell4_id": 77005,
+     "spell4_base_id": 53079,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Rock (Shrapnel 0 - Move Angle 0) [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 10000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Magma Shard",
+     "spell4_id": 77006,
+     "spell4_base_id": 53080,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Rock (Sharpnel - Damage) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[UPJ] Room 3 - Boss - Rock (Sharpnel 45) [DNT]",
+     "spell4_id": 77018,
+     "spell4_base_id": 53090,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Rock (Sharpnel 45) [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 14232,
+       "shape": "circle",
+       "params": [
+        2.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      77006
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[UPJ] Room 3 - Boss - Rock (Shrapnel 45 - Move Angle 45) [DNT]",
+     "spell4_id": 77019,
+     "spell4_base_id": 53091,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Rock (Shrapnel 45 - Move Angle 45) [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 10000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[UPJ] Room 3 - Boss - Rock (Sharpnel 90) [DNT]",
+     "spell4_id": 77020,
+     "spell4_base_id": 53092,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Rock (Sharpnel 90) [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 14232,
+       "shape": "circle",
+       "params": [
+        2.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      77006
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[UPJ] Room 3 - Boss - Rock (Shrapnel 90 - Move Angle 90) [DNT]",
+     "spell4_id": 77021,
+     "spell4_base_id": 53093,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Rock (Shrapnel 90 - Move Angle 90) [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 10000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[UPJ] Room 3 - Boss - Rock (Sharpnel 135) [DNT]",
+     "spell4_id": 77022,
+     "spell4_base_id": 53094,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Rock (Sharpnel 135) [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 14232,
+       "shape": "circle",
+       "params": [
+        2.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      77006
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[UPJ] Room 3 - Boss - Rock (Shrapnel 135 - Move Angle 135) [DNT]",
+     "spell4_id": 77023,
+     "spell4_base_id": 53095,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Rock (Shrapnel 135 - Move Angle 135) [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 10000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[UPJ] Room 3 - Boss - Rock (Sharpnel 180) [DNT]",
+     "spell4_id": 77024,
+     "spell4_base_id": 53096,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Rock (Sharpnel 180) [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 14232,
+       "shape": "circle",
+       "params": [
+        2.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      77006
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[UPJ] Room 3 - Boss - Rock (Shrapnel 180 - Move Angle 180) [DNT]",
+     "spell4_id": 77025,
+     "spell4_base_id": 53097,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Rock (Shrapnel 180 - Move Angle 180) [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 10000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[UPJ] Room 3 - Boss - Rock (Sharpnel 225) [DNT]",
+     "spell4_id": 77026,
+     "spell4_base_id": 53098,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Rock (Sharpnel 225) [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 14232,
+       "shape": "circle",
+       "params": [
+        2.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      77006
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[UPJ] Room 3 - Boss - Rock (Shrapnel 225 - Move Angle 225) [DNT]",
+     "spell4_id": 77027,
+     "spell4_base_id": 53099,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Rock (Shrapnel 225 - Move Angle 225) [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 10000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[UPJ] Room 3 - Boss - Rock (Sharpnel 270) [DNT]",
+     "spell4_id": 77028,
+     "spell4_base_id": 53100,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Rock (Sharpnel 270) [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 14232,
+       "shape": "circle",
+       "params": [
+        2.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      77006
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[UPJ] Room 3 - Boss - Rock (Shrapnel 270 - Move Angle 270) [DNT]",
+     "spell4_id": 77029,
+     "spell4_base_id": 53101,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Rock (Shrapnel 270 - Move Angle 270) [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 10000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[UPJ] Room 3 - Boss - Rock (Sharpnel 315) [DNT]",
+     "spell4_id": 77030,
+     "spell4_base_id": 53102,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Rock (Sharpnel 315) [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 14232,
+       "shape": "circle",
+       "params": [
+        2.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      77006
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[UPJ] Room 3 - Boss - Rock (Shrapnel 315 - Move Angle 315) [DNT]",
+     "spell4_id": 77031,
+     "spell4_base_id": 53103,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Rock (Shrapnel 315 - Move Angle 315) [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 10000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[UPJ] Room 3 - Boss - Channel (Right Hand FX) [DNT]",
+     "spell4_id": 77040,
+     "spell4_base_id": 53112,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Channel (Right Hand FX) [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[UPJ] Room 3 - Boss - Channel (Left Hand FX) [DNT]",
+     "spell4_id": 77041,
+     "spell4_base_id": 53113,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Channel (Left Hand FX) [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[DNT] Phineas Room 3 Intro",
+     "spell4_id": 78433,
+     "spell4_base_id": 54244,
+     "client_description": "[UPJ] [DNT] Phineas Room 3 Intro - HCon - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[DNT] Leash ",
+     "spell4_id": 79016,
+     "spell4_base_id": 54785,
+     "client_description": "[UPJ] Room 3 - Boss -  Energy Bolt  - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      300.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Flare Pulse",
+     "spell4_id": 81716,
+     "spell4_base_id": 57213,
+     "client_description": "[UPJ] e4346 - Room 3 - Fire Elemental Stacking Damage - (V) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      120.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Flare Pulse",
+     "spell4_id": 81717,
+     "spell4_base_id": 57214,
+     "client_description": "[UPJ] e4346 - Room 3 - Fire Elemental Base Spell - (V) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "proxies_spell4_ids": [
+      81716
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Meteor Storm",
+     "spell4_id": 81723,
+     "spell4_base_id": 57220,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Transition (Dance) (V) - Tier 1",
+     "cast_ms": 30000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "proxies_spell4_ids": [
+      76815,
+      81726
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Meteor Strike",
+     "spell4_id": 81726,
+     "spell4_base_id": 57223,
+     "client_description": "[UPJ] e4346 - Room 3 - Meteor Add - Meteor (V) - Tier 1",
+     "cast_ms": 1500,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      25.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 15332,
+       "shape": "circle",
+       "params": [
+        5.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.5,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[UPJ] Room 3 - Boss - Adds (Summon) [DNT]",
+     "spell4_id": 81734,
+     "spell4_base_id": 57231,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Adds (Summon) [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "summons_creature_ids": [
+      71229
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Ground and Pound IA [DNT]",
+     "spell4_id": 81837,
+     "spell4_base_id": 57312,
+     "client_description": "[UPJ] e4346 - Room 3 - Ground and Pound IA [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Ground and Pound IA Remove [DNT]",
+     "spell4_id": 81838,
+     "spell4_base_id": 57313,
+     "client_description": "[UPJ] e4346 - Room 3 - Ground and Pound IA Remove [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Flame Breath",
+     "spell4_id": 82106,
+     "spell4_base_id": 57559,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Breath - Mid Phase 1 - Tier 1",
+     "cast_ms": 1500,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Elemental Swarm",
+     "spell4_id": 82201,
+     "spell4_base_id": 57650,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Transition (66%) (V) - Tier 1",
+     "cast_ms": 33000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "proxies_spell4_ids": [
+      76815,
+      82106,
+      82246
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Elemental Storm",
+     "spell4_id": 82213,
+     "spell4_base_id": 57662,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Transition (33%) (V) - Tier 1",
+     "cast_ms": 33000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      300.0
+     ],
+     "proxies_spell4_ids": [
+      76815,
+      82106,
+      82227,
+      82246
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Magma Rock",
+     "spell4_id": 82227,
+     "spell4_base_id": 57673,
+     "client_description": "[UPJ] e4346 - Room 3 (V)- Boss - Rock (Cast) Midphase - Tier 1",
+     "cast_ms": 1500,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 15401,
+       "shape": "circle",
+       "params": [
+        5.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 1500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      77000
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Ground and Pound",
+     "spell4_id": 82381,
+     "spell4_base_id": 57812,
+     "client_description": "[UPJ] e4346 - Room 3 - Boss - Channel (V) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 15000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "proxies_spell4_ids": [
+      77040,
+      77041
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Growing Weary",
+     "spell4_id": 83872,
+     "spell4_base_id": 59111,
+     "client_description": "[UPJ] e4346 - Inevitable Destruction Damage Intake Increase - Room 3 - Wrathbone - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    }
+   ],
+   "sources": []
+  }
+ ],
+ "sources": [
+  "https://wildstar.fandom.com/wiki/Protogames_Academy",
+  "https://web.archive.org/web/20150417173034/http://www.jabbithole.com/public-events/protogames-academy-667",
+  "https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/",
+  "https://wildstaronline-archive.fandom.com/wiki/Category:Protogames_achievements",
+  "https://wildstar.fandom.com/wiki/Patch_11/01/2017"
+ ]
+}
