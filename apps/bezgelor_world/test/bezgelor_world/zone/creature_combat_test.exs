@@ -76,7 +76,7 @@ defmodule BezgelorWorld.Zone.CreatureCombatTest do
     end)
   end
 
-  defp enter(zone, conn, position \\ @player_pos) do
+  defp enter(zone, conn, position \\ @player_pos, character_overrides \\ %{}) do
     player = %Entity{
       guid: @player,
       type: :player,
@@ -88,7 +88,12 @@ defmodule BezgelorWorld.Zone.CreatureCombatTest do
       max_health: 100
     }
 
-    character = %{id: 91, name: "Bait", race: 1, sex: 0, class: 1, level: 3, faction_id: 166}
+    character =
+      Map.merge(
+        %{id: 91, name: "Bait", race: 1, sex: 0, class: 1, level: 3, faction_id: 166},
+        character_overrides
+      )
+
     :ok = Instance.enter(zone, player, character, conn)
   end
 
@@ -293,6 +298,19 @@ defmodule BezgelorWorld.Zone.CreatureCombatTest do
     # 24 for a same-level standard creature, plus NexusForever's 50% rest bonus;
     # ExpReason KillCreature (2).
     assert <<36::little-32, 12::little-32, 0::little-32, 2::little-32, _::binary>> = xp
+  end
+
+  test "a kill that levels the player up grants the new level's abilities", %{zone: zone, world_id: w} do
+    conn = connection()
+    # 2860 experience makes level 4, where Warriors gain an ability.
+    enter(zone, conn, @player_pos, %{total_xp: 2850})
+    guid = snowstalker(w, {1030.0, 10.0, 1000.0})
+    {:ok, :killed, _} = CreatureManager.damage_creature(w, guid, @player, 1_000_000)
+
+    sent = collect_until(:server_spell_update)
+    assert {:server_entity_stat_update_integer, _} = List.keyfind(sent, :server_entity_stat_update_integer, 0)
+    {:ok, entity} = Instance.get_entity(zone, @player)
+    assert entity.level == 4
   end
 
   test "out of combat a hurt player regenerates", %{zone: zone} do
