@@ -287,7 +287,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
           "Commands: !teleport coordinates <x> <y> <z> [world] | !teleport location <id> | " <>
             "!character xp <amount> | !character level <level> | " <>
             "!character resource <vital> <amount> | !item add <id> [quantity] | " <>
-            "!currency character add credits <amount> | !path [xp <n> | mission complete <id> | " <>
+            "!currency character add credits <amount> | !path [xp <n> | mission complete|reset <id> | holdout <id> | scanbot | " <>
             "activate <path> | unlock <path>] | !mount unlock|summon <spell4Id> | !mount dismount | " <>
             "!achievement grant|revoke|progress|info | !title add|revoke|set|clear|all|none|list | " <>
             "!reputation add|set|reset|list | " <>
@@ -444,7 +444,8 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
 
   # -- path (NexusForever PathCommandCategory, plus mission completion) ---------
 
-  @path_usage "Usage: !path | !path xp <amount> | !path mission complete <missionId> | " <>
+  @path_usage "Usage: !path | !path xp <amount> | !path mission complete|reset <missionId> | " <>
+                "!path holdout <missionId> [cancel] | !path scanbot | !path node <missionId> <index> | " <>
                 "!path activate <path> | !path unlock <path> (path: soldier, settler, scientist, explorer or 0-3)"
 
   defp path([], state), do: path(["info"], state)
@@ -473,6 +474,45 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
 
       _ ->
         reply(state, @path_usage)
+    end
+  end
+
+  defp path(["mission", "reset", id], state) do
+    case Integer.parse(id) do
+      {n, ""} when n > 0 ->
+        zone_cast(state, &Instance.path(&1, &2, {:reset_mission, n}))
+        reply(state, "Resetting path mission #{n}.")
+
+      _ ->
+        reply(state, @path_usage)
+    end
+  end
+
+  # Path missions (BezgelorWorld.Zone.PathHooks): start or cancel a holdout here,
+  # toggle the scanbot, report an explorer node.
+  defp path(["holdout", id | rest], state) do
+    case Integer.parse(id) do
+      {n, ""} when n > 0 ->
+        request = if rest == ["cancel"], do: {:cancel_holdout, n}, else: {:start_holdout, n}
+        zone_cast(state, &Instance.path_mission(&1, &2, request))
+        reply(state, if(rest == ["cancel"], do: "Cancelling holdout #{n}.", else: "Starting holdout #{n}."))
+
+      _ ->
+        reply(state, @path_usage)
+    end
+  end
+
+  defp path(["scanbot"], state) do
+    zone_cast(state, &Instance.path_mission(&1, &2, {:request_scanbot, 1}))
+    {[], state}
+  end
+
+  defp path(["node", id, index], state) do
+    with {n, ""} <- Integer.parse(id), {i, ""} <- Integer.parse(index) do
+      zone_cast(state, &Instance.path_mission(&1, &2, {:progress_report, n, i}))
+      {[], state}
+    else
+      _ -> reply(state, @path_usage)
     end
   end
 

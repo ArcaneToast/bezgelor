@@ -159,6 +159,15 @@ defmodule BezgelorWorld.Progress.EngineTest do
       assert Achievements.completed?(state.achievements, 4624)
     end
 
+    test "missions by type (type 63: objectId = PathMissionType, 0 = Holdout)" do
+      # 4385 Hold the Line: 10 holdout missions; 4388 Silent Assassin: 10 assassinations
+      state = Enum.reduce(1..10, state(path: 0), fn _, s -> elem(handle(s, {:path_mission_completed, 0, 0}), 0) end)
+      assert Achievements.completed?(state.achievements, 4385)
+      refute Achievements.completed?(state.achievements, 4388)
+      # the type-less event still counts the path total
+      assert state.achievements.rows[4618].data0 == 10
+    end
+
     test "credits earned add up (4260: 10 platinum = 10,000,000 copper)" do
       {state, _} = handle(state(), {:currency, 1, 6_000_000})
       assert state.achievements.rows[4260].data0 == 6_000_000

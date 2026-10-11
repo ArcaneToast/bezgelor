@@ -50,7 +50,8 @@ defmodule BezgelorWorld.Zone.Pets do
       expires_at = if duration > 0, do: now + duration
       faction = Map.get(info.character, :faction_id) || 166
       position = behind(entity)
-      pet = %{owner: owner, spell4_id: spell4_id, expires_at: expires_at}
+      # A passive pet (the Scientist's scanbot) only follows.
+      pet = %{owner: owner, spell4_id: spell4_id, expires_at: expires_at, passive: Map.get(effect, :passive, false)}
 
       case Creatures.spawn_pet(state.zone_creatures, creature_id, position, entity.level || 1, faction, pet) do
         {{:ok, guid}, zone_creatures} ->
@@ -69,6 +70,18 @@ defmodule BezgelorWorld.Zone.Pets do
     else
       _ -> state
     end
+  end
+
+  @doc "Dismiss the pets `owner` summoned with `spell4_id` (the scanbot: 0)."
+  @spec dismiss_spell(map(), non_neg_integer(), non_neg_integer()) :: map()
+  def dismiss_spell(state, owner, spell4_id),
+    do: dismiss_where(state, owner, fn _guid, pet -> pet.spell4_id == spell4_id end)
+
+  @doc "The guid of `owner`'s pet summoned with `spell4_id`, or nil."
+  @spec pet_of(map(), non_neg_integer(), non_neg_integer()) :: non_neg_integer() | nil
+  def pet_of(state, owner, spell4_id) do
+    pets = get_in(state.player_info, [owner, :pets]) || %{}
+    Enum.find_value(pets, fn {guid, pet} -> if pet.spell4_id == spell4_id, do: guid end)
   end
 
   @doc "Dismiss every pet of `owner` (death, leaving, GM)."
@@ -127,7 +140,7 @@ defmodule BezgelorWorld.Zone.Pets do
     with %{} = info <- state.player_info[owner],
          %Entity{position: owner_position} <- state.entities[owner],
          %{} = c <- Map.get(state.zone_creatures.creatures, guid) do
-      target = target(state, info, now)
+      target = if get_in(info, [:pets, guid, :passive]), do: nil, else: target(state, info, now)
       {c, casts} = CreatureCombat.pet_tick(c, owner_position, target, now)
       zone_creatures = %{state.zone_creatures | creatures: Map.put(state.zone_creatures.creatures, guid, c)}
       {%{state | zone_creatures: zone_creatures}, casts}

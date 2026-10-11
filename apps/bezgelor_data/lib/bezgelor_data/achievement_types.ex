@@ -52,6 +52,9 @@ defmodule BezgelorData.AchievementTypes do
     42 => %{kind: :reputation, style: :count, zero: :skip, alt: :at_least},
     # "completed N <path> missions" (the path comes from the prerequisite)
     62 => %{kind: :path_mission, style: :count, zero: :any, alt: :equal},
+    # "You completed N holdout / assassination / Surveillance or Vista ...
+    # missions": objectId = PathMissionType (0 = Holdout, so exact)
+    63 => %{kind: :path_mission_type, style: :count, zero: :exact, alt: :equal},
     # "reached path level N as a ..." (objectId = path, 0 = Soldier)
     64 => %{kind: :path_level, style: :reach, zero: :exact, alt: :equal},
     # objectId = CurrencyType id ("earned N platinum", "collected N OmniBits")
@@ -89,7 +92,6 @@ defmodule BezgelorData.AchievementTypes do
     82 => {:script, "found a Secret Stash (interaction)"},
     9 => {:script, "mixed quest/creature checklists with scripted conditions"},
     38 => {:script, "pre-order and edition unlocks (entitlements)"},
-    63 => {:script, "path mission sub-types and helped-NPC events"},
     # Tradeskills (crafting, salvaging, schematics): no tradeskill system yet.
     33 => {:tradeskill, "salvaged items"},
     35 => {:tradeskill, "crafted items (797 achievements)"},

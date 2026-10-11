@@ -285,6 +285,87 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
   end
 
   @doc """
+  The open (not completed) missions of the current episode for the player's
+  faction whose type is in `types` (PathMission rows), with their progress.
+  """
+  @spec open_missions(map(), [non_neg_integer()]) :: [{map(), Missions.progress()}]
+  def open_missions(info, types) do
+    info = ensure_loaded(info)
+
+    case info.path.episode do
+      id when is_integer(id) and id > 0 ->
+        for row <- PathData.episode_missions(id, Map.get(info.character, :faction_id)),
+            row.pathMissionTypeEnum in types,
+            progress = Map.get(info.path.missions, row.id) || Missions.new(row),
+            not progress.completed,
+            do: {row, progress}
+
+      _ ->
+        []
+    end
+  end
+
+  @doc """
+  A step of a mission driven by its own system (`Missions.advance/3`:
+  `{:add, n}`, `{:bit, index}`, `:complete`): only for a mission of the active
+  path in the current episode; saved, sent and rewarded like any progress.
+  """
+  @spec advance(map(), non_neg_integer(), term()) :: {map(), outbound()}
+  def advance(info, mission_id, step) do
+    info = ensure_loaded(info)
+
+    with %{} = row <- PathData.mission(mission_id),
+         true <- row.pathTypeEnum == info.path.active and row.pathEpisodeId == info.path.episode,
+         progress = Map.get(info.path.missions, mission_id) || Missions.new(row),
+         false <- progress.completed do
+      new = Missions.advance(progress, row, step)
+
+      if new != progress,
+        do: :telemetry.execute([:bezgelor, :path, :mission, :progress], %{count: 1}, %{type: row.pathMissionTypeEnum}),
+        else: :ok
+
+      save_progress(info, row, progress, new)
+    else
+      _ -> {info, []}
+    end
+  end
+
+  @doc "Progress of a mission (saved or new), or nil for an unknown mission."
+  @spec progress(map(), non_neg_integer()) :: Missions.progress() | nil
+  def progress(info, mission_id) do
+    info = ensure_loaded(info)
+
+    case PathData.mission(mission_id) do
+      nil -> nil
+      row -> Map.get(info.path.missions, mission_id) || Missions.new(row)
+    end
+  end
+
+  @doc """
+  Reset a mission to new (admin): saved as not started; the client is sent a
+  fresh path log and episodes (it can't un-complete a mission it knows).
+  """
+  @spec reset_mission(map(), non_neg_integer()) :: {map(), outbound()}
+  def reset_mission(info, mission_id) do
+    info = ensure_loaded(info)
+
+    case PathData.mission(mission_id) do
+      nil ->
+        {info, []}
+
+      row ->
+        fresh = Missions.new(row)
+        info = put_in(info.path.missions[mission_id], fresh)
+        info = update_in(info.path.checked_units, &Map.delete(&1, mission_id))
+        store(info, &Store.impl().save_mission(&1, fresh))
+        Logger.info("[Path] Character #{character_id(info)} path mission #{mission_id} reset")
+        log = PathPackets.initialise(info.path.active, info.path.entries, info.path.activated_at)
+        {info, episode_out} = entered(info, info.path.zone_id)
+        {info, [player(log) | episode_out]}
+    end
+  end
+
+  @doc """
   Complete a mission outright (GM command). For a mission outside the current
   episode the client is sent that episode afterwards (it ignores updates for
   missions it doesn't know).
@@ -320,7 +401,7 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
 
     if new.completed and not old.completed do
       Logger.info("[Path] Character #{character_id(info)} completed path mission #{row.id}")
-      publish(info, {:path_mission_completed, info.path.active})
+      publish(info, {:path_mission_completed, info.path.active, row.pathMissionTypeEnum})
       {info, reward_out} = mission_completed(info, row)
       {info, [update | reward_out]}
     else
@@ -557,6 +638,8 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
   def request(info, {:complete_mission, id}), do: complete_mission(info, id)
   def request(info, {:force_change, path}), do: change_path(info, path, false, force: true)
   def request(info, {:force_unlock, path}), do: unlock_path(info, path, force: true)
+  def request(info, {:advance, mission_id, step}), do: advance(info, mission_id, step)
+  def request(info, {:reset_mission, mission_id}), do: reset_mission(info, mission_id)
 
   def request(info, :describe) do
     info = ensure_loaded(info)
@@ -591,13 +674,14 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
         for row <- PathData.episode_missions(id, Map.get(info.character, :faction_id)) do
           progress = Map.get(info.path.missions, row.id) || Missions.new(row)
 
-          needed =
-            case Missions.driver(row) do
-              {_, target} -> "/#{Missions.needed(target)}"
-              :none -> " (no server progress yet)"
+          done =
+            case Missions.style(row) do
+              :bits -> "#{Missions.popcount(progress.objective_flags)}/#{Missions.needed_for(row)}"
+              :count -> "#{progress.objective_flags}/#{Missions.needed_for(row)}"
+              :flag -> "open"
             end
 
-          state = if progress.completed, do: "complete", else: "#{progress.objective_flags}#{needed}"
+          state = if progress.completed, do: "complete", else: done
           "  mission #{row.id} type #{row.pathMissionTypeEnum}: #{state} " <>
             "(!teleport location #{row.worldLocation2Id00})"
         end
@@ -623,6 +707,46 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
       {:ok, %{dataint0: seconds, dataint01: cost}} -> {seconds, cost}
       _ -> {1800, 10}
     end
+  end
+
+  @doc "Give items (`[{item_id, count}]`, settler resources) to the player: `{info, outbound}`."
+  @spec give_items(map(), [{non_neg_integer(), pos_integer()}]) :: {map(), outbound()}
+  def give_items(info, items) do
+    out = for {item, count} <- items, packet <- give_item(info, item, count), do: player(packet)
+    {info, out}
+  end
+
+  @doc """
+  Take items (`[{item_id, count}]`, a settler build's costs) from the
+  player's bags, all or nothing: `{:ok, info, packets}` or
+  `{:error, :not_enough_resources}`.
+  """
+  @spec take_items(map(), [{non_neg_integer(), pos_integer()}]) :: {:ok, map(), [struct()]} | {:error, atom()}
+  def take_items(info, []), do: {:ok, info, []}
+
+  def take_items(info, costs) do
+    case character_id(info) do
+      nil ->
+        {:error, :no_character}
+
+      id ->
+        model = Inventory.load(id)
+
+        if Enum.all?(costs, fn {item, count} -> Inventory.has_item_count?(model, item, count) end) do
+          model = Enum.reduce(costs, model, fn {item, count}, m -> Inventory.remove_count(m, item, count, :path_reward) end)
+
+          case Inventory.commit(model) do
+            {:ok, packets} -> {:ok, info, packets}
+            {:error, reason} -> {:error, reason}
+          end
+        else
+          {:error, :not_enough_resources}
+        end
+    end
+  rescue
+    error ->
+      Logger.warning("[Path] Taking items failed: #{Exception.message(error)}")
+      {:error, :inventory}
   end
 
   defp give_item(info, item_id, count) do

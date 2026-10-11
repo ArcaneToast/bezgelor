@@ -18,7 +18,7 @@ defmodule BezgelorWorld.Progress do
       {:quest_complete, quest_id}
       {:level, level}
       {:zone_entered, [world_zone_id | parents], world_id}
-      {:path_mission_completed, path}
+      {:path_mission_completed, path, mission_type}  PathMission.pathMissionTypeEnum
       {:path_level, path, level}
       {:path_changed, path}
       {:currency, currency_type, amount}      earned (loot, quests), never spent

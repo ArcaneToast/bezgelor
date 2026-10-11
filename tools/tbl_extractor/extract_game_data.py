@@ -533,6 +533,132 @@ TABLE_CONFIG = {
         'key': 'pathexploreractivate',
         'transform': lambda records: records
     },
+    # The other path mission tables (holdouts, scans, explorer areas and hunts,
+    # settler hubs and improvements): PathMission objectId -> these rows.
+    'PathSoldierEvent.tbl': {
+        'output': 'PathSoldierEvent.json',
+        'key': 'pathsoldierevent',
+        'transform': lambda records: records
+    },
+    'PathSoldierEventWave.tbl': {
+        'output': 'PathSoldierEventWave.json',
+        'key': 'pathsoldiereventwave',
+        'transform': lambda records: records
+    },
+    'PathSoldierTowerDefense.tbl': {
+        'output': 'PathSoldierTowerDefense.json',
+        'key': 'pathsoldiertowerdefense',
+        'transform': lambda records: records
+    },
+    'PathExplorerArea.tbl': {
+        'output': 'PathExplorerArea.json',
+        'key': 'pathexplorerarea',
+        'transform': lambda records: records
+    },
+    'PathExplorerNode.tbl': {
+        'output': 'PathExplorerNode.json',
+        'key': 'pathexplorernode',
+        'transform': lambda records: records,
+        'compact': True
+    },
+    'PathExplorerScavengerHunt.tbl': {
+        'output': 'PathExplorerScavengerHunt.json',
+        'key': 'pathexplorerscavengerhunt',
+        'transform': lambda records: records
+    },
+    'PathExplorerScavengerClue.tbl': {
+        'output': 'PathExplorerScavengerClue.json',
+        'key': 'pathexplorerscavengerclue',
+        'transform': lambda records: records
+    },
+    'PathExplorerPowerMap.tbl': {
+        'output': 'PathExplorerPowerMap.json',
+        'key': 'pathexplorerpowermap',
+        'transform': lambda records: records
+    },
+    'PathExplorerDoor.tbl': {
+        'output': 'PathExplorerDoor.json',
+        'key': 'pathexplorerdoor',
+        'transform': lambda records: records
+    },
+    'PathExplorerDoorEntrance.tbl': {
+        'output': 'PathExplorerDoorEntrance.json',
+        'key': 'pathexplorerdoorentrance',
+        'transform': lambda records: records
+    },
+    'PathScientistCreatureInfo.tbl': {
+        'output': 'PathScientistCreatureInfo.json',
+        'key': 'pathscientistcreatureinfo',
+        'transform': lambda records: records
+    },
+    'PathScientistScanBotProfile.tbl': {
+        'output': 'PathScientistScanBotProfile.json',
+        'key': 'pathscientistscanbotprofile',
+        'transform': lambda records: records
+    },
+    'PathScientistDatacubeDiscovery.tbl': {
+        'output': 'PathScientistDatacubeDiscovery.json',
+        'key': 'pathscientistdatacubediscovery',
+        'transform': lambda records: records
+    },
+    'PathScientistFieldStudy.tbl': {
+        'output': 'PathScientistFieldStudy.json',
+        'key': 'pathscientistfieldstudy',
+        'transform': lambda records: records
+    },
+    'PathScientistSpecimenSurvey.tbl': {
+        'output': 'PathScientistSpecimenSurvey.json',
+        'key': 'pathscientistspecimensurvey',
+        'transform': lambda records: records
+    },
+    'PathScientistExperimentation.tbl': {
+        'output': 'PathScientistExperimentation.json',
+        'key': 'pathscientistexperimentation',
+        'transform': lambda records: records
+    },
+    'PathScientistExperimentationPattern.tbl': {
+        'output': 'PathScientistExperimentationPattern.json',
+        'key': 'pathscientistexperimentationpattern',
+        'transform': lambda records: records
+    },
+    'PathSettlerHub.tbl': {
+        'output': 'PathSettlerHub.json',
+        'key': 'pathsettlerhub',
+        'transform': lambda records: records
+    },
+    'PathSettlerImprovementGroup.tbl': {
+        'output': 'PathSettlerImprovementGroup.json',
+        'key': 'pathsettlerimprovementgroup',
+        'transform': lambda records: records,
+        'compact': True
+    },
+    'PathSettlerImprovement.tbl': {
+        'output': 'PathSettlerImprovement.json',
+        'key': 'pathsettlerimprovement',
+        'transform': lambda records: records,
+        'compact': True
+    },
+    'PathSettlerInfrastructure.tbl': {
+        'output': 'PathSettlerInfrastructure.json',
+        'key': 'pathsettlerinfrastructure',
+        'transform': lambda records: records
+    },
+    'PathSettlerMayor.tbl': {
+        'output': 'PathSettlerMayor.json',
+        'key': 'pathsettlermayor',
+        'transform': lambda records: records
+    },
+    'PathSettlerSheriff.tbl': {
+        'output': 'PathSettlerSheriff.json',
+        'key': 'pathsettlersheriff',
+        'transform': lambda records: records
+    },
+    # Datacubes (Scientist DatacubeDiscovery missions: a datacube's zone).
+    'Datacube.tbl': {
+        'output': 'Datacube.json',
+        'key': 'datacube',
+        'transform': lambda records: [select_fields(r, ['ID', 'datacubeTypeEnum', 'localizedTextIdTitle', 'worldZoneId', 'datacubeFactionEnum', 'worldLocation2Id']) for r in records]
+    },
     # Communicator calls that offer quests (NexusForever CommunicatorMessage):
     # the server accepts a quest without a giver when one of these delivers it.
     'CommunicatorMessages.tbl': {

@@ -25,9 +25,14 @@ defmodule BezgelorWorld.Path.Missions do
   ScanChecklist missions (shows them as NoMission) unless it is set (set from
   the start here, so they are listed). Every other type reads as Started.
 
-  Other mission types (holdouts, scans, vistas, datacubes, settler builds,
-  power maps, ...) need systems that don't exist yet; they are listed in the
-  path log and can be completed with the `!path mission complete` GM command.
+  Every other type is advanced by its own system with `advance/3`
+  (`{:add, n}`, `{:bit, index}` or `:complete`), with what the client counts
+  for that type (`style/1`: a count, a checklist bitmask, or completion only)
+  and how many it needs (`needed_for/1`, designed where the client computes
+  it): Soldier holdouts (`BezgelorWorld.Scripts.PathHoldout`), Scientist scans
+  and datacubes (`BezgelorWorld.Path.Scientist`), Explorer nodes, hunts, power
+  maps and doors (`BezgelorWorld.Path.Explorer`), Settler hubs, projects, civil
+  service, public safety and caches (`BezgelorWorld.Path.Settler`).
   """
 
   import Bitwise
@@ -69,12 +74,23 @@ defmodule BezgelorWorld.Path.Missions do
   @spec driver(map()) :: {:kill | :activate | :activate_checklist, map()} | :none
   def driver(%{pathMissionTypeEnum: type} = row) do
     case {type, PathData.target(row)} do
-      {_, nil} -> :none
-      {t, target} when t in [@assassinate, @swat] -> {:kill, target}
-      {t, %{soldierActivateModeEnum: 0} = target} when t in [@demolition, @rescue_mission] -> {:activate, target}
-      {t, target} when t in [@demolition, @rescue_mission] -> {:activate_checklist, target}
-      {@explorer_activate_checklist, target} -> {:activate_checklist, target}
-      _ -> :none
+      {_, nil} ->
+        :none
+
+      {t, target} when t in [@assassinate, @swat] ->
+        {:kill, target}
+
+      {t, %{soldierActivateModeEnum: 0} = target} when t in [@demolition, @rescue_mission] ->
+        {:activate, target}
+
+      {t, target} when t in [@demolition, @rescue_mission] ->
+        {:activate_checklist, target}
+
+      {@explorer_activate_checklist, target} ->
+        {:activate_checklist, target}
+
+      _ ->
+        :none
     end
   end
 
@@ -130,16 +146,202 @@ defmodule BezgelorWorld.Path.Missions do
   @spec complete(progress(), map()) :: progress()
   def complete(progress, row) do
     flags =
-      case driver(row) do
-        {:activate_checklist, target} -> bsl(1, min(needed(target), 31)) - 1
-        {_, target} -> needed(target)
-        :none -> progress.objective_flags
+      case style(row) do
+        :bits -> bsl(1, min(needed_for(row), 31)) - 1
+        :count -> needed_for(row)
+        :flag -> progress.objective_flags
       end
 
-    %{progress | completed: true, objective_flags: flags, state_flags: bor(progress.state_flags, @started)}
+    %{
+      progress
+      | completed: true,
+        objective_flags: flags,
+        state_flags: bor(progress.state_flags, @started)
+    }
   end
 
-  defp popcount(n), do: n |> Integer.digits(2) |> Enum.sum()
+  @doc "Number of set bits."
+  def popcount(n), do: n |> Integer.digits(2) |> Enum.sum()
+
+  # ---------------------------------------------------------------------------
+  # Every mission type (client PathMission GetNumCompleted `0x14056d0d0`)
+
+  @holdout 0
+  @explorer_area 3
+  @explorer_door 12
+  @scavenger_hunt 13
+  @vista 15
+  @explore_zone 16
+  @power_map 18
+  @settler_hub 19
+  @field_study 20
+  @infrastructure 21
+  @experimentation 22
+  @specimen_survey 23
+  @datacube 24
+  @mayor 25
+  @sheriff 26
+  @scout 27
+
+  @doc """
+  How the client counts a mission's objective flags: `:count` (the flags are a
+  number: Scan percent, Assassinate, SWAT, Hub, Infrastructure, Datacube,
+  PowerMap), `:bits` (a checklist bitmask: Area, Vista, Scout, ScavengerHunt,
+  ActivateChecklist, FieldStudy, SpecimenSurvey, Mayor, Sheriff, ScanChecklist,
+  Demolition/Rescue with a mode) or `:flag` (only completed counts: Holdout,
+  Door, ExploreZone, Experimentation).
+  """
+  @spec style(map()) :: :count | :bits | :flag
+  def style(%{pathMissionTypeEnum: type} = row) do
+    cond do
+      type in [@holdout, @explorer_door, @explore_zone, @experimentation] ->
+        :flag
+
+      type in [@scan, @assassinate, @swat, @settler_hub, @infrastructure, @datacube, @power_map] ->
+        :count
+
+      type in [@demolition, @rescue_mission] ->
+        if match?({:activate, _}, driver(row)), do: :count, else: :bits
+
+      true ->
+        :bits
+    end
+  end
+
+  @doc """
+  How many a mission needs, as the client's GetNumNeeded (`0x14056d330`)
+  computes it where the tables say: target counts, PathExplorerArea node
+  counts, clue counts, PowerMap collectQuantity, PathSettlerHub /
+  PathSettlerInfrastructure missionCount, non-empty Mayor / SpecimenSurvey /
+  FieldStudy texts and Sheriff quests, ScanChecklist checklistCount; 100 for
+  Scan (percent). Designed: a DatacubeDiscovery needs the zone's datacubes
+  (Datacube type 0) that have a creature; flag types need 1.
+  """
+  @spec needed_for(map()) :: pos_integer()
+  def needed_for(%{pathMissionTypeEnum: type, objectId: object} = row) do
+    n =
+      cond do
+        type in [@assassinate, @swat, @demolition, @rescue_mission, @explorer_activate_checklist] ->
+          case PathData.target(row),
+            do: (
+              nil -> 1
+              target -> needed(target)
+            )
+
+        type == @scan ->
+          100
+
+        type == @scan_checklist ->
+          field(PathData.row(:scientist_creature_info, object), :checklistCount)
+
+        type in [@explorer_area, @vista, @scout] ->
+          length(BezgelorWorld.Path.Explorer.nodes(row))
+
+        type == @scavenger_hunt ->
+          length(clues(object))
+
+        type == @power_map ->
+          field(PathData.row(:power_map, object), :collectQuantity)
+
+        type == @settler_hub ->
+          field(PathData.row(:settler_hub, object), :missionCount)
+
+        type == @infrastructure ->
+          field(PathData.row(:infrastructure, object), :missionCount)
+
+        type == @mayor ->
+          nonzero(PathData.row(:mayor, object), "localizedTextId", 0..7)
+
+        type == @sheriff ->
+          nonzero(PathData.row(:sheriff, object), "quest2IdSheriff", 0..7)
+
+        type == @specimen_survey ->
+          nonzero(PathData.row(:specimen_survey, object), "localizedTextIdObjective", 0..9)
+
+        type == @field_study ->
+          nonzero(PathData.row(:field_study, object), "localizedTextIdChecklist", 0..7)
+
+        type == @datacube ->
+          length(BezgelorWorld.Path.Scientist.zone_datacubes(object))
+
+        true ->
+          1
+      end
+
+    max(n, 1)
+  end
+
+  def needed_for(_row), do: 1
+
+  @doc "The clue ids of a scavenger hunt, in order (their index is the objective bit)."
+  @spec clues(non_neg_integer()) :: [non_neg_integer()]
+  def clues(hunt_id) do
+    case PathData.row(:scavenger_hunt, hunt_id) do
+      nil ->
+        []
+
+      hunt ->
+        for i <- 0..6, id = Map.get(hunt, :"pathExplorerScavengerClueId0#{i}", 0), id > 0, do: id
+    end
+  end
+
+  defp field(nil, _key), do: 1
+  defp field(row, key), do: Map.get(row, key, 1)
+
+  defp nonzero(nil, _prefix, _range), do: 1
+
+  defp nonzero(row, prefix, range) do
+    Enum.count(range, fn i ->
+      key = String.to_atom(prefix <> String.pad_leading(Integer.to_string(i), 2, "0"))
+      Map.get(row, key, 0) != 0
+    end)
+  end
+
+  @doc """
+  Advance a mission: `{:add, n}` (a count), `{:bit, index}` (a checklist bit;
+  ignored past what the mission needs) or `:complete`. A completed mission
+  doesn't change.
+  """
+  @spec advance(progress(), map(), {:add, pos_integer()} | {:bit, non_neg_integer()} | :complete) ::
+          progress()
+  def advance(%{completed: true} = progress, _row, _step), do: progress
+
+  def advance(progress, row, :complete), do: complete(progress, row)
+
+  # Raw flags for a type the client doesn't count (ExploreZone's visited subzones).
+  def advance(progress, _row, {:flags, flags}), do: %{progress | objective_flags: flags}
+
+  def advance(progress, row, {:add, n}) do
+    needed = needed_for(row)
+    count = min(progress.objective_flags + n, needed)
+
+    %{
+      progress
+      | objective_flags: count,
+        state_flags: bor(progress.state_flags, @started),
+        completed: count >= needed
+    }
+  end
+
+  def advance(progress, row, {:bit, index}) do
+    needed = needed_for(row)
+
+    flags =
+      if index < min(needed, 32),
+        do: bor(progress.objective_flags, bsl(1, index)),
+        else: progress.objective_flags
+
+    %{
+      progress
+      | objective_flags: flags,
+        state_flags: bor(progress.state_flags, @started),
+        completed: popcount(flags) >= needed
+    }
+  end
+
+  @doc "Is checklist bit `index` of a mission set?"
+  @spec bit?(progress(), non_neg_integer()) :: boolean()
+  def bit?(progress, index), do: band(progress.objective_flags, bsl(1, index)) != 0
 
   @doc """
   Path XP for completing a mission at path `level` (designed): a fifth of the

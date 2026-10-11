@@ -116,7 +116,8 @@ defmodule BezgelorWorld.Script.Actions do
   @verbs ~w(say yell whisper emote spawn despawn cast apply_aura move_to patrol stop hold
             set_faction set_flags set_leash auto_attack set_interrupt_armor fixate threat_reset
             evade set_health kill door advance_objective quest_objective teleport cinematic
-            public_event set_phase world_phase timer cancel_timer cancel_timers signal packet log)a
+            public_event set_phase world_phase timer cancel_timer cancel_timers signal packet log
+            path_mission finish)a
 
   @doc "Every action verb."
   def verbs, do: @verbs

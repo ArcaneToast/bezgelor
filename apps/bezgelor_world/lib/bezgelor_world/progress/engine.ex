@@ -252,6 +252,9 @@ defmodule BezgelorWorld.Progress.Engine do
     do: [{:challenge, challenge_id, 0, 1}] ++ if(first_gold?, do: [{:challenge_gold, 0, 0, 1}], else: [])
   def probes({:zone_entered, zone_ids, _world}), do: for(id <- zone_ids, do: {:zone, id, 0, 1})
   def probes({:path_mission_completed, _path}), do: [{:path_mission, 0, 0, 1}]
+
+  def probes({:path_mission_completed, _path, type}),
+    do: [{:path_mission, 0, 0, 1}, {:path_mission_type, type, 0, 1}]
   def probes({:path_level, path, level}), do: [{:path_level, path, 0, level}]
   def probes({:currency, type, amount}) when amount > 0, do: [{:currency, type, 0, amount}]
   def probes({:taxi_node, node_id}), do: [{:taxi, node_id, 0, 1}]

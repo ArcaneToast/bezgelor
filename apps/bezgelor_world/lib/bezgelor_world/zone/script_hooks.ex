@@ -226,6 +226,23 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
     end
   end
 
+  @doc """
+  Load a script instance on demand under `key` (a path holdout:
+  `{:path_holdout, mission_id}`), as a map-type instance so it sees the map
+  hooks (unit deaths, players leaving); `owner` is a unit guid or nil.
+  """
+  def start(state, key, module, args, owner, effect),
+    do: load(state, key, :map, module, args, owner, effect)
+
+  @doc "Unload an on-demand instance (no-op when it isn't loaded)."
+  def stop(state, key, effect), do: unload(state, key, effect)
+
+  @doc "Is an instance loaded under `key`?"
+  def running?(state, key), do: Scripts.get(scripts(state), key) != nil
+
+  @doc "Fire a hook on one instance (on-demand scripts: `on_signal`)."
+  def signal(state, key, name, data, effect), do: fire(state, key, :on_signal, [name, data], effect)
+
   @doc "A player died: player on_death, map on_unit_death."
   def player_died(state, guid, killer, effect) do
     case player_view(state, guid) do
@@ -1089,6 +1106,13 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
     for guid <- units(state, key, who), do: send_packet(state, guid, packet)
     state
   end
+
+  # A path mission step for a player (BezgelorWorld.Zone.PlayerPaths.advance/3).
+  defp apply_action(state, _key, {:path_mission, player, mission_id, step}, effect),
+    do: effect.(state, {:path_mission, player, mission_id, step})
+
+  # The script is done: it unloads (its timers go with it).
+  defp apply_action(state, key, {:finish}, effect), do: unload(state, key, effect)
 
   defp apply_action(state, key, {:log, level, message}, _e) do
     name = with %{name: name} <- Scripts.get(scripts(state), key), do: name

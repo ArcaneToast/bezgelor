@@ -42,6 +42,7 @@ defmodule BezgelorWorld.HandlerRegistration do
     QuestHandler,
     RapidTransportHandler,
     RepairHandler,
+    PathMissionHandler,
     SocialHandler,
     StuckHandler,
     SpecHandler,
@@ -110,7 +111,16 @@ defmodule BezgelorWorld.HandlerRegistration do
     # Who is this character identity? (a mail's sender, ...)
     {:client_player_info_request, PlayerInfoHandler},
     # Paths: ClientPathChangeRequest / ClientPathUnlockRequest are protocol
-    # handlers (PacketRegistry) that call the zone instance.
+    # handlers (PacketRegistry) that call the zone instance. Path missions
+    # (designed; not in NexusForever: BezgelorWorld.Zone.PathHooks)
+    {:client_path_explorer_progress_report, PathMissionHandler.ProgressReport},
+    {:client_path_explorer_power_map_progress, PathMissionHandler.PowerMapProgress},
+    {:client_cast_path_explorer_searching, PathMissionHandler.Searching},
+    {:client_path_scientist_request_scanbot, PathMissionHandler.RequestScanbot},
+    {:client_path_scientist_dismiss_scanbot, PathMissionHandler.DismissScanbot},
+    {:client_path_scientist_dismiss_scanbot_path_action, PathMissionHandler.DismissScanbotPathAction},
+    {:client_path_mission_attempt_scientist_experimentation, PathMissionHandler.AttemptExperimentation},
+    {:client_path_settler_improvement_build_tier, PathMissionHandler.BuildTier},
     # Groups (NexusForever Handler/Group -> GroupServer; BezgelorWorld.Group.Manager)
     {:client_group_invite, GroupHandler.Invite},
     {:client_group_invite_response, GroupHandler.InviteResponse},

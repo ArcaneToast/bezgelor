@@ -1,0 +1,251 @@
+defmodule BezgelorWorld.Zone.PathMissionsZoneTest do
+  @moduledoc """
+  The remaining path mission types driven through a real zone instance
+  (`BezgelorWorld.Zone.PathHooks`): Soldier holdouts on the scripting layer
+  (win, timed win, leaving), Explorer nodes (movement and the client's
+  report), cartography, Scientist scanbot scans, and the progress feed.
+  Every packet is checked by the client oracle (ScriptCase).
+  """
+  use BezgelorWorld.ScriptCase
+
+  alias BezgelorProtocol.PacketReader
+  alias BezgelorWorld.Path.MemoryStore
+
+  @moduletag :path_missions
+
+  defmodule Spawner do
+    @moduledoc false
+    use BezgelorWorld.Script, name: "PathTestSpawner"
+
+    @impl true
+    def on_signal({:spawn, creature_id, position}, _data, _ctx),
+      do: [{:spawn, creature_id, position, %{tag: :test}}]
+
+    def on_signal(_name, _data, _ctx), do: :ok
+  end
+
+  # Northern Wilds (subzone of 35): Soldier episode 8, Explorer 9, Scientist 28.
+  @northern_wilds 35
+  @holdout_yeti 156
+  @holdout_timed 34
+  @vista 35
+  # Vista 35's node: WorldLocation2 8912
+  @vista_node {4469.2, -701.6, -5516.5}
+  @scan_vitalium 160
+  @vitalium_crystal 15_888
+
+  setup do
+    previous = Application.get_env(:bezgelor_world, :holdout_time_scale)
+    Application.put_env(:bezgelor_world, :holdout_time_scale, 0.02)
+
+    on_exit(fn ->
+      if previous,
+        do: Application.put_env(:bezgelor_world, :holdout_time_scale, previous),
+        else: Application.delete_env(:bezgelor_world, :holdout_time_scale)
+    end)
+
+    :ok
+  end
+
+  defp start(path, id) do
+    MemoryStore.reset(id)
+    on_exit(fn -> MemoryStore.reset(id) end)
+    world_id = 961_000 + System.unique_integer([:positive])
+    zone = start_zone(world_id: world_id, scripts: [{:map, [world_id], Spawner, nil}])
+    conn = connection()
+
+    guid =
+      enter(zone, conn,
+        id: id,
+        position: {4157.0, -744.0, -5536.0},
+        character: [active_path: path, world_zone_id: @northern_wilds]
+      )
+
+    _ = collect_packets(300)
+    {zone, guid}
+  end
+
+  defp mission_update(data) do
+    r = PacketReader.new(data)
+    {:ok, id, r} = PacketReader.read_bits(r, 15)
+    {:ok, completed, r} = PacketReader.read_bits(r, 1)
+    {:ok, flags, _} = PacketReader.read_bits(r, 32)
+    %{id: id, completed: completed == 1, flags: flags}
+  end
+
+  # The client oracle checks every packet, which takes time: generous timeouts.
+  defp await_mission(mission, timeout \\ 60_000) do
+    data = await_packet(:server_path_mission_update, timeout)
+
+    case mission_update(data) do
+      %{id: ^mission} = update -> update
+      _ -> await_mission(mission, timeout)
+    end
+  end
+
+  # Kill whatever the holdout spawned around its place until it ends.
+  defp fight(zone, guid, position, deadline, seen \\ []) do
+    if System.monotonic_time(:millisecond) > deadline do
+      flunk(
+        "the holdout never ended: #{inspect(script_errors(zone))} #{inspect(Enum.frequencies(seen))}"
+      )
+    else
+      for c <- Instance.creatures_in_range(zone, position, 60.0),
+          c.entity.creature_id not in [nil, 0],
+          (c.entity.health || 0) > 0 do
+        Instance.damage_creature(zone, c.entity.guid, guid, 1_000_000)
+      end
+
+      receive do
+        {:sent, :server_path_soldier_holdout_end, data, verdict} ->
+          assert verdict == :ok
+          data
+
+        {:sent, op, _data, verdict} ->
+          assert verdict == :ok, "#{op} rejected: #{inspect(verdict)}"
+          fight(zone, guid, position, deadline, [op | seen])
+      after
+        200 -> fight(zone, guid, position, deadline, seen)
+      end
+    end
+  end
+
+  describe "Soldier holdouts (Scripts.PathHoldout)" do
+    test "a Holdout: status, waves, the boss wave, success completes the mission" do
+      {zone, guid} = start(0, 9_101_001)
+      Instance.path_mission(zone, guid, {:start_holdout, @holdout_yeti})
+
+      status = await_packet(:server_path_soldier_holdout_status, 30_000)
+      assert {:ok, 2, _} = PacketReader.read_bits(PacketReader.new(status), 14)
+
+      _ = await_packet(:server_path_soldier_hold_out_next_wave, 30_000)
+
+      ending =
+        fight(
+          zone,
+          guid,
+          {4157.45, -744.21, -5536.05},
+          System.monotonic_time(:millisecond) + 120_000
+        )
+
+      r = PacketReader.new(ending)
+      {:ok, 2, r} = PacketReader.read_bits(r, 14)
+      assert {:ok, 9, _} = PacketReader.read_bits(r, 32)
+
+      assert %{completed: true} = await_mission(@holdout_yeti)
+      assert eventually(fn -> script(zone, "PathHoldout") == nil end, 2_000)
+      assert MemoryStore.dump(9_101_001).missions[@holdout_yeti].completed
+    end
+
+    test "a Timed holdout is won by lasting its time" do
+      {zone, guid} = start(0, 9_101_002)
+      Instance.path_mission(zone, guid, {:start_holdout, @holdout_timed})
+      _ = await_packet(:server_path_soldier_holdout_status, 30_000)
+      ending = await_packet(:server_path_soldier_holdout_end, 60_000)
+      r = PacketReader.new(ending)
+      {:ok, 13, r} = PacketReader.read_bits(r, 14)
+      assert {:ok, 9, _} = PacketReader.read_bits(r, 32)
+      assert %{completed: true} = await_mission(@holdout_timed)
+    end
+
+    test "leaving the holdout fails it (FailLeaveArea) and the mission stays open" do
+      {zone, guid} = start(0, 9_101_003)
+      Instance.path_mission(zone, guid, {:start_holdout, @holdout_yeti})
+      _ = await_packet(:server_path_soldier_holdout_status, 30_000)
+      Instance.player_moved(zone, guid, {3900.0, -744.0, -5536.0}, nil)
+
+      ending = await_packet(:server_path_soldier_holdout_end, 60_000)
+      r = PacketReader.new(ending)
+      {:ok, 2, r} = PacketReader.read_bits(r, 14)
+      assert {:ok, 5, _} = PacketReader.read_bits(r, 32)
+
+      refute Map.get(MemoryStore.dump(9_101_003).missions, @holdout_yeti, %{completed: false}).completed
+
+      assert eventually(fn -> script(zone, "PathHoldout") == nil end, 2_000)
+    end
+
+    test "a second start while it runs joins instead" do
+      {zone, guid} = start(0, 9_101_004)
+      Instance.path_mission(zone, guid, {:start_holdout, @holdout_yeti})
+      _ = await_packet(:server_path_soldier_holdout_status, 30_000)
+      Instance.path_mission(zone, guid, {:start_holdout, @holdout_yeti})
+      assert length(Enum.filter(script_list(zone), &(&1.name == "PathHoldout"))) == 1
+      Instance.path_mission(zone, guid, {:cancel_holdout, @holdout_yeti})
+      ending = await_packet(:server_path_soldier_holdout_end, 60_000)
+      r = PacketReader.new(ending)
+      {:ok, 2, r} = PacketReader.read_bits(r, 14)
+      assert {:ok, 8, _} = PacketReader.read_bits(r, 32)
+    end
+  end
+
+  describe "admin (online character)" do
+    test "state, complete and reset through the zone; reset resends the path log" do
+      {zone, _guid} = start(0, 9_101_030)
+      assert {:ok, %{active: 0, episode: 8}} = Instance.path_admin(zone, 9_101_030, :state)
+
+      assert {:ok, %{missions: %{33 => %{completed: true}}}} =
+               Instance.path_admin(zone, 9_101_030, {:complete_mission, 33})
+
+      assert %{completed: true} = await_mission(33)
+
+      assert {:ok, %{missions: %{33 => %{completed: false}}}} =
+               Instance.path_admin(zone, 9_101_030, {:reset_mission, 33})
+
+      _ = await_packet(:server_path_initialise)
+      _ = await_packet(:server_path_episode_progress)
+      refute MemoryStore.dump(9_101_030).missions[33].completed
+      assert {:error, :not_here} = Instance.path_admin(zone, 1, :state)
+    end
+  end
+
+  describe "Explorer" do
+    test "walking onto a vista's node completes it" do
+      {zone, guid} = start(3, 9_101_010)
+      Instance.player_moved(zone, guid, @vista_node, nil)
+      assert %{completed: true, flags: 1} = await_mission(@vista)
+    end
+
+    test "the client's report is checked against where the player is" do
+      {zone, guid} = start(3, 9_101_011)
+      Instance.path_mission(zone, guid, {:progress_report, @vista, 0})
+      refute_packet(:server_path_mission_update, 3_000)
+
+      # Teleported next to it (no movement message), then reported.
+      {world, instance} = zone
+
+      :sys.replace_state(GenServer.whereis(Instance.via_tuple(world, instance)), fn state ->
+        put_in(state.entities[guid].position, @vista_node)
+      end)
+
+      Instance.path_mission(zone, guid, {:progress_report, @vista, 0})
+      assert %{completed: true} = await_mission(@vista)
+    end
+  end
+
+  describe "Scientist" do
+    test "the scanbot scans the player's target: percent, then the next scan" do
+      {zone, guid} = start(2, 9_101_020)
+      [%{id: spawner}] = for s <- script_list(zone), s.name == "PathTestSpawner", do: s
+
+      Instance.path_mission(zone, guid, {:request_scanbot, 1})
+      _ = await_packet(:server_path_scientist_scanbot_state, 30_000)
+
+      Instance.scripts(
+        zone,
+        {:trigger, spawner, :on_signal,
+         [{:spawn, @vitalium_crystal, {4160.0, -744.0, -5536.0}}, nil]}
+      )
+
+      [crystal | _] =
+        eventually(
+          fn -> creatures_of(zone, @vitalium_crystal, {4160.0, -744.0, -5536.0}, 10.0) end,
+          2_000
+        )
+
+      Instance.set_target(zone, guid, crystal.entity.guid)
+
+      assert %{completed: false, flags: 20} = await_mission(@scan_vitalium, 60_000)
+      assert MemoryStore.dump(9_101_020).missions[@scan_vitalium].objective_flags == 20
+    end
+  end
+end

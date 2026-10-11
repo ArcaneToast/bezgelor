@@ -572,6 +572,83 @@ table or NF data has drop rates) and **to tune**.
   `bezgelor_protocol/path_packets.ex` `@never_activated_days`. Status: basis
   unknown.
 
+### Path missions (Wave B: holdouts, scans, explorer, settler)
+
+See `docs/research/2026-10-11-path-missions.md`. NF handles none of these
+messages; everything below is ours.
+
+- **Needed counts where the client computes them:** a DatacubeDiscovery needs
+  the zone's Datacube type-0 rows that some Creature2 holds; flag types
+  (Holdout, Door, Cartography, Experimentation) need 1. Basis: client
+  `GetNumNeeded` for the rest. Where: `path/missions.ex` `needed_for/1`.
+  Status: designed (datacube count to check in client).
+- **Holdout attackers:** the Creature2 rows whose designer description is
+  tagged `M<mission id>`; a wave is 3 + its index creatures, rising in
+  difficulty, the boss in the last wave; the wave count is the event's
+  PathSoldierEventWave rows. Where: `tools/tbl_extractor/path_mission_targets.py`,
+  `path_mission_targets.json`. Status: derived (creatures), guess (sizes).
+- **Holdout rules:** timed kinds (Timed, TimedDefend, WhackAMoleTimed,
+  StopTheThievesTimed) are won by lasting maxEventTime; the others by killing
+  every wave (next wave at maxTimeBetweenWaves or 3 s after a clear), failed
+  at maxEventTime; Defend kinds fail when every defend unit died; all fail
+  when every participant died or left 80 units; Soldiers within 60 units with
+  the mission open join at the start, others by activating the beacon.
+  WhackAMole, StopTheThieves and TowerDefense run as kill waves. Defaults
+  10 s first wave and 30 s between waves when the row has 0. Where:
+  `path/holdout.ex`, `scripts/path_holdout.ex`. Status: designed.
+- **Holdout result codes** PlayerPathSoldierResult FailTimeOut 1 ... Success 9
+  and modes Inactive 0 ... Active 3 are read from the client's Lua enum
+  registration (`0x67ac55`, `0x67b1ae`); Success = 9 is inferred from the
+  register holding it. Status: derived (Success to confirm in client).
+- **Scan targets:** creatures tagged `M<mission id>` that spawn in the
+  episode's world, else creatures within 600 units of the mission place whose
+  name holds the title's first capitalised word (then the summary's).
+  Where: `path_mission_targets.py`. Status: derived / guess per mission
+  (labelled in the JSON).
+- **Scanning:** with the scanbot (a passive pet that follows) out, the
+  player's target is scanned when it is a scan target within the profile's
+  maxSeekDistance (30), taking scanTimeMS (3.2 s), then minCooldownTimeMs
+  (5 s) cooldown; each unit once per player per session; Scan missions +20%
+  per scan (five scans), checklist kinds one bit per scan; the scan buff
+  (PathScientistCreatureInfo.spell4IdBuff00) is cast on the player. Live
+  needed the path action key, whose message we don't know. Where:
+  `path/scientist.ex`, `zone/path_hooks.ex`. Status: designed.
+- **Experimentation** completes on the first attempt at the experiment unit
+  (pattern rules unknown). Status: designed placeholder.
+- **Explorer nodes:** reached within the place's radius + 10 units
+  horizontally (+25 vertically), on the client's report or by moving there;
+  nodes without a WorldLocation2 radius aren't counted (as the client's area
+  cache). Where: `path/explorer.ex`. Status: designed.
+- **Cartography:** completed on the client's report, or when the player has
+  entered 75% of the episode zone's subzones (bits kept in the flags, which
+  the client ignores for this type). Status: designed.
+- **Scavenger hunts:** started by activating the start creature; ActivateCreature
+  clues solved by activating a unit of the clue, CreatureDrop by killing one,
+  Dig by searching within max(activeRadius, 20) of its minimap place. Status:
+  designed.
+- **Power maps:** one ClientPathExplorerPowerMapProgress = one orb (no server
+  check of the orb). **Doors:** complete on activating or killing one of the
+  door's targets or activating its surface entrance. Status: designed.
+- **Settler resource nodes:** the "<item> - Common Settler Resource" creature
+  at each hub's resource map places, or 6 in a 35-unit ring around each depot
+  when it has none; one item per activation, back after 60 s; spawned once
+  per zone when a Settler enters an episode with hubs. Where:
+  `path/settler.ex`, `zone/path_hooks.ex`. Status: designed.
+- **Settler builds:** a tier's resource costs taken from the bags; it stands
+  durationPerBundleMs (300 s when 0) per bundle, rebuilding adds a bundle up to
+  maxBundleCount; its spell4IdDisplay is cast on players within 30 units of
+  the depot when built and every 30 s while it stands; the build credits the
+  builder's hub mission with contributionValue + perTierBonusContributionValue
+  x tier and civil service tasks within 15 units of the depot. Improvements
+  are zone memory (lost on restart). BuildResult 0 built, 1 refused. Status:
+  designed.
+- **Settler projects:** project resource creatures (6 per resource, 30-unit
+  ring around the builder) give one stack each (up to maxStackCount) and cast
+  the carry spell; turning in at the builder credits the mission with the
+  stacks and the zone's project, built at `count` stacks. Status: designed.
+- **Public safety:** a quest of the Sheriff row completing sets its bit.
+  Status: designed (from the table).
+
 ## Travel and taxis
 
 - **Taxi flight:** the player's own unit flies the route's spline at
