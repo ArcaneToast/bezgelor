@@ -1,0 +1,7902 @@
+{
+ "schema": "bezgelor.instance.v1",
+ "generated_by": "docs/dungeons research pass 2026-10-10 (not wired into code)",
+ "slug": "siege-of-tempest-refuge",
+ "name": "The Siege of Tempest Refuge",
+ "kind": "adventure",
+ "level": {
+  "creature_level": 30,
+  "queue_min": 30,
+  "veteran_creature_level": 50
+ },
+ "difficulties": {
+  "normal": {
+   "matching_game_map_id": 52
+  },
+  "veteran": {
+   "matching_game_map_id": 53,
+   "creature_tier": 3
+  }
+ },
+ "faction_versions": {
+  "exile_defends": 173,
+  "dominion_defends": 174
+ },
+ "world_id": 1233,
+ "world_asset": "Map/AdventureGaleras",
+ "zone_ids": [
+  0,
+  29,
+  979,
+  1101,
+  4122,
+  4123,
+  4124,
+  4126,
+  4127
+ ],
+ "public_event_ids": [
+  57,
+  58,
+  59,
+  60,
+  61,
+  62,
+  63,
+  64,
+  65,
+  66,
+  67,
+  68,
+  69,
+  70,
+  71,
+  72,
+  73,
+  74,
+  75,
+  76,
+  78,
+  83,
+  84,
+  90,
+  91,
+  173,
+  174,
+  204
+ ],
+ "matching_game_map_ids": [
+  52,
+  53
+ ],
+ "coordinate_note": "position = [x, y, z] with y up (WorldLocation2 position0..2); yaw in degrees about +y from the WorldLocation2 facing quaternion",
+ "labels": {
+  "derived": "from client tables (table and row cited in basis)",
+  "reference": "from a public guide or video (URL in basis)",
+  "guess": "extrapolated (reasoning in basis)"
+ },
+ "entrances": [
+  {
+   "label": "Sim Core entrance (Galeras Adventure Hub, in Whitevale)",
+   "position": [
+    2700.91,
+    -1226.03,
+    928.47
+   ],
+   "yaw": 0,
+   "source": "derived",
+   "basis": "NF world DB capture nf-worlddb/repo/Alizar/Whitevale.sql line 50911: creature 51593 \"Simulation Entrance\" (InstancePortal 89), world 51. Under Calmwater Lake: \"You'll have to dive\" (reference https://web.archive.org/web/20260516233708/http://wildstar.mmorpg-life.com/guides/siege-tempest-refuge-adventure-guide/)."
+  }
+ ],
+ "objectives": [
+  {
+   "event_id": 57,
+   "objective_id": 75,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 57,
+   "objective_id": 76,
+   "type": 13,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 30000,
+   "source": "derived"
+  },
+  {
+   "event_id": 57,
+   "objective_id": 77,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 57,
+   "objective_id": 78,
+   "type": 13,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 30000,
+   "source": "derived"
+  },
+  {
+   "event_id": 57,
+   "objective_id": 155,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 57,
+   "objective_id": 1531,
+   "type": 5,
+   "count": 4,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 58,
+   "objective_id": 79,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 58,
+   "objective_id": 80,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 58,
+   "objective_id": 81,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 58,
+   "objective_id": 82,
+   "type": 13,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 30000,
+   "source": "derived"
+  },
+  {
+   "event_id": 58,
+   "objective_id": 156,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 58,
+   "objective_id": 1532,
+   "type": 5,
+   "count": 4,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 59,
+   "objective_id": 83,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 59,
+   "objective_id": 84,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 59,
+   "objective_id": 85,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 59,
+   "objective_id": 86,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 59,
+   "objective_id": 157,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 59,
+   "objective_id": 1533,
+   "type": 5,
+   "count": 4,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 59,
+   "objective_id": 4468,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 60,
+   "objective_id": 87,
+   "type": 13,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 30000,
+   "source": "derived"
+  },
+  {
+   "event_id": 60,
+   "objective_id": 88,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 60,
+   "objective_id": 89,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 60,
+   "objective_id": 90,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 60,
+   "objective_id": 158,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 60,
+   "objective_id": 1534,
+   "type": 5,
+   "count": 4,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 61,
+   "objective_id": 91,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 61,
+   "objective_id": 92,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 61,
+   "objective_id": 93,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 61,
+   "objective_id": 94,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 61,
+   "objective_id": 176,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 61,
+   "objective_id": 1535,
+   "type": 5,
+   "count": 4,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 62,
+   "objective_id": 95,
+   "type": 13,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 30000,
+   "source": "derived"
+  },
+  {
+   "event_id": 62,
+   "objective_id": 96,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 62,
+   "objective_id": 97,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 62,
+   "objective_id": 98,
+   "type": 13,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 30000,
+   "source": "derived"
+  },
+  {
+   "event_id": 62,
+   "objective_id": 159,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 62,
+   "objective_id": 1536,
+   "type": 5,
+   "count": 4,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 63,
+   "objective_id": 99,
+   "type": 13,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 30000,
+   "source": "derived"
+  },
+  {
+   "event_id": 63,
+   "objective_id": 100,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 63,
+   "objective_id": 101,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 63,
+   "objective_id": 102,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 63,
+   "objective_id": 160,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 63,
+   "objective_id": 1537,
+   "type": 5,
+   "count": 4,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 64,
+   "objective_id": 103,
+   "type": 13,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 30000,
+   "source": "derived"
+  },
+  {
+   "event_id": 64,
+   "objective_id": 104,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 64,
+   "objective_id": 105,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 64,
+   "objective_id": 106,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 64,
+   "objective_id": 177,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 64,
+   "objective_id": 1538,
+   "type": 5,
+   "count": 4,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 65,
+   "objective_id": 107,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 65,
+   "objective_id": 108,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 65,
+   "objective_id": 109,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 65,
+   "objective_id": 110,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 65,
+   "objective_id": 161,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 65,
+   "objective_id": 1539,
+   "type": 5,
+   "count": 4,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 65,
+   "objective_id": 4470,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 66,
+   "objective_id": 111,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 66,
+   "objective_id": 112,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 66,
+   "objective_id": 113,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 66,
+   "objective_id": 114,
+   "type": 13,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 30000,
+   "source": "derived"
+  },
+  {
+   "event_id": 66,
+   "objective_id": 162,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 66,
+   "objective_id": 1540,
+   "type": 5,
+   "count": 4,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 67,
+   "objective_id": 115,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 67,
+   "objective_id": 116,
+   "type": 13,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 30000,
+   "source": "derived"
+  },
+  {
+   "event_id": 67,
+   "objective_id": 117,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 67,
+   "objective_id": 118,
+   "type": 13,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 30000,
+   "source": "derived"
+  },
+  {
+   "event_id": 67,
+   "objective_id": 163,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 67,
+   "objective_id": 1541,
+   "type": 5,
+   "count": 4,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 68,
+   "objective_id": 119,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 68,
+   "objective_id": 120,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 68,
+   "objective_id": 121,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 68,
+   "objective_id": 122,
+   "type": 13,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 30000,
+   "source": "derived"
+  },
+  {
+   "event_id": 68,
+   "objective_id": 164,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 68,
+   "objective_id": 1542,
+   "type": 5,
+   "count": 4,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 69,
+   "objective_id": 123,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 69,
+   "objective_id": 124,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 69,
+   "objective_id": 125,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 69,
+   "objective_id": 126,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 69,
+   "objective_id": 165,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 69,
+   "objective_id": 1543,
+   "type": 5,
+   "count": 4,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 69,
+   "objective_id": 4469,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 70,
+   "objective_id": 127,
+   "type": 13,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 30000,
+   "source": "derived"
+  },
+  {
+   "event_id": 70,
+   "objective_id": 128,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 70,
+   "objective_id": 129,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 70,
+   "objective_id": 130,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 70,
+   "objective_id": 166,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 70,
+   "objective_id": 1544,
+   "type": 5,
+   "count": 4,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 71,
+   "objective_id": 131,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 71,
+   "objective_id": 132,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 71,
+   "objective_id": 133,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 71,
+   "objective_id": 134,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 71,
+   "objective_id": 167,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 71,
+   "objective_id": 1545,
+   "type": 5,
+   "count": 4,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 72,
+   "objective_id": 135,
+   "type": 13,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 30000,
+   "source": "derived"
+  },
+  {
+   "event_id": 72,
+   "objective_id": 136,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 72,
+   "objective_id": 137,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 72,
+   "objective_id": 138,
+   "type": 13,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 30000,
+   "source": "derived"
+  },
+  {
+   "event_id": 72,
+   "objective_id": 178,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 72,
+   "objective_id": 1546,
+   "type": 5,
+   "count": 4,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 73,
+   "objective_id": 139,
+   "type": 13,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 30000,
+   "source": "derived"
+  },
+  {
+   "event_id": 73,
+   "objective_id": 140,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 73,
+   "objective_id": 141,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 73,
+   "objective_id": 142,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 73,
+   "objective_id": 168,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 73,
+   "objective_id": 1547,
+   "type": 5,
+   "count": 4,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 74,
+   "objective_id": 143,
+   "type": 13,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 45000,
+   "source": "derived"
+  },
+  {
+   "event_id": 74,
+   "objective_id": 144,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 74,
+   "objective_id": 145,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 74,
+   "objective_id": 146,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 74,
+   "objective_id": 169,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 74,
+   "objective_id": 1548,
+   "type": 5,
+   "count": 4,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 75,
+   "objective_id": 147,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 75,
+   "objective_id": 148,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 75,
+   "objective_id": 149,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 75,
+   "objective_id": 150,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 75,
+   "objective_id": 170,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 75,
+   "objective_id": 1549,
+   "type": 5,
+   "count": 4,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 75,
+   "objective_id": 4471,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 76,
+   "objective_id": 151,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 76,
+   "objective_id": 152,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 76,
+   "objective_id": 153,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 76,
+   "objective_id": 154,
+   "type": 13,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 30000,
+   "source": "derived"
+  },
+  {
+   "event_id": 76,
+   "objective_id": 171,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 76,
+   "objective_id": 1550,
+   "type": 5,
+   "count": 4,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 78,
+   "objective_id": 173,
+   "type": 5,
+   "count": 5,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 83,
+   "objective_id": 182,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 2508,
+   "creature_ids": [
+    23414
+   ],
+   "world_location_id": 15788,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    5730.45,
+    -868.99,
+    -2536.46
+   ]
+  },
+  {
+   "event_id": 83,
+   "objective_id": 221,
+   "type": 13,
+   "count": 0,
+   "target_group_id": 2508,
+   "creature_ids": [],
+   "world_location_id": 15788,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 30000,
+   "source": "derived",
+   "position": [
+    5730.45,
+    -868.99,
+    -2536.46
+   ]
+  },
+  {
+   "event_id": 84,
+   "objective_id": 183,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 2508,
+   "creature_ids": [
+    23414
+   ],
+   "world_location_id": 15788,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    5730.45,
+    -868.99,
+    -2536.46
+   ]
+  },
+  {
+   "event_id": 84,
+   "objective_id": 222,
+   "type": 13,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": 15788,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 30000,
+   "source": "derived",
+   "position": [
+    5730.45,
+    -868.99,
+    -2536.46
+   ]
+  },
+  {
+   "event_id": 90,
+   "objective_id": 216,
+   "type": 17,
+   "count": 1,
+   "target_group_id": 6071,
+   "creature_ids": [],
+   "world_location_id": 16199,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    5082.13,
+    -905.57,
+    -2373.02
+   ]
+  },
+  {
+   "event_id": 90,
+   "objective_id": 1513,
+   "type": 17,
+   "count": 1,
+   "target_group_id": 6070,
+   "creature_ids": [],
+   "world_location_id": 20717,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    5172.02,
+    -888.11,
+    -2303.67
+   ]
+  },
+  {
+   "event_id": 90,
+   "objective_id": 2203,
+   "type": 13,
+   "count": 1,
+   "target_group_id": 6071,
+   "creature_ids": [],
+   "world_location_id": 16199,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 34000,
+   "source": "derived",
+   "position": [
+    5082.13,
+    -905.57,
+    -2373.02
+   ]
+  },
+  {
+   "event_id": 91,
+   "objective_id": 217,
+   "type": 17,
+   "count": 1,
+   "target_group_id": 6071,
+   "creature_ids": [],
+   "world_location_id": 16199,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    5082.13,
+    -905.57,
+    -2373.02
+   ]
+  },
+  {
+   "event_id": 91,
+   "objective_id": 1514,
+   "type": 17,
+   "count": 1,
+   "target_group_id": 6070,
+   "creature_ids": [],
+   "world_location_id": 20717,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    5172.02,
+    -888.11,
+    -2303.67
+   ]
+  },
+  {
+   "event_id": 91,
+   "objective_id": 2202,
+   "type": 13,
+   "count": 1,
+   "target_group_id": 6071,
+   "creature_ids": [],
+   "world_location_id": 16199,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 34000,
+   "source": "derived",
+   "position": [
+    5082.13,
+    -905.57,
+    -2373.02
+   ]
+  },
+  {
+   "event_id": 173,
+   "objective_id": 564,
+   "type": 5,
+   "count": 5,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 173,
+   "objective_id": 1701,
+   "type": 21,
+   "count": 100,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 173,
+   "objective_id": 1703,
+   "type": 13,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 20000,
+   "source": "derived"
+  },
+  {
+   "event_id": 173,
+   "objective_id": 2204,
+   "type": 13,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 25000,
+   "source": "derived"
+  },
+  {
+   "event_id": 173,
+   "objective_id": 5196,
+   "type": 5,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 173,
+   "objective_id": 5231,
+   "type": 5,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 173,
+   "objective_id": 5232,
+   "type": 5,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 173,
+   "objective_id": 5233,
+   "type": 5,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 174,
+   "objective_id": 565,
+   "type": 5,
+   "count": 5,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 174,
+   "objective_id": 1702,
+   "type": 21,
+   "count": 100,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 174,
+   "objective_id": 1704,
+   "type": 13,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 20000,
+   "source": "derived"
+  },
+  {
+   "event_id": 174,
+   "objective_id": 2205,
+   "type": 13,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 25000,
+   "source": "derived"
+  },
+  {
+   "event_id": 174,
+   "objective_id": 5197,
+   "type": 5,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 174,
+   "objective_id": 5234,
+   "type": 5,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 174,
+   "objective_id": 5235,
+   "type": 5,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 174,
+   "objective_id": 5236,
+   "type": 5,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 204,
+   "objective_id": 685,
+   "type": 5,
+   "count": 5,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 204,
+   "objective_id": 1515,
+   "type": 3,
+   "count": 5,
+   "target_group_id": 7703,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  }
+ ],
+ "anchors": [
+  {
+   "world_location_id": 15587,
+   "position": [
+    5195.18,
+    -885.94,
+    -2304.08
+   ],
+   "yaw": 59.7,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 15788,
+   "position": [
+    5730.45,
+    -868.99,
+    -2536.46
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4126,
+   "referenced_by": "PublicEventObjective182.worldLocation2Id'Cross the bridge to Skywatch';PublicEventObjective183.worldLocation2Id'Cross the bridge to Skywatch';PublicEventObjective221.worldLocation2Id'Avoid the Artillery Barrage';PublicEventObjective222.worldLocation2Id'Avoid the Artillery Barrage'",
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 15794,
+   "position": [
+    5326.21,
+    -864.73,
+    -2336.41
+   ],
+   "yaw": 91.3,
+   "radius": 1.0,
+   "zone_id": 4124,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 15795,
+   "position": [
+    5330.89,
+    -867.76,
+    -2365.92
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4124,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 15796,
+   "position": [
+    5741.38,
+    -848.57,
+    -2606.35
+   ],
+   "yaw": 217.1,
+   "radius": 1.0,
+   "zone_id": 4126,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 16123,
+   "position": [
+    5048.4,
+    -903.28,
+    -2428.81
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 16124,
+   "position": [
+    5059.44,
+    -907.29,
+    -2361.19
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 16125,
+   "position": [
+    5123.43,
+    -901.88,
+    -2295.02
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 16127,
+   "position": [
+    5284.65,
+    -868.3,
+    -2349.41
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4124,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 16128,
+   "position": [
+    5325.12,
+    -864.9,
+    -2403.1
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4124,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 16129,
+   "position": [
+    5809.65,
+    -880.81,
+    -2548.28
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4126,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 16130,
+   "position": [
+    5734.35,
+    -869.65,
+    -2537.98
+   ],
+   "yaw": -0.0,
+   "radius": 1.0,
+   "zone_id": 979,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 16176,
+   "position": [
+    5075.82,
+    -901.34,
+    -2443.67
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 16177,
+   "position": [
+    5120.92,
+    -896.52,
+    -2316.46
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 16179,
+   "position": [
+    5161.1,
+    -892.23,
+    -2341.74
+   ],
+   "yaw": 81.5,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 16180,
+   "position": [
+    5074.67,
+    -902.42,
+    -2331.76
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1101,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 16181,
+   "position": [
+    5764.46,
+    -866.73,
+    -2586.38
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4126,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 16182,
+   "position": [
+    5803.82,
+    -880.18,
+    -2539.0
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4126,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 16183,
+   "position": [
+    5749.96,
+    -868.47,
+    -2544.47
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4126,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 16188,
+   "position": [
+    5079.67,
+    -905.82,
+    -2370.77
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 16189,
+   "position": [
+    5298.07,
+    -865.6,
+    -2353.99
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4124,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 16190,
+   "position": [
+    5759.12,
+    -868.61,
+    -2543.86
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4126,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 16192,
+   "position": [
+    5895.99,
+    -898.97,
+    -2559.03
+   ],
+   "yaw": -97.4,
+   "radius": 1.0,
+   "zone_id": 4127,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 16199,
+   "position": [
+    5082.13,
+    -905.57,
+    -2373.02
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": "PublicEventObjective216.worldLocation2Id'Report to $(creature=22266) at the generator';PublicEventObjective217.worldLocation2Id'Report to $(creature=22268) at the generator';PublicEventObjective2202.worldLocation2Id'Listen to $(creature=22268)';PublicEventObjective2203.worldLocation2Id'Listen to $(creature=22266)'",
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 16200,
+   "position": [
+    5091.22,
+    -901.73,
+    -2377.13
+   ],
+   "yaw": 92.0,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 16201,
+   "position": [
+    5090.76,
+    -903.83,
+    -2369.48
+   ],
+   "yaw": 35.3,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 16202,
+   "position": [
+    5082.43,
+    -905.88,
+    -2379.18
+   ],
+   "yaw": 224.2,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 16203,
+   "position": [
+    5085.24,
+    -904.68,
+    -2365.94
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 16206,
+   "position": [
+    5135.62,
+    -895.46,
+    -2384.26
+   ],
+   "yaw": 103.0,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 16211,
+   "position": [
+    5317.33,
+    -866.45,
+    -2329.55
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4124,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 16212,
+   "position": [
+    5739.73,
+    -868.62,
+    -2575.17
+   ],
+   "yaw": 213.6,
+   "radius": 1.0,
+   "zone_id": 4126,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 20717,
+   "position": [
+    5172.02,
+    -888.11,
+    -2303.67
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": "PublicEventObjective1513.worldLocation2Id'Talk to $(creature=22276)';PublicEventObjective1514.worldLocation2Id'Talk to $(creature=22471)'",
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 20718,
+   "position": [
+    5170.02,
+    -887.74,
+    -2329.21
+   ],
+   "yaw": 63.9,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 20719,
+   "position": [
+    5129.72,
+    -895.69,
+    -2335.19
+   ],
+   "yaw": 23.8,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 37321,
+   "position": [
+    5111.84,
+    -900.21,
+    -2376.76
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 0,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 37322,
+   "position": [
+    5777.45,
+    -857.14,
+    -2556.85
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 979,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 37406,
+   "position": [
+    5180.02,
+    -887.84,
+    -2302.38
+   ],
+   "yaw": 26.8,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 37409,
+   "position": [
+    5188.66,
+    -886.43,
+    -2310.86
+   ],
+   "yaw": 58.0,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 37410,
+   "position": [
+    5186.58,
+    -886.85,
+    -2307.52
+   ],
+   "yaw": 49.0,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 37411,
+   "position": [
+    5190.11,
+    -886.19,
+    -2314.13
+   ],
+   "yaw": 71.3,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 37451,
+   "position": [
+    5176.3,
+    -887.35,
+    -2316.14
+   ],
+   "yaw": 231.6,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 37748,
+   "position": [
+    5759.86,
+    -868.09,
+    -2557.51
+   ],
+   "yaw": 86.0,
+   "radius": 1.0,
+   "zone_id": 4126,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 37752,
+   "position": [
+    5857.07,
+    -897.53,
+    -2545.22
+   ],
+   "yaw": 86.9,
+   "radius": 1.0,
+   "zone_id": 4127,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 38160,
+   "position": [
+    5010.03,
+    -909.77,
+    -2468.97
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4122,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 38161,
+   "position": [
+    5000.35,
+    -911.39,
+    -2472.82
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4122,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 38162,
+   "position": [
+    5001.82,
+    -910.23,
+    -2462.12
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4122,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 38163,
+   "position": [
+    5019.75,
+    -905.54,
+    -2349.49
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4122,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 38164,
+   "position": [
+    5017.54,
+    -907.06,
+    -2340.43
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4122,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 38165,
+   "position": [
+    5025.57,
+    -906.52,
+    -2337.29
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4122,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 38166,
+   "position": [
+    5132.44,
+    -905.33,
+    -2233.59
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4122,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 38167,
+   "position": [
+    5139.3,
+    -905.7,
+    -2231.83
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4122,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 38168,
+   "position": [
+    5142.97,
+    -905.72,
+    -2239.78
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4122,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 38233,
+   "position": [
+    5864.41,
+    -898.5,
+    -2516.94
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4127,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 38234,
+   "position": [
+    5868.79,
+    -899.12,
+    -2516.97
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4127,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 38235,
+   "position": [
+    5872.72,
+    -898.89,
+    -2520.43
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4127,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 38236,
+   "position": [
+    5887.93,
+    -901.01,
+    -2563.82
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4127,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 38237,
+   "position": [
+    5887.45,
+    -901.06,
+    -2569.29
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4127,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 38238,
+   "position": [
+    5880.46,
+    -900.35,
+    -2568.77
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4127,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 38239,
+   "position": [
+    5702.43,
+    -869.27,
+    -2522.04
+   ],
+   "yaw": -0.0,
+   "radius": 1.0,
+   "zone_id": 29,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 38240,
+   "position": [
+    5706.93,
+    -869.68,
+    -2518.51
+   ],
+   "yaw": -0.0,
+   "radius": 1.0,
+   "zone_id": 29,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 38241,
+   "position": [
+    5702.26,
+    -869.0,
+    -2526.37
+   ],
+   "yaw": -0.0,
+   "radius": 1.0,
+   "zone_id": 29,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 38256,
+   "position": [
+    5093.6,
+    242.59,
+    -2393.93
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 38257,
+   "position": [
+    5077.74,
+    -902.53,
+    -2398.01
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 41495,
+   "position": [
+    5183.71,
+    -887.45,
+    -2304.78
+   ],
+   "yaw": 36.3,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 44031,
+   "position": [
+    5083.99,
+    -905.59,
+    -2377.99
+   ],
+   "yaw": -95.3,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 44032,
+   "position": [
+    5085.98,
+    -905.09,
+    -2382.62
+   ],
+   "yaw": 237.0,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 44033,
+   "position": [
+    5089.05,
+    -904.46,
+    -2385.21
+   ],
+   "yaw": 209.4,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 44034,
+   "position": [
+    5085.35,
+    -905.02,
+    -2372.91
+   ],
+   "yaw": -51.0,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 44035,
+   "position": [
+    5088.44,
+    -904.27,
+    -2369.75
+   ],
+   "yaw": -27.6,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 44036,
+   "position": [
+    5751.15,
+    -868.03,
+    -2558.16
+   ],
+   "yaw": -93.6,
+   "radius": 1.0,
+   "zone_id": 4126,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 44037,
+   "position": [
+    5753.27,
+    -868.02,
+    -2562.65
+   ],
+   "yaw": 231.0,
+   "radius": 1.0,
+   "zone_id": 4126,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 44038,
+   "position": [
+    5757.39,
+    -868.09,
+    -2564.62
+   ],
+   "yaw": 202.2,
+   "radius": 1.0,
+   "zone_id": 4126,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 44039,
+   "position": [
+    5752.67,
+    -867.91,
+    -2553.17
+   ],
+   "yaw": -55.2,
+   "radius": 1.0,
+   "zone_id": 4126,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 44040,
+   "position": [
+    5756.18,
+    -867.96,
+    -2550.69
+   ],
+   "yaw": -28.3,
+   "radius": 1.0,
+   "zone_id": 4126,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 46441,
+   "position": [
+    5075.48,
+    -906.57,
+    -2373.66
+   ],
+   "yaw": -86.4,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 48742,
+   "position": [
+    5191.32,
+    -889.0,
+    -2295.44
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": "QuestDirectionEntry3639.worldLocation2Id''",
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 48743,
+   "position": [
+    5099.72,
+    -896.88,
+    -2384.7
+   ],
+   "yaw": 0.0,
+   "radius": 8.0,
+   "zone_id": 4123,
+   "referenced_by": "QuestDirectionEntry3690.worldLocation2Id''",
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 48744,
+   "position": [
+    5764.19,
+    -868.06,
+    -2557.61
+   ],
+   "yaw": 0.0,
+   "radius": 8.0,
+   "zone_id": 4126,
+   "referenced_by": "QuestDirectionEntry3691.worldLocation2Id''",
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 49783,
+   "position": [
+    5180.91,
+    -887.75,
+    -2303.41
+   ],
+   "yaw": 18.1,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 49784,
+   "position": [
+    5176.23,
+    -887.34,
+    -2316.25
+   ],
+   "yaw": 152.6,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 49785,
+   "position": [
+    5174.2,
+    -882.73,
+    -2310.63
+   ],
+   "yaw": 229.0,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 49787,
+   "position": [
+    5176.23,
+    -887.34,
+    -2316.25
+   ],
+   "yaw": 186.9,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 49789,
+   "position": [
+    5173.23,
+    -882.42,
+    -2309.74
+   ],
+   "yaw": 125.9,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 49790,
+   "position": [
+    5176.04,
+    -882.02,
+    -2309.6
+   ],
+   "yaw": 92.6,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 49792,
+   "position": [
+    5175.23,
+    -882.69,
+    -2307.22
+   ],
+   "yaw": -115.4,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 49793,
+   "position": [
+    5172.13,
+    -882.51,
+    -2308.37
+   ],
+   "yaw": 198.0,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 49794,
+   "position": [
+    5173.69,
+    -882.06,
+    -2310.61
+   ],
+   "yaw": -105.2,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 51092,
+   "position": [
+    5096.26,
+    -902.93,
+    -2391.45
+   ],
+   "yaw": 148.8,
+   "radius": 1.0,
+   "zone_id": 4123,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 51093,
+   "position": [
+    5763.25,
+    -868.09,
+    -2566.78
+   ],
+   "yaw": 128.4,
+   "radius": 1.0,
+   "zone_id": 4126,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  }
+ ],
+ "doors": [],
+ "spawns": [],
+ "encounters": [
+  {
+   "id": "division_bosses",
+   "name": "Division bosses (5 of 10 per run)",
+   "creature_id": {
+    "normal": 22168
+   },
+   "notes": "Each attacking division (PublicEvent 57-66 vs Exile defenders, 67-76 vs Dominion) ends with a boss; mirrored kits; HP 153k-265k with shields, 2 IA (reference https://web.archive.org/web/20260516233708/http://wildstar.mmorpg-life.com/guides/siege-tempest-refuge-adventure-guide/).",
+   "abilities": [
+    {
+     "name": "Shadow Darts",
+     "spell4_id": 29242,
+     "spell4_base_id": 15718,
+     "client_description": "Shadow Darts - Galeras Adventure - Esper Boss [W] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      6.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 4195,
+       "shape": "cone",
+       "params": [
+        0.0,
+        8.0,
+        30.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Dominion Disguise - Tank Boss",
+     "spell4_id": 29255,
+     "spell4_base_id": 15731,
+     "client_description": "Dominion Disguise - Tank Boss -  Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      16.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Dominion Disguise - A-Team Boss 4",
+     "spell4_id": 29258,
+     "spell4_base_id": 15734,
+     "client_description": "Dominion Disguise -  A-team Boss 4 -  Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      16.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Dominion Disguise - A-Team Boss 3",
+     "spell4_id": 29259,
+     "spell4_base_id": 15735,
+     "client_description": "Dominion Disguise - A-team Boss 3 -  Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      16.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Dominion Disguise - A-Team Boss 2",
+     "spell4_id": 29260,
+     "spell4_base_id": 15736,
+     "client_description": "Dominion Disguise -  A-team Boss 2 -  Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      16.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Dominion Disguise - A-Team Boss 1",
+     "spell4_id": 29261,
+     "spell4_base_id": 15737,
+     "client_description": "Dominion Disguise - A-team Boss 1 -  Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      16.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Dominion Disguise - Spellslinger Boss",
+     "spell4_id": 29262,
+     "spell4_base_id": 15738,
+     "client_description": "Dominion Disguise - Spellslinger Boss -  Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      16.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Dominion Disguise - Engineer Boss",
+     "spell4_id": 29263,
+     "spell4_base_id": 15739,
+     "client_description": "Dominion Disguise - Engineer Boss -  Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      16.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Dominion Disguise - Stalker Boss",
+     "spell4_id": 29264,
+     "spell4_base_id": 15740,
+     "client_description": "Dominion Disguise - Stalker Boss -  Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      16.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Dominion Disguise - Berserker Boss",
+     "spell4_id": 29265,
+     "spell4_base_id": 15741,
+     "client_description": "Dominion Disguise - Berserker Boss -  Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      16.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Dominion Disguise - Elementalist Boss",
+     "spell4_id": 29268,
+     "spell4_base_id": 15744,
+     "client_description": "Dominion Disguise - Elementalist Boss -  Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      16.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Dominion Disguise - Esper Boss",
+     "spell4_id": 29269,
+     "spell4_base_id": 15745,
+     "client_description": "Dominion Disguise - Esper Boss -  Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      16.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Dominion Disguise - Sonic Boss",
+     "spell4_id": 29279,
+     "spell4_base_id": 15755,
+     "client_description": "Dominion Disguise - Sonic Boss -  Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      16.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Dominion Disguise - Warbot",
+     "spell4_id": 29280,
+     "spell4_base_id": 15756,
+     "client_description": "Dominion Disguise - Warbot -  Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      16.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Living Fireball",
+     "spell4_id": 29286,
+     "spell4_base_id": 15762,
+     "client_description": "Living Fireball - Galeras Adventure - Elementalist Boss [W] - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      40.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 4001,
+       "shape": "circle",
+       "params": [
+        7.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 2000,
+       "end_ms": 5000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      29287
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Living Fireball",
+     "spell4_id": 29287,
+     "spell4_base_id": 15763,
+     "client_description": "Living Fireball - Proxy -Galeras Adventure - Elementalist Boss [O] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Flame Shield",
+     "spell4_id": 29288,
+     "spell4_base_id": 15764,
+     "client_description": "Flame Shield - Galeras Adventure - Elementalist Boss - Tier 1",
+     "cast_ms": 1000,
+     "channel_max_ms": 8000,
+     "cooldown_ms": 11000,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 4013,
+       "shape": "circle",
+       "params": [
+        5.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 9500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      29294
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Flame Shield",
+     "spell4_id": 29294,
+     "spell4_base_id": 15770,
+     "client_description": "Flame Shield (proxy) - Galeras Adventure - Elementalist Boss [O] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 8000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Face in the Crowd",
+     "spell4_id": 29317,
+     "spell4_base_id": 15793,
+     "client_description": "Face in the Crowd (Base) - Galeras Adventure - Esper Boss - Tier 1",
+     "cast_ms": 1000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      30.0
+     ],
+     "proxies_spell4_ids": [
+      29322,
+      29324,
+      44447
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Face in the Crowd",
+     "spell4_id": 29322,
+     "spell4_base_id": 15798,
+     "client_description": "Face in the Crowd - Dominion Adds - Galeras Adventure - Esper Boss - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      30.0
+     ],
+     "summons_creature_ids": [
+      22289
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Face in the Crowd",
+     "spell4_id": 29324,
+     "spell4_base_id": 15800,
+     "client_description": "Face in the Crowd - Exile Adds - Galeras Adventure - Esper Boss - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      30.0
+     ],
+     "summons_creature_ids": [
+      22288
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Pity Punt",
+     "spell4_id": 29361,
+     "spell4_base_id": 15837,
+     "client_description": "ATeam Boss 2 - Pity Punt - Galeras Adventure [W] - Tier 1",
+     "cast_ms": 750,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      3.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 3967,
+       "shape": "cone",
+       "params": [
+        0.0,
+        4.0,
+        30.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Tossing out the Heals",
+     "spell4_id": 29377,
+     "spell4_base_id": 15853,
+     "client_description": "ATeam Boss 1 - Tossing out the Heals - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "proxies_spell4_ids": [
+      29410
+     ],
+     "summons_creature_ids": [
+      22314
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Stay Frosty",
+     "spell4_id": 29403,
+     "spell4_base_id": 15879,
+     "client_description": "ATeam Boss 3 - Stay Frosty - Galeras Adventure [W] - Tier 1",
+     "cast_ms": 1500,
+     "channel_max_ms": 0,
+     "cooldown_ms": 5000,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1371,
+       "shape": "circle",
+       "params": [
+        10.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "One on the House",
+     "spell4_id": 29408,
+     "spell4_base_id": 15884,
+     "client_description": "ATeam Boss 4 - One on the House - Galeras Adventure [W] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 20000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      30.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2339,
+       "shape": "circle",
+       "params": [
+        5.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Tossing out the Heals",
+     "spell4_id": 29410,
+     "spell4_base_id": 15886,
+     "client_description": "ATeam Boss 1 - Tossing out the Heals (Proxy) - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Medpack Heal",
+     "spell4_id": 29423,
+     "spell4_base_id": 15899,
+     "client_description": "ATeam Boss 1 - Medpack Heal - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Sonic Scream",
+     "spell4_id": 29428,
+     "spell4_base_id": 15904,
+     "client_description": "Sonic Scream - Sonic Boss - Galeras Adventure [W] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 3000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 3998,
+       "shape": "cone",
+       "params": [
+        0.0,
+        15.0,
+        30.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 3000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shadow Darts",
+     "spell4_id": 29479,
+     "spell4_base_id": 15936,
+     "client_description": "Shadow Darts (Non-Combat) - Galeras Adventure - Esper Boss [O] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      8.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Quick Shot",
+     "spell4_id": 29481,
+     "spell4_base_id": 15938,
+     "client_description": "Quick Shot - Galeras Adventure - Spellslinger Boss [O] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      15.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "One on the House",
+     "spell4_id": 29538,
+     "spell4_base_id": 15994,
+     "client_description": "ATeam Boss 4 - One on the House - Damage - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 20000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2474,
+       "shape": "circle",
+       "params": [
+        7.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Deadly Acoustics",
+     "spell4_id": 29548,
+     "spell4_base_id": 16004,
+     "client_description": "Deadly Acoustics - Galeras Adventure - Sonic Boss [M] - Tier 1",
+     "cast_ms": 1750,
+     "channel_max_ms": 8000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 3851,
+       "shape": "circle",
+       "params": [
+        2.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 1750,
+       "end_ms": 2700,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 3852,
+       "shape": "ring",
+       "params": [
+        3.0,
+        5.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 1950,
+       "end_ms": 2700,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 3853,
+       "shape": "ring",
+       "params": [
+        6.0,
+        8.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 2150,
+       "end_ms": 2700,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 3854,
+       "shape": "ring",
+       "params": [
+        9.0,
+        11.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 2350,
+       "end_ms": 2700,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 3855,
+       "shape": "ring",
+       "params": [
+        12.0,
+        14.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 2550,
+       "end_ms": 2700,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 3859,
+       "shape": "circle",
+       "params": [
+        14.0,
+        14.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2700,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Ice Bolt",
+     "spell4_id": 32439,
+     "spell4_base_id": 18660,
+     "client_description": "ATeam Boss 3 - Ice Bolt - Galeras Adventure [W] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      20.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Deadly Echo",
+     "spell4_id": 44081,
+     "spell4_base_id": 28230,
+     "client_description": "Deadly Acoustics - Deadly Echo - Galeras Adventure - Sonic Boss [O] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 8000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 3860,
+       "shape": "circle",
+       "params": [
+        2.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 1000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 3861,
+       "shape": "ring",
+       "params": [
+        3.0,
+        5.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 200,
+       "end_ms": 1000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 3862,
+       "shape": "ring",
+       "params": [
+        6.0,
+        8.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 400,
+       "end_ms": 1000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 3863,
+       "shape": "ring",
+       "params": [
+        9.0,
+        11.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 600,
+       "end_ms": 1000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 3864,
+       "shape": "ring",
+       "params": [
+        12.0,
+        14.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 800,
+       "end_ms": 1000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 3865,
+       "shape": "circle",
+       "params": [
+        14.0,
+        14.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 1000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Face in the Crowd",
+     "spell4_id": 44447,
+     "spell4_base_id": 28590,
+     "client_description": "Face in the Crowd (AE) - Galeras Adventure - Esper Boss - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shadow Quake",
+     "spell4_id": 44486,
+     "spell4_base_id": 28629,
+     "client_description": "Shadow Quake (Base) - Galeras Adventure - Esper Boss - Tier 1",
+     "cast_ms": 1100,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "proxies_spell4_ids": [
+      44487,
+      44488
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shadow Quake",
+     "spell4_id": 44487,
+     "spell4_base_id": 28630,
+     "client_description": "Shadow Quake (Camera Shake) - Galeras Adventure - Esper Boss - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shadow Quake",
+     "spell4_id": 44488,
+     "spell4_base_id": 28631,
+     "client_description": "Shadow Quake (Find Player) - Galeras Adventure - Esper Boss - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "proxies_spell4_ids": [
+      44489
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shadow Quake",
+     "spell4_id": 44489,
+     "spell4_base_id": 28632,
+     "client_description": "Shadow Quake (Telegraph) - Galeras Adventure - Esper Boss - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      64.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 4017,
+       "shape": "circle",
+       "params": [
+        5.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 1000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      44490
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shadow Quake",
+     "spell4_id": 44490,
+     "spell4_base_id": 28633,
+     "client_description": "Shadow Quake (Damage) - Galeras Adventure - Esper Boss [W] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      64.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2335,
+       "shape": "circle",
+       "params": [
+        5.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Ground Fissure",
+     "spell4_id": 44513,
+     "spell4_base_id": 28656,
+     "client_description": "Ground Fissure - Berserker Boss - Galeras Adventure [M] - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      40.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 936,
+       "shape": "square",
+       "params": [
+        3.0,
+        5.0,
+        3.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2300,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 937,
+       "shape": "square",
+       "params": [
+        4.0,
+        5.0,
+        3.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2300,
+       "offset_xz": [
+        3.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 938,
+       "shape": "square",
+       "params": [
+        4.0,
+        5.0,
+        3.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2800,
+       "offset_xz": [
+        7.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 939,
+       "shape": "square",
+       "params": [
+        4.0,
+        5.0,
+        3.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 3100,
+       "offset_xz": [
+        11.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 943,
+       "shape": "square",
+       "params": [
+        4.0,
+        5.0,
+        3.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2300,
+       "offset_xz": [
+        -3.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 944,
+       "shape": "square",
+       "params": [
+        4.0,
+        5.0,
+        3.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2800,
+       "offset_xz": [
+        -7.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 945,
+       "shape": "square",
+       "params": [
+        4.0,
+        5.0,
+        3.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 3100,
+       "offset_xz": [
+        -11.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 946,
+       "shape": "square",
+       "params": [
+        3.0,
+        5.0,
+        4.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2300,
+       "offset_xz": [
+        0.0,
+        3.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 947,
+       "shape": "square",
+       "params": [
+        3.0,
+        5.0,
+        4.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2800,
+       "offset_xz": [
+        0.0,
+        7.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 948,
+       "shape": "square",
+       "params": [
+        3.0,
+        5.0,
+        4.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 3100,
+       "offset_xz": [
+        0.0,
+        11.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 949,
+       "shape": "square",
+       "params": [
+        3.0,
+        5.0,
+        4.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2300,
+       "offset_xz": [
+        0.0,
+        -3.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 950,
+       "shape": "square",
+       "params": [
+        3.0,
+        5.0,
+        4.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2800,
+       "offset_xz": [
+        0.0,
+        -7.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 951,
+       "shape": "square",
+       "params": [
+        3.0,
+        5.0,
+        4.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 3100,
+       "offset_xz": [
+        0.0,
+        -11.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 3101,
+       "shape": "cross",
+       "params": [
+        2.5,
+        5.0,
+        32.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 4234,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shadow Blink",
+     "spell4_id": 44531,
+     "spell4_base_id": 28670,
+     "client_description": "Shadow Blink (Base) - Stalker Boss - Galeras Adventure - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "proxies_spell4_ids": [
+      44532
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shadow Blink",
+     "spell4_id": 44532,
+     "spell4_base_id": 28671,
+     "client_description": "Shadow Blink (Teleport) - Stalker Boss - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      32.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shadow Blink",
+     "spell4_id": 44534,
+     "spell4_base_id": 28673,
+     "client_description": "Shadow Blink (Taunt) - Stalker Boss - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      32.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shadow Mine",
+     "spell4_id": 44541,
+     "spell4_base_id": 28680,
+     "client_description": "Shadow Mine - Stalker Boss - Galeras Adventure - Tier 1",
+     "cast_ms": 4000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shadow Blast",
+     "spell4_id": 44544,
+     "spell4_base_id": 28683,
+     "client_description": "Shadow Blast - Shadow Mine Explosion - Stalker Boss - Galeras Adventure [O] - Tier 1",
+     "cast_ms": 6000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2444,
+       "shape": "circle",
+       "params": [
+        8.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Galeras Adventure Boss Health Buff",
+     "spell4_id": 44936,
+     "spell4_base_id": 29045,
+     "client_description": "Galeras Adventure Boss Health Buff - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Pulse Burst",
+     "spell4_id": 46109,
+     "spell4_base_id": 30109,
+     "client_description": "Tank Boss - Pulse Burst - Galeras Adventure [M] - Tier 1",
+     "cast_ms": 2500,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 347,
+       "shape": "circle",
+       "params": [
+        20.0,
+        20.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shock Field",
+     "spell4_id": 46110,
+     "spell4_base_id": 30110,
+     "client_description": "Tank Boss - Shock Field - Galeras Adventure [O] - Tier 1",
+     "cast_ms": 1500,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      30.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 354,
+       "shape": "rectangle",
+       "params": [
+        3.0,
+        10.0,
+        30.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 9500,
+       "offset_xz": [
+        6.0,
+        12.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 356,
+       "shape": "rectangle",
+       "params": [
+        3.0,
+        10.0,
+        30.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 9500,
+       "offset_xz": [
+        -6.0,
+        12.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      35032,
+      39496
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Missile Swarm",
+     "spell4_id": 46111,
+     "spell4_base_id": 30111,
+     "client_description": "Tank Boss - Missile Swarm - Galeras Adventure - Tier 1",
+     "cast_ms": 2733,
+     "channel_max_ms": 0,
+     "cooldown_ms": 7000,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "proxies_spell4_ids": [
+      35670,
+      35671,
+      35672,
+      35673,
+      35674,
+      35675
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Overcharge",
+     "spell4_id": 52778,
+     "spell4_base_id": 34591,
+     "client_description": "Overcharge (Base) - Engineer Boss - GalerasAdv - Tier 1",
+     "cast_ms": 1500,
+     "channel_max_ms": 0,
+     "cooldown_ms": 24000,
+     "range": [
+      0.0,
+      50.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Overcharged",
+     "spell4_id": 52779,
+     "spell4_base_id": 34592,
+     "client_description": "Overcharged (Exile Turret) - Engineer Boss - GalerasAdv - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      4096.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Lost in the Mob",
+     "spell4_id": 52784,
+     "spell4_base_id": 34597,
+     "client_description": "Lost in the Mob (Single Target) - Galeras Adventure - Esper Boss - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      30.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Overcharged",
+     "spell4_id": 52793,
+     "spell4_base_id": 34606,
+     "client_description": "Overcharged (Dominion Turret) - Engineer Boss - GalerasAdv - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      4096.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Assault Probe Search",
+     "spell4_id": 52809,
+     "spell4_base_id": 34622,
+     "client_description": "Assault Probe Search - GalerasAdv - Tank Boss - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 12000,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Assault Probe Release",
+     "spell4_id": 52810,
+     "spell4_base_id": 34623,
+     "client_description": "Assault Probe Release - GalerasAdv - Tank Boss - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Assault Probe Detonation",
+     "spell4_id": 52811,
+     "spell4_base_id": 34624,
+     "client_description": "Assault Probe Detonation - GalerasAdv - Tank Boss [W] - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 2000,
+     "range": [
+      0.0,
+      2.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 7328,
+       "shape": "circle",
+       "params": [
+        4.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "The Big One",
+     "spell4_id": 52830,
+     "spell4_base_id": 34634,
+     "client_description": "The Big One - Berserker Boss - Galeras Adventure Veteran [O] - Tier 1",
+     "cast_ms": 8000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 30000,
+     "range": [
+      0.0,
+      35.0
+     ],
+     "proxies_spell4_ids": [
+      52838
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "The Big One",
+     "spell4_id": 52838,
+     "spell4_base_id": 34642,
+     "client_description": "The Big One Proxy - Berserker Boss - Galeras Adventure Veteran - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2203,
+       "shape": "circle",
+       "params": [
+        30.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Sound Tunnel",
+     "spell4_id": 52847,
+     "spell4_base_id": 34647,
+     "client_description": "Sound Tunnel (Base) - GalerasAdv - Sonic Boss - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 10000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 7329,
+       "shape": "square",
+       "params": [
+        4.0,
+        2.0,
+        2.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        1.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      52850
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Sound Tunnel",
+     "spell4_id": 52850,
+     "spell4_base_id": 34650,
+     "client_description": "Sound Tunnel (Proxy) - GalerasAdv - Sonic Boss [M] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 10000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 7330,
+       "shape": "square",
+       "params": [
+        4.0,
+        2.0,
+        2.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        1.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Sound Blast",
+     "spell4_id": 52851,
+     "spell4_base_id": 34651,
+     "client_description": "Sound Blast (Base) - GalerasAdv - Sonic Boss - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 10000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 7328,
+       "shape": "circle",
+       "params": [
+        4.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      52871
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Sound Blast",
+     "spell4_id": 52871,
+     "spell4_base_id": 34671,
+     "client_description": "Sound Blast (Proxy) - GalerasAdv - Sonic Boss [S] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 10000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 7328,
+       "shape": "circle",
+       "params": [
+        4.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Signal Repeater",
+     "spell4_id": 52872,
+     "spell4_base_id": 34672,
+     "client_description": "Signal Repeater - GalerasAdv - Sonic Boss - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Living Fireball",
+     "spell4_id": 52891,
+     "spell4_base_id": 34690,
+     "client_description": "Living Fireball - Galeras Adventure - VETERAN - Elementalist Boss [W] - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      40.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2572,
+       "shape": "circle",
+       "params": [
+        60.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 7359,
+       "shape": "circle",
+       "params": [
+        7.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 2000,
+       "end_ms": 5000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Living Fireball",
+     "spell4_id": 52892,
+     "spell4_base_id": 34691,
+     "client_description": "Living Fireball - Base - Galeras Adventure - Elementalist Boss - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      40.0
+     ],
+     "proxies_spell4_ids": [
+      29286,
+      52891
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Bomb Threat",
+     "spell4_id": 52989,
+     "spell4_base_id": 34766,
+     "client_description": "Bomb Threat - Warbot Boss - Galeras Adventure Veteran - Tier 1",
+     "cast_ms": 1000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 10000,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "proxies_spell4_ids": [
+      52991,
+      52992,
+      52993
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Bomb Threat",
+     "spell4_id": 52991,
+     "spell4_base_id": 34768,
+     "client_description": "Bomb Threat 1 - Warbot Boss - Galeras Adventure Veteran - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 5000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 7392,
+       "shape": "circle",
+       "params": [
+        2.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      52995
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Bomb Threat",
+     "spell4_id": 52992,
+     "spell4_base_id": 34769,
+     "client_description": "Bomb Threat 2 - Warbot Boss - Galeras Adventure Veteran - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 5000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 7392,
+       "shape": "circle",
+       "params": [
+        2.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      52995
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Bomb Threat",
+     "spell4_id": 52993,
+     "spell4_base_id": 34770,
+     "client_description": "Bomb Threat 3 - Warbot Boss - Galeras Adventure Veteran - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 5000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 7392,
+       "shape": "circle",
+       "params": [
+        2.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      52995
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Bomb Threat",
+     "spell4_id": 52995,
+     "spell4_base_id": 34772,
+     "client_description": "Bomb Threat Landmines - Warbot Boss - Galeras Adventure Veteran [M] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 7392,
+       "shape": "circle",
+       "params": [
+        2.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "summons_creature_ids": [
+      21736
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Beam",
+     "spell4_id": 53336,
+     "spell4_base_id": 35001,
+     "client_description": "[AUTO-ATTACK] Veteran - Warbot Boss - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      30.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Beam",
+     "spell4_id": 53337,
+     "spell4_base_id": 35002,
+     "client_description": "[NCB] [AUTO-ATTACK] Veteran - Warbot Boss - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      110.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shadow Darts",
+     "spell4_id": 53338,
+     "spell4_base_id": 35003,
+     "client_description": "[AUTO-ATTACK] Veteran - Esper Boss - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      6.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 13960,
+       "shape": "cone",
+       "params": [
+        0.0,
+        15.0,
+        30.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shadow Darts",
+     "spell4_id": 53339,
+     "spell4_base_id": 35004,
+     "client_description": "[NCB] [AUTO-ATTACK] Veteran - Esper Boss - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      8.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Arcane Bolt",
+     "spell4_id": 53340,
+     "spell4_base_id": 35005,
+     "client_description": "[AUTO-ATTACK] Veteran - Elementalist Boss - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      12.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Arcane Bolt",
+     "spell4_id": 53341,
+     "spell4_base_id": 35006,
+     "client_description": "[NCB] [AUTO-ATTACK] Veteran - Elementalist Boss - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      12.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Slice",
+     "spell4_id": 53342,
+     "spell4_base_id": 35007,
+     "client_description": "[AUTO-ATTACK] Veteran - Berserker Boss - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Slash",
+     "spell4_id": 53343,
+     "spell4_base_id": 35008,
+     "client_description": "[AUTO-ATTACK] Veteran - Berserker Boss - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Slice",
+     "spell4_id": 53344,
+     "spell4_base_id": 35009,
+     "client_description": "[AUTO-ATTACK] Veteran - Stalker Boss - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Dice",
+     "spell4_id": 53345,
+     "spell4_base_id": 35010,
+     "client_description": "[AUTO-ATTACK] Veteran - Stalker Boss - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Wrench Strike",
+     "spell4_id": 53346,
+     "spell4_base_id": 35011,
+     "client_description": "[AUTO-ATTACK] Veteran - Engineer Boss - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Wrench Strike",
+     "spell4_id": 53347,
+     "spell4_base_id": 35012,
+     "client_description": "[AUTO-ATTACK] Veteran - Engineer Boss - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Blast",
+     "spell4_id": 53348,
+     "spell4_base_id": 35013,
+     "client_description": "[AUTO-ATTACK] Veteran - Spellslinger Boss - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      15.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Blast",
+     "spell4_id": 53349,
+     "spell4_base_id": 35014,
+     "client_description": "[AUTO-ATTACK] Veteran - Spellslinger Boss - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      15.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Perfect Aim",
+     "spell4_id": 53351,
+     "spell4_base_id": 35016,
+     "client_description": "[AUTO-ATTACK] Veteran - A-Team Boss 1 - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      15.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Strike",
+     "spell4_id": 53352,
+     "spell4_base_id": 35017,
+     "client_description": "[AUTO-ATTACK] Veteran - A-team Boss 2 - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Strike",
+     "spell4_id": 53353,
+     "spell4_base_id": 35018,
+     "client_description": "[AUTO-ATTACK] Veteran - A-team Boss 2 - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Arcane Bolt",
+     "spell4_id": 53354,
+     "spell4_base_id": 35019,
+     "client_description": "[AUTO-ATTACK] Veteran - A-team Boss 3 - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      12.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Arcane Bolt",
+     "spell4_id": 53355,
+     "spell4_base_id": 35020,
+     "client_description": "[NCB] [AUTO-ATTACK] Veteran - A-team Boss 3 - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      12.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Slice",
+     "spell4_id": 53356,
+     "spell4_base_id": 35021,
+     "client_description": "[AUTO-ATTACK] Veteran - A-team Boss 4 - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Dice",
+     "spell4_id": 53357,
+     "spell4_base_id": 35022,
+     "client_description": "[AUTO-ATTACK] Veteran - A-team Boss 4 - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Zap",
+     "spell4_id": 53358,
+     "spell4_base_id": 35023,
+     "client_description": "[AUTO-ATTACK] Veteran - Sonic Boss - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Jolt",
+     "spell4_id": 53359,
+     "spell4_base_id": 35024,
+     "client_description": "[AUTO-ATTACK] Veteran - Sonic Boss - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Beam",
+     "spell4_id": 53364,
+     "spell4_base_id": 35029,
+     "client_description": "[AUTO-ATTACK] Normal - Warbot Boss - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Beam",
+     "spell4_id": 53365,
+     "spell4_base_id": 35030,
+     "client_description": "[NCB] [AUTO-ATTACK] Normal - Warbot Boss - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      110.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shadow Darts",
+     "spell4_id": 53366,
+     "spell4_base_id": 35031,
+     "client_description": "[AUTO-ATTACK] Normal - Esper Boss - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      6.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 13960,
+       "shape": "cone",
+       "params": [
+        0.0,
+        15.0,
+        30.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shadow Darts",
+     "spell4_id": 53367,
+     "spell4_base_id": 35032,
+     "client_description": "[NCB] [AUTO-ATTACK] Normal - Esper Boss - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      8.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Arcane Bolt",
+     "spell4_id": 53368,
+     "spell4_base_id": 35033,
+     "client_description": "[AUTO-ATTACK] Normal - Elementalist Boss - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      12.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Arcane Bolt",
+     "spell4_id": 53369,
+     "spell4_base_id": 35034,
+     "client_description": "[NCB] [AUTO-ATTACK] Normal - Elementalist Boss - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      12.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Slice",
+     "spell4_id": 53370,
+     "spell4_base_id": 35035,
+     "client_description": "[AUTO-ATTACK] Normal - Berserker Boss - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Slash",
+     "spell4_id": 53371,
+     "spell4_base_id": 35036,
+     "client_description": "[AUTO-ATTACK] Normal - Berserker Boss - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Slice",
+     "spell4_id": 53372,
+     "spell4_base_id": 35037,
+     "client_description": "[AUTO-ATTACK] Normal - Stalker Boss - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Dice",
+     "spell4_id": 53373,
+     "spell4_base_id": 35038,
+     "client_description": "[AUTO-ATTACK] Normal - Stalker Boss - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Wrench Strike",
+     "spell4_id": 53374,
+     "spell4_base_id": 35039,
+     "client_description": "[AUTO-ATTACK] Normal - Engineer Boss - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Wrench Strike",
+     "spell4_id": 53375,
+     "spell4_base_id": 35040,
+     "client_description": "[AUTO-ATTACK] Normal - Engineer Boss - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Blast",
+     "spell4_id": 53376,
+     "spell4_base_id": 35041,
+     "client_description": "[AUTO-ATTACK] Normal - Spellslinger Boss - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      15.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Blast",
+     "spell4_id": 53377,
+     "spell4_base_id": 35042,
+     "client_description": "[AUTO-ATTACK] Normal - Spellslinger Boss - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      15.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Perfect Aim",
+     "spell4_id": 53378,
+     "spell4_base_id": 35043,
+     "client_description": "[AUTO-ATTACK] Normal - A-Team Boss 1 - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      15.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Strike",
+     "spell4_id": 53379,
+     "spell4_base_id": 35044,
+     "client_description": "[AUTO-ATTACK] Normal - A-team Boss 2 - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Strike",
+     "spell4_id": 53380,
+     "spell4_base_id": 35045,
+     "client_description": "[AUTO-ATTACK] Normal - A-team Boss 2 - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Arcane Bolt",
+     "spell4_id": 53381,
+     "spell4_base_id": 35046,
+     "client_description": "[AUTO-ATTACK] Normal - A-team Boss 3 - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      12.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Arcane Bolt",
+     "spell4_id": 53382,
+     "spell4_base_id": 35047,
+     "client_description": "[NCB] [AUTO-ATTACK] Normal - A-team Boss 3 - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      12.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Slice",
+     "spell4_id": 53383,
+     "spell4_base_id": 35048,
+     "client_description": "[AUTO-ATTACK] Normal - A-team Boss 4 - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Dice",
+     "spell4_id": 53384,
+     "spell4_base_id": 35049,
+     "client_description": "[AUTO-ATTACK] Normal - A-team Boss 4 - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Zap",
+     "spell4_id": 53385,
+     "spell4_base_id": 35050,
+     "client_description": "[AUTO-ATTACK] Normal - Sonic Boss - Galeras Adventure [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Jolt",
+     "spell4_id": 53386,
+     "spell4_base_id": 35051,
+     "client_description": "[AUTO-ATTACK] Normal - Sonic Boss - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shadow Darts",
+     "spell4_id": 65823,
+     "spell4_base_id": 43721,
+     "client_description": "Shadow Darts (at) - Galeras Adventure - Esper Boss [W] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      6.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 4195,
+       "shape": "cone",
+       "params": [
+        0.0,
+        8.0,
+        30.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Living Fireball",
+     "spell4_id": 65829,
+     "spell4_base_id": 43727,
+     "client_description": "Living Fireball (at) - Galeras Adventure - Elementalist Boss [W] - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      40.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 4001,
+       "shape": "circle",
+       "params": [
+        7.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 2000,
+       "end_ms": 5000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      69125
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Flame Shield",
+     "spell4_id": 65830,
+     "spell4_base_id": 43728,
+     "client_description": "Flame Shield (at) - Galeras Adventure - Elementalist Boss - Tier 1",
+     "cast_ms": 1000,
+     "channel_max_ms": 8000,
+     "cooldown_ms": 11000,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 4013,
+       "shape": "circle",
+       "params": [
+        5.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 9500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      69126
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Face in the Crowd",
+     "spell4_id": 65831,
+     "spell4_base_id": 43729,
+     "client_description": "Face in the Crowd (at) (Base) - Galeras Adventure - Esper Boss - Tier 1",
+     "cast_ms": 1000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      30.0
+     ],
+     "proxies_spell4_ids": [
+      69127,
+      69128,
+      69270
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Pity Punt",
+     "spell4_id": 65832,
+     "spell4_base_id": 43730,
+     "client_description": "ATeam Boss 2 (at) - Pity Punt - Galeras Adventure [M] - Tier 1",
+     "cast_ms": 750,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      3.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 3967,
+       "shape": "cone",
+       "params": [
+        0.0,
+        4.0,
+        30.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Tossing out the Heals",
+     "spell4_id": 65833,
+     "spell4_base_id": 43731,
+     "client_description": "ATeam Boss 1 - (at) Tossing out the Heals - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "proxies_spell4_ids": [
+      69129
+     ],
+     "summons_creature_ids": [
+      22314
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Stay Frosty",
+     "spell4_id": 65834,
+     "spell4_base_id": 43732,
+     "client_description": "ATeam Boss 3 (at) - Stay Frosty - Galeras Adventure [W] - Tier 1",
+     "cast_ms": 1500,
+     "channel_max_ms": 0,
+     "cooldown_ms": 5000,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1371,
+       "shape": "circle",
+       "params": [
+        10.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "One on the House",
+     "spell4_id": 65835,
+     "spell4_base_id": 43733,
+     "client_description": "ATeam Boss 4 - (at) One on the House - Galeras Adventure [W] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 20000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      30.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2339,
+       "shape": "circle",
+       "params": [
+        5.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Sonic Scream",
+     "spell4_id": 65838,
+     "spell4_base_id": 43736,
+     "client_description": "Sonic Scream (at) - Sonic Boss - Galeras Adventure [W] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 3000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 3998,
+       "shape": "cone",
+       "params": [
+        0.0,
+        15.0,
+        30.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 3000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Deadly Acoustics",
+     "spell4_id": 65844,
+     "spell4_base_id": 43742,
+     "client_description": "Deadly Acoustics (at) - Galeras Adventure - Sonic Boss [S] - Tier 1",
+     "cast_ms": 1750,
+     "channel_max_ms": 8000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 3851,
+       "shape": "circle",
+       "params": [
+        2.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 1750,
+       "end_ms": 2700,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 3852,
+       "shape": "ring",
+       "params": [
+        3.0,
+        5.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 1950,
+       "end_ms": 2700,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 3853,
+       "shape": "ring",
+       "params": [
+        6.0,
+        8.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 2150,
+       "end_ms": 2700,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 3854,
+       "shape": "ring",
+       "params": [
+        9.0,
+        11.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 2350,
+       "end_ms": 2700,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 3855,
+       "shape": "ring",
+       "params": [
+        12.0,
+        14.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 2550,
+       "end_ms": 2700,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 3859,
+       "shape": "circle",
+       "params": [
+        14.0,
+        14.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2700,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Pulse Burst",
+     "spell4_id": 66246,
+     "spell4_base_id": 44032,
+     "client_description": "[M]Tank Boss - Pulse Burst - Galeras Adventure - Tier 1",
+     "cast_ms": 2500,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 347,
+       "shape": "circle",
+       "params": [
+        20.0,
+        20.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shock Field",
+     "spell4_id": 66247,
+     "spell4_base_id": 44033,
+     "client_description": "[W]Tank Boss - Shock Field - Galeras Adventure - Tier 1",
+     "cast_ms": 1500,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      30.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 354,
+       "shape": "rectangle",
+       "params": [
+        3.0,
+        10.0,
+        30.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 9500,
+       "offset_xz": [
+        6.0,
+        12.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 356,
+       "shape": "rectangle",
+       "params": [
+        3.0,
+        10.0,
+        30.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 9500,
+       "offset_xz": [
+        -6.0,
+        12.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      69162,
+      69235
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Missile Swarm",
+     "spell4_id": 66248,
+     "spell4_base_id": 44034,
+     "client_description": "Tank Boss - Missile Swarm - Galeras Adventure - Tier 1",
+     "cast_ms": 2733,
+     "channel_max_ms": 0,
+     "cooldown_ms": 7000,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "proxies_spell4_ids": [
+      69167,
+      69168,
+      69169,
+      69170,
+      69171,
+      69172
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Overcharge",
+     "spell4_id": 66295,
+     "spell4_base_id": 44081,
+     "client_description": "Overcharge (Base) - Engineer Boss - GalerasAdv - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 24000,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Assault Probe Detonation",
+     "spell4_id": 66297,
+     "spell4_base_id": 44083,
+     "client_description": "[W]Assault Probe Detonation - GalerasAdv - Tank Boss - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 2000,
+     "range": [
+      0.0,
+      2.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 7328,
+       "shape": "circle",
+       "params": [
+        4.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "The Big One",
+     "spell4_id": 66298,
+     "spell4_base_id": 44084,
+     "client_description": "[O]The Big One - Berserker Boss - Galeras Adventure Veteran - Tier 1",
+     "cast_ms": 8000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 15000,
+     "range": [
+      0.0,
+      40.0
+     ],
+     "proxies_spell4_ids": [
+      69311
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Living Fireball",
+     "spell4_id": 66299,
+     "spell4_base_id": 44085,
+     "client_description": "[O]Living Fireball - Galeras Adventure - VETERAN - Elementalist Boss - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      40.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2572,
+       "shape": "circle",
+       "params": [
+        60.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 7359,
+       "shape": "circle",
+       "params": [
+        7.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 2000,
+       "end_ms": 5000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Bomb Threat",
+     "spell4_id": 66301,
+     "spell4_base_id": 44087,
+     "client_description": "Bomb Threat - Warbot Boss - Galeras Adventure Veteran - Tier 1",
+     "cast_ms": 1000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 10000,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "proxies_spell4_ids": [
+      69312,
+      69313,
+      69314
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Beam",
+     "spell4_id": 66305,
+     "spell4_base_id": 44091,
+     "client_description": "[AA][AUTO-ATTACK] Veteran - Warbot Boss - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      30.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shadow Darts",
+     "spell4_id": 66307,
+     "spell4_base_id": 44093,
+     "client_description": "[AA][AUTO-ATTACK] Veteran - Esper Boss - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      6.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 4195,
+       "shape": "cone",
+       "params": [
+        0.0,
+        8.0,
+        30.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Arcane Bolt",
+     "spell4_id": 66309,
+     "spell4_base_id": 44095,
+     "client_description": "[AA][AUTO-ATTACK] Veteran - Elementalist Boss - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      12.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Slice",
+     "spell4_id": 66311,
+     "spell4_base_id": 44097,
+     "client_description": "[AA][AUTO-ATTACK] Veteran - Berserker Boss - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Slash",
+     "spell4_id": 66312,
+     "spell4_base_id": 44098,
+     "client_description": "[AA][AUTO-ATTACK] Veteran - Berserker Boss - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Slice",
+     "spell4_id": 66313,
+     "spell4_base_id": 44099,
+     "client_description": "[AA][AUTO-ATTACK] Veteran - Stalker Boss - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Dice",
+     "spell4_id": 66314,
+     "spell4_base_id": 44100,
+     "client_description": "[AA][AUTO-ATTACK] Veteran - Stalker Boss - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Wrench Strike",
+     "spell4_id": 66315,
+     "spell4_base_id": 44101,
+     "client_description": "[AA][AUTO-ATTACK] Veteran - Engineer Boss - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Wrench Strike",
+     "spell4_id": 66316,
+     "spell4_base_id": 44102,
+     "client_description": "[AA][AUTO-ATTACK] Veteran - Engineer Boss - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Blast",
+     "spell4_id": 66317,
+     "spell4_base_id": 44103,
+     "client_description": "[AA][AUTO-ATTACK] Veteran - Spellslinger Boss - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      15.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Blast",
+     "spell4_id": 66318,
+     "spell4_base_id": 44104,
+     "client_description": "[AA][AUTO-ATTACK] Veteran - Spellslinger Boss - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      15.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Perfect Aim",
+     "spell4_id": 66319,
+     "spell4_base_id": 44105,
+     "client_description": "[AA][AUTO-ATTACK] Veteran - A-Team Boss 1 - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      15.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Strike",
+     "spell4_id": 66320,
+     "spell4_base_id": 44106,
+     "client_description": "[AA][AUTO-ATTACK] Veteran - A-team Boss 2 - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Strike",
+     "spell4_id": 66321,
+     "spell4_base_id": 44107,
+     "client_description": "[AA][AUTO-ATTACK] Veteran - A-team Boss 2 - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Arcane Bolt",
+     "spell4_id": 66322,
+     "spell4_base_id": 44108,
+     "client_description": "[AA][AUTO-ATTACK] Veteran - A-team Boss 3 - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      12.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Slice",
+     "spell4_id": 66324,
+     "spell4_base_id": 44110,
+     "client_description": "[AA][AUTO-ATTACK] Veteran - A-team Boss 4 - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Dice",
+     "spell4_id": 66325,
+     "spell4_base_id": 44111,
+     "client_description": "[AA][AUTO-ATTACK] Veteran - A-team Boss 4 - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Zap",
+     "spell4_id": 66326,
+     "spell4_base_id": 44112,
+     "client_description": "[AA][AUTO-ATTACK] Veteran - Sonic Boss - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Jolt",
+     "spell4_id": 66327,
+     "spell4_base_id": 44113,
+     "client_description": "[AA][AUTO-ATTACK] Veteran - Sonic Boss - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Beam",
+     "spell4_id": 66328,
+     "spell4_base_id": 44114,
+     "client_description": "[AA][AUTO-ATTACK] Normal - Warbot Boss - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shadow Darts",
+     "spell4_id": 66330,
+     "spell4_base_id": 44116,
+     "client_description": "[AA][AUTO-ATTACK] Normal - Esper Boss - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      6.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 9416,
+       "shape": "cone",
+       "params": [
+        0.0,
+        8.0,
+        30.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Arcane Bolt",
+     "spell4_id": 66332,
+     "spell4_base_id": 44118,
+     "client_description": "[AA][AUTO-ATTACK] Normal - Elementalist Boss - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      12.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Slice",
+     "spell4_id": 66334,
+     "spell4_base_id": 44120,
+     "client_description": "[AA][AUTO-ATTACK] Normal - Berserker Boss - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Slash",
+     "spell4_id": 66335,
+     "spell4_base_id": 44121,
+     "client_description": "[AA][AUTO-ATTACK] Normal - Berserker Boss - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Slice",
+     "spell4_id": 66336,
+     "spell4_base_id": 44122,
+     "client_description": "[AA][AUTO-ATTACK] Normal - Stalker Boss - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Dice",
+     "spell4_id": 66337,
+     "spell4_base_id": 44123,
+     "client_description": "[AA][AUTO-ATTACK] Normal - Stalker Boss - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Wrench Strike",
+     "spell4_id": 66338,
+     "spell4_base_id": 44124,
+     "client_description": "[AA][AUTO-ATTACK] Normal - Engineer Boss - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Wrench Strike",
+     "spell4_id": 66339,
+     "spell4_base_id": 44125,
+     "client_description": "[AA][AUTO-ATTACK] Normal - Engineer Boss - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Blast",
+     "spell4_id": 66340,
+     "spell4_base_id": 44126,
+     "client_description": "[AA][AUTO-ATTACK] Normal - Spellslinger Boss - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      15.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Blast",
+     "spell4_id": 66341,
+     "spell4_base_id": 44127,
+     "client_description": "[AA][AUTO-ATTACK] Normal - Spellslinger Boss - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      15.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Perfect Aim",
+     "spell4_id": 66342,
+     "spell4_base_id": 44128,
+     "client_description": "[AA][AUTO-ATTACK] Normal - A-Team Boss 1 - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      15.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Strike",
+     "spell4_id": 66343,
+     "spell4_base_id": 44129,
+     "client_description": "[AA][AUTO-ATTACK] Normal - A-team Boss 2 - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Strike",
+     "spell4_id": 66344,
+     "spell4_base_id": 44130,
+     "client_description": "[AA][AUTO-ATTACK] Normal - A-team Boss 2 - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Arcane Bolt",
+     "spell4_id": 66345,
+     "spell4_base_id": 44131,
+     "client_description": "[AA][AUTO-ATTACK] Normal - A-team Boss 3 - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      12.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Slice",
+     "spell4_id": 66347,
+     "spell4_base_id": 44133,
+     "client_description": "[AA][AUTO-ATTACK] Normal - A-team Boss 4 - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Dice",
+     "spell4_id": 66348,
+     "spell4_base_id": 44134,
+     "client_description": "[AA][AUTO-ATTACK] Normal - A-team Boss 4 - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Zap",
+     "spell4_id": 66349,
+     "spell4_base_id": 44135,
+     "client_description": "[AA][AUTO-ATTACK] Normal - Sonic Boss - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Jolt",
+     "spell4_id": 66350,
+     "spell4_base_id": 44136,
+     "client_description": "[AA][AUTO-ATTACK] Normal - Sonic Boss - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Living Fireball",
+     "spell4_id": 69125,
+     "spell4_base_id": 46324,
+     "client_description": "[O]Living Fireball - Proxy -Galeras Adventure - Elementalist Boss - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Flame Shield",
+     "spell4_id": 69126,
+     "spell4_base_id": 46325,
+     "client_description": "[O]Flame Shield - Galeras Adventure - Elementalist Boss - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 8000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Face in the Crowd",
+     "spell4_id": 69127,
+     "spell4_base_id": 46326,
+     "client_description": "Face in the Crowd - Dominion Adds - Galeras Adventure - Esper Boss - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      30.0
+     ],
+     "summons_creature_ids": [
+      22289
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Face in the Crowd",
+     "spell4_id": 69128,
+     "spell4_base_id": 46327,
+     "client_description": "Face in the Crowd - Exile Adds - Galeras Adventure - Esper Boss - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      30.0
+     ],
+     "summons_creature_ids": [
+      22288
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Tossing out the Heals",
+     "spell4_id": 69129,
+     "spell4_base_id": 46328,
+     "client_description": "ATeam Boss 1 - Tossing out the Heals (Proxy) - Galeras Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Face in the Crowd",
+     "spell4_id": 69270,
+     "spell4_base_id": 46448,
+     "client_description": "Face in the Crowd (AE) - Galeras Adventure - Esper Boss - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shadow Quake",
+     "spell4_id": 69271,
+     "spell4_base_id": 46449,
+     "client_description": "Shadow Quake (Camera Shake) - Galeras Adventure - Esper Boss - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shadow Quake",
+     "spell4_id": 69272,
+     "spell4_base_id": 46450,
+     "client_description": "Shadow Quake (Find Player) - Galeras Adventure - Esper Boss - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "proxies_spell4_ids": [
+      44489
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shadow Quake",
+     "spell4_id": 69273,
+     "spell4_base_id": 46451,
+     "client_description": "Shadow Quake (Telegraph) - Galeras Adventure - Esper Boss - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      64.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 4017,
+       "shape": "circle",
+       "params": [
+        5.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 1000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      44490
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shadow Quake",
+     "spell4_id": 69274,
+     "spell4_base_id": 46452,
+     "client_description": "[W]Shadow Quake (Damage) - Galeras Adventure - Esper Boss - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      64.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2335,
+       "shape": "circle",
+       "params": [
+        5.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "The Big One",
+     "spell4_id": 69311,
+     "spell4_base_id": 46485,
+     "client_description": "The Big One Proxy - Berserker Boss - Galeras Adventure Veteran - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2203,
+       "shape": "circle",
+       "params": [
+        30.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Bomb Threat",
+     "spell4_id": 69312,
+     "spell4_base_id": 46486,
+     "client_description": "Bomb Threat 1 - Warbot Boss - Galeras Adventure Veteran - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 5000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 7392,
+       "shape": "circle",
+       "params": [
+        2.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      52995
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Bomb Threat",
+     "spell4_id": 69313,
+     "spell4_base_id": 46487,
+     "client_description": "Bomb Threat 2 - Warbot Boss - Galeras Adventure Veteran - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 5000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 7392,
+       "shape": "circle",
+       "params": [
+        2.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      52995
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Bomb Threat",
+     "spell4_id": 69314,
+     "spell4_base_id": 46488,
+     "client_description": "Bomb Threat 3 - Warbot Boss - Galeras Adventure Veteran - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 5000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 7392,
+       "shape": "circle",
+       "params": [
+        2.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      52995
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Bomb Threat",
+     "spell4_id": 69315,
+     "spell4_base_id": 46489,
+     "client_description": "[M]Bomb Threat Landmines - Warbot Boss - Galeras Adventure Veteran - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 7392,
+       "shape": "circle",
+       "params": [
+        2.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "summons_creature_ids": [
+      21736
+     ],
+     "source": "derived"
+    }
+   ],
+   "sources": []
+  },
+  {
+   "id": "morale",
+   "name": "Morale and fatigue",
+   "creature_id": {
+    "normal": 22168
+   },
+   "notes": "Morale drains over time and on deaths; at 60/30/0 players are Exhausted (-5/-10/-15% output) (reference https://web.archive.org/web/20260516233708/http://wildstar.mmorpg-life.com/guides/siege-tempest-refuge-adventure-guide/).",
+   "abilities": [
+    {
+     "name": "Weary",
+     "spell4_id": 44645,
+     "spell4_base_id": 28760,
+     "client_description": "Galeras Adventure - Morale - Weary (Base) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "proxies_spell4_ids": [
+      53261,
+      53269
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Haggard",
+     "spell4_id": 44657,
+     "spell4_base_id": 28772,
+     "client_description": "Galeras Adventure - Morale - Haggard (Base) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "proxies_spell4_ids": [
+      53262,
+      53270
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Exhausted",
+     "spell4_id": 44667,
+     "spell4_base_id": 28782,
+     "client_description": "Galeras Adventure - Morale - Exhausted (Base) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "proxies_spell4_ids": [
+      53263,
+      53271
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Combat Fatigue",
+     "spell4_id": 44992,
+     "spell4_base_id": 29068,
+     "client_description": "Galeras Adventure - Combat Fatigue - Rez Limiter - T1 - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Combat Fatigue",
+     "spell4_id": 44993,
+     "spell4_base_id": 29069,
+     "client_description": "Galeras Adventure - Combat Fatigue - Rez Limiter - T2 - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Combat Fatigue",
+     "spell4_id": 44994,
+     "spell4_base_id": 29070,
+     "client_description": "Galeras Adventure - Combat Fatigue - Rez Limiter - T3 - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Weary",
+     "spell4_id": 53261,
+     "spell4_base_id": 34960,
+     "client_description": "Galeras Adventure - Morale - Weary (Veteran) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Haggard",
+     "spell4_id": 53262,
+     "spell4_base_id": 34961,
+     "client_description": "Galeras Adventure - Morale - Haggard (Veteran) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Exhausted",
+     "spell4_id": 53263,
+     "spell4_base_id": 34962,
+     "client_description": "Galeras Adventure - Morale - Exhausted (Veteran) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Weary",
+     "spell4_id": 53269,
+     "spell4_base_id": 34965,
+     "client_description": "Galeras Adventure - Morale - Weary (Normal) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Haggard",
+     "spell4_id": 53270,
+     "spell4_base_id": 34966,
+     "client_description": "Galeras Adventure - Morale - Haggard (Normal) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Exhausted",
+     "spell4_id": 53271,
+     "spell4_base_id": 34967,
+     "client_description": "Galeras Adventure - Morale - Exhausted (Normal) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Second Wind",
+     "spell4_id": 63704,
+     "spell4_base_id": 41740,
+     "client_description": "Second Wind - Galeras Adventure - Combat Fatigue - Rez Limiter - T1 - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Second Wind",
+     "spell4_id": 63706,
+     "spell4_base_id": 41742,
+     "client_description": "Second Wind - Galeras Adventure - Combat Fatigue - Rez Limiter - T2 - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Second Wind",
+     "spell4_id": 63707,
+     "spell4_base_id": 41743,
+     "client_description": "Second Wind - Galeras Adventure - Combat Fatigue - Rez Limiter - T3 - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    }
+   ],
+   "sources": []
+  }
+ ],
+ "sources": [
+  "https://web.archive.org/web/20260516233708/http://wildstar.mmorpg-life.com/guides/siege-tempest-refuge-adventure-guide/",
+  "https://web.archive.org/web/20260316093358/https://www.gameskinny.com/tips/wildstar-adventure-guide-siege-of-the-tempest-refuge/",
+  "https://web.archive.org/web/20251207064809/https://www.jabbithole.com/public-events/the-siege-of-tempest-refuge-173"
+ ]
+}

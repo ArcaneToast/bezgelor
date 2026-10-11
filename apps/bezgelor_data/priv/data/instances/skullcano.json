@@ -1,0 +1,7253 @@
+{
+ "schema": "bezgelor.instance.v1",
+ "generated_by": "docs/dungeons research pass 2026-10-10 (not wired into code)",
+ "slug": "skullcano",
+ "name": "Skullcano",
+ "kind": "dungeon",
+ "level": {
+  "normal_creature_level": 35,
+  "queue_min": 35,
+  "portal_level_range": [
+   32,
+   35
+  ],
+  "veteran_creature_level": 50,
+  "prime_queue_level": 50
+ },
+ "difficulties": {
+  "normal": {
+   "creature_tier": 1,
+   "matching_game_map_id": 8
+  },
+  "veteran": {
+   "creature_tier": 5
+  },
+  "prime": {
+   "matching_game_map_ids": [
+    14,
+    124
+   ],
+   "note": "veteran rows scaled by World.primeLevelMax=15 (derived, World 1263)"
+  }
+ },
+ "expected_completion_minutes": 45,
+ "timer_bonus_minutes": 45,
+ "world_id": 1263,
+ "world_asset": "Map/Skullcano",
+ "zone_ids": [
+  1220,
+  1267,
+  1270,
+  1271,
+  1272,
+  1692,
+  1912,
+  4793,
+  4794
+ ],
+ "public_event_ids": [
+  148
+ ],
+ "matching_game_map_ids": [
+  8,
+  14,
+  124
+ ],
+ "coordinate_note": "position = [x, y, z] with y up (WorldLocation2 position0..2); yaw in degrees about +y from the WorldLocation2 facing quaternion",
+ "labels": {
+  "derived": "from client tables (table and row cited in basis)",
+  "reference": "from a public guide or video (URL in basis)",
+  "guess": "extrapolated (reasoning in basis)"
+ },
+ "entrances": [
+  {
+   "label": "instance start (boat landing)",
+   "position": [
+    632.22,
+    -997.55,
+    -219.49
+   ],
+   "yaw": 167.7,
+   "world_location_id": 17870,
+   "source": "guess",
+   "basis": "WorldLocation2 17870 is the quest location \"Skullcano Island\" (Quest2 7598, 9738) at the south-east shore; the entrance is a hover boat (derived, InstancePortal 28 \"Travel to Skullcano\", creature 32444)."
+  },
+  {
+   "label": "open-world entrance boat in Whitevale (world 51)",
+   "position": [
+    3383.78,
+    -949.58,
+    -390.75
+   ],
+   "yaw": -62.0,
+   "source": "derived",
+   "basis": "NF world DB capture nf-worlddb/repo/Alizar/Whitevale.sql line 42258: creature 32444, area 227, rotation -1.0823 rad."
+  }
+ ],
+ "objectives": [
+  {
+   "event_id": 148,
+   "objective_id": 321,
+   "type": 0,
+   "count": 1,
+   "target_group_id": 2599,
+   "creature_ids": [
+    24493,
+    24898
+   ],
+   "world_location_id": 18090,
+   "medal_points": 500,
+   "category": 1,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    508.51,
+    -978.86,
+    -367.9
+   ]
+  },
+  {
+   "event_id": 148,
+   "objective_id": 322,
+   "type": 0,
+   "count": 1,
+   "target_group_id": 2600,
+   "creature_ids": [
+    24475,
+    24893
+   ],
+   "world_location_id": 18091,
+   "medal_points": 500,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    153.87,
+    -922.26,
+    -519.82
+   ]
+  },
+  {
+   "event_id": 148,
+   "objective_id": 323,
+   "type": 0,
+   "count": 1,
+   "target_group_id": 2601,
+   "creature_ids": [
+    24486,
+    24894
+   ],
+   "world_location_id": 18092,
+   "medal_points": 500,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -670.81,
+    -877.17,
+    -1003.24
+   ]
+  },
+  {
+   "event_id": 148,
+   "objective_id": 324,
+   "type": 5,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": 18093,
+   "medal_points": 500,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -787.34,
+    -692.7,
+    -457.93
+   ]
+  },
+  {
+   "event_id": 148,
+   "objective_id": 328,
+   "type": 6,
+   "count": 1,
+   "target_group_id": 2821,
+   "creature_ids": [
+    26325
+   ],
+   "world_location_id": 18110,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -224.69,
+    -869.49,
+    -517.86
+   ]
+  },
+  {
+   "event_id": 148,
+   "objective_id": 329,
+   "type": 19,
+   "count": 1,
+   "target_group_id": 2821,
+   "creature_ids": [],
+   "world_location_id": 18109,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    35.0,
+    -841.85,
+    -920.73
+   ]
+  },
+  {
+   "event_id": 148,
+   "objective_id": 333,
+   "type": 4,
+   "count": 5,
+   "target_group_id": 2610,
+   "creature_ids": [
+    24675
+   ],
+   "world_location_id": 50961,
+   "medal_points": 300,
+   "category": 1,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -1133.03,
+    -693.56,
+    -350.63
+   ]
+  },
+  {
+   "event_id": 148,
+   "objective_id": 334,
+   "type": 0,
+   "count": 35,
+   "target_group_id": 3947,
+   "creature_ids": [
+    37751,
+    24578,
+    24579,
+    24580,
+    24581,
+    24618,
+    37752,
+    24913,
+    24914,
+    24916,
+    24919,
+    24920,
+    24578,
+    24512,
+    24510,
+    24514,
+    25561,
+    24913,
+    24910,
+    24908,
+    24911,
+    25562,
+    24486,
+    24894,
+    24490,
+    24896
+   ],
+   "world_location_id": 18120,
+   "medal_points": 300,
+   "category": 1,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -1242.84,
+    -705.97,
+    -522.52
+   ]
+  },
+  {
+   "event_id": 148,
+   "objective_id": 335,
+   "type": 4,
+   "count": 8,
+   "target_group_id": 2627,
+   "creature_ids": [
+    24679
+   ],
+   "world_location_id": null,
+   "medal_points": 300,
+   "category": 1,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 148,
+   "objective_id": 336,
+   "type": 5,
+   "count": 13,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": 18127,
+   "medal_points": 300,
+   "category": 1,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -418.93,
+    -845.37,
+    -960.33
+   ]
+  },
+  {
+   "event_id": 148,
+   "objective_id": 337,
+   "type": 5,
+   "count": 7,
+   "target_group_id": 46,
+   "creature_ids": [
+    2449
+   ],
+   "world_location_id": 18128,
+   "medal_points": 300,
+   "category": 1,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    63.57,
+    -890.23,
+    -890.8
+   ]
+  },
+  {
+   "event_id": 148,
+   "objective_id": 338,
+   "type": 0,
+   "count": 10,
+   "target_group_id": 7766,
+   "creature_ids": [
+    24680,
+    24921
+   ],
+   "world_location_id": 18129,
+   "medal_points": 300,
+   "category": 1,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -229.06,
+    -869.53,
+    -518.49
+   ]
+  },
+  {
+   "event_id": 148,
+   "objective_id": 339,
+   "type": 5,
+   "count": 1,
+   "target_group_id": 2616,
+   "creature_ids": [
+    24695
+   ],
+   "world_location_id": 18143,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    106.22,
+    -921.66,
+    -550.41
+   ]
+  },
+  {
+   "event_id": 148,
+   "objective_id": 340,
+   "type": 5,
+   "count": 1,
+   "target_group_id": 2617,
+   "creature_ids": [
+    24694
+   ],
+   "world_location_id": 18153,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    76.74,
+    -920.73,
+    -533.77
+   ]
+  },
+  {
+   "event_id": 148,
+   "objective_id": 362,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 3953,
+   "creature_ids": [],
+   "world_location_id": 18273,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -42.0,
+    -904.22,
+    -460.54
+   ]
+  },
+  {
+   "event_id": 148,
+   "objective_id": 364,
+   "type": 3,
+   "count": 1,
+   "target_group_id": 2673,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 2,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 148,
+   "objective_id": 365,
+   "type": 4,
+   "count": 3,
+   "target_group_id": 2674,
+   "creature_ids": [
+    25230
+   ],
+   "world_location_id": 18728,
+   "medal_points": 300,
+   "category": 1,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -1274.13,
+    -707.2,
+    -649.62
+   ]
+  },
+  {
+   "event_id": 148,
+   "objective_id": 372,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 2909,
+   "creature_ids": [],
+   "world_location_id": 18879,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -712.02,
+    -879.71,
+    -1000.97
+   ]
+  },
+  {
+   "event_id": 148,
+   "objective_id": 376,
+   "type": 6,
+   "count": 1,
+   "target_group_id": 8218,
+   "creature_ids": [
+    48189,
+    48187,
+    48186,
+    49883,
+    49884,
+    38086,
+    48478
+   ],
+   "world_location_id": 18093,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -787.34,
+    -692.7,
+    -457.93
+   ]
+  },
+  {
+   "event_id": 148,
+   "objective_id": 440,
+   "type": 0,
+   "count": 1,
+   "target_group_id": 2869,
+   "creature_ids": [
+    24490,
+    24896
+   ],
+   "world_location_id": 19718,
+   "medal_points": 500,
+   "category": 1,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -1187.18,
+    -692.03,
+    -360.55
+   ]
+  },
+  {
+   "event_id": 148,
+   "objective_id": 820,
+   "type": 17,
+   "count": 1,
+   "target_group_id": 3944,
+   "creature_ids": [],
+   "world_location_id": 18273,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -42.0,
+    -904.22,
+    -460.54
+   ]
+  },
+  {
+   "event_id": 148,
+   "objective_id": 838,
+   "type": 5,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": 18110,
+   "medal_points": 300,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -224.69,
+    -869.49,
+    -517.86
+   ]
+  },
+  {
+   "event_id": 148,
+   "objective_id": 839,
+   "type": 5,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": 18109,
+   "medal_points": 300,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    35.0,
+    -841.85,
+    -920.73
+   ]
+  },
+  {
+   "event_id": 148,
+   "objective_id": 840,
+   "type": 5,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 148,
+   "objective_id": 841,
+   "type": 5,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": 18093,
+   "medal_points": 300,
+   "category": 3,
+   "fail_ms": 600000,
+   "source": "derived",
+   "position": [
+    -787.34,
+    -692.7,
+    -457.93
+   ]
+  },
+  {
+   "event_id": 148,
+   "objective_id": 941,
+   "type": 5,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 300,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 148,
+   "objective_id": 942,
+   "type": 5,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 300,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 148,
+   "objective_id": 943,
+   "type": 5,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 300,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 148,
+   "objective_id": 944,
+   "type": 5,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 300,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 148,
+   "objective_id": 1989,
+   "type": 17,
+   "count": null,
+   "target_group_id": 7028,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 1,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 148,
+   "objective_id": 3203,
+   "type": 25,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 2500,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 148,
+   "objective_id": 5179,
+   "type": 5,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 148,
+   "objective_id": 5345,
+   "type": 5,
+   "count": 19,
+   "target_group_id": 14476,
+   "creature_ids": [
+    75736
+   ],
+   "world_location_id": null,
+   "medal_points": 2000,
+   "category": 1,
+   "fail_ms": null,
+   "source": "derived"
+  }
+ ],
+ "anchors": [
+  {
+   "world_location_id": 17726,
+   "position": [
+    627.92,
+    -998.32,
+    -199.57
+   ],
+   "yaw": -10.3,
+   "radius": 1.0,
+   "zone_id": 1220,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 17870,
+   "position": [
+    632.22,
+    -997.55,
+    -219.49
+   ],
+   "yaw": 167.7,
+   "radius": 1.0,
+   "zone_id": 1220,
+   "referenced_by": "Quest27598.WorldLocation2IdReceiver'Inspecting Skullcano Island'",
+   "use": "instance start (guess)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 18090,
+   "position": [
+    508.51,
+    -978.86,
+    -367.9
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1220,
+   "referenced_by": "PublicEventObjective321.worldLocation2Id'Defeat Stew-Shaman Tugga before he destroys the Lopp'",
+   "use": "objective 321 Stew-Shaman Tugga",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 18091,
+   "position": [
+    153.87,
+    -922.26,
+    -519.82
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4793,
+   "referenced_by": "PublicEventObjective322.worldLocation2Id'Defeat Thunderfoot to open the way up to the volcano'",
+   "use": "objective 322 Thunderfoot",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 18092,
+   "position": [
+    -670.81,
+    -877.17,
+    -1003.24
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4794,
+   "referenced_by": "PublicEventObjective323.worldLocation2Id'Defeat Bosun Octog to reach the volcano's summit'",
+   "use": "objective 323 Bosun Octog",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 18093,
+   "position": [
+    -787.34,
+    -692.7,
+    -457.93
+   ],
+   "yaw": 67.7,
+   "radius": 1.0,
+   "zone_id": 1912,
+   "referenced_by": "PublicEventObjective324.worldLocation2Id'Defeat Mordechai Redmoon';PublicEventObjective376.worldLocation2Id'Fight your way through the cave that leads to the Eldan Terr';PublicEventObjective841.worldLocation2Id'Stop Mordechai Redmoon before he activates the Terraformer'",
+   "use": "objective 324/376/841 Mordechai Redmoon",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 18109,
+   "position": [
+    35.0,
+    -841.85,
+    -920.73
+   ],
+   "yaw": 0.0,
+   "radius": 250.0,
+   "zone_id": 1267,
+   "referenced_by": "PublicEventObjective329.worldLocation2Id'Make your way across the Lava-Flooded Chasm';PublicEventObjective839.worldLocation2Id'Make your way across the Molten Chasm without any in the par'",
+   "use": "objective 329/839 Molten Chasm (r250)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 18110,
+   "position": [
+    -224.69,
+    -869.49,
+    -517.86
+   ],
+   "yaw": -0.0,
+   "radius": 160.0,
+   "zone_id": 1220,
+   "referenced_by": "PublicEventObjective328.worldLocation2Id'Escort Chief Kaskalak through the Molten Cavern';PublicEventObjective838.worldLocation2Id'Make your way through the Molten Cavern without anyone in th'",
+   "use": "objective 328/838 Molten Cavern (r160)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 18113,
+   "position": [
+    -1024.95,
+    -690.6,
+    -440.45
+   ],
+   "yaw": 0.0,
+   "radius": 120.0,
+   "zone_id": 1692,
+   "referenced_by": "PublicEventObjective441.worldLocation2Id'Find and loot Quartermaster Gruh'ar's secret stash'",
+   "use": "objective 441 secret stash (r120)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 18120,
+   "position": [
+    -1242.84,
+    -705.97,
+    -522.52
+   ],
+   "yaw": 0.0,
+   "radius": 160.0,
+   "zone_id": 1272,
+   "referenced_by": "PublicEventObjective334.worldLocation2Id'Rid Skullcano Island of the space pirate scourge, the Redmoo'",
+   "use": "objective 334 Redmoon Entrenchment (r160)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 18124,
+   "position": [
+    377.4,
+    -952.72,
+    -426.32
+   ],
+   "yaw": 0.0,
+   "radius": 160.0,
+   "zone_id": 1220,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 18127,
+   "position": [
+    -418.93,
+    -845.37,
+    -960.33
+   ],
+   "yaw": 0.0,
+   "radius": 160.0,
+   "zone_id": 1271,
+   "referenced_by": "PublicEventObjective336.worldLocation2Id'Defeat Redmoon Jailors to free the Redmoon Prisoners'",
+   "use": "objective 336 Redmoon prisoners (r160)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 18128,
+   "position": [
+    63.57,
+    -890.23,
+    -890.8
+   ],
+   "yaw": 0.0,
+   "radius": 160.0,
+   "zone_id": 1267,
+   "referenced_by": "PublicEventObjective337.worldLocation2Id'Gather the Primal Fire Essences by jumping through them'",
+   "use": "objective 337 Primal Fire Essences (r160)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 18129,
+   "position": [
+    -229.06,
+    -869.53,
+    -518.49
+   ],
+   "yaw": -0.0,
+   "radius": 160.0,
+   "zone_id": 1220,
+   "referenced_by": "PublicEventObjective338.worldLocation2Id'Mine Gold-Infused Lava Cores in the Molten Cavern'",
+   "use": "objective 338 lava cores (r160)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 18143,
+   "position": [
+    106.22,
+    -921.66,
+    -550.41
+   ],
+   "yaw": 205.5,
+   "radius": 1.0,
+   "zone_id": 4793,
+   "referenced_by": "PublicEventObjective339.worldLocation2Id'Scriptee'",
+   "use": "objective 339 Chasm Branch Door",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 18153,
+   "position": [
+    76.74,
+    -920.73,
+    -533.77
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4793,
+   "referenced_by": "PublicEventObjective340.worldLocation2Id'Scriptee'",
+   "use": "objective 340 Cave Branch Door",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 18273,
+   "position": [
+    -42.0,
+    -904.22,
+    -460.54
+   ],
+   "yaw": -0.0,
+   "radius": 1.0,
+   "zone_id": 1270,
+   "referenced_by": "PublicEventObjective362.worldLocation2Id'Find Chief Kaskalak at the entrance to the Molten Cavern';PublicEventObjective820.worldLocation2Id'Speak to Chief Kaskalak to escort him through the Molten Cav'",
+   "use": "objective 362/820 Chief Kaskalak",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 18553,
+   "position": [
+    70.98,
+    -877.05,
+    -866.38
+   ],
+   "yaw": -111.3,
+   "radius": 1.0,
+   "zone_id": 1267,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 18554,
+   "position": [
+    -27.25,
+    -843.48,
+    -931.78
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1267,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 18669,
+   "position": [
+    -1118.25,
+    -693.64,
+    -353.97
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1220,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 18692,
+   "position": [
+    649.02,
+    -994.8,
+    -288.51
+   ],
+   "yaw": 110.2,
+   "radius": 1.0,
+   "zone_id": 1220,
+   "referenced_by": "PublicEventObjective382.worldLocation2Id''",
+   "use": "objective 382 health station",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 18693,
+   "position": [
+    -188.1,
+    -830.08,
+    -827.94
+   ],
+   "yaw": 59.4,
+   "radius": 1.0,
+   "zone_id": 1271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 18694,
+   "position": [
+    -1277.86,
+    -732.68,
+    -787.07
+   ],
+   "yaw": 162.0,
+   "radius": 1.0,
+   "zone_id": 1272,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 18728,
+   "position": [
+    -1274.13,
+    -707.2,
+    -649.62
+   ],
+   "yaw": -13.2,
+   "radius": 160.0,
+   "zone_id": 1272,
+   "referenced_by": "PublicEventObjective365.worldLocation2Id'Hack the Redmoon's Cluster Missile Consoles to launch the Cl'",
+   "use": "objective 365 missile consoles (r160)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 18854,
+   "position": [
+    -40.59,
+    -904.08,
+    -459.08
+   ],
+   "yaw": 58.3,
+   "radius": 1.0,
+   "zone_id": 1270,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 18855,
+   "position": [
+    -284.54,
+    -869.72,
+    -434.34
+   ],
+   "yaw": -0.0,
+   "radius": 1.0,
+   "zone_id": 1270,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 18856,
+   "position": [
+    -300.65,
+    -851.29,
+    -558.41
+   ],
+   "yaw": -0.0,
+   "radius": 1.0,
+   "zone_id": 1220,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 18857,
+   "position": [
+    -292.17,
+    -833.55,
+    -641.4
+   ],
+   "yaw": -0.0,
+   "radius": 1.0,
+   "zone_id": 1220,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 18879,
+   "position": [
+    -712.02,
+    -879.71,
+    -1000.97
+   ],
+   "yaw": 77.8,
+   "radius": 1.0,
+   "zone_id": 4794,
+   "referenced_by": "PublicEventObjective372.worldLocation2Id'Gather your party on the Redmoon Hauling Platform'",
+   "use": "objective 372 Redmoon Hauling Platform",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 19071,
+   "position": [
+    -172.02,
+    -830.61,
+    -866.17
+   ],
+   "yaw": 58.9,
+   "radius": 1.0,
+   "zone_id": 1271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 19150,
+   "position": [
+    -584.04,
+    -871.42,
+    -1036.2
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 19562,
+   "position": [
+    -255.72,
+    -869.57,
+    -534.15
+   ],
+   "yaw": 126.7,
+   "radius": 1.0,
+   "zone_id": 1270,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 19563,
+   "position": [
+    -143.42,
+    -868.3,
+    -453.51
+   ],
+   "yaw": 12.4,
+   "radius": 1.0,
+   "zone_id": 1270,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 19564,
+   "position": [
+    -170.96,
+    -867.32,
+    -511.94
+   ],
+   "yaw": 152.9,
+   "radius": 1.0,
+   "zone_id": 1270,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 19565,
+   "position": [
+    -258.84,
+    -869.54,
+    -537.53
+   ],
+   "yaw": 226.4,
+   "radius": 1.0,
+   "zone_id": 1270,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 19566,
+   "position": [
+    -243.25,
+    -868.67,
+    -488.53
+   ],
+   "yaw": 199.3,
+   "radius": 1.0,
+   "zone_id": 1270,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 19567,
+   "position": [
+    -268.02,
+    -869.84,
+    -413.39
+   ],
+   "yaw": -31.9,
+   "radius": 1.0,
+   "zone_id": 1270,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 19568,
+   "position": [
+    -254.25,
+    -869.1,
+    -410.75
+   ],
+   "yaw": 16.1,
+   "radius": 1.0,
+   "zone_id": 1270,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 19569,
+   "position": [
+    -245.2,
+    -872.03,
+    -412.63
+   ],
+   "yaw": -47.6,
+   "radius": 1.0,
+   "zone_id": 1270,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 19570,
+   "position": [
+    -197.46,
+    -872.38,
+    -413.24
+   ],
+   "yaw": 77.9,
+   "radius": 1.0,
+   "zone_id": 1270,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 19571,
+   "position": [
+    -312.67,
+    -856.46,
+    -468.26
+   ],
+   "yaw": 78.7,
+   "radius": 1.0,
+   "zone_id": 1270,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 19572,
+   "position": [
+    -324.68,
+    -849.5,
+    -511.62
+   ],
+   "yaw": 220.7,
+   "radius": 1.0,
+   "zone_id": 1270,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 19573,
+   "position": [
+    -296.21,
+    -850.69,
+    -538.48
+   ],
+   "yaw": 85.4,
+   "radius": 1.0,
+   "zone_id": 1270,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 19574,
+   "position": [
+    -309.91,
+    -850.3,
+    -620.87
+   ],
+   "yaw": 128.6,
+   "radius": 1.0,
+   "zone_id": 1270,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 19575,
+   "position": [
+    -341.17,
+    -850.53,
+    -612.51
+   ],
+   "yaw": -92.6,
+   "radius": 1.0,
+   "zone_id": 1270,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 19576,
+   "position": [
+    -231.23,
+    -850.14,
+    -569.6
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1270,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 19577,
+   "position": [
+    -197.51,
+    -849.82,
+    -588.03
+   ],
+   "yaw": 61.6,
+   "radius": 1.0,
+   "zone_id": 1270,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 19578,
+   "position": [
+    -223.24,
+    -849.98,
+    -613.97
+   ],
+   "yaw": 184.1,
+   "radius": 1.0,
+   "zone_id": 1270,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 19579,
+   "position": [
+    -260.33,
+    -830.15,
+    -668.92
+   ],
+   "yaw": 10.0,
+   "radius": 1.0,
+   "zone_id": 1270,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 19580,
+   "position": [
+    -250.21,
+    -830.24,
+    -686.97
+   ],
+   "yaw": 69.6,
+   "radius": 1.0,
+   "zone_id": 1270,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 19581,
+   "position": [
+    -298.67,
+    -831.12,
+    -672.47
+   ],
+   "yaw": -65.3,
+   "radius": 1.0,
+   "zone_id": 1270,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 19582,
+   "position": [
+    -295.15,
+    -835.77,
+    -734.13
+   ],
+   "yaw": 180.4,
+   "radius": 1.0,
+   "zone_id": 1270,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 19583,
+   "position": [
+    -253.05,
+    -831.65,
+    -735.48
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1270,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 19584,
+   "position": [
+    -205.32,
+    -832.24,
+    -765.1
+   ],
+   "yaw": 111.3,
+   "radius": 1.0,
+   "zone_id": 1270,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 19718,
+   "position": [
+    -1187.18,
+    -692.03,
+    -360.55
+   ],
+   "yaw": -41.3,
+   "radius": 1.0,
+   "zone_id": 1272,
+   "referenced_by": "PublicEventObjective440.worldLocation2Id'Find Quartermaster Gruh'ar and relieve him of his stash'",
+   "use": "objective 440 Quartermaster Gruh'ar",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 25271,
+   "position": [
+    -1163.41,
+    -688.76,
+    -354.72
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1272,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 25273,
+   "position": [
+    -1268.25,
+    -721.62,
+    -775.8
+   ],
+   "yaw": 195.9,
+   "radius": 1.0,
+   "zone_id": 1272,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 25713,
+   "position": [
+    -794.35,
+    -692.71,
+    -456.84
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1912,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 25837,
+   "position": [
+    -744.6,
+    -893.44,
+    -1027.17
+   ],
+   "yaw": 229.7,
+   "radius": 1.0,
+   "zone_id": 4794,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 25949,
+   "position": [
+    -635.62,
+    -874.11,
+    -1039.9
+   ],
+   "yaw": -14.3,
+   "radius": 1.0,
+   "zone_id": 4794,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 26951,
+   "position": [
+    -722.71,
+    -682.5,
+    -444.62
+   ],
+   "yaw": 88.1,
+   "radius": 128.0,
+   "zone_id": 1912,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 26952,
+   "position": [
+    -753.43,
+    -690.62,
+    -445.46
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1912,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28063,
+   "position": [
+    -752.84,
+    -702.71,
+    -445.01
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1912,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 30190,
+   "position": [
+    150.03,
+    -926.01,
+    -450.85
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4793,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 30191,
+   "position": [
+    153.38,
+    -925.49,
+    -462.35
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4793,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 30192,
+   "position": [
+    147.29,
+    -925.14,
+    -477.34
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4793,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 30193,
+   "position": [
+    135.79,
+    -924.45,
+    -454.61
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4793,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 30202,
+   "position": [
+    140.2,
+    -923.77,
+    -467.07
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4793,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 30203,
+   "position": [
+    127.69,
+    -921.9,
+    -463.8
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4793,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 30210,
+   "position": [
+    96.19,
+    -919.99,
+    -479.6
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4793,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 30211,
+   "position": [
+    82.76,
+    -920.78,
+    -484.74
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4793,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 30212,
+   "position": [
+    107.4,
+    -921.93,
+    -474.69
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4793,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 30213,
+   "position": [
+    94.66,
+    -921.6,
+    -494.02
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4793,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 30214,
+   "position": [
+    81.23,
+    -921.45,
+    -499.98
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4793,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 30219,
+   "position": [
+    92.11,
+    -923.25,
+    -512.58
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4793,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 30220,
+   "position": [
+    105.37,
+    -923.06,
+    -519.24
+   ],
+   "yaw": -0.0,
+   "radius": 1.0,
+   "zone_id": 4793,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 30221,
+   "position": [
+    103.33,
+    -923.37,
+    -505.51
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4793,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 30222,
+   "position": [
+    113.49,
+    -923.14,
+    -526.94
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4793,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 30223,
+   "position": [
+    107.44,
+    -921.28,
+    -488.92
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4793,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 30224,
+   "position": [
+    145.16,
+    -922.76,
+    -496.93
+   ],
+   "yaw": -18.6,
+   "radius": 1.0,
+   "zone_id": 4793,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 30227,
+   "position": [
+    129.65,
+    -923.57,
+    -504.87
+   ],
+   "yaw": -18.6,
+   "radius": 1.0,
+   "zone_id": 4793,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 30228,
+   "position": [
+    116.78,
+    -923.71,
+    -507.63
+   ],
+   "yaw": -18.6,
+   "radius": 1.0,
+   "zone_id": 4793,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 30229,
+   "position": [
+    146.28,
+    -923.43,
+    -511.91
+   ],
+   "yaw": -18.6,
+   "radius": 1.0,
+   "zone_id": 4793,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 30231,
+   "position": [
+    135.85,
+    -923.0,
+    -520.56
+   ],
+   "yaw": -18.6,
+   "radius": 1.0,
+   "zone_id": 4793,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 30232,
+   "position": [
+    123.37,
+    -923.34,
+    -520.5
+   ],
+   "yaw": -18.6,
+   "radius": 1.0,
+   "zone_id": 4793,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 30326,
+   "position": [
+    115.12,
+    -922.52,
+    -463.37
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4793,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 30327,
+   "position": [
+    120.32,
+    -923.35,
+    -491.32
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4793,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 30328,
+   "position": [
+    133.34,
+    -923.84,
+    -492.46
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4793,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 30329,
+   "position": [
+    120.5,
+    -922.97,
+    -475.0
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4793,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 30330,
+   "position": [
+    131.33,
+    -924.56,
+    -477.76
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4793,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 30365,
+   "position": [
+    121.0,
+    -923.54,
+    -487.32
+   ],
+   "yaw": 36.4,
+   "radius": 1.0,
+   "zone_id": 4793,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 30428,
+   "position": [
+    120.34,
+    -922.31,
+    -518.8
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4793,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 30429,
+   "position": [
+    141.37,
+    -922.64,
+    -497.02
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4793,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 30430,
+   "position": [
+    140.12,
+    -925.0,
+    -464.25
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4793,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 30431,
+   "position": [
+    104.89,
+    -921.47,
+    -475.07
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4793,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 30432,
+   "position": [
+    90.31,
+    -922.84,
+    -502.12
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4793,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 31914,
+   "position": [
+    -652.21,
+    -877.46,
+    -999.19
+   ],
+   "yaw": -64.5,
+   "radius": 1.0,
+   "zone_id": 4794,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 32287,
+   "position": [
+    -704.92,
+    -490.57,
+    -584.73
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1220,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40469,
+   "position": [
+    509.73,
+    -974.08,
+    -373.92
+   ],
+   "yaw": -90.0,
+   "radius": 1.0,
+   "zone_id": 1220,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40815,
+   "position": [
+    58.67,
+    -905.32,
+    -752.35
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1267,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40816,
+   "position": [
+    57.97,
+    -904.44,
+    -777.85
+   ],
+   "yaw": -0.0,
+   "radius": 1.0,
+   "zone_id": 1267,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40817,
+   "position": [
+    85.11,
+    -902.74,
+    -772.83
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1267,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40818,
+   "position": [
+    81.35,
+    -908.16,
+    -790.74
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1267,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40819,
+   "position": [
+    95.23,
+    -903.91,
+    -800.86
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1267,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40820,
+   "position": [
+    91.07,
+    -903.58,
+    -820.83
+   ],
+   "yaw": -0.0,
+   "radius": 1.0,
+   "zone_id": 1267,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40821,
+   "position": [
+    64.01,
+    -913.56,
+    -821.34
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1267,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40822,
+   "position": [
+    -78.99,
+    -849.49,
+    -954.73
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1267,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40873,
+   "position": [
+    131.03,
+    -893.93,
+    -816.03
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1267,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40874,
+   "position": [
+    141.71,
+    -891.44,
+    -835.19
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1267,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40875,
+   "position": [
+    -104.84,
+    -849.17,
+    -904.12
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1267,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40876,
+   "position": [
+    -53.36,
+    -847.76,
+    -933.72
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1267,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40877,
+   "position": [
+    -51.83,
+    -847.97,
+    -933.77
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1267,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40878,
+   "position": [
+    -52.45,
+    -847.7,
+    -935.6
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1267,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40883,
+   "position": [
+    -55.64,
+    -847.25,
+    -935.65
+   ],
+   "yaw": -0.0,
+   "radius": 1.0,
+   "zone_id": 1267,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40884,
+   "position": [
+    -53.17,
+    -848.12,
+    -930.9
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1267,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40963,
+   "position": [
+    56.07,
+    -884.03,
+    -930.48
+   ],
+   "yaw": 237.6,
+   "radius": 1.0,
+   "zone_id": 1267,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40969,
+   "position": [
+    -149.51,
+    -851.09,
+    -974.52
+   ],
+   "yaw": -91.8,
+   "radius": 1.0,
+   "zone_id": 1267,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40971,
+   "position": [
+    50.88,
+    -883.37,
+    -964.16
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1267,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40972,
+   "position": [
+    15.8,
+    -877.55,
+    -972.77
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1267,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40973,
+   "position": [
+    -9.02,
+    -871.43,
+    -996.29
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1267,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40974,
+   "position": [
+    -41.32,
+    -869.73,
+    -965.66
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1267,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40979,
+   "position": [
+    -61.04,
+    -860.02,
+    -992.75
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1267,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40984,
+   "position": [
+    -104.05,
+    -848.82,
+    -975.01
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1267,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40985,
+   "position": [
+    -49.52,
+    -848.15,
+    -936.69
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1267,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 41033,
+   "position": [
+    84.75,
+    -892.89,
+    -721.5
+   ],
+   "yaw": 127.3,
+   "radius": 1.0,
+   "zone_id": 1267,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 41084,
+   "position": [
+    62.95,
+    -909.72,
+    -650.29
+   ],
+   "yaw": 218.7,
+   "radius": 1.0,
+   "zone_id": 1267,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 41179,
+   "position": [
+    133.21,
+    -897.33,
+    -797.83
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1267,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 41180,
+   "position": [
+    152.25,
+    -892.14,
+    -819.6
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1267,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 41181,
+   "position": [
+    124.78,
+    -890.86,
+    -839.8
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1267,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 41182,
+   "position": [
+    -114.94,
+    -849.03,
+    -923.25
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1267,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 41183,
+   "position": [
+    -127.76,
+    -848.76,
+    -899.25
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1267,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 41184,
+   "position": [
+    -139.03,
+    -847.98,
+    -918.68
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1267,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 41414,
+   "position": [
+    -14.21,
+    -904.57,
+    -452.15
+   ],
+   "yaw": 83.4,
+   "radius": 1.0,
+   "zone_id": 1220,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 43950,
+   "position": [
+    -655.04,
+    -852.25,
+    -1060.4
+   ],
+   "yaw": 184.3,
+   "radius": 1.0,
+   "zone_id": 4794,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 43953,
+   "position": [
+    -753.43,
+    -695.01,
+    -445.46
+   ],
+   "yaw": -0.0,
+   "radius": 1.0,
+   "zone_id": 1912,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 46807,
+   "position": [
+    86.54,
+    -913.09,
+    -607.04
+   ],
+   "yaw": 29.0,
+   "radius": 1.0,
+   "zone_id": 1267,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 47207,
+   "position": [
+    357.4,
+    -953.5,
+    -418.79
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1220,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 47208,
+   "position": [
+    482.27,
+    -977.56,
+    -372.38
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1220,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 47209,
+   "position": [
+    434.11,
+    -968.05,
+    -440.59
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1220,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 48013,
+   "position": [
+    319.53,
+    -946.98,
+    -425.01
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1220,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 48014,
+   "position": [
+    162.39,
+    -911.32,
+    -486.12
+   ],
+   "yaw": -126.0,
+   "radius": 1.0,
+   "zone_id": 1220,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 48015,
+   "position": [
+    -52.8,
+    -847.86,
+    -933.55
+   ],
+   "yaw": 161.9,
+   "radius": 1.0,
+   "zone_id": 1267,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 48016,
+   "position": [
+    -325.42,
+    -850.56,
+    -617.53
+   ],
+   "yaw": -108.1,
+   "radius": 1.0,
+   "zone_id": 1270,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 48017,
+   "position": [
+    -1007.23,
+    -692.38,
+    -498.62
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1692,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 48261,
+   "position": [
+    -852.3,
+    -693.5,
+    -460.27
+   ],
+   "yaw": -36.5,
+   "radius": 1.0,
+   "zone_id": 1220,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 50130,
+   "position": [
+    177.43,
+    -920.94,
+    -453.61
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1220,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 50138,
+   "position": [
+    -586.3,
+    -870.32,
+    -1030.26
+   ],
+   "yaw": 88.2,
+   "radius": 1.0,
+   "zone_id": 4794,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 50952,
+   "position": [
+    -362.98,
+    -843.72,
+    -932.22
+   ],
+   "yaw": 0.0,
+   "radius": 159.2,
+   "zone_id": 1271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 50953,
+   "position": [
+    -1323.93,
+    -726.4,
+    -797.61
+   ],
+   "yaw": -0.0,
+   "radius": 11.4,
+   "zone_id": 1272,
+   "referenced_by": "QuestDirectionEntry3963.worldLocation2Id''",
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 50954,
+   "position": [
+    -1244.41,
+    -704.16,
+    -459.49
+   ],
+   "yaw": 0.0,
+   "radius": 10.0,
+   "zone_id": 1272,
+   "referenced_by": "QuestDirectionEntry3964.worldLocation2Id''",
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 50955,
+   "position": [
+    -1273.53,
+    -689.78,
+    -375.16
+   ],
+   "yaw": -0.0,
+   "radius": 10.0,
+   "zone_id": 1272,
+   "referenced_by": "QuestDirectionEntry3965.worldLocation2Id''",
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 50956,
+   "position": [
+    -1105.26,
+    -690.58,
+    -425.68
+   ],
+   "yaw": 0.0,
+   "radius": 8.0,
+   "zone_id": 1692,
+   "referenced_by": "QuestDirectionEntry3958.worldLocation2Id''",
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 50957,
+   "position": [
+    -1022.7,
+    -690.33,
+    -384.81
+   ],
+   "yaw": 0.0,
+   "radius": 8.0,
+   "zone_id": 1692,
+   "referenced_by": "QuestDirectionEntry3959.worldLocation2Id''",
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 50958,
+   "position": [
+    -974.1,
+    -690.85,
+    -384.49
+   ],
+   "yaw": 0.0,
+   "radius": 8.0,
+   "zone_id": 1692,
+   "referenced_by": "QuestDirectionEntry3960.worldLocation2Id''",
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 50959,
+   "position": [
+    -896.22,
+    -692.23,
+    -453.05
+   ],
+   "yaw": 0.0,
+   "radius": 8.0,
+   "zone_id": 1692,
+   "referenced_by": "QuestDirectionEntry3961.worldLocation2Id''",
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 50960,
+   "position": [
+    -868.46,
+    -690.09,
+    -478.76
+   ],
+   "yaw": 0.0,
+   "radius": 8.0,
+   "zone_id": 1692,
+   "referenced_by": "QuestDirectionEntry3962.worldLocation2Id''",
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 50961,
+   "position": [
+    -1133.03,
+    -693.56,
+    -350.63
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1692,
+   "referenced_by": "PublicEventObjective333.worldLocation2Id'Gather Shiny Objects of pure gold for the Lopp in the golden'",
+   "use": "objective 333 golden cavern treasures",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 51101,
+   "position": [
+    -704.56,
+    -692.73,
+    -411.29
+   ],
+   "yaw": 67.1,
+   "radius": 1.0,
+   "zone_id": 1912,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  }
+ ],
+ "doors": [
+  {
+   "creature_id": 24695,
+   "name": "Chasm Branch Door",
+   "opens_on_objective": 339,
+   "position": [
+    106.22,
+    -921.66,
+    -550.41
+   ],
+   "yaw": 0,
+   "source": "derived",
+   "basis": "Objective 339 (Script, TG2616 \"e340 Path Selector\" -> Creature2 24695 Chasm Branch Door) anchored at WorldLocation2 18143."
+  },
+  {
+   "creature_id": 24694,
+   "name": "Cave Branch Door",
+   "opens_on_objective": 340,
+   "position": [
+    76.74,
+    -920.73,
+    -533.77
+   ],
+   "yaw": 0,
+   "source": "derived",
+   "basis": "Objective 340 (TG2617 -> Creature2 24694 Cave Branch Door) anchored at WorldLocation2 18153."
+  },
+  {
+   "creature_id": 32943,
+   "name": "Mordechai Door",
+   "opens_on_objective": 323,
+   "position": [
+    -767.34,
+    -692.7,
+    -457.93
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 32943 \"[SK] e324 - Mordechai Redmoon - Door\"; position guessed at the arena entrance."
+  }
+ ],
+ "spawns": [
+  {
+   "id": "sk-tugga",
+   "label": "Stew-Shaman Tugga (optional boss)",
+   "creature_id": {
+    "normal": 24493,
+    "veteran": 24898
+   },
+   "name": "Stew-Shaman Tugga",
+   "position": [
+    508.51,
+    -978.86,
+    -367.9
+   ],
+   "yaw": 0.0,
+   "encounter": "tugga",
+   "role": "boss",
+   "source": "guess",
+   "basis": "Objective 321 anchor (derived)."
+  },
+  {
+   "id": "sk-tugga-pot",
+   "label": "Stew Pot",
+   "creature_id": {
+    "normal": 32751
+   },
+   "name": "Stew Pot",
+   "position": [
+    513.51,
+    -978.86,
+    -367.9
+   ],
+   "yaw": 0.0,
+   "encounter": "tugga",
+   "role": "helper",
+   "source": "guess",
+   "basis": "Creature2 32751 \"e321 - Tugga - Stew Pot - Invis Unit\"; next to the boss."
+  },
+  {
+   "id": "sk-thunderfoot",
+   "label": "Thunderfoot (boss 1)",
+   "creature_id": {
+    "normal": 24475,
+    "veteran": 24893
+   },
+   "name": "Thunderfoot",
+   "position": [
+    153.87,
+    -922.26,
+    -519.82
+   ],
+   "yaw": 0.0,
+   "encounter": "thunderfoot",
+   "role": "boss",
+   "source": "guess",
+   "basis": "Objective 322 anchor (derived)."
+  },
+  {
+   "id": "sk-kaskalak",
+   "label": "Chief Kaskalak (escort)",
+   "creature_id": {
+    "normal": 33452
+   },
+   "name": "Chief Kaskalak",
+   "position": [
+    -42.0,
+    -904.22,
+    -460.54
+   ],
+   "yaw": -0.0,
+   "role": "npc",
+   "source": "derived",
+   "basis": "Objectives 362/820 anchored at WorldLocation2 18273; Creature2 33452 \"e328 - Lava Tube - Chief Kaskalak\"."
+  },
+  {
+   "id": "sk-laveka",
+   "label": "Laveka the Dark-Hearted (Molten Chasm hazard caster)",
+   "creature_id": {
+    "normal": 24488,
+    "veteran": 34551
+   },
+   "name": "Laveka the Dark-Hearted",
+   "position": [
+    35.0,
+    -811.85,
+    -920.73
+   ],
+   "yaw": 0.0,
+   "role": "hazard",
+   "source": "guess",
+   "basis": "Creature2 24488 \"e329 - Laveka - Flavor\"; objective 839 (struck by Laveka) is anchored on the chasm (WL18109 r250); height offset is a guess (she attacks from above)."
+  },
+  {
+   "id": "sk-octog",
+   "label": "Bosun Octog (boss 2)",
+   "creature_id": {
+    "normal": 24486,
+    "veteran": 24894
+   },
+   "name": "Bosun Octog",
+   "position": [
+    -670.81,
+    -877.17,
+    -1003.24
+   ],
+   "yaw": 0.0,
+   "encounter": "octog",
+   "role": "boss",
+   "source": "guess",
+   "basis": "Objective 323 anchor (derived)."
+  },
+  {
+   "id": "sk-hauling-platform",
+   "label": "Redmoon Hauling Platform",
+   "creature_id": {
+    "normal": 25365
+   },
+   "name": "Redmoon Hauling Platform",
+   "position": [
+    -712.02,
+    -879.71,
+    -1000.97
+   ],
+   "yaw": 77.8,
+   "role": "object",
+   "source": "derived",
+   "basis": "Objective 372 anchored at WorldLocation2 18879; Creature2 25365 \"e372 - Redmoon Hauling Platform\"."
+  },
+  {
+   "id": "sk-gruhar",
+   "label": "Quartermaster Gruh'ar (optional)",
+   "creature_id": {
+    "normal": 24490,
+    "veteran": 24896
+   },
+   "name": "Quartermaster Gruh'ar",
+   "position": [
+    -1187.18,
+    -692.03,
+    -360.55
+   ],
+   "yaw": -41.3,
+   "encounter": "gruhar",
+   "role": "miniboss",
+   "source": "guess",
+   "basis": "Objective 440 anchor (derived)."
+  },
+  {
+   "id": "sk-stash",
+   "label": "Secret Redmoon Stash",
+   "creature_id": {
+    "normal": 26458
+   },
+   "name": "Secret Redmoon Stash",
+   "position": [
+    -1024.95,
+    -690.6,
+    -440.45
+   ],
+   "yaw": 0.0,
+   "role": "object",
+   "source": "guess",
+   "basis": "Objective 441 area WorldLocation2 18113 r120 (derived); exact spot unknown."
+  },
+  {
+   "id": "sk-mordechai",
+   "label": "Mordechai Redmoon (final boss)",
+   "creature_id": {
+    "normal": 24489,
+    "veteran": 24895
+   },
+   "name": "Mordechai Redmoon",
+   "position": [
+    -787.34,
+    -692.7,
+    -457.93
+   ],
+   "yaw": 67.7,
+   "encounter": "mordechai",
+   "role": "boss",
+   "source": "guess",
+   "basis": "Objective 324 anchor (derived)."
+  },
+  {
+   "id": "sk-terraformer",
+   "label": "Skullcano Terraformer",
+   "creature_id": {
+    "normal": 34647
+   },
+   "name": "Skullcano Terraformer",
+   "position": [
+    -787.34,
+    -692.7,
+    -427.93
+   ],
+   "yaw": 67.7,
+   "encounter": "mordechai",
+   "role": "helper",
+   "source": "guess",
+   "basis": "Creature2 34647; \"the central Terraformer\" (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano); offset guessed."
+  },
+  {
+   "id": "sk-exit",
+   "label": "Leave Skullcano",
+   "creature_id": {
+    "normal": 40772
+   },
+   "name": "Leave Skullcano",
+   "position": [
+    -807.34,
+    -692.7,
+    -457.93
+   ],
+   "yaw": 67.7,
+   "role": "portal",
+   "source": "guess",
+   "basis": "Creature2 40772 (InstancePortal 43)."
+  },
+  {
+   "id": "sk-grim-1-1",
+   "label": "Grim-Grim Blightmask + Curseblade",
+   "creature_id": {
+    "normal": 24499
+   },
+   "name": "Grim-Grim Blightmask",
+   "position": [
+    451.51,
+    -978.86,
+    -407.9
+   ],
+   "yaw": 0,
+   "pack": "sk-grim-1",
+   "source": "guess",
+   "basis": "Pairing (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano); first area is Grim-Grim territory before Tugga (guess). Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "sk-grim-1-2",
+   "label": "Grim-Grim Blightmask + Curseblade",
+   "creature_id": {
+    "normal": 24498
+   },
+   "name": "Grim-Grim Curseblade",
+   "position": [
+    445.51,
+    -978.86,
+    -407.9
+   ],
+   "yaw": 0,
+   "pack": "sk-grim-1",
+   "source": "guess",
+   "basis": "Pairing (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano); first area is Grim-Grim territory before Tugga (guess). Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "sk-grim-2-1",
+   "label": "Ravenous Razorbeak + Grim-Grim Hexweaver",
+   "creature_id": {
+    "normal": 25564
+   },
+   "name": "Ravenous Razorbeak",
+   "position": [
+    391.51,
+    -978.86,
+    -447.9
+   ],
+   "yaw": 0,
+   "pack": "sk-grim-2",
+   "source": "guess",
+   "basis": "Pairing (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "sk-grim-2-2",
+   "label": "Ravenous Razorbeak + Grim-Grim Hexweaver",
+   "creature_id": {
+    "normal": 24495
+   },
+   "name": "Grim-Grim Hexweaver",
+   "position": [
+    385.51,
+    -978.86,
+    -447.9
+   ],
+   "yaw": 0,
+   "pack": "sk-grim-2",
+   "source": "guess",
+   "basis": "Pairing (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "sk-grim-3-1",
+   "label": "Grim-Grim Doomcaller",
+   "creature_id": {
+    "normal": 24494
+   },
+   "name": "Grim-Grim Doomcaller",
+   "position": [
+    233.87,
+    -922.26,
+    -459.82
+   ],
+   "yaw": 0,
+   "pack": "sk-grim-3",
+   "source": "guess",
+   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Skullcano. Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "sk-jailor-1",
+   "label": "Redmoon Jailor + 3 Redmoon Prisoners",
+   "creature_id": {
+    "normal": 24510
+   },
+   "name": "Redmoon Jailor",
+   "position": [
+    -414.93,
+    -845.37,
+    -960.33
+   ],
+   "yaw": 0,
+   "pack": "sk-jailor",
+   "source": "guess",
+   "basis": "Objective 336 frees prisoners by killing Jailors inside WL18127 r160 (derived); Jailor + 3 prisoners (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "sk-jailor-2",
+   "label": "Redmoon Jailor + 3 Redmoon Prisoners",
+   "creature_id": {
+    "normal": 24507
+   },
+   "name": "Redmoon Prisoner",
+   "position": [
+    -418.93,
+    -845.37,
+    -956.33
+   ],
+   "yaw": 0,
+   "pack": "sk-jailor",
+   "source": "guess",
+   "basis": "Objective 336 frees prisoners by killing Jailors inside WL18127 r160 (derived); Jailor + 3 prisoners (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "sk-jailor-3",
+   "label": "Redmoon Jailor + 3 Redmoon Prisoners",
+   "creature_id": {
+    "normal": 24508
+   },
+   "name": "Redmoon Prisoner",
+   "position": [
+    -422.93,
+    -845.37,
+    -960.33
+   ],
+   "yaw": 0,
+   "pack": "sk-jailor",
+   "source": "guess",
+   "basis": "Objective 336 frees prisoners by killing Jailors inside WL18127 r160 (derived); Jailor + 3 prisoners (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "sk-jailor-4",
+   "label": "Redmoon Jailor + 3 Redmoon Prisoners",
+   "creature_id": {
+    "normal": 24509
+   },
+   "name": "Redmoon Prisoner",
+   "position": [
+    -418.93,
+    -845.37,
+    -964.33
+   ],
+   "yaw": 0,
+   "pack": "sk-jailor",
+   "source": "guess",
+   "basis": "Objective 336 frees prisoners by killing Jailors inside WL18127 r160 (derived); Jailor + 3 prisoners (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "sk-gold-1-1",
+   "label": "Redmoon Gold Guardian + Gold Hoarder",
+   "creature_id": {
+    "normal": 24512
+   },
+   "name": "Redmoon Gold Guardian",
+   "position": [
+    -1130.03,
+    -693.56,
+    -350.63
+   ],
+   "yaw": 0,
+   "pack": "sk-gold-1",
+   "source": "guess",
+   "basis": "Golden cavern (objective 333 anchor, derived); composition (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "sk-gold-1-2",
+   "label": "Redmoon Gold Guardian + Gold Hoarder",
+   "creature_id": {
+    "normal": 24514
+   },
+   "name": "Redmoon Gold Hoarder",
+   "position": [
+    -1136.03,
+    -693.56,
+    -350.63
+   ],
+   "yaw": 0,
+   "pack": "sk-gold-1",
+   "source": "guess",
+   "basis": "Golden cavern (objective 333 anchor, derived); composition (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "sk-redmoon-1-1",
+   "label": "Redmoon Cannoneer + 2 Razortails",
+   "creature_id": {
+    "normal": 24578
+   },
+   "name": "Redmoon Cannoneer",
+   "position": [
+    -1279.84,
+    -705.97,
+    -522.52
+   ],
+   "yaw": 0,
+   "pack": "sk-redmoon-1",
+   "source": "guess",
+   "basis": "Objective 334 counts 35 Redmoon in WL18120 r160 (derived); composition (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "sk-redmoon-1-2",
+   "label": "Redmoon Cannoneer + 2 Razortails",
+   "creature_id": {
+    "normal": 25561
+   },
+   "name": "Redmoon Razortail",
+   "position": [
+    -1284.34,
+    -705.97,
+    -519.92
+   ],
+   "yaw": 0,
+   "pack": "sk-redmoon-1",
+   "source": "guess",
+   "basis": "Objective 334 counts 35 Redmoon in WL18120 r160 (derived); composition (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "sk-redmoon-1-3",
+   "label": "Redmoon Cannoneer + 2 Razortails",
+   "creature_id": {
+    "normal": 25561
+   },
+   "name": "Redmoon Razortail",
+   "position": [
+    -1284.34,
+    -705.97,
+    -525.12
+   ],
+   "yaw": 0,
+   "pack": "sk-redmoon-1",
+   "source": "guess",
+   "basis": "Objective 334 counts 35 Redmoon in WL18120 r160 (derived); composition (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "sk-redmoon-2-1",
+   "label": "Redmoon Wrestler, Crusher, Furyspitter",
+   "creature_id": {
+    "normal": 37751,
+    "veteran": 37752
+   },
+   "name": "Redmoon Wrestler",
+   "position": [
+    -1198.84,
+    -705.97,
+    -482.52
+   ],
+   "yaw": 0,
+   "pack": "sk-redmoon-2",
+   "source": "guess",
+   "basis": "See sk-redmoon-1. Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "sk-redmoon-2-2",
+   "label": "Redmoon Wrestler, Crusher, Furyspitter",
+   "creature_id": {
+    "normal": 24618
+   },
+   "name": "Redmoon Crusher",
+   "position": [
+    -1204.84,
+    -705.97,
+    -479.06
+   ],
+   "yaw": 0,
+   "pack": "sk-redmoon-2",
+   "source": "guess",
+   "basis": "See sk-redmoon-1. Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "sk-redmoon-2-3",
+   "label": "Redmoon Wrestler, Crusher, Furyspitter",
+   "creature_id": {
+    "normal": 24580
+   },
+   "name": "Redmoon Furyspitter",
+   "position": [
+    -1204.84,
+    -705.97,
+    -485.98
+   ],
+   "yaw": 0,
+   "pack": "sk-redmoon-2",
+   "source": "guess",
+   "basis": "See sk-redmoon-1. Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "sk-redmoon-3-1",
+   "label": "Redmoon Necromancer + Sniper",
+   "creature_id": {
+    "normal": 24581
+   },
+   "name": "Redmoon Necromancer",
+   "position": [
+    -1270.13,
+    -707.2,
+    -649.62
+   ],
+   "yaw": 0,
+   "pack": "sk-redmoon-3",
+   "source": "guess",
+   "basis": "See sk-redmoon-1. Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "sk-redmoon-3-2",
+   "label": "Redmoon Necromancer + Sniper",
+   "creature_id": {
+    "normal": 24579
+   },
+   "name": "Redmoon Sniper",
+   "position": [
+    -1278.13,
+    -707.2,
+    -649.62
+   ],
+   "yaw": 0,
+   "pack": "sk-redmoon-3",
+   "source": "guess",
+   "basis": "See sk-redmoon-1. Members are spread evenly on a circle around the pack centre (layout guess)."
+  }
+ ],
+ "encounters": [
+  {
+   "id": "tugga",
+   "name": "Stew-Shaman Tugga (optional)",
+   "objective_id": 321,
+   "creature_id": {
+    "normal": 24493,
+    "veteran": 24898
+   },
+   "phases": [
+    {
+     "phase": 1,
+     "from_pct": 100,
+     "to_pct": 75,
+     "rotation": [
+      "Fiery Bolt (36097)",
+      "Molten Rain (41016, 13 x 3 m circles)",
+      "Magma Totems (36033/40988/40989 summon 32664; totems cast Magma Plume crosses 36005)",
+      "Into the Stew (63303): a player is rooted in the pot 20 s; interrupt"
+     ]
+    },
+    {
+     "phase": 2,
+     "trigger": "75% (\"Stew-Shaman Tugga enters a feeding frenzy!\")",
+     "rotation": [
+      "Blast Force (36172): knockdown + Subdue 7.5 s, meat spills (Meat Wave 40981 summons 32616)",
+      "Devour Flesh (41010): heals and +10% damage per piece; players eat the meat to deny him"
+     ]
+    }
+   ],
+   "interrupt_armor": {
+    "normal": "1, removed during Feeding Frenzy and +1 per interrupt",
+    "source": "derived",
+    "basis": "Spell4 43557 Reset IA = 1, 43556 Remove IA = 0, 74841 Increase IA +1 on interrupt; reference https://wildstaronline-archive.fandom.com/wiki/Skullcano says 2 IA in the caster phase"
+   },
+   "notes": "Phases from https://wildstaronline-archive.fandom.com/wiki/Skullcano and https://wildstar.fandom.com/wiki/Stew-Shaman_Tugga",
+   "abilities": [
+    {
+     "name": "Magma Plume",
+     "spell4_id": 36005,
+     "spell4_base_id": 21609,
+     "client_description": "[SK] e321 - Tugga - Magma Totem - Proxy - Tier 1",
+     "cast_ms": 2300,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 936,
+       "shape": "square",
+       "params": [
+        3.0,
+        5.0,
+        3.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2300,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 937,
+       "shape": "square",
+       "params": [
+        4.0,
+        5.0,
+        3.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2300,
+       "offset_xz": [
+        3.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 938,
+       "shape": "square",
+       "params": [
+        4.0,
+        5.0,
+        3.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2800,
+       "offset_xz": [
+        7.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 939,
+       "shape": "square",
+       "params": [
+        4.0,
+        5.0,
+        3.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 3100,
+       "offset_xz": [
+        11.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 943,
+       "shape": "square",
+       "params": [
+        4.0,
+        5.0,
+        3.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2300,
+       "offset_xz": [
+        -3.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 944,
+       "shape": "square",
+       "params": [
+        4.0,
+        5.0,
+        3.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2800,
+       "offset_xz": [
+        -7.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 945,
+       "shape": "square",
+       "params": [
+        4.0,
+        5.0,
+        3.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 3100,
+       "offset_xz": [
+        -11.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 946,
+       "shape": "square",
+       "params": [
+        3.0,
+        5.0,
+        4.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2300,
+       "offset_xz": [
+        0.0,
+        3.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 947,
+       "shape": "square",
+       "params": [
+        3.0,
+        5.0,
+        4.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2800,
+       "offset_xz": [
+        0.0,
+        7.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 948,
+       "shape": "square",
+       "params": [
+        3.0,
+        5.0,
+        4.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 3100,
+       "offset_xz": [
+        0.0,
+        11.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 949,
+       "shape": "square",
+       "params": [
+        3.0,
+        5.0,
+        4.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2300,
+       "offset_xz": [
+        0.0,
+        -3.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 950,
+       "shape": "square",
+       "params": [
+        3.0,
+        5.0,
+        4.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2800,
+       "offset_xz": [
+        0.0,
+        -7.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 951,
+       "shape": "square",
+       "params": [
+        3.0,
+        5.0,
+        4.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 3100,
+       "offset_xz": [
+        0.0,
+        -11.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 933,
+       "shape": "cross",
+       "params": [
+        3.0,
+        5.0,
+        26.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2300,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      63270
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Magma Totem",
+     "spell4_id": 36012,
+     "spell4_base_id": 21616,
+     "client_description": "[SK] e321 - Tugga - Magma Plume Totem - Base n Channel - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 60000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "proxies_spell4_ids": [
+      36005
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Eating... Something",
+     "spell4_id": 36024,
+     "spell4_base_id": 21626,
+     "client_description": "[SK] e321 - Tugga - Eat Meat - Player - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 2100,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "proxies_spell4_ids": [
+      80371
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Magma Totem",
+     "spell4_id": 36025,
+     "spell4_base_id": 21627,
+     "client_description": "[SK] e321 - Tugga - Magma Totem - Base - Summon - Tier 1",
+     "cast_ms": 1500,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      160.0
+     ],
+     "summons_creature_ids": [
+      32664
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Summon Magma Totems",
+     "spell4_id": 36033,
+     "spell4_base_id": 21635,
+     "client_description": "[SK] e321 - Tugga - Magma Plume Totems X 4 - Base n - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "summons_creature_ids": [
+      32664
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Meat Cast",
+     "spell4_id": 36034,
+     "spell4_base_id": 21636,
+     "client_description": "[SK] e321 - Tugga - Meat Cast - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Meat Summon (One)",
+     "spell4_id": 36035,
+     "spell4_base_id": 21637,
+     "client_description": "[SK] e321 - Tugga - Meat Summon - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "summons_creature_ids": [
+      32616
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Fiery Bolt",
+     "spell4_id": 36097,
+     "spell4_base_id": 21689,
+     "client_description": "[SK] e321 - Tugga - Fire Bolt - Skullcano - Tier 1",
+     "cast_ms": 333,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      12.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Summon Magma Totem",
+     "spell4_id": 36119,
+     "spell4_base_id": 21711,
+     "client_description": "[SK] e321 - Tugga - Magma Plume Totem - All Players- Base n - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      70.0
+     ],
+     "summons_creature_ids": [
+      32664,
+      38592
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Blast Force",
+     "spell4_id": 36172,
+     "spell4_base_id": 21757,
+     "client_description": "[SK] e321 - Tugga - Blast Force - Base - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 2500,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Eating Signal - Busy",
+     "spell4_id": 36188,
+     "spell4_base_id": 21770,
+     "client_description": "[SK] Stew-Shaman Tugga - Eat Meat Signal - Cast Start - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 5000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Meat Wave",
+     "spell4_id": 40981,
+     "spell4_base_id": 25184,
+     "client_description": "[SK] e321 - Tugga - Meat Wave - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "summons_creature_ids": [
+      32616
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Magma Totem Pair",
+     "spell4_id": 40988,
+     "spell4_base_id": 25191,
+     "client_description": "[SK] e321 - Tugga - Magma Totem Pair - Base - Tier 1",
+     "cast_ms": 1500,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      256.0
+     ],
+     "summons_creature_ids": [
+      32664
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Magma Totem Trio",
+     "spell4_id": 40989,
+     "spell4_base_id": 25192,
+     "client_description": "[SK] e321 - Tugga - Magma Totem Trio - Base - Tier 1",
+     "cast_ms": 1500,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "summons_creature_ids": [
+      32664
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Devour Flesh",
+     "spell4_id": 41010,
+     "spell4_base_id": 25213,
+     "client_description": "[SK] e321 - Tugga - Devour Flesh - Base - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 2100,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      2.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Molten Rain",
+     "spell4_id": 41016,
+     "spell4_base_id": 25219,
+     "client_description": "[SK] e321 - Tugga - Molten Rain - Base - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 2500,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      50.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2722,
+       "shape": "circle",
+       "params": [
+        3.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2250,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2723,
+       "shape": "circle",
+       "params": [
+        3.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2500,
+       "offset_xz": [
+        0.0,
+        -7.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2724,
+       "shape": "circle",
+       "params": [
+        3.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 3000,
+       "offset_xz": [
+        7.0,
+        -7.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2725,
+       "shape": "circle",
+       "params": [
+        3.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 3500,
+       "offset_xz": [
+        14.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2726,
+       "shape": "circle",
+       "params": [
+        3.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 4000,
+       "offset_xz": [
+        17.5,
+        7.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2727,
+       "shape": "circle",
+       "params": [
+        3.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2500,
+       "offset_xz": [
+        7.0,
+        7.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2728,
+       "shape": "circle",
+       "params": [
+        3.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 3000,
+       "offset_xz": [
+        0.0,
+        14.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2729,
+       "shape": "circle",
+       "params": [
+        3.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 3500,
+       "offset_xz": [
+        -7.0,
+        17.5
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2730,
+       "shape": "circle",
+       "params": [
+        3.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 4000,
+       "offset_xz": [
+        -14.0,
+        17.5
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2731,
+       "shape": "circle",
+       "params": [
+        3.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2500,
+       "offset_xz": [
+        -7.0,
+        7.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2732,
+       "shape": "circle",
+       "params": [
+        3.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 3000,
+       "offset_xz": [
+        -14.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2733,
+       "shape": "circle",
+       "params": [
+        3.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 3500,
+       "offset_xz": [
+        -14.0,
+        -7.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2734,
+       "shape": "circle",
+       "params": [
+        3.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 4000,
+       "offset_xz": [
+        -10.5,
+        -14.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      39283,
+      63270
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Feeding Frenzy Buff",
+     "spell4_id": 41531,
+     "spell4_base_id": 25727,
+     "client_description": "[SK] e321 - Tugga - Feeding Frenzy Buff - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Remove Tugga's IA",
+     "spell4_id": 43556,
+     "spell4_base_id": 27722,
+     "client_description": "[SK] e321 - Tugga - Remove Tugga's IA - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Reset Tugga's IA",
+     "spell4_id": 43557,
+     "spell4_base_id": 27723,
+     "client_description": "[SK] e321 - Tugga - Reset Tugga's IA - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Granok Stew",
+     "spell4_id": 50009,
+     "spell4_base_id": 32809,
+     "client_description": "[SK] e321 - Tugga - Granok Stew - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Burning",
+     "spell4_id": 63270,
+     "spell4_base_id": 41409,
+     "client_description": "[SK] e321 - Tugga - Burning - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Into the Stew",
+     "spell4_id": 63303,
+     "spell4_base_id": 41423,
+     "client_description": "[SK] e321 - Tugga - Into the Stew - Base - Tier 1",
+     "cast_ms": 1500,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Into the Stew",
+     "spell4_id": 63304,
+     "spell4_base_id": 41424,
+     "client_description": "[SK] e321 - Tugga - Into the Stew - CC - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "proxies_spell4_ids": [
+      70841
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Into the Stew",
+     "spell4_id": 63308,
+     "spell4_base_id": 41428,
+     "client_description": "[SK] e321 - Tugga - Into the Stew - CSI - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Into the Stew",
+     "spell4_id": 63327,
+     "spell4_base_id": 41445,
+     "client_description": "[SK] e321 - Tugga - Into the Stew - CSI Controller - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Into the Stew",
+     "spell4_id": 63353,
+     "spell4_base_id": 41463,
+     "client_description": "[SK] e321 - Tugga - Into the Stew - Eject Player - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Into the Stew",
+     "spell4_id": 63356,
+     "spell4_base_id": 41466,
+     "client_description": "[UNUSED] [SK] e321 - Tugga - Into the Stew - Eject Signal - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Magma Totem",
+     "spell4_id": 70836,
+     "spell4_base_id": 47742,
+     "client_description": "[SK] e321 - Tugga - Magma Totem - Tether - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Into the Stew",
+     "spell4_id": 70841,
+     "spell4_base_id": 47747,
+     "client_description": "[SK] e321 - Tugga - Into the Stew - CC Removal - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[HIDDEN] OnInterrupt Proc",
+     "spell4_id": 74840,
+     "spell4_base_id": 51177,
+     "client_description": "[HIDDEN] [SK] e321 - Tugga - OnInterrupt Proc - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[HIDDEN] Increase Interrupt Armor",
+     "spell4_id": 74841,
+     "spell4_base_id": 51178,
+     "client_description": "[HIDDEN] [SK] e321 - Tugga - Increase Interrupt Armor - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[HIDDEN] Remove Increased Interrupt Armor",
+     "spell4_id": 74842,
+     "spell4_base_id": 51179,
+     "client_description": "[HIDDEN] [SK] e321 - Tugga - Remove Increased Interrupt Armor - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "proxies_spell4_ids": [
+      43557
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[HIDDEN] Skip LoS Fluff Ranged Auto-Attack",
+     "spell4_id": 74843,
+     "spell4_base_id": 51180,
+     "client_description": "[HIDDEN] [SK] e321 - Tugga - Skip LoS Fluff Ranged Auto-Attack - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      12.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Feeling... full?",
+     "spell4_id": 80371,
+     "spell4_base_id": 55909,
+     "client_description": "[SK] e321 - Tugga - Eat Meat - Player - Buff - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 2100,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    }
+   ],
+   "sources": []
+  },
+  {
+   "id": "thunderfoot",
+   "name": "Thunderfoot",
+   "objective_id": 322,
+   "creature_id": {
+    "normal": 24475,
+    "veteran": 24893
+   },
+   "phases": [
+    {
+     "phase": 1,
+     "rotation": [
+      "Swipe (36309/36310, 20 m 95-degree cone)",
+      "Thunder Pound (36341, two 8 m circles in front) -> Seismic Tremor (36437, room-wide, jump to avoid)",
+      "Pulverize (36283, 15 m circle anywhere, leap)",
+      "Summon Mushroom (36380 -> 33071) / Spore Cloud (36332/36320)",
+      "Grim-Grim Sacrificers (33164) via Summon Moodie (36387)"
+     ]
+    }
+   ],
+   "interrupt_armor": {
+    "normal": "not interruptible; Colossal Mushroom destruction stuns him (MoO 31147, 5 s)",
+    "source": "reference",
+    "basis": "https://wildstaronline-archive.fandom.com/wiki/Skullcano"
+   },
+   "enrage": {
+    "source": "reference",
+    "basis": "Enraging Fury (36324): stacking +20% damage; veteran spawns no new mushrooms (https://wildstaronline-archive.fandom.com/wiki/Skullcano)"
+   },
+   "notes": "Reference https://wildstaronline-archive.fandom.com/wiki/Skullcano, https://wildstar.fandom.com/wiki/Thunderfoot",
+   "abilities": [
+    {
+     "name": "Moment of Opportunity",
+     "spell4_id": 31147,
+     "spell4_base_id": 17531,
+     "client_description": "[SK] e322 - Thunderfoot - Interrupt MOO - 5s - Skullcano - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Pulverize",
+     "spell4_id": 36283,
+     "spell4_base_id": 21850,
+     "client_description": "[SK] e322 - Thunderfoot - Pulverize - Base N - Tier 1",
+     "cast_ms": 1500,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1065,
+       "shape": "circle",
+       "params": [
+        15.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2250,
+       "offset_xz": [
+        0.0,
+        -1.5
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      36437
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Swipe",
+     "spell4_id": 36309,
+     "spell4_base_id": 21870,
+     "client_description": "[SK] e322 - Thunderfoot - Auto-Attack #1 L2R - Tier 1",
+     "cast_ms": 1400,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      7.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1081,
+       "shape": "cone",
+       "params": [
+        6.0,
+        20.0,
+        95.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 1400,
+       "offset_xz": [
+        0.0,
+        -5.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Swipe",
+     "spell4_id": 36310,
+     "spell4_base_id": 21871,
+     "client_description": "[SK] e322 - Thunderfoot - Auto-Attack #2 R2L - Tier 1",
+     "cast_ms": 1500,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      7.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1081,
+       "shape": "cone",
+       "params": [
+        6.0,
+        20.0,
+        95.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 1400,
+       "offset_xz": [
+        0.0,
+        -5.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Spore Cloud",
+     "spell4_id": 36320,
+     "spell4_base_id": 21878,
+     "client_description": "[SK] e322 - Thunderfoot - Spore Cloud - Tier 1",
+     "cast_ms": 3000,
+     "channel_max_ms": 5000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      4.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1098,
+       "shape": "circle",
+       "params": [
+        4.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 3000,
+       "end_ms": 5000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1126,
+       "shape": "circle",
+       "params": [
+        4.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 2000,
+       "end_ms": 3000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Enraging Fury",
+     "spell4_id": 36324,
+     "spell4_base_id": 21882,
+     "client_description": "[SK] e322 - Thunderfoot - Enraging Fury (N/V) - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Summon Spore",
+     "spell4_id": 36332,
+     "spell4_base_id": 21890,
+     "client_description": "[SK] e322 - Thunderfoot - Summon Spore Cloud - Tier 1",
+     "cast_ms": 1000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "summons_creature_ids": [
+      33079,
+      59974
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Fire Storm",
+     "spell4_id": 36339,
+     "spell4_base_id": 21897,
+     "client_description": "[SK] e322 - Thunderfoot - Moodie - Fire Storm - Tier 1",
+     "cast_ms": 1500,
+     "channel_max_ms": 2500,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      25.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1584,
+       "shape": "circle",
+       "params": [
+        4.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 1500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1585,
+       "shape": "circle",
+       "params": [
+        4.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 1500,
+       "end_ms": 8500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Thunder Pound",
+     "spell4_id": 36341,
+     "spell4_base_id": 21899,
+     "client_description": "[SK] e322 - Thunderfoot - Thunder Pound - Primary Grow Shroom - Tier 1",
+     "cast_ms": 1500,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      50.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1100,
+       "shape": "circle",
+       "params": [
+        8.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 1800,
+       "offset_xz": [
+        -6.0,
+        10.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1101,
+       "shape": "circle",
+       "params": [
+        8.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 1800,
+       "offset_xz": [
+        2.0,
+        11.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      36437
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Summon Mushroom",
+     "spell4_id": 36380,
+     "spell4_base_id": 21935,
+     "client_description": "[SK] e322 - Thunderfoot - Summon Mushroom - Tier 1",
+     "cast_ms": 1000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "summons_creature_ids": [
+      33071
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Antigen Rupture",
+     "spell4_id": 36386,
+     "spell4_base_id": 21941,
+     "client_description": "[SK] e322 - Thunderfoot - Mushroom - Antigen - Tier 1",
+     "cast_ms": 250,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      20.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1135,
+       "shape": "circle",
+       "params": [
+        20.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Summon Moodie",
+     "spell4_id": 36387,
+     "spell4_base_id": 21942,
+     "client_description": "[SK] e322 - Thunderfoot - Summons Moodies (Veteran) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "summons_creature_ids": [
+      33172
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Seismic Tremor",
+     "spell4_id": 36437,
+     "spell4_base_id": 21985,
+     "client_description": "[SK] e322 - Thunderfoot - Seismic Tremor - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1137,
+       "shape": "circle",
+       "params": [
+        100.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Scale Mushroom",
+     "spell4_id": 40849,
+     "spell4_base_id": 25054,
+     "client_description": "[SK] e322 - Thunderfoot - Scale Mushroom - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Thunder Pound",
+     "spell4_id": 40909,
+     "spell4_base_id": 25112,
+     "client_description": "[SK] e322 - Thunderfoot - Thunder Pound - Secondary No Grow Shroom - Tier 1",
+     "cast_ms": 1000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      50.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 9522,
+       "shape": "circle",
+       "params": [
+        8.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 1300,
+       "offset_xz": [
+        -6.0,
+        10.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 9523,
+       "shape": "circle",
+       "params": [
+        8.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 1300,
+       "offset_xz": [
+        2.0,
+        11.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      36437
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[SK] Thunderfoot - Challenge - Failure Signal",
+     "spell4_id": 63355,
+     "spell4_base_id": 41465,
+     "client_description": "[SK] e322 - Thunderfoot - Challenge - Failure Signal - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[SK] Thunderfoot - Challenge - Failure Signal",
+     "spell4_id": 69343,
+     "spell4_base_id": 46517,
+     "client_description": "[DEP][SK] Thunderfoot - Challenge - Failure Signal - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Momentum",
+     "spell4_id": 69748,
+     "spell4_base_id": 46830,
+     "client_description": "[SK] e322 - Thunderfoot - Momentum Removal Proc - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Momentum",
+     "spell4_id": 69749,
+     "spell4_base_id": 46831,
+     "client_description": "[SK] e322 - Thunderfoot - Momentum Removal - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Momentum",
+     "spell4_id": 69750,
+     "spell4_base_id": 46832,
+     "client_description": "[SK] e322 - Thunderfoot - Momentum - Buff Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Momentum",
+     "spell4_id": 69751,
+     "spell4_base_id": 46833,
+     "client_description": "[SK] e322 - Thunderfoot - Momentum - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "proxies_spell4_ids": [
+      69748,
+      69750
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Player Spores - DNT",
+     "spell4_id": 80253,
+     "spell4_base_id": 55799,
+     "client_description": "[SK] e322 - Thunderfoot - Player Spores - DNT - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 10000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "summons_creature_ids": [
+      33079
+     ],
+     "source": "derived"
+    }
+   ],
+   "sources": []
+  },
+  {
+   "id": "octog",
+   "name": "Bosun Octog",
+   "objective_id": 323,
+   "creature_id": {
+    "normal": 24486,
+    "veteran": 24894
+   },
+   "phases": [
+    {
+     "phase": 1,
+     "from_pct": 100,
+     "to_pct": 70,
+     "rotation": [
+      "Swipe autos",
+      "Hookshot (31283: 60 m line grip, 2 s stun) -> Shred (41850, interruptible)",
+      "Scab Stab (41443: 10 m x 100 m lines, the parrot Scab 39152)",
+      "Monkey Drop Pod (41455: Razooki 39419 lands in a 12.5 m circle)",
+      "veteran Monkey Mines (63339 -> 33556; each detonation gives Broken Armor 63273, +5% damage taken)"
+     ]
+    },
+    {
+     "phase": 2,
+     "trigger": "70% (Ink Shield, https://wildstar.fandom.com/wiki/Bosun_Octog)",
+     "rotation": [
+      "Ink Shield (41872/41503)",
+      "Ink Bomb / Noxious Ink trail (36613/36614; veteran Blind 10 s)",
+      "Squirgs grow and explode (Squirgsplosion 44380, 10 m, 10 s cast)"
+     ]
+    }
+   ],
+   "notes": "Reference https://wildstaronline-archive.fandom.com/wiki/Skullcano",
+   "abilities": [
+    {
+     "name": "Hookshot",
+     "spell4_id": 31283,
+     "spell4_base_id": 17665,
+     "client_description": "[SK] e323 - Bosun Octog - Harpoon - Skullcano - Base - Tier 1",
+     "cast_ms": 1500,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      35.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 9447,
+       "shape": "cone",
+       "params": [
+        13.0,
+        60.0,
+        25.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 1500,
+       "offset_xz": [
+        0.0,
+        -10.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 11304,
+       "shape": "circle",
+       "params": [
+        2.5,
+        42.0,
+        25.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 1500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      63298
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[DEPRECATE] Hookshot",
+     "spell4_id": 31288,
+     "spell4_base_id": 17670,
+     "client_description": "[DEPRECATE] [Dungeon Boss] Bosun Octog - Harpoon - Skullcano - Leg Attack Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 3000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      50.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1306,
+       "shape": "circle",
+       "params": [
+        4.0,
+        15.0,
+        70.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 800,
+       "offset_xz": [
+        -2.5,
+        5.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1604,
+       "shape": "circle",
+       "params": [
+        4.0,
+        15.0,
+        70.0,
+        0.0
+       ],
+       "start_ms": 300,
+       "end_ms": 600,
+       "offset_xz": [
+        2.5,
+        5.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1605,
+       "shape": "circle",
+       "params": [
+        4.0,
+        15.0,
+        70.0,
+        0.0
+       ],
+       "start_ms": 1000,
+       "end_ms": 1600,
+       "offset_xz": [
+        -2.5,
+        5.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1606,
+       "shape": "circle",
+       "params": [
+        4.0,
+        15.0,
+        70.0,
+        0.0
+       ],
+       "start_ms": 1200,
+       "end_ms": 1600,
+       "offset_xz": [
+        2.5,
+        5.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1607,
+       "shape": "circle",
+       "params": [
+        4.0,
+        15.0,
+        70.0,
+        0.0
+       ],
+       "start_ms": 2000,
+       "end_ms": 2600,
+       "offset_xz": [
+        -2.5,
+        5.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1608,
+       "shape": "circle",
+       "params": [
+        4.0,
+        15.0,
+        70.0,
+        0.0
+       ],
+       "start_ms": 2200,
+       "end_ms": 2600,
+       "offset_xz": [
+        2.5,
+        5.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Ink Bomb",
+     "spell4_id": 36613,
+     "spell4_base_id": 22107,
+     "client_description": "[SK] e323 - Bosun Octog - Ink Bomb - Base N - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1349,
+       "shape": "circle",
+       "params": [
+        2.5,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      36614
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Noxious Ink",
+     "spell4_id": 36614,
+     "spell4_base_id": 22108,
+     "client_description": "[SK] e323 - Bosun Octog - Ink Bomb N - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 10000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1226,
+       "shape": "circle",
+       "params": [
+        2.5,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Swipe",
+     "spell4_id": 36628,
+     "spell4_base_id": 22121,
+     "client_description": "[SK] e323 - Bosun Octog- Auto-Attack #1 - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Swipe",
+     "spell4_id": 36650,
+     "spell4_base_id": 22142,
+     "client_description": "[SK] e323 - Bosun Octog- Auto-Attack #2 - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Scab Stab",
+     "spell4_id": 41443,
+     "spell4_base_id": 25639,
+     "client_description": "[SK] e323 - Bosun Octog - Scab Stab - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2860,
+       "shape": "square",
+       "params": [
+        10.0,
+        10.0,
+        100.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2100,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Radio Dispatch",
+     "spell4_id": 41454,
+     "spell4_base_id": 25650,
+     "client_description": "[SK] e323 - Bosun Octog - Radio Dispatch - Base N - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "proxies_spell4_ids": [
+      41455
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Monkey Drop Pod",
+     "spell4_id": 41455,
+     "spell4_base_id": 25651,
+     "client_description": "[SK] e323 - Bosun Octog - Drop Pod Proxy - Monkey - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 11200,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1328,
+       "shape": "circle",
+       "params": [
+        12.5,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 5500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "summons_creature_ids": [
+      39419,
+      56779
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[DEPRECATE] Ink Shield",
+     "spell4_id": 41456,
+     "spell4_base_id": 25652,
+     "client_description": "[DEPRECATE] [SK] - Bosun Octog - Ink Shield - Dance 1 - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 45000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      30.0
+     ],
+     "proxies_spell4_ids": [
+      36613,
+      41503
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Expel Squirg",
+     "spell4_id": 41466,
+     "spell4_base_id": 25662,
+     "client_description": "[SK] e323 - Bosun Octog - Expell Squirg - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      30.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Ink Shield",
+     "spell4_id": 41503,
+     "spell4_base_id": 25699,
+     "client_description": "[SK] e323 - Bosun Octog - Ink Shield - Damage Reduction Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      30.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[DEPRECATE] Squirg Blind",
+     "spell4_id": 41673,
+     "spell4_base_id": 25868,
+     "client_description": "[DEPRECATE] [SK] - Bosun Octog - Squirg Blind - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Squirg Summon",
+     "spell4_id": 41784,
+     "spell4_base_id": 25979,
+     "client_description": "[SK] e323 - Bosun Octog - Squirg Summon - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      30.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Squirg Phase",
+     "spell4_id": 41831,
+     "spell4_base_id": 26026,
+     "client_description": "[SK] e323 - Bosun Octog - Squirg Phase - Bosun Octog - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shred",
+     "spell4_id": 41850,
+     "spell4_base_id": 26045,
+     "client_description": "[SK] e323 - Bosun Octog - Melee Progressive - Tier 1",
+     "cast_ms": 2500,
+     "channel_max_ms": 3000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      10.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 11305,
+       "shape": "circle",
+       "params": [
+        4.0,
+        15.0,
+        70.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        -2.5,
+        7.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 11306,
+       "shape": "circle",
+       "params": [
+        4.0,
+        15.0,
+        70.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        2.5,
+        7.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Razooki Slash",
+     "spell4_id": 41851,
+     "spell4_base_id": 26046,
+     "client_description": "[SK] e323 - Bosun Octog - Razooki Slash - Base n - Bosun Octog - Tier 1",
+     "cast_ms": 1000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      50.0
+     ],
+     "proxies_spell4_ids": [
+      41854
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Razooki Slash",
+     "spell4_id": 41854,
+     "spell4_base_id": 26049,
+     "client_description": "[SK] e323 - Bosun Octog - Razooki - Clawing Frenzy - Proxy n - Tier 1",
+     "cast_ms": 2300,
+     "channel_max_ms": 3166,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      10.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2990,
+       "shape": "cone",
+       "params": [
+        0.0,
+        10.0,
+        90.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2300,
+       "offset_xz": [
+        0.0,
+        -1.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Ink Shield",
+     "spell4_id": 41872,
+     "spell4_base_id": 26067,
+     "client_description": "[SK] e323 - Bosun Octog - Ink Shield - Dance 2 - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 45000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      30.0
+     ],
+     "proxies_spell4_ids": [
+      36613
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[DEPRECATE] Squirgsplosion",
+     "spell4_id": 41889,
+     "spell4_base_id": 26084,
+     "client_description": "[DEPRECATE] [SK] - Bosun Octog - Squirgsplosion - Skullcano - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 3052,
+       "shape": "circle",
+       "params": [
+        6.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Get Scab Stab Target",
+     "spell4_id": 44357,
+     "spell4_base_id": 28503,
+     "client_description": "[SK] e323 - Bosun Octog - Get Scab Stab Target - Boss - Skullcano - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "proxies_spell4_ids": [
+      41443
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Squirgsplosion",
+     "spell4_id": 44380,
+     "spell4_base_id": 28526,
+     "client_description": "[SK] e323 - Bosun Octog - Squirgling Offspring - Squirgsplosion Proxy - Skullcano - Tier 1",
+     "cast_ms": 10000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 3926,
+       "shape": "circle",
+       "params": [
+        10.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Squirgsplosion",
+     "spell4_id": 44387,
+     "spell4_base_id": 28533,
+     "client_description": "[SK] e323 - Bosun Octog - Growing Squirgsplosion - Skullcano - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "proxies_spell4_ids": [
+      44380,
+      44403
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Slow Grow",
+     "spell4_id": 44403,
+     "spell4_base_id": 28548,
+     "client_description": "[SK] e323 - Bosun Octog - Squirgling Offspring - Explosion Slow Grow - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 10000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Scab Stab Proxy",
+     "spell4_id": 44421,
+     "spell4_base_id": 28566,
+     "client_description": "[SK] e323 - Bosun Octog - Scab Stabs Proxy - Boss - Skullcano - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "proxies_spell4_ids": [
+      44357
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Scab Stab Fast Proxy",
+     "spell4_id": 44425,
+     "spell4_base_id": 28568,
+     "client_description": "[SK] e323 - Bosun Octog - Chain Scab Stabs - Boss - Skullcano - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "proxies_spell4_ids": [
+      44357
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Wipe Threat",
+     "spell4_id": 50094,
+     "spell4_base_id": 32876,
+     "client_description": "[SK] e323 - Bosun Octog - Wipe Threat - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[Dungeon Boss] Bosun Octog - Ink - Two Targets",
+     "spell4_id": 52790,
+     "spell4_base_id": 34603,
+     "client_description": "[SK] e323 - Bosun Octog - Ink - Two Targets - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 40000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "proxies_spell4_ids": [
+      36613
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Aerial Bombardment",
+     "spell4_id": 52949,
+     "spell4_base_id": 34726,
+     "client_description": "[SK] e323 - Razooki - Poop-copter - Tier 1",
+     "cast_ms": 4000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      30.0
+     ],
+     "proxies_spell4_ids": [
+      74914
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Proximity Explosion",
+     "spell4_id": 63272,
+     "spell4_base_id": 41411,
+     "client_description": "[SK] e323 - Bosun Octog - Monkey Mine - Explosion - Tier 1",
+     "cast_ms": 500,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      20.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 9448,
+       "shape": "circle",
+       "params": [
+        3.5,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Broken Armor",
+     "spell4_id": 63273,
+     "spell4_base_id": 41412,
+     "client_description": "[SK] e323 - Bosun Octog - Monkey Mine Debuff - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      999.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Hookshot Stun",
+     "spell4_id": 63298,
+     "spell4_base_id": 41418,
+     "client_description": "[SK] e323 - Bosun Octog - Harpoon Stun - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      999.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Monkey Mine Throw",
+     "spell4_id": 63339,
+     "spell4_base_id": 41456,
+     "client_description": "[SK] e323 - Bosun Octog - Razooki Throw Mine - Base - Tier 1",
+     "cast_ms": 10000,
+     "channel_max_ms": 180000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "proxies_spell4_ids": [
+      74586
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Monkey Mine Throw",
+     "spell4_id": 74586,
+     "spell4_base_id": 50928,
+     "client_description": "[SK] e323 - Bosun Octog - Razooki Throw Mine - Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 180000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "summons_creature_ids": [
+      33556
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Hookshot",
+     "spell4_id": 74606,
+     "spell4_base_id": 50948,
+     "client_description": "[SK] e323 - Bosun Octog - Pull Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Aerial Bombardment",
+     "spell4_id": 74913,
+     "spell4_base_id": 51250,
+     "client_description": "[SK] e323 - Razooki - Poop-copter (Proxy Damage) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      30.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 11521,
+       "shape": "circle",
+       "params": [
+        3.0,
+        5.0,
+        90.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Aerial Bombardment",
+     "spell4_id": 74914,
+     "spell4_base_id": 51251,
+     "client_description": "[SK] e323 - Razooki - Poop-copter (Proxy Base) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      30.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 11521,
+       "shape": "circle",
+       "params": [
+        3.0,
+        5.0,
+        90.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      74913
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Moment of Opportunity",
+     "spell4_id": 83306,
+     "spell4_base_id": 58616,
+     "client_description": "[SK] e323 - Bosun Octog - Long MOO - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "$(spell=41872)",
+     "spell4_id": 83307,
+     "spell4_base_id": 58617,
+     "client_description": "[SK] e323 - Bosun Octog - Ink Shield End - DNT - Tier 1",
+     "cast_ms": 4000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    }
+   ],
+   "sources": []
+  },
+  {
+   "id": "gruhar",
+   "name": "Quartermaster Gruh'ar (optional)",
+   "objective_id": 440,
+   "creature_id": {
+    "normal": 24490,
+    "veteran": 24896
+   },
+   "phases": [
+    {
+     "phase": 1,
+     "rotation": [
+      "Kneecap (80251, snare 7 s) then Dead Eye line",
+      "Debilitating Barrage (70217, 14 m cone)",
+      "Roundhouse (63673, 10 m knockback + Subdue)",
+      "veteran Fatal Shot (63677: 3 s cast + 6 s channel; disarm, target dies unless interrupted)"
+     ]
+    }
+   ],
+   "interrupt_armor": {
+    "normal": 3,
+    "source": "reference",
+    "basis": "https://wildstaronline-archive.fandom.com/wiki/Skullcano"
+   },
+   "abilities": [
+    {
+     "name": "Roundhouse",
+     "spell4_id": 63673,
+     "spell4_base_id": 41714,
+     "client_description": "[SK] Miniboss - Quartermaster Gruh - Roundhouse - Tier 1",
+     "cast_ms": 400,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      10.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 9625,
+       "shape": "circle",
+       "params": [
+        10.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Fatal Shot",
+     "spell4_id": 63677,
+     "spell4_base_id": 41718,
+     "client_description": "[SK] Miniboss - Quartermaster Gruh - Fatal Shot - Base - Tier 1",
+     "cast_ms": 3000,
+     "channel_max_ms": 6000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Fatal Shot",
+     "spell4_id": 63682,
+     "spell4_base_id": 41723,
+     "client_description": "[SK] Miniboss - Quartermaster Gruh - Fatal Shot - Target Selection - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 6000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shot",
+     "spell4_id": 70210,
+     "spell4_base_id": 47213,
+     "client_description": "[SK] Miniboss - Gruh - Pistols - Auto-Attack #2 - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      15.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Blast",
+     "spell4_id": 70211,
+     "spell4_base_id": 47214,
+     "client_description": "[SK] Miniboss - Gruh - Pistols - Auto-Attack #1 - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      15.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Debilitating Barrage",
+     "spell4_id": 70217,
+     "spell4_base_id": 47220,
+     "client_description": "[SK] Miniboss - Quartermaster Gruh - Debilitating Barrage - Base - Tier 1",
+     "cast_ms": 4100,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      40.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2987,
+       "shape": "cone",
+       "params": [
+        7.0,
+        14.0,
+        60.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 4300,
+       "offset_xz": [
+        0.0,
+        -10.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      41853
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Kneecap",
+     "spell4_id": 80251,
+     "spell4_base_id": 55797,
+     "client_description": "[SK] Miniboss - Gruh - Kneecap - Tier 1",
+     "cast_ms": 1000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      40.0
+     ],
+     "source": "derived"
+    }
+   ],
+   "sources": []
+  },
+  {
+   "id": "mordechai",
+   "name": "Mordechai Redmoon",
+   "objective_id": 324,
+   "creature_id": {
+    "normal": 24489,
+    "veteran": 24895
+   },
+   "phases": [
+    {
+     "phase": "laser",
+     "trigger": "fight start, then about 3 times, faster each time",
+     "rotation": [
+      "he leaves; Molten Torrent (39391: cross 7 m x 175 m, 4 s cast, 15 s channel) rotates from the Terraformer",
+      "Molten Gold swells (38560/38567, 3.8 m pools, snare/stun)",
+      "centre lava pit is instant death"
+     ]
+    },
+    {
+     "phase": "boss",
+     "rotation": [
+      "Cross Shot (38532/38536: 4 m x 37 m front and back lines)",
+      "Terraformer overcharge: Combustion (39501, 125 m) blinds whoever faces it (Seared Eyes 63397); he is stunned (MoO) if he faces it",
+      "Turret Grenade (39477 -> 39478/39493)",
+      "Big Bang (Pin 39481 -> 39491: 6 m x 65 m line); interrupt",
+      "after the 2nd laser phase: Vicious Barrage (38465: rotating X of cones, 7 s channel); interrupt"
+     ]
+    }
+   ],
+   "interrupt_armor": {
+    "normal": 2,
+    "source": "reference",
+    "basis": "https://wildstaronline-archive.fandom.com/wiki/Skullcano"
+   },
+   "enrage": {
+    "source": "derived",
+    "basis": "Challenge 841: stop him before he activates the Terraformer, 600 s limit (PublicEventObjective 841)"
+   },
+   "notes": "Reference https://wildstaronline-archive.fandom.com/wiki/Skullcano, https://wildstar.fandom.com/wiki/Mordechai_Redmoon_(Skullcano)",
+   "abilities": [
+    {
+     "name": "Cross Shot",
+     "spell4_id": 38458,
+     "spell4_base_id": 22963,
+     "client_description": "[SK] e324 - Mordechai - Auto Attack #1 Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      10.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1714,
+       "shape": "square",
+       "params": [
+        4.0,
+        30.0,
+        37.0,
+        0.0
+       ],
+       "start_ms": 400,
+       "end_ms": 600,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Cross Shot",
+     "spell4_id": 38459,
+     "spell4_base_id": 22964,
+     "client_description": "[SK] e324 - Mordechai - Auto Attack #2 Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      10.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1715,
+       "shape": "square",
+       "params": [
+        4.0,
+        30.0,
+        37.0,
+        0.0
+       ],
+       "start_ms": 400,
+       "end_ms": 600,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 90.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Vicious Barrage",
+     "spell4_id": 38461,
+     "spell4_base_id": 22966,
+     "client_description": "[SK] e324 - Mordechai - Vicious Barrage - Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 1500,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      35.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1716,
+       "shape": "cone",
+       "params": [
+        4.0,
+        40.0,
+        40.0,
+        0.0
+       ],
+       "start_ms": 500,
+       "end_ms": 1500,
+       "offset_xz": [
+        0.0,
+        -4.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1717,
+       "shape": "cone",
+       "params": [
+        5.0,
+        40.0,
+        30.0,
+        0.0
+       ],
+       "start_ms": 500,
+       "end_ms": 1500,
+       "offset_xz": [
+        -4.0,
+        0.0
+       ],
+       "rotation": 90.0
+      },
+      {
+       "telegraph_damage_id": 1718,
+       "shape": "cone",
+       "params": [
+        4.0,
+        40.0,
+        40.0,
+        0.0
+       ],
+       "start_ms": 500,
+       "end_ms": 1500,
+       "offset_xz": [
+        0.0,
+        4.0
+       ],
+       "rotation": 180.0
+      },
+      {
+       "telegraph_damage_id": 1719,
+       "shape": "cone",
+       "params": [
+        4.0,
+        40.0,
+        30.0,
+        0.0
+       ],
+       "start_ms": 500,
+       "end_ms": 1500,
+       "offset_xz": [
+        4.0,
+        0.0
+       ],
+       "rotation": 270.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Vicious Barrage",
+     "spell4_id": 38465,
+     "spell4_base_id": 22970,
+     "client_description": "[SK] e324 - Mordechai - Vicious Barrage - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 7000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      35.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1830,
+       "shape": "cone",
+       "params": [
+        4.0,
+        40.0,
+        40.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        -4.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1831,
+       "shape": "cone",
+       "params": [
+        4.0,
+        40.0,
+        30.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        -4.0,
+        0.0
+       ],
+       "rotation": 90.0
+      },
+      {
+       "telegraph_damage_id": 1832,
+       "shape": "cone",
+       "params": [
+        4.0,
+        40.0,
+        40.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        4.0
+       ],
+       "rotation": 180.0
+      },
+      {
+       "telegraph_damage_id": 1833,
+       "shape": "cone",
+       "params": [
+        4.0,
+        40.0,
+        30.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        4.0,
+        0.0
+       ],
+       "rotation": 270.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      38461
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Cross Shot",
+     "spell4_id": 38532,
+     "spell4_base_id": 23037,
+     "client_description": "[SK] e324 - Mordechai - Auto Attack #1 Base - Tier 1",
+     "cast_ms": 1000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      7.0
+     ],
+     "proxies_spell4_ids": [
+      38458
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Cross Shot",
+     "spell4_id": 38536,
+     "spell4_base_id": 23038,
+     "client_description": "[SK] e324 - Mordechai - Auto Attack #2 Base - Tier 1",
+     "cast_ms": 1000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      7.0
+     ],
+     "proxies_spell4_ids": [
+      38459
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Molten Gold",
+     "spell4_id": 38560,
+     "spell4_base_id": 23059,
+     "client_description": "[SK] e324 - Mordechai - Molten Gold - Missile Proxy - Skullcano - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1802,
+       "shape": "circle",
+       "params": [
+        3.8,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      38567
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Molten Gold",
+     "spell4_id": 38567,
+     "spell4_base_id": 23066,
+     "client_description": "[SK] e324 - Mordechai - Molten Gold - Field Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 20000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1804,
+       "shape": "circle",
+       "params": [
+        3.8,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      42228
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Self-Destruct",
+     "spell4_id": 38579,
+     "spell4_base_id": 23072,
+     "client_description": "[SK] e324 - Mordechai - Self Destruct - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Molten Gold",
+     "spell4_id": 38725,
+     "spell4_base_id": 23110,
+     "client_description": "[SK] e324 - Mordechai - Telegraph - Base - Skullcano - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "proxies_spell4_ids": [
+      38560
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Molten Torrent",
+     "spell4_id": 39391,
+     "spell4_base_id": 23724,
+     "client_description": "[SK] e324 - Mordechai - Terraformer - Molten Torrent - Base - Tier 1",
+     "cast_ms": 4000,
+     "channel_max_ms": 15000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1722,
+       "shape": "cross",
+       "params": [
+        7.0,
+        30.0,
+        175.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      39394
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Molten Torrent",
+     "spell4_id": 39394,
+     "spell4_base_id": 23727,
+     "client_description": "[SK] e324 - Mordechai - Terraformer - Molten Torrent - Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 15000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      150.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Disperse Grenades",
+     "spell4_id": 39477,
+     "spell4_base_id": 23809,
+     "client_description": "[SK] e324 - Mordechai - Disperse Grenades - Base - Skullcano - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 1501,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      15.0
+     ],
+     "proxies_spell4_ids": [
+      39478
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Turret Grenade",
+     "spell4_id": 39478,
+     "spell4_base_id": 23810,
+     "client_description": "[SK] e324 - Mordechai - Turret Grenade- Disperse Proxy - Skullcano - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 1501,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1773,
+       "shape": "circle",
+       "params": [
+        3.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      39493
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Pin",
+     "spell4_id": 39481,
+     "spell4_base_id": 23813,
+     "client_description": "[SK] e324 - Mordechai - Pin - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "proxies_spell4_ids": [
+      39491
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Big Bang",
+     "spell4_id": 39491,
+     "spell4_base_id": 23823,
+     "client_description": "[SK] e324 - Mordechai - Big Bang - Pin Proxy - Tier 1",
+     "cast_ms": 3000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      20.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2224,
+       "shape": "square",
+       "params": [
+        6.0,
+        10.0,
+        65.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Turret Grenade",
+     "spell4_id": 39492,
+     "spell4_base_id": 23824,
+     "client_description": "[SK] e324 - Mordechai - Turret Grenade- Auto Attack - Base - Skullcano - Tier 1",
+     "cast_ms": 1000,
+     "channel_max_ms": 1501,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1773,
+       "shape": "circle",
+       "params": [
+        3.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      39493
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Turret Grenade",
+     "spell4_id": 39493,
+     "spell4_base_id": 23825,
+     "client_description": "[SK] e324 - Mordechai - Turret Grenade- Damage/Summon Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 1501,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1773,
+       "shape": "circle",
+       "params": [
+        3.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Combustion",
+     "spell4_id": 39501,
+     "spell4_base_id": 23833,
+     "client_description": "[SK] e324 - Mordechai - Terraformer - Combustion - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2230,
+       "shape": "circle",
+       "params": [
+        125.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      63397
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Evasive Maneuver",
+     "spell4_id": 39531,
+     "spell4_base_id": 23863,
+     "client_description": "[SK] e324 - Mordechai - Evasive Maneuver - Jump to Player - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "proxies_spell4_ids": [
+      52881
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Blast",
+     "spell4_id": 39564,
+     "spell4_base_id": 23895,
+     "client_description": "[SK] e324 - Mordechai - Turret - Auto-Attack - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      20.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Camera Shake",
+     "spell4_id": 39570,
+     "spell4_base_id": 23901,
+     "client_description": "[SK] e324 - Mordechai - Camera Shake - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 15000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Molten Gold",
+     "spell4_id": 42228,
+     "spell4_base_id": 26420,
+     "client_description": "[SK] e324 - Mordechai - Molten Gold - Stun Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Evasive Maneuver - Check for players",
+     "spell4_id": 52824,
+     "spell4_base_id": 34628,
+     "client_description": "[SK] e324 - Mordechai - Evasive Maneuver - Check for players - Tier 1",
+     "cast_ms": 500,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Evasive Maneuver - Signal Self",
+     "spell4_id": 52826,
+     "spell4_base_id": 34630,
+     "client_description": "[SK] e324 - Mordechai - Evasive Maneuver - Signal Self - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Evasive Maneuver",
+     "spell4_id": 52855,
+     "spell4_base_id": 34655,
+     "client_description": "[SK] e324 - Mordechai - Evasive Maneuver - Jump Up to Location - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "proxies_spell4_ids": [
+      52954
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Evasive Maneuver",
+     "spell4_id": 52881,
+     "spell4_base_id": 34681,
+     "client_description": "[SK] e324 - Mordechai - Evasive Maneuver - Targeted AOE - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "proxies_spell4_ids": [
+      52954
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Evasive Maneuver",
+     "spell4_id": 52954,
+     "spell4_base_id": 34731,
+     "client_description": "[SK] e324 - Mordechai - Evasive Maneuver - Proxy Jump to Location - No Check - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Evasive Maneuver",
+     "spell4_id": 52955,
+     "spell4_base_id": 34732,
+     "client_description": "[SK] e324 - Mordechai - Evasive Maneuver - Jump Down to Location - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "proxies_spell4_ids": [
+      52954
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Plasma Ball",
+     "spell4_id": 63357,
+     "spell4_base_id": 41467,
+     "client_description": "[SK] e324 - Mordechai - Plasma Ball - Base - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 9499,
+       "shape": "circle",
+       "params": [
+        3.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        4.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "summons_creature_ids": [
+      56890
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Plasma Ball",
+     "spell4_id": 63358,
+     "spell4_base_id": 41468,
+     "client_description": "[SK] e324 - Mordechai - Plasma Ball - Aura - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 9500,
+       "shape": "circle",
+       "params": [
+        3.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Plasma Ball",
+     "spell4_id": 63359,
+     "spell4_base_id": 41469,
+     "client_description": "[SK] e324 - Mordechai - Plasma Ball - AE Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 9500,
+       "shape": "circle",
+       "params": [
+        3.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Molten Slag",
+     "spell4_id": 63367,
+     "spell4_base_id": 41475,
+     "client_description": "[SK] e324 - Mordechai - Terraformer - Molten Torrent - Slag Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 15000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      150.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Seared Eyes",
+     "spell4_id": 63397,
+     "spell4_base_id": 41492,
+     "client_description": "[SK] e324 - Mordechai - Seared Eyes - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    }
+   ],
+   "sources": []
+  }
+ ],
+ "sources": [
+  "https://wildstaronline-archive.fandom.com/wiki/Skullcano",
+  "https://web.archive.org/web/20160409050007/http://www.jabbithole.com/public-events/no-merrier-place-than-hell-148",
+  "https://wildstar.fandom.com/wiki/Skullcano",
+  "https://wildstar.fandom.com/wiki/Stew-Shaman_Tugga",
+  "https://wildstar.fandom.com/wiki/Thunderfoot",
+  "https://wildstar.fandom.com/wiki/Bosun_Octog",
+  "https://wildstar.fandom.com/wiki/Mordechai_Redmoon_(Skullcano)",
+  "https://wildstar.fandom.com/wiki/List_of_Skullcano_achievements"
+ ]
+}

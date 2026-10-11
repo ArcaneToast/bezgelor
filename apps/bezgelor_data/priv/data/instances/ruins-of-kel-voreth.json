@@ -1,0 +1,5730 @@
+{
+ "schema": "bezgelor.instance.v1",
+ "generated_by": "docs/dungeons research pass 2026-10-10 (not wired into code)",
+ "slug": "ruins-of-kel-voreth",
+ "name": "Ruins of Kel Voreth",
+ "kind": "dungeon",
+ "level": {
+  "normal_creature_level": 25,
+  "queue_min": 25,
+  "portal_level_range": [
+   22,
+   25
+  ],
+  "veteran_creature_level": 50,
+  "prime_queue_level": 50
+ },
+ "difficulties": {
+  "normal": {
+   "creature_tier": 1,
+   "matching_game_map_id": 11
+  },
+  "veteran": {
+   "creature_tier": 5
+  },
+  "prime": {
+   "matching_game_map_ids": [
+    16,
+    113
+   ],
+   "note": "no Prime creature rows; veteran rows scaled by World.primeLevelMax=15 (derived, World 1336)"
+  }
+ },
+ "expected_completion_minutes": 35,
+ "timer_bonus_minutes": 40,
+ "world_id": 1336,
+ "world_asset": "Map/OsunDungeon",
+ "zone_ids": [
+  1329,
+  1660,
+  1661,
+  1662,
+  2429,
+  4789,
+  4790
+ ],
+ "public_event_ids": [
+  161
+ ],
+ "matching_game_map_ids": [
+  11,
+  16,
+  113
+ ],
+ "coordinate_note": "position = [x, y, z] with y up (WorldLocation2 position0..2); yaw in degrees about +y from the WorldLocation2 facing quaternion",
+ "labels": {
+  "derived": "from client tables (table and row cited in basis)",
+  "reference": "from a public guide or video (URL in basis)",
+  "guess": "extrapolated (reasoning in basis)"
+ },
+ "entrances": [
+  {
+   "label": "instance start",
+   "position": [
+    116.54,
+    -873.84,
+    64.87
+   ],
+   "yaw": 181.7,
+   "world_location_id": 40297,
+   "source": "guess",
+   "basis": "WorldLocation2 40297 (yaw 182, i.e. facing into the dungeon) sits next to the quest receiver anchor 45073 and the public event anchor 18557 at the south end; players drop into the Blood Pit from here (reference: \"players drop in, so there is no retreat\", https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth)."
+  }
+ ],
+ "objectives": [
+  {
+   "event_id": 161,
+   "objective_id": 444,
+   "type": 0,
+   "count": 1,
+   "target_group_id": 3841,
+   "creature_ids": [
+    32534,
+    32535
+   ],
+   "world_location_id": 25145,
+   "medal_points": 500,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    195.41,
+    -899.36,
+    225.65
+   ]
+  },
+  {
+   "event_id": 161,
+   "objective_id": 445,
+   "type": 0,
+   "count": 3,
+   "target_group_id": 3972,
+   "creature_ids": [],
+   "world_location_id": 25145,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    195.41,
+    -899.36,
+    225.65
+   ]
+  },
+  {
+   "event_id": 161,
+   "objective_id": 446,
+   "type": 0,
+   "count": 1,
+   "target_group_id": 3842,
+   "creature_ids": [
+    32536,
+    32539
+   ],
+   "world_location_id": 25324,
+   "medal_points": 500,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    596.36,
+    -882.84,
+    976.53
+   ]
+  },
+  {
+   "event_id": 161,
+   "objective_id": 447,
+   "type": 0,
+   "count": 5,
+   "target_group_id": 3909,
+   "creature_ids": [
+    32555,
+    32556,
+    32618,
+    32619
+   ],
+   "world_location_id": 25603,
+   "medal_points": 375,
+   "category": 1,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    192.52,
+    -799.46,
+    776.23
+   ]
+  },
+  {
+   "event_id": 161,
+   "objective_id": 448,
+   "type": 0,
+   "count": 11,
+   "target_group_id": 4973,
+   "creature_ids": [
+    32547,
+    32549,
+    37110,
+    37111,
+    37113,
+    37114
+   ],
+   "world_location_id": 25607,
+   "medal_points": 375,
+   "category": 1,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    612.27,
+    -862.46,
+    684.5
+   ]
+  },
+  {
+   "event_id": 161,
+   "objective_id": 449,
+   "type": 9,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": 25325,
+   "medal_points": 500,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -24.77,
+    -736.46,
+    990.32
+   ]
+  },
+  {
+   "event_id": 161,
+   "objective_id": 450,
+   "type": 0,
+   "count": 18,
+   "target_group_id": 3905,
+   "creature_ids": [
+    32621,
+    32623,
+    32626,
+    32628,
+    32714,
+    32622,
+    32624,
+    32627,
+    32629,
+    32715
+   ],
+   "world_location_id": 25607,
+   "medal_points": 375,
+   "category": 1,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    612.27,
+    -862.46,
+    684.5
+   ]
+  },
+  {
+   "event_id": 161,
+   "objective_id": 451,
+   "type": 4,
+   "count": 10,
+   "target_group_id": 3916,
+   "creature_ids": [
+    33334
+   ],
+   "world_location_id": 25603,
+   "medal_points": 375,
+   "category": 1,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    192.52,
+    -799.46,
+    776.23
+   ]
+  },
+  {
+   "event_id": 161,
+   "objective_id": 453,
+   "type": 0,
+   "count": 1,
+   "target_group_id": 3850,
+   "creature_ids": [
+    33049,
+    33050
+   ],
+   "world_location_id": 25403,
+   "medal_points": 500,
+   "category": 1,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    718.45,
+    -858.71,
+    719.6
+   ]
+  },
+  {
+   "event_id": 161,
+   "objective_id": 456,
+   "type": 4,
+   "count": 6,
+   "target_group_id": 4422,
+   "creature_ids": [
+    33155
+   ],
+   "world_location_id": 25607,
+   "medal_points": 375,
+   "category": 1,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    612.27,
+    -862.46,
+    684.5
+   ]
+  },
+  {
+   "event_id": 161,
+   "objective_id": 457,
+   "type": 4,
+   "count": 1,
+   "target_group_id": 3908,
+   "creature_ids": [
+    33305
+   ],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 2,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 161,
+   "objective_id": 459,
+   "type": 4,
+   "count": 5,
+   "target_group_id": 4022,
+   "creature_ids": [
+    33768
+   ],
+   "world_location_id": 25607,
+   "medal_points": 0,
+   "category": 1,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    612.27,
+    -862.46,
+    684.5
+   ]
+  },
+  {
+   "event_id": 161,
+   "objective_id": 461,
+   "type": 4,
+   "count": 6,
+   "target_group_id": 3903,
+   "creature_ids": [
+    33302
+   ],
+   "world_location_id": 25603,
+   "medal_points": 375,
+   "category": 1,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    192.52,
+    -799.46,
+    776.23
+   ]
+  },
+  {
+   "event_id": 161,
+   "objective_id": 845,
+   "type": 5,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 161,
+   "objective_id": 846,
+   "type": 0,
+   "count": 15,
+   "target_group_id": 3972,
+   "creature_ids": [],
+   "world_location_id": 25325,
+   "medal_points": 400,
+   "category": 3,
+   "fail_ms": 600000,
+   "source": "derived",
+   "position": [
+    -24.77,
+    -736.46,
+    990.32
+   ]
+  },
+  {
+   "event_id": 161,
+   "objective_id": 847,
+   "type": 5,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": 25324,
+   "medal_points": 400,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    596.36,
+    -882.84,
+    976.53
+   ]
+  },
+  {
+   "event_id": 161,
+   "objective_id": 869,
+   "type": 4,
+   "count": 4,
+   "target_group_id": 4028,
+   "creature_ids": [
+    33764
+   ],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 1,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 161,
+   "objective_id": 975,
+   "type": 5,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 400,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 161,
+   "objective_id": 976,
+   "type": 5,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 400,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 161,
+   "objective_id": 977,
+   "type": 5,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 400,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 161,
+   "objective_id": 1695,
+   "type": 17,
+   "count": null,
+   "target_group_id": 6534,
+   "creature_ids": [],
+   "world_location_id": 25145,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    195.41,
+    -899.36,
+    225.65
+   ]
+  },
+  {
+   "event_id": 161,
+   "objective_id": 3202,
+   "type": 25,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 2500,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 161,
+   "objective_id": 5178,
+   "type": 5,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 161,
+   "objective_id": 5344,
+   "type": 5,
+   "count": 18,
+   "target_group_id": 14476,
+   "creature_ids": [
+    75736
+   ],
+   "world_location_id": null,
+   "medal_points": 2000,
+   "category": 1,
+   "fail_ms": null,
+   "source": "derived"
+  }
+ ],
+ "anchors": [
+  {
+   "world_location_id": 18557,
+   "position": [
+    61.21,
+    -854.33,
+    84.63
+   ],
+   "yaw": 225.0,
+   "radius": 1.0,
+   "zone_id": 1662,
+   "referenced_by": "PublicEvent161.worldLocation2Id'Forging an Armageddon'",
+   "use": "PublicEvent 161 anchor",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 25145,
+   "position": [
+    195.41,
+    -899.36,
+    225.65
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1662,
+   "referenced_by": "PublicEventObjective444.worldLocation2Id'Defeat Grond the Corpsemaker';PublicEventObjective445.worldLocation2Id'You must fight your way through the Blood Pit before you can';PublicEventObjective1695.worldLocation2Id''",
+   "use": "objective 444/445 Grond and the Blood Pit",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 25150,
+   "position": [
+    121.97,
+    -899.21,
+    302.89
+   ],
+   "yaw": -48.3,
+   "radius": 1.0,
+   "zone_id": 2429,
+   "referenced_by": null,
+   "use": "Blood Pit exit (guess: To Act 2 Gate 32779)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 25324,
+   "position": [
+    596.36,
+    -882.84,
+    976.53
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4789,
+   "referenced_by": "PublicEventObjective446.worldLocation2Id'Defeat Slavemaster Drokk';PublicEventObjective847.worldLocation2Id'Defeat Slavemaster Drokk without anyone being hit by the exo'",
+   "use": "objective 446/847 Slavemaster Drokk",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 25325,
+   "position": [
+    -24.77,
+    -736.46,
+    990.32
+   ],
+   "yaw": -56.3,
+   "radius": 1.0,
+   "zone_id": 4790,
+   "referenced_by": "PublicEventObjective449.worldLocation2Id'Defeat Forgemaster Trogun ';PublicEventObjective846.worldLocation2Id'Kill as many Voreth Osun as you can before time expires'",
+   "use": "objective 449/846 Forgemaster Trogun",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 25403,
+   "position": [
+    718.45,
+    -858.71,
+    719.6
+   ],
+   "yaw": 0.0,
+   "radius": 38.8,
+   "zone_id": 1660,
+   "referenced_by": "PublicEventObjective453.worldLocation2Id'Find and defeat Darkwitch Gurka'",
+   "use": "objective 453 Darkwitch Gurka (r39)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 25460,
+   "position": [
+    336.97,
+    -775.14,
+    712.16
+   ],
+   "yaw": -8.1,
+   "radius": 160.0,
+   "zone_id": 1661,
+   "referenced_by": "PublicEventObjective454.worldLocation2Id'Find the Darkwitch Gurka's spoils of war'",
+   "use": "objective 454 Gurka's spoils (r160)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 25603,
+   "position": [
+    192.52,
+    -799.46,
+    776.23
+   ],
+   "yaw": 0.0,
+   "radius": 160.0,
+   "zone_id": 1661,
+   "referenced_by": "PublicEventObjective447.worldLocation2Id'Kill powerful Battlesworn and Darkwitch Osun';PublicEventObjective451.worldLocation2Id'Burn Kel Voreth War Supplies ';PublicEventObjective461.worldLocation2Id'Destroy the forges of Kel Voreth'",
+   "use": "objectives 447/451/461 Exanite Forges (r160)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 25604,
+   "position": [
+    401.9,
+    -814.01,
+    609.15
+   ],
+   "yaw": 111.8,
+   "radius": 1.0,
+   "zone_id": 1661,
+   "referenced_by": null,
+   "use": "ruins/forge junction, unknown",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 25607,
+   "position": [
+    612.27,
+    -862.46,
+    684.5
+   ],
+   "yaw": 0.0,
+   "radius": 160.0,
+   "zone_id": 1660,
+   "referenced_by": "PublicEventObjective448.worldLocation2Id'Kill Osun Mechano Slavers and the Eldan constructs they cont';PublicEventObjective450.worldLocation2Id'Put the Kel Voreth Slaves out of their misery';PublicEventObjective456.worldLocation2Id'Access the hidden Eldan Data Storage devices';PublicEventObjective459.worldLocation2Id'Disable the activated Exo-Lab defenses'",
+   "use": "objectives 448/450/456/459 Eldan ruins (r160)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 25940,
+   "position": [
+    189.01,
+    -814.96,
+    695.05
+   ],
+   "yaw": 132.6,
+   "radius": 1.0,
+   "zone_id": 1661,
+   "referenced_by": null,
+   "use": "forge zone, unknown",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 27821,
+   "position": [
+    596.1,
+    -882.84,
+    982.87
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4789,
+   "referenced_by": null,
+   "use": "Drokk room grid (guess: Bombshell/Destructo Construct and Homing Barrage points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 27869,
+   "position": [
+    598.98,
+    -882.3,
+    1006.43
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1660,
+   "referenced_by": null,
+   "use": "Drokk room grid (guess: Bombshell/Destructo Construct and Homing Barrage points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 27892,
+   "position": [
+    592.35,
+    -882.84,
+    984.72
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4789,
+   "referenced_by": null,
+   "use": "Drokk room grid (guess: Bombshell/Destructo Construct and Homing Barrage points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 27893,
+   "position": [
+    600.12,
+    -882.84,
+    984.51
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4789,
+   "referenced_by": null,
+   "use": "Drokk room grid (guess: Bombshell/Destructo Construct and Homing Barrage points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 27902,
+   "position": [
+    614.94,
+    -882.84,
+    917.15
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4789,
+   "referenced_by": null,
+   "use": "Drokk room grid (guess: Bombshell/Destructo Construct and Homing Barrage points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 27903,
+   "position": [
+    627.6,
+    -882.84,
+    927.1
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4789,
+   "referenced_by": null,
+   "use": "Drokk room grid (guess: Bombshell/Destructo Construct and Homing Barrage points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 27904,
+   "position": [
+    597.57,
+    -882.84,
+    911.0
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4789,
+   "referenced_by": null,
+   "use": "Drokk room grid (guess: Bombshell/Destructo Construct and Homing Barrage points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 27905,
+   "position": [
+    567.04,
+    -882.84,
+    922.34
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4789,
+   "referenced_by": null,
+   "use": "Drokk room grid (guess: Bombshell/Destructo Construct and Homing Barrage points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 27906,
+   "position": [
+    582.73,
+    -882.84,
+    913.14
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4789,
+   "referenced_by": null,
+   "use": "Drokk room grid (guess: Bombshell/Destructo Construct and Homing Barrage points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 27911,
+   "position": [
+    621.0,
+    -881.73,
+    969.29
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4789,
+   "referenced_by": null,
+   "use": "Drokk room grid (guess: Bombshell/Destructo Construct and Homing Barrage points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 27912,
+   "position": [
+    595.88,
+    -882.84,
+    972.3
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4789,
+   "referenced_by": null,
+   "use": "Drokk room grid (guess: Bombshell/Destructo Construct and Homing Barrage points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 27913,
+   "position": [
+    573.17,
+    -881.98,
+    973.7
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4789,
+   "referenced_by": null,
+   "use": "Drokk room grid (guess: Bombshell/Destructo Construct and Homing Barrage points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 27914,
+   "position": [
+    651.03,
+    -882.8,
+    954.68
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4789,
+   "referenced_by": null,
+   "use": "Drokk room grid (guess: Bombshell/Destructo Construct and Homing Barrage points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 27915,
+   "position": [
+    628.78,
+    -882.84,
+    943.93
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4789,
+   "referenced_by": null,
+   "use": "Drokk room grid (guess: Bombshell/Destructo Construct and Homing Barrage points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 27916,
+   "position": [
+    601.56,
+    -882.84,
+    943.45
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4789,
+   "referenced_by": null,
+   "use": "Drokk room grid (guess: Bombshell/Destructo Construct and Homing Barrage points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 27917,
+   "position": [
+    578.42,
+    -882.84,
+    946.05
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4789,
+   "referenced_by": null,
+   "use": "Drokk room grid (guess: Bombshell/Destructo Construct and Homing Barrage points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 27918,
+   "position": [
+    553.27,
+    -880.6,
+    951.06
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4789,
+   "referenced_by": null,
+   "use": "Drokk room grid (guess: Bombshell/Destructo Construct and Homing Barrage points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 27919,
+   "position": [
+    657.41,
+    -882.84,
+    930.15
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4789,
+   "referenced_by": null,
+   "use": "Drokk room grid (guess: Bombshell/Destructo Construct and Homing Barrage points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 27920,
+   "position": [
+    637.04,
+    -882.84,
+    918.27
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4789,
+   "referenced_by": null,
+   "use": "Drokk room grid (guess: Bombshell/Destructo Construct and Homing Barrage points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 27945,
+   "position": [
+    595.02,
+    -882.16,
+    955.54
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4789,
+   "referenced_by": null,
+   "use": "Drokk room grid (guess: Bombshell/Destructo Construct and Homing Barrage points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 27954,
+   "position": [
+    612.21,
+    -882.84,
+    917.71
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4789,
+   "referenced_by": null,
+   "use": "Drokk room grid (guess: Bombshell/Destructo Construct and Homing Barrage points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 27955,
+   "position": [
+    586.28,
+    -882.84,
+    917.32
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4789,
+   "referenced_by": null,
+   "use": "Drokk room grid (guess: Bombshell/Destructo Construct and Homing Barrage points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 27956,
+   "position": [
+    563.97,
+    -882.84,
+    921.99
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4789,
+   "referenced_by": null,
+   "use": "Drokk room grid (guess: Bombshell/Destructo Construct and Homing Barrage points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 27957,
+   "position": [
+    538.42,
+    -882.3,
+    932.08
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4789,
+   "referenced_by": null,
+   "use": "Drokk room grid (guess: Bombshell/Destructo Construct and Homing Barrage points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 27958,
+   "position": [
+    648.29,
+    -882.47,
+    901.26
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4789,
+   "referenced_by": null,
+   "use": "Drokk room grid (guess: Bombshell/Destructo Construct and Homing Barrage points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 27959,
+   "position": [
+    620.15,
+    -882.82,
+    891.27
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4789,
+   "referenced_by": null,
+   "use": "Drokk room grid (guess: Bombshell/Destructo Construct and Homing Barrage points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 27960,
+   "position": [
+    571.45,
+    -882.15,
+    891.56
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4789,
+   "referenced_by": null,
+   "use": "Drokk room grid (guess: Bombshell/Destructo Construct and Homing Barrage points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 27961,
+   "position": [
+    544.29,
+    -876.91,
+    906.47
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4789,
+   "referenced_by": null,
+   "use": "Drokk room grid (guess: Bombshell/Destructo Construct and Homing Barrage points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 27962,
+   "position": [
+    595.83,
+    -882.84,
+    893.43
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4789,
+   "referenced_by": null,
+   "use": "Drokk room grid (guess: Bombshell/Destructo Construct and Homing Barrage points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28078,
+   "position": [
+    474.99,
+    -832.96,
+    383.48
+   ],
+   "yaw": -89.5,
+   "radius": 1.0,
+   "zone_id": 1660,
+   "referenced_by": null,
+   "use": "Eldan ruins entrance (guess)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40297,
+   "position": [
+    116.54,
+    -873.84,
+    64.87
+   ],
+   "yaw": 181.7,
+   "radius": 1.0,
+   "zone_id": 1662,
+   "referenced_by": null,
+   "use": "instance start (guess)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40370,
+   "position": [
+    582.63,
+    -882.84,
+    971.59
+   ],
+   "yaw": 209.6,
+   "radius": 1.0,
+   "zone_id": 4789,
+   "referenced_by": null,
+   "use": "Drokk room, unknown",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40680,
+   "position": [
+    335.66,
+    -834.39,
+    361.14
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1662,
+   "referenced_by": null,
+   "use": "path to the Eldan ruins, unknown",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40751,
+   "position": [
+    253.43,
+    -896.78,
+    279.83
+   ],
+   "yaw": 219.3,
+   "radius": 1.0,
+   "zone_id": 1662,
+   "referenced_by": null,
+   "use": "Blood Pit, unknown",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40804,
+   "position": [
+    -14.67,
+    -740.28,
+    989.75
+   ],
+   "yaw": 225.8,
+   "radius": 1.0,
+   "zone_id": 4790,
+   "referenced_by": null,
+   "use": "Trogun forge grid (guess: Sphere of Primal Fire, fireball and lava points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40806,
+   "position": [
+    4.75,
+    -741.46,
+    990.6
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4790,
+   "referenced_by": null,
+   "use": "Trogun forge grid (guess: Sphere of Primal Fire, fireball and lava points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40807,
+   "position": [
+    -13.21,
+    -741.46,
+    972.15
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4790,
+   "referenced_by": null,
+   "use": "Trogun forge grid (guess: Sphere of Primal Fire, fireball and lava points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40808,
+   "position": [
+    49.01,
+    -741.46,
+    973.61
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4790,
+   "referenced_by": null,
+   "use": "Trogun forge grid (guess: Sphere of Primal Fire, fireball and lava points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40809,
+   "position": [
+    -1.53,
+    -741.46,
+    921.5
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4790,
+   "referenced_by": null,
+   "use": "Trogun forge grid (guess: Sphere of Primal Fire, fireball and lava points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40823,
+   "position": [
+    32.25,
+    -741.46,
+    1004.15
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4790,
+   "referenced_by": null,
+   "use": "Trogun forge grid (guess: Sphere of Primal Fire, fireball and lava points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40824,
+   "position": [
+    28.02,
+    -741.46,
+    981.65
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4790,
+   "referenced_by": null,
+   "use": "Trogun forge grid (guess: Sphere of Primal Fire, fireball and lava points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40825,
+   "position": [
+    -6.45,
+    -741.46,
+    946.41
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4790,
+   "referenced_by": null,
+   "use": "Trogun forge grid (guess: Sphere of Primal Fire, fireball and lava points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40826,
+   "position": [
+    -28.49,
+    -741.46,
+    943.23
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4790,
+   "referenced_by": null,
+   "use": "Trogun forge grid (guess: Sphere of Primal Fire, fireball and lava points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40908,
+   "position": [
+    -28.48,
+    -737.8,
+    977.34
+   ],
+   "yaw": -8.7,
+   "radius": 1.0,
+   "zone_id": 4790,
+   "referenced_by": null,
+   "use": "Trogun forge grid (guess: Sphere of Primal Fire, fireball and lava points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40909,
+   "position": [
+    -0.35,
+    -737.83,
+    1006.0
+   ],
+   "yaw": -83.7,
+   "radius": 1.0,
+   "zone_id": 4790,
+   "referenced_by": null,
+   "use": "Trogun forge grid (guess: Sphere of Primal Fire, fireball and lava points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40910,
+   "position": [
+    17.23,
+    -741.46,
+    956.6
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4790,
+   "referenced_by": null,
+   "use": "Trogun forge grid (guess: Sphere of Primal Fire, fireball and lava points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40911,
+   "position": [
+    33.28,
+    -741.46,
+    940.2
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4790,
+   "referenced_by": null,
+   "use": "Trogun forge grid (guess: Sphere of Primal Fire, fireball and lava points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40912,
+   "position": [
+    -19.85,
+    -743.84,
+    892.29
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4790,
+   "referenced_by": null,
+   "use": "Trogun forge grid (guess: Sphere of Primal Fire, fireball and lava points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40913,
+   "position": [
+    86.27,
+    -743.34,
+    994.24
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4790,
+   "referenced_by": null,
+   "use": "Trogun forge grid (guess: Sphere of Primal Fire, fireball and lava points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40925,
+   "position": [
+    -38.64,
+    -737.08,
+    1001.64
+   ],
+   "yaw": -42.4,
+   "radius": 1.0,
+   "zone_id": 4790,
+   "referenced_by": null,
+   "use": "Trogun forge grid (guess: Sphere of Primal Fire, fireball and lava points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40928,
+   "position": [
+    8.08,
+    -739.74,
+    1021.37
+   ],
+   "yaw": -45.1,
+   "radius": 1.0,
+   "zone_id": 4790,
+   "referenced_by": null,
+   "use": "Trogun forge grid (guess: Sphere of Primal Fire, fireball and lava points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40929,
+   "position": [
+    4.81,
+    -741.46,
+    1024.2
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4790,
+   "referenced_by": null,
+   "use": "Trogun forge grid (guess: Sphere of Primal Fire, fireball and lava points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40930,
+   "position": [
+    57.63,
+    -738.79,
+    1007.81
+   ],
+   "yaw": 15.7,
+   "radius": 1.0,
+   "zone_id": 4790,
+   "referenced_by": null,
+   "use": "Trogun forge grid (guess: Sphere of Primal Fire, fireball and lava points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40931,
+   "position": [
+    59.82,
+    -741.46,
+    980.4
+   ],
+   "yaw": 31.5,
+   "radius": 1.0,
+   "zone_id": 4790,
+   "referenced_by": null,
+   "use": "Trogun forge grid (guess: Sphere of Primal Fire, fireball and lava points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40932,
+   "position": [
+    -46.69,
+    -740.66,
+    967.43
+   ],
+   "yaw": -44.5,
+   "radius": 1.0,
+   "zone_id": 4790,
+   "referenced_by": null,
+   "use": "Trogun forge grid (guess: Sphere of Primal Fire, fireball and lava points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40933,
+   "position": [
+    -51.76,
+    -741.46,
+    970.27
+   ],
+   "yaw": -40.4,
+   "radius": 1.0,
+   "zone_id": 4790,
+   "referenced_by": null,
+   "use": "Trogun forge grid (guess: Sphere of Primal Fire, fireball and lava points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40934,
+   "position": [
+    -36.78,
+    -738.91,
+    916.33
+   ],
+   "yaw": -99.8,
+   "radius": 1.0,
+   "zone_id": 4790,
+   "referenced_by": null,
+   "use": "Trogun forge grid (guess: Sphere of Primal Fire, fireball and lava points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40935,
+   "position": [
+    -4.47,
+    -741.46,
+    912.46
+   ],
+   "yaw": 189.2,
+   "radius": 1.0,
+   "zone_id": 4790,
+   "referenced_by": null,
+   "use": "Trogun forge grid (guess: Sphere of Primal Fire, fireball and lava points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 40936,
+   "position": [
+    -25.27,
+    -736.2,
+    1001.05
+   ],
+   "yaw": -41.0,
+   "radius": 1.0,
+   "zone_id": 4790,
+   "referenced_by": null,
+   "use": "Trogun forge grid (guess: Sphere of Primal Fire, fireball and lava points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 41131,
+   "position": [
+    -17.87,
+    -736.94,
+    998.94
+   ],
+   "yaw": 103.7,
+   "radius": 1.0,
+   "zone_id": 4790,
+   "referenced_by": null,
+   "use": "Trogun forge grid (guess: Sphere of Primal Fire, fireball and lava points)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 45073,
+   "position": [
+    112.02,
+    -873.84,
+    58.15
+   ],
+   "yaw": 0.0,
+   "radius": 5.0,
+   "zone_id": 1662,
+   "referenced_by": "Quest29446.WorldLocation2IdReceiver'[Dungeon] Into the Flames'",
+   "use": "Quest2 9446 receiver",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 46283,
+   "position": [
+    807.41,
+    -860.84,
+    426.0
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 1660,
+   "referenced_by": "QuestObjective18148.worldLocationsIdIndicator00''",
+   "use": "QuestObjective 18148 indicator",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 48144,
+   "position": [
+    128.09,
+    -880.95,
+    152.2
+   ],
+   "yaw": 45.8,
+   "radius": 1.0,
+   "zone_id": 1662,
+   "referenced_by": null,
+   "use": "Blood Pit edge, unknown",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 48145,
+   "position": [
+    615.94,
+    -881.04,
+    976.97
+   ],
+   "yaw": -3.1,
+   "radius": 1.0,
+   "zone_id": 4789,
+   "referenced_by": null,
+   "use": "Drokk room, unknown",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 48146,
+   "position": [
+    -33.6,
+    -732.9,
+    1009.73
+   ],
+   "yaw": 137.2,
+   "radius": 1.0,
+   "zone_id": 4790,
+   "referenced_by": null,
+   "use": "Trogun forge (guess)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 50122,
+   "position": [
+    483.71,
+    -872.74,
+    930.41
+   ],
+   "yaw": -17.5,
+   "radius": 1.0,
+   "zone_id": 1660,
+   "referenced_by": null,
+   "use": "Drokk room approach, unknown",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 50123,
+   "position": [
+    112.39,
+    -757.34,
+    872.2
+   ],
+   "yaw": 135.7,
+   "radius": 1.0,
+   "zone_id": 4790,
+   "referenced_by": null,
+   "use": "forge approach (guess)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 51102,
+   "position": [
+    -10.78,
+    -737.08,
+    1006.89
+   ],
+   "yaw": -14.2,
+   "radius": 1.0,
+   "zone_id": 4790,
+   "referenced_by": null,
+   "use": "Trogun forge, unknown",
+   "source": "derived"
+  }
+ ],
+ "doors": [
+  {
+   "creature_id": 32777,
+   "name": "e444 - Blood Pit Gate - Door - Kel Voreth",
+   "opens_on_objective": null,
+   "position": [
+    116.54,
+    -873.84,
+    94.87
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 32777 \"e444 - Blood Pit Gate - Door\"; closes behind the group as they drop in."
+  },
+  {
+   "creature_id": 32779,
+   "name": "e444 - To Act 2 Gate - Door - Kel Voreth",
+   "opens_on_objective": 444,
+   "position": [
+    121.97,
+    -899.21,
+    302.89
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 32779 \"e444 - To Act 2 Gate - Door\" opens after Grond; WL25150 is the unassigned anchor on the far side of the pit."
+  },
+  {
+   "creature_id": 34155,
+   "name": "Drokk Door",
+   "opens_on_objective": 446,
+   "position": [
+    483.71,
+    -872.74,
+    930.41
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 34155 \"[KV] e446 - Drokk - Door\"."
+  },
+  {
+   "creature_id": 54221,
+   "name": "Post-Drokk Force Field",
+   "opens_on_objective": 446,
+   "position": [
+    615.94,
+    -881.04,
+    976.97
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 54221 \"e446 - Drokk - Post Drokk Forcefield\"."
+  }
+ ],
+ "spawns": [
+  {
+   "id": "kv-grond",
+   "label": "Grond the Corpsemaker (boss 1)",
+   "creature_id": {
+    "normal": 32534,
+    "veteran": 32535
+   },
+   "name": "Grond the Corpsemaker",
+   "position": [
+    195.41,
+    -899.36,
+    225.65
+   ],
+   "yaw": 0.0,
+   "encounter": "grond",
+   "role": "boss",
+   "source": "guess",
+   "basis": "Objective 444 anchor WorldLocation2 25145 (derived); Grond enters after 3 packs (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth)."
+  },
+  {
+   "id": "kv-blood-pit-announcer",
+   "label": "Blood Pit Announcer",
+   "creature_id": {
+    "normal": 39945
+   },
+   "name": "Blood Pit Announcer",
+   "position": [
+    128.09,
+    -880.95,
+    152.2
+   ],
+   "yaw": 45.8,
+   "role": "flavour",
+   "source": "guess",
+   "basis": "Creature2 39945 \"e444 - Grond - Blood Pit Announcer\"."
+  },
+  {
+   "id": "kv-gurka",
+   "label": "Darkwitch Gurka (optional)",
+   "creature_id": {
+    "normal": 33049,
+    "veteran": 33050
+   },
+   "name": "Darkwitch Gurka",
+   "position": [
+    718.45,
+    -858.71,
+    719.6
+   ],
+   "yaw": 0.0,
+   "encounter": "gurka",
+   "role": "miniboss",
+   "source": "guess",
+   "basis": "Objective 453 anchor WorldLocation2 25403 r39 (derived); \"might not spawn on every run\" (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth)."
+  },
+  {
+   "id": "kv-drokk",
+   "label": "Slavemaster Drokk (boss 2)",
+   "creature_id": {
+    "normal": 32536,
+    "veteran": 32539
+   },
+   "name": "Slavemaster Drokk",
+   "position": [
+    596.36,
+    -882.84,
+    976.53
+   ],
+   "yaw": 0.0,
+   "encounter": "drokk",
+   "role": "boss",
+   "source": "guess",
+   "basis": "Objective 446 anchor WorldLocation2 25324 (derived)."
+  },
+  {
+   "id": "kv-drokk-console",
+   "label": "Eldan Console",
+   "creature_id": {
+    "normal": 51058
+   },
+   "name": "Eldan Console",
+   "position": [
+    598.98,
+    -882.3,
+    1006.43
+   ],
+   "yaw": 0.0,
+   "encounter": "drokk",
+   "role": "object",
+   "source": "guess",
+   "basis": "Creature2 51058 \"e446 - Drokk - Eldan Console\"; WL27869 is the room anchor furthest from the entrance (the green portal side, guess)."
+  },
+  {
+   "id": "kv-trogun",
+   "label": "Forgemaster Trogun (final boss)",
+   "creature_id": {
+    "normal": 32531,
+    "veteran": 32533
+   },
+   "name": "Forgemaster Trogun",
+   "position": [
+    -24.77,
+    -736.46,
+    990.32
+   ],
+   "yaw": -56.3,
+   "encounter": "trogun",
+   "role": "boss",
+   "source": "guess",
+   "basis": "Objective 449 anchor WorldLocation2 25325 (derived); he starts at the forge (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth)."
+  },
+  {
+   "id": "kv-exit",
+   "label": "Leave the Ruins of Kel Voreth",
+   "creature_id": {
+    "normal": 40771
+   },
+   "name": "Leave the Ruins of Kel Voreth",
+   "position": [
+    -33.6,
+    -732.9,
+    1009.73
+   ],
+   "yaw": 137.2,
+   "role": "portal",
+   "source": "guess",
+   "basis": "Creature2 40771 (InstancePortal 42, type 3); placed at an unassigned forge anchor."
+  },
+  {
+   "id": "kv-pit-1-1",
+   "label": "Blood Pit Gladiator + 4 Blood Pit Slaves",
+   "creature_id": {
+    "normal": 51068,
+    "veteran": 51069
+   },
+   "name": "Blood Pit Gladiator",
+   "position": [
+    174.41,
+    -899.36,
+    205.65
+   ],
+   "yaw": 0,
+   "pack": "kv-pit-1",
+   "source": "guess",
+   "basis": "Gladiator linked to 4 slaves; 3 packs before Grond (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "kv-pit-1-2",
+   "label": "Blood Pit Gladiator + 4 Blood Pit Slaves",
+   "creature_id": {
+    "normal": 37119,
+    "veteran": 37120
+   },
+   "name": "Blood Pit Slave",
+   "position": [
+    171.65,
+    -899.36,
+    209.45
+   ],
+   "yaw": 0,
+   "pack": "kv-pit-1",
+   "source": "guess",
+   "basis": "Gladiator linked to 4 slaves; 3 packs before Grond (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "kv-pit-1-3",
+   "label": "Blood Pit Gladiator + 4 Blood Pit Slaves",
+   "creature_id": {
+    "normal": 37119,
+    "veteran": 37120
+   },
+   "name": "Blood Pit Slave",
+   "position": [
+    167.17,
+    -899.36,
+    208.0
+   ],
+   "yaw": 0,
+   "pack": "kv-pit-1",
+   "source": "guess",
+   "basis": "Gladiator linked to 4 slaves; 3 packs before Grond (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "kv-pit-1-4",
+   "label": "Blood Pit Gladiator + 4 Blood Pit Slaves",
+   "creature_id": {
+    "normal": 37119,
+    "veteran": 37120
+   },
+   "name": "Blood Pit Slave",
+   "position": [
+    167.17,
+    -899.36,
+    203.3
+   ],
+   "yaw": 0,
+   "pack": "kv-pit-1",
+   "source": "guess",
+   "basis": "Gladiator linked to 4 slaves; 3 packs before Grond (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "kv-pit-1-5",
+   "label": "Blood Pit Gladiator + 4 Blood Pit Slaves",
+   "creature_id": {
+    "normal": 37119,
+    "veteran": 37120
+   },
+   "name": "Blood Pit Slave",
+   "position": [
+    171.65,
+    -899.36,
+    201.85
+   ],
+   "yaw": 0,
+   "pack": "kv-pit-1",
+   "source": "guess",
+   "basis": "Gladiator linked to 4 slaves; 3 packs before Grond (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "kv-pit-2-1",
+   "label": "Blood Pit Necromancer (+ skeletons she raises)",
+   "creature_id": {
+    "normal": 50991,
+    "veteran": 50992
+   },
+   "name": "Blood Pit Necromancer",
+   "position": [
+    220.41,
+    -899.36,
+    205.65
+   ],
+   "yaw": 0,
+   "pack": "kv-pit-2",
+   "source": "guess",
+   "basis": "Necromancer with Raise the Dead (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "kv-pit-3-1",
+   "label": "Blood Pit Gladiator + 4 Blood Pit Slaves",
+   "creature_id": {
+    "normal": 51068,
+    "veteran": 51069
+   },
+   "name": "Blood Pit Gladiator",
+   "position": [
+    199.41,
+    -899.36,
+    250.65
+   ],
+   "yaw": 0,
+   "pack": "kv-pit-3",
+   "source": "guess",
+   "basis": "Third arena pack (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "kv-pit-3-2",
+   "label": "Blood Pit Gladiator + 4 Blood Pit Slaves",
+   "creature_id": {
+    "normal": 37121,
+    "veteran": 37122
+   },
+   "name": "Blood Pit Slave",
+   "position": [
+    196.65,
+    -899.36,
+    254.45
+   ],
+   "yaw": 0,
+   "pack": "kv-pit-3",
+   "source": "guess",
+   "basis": "Third arena pack (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "kv-pit-3-3",
+   "label": "Blood Pit Gladiator + 4 Blood Pit Slaves",
+   "creature_id": {
+    "normal": 37121,
+    "veteran": 37122
+   },
+   "name": "Blood Pit Slave",
+   "position": [
+    192.17,
+    -899.36,
+    253.0
+   ],
+   "yaw": 0,
+   "pack": "kv-pit-3",
+   "source": "guess",
+   "basis": "Third arena pack (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "kv-pit-3-4",
+   "label": "Blood Pit Gladiator + 4 Blood Pit Slaves",
+   "creature_id": {
+    "normal": 37121,
+    "veteran": 37122
+   },
+   "name": "Blood Pit Slave",
+   "position": [
+    192.17,
+    -899.36,
+    248.3
+   ],
+   "yaw": 0,
+   "pack": "kv-pit-3",
+   "source": "guess",
+   "basis": "Third arena pack (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "kv-pit-3-5",
+   "label": "Blood Pit Gladiator + 4 Blood Pit Slaves",
+   "creature_id": {
+    "normal": 37121,
+    "veteran": 37122
+   },
+   "name": "Blood Pit Slave",
+   "position": [
+    196.65,
+    -899.36,
+    246.85
+   ],
+   "yaw": 0,
+   "pack": "kv-pit-3",
+   "source": "guess",
+   "basis": "Third arena pack (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "kv-ruins-1-1",
+   "label": "Enslaved Augmentor + Voreth Mechano Slaver",
+   "creature_id": {
+    "normal": 37113,
+    "veteran": 37114
+   },
+   "name": "Enslaved Augmentor",
+   "position": [
+    555.27,
+    -862.46,
+    604.5
+   ],
+   "yaw": 0,
+   "pack": "kv-ruins-1",
+   "source": "guess",
+   "basis": "Objective 448 kills Mechano Slavers and their constructs inside WL25607 r160 (derived); pairing (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "kv-ruins-1-2",
+   "label": "Enslaved Augmentor + Voreth Mechano Slaver",
+   "creature_id": {
+    "normal": 32547,
+    "veteran": 32549
+   },
+   "name": "Voreth Mechano Slaver",
+   "position": [
+    549.27,
+    -862.46,
+    604.5
+   ],
+   "yaw": 0,
+   "pack": "kv-ruins-1",
+   "source": "guess",
+   "basis": "Objective 448 kills Mechano Slavers and their constructs inside WL25607 r160 (derived); pairing (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "kv-ruins-2-1",
+   "label": "Enslaved Protector + 2 Enslaved Probes",
+   "creature_id": {
+    "normal": 37110,
+    "veteran": 37111
+   },
+   "name": "Enslaved Protector",
+   "position": [
+    616.27,
+    -862.46,
+    644.5
+   ],
+   "yaw": 0,
+   "pack": "kv-ruins-2",
+   "source": "guess",
+   "basis": "Protector with 2 probes (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/). Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "kv-ruins-2-2",
+   "label": "Enslaved Protector + 2 Enslaved Probes",
+   "creature_id": {
+    "normal": 37791,
+    "veteran": 37792
+   },
+   "name": "Enslaved Probe",
+   "position": [
+    610.27,
+    -862.46,
+    647.96
+   ],
+   "yaw": 0,
+   "pack": "kv-ruins-2",
+   "source": "guess",
+   "basis": "Protector with 2 probes (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/). Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "kv-ruins-2-3",
+   "label": "Enslaved Protector + 2 Enslaved Probes",
+   "creature_id": {
+    "normal": 37791,
+    "veteran": 37792
+   },
+   "name": "Enslaved Probe",
+   "position": [
+    610.27,
+    -862.46,
+    641.04
+   ],
+   "yaw": 0,
+   "pack": "kv-ruins-2",
+   "source": "guess",
+   "basis": "Protector with 2 probes (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/). Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "kv-ruins-3-1",
+   "label": "Voreth Gladiator + 4 Kel Voreth Slaves",
+   "creature_id": {
+    "normal": 51453,
+    "veteran": 51454
+   },
+   "name": "Voreth Gladiator",
+   "position": [
+    656.27,
+    -862.46,
+    724.5
+   ],
+   "yaw": 0,
+   "pack": "kv-ruins-3",
+   "source": "guess",
+   "basis": "Gladiator with 4 slaves (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth); objective 450 counts 18 slaves (derived). Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "kv-ruins-3-2",
+   "label": "Voreth Gladiator + 4 Kel Voreth Slaves",
+   "creature_id": {
+    "normal": 32621,
+    "veteran": 32622
+   },
+   "name": "Kel Voreth Slave",
+   "position": [
+    653.51,
+    -862.46,
+    728.3
+   ],
+   "yaw": 0,
+   "pack": "kv-ruins-3",
+   "source": "guess",
+   "basis": "Gladiator with 4 slaves (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth); objective 450 counts 18 slaves (derived). Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "kv-ruins-3-3",
+   "label": "Voreth Gladiator + 4 Kel Voreth Slaves",
+   "creature_id": {
+    "normal": 32621,
+    "veteran": 32622
+   },
+   "name": "Kel Voreth Slave",
+   "position": [
+    649.03,
+    -862.46,
+    726.85
+   ],
+   "yaw": 0,
+   "pack": "kv-ruins-3",
+   "source": "guess",
+   "basis": "Gladiator with 4 slaves (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth); objective 450 counts 18 slaves (derived). Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "kv-ruins-3-4",
+   "label": "Voreth Gladiator + 4 Kel Voreth Slaves",
+   "creature_id": {
+    "normal": 32623,
+    "veteran": 32624
+   },
+   "name": "Kel Voreth Slave",
+   "position": [
+    649.03,
+    -862.46,
+    722.15
+   ],
+   "yaw": 0,
+   "pack": "kv-ruins-3",
+   "source": "guess",
+   "basis": "Gladiator with 4 slaves (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth); objective 450 counts 18 slaves (derived). Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "kv-ruins-3-5",
+   "label": "Voreth Gladiator + 4 Kel Voreth Slaves",
+   "creature_id": {
+    "normal": 32623,
+    "veteran": 32624
+   },
+   "name": "Kel Voreth Slave",
+   "position": [
+    653.51,
+    -862.46,
+    720.7
+   ],
+   "yaw": 0,
+   "pack": "kv-ruins-3",
+   "source": "guess",
+   "basis": "Gladiator with 4 slaves (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth); objective 450 counts 18 slaves (derived). Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "kv-forge-1-1",
+   "label": "Voreth Beastmaster + 2 Warhounds",
+   "creature_id": {
+    "normal": 32606,
+    "veteran": 32607
+   },
+   "name": "Voreth Beastmaster",
+   "position": [
+    256.52,
+    -799.46,
+    716.23
+   ],
+   "yaw": 0,
+   "pack": "kv-forge-1",
+   "source": "guess",
+   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "kv-forge-1-2",
+   "label": "Voreth Beastmaster + 2 Warhounds",
+   "creature_id": {
+    "normal": 32727,
+    "veteran": 32726
+   },
+   "name": "Voreth Warhound",
+   "position": [
+    250.52,
+    -799.46,
+    719.69
+   ],
+   "yaw": 0,
+   "pack": "kv-forge-1",
+   "source": "guess",
+   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "kv-forge-1-3",
+   "label": "Voreth Beastmaster + 2 Warhounds",
+   "creature_id": {
+    "normal": 32727,
+    "veteran": 32726
+   },
+   "name": "Voreth Warhound",
+   "position": [
+    250.52,
+    -799.46,
+    712.77
+   ],
+   "yaw": 0,
+   "pack": "kv-forge-1",
+   "source": "guess",
+   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "kv-forge-2-1",
+   "label": "Voreth Blinded Slaver + 4 Slaves",
+   "creature_id": {
+    "normal": 32614,
+    "veteran": 32613
+   },
+   "name": "Voreth Blinded Slaver",
+   "position": [
+    196.52,
+    -799.46,
+    756.23
+   ],
+   "yaw": 0,
+   "pack": "kv-forge-2",
+   "source": "guess",
+   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "kv-forge-2-2",
+   "label": "Voreth Blinded Slaver + 4 Slaves",
+   "creature_id": {
+    "normal": 32626,
+    "veteran": 32627
+   },
+   "name": "Kel Voreth Slave",
+   "position": [
+    193.76,
+    -799.46,
+    760.03
+   ],
+   "yaw": 0,
+   "pack": "kv-forge-2",
+   "source": "guess",
+   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "kv-forge-2-3",
+   "label": "Voreth Blinded Slaver + 4 Slaves",
+   "creature_id": {
+    "normal": 32626,
+    "veteran": 32627
+   },
+   "name": "Kel Voreth Slave",
+   "position": [
+    189.28,
+    -799.46,
+    758.58
+   ],
+   "yaw": 0,
+   "pack": "kv-forge-2",
+   "source": "guess",
+   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "kv-forge-2-4",
+   "label": "Voreth Blinded Slaver + 4 Slaves",
+   "creature_id": {
+    "normal": 32628,
+    "veteran": 32629
+   },
+   "name": "Kel Voreth Slave",
+   "position": [
+    189.28,
+    -799.46,
+    753.88
+   ],
+   "yaw": 0,
+   "pack": "kv-forge-2",
+   "source": "guess",
+   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "kv-forge-2-5",
+   "label": "Voreth Blinded Slaver + 4 Slaves",
+   "creature_id": {
+    "normal": 32628,
+    "veteran": 32629
+   },
+   "name": "Kel Voreth Slave",
+   "position": [
+    193.76,
+    -799.46,
+    752.43
+   ],
+   "yaw": 0,
+   "pack": "kv-forge-2",
+   "source": "guess",
+   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "kv-forge-3-1",
+   "label": "Voreth Darkwitch",
+   "creature_id": {
+    "normal": 32618,
+    "veteran": 32619
+   },
+   "name": "Voreth Darkwitch",
+   "position": [
+    152.52,
+    -799.46,
+    806.23
+   ],
+   "yaw": 0,
+   "pack": "kv-forge-3",
+   "source": "guess",
+   "basis": "Objective 447 counts 5 Battlesworn/Darkwitch in WL25603 r160 (derived); abilities (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "kv-forge-4-1",
+   "label": "Voreth Battlesworn",
+   "creature_id": {
+    "normal": 32555,
+    "veteran": 32556
+   },
+   "name": "Voreth Battlesworn",
+   "position": [
+    112.52,
+    -799.46,
+    856.23
+   ],
+   "yaw": 0,
+   "pack": "kv-forge-4",
+   "source": "guess",
+   "basis": "See kv-forge-3. Members are spread evenly on a circle around the pack centre (layout guess)."
+  }
+ ],
+ "encounters": [
+  {
+   "id": "grond",
+   "name": "Grond the Corpsemaker",
+   "objective_id": 444,
+   "creature_id": {
+    "normal": 32534,
+    "veteran": 32535
+   },
+   "phases": [
+    {
+     "phase": 1,
+     "rotation": [
+      "Bite/Chomp (37281/37282) front cleave, Buck (40118) rear cone",
+      "Thrash (37315 -> 40109 / Sand Blast 48829): rotating line, knockback and disarm; veteran 1 s cast + 5.5 s interruptible channel (5 interrupts)",
+      "Scratch Itch (58769) / Bellow (37585): fleas 33837 fixate players; kite them into Bone Cages (60618)",
+      "Mutilate (37223/63209): leaps to a random player, knockdown, cleaves; below ~40% (normal)"
+     ],
+     "source": "reference",
+     "basis": "https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth ; https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/"
+    }
+   ],
+   "interrupt_armor": {
+    "veteran": 4,
+    "source": "reference",
+    "basis": "https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/"
+   },
+   "enrage": {
+    "source": "reference",
+    "basis": "veteran soft enrage: bone cages stop respawning (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth)"
+   },
+   "adds": [
+    {
+     "creature_id": {
+      "normal": 33837,
+      "veteran": 56485
+     },
+     "name": "Bloodsucker Flea",
+     "count": "3 normal, 4 veteran"
+    },
+    {
+     "creature_id": {
+      "normal": 37200,
+      "veteran": 56575
+     },
+     "name": "Bloodspawn Flea (split, Bloodburst 63099)"
+    }
+   ],
+   "abilities": [
+    {
+     "name": "Mutilate",
+     "spell4_id": 37223,
+     "spell4_base_id": 22486,
+     "client_description": "[KV] e444 - Grond - Mutilate - Base - Tier 1",
+     "cast_ms": 4250,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1469,
+       "shape": "circle",
+       "params": [
+        10.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 900,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1508,
+       "shape": "cone",
+       "params": [
+        9.0,
+        23.0,
+        45.0,
+        0.0
+       ],
+       "start_ms": 1500,
+       "end_ms": 4250,
+       "offset_xz": [
+        0.0,
+        -1.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 9410,
+       "shape": "cone",
+       "params": [
+        9.0,
+        23.0,
+        90.0,
+        0.0
+       ],
+       "start_ms": 1500,
+       "end_ms": 4250,
+       "offset_xz": [
+        0.0,
+        -1.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Bite",
+     "spell4_id": 37281,
+     "spell4_base_id": 22515,
+     "client_description": "[KV] e444 - Grond - Auto-Attack #1 - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1406,
+       "shape": "cone",
+       "params": [
+        8.0,
+        18.0,
+        40.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 800,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Chomp",
+     "spell4_id": 37282,
+     "spell4_base_id": 22516,
+     "client_description": "[KV] e444 - Grond - Auto-Attack #2 - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1406,
+       "shape": "cone",
+       "params": [
+        8.0,
+        18.0,
+        40.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 800,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Thrash",
+     "spell4_id": 37315,
+     "spell4_base_id": 22530,
+     "client_description": "[KV] e444 - Grond - Thrash - Base - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 3500,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      10.0
+     ],
+     "proxies_spell4_ids": [
+      40109,
+      48829
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Bellow",
+     "spell4_id": 37585,
+     "spell4_base_id": 22580,
+     "client_description": "[KV] e444 - Grond - Bellow - Base - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      10.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2613,
+       "shape": "circle",
+       "params": [
+        20.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      50232
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Blood Frenzy",
+     "spell4_id": 38051,
+     "spell4_base_id": 22664,
+     "client_description": "[KV] e444 - Grond - Blood Frenzy - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Sudden Pushback",
+     "spell4_id": 38264,
+     "spell4_base_id": 22848,
+     "client_description": "e444 - Sudden Pushback - Kel Voreth - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Thrash",
+     "spell4_id": 40109,
+     "spell4_base_id": 24330,
+     "client_description": "[KV] e444 - Grond - Thrash - Damage Proxy - Tier 1",
+     "cast_ms": 5500,
+     "channel_max_ms": 5800,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      30.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1425,
+       "shape": "circle",
+       "params": [
+        10.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Headbutt",
+     "spell4_id": 40117,
+     "spell4_base_id": 24338,
+     "client_description": "[KV] e444 - Grond - Headbutt - Base - Tier 1",
+     "cast_ms": 667,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      30.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Buck",
+     "spell4_id": 40118,
+     "spell4_base_id": 24339,
+     "client_description": "[KV] e444 - Grond - Buck - Base - Tier 1",
+     "cast_ms": 400,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      10.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2455,
+       "shape": "cone",
+       "params": [
+        8.0,
+        18.0,
+        55.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 400,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 180.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Expel Flea",
+     "spell4_id": 40354,
+     "spell4_base_id": 24575,
+     "client_description": "[KV] e444 - Grond - Expell Flea - Normal - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      30.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Gorge",
+     "spell4_id": 40361,
+     "spell4_base_id": 24582,
+     "client_description": "[KV] e444 - Grond - Flea - Auto-Attack - Base - Tier 1",
+     "cast_ms": 1000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Bone Clamp",
+     "spell4_id": 40784,
+     "spell4_base_id": 24991,
+     "client_description": "[KV] e444 - Grond - Bone Trap - CC Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      50.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Bone Trap Suicide",
+     "spell4_id": 40786,
+     "spell4_base_id": 24993,
+     "client_description": "[KV] e444 - Grond - Bone Trap - Suicide - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      50.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Sand Blast",
+     "spell4_id": 48829,
+     "spell4_base_id": 32557,
+     "client_description": "[KV] e444 - Grond - Thrash - Sand Blast - LAE Damage Proxy - Tier 1",
+     "cast_ms": 400,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 5742,
+       "shape": "square",
+       "params": [
+        8.0,
+        8.0,
+        45.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        -22.5
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Bellow",
+     "spell4_id": 50232,
+     "spell4_base_id": 32949,
+     "client_description": "[KV] e444 - Grond - Bellow - CC Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shame the Cravenhearted",
+     "spell4_id": 51384,
+     "spell4_base_id": 34064,
+     "client_description": "[KV] e444 - Blood Pit - Shame the Cravenhearted- Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      999.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Scratch Itch",
+     "spell4_id": 58769,
+     "spell4_base_id": 38170,
+     "client_description": "[KV] e444 - Grond - Scratch Itch - Base n - Tier 1",
+     "cast_ms": 10134,
+     "channel_max_ms": 3500,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      10.0
+     ],
+     "proxies_spell4_ids": [
+      80303
+     ],
+     "summons_creature_ids": [
+      33837
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Bone Clamp",
+     "spell4_id": 60618,
+     "spell4_base_id": 38959,
+     "client_description": "[KV] e444 - Grond - Bone Trap - Base - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 8942,
+       "shape": 6,
+       "params": [
+        2.5,
+        0.25,
+        2.5,
+        10.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      40784,
+      72258
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Bloodburst",
+     "spell4_id": 63099,
+     "spell4_base_id": 41261,
+     "client_description": "[KV] e444 - Grond - Bloodburst - Veteran - Base - Tier 1",
+     "cast_ms": 20000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 9394,
+       "shape": "circle",
+       "params": [
+        7.5,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 19500,
+       "end_ms": 20000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "summons_creature_ids": [
+      56575
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Mutilate",
+     "spell4_id": 63209,
+     "spell4_base_id": 41357,
+     "client_description": "[KV] e444 - Grond - Mutilate - Find Random Target - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "proxies_spell4_ids": [
+      37223
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[HIDDEN] Hate Target",
+     "spell4_id": 71036,
+     "spell4_base_id": 47850,
+     "client_description": "[HIDDEN] [KV] e444 - Grond - Hate Target - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[HIDDEN] Scratch Itch - Mark Primary Target",
+     "spell4_id": 71037,
+     "spell4_base_id": 47851,
+     "client_description": "[HIDDEN] [KV] e444 - Grond - Mark Primary Target - Scratch Itch - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "proxies_spell4_ids": [
+      58769,
+      63129
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Bone Clamp",
+     "spell4_id": 72258,
+     "spell4_base_id": 48692,
+     "client_description": "[KV] e444 - Grond - Bone Trap - CC Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      50.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Itch Scratching",
+     "spell4_id": 80303,
+     "spell4_base_id": 55844,
+     "client_description": "[KV] e444 - Grond - Itch Scratching - Normal - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    }
+   ],
+   "sources": []
+  },
+  {
+   "id": "gurka",
+   "name": "Darkwitch Gurka (optional)",
+   "objective_id": 453,
+   "creature_id": {
+    "normal": 33049,
+    "veteran": 33050
+   },
+   "phases": [
+    {
+     "phase": 1,
+     "rotation": [
+      "Deadly Defilement (44305 -> 44304): circle under each player every 2 s, 5 per player",
+      "Afflicted Ground: 4 lines of pools",
+      "Blinding Dark (44315, 4 s cast, 60 m, Blind 5 s; veteran below ~30%)"
+     ],
+     "source": "reference",
+     "basis": "https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth ; https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/"
+    }
+   ],
+   "interrupt_armor": {
+    "normal": 2,
+    "veteran": 4,
+    "source": "reference",
+    "basis": "https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth ; https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/"
+   },
+   "abilities": [
+    {
+     "name": "Deadly Defilement",
+     "spell4_id": 44304,
+     "spell4_base_id": 28450,
+     "client_description": "[KV] Miniboss - e453 - Darkwitch Gurka - Deadly Defilement - Proxy - Tier 1",
+     "cast_ms": 1500,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      40.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 844,
+       "shape": "circle",
+       "params": [
+        2.5,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Deadly Defilement",
+     "spell4_id": 44305,
+     "spell4_base_id": 28451,
+     "client_description": "[KV] Miniboss - e453 - Darkwitch Gurka - Deadly Defilement - Base n - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      50.0
+     ],
+     "proxies_spell4_ids": [
+      44304
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Blinding Dark",
+     "spell4_id": 44315,
+     "spell4_base_id": 28461,
+     "client_description": "[KV] Miniboss - e453 - Darkwitch Gurka - Blinding Flash - Base n - Tier 1",
+     "cast_ms": 4000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      10.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 9599,
+       "shape": "circle",
+       "params": [
+        60.0,
+        30.0,
+        40.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      51974
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Blinding Dark",
+     "spell4_id": 51974,
+     "spell4_base_id": 34272,
+     "client_description": "[KV] Miniboss - e453 - Darkwitch Gurka - Blinding Flash - Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Arcane Bolt",
+     "spell4_id": 63505,
+     "spell4_base_id": 41565,
+     "client_description": "[KV] Miniboss - e453 - (V) Darkwitch Gurka -  Ranged Auto-Attack - Tier 1",
+     "cast_ms": 550,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      45.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Afflicted Soil",
+     "spell4_id": 63506,
+     "spell4_base_id": 41566,
+     "client_description": "[KV] Miniboss - e453 - (V) Darkwitch Gurka - Afflicted Soil - Tier 1",
+     "cast_ms": 1500,
+     "channel_max_ms": 2500,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      20.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 4689,
+       "shape": "circle",
+       "params": [
+        4.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 8793,
+       "shape": "circle",
+       "params": [
+        4.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 100,
+       "end_ms": 9000,
+       "offset_xz": [
+        6.0,
+        6.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 8794,
+       "shape": "circle",
+       "params": [
+        4.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 200,
+       "end_ms": 9000,
+       "offset_xz": [
+        12.0,
+        12.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 8795,
+       "shape": "circle",
+       "params": [
+        4.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 300,
+       "end_ms": 9000,
+       "offset_xz": [
+        18.0,
+        12.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 8796,
+       "shape": "circle",
+       "params": [
+        4.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 400,
+       "end_ms": 9000,
+       "offset_xz": [
+        24.0,
+        18.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 8797,
+       "shape": "circle",
+       "params": [
+        4.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 100,
+       "end_ms": 9000,
+       "offset_xz": [
+        6.0,
+        -6.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 8798,
+       "shape": "circle",
+       "params": [
+        4.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 200,
+       "end_ms": 9000,
+       "offset_xz": [
+        12.0,
+        -12.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 8799,
+       "shape": "circle",
+       "params": [
+        4.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 300,
+       "end_ms": 9000,
+       "offset_xz": [
+        18.0,
+        -12.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 8800,
+       "shape": "circle",
+       "params": [
+        4.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 400,
+       "end_ms": 9000,
+       "offset_xz": [
+        24.0,
+        -18.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 8801,
+       "shape": "circle",
+       "params": [
+        4.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 100,
+       "end_ms": 9000,
+       "offset_xz": [
+        -6.0,
+        -6.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 8802,
+       "shape": "circle",
+       "params": [
+        4.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 200,
+       "end_ms": 9000,
+       "offset_xz": [
+        -12.0,
+        -12.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 8803,
+       "shape": "circle",
+       "params": [
+        4.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 300,
+       "end_ms": 9000,
+       "offset_xz": [
+        -18.0,
+        -12.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 8804,
+       "shape": "circle",
+       "params": [
+        4.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 400,
+       "end_ms": 9000,
+       "offset_xz": [
+        -24.0,
+        -18.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 8805,
+       "shape": "circle",
+       "params": [
+        4.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 100,
+       "end_ms": 9000,
+       "offset_xz": [
+        -6.0,
+        6.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 8806,
+       "shape": "circle",
+       "params": [
+        4.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 200,
+       "end_ms": 9000,
+       "offset_xz": [
+        -12.0,
+        12.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 8807,
+       "shape": "circle",
+       "params": [
+        4.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 300,
+       "end_ms": 9000,
+       "offset_xz": [
+        -18.0,
+        12.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 8808,
+       "shape": "circle",
+       "params": [
+        4.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 400,
+       "end_ms": 9000,
+       "offset_xz": [
+        -24.0,
+        18.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Deadly Defilement",
+     "spell4_id": 63507,
+     "spell4_base_id": 41567,
+     "client_description": "[KV] Miniboss - e453 - (V) Darkwitch Gurka - Deadly Defilement - Base - Tier 1",
+     "cast_ms": 1500,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "proxies_spell4_ids": [
+      63510
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Blinding Dark",
+     "spell4_id": 63508,
+     "spell4_base_id": 41568,
+     "client_description": "[KV] Miniboss - e453 - (V) Darkwitch Gurka - Blinding Dark - Base - Tier 1",
+     "cast_ms": 4000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      10.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 9599,
+       "shape": "circle",
+       "params": [
+        60.0,
+        30.0,
+        40.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      63511
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Deadly Defilement",
+     "spell4_id": 63510,
+     "spell4_base_id": 41570,
+     "client_description": "[KV] Miniboss - e453 - (V) Darkwitch Gurka - Deadly Defilement - Proxy - Tier 1",
+     "cast_ms": 1000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      40.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 9598,
+       "shape": "circle",
+       "params": [
+        4.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Blinding Dark",
+     "spell4_id": 63511,
+     "spell4_base_id": 41571,
+     "client_description": "[KV] Miniboss - e453 - (V) Darkwitch Gurka - Blinding Flash - Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Gurka's Wrath",
+     "spell4_id": 81564,
+     "spell4_base_id": 57076,
+     "client_description": "[KV] e453 - Gurka's Non Combat Fluff Visuals - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    }
+   ],
+   "sources": []
+  },
+  {
+   "id": "drokk",
+   "name": "Slavemaster Drokk",
+   "objective_id": 446,
+   "creature_id": {
+    "normal": 32536,
+    "veteran": 32539
+   },
+   "phases": [
+    {
+     "phase": 1,
+     "from_pct": 100,
+     "to_pct": 80,
+     "rotation": [
+      "Smash/Bash autos",
+      "Deplete Silo (39156 -> Homing Barrage 39342, 3 m circles)"
+     ]
+    },
+    {
+     "phase": 2,
+     "trigger": "80%",
+     "rotation": [
+      "vanishes; Bombshell Constructs (35538) pour from the portal: Detonate (39303, 16 m, 6 s)"
+     ]
+    },
+    {
+     "phase": 3,
+     "from_pct": 80,
+     "to_pct": 40,
+     "rotation": [
+      "Enslave (39201 -> 39274): everyone teleported to the edge and tethered (45 s) to Enslavement Units (35418/35535)",
+      "Suppression Wave (59041 -> 51563 expanding rings 10-45 m)"
+     ]
+    },
+    {
+     "phase": 4,
+     "trigger": "40%",
+     "rotation": [
+      "chase: Destructo Constructs (35424) follow the Tracking Beacon holder (63237/39293), Reorient (74965) every ~15 s, Self-Destruct (39202)"
+     ]
+    },
+    {
+     "phase": 5,
+     "from_pct": 40,
+     "to_pct": 0,
+     "rotation": [
+      "Deplete Silo, Suppression Wave, 3 Bombshells at intervals"
+     ]
+    }
+   ],
+   "interrupt_armor": {
+    "normal": 2,
+    "source": "derived",
+    "basis": "Spell4 39292 \"Drokk - Sets Interrupt Armor\" InterruptArmor=2 (2 IA on Suppression Wave per https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)"
+   },
+   "adds": [
+    {
+     "creature_id": {
+      "normal": 35538,
+      "veteran": 56497
+     },
+     "name": "Bombshell Construct"
+    },
+    {
+     "creature_id": {
+      "normal": 35424,
+      "veteran": 56496
+     },
+     "name": "Destructo Construct"
+    }
+   ],
+   "notes": "Normal phases from https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth; veteran has 8 phases (83/63/43/25%) with Lockdown tethers (63143) per https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/",
+   "abilities": [
+    {
+     "name": "Deplete Silo",
+     "spell4_id": 39156,
+     "spell4_base_id": 23499,
+     "client_description": "[KV] e446 - Drokk - Deplete Silo - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 6000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "proxies_spell4_ids": [
+      39342
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Smash",
+     "spell4_id": 39183,
+     "spell4_base_id": 23526,
+     "client_description": "[KV] e446 - Drokk - Auto-Attack #1 - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      8.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Bash",
+     "spell4_id": 39184,
+     "spell4_base_id": 23527,
+     "client_description": "[KV] e446 - Drokk - Auto-Attack #2 - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      8.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Enslave",
+     "spell4_id": 39201,
+     "spell4_base_id": 23544,
+     "client_description": "[KV] e446 - Drokk - Tether CC PBAE - Kel Voreth - Normal - Base - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2098,
+       "shape": "circle",
+       "params": [
+        100.0,
+        20.0,
+        360.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Self-Destruct",
+     "spell4_id": 39202,
+     "spell4_base_id": 23545,
+     "client_description": "[KV] e446 - Drokk - Destructo Bot - Self Destruct - Tier 1",
+     "cast_ms": 100,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2096,
+       "shape": "circle",
+       "params": [
+        7.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 250,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Tracking Target",
+     "spell4_id": 39203,
+     "spell4_base_id": 23546,
+     "client_description": "[KV] e446 - Drokk - Destructo Bot - Tracking Target - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 13577,
+       "shape": "circle",
+       "params": [
+        5.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      74790
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Enslave",
+     "spell4_id": 39274,
+     "spell4_base_id": 23614,
+     "client_description": "[KV] e446 - Drokk - Tether CC PBAE - Kel Voreth - Normal - Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Drokk - Removes Interrupt Armor - Triggers MoO",
+     "spell4_id": 39290,
+     "spell4_base_id": 23625,
+     "client_description": "[KV] e446 - Drokk - Removes Interrupt Armor - Triggers MoO - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Drokk - Sets Interrupt Armor",
+     "spell4_id": 39292,
+     "spell4_base_id": 23627,
+     "client_description": "[KV] e446 - Drokk - Interrupt Armor - Sets Interrupt Armor to 2 - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Tracking Beacon",
+     "spell4_id": 39293,
+     "spell4_base_id": 23628,
+     "client_description": "[KV] e446 - Drokk - Tracking Beacon - Buff Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Detonate",
+     "spell4_id": 39303,
+     "spell4_base_id": 23637,
+     "client_description": "[KV] e446 - Drokk - Bombshell Bot - Detonate - Tier 1",
+     "cast_ms": 6000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2153,
+       "shape": "circle",
+       "params": [
+        16.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Homing Barrage",
+     "spell4_id": 39342,
+     "spell4_base_id": 23676,
+     "client_description": "[KV] e446 - Drokk - Homing Barrage - Auto Attack Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      80.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2072,
+       "shape": "circle",
+       "params": [
+        3.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 1500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Enhance Speed",
+     "spell4_id": 39344,
+     "spell4_base_id": 23677,
+     "client_description": "[KV] e446 - Drokk - Destructo Bot - Enhance Speed - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Construct Name Change",
+     "spell4_id": 50084,
+     "spell4_base_id": 32872,
+     "client_description": "[KV] e446 - Drokk - Construct Name Change - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Construct Name Revert",
+     "spell4_id": 50104,
+     "spell4_base_id": 32885,
+     "client_description": "[KV] e446 - Drokk - Construct Name Revert - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Suppression Wave",
+     "spell4_id": 51563,
+     "spell4_base_id": 34134,
+     "client_description": "[KV] e446 - Drokk - Suppression Wave - Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2066,
+       "shape": "circle",
+       "params": [
+        10.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2067,
+       "shape": "ring",
+       "params": [
+        12.0,
+        17.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 1500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2068,
+       "shape": "ring",
+       "params": [
+        19.0,
+        24.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 1500,
+       "end_ms": 3000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2069,
+       "shape": "ring",
+       "params": [
+        26.0,
+        31.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 3000,
+       "end_ms": 4500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2108,
+       "shape": "ring",
+       "params": [
+        33.0,
+        38.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 4500,
+       "end_ms": 6000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2154,
+       "shape": "ring",
+       "params": [
+        40.0,
+        45.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 6000,
+       "end_ms": 7500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Bombshell Target",
+     "spell4_id": 51587,
+     "spell4_base_id": 34158,
+     "client_description": "[KV] e446 - Drokk - Select Bombshell Targets - Phase 4 - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Grants Schematic: Drokk's Slavebreaking Trophy",
+     "spell4_id": 57923,
+     "spell4_base_id": 37427,
+     "client_description": "[KV] e446 - Drokk - Drokk's Slavebreaking Trophy - Armorer - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Grant Schematic: Drokk's Willbreaking Boots",
+     "spell4_id": 58278,
+     "spell4_base_id": 37774,
+     "client_description": "[KV] e446 - Drokk - Drokk's Willbreaking Boots - Outfitter - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Suppression Wave",
+     "spell4_id": 59041,
+     "spell4_base_id": 38406,
+     "client_description": "[KV] e446 - Drokk - Suppression Wave - Base - Tier 1",
+     "cast_ms": 3000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 9388,
+       "shape": "circle",
+       "params": [
+        10.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      51563
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Suppression Field",
+     "spell4_id": 63131,
+     "spell4_base_id": 41281,
+     "client_description": "[KV] e446 - Drokk - Suppression Field - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 9388,
+       "shape": "circle",
+       "params": [
+        10.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Lockdown",
+     "spell4_id": 63143,
+     "spell4_base_id": 41293,
+     "client_description": "[KV] e446 - Drokk - Lockdown - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      75.0
+     ],
+     "proxies_spell4_ids": [
+      63145
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Tracking Beacon",
+     "spell4_id": 63237,
+     "spell4_base_id": 41384,
+     "client_description": "[KV] e446 - Drokk - Tracking Beacon - Base n - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "proxies_spell4_ids": [
+      39293
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Tracking Beacon",
+     "spell4_id": 63241,
+     "spell4_base_id": 41388,
+     "client_description": "[KV] e446 - Drokk - Tracking Beacon - Effect End Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[HIDDEN] Homing Barrage",
+     "spell4_id": 70857,
+     "spell4_base_id": 47761,
+     "client_description": "[HIDDEN] [KV] e446 - Drokk - Homing Barrage - Find Random Target - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "proxies_spell4_ids": [
+      39342
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[HIDDEN] Lockdown",
+     "spell4_id": 70858,
+     "spell4_base_id": 47762,
+     "client_description": "[HIDDEN] [KV] e446 - Drokk - Lockdown - Find Random Target - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "proxies_spell4_ids": [
+      63143
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[HIDDEN] Find Beacon",
+     "spell4_id": 74790,
+     "spell4_base_id": 51127,
+     "client_description": "[HIDDEN] e446 - Drokk - Find Beacon - AE Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "proxies_spell4_ids": [
+      74791
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[HIDDEN] Chase Threat",
+     "spell4_id": 74791,
+     "spell4_base_id": 51128,
+     "client_description": "[HIDDEN] e446 - Drokk - Modify Threat - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[HIDDEN] Chase Fluff",
+     "spell4_id": 74796,
+     "spell4_base_id": 51133,
+     "client_description": "[HIDDEN] e446 - Drokk - Chase Fluff - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      1.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Reorient",
+     "spell4_id": 74965,
+     "spell4_base_id": 51293,
+     "client_description": "[KV] e446 - Drokk - Destructobot - Reorient - Tier 1",
+     "cast_ms": 3000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    }
+   ],
+   "sources": []
+  },
+  {
+   "id": "trogun",
+   "name": "Forgemaster Trogun",
+   "objective_id": 449,
+   "creature_id": {
+    "normal": 32531,
+    "veteran": 32533
+   },
+   "phases": [
+    {
+     "phase": "opening",
+     "rotation": [
+      "Exanite Weapon (38802, 17.6 s cast) at the forge, invulnerable; red circles"
+     ]
+    },
+    {
+     "phase": 1,
+     "from_pct": 100,
+     "to_pct": 60,
+     "rotation": [
+      "Clobber/Smash autos",
+      "Volcanic Strike (51970 N / 63106 V, 5 m circle on the tank, lingering fire Inferno 51991/52014)",
+      "Forgemaster's Call (52512): Spheres of Primal Fire (53854) roll in; each that reaches him gives Essence of Primal Fire (58770, +5%)"
+     ]
+    },
+    {
+     "phase": 2,
+     "trigger": "60% (50% per https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)",
+     "rotation": [
+      "back to the forge, invulnerable; Exanite Weapon barrage of blades down the stairs (Exanite Shards 51860, Molten Breath 53077)"
+     ]
+    },
+    {
+     "phase": 3,
+     "rotation": [
+      "phase 1 kit; Forgemaster's Call also fires blades outward"
+     ]
+    }
+   ],
+   "interrupt_armor": {
+    "veteran": "4 on Volcanic Strike",
+    "source": "reference",
+    "basis": "https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/"
+   },
+   "adds": [
+    {
+     "creature_id": 53854,
+     "name": "Sphere of Primal Fire"
+    },
+    {
+     "creature_id": {
+      "normal": 51431,
+      "veteran": 67360
+     },
+     "name": "Fissure"
+    },
+    {
+     "creature_id": {
+      "normal": 52572,
+      "veteran": 67362
+     },
+     "name": "Flame Monument"
+    },
+    {
+     "creature_id": {
+      "normal": 52573,
+      "veteran": 67364
+     },
+     "name": "Lava Spout"
+    }
+   ],
+   "notes": "Phases from https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth and https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/",
+   "abilities": [
+    {
+     "name": "[DEPRECATE] Foehunter",
+     "spell4_id": 38772,
+     "spell4_base_id": 23155,
+     "client_description": "[DEPRECATE] [KV] Forgemaster Trogun - Foehunter - Special 1 -  Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 6000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      20.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1848,
+       "shape": "circle",
+       "params": [
+        18.0,
+        10.0,
+        25.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      58727
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[DEPRECATE] Foehunter",
+     "spell4_id": 38785,
+     "spell4_base_id": 23167,
+     "client_description": "[DEPRECATE] [KV] Forgemaster Trogun - Foehunter - Special 1 -  Clear Foe - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 10000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "proxies_spell4_ids": [
+      51596
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Clobber",
+     "spell4_id": 38793,
+     "spell4_base_id": 23175,
+     "client_description": "[KV] e449 - Forgemaster Trogun - Auto-Attack #1 - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      10.0
+     ],
+     "proxies_spell4_ids": [
+      58767
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Smash",
+     "spell4_id": 38794,
+     "spell4_base_id": 23176,
+     "client_description": "[KV] e449 - Forgemaster Trogun - Auto-Attack #2 - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      10.0
+     ],
+     "proxies_spell4_ids": [
+      58767
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Exanite Weapon",
+     "spell4_id": 38802,
+     "spell4_base_id": 23182,
+     "client_description": "[KV] e449 - Forgemaster Trogun - Exanite Weapon - Base - Tier 1",
+     "cast_ms": 17600,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "proxies_spell4_ids": [
+      40052,
+      40053,
+      51859,
+      52507,
+      52521
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "",
+     "spell4_id": 40570,
+     "spell4_base_id": 24786,
+     "client_description": "[DEPR][KV] Forgemaster Trogun - Field Proxy - Seismic Stomp - Tier 1",
+     "cast_ms": 1500,
+     "channel_max_ms": 15000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2603,
+       "shape": "square",
+       "params": [
+        6.0,
+        10.0,
+        60.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 15000,
+       "offset_xz": [
+        0.0,
+        33.5
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "",
+     "spell4_id": 40700,
+     "spell4_base_id": 24912,
+     "client_description": "[DEPR][Dungeon][KV] Forgemaster Trogun - Telegraph #4 - Shout - Tier 1 - Tier 1",
+     "cast_ms": 1000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      50.0
+     ],
+     "proxies_spell4_ids": [
+      40705,
+      51740
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "",
+     "spell4_id": 40705,
+     "spell4_base_id": 24917,
+     "client_description": "[DEPR][KV] Trash - Forgemaster Trogun - Exanite Blast - Tier 1",
+     "cast_ms": 10500,
+     "channel_max_ms": 10500,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2627,
+       "shape": "circle",
+       "params": [
+        10.0,
+        20.0,
+        360.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 4500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2628,
+       "shape": "circle",
+       "params": [
+        15.0,
+        20.0,
+        360.0,
+        0.0
+       ],
+       "start_ms": 4500,
+       "end_ms": 6000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2629,
+       "shape": "circle",
+       "params": [
+        20.0,
+        20.0,
+        360.0,
+        0.0
+       ],
+       "start_ms": 6000,
+       "end_ms": 7500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2630,
+       "shape": "circle",
+       "params": [
+        25.0,
+        20.0,
+        360.0,
+        0.0
+       ],
+       "start_ms": 7500,
+       "end_ms": 9000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2631,
+       "shape": "circle",
+       "params": [
+        30.0,
+        20.0,
+        360.0,
+        0.0
+       ],
+       "start_ms": 9000,
+       "end_ms": 10500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Exanite Weapon",
+     "spell4_id": 45012,
+     "spell4_base_id": 29088,
+     "client_description": "[KV] e449 - Forgemaster Trogun - Exanite Weapon - NCB - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      20.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[DEPRECATE] Momentum",
+     "spell4_id": 48770,
+     "spell4_base_id": 32500,
+     "client_description": "[DEPRECATE] [KV] Forgemaster Trogun - e449 - Momentum - Kel Voreth - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[DEPRECATE] Remove Momentum",
+     "spell4_id": 48790,
+     "spell4_base_id": 32520,
+     "client_description": "[DEPRECATE] [KV] Forgemaster Trogun - e449 - Remove Momentum - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[DEPRECATE] Foehunter",
+     "spell4_id": 51583,
+     "spell4_base_id": 34154,
+     "client_description": "[DEPRECATE] [KV] Forgemaster Trogun - Foehunter - Base - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1904,
+       "shape": "circle",
+       "params": [
+        18.0,
+        10.0,
+        25.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      38772,
+      39288
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Moment of Opportunity",
+     "spell4_id": 51596,
+     "spell4_base_id": 34167,
+     "client_description": "[KV] e449 - MoO - 3.5s - Trogun - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "proxies_spell4_ids": [
+      39288
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[DEPRECATE] AoE Spell Force Remove",
+     "spell4_id": 51686,
+     "spell4_base_id": 34211,
+     "client_description": "[DEPRECATE] [KV] Forgemaster Trogun - AoE Spell Force Remove - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[DEPRECATE] Exanite Vortex",
+     "spell4_id": 51740,
+     "spell4_base_id": 34218,
+     "client_description": "[DEPRECATE] [KV] Forgemaster Trogun - Exanite Vortex - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Exanite Shards",
+     "spell4_id": 51859,
+     "spell4_base_id": 34239,
+     "client_description": "[KV] e449 - Forgemaster Trogun - Exanite Shards - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 15000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Exanite Shards",
+     "spell4_id": 51860,
+     "spell4_base_id": 34240,
+     "client_description": "[KV] e449 - Forgemaster Trogun - Exanite Shards - Damage - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 15000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      999.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 7096,
+       "shape": "square",
+       "params": [
+        1.0,
+        14.0,
+        2.5,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 7203,
+       "shape": "square",
+       "params": [
+        1.0,
+        14.0,
+        2.5,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 90.0
+      },
+      {
+       "telegraph_damage_id": 7204,
+       "shape": "square",
+       "params": [
+        1.0,
+        14.0,
+        2.5,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 45.0
+      },
+      {
+       "telegraph_damage_id": 7205,
+       "shape": "square",
+       "params": [
+        1.0,
+        14.0,
+        2.5,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": -45.0
+      },
+      {
+       "telegraph_damage_id": 7403,
+       "shape": 6,
+       "params": [
+        2.0,
+        14.0,
+        2.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[DEPRECATE] Devastate",
+     "spell4_id": 51969,
+     "spell4_base_id": 34267,
+     "client_description": "[DEPRECATE] [KV] Trash - Kel Voreth - Forgemaster Trogun - Devastate - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      10.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Volcanic Strike",
+     "spell4_id": 51970,
+     "spell4_base_id": 34268,
+     "client_description": "[KV] e449 - Forgemaster Trogun - Volcanic Strike - Base - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 7198,
+       "shape": "circle",
+       "params": [
+        5.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2000,
+       "offset_xz": [
+        0.0,
+        7.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      52507,
+      58767
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[DEPRECATE] Volcanic Strike",
+     "spell4_id": 51971,
+     "spell4_base_id": 34269,
+     "client_description": "[DEPRECATE] [Dungeon][KV] - Kel Voreth - Forgemaster Trogun - Volcanic Strike - GTAE - Tier 1",
+     "cast_ms": 750,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 7114,
+       "shape": "circle",
+       "params": [
+        5.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 7115,
+       "shape": "circle",
+       "params": [
+        5.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[DEPRECATE] Volcanic Strike",
+     "spell4_id": 51972,
+     "spell4_base_id": 34270,
+     "client_description": "[DEPRECATE] [Dungeon][KV] - Kel Voreth - Forgemaster Trogun - Volcanic Strike - PBAE Channeled - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 180000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 7114,
+       "shape": "circle",
+       "params": [
+        5.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 7115,
+       "shape": "circle",
+       "params": [
+        5.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[DEPRECATE] Meteor",
+     "spell4_id": 51973,
+     "spell4_base_id": 34271,
+     "client_description": "[DEPRECATE] [Dungeon][KV] Kel Voreth - Forgemaster Trogun - Meteor - Base - Tier 1",
+     "cast_ms": 1000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 7113,
+       "shape": "circle",
+       "params": [
+        12.5,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Fireball",
+     "spell4_id": 51976,
+     "spell4_base_id": 34274,
+     "client_description": "[KV] e449 - Forgemaster Trogun - Fireball - Base - Tier 1",
+     "cast_ms": 500,
+     "channel_max_ms": 120000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 7130,
+       "shape": "circle",
+       "params": [
+        2.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 9400,
+       "shape": "circle",
+       "params": [
+        3.2,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      53110
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Inferno",
+     "spell4_id": 51991,
+     "spell4_base_id": 34280,
+     "client_description": "[KV] e449 - Forgemaster Trogun - Inferno - Base - Tier 1",
+     "cast_ms": 1500,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      30.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 7116,
+       "shape": "circle",
+       "params": [
+        5.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      52014
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[DEPRECATE] Inferno",
+     "spell4_id": 51992,
+     "spell4_base_id": 34281,
+     "client_description": "[DEPRECATE] [Dungeon][KV] - Kel Voreth - Forgemaster Trogun - Inferno - Burst - Tier 1",
+     "cast_ms": 1500,
+     "channel_max_ms": 180000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      30.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 7128,
+       "shape": "circle",
+       "params": [
+        7.5,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[DEPRECATE] Inferno",
+     "spell4_id": 51994,
+     "spell4_base_id": 34283,
+     "client_description": "[DEPRECATE] [KV] - Kel Voreth - Forgemaster Trogun - Inferno - Targeted AE - Tier 1",
+     "cast_ms": 1000,
+     "channel_max_ms": 180000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 7129,
+       "shape": "circle",
+       "params": [
+        5.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Inferno",
+     "spell4_id": 52014,
+     "spell4_base_id": 34293,
+     "client_description": "[KV] e449 - Forgemaster Trogun - Inferno - Channel - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 180000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      30.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 7116,
+       "shape": "circle",
+       "params": [
+        5.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Exanite Weapon",
+     "spell4_id": 52302,
+     "spell4_base_id": 34378,
+     "client_description": "[KV] e449 - Forgemaster Trogun - Exanite Weapon - Boss Buff - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Exanite Power",
+     "spell4_id": 52303,
+     "spell4_base_id": 34379,
+     "client_description": "[KV] e449 - Forgemaster Trogun - Exanite Weapon - Dash Regen Buff - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Exanite Hammer",
+     "spell4_id": 52418,
+     "spell4_base_id": 34409,
+     "client_description": "[KV] e449 -  Forgemaster Trogun - Exanite Hammer - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Forgemaster's Call",
+     "spell4_id": 52512,
+     "spell4_base_id": 34438,
+     "client_description": "[KV] e449 - Kel Voreth - Forgemaster Trogun - Forgemaster's Call - Base - Tier 1",
+     "cast_ms": 7000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 8772,
+       "shape": "circle",
+       "params": [
+        8.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 7000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      58751,
+      59762
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Cataclysm Eruption",
+     "spell4_id": 52513,
+     "spell4_base_id": 34439,
+     "client_description": "[KV] e449 - Forgemaster Trogun - Eruption - Fluff - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Exanite Weapon",
+     "spell4_id": 52521,
+     "spell4_base_id": 34447,
+     "client_description": "[KV] e449 - Forgemaster Trogun - Rock Show - Damage AE Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 14000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 7448,
+       "shape": "circle",
+       "params": [
+        32.1,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        5.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[DEPRECATE] Interrupt Armor Check",
+     "spell4_id": 52522,
+     "spell4_base_id": 34448,
+     "client_description": "[DEPRECATE] [Dungeon][KV] - Kel Voreth - Forgemaster Trogun - Interrupt Armor Check - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Molten Breath",
+     "spell4_id": 53077,
+     "spell4_base_id": 34853,
+     "client_description": "[KV] e449 - Trogun - Rock Show - Molten Breath - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 17600,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 7413,
+       "shape": "cone",
+       "params": [
+        3.0,
+        24.0,
+        30.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        -1.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Fireball",
+     "spell4_id": 53110,
+     "spell4_base_id": 34865,
+     "client_description": "[KV] e449 - Forgemaster Trogun - Fireball - AE Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 7415,
+       "shape": "circle",
+       "params": [
+        2.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 9401,
+       "shape": "circle",
+       "params": [
+        3.2,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Molten Gusher",
+     "spell4_id": 54819,
+     "spell4_base_id": 35736,
+     "client_description": "[KV] e449 - Forgemaster Trogun - Molten Gusher - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 7809,
+       "shape": "square",
+       "params": [
+        31.0,
+        10.0,
+        26.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        -11.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Foehunter",
+     "spell4_id": 58727,
+     "spell4_base_id": 38138,
+     "client_description": "[Dungeon][KV] Forgemaster Trogun - Foehunter - Pull Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 6000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      20.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Summon Spheres of Primal Fire",
+     "spell4_id": 58751,
+     "spell4_base_id": 38160,
+     "client_description": "[KV] e449 - Forgemaster Trogun - Summon Spheres - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Aura of Primal Fire",
+     "spell4_id": 58764,
+     "spell4_base_id": 38165,
+     "client_description": "[KV] e449  - Forgemaster Trogun - Flame Sphere Aura - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 8773,
+       "shape": "circle",
+       "params": [
+        2.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      60387
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Surge of Primal Fire",
+     "spell4_id": 58767,
+     "spell4_base_id": 38168,
+     "client_description": "[KV] e449 - Forgemaster Trogun - Flame Sphere Explosion - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Essence of Primal Fire",
+     "spell4_id": 58770,
+     "spell4_base_id": 38171,
+     "client_description": "[KV] e449 - Forgemaster Trogun - Flame Sphere Aura Buff - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Bad Aura of Primal Fire",
+     "spell4_id": 58777,
+     "spell4_base_id": 38177,
+     "client_description": "[KV] e449 -  Forgemaster Trogun - Flame Sphere Aura - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 8782,
+       "shape": "circle",
+       "params": [
+        5.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      60387
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Essence of Primal Fire",
+     "spell4_id": 60501,
+     "spell4_base_id": 38940,
+     "client_description": "[KV] e449 -  Forgemaster Trogun - Flame Sphere Aura Buff - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Volcanic Strike",
+     "spell4_id": 63106,
+     "spell4_base_id": 41268,
+     "client_description": "[KV] e449 - Forgemaster Trogun - Volcanic Strike - Veteran Base - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 7198,
+       "shape": "circle",
+       "params": [
+        5.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2000,
+       "offset_xz": [
+        0.0,
+        7.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      52507,
+      58767
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Exanite Cuts",
+     "spell4_id": 63107,
+     "spell4_base_id": 41269,
+     "client_description": "[DEPRECATE] [KV] e449 -  Forgemaster Trogun - Flame Sphere Aura Buff - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      999.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Essence of Primal Fire",
+     "spell4_id": 80331,
+     "spell4_base_id": 55871,
+     "client_description": "[KV] e449 - Trogun - Essence of Primal Fire Beam - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      500.0
+     ],
+     "source": "derived"
+    }
+   ],
+   "sources": []
+  }
+ ],
+ "sources": [
+  "https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/",
+  "https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth",
+  "https://web.archive.org/web/2016/http://www.jabbithole.com/public-events/forging-an-armageddon-161",
+  "https://wildstar.fandom.com/wiki/List_of_Ruins_of_Kel_Voreth_achievements"
+ ]
+}

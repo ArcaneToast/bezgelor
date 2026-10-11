@@ -1,0 +1,7497 @@
+{
+ "schema": "bezgelor.instance.v1",
+ "generated_by": "docs/dungeons research pass 2026-10-10 (not wired into code)",
+ "slug": "stormtalons-lair",
+ "name": "Stormtalon's Lair",
+ "kind": "dungeon",
+ "level": {
+  "normal_creature_level": 20,
+  "queue_min": 20,
+  "portal_level_range": [
+   17,
+   20
+  ],
+  "veteran_creature_level": 50,
+  "prime_queue_level": 50
+ },
+ "difficulties": {
+  "normal": {
+   "creature_tier": 1,
+   "matching_game_map_id": 10
+  },
+  "veteran": {
+   "creature_tier": 5,
+   "note": "veteran rows are the tier-5 Creature2 rows; the client in this build only queues them as Prime"
+  },
+  "prime": {
+   "matching_game_map_ids": [
+    15,
+    123
+   ],
+   "note": "no Prime creature rows; veteran rows scaled by World.primeLevelMax=15 (derived, World 382)"
+  }
+ },
+ "expected_completion_minutes": 35,
+ "timer_bonus_minutes": 40,
+ "world_id": 382,
+ "world_asset": "Map/EthnDunon",
+ "zone_ids": [
+  271
+ ],
+ "public_event_ids": [
+  145
+ ],
+ "matching_game_map_ids": [
+  10,
+  15,
+  123
+ ],
+ "coordinate_note": "position = [x, y, z] with y up (WorldLocation2 position0..2); yaw in degrees about +y from the WorldLocation2 facing quaternion",
+ "labels": {
+  "derived": "from client tables (table and row cited in basis)",
+  "reference": "from a public guide or video (URL in basis)",
+  "guess": "extrapolated (reasoning in basis)"
+ },
+ "entrances": [
+  {
+   "label": "instance start (players appear here)",
+   "position": [
+    15.76,
+    8.94,
+    -5.27
+   ],
+   "yaw": 160.9,
+   "world_location_id": 17697,
+   "source": "guess",
+   "basis": "WorldLocation2 17697 and 1275 share one position (15.8, 8.9, -5.3) at the south end of the map, the pattern NF uses for two-team map_entrance rows; nothing else references them. The progression runs north from here."
+  },
+  {
+   "label": "open-world entrance portal in Galeras (world 51)",
+   "position": [
+    5597.29,
+    -997.71,
+    -1787.27
+   ],
+   "yaw": -33.3,
+   "source": "derived",
+   "basis": "NF world DB retail capture, nf-worlddb/repo/Alizar/Galeras.sql line 26870: creature 23700 (InstancePortal 13 \"Enter Stormtalon's Lair\"), world 51 area 937, rotation -0.5809 rad."
+  }
+ ],
+ "objectives": [
+  {
+   "event_id": 145,
+   "objective_id": 312,
+   "type": 0,
+   "count": 1,
+   "target_group_id": 2585,
+   "creature_ids": [
+    17160,
+    33405
+   ],
+   "world_location_id": 12733,
+   "medal_points": 500,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -88.5,
+    -11.51,
+    123.56
+   ]
+  },
+  {
+   "event_id": 145,
+   "objective_id": 313,
+   "type": 0,
+   "count": 1,
+   "target_group_id": 2586,
+   "creature_ids": [
+    17166,
+    32703
+   ],
+   "world_location_id": 12734,
+   "medal_points": 500,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -52.71,
+    -48.69,
+    220.79
+   ]
+  },
+  {
+   "event_id": 145,
+   "objective_id": 314,
+   "type": 5,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": 12736,
+   "medal_points": 500,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    54.27,
+    -11.57,
+    257.23
+   ]
+  },
+  {
+   "event_id": 145,
+   "objective_id": 464,
+   "type": 4,
+   "count": 5,
+   "target_group_id": 1661,
+   "creature_ids": [
+    17191
+   ],
+   "world_location_id": 17911,
+   "medal_points": 375,
+   "category": 1,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -191.59,
+    -32.25,
+    153.13
+   ]
+  },
+  {
+   "event_id": 145,
+   "objective_id": 539,
+   "type": 0,
+   "count": 12,
+   "target_group_id": 2977,
+   "creature_ids": [],
+   "world_location_id": 20524,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -1.92,
+    10.17,
+    63.67
+   ]
+  },
+  {
+   "event_id": 145,
+   "objective_id": 540,
+   "type": 6,
+   "count": 0,
+   "target_group_id": 1831,
+   "creature_ids": [
+    18524
+   ],
+   "world_location_id": 12736,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    54.27,
+    -11.57,
+    257.23
+   ]
+  },
+  {
+   "event_id": 145,
+   "objective_id": 554,
+   "type": 4,
+   "count": 15,
+   "target_group_id": 2548,
+   "creature_ids": [
+    24307
+   ],
+   "world_location_id": null,
+   "medal_points": 375,
+   "category": 1,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 145,
+   "objective_id": 555,
+   "type": 4,
+   "count": 1,
+   "target_group_id": 2978,
+   "creature_ids": [
+    24314
+   ],
+   "world_location_id": 17904,
+   "medal_points": 0,
+   "category": 1,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -95.88,
+    -9.16,
+    157.33
+   ]
+  },
+  {
+   "event_id": 145,
+   "objective_id": 556,
+   "type": 0,
+   "count": 1,
+   "target_group_id": 3030,
+   "creature_ids": [
+    24474,
+    34711
+   ],
+   "world_location_id": 17903,
+   "medal_points": 500,
+   "category": 1,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    202.41,
+    -29.89,
+    224.3
+   ]
+  },
+  {
+   "event_id": 145,
+   "objective_id": 557,
+   "type": 0,
+   "count": 19,
+   "target_group_id": 11121,
+   "creature_ids": [
+    24474,
+    33361,
+    17160,
+    36796,
+    36862,
+    37140,
+    37141,
+    33362,
+    33405,
+    36758,
+    34697,
+    37144,
+    34711,
+    37145
+   ],
+   "world_location_id": null,
+   "medal_points": 375,
+   "category": 1,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 145,
+   "objective_id": 558,
+   "type": 5,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": 20740,
+   "medal_points": 0,
+   "category": 1,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -298.78,
+    9.42,
+    232.86
+   ]
+  },
+  {
+   "event_id": 145,
+   "objective_id": 559,
+   "type": 4,
+   "count": 2,
+   "target_group_id": 3679,
+   "creature_ids": [
+    31587
+   ],
+   "world_location_id": 20747,
+   "medal_points": 0,
+   "category": 1,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -259.47,
+    0.31,
+    137.18
+   ]
+  },
+  {
+   "event_id": 145,
+   "objective_id": 561,
+   "type": 5,
+   "count": 6,
+   "target_group_id": 3474,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 375,
+   "category": 1,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 145,
+   "objective_id": 562,
+   "type": 4,
+   "count": 8,
+   "target_group_id": 4419,
+   "creature_ids": [
+    27262
+   ],
+   "world_location_id": null,
+   "medal_points": 375,
+   "category": 1,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 145,
+   "objective_id": 828,
+   "type": 0,
+   "count": 1,
+   "target_group_id": 3921,
+   "creature_ids": [
+    33361,
+    33362
+   ],
+   "world_location_id": 25667,
+   "medal_points": 500,
+   "category": 1,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -337.2,
+    -3.67,
+    90.12
+   ]
+  },
+  {
+   "event_id": 145,
+   "objective_id": 842,
+   "type": 5,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 145,
+   "objective_id": 843,
+   "type": 0,
+   "count": 27,
+   "target_group_id": 11121,
+   "creature_ids": [
+    24474,
+    33361,
+    17160,
+    36796,
+    36862,
+    37140,
+    37141,
+    33362,
+    33405,
+    36758,
+    34697,
+    37144,
+    34711,
+    37145
+   ],
+   "world_location_id": null,
+   "medal_points": 400,
+   "category": 3,
+   "fail_ms": 900000,
+   "source": "derived"
+  },
+  {
+   "event_id": 145,
+   "objective_id": 844,
+   "type": 5,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": 12734,
+   "medal_points": 400,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -52.71,
+    -48.69,
+    220.79
+   ]
+  },
+  {
+   "event_id": 145,
+   "objective_id": 1692,
+   "type": 17,
+   "count": null,
+   "target_group_id": 6522,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 1,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 145,
+   "objective_id": 2380,
+   "type": 5,
+   "count": 0,
+   "target_group_id": 2585,
+   "creature_ids": [
+    17160,
+    33405
+   ],
+   "world_location_id": null,
+   "medal_points": 400,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 145,
+   "objective_id": 2381,
+   "type": 5,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 400,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 145,
+   "objective_id": 2382,
+   "type": 5,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 400,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 145,
+   "objective_id": 2487,
+   "type": 5,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 3,
+   "fail_ms": 15000,
+   "source": "derived"
+  },
+  {
+   "event_id": 145,
+   "objective_id": 3201,
+   "type": 25,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 2500,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 145,
+   "objective_id": 4867,
+   "type": 5,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": 20740,
+   "medal_points": 0,
+   "category": 1,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    -298.78,
+    9.42,
+    232.86
+   ]
+  },
+  {
+   "event_id": 145,
+   "objective_id": 5177,
+   "type": 5,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 145,
+   "objective_id": 5343,
+   "type": 5,
+   "count": 18,
+   "target_group_id": 14476,
+   "creature_ids": [
+    75736
+   ],
+   "world_location_id": null,
+   "medal_points": 2000,
+   "category": 1,
+   "fail_ms": null,
+   "source": "derived"
+  }
+ ],
+ "anchors": [
+  {
+   "world_location_id": 1275,
+   "position": [
+    15.76,
+    8.94,
+    -5.27
+   ],
+   "yaw": 160.9,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "instance start, second team (guess)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 1286,
+   "position": [
+    3.69,
+    8.95,
+    -7.28
+   ],
+   "yaw": 182.4,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "start area, unknown",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12638,
+   "position": [
+    40.9,
+    -89.36,
+    172.63
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12639,
+   "position": [
+    40.9,
+    -86.36,
+    172.63
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12640,
+   "position": [
+    40.9,
+    -83.36,
+    172.63
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12644,
+   "position": [
+    40.9,
+    -89.36,
+    181.17
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12645,
+   "position": [
+    40.9,
+    -86.36,
+    181.17
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12646,
+   "position": [
+    40.9,
+    -83.36,
+    181.17
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12657,
+   "position": [
+    -1.56,
+    10.97,
+    68.63
+   ],
+   "yaw": -0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "intro: zealot rush centre (guess)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12681,
+   "position": [
+    -220.98,
+    -31.74,
+    140.25
+   ],
+   "yaw": -97.4,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "prisoner cage (guess)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12682,
+   "position": [
+    -181.65,
+    -32.36,
+    111.3
+   ],
+   "yaw": 223.4,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "prisoner cage (guess)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12683,
+   "position": [
+    -143.79,
+    -32.84,
+    168.16
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "prisoner cage (guess)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12729,
+   "position": [
+    76.34,
+    -9.78,
+    274.84
+   ],
+   "yaw": 33.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "Thundercall High Priest, summoning (guess)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12730,
+   "position": [
+    54.13,
+    -3.44,
+    257.6
+   ],
+   "yaw": 210.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "Stormtalon perch (guess)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12733,
+   "position": [
+    -88.5,
+    -11.51,
+    123.56
+   ],
+   "yaw": 202.8,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": "PublicEventObjective312.worldLocation2Id'Defeat Blade-Wind the Invoker to stop him from channeling pr'",
+   "use": "objective 312 Blade-Wind the Invoker",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12734,
+   "position": [
+    -52.71,
+    -48.69,
+    220.79
+   ],
+   "yaw": 90.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": "PublicEventObjective313.worldLocation2Id'Eliminate Aethros to gain access to the summoning area';PublicEventObjective844.worldLocation2Id'Defeat Aethros without anyone being caught by a tornado'",
+   "use": "objective 313 Aethros",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12736,
+   "position": [
+    54.27,
+    -11.57,
+    257.23
+   ],
+   "yaw": 210.0,
+   "radius": 25.0,
+   "zone_id": 271,
+   "referenced_by": "PublicEventObjective314.worldLocation2Id'Destroy Stormtalon before he is unleashed upon Nexus';PublicEventObjective540.worldLocation2Id'Battle your way through Stormtalon's Lair to put a stop to t'",
+   "use": "objective 314/540 Stormtalon arena (r25)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12761,
+   "position": [
+    -78.41,
+    -22.56,
+    157.16
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12762,
+   "position": [
+    -66.4,
+    -24.08,
+    147.25
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12763,
+   "position": [
+    -75.03,
+    -22.63,
+    136.97
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12764,
+   "position": [
+    -54.97,
+    -24.0,
+    143.66
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12765,
+   "position": [
+    -85.5,
+    -24.96,
+    147.07
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12766,
+   "position": [
+    -96.8,
+    -22.53,
+    139.71
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12767,
+   "position": [
+    -96.68,
+    -24.12,
+    153.73
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12768,
+   "position": [
+    -106.72,
+    -24.31,
+    126.45
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12769,
+   "position": [
+    -116.9,
+    -24.1,
+    124.57
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12770,
+   "position": [
+    -111.66,
+    -23.94,
+    137.64
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12771,
+   "position": [
+    -63.33,
+    -24.14,
+    112.67
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12772,
+   "position": [
+    -70.68,
+    -24.14,
+    101.02
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12785,
+   "position": [
+    -24.57,
+    12.09,
+    5.98
+   ],
+   "yaw": -58.1,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": "Quest25497.WorldLocation2IdReceiver'[Dungeon] The Eye of the Storm'",
+   "use": "quest location link \"Stormtalon's Lair\" (Quest2 5497 receiver)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12819,
+   "position": [
+    -58.99,
+    -9.25,
+    105.87
+   ],
+   "yaw": -93.6,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "east approach to Blade-Wind, unknown (guess: sentinel posts)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12820,
+   "position": [
+    -58.85,
+    -9.57,
+    128.0
+   ],
+   "yaw": -88.6,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "east approach to Blade-Wind, unknown",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12821,
+   "position": [
+    -60.2,
+    -9.53,
+    151.65
+   ],
+   "yaw": -85.8,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "east approach to Blade-Wind, unknown",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12825,
+   "position": [
+    -56.08,
+    -23.89,
+    124.99
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12826,
+   "position": [
+    -78.87,
+    -22.82,
+    112.6
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12827,
+   "position": [
+    -69.41,
+    -23.71,
+    127.49
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12828,
+   "position": [
+    -105.86,
+    -24.15,
+    112.15
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12829,
+   "position": [
+    -99.49,
+    -23.85,
+    100.22
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12830,
+   "position": [
+    -115.48,
+    -24.43,
+    111.87
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12831,
+   "position": [
+    -86.88,
+    -24.94,
+    104.08
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12832,
+   "position": [
+    -109.63,
+    -24.42,
+    99.79
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12849,
+   "position": [
+    40.9,
+    -89.36,
+    190.47
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12850,
+   "position": [
+    40.9,
+    -86.36,
+    190.47
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12851,
+   "position": [
+    40.9,
+    -83.36,
+    190.47
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12852,
+   "position": [
+    40.9,
+    -89.36,
+    161.71
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12853,
+   "position": [
+    40.9,
+    -86.36,
+    161.71
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12854,
+   "position": [
+    40.9,
+    -83.36,
+    161.71
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12855,
+   "position": [
+    40.9,
+    -89.36,
+    152.51
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12856,
+   "position": [
+    40.9,
+    -86.36,
+    152.51
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12857,
+   "position": [
+    40.9,
+    -83.36,
+    152.51
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 12957,
+   "position": [
+    -148.44,
+    -32.29,
+    140.16
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "prisoner area, unknown",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 13127,
+   "position": [
+    -95.91,
+    -85.93,
+    189.92
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "deep below the Aethros arena (y -86): fall volume or respawn (guess)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 17697,
+   "position": [
+    15.76,
+    8.94,
+    -5.27
+   ],
+   "yaw": 160.9,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "instance start (guess)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 17903,
+   "position": [
+    202.41,
+    -29.89,
+    224.3
+   ],
+   "yaw": 180.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": "PublicEventObjective556.worldLocation2Id'Defeat Arcanist Breeze-Binder to acquire the encryption key '",
+   "use": "objective 556 Arcanist Breeze-Binder",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 17904,
+   "position": [
+    -95.88,
+    -9.16,
+    157.33
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": "PublicEventObjective555.worldLocation2Id'Obtain the data stored in the Thundercall Data Altar'",
+   "use": "objective 555 Thundercall Data Altar",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 17908,
+   "position": [
+    94.89,
+    -11.11,
+    246.46
+   ],
+   "yaw": 0.0,
+   "radius": 155.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 17911,
+   "position": [
+    -191.59,
+    -32.25,
+    153.13
+   ],
+   "yaw": 0.0,
+   "radius": 80.0,
+   "zone_id": 271,
+   "referenced_by": "PublicEventObjective464.worldLocation2Id'Rescue the Thundercall Sacrificial Prisoners trapped in cage'",
+   "use": "objective 464 prisoner cages area (r80)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 20524,
+   "position": [
+    -1.92,
+    10.17,
+    63.67
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": "PublicEventObjective539.worldLocation2Id'Survive the rush of Thundercall Pell Zealots!'",
+   "use": "objective 539 Survive the Thundercall Pell Zealots",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 20740,
+   "position": [
+    -298.78,
+    9.42,
+    232.86
+   ],
+   "yaw": -39.4,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": "PublicEventObjective558.worldLocation2Id'Activate the Improvement Construction Platform to install an';PublicEventObjective4867.worldLocation2Id'Enable the Invoker's Holocrypt'",
+   "use": "objective 558/4867 Improvement Construction Platform (Holo-Crypt)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 20741,
+   "position": [
+    -300.98,
+    10.53,
+    244.38
+   ],
+   "yaw": -41.4,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "Holo-Crypt (guess)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 20747,
+   "position": [
+    -259.47,
+    0.31,
+    137.18
+   ],
+   "yaw": 0.0,
+   "radius": 80.0,
+   "zone_id": 271,
+   "referenced_by": "PublicEventObjective559.worldLocation2Id'Activate the Launch Pads to reach hidden areas!'",
+   "use": "objective 559 launch pads area (r80)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 24441,
+   "position": [
+    -249.44,
+    -7.04,
+    73.15
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "Drift-Catcher's Treasure (guess)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 25667,
+   "position": [
+    -337.2,
+    -3.67,
+    90.12
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": "PublicEventObjective828.worldLocation2Id'Find and kill Overseer Drift-Catcher'",
+   "use": "objective 828 Overseer Drift-Catcher",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 25668,
+   "position": [
+    198.34,
+    -23.05,
+    296.04
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "Breeze-Binder area, unknown",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 27478,
+   "position": [
+    54.27,
+    -11.57,
+    257.23
+   ],
+   "yaw": 0.0,
+   "radius": 25.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "Stormtalon arena volume (r25)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28343,
+   "position": [
+    -107.59,
+    -38.21,
+    246.63
+   ],
+   "yaw": 9.2,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28344,
+   "position": [
+    -104.02,
+    -40.7,
+    195.25
+   ],
+   "yaw": 12.7,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28345,
+   "position": [
+    -78.11,
+    -44.01,
+    251.82
+   ],
+   "yaw": 9.7,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28346,
+   "position": [
+    -74.59,
+    -45.5,
+    186.48
+   ],
+   "yaw": 9.3,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28347,
+   "position": [
+    -47.18,
+    -46.25,
+    243.64
+   ],
+   "yaw": 8.6,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28348,
+   "position": [
+    -42.0,
+    -46.07,
+    181.59
+   ],
+   "yaw": 10.3,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28364,
+   "position": [
+    -26.52,
+    -43.7,
+    245.53
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28365,
+   "position": [
+    -38.56,
+    -44.76,
+    246.51
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28366,
+   "position": [
+    -51.01,
+    -46.18,
+    247.0
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28367,
+   "position": [
+    -63.11,
+    -45.55,
+    247.49
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28368,
+   "position": [
+    -75.57,
+    -43.7,
+    247.03
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28369,
+   "position": [
+    -18.89,
+    -47.33,
+    234.6
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28370,
+   "position": [
+    -30.88,
+    -47.75,
+    234.65
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28371,
+   "position": [
+    -43.7,
+    -46.79,
+    234.81
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28372,
+   "position": [
+    -56.48,
+    -47.43,
+    234.62
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28373,
+   "position": [
+    -68.6,
+    -46.36,
+    235.0
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28374,
+   "position": [
+    -0.93,
+    -48.93,
+    221.35
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28375,
+   "position": [
+    -11.82,
+    -48.35,
+    221.34
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28376,
+   "position": [
+    -24.01,
+    -48.49,
+    221.48
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28377,
+   "position": [
+    -36.07,
+    -47.52,
+    221.37
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28378,
+   "position": [
+    -49.11,
+    -48.13,
+    221.94
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28379,
+   "position": [
+    -62.5,
+    -46.83,
+    222.21
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28386,
+   "position": [
+    -88.07,
+    -39.69,
+    245.59
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28387,
+   "position": [
+    -81.43,
+    -44.95,
+    234.88
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28388,
+   "position": [
+    -93.68,
+    -42.78,
+    234.78
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28389,
+   "position": [
+    -75.59,
+    -44.86,
+    222.26
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28390,
+   "position": [
+    -88.39,
+    -41.9,
+    222.62
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28391,
+   "position": [
+    -100.88,
+    -42.35,
+    223.01
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28400,
+   "position": [
+    -6.54,
+    -48.34,
+    207.59
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28401,
+   "position": [
+    -18.89,
+    -48.31,
+    207.7
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28402,
+   "position": [
+    -30.71,
+    -48.73,
+    208.18
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28403,
+   "position": [
+    -43.39,
+    -48.1,
+    208.71
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28404,
+   "position": [
+    -56.04,
+    -46.91,
+    208.85
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28405,
+   "position": [
+    -69.64,
+    -45.9,
+    209.78
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28406,
+   "position": [
+    -82.31,
+    -45.18,
+    210.1
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28407,
+   "position": [
+    -94.47,
+    -43.19,
+    210.66
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28412,
+   "position": [
+    -11.66,
+    -48.7,
+    193.84
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28413,
+   "position": [
+    -24.3,
+    -48.4,
+    194.74
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28414,
+   "position": [
+    -36.97,
+    -47.85,
+    195.54
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28415,
+   "position": [
+    -50.13,
+    -46.75,
+    195.93
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28416,
+   "position": [
+    -62.0,
+    -46.83,
+    196.85
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28417,
+   "position": [
+    -75.58,
+    -44.87,
+    197.77
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28430,
+   "position": [
+    -67.56,
+    12.47,
+    -143.5
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "far south (z -143), unknown",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28433,
+   "position": [
+    -14.54,
+    -49.13,
+    203.36
+   ],
+   "yaw": 109.8,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28443,
+   "position": [
+    -124.84,
+    -38.85,
+    224.48
+   ],
+   "yaw": -90.1,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": "Spell45341.effTeleport.db0",
+   "use": "Aethros pull-in teleport target (Spell4 45341)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28478,
+   "position": [
+    -13.66,
+    -46.72,
+    232.84
+   ],
+   "yaw": 16.8,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28625,
+   "position": [
+    -70.09,
+    -9.51,
+    118.23
+   ],
+   "yaw": 119.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "Thundercall Channeler ring (guess: faces the boss)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28626,
+   "position": [
+    -79.96,
+    -9.4,
+    141.83
+   ],
+   "yaw": 29.7,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "Thundercall Channeler ring (guess)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28627,
+   "position": [
+    -104.06,
+    -9.37,
+    132.8
+   ],
+   "yaw": -72.6,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "Thundercall Channeler ring (guess)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28628,
+   "position": [
+    -94.56,
+    -9.26,
+    108.9
+   ],
+   "yaw": 216.8,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "Thundercall Channeler ring (guess)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 28732,
+   "position": [
+    60.21,
+    -11.48,
+    257.31
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "Stormtalon arena centre, unknown",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 29164,
+   "position": [
+    -122.51,
+    -39.37,
+    228.37
+   ],
+   "yaw": -89.7,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": "Spell83319.effTeleport.db0",
+   "use": "Aethros pull-in teleport target",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 29165,
+   "position": [
+    -121.46,
+    -38.75,
+    221.25
+   ],
+   "yaw": -94.9,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": "Spell83320.effTeleport.db0",
+   "use": "Aethros pull-in teleport target",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 29166,
+   "position": [
+    -124.4,
+    -38.15,
+    217.05
+   ],
+   "yaw": -90.6,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": "Spell83321.effTeleport.db0",
+   "use": "Aethros pull-in teleport target",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 29167,
+   "position": [
+    -127.52,
+    -38.51,
+    230.37
+   ],
+   "yaw": -78.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": "Spell83322.effTeleport.db0",
+   "use": "Aethros pull-in teleport target",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 29559,
+   "position": [
+    -100.44,
+    -39.2,
+    244.17
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 29560,
+   "position": [
+    -110.82,
+    -39.94,
+    244.12
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 29561,
+   "position": [
+    -105.85,
+    -41.99,
+    234.64
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 29562,
+   "position": [
+    -110.69,
+    -41.49,
+    222.83
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 29563,
+   "position": [
+    -105.9,
+    -42.02,
+    211.38
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 29564,
+   "position": [
+    -87.85,
+    -44.49,
+    198.02
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 29565,
+   "position": [
+    -100.0,
+    -42.06,
+    198.74
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 29566,
+   "position": [
+    -111.51,
+    -39.99,
+    199.13
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 29568,
+   "position": [
+    -5.7,
+    -49.31,
+    181.99
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 29569,
+   "position": [
+    -17.87,
+    -48.82,
+    182.12
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 29570,
+   "position": [
+    -30.97,
+    -45.37,
+    183.76
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 29571,
+   "position": [
+    -42.85,
+    -46.68,
+    183.9
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 29572,
+   "position": [
+    -57.06,
+    -46.84,
+    183.68
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 29573,
+   "position": [
+    -69.32,
+    -43.61,
+    185.84
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 29574,
+   "position": [
+    -80.97,
+    -44.06,
+    185.95
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 29575,
+   "position": [
+    -95.06,
+    -41.8,
+    189.24
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 29663,
+   "position": [
+    -11.65,
+    -47.29,
+    177.11
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 38051,
+   "position": [
+    3.25,
+    15.17,
+    22.55
+   ],
+   "yaw": 162.6,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "intro: Thundercall High Priest vignette (guess)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 38053,
+   "position": [
+    6.72,
+    13.42,
+    69.91
+   ],
+   "yaw": 174.9,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "intro: zealot rush spawn (guess)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 38054,
+   "position": [
+    -5.13,
+    9.82,
+    61.17
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "intro: zealot rush spawn (guess)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 38055,
+   "position": [
+    -11.25,
+    9.06,
+    53.6
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "intro: zealot rush spawn (guess)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 38056,
+   "position": [
+    -3.7,
+    17.02,
+    46.79
+   ],
+   "yaw": 183.5,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "intro: High Priest on the ledge (guess)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 45700,
+   "position": [
+    19.08,
+    -48.22,
+    211.51
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "Aethros arena east exit (guess: door 36078)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 45701,
+   "position": [
+    17.91,
+    -49.11,
+    157.93
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "Aethros arena south-east, unknown",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 47413,
+   "position": [
+    -116.95,
+    -34.28,
+    252.53
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 47414,
+   "position": [
+    -98.68,
+    -34.38,
+    253.41
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 47415,
+   "position": [
+    -86.21,
+    -37.3,
+    253.92
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 47416,
+   "position": [
+    -71.49,
+    -42.98,
+    256.31
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 47417,
+   "position": [
+    -57.52,
+    -40.39,
+    256.85
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 48039,
+   "position": [
+    -87.31,
+    -8.79,
+    158.57
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "datacube Power Conduit (guess)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 48040,
+   "position": [
+    -19.05,
+    -43.95,
+    172.38
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "datacube Elemental Stabilization (guess)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 48041,
+   "position": [
+    18.15,
+    -6.18,
+    226.66
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "datacube Divine Incubation (guess)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 48768,
+   "position": [
+    -181.54,
+    -32.34,
+    175.38
+   ],
+   "yaw": 16.2,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "prisoner cage (guess)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 48770,
+   "position": [
+    -185.31,
+    -32.29,
+    114.86
+   ],
+   "yaw": 89.8,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "prisoner (guess, pairs with cage 12682)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 48771,
+   "position": [
+    -222.27,
+    -31.59,
+    135.35
+   ],
+   "yaw": -88.7,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "prisoner (guess, pairs with cage 12681)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 48772,
+   "position": [
+    -216.94,
+    -31.45,
+    85.94
+   ],
+   "yaw": -98.2,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "prisoner cage (guess)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 50145,
+   "position": [
+    114.21,
+    -17.13,
+    321.24
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "beyond the arena, unknown",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 50168,
+   "position": [
+    81.83,
+    -10.61,
+    305.7
+   ],
+   "yaw": 53.7,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "exit portal after Stormtalon (guess)",
+   "source": "derived"
+  },
+  {
+   "world_location_id": 50172,
+   "position": [
+    -47.25,
+    -8.71,
+    143.59
+   ],
+   "yaw": 87.1,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 51099,
+   "position": [
+    18.61,
+    -8.92,
+    235.66
+   ],
+   "yaw": 214.7,
+   "radius": 1.0,
+   "zone_id": 271,
+   "referenced_by": null,
+   "use": "arena approach, unknown",
+   "source": "derived"
+  }
+ ],
+ "doors": [
+  {
+   "creature_id": 35180,
+   "name": "Stone Wall",
+   "opens_on_objective": 312,
+   "position": [
+    -46.85,
+    -9.57,
+    128.0
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 35180 \"e312 - Stone wall - Blade-Wind Door\"; tied to objective 312 by its eNNN tag. Placement guessed on the east approach (WL12819-12821 line up north-south there)."
+  },
+  {
+   "creature_id": 40735,
+   "name": "Stone Wall",
+   "opens_on_objective": null,
+   "position": [
+    -130.84,
+    -38.85,
+    224.48
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 40735 \"e313 - Stone Wall Entrance - Aethros Door\": closes the arena entrance during the fight. Placed just west of the pull-in teleport target WL28443, which is where players are pulled back to."
+  },
+  {
+   "creature_id": 36078,
+   "name": "Stone Wall",
+   "opens_on_objective": 313,
+   "position": [
+    19.08,
+    -48.22,
+    211.51
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 36078 \"e313 - Stone Wall - Aethros Door\" opens when objective 313 completes; placed at the east edge of the arena (WL45700), the side that faces Stormtalon."
+  },
+  {
+   "creature_id": 36079,
+   "name": "Stone Wall",
+   "opens_on_objective": 314,
+   "position": [
+    75.83,
+    -10.61,
+    299.7
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 36079 \"e314 - Stone Wall - Stormtalon Door\"; guessed between the arena and the exit portal."
+  }
+ ],
+ "spawns": [
+  {
+   "id": "stl-invoker",
+   "label": "Blade-Wind the Invoker (boss 1)",
+   "creature_id": {
+    "normal": 17160,
+    "veteran": 33405
+   },
+   "name": "Blade-Wind the Invoker",
+   "position": [
+    -88.5,
+    -11.51,
+    123.56
+   ],
+   "yaw": 202.8,
+   "encounter": "blade_wind",
+   "role": "boss",
+   "source": "guess",
+   "basis": "At the objective 312 anchor WorldLocation2 12733 (derived); that the boss stands on the anchor is a guess."
+  },
+  {
+   "id": "stl-channeler-1",
+   "label": "Thundercall Channeler",
+   "creature_id": {
+    "normal": 17173,
+    "veteran": 34702
+   },
+   "name": "Thundercall Channeler",
+   "position": [
+    -70.09,
+    -9.51,
+    118.23
+   ],
+   "yaw": 119.0,
+   "encounter": "blade_wind",
+   "role": "add",
+   "source": "guess",
+   "basis": "Four WorldLocation2 rows (28625-28628) ring the boss at 16-20 units, each facing it; Spell4 26613/63331 show channelers holding his Sonic Barrier."
+  },
+  {
+   "id": "stl-channeler-2",
+   "label": "Thundercall Channeler",
+   "creature_id": {
+    "normal": 17173,
+    "veteran": 34702
+   },
+   "name": "Thundercall Channeler",
+   "position": [
+    -79.96,
+    -9.4,
+    141.83
+   ],
+   "yaw": 29.7,
+   "encounter": "blade_wind",
+   "role": "add",
+   "source": "guess",
+   "basis": "See stl-channeler-1."
+  },
+  {
+   "id": "stl-channeler-3",
+   "label": "Thundercall Channeler",
+   "creature_id": {
+    "normal": 17173,
+    "veteran": 34702
+   },
+   "name": "Thundercall Channeler",
+   "position": [
+    -104.06,
+    -9.37,
+    132.8
+   ],
+   "yaw": -72.6,
+   "encounter": "blade_wind",
+   "role": "add",
+   "source": "guess",
+   "basis": "See stl-channeler-1."
+  },
+  {
+   "id": "stl-channeler-4",
+   "label": "Thundercall Channeler",
+   "creature_id": {
+    "normal": 17173,
+    "veteran": 34702
+   },
+   "name": "Thundercall Channeler",
+   "position": [
+    -94.56,
+    -9.26,
+    108.9
+   ],
+   "yaw": 216.8,
+   "encounter": "blade_wind",
+   "role": "add",
+   "source": "guess",
+   "basis": "See stl-channeler-1."
+  },
+  {
+   "id": "stl-aethros",
+   "label": "Aethros (boss 2)",
+   "creature_id": {
+    "normal": 17166,
+    "veteran": 32703
+   },
+   "name": "Aethros",
+   "position": [
+    -52.71,
+    -48.69,
+    220.79
+   ],
+   "yaw": 90.0,
+   "encounter": "aethros",
+   "role": "boss",
+   "source": "guess",
+   "basis": "At the objective 313 anchor WorldLocation2 12734 (derived)."
+  },
+  {
+   "id": "stl-aethros-pull-unit",
+   "label": "Aethros Invisible Pull Unit",
+   "creature_id": {
+    "normal": 46689
+   },
+   "name": "Aethros Invisible Pull Unit",
+   "position": [
+    -52.71,
+    -48.69,
+    220.79
+   ],
+   "yaw": 90.0,
+   "encounter": "aethros",
+   "role": "helper",
+   "source": "guess",
+   "basis": "Creature2 46689 casts Spell4 45341 (teleport to WorldLocation2 28443); placed with the boss."
+  },
+  {
+   "id": "stl-aethros-noncombat",
+   "label": "Aethros (non-combat stand-in)",
+   "creature_id": {
+    "normal": 32937,
+    "veteran": 34034
+   },
+   "name": "Aethros",
+   "position": [
+    -52.71,
+    -48.69,
+    220.79
+   ],
+   "yaw": 90.0,
+   "encounter": "aethros",
+   "role": "helper",
+   "source": "guess",
+   "basis": "Creature2 32937/34034 \"Invisible Unit for Aethros Non-Combat\": present before the pull; same anchor as the boss."
+  },
+  {
+   "id": "stl-stormtalon",
+   "label": "Stormtalon (final boss)",
+   "creature_id": {
+    "normal": 17163,
+    "veteran": 33406
+   },
+   "name": "Stormtalon",
+   "position": [
+    54.13,
+    -3.44,
+    257.6
+   ],
+   "yaw": 210.0,
+   "encounter": "stormtalon",
+   "role": "boss",
+   "source": "guess",
+   "basis": "WorldLocation2 12730 sits 8 units above the arena volume WL12736 (r25, objective 314); a summoned flyer arriving on a perch fits. Guess."
+  },
+  {
+   "id": "stl-stormtalon-facility",
+   "label": "Invis Unit for Facility (Stormtalon)",
+   "creature_id": {
+    "normal": 36707
+   },
+   "name": "Invis Unit",
+   "position": [
+    54.27,
+    -11.57,
+    257.23
+   ],
+   "yaw": 210.0,
+   "encounter": "stormtalon",
+   "role": "helper",
+   "source": "guess",
+   "basis": "Creature2 36707 \"e314 - Invis Unit for Facility - Boss\"; arena centre."
+  },
+  {
+   "id": "stl-high-priest-summon",
+   "label": "Thundercall High Priest (summoning ritual, flavour)",
+   "creature_id": {
+    "normal": 17196,
+    "veteran": 34706
+   },
+   "name": "Thundercall High Priest",
+   "position": [
+    76.34,
+    -9.78,
+    274.84
+   ],
+   "yaw": 33.0,
+   "encounter": "stormtalon",
+   "role": "flavour",
+   "source": "guess",
+   "basis": "Creature2 17196 \"e540 - Thundercall High-Priest - Flavor\" belongs to objective 540 (enter the arena volume). WL12729 is the unassigned anchor at the arena edge."
+  },
+  {
+   "id": "stl-incubator",
+   "label": "Stormtalon's Thunder-Incubator",
+   "creature_id": {
+    "normal": 17209
+   },
+   "name": "Stormtalon's Thunder-Incubator",
+   "position": [
+    60.21,
+    -11.48,
+    257.31
+   ],
+   "yaw": 0.0,
+   "encounter": "stormtalon",
+   "role": "flavour",
+   "source": "guess",
+   "basis": "Creature2 17209 \"e540 - Stormtalon's Thunder-Incubator\"; placed at the unassigned arena anchor WL28732."
+  },
+  {
+   "id": "stl-breeze-binder",
+   "label": "Arcanist Breeze-Binder (optional miniboss)",
+   "creature_id": {
+    "normal": 24474,
+    "veteran": 34711
+   },
+   "name": "Arcanist Breeze-Binder",
+   "position": [
+    202.41,
+    -29.89,
+    224.3
+   ],
+   "yaw": 180.0,
+   "encounter": "breeze_binder",
+   "role": "miniboss",
+   "source": "guess",
+   "basis": "At the objective 556 anchor WorldLocation2 17903 (derived)."
+  },
+  {
+   "id": "stl-drift-catcher",
+   "label": "Overseer Drift-Catcher (optional miniboss)",
+   "creature_id": {
+    "normal": 33361,
+    "veteran": 33362
+   },
+   "name": "Overseer Drift-Catcher",
+   "position": [
+    -337.2,
+    -3.67,
+    90.12
+   ],
+   "yaw": 0.0,
+   "encounter": "drift_catcher",
+   "role": "miniboss",
+   "source": "guess",
+   "basis": "At the objective 828 anchor WorldLocation2 25667 (derived)."
+  },
+  {
+   "id": "stl-drift-catcher-treasure",
+   "label": "Drift-Catcher's Treasure",
+   "creature_id": {
+    "normal": 33364
+   },
+   "name": "Drift-Catcher's Treasure",
+   "position": [
+    -249.44,
+    -7.04,
+    73.15
+   ],
+   "yaw": 0.0,
+   "role": "object",
+   "source": "guess",
+   "basis": "Creature2 33364 \"e829 - Drift-Catcher's Treasure\"; WL24441 is the only unassigned anchor near the miniboss."
+  },
+  {
+   "id": "stl-data-altar",
+   "label": "Thundercall Data Altar",
+   "creature_id": {
+    "normal": 24314
+   },
+   "name": "Thundercall Data Altar",
+   "position": [
+    -95.88,
+    -9.16,
+    157.33
+   ],
+   "yaw": 0.0,
+   "role": "object",
+   "source": "derived",
+   "basis": "Objective 555 (ActivateTargetGroupChecklist, TG2978 -> Creature2 24314) anchored at WorldLocation2 17904."
+  },
+  {
+   "id": "stl-construction-platform",
+   "label": "Improvement Construction Platform",
+   "creature_id": {
+    "normal": 27244
+   },
+   "name": "Improvement Construction Platform",
+   "position": [
+    -298.78,
+    9.42,
+    232.86
+   ],
+   "yaw": -39.4,
+   "role": "object",
+   "source": "derived",
+   "basis": "Objectives 558 and 4867 anchored at WorldLocation2 20740; Creature2 27244 \"e558 - Improvement Construction Platform\"."
+  },
+  {
+   "id": "stl-cage-1",
+   "label": "Thundercall Cage (prisoner)",
+   "creature_id": {
+    "normal": 17191
+   },
+   "name": "Thundercall Cage",
+   "position": [
+    -220.98,
+    -31.74,
+    140.25
+   ],
+   "yaw": -97.4,
+   "role": "object",
+   "source": "guess",
+   "basis": "Objective 464 needs 5 cages (TG1661 -> 17191) inside WL17911 r80; eight unassigned anchors sit in that circle, two pairs coincide (cage + prisoner)."
+  },
+  {
+   "id": "stl-cage-2",
+   "label": "Thundercall Cage (prisoner)",
+   "creature_id": {
+    "normal": 17191
+   },
+   "name": "Thundercall Cage",
+   "position": [
+    -181.65,
+    -32.36,
+    111.3
+   ],
+   "yaw": 223.4,
+   "role": "object",
+   "source": "guess",
+   "basis": "See stl-cage-1."
+  },
+  {
+   "id": "stl-cage-3",
+   "label": "Thundercall Cage (prisoner)",
+   "creature_id": {
+    "normal": 17191
+   },
+   "name": "Thundercall Cage",
+   "position": [
+    -143.79,
+    -32.84,
+    168.16
+   ],
+   "yaw": 0.0,
+   "role": "object",
+   "source": "guess",
+   "basis": "See stl-cage-1."
+  },
+  {
+   "id": "stl-cage-4",
+   "label": "Thundercall Cage (prisoner)",
+   "creature_id": {
+    "normal": 17191
+   },
+   "name": "Thundercall Cage",
+   "position": [
+    -181.54,
+    -32.34,
+    175.38
+   ],
+   "yaw": 16.2,
+   "role": "object",
+   "source": "guess",
+   "basis": "See stl-cage-1."
+  },
+  {
+   "id": "stl-cage-5",
+   "label": "Thundercall Cage (prisoner)",
+   "creature_id": {
+    "normal": 17191
+   },
+   "name": "Thundercall Cage",
+   "position": [
+    -216.94,
+    -31.45,
+    85.94
+   ],
+   "yaw": -98.2,
+   "role": "object",
+   "source": "guess",
+   "basis": "See stl-cage-1."
+  },
+  {
+   "id": "stl-prisoner-1",
+   "label": "Thundercall Sacrificial Prisoner",
+   "creature_id": {
+    "normal": 17046
+   },
+   "name": "Thundercall Sacrificial Prisoner",
+   "position": [
+    -220.98,
+    -31.74,
+    140.25
+   ],
+   "yaw": -97.4,
+   "role": "flavour",
+   "source": "guess",
+   "basis": "One prisoner per cage (Creature2 17046 \"e464 - ... Prisoner\")."
+  },
+  {
+   "id": "stl-prisoner-2",
+   "label": "Thundercall Sacrificial Prisoner",
+   "creature_id": {
+    "normal": 17046
+   },
+   "name": "Thundercall Sacrificial Prisoner",
+   "position": [
+    -181.65,
+    -32.36,
+    111.3
+   ],
+   "yaw": 223.4,
+   "role": "flavour",
+   "source": "guess",
+   "basis": "See stl-prisoner-1."
+  },
+  {
+   "id": "stl-prisoner-3",
+   "label": "Thundercall Sacrificial Prisoner",
+   "creature_id": {
+    "normal": 17046
+   },
+   "name": "Thundercall Sacrificial Prisoner",
+   "position": [
+    -143.79,
+    -32.84,
+    168.16
+   ],
+   "yaw": 0.0,
+   "role": "flavour",
+   "source": "guess",
+   "basis": "See stl-prisoner-1."
+  },
+  {
+   "id": "stl-prisoner-4",
+   "label": "Thundercall Sacrificial Prisoner",
+   "creature_id": {
+    "normal": 17046
+   },
+   "name": "Thundercall Sacrificial Prisoner",
+   "position": [
+    -181.54,
+    -32.34,
+    175.38
+   ],
+   "yaw": 16.2,
+   "role": "flavour",
+   "source": "guess",
+   "basis": "See stl-prisoner-1."
+  },
+  {
+   "id": "stl-prisoner-5",
+   "label": "Thundercall Sacrificial Prisoner",
+   "creature_id": {
+    "normal": 17046
+   },
+   "name": "Thundercall Sacrificial Prisoner",
+   "position": [
+    -216.94,
+    -31.45,
+    85.94
+   ],
+   "yaw": -98.2,
+   "role": "flavour",
+   "source": "guess",
+   "basis": "See stl-prisoner-1."
+  },
+  {
+   "id": "stl-launch-pad-1",
+   "label": "Launch Pad",
+   "creature_id": {
+    "normal": 31587
+   },
+   "name": "Launch Pad",
+   "position": [
+    -279.47,
+    0.31,
+    137.18
+   ],
+   "yaw": 0.0,
+   "role": "object",
+   "source": "guess",
+   "basis": "Objective 559 needs 2 Launch Pads (TG3679 -> 31587) inside WL20747 r80; exact spots unknown."
+  },
+  {
+   "id": "stl-launch-pad-2",
+   "label": "Launch Pad",
+   "creature_id": {
+    "normal": 31587
+   },
+   "name": "Launch Pad",
+   "position": [
+    -239.47,
+    0.31,
+    137.18
+   ],
+   "yaw": 0.0,
+   "role": "object",
+   "source": "guess",
+   "basis": "See stl-launch-pad-1."
+  },
+  {
+   "id": "stl-datacube-1",
+   "label": "DATACUBE: Power Conduit",
+   "creature_id": {
+    "normal": 37704
+   },
+   "name": "DATACUBE: Power Conduit",
+   "position": [
+    -87.31,
+    -8.79,
+    158.57
+   ],
+   "yaw": 0.0,
+   "role": "object",
+   "source": "guess",
+   "basis": "Three consecutive unassigned anchors (48039-48041) sit one per boss area; the three datacubes are named for the conduit, Aethros and the incubator."
+  },
+  {
+   "id": "stl-datacube-2",
+   "label": "DATACUBE: Elemental Stabilization",
+   "creature_id": {
+    "normal": 37705
+   },
+   "name": "DATACUBE: Elemental Stabilization",
+   "position": [
+    -19.05,
+    -43.95,
+    172.38
+   ],
+   "yaw": 0.0,
+   "role": "object",
+   "source": "guess",
+   "basis": "See stl-datacube-1."
+  },
+  {
+   "id": "stl-datacube-3",
+   "label": "DATACUBE: Divine Incubation",
+   "creature_id": {
+    "normal": 37706
+   },
+   "name": "DATACUBE: Divine Incubation",
+   "position": [
+    18.15,
+    -6.18,
+    226.66
+   ],
+   "yaw": 0.0,
+   "role": "object",
+   "source": "guess",
+   "basis": "See stl-datacube-1."
+  },
+  {
+   "id": "stl-exit-portal",
+   "label": "Leave Stormtalon's Lair (portal)",
+   "creature_id": {
+    "normal": 40770
+   },
+   "name": "Leave Stormtalon's Lair",
+   "position": [
+    81.83,
+    -10.61,
+    305.7
+   ],
+   "yaw": 53.7,
+   "role": "portal",
+   "source": "guess",
+   "basis": "Creature2 40770 (InstancePortal 41, type 3); WL50168 is the unassigned anchor just past the arena."
+  },
+  {
+   "id": "stl-intro-high-priest",
+   "label": "Thundercall High Priest (intro vignette)",
+   "creature_id": {
+    "normal": 24315
+   },
+   "name": "Thundercall High Priest",
+   "position": [
+    -3.7,
+    17.02,
+    46.79
+   ],
+   "yaw": 183.5,
+   "role": "flavour",
+   "source": "guess",
+   "basis": "Creature2 24315 \"e539 - Thundercall High-Priest - Flavor\" belongs to the intro objective 539; WL38056 is the highest point (y 17) of the intro anchor cluster. Spell4 72198 \"[STL] Intro Vignette - Teleport\" despawns him."
+  },
+  {
+   "id": "stl-intro-candidate",
+   "label": "Sacrificial Candidate (intro flavour)",
+   "creature_id": {
+    "normal": 47441
+   },
+   "name": "Sacrificial Candidate",
+   "position": [
+    3.25,
+    15.17,
+    22.55
+   ],
+   "yaw": 162.6,
+   "role": "flavour",
+   "source": "guess",
+   "basis": "Creature2 47441 \"e540 - Sacrificial Candidate\"; placed at the remaining intro anchor."
+  },
+  {
+   "id": "stl-intro-zealots-1",
+   "label": "Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
+   "creature_id": {
+    "normal": 17153,
+    "veteran": 34689
+   },
+   "name": "Thundercall Acolyte",
+   "position": [
+    6.44,
+    10.97,
+    68.63
+   ],
+   "yaw": 0,
+   "pack": "stl-intro-zealots",
+   "source": "guess",
+   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "stl-intro-zealots-2",
+   "label": "Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
+   "creature_id": {
+    "normal": 17153,
+    "veteran": 34689
+   },
+   "name": "Thundercall Acolyte",
+   "position": [
+    5.37,
+    10.97,
+    72.63
+   ],
+   "yaw": 0,
+   "pack": "stl-intro-zealots",
+   "source": "guess",
+   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "stl-intro-zealots-3",
+   "label": "Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
+   "creature_id": {
+    "normal": 17153,
+    "veteran": 34689
+   },
+   "name": "Thundercall Acolyte",
+   "position": [
+    2.44,
+    10.97,
+    75.56
+   ],
+   "yaw": 0,
+   "pack": "stl-intro-zealots",
+   "source": "guess",
+   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "stl-intro-zealots-4",
+   "label": "Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
+   "creature_id": {
+    "normal": 17153,
+    "veteran": 34689
+   },
+   "name": "Thundercall Acolyte",
+   "position": [
+    -1.56,
+    10.97,
+    76.63
+   ],
+   "yaw": 0,
+   "pack": "stl-intro-zealots",
+   "source": "guess",
+   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "stl-intro-zealots-5",
+   "label": "Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
+   "creature_id": {
+    "normal": 17153,
+    "veteran": 34689
+   },
+   "name": "Thundercall Acolyte",
+   "position": [
+    -5.56,
+    10.97,
+    75.56
+   ],
+   "yaw": 0,
+   "pack": "stl-intro-zealots",
+   "source": "guess",
+   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "stl-intro-zealots-6",
+   "label": "Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
+   "creature_id": {
+    "normal": 17153,
+    "veteran": 34689
+   },
+   "name": "Thundercall Acolyte",
+   "position": [
+    -8.49,
+    10.97,
+    72.63
+   ],
+   "yaw": 0,
+   "pack": "stl-intro-zealots",
+   "source": "guess",
+   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "stl-intro-zealots-7",
+   "label": "Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
+   "creature_id": {
+    "normal": 17154,
+    "veteran": 34690
+   },
+   "name": "Thundercall Disciple",
+   "position": [
+    -9.56,
+    10.97,
+    68.63
+   ],
+   "yaw": 0,
+   "pack": "stl-intro-zealots",
+   "source": "guess",
+   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "stl-intro-zealots-8",
+   "label": "Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
+   "creature_id": {
+    "normal": 17154,
+    "veteran": 34690
+   },
+   "name": "Thundercall Disciple",
+   "position": [
+    -8.49,
+    10.97,
+    64.63
+   ],
+   "yaw": 0,
+   "pack": "stl-intro-zealots",
+   "source": "guess",
+   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "stl-intro-zealots-9",
+   "label": "Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
+   "creature_id": {
+    "normal": 17154,
+    "veteran": 34690
+   },
+   "name": "Thundercall Disciple",
+   "position": [
+    -5.56,
+    10.97,
+    61.7
+   ],
+   "yaw": 0,
+   "pack": "stl-intro-zealots",
+   "source": "guess",
+   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "stl-intro-zealots-10",
+   "label": "Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
+   "creature_id": {
+    "normal": 17154,
+    "veteran": 34690
+   },
+   "name": "Thundercall Disciple",
+   "position": [
+    -1.56,
+    10.97,
+    60.63
+   ],
+   "yaw": 0,
+   "pack": "stl-intro-zealots",
+   "source": "guess",
+   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "stl-intro-zealots-11",
+   "label": "Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
+   "creature_id": {
+    "normal": 17154,
+    "veteran": 34690
+   },
+   "name": "Thundercall Disciple",
+   "position": [
+    2.44,
+    10.97,
+    61.7
+   ],
+   "yaw": 0,
+   "pack": "stl-intro-zealots",
+   "source": "guess",
+   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "stl-intro-zealots-12",
+   "label": "Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
+   "creature_id": {
+    "normal": 17154,
+    "veteran": 34690
+   },
+   "name": "Thundercall Disciple",
+   "position": [
+    5.37,
+    10.97,
+    64.63
+   ],
+   "yaw": 0,
+   "pack": "stl-intro-zealots",
+   "source": "guess",
+   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "stl-pre-invoker-sentinels-1",
+   "label": "Thundercall Sentinel + Shaman pair (front of the Invoker chamber)",
+   "creature_id": {
+    "normal": 36758,
+    "veteran": 37140
+   },
+   "name": "Thundercall Sentinel",
+   "position": [
+    -30.85,
+    -9.57,
+    128.0
+   ],
+   "yaw": 0,
+   "pack": "stl-pre-invoker-sentinels",
+   "source": "guess",
+   "basis": "Sentinel and Shaman are always paired (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair); the front of the Invoker chamber must be cleared first (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair). Position: 25 units east of the east-approach anchors. Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "stl-pre-invoker-sentinels-2",
+   "label": "Thundercall Sentinel + Shaman pair (front of the Invoker chamber)",
+   "creature_id": {
+    "normal": 34697,
+    "veteran": 37145
+   },
+   "name": "Thundercall Shaman",
+   "position": [
+    -36.85,
+    -9.57,
+    128.0
+   ],
+   "yaw": 0,
+   "pack": "stl-pre-invoker-sentinels",
+   "source": "guess",
+   "basis": "Sentinel and Shaman are always paired (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair); the front of the Invoker chamber must be cleared first (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair). Position: 25 units east of the east-approach anchors. Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "stl-pre-invoker-stormwatcher-1",
+   "label": "Thundercall Storm-Watcher + 2 Thunderbeak Fleshrippers",
+   "creature_id": {
+    "normal": 36862,
+    "veteran": 37144
+   },
+   "name": "Thundercall Storm-Watcher",
+   "position": [
+    -29.5,
+    -11.51,
+    93.56
+   ],
+   "yaw": 0,
+   "pack": "stl-pre-invoker-stormwatcher",
+   "source": "guess",
+   "basis": "A Storm-Watcher cluster stood before the Invoker until Reloaded replaced it with a patrolling Storm-Weaver (reference https://wildstar.fandom.com/wiki/Patch_09/29/2015). Position is a guess on the approach. Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "stl-pre-invoker-stormwatcher-2",
+   "label": "Thundercall Storm-Watcher + 2 Thunderbeak Fleshrippers",
+   "creature_id": {
+    "normal": 36861,
+    "veteran": 37143
+   },
+   "name": "Thunderbeak Fleshripper",
+   "position": [
+    -35.5,
+    -11.51,
+    97.02
+   ],
+   "yaw": 0,
+   "pack": "stl-pre-invoker-stormwatcher",
+   "source": "guess",
+   "basis": "A Storm-Watcher cluster stood before the Invoker until Reloaded replaced it with a patrolling Storm-Weaver (reference https://wildstar.fandom.com/wiki/Patch_09/29/2015). Position is a guess on the approach. Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "stl-pre-invoker-stormwatcher-3",
+   "label": "Thundercall Storm-Watcher + 2 Thunderbeak Fleshrippers",
+   "creature_id": {
+    "normal": 36861,
+    "veteran": 37143
+   },
+   "name": "Thunderbeak Fleshripper",
+   "position": [
+    -35.5,
+    -11.51,
+    90.1
+   ],
+   "yaw": 0,
+   "pack": "stl-pre-invoker-stormwatcher",
+   "source": "guess",
+   "basis": "A Storm-Watcher cluster stood before the Invoker until Reloaded replaced it with a patrolling Storm-Weaver (reference https://wildstar.fandom.com/wiki/Patch_09/29/2015). Position is a guess on the approach. Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "stl-ledge-tempest-1",
+   "label": "Skyborn Tempest (holocrypt ledge, launch pads)",
+   "creature_id": {
+    "normal": 36859,
+    "veteran": 37142
+   },
+   "name": "Skyborn Tempest",
+   "position": [
+    -259.47,
+    0.31,
+    137.18
+   ],
+   "yaw": 0,
+   "pack": "stl-ledge-tempest",
+   "source": "guess",
+   "basis": "A Tempest and a Pell + Vulcarrion cluster were on the holocrypt ledge before Reloaded (reference https://wildstar.fandom.com/wiki/Patch_09/29/2015); the ledge is reached by a bouncy pad (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair) and the launch pads objective is anchored at WL20747. Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "stl-prisoner-tempests-1",
+   "label": "Skyborn Tempests in the prisoner room",
+   "creature_id": {
+    "normal": 36859,
+    "veteran": 37142
+   },
+   "name": "Skyborn Tempest",
+   "position": [
+    -154.59,
+    -32.25,
+    153.13
+   ],
+   "yaw": 0,
+   "pack": "stl-prisoner-tempests",
+   "source": "guess",
+   "basis": "Aethros follows \"the room where the prisoners and the first Skyborn Tempests are found\" (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair). Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "stl-prisoner-tempests-2",
+   "label": "Skyborn Tempests in the prisoner room",
+   "creature_id": {
+    "normal": 36859,
+    "veteran": 37142
+   },
+   "name": "Skyborn Tempest",
+   "position": [
+    -178.59,
+    -32.25,
+    153.13
+   ],
+   "yaw": 0,
+   "pack": "stl-prisoner-tempests",
+   "source": "guess",
+   "basis": "Aethros follows \"the room where the prisoners and the first Skyborn Tempests are found\" (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair). Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "stl-caged-stormweaver-1",
+   "label": "Thundercall Storm-Weaver (caged, before Aethros; removed in Reloaded)",
+   "creature_id": {
+    "normal": 36796,
+    "veteran": 37141
+   },
+   "name": "Thundercall Storm-Weaver",
+   "position": [
+    -139.84,
+    -38.85,
+    224.48
+   ],
+   "yaw": 0,
+   "pack": "stl-caged-stormweaver",
+   "source": "guess",
+   "basis": "A caged Storm-Weaver stood before Aethros until Reloaded (reference https://wildstar.fandom.com/wiki/Patch_09/29/2015); placed outside the arena entrance (WL28443 is the pull-in target at the entrance). Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "stl-ramp-sentinels-1",
+   "label": "Thundercall Sentinel + Shaman pair (ramp to Stormtalon)",
+   "creature_id": {
+    "normal": 36758,
+    "veteran": 37140
+   },
+   "name": "Thundercall Sentinel",
+   "position": [
+    42.08,
+    -38.22,
+    231.51
+   ],
+   "yaw": 0,
+   "pack": "stl-ramp-sentinels",
+   "source": "guess",
+   "basis": "Stormtalon is reached by a large circular ramp after Aethros (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair); trash composition is a guess. Members are spread evenly on a circle around the pack centre (layout guess)."
+  },
+  {
+   "id": "stl-ramp-sentinels-2",
+   "label": "Thundercall Sentinel + Shaman pair (ramp to Stormtalon)",
+   "creature_id": {
+    "normal": 34697,
+    "veteran": 37145
+   },
+   "name": "Thundercall Shaman",
+   "position": [
+    36.08,
+    -38.22,
+    231.51
+   ],
+   "yaw": 0,
+   "pack": "stl-ramp-sentinels",
+   "source": "guess",
+   "basis": "Stormtalon is reached by a large circular ramp after Aethros (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair); trash composition is a guess. Members are spread evenly on a circle around the pack centre (layout guess)."
+  }
+ ],
+ "encounters": [
+  {
+   "id": "blade_wind",
+   "name": "Blade-Wind the Invoker",
+   "objective_id": 312,
+   "creature_id": {
+    "normal": 17160,
+    "veteran": 33405
+   },
+   "phases": [
+    {
+     "phase": 1,
+     "from_pct": 100,
+     "to_pct": 60,
+     "rotation": [
+      "Arcane Bolt (38818) auto-attack",
+      "Lightning Strike (38751) on a random player every ~8 s",
+      "Thunder Cross (38786 N / 63231 V) every ~20 s, interruptible (MoO)"
+     ],
+     "notes": "4 Thundercall Channelers are invulnerable and channel into him (Sonic Barrier 26613 on them).",
+     "source": "reference",
+     "basis": "https://wildstaronline-archive.fandom.com/wiki/Blade_Wind_the_Invoker ; timings are guesses"
+    },
+    {
+     "phase": 2,
+     "from_pct": 60,
+     "to_pct": null,
+     "trigger": "health <= 60% (reference https://wildstaronline-archive.fandom.com/wiki/Blade_Wind_the_Invoker; 55% per https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/, 50% per https://www.gameskinny.com/tips/wildstar-dungeon-guide-stormtalons-lair/)",
+     "rotation": [
+      "Static Discharge (26633) disarm",
+      "Sonic Barrier (36601, 5.5 s cast) makes him invulnerable",
+      "2 x Lightning Strike then 1 x Thunder Cross (uninterruptible in this phase)"
+     ],
+     "notes": "Lead Lightning Strikes onto the Channelers; on the NPC the strike (63331) removes their barrier (SpellForceRemove 26613) and applies Vulnerability (63171). Each Channeler death spawns Static Wisps (36598) in fixed rings: 2, then 5, then 1, then 1.",
+     "source": "reference",
+     "basis": "https://wildstaronline-archive.fandom.com/wiki/Blade_Wind_the_Invoker ; https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/"
+    },
+    {
+     "phase": 3,
+     "trigger": "all 4 Channelers dead",
+     "rotation": [
+      "Static Discharge (26633) disarm, threat reset",
+      "Lightning Strike",
+      "Electrostatic Pulse (39074) replaces Thunder Cross; veteran casts it 3 times in a row"
+     ],
+     "source": "reference",
+     "basis": "https://wildstaronline-archive.fandom.com/wiki/Blade_Wind_the_Invoker ; https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/"
+    }
+   ],
+   "interrupt_armor": {
+    "normal": 2,
+    "veteran": 2,
+    "source": "reference",
+    "basis": "https://wildstaronline-archive.fandom.com/wiki/Blade_Wind_the_Invoker"
+   },
+   "enrage": {
+    "source": "reference",
+    "basis": "no enrage timer documented (https://wildstaronline-archive.fandom.com/wiki/Blade_Wind_the_Invoker, https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/)"
+   },
+   "adds": [
+    {
+     "creature_id": {
+      "normal": 17173,
+      "veteran": 34702
+     },
+     "name": "Thundercall Channeler",
+     "count": 4
+    },
+    {
+     "creature_id": {
+      "normal": 36598,
+      "veteran": 67379
+     },
+     "name": "Static Wisp",
+     "count": 9
+    }
+   ],
+   "implementation": "Creature script on 17160: health trigger at 60% -> cast 26633 then 36601, set channelers attackable; on each channeler death spawn the next wisp ring; when 4 channelers are dead -> phase 3. Lightning Strike targets a player; if a channeler is inside the 5 m circle when 39935/63331 fire, the proxy on the NPC removes its barrier. Leaving his range resets (reference https://wildstaronline-archive.fandom.com/wiki/Blade_Wind_the_Invoker).",
+   "abilities": [
+    {
+     "name": "Sonic Barrier",
+     "spell4_id": 26613,
+     "spell4_base_id": 13107,
+     "client_description": "[STL] e312 - Invoker - Static Barrier - Channeler - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Static Discharge",
+     "spell4_id": 26633,
+     "spell4_base_id": 13127,
+     "client_description": "[STL] e312 - Invoker - Static Discharge - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      30.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Sonic Barrier",
+     "spell4_id": 36601,
+     "spell4_base_id": 22099,
+     "client_description": "[STL] e312 - Invoker - Sonic Barrier - Invoker - Tier 1",
+     "cast_ms": 5500,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      30.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Lightning Strike",
+     "spell4_id": 38751,
+     "spell4_base_id": 23134,
+     "client_description": "[STL] e312 - Invoker - Lightning Strike - Base - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 2500,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1829,
+       "shape": "circle",
+       "params": [
+        5.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 1550,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      39935,
+      63331
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Thunder Cross",
+     "spell4_id": 38786,
+     "spell4_base_id": 23168,
+     "client_description": "[STL] e312 - Invoker - Thunder Cross - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1854,
+       "shape": "cross",
+       "params": [
+        10.0,
+        10.0,
+        34.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1855,
+       "shape": "square",
+       "params": [
+        10.0,
+        10.0,
+        10.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        23.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1856,
+       "shape": "square",
+       "params": [
+        10.0,
+        10.0,
+        10.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        35.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1857,
+       "shape": "square",
+       "params": [
+        10.0,
+        10.0,
+        10.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        47.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1858,
+       "shape": "square",
+       "params": [
+        10.0,
+        10.0,
+        10.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        -23.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1859,
+       "shape": "square",
+       "params": [
+        10.0,
+        10.0,
+        10.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        -35.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1860,
+       "shape": "square",
+       "params": [
+        10.0,
+        10.0,
+        10.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        -47.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1861,
+       "shape": "square",
+       "params": [
+        10.0,
+        10.0,
+        10.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        23.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1862,
+       "shape": "square",
+       "params": [
+        10.0,
+        10.0,
+        10.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        35.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1863,
+       "shape": "square",
+       "params": [
+        10.0,
+        10.0,
+        10.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        47.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1864,
+       "shape": "square",
+       "params": [
+        10.0,
+        10.0,
+        10.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        -23.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1865,
+       "shape": "square",
+       "params": [
+        10.0,
+        10.0,
+        10.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        -35.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1866,
+       "shape": "square",
+       "params": [
+        10.0,
+        10.0,
+        10.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        -47.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1853,
+       "shape": "cross",
+       "params": [
+        10.0,
+        10.0,
+        103.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 11796,
+       "shape": "cross",
+       "params": [
+        10.0,
+        10.0,
+        103.0,
+        0.0
+       ],
+       "start_ms": 2000,
+       "end_ms": 3200,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Arcane Bolt",
+     "spell4_id": 38818,
+     "spell4_base_id": 23198,
+     "client_description": "[STL] e312 - Invoker - Auto-Attack - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Electrostatic Pulse",
+     "spell4_id": 39074,
+     "spell4_base_id": 23423,
+     "client_description": "[STL] e312 - Invoker - Electrostatic Pulse - Tier 1",
+     "cast_ms": 2500,
+     "channel_max_ms": 2500,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      50.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2026,
+       "shape": "circle",
+       "params": [
+        15.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2700,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2027,
+       "shape": "cone",
+       "params": [
+        17.0,
+        26.0,
+        40.0,
+        0.0
+       ],
+       "start_ms": 500,
+       "end_ms": 2700,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2028,
+       "shape": "cone",
+       "params": [
+        17.0,
+        26.0,
+        40.0,
+        0.0
+       ],
+       "start_ms": 500,
+       "end_ms": 2700,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 72.0
+      },
+      {
+       "telegraph_damage_id": 2029,
+       "shape": "cone",
+       "params": [
+        17.0,
+        26.0,
+        40.0,
+        0.0
+       ],
+       "start_ms": 500,
+       "end_ms": 2700,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 144.0
+      },
+      {
+       "telegraph_damage_id": 2030,
+       "shape": "cone",
+       "params": [
+        17.0,
+        26.0,
+        40.0,
+        0.0
+       ],
+       "start_ms": 500,
+       "end_ms": 2700,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 216.0
+      },
+      {
+       "telegraph_damage_id": 2032,
+       "shape": "cone",
+       "params": [
+        28.0,
+        40.0,
+        40.0,
+        0.0
+       ],
+       "start_ms": 750,
+       "end_ms": 2700,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 36.0
+      },
+      {
+       "telegraph_damage_id": 2031,
+       "shape": "cone",
+       "params": [
+        17.0,
+        26.0,
+        40.0,
+        0.0
+       ],
+       "start_ms": 500,
+       "end_ms": 2700,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 288.0
+      },
+      {
+       "telegraph_damage_id": 2033,
+       "shape": "cone",
+       "params": [
+        28.0,
+        40.0,
+        40.0,
+        0.0
+       ],
+       "start_ms": 750,
+       "end_ms": 2700,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 108.0
+      },
+      {
+       "telegraph_damage_id": 2034,
+       "shape": "cone",
+       "params": [
+        28.0,
+        40.0,
+        40.0,
+        0.0
+       ],
+       "start_ms": 750,
+       "end_ms": 2700,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 180.0
+      },
+      {
+       "telegraph_damage_id": 2035,
+       "shape": "cone",
+       "params": [
+        28.0,
+        40.0,
+        40.0,
+        0.0
+       ],
+       "start_ms": 750,
+       "end_ms": 2700,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 252.0
+      },
+      {
+       "telegraph_damage_id": 2036,
+       "shape": "cone",
+       "params": [
+        28.0,
+        40.0,
+        40.0,
+        0.0
+       ],
+       "start_ms": 750,
+       "end_ms": 2700,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 324.0
+      },
+      {
+       "telegraph_damage_id": 2354,
+       "shape": "ring",
+       "params": [
+        40.0,
+        55.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 1000,
+       "end_ms": 2700,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Jolt",
+     "spell4_id": 39915,
+     "spell4_base_id": 24146,
+     "client_description": "[STL] e312 - Invoker - Jolt - Base n - Tier 1",
+     "cast_ms": 1500,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2320,
+       "shape": "circle",
+       "params": [
+        3.5,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        35.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2345,
+       "shape": "circle",
+       "params": [
+        3.5,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        -35.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2347,
+       "shape": "circle",
+       "params": [
+        3.5,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        35.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2349,
+       "shape": "circle",
+       "params": [
+        3.5,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        -35.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      39916
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Jolt",
+     "spell4_id": 39916,
+     "spell4_base_id": 24147,
+     "client_description": "[STL] e312 - Invoker - Jolt - Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2321,
+       "shape": "circle",
+       "params": [
+        3.5,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        35.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2346,
+       "shape": "circle",
+       "params": [
+        3.5,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        -35.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2348,
+       "shape": "circle",
+       "params": [
+        3.5,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        35.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2350,
+       "shape": "circle",
+       "params": [
+        3.5,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        -35.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      39946
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Lightning Strike",
+     "spell4_id": 39935,
+     "spell4_base_id": 24160,
+     "client_description": "[STL] e312 - Invoker - Lightning Strike - Proxy (Player) - Tier 1",
+     "cast_ms": 1500,
+     "channel_max_ms": 2500,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2332,
+       "shape": "circle",
+       "params": [
+        5.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Grounded",
+     "spell4_id": 39946,
+     "spell4_base_id": 24171,
+     "client_description": "[STL] e312 - Invoker - Grounded - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Static Field",
+     "spell4_id": 40598,
+     "spell4_base_id": 24814,
+     "client_description": "[STL] e312 - Invoker - Static Field - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      150.0
+     ],
+     "proxies_spell4_ids": [
+      40599
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shock",
+     "spell4_id": 40599,
+     "spell4_base_id": 24815,
+     "client_description": "[STL] e312 - Invoker - Static Field - Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      150.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Sonic Barrier",
+     "spell4_id": 45481,
+     "spell4_base_id": 29520,
+     "client_description": "[STL] e312 - Invoker - Sonic Barrier - Fluff Intro - Tier 1",
+     "cast_ms": 6000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      30.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[STL] e312 - Invoker - Static Barrier - MOO",
+     "spell4_id": 63171,
+     "spell4_base_id": 41319,
+     "client_description": "[STL] e312 - Invoker - Static Barrier - MOO - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "[STL] e312 - Invoker - Static Barrier - Absorb Proxy",
+     "spell4_id": 63183,
+     "spell4_base_id": 41331,
+     "client_description": "[STL] e312 - Invoker - Static Barrier - Absorb Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "proxies_spell4_ids": [
+      26613
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Thunder Cross",
+     "spell4_id": 63231,
+     "spell4_base_id": 41378,
+     "client_description": "[STL] e312 - Invoker - Thunder Cross - Veteran - Tier 1",
+     "cast_ms": 1500,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1854,
+       "shape": "cross",
+       "params": [
+        10.0,
+        10.0,
+        34.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1855,
+       "shape": "square",
+       "params": [
+        10.0,
+        10.0,
+        10.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        23.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1856,
+       "shape": "square",
+       "params": [
+        10.0,
+        10.0,
+        10.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        35.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1857,
+       "shape": "square",
+       "params": [
+        10.0,
+        10.0,
+        10.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        47.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1858,
+       "shape": "square",
+       "params": [
+        10.0,
+        10.0,
+        10.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        -23.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1859,
+       "shape": "square",
+       "params": [
+        10.0,
+        10.0,
+        10.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        -35.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1860,
+       "shape": "square",
+       "params": [
+        10.0,
+        10.0,
+        10.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        -47.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1861,
+       "shape": "square",
+       "params": [
+        10.0,
+        10.0,
+        10.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        23.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1862,
+       "shape": "square",
+       "params": [
+        10.0,
+        10.0,
+        10.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        35.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1863,
+       "shape": "square",
+       "params": [
+        10.0,
+        10.0,
+        10.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        47.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1864,
+       "shape": "square",
+       "params": [
+        10.0,
+        10.0,
+        10.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        -23.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1865,
+       "shape": "square",
+       "params": [
+        10.0,
+        10.0,
+        10.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        -35.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1866,
+       "shape": "square",
+       "params": [
+        10.0,
+        10.0,
+        10.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        -47.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 9419,
+       "shape": "cross",
+       "params": [
+        10.0,
+        10.0,
+        103.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 1500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 11797,
+       "shape": "cross",
+       "params": [
+        10.0,
+        10.0,
+        103.0,
+        0.0
+       ],
+       "start_ms": 1500,
+       "end_ms": 2700,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Shockwave",
+     "spell4_id": 63233,
+     "spell4_base_id": 41380,
+     "client_description": "[STL] e312 - Invoker - Channeler - PBAE - Tier 1",
+     "cast_ms": 1500,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 9431,
+       "shape": "circle",
+       "params": [
+        12.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Lightning Strike",
+     "spell4_id": 63331,
+     "spell4_base_id": 41448,
+     "client_description": "[STL] e312 - Invoker - Lightning Strike - Proxy (NPC) - Tier 1",
+     "cast_ms": 1500,
+     "channel_max_ms": 2500,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 9467,
+       "shape": "circle",
+       "params": [
+        5.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      63171
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Invoking",
+     "spell4_id": 63336,
+     "spell4_base_id": 41453,
+     "client_description": "[STL] e312 - Invoker - Lightning Strike - Challenge - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Thunder Cross",
+     "spell4_id": 63525,
+     "spell4_base_id": 41577,
+     "client_description": "[STL] e312 - Invoker - Thunder Cross (No Anim) - Tier 1",
+     "cast_ms": 1500,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1854,
+       "shape": "cross",
+       "params": [
+        10.0,
+        10.0,
+        34.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1855,
+       "shape": "square",
+       "params": [
+        10.0,
+        10.0,
+        10.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        23.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1856,
+       "shape": "square",
+       "params": [
+        10.0,
+        10.0,
+        10.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        35.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1857,
+       "shape": "square",
+       "params": [
+        10.0,
+        10.0,
+        10.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        47.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1858,
+       "shape": "square",
+       "params": [
+        10.0,
+        10.0,
+        10.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        -23.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1859,
+       "shape": "square",
+       "params": [
+        10.0,
+        10.0,
+        10.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        -35.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1860,
+       "shape": "square",
+       "params": [
+        10.0,
+        10.0,
+        10.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        -47.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1861,
+       "shape": "square",
+       "params": [
+        10.0,
+        10.0,
+        10.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        23.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1862,
+       "shape": "square",
+       "params": [
+        10.0,
+        10.0,
+        10.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        35.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1863,
+       "shape": "square",
+       "params": [
+        10.0,
+        10.0,
+        10.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        47.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1864,
+       "shape": "square",
+       "params": [
+        10.0,
+        10.0,
+        10.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        -23.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1865,
+       "shape": "square",
+       "params": [
+        10.0,
+        10.0,
+        10.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        -35.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 1866,
+       "shape": "square",
+       "params": [
+        10.0,
+        10.0,
+        10.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        -47.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 11797,
+       "shape": "cross",
+       "params": [
+        10.0,
+        10.0,
+        103.0,
+        0.0
+       ],
+       "start_ms": 1500,
+       "end_ms": 2700,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 9419,
+       "shape": "cross",
+       "params": [
+        10.0,
+        10.0,
+        103.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 1500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    }
+   ],
+   "sources": []
+  },
+  {
+   "id": "aethros",
+   "name": "Aethros",
+   "objective_id": 313,
+   "creature_id": {
+    "normal": 17166,
+    "veteran": 32703
+   },
+   "phases": [
+    {
+     "phase": 1,
+     "from_pct": 100,
+     "to_pct": 75,
+     "rotation": [
+      "Swing/Swipe autos (70404/70405)",
+      "Thunderbolt (39730) on a random player",
+      "Torrent (36028 -> 36042, 6.5 m circle under every player)"
+     ],
+     "source": "reference",
+     "basis": "https://wildstaronline-archive.fandom.com/wiki/Aethros"
+    },
+    {
+     "phase": "gusts",
+     "trigger": "health <= 75% and <= 25%",
+     "rotation": [
+      "Air Shift (26621, 2 s): he vanishes",
+      "3 Gusts of Aethros (17316 N / 34707 V); veteran Gusts cast Static Shock (63141) and drop Static Field pools (63142, summons 56577)"
+     ],
+     "source": "reference",
+     "basis": "https://wildstaronline-archive.fandom.com/wiki/Aethros (3 gusts; 4 per https://www.gameskinny.com/tips/wildstar-dungeon-guide-stormtalons-lair/)"
+    },
+    {
+     "phase": "tempest",
+     "trigger": "all Gusts dead",
+     "rotation": [
+      "Pull to Location (45341): everyone teleported to WorldLocation2 28443 at the entrance",
+      "Tempest (39682 N 30 s / 63114 V 15 s) channel, interruptible (IA 2 N / 3 V, no regen)",
+      "Aethros Twisters (31592) sweep the side walls (Twister 39649)",
+      "Thunderbolt (Gauntlet) 39662 bolts walk out along set paths",
+      "interrupt -> Moment of Opportunity (39683, Vulnerability 5 s), then Torrent"
+     ],
+     "source": "reference",
+     "basis": "https://wildstaronline-archive.fandom.com/wiki/Aethros ; https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/"
+    },
+    {
+     "phase": "final",
+     "trigger": "second Tempest interrupted",
+     "rotation": [
+      "phase 1 kit; tornadoes keep sweeping until he dies; he teleports around (Air Shift - Teleport Random 70570)"
+     ],
+     "source": "reference",
+     "basis": "https://wildstaronline-archive.fandom.com/wiki/Aethros ; https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/"
+    }
+   ],
+   "interrupt_armor": {
+    "normal": "infinite except during Tempest (2)",
+    "veteran": "infinite except during Tempest (3)",
+    "source": "reference",
+    "basis": "https://wildstaronline-archive.fandom.com/wiki/Aethros ; https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/"
+   },
+   "enrage": {
+    "source": "reference",
+    "basis": "Tempest wipes the group if the 30 s (normal, Spell4 39682) / 15 s (veteran, Spell4 63114) cast completes (https://wildstaronline-archive.fandom.com/wiki/Aethros)"
+   },
+   "adds": [
+    {
+     "creature_id": {
+      "normal": 17316,
+      "veteran": 34707
+     },
+     "name": "Gust of Aethros",
+     "count": 3
+    },
+    {
+     "creature_id": {
+      "normal": 31592,
+      "veteran": 34712
+     },
+     "name": "Aethros Twister",
+     "count": "guess: 2-4, one lane per side wall"
+    }
+   ],
+   "implementation": "Creature script on 17166: thresholds 75% and 25% -> cast 26621, hide (or swap to the non-combat unit 32937), spawn 3 gusts; on last gust death -> cast 45341 (pull) then start the Tempest channel at the back of the room; Twisters patrol the side walls during Tempest and after the second one. Challenges 2381/2487 (Swift Sweeper, gusts dead within 15 s) and 844 (nobody caught by a tornado) are script objectives.",
+   "abilities": [
+    {
+     "name": "Air Shift",
+     "spell4_id": 26621,
+     "spell4_base_id": 13115,
+     "client_description": "[STL] e313 - Aethros - Phase Transition - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Roaring Winds",
+     "spell4_id": 34969,
+     "spell4_base_id": 20818,
+     "client_description": "e313 - Roaring Winds - Stormtalon - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 358,
+       "shape": "square",
+       "params": [
+        5.0,
+        40.0,
+        40.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Torrent",
+     "spell4_id": 36028,
+     "spell4_base_id": 21630,
+     "client_description": "[STL] e313 - Aethros - Torrent - Special 4 - Base - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 1500,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "proxies_spell4_ids": [
+      36042
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Torrent",
+     "spell4_id": 36042,
+     "spell4_base_id": 21641,
+     "client_description": "[STL] e313 - Aethros - Torrent - Special 4 - Proxy - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 1500,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 967,
+       "shape": "circle",
+       "params": [
+        6.5,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Twister",
+     "spell4_id": 39648,
+     "spell4_base_id": 23961,
+     "client_description": "[STL] e313 - Aethros - Twister - Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 45000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Twister",
+     "spell4_id": 39649,
+     "spell4_base_id": 23962,
+     "client_description": "[STL] e313 - Aethros - Twister - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 45000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2592,
+       "shape": "circle",
+       "params": [
+        4.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      39648
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Thunderbolt",
+     "spell4_id": 39662,
+     "spell4_base_id": 23975,
+     "client_description": "[STL] e313 - Aethros - Thunderbolt (Gauntlet) - Tier 1",
+     "cast_ms": 500,
+     "channel_max_ms": 1500,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 15152,
+       "shape": "square",
+       "params": [
+        4.25,
+        20.0,
+        4.5,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 15153,
+       "shape": "square",
+       "params": [
+        4.25,
+        20.0,
+        4.5,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 120.0
+      },
+      {
+       "telegraph_damage_id": 15154,
+       "shape": "square",
+       "params": [
+        4.25,
+        20.0,
+        4.5,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 240.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Tempest",
+     "spell4_id": 39682,
+     "spell4_base_id": 23995,
+     "client_description": "[STL] e313 - Aethros - Tempest - Tier 1",
+     "cast_ms": 30000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      300.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Moment of Opportunity",
+     "spell4_id": 39683,
+     "spell4_base_id": 23996,
+     "client_description": "[STL] e313 - Aethros - MOO Tempest Interrupted  - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Zephyr",
+     "spell4_id": 39684,
+     "spell4_base_id": 23997,
+     "client_description": "[STL] e313 - Aethros - Zephyr - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      300.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Thunderbolt",
+     "spell4_id": 39730,
+     "spell4_base_id": 24028,
+     "client_description": "[STL] e313 - Aethros - Thunderbolt (Aethros) - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 1500,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 15152,
+       "shape": "square",
+       "params": [
+        4.25,
+        20.0,
+        4.5,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 15153,
+       "shape": "square",
+       "params": [
+        4.25,
+        20.0,
+        4.5,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 120.0
+      },
+      {
+       "telegraph_damage_id": 15154,
+       "shape": "square",
+       "params": [
+        4.25,
+        20.0,
+        4.5,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 240.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Pull to Location",
+     "spell4_id": 45341,
+     "spell4_base_id": 29387,
+     "client_description": "[STL] e313 - Aethros - Pull to Location from Invis Unit - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 2500,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      500.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Static Shock",
+     "spell4_id": 63141,
+     "spell4_base_id": 41291,
+     "client_description": "[STL] e313 - Aethros - Gust of Aethros - Static Shock - Base - Tier 1",
+     "cast_ms": 2500,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 9397,
+       "shape": "circle",
+       "params": [
+        5.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      63251
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Static Field",
+     "spell4_id": 63142,
+     "spell4_base_id": 41292,
+     "client_description": "[STL] e313 - Aethros - Gust of Aethros - Static Field - Tier 1",
+     "cast_ms": 1000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 9398,
+       "shape": "circle",
+       "params": [
+        5.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Static Shock",
+     "spell4_id": 63251,
+     "spell4_base_id": 41398,
+     "client_description": "[STL] e313 - Aethros - Gust of Aethros - Static Shock - Missile Proxy - Tier 1",
+     "cast_ms": 500,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 9441,
+       "shape": "circle",
+       "params": [
+        5.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      63260
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Static Shock",
+     "spell4_id": 63260,
+     "spell4_base_id": 41399,
+     "client_description": "[STL] e313 - Aethros - Gust of Aethros - Static Shock - Damage Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 9446,
+       "shape": "circle",
+       "params": [
+        5.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "summons_creature_ids": [
+      56577
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Swing",
+     "spell4_id": 70404,
+     "spell4_base_id": 47389,
+     "client_description": "[STL] e313 - Aethros - Auto-Attack #1 - R2L - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      10.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Swipe",
+     "spell4_id": 70405,
+     "spell4_base_id": 47390,
+     "client_description": "[STL] e313 - Aethros - Auto-Attack #2 - L2R - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      10.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Air Shift",
+     "spell4_id": 70570,
+     "spell4_base_id": 47546,
+     "client_description": "[STL] e313 - Aethros - Air Shift - Teleport Random - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "source": "derived"
+    }
+   ],
+   "sources": []
+  },
+  {
+   "id": "stormtalon",
+   "name": "Stormtalon",
+   "objective_id": 314,
+   "creature_id": {
+    "normal": 17163,
+    "veteran": 33406
+   },
+   "phases": [
+    {
+     "phase": "intro",
+     "trigger": "a player enters the arena volume (objective 540, WorldLocation2 12736 r25)",
+     "rotation": [
+      "he drops from an egg on the ceiling"
+     ],
+     "source": "reference",
+     "basis": "https://wildstaronline-archive.fandom.com/wiki/Stormtalon"
+    },
+    {
+     "phase": 1,
+     "from_pct": 100,
+     "to_pct": 50,
+     "rotation": [
+      "Swipe/Chomp (39579/39580, 23 m cones with snare; veteran adds Electric Charge 70501, +10% damage taken)",
+      "Lightning Strike (39596 via 40647; veteran target selector 63157)",
+      "Static Charge (39613 N / 63127 V, 2 s cast) stacks; at 5 stacks Lightning Storm (39825 -> 39826 pools) which removes the stacks (SpellForceRemove 39613)"
+     ],
+     "source": "reference",
+     "basis": "https://wildstaronline-archive.fandom.com/wiki/Stormtalon ; https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/"
+    },
+    {
+     "phase": "static_wave",
+     "trigger": "twice above 50%; ~87% and ~61% on veteran (https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/)",
+     "rotation": [
+      "walks to the centre",
+      "Thunder Call (39633): knockback, stun (77340) and knockdown (77339)",
+      "Interrupt Armor (40016)",
+      "Static Wave (39681): 10 s channel, a ring closing from 63-70 m to 0-70 m in 1 s steps",
+      "not interrupted -> PBAE explosion (40014, 70 m)",
+      "interrupted -> stunned for the rest of the channel (MoO)"
+     ],
+     "source": "reference",
+     "basis": "https://wildstaronline-archive.fandom.com/wiki/Stormtalon ; https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/ ; ring sizes derived from TelegraphDamage 2285-2567"
+    },
+    {
+     "phase": "eye_of_the_storm",
+     "trigger": "health <= 50% (https://wildstaronline-archive.fandom.com/wiki/Stormtalon); 55%, 30%, 5% on veteran (https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/)",
+     "rotation": [
+      "Thunder Call",
+      "Lightning Rod (39793): one player is snared for 15 s; Lightning Rod proxy (39796) is a 15 s ring 14-100 m around them, so everyone outside 14 m of that player takes damage",
+      "Thunder Call 2 (39891): a lightning strike on the target every second from 6 s to 13 s, i.e. the storm chases them",
+      "veteran: the target is disoriented (63801)"
+     ],
+     "source": "reference",
+     "basis": "https://wildstaronline-archive.fandom.com/wiki/Stormtalon (mechanic) ; the mapping of Eye of the Storm to the Lightning Rod spells is a guess from their shapes and durations"
+    }
+   ],
+   "interrupt_armor": {
+    "normal": "infinite except Static Wave: Spell4 40016 sets it to 3 for 16 s",
+    "veteran": "Spell4 40016 sets 5 for 16 s",
+    "source": "derived",
+    "basis": "Spell4 40016 \"Sets Interrupt Armor to 3 for 16 seconds\" (UnitPropertyModifier InterruptArmorThreshold 3.0 normal / 5.0 veteran). Guides say 2 IA (3 interrupts) normal and 4 IA (5 interrupts) veteran (https://wildstaronline-archive.fandom.com/wiki/Stormtalon, https://www.gameskinny.com/tips/wildstar-dungeon-guide-stormtalons-lair/, https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/); the client value matches the number of interrupts needed (guess)."
+   },
+   "enrage": {
+    "source": "reference",
+    "basis": "Static Charge stacks are permanent on veteran: a soft enrage (https://wildstaronline-archive.fandom.com/wiki/Stormtalon); +5% damage per stack after Reloaded (https://wildstar.fandom.com/wiki/Patch_09/29/2015), Spell4 63127 DmgDealtPhys +0.05 (derived)."
+   },
+   "adds": [],
+   "implementation": "Creature script on 17163: on aggro start the Static Charge cycle (5 stacks -> Lightning Storm); health triggers for the two Static Waves and the Eye of the Storm. During Static Wave apply 40016 and listen for the interrupt (break the channel when interrupt armor reaches 0, apply the MoO). The arena volume (WorldLocation2 12736, r25) completes objective 540 and starts the summoning.",
+   "abilities": [
+    {
+     "name": "Swipe",
+     "spell4_id": 39579,
+     "spell4_base_id": 23906,
+     "client_description": "[STL] e314 - (N/V) Stormtalon - Auto-Attack #1 - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      7.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2245,
+       "shape": "cone",
+       "params": [
+        3.0,
+        23.0,
+        45.0,
+        0.0
+       ],
+       "start_ms": 200,
+       "end_ms": 400,
+       "offset_xz": [
+        0.0,
+        -3.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      70501
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Chomp",
+     "spell4_id": 39580,
+     "spell4_base_id": 23907,
+     "client_description": "[STL] e314 - (N/V) Stormtalon - Auto-Attack #2 - Tier 1",
+     "cast_ms": 483,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      7.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2303,
+       "shape": "cone",
+       "params": [
+        3.0,
+        23.0,
+        30.0,
+        0.0
+       ],
+       "start_ms": 283,
+       "end_ms": 483,
+       "offset_xz": [
+        0.0,
+        -3.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      70501
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Lightning Strike",
+     "spell4_id": 39596,
+     "spell4_base_id": 23920,
+     "client_description": "[STL] e314 - (N/V) Stormtalon - Lightning Strikes - Tier 1",
+     "cast_ms": 1500,
+     "channel_max_ms": 1510,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2258,
+       "shape": "circle",
+       "params": [
+        3.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 1500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Static Charge",
+     "spell4_id": 39613,
+     "spell4_base_id": 23931,
+     "client_description": "[STL] e314 - (N/V) Stormtalon - Static Charge - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Thunder Call",
+     "spell4_id": 39633,
+     "spell4_base_id": 23946,
+     "client_description": "[STL] e314 - (N/V) Stormtalon - Static Wave - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 2500,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "proxies_spell4_ids": [
+      39681,
+      77339,
+      77340
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Thunder Call",
+     "spell4_id": 39639,
+     "spell4_base_id": 23952,
+     "client_description": "[STL] e314 - (V) Stormtalon - Thunder Call - Lightning Proxy  - Tier 1",
+     "cast_ms": 1000,
+     "channel_max_ms": 2500,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2272,
+       "shape": "circle",
+       "params": [
+        2.5,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 1000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Thunder Call",
+     "spell4_id": 39640,
+     "spell4_base_id": 23953,
+     "client_description": "[STL] e314 - (N/V) Stormtalon - Thunder Call - Proxy Holder - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 2500,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "proxies_spell4_ids": [
+      39639,
+      39641
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Thunder Call",
+     "spell4_id": 39641,
+     "spell4_base_id": 23954,
+     "client_description": "[STL] e314 - (N) Stormtalon - Thunder Call - Lightning Proxy - Tier 1",
+     "cast_ms": 1500,
+     "channel_max_ms": 2500,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2376,
+       "shape": "circle",
+       "params": [
+        2.5,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 1600,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Static Wave",
+     "spell4_id": 39681,
+     "spell4_base_id": 23994,
+     "client_description": "[STL] e314 - (N/V) Stormtalon - Static Wave - Base - Tier 1",
+     "cast_ms": 10000,
+     "channel_max_ms": 10000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2285,
+       "shape": "ring",
+       "params": [
+        63.0,
+        70.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 1000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2286,
+       "shape": "ring",
+       "params": [
+        56.0,
+        70.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 1000,
+       "end_ms": 2000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2287,
+       "shape": "ring",
+       "params": [
+        49.0,
+        70.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 2000,
+       "end_ms": 3000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2288,
+       "shape": "ring",
+       "params": [
+        42.0,
+        70.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 3000,
+       "end_ms": 4000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2289,
+       "shape": "ring",
+       "params": [
+        35.0,
+        70.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 4000,
+       "end_ms": 5000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2290,
+       "shape": "ring",
+       "params": [
+        28.0,
+        70.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 5000,
+       "end_ms": 6000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2291,
+       "shape": "ring",
+       "params": [
+        21.0,
+        70.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 6000,
+       "end_ms": 7000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2565,
+       "shape": "ring",
+       "params": [
+        14.0,
+        70.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 7000,
+       "end_ms": 8000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2566,
+       "shape": "ring",
+       "params": [
+        7.0,
+        70.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 8000,
+       "end_ms": 9000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2567,
+       "shape": "ring",
+       "params": [
+        0.0,
+        70.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 9000,
+       "end_ms": 10000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Lightning Rod",
+     "spell4_id": 39793,
+     "spell4_base_id": 24046,
+     "client_description": "[STL] e314 - (N/V) Stormtalon - Lightning Rod - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 1510,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "proxies_spell4_ids": [
+      39796,
+      39891,
+      63110
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Lightning Rod",
+     "spell4_id": 39796,
+     "spell4_base_id": 24049,
+     "client_description": "[STL] e314 - (N/V) Stormtalon - Lightning Rod - Proxy - Tier 1",
+     "cast_ms": 15000,
+     "channel_max_ms": 1510,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2295,
+       "shape": "ring",
+       "params": [
+        14.0,
+        100.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Thunder Call",
+     "spell4_id": 39800,
+     "spell4_base_id": 24053,
+     "client_description": "[STL] e314 - (N/V) Stormtalon - Thunder Call - Base - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 2500,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Lightning Storm",
+     "spell4_id": 39825,
+     "spell4_base_id": 24058,
+     "client_description": "[STL] e314 - (N/V) Stormtalon - Lightning Storm - Base - Tier 1",
+     "cast_ms": 2250,
+     "channel_max_ms": 2500,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "proxies_spell4_ids": [
+      39826
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Lightning Storm",
+     "spell4_id": 39826,
+     "spell4_base_id": 24059,
+     "client_description": "[STL] e314 - (N/V) Stormtalon - Lighting Storm - Proxy - Tier 1",
+     "cast_ms": 1500,
+     "channel_max_ms": 10000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2301,
+       "shape": "circle",
+       "params": [
+        3.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 3212,
+       "shape": "circle",
+       "params": [
+        3.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 1500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Thunder Call",
+     "spell4_id": 39891,
+     "spell4_base_id": 24123,
+     "client_description": "[STL] e314 - (N/V) Stormtalon - Thunder Call 2 - Proxy Holder - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 2500,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "proxies_spell4_ids": [
+      39641
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Static Wave",
+     "spell4_id": 40014,
+     "spell4_base_id": 24239,
+     "client_description": "[STL] e314 - (N/V) Stormtalon - Static Wave - PBAE Explosion Proxy - Tier 1",
+     "cast_ms": 500,
+     "channel_max_ms": 2500,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2284,
+       "shape": "circle",
+       "params": [
+        70.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 550,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Interrupt Armor",
+     "spell4_id": 40016,
+     "spell4_base_id": 24241,
+     "client_description": "[STL] e314 - (N/V) Stormtalon - Sets Interrupt Armor to 3 for 16 seconds - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Lightning Strike",
+     "spell4_id": 40647,
+     "spell4_base_id": 24861,
+     "client_description": "[STL] e314 - (N/V) Stormtalon - Lightning Strike - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 1510,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "proxies_spell4_ids": [
+      39596
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Static Wave",
+     "spell4_id": 63124,
+     "spell4_base_id": 41277,
+     "client_description": "[STL] e314 - (V) Stormtalon - Static Wave Damage - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 20000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      300.0
+     ],
+     "proxies_spell4_ids": [
+      63125
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Static Wave",
+     "spell4_id": 63125,
+     "spell4_base_id": 41278,
+     "client_description": "[STL] e314 - (V) Stormtalon - Static Wave - Wave Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 20000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      300.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 9391,
+       "shape": "cone",
+       "params": [
+        25.0,
+        27.0,
+        12.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        -26.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Lightning Strike",
+     "spell4_id": 63157,
+     "spell4_base_id": 41305,
+     "client_description": "[STL] e314 - (V) Stormtalon - Lighting Strike Target Selector - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 1510,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "proxies_spell4_ids": [
+      39596
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Lightning Strike",
+     "spell4_id": 63267,
+     "spell4_base_id": 41406,
+     "client_description": "[STL] e314 - (V) Stormtalon - Static Charge Transition - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 1510,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "proxies_spell4_ids": [
+      39596,
+      63252,
+      63257,
+      63258,
+      63259
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Lightning Rod",
+     "spell4_id": 63801,
+     "spell4_base_id": 41837,
+     "client_description": "[STL] e314 - (V) Stormtalon - Lightning Rod - Proxy Disorient - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 1510,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Electric Charge",
+     "spell4_id": 70501,
+     "spell4_base_id": 47485,
+     "client_description": "[STL] e314 - (V) Stormtalon - Electric Charge - Auto-Attack Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "proxies_spell4_ids": [
+      70504
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Electric Charge",
+     "spell4_id": 70504,
+     "spell4_base_id": 47488,
+     "client_description": "[STL] e314 - (V) Stormtalon - Electric Charge - Debuff - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Lightning Rod",
+     "spell4_id": 75872,
+     "spell4_base_id": 52101,
+     "client_description": "[STL] e314 - (N/V) Stormtalon - Lighting Rod - Target Selection - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "$(spell=39633)",
+     "spell4_id": 77339,
+     "spell4_base_id": 53323,
+     "client_description": "[STL] e314 - (N/V) Stormtalon - Static Wave - Knockdown [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "$(spell=39633)",
+     "spell4_id": 77340,
+     "spell4_base_id": 53324,
+     "client_description": "[STL] e314 - (N/V) Stormtalon - Static Wave - Stun [DNT] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "source": "derived"
+    }
+   ],
+   "sources": []
+  },
+  {
+   "id": "breeze_binder",
+   "name": "Arcanist Breeze-Binder (optional, random)",
+   "objective_id": 556,
+   "creature_id": {
+    "normal": 24474,
+    "veteran": 34711
+   },
+   "phases": [
+    {
+     "phase": 1,
+     "rotation": [
+      "Slice/Slash autos (74649/74650)",
+      "Manifest Cyclone (63477 N / 63493 V) on 2 players, 2 IA",
+      "Gust Convergence (39979): stun + 3 Skyborn Gusts (36854), 20 s cooldown after Reloaded"
+     ],
+     "source": "reference",
+     "basis": "https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair ; https://wildstar.fandom.com/wiki/Patch_09/29/2015"
+    }
+   ],
+   "interrupt_armor": {
+    "normal": 2,
+    "veteran": 2,
+    "source": "reference",
+    "basis": "https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair ; Reloaded set normal to 1 (https://wildstar.fandom.com/wiki/Patch_09/29/2015)"
+   },
+   "notes": "Only one of the two minibosses spawns per run (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair). Killing him gives the encryption key for the Data Altar (objective 555).",
+   "implementation": "Random choice between objectives 556 and 828 at instance creation; spawn the other miniboss slot as a regular mob.",
+   "abilities": [
+    {
+     "name": "Gust Convergence",
+     "spell4_id": 39979,
+     "spell4_base_id": 24204,
+     "client_description": "[STL] Miniboss - Gust Convergence - Base - Tier 1",
+     "cast_ms": 3000,
+     "channel_max_ms": 10000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      40.0
+     ],
+     "summons_creature_ids": [
+      36854
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Gust Convergence",
+     "spell4_id": 39980,
+     "spell4_base_id": 24205,
+     "client_description": "[STL] Miniboss - Gust Convergence - Proxy - Stun - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 10000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      40.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Manifest Cyclone",
+     "spell4_id": 39984,
+     "spell4_base_id": 24209,
+     "client_description": "[STL] Miniboss - Manifest Cyclone - Aura - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 2000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2373,
+       "shape": "circle",
+       "params": [
+        7.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Cyclone",
+     "spell4_id": 39985,
+     "spell4_base_id": 24210,
+     "client_description": "[STL] Miniboss - Manifest Cyclone - Cyclone Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 20000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2374,
+       "shape": "circle",
+       "params": [
+        3.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Cyclone",
+     "spell4_id": 39987,
+     "spell4_base_id": 24212,
+     "client_description": "[STL] Miniboss - Manifest Cyclone - Slow Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 2000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2372,
+       "shape": "circle",
+       "params": [
+        7.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Manifest Cyclone",
+     "spell4_id": 63477,
+     "spell4_base_id": 41546,
+     "client_description": "[STL] Miniboss - Manifest Cyclone - Base - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 2000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 11236,
+       "shape": "circle",
+       "params": [
+        7.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2000,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      39984
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Manifest Cyclone",
+     "spell4_id": 63493,
+     "spell4_base_id": 41557,
+     "client_description": "[STL] Miniboss - Manifest Cyclone - Veteran - Base - Tier 1",
+     "cast_ms": 1500,
+     "channel_max_ms": 2000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "proxies_spell4_ids": [
+      63500
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Cyclone",
+     "spell4_id": 63496,
+     "spell4_base_id": 41560,
+     "client_description": "[STL] Miniboss - Manifest Cyclone - Cyclone - Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "proxies_spell4_ids": [
+      39985,
+      63498
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Cyclone",
+     "spell4_id": 63498,
+     "spell4_base_id": 41561,
+     "client_description": "[STL] Miniboss - Manifest Cyclone - Cyclone - Veteran - Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 25000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      200.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2374,
+       "shape": "circle",
+       "params": [
+        3.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Slice",
+     "spell4_id": 74649,
+     "spell4_base_id": 50991,
+     "client_description": "[STL] Miniboss - Arcanist Breeze-Binder - 1H Sword - Auto-Attack #1 - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Slash",
+     "spell4_id": 74650,
+     "spell4_base_id": 50992,
+     "client_description": "[STL] Miniboss - Arcanist Breeze-Binder - 1H Sword - Auto-Attack #2 - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Arcane Bolt",
+     "spell4_id": 80243,
+     "spell4_base_id": 55791,
+     "client_description": "[STL] Miniboss - 2HL Staff - Auto-Attack - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      15.0
+     ],
+     "source": "derived"
+    }
+   ],
+   "sources": []
+  },
+  {
+   "id": "drift_catcher",
+   "name": "Overseer Drift-Catcher (optional, random)",
+   "objective_id": 828,
+   "creature_id": {
+    "normal": 33361,
+    "veteran": 33362
+   },
+   "phases": [
+    {
+     "phase": 1,
+     "rotation": [
+      "Arcane Bolt (74651)",
+      "Electro Storm (39966 -> 39969 rectangles, knockback via Electro Pulse 39967); veteran Storm Shield absorb (63627) must break before he can be interrupted",
+      "Static Paroxysm"
+     ],
+     "source": "reference",
+     "basis": "https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair ; https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/"
+    }
+   ],
+   "interrupt_armor": {
+    "normal": "2 (3 per https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair)",
+    "veteran": 2,
+    "source": "reference",
+    "basis": "https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/ ; Reloaded set normal to 1 (https://wildstar.fandom.com/wiki/Patch_09/29/2015)"
+   },
+   "notes": "Patrols a large circle on the ledge reached by the bouncy pad (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair).",
+   "abilities": [
+    {
+     "name": "Electro Storm",
+     "spell4_id": 39966,
+     "spell4_base_id": 24191,
+     "client_description": "[STL] Miniboss - Overseer Drift-Catcher - Electro Storm - Base n - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 10000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "proxies_spell4_ids": [
+      39969
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Electro Pulse",
+     "spell4_id": 39967,
+     "spell4_base_id": 24192,
+     "client_description": "[STL] Miniboss - Electro Pulse - Primer Proxy n - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Electro Storm",
+     "spell4_id": 39969,
+     "spell4_base_id": 24194,
+     "client_description": "[STL] Miniboss - Overseer Drift-Catcher - Electro Storm - Damage Proxy n - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2362,
+       "shape": "square",
+       "params": [
+        5.0,
+        10.0,
+        5.0,
+        0.0
+       ],
+       "start_ms": 1000,
+       "end_ms": 1500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2363,
+       "shape": "square",
+       "params": [
+        5.0,
+        10.0,
+        5.0,
+        0.0
+       ],
+       "start_ms": 500,
+       "end_ms": 1100,
+       "offset_xz": [
+        0.0,
+        5.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2364,
+       "shape": "square",
+       "params": [
+        5.0,
+        10.0,
+        5.0,
+        0.0
+       ],
+       "start_ms": 500,
+       "end_ms": 1100,
+       "offset_xz": [
+        0.0,
+        -5.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2365,
+       "shape": "square",
+       "params": [
+        5.0,
+        10.0,
+        5.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 600,
+       "offset_xz": [
+        0.0,
+        10.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2366,
+       "shape": "square",
+       "params": [
+        5.0,
+        10.0,
+        5.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 600,
+       "offset_xz": [
+        0.0,
+        -10.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2361,
+       "shape": "square",
+       "params": [
+        5.0,
+        10.0,
+        25.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Storm Shield",
+     "spell4_id": 63627,
+     "spell4_base_id": 41669,
+     "client_description": "[STL] Miniboss - Overseer Drift-Catcher - Electro Storm Shield - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Storm Shield Buffer Proxy",
+     "spell4_id": 72868,
+     "spell4_base_id": 49271,
+     "client_description": "[STL] Miniboss - Overseer Drift-Catcher - Electro Storm Shield - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Arcane Bolt",
+     "spell4_id": 74651,
+     "spell4_base_id": 50993,
+     "client_description": "[STL] Miniboss - Overseer Drift-Catcher - 2HL Staff - Auto-Attack - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      25.0
+     ],
+     "source": "derived"
+    }
+   ],
+   "sources": []
+  }
+ ],
+ "sources": [
+  "https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair",
+  "https://wildstaronline-archive.fandom.com/wiki/Blade_Wind_the_Invoker",
+  "https://wildstaronline-archive.fandom.com/wiki/Aethros",
+  "https://wildstaronline-archive.fandom.com/wiki/Stormtalon",
+  "https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/",
+  "https://wildstar.fandom.com/wiki/Patch_09/29/2015",
+  "https://web.archive.org/web/2016/http://www.jabbithole.com/public-events/the-birth-of-a-corrupted-god-145",
+  "https://www.gameskinny.com/tips/wildstar-dungeon-guide-stormtalons-lair/",
+  "https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair_(cave)",
+  "https://wildstar.fandom.com/wiki/Patch_03/08/2017"
+ ]
+}

@@ -22,3 +22,6 @@ Helpers:
 - `q.py` loads the tables and does lookups.
 - `sp.py` describes spells, effects and telegraphs.
 - `cond.py` holds the filters.
+
+The 5-player dungeons and adventures (`docs/dungeons/`) use their own
+generators in `dungeons/` (see `dungeons/README.md`).
