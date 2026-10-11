@@ -198,7 +198,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
       <!-- Tabs -->
       <div role="tablist" class="tabs tabs-boxed bg-base-100 p-1 w-fit">
         <button
-          :for={tab <- [:overview, :inventory, :currencies, :duels, :achievements, :titles, :reputation, :abilities, :spells, :bank, :durability, :bind_point]}
+          :for={tab <- [:overview, :inventory, :currencies, :duels, :events, :achievements, :titles, :reputation, :abilities, :spells, :bank, :durability, :bind_point]}
           type="button"
           role="tab"
           class={"tab #{if @active_tab == tab, do: "tab-active"}"}
@@ -221,6 +221,8 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
               <.currencies_tab currencies={@currencies} />
             <% :duels -> %>
               <.duels_tab character={@character} record={@duel_record} duels={@duels} />
+            <% :events -> %>
+              <BezgelorPortalWeb.ActivityComponents.activities medals={@activities.medals} events={@activities.events} challenges={@activities.challenges} />
             <% section when section in [:achievements, :titles, :reputation] -> %>
               <.live_component
                 module={BezgelorPortalWeb.Admin.CharacterProgressComponent}
@@ -1083,6 +1085,9 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
     )
   end
 
+  defp load_tab_data(socket, :events),
+    do: assign(socket, activities: BezgelorWorld.Portal.character_activities(socket.assigns.character.id))
+
   defp load_tab_data(socket, :duels) do
     id = socket.assigns.character.id
     assign(socket, duel_record: BezgelorDb.Duels.record_for(id), duels: BezgelorDb.Duels.recent(20, id))
@@ -1110,6 +1115,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
   defp tab_label(:inventory), do: "Inventory"
   defp tab_label(:currencies), do: "Currencies"
   defp tab_label(:duels), do: "Duels"
+  defp tab_label(:events), do: "Events & Challenges"
   defp tab_label(:achievements), do: "Achievements"
   defp tab_label(:titles), do: "Titles"
   defp tab_label(:reputation), do: "Reputation"

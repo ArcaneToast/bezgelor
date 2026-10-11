@@ -76,9 +76,17 @@ defmodule BezgelorData.Store do
     :tradeskill_additives,
     :tradeskill_nodes,
     :tradeskill_work_orders,
+    # Public events (client tables)
     :public_events,
-    :event_spawn_points,
-    :event_loot_tables,
+    :public_event_objectives,
+    :public_event_teams,
+    :public_event_votes,
+    :public_event_depots,
+    :public_event_custom_stats,
+    :public_event_bomb_deployments,
+    :public_event_gather_resources,
+    :public_event_virtual_item_depots,
+    :virtual_items,
     :mythic_affixes,
     # PvP data
     :battlegrounds,
@@ -207,7 +215,8 @@ defmodule BezgelorData.Store do
     :talents_by_profession,
     :nodes_by_profession,
     :work_orders_by_profession,
-    :events_by_zone,
+    :public_events_by_world,
+    :public_event_objectives_by_event,
     # Quest indexes
     :quests_by_zone,
     :quest_objectives_by_quest,
@@ -538,83 +547,25 @@ defmodule BezgelorData.Store do
     end)
   end
 
-  # Public Events queries
+  # Public Events queries (client tables PublicEvent, PublicEventObjective, ...;
+  # see BezgelorData.PublicEvents)
 
-  @doc """
-  Get a public event definition by ID.
-  """
+  @doc "A PublicEvent.tbl row by ID."
   @spec get_public_event(non_neg_integer()) :: {:ok, map()} | :error
   def get_public_event(id), do: get(:public_events, id)
 
-  @doc """
-  Get all public events for a zone.
-
-  Uses secondary index for O(1) lookup instead of scanning all events.
-  """
-  @spec get_zone_public_events(non_neg_integer()) :: [map()]
-  def get_zone_public_events(zone_id) do
-    ids = lookup_index(:events_by_zone, zone_id)
+  @doc "PublicEvent.tbl rows of a world (`worldId`)."
+  @spec get_world_public_events(non_neg_integer()) :: [map()]
+  def get_world_public_events(world_id) do
+    ids = lookup_index(:public_events_by_world, world_id)
     fetch_by_ids(:public_events, ids)
   end
 
-  @doc """
-  Get spawn points for a zone.
-  """
-  @spec get_event_spawn_points(non_neg_integer()) :: {:ok, map()} | :error
-  def get_event_spawn_points(zone_id), do: get(:event_spawn_points, zone_id)
-
-  @doc """
-  Get specific spawn point group.
-  """
-  @spec get_spawn_point_group(non_neg_integer(), String.t()) :: [map()]
-  def get_spawn_point_group(zone_id, group_name) do
-    case get_event_spawn_points(zone_id) do
-      {:ok, data} -> Map.get(data.spawn_point_groups, group_name, [])
-      :error -> []
-    end
-  end
-
-  @doc """
-  Get an event loot table by ID.
-  """
-  @spec get_event_loot_table(non_neg_integer()) :: {:ok, map()} | :error
-  def get_event_loot_table(id), do: get(:event_loot_tables, id)
-
-  @doc """
-  Get loot table for an event.
-  """
-  @spec get_loot_table_for_event(non_neg_integer()) :: {:ok, map()} | :error
-  def get_loot_table_for_event(event_id) do
-    case Enum.find(list(:event_loot_tables), fn lt -> lt.event_id == event_id end) do
-      nil -> :error
-      loot_table -> {:ok, loot_table}
-    end
-  end
-
-  @doc """
-  Get loot table for a world boss.
-  """
-  @spec get_loot_table_for_world_boss(non_neg_integer()) :: {:ok, map()} | :error
-  def get_loot_table_for_world_boss(boss_id) do
-    case Enum.find(list(:event_loot_tables), fn lt -> lt[:world_boss_id] == boss_id end) do
-      nil -> :error
-      loot_table -> {:ok, loot_table}
-    end
-  end
-
-  @doc """
-  Get tier drops from a loot table.
-  """
-  @spec get_tier_drops(non_neg_integer(), atom()) :: [map()]
-  def get_tier_drops(loot_table_id, tier) when tier in [:gold, :silver, :bronze, :participation] do
-    case get_event_loot_table(loot_table_id) do
-      {:ok, loot_table} ->
-        tier_key = Atom.to_string(tier)
-        Map.get(loot_table.tier_drops, String.to_atom(tier_key), [])
-
-      :error ->
-        []
-    end
+  @doc "PublicEventObjective.tbl rows of an event."
+  @spec get_public_event_objectives(non_neg_integer()) :: [map()]
+  def get_public_event_objectives(event_id) do
+    ids = lookup_index(:public_event_objectives_by_event, event_id)
+    fetch_by_ids(:public_event_objectives, ids)
   end
 
   @doc """
@@ -2282,10 +2233,23 @@ defmodule BezgelorData.Store do
       fn -> load_table(:tradeskill_additives, "tradeskill_additives.json", "additives") end,
       fn -> load_table(:tradeskill_nodes, "tradeskill_nodes.json", "node_types") end,
       fn -> load_table(:tradeskill_work_orders, "tradeskill_work_orders.json", "work_order_templates") end,
-      # Public events data
-      fn -> load_table(:public_events, "public_events.json", "public_events") end,
-      fn -> load_table_by_zone(:event_spawn_points, "event_spawn_points.json", "event_spawn_points") end,
-      fn -> load_table(:event_loot_tables, "event_loot_tables.json", "event_loot_tables") end,
+      # Public events data (client tables)
+      fn -> load_client_table(:public_events, "public_events.json", "publicevent") end,
+      fn -> load_client_table(:public_event_objectives, "public_event_objectives.json", "publiceventobjective") end,
+      fn -> load_client_table(:public_event_teams, "public_event_teams.json", "publiceventteam") end,
+      fn -> load_client_table(:public_event_votes, "public_event_votes.json", "publiceventvote") end,
+      fn -> load_client_table(:public_event_depots, "public_event_depots.json", "publiceventdepot") end,
+      fn -> load_client_table(:public_event_custom_stats, "public_event_custom_stats.json", "publiceventcustomstat") end,
+      fn ->
+        load_client_table(:public_event_bomb_deployments, "public_event_bomb_deployments.json", "publiceventobjectivebombdeployment")
+      end,
+      fn ->
+        load_client_table(:public_event_gather_resources, "public_event_gather_resources.json", "publiceventobjectivegatherresource")
+      end,
+      fn ->
+        load_client_table(:public_event_virtual_item_depots, "public_event_virtual_item_depots.json", "publiceventvirtualitemdepot")
+      end,
+      fn -> load_client_table(:virtual_items, "virtual_items.json", "virtualitem") end,
       # Instance/dungeon data
       fn -> load_mythic_affixes() end,
       # PvP data
@@ -2467,24 +2431,6 @@ defmodule BezgelorData.Store do
 
         :ets.insert(table_name, tuples)
         Logger.debug("Loaded #{map_size(items)} #{key}")
-
-      {:error, reason} ->
-        Logger.warning("Failed to load #{key}: #{inspect(reason)}")
-    end
-  end
-
-  defp load_table_by_zone(table, json_file, key) do
-    table_name = table_name(table)
-
-    # Clear existing data
-    :ets.delete_all_objects(table_name)
-
-    case Compiler.load_data(json_file, key) do
-      {:ok, items} when is_list(items) ->
-        # Bulk insert indexed by zone_id
-        tuples = Enum.map(items, fn item -> {item.zone_id, item} end)
-        :ets.insert(table_name, tuples)
-        Logger.debug("Loaded #{length(items)} #{key}")
 
       {:error, reason} ->
         Logger.warning("Failed to load #{key}: #{inspect(reason)}")
@@ -3489,8 +3435,9 @@ defmodule BezgelorData.Store do
       fn -> build_index(:tradeskill_talents, :talents_by_profession, :profession_id) end,
       fn -> build_index(:tradeskill_nodes, :nodes_by_profession, :profession_id) end,
       fn -> build_index(:tradeskill_work_orders, :work_orders_by_profession, :profession_id) end,
-      # Zone-based indexes
-      fn -> build_index(:public_events, :events_by_zone, :zone_id) end,
+      # Public event indexes
+      fn -> build_index(:public_events, :public_events_by_world, :worldId) end,
+      fn -> build_index(:public_event_objectives, :public_event_objectives_by_event, :publicEventId) end,
       # Instance indexes
       # Quest indexes
       fn -> build_index(:quests, :quests_by_zone, :worldZoneId) end,

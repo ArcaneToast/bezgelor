@@ -445,60 +445,19 @@ defmodule BezgelorData do
     |> Enum.filter(fn f -> f.type == type end)
   end
 
-  # Public Events
+  # Public Events (client tables; the server-side view is BezgelorData.PublicEvents)
 
-  @doc """
-  Get a public event definition by ID.
-  """
+  @doc "A PublicEvent.tbl row by ID."
   @spec get_public_event(non_neg_integer()) :: {:ok, map()} | :error
-  def get_public_event(id) do
-    Store.get_public_event(id)
-  end
+  def get_public_event(id), do: Store.get_public_event(id)
 
-  @doc """
-  Get a public event by ID, raising if not found.
-  """
-  @spec get_public_event!(non_neg_integer()) :: map()
-  def get_public_event!(id) do
-    case get_public_event(id) do
-      {:ok, event} -> event
-      :error -> raise "Public event #{id} not found"
-    end
-  end
-
-  @doc """
-  List all public events.
-  """
+  @doc "All PublicEvent.tbl rows."
   @spec list_public_events() :: [map()]
-  def list_public_events do
-    Store.list(:public_events)
-  end
+  def list_public_events, do: Store.list(:public_events)
 
-  @doc """
-  Get all public events for a zone.
-  """
-  @spec public_events_for_zone(non_neg_integer()) :: [map()]
-  def public_events_for_zone(zone_id) do
-    Store.get_zone_public_events(zone_id)
-  end
-
-  # Event Spawn Points
-
-  @doc """
-  Get spawn points for a zone.
-  """
-  @spec get_event_spawn_points(non_neg_integer()) :: {:ok, map()} | :error
-  def get_event_spawn_points(zone_id) do
-    Store.get_event_spawn_points(zone_id)
-  end
-
-  @doc """
-  Get specific spawn point group for a zone.
-  """
-  @spec get_spawn_point_group(non_neg_integer(), String.t()) :: [map()]
-  def get_spawn_point_group(zone_id, group_name) do
-    Store.get_spawn_point_group(zone_id, group_name)
-  end
+  @doc "PublicEvent.tbl rows of a world."
+  @spec public_events_for_world(non_neg_integer()) :: [map()]
+  def public_events_for_world(world_id), do: Store.get_world_public_events(world_id)
 
   # Quests
 
@@ -794,7 +753,7 @@ defmodule BezgelorData do
       housing_fabkits: Store.count(:housing_fabkits),
       titles: Store.count(:character_titles),
       public_events: Store.count(:public_events),
-      event_spawn_points: Store.count(:event_spawn_points),
+      public_event_objectives: Store.count(:public_event_objectives),
       # New extracted data
       quests: Store.count(:quests),
       quest_objectives: Store.count(:quest_objectives),

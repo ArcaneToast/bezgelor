@@ -27,7 +27,9 @@ defmodule BezgelorWorld.ScriptCase do
   * `await_packet/2`, `collect_packets/1`, `refute_packet/2` - packets, each
     asserted to be accepted by the client's parser.
   * `actions/1`, `assert_action/3`, `script_list/1`, `script_errors/1`,
-    `script_state/2`, `public_events/1` - the zone's script runtime.
+    `script_state/2`, `public_events/1` - the zone's script runtime;
+    `activity/2` - its public events and challenges (`public_events:` on
+    `start_zone/1` replaces the world's event definitions).
   * `trigger/4` - call a hook as if its event happened (by script name).
   * `eventually/2` - poll a condition.
   """
@@ -54,7 +56,9 @@ defmodule BezgelorWorld.ScriptCase do
   def start_zone(opts \\ []) do
     world_id = Keyword.get(opts, :world_id, 960_000 + System.unique_integer([:positive]))
     instance_id = Keyword.get(opts, :instance_id, 1)
-    zone_data = %{id: world_id, name: "Script test", scripts: Keyword.get(opts, :scripts, [])}
+    zone_data =
+      %{id: world_id, name: "Script test", scripts: Keyword.get(opts, :scripts, [])}
+      |> then(&if(pe = opts[:public_events], do: Map.put(&1, :public_events, pe), else: &1))
     {:ok, pid} = InstanceSupervisor.start_instance(world_id, instance_id, zone_data)
     ExUnit.Callbacks.on_exit(fn -> InstanceSupervisor.stop_instance(world_id, instance_id) end)
     allow_database(pid)
@@ -196,6 +200,9 @@ defmodule BezgelorWorld.ScriptCase do
 
   @doc "The zone's public event records."
   def public_events(zone), do: Instance.scripts(zone, :public_events)
+
+  @doc "Public events and challenges (`BezgelorWorld.Zone.ActivityHooks.call/3`)."
+  def activity(zone, request), do: Instance.activity(zone, request)
 
   @doc "The instance summary for the script named `name` (first match)."
   def script(zone, name), do: Enum.find(script_list(zone), &(&1.name == name))

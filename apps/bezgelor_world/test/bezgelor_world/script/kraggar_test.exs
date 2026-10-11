@@ -75,7 +75,17 @@ defmodule BezgelorWorld.Script.KraggarTest do
   test "summon, spawn, abilities on timers, phases at 75/50/25%, kill credit and the event completes", %{zone: zone, boss: boss} do
     {player, guid} = summon(zone, boss)
     assert script_state(zone, "WorldBoss(kraggar)").phase == :active
+
+    # The public event's tracker (BezgelorWorld.Zone.PublicEvents): the player
+    # in the area joined when the event started (before the boss appeared);
+    # the countdown (507) ran, the kill objective (506) is active and the boss
+    # is its unit.
+    await_packet(:server_public_event_start)
     await_packet(:server_entity_create)
+    states = Map.new(public_events(zone)[169].objective_states, &{&1.id, &1.status})
+    assert states[506] == :active
+    assert states[507] in [:active, :succeeded]
+    assert eventually(fn -> public_events(zone)[169].units >= 1 end, 2_000)
 
     # The pull: phase 1 abilities start (Pulverize at its target, Rock Toss, Micro Quake).
     {:ok, :damaged, _} = damage(zone, guid, player, 1)
@@ -102,6 +112,7 @@ defmodule BezgelorWorld.Script.KraggarTest do
     {:ok, :killed, _} = damage(zone, guid, player, 100_000_000)
 
     assert %{169 => %{status: :success, objectives: %{506 => 1}}} = public_events(zone)
+    await_packet(:server_public_event_end, 10_000)
     assert script_state(zone, "WorldBoss(kraggar)").phase == :defeated
     # Kill credit through the zone's kill path: experience for the player on its threat list.
     assert player_xp(zone, player) > xp_before

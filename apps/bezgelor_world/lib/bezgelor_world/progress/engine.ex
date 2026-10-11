@@ -246,6 +246,10 @@ defmodule BezgelorWorld.Progress.Engine do
 
   def probes({:quest_complete, quest_id}), do: [{:quest, quest_id, 0, 1}]
   def probes({:level, level}), do: [{:level, 0, 0, level}]
+  def probes({:public_event, event_id, tier}), do: [{:public_event, event_id, tier, 1}]
+
+  def probes({:challenge, challenge_id, _tiers, first_gold?}),
+    do: [{:challenge, challenge_id, 0, 1}] ++ if(first_gold?, do: [{:challenge_gold, 0, 0, 1}], else: [])
   def probes({:zone_entered, zone_ids, _world}), do: for(id <- zone_ids, do: {:zone, id, 0, 1})
   def probes({:path_mission_completed, _path}), do: [{:path_mission, 0, 0, 1}]
   def probes({:path_level, path, level}), do: [{:path_level, path, 0, level}]

@@ -1,0 +1,123 @@
+defmodule BezgelorWorld.Zone.ActivityHooks do
+  @moduledoc """
+  The zone's one-line hooks for the open-world activities: public events
+  (`BezgelorWorld.Zone.PublicEvents`) and challenges
+  (`BezgelorWorld.Zone.PlayerChallenges`). Each takes the zone state (and the
+  zone's `effect` function) and returns it; `call/3` serves the portal, GM
+  commands and tests.
+
+  The activity tick (`:activity_tick`, once a second) drives both.
+  """
+
+  alias BezgelorWorld.Zone.{PlayerChallenges, PublicEvents}
+
+  @doc "The zone loaded (before its scripts): event definitions, the first tick."
+  def zone_loaded(state) do
+    schedule()
+    PublicEvents.zone_loaded(state)
+  end
+
+  @doc "`:activity_tick`."
+  def tick(state, effect) do
+    schedule()
+
+    state
+    |> PublicEvents.tick(effect)
+    |> PlayerChallenges.tick(effect)
+  end
+
+  defp schedule, do: Process.send_after(self(), :activity_tick, PublicEvents.tick_ms())
+
+  @doc "A player entered the zone."
+  def entered(state, guid, effect), do: PlayerChallenges.entered(state, guid, effect)
+
+  @doc "A player is leaving the zone (`reason` as the zone's drop reason)."
+  def removed(state, guid, reason, effect) do
+    state
+    |> PublicEvents.player_removed(guid, reason, effect)
+    |> PlayerChallenges.removed(guid)
+  end
+
+  @doc "ClientZoneChange."
+  def zone_entered(state, guid, world_zone_id, effect) do
+    state
+    |> PublicEvents.zone_entered(guid, world_zone_id)
+    |> PlayerChallenges.zone_entered(guid, world_zone_id, effect)
+  end
+
+  @doc "A creature died, credited to `guids` (killer first)."
+  def killed(state, guids, creature, effect) do
+    state
+    |> PublicEvents.creature_killed(guids, creature, effect)
+    |> PlayerChallenges.killed(guids, creature, effect)
+  end
+
+  @doc "A creature took damage from `attacker`."
+  def damaged(state, target, attacker, amount, effect) when is_integer(attacker) and amount > 0,
+    do: PublicEvents.creature_damaged(state, attacker, target, amount, effect)
+
+  def damaged(state, _target, _attacker, _amount, _effect), do: state
+
+  @doc "A player activated (`:activate`) or interacted with (`:interact`) unit `unit_id`."
+  def used(state, guid, kind, unit_id, effect) do
+    case state.zone_creatures.creatures[unit_id] do
+      %{entity: %{creature_id: cid}} when is_integer(cid) ->
+        state = PublicEvents.creature_used(state, guid, kind, cid, effect)
+        if kind == :activate, do: PlayerChallenges.activated(state, guid, cid, effect), else: state
+
+      _ ->
+        state
+    end
+  end
+
+  @doc "A player died."
+  def died(state, guid), do: PublicEvents.player_died(state, guid)
+
+  @doc "A player's spell executed."
+  def cast(state, guid, spell4_id, effect), do: PlayerChallenges.cast(state, guid, spell4_id, effect)
+
+  @doc "A client message: `{:vote, msg}`, `{:scoreboard, msg}`, `{:challenge, msg}`."
+  def request(state, guid, {:vote, msg}, effect), do: PublicEvents.vote(state, guid, msg, effect)
+  def request(state, guid, {:scoreboard, msg}, _effect), do: PublicEvents.scoreboard(state, guid, msg)
+  def request(state, guid, {:challenge, msg}, effect), do: PlayerChallenges.choice(state, guid, msg, effect)
+  def request(state, _guid, _request, _effect), do: state
+
+  @doc """
+  Portal, GM and tests: `:public_events`, `{:start, id, by}`, `{:stop, id,
+  how}`, `{:advance, id, objective_id, n}`, `{:activate, id, objective_id}`,
+  `:challenges`, `{:challenge, guid, op, id, n}`, `{:player_challenges, guid}`.
+  Returns `{reply, state}`.
+  """
+  def call(state, :public_events, _effect), do: {PublicEvents.list(state), state}
+
+  def call(state, {:start, id, by}, effect) do
+    {state, reply} = PublicEvents.start(state, id, by, effect)
+    {reply, state}
+  end
+
+  def call(state, {:stop, id, how}, effect) do
+    {state, reply} = PublicEvents.stop(state, id, how, effect)
+    {reply, state}
+  end
+
+  def call(state, {:advance, id, objective_id, n}, effect) do
+    {state, reply} = PublicEvents.advance(state, id, objective_id, n, effect)
+    {reply, state}
+  end
+
+  def call(state, {:activate, id, objective_id}, effect) do
+    {state, reply} = PublicEvents.activate(state, id, objective_id, effect)
+    {reply, state}
+  end
+
+  def call(state, :challenges, _effect), do: {PlayerChallenges.list(state), state}
+
+  def call(state, {:challenge, guid, op, id, n}, effect) do
+    {state, reply} = PlayerChallenges.gm(state, guid, op, id, n, effect)
+    {reply, state}
+  end
+
+  def call(state, {:player_challenges, guid}, _effect), do: {PlayerChallenges.get(state, guid), state}
+
+  def call(state, _request, _effect), do: {{:error, :unknown_request}, state}
+end

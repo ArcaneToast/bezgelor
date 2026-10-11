@@ -1,0 +1,232 @@
+defmodule BezgelorWorld.PublicEventTest do
+  @moduledoc "The pure public event logic on the real templates (client tables)."
+  use ExUnit.Case, async: true
+
+  alias BezgelorData.PublicEvents, as: Data
+  alias BezgelorProtocol.Packets.World
+  alias BezgelorWorld.PublicEvent
+  alias BezgelorWorld.PublicEvent.Definitions
+
+  @player %{guid: 0x2000_0001, character_id: 1, name: "Tester", class: 1, path: 0, level: 3}
+  @other %{guid: 0x2000_0002, character_id: 2, name: "Other", class: 2, path: 1, level: 3}
+
+  defp definition(id), do: Definitions.get(id)
+
+  defp packets(out, type), do: for({kind, _, %^type{} = p} <- Enum.filter(out, &(tuple_size(&1) == 3)), kind == :send, do: p) ++ for({:members, %^type{} = p} <- out, do: p)
+
+  defp transitions(out), do: for({:transition, t} <- out, do: t)
+
+  describe "templates" do
+    test "Dominion Ultrabot (154): one initial kill objective that completes the event" do
+      t = Data.template(154)
+      assert t.world_id == 426
+      assert [%{id: 371, type: :kill_event_objective_unit, initial?: true, count: 1, flags: 0x11}] = t.objectives
+      assert t.teams == [1]
+    end
+
+    test "The Last Resistance (142): three objectives, one initial" do
+      t = Data.template(142)
+      assert Enum.map(t.objectives, & &1.id) |> Enum.sort() == [308, 773, 774]
+      assert Enum.filter(t.objectives, & &1.initial?) |> Enum.map(& &1.id) == [773]
+    end
+
+    test "every starting-zone event with a definition has a template in its world" do
+      for {id, d} <- Definitions.all() do
+        assert %{world_id: w} = Data.template(id), "event #{id}"
+        assert w in [22, 51, 426, 870, 990, 1387], "event #{id} in world #{w}"
+        assert d.start.kind in [:proximity, :timer, :zone, :script]
+      end
+    end
+  end
+
+  describe "a boss event (154)" do
+    setup do
+      {event, out} = PublicEvent.new(Data.template(154), definition(154), 1_000)
+      {:ok, event: event, out: out}
+    end
+
+    test "starts with its initial objective active", %{event: e, out: out} do
+      assert e.objectives[371].status == :active
+      assert {:started} in transitions(out)
+      assert {:objective, 371, :active, 0} in transitions(out)
+    end
+
+    test "a member gets ServerPublicEventStart with the objective and the unit markers", %{event: e} do
+      {e, _} = PublicEvent.add_unit(e, 0x1000_0001, 371, %{creature_id: 12_526, health: 5000, max_health: 5000})
+      {e, out} = PublicEvent.join(e, @player, 2_000)
+      assert [{:send, guid, %World.ServerPublicEventStart{event_id: 154, team: 1} = start} | markers] = out
+      assert guid == @player.guid
+      assert [%{id: 371, status: %{status: :active}}] = start.objectives
+      assert start.reward_type == 1
+      assert start.reward_thresholds == [25, 50, 100]
+
+      assert [{:send, _, %World.ServerPublicEventUnitAdd{unit_id: 0x1000_0001, operations: [{154, 0}, {371, 2}]}}] =
+               markers
+
+      assert PublicEvent.member?(e, @player.guid)
+      # Joining twice does nothing.
+      assert {_, []} = PublicEvent.join(e, @player, 2_100)
+    end
+
+    test "killing the unit succeeds the objective and ends the event with rewards by contribution", %{event: e} do
+      {e, _} = PublicEvent.add_unit(e, 0x1000_0001, 371, %{creature_id: 12_526, health: 5000, max_health: 5000})
+      {e, _} = PublicEvent.join(e, @player, 2_000)
+      {e, _} = PublicEvent.join(e, @other, 2_000)
+      e = PublicEvent.damaged(e, @player.guid, 0x1000_0001, 4_000, {1_000, 5_000})
+      e = PublicEvent.damaged(e, @other.guid, 0x1000_0001, 500, {500, 5_000})
+      {e, out} = PublicEvent.unit_killed(e, 0x1000_0001, 12_526, [], @player.guid, 9_000)
+
+      assert e.status == :success
+      assert {:objective, 371, :succeeded, 1} in transitions(out)
+      assert {:finished, :success} in transitions(out)
+
+      ends = packets(out, World.ServerPublicEventEnd)
+      assert length(ends) == 2
+      assert Enum.all?(ends, &(&1.reason == 1 and &1.elapsed_ms == 8_000))
+      assert [mine] = for({:send, g, %World.ServerPublicEventEnd{} = p} <- out, g == @player.guid, do: p)
+      assert mine.personal_stats.kills == 1
+      assert mine.personal_stats.damage == 4_000
+      assert length(mine.participants) == 2
+
+      # 80% of the health (80 points) + the objective (10) + the kill (10) = gold;
+      # 10% (10 points) = no medal.
+      assert {:reward, _, 1, 3, 100} = Enum.find(out, &match?({:reward, _, 1, _, _}, &1))
+      assert {:reward, _, 2, 0, 10} = Enum.find(out, &match?({:reward, _, 2, _, _}, &1))
+      assert mine.reward_tier == 3
+    end
+
+    test "a member who leaves gets ServerPublicEventLeave (LeftArea) and no End", %{event: e} do
+      {e, _} = PublicEvent.join(e, @player, 2_000)
+      {e, out} = PublicEvent.leave(e, @player.guid, :left_area)
+      assert [{:send, _, %World.ServerPublicEventLeave{event_id: 154, reason: 3}}] = out
+      {_e, out} = PublicEvent.finish(e, :success, 3_000)
+      assert packets(out, World.ServerPublicEventEnd) == []
+    end
+
+    test "a health bar objective reports the unit's health" do
+      # Crushing Waves (437): Exterminate with type flag 2 (health bar).
+      {e, _} = PublicEvent.new(Data.template(437), definition(437), 0)
+      {e, _} = PublicEvent.add_unit(e, 77, 1709, %{creature_id: 37_108, health: 10_000, max_health: 10_000, spawned: true})
+      {e, _} = PublicEvent.join(e, @player, 10)
+      e = PublicEvent.damaged(e, @player.guid, 77, 2_500, {7_500, 10_000})
+      {_e, out} = PublicEvent.tick(e, 1_000)
+      [%World.ServerPublicEventObjectiveUpdate{objective: o}] = packets(out, World.ServerPublicEventObjectiveUpdate)
+      assert o.id == 1709
+      assert %{count: 7_500, dynamic_max: 10_000} = o.status
+    end
+  end
+
+  describe "a sequenced event (142)" do
+    test "773 -> 774 -> 308 by the definition; spawns per objective; failure on a timer" do
+      {e, out} = PublicEvent.new(Data.template(142), definition(142), 0)
+      assert [{:spawn, 773, %{creature_id: 31_895, count: 5}}] = for(s = {:spawn, _, _} <- out, do: s)
+      assert e.objectives[774].status == :inactive
+
+      contractors = for g <- 1..5, do: g
+
+      e =
+        Enum.reduce(contractors, e, fn g, e ->
+          {e, _} = PublicEvent.add_unit(e, g, 773, %{creature_id: 31_895, spawned: true})
+          e
+        end)
+
+      {e, out} =
+        Enum.reduce(contractors, {e, []}, fn g, {e, out} ->
+          {e, more} = PublicEvent.unit_killed(e, g, 31_895, [], nil, 1_000)
+          {e, out ++ more}
+        end)
+
+      assert e.objectives[773].status == :succeeded
+      assert e.objectives[774].status == :active
+      assert [{:spawn, 774, %{creature_id: 31_864, count: 8}}] = for(s = {:spawn, _, _} <- out, do: s)
+
+      # 774 has 120 s; it runs out.
+      {e, out} = PublicEvent.tick(e, 1_000 + 120_000)
+      assert e.objectives[774].status == :failed
+      assert e.status == :failure
+      assert {:finished, :failure} in transitions(out)
+    end
+  end
+
+  describe "timed wins and bonus objectives" do
+    test "Marauders (147): the 30 s TimedWin succeeds when its time runs out and 319 activates" do
+      {e, _} = PublicEvent.new(Data.template(147), definition(147), 0)
+      assert e.objectives[320].status == :active
+      {e, _} = PublicEvent.tick(e, 29_000)
+      assert e.objectives[320].status == :active
+      {e, out} = PublicEvent.tick(e, 30_000)
+      assert e.objectives[320].status == :succeeded
+      assert e.objectives[319].status == :active
+      assert [{:spawn, 319, _}] = for(s = {:spawn, _, _} <- out, do: s)
+    end
+
+    test "Pikefall (49): the 10-minute bonus succeeds with the event; a Canimid counts 5" do
+      {e, _} = PublicEvent.new(Data.template(49), definition(49), 0)
+      assert e.objectives[60].status == :active
+      {e, _} = PublicEvent.unit_killed(e, 99, 21_809, [], nil, 1_000)
+      assert e.objectives[60].count == 5
+      {e, out} = PublicEvent.finish(e, :success, 200_000)
+      assert e.objectives[214].status == :succeeded
+      assert {:objective, 214, :succeeded, 0} in transitions(out)
+    end
+  end
+
+  describe "activation credit" do
+    test "Bloodfire Blood Ritual (96): activating a Draken Pike (TargetGroup 2328) counts" do
+      {e, _} = PublicEvent.new(Data.template(96), definition(96), 0)
+      {e, _} = PublicEvent.join(e, @player, 0)
+      {e, _} = PublicEvent.credit(e, @player.guid, {:activate, 9_993, [2_328]}, 10)
+      assert e.objectives[232].count == 1
+      assert PublicEvent.contribution(e, 1) == 10
+      # Something else doesn't.
+      {e, _} = PublicEvent.credit(e, @player.guid, {:activate, 1, [5]}, 10)
+      assert e.objectives[232].count == 1
+    end
+  end
+
+  describe "votes (NF PublicEventVote)" do
+    test "tallies, all voted ends it with the most chosen option" do
+      {e, _} = PublicEvent.new(Data.template(154), definition(154), 0)
+      {e, _} = PublicEvent.join(e, @player, 0)
+      {e, _} = PublicEvent.join(e, @other, 0)
+      vote = %{id: 3, options: [0, 1], duration_ms: 30_000}
+      {e, out} = PublicEvent.start_vote(e, vote, 0, 0)
+      assert [{:members, %World.ServerPublicEventDetailedVoteInitiate{vote_id: 3, can_vote: true}}] = out
+      {e, out} = PublicEvent.vote(e, @player.guid, 3, 1, 100)
+      assert [{:members, %World.ServerPublicEventVoteTally{choice: 1}}] = out
+      # A late joiner's view counts the vote.
+      assert %{tallies: [{1, 1}]} = PublicEvent.vote_packet(e, @other.guid, 200)
+      # An invalid choice is ignored.
+      assert {_, []} = PublicEvent.vote(e, @other.guid, 3, 4, 150)
+      {e, out} = PublicEvent.vote(e, @other.guid, 3, 1, 200)
+      assert {:vote_finished, 3, 1} in out
+      assert e.vote == nil
+    end
+
+    test "nobody votes: the default wins when the time is up" do
+      {e, _} = PublicEvent.new(Data.template(154), definition(154), 0)
+      {e, _} = PublicEvent.join(e, @player, 0)
+      {e, _} = PublicEvent.start_vote(e, %{id: 3, options: [0, 1], duration_ms: 30_000}, 1, 0)
+      assert {_, []} = PublicEvent.vote_tick(e, 29_999)
+      {_e, out} = PublicEvent.vote_tick(e, 30_000)
+      assert [{:members, %World.ServerPublicEventVoteEnd{winner: 1}}, {:vote_finished, 3, 1}] = out
+    end
+  end
+
+  describe "tiers and synthetic events" do
+    test "medal tiers by contribution" do
+      {e, _} = PublicEvent.new(Data.template(154), definition(154), 0)
+      assert Enum.map([0, 24, 25, 49, 50, 99, 100, 500], &PublicEvent.tier(e, &1)) == [0, 0, 1, 1, 2, 2, 3, 3]
+    end
+
+    test "a script's event the client doesn't have: objectives made on demand, no packets" do
+      {e, _} = PublicEvent.new(PublicEvent.synthetic_template(999), %{}, 0)
+      {e, _} = PublicEvent.advance(e, 1, 2, 10)
+      assert e.objectives[1].count == 2
+      {e, _} = PublicEvent.set_phase(e, 3)
+      {e, out} = PublicEvent.finish(e, :success, 20)
+      assert e.status == :success and e.phase == 3
+      assert {:finished, :success} in transitions(out)
+    end
+  end
+end
