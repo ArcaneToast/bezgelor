@@ -58,6 +58,14 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   @repath_distance 1.5
   # Stop this far inside reach, so small target moves don't restart the chase.
   @reach_margin 0.75
+  # Chase toward where a moving target will be this far ahead, renewing the
+  # path when it would be off by @repath_moving; a target is "still" after
+  # @still_ms without a position change.
+  @lead_ms 500
+  @repath_moving 0.5
+  @still_ms 400
+  # A target moving faster than this (units/s, horizontally) is "moving".
+  @moving_speed 1.0
   @default_run_speed 7.0
   @default_attack_interval 2_000
   # A swing every 1.5 s (the auto-attack's global cooldown) started each new
@@ -194,14 +202,23 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
 
         cc = cc_states(c, now)
 
+        {c, velocity} = track_target(c, target_guid, target.position, now)
+
         cond do
           distance(position, target.position) > reach ->
             if under?(cc, @cc_root),
               do: {c, []},
-              else: {chase(c, position, target, reach - @reach_margin, profile, now), []}
+              else: {chase(c, position, target, velocity, reach - @reach_margin, profile, now), []}
 
           under?(cc, @cc_no_attack) ->
             {stop(c, position, target_guid), []}
+
+          # In reach but the next swing isn't due and the target is moving:
+          # keep pace instead of stopping, or the creature stops at the edge of
+          # reach, the target steps out, and it starts again (move, stop, move,
+          # stop; 2026-10-11 client test).
+          not attack_ready?(c, now) and moving?(velocity) and not under?(cc, @cc_root) ->
+            {keep_pace(c, position, velocity, profile, now), []}
 
           true ->
             c = stop(c, position, target_guid)
@@ -233,20 +250,87 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     c
   end
 
-  # Run to `distance` from the target, unless already heading close enough.
-  defp chase(c, position, target, stop_distance, profile, now) do
-    destination = toward(target.position, position, max(stop_distance, 0.5))
+  # Run to `distance` from where the target is heading. A moving target is
+  # led by @lead_ms, and the path is renewed once it would be off by
+  # @repath_moving, so the creature's leg never ends before the next tick's
+  # correction (a leg that ends is a creature standing still: move, stop,
+  # move, stop). A still target gets the plain path and the coarser
+  # @repath_distance.
+  defp chase(c, position, target, velocity, stop_distance, profile, now) do
+    {aim, threshold} =
+      if moving?(velocity),
+        do: {lead(target.position, velocity, @lead_ms / 1000), @repath_moving},
+        else: {target.position, @repath_distance}
+
+    stop_distance = max(stop_distance, 0.5)
+
+    # Already within stop distance of where the target is heading: run
+    # alongside it (its velocity) rather than to a point that is at or behind
+    # the creature, which would end the leg at once.
+    destination = toward(aim, position, stop_distance)
+    speed = profile.run_speed
 
     case Map.get(c, :move) do
-      %{to: to} when is_tuple(to) ->
-        if distance(to, destination) < @repath_distance,
+      %{to: to, arrives_at: arrives_at} when is_tuple(to) ->
+        if distance(to, destination) < threshold and arrives_at > now,
           do: c,
-          else: move(c, position, destination, profile.run_speed, now)
+          else: move(c, position, destination, speed, now)
 
       _ ->
-        move(c, position, destination, profile.run_speed, now)
+        move(c, position, destination, speed, now)
     end
   end
+
+  # In reach of a moving target with no swing due: move with it, at its
+  # velocity, renewing the leg each tick. At the creature's own run speed
+  # (often faster than a player) each short leg would end long before the
+  # next tick and it would stand still in between.
+  defp keep_pace(c, position, velocity, profile, now) do
+    destination = lead(position, velocity, @lead_ms / 1000)
+    speed = min(max(speed(velocity), 1.0), profile.run_speed)
+
+    case Map.get(c, :move) do
+      %{to: to, arrives_at: arrives_at} when is_tuple(to) ->
+        if distance(to, destination) < @repath_moving and arrives_at > now,
+          do: c,
+          else: move(c, position, destination, speed, now)
+
+      _ ->
+        move(c, position, destination, speed, now)
+    end
+  end
+
+  defp attack_ready?(c, now), do: now >= (Map.get(c, :next_attack_at) || now)
+
+  # The target's velocity (units/s), measured between position *changes*: a
+  # player's position arrives about every 250 ms, as do creature ticks, so
+  # some ticks see no change. The last velocity is kept until the position
+  # has been still for @still_ms.
+  defp track_target(c, target_guid, position, now) do
+    {velocity, changed_at, last} =
+      case Map.get(c, :target_seen) do
+        {^target_guid, ^position, changed_at, velocity} ->
+          if now - changed_at > @still_ms,
+            do: {{0.0, 0.0, 0.0}, changed_at, position},
+            else: {velocity, changed_at, position}
+
+        {^target_guid, {px, py, pz}, changed_at, _velocity} when now > changed_at ->
+          {x, y, z} = position
+          dt = (now - changed_at) / 1000
+          {{(x - px) / dt, (y - py) / dt, (z - pz) / dt}, now, position}
+
+        _ ->
+          {{0.0, 0.0, 0.0}, now, position}
+      end
+
+    {Map.put(c, :target_seen, {target_guid, last, changed_at, velocity}), velocity}
+  end
+
+  defp speed({vx, _vy, vz}), do: :math.sqrt(vx * vx + vz * vz)
+
+  defp moving?({vx, _vy, vz}), do: vx * vx + vz * vz > @moving_speed * @moving_speed
+
+  defp lead({x, y, z}, {vx, vy, vz}, s), do: {x + vx * s, y + vy * s, z + vz * s}
 
   defp stop(c, position, target_guid) do
     case Map.get(c, :move) do

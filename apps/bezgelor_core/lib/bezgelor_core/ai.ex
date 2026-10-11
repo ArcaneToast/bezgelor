@@ -556,9 +556,21 @@ defmodule BezgelorCore.AI do
         new_ai = %{ai | patrol_pause_until: nil}
         start_next_patrol_segment(new_ai, current_position, now)
 
-      # Movement complete, handle waypoint arrival
+      # Movement complete: arrive, and without a pause carry straight on (no
+      # standing until the next tick).
       patrol_segment_complete?(ai, now) ->
-        handle_patrol_waypoint_arrival(ai, now)
+        case handle_patrol_waypoint_arrival(ai, now) do
+          {:patrol_segment_complete, %{patrol_pause_until: nil} = arrived} ->
+            current_position = Map.get(context, :position, ai.spawn_position)
+
+            case start_next_patrol_segment(arrived, current_position, now) do
+              :none -> {:patrol_segment_complete, arrived}
+              started -> started
+            end
+
+          arrived ->
+            arrived
+        end
 
       # No active movement and not paused - start next segment
       # This handles the case after patrol_segment_complete when no pause was set
@@ -612,13 +624,27 @@ defmodule BezgelorCore.AI do
 
   defp start_next_patrol_segment(%__MODULE__{} = ai, current_position, now) do
     {next_index, new_direction} = get_next_patrol_state(ai)
-    waypoint = Enum.at(ai.patrol_waypoints, next_index)
 
-    if waypoint do
-      target_position = waypoint_position(waypoint)
+    if Enum.at(ai.patrol_waypoints, next_index) do
+      # One path through every waypoint up to the next pause (or the end of a
+      # one-shot route), so the client walks through them without stopping.
+      # One leg per waypoint, each started on a later tick, made patrols stop
+      # at every waypoint (2026-10-11 client test).
+      {indices, direction} = waypoint_run(ai, next_index, new_direction)
 
-      # Generate direct path to next waypoint
-      path = BezgelorCore.Movement.direct_path(current_position, target_position)
+      path =
+        indices
+        |> Enum.map(&waypoint_position(Enum.at(ai.patrol_waypoints, &1)))
+        |> Enum.reduce([current_position], fn target, [last | _] = acc ->
+          case BezgelorCore.Movement.direct_path(last, target) do
+            [_ | rest] -> Enum.reverse(rest) ++ acc
+            _ -> acc
+          end
+        end)
+        |> Enum.reverse()
+        |> Enum.dedup()
+
+      last_index = List.last(indices)
 
       if length(path) > 1 do
         duration = BezgelorCore.Movement.path_duration(path, ai.patrol_speed)
@@ -629,21 +655,44 @@ defmodule BezgelorCore.AI do
             movement_path: path,
             movement_start_time: now,
             movement_duration: duration,
-            patrol_current_index: next_index,
-            patrol_direction: new_direction
+            patrol_current_index: last_index,
+            patrol_direction: direction
         }
 
         {:start_patrol, new_ai}
       else
-        # Already at waypoint, handle arrival
+        # Already at the waypoint, handle arrival
         handle_patrol_waypoint_arrival(
-          %{ai | patrol_current_index: next_index, patrol_direction: new_direction},
+          %{ai | patrol_current_index: last_index, patrol_direction: direction},
           now
         )
       end
     else
       :none
     end
+  end
+
+  # The waypoint indices from `index` onwards that a creature walks through
+  # without stopping: up to and including the next waypoint with a pause, the
+  # end of a one-shot route, or one full lap.
+  defp waypoint_run(ai, index, direction) do
+    max_run = length(ai.patrol_waypoints)
+
+    Stream.unfold({index, direction, 0}, fn
+      nil ->
+        nil
+
+      {i, d, n} ->
+        waypoint = Enum.at(ai.patrol_waypoints, i)
+        {next_i, next_d} = get_next_patrol_state(%{ai | patrol_current_index: i, patrol_direction: d})
+
+        stop? =
+          Map.get(waypoint, :pause_ms, 0) > 0 or next_i == i or n + 1 >= max_run
+
+        {{i, d}, if(stop?, do: nil, else: {next_i, next_d, n + 1})}
+    end)
+    |> Enum.to_list()
+    |> then(fn run -> {Enum.map(run, &elem(&1, 0)), run |> List.last() |> elem(1)} end)
   end
 
   defp handle_patrol_waypoint_arrival(%__MODULE__{} = ai, now) do

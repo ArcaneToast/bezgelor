@@ -203,6 +203,43 @@ defmodule BezgelorWorld.Zone.CreatureCombatTest do
     CreatureViewers.remove(guid, conn)
   end
 
+  test "chasing a moving player is smooth: no stopping between swings", %{zone: zone, world_id: w} do
+    conn = connection()
+    guid = snowstalker(w, {1004.0, 10.0, 1000.0})
+    CreatureViewers.add(guid, conn)
+    enter(zone, conn)
+    await(:server_entity_aggro_switch)
+
+    # Walk steadily away (+1.25 units per 250 ms, 5 units/s) for 3 s, sampling
+    # every 50 ms whether the creature is moving.
+    samples =
+      Enum.flat_map(1..12, fn step ->
+        Instance.player_moved(zone, @player, {1000.0 - step * 1.25, 10.0, 1000.0}, nil)
+
+        for _ <- 1..5 do
+          Process.sleep(50)
+          # Visibly moving: its current leg hasn't ended yet (a finished leg
+          # with no new one is a creature standing still in the client).
+          case Map.get(CreatureManager.get_creature(guid), :move) do
+            %{arrives_at: arrives_at} -> arrives_at > System.monotonic_time(:millisecond)
+            _ -> false
+          end
+        end
+      end)
+
+    # Once it has started following, it only stops to swing (one attack
+    # interval is 2.5 s, so at most two swings in 3 s); before the fix it
+    # stopped every time it came back into reach.
+    stops =
+      samples
+      |> Enum.drop_while(&(not &1))
+      |> Enum.chunk_every(2, 1, :discard)
+      |> Enum.count(&(&1 == [true, false]))
+
+    assert stops <= 2, "creature stopped #{stops} times: #{inspect(samples)}"
+    CreatureViewers.remove(guid, conn)
+  end
+
   test "a creature beyond aggro range leaves the player alone", %{zone: zone, world_id: w} do
     conn = connection()
     guid = snowstalker(w, {1040.0, 10.0, 1000.0})

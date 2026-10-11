@@ -112,6 +112,22 @@ Within each area the most gameplay-relevant entries come first.
 
 ## Combat: creatures
 
+- **Chase leads a moving target by 500 ms** (velocity measured between
+  position changes, considered still after 400 ms without one). The path is
+  renewed when it would be off by 0.5 units, or by 1.5 for a still target.
+  Basis: legs to where the target *was* ended before the next 250 ms tick,
+  so creatures moved and stopped (2026-10-11 client test). Where:
+  `zone/creature_combat.ex` `@lead_ms`, `@still_ms`, `@repath_moving`.
+  Status: designed.
+- **In reach with no swing due, a creature keeps pace with a moving target**
+  at the target's own speed, instead of stopping at the edge of reach.
+  Where: `keep_pace/5`. Status: designed.
+- **Patrols walk through consecutive waypoints in one path**, up to the next
+  pause, and start the next leg on the 250 ms tick, not the 1 s idle tick.
+  Basis: one leg per waypoint, each started a tick later, made every
+  patrolling creature stop at every waypoint. Where: `BezgelorCore.AI`
+  `waypoint_run/3`, `Zone.Creatures.tick` `move_tick`. Status: designed.
+
 - **Aggro range: 15 units** (plus both hit radii), for hostile factions only;
   neutral creatures only fight back. Basis: period feel; no table. Where:
   `zone/creature_combat.ex` `@aggro_range`. Status: to tune.

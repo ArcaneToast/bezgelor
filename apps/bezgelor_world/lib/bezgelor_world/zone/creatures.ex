@@ -550,6 +550,12 @@ defmodule BezgelorWorld.Zone.Creatures do
         idle? and players? ->
           {idle_tick(cs, creature_state, players, now), casts}
 
+        # Between idle ticks, creatures already patrolling or wandering still
+        # get their next leg as soon as one ends (aggro scans stay on idle
+        # ticks); waiting up to a second made them stop and start.
+        players? and creature_state.ai.state in [:patrol, :wandering] ->
+          {move_tick(cs, creature_state, now), casts}
+
         true ->
           {cs, casts}
       end
@@ -582,6 +588,13 @@ defmodule BezgelorWorld.Zone.Creatures do
 
       true ->
         cs
+    end
+  end
+
+  defp move_tick(cs, creature_state, now) do
+    case process_creature_ai(creature_state, now) do
+      {:no_change, _} -> cs
+      {:updated, new_creature_state} -> put(cs, new_creature_state)
     end
   end
 
