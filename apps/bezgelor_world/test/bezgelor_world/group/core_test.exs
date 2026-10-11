@@ -323,4 +323,21 @@ defmodule BezgelorWorld.Group.CoreTest do
     assert [%ServerGroupLeave{reason: 4}] = sent(out, @a, ServerGroupLeave)
     assert s.groups == %{}
   end
+
+  test "party chat reaches the other members" do
+    s = group_of_two()
+    {_s, out} = Core.party_chat(s, @a, "Alice", 1005, "hello")
+
+    assert [
+             %BezgelorProtocol.Packets.World.Chat.ServerChat{
+               channel_type: 7,
+               from_name: "Alice",
+               text: "hello"
+             }
+           ] =
+             sent(out, @b, BezgelorProtocol.Packets.World.Chat.ServerChat)
+
+    assert sent(out, @a, BezgelorProtocol.Packets.World.Chat.ServerChat) == []
+    assert {_, []} = Core.party_chat(world(), @a, "Alice", 1005, "alone")
+  end
 end

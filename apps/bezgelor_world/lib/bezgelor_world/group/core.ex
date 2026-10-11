@@ -25,6 +25,8 @@ defmodule BezgelorWorld.Group.Core do
 
   import Bitwise
 
+  alias BezgelorProtocol.Packets.World.Chat.ServerChat
+
   alias BezgelorProtocol.Packets.World.{
     ServerEntityGroupAssociation,
     ServerGroupActionResult,
@@ -938,6 +940,32 @@ defmodule BezgelorWorld.Group.Core do
       end
     else
       _ -> {state, [{:send, cid, action_result(0, cid, @not_in_group)}]}
+    end
+  end
+
+  @doc """
+  Party chat (ChatChannelType Party 7): the line goes to the other online
+  members as ServerChat (NexusForever ChatChannelTextHandler: sender excluded,
+  chat id 0 for a channel the client keeps itself, the sender's unit for the
+  chat bubble). Outside a group nothing is sent.
+  """
+  def party_chat(state, cid, name, guid, text) do
+    case group_of(state, cid) do
+      nil ->
+        {state, []}
+
+      group_id ->
+        line = %ServerChat{
+          channel_type: 7,
+          chat_id: 0,
+          from_realm_id: @realm_id,
+          from_id: cid,
+          from_name: name,
+          text: text,
+          unit_id: guid
+        }
+
+        {state, to_members(state, state.groups[group_id], line, except: cid)}
     end
   end
 

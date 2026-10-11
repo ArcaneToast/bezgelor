@@ -146,6 +146,20 @@ defmodule BezgelorWorld.E2E.GroupSessionTest do
     {a, _} = TestClient.expect(a, :server_entity_group_association)
     assert BezgelorWorld.Group.Manager.members(beta_id) == [alpha_id, beta_id]
 
+    # Party chat (ClientChat channel 7): Beta hears Alpha.
+    party =
+      PacketWriter.new()
+      |> PacketWriter.write_bits(7, 14)
+      |> PacketWriter.write_uint64(0)
+      |> PacketWriter.write_wide_string("hello group")
+      |> PacketWriter.write_bits(0, 5)
+      |> PacketWriter.write_uint16(0)
+      |> PacketWriter.to_binary()
+
+    a = TestClient.send_packet(a, :client_chat, party)
+    {a, _} = TestClient.expect(a, :server_chat_accept)
+    {b, _} = TestClient.expect(b, :server_chat)
+
     # Positions go out each second; Beta's health change reaches Alpha.
     {a, _} = TestClient.expect(a, :server_group_position_update, 5_000)
     beta_guid = BezgelorCore.EntityId.player(beta_id)
