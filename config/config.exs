@@ -113,6 +113,14 @@ config :bezgelor_world,
   # custom 18, nexus 33, account whisper 34. Take 6 and 34 out to keep private messages unlogged.
   chat_log_channels: [4, 5, 6, 7, 9, 11, 18, 33, 34]
 
+# Loot rates and rules: any key of BezgelorWorld.Loot.Config.defaults/0 (tiers
+# merge per tier and key); documented in docs/design/designed-values.md (Loot).
+# Realm-wide multipliers are set from the admin portal (/admin/loot) instead.
+# config :bezgelor_world, :loot,
+#   credits_factor: 1.25,
+#   pinata_lifetime_ms: 180_000,
+#   tiers: %{standard: %{junk: 0.65, gear: [{5, 0.0005}, {4, 0.006}, {3, 0.04}]}}
+
 # Import environment specific config. This must remain at the bottom
 # of this file so it overrides the configuration defined above.
 import_config "#{config_env()}.exs"

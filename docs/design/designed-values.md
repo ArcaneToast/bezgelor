@@ -362,17 +362,109 @@ Within each area the most gameplay-relevant entries come first.
   saves on a timer. Status: NF deviation.
 ## Loot
 
-- **Kill credits:** 2 + level^1.6 x 2 x difficulty weight (copper); about 11
-  for a standard level 3 creature. Where: `kill_loot.ex` `roll/3`. Status:
-  designed, to be replaced by the F5 loot tables.
-- **Family junk item 50% of the time**, straight into the bag: a junk item
-  (Item2 family 25, category 94) named after the creature's model family, with
-  the power level nearest the creature's level. Humanoids and unmatched
-  families drop credits only. Where: `kill_loot.ex` `@junk_chance`,
-  `@junk_family`, `@junk_category`. Status: designed, to be replaced by F5.
-- **Loot goes straight to the killer's bag and purse** (no corpse loot window,
-  no group loot rules; the loot-rules UI changes a setting nothing reads).
-  Where: `kill_loot.ex`, `group/zone_hooks.ex`. Status: designed.
+Tables are generated from the client tables (`tools/loot/generate_loot_tables.py`
+-> `apps/bezgelor_data/priv/data/loot/`); rates are config
+(`config :bezgelor_world, :loot`, any key of `BezgelorWorld.Loot.Config.defaults/0`,
+merged per tier), times the realm multipliers set from the portal. Research:
+`docs/research/2026-10-11-loot.md`. Every rate below is **designed** (no client
+table or NF data has drop rates) and **to tune**.
+
+- **Credits per kill:** 1.25 x level^2 x Creature2Difficulty
+  `clusterContributionValueDifficulty`, +-25%, at least 1 copper (about 9 copper
+  for a level 3 Challenger, 1 silver at 10, 25 silver at 50; a level 20 dungeon
+  boss ~45 silver). Where: `Loot.Config` `credits_factor`, `credits_exponent`,
+  `credits_spread`. Status: designed, to tune (replaces KillLoot's
+  2 + level^1.6 x 2 x weight).
+- **Rank tiers** from the Creature2Difficulty row: rank = (id-1) rem 6
+  (Fodder..Prime), group = (id-1) div 6 (solo, group, raid 20, raid 40) - derived
+  from the table's rankValue/groupValue columns. Tiers: minor (solo Fodder,
+  Minion), standard (Grunt, Challenger), elite (Superior), prime (solo Prime),
+  group_trash, group_elite (group Superior), group_boss (group Prime),
+  raid_trash, raid_boss (raid Prime). Where: `Loot.Profile.tier/2`. Status:
+  designed.
+- **Per-tier chances** (junk / materials / sign / gear [purple, blue, green]):
+  minor 40% / 15% / 1% / [-, 0.1%, 1%]; standard 65% / 25% / 2% /
+  [0.05%, 0.6%, 4%]; elite 85% (up to 2) / 50% / 6% / [0.4%, 4%, 15%];
+  prime 100% / 75% / 15% / [2%, 15%, 40%] x2 rolls; group_trash 70% / 30% / 5% /
+  [0.2%, 3%, 8%]; group_elite 90% / 50% / 10% / [1%, 10%, 25%]; group_boss
+  100% / 100% (up to 3) / 50% / 2 guaranteed pieces (75% blue, 25% purple) +
+  50% green; raid_trash 80% / 40% / 15% / [2% purple, 10% blue]; raid_boss
+  3 guaranteed (90% purple, 10% orange). One gear roll falls in at most one
+  quality band. Where: `Loot.Config` `@tiers`. Status: designed, to tune.
+- **Junk:** the family's grey/white items (Item2 category 94, named after the
+  creature) with power level in [level-7, level+2], else the nearest; families
+  with none use two-word generic junk of their body type; humanoids use
+  insignia/keepsakes/fetishes/papers. Where: `Loot.Config` `junk_band_below`,
+  `junk_band_above`; `Loot.Roller.junk_pool/2`. Status: designed.
+- **Family of a creature = its model's asset folder** (Creature2ModelInfo
+  `Art\Creature\<Family>\...`; NPC/character models are "humanoid"; props drop
+  nothing); a junk item belongs to the longest family name it contains, the
+  family's own name winning ties over another family's alias. Body type =
+  majority of its junk's body-part types (Item2Type 222-252), else name hints
+  (bot/mech -> mechanical, root/tree -> plant, elemental -> elemental), else
+  beast. Where: `tools/loot/generate_loot_tables.py` `build_families`,
+  `FAMILY_ALIASES`. Status: designed.
+- **Materials (crafting, for later):** beasts drop leather, pelt, bone or meat;
+  birds poultry; bugs bug meat; fish fish (Item2 category 110 tiers): the
+  highest tier at or below the level, or 50% a meat named after the family;
+  1..material_max of them. Signs (category 177, types 339-345) by the same tier
+  rule. Generic food tiers only (Tough/Tender/Choice Meat...), not other
+  creatures' named meats. Where: `Loot.Config` `family_meat_chance`;
+  generator `GENERIC_FOOD_ADJECTIVES`. Status: designed.
+- **Gear pool = Item2.itemSourceId 77, bind on equip, quality 3-6, not a quest
+  reward** (the client's open-world random-drop set: "Bandit's ...",
+  "Exceptional ..." blues, "Remarkable ..." purples). Required level within
+  [level-3, level], widened by 3 each way when empty. Where: generator
+  `build_gear`; `Loot.Config` `gear_level_band`, `gear_widen`. Status:
+  derived (pool) / designed (band).
+- **Smart loot:** 100% of gear rolls pick from what the looter's class can use
+  (Item2Category.itemProficiencyId -> ItemProficiency bit against
+  Class.startingItemProficiencies; a random member's class for a group).
+  Where: `Loot.Config` `smart_loot`. Status: designed, to tune.
+- **Realm multipliers** credits/gear/junk/materials, 0..10, default 1, stored in
+  `loot_settings`, set from /admin/loot, audit-logged. A chance times its
+  multiplier caps at 1. Where: `Loot.Settings`. Status: designed.
+- **Loot is pinatas on the ground** (PinataLoot units, one per drop, scattered
+  within 1.5 units of the corpse), shown only to the looting party; Explosion
+  0 so the corpse throws them at its death animation's loot event. Lifetime
+  180 s, then ServerEntityDestroy and ServerLootRemove. Where: `Loot.Config`
+  `pinata_scatter`, `pinata_lifetime_ms`; `Zone.Loot`. Status: designed
+  (lifetime and scatter; the pinata model and flow are the client's).
+- **Pickup reach 30 units** for clicks and vacuum (the client's vacuum radius,
+  GameFormula 326); dead players can't loot. Where: `Loot.Config` `loot_range`.
+  Status: client value, applied server-side.
+- **Money pinata by amount:** platinum from 100 gold, gold from 1 gold, silver
+  from 1 silver, else copper (LootPinataInfo rows 18, 17, 16, 2). Where:
+  `BezgelorData.Loot.cash_pinata_creature/1`. Status: designed.
+- **Tagging:** creatures with Creature2Difficulty above 6 (group and raid
+  ranks; GameFormula 957, the client's IsSoftKill rule) are tagged by the
+  first player to hit them (and that player's group): only that party loots.
+  Solo-rank creatures are soft kill: every contributor's party rolls its own
+  loot. A tag lapses when the creature is out of combat. The client's flag
+  and creation-type tag conditions aren't modelled. Where: `Loot.Profile`
+  (`soft_kill_max_difficulty`), `Zone.Loot.damaged/3`. Status: derived/designed.
+- **Group loot:** credits are free for all and split evenly between members
+  within 100 units of the pinata (remainder to the looter); a party is the
+  group's members alive, in the instance and within 100 units of the corpse.
+  Round robin: one member per drop in turn (counter per group), exclusive for
+  60 s then free for all. Need before greed: 60 s to roll; need beats greed,
+  then the higher 1-100 roll, ties by a draw; a missed roll or a leaver is a
+  pass; all pass -> free for all; Need from a class that can't use the item
+  counts as Greed. Master: the group leader assigns to a member within 100
+  units; after 120 s or if the master leaves, free for all. Master
+  assignments are announced with ServerLootWinner value 0xFFFFFFFF. Where:
+  `Loot.Config` `roll_time_ms`, `round_robin_ffa_after_ms`,
+  `master_ffa_after_ms`, `group_range`; `Loot.Rules`. Status: designed.
+- **Bags full: the item comes by system mail** ("Loot: your bags were full",
+  sender "Loot", default 30-day expiry), sent synchronously from the zone.
+  Where: `Zone.Loot` `overflow/4`. Status: designed.
+- **Loot items merge into existing stacks** (`Inventory.create`) and send
+  ServerItemAdd / ServerItemStackCountUpdate. Status: designed.
+- **Recent drops log:** the last 500 hand-outs in memory (ETS), not persisted.
+  Where: `Loot.DropLog`, `Loot.Config` `drop_log_size`. Status: designed.
+- **Quest items unchanged:** CollectItem drops still go straight into the bag
+  (`PlayerQuests.quest_drops/2`), not as pinatas. Status: designed.
+
 ## Classes and resources
 
 - **Focus pool: 1000** for Esper, Medic and Spellslinger, regenerating 1.1%
@@ -519,9 +611,9 @@ Within each area the most gameplay-relevant entries come first.
 
 - **Group kill credit:** everyone on the threat list, plus their group
   members in the same zone instance who are alive and within **100 units** of
-  the creature, get full kill XP (no split) and quest credit. Loot still goes
-  to the killer. Where: `group/zone_hooks.ex` `@credit_range`. Status:
-  designed, to tune.
+  the creature, get full kill XP (no split) and quest credit. Loot follows
+  the group's loot rules (see Loot). Where: `group/zone_hooks.ex`
+  `@credit_range`. Status: designed, to tune.
 - **A one-member group disbands** when its only invite is declined or
   expires (NF keeps it). Where: `group/core.ex`. Status: NF deviation.
 - **Groups live in memory:** they survive logout (member flagged
@@ -686,8 +778,9 @@ stated.
   `@visual_slots`. Status: NF deviation (harmless).
 - **ServerItemError.ErrorCode is u32** (NF writes 64 bits). Status: NF
   deviation (the client reads 32).
-- **Loot and quest additions don't merge stacks** (callers pass no
-  `max_stack`) and send no ServerItemAdd yet. Status: designed gap.
+- **Quest additions don't merge stacks** (callers pass no `max_stack`) and
+  send no ServerItemAdd yet. Loot does both (`Inventory.create`, see Loot).
+  Status: designed gap.
 - **Account currencies (vendor ExtraCost type 3) aren't modelled**; those
   purchases are refused. Status: designed gap.
 
@@ -1171,6 +1264,11 @@ Ported from NexusForever `MailManager`; see `docs/research/2026-10-11-mail.md`.
 
 ## Admin portal
 
+- **Loot page permissions:** `loot.view` (tables, simulator, recent drops;
+  Moderator and up) and `loot.manage` (realm multipliers; Admin and up),
+  seeded in `seeds/permissions.exs` and `seeds/roles.exs`. The simulator runs
+  in the page's own process, in the background above 20 000 kills (max
+  100 000). Where: `admin/loot_live.ex`. Status: designed.
 - **Announcements are ServerRealmBroadcast** (NF `!broadcast message`), at
   tier **Medium** (centre screen and chat) unless the admin picks High or
   Low. Each broadcast is encoded once and sent as raw bytes to every

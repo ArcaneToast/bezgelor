@@ -29,11 +29,10 @@ player casting/damage/kill (M3/M4), threshold spells, Kinetic Energy.
 | Vendors: open, buy, sell, buyback | VendorHandler; stock only for Mazzu (NF data) | done (`926695d`) |
 | Action bar edits saved | ClientRequestActionSetChangesHandler | done `4540ffb` (tiers/AMPs not yet) |
 | Teleport / re-entry, taxis (Rapid Transport), recall | Player.TeleportTo etc. | travel agent, in progress |
-| Loot | packets only in NF; no drop tables | not started (needs designed tables) |
+| Loot (F5): generated tables, pinatas, tagging, group rules (need/greed, round robin, master), overflow mail, portal | packets only in NF; no drop tables anywhere | built (docs/research/2026-10-11-loot.md); client test pending |
 | Auras/buffs, CC (Kick's knockdown), property modifiers, damage over time | NF packets only | done (aura/CC, property modifiers, DoT); interrupt armor and Kinetic Energy drain (an aura condition on the stance passive) not yet |
 | Corpse despawn, respawn re-introduction | designed | done |
 | Effect delayTime (blows land with the animation) | NF ignores it | done |
-| Loot (credits + family junk) | designed (no tables anywhere) | done |
 | Rested experience (#28) | designed | done |
 | Say/Yell/Emote/Zone chat, emotes | NF GlobalChatManager, ClientEmoteHandler | done |
 | GM commands (level, xp, item, credits, teleport, creature attack) | NF command categories | done |
