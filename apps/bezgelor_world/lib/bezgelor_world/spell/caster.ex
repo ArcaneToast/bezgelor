@@ -546,8 +546,9 @@ defmodule BezgelorWorld.Spell.Caster do
         root_spell4_id: Map.get(request, :root_spell4_id, 0),
         parent_spell4_id: Map.get(request, :parent_spell4_id, 0),
         caster_id: unit.guid,
-        # NexusForever sends the caster as primary target for player casts.
-        primary_target_id: unit.guid,
+        # NexusForever sends the caster as primary target for player casts; a
+        # creature's attack names its victim (the client animates it at them).
+        primary_target_id: primary_target(unit, request),
         field_position: unit.position,
         yaw: yaw(unit),
         initial_positions: [initial_position(unit)],
@@ -557,6 +558,11 @@ defmodule BezgelorWorld.Spell.Caster do
     {caster,
      [{:to_all, :server_spell_start, start_packet}, {:schedule, spell4.cast_time, cast_id}]}
   end
+
+  defp primary_target(%{type: :creature}, %{target_id: target}) when is_integer(target) and target > 0,
+    do: target
+
+  defp primary_target(unit, _request), do: unit.guid
 
   defp fetch_spell4(%{spell4_id: id}, _tier), do: Store.get(:spells, id)
   defp fetch_spell4(request, tier), do: Store.get_spell4_for_tier(request.spell4_base_id, tier)

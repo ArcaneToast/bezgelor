@@ -213,7 +213,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   defp attack(c, target_guid, profile, now) do
     if now >= (Map.get(c, :next_attack_at) || now) and profile.spell4_id do
       {Map.put(c, :next_attack_at, now + profile.interval),
-       [{guid(c), %{spell4_id: profile.spell4_id, target_id: target_guid}}]}
+       [{guid(c), %{spell4_id: profile.spell4_id, target_id: target_guid, user_initiated: false}}]}
     else
       {c, []}
     end

@@ -290,8 +290,14 @@ defmodule BezgelorWorld.Zone.Creatures do
     guid = creature_state.entity.guid
     position = CreatureCombat.current_position(creature_state, now)
 
-    if moving?(creature_state, now),
-      do: broadcast_entity_commands(guid, CreatureMovement.stop_commands(position))
+    # Stop it, and stop it turning to face its target (a corpse would keep
+    # following the player round).
+    if moving?(creature_state, now) or Map.get(creature_state, :announced_target) do
+      broadcast_entity_commands(
+        guid,
+        CreatureMovement.stop_commands(position) ++ [%{type: :set_rotation_defaults, blend: false}]
+      )
+    end
 
     creature_state =
       creature_state
