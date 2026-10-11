@@ -265,6 +265,10 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
       ["instance" | args] ->
         if allowed?(state), do: BezgelorWorld.Instances.Commands.run(args, state), else: denied(state)
 
+      # Housing: residences, decor, privacy, plugs, neighbours (BezgelorWorld.Housing.Commands)
+      ["house" | args] ->
+        if allowed?(state), do: BezgelorWorld.Housing.Commands.run(args, state), else: denied(state)
+
       ["creature", "attack", id] ->
         if allowed?(state), do: creature_attack(id, state), else: denied(state)
 

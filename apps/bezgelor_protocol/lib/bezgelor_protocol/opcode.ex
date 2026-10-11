@@ -73,7 +73,13 @@ defmodule BezgelorProtocol.Opcode do
     {:server_bind_point, 0x016D, "ServerBindPoint"},
     {:server_item_durability_update, 0x01A7, "ServerItemDurabilityUpdate"},
     # The inlaid AMPs a character has unlocked (docs/research/2026-10-11-amps.md).
-    {:server_unlocked_amps, 0x019C, "ServerUnlockedAmps"}
+    {:server_unlocked_amps, 0x019C, "ServerUnlockedAmps"},
+    # Housing neighbours (docs/research/2026-10-11-housing.md), from the client's
+    # senders: HousingLib.NeighborInviteByName (residence identity + name) and
+    # NeighborInviteAccept/Decline (1 bit). NexusForever's 0x0511 for the
+    # response isn't a client message.
+    {:client_housing_neighbour_invite, 0x0512, "ClientHousingNeighbourInvite"},
+    {:client_housing_neighbour_invite_response, 0x0513, "ClientHousingNeighbourInviteResponse"}
   ]
 
   # NexusForever has two names for 0x07DF; prefer the one our code uses.

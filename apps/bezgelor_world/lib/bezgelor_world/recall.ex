@@ -29,11 +29,12 @@ defmodule BezgelorWorld.Recall do
 
   The cooldown outlives a logout (`characters.recall_ready_at`).
 
-  ## Recall to house (hook)
+  ## Recall to house
 
-  `RecallHouse` casts Spell4 49882 (GameFormula 972; effect 22). Housing isn't
-  here yet: `house_destination/1` answers `{:error, :no_residence}` unless the
-  housing system sets its hook (`config :bezgelor_world, :house_destination_fun`).
+  `RecallHouse` casts Spell4 49882 (GameFormula 972), whose HousingTeleport
+  effect (22) takes the caster to its residence (`BezgelorWorld.Housing`,
+  `BezgelorWorld.Zone.HousingHooks.recall/2`). `house_destination/1` answers
+  `{:error, :no_residence}` for a character without one.
   """
 
   alias BezgelorData.Store
@@ -119,6 +120,10 @@ defmodule BezgelorWorld.Recall do
     end
   end
 
+  @doc "Start a recall spell (`spell4_id`) for the session's player in its zone."
+  @spec cast_spell(map(), non_neg_integer(), non_neg_integer()) :: :ok | {:error, atom()}
+  def cast_spell(session, spell4_id, cast_id), do: cast(session, spell4_id, cast_id)
+
   defp cast(session, spell4_id, cast_id) do
     with world_id when not is_nil(world_id) <- session[:world_id],
          guid when not is_nil(guid) <- session[:entity_guid] do
@@ -157,18 +162,15 @@ defmodule BezgelorWorld.Recall do
   def destination(_), do: {:error, :no_bind_point}
 
   @doc """
-  Where a recall to the residence would take a character. Housing isn't built:
-  without a hook it is `{:error, :no_residence}`. The housing system sets
-  `config :bezgelor_world, :house_destination_fun` to a one-argument function
-  (character id) returning `{:ok, location}` or `{:error, reason}`; the Recall
-  House spell's Teleport effect (Spell4 49882 effect 22) is still to be wired
-  to it then.
+  Where a recall to the residence takes a character: its residence's entrance
+  (`BezgelorWorld.Housing.house_destination/1`); `config :bezgelor_world,
+  :house_destination_fun` (one argument, the character id) overrides it.
   """
   @spec house_destination(integer() | nil) :: {:ok, map()} | {:error, atom()}
   def house_destination(character_id) do
     case Application.get_env(:bezgelor_world, :house_destination_fun) do
       fun when is_function(fun, 1) -> fun.(character_id)
-      _ -> {:error, :no_residence}
+      _ -> BezgelorWorld.Housing.house_destination(character_id)
     end
   end
 

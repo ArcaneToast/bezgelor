@@ -20,6 +20,7 @@ defmodule BezgelorProtocol.MapEntry do
             [
               BezgelorWorld.Bank,
               BezgelorWorld.Recall,
+              BezgelorWorld.Housing.Login,
               BezgelorWorld.Account.Login,
               BezgelorWorld.Spell.PlayerProperties
             ]}
@@ -32,7 +33,6 @@ defmodule BezgelorProtocol.MapEntry do
     NetworkItem,
     ServerCharacterFlagsUpdated,
     ServerEntityCreate,
-    ServerHousingNeighbors,
     ServerInstanceSettings,
     ServerMovementControl,
     ServerPlayerChanged,
@@ -89,6 +89,9 @@ defmodule BezgelorProtocol.MapEntry do
     entity_spawn =
       entity_spawn(character, spawn, Enum.filter(items, &(&1.container_type == :equipped)))
     settings = Map.get(spawn, :instance) || %{}
+    # In a residence: its residences, plots and decor follow the player packets
+    # (NexusForever ResidenceMapInstance.AddEntity).
+    housing = BezgelorWorld.Housing.Login.packets(character, spawn)
 
     packets =
       [
@@ -104,7 +107,11 @@ defmodule BezgelorProtocol.MapEntry do
         # SendPacketsAfterAddToMap: SendInGameTime, then PathManager.SendInitialPackets.
         {:server_time_of_day, encode(ServerTimeOfDay.now())},
         {:server_path_initialise, encode(PathPackets.initialise(character))},
-        {:server_housing_neighbors, encode(%ServerHousingNeighbors{})},
+      ] ++
+        # ServerHousingBasics (the player's residence: the House recall entry)
+        # and ServerHousingNeighbours (BezgelorWorld.Housing.Login).
+        housing.basics ++
+        [
         # The instance's difficulty, prime level and flags (level scaling);
         # zeros in the open world (NexusForever always sends zeros).
         {:server_instance_settings,
@@ -145,7 +152,7 @@ defmodule BezgelorProtocol.MapEntry do
                BezgelorWorld.Bank.bag_slots(Map.get(character, :bank_slots_bought) || 0)
              )
            )}
-        ]
+        ] ++ housing.residence
 
     session_data =
       Map.merge(state.session_data, %{

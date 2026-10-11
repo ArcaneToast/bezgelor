@@ -1,0 +1,376 @@
+defmodule BezgelorWorld.Housing.Residence do
+  @moduledoc """
+  A residence as its zone instance holds it, pure (NexusForever `Residence`,
+  `Decor`, `Plot`): the residence's columns, its plots by index, its decor by
+  id and its neighbours by character id. The operations check a change with
+  `Housing.Rules` and return the new state and what to write; the zone
+  (`BezgelorWorld.Zone.HousingHooks`) does the writes and the broadcasts.
+
+  Decor maps: `%{id, decor_info_id, decor_type, plot_index, scale, position:
+  {x, y, z}, rotation: {x, y, z, w}, parent_id, colour_shift}`.
+  """
+
+  alias BezgelorData.Housing, as: Data
+  alias BezgelorWorld.Housing.Rules
+
+  @columns [
+    :name,
+    :property_info_id,
+    :privacy_level,
+    :wallpaper_id,
+    :roof_decor_info_id,
+    :entryway_decor_info_id,
+    :door_decor_info_id,
+    :ground_wallpaper_id,
+    :music_id,
+    :sky_wallpaper_id,
+    :flags,
+    :resource_sharing,
+    :garden_sharing
+  ]
+
+  @type t :: map()
+
+  @doc "The residence columns a residence update may set."
+  def columns, do: @columns
+
+  @doc "From a loaded `BezgelorDb.Schema.Residence` (plots, decor, owner, neighbours preloaded)."
+  @spec from_db(struct()) :: t()
+  def from_db(row) do
+    base = Map.take(row, [:id, :owner_id, :guild_owner_id | @columns])
+
+    owner_name =
+      case Map.get(row, :owner) do
+        %{name: name} -> name
+        _ -> nil
+      end
+
+    plots =
+      Map.new(loaded(row.plots), fn p ->
+        {p.index, Map.take(p, [:index, :plot_info_id, :plug_item_id, :plug_facing, :build_state])}
+      end)
+
+    neighbours =
+      Map.new(loaded(row.neighbours), fn n ->
+        name = if match?(%{name: _}, n.character), do: n.character.name, else: nil
+        {n.character_id, %{character_id: n.character_id, name: name, permission: n.permission}}
+      end)
+
+    Map.merge(base, %{
+      owner_name: owner_name,
+      plots: plots,
+      decor: Map.new(loaded(row.decor), &{&1.id, decor_from_db(&1)}),
+      neighbours: neighbours
+    })
+  end
+
+  defp loaded(%Ecto.Association.NotLoaded{}), do: []
+  defp loaded(list) when is_list(list), do: list
+  defp loaded(_), do: []
+
+  @doc "A decor map from a `ResidenceDecor` row."
+  def decor_from_db(d) do
+    %{
+      id: d.id,
+      decor_info_id: d.decor_info_id,
+      decor_type: d.decor_type,
+      plot_index: d.plot_index,
+      hook_index: d.hook_index || 0,
+      scale: d.scale,
+      position: {d.x, d.y, d.z},
+      rotation: {d.qx, d.qy, d.qz, d.qw},
+      parent_id: d.decor_parent_id,
+      colour_shift: d.colour_shift_id
+    }
+  end
+
+  @doc "The `ResidenceDecor` columns of a decor map."
+  def decor_to_db(d) do
+    {x, y, z} = d.position
+    {qx, qy, qz, qw} = d.rotation
+
+    %{
+      decor_info_id: d.decor_info_id,
+      decor_type: d.decor_type,
+      plot_index: d.plot_index,
+      hook_index: Map.get(d, :hook_index, 0),
+      scale: d.scale / 1,
+      x: x / 1,
+      y: y / 1,
+      z: z / 1,
+      qx: qx / 1,
+      qy: qy / 1,
+      qz: qz / 1,
+      qw: qw / 1,
+      decor_parent_id: d.parent_id,
+      colour_shift_id: d.colour_shift
+    }
+  end
+
+  @doc "A new crated decor of HousingDecorInfo `decor_info_id` (NexusForever `Decor(residence, id, entry)`)."
+  def new_crated(decor_info_id) do
+    %{
+      id: nil,
+      decor_info_id: decor_info_id,
+      decor_type: Rules.crate(),
+      plot_index: Rules.no_plot(),
+      hook_index: 0,
+      scale: 0.0,
+      position: {0.0, 0.0, 0.0},
+      rotation: {0.0, 0.0, 0.0, 1.0},
+      parent_id: 0,
+      colour_shift: 0
+    }
+  end
+
+  # -- queries ------------------------------------------------------------------------
+
+  @doc "Placed decor."
+  def placed(r), do: for({_id, d} <- r.decor, d.decor_type != 0, do: d)
+
+  @doc "Crated decor."
+  def crated(r), do: for({_id, d} <- r.decor, d.decor_type == 0, do: d)
+
+  @doc "The relation of a character to the residence (`Rules.relation/2`)."
+  def relation(r, character_id), do: Rules.relation(r, character_id)
+
+  defp placed_infos(r, except \\ nil) do
+    for d <- placed(r), d.id != except, info = Data.decor(d.decor_info_id), do: info
+  end
+
+  # -- packets ------------------------------------------------------------------------
+
+  @doc "ServerHousingResidences' entry for the residence."
+  def packet_residence(r, opts \\ []) do
+    %{
+      id: r.id,
+      neighbourhood_id: 0,
+      owner_id: r.owner_id || 0,
+      guild_owner_id: 0,
+      # ResidenceType.Residence
+      type: 1,
+      tile_id: 0,
+      name: r.name || "",
+      property_info_id: r.property_info_id,
+      residence_info_id: 0,
+      wallpaper: r.wallpaper_id,
+      entryway: r.entryway_decor_info_id,
+      roof: r.roof_decor_info_id,
+      door: r.door_decor_info_id,
+      sky: r.sky_wallpaper_id,
+      music: r.music_id,
+      ground: r.ground_wallpaper_id,
+      flags: r.flags,
+      harvest_split: r.resource_sharing,
+      garden_split: r.garden_sharing,
+      deleted: Keyword.get(opts, :deleted, false)
+    }
+  end
+
+  @doc "ServerHousingPlots' entries."
+  def packet_plots(r) do
+    r.plots
+    |> Map.values()
+    |> Enum.sort_by(& &1.index)
+    |> Enum.map(&Map.take(&1, [:index, :plug_item_id, :plug_facing, :plot_info_id, :build_state]))
+  end
+
+  @doc "ServerHousingResidenceDecor's entry for one decor."
+  def packet_decor(r, d) do
+    %{
+      residence_id: r.id,
+      id: d.id,
+      decor_type: d.decor_type,
+      hook_index: Map.get(d, :hook_index, 0),
+      plot_index: d.plot_index,
+      scale: d.scale,
+      position: d.position,
+      rotation: d.rotation,
+      decor_info_id: d.decor_info_id,
+      parent_id: d.parent_id,
+      colour_shift: d.colour_shift
+    }
+  end
+
+  @doc "Every decor's packet entry, by id."
+  def packet_decor_list(r), do: r.decor |> Map.values() |> Enum.sort_by(& &1.id) |> Enum.map(&packet_decor(r, &1))
+
+  @doc "The entry that tells the client a decor is gone (HousingDecorInfoId 0, NexusForever DecorDelete)."
+  def packet_decor_deleted(r, id), do: %{residence_id: r.id, id: id, decor_info_id: 0}
+
+  # -- decor operations ---------------------------------------------------------------
+
+  @doc """
+  Create decor from a ClientHousingDecorUpdate Create (buying it from the
+  housing vendor, into the crate or straight into the world): the decor (no id
+  yet) and its price, or `{:error, result}`. Decor_InvalidDecor (31) for an
+  unknown decor info, Decor_CannotOwnMore (45) over the owned limit, then the
+  placement checks when it is placed straight away.
+  """
+  @spec create_decor(t(), map()) :: {:ok, map(), {pos_integer(), pos_integer()} | nil} | {:error, non_neg_integer()}
+  def create_decor(r, update) do
+    info = Data.decor(update.decor_info_id)
+
+    cond do
+      info == nil ->
+        {:error, 31}
+
+      map_size(r.decor) >= Rules.owned_limit() ->
+        {:error, 45}
+
+      update.decor_type == Rules.crate() ->
+        {:ok, %{new_crated(info.id) | colour_shift: colour(update)}, Rules.decor_price(info)}
+
+      true ->
+        with :ok <- Rules.placement_limits(r, info, placed_infos(r)),
+             {:ok, u} <- Rules.validate_placement(r, info, Map.put(update, :id, nil)) do
+          decor = %{
+            new_crated(info.id)
+            | decor_type: u.decor_type,
+              plot_index: u.plot_index,
+              hook_index: Map.get(u, :hook_index, 0),
+              scale: u.scale,
+              position: u.position,
+              rotation: u.rotation,
+              parent_id: Map.get(u, :parent_id, 0),
+              colour_shift: colour(update)
+          }
+
+          {:ok, decor, Rules.decor_price(info)}
+        end
+    end
+  end
+
+  defp colour(update), do: Map.get(update, :colour_shift, 0) || 0
+
+  @doc "Add a decor (with its id, after it was written)."
+  def put_decor(r, d), do: %{r | decor: Map.put(r.decor, d.id, d)}
+
+  @doc """
+  A ClientHousingDecorUpdate Change: a crated decor goes into the world, a
+  placed one moves (or goes back to the crate when the update says Crate).
+  `{:ok, r, decor}` or `{:error, result}` (Decor_InvalidDecor 31 for an unknown
+  decor, then the placement checks).
+  """
+  @spec change_decor(t(), map()) :: {:ok, t(), map()} | {:error, non_neg_integer()}
+  def change_decor(r, update) do
+    case Map.get(r.decor, update.id) do
+      nil ->
+        {:error, 31}
+
+      decor ->
+        cond do
+          update.decor_type == Rules.crate() and decor.decor_type == Rules.crate() ->
+            {:ok, r, decor}
+
+          update.decor_type == Rules.crate() ->
+            crate_decor(r, decor.id)
+
+          true ->
+            place(r, decor, update)
+        end
+    end
+  end
+
+  defp place(r, decor, update) do
+    info = Data.decor(decor.decor_info_id) || %{}
+    limits = if decor.decor_type == Rules.crate(), do: Rules.placement_limits(r, info, placed_infos(r)), else: :ok
+
+    with :ok <- limits,
+         {:ok, u} <- Rules.validate_placement(r, info, update) do
+      moved = %{
+        decor
+        | decor_type: u.decor_type,
+          plot_index: u.plot_index,
+          hook_index: Map.get(u, :hook_index, 0),
+          scale: u.scale,
+          position: u.position,
+          rotation: u.rotation,
+          parent_id: Map.get(u, :parent_id, 0),
+          colour_shift: colour(update)
+      }
+
+      {:ok, put_decor(r, moved), moved}
+    end
+  end
+
+  @doc "Put a placed decor back in the crate (NexusForever `Decor.Crate`); its children lose their parent."
+  @spec crate_decor(t(), integer()) :: {:ok, t(), map()} | {:error, non_neg_integer()}
+  def crate_decor(r, id) do
+    case Map.get(r.decor, id) do
+      nil ->
+        {:error, 31}
+
+      decor ->
+        crated = %{new_crated(decor.decor_info_id) | id: id, colour_shift: decor.colour_shift}
+        {:ok, put_decor(r, crated), crated}
+    end
+  end
+
+  @doc """
+  Destroy a decor (ClientHousingDecorUpdate Delete). NexusForever only
+  destroys crated decor; placed decor is destroyed here too (HousingLib's
+  DestroyDecor). `{:ok, r}` or `{:error, 31}`.
+  """
+  @spec delete_decor(t(), integer()) :: {:ok, t()} | {:error, non_neg_integer()}
+  def delete_decor(r, id) do
+    if Map.has_key?(r.decor, id),
+      do: {:ok, %{r | decor: Map.delete(r.decor, id)}},
+      else: {:error, 31}
+  end
+
+  @doc "Crate every placed decor (ClientHousingCrateAllDecor): `{r, crated decor}`."
+  @spec crate_all(t()) :: {t(), [map()]}
+  def crate_all(r) do
+    Enum.reduce(placed(r), {r, []}, fn d, {r, acc} ->
+      {:ok, r, crated} = crate_decor(r, d.id)
+      {r, [crated | acc]}
+    end)
+  end
+
+  @doc """
+  An interior wallpaper slot (ClientHousingChangeInteriorWallpaper, the
+  client's PurchaseInteriorWallpaper / RemoveInteriorWallpaper): the slot's
+  wallpaper decor (DecorType 3, HookIndex = slot 1..6) is replaced by
+  `decor_info_id`, or removed when it is 5 (the client's "none"). Returns
+  `{:ok, r, removed_ids, new_decor | nil, price}` (the new decor has no id yet)
+  or `{:error, result}`.
+  """
+  @spec set_wallpaper(t(), non_neg_integer(), non_neg_integer()) ::
+          {:ok, t(), [integer()], map() | nil, {pos_integer(), pos_integer()} | nil} | {:error, non_neg_integer()}
+  def set_wallpaper(r, hook, decor_info_id) do
+    old = for d <- placed(r), d.decor_type == 3, Map.get(d, :hook_index, 0) == hook, do: d.id
+    r2 = %{r | decor: Map.drop(r.decor, old)}
+
+    info = Data.decor(decor_info_id)
+
+    cond do
+      hook not in 1..6 ->
+        {:error, 24}
+
+      decor_info_id == 5 ->
+        {:ok, r2, old, nil, nil}
+
+      info == nil ->
+        {:error, 31}
+
+      true ->
+        decor = %{new_crated(info.id) | decor_type: 3, hook_index: hook}
+        {:ok, r2, old, decor, Rules.decor_price(info)}
+    end
+  end
+
+  # -- residence ----------------------------------------------------------------------
+
+  @doc "Apply residence column changes."
+  def update(r, attrs), do: Map.merge(r, Map.take(attrs, @columns))
+
+  @doc "Set a plot's plug, facing and build state."
+  def put_plot(r, index, attrs), do: %{r | plots: Map.update!(r.plots, index, &Map.merge(&1, attrs))}
+
+  @doc "The plot with HousingPlotInfo id `plot_info_id`, or nil."
+  def plot_by_info(r, plot_info_id), do: Enum.find_value(r.plots, fn {_i, p} -> if p.plot_info_id == plot_info_id, do: p end)
+
+  @doc "Replace the neighbours (`[%{character_id, name, permission}]`)."
+  def put_neighbours(r, list), do: %{r | neighbours: Map.new(list, &{&1.character_id, &1})}
+end

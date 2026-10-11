@@ -133,7 +133,8 @@ defmodule BezgelorWorld.Travel.TeleportTest do
              :server_player_changed,
              :server_time_of_day,
              :server_path_initialise,
-             :server_housing_neighbors,
+             :server_housing_basics,
+             :server_housing_neighbours,
              :server_instance_settings,
              :server_movement_control,
              # CostumeManager / Account.CostumeManager.SendInitialPackets

@@ -86,6 +86,8 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   @entity_type_instance_portal 14
   # BindPoint: a Transmat Terminal (NexusForever BindPointEntity)
   @entity_type_bind_point 19
+  # Plug: a housing plug (a FABkit or a house) on a residence plot (NexusForever PlugEntity)
+  @entity_type_plug 15
 
   @entity_type_pinata_loot 18
   @entity_type_player 20
@@ -144,6 +146,14 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   (ClientLootItem).
   """
   def pinata_loot_type, do: @entity_type_pinata_loot
+
+  @doc """
+  EntityType Plug (15): a housing plug on a residence plot
+  (BezgelorWorld.Zone.HousingHooks). Its model is SocketId 14 (the plot's
+  HousingPlotInfo.worldSocketId), PlugId 15 (the plug's world,
+  HousingPlugItem.worldIdPlug0n) and PlugFlags 6 (NexusForever `PlugModel`, 63).
+  """
+  def plug_type, do: @entity_type_plug
 
   # Stat enum values (from NexusForever)
   @stat_health 0
@@ -231,6 +241,10 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
             item_id: 0,
             item_count: 0,
             loot_type: 0,
+            # Plug entity model fields (type = 15): world socket, plug world, flags
+            socket_id: 0,
+            plug_id: 0,
+            plug_flags: 63,
             # Tagging (Unit:IsTagged / IsTaggedByMe): the tagging player's unit id
             # and group id (ServerUnitTagOwner updates them later).
             unit_tag_owner: 0,
@@ -378,6 +392,14 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
 
   defp write_entity_model(writer, %{entity_type: @entity_type_player} = packet) do
     write_player_entity_model(writer, packet)
+  end
+
+  # NexusForever PlugModel: SocketId 14, PlugId 15, PlugFlags 6.
+  defp write_entity_model(writer, %{entity_type: @entity_type_plug} = packet) do
+    writer
+    |> PacketWriter.write_bits(packet.socket_id, 14)
+    |> PacketWriter.write_bits(packet.plug_id, 15)
+    |> PacketWriter.write_bits(packet.plug_flags, 6)
   end
 
   defp write_entity_model(writer, %{entity_type: @entity_type_ghost} = packet) do

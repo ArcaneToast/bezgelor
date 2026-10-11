@@ -814,6 +814,8 @@ defmodule BezgelorWorld.Zone.Instance do
 
     # Zone scripts (map, creature, quest, spell, player): BezgelorWorld.Script.
     state = ActivityHooks.zone_loaded(%{state | zone_creatures: zone_creatures})
+    # A residence's instance loads its residence (BezgelorWorld.Zone.HousingHooks).
+    state = BezgelorWorld.Zone.HousingHooks.zone_loaded(state)
     {:noreply, ScriptHooks.zone_loaded(state, &script_effect/2)}
   end
 
@@ -929,6 +931,10 @@ defmodule BezgelorWorld.Zone.Instance do
     do: {:noreply, ActivityHooks.request(state, guid, request, &script_effect/2)}
 
   def handle_cast({:loot, guid, request}, state), do: {:noreply, Loot.request(state, guid, request)}
+
+  # Housing (a residence's decor, remodel, privacy, plugs): BezgelorWorld.Zone.HousingHooks.
+  def handle_cast({:housing, guid, request}, state),
+    do: {:noreply, BezgelorWorld.Zone.HousingHooks.cast(state, guid, request)}
 
   @impl true
   def handle_cast({:cinematic_state, guid, client_state}, state),
@@ -1378,6 +1384,7 @@ defmodule BezgelorWorld.Zone.Instance do
     AppearanceHooks.introduce(state, connection)
     GroupHooks.entered({state.zone_id, state.instance_id}, entity, character, connection)
     SocialHooks.entered({state.zone_id, state.instance_id}, entity, character, connection)
+    state = BezgelorWorld.Zone.HousingHooks.entered(state, entity.guid, connection)
 
     # The path episodes of the player's zone (the map entry's ServerPathInitialise
     # cleared the client's).
@@ -1585,6 +1592,11 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   def handle_call(:loot_list, _from, state), do: {:reply, Loot.list(state), state}
+
+  def handle_call({:housing, request}, _from, state) do
+    {reply, state} = BezgelorWorld.Zone.HousingHooks.call(state, request)
+    {:reply, reply, state}
+  end
   def handle_call(:path_summary, _from, state), do: {:reply, PathHooks.summary(state), state}
 
   # A player's path state for the portal, and admin mission changes (online characters).
@@ -1761,6 +1773,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
   # Public events and challenges (BezgelorWorld.Zone.ActivityHooks).
   def handle_info(:activity_tick, state), do: {:noreply, ActivityHooks.tick(state, &script_effect/2)}
+  def handle_info({:housing, msg}, state), do: {:noreply, BezgelorWorld.Zone.HousingHooks.info(state, msg)}
 
   def handle_info(_msg, state), do: {:noreply, state}
 
@@ -1771,6 +1784,7 @@ defmodule BezgelorWorld.Zone.Instance do
     state = ScriptHooks.player_removed(state, guid, &script_effect/2)
     state = ActivityHooks.removed(state, guid, reason, &script_effect/2)
     state = ServiceHooks.left(state, guid)
+    state = BezgelorWorld.Zone.HousingHooks.left(state, guid)
     state = PathHooks.left(state, guid)
     state = Loot.left(state, guid)
 
@@ -3011,6 +3025,14 @@ defmodule BezgelorWorld.Zone.Instance do
     ServiceHooks.recall(state, target)
     :ok
   end
+
+  # Recall - House's HousingTeleport effect: to the residence.
+  defp perform_spell_action(state, _guid, _info, {:house_recall, target}),
+    do: BezgelorWorld.Zone.HousingHooks.recall(state, target)
+
+  # EscapeHouse's HousingEscape effect: out of the residence.
+  defp perform_spell_action(state, _guid, _info, {:housing_escape, target}),
+    do: BezgelorWorld.Zone.HousingHooks.escape(state, target)
 
   # What a cast executing in this zone can hit: its creatures and its players,
   # as they are now.

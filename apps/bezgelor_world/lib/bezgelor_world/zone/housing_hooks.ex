@@ -1,0 +1,891 @@
+defmodule BezgelorWorld.Zone.HousingHooks do
+  @moduledoc """
+  A residence's zone instance (NexusForever `ResidenceMapInstance`), called
+  from one-line hooks in `BezgelorWorld.Zone.Instance`.
+
+  An instance of a residence world (World.tbl type 5) whose instance owner is
+  `{:residence, id}` (`BezgelorWorld.Instances`, one instance per residence,
+  visitors join it) loads that residence when it starts and is its only writer
+  while it runs: decor, remodel, flags, name, privacy and plugs change here,
+  are written to the database at once (`BezgelorDb.Housing`) and are
+  broadcast to everyone in the residence, encoded once. A residence zone has
+  no creatures, so the writes never hold up a creature tick.
+
+  What the client is sent:
+
+  - on map entry (`snapshot/1`, through `BezgelorWorld.Housing.Login`):
+    ServerHousingResidences, ServerHousingPlots, ServerHousingResidenceDecor
+    (100 per message, MessagesRemaining down to 0) and the housing action bar;
+  - on world entry (`entered/3`): the plug entities (EntityType Plug) and
+    ServerHousingOwnership;
+  - on every change: the residence, its plots or the changed decor.
+
+  Logs are tagged `[Housing]`; telemetry `[:bezgelor, :housing, :decor |
+  :remodel | :plug | :privacy | :rename]`.
+  """
+
+  alias BezgelorCore.EntityId
+  alias BezgelorDb.Housing, as: Db
+  alias BezgelorProtocol.{Connection, PacketWriter}
+  alias BezgelorProtocol.Packets.World.{ServerEntityCreate, ServerEntityDestroy}
+  alias BezgelorProtocol.Packets.World.Housing, as: P
+  alias BezgelorData.Housing, as: Data
+  alias BezgelorWorld.Housing.{Residence, Rules}
+
+  require Logger
+
+  # ClientHousingDecorUpdate operations (DecorUpdateOperation).
+  @op_create 0
+  @op_change 1
+  @op_delete 2
+
+  # ClientHousingPlugUpdate operations (HousingPlugOperation).
+  @plug_place 1
+  @plug_remove 2
+
+  # Unit ids of plug entities: object ids above any other object counter.
+  @plug_guid_base 0x0F00_0000
+
+  @doc "The residence id this zone instance is for, or nil."
+  @spec residence_id(map()) :: non_neg_integer() | nil
+  def residence_id(state) do
+    case get_in(state, [:zone_data, :instance, :owner]) do
+      {:residence, id} -> id
+      _ -> nil
+    end
+  end
+
+  @doc "Load the residence when this zone is a residence's instance."
+  @spec zone_loaded(map()) :: map()
+  def zone_loaded(state) do
+    case residence_id(state) do
+      nil ->
+        state
+
+      id ->
+        case safe_db(fn -> Db.load(id) end) do
+          nil ->
+            Logger.warning("[Housing] residence #{id} not found for #{state.zone_id}/#{state.instance_id}")
+            state
+
+          row ->
+            residence = Residence.from_db(row)
+            {residence, builds} = finish_builds(residence)
+
+            Logger.info(
+              "[Housing] residence #{id} (#{residence.owner_name}) loaded in #{state.zone_id}/#{state.instance_id}: " <>
+                "#{length(Residence.placed(residence))} placed, #{length(Residence.crated(residence))} crated"
+            )
+
+            Map.put(state, :housing, %{residence: residence, edit_mode: MapSet.new(), builds: builds})
+        end
+    end
+  end
+
+  # A plug still building when the residence was saved is done by now.
+  defp finish_builds(residence) do
+    done =
+      for {index, %{build_state: s, plug_item_id: plug}} <- residence.plots,
+          s not in [0, 1] and plug != Rules.construction_yard(),
+          do: index
+
+    residence =
+      Enum.reduce(done, residence, fn index, r ->
+        safe_db(fn -> Db.put_plot(r.id, index, %{build_state: Rules.build_complete()}) end)
+        Residence.put_plot(r, index, %{build_state: Rules.build_complete()})
+      end)
+
+    {residence, %{}}
+  end
+
+  @doc "The residence the zone holds, or nil."
+  def residence(state), do: get_in(state, [:housing, :residence])
+
+  # -- entry ----------------------------------------------------------------------------
+
+  @doc """
+  The packets of a player's map entry into this residence (structs):
+  residences, plots, decor messages. Empty for a zone without a residence.
+  """
+  @spec snapshot(map()) :: [struct()]
+  def snapshot(state) do
+    case residence(state) do
+      nil ->
+        []
+
+      r ->
+        [
+          %P.ServerHousingResidences{residences: [Residence.packet_residence(r)]},
+          %P.ServerHousingPlots{residence_id: r.id, plots: Residence.packet_plots(r)}
+        ] ++ P.decor_messages(Residence.packet_decor_list(r))
+    end
+  end
+
+  @doc "A player entered the residence: its plug entities and what it may do here."
+  @spec entered(map(), non_neg_integer(), pid()) :: map()
+  def entered(state, guid, connection) do
+    case {residence(state), get_in(state, [:player_info, guid, :character])} do
+      {nil, _} ->
+        state
+
+      {r, %{id: cid, name: name}} ->
+        relation = Residence.relation(r, cid)
+        packets = plug_entities(r) ++ [%P.ServerHousingOwnership{residence_id: r.id, ownership: Rules.ownership(relation)}]
+        send_to(connection, packets)
+        Logger.info("[Housing] #{name} entered residence #{r.id} (#{relation})")
+        :telemetry.execute([:bezgelor, :housing, :entered], %{count: 1}, %{residence_id: r.id, relation: relation})
+        state
+
+      _ ->
+        state
+    end
+  end
+
+  @doc "A player left: forget its edit mode."
+  @spec left(map(), non_neg_integer()) :: map()
+  def left(state, guid) do
+    case state[:housing] do
+      nil -> state
+      h -> %{state | housing: %{h | edit_mode: MapSet.delete(h.edit_mode, guid)}}
+    end
+  end
+
+  defp plug_entities(r) do
+    for {index, plot} <- Enum.sort(r.plots), plot.plug_item_id > 0, packet = plug_entity(r, index, plot), do: packet
+  end
+
+  defp plug_entity(_r, index, plot) do
+    with %{} = info <- Data.plot_info(plot.plot_info_id),
+         %{} = plug <- Data.plug(plot.plug_item_id) do
+      # The plug's world for its facing (worldIdPlug00..03; NexusForever always
+      # uses 00).
+      world =
+        case Map.get(plug, String.to_atom("worldIdPlug0#{Rules.facing(plot.plug_facing)}"), 0) do
+          0 -> plug.worldIdPlug00
+          w -> w
+        end
+
+      %ServerEntityCreate{
+        guid: plug_guid(index),
+        entity_type: ServerEntityCreate.plug_type(),
+        socket_id: info.worldSocketId,
+        plug_id: world,
+        plug_flags: 63,
+        faction1: 0,
+        faction2: 0
+      }
+    else
+      _ -> nil
+    end
+  end
+
+  defp plug_guid(index), do: EntityId.build(:object, @plug_guid_base + index)
+
+  # -- requests from the residence's players -------------------------------------------
+
+  @doc """
+  A request from player `guid` (ClientHousing* messages, through
+  `BezgelorWorld.Handler.HousingHandler`): `{:decor_update, op, entries}`,
+  `{:crate_all, residence}`, `{:remodel, request}`, `{:flags, request}`,
+  `{:rename, name}`, `{:privacy, level}`, `{:plug, request}`, `{:edit_mode,
+  enabled}`.
+  """
+  @spec cast(map(), non_neg_integer(), tuple()) :: map()
+  def cast(state, guid, request) do
+    with %{} = r <- residence(state),
+         %{character: %{id: cid} = character, connection: connection} <- get_in(state, [:player_info, guid]) do
+      Logger.metadata(character_id: cid, character: character.name)
+      ctx = %{guid: guid, character: character, connection: connection, relation: Residence.relation(r, cid)}
+      handle(state, r, ctx, request)
+    else
+      _ ->
+        Logger.warning("[Housing] #{inspect(elem(request, 0))} from #{guid} outside a residence")
+        state
+    end
+  end
+
+  defp handle(state, r, ctx, {:decor_update, op, entries}) do
+    cond do
+      not Rules.may_decorate?(ctx.relation) ->
+        refuse(ctx, r, 14, "decor #{op} without permission")
+        resync(ctx, r, entries)
+        state
+
+      Enum.any?(entries, &(target(&1.residence) != r.id)) ->
+        refuse(ctx, r, 38, "decor for another residence")
+        state
+
+      true ->
+        {r, changed, deleted, errors} = Enum.reduce(entries, {r, [], [], []}, &decor_entry(op, ctx, &1, &2))
+
+        for {code, entry} <- Enum.reverse(errors) do
+          refuse(ctx, r, code, "decor #{op} #{entry.id}/#{entry.decor_info_id}")
+        end
+
+        resync(ctx, r, for({_code, e} <- errors, e.id > 0, do: e))
+
+        packets = Enum.reverse(changed) ++ Enum.map(Enum.reverse(deleted), &Residence.packet_decor_deleted(r, &1))
+        if packets != [], do: broadcast(state, P.decor_messages(packets))
+
+        if changed != [] or deleted != [] do
+          Logger.info(
+            "[Housing] #{ctx.character.name} decor #{op_name(op)} in residence #{r.id}: " <>
+              "#{length(changed)} changed, #{length(deleted)} destroyed, #{length(errors)} refused"
+          )
+
+          :telemetry.execute([:bezgelor, :housing, :decor], %{count: length(changed) + length(deleted)}, %{
+            residence_id: r.id,
+            operation: op_name(op)
+          })
+        end
+
+        put_residence(state, r)
+    end
+  end
+
+  defp handle(state, r, ctx, {:crate_all, residence}) do
+    cond do
+      target(residence) != r.id -> refuse(ctx, r, 38, "crate all of another residence") && state
+      not Rules.may_decorate?(ctx.relation) -> refuse(ctx, r, 14, "crate all without permission") && state
+      true -> crate(state, r, ctx.character.name, &(&1.decor_type != 0))
+    end
+  end
+
+  defp handle(state, r, ctx, {:remodel, request}) do
+    with true <- target(request.residence) == r.id || {:error, 38},
+         true <- Rules.may_manage?(ctx.relation) || {:error, 14},
+         {:ok, attrs, prices} <- Rules.remodel(r, request) |> remodel_error(),
+         :ok <- pay(ctx, prices, fn -> Db.update(r.id, attrs) end) do
+      r = Residence.update(r, attrs)
+      broadcast(state, [%P.ServerHousingResidences{residences: [Residence.packet_residence(r)]}])
+      Logger.info("[Housing] #{ctx.character.name} remodelled residence #{r.id}: #{inspect(attrs)}")
+      :telemetry.execute([:bezgelor, :housing, :remodel], %{count: map_size(attrs)}, %{residence_id: r.id})
+      put_residence(state, r)
+    else
+      {:error, code} ->
+        refuse(ctx, r, code, "remodel #{inspect(Map.delete(request, :residence))}")
+        state
+    end
+  end
+
+  defp handle(state, r, ctx, {:interior_wallpaper, %{decor: entries}}) do
+    slots = for e <- entries, e.decor_info_id != 0, do: {e.hook_index, e.decor_info_id}
+
+    cond do
+      not Rules.may_decorate?(ctx.relation) ->
+        refuse(ctx, r, 14, "interior wallpaper without permission")
+        state
+
+      slots == [] ->
+        state
+
+      true ->
+        case wallpaper_changes(r, slots) do
+          {:ok, r2, removed, added, prices} ->
+            write = fn ->
+              Db.delete_decor(r.id, removed)
+              Db.insert_decor(r.id, Enum.map(added, &Residence.decor_to_db/1))
+            end
+
+            case pay(ctx, prices, write) do
+              {:ok, rows} ->
+                new = Enum.map(rows, &Residence.decor_from_db/1)
+                r2 = Enum.reduce(new, r2, &Residence.put_decor(&2, &1))
+
+                packets =
+                  Enum.map(removed, &Residence.packet_decor_deleted(r2, &1)) ++ Enum.map(new, &Residence.packet_decor(r2, &1))
+
+                broadcast(state, P.decor_messages(packets))
+                Logger.info("[Housing] #{ctx.character.name} changed interior wallpaper of residence #{r.id}: #{inspect(slots)}")
+                :telemetry.execute([:bezgelor, :housing, :remodel], %{count: length(slots)}, %{residence_id: r.id})
+                put_residence(state, r2)
+
+              {:error, code} ->
+                refuse(ctx, r, code, "interior wallpaper #{inspect(slots)}")
+                state
+            end
+
+          {:error, code} ->
+            refuse(ctx, r, code, "interior wallpaper #{inspect(slots)}")
+            state
+        end
+    end
+  end
+
+  defp handle(state, r, ctx, {:flags, request}) do
+    with true <- target(request.residence) == r.id || {:error, 38},
+         true <- Rules.may_manage?(ctx.relation) || {:error, 14},
+         true <- (Rules.split_ok?(request.harvest_split) and Rules.split_ok?(request.garden_split)) || {:error, 1} do
+      attrs = %{flags: request.flags, resource_sharing: request.harvest_split, garden_sharing: request.garden_split}
+      update_residence(state, r, ctx, attrs, "flags")
+    else
+      {:error, code} ->
+        refuse(ctx, r, code, "flags update")
+        state
+    end
+  end
+
+  defp handle(state, r, ctx, {:rename, name}) do
+    case Rules.may_manage?(ctx.relation) && BezgelorWorld.Housing.Names.validate(name) do
+      false ->
+        refuse(ctx, r, 14, "rename without permission")
+        state
+
+      {:ok, name} ->
+        state = update_residence(state, r, ctx, %{name: name}, "name")
+        :telemetry.execute([:bezgelor, :housing, :rename], %{count: 1}, %{residence_id: r.id})
+        state
+
+      {:error, code} ->
+        refuse(ctx, r, code, "rename to #{inspect(name)}")
+        state
+    end
+  end
+
+  defp handle(state, r, ctx, {:privacy, level}) do
+    cond do
+      not Rules.may_manage?(ctx.relation) ->
+        refuse(ctx, r, 14, "privacy without permission")
+        state
+
+      not Rules.privacy_level?(level) ->
+        refuse(ctx, r, 1, "privacy level #{level}")
+        state
+
+      true ->
+        set_privacy(state, r, level, ctx.character.name)
+    end
+  end
+
+  defp handle(state, r, ctx, {:plug, request}) do
+    with true <- target(request.residence) == r.id || {:error, 38},
+         true <- Rules.may_manage?(ctx.relation) || {:error, 14},
+         %{} = plot <- Residence.plot_by_info(r, request.plot_info_id) || {:error, 35} do
+      plug_request(state, r, ctx, plot, request)
+    else
+      {:error, code} ->
+        refuse(ctx, r, code, "plug #{request.operation} on plot info #{request.plot_info_id}")
+        state
+    end
+  end
+
+  defp handle(state, r, ctx, {:edit_mode, enabled}) do
+    Logger.debug("[Housing] #{ctx.character.name} edit mode #{enabled} in residence #{r.id}")
+    h = state.housing
+    edit = if enabled, do: MapSet.put(h.edit_mode, ctx.guid), else: MapSet.delete(h.edit_mode, ctx.guid)
+    %{state | housing: %{h | edit_mode: edit}}
+  end
+
+  defp handle(state, _r, _ctx, request) do
+    Logger.warning("[Housing] unknown request #{inspect(request, limit: 5)}")
+    state
+  end
+
+  defp wallpaper_changes(r, slots) do
+    Enum.reduce_while(slots, {:ok, r, [], [], []}, fn {hook, id}, {:ok, r, removed, added, prices} ->
+      case Residence.set_wallpaper(r, hook, id) do
+        {:ok, r, old, new, price} ->
+          {:cont, {:ok, r, removed ++ old, added ++ List.wrap(new), prices ++ List.wrap(price)}}
+
+        {:error, _} = error ->
+          {:halt, error}
+      end
+    end)
+  end
+
+  defp remodel_error({:error, :invalid_option}), do: {:error, 1}
+  defp remodel_error(other), do: other
+
+  defp op_name(@op_create), do: :create
+  defp op_name(@op_change), do: :change
+  defp op_name(@op_delete), do: :delete
+  defp op_name(other), do: other
+
+  defp target({_realm, id}), do: id
+  defp target(id), do: id
+
+  # One decor entry of a ClientHousingDecorUpdate.
+  defp decor_entry(@op_create, ctx, entry, {r, changed, deleted, errors}) do
+    with {:ok, decor, price} <- Residence.create_decor(r, entry),
+         {:ok, [row]} <- pay_insert(ctx, r.id, decor, price) do
+      decor = %{decor | id: row.id}
+      r = Residence.put_decor(r, decor)
+      {r, [Residence.packet_decor(r, decor) | changed], deleted, errors}
+    else
+      {:error, code} when is_integer(code) -> {r, changed, deleted, [{code, entry} | errors]}
+      _ -> {r, changed, deleted, [{28, entry} | errors]}
+    end
+  end
+
+  defp decor_entry(@op_change, _ctx, entry, {r, changed, deleted, errors}) do
+    with {:ok, r2, decor} <- Residence.change_decor(r, entry),
+         :ok <- safe_db(fn -> Db.update_decor(r.id, [{decor.id, Residence.decor_to_db(decor)}]) end) || {:error, 29} do
+      {r2, [Residence.packet_decor(r2, decor) | changed], deleted, errors}
+    else
+      {:error, code} -> {r, changed, deleted, [{code, entry} | errors]}
+    end
+  end
+
+  defp decor_entry(@op_delete, _ctx, entry, {r, changed, deleted, errors}) do
+    case Residence.delete_decor(r, entry.id) do
+      {:ok, r2} ->
+        safe_db(fn -> Db.delete_decor(r.id, [entry.id]) end)
+        {r2, changed, [entry.id | deleted], errors}
+
+      {:error, code} ->
+        {r, changed, deleted, [{code, entry} | errors]}
+    end
+  end
+
+  defp decor_entry(op, _ctx, entry, {r, changed, deleted, errors}) do
+    Logger.warning("[Housing] decor update operation #{op} isn't known")
+    {r, changed, deleted, [{1, entry} | errors]}
+  end
+
+  # Insert a bought decor and take its price in one transaction.
+  defp pay_insert(ctx, residence_id, decor, price) do
+    case pay(ctx, List.wrap(price), fn -> Db.insert_decor(residence_id, [Residence.decor_to_db(decor)]) end) do
+      {:ok, rows} -> {:ok, rows}
+      :ok -> {:error, 28}
+      {:error, _} = error -> error
+    end
+  end
+
+  # Run `write` and take `prices` (`[{currency, amount}]`) from the player in
+  # one transaction; the player gets its currency updates. `{:error, 21}`
+  # (Decor_CannotAfford) when it can't pay.
+  defp pay(ctx, prices, write) do
+    cid = ctx.character.id
+    totals = Enum.reduce(prices, %{}, fn {c, a}, acc -> Map.update(acc, c, a, &(&1 + a)) end)
+    money = if totals == %{}, do: %{}, else: safe_db(fn -> BezgelorDb.Inventory.money(cid) end) || %{}
+
+    if Enum.all?(totals, fn {c, a} -> Map.get(money, c, 0) >= a end) do
+      result =
+        BezgelorDb.Repo.transaction(fn ->
+          rewards = BezgelorWorld.Vendor.apply_currency(cid, Enum.map(totals, fn {c, a} -> {c, -a} end))
+
+          case write.() do
+            {:ok, value} -> {value, rewards}
+            :ok -> {:ok, rewards}
+            {:error, reason} -> BezgelorDb.Repo.rollback(reason)
+          end
+        end)
+
+      case result do
+        {:ok, {value, rewards}} ->
+          send_to(ctx.connection, rewards)
+          if value == :ok, do: :ok, else: {:ok, value}
+
+        {:error, reason} ->
+          Logger.warning("[Housing] write failed: #{inspect(reason, limit: 5)}")
+          {:error, 1}
+      end
+    else
+      {:error, 21}
+    end
+  rescue
+    error ->
+      Logger.warning("[Housing] write failed: #{Exception.message(error)}")
+      {:error, 1}
+  end
+
+  defp update_residence(state, r, ctx, attrs, what) do
+    case safe_db(fn -> Db.update(r.id, attrs) end) do
+      {:ok, _} ->
+        r = Residence.update(r, attrs)
+        broadcast(state, [%P.ServerHousingResidences{residences: [Residence.packet_residence(r)]}])
+        Logger.info("[Housing] #{ctx.character.name} changed residence #{r.id} #{what}: #{inspect(attrs)}")
+        put_residence(state, r)
+
+      _ ->
+        refuse(ctx, r, 1, "#{what} update (database)")
+        state
+    end
+  end
+
+  # Crate the placed decor matching `filter` (crate all, a plug removed).
+  defp crate(state, r, by, filter) do
+    targets = r |> Residence.placed() |> Enum.filter(filter)
+
+    {r, crated} =
+      Enum.reduce(targets, {r, []}, fn d, {r, acc} ->
+        {:ok, r, c} = Residence.crate_decor(r, d.id)
+        {r, [c | acc]}
+      end)
+
+    if crated != [] do
+      safe_db(fn -> Db.update_decor(r.id, Enum.map(crated, &{&1.id, Residence.decor_to_db(&1)})) end)
+      broadcast(state, P.decor_messages(Enum.map(crated, &Residence.packet_decor(r, &1))))
+      Logger.info("[Housing] #{by} crated #{length(crated)} decor in residence #{r.id}")
+      :telemetry.execute([:bezgelor, :housing, :decor], %{count: length(crated)}, %{residence_id: r.id, operation: :crate_all})
+    end
+
+    put_residence(state, r)
+  end
+
+  # -- privacy --------------------------------------------------------------------------
+
+  defp set_privacy(state, r, level, by) do
+    case safe_db(fn -> Db.update(r.id, %{privacy_level: level}) end) do
+      {:ok, _} ->
+        r = Residence.update(r, %{privacy_level: level})
+        Logger.info("[Housing] #{by} set residence #{r.id} privacy to #{level}")
+        :telemetry.execute([:bezgelor, :housing, :privacy], %{count: 1}, %{residence_id: r.id, level: level})
+        state = put_residence(state, r)
+
+        # The owner's HousingBasics carries the level.
+        for {_guid, %{character: %{id: cid}, connection: pid}} <- state.player_info, cid == r.owner_id do
+          send_to(pid, [%P.ServerHousingBasics{residence_id: r.id, privacy_flags: Rules.privacy_flags(level)}])
+        end
+
+        remove_unwelcome(state, r)
+
+      _ ->
+        state
+    end
+  end
+
+  # Visitors who may no longer be here (the privacy level or their neighbour
+  # status changed) are sent back where they came from. Designed: NexusForever
+  # leaves them.
+  defp remove_unwelcome(state, r) do
+    for {_guid, %{character: %{id: cid, name: name}, connection: pid}} <- state.player_info,
+        not Rules.may_visit?(r.privacy_level, Residence.relation(r, cid)),
+        not gm?(cid) do
+      Logger.info("[Housing] #{name} may no longer visit residence #{r.id}: sent out")
+      send_packets_now(pid, [%P.ServerHousingResult{residence_id: r.id, player_name: name, result: Rules.visit_refusal()}])
+      send(pid, {:run, self(), make_ref(), &BezgelorWorld.Instances.exit_instance(&1, :housing_privacy)})
+    end
+
+    state
+  end
+
+  defp gm?(character_id), do: BezgelorWorld.Housing.gm?(character_id)
+
+  # -- plugs ----------------------------------------------------------------------------
+
+  defp plug_request(state, r, ctx, plot, %{operation: @plug_place} = request) do
+    with %{} = plug <- Data.plug(request.plug_item_id) || {:error, 33},
+         :ok <- Rules.plug_fits?(plot, plug) do
+      build_ms = Rules.build_ms(plug)
+      build_state = if build_ms > 0, do: Rules.build_in_progress(), else: Rules.build_complete()
+      attrs = %{plug_item_id: plug.id, plug_facing: Rules.facing(request.plug_facing), build_state: build_state}
+      state = set_plot(state, r, plot.index, attrs, ctx.character.name)
+      if build_ms > 0, do: schedule_build(state, plot.index, build_ms), else: state
+    else
+      {:error, code} ->
+        refuse(ctx, r, code, "plug #{request.plug_item_id} on plot #{plot.index}")
+        state
+    end
+  end
+
+  defp plug_request(state, r, ctx, plot, %{operation: @plug_remove}) do
+    # The house plot falls back to the Construction Yard (designed).
+    plug = if plot.index == 0, do: Rules.construction_yard(), else: 0
+    state = crate(state, r, ctx.character.name, &(&1.plot_index == plot.index))
+    r = residence(state)
+    broadcast(state, [%P.ServerHousingCrateAllDecorOnPlot{residence_id: r.id, plot_index: plot.index}])
+    build_state = if plug > 0, do: Rules.build_in_progress(), else: 0
+    set_plot(state, r, plot.index, %{plug_item_id: plug, build_state: build_state}, ctx.character.name)
+  end
+
+  defp plug_request(state, r, ctx, plot, request) do
+    # Repair (4) and anything else: plug upkeep isn't kept (stub).
+    Logger.info("[Housing] #{ctx.character.name} plug operation #{request.operation} on plot #{plot.index} ignored")
+    send_to(ctx.connection, [%P.ServerHousingPlots{residence_id: r.id, plots: Residence.packet_plots(r)}])
+    state
+  end
+
+  defp set_plot(state, r, index, attrs, by) do
+    old = r.plots[index]
+
+    case safe_db(fn -> Db.put_plot(r.id, index, attrs) end) do
+      :ok ->
+        r = Residence.put_plot(r, index, attrs)
+        plot = r.plots[index]
+
+        swap =
+          if old.plug_item_id > 0, do: [%ServerEntityDestroy{guid: plug_guid(index)}], else: []
+
+        created = if plot.plug_item_id > 0, do: List.wrap(plug_entity(r, index, plot)), else: []
+
+        broadcast(
+          state,
+          [
+            %P.ServerHousingPlots{residence_id: r.id, plots: Residence.packet_plots(r)},
+            %P.ServerHousingBuildState{residence_id: r.id, plot_index: index, state: plot.build_state}
+          ] ++ swap ++ created
+        )
+
+        Logger.info("[Housing] #{by} set plot #{index} of residence #{r.id}: #{inspect(attrs)}")
+        :telemetry.execute([:bezgelor, :housing, :plug], %{count: 1}, %{residence_id: r.id, plug: plot.plug_item_id})
+        put_residence(state, r)
+
+      _ ->
+        state
+    end
+  end
+
+  defp schedule_build(state, index, ms) do
+    h = state.housing
+    if ref = h.builds[index], do: Process.cancel_timer(ref)
+    ref = Process.send_after(self(), {:housing, {:build_done, index}}, ms)
+    %{state | housing: %{h | builds: Map.put(h.builds, index, ref)}}
+  end
+
+  @doc "A zone message for housing (`{:housing, msg}`): a plug build finished."
+  @spec info(map(), term()) :: map()
+  def info(state, {:build_done, index}) do
+    with %{} = r <- residence(state),
+         %{build_state: s} when s != 1 <- r.plots[index] do
+      state = %{state | housing: %{state.housing | builds: Map.delete(state.housing.builds, index)}}
+      set_plot(state, r, index, %{build_state: Rules.build_complete()}, "build")
+    else
+      _ -> state
+    end
+  end
+
+  def info(state, _msg), do: state
+
+  # -- recall to house --------------------------------------------------------------------
+
+  @doc """
+  Recall - House's HousingTeleport effect ran for player `guid` (in any zone):
+  its connection teleports it to its residence's entrance. Without a residence
+  (or while dead) it stays and is told.
+  """
+  @spec recall(map(), non_neg_integer()) :: :ok
+  def recall(state, guid) do
+    with %{character: %{id: cid, name: name}, connection: connection} = info <- state.player_info[guid] do
+      case if(info[:ghost], do: {:error, :dead}, else: BezgelorWorld.Housing.house_destination(cid)) do
+        {:ok, location} ->
+          Logger.info("[Housing] #{name} recalls to their residence")
+          :telemetry.execute([:bezgelor, :housing, :recall], %{count: 1}, %{character_id: cid})
+          send(connection, {:teleport_to, location})
+
+        {:error, reason} ->
+          Logger.warning("[Housing] #{name}: recall to house refused (#{reason})")
+          send_to(connection, [BezgelorProtocol.Packets.World.Chat.ServerChat.system("You don't have a residence to recall to.")])
+      end
+    end
+
+    :ok
+  end
+
+  @doc """
+  EscapeHouse's HousingEscape effect ran for player `guid`: it leaves the
+  housing world for where it came from (`Instances.exit_instance/2`).
+  """
+  @spec escape(map(), non_neg_integer()) :: :ok
+  def escape(state, guid) do
+    with %{character: %{name: name}, connection: connection} <- state.player_info[guid] do
+      Logger.info("[Housing] #{name} escapes the residence")
+      send(connection, {:run, self(), make_ref(), &BezgelorWorld.Instances.exit_instance(&1, :housing_escape)})
+    end
+
+    :ok
+  end
+
+  # -- calls (connections, the admin portal) -------------------------------------------
+
+  @doc """
+  A synchronous housing request: `:snapshot`, `:summary`, `{:grant_decor,
+  decor_info_id, count}`, `{:remove_decor, decor_id}`, `{:reset, opts}`,
+  `{:privacy, level}` (the owner, from anywhere), `:neighbours_changed`,
+  `{:add_item_decor, character_id, decor_info_id}`.
+  """
+  @spec call(map(), term()) :: {term(), map()}
+  def call(state, request) do
+    case residence(state) do
+      nil -> {{:error, :not_a_residence}, state}
+      r -> do_call(state, r, request)
+    end
+  end
+
+  defp do_call(state, _r, :snapshot), do: {{:ok, snapshot(state)}, state}
+
+  defp do_call(state, r, :summary) do
+    summary = %{
+      id: r.id,
+      name: r.name,
+      owner_id: r.owner_id,
+      owner_name: r.owner_name,
+      privacy_level: r.privacy_level,
+      placed: length(Residence.placed(r)),
+      crated: length(Residence.crated(r)),
+      plots: Residence.packet_plots(r),
+      players: for({_g, %{character: %{id: id, name: name}}} <- state.player_info, do: %{id: id, name: name})
+    }
+
+    {{:ok, summary}, state}
+  end
+
+  defp do_call(state, r, {:grant_decor, decor_info_id, count}) do
+    case grant(r, decor_info_id, count) do
+      {:ok, r, decor} ->
+        broadcast(state, P.decor_messages(Enum.map(decor, &Residence.packet_decor(r, &1))))
+        {{:ok, length(decor)}, put_residence(state, r)}
+
+      error ->
+        {error, state}
+    end
+  end
+
+  defp do_call(state, r, {:remove_decor, decor_id}) do
+    case Residence.delete_decor(r, decor_id) do
+      {:ok, r2} ->
+        safe_db(fn -> Db.delete_decor(r.id, [decor_id]) end)
+        broadcast(state, P.decor_messages([Residence.packet_decor_deleted(r, decor_id)]))
+        {:ok, put_residence(state, r2)}
+
+      {:error, _} ->
+        {{:error, :not_found}, state}
+    end
+  end
+
+  defp do_call(state, r, {:reset, opts}) do
+    case BezgelorWorld.Housing.reset_rows(r.id, r.owner_name, opts) do
+      :ok ->
+        new = r.id |> Db.load() |> Residence.from_db()
+        gone = for {id, _} <- r.decor, not Map.has_key?(new.decor, id), do: Residence.packet_decor_deleted(new, id)
+        destroy = for {i, p} <- r.plots, p.plug_item_id > 0, do: %ServerEntityDestroy{guid: plug_guid(i)}
+
+        broadcast(
+          state,
+          [
+            %P.ServerHousingResidences{residences: [Residence.packet_residence(new)]},
+            %P.ServerHousingPlots{residence_id: new.id, plots: Residence.packet_plots(new)}
+          ] ++ P.decor_messages(gone ++ Residence.packet_decor_list(new)) ++ destroy ++ plug_entities(new)
+        )
+
+        {:ok, put_residence(state, new)}
+
+      error ->
+        {error, state}
+    end
+  end
+
+  defp do_call(state, r, {:privacy, level}) do
+    if Rules.privacy_level?(level),
+      do: {:ok, set_privacy(state, r, level, "owner")},
+      else: {{:error, :invalid_level}, state}
+  end
+
+  defp do_call(state, r, {:rename, name, by}) do
+    case safe_db(fn -> Db.update(r.id, %{name: name}) end) do
+      {:ok, _} ->
+        r = Residence.update(r, %{name: name})
+        broadcast(state, [%P.ServerHousingResidences{residences: [Residence.packet_residence(r)]}])
+        Logger.info("[Housing] #{by} renamed residence #{r.id} to #{inspect(name)}")
+        {:ok, put_residence(state, r)}
+
+      _ ->
+        {{:error, :database}, state}
+    end
+  end
+
+  defp do_call(state, r, :neighbours_changed) do
+    r = Residence.put_neighbours(r, safe_db(fn -> Db.neighbours(r.id) end) || [])
+
+    # Roommates gain or lose the right to decorate.
+    for {_guid, %{character: %{id: cid}, connection: pid}} <- state.player_info do
+      send_to(pid, [%P.ServerHousingOwnership{residence_id: r.id, ownership: Rules.ownership(Residence.relation(r, cid))}])
+    end
+
+    state = put_residence(state, r)
+    {:ok, remove_unwelcome(state, r)}
+  end
+
+  defp do_call(state, r, {:add_item_decor, decor_info_id}) do
+    case grant(r, decor_info_id, 1) do
+      {:ok, r, decor} ->
+        broadcast(state, P.decor_messages(Enum.map(decor, &Residence.packet_decor(r, &1))))
+        {{:ok, 1}, put_residence(state, r)}
+
+      error ->
+        {error, state}
+    end
+  end
+
+  defp do_call(state, _r, request), do: {{:error, {:unknown, request}}, state}
+
+  # New crated decor (a GM grant, an item put in the crate; NexusForever
+  # ResidenceManager.DecorCreate).
+  defp grant(r, decor_info_id, count) do
+    cond do
+      Data.decor(decor_info_id) == nil ->
+        {:error, :unknown_decor}
+
+      map_size(r.decor) + count > Rules.owned_limit() ->
+        {:error, :crate_full}
+
+      true ->
+        attrs = List.duplicate(Residence.decor_to_db(Residence.new_crated(decor_info_id)), count)
+
+        case safe_db(fn -> Db.insert_decor(r.id, attrs) end) do
+          {:ok, rows} ->
+            decor = Enum.map(rows, &Residence.decor_from_db/1)
+            Logger.info("[Housing] #{count} x decor #{decor_info_id} added to the crate of residence #{r.id}")
+            {:ok, Enum.reduce(decor, r, &Residence.put_decor(&2, &1)), decor}
+
+          _ ->
+            {:error, :database}
+        end
+    end
+  end
+
+  # -- plumbing -------------------------------------------------------------------------
+
+  defp put_residence(state, r), do: %{state | housing: %{state.housing | residence: r}}
+
+  # A refused request: ServerHousingResult to the player, with the reason logged.
+  defp refuse(ctx, r, code, what) do
+    Logger.warning("[Housing] #{ctx.character.name} refused in residence #{r.id}: #{what} (result #{code})")
+    :telemetry.execute([:bezgelor, :housing, :refused], %{count: 1}, %{residence_id: r.id, result: code})
+    send_to(ctx.connection, [%P.ServerHousingResult{residence_id: r.id, player_name: ctx.character.name, result: code}])
+    true
+  end
+
+  # The client already moved the decor it asked about: tell it where it really is.
+  defp resync(_ctx, _r, []), do: :ok
+
+  defp resync(ctx, r, entries) do
+    decor = for e <- entries, d = Map.get(r.decor, e.id), do: Residence.packet_decor(r, d)
+    if decor != [], do: send_to(ctx.connection, P.decor_messages(decor))
+    :ok
+  end
+
+  defp broadcast(state, packets) do
+    encoded = Enum.map(packets, &encode/1)
+
+    for {_guid, %{connection: pid}} <- state.player_info, {opcode, payload} <- encoded do
+      Connection.send_packet(pid, opcode, payload)
+    end
+
+    :ok
+  end
+
+  defp send_to(pid, packets) do
+    for packet <- packets, {opcode, payload} = encode(packet), do: Connection.send_packet(pid, opcode, payload)
+    :ok
+  end
+
+  defp send_packets_now(pid, packets), do: send_to(pid, packets)
+
+  defp encode(%module{} = packet) do
+    {:ok, writer} = module.write(packet, PacketWriter.new())
+    {module.opcode(), PacketWriter.to_binary(writer)}
+  end
+
+  defp safe_db(fun) do
+    fun.()
+  rescue
+    error ->
+      Logger.warning("[Housing] database: #{Exception.message(error)}")
+      nil
+  catch
+    :exit, reason ->
+      Logger.warning("[Housing] database: #{inspect(reason, limit: 5)}")
+      nil
+  end
+end

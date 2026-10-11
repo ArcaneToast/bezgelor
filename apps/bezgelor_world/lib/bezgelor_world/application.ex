@@ -50,6 +50,8 @@ defmodule BezgelorWorld.Application do
       # Guilds, circles, communities, war parties and arena teams across zones
       # (NexusForever GlobalGuildManager), persisted
       BezgelorWorld.Guild.Manager,
+      # Pending housing neighbour invites (BezgelorWorld.Housing.Neighbours)
+      BezgelorWorld.Housing.Invites,
       # Mail across characters and zones: pushes, timed delivery, expiry, send rate limit
       BezgelorWorld.Mail.Service,
       # Recent loot hand-outs for the portal (an ETS window the zones write to)

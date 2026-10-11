@@ -145,6 +145,12 @@ defmodule BezgelorWorld.Spell.Caster do
   @effect_quest_advance_objective 0x2A
   @effect_teleport 0x41
   @effect_rapid_transport 0x8B
+  # HousingTeleport (NexusForever SpellEffectType 0x16, no handler): Recall -
+  # House (Spell4 49882 / 38408) takes the caster to its residence.
+  @effect_housing_teleport 0x16
+  # HousingEscape (0x74, no handler in NexusForever): EscapeHouse (Spell4 41323,
+  # the housing bar's Escape) takes the caster out of the residence.
+  @effect_housing_escape 0x74
   @effect_summon_mount 0x24
   @effect_unlock_mount 0x7D
   @effect_title_grant 0x42
@@ -761,6 +767,8 @@ defmodule BezgelorWorld.Spell.Caster do
           Enum.split_with(effect_actions, fn
             {tag, _, _} when tag in [:teleport, :summon_mount] -> true
             {:recall, _} -> true
+            {:house_recall, _} -> true
+            {:housing_escape, _} -> true
             _ -> false
           end)
 
@@ -1236,7 +1244,7 @@ defmodule BezgelorWorld.Spell.Caster do
       EffectCoverage.record(effect)
 
       cond do
-        type in [@effect_teleport, @effect_rapid_transport] ->
+        type in [@effect_teleport, @effect_rapid_transport, @effect_housing_teleport, @effect_housing_escape] ->
           effect_id = next_effect_id(world)
 
           targets
@@ -1414,6 +1422,13 @@ defmodule BezgelorWorld.Spell.Caster do
                    do: {:ok, %{location | rotation: nil}}
           end
 
+        # The residence: the zone resolves it (BezgelorWorld.Zone.HousingHooks.recall/2).
+        @effect_housing_teleport ->
+          {:ok, :house}
+
+        @effect_housing_escape ->
+          {:ok, :escape}
+
         @effect_rapid_transport ->
           with node_id when is_integer(node_id) <- params[:taxi_node],
                {:ok, node} <- Store.get_taxi_node(node_id),
@@ -1425,6 +1440,16 @@ defmodule BezgelorWorld.Spell.Caster do
         info = %{entry: effect, effect_unique_id: effect_id}
         targets = List.replace_at(targets, index, %{t | effects: t.effects ++ [info]})
         {targets, actions ++ [{:recall, t.unit.guid}], proxies}
+
+      {:player, {:ok, :house}} ->
+        info = %{entry: effect, effect_unique_id: effect_id}
+        targets = List.replace_at(targets, index, %{t | effects: t.effects ++ [info]})
+        {targets, actions ++ [{:house_recall, t.unit.guid}], proxies}
+
+      {:player, {:ok, :escape}} ->
+        info = %{entry: effect, effect_unique_id: effect_id}
+        targets = List.replace_at(targets, index, %{t | effects: t.effects ++ [info]})
+        {targets, actions ++ [{:housing_escape, t.unit.guid}], proxies}
 
       {:player, {:ok, location}} ->
         info = %{entry: effect, effect_unique_id: effect_id}
