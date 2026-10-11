@@ -1,5 +1,5 @@
 {
- "schema": "bezgelor.instance.v1",
+ "schema": "bezgelor.instance.v2",
  "generated_by": "docs/dungeons research pass 2026-10-10 (not wired into code)",
  "slug": "ultimate-protogames",
  "name": "Ultimate Protogames",
@@ -55,7 +55,6 @@
  },
  "entrances": [
   {
-   "label": "lobby (Start Button)",
    "position": [
     -12543.22,
     -775.67,
@@ -64,18 +63,23 @@
    "yaw": 0.0,
    "world_location_id": 42236,
    "source": "guess",
-   "basis": "WorldLocation2 42236 is the PublicEvent 594 anchor and the TalkTo objective 4535; the run starts in a lobby with a Start Button (reference https://web.archive.org/web/20170705195317/http://www.jabbithole.com/zones/ultimate-protogames-start-160)."
+   "basis": "WorldLocation2 42236 is the PublicEvent 594 anchor and the TalkTo objective 4535; the run starts in a lobby with a Start Button (reference https://web.archive.org/web/20170705195317/http://www.jabbithole.com/zones/ultimate-protogames-start-160).; lobby (Start Button)",
+   "kind": "start",
+   "world_id": 2980
   },
   {
-   "label": "open-world entrance portal in Malgrave (world 1061)",
    "position": [
     1468.36,
     -834.65,
     2533.65
    ],
    "yaw": 11.0,
-   "source": "derived",
-   "basis": "NF world DB capture nf-worlddb/repo/Isigrol/Malgrave.sql line 57517: creature 68506 (InstancePortal 180), area 1933, rotation 0.1923 rad."
+   "source": "guess",
+   "basis": "NF world DB capture nf-worlddb/repo/Isigrol/Malgrave.sql line 57517: creature 68506 (InstancePortal 180), area 1933, rotation 0.1923 rad.; open-world entrance portal in Malgrave (world 1061)",
+   "kind": "open_world_portal",
+   "world_id": 1061,
+   "creature_id": 68506,
+   "instance_portal_id": 180
   }
  ],
  "objectives": [
@@ -5415,7 +5419,6 @@
  "spawns": [
   {
    "id": "up-hut-hut",
-   "label": "Hut-Hut (Intern Disposal Facility 74)",
    "creature_id": {
     "normal": 61417
    },
@@ -5429,11 +5432,10 @@
    "encounter": "hut_hut",
    "role": "boss",
    "source": "guess",
-   "basis": "Room anchor WorldLocation2 46229 (derived, objective anchor); the boss stands on it (guess)."
+   "basis": "Room anchor WorldLocation2 46229 (derived, objective anchor); the boss stands on it (guess).; Hut-Hut (Intern Disposal Facility 74)"
   },
   {
    "id": "up-bev-o-rage",
-   "label": "Bev-O-Rage (The Break Room)",
    "creature_id": {
     "normal": 61463
    },
@@ -5447,11 +5449,10 @@
    "encounter": "bev_o_rage",
    "role": "boss",
    "source": "guess",
-   "basis": "Room anchor WorldLocation2 45901 (derived, objective anchor); the boss stands on it (guess)."
+   "basis": "Room anchor WorldLocation2 45901 (derived, objective anchor); the boss stands on it (guess).; Bev-O-Rage (The Break Room)"
   },
   {
    "id": "up-slimy-feast",
-   "label": "Slimy Feast (Employee Cafeteria)",
    "creature_id": {
     "normal": 61468
    },
@@ -5465,11 +5466,10 @@
    "encounter": "slimy_feast",
    "role": "boss",
    "source": "guess",
-   "basis": "Room anchor WorldLocation2 45907 (derived, objective anchor); the boss stands on it (guess)."
+   "basis": "Room anchor WorldLocation2 45907 (derived, objective anchor); the boss stands on it (guess).; Slimy Feast (Employee Cafeteria)"
   },
   {
    "id": "up-elemental-master",
-   "label": "Elemental Master (Elemental Hospital)",
    "creature_id": {
     "normal": 63319
    },
@@ -5483,11 +5483,10 @@
    "encounter": "elemental_master",
    "role": "boss",
    "source": "guess",
-   "basis": "Room anchor WorldLocation2 41714 (derived, objective anchor); the boss stands on it (guess)."
+   "basis": "Room anchor WorldLocation2 41714 (derived, objective anchor); the boss stands on it (guess).; Elemental Master (Elemental Hospital)"
   },
   {
    "id": "up-warden",
-   "label": "Warden (The Prototentiary)",
    "creature_id": {
     "normal": 62324
    },
@@ -5501,11 +5500,10 @@
    "encounter": "prototentiary",
    "role": "boss",
    "source": "guess",
-   "basis": "Room anchor WorldLocation2 49683 (derived, objective anchor); the boss stands on it (guess)."
+   "basis": "Room anchor WorldLocation2 49683 (derived, objective anchor); the boss stands on it (guess).; Warden (The Prototentiary)"
   },
   {
    "id": "up-gatekeeper",
-   "label": "Gatekeeper (The Prototentiary)",
    "creature_id": {
     "normal": 62428
    },
@@ -5519,11 +5517,10 @@
    "encounter": "prototentiary",
    "role": "boss",
    "source": "guess",
-   "basis": "Room anchor WorldLocation2 49824 (derived, objective anchor); the boss stands on it (guess)."
+   "basis": "Room anchor WorldLocation2 49824 (derived, objective anchor); the boss stands on it (guess).; Gatekeeper (The Prototentiary)"
   },
   {
    "id": "up-bubbles",
-   "label": "Bubbles (The Squirgnasium)",
    "creature_id": {
     "normal": 62010
    },
@@ -5537,11 +5534,10 @@
    "encounter": "squirgnasium",
    "role": "boss",
    "source": "guess",
-   "basis": "Room anchor WorldLocation2 41755 (derived, objective anchor); the boss stands on it (guess)."
+   "basis": "Room anchor WorldLocation2 41755 (derived, objective anchor); the boss stands on it (guess).; Bubbles (The Squirgnasium)"
   },
   {
    "id": "up-ruffles",
-   "label": "Ruffles (Protostar Petting Zoo)",
    "creature_id": {
     "normal": 65794
    },
@@ -5555,11 +5551,10 @@
    "encounter": "petting_zoo",
    "role": "boss",
    "source": "guess",
-   "basis": "Room anchor WorldLocation2 41741 (derived, objective anchor); the boss stands on it (guess)."
+   "basis": "Room anchor WorldLocation2 41741 (derived, objective anchor); the boss stands on it (guess).; Ruffles (Protostar Petting Zoo)"
   },
   {
    "id": "up-mondo",
-   "label": "Mondo's Monstrosity (Lost and Found)",
    "creature_id": {
     "normal": 62575
    },
@@ -5573,11 +5568,10 @@
    "encounter": "lost_and_found",
    "role": "boss",
    "source": "guess",
-   "basis": "Room anchor WorldLocation2 41745 (derived, objective anchor); the boss stands on it (guess)."
+   "basis": "Room anchor WorldLocation2 41745 (derived, objective anchor); the boss stands on it (guess).; Mondo's Monstrosity (Lost and Found)"
   },
   {
    "id": "up-incinerator",
-   "label": "Incinerator (Waste Management Facility)",
    "creature_id": {
     "normal": 62902
    },
@@ -5591,11 +5585,10 @@
    "encounter": "destruct_o_derby",
    "role": "boss",
    "source": "guess",
-   "basis": "Room anchor WorldLocation2 46323 (derived, objective anchor); the boss stands on it (guess)."
+   "basis": "Room anchor WorldLocation2 46323 (derived, objective anchor); the boss stands on it (guess).; Incinerator (Waste Management Facility)"
   },
   {
    "id": "up-tank-red",
-   "label": "Busted Red Tank",
    "creature_id": {
     "normal": 62542
    },
@@ -5608,11 +5601,10 @@
    "yaw": 17.2,
    "role": "object",
    "source": "guess",
-   "basis": "Destruct-O-Derby (e2676) objects around the room anchor."
+   "basis": "Destruct-O-Derby (e2676) objects around the room anchor.; Busted Red Tank"
   },
   {
    "id": "up-tank-blue",
-   "label": "Wrecked Blue Tank",
    "creature_id": {
     "normal": 62543
    },
@@ -5625,11 +5617,10 @@
    "yaw": 17.2,
    "role": "object",
    "source": "guess",
-   "basis": "See up-tank-red."
+   "basis": "See up-tank-red.; Wrecked Blue Tank"
   },
   {
    "id": "up-tank-yellow",
-   "label": "Malfunctioning Yellow Tank",
    "creature_id": {
     "normal": 62546
    },
@@ -5642,7 +5633,7 @@
    "yaw": 17.2,
    "role": "object",
    "source": "guess",
-   "basis": "See up-tank-red."
+   "basis": "See up-tank-red.; Malfunctioning Yellow Tank"
   }
  ],
  "encounters": [
@@ -21078,5 +21069,15 @@
   "https://web.archive.org/web/20150416193618/http://www.jabbithole.com/achievements/protogames-expert-5978",
   "https://web.archive.org/web/20150316193131/https://forums.wildstar-online.com/forums/index.php?/topic/121661-game-update-03-feb-2015-the-protogames-initiative/",
   "https://web.archive.org/web/20150207074138/http://www.wildstar-online.com:80/en/news/2015-02-03-initiate-fun-with-the-protogames-initiative"
- ]
+ ],
+ "group_size": {
+  "max": 5,
+  "source": "reference",
+  "basis": "WildStar dungeons were five-player content (group finder role check: 1 tank, 1 healer, 3 DPS)."
+ },
+ "lockout": {
+  "period": "none",
+  "source": "reference",
+  "basis": "Dungeons had no lockout: they could be run repeatedly (rewards were gated by medals and daily queue bonuses, not saves)."
+ }
 }

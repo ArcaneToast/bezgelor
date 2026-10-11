@@ -1,5 +1,5 @@
 {
- "schema": "bezgelor.instance.v1",
+ "schema": "bezgelor.instance.v2",
  "generated_by": "docs/dungeons research pass 2026-10-10 (not wired into code)",
  "slug": "hycrest-insurrection",
  "name": "The Hycrest Insurrection",
@@ -88,18 +88,20 @@
  },
  "entrances": [
   {
-   "label": "Sim Core entrance (Hycrest Adventure Hub)",
    "position": [
     4397.6,
     -952.08,
     -2127.17
    ],
    "yaw": 0,
-   "source": "derived",
-   "basis": "NF world DB capture nf-worlddb/repo/Alizar/Galeras.sql line 33290: creature 53117 \"Simulation Entrance\" (InstancePortal 96 \"The Hycrest Insurrection\"), world 51."
+   "source": "guess",
+   "basis": "NF world DB capture nf-worlddb/repo/Alizar/Galeras.sql line 33290: creature 53117 \"Simulation Entrance\" (InstancePortal 96 \"The Hycrest Insurrection\"), world 51.; Sim Core entrance (Hycrest Adventure Hub)",
+   "kind": "open_world_portal",
+   "world_id": 51,
+   "creature_id": 53117,
+   "instance_portal_id": 96
   },
   {
-   "label": "start: the abandoned barn (Exile safehouse)",
    "position": [
     -2526.8,
     -925.82,
@@ -108,7 +110,9 @@
    "yaw": 0.0,
    "world_location_id": 13091,
    "source": "guess",
-   "basis": "Objectives 189 (meet Vesna Taranoft), 2171 and 1956 (return to the safehouse) share WorldLocation2 13091; the run starts and regroups there."
+   "basis": "Objectives 189 (meet Vesna Taranoft), 2171 and 1956 (return to the safehouse) share WorldLocation2 13091; the run starts and regroups there.; start: the abandoned barn (Exile safehouse)",
+   "kind": "start",
+   "world_id": 1149
   }
  ],
  "objectives": [
@@ -5021,7 +5025,6 @@
  "spawns": [
   {
    "id": "hyc-arsenax",
-   "label": "Arsenax Severus (Priority Target final boss)",
    "creature_id": {
     "normal": 17928
    },
@@ -5035,11 +5038,10 @@
    "encounter": "arsenax",
    "role": "boss",
    "source": "guess",
-   "basis": "Objectives 195/196 anchored at WorldLocation2 45046 (derived)."
+   "basis": "Objectives 195/196 anchored at WorldLocation2 45046 (derived).; Arsenax Severus (Priority Target final boss)"
   },
   {
    "id": "hyc-rhadman",
-   "label": "Major Rhadman (Coup de Grace)",
    "creature_id": {
     "normal": 48613
    },
@@ -5053,11 +5055,10 @@
    "encounter": "coup_de_grace",
    "role": "boss",
    "source": "guess",
-   "basis": "Objectives 1826/1827 anchored at WorldLocation2 38946 (derived)."
+   "basis": "Objectives 1826/1827 anchored at WorldLocation2 38946 (derived).; Major Rhadman (Coup de Grace)"
   },
   {
    "id": "hyc-feraakh",
-   "label": "Lieutenant Feraakh (Coup de Grace final boss)",
    "creature_id": {
     "normal": 48617
    },
@@ -5071,11 +5072,10 @@
    "encounter": "coup_de_grace",
    "role": "boss",
    "source": "guess",
-   "basis": "Objective 1829 anchored at WorldLocation2 39437 (derived)."
+   "basis": "Objective 1829 anchored at WorldLocation2 39437 (derived).; Lieutenant Feraakh (Coup de Grace final boss)"
   },
   {
    "id": "hyc-groo",
-   "label": "\"Twitchy\" Groo",
    "creature_id": {
     "normal": 23503
    },
@@ -5089,11 +5089,10 @@
    "encounter": "groo",
    "role": "miniboss",
    "source": "guess",
-   "basis": "Objective 1947 anchored at WorldLocation2 40368 (derived)."
+   "basis": "Objective 1947 anchored at WorldLocation2 40368 (derived).; \"Twitchy\" Groo"
   },
   {
    "id": "hyc-suppressionbot",
-   "label": "Suppressionbot Mk. II (All Aboard final boss)",
    "creature_id": {
     "normal": 50758
    },
@@ -5107,11 +5106,10 @@
    "encounter": "all_aboard",
    "role": "boss",
    "source": "guess",
-   "basis": "All Aboard objectives 1887 (checkpoint, WorldLocation2 13143); the bot is the last of three waves (reference https://web.archive.org/web/20260411085314/http://wildstar.mmorpg-life.com/guides/wildstar-hycrest-insurrection-adventure-guide/)."
+   "basis": "All Aboard objectives 1887 (checkpoint, WorldLocation2 13143); the bot is the last of three waves (reference https://web.archive.org/web/20260411085314/http://wildstar.mmorpg-life.com/guides/wildstar-hycrest-insurrection-adventure-guide/).; Suppressionbot Mk. II (All Aboard final boss)"
   },
   {
    "id": "hycrest-insurrection-o1737",
-   "label": "Destroy the Chua War Blimp",
    "creature_id": {
     "normal": 18214
    },
@@ -5123,7 +5121,7 @@
    ],
    "yaw": 0.0,
    "source": "guess",
-   "basis": "First creature of objective 1737's target group, placed on the objective anchor WorldLocation2 49634 (derived anchor; placement guess)."
+   "basis": "First creature of objective 1737's target group, placed on the objective anchor WorldLocation2 49634 (derived anchor; placement guess).; Destroy the Chua War Blimp"
   }
  ],
  "encounters": [
@@ -5548,5 +5546,15 @@
   "https://web.archive.org/web/20260308110901/https://www.gameskinny.com/tips/wildstar-adventure-guide-hycrest-insurrection-exiles/",
   "https://web.archive.org/web/20260411085314/http://wildstar.mmorpg-life.com/guides/wildstar-hycrest-insurrection-adventure-guide/",
   "https://web.archive.org/web/20251011222445/http://www.jabbithole.com/public-events/the-hycrest-insurrection-419"
- ]
+ ],
+ "group_size": {
+  "max": 5,
+  "source": "reference",
+  "basis": "Adventures were five-player group content."
+ },
+ "lockout": {
+  "period": "none",
+  "source": "reference",
+  "basis": "Adventures had no lockout."
+ }
 }

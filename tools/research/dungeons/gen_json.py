@@ -225,6 +225,9 @@ out['encounters'] = encs
 out['sources'] = getattr(g, 'SOURCES', [])
 path = f"{REPO}/apps/bezgelor_data/priv/data/instances/{slug}.json"
 import os
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+import instance_v2  # noqa: E402  (the one instance data format, F4b)
 os.makedirs(os.path.dirname(path), exist_ok=True)
-json.dump(out, open(path, 'w'), indent=1)
+out = instance_v2.from_dungeon_v1(out)
+instance_v2.write(path, out)
 print('wrote', path, len(spawns), 'spawns', len(encs), 'encounters', sum(len(e['abilities']) for e in encs), 'abilities')

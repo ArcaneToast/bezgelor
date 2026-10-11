@@ -1,5 +1,5 @@
 {
- "schema": "bezgelor.instance.v1",
+ "schema": "bezgelor.instance.v2",
  "generated_by": "docs/dungeons research pass 2026-10-10 (not wired into code)",
  "slug": "stormtalons-lair",
  "name": "Stormtalon's Lair",
@@ -54,7 +54,6 @@
  },
  "entrances": [
   {
-   "label": "instance start (players appear here)",
    "position": [
     15.76,
     8.94,
@@ -63,18 +62,23 @@
    "yaw": 160.9,
    "world_location_id": 17697,
    "source": "guess",
-   "basis": "WorldLocation2 17697 and 1275 share one position (15.8, 8.9, -5.3) at the south end of the map, the pattern NF uses for two-team map_entrance rows; nothing else references them. The progression runs north from here."
+   "basis": "WorldLocation2 17697 and 1275 share one position (15.8, 8.9, -5.3) at the south end of the map, the pattern NF uses for two-team map_entrance rows; nothing else references them. The progression runs north from here.; instance start (players appear here)",
+   "kind": "start",
+   "world_id": 382
   },
   {
-   "label": "open-world entrance portal in Galeras (world 51)",
    "position": [
     5597.29,
     -997.71,
     -1787.27
    ],
    "yaw": -33.3,
-   "source": "derived",
-   "basis": "NF world DB retail capture, nf-worlddb/repo/Alizar/Galeras.sql line 26870: creature 23700 (InstancePortal 13 \"Enter Stormtalon's Lair\"), world 51 area 937, rotation -0.5809 rad."
+   "source": "guess",
+   "basis": "NF world DB retail capture, nf-worlddb/repo/Alizar/Galeras.sql line 26870: creature 23700 (InstancePortal 13 \"Enter Stormtalon's Lair\"), world 51 area 937, rotation -0.5809 rad.; open-world entrance portal in Galeras (world 51)",
+   "kind": "open_world_portal",
+   "world_id": 51,
+   "creature_id": 23700,
+   "instance_portal_id": 13
   }
  ],
  "objectives": [
@@ -2853,7 +2857,6 @@
  "spawns": [
   {
    "id": "stl-invoker",
-   "label": "Blade-Wind the Invoker (boss 1)",
    "creature_id": {
     "normal": 17160,
     "veteran": 33405
@@ -2868,11 +2871,10 @@
    "encounter": "blade_wind",
    "role": "boss",
    "source": "guess",
-   "basis": "At the objective 312 anchor WorldLocation2 12733 (derived); that the boss stands on the anchor is a guess."
+   "basis": "At the objective 312 anchor WorldLocation2 12733 (derived); that the boss stands on the anchor is a guess.; Blade-Wind the Invoker (boss 1)"
   },
   {
    "id": "stl-channeler-1",
-   "label": "Thundercall Channeler",
    "creature_id": {
     "normal": 17173,
     "veteran": 34702
@@ -2887,11 +2889,10 @@
    "encounter": "blade_wind",
    "role": "add",
    "source": "guess",
-   "basis": "Four WorldLocation2 rows (28625-28628) ring the boss at 16-20 units, each facing it; Spell4 26613/63331 show channelers holding his Sonic Barrier."
+   "basis": "Four WorldLocation2 rows (28625-28628) ring the boss at 16-20 units, each facing it; Spell4 26613/63331 show channelers holding his Sonic Barrier.; Thundercall Channeler"
   },
   {
    "id": "stl-channeler-2",
-   "label": "Thundercall Channeler",
    "creature_id": {
     "normal": 17173,
     "veteran": 34702
@@ -2906,11 +2907,10 @@
    "encounter": "blade_wind",
    "role": "add",
    "source": "guess",
-   "basis": "See stl-channeler-1."
+   "basis": "See stl-channeler-1.; Thundercall Channeler"
   },
   {
    "id": "stl-channeler-3",
-   "label": "Thundercall Channeler",
    "creature_id": {
     "normal": 17173,
     "veteran": 34702
@@ -2925,11 +2925,10 @@
    "encounter": "blade_wind",
    "role": "add",
    "source": "guess",
-   "basis": "See stl-channeler-1."
+   "basis": "See stl-channeler-1.; Thundercall Channeler"
   },
   {
    "id": "stl-channeler-4",
-   "label": "Thundercall Channeler",
    "creature_id": {
     "normal": 17173,
     "veteran": 34702
@@ -2944,11 +2943,10 @@
    "encounter": "blade_wind",
    "role": "add",
    "source": "guess",
-   "basis": "See stl-channeler-1."
+   "basis": "See stl-channeler-1.; Thundercall Channeler"
   },
   {
    "id": "stl-aethros",
-   "label": "Aethros (boss 2)",
    "creature_id": {
     "normal": 17166,
     "veteran": 32703
@@ -2963,11 +2961,10 @@
    "encounter": "aethros",
    "role": "boss",
    "source": "guess",
-   "basis": "At the objective 313 anchor WorldLocation2 12734 (derived)."
+   "basis": "At the objective 313 anchor WorldLocation2 12734 (derived).; Aethros (boss 2)"
   },
   {
    "id": "stl-aethros-pull-unit",
-   "label": "Aethros Invisible Pull Unit",
    "creature_id": {
     "normal": 46689
    },
@@ -2981,11 +2978,10 @@
    "encounter": "aethros",
    "role": "helper",
    "source": "guess",
-   "basis": "Creature2 46689 casts Spell4 45341 (teleport to WorldLocation2 28443); placed with the boss."
+   "basis": "Creature2 46689 casts Spell4 45341 (teleport to WorldLocation2 28443); placed with the boss.; Aethros Invisible Pull Unit"
   },
   {
    "id": "stl-aethros-noncombat",
-   "label": "Aethros (non-combat stand-in)",
    "creature_id": {
     "normal": 32937,
     "veteran": 34034
@@ -3000,11 +2996,10 @@
    "encounter": "aethros",
    "role": "helper",
    "source": "guess",
-   "basis": "Creature2 32937/34034 \"Invisible Unit for Aethros Non-Combat\": present before the pull; same anchor as the boss."
+   "basis": "Creature2 32937/34034 \"Invisible Unit for Aethros Non-Combat\": present before the pull; same anchor as the boss.; Aethros (non-combat stand-in)"
   },
   {
    "id": "stl-stormtalon",
-   "label": "Stormtalon (final boss)",
    "creature_id": {
     "normal": 17163,
     "veteran": 33406
@@ -3019,11 +3014,10 @@
    "encounter": "stormtalon",
    "role": "boss",
    "source": "guess",
-   "basis": "WorldLocation2 12730 sits 8 units above the arena volume WL12736 (r25, objective 314); a summoned flyer arriving on a perch fits. Guess."
+   "basis": "WorldLocation2 12730 sits 8 units above the arena volume WL12736 (r25, objective 314); a summoned flyer arriving on a perch fits. Guess.; Stormtalon (final boss)"
   },
   {
    "id": "stl-stormtalon-facility",
-   "label": "Invis Unit for Facility (Stormtalon)",
    "creature_id": {
     "normal": 36707
    },
@@ -3037,11 +3031,10 @@
    "encounter": "stormtalon",
    "role": "helper",
    "source": "guess",
-   "basis": "Creature2 36707 \"e314 - Invis Unit for Facility - Boss\"; arena centre."
+   "basis": "Creature2 36707 \"e314 - Invis Unit for Facility - Boss\"; arena centre.; Invis Unit for Facility (Stormtalon)"
   },
   {
    "id": "stl-high-priest-summon",
-   "label": "Thundercall High Priest (summoning ritual, flavour)",
    "creature_id": {
     "normal": 17196,
     "veteran": 34706
@@ -3056,11 +3049,10 @@
    "encounter": "stormtalon",
    "role": "flavour",
    "source": "guess",
-   "basis": "Creature2 17196 \"e540 - Thundercall High-Priest - Flavor\" belongs to objective 540 (enter the arena volume). WL12729 is the unassigned anchor at the arena edge."
+   "basis": "Creature2 17196 \"e540 - Thundercall High-Priest - Flavor\" belongs to objective 540 (enter the arena volume). WL12729 is the unassigned anchor at the arena edge.; Thundercall High Priest (summoning ritual, flavour)"
   },
   {
    "id": "stl-incubator",
-   "label": "Stormtalon's Thunder-Incubator",
    "creature_id": {
     "normal": 17209
    },
@@ -3074,11 +3066,10 @@
    "encounter": "stormtalon",
    "role": "flavour",
    "source": "guess",
-   "basis": "Creature2 17209 \"e540 - Stormtalon's Thunder-Incubator\"; placed at the unassigned arena anchor WL28732."
+   "basis": "Creature2 17209 \"e540 - Stormtalon's Thunder-Incubator\"; placed at the unassigned arena anchor WL28732.; Stormtalon's Thunder-Incubator"
   },
   {
    "id": "stl-breeze-binder",
-   "label": "Arcanist Breeze-Binder (optional miniboss)",
    "creature_id": {
     "normal": 24474,
     "veteran": 34711
@@ -3093,11 +3084,10 @@
    "encounter": "breeze_binder",
    "role": "miniboss",
    "source": "guess",
-   "basis": "At the objective 556 anchor WorldLocation2 17903 (derived)."
+   "basis": "At the objective 556 anchor WorldLocation2 17903 (derived).; Arcanist Breeze-Binder (optional miniboss)"
   },
   {
    "id": "stl-drift-catcher",
-   "label": "Overseer Drift-Catcher (optional miniboss)",
    "creature_id": {
     "normal": 33361,
     "veteran": 33362
@@ -3112,11 +3102,10 @@
    "encounter": "drift_catcher",
    "role": "miniboss",
    "source": "guess",
-   "basis": "At the objective 828 anchor WorldLocation2 25667 (derived)."
+   "basis": "At the objective 828 anchor WorldLocation2 25667 (derived).; Overseer Drift-Catcher (optional miniboss)"
   },
   {
    "id": "stl-drift-catcher-treasure",
-   "label": "Drift-Catcher's Treasure",
    "creature_id": {
     "normal": 33364
    },
@@ -3129,11 +3118,10 @@
    "yaw": 0.0,
    "role": "object",
    "source": "guess",
-   "basis": "Creature2 33364 \"e829 - Drift-Catcher's Treasure\"; WL24441 is the only unassigned anchor near the miniboss."
+   "basis": "Creature2 33364 \"e829 - Drift-Catcher's Treasure\"; WL24441 is the only unassigned anchor near the miniboss.; Drift-Catcher's Treasure"
   },
   {
    "id": "stl-data-altar",
-   "label": "Thundercall Data Altar",
    "creature_id": {
     "normal": 24314
    },
@@ -3145,12 +3133,11 @@
    ],
    "yaw": 0.0,
    "role": "object",
-   "source": "derived",
-   "basis": "Objective 555 (ActivateTargetGroupChecklist, TG2978 -> Creature2 24314) anchored at WorldLocation2 17904."
+   "source": "guess",
+   "basis": "Objective 555 (ActivateTargetGroupChecklist, TG2978 -> Creature2 24314) anchored at WorldLocation2 17904.; Thundercall Data Altar"
   },
   {
    "id": "stl-construction-platform",
-   "label": "Improvement Construction Platform",
    "creature_id": {
     "normal": 27244
    },
@@ -3162,12 +3149,11 @@
    ],
    "yaw": -39.4,
    "role": "object",
-   "source": "derived",
-   "basis": "Objectives 558 and 4867 anchored at WorldLocation2 20740; Creature2 27244 \"e558 - Improvement Construction Platform\"."
+   "source": "guess",
+   "basis": "Objectives 558 and 4867 anchored at WorldLocation2 20740; Creature2 27244 \"e558 - Improvement Construction Platform\".; Improvement Construction Platform"
   },
   {
    "id": "stl-cage-1",
-   "label": "Thundercall Cage (prisoner)",
    "creature_id": {
     "normal": 17191
    },
@@ -3180,11 +3166,10 @@
    "yaw": -97.4,
    "role": "object",
    "source": "guess",
-   "basis": "Objective 464 needs 5 cages (TG1661 -> 17191) inside WL17911 r80; eight unassigned anchors sit in that circle, two pairs coincide (cage + prisoner)."
+   "basis": "Objective 464 needs 5 cages (TG1661 -> 17191) inside WL17911 r80; eight unassigned anchors sit in that circle, two pairs coincide (cage + prisoner).; Thundercall Cage (prisoner)"
   },
   {
    "id": "stl-cage-2",
-   "label": "Thundercall Cage (prisoner)",
    "creature_id": {
     "normal": 17191
    },
@@ -3197,11 +3182,10 @@
    "yaw": 223.4,
    "role": "object",
    "source": "guess",
-   "basis": "See stl-cage-1."
+   "basis": "See stl-cage-1.; Thundercall Cage (prisoner)"
   },
   {
    "id": "stl-cage-3",
-   "label": "Thundercall Cage (prisoner)",
    "creature_id": {
     "normal": 17191
    },
@@ -3214,11 +3198,10 @@
    "yaw": 0.0,
    "role": "object",
    "source": "guess",
-   "basis": "See stl-cage-1."
+   "basis": "See stl-cage-1.; Thundercall Cage (prisoner)"
   },
   {
    "id": "stl-cage-4",
-   "label": "Thundercall Cage (prisoner)",
    "creature_id": {
     "normal": 17191
    },
@@ -3231,11 +3214,10 @@
    "yaw": 16.2,
    "role": "object",
    "source": "guess",
-   "basis": "See stl-cage-1."
+   "basis": "See stl-cage-1.; Thundercall Cage (prisoner)"
   },
   {
    "id": "stl-cage-5",
-   "label": "Thundercall Cage (prisoner)",
    "creature_id": {
     "normal": 17191
    },
@@ -3248,11 +3230,10 @@
    "yaw": -98.2,
    "role": "object",
    "source": "guess",
-   "basis": "See stl-cage-1."
+   "basis": "See stl-cage-1.; Thundercall Cage (prisoner)"
   },
   {
    "id": "stl-prisoner-1",
-   "label": "Thundercall Sacrificial Prisoner",
    "creature_id": {
     "normal": 17046
    },
@@ -3265,11 +3246,10 @@
    "yaw": -97.4,
    "role": "flavour",
    "source": "guess",
-   "basis": "One prisoner per cage (Creature2 17046 \"e464 - ... Prisoner\")."
+   "basis": "One prisoner per cage (Creature2 17046 \"e464 - ... Prisoner\").; Thundercall Sacrificial Prisoner"
   },
   {
    "id": "stl-prisoner-2",
-   "label": "Thundercall Sacrificial Prisoner",
    "creature_id": {
     "normal": 17046
    },
@@ -3282,11 +3262,10 @@
    "yaw": 223.4,
    "role": "flavour",
    "source": "guess",
-   "basis": "See stl-prisoner-1."
+   "basis": "See stl-prisoner-1.; Thundercall Sacrificial Prisoner"
   },
   {
    "id": "stl-prisoner-3",
-   "label": "Thundercall Sacrificial Prisoner",
    "creature_id": {
     "normal": 17046
    },
@@ -3299,11 +3278,10 @@
    "yaw": 0.0,
    "role": "flavour",
    "source": "guess",
-   "basis": "See stl-prisoner-1."
+   "basis": "See stl-prisoner-1.; Thundercall Sacrificial Prisoner"
   },
   {
    "id": "stl-prisoner-4",
-   "label": "Thundercall Sacrificial Prisoner",
    "creature_id": {
     "normal": 17046
    },
@@ -3316,11 +3294,10 @@
    "yaw": 16.2,
    "role": "flavour",
    "source": "guess",
-   "basis": "See stl-prisoner-1."
+   "basis": "See stl-prisoner-1.; Thundercall Sacrificial Prisoner"
   },
   {
    "id": "stl-prisoner-5",
-   "label": "Thundercall Sacrificial Prisoner",
    "creature_id": {
     "normal": 17046
    },
@@ -3333,11 +3310,10 @@
    "yaw": -98.2,
    "role": "flavour",
    "source": "guess",
-   "basis": "See stl-prisoner-1."
+   "basis": "See stl-prisoner-1.; Thundercall Sacrificial Prisoner"
   },
   {
    "id": "stl-launch-pad-1",
-   "label": "Launch Pad",
    "creature_id": {
     "normal": 31587
    },
@@ -3350,11 +3326,10 @@
    "yaw": 0.0,
    "role": "object",
    "source": "guess",
-   "basis": "Objective 559 needs 2 Launch Pads (TG3679 -> 31587) inside WL20747 r80; exact spots unknown."
+   "basis": "Objective 559 needs 2 Launch Pads (TG3679 -> 31587) inside WL20747 r80; exact spots unknown.; Launch Pad"
   },
   {
    "id": "stl-launch-pad-2",
-   "label": "Launch Pad",
    "creature_id": {
     "normal": 31587
    },
@@ -3367,11 +3342,10 @@
    "yaw": 0.0,
    "role": "object",
    "source": "guess",
-   "basis": "See stl-launch-pad-1."
+   "basis": "See stl-launch-pad-1.; Launch Pad"
   },
   {
    "id": "stl-datacube-1",
-   "label": "DATACUBE: Power Conduit",
    "creature_id": {
     "normal": 37704
    },
@@ -3384,11 +3358,10 @@
    "yaw": 0.0,
    "role": "object",
    "source": "guess",
-   "basis": "Three consecutive unassigned anchors (48039-48041) sit one per boss area; the three datacubes are named for the conduit, Aethros and the incubator."
+   "basis": "Three consecutive unassigned anchors (48039-48041) sit one per boss area; the three datacubes are named for the conduit, Aethros and the incubator.; DATACUBE: Power Conduit"
   },
   {
    "id": "stl-datacube-2",
-   "label": "DATACUBE: Elemental Stabilization",
    "creature_id": {
     "normal": 37705
    },
@@ -3401,11 +3374,10 @@
    "yaw": 0.0,
    "role": "object",
    "source": "guess",
-   "basis": "See stl-datacube-1."
+   "basis": "See stl-datacube-1.; DATACUBE: Elemental Stabilization"
   },
   {
    "id": "stl-datacube-3",
-   "label": "DATACUBE: Divine Incubation",
    "creature_id": {
     "normal": 37706
    },
@@ -3418,11 +3390,10 @@
    "yaw": 0.0,
    "role": "object",
    "source": "guess",
-   "basis": "See stl-datacube-1."
+   "basis": "See stl-datacube-1.; DATACUBE: Divine Incubation"
   },
   {
    "id": "stl-exit-portal",
-   "label": "Leave Stormtalon's Lair (portal)",
    "creature_id": {
     "normal": 40770
    },
@@ -3435,11 +3406,10 @@
    "yaw": 53.7,
    "role": "portal",
    "source": "guess",
-   "basis": "Creature2 40770 (InstancePortal 41, type 3); WL50168 is the unassigned anchor just past the arena."
+   "basis": "Creature2 40770 (InstancePortal 41, type 3); WL50168 is the unassigned anchor just past the arena.; Leave Stormtalon's Lair (portal)"
   },
   {
    "id": "stl-intro-high-priest",
-   "label": "Thundercall High Priest (intro vignette)",
    "creature_id": {
     "normal": 24315
    },
@@ -3452,11 +3422,10 @@
    "yaw": 183.5,
    "role": "flavour",
    "source": "guess",
-   "basis": "Creature2 24315 \"e539 - Thundercall High-Priest - Flavor\" belongs to the intro objective 539; WL38056 is the highest point (y 17) of the intro anchor cluster. Spell4 72198 \"[STL] Intro Vignette - Teleport\" despawns him."
+   "basis": "Creature2 24315 \"e539 - Thundercall High-Priest - Flavor\" belongs to the intro objective 539; WL38056 is the highest point (y 17) of the intro anchor cluster. Spell4 72198 \"[STL] Intro Vignette - Teleport\" despawns him.; Thundercall High Priest (intro vignette)"
   },
   {
    "id": "stl-intro-candidate",
-   "label": "Sacrificial Candidate (intro flavour)",
    "creature_id": {
     "normal": 47441
    },
@@ -3469,11 +3438,10 @@
    "yaw": 162.6,
    "role": "flavour",
    "source": "guess",
-   "basis": "Creature2 47441 \"e540 - Sacrificial Candidate\"; placed at the remaining intro anchor."
+   "basis": "Creature2 47441 \"e540 - Sacrificial Candidate\"; placed at the remaining intro anchor.; Sacrificial Candidate (intro flavour)"
   },
   {
    "id": "stl-intro-zealots-1",
-   "label": "Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
    "creature_id": {
     "normal": 17153,
     "veteran": 34689
@@ -3487,11 +3455,10 @@
    "yaw": 0,
    "pack": "stl-intro-zealots",
    "source": "guess",
-   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)"
   },
   {
    "id": "stl-intro-zealots-2",
-   "label": "Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
    "creature_id": {
     "normal": 17153,
     "veteran": 34689
@@ -3505,11 +3472,10 @@
    "yaw": 0,
    "pack": "stl-intro-zealots",
    "source": "guess",
-   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)"
   },
   {
    "id": "stl-intro-zealots-3",
-   "label": "Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
    "creature_id": {
     "normal": 17153,
     "veteran": 34689
@@ -3523,11 +3489,10 @@
    "yaw": 0,
    "pack": "stl-intro-zealots",
    "source": "guess",
-   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)"
   },
   {
    "id": "stl-intro-zealots-4",
-   "label": "Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
    "creature_id": {
     "normal": 17153,
     "veteran": 34689
@@ -3541,11 +3506,10 @@
    "yaw": 0,
    "pack": "stl-intro-zealots",
    "source": "guess",
-   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)"
   },
   {
    "id": "stl-intro-zealots-5",
-   "label": "Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
    "creature_id": {
     "normal": 17153,
     "veteran": 34689
@@ -3559,11 +3523,10 @@
    "yaw": 0,
    "pack": "stl-intro-zealots",
    "source": "guess",
-   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)"
   },
   {
    "id": "stl-intro-zealots-6",
-   "label": "Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
    "creature_id": {
     "normal": 17153,
     "veteran": 34689
@@ -3577,11 +3540,10 @@
    "yaw": 0,
    "pack": "stl-intro-zealots",
    "source": "guess",
-   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)"
   },
   {
    "id": "stl-intro-zealots-7",
-   "label": "Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
    "creature_id": {
     "normal": 17154,
     "veteran": 34690
@@ -3595,11 +3557,10 @@
    "yaw": 0,
    "pack": "stl-intro-zealots",
    "source": "guess",
-   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)"
   },
   {
    "id": "stl-intro-zealots-8",
-   "label": "Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
    "creature_id": {
     "normal": 17154,
     "veteran": 34690
@@ -3613,11 +3574,10 @@
    "yaw": 0,
    "pack": "stl-intro-zealots",
    "source": "guess",
-   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)"
   },
   {
    "id": "stl-intro-zealots-9",
-   "label": "Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
    "creature_id": {
     "normal": 17154,
     "veteran": 34690
@@ -3631,11 +3591,10 @@
    "yaw": 0,
    "pack": "stl-intro-zealots",
    "source": "guess",
-   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)"
   },
   {
    "id": "stl-intro-zealots-10",
-   "label": "Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
    "creature_id": {
     "normal": 17154,
     "veteran": 34690
@@ -3649,11 +3608,10 @@
    "yaw": 0,
    "pack": "stl-intro-zealots",
    "source": "guess",
-   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)"
   },
   {
    "id": "stl-intro-zealots-11",
-   "label": "Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
    "creature_id": {
     "normal": 17154,
     "veteran": 34690
@@ -3667,11 +3625,10 @@
    "yaw": 0,
    "pack": "stl-intro-zealots",
    "source": "guess",
-   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)"
   },
   {
    "id": "stl-intro-zealots-12",
-   "label": "Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
    "creature_id": {
     "normal": 17154,
     "veteran": 34690
@@ -3685,11 +3642,10 @@
    "yaw": 0,
    "pack": "stl-intro-zealots",
    "source": "guess",
-   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)"
   },
   {
    "id": "stl-pre-invoker-sentinels-1",
-   "label": "Thundercall Sentinel + Shaman pair (front of the Invoker chamber)",
    "creature_id": {
     "normal": 36758,
     "veteran": 37140
@@ -3703,11 +3659,10 @@
    "yaw": 0,
    "pack": "stl-pre-invoker-sentinels",
    "source": "guess",
-   "basis": "Sentinel and Shaman are always paired (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair); the front of the Invoker chamber must be cleared first (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair). Position: 25 units east of the east-approach anchors. Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Sentinel and Shaman are always paired (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair); the front of the Invoker chamber must be cleared first (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair). Position: 25 units east of the east-approach anchors. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Sentinel + Shaman pair (front of the Invoker chamber)"
   },
   {
    "id": "stl-pre-invoker-sentinels-2",
-   "label": "Thundercall Sentinel + Shaman pair (front of the Invoker chamber)",
    "creature_id": {
     "normal": 34697,
     "veteran": 37145
@@ -3721,11 +3676,10 @@
    "yaw": 0,
    "pack": "stl-pre-invoker-sentinels",
    "source": "guess",
-   "basis": "Sentinel and Shaman are always paired (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair); the front of the Invoker chamber must be cleared first (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair). Position: 25 units east of the east-approach anchors. Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Sentinel and Shaman are always paired (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair); the front of the Invoker chamber must be cleared first (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair). Position: 25 units east of the east-approach anchors. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Sentinel + Shaman pair (front of the Invoker chamber)"
   },
   {
    "id": "stl-pre-invoker-stormwatcher-1",
-   "label": "Thundercall Storm-Watcher + 2 Thunderbeak Fleshrippers",
    "creature_id": {
     "normal": 36862,
     "veteran": 37144
@@ -3739,11 +3693,10 @@
    "yaw": 0,
    "pack": "stl-pre-invoker-stormwatcher",
    "source": "guess",
-   "basis": "A Storm-Watcher cluster stood before the Invoker until Reloaded replaced it with a patrolling Storm-Weaver (reference https://wildstar.fandom.com/wiki/Patch_09/29/2015). Position is a guess on the approach. Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "A Storm-Watcher cluster stood before the Invoker until Reloaded replaced it with a patrolling Storm-Weaver (reference https://wildstar.fandom.com/wiki/Patch_09/29/2015). Position is a guess on the approach. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Storm-Watcher + 2 Thunderbeak Fleshrippers"
   },
   {
    "id": "stl-pre-invoker-stormwatcher-2",
-   "label": "Thundercall Storm-Watcher + 2 Thunderbeak Fleshrippers",
    "creature_id": {
     "normal": 36861,
     "veteran": 37143
@@ -3757,11 +3710,10 @@
    "yaw": 0,
    "pack": "stl-pre-invoker-stormwatcher",
    "source": "guess",
-   "basis": "A Storm-Watcher cluster stood before the Invoker until Reloaded replaced it with a patrolling Storm-Weaver (reference https://wildstar.fandom.com/wiki/Patch_09/29/2015). Position is a guess on the approach. Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "A Storm-Watcher cluster stood before the Invoker until Reloaded replaced it with a patrolling Storm-Weaver (reference https://wildstar.fandom.com/wiki/Patch_09/29/2015). Position is a guess on the approach. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Storm-Watcher + 2 Thunderbeak Fleshrippers"
   },
   {
    "id": "stl-pre-invoker-stormwatcher-3",
-   "label": "Thundercall Storm-Watcher + 2 Thunderbeak Fleshrippers",
    "creature_id": {
     "normal": 36861,
     "veteran": 37143
@@ -3775,11 +3727,10 @@
    "yaw": 0,
    "pack": "stl-pre-invoker-stormwatcher",
    "source": "guess",
-   "basis": "A Storm-Watcher cluster stood before the Invoker until Reloaded replaced it with a patrolling Storm-Weaver (reference https://wildstar.fandom.com/wiki/Patch_09/29/2015). Position is a guess on the approach. Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "A Storm-Watcher cluster stood before the Invoker until Reloaded replaced it with a patrolling Storm-Weaver (reference https://wildstar.fandom.com/wiki/Patch_09/29/2015). Position is a guess on the approach. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Storm-Watcher + 2 Thunderbeak Fleshrippers"
   },
   {
    "id": "stl-ledge-tempest-1",
-   "label": "Skyborn Tempest (holocrypt ledge, launch pads)",
    "creature_id": {
     "normal": 36859,
     "veteran": 37142
@@ -3793,11 +3744,10 @@
    "yaw": 0,
    "pack": "stl-ledge-tempest",
    "source": "guess",
-   "basis": "A Tempest and a Pell + Vulcarrion cluster were on the holocrypt ledge before Reloaded (reference https://wildstar.fandom.com/wiki/Patch_09/29/2015); the ledge is reached by a bouncy pad (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair) and the launch pads objective is anchored at WL20747. Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "A Tempest and a Pell + Vulcarrion cluster were on the holocrypt ledge before Reloaded (reference https://wildstar.fandom.com/wiki/Patch_09/29/2015); the ledge is reached by a bouncy pad (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair) and the launch pads objective is anchored at WL20747. Members are spread evenly on a circle around the pack centre (layout guess).; Skyborn Tempest (holocrypt ledge, launch pads)"
   },
   {
    "id": "stl-prisoner-tempests-1",
-   "label": "Skyborn Tempests in the prisoner room",
    "creature_id": {
     "normal": 36859,
     "veteran": 37142
@@ -3811,11 +3761,10 @@
    "yaw": 0,
    "pack": "stl-prisoner-tempests",
    "source": "guess",
-   "basis": "Aethros follows \"the room where the prisoners and the first Skyborn Tempests are found\" (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Aethros follows \"the room where the prisoners and the first Skyborn Tempests are found\" (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair). Members are spread evenly on a circle around the pack centre (layout guess).; Skyborn Tempests in the prisoner room"
   },
   {
    "id": "stl-prisoner-tempests-2",
-   "label": "Skyborn Tempests in the prisoner room",
    "creature_id": {
     "normal": 36859,
     "veteran": 37142
@@ -3829,11 +3778,10 @@
    "yaw": 0,
    "pack": "stl-prisoner-tempests",
    "source": "guess",
-   "basis": "Aethros follows \"the room where the prisoners and the first Skyborn Tempests are found\" (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Aethros follows \"the room where the prisoners and the first Skyborn Tempests are found\" (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair). Members are spread evenly on a circle around the pack centre (layout guess).; Skyborn Tempests in the prisoner room"
   },
   {
    "id": "stl-caged-stormweaver-1",
-   "label": "Thundercall Storm-Weaver (caged, before Aethros; removed in Reloaded)",
    "creature_id": {
     "normal": 36796,
     "veteran": 37141
@@ -3847,11 +3795,10 @@
    "yaw": 0,
    "pack": "stl-caged-stormweaver",
    "source": "guess",
-   "basis": "A caged Storm-Weaver stood before Aethros until Reloaded (reference https://wildstar.fandom.com/wiki/Patch_09/29/2015); placed outside the arena entrance (WL28443 is the pull-in target at the entrance). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "A caged Storm-Weaver stood before Aethros until Reloaded (reference https://wildstar.fandom.com/wiki/Patch_09/29/2015); placed outside the arena entrance (WL28443 is the pull-in target at the entrance). Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Storm-Weaver (caged, before Aethros; removed in Reloaded)"
   },
   {
    "id": "stl-ramp-sentinels-1",
-   "label": "Thundercall Sentinel + Shaman pair (ramp to Stormtalon)",
    "creature_id": {
     "normal": 36758,
     "veteran": 37140
@@ -3865,11 +3812,10 @@
    "yaw": 0,
    "pack": "stl-ramp-sentinels",
    "source": "guess",
-   "basis": "Stormtalon is reached by a large circular ramp after Aethros (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair); trash composition is a guess. Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Stormtalon is reached by a large circular ramp after Aethros (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair); trash composition is a guess. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Sentinel + Shaman pair (ramp to Stormtalon)"
   },
   {
    "id": "stl-ramp-sentinels-2",
-   "label": "Thundercall Sentinel + Shaman pair (ramp to Stormtalon)",
    "creature_id": {
     "normal": 34697,
     "veteran": 37145
@@ -3883,7 +3829,7 @@
    "yaw": 0,
    "pack": "stl-ramp-sentinels",
    "source": "guess",
-   "basis": "Stormtalon is reached by a large circular ramp after Aethros (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair); trash composition is a guess. Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Stormtalon is reached by a large circular ramp after Aethros (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair); trash composition is a guess. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Sentinel + Shaman pair (ramp to Stormtalon)"
   }
  ],
  "encounters": [
@@ -7493,5 +7439,15 @@
   "https://www.gameskinny.com/tips/wildstar-dungeon-guide-stormtalons-lair/",
   "https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair_(cave)",
   "https://wildstar.fandom.com/wiki/Patch_03/08/2017"
- ]
+ ],
+ "group_size": {
+  "max": 5,
+  "source": "reference",
+  "basis": "WildStar dungeons were five-player content (group finder role check: 1 tank, 1 healer, 3 DPS)."
+ },
+ "lockout": {
+  "period": "none",
+  "source": "reference",
+  "basis": "Dungeons had no lockout: they could be run repeatedly (rewards were gated by medals and daily queue bonuses, not saves)."
+ }
 }

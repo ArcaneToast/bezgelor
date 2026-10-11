@@ -245,6 +245,8 @@ defmodule BezgelorData.Store do
     :dye_color_ramps,
     :item_display_dyes,
     :pet_flairs,
+    # Instance portals (InstancePortal.tbl, F4)
+    :instance_portals,
     :vanity_pet_creatures
   ]
 
@@ -1750,7 +1752,10 @@ defmodule BezgelorData.Store do
   @spec get_target_group(non_neg_integer()) :: {:ok, map()} | :error
   def get_target_group(id), do: get(:target_groups, id)
 
-  @doc "World entry (assetPath, type, flags, localizedTextIdName) by id."
+  @doc """
+  World entry (assetPath, type, flags, localizedTextIdName, item level range,
+  primeLevelOffset/Max, veteranTierScalingType, rewardRotationContentId) by id.
+  """
   @spec get_world(non_neg_integer()) :: {:ok, map()} | :error
   def get_world(id), do: get(:worlds, id)
 
@@ -1817,6 +1822,13 @@ defmodule BezgelorData.Store do
   @doc "A vanity pet creature's `displayInfo` (Creature2DisplayInfo id; 0 when its group has no single entry)."
   @spec get_vanity_pet_creature(non_neg_integer()) :: {:ok, map()} | :error
   def get_vanity_pet_creature(creature_id), do: get(:vanity_pet_creatures, creature_id)
+
+  @doc """
+  InstancePortal row (`localizedTextIdName`, `minLevel`, `maxLevel`,
+  `expectedCompletionTime`, `instancePortalTypeEnum`) by id.
+  """
+  @spec get_instance_portal(non_neg_integer()) :: {:ok, map()} | :error
+  def get_instance_portal(id), do: get(:instance_portals, id)
 
   @doc "PetFlair row (`unlockBitIndex00/01`, `type`, `spell4Id`, `prerequisiteId`) by id."
   @spec get_pet_flair(non_neg_integer()) :: {:ok, map()} | :error
@@ -2474,6 +2486,7 @@ defmodule BezgelorData.Store do
       fn -> load_client_table(:dye_color_ramps, "DyeColorRamp.json", "dyecolorramp") end,
       fn -> load_client_table(:item_display_dyes, "ItemDisplayDye.json", "itemdisplaydye") end,
       fn -> load_client_table(:pet_flairs, "PetFlair.json", "petflair") end,
+      fn -> load_client_table(:instance_portals, "InstancePortal.json", "instanceportal") end,
       fn -> load_client_table(:vanity_pet_creatures, "vanity_pet_creatures.json", "vanity_pet_creatures") end,
       fn -> load_client_table(:xp_per_level, "XpPerLevel.json", "xpperlevel") end,
       fn -> load_client_table(:eldan_augmentations, "EldanAugmentation.json", "eldanaugmentation") end,

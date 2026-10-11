@@ -1,0 +1,30 @@
+{
+ "schema": "bezgelor.instance.v2",
+ "generated_by": "hand-written for F4 (docs/research/2026-10-11-instances.md) from docs/raids/expeditions-and-shiphands.md, Creature2, WorldLocation2 and the NF world database",
+ "slug": "evil-from-the-ether",
+ "name": "Evil from the Ether",
+ "kind": "expedition",
+ "world_id": 3404,
+ "world_asset": "Map/ShiphandHungerFromtheVoid",
+ "zone_ids": [4836],
+ "public_event_ids": [781],
+ "matching_game_map_ids": [107, 106, 130],
+ "level": {"normal_creature_level": 23, "portal_level_range": [20, 26], "source": "derived", "basis": "Creature2 levels of the W3404 creatures (23); InstancePortal 228 minLevel 20 / maxLevel 26"},
+ "group_size": {"max": 5, "source": "reference", "basis": "Shiphands/expeditions scaled from 1 to 5 players."},
+ "lockout": {"period": "none", "source": "reference", "basis": "Expeditions had no lockout."},
+ "spawn_source": "world_spawns",
+ "spawn_basis": "The spawns are the NF world database capture of this map (tools/spawn_importer/nexusforever_sql/Instance/Expedition/Evil from the Ether.sql, imported into creature_spawns.json as world 3404): 222 creature and 172 object spawns, all labelled derived. The entity_event phases (event 781 phases 0-24) were not imported, so every phase's creatures spawn at once.",
+ "coordinate_note": "position = [x, y, z] with y up; yaw in degrees about +y",
+ "labels": {"derived": "from client tables or the NF world database (table and row cited in basis)", "reference": "from a public guide or video (URL in basis)", "guess": "extrapolated (reasoning in basis)"},
+ "entrances": [
+  {"kind": "start", "label": "expedition start (players appear here)", "world_id": 3404, "world_location_id": 50210, "position": [-438.36, -845.09, 118.85], "yaw": -89.5, "source": "derived", "basis": "NF world DB map_entrance (mapId 3404, team 0, WorldLocation2 50210)"},
+  {"kind": "open_world_portal", "label": "Expedition: HftV transport to Shade (Whitevale)", "world_id": 51, "creature_id": 70993, "instance_portal_id": 228, "position": [4616.82, -952.04, -578.71], "yaw": -25.7, "source": "derived", "basis": "creature_spawns.json world 51: creature 70993 (entity type 14, InstancePortal 228 'Transport to Shade', levels 20-26)"},
+  {"kind": "exit_portal", "label": "Return to Nexus", "world_id": 3404, "creature_id": 70992, "instance_portal_id": 229, "position": [-453.29, -844.29, 119.42], "yaw": -90.3, "source": "derived", "basis": "creature_spawns.json world 3404: creature 70992 (entity type 14, InstancePortal 229, portal type 3 = exit)"}
+ ],
+ "spawns": [],
+ "encounters": [
+  {"id": "kondovich", "name": "Security Chief Kondovich", "creature_id": {"normal": 71287}, "role": "boss", "source": "derived", "basis": "Creature2 71287 'Security Chief Kondovich - w3404 - D5' (difficulty 5 = boss tier), one spawn in the NF capture", "abilities": []},
+  {"id": "katja", "name": "Katja Zarkhov", "objective_id": 4925, "creature_id": {"normal": 71037}, "role": "boss", "source": "derived", "basis": "Creature2 71037 'Katja Zarkhov - W3404 PE781 - PO4925 - Final Boss'; PublicEventObjective 4925", "abilities": []}
+ ],
+ "sources": ["docs/raids/expeditions-and-shiphands.md"]
+}

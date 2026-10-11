@@ -1,5 +1,5 @@
 {
- "schema": "bezgelor.instance.v1",
+ "schema": "bezgelor.instance.v2",
  "generated_by": "docs/dungeons research pass 2026-10-10 (not wired into code)",
  "slug": "protogames-academy",
  "name": "Protogames Academy",
@@ -52,7 +52,6 @@
  },
  "entrances": [
   {
-   "label": "instance start (Basic Confrontation Zone gather point)",
    "position": [
     -24400.12,
     -974.67,
@@ -61,18 +60,23 @@
    "yaw": 228.3,
    "world_location_id": 48842,
    "source": "guess",
-   "basis": "Objective 4490 anchors at WorldLocation2 48842 r15."
+   "basis": "Objective 4490 anchors at WorldLocation2 48842 r15.; instance start (Basic Confrontation Zone gather point)",
+   "kind": "start",
+   "world_id": 3173
   },
   {
-   "label": "open-world entrance portals (capital-adjacent zones)",
    "position": [
     4171.57,
     -1051.77,
     -4066.24
    ],
    "yaw": 98.0,
-   "source": "derived",
-   "basis": "NF world DB captures: creature 67845 (InstancePortal 170) in Algoroc (nf-worlddb/repo/Alizar/Algoroc.sql line 29989, world 51), Celestion (line 40599), Ellevar (Olyssia/Ellevar.sql line 31020, world 22) and Deradune (line 31890). Position given is the Algoroc one."
+   "source": "guess",
+   "basis": "NF world DB captures: creature 67845 (InstancePortal 170) in Algoroc (nf-worlddb/repo/Alizar/Algoroc.sql line 29989, world 51), Celestion (line 40599), Ellevar (Olyssia/Ellevar.sql line 31020, world 22) and Deradune (line 31890). Position given is the Algoroc one.; open-world entrance portals (capital-adjacent zones)",
+   "kind": "open_world_portal",
+   "world_id": 51,
+   "creature_id": 67845,
+   "instance_portal_id": 170
   }
  ],
  "objectives": [
@@ -1125,7 +1129,6 @@
  "spawns": [
   {
    "id": "pa-invulnotron",
-   "label": "Invulnotron (boss 1)",
    "creature_id": {
     "normal": 67475,
     "veteran": 71082
@@ -1140,11 +1143,10 @@
    "encounter": "invulnotron",
    "role": "boss",
    "source": "guess",
-   "basis": "Objective 4342 anchor (derived)."
+   "basis": "Objective 4342 anchor (derived).; Invulnotron (boss 1)"
   },
   {
    "id": "pa-gromka",
-   "label": "Gromka the Flamewitch (boss 2)",
    "creature_id": {
     "normal": 67594,
     "veteran": 71319
@@ -1159,11 +1161,10 @@
    "encounter": "gromka",
    "role": "boss",
    "source": "guess",
-   "basis": "Objective 4496 anchor (derived)."
+   "basis": "Objective 4496 anchor (derived).; Gromka the Flamewitch (boss 2)"
   },
   {
    "id": "pa-iruki",
-   "label": "Iruki Boldbeard (boss 3)",
    "creature_id": {
     "normal": 67663,
     "veteran": 71538
@@ -1178,11 +1179,10 @@
    "encounter": "iruki",
    "role": "boss",
    "source": "guess",
-   "basis": "Objective 4495 anchor (derived)."
+   "basis": "Objective 4495 anchor (derived).; Iruki Boldbeard (boss 3)"
   },
   {
    "id": "pa-seek-n-slaughter",
-   "label": "Seek-N-Slaughter (boss 4)",
    "creature_id": {
     "normal": 67668,
     "veteran": 71203
@@ -1197,11 +1197,10 @@
    "encounter": "seek_n_slaughter",
    "role": "boss",
    "source": "guess",
-   "basis": "Objective 4497 arena anchor WL50174 r49 (derived); the three Seminar bosses share it, one after another (guess)."
+   "basis": "Objective 4497 arena anchor WL50174 r49 (derived); the three Seminar bosses share it, one after another (guess).; Seek-N-Slaughter (boss 4)"
   },
   {
    "id": "pa-icebox",
-   "label": "Icebox Mk. 2 (boss 5)",
    "creature_id": {
     "normal": 67757,
     "veteran": 71205
@@ -1216,11 +1215,10 @@
    "encounter": "icebox",
    "role": "boss",
    "source": "guess",
-   "basis": "Objective 4498, same arena (derived)."
+   "basis": "Objective 4498, same arena (derived).; Icebox Mk. 2 (boss 5)"
   },
   {
    "id": "pa-super-invulnotron",
-   "label": "Super-Invulnotron (boss 6)",
    "creature_id": {
     "normal": 68096,
     "veteran": 71209
@@ -1235,11 +1233,10 @@
    "encounter": "super_invulnotron",
    "role": "boss",
    "source": "guess",
-   "basis": "Objective 4499, same arena (derived)."
+   "basis": "Objective 4499, same arena (derived).; Super-Invulnotron (boss 6)"
   },
   {
    "id": "pa-wrathbone",
-   "label": "Wrathbone (final boss)",
    "creature_id": {
     "normal": 67944,
     "veteran": 71226
@@ -1254,11 +1251,10 @@
    "encounter": "wrathbone",
    "role": "boss",
    "source": "guess",
-   "basis": "Objective 4346 anchor WL50175 r37 (derived)."
+   "basis": "Objective 4346 anchor WL50175 r37 (derived).; Wrathbone (final boss)"
   },
   {
    "id": "pa-exit",
-   "label": "Exit Protogames Academy",
    "creature_id": {
     "normal": 69790
    },
@@ -1271,7 +1267,7 @@
    "yaw": 136.7,
    "role": "portal",
    "source": "guess",
-   "basis": "Creature2 69790 (InstancePortal 188)."
+   "basis": "Creature2 69790 (InstancePortal 188).; Exit Protogames Academy"
   }
  ],
  "encounters": [
@@ -6338,5 +6334,15 @@
   "https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/",
   "https://wildstaronline-archive.fandom.com/wiki/Category:Protogames_achievements",
   "https://wildstar.fandom.com/wiki/Patch_11/01/2017"
- ]
+ ],
+ "group_size": {
+  "max": 5,
+  "source": "reference",
+  "basis": "WildStar dungeons were five-player content (group finder role check: 1 tank, 1 healer, 3 DPS)."
+ },
+ "lockout": {
+  "period": "none",
+  "source": "reference",
+  "basis": "Dungeons had no lockout: they could be run repeatedly (rewards were gated by medals and daily queue bonuses, not saves)."
+ }
 }

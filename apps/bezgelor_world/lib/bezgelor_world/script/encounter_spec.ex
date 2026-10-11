@@ -4,9 +4,10 @@ defmodule BezgelorWorld.Script.EncounterSpec do
   as data, in the instance JSON next to the research that backs them, run by
   `BezgelorWorld.Script.Encounter`.
 
-  A `script` block sits on a world boss (`world-bosses.json`,
-  `world_bosses[].script`) or on a dungeon/raid encounter
-  (`<instance>.json`, `encounters[].script`). Every block carries a `label`
+  A `script` block sits on an encounter of the instance data
+  (`BezgelorData.Instances`, format `bezgelor.instance.v2`): a world boss's
+  (`world-bosses.json`, `instances[].encounters[0].script`) or a dungeon/raid
+  encounter's (`<instance>.json`, `encounters[].script`). Every block carries a `label`
   (derived / reference / guess) and a `basis`, like the rest of the research.
 
       "script": {
@@ -63,37 +64,30 @@ defmodule BezgelorWorld.Script.EncounterSpec do
 
   # -- loading -------------------------------------------------------------------------
 
-  defp instances_dir, do: Application.app_dir(:bezgelor_data, "priv/data/instances")
-
   @doc """
-  World bosses with a `script` block in `world-bosses.json`, by slug: the boss,
-  where it spawns, its public event, Data Cache and the parsed encounter.
+  World bosses with a `script` block (`world-bosses.json`, the world boss
+  entries of `BezgelorData.Instances`, `encounters[0].script`), by slug: the
+  boss, where it spawns, its public event, Data Cache and the parsed encounter.
   """
   @spec load_world_bosses() :: %{String.t() => map()}
   def load_world_bosses do
-    path = Path.join(instances_dir(), "world-bosses.json")
-
-    with {:ok, body} <- File.read(path),
-         {:ok, %{"world_bosses" => bosses}} <- Jason.decode(body) do
-      for %{"script" => %{} = script} = boss <- bosses, into: %{} do
-        {boss["slug"], world_boss(boss, script)}
-      end
-    else
-      error ->
-        Logger.warning("[Script] world-bosses.json not loaded: #{inspect(error)}")
-        %{}
+    for %{"encounters" => [%{"script" => %{} = script} = encounter | _]} = boss <-
+          BezgelorData.Instances.world_bosses(),
+        into: %{} do
+      {boss["slug"], world_boss(boss, encounter, script)}
     end
   rescue
     error ->
-      Logger.warning("[Script] world-bosses.json script blocks invalid: #{Exception.message(error)}")
+      Logger.warning("[Script] world boss script blocks invalid: #{Exception.message(error)}")
       %{}
   end
 
-  defp world_boss(boss, script) do
+  defp world_boss(boss, encounter, script) do
     lifecycle = Map.get(script, "world_boss", %{})
-    location = boss["boss_location"] || %{}
+    location = encounter["location"] || %{}
     [x, y, z] = location["position"]
     objectives = boss["objectives"] || []
+    creature_id = encounter_creature(encounter)
 
     kill = Enum.find(objectives, &(&1["type"] == 0))
     countdown = Enum.find(objectives, &(&1["type"] == 13 and &1["count"] == 1))
@@ -104,19 +98,19 @@ defmodule BezgelorWorld.Script.EncounterSpec do
         _ -> {24, 48}
       end
 
-    encounter =
+    spec =
       script
       |> Map.fetch!("encounter")
-      |> Map.put_new("creature_id", get_in(boss, ["boss", "creature_id"]))
+      |> Map.put_new("creature_id", creature_id)
       |> Map.put_new("name", boss["name"])
       |> parse_encounter()
 
     %{
       slug: boss["slug"],
       name: boss["name"],
-      world_id: get_in(boss, ["world", "world_id"]),
+      world_id: boss["world_id"],
       public_event_id: get_in(boss, ["public_event", "public_event_id"]),
-      creature_id: get_in(boss, ["boss", "creature_id"]),
+      creature_id: creature_id,
       position: {x / 1, y / 1, z / 1},
       yaw: (lifecycle["yaw"] || 0.0) / 1,
       kill_objective_id: kill && kill["objective_id"],
@@ -125,23 +119,25 @@ defmodule BezgelorWorld.Script.EncounterSpec do
       respawn_hours: {min_h, max_h},
       data_cache: boss["data_cache"] && get_in(boss, ["data_cache", "creature_id"]),
       label: script["label"],
-      encounter: encounter
+      encounter: spec
     }
   end
 
-  @doc "`{source, spec}` for every `encounters[].script.encounter` block in the other instance files."
+  @doc """
+  `{source, spec}` for every `encounters[].script.encounter` block of the
+  instances (not world bosses) in `BezgelorData.Instances`; `source` is
+  `"<file>#<encounter id>"`.
+  """
   @spec load_instance_encounters() :: [{String.t(), map()}]
   def load_instance_encounters do
-    for path <- Path.wildcard(Path.join(instances_dir(), "*.json")),
-        Path.basename(path) != "world-bosses.json",
-        {:ok, body} <- [File.read(path)],
-        # Most files have no script blocks: skip decoding them.
-        :binary.match(body, "\"script\"") != :nomatch,
-        {:ok, %{} = data} <- [Jason.decode(body)],
-        %{"script" => %{"encounter" => %{} = enc}} = encounter <- List.wrap(data["encounters"]),
+    for %{"kind" => kind} = instance <- BezgelorData.Instances.all(),
+        kind != "world_boss",
+        %{"script" => %{"encounter" => %{} = enc}} = encounter <- List.wrap(instance["encounters"]),
         spec = enc |> Map.put_new("creature_id", encounter_creature(encounter)) |> Map.put_new("name", encounter["name"]),
-        is_integer(spec["creature_id"]),
-        do: {"#{Path.basename(path)}##{encounter["id"] || encounter["name"]}", parse_encounter(spec)}
+        is_integer(spec["creature_id"]) do
+      file = BezgelorData.Instances.source_file(instance["slug"]) || "#{instance["slug"]}.json"
+      {"#{file}##{encounter["id"] || encounter["name"]}", parse_encounter(spec)}
+    end
   rescue
     error ->
       Logger.warning("[Script] instance encounter scripts not loaded: #{Exception.message(error)}")

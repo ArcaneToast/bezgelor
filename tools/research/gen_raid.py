@@ -190,10 +190,11 @@ def build(key):
 
 
 if __name__ == '__main__':
-    d = build(sys.argv[1])
-    json.dump(d, open(sys.argv[2], 'w'), indent=1)
+    import instance_v2  # the one instance data format (F4b)
+    d = instance_v2.from_raid(build(sys.argv[1]))
+    instance_v2.write(sys.argv[2], d)
     for e in d['encounters']:
-        print(e['name'], e['spawn'] and e['spawn']['position'], len(e['abilities']), [c.get('est_max_health') for c in e['creatures']][:3])
+        print(e['name'], e.get('location') and e['location']['position'], len(e['abilities']), [c.get('est_max_health') for c in e['creatures']][:3])
     print('minibosses', [(m['key'], len(m['abilities'])) for m in d['minibosses']])
     print('events', [(m['key'], len(m['abilities'])) for m in d['events']])
     print('trash', len(d['trash']), len(d['trash_abilities']))

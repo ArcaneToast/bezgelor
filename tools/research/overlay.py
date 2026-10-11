@@ -110,14 +110,16 @@ O = {
 
 
 def main(slug, path):
+    import instance_v2  # the one instance data format (F4b)
     d = json.load(open(path))
     o = O.get(slug, {})
     if '_raid' in o:
-        d['reference'] = o['_raid']
+        d['reference'] = instance_v2.norm_label(dict(o['_raid']))
     for e in d.get('encounters', []):
-        if e['key'] in o:
-            e['reference'] = o[e['key']]
-    json.dump(d, open(path, 'w'), indent=1)
+        key = e.get('id') or e.get('key')
+        if key in o:
+            e['reference'] = instance_v2.norm_label(json.loads(json.dumps(o[key])))
+    instance_v2.write(path, d)
 
 
 if __name__ == '__main__':

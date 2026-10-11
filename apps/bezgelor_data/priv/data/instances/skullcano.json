@@ -1,5 +1,5 @@
 {
- "schema": "bezgelor.instance.v1",
+ "schema": "bezgelor.instance.v2",
  "generated_by": "docs/dungeons research pass 2026-10-10 (not wired into code)",
  "slug": "skullcano",
  "name": "Skullcano",
@@ -61,7 +61,6 @@
  },
  "entrances": [
   {
-   "label": "instance start (boat landing)",
    "position": [
     632.22,
     -997.55,
@@ -70,18 +69,22 @@
    "yaw": 167.7,
    "world_location_id": 17870,
    "source": "guess",
-   "basis": "WorldLocation2 17870 is the quest location \"Skullcano Island\" (Quest2 7598, 9738) at the south-east shore; the entrance is a hover boat (derived, InstancePortal 28 \"Travel to Skullcano\", creature 32444)."
+   "basis": "WorldLocation2 17870 is the quest location \"Skullcano Island\" (Quest2 7598, 9738) at the south-east shore; the entrance is a hover boat (derived, InstancePortal 28 \"Travel to Skullcano\", creature 32444).; instance start (boat landing)",
+   "kind": "start",
+   "world_id": 1263
   },
   {
-   "label": "open-world entrance boat in Whitevale (world 51)",
    "position": [
     3383.78,
     -949.58,
     -390.75
    ],
    "yaw": -62.0,
-   "source": "derived",
-   "basis": "NF world DB capture nf-worlddb/repo/Alizar/Whitevale.sql line 42258: creature 32444, area 227, rotation -1.0823 rad."
+   "source": "guess",
+   "basis": "NF world DB capture nf-worlddb/repo/Alizar/Whitevale.sql line 42258: creature 32444, area 227, rotation -1.0823 rad.; open-world entrance boat in Whitevale (world 51)",
+   "kind": "open_world_portal",
+   "world_id": 51,
+   "creature_id": 32444
   }
  ],
  "objectives": [
@@ -2949,7 +2952,6 @@
  "spawns": [
   {
    "id": "sk-tugga",
-   "label": "Stew-Shaman Tugga (optional boss)",
    "creature_id": {
     "normal": 24493,
     "veteran": 24898
@@ -2964,11 +2966,10 @@
    "encounter": "tugga",
    "role": "boss",
    "source": "guess",
-   "basis": "Objective 321 anchor (derived)."
+   "basis": "Objective 321 anchor (derived).; Stew-Shaman Tugga (optional boss)"
   },
   {
    "id": "sk-tugga-pot",
-   "label": "Stew Pot",
    "creature_id": {
     "normal": 32751
    },
@@ -2982,11 +2983,10 @@
    "encounter": "tugga",
    "role": "helper",
    "source": "guess",
-   "basis": "Creature2 32751 \"e321 - Tugga - Stew Pot - Invis Unit\"; next to the boss."
+   "basis": "Creature2 32751 \"e321 - Tugga - Stew Pot - Invis Unit\"; next to the boss.; Stew Pot"
   },
   {
    "id": "sk-thunderfoot",
-   "label": "Thunderfoot (boss 1)",
    "creature_id": {
     "normal": 24475,
     "veteran": 24893
@@ -3001,11 +3001,10 @@
    "encounter": "thunderfoot",
    "role": "boss",
    "source": "guess",
-   "basis": "Objective 322 anchor (derived)."
+   "basis": "Objective 322 anchor (derived).; Thunderfoot (boss 1)"
   },
   {
    "id": "sk-kaskalak",
-   "label": "Chief Kaskalak (escort)",
    "creature_id": {
     "normal": 33452
    },
@@ -3017,12 +3016,11 @@
    ],
    "yaw": -0.0,
    "role": "npc",
-   "source": "derived",
-   "basis": "Objectives 362/820 anchored at WorldLocation2 18273; Creature2 33452 \"e328 - Lava Tube - Chief Kaskalak\"."
+   "source": "guess",
+   "basis": "Objectives 362/820 anchored at WorldLocation2 18273; Creature2 33452 \"e328 - Lava Tube - Chief Kaskalak\".; Chief Kaskalak (escort)"
   },
   {
    "id": "sk-laveka",
-   "label": "Laveka the Dark-Hearted (Molten Chasm hazard caster)",
    "creature_id": {
     "normal": 24488,
     "veteran": 34551
@@ -3036,11 +3034,10 @@
    "yaw": 0.0,
    "role": "hazard",
    "source": "guess",
-   "basis": "Creature2 24488 \"e329 - Laveka - Flavor\"; objective 839 (struck by Laveka) is anchored on the chasm (WL18109 r250); height offset is a guess (she attacks from above)."
+   "basis": "Creature2 24488 \"e329 - Laveka - Flavor\"; objective 839 (struck by Laveka) is anchored on the chasm (WL18109 r250); height offset is a guess (she attacks from above).; Laveka the Dark-Hearted (Molten Chasm hazard caster)"
   },
   {
    "id": "sk-octog",
-   "label": "Bosun Octog (boss 2)",
    "creature_id": {
     "normal": 24486,
     "veteran": 24894
@@ -3055,11 +3052,10 @@
    "encounter": "octog",
    "role": "boss",
    "source": "guess",
-   "basis": "Objective 323 anchor (derived)."
+   "basis": "Objective 323 anchor (derived).; Bosun Octog (boss 2)"
   },
   {
    "id": "sk-hauling-platform",
-   "label": "Redmoon Hauling Platform",
    "creature_id": {
     "normal": 25365
    },
@@ -3071,12 +3067,11 @@
    ],
    "yaw": 77.8,
    "role": "object",
-   "source": "derived",
-   "basis": "Objective 372 anchored at WorldLocation2 18879; Creature2 25365 \"e372 - Redmoon Hauling Platform\"."
+   "source": "guess",
+   "basis": "Objective 372 anchored at WorldLocation2 18879; Creature2 25365 \"e372 - Redmoon Hauling Platform\".; Redmoon Hauling Platform"
   },
   {
    "id": "sk-gruhar",
-   "label": "Quartermaster Gruh'ar (optional)",
    "creature_id": {
     "normal": 24490,
     "veteran": 24896
@@ -3091,11 +3086,10 @@
    "encounter": "gruhar",
    "role": "miniboss",
    "source": "guess",
-   "basis": "Objective 440 anchor (derived)."
+   "basis": "Objective 440 anchor (derived).; Quartermaster Gruh'ar (optional)"
   },
   {
    "id": "sk-stash",
-   "label": "Secret Redmoon Stash",
    "creature_id": {
     "normal": 26458
    },
@@ -3108,11 +3102,10 @@
    "yaw": 0.0,
    "role": "object",
    "source": "guess",
-   "basis": "Objective 441 area WorldLocation2 18113 r120 (derived); exact spot unknown."
+   "basis": "Objective 441 area WorldLocation2 18113 r120 (derived); exact spot unknown.; Secret Redmoon Stash"
   },
   {
    "id": "sk-mordechai",
-   "label": "Mordechai Redmoon (final boss)",
    "creature_id": {
     "normal": 24489,
     "veteran": 24895
@@ -3127,11 +3120,10 @@
    "encounter": "mordechai",
    "role": "boss",
    "source": "guess",
-   "basis": "Objective 324 anchor (derived)."
+   "basis": "Objective 324 anchor (derived).; Mordechai Redmoon (final boss)"
   },
   {
    "id": "sk-terraformer",
-   "label": "Skullcano Terraformer",
    "creature_id": {
     "normal": 34647
    },
@@ -3145,11 +3137,10 @@
    "encounter": "mordechai",
    "role": "helper",
    "source": "guess",
-   "basis": "Creature2 34647; \"the central Terraformer\" (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano); offset guessed."
+   "basis": "Creature2 34647; \"the central Terraformer\" (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano); offset guessed.; Skullcano Terraformer"
   },
   {
    "id": "sk-exit",
-   "label": "Leave Skullcano",
    "creature_id": {
     "normal": 40772
    },
@@ -3162,11 +3153,10 @@
    "yaw": 67.7,
    "role": "portal",
    "source": "guess",
-   "basis": "Creature2 40772 (InstancePortal 43)."
+   "basis": "Creature2 40772 (InstancePortal 43).; Leave Skullcano"
   },
   {
    "id": "sk-grim-1-1",
-   "label": "Grim-Grim Blightmask + Curseblade",
    "creature_id": {
     "normal": 24499
    },
@@ -3179,11 +3169,10 @@
    "yaw": 0,
    "pack": "sk-grim-1",
    "source": "guess",
-   "basis": "Pairing (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano); first area is Grim-Grim territory before Tugga (guess). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Pairing (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano); first area is Grim-Grim territory before Tugga (guess). Members are spread evenly on a circle around the pack centre (layout guess).; Grim-Grim Blightmask + Curseblade"
   },
   {
    "id": "sk-grim-1-2",
-   "label": "Grim-Grim Blightmask + Curseblade",
    "creature_id": {
     "normal": 24498
    },
@@ -3196,11 +3185,10 @@
    "yaw": 0,
    "pack": "sk-grim-1",
    "source": "guess",
-   "basis": "Pairing (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano); first area is Grim-Grim territory before Tugga (guess). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Pairing (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano); first area is Grim-Grim territory before Tugga (guess). Members are spread evenly on a circle around the pack centre (layout guess).; Grim-Grim Blightmask + Curseblade"
   },
   {
    "id": "sk-grim-2-1",
-   "label": "Ravenous Razorbeak + Grim-Grim Hexweaver",
    "creature_id": {
     "normal": 25564
    },
@@ -3213,11 +3201,10 @@
    "yaw": 0,
    "pack": "sk-grim-2",
    "source": "guess",
-   "basis": "Pairing (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Pairing (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Ravenous Razorbeak + Grim-Grim Hexweaver"
   },
   {
    "id": "sk-grim-2-2",
-   "label": "Ravenous Razorbeak + Grim-Grim Hexweaver",
    "creature_id": {
     "normal": 24495
    },
@@ -3230,11 +3217,10 @@
    "yaw": 0,
    "pack": "sk-grim-2",
    "source": "guess",
-   "basis": "Pairing (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Pairing (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Ravenous Razorbeak + Grim-Grim Hexweaver"
   },
   {
    "id": "sk-grim-3-1",
-   "label": "Grim-Grim Doomcaller",
    "creature_id": {
     "normal": 24494
    },
@@ -3247,11 +3233,10 @@
    "yaw": 0,
    "pack": "sk-grim-3",
    "source": "guess",
-   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Skullcano. Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Skullcano. Members are spread evenly on a circle around the pack centre (layout guess).; Grim-Grim Doomcaller"
   },
   {
    "id": "sk-jailor-1",
-   "label": "Redmoon Jailor + 3 Redmoon Prisoners",
    "creature_id": {
     "normal": 24510
    },
@@ -3264,11 +3249,10 @@
    "yaw": 0,
    "pack": "sk-jailor",
    "source": "guess",
-   "basis": "Objective 336 frees prisoners by killing Jailors inside WL18127 r160 (derived); Jailor + 3 prisoners (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Objective 336 frees prisoners by killing Jailors inside WL18127 r160 (derived); Jailor + 3 prisoners (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Jailor + 3 Redmoon Prisoners"
   },
   {
    "id": "sk-jailor-2",
-   "label": "Redmoon Jailor + 3 Redmoon Prisoners",
    "creature_id": {
     "normal": 24507
    },
@@ -3281,11 +3265,10 @@
    "yaw": 0,
    "pack": "sk-jailor",
    "source": "guess",
-   "basis": "Objective 336 frees prisoners by killing Jailors inside WL18127 r160 (derived); Jailor + 3 prisoners (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Objective 336 frees prisoners by killing Jailors inside WL18127 r160 (derived); Jailor + 3 prisoners (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Jailor + 3 Redmoon Prisoners"
   },
   {
    "id": "sk-jailor-3",
-   "label": "Redmoon Jailor + 3 Redmoon Prisoners",
    "creature_id": {
     "normal": 24508
    },
@@ -3298,11 +3281,10 @@
    "yaw": 0,
    "pack": "sk-jailor",
    "source": "guess",
-   "basis": "Objective 336 frees prisoners by killing Jailors inside WL18127 r160 (derived); Jailor + 3 prisoners (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Objective 336 frees prisoners by killing Jailors inside WL18127 r160 (derived); Jailor + 3 prisoners (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Jailor + 3 Redmoon Prisoners"
   },
   {
    "id": "sk-jailor-4",
-   "label": "Redmoon Jailor + 3 Redmoon Prisoners",
    "creature_id": {
     "normal": 24509
    },
@@ -3315,11 +3297,10 @@
    "yaw": 0,
    "pack": "sk-jailor",
    "source": "guess",
-   "basis": "Objective 336 frees prisoners by killing Jailors inside WL18127 r160 (derived); Jailor + 3 prisoners (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Objective 336 frees prisoners by killing Jailors inside WL18127 r160 (derived); Jailor + 3 prisoners (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Jailor + 3 Redmoon Prisoners"
   },
   {
    "id": "sk-gold-1-1",
-   "label": "Redmoon Gold Guardian + Gold Hoarder",
    "creature_id": {
     "normal": 24512
    },
@@ -3332,11 +3313,10 @@
    "yaw": 0,
    "pack": "sk-gold-1",
    "source": "guess",
-   "basis": "Golden cavern (objective 333 anchor, derived); composition (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Golden cavern (objective 333 anchor, derived); composition (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Gold Guardian + Gold Hoarder"
   },
   {
    "id": "sk-gold-1-2",
-   "label": "Redmoon Gold Guardian + Gold Hoarder",
    "creature_id": {
     "normal": 24514
    },
@@ -3349,11 +3329,10 @@
    "yaw": 0,
    "pack": "sk-gold-1",
    "source": "guess",
-   "basis": "Golden cavern (objective 333 anchor, derived); composition (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Golden cavern (objective 333 anchor, derived); composition (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Gold Guardian + Gold Hoarder"
   },
   {
    "id": "sk-redmoon-1-1",
-   "label": "Redmoon Cannoneer + 2 Razortails",
    "creature_id": {
     "normal": 24578
    },
@@ -3366,11 +3345,10 @@
    "yaw": 0,
    "pack": "sk-redmoon-1",
    "source": "guess",
-   "basis": "Objective 334 counts 35 Redmoon in WL18120 r160 (derived); composition (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Objective 334 counts 35 Redmoon in WL18120 r160 (derived); composition (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Cannoneer + 2 Razortails"
   },
   {
    "id": "sk-redmoon-1-2",
-   "label": "Redmoon Cannoneer + 2 Razortails",
    "creature_id": {
     "normal": 25561
    },
@@ -3383,11 +3361,10 @@
    "yaw": 0,
    "pack": "sk-redmoon-1",
    "source": "guess",
-   "basis": "Objective 334 counts 35 Redmoon in WL18120 r160 (derived); composition (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Objective 334 counts 35 Redmoon in WL18120 r160 (derived); composition (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Cannoneer + 2 Razortails"
   },
   {
    "id": "sk-redmoon-1-3",
-   "label": "Redmoon Cannoneer + 2 Razortails",
    "creature_id": {
     "normal": 25561
    },
@@ -3400,11 +3377,10 @@
    "yaw": 0,
    "pack": "sk-redmoon-1",
    "source": "guess",
-   "basis": "Objective 334 counts 35 Redmoon in WL18120 r160 (derived); composition (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Objective 334 counts 35 Redmoon in WL18120 r160 (derived); composition (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Cannoneer + 2 Razortails"
   },
   {
    "id": "sk-redmoon-2-1",
-   "label": "Redmoon Wrestler, Crusher, Furyspitter",
    "creature_id": {
     "normal": 37751,
     "veteran": 37752
@@ -3418,11 +3394,10 @@
    "yaw": 0,
    "pack": "sk-redmoon-2",
    "source": "guess",
-   "basis": "See sk-redmoon-1. Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "See sk-redmoon-1. Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Wrestler, Crusher, Furyspitter"
   },
   {
    "id": "sk-redmoon-2-2",
-   "label": "Redmoon Wrestler, Crusher, Furyspitter",
    "creature_id": {
     "normal": 24618
    },
@@ -3435,11 +3410,10 @@
    "yaw": 0,
    "pack": "sk-redmoon-2",
    "source": "guess",
-   "basis": "See sk-redmoon-1. Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "See sk-redmoon-1. Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Wrestler, Crusher, Furyspitter"
   },
   {
    "id": "sk-redmoon-2-3",
-   "label": "Redmoon Wrestler, Crusher, Furyspitter",
    "creature_id": {
     "normal": 24580
    },
@@ -3452,11 +3426,10 @@
    "yaw": 0,
    "pack": "sk-redmoon-2",
    "source": "guess",
-   "basis": "See sk-redmoon-1. Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "See sk-redmoon-1. Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Wrestler, Crusher, Furyspitter"
   },
   {
    "id": "sk-redmoon-3-1",
-   "label": "Redmoon Necromancer + Sniper",
    "creature_id": {
     "normal": 24581
    },
@@ -3469,11 +3442,10 @@
    "yaw": 0,
    "pack": "sk-redmoon-3",
    "source": "guess",
-   "basis": "See sk-redmoon-1. Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "See sk-redmoon-1. Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Necromancer + Sniper"
   },
   {
    "id": "sk-redmoon-3-2",
-   "label": "Redmoon Necromancer + Sniper",
    "creature_id": {
     "normal": 24579
    },
@@ -3486,7 +3458,7 @@
    "yaw": 0,
    "pack": "sk-redmoon-3",
    "source": "guess",
-   "basis": "See sk-redmoon-1. Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "See sk-redmoon-1. Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Necromancer + Sniper"
   }
  ],
  "encounters": [
@@ -7249,5 +7221,15 @@
   "https://wildstar.fandom.com/wiki/Bosun_Octog",
   "https://wildstar.fandom.com/wiki/Mordechai_Redmoon_(Skullcano)",
   "https://wildstar.fandom.com/wiki/List_of_Skullcano_achievements"
- ]
+ ],
+ "group_size": {
+  "max": 5,
+  "source": "reference",
+  "basis": "WildStar dungeons were five-player content (group finder role check: 1 tank, 1 healer, 3 DPS)."
+ },
+ "lockout": {
+  "period": "none",
+  "source": "reference",
+  "basis": "Dungeons had no lockout: they could be run repeatedly (rewards were gated by medals and daily queue bonuses, not saves)."
+ }
 }
