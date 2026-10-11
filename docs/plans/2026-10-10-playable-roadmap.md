@@ -30,9 +30,22 @@ player casting/damage/kill (M3/M4), threshold spells, Kinetic Energy.
 | Action bar edits saved | ClientRequestActionSetChangesHandler | done `4540ffb` (tiers/AMPs not yet) |
 | Teleport / re-entry, taxis (Rapid Transport), recall | Player.TeleportTo etc. | travel agent, in progress |
 | Loot | packets only in NF; no drop tables | not started (needs designed tables) |
-| Auras/buffs, CC (Kick's stun), Kinetic Energy drain | NF partial | not started; KE drain is an aura condition (stance passive: -1200 KE unless under 59092) |
-| Other classes' cast methods (charge, channel, press-hold) | none in NF | not started |
-| Chat, mounts, groups, bank, mail | NF ports exist for some | not started |
+| Auras/buffs, CC (Kick's knockdown), property modifiers, damage over time | NF packets only | done (aura/CC, property modifiers, DoT); interrupt armor and Kinetic Energy drain (an aura condition on the stance passive) not yet |
+| Corpse despawn, respawn re-introduction | designed | done |
+| Effect delayTime (blows land with the animation) | NF ignores it | done |
+| Loot (credits + family junk) | designed (no tables anywhere) | done |
+| Rested experience (#28) | designed | done |
+| Say/Yell/Emote/Zone chat, emotes | NF GlobalChatManager, ClientEmoteHandler | done |
+| GM commands (level, xp, item, credits, teleport, creature attack) | NF command categories | done |
+| Headless end-to-end client (real protocol + oracle) | — | done; covers login, combat, death, quests, inventory, teleport, GM commands |
+| Hot paths: PacketRegistry, sessions, single encrypted send path | review items | done |
+| Other classes' cast methods and resources | none in NF | agent in progress |
+| Paths | NF PathManager (partial) | agent in progress |
+| Quests: more objective types, communicator | NF partial | agent in progress |
+| Flight-path taxis | none in NF (client RE) | agent in progress |
+| Groups (#34), quest sharing (#36) | NF (partly in internal servers) | agent in progress |
+| Mounts, bank, mail, guilds, crafting, housing | NF ports exist for some | not started |
+| Creature attack animations (#62) | needs client evidence | open issue |
 
 ## Key protocol facts gathered
 
