@@ -7,6 +7,8 @@ defmodule BezgelorProtocol.ClientOracle.SpellPacketsTest do
   alias BezgelorProtocol.ClientOracle
 
   alias BezgelorProtocol.Packets.World.{
+    ServerCombatLog,
+    ServerSpellAbilityCharges,
     ServerSpellCastResult,
     ServerSpellCooldownStart,
     ServerSpellFinish,
@@ -119,5 +121,61 @@ defmodule BezgelorProtocol.ClientOracle.SpellPacketsTest do
     # A truncated update (no CurrentThreshold byte) is rejected.
     assert {:error, _} =
              ClientOracle.accepts?(:server_spell_threshold_update, <<0x4E, 0x7D, 0x00>>)
+  end
+
+  # -- other classes: channels, multiphase, charges, heals (2026-10-10) --------
+
+  test "ServerSpellGo for a multiphase phase (Phase byte) and a channel pulse" do
+    for phase <- [0, 3, -1] do
+      packet = %ServerSpellGo{
+        server_unique_id: 42,
+        primary_destination: @pos,
+        initial_positions: @initial,
+        phase: phase
+      }
+
+      bin = ClientOracle.encode(ServerSpellGo, packet)
+      assert :ok = ClientOracle.accepts?(:server_spell_go, bin)
+      # Cut short (no Phase byte) it's rejected.
+      assert {:error, _} =
+               ClientOracle.accepts?(:server_spell_go, binary_part(bin, 0, byte_size(bin) - 1))
+    end
+  end
+
+  test "ServerSpellAbilityCharges" do
+    bin =
+      ClientOracle.encode(ServerSpellAbilityCharges, %ServerSpellAbilityCharges{
+        spell_id: 28756,
+        ability_charge_count: 1
+      })
+
+    assert :ok = ClientOracle.accepts?(:server_spell_ability_charges, bin)
+    assert {:error, _} =
+             ClientOracle.accepts?(:server_spell_ability_charges, binary_part(bin, 0, 4))
+  end
+
+  @cast_data %{caster_id: @caster, target_id: @caster, spell4_id: 32820, combat_result: 2}
+
+  test "ServerCombatLog heal and absorption entries" do
+    for entry <- [
+          {:heal, %{amount: 180, overheal: 20, effect_type: 10, cast_data: @cast_data}},
+          {:absorption, %{amount: 640, cast_data: @cast_data}}
+        ] do
+      bin = ClientOracle.encode(ServerCombatLog, %ServerCombatLog{entry: entry})
+      assert :ok = ClientOracle.accepts?(:server_combat_log, bin)
+
+      assert {:error, _} =
+               ClientOracle.accepts?(:server_combat_log, binary_part(bin, 0, byte_size(bin) - 2))
+    end
+  end
+
+  test "ServerEntityCommand SetPosition for a player's own unit (ForcedMove, not server controlled)" do
+    bin =
+      BezgelorProtocol.CreatureMovement.encode_unit_command(@caster, [
+        %{type: :set_position, position: @pos, blend: true}
+      ])
+
+    assert :ok = ClientOracle.accepts?(:server_entity_command, bin)
+    assert {:error, _} = ClientOracle.accepts?(:server_entity_command, binary_part(bin, 0, 8))
   end
 end

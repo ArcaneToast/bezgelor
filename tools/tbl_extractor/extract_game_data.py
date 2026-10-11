@@ -198,6 +198,32 @@ TABLE_CONFIG = {
             for r in records],
         'compact': True
     },
+    # Spell casting costs and flags kept apart from spells.json (Spell.Caster,
+    # Spell.Vital): innate vital costs (innateCostType/innateCost, with
+    # innateCostEMMId for spells that spend all of a vital, e.g. Mind Burst),
+    # and propertyFlags (bit 0x40: interrupted by movement). Only rows with a
+    # cost or the movement flag; zero fields omitted.
+    'Spell4Casting': {
+        'source': 'Spell4.tbl',
+        'output': 'Spell4Casting.json',
+        'key': 'spell4casting',
+        'transform': lambda records: [
+            sparse(select_fields(r, ['ID', 'innateCostType0', 'innateCostType1', 'innateCost0',
+                                     'innateCost1', 'innateCostEMMId0', 'innateCostEMMId1',
+                                     'propertyFlags']))
+            for r in records
+            if r.get('innateCostType0') or r.get('innateCostType1')
+            or (r.get('propertyFlags', 0) & 0x40)],
+        'compact': True
+    },
+    # Multiphase spells (castMethod 8): each phase's delay after the previous
+    # one and its flags; Spell4Effects.phaseFlags select the phases an effect runs in.
+    'SpellPhase.tbl': {
+        'output': 'SpellPhase.json',
+        'key': 'spellphase',
+        'transform': lambda records: records,
+        'compact': True
+    },
     'ItemStat.tbl': {
         'output': 'ItemStat.json',
         'key': 'itemstat',

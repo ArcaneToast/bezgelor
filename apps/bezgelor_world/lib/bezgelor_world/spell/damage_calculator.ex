@@ -31,6 +31,7 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
   @distributed_damage 0x21
   @heal_shields 0x76
   @damage_shields 0x8A
+  @absorption 0x1D
 
   # SpellEffectParameterType
   @brutality 1
@@ -140,6 +141,41 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
     end
   end
 
+  # DamageType Heal (NexusForever DamageType.Heal = 4).
+  @heal_damage_type 4
+
+  @doc """
+  What a Heal (or Absorption) effect restores, from NexusForever's damage
+  formula (CalculateBaseDamage covers Heal; the Spell4Effects rows use the same
+  multiplier and base columns, dataBits00 / dataBits01, and parameters such as
+  SupportPower): base -> variance (95-102%) -> crit (the healer's crit chance
+  and severity). Nothing mitigates a heal: no deflect, armor, glance or shield.
+  NexusForever has no heal handler; WildStar heals could crit.
+
+  Returns a description like `calculate/4`'s, with damage type Heal and the
+  amount in `adjusted_damage`. Absorption effects pass `crit: false`.
+  """
+  @spec heal(unit(), unit(), map(), keyword()) :: description()
+  def heal(caster, target, effect, opts \\ []) do
+    random = Keyword.get(opts, :random, &next/2)
+    base = base_damage(caster, target, effect)
+    amount = trunc(base * (random.(95, 103) / 100))
+
+    {amount, result} =
+      if Keyword.get(opts, :crit, true), do: crit(caster, amount, random), else: {amount, @hit}
+
+    %{
+      damage_type: @heal_damage_type,
+      combat_result: result,
+      raw_damage: base,
+      raw_scaled_damage: base,
+      adjusted_damage: amount,
+      shield_absorb_amount: 0,
+      absorbed_amount: 0,
+      glance_amount: 0
+    }
+  end
+
   @doc "Base damage before variance and mitigation (NexusForever CalculateBaseDamage)."
   @spec base_damage(unit(), unit(), map()) :: non_neg_integer()
   def base_damage(attacker, victim, effect) do
@@ -158,7 +194,8 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
                @distance_dependent_damage,
                @distributed_damage,
                @heal_shields,
-               @damage_shields
+               @damage_shields,
+               @absorption
              ] ->
           {bits_to_float(field(effect, :dataBits00)), field(effect, :dataBits01)}
 

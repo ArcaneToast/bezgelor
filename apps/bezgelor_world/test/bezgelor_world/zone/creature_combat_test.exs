@@ -363,6 +363,10 @@ defmodule BezgelorWorld.Zone.CreatureCombatTest do
     :ok = Instance.update_creature(zone, guid, &put_in(&1.entity.health, 100_000))
     CreatureViewers.add(guid, conn)
 
+    # Spell4 20 costs 10 Kinetic Cells (innateCost, checked since the other
+    # classes' work): a Warrior's Kinetic Energy.
+    Instance.change_vital(zone, @player, 6, 100)
+
     Instance.cast_spell(zone, @player, %{spell4_id: 20, target_id: guid, client_cast_id: 1})
     await(:server_spell_go)
 

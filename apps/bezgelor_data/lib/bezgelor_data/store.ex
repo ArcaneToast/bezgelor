@@ -156,6 +156,9 @@ defmodule BezgelorData.Store do
     :spell4_telegraphs,
     :telegraph_damage,
     :spell4_thresholds,
+    # Spell innate costs / flags (Spell4Casting.json) and multiphase phases (SpellPhase)
+    :spell4_casting,
+    :spell_phases,
     # Damage formulas, unit property defaults, factions, model hit radii
     :game_formulas,
     :unit_properties,
@@ -237,7 +240,9 @@ defmodule BezgelorData.Store do
     :factions_by_parent,
     :faction_relationships_by_faction,
     # Spell4Thresholds rows by spell4IdParent
-    :spell4_thresholds_by_parent
+    :spell4_thresholds_by_parent,
+    # SpellPhase rows by spell4IdOwner
+    :spell_phases_by_owner
   ]
 
   # Client API
@@ -1875,6 +1880,27 @@ defmodule BezgelorData.Store do
     |> Enum.sort_by(&Map.get(&1, :orderIndex, 0))
   end
 
+  @doc """
+  A Spell4's innate costs and flags (`innateCostType0/1`, `innateCost0/1`,
+  `innateCostEMMId0/1`, `propertyFlags`; zero fields absent), or `%{}`.
+  """
+  @spec get_spell4_casting(non_neg_integer()) :: map()
+  def get_spell4_casting(spell4_id) do
+    case get(:spell4_casting, spell4_id) do
+      {:ok, row} -> row
+      :error -> %{}
+    end
+  end
+
+  @doc "SpellPhase rows (phaseDelay, phaseFlags) of a multiphase Spell4, by orderIndex."
+  @spec get_spell_phases(non_neg_integer()) :: [map()]
+  def get_spell_phases(spell4_id) do
+    :spell_phases_by_owner
+    |> lookup_index(spell4_id)
+    |> then(&fetch_by_ids(:spell_phases, &1))
+    |> Enum.sort_by(&Map.get(&1, :orderIndex, 0))
+  end
+
   @doc "Faction2 entry by id."
   @spec get_faction2(non_neg_integer()) :: {:ok, map()} | :error
   def get_faction2(id), do: get(:factions2, id)
@@ -2452,6 +2478,8 @@ defmodule BezgelorData.Store do
       fn -> load_client_table(:spell4_telegraphs, "Spell4Telegraph.json", "spell4telegraph") end,
       fn -> load_client_table(:telegraph_damage, "TelegraphDamage.json", "telegraphdamage") end,
       fn -> load_client_table(:spell4_thresholds, "Spell4Thresholds.json", "spell4thresholds") end,
+      fn -> load_client_table(:spell4_casting, "Spell4Casting.json", "spell4casting") end,
+      fn -> load_client_table(:spell_phases, "SpellPhase.json", "spellphase") end,
       fn -> load_client_table(:game_formulas, "GameFormula.json", "gameformula") end,
       fn -> load_client_table(:unit_properties, "UnitProperty2.json", "unitproperty2") end,
       fn -> load_client_table(:factions2, "Faction2.json", "faction2") end,
@@ -3686,7 +3714,8 @@ defmodule BezgelorData.Store do
       fn -> build_index(:spell4_telegraphs, :telegraphs_by_spell, :spell4Id) end,
       fn -> build_index(:factions2, :factions_by_parent, :faction2IdParent) end,
       fn -> build_index(:faction_relationships, :faction_relationships_by_faction, :factionId0) end,
-      fn -> build_index(:spell4_thresholds, :spell4_thresholds_by_parent, :spell4IdParent) end
+      fn -> build_index(:spell4_thresholds, :spell4_thresholds_by_parent, :spell4IdParent) end,
+      fn -> build_index(:spell_phases, :spell_phases_by_owner, :spell4IdOwner) end
     ]
 
     Enum.each(index_builders, fn builder -> builder.() end)

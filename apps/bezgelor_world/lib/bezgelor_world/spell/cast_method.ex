@@ -1,0 +1,138 @@
+defmodule BezgelorWorld.Spell.CastMethod do
+  @moduledoc """
+  Spell4Base castMethod and when a cast's effects run.
+
+  The values are the client's `Spell.CodeEnumCastMethod`, registered in order
+  by WildStar64.exe 0x1405e8230: Normal 0, Channeled 1, PressHold 2,
+  ChanneledField 3, (UNUSED04) 4, ClientSideInteraction 5, RapidTap 6,
+  ChargeRelease 7, Multiphase 8, Transactional 9, Aura 10. The tables agree:
+  Relentless Strikes and Psychic Frenzy (RapidTap, "instant multi-tap"),
+  Charged Shot (ChargeRelease), Quick Draw and Pulse Blast (Multiphase, phases
+  in SpellPhase), Electrocute (Channeled).
+
+  A cast's schedule (`schedule/2`) lists its executions (each sends a
+  ServerSpellGo and runs the effects):
+
+    * Normal and the others: one, after the cast time (and the earliest
+      effect delay), as before.
+    * Channeled / ChanneledField: one per pulse, at channelInitialDelay +
+      k * channelPulseTime, for (channelMaxTime - channelInitialDelay +
+      channelPulseTime) / channelPulseTime pulses: the client's own count (it
+      waits for that many ServerSpellGo before showing the cooldown,
+      0x14053d1f0 / 0x14053e5a0). Electrocute: 6 pulses, 500 ms apart.
+    * Multiphase: one per SpellPhase row, each phaseDelay after the previous
+      (Quick Draw 0, 366, 566, 766, 1000 ms, which sums to its cast time), with
+      the phase index in ServerSpellGo; an effect runs in the phases its
+      phaseFlags bits select (0xFFFFFFFF: every phase, so Shred's single
+      damage row hits three times, as its tooltip says).
+
+  Channels and multiphase casts end with ServerSpellFinish (the client's
+  0x14053e1b0 finishes the cast and shows a channel's cooldown).
+  """
+
+  alias BezgelorData.Store
+
+  @normal 0
+  @channeled 1
+  @press_hold 2
+  @channeled_field 3
+  @rapid_tap 6
+  @charge_release 7
+  @multiphase 8
+
+  # Spell4 propertyFlags bit read by the client's Spell:IsMovingInterrupted
+  # (0x1405ee7b0: flags & 0x40). Electrocute and Particle Ejector have it;
+  # Runic Healing ("while stationary, healing increased") doesn't.
+  @moving_interrupted 0x40
+
+  def normal, do: @normal
+  def channeled, do: @channeled
+  def press_hold, do: @press_hold
+  def rapid_tap, do: @rapid_tap
+  def charge_release, do: @charge_release
+  def multiphase, do: @multiphase
+
+  @doc "The spell's castMethod (Spell4Base), 0 when unknown."
+  @spec of(map()) :: non_neg_integer()
+  def of(%{base_spell_id: base}) when is_integer(base) do
+    case Store.get_spell4_base(base) do
+      {:ok, entry} -> Map.get(entry, :castMethod, 0) || 0
+      :error -> 0
+    end
+  end
+
+  def of(_spell4), do: @normal
+
+  @doc "Is the cast interrupted when the caster moves (propertyFlags 0x40)?"
+  @spec moving_interrupted?(map()) :: boolean()
+  def moving_interrupted?(%{id: id}) do
+    flags = Map.get(Store.get_spell4_casting(id), :propertyFlags, 0)
+    Bitwise.band(flags, @moving_interrupted) != 0
+  end
+
+  @typedoc """
+  `kind` :single, :channel or :multiphase; `steps` the executions in order:
+  `at` ms after the cast started, `phase` the ServerSpellGo phase (-1 when
+  not multiphase).
+  """
+  @type schedule :: %{kind: :single | :channel | :multiphase, steps: [%{at: integer(), phase: integer()}]}
+
+  @doc """
+  When `spell4`'s executions happen. `single_delay` is the delay of a single
+  execution (cast time plus effect delay).
+  """
+  @spec schedule(map(), non_neg_integer()) :: schedule()
+  def schedule(spell4, single_delay) do
+    method = of(spell4)
+    phases = if method == @multiphase, do: Store.get_spell_phases(spell4.id), else: []
+
+    cond do
+      method in [@channeled, @channeled_field] and pulse_count(spell4) > 0 ->
+        initial = Map.get(spell4, :channel_initial_delay, 0) || 0
+        pulse = spell4.channel_pulse_time
+
+        %{
+          kind: :channel,
+          steps: for(k <- 0..(pulse_count(spell4) - 1), do: %{at: initial + k * pulse, phase: -1})
+        }
+
+      phases != [] ->
+        {steps, _} =
+          Enum.map_reduce(phases, 0, fn row, at ->
+            at = at + (Map.get(row, :phaseDelay, 0) || 0)
+            {%{at: at, phase: Map.get(row, :orderIndex, 0) || 0}, at}
+          end)
+
+        %{kind: :multiphase, steps: steps}
+
+      true ->
+        %{kind: :single, steps: [%{at: single_delay, phase: -1}]}
+    end
+  end
+
+  # The client's pulse count (0x14053d1f0): (max - initial + pulse) / pulse.
+  defp pulse_count(spell4) do
+    max = Map.get(spell4, :channel_max_time, 0) || 0
+    pulse = Map.get(spell4, :channel_pulse_time, 0) || 0
+    initial = Map.get(spell4, :channel_initial_delay, 0) || 0
+
+    if max > 0 and pulse > 0, do: div(max - initial + pulse, pulse), else: 0
+  end
+
+  @all_phases 0xFFFF_FFFF
+
+  @doc """
+  Does an effect run in `phase`? Every effect runs in a non-multiphase
+  execution (phase -1); in a multiphase one, those whose phaseFlags have bit
+  `phase` (0xFFFFFFFF: all).
+  """
+  @spec in_phase?(map(), integer()) :: boolean()
+  def in_phase?(_effect, phase) when phase < 0, do: true
+
+  def in_phase?(effect, phase) do
+    case Map.get(effect, :phaseFlags, 0) do
+      @all_phases -> true
+      flags -> Bitwise.band(flags, Bitwise.bsl(1, phase)) != 0
+    end
+  end
+end

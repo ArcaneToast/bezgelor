@@ -26,6 +26,11 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       NexusForever doesn't handle it. Units have no auras yet, so it's never
       Equal and always NotEqual: Relentless Strikes' Kinetic Energy grant is
       gated on "not under 42908".
+    * 28 InCombat - the unit is in combat (Equal) or not (NotEqual), from its
+      `:in_combat?` (the zone sets it for players: on a creature's threat
+      list). NexusForever has the type but no handler. It gates resource
+      builders: Flak Cannon's and Pulse Blast's Volatility (903), Mind Over
+      Body's Psi Point (5060), so they build only in combat as in WildStar.
     * 179 - the unit's Creature2Difficulty id compared with `objectId`
       (NexusForever "Unknown179"). Prerequisites of this type test exactly the
       ids 1-12 of Creature2Difficulty, and they gate creature auto-attack damage
@@ -44,6 +49,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_quest_state 6
   @type_other_prerequisite 11
   @type_under_spell 15
+  @type_in_combat 28
   @type_vital 73
   @type_spell_base_id 214
   @type_action_set_spell_base 221
@@ -96,6 +102,16 @@ defmodule BezgelorWorld.Spell.Prerequisite do
 
   defp condition_met?({@type_under_spell, comparison, _object_id, spell4_id}, unit),
     do: compare_membership(comparison, spell4_id, Map.get(unit, :auras, []))
+
+  defp condition_met?({@type_in_combat, comparison, _object_id, _value}, unit) do
+    in_combat? = Map.get(unit, :in_combat?, false)
+
+    case comparison do
+      @equal -> in_combat?
+      @not_equal -> not in_combat?
+      _ -> false
+    end
+  end
 
   defp condition_met?({@type_creature_difficulty, comparison, difficulty, _value}, unit) do
     case Map.get(unit, :creature_difficulty) do

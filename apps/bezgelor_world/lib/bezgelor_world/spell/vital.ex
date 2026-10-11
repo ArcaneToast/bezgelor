@@ -1,50 +1,102 @@
 defmodule BezgelorWorld.Spell.Vital do
   @moduledoc """
-  Class resources as spell vitals: a Warrior's Kinetic Energy, an Engineer's
-  Volatile Energy and so on. NexusForever has no vitals ("Uncomment when Vitals
-  are added"), so this is beyond the port, from the client's tables:
+  Class resources as spell vitals: a Warrior's Kinetic Energy, an Esper's Psi
+  Points, an Engineer's Volatility, a Medic's Actuators, a Stalker's Suit Power,
+  a Spellslinger's Spell Power, and Focus. NexusForever has no vitals
+  ("Uncomment when Vitals are added"), so this is beyond the port, from the
+  client's tables:
 
     * Spell effects of type VitalModifier change a vital: `dataBits00` is the
       Vital, `dataBits01` the amount as a signed 32-bit value (Relentless
       Strikes builds 180 Kinetic Energy; drain ticks are negative).
-    * Each class resource Vital is a float Stat the client shows, capped by a
-      ResourceMax property (Warrior: property 10 = 1000).
-    * Spells and prerequisites test them (Rampage: Kinetic Energy >= 250).
+    * Each class resource is one of the unit's Resource slots 0..7 (the
+      client's `unit:GetResource(n)`; slot 7 is Dash). Slot n is Stat 2 + n
+      (Dash: Stat 9), capped by property ResourceMax_n (9 + n; Dash: 38).
+    * Vitals Resource0..6 (5..11) name a slot directly. The class-specific
+      Vitals (Kinetic Cell 4, Suit Power 12, Actuator 13 and 18, Spell Surge 19,
+      Volatility 26) name the slot whose Class.vitalEnumResource0n is that
+      Vital: a Medic's Actuator (18) is slot 1, the same as Resource1 (6), so
+      Gamma Rays' cost (18) and "Add 1 Power Core" (+1 to 6) meet. The
+      ClassResources UI addon reads Esper, Engineer and Medic from slot 1,
+      Stalker from 3 and Spellslinger from 4, which these tables agree with.
+    * Focus (15) is Stat Focus (1), capped by property BaseFocusPool (5): the
+      client's `GetMaxFocus` reads that property's value (unit property array
+      at +0x5c0, 8 bytes each: 5 * 8 + 4 = +0x5ec, WildStar64.exe 0x14064a810).
+    * Spells and prerequisites test them (Rampage: Kinetic Energy >= 250;
+      Spell4 casterInnateRequirement) and spend them (Spell4 innateCostType /
+      innateCost, see `costs/1`).
 
-  Vitals are kept per player as `%{vital => value}`; absent means 0.
+  Vitals are kept per player as `%{vital => value}` under their canonical id
+  (Resource0..6 = 5..11, Dash 16, Focus 15); absent means 0.
   """
 
-  # NexusForever Vital -> {Stat, Property capping it}: Resource0..Resource6.
-  @resources %{
-    5 => {2, 9},
-    6 => {3, 10},
-    7 => {4, 11},
-    8 => {5, 12},
-    9 => {6, 13},
-    10 => {7, 14},
-    11 => {8, 15}
-  }
+  alias BezgelorData.Store
 
-  @doc "Vital Resource1: Kinetic Energy, Psi Points, Volatile Energy, Medic Cores."
+  @focus 15
+  @dash 16
+
+  # Stat Focus and property BaseFocusPool.
+  @stat_focus 1
+  @property_focus_pool 5
+
+  # Property ResourceMax for Dash (NexusForever "Base Dash Energy", 38).
+  @property_dash_max 38
+
+  @doc "Vital Resource1: Kinetic Energy, Psi Points, Volatility, Actuators."
   def resource1, do: 6
 
-  @doc "The Stat and ResourceMax property of a class resource Vital."
-  @spec resource(non_neg_integer()) :: {:ok, non_neg_integer(), non_neg_integer()} | :error
-  def resource(vital) do
-    case Map.fetch(@resources, vital) do
-      {:ok, {stat, max_property}} -> {:ok, stat, max_property}
+  @doc "Vital Focus."
+  def focus, do: @focus
+
+  @doc """
+  The canonical vital for `vital` as seen by a unit of `class_id`: Resource0..6
+  (5..11), Dash (16), Focus (15), or `:error` for vitals that aren't resources
+  (health, shields, ...) or that the class doesn't have.
+  """
+  @spec canonical(non_neg_integer(), non_neg_integer() | nil) :: {:ok, non_neg_integer()} | :error
+  def canonical(vital, _class_id) when vital in 5..11 or vital in [@focus, @dash], do: {:ok, vital}
+
+  def canonical(vital, class_id) when is_integer(class_id) do
+    with {:ok, class} <- Store.get_class(class_id),
+         slot when is_integer(slot) <-
+           Enum.find(1..6, fn n -> Map.get(class, :"vitalEnumResource0#{n}") == vital end) do
+      {:ok, 5 + slot}
+    else
+      _ -> :error
+    end
+  end
+
+  def canonical(_vital, _class_id), do: :error
+
+  @doc """
+  The Stat and the property capping a vital (canonical or class-specific, see
+  `canonical/2`): `{:ok, vital, stat, max_property}` or `:error`.
+  """
+  @spec resource(non_neg_integer(), non_neg_integer() | nil) ::
+          {:ok, non_neg_integer(), non_neg_integer(), non_neg_integer()} | :error
+  def resource(vital, class_id \\ nil) do
+    case canonical(vital, class_id) do
+      {:ok, @focus} -> {:ok, @focus, @stat_focus, @property_focus_pool}
+      {:ok, @dash} -> {:ok, @dash, 9, @property_dash_max}
+      {:ok, v} -> {:ok, v, 2 + v - 5, 9 + v - 5}
       :error -> :error
     end
   end
 
-  # NexusForever CastResult CasterVitalCostResource0..6 (0x32..0x38); other
-  # vitals report the generic CasterVitalCost.
+  # NexusForever CastResult CasterVitalCostResource0..6 (0x32..0x38), Focus
+  # (0xA7), Resource7 / Dash (0xB1); other vitals report the generic CasterVitalCost.
   @cast_result_vital_cost 0xAF
 
-  @doc "The CastResult for a caster lacking `vital`."
-  @spec cast_result(non_neg_integer()) :: non_neg_integer()
-  def cast_result(vital) when vital in 5..11, do: 0x32 + vital - 5
-  def cast_result(_vital), do: @cast_result_vital_cost
+  @doc "The CastResult for a caster (of `class_id`) lacking `vital`."
+  @spec cast_result(non_neg_integer(), non_neg_integer() | nil) :: non_neg_integer()
+  def cast_result(vital, class_id \\ nil) do
+    case canonical(vital, class_id) do
+      {:ok, @focus} -> 0xA7
+      {:ok, @dash} -> 0xB1
+      {:ok, v} -> 0x32 + v - 5
+      :error -> @cast_result_vital_cost
+    end
+  end
 
   # casterInnateRequirementEval: 2 is "at least" (Rampage needs Kinetic Energy
   # 2/250, and its prerequisite 19411 says the same with GreaterThanOrEqual,
@@ -67,28 +119,151 @@ defmodule BezgelorWorld.Spell.Vital do
     end)
   end
 
-  @doc "A unit's value of `vital` (0 if it has none)."
-  @spec value(map(), non_neg_integer()) :: float()
-  def value(unit, vital), do: unit |> Map.get(:vitals, %{}) |> Map.get(vital, 0.0)
+  @doc """
+  A spell's innate costs (Spell4 innateCostType0/1, innateCost0/1,
+  innateCostEMMId0/1) as `[%{vital, amount, emm}]`. `emm` > 0 marks a cost that
+  also spends up to `emm` more of the vital when the caster has it (Mind Burst
+  costs 1 Psi Point and spends up to 4 more: its effects are picked by how many
+  extra it spent, see `emm_spent/3`).
+  """
+  @spec costs(map() | non_neg_integer()) :: [map()]
+  def costs(%{id: id}), do: costs(id)
+
+  def costs(spell4_id) when is_integer(spell4_id) do
+    row = Store.get_spell4_casting(spell4_id)
+
+    for i <- 0..1,
+        vital = Map.get(row, :"innateCostType#{i}", 0),
+        vital > 0,
+        do: %{
+          vital: vital,
+          amount: Map.get(row, :"innateCost#{i}", 0),
+          emm: Map.get(row, :"innateCostEMMId#{i}", 0)
+        }
+  end
+
+  @doc "Can `unit` pay `costs`? `:ok` or `{:error, vital}`."
+  @spec check_costs(map(), [map()]) :: :ok | {:error, non_neg_integer()}
+  def check_costs(unit, costs) do
+    Enum.find_value(costs, :ok, fn %{vital: vital, amount: amount} ->
+      if value(unit, vital) < amount, do: {:error, vital}
+    end)
+  end
 
   @doc """
-  Change `vital` by `delta`, clamped to 0..its ResourceMax property. Returns
-  `{:changed, vitals, stat, value}` or `:unchanged` (no change, or not a class
-  resource).
+  What paying `costs` takes from `unit`: `{[{vital, amount}], emm_extra}` where
+  `emm_extra` is the extra spent by an EMM cost (0 without one), or `nil` when
+  the spell has no EMM cost (its effects aren't filtered by emmValue).
   """
-  @spec modify(map(), map(), non_neg_integer(), number()) ::
+  @spec spend(map(), [map()]) :: {[{non_neg_integer(), number()}], non_neg_integer() | nil}
+  def spend(unit, costs) do
+    Enum.map_reduce(costs, nil, fn
+      %{vital: vital, amount: amount, emm: emm}, extra when emm > 0 ->
+        spare = trunc(value(unit, vital) - amount)
+        more = spare |> max(0) |> min(emm)
+        {{vital, amount + more}, (extra || 0) + more}
+
+      %{vital: vital, amount: amount}, extra ->
+        {{vital, amount}, extra}
+    end)
+  end
+
+  @doc """
+  Does an effect apply for an EMM spend of `extra`? Spell4Effects emmComparison
+  0 is "exactly emmValue" (Mind Burst's five damage rows for 1..5 Psi Points)
+  and 1 "at least emmValue". Spells without an EMM cost (`nil`) apply every
+  effect: their emm fields aren't meaningful (Crush's proxy has emmValue 4).
+  """
+  @spec emm_applies?(map(), non_neg_integer() | nil) :: boolean()
+  def emm_applies?(_effect, nil), do: true
+
+  def emm_applies?(effect, extra) do
+    target = Map.get(effect, :emmValue, 0)
+
+    case Map.get(effect, :emmComparison, 0) do
+      1 -> extra >= target
+      _ -> extra == target
+    end
+  end
+
+  @doc "A unit's value of `vital` (0 if it has none)."
+  @spec value(map(), non_neg_integer()) :: float()
+  def value(unit, vital) do
+    vitals = Map.get(unit, :vitals, %{})
+
+    case canonical(vital, Map.get(unit, :class)) do
+      {:ok, v} -> Map.get(vitals, v, 0.0)
+      :error -> Map.get(vitals, vital, 0.0)
+    end
+  end
+
+  @doc """
+  Change `vital` by `delta`, clamped to 0..its max property. Returns
+  `{:changed, vitals, stat, value}` or `:unchanged` (no change, or not a
+  resource of the class).
+  """
+  @spec modify(map(), map(), non_neg_integer(), number(), non_neg_integer() | nil) ::
           {:changed, map(), non_neg_integer(), float()} | :unchanged
-  def modify(vitals, properties, vital, delta) do
-    with {:ok, stat, max_property} <- resource(vital) do
+  def modify(vitals, properties, vital, delta, class_id \\ nil) do
+    with {:ok, v, stat, max_property} <- resource(vital, class_id) do
       max = Map.get(properties, max_property, 0.0) / 1
-      old = Map.get(vitals, vital, 0.0)
+      old = Map.get(vitals, v, 0.0)
       new = (old + delta) |> max(0.0) |> min(max)
 
       if new == old,
         do: :unchanged,
-        else: {:changed, Map.put(vitals, vital, new), stat, new}
+        else: {:changed, Map.put(vitals, v, new), stat, new}
     else
       :error -> :unchanged
+    end
+  end
+
+  # Resources that start full and refill over time, with the property giving
+  # the share of the maximum regained per second: Focus (BaseFocusRecovery In /
+  # Out of Combat, 107 / 108), Suit Power (Resource3, ResourceRegenMultiplier_3,
+  # 19: NexusForever's "Stalker - Base Suit Power Regeneration Rate" 0.035) and
+  # Spell Power (Resource4, ResourceRegenMultiplier_4, 20). Kinetic Energy's
+  # NexusForever "regen" seed (17 = 1.0) isn't used: Kinetic Energy only drains.
+  @regenerating [{@focus, {107, 108}}, {8, {19, 19}}, {9, {20, 20}}]
+
+  @doc """
+  Starting vitals for a player: regenerating resources (Focus, Suit Power,
+  Spell Power) full, the rest 0. Returns `%{vital => value}` with only the
+  resources the player has (a positive maximum).
+  """
+  @spec initial(map()) :: %{non_neg_integer() => float()}
+  def initial(properties) do
+    for {vital, _} <- @regenerating,
+        {:ok, _v, _stat, max_property} = resource(vital),
+        max = Map.get(properties, max_property, 0.0),
+        max > 0,
+        into: %{},
+        do: {vital, max / 1}
+  end
+
+  @doc """
+  Regenerate over `ms` milliseconds: `[{vital, delta}]` for the regenerating
+  resources that aren't full.
+  """
+  @spec regen(map(), map(), boolean(), non_neg_integer()) :: [{non_neg_integer(), float()}]
+  def regen(vitals, properties, in_combat?, ms) do
+    for {vital, {in_combat, out_of_combat}} <- @regenerating,
+        {:ok, _v, _stat, max_property} = resource(vital),
+        max = Map.get(properties, max_property, 0.0),
+        max > 0,
+        current = Map.get(vitals, vital, 0.0),
+        current < max,
+        rate = Map.get(properties, if(in_combat?, do: in_combat, else: out_of_combat), 0.0),
+        rate > 0,
+        do: {vital, rate * max * ms / 1000}
+  end
+
+  @doc "The Stat a canonical resource vital is shown as (for stat updates)."
+  @spec stat(non_neg_integer()) :: non_neg_integer() | nil
+  def stat(vital) do
+    case resource(vital) do
+      {:ok, _v, stat, _max} -> stat
+      :error -> nil
     end
   end
 

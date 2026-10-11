@@ -1,0 +1,460 @@
+defmodule BezgelorWorld.Spell.ClassMechanicsTest do
+  @moduledoc """
+  The other classes' starting abilities in the Caster, with the client's own
+  tables: channels (Electrocute), multiphase casts (Pulse Blast), ChargeRelease
+  (Charged Shot), ability charges (Concentrated Blade), EMM costs (Mind Burst),
+  heals and Focus (Mind Over Body), ForcedMove (Gate), absorbs, and the
+  Spellslinger's random auto-attack. Every packet is checked by the client's
+  parser.
+  """
+  use ExUnit.Case, async: true
+
+  alias BezgelorCore.Telegraph
+  alias BezgelorProtocol.ClientOracle
+  alias BezgelorWorld.Spell.{Caster, PlayerProperties}
+
+  @pos {100.0, 0.0, 100.0}
+  @yaw 1.5
+
+  defp player(class, vitals) do
+    %{
+      guid: 0x2000_0001,
+      type: :player,
+      entity_type: 20,
+      position: @pos,
+      rotation: {@yaw, 0.0, 0.0},
+      hit_radius: 1.0,
+      faction: 166,
+      level: 6,
+      health: 300,
+      max_health: 600,
+      shield: 0,
+      max_shield: 0,
+      properties: PlayerProperties.base(class, 6) |> Map.put(36, 100.0) |> Map.put(35, 100.0),
+      alive?: true,
+      class: class,
+      vitals: vitals,
+      abilities: [],
+      action_set: [],
+      auras: []
+    }
+  end
+
+  defp ahead(distance),
+    do: Telegraph.point_for_telegraph(@pos, @yaw + :math.pi() / 2, distance)
+
+  defp creature(n, position, attrs \\ %{}) do
+    Map.merge(
+      %{
+        guid: 0x4000_0000 + n,
+        type: :creature,
+        entity_type: 0,
+        position: position,
+        rotation: {0.0, 0.0, 0.0},
+        hit_radius: 1.0,
+        faction: 171,
+        level: 3,
+        health: 5_000,
+        max_health: 5_000,
+        shield: 0,
+        max_shield: 0,
+        properties: %{},
+        alive?: true,
+        vitals: %{}
+      },
+      attrs
+    )
+  end
+
+  # Variance 100%, chance rolls fail, `pick` for weighted picks.
+  defp world(units, pick \\ 0) do
+    counter = :counters.new(1, [])
+
+    %{
+      units_near: fn _position, _radius -> units end,
+      unit: fn guid -> Enum.find(units, &(&1.guid == guid)) end,
+      random: fn
+        95, 103 -> 100
+        1, 10_000 -> 9_999
+        0, _total -> pick
+      end,
+      effect_id: fn ->
+        :counters.add(counter, 1, 1)
+        :counters.get(counter, 1)
+      end
+    }
+  end
+
+  # Cast, then run every scheduled execution in time order (pulses, phases,
+  # proxied casts), applying the caster's vital changes to its unit as the zone
+  # would. Returns the caster, the unit and [{time, action}].
+  defp run(caster, request, unit, now, world, until \\ 60_000) do
+    {caster, actions} = Caster.cast(caster, request, unit, now)
+    drain(caster, unit, Enum.map(actions, &{now, &1}), [], world, until)
+  end
+
+  defp drain(caster, unit, [], done, _world, _until), do: {caster, unit, Enum.reverse(done)}
+
+  defp drain(caster, unit, [{t, action} | rest], done, world, until) do
+    check(action)
+    unit = apply_vital(unit, action)
+
+    case action do
+      {:schedule, delay, id} when t + delay <= until ->
+        phase =
+          case caster.pending[id] do
+            %{steps: steps, step: step} -> Enum.at(steps, step).phase
+            _ -> nil
+          end
+
+        {caster, more} = Caster.execute(caster, id, unit, t + delay, world)
+        queue = Enum.sort_by(rest ++ Enum.map(more, &{t + delay, &1}), &elem(&1, 0))
+        drain(caster, unit, queue, [{t + delay, {:executed, id, phase}}, {t, action} | done], world, until)
+
+      _ ->
+        drain(caster, unit, rest, [{t, action} | done], world, until)
+    end
+  end
+
+  defp apply_vital(%{guid: guid} = unit, {:modify_vital, guid, vital, delta}) do
+    {:ok, v, _stat, _max} = BezgelorWorld.Spell.Vital.resource(vital, unit.class)
+    %{unit | vitals: Map.update(unit.vitals, v, max(delta, 0.0), &max(&1 + delta, 0.0))}
+  end
+
+  defp apply_vital(unit, _action), do: unit
+
+  defp check({_, opcode, payload}) when is_binary(payload),
+    do: assert({^opcode, :ok} = {opcode, ClientOracle.accepts?(opcode, payload)})
+
+  defp check(_action), do: :ok
+
+  defp cast_result(client_id, spell4, result),
+    do:
+      ClientOracle.encode(
+        BezgelorProtocol.Packets.World.ServerSpellCastResult,
+        %BezgelorProtocol.Packets.World.ServerSpellCastResult{
+          client_spell_cast_unique_id: client_id,
+          spell4_id: spell4,
+          cast_result: result
+        }
+      )
+
+  defp stage_casts(c, root), do: for(%{root_spell4_id: ^root} = p <- Map.values(c.pending), do: p.spell4.id)
+
+  defp ops(timed), do: for({_t, a} <- timed, is_binary(elem(a, tuple_size(a) - 1)), do: elem(a, 1))
+  defp count(timed, opcode), do: Enum.count(ops(timed), &(&1 == opcode))
+  defp vital_changes(timed), do: for({_t, {:modify_vital, _, v, d}} <- timed, do: {v, d})
+
+  # The phase each execution sent in its ServerSpellGo.
+  defp go_phases(timed), do: for({_t, {:executed, _id, phase}} <- timed, phase != nil, do: phase)
+
+  describe "channels (castMethod 1)" do
+    # Electrocute (Engineer, level 1): 3000 ms channel, pulses every 500 ms
+    # after 500, costing 8 Volatility (Resource1) each.
+    @electrocute 25473
+
+    test "Electrocute: a ServerSpellGo per pulse, 8 Volatility each, then ServerSpellFinish" do
+      target = creature(1, ahead(5.0))
+      unit = player(2, %{6 => 100.0})
+
+      {_c, unit, timed} =
+        run(Caster.new(), %{spell4_base_id: @electrocute, target_id: target.guid}, unit, 0, world([target]))
+
+      assert count(timed, :server_spell_go) == 6
+      assert count(timed, :server_spell_finish) == 1
+      assert vital_changes(timed) == List.duplicate({6, -8}, 6)
+      assert unit.vitals[6] == 52.0
+      # Pulses at 500, 1000, ... 3000.
+      assert for({t, {:to_all, :server_spell_go, _}} <- timed, do: t) == [500, 1000, 1500, 2000, 2500, 3000]
+      assert Enum.all?(go_phases(timed), &(&1 == -1))
+    end
+
+    test "a pulse the caster can't pay ends the channel (CasterVitalCostResource1)" do
+      unit = player(2, %{6 => 16.0})
+      {_c, _unit, timed} = run(Caster.new(), %{spell4_base_id: @electrocute}, unit, 0, world([]))
+
+      assert count(timed, :server_spell_go) == 2
+      assert count(timed, :server_spell_finish) == 0
+      assert [{_, {:to_caster, :server_spell_interrupted1, bin}}] =
+               Enum.filter(timed, &match?({_, {_, :server_spell_interrupted1, _}}, &1))
+
+      assert bin ==
+               ClientOracle.encode(
+                 BezgelorProtocol.Packets.World.ServerSpellInterrupted1,
+                 %BezgelorProtocol.Packets.World.ServerSpellInterrupted1{
+                   server_unique_id: 1,
+                   cast_result: 0x33,
+                   cancel_cast: true
+                 }
+               )
+    end
+
+    test "with no Volatility it doesn't start" do
+      {_c, actions} = Caster.cast(Caster.new(), %{spell4_base_id: @electrocute}, player(2, %{}), 0)
+      assert [{:to_caster, :server_spell_cast_result, _}] = actions
+    end
+  end
+
+  describe "multiphase casts (castMethod 8)" do
+    # Pulse Blast (Engineer, level 1): phases at 0 and 1250 ms; phase 1
+    # proxies its damage spell, itself multiphase (phases 0-3, damage in 1-3).
+    @pulse_blast 26468
+
+    test "Pulse Blast: ServerSpellGo phases 0 and 1, ServerSpellFinish, damage in the damage spell's phases 1-3" do
+      target = creature(1, ahead(5.0))
+
+      {_c, _unit, timed} =
+        run(Caster.new(), %{spell4_base_id: @pulse_blast}, player(2, %{}), 0, world([target]))
+
+      starts = for {_t, {:to_all, :server_spell_start, bin}} <- timed, do: bin
+      # Pulse Blast, its damage spell, and "Add 15 Volatility" (DesignedLinks).
+      assert length(starts) == 3
+      # Pulse Blast's phases 0 and 1, then the damage spell's 0, 1, 2, 3 (and
+      # the single execution, -1, of the Volatility spell).
+      assert Enum.reject(go_phases(timed), &(&1 == -1)) == [0, 1, 0, 1, 2, 3]
+      assert count(timed, :server_spell_finish) == 2
+      # Three damage rows (79090, 79092, 79093), one per phase 1-3, each hitting
+      # the target once per telegraph it stands in (NexusForever selects a unit
+      # once per telegraph): the same count in every phase, smaller each time.
+      damage = for {t, {:damage, _, amount}} <- timed, do: {t, amount}
+      per_phase = damage |> Enum.group_by(&elem(&1, 0), &elem(&1, 1)) |> Enum.sort() |> Enum.map(&elem(&1, 1))
+      assert length(per_phase) == 3
+      assert per_phase |> Enum.map(&length/1) |> Enum.uniq() |> length() == 1
+      [first, second, third] = Enum.map(per_phase, &hd/1)
+      assert first > second and second > third
+    end
+
+    test "Pulse Blast builds 15 Volatility in combat (Spell.DesignedLinks: 42148, InCombat)" do
+      target = creature(1, ahead(5.0))
+      engineer = player(2, %{})
+
+      {_c, _unit, out_of_combat} =
+        run(Caster.new(), %{spell4_base_id: @pulse_blast}, engineer, 0, world([target]))
+
+      assert vital_changes(out_of_combat) == []
+
+      {_c, unit, in_combat} =
+        run(Caster.new(), %{spell4_base_id: @pulse_blast}, Map.put(engineer, :in_combat?, true), 0, world([target]))
+
+      assert vital_changes(in_combat) == [{6, 15}]
+      assert unit.vitals[6] == 15.0
+    end
+  end
+
+  describe "ChargeRelease (castMethod 7)" do
+    # Charged Shot (Spellslinger, level 1), 34718: stages 34720 (C1), 34722
+    # (after 1000 ms), 36691 (after 1400 ms more); 8200 ms at most; 10 s cooldown.
+    @charged_shot 20684
+
+    test "press charges (Start, Update per stage), held-key resends are ignored, release fires the stage" do
+      unit = player(7, %{})
+      {c, actions} = Caster.cast(Caster.new(), %{spell4_base_id: @charged_shot}, unit, 0)
+      Enum.each(actions, &check/1)
+      assert :server_spell_threshold_start in for(a <- actions, do: elem(a, 1))
+      assert {:schedule_threshold, 1000, 34718} in actions
+      assert {:schedule_threshold, 8200, 34718} in actions
+
+      # Continuous casting resends the held key: ignored.
+      assert {c, []} = Caster.cast(c, %{spell4_base_id: @charged_shot}, unit, 300)
+      assert %{kind: :charge, index: 0} = c.thresholds[34718]
+
+      {c, actions} = Caster.threshold_expired(c, 34718, unit, 1000)
+      Enum.each(actions, &check/1)
+      assert [:server_spell_threshold_update] = for(a <- actions, is_binary(elem(a, 2)), do: elem(a, 1))
+      assert {:schedule_threshold, 1400, 34718} in actions
+
+      # The release fires 200 ms later (unless a press comes first).
+      {c, [{:schedule_threshold, 200, 34718}]} = Caster.release(c, @charged_shot, unit, 1500)
+      {c, actions} = Caster.threshold_expired(c, 34718, unit, 1700)
+      Enum.each(actions, &check/1)
+
+      # Stage 1 (34722) is cast, parented to the root, and the window closes
+      # with the root's cooldown.
+      assert stage_casts(c, 34718) == [34722]
+
+      assert [:server_spell_start, :server_spell_threshold_clear, :server_spell_cooldown_start] =
+               for(a <- actions, tuple_size(a) == 3, is_binary(elem(a, 2)), do: elem(a, 1))
+
+      assert c.thresholds == %{}
+      assert c.cooldowns[34718] == 11_700
+    end
+
+    test "a press right after a release (continuous casting's resent pair) keeps it charging" do
+      unit = player(7, %{})
+      {c, _} = Caster.cast(Caster.new(), %{spell4_base_id: @charged_shot}, unit, 0)
+      {c, _} = Caster.release(c, @charged_shot, unit, 100)
+      {c, []} = Caster.cast(c, %{spell4_base_id: @charged_shot}, unit, 150)
+      {c, []} = Caster.threshold_expired(c, 34718, unit, 300)
+      assert Map.has_key?(c.thresholds, 34718)
+    end
+
+    test "the window's end fires the current stage" do
+      unit = player(7, %{})
+      {c, _} = Caster.cast(Caster.new(), %{spell4_base_id: @charged_shot}, unit, 0)
+      {c, _} = Caster.threshold_expired(c, 34718, unit, 1000)
+      {c, _} = Caster.threshold_expired(c, 34718, unit, 2400)
+      {c, actions} = Caster.threshold_expired(c, 34718, unit, 8200)
+      Enum.each(actions, &check/1)
+      assert stage_casts(c, 34718) == [36691]
+      assert c.thresholds == %{}
+    end
+
+    test "released at once, C1 fires and its ModifySpellCooldown clears the cooldown" do
+      target = creature(1, ahead(10.0))
+      unit = player(7, %{})
+      {c, _} = Caster.cast(Caster.new(), %{spell4_base_id: @charged_shot}, unit, 0)
+      {c, _} = Caster.release(c, @charged_shot, unit, 100)
+      {c, actions} = Caster.threshold_expired(c, 34718, unit, 300)
+      assert stage_casts(c, 34718) == [34720]
+      [{:schedule, delay, id}] = for {:schedule, _, _} = a <- actions, do: a
+
+      {c, actions} = Caster.execute(c, id, unit, 300 + delay, world([target]))
+      Enum.each(actions, &check/1)
+      assert c.cooldowns == %{}
+
+      assert [cooldown] = for {_, :server_spell_cooldown_start, bin} <- actions, do: bin
+
+      assert cooldown ==
+               ClientOracle.encode(
+                 BezgelorProtocol.Packets.World.ServerSpellCooldownStart,
+                 %BezgelorProtocol.Packets.World.ServerSpellCooldownStart{
+                   spell4_id: 34718,
+                   time_remaining_ms: 0
+                 }
+               )
+    end
+  end
+
+  describe "ability charges" do
+    # Concentrated Blade (Esper, level 4), 44641: two charges, 12 s recharge.
+    @concentrated_blade 28756
+
+    test "each cast uses a charge (ServerSpellAbilityCharges); at 0, SpellNoCharges; the timer brings one back" do
+      unit = player(3, %{})
+      {c, actions} = Caster.cast(Caster.new(), %{spell4_base_id: @concentrated_blade}, unit, 0)
+      Enum.each(actions, &check/1)
+      assert {:schedule_recharge, 12_000, 44641} in actions
+      assert Caster.charges_left(c, %{id: 44641, ability_charge_count: 2}) == 1
+
+      {c, actions} = Caster.cast(c, %{spell4_base_id: @concentrated_blade}, unit, 2_000)
+      refute Enum.any?(actions, &match?({:schedule_recharge, _, _}, &1))
+      assert :server_spell_ability_charges in for(a <- actions, tuple_size(a) == 3, do: elem(a, 1))
+
+      {c, actions} =
+        Caster.cast(c, %{spell4_base_id: @concentrated_blade, client_cast_id: 4}, unit, 4_000)
+
+      assert [{:to_caster, :server_spell_cast_result, bin}] = actions
+      assert bin == cast_result(4, 44641, 0xB6)
+
+      {c, actions} = Caster.recharge(c, 44641, 12_000)
+      Enum.each(actions, &check/1)
+      assert {:schedule_recharge, 12_000, 44641} in actions
+      {c, actions} = Caster.recharge(c, 44641, 24_000)
+      refute Enum.any?(actions, &match?({:schedule_recharge, _, _}, &1))
+      assert Caster.charges_left(c, %{id: 44641, ability_charge_count: 2}) == 2
+    end
+  end
+
+  describe "costs" do
+    # Mind Burst (Esper, level 1), 32809: 1 Psi Point and up to 4 more; damage
+    # rows 61993..61997 for 1..5 Psi Points.
+    @mind_burst 19019
+
+    test "Mind Burst spends every Psi Point (up to 5) and hits with the matching row" do
+      target = creature(1, ahead(5.0))
+      unit = player(3, %{6 => 3.0})
+
+      {_c, unit, timed} =
+        run(Caster.new(), %{spell4_base_id: @mind_burst, target_id: target.guid}, unit, 0, world([target]))
+
+      assert vital_changes(timed) == [{6, -3}]
+      assert unit.vitals[6] == 0.0
+      # One damage row, 61995 (3 Psi Points), hitting once per telegraph the
+      # target is in; 61995 at 100% variance is 0.7788 AP + 41.54 per level.
+      amounts = for {_t, {:damage, _, amount}} <- timed, do: amount
+      assert amounts != [] and Enum.uniq(amounts) |> length() == 1
+
+      {_c, _unit, five} =
+        run(Caster.new(), %{spell4_base_id: @mind_burst}, player(3, %{6 => 5.0}), 0, world([target]))
+
+      assert vital_changes(five) == [{6, -5}]
+      [five_amount | _] = for {_t, {:damage, _, amount}} <- five, do: amount
+      assert five_amount > hd(amounts)
+    end
+
+    test "costs a resource the caster lacks: CasterVitalCost for its slot" do
+      {_c, actions} = Caster.cast(Caster.new(), %{spell4_base_id: @mind_burst, client_cast_id: 2}, player(3, %{}), 0)
+      assert [{:to_caster, :server_spell_cast_result, bin}] = actions
+      assert bin == cast_result(2, 32809, 0x33)
+    end
+  end
+
+  describe "support effects" do
+    # Mind Over Body (Esper, level 6), 32820: 1250 ms cast, 22 Focus, heals
+    # its target ("yourself or an ally") and grants a Psi Point.
+    @mind_over_body 19030
+    # Gate (Spellslinger, level 1), 34355: ForcedMove 20 m.
+    @gate 20325
+    # Phantasmal Armor (Esper, level 6), 32823: absorb on "yourself or an ally".
+    @phantasmal_armor 19033
+
+    test "Mind Over Body heals the caster when an enemy is targeted, and costs 22 Focus" do
+      enemy = creature(1, ahead(5.0))
+      unit = player(3, %{15 => 1000.0})
+
+      {_c, _unit, timed} =
+        run(Caster.new(), %{spell4_base_id: @mind_over_body, target_id: enemy.guid}, unit, 0, world([enemy]))
+
+      assert {15, -22} in vital_changes(timed)
+      assert [{guid, amount}] = for {_t, {:heal, g, a}} <- timed, do: {g, a}
+      assert guid == unit.guid and amount > 0 and amount <= 300
+      assert count(timed, :server_combat_log) >= 1
+    end
+
+    test "Gate moves the caster 20 m along its facing" do
+      unit = player(7, %{})
+      {_c, _unit, timed} = run(Caster.new(), %{spell4_base_id: @gate}, unit, 0, world([]))
+      assert [{guid, {x, y, z}}] = for {_t, {:forced_move, g, p}} <- timed, do: {g, p}
+      assert guid == unit.guid
+      {px, py, pz} = @pos
+      assert_in_delta :math.sqrt((x - px) ** 2 + (z - pz) ** 2), 20.0, 0.01
+      assert y == py
+    end
+
+    test "Phantasmal Armor shields the caster; damage takes from the shield first" do
+      unit = player(3, %{15 => 1000.0})
+      {_c, _unit, timed} = run(Caster.new(), %{spell4_base_id: @phantasmal_armor}, unit, 0, world([]))
+      assert [{guid, amount, 10_000}] = for {_t, {:absorb, g, a, d}} <- timed, do: {g, a, d}
+      assert guid == unit.guid and amount > 0
+
+      # A yeti's auto-attack (33251) on the shielded player.
+      yeti = creature(2, ahead(2.0), %{properties: %{35 => 50.0}, creature_difficulty: 1})
+      victim = Map.put(unit, :absorb, 1_000)
+
+      {c, [_, {:schedule, delay, id}]} =
+        Caster.cast(Caster.new(), %{spell4_id: 33251, target_id: victim.guid}, yeti, 0)
+
+      {_c, actions} = Caster.execute(c, id, yeti, delay, world([victim]))
+      Enum.each(actions, &check/1)
+      assert [{_, absorbed}] = for {:consume_absorb, g, a} <- actions, do: {g, a}
+      assert [{_, 0}] = for {:damage, g, a} <- actions, do: {g, a}
+      assert absorbed > 0
+    end
+  end
+
+  describe "ProxyRandomExclusive" do
+    # Spellslinger auto-attack 55665: Pistol Shot 435 or 1837, 50/50.
+    test "the Spellslinger auto-attack picks one Pistol Shot" do
+      target = creature(1, ahead(5.0))
+
+      for {pick, spell} <- [{10, 435}, {60, 1837}] do
+        {c, [_, {:schedule, delay, id}]} =
+          Caster.cast(Caster.new(), %{spell4_id: 55665, target_id: target.guid}, player(7, %{}), 0)
+
+        {c, actions} = Caster.execute(c, id, player(7, %{}), delay, world([target], pick))
+        Enum.each(actions, &check/1)
+        assert spell in for(%{spell4: %{id: s}} <- Map.values(c.pending), do: s)
+      end
+    end
+  end
+end
