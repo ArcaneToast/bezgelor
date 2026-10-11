@@ -442,6 +442,71 @@ TABLE_CONFIG = {
         'transform': lambda records: [sparse(r, keep=('ID',)) for r in records],
         'compact': True
     },
+    # Public events (NexusForever PublicEventTemplate): the events, their
+    # objectives, teams, votes, custom stats and the small objective tables.
+    'PublicEvent.tbl': {
+        'output': 'public_events.json',
+        'key': 'publicevent',
+        'transform': lambda records: records
+    },
+    'PublicEventObjective.tbl': {
+        'output': 'public_event_objectives.json',
+        'key': 'publiceventobjective',
+        'transform': lambda records: [sparse(r, keep=('ID', 'publicEventId', 'count', 'publicEventTeamId')) for r in records],
+        'compact': True
+    },
+    'PublicEventTeam.tbl': {
+        'output': 'public_event_teams.json',
+        'key': 'publiceventteam',
+        'transform': lambda records: records
+    },
+    'PublicEventVote.tbl': {
+        'output': 'public_event_votes.json',
+        'key': 'publiceventvote',
+        'transform': lambda records: records
+    },
+    'PublicEventDepot.tbl': {
+        'output': 'public_event_depots.json',
+        'key': 'publiceventdepot',
+        'transform': lambda records: records
+    },
+    'PublicEventCustomStat.tbl': {
+        'output': 'public_event_custom_stats.json',
+        'key': 'publiceventcustomstat',
+        'transform': lambda records: records
+    },
+    'PublicEventObjectiveBombDeployment.tbl': {
+        'output': 'public_event_bomb_deployments.json',
+        'key': 'publiceventobjectivebombdeployment',
+        'transform': lambda records: records
+    },
+    'PublicEventObjectiveGatherResource.tbl': {
+        'output': 'public_event_gather_resources.json',
+        'key': 'publiceventobjectivegatherresource',
+        'transform': lambda records: records
+    },
+    'PublicEventVirtualItemDepot.tbl': {
+        'output': 'public_event_virtual_item_depots.json',
+        'key': 'publiceventvirtualitemdepot',
+        'transform': lambda records: records
+    },
+    'VirtualItem.tbl': {
+        'output': 'virtual_items.json',
+        'key': 'virtualitem',
+        'transform': lambda records: records,
+        'compact': True
+    },
+    # Challenges (no NexusForever counterpart): the challenges and their tier counts.
+    'Challenge.tbl': {
+        'output': 'challenges.json',
+        'key': 'challenge',
+        'transform': lambda records: records
+    },
+    'ChallengeTier.tbl': {
+        'output': 'challenge_tiers.json',
+        'key': 'challengetier',
+        'transform': lambda records: records
+    },
 }
 
 # Spell4Base columns the server uses (the full table is ~45k rows x 42 columns).
