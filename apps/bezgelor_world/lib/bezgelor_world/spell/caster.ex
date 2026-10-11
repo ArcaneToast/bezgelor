@@ -1489,6 +1489,12 @@ defmodule BezgelorWorld.Spell.Caster do
 
         consumed = if absorbed > 0, do: [{:consume_absorb, victim.guid, absorbed}], else: []
 
+        # The shield took its part (DamageCalculator: ShieldMitigationMax).
+        consumed =
+          if d.shield_absorb_amount > 0,
+            do: consumed ++ [{:consume_shield, victim.guid, d.shield_absorb_amount}],
+            else: consumed
+
         {Map.put(info, :damage, d),
          [{:to_all, :server_combat_log, log} | consumed] ++
            [{:damage, victim.guid, dealt}] ++ threat(victim, caster_unit, effect, dealt)}
@@ -1542,6 +1548,17 @@ defmodule BezgelorWorld.Spell.Caster do
     if Map.get(victim, :alive?, true),
       do: [{:modify_vital, victim.guid, Map.get(effect, :dataBits00, 0), Vital.signed(Map.get(effect, :dataBits01, 0))}],
       else: []
+  end
+
+  def periodic_tick(%{periodic: %{kind: :heal_shield} = p} = aura, victim, opts) do
+    if victim.alive? and victim.health > 0 do
+      {_info, actions} =
+        SupportEffects.heal_shield_target(p.effect, aura.effect_unique_id, victim, p.spell4, p.caster, opts)
+
+      actions
+    else
+      []
+    end
   end
 
   def periodic_tick(%{periodic: %{kind: :heal} = p} = aura, victim, opts) do

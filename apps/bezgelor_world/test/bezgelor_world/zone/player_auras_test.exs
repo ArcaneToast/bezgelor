@@ -1,0 +1,125 @@
+defmodule BezgelorWorld.Zone.PlayerAurasTest do
+  @moduledoc """
+  A player's auras, shields and resource decay as the zone keeps them
+  (Zone.PlayerAuras, Zone.PlayerResources, Spell.Vital), with every packet
+  checked by the client's parser.
+  """
+  use ExUnit.Case, async: true
+
+  alias BezgelorProtocol.ClientOracle
+  alias BezgelorWorld.Spell.{PlayerProperties, Vital}
+  alias BezgelorWorld.Zone.{PlayerAuras, PlayerResources}
+
+  @guid 0x2000_0001
+
+  defp info(class \\ 1, extra \\ %{}) do
+    Map.merge(
+      %{
+        auras: %{},
+        vitals: %{},
+        properties: PlayerProperties.base(class, 6),
+        character: %{class: class}
+      },
+      extra
+    )
+  end
+
+  defp aura(spell4_id, id, extra \\ %{}) do
+    Map.merge(
+      %{
+        effect_unique_id: id,
+        effect_id: 1,
+        spell4_id: spell4_id,
+        type: 11,
+        cc_state: nil,
+        caster_guid: @guid,
+        cast_id: id,
+        duration: 5_000
+      },
+      extra
+    )
+  end
+
+  defp check(outbound) do
+    for {:to_all, opcode, bin} <- outbound, do: assert({^opcode, :ok} = {opcode, ClientOracle.accepts?(opcode, bin)})
+    outbound
+  end
+
+  test "an interrupt armor aura sends Stat 21; a CC hit spends it and sends it again" do
+    {info, out, changes} = PlayerAuras.apply(info(), @guid, aura(76766, 1, %{interrupt_armor: 1}), 0)
+    assert changes.interrupt_armor == 1
+    assert [{:to_all, :server_entity_stat_update_integer, _}] = check(out)
+    assert PlayerAuras.interrupt_armor(info) == 1
+
+    {:blocked, info, out} = PlayerAuras.interrupt_armor_hit(info, @guid)
+    check(out)
+    assert PlayerAuras.interrupt_armor(info) == 0
+    assert {:applies, _, []} = PlayerAuras.interrupt_armor_hit(info, @guid)
+  end
+
+  test "modifier auras report their properties; stealth reports entered and left" do
+    modifier = %{property: 100, priority: 3, percentage: 1.2, flat: 0.0, per_level: 0.0}
+    {info, _out, changes} = PlayerAuras.apply(info(), @guid, aura(1, 1, %{modifier: modifier}), 0)
+    assert changes.properties == [100]
+
+    {info, _out, changes} = PlayerAuras.apply(info, @guid, aura(38784, 2, %{stealth: true, duration: 0}), 0)
+    assert changes.stealth == :entered and PlayerAuras.stealthed?(info)
+
+    {info, out, changes} = PlayerAuras.remove(info, @guid, :stealth, :removed)
+    assert changes.stealth == :left and not PlayerAuras.stealthed?(info)
+    assert [{:to_all, :server_spell_buff_remove, _}] = check(out)
+  end
+
+  test "an absorb aura's removal says the shield is gone" do
+    {info, _, _} = PlayerAuras.apply(info(), @guid, aura(32823, 1, %{absorb: true}), 0)
+    {_info, _out, changes} = PlayerAuras.expire(info, @guid, 5_000)
+    assert changes.absorb_gone
+  end
+
+  test "persistence: Spell Surge's buff goes below 25 Spell Power" do
+    {info, _, _} = PlayerAuras.apply(info(7), @guid, aura(47439, 1, %{duration: 0, persistence: [36425]}), 0)
+    {kept, [], _} = PlayerAuras.check_persistence(info, @guid, %{vitals: %{9 => 80.0}, class: 7})
+    assert map_size(kept.auras) == 1
+    {gone, out, _} = PlayerAuras.check_persistence(info, @guid, %{vitals: %{9 => 10.0}, class: 7})
+    assert gone.auras == %{}
+    check(out)
+  end
+
+  describe "shields" do
+    defp shielded do
+      info(1, %{properties: Map.merge(PlayerProperties.base(1, 6), %{41 => 400.0})})
+    end
+
+    test "full on entry, hits take from it, it refills after the reboot time" do
+      {info, out} = PlayerResources.enter(shielded(), @guid)
+      assert PlayerResources.shield(info) == 400
+      assert Enum.any?(check(out), &match?({:to_all, :server_entity_stat_update_integer, _}, &1))
+
+      {info, out} = PlayerResources.consume_shield(info, @guid, 150, 1_000)
+      check(out)
+      assert PlayerResources.shield(info) == 250
+
+      # 2.5 s reboot (ShieldRebootTime), then 25% of the maximum per 500 ms.
+      assert {^info, []} = PlayerResources.regen_shield(info, @guid, 3_000, 250)
+      {info, [_]} = PlayerResources.regen_shield(info, @guid, 3_500, 250)
+      assert PlayerResources.shield(info) == 300
+    end
+
+    test "HealShields restores up to the maximum" do
+      {info, _} = PlayerResources.enter(shielded(), @guid)
+      {info, _} = PlayerResources.consume_shield(info, @guid, 100, 0)
+      {info, [_]} = PlayerResources.heal_shield(info, @guid, 500)
+      assert PlayerResources.shield(info) == 400
+      assert {^info, []} = PlayerResources.heal_shield(info, @guid, 10)
+    end
+  end
+
+  test "builder resources drain out of combat after 3 s, not for Medics" do
+    props = PlayerProperties.base(1, 6)
+    assert [] = Vital.decay(%{6 => 500.0}, props, 1, 2_000, 1_000)
+    [{6, delta}] = Vital.decay(%{6 => 500.0}, props, 1, 3_000, 1_000)
+    assert delta == -100.0
+    assert [{6, -50.0}] = Vital.decay(%{6 => 50.0}, props, 1, 3_000, 1_000)
+    assert [] = Vital.decay(%{6 => 3.0}, PlayerProperties.base(4, 6), 4, 10_000, 1_000)
+  end
+end

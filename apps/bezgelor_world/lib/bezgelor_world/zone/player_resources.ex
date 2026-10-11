@@ -38,7 +38,9 @@ defmodule BezgelorWorld.Zone.PlayerResources do
         {:to_player, opcode, bin}
       end
 
-    {Map.merge(info, %{vitals: vitals, absorb: nil}), stats ++ charges}
+    info = Map.merge(info, %{vitals: vitals, absorb: nil, shield: nil, shield_hit_at: nil})
+    shield = if shield_max(info) > 0, do: [shield_stat(guid, shield_max(info))], else: []
+    {info, stats ++ shield ++ charges}
   end
 
   @doc "Change a vital (class-specific vitals resolve through the player's class)."
@@ -105,6 +107,75 @@ defmodule BezgelorWorld.Zone.PlayerResources do
       %{amount: amount, expires_at: expires_at} when expires_at > now -> amount
       _ -> 0
     end
+  end
+
+  # -- shields --------------------------------------------------------------------
+  #
+  # A player's shield (Stat 20 Shield): up to ShieldCapacityMax (property 41,
+  # from its shield item, `BezgelorWorld.ItemProperties`), full on entry.
+  # Damage takes ShieldMitigationMax (175) of each hit from it first
+  # (`DamageCalculator`); once ShieldRebootTime (178, 2500 ms by default) has
+  # passed since the last hit it refills ShieldRegenPct (176, 0.25) of the
+  # maximum every ShieldTickTime (177, 500 ms). All UnitProperty2 values.
+
+  @stat_shield 20
+  @shield_capacity_max 41
+  @shield_regen_pct 176
+  @shield_tick_time 177
+  @shield_reboot_time 178
+
+  @doc "The player's shield maximum (ShieldCapacityMax)."
+  @spec shield_max(map()) :: non_neg_integer()
+  def shield_max(info), do: trunc(Map.get(info.properties, @shield_capacity_max, 0.0) || 0.0)
+
+  @doc "The shield left (full when never set)."
+  @spec shield(map()) :: non_neg_integer()
+  def shield(info), do: min(Map.get(info, :shield) || shield_max(info), shield_max(info))
+
+  @doc "Damage the shield took (`DamageCalculator` shield_absorb_amount)."
+  @spec consume_shield(map(), non_neg_integer(), non_neg_integer(), integer()) :: {map(), outbound()}
+  def consume_shield(info, guid, amount, now) do
+    value = max(shield(info) - amount, 0)
+    info = info |> Map.put(:shield, value) |> Map.put(:shield_hit_at, now)
+    {info, [shield_stat(guid, value)]}
+  end
+
+  @doc "A HealShields effect: the shield goes up by `amount`, to its maximum."
+  @spec heal_shield(map(), non_neg_integer(), non_neg_integer()) :: {map(), outbound()}
+  def heal_shield(info, guid, amount) do
+    value = min(shield(info) + amount, shield_max(info))
+    if value == shield(info), do: {info, []}, else: {Map.put(info, :shield, value), [shield_stat(guid, value)]}
+  end
+
+  @doc "Shield regeneration over `ms` at `now`."
+  @spec regen_shield(map(), non_neg_integer(), integer(), non_neg_integer()) :: {map(), outbound()}
+  def regen_shield(info, guid, now, ms) do
+    max = shield_max(info)
+    current = shield(info)
+    reboot = property(info, @shield_reboot_time)
+    hit_at = Map.get(info, :shield_hit_at)
+
+    if max > 0 and current < max and (is_nil(hit_at) or now - hit_at >= reboot) do
+      tick = max(property(info, @shield_tick_time), 1.0)
+      value = min(current + round(max * property(info, @shield_regen_pct) * ms / tick), max)
+      {Map.put(info, :shield, value), [shield_stat(guid, value)]}
+    else
+      {info, []}
+    end
+  end
+
+  defp property(info, id),
+    do: (Map.get(info.properties, id) || BezgelorData.Store.unit_property_default(id)) / 1
+
+  @doc "Stat 20 (Shield) for a unit, to everyone."
+  def shield_stat(guid, value) do
+    {:ok, writer} =
+      BezgelorProtocol.Packets.World.ServerEntityStatUpdateInteger.write(
+        %BezgelorProtocol.Packets.World.ServerEntityStatUpdateInteger{unit_id: guid, stat: @stat_shield, value: value},
+        PacketWriter.new()
+      )
+
+    {:to_all, :server_entity_stat_update_integer, PacketWriter.to_binary(writer)}
   end
 
   defp stat_update(guid, stat, value) do

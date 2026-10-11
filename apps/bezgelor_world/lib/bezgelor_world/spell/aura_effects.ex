@@ -47,6 +47,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   alias BezgelorWorld.Spell.{InterruptArmor, Prerequisite, PropertyModifiers, SupportEffects}
 
   @effect_vital_modifier 0x01
+  @effect_heal_shields 0x76
   @effect_cc_state_set 0x04
   @effect_heal 0x0A
   @effect_unit_property_modifier 0x0B
@@ -102,7 +103,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
     type = Map.get(effect, :effectType, 0)
 
     cond do
-      type in [@effect_heal, @effect_proxy, @effect_vital_modifier] -> periodic?(effect)
+      type in [@effect_heal, @effect_proxy, @effect_vital_modifier, @effect_heal_shields] -> periodic?(effect)
       type in @lasting -> lasting?(effect)
       type in @instant -> true
       true -> false
@@ -159,6 +160,16 @@ defmodule BezgelorWorld.Spell.AuraEffects do
     {targets, actions, proxies} = acc
     aura = aura(effect, effect_id, spell4, caster, %{periodic: periodic(:vital, effect, spell4, caster)})
     {targets, actions ++ [{:apply_aura, t.unit.guid, aura}], proxies}
+  end
+
+  # HealShields with a tickTime (the Juggernaut stance's shield regeneration).
+  defp run(@effect_heal_shields, effect, effect_id, t, index, spell4, caster, acc) do
+    if SupportEffects.healable?(t.unit, caster),
+      do:
+        lasting(effect, effect_id, t, index, spell4, caster, acc, %{
+          periodic: periodic(:heal_shield, effect, spell4, caster)
+        }),
+      else: acc
   end
 
   defp run(@effect_heal, effect, effect_id, t, index, spell4, caster, acc) do

@@ -1498,6 +1498,7 @@ defmodule BezgelorWorld.Zone.Instance do
       |> expire_player_auras(now)
       |> update_players_in_combat()
       |> regenerate_players()
+      |> regenerate_shields(now)
 
     if rem(n, @idle_ticks) == 0, do: GroupHooks.report(state)
     state = if rem(n, @idle_ticks) == 0, do: regenerate_resources(state), else: state
@@ -1640,7 +1641,17 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   # Spell.AuraEffects / Spell.Caster actions handled by aura_action/3.
-  @aura_actions [:remove_auras, :interrupt_armor_hit, :threat, :summon_pet, :proxy_tick, :avoided, :cast_started]
+  @aura_actions [
+    :remove_auras,
+    :interrupt_armor_hit,
+    :threat,
+    :summon_pet,
+    :proxy_tick,
+    :avoided,
+    :cast_started,
+    :consume_shield,
+    :heal_shield
+  ]
 
   # Caster actions that change the zone's state (applied in order after the
   # caster is stored) rather than only sending packets or scheduling.
@@ -2000,6 +2011,12 @@ defmodule BezgelorWorld.Zone.Instance do
             {:modify_vital, target, vital, delta}, state ->
               modify_vital(state, target, vital, delta)
 
+            {:heal_shield, _target, _amount} = action, state ->
+              aura_action(state, aura.caster_guid, action)
+
+            {:consume_shield, _target, _amount} = action, state ->
+              aura_action(state, aura.caster_guid, action)
+
             {:threat, _creature, _attacker, _change} = threat, state ->
               aura_action(state, aura.caster_guid, threat)
 
@@ -2220,6 +2237,14 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   defp aura_action(state, _guid, {:summon_pet, owner, spec}), do: Pets.summon(state, owner, spec)
+
+  # Shields (Zone.PlayerResources): damage took part of a hit from a player's
+  # shield; a HealShields restored some.
+  defp aura_action(state, _guid, {:consume_shield, target, amount}),
+    do: change_player_resources(state, target, &PlayerResources.consume_shield(&1, target, amount, now()))
+
+  defp aura_action(state, _guid, {:heal_shield, target, amount}),
+    do: change_player_resources(state, target, &PlayerResources.heal_shield(&1, target, amount))
 
   defp aura_action(state, _guid, {:proxy_tick, caster, request}), do: cast_for(state, caster, request, now())
 
@@ -2486,6 +2511,7 @@ defmodule BezgelorWorld.Zone.Instance do
     |> Map.put(:absorb, PlayerResources.absorb_left(info, now()))
     |> Map.put(:duel_opponent, info[:duel_opponent])
     |> Map.put(:interrupt_armor, PlayerAuras.interrupt_armor(info))
+    |> Map.merge(%{shield: PlayerResources.shield(info), max_shield: PlayerResources.shield_max(info)})
     |> Map.put(:stealthed?, PlayerAuras.stealthed?(info))
   end
 
@@ -2508,6 +2534,28 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   # -- class resources, heals, absorbs, forced movement (other classes) -------
+
+  # Run a Zone.PlayerResources change on a player's info and send its output.
+  defp change_player_resources(state, guid, fun) do
+    case Map.get(state.player_info, guid) do
+      nil ->
+        state
+
+      info ->
+        {info, outbound} = fun.(info)
+        deliver(state, guid, outbound)
+        put_in(state.player_info[guid], info)
+    end
+  end
+
+  # Shields refill (Zone.PlayerResources.regen_shield/4), every tick.
+  defp regenerate_shields(state, now) do
+    Enum.reduce(state.player_info, state, fn {guid, info}, state ->
+      if info.ghost == nil and PlayerResources.shield_max(info) > 0,
+        do: change_player_resources(state, guid, &PlayerResources.regen_shield(&1, guid, now, @creature_tick_ms)),
+        else: state
+    end)
+  end
 
   # Send Zone.PlayerResources output.
   defp deliver(state, guid, outbound) do

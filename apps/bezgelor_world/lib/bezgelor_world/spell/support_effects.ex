@@ -43,6 +43,7 @@ defmodule BezgelorWorld.Spell.SupportEffects do
   @effect_absorption 0x1D
   @effect_modify_spell_cooldown 0x49
   @effect_proxy_random_exclusive 0x60
+  @effect_heal_shields 0x76
 
   @combat_result_hit 2
 
@@ -54,7 +55,8 @@ defmodule BezgelorWorld.Spell.SupportEffects do
       @effect_fluff,
       @effect_absorption,
       @effect_modify_spell_cooldown,
-      @effect_proxy_random_exclusive
+      @effect_proxy_random_exclusive,
+      @effect_heal_shields
     ]
 
   @doc """
@@ -90,6 +92,33 @@ defmodule BezgelorWorld.Spell.SupportEffects do
 
     heal = if healed > 0, do: [{:heal, target.guid, healed}], else: []
     {info, [{:to_all, :server_combat_log, log} | heal]}
+  end
+
+  @doc """
+  Restore `target`'s shield by `effect` (an instant HealShields or a tick):
+  the ServerSpellGo info and the actions (CombatLogHeal with effect type 118,
+  `{:heal_shield, guid, amount}`).
+  """
+  @spec heal_shield_target(map(), non_neg_integer(), map(), map(), map(), keyword()) :: {map(), list()}
+  def heal_shield_target(effect, effect_id, target, spell4, caster_unit, opts) do
+    d = DamageCalculator.heal(caster_unit, target, effect, Keyword.put(opts, :crit, false))
+    missing = max(Map.get(target, :max_shield, 0) - Map.get(target, :shield, 0), 0)
+    restored = min(d.adjusted_damage, missing)
+
+    log =
+      encode(%ServerCombatLog{
+        entry:
+          {:heal,
+           %{
+             amount: restored,
+             overheal: d.adjusted_damage - restored,
+             effect_type: @effect_heal_shields,
+             cast_data: cast_data(caster_unit, target, spell4, @combat_result_hit)
+           }}
+      })
+
+    info = %{entry: effect, effect_unique_id: effect_id}
+    {info, [{:to_all, :server_combat_log, log}] ++ if(restored > 0, do: [{:heal_shield, target.guid, restored}], else: [])}
   end
 
   @doc """
@@ -182,6 +211,22 @@ defmodule BezgelorWorld.Spell.SupportEffects do
 
         {List.replace_at(targets, index, %{t | effects: t.effects ++ [info]}),
          actions ++ [{:forced_move, t.unit.guid, destination}], proxies}
+    end
+  end
+
+  # HealShields (118): the target's shield goes up by NexusForever's heal
+  # formula (no crit), to its maximum (`Zone.PlayerResources.heal_shield/3`).
+  # Emergency Reserves, Energize. Periodic rows are Spell.AuraEffects'.
+  def apply(@effect_heal_shields, effect, effect_id, t, index, spell4, caster_unit, opts, acc) do
+    {targets, actions, proxies} = acc
+
+    if healable?(t.unit, caster_unit) and Map.get(t.unit, :type) == :player do
+      {info, new_actions} = heal_shield_target(effect, effect_id, t.unit, spell4, caster_unit, opts)
+
+      {List.replace_at(targets, index, %{t | effects: t.effects ++ [info]}), actions ++ new_actions,
+       proxies}
+    else
+      acc
     end
   end
 

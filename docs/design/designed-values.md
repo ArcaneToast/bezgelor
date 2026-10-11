@@ -214,6 +214,14 @@ Within each area the most gameplay-relevant entries come first.
   duration (Geist 15 s) expires. Where: `zone/pets.ex`,
   `zone/creature_combat.ex` `pet_tick/4` (`@pet_follow_distance`,
   `@pet_follow_stop`). Status: designed, to tune.
+- **Player shields:** full on entry; each hit's ShieldMitigationMax share
+  comes off the shield first; once ShieldRebootTime has passed since the last
+  hit, ShieldRegenPct of the maximum comes back per ShieldTickTime (the
+  UnitProperty2 defaults 2500 ms, 0.25, 500 ms unless items change them).
+  The values are the client's; reading "reboot, then regen per tick" is ours
+  (NF has no shield regeneration). Creature shields (spawn stat 20) aren't
+  modelled. Where: `zone/player_resources.ex` `regen_shield/4`. Status:
+  designed, to tune.
 - **Volatile Injection casts its Volatility gain (78061)** when it executes:
   the tooltip names effect 204468; no table links it. Where:
   `spell/designed_links.ex`. Status: designed.
