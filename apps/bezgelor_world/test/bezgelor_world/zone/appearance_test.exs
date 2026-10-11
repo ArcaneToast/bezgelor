@@ -287,7 +287,8 @@ defmodule BezgelorWorld.Zone.AppearanceTest do
 
       # Learning it again does nothing.
       Instance.appearance_effect(zone, owner, :unlock_vanity_pet, @pet_spell)
-      assert collect_for(:owner, 300) == []
+      # The social login packets may still arrive; only the pet packets matter.
+      assert collect_for(:owner, 300) |> Enum.reject(fn {op, _} -> op |> Atom.to_string() |> String.starts_with?("server_friendship") end) == []
     end
 
     test "UnlockPetFlair unlocks the flair", %{zone: zone, character: character} do
