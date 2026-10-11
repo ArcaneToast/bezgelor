@@ -209,7 +209,8 @@ defmodule BezgelorWorld.Spell.CasterTest do
 
       {_caster, actions} = Caster.execute(caster, id, @player, 1500)
 
-      assert [{:to_all, :server_spell_go, _}, {:summon_mount, 0x2000_0001, effect}] = actions
+      assert [{:to_all, :server_spell_go, _}, {:spell_success, 2823, []}, {:summon_mount, 0x2000_0001, effect}] =
+               actions
       assert effect == %{spell4_id: 2823, creature_id: 8725, vehicle_id: 1, item_display_id: 0}
     end
 
