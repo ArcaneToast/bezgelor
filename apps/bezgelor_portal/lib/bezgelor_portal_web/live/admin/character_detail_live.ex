@@ -19,6 +19,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
     `character.clear_auras`)
   - Bank, durability and bind point (`CharacterServicesComponent`)
   - Paths: levels and per-mission state, complete / reset (`CharacterPathsComponent`)
+  - Instances: lockouts, return location, current instance (`CharacterInstancesComponent`)
   """
   use BezgelorPortalWeb, :live_view
 
@@ -199,7 +200,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
       <!-- Tabs -->
       <div role="tablist" class="tabs tabs-boxed bg-base-100 p-1 w-fit">
         <button
-          :for={tab <- [:overview, :inventory, :currencies, :duels, :events, :achievements, :titles, :reputation, :abilities, :spells, :paths, :bank, :durability, :bind_point, :wardrobe, :pets]}
+          :for={tab <- [:overview, :inventory, :currencies, :duels, :events, :achievements, :titles, :reputation, :abilities, :spells, :paths, :bank, :durability, :bind_point, :instances, :wardrobe, :pets]}
           type="button"
           role="tab"
           class={"tab #{if @active_tab == tab, do: "tab-active"}"}
@@ -263,6 +264,14 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
                 admin={@current_account}
                 permissions={@permissions}
                 section={section}
+              />
+            <% :instances -> %>
+              <.live_component
+                module={BezgelorPortalWeb.Admin.CharacterInstancesComponent}
+                id="instances-tab"
+                character={@character}
+                admin={@current_account}
+                permissions={@permissions}
               />
             <% section when section in [:wardrobe, :pets] -> %>
               <.live_component
@@ -1113,7 +1122,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
   # Achievements, titles and reputation load themselves (CharacterProgressComponent).
   defp load_tab_data(socket, tab) when tab in [:achievements, :titles, :reputation, :abilities], do: socket
   # Bank, durability and bind point load themselves (CharacterServicesComponent).
-  defp load_tab_data(socket, tab) when tab in [:bank, :durability, :bind_point, :paths], do: socket
+  defp load_tab_data(socket, tab) when tab in [:bank, :durability, :bind_point, :paths, :instances], do: socket
   # Costumes, dyes and pets load themselves (CharacterAppearanceComponent).
   defp load_tab_data(socket, tab) when tab in [:wardrobe, :pets], do: socket
 
@@ -1143,6 +1152,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
   defp tab_label(:bank), do: "Bank"
   defp tab_label(:durability), do: "Durability"
   defp tab_label(:bind_point), do: "Bind point"
+  defp tab_label(:instances), do: "Instances"
   defp tab_label(:abilities), do: "Abilities"
   defp tab_label(:wardrobe), do: "Costumes"
   defp tab_label(:pets), do: "Pets"

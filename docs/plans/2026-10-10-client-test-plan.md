@@ -426,6 +426,30 @@ Full checklist per path, GM commands and every starter mission's
    coordinates 4250 -742 -5658 426`) right-click it, build the Medical Station
    (5 parts): mission 650 1/4, health buff around the depot.
 5. Portal: character page Paths tab: missions, Complete / Reset (audited).
+## U. Instanced maps, resets, lockouts; world entry (new)
+
+Full steps in `docs/research/2026-10-11-instances.md` ("Client test
+checklist"). In short:
+
+1. Log in: the health bar's maximum is right from the first frame
+   (`!character level 25`, relog: still right at once).
+2. `!character level 23`, `!instance enter 3404`: Evil from the Ether's ship,
+   at the entrance, populated. `!instance info`. Kill Kondovich (target,
+   `!script damage 100`).
+3. Right-click the "Return to Nexus" portal by the entrance: back where you
+   were in Northern Wilds.
+4. Enter again, log out and back in: still on the ship; `!instance leave`.
+5. `/resetinstances`, then `!instance enter 3404`: a fresh ship.
+6. Two accounts grouped: same ship; one leaves the group: the removal window
+   with a 30 s countdown and Leave; a third ungrouped player gets its own ship.
+7. Level 20 at Stormtalon's Lair's portal in Galeras
+   (`!tele coordinates 5590 -997 -1780 51`): right-click: the instance settings
+   window (Normal / Veteran or Prime); Enter: into the dungeon.
+8. Level 50, `!instance enter 1462 veteran`, kill Experiment X-89: `/raidinfo`
+   shows the save (next Wednesday); re-entering gives the same instance without
+   him.
+9. Portal: Zone Instances (instanced maps, Reset, teleport a player in), a
+   character's Instances tab (lockouts, Reset).
 
 ## Not in this round
 
