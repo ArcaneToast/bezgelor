@@ -93,6 +93,26 @@ TABLE_CONFIG = {
         'transform': lambda records: records,
         'compact': True
     },
+    # Matching (group finder): the 99 maps, the 69 game types (match type, team
+    # size, level range, timings) and the random-queue rewards.
+    'MatchingGameMap.tbl': {
+        'output': 'MatchingGameMap.json',
+        'key': 'matchinggamemap',
+        'transform': lambda records: records,
+        'compact': True
+    },
+    'MatchingGameType.tbl': {
+        'output': 'MatchingGameType.json',
+        'key': 'matchinggametype',
+        'transform': lambda records: records,
+        'compact': True
+    },
+    'MatchingRandomReward.tbl': {
+        'output': 'MatchingRandomReward.json',
+        'key': 'matchingrandomreward',
+        'transform': lambda records: records,
+        'compact': True
+    },
     'TaxiNode.tbl': {
         'output': 'TaxiNode.json',
         'key': 'taxinode',

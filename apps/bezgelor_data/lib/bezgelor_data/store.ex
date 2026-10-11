@@ -264,6 +264,10 @@ defmodule BezgelorData.Store do
     :pet_flairs,
     # Instance portals (InstancePortal.tbl, F4)
     :instance_portals,
+    # Matching (group finder): MatchingGameMap / MatchingGameType / MatchingRandomReward
+    :matching_game_maps,
+    :matching_game_types,
+    :matching_random_rewards,
     :vanity_pet_creatures,
     # Guilds (perks, rank permission bits, holomark parts)
     :guild_perks,
@@ -1851,6 +1855,20 @@ defmodule BezgelorData.Store do
   @spec get_instance_portal(non_neg_integer()) :: {:ok, map()} | :error
   def get_instance_portal(id), do: get(:instance_portals, id)
 
+  @doc """
+  MatchingGameMap row (`matchingGameTypeId`, `worldId`, `prerequisiteId`,
+  `localizedTextIdName`, ...) by id. The 99 maps the group finder offers.
+  """
+  @spec get_matching_game_map(non_neg_integer()) :: {:ok, map()} | :error
+  def get_matching_game_map(id), do: get(:matching_game_maps, id)
+
+  @doc """
+  MatchingGameType row (`matchTypeEnum`, `teamSize`, `minLevel`, `maxLevel`,
+  `preparationTimeMS`, `matchTimeMS`, `matchingGameTypeEnumFlags`, ...) by id.
+  """
+  @spec get_matching_game_type(non_neg_integer()) :: {:ok, map()} | :error
+  def get_matching_game_type(id), do: get(:matching_game_types, id)
+
   @doc "PetFlair row (`unlockBitIndex00/01`, `type`, `spell4Id`, `prerequisiteId`) by id."
   @spec get_pet_flair(non_neg_integer()) :: {:ok, map()} | :error
   def get_pet_flair(id), do: get(:pet_flairs, id)
@@ -2548,6 +2566,9 @@ defmodule BezgelorData.Store do
       fn -> load_client_table(:item_display_dyes, "ItemDisplayDye.json", "itemdisplaydye") end,
       fn -> load_client_table(:pet_flairs, "PetFlair.json", "petflair") end,
       fn -> load_client_table(:instance_portals, "InstancePortal.json", "instanceportal") end,
+      fn -> load_client_table(:matching_game_maps, "MatchingGameMap.json", "matchinggamemap") end,
+      fn -> load_client_table(:matching_game_types, "MatchingGameType.json", "matchinggametype") end,
+      fn -> load_client_table(:matching_random_rewards, "MatchingRandomReward.json", "matchingrandomreward") end,
       fn -> load_client_table(:guild_perks, "GuildPerk.json", "guildperk") end,
       fn -> load_client_table(:guild_permissions, "GuildPermission.json", "guildpermission") end,
       fn -> load_client_table(:guild_standard_parts, "GuildStandardPart.json", "guildstandardpart") end,
