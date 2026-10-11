@@ -63,6 +63,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.Zone.DuelHooks
   alias BezgelorWorld.Zone.ScriptHooks
   alias BezgelorWorld.Zone.ServiceHooks
+  alias BezgelorWorld.Zone.SpecHooks
   alias BezgelorWorld.Spell.{Caster, DefaultAttack, PlayerProperties, Unit}
   alias BezgelorWorld.Zone.Creatures
 
@@ -401,11 +402,24 @@ defmodule BezgelorWorld.Zone.Instance do
   def chat({zone_id, instance_id}, guid, channel, %BezgelorProtocol.Packets.World.Chat.ServerChat{} = line),
     do: GenServer.cast(via_tuple(zone_id, instance_id), {:chat, guid, channel, line})
 
-  @doc "A player's active Limited Action Set changed (Spell4Base ids on it)."
-  @spec set_action_set({non_neg_integer(), instance_id()}, non_neg_integer(), [non_neg_integer()]) ::
-          :ok
-  def set_action_set({zone_id, instance_id}, guid, spell4_base_ids),
-    do: GenServer.cast(via_tuple(zone_id, instance_id), {:set_action_set, guid, spell4_base_ids})
+  @doc """
+  A Limited Action Set message from a player's client (`BezgelorWorld.Zone.SpecHooks.request/3`):
+  `{:changes, packet}`, `{:set_spec, index}`, `{:set_stance, index}`,
+  `{:respec, packet}`, `{:commit_amps, packet}` or `{:shortcut, packet}`.
+  """
+  @spec spec_request({non_neg_integer(), instance_id()}, non_neg_integer(), term()) :: :ok
+  def spec_request({zone_id, instance_id}, guid, request),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:spec_request, guid, request})
+
+  @doc "A spell effect gave a player action set progress (`SpecHooks.grant/3`)."
+  @spec spec_grant({non_neg_integer(), instance_id()}, non_neg_integer(), term()) :: :ok
+  def spec_grant({zone_id, instance_id}, guid, grant),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:spec_grant, guid, grant})
+
+  @doc "An administrator's change to a player's action sets (`SpecHooks.admin/3`); `{:error, :not_found}` when it is not here."
+  @spec spec_admin({non_neg_integer(), instance_id()}, non_neg_integer(), term()) :: :ok | {:error, :not_found}
+  def spec_admin({zone_id, instance_id}, guid, action),
+    do: GenServer.call(via_tuple(zone_id, instance_id), {:spec_admin, guid, action}, @call_timeout)
 
   @doc "A player activated (used) a unit (ClientActivateUnitCast)."
   @spec activate_unit({non_neg_integer(), instance_id()}, non_neg_integer(), non_neg_integer()) ::
@@ -819,7 +833,9 @@ defmodule BezgelorWorld.Zone.Instance do
     state = if Map.get(request, :user_initiated, true), do: dismount_player(state, guid), else: state
 
     {:noreply,
-     update_caster(state, guid, fn caster, unit -> traced_cast(caster, request, unit, now) end)}
+     update_caster(state, guid, fn caster, unit, info ->
+       traced_cast(caster, SpecHooks.with_tier(request, info), unit, now)
+     end)}
   end
 
   @impl true
@@ -1081,12 +1097,12 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   @impl true
-  def handle_cast({:set_action_set, guid, bases}, state) do
-    case state.player_info[guid] do
-      nil -> {:noreply, state}
-      _info -> {:noreply, put_in(state.player_info[guid].spells.action_set, bases)}
-    end
-  end
+  def handle_cast({:spec_request, guid, request}, state),
+    do: {:noreply, SpecHooks.request(state, guid, request)}
+
+  @impl true
+  def handle_cast({:spec_grant, guid, grant}, state),
+    do: {:noreply, SpecHooks.grant(state, guid, grant)}
 
   @impl true
   def handle_cast({:activate_unit, guid, unit_id}, state) do
@@ -1111,6 +1127,13 @@ defmodule BezgelorWorld.Zone.Instance do
     do: {:noreply, update_quests(state, guid, &PlayerPaths.request(&1, request))}
 
   @impl true
+  def handle_call({:spec_admin, guid, action}, _from, state) do
+    if Map.has_key?(state.player_info, guid),
+      do: {:reply, :ok, SpecHooks.admin(state, guid, action)},
+      else: {:reply, {:error, :not_found}, state}
+  end
+
+  @impl true
   def handle_call({:enter, entity, character, connection}, from, state),
     do: handle_call({:enter, entity, character, connection, %{}}, from, state)
 
@@ -1132,6 +1155,7 @@ defmodule BezgelorWorld.Zone.Instance do
     state = drop_player(state, entity.guid, :reenter)
 
     others = Map.to_list(state.player_info)
+    {spec, spec_spells} = SpecHooks.enter(character)
     equipped = PlayerProperties.equipped_items(character)
     properties = PlayerProperties.for_character(character, equipped)
 
@@ -1149,12 +1173,11 @@ defmodule BezgelorWorld.Zone.Instance do
       # (which depends on the equipped weapon); refreshed on re-entry.
       properties: properties,
       default_attack: DefaultAttack.spell4_id(character, equipped),
-      # Known abilities and the Limited Action Set (Spell4Base ids), for spell
-      # prerequisites. The action set is the saved one (or the default).
-      spells: %{
-        abilities: AbilityPackets.abilities(character),
-        action_set: character |> AbilityPackets.action_set(0) |> Map.values()
-      },
+      # Known abilities, the active Limited Action Set (Spell4Base ids) and the
+      # augment spells of its AMPs, for spell prerequisites; `spec` is the
+      # character's action sets, tiers, AMPs and stance (Zone.SpecHooks).
+      spells: Map.merge(%{abilities: AbilityPackets.abilities(character)}, spec_spells),
+      spec: spec,
       target: nil,
       # Class resources (Kinetic Energy, ...), from 0 on each entry; the client
       # starts at 0 too.
@@ -1482,36 +1505,18 @@ defmodule BezgelorWorld.Zone.Instance do
      end)}
   end
 
-  # The class's innate passive spells (Class spell4IdInnateAbilityPassive00..02
-  # whose prerequisiteIdInnateAbility the player meets), cast by the player:
-  # stance passives such as the Stalker's Nano Skin (stealth procs) and the
-  # Engineer's Eradicate mode. Designed: NexusForever casts none; the client
-  # shows them as passive buffs.
-  def handle_info({:innate_passives, guid}, state) do
-    now = now()
+  # The lasting spells of a player's action sets: the augment spells of the
+  # active set's AMPs and the chosen stance's passive (Class
+  # spell4IdInnateAbilityPassive00..02: the Stalker's Nano Skin, the
+  # Engineer's Eradicate mode). Designed: NexusForever casts none; the client
+  # shows them as passive buffs (Zone.SpecHooks).
+  def handle_info({:innate_passives, guid}, state), do: {:noreply, SpecHooks.entered(state, guid)}
 
-    state =
-      with %{character: character} <- state.player_info[guid],
-           {:ok, class} <- BezgelorData.Store.get_class(Map.get(character, :class)) do
-        for i <- 0..2,
-            spell = Map.get(class, :"spell4IdInnateAbilityPassive0#{i}", 0),
-            spell > 0,
-            reduce: state do
-          state ->
-            prerequisite = Map.get(class, :"prerequisiteIdInnateAbility0#{i}", 0)
-
-            update_caster(state, guid, fn caster, unit ->
-              if i == 0 and BezgelorWorld.Spell.Prerequisite.met?(prerequisite, unit),
-                do: Caster.cast(caster, %{spell4_id: spell, user_initiated: false}, unit, now),
-                else: {caster, []}
-            end)
-        end
-      else
-        _ -> state
-      end
-
-    {:noreply, state}
-  end
+  # Spells leaving and joining a player's action sets (SpecHooks): the ones
+  # that left have their auras removed, the new ones are cast quietly (only
+  # their lasting effects count, no cast animation).
+  def handle_info({:spec_auras, guid, remove, cast}, state),
+    do: {:noreply, apply_spec_auras(state, guid, remove, cast)}
 
   # Creature AI: combat every tick, idle movement and aggro every @idle_ticks.
   def handle_info({:creature_tick, n}, state) do
@@ -1717,6 +1722,7 @@ defmodule BezgelorWorld.Zone.Instance do
   defp state_action?({:quest_advance, _, _, _}), do: true
   defp state_action?({:summon_mount, _, _}), do: true
   defp state_action?({:unlock_mount, _, _}), do: true
+  defp state_action?({:spec_grant, _, _}), do: true
   defp state_action?({:title_grant, _, _}), do: true
   defp state_action?({:heal, _, _}), do: true
   defp state_action?({:absorb, _, _, _}), do: true
@@ -1748,6 +1754,10 @@ defmodule BezgelorWorld.Zone.Instance do
 
   defp apply_state_action(state, _guid, {:unlock_mount, target, spell4_id}),
     do: unlock_player_mount(state, target, spell4_id)
+
+  # UnlockActionBar, UnlockInlaidAugment and GiveAbilityPointsToPlayer effects.
+  defp apply_state_action(state, _guid, {:spec_grant, target, grant}),
+    do: SpecHooks.grant(state, target, grant)
 
   # TitleGrant: the player's tracker adds the title (and tells the client).
   defp apply_state_action(state, _guid, {:title_grant, target, title_id}) do
@@ -2071,11 +2081,43 @@ defmodule BezgelorWorld.Zone.Instance do
 
   # A cast by a player or a creature that isn't the one acting now (a
   # periodic proxy, a proc): through its own caster.
+  # Quietly put spells on a player and take others off (Zone.SpecHooks): only a
+  # cast's lasting effects are kept (auras and what they set going), none of
+  # its animation or packets.
+  defp apply_spec_auras(state, guid, remove, cast) do
+    state =
+      Enum.reduce(remove, state, fn spell4_id, state ->
+        change_player_auras(state, guid, &PlayerAuras.remove(&1, guid, {:spell4, spell4_id}, :removed))
+      end)
+
+    now = now()
+
+    Enum.reduce(cast, state, fn spell4_id, state ->
+      case state.player_info[guid] do
+        %{caster: caster, ghost: nil} = info ->
+          with %Entity{} = entity <- state.entities[guid] do
+            unit = Map.put(player_unit(entity, info), :in_combat?, MapSet.member?(state.players_in_combat, guid))
+            {caster, actions} = Caster.cast(caster, %{spell4_id: spell4_id, user_initiated: false}, unit, now)
+            state = put_in(state.player_info[guid].caster, caster)
+            Enum.reduce(Enum.filter(actions, &state_action?/1), state, &apply_state_action(&2, guid, &1))
+          else
+            _ -> state
+          end
+
+        _ ->
+          state
+      end
+    end)
+  end
+
   defp cast_for(state, caster_guid, request, now) do
     request = Map.put_new(request, :user_initiated, false)
 
     if Map.has_key?(state.player_info, caster_guid),
-      do: update_caster(state, caster_guid, fn caster, unit -> Caster.cast(caster, request, unit, now) end),
+      do:
+        update_caster(state, caster_guid, fn caster, unit, info ->
+          Caster.cast(caster, SpecHooks.with_tier(request, info), unit, now)
+        end),
       else: update_creature_caster(state, caster_guid, &Caster.cast(&1, request, &2, now))
   end
 
@@ -2839,7 +2881,7 @@ defmodule BezgelorWorld.Zone.Instance do
       send_player_stats(entity, character, properties, connection)
       send_packet_to_players(state, %ServerEntityHealthUpdate{unit_id: guid, health: entity.health}, guid)
       SocialHooks.level_changed(character)
-      state
+      SpecHooks.leveled_up(state, guid, old_level)
     else
       _ -> state
     end

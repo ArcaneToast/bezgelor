@@ -8,7 +8,8 @@ defmodule BezgelorWorld.Spell.Unit do
         abilities, action_set, vitals, auras, class}
 
   `abilities` (known) and `action_set` (Limited Action Set) are Spell4Base ids,
-  for prerequisites (`BezgelorWorld.Spell.Prerequisite`); empty for creatures.
+  and `amps` the augment Spell4 ids of the AMPs taken, for prerequisites
+  (`BezgelorWorld.Spell.Prerequisite`); empty for creatures.
   `vitals` are class resources (`BezgelorWorld.Spell.Vital`), `auras` the
   Spell4 ids the unit is under (none are tracked yet), `class` a player's class
   id (nil for creatures; resolves class-specific vitals).
@@ -59,6 +60,8 @@ defmodule BezgelorWorld.Spell.Unit do
       alive?: (entity.health || 0) > 0,
       abilities: Map.get(spells, :abilities, []),
       action_set: Map.get(spells, :action_set, []),
+      # The augment spells of the AMPs taken (Prerequisite "Unknown50" AMP gates)
+      amps: Map.get(spells, :amps, []),
       vitals: vitals,
       auras: [],
       class: Map.get(character, :class)

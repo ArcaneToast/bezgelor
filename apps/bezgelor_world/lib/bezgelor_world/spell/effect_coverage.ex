@@ -20,8 +20,8 @@ defmodule BezgelorWorld.Spell.EffectCoverage do
 
   # Types the caster itself handles: VitalModifier, Damage (and DoTs), Proxy,
   # QuestAdvanceObjective, Teleport, RapidTransport, SummonMount, UnlockMount,
-  # Transference.
-  @core [0x01, 0x08, 0x1A, 0x2A, 0x41, 0x8B, 0x24, 0x7D, 0x05]
+  # Transference, UnlockActionBar, GiveAbilityPointsToPlayer, UnlockInlaidAugment.
+  @core [0x01, 0x08, 0x1A, 0x2A, 0x41, 0x8B, 0x24, 0x7D, 0x05, 0x14, 0x4E, 0x7F]
   @fluff 0x11
 
   @doc "Create the counters table. Called from `BezgelorWorld.Application.start/2`."
