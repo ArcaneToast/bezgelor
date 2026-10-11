@@ -164,6 +164,81 @@ defmodule BezgelorProtocol.ClientOracle.MailPacketsTest do
     end
   end
 
+  describe "a mailbox entity (ServerEntityCreate, EntityType 12)" do
+    alias BezgelorProtocol.Packets.World.ServerEntityCreate
+
+    defp mailbox_state(spawn_extra \\ %{}) do
+      %{
+        entity: %BezgelorCore.Entity{
+          guid: 0x4000_0002,
+          type: :creature,
+          name: "Mailbox",
+          level: 1,
+          position: {4324.9, -751.5, -5674.7},
+          rotation: {1.0, 0.0, 0.0},
+          health: 10,
+          max_health: 10,
+          creature_id: 10_956,
+          faction: 219
+        },
+        template: %{display_info: 24_454, max_health: 10, level: 1, faction: :neutral},
+        ai: BezgelorCore.AI.new({4324.9, -751.5, -5674.7}, wander_enabled: false),
+        spawn_def:
+          Map.merge(
+            %{
+              entity_type: 12,
+              creature_id: 10_956,
+              display_info: 24_454,
+              faction1: 219,
+              faction2: 219
+            },
+            spawn_extra
+          ),
+        world_id: 426
+      }
+    end
+
+    test "is written with the mailbox model: the creature id alone, no unit stats" do
+      packet = ServerEntityCreate.from_creature(mailbox_state())
+      assert packet.entity_type == 12
+      assert packet.stats == []
+      assert packet.properties == []
+      assert packet.create_flags == 0
+
+      payload = ClientOracle.encode(ServerEntityCreate, packet)
+      assert :ok = ClientOracle.accepts?(:server_entity_create, payload)
+
+      assert {:error, _} =
+               ClientOracle.accepts?(:server_entity_create, binary_part(payload, 0, byte_size(payload) - 4))
+    end
+
+    test "with the stats captured at its spawn" do
+      state =
+        mailbox_state(%{stat_overrides: [%{stat_id: 10, value: 1.0}, %{stat_id: 15, value: 1.0}]})
+
+      packet = ServerEntityCreate.from_creature(state)
+      assert Enum.map(packet.stats, &elem(&1, 0)) == [10, 15]
+
+      assert :ok =
+               ClientOracle.accepts?(
+                 :server_entity_create,
+                 ClientOracle.encode(ServerEntityCreate, packet)
+               )
+    end
+
+    test "the model is 18 bits, so it differs from a creature's 26" do
+      mailbox = ClientOracle.encode(ServerEntityCreate, ServerEntityCreate.from_creature(mailbox_state()))
+
+      creature =
+        ClientOracle.encode(
+          ServerEntityCreate,
+          ServerEntityCreate.from_creature(put_in(mailbox_state().spawn_def.entity_type, 0))
+        )
+
+      refute mailbox == creature
+    end
+  end
+
   describe "ServerPlayerInfoBasicResponse (a mail sender's name)" do
     test "a character" do
       check(ServerPlayerInfoBasicResponse, %ServerPlayerInfoBasicResponse{

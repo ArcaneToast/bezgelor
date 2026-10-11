@@ -207,7 +207,7 @@ defmodule BezgelorWorld.Mail.Service do
   end
 
   # Specific mails that have arrived.
-  defp push_mails(state, cid, ids) do
+  defp push_mails(state, cid, ids, now \\ nil) do
     case online_pid(state, cid) do
       nil ->
         state
@@ -215,7 +215,7 @@ defmodule BezgelorWorld.Mail.Service do
       pid ->
         state = entry_for(state, cid, pid)
         entry = state.known[cid]
-        now = DateTime.utc_now()
+        now = now || DateTime.utc_now()
         fresh = Enum.reject(ids, &MapSet.member?(entry.ids, &1))
         mails = Db.list_by_ids(cid, fresh, now)
 
@@ -273,7 +273,7 @@ defmodule BezgelorWorld.Mail.Service do
     state.last_tick
     |> Db.due_deliveries(now)
     |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
-    |> Enum.reduce(state, fn {cid, ids}, state -> push_mails(state, cid, ids) end)
+    |> Enum.reduce(state, fn {cid, ids}, state -> push_mails(state, cid, ids, now) end)
     |> Map.put(:last_tick, now)
   rescue
     error ->

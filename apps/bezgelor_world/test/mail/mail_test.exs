@@ -6,13 +6,14 @@ defmodule BezgelorWorld.MailTest do
   use ExUnit.Case, async: false
 
   import Ecto.Query, only: [from: 2]
+  import BezgelorWorld.MailFixtures
 
-  alias BezgelorDb.{Accounts, Characters, Realms, Repo}
+  alias BezgelorDb.Repo
   alias BezgelorDb.Inventory, as: DbInventory
   alias BezgelorDb.Mail, as: Db
   alias BezgelorDb.Schema.InventoryItem
   alias BezgelorProtocol.PacketReader
-  alias BezgelorWorld.{Mail, WorldManager}
+  alias BezgelorWorld.Mail
   alias BezgelorWorld.Mail.Service
 
   alias BezgelorProtocol.Packets.World.{
@@ -39,52 +40,6 @@ defmodule BezgelorWorld.MailTest do
     {:ok, sender: sender, receiver: receiver}
   end
 
-  defp player(prefix) do
-    {:ok, account} = Accounts.create_account("mail#{System.unique_integer([:positive])}@test.com", "password123")
-
-    realm =
-      List.first(Realms.list_realms()) ||
-        elem(Realms.create_realm(%{name: "MailW", address: "127.0.0.1", port: 24000, type: :pve}), 1)
-
-    suffix =
-      System.unique_integer([:positive])
-      |> Integer.to_string()
-      |> String.to_charlist()
-      |> Enum.map(&(&1 + 49))
-      |> to_string()
-
-    {:ok, character} =
-      Characters.create_character(account.id, %{
-        realm_id: realm.id,
-        name: prefix <> suffix,
-        sex: 0,
-        race: 1,
-        class: 1,
-        faction_id: 167,
-        world_id: 426,
-        world_zone_id: 647
-      })
-
-    {:ok, _} = DbInventory.modify_currency(character.id, :gold, 100_000)
-    %{account: account, character: character}
-  end
-
-  defp ctx(p, in_range \\ true) do
-    %{
-      character_id: p.character.id,
-      character_name: p.character.name,
-      at_mailbox?: fn unit -> in_range and unit != 0 end
-    }
-  end
-
-  defp give(p, item_id, quantity, max_stack \\ 1) do
-    {:ok, [item]} = DbInventory.add_item(p.character.id, item_id, quantity, %{max_stack: max_stack})
-    item
-  end
-
-  defp credits(p), do: DbInventory.get_currency(p.character.id, :gold)
-  defp items(p), do: DbInventory.get_items(p.character.id, :bag)
-
   defp send_req(to, extra \\ %{}) do
     Map.merge(
       %{
@@ -104,11 +59,6 @@ defmodule BezgelorWorld.MailTest do
 
   # Fill the bags (16 slots).
   defp fill_bags(p), do: for(_ <- 1..16, do: give(p, @single, 1))
-
-  defp online(p) do
-    :ok = WorldManager.register_session(p.account.id, p.character.id, p.character.name, self())
-    on_exit(fn -> WorldManager.unregister_session(p.account.id) end)
-  end
 
   describe "sending" do
     test "a text mail costs the postage and arrives", %{sender: s, receiver: r} do
@@ -134,7 +84,7 @@ defmodule BezgelorWorld.MailTest do
       assert [%ServerCombatReward{new_value: balance}, %ServerItemDelete{reason: :mail}, %ServerItemDelete{reason: :mail}, %ServerMailResult{result: :ok}] = packets
       assert balance == credits(s)
       assert credits(s) < 100_000 - 1_000 - 1_000 + 1
-      assert items(s) == []
+      assert bag_items(s) == []
 
       [mail] = Db.list_inbox(r.character.id)
       assert mail.currency_amount == 1_000
@@ -163,7 +113,7 @@ defmodule BezgelorWorld.MailTest do
                Mail.send_mail(ctx(s, false), send_req(r, %{item_guids: [sword.id]}))
 
       assert credits(s) == 100_000
-      assert length(items(s)) == 1
+      assert length(bag_items(s)) == 1
       assert Db.count(r.character.id) == 0
     end
 
@@ -194,7 +144,7 @@ defmodule BezgelorWorld.MailTest do
                Mail.send_mail(ctx(s), send_req(r, %{item_guids: [sword.id]}))
 
       assert credits(s) == 10
-      assert [_] = items(s)
+      assert [_] = bag_items(s)
       assert Db.count(r.character.id) == 0
     end
 
@@ -268,7 +218,7 @@ defmodule BezgelorWorld.MailTest do
                Mail.take_attachment(ctx(r), %{mail_id: mail.id, index: 1, mailbox_unit_id: 99})
 
       assert id == mail.id
-      assert [%{item_id: @stackable, quantity: 4}] = items(r)
+      assert [%{item_id: @stackable, quantity: 4}] = bag_items(r)
       assert [%{index: 0, item_id: @single}] = Db.get_mail(mail.id).attachments
       assert [%{event: "attachment_taken"} | _] = Db.search_log(event: "attachment_taken")
     end
@@ -277,7 +227,7 @@ defmodule BezgelorWorld.MailTest do
       req = %{mail_id: mail.id, index: 0, mailbox_unit_id: 99}
       assert [_, %{result: :ok}] = Mail.take_attachment(ctx(r), req)
       assert [%ServerMailTakeAttachment{result: :mail_no_attachment}] = Mail.take_attachment(ctx(r), req)
-      assert length(items(r)) == 1
+      assert length(bag_items(r)) == 1
     end
 
     test "a full bag refuses and leaves the mail alone", %{receiver: r, mail: mail} do
@@ -287,7 +237,7 @@ defmodule BezgelorWorld.MailTest do
                Mail.take_attachment(ctx(r), %{mail_id: mail.id, index: 0, mailbox_unit_id: 99})
 
       assert length(Db.get_mail(mail.id).attachments) == 2
-      assert length(items(r)) == 16
+      assert length(bag_items(r)) == 16
     end
 
     test "out of reach of a mailbox, or someone else's mail, is refused", %{sender: s, receiver: r, mail: mail} do
@@ -314,7 +264,7 @@ defmodule BezgelorWorld.MailTest do
     test "taking all takes every attachment, stopping at a full bag", %{receiver: r, mail: mail} do
       packets = Mail.take_all(ctx(r), %{mail_ids: [mail.id], mailbox_unit_id: 99})
       assert Enum.count(packets, &match?(%ServerMailTakeAttachment{result: :ok}, &1)) == 2
-      assert length(items(r)) == 2
+      assert length(bag_items(r)) == 2
       assert Db.get_mail(mail.id).attachments == []
     end
 
@@ -323,7 +273,7 @@ defmodule BezgelorWorld.MailTest do
 
       packets = Mail.take_all(ctx(r), %{mail_ids: [mail.id], mailbox_unit_id: 99})
       assert %ServerMailTakeAttachment{result: :item_inventory_full} = List.last(packets)
-      assert length(items(r)) == 16
+      assert length(bag_items(r)) == 16
       assert length(Db.get_mail(mail.id).attachments) == 1
     end
   end
@@ -363,7 +313,7 @@ defmodule BezgelorWorld.MailTest do
 
       Mail.take_all(ctx(r), %{mail_ids: [mail.id], mailbox_unit_id: 99})
       assert credits(r) == 100_300
-      assert length(items(r)) == 1
+      assert length(bag_items(r)) == 1
     end
   end
 

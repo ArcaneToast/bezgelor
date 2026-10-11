@@ -86,7 +86,7 @@ defmodule BezgelorWorld.Mail.Expiry do
               subject_prefix: "Expired: "
             )
 
-          log(mail, "expired_returned", sender.name, now)
+          log(returned, "expired_returned", sender.name, now)
           telemetry(:expired, %{returned: 1}, %{})
 
           Logger.info(
