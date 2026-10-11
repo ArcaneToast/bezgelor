@@ -39,7 +39,7 @@ player casting/damage/kill (M3/M4), threshold spells, Kinetic Energy.
 | GM commands (level, xp, item, credits, teleport, creature attack) | NF command categories | done |
 | Headless end-to-end client (real protocol + oracle) | — | done; covers login, combat, death, quests, inventory, teleport, GM commands |
 | Hot paths: PacketRegistry, sessions, single encrypted send path | review items | done |
-| Other classes' cast methods and resources | none in NF | agent in progress |
+| Other classes' cast methods and resources | none in NF | done: channels, multiphase, ChargeRelease, ability charges, resources/costs/Focus, heals/absorbs/Gate; all 40 level 1-6 abilities of the five classes cast over the wire (docs/research/2026-10-10-other-classes.md); PressHold not yet |
 | Paths: path log, XP/levels/rewards, change/unlock, episodes, kill/activate missions | NF PathManager (partial); missions designed | done (`docs/research/2026-10-10-paths.md`); holdouts, scans, vistas, settler builds need their systems |
 | Quests: more objective types, communicator | NF partial | agent in progress |
 | Flight-path taxis | none in NF (client RE) | agent in progress |

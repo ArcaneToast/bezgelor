@@ -286,6 +286,15 @@ Ported from NexusForever; full notes in `docs/research/2026-10-10-mounts.md`.
 7. Report: no button, no cast, an invisible mount, the character moving
    instead of the mount, "Unhandled network message".
 
+## M. Other classes (new)
+
+Engineer, Esper, Medic, Stalker and Spellslinger: channels (Electrocute),
+multiphase casts (Pulse Blast, Quick Draw), Charged Shot (hold and release),
+ability charges, class resources and Focus, heals, absorbs, Gate. Steps in
+`docs/research/2026-10-10-other-classes.md` (Client test checklist).
+`!character resource <vital> <amount>` fills a resource (6: Psi Points /
+Volatility / Actuators / Kinetic Energy, 8: Suit Power, 9: Spell Power, 15: Focus).
+
 ## Not in this round
 
 - Loot tables: kills give credits and, half the time, a family junk item

@@ -153,14 +153,15 @@ Without it the Engineer's level 1 builder builds nothing.
 
 ## For the aura framework (main)
 
-Effects the starting abilities use that this branch leaves alone:
-CCStateSet (Zap, Crush, Paralytic Surge, Stagger, Gate's stun, Hyper Wave,
-Razor Storm), UnitPropertyModifier (Volatile Injection, Hyper Wave, Gate,
-Fissure, Mind Burst's Reckful), Proc (Stagger, Analyze Weakness, Psychic
+Main's aura framework (merged before this branch was rebased) already keeps
+CCStateSet, UnitPropertyModifier and Fluff effects with a duration as auras
+and runs Damage rows with a tickTime as DoTs (Ignite). Still open for the
+starting abilities:
+Proc (Stagger, Analyze Weakness, Psychic
 Frenzy's focus add), SpellForceRemove (Quick Draw, Discharge, Emission,
 Fissure, Atomize, Punish, Whiplash, Razor Storm, Flame Burst, Mind Burst),
-DoT (Ignite: its Damage row has tickTime, today applied once), HoT (Mending
-Probes), periodic proxies (Volatile Injection's Volatility gain 78061,
+HoT (Mending Probes: its Heal row has a tickTime; Spell.SupportEffects skips
+periodic heals), periodic proxies (Volatile Injection's Volatility gain 78061,
 Spectral Form's Psi generation), ModifyInterruptArmor (Phantasmal Armor),
 ModifySpell (Reverie), ModifyAbilityCharges (Mind Burst's rune), SummonPet
 (Artillerybot), effect 112 (Phantasmal Armor visual), 151 (Analyze Weakness),
@@ -218,6 +219,20 @@ display, Kinetic Energy / Volatility / Psi decay out of combat.
 | 6 | Runes of Protection | 23441/39092 | Normal | 137 Focus | absorb |
 | 6 | Vitality Burst | 23479/39132 | ChargeRelease | 61 Focus | heal |
 | 6 | Runic Healing | 23012/38507 | Multiphase (2 s) | 16 Focus/phase | heal |
+
+## Over the wire (headless client)
+
+`class_abilities_test.exs` (run with `--include database`; ~30 min on a busy
+machine, the oracle checks every packet; creature ServerEntityCommand traffic
+is skipped, oracle-tested on its own) creates a level 6 character of each
+class, tops up its resources with `!character resource` before each cast and
+casts each level 1-6 ability at a yeti. All 40 start (ServerSpellStart) and
+every packet passes the client's parser. Observed: Electrocute and Particle
+Ejector 6 pulses + Finish, Flak Cannon 6 pulses of its proxy, Pulse Blast /
+Quick Draw / Impale / Stagger / Shred / Fissure / Runic Healing phase Gos +
+Finish, Charged Shot and Vitality Burst Start/Update/Clear, Concentrated
+Blade and Punish charge packets, Gate's SetPosition, Focus / Suit Power /
+Spell Power stat updates, heals as health updates and combat logs.
 
 ## Open questions (need the client)
 
