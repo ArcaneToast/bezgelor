@@ -63,7 +63,7 @@ defmodule BezgelorProtocol.ClientOracle.AccountPacketsTest do
   end
 
   test "ServerEntitlement (character)" do
-    check(:server_entitlement, ServerEntitlement, %ServerEntitlement{entitlement_id: 3, count: 6})
+    check(:server_entitlement, ServerEntitlement, %ServerEntitlement{entitlement: 3, count: 6})
   end
 
   test "ServerAccountOperationResult" do

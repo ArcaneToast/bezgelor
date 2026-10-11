@@ -88,7 +88,6 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   @entity_type_player 20
   @entity_type_pet 24
   @entity_type_ghost 23
-  @entity_type_pet 24
   @entity_type_simple_collidable 32
 
   # Entity types whose model is {CreatureId(18), QuestChecklistIdx(8)}
@@ -397,16 +396,6 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       |> PacketWriter.write_bits(p.seat_position, 3)
       |> PacketWriter.write_bits(p.unit_id, 32)
     end)
-  end
-
-  # NexusForever PetEntityModel: CreatureId 18 bits, OwnerId uint32, an unknown
-  # 15-bit field, then the pet's name (wide string; empty for a vanity pet).
-  defp write_entity_model(writer, %{entity_type: @entity_type_pet} = packet) do
-    writer
-    |> PacketWriter.write_bits(packet.creature_id, 18)
-    |> PacketWriter.write_bits(packet.owner_id, 32)
-    |> PacketWriter.write_bits(0, 15)
-    |> PacketWriter.write_wide_string(packet.name || "")
   end
 
   # Default to player model for unknown types (shouldn't happen)
@@ -817,7 +806,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       entity_type: @entity_type_pet,
       creature_id: pet.creature_id,
       owner_id: pet.owner_id,
-      name: Map.get(pet, :name, ""),
+      pet_name: Map.get(pet, :name, ""),
       create_flags: Map.get(pet, :create_flags, 0x01),
       stats: [
         {@stat_health, @stat_type_integer, 800},

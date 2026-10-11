@@ -83,30 +83,6 @@ defmodule BezgelorProtocol.Packets.World.ServerAccountEntitlement do
   end
 end
 
-defmodule BezgelorProtocol.Packets.World.ServerEntitlement do
-  @moduledoc """
-  ServerEntitlement (0x0918): a **character** entitlement's new count (fires
-  CharacterEntitlementUpdate; the Costumes window reads CostumeSlots from it).
-  Entitlement id 14 bits, count 32.
-  """
-  @behaviour BezgelorProtocol.Packet.Writable
-
-  alias BezgelorProtocol.PacketWriter
-
-  defstruct entitlement_id: 0, count: 0
-
-  @impl true
-  def opcode, do: :server_entitlement
-
-  @impl true
-  def write(%__MODULE__{} = p, writer) do
-    {:ok,
-     writer
-     |> PacketWriter.write_bits(p.entitlement_id, 14)
-     |> PacketWriter.write_bits(p.count, 32)}
-  end
-end
-
 defmodule BezgelorProtocol.Packets.World.ServerAccountOperationResult do
   @moduledoc """
   ServerAccountOperationResult (0x0970): the answer to an account operation

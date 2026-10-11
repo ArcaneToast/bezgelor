@@ -77,7 +77,7 @@ defmodule BezgelorWorld.Account.AccountLayerTest do
     end
 
     test "a character entitlement is sent as ServerEntitlement and moves the reward properties", %{ctx: ctx, character: character} do
-      assert {:ok, 2, [%ServerEntitlement{entitlement_id: 3, count: 2}, %ServerRewardPropertySet{properties: props}]} =
+      assert {:ok, 2, [%ServerEntitlement{entitlement: 3, count: 2}, %ServerRewardPropertySet{properties: props}]} =
                AccountEntitlements.add(ctx, 3, 2)
 
       assert Entitlements.list_character(character.id) == %{3 => 2}

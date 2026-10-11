@@ -132,7 +132,7 @@ defmodule BezgelorWorld.Account.Entitlements do
 
         :character ->
           Db.set_character(ctx.character_id, id, amount)
-          %ServerEntitlement{entitlement_id: id, count: amount}
+          %ServerEntitlement{entitlement: id, count: amount}
       end
 
     tier = Tier.of(ctx.account_id)
