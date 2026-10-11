@@ -52,8 +52,6 @@ defmodule BezgelorWorld.Handler.AchievementHandler do
     ServerAchievementEarned
   }
 
-  alias BezgelorWorld.Handler.TitleHandler
-
   require Logger
 
   defstruct [:connection_pid, :character_id, :account_id]
@@ -456,11 +454,13 @@ defmodule BezgelorWorld.Handler.AchievementHandler do
       "Achievement #{achievement.achievement_id} earned! (#{achievement.points_awarded} points)"
     )
 
-    # Grant title if achievement has one
+    # Achievement titles (characterTitleId) wait for the titles port.
     title_id = Map.get(def_map, :title_id, 0)
 
-    if title_id > 0 and state.account_id do
-      TitleHandler.grant_title(state.connection_pid, state.account_id, title_id)
+    if title_id > 0 do
+      Logger.debug(
+        "Achievement #{achievement.achievement_id} title #{title_id} not granted (titles not ported)"
+      )
     end
 
     # Broadcast for meta achievements
