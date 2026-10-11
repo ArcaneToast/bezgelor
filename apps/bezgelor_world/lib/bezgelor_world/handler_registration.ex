@@ -190,7 +190,7 @@ defmodule BezgelorWorld.HandlerRegistration do
         Opcode.known?(opcode) and opcode not in @pending_port
       end)
 
-    Enum.each(live, fn {opcode, handler} -> PacketRegistry.register(opcode, handler) end)
+    :ok = PacketRegistry.register_many(live)
 
     if dead != [] do
       Logger.warning(
