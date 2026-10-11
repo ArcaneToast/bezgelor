@@ -198,6 +198,7 @@ require.
 | 60 s | 240 | 8.6 ms | 27.4 ms | 37.6 ms | 95 ms | 61 | 7.3 → 9.1 MB | 1,621 | 240 |
 | 300 s (machine loaded) | 1,187 | 7.4 ms | 21.9 ms | 35.0 ms | 116 ms | 64 | 7.3 → 7.4 MB | 7,775 | 1,332 |
 | 300 s, under `scripts/limited.sh` (4 schedulers, 400% CPU) | 1,190 | 6.9 ms | 19.8 ms | 22.6 ms | 109 ms | 66 | 7.3 → 9.1 MB | 7,820 | 1,312 |
+| 300 s, `scripts/limited.sh`, published (`docs/community/test-reports/soak-2026-10-11.json`) | 1,194 | 6.4 ms | 19.9 ms | 22.7 ms | 107 ms | 59 | 7.3 → 9.1 MB | 7,536 | 1,480 |
 
 In every run:
 - the zone never crashed and the combat state was consistent at every

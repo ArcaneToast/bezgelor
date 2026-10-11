@@ -164,13 +164,45 @@ defmodule BezgelorWorld.Combat.SoakTest do
       creatures_in_combat_at_end: Enum.count(final.zone_creatures.creatures, fn {_, c} -> c.ai.state == :combat end)
     }
 
-    IO.puts("\n[soak] #{inspect(report, pretty: true)}")
-
     # Leave and stop the zone: no process left behind.
+    processes_peak = length(Process.list())
     for {guid, _, _} <- players, do: Instance.leave(zone, guid)
     BezgelorWorld.Zone.InstanceSupervisor.stop_instance(world, instance)
     Process.sleep(1_000)
     processes_after = length(Process.list())
+
+    report =
+      Map.merge(report, %{
+        processes_before: processes_before,
+        processes_peak: processes_peak,
+        processes_after: processes_after,
+        casts_per_second: Float.round(report.casts / seconds(), 1),
+        zone_memory_samples_mb: Enum.map(memories, &Float.round(&1 / 1_048_576, 2)),
+        scenario: %{
+          players: @players,
+          creatures: @creatures,
+          area_m: @area,
+          classes: @classes,
+          player_level: 15,
+          creature_levels: "11-15",
+          creature_interrupt_armor: "0 (60%), 1 (20%), 2 (20%)",
+          cast_interval_ms: "1200-1800",
+          move_chance: 0.25,
+          zone_tick_ms: 250,
+          oracle: "off"
+        },
+        schedulers: System.schedulers_online(),
+        otp_release: System.otp_release(),
+        elixir: System.version()
+      })
+
+    IO.puts("\n[soak] #{inspect(report, pretty: true)}")
+
+    # SOAK_REPORT=path writes the raw numbers as JSON (docs/community/test-reports).
+    case System.get_env("SOAK_REPORT") do
+      nil -> :ok
+      path -> File.write!(path, Jason.encode!(report, pretty: true))
+    end
 
     assert report.ticks >= seconds() * 3, "too few zone ticks: #{report.ticks}"
     assert report.tick_p95_ms <= p95_budget(), "zone tick p95 #{report.tick_p95_ms} ms over #{p95_budget()} ms"
