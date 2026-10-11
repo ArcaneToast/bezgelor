@@ -1142,8 +1142,8 @@ defmodule BezgelorWorld.Guild.Core do
   @spec purchase_perk(state(), integer(), integer(), integer(), [integer()], DateTime.t()) :: {state(), effects()}
   def purchase_perk(state, actor, gid, perk_id, completed, now) do
     with {:ok, guild} <- member_guild(state, actor, gid),
-         :ok <- need(guild, actor, :spend_influence),
          :ok <- perk_guild(guild),
+         :ok <- need(guild, actor, :spend_influence),
          :ok <- perk_purchasable(guild, perk_id, completed) do
       {:ok, perk} = BezgelorData.Store.get_guild_perk(perk_id)
       cost = Map.get(perk, :purchaseInfluenceCost, 0)
@@ -1195,8 +1195,8 @@ defmodule BezgelorWorld.Guild.Core do
   @spec activate_perk(state(), integer(), integer(), integer(), DateTime.t()) :: {state(), effects()}
   def activate_perk(state, actor, gid, perk_id, now) do
     with {:ok, guild} <- member_guild(state, actor, gid),
-         :ok <- need(guild, actor, :spend_influence),
          :ok <- perk_guild(guild),
+         :ok <- need(guild, actor, :spend_influence),
          {:ok, cost} <- perk_activatable(guild, perk_id, now) do
       until = DateTime.add(now, round(@perk_days * 86_400), :second)
       guild = %{guild | influence: guild.influence - cost, perks: Map.put(guild.perks, perk_id, until)}
