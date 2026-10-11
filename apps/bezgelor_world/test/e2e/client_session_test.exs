@@ -147,4 +147,40 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
     assert entity.health > 0
     TestClient.close(client)
   end
+
+  # ClientChat (channel 14 bits, chat id u64, wide string, 5-bit format count,
+  # then a u16 message id when there are no formats).
+  defp chat(client, text) do
+    payload =
+      PacketWriter.new()
+      |> PacketWriter.write_bits(1, 14)
+      |> PacketWriter.write_uint64(0)
+      |> PacketWriter.write_wide_string(text)
+      |> PacketWriter.write_bits(0, 5)
+      |> PacketWriter.write_uint16(0)
+      |> PacketWriter.to_binary()
+
+    TestClient.send_packet(client, :client_chat, payload)
+  end
+
+  test "teleport with a chat command: the world changes and we enter it again", ctx do
+    Application.put_env(:bezgelor_world, :gm_commands_for_all, true)
+    on_exit(fn -> Application.delete_env(:bezgelor_world, :gm_commands_for_all) end)
+
+    client = ctx |> log_in() |> enter_world(ctx.character)
+    {client, _} = TestClient.collect(client, 500)
+    client = TestClient.clear(client)
+
+    # Same world, a short hop; then the client loads and says it's in.
+    client = chat(client, "!tele coordinates 4160 -724 -5383")
+    {client, _} = TestClient.expect(client, :server_change_world)
+    client = TestClient.send_packet(client, :client_entered_world, <<647::little-16>>)
+    {client, _} = TestClient.expect(client, :server_player_entered_world)
+
+    player = BezgelorCore.EntityId.player(ctx.character.id)
+    {:ok, entity} = BezgelorWorld.Zone.Instance.get_entity({426, 1}, player)
+    {x, _, _} = entity.position
+    assert_in_delta x, 4160.0, 1.0
+    TestClient.close(client)
+  end
 end
