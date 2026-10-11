@@ -158,31 +158,13 @@ defmodule BezgelorProtocol.Handler.CharacterListHandler do
     # Get all equipped items for this character
     equipped_items = Inventory.get_items(character_id, :equipped)
 
-    # Try to get display_ids from inventory items
+    # Visible equipped items, keyed by the item's ItemSlot
     gear_from_inventory =
       equipped_items
-      |> Enum.map(fn item ->
-        # Look up the item data to get display_id
-        case BezgelorData.Store.get(:items, item.item_id) do
-          {:ok, item_data} ->
-            display_id = Map.get(item_data, "display_id") || Map.get(item_data, :display_id) || 0
-
-            if display_id > 0 do
-              %ItemVisual{
-                slot: item.slot,
-                display_id: display_id,
-                colour_set_id: 0,
-                dye_data: 0
-              }
-            else
-              nil
-            end
-
-          :error ->
-            nil
-        end
+      |> BezgelorProtocol.EquippedSlot.visuals()
+      |> Enum.map(fn {slot, display_id} ->
+        %ItemVisual{slot: slot, display_id: display_id, colour_set_id: 0, dye_data: 0}
       end)
-      |> Enum.reject(&is_nil/1)
 
     # If we have gear with display_ids, use that; otherwise fall back to class defaults
     if Enum.any?(gear_from_inventory) do

@@ -1,0 +1,161 @@
+defmodule BezgelorProtocol.Packets.World.NetworkItem do
+  @moduledoc """
+  Shared item wire structures (NexusForever `Network.World.Message.Model.Shared`).
+
+  ```
+  Item:          Guid u64, Unknown0 u64, ItemId 18, ItemLocation, StackCount u32,
+                 Charges u32, RandomCircuitData u64, RandomGlyphData u32,
+                 ThresholdData u64, Durability f32, Unknown44 u32, Unknown48 u8,
+                 DyeData u32, DynamicFlags u32, ExpirationTimeLeft u32,
+                 Unknown58[2] {3, u32, u32}, Unknown70 18, Microchips 3+u32[],
+                 Glyphs 4+u32[], Unknown88 6+{14, u64}[], EffectiveItemLevel u32
+  InventoryItem: Item, Reason 6 (ItemUpdateReason)
+  ItemLocation:  Location 9 (InventoryLocation), BagIndex u32
+  ItemDragDrop:  Guid u64, DragDrop u64 (location << 8 | bag index)
+  ```
+
+  Locations (InventoryLocation): Equipped 0 (bag index = EquippedItem),
+  Inventory 1 (one flat bag), PlayerBank 2, Ability 4.
+  """
+
+  import Bitwise
+
+  alias BezgelorProtocol.PacketWriter
+
+  @locations %{equipped: 0, inventory: 1, bag: 1, bank: 2, player_bank: 2, ability: 4}
+
+  # NexusForever ItemUpdateReason
+  @reasons %{
+    stack_split: 0x00,
+    consume_charge: 0x01,
+    vendor: 0x07,
+    quest: 0x08,
+    loot: 0x0F,
+    buyback: 0x10,
+    mail: 0x14,
+    player_requested: 0x15,
+    no_reason: 0x31
+  }
+
+  @doc "InventoryLocation value for a location atom (or integer)."
+  @spec location(atom() | non_neg_integer()) :: non_neg_integer()
+  def location(loc) when is_integer(loc), do: loc
+  def location(loc) when is_map_key(@locations, loc), do: Map.fetch!(@locations, loc)
+
+  @doc "Our container type for an InventoryLocation value (nil when not stored)."
+  @spec container_type(non_neg_integer()) :: :equipped | :bag | :bank | nil
+  def container_type(0), do: :equipped
+  def container_type(1), do: :bag
+  def container_type(2), do: :bank
+  def container_type(_), do: nil
+
+  @doc "ItemUpdateReason value for a reason atom (or integer)."
+  @spec reason(atom() | non_neg_integer()) :: non_neg_integer()
+  def reason(r) when is_integer(r), do: r
+  def reason(r) when is_map_key(@reasons, r), do: Map.fetch!(@reasons, r)
+
+  @doc "NexusForever `ItemLocationToDragDropData`: location << 8 | bag index."
+  @spec drag_drop(atom() | non_neg_integer(), non_neg_integer()) :: non_neg_integer()
+  def drag_drop(loc, bag_index), do: location(loc) <<< 8 ||| (bag_index &&& 0xFFFF)
+
+  @doc """
+  Write an `Item`. Keys: `:guid`, `:item_id`, `:location`, `:bag_index`,
+  `:stack_count`, `:charges`, `:durability` (0.0-1.0, or 0-100), and optional
+  `:random_circuit_data`, `:random_glyph_data`, `:threshold_data`, `:dye_data`,
+  `:dynamic_flags`, `:expiration_time_left`, `:microchips`, `:glyphs`,
+  `:effective_item_level`.
+  """
+  @spec write_item(PacketWriter.t(), map()) :: PacketWriter.t()
+  def write_item(writer, item) do
+    microchips = item[:microchips] || []
+    glyphs = item[:glyphs] || []
+
+    writer
+    |> PacketWriter.write_uint64(item[:guid] || 0)
+    |> PacketWriter.write_uint64(0)
+    |> PacketWriter.write_bits(item[:item_id] || 0, 18)
+    |> write_location(item[:location] || :inventory, item[:bag_index] || 0)
+    |> PacketWriter.write_uint32(item[:stack_count] || 1)
+    |> PacketWriter.write_uint32(item[:charges] || 0)
+    |> PacketWriter.write_uint64(item[:random_circuit_data] || 0)
+    |> PacketWriter.write_uint32(item[:random_glyph_data] || 0)
+    |> PacketWriter.write_uint64(item[:threshold_data] || 0)
+    |> PacketWriter.write_float32(durability(item[:durability]))
+    |> PacketWriter.write_uint32(0)
+    |> PacketWriter.write_byte(0)
+    |> PacketWriter.write_uint32(item[:dye_data] || 0)
+    |> PacketWriter.write_uint32(item[:dynamic_flags] || 0)
+    |> PacketWriter.write_uint32(item[:expiration_time_left] || 0)
+    |> write_unknown58()
+    |> write_unknown58()
+    |> PacketWriter.write_bits(0, 18)
+    |> PacketWriter.write_bits(length(microchips), 3)
+    |> then(fn w -> Enum.reduce(microchips, w, &PacketWriter.write_uint32(&2, &1)) end)
+    |> PacketWriter.write_bits(length(glyphs), 4)
+    |> then(fn w -> Enum.reduce(glyphs, w, &PacketWriter.write_uint32(&2, &1)) end)
+    |> PacketWriter.write_bits(0, 6)
+    |> PacketWriter.write_uint32(item[:effective_item_level] || 0)
+  end
+
+  @doc "Write an `InventoryItem` (Item + 6-bit ItemUpdateReason)."
+  @spec write_inventory_item(PacketWriter.t(), map(), atom() | non_neg_integer()) ::
+          PacketWriter.t()
+  def write_inventory_item(writer, item, reason \\ :no_reason) do
+    writer
+    |> write_item(item)
+    |> PacketWriter.write_bits(reason(reason), 6)
+  end
+
+  @doc "Write an `ItemLocation`."
+  @spec write_location(PacketWriter.t(), atom() | non_neg_integer(), non_neg_integer()) ::
+          PacketWriter.t()
+  def write_location(writer, loc, bag_index) do
+    writer
+    |> PacketWriter.write_bits(location(loc), 9)
+    |> PacketWriter.write_uint32(bag_index)
+  end
+
+  @doc "Write an `ItemDragDrop` for an item now at `location`/`bag_index`."
+  @spec write_drag_drop(
+          PacketWriter.t(),
+          non_neg_integer(),
+          atom() | non_neg_integer(),
+          non_neg_integer()
+        ) ::
+          PacketWriter.t()
+  def write_drag_drop(writer, guid, loc, bag_index) do
+    writer
+    |> PacketWriter.write_uint64(guid)
+    |> PacketWriter.write_uint64(drag_drop(loc, bag_index))
+  end
+
+  @doc """
+  Item map for `write_item/2` from a stored inventory item (`BezgelorDb.Schema.InventoryItem`):
+  the guid is its database id, the bag index its slot (EquippedItem index for
+  equipped items, flat index otherwise).
+  """
+  @spec from_db(map()) :: map()
+  def from_db(item) do
+    %{
+      guid: item.id,
+      item_id: item.item_id,
+      location: item.container_type,
+      bag_index: item.slot,
+      stack_count: item.quantity,
+      charges: item.charges || 0,
+      durability: item.durability
+    }
+  end
+
+  defp write_unknown58(writer) do
+    writer
+    |> PacketWriter.write_bits(0, 3)
+    |> PacketWriter.write_uint32(0)
+    |> PacketWriter.write_uint32(0)
+  end
+
+  defp durability(nil), do: 1.0
+  defp durability(d) when is_float(d) and d <= 1.0, do: d
+  defp durability(d) when is_integer(d), do: d / 100.0
+  defp durability(d) when is_float(d), do: d / 100.0
+end

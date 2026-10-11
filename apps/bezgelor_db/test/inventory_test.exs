@@ -18,13 +18,26 @@ defmodule BezgelorDb.InventoryTest do
     email = "inv_test#{System.unique_integer([:positive])}@test.com"
     {:ok, account} = Accounts.create_account(email, "password123")
 
+    realm =
+      List.first(BezgelorDb.Realms.list_realms()) ||
+        elem(
+          BezgelorDb.Realms.create_realm(%{
+            name: "InvRealm#{System.unique_integer([:positive])}",
+            address: "127.0.0.1",
+            port: 24000,
+            type: :pve
+          }),
+          1
+        )
+
     {:ok, character} =
       Characters.create_character(account.id, %{
+        realm_id: realm.id,
         name: "InvTester#{System.unique_integer([:positive])}",
         sex: 0,
-        race: 0,
-        class: 0,
-        faction_id: 166,
+        race: 1,
+        class: 1,
+        faction_id: 167,
         world_id: 1,
         world_zone_id: 1
       })
@@ -242,6 +255,70 @@ defmodule BezgelorDb.InventoryTest do
 
       # Now should be slot 1
       assert {0, 1} = Inventory.find_empty_slot(character.id)
+    end
+  end
+
+  describe "NexusForever flat inventory" do
+    defp insert!(character, attrs) do
+      {:ok, item} =
+        %BezgelorDb.Schema.InventoryItem{}
+        |> BezgelorDb.Schema.InventoryItem.changeset(
+          Map.merge(%{character_id: character.id, bag_index: 0, quantity: 1}, attrs)
+        )
+        |> Repo.insert()
+
+      item
+    end
+
+    test "capacity is 16 plus equipped bags (EquippedItem 17-20)", %{character: character} do
+      assert Inventory.capacity(character.id) == 16
+      insert!(character, %{item_id: 500, container_type: :equipped, slot: 17, max_stack: 8})
+      insert!(character, %{item_id: 501, container_type: :equipped, slot: 20, max_stack: 10})
+      # Not a bag slot
+      insert!(character, %{item_id: 502, container_type: :equipped, slot: 16, max_stack: 1})
+      assert Inventory.capacity(character.id) == 34
+      assert Inventory.capacity(character.id, :bank) == 32
+    end
+
+    test "find_empty_slot uses flat indexes past 16 when bags are equipped", %{character: character} do
+      for i <- 0..15, do: insert!(character, %{item_id: 1000 + i, container_type: :bag, slot: i})
+      assert Inventory.find_empty_slot(character.id) == nil
+
+      insert!(character, %{item_id: 500, container_type: :equipped, slot: 17, max_stack: 4})
+      assert Inventory.find_empty_slot(character.id) == {0, 16}
+    end
+
+    test "apply_changes swaps, restacks, deletes and inserts atomically", %{character: character} do
+      a = insert!(character, %{item_id: 1, container_type: :bag, slot: 0})
+      b = insert!(character, %{item_id: 2, container_type: :equipped, slot: 16})
+      c = insert!(character, %{item_id: 3, container_type: :bag, slot: 1, quantity: 5, max_stack: 20})
+      d = insert!(character, %{item_id: 4, container_type: :bag, slot: 2})
+
+      assert {:ok, [new]} =
+               Inventory.apply_changes([
+                 {:place, a, :equipped, 16},
+                 {:place, b, :bag, 0},
+                 {:quantity, c, 3},
+                 {:delete, d},
+                 {:insert, %{character_id: character.id, item_id: 3, container_type: :bag,
+                    bag_index: 0, slot: 2, quantity: 2, max_stack: 20}}
+               ])
+
+      assert %{container_type: :equipped, slot: 16} = Inventory.get_item(character.id, a.id)
+      assert %{container_type: :bag, slot: 0} = Inventory.get_item(character.id, b.id)
+      assert %{quantity: 3} = Inventory.get_item(character.id, c.id)
+      assert Inventory.get_item(character.id, d.id) == nil
+      assert %{slot: 2, quantity: 2} = new
+    end
+
+    test "money maps currency columns to CurrencyType ids", %{character: character} do
+      assert Inventory.money(character.id) == %{}
+      {:ok, _} = Inventory.modify_currency(character.id, :gold, 1234)
+      {:ok, _} = Inventory.modify_currency(character.id, :renown, 5)
+      money = Inventory.money(character.id)
+      assert money[1] == 1234
+      assert money[2] == 5
+      assert Inventory.currency_field(3) == :elder_gems
     end
   end
 end

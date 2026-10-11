@@ -811,20 +811,12 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
     equipped_items = Inventory.get_items(character_id, :equipped)
 
     # Try to get display_ids from inventory items using ItemDisplaySourceEntry lookup
+    # Visible equipped items, keyed by the item's ItemSlot (ItemDisplaySourceEntry
+    # resolves display ids for items with item_source_id > 0)
     gear_from_inventory =
       equipped_items
-      |> Enum.map(fn item ->
-        # Use get_item_display_id which handles ItemDisplaySourceEntry lookup
-        # for items with item_source_id > 0 and display_id == 0
-        display_id = BezgelorData.Store.get_item_display_id(item.item_id)
-
-        if display_id > 0 do
-          {item.slot, display_id, 0, 0}
-        else
-          nil
-        end
-      end)
-      |> Enum.reject(&is_nil/1)
+      |> BezgelorProtocol.EquippedSlot.visuals()
+      |> Enum.map(fn {slot, display_id} -> {slot, display_id, 0, 0} end)
 
     # If we have gear with display_ids, use that; otherwise fall back to class defaults
     if Enum.any?(gear_from_inventory) do

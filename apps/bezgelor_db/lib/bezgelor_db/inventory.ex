@@ -22,7 +22,12 @@ defmodule BezgelorDb.Inventory do
   alias BezgelorDb.Repo
   alias BezgelorDb.Schema.{Bag, InventoryItem}
 
+  # NexusForever InventoryLocation capacities (Inventory 16, PlayerBank 32) and
+  # the EquippedItem indexes that hold inventory bags (Bag0-3) and bank bags.
   @default_backpack_size 16
+  @default_bank_size 32
+  @bag_equipped_slots 17..20
+  @bank_bag_equipped_slots 21..30
   @max_bag_slots 4
 
   # Bag Management
@@ -347,50 +352,112 @@ defmodule BezgelorDb.Inventory do
   end
 
   @doc """
-  Find first empty slot in bags.
+  Inventory capacity as NexusForever computes it: the location's default
+  slots (Inventory 16, PlayerBank 32) plus the size (`max_stack`, the bag
+  item's MaxStackCount) of each bag equipped in EquippedItem Bag0-Bag3
+  (BankBag0-9 for the bank).
+  """
+  @spec capacity(integer(), :bag | :bank) :: non_neg_integer()
+  def capacity(character_id, container_type \\ :bag) do
+    {base, slots} =
+      case container_type do
+        :bag -> {@default_backpack_size, Enum.to_list(@bag_equipped_slots)}
+        :bank -> {@default_bank_size, Enum.to_list(@bank_bag_equipped_slots)}
+      end
 
-  Uses a single query with join to avoid N+1 queries.
+    bags =
+      InventoryItem
+      |> where(
+        [i],
+        i.character_id == ^character_id and i.container_type == :equipped and
+          i.slot in ^slots
+      )
+      |> Repo.aggregate(:sum, :max_stack)
+
+    base + (bags || 0)
+  end
+
+  @doc """
+  First free index of the flat Inventory (or PlayerBank) location, as
+  `{0, index}`: `bag_index` is always 0, NexusForever (and the client) address
+  one flat bag whose capacity grows with equipped bags.
   """
   @spec find_empty_slot(integer(), atom()) :: {integer(), integer()} | nil
   def find_empty_slot(character_id, container_type \\ :bag) do
-    # Single query: get all bags and their occupied slots in one shot
-    # This replaces the previous N+1 pattern (1 query for bags + N queries for items)
-    query =
-      from b in Bag,
-        left_join: i in InventoryItem,
-          on:
-            i.character_id == b.character_id and
-              i.bag_index == b.bag_index and
-              i.container_type == ^container_type,
-        where: b.character_id == ^character_id,
-        select: {b, i.slot}
+    occupied =
+      InventoryItem
+      |> where([i], i.character_id == ^character_id and i.container_type == ^container_type)
+      |> select([i], i.slot)
+      |> Repo.all()
+      |> MapSet.new()
 
-    results = Repo.all(query)
+    capacity = capacity(character_id, container_type)
 
-    # Group slots by bag
-    bags_with_slots =
-      results
-      |> Enum.group_by(fn {bag, _slot} -> bag end, fn {_bag, slot} -> slot end)
+    case Enum.find(0..(capacity - 1)//1, &(&1 not in occupied)) do
+      nil -> nil
+      slot -> {0, slot}
+    end
+  end
 
-    # Filter bags by container type and find first with empty slot
-    bags_with_slots
-    |> Enum.filter(fn {bag, _slots} ->
-      case container_type do
-        :bag -> bag.bag_index <= @max_bag_slots
-        :bank -> bag.bag_index > @max_bag_slots
-        _ -> true
+  @doc "An item instance by its id (the guid the client knows it by)."
+  @spec get_item(integer(), integer()) :: InventoryItem.t() | nil
+  def get_item(character_id, id) do
+    Repo.get_by(InventoryItem, character_id: character_id, id: id)
+  end
+
+  @doc """
+  Apply a set of inventory changes atomically.
+
+  Changes, applied in order:
+    * `{:place, item, container_type, slot}` - the item ends at that location
+    * `{:quantity, item, n}` - new stack count
+    * `{:delete, item}`
+    * `{:insert, attrs}` - a new item (`InventoryItem.changeset/2` attrs)
+
+  Placements may form cycles (swaps), so every placed item is first parked at
+  a unique negative slot and the location index never sees a transient
+  duplicate. Returns `{:ok, inserted_items}` in insert order.
+  """
+  @spec apply_changes([tuple()]) :: {:ok, [InventoryItem.t()]} | {:error, term()}
+  def apply_changes(changes) do
+    Repo.transaction(fn ->
+      for {:place, item, _, _} <- changes do
+        set_location!(item.id, item.container_type, -item.id)
       end
-    end)
-    |> Enum.sort_by(fn {bag, _slots} -> bag.bag_index end)
-    |> Enum.find_value(fn {bag, slots} ->
-      occupied_slots = slots |> Enum.reject(&is_nil/1) |> MapSet.new()
 
-      empty_slot =
-        0..(bag.size - 1)
-        |> Enum.find(fn slot -> slot not in occupied_slots end)
+      changes
+      |> Enum.reduce([], fn
+        {:place, item, container_type, slot}, acc ->
+          set_location!(item.id, container_type, slot)
+          acc
 
-      if empty_slot, do: {bag.bag_index, empty_slot}
+        {:quantity, item, n}, acc ->
+          item = Repo.get!(InventoryItem, item.id)
+
+          case item |> InventoryItem.stack_changeset(%{quantity: n}) |> Repo.update() do
+            {:ok, _} -> acc
+            {:error, reason} -> Repo.rollback(reason)
+          end
+
+        {:delete, item}, acc ->
+          {1, _} = InventoryItem |> where([i], i.id == ^item.id) |> Repo.delete_all()
+          acc
+
+        {:insert, attrs}, acc ->
+          case %InventoryItem{} |> InventoryItem.changeset(attrs) |> Repo.insert() do
+            {:ok, item} -> [item | acc]
+            {:error, reason} -> Repo.rollback(reason)
+          end
+      end)
+      |> Enum.reverse()
     end)
+  end
+
+  defp set_location!(id, container_type, slot) do
+    {1, _} =
+      InventoryItem
+      |> where([i], i.id == ^id)
+      |> Repo.update_all(set: [container_type: container_type, bag_index: 0, slot: slot])
   end
 
   # Private Functions
@@ -497,6 +564,36 @@ defmodule BezgelorDb.Inventory do
   # ============================================================================
 
   alias BezgelorDb.Schema.CharacterCurrency
+
+  # NexusForever CurrencyType ids (CurrencyType.tbl) for our currency columns.
+  # War coins (NF enum 15) and Protostar notes have no CurrencyType.tbl row, so
+  # the client's Money[] has no slot for them.
+  @currency_type_fields %{
+    1 => :gold,
+    2 => :renown,
+    3 => :elder_gems,
+    4 => :crafting_vouchers,
+    5 => :prestige,
+    6 => :shade_silver,
+    7 => :glory
+  }
+
+  @doc "Currency column for a NexusForever CurrencyType id (nil if not stored)."
+  @spec currency_field(non_neg_integer()) :: atom() | nil
+  def currency_field(currency_type_id), do: Map.get(@currency_type_fields, currency_type_id)
+
+  @doc """
+  A character's money by NexusForever CurrencyType id (`%{1 => credits, ...}`),
+  only for currencies the client knows. Empty when the character has no
+  currency row.
+  """
+  @spec money(integer()) :: %{pos_integer() => non_neg_integer()}
+  def money(character_id) do
+    case Repo.get_by(CharacterCurrency, character_id: character_id) do
+      nil -> %{}
+      currency -> Map.new(@currency_type_fields, fn {id, field} -> {id, Map.get(currency, field) || 0} end)
+    end
+  end
 
   @doc """
   Get all currencies for a character.

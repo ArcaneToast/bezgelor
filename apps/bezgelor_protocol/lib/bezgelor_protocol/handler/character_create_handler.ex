@@ -239,7 +239,7 @@ defmodule BezgelorProtocol.Handler.CharacterCreateHandler do
     item_keys
     |> Enum.map(fn key -> get_item_id(creation_entry, key) end)
     |> Enum.filter(&(&1 > 0))
-    |> Enum.each(fn item_id -> add_equipped_item(character_id, item_id) end)
+    |> Enum.reduce(MapSet.new(), fn item_id, used -> add_equipped_item(character_id, item_id, used) end)
   end
 
   # Generate the key for itemId fields (itemId0, itemId01, itemId02, etc.)
@@ -251,34 +251,48 @@ defmodule BezgelorProtocol.Handler.CharacterCreateHandler do
     Map.get(entry, key) || Map.get(entry, String.to_atom(key)) || 0
   end
 
-  # Add a single item to the character's equipped container
-  defp add_equipped_item(character_id, item_id) do
-    case Store.get_item_slot(item_id) do
-      nil ->
-        Logger.debug("Item #{item_id} has no slot, skipping")
+  # Equip a starting item at the first free EquippedItem index its ItemSlot
+  # allows (NexusForever Inventory(owner, CharacterCreationEntry) -> ItemCreate
+  # -> Bag.GetFirstAvailableBagIndex(ItemSlot)). Returns the used indexes.
+  defp add_equipped_item(character_id, item_id, used) do
+    index =
+      (Store.get_item_slot(item_id) || 0)
+      |> BezgelorProtocol.EquippedSlot.indexes()
+      |> Enum.find(&(&1 not in used))
 
-      slot when slot > 0 ->
-        # Add item to equipped container at the correct slot
-        attrs = %{
-          character_id: character_id,
-          item_id: item_id,
-          container_type: :equipped,
-          bag_index: 0,
-          slot: slot,
-          quantity: 1,
-          max_stack: 1
-        }
+    max_stack =
+      case Store.get(:items, item_id) do
+        {:ok, item} -> max(Map.get(item, :max_stack_count) || 1, 1)
+        :error -> 1
+      end
 
-        case BezgelorDb.Repo.insert(BezgelorDb.Schema.InventoryItem.changeset(%BezgelorDb.Schema.InventoryItem{}, attrs)) do
-          {:ok, _item} ->
-            Logger.debug("Added starting item #{item_id} to slot #{slot}")
+    if index do
+      attrs = %{
+        character_id: character_id,
+        item_id: item_id,
+        container_type: :equipped,
+        bag_index: 0,
+        slot: index,
+        quantity: 1,
+        max_stack: max_stack
+      }
 
-          {:error, changeset} ->
-            Logger.warning("Failed to add starting item #{item_id}: #{inspect(changeset.errors)}")
-        end
+      case BezgelorDb.Repo.insert(
+             BezgelorDb.Schema.InventoryItem.changeset(%BezgelorDb.Schema.InventoryItem{}, attrs)
+           ) do
+        {:ok, _item} ->
+          Logger.debug("Added starting item #{item_id} to equipped index #{index}")
 
-      _ ->
-        :ok
+        {:error, changeset} ->
+          Logger.warning("Failed to add starting item #{item_id}: #{inspect(changeset.errors)}")
+      end
+
+      MapSet.put(used, index)
+    else
+      # NexusForever puts non-equippable creation items in the Inventory; the
+      # creation table only lists gear, so this doesn't happen in practice.
+      Logger.debug("Starting item #{item_id} is not equippable, skipping")
+      used
     end
   end
 end

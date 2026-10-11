@@ -26,6 +26,7 @@ defmodule BezgelorProtocol.Handler.CharacterSelectHandler do
     ServerPlayerChanged,
     ServerInstanceSettings,
     ServerHousingNeighbors,
+    NetworkItem,
     ServerPlayerCreate,
     ServerMovementControl,
     ServerTimeOfDay,
@@ -131,24 +132,22 @@ defmodule BezgelorProtocol.Handler.CharacterSelectHandler do
 
         path_initialise_data = encode_packet(ServerPathInitialise.from_character(character))
 
-        # Load inventory items for the character
-        inventory_items = Inventory.get_items(character.id)
-
+        # Stored items are already at NexusForever locations (EquippedItem
+        # index / flat Inventory index); the guid is the database id.
         inventory_maps =
-          Enum.map(inventory_items, fn item ->
-            %{
-              id: item.id,
-              item_id: item.item_id,
-              container_type: item.container_type,
-              slot: client_slot(item),
-              quantity: item.quantity,
-              durability: item.durability,
-              charges: 0
-            }
-          end)
+          character.id
+          |> Inventory.get_items()
+          |> Enum.filter(&(&1.container_type in [:equipped, :bag, :bank]))
+          |> Enum.map(&NetworkItem.from_db/1)
 
         player_create_data =
-          encode_packet(ServerPlayerCreate.from_character(character, inventory_maps))
+          encode_packet(
+            ServerPlayerCreate.from_character(
+              character,
+              inventory_maps,
+              Inventory.money(character.id)
+            )
+          )
 
         # Store character info in session for WorldEntryHandler
         state = put_in(state.session_data[:character_id], character.id)
@@ -206,16 +205,6 @@ defmodule BezgelorProtocol.Handler.CharacterSelectHandler do
     end
   end
 
-  # Equipped items are stored by ItemSlot id; the client wants the EquippedItem
-  # index (the character sheet shows nothing in a wrong slot).
-  defp client_slot(%{container_type: :equipped, slot: slot}) when is_integer(slot) do
-    case BezgelorProtocol.EquippedSlot.from_item_slot(slot) do
-      {:ok, index} -> index
-      :error -> slot
-    end
-  end
-
-  defp client_slot(item), do: item.slot
 
   defp encode_packet(%ServerWorldEnter{} = packet) do
     writer = PacketWriter.new()
