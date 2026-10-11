@@ -54,6 +54,16 @@ Blasterbots, levels 5–6) about 240 units east, around (4380, -717, -5315).
    same-level Yeti (24 plus the 50% rest bonus). The XP bar should move and
    the combat log or chat may show the experience gained.
 
+9. **Level up (new).** Tester is level 2 with 1400 experience; level 3 comes
+   at 1710 (about nine Yeti kills, or quest C.5). Expected on level up: the
+   level on your unit frame changes, your maximum health rises (character
+   sheet stats follow the new level), and at levels 4, 5, 6... the new
+   Warrior abilities appear in the ability book (Limited Action Set screen).
+10. **Action bar edits (new).** Open the Limited Action Set screen, drag an
+    ability onto the bar (or rearrange), confirm. Relog: the bar is as you
+    left it. With a different builder in slot 1, right-click attacks should
+    use it (the auto-attack casts whichever builder is on the bar).
+
 ## B. Death and resurrection (new)
 
 1. Let creatures kill you (stand in a group of Yetis).
