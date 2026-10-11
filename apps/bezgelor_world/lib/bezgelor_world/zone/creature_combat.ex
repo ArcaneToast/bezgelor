@@ -144,9 +144,10 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   # -- the combat tick --------------------------------------------------------------
 
   # CCState values that stop a creature acting (Stun, Sleep, Polymorph, Fear,
-  # Hold, Knockdown, Disable, Subdue), that stop it moving (Root) and that stop
-  # it attacking (Disarm, Silence).
-  @cc_incapacitate [0, 1, 5, 6, 7, 8, 12, 24]
+  # Hold, Knockdown, Vulnerability (a Moment of Opportunity: "the NPC is dazed
+  # and doesn't cast"), Disable, Subdue), that stop it moving (Root) and that
+  # stop it attacking (Disarm, Silence).
+  @cc_incapacitate [0, 1, 5, 6, 7, 8, 9, 12, 24]
   @cc_root [2]
   @cc_no_attack [3, 4]
 

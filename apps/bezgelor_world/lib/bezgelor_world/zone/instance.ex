@@ -2408,8 +2408,15 @@ defmodule BezgelorWorld.Zone.Instance do
         state
 
       caster ->
+        pending = caster.pending
         {caster, _actions} = Caster.interrupt(caster, @cast_result_cc_interrupt)
-        %{state | creature_casters: Map.put(state.creature_casters, guid, caster)}
+        state = %{state | creature_casters: Map.put(state.creature_casters, guid, caster)}
+
+        # The cast bar stops; a Moment of Opportunity (Zone.CombatHooks).
+        case BezgelorWorld.Zone.CombatHooks.creature_interrupted(guid, pending, &send_to_players(state, &1, &2, nil)) do
+          nil -> state
+          moo -> cast_for(state, guid, moo, now())
+        end
     end
   end
 
@@ -2752,6 +2759,7 @@ defmodule BezgelorWorld.Zone.Instance do
     entity
     |> Unit.from_player(info.character, properties, info.spells, info.vitals)
     |> Map.put(:auras, Enum.map(auras, & &1.spell4_id))
+    |> Map.put(:cc_states, BezgelorWorld.Spell.Auras.cc_states(Map.get(info, :auras, %{})))
     |> Map.put(:absorb, PlayerResources.absorb_left(info, now()))
     |> Map.put(:duel_opponent, info[:duel_opponent])
     |> Map.put(:interrupt_armor, PlayerAuras.interrupt_armor(info))

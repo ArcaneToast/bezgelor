@@ -105,6 +105,7 @@ counts are `%{count: n}`; durations are native time units (convert with
 | `[:bezgelor, :spell, :cast_request]` | `count` | `zone_id` | `CastSpellHandler` (client cast requests; creature casts are not counted) |
 | `[:bezgelor, :combat, :damage]` | `amount` (dealt, overkill excluded) | `target: :creature`, `zone_id` | `Zone.Creatures.damage/5` (damage to creatures) |
 | `[:bezgelor, :combat, :kill]` | `count` | `zone_id`, `creature_id` | `Zone.Creatures.damage/5` |
+| `[:bezgelor, :combat, :moment_of_opportunity]` | `count` | `spell4_id` (the interrupted cast) | `Zone.CombatHooks.creature_interrupted/3` |
 | `[:bezgelor, :combat, :death]` | `count` | `zone_id` | `Zone.ServiceHooks.died/2` (real player deaths; a duel defeat is not one) |
 | `[:bezgelor, :progress, :event]` | `duration`, `effects` | `kind` (`:quest_complete`, `:kill`, `:level`, ...) | `Progress.Tracker`; `kind: :quest_complete` is the quests-completed counter |
 | `[:bezgelor, :social, :chat_line]` | `count` | `channel` | `ClientChatHandler` (accepted lines) |

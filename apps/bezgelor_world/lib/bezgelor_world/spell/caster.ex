@@ -1512,10 +1512,31 @@ defmodule BezgelorWorld.Spell.Caster do
     info = %{entry: effect, effect_unique_id: effect_id}
 
     {info, new_actions} =
-      if can_damage?(victim, caster_unit) do
-        damage_target(victim, caster_unit, effect, spell4, info, opts)
-      else
-        {info, []}
+      cond do
+        can_damage?(victim, caster_unit) ->
+          damage_target(victim, caster_unit, effect, spell4, info, opts)
+
+        # An evading creature (leashed, running home) is immune: the client
+        # shows it (CombatLogImmune) and nothing lands.
+        Map.get(victim, :evading?, false) and victim.alive? ->
+          log =
+            encode(%ServerCombatLog{
+              entry:
+                {:immune,
+                 %{
+                   cast_data: %{
+                     caster_id: caster_unit.guid,
+                     target_id: victim.guid,
+                     spell4_id: spell4.id,
+                     combat_result: @combat_result_avoid
+                   }
+                 }}
+            })
+
+          {Map.put(info, :dropped, true), [{:to_all, :server_combat_log, log}]}
+
+        true ->
+          {info, []}
       end
 
     targets = List.replace_at(targets, index, %{t | effects: t.effects ++ [info]})
@@ -1546,6 +1567,7 @@ defmodule BezgelorWorld.Spell.Caster do
   # factions.
   defp can_damage?(victim, caster_unit) do
     Unit.attackable?(victim) and victim.alive? and victim.health > 0 and
+      not Map.get(victim, :evading?, false) and
       (BezgelorWorld.Zone.Duels.hostile?(victim, caster_unit) or
          (not (Map.get(victim, :type) == :player and Map.get(caster_unit, :type) == :player) and
             Faction.can_attack?(victim.faction, Map.get(caster_unit, :faction, 166))))
@@ -1588,6 +1610,7 @@ defmodule BezgelorWorld.Spell.Caster do
                  absorption: d.absorbed_amount,
                  overkill: d.overkill_amount,
                  glance: d.glance_amount,
+                 target_vulnerable: Map.get(d, :target_vulnerable, false),
                  killed: killed,
                  damage_type: d.damage_type,
                  effect_type: @effect_damage,

@@ -1,0 +1,55 @@
+defmodule BezgelorWorld.Zone.CombatHooks do
+  @moduledoc """
+  Combat rules the zone instance applies around the spell pipeline, kept out
+  of `Zone.Instance` (one-line hooks there):
+
+    * **Moment of Opportunity.** A creature whose cast (one with a cast bar,
+      Spell4 castTime > 0) is interrupted by crowd control that got through
+      its interrupt armor gets a Moment of Opportunity: it casts
+      "MoO - 4s" (Spell4 30334, CCState 9 Vulnerability on itself for 4 s:
+      it can't act and takes 50% more damage, `Spell.DamageCalculator`).
+      Its viewers are told the cast stopped (ServerSpellFinish), as the
+      client's cast bar would otherwise run on. Retail: "Interrupting a
+      telegraph cast gives a MoO: the creature is stunned, its bar turns
+      purple and it takes +50% damage" (docs/research/2026-10-11-combat-audit.md);
+      which MoO spell the server used in the open world is designed (the
+      data's world one, "MoO - 4s"; the others are "(Dungeon Only)").
+  """
+
+  require Logger
+
+  alias BezgelorProtocol.PacketWriter
+  alias BezgelorProtocol.Packets.World.ServerSpellFinish
+
+  @moo_spell 30334
+
+  @doc "The Spell4 a creature casts on itself for its Moment of Opportunity."
+  def moo_spell, do: @moo_spell
+
+  @doc """
+  A creature's casts were interrupted: `pending` is its caster's pending casts
+  before the interrupt. Tells everyone (`broadcast.(opcode, payload)`) each
+  real cast stopped and returns the Moment of Opportunity request for the
+  creature to cast, or nil.
+  """
+  @spec creature_interrupted(non_neg_integer(), map(), (atom(), binary() -> any())) :: map() | nil
+  def creature_interrupted(guid, pending, broadcast) do
+    casts =
+      for {id, %{spell4: spell4}} <- pending, (Map.get(spell4, :cast_time) || 0) > 0, do: {id, spell4.id}
+
+    for {id, _spell4_id} <- casts do
+      {:ok, writer} = ServerSpellFinish.write(%ServerSpellFinish{server_unique_id: id}, PacketWriter.new())
+      broadcast.(:server_spell_finish, PacketWriter.to_binary(writer))
+    end
+
+    case casts do
+      [] ->
+        nil
+
+      [{_id, spell4_id} | _] ->
+        Logger.debug("[Combat] creature #{guid} interrupted casting #{spell4_id}: Moment of Opportunity")
+        :telemetry.execute([:bezgelor, :combat, :moment_of_opportunity], %{count: 1}, %{spell4_id: spell4_id})
+        %{spell4_id: @moo_spell, user_initiated: false, ignore_global_cooldown: true}
+    end
+  end
+end

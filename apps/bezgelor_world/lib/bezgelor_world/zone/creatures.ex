@@ -300,6 +300,12 @@ defmodule BezgelorWorld.Zone.Creatures do
       %{ai: %{state: :dead}} ->
         {{:error, :creature_dead}, cs}
 
+      # Evading (leashed, running home): immune, and damage doesn't pull it
+      # back into combat (retail: "you can't keep them on you with damage";
+      # docs/research/2026-10-11-combat-audit.md).
+      %{ai: %{state: :evade}} ->
+        {{:error, :evading}, cs}
+
       # A script made it invulnerable (a boss's shield phase).
       %{script_flags: %{invulnerable: true}} ->
         {{:error, :invulnerable}, cs}
@@ -473,7 +479,7 @@ defmodule BezgelorWorld.Zone.Creatures do
   @spec apply_aura(t(), non_neg_integer(), map(), integer()) :: t()
   def apply_aura(%__MODULE__{} = cs, guid, aura, now) do
     case Map.get(cs.creatures, guid) do
-      %{ai: %{state: state}} = c when state != :dead ->
+      %{ai: %{state: state}} = c when state not in [:dead, :evade] ->
         {auras, events} = Auras.add(Map.get(c, :auras, %{}), aura, now)
         announce(guid, events, auras)
 
@@ -589,7 +595,12 @@ defmodule BezgelorWorld.Zone.Creatures do
       c ->
         case InterruptArmor.hit(base_armor(c), Map.get(c, :auras, %{})) do
           {:blocked, base, auras} ->
-            c = c |> Map.put(:interrupt_armor, base) |> Map.put(:auras, auras)
+            c =
+              c
+              |> Map.put(:interrupt_armor, base)
+              |> Map.put(:auras, auras)
+              |> Map.put(:armor_hit_at, System.monotonic_time(:millisecond))
+
             broadcast_to_viewers(guid, armor_stat(guid, base + Auras.interrupt_armor(auras)))
             {:blocked, put(cs, c)}
 
@@ -598,6 +609,50 @@ defmodule BezgelorWorld.Zone.Creatures do
         end
     end
   end
+
+  # Interrupt armor taken by CC that didn't get through comes back
+  # InterruptArmor_RechargeCount (46) points every InterruptArmor_RechargeTime
+  # (45) ms after the last point went: the client's unit properties
+  # (UnitProperty2 1000 ms / 1; CreatureLevel x Creature2Difficulty, Primes
+  # slower). Retail players: "IA regenerates very quickly; dump your CC all at
+  # once" (docs/research/2026-10-11-combat-audit.md).
+  @recharge_time 45
+  @recharge_count 46
+
+  @doc false
+  def recharge_armor(%{armor_hit_at: hit_at} = c, now) when is_integer(hit_at) do
+    max = max_armor(c)
+    base = base_armor(c)
+    {interval, count} = armor_recharge(c)
+
+    cond do
+      base >= max ->
+        Map.put(c, :armor_hit_at, nil)
+
+      now - hit_at >= interval ->
+        base = min(base + count, max)
+        broadcast_to_viewers(c.entity.guid, armor_stat(c.entity.guid, base + Auras.interrupt_armor(Map.get(c, :auras, %{}))))
+        c |> Map.put(:interrupt_armor, base) |> Map.put(:armor_hit_at, if(base < max, do: now))
+
+      true ->
+        c
+    end
+  end
+
+  def recharge_armor(c, _now), do: c
+
+  # Creature2OverrideProperties (not extracted) sets RechargeTime per creature,
+  # most often 5000 ms; CreatureLevel leaves it 0. Without a value of its own a
+  # creature recharges a point every 5 s.
+  @default_recharge_ms 5_000
+
+  defp armor_recharge(%{entity: %{creature_id: id, level: level}}) when is_integer(id) do
+    interval = BezgelorWorld.CreatureProperties.property(id, level || 1, @recharge_time)
+    count = BezgelorWorld.CreatureProperties.property(id, level || 1, @recharge_count)
+    {if(interval > 0, do: trunc(interval), else: @default_recharge_ms), max(trunc(count), 1)}
+  end
+
+  defp armor_recharge(_c), do: {@default_recharge_ms, 1}
 
   # Base armor comes back to full when the last crowd control on the creature
   # ends (designed; see Spell.InterruptArmor).
@@ -783,8 +838,17 @@ defmodule BezgelorWorld.Zone.Creatures do
     Enum.reduce(cs.creatures, {cs, []}, fn {_guid, creature_state}, {cs, casts} ->
       cond do
         active?(creature_state.ai) ->
+          before = creature_state.ai.state
+          creature_state = recharge_armor(creature_state, now)
           {creature_state, new_casts} = CreatureCombat.tick(creature_state, players, now)
-          {put(cs, creature_state), new_casts ++ casts}
+          cs = put(cs, creature_state)
+
+          cs =
+            if before == :combat and creature_state.ai.state == :evade,
+              do: evaded(cs, creature_state),
+              else: cs
+
+          {cs, new_casts ++ casts}
 
         idle? and players? ->
           {idle_tick(cs, creature_state, players, now), casts}
@@ -802,6 +866,43 @@ defmodule BezgelorWorld.Zone.Creatures do
   end
 
   defp active?(ai), do: ai.state in [:combat, :evade]
+
+  # A creature that just started to evade resets: its auras go (debuffs, crowd
+  # control and DoTs from the fight, told to its viewers) and its base
+  # interrupt armor comes back, as it heals to full when it gets home
+  # (CreatureCombat). Designed: retail evade is a full reset (health,
+  # cooldowns; docs/research/2026-10-11-combat-audit.md).
+  defp evaded(cs, %{entity: %{guid: guid}} = c) do
+    cs =
+      case Map.get(c, :auras, %{}) do
+        auras when map_size(auras) > 0 ->
+          {auras, events} = Auras.remove(auras, :all, :removed)
+          announce(guid, events, auras)
+          put(cs, Map.put(c, :auras, auras))
+
+        _ ->
+          cs
+      end
+
+    restore_armor(cs, guid)
+  end
+
+  # Base interrupt armor back to full (evade), told to its viewers if it changed.
+  defp restore_armor(cs, guid) do
+    case Map.get(cs.creatures, guid) do
+      %{} = c ->
+        max = max_armor(c)
+
+        if base_armor(c) < max do
+          broadcast_to_viewers(guid, armor_stat(guid, max + Auras.interrupt_armor(Map.get(c, :auras, %{}))))
+        end
+
+        put(cs, c |> Map.put(:interrupt_armor, nil) |> Map.put(:armor_hit_at, nil))
+
+      nil ->
+        cs
+    end
+  end
 
   # An idle creature (standing, patrolling or wandering): aggro on a hostile
   # player in range, else carry on.

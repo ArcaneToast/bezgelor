@@ -64,6 +64,28 @@ Within each area the most gameplay-relevant entries come first.
   no mitigation of any kind; only friendly living players, capped at missing
   health. NF has no heal handler. Where: `spell/damage_calculator.ex` `heal/4`,
   `spell/support_effects.ex`. Status: designed.
+- **Ratings become chances with the client's own formula** (decompiled
+  rating routine 0x140453b60): `k = datafloat0 / level x datafloat01` percent
+  per point, linear to the soft cap `datafloat02`, then
+  `datafloat02 + k e cos(e / (e + datafloat03) x pi/2)`, plus the base
+  property, capped at `dataint01` percent. NF read the percent as a fraction
+  (100x: 1500 crit rating at level 50 gave 375%) and had no soft cap; armor is
+  on the curve from 0 with the school's resist added. Where:
+  `spell/damage_calculator.ex` `rating_value/4`, `mitigation/2`. Status:
+  NF deviation (from the client).
+- **Strikethrough takes from deflect; the excess becomes armor pierce;
+  pierce cuts mitigation as `1 - resist x (1 - pierce)`.** Basis: Reloaded
+  "Deep Dive: Combat Stat Revamp" (reference) and a 2017 player damage model
+  (greenyneko, reference, medium). Where: `calculate/4`. Status: reference.
+- **Deflect critical hit (1236) takes from the attacker's crit chance;
+  critical mitigation (1242, as the client maps it) shrinks the crit bonus
+  as `bonus x (1 - mitigation)`.** The multiplicative reading is ours (the
+  Deep Dive says it "counters crit severity"). Where: `crit/4`. Status:
+  designed (formula), client (rows).
+- **Vulnerability (CCState 9, a Moment of Opportunity): +50% damage taken**,
+  flagged `target_vulnerable` in the combat log. Basis: the MoO spells'
+  tooltip "takes 50% extra damage" (client strings 473960/1). Where:
+  `calculate/4`. Status: from the client.
 - **Rating percentages are kept within 0 and their formula's cap**; crit
   severity is at least 100%; ShieldMitigationMax is used within 0-100%.
   NF caps only the top, so a debuffed (negative) glance amount or shield
@@ -165,6 +187,24 @@ Within each area the most gameplay-relevant entries come first.
   PositionSwitch, Interrupt, Subdue) uses a point of interrupt armor and is
   blocked while any is left; the rest never uses armor. Where:
   `spell/interrupt_armor.ex` `@interrupts`. Status: designed.
+- **Interrupt armor recharges a point every InterruptArmor_RechargeTime
+  (property 45) after the last point was taken, RechargeCount (46) points
+  at a time; 5000 ms when the creature has no value** (CreatureLevel leaves
+  45 at 0; Creature2OverrideProperties, not extracted, most often sets 5000).
+  Retail: "IA regenerates very quickly; dump your CC all at once" (fan wiki,
+  Carbine loading tip). Evade restores it to full. Where: `zone/creatures.ex`
+  `recharge_armor/2`, `@default_recharge_ms`. Status: designed, to tune.
+- **Moment of Opportunity:** a creature whose cast with a cast bar is
+  interrupted by CC casts "MoO - 4s" (Spell4 30334: Vulnerability on itself
+  for 4 s, 2.5 s for difficulty 6 by its own prerequisites); the cast's
+  viewers get ServerSpellFinish. Vulnerability stops the creature acting.
+  Basis: retail MoO (stunned, purple bar, +50% damage; reference); the spell
+  choice (the data's only non-dungeon MoO) and the Finish packet are ours.
+  Where: `zone/combat_hooks.ex`, `zone/creature_combat.ex` `@cc_incapacitate`.
+  Status: designed.
+- **A creature's crowd control on itself lands** (otherwise CC needs a hostile
+  target). Players' self-targeted CC rows are still skipped. Where:
+  `spell/aura_effects.ex` `self_cc?/2`. Status: designed.
 - **Interrupt armor:** a creature's base is its spawn stat 21 (NF capture);
   players have none of their own. Base armor comes back to full when the last
   crowd control on the creature ends; aura armor goes first. The client's
@@ -273,6 +313,16 @@ Within each area the most gameplay-relevant entries come first.
 - **Aggro range: 15 units** (plus both hit radii), for hostile factions only;
   neutral creatures only fight back. Basis: period feel; no table. Where:
   `zone/creature_combat.ex` `@aggro_range`. Status: to tune.
+- **An evading creature is immune** (every hit: CombatLogImmune, no damage,
+  threat or aura; damage can't pull it back into combat), loses the fight's
+  auras and gets its interrupt armor back when it starts to evade, and heals
+  to full at home. Retail: "It's based on distance from their starting point,
+  you can't keep them on you with damage"; evade clears cooldowns and resets
+  health (reference, docs/research/2026-10-11-combat-audit.md). Before, a
+  player could re-hit an evading creature and drag it anywhere (its leash
+  point moved to wherever combat restarted). Where: `zone/creatures.ex`
+  `damage/5`, `evaded/2`; `spell/caster.ex`. Status: reference (behaviour),
+  designed (packet).
 - **Leash: 40 units** from where combat started; on leash the creature drops
   threat, runs home and heals to full. Where: `@leash_range`. Status: to tune.
 - **Minimum attack interval: 2500 ms**, alternating attacks #1 and #2 (the
