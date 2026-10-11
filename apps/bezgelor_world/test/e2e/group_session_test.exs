@@ -5,13 +5,12 @@ defmodule BezgelorWorld.E2E.GroupSessionTest do
   leave. Every packet either client receives is checked by the real client's
   parser.
   """
-  use ExUnit.Case, async: false
+  use BezgelorDb.DataCase
 
   alias BezgelorDb.{Accounts, Characters, Realms, Repo}
   alias BezgelorProtocol.{PacketWriter, TcpListener}
   alias BezgelorWorld.TestClient
 
-  @moduletag :database
   @moduletag timeout: 400_000
 
   @position {4150.8, -724.1, -5382.8}
@@ -34,8 +33,6 @@ defmodule BezgelorWorld.E2E.GroupSessionTest do
   end
 
   setup do
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
-    Ecto.Adapters.SQL.Sandbox.mode(Repo, {:shared, self()})
     {:ok, alpha: player("Alpha"), beta: player("Beta", {4155.0, -724.1, -5382.8})}
   end
 

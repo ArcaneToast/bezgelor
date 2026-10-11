@@ -10,14 +10,13 @@ defmodule BezgelorWorld.E2E.ClassAbilitiesTest do
   The outcome of each cast is printed (`mix test ... --include database`) for
   the research notes.
   """
-  use ExUnit.Case, async: false
+  use BezgelorDb.DataCase
 
   alias BezgelorData.Store
   alias BezgelorDb.{Accounts, Characters, Realms, Repo}
   alias BezgelorProtocol.{AbilityPackets, PacketReader, PacketWriter, TcpListener}
   alias BezgelorWorld.TestClient
 
-  @moduletag :database
   @moduletag timeout: 900_000
 
   @position {4150.8, -724.1, -5382.8}
@@ -43,8 +42,6 @@ defmodule BezgelorWorld.E2E.ClassAbilitiesTest do
   end
 
   setup do
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
-    Ecto.Adapters.SQL.Sandbox.mode(Repo, {:shared, self()})
     Application.put_env(:bezgelor_world, :gm_commands_for_all, true)
     on_exit(fn -> Application.delete_env(:bezgelor_world, :gm_commands_for_all) end)
 

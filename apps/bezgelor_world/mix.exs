@@ -21,9 +21,10 @@ defmodule BezgelorWorld.MixProject do
   end
 
   # Run "mix help compile.app" to learn about applications.
-  # Tests reuse the protocol app's client oracle helper.
-  defp elixirc_paths(:test),
-    do: ["lib", "test/support", Path.expand("../bezgelor_protocol/test/support", __DIR__)]
+  # The protocol app compiles its own test/support (the client oracle helper) in the
+  # test environment, so a dependent app only needs its own; compiling it here too
+  # redefines the modules.
+  defp elixirc_paths(:test), do: ["lib", "test/support"]
 
   defp elixirc_paths(_), do: ["lib"]
 

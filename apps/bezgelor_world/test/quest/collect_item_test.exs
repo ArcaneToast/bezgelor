@@ -6,12 +6,10 @@ defmodule BezgelorWorld.Quest.CollectItemTest do
   destroyed. The objective counts the fragments in the bags; turning the
   quest in takes them.
   """
-  use ExUnit.Case, async: false
-
-  @moduletag :database
+  use BezgelorDb.DataCase
 
   alias BezgelorCore.{Entity, EntityId}
-  alias BezgelorDb.{Accounts, Characters, Realms, Repo}
+  alias BezgelorDb.{Accounts, Characters, Realms}
   alias BezgelorProtocol.{ClientOracle, PacketReader}
   alias BezgelorWorld.Quest.{MemoryStore, Relations}
   alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
@@ -22,8 +20,6 @@ defmodule BezgelorWorld.Quest.CollectItemTest do
   @pos {1000.0, -800.0, 1000.0}
 
   setup do
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
-    Ecto.Adapters.SQL.Sandbox.mode(Repo, {:shared, self()})
 
     {:ok, account} =
       Accounts.create_account("collect#{System.unique_integer([:positive])}@test.com", "password123")

@@ -5,16 +5,9 @@ defmodule BezgelorWorld.Handler.CharacterListHandlerTest do
   world entry, and the client rejects it at character select ("Unhandled
   network message ... #2348").
   """
-  use ExUnit.Case, async: false
+  use BezgelorDb.DataCase
 
-  alias BezgelorDb.Repo
   alias BezgelorProtocol.Handler.CharacterListHandler
-
-  @moduletag :database
-
-  setup do
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
-  end
 
   test "sends the character list packets, without ServerPremiumRewards" do
     state = %{session_data: %{account_id: 990_001}}

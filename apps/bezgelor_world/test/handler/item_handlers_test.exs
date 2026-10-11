@@ -3,7 +3,7 @@ defmodule BezgelorWorld.Handler.ItemHandlersTest do
   ClientItemMove / ClientItemSplit / ClientItemDelete end to end: packet bytes
   in, database changes, reply packets, and the zone's equipment refresh.
   """
-  use ExUnit.Case, async: false
+  use BezgelorDb.DataCase
 
   alias BezgelorCore.{Entity, EntityId}
   alias BezgelorDb.{Accounts, Characters, Inventory, Realms, Repo}
@@ -12,7 +12,6 @@ defmodule BezgelorWorld.Handler.ItemHandlersTest do
   alias BezgelorWorld.Handler.{ItemDeleteHandler, ItemMoveHandler, ItemSplitHandler}
   alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
 
-  @moduletag :database
 
   @chest 81359
   @weapon 81346
@@ -20,8 +19,6 @@ defmodule BezgelorWorld.Handler.ItemHandlersTest do
   @stackable 987
 
   setup do
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
-    Ecto.Adapters.SQL.Sandbox.mode(Repo, {:shared, self()})
 
     {:ok, account} =
       Accounts.create_account(

@@ -4,13 +4,12 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
   log in, select a character, enter Northern Wilds, and play. Every packet the
   server sends is checked by the real client's parser.
   """
-  use ExUnit.Case, async: false
+  use BezgelorDb.DataCase
 
   alias BezgelorDb.{Accounts, Characters, Realms, Repo}
   alias BezgelorProtocol.{PacketWriter, TcpListener}
   alias BezgelorWorld.TestClient
 
-  @moduletag :database
   @moduletag timeout: 120_000
 
   # Tester's spot in Northern Wilds (world 426), near the yetis.
@@ -32,8 +31,6 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
   end
 
   setup do
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
-    Ecto.Adapters.SQL.Sandbox.mode(Repo, {:shared, self()})
 
     email = "e2e#{System.unique_integer([:positive])}@test.com"
     {:ok, account} = Accounts.create_account(email, "password123")

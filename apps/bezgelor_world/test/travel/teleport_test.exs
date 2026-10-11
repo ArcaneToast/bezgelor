@@ -5,24 +5,20 @@ defmodule BezgelorWorld.Travel.TeleportTest do
   re-entry on ClientEnteredWorld, and the GM chat command. The test process is
   the player's connection.
   """
-  use ExUnit.Case, async: false
+  use BezgelorDb.DataCase
 
   alias BezgelorCore.{Entity, EntityId}
-  alias BezgelorDb.{Accounts, Characters, Realms, Repo}
+  alias BezgelorDb.{Accounts, Characters, Realms}
   alias BezgelorProtocol.{Connection, PacketWriter, Teleport}
   alias BezgelorProtocol.Handler.{CharacterSelectHandler, WorldEntryHandler}
   alias BezgelorWorld.Handler.ClientChatHandler
   alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
-
-  @moduletag :database
 
   # Small real worlds (World table entries without creature spawns).
   @world_a 625
   @world_b 170
 
   setup do
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
-    Ecto.Adapters.SQL.Sandbox.mode(Repo, {:shared, self()})
 
     {:ok, account} =
       Accounts.create_account("tele#{System.unique_integer([:positive])}@test.com", "password123")
