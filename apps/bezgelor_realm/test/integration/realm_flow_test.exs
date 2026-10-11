@@ -1,245 +1,140 @@
 defmodule BezgelorRealm.Integration.RealmFlowTest do
   @moduledoc """
-  Integration test for the full realm authentication flow.
+  The realm server's authentication handshake over a real socket, through the same
+  connection type the realm listener uses (`:realm`):
 
-  Tests the complete client-server realm handshake:
-  1. Connect to realm server
-  2. Receive ServerHello
-  3. Send ClientHelloAuth with game token
-  4. Receive ServerAuthAccepted + ServerRealmMessages + ServerRealmInfo
-  OR
-  4. Receive ServerAuthDenied
+  1. connect, receive ServerHello (plain)
+  2. send ClientHelloAuth (plain; laid out as the client packs it)
+  3. receive the answer inside ServerAuthEncrypted (opcode 0x0076): `uint32 length + 4`,
+     then the build-key-encrypted `opcode uint16 | payload`
+
+  The answer is ServerAuthDenied with a result code, or, for a good game token,
+  ServerAuthAccepted + ServerRealmMessages + ServerRealmInfo.
   """
 
-  use ExUnit.Case, async: false
+  use BezgelorDb.DataCase
 
-  alias BezgelorDb.{Accounts, Realms, Repo}
-  alias BezgelorProtocol.{Framing, Opcode, TcpListener}
-
-  @moduletag :integration
-
-  # Use a high ephemeral port for testing
-  @test_port 46601
+  alias BezgelorCrypto.PacketCrypt
+  alias BezgelorDb.Accounts
+  alias BezgelorProtocol.{ClientPackets, Framing, Opcode, TcpListener}
 
   setup_all do
-    # Start the packet registry
     case BezgelorProtocol.PacketRegistry.start_link([]) do
       {:ok, _} -> :ok
       {:error, {:already_started, _}} -> :ok
     end
 
-    # Start the TCP listener directly
-    case TcpListener.start_link(
-           port: @test_port,
-           handler: BezgelorProtocol.Connection,
-           handler_opts: [connection_type: :realm],
-           name: :test_realm_listener
-         ) do
-      {:ok, _} -> :ok
-      {:error, {:already_started, _}} -> :ok
-    end
+    name = :"test_realm_listener_#{System.unique_integer([:positive])}"
 
-    # Wait for server to be ready
-    :timer.sleep(100)
+    {:ok, _} =
+      TcpListener.start_link(
+        # An ephemeral port, so parallel test runs on one machine never collide.
+        port: 0,
+        handler: BezgelorProtocol.Connection,
+        handler_opts: [connection_type: :realm],
+        name: name
+      )
 
-    on_exit(fn ->
-      TcpListener.stop(:test_realm_listener)
-    end)
+    on_exit(fn -> TcpListener.stop(name) end)
 
-    :ok
+    {:ok, port: TcpListener.get_port(name)}
   end
 
-  setup do
-    # Checkout a database connection
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
-    Ecto.Adapters.SQL.Sandbox.mode(Repo, {:shared, self()})
+  setup %{port: port} do
+    {:ok, socket} = :gen_tcp.connect(~c"localhost", port, [:binary, active: false])
+    on_exit(fn -> :gen_tcp.close(socket) end)
 
-    :ok
+    {:ok, socket: socket, hello: recv_plain(socket)}
   end
 
-  describe "realm authentication flow" do
-    test "successful connection receives ServerHello" do
-      {:ok, socket} = :gen_tcp.connect(~c"localhost", @test_port, [:binary, active: false])
-
-      # Should receive ServerHello packet
-      {:ok, data} = :gen_tcp.recv(socket, 0, 5000)
-      assert byte_size(data) > 6  # At least a header
-
-      # Parse the packet header
-      <<_size::little-32, opcode::little-16, _payload::binary>> = data
-
-      # Verify it's a ServerHello
-      assert {:ok, :server_hello} = Opcode.from_integer(opcode)
-
-      :gen_tcp.close(socket)
+  describe "authentication flow" do
+    test "a connection receives ServerHello first", %{hello: hello} do
+      assert {:ok, :server_hello} = hello
     end
 
-    test "auth with valid game token succeeds" do
-      # Create account with game token
-      email = "realm_test#{System.unique_integer([:positive])}@test.com"
-      {:ok, account} = Accounts.create_account(email, "password123")
-      game_token = BezgelorCrypto.Random.bytes(16)
-      game_token_hex = Base.encode16(game_token)
-      {:ok, _account} = Accounts.update_game_token(account, game_token_hex)
+    test "an unknown account is denied (invalid token)", %{socket: socket} do
+      send_auth(socket, email: "nonexistent#{System.unique_integer([:positive])}@test.com")
 
-      # Create an online realm
-      {:ok, _realm} = Realms.create_realm(%{
-        name: "TestRealm#{System.unique_integer([:positive])}",
-        address: "127.0.0.1",
-        port: 24000,
-        type: :pve,
-        online: true
-      })
-
-      {:ok, socket} = :gen_tcp.connect(~c"localhost", @test_port, [:binary, active: false])
-
-      # Receive and discard ServerHello
-      {:ok, _hello} = :gen_tcp.recv(socket, 0, 5000)
-
-      # Send ClientHelloAuth with game token
-      auth_packet = build_client_hello_auth(16042, email, game_token)
-      framed = Framing.frame_packet(Opcode.to_integer(:client_hello_auth_realm), auth_packet)
-      :ok = :gen_tcp.send(socket, framed)
-
-      # Should receive ServerAuthAccepted
-      {:ok, response_data} = :gen_tcp.recv(socket, 0, 5000)
-
-      # Parse response - may contain multiple packets
-      <<_size::little-32, opcode::little-16, _payload::binary>> = response_data
-
-      assert {:ok, :server_auth_accepted_realm} = Opcode.from_integer(opcode)
-
-      :gen_tcp.close(socket)
+      assert {:server_auth_denied, <<16::little-32, _error::little-32, _days::float-32-little>>} =
+               recv_encrypted(socket)
     end
 
-    test "auth with invalid token returns denial" do
-      {:ok, socket} = :gen_tcp.connect(~c"localhost", @test_port, [:binary, active: false])
+    test "a wrong client build is denied (version mismatch)", %{socket: socket} do
+      send_auth(socket, build: 99_999)
 
-      # Receive and discard ServerHello
-      {:ok, _hello} = :gen_tcp.recv(socket, 0, 5000)
-
-      # Send ClientHelloAuth with invalid/random token
-      auth_packet = build_client_hello_auth(16042, "invalid@test.com", :crypto.strong_rand_bytes(16))
-      framed = Framing.frame_packet(Opcode.to_integer(:client_hello_auth_realm), auth_packet)
-      :ok = :gen_tcp.send(socket, framed)
-
-      # Receive response
-      {:ok, response_data} = :gen_tcp.recv(socket, 0, 5000)
-
-      # Parse response
-      <<_size::little-32, opcode::little-16, payload::binary>> = response_data
-
-      # Should be ServerAuthDenied
-      assert {:ok, :server_auth_denied_realm} = Opcode.from_integer(opcode)
-
-      # Parse denial payload
-      <<result_code::little-32, _error::little-32, _days::little-float-32>> = payload
-
-      # Result code 16 = invalid_token
-      assert result_code == 16
-
-      :gen_tcp.close(socket)
+      assert {:server_auth_denied, <<19::little-32, _::binary>>} = recv_encrypted(socket)
     end
 
-    test "auth with wrong build version returns version mismatch" do
-      {:ok, socket} = :gen_tcp.connect(~c"localhost", @test_port, [:binary, active: false])
+    test "a banned account is denied", %{socket: socket} do
+      {email, token} = account_with_token()
+      account = Accounts.get_by_email(email)
+      {:ok, _} = Accounts.create_suspension(account, "Cheating", nil)
 
-      # Receive and discard ServerHello
-      {:ok, _hello} = :gen_tcp.recv(socket, 0, 5000)
+      send_auth(socket, email: email, game_token: token)
 
-      # Send ClientHelloAuth with wrong build
-      auth_packet = build_client_hello_auth(99999, "test@example.com", :crypto.strong_rand_bytes(16))
-      framed = Framing.frame_packet(Opcode.to_integer(:client_hello_auth_realm), auth_packet)
-      :ok = :gen_tcp.send(socket, framed)
-
-      # Receive response
-      {:ok, response_data} = :gen_tcp.recv(socket, 0, 5000)
-
-      # Parse response
-      <<_size::little-32, opcode::little-16, payload::binary>> = response_data
-
-      # Should be ServerAuthDenied
-      assert {:ok, :server_auth_denied_realm} = Opcode.from_integer(opcode)
-
-      # Parse denial payload
-      <<result_code::little-32, _error::little-32, _days::little-float-32>> = payload
-
-      # Result code 19 = version_mismatch
-      assert result_code == 19
-
-      :gen_tcp.close(socket)
+      assert {:server_auth_denied, <<20::little-32, _::binary>>} = recv_encrypted(socket)
     end
 
-    test "auth with no online realms returns no_realms_available" do
-      # Create account with game token but NO online realms
-      email = "norealm_test#{System.unique_integer([:positive])}@test.com"
-      {:ok, account} = Accounts.create_account(email, "password123")
-      game_token = BezgelorCrypto.Random.bytes(16)
-      game_token_hex = Base.encode16(game_token)
-      {:ok, _account} = Accounts.update_game_token(account, game_token_hex)
+    test "a valid game token is accepted and gets the realm info", %{socket: socket} do
+      {email, token} = account_with_token()
+      send_auth(socket, email: email, game_token: token)
 
-      # Ensure no online realms exist for this test
-      # (Previous tests may have created online realms)
-      # Create an offline realm
-      {:ok, _realm} = Realms.create_realm(%{
-        name: "OfflineRealm#{System.unique_integer([:positive])}",
-        address: "127.0.0.1",
-        port: 24001,
-        type: :pve,
-        online: false
-      })
+      assert {:server_auth_accepted, _} = recv_encrypted(socket)
+      assert {:server_realm_messages, <<0::little-32>>} = recv_encrypted(socket)
+      assert {:server_realm_info, info} = recv_encrypted(socket)
+      assert byte_size(info) > 0
+    end
 
-      # Set all realms offline for this test
-      Realms.list_realms()
-      |> Enum.each(fn r -> Realms.set_online(r, false) end)
+    test "a wrong game token is denied", %{socket: socket} do
+      {email, _token} = account_with_token()
+      send_auth(socket, email: email, game_token: :crypto.strong_rand_bytes(16))
 
-      {:ok, socket} = :gen_tcp.connect(~c"localhost", @test_port, [:binary, active: false])
-
-      # Receive and discard ServerHello
-      {:ok, _hello} = :gen_tcp.recv(socket, 0, 5000)
-
-      # Send ClientHelloAuth
-      auth_packet = build_client_hello_auth(16042, email, game_token)
-      framed = Framing.frame_packet(Opcode.to_integer(:client_hello_auth_realm), auth_packet)
-      :ok = :gen_tcp.send(socket, framed)
-
-      # Receive response
-      {:ok, response_data} = :gen_tcp.recv(socket, 0, 5000)
-
-      # Parse response
-      <<_size::little-32, opcode::little-16, payload::binary>> = response_data
-
-      # Should be ServerAuthDenied
-      assert {:ok, :server_auth_denied_realm} = Opcode.from_integer(opcode)
-
-      # Parse denial payload
-      <<result_code::little-32, _error::little-32, _days::little-float-32>> = payload
-
-      # Result code 18 = no_realms_available
-      assert result_code == 18
-
-      :gen_tcp.close(socket)
+      assert {:server_auth_denied, <<16::little-32, _::binary>>} = recv_encrypted(socket)
     end
   end
 
-  # Build a ClientHelloAuth packet payload for realm server
-  defp build_client_hello_auth(build, email, game_token) do
-    utf16_email = :unicode.characters_to_binary(email, :utf8, {:utf16, :little})
-    email_length = String.length(email)
-    uuid_1 = :crypto.strong_rand_bytes(16)
+  # An account whose game token the client could present: the realm server looks the
+  # token up as upper-case hex.
+  defp account_with_token do
+    account = create_account("auth")
+    token = :crypto.strong_rand_bytes(16)
+    {:ok, _} = Accounts.update_game_token(account, Base.encode16(token))
+    {account.email, token}
+  end
 
-    <<
-      build::little-32,
-      0x1588::little-64,  # crypt_key_integer
-      email_length::little-32,
-      utf16_email::binary,
-      uuid_1::binary-size(16),
-      game_token::binary-size(16),
-      0::little-32,  # inet_address
-      0::little-32,  # language
-      0::little-32,  # game_mode
-      0::little-32,  # unused
-      0::little-32   # datacenter_id
-    >>
+  defp send_auth(socket, opts) do
+    payload = ClientPackets.client_hello_auth(opts)
+    framed = Framing.frame_packet(Opcode.to_integer(:client_hello_auth), payload)
+    :ok = :gen_tcp.send(socket, framed)
+  end
+
+  defp recv_plain(socket) do
+    {:ok, data} = :gen_tcp.recv(socket, 0, 5000)
+    <<_size::little-32, opcode::little-16, _payload::binary>> = data
+    Opcode.from_integer(opcode)
+  end
+
+  # Frames may arrive together; keep what is left over for the next call.
+  defp recv_encrypted(socket) do
+    case Process.get({:buffer, socket}, <<>>) do
+      <<size::little-32, _::binary>> = buffer when byte_size(buffer) >= size ->
+        <<frame::binary-size(size), rest::binary>> = buffer
+        Process.put({:buffer, socket}, rest)
+        decode(frame)
+
+      buffer ->
+        {:ok, data} = :gen_tcp.recv(socket, 0, 5000)
+        Process.put({:buffer, socket}, buffer <> data)
+        recv_encrypted(socket)
+    end
+  end
+
+  defp decode(<<_size::little-32, opcode::little-16, payload::binary>>) do
+    assert {:ok, :server_auth_encrypted} = Opcode.from_integer(opcode)
+    <<_len::little-32, encrypted::binary>> = payload
+    crypt = PacketCrypt.new(PacketCrypt.key_from_auth_build())
+    {:ok, <<inner::little-16, inner_payload::binary>>} = PacketCrypt.decrypt(crypt, encrypted)
+    {:ok, name} = Opcode.from_integer(inner)
+    {name, inner_payload}
   end
 end
