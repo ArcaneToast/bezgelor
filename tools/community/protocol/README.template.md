@@ -1,8 +1,16 @@
 # WildStar client protocol reference
 
 *A Bezgelor community resource.* Bezgelor is a WildStar server emulator written in Elixir. While building
-it we needed a protocol reference we could trust, so we derived one from the retail client and are
+it we needed a protocol reference we could check, so we derived one from the retail client and are
 publishing it for everyone working on WildStar emulation: NexusForever, Bezgelor, and whatever comes next.
+
+**Built on NexusForever.** This work stands on the years the
+[NexusForever](https://github.com/NexusForever/NexusForever) project spent mapping WildStar's network
+protocol. Their message models, opcode names and field semantics made it possible: nearly every name in
+these pages is theirs, and their models line up with the client's layouts exactly for {{V_MATCH}} of the
+{{V_TOTAL}} message directions we compared. Without them we would have had nothing to compare the
+client against. We are grateful for that work, and this reference is meant as a thank-you and a
+companion to it, not a replacement.
 
 This reference describes the wire layout of all **{{N_MSGS}} game messages** the retail client
 registers ({{N_S2C}} server→client, {{N_C2S}} client→server, {{N_BOTH}} of them registered in both
@@ -14,7 +22,8 @@ NexusForever where its models line up with the client. {{N_NAMED}} messages have
 - [Message index](index.md): every message by family, with direction and confidence.
 - Family pages in [families/](families/): field tables and structure pseudocode.
 - [Shared structures](structs.md): nested structures referenced from the field tables.
-- [Discrepancies](discrepancies.md): where NexusForever's models disagree with the client.
+- [Layout notes](layout-notes.md): the places where the client's layouts differ from NexusForever's
+  current models, offered back in case they are useful.
 - [Unnamed messages](unknown-messages.md): the {{N_UNNAMED}} ids nobody has named yet, with layouts and hints.
 - [messages.json](messages.json): everything above in machine-readable form, for code generators.
 
@@ -35,7 +44,9 @@ read or write that sequence and nothing else. More on this under [Verification](
 
 Names are joined from [NexusForever](https://github.com/NexusForever/NexusForever)'s message models by
 aligning their `Write`/`Read` methods with the client layout. Where NexusForever's widths or structure
-disagree with the client, the client wins and the disagreement is listed in [discrepancies.md](discrepancies.md).
+differ from what the client's serializer does, the layout shown here is the client's, because that is
+the side we could verify mechanically, and the difference is recorded in
+[layout-notes.md](layout-notes.md) in case it is useful to NexusForever and others.
 
 **No client code or data is included here.** These pages contain only facts about the wire format
 (field order, widths, encodings) and the names the community has already given those fields. No
@@ -121,7 +132,7 @@ Each message section gives a table per direction:
 | Name | NexusForever's name when the fields line up exactly; otherwise a placeholder such as `Field3`, `Entries`, `Variant` or `Optional`, or the structure name. Placeholders are not claims about meaning. |
 | Type | See [Encodings](#encodings). Structure names link to [structs.md](structs.md). |
 | Bits | Wire width. `var` means it depends on the data. For structures with a fixed size, the total. |
-| Notes | What controls arrays, unions and optional blocks, and **NF: n bits** where NexusForever disagrees about this field's width. |
+| Notes | What controls arrays, unions and optional blocks, and **NF model: n bits** where NexusForever's current model declares a different width for this field. |
 
 Unions with structure cases are followed by a case table (value → structure). Messages with nested
 structure also get a collapsible pseudocode summary that reads like the client's parser, for example:
@@ -194,17 +205,24 @@ Counted honestly, per (de)serializer function:
   use a different, non-bit-packed reader that the generator does not interpret. They are listed but
   not described.
 - **NexusForever join:** {{V_TOTAL}} message directions have a NexusForever model with a matching
-  method. {{V_MATCH}} line up exactly, {{V_WIDTH}} differ only in field widths, {{V_STRUCT}} differ in
-  structure, and {{V_UNPARSED}} use constructs the generator could not read in the NexusForever source
-  (those are not judged).
+  method. {{V_MATCH}} line up exactly, {{V_WIDTH}} differ only in field widths, {{V_STRUCT}} are
+  shaped differently, and {{V_UNPARSED}} use constructs the generator could not read in the NexusForever source
+  (no comparison is made for those).
 - {{N_STRUCTS_S2C}} server→client and {{N_STRUCTS_C2S}} client→server nested structures.
 
-## Known NexusForever discrepancies (highlights)
+## Where the client's layouts differ from NexusForever's models (highlights)
+
+Offered back in case they are useful. Some examples:
 
 {{NF_HIGHLIGHTS}}
 
 The full list, with side-by-side wire sequences for structural differences, is in
-[discrepancies.md](discrepancies.md).
+[layout-notes.md](layout-notes.md).
+
+### Contributing back
+
+These findings are offered to the NexusForever community. Anyone is welcome to take them upstream. We
+have not opened any issues or pull requests ourselves.
 
 ## Families
 
@@ -225,9 +243,10 @@ own README.
 
 ## Credits
 
-- The NexusForever team, whose message models and names this reference builds on.
+- The [NexusForever](https://github.com/NexusForever/NexusForever) team and contributors, whose message
+  models, names and years of protocol work this reference builds on. Thank you.
 - Bezgelor contributors.
 - Everyone who has kept WildStar alive since the servers went dark.
 
-Corrections are welcome. A discrepancy you can show with a capture or a client test is especially
+Corrections are welcome. A difference you can show with a capture or a client test is especially
 valuable.

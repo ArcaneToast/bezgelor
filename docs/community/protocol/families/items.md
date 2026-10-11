@@ -1,6 +1,6 @@
 # Items
 
-[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Discrepancies](../discrepancies.md)
+[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Layout notes](../layout-notes.md)
 
 20 messages. Field tables list fields in wire order; see the [README](../README.md#reading-the-tables) for notation.
 
@@ -32,7 +32,7 @@
 
 **Direction:** server → client · **Confidence:** oracle-verified
 
-> NexusForever's `ServerBuybackItemUpdated` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x00ba-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerBuybackItemUpdated` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x00ba-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -46,7 +46,7 @@
 | 7 | Unk7 | uint | 18 |  |
 | 8 | Unk8 | bytes | 160 | length = 20 bytes |
 | 9 | Unk9 | bytes | 256 | length = 32 bytes |
-| 10 | Field10 | uint | 64 | **NF: 2 bits** (explicit) |
+| 10 | Field10 | uint | 64 | **NF model: 2 bits** (explicit) |
 | 11 | Field11 | uint | 64 |  |
 | 12 | Field12 | uint | 4 |  |
 | 13 | Field13 | uint | 4 |  |
@@ -92,7 +92,7 @@ Fixed size: 32 bits (4 bytes after padding).
 
 **Direction:** server → client · **Confidence:** oracle-verified
 
-> NexusForever's `ServerBuybackItems` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x00bc-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerBuybackItems` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x00bc-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -128,7 +128,7 @@ Fixed size: 32 bits (4 bytes after padding). Bezgelor's encoder is accepted by t
 
 **Direction:** server → client · **Confidence:** oracle-verified
 
-> NexusForever's `ServerItemAdd` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x0111-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerItemAdd` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x0111-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -307,7 +307,7 @@ Fixed size: 30 bits (4 bytes after padding).
 
 **Direction:** server → client · **Confidence:** oracle-verified
 
-> NexusForever's `ServerItemSwap` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x0568-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerItemSwap` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x0568-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -347,7 +347,7 @@ Fixed size: 128 bits (16 bytes after padding). Bezgelor's encoder is accepted by
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
 | 0 | ItemGuid | uint | 64 |  |
-| 1 | ErrorCode | uint | 32 | **NF: 64 bits** (implicit default) |
+| 1 | ErrorCode | uint | 32 | **NF model: 64 bits** (implicit default) |
 
 Fixed size: 96 bits (12 bytes after padding). Bezgelor's encoder is accepted by the client parser (`apps/bezgelor_protocol/test/client_oracle/inventory_packets_test.exs`).
 
@@ -356,7 +356,7 @@ Fixed size: 96 bits (12 bytes after padding). Bezgelor's encoder is accepted by 
 
 **Direction:** server → client · **Confidence:** oracle-verified
 
-> NexusForever's `ServerVendorItemsUpdated` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x090b-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerVendorItemsUpdated` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x090b-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|

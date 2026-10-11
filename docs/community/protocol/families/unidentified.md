@@ -1,6 +1,6 @@
 # Unidentified
 
-[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Discrepancies](../discrepancies.md)
+[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Layout notes](../layout-notes.md)
 
 194 messages. Field tables list fields in wire order; see the [README](../README.md#reading-the-tables) for notation.
 
@@ -204,7 +204,7 @@
 <a id="0x0015"></a>
 ### 0x0015 Unknown_0x0015
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -216,7 +216,7 @@ Fixed size: 37 bits (5 bytes after padding).
 <a id="0x003d"></a>
 ### 0x003d Unknown_0x003d
 
-**Direction:** server → client, client → server · **Confidence:** emulator-verified (S→C), emulator-verified (C→S) · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client, client → server · **Confidence:** emulator-verified (S→C), emulator-verified (C→S) · **Name:** none known yet (not named in NexusForever)
 
 **server → client**
 
@@ -239,7 +239,7 @@ Fixed size: 37 bits (5 bytes after padding).
 <a id="0x0072"></a>
 ### 0x0072 Unknown_0x0072
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -260,7 +260,7 @@ Field2 = read_bytes(Field0)
 <a id="0x0073"></a>
 ### 0x0073 Unknown_0x0073
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -272,7 +272,7 @@ Fixed size: 64 bits (8 bytes after padding).
 <a id="0x007e"></a>
 ### 0x007e Unknown_0x007e
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -291,7 +291,7 @@ Field1 = read_bits(32)
 <a id="0x00b0"></a>
 ### 0x00b0 Unknown_0x00b0
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -302,7 +302,7 @@ Fixed size: 18 bits (3 bytes after padding).
 <a id="0x00b6"></a>
 ### 0x00b6 Unknown_0x00b6
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -314,7 +314,7 @@ Fixed size: 65 bits (9 bytes after padding).
 <a id="0x00b7"></a>
 ### 0x00b7 Unknown_0x00b7
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 *No payload: the message is just its opcode.*
 
@@ -323,7 +323,7 @@ Fixed size: 0 bits (0 bytes after padding).
 <a id="0x00b9"></a>
 ### 0x00b9 Unknown_0x00b9
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -334,7 +334,7 @@ Fixed size: 32 bits (4 bytes after padding).
 <a id="0x00c8"></a>
 ### 0x00c8 Unknown_0x00c8
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -345,7 +345,7 @@ Fixed size: 5 bits (1 bytes after padding).
 <a id="0x00ca"></a>
 ### 0x00ca Unknown_0x00ca
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -357,7 +357,7 @@ Fixed size: 96 bits (12 bytes after padding).
 <a id="0x00cb"></a>
 ### 0x00cb Unknown_0x00cb
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 *No payload: the message is just its opcode.*
 
@@ -366,7 +366,7 @@ Fixed size: 0 bits (0 bytes after padding).
 <a id="0x00cc"></a>
 ### 0x00cc Unknown_0x00cc
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -377,7 +377,7 @@ Fixed size: 15 bits (2 bytes after padding).
 <a id="0x00cd"></a>
 ### 0x00cd Unknown_0x00cd
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -388,7 +388,7 @@ Fixed size: 15 bits (2 bytes after padding).
 <a id="0x00ce"></a>
 ### 0x00ce Unknown_0x00ce
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -397,7 +397,7 @@ Fixed size: 15 bits (2 bytes after padding).
 <a id="0x00d1"></a>
 ### 0x00d1 Unknown_0x00d1
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 *No payload: the message is just its opcode.*
 
@@ -406,7 +406,7 @@ Fixed size: 0 bits (0 bytes after padding).
 <a id="0x00d7"></a>
 ### 0x00d7 Unknown_0x00d7
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -419,7 +419,7 @@ Fixed size: 110 bits (14 bytes after padding).
 <a id="0x00da"></a>
 ### 0x00da Unknown_0x00da
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -431,7 +431,7 @@ Fixed size: 64 bits (8 bytes after padding).
 <a id="0x00df"></a>
 ### 0x00df Unknown_0x00df
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 *No payload: the message is just its opcode.*
 
@@ -440,7 +440,7 @@ Fixed size: 0 bits (0 bytes after padding).
 <a id="0x00ed"></a>
 ### 0x00ed Unknown_0x00ed
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -465,7 +465,7 @@ repeat 3 times:  # Entries[]
 <a id="0x00ee"></a>
 ### 0x00ee Unknown_0x00ee
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 *No payload: the message is just its opcode.*
 
@@ -474,7 +474,7 @@ Fixed size: 0 bits (0 bytes after padding).
 <a id="0x00fb"></a>
 ### 0x00fb Unknown_0x00fb
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -485,7 +485,7 @@ Fixed size: 32 bits (4 bytes after padding).
 <a id="0x00fc"></a>
 ### 0x00fc Unknown_0x00fc
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -499,7 +499,7 @@ Fixed size: 97 bits (13 bytes after padding).
 <a id="0x00fd"></a>
 ### 0x00fd Unknown_0x00fd
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 *No payload: the message is just its opcode.*
 
@@ -508,7 +508,7 @@ Fixed size: 0 bits (0 bytes after padding).
 <a id="0x00ff"></a>
 ### 0x00ff Unknown_0x00ff
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -527,7 +527,7 @@ Field1 = read_bytes(Field0 * 4)
 <a id="0x0101"></a>
 ### 0x0101 Unknown_0x0101
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 *No payload: the message is just its opcode.*
 
@@ -536,7 +536,7 @@ Fixed size: 0 bits (0 bytes after padding).
 <a id="0x010d"></a>
 ### 0x010d Unknown_0x010d
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 *No payload: the message is just its opcode.*
 
@@ -545,7 +545,7 @@ Fixed size: 0 bits (0 bytes after padding).
 <a id="0x010f"></a>
 ### 0x010f Unknown_0x010f
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -614,7 +614,7 @@ Field24 = read_float32()
 <a id="0x0110"></a>
 ### 0x0110 Unknown_0x0110
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -628,7 +628,7 @@ Fixed size: 90 bits (12 bytes after padding).
 <a id="0x011b"></a>
 ### 0x011b Unknown_0x011b
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 *No payload: the message is just its opcode.*
 
@@ -637,7 +637,7 @@ Fixed size: 0 bits (0 bytes after padding).
 <a id="0x011d"></a>
 ### 0x011d Unknown_0x011d
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -648,7 +648,7 @@ Fixed size: 32 bits (4 bytes after padding).
 <a id="0x012d"></a>
 ### 0x012d Unknown_0x012d
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -657,7 +657,7 @@ Fixed size: 32 bits (4 bytes after padding).
 <a id="0x0139"></a>
 ### 0x0139 Unknown_0x0139
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -678,7 +678,7 @@ Field2 = read_bytes(Field1 * 4)
 <a id="0x0142"></a>
 ### 0x0142 Unknown_0x0142
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -691,7 +691,7 @@ Fixed size: 79 bits (10 bytes after padding).
 <a id="0x014c"></a>
 ### 0x014c Unknown_0x014c
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -704,7 +704,7 @@ Fixed size: 192 bits (24 bytes after padding).
 <a id="0x014d"></a>
 ### 0x014d Unknown_0x014d
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 *No payload: the message is just its opcode.*
 
@@ -713,7 +713,7 @@ Fixed size: 0 bits (0 bytes after padding).
 <a id="0x0157"></a>
 ### 0x0157 Unknown_0x0157
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -725,7 +725,7 @@ Fixed size: 36 bits (5 bytes after padding).
 <a id="0x0160"></a>
 ### 0x0160 Unknown_0x0160
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 *No payload: the message is just its opcode.*
 
@@ -734,7 +734,7 @@ Fixed size: 0 bits (0 bytes after padding).
 <a id="0x0167"></a>
 ### 0x0167 Unknown_0x0167
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 *No payload: the message is just its opcode.*
 
@@ -743,7 +743,7 @@ Fixed size: 0 bits (0 bytes after padding).
 <a id="0x016b"></a>
 ### 0x016b Unknown_0x016b
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -768,7 +768,7 @@ Field4 = read_bytes(Field2 * 4)
 <a id="0x016d"></a>
 ### 0x016d Unknown_0x016d
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -779,7 +779,7 @@ Fixed size: 16 bits (2 bytes after padding).
 <a id="0x016e"></a>
 ### 0x016e Unknown_0x016e
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -790,7 +790,7 @@ Fixed size: 32 bits (4 bytes after padding).
 <a id="0x0181"></a>
 ### 0x0181 Unknown_0x0181
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -801,7 +801,7 @@ Fixed size: 32 bits (4 bytes after padding).
 <a id="0x0183"></a>
 ### 0x0183 Unknown_0x0183
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -813,7 +813,7 @@ Fixed size: 33 bits (5 bytes after padding).
 <a id="0x0186"></a>
 ### 0x0186 Unknown_0x0186
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -824,7 +824,7 @@ Fixed size: 14 bits (2 bytes after padding).
 <a id="0x0187"></a>
 ### 0x0187 Unknown_0x0187
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 *No payload: the message is just its opcode.*
 
@@ -833,7 +833,7 @@ Fixed size: 0 bits (0 bytes after padding).
 <a id="0x019a"></a>
 ### 0x019a Unknown_0x019a
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -845,7 +845,7 @@ Fixed size: 38 bits (5 bytes after padding).
 <a id="0x019c"></a>
 ### 0x019c Unknown_0x019c
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -864,7 +864,7 @@ Field1 = read_bytes(Field0 * 2)
 <a id="0x01a4"></a>
 ### 0x01a4 Unknown_0x01a4
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -879,7 +879,7 @@ Fixed size: 160 bits (20 bytes after padding).
 <a id="0x01a6"></a>
 ### 0x01a6 Unknown_0x01a6
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -890,7 +890,7 @@ Fixed size: 32 bits (4 bytes after padding).
 <a id="0x01a7"></a>
 ### 0x01a7 Unknown_0x01a7
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -902,7 +902,7 @@ Fixed size: 96 bits (12 bytes after padding).
 <a id="0x01a8"></a>
 ### 0x01a8 Unknown_0x01a8
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -914,7 +914,7 @@ Fixed size: 96 bits (12 bytes after padding).
 <a id="0x01a9"></a>
 ### 0x01a9 Unknown_0x01a9
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -926,7 +926,7 @@ Fixed size: 46 bits (6 bytes after padding).
 <a id="0x01b0"></a>
 ### 0x01b0 Unknown_0x01b0
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -939,7 +939,7 @@ Fixed size: 37 bits (5 bytes after padding).
 <a id="0x01b2"></a>
 ### 0x01b2 Unknown_0x01b2
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -962,7 +962,7 @@ repeat Field0 times:  # Entries[]
 <a id="0x01b6"></a>
 ### 0x01b6 Unknown_0x01b6
 
-**Direction:** server → client, client → server · **Confidence:** emulator-verified (S→C), emulator-verified (C→S) · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client, client → server · **Confidence:** emulator-verified (S→C), emulator-verified (C→S) · **Name:** none known yet (not named in NexusForever)
 
 **server → client**
 
@@ -985,7 +985,7 @@ Fixed size: 78 bits (10 bytes after padding).
 <a id="0x01b8"></a>
 ### 0x01b8 Unknown_0x01b8
 
-**Direction:** server → client, client → server · **Confidence:** emulator-verified (S→C), emulator-verified (C→S) · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client, client → server · **Confidence:** emulator-verified (S→C), emulator-verified (C→S) · **Name:** none known yet (not named in NexusForever)
 
 **server → client**
 
@@ -1072,7 +1072,7 @@ switch Field0:  # Variant
 <a id="0x01c1"></a>
 ### 0x01c1 Unknown_0x01c1
 
-**Direction:** server → client, client → server · **Confidence:** emulator-verified (S→C), emulator-verified (C→S) · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client, client → server · **Confidence:** emulator-verified (S→C), emulator-verified (C→S) · **Name:** none known yet (not named in NexusForever)
 
 **server → client**
 
@@ -1125,7 +1125,7 @@ Field4 = read_bits(16)
 <a id="0x01c4"></a>
 ### 0x01c4 Unknown_0x01c4
 
-**Direction:** server → client, client → server · **Confidence:** emulator-verified (S→C), emulator-verified (C→S) · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client, client → server · **Confidence:** emulator-verified (S→C), emulator-verified (C→S) · **Name:** none known yet (not named in NexusForever)
 
 **server → client**
 
@@ -1174,7 +1174,7 @@ Field3 = read_bits(16)
 <a id="0x01ef"></a>
 ### 0x01ef Unknown_0x01ef
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1195,7 +1195,7 @@ repeat Field0 times:  # Entries[]
 <a id="0x0253"></a>
 ### 0x0253 Unknown_0x0253
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1205,7 +1205,7 @@ repeat Field0 times:  # Entries[]
 <a id="0x0347"></a>
 ### 0x0347 Unknown_0x0347
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1215,7 +1215,7 @@ repeat Field0 times:  # Entries[]
 <a id="0x0348"></a>
 ### 0x0348 Unknown_0x0348
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1244,7 +1244,7 @@ Vector33 = read_Vector3()
 <a id="0x0349"></a>
 ### 0x0349 Unknown_0x0349
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 *No payload: the message is just its opcode.*
 
@@ -1253,7 +1253,7 @@ Fixed size: 0 bits (0 bytes after padding).
 <a id="0x034a"></a>
 ### 0x034a Unknown_0x034a
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1264,7 +1264,7 @@ Fixed size: 32 bits (4 bytes after padding).
 <a id="0x034b"></a>
 ### 0x034b Unknown_0x034b
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 *No payload: the message is just its opcode.*
 
@@ -1273,7 +1273,7 @@ Fixed size: 0 bits (0 bytes after padding).
 <a id="0x034c"></a>
 ### 0x034c Unknown_0x034c
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1298,7 +1298,7 @@ Field3 = read_bits(32)
 <a id="0x034d"></a>
 ### 0x034d Unknown_0x034d
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1325,7 +1325,7 @@ Vector34 = read_Vector3()
 <a id="0x034e"></a>
 ### 0x034e Unknown_0x034e
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1356,7 +1356,7 @@ repeat Field5 times:  # Entries[]
 <a id="0x034f"></a>
 ### 0x034f Unknown_0x034f
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1368,7 +1368,7 @@ Fixed size: 34 bits (5 bytes after padding).
 <a id="0x0350"></a>
 ### 0x0350 Unknown_0x0350
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1379,7 +1379,7 @@ Fixed size: 32 bits (4 bytes after padding).
 <a id="0x0351"></a>
 ### 0x0351 Unknown_0x0351
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1404,7 +1404,7 @@ Field3 = read_float32()
 <a id="0x036f"></a>
 ### 0x036f Unknown_0x036f
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1416,7 +1416,7 @@ Fixed size: 33 bits (5 bytes after padding).
 <a id="0x038f"></a>
 ### 0x038f Unknown_0x038f
 
-**Direction:** server → client, client → server · **Confidence:** emulator-verified (S→C), emulator-verified (C→S) · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client, client → server · **Confidence:** emulator-verified (S→C), emulator-verified (C→S) · **Name:** none known yet (not named in NexusForever)
 
 **server → client**
 
@@ -1457,7 +1457,7 @@ Struct_1400a2a60 = read_Struct_1400a2a60()
 <a id="0x03e8"></a>
 ### 0x03e8 Unknown_0x03e8
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 *No payload: the message is just its opcode.*
 
@@ -1466,7 +1466,7 @@ Fixed size: 0 bits (0 bytes after padding).
 <a id="0x03ef"></a>
 ### 0x03ef Unknown_0x03ef
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1487,7 +1487,7 @@ Field2 = read_bytes(Field1)
 <a id="0x03f0"></a>
 ### 0x03f0 Unknown_0x03f0
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 *No payload: the message is just its opcode.*
 
@@ -1496,7 +1496,7 @@ Fixed size: 0 bits (0 bytes after padding).
 <a id="0x0411"></a>
 ### 0x0411 Unknown_0x0411
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1507,7 +1507,7 @@ Fixed size: 64 bits (8 bytes after padding).
 <a id="0x0412"></a>
 ### 0x0412 Unknown_0x0412
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1519,7 +1519,7 @@ Fixed size: 66 bits (9 bytes after padding).
 <a id="0x0414"></a>
 ### 0x0414 Unknown_0x0414
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1532,7 +1532,7 @@ Fixed size: 98 bits (13 bytes after padding).
 <a id="0x042a"></a>
 ### 0x042a Unknown_0x042a
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1545,7 +1545,7 @@ Fixed size: 65 bits (9 bytes after padding).
 <a id="0x0431"></a>
 ### 0x0431 Unknown_0x0431
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1564,7 +1564,7 @@ GroupMarkerInfo = read_GroupMarkerInfo()
 <a id="0x0436"></a>
 ### 0x0436 Unknown_0x0436
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1591,7 +1591,7 @@ Field4 = read_bytes(64)
 <a id="0x0438"></a>
 ### 0x0438 Unknown_0x0438
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1620,7 +1620,7 @@ Field4 = read_bytes(Field2 * 4)
 <a id="0x0439"></a>
 ### 0x0439 Unknown_0x0439
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1641,7 +1641,7 @@ Identity = read_Identity()
 <a id="0x043a"></a>
 ### 0x043a Unknown_0x043a
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1653,7 +1653,7 @@ Fixed size: 33 bits (5 bytes after padding).
 <a id="0x043b"></a>
 ### 0x043b Unknown_0x043b
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1664,7 +1664,7 @@ Fixed size: 64 bits (8 bytes after padding).
 <a id="0x043e"></a>
 ### 0x043e Unknown_0x043e
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1685,7 +1685,7 @@ Identity = read_Identity()
 <a id="0x0441"></a>
 ### 0x0441 Unknown_0x0441
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1714,7 +1714,7 @@ Field5 = read_bits(1)
 <a id="0x0459"></a>
 ### 0x0459 Unknown_0x0459
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1739,7 +1739,7 @@ Field3 = read_float32()
 <a id="0x045a"></a>
 ### 0x045a Unknown_0x045a
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1762,7 +1762,7 @@ Vector3 = read_Vector3()
 <a id="0x045c"></a>
 ### 0x045c Unknown_0x045c
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1785,7 +1785,7 @@ Field2 = read_bits(32)
 <a id="0x0460"></a>
 ### 0x0460 Unknown_0x0460
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1799,7 +1799,7 @@ Fixed size: 82 bits (11 bytes after padding).
 <a id="0x0461"></a>
 ### 0x0461 Unknown_0x0461
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1813,7 +1813,7 @@ Fixed size: 82 bits (11 bytes after padding).
 <a id="0x0463"></a>
 ### 0x0463 Unknown_0x0463
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1836,7 +1836,7 @@ repeat 2 times:  # Entries[]
 <a id="0x0468"></a>
 ### 0x0468 Unknown_0x0468
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1863,7 +1863,7 @@ repeat Field3 times:  # Entries[]
 <a id="0x04ed"></a>
 ### 0x04ed Unknown_0x04ed
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1873,7 +1873,7 @@ repeat Field3 times:  # Entries[]
 <a id="0x0504"></a>
 ### 0x0504 Unknown_0x0504
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1894,7 +1894,7 @@ Identity = read_Identity()
 <a id="0x0512"></a>
 ### 0x0512 Unknown_0x0512
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1913,7 +1913,7 @@ Field1 = read_wstring()
 <a id="0x0513"></a>
 ### 0x0513 Unknown_0x0513
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1924,7 +1924,7 @@ Fixed size: 1 bits (1 bytes after padding).
 <a id="0x0516"></a>
 ### 0x0516 Unknown_0x0516
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1945,7 +1945,7 @@ Field1 = read_bits(7)
 <a id="0x0522"></a>
 ### 0x0522 Unknown_0x0522
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1956,7 +1956,7 @@ Fixed size: 14 bits (2 bytes after padding).
 <a id="0x0523"></a>
 ### 0x0523 Unknown_0x0523
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1975,7 +1975,7 @@ Identity = read_Identity()
 <a id="0x0550"></a>
 ### 0x0550 Unknown_0x0550
 
-**Direction:** server → client, client → server · **Confidence:** emulator-verified (S→C), emulator-verified (C→S) · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client, client → server · **Confidence:** emulator-verified (S→C), emulator-verified (C→S) · **Name:** none known yet (not named in NexusForever)
 
 **server → client**
 
@@ -1996,7 +1996,7 @@ Fixed size: 32 bits (4 bytes after padding).
 <a id="0x0554"></a>
 ### 0x0554 Unknown_0x0554
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2007,7 +2007,7 @@ Fixed size: 32 bits (4 bytes after padding).
 <a id="0x0567"></a>
 ### 0x0567 Unknown_0x0567
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2019,7 +2019,7 @@ Fixed size: 72 bits (9 bytes after padding).
 <a id="0x056b"></a>
 ### 0x056b Unknown_0x056b
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2033,7 +2033,7 @@ Fixed size: 224 bits (28 bytes after padding).
 <a id="0x056c"></a>
 ### 0x056c Unknown_0x056c
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2060,7 +2060,7 @@ Field5 = read_bytes(Field4 * 4)
 <a id="0x056d"></a>
 ### 0x056d Unknown_0x056d
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2083,7 +2083,7 @@ Field3 = read_bytes(Field2 * 4)
 <a id="0x056e"></a>
 ### 0x056e Unknown_0x056e
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 *No payload: the message is just its opcode.*
 
@@ -2092,7 +2092,7 @@ Fixed size: 0 bits (0 bytes after padding).
 <a id="0x057b"></a>
 ### 0x057b Unknown_0x057b
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 *No payload: the message is just its opcode.*
 
@@ -2101,7 +2101,7 @@ Fixed size: 0 bits (0 bytes after padding).
 <a id="0x058c"></a>
 ### 0x058c Unknown_0x058c
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2110,7 +2110,7 @@ Fixed size: 0 bits (0 bytes after padding).
 <a id="0x059f"></a>
 ### 0x059f Unknown_0x059f
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2133,7 +2133,7 @@ repeat 4 times:  # Entries[]
 <a id="0x05a0"></a>
 ### 0x05a0 Unknown_0x05a0
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2145,7 +2145,7 @@ Fixed size: 41 bits (6 bytes after padding).
 <a id="0x05a1"></a>
 ### 0x05a1 Unknown_0x05a1
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2170,7 +2170,7 @@ repeat Field0 times:  # Entries[]
 <a id="0x05cf"></a>
 ### 0x05cf Unknown_0x05cf
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2181,7 +2181,7 @@ Fixed size: 4 bits (1 bytes after padding).
 <a id="0x062a"></a>
 ### 0x062a Unknown_0x062a
 
-**Direction:** server → client, client → server · **Confidence:** emulator-verified (S→C), emulator-verified (C→S) · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client, client → server · **Confidence:** emulator-verified (S→C), emulator-verified (C→S) · **Name:** none known yet (not named in NexusForever)
 
 **server → client**
 
@@ -2202,7 +2202,7 @@ Fixed size: 32 bits (4 bytes after padding).
 <a id="0x0634"></a>
 ### 0x0634 Unknown_0x0634
 
-**Direction:** server → client, client → server · **Confidence:** emulator-verified (S→C), emulator-verified (C→S) · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client, client → server · **Confidence:** emulator-verified (S→C), emulator-verified (C→S) · **Name:** none known yet (not named in NexusForever)
 
 **server → client**
 
@@ -2223,7 +2223,7 @@ Fixed size: 32 bits (4 bytes after padding).
 <a id="0x063e"></a>
 ### 0x063e Unknown_0x063e
 
-**Direction:** server → client, client → server · **Confidence:** emulator-verified (S→C), emulator-verified (C→S) · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client, client → server · **Confidence:** emulator-verified (S→C), emulator-verified (C→S) · **Name:** none known yet (not named in NexusForever)
 
 **server → client**
 
@@ -2240,7 +2240,7 @@ Fixed size: 32 bits (4 bytes after padding).
 <a id="0x063f"></a>
 ### 0x063f Unknown_0x063f
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2251,7 +2251,7 @@ Fixed size: 1 bits (1 bytes after padding).
 <a id="0x0687"></a>
 ### 0x0687 Unknown_0x0687
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 *No payload: the message is just its opcode.*
 
@@ -2260,7 +2260,7 @@ Fixed size: 0 bits (0 bytes after padding).
 <a id="0x068a"></a>
 ### 0x068a Unknown_0x068a
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2272,7 +2272,7 @@ Fixed size: 64 bits (8 bytes after padding).
 <a id="0x06de"></a>
 ### 0x06de Unknown_0x06de
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2283,7 +2283,7 @@ Fixed size: 1 bits (1 bytes after padding).
 <a id="0x06df"></a>
 ### 0x06df Unknown_0x06df
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2306,7 +2306,7 @@ Field3 = read_bits(32)
 <a id="0x06e7"></a>
 ### 0x06e7 Unknown_0x06e7
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2317,7 +2317,7 @@ Fixed size: 64 bits (8 bytes after padding).
 <a id="0x06f7"></a>
 ### 0x06f7 Unknown_0x06f7
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2329,7 +2329,7 @@ Fixed size: 16 bits (2 bytes after padding).
 <a id="0x06fb"></a>
 ### 0x06fb Unknown_0x06fb
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2341,7 +2341,7 @@ Fixed size: 64 bits (8 bytes after padding).
 <a id="0x0701"></a>
 ### 0x0701 Unknown_0x0701
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2353,7 +2353,7 @@ Fixed size: 34 bits (5 bytes after padding).
 <a id="0x0718"></a>
 ### 0x0718 Unknown_0x0718
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2368,7 +2368,7 @@ Fixed size: 207 bits (26 bytes after padding).
 <a id="0x074a"></a>
 ### 0x074a Unknown_0x074a
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2384,7 +2384,7 @@ Fixed size: 176 bits (22 bytes after padding).
 <a id="0x0760"></a>
 ### 0x0760 Unknown_0x0760
 
-**Direction:** server → client, client → server · **Confidence:** emulator-verified (S→C), emulator-verified (C→S) · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client, client → server · **Confidence:** emulator-verified (S→C), emulator-verified (C→S) · **Name:** none known yet (not named in NexusForever)
 
 **server → client**
 
@@ -2469,7 +2469,7 @@ Field13 = read_bits(16)
 <a id="0x0762"></a>
 ### 0x0762 Unknown_0x0762
 
-**Direction:** server → client, client → server · **Confidence:** emulator-verified (S→C), emulator-verified (C→S) · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client, client → server · **Confidence:** emulator-verified (S→C), emulator-verified (C→S) · **Name:** none known yet (not named in NexusForever)
 
 **server → client**
 
@@ -2514,7 +2514,7 @@ repeat Field1 times:  # Entries[]
 <a id="0x076e"></a>
 ### 0x076e Unknown_0x076e
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2533,7 +2533,7 @@ Identity = read_Identity()
 <a id="0x0775"></a>
 ### 0x0775 Unknown_0x0775
 
-**Direction:** server → client · **Confidence:** hand-documented · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** hand-documented · **Name:** none known yet (not named in NexusForever)
 
 > Encrypted/opaque wrapper. Byte-aligned: the reader skips to the next byte boundary, peeks a byte-aligned u32 length L without consuming it, then copies L raw bytes (the 4 length bytes included) as the inner buffer. So on the wire: u32 Length (= payload + 4), then Length - 4 payload bytes. If L == 0 the 4 bytes are skipped. Same shape as the client-side ClientEncrypted/ClientPacked wrappers.
 
@@ -2556,7 +2556,7 @@ align_to_byte(); Data = read_bytes(Length - 4)
 <a id="0x078c"></a>
 ### 0x078c Unknown_0x078c
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2570,7 +2570,7 @@ Fixed size: 128 bits (16 bytes after padding).
 <a id="0x0795"></a>
 ### 0x0795 Unknown_0x0795
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2595,7 +2595,7 @@ HardwareInformation = read_HardwareInformation()
 <a id="0x07b6"></a>
 ### 0x07b6 Unknown_0x07b6
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2624,7 +2624,7 @@ repeat Field4 times:  # Entries[]
 <a id="0x07db"></a>
 ### 0x07db Unknown_0x07db
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2635,7 +2635,7 @@ Fixed size: 32 bits (4 bytes after padding).
 <a id="0x07e3"></a>
 ### 0x07e3 Unknown_0x07e3
 
-**Direction:** server → client, client → server · **Confidence:** emulator-verified (S→C), emulator-verified (C→S) · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client, client → server · **Confidence:** emulator-verified (S→C), emulator-verified (C→S) · **Name:** none known yet (not named in NexusForever)
 
 **server → client**
 
@@ -2656,7 +2656,7 @@ Fixed size: 32 bits (4 bytes after padding).
 <a id="0x081d"></a>
 ### 0x081d Unknown_0x081d
 
-**Direction:** server → client, client → server · **Confidence:** emulator-verified (S→C), emulator-verified (C→S) · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client, client → server · **Confidence:** emulator-verified (S→C), emulator-verified (C→S) · **Name:** none known yet (not named in NexusForever)
 
 **server → client**
 
@@ -2677,7 +2677,7 @@ Fixed size: 32 bits (4 bytes after padding).
 <a id="0x0825"></a>
 ### 0x0825 Unknown_0x0825
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2690,7 +2690,7 @@ Fixed size: 32 bits (4 bytes after padding).
 <a id="0x082c"></a>
 ### 0x082c Unknown_0x082c
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2704,7 +2704,7 @@ Fixed size: 32 bits (4 bytes after padding).
 <a id="0x082e"></a>
 ### 0x082e Unknown_0x082e
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 *No payload: the message is just its opcode.*
 
@@ -2713,7 +2713,7 @@ Fixed size: 0 bits (0 bytes after padding).
 <a id="0x083a"></a>
 ### 0x083a Unknown_0x083a
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 *No payload: the message is just its opcode.*
 
@@ -2722,7 +2722,7 @@ Fixed size: 0 bits (0 bytes after padding).
 <a id="0x0846"></a>
 ### 0x0846 Unknown_0x0846
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2733,7 +2733,7 @@ Fixed size: 32 bits (4 bytes after padding).
 <a id="0x084b"></a>
 ### 0x084b Unknown_0x084b
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2749,7 +2749,7 @@ Fixed size: 192 bits (24 bytes after padding).
 <a id="0x0855"></a>
 ### 0x0855 Unknown_0x0855
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2762,7 +2762,7 @@ Fixed size: 96 bits (12 bytes after padding).
 <a id="0x0865"></a>
 ### 0x0865 Unknown_0x0865
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2773,7 +2773,7 @@ Fixed size: 64 bits (8 bytes after padding).
 <a id="0x0879"></a>
 ### 0x0879 Unknown_0x0879
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2785,7 +2785,7 @@ Fixed size: 64 bits (8 bytes after padding).
 <a id="0x0889"></a>
 ### 0x0889 Unknown_0x0889
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2798,7 +2798,7 @@ Fixed size: 96 bits (12 bytes after padding).
 <a id="0x088a"></a>
 ### 0x088a Unknown_0x088a
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2810,7 +2810,7 @@ Fixed size: 46 bits (6 bytes after padding).
 <a id="0x0892"></a>
 ### 0x0892 Unknown_0x0892
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2821,7 +2821,7 @@ Fixed size: 32 bits (4 bytes after padding).
 <a id="0x0897"></a>
 ### 0x0897 Unknown_0x0897
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2833,7 +2833,7 @@ Fixed size: 64 bits (8 bytes after padding).
 <a id="0x08a0"></a>
 ### 0x08a0 Unknown_0x08a0
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2878,7 +2878,7 @@ repeat Field12 times:  # Entries[]
 <a id="0x08a4"></a>
 ### 0x08a4 Unknown_0x08a4
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2890,7 +2890,7 @@ Fixed size: 64 bits (8 bytes after padding).
 <a id="0x08a8"></a>
 ### 0x08a8 Unknown_0x08a8
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2905,7 +2905,7 @@ Fixed size: 69 bits (9 bytes after padding).
 <a id="0x08ac"></a>
 ### 0x08ac Unknown_0x08ac
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2917,7 +2917,7 @@ Fixed size: 33 bits (5 bytes after padding).
 <a id="0x08cc"></a>
 ### 0x08cc Unknown_0x08cc
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2927,7 +2927,7 @@ Fixed size: 33 bits (5 bytes after padding).
 <a id="0x08d3"></a>
 ### 0x08d3 Unknown_0x08d3
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2939,7 +2939,7 @@ Fixed size: 46 bits (6 bytes after padding).
 <a id="0x08f4"></a>
 ### 0x08f4 Unknown_0x08f4
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2952,7 +2952,7 @@ Fixed size: 69 bits (9 bytes after padding).
 <a id="0x08f5"></a>
 ### 0x08f5 Unknown_0x08f5
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2964,7 +2964,7 @@ Fixed size: 33 bits (5 bytes after padding).
 <a id="0x08f6"></a>
 ### 0x08f6 Unknown_0x08f6
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2976,7 +2976,7 @@ Fixed size: 64 bits (8 bytes after padding).
 <a id="0x0902"></a>
 ### 0x0902 Unknown_0x0902
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -2987,7 +2987,7 @@ Fixed size: 32 bits (4 bytes after padding).
 <a id="0x0928"></a>
 ### 0x0928 Unknown_0x0928
 
-**Direction:** server → client, client → server · **Confidence:** emulator-verified (S→C), emulator-verified (C→S) · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client, client → server · **Confidence:** emulator-verified (S→C), emulator-verified (C→S) · **Name:** none known yet (not named in NexusForever)
 
 **server → client**
 
@@ -3010,7 +3010,7 @@ Fixed size: 37 bits (5 bytes after padding).
 <a id="0x0932"></a>
 ### 0x0932 Unknown_0x0932
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -3022,7 +3022,7 @@ Fixed size: 64 bits (8 bytes after padding).
 <a id="0x0939"></a>
 ### 0x0939 Unknown_0x0939
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -3034,7 +3034,7 @@ Fixed size: 64 bits (8 bytes after padding).
 <a id="0x093d"></a>
 ### 0x093d Unknown_0x093d
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -3050,7 +3050,7 @@ Fixed size: 101 bits (13 bytes after padding).
 
 > **Bezgelor:** identified as **ServerUnitTagOwner** — UnitId 32, TagOwnerUnitId 32, GroupTagOwner 64. The client's handler (FUN_14045bcd0, skipped for the local player's unit) stores the unit's tag owner and group tag owner, the fields `Unit:IsTagged`/`Unit:IsTaggedByMe` read (also sent in ServerEntityCreate). See `BezgelorProtocol.Packets.World.ServerUnitTagOwner` (oracle-tested).
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -3063,7 +3063,7 @@ Fixed size: 128 bits (16 bytes after padding).
 <a id="0x093f"></a>
 ### 0x093f Unknown_0x093f
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -3075,7 +3075,7 @@ Fixed size: 64 bits (8 bytes after padding).
 <a id="0x0940"></a>
 ### 0x0940 Unknown_0x0940
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -3087,7 +3087,7 @@ Fixed size: 64 bits (8 bytes after padding).
 <a id="0x0942"></a>
 ### 0x0942 Unknown_0x0942
 
-**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** client → server · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -3098,7 +3098,7 @@ Fixed size: 2 bits (1 bytes after padding).
 <a id="0x097a"></a>
 ### 0x097a Unknown_0x097a
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -3123,7 +3123,7 @@ repeat Field0 times:  # Entries[]
 <a id="0x0986"></a>
 ### 0x0986 Unknown_0x0986
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -3134,7 +3134,7 @@ Fixed size: 64 bits (8 bytes after padding).
 <a id="0x0989"></a>
 ### 0x0989 Unknown_0x0989
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 *No payload: the message is just its opcode.*
 
@@ -3143,7 +3143,7 @@ Fixed size: 0 bits (0 bytes after padding).
 <a id="0x098a"></a>
 ### 0x098a Unknown_0x098a
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -3154,7 +3154,7 @@ Fixed size: 5 bits (1 bytes after padding).
 <a id="0x098c"></a>
 ### 0x098c Unknown_0x098c
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -3166,7 +3166,7 @@ Fixed size: 6 bits (1 bytes after padding).
 <a id="0x098d"></a>
 ### 0x098d Unknown_0x098d
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -3178,7 +3178,7 @@ Fixed size: 6 bits (1 bytes after padding).
 <a id="0x098e"></a>
 ### 0x098e Unknown_0x098e
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -3199,7 +3199,7 @@ repeat Field0 times:  # Entries[]
 <a id="0x098f"></a>
 ### 0x098f Unknown_0x098f
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -3212,7 +3212,7 @@ repeat Field0 times:  # Entries[]
 <a id="0x0990"></a>
 ### 0x0990 Unknown_0x0990
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -3224,7 +3224,7 @@ Fixed size: 6 bits (1 bytes after padding).
 <a id="0x0991"></a>
 ### 0x0991 Unknown_0x0991
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -3246,7 +3246,7 @@ Fixed size: 6 bits (1 bytes after padding).
 <a id="0x10000"></a>
 ### 0x10000 Unknown_0x10000
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 *No payload: the message is just its opcode.*
 
@@ -3255,7 +3255,7 @@ Fixed size: 0 bits (0 bytes after padding).
 <a id="0x10100"></a>
 ### 0x10100 Unknown_0x10100
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 *No payload: the message is just its opcode.*
 
@@ -3264,7 +3264,7 @@ Fixed size: 0 bits (0 bytes after padding).
 <a id="0x10101"></a>
 ### 0x10101 Unknown_0x10101
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -3285,7 +3285,7 @@ Field1 = read_bits(16)
 <a id="0x10102"></a>
 ### 0x10102 Unknown_0x10102
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -3318,7 +3318,7 @@ Field7 = read_bytes(9)
 <a id="0x10103"></a>
 ### 0x10103 Unknown_0x10103
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -3351,7 +3351,7 @@ Field7 = read_bits(16)
 <a id="0x10201"></a>
 ### 0x10201 Unknown_0x10201
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -3376,7 +3376,7 @@ Field3 = read_bits(8)
 <a id="0x10202"></a>
 ### 0x10202 Unknown_0x10202
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -3403,7 +3403,7 @@ Field4 = read_bytes(7)
 <a id="0x10302"></a>
 ### 0x10302 Unknown_0x10302
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -3438,7 +3438,7 @@ Field8 = read_bytes(48)
 <a id="0x10303"></a>
 ### 0x10303 Unknown_0x10303
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -3471,7 +3471,7 @@ Field8 = read_bytes(Field7)
 <a id="0x10402"></a>
 ### 0x10402 Unknown_0x10402
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -3500,7 +3500,7 @@ Field5 = read_bits(32)
 <a id="0x10403"></a>
 ### 0x10403 Unknown_0x10403
 
-**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known yet (not named in NexusForever)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -3537,14 +3537,14 @@ Field10 = read_bytes(Field9)
 <a id="0x30101"></a>
 ### 0x30101 Unknown_0x30101
 
-**Direction:** server → client · **Confidence:** not parsed · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** not parsed · **Name:** none known yet (not named in NexusForever)
 
 > The generator could not parse this (de)serializer, so no layout is given here. It is not a plain bit-packed field list (see [unknown messages](../unknown-messages.md)).
 
 <a id="0x30201"></a>
 ### 0x30201 Unknown_0x30201
 
-**Direction:** server → client · **Confidence:** not parsed · **Name:** none known (NexusForever has no name for this id)
+**Direction:** server → client · **Confidence:** not parsed · **Name:** none known yet (not named in NexusForever)
 
 > The generator could not parse this (de)serializer, so no layout is given here. It is not a plain bit-packed field list (see [unknown messages](../unknown-messages.md)).
 

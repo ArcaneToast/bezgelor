@@ -18,7 +18,7 @@ purpose), **user decision** (the project owner chose it), or **basis unknown**
 (found in code, no source traced; check before relying on it).
 
 Values copied straight from client tables or NF are *not* listed unless we
-deviate from them or NF's value was only a placeholder.
+deviate from them or NF's value is a placeholder in its source.
 
 Within each area the most gameplay-relevant entries come first.
 
@@ -808,8 +808,8 @@ stated.
 ## Inventory and vendors
 
 - **Container sizes:** equipped **31**, inventory 16, bank 32; bag slots 17-20,
-  bank bags 21-30. NF says 30 equipped slots, which leaves EquippedItem 30
-  (BankBag9) out of range, so the tenth bank bag slot could never be used.
+  bank bags 21-30. NF uses 30 equipped slots, with which EquippedItem 30
+  (BankBag9) is out of range, so the tenth bank bag slot cannot be used; 31 brings it in range.
   Where: `inventory.ex` `@default_slots`. Status: NF deviation (equipped 31),
   the rest NF-default.
 - **CanMoveItem has no `IsInventoryFull(destination)` check**; an empty
@@ -1316,7 +1316,7 @@ The scripting layer's own choices (`BezgelorWorld.Script`, `Zone.Scripts`,
 - `Zone-entry cinematics are sent right after ServerPlayerEnteredWorld` — NF sends them during loading (OnAddToMap); ours come from the zone, which answers after the connection's world-entry reply. Sending them after the loading screen is the quest-cinematic path the client uses anyway — `Zone.ScriptHooks.play_cinematic/3` — NF deviation, to confirm in the client
 - `A cinematic the client never reported finished (ClientCinematicState Ended) is considered over 15 s after its duration` — the queue must not block forever if a client never answers — `Zone.ScriptHooks:@cinematic_grace_ms` — designed
 - `A cinematic actor's own keyframes (NF Actor.AddVisibility) are sent after its initial packets` — NF collects them and never sends them (the tutorial hologram never flickers) — `BezgelorWorld.Cinematic.actor_packets/1` — NF deviation
-- `Everstar Grove's second camera: spline mode 0, delay 4133` — NF passes 4133 as the mode; its transition is at 4133 ms, so the delay was meant — `Cinematic.EverstarGroveOnCreate` — NF deviation
+- `Everstar Grove's second camera: spline mode 0, delay 4133` — NF passes 4133 as the mode; its transition is at 4133 ms, so the delay is probably what was intended — `Cinematic.EverstarGroveOnCreate` — NF deviation
 - `Cinematic unit and visual effect ids from one counter at 0x40000000, wrapping below 0x80000000` — NF GlobalCinematicManager starts there and never wraps — `BezgelorWorld.Cinematic.next_id/0` — NF-equivalent
 - `A creature casting a scripted spell stands, faces its target and doesn't swing for the spell's cast time plus channel` — NF: "non-player entities will be stood still to cast"; our creatures chase, so the script holds them — `Zone.ScriptHooks.creature_cast/5`, `CreatureCombat` (`casting_until`) — designed
 - `A creature's telegraphs are placed at cast start and sent in ServerSpellStart; they hit at execution where they were placed` — NF Spell.Cast InitialiseTelegraphs for non-players; players' stay at execution — `Spell.Caster.start/5` — NF port
@@ -1352,7 +1352,7 @@ it is designed.
 - `TimedWin (13) succeeds when its timer runs out` — "Prepare to repel waves" (30 s) and "Kill as many waves as you can before time runs out" read as survive-the-timer; NF fails every timed objective — `PublicEvent.tick/3` — designed (NF deviation)
 - `Optional Script objectives with a failure time and no progress ("complete within 10 minutes") succeed when the event succeeds first` — Pikefall's bonus 214 — `PublicEvent.finish_out/3` — designed
 - `Event-unit objectives with count 0 (Exterminate) count their units: dynamic max = units registered` — "Kill all ..." has no table count — `PublicEvent.dynamic_units/3` — designed
-- `NF's UpdateObjective(type, objectId) matches objectives of the type OR with the id; here both must match` — NF's `type != t && id != objectId` test advances unrelated objectives — `PublicEvent.kill_matches?/5` — designed (NF bug fixed)
+- `NF's UpdateObjective(type, objectId) matches objectives of the type OR with the id; here both must match` — NF's `type != t && id != objectId` test advances unrelated objectives — `PublicEvent.kill_matches?/5` — designed (NF deviation)
 - `Contribution: 10 per objective credit (the objective's medal points when set), 10 per event unit killed, 1 per percent of an event unit's health dealt` — gives medals by share of the work — `PublicEvent:@credit_points, @kill_points`, `PublicEvent.damaged/5` — designed
 - `Medal thresholds bronze 25, silver 50, gold 100 contribution; RewardType Individual (1)` — a solo boss kill earns gold, a share of a group kill bronze or silver — `PublicEvent:@default_thresholds`, definition `thresholds` — designed
 - `Rewards by tier as a quest of Quest2Difficulty 2 (no medal), 3 (bronze), 4 (silver), 5 (gold) at the player's level` — reuses the quest formulas (XP and credits) — `PublicEvent.Rewards.for_event/2` — designed
@@ -1501,8 +1501,8 @@ Ported from NexusForever `MailManager`; see `docs/research/2026-10-11-mail.md`.
   `Handler.PlayerInfoHandler`. Status: designed (the client's handling of a GM
   sender's name is unverified).
 - **Quest reward items that do not fit the bags are mailed** from "Quest
-  Rewards" instead of being refused (NF refuses and the item is lost to the
-  player). Only `:item` rewards; kill drops still error. Where:
+  Rewards" instead of being refused (NF refuses, so the item does not reach
+  the player). Only `:item` rewards; kill drops still error. Where:
   `Quest.ItemRewards.mail_reward/3`. Status: designed.
 - **Mailboxes are spawned** from the NF world database's object spawns (entity
   type 12) through the creature pipeline, as NF's `MailboxEntity`: model =
@@ -1755,8 +1755,8 @@ progress system is `BezgelorWorld.Progress` (event feed, engine, tracker).
   NexusForever's value; the old repo code used 5 / 10 / 25 (invented, dropped).
   Where: `AchievementTypes.points_for_enum/1`. Status: NF-default.
 - **Checklist completion needs `value` rows when `2 <= value <= rows`, else
-  all rows.** NexusForever completes only on all rows, which cannot be right
-  for "find and complete 15 quests" with 27 rows (type 45); `value` 0 or 1
+  all rows.** NexusForever completes only on all rows, which does not fit
+  "find and complete 15 quests" with 27 rows (type 45); `value` 0 or 1
   goes with "complete each ..." in the data. The client's own progress text may
   differ; check the Algoroc "Quest Finder" display. Where:
   `Progress.Achievements.needed/1`. Status: NF deviation, to tune.
@@ -2104,5 +2104,5 @@ Research: `docs/research/2026-10-11-exploration.md`. (Cinematics are the scripti
 - **The headless client oracle-checks each received batch in parallel**
   (one emulator process per packet). Status: designed.
 - **`docs/protocol_deviations.md`** lists where we differ from NF on the wire
-  (for example 4-bit versus 64-bit enums); those are bugs in NF, not designed
+  (for example 4-bit versus 64-bit enums); those are differences from NF's models, not designed
   values, and are not repeated here.

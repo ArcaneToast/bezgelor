@@ -2,7 +2,7 @@
 
 [← Index](index.md) · [Events](events.md)
 
-For server-emulator developers: per gameplay feature, how the retail UI drives it — what the player does, which Lua API calls send which client messages, which server messages the client handler turns into which Lua events, and what the window needs before it works. Message names follow NexusForever's `GameMessageOpcode` where known; unnamed ids appear as `Msg_0xNNN`.
+For server-emulator developers: per gameplay feature, how the retail UI drives it — what the player does, which Lua API calls send which client messages, which server messages the client handler turns into which Lua events, and what the window needs before it works. Message names follow NexusForever's `GameMessageOpcode` where known; unnamed ids appear as `Msg_0xNNN`. Throughout, "NF" means [NexusForever](https://github.com/NexusForever/NexusForever): its message names and models are what this guide builds on, and a note such as "NF ClientFoo" credits the NexusForever name for a message.
 
 Tables marked "(depth)" come from static analysis of the shipped 64-bit client (see [README](README.md#method)). Depth 0–1 means the handler fires the event itself or in its direct callee; 2–3 means through helper calls.
 

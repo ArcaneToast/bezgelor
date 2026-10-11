@@ -1,6 +1,6 @@
 # Rewards
 
-[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Discrepancies](../discrepancies.md)
+[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Layout notes](../layout-notes.md)
 
 24 messages. Field tables list fields in wire order; see the [README](../README.md#reading-the-tables) for notation.
 
@@ -98,7 +98,7 @@ Fixed size: 3 bits (1 bytes after padding).
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerFortuneCards` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x03d1-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerFortuneCards` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x03d1-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -312,7 +312,7 @@ Fixed size: 32 bits (4 bytes after padding).
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerRewardTrackAdd` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x07cd-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerRewardTrackAdd` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x07cd-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -377,7 +377,7 @@ Fixed size: 14 bits (2 bytes after padding).
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerRewardTracksReload` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x07d3-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerRewardTracksReload` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x07d3-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -400,7 +400,7 @@ repeat RewardsTracksCount times:  # RewardsTracks[]
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerRewardTrackUpdate` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x07d5-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerRewardTrackUpdate` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x07d5-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -431,7 +431,7 @@ Fixed size: 133 bits (17 bytes after padding). Bezgelor's encoder is accepted by
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerPremiumRewards` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x092c-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerPremiumRewards` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x092c-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|

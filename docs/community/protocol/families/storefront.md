@@ -1,6 +1,6 @@
 # Storefront
 
-[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Discrepancies](../discrepancies.md)
+[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Layout notes](../layout-notes.md)
 
 7 messages. Field tables list fields in wire order; see the [README](../README.md#reading-the-tables) for notation.
 
@@ -54,7 +54,7 @@ Field3 = read_wstring()
 
 **Direction:** client → server · **Confidence:** emulator-verified
 
-> NexusForever's `ClientStorefrontPurchaseCharacter` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x082a-c2s)); names are only taken where fields line up exactly.
+> NexusForever's `ClientStorefrontPurchaseCharacter` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x082a-c2s)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -126,7 +126,7 @@ repeat CurrencyPackagesCount times:  # CurrencyPackages[]
 
 **Direction:** server → client · **Confidence:** oracle-verified
 
-> NexusForever's `ServerStoreOffers` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x098b-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerStoreOffers` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x098b-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|

@@ -4,6 +4,9 @@ Builds the WildStar client protocol reference (`docs/community/protocol/`) from 
 reverse-engineering workspace. Nothing it reads is redistributed. Decompiled code stays in
 the git-ignored `build/` directory, and the published output contains only derived layouts.
 
+The generator builds on [NexusForever](https://github.com/NexusForever/NexusForever): it reads their message
+models for names and for the comparison in `layout-notes.md`, and the generated pages credit and link them.
+
 ## Inputs
 
 | Variable | Default | What |
@@ -36,9 +39,9 @@ The whole run takes well under a minute. The stages:
    hand-described in `MANUAL`.
 3. `hints.py`: neighbours, shared parsers, and strings near the dispatcher case for unnamed ids.
 4. `gen_docs.py` + `nf_parse.py` + `join.py` + `render.py`: parse the NexusForever models,
-   align them with the client layouts (names, discrepancies), and render the Markdown pages and
+   align them with the client layouts (names, layout differences), and render the Markdown pages and
    `messages.json`. `README.template.md` is the published README. `name_overlay.json` holds
-   hand-curated names, with sources, for structures NexusForever gets wrong.
+   hand-curated names, with sources, for structures whose NexusForever model does not line up with the client's layout.
 
 Checks: `check_links.py <docs dir>` validates every relative link and anchor.
 `show_message.py <messages.json> 0x0262` prints a message as pseudocode for spot checks.

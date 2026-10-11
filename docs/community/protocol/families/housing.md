@@ -1,6 +1,6 @@
 # Housing
 
-[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Discrepancies](../discrepancies.md)
+[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Layout notes](../layout-notes.md)
 
 46 messages. Field tables list fields in wire order; see the [README](../README.md#reading-the-tables) for notation.
 
@@ -181,7 +181,7 @@ Struct_14009e5e0 = read_Struct_14009e5e0()
 
 **Direction:** client → server · **Confidence:** emulator-verified
 
-> NexusForever's `ClientHousingPlaceDecor` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x04e6-c2s)); names are only taken where fields line up exactly.
+> NexusForever's `ClientHousingPlaceDecor` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x04e6-c2s)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -271,7 +271,7 @@ Identity = read_Identity()
 
 **Direction:** client → server · **Confidence:** emulator-verified
 
-> NexusForever's `ClientHousingCommunityDonate` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x04f5-c2s)); names are only taken where fields line up exactly.
+> NexusForever's `ClientHousingCommunityDonate` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x04f5-c2s)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -434,7 +434,7 @@ Operation = read_bits(3)
 
 **Direction:** client → server · **Confidence:** emulator-verified
 
-> NexusForever's `ClientHousingDecorUpdate` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x050b-c2s)); names are only taken where fields line up exactly.
+> NexusForever's `ClientHousingDecorUpdate` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x050b-c2s)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -602,7 +602,7 @@ Permissions = read_bits(32)
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
 | 0 | Neighbour | [Neighbour](../structs.md#s2c-neighbour) | 238 |  |
-| 1 | Result | uint | 3 | **NF: 7 bits** (explicit) |
+| 1 | Result | uint | 3 | **NF model: 7 bits** (explicit) |
 
 Fixed size: 241 bits (31 bytes after padding).
 
@@ -867,7 +867,7 @@ PrivacyLevel = read_bits(1)
 | 0 | RealmId | uint | 14 |  |
 | 1 | Id | uint | 64 |  |
 | 2 | DecorId | uint | 64 |  |
-| 3 | AttachedUnitId | uint | 32 | **NF: 64 bits** (implicit default) |
+| 3 | AttachedUnitId | uint | 32 | **NF model: 64 bits** (implicit default) |
 
 Fixed size: 174 bits (22 bytes after padding).
 

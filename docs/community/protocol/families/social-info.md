@@ -1,6 +1,6 @@
 # Social & Info
 
-[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Discrepancies](../discrepancies.md)
+[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Layout notes](../layout-notes.md)
 
 16 messages. Field tables list fields in wire order; see the [README](../README.md#reading-the-tables) for notation.
 
@@ -41,7 +41,7 @@ Fixed size: 8 bits (1 bytes after padding). Bezgelor's encoder is accepted by th
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
-| 0 | SystemType | uint | 3 | **NF: 8 bits** (explicit) |
+| 0 | SystemType | uint | 3 | **NF model: 8 bits** (explicit) |
 | 1 | Unused | uint | 32 |  |
 | 2 | Disabled | uint | 1 |  |
 
@@ -142,7 +142,7 @@ Identity = read_Identity()
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerPlayerInfoBasicResponse` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x0598-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerPlayerInfoBasicResponse` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x0598-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -171,7 +171,7 @@ Field5 = read_bits(14)
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerPlayerInfoFullResponse` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x0599-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerPlayerInfoFullResponse` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x0599-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -215,7 +215,7 @@ Fixed size: 14 bits (2 bytes after padding).
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
-| 0 | RealmId | uint | 14 | **NF: 32 bits** (implicit default) |
+| 0 | RealmId | uint | 14 | **NF model: 32 bits** (implicit default) |
 | 1 | RealmName | wstring | 1+7/15+16·n |  |
 
 <a id="0x0642"></a>
@@ -227,7 +227,7 @@ Fixed size: 14 bits (2 bytes after padding).
 |---|---|---|---|---|
 | 0 | PrerequisiteId | uint | 17 |  |
 | 1 | PrerequisiteTypeId | uint | 9 |  |
-| 2 | LocalizedStringId | uint | 21 | **NF: 15 bits** (explicit) |
+| 2 | LocalizedStringId | uint | 21 | **NF model: 15 bits** (explicit) |
 
 Fixed size: 47 bits (6 bytes after padding).
 

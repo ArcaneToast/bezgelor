@@ -1,6 +1,6 @@
 # Guilds
 
-[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Discrepancies](../discrepancies.md)
+[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Layout notes](../layout-notes.md)
 
 58 messages. Field tables list fields in wire order; see the [README](../README.md#reading-the-tables) for notation.
 
@@ -70,7 +70,7 @@
 
 **Direction:** client → server · **Confidence:** emulator-verified
 
-> NexusForever's `ClientGuildHolomarkUpdate` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x010c-c2s)); names are only taken where fields line up exactly.
+> NexusForever's `ClientGuildHolomarkUpdate` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x010c-c2s)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -95,7 +95,7 @@ Field1 = read_bits(1)
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerGuildBankInventoryAdd` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x046f-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerGuildBankInventoryAdd` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x046f-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -157,7 +157,7 @@ Struct_140090fb0 = read_Struct_140090fb0()
 | 0 | Identity | [Identity](../structs.md#c2s-identity) | 78 |  |
 | 1 | SourceItemGuid | uint | 64 |  |
 | 2 | DestinationItemGuid | uint | 64 |  |
-| 3 | SourceItem2Id | uint | 18 | **NF: 32 bits** (implicit default) |
+| 3 | SourceItem2Id | uint | 18 | **NF model: 32 bits** (implicit default) |
 | 4 | ItemLocation | [ItemLocation](../structs.md#c2s-itemlocation) | 41 |  |
 | 5 | ItemLocation2 | [ItemLocation](../structs.md#c2s-itemlocation) | 41 |  |
 | 6 | UseFirstFreeSlot | bool | 1 | client writes (value != 0) |
@@ -256,7 +256,7 @@ repeat 10 times:  # BankTabNames[]
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerGuildBankTabInventory` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x047a-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerGuildBankTabInventory` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x047a-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -289,7 +289,7 @@ repeat Field3 times:  # InventoryItems[]
 |---|---|---|---|---|
 | 0 | RealmId | uint | 14 |  |
 | 1 | Id | uint | 64 |  |
-| 2 | Classification | uint | 3 | **NF: 14 bits** (explicit) |
+| 2 | Classification | uint | 3 | **NF model: 14 bits** (explicit) |
 
 Fixed size: 81 bits (11 bytes after padding).
 
@@ -317,7 +317,7 @@ Struct_140090e80 = read_Struct_140090e80()
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerGuildEventLogChange` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x0487-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerGuildEventLogChange` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x0487-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -342,7 +342,7 @@ Struct_140091140 = read_Struct_140091140()
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerGuildEventLog` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x0489-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerGuildEventLog` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x0489-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -943,7 +943,7 @@ GuildStandard = read_GuildStandard()
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
 | 0 | UnitId | uint | 32 |  |
-| 1 | GuildIdsCount | uint | 8 | **NF: 32 bits** (implicit default) |
+| 1 | GuildIdsCount | uint | 8 | **NF model: 32 bits** (implicit default) |
 | 2 | GuildIds | bytes | 8·n | length = `GuildIdsCount` × 8 bytes |
 
 <details><summary>Structure (pseudocode)</summary>
@@ -982,7 +982,7 @@ repeat GuildsCount times:  # Guilds[]
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerRecruitmentGuildDemands` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x0768-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerRecruitmentGuildDemands` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x0768-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1018,7 +1018,7 @@ Field2 = read_bytes(12)
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerRecruitmentGuildDetails` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x076a-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerRecruitmentGuildDetails` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x076a-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|

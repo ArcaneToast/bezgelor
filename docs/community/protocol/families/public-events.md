@@ -1,6 +1,6 @@
 # Public Events
 
-[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Discrepancies](../discrepancies.md)
+[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Layout notes](../layout-notes.md)
 
 28 messages. Field tables list fields in wire order; see the [README](../README.md#reading-the-tables) for notation.
 
@@ -40,7 +40,7 @@
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerPublicEventEnd` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x00d6-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerPublicEventEnd` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x00d6-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -91,7 +91,7 @@ RewardThreshold = read_bytes(12)
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerPublicEventStart` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x0112-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerPublicEventStart` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x0112-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -104,7 +104,7 @@ RewardThreshold = read_bytes(12)
 | 5.0 | &emsp;↳ Struct_14007b490 | [Struct_14007b490](../structs.md#s2c-struct-14007b490) | var |  |
 | 6 | LocationsCount | uint | 32 |  |
 | 7 | Locations | bytes | 8·n | length = `LocationsCount` × 4 bytes |
-| 8 | Field8 | uint | 32 | **NF: 64 bits** (implicit default) |
+| 8 | Field8 | uint | 32 | **NF model: 64 bits** (implicit default) |
 | 9 | RewardThreshold | bytes | 96 | length = 12 bytes |
 | 10 | WorldSocketId | uint | 14 |  |
 
@@ -144,7 +144,7 @@ Fixed size: 46 bits (6 bytes after padding).
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerPublicEventStatsUpdate` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x0130-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerPublicEventStatsUpdate` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x0130-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -177,7 +177,7 @@ repeat ParticipantStatsCount times:  # ParticipantStats[]
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
-| 0 | ObjectId | uint | 32 | **NF: 14 bits** (explicit) |
+| 0 | ObjectId | uint | 32 | **NF model: 14 bits** (explicit) |
 | 1 | Operation | uint | 3 |  |
 | 2 | WorldLocation2Id | uint | 17 |  |
 
@@ -188,7 +188,7 @@ Fixed size: 52 bits (7 bytes after padding).
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerPublicEventObjectiveUpdate` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x0132-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerPublicEventObjectiveUpdate` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x0132-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -227,7 +227,7 @@ repeat MapRegionsCount times:  # MapRegions[]
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
-| 0 | ObjectiveId | uint | 15 | **NF: 14 bits** (explicit) |
+| 0 | ObjectiveId | uint | 15 | **NF model: 14 bits** (explicit) |
 | 1 | NotificationMode | uint | 32 |  |
 
 Fixed size: 47 bits (6 bytes after padding).
@@ -237,7 +237,7 @@ Fixed size: 47 bits (6 bytes after padding).
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerPublicEventObjectiveStatusUpdate` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x0134-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerPublicEventObjectiveStatusUpdate` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x0134-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -389,7 +389,7 @@ Fixed size: 33 bits (5 bytes after padding).
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerPublicEventBombStatus` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x06f6-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerPublicEventBombStatus` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x06f6-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -486,7 +486,7 @@ Fixed size: 60 bits (8 bytes after padding).
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
-| 0 | EventId | uint | 32 | **NF: 14 bits** (explicit) |
+| 0 | EventId | uint | 32 | **NF model: 14 bits** (explicit) |
 | 1 | Start | uint | 1 |  |
 
 Fixed size: 33 bits (5 bytes after padding).
@@ -513,7 +513,7 @@ Fixed size: 32 bits (4 bytes after padding).
 | 1 | PositionX | float | 32 |  |
 | 2 | PositionY | float | 32 |  |
 | 3 | PositionZ | float | 32 |  |
-| 4 | PublicEventObjectiveId | uint | 15 | **NF: 14 bits** (explicit) |
+| 4 | PublicEventObjectiveId | uint | 15 | **NF model: 14 bits** (explicit) |
 
 Fixed size: 143 bits (18 bytes after padding).
 
@@ -522,7 +522,7 @@ Fixed size: 143 bits (18 bytes after padding).
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerPublicEventUnitAdd` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x08bb-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerPublicEventUnitAdd` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x08bb-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|

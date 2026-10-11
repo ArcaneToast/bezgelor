@@ -1,6 +1,6 @@
 # Mail
 
-[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Discrepancies](../discrepancies.md)
+[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Layout notes](../layout-notes.md)
 
 13 messages. Field tables list fields in wire order; see the [README](../README.md#reading-the-tables) for notation.
 

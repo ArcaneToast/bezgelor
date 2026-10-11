@@ -2,7 +2,7 @@
 
 [README](README.md) · [Index](index.md)
 
-194 message ids are registered by the client but have no name in NexusForever. Their layouts below come from the client exactly like the named ones (same confidence rules). The hints are circumstantial: neighbouring named ids (WildStar ids are loosely grouped by feature), named messages that share the very same client (de)serializer (so they have an identical wire layout, which says nothing about meaning), whether the client's game-message dispatcher handles the id, and printable strings referenced by the dispatcher case or the functions it calls directly (often UI event names).
+194 message ids are registered by the client but are not yet named in NexusForever. Their layouts below come from the client exactly like the named ones (same confidence rules). The hints are circumstantial: neighbouring named ids (WildStar ids are loosely grouped by feature), named messages that share the very same client (de)serializer (so they have an identical wire layout, which says nothing about meaning), whether the client's game-message dispatcher handles the id, and printable strings referenced by the dispatcher case or the functions it calls directly (often UI event names).
 
 <a id="0x0015"></a>
 ## 0x0015 Unknown_0x0015

@@ -4,7 +4,9 @@ Bezgelor checks the packets it sends against the WildStar client's own parser. A
 ask: "would the real client accept these exact bytes as message X, and read all of them?" The
 answer comes from running the client's unpack function for X under a CPU emulator.
 
-This guide covers how Bezgelor uses that. The technique itself is documented in the
+This guide covers how Bezgelor uses that. All of it builds on the years of protocol work done by
+the [NexusForever](https://github.com/NexusForever/NexusForever) project: their message models and
+names are what we port and then check against the client. The technique itself is documented in the
 community write-up, [The client oracle](../community/oracle/README.md): how the message table is
 recovered, how the unpack call is emulated, the accept rules, limitations and case studies. The
 tools are in [`tools/community/oracle/`](../../tools/community/oracle/).
@@ -161,9 +163,9 @@ Guidelines:
   version: `assert {:ok, %{consumed_bits: 9}} = ClientOracle.unpack(...)`.
 - **When the oracle rejects a packet,** read the message's decompiled unpack function. Generate
   it with the community `ghidra_export.sh` in your private workspace. Each
-  `ReadBits(reader, out + off, width)` is one field. Then fix the layout and note the
-  difference from NexusForever in the module doc. Example: ServerGroupActionResult's Result is
-  6 bits, not NexusForever's 32.
+  `ReadBits(reader, out + off, width)` is one field. Then adjust the layout to the
+  client's and note where it differs from NexusForever's model in the module doc. Example:
+  ServerGroupActionResult's Result is 6 bits in the client; NexusForever's model writes 32.
 - **Client-to-server messages** can't be checked this way: the client has only pack functions
   for them. Test readers against bytes written to the layout in the client's decompiled pack
   function or in NexusForever.
@@ -274,19 +276,24 @@ The oracle needs the client binary, which can't be redistributed. So:
 | `ModuleNotFoundError` | The oracle directory's `venv/bin/python` isn't a working virtualenv (see Setup) |
 | Every oracle test skipped | `available?()` is false: check the two environment variables and the four files |
 
-## What it has caught here
+## What it surfaced while porting
 
 These are covered in detail in the
-[community write-up's case studies](../community/oracle/README.md#11-case-studies-what-it-caught):
+[community write-up's case studies](../community/oracle/README.md#11-case-studies-what-it-surfaced-while-porting).
+Most of them were in our own code:
 
 - **ServerQuestInit:** invented layout, rejected even when empty (`f4e7945`).
-- **ServerStoreCategories:** RealCurrency 4 bits instead of 3, and a missing count. It was
-  malformed in the real client (`427c35c`).
+- **ServerStoreCategories:** our port had RealCurrency as 4 bits instead of 3, and was missing a
+  count, so the real client logged a malformed packet (`427c35c`).
 - **`PacketWriter.to_binary`:** dropped the final partial byte (`d115415`).
 - **ServerAchievementInit:** 48 bits sent for an empty list where the client reads 32. Found by
   the first headless-client run (`2d6643e`).
-- **NexusForever width errors:**
-  - ServerResurrectionState RezType is 8 bits, not 64 (`b1c7d78`);
-  - ServerGroupActionResult Result is 6 bits, not 32 (`61f5a12`);
-  - ServerPathUnlockResult mask is 4 bits; NexusForever writes the enum default, 64 (`247d44f`).
+- **Widths where the client differs from NexusForever's current models** (offered back to the
+  NexusForever community; we have not opened any issues or pull requests):
+  - ServerResurrectionState RezType: the client reads 8 bits; NexusForever's model writes the
+    64-bit enum default (`b1c7d78`);
+  - ServerGroupActionResult Result: the client reads 6 bits; NexusForever's model writes 32
+    (`61f5a12`);
+  - ServerPathUnlockResult mask: the client reads 4 bits; NexusForever's model writes the enum
+    default, 64 (`247d44f`).
 - **Unwrapped world frames:** now rejected by the headless client (`1f89ed1`, `46004a8`).

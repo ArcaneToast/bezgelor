@@ -1,6 +1,6 @@
 # Quests & Story
 
-[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Discrepancies](../discrepancies.md)
+[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Layout notes](../layout-notes.md)
 
 43 messages. Field tables list fields in wire order; see the [README](../README.md#reading-the-tables) for notation.
 
@@ -94,7 +94,7 @@ Fixed size: 51 bits (7 bytes after padding).
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
 | 0 | ChallengeId | uint | 14 |  |
-| 1 | Result | uint | 5 | **NF: 64 bits** (implicit default) |
+| 1 | Result | uint | 5 | **NF model: 64 bits** (implicit default) |
 | 2 | Data | uint | 32 |  |
 
 Fixed size: 51 bits (7 bytes after padding).
@@ -211,7 +211,7 @@ Fixed size: 0 bits (0 bytes after padding).
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
-| 0 | ArchiveArticleId | uint | 14 | **NF: 32 bits** (implicit default) |
+| 0 | ArchiveArticleId | uint | 14 | **NF model: 32 bits** (implicit default) |
 
 Fixed size: 14 bits (2 bytes after padding).
 
@@ -222,7 +222,7 @@ Fixed size: 14 bits (2 bytes after padding).
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
-| 0 | ArchiveArticleId | uint | 14 | **NF: 32 bits** (implicit default) |
+| 0 | ArchiveArticleId | uint | 14 | **NF model: 32 bits** (implicit default) |
 | 1 | UnlockedFlags | uint | 32 |  |
 | 2 | ViewedFlags | uint | 32 |  |
 
@@ -235,7 +235,7 @@ Fixed size: 78 bits (10 bytes after padding).
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
-| 0 | ArchiveArticleId | uint | 14 | **NF: 32 bits** (implicit default) |
+| 0 | ArchiveArticleId | uint | 14 | **NF model: 32 bits** (implicit default) |
 
 Fixed size: 14 bits (2 bytes after padding).
 
@@ -322,7 +322,7 @@ Fixed size: 33 bits (5 bytes after padding). Bezgelor's encoder is accepted by t
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerDialogEnd` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x0358-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerDialogEnd` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x0358-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -335,11 +335,11 @@ Fixed size: 32 bits (4 bytes after padding).
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerQuestLuaEvent` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x0359-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerQuestLuaEvent` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x0359-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
-| 0 | Field0 | uint | 14 | **NF: 16 bits** (implicit default) |
+| 0 | Field0 | uint | 14 | **NF model: 16 bits** (implicit default) |
 | 1 | Field1 | uint | 32 |  |
 | 2 | LuaEvents | array | var | count = `Field1` |
 | 2.0 | &emsp;↳ Type | uint | 32 |  |
@@ -591,7 +591,7 @@ Fixed size: 32 bits (4 bytes after padding).
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerGenericFloaterComplex` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x0738-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerGenericFloaterComplex` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x0738-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -610,7 +610,7 @@ StoryMessage_2 = read_StoryMessage_2()
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerStoryTextCommunicator` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x073a-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerStoryTextCommunicator` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x073a-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -639,7 +639,7 @@ Background = read_bits(3)
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerStoryTextUnit` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x0753-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerStoryTextUnit` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x0753-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -687,7 +687,7 @@ Fixed size: 0 bits (0 bytes after padding).
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerStoryPanelShow` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x075a-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerStoryPanelShow` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x075a-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -706,7 +706,7 @@ StoryMessage_2 = read_StoryMessage_2()
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerStoryPanelCustomShow` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x075b-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerStoryPanelCustomShow` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x075b-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -733,7 +733,7 @@ StoryPanelStyle = read_bits(32)
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerStoryTextUnitYell` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x075c-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerStoryTextUnitYell` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x075c-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|

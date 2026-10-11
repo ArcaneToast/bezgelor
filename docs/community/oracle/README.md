@@ -5,14 +5,24 @@ page describes a technique any WildStar emulator project can use. Our own tools 
 [`tools/community/oracle/`](../../../tools/community/oracle/). How Bezgelor uses it day to day is
 in the [Bezgelor client-oracle guide](../../testing/client-oracle.md).*
 
+**Standing on NexusForever's shoulders.** This technique only works because the
+[NexusForever](https://github.com/NexusForever/NexusForever) project spent years mapping WildStar's
+network protocol first. Their message models, opcode names and field semantics are the starting
+point for nearly every layout the oracle checks, and the names used throughout this page are
+theirs. The oracle does not replace that work. It is a way to confirm it against the client's own
+parser, and to carry it further. Everything it surfaced for us while porting is written up in
+[section 11](#11-case-studies-what-it-surfaced-while-porting), including the cases where
+our own code was the one that needed changing.
+
 **In short:** the retail client has a deserializer ("unpack function") for every message a
 server sends it. We load `WildStar64.exe` into a CPU emulator and call the deserializer for a
 message on the exact bytes our encoder produced. Then we read back three things: the return code,
 how many bits the client consumed, and the struct it filled in. A test passes only when the client
 accepts the whole packet, and fails when the same packet has its last byte cut off. Each check
-needs no running client, no game data and no network, and takes about a tenth of a second. In
-Bezgelor it has found wrong field widths in NexusForever's layouts, layouts we had invented
-outright, and a bug in our own bit writer (section 11).
+needs no running client, no game data and no network, and takes about a tenth of a second. While
+porting NexusForever's messages to Bezgelor it surfaced layouts we had invented outright, a flaw in
+our own bit writer, and a few places where the client's field widths differ from NexusForever's
+current models (section 11).
 
 Contents:
 
@@ -26,7 +36,7 @@ Contents:
 8. [Performance](#8-performance)
 9. [Reproducing it with your own client](#9-reproducing-it-with-your-own-client)
 10. [Integrating with a test suite (any language)](#10-integrating-with-a-test-suite-any-language)
-11. [Case studies: what it caught](#11-case-studies-what-it-caught)
+11. [Case studies: what it surfaced while porting](#11-case-studies-what-it-surfaced-while-porting)
 12. [Porting to another client build](#12-porting-to-another-client-build)
 13. [Reference: addresses and layouts](#13-reference-addresses-and-layouts-build-17816042)
 
@@ -59,14 +69,15 @@ effect much later: a quest log that comes up empty, a cooldown that never shows,
 spawns at the wrong place. Unless someone reads the client's log after each session, the
 server never learns that a message was dropped.
 
-Emulators such as NexusForever mostly took their layouts from packet captures and careful guesswork,
-then checked them by playing. That works for messages that are common and obvious. It misses
-widths that happen to work for the values seen in play, fields that are always zero, and
-messages nobody has looked at closely. (Section 11 lists real NexusForever width errors.) Testing a
-server against its own reader proves nothing either: a symmetric bug in writer and reader
-cancels out.
+Emulators such as NexusForever took their layouts from packet captures and careful work, then
+checked them by playing, because that was the only reference available. That is an excellent way
+to get a server running, and it is how most of the protocol was mapped. It cannot tell you about
+widths that happen to work for the values seen in play, fields that are always zero, or messages
+nobody has looked at closely. (Section 11 lists some places where the client's widths differ from
+NexusForever's current models.) Testing a server against its own reader does not help either: a
+symmetric flaw in writer and reader cancels out.
 
-The client binary is the only authority on what the client accepts. The oracle asks it
+The client binary is the final word on what the client accepts, so the oracle asks it
 directly.
 
 ## 2. Architecture
@@ -270,7 +281,7 @@ msg 0x0100 ServerResurrectionState unpack=0x14008e6d0 HRESULT=0x00000000 consume
 struct(8 bytes): 0000000004000000
 verdict: accepted
 
-$ oracle.py WildStar64.exe 100 080000000000000000        # NexusForever's layout: RezType as 64 bits
+$ oracle.py WildStar64.exe 100 080000000000000000        # NexusForever's model today: RezType as 64 bits
 msg 0x0100 ServerResurrectionState unpack=0x14008e6d0 HRESULT=0x00000000 consumed_bits=9 of 72
 struct(8 bytes): 0000000004000000
 verdict: rejected: client consumed 9 of 72 bits (packet too long)
@@ -551,6 +562,7 @@ public class ResurrectionOracleTests
 
 With NexusForever's current `ServerResurrectionState`, the first assertion fails: `writer.Write(RezType)`
 uses the 64-bit enum default, the client reads 8 bits, and the packet is 9 bytes instead of 2.
+(Section 11 has the details. Passing a width, `writer.Write(RezType, 8)`, is all it takes.)
 
 ### Elixir (Bezgelor)
 
@@ -572,23 +584,15 @@ Bezgelor also runs the oracle on **every packet a headless test client receives*
 TCP connection. The [Bezgelor guide](../../testing/client-oracle.md) covers both setups, with
 environment variables and CI notes.
 
-## 11. Case studies: what it caught
+## 11. Case studies: what it surfaced while porting
 
-These are from Bezgelor's history. Commit hashes refer to the Bezgelor repository.
+These are from Bezgelor's history of porting NexusForever's messages. Commit hashes refer to the
+Bezgelor repository. We start with the cases where the problem was in our own code, because those
+are the majority of what the oracle found for us.
 
-**NexusForever width errors.** In each case NexusForever's layout fails the oracle and the
-client's unpack shows the right width:
+### Where our own code needed changing
 
-| Message | NexusForever writes | Client reads | Effect on the wire | Commit |
-|---|---|---|---|---|
-| ServerResurrectionState `0x0100` | RezType with the enum default, **64 bits** | **8 bits** | 65 bits sent, 9 read: rejected, `consumed 9 of 72` | `b1c7d78` |
-| ServerGroupActionResult `0x0443` | Result **32 bits** | **6 bits** | 26 extra bits: rejected. The other 21 group messages passed first time | `61f5a12` |
-| ServerPathUnlockResult `0x06BE` | unlocked mask with the enum default, **64 bits** (Bezgelor's commit and notes say 32) | **4 bits** | `consumed 12 of 72`: rejected | `247d44f` |
-
-All three are fixed in Bezgelor. They are still present in the NexusForever source we checked
-(revision `f9bb26e`, September 2026) and are worth fixing there too.
-
-**Invented layouts.** These came from older Bezgelor code that predates the oracle:
+**Layouts we had invented.** These came from older Bezgelor code that predates the oracle:
 
 - **ServerQuestInit `0x035F`** used an invented layout (u16 count, u32 ids, byte fields). The
   client rejected even an empty quest log. With one quest it read past the payload, and the real
@@ -601,26 +605,52 @@ All three are fixed in Bezgelor. They are still present in the NexusForever sour
 
 **Our own port and serializer.**
 
-- **ServerStoreCategories:** Bezgelor wrote RealCurrency as 4 bits (NexusForever and the client
-  use 3) and left out the CurrencyPackage count. The real client logged
+- **ServerStoreCategories:** our port wrote RealCurrency as 4 bits (NexusForever and the client
+  both use 3) and left out the CurrencyPackage count. The real client logged
   `Malformed Packet: unPackFromStreamFn failure : <2440>` at character select. It was rewritten
-  to NexusForever's layout and oracle-tested (`427c35c`).
+  to follow NexusForever's layout and oracle-tested (`427c35c`). This one was a porting slip on
+  our side, and NexusForever's model was right.
 - `PacketWriter.to_binary` dropped every packet's pending partial byte.
   This was caught only after the acceptance rule was tightened to reject `consumed > total`
   (section 5; `d115415`).
 
-**A mid-packet alignment bug: a lesson in the oracle's limits.** The invented ServerPathInitialise
+**A mid-packet alignment issue: a lesson in the oracle's limits.** The invented ServerPathInitialise
 flushed to a byte before its float. Re-running that encoding today, it **passes** the consumption
-rule (167 of 168 bits, see section 6). It was fixed when the message was rewritten from the
+rule (167 of 168 bits, see section 6). It was corrected when the message was rewritten from the
 decompiled unpack (`247d44f`), not by the verdict. The struct dump shows the problem plainly
 (`-30.0` becomes `-1.3e-36`). This is why value checks are worth adding for messages with that
 shape.
 
 **Wrapper rule (the harness, not the unpack).** Real client logs showed `message from [id]
 without wrapper` for ServerEntityCreate and ServerChangeWorld: world packets sent outside
-ServerRealmEncrypted. The fix (`1f89ed1`, `46004a8`) made all world traffic go through one
+ServerRealmEncrypted. The change (`1f89ed1`, `46004a8`) made all world traffic go through one
 encrypted send path. Bezgelor's headless client now fails any world frame without the wrapper,
 as the real client does.
+
+### Where the client's layout differs from NexusForever's current models
+
+While porting, three messages failed the oracle because a width in NexusForever's model differs
+from what the client's unpack reads. We ported each one to the client's width in Bezgelor, and
+record them here in case they are useful to the NexusForever maintainers. The wider list of such
+notes is on the [layout notes page](../protocol/layout-notes.md).
+
+| Message | NexusForever writes | Client reads | Effect on the wire | Commit |
+|---|---|---|---|---|
+| ServerResurrectionState `0x0100` | RezType with the enum default, **64 bits** | **8 bits** | 65 bits sent, 9 read: rejected, `consumed 9 of 72` | `b1c7d78` |
+| ServerGroupActionResult `0x0443` | Result **32 bits** | **6 bits** | 26 extra bits: rejected. The other 21 group messages passed first time | `61f5a12` |
+| ServerPathUnlockResult `0x06BE` | unlocked mask with the enum default, **64 bits** (Bezgelor's commit and notes say 32) | **4 bits** | `consumed 12 of 72`: rejected | `247d44f` |
+
+These three are in Bezgelor now. In the NexusForever source we checked (revision `f9bb26e`,
+September 2026) the widths are still as listed above, so they may be worth a look when someone
+next works on those messages. NexusForever's model is what let us get this far, and without it
+we would have been starting from nothing.
+
+### Contributing back
+
+These findings are offered to the NexusForever community. Anyone is welcome to take them
+upstream: the tables above and the [layout notes](../protocol/layout-notes.md) give the message,
+the field and both widths, and the oracle reproduces each of them. We have not opened any issues
+or pull requests ourselves.
 
 ## 12. Porting to another client build
 
@@ -659,6 +689,6 @@ dispatcher). Reader: see section 4.2.
 
 ---
 
-*Questions, ports to other builds, or bugs found with this technique are welcome in the
-Bezgelor project. Credit to the NexusForever project, whose message definitions are the
-starting point for nearly every layout checked here.*
+*Questions, ports to other builds, and anything else you learn with this technique are welcome in
+the Bezgelor project. With thanks to the [NexusForever](https://github.com/NexusForever/NexusForever)
+project, whose message definitions are the starting point for nearly every layout checked here.*

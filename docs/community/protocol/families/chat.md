@@ -1,6 +1,6 @@
 # Chat
 
-[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Discrepancies](../discrepancies.md)
+[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Layout notes](../layout-notes.md)
 
 34 messages. Field tables list fields in wire order; see the [README](../README.md#reading-the-tables) for notation.
 
@@ -59,7 +59,7 @@
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerChatFlag` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x01b7-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerChatFlag` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x01b7-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -162,7 +162,7 @@ Fixed size: 80 bits (10 bytes after padding).
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerChatList` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x01c0-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerChatList` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x01c0-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -228,7 +228,7 @@ PremiumTier = read_bits(8)
 
 **Direction:** client → server · **Confidence:** emulator-verified
 
-> NexusForever's `ClientChat` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x01c3-c2s)); names are only taken where fields line up exactly.
+> NexusForever's `ClientChat` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x01c3-c2s)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -429,7 +429,7 @@ Fixed size: 99 bits (13 bytes after padding).
 
 **Direction:** client → server · **Confidence:** emulator-verified
 
-> NexusForever's `ClientChatWhisper` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x01d4-c2s)); names are only taken where fields line up exactly.
+> NexusForever's `ClientChatWhisper` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x01d4-c2s)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|

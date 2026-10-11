@@ -253,6 +253,13 @@ python tools/tbl_extractor/tbl_extractor.py Creature2.tbl
 python tools/tbl_extractor/language_extractor.py en-US.bin
 ```
 
+## Acknowledgements
+
+Bezgelor stands on the shoulders of [NexusForever](https://github.com/NexusForever/NexusForever). Its authors
+and contributors spent years mapping WildStar's protocol and game systems, and their message models, names and
+semantics are the foundation this project is built on. Where we publish findings of our own (see
+[docs/community/](docs/community/README.md)), they are offered back in the same spirit.
+
 ## License
 
 This project is licensed under the [GNU Affero General Public License v3.0](LICENSE). This means if you run a modified version of this server software, you must make your source code available to users who connect to it.

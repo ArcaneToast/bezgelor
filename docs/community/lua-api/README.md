@@ -27,7 +27,9 @@ This is a reference for the Lua API that the WildStar client exposes to UI addon
 - **Shipped addons.** Usage counts, event registrations and the addon pages come from scanning the retail UI addons. No addon source is reproduced. The purpose, server-state and notable-logic notes are summaries written by contributors who read the addons.
 - **Client binary analysis.** Server-message→event and Lua-function→client-message mappings come from static analysis of the shipped 64-bit client (see [Method](#method)). Only names, message ids and the derived mapping are published. No client code is reproduced.
 - **LuaEvent ids.** The id, name and argument-type string of each server-fireable scripted event come from the client's `LuaEvent.tbl`. They are stored as the small derived table `data/lua_events.json`.
-- **Message names** follow NexusForever's `GameMessageOpcode`, with ids from the client's message registration table. Ids without a community name appear as `Msg_0xNNN`.
+- **Message names** follow [NexusForever](https://github.com/NexusForever/NexusForever)'s `GameMessageOpcode`, with ids from the client's message registration table. Ids without a community name appear as `Msg_0xNNN`.
+
+This reference builds on the years of work the NexusForever project has put into WildStar's network protocol: the message names used here, and the `InteractionType` and `GuildOperation` names, are theirs. We are grateful for it.
 
 No client binaries, game data files or addon files are redistributed. You need your own WildStar client to regenerate the reference.
 

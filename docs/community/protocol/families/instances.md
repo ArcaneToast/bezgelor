@@ -1,6 +1,6 @@
 # Instances
 
-[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Discrepancies](../discrepancies.md)
+[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Layout notes](../layout-notes.md)
 
 14 messages. Field tables list fields in wire order; see the [README](../README.md#reading-the-tables) for notation.
 
@@ -37,7 +37,7 @@ Fixed size: 32 bits (4 bytes after padding).
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerHideInstanceGameModeDialog` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x00d3-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerHideInstanceGameModeDialog` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x00d3-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -75,7 +75,7 @@ Fixed size: 32 bits (4 bytes after padding).
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerInstanceResetFailed` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x0154-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerInstanceResetFailed` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x0154-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -100,7 +100,7 @@ Fixed size: 16 bits (2 bytes after padding).
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerShowInstanceRestrictedDialog` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x0158-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerShowInstanceRestrictedDialog` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x0158-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|

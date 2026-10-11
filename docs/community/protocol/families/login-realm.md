@@ -1,6 +1,6 @@
 # Login & Realm
 
-[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Discrepancies](../discrepancies.md)
+[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Layout notes](../layout-notes.md)
 
 60 messages. Field tables list fields in wire order; see the [README](../README.md#reading-the-tables) for notation.
 
@@ -147,7 +147,7 @@ align_to_byte(); Data = read_bytes(Length - 4)
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerLogoutUpdate` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x0092-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerLogoutUpdate` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x0092-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -196,7 +196,7 @@ Fixed size: 0 bits (0 bytes after padding).
 |---|---|---|---|---|
 | 0 | CharacterId | uint | 64 |  |
 | 1 | WorldId | uint | 32 |  |
-| 2 | Result | uint | 6 | **NF: 3 bits** (explicit) |
+| 2 | Result | uint | 6 | **NF model: 3 bits** (explicit) |
 
 Fixed size: 102 bits (13 bytes after padding).
 
@@ -311,7 +311,7 @@ Fixed size: 46 bits (6 bytes after padding).
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
-| 0 | Result | uint | 6 | **NF: 3 bits** (explicit) |
+| 0 | Result | uint | 6 | **NF model: 3 bits** (explicit) |
 | 1 | CharacterId | uint | 64 |  |
 | 2 | Name | wstring | 1+7/15+16·n |  |
 
@@ -477,7 +477,7 @@ align_to_byte(); Data = read_bytes(Length - 4)
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerRealmInfo` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x03db-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerRealmInfo` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x03db-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -543,7 +543,7 @@ align_to_byte(); Data = read_bytes(Length - 4)
 
 **Direction:** client → server · **Confidence:** emulator-verified
 
-> NexusForever's `ClientGetRealmTransferDestinations` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x03ee-c2s)); names are only taken where fields line up exactly.
+> NexusForever's `ClientGetRealmTransferDestinations` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x03ee-c2s)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -583,7 +583,7 @@ IsSyncdToGroup = read_bits(1)
 
 **Direction:** client → server · **Confidence:** emulator-verified
 
-> NexusForever's `ClientHelloRealm` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x058f-c2s)); names are only taken where fields line up exactly.
+> NexusForever's `ClientHelloRealm` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x058f-c2s)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -734,7 +734,7 @@ Fixed size: 10 bits (2 bytes after padding).
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerMatchingQueueStatus` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x05e3-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerMatchingQueueStatus` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x05e3-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1037,7 +1037,7 @@ Fixed size: 6 bits (1 bytes after padding).
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerNewRealm` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x07a1-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerNewRealm` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x07a1-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|

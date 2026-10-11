@@ -1,6 +1,6 @@
 # Tradeskills
 
-[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Discrepancies](../discrepancies.md)
+[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Layout notes](../layout-notes.md)
 
 22 messages. Field tables list fields in wire order; see the [README](../README.md#reading-the-tables) for notation.
 
@@ -130,7 +130,7 @@ Fixed size: 96 bits (12 bytes after padding).
 
 **Direction:** client → server · **Confidence:** emulator-verified
 
-> NexusForever's `ClientCraftingCraftItem` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x0851-c2s)); names are only taken where fields line up exactly.
+> NexusForever's `ClientCraftingCraftItem` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x0851-c2s)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -153,7 +153,7 @@ SchematicCount = read_bits(18)
 
 **Direction:** client → server · **Confidence:** emulator-verified
 
-> NexusForever's `ClientCraftingCraftItemAutoCraft` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x0852-c2s)); names are only taken where fields line up exactly.
+> NexusForever's `ClientCraftingCraftItemAutoCraft` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x0852-c2s)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -368,7 +368,7 @@ Fixed size: 101 bits (13 bytes after padding).
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
-| 0 | TradeskillSigilResult | uint | 4 | **NF: 32 bits** (explicit) |
+| 0 | TradeskillSigilResult | uint | 4 | **NF model: 32 bits** (explicit) |
 
 Fixed size: 4 bits (1 bytes after padding).
 

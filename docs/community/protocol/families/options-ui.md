@@ -1,6 +1,6 @@
 # Options & UI
 
-[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Discrepancies](../discrepancies.md)
+[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Layout notes](../layout-notes.md)
 
 15 messages. Field tables list fields in wire order; see the [README](../README.md#reading-the-tables) for notation.
 
@@ -105,7 +105,7 @@ Fixed size: 32 bits (4 bytes after padding).
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerInspectPlayerResponse` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x0553-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerInspectPlayerResponse` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x0553-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|

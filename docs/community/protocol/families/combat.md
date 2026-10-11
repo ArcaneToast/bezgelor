@@ -1,6 +1,6 @@
 # Combat
 
-[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Discrepancies](../discrepancies.md)
+[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Layout notes](../layout-notes.md)
 
 14 messages. Field tables list fields in wire order; see the [README](../README.md#reading-the-tables) for notation.
 
@@ -38,7 +38,7 @@ Fixed size: 0 bits (0 bytes after padding).
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
 | 0 | Forbidden | uint | 1 |  |
-| 1 | RezType | uint | 8 | **NF: 64 bits** (implicit default) |
+| 1 | RezType | uint | 8 | **NF model: 64 bits** (implicit default) |
 
 Fixed size: 9 bits (2 bytes after padding). Bezgelor's encoder is accepted by the client parser (`apps/bezgelor_protocol/test/client_oracle/resurrection_packets_test.exs`).
 
@@ -47,7 +47,7 @@ Fixed size: 9 bits (2 bytes after padding). Bezgelor's encoder is accepted by th
 
 **Direction:** client → server · **Confidence:** emulator-verified
 
-> NexusForever's `ClientResurrectAccept` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x015a-c2s)); names are only taken where fields line up exactly.
+> NexusForever's `ClientResurrectAccept` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x015a-c2s)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -111,7 +111,7 @@ Fixed size: 170 bits (22 bytes after padding). Bezgelor's encoder is accepted by
 
 **Direction:** server → client · **Confidence:** oracle-verified
 
-> NexusForever's `ServerCombatLog` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x0247-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerCombatLog` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x0247-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|

@@ -1,6 +1,6 @@
 # Friendship
 
-[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Discrepancies](../discrepancies.md)
+[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Layout notes](../layout-notes.md)
 
 48 messages. Field tables list fields in wire order; see the [README](../README.md#reading-the-tables) for notation.
 
@@ -272,7 +272,7 @@ repeat FriendListDataCount times:  # FriendListData[]
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
-| 0 | ZoneInfosCount | uint | 16 | **NF: 32 bits** (implicit default) |
+| 0 | ZoneInfosCount | uint | 16 | **NF model: 32 bits** (implicit default) |
 | 1 | ZoneInfos | array | var | count = `ZoneInfosCount` |
 | 1.0 | &emsp;↳ FriendCharacterZoneInfo | [FriendCharacterZoneInfo](../structs.md#s2c-friendcharacterzoneinfo) | 157 |  |
 
@@ -358,7 +358,7 @@ Fixed size: 35 bits (5 bytes after padding).
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
-| 0 | AccountId | uint | 64 | **NF: 32 bits** (implicit default) |
+| 0 | AccountId | uint | 64 | **NF model: 32 bits** (implicit default) |
 | 1 | PrivateNote | wstring | 1+7/15+16·n |  |
 
 <a id="0x03af"></a>
@@ -520,7 +520,7 @@ Fixed size: 67 bits (9 bytes after padding).
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
-| 0 | Count | uint | 8 | **NF: 16 bits** (explicit) |
+| 0 | Count | uint | 8 | **NF model: 16 bits** (explicit) |
 | 1 | FriendInviteIds | bytes | 8·n | length = `Count` × 8 bytes |
 
 <details><summary>Structure (pseudocode)</summary>

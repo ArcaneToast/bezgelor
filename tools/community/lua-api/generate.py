@@ -727,7 +727,9 @@ def feature_section(feat):
 L = ['# Server feature guide', '', '[← Index](index.md) · [Events](events.md)', '',
      'For server-emulator developers: per gameplay feature, how the retail UI drives it — what the player does, which Lua API calls send which '
      'client messages, which server messages the client handler turns into which Lua events, and what the window needs before it works. '
-     'Message names follow NexusForever\'s `GameMessageOpcode` where known; unnamed ids appear as `Msg_0xNNN`.', '',
+     'Message names follow NexusForever\'s `GameMessageOpcode` where known; unnamed ids appear as `Msg_0xNNN`. '
+     'Throughout, "NF" means [NexusForever](https://github.com/NexusForever/NexusForever): its message names and models are what this guide '
+     'builds on, and a note such as "NF ClientFoo" credits the NexusForever name for a message.', '',
      'Tables marked "(depth)" come from static analysis of the shipped 64-bit client (see [README](README.md#method)). Depth 0–1 means the '
      'handler fires the event itself or in its direct callee; 2–3 means through helper calls.', '',
      '## Contents', '', '- [NPC interactions (how service windows open and close)](#npc-interactions)']
@@ -857,7 +859,9 @@ R = ['# WildStar Lua UI API reference', '',
      '- **Client binary analysis.** Server-message→event and Lua-function→client-message mappings come from static analysis of the shipped 64-bit client (see [Method](#method)). '
      'Only names, message ids and the derived mapping are published. No client code is reproduced.',
      '- **LuaEvent ids.** The id, name and argument-type string of each server-fireable scripted event come from the client\'s `LuaEvent.tbl`. They are stored as the small derived table `data/lua_events.json`.',
-     '- **Message names** follow NexusForever\'s `GameMessageOpcode`, with ids from the client\'s message registration table. Ids without a community name appear as `Msg_0xNNN`.', '',
+     '- **Message names** follow [NexusForever](https://github.com/NexusForever/NexusForever)\'s `GameMessageOpcode`, with ids from the client\'s message registration table. Ids without a community name appear as `Msg_0xNNN`.', '',
+     'This reference builds on the years of work the NexusForever project has put into WildStar\'s network protocol: the message names used '
+     'here, and the `InteractionType` and `GuildOperation` names, are theirs. We are grateful for it.', '',
      'No client binaries, game data files or addon files are redistributed. You need your own WildStar client to regenerate the reference.', '',
      '<a id="method"></a>', '## Method', '',
      '1. **Event dispatch.** The client fires every C++-originated Lua event through a single dispatcher called as `FireEvent(ctx, "EventName", "typesig", args...)`. '

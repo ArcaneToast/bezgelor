@@ -1,6 +1,6 @@
 # Trading
 
-[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Discrepancies](../discrepancies.md)
+[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Layout notes](../layout-notes.md)
 
 13 messages. Field tables list fields in wire order; see the [README](../README.md#reading-the-tables) for notation.
 
@@ -133,7 +133,7 @@ Fixed size: 32 bits (4 bytes after padding).
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
-| 0 | ItemGuid | uint | 64 | **NF: 32 bits** (implicit default) |
+| 0 | ItemGuid | uint | 64 | **NF model: 32 bits** (implicit default) |
 
 Fixed size: 64 bits (8 bytes after padding).
 
@@ -167,7 +167,7 @@ Fixed size: 6 bits (1 bytes after padding).
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
-| 0 | Credits | uint | 64 | **NF: 32 bits** (implicit default) |
+| 0 | Credits | uint | 64 | **NF model: 32 bits** (implicit default) |
 
 Fixed size: 64 bits (8 bytes after padding).
 

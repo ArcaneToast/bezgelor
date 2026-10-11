@@ -1,6 +1,6 @@
 # Cinematics
 
-[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Discrepancies](../discrepancies.md)
+[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Layout notes](../layout-notes.md)
 
 40 messages. Field tables list fields in wire order; see the [README](../README.md#reading-the-tables) for notation.
 
@@ -500,7 +500,7 @@ Fixed size: 96 bits (12 bytes after padding).
 |---|---|---|---|---|
 | 0 | Delay | uint | 32 |  |
 | 1 | UnitId | uint | 32 |  |
-| 2 | Mode | uint | 32 | **NF: 64 bits** (implicit default) |
+| 2 | Mode | uint | 32 | **NF model: 64 bits** (implicit default) |
 
 Fixed size: 96 bits (12 bytes after padding).
 

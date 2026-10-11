@@ -233,7 +233,7 @@ def interface_affix(idx, iface):
 
 
 class Join:
-    """Runs the client/NF alignment for every message and accumulates names + discrepancies."""
+    """Runs the client/NF alignment for every message and accumulates names + layout differences."""
 
     def __init__(self, c):
         self.c = c
@@ -755,7 +755,7 @@ def main():
         'schema_version': 1,
         'generated': datetime.date.today().isoformat(),
         'source': 'WildStar retail client (WildStar64.exe, build 16042) message (de)serializers; '
-                  'names from NexusForever where they align',
+                  'names from the NexusForever project (https://github.com/NexusForever/NexusForever) where they align',
         'messages': out_msgs + nf_only,
         'structs': {'s2c': struct_defs['unpack'], 'c2s': struct_defs['pack']},
     }

@@ -265,7 +265,7 @@ def message_section(m, data, link_prefix, c):
     meta.append('**Confidence:** ' + ', '.join(f'{CONF_LABEL[v]}' + (f' ({DIR_LABEL[d]})' if len(confs) > 1 else '')
                                                  for d, v in confs.items()))
     if m.get('nf_name') is None:
-        meta.append('**Name:** none known (NexusForever has no name for this id)')
+        meta.append('**Name:** none known yet (not named in NexusForever)')
     out.append(' · '.join(meta))
     out.append('')
     for d in m['directions']:
@@ -294,8 +294,8 @@ def message_section(m, data, link_prefix, c):
         if nf:
             v = nf['verdict']
             if v == 'structural':
-                out.append(f'> NexusForever\'s `{nf["nf_class"]}` differs structurally from the client here '
-                           f'(see [discrepancies]({link_prefix}discrepancies.md#{msg_anchor(m)}-{d})); '
+                out.append(f'> NexusForever\'s `{nf["nf_class"]}` is shaped differently from the client\'s layout here '
+                           f'(see the [layout notes]({link_prefix}layout-notes.md#{msg_anchor(m)}-{d})); '
                            'names are only taken where fields line up exactly.')
                 out.append('')
             elif v == 'nf-unparsed':
@@ -308,7 +308,7 @@ def message_section(m, data, link_prefix, c):
             if not ds:
                 return []
             how = 'implicit default' if ds.get('nf_default') else 'explicit'
-            return [f'**NF: {ds["nf_bits"]} bits** ({how})']
+            return [f'**NF model: {ds["nf_bits"]} bits** ({how})']
         out.extend(field_table(lay['fields'], d, sdir, link_prefix, notes_for))
         out.append('')
         extra = []
@@ -352,7 +352,7 @@ def render_all(data, c, jn, outdir):
         ms = sorted(fams[fam], key=lambda x: x['id'])
         lines = [f'# {fam}', '',
                  f'[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · '
-                 f'[Discrepancies](../discrepancies.md)', '',
+                 f'[Layout notes](../layout-notes.md)', '',
                  f'{len(ms)} messages. Field tables list fields in wire order; see the '
                  f'[README](../README.md#reading-the-tables) for notation.', '',
                  '| ID | Name | Dir | Items | Confidence |', '|---|---|---|---|---|']
@@ -367,8 +367,8 @@ def render_all(data, c, jn, outdir):
     render_index(data, msgs, nf_only, order, fams, outdir)
     # ---------------- structs
     render_structs(data, outdir)
-    # ---------------- discrepancies
-    render_discrepancies(data, msgs, c, jn, outdir)
+    # ---------------- layout notes (formerly discrepancies.md)
+    render_layout_notes(data, msgs, c, jn, outdir)
     # ---------------- unknown messages
     render_unknown(data, msgs, c, outdir)
     # ---------------- machine-readable
@@ -388,7 +388,7 @@ def index_row(m, prefix, here_family=False):
 
 def render_index(data, msgs, nf_only, order, fams, outdir):
     lines = ['# Message index', '',
-             '[README](README.md) · [Structures](structs.md) · [Discrepancies](discrepancies.md) · '
+             '[README](README.md) · [Structures](structs.md) · [Layout notes](layout-notes.md) · '
              '[Unknown messages](unknown-messages.md) · [messages.json](messages.json)', '',
              f'All {len(msgs)} messages the client registers, grouped by feature family. *Items* is the number '
              'of top-level items in the layout (per direction for messages registered in both directions). '
@@ -413,7 +413,7 @@ def render_index(data, msgs, nf_only, order, fams, outdir):
         lines.append('## NexusForever-only opcodes')
         lines.append('')
         lines.append('Opcodes defined by NexusForever that this client build does not register. No client '
-                     'layout exists for them; treat NexusForever\'s model as unverified.')
+                     'layout exists for them, so there is nothing here to compare NexusForever\'s model with.')
         lines.append('')
         lines.append('| ID | Name | NexusForever model |')
         lines.append('|---|---|---|')
@@ -462,7 +462,7 @@ def render_structs(data, outdir):
         fh.write('\n'.join(lines) + '\n')
 
 
-def render_discrepancies(data, msgs, c, jn, outdir):
+def render_layout_notes(data, msgs, c, jn, outdir):
     width_rows, structural, unparsed = [], [], []
     for m in msgs:
         for d, lay in m['layouts'].items():
@@ -479,24 +479,43 @@ def render_discrepancies(data, msgs, c, jn, outdir):
                 structural.append((m, d, fam_link, lay))
             elif nf['verdict'] == 'nf-unparsed':
                 unparsed.append((m, d, fam_link, lay))
-    lines = ['# NexusForever vs. client discrepancies', '',
+    n_width = sum(1 for r in width_rows if r[3]['type'] == 'width')
+    n_order = sum(1 for r in width_rows if r[3]['type'] == 'order')
+    n_default = sum(1 for r in width_rows if r[3]['type'] == 'width' and r[3].get('nf_default'))
+    lines = ['# Layout notes: where the client\'s layouts differ from NexusForever\'s current models', '',
              '[README](README.md) · [Index](index.md)', '',
-             'Every place where NexusForever\'s message model (field order and declared widths) disagrees with '
-             'the retail client\'s own (de)serializer. The client is the authority: its layouts below are '
-             'verified by replaying them through the client\'s code under emulation.', '',
+             'This reference stands on the work of the [NexusForever](https://github.com/NexusForever/NexusForever) '
+             'project. Their message models, names and semantics are what made it possible to map the protocol, '
+             'and nearly every layout in these pages lines up with theirs exactly. These notes record the places '
+             'where the retail client\'s own (de)serializer reads or writes something different from NexusForever\'s '
+             'current model of the same message (field order and declared widths). They are offered back in case '
+             'they are useful: to NexusForever\'s maintainers, and to anyone else working from those models.', '',
+             'The client side of each comparison is the one we could check mechanically: its layouts are verified by '
+             'replaying them through the client\'s own code under emulation. That is a statement about our method, '
+             'not about the models: NexusForever\'s authors worked without access to such a tool, and got remarkably '
+             'far. A difference can also come from a '
+             'different client build, from a construct the generator does not follow, or from something we have '
+             'misread, so please treat each entry as a pointer to check against a capture or the client, not as '
+             'a verdict.', '',
              'How this list is produced: the client layout and the NexusForever `Write`/`Read` method are '
              'both flattened to a wire sequence and aligned automatically. Where the two sequences have the '
-             'same shape and only widths differ, the disagreement is certain and listed in the first table. '
+             'same shape and only widths differ, the difference is certain and listed in the first table. '
              'Where the shapes differ (fields missing, extra or of a different kind), the alignment is a '
              'heuristic, so those messages are listed with both sequences side by side for a human to read.', '',
-             '"Implicit default" means NexusForever passes no width, so its default applies: 8/16/32/64 '
+             '"Implicit default" means NexusForever\'s model passes no width, so its default applies: 8/16/32/64 '
              'for byte/ushort/uint/ulong, and **64 bits for any enum** (`Write<T>(T value, uint bits = 64)` / '
-             '`ReadEnum<T>(uint bits = 64)`). That default is the most common source of error.', '',
-             f'Summary: {sum(1 for r in width_rows if r[3]["type"] == "width")} width disagreements and '
-             f'{sum(1 for r in width_rows if r[3]["type"] == "order")} order disagreements in messages that otherwise line up; '
+             '`ReadEnum<T>(uint bits = 64)`). That default accounts for '
+             f'{n_default} of the {n_width} width differences below.', '',
+             f'Summary: {n_width} width differences and '
+             f'{n_order} order differences in messages that otherwise line up; '
              f'{len(structural)} message directions whose structure differs; {len(unparsed)} where the '
-             'NexusForever model could not be fully read by the generator (not judged).', '']
-    lines += ['## Width disagreements', '',
+             'NexusForever model could not be fully read by the generator (no comparison is made for those).', '']
+    lines += ['## Contributing back', '',
+              'These findings are offered to the NexusForever community. Anyone is welcome to take them '
+              'upstream: each entry names the message, the field and both widths (or both wire sequences), and '
+              'the [family pages](README.md#families) give the client\'s full layout. We have not opened any '
+              'issues or pull requests ourselves.', '']
+    lines += ['## Width differences', '',
               '| Message | Dir | Field | Client bits | NF bits | NF width source |', '|---|---|---|---|---|---|']
     order_rows = [r for r in width_rows if r[3]['type'] == 'order']
     width_rows = [r for r in width_rows if r[3]['type'] == 'width']
@@ -510,8 +529,8 @@ def render_discrepancies(data, msgs, c, jn, outdir):
                      f'{(" (" + esc(ds["nftype"]) + ")") if ds.get("nftype") else ""} |')
     lines.append('')
     if order_rows:
-        lines += ['## Order disagreements', '',
-                  'Adjacent fields that NexusForever reads or writes in the opposite order from the client '
+        lines += ['## Order differences', '',
+                  'Adjacent fields that NexusForever\'s model reads or writes in the opposite order from the client '
                   '(the widths only line up when swapped).', '',
                   '| Message | Dir | Client order | NF order |', '|---|---|---|---|']
         for m, d, link, ds, loc in sorted(order_rows, key=lambda x: x[0]['id']):
@@ -559,27 +578,33 @@ def render_discrepancies(data, msgs, c, jn, outdir):
         lines.append('')
     lines += ['## NexusForever models the generator could not fully read', '',
               'These NexusForever models use constructs the generator does not interpret (custom writers, '
-              'interface dispatch it could not resolve, computed values). No judgement is made; compare by hand '
+              'interface dispatch it could not resolve, computed values). No comparison is made; compare by hand '
               'against the client layout.', '']
     for m, d, link, lay in sorted(unparsed, key=lambda x: x[0]['id']):
         lines.append(f'- [{m["id_hex"]} {esc(m["name"])}]({link}) ({DIR_LABEL[d]}), `{esc(lay["nf"]["nf_file"])}`')
     lines.append('')
     noclass = [m for m in msgs if m['nf_name'] and not any(lay.get('nf') for lay in m['layouts'].values())]
-    lines += ['## Named by NexusForever but without a model', '',
-              'NexusForever names these opcodes but has no message class (or none with a matching '
+    lines += ['## Named by NexusForever, with no model to compare', '',
+              'NexusForever names these opcodes, but there is no message class (or none with a matching '
               'Read/Write) to compare against. The client layouts are in the family pages.', '']
     for m in sorted(noclass, key=lambda x: x['id']):
         lines.append(f'- [{m["id_hex"]} {esc(m["name"])}](families/{slug(m["family"])}.md#{msg_anchor(m)})')
     lines.append('')
-    with open(os.path.join(outdir, 'discrepancies.md'), 'w') as fh:
+    with open(os.path.join(outdir, 'layout-notes.md'), 'w') as fh:
         fh.write('\n'.join(lines) + '\n')
+    # This page used to be called discrepancies.md. Keep the old address working.
+    with open(os.path.join(outdir, 'discrepancies.md'), 'w') as fh:
+        fh.write('# Moved: layout notes\n\n'
+                 'This page is now [layout-notes.md](layout-notes.md): where the client\'s layouts differ from '
+                 'NexusForever\'s current models, offered back in case they are useful. Per-message anchors such as '
+                 '`#0x0092-s2c` are unchanged there.\n')
 
 
 def render_unknown(data, msgs, c, outdir):
     unk = sorted([m for m in msgs if not m['nf_name']], key=lambda x: x['id'])
     lines = ['# Unnamed messages', '',
              '[README](README.md) · [Index](index.md)', '',
-             f'{len(unk)} message ids are registered by the client but have no name in NexusForever. Their '
+             f'{len(unk)} message ids are registered by the client but are not yet named in NexusForever. Their '
              'layouts below come from the client exactly like the named ones (same confidence rules). The '
              'hints are circumstantial: neighbouring named ids (WildStar ids are loosely grouped by feature), '
              'named messages that share the very same client (de)serializer (so they have an identical wire '
@@ -638,6 +663,8 @@ def machine(data):
         'schema_version': data['schema_version'],
         'generated': data['generated'],
         'source': data['source'],
+        'credits': 'Message names, models and semantics come from the NexusForever project '
+                   '(https://github.com/NexusForever/NexusForever); this reference builds on their work.',
         'conventions': {
             'bit_order': 'LSB-first within little-endian bytes; fields are packed back to back with no '
                          'alignment unless an item says aligned/align_to_byte',
@@ -699,7 +726,7 @@ def machine(data):
             if lay.get('nf'):
                 e['nexusforever'] = {'class': lay['nf']['nf_class'], 'file': lay['nf']['nf_file'],
                                      'comparison': lay['nf']['verdict'],
-                                     'discrepancies': [{k: v for k, v in x.items() if k != 'index'}
+                                     'differences': [{k: v for k, v in x.items() if k != 'index'}
                                                        for x in lay['nf_discrepancies']]}
             mm['directions'][d] = e
         out['messages'].append(mm)
@@ -757,20 +784,21 @@ def render_readme(data, msgs, nf_only, order, fams, c, outdir):
     hl = []
     for m, d, ds in widths[:14]:
         loc = ds['where'].split(' > ', 1)[1].replace(' > ', ' › ') + ' › ' if ' > ' in ds['where'] else ''
-        how = 'implicit default' if ds.get('nf_default') else 'explicit'
+        how = 'implicit default' if ds.get('nf_default') else 'explicit width'
+        verbs = ('reads', 'writes') if d == 's2c' else ('writes', 'reads')
         hl.append(f'- [{m["name"]}](families/{slug(m["family"])}.md#{msg_anchor(m)}) ({DIR_LABEL[d]}): '
-                  f'`{loc}{ds.get("name")}` is {ds["client_bits"]} bits in the client, {ds["nf_bits"]} in '
-                  f'NexusForever ({how}).')
+                  f'the client {verbs[0]} `{loc}{ds.get("name")}` as {ds["client_bits"]} bits; '
+                  f'NexusForever\'s model {verbs[1]} {ds["nf_bits"]} ({how}).')
     if len(widths) > 14:
-        hl.append(f'- ... and {len(widths) - 14} more width disagreements.')
+        hl.append(f'- ... and {len(widths) - 14} more width differences.')
     for m, d, ds in orders:
         hl.append(f'- [{m["name"]}](families/{slug(m["family"])}.md#{msg_anchor(m)}) ({DIR_LABEL[d]}): the client '
                   f'sends `{ds["first"]}` ({ds["first_bits"]} bits) before `{ds["second"]}` ({ds["second_bits"]} bits); '
-                  f'NexusForever has them the other way round.')
+                  f'NexusForever\'s model has them the other way round.')
     if structs:
         top = sorted(structs, key=lambda x: x[0]['id'])
-        names = ', '.join(f'[{m["name"]}](discrepancies.md#{msg_anchor(m)}-{d})' for m, d, l in top[:10])
-        hl.append(f'- {len(structs)} message directions differ in structure, for example {names}.')
+        names = ', '.join(f'[{m["name"]}](layout-notes.md#{msg_anchor(m)}-{d})' for m, d, l in top[:10])
+        hl.append(f'- {len(structs)} message directions are shaped differently, for example {names}.')
     xc = getattr(c, 'crosscheck', None) or {}
     vals_x = {'X_AGREE': xc.get('flat_agree', 'n/a'), 'X_CHECKED': xc.get('flat_checked', 'n/a')}
     tmpl = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'README.template.md')).read()

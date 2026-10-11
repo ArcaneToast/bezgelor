@@ -1,6 +1,6 @@
 # Matching & PvP
 
-[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Discrepancies](../discrepancies.md)
+[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Layout notes](../layout-notes.md)
 
 59 messages. Field tables list fields in wire order; see the [README](../README.md#reading-the-tables) for notation.
 
@@ -234,7 +234,7 @@ Fixed size: 1 bits (1 bytes after padding).
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
 | 0 | Type | uint | 5 |  |
-| 1 | Roles | uint | 32 | **NF: 64 bits** (implicit default) |
+| 1 | Roles | uint | 32 | **NF model: 64 bits** (implicit default) |
 | 2 | Response | bool | 1 | client writes (value != 0) |
 
 Fixed size: 38 bits (5 bytes after padding).
@@ -308,7 +308,7 @@ Fixed size: 69 bits (9 bytes after padding).
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
-| 0 | MatchingGameMapId | uint | 14 | **NF: 32 bits** (implicit default) |
+| 0 | MatchingGameMapId | uint | 14 | **NF model: 32 bits** (implicit default) |
 
 Fixed size: 14 bits (2 bytes after padding).
 
@@ -430,7 +430,7 @@ Fixed size: 5 bits (1 bytes after padding).
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerMatchingMatchPvpPoolUpdated` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x05e5-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerMatchingMatchPvpPoolUpdated` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x05e5-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -532,7 +532,7 @@ StateInfo = read_StateInfo()
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerMatchingMatchPvpFinished` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x05e9-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerMatchingMatchPvpFinished` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x05e9-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -584,7 +584,7 @@ Fixed size: 131 bits (17 bytes after padding).
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerMatchingPvpTeamInfoUpdate` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x05ee-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerMatchingPvpTeamInfoUpdate` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x05ee-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -828,7 +828,7 @@ Fixed size: 35 bits (5 bytes after padding).
 
 **Direction:** server → client · **Confidence:** emulator-verified
 
-> NexusForever's `ServerWarPartyMatchResults` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x0954-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerWarPartyMatchResults` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x0954-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|

@@ -1,6 +1,6 @@
 # Abilities & Spells
 
-[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Discrepancies](../discrepancies.md)
+[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Layout notes](../layout-notes.md)
 
 74 messages. Field tables list fields in wire order; see the [README](../README.md#reading-the-tables) for notation.
 
@@ -252,7 +252,7 @@ Fixed size: 32 bits (4 bytes after padding).
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
-| 0 | Spell4Id | uint | 18 | **NF: 32 bits** (implicit default) |
+| 0 | Spell4Id | uint | 18 | **NF model: 32 bits** (implicit default) |
 | 1 | ClientSpellCastUniqueId | uint | 32 |  |
 
 Fixed size: 50 bits (7 bytes after padding).
@@ -345,7 +345,7 @@ Fixed size: 64 bits (8 bytes after padding). Bezgelor's encoder is accepted by t
 | 0 | ActionBarIndex | uint | 6 |  |
 | 1 | ShortcutType | uint | 4 |  |
 | 2 | ObjectId | uint | 32 |  |
-| 3 | SpecIndex | uint | 3 | **NF: 4 bits** (explicit) |
+| 3 | SpecIndex | uint | 3 | **NF model: 4 bits** (explicit) |
 
 Fixed size: 45 bits (6 bytes after padding).
 
@@ -380,8 +380,8 @@ Fixed size: 8 bits (1 bytes after padding).
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
-| 0 | PlanesCanBeSeen | uint | 8 | **NF: 32 bits** (implicit default) |
-| 1 | PlanesCanSee | uint | 8 | **NF: 32 bits** (implicit default) |
+| 0 | PlanesCanBeSeen | uint | 8 | **NF model: 32 bits** (implicit default) |
+| 1 | PlanesCanSee | uint | 8 | **NF model: 32 bits** (implicit default) |
 
 Fixed size: 16 bits (2 bytes after padding).
 
@@ -651,9 +651,9 @@ repeat SpellVisualListCount times:  # SpellVisualList[]
 |---|---|---|---|---|
 | 0 | SpellVisualEffectClientId | uint | 32 |  |
 | 1 | UnitId | uint | 32 |  |
-| 2 | VisualEffectId | uint | 17 | **NF: 11 bits** (explicit) |
-| 3 | VisualEffectIdSound | uint | 17 | **NF: 11 bits** (explicit) |
-| 4 | Spell4VisualId | uint | 17 | **NF: 11 bits** (explicit) |
+| 2 | VisualEffectId | uint | 17 | **NF model: 11 bits** (explicit) |
+| 3 | VisualEffectIdSound | uint | 17 | **NF model: 11 bits** (explicit) |
+| 4 | Spell4VisualId | uint | 17 | **NF model: 11 bits** (explicit) |
 | 5 | Unk14 | uint | 32 |  |
 | 6 | Vector3 | [Vector3](../structs.md#s2c-vector3) | 96 |  |
 
@@ -769,7 +769,7 @@ SpellVisualEffectUniqueIds = read_bytes(SpellVisualEffectUniqueIdsCount * 4)
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
-| 0 | SpellVisualEffectUniqueId | uint | 32 | **NF: 18 bits** (explicit) |
+| 0 | SpellVisualEffectUniqueId | uint | 32 | **NF model: 18 bits** (explicit) |
 
 Fixed size: 32 bits (4 bytes after padding).
 
@@ -780,7 +780,7 @@ Fixed size: 32 bits (4 bytes after padding).
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
-| 0 | TargetUnitId | uint | 32 | **NF: 18 bits** (explicit) |
+| 0 | TargetUnitId | uint | 32 | **NF model: 18 bits** (explicit) |
 
 Fixed size: 32 bits (4 bytes after padding).
 
@@ -1364,7 +1364,7 @@ repeat CooldownsCount times:  # Cooldowns[]
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
 | 0 | Identity | [Identity](../structs.md#c2s-identity) | 78 |  |
-| 1 | Item2Id | uint | 18 | **NF: 32 bits** (implicit default) |
+| 1 | Item2Id | uint | 18 | **NF model: 32 bits** (implicit default) |
 | 2 | ClientSpellCastUniqueId | uint | 32 |  |
 
 Fixed size: 128 bits (16 bytes after padding).

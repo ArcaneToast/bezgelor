@@ -1,6 +1,6 @@
 # Message index
 
-[README](README.md) · [Structures](structs.md) · [Discrepancies](discrepancies.md) · [Unknown messages](unknown-messages.md) · [messages.json](messages.json)
+[README](README.md) · [Structures](structs.md) · [Layout notes](layout-notes.md) · [Unknown messages](unknown-messages.md) · [messages.json](messages.json)
 
 All 1132 messages the client registers, grouped by feature family. *Items* is the number of top-level items in the layout (per direction for messages registered in both directions). Unnamed messages are listed as `Unknown_0xNNNN` under *Unidentified*.
 
@@ -1447,7 +1447,7 @@ Details: [families/unidentified.md](families/unidentified.md)
 
 ## NexusForever-only opcodes
 
-Opcodes defined by NexusForever that this client build does not register. No client layout exists for them; treat NexusForever's model as unverified.
+Opcodes defined by NexusForever that this client build does not register. No client layout exists for them, so there is nothing here to compare NexusForever's model with.
 
 | ID | Name | NexusForever model |
 |---|---|---|

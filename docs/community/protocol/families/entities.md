@@ -1,6 +1,6 @@
 # Entities
 
-[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Discrepancies](../discrepancies.md)
+[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Layout notes](../layout-notes.md)
 
 50 messages. Field tables list fields in wire order; see the [README](../README.md#reading-the-tables) for notation.
 
@@ -331,7 +331,7 @@ Fixed size: 288 bits (36 bytes after padding).
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
 | 0 | Always35 | uint | 6 |  |
-| 1 | WindowId | uint | 10 | **NF: 32 bits** (implicit default) |
+| 1 | WindowId | uint | 10 | **NF model: 32 bits** (implicit default) |
 | 2 | CharacterId | uint | 64 |  |
 | 3 | Always0_1 | uint | 64 |  |
 | 4 | TimeSpentOpen | uint | 64 |  |
@@ -396,7 +396,7 @@ Fixed size: 224 bits (28 bytes after padding).
 
 **Direction:** server → client · **Confidence:** oracle-verified
 
-> NexusForever's `ServerPlayerCreate` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x025e-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerPlayerCreate` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x025e-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -481,7 +481,7 @@ repeat CharacterEntitlementsCount times:  # CharacterEntitlements[]
 
 **Direction:** server → client · **Confidence:** oracle-verified
 
-> NexusForever's `ServerEntityCreate` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x0262-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerEntityCreate` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x0262-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -720,7 +720,7 @@ repeat CommandCount times:  # Entries[]
 
 **server → client**
 
-> NexusForever's `ServerEntityCommand` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x0638-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerEntityCommand` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x0638-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
@@ -1012,7 +1012,7 @@ Fixed size: 46 bits (6 bytes after padding). Bezgelor's encoder is accepted by t
 
 **Direction:** server → client · **Confidence:** oracle-verified
 
-> NexusForever's `ServerEntityStatUpdateFloat` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x0935-s2c)); names are only taken where fields line up exactly.
+> NexusForever's `ServerEntityStatUpdateFloat` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x0935-s2c)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|

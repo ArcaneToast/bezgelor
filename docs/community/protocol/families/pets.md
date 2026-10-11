@@ -1,6 +1,6 @@
 # Pets
 
-[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Discrepancies](../discrepancies.md)
+[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Layout notes](../layout-notes.md)
 
 12 messages. Field tables list fields in wire order; see the [README](../README.md#reading-the-tables) for notation.
 
@@ -132,7 +132,7 @@ Fixed size: 14 bits (2 bytes after padding).
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
 | 0 | PetUnitId | uint | 32 |  |
-| 1 | Stance | uint | 5 | **NF: 8 bits** (explicit) |
+| 1 | Stance | uint | 5 | **NF model: 8 bits** (explicit) |
 
 Fixed size: 37 bits (5 bytes after padding).
 

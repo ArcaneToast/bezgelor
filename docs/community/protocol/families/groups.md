@@ -1,6 +1,6 @@
 # Groups
 
-[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Discrepancies](../discrepancies.md)
+[Index](../index.md) · [README](../README.md) · [Structures](../structs.md) · [Layout notes](../layout-notes.md)
 
 32 messages. Field tables list fields in wire order; see the [README](../README.md#reading-the-tables) for notation.
 
@@ -345,7 +345,7 @@ Fixed size: 207 bits (26 bytes after padding). Bezgelor's encoder is accepted by
 | 0 | GroupId | uint | 64 |  |
 | 1 | RealmId | uint | 14 |  |
 | 2 | Id | uint | 64 |  |
-| 3 | Result | uint | 6 | **NF: 32 bits** (explicit) |
+| 3 | Result | uint | 6 | **NF model: 32 bits** (explicit) |
 
 Fixed size: 148 bits (19 bytes after padding). Bezgelor's encoder is accepted by the client parser (`apps/bezgelor_protocol/test/client_oracle/group_packets_test.exs`).
 
@@ -442,7 +442,7 @@ Fixed size: 178 bits (23 bytes after padding). Bezgelor's encoder is accepted by
 
 **Direction:** client → server · **Confidence:** emulator-verified
 
-> NexusForever's `ClientGroupRequestJoinResponse` differs structurally from the client here (see [discrepancies](../discrepancies.md#0x0453-c2s)); names are only taken where fields line up exactly.
+> NexusForever's `ClientGroupRequestJoinResponse` is shaped differently from the client's layout here (see the [layout notes](../layout-notes.md#0x0453-c2s)); names are only taken where fields line up exactly.
 
 | # | Name | Type | Bits | Notes |
 |---|---|---|---|---|
