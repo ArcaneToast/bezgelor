@@ -337,6 +337,25 @@ defmodule BezgelorWorld.Zone.CreatureCombatTest do
     CreatureViewers.remove(guid, conn)
   end
 
+  # Spell4 20 "[TEST] Basic DoT instant spell": Damage every 1.5 s for 12 s
+  # on the primary target.
+  test "a damage-over-time aura ticks on the creature", %{zone: zone, world_id: w} do
+    conn = connection()
+    enter(zone, conn)
+    guid = snowstalker(w, {1003.0, 10.0, 1000.0})
+    :ok = Instance.update_creature(zone, guid, &put_in(&1.entity.health, 100_000))
+    CreatureViewers.add(guid, conn)
+
+    Instance.cast_spell(zone, @player, %{spell4_id: 20, target_id: guid, client_cast_id: 1})
+    await(:server_spell_go)
+
+    # Two ticks inside ~3.5 s: health updates for the creature, combat logs.
+    assert <<^guid::little-32, h1::little-32, _::binary>> = await(:server_entity_health_update, 2_500)
+    assert <<^guid::little-32, h2::little-32, _::binary>> = await(:server_entity_health_update, 2_500)
+    assert h2 < h1 and h1 < 100_000
+    CreatureViewers.remove(guid, conn)
+  end
+
   test "killing a creature gives experience", %{zone: zone, world_id: w} do
     conn = connection()
     enter(zone, conn)

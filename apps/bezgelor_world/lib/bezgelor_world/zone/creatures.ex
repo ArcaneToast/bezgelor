@@ -341,7 +341,7 @@ defmodule BezgelorWorld.Zone.Creatures do
   def apply_aura(%__MODULE__{} = cs, guid, aura, now) do
     case Map.get(cs.creatures, guid) do
       %{ai: %{state: state}} = c when state != :dead ->
-        aura = Map.put(aura, :expires_at, now + aura.duration)
+        aura = aura |> Map.put(:expires_at, now + aura.duration) |> first_tick(now)
 
         c =
           if aura.cc_state do
@@ -357,6 +357,43 @@ defmodule BezgelorWorld.Zone.Creatures do
       _ ->
         cs
     end
+  end
+
+  @doc """
+  Damage-over-time auras due a tick: returns them as `{creature_guid, aura}`
+  (for the zone to run through `Caster.periodic_tick/3`) with their next tick
+  scheduled.
+  """
+  @spec due_ticks(t(), integer()) :: {t(), [{non_neg_integer(), map()}]}
+  def due_ticks(%__MODULE__{aura_holders: holders} = cs, now) do
+    Enum.reduce(holders, {cs, []}, fn guid, {cs, due} ->
+      case Map.get(cs.creatures, guid) do
+        %{auras: auras} = c when map_size(auras) > 0 ->
+          {auras, ticks} = advance_ticks(auras, now)
+          {put(cs, %{c | auras: auras}), due ++ Enum.map(ticks, &{guid, &1})}
+
+        _ ->
+          {cs, due}
+      end
+    end)
+  end
+
+  @doc "Schedule an aura's first tick (damage over time); other auras unchanged."
+  @spec first_tick(map(), integer()) :: map()
+  def first_tick(%{periodic: %{tick_ms: tick}} = aura, now), do: Map.put(aura, :next_tick_at, now + tick)
+  def first_tick(aura, _now), do: aura
+
+  @doc "Advance the due ticks of `auras` (`%{id => aura}`): `{auras, due}`."
+  @spec advance_ticks(map(), integer()) :: {map(), [map()]}
+  def advance_ticks(auras, now) do
+    Enum.reduce(auras, {auras, []}, fn
+      {id, %{next_tick_at: at, expires_at: until, periodic: %{tick_ms: tick}} = a}, {auras, due}
+      when at <= now and at <= until ->
+        {Map.put(auras, id, %{a | next_tick_at: at + tick}), due ++ [a]}
+
+      _, acc ->
+        acc
+    end)
   end
 
   @doc "Drop expired auras, telling viewers (CC removed, buff removed)."

@@ -831,6 +831,37 @@ defmodule BezgelorWorld.Spell.Caster do
     {targets, actions ++ [action], proxies}
   end
 
+  # Damage over time (a tickTime and a duration): an aura on the target that
+  # deals the effect's damage every tick for the duration (`periodic_tick/3`,
+  # driven by the zone). The SpellGo entry shows it as a debuff.
+  defp apply_effect(@effect_damage, effect, effect_id, t, index, spell4, caster_unit, _opts, acc)
+       when is_map_key(effect, :tickTime) and
+              :erlang.map_get(:tickTime, effect) > 0 and
+              is_map_key(effect, :durationTime) and
+              :erlang.map_get(:durationTime, effect) > 0 do
+    {targets, actions, proxies} = acc
+
+    if can_damage?(t.unit, caster_unit) do
+      info = %{entry: effect, effect_unique_id: effect_id, time_remaining: effect.durationTime}
+      targets = List.replace_at(targets, index, %{t | effects: t.effects ++ [info]})
+
+      aura = %{
+        effect_unique_id: effect_id,
+        effect_id: effect.id,
+        spell4_id: spell4.id,
+        type: @effect_damage,
+        cc_state: nil,
+        caster_guid: caster_unit.guid,
+        duration: effect.durationTime,
+        periodic: %{effect: effect, spell4: spell4, caster: attacker(caster_unit), tick_ms: effect.tickTime}
+      }
+
+      {targets, actions ++ [{:apply_aura, t.unit.guid, aura}], proxies}
+    else
+      acc
+    end
+  end
+
   defp apply_effect(@effect_damage, effect, effect_id, t, index, spell4, caster_unit, opts, acc) do
     {targets, actions, proxies} = acc
     victim = current_unit(targets, t.unit)
@@ -922,6 +953,22 @@ defmodule BezgelorWorld.Spell.Caster do
 
         {Map.put(info, :damage, d),
          [{:to_all, :server_combat_log, log}, {:damage, victim.guid, dealt}]}
+    end
+  end
+
+  @doc """
+  One tick of a damage-over-time aura on `victim` (a unit map): the combat log
+  and `{:damage, guid, amount}` actions, from the caster as it was when the
+  aura landed.
+  """
+  @spec periodic_tick(map(), map(), keyword()) :: [action()]
+  def periodic_tick(%{periodic: p} = aura, victim, opts \\ []) do
+    if victim.alive? and victim.health > 0 do
+      info = %{entry: p.effect, effect_unique_id: aura.effect_unique_id}
+      {_info, actions} = damage_target(victim, p.caster, p.effect, p.spell4, info, opts)
+      actions
+    else
+      []
     end
   end
 

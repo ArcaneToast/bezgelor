@@ -1129,7 +1129,9 @@ defmodule BezgelorWorld.Zone.Instance do
       end)
 
     state =
-      %{state | zone_creatures: Creatures.expire_auras(state.zone_creatures, now)}
+      state
+      |> run_periodic_auras(now)
+      |> then(&%{&1 | zone_creatures: Creatures.expire_auras(&1.zone_creatures, now)})
       |> expire_player_auras(now)
       |> update_players_in_combat()
       |> regenerate_players()
@@ -1280,7 +1282,7 @@ defmodule BezgelorWorld.Zone.Instance do
   # control is shown to everyone (ServerEntityCCStateSet).
   defp apply_state_action(state, _guid, {:apply_aura, target_guid, aura})
        when is_map_key(state.player_info, target_guid) do
-    aura = Map.put(aura, :expires_at, now() + aura.duration)
+    aura = aura |> Map.put(:expires_at, now() + aura.duration) |> Creatures.first_tick(now())
 
     if aura.cc_state do
       send_packet_to_players(state, %BezgelorProtocol.Packets.World.ServerEntityCCStateSet{
@@ -1493,6 +1495,53 @@ defmodule BezgelorWorld.Zone.Instance do
       nil ->
         state
     end
+  end
+
+  # Damage-over-time ticks due on creatures and players: combat logs to the
+  # zone, damage through the normal paths (threat, death, kill credit).
+  defp run_periodic_auras(state, now) do
+    {zone_creatures, creature_ticks} = Creatures.due_ticks(state.zone_creatures, now)
+    state = %{state | zone_creatures: zone_creatures}
+
+    {state, player_ticks} =
+      Enum.reduce(state.player_info, {state, []}, fn {guid, info}, {state, ticks} ->
+        case Map.get(info, :auras, %{}) do
+          auras when map_size(auras) > 0 ->
+            {auras, due} = Creatures.advance_ticks(auras, now)
+            {put_in(state.player_info[guid], Map.put(info, :auras, auras)), ticks ++ Enum.map(due, &{guid, &1})}
+
+          _ ->
+            {state, ticks}
+        end
+      end)
+
+    Enum.reduce(creature_ticks ++ player_ticks, state, fn {guid, aura}, state ->
+      victim =
+        case Map.get(state.player_info, guid) do
+          nil ->
+            with %{entity: _} = c <- Creatures.get(state.zone_creatures, guid, now),
+                 do: Unit.from_creature(c)
+
+          info ->
+            player_unit(state.entities[guid], info)
+        end
+
+      if is_map(victim) do
+        Enum.reduce(Caster.periodic_tick(aura, victim), state, fn
+          {:to_all, opcode, data}, state ->
+            send_to_players(state, opcode, data, nil)
+            state
+
+          {:damage, _target, _amount} = damage, state ->
+            apply_state_action(state, aura.caster_guid, damage)
+
+          _other, state ->
+            state
+        end)
+      else
+        state
+      end
+    end)
   end
 
   # Players' lasting effects that ran out: CC removed and buff removed, to
