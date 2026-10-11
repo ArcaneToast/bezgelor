@@ -749,7 +749,7 @@ defmodule BezgelorProtocol.Connection do
 
     # Unregister session from WorldManager
     if account_id = get_in(state.session_data, [:account_id]) do
-      BezgelorWorld.WorldManager.unregister_session(account_id)
+      BezgelorWorld.WorldManager.unregister_session(account_id, self())
     end
 
     :ok
@@ -782,7 +782,7 @@ defmodule BezgelorProtocol.Connection do
 
       # The in-world session (chat, whispers); world entry registers it again.
       if account_id = get_in(state.session_data, [:account_id]),
-        do: BezgelorWorld.WorldManager.unregister_session(account_id)
+        do: BezgelorWorld.WorldManager.unregister_session(account_id, self())
     end
 
     BezgelorProtocol.CreatureView.clear(state.session_data)

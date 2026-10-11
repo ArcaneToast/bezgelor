@@ -27,6 +27,16 @@ defmodule BezgelorWorld.WorldManager do
   - Character ID
   - Connection PID
   - Entity GUID
+
+  ## Reads
+
+  Sessions are mirrored into protected ETS tables (by account, plus bag
+  indexes by entity guid and character id) that only this process writes.
+  `get_session/1`, `get_session_by_entity_guid/1`, `get_session_by_character/1`,
+  `list_sessions/0` and `session_count/0` read ETS directly, so combat and
+  broadcast paths never queue behind this process or copy the whole session map.
+  Writes that later reads depend on (`register_session/4`, `set_entity_guid/2`,
+  `update_session_zone/3`) are synchronous so a caller sees its own write.
   """
 
   use GenServer
@@ -53,6 +63,11 @@ defmodule BezgelorWorld.WorldManager do
   # allocates tens of thousands of ids; routing each through this GenServer made it
   # a startup bottleneck that starved session lookups and broadcasts.
   @guid_counter_key {__MODULE__, :guid_counter}
+
+  # ETS mirrors of the session map (owned and written by this process).
+  @sessions_table Module.concat(__MODULE__, Sessions)
+  @guid_index Module.concat(__MODULE__, SessionsByGuid)
+  @character_index Module.concat(__MODULE__, SessionsByCharacter)
 
   ## Client API
 
@@ -98,37 +113,53 @@ defmodule BezgelorWorld.WorldManager do
   @doc "Update session with entity GUID."
   @spec set_entity_guid(non_neg_integer(), non_neg_integer()) :: :ok
   def set_entity_guid(account_id, entity_guid) do
-    GenServer.cast(__MODULE__, {:set_entity_guid, account_id, entity_guid})
+    GenServer.call(__MODULE__, {:set_entity_guid, account_id, entity_guid})
   end
 
   @doc "Update session zone/instance for chat routing."
   @spec update_session_zone(non_neg_integer(), non_neg_integer(), non_neg_integer()) :: :ok
   def update_session_zone(account_id, zone_id, instance_id) do
-    GenServer.cast(__MODULE__, {:update_session_zone, account_id, zone_id, instance_id})
+    GenServer.call(__MODULE__, {:update_session_zone, account_id, zone_id, instance_id})
   end
 
-  @doc "Unregister a player session."
-  @spec unregister_session(non_neg_integer()) :: :ok
-  def unregister_session(account_id) do
-    GenServer.cast(__MODULE__, {:unregister_session, account_id})
+  @doc """
+  Unregister a player session.
+
+  When `connection_pid` is given, the session is only removed if it still
+  belongs to that connection, so a disconnecting connection can't remove the
+  session a fast relog of the same account has already registered.
+  """
+  @spec unregister_session(non_neg_integer(), pid() | nil) :: :ok
+  def unregister_session(account_id, connection_pid \\ nil) do
+    GenServer.cast(__MODULE__, {:unregister_session, account_id, connection_pid})
   end
 
   @doc "Get session info for an account."
   @spec get_session(non_neg_integer()) :: session() | nil
   def get_session(account_id) do
-    GenServer.call(__MODULE__, {:get_session, account_id})
+    case :ets.lookup(@sessions_table, account_id) do
+      [{_account_id, session}] -> session
+      [] -> nil
+    end
+  rescue
+    ArgumentError -> nil
   end
 
   @doc "Get all active sessions."
   @spec list_sessions() :: %{non_neg_integer() => session()}
   def list_sessions do
-    GenServer.call(__MODULE__, :list_sessions)
+    Map.new(:ets.tab2list(@sessions_table))
+  rescue
+    ArgumentError -> %{}
   end
 
   @doc "Get session count."
   @spec session_count() :: non_neg_integer()
   def session_count do
-    GenServer.call(__MODULE__, :session_count)
+    case :ets.info(@sessions_table, :size) do
+      :undefined -> 0
+      size -> size
+    end
   end
 
   @doc "Broadcast chat to nearby players."
@@ -161,9 +192,7 @@ defmodule BezgelorWorld.WorldManager do
 
   @doc "Get session info by character ID."
   @spec get_session_by_character(non_neg_integer()) :: session() | nil
-  def get_session_by_character(character_id) do
-    GenServer.call(__MODULE__, {:get_session_by_character, character_id})
-  end
+  def get_session_by_character(character_id), do: lookup_indexed(@character_index, character_id)
 
   @doc "Get all sessions in a specific zone instance."
   @spec get_zone_instance_sessions(non_neg_integer(), non_neg_integer()) :: [session()]
@@ -179,11 +208,14 @@ defmodule BezgelorWorld.WorldManager do
 
   @doc "Get session info by entity GUID."
   @spec get_session_by_entity_guid(non_neg_integer()) :: session() | nil
-  def get_session_by_entity_guid(entity_guid) do
-    list_sessions()
-    |> Enum.find_value(fn {_account_id, session} ->
-      if session.entity_guid == entity_guid, do: session, else: nil
-    end)
+  def get_session_by_entity_guid(entity_guid), do: lookup_indexed(@guid_index, entity_guid)
+
+  defp lookup_indexed(index, key) do
+    index
+    |> :ets.lookup(key)
+    |> Enum.find_value(fn {_key, account_id} -> get_session(account_id) end)
+  rescue
+    ArgumentError -> nil
   end
 
   @doc "Send a packet to a specific connection process."
@@ -207,6 +239,10 @@ defmodule BezgelorWorld.WorldManager do
     # Create the id counter here (once per VM) so concurrent first callers can't race.
     _ = guid_counter()
 
+    :ets.new(@sessions_table, [:set, :protected, :named_table, read_concurrency: true])
+    :ets.new(@guid_index, [:bag, :protected, :named_table, read_concurrency: true])
+    :ets.new(@character_index, [:bag, :protected, :named_table, read_concurrency: true])
+
     Logger.info("WorldManager started")
     {:ok, state}
   end
@@ -226,7 +262,7 @@ defmodule BezgelorWorld.WorldManager do
       instance_id: nil
     }
 
-    sessions = Map.put(state.sessions, account_id, session)
+    state = put_session(state, account_id, session)
 
     # Maintain name index for O(1) lookup
     name_to_account =
@@ -237,23 +273,7 @@ defmodule BezgelorWorld.WorldManager do
       end
 
     Logger.debug("Registered session for account #{account_id}, character #{character_name}")
-    {:reply, :ok, %{state | sessions: sessions, name_to_account: name_to_account}}
-  end
-
-  @impl true
-  def handle_call({:get_session, account_id}, _from, state) do
-    session = Map.get(state.sessions, account_id)
-    {:reply, session, state}
-  end
-
-  @impl true
-  def handle_call(:list_sessions, _from, state) do
-    {:reply, state.sessions, state}
-  end
-
-  @impl true
-  def handle_call(:session_count, _from, state) do
-    {:reply, map_size(state.sessions), state}
+    {:reply, :ok, %{state | name_to_account: name_to_account}}
   end
 
   @impl true
@@ -269,19 +289,6 @@ defmodule BezgelorWorld.WorldManager do
             nil -> nil
             session -> {account_id, session}
           end
-      end
-
-    {:reply, result, state}
-  end
-
-  @impl true
-  def handle_call({:get_session_by_character, character_id}, _from, state) do
-    result =
-      state.sessions
-      |> Enum.find(fn {_account_id, session} -> session.character_id == character_id end)
-      |> case do
-        {_account_id, session} -> session
-        nil -> nil
       end
 
     {:reply, result, state}
@@ -343,26 +350,21 @@ defmodule BezgelorWorld.WorldManager do
   end
 
   @impl true
-  def handle_cast({:set_entity_guid, account_id, entity_guid}, state) do
+  def handle_call({:set_entity_guid, account_id, entity_guid}, _from, state) do
     state =
       case Map.get(state.sessions, account_id) do
-        nil ->
-          state
-
-        session ->
-          session = %{session | entity_guid: entity_guid}
-          sessions = Map.put(state.sessions, account_id, session)
-          %{state | sessions: sessions}
+        nil -> state
+        session -> put_session(state, account_id, %{session | entity_guid: entity_guid})
       end
 
-    {:noreply, state}
+    {:reply, :ok, state}
   end
 
   @impl true
-  def handle_cast({:update_session_zone, account_id, zone_id, instance_id}, state) do
+  def handle_call({:update_session_zone, account_id, zone_id, instance_id}, _from, state) do
     case Map.get(state.sessions, account_id) do
       nil ->
-        {:noreply, state}
+        {:reply, :ok, state}
 
       session ->
         # Remove from old zone index if exists
@@ -379,48 +381,28 @@ defmodule BezgelorWorld.WorldManager do
 
         # Update session
         session = %{session | zone_id: zone_id, instance_id: instance_id}
-        sessions = Map.put(state.sessions, account_id, session)
+        state = put_session(state, account_id, session)
 
-        {:noreply, %{state | sessions: sessions, zone_index: zone_index}}
+        {:reply, :ok, %{state | zone_index: zone_index}}
     end
   end
 
   @impl true
-  def handle_cast({:unregister_session, account_id}, state) do
-    # Get session before removing
-    session = Map.get(state.sessions, account_id)
+  def handle_cast({:unregister_session, account_id, connection_pid}, state) do
+    case Map.get(state.sessions, account_id) do
+      %{connection_pid: owner} when is_pid(connection_pid) and owner != connection_pid ->
+        Logger.debug("Kept session for account #{account_id}: owned by a newer connection")
+        {:noreply, state}
 
-    # Remove from name index if session exists
-    name_to_account =
-      case session do
-        %{character_name: name} when is_binary(name) ->
-          Map.delete(state.name_to_account, String.downcase(name))
-
-        _ ->
-          state.name_to_account
-      end
-
-    # Remove from zone index if session exists
-    zone_index =
-      case session do
-        %{zone_id: zone_id, instance_id: instance_id} when not is_nil(zone_id) ->
-          remove_from_zone_index(state.zone_index, account_id, zone_id, instance_id)
-
-        _ ->
-          state.zone_index
-      end
-
-    sessions = Map.delete(state.sessions, account_id)
-    Logger.debug("Unregistered session for account #{account_id}")
-
-    {:noreply,
-     %{state | sessions: sessions, name_to_account: name_to_account, zone_index: zone_index}}
+      session ->
+        {:noreply, drop_session(state, account_id, session)}
+    end
   end
 
   @impl true
   def handle_cast({:broadcast_chat, sender_guid, sender_name, channel, message, _position}, state) do
     # Find sender session to get their zone
-    sender_session = find_session_by_guid(state.sessions, sender_guid)
+    sender_session = get_session_by_entity_guid(sender_guid)
 
     # Get target sessions based on channel type
     target_sessions = get_chat_targets(state, sender_session, channel)
@@ -442,6 +424,67 @@ defmodule BezgelorWorld.WorldManager do
   end
 
   # Private
+
+  # Store (or with nil, remove) an account's session in the state map and the
+  # ETS mirrors. Index entries are removed by exact {key, account_id} so another
+  # account sharing a key (tests reuse character ids) keeps its entry.
+  defp put_session(state, account_id, session) do
+    case Map.get(state.sessions, account_id) do
+      nil -> :ok
+      old -> unindex(account_id, old)
+    end
+
+    case session do
+      nil ->
+        :ets.delete(@sessions_table, account_id)
+        %{state | sessions: Map.delete(state.sessions, account_id)}
+
+      session ->
+        :ets.insert(@sessions_table, {account_id, session})
+        if session.entity_guid, do: :ets.insert(@guid_index, {session.entity_guid, account_id})
+
+        if session.character_id,
+          do: :ets.insert(@character_index, {session.character_id, account_id})
+
+        %{state | sessions: Map.put(state.sessions, account_id, session)}
+    end
+  end
+
+  defp unindex(account_id, old) do
+    if old.entity_guid, do: :ets.delete_object(@guid_index, {old.entity_guid, account_id})
+
+    if old.character_id,
+      do: :ets.delete_object(@character_index, {old.character_id, account_id})
+
+    :ok
+  end
+
+  defp drop_session(state, account_id, session) do
+    # Remove from name index if session exists
+    name_to_account =
+      case session do
+        %{character_name: name} when is_binary(name) ->
+          Map.delete(state.name_to_account, String.downcase(name))
+
+        _ ->
+          state.name_to_account
+      end
+
+    # Remove from zone index if session exists
+    zone_index =
+      case session do
+        %{zone_id: zone_id, instance_id: instance_id} when not is_nil(zone_id) ->
+          remove_from_zone_index(state.zone_index, account_id, zone_id, instance_id)
+
+        _ ->
+          state.zone_index
+      end
+
+    state = put_session(state, account_id, nil)
+    Logger.debug("Unregistered session for account #{account_id}")
+
+    %{state | name_to_account: name_to_account, zone_index: zone_index}
+  end
 
   defp find_session_by_name_in_state(sessions, name_to_account, character_name) do
     # O(1) lookup using name index
@@ -497,15 +540,6 @@ defmodule BezgelorWorld.WorldManager do
   defp remove_from_zone_index(zone_index, _account_id, nil, _instance_id), do: zone_index
 
   # Chat routing helpers
-
-  defp find_session_by_guid(sessions, guid) do
-    sessions
-    |> Enum.find(fn {_account_id, session} -> session.entity_guid == guid end)
-    |> case do
-      {_account_id, session} -> session
-      nil -> nil
-    end
-  end
 
   defp get_chat_targets(state, sender_session, channel) do
     case channel do
