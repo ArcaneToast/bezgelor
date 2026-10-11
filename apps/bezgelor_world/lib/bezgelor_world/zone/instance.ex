@@ -252,6 +252,14 @@ defmodule BezgelorWorld.Zone.Instance do
   def quest_accept({zone_id, instance_id}, guid, quest_id, location \\ 300),
     do: GenServer.cast(via_tuple(zone_id, instance_id), {:quest_accept, guid, quest_id, location})
 
+  @doc "ClientQuestShare: offer `quest_id` to the player's group (BezgelorWorld.Group.QuestShare)."
+  def quest_share({zone_id, instance_id}, guid, quest_id),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:quest_share, guid, quest_id})
+
+  @doc "ClientQuestShareResult: accept or decline a shared quest."
+  def quest_share_result({zone_id, instance_id}, guid, quest_id, accept),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:quest_share_result, guid, quest_id, accept})
+
   @doc "ClientQuestAbandon."
   def quest_abandon({zone_id, instance_id}, guid, quest_id),
     do: GenServer.cast(via_tuple(zone_id, instance_id), {:quest_abandon, guid, quest_id})
@@ -771,6 +779,26 @@ defmodule BezgelorWorld.Zone.Instance do
      update_quests(state, guid, fn info, entity ->
        PlayerQuests.accept(info, quest_id, location, quest_ctx(state, entity, info))
      end)}
+  end
+
+  def handle_cast({:quest_share, guid, quest_id}, state) do
+    {state, out} = BezgelorWorld.Group.QuestShare.share(state, guid, quest_id, now())
+    Enum.each(out, fn {recipient, packet} -> send_packet_to_player(state, recipient, packet) end)
+    {:noreply, state}
+  end
+
+  def handle_cast({:quest_share_result, guid, quest_id, accept}, state) do
+    case BezgelorWorld.Group.QuestShare.answer(state, guid, quest_id, accept, now()) do
+      {:accept, state} ->
+        {:noreply,
+         update_quests(state, guid, fn info, entity ->
+           ctx = Map.put(quest_ctx(state, entity, info), :shared, true)
+           PlayerQuests.accept(info, quest_id, PlayerQuests.no_item(), ctx)
+         end)}
+
+      {:ignore, state} ->
+        {:noreply, state}
+    end
   end
 
   def handle_cast({:quest_abandon, guid, quest_id}, state),

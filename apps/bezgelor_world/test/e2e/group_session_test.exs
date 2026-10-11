@@ -183,6 +183,37 @@ defmodule BezgelorWorld.E2E.GroupSessionTest do
 
     {b, _} = TestClient.expect(b, :server_experience_gained)
 
+    # Alpha takes Reporting for Duty from Commander Durek (in sight) and shares
+    # it: Beta is offered it and accepts.
+    accept =
+      PacketWriter.new()
+      |> PacketWriter.write_bits(300, 9)
+      |> PacketWriter.write_uint32(0)
+      |> PacketWriter.write_bits(3480, 15)
+      |> PacketWriter.to_binary()
+
+    a = TestClient.send_packet(a, :client_quest_accept, accept)
+    {a, _} = TestClient.expect(a, :server_quest_state_change)
+
+    a =
+      TestClient.send_packet(
+        a,
+        :client_quest_share,
+        PacketWriter.new() |> PacketWriter.write_bits(3480, 15) |> PacketWriter.to_binary()
+      )
+
+    {b, shared} = TestClient.expect(b, :server_quest_shared)
+    assert <<^alpha_guid::little-32, _::bits>> = shared
+
+    share_result =
+      PacketWriter.new()
+      |> PacketWriter.write_bits(3480, 15)
+      |> PacketWriter.write_bits(1, 1)
+      |> PacketWriter.to_binary()
+
+    b = TestClient.send_packet(b, :client_quest_share_result, share_result)
+    {b, _} = TestClient.expect(b, :server_quest_state_change)
+
     # Beta leaves: a group of two disbands; both are told.
     leave =
       PacketWriter.new()

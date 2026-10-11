@@ -9,6 +9,7 @@ defmodule BezgelorWorld.Handler.QuestHandler do
     * `Abandon` - ClientQuestAbandon (0x035A)
     * `Complete` - ClientQuestComplete (0x035D)
     * `SetTracked` - ClientQuestSetTracked (0x0364)
+    * `Share` / `ShareResult` - ClientQuestShare (0x045F) / ClientQuestShareResult (0x045E)
   """
 
   alias BezgelorProtocol.PacketReader
@@ -99,6 +100,51 @@ defmodule BezgelorWorld.Handler.QuestHandler do
     def handle(payload, state) do
       QuestHandler.dispatch(ClientQuestSetTracked, payload, state, fn zone, guid, packet ->
         ZoneInstance.quest_track(zone, guid, packet.quest_id, packet.tracked)
+      end)
+    end
+  end
+
+  @doc false
+  # ClientQuestShare / ClientQuestShareResult (read with ClientGroup's readers).
+  def dispatch_share(opcode, payload, state, fun) do
+    session = state.session_data
+
+    with {:ok, message} <- BezgelorProtocol.Packets.World.ClientGroup.read(opcode, payload),
+         world_id when not is_nil(world_id) <- session[:world_id],
+         guid when not is_nil(guid) <- session[:entity_guid] do
+      fun.({world_id, session[:instance_id] || 1}, guid, message)
+    else
+      {:error, reason} -> Logger.warning("[Quest] Could not parse #{opcode}: #{inspect(reason)}")
+      _ -> Logger.debug("[Quest] #{opcode} while not in the world")
+    end
+
+    {:ok, state}
+  end
+
+  defmodule Share do
+    @moduledoc "ClientQuestShare (0x045F) -> BezgelorWorld.Group.QuestShare (a TODO in NexusForever)."
+    @behaviour BezgelorProtocol.Handler
+
+    alias BezgelorWorld.Handler.QuestHandler
+
+    @impl true
+    def handle(payload, state) do
+      QuestHandler.dispatch_share(:client_quest_share, payload, state, fn zone, guid, m ->
+        ZoneInstance.quest_share(zone, guid, m.quest_id)
+      end)
+    end
+  end
+
+  defmodule ShareResult do
+    @moduledoc "ClientQuestShareResult (0x045E): accept or decline a shared quest."
+    @behaviour BezgelorProtocol.Handler
+
+    alias BezgelorWorld.Handler.QuestHandler
+
+    @impl true
+    def handle(payload, state) do
+      QuestHandler.dispatch_share(:client_quest_share_result, payload, state, fn zone, guid, m ->
+        ZoneInstance.quest_share_result(zone, guid, m.quest_id, m.accept)
       end)
     end
   end

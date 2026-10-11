@@ -96,6 +96,8 @@ defmodule BezgelorWorld.HandlerRegistration do
     {:client_quest_abandon, QuestHandler.Abandon},
     {:client_quest_complete, QuestHandler.Complete},
     {:client_quest_set_tracked, QuestHandler.SetTracked},
+    {:client_quest_share, QuestHandler.Share},
+    {:client_quest_share_result, QuestHandler.ShareResult},
     # Achievements
     {:client_achievement_track, AchievementHandler},
     {:client_achievement_claim, AchievementHandler},
