@@ -63,7 +63,7 @@ Blasterbots, levels 5–6) about 240 units east, around (4380, -717, -5315).
    Warrior abilities appear in the ability book (Limited Action Set screen).
 10. **Action bar edits (new).** Open the Limited Action Set screen, drag an
     ability onto the bar (or rearrange), confirm. Relog: the bar is as you
-    left it. With a different builder in slot 1, right-click attacks should
+    left it (tiers, AMPs and action sets: section P). With a different builder in slot 1, right-click attacks should
     use it (the auto-attack casts whichever builder is on the bar).
 
 ## B. Death and resurrection (new)
@@ -372,6 +372,24 @@ Transmat Terminal in Gallow and Thayd: `docs/research/2026-10-11-services.md`.
    survives a relog.
 5. Portal: the character page's Bank, Durability and Bind point tabs and the
    player's read-only Services tab.
+
+## R. Ability tiers, AMPs, action sets, stance (new)
+
+Tester at level 15 (`!character level 15`, relog; `!currency character add
+credits 10000` for respecs). The full checklist (11 steps, including the admin
+portal's Abilities tab) and the open questions are in
+`docs/research/2026-10-11-amps.md`. The short version:
+
+1. Login: no ActionSetError, 6 ability points, 12 AMP power, action set 2 open.
+2. Spend tier points on Relentless Strikes (first two upgrade pips), Save; the
+   points drop, the pips persist, the cast uses the higher tier's numbers.
+3. Take Assault AMPs along a chain; a second-ring AMP unlocks after 3 power
+   in the first ring; stats change; relog keeps them.
+4. Respec an AMP: the price is shown (about 137 copper per power) and charged.
+5. Switch action sets with the arrows: separate bars, tiers and AMPs; refused
+   within 5 s and in combat.
+6. Change stance: the old buff leaves, the new one appears; relog keeps it.
+7. Items, mounts and macros dragged on the action bars survive a relog.
 
 ## Not in this round
 

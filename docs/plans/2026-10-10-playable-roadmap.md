@@ -27,7 +27,7 @@ player casting/damage/kill (M3/M4), threshold spells, Kinetic Energy.
 | Quests: accept, objectives, kill credit, activation (SucceedCSI), complete, rewards incl. items | QuestManager (good) | done (`57f7747`, `75e08db`, `2f392f6`) |
 | Inventory: login state, move/equip/unequip, split, delete | Inventory.cs | done (`926695d`) |
 | Vendors: open, buy, sell, buyback | VendorHandler; stock only for Mazzu (NF data) | done (`926695d`) |
-| Action bar edits saved | ClientRequestActionSetChangesHandler | done `4540ffb` (tiers/AMPs not yet) |
+| Action bar edits saved | ClientRequestActionSetChangesHandler | done `4540ffb`; tiers, AMPs, action sets, stance, shortcuts and respec built (docs/research/2026-10-11-amps.md), client test pending |
 | Teleport / re-entry, taxis (Rapid Transport), recall | Player.TeleportTo etc. | travel agent, in progress |
 | Loot (F5): generated tables, pinatas, tagging, group rules (need/greed, round robin, master), overflow mail, portal | packets only in NF; no drop tables anywhere | built (docs/research/2026-10-11-loot.md); client test pending |
 | Auras/buffs, CC (Kick's knockdown), property modifiers, damage over time | NF packets only | done (aura/CC, property modifiers, DoT); interrupt armor and Kinetic Energy drain (an aura condition on the stance passive) not yet |
