@@ -1,0 +1,140 @@
+defmodule BezgelorWorld.TestClient do
+  @moduledoc """
+  A headless WildStar client for end-to-end tests: it talks to a real world
+  listener over TCP with the real framing and encryption, and checks every
+  packet it receives with the real client's parser (`BezgelorProtocol.ClientOracle`,
+  when the client is available).
+
+  Like the client: the world sends ServerHello encrypted with the auth build
+  key; the client sends ClientHelloRealm (ClientEncrypted, same key), after
+  which both sides use the session key (NexusForever SetEncryptionKey). Server
+  packets arrive wrapped in ServerRealmEncrypted, client packets go in
+  ClientEncrypted: `uint32 length (+4) | encrypted (opcode uint16 | payload)`.
+  """
+
+  import ExUnit.Assertions
+
+  alias BezgelorCrypto.PacketCrypt
+  alias BezgelorProtocol.{ClientOracle, Framing, Opcode, PacketWriter}
+
+  defstruct socket: nil, crypt: nil, buffer: <<>>, inbox: [], oracle?: false
+
+  @type t :: %__MODULE__{}
+
+  @doc "Connect to a world listener and read its ServerHello."
+  @spec connect(non_neg_integer()) :: t()
+  def connect(port) do
+    {:ok, socket} = :gen_tcp.connect(~c"localhost", port, [:binary, active: false])
+
+    client = %__MODULE__{
+      socket: socket,
+      crypt: PacketCrypt.new(PacketCrypt.key_from_auth_build()),
+      oracle?: ClientOracle.available?()
+    }
+
+    {client, _hello} = expect(client, :server_hello)
+    client
+  end
+
+  @doc "ClientHelloRealm with the account's session key; switches to the session key."
+  @spec hello_realm(t(), integer(), binary(), String.t()) :: t()
+  def hello_realm(client, account_id, session_key, email) do
+    payload =
+      PacketWriter.new()
+      |> PacketWriter.write_uint32(account_id)
+      |> PacketWriter.write_bytes(session_key)
+      |> PacketWriter.write_uint64(0)
+      |> PacketWriter.write_wide_string(email)
+      |> PacketWriter.write_uint32(3)
+      |> PacketWriter.to_binary()
+
+    client = send_packet(client, :client_hello_realm, payload)
+    %{client | crypt: PacketCrypt.new(PacketCrypt.key_from_ticket(session_key))}
+  end
+
+  @doc "Send a client packet (opcode atom, payload) inside ClientEncrypted."
+  @spec send_packet(t(), atom(), binary()) :: t()
+  def send_packet(client, opcode, payload) do
+    inner = <<Opcode.to_integer(opcode)::little-16, payload::binary>>
+    {:ok, encrypted} = PacketCrypt.encrypt(client.crypt, inner)
+    wrapped = <<byte_size(encrypted) + 4::little-32, encrypted::binary>>
+    :ok = :gen_tcp.send(client.socket, Framing.frame_packet(Opcode.to_integer(:client_encrypted), wrapped))
+    client
+  end
+
+  @doc """
+  Receive until `opcode` arrives; returns the client and that payload. Every
+  packet on the way is kept in `inbox` (in order) and checked by the oracle.
+  """
+  @spec expect(t(), atom(), non_neg_integer()) :: {t(), binary()}
+  def expect(client, opcode, timeout \\ 5_000) do
+    case Enum.split_while(client.inbox, fn {op, _} -> op != opcode end) do
+      {before, [{^opcode, payload} | rest]} ->
+        {%{client | inbox: before ++ rest}, payload}
+
+      {_, []} ->
+        deadline = System.monotonic_time(:millisecond) + timeout
+        client |> receive_until(deadline, opcode) |> expect(opcode, 0)
+    end
+  end
+
+  @doc "Every packet received within `ms` (kept in the inbox too)."
+  @spec collect(t(), non_neg_integer()) :: {t(), [{atom(), binary()}]}
+  def collect(client, ms) do
+    client = receive_until(client, System.monotonic_time(:millisecond) + ms, nil)
+    {client, client.inbox}
+  end
+
+  @doc "Drop what's in the inbox."
+  def clear(client), do: %{client | inbox: []}
+
+  @doc "Close the connection."
+  def close(client), do: :gen_tcp.close(client.socket)
+
+  defp receive_until(client, deadline, opcode) do
+    left = deadline - System.monotonic_time(:millisecond)
+
+    cond do
+      opcode != nil and Enum.any?(client.inbox, fn {op, _} -> op == opcode end) ->
+        client
+
+      left <= 0 ->
+        if opcode, do: flunk("no #{opcode}; got #{inspect(Enum.map(client.inbox, &elem(&1, 0)))}")
+        client
+
+      true ->
+        case :gen_tcp.recv(client.socket, 0, left) do
+          {:ok, data} -> client |> absorb(data) |> receive_until(deadline, opcode)
+          {:error, :timeout} -> receive_until(client, deadline, opcode)
+          {:error, reason} -> flunk("connection #{inspect(reason)}")
+        end
+    end
+  end
+
+  defp absorb(client, data) do
+    {:ok, frames, rest} = Framing.parse_packets(client.buffer <> data)
+
+    Enum.reduce(frames, %{client | buffer: rest}, fn {opcode, payload}, client ->
+      {opcode, payload} = unwrap(client, opcode, payload)
+      name = case Opcode.from_integer(opcode), do: ({:ok, n} -> n; _ -> opcode)
+      check(client, name, payload)
+      %{client | inbox: client.inbox ++ [{name, payload}]}
+    end)
+  end
+
+  defp unwrap(client, opcode, payload) do
+    if opcode == Opcode.to_integer(:server_realm_encrypted) do
+      <<_size::little-32, encrypted::binary>> = payload
+      {:ok, <<inner::little-16, inner_payload::binary>>} = PacketCrypt.decrypt(client.crypt, encrypted)
+      {inner, inner_payload}
+    else
+      {opcode, payload}
+    end
+  end
+
+  defp check(%{oracle?: false}, _name, _payload), do: :ok
+
+  defp check(_client, name, payload) when is_atom(name) do
+    assert {^name, :ok} = {name, ClientOracle.accepts?(name, payload)}
+  end
+end

@@ -1,0 +1,101 @@
+defmodule BezgelorWorld.E2E.ClientSessionTest do
+  @moduledoc """
+  End to end through the real world listener with `BezgelorWorld.TestClient`:
+  log in, select a character, enter Northern Wilds, and play. Every packet the
+  server sends is checked by the real client's parser.
+  """
+  use ExUnit.Case, async: false
+
+  alias BezgelorDb.{Accounts, Characters, Realms, Repo}
+  alias BezgelorProtocol.{PacketWriter, TcpListener}
+  alias BezgelorWorld.TestClient
+
+  @moduletag :database
+  @moduletag timeout: 120_000
+
+  # Tester's spot in Northern Wilds (world 426), near the yetis.
+  @position {4150.8, -724.1, -5382.8}
+
+  setup_all do
+    port = 47_000 + rem(System.unique_integer([:positive]), 1_000)
+
+    {:ok, _} =
+      TcpListener.start_link(
+        port: port,
+        handler: BezgelorProtocol.Connection,
+        handler_opts: [connection_type: :world],
+        name: :e2e_world_listener
+      )
+
+    on_exit(fn -> TcpListener.stop(:e2e_world_listener) end)
+    {:ok, port: port}
+  end
+
+  setup do
+    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
+    Ecto.Adapters.SQL.Sandbox.mode(Repo, {:shared, self()})
+
+    email = "e2e#{System.unique_integer([:positive])}@test.com"
+    {:ok, account} = Accounts.create_account(email, "password123")
+    session_key = :crypto.strong_rand_bytes(16)
+    {:ok, account} = Accounts.update_session_key(account, Base.encode16(session_key))
+
+    realm =
+      List.first(Realms.list_realms()) ||
+        elem(Realms.create_realm(%{name: "E2E", address: "127.0.0.1", port: 24000, type: :pve}), 1)
+
+    {x, y, z} = @position
+
+    {:ok, character} =
+      Characters.create_character(account.id, %{
+        realm_id: realm.id,
+        name: "Robot#{System.unique_integer([:positive])}",
+        sex: 0,
+        race: 1,
+        class: 1,
+        level: 3,
+        faction_id: 167,
+        world_id: 426,
+        world_zone_id: 647,
+        location_x: x,
+        location_y: y,
+        location_z: z
+      })
+
+    {:ok, account: account, email: email, session_key: session_key, character: character}
+  end
+
+  defp log_in(ctx) do
+    ctx.port
+    |> TestClient.connect()
+    |> TestClient.hello_realm(ctx.account.id, ctx.session_key, ctx.email)
+    # The client asks for its characters (NexusForever flow).
+    |> TestClient.send_packet(:client_character_list, <<>>)
+    |> TestClient.expect(:server_character_list)
+    |> elem(0)
+  end
+
+  defp enter_world(client, character) do
+    select = PacketWriter.new() |> PacketWriter.write_uint64(character.id) |> PacketWriter.to_binary()
+    client = TestClient.send_packet(client, :client_character_select, select)
+    {client, _} = TestClient.expect(client, :server_player_create, 10_000)
+
+    # ClientEnteredWorld: the client finished loading.
+    client = TestClient.send_packet(client, :client_entered_world, <<647::little-16>>)
+    {client, _} = TestClient.expect(client, :server_player_entered_world, 15_000)
+    client
+  end
+
+  test "log in, enter the world and see the zone", ctx do
+    client = ctx |> log_in() |> enter_world(ctx.character)
+
+    {client, packets} = TestClient.collect(client, 2_000)
+    ops = Enum.map(packets, &elem(&1, 0))
+
+    # The zone's creatures around us, and the player's own stats from the zone.
+    assert :server_entity_create in ops
+    assert :server_entity_properties_update in ops
+    assert :server_player_health_update in ops
+    TestClient.close(client)
+  end
+end
