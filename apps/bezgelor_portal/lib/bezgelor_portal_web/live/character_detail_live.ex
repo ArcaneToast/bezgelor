@@ -6,16 +6,19 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
   - Overview: Basic info, location, play time statistics
   - Inventory: Equipped items, bags, bank contents
   - Currencies: Gold and other in-game currencies
+  - Duels: the character's duel record and recent duels
 
   Guild and tradeskill tabs were removed in the F1 cleanup (backed by invented
   schemas); they return with the guild and crafting ports.
   """
   use BezgelorPortalWeb, :live_view
 
+  import BezgelorPortalWeb.DuelComponents
+
   alias BezgelorDb.{Characters, Inventory}
   alias BezgelorPortal.GameData
 
-  @tabs ~w(overview inventory currencies)a
+  @tabs ~w(overview inventory currencies duels)a
 
   @impl true
   def mount(%{"id" => id}, _session, socket) do
@@ -112,11 +115,26 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
   defp tab_label(:overview), do: "Overview"
   defp tab_label(:inventory), do: "Inventory"
   defp tab_label(:currencies), do: "Currencies"
+  defp tab_label(:duels), do: "Duels"
 
   # Render tab content based on active tab
   defp render_tab_content(%{active_tab: :overview} = assigns), do: render_overview(assigns)
   defp render_tab_content(%{active_tab: :inventory} = assigns), do: render_inventory(assigns)
   defp render_tab_content(%{active_tab: :currencies} = assigns), do: render_currencies(assigns)
+  defp render_tab_content(%{active_tab: :duels} = assigns), do: render_duels(assigns)
+
+  # Duels tab (read-only)
+  defp render_duels(assigns) do
+    ~H"""
+    <div class="card bg-base-100 shadow">
+      <div class="card-body space-y-4">
+        <h2 class="card-title">Duels</h2>
+        <.duel_record record={@duel_record} />
+        <.duel_history duels={@duels} />
+      </div>
+    </div>
+    """
+  end
 
   # Overview Tab
   defp render_overview(assigns) do
@@ -477,10 +495,15 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
 
   defp load_tab_data(socket, :currencies), do: socket
 
+  defp load_tab_data(socket, :duels) do
+    id = socket.assigns.character.id
+    assign(socket, duel_record: BezgelorDb.Duels.record_for(id), duels: BezgelorDb.Duels.recent(20, id))
+  end
+
   # Event handlers
   @impl true
   def handle_event("switch_tab", %{"tab" => tab}, socket)
-      when tab in ["overview", "inventory", "currencies"] do
+      when tab in ["overview", "inventory", "currencies", "duels"] do
     tab = String.to_existing_atom(tab)
 
     socket =

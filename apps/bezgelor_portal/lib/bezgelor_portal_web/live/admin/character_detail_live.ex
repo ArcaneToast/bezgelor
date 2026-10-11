@@ -11,8 +11,11 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
   - Delete/Restore
   - Item grant (offline characters, into their bags)
   - Currency grant
+  - Duels: record, recent duels, the "ignore duel requests" setting
   """
   use BezgelorPortalWeb, :live_view
+
+  import BezgelorPortalWeb.DuelComponents
 
   alias BezgelorDb.{Characters, Inventory, Authorization}
   alias BezgelorPortal.GameData
@@ -172,7 +175,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
       <!-- Tabs -->
       <div role="tablist" class="tabs tabs-boxed bg-base-100 p-1 w-fit">
         <button
-          :for={tab <- [:overview, :inventory, :currencies]}
+          :for={tab <- [:overview, :inventory, :currencies, :duels]}
           type="button"
           role="tab"
           class={"tab #{if @active_tab == tab, do: "tab-active"}"}
@@ -193,6 +196,8 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
               <.inventory_tab equipped_items={@equipped_items} inventory_items={@inventory_items} />
             <% :currencies -> %>
               <.currencies_tab currencies={@currencies} />
+            <% :duels -> %>
+              <.duels_tab character={@character} record={@duel_record} duels={@duels} />
           <% end %>
         </div>
       </div>
@@ -229,6 +234,30 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
   end
 
   # Tab components
+
+  attr :character, :map, required: true
+  attr :record, :map, required: true
+  attr :duels, :list, required: true
+
+  defp duels_tab(assigns) do
+    ignoring? = Bitwise.band(assigns.character.flags || 0, BezgelorWorld.Zone.DuelHooks.ignore_flag()) != 0
+    assigns = assign(assigns, :ignoring?, ignoring?)
+
+    ~H"""
+    <div class="space-y-4">
+      <.duel_record record={@record} />
+      <div class="flex items-center gap-3 text-sm">
+        <span>Ignores duel requests:</span>
+        <span id="ignore-duels" class="font-semibold">{if @ignoring?, do: "Yes", else: "No"}</span>
+        <button type="button" class="btn btn-xs btn-outline" phx-click="toggle_ignore_duels">
+          {if @ignoring?, do: "Accept duel requests", else: "Ignore duel requests"}
+        </button>
+      </div>
+      <h3 class="font-semibold">Recent duels</h3>
+      <.duel_history duels={@duels} link_base="/admin/characters" />
+    </div>
+    """
+  end
 
   attr :character, :map, required: true
 
@@ -793,6 +822,26 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
   end
 
   @impl true
+  def handle_event("toggle_ignore_duels", _, socket) do
+    character = socket.assigns.character
+    ignore? = Bitwise.band(character.flags || 0, BezgelorWorld.Zone.DuelHooks.ignore_flag()) == 0
+
+    case BezgelorWorld.Portal.set_ignore_duels(character.id, ignore?) do
+      {:ok, flags} ->
+        Authorization.log_action(socket.assigns.current_account, "character.ignore_duels", "character", character.id, %{
+          ignore: ignore?
+        })
+
+        {:noreply,
+         socket
+         |> assign(character: %{character | flags: flags})
+         |> put_flash(:info, if(ignore?, do: "Now ignoring duel requests", else: "Accepting duel requests"))}
+
+      {:error, _} ->
+        {:noreply, put_flash(socket, :error, "Could not change the setting")}
+    end
+  end
+
   def handle_event("delete_character", _, socket) do
     admin = socket.assigns.current_account
     character = socket.assigns.character
@@ -873,6 +922,11 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
     )
   end
 
+  defp load_tab_data(socket, :duels) do
+    id = socket.assigns.character.id
+    assign(socket, duel_record: BezgelorDb.Duels.record_for(id), duels: BezgelorDb.Duels.recent(20, id))
+  end
+
   defp load_tab_data(socket, :currencies) do
     character_id = socket.assigns.character.id
     currencies = Inventory.get_currencies(character_id)
@@ -882,6 +936,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
   defp tab_label(:overview), do: "Overview"
   defp tab_label(:inventory), do: "Inventory"
   defp tab_label(:currencies), do: "Currencies"
+  defp tab_label(:duels), do: "Duels"
 
   defp format_datetime(nil), do: "-"
   defp format_datetime(datetime), do: Calendar.strftime(datetime, "%Y-%m-%d %H:%M")
