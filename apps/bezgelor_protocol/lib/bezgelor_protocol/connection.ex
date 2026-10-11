@@ -249,6 +249,12 @@ defmodule BezgelorProtocol.Connection do
     {:noreply, state}
   end
 
+  # The unit this player's movement controls (a dead player's ghost), or nil
+  # for its own; set by the zone instance (NexusForever Player.SetControl).
+  def handle_info({:control_unit, guid}, state) do
+    {:noreply, put_in(state.session_data[:control_guid], guid)}
+  end
+
   def handle_info({:teleport_to_bind}, state) do
     Logger.warning("Teleport to bind point requested but not implemented")
     {:noreply, state}

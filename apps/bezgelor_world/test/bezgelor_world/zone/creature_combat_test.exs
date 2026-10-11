@@ -20,9 +20,22 @@ defmodule BezgelorWorld.Zone.CreatureCombatTest do
 
   setup do
     world_id = 940_000 + System.unique_integer([:positive])
-    {:ok, _} = InstanceSupervisor.start_instance(world_id, 1, %{id: world_id, name: "Test"})
+    {:ok, zone_pid} = InstanceSupervisor.start_instance(world_id, 1, %{id: world_id, name: "Test"})
     on_exit(fn -> InstanceSupervisor.stop_instance(world_id, 1) end)
+    allow_database(zone_pid)
     {:ok, zone: {world_id, 1}, world_id: world_id}
+  end
+
+  # The ghost's appearance reads the character's equipped items. With the
+  # database sandbox in manual mode (some other tests set it), let the zone use
+  # this test's connection; without a database the lookup fails either way.
+  defp allow_database(zone_pid) do
+    :ok = Ecto.Adapters.SQL.Sandbox.checkout(BezgelorDb.Repo)
+    Ecto.Adapters.SQL.Sandbox.allow(BezgelorDb.Repo, self(), zone_pid)
+  rescue
+    _ -> :ok
+  catch
+    _, _ -> :ok
   end
 
   # A Snowstalker at `position`, hostile to the player's faction (171 vs 166),
@@ -75,7 +88,8 @@ defmodule BezgelorWorld.Zone.CreatureCombatTest do
       max_health: 100
     }
 
-    :ok = Instance.enter(zone, player, %{id: 91, class: 1, level: 3, faction_id: 166}, conn)
+    character = %{id: 91, name: "Bait", race: 1, sex: 0, class: 1, level: 3, faction_id: 166}
+    :ok = Instance.enter(zone, player, character, conn)
   end
 
   # Wait for a packet, asserting along the way that every packet parses.
@@ -205,7 +219,7 @@ defmodule BezgelorWorld.Zone.CreatureCombatTest do
     CreatureViewers.remove(guid, conn)
   end
 
-  test "a player at 0 health dies", %{zone: zone, world_id: w} do
+  test "a player at 0 health dies, becomes a ghost and wakes up", %{zone: zone, world_id: w} do
     conn = connection()
     enter(zone, conn)
     await(:server_player_health_update)
@@ -218,8 +232,39 @@ defmodule BezgelorWorld.Zone.CreatureCombatTest do
     assert <<@player::little-32, _::binary>> = death
     assert player_health(zone) == 0
 
+    # A ghost appears, the player controls it and is offered resurrection.
+    sent = collect_until(:server_resurrection_show)
+    assert {:server_entity_create, <<ghost::little-32, _::binary>>} = List.keyfind(sent, :server_entity_create, 0)
+    assert {:server_movement_control, <<1::little-32, _::binary>> = control} = List.keyfind(sent, :server_movement_control, 0)
+    assert control == ClientOracle.encode(
+             BezgelorProtocol.Packets.World.ServerMovementControl,
+             %BezgelorProtocol.Packets.World.ServerMovementControl{ticket: 1, immediate: true, unit_id: ghost}
+           )
+
     # Dead players aren't attacked: the creature leaves combat.
     assert <<^guid::little-32, 0::little-32, _::binary>> = await(:server_entity_target_unit, 3_000)
+
+    # Dead players can't cast.
+    Instance.cast_spell(zone, @player, %{spell4_base_id: 38017, client_cast_id: 1})
+    refute_receive {:sent, :server_spell_start, _, _}, 300
+
+    # Wake Here: back with half health, alive, the ghost gone, control back.
+    Instance.resurrect(zone, @player, 0x01)
+    sent = collect_until(:server_movement_control)
+    assert Enum.any?(
+             sent,
+             &match?({:server_player_health_update, <<@player::little-32, 300::little-32, _::binary>>}, &1)
+           )
+
+    assert {:server_entity_death_state,
+            ClientOracle.encode(
+              BezgelorProtocol.Packets.World.ServerEntityDeathState,
+              %BezgelorProtocol.Packets.World.ServerEntityDeathState{unit_id: @player, dead: false, rez_health: 300}
+            )} in sent
+
+    assert {:server_entity_destroy, _} = List.keyfind(sent, :server_entity_destroy, 0)
+    assert {:server_movement_control, <<1::little-32, _::bits>>} = List.last(sent)
+    assert player_health(zone) == 300
     CreatureViewers.remove(guid, conn)
   end
 

@@ -112,12 +112,14 @@ defmodule BezgelorProtocol.Handler.EntityCommandHandler do
   # Relay player movement to other players in the same zone.
   defp broadcast_movement(packet, payload, state) do
     entity_guid = state.session_data[:entity_guid]
+    # A dead player moves its ghost.
+    moved_guid = state.session_data[:control_guid] || entity_guid
     # Zone.Instance is keyed by world id; session_data[:zone_id] is the WorldZone.
     world_id = state.session_data[:world_id]
     instance_id = state.session_data[:instance_id] || 1
 
     if entity_guid && world_id && packet.command_count in 1..31 do
-      movement_packet = build_server_entity_command(entity_guid, packet, payload)
+      movement_packet = build_server_entity_command(moved_guid, packet, payload)
 
       VisibilityBroadcaster.broadcast_player_movement(
         entity_guid,

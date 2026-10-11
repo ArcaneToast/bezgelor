@@ -78,6 +78,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   @entity_type_simple 10
   @entity_type_ai_turret 13
   @entity_type_player 20
+  @entity_type_ghost 23
   @entity_type_simple_collidable 32
 
   # Entity types whose model is {CreatureId(18), QuestChecklistIdx(8)}
@@ -290,6 +291,10 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
     write_player_entity_model(writer, packet)
   end
 
+  defp write_entity_model(writer, %{entity_type: @entity_type_ghost} = packet) do
+    write_ghost_entity_model(writer, packet)
+  end
+
   # Default to player model for unknown types (shouldn't happen)
   # Every other type has its own model layout; writing one with the wrong layout
   # desynchronizes the rest of the packet, so refuse instead of guessing.
@@ -339,6 +344,26 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
     # Unknown4C (8 bits)
     |> PacketWriter.write_bits(0, 8)
     # Title (14 bits)
+    |> PacketWriter.write_bits(packet.title, 14)
+  end
+
+  # Ghost entity model (NexusForever GhostEntityModel): a player model without
+  # pets, PvP flag and Unknown4C.
+  defp write_ghost_entity_model(writer, packet) do
+    writer
+    |> PacketWriter.write_bits(packet.character_id, 64)
+    |> PacketWriter.write_bits(packet.realm_id, 14)
+    |> PacketWriter.write_wide_string(packet.name)
+    |> PacketWriter.write_bits(packet.race, 5)
+    |> PacketWriter.write_bits(packet.class, 5)
+    |> PacketWriter.write_bits(packet.sex, 2)
+    |> PacketWriter.write_bits(packet.group_id, 64)
+    # GuildName, GuildType None, no GuildIds
+    |> PacketWriter.write_wide_string("")
+    |> PacketWriter.write_bits(0, 4)
+    |> PacketWriter.write_bits(0, 5)
+    |> PacketWriter.write_bits(length(packet.bones), 6)
+    |> write_bones(packet.bones)
     |> PacketWriter.write_bits(packet.title, 14)
   end
 
@@ -613,6 +638,38 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       # Rotation vector as the client sends it in SetRotation (yaw is the first
       # component, as in NexusForever); pass it through unchanged.
       rotation: spawn.rotation
+    }
+  end
+
+  @doc """
+  The ghost a dead player controls (NexusForever `GhostEntity.Initialise`): the
+  owner's name, race, class, sex, level, factions, appearance and position,
+  with 101 health, sheathed, and the default birth sequence. `player` is the
+  owner's ServerEntityCreate (from `from_character/2`).
+  """
+  @spec ghost(t(), non_neg_integer(), {float(), float(), float()}, {float(), float(), float()}) ::
+          t()
+  def ghost(%__MODULE__{} = player, ghost_guid, position, rotation) do
+    level =
+      Enum.find_value(player.stats, 1, fn
+        {@stat_level, _type, level} -> level
+        _ -> nil
+      end)
+
+    %{
+      player
+      | guid: ghost_guid,
+        entity_type: @entity_type_ghost,
+        create_flags: 0x01,
+        stats: [
+          {@stat_health, @stat_type_integer, 101},
+          {@stat_level, @stat_type_integer, level},
+          {@stat_sheathed, @stat_type_integer, 1}
+        ],
+        properties: [{@property_base_health, 101.0, 101.0}],
+        time: BezgelorCore.EntityClock.now(),
+        position: position,
+        rotation: rotation
     }
   end
 

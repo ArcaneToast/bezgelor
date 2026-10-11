@@ -48,13 +48,18 @@ defmodule BezgelorWorld.Zone.Instance do
     ServerEntityHealthUpdate,
     ServerEntityPropertiesUpdate,
     ServerEntityStatUpdateFloat,
+    ServerMovementControl,
     ServerPlayerHealthUpdate,
+    ServerResurrectionShow,
+    ServerResurrectionState,
     ServerUnitEnteredCombat
   }
 
-  alias BezgelorWorld.HarvestNodeManager
+  alias BezgelorWorld.{HarvestNodeManager, WorldManager}
   alias BezgelorWorld.Spell.{Caster, DefaultAttack, PlayerProperties, Unit, Vital}
   alias BezgelorWorld.Zone.Creatures
+
+  import Bitwise, only: [|||: 2]
 
   require Logger
 
@@ -78,6 +83,11 @@ defmodule BezgelorWorld.Zone.Instance do
   # every @idle_ticks ticks, the 1 s of the old shared tick.
   @creature_tick_ms 250
   @idle_ticks 4
+
+  # ResurrectionType
+  @rez_wake_here 0x01
+  @rez_spell_caster_location 0x04
+  @rez_wake_here_service_token 0x40
 
   # Per-player data the instance needs besides the entity.
   @type player_info :: %{
@@ -331,6 +341,15 @@ defmodule BezgelorWorld.Zone.Instance do
     GenServer.cast(via_tuple(zone_id, instance_id), {:broadcast, message})
   end
 
+  @doc """
+  A dead player accepted a resurrection option (ClientResurrectAccept's
+  ResurrectionType).
+  """
+  @spec resurrect({non_neg_integer(), instance_id()}, non_neg_integer(), non_neg_integer()) :: :ok
+  def resurrect({zone_id, instance_id}, guid, rez_type) do
+    GenServer.cast(via_tuple(zone_id, instance_id), {:resurrect, guid, rez_type})
+  end
+
   @doc "Spawn a creature from a CreatureTemplate (test templates, encounter adds)."
   @spec spawn_creature({non_neg_integer(), instance_id()}, non_neg_integer(), tuple()) ::
           {:ok, non_neg_integer()} | {:error, term()}
@@ -546,6 +565,10 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   @impl true
+  def handle_cast({:resurrect, guid, rez_type}, state),
+    do: {:noreply, resurrect_player(state, guid, rez_type)}
+
+  @impl true
   def handle_cast({:creature_enter_combat, guid, target_guid}, state) do
     {:noreply,
      %{
@@ -589,7 +612,14 @@ defmodule BezgelorWorld.Zone.Instance do
 
   @impl true
   def handle_cast({:player_moved, guid, position, rotation}, state) do
+    ghost = get_in(state.player_info, [guid, :ghost])
+
     case Map.get(state.entities, guid) do
+      # A dead player's movement moves its ghost; its body stays where it died.
+      %Entity{type: :player} when ghost != nil ->
+        {:noreply,
+         put_in(state.player_info[guid].ghost, %{ghost | position: position, rotation: rotation})}
+
       %Entity{type: :player} = entity ->
         updated = %{entity | position: position, rotation: rotation || entity.rotation}
 
@@ -646,7 +676,9 @@ defmodule BezgelorWorld.Zone.Instance do
       # Class resources (Kinetic Energy, ...), from 0 on each entry; the client
       # starts at 0 too.
       vitals: %{},
-      caster: Caster.new()
+      caster: Caster.new(),
+      # While dead: the ghost it controls (%{guid, position, rotation}).
+      ghost: nil
     }
 
     state = %{
@@ -932,6 +964,9 @@ defmodule BezgelorWorld.Zone.Instance do
             player_info: player_info
         }
 
+        if info.ghost,
+          do: send_packet_to_players(state, %ServerEntityDestroy{guid: info.ghost.guid}, guid)
+
         if reason != :reenter do
           {:ok, writer} =
             ServerEntityDestroy.write(
@@ -987,7 +1022,7 @@ defmodule BezgelorWorld.Zone.Instance do
   # Run a Caster function for a player (given its caster, and optionally its
   # spell unit and player info) and perform the resulting actions.
   defp update_caster(state, guid, fun) do
-    with %{caster: caster} = info <- Map.get(state.player_info, guid),
+    with %{caster: caster, ghost: nil} = info <- Map.get(state.player_info, guid),
          %Entity{} = entity <- Map.get(state.entities, guid) do
       {caster, actions} =
         case Function.info(fun, :arity) do
@@ -1051,7 +1086,9 @@ defmodule BezgelorWorld.Zone.Instance do
 
     for packet <- [
           %ServerEntityPropertiesUpdate{unit_id: entity.guid, properties: values},
-          %ServerPlayerHealthUpdate{unit_id: entity.guid, health: entity.health}
+          %ServerPlayerHealthUpdate{unit_id: entity.guid, health: entity.health},
+          # May resurrect others (NexusForever ResurrectionManager.SendInitialPackets).
+          %ServerResurrectionState{rez_type: @rez_spell_caster_location}
         ] do
       {:ok, writer} = packet.__struct__.write(packet, PacketWriter.new())
       Connection.send_packet(connection, packet.__struct__.opcode(), PacketWriter.to_binary(writer))
@@ -1150,12 +1187,104 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
-  # Dead: everyone sees it (ServerEntityDeathState); creatures drop it from
-  # their threat lists on their next tick.
+  # Dead (NexusForever Player.OnDeath): everyone sees it (ServerEntityDeathState);
+  # a ghost appears where it died and the player controls it
+  # (ServerMovementControl), and it is offered resurrection
+  # (ServerResurrectionShow: Wake Here, free, no timer, as NexusForever whose
+  # cost and timer are TODOs; the service-token option is shown but only usable
+  # while Wake Here is on its timer). Creatures drop it from their threat lists
+  # on their next tick.
   defp player_died(state, guid) do
     Logger.info("Player #{guid} died in zone #{state.zone_id}")
     send_packet_to_players(state, %ServerEntityDeathState{unit_id: guid, dead: true, rez_health: 0})
+
+    with %{character: character, connection: connection} <- state.player_info[guid],
+         %Entity{} = entity <- state.entities[guid] do
+      # Without a ghost (its create packet failed) the player can still wake up.
+      ghost_guid =
+        case ghost_create_packet(entity, character, WorldManager.generate_guid(:object)) do
+          {:ok, ghost_guid, create} ->
+            send_to_players(state, :server_entity_create, create, nil)
+            set_control(state, guid, connection, ghost_guid)
+            ghost_guid
+
+          :error ->
+            nil
+        end
+
+      ghost = %{guid: ghost_guid, position: entity.position, rotation: entity.rotation}
+      state = put_in(state.player_info[guid].ghost, ghost)
+
+      send_packet_to_player(state, guid, %ServerResurrectionShow{
+        ghost_id: ghost_guid || 0,
+        rez_cost: 0,
+        dead: true,
+        show_rez_flags: @rez_wake_here ||| @rez_wake_here_service_token
+      })
+
+      state
+    else
+      _ -> state
+    end
+  end
+
+  # NexusForever ResurrectionManager.Resurrect: Wake Here brings the player back
+  # where it died with half its health; the ghost goes and control returns.
+  defp resurrect_player(state, guid, @rez_wake_here) do
+    with %{ghost: %{guid: ghost_guid}, connection: connection} <- state.player_info[guid],
+         %Entity{health: 0} = entity <- state.entities[guid] do
+      health = max(div(entity.max_health || 2, 2), 1)
+      state = put_in(state.entities[guid], %{entity | health: health})
+      Logger.info("Player #{guid} woke up in zone #{state.zone_id}")
+
+      send_packet_to_player(state, guid, %ServerPlayerHealthUpdate{unit_id: guid, health: health})
+      send_packet_to_players(state, %ServerEntityHealthUpdate{unit_id: guid, health: health}, guid)
+
+      send_packet_to_players(state, %ServerEntityDeathState{
+        unit_id: guid,
+        dead: false,
+        rez_health: health
+      })
+
+      if ghost_guid do
+        send_packet_to_players(state, %ServerEntityDestroy{guid: ghost_guid})
+        set_control(state, guid, connection, guid)
+      end
+
+      put_in(state.player_info[guid].ghost, nil)
+    else
+      _ -> state
+    end
+  end
+
+  defp resurrect_player(state, guid, rez_type) do
+    Logger.debug("Player #{guid}: resurrection type #{rez_type} not supported")
     state
+  end
+
+  # The unit the player's movement controls (NexusForever Player.SetControl).
+  defp set_control(state, guid, connection, unit_guid) do
+    send_packet_to_player(state, guid, %ServerMovementControl{
+      ticket: 1,
+      immediate: true,
+      unit_id: unit_guid
+    })
+
+    send(connection, {:control_unit, if(unit_guid == guid, do: nil, else: unit_guid)})
+  end
+
+  defp ghost_create_packet(entity, character, ghost_guid) do
+    packet =
+      character
+      |> ServerEntityCreate.from_character(%{position: entity.position, rotation: entity.rotation})
+      |> ServerEntityCreate.ghost(ghost_guid, entity.position, entity.rotation)
+
+    {:ok, writer} = ServerEntityCreate.write(packet, PacketWriter.new())
+    {:ok, ghost_guid, PacketWriter.to_binary(writer)}
+  rescue
+    error ->
+      Logger.warning("Could not build ghost for #{entity.guid}: #{Exception.message(error)}")
+      :error
   end
 
   defp player_unit(entity, info),
