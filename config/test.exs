@@ -68,3 +68,12 @@ config :bezgelor_world, guild_registrar_required: false
 config :bezgelor_world, guild_bank_requires_banker: false
 
 config :logger, level: :warning
+
+# The event stream writes to memory in tests (the buffer has no sandbox connection);
+# database tests of the Postgres sink call it directly. No maintenance jobs, no stored
+# toggles or salt.
+config :bezgelor_events,
+  sink: Bezgelor.Events.Sink.Memory,
+  maintenance: false,
+  persist: false,
+  ip_salt: "test-salt"

@@ -71,6 +71,7 @@ defmodule BezgelorPortal.MixProject do
 
       # Umbrella dependencies (all servers must be listed to start them)
       {:bezgelor_db, in_umbrella: true},
+      {:bezgelor_events, in_umbrella: true},
       {:bezgelor_crypto, in_umbrella: true},
       {:bezgelor_auth, in_umbrella: true},
       {:bezgelor_realm, in_umbrella: true},

@@ -30,7 +30,8 @@ defmodule BezgelorRealm.MixProject do
   defp deps do
     [
       {:bezgelor_protocol, in_umbrella: true},
-      {:bezgelor_db, in_umbrella: true}
+      {:bezgelor_db, in_umbrella: true},
+      {:bezgelor_events, in_umbrella: true}
     ]
   end
 end
