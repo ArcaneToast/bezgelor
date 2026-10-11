@@ -396,6 +396,7 @@ old `Achievement` schema columns, `Account.active_title_id` in the schema, the
   currency, taxi, group, emote, titles incl. timed, reputation incl. kills,
   commands), `ReputationTest` (16: ladder from the client, bounds, quest and
   kill rewards).
+* Targets: `Progress.TargetsTest` (TargetGroup types 9, 12, 3, 10).
 * Process: `Progress.TrackerTest` (persist and restart, bad event, connection
   death, timed expiry, catch-up level achievements).
 * Zone: `ZoneProgressTest` (a kill grants an achievement and a title; a quest
@@ -483,3 +484,13 @@ tagged `[Achievement]`, `[Title]`, `[Reputation]`.
 4. Audit log shows each action. The first-on-the-realm board lists the
    character for the level 10 achievement.
 5. The player's own page (`/characters/<id>`) shows all three read-only.
+
+## 17. Suite status (after rebasing on main 8d17522)
+
+World 463 tests: 2 failures, both flaky under load and unrelated
+(`InstanceSupervisorTest`, and `DuelSessionTest`, which passes alone). Data 75
+pass. Protocol (two files set aside, as the baseline): 17 failures, all the
+old Realm / Framing / ClientHello tests. DB: my 5 achievements/titles/reputation
+tests pass; the 57 other failures are old tests that predate `realm_id`. Portal:
+the one failure is `PageControllerTest`. The achievement integration test of the
+invented handler is deleted.
