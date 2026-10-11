@@ -240,6 +240,7 @@ defmodule BezgelorPortalWeb.Layouts do
             %{href: "/admin/server", label: "Server Operations", permission: "server.view_logs"},
             %{href: "/admin/instances", label: "Zone Instances", permission: "server.view_logs"},
             %{href: "/admin/scripts", label: "Zone Scripts", permission: "server.view_logs"},
+            %{href: "/admin/events", label: "Public Events", permission: "server.view_logs"},
             %{href: "/admin/analytics", label: "Analytics", permission: "server.view_logs"}
           ]}
         />

@@ -119,6 +119,9 @@ defmodule BezgelorPortalWeb.Router do
       # Zone scripts (F3)
       live "/scripts", ScriptsLive, :index
 
+      # Public events and challenges
+      live "/events", EventsLive, :index
+
       # Loot: tables, drop simulator, recent drops, realm multipliers
       live "/loot", LootLive, :index
 

@@ -722,6 +722,95 @@ defmodule BezgelorWorld.Portal do
   end
 
   # ============================================================================
+  # Public events and challenges (BezgelorWorld.Zone.PublicEvents, PlayerChallenges)
+  # ============================================================================
+
+  @doc """
+  Every zone instance's public events: `[%{zone_id, instance_id, running,
+  defined, finished}]` (zones with nothing defined or running are left out).
+  """
+  @spec list_public_events() :: [map()]
+  def list_public_events do
+    for {zone_id, instance_id, pid} <- InstanceSupervisor.list_instances(),
+        %{running: running, defined: defined} = info <- [activity_call(pid, :public_events)],
+        running != [] or defined != [] or info.finished != [] do
+      Map.merge(info, %{zone_id: zone_id, instance_id: instance_id})
+    end
+    |> Enum.sort_by(&{&1.zone_id, &1.instance_id})
+  end
+
+  @doc "Start a public event in a zone instance (`by` :portal)."
+  @spec start_public_event(non_neg_integer(), non_neg_integer(), non_neg_integer()) :: :ok | {:error, term()}
+  def start_public_event(zone_id, instance_id, event_id),
+    do: zone_activity(zone_id, instance_id, {:start, event_id, :portal})
+
+  @doc "Stop a public event (`how`: :success, :failure, :reset)."
+  @spec stop_public_event(non_neg_integer(), non_neg_integer(), non_neg_integer(), atom()) :: :ok | {:error, term()}
+  def stop_public_event(zone_id, instance_id, event_id, how),
+    do: zone_activity(zone_id, instance_id, {:stop, event_id, how})
+
+  @doc "Advance an objective of a running event."
+  @spec advance_public_event(non_neg_integer(), non_neg_integer(), non_neg_integer(), non_neg_integer(), integer()) ::
+          :ok | {:error, term()}
+  def advance_public_event(zone_id, instance_id, event_id, objective_id, n \\ 1),
+    do: zone_activity(zone_id, instance_id, {:advance, event_id, objective_id, n})
+
+  @doc "Finished public events (newest first), optionally of one event."
+  defdelegate public_event_history(limit \\ 50, event_id \\ nil), to: BezgelorDb.PublicEvents, as: :recent_runs
+
+  @doc "Per-event totals of the history."
+  defdelegate public_event_stats(), to: BezgelorDb.PublicEvents, as: :event_stats
+
+  @doc "Per-challenge totals across characters."
+  defdelegate challenge_stats(limit \\ 100), to: BezgelorDb.Challenges, as: :stats
+
+  @doc "A character's public events, medals and challenges (the character pages)."
+  @spec character_activities(integer()) :: %{events: list(), medals: map(), challenges: list()}
+  def character_activities(character_id) do
+    %{
+      events: BezgelorDb.PublicEvents.for_character(character_id, 25),
+      medals: BezgelorDb.PublicEvents.medals(character_id),
+      challenges: BezgelorDb.Challenges.for_character(character_id)
+    }
+  end
+
+  @doc "Clear a character's cooldown on a challenge (stored record; online players also in their zone)."
+  @spec clear_challenge_cooldown(integer(), non_neg_integer()) :: :ok | {:error, term()}
+  def clear_challenge_cooldown(character_id, challenge_id) do
+    guid = BezgelorCore.EntityId.player(character_id)
+
+    online =
+      Enum.find_value(InstanceSupervisor.list_instances(), fn {_z, _i, pid} ->
+        if activity_call(pid, {:player_challenges, guid}), do: pid
+      end)
+
+    result =
+      if online,
+        do: activity_call(online, {:challenge, guid, :clear_cooldown, challenge_id, 1}),
+        else: BezgelorDb.Challenges.clear_cooldown(character_id, challenge_id)
+
+    case result do
+      :ok -> :ok
+      {:ok, _} -> :ok
+      nil -> {:error, :zone_unavailable}
+      error -> error
+    end
+  end
+
+  defp zone_activity(zone_id, instance_id, request) do
+    case zone_pid(zone_id, instance_id) do
+      nil -> {:error, :zone_not_running}
+      pid -> activity_call(pid, request) || {:error, :zone_unavailable}
+    end
+  end
+
+  defp activity_call(pid, request) do
+    GenServer.call(pid, {:activity, request}, @info_timeout)
+  catch
+    :exit, _ -> nil
+  end
+
+  # ============================================================================
   # Loot (BezgelorWorld.Loot, BezgelorWorld.Zone.Loot)
   # ============================================================================
 
