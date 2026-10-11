@@ -269,12 +269,29 @@ spell success, collecting items, communicator calls. Full notes and checklist:
 5. Optional, **Fiery Distraction (3886)**: torch near (4560, -731, -5670), burn
    huts near (4622–4796, -725, …). Report what the tracker shows per hut.
 
+## L. Mounts (new)
+
+Ported from NexusForever; full notes in `docs/research/2026-10-10-mounts.md`.
+
+1. `!mount unlock 2823`: a mount button appears above the action bar.
+2. Click it (or `!mount summon 2823`): a 1.5 s cast bar, then you're riding
+   the Equivar. WASD moves the mount, faster than running.
+3. The dismount button (or `!mount dismount`): the mount goes and you stand
+   where it was.
+4. Mounted, press key 1: you dismount and Relentless Strikes goes off.
+   Mounted, let a yeti hit you: you're knocked off.
+5. Mounted, `!tele coordinates 4150 -724 -5383`: you arrive on foot and can move.
+6. Relog: the mount button is still there. Optional: `!mount unlock 38544`
+   (Flux hoverboard).
+7. Report: no button, no cast, an invisible mount, the character moving
+   instead of the mount, "Unhandled network message".
+
 ## Not in this round
 
 - Loot tables: kills give credits and, half the time, a family junk item
   (designed; no real loot tables exist).
-- Being merged as they finish (they get their own sections): mounts and
-  other classes' cast methods and resources.
+- Being merged as they finish (they get their own sections): other
+  classes' cast methods and resources.
 - Timed quests (none in the starting zones).
 - Paths: holdouts, scans, vistas, datacubes and settler builds.
 - Recall, bank, mail. Kinetic Energy draining out of combat.
