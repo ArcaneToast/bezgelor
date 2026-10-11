@@ -178,6 +178,26 @@ defmodule BezgelorWorld.Zone.PathMissionsZoneTest do
     end
   end
 
+  describe "admin (online character)" do
+    test "state, complete and reset through the zone; reset resends the path log" do
+      {zone, _guid} = start(0, 9_101_030)
+      assert {:ok, %{active: 0, episode: 8}} = Instance.path_admin(zone, 9_101_030, :state)
+
+      assert {:ok, %{missions: %{33 => %{completed: true}}}} =
+               Instance.path_admin(zone, 9_101_030, {:complete_mission, 33})
+
+      assert %{completed: true} = await_mission(33)
+
+      assert {:ok, %{missions: %{33 => %{completed: false}}}} =
+               Instance.path_admin(zone, 9_101_030, {:reset_mission, 33})
+
+      _ = await_packet(:server_path_initialise)
+      _ = await_packet(:server_path_episode_progress)
+      refute MemoryStore.dump(9_101_030).missions[33].completed
+      assert {:error, :not_here} = Instance.path_admin(zone, 1, :state)
+    end
+  end
+
   describe "Explorer" do
     test "walking onto a vista's node completes it" do
       {zone, guid} = start(3, 9_101_010)
