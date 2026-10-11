@@ -7,12 +7,16 @@ defmodule BezgelorProtocol.Packets.World.ServerDialogStart do
   The client receives the NPC's entity GUID and looks up the creature's
   gossipSetId from its local game tables to display dialogue text.
 
-  ## Wire Format
+  ## Wire Format (NexusForever `ServerDialogStart`, bit-packed)
 
   ```
-  dialog_unit_id : uint32 - NPC entity GUID
-  unused         : bool   - always false
+  dialog_unit_id : uint32 - NPC unit id
+  unused         : 1 bit  - always false
   ```
+
+  NexusForever sends this for `ClientEntityInteract` with InteractionType
+  TalkTo (0x25). There is no quest-offer packet: the client builds the quest
+  giver/receiver dialog itself from Creature2 questIdGiven/questIdReceive.
 
   Opcode: 0x0357
   """
@@ -38,7 +42,7 @@ defmodule BezgelorProtocol.Packets.World.ServerDialogStart do
     writer =
       writer
       |> PacketWriter.write_uint32(packet.dialog_unit_id)
-      |> PacketWriter.write_byte(if(packet.unused, do: 1, else: 0))
+      |> PacketWriter.write_bits(if(packet.unused, do: 1, else: 0), 1)
 
     {:ok, writer}
   end

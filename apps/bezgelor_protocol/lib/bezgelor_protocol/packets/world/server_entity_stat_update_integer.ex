@@ -1,0 +1,31 @@
+defmodule BezgelorProtocol.Packets.World.ServerEntityStatUpdateInteger do
+  @moduledoc """
+  ServerEntityStatUpdateInteger: a unit's integer stat changed (NexusForever
+  `ServerEntityStatUpdateInteger`, same `StatValueUpdate` as the float version
+  with an integer value), e.g. Stat Level (10) on level up.
+
+  `unit_id` uint32, `stat` 5 bits, `value` uint32.
+  """
+  @behaviour BezgelorProtocol.Packet.Writable
+
+  alias BezgelorProtocol.PacketWriter
+
+  defstruct unit_id: 0, stat: 0, value: 0
+
+  @stat_level 10
+
+  @doc "Stat Level."
+  def stat_level, do: @stat_level
+
+  @impl true
+  def opcode, do: :server_entity_stat_update_integer
+
+  @impl true
+  def write(%__MODULE__{} = p, writer) do
+    {:ok,
+     writer
+     |> PacketWriter.write_uint32(p.unit_id)
+     |> PacketWriter.write_bits(p.stat, 5)
+     |> PacketWriter.write_uint32(p.value)}
+  end
+end
