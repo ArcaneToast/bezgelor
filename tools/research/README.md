@@ -1,0 +1,24 @@
+# Research data generators
+
+These scripts generate the instance and world boss data in
+`apps/bezgelor_data/priv/data/instances/` from the client's game tables. The
+research docs in `docs/raids/` and `docs/world-bosses/` explain the joins.
+
+1. `python3 extract.py` reads the client tables and the en-US text with
+   `tools/tbl_extractor`, and caches them in `.cache/tbl.pkl`.
+   - `WILDSTAR_DATA` points at the extracted client data (default
+     `$XDG_DATA_HOME/bezgelor/client-data`, containing `DB/` and `lang/`).
+   - `RESEARCH_CACHE` overrides the cache directory.
+2. `python3 gen_raid.py <raid-key> <out.json>` writes one raid's derived
+   JSON (genetic-archives, datascape, redmoon-terror, initialization-core-y83).
+   Then `python3 overlay.py <raid-key> <out.json>` merges in the reference and
+   guess facts, which are kept inline in `overlay.py` with their sources.
+   Generating and overlaying reproduces the committed files exactly (checked
+   for initialization-core-y83).
+3. `python3 gen_wb.py`, then `wb_ref.py` (reference facts) and `gen_wb_md.py`
+   (docs), produce the world boss data.
+
+Helpers:
+- `q.py` loads the tables and does lookups.
+- `sp.py` describes spells, effects and telegraphs.
+- `cond.py` holds the filters.
