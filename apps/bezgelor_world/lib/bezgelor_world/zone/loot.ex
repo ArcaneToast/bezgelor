@@ -200,7 +200,7 @@ defmodule BezgelorWorld.Zone.Loot do
 
     cond do
       settings != nil ->
-        cid = get_in(state.player_info, [guid, :character, :id])
+        cid = char_field(state, guid, :id)
         member_cids = if cid, do: Groups.members(cid), else: []
 
         members =
@@ -238,7 +238,7 @@ defmodule BezgelorWorld.Zone.Loot do
   end
 
   defp drop_for_party(state, party, profile, creature, config) do
-    classes = for g <- party.members, c = get_in(state.player_info, [g, :character, :class]), do: c
+    classes = for g <- party.members, c = char_field(state, g, :class), do: c
     drops = Roller.roll(profile, config: config, classes: classes)
     now = now()
 
@@ -488,7 +488,7 @@ defmodule BezgelorWorld.Zone.Loot do
   end
 
   defp need_allowed?(state, guid, %{drop: %{kind: :item, item_id: item_id}}) do
-    class = get_in(state.player_info, [guid, :character, :class])
+    class = char_field(state, guid, :class)
 
     case BezgelorData.Loot.gear_item(item_id) do
       nil -> true
@@ -499,7 +499,7 @@ defmodule BezgelorWorld.Zone.Loot do
   defp need_allowed?(_state, _guid, _entry), do: true
 
   defp refuse(state, guid, what, reason) do
-    cid = get_in(state.player_info, [guid, :character, :id])
+    cid = char_field(state, guid, :id)
     Logger.warning("[Loot] #{what} by #{guid} refused: #{inspect(reason)}", character_id: cid, zone_id: state.zone_id)
     :telemetry.execute([:bezgelor, :loot, :refused], %{count: 1}, %{what: what, reason: reason})
     state
@@ -625,7 +625,7 @@ defmodule BezgelorWorld.Zone.Loot do
 
           DropLog.record(%{
             character_id: cid,
-            character_name: character[:name],
+            character_name: Map.get(character, :name),
             item_id: nil,
             count: 0,
             quality: 0,
@@ -645,14 +645,14 @@ defmodule BezgelorWorld.Zone.Loot do
 
   defp log_item(state, character, entry, how) do
     Logger.info(
-      "[Loot] #{character[:name]} got #{describe(entry.drop)} (#{inspect(how)})",
+      "[Loot] #{Map.get(character, :name)} got #{describe(entry.drop)} (#{inspect(how)})",
       character_id: character.id,
       zone_id: state.zone_id
     )
 
     DropLog.record(%{
       character_id: character.id,
-      character_name: character[:name],
+      character_name: Map.get(character, :name),
       item_id: entry.drop.item_id,
       count: entry.drop.count,
       quality: entry.drop.quality,
@@ -849,6 +849,14 @@ defmodule BezgelorWorld.Zone.Loot do
   # ---------------------------------------------------------------------------
   # Helpers
   # ---------------------------------------------------------------------------
+
+  # A field of a player's character (a map in tests, a Character struct in play).
+  defp char_field(state, guid, key) do
+    case state.player_info[guid] do
+      %{character: character} when is_map(character) -> Map.get(character, key)
+      _ -> nil
+    end
+  end
 
   defp put_drop(state, entry), do: put_loot(state, %{loot(state) | drops: Map.put(loot(state).drops, entry.id, entry)})
   defp remove_drop(state, id), do: put_loot(state, %{loot(state) | drops: Map.delete(loot(state).drops, id)})
