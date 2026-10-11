@@ -37,7 +37,7 @@ defmodule BezgelorWorld.ChallengeTest do
     assert 8851 in Challenge.creature_groups(11_580)
     assert 8851 in Challenge.creature_groups(17_185)
     assert @gronyx_tg in Challenge.creature_groups(21_001)
-    assert Challenge.creature_groups(1) == []
+    assert Challenge.creature_groups(999_999) == []
   end
 
   test "entering an area unlocks its challenges once: Update then Result Unlock" do
