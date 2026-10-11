@@ -298,6 +298,79 @@ defmodule BezgelorWorld.Portal do
   end
 
   # ============================================================================
+  # Limited Action Sets: tiers, AMPs, sets, stance
+  # (BezgelorWorld.Ability, BezgelorWorld.Zone.SpecHooks; docs/research/2026-10-11-amps.md)
+  # ============================================================================
+
+  @doc """
+  A character's action sets, tiers, AMPs and stance, ready to render
+  (`BezgelorWorld.Ability.View.summary/2`), and whether the character is
+  playing. What an online character holds is saved as it changes, so the
+  stored state is current either way.
+  """
+  @spec ability_state(non_neg_integer()) :: {:ok, map(), boolean()} | {:error, :no_character}
+  def ability_state(character_id) do
+    case BezgelorDb.Characters.get_character(character_id) do
+      nil ->
+        {:error, :no_character}
+
+      character ->
+        character = %{id: character.id, class: character.class, level: character.level || 1}
+        state = BezgelorWorld.Ability.Persistence.load(character)
+        {:ok, BezgelorWorld.Ability.View.summary(state, character), online_session(character_id) != nil}
+    end
+  end
+
+  @doc """
+  Change a character's action sets (`BezgelorWorld.Zone.SpecHooks.admin/3`
+  has the actions: `{:reset, :amps | :tiers | :sets}`, `{:unlock_spec, n}`,
+  `{:lock_spec, n}`, `{:bonus, power, tier_points}`, `{:unlock_amp, id}`). An online player's client is told at once; an offline
+  character's stored state is edited. The LiveView writes the audit log.
+  """
+  @spec ability_command(non_neg_integer(), term()) :: :ok | {:error, term()}
+  def ability_command(character_id, action) do
+    result =
+      with {:session, %{zone_id: zone_id, entity_guid: guid} = session}
+           when is_integer(zone_id) and is_integer(guid) <- {:session, online_session(character_id)},
+           :ok <-
+             BezgelorWorld.Zone.Instance.spec_admin({zone_id, Map.get(session, :instance_id) || 1}, guid, action) do
+        :ok
+      else
+        _ -> offline_ability_command(character_id, action)
+      end
+
+    Logger.info("[Portal] Ability #{inspect(action)} for character #{character_id}: #{inspect(result)}")
+
+    :telemetry.execute([:bezgelor, :portal, :ability], %{count: 1}, %{
+      character_id: character_id,
+      action: elem(action, 0),
+      ok: result == :ok
+    })
+
+    result
+  end
+
+  defp offline_ability_command(character_id, action) do
+    case BezgelorDb.Characters.get_character(character_id) do
+      nil ->
+        {:error, :no_character}
+
+      character ->
+        character = %{id: character.id, class: character.class, level: character.level || 1}
+        state = BezgelorWorld.Ability.Persistence.load(character)
+        new = BezgelorWorld.Zone.SpecHooks.admin_change(state, action)
+        BezgelorWorld.Ability.Persistence.save(character_id, new)
+    end
+  end
+
+  defp online_session(character_id) do
+    case WorldManager.get_session_by_character(character_id) do
+      %{zone_id: zone_id, entity_guid: guid} = session when is_integer(zone_id) and is_integer(guid) -> session
+      _ -> nil
+    end
+  end
+
+  # ============================================================================
   # Duels (BezgelorWorld.Zone.Duels; history in BezgelorDb.Duels)
   # ============================================================================
 

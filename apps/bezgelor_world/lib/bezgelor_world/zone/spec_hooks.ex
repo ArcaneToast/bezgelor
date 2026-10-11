@@ -424,8 +424,8 @@ defmodule BezgelorWorld.Zone.SpecHooks do
   @doc """
   An administrator's change (the portal), applied to the online player and
   re-sent whole: `{:reset, :amps | :tiers | :sets}`, `{:unlock_spec, index}`,
-  `{:lock_spec, index}`, `{:bonus_power, n}`, `{:bonus_tier_points, n}`,
-  `{:unlock_amp, id}`.
+  `{:lock_spec, index}`, `{:bonus, power, tier_points}`, `{:bonus_power, n}`,
+  `{:bonus_tier_points, n}`, `{:unlock_amp, id}`.
   """
   @spec admin(map(), non_neg_integer(), term()) :: map()
   def admin(state, guid, action) do
@@ -457,6 +457,9 @@ defmodule BezgelorWorld.Zone.SpecHooks do
 
   def admin_change(spec, {:lock_spec, index}) when index in 1..3,
     do: %{spec | unlocked_specs: List.delete(spec.unlocked_specs, index), active: if(spec.active == index, do: 0, else: spec.active)}
+
+  def admin_change(spec, {:bonus, power, points}) when is_integer(power) and power >= 0 and is_integer(points) and points >= 0,
+    do: %{spec | bonus_power: power, bonus_tier_points: points}
 
   def admin_change(spec, {:bonus_power, n}) when is_integer(n) and n >= 0, do: %{spec | bonus_power: n}
   def admin_change(spec, {:bonus_tier_points, n}) when is_integer(n) and n >= 0, do: %{spec | bonus_tier_points: n}

@@ -22,6 +22,7 @@ permissions = [
   %{key: "characters.modify_level", category: "character_management", description: "Set level, add XP"},
   %{key: "characters.teleport", category: "character_management", description: "Move character to location"},
   %{key: "characters.modify_spells", category: "character_management", description: "Clear an online character's auras"},
+  %{key: "characters.modify_abilities", category: "character_management", description: "Reset a character's action sets, ability tiers and AMPs; grant action sets, AMP power and tier points"},
   %{key: "characters.rename", category: "character_management", description: "Force name change"},
   %{key: "characters.delete", category: "character_management", description: "Soft delete characters"},
   %{key: "characters.restore", category: "character_management", description: "Restore deleted characters"},

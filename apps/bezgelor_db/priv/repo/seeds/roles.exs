@@ -60,6 +60,7 @@ roles_config = [
       "characters.modify_currency",
       "characters.modify_level",
       "characters.modify_spells",
+      "characters.modify_abilities",
       "characters.teleport",
       "characters.rename",
       "characters.delete",

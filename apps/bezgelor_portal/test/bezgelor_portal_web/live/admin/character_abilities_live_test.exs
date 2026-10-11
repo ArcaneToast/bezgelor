@@ -1,0 +1,198 @@
+defmodule BezgelorPortalWeb.Admin.CharacterAbilitiesLiveTest do
+  @moduledoc """
+  The abilities tab of the character page: a character's action sets, tiers,
+  AMPs and stance, the resets and grants an admin can make (audit logged), an
+  online character told at once, and the player's own read-only view.
+  """
+  use BezgelorPortalWeb.AdminLiveCase, async: false
+
+  @moduletag permissions: ["characters.view", "characters.modify_abilities"]
+
+  alias BezgelorCore.Entity
+  alias BezgelorDb.{Accounts, ActionSets, Authorization, Characters}
+  alias BezgelorWorld.WorldManager
+  alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
+
+  @world_id 59_997
+  @guid 0x2000_7101
+  # Warrior: Relentless Strikes (9 tiers); Critical Hit I and II (AMPs 23, 24)
+  @relentless 18309
+
+  setup do
+    {:ok, account} = Accounts.create_account("abil#{System.unique_integer([:positive])}@test.local", "password")
+
+    realm =
+      List.first(BezgelorDb.Realms.list_realms()) ||
+        elem(BezgelorDb.Realms.create_realm(%{name: "AbilRealm", address: "127.0.0.1", port: 24000, type: :pve}), 1)
+
+    {:ok, character} =
+      Characters.create_character(account.id, %{
+        realm_id: realm.id,
+        name: "Tiers#{rem(System.unique_integer([:positive]), 100_000)}",
+        sex: 0,
+        race: 1,
+        class: 1,
+        level: 15,
+        faction_id: 167,
+        world_id: 426,
+        world_zone_id: 1
+      })
+
+    state = %{
+      ActionSets.new_state()
+      | innate: 1,
+        sets: %{
+          0 => %{ActionSets.empty_set() | slots: %{0 => @relentless}, tiers: %{@relentless => 3}, amps: [23, 24]}
+        }
+    }
+
+    :ok = ActionSets.save(character.id, state)
+    {:ok, character: character, account: account}
+  end
+
+  test "shows the sets with names, tiers, AMPs and the points left", %{conn: conn, character: character} do
+    {:ok, view, _} = live(conn, ~p"/admin/characters/#{character.id}")
+    html = view |> element("button[phx-value-tab='abilities']") |> render_click()
+
+    assert html =~ "Relentless Strikes"
+    assert html =~ "3 / 9"
+    assert html =~ "Critical Hit"
+    assert html =~ "Offline"
+    # level 15: 6 tier points, 2 spent; 12 AMP power, 2 spent
+    assert view |> element("#tier-points") |> render() =~ "4 / 6"
+    assert view |> element("#amp-power") |> render() =~ "10 / 12"
+    assert view |> element("#stance") |> render() =~ "2 of 2"
+    assert html =~ "Action set 4"
+  end
+
+  test "Reset AMPs and Reset tiers edit the stored state of an offline character and are audit logged",
+       %{conn: conn, character: character, admin: admin} do
+    {:ok, view, _} = live(conn, ~p"/admin/characters/#{character.id}")
+    view |> element("button[phx-value-tab='abilities']") |> render_click()
+
+    html = view |> element("button", "Reset AMPs") |> render_click()
+    assert html =~ "Reset amps"
+    state = ActionSets.load(character.id)
+    assert state.sets[0].amps == []
+    assert state.sets[0].tiers == %{@relentless => 3}
+
+    html = view |> element("button", "Reset tiers") |> render_click()
+    assert html =~ "Reset tiers"
+    assert ActionSets.load(character.id).sets[0].tiers == %{}
+
+    actions = Enum.map(Authorization.get_account_audit_history(admin), & &1.action)
+    assert "character.ability_reset" in actions
+  end
+
+  test "action sets can be unlocked, locked and given bonus power and points", %{conn: conn, character: character} do
+    {:ok, view, _} = live(conn, ~p"/admin/characters/#{character.id}")
+    view |> element("button[phx-value-tab='abilities']") |> render_click()
+
+    view |> element("#set-2 button", "Unlock") |> render_click()
+    assert 2 in ActionSets.load(character.id).unlocked_specs
+
+    view |> element("#set-2 button", "Lock") |> render_click()
+    refute 2 in ActionSets.load(character.id).unlocked_specs
+
+    html = view |> form("#bonus-form", %{"power" => "3", "points" => "2"}) |> render_submit()
+    assert html =~ "Bonus AMP power 3"
+    state = ActionSets.load(character.id)
+    assert {state.bonus_power, state.bonus_tier_points} == {3, 2}
+    assert view |> element("#amp-power") |> render() =~ "/ 15"
+
+    html = view |> form("#unlock-amp-form", %{"amp_id" => "20"}) |> render_submit()
+    assert html =~ "AMP 20 unlocked"
+    assert ActionSets.load(character.id).unlocked_amps == [20]
+
+    html = view |> form("#unlock-amp-form", %{"amp_id" => "999999"}) |> render_submit()
+    assert html =~ "No such AMP"
+  end
+
+  @tag permissions: ["characters.view"]
+  test "without the permission the tab is read only", %{conn: conn, character: character} do
+    {:ok, view, _} = live(conn, ~p"/admin/characters/#{character.id}")
+    html = view |> element("button[phx-value-tab='abilities']") |> render_click()
+    assert html =~ "Read only"
+    refute html =~ "Reset AMPs"
+    refute has_element?(view, "#ability-actions")
+  end
+
+  test "an online character is changed through its zone and told at once",
+       %{conn: conn, character: character} do
+    {:ok, _pid} = InstanceSupervisor.start_instance(@world_id, 1, %{id: @world_id, name: "Ability Test Zone"})
+    on_exit(fn -> InstanceSupervisor.stop_instance(@world_id, 1) end)
+
+    entity = %Entity{
+      guid: @guid,
+      type: :player,
+      name: character.name,
+      level: 15,
+      position: {0.0, 0.0, 0.0},
+      rotation: {0.0, 0.0, 0.0},
+      health: 100,
+      max_health: 100
+    }
+
+    # The fake connection reports the packets the zone sends the client.
+    test = self()
+
+    conn_pid =
+      spawn_link(fn ->
+        loop = fn loop ->
+          receive do
+            {:"$gen_cast", {:send_packet, opcode, _data}} -> send(test, {:sent, opcode})
+            _ -> :ok
+          end
+
+          loop.(loop)
+        end
+
+        loop.(loop)
+      end)
+
+    :ok =
+      Instance.enter(
+        {@world_id, 1},
+        entity,
+        %{id: character.id, name: character.name, race: 1, sex: 0, class: 1, level: 15, faction_id: 167},
+        conn_pid
+      )
+
+    :ok = WorldManager.register_session(character.account_id, character.id, character.name, self())
+    :ok = WorldManager.set_entity_guid(character.account_id, @guid)
+    :ok = WorldManager.update_session_zone(character.account_id, @world_id, 1)
+    on_exit(fn -> WorldManager.unregister_session(character.account_id) end)
+
+    {:ok, view, _} = live(conn, ~p"/admin/characters/#{character.id}")
+    html = view |> element("button[phx-value-tab='abilities']") |> render_click()
+    assert html =~ "Online"
+
+    view |> element("button", "Reset AMPs") |> render_click()
+    assert ActionSets.load(character.id).sets[0].amps == []
+    assert_receive {:sent, :server_amp_list}, 2_000
+    assert_receive {:sent, :server_ability_points}, 2_000
+  end
+
+  test "a player sees their own character's sets read-only", %{conn: conn, admin: admin} do
+    {:ok, mine} =
+      Characters.create_character(admin.id, %{
+        realm_id: List.first(BezgelorDb.Realms.list_realms()).id,
+        name: "Mine#{rem(System.unique_integer([:positive]), 100_000)}",
+        sex: 0,
+        race: 1,
+        class: 1,
+        level: 15,
+        faction_id: 167,
+        world_id: 426,
+        world_zone_id: 1
+      })
+
+    :ok = ActionSets.save(mine.id, %{ActionSets.new_state() | sets: %{0 => %{ActionSets.empty_set() | amps: [23]}}})
+
+    {:ok, view, _} = live(conn, ~p"/characters/#{mine.id}")
+    html = view |> element("button", "Abilities") |> render_click()
+    assert html =~ "Critical Hit"
+    refute html =~ "Reset AMPs"
+    refute html =~ "reach the client now"
+  end
+end
