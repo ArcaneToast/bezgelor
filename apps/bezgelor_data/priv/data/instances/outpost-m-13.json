@@ -1,0 +1,1116 @@
+{
+ "schema": "bezgelor.instance.v2",
+ "generated_by": "tools/research/expedition_definitions.py (docs/research/2026-10-11-matching.md) from docs/raids/expeditions-and-shiphands.md, PublicEventObjective rows of event 108, WorldLocation2, Creature2 and TargetGroup",
+ "slug": "outpost-m-13",
+ "name": "Outpost M-13",
+ "kind": "expedition",
+ "world_id": 1319,
+ "world_asset": "Map/ShiphandAsteroidMining",
+ "zone_ids": [
+  1540,
+  1541,
+  1183,
+  1184,
+  1185,
+  1186
+ ],
+ "public_event_ids": [
+  108
+ ],
+ "matching_game_map_ids": [
+  73,
+  80,
+  116
+ ],
+ "level": {
+  "normal_creature_level": 14,
+  "portal_level_range": [
+   12,
+   50
+  ],
+  "source": "guess",
+  "basis": "MatchingGameType 59 'Expeditions - 12+' (derived); the creatures' level is a guess one above the entry level"
+ },
+ "group_size": {
+  "max": 5,
+  "source": "derived",
+  "basis": "MatchingGameType 59 teamSize 5"
+ },
+ "lockout": {
+  "period": "none",
+  "source": "reference",
+  "basis": "Expeditions had no lockout."
+ },
+ "spawn_source": "instance",
+ "coordinate_note": "position = [x, y, z] with y up; yaw in degrees about +y",
+ "labels": {
+  "derived": "from client tables or the NF world database (table and row cited in basis)",
+  "reference": "from a public guide or video (URL in basis)",
+  "guess": "extrapolated (reasoning in basis)"
+ },
+ "entrances": [
+  {
+   "kind": "start",
+   "label": "expedition start (players appear here, aboard the Steady Traveler)",
+   "world_id": 1319,
+   "world_location_id": 16970,
+   "position": [
+    9782.39,
+    -932.67,
+    5269.56
+   ],
+   "yaw": 0.0,
+   "source": "derived",
+   "basis": "NF world DB Instance/Expedition/Outpost M13.sql: map_entrance (mapId 1319, team 0, WorldLocation2 16970)"
+  },
+  {
+   "kind": "outpost",
+   "label": "arrival on Outpost M-13 (the Steady Traveler's airlock leads here)",
+   "world_id": 1319,
+   "world_location_id": 33042,
+   "position": [
+    -240.64,
+    -497.86,
+    17.35
+   ],
+   "yaw": 0.0,
+   "source": "guess",
+   "basis": "WorldLocation2 33042 is where objective 1440 sends the players first (derived); using it as the airlock's far side is a guess"
+  }
+ ],
+ "objectives": [],
+ "spawns": [
+  {
+   "id": "p0-1",
+   "creature_id": 41201,
+   "name": "Captain Milo",
+   "position": [
+    9791.18,
+    -932.67,
+    5264.28
+   ],
+   "yaw": -59.0,
+   "phase": 0,
+   "source": "derived",
+   "basis": "Objective 1441 at WorldLocation2 22152 (derived); TargetGroup 5308 = Creature2 41201 (derived); standing on the anchor is a guess"
+  },
+  {
+   "id": "p0-2",
+   "creature_id": 29428,
+   "name": "Steady Traveler Mate",
+   "position": [
+    9787.18,
+    -932.67,
+    5267.28
+   ],
+   "yaw": -64.6,
+   "phase": 0,
+   "source": "guess",
+   "basis": "Crew of the Steady Traveler (Creature2 29428) on the bridge: flavor, a guess"
+  },
+  {
+   "id": "p0-3",
+   "creature_id": 29432,
+   "name": "Steady Traveler Bosun",
+   "position": [
+    9795.18,
+    -932.67,
+    5267.28
+   ],
+   "yaw": -79.9,
+   "phase": 0,
+   "source": "guess",
+   "basis": "Crew of the Steady Traveler (Creature2 29432) on the bridge: flavor, a guess"
+  },
+  {
+   "id": "p0-4",
+   "creature_id": 29447,
+   "name": "Steady Traveler Engineer",
+   "position": [
+    9788.18,
+    -932.67,
+    5260.28
+   ],
+   "yaw": -32.0,
+   "phase": 0,
+   "source": "guess",
+   "basis": "Crew of the Steady Traveler (Creature2 29447) on the bridge: flavor, a guess"
+  },
+  {
+   "id": "p1-1",
+   "creature_id": 23453,
+   "name": "Novaburn Corsair",
+   "position": [
+    9789.11,
+    -939.79,
+    5106.71
+   ],
+   "yaw": -90.0,
+   "phase": 1,
+   "source": "guess",
+   "basis": "Objective 253 (12) at WorldLocation2 23113 (derived); the creatures are the only Novaburn Creature2 rows (23453 Corsair, 23454 Plunderer); a ring of 12 around the anchor is a guess"
+  },
+  {
+   "id": "p1-2",
+   "creature_id": 23454,
+   "name": "Novaburn Plunderer",
+   "position": [
+    9788.18,
+    -939.79,
+    5110.21
+   ],
+   "yaw": -120.0,
+   "phase": 1,
+   "source": "guess",
+   "basis": "Objective 253 (12) at WorldLocation2 23113 (derived); the creatures are the only Novaburn Creature2 rows (23453 Corsair, 23454 Plunderer); a ring of 12 around the anchor is a guess"
+  },
+  {
+   "id": "p1-3",
+   "creature_id": 23453,
+   "name": "Novaburn Corsair",
+   "position": [
+    9785.61,
+    -939.79,
+    5112.78
+   ],
+   "yaw": -150.0,
+   "phase": 1,
+   "source": "guess",
+   "basis": "Objective 253 (12) at WorldLocation2 23113 (derived); the creatures are the only Novaburn Creature2 rows (23453 Corsair, 23454 Plunderer); a ring of 12 around the anchor is a guess"
+  },
+  {
+   "id": "p1-4",
+   "creature_id": 23454,
+   "name": "Novaburn Plunderer",
+   "position": [
+    9782.11,
+    -939.79,
+    5113.71
+   ],
+   "yaw": 180.0,
+   "phase": 1,
+   "source": "guess",
+   "basis": "Objective 253 (12) at WorldLocation2 23113 (derived); the creatures are the only Novaburn Creature2 rows (23453 Corsair, 23454 Plunderer); a ring of 12 around the anchor is a guess"
+  },
+  {
+   "id": "p1-5",
+   "creature_id": 23453,
+   "name": "Novaburn Corsair",
+   "position": [
+    9778.61,
+    -939.79,
+    5112.78
+   ],
+   "yaw": 150.0,
+   "phase": 1,
+   "source": "guess",
+   "basis": "Objective 253 (12) at WorldLocation2 23113 (derived); the creatures are the only Novaburn Creature2 rows (23453 Corsair, 23454 Plunderer); a ring of 12 around the anchor is a guess"
+  },
+  {
+   "id": "p1-6",
+   "creature_id": 23454,
+   "name": "Novaburn Plunderer",
+   "position": [
+    9776.05,
+    -939.79,
+    5110.21
+   ],
+   "yaw": 120.0,
+   "phase": 1,
+   "source": "guess",
+   "basis": "Objective 253 (12) at WorldLocation2 23113 (derived); the creatures are the only Novaburn Creature2 rows (23453 Corsair, 23454 Plunderer); a ring of 12 around the anchor is a guess"
+  },
+  {
+   "id": "p1-7",
+   "creature_id": 23453,
+   "name": "Novaburn Corsair",
+   "position": [
+    9775.11,
+    -939.79,
+    5106.71
+   ],
+   "yaw": 90.0,
+   "phase": 1,
+   "source": "guess",
+   "basis": "Objective 253 (12) at WorldLocation2 23113 (derived); the creatures are the only Novaburn Creature2 rows (23453 Corsair, 23454 Plunderer); a ring of 12 around the anchor is a guess"
+  },
+  {
+   "id": "p1-8",
+   "creature_id": 23454,
+   "name": "Novaburn Plunderer",
+   "position": [
+    9776.05,
+    -939.79,
+    5103.21
+   ],
+   "yaw": 60.0,
+   "phase": 1,
+   "source": "guess",
+   "basis": "Objective 253 (12) at WorldLocation2 23113 (derived); the creatures are the only Novaburn Creature2 rows (23453 Corsair, 23454 Plunderer); a ring of 12 around the anchor is a guess"
+  },
+  {
+   "id": "p1-9",
+   "creature_id": 23453,
+   "name": "Novaburn Corsair",
+   "position": [
+    9778.61,
+    -939.79,
+    5100.65
+   ],
+   "yaw": 30.0,
+   "phase": 1,
+   "source": "guess",
+   "basis": "Objective 253 (12) at WorldLocation2 23113 (derived); the creatures are the only Novaburn Creature2 rows (23453 Corsair, 23454 Plunderer); a ring of 12 around the anchor is a guess"
+  },
+  {
+   "id": "p1-10",
+   "creature_id": 23454,
+   "name": "Novaburn Plunderer",
+   "position": [
+    9782.11,
+    -939.79,
+    5099.71
+   ],
+   "yaw": 0.0,
+   "phase": 1,
+   "source": "guess",
+   "basis": "Objective 253 (12) at WorldLocation2 23113 (derived); the creatures are the only Novaburn Creature2 rows (23453 Corsair, 23454 Plunderer); a ring of 12 around the anchor is a guess"
+  },
+  {
+   "id": "p1-11",
+   "creature_id": 23453,
+   "name": "Novaburn Corsair",
+   "position": [
+    9785.61,
+    -939.79,
+    5100.65
+   ],
+   "yaw": -30.0,
+   "phase": 1,
+   "source": "guess",
+   "basis": "Objective 253 (12) at WorldLocation2 23113 (derived); the creatures are the only Novaburn Creature2 rows (23453 Corsair, 23454 Plunderer); a ring of 12 around the anchor is a guess"
+  },
+  {
+   "id": "p1-12",
+   "creature_id": 23454,
+   "name": "Novaburn Plunderer",
+   "position": [
+    9788.18,
+    -939.79,
+    5103.21
+   ],
+   "yaw": -60.0,
+   "phase": 1,
+   "source": "guess",
+   "basis": "Objective 253 (12) at WorldLocation2 23113 (derived); the creatures are the only Novaburn Creature2 rows (23453 Corsair, 23454 Plunderer); a ring of 12 around the anchor is a guess"
+  },
+  {
+   "id": "p1-13",
+   "creature_id": 23455,
+   "name": "\"Ransacker\" Rorgh",
+   "position": [
+    9782.11,
+    -939.79,
+    5092.71
+   ],
+   "yaw": 0.0,
+   "phase": 1,
+   "source": "guess",
+   "basis": "Objective 254 (derived, boss: Creature2 difficulty 5); behind his marauders at the anchor of 253 (guess)",
+   "role": "boss",
+   "encounter": "rorgh"
+  },
+  {
+   "id": "p2-1",
+   "creature_id": 29468,
+   "name": "Foreman Krause",
+   "position": [
+    -240.64,
+    -497.86,
+    17.35
+   ],
+   "yaw": 0.0,
+   "phase": 2,
+   "source": "derived",
+   "basis": "Objective 1440 at WorldLocation2 33042 (derived); TargetGroup 5295 = Creature2 29468 (derived)"
+  },
+  {
+   "id": "p2-2",
+   "creature_id": 29512,
+   "name": "Dead Miner",
+   "position": [
+    -207.2,
+    -495.6,
+    99.48
+   ],
+   "yaw": 0.0,
+   "phase": 2,
+   "source": "guess",
+   "basis": "Objective 656 (10) in WorldLocation2 33132 (radius 100, derived); TargetGroup 10832/10833/10834 = Creature2 29512..29587 (derived); a ring of ten around the area centre is a guess"
+  },
+  {
+   "id": "p2-3",
+   "creature_id": 29578,
+   "name": "Dead Miner",
+   "position": [
+    -223.23,
+    -495.6,
+    122.21
+   ],
+   "yaw": 36.0,
+   "phase": 2,
+   "source": "guess",
+   "basis": "Objective 656 (10) in WorldLocation2 33132 (radius 100, derived); TargetGroup 10832/10833/10834 = Creature2 29512..29587 (derived); a ring of ten around the area centre is a guess"
+  },
+  {
+   "id": "p2-4",
+   "creature_id": 29579,
+   "name": "Dead Miner",
+   "position": [
+    -249.55,
+    -495.6,
+    131.18
+   ],
+   "yaw": 72.0,
+   "phase": 2,
+   "source": "guess",
+   "basis": "Objective 656 (10) in WorldLocation2 33132 (radius 100, derived); TargetGroup 10832/10833/10834 = Creature2 29512..29587 (derived); a ring of ten around the area centre is a guess"
+  },
+  {
+   "id": "p2-5",
+   "creature_id": 29581,
+   "name": "Dead Miner",
+   "position": [
+    -276.12,
+    -495.6,
+    122.96
+   ],
+   "yaw": 108.0,
+   "phase": 2,
+   "source": "guess",
+   "basis": "Objective 656 (10) in WorldLocation2 33132 (radius 100, derived); TargetGroup 10832/10833/10834 = Creature2 29512..29587 (derived); a ring of ten around the area centre is a guess"
+  },
+  {
+   "id": "p2-6",
+   "creature_id": 29582,
+   "name": "Dead Miner",
+   "position": [
+    -292.79,
+    -495.6,
+    100.69
+   ],
+   "yaw": 144.0,
+   "phase": 2,
+   "source": "guess",
+   "basis": "Objective 656 (10) in WorldLocation2 33132 (radius 100, derived); TargetGroup 10832/10833/10834 = Creature2 29512..29587 (derived); a ring of ten around the area centre is a guess"
+  },
+  {
+   "id": "p2-7",
+   "creature_id": 29583,
+   "name": "Dead Miner",
+   "position": [
+    -293.18,
+    -495.6,
+    72.88
+   ],
+   "yaw": 180.0,
+   "phase": 2,
+   "source": "guess",
+   "basis": "Objective 656 (10) in WorldLocation2 33132 (radius 100, derived); TargetGroup 10832/10833/10834 = Creature2 29512..29587 (derived); a ring of ten around the area centre is a guess"
+  },
+  {
+   "id": "p2-8",
+   "creature_id": 29585,
+   "name": "Dead Miner",
+   "position": [
+    -277.15,
+    -495.6,
+    50.15
+   ],
+   "yaw": 216.0,
+   "phase": 2,
+   "source": "guess",
+   "basis": "Objective 656 (10) in WorldLocation2 33132 (radius 100, derived); TargetGroup 10832/10833/10834 = Creature2 29512..29587 (derived); a ring of ten around the area centre is a guess"
+  },
+  {
+   "id": "p2-9",
+   "creature_id": 29586,
+   "name": "Dead Miner",
+   "position": [
+    -250.83,
+    -495.6,
+    41.18
+   ],
+   "yaw": 252.0,
+   "phase": 2,
+   "source": "guess",
+   "basis": "Objective 656 (10) in WorldLocation2 33132 (radius 100, derived); TargetGroup 10832/10833/10834 = Creature2 29512..29587 (derived); a ring of ten around the area centre is a guess"
+  },
+  {
+   "id": "p2-10",
+   "creature_id": 29587,
+   "name": "Dead Miner",
+   "position": [
+    -224.26,
+    -495.6,
+    49.4
+   ],
+   "yaw": 288.0,
+   "phase": 2,
+   "source": "guess",
+   "basis": "Objective 656 (10) in WorldLocation2 33132 (radius 100, derived); TargetGroup 10832/10833/10834 = Creature2 29512..29587 (derived); a ring of ten around the area centre is a guess"
+  },
+  {
+   "id": "p2-11",
+   "creature_id": 29512,
+   "name": "Dead Miner",
+   "position": [
+    -207.59,
+    -495.6,
+    71.67
+   ],
+   "yaw": 324.0,
+   "phase": 2,
+   "source": "guess",
+   "basis": "Objective 656 (10) in WorldLocation2 33132 (radius 100, derived); TargetGroup 10832/10833/10834 = Creature2 29512..29587 (derived); a ring of ten around the area centre is a guess"
+  },
+  {
+   "id": "p3-1",
+   "creature_id": 23453,
+   "name": "Novaburn Corsair",
+   "position": [
+    -345.38,
+    -510.58,
+    187.76
+   ],
+   "yaw": -90.0,
+   "phase": 3,
+   "source": "guess",
+   "basis": "Objective 4697 at WorldLocation2 49536 (derived); eight around the anchor is a guess"
+  },
+  {
+   "id": "p3-2",
+   "creature_id": 23453,
+   "name": "Novaburn Corsair",
+   "position": [
+    -347.13,
+    -510.58,
+    192.0
+   ],
+   "yaw": -135.0,
+   "phase": 3,
+   "source": "guess",
+   "basis": "Objective 4697 at WorldLocation2 49536 (derived); eight around the anchor is a guess"
+  },
+  {
+   "id": "p3-3",
+   "creature_id": 23453,
+   "name": "Novaburn Corsair",
+   "position": [
+    -351.38,
+    -510.58,
+    193.76
+   ],
+   "yaw": 180.0,
+   "phase": 3,
+   "source": "guess",
+   "basis": "Objective 4697 at WorldLocation2 49536 (derived); eight around the anchor is a guess"
+  },
+  {
+   "id": "p3-4",
+   "creature_id": 23453,
+   "name": "Novaburn Corsair",
+   "position": [
+    -355.62,
+    -510.58,
+    192.0
+   ],
+   "yaw": 135.0,
+   "phase": 3,
+   "source": "guess",
+   "basis": "Objective 4697 at WorldLocation2 49536 (derived); eight around the anchor is a guess"
+  },
+  {
+   "id": "p3-5",
+   "creature_id": 23453,
+   "name": "Novaburn Corsair",
+   "position": [
+    -357.38,
+    -510.58,
+    187.76
+   ],
+   "yaw": 90.0,
+   "phase": 3,
+   "source": "guess",
+   "basis": "Objective 4697 at WorldLocation2 49536 (derived); eight around the anchor is a guess"
+  },
+  {
+   "id": "p3-6",
+   "creature_id": 23453,
+   "name": "Novaburn Corsair",
+   "position": [
+    -355.62,
+    -510.58,
+    183.52
+   ],
+   "yaw": 45.0,
+   "phase": 3,
+   "source": "guess",
+   "basis": "Objective 4697 at WorldLocation2 49536 (derived); eight around the anchor is a guess"
+  },
+  {
+   "id": "p3-7",
+   "creature_id": 23453,
+   "name": "Novaburn Corsair",
+   "position": [
+    -351.38,
+    -510.58,
+    181.76
+   ],
+   "yaw": 0.0,
+   "phase": 3,
+   "source": "guess",
+   "basis": "Objective 4697 at WorldLocation2 49536 (derived); eight around the anchor is a guess"
+  },
+  {
+   "id": "p3-8",
+   "creature_id": 23453,
+   "name": "Novaburn Corsair",
+   "position": [
+    -347.13,
+    -510.58,
+    183.52
+   ],
+   "yaw": -45.0,
+   "phase": 3,
+   "source": "guess",
+   "basis": "Objective 4697 at WorldLocation2 49536 (derived); eight around the anchor is a guess"
+  },
+  {
+   "id": "p3-9",
+   "creature_id": 23454,
+   "name": "Novaburn Leader (Plunderer)",
+   "position": [
+    -367.02,
+    -512.65,
+    205.53
+   ],
+   "yaw": 141.2,
+   "phase": 3,
+   "source": "guess",
+   "basis": "Objective 4700 at WorldLocation2 49537 (derived); there is no leader creature, a Plunderer stands in (guess)",
+   "role": "elite",
+   "encounter": "novaburn_leader"
+  },
+  {
+   "id": "p4-1",
+   "creature_id": 23500,
+   "name": "Infected Miner",
+   "position": [
+    -363.58,
+    -534.6,
+    325.41
+   ],
+   "yaw": -136.4,
+   "phase": 4,
+   "source": "guess",
+   "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)"
+  },
+  {
+   "id": "p4-2",
+   "creature_id": 23500,
+   "name": "Infected Miner",
+   "position": [
+    -369.08,
+    -534.81,
+    329.09
+   ],
+   "yaw": 164.9,
+   "phase": 4,
+   "source": "guess",
+   "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)"
+  },
+  {
+   "id": "p4-3",
+   "creature_id": 23500,
+   "name": "Infected Miner",
+   "position": [
+    -362.57,
+    -535.01,
+    332.77
+   ],
+   "yaw": -157.7,
+   "phase": 4,
+   "source": "guess",
+   "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)"
+  },
+  {
+   "id": "p4-4",
+   "creature_id": 23500,
+   "name": "Infected Miner",
+   "position": [
+    -368.07,
+    -535.21,
+    336.45
+   ],
+   "yaw": 176.2,
+   "phase": 4,
+   "source": "guess",
+   "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)"
+  },
+  {
+   "id": "p4-5",
+   "creature_id": 23500,
+   "name": "Infected Miner",
+   "position": [
+    -361.56,
+    -535.42,
+    340.13
+   ],
+   "yaw": -163.3,
+   "phase": 4,
+   "source": "guess",
+   "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)"
+  },
+  {
+   "id": "p4-6",
+   "creature_id": 23500,
+   "name": "Infected Miner",
+   "position": [
+    -367.06,
+    -535.62,
+    343.8
+   ],
+   "yaw": -179.9,
+   "phase": 4,
+   "source": "guess",
+   "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)"
+  },
+  {
+   "id": "p4-7",
+   "creature_id": 23500,
+   "name": "Infected Miner",
+   "position": [
+    -360.55,
+    -535.83,
+    347.48
+   ],
+   "yaw": -165.8,
+   "phase": 4,
+   "source": "guess",
+   "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)"
+  },
+  {
+   "id": "p4-8",
+   "creature_id": 23500,
+   "name": "Infected Miner",
+   "position": [
+    -366.05,
+    -536.03,
+    351.16
+   ],
+   "yaw": -178.0,
+   "phase": 4,
+   "source": "guess",
+   "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)"
+  },
+  {
+   "id": "p4-9",
+   "creature_id": 23500,
+   "name": "Infected Miner",
+   "position": [
+    -359.54,
+    -536.23,
+    354.84
+   ],
+   "yaw": -167.2,
+   "phase": 4,
+   "source": "guess",
+   "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)"
+  },
+  {
+   "id": "p4-10",
+   "creature_id": 23500,
+   "name": "Infected Miner",
+   "position": [
+    -365.04,
+    -536.44,
+    358.52
+   ],
+   "yaw": -176.8,
+   "phase": 4,
+   "source": "guess",
+   "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)"
+  },
+  {
+   "id": "p4-11",
+   "creature_id": 23500,
+   "name": "Infected Miner",
+   "position": [
+    -358.53,
+    -536.64,
+    362.19
+   ],
+   "yaw": -168.1,
+   "phase": 4,
+   "source": "guess",
+   "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)"
+  },
+  {
+   "id": "p4-12",
+   "creature_id": 23500,
+   "name": "Infected Miner",
+   "position": [
+    -364.03,
+    -536.85,
+    365.87
+   ],
+   "yaw": -176.0,
+   "phase": 4,
+   "source": "guess",
+   "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)"
+  },
+  {
+   "id": "p4-13",
+   "creature_id": 23514,
+   "name": "Hive Pod",
+   "position": [
+    -357.52,
+    -537.05,
+    369.55
+   ],
+   "yaw": -168.7,
+   "phase": 4,
+   "source": "guess",
+   "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)"
+  },
+  {
+   "id": "p4-14",
+   "creature_id": 23514,
+   "name": "Hive Pod",
+   "position": [
+    -363.02,
+    -537.25,
+    373.23
+   ],
+   "yaw": -175.5,
+   "phase": 4,
+   "source": "guess",
+   "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)"
+  },
+  {
+   "id": "p4-15",
+   "creature_id": 23514,
+   "name": "Hive Pod",
+   "position": [
+    -356.51,
+    -537.46,
+    376.91
+   ],
+   "yaw": -169.1,
+   "phase": 4,
+   "source": "guess",
+   "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)"
+  },
+  {
+   "id": "p4-16",
+   "creature_id": 23514,
+   "name": "Hive Pod",
+   "position": [
+    -362.01,
+    -537.66,
+    380.59
+   ],
+   "yaw": -175.1,
+   "phase": 4,
+   "source": "guess",
+   "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)"
+  },
+  {
+   "id": "p4-17",
+   "creature_id": 23514,
+   "name": "Hive Pod",
+   "position": [
+    -355.5,
+    -537.87,
+    384.26
+   ],
+   "yaw": -169.5,
+   "phase": 4,
+   "source": "guess",
+   "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)"
+  },
+  {
+   "id": "p4-18",
+   "creature_id": 23514,
+   "name": "Hive Pod",
+   "position": [
+    -361.0,
+    -538.07,
+    387.94
+   ],
+   "yaw": -174.7,
+   "phase": 4,
+   "source": "guess",
+   "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)"
+  },
+  {
+   "id": "p4-19",
+   "creature_id": 23514,
+   "name": "Hive Pod",
+   "position": [
+    -354.49,
+    -538.27,
+    391.62
+   ],
+   "yaw": -169.8,
+   "phase": 4,
+   "source": "guess",
+   "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)"
+  },
+  {
+   "id": "p4-20",
+   "creature_id": 23514,
+   "name": "Hive Pod",
+   "position": [
+    -359.99,
+    -538.48,
+    395.3
+   ],
+   "yaw": -174.5,
+   "phase": 4,
+   "source": "guess",
+   "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)"
+  },
+  {
+   "id": "p4-21",
+   "creature_id": 23514,
+   "name": "Hive Pod",
+   "position": [
+    -353.48,
+    -538.68,
+    398.98
+   ],
+   "yaw": -170.0,
+   "phase": 4,
+   "source": "guess",
+   "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)"
+  },
+  {
+   "id": "p4-22",
+   "creature_id": 23514,
+   "name": "Hive Pod",
+   "position": [
+    -358.97,
+    -538.89,
+    402.66
+   ],
+   "yaw": -174.3,
+   "phase": 4,
+   "source": "guess",
+   "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)"
+  },
+  {
+   "id": "p4-23",
+   "creature_id": 23536,
+   "name": "Hive Infector",
+   "position": [
+    -352.47,
+    -539.09,
+    406.33
+   ],
+   "yaw": -170.2,
+   "phase": 4,
+   "source": "guess",
+   "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)"
+  },
+  {
+   "id": "p4-24",
+   "creature_id": 23536,
+   "name": "Hive Infector",
+   "position": [
+    -357.96,
+    -539.29,
+    410.01
+   ],
+   "yaw": -174.1,
+   "phase": 4,
+   "source": "guess",
+   "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)"
+  },
+  {
+   "id": "p4-25",
+   "creature_id": 23536,
+   "name": "Hive Infector",
+   "position": [
+    -351.46,
+    -539.5,
+    413.69
+   ],
+   "yaw": -170.4,
+   "phase": 4,
+   "source": "guess",
+   "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)"
+  },
+  {
+   "id": "p4-26",
+   "creature_id": 23536,
+   "name": "Hive Infector",
+   "position": [
+    -356.95,
+    -539.7,
+    417.37
+   ],
+   "yaw": -174.0,
+   "phase": 4,
+   "source": "guess",
+   "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)"
+  },
+  {
+   "id": "p4-27",
+   "creature_id": 23536,
+   "name": "Hive Infector",
+   "position": [
+    -350.45,
+    -539.9,
+    421.05
+   ],
+   "yaw": -170.5,
+   "phase": 4,
+   "source": "guess",
+   "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)"
+  },
+  {
+   "id": "p4-28",
+   "creature_id": 23536,
+   "name": "Hive Infector",
+   "position": [
+    -355.94,
+    -540.11,
+    424.73
+   ],
+   "yaw": -173.8,
+   "phase": 4,
+   "source": "guess",
+   "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)"
+  },
+  {
+   "id": "p4-29",
+   "creature_id": 23536,
+   "name": "Hive Infector",
+   "position": [
+    -349.44,
+    -540.31,
+    428.4
+   ],
+   "yaw": -170.6,
+   "phase": 4,
+   "source": "guess",
+   "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)"
+  },
+  {
+   "id": "p4-30",
+   "creature_id": 23536,
+   "name": "Hive Infector",
+   "position": [
+    -354.93,
+    -540.52,
+    432.08
+   ],
+   "yaw": -173.7,
+   "phase": 4,
+   "source": "guess",
+   "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)"
+  },
+  {
+   "id": "p5-1",
+   "creature_id": 23513,
+   "name": "Hive Queen",
+   "position": [
+    -351.43,
+    -540.72,
+    431.76
+   ],
+   "yaw": 180.0,
+   "phase": 5,
+   "source": "guess",
+   "basis": "Objective 257 at WorldLocation2 17235 (derived); TargetGroup 5318 = Creature2 23455/23513/69078 (derived); at the end of the mine (guess)",
+   "role": "boss",
+   "encounter": "hive_queen"
+  },
+  {
+   "id": "p6-1",
+   "creature_id": 23532,
+   "name": "Captain Milo",
+   "position": [
+    -402.38,
+    -487.7,
+    117.48
+   ],
+   "yaw": 0.0,
+   "phase": 6,
+   "source": "derived",
+   "basis": "Objective 5134 at WorldLocation2 51261 (derived, completes the event: flag 0x10)"
+  },
+  {
+   "id": "p6-2",
+   "creature_id": 11470,
+   "name": "Shiphand Shuttle",
+   "position": [
+    -396.38,
+    -487.7,
+    117.48
+   ],
+   "yaw": 270.0,
+   "phase": 6,
+   "source": "guess",
+   "basis": "Creature2 11470 \"Shiphand Shuttle\"; next to Milo (guess)"
+  }
+ ],
+ "encounters": [
+  {
+   "id": "rorgh",
+   "name": "\"Ransacker\" Rorgh",
+   "objective_id": 254,
+   "creature_id": {
+    "normal": 23455
+   },
+   "role": "boss",
+   "source": "derived",
+   "basis": "Creature2 23455, objective 254 (difficulty 5 = boss tier)",
+   "abilities": []
+  },
+  {
+   "id": "hive_queen",
+   "name": "Hive Queen",
+   "objective_id": 257,
+   "creature_id": {
+    "normal": 23513
+   },
+   "role": "boss",
+   "source": "derived",
+   "basis": "Creature2 23513, objective 257 (difficulty 5)",
+   "abilities": []
+  }
+ ],
+ "phases": {
+  "event_id": 108,
+  "basis": "Designed rooms (expedition_definitions.py): see public_event_definitions.json phase_on",
+  "counts": {
+   "0": 4,
+   "1": 13,
+   "2": 11,
+   "3": 9,
+   "4": 30,
+   "5": 1,
+   "6": 2
+  }
+ },
+ "notes": [
+  "No open-world portal unit exists in the client data for Outpost M-13 (only Evil from the Ether's has one): it is entered through the group finder, !instance enter 1319 or the admin portal.",
+  "No exit portal either: players leave with the group finder's Leave button (ClientMatchingMatchLeave), !instance leave or the end of the match."
+ ],
+ "sources": [
+  "docs/raids/expeditions-and-shiphands.md"
+ ]
+}

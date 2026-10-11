@@ -1,0 +1,148 @@
+defmodule BezgelorWorld.Matching.Data do
+  @moduledoc """
+  The group finder's static data: the client's MatchingGameMap (99 maps),
+  MatchingGameType (69 types: match type, team size, level range, flags,
+  timings) and MatchingRandomReward (the daily random reward per match type)
+  tables joined into one record per map, plus which maps the server can run.
+
+  A map is **available** when this server can put a team into it: an
+  instanced world with instance data and a start position (the F4b instance
+  documents), and not PvP (battlegrounds, arenas and warplots are not built;
+  NexusForever's `MatchingQueueValidator` refuses the same way, with
+  UnableToQueue, for a world without a map entrance). The portal lists the
+  unavailable ones so it is clear what is missing.
+
+  Names come from the client's text table.
+  """
+
+  alias BezgelorData.{Instances, Store}
+  alias BezgelorWorld.Matching.Rules
+
+  @type map_info :: %{
+          id: non_neg_integer(),
+          game_type_id: non_neg_integer(),
+          world_id: non_neg_integer(),
+          name: String.t(),
+          match_type: non_neg_integer(),
+          team_size: pos_integer(),
+          min_level: non_neg_integer(),
+          max_level: non_neg_integer(),
+          type_flags: non_neg_integer(),
+          veteran?: boolean(),
+          prerequisite_id: non_neg_integer(),
+          prep_ms: non_neg_integer(),
+          match_ms: non_neg_integer()
+        }
+
+  @doc "Every map with a game type (the table has a few without; they can't be queued)."
+  @spec maps() :: [map_info()]
+  def maps do
+    case :persistent_term.get({__MODULE__, :maps}, nil) do
+      nil ->
+        maps = build()
+        :persistent_term.put({__MODULE__, :maps}, maps)
+        maps
+
+      maps ->
+        maps
+    end
+  end
+
+  @doc "Forget the cache (tests, data reload)."
+  def reset, do: :persistent_term.erase({__MODULE__, :maps})
+
+  @doc "A map by MatchingGameMap id."
+  @spec map(non_neg_integer()) :: map_info() | nil
+  def map(id), do: Enum.find(maps(), &(&1.id == id))
+
+  @doc "The maps of a MatchingGameType (the client queues a game type for arenas and random picks)."
+  @spec maps_for_game_type(non_neg_integer()) :: [map_info()]
+  def maps_for_game_type(game_type_id), do: Enum.filter(maps(), &(&1.game_type_id == game_type_id))
+
+  @doc "The maps of a match type."
+  @spec maps_for_match_type(non_neg_integer()) :: [map_info()]
+  def maps_for_match_type(match_type), do: Enum.filter(maps(), &(&1.match_type == match_type))
+
+  @doc """
+  Can the server run a team in this map? Instance data with a start position,
+  and not PvP.
+  """
+  @spec available?(map_info()) :: boolean()
+  def available?(%{match_type: mt, world_id: world_id}) do
+    not Rules.pvp?(mt) and Instances.start(Instances.for_world(world_id)) != nil
+  end
+
+  @doc """
+  The maps a random queue of `match_type` may pick for a team whose members
+  have `levels`: available maps of the type whose game type admits every
+  level; veteran types only when the request asked for veteran (QueueFlags
+  Veteran), normal ones otherwise. Designed: NexusForever puts every map of
+  the type in the pool, which would fail its own level check.
+  """
+  @spec random_pool(non_neg_integer(), [non_neg_integer()], boolean()) :: [map_info()]
+  def random_pool(match_type, levels, veteran?) do
+    for m <- maps_for_match_type(match_type),
+        available?(m),
+        m.veteran? == veteran?,
+        Enum.all?(levels, &level_ok?(m, &1)),
+        do: m
+  end
+
+  @doc "Does the map's game type admit a character of `level`?"
+  @spec level_ok?(map_info(), non_neg_integer()) :: boolean()
+  def level_ok?(m, level), do: level >= m.min_level and (m.max_level == 0 or level <= m.max_level)
+
+  @doc """
+  The world difficulty a map runs at: veteran (1) when its game type is a
+  veteran or prime type, else normal (0).
+  """
+  @spec difficulty(map_info()) :: 0 | 1
+  def difficulty(m), do: if(m.veteran?, do: 1, else: 0)
+
+  @doc "The random-queue reward row of a match type (MatchingRandomReward), or nil."
+  @spec random_reward(non_neg_integer(), 0 | 1) :: map() | nil
+  def random_reward(match_type, difficulty) do
+    rows = Enum.filter(Store.list(:matching_random_rewards), &(&1.matchTypeEnum == match_type))
+    Enum.find(rows, &(&1.worldDifficultyEnum == difficulty)) || List.first(rows)
+  end
+
+  @doc "A display name for a map (the client's text)."
+  def name(%{name: name}), do: name
+
+  # -- build ---------------------------------------------------------------------------
+
+  defp build do
+    for row <- Store.list(:matching_game_maps),
+        {:ok, type} <- [Store.get_matching_game_type(Map.get(row, :matchingGameTypeId, 0))] do
+      flags = Map.get(type, :matchingGameTypeEnumFlags, 0)
+
+      %{
+        id: row.id,
+        game_type_id: type.id,
+        world_id: Map.get(row, :worldId, 0),
+        name: text(Map.get(row, :localizedTextIdName, 0)) || "Matching map #{row.id}",
+        match_type: Map.get(type, :matchTypeEnum, 16),
+        team_size: max(Map.get(type, :teamSize, 1), 1),
+        min_level: Map.get(type, :minLevel, 0),
+        max_level: Map.get(type, :maxLevel, 0),
+        type_flags: flags,
+        veteran?: Bitwise.band(flags, Rules.flag(:type_veteran)) != 0,
+        prerequisite_id: Map.get(row, :prerequisiteId, 0),
+        prep_ms: Map.get(type, :preparationTimeMS, 0),
+        match_ms: Map.get(type, :matchTimeMS, 0)
+      }
+    end
+    |> Enum.sort_by(& &1.id)
+  end
+
+  defp text(0), do: nil
+
+  defp text(id) do
+    case BezgelorData.get_text(id) do
+      {:ok, text} when is_binary(text) -> text
+      _ -> nil
+    end
+  rescue
+    _ -> nil
+  end
+end

@@ -87,20 +87,28 @@ defmodule BezgelorWorld.Zone.InstanceHooks do
   def spawn_defs(doc, difficulty) do
     level = creature_level(doc, difficulty)
 
-    for s <- Data.spawns(doc, difficulty) do
-      {x, y, z} = s.position
-
-      %{
-        creature_id: s.creature_id,
-        position: [x, y, z],
-        rotation: [s.yaw, 0.0, 0.0],
-        entity_type: 0,
-        display_info: 0,
-        outfit_info: 0,
-        instance_spawn: s.id,
-        stat_overrides: if(level, do: [%{stat_id: 10, value: level}], else: [])
-      }
+    # (Phased spawns, an expedition's later rooms, come with their event's phase.)
+    for s <- Data.spawns(doc, difficulty), s.phase == 0 do
+      spawn_def(s, level)
     end
+  end
+
+  @doc "One instance spawn as a creature spawn definition (`Zone.Creatures.load_spawns/2`)."
+  @spec spawn_def(map(), non_neg_integer() | nil) :: map()
+  def spawn_def(s, level) do
+    {x, y, z} = s.position
+
+    %{
+      creature_id: s.creature_id,
+      position: [x, y, z],
+      rotation: [s.yaw, 0.0, 0.0],
+      entity_type: s.entity_type || 0,
+      display_info: s.display_info || 0,
+      outfit_info: s.outfit_info || 0,
+      instance_spawn: s.id,
+      stat_overrides: if(level, do: [%{stat_id: 10, value: level}], else: [])
+    }
+    |> then(&if(s.faction1, do: Map.merge(&1, %{faction1: s.faction1, faction2: s.faction2 || s.faction1}), else: &1))
   end
 
   defp creature_level(doc, :veteran), do: get_in(doc, ["level", "veteran_creature_level"]) || creature_level(doc, :normal)

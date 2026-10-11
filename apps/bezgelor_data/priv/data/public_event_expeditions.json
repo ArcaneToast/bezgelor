@@ -1,0 +1,439 @@
+{
+  "_comment": "How the expeditions' public events run (BezgelorWorld.PublicEvent.Definitions): written by tools/research/expedition_definitions.py. Designed; each entry's label says what is derived and what is a guess. See docs/research/2026-10-11-matching.md.",
+  "events": [
+    {
+      "id": 781,
+      "name": "Evil from the Ether (expedition, world 3404)",
+      "label": "designed. Objectives and their texts, WorldLocation2 areas and target groups are the client tables (derived); the order is read from them and from the NF world DB entity_event phases (which creature stands when, derived); the trigger of each phase, the creature that completes each activation or kill objective (from the target groups) and the medal rules are designs (guess)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "medal": "bonus",
+      "bonus": [
+        4944,
+        4947,
+        4942
+      ],
+      "hold_unless_failed": [
+        4942
+      ],
+      "enter": [
+        4974,
+        4976,
+        4927
+      ],
+      "sequence": [
+        [
+          4895
+        ],
+        [
+          4908
+        ],
+        [
+          4937
+        ],
+        [
+          4956
+        ],
+        [
+          4957
+        ],
+        [
+          4938
+        ],
+        [
+          4939
+        ],
+        [
+          4940
+        ],
+        [
+          4941
+        ],
+        [
+          4974
+        ],
+        [
+          4975
+        ],
+        [
+          4976
+        ],
+        [
+          4977
+        ],
+        [
+          4978
+        ],
+        [
+          4979
+        ],
+        [
+          4920
+        ],
+        [
+          4921
+        ],
+        [
+          4922
+        ],
+        [
+          4923
+        ],
+        [
+          4924
+        ],
+        [
+          4925
+        ],
+        [
+          5013
+        ],
+        [
+          4927
+        ],
+        [
+          4948
+        ]
+      ],
+      "credit": {
+        "4895": {
+          "interact": [
+            70999
+          ]
+        },
+        "4948": {
+          "interact": [
+            70999
+          ]
+        },
+        "4937": {
+          "activate": [
+            71283
+          ]
+        },
+        "4956": {
+          "activate": [
+            71322
+          ]
+        },
+        "4957": {
+          "activate": [
+            71323
+          ]
+        },
+        "4938": {
+          "activate": [
+            71371
+          ]
+        },
+        "4939": {
+          "kill": [
+            71287
+          ]
+        },
+        "4941": {
+          "activate": [
+            71374,
+            71375
+          ]
+        },
+        "4947": {
+          "activate": [
+            71234
+          ]
+        },
+        "4975": {
+          "kill": [
+            71621,
+            71633
+          ]
+        },
+        "4977": {
+          "kill": [
+            71628,
+            71634
+          ]
+        },
+        "4978": {
+          "activate": [
+            71631
+          ]
+        },
+        "4921": {
+          "kill": [
+            71132
+          ]
+        },
+        "4923": {
+          "kill": [
+            71221
+          ]
+        },
+        "4924": {
+          "activate": [
+            71228
+          ]
+        },
+        "4925": {
+          "kill": [
+            71037,
+            71039
+          ]
+        },
+        "5013": {
+          "activate": [
+            71821
+          ]
+        }
+      },
+      "phase_on": [
+        {
+          "phase": 1,
+          "on": "active:4908"
+        },
+        {
+          "phase": 2,
+          "on": "active:4937"
+        },
+        {
+          "phase": 3,
+          "on": "active:4956"
+        },
+        {
+          "phase": 4,
+          "on": "active:4957"
+        },
+        {
+          "phase": 5,
+          "on": "succeeded:4957"
+        },
+        {
+          "phase": 6,
+          "on": "succeeded:4957"
+        },
+        {
+          "phase": 7,
+          "on": "active:4939"
+        },
+        {
+          "phase": 8,
+          "on": "succeeded:4939"
+        },
+        {
+          "phase": 9,
+          "on": "active:4940"
+        },
+        {
+          "phase": 10,
+          "on": "active:4974"
+        },
+        {
+          "phase": 14,
+          "on": "active:4977"
+        },
+        {
+          "phase": 11,
+          "on": "active:4978"
+        },
+        {
+          "phase": 12,
+          "on": "active:4978"
+        },
+        {
+          "phase": 15,
+          "on": "active:4979"
+        },
+        {
+          "phase": 16,
+          "on": "succeeded:4979"
+        },
+        {
+          "phase": 17,
+          "on": "active:4921"
+        },
+        {
+          "phase": 18,
+          "on": "active:4922"
+        },
+        {
+          "phase": 19,
+          "on": "active:4923"
+        },
+        {
+          "phase": 20,
+          "on": "active:4924"
+        },
+        {
+          "phase": 22,
+          "on": "active:4925"
+        },
+        {
+          "phase": 23,
+          "on": "succeeded:4925"
+        },
+        {
+          "phase": 24,
+          "on": "active:4927"
+        },
+        {
+          "phase": 25,
+          "on": "succeeded:4927"
+        }
+      ]
+    },
+    {
+      "id": 108,
+      "name": "Outpost M-13 (expedition, world 1319)",
+      "label": "designed. The 19 objectives with their texts, flags and WorldLocation2 areas are the client tables (derived); NexusForever has no spawns for this map (only its entrance), so the creatures (Creature2 ids from the objective texts and target groups: Novaburn Corsair/Plunderer, Rorgh, Foreman Krause, Captain Milo, Exit Panel, dead miners, Hive Pod/Infected Miner/Infector/Hive Queen) are placed around the objectives' WorldLocation2 anchors (guess); the order follows the story and the anchors' coordinates (guess)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "medal": "bonus",
+      "bonus": [
+        4702,
+        252
+      ],
+      "hold_unless_failed": [
+        252
+      ],
+      "enter": [
+        1439
+      ],
+      "counts": {
+        "4697": 8
+      },
+      "sequence": [
+        [
+          1441
+        ],
+        [
+          1442
+        ],
+        [
+          253,
+          254
+        ],
+        [
+          262
+        ],
+        [
+          1440
+        ],
+        [
+          656
+        ],
+        [
+          4701
+        ],
+        [
+          4697,
+          4700
+        ],
+        [
+          1439
+        ],
+        [
+          256,
+          257
+        ],
+        [
+          5134
+        ]
+      ],
+      "credit": {
+        "1441": {
+          "interact": [
+            41201,
+            23532
+          ]
+        },
+        "253": {
+          "kill": [
+            23453,
+            23454
+          ]
+        },
+        "254": {
+          "kill": [
+            23455
+          ]
+        },
+        "262": {
+          "activate": [
+            23470
+          ]
+        },
+        "1440": {
+          "interact": [
+            29468
+          ]
+        },
+        "656": {
+          "activate": [
+            29512,
+            29578,
+            29579,
+            29581,
+            29582,
+            29583,
+            29585,
+            29586,
+            29587
+          ]
+        },
+        "4697": {
+          "kill": [
+            23453
+          ]
+        },
+        "4700": {
+          "kill": [
+            23454
+          ]
+        },
+        "256": {
+          "kill": [
+            23536,
+            23514,
+            23500
+          ]
+        },
+        "257": {
+          "kill": [
+            23513,
+            69078
+          ]
+        }
+      },
+      "phase_on": [
+        {
+          "phase": 1,
+          "on": "active:253"
+        },
+        {
+          "phase": 2,
+          "on": "succeeded:262"
+        },
+        {
+          "phase": 3,
+          "on": "active:4697"
+        },
+        {
+          "phase": 4,
+          "on": "active:256"
+        },
+        {
+          "phase": 5,
+          "on": "active:257"
+        },
+        {
+          "phase": 6,
+          "on": "active:5134"
+        }
+      ]
+    }
+  ]
+}

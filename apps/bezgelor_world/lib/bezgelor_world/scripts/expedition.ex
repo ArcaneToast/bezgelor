@@ -1,0 +1,66 @@
+defmodule BezgelorWorld.Scripts.Expedition do
+  @moduledoc """
+  What the expedition scripts have in common (the instanced shiphands run by
+  the group finder: Evil from the Ether, Outpost M-13).
+
+  NexusForever's expedition scripts are an `EventBaseContentMapScript` each:
+  create the map's public event on load, put every player on its team, finish
+  the match when the event finishes. All the gameplay is the event's
+  objectives and the spawns of its phases (`entity_event.phase`). Here that is
+
+    * the **event definition** (`public_event_definitions.json`): its order,
+      which creature completes which objective, and which `phase_on` begins
+      when (`BezgelorWorld.PublicEvent`);
+    * the instance document's **spawns** (`BezgelorData.Instances`), each with
+      the phase it appears in;
+    * an **event script** (this module's `phase_actions/2`): when the event
+      begins phase N, spawn phase N's creatures as the capture had them
+      (entity type, display, faction), and open the doors among them;
+    * a **map script** that starts the event on load and reports its end to
+      the group finder (`{:match, :finish, result}`).
+  """
+
+  alias BezgelorData.Instances
+
+  @doc """
+  The actions that bring phase `phase` of the instance of `world_id` into the
+  world: one spawn per capture entity of that phase (at the instance's
+  creature level), and opening of the doors among them (they are spawned
+  open: designed, so no door can lock a group in; the capture says nothing
+  about how the retail doors worked).
+  """
+  @spec phase_actions(non_neg_integer(), non_neg_integer()) :: [tuple()]
+  def phase_actions(world_id, phase) do
+    doc = Instances.for_world(world_id)
+    level = get_in(doc || %{}, ["level", "normal_creature_level"])
+    spawns = Instances.phase_spawns(doc, :normal, phase)
+
+    spawn_actions =
+      for s <- spawns do
+        opts =
+          %{yaw: s.yaw, entity_type: s.entity_type || 0, tag: if(s.entity_type == 4, do: :doors, else: :"phase_#{phase}")}
+          |> put_unless_nil(:display_info, s.display_info)
+          |> put_unless_nil(:outfit_info, s.outfit_info)
+          |> put_unless_nil(:faction, s.faction1)
+          |> put_unless_nil(:level, level)
+
+        {:spawn, s.creature_id, s.position, opts}
+      end
+
+    if Enum.any?(spawns, &(&1.entity_type == 4)),
+      do: spawn_actions ++ [{:door, {:spawned, :doors}, :open}],
+      else: spawn_actions
+  end
+
+  @doc "The position of the first spawn of a creature in a phase (where a script puts something related)."
+  @spec position_of(non_neg_integer(), non_neg_integer(), non_neg_integer()) :: {float(), float(), float()} | nil
+  def position_of(world_id, phase, creature_id) do
+    world_id
+    |> Instances.for_world()
+    |> Instances.phase_spawns(:normal, phase)
+    |> Enum.find_value(&if(&1.creature_id == creature_id, do: &1.position))
+  end
+
+  defp put_unless_nil(map, _key, nil), do: map
+  defp put_unless_nil(map, key, value), do: Map.put(map, key, value)
+end

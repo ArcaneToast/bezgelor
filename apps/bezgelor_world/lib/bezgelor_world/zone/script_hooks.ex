@@ -1220,6 +1220,13 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
   defp apply_action(state, _key, {:path_mission, player, mission_id, step}, effect),
     do: effect.(state, {:path_mission, player, mission_id, step})
 
+  # The zone's instance is a group finder match and it is over (an expedition
+  # script reporting its public event's end): BezgelorWorld.Matching.Manager.
+  defp apply_action(state, _key, {:match, :finish, result}, _e) do
+    BezgelorWorld.Matching.Manager.match_finished({state.zone_id, state.instance_id}, result)
+    state
+  end
+
   # The script is done: it unloads (its timers go with it).
   defp apply_action(state, key, {:finish}, effect), do: unload(state, key, effect)
 
@@ -1288,6 +1295,9 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
             else: &1
           )
         )
+        # A creature spawned as it stood in a capture (an expedition's rooms):
+        # its entity type, display and outfit.
+        |> then(&Map.merge(&1, Map.take(opts, [:entity_type, :display_info, :outfit_info])))
         |> then(
           &if(l = opts[:level],
             do: Map.put(&1, :stat_overrides, [%{stat_id: 10, value: l}]),

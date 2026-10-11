@@ -1109,6 +1109,77 @@ defmodule BezgelorWorld.Portal do
   defp action_name(action) when is_tuple(action), do: elem(action, 0)
 
   # ============================================================================
+  # Group finder (BezgelorWorld.Matching.Manager)
+  # ============================================================================
+
+  @empty_matching_snapshot %{
+    stats: %{entries: 0, players_queued: 0, role_checks: 0, proposals: 0, matches: 0},
+    entries: [],
+    role_checks: [],
+    proposals: [],
+    matches: [],
+    average_waits: %{},
+    penalties: %{}
+  }
+
+  @doc """
+  The group finder's queues, role checks, proposals and matches (see
+  `Matching.Manager.snapshot/0`), or an empty snapshot with zero stats when
+  the manager does not answer.
+  """
+  @spec matching_snapshot() :: map()
+  def matching_snapshot do
+    case BezgelorWorld.Matching.Manager.snapshot() do
+      %{stats: _} = snapshot -> snapshot
+      _ -> @empty_matching_snapshot
+    end
+  catch
+    :exit, _ -> @empty_matching_snapshot
+  end
+
+  @doc """
+  The client's group finder maps (`Matching.Data.maps/0`), each with
+  `available?` (can this server run it) and `match_type_name`.
+  """
+  @spec matching_maps() :: [map()]
+  def matching_maps do
+    alias BezgelorWorld.Matching.{Data, Rules}
+
+    for m <- Data.maps() do
+      Map.merge(m, %{available?: Data.available?(m), match_type_name: Rules.match_type_name(m.match_type)})
+    end
+  end
+
+  @doc """
+  Put these online characters into a match for `map_id` now. `:ok`, or
+  `{:error, :no_players | :refused | :unavailable}`.
+  """
+  @spec matching_force_match([integer()], integer()) :: :ok | {:error, atom()}
+  def matching_force_match(character_ids, map_id) do
+    Logger.info("[Portal] [Matching] force match of #{inspect(character_ids)} into map #{map_id}")
+
+    :telemetry.execute([:bezgelor, :portal, :matching_force_match], %{count: length(character_ids)}, %{map_id: map_id})
+
+    BezgelorWorld.Matching.Manager.force_match(character_ids, map_id)
+  end
+
+  @doc "Take a character out of every queue, role check and proposal."
+  @spec matching_remove_player(integer()) :: :ok | {:error, atom()}
+  def matching_remove_player(character_id) do
+    Logger.info("[Portal] [Matching] remove character #{character_id} from the group finder")
+    :telemetry.execute([:bezgelor, :portal, :matching_remove_player], %{count: 1}, %{character_id: character_id})
+    BezgelorWorld.Matching.Manager.force_remove(character_id)
+  end
+
+  @doc "Close a match: everyone leaves and its instance resets. `{:error, :not_found}` for an unknown match."
+  @spec matching_close_match(integer()) :: :ok | {:error, atom()}
+  def matching_close_match(match_id) do
+    Logger.info("[Portal] [Matching] close match #{match_id}")
+    :telemetry.execute([:bezgelor, :portal, :matching_close_match], %{count: 1}, %{match_id: match_id})
+    BezgelorWorld.Matching.Manager.force_close(match_id)
+  end
+
+  # ============================================================================
   # Server status
   # ============================================================================
 

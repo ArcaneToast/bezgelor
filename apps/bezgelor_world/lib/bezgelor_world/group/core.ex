@@ -978,6 +978,113 @@ defmodule BezgelorWorld.Group.Core do
     end
   end
 
+  ## Matching
+
+  @doc """
+  Put matched players into one group (designed; NexusForever's matching only
+  links a match to a group that already exists). `cids` are the players of an
+  accepted match, `leader` the party leader or the oldest request.
+
+  The group they end up in is the largest existing group made up *only* of
+  matched players (a party that queued together keeps its group, others join
+  it); with none, a new group led by `leader`. Players in other groups leave
+  them first (a group with outside members keeps those members). The group is
+  not an open-world group (`NexusForever Group.Flags.OpenWorld`): it must not
+  disband when it drops to two members inside the instance. Returns
+  `{state, group_id, out}`.
+  """
+  def form_group(state, cids, leader) do
+    wanted = MapSet.new(cids)
+
+    contained =
+      for {id, group} <- state.groups,
+          members = Map.keys(group.members),
+          members != [],
+          Enum.all?(members, &MapSet.member?(wanted, &1)),
+          do: {id, length(members)}
+
+    {state, group_id, out} =
+      case Enum.max_by(contained, fn {id, n} -> {n, -id} end, fn -> nil end) do
+        {id, _} ->
+          {state, id, []}
+
+        nil ->
+          {state, group, out} = create_group(state, leader)
+          {state, group.id, out}
+      end
+
+    {state, out} =
+      Enum.reduce(cids, {state, out}, fn cid, {state, out} ->
+        case group_of(state, cid) do
+          ^group_id ->
+            {state, out}
+
+          nil ->
+            {state, _result, more} = add_member(state, group_id, cid)
+            {state, out ++ more}
+
+          other ->
+            {state, left} = remove_member(state, other, cid, @left)
+            {state, _result, more} = add_member(state, group_id, cid)
+            {state, out ++ left ++ more}
+        end
+      end)
+
+    group = state.groups[group_id]
+    group = %{group | flags: group.flags &&& bnot(@open_world)}
+    state = put_group(state, group)
+    {state, group_id, out ++ to_members(state, group, %ServerGroupFlagsChanged{group_id: group_id, flags: group.flags})}
+  end
+
+  @doc """
+  A character's group for the group finder: `%{group_id, leader, members:
+  [%{cid, name, level, class, faction, online}]}` or nil when ungrouped.
+  """
+  def group_info_of(state, cid) do
+    with group_id when is_integer(group_id) <- group_of(state, cid),
+         %{} = group <- state.groups[group_id] do
+      %{
+        group_id: group_id,
+        leader: group.leader,
+        members:
+          for m <- sorted_members(group) do
+            p = Map.get(state.players, m.cid, %{})
+
+            %{
+              cid: m.cid,
+              name: p[:name] || "",
+              level: p[:level] || 1,
+              class: p[:class] || 0,
+              faction: p[:faction] || 0,
+              online: online?(state, m.cid)
+            }
+          end
+      }
+    else
+      _ -> nil
+    end
+  end
+
+  @doc "Add a player to an existing group (a replacement found by the group finder). `{state, out}`."
+  def add_to_group(state, group_id, cid) do
+    case {state.groups[group_id], group_of(state, cid)} do
+      {nil, _} ->
+        {state, []}
+
+      {_group, ^group_id} ->
+        {state, []}
+
+      {_group, nil} ->
+        {state, _result, out} = add_member(state, group_id, cid)
+        {state, out}
+
+      {_group, other} ->
+        {state, left} = remove_member(state, other, cid, @left)
+        {state, _result, out} = add_member(state, group_id, cid)
+        {state, left ++ out}
+    end
+  end
+
   ## Internals
 
   defp create_group(state, leader) do

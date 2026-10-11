@@ -132,10 +132,29 @@ defmodule BezgelorData.Instances do
         position: {x / 1, y / 1, z / 1},
         yaw: (s["yaw"] || 0) * :math.pi() / 180,
         role: s["role"],
-        encounter: s["encounter"]
+        encounter: s["encounter"],
+        phase: s["phase"] || 0,
+        entity_type: s["entity_type"],
+        display_info: s["display_info"],
+        outfit_info: s["outfit_info"],
+        faction1: s["faction1"],
+        faction2: s["faction2"]
       }
     end
   end
+
+  @doc """
+  The spawns of one public event phase (expeditions: the rooms an event
+  spawns as it goes; see `tools/research/expedition_phases.py`). Phase 0
+  stands from the start and is part of `spawns/2` as well.
+  """
+  @spec phase_spawns(instance() | nil, :normal | :veteran, non_neg_integer()) :: [map()]
+  def phase_spawns(instance, difficulty, phase),
+    do: Enum.filter(spawns(instance, difficulty), &(&1.phase == phase))
+
+  @doc "The phases an instance's spawns are in, ascending."
+  @spec phases(instance() | nil) :: [non_neg_integer()]
+  def phases(instance), do: instance |> spawns(:normal) |> Enum.map(& &1.phase) |> Enum.uniq() |> Enum.sort()
 
   @doc """
   Whether the instance's creatures come from the world's spawn capture
