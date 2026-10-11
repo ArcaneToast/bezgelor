@@ -2079,7 +2079,7 @@ defmodule BezgelorData.Store do
 
     # Filter by type_id
     matching_entries = Enum.filter(entries, fn entry ->
-      entry_type_id = Map.get(entry, :Item2TypeId) || Map.get(entry, "Item2TypeId") || 0
+      entry_type_id = source_entry_field(entry, :item2TypeId) || 0
       entry_type_id == type_id
     end)
 
@@ -2090,7 +2090,7 @@ defmodule BezgelorData.Store do
 
       [single] ->
         # Single entry, use its display_id
-        Map.get(single, :ItemDisplayId) || Map.get(single, "ItemDisplayId") || fallback_display_id
+        source_entry_field(single, :itemDisplayId) || fallback_display_id
 
       multiple when is_list(multiple) ->
         # Multiple entries - check if we have an explicit display_id first
@@ -2099,18 +2099,30 @@ defmodule BezgelorData.Store do
         else
           # Find entry matching level range
           level_match = Enum.find(multiple, fn entry ->
-            min_level = Map.get(entry, :ItemMinLevel) || Map.get(entry, "ItemMinLevel") || 0
-            max_level = Map.get(entry, :ItemMaxLevel) || Map.get(entry, "ItemMaxLevel") || 999
+            min_level = source_entry_field(entry, :itemMinLevel) || 0
+            max_level = source_entry_field(entry, :itemMaxLevel) || 999
             power_level >= min_level and power_level <= max_level
           end)
 
           if level_match do
-            Map.get(level_match, :ItemDisplayId) || Map.get(level_match, "ItemDisplayId") || fallback_display_id
+            source_entry_field(level_match, :itemDisplayId) || fallback_display_id
           else
             fallback_display_id
           end
         end
     end
+  end
+
+  # ItemDisplaySourceEntry fields are camelCase in the extracted data
+  # (item2TypeId, itemDisplayId, ...). The lookup used to read Item2TypeId,
+  # never matched, and every level-dependent item resolved no display: the
+  # starter gear showed only through the class fallback, and the first item
+  # with its own display switched that off (issue #70).
+  defp source_entry_field(entry, field) do
+    capitalized = field |> Atom.to_string() |> then(&(String.upcase(String.first(&1)) <> String.slice(&1, 1..-1//1)))
+
+    Map.get(entry, field) || Map.get(entry, Atom.to_string(field)) ||
+      Map.get(entry, String.to_atom(capitalized)) || Map.get(entry, capitalized)
   end
 
   # Get display source entries for a source_id (uses index)
@@ -3019,7 +3031,7 @@ defmodule BezgelorData.Store do
     tuples =
       items
       |> Enum.group_by(fn item ->
-        Map.get(item, :ItemSourceId) || Map.get(item, "ItemSourceId") || 0
+        source_entry_field(item, :itemSourceId) || 0
       end)
       |> Enum.filter(fn {source_id, _} -> source_id > 0 end)
       |> Enum.map(fn {source_id, entries} -> {source_id, entries} end)
@@ -3567,9 +3579,12 @@ defmodule BezgelorData.Store do
   defp build_all_indexes do
     Logger.debug("Building secondary indexes...")
 
-    # Clear all index tables EXCEPT customizations_by_race_sex
-    # (which is built during load_character_customizations)
-    for table <- @index_tables, table != :customizations_by_race_sex do
+    # Clear all index tables EXCEPT the ones built while loading their table:
+    # customizations_by_race_sex (load_character_customizations) and
+    # display_sources_by_source_id (load_item_display_sources). Clearing the
+    # latter left every level-dependent item without a display (issue #70).
+    for table <- @index_tables,
+        table not in [:customizations_by_race_sex, :display_sources_by_source_id] do
       :ets.delete_all_objects(index_table_name(table))
     end
 
