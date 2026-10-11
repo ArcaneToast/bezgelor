@@ -250,6 +250,16 @@ defmodule BezgelorWorld.Spell.AuraEffectsTest do
     assert extra == round(dealt * 2.75) - dealt
   end
 
+  # Found by the level 15 e2e run: the field's periodic proxy is flagged
+  # "until removed" but the field (castMethod Aura) lasts its spellDuration;
+  # read as forever, every field kept damaging forever.
+  test "an until-removed effect of a spell with a duration lasts the spell's duration (Nullifier's field)" do
+    actions = run(%{spell4_id: 58868}, player(4), [creature(1)])
+    periodic = for {_, %{periodic: %{kind: :proxy}} = a} <- auras(actions), do: a
+    assert periodic != []
+    assert Enum.all?(periodic, &(&1.duration == 6_000))
+  end
+
   test "the Geist lasts its 15 s" do
     actions = run(%{spell4_id: 36155}, player(3))
     assert [%{effect: %{dataBits00: 32944, durationTime: 15_000}}] = for({:summon_pet, _, spec} <- actions, do: spec)

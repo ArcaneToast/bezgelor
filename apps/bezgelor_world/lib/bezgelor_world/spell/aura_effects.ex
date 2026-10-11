@@ -124,12 +124,26 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   """
   def apply(effect, effect_id, t, index, spell4, caster_unit, acc) do
     type = Map.get(effect, :effectType, 0)
+    effect = bounded(effect, spell4)
 
     # Nothing from other players lands on a duellist (Zone.Duels.interferes?/2).
     if Prerequisite.met?(Map.get(effect, :prerequisiteIdTargetApply, 0), t.unit) and
          not BezgelorWorld.Zone.Duels.interferes?(t.unit, caster_unit),
       do: run(type, effect, effect_id, t, index, spell4, caster_unit, acc),
       else: acc
+  end
+
+  # An until-removed effect (flag 0x2, no durationTime) of a spell with a
+  # duration of its own (Spell4.spellDuration: the Aura cast method's fields,
+  # Nullifier's 6 s field) lasts that long; only spells without one (stance
+  # passives, toggles) last until removed.
+  defp bounded(effect, spell4) do
+    spell_duration = Map.get(spell4, :duration) || 0
+
+    if (Map.get(effect, :durationTime) || 0) == 0 and spell_duration > 0 and
+         Bitwise.band(Map.get(effect, :flags) || 0, @flag_until_removed) != 0,
+       do: Map.put(effect, :durationTime, spell_duration),
+       else: effect
   end
 
   # -- lasting --------------------------------------------------------------------
