@@ -21,9 +21,18 @@ config :phoenix_live_view,
 config :phoenix,
   sort_verified_routes_query_params: true
 
-# Test database configuration
+# Test database configuration. Each git worktree (parallel agents work in
+# worktrees/agent-<id>) gets its own test database, so concurrent test
+# runs don't block on each other's sandbox transactions; `mix test` creates and
+# migrates it first (the per-app `test` aliases).
+worktree_suffix =
+  case Regex.run(~r{/\worktrees/agent-([0-9a-f]+)}, __DIR__) do
+    [_, id] -> "_" <> String.slice(id, 0, 10)
+    _ -> ""
+  end
+
 config :bezgelor_db, BezgelorDb.Repo,
-  database: "bezgelor_test#{System.get_env("MIX_TEST_PARTITION")}",
+  database: "bezgelor_test#{worktree_suffix}#{System.get_env("MIX_TEST_PARTITION")}",
   username: System.get_env("POSTGRES_USER", "bezgelor"),
   password: System.get_env("POSTGRES_PASSWORD", "bezgelor_dev"),
   hostname: System.get_env("POSTGRES_HOST", "localhost"),

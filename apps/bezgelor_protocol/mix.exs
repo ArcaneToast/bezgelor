@@ -12,7 +12,11 @@ defmodule BezgelorProtocol.MixProject do
       elixir: "~> 1.19",
       start_permanent: Mix.env() == :prod,
       elixirc_paths: elixirc_paths(Mix.env()),
-      deps: deps()
+      deps: deps(),
+      aliases: [
+        # Create and migrate this checkout's test database first.
+        test: ["ecto.create -r BezgelorDb.Repo --quiet", "ecto.migrate -r BezgelorDb.Repo --quiet", "test"]
+      ]
     ]
   end
 

@@ -109,7 +109,9 @@ defmodule BezgelorPortal.MixProject do
         "esbuild bezgelor_portal --minify",
         "phx.digest"
       ],
-      precommit: ["compile --warnings-as-errors", "deps.unlock --unused", "format", "test"]
+      precommit: ["compile --warnings-as-errors", "deps.unlock --unused", "format", "test"],
+      # Create and migrate this checkout's test database first.
+      test: ["ecto.create -r BezgelorDb.Repo --quiet", "ecto.migrate -r BezgelorDb.Repo --quiet", "test"]
     ]
   end
 end
