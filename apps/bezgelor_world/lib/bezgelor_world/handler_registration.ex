@@ -23,6 +23,7 @@ defmodule BezgelorWorld.HandlerRegistration do
   alias BezgelorProtocol.{Opcode, PacketRegistry}
 
   alias BezgelorWorld.Handler.{
+    CinematicHandler,
     ClientChatHandler,
     DuelHandler,
     GroupHandler,
@@ -141,7 +142,10 @@ defmodule BezgelorWorld.HandlerRegistration do
     {:client_chat_mute, SocialHandler.Mute},
     {:client_chat_password, SocialHandler.Password},
     # /who (NexusForever CharacterServer); who-is-this is PlayerInfoHandler (mail and social)
-    {:client_who_request, SocialHandler.WhoRequest}
+    {:client_who_request, SocialHandler.WhoRequest},
+    # Cinematics (NexusForever ClientCinematicStateHandler; the queue is the zone's,
+    # BezgelorWorld.Zone.ScriptHooks)
+    {:client_cinematic_state, CinematicHandler}
   ]
 
   @doc """

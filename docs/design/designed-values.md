@@ -856,6 +856,40 @@ guess. Cross-cutting choices are listed here.
   placeholder in line with guide videos' feel. Where: encounter `phases`
   rotations marked guess. Status: to tune per boss.
 
+## Zone scripting (F3) and encounters
+
+The scripting layer's own choices (`BezgelorWorld.Script`, `Zone.Scripts`,
+`Zone.ScriptHooks`, `Script.Encounter`, `Scripts.WorldBoss`); research doc
+`docs/research/2026-10-11-scripting.md`.
+
+- `A script that fails 5 times within 60 s is disabled (timers cancelled) until the scripts are reloaded` — keeps a broken script from flooding the log or retrying every tick; NF only logs each exception — `Zone.Scripts:@quarantine_errors, @quarantine_window_ms` — designed (NF deviation)
+- `Actions that cause hooks nest at most 8 deep; deeper hooks are skipped with a warning` — guards against two scripts signalling each other forever — `Zone.ScriptHooks:@max_depth` — designed
+- `25 recent errors and 100 recent actions kept per zone instance` — enough for the portal and tests, bounded memory — `Zone.Scripts:@max_errors, @max_log` — designed
+- `Map scripts' on_add_to_map fires for players and for creatures scripts spawn, not for the zone's static spawns` — a large world has 20,000+ static spawns; creature scripts have their own on_load/on_add_to_map. NF fires it for every grid entity — `Zone.ScriptHooks.zone_loaded/2` — designed (NF deviation)
+- `Creature range checks (on_enter_range / on_exit_range) run every creature tick (250 ms), only for scripts that declare range:` — NF checks on grid updates; 250 ms is the zone's AI granularity — `Zone.ScriptHooks.creatures_ticked/4` — designed
+- `Combat transitions are seen by comparing a scripted creature's AI state between ticks; combat -> idle within one tick counts as evade then reset` — CreatureCombat evades and arrives home in the same tick when combat ended where it started — `Zone.ScriptHooks.sync_creature/4` — designed
+- `on_login fires when the player enters without a pending teleport` — NF Player.OnLogin when PreviousMap is null — `WorldEntryHandler` (`character.login`) — NF-equivalent
+- `Zone-entry cinematics are sent right after ServerPlayerEnteredWorld` — NF sends them during loading (OnAddToMap); ours come from the zone, which answers after the connection's world-entry reply. Sending them after the loading screen is the quest-cinematic path the client uses anyway — `Zone.ScriptHooks.play_cinematic/3` — NF deviation, to confirm in the client
+- `A cinematic the client never reported finished (ClientCinematicState Ended) is considered over 15 s after its duration` — the queue must not block forever if a client never answers — `Zone.ScriptHooks:@cinematic_grace_ms` — designed
+- `A cinematic actor's own keyframes (NF Actor.AddVisibility) are sent after its initial packets` — NF collects them and never sends them (the tutorial hologram never flickers) — `BezgelorWorld.Cinematic.actor_packets/1` — NF deviation
+- `Everstar Grove's second camera: spline mode 0, delay 4133` — NF passes 4133 as the mode; its transition is at 4133 ms, so the delay was meant — `Cinematic.EverstarGroveOnCreate` — NF deviation
+- `Cinematic unit and visual effect ids from one counter at 0x40000000, wrapping below 0x80000000` — NF GlobalCinematicManager starts there and never wraps — `BezgelorWorld.Cinematic.next_id/0` — NF-equivalent
+- `A creature casting a scripted spell stands, faces its target and doesn't swing for the spell's cast time plus channel` — NF: "non-player entities will be stood still to cast"; our creatures chase, so the script holds them — `Zone.ScriptHooks.creature_cast/5`, `CreatureCombat` (`casting_until`) — designed
+- `A creature's telegraphs are placed at cast start and sent in ServerSpellStart; they hit at execution where they were placed` — NF Spell.Cast InitialiseTelegraphs for non-players; players' stay at execution — `Spell.Caster.start/5` — NF port
+- `An encounter ability whose timer fires while the boss is casting tries again after 500 ms` — abilities compete for the boss; the first free timer wins — `Script.Encounter:@busy_retry_ms` — designed
+- `Encounter targets random_player, nearest and farthest search live players within 40 units of the boss` — a typical boss room radius; falls back to its target — `Script.EncounterSpec:@random_player_range` — designed, to tune per encounter
+- `Encounter default leash range 60 units (when the spec gives none)` — larger than the 40 of ordinary creatures, about a world boss's anchor radius (Kraggar 44.2) — `Script.EncounterSpec:@default_leash` — designed
+- `Damage that crosses several health phases at once enters the deepest one` (100% -> 20% goes straight to phase 4) — a burst shouldn't replay skipped phases' openers — `Script.Encounter.on_damaged/3` — designed
+- `The invulnerable script flag refuses damage entirely (no health loss, no threat)` — a boss's shield phase; WildStar shows "Invulnerable" — `Zone.Creatures.damage/5` — designed
+- `Creatures spawned by scripts don't respawn and leave the zone once their corpse despawns` — adds and world bosses come back through their scripts, not respawn timers — `Zone.Creatures.spawn_dynamic/2`, `despawn_corpse/2` — designed
+- `World boss natural respawn: uniformly 24-48 h after the zone instance starts or after the last kill` — "1-2 days" (official 2015 post); the zone keeps no persistent timer, so a restart starts a new wait — `Scripts.WorldBoss` (`natural_respawn_hours` in world-bosses.json) — designed (reference-based)
+- `World boss arrival: the public event starts, then the countdown objective's timer (Kraggar 120 s) before the boss spawns` — PublicEventObjective type 13 "... is reforming!" / "is coming" — `Scripts.WorldBoss` — derived timer, designed sequence
+- `A wiped world boss despawns and reforms after the same countdown, at full health` — objective 507 "$(creature) is reforming!" suggests it; retail behaviour unconfirmed — `Script.Encounter` (`despawn_on_reset`), `Scripts.WorldBoss` (`boss_reset`) — guess
+- `World boss announcements ("is coming", "has arrived", "has been defeated") are System chat lines to the zone` — the public event UI comes with the public events feature — `Scripts.WorldBoss.announce/1` — designed, placeholder
+- `Kraggar's thresholds (75/50/25%), its phase openers (Tectonic Fracture) and ability cadences` — no published cadence; see the script block's basis — `world-bosses.json` (`kraggar.script`) — guess
+- `Portal reload and trigger hook need server.reload_data` — both change live zone behaviour; viewing needs server.view_logs — `Admin.ScriptsLive` — designed
+- `World phasing ({:world_phase, ...}) is refused with a warning` — phasing comes later (master plan) — `Zone.ScriptHooks` — designed, deferred
+
 ## Mail
 
 Ported from NexusForever `MailManager`; see `docs/research/2026-10-11-mail.md`.

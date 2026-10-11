@@ -116,6 +116,9 @@ defmodule BezgelorPortalWeb.Router do
       # Duels
       live "/duels", DuelsLive, :index
 
+      # Zone scripts (F3)
+      live "/scripts", ScriptsLive, :index
+
       # Server Operations
       live "/server", ServerLive, :index
 

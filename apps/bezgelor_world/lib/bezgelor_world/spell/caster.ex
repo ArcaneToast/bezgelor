@@ -647,8 +647,9 @@ defmodule BezgelorWorld.Spell.Caster do
             else: {caster, []}
 
         # Player telegraphs are placed at execution, at the caster's current
-        # position and facing (NexusForever SelectTargets -> InitialiseTelegraphs).
-        telegraphs = telegraphs(spell4, unit)
+        # position and facing (NexusForever SelectTargets -> InitialiseTelegraphs);
+        # a creature's were placed when its cast started.
+        telegraphs = Map.get(cast, :telegraphs) || telegraphs(spell4, unit)
         targets = select_targets(cast, unit, telegraphs, world)
 
         params = %{taxi_node: Map.get(cast, :taxi_node), phase: step.phase, emm: emm}
@@ -950,6 +951,13 @@ defmodule BezgelorWorld.Spell.Caster do
 
     schedule = CastMethod.schedule(spell4, spell4.cast_time + effect_delay(spell4))
 
+    # NexusForever Spell.Cast: a non-player caster's telegraphs are placed when
+    # the cast starts ("non-player entities will be stood still to cast") and
+    # shown with ServerSpellStart, so players see where a boss ability will land
+    # and can leave it; execution hits whoever is inside them then. Players'
+    # telegraphs are placed at execution.
+    start_telegraphs = if Map.get(unit, :type) == :creature, do: telegraphs(spell4, unit), else: []
+
     cast = %{
       spell4: spell4,
       client_cast_id: Map.get(request, :client_cast_id, 0),
@@ -962,7 +970,8 @@ defmodule BezgelorWorld.Spell.Caster do
       kind: schedule.kind,
       steps: schedule.steps,
       step: 0,
-      costs: Vital.costs(spell4)
+      costs: Vital.costs(spell4),
+      telegraphs: if(start_telegraphs == [], do: nil, else: start_telegraphs)
     }
 
     channel = starting_channel(spell4)
@@ -997,6 +1006,7 @@ defmodule BezgelorWorld.Spell.Caster do
         field_position: unit.position,
         yaw: yaw(unit),
         initial_positions: [initial_position(unit)],
+        telegraph_positions: Enum.map(start_telegraphs, &telegraph_position(&1, unit)),
         user_initiated_spell_cast: user_initiated?(request)
       })
 

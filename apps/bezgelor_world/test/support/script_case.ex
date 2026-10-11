@@ -1,0 +1,251 @@
+defmodule BezgelorWorld.ScriptCase do
+  @moduledoc """
+  A test harness for zone scripts (`BezgelorWorld.Script`): runs scripts in a
+  real zone instance and asserts on what they did.
+
+      use BezgelorWorld.ScriptCase
+
+      test "the boss yells on aggro" do
+        zone = start_zone(scripts: [{:creature, [26732], MyBoss, nil}])
+        conn = connection()
+        enter(zone, conn, position: {10.0, 0.0, 10.0})
+        {:ok, boss} = spawn_creature(zone, 26732, {12.0, 0.0, 10.0})
+        damage(zone, boss, player_guid(), 100)
+        assert_action(zone, {:yell, :self, "You dare?"})
+        assert_packet(:server_chat)
+      end
+
+  * `start_zone/1` - a zone instance on a fresh world id (no static spawns)
+    with explicit script bindings (`scripts:` - `{type, ids, module, args}`,
+    the same shape as `zone_data[:scripts]`), stopped when the test ends.
+    `world_id:` picks the world (its static spawns load, its registry
+    bindings don't apply unless listed).
+  * `connection/0` - a fake player connection: every packet sent to it is
+    forwarded to the test as `{:sent, opcode, payload, verdict}`, where the
+    verdict is the client oracle's (`:ok` when the oracle isn't available).
+  * `enter/3` - a player (Exile Warrior by default) enters the zone.
+  * `await_packet/2`, `collect_packets/1`, `refute_packet/2` - packets, each
+    asserted to be accepted by the client's parser.
+  * `actions/1`, `assert_action/3`, `script_list/1`, `script_errors/1`,
+    `script_state/2`, `public_events/1` - the zone's script runtime.
+  * `trigger/4` - call a hook as if its event happened (by script name).
+  * `eventually/2` - poll a condition.
+  """
+
+  use ExUnit.CaseTemplate
+
+  alias BezgelorCore.{Entity, EntityId}
+  alias BezgelorProtocol.ClientOracle
+  alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
+
+  using do
+    quote do
+      import BezgelorWorld.ScriptCase
+      alias BezgelorWorld.Zone.Instance
+    end
+  end
+
+  @player_id 7_701
+
+  @doc "The test player's unit id."
+  def player_guid(id \\ @player_id), do: EntityId.player(id)
+
+  @doc "Start a zone instance with explicit script bindings."
+  def start_zone(opts \\ []) do
+    world_id = Keyword.get(opts, :world_id, 960_000 + System.unique_integer([:positive]))
+    instance_id = Keyword.get(opts, :instance_id, 1)
+    zone_data = %{id: world_id, name: "Script test", scripts: Keyword.get(opts, :scripts, [])}
+    {:ok, pid} = InstanceSupervisor.start_instance(world_id, instance_id, zone_data)
+    ExUnit.Callbacks.on_exit(fn -> InstanceSupervisor.stop_instance(world_id, instance_id) end)
+    allow_database(pid)
+    # Wait for the spawns and scripts to load (handle_continue).
+    _ = Instance.info({world_id, instance_id})
+    {world_id, instance_id}
+  end
+
+  defp allow_database(pid) do
+    :ok = Ecto.Adapters.SQL.Sandbox.checkout(BezgelorDb.Repo)
+    Ecto.Adapters.SQL.Sandbox.allow(BezgelorDb.Repo, self(), pid)
+  rescue
+    _ -> :ok
+  catch
+    _, _ -> :ok
+  end
+
+  @doc "A fake connection forwarding every packet to the test, with the oracle's verdict."
+  def connection(test \\ self()) do
+    spawn_link(fn -> loop(test) end)
+  end
+
+  defp loop(test) do
+    receive do
+      {:"$gen_cast", {:send_packet, opcode, data}} ->
+        verdict = if ClientOracle.available?(), do: ClientOracle.accepts?(opcode, data), else: :ok
+        send(test, {:sent, opcode, data, verdict})
+
+      {tag, _} = msg
+      when tag in [:forget_creature, :remember_creature, :teleport_to, :control_unit] ->
+        send(test, msg)
+
+      other ->
+        send(test, {:connection_message, other})
+    end
+
+    loop(test)
+  end
+
+  @doc """
+  A player enters: `position:`, `id:` (character id), `character:` (overrides:
+  `faction_id` 167 Exile by default, `level`, `race`, ...), `health:`, `login:`.
+  """
+  def enter(zone, conn, opts \\ []) do
+    id = Keyword.get(opts, :id, @player_id)
+    position = Keyword.get(opts, :position, {0.0, 0.0, 0.0})
+    level = get_in(opts, [:character, :level]) || 3
+
+    player = %Entity{
+      guid: EntityId.player(id),
+      type: :player,
+      name: "Scripted",
+      level: level,
+      position: position,
+      rotation: {0.0, 0.0, 0.0},
+      health: Keyword.get(opts, :health, 1000),
+      max_health: Keyword.get(opts, :health, 1000)
+    }
+
+    character =
+      Map.merge(
+        %{
+          id: id,
+          name: "Scripted#{id}",
+          race: 1,
+          sex: 0,
+          class: 1,
+          level: level,
+          faction_id: 167,
+          login: Keyword.get(opts, :login, true)
+        },
+        Map.new(Keyword.get(opts, :character, []))
+      )
+
+    :ok = Instance.enter(zone, player, character, conn)
+    player.guid
+  end
+
+  @doc "Wait for a packet; every packet on the way must be accepted by the client."
+  def await_packet(opcode, timeout \\ 3_000) do
+    receive do
+      {:sent, ^opcode, data, verdict} ->
+        assert verdict == :ok, "#{opcode} rejected by the client: #{inspect(verdict)}"
+        data
+
+      {:sent, other, _data, verdict} ->
+        assert verdict == :ok, "#{other} rejected by the client: #{inspect(verdict)}"
+        await_packet(opcode, timeout)
+    after
+      timeout -> ExUnit.Assertions.flunk("no #{opcode} within #{timeout} ms")
+    end
+  end
+
+  @doc "Every packet within `ms`, as `[{opcode, payload}]`, each accepted by the client."
+  def collect_packets(ms) do
+    receive do
+      {:sent, op, data, verdict} ->
+        assert verdict == :ok, "#{op} rejected by the client: #{inspect(verdict)}"
+        [{op, data} | collect_packets(ms)]
+    after
+      ms -> []
+    end
+  end
+
+  @doc "No `opcode` within `ms`."
+  def refute_packet(opcode, ms \\ 500) do
+    packets = collect_packets(ms)
+    refute Enum.any?(packets, fn {op, _} -> op == opcode end), "unexpected #{opcode}"
+    packets
+  end
+
+  @doc "The zone's recent script actions, oldest first, as `{script_name, action}`."
+  def actions(zone),
+    do: zone |> Instance.scripts(:log) |> Enum.reverse() |> Enum.map(&{&1.name, &1.action})
+
+  @doc "Assert that a script action matching `pattern` happens within `timeout`."
+  defmacro assert_action(zone, pattern, timeout \\ 3_000) do
+    quote do
+      BezgelorWorld.ScriptCase.eventually(
+        fn ->
+          Enum.any?(
+            BezgelorWorld.ScriptCase.actions(unquote(zone)),
+            &match?({_, unquote(pattern)}, &1)
+          )
+        end,
+        unquote(timeout)
+      ) ||
+        ExUnit.Assertions.flunk(
+          "no action #{unquote(Macro.to_string(pattern))}: #{inspect(BezgelorWorld.ScriptCase.actions(unquote(zone)))}"
+        )
+    end
+  end
+
+  @doc "Loaded script instances (summaries)."
+  def script_list(zone), do: Instance.scripts(zone, :list)
+
+  @doc "Recorded script errors, newest first."
+  def script_errors(zone), do: Instance.scripts(zone, :errors)
+
+  @doc "The zone's public event records."
+  def public_events(zone), do: Instance.scripts(zone, :public_events)
+
+  @doc "The instance summary for the script named `name` (first match)."
+  def script(zone, name), do: Enum.find(script_list(zone), &(&1.name == name))
+
+  @doc "A script instance's state (by name)."
+  def script_state(zone, name) do
+    case script(zone, name) do
+      nil -> nil
+      %{id: id} -> with {:ok, state} <- Instance.scripts(zone, {:state, id}), do: state
+    end
+  end
+
+  @doc "Call `hook(args..., ctx)` on the script named `name`."
+  def trigger(zone, name, hook, args) do
+    %{id: id} =
+      script(zone, name) ||
+        ExUnit.Assertions.flunk("no script #{name}: #{inspect(script_list(zone))}")
+
+    Instance.scripts(zone, {:trigger, id, hook, args})
+  end
+
+  @doc "Spawn a creature of a Creature2 id through a script action (`{:spawn, ...}` from a helper script)."
+  def creatures_of(zone, creature_id, position, range \\ 500.0) do
+    zone
+    |> Instance.creatures_in_range(position, range, true)
+    |> Enum.filter(&(&1.entity.creature_id == creature_id))
+  end
+
+  @doc "Damage a creature as `attacker`."
+  def damage(zone, guid, attacker, amount),
+    do: Instance.damage_creature(zone, guid, attacker, amount)
+
+  @doc "Poll `fun` until it returns a truthy value or `timeout` passes; returns the value (or false)."
+  def eventually(fun, timeout) do
+    deadline = System.monotonic_time(:millisecond) + timeout
+    poll(fun, deadline)
+  end
+
+  defp poll(fun, deadline) do
+    case fun.() do
+      result when result not in [nil, false] ->
+        result
+
+      _ ->
+        if System.monotonic_time(:millisecond) > deadline do
+          false
+        else
+          Process.sleep(50)
+          poll(fun, deadline)
+        end
+    end
+  end
+end

@@ -235,9 +235,30 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
       ["path" | args] ->
         if allowed?(state), do: path(args, state), else: denied(state)
 
+      ["script" | args] ->
+        if allowed?(state),
+          do:
+            reply(
+              state,
+              BezgelorWorld.Script.Commands.run(
+                args,
+                zone(state),
+                state.session_data[:entity_guid]
+              )
+            ),
+          else: denied(state)
+
       [category | args] when category in ["achievement", "title", "reputation"] ->
         if allowed?(state),
-          do: reply(state, BezgelorWorld.Progress.Commands.run(category, args, state.session_data[:character_id])),
+          do:
+            reply(
+              state,
+              BezgelorWorld.Progress.Commands.run(
+                category,
+                args,
+                state.session_data[:character_id]
+              )
+            ),
           else: denied(state)
 
       ["help" | _] ->
@@ -249,7 +270,8 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
             "!currency character add credits <amount> | !path [xp <n> | mission complete <id> | " <>
             "activate <path> | unlock <path>] | !mount unlock|summon <spell4Id> | !mount dismount | " <>
             "!achievement grant|revoke|progress|info | !title add|revoke|set|clear|all|none|list | " <>
-            "!reputation add|set|reset|list"
+            "!reputation add|set|reset|list | " <>
+            "!script list|errors|reload|signal <name>|cinematic <name>|damage <percent>"
         )
 
       [] ->
@@ -361,7 +383,8 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
           reply(state, "Summoning mount spell #{spell4_id}.")
       end
     else
-      _ -> reply(state, "#{id} isn't a mount spell (a Spell4 with a SummonMount effect, e.g. 2823).")
+      _ ->
+        reply(state, "#{id} isn't a mount spell (a Spell4 with a SummonMount effect, e.g. 2823).")
     end
   end
 
@@ -371,7 +394,8 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
   end
 
   defp mount(_args, state),
-    do: reply(state, "Usage: !mount unlock <spell4Id> | !mount summon <spell4Id> | !mount dismount")
+    do:
+      reply(state, "Usage: !mount unlock <spell4Id> | !mount summon <spell4Id> | !mount dismount")
 
   defp mount_spell?(spell4_id) do
     spell4_id
@@ -447,6 +471,13 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
       n when n in ["2", "scientist"] -> 2
       n when n in ["3", "explorer"] -> 3
       _ -> nil
+    end
+  end
+
+  defp zone(state) do
+    case state.session_data[:world_id] do
+      nil -> nil
+      world_id -> {world_id, state.session_data[:instance_id] || 1}
     end
   end
 

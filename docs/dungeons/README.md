@@ -135,7 +135,9 @@ Other findings that apply to all of them:
 
 One machine-readable file per instance:
 `apps/bezgelor_data/priv/data/instances/<slug>.json` (schema
-`bezgelor.instance.v1`). It is not loaded by any code yet.
+`bezgelor.instance.v1`). Only `script` blocks (encounter rotations and phases, see
+`BezgelorWorld.Script.EncounterSpec` and docs/research/2026-10-11-scripting.md)
+are loaded by code so far.
 
 ```text
 slug, name, kind, level, difficulties, world_id, world_asset, zone_ids,

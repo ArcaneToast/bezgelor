@@ -75,6 +75,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   # EntityType values (from NexusForever)
   # NexusForever EntityType values (NexusForever.Game.Static/Entity/EntityType.cs)
   @entity_type_nonplayer 0
+  @entity_type_door 4
   @entity_type_mount 7
   @entity_type_collectable_unit 8
   @entity_type_simple 10
@@ -107,10 +108,15 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   """
   def mailbox_type, do: @entity_type_mailbox
 
+  @doc "EntityType Door (NexusForever DoorEntity)."
+  def door_type, do: @entity_type_door
+
   # Stat enum values (from NexusForever)
   @stat_health 0
   @stat_level 10
   @stat_sheathed 15
+  @stat_stand_state 12
+  @door_health 101
 
   # StatType values
   @stat_type_integer 0
@@ -308,8 +314,9 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
     write_nonplayer_entity_model(writer, packet)
   end
 
-  # NexusForever MailboxEntityModel: CreatureId 18 bits.
-  defp write_entity_model(writer, %{entity_type: @entity_type_mailbox} = packet) do
+  # NexusForever MailboxEntityModel and DoorEntityModel: CreatureId 18 bits.
+  defp write_entity_model(writer, %{entity_type: type} = packet)
+       when type in [@entity_type_mailbox, @entity_type_door] do
     PacketWriter.write_bits(writer, packet.creature_id, 18)
   end
 
@@ -874,25 +881,41 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
     level = entity.level || template.level || 1
 
     mailbox? = spawn_def[:entity_type] == @entity_type_mailbox
+    door? = spawn_def[:entity_type] == @entity_type_door
 
     # A mailbox is a plain world entity (NexusForever MailboxEntity): only the
-    # stats captured with its spawn, no health, level or properties.
+    # stats captured with its spawn, no health, level or properties. A door
+    # (NexusForever DoorEntity) has 101 health ("sniffs showed all doors had
+    # 101hp") and its StandState: State0 (3) closed, State1 (4) open.
     stats =
       merge_spawn_stats(
-        if(mailbox?,
-          do: [],
-          else: [
-            {@stat_health, @stat_type_integer, health},
-            {@stat_level, @stat_type_integer, level},
-            {@stat_sheathed, @stat_type_integer, 0}
-          ]
-        ),
+        cond do
+          mailbox? ->
+            []
+
+          door? ->
+            [
+              {@stat_health, @stat_type_integer, @door_health},
+              {@stat_stand_state, @stat_type_data, if(Map.get(creature_state, :door_open), do: 4, else: 3)}
+            ]
+
+          true ->
+            [
+              {@stat_health, @stat_type_integer, health},
+              {@stat_level, @stat_type_integer, level},
+              {@stat_sheathed, @stat_type_integer, 0}
+            ]
+        end,
         spawn_def[:stat_overrides]
       )
 
     # Properties - BaseHealth for max health display
     properties =
-      if mailbox?, do: [], else: [{@property_base_health, max_health / 1.0, max_health / 1.0}]
+      cond do
+        mailbox? -> []
+        door? -> [{@property_base_health, @door_health / 1.0, @door_health / 1.0}]
+        true -> [{@property_base_health, max_health / 1.0, max_health / 1.0}]
+      end
 
     # Get outfit_info from entity (populated from creature data), spawn_def, or default
     outfit_info =
@@ -971,6 +994,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       type when type in @unit_model_types -> type
       @entity_type_mailbox -> @entity_type_mailbox
       @entity_type_pet -> @entity_type_pet
+      @entity_type_door -> @entity_type_door
       _ -> @entity_type_nonplayer
     end
   end

@@ -22,7 +22,6 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
               BezgelorWorld.Quest.QuestLog,
               BezgelorWorld.Mail.Service,
               BezgelorWorld.Progress,
-              BezgelorWorld.Cinematic.CinematicManager,
               BezgelorWorld.TriggerManager,
               BezgelorWorld.CreatureManager,
               BezgelorWorld.WorldManager,
@@ -43,7 +42,6 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
   alias BezgelorCore.Entity
   alias BezgelorWorld.Progress
   alias BezgelorWorld.TriggerManager
-  alias BezgelorWorld.Cinematic.CinematicManager
   alias BezgelorWorld.WorldManager
   alias BezgelorWorld.Zone.Instance, as: ZoneInstance
   alias BezgelorWorld.Zone.InstanceSupervisor
@@ -174,6 +172,10 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
         do: %{character | world_zone_id: zone_id},
         else: character
 
+    # A login (not a teleport's re-entry): zone scripts' on_login (NF
+    # Player.OnLogin when PreviousMap is null).
+    character = Map.put(character, :login, is_nil(state.session_data[:pending_teleport]))
+
     enter_zone(world_id, instance_id, entity, character, carried_cooldowns(state))
 
     # NexusForever Player.OnEnteredWorld: the teleport (if any) is complete.
@@ -187,9 +189,6 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
       ServerPlayerEnteredWorld.write(%ServerPlayerEnteredWorld{}, entered_world_writer)
 
     entered_world_data = PacketWriter.to_binary(entered_world_writer)
-
-    # Check for zone entry cinematics (e.g., tutorial intro)
-    cinematic_packets = build_cinematic_packets(state.session_data, zone_id)
 
     # Creatures near the player; registers this connection's visible set so later
     # movement updates and creature movement stay in sync (see CreatureView).
@@ -208,38 +207,16 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
       {:server_quest_list, quest_packet_data}
     ]
 
-    # Order: player entity, creatures, quest list, cinematics, entered_world (dismisses loading)
+    # Order: player entity, creatures, quest list, entered_world (dismisses loading).
+    # Zone-entry cinematics (the intro of Northern Wilds, ...) come from the
+    # zone's map scripts (BezgelorWorld.Scripts), sent by the zone right after.
     # Note: Inventory already sent via ServerPlayerCreate in CharacterSelectHandler
     final_packets =
       base_packets ++
         creature_packets ++
-        cinematic_packets ++
         [{:server_player_entered_world, entered_world_data}]
 
     {:reply_multi_world_encrypted, final_packets, state}
-  end
-
-  # Build cinematic packets if a cinematic should play on zone entry
-  defp build_cinematic_packets(session_data, zone_id) do
-    case CinematicManager.on_zone_enter(session_data, zone_id) do
-      {:play, packets} ->
-        Logger.info("Playing zone entry cinematic with #{length(packets)} packets")
-        encode_cinematic_packets(packets)
-
-      :none ->
-        []
-    end
-  end
-
-  # Encode a list of cinematic packet structs to binary format
-  defp encode_cinematic_packets(packets) do
-    Enum.map(packets, fn packet ->
-      opcode = packet.__struct__.opcode()
-      writer = PacketWriter.new()
-      {:ok, writer} = packet.__struct__.write(packet, writer)
-      data = PacketWriter.to_binary(writer)
-      {opcode, data}
-    end)
   end
 
   # Still registered in another zone instance (ClientEnteredWorld without a
