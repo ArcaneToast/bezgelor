@@ -49,7 +49,7 @@ defmodule BezgelorWorld.Zone.CreatureCombatTest do
 
         %{
           c
-          | entity: %{c.entity | creature_id: @snowstalker, level: level},
+          | entity: %{c.entity | creature_id: Keyword.get(opts, :creature_id, @snowstalker), level: level},
             ai: AI.new(position, wander_enabled: false)
         }
         |> Map.put(:spawn_def, %{faction1: 171, faction2: 171, entity_type: 0})
@@ -266,6 +266,19 @@ defmodule BezgelorWorld.Zone.CreatureCombatTest do
     assert {:server_movement_control, <<1::little-32, _::bits>>} = List.last(sent)
     # (and regenerating from there, out of combat)
     assert player_health(zone) >= 300
+    CreatureViewers.remove(guid, conn)
+  end
+
+  # Avalanche (Creature2 15615) is a prop spawned as a creature: never fights.
+  test "objects spawned as creatures neither aggro nor fight back", %{zone: zone, world_id: w} do
+    conn = connection()
+    guid = snowstalker(w, {1005.0, 10.0, 1000.0}, creature_id: 15615)
+    CreatureViewers.add(guid, conn)
+    enter(zone, conn)
+
+    refute_receive {:sent, :server_unit_entered_combat, _, _}, 1_500
+    {:ok, :damaged, _} = CreatureManager.damage_creature(w, guid, @player, 1)
+    refute AI.in_combat?(CreatureManager.get_creature(guid).ai)
     CreatureViewers.remove(guid, conn)
   end
 

@@ -193,12 +193,19 @@ defmodule BezgelorWorld.Zone.Creatures do
         {{:error, :creature_dead}, cs}
 
       creature_state ->
-        ai = AI.add_threat(creature_state.ai, attacker_guid, amount)
-
+        # Threat and combat for creatures that fight (not objects).
         creature_state =
-          if AI.in_combat?(ai),
-            do: %{creature_state | ai: ai},
-            else: enter_combat_state(%{creature_state | ai: ai}, attacker_guid, now)
+          cond do
+            not CreatureCombat.combatant?(creature_state) ->
+              creature_state
+
+            AI.in_combat?(creature_state.ai) ->
+              %{creature_state | ai: AI.add_threat(creature_state.ai, attacker_guid, amount)}
+
+            true ->
+              ai = AI.add_threat(creature_state.ai, attacker_guid, amount)
+              enter_combat_state(%{creature_state | ai: ai}, attacker_guid, now)
+          end
 
         entity = creature_state.entity
         health = max((entity.health || 0) - amount, 0)

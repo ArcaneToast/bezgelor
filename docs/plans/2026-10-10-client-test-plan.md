@@ -1,0 +1,113 @@
+# Client test plan (2026-10-10, evening)
+
+Everything below is on `main` (local commits only) and the dev server runs it.
+Each section says what to do, what you should see, and what to report if it
+doesn't happen. Sections are independent; skip any you like.
+
+Every server packet involved was checked against the client's own parser (the
+oracle), and each feature has end-to-end tests in a zone instance. What the
+tests can't tell is whether the client *behaves* as expected, which is what
+this plan is for.
+
+## Setup (already done)
+
+- Dev database migrated (inventory locations). A backup from before the
+  migration is in `~/bezgelor-backups/bezgelor_dev_before_inventory_migration.dump`
+  (restore with `pg_restore -c -h localhost -p 5433 -U bezgelor -d bezgelor_dev <file>`).
+- Tester has 25 gold (250000 copper) for vendor tests.
+- Server restarted on the latest code.
+
+**Tester is Exile** (faction 167; NexusForever's Faction enum has Exile = 167,
+Dominion = 166; an earlier summary had this backwards). The Exile NPCs around
+the crash site are friendly, and the Exile quests below are Tester's. The Yetis
+near Tester are *neutral*: they only fight back when hit. The nearest creatures
+that attack Exiles on sight are the Dominion soldiers (Swordsmen, Engineers,
+Blasterbots, levels 5–6) about 240 units east, around (4380, -717, -5315).
+
+## A. Combat
+
+1. **Right-click pacing.** Hold right-click on a Yeti. Expected: one swing per
+   second (the auto-attack has its own 1 s timer), not the earlier ~0.4 s. Key 1
+   right after a swing should not be delayed by it.
+2. **Corpses.** Kill a Yeti: the corpse stays until it respawns (about a minute).
+3. **Kinetic Energy.** After login, Rampage (key 2) is dim. Two Relentless
+   Strikes hits (key 1) should light it up (the Kinetic Energy bar fills about
+   180 per hit). Pressing Rampage with too little shows "Not enough Kinetic Energy".
+4. **Mobs fight back (new).** Hit a Yeti (they're neutral) and stop. Expected:
+   - it targets you, runs to you if needed and swings about every 1.5 s (the
+     Yeti auto-attack, spell 33251);
+   - your health bar drops (roughly 50–60 per hit against 600 health);
+   - you show as in combat (combat UI / weapon out).
+   For aggro, walk toward the Dominion soldiers east of the crash (see Setup):
+   within about 15 units they attack you on their own (they use a generic
+   one-handed sword attack; creatures' real abilities aren't in any client table).
+   Report: no attack, wrong or missing animation, damage that seems far off, or
+   creatures sliding instead of running.
+5. **Chase and leash (new).** Get a Yeti on you and run away. It should chase
+   at running speed and keep hitting when it catches you. Run more than about
+   40 units from where the fight started: it gives up, runs back and heals to
+   full, then resumes its patrol.
+6. **Neutral creatures.** Creatures that aren't hostile only fight back when hit.
+7. **Health regeneration (new).** Out of combat your health refills (about 2%
+   per second).
+8. **Kill experience (new).** Each kill gives experience: about 36 for a
+   same-level Yeti (24 plus the 50% rest bonus). The XP bar should move and
+   the combat log or chat may show the experience gained.
+
+## B. Death and resurrection (new)
+
+1. Let creatures kill you (stand in a group of Yetis).
+2. Expected: you die (death animation), the resurrection window appears with
+   **Wake Here** (free, no timer), and you control a ghost where you fell.
+3. Click Wake Here. Expected: you're alive at that spot with half health, the
+   ghost disappears and you control your character again. Creatures that
+   killed you have gone back to their spots.
+4. Report:
+   - whether the resurrection window appears at all;
+   - whether you could move the ghost (and whether moving it looks right);
+   - any "Unhandled network message" in the client log.
+   This flow is ported from NexusForever but has never been seen in a client.
+
+## C. Quests
+
+From `docs/research/2026-10-10-quests.md`; positions are in-game x, y, z.
+
+1. **Commander Durek** (4125.6, -687.0, -5246.5): his dialog offers
+   "Reporting for Duty". Accept: it shows in the tracker with two objectives.
+2. Kill 8 yetis around (4161, -718, -5342): each kill moves the yeti objective
+   by 1/8. **Note exactly what the tracker shows after the first kill.**
+   (The "free 3 Trapped Survivors" objective can't be done yet.)
+3. Relog: the quest and its progress are kept. Abandon it: it disappears and
+   Durek offers it again.
+4. **Nooks Barkbiter** (4208.9, -746.9, -5592.7): "Wreckage Refuge" completes
+   at once: +76 XP, +20 copper; not offered again; kept after relog.
+5. Optional: "Body in the Snow" (object at 3993.3, -653.9, -5674.0) and
+   "Final Farewell" (Trooper Renzo at 4539.0, -732.1, -5724.0) for more XP;
+   crossing 1710 total XP shows level 3 on the unit frame.
+6. Report server log lines starting with `[Quest]`.
+
+## D. Inventory and equipment
+
+From `docs/research/2026-10-10-inventory.md`.
+
+1. Log in: sword in the weapon slot, shield and armor in theirs, 25g shown,
+   16 empty bag slots.
+2. Drag the sword into the bag: it leaves your model and left-click punches.
+   Equip it again: Sword Strike returns. Other players (if any) see the change.
+3. Move items between bag slots; swap two items. Dropping the shield on the
+   weapon slot is refused. Destroy an item. Relog: everything where you left it.
+4. If hair or skin disappears after an equip change, report it.
+
+## E. Vendors
+
+The only NexusForever vendor with stock data is Supply Officer Mazzu
+(creature 24491) in world 870, at (-7663.98, -942.842, -683.979). Getting there
+needs a teleport, which is being built now (see travel, below). Once it's in:
+open Mazzu (4 categories, 24 items), buy item 13179 (−525 copper), sell it
+(+78, appears under buyback), buy it back (−78).
+
+## Not in this round
+
+- Teleports, taxis and recall: in progress; their checklist follows when done.
+- Loot drops: no data source (NexusForever has none); not started.
+- Mounts, chat commands, group play: not started.

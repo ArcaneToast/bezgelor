@@ -76,7 +76,16 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     creature_state
     |> Map.put(:leash_position, position)
     |> Map.put(:announced_target, nil)
+    |> Map.put(:profile, profile(creature_state))
   end
+
+  @doc """
+  Does this creature fight at all? Objects spawned as creatures (props,
+  effects, a "creature" that is an avalanche) have no attack and never enter
+  combat or aggro.
+  """
+  @spec combatant?(map()) :: boolean()
+  def combatant?(creature_state), do: not profile(creature_state).object?
 
   @doc """
   The live player an idle creature aggroes on, or nil: the nearest player
@@ -91,7 +100,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
           d <= @aggro_range + player.hit_radius + 2.0,
           do: {d, guid, player}
 
-    if candidates == [] do
+    if candidates == [] or profile(creature_state).spell4_id == nil do
       nil
     else
       unit = Unit.from_creature(creature_state)
@@ -281,7 +290,10 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
 
   defp profile(c) do
     model_info = model_info_id(c.entity.creature_id)
-    spell4_id = model_info && Store.get_creature_auto_attack(model_info)
+
+    # 0: an object, which never fights.
+    auto_attack = model_info && Store.get_creature_auto_attack(model_info)
+    spell4_id = if is_integer(auto_attack) and auto_attack > 0, do: auto_attack
 
     {range, interval} =
       case spell4_id && Store.get(:spells, spell4_id) do
@@ -298,6 +310,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
 
     %{
       spell4_id: spell4_id,
+      object?: auto_attack == 0,
       range: range,
       interval: interval,
       run_speed: (model_info && Store.get_model_run_speed(model_info)) || @default_run_speed,

@@ -351,8 +351,15 @@ AUTO_ATTACK_FAMILY_ALIASES = {
     'nerrid': 'nerid', 'harvestingworm': 'harvestworm', 'cragwolf': 'canimid',
 }
 
-# Fallback for models without a family match: the shared humanoid claws.
+# Fallbacks for models without a family match: creature models get the shared
+# humanoid claws, character (humanoid NPC) models the shared one-handed sword.
 FALLBACK_AUTO_ATTACK = 2605
+HUMANOID_AUTO_ATTACK = 5960
+# Asset folders of models that are characters (humanoid NPCs).
+HUMANOID_ASSET_FOLDERS = ('', 'npc', 'character')
+# Asset folders of models that are combatants at all; the rest (Prop, FX,
+# Structure, Icon, Item, Terrain...) are objects that never attack.
+COMBATANT_ASSET_FOLDERS = ('creature', 'mount') + HUMANOID_ASSET_FOLDERS
 
 
 def transform_creature_auto_attacks(records: list) -> list:
@@ -365,8 +372,9 @@ def transform_creature_auto_attacks(records: list) -> list:
     its asset folder (Art\\Creature\\Yeti\\Yeti.M3). This joins the two:
     #1 attacks only, deprecated/test/quest spells excluded, the standardized
     "(ct)" spells preferred, then the lowest id; a family's variants
-    ("Ikthian Claws") count when the family itself has none. Unmatched models
-    get FALLBACK_AUTO_ATTACK.
+    ("Ikthian Claws") count when the family itself has none. Unmatched
+    creature models get FALLBACK_AUTO_ATTACK, character models (humanoid NPCs)
+    HUMANOID_AUTO_ATTACK, and objects (props, effects...) 0: they never attack.
     """
     import re
 
@@ -390,9 +398,16 @@ def transform_creature_auto_attacks(records: list) -> list:
     out = []
     for record in records:
         parts = record.get('assetPath', '').replace('/', '\\').split('\\')
-        if len(parts) < 4 or parts[1].lower() != 'creature':
+        folder = parts[1].lower() if len(parts) > 2 else ''
+        if folder not in COMBATANT_ASSET_FOLDERS:
+            # An object (prop, effect, structure...): never attacks.
+            out.append({'ID': record['ID'], 'family': folder, 'spell4Id': 0, 'matched': False})
             continue
-        family = norm(parts[2])
+        if folder in HUMANOID_ASSET_FOLDERS:
+            out.append({'ID': record['ID'], 'family': 'humanoid',
+                        'spell4Id': HUMANOID_AUTO_ATTACK, 'matched': False})
+            continue
+        family = norm(parts[2]) if len(parts) > 3 else ''
         family = AUTO_ATTACK_FAMILY_ALIASES.get(family, family)
         # Exact family, else a family variant ("Ikthian Claws" for Ikthian).
         match = index.get(family) or min(
@@ -400,7 +415,7 @@ def transform_creature_auto_attacks(records: list) -> list:
             default=None)
         out.append({
             'ID': record['ID'],
-            'family': parts[2],
+            'family': parts[2] if len(parts) > 3 else folder,
             'spell4Id': match[1] if match else FALLBACK_AUTO_ATTACK,
             'matched': match is not None,
         })
