@@ -49,7 +49,6 @@ defmodule BezgelorWorld.Zone.Instance do
     ServerEntityDestroy,
     ServerEntityHealthUpdate,
     ServerEntityPropertiesUpdate,
-    ServerEntityStatUpdateFloat,
     ServerMovementControl,
     ServerPlayerHealthUpdate,
     ServerResurrectionShow,
@@ -59,9 +58,9 @@ defmodule BezgelorWorld.Zone.Instance do
 
   alias BezgelorWorld.{HarvestNodeManager, KillExperience, KillLoot, WorldManager}
   alias BezgelorWorld.Group.ZoneHooks, as: GroupHooks
-  alias BezgelorWorld.Zone.{Mounts, PlayerQuests}
+  alias BezgelorWorld.Zone.{Mounts, PlayerQuests, PlayerResources}
   alias BezgelorWorld.Zone.PlayerPaths
-  alias BezgelorWorld.Spell.{Caster, DefaultAttack, PlayerProperties, Unit, Vital}
+  alias BezgelorWorld.Spell.{Caster, DefaultAttack, PlayerProperties, Unit}
   alias BezgelorWorld.Zone.Creatures
 
   import Bitwise, only: [|||: 2]
@@ -226,6 +225,22 @@ defmodule BezgelorWorld.Zone.Instance do
           :ok
   def set_target({zone_id, instance_id}, guid, target_guid) do
     GenServer.cast(via_tuple(zone_id, instance_id), {:set_target, guid, target_guid})
+  end
+
+  @doc """
+  A player let go of an ability's key (a cast packet with ButtonPressed false):
+  a charging ChargeRelease spell fires (`Spell.Caster.release/4`).
+  """
+  @spec release_spell({non_neg_integer(), instance_id()}, non_neg_integer(), non_neg_integer()) :: :ok
+  def release_spell({zone_id, instance_id}, guid, spell4_base_id) do
+    GenServer.cast(via_tuple(zone_id, instance_id), {:release_spell, guid, spell4_base_id})
+  end
+
+  @doc "Change a player's class resource by `delta` (GM `!character resource`)."
+  @spec change_vital({non_neg_integer(), instance_id()}, non_neg_integer(), non_neg_integer(), number()) ::
+          :ok
+  def change_vital({zone_id, instance_id}, guid, vital, delta) do
+    GenServer.cast(via_tuple(zone_id, instance_id), {:change_vital, guid, vital, delta})
   end
 
   @doc "A player cancelled one of its casts (ClientSpellStopCast)."
@@ -790,6 +805,16 @@ defmodule BezgelorWorld.Zone.Instance do
     do: {:noreply, BezgelorWorld.EquipmentRefresh.refresh(state, guid)}
 
   @impl true
+  def handle_cast({:change_vital, guid, vital, delta}, state),
+    do: {:noreply, modify_vital(state, guid, vital, delta)}
+
+  @impl true
+  def handle_cast({:release_spell, guid, base_id}, state) do
+    now = System.monotonic_time(:millisecond)
+    {:noreply, update_caster(state, guid, fn caster, unit -> Caster.release(caster, base_id, unit, now) end)}
+  end
+
+  @impl true
   def handle_cast({:stop_cast, guid, cast_id}, state),
     do: {:noreply, update_caster(state, guid, fn caster -> Caster.stop(caster, cast_id) end)}
 
@@ -1044,6 +1069,9 @@ defmodule BezgelorWorld.Zone.Instance do
       path: PlayerPaths.load(character)
     }
 
+    # Resources that start full and abilities with charges (Zone.PlayerResources).
+    {info, resource_packets} = PlayerResources.enter(info, entity.guid)
+
     state = %{
       state
       | entities: Map.put(state.entities, entity.guid, entity),
@@ -1088,6 +1116,8 @@ defmodule BezgelorWorld.Zone.Instance do
     # cleared the client's).
     state =
       update_quests(state, entity.guid, &PlayerPaths.entered(&1, Map.get(character, :world_zone_id)))
+
+    deliver(state, entity.guid, resource_packets)
 
     Logger.debug(
       "Player #{entity.guid} entered zone #{state.zone_id} (#{MapSet.size(state.players)} players)"
@@ -1261,7 +1291,16 @@ defmodule BezgelorWorld.Zone.Instance do
     now = System.monotonic_time(:millisecond)
 
     {:noreply,
-     update_caster(state, guid, fn caster -> Caster.threshold_expired(caster, spell4_id, now) end)}
+     update_caster(state, guid, fn caster, unit ->
+       Caster.threshold_expired(caster, spell4_id, unit, now)
+     end)}
+  end
+
+  # An ability charge's recharge timer.
+  @impl true
+  def handle_info({:spell_recharge, guid, spell4_id}, state) do
+    now = System.monotonic_time(:millisecond)
+    {:noreply, update_caster(state, guid, fn caster -> Caster.recharge(caster, spell4_id, now) end)}
   end
 
   # A cast's cast time elapsed.
@@ -1301,6 +1340,7 @@ defmodule BezgelorWorld.Zone.Instance do
       |> regenerate_players()
 
     if rem(n, @idle_ticks) == 0, do: GroupHooks.report(state)
+    state = if rem(n, @idle_ticks) == 0, do: regenerate_resources(state), else: state
     {:noreply, state}
   end
 
@@ -1415,11 +1455,14 @@ defmodule BezgelorWorld.Zone.Instance do
   defp update_caster(state, guid, fun) do
     with %{caster: caster, ghost: nil} = info <- Map.get(state.player_info, guid),
          %Entity{} = entity <- Map.get(state.entities, guid) do
+      # In combat for InCombat prerequisites (Spell.Prerequisite type 28).
+      unit = Map.put(player_unit(entity, info), :in_combat?, MapSet.member?(state.players_in_combat, guid))
+
       {caster, actions} =
         case Function.info(fun, :arity) do
           {:arity, 1} -> fun.(caster)
-          {:arity, 2} -> fun.(caster, player_unit(entity, info))
-          {:arity, 3} -> fun.(caster, player_unit(entity, info), info)
+          {:arity, 2} -> fun.(caster, unit)
+          {:arity, 3} -> fun.(caster, unit, info)
         end
 
       {state_actions, actions} = Enum.split_with(actions, &state_action?/1)
@@ -1440,6 +1483,10 @@ defmodule BezgelorWorld.Zone.Instance do
   defp state_action?({:quest_advance, _, _, _}), do: true
   defp state_action?({:summon_mount, _, _}), do: true
   defp state_action?({:unlock_mount, _, _}), do: true
+  defp state_action?({:heal, _, _}), do: true
+  defp state_action?({:absorb, _, _, _}), do: true
+  defp state_action?({:consume_absorb, _, _}), do: true
+  defp state_action?({:forced_move, _, _}), do: true
   defp state_action?(_action), do: false
 
   defp apply_state_action(state, _guid, {:modify_vital, target, vital, delta}),
@@ -1464,6 +1511,17 @@ defmodule BezgelorWorld.Zone.Instance do
 
   defp apply_state_action(state, _guid, {:unlock_mount, target, spell4_id}),
     do: unlock_player_mount(state, target, spell4_id)
+
+  defp apply_state_action(state, _guid, {:heal, target, amount}), do: heal_player(state, target, amount)
+
+  defp apply_state_action(state, _guid, {:absorb, target, amount, duration}),
+    do: update_player_info(state, target, &PlayerResources.add_absorb(&1, amount, duration, now()))
+
+  defp apply_state_action(state, _guid, {:consume_absorb, target, amount}),
+    do: update_player_info(state, target, &PlayerResources.consume_absorb(&1, amount, now()))
+
+  defp apply_state_action(state, _guid, {:forced_move, target, position}),
+    do: forced_move(state, target, position)
 
   defp apply_state_action(state, _guid, {:damage, target_guid, amount})
        when is_map_key(state.player_info, target_guid),
@@ -1679,6 +1737,9 @@ defmodule BezgelorWorld.Zone.Instance do
             apply_state_action(state, guid, action)
 
           {:apply_aura, _target, _aura} = action, state ->
+            apply_state_action(state, guid, action)
+
+          {:consume_absorb, _target, _amount} = action, state ->
             apply_state_action(state, guid, action)
 
           _other, state ->
@@ -1973,30 +2034,93 @@ defmodule BezgelorWorld.Zone.Instance do
     entity
     |> Unit.from_player(info.character, properties, info.spells, info.vitals)
     |> Map.put(:auras, Enum.map(auras, & &1.spell4_id))
+    |> Map.put(:absorb, PlayerResources.absorb_left(info, now()))
   end
 
   # A VitalModifier on a player: store the new value and tell everyone (the
   # client shows a Warrior's Kinetic Energy from Stat Resource1). Creatures have
   # no class resources.
   defp modify_vital(state, guid, vital, delta) do
-    with %{vitals: vitals, properties: properties} = info <- Map.get(state.player_info, guid),
-         {:changed, vitals, stat, value} <- Vital.modify(vitals, properties, vital, delta) do
-      {:ok, writer} =
-        ServerEntityStatUpdateFloat.write(
-          %ServerEntityStatUpdateFloat{unit_id: guid, stat: stat, value: value},
-          PacketWriter.new()
-        )
+    case Map.get(state.player_info, guid) do
+      %{vitals: _} = info ->
+        class = Map.get(info.character, :class)
+        {info, outbound} = PlayerResources.modify_vital(info, guid, vital, delta, class)
+        deliver(state, guid, outbound)
+        put_in(state.player_info[guid], info)
 
-      send_to_players(
-        state,
-        :server_entity_stat_update_float,
-        PacketWriter.to_binary(writer),
-        nil
-      )
+      nil ->
+        state
+    end
+  end
 
-      put_in(state.player_info[guid], %{info | vitals: vitals})
-    else
-      _ -> state
+  # -- class resources, heals, absorbs, forced movement (other classes) -------
+
+  # Send Zone.PlayerResources output.
+  defp deliver(state, guid, outbound) do
+    Enum.each(outbound, fn
+      {:to_all, opcode, data} -> send_to_players(state, opcode, data, nil)
+      {:to_player, opcode, data} -> with %{connection: c} <- state.player_info[guid], do: Connection.send_packet(c, opcode, data)
+    end)
+  end
+
+  defp update_player_info(state, guid, fun) do
+    case Map.get(state.player_info, guid) do
+      nil -> state
+      info -> put_in(state.player_info[guid], fun.(info))
+    end
+  end
+
+  # Focus, Suit Power and Spell Power refill (each second).
+  defp regenerate_resources(state) do
+    Enum.reduce(state.player_info, state, fn {guid, info}, state ->
+      if info.ghost do
+        state
+      else
+        in_combat? = MapSet.member?(state.players_in_combat, guid)
+        {info, outbound} = PlayerResources.regen(info, guid, in_combat?, @creature_tick_ms * @idle_ticks)
+        deliver(state, guid, outbound)
+        put_in(state.player_info[guid], info)
+      end
+    end)
+  end
+
+  # A heal on a player: its health goes up and everyone is told (as damage_player).
+  defp heal_player(state, guid, amount) do
+    case Map.get(state.entities, guid) do
+      %Entity{health: health, max_health: max} = entity
+      when is_integer(health) and health > 0 and is_integer(max) ->
+        health = min(health + amount, max)
+        state = put_in(state.entities[guid], %{entity | health: health})
+        send_packet_to_player(state, guid, %ServerPlayerHealthUpdate{unit_id: guid, health: health})
+        send_packet_to_players(state, %ServerEntityHealthUpdate{unit_id: guid, health: health}, guid)
+        state
+
+      _ ->
+        state
+    end
+  end
+
+  # A ForcedMove (Gate's blink): the unit's new position, and a SetPosition
+  # entity command to everyone (the caster's own client included: its
+  # movement is its own, so the command isn't server controlled).
+  defp forced_move(state, guid, position) do
+    case Map.get(state.entities, guid) do
+      %Entity{type: :player} = entity ->
+        data =
+          BezgelorProtocol.CreatureMovement.encode_unit_command(guid, [
+            %{type: :set_position, position: position, blend: true}
+          ])
+
+        send_to_players(state, :server_entity_command, data, nil)
+
+        %{
+          state
+          | entities: Map.put(state.entities, guid, %{entity | position: position}),
+            spatial_grid: SpatialGrid.update(state.spatial_grid, guid, position)
+        }
+
+      _ ->
+        state
     end
   end
 
@@ -2044,6 +2168,9 @@ defmodule BezgelorWorld.Zone.Instance do
 
   defp perform_spell_action(_state, guid, _info, {:schedule_threshold, delay_ms, spell4_id}),
     do: Process.send_after(self(), {:spell_threshold, guid, spell4_id}, max(delay_ms, 0))
+
+  defp perform_spell_action(_state, guid, _info, {:schedule_recharge, delay_ms, spell4_id}),
+    do: Process.send_after(self(), {:spell_recharge, guid, spell4_id}, max(delay_ms, 0))
 
   # Teleport / RapidTransport effects: the target player's connection runs the
   # teleport (BezgelorProtocol.Teleport), which takes the player out of this zone.

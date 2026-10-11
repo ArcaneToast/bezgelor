@@ -61,20 +61,32 @@ defmodule BezgelorWorld.Spell.PlayerProperties do
     {17, 0, 1.0}
   ]
 
-  # NexusForever property_base, type 1 (subtype = class id).
+  # Focus for the classes whose abilities cost it (Esper, Medic, Spellslinger;
+  # Spell4 innateCostType 15). Beyond NexusForever, which seeds no Focus pool
+  # and 0 recovery. The client's maximum Focus is property BaseFocusPool (5),
+  # which no starting item gives (it's a gear stat, valuePerPoint 1.5), so a
+  # base pool is designed: 1000, against level 1-6 costs of 16 (Runic Healing
+  # per tick) to 152 (Crisis Wave). Recovery is UnitProperty2's default for
+  # BaseFocusRecoveryInCombat / OutofCombat (107 / 108, 0.011), read as a share
+  # of the pool per second (11 Focus/s).
+  @focus [{5, 0, 1000.0}, {107, 0, 0.011}, {108, 0, 0.011}]
+
+  # NexusForever property_base, type 1 (subtype = class id), plus Focus.
   @class %{
     # Warrior: kinetic energy cap
     1 => [{10, 0, 1000.0}],
     # Engineer: volatile energy cap
     2 => [{10, 0, 100.0}],
     # Esper: psi point cap
-    3 => [{10, 0, 5.0}],
+    3 => [{10, 0, 5.0}] ++ @focus,
     # Medic: medic core cap
-    4 => [{10, 0, 4.0}],
+    4 => [{10, 0, 4.0}] ++ @focus,
     # Stalker: suit power cap and regen
     5 => [{12, 0, 100.0}, {19, 0, 0.035}],
-    # Spellslinger: spell power cap
-    7 => [{13, 0, 100.0}]
+    # Spellslinger: spell power cap; its regeneration (ResourceRegenMultiplier_4)
+    # isn't seeded by NexusForever: 0.05 of the cap per second is designed
+    # (base abilities don't build Spell Power, surged ones cost 25).
+    7 => [{13, 0, 100.0}, {20, 0, 0.05}] ++ @focus
   }
 
   @level_scale 3

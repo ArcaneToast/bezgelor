@@ -13,7 +13,9 @@ defmodule BezgelorProtocol.Handler.CastSpellHandler do
   The client never names a spell: BagIndex is a slot of the Ability inventory,
   whose item is the Spell4Base (see `BezgelorProtocol.AbilityPackets`). The cast
   itself runs in the player's zone instance (`Zone.Instance.cast_spell/3`).
-  Like NexusForever, a release (ButtonPressed = false) doesn't cast.
+  Like NexusForever, a release (ButtonPressed = false) doesn't cast; it goes to
+  the zone as a release (`Zone.Instance.release_spell/3`), which fires a
+  charging ChargeRelease spell (Charged Shot) and is otherwise ignored.
   """
 
   @behaviour BezgelorProtocol.Handler
@@ -55,8 +57,8 @@ defmodule BezgelorProtocol.Handler.CastSpellHandler do
   # Shared by CastSpellContinuousHandler (handlers aren't told their opcode).
   def handle_cast_packet(opcode, payload, state) do
     case read(opcode, payload) do
-      {:ok, %{button_pressed: false}} ->
-        {:ok, state}
+      {:ok, %{button_pressed: false} = cast} ->
+        release(cast, state)
 
       {:ok, cast} ->
         dispatch(cast, state)
@@ -65,6 +67,18 @@ defmodule BezgelorProtocol.Handler.CastSpellHandler do
         Logger.warning("[Cast] Failed to parse #{Opcode.name(opcode)}: #{inspect(reason)}")
         {:ok, state}
     end
+  end
+
+  defp release(cast, state) do
+    session = state.session_data
+
+    with base when is_integer(base) <- Enum.at(session[:abilities] || [], cast.bag_index),
+         world_id when not is_nil(world_id) <- session[:world_id],
+         guid when not is_nil(guid) <- session[:entity_guid] do
+      ZoneInstance.release_spell({world_id, session[:instance_id] || 1}, guid, base)
+    end
+
+    {:ok, state}
   end
 
   defp dispatch(cast, state) do

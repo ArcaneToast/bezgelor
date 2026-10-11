@@ -13,6 +13,10 @@ defmodule BezgelorProtocol.Packets.World.ServerCombatLog do
     * `{:mount, %{dismounted: bool, cast_data: ...}}` - CombatLogMount (type 25):
       the client's combat log shows "<target> summons a mount" or, with
       `dismounted`, "<target> dismounted".
+    * `{:heal, %{amount, overheal, absorption, effect_type, cast_data}}` -
+      CombatLogHeal (type 12): heal and overheal amounts, absorption (unused
+      by the client, NexusForever), effect type (8 bits), cast data.
+    * `{:absorption, %{amount, cast_data}}` - CombatLogAbsorption (type 0).
 
   Cast data (CombatLogCastData): caster id, target id (uint32), spell4 id (18 bits),
   combat result (4 bits).
@@ -21,7 +25,9 @@ defmodule BezgelorProtocol.Packets.World.ServerCombatLog do
 
   alias BezgelorProtocol.PacketWriter
 
+  @type_absorption 0
   @type_damage 3
+  @type_heal 12
   @type_deflect 17
   @type_mount 25
 
@@ -63,6 +69,25 @@ defmodule BezgelorProtocol.Packets.World.ServerCombatLog do
      |> PacketWriter.write_bits(@type_mount, 6)
      |> write_bool(Map.get(m, :dismounted, false))
      |> write_cast_data(m.cast_data)}
+  end
+
+  def write(%__MODULE__{entry: {:heal, h}}, writer) do
+    {:ok,
+     writer
+     |> PacketWriter.write_bits(@type_heal, 6)
+     |> PacketWriter.write_uint32(Map.get(h, :amount, 0))
+     |> PacketWriter.write_uint32(Map.get(h, :overheal, 0))
+     |> PacketWriter.write_uint32(Map.get(h, :absorption, 0))
+     |> PacketWriter.write_bits(Map.get(h, :effect_type, 0), 8)
+     |> write_cast_data(h.cast_data)}
+  end
+
+  def write(%__MODULE__{entry: {:absorption, a}}, writer) do
+    {:ok,
+     writer
+     |> PacketWriter.write_bits(@type_absorption, 6)
+     |> PacketWriter.write_uint32(Map.get(a, :amount, 0))
+     |> write_cast_data(a.cast_data)}
   end
 
   defp write_cast_data(writer, c) do

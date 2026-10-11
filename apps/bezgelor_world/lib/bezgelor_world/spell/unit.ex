@@ -5,12 +5,13 @@ defmodule BezgelorWorld.Spell.Unit do
 
       %{guid, type: :player | :creature, entity_type, position, rotation, hit_radius,
         faction, level, health, max_health, shield, max_shield, properties, alive?,
-        abilities, action_set, vitals, auras}
+        abilities, action_set, vitals, auras, class}
 
   `abilities` (known) and `action_set` (Limited Action Set) are Spell4Base ids,
   for prerequisites (`BezgelorWorld.Spell.Prerequisite`); empty for creatures.
   `vitals` are class resources (`BezgelorWorld.Spell.Vital`), `auras` the
-  Spell4 ids the unit is under (none are tracked yet).
+  Spell4 ids the unit is under (none are tracked yet), `class` a player's class
+  id (nil for creatures; resolves class-specific vitals).
 
   `entity_type` is NexusForever's EntityType (0 NonPlayer, 20 Player, ...).
   """
@@ -59,7 +60,8 @@ defmodule BezgelorWorld.Spell.Unit do
       abilities: Map.get(spells, :abilities, []),
       action_set: Map.get(spells, :action_set, []),
       vitals: vitals,
-      auras: []
+      auras: [],
+      class: Map.get(character, :class)
     }
   end
 
@@ -97,7 +99,8 @@ defmodule BezgelorWorld.Spell.Unit do
       action_set: [],
       vitals: %{},
       # Spell4 ids of the lasting effects on it (UnderSpell prerequisites).
-      auras: creature_state |> Map.get(:auras, %{}) |> Map.values() |> Enum.map(& &1.spell4_id)
+      auras: creature_state |> Map.get(:auras, %{}) |> Map.values() |> Enum.map(& &1.spell4_id),
+      class: nil
     }
   end
 

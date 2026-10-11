@@ -151,7 +151,8 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
         reply(
           state,
           "Commands: !teleport coordinates <x> <y> <z> [world] | !teleport location <id> | " <>
-            "!character xp <amount> | !character level <level> | !item add <id> [quantity] | " <>
+            "!character xp <amount> | !character level <level> | " <>
+            "!character resource <vital> <amount> | !item add <id> [quantity] | " <>
             "!currency character add credits <amount> | !path [xp <n> | mission complete <id> | " <>
             "activate <path> | unlock <path>] | !mount unlock|summon <spell4Id> | !mount dismount"
         )
@@ -192,8 +193,25 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
     end
   end
 
+  # Beyond NexusForever: add to a class resource (Spell.Vital: 6 is Kinetic
+  # Energy / Psi Points / Volatility / Actuators, 8 Suit Power, 9 Spell Power,
+  # 15 Focus; negative amounts take away), for trying the spenders.
+  defp character(["resource", vital, amount], state) do
+    with {v, ""} <- Integer.parse(vital),
+         {n, ""} <- Integer.parse(amount) do
+      zone_cast(state, &Instance.change_vital(&1, &2, v, n))
+      reply(state, "Resource #{v} changed by #{n}.")
+    else
+      _ -> reply(state, "Usage: !character resource <vital> <amount>")
+    end
+  end
+
   defp character(_args, state),
-    do: reply(state, "Usage: !character xp <amount> | !character level <level>")
+    do:
+      reply(
+        state,
+        "Usage: !character xp <amount> | !character level <level> | !character resource <vital> <amount>"
+      )
 
   defp item(["add", id | rest], state) do
     with {item_id, ""} <- Integer.parse(id),

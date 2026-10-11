@@ -78,6 +78,24 @@ defmodule BezgelorProtocol.CreatureMovement do
     ]
   end
 
+  @doc """
+  Like `encode/2` but not server controlled: for a player's own unit, whose
+  movement its client keeps (a ForcedMove such as Gate's blink).
+  """
+  @spec encode_unit_command(non_neg_integer(), [map()]) :: binary()
+  def encode_unit_command(guid, commands) do
+    packet = %ServerEntityCommand{
+      guid: guid,
+      time: BezgelorCore.EntityClock.now(),
+      time_reset: false,
+      server_controlled: false,
+      commands: commands
+    }
+
+    {:ok, writer} = ServerEntityCommand.write(packet, PacketWriter.new())
+    PacketWriter.to_binary(writer)
+  end
+
   @doc "Serialize commands into a ServerEntityCommand payload for `guid`."
   @spec encode(non_neg_integer(), [map()]) :: binary()
   def encode(guid, commands) do
