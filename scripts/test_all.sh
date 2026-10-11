@@ -30,6 +30,9 @@ set -u
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT" || exit 2
+# A full suite is a heavy job: take the machine-wide lock shared with other
+# sessions on this host (scripts/limited.sh, <LIMIT_LOCK_PREFIX>.lock).
+export LIMIT_HEAVY="${LIMIT_HEAVY:-1}"
 
 # Dependency order; the world suite is last because it is by far the slowest.
 ALL_APPS=(core crypto data db protocol realm auth api portal dev world)
@@ -127,7 +130,7 @@ for app in "${apps[@]}"; do
   fi
   printf '==> bezgelor_%s ... ' "$app"
   start=$(date +%s.%N)
-  (cd "$dir" && mix test "${test_flags[@]}" "${mix_args[@]}") >"$log" 2>&1
+  (cd "$dir" && "$ROOT/scripts/limited.sh" mix test "${test_flags[@]}" "${mix_args[@]}") >"$log" 2>&1
   code=$?
   end=$(date +%s.%N)
   secs=$(awk -v a="$start" -v b="$end" 'BEGIN { printf "%.1f", b - a }')

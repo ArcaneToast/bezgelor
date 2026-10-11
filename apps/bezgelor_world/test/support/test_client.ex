@@ -133,7 +133,7 @@ defmodule BezgelorWorld.TestClient do
     # zone sends hundreds of entities on entry).
     packets
     |> Task.async_stream(fn {name, payload} -> {name, check(client, name, payload)} end,
-      max_concurrency: String.to_integer(System.get_env("ORACLE_WORKERS", "4")),
+      max_concurrency: String.to_integer(System.get_env("ORACLE_WORKERS", "1")),
       timeout: :infinity
     )
     |> Enum.each(fn {:ok, {name, result}} -> assert {^name, :ok} = {name, result} end)

@@ -5,7 +5,7 @@ defmodule BezgelorProtocol.ClientOracle do
   Runs the client's unpack function for a message (located by the Ghidra message
   table) under the Unicorn CPU emulator, via our `tools/community/oracle/oracle.py`
   in batch mode: a small pool of long-lived Python workers
-  (`BezgelorProtocol.ClientOracle.Pool`, `ORACLE_WORKERS`, default 4), one
+  (`BezgelorProtocol.ClientOracle.Pool`, `ORACLE_WORKERS`, default 1: each worker maps the client image, about 1.4 GB), one
   message per line. A process per packet saturated the machine when several
   test runs checked hundreds of packets at once. Neither the client binary nor the decompiled
   material is part of this repository, so tests using this are tagged
@@ -15,7 +15,7 @@ defmodule BezgelorProtocol.ClientOracle do
     * `WILDSTAR_CLIENT_EXE` (default `$XDG_DATA_HOME/bezgelor/client/Client64/WildStar64.exe`)
     * `WILDSTAR_ORACLE_DIR` (default `$XDG_DATA_HOME/bezgelor/re/ghidra`; must contain
       `venv/bin/python` (with unicorn) and `message_table.csv`)
-    * `ORACLE_WORKERS` (default 4): batch workers per test run
+    * `ORACLE_WORKERS` (default 1): batch workers per test run (about 1.4 GB each)
   """
 
   alias BezgelorProtocol.{Opcode, PacketWriter}
@@ -129,7 +129,7 @@ defmodule BezgelorProtocol.ClientOracle.Pool do
     :global.trans({__MODULE__, self()}, fn ->
       case :persistent_term.get({__MODULE__, :workers}, nil) do
         nil ->
-          size = String.to_integer(System.get_env("ORACLE_WORKERS", "4"))
+          size = String.to_integer(System.get_env("ORACLE_WORKERS", "1"))
 
           workers =
             for _ <- 1..size do
