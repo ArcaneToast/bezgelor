@@ -1,0 +1,687 @@
+defmodule BezgelorWorld.Zone.PlayerPaths do
+  @moduledoc """
+  The path side of a player owned by a zone instance: path XP and levels with
+  their rewards (NexusForever `PathManager`), path change and unlock requests
+  (`ClientPathChangeRequestHandler` / `ClientPathUnlockHandler`), and path
+  missions - designed, NexusForever has none (`BezgelorWorld.Path.Missions`).
+
+  Like `BezgelorWorld.Zone.PlayerQuests`, every function takes the player's
+  zone `info` and returns `{info, outbound}` (`{:player | :all, opcode, payload}`).
+  The state is `info.path`:
+
+      %{active, entries: %{path => %{path, unlocked, total_xp, level_rewarded}},
+        activated_at, missions: %{mission_id => progress}, episode, zone_id,
+        checked_units: %{mission_id => MapSet of unit guids}}
+
+  ## Episodes (designed from the client's handlers)
+
+  The client only knows the episodes and missions the server sends, and
+  forgets them on every ServerPathInitialise (each map entry). So on entering
+  a zone instance, and when the player crosses into another top-level zone,
+  the player gets ServerPathEpisodeProgress for the episode of its active path
+  in that zone (PathEpisode.worldZoneId, through parent zones) and for every
+  other episode it has progress in, then ServerPathSetCurrentEpisode.
+
+  Every mission of the current episode that the player's faction can do is
+  given (unlocked) on arrival - live WildStar unlocked most of them as the
+  player came near or met the contact NPC; there is no proximity system yet.
+  A mission's progress is saved once it changes.
+
+  ## Rewards (designed where NexusForever has nothing)
+
+    * Mission complete: path XP (`Missions.reward_xp/2`).
+    * Episode complete (every mission of it done): its PathReward type 2 items.
+    * Path level: NexusForever `GrantLevelUpReward` - PathReward type 0 rows of
+      the PathLevel id without flags or prerequisite: items (reason PathReward)
+      and spells (the path abilities, added to the spell book now). Titles
+      aren't granted (no title system); NexusForever's level-up spell 53234
+      isn't cast.
+  """
+
+  import Bitwise
+
+  require Logger
+
+  alias BezgelorData.Paths, as: PathData
+  alias BezgelorData.Store, as: DataStore
+  alias BezgelorProtocol.{AbilityPackets, PacketWriter, PathPackets}
+
+  alias BezgelorProtocol.Packets.World.{
+    ServerItemError,
+    ServerPathChangeResult,
+    ServerPathEpisodeProgress,
+    ServerPathMissionUpdate,
+    ServerPathSetCurrentEpisode,
+    ServerPathUnlockResult,
+    ServerPathUpdateXp,
+    ServerSetUnitPathType
+  }
+
+  alias BezgelorWorld.Inventory
+  alias BezgelorWorld.Path.{Missions, Store}
+
+  @type outbound :: [{:player | :all, atom(), binary()}]
+
+  # GenericError
+  @ok 0x00
+  @path_already_unlocked 0xA2
+  @path_insufficient_funds 0xA3
+  @path_change_insufficient_funds 0xA4
+  @path_change_not_unlocked 0xA5
+  @path_change_on_cooldown 0xA6
+  @path_change_requested 0xA7
+
+  # GameFormula: path change cooldown (s) / bypass cost, unlock cost (service tokens)
+  @formula_change 2366
+
+  # ---------------------------------------------------------------------------
+  # Loading and episodes
+
+  @doc "The path state of a character entering a zone, from the store."
+  @spec load(map()) :: map()
+  def load(character) do
+    active = active_path(character)
+
+    stored =
+      case Map.get(character, :id) do
+        id when is_integer(id) -> Store.impl().load(id, active)
+        _ -> nil
+      end
+
+    stored =
+      stored ||
+        %{
+          entries:
+            Map.new(0..3, &{&1, %{path: &1, unlocked: &1 == active, total_xp: 0, level_rewarded: 0}}),
+          missions: %{},
+          activated_at: nil
+        }
+
+    %{
+      active: active,
+      entries: stored.entries,
+      activated_at: stored.activated_at,
+      missions: stored.missions,
+      episode: nil,
+      zone_id: nil,
+      checked_units: %{}
+    }
+  end
+
+  @doc """
+  The player entered the zone instance in WorldZone `zone_id`: its episodes
+  (see the moduledoc), the current one last.
+  """
+  @spec entered(map(), non_neg_integer() | nil) :: {map(), outbound()}
+  def entered(info, zone_id) do
+    info = ensure_loaded(info)
+    path = info.path
+    current = PathData.episode_for_zone(path.active, zone_id)
+    {info, current_missions} = give_episode_missions(info, current)
+
+    episode_ids =
+      info.path.missions
+      |> Map.keys()
+      |> Enum.map(&PathData.mission/1)
+      |> Enum.reject(&is_nil/1)
+      |> Enum.filter(&(&1.pathTypeEnum == path.active))
+      |> Enum.map(& &1.pathEpisodeId)
+      |> Enum.uniq()
+      |> Enum.reject(&(current && &1 == current.id))
+      |> Enum.sort()
+
+    others = for id <- episode_ids, do: player(episode_progress(info, id))
+
+    current_out =
+      case current do
+        nil -> []
+        ep -> [player(%ServerPathEpisodeProgress{episode_id: ep.id, missions: Enum.map(current_missions, &wire/1)})]
+      end
+
+    episode_id = if current, do: current.id, else: 0
+    info = put_in(info.path.episode, episode_id)
+    info = put_in(info.path.zone_id, zone_id)
+
+    {info, others ++ current_out ++ [player(%ServerPathSetCurrentEpisode{episode_id: episode_id})]}
+  end
+
+  @doc """
+  The player crossed into WorldZone `zone_id` (ClientZoneChange): when that
+  zone has another episode of the active path, it becomes the current one.
+  """
+  @spec zone_changed(map(), non_neg_integer()) :: {map(), outbound()}
+  def zone_changed(info, zone_id) do
+    info = ensure_loaded(info)
+
+    case PathData.episode_for_zone(info.path.active, zone_id) do
+      %{id: id} = episode when id != info.path.episode ->
+        {info, missions} = give_episode_missions(info, episode)
+        info = info |> put_in([:path, :episode], id) |> put_in([:path, :zone_id], zone_id)
+
+        {info,
+         [
+           player(%ServerPathEpisodeProgress{episode_id: id, missions: Enum.map(missions, &wire/1)}),
+           player(%ServerPathSetCurrentEpisode{episode_id: id})
+         ]}
+
+      _ ->
+        {put_in(info.path.zone_id, zone_id), []}
+    end
+  end
+
+  # The current episode's missions for the player's faction, given (saved
+  # progress or new) - returns the progress list for the client.
+  defp give_episode_missions(info, nil), do: {info, []}
+
+  defp give_episode_missions(info, episode) do
+    rows = PathData.episode_missions(episode.id, Map.get(info.character, :faction_id))
+
+    missions =
+      for row <- rows, do: Map.get(info.path.missions, row.id) || Missions.new(row)
+
+    {info, missions}
+  end
+
+  # An episode the player has progress in but isn't in: its missions for the
+  # player's faction, with saved progress.
+  defp episode_progress(info, episode_id) do
+    rows = PathData.episode_missions(episode_id, Map.get(info.character, :faction_id))
+
+    %ServerPathEpisodeProgress{
+      episode_id: episode_id,
+      missions: for(row <- rows, do: wire(Map.get(info.path.missions, row.id) || Missions.new(row)))
+    }
+  end
+
+  # ---------------------------------------------------------------------------
+  # Mission progress
+
+  @doc "The player got kill credit for a creature: Assassinate / SWAT missions."
+  @spec creature_killed(map(), non_neg_integer()) :: {map(), outbound()}
+  def creature_killed(info, creature_id) do
+    progress_missions(info, fn row, progress ->
+      case Missions.driver(row) do
+        {:kill, target} ->
+          if Missions.targets?(target, creature_id),
+            do: {:update, Missions.add_one(progress, target)},
+            else: :skip
+
+        _ ->
+          :skip
+      end
+    end)
+  end
+
+  @doc """
+  The player activated (ClientActivateUnitCast) unit `unit_guid` of creature
+  `creature_id`: Demolition / Rescue / ActivateChecklist missions. A checklist
+  counts each unit once.
+  """
+  @spec activated(map(), non_neg_integer(), non_neg_integer() | nil) :: {map(), outbound()}
+  def activated(info, creature_id, unit_guid \\ nil) do
+    progress_missions(info, fn row, progress ->
+      case Missions.driver(row) do
+        {:activate, target} ->
+          if Missions.targets?(target, creature_id),
+            do: {:update, Missions.add_one(progress, target)},
+            else: :skip
+
+        {:activate_checklist, target} ->
+          checked = get_in(info, [:path, :checked_units, row.id]) || MapSet.new()
+
+          cond do
+            not Missions.targets?(target, creature_id) -> :skip
+            unit_guid && MapSet.member?(checked, unit_guid) -> :skip
+            true -> {:update, Missions.add_check(progress, target), {:checked, unit_guid}}
+          end
+
+        _ ->
+          :skip
+      end
+    end)
+  end
+
+  # Run `fun` over the current episode's open missions of the active path;
+  # apply the updates it returns.
+  defp progress_missions(info, fun) do
+    info = ensure_loaded(info)
+
+    case info.path.episode do
+      id when is_integer(id) and id > 0 ->
+        rows = PathData.episode_missions(id, Map.get(info.character, :faction_id))
+
+        Enum.reduce(rows, {info, []}, fn row, {info, out} ->
+          progress = Map.get(info.path.missions, row.id) || Missions.new(row)
+
+          if progress.completed do
+            {info, out}
+          else
+            case fun.(row, progress) do
+              :skip ->
+                {info, out}
+
+              {:update, new} ->
+                {info, more} = save_progress(info, row, progress, new)
+                {info, out ++ more}
+
+              {:update, new, {:checked, guid}} ->
+                info =
+                  if guid,
+                    do:
+                      update_in(info.path.checked_units, fn units ->
+                        Map.update(units, row.id, MapSet.new([guid]), &MapSet.put(&1, guid))
+                      end),
+                    else: info
+
+                {info, more} = save_progress(info, row, progress, new)
+                {info, out ++ more}
+            end
+          end
+        end)
+
+      _ ->
+        {info, []}
+    end
+  end
+
+  @doc """
+  Complete a mission outright (GM command). For a mission outside the current
+  episode the client is sent that episode afterwards (it ignores updates for
+  missions it doesn't know).
+  """
+  @spec complete_mission(map(), non_neg_integer()) :: {map(), outbound()}
+  def complete_mission(info, mission_id) do
+    info = ensure_loaded(info)
+
+    with %{} = row <- PathData.mission(mission_id),
+         progress = Map.get(info.path.missions, mission_id) || Missions.new(row),
+         false <- progress.completed do
+      {info, out} = save_progress(info, row, progress, Missions.complete(progress, row))
+
+      episode_out =
+        if row.pathEpisodeId == info.path.episode,
+          do: [],
+          else: [player(episode_progress(info, row.pathEpisodeId))]
+
+      {info, out ++ episode_out}
+    else
+      _ -> {info, []}
+    end
+  end
+
+  # Save a mission's new progress, tell the client, and reward a completion.
+  defp save_progress(info, _row, old, old), do: {info, []}
+
+  defp save_progress(info, row, old, new) do
+    info = put_in(info.path.missions[row.id], new)
+    store(info, &Store.impl().save_mission(&1, new))
+
+    update = player(struct(ServerPathMissionUpdate, wire(new)))
+
+    if new.completed and not old.completed do
+      Logger.info("[Path] Character #{character_id(info)} completed path mission #{row.id}")
+      {info, reward_out} = mission_completed(info, row)
+      {info, [update | reward_out]}
+    else
+      {info, [update]}
+    end
+  end
+
+  defp mission_completed(info, row) do
+    path = info.path.active
+    level = level(info, path)
+    {info, xp_out} = add_xp(info, Missions.reward_xp(path, level))
+    {info, episode_out} = maybe_episode_complete(info, row.pathEpisodeId)
+    {info, xp_out ++ episode_out}
+  end
+
+  defp maybe_episode_complete(info, episode_id) do
+    rows = PathData.episode_missions(episode_id, Map.get(info.character, :faction_id))
+
+    done? =
+      rows != [] and
+        Enum.all?(rows, fn row -> match?(%{completed: true}, Map.get(info.path.missions, row.id)) end)
+
+    if done? do
+      Logger.info("[Path] Character #{character_id(info)} completed path episode #{episode_id}")
+
+      out =
+        for reward <- PathData.episode_rewards(episode_id),
+            reward.item2Id > 0,
+            packet <- give_item(info, reward.item2Id, max(reward.count, 1)),
+            do: player(packet)
+
+      {info, out}
+    else
+      {info, []}
+    end
+  end
+
+  # ---------------------------------------------------------------------------
+  # XP and levels
+
+  @doc """
+  Add path XP to the active path (NexusForever `PathManager.AddXp`): nothing at
+  the level cap; each level gained grants its rewards; ServerPathUpdateXP with
+  the new total (the client works out the level itself).
+  """
+  @spec add_xp(map(), non_neg_integer()) :: {map(), outbound()}
+  def add_xp(info, amount) when amount <= 0, do: {ensure_loaded(info), []}
+
+  def add_xp(info, amount) do
+    info = ensure_loaded(info)
+    path = info.path.active
+    entry = info.path.entries[path]
+    old_level = PathData.level_for_xp(path, entry.total_xp)
+
+    if old_level >= PathData.max_level() do
+      {info, []}
+    else
+      total = entry.total_xp + amount
+      new_level = PathData.level_for_xp(path, total)
+      entry = %{entry | total_xp: total}
+      info = put_in(info.path.entries[path], entry)
+
+      {info, reward_out} =
+        if new_level > old_level,
+          do: level_rewards(info, path, (old_level + 1)..new_level//1),
+          else: {info, []}
+
+      store(info, &Store.impl().save_entry(&1, info.path.entries[path]))
+      {info, [player(%ServerPathUpdateXp{total_xp: total}) | reward_out]}
+    end
+  end
+
+  defp level_rewards(info, path, levels) do
+    Logger.info("[Path] Character #{character_id(info)} reached path level #{Enum.max(levels)}")
+
+    {info, out, spells} =
+      Enum.reduce(levels, {info, [], []}, fn level, {info, out, spells} ->
+        rewards = for r <- PathData.level_rewards(path, level), r.prerequisiteId == 0, do: r
+
+        items =
+          for r <- rewards, r.item2Id > 0, packet <- give_item(info, r.item2Id, 1), do: player(packet)
+
+        new_spells = for r <- rewards, r.spell4Id > 0, do: r.spell4Id
+
+        for r <- rewards, r.characterTitleId > 0,
+            do: Logger.info("[Path] Title #{r.characterTitleId} not granted (no title system)")
+
+        {info, out ++ items, spells ++ new_spells}
+      end)
+
+    info = put_in(info.path.entries[path].level_rewarded, Enum.max(levels))
+    {info, ability_out} = add_abilities(info, spells)
+    {info, out ++ ability_out}
+  end
+
+  # Path ability spells into the spell book now (NexusForever SpellManager.AddSpell).
+  defp add_abilities(info, spell4_ids) do
+    known = get_in(info, [:spells, :abilities]) || []
+
+    new =
+      spell4_ids
+      |> Enum.map(&AbilityPackets.spell4_base/1)
+      |> Enum.reject(&(is_nil(&1) or &1 in known))
+      |> Enum.uniq()
+
+    if new == [] or not is_integer(character_id(info)) do
+      {info, []}
+    else
+      packets = AbilityPackets.added_packets(info.character, length(known), new)
+      if is_pid(Map.get(info, :connection)), do: send(info.connection, {:abilities_added, new})
+      info = if Map.has_key?(info, :spells), do: update_in(info.spells.abilities, &(&1 ++ new)), else: info
+      {info, Enum.map(packets, fn {opcode, data} -> {:player, opcode, data} end)}
+    end
+  end
+
+  # ---------------------------------------------------------------------------
+  # Path change and unlock
+
+  @doc """
+  ClientPathChangeRequest (NexusForever `ClientPathChangeRequestHandler`): the
+  change cooldown (GameFormula 2366: seconds, token cost) can only be skipped
+  with service tokens, which nobody has here. `force: true` (GM command)
+  skips the checks except "already active".
+  """
+  @spec change_path(map(), 0..3, boolean(), keyword()) :: {map(), outbound()}
+  def change_path(info, path, use_tokens, opts \\ []) do
+    info = ensure_loaded(info)
+    now = Keyword.get(opts, :now, DateTime.utc_now())
+    force = Keyword.get(opts, :force, false)
+    {cooldown, _cost} = change_cooldown()
+
+    on_cooldown =
+      case info.path.activated_at do
+        nil -> false
+        at -> DateTime.diff(now, at, :second) < cooldown
+      end
+
+    result =
+      cond do
+        path not in 0..3 -> @path_change_not_unlocked
+        path == info.path.active -> @path_change_requested
+        force -> @ok
+        on_cooldown and not use_tokens -> @path_change_on_cooldown
+        on_cooldown -> @path_change_insufficient_funds
+        not info.path.entries[path].unlocked -> @path_change_not_unlocked
+        true -> @ok
+      end
+
+    if result == @ok do
+      activate_path(info, path, now)
+    else
+      {info, [player(%ServerPathChangeResult{result: result})]}
+    end
+  end
+
+  # NexusForever PathManager.ActivatePath: result, unit path type to everyone,
+  # the path log; then the new path's episodes (the path log reset the
+  # client's) and its abilities.
+  defp activate_path(info, path, now) do
+    Logger.info("[Path] Character #{character_id(info)} changed path to #{path}")
+    store(info, &Store.impl().set_active_path(&1, path, now))
+
+    entries = Map.update!(info.path.entries, path, &%{&1 | unlocked: true})
+    character = info.character |> Map.put(:active_path, path) |> Map.put(:path_activated_at, now)
+
+    info =
+      %{info | character: character}
+      |> put_in([:path], %{info.path | active: path, entries: entries, activated_at: now, episode: nil})
+
+    log = PathPackets.initialise(path, entries, now, now)
+    {info, episode_out} = entered(info, info.path.zone_id)
+
+    level = level(info, path)
+    {info, ability_out} = add_abilities(info, PathData.ability_spells(path, level))
+
+    {info,
+     [
+       player(%ServerPathChangeResult{result: @ok}),
+       all(%ServerSetUnitPathType{unit_id: Map.get(info, :guid, 0), path: path}),
+       player(log)
+     ] ++ episode_out ++ ability_out}
+  end
+
+  @doc """
+  ClientPathUnlockRequest (NexusForever `ClientPathUnlockHandler`): costs
+  service tokens (GameFormula 2365), which nobody has here. `force: true`
+  (GM command) unlocks for free.
+  """
+  @spec unlock_path(map(), 0..3, keyword()) :: {map(), outbound()}
+  def unlock_path(info, path, opts \\ []) do
+    info = ensure_loaded(info)
+
+    result =
+      cond do
+        path not in 0..3 -> @path_insufficient_funds
+        info.path.entries[path].unlocked -> @path_already_unlocked
+        Keyword.get(opts, :force, false) -> @ok
+        true -> @path_insufficient_funds
+      end
+
+    if result == @ok do
+      info = put_in(info.path.entries[path].unlocked, true)
+      store(info, &Store.impl().save_entry(&1, info.path.entries[path]))
+      log = PathPackets.initialise(info.path.active, info.path.entries, info.path.activated_at)
+      {info, episode_out} = entered(info, info.path.zone_id)
+
+      {info,
+       [player(%ServerPathUnlockResult{result: @ok, unlocked_path_mask: unlocked_mask(info)}), player(log)] ++
+         episode_out}
+    else
+      {info, [player(%ServerPathUnlockResult{result: result, unlocked_path_mask: unlocked_mask(info)})]}
+    end
+  end
+
+  # ---------------------------------------------------------------------------
+
+  @doc "The active path's level."
+  @spec level(map(), 0..3) :: pos_integer()
+  def level(info, path), do: PathData.level_for_xp(path, info.path.entries[path].total_xp)
+
+  @doc """
+  Run a path request for the player (`BezgelorWorld.Zone.Instance.path/3`):
+  `{:change, path, use_tokens}`, `{:unlock, path}`, `{:zone, world_zone_id}`,
+  and the GM commands `{:add_xp, n}`, `{:complete_mission, id}`,
+  `{:force_change, path}`, `{:force_unlock, path}`, `:describe`.
+  """
+  @spec request(map(), tuple() | atom()) :: {map(), outbound()}
+  def request(info, {:change, path, use_tokens}), do: change_path(info, path, use_tokens)
+  def request(info, {:unlock, path}), do: unlock_path(info, path)
+  def request(info, {:zone, zone_id}), do: zone_changed(info, zone_id)
+  def request(info, {:add_xp, amount}), do: add_xp(info, amount)
+  def request(info, {:complete_mission, id}), do: complete_mission(info, id)
+  def request(info, {:force_change, path}), do: change_path(info, path, false, force: true)
+  def request(info, {:force_unlock, path}), do: unlock_path(info, path, force: true)
+
+  def request(info, :describe) do
+    info = ensure_loaded(info)
+    lines = [describe(info) | mission_lines(info)]
+
+    {info,
+     Enum.map(lines, fn line ->
+       player(BezgelorProtocol.Packets.World.Chat.ServerChat.system(line))
+     end)}
+  end
+
+  def request(info, other) do
+    Logger.warning("[Path] Unknown path request #{inspect(other)}")
+    {info, []}
+  end
+
+  @doc "A short description of the path state (GM command)."
+  @spec describe(map()) :: String.t()
+  def describe(info) do
+    info = ensure_loaded(info)
+    path = info.path.active
+    entry = info.path.entries[path]
+
+    "Path #{path_name(path)} level #{level(info, path)} (#{entry.total_xp} XP), " <>
+      "episode #{info.path.episode || 0}"
+  end
+
+  # The current episode's missions: id, type, progress (GM command).
+  defp mission_lines(info) do
+    case info.path.episode do
+      id when is_integer(id) and id > 0 ->
+        for row <- PathData.episode_missions(id, Map.get(info.character, :faction_id)) do
+          progress = Map.get(info.path.missions, row.id) || Missions.new(row)
+
+          needed =
+            case Missions.driver(row) do
+              {_, target} -> "/#{Missions.needed(target)}"
+              :none -> " (no server progress yet)"
+            end
+
+          state = if progress.completed, do: "complete", else: "#{progress.objective_flags}#{needed}"
+          "  mission #{row.id} type #{row.pathMissionTypeEnum}: #{state}"
+        end
+
+      _ ->
+        ["  (no episode for this zone)"]
+    end
+  end
+
+  defp path_name(0), do: "Soldier"
+  defp path_name(1), do: "Settler"
+  defp path_name(2), do: "Scientist"
+  defp path_name(3), do: "Explorer"
+
+  defp unlocked_mask(info) do
+    Enum.reduce(info.path.entries, 0, fn {path, entry}, mask ->
+      if entry.unlocked, do: bor(mask, bsl(1, path)), else: mask
+    end)
+  end
+
+  defp change_cooldown do
+    case DataStore.get_game_formula(@formula_change) do
+      {:ok, %{dataint0: seconds, dataint01: cost}} -> {seconds, cost}
+      _ -> {1800, 10}
+    end
+  end
+
+  defp give_item(info, item_id, count) do
+    case character_id(info) do
+      nil ->
+        []
+
+      id ->
+        model = Inventory.load(id)
+
+        with {:ok, model} <- Inventory.create(model, item_id, count, :path_reward),
+             {:ok, packets} <- Inventory.commit(model) do
+          packets
+        else
+          {:error, :item_inventory_full} -> [%ServerItemError{error_code: :item_inventory_full}]
+          {:error, reason} ->
+            Logger.warning("[Path] Reward item #{item_id} failed: #{inspect(reason)}")
+            []
+        end
+    end
+  rescue
+    error ->
+      Logger.warning("[Path] Reward item #{item_id} failed: #{Exception.message(error)}")
+      []
+  end
+
+  defp ensure_loaded(%{path: %{active: _}} = info), do: info
+  defp ensure_loaded(info), do: Map.put(info, :path, load(info.character))
+
+  defp active_path(character) do
+    case Map.get(character, :active_path) do
+      path when path in 0..3 -> path
+      _ -> 0
+    end
+  end
+
+  defp store(info, fun) do
+    if id = character_id(info), do: fun.(id)
+    :ok
+  end
+
+  defp character_id(info) do
+    case Map.get(info.character, :id) do
+      id when is_integer(id) -> id
+      _ -> nil
+    end
+  end
+
+  # Mission progress as the path packets take it.
+  defp wire(progress) do
+    %{
+      path_mission_id: progress.mission_id,
+      completed: progress.completed,
+      objective_completion_flags: progress.objective_flags,
+      state_flags: progress.state_flags
+    }
+  end
+
+  defp player(%module{} = packet), do: {:player, module.opcode(), encode(packet)}
+  defp all(%module{} = packet), do: {:all, module.opcode(), encode(packet)}
+
+  defp encode(%module{} = packet) do
+    {:ok, writer} = module.write(packet, PacketWriter.new())
+    PacketWriter.to_binary(writer)
+  end
+end

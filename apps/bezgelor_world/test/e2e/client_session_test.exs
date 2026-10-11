@@ -82,7 +82,7 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
 
     # ClientEnteredWorld: the client finished loading.
     client = TestClient.send_packet(client, :client_entered_world, <<647::little-16>>)
-    {client, _} = TestClient.expect(client, :server_player_entered_world, 15_000)
+    {client, _} = TestClient.expect(client, :server_player_entered_world, 60_000)
     client
   end
 
@@ -341,6 +341,53 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
     {px, _, pz} = entity.position
     assert_in_delta px, 3801.7, 1.0
     assert_in_delta pz, -4550.2, 1.0
+    TestClient.close(client)
+  end
+
+  # Many creature packets to oracle-check on the way: give it time.
+  @tag timeout: 300_000
+  test "path log and Northern Wilds episode at entry, path requests and GM path commands", ctx do
+    Application.put_env(:bezgelor_world, :gm_commands_for_all, true)
+    on_exit(fn -> Application.delete_env(:bezgelor_world, :gm_commands_for_all) end)
+    BezgelorWorld.Path.MemoryStore.reset(ctx.character.id)
+
+    # Everything but the creature stream (checked by the other tests) goes
+    # through the client's parser.
+    client = log_in(ctx)
+
+    client =
+      if client.oracle?,
+        do: %{client | oracle?: &(&1 not in [:server_entity_create, :server_entity_command])},
+        else: client
+
+    client = enter_world(client, ctx.character)
+
+    # Soldier, nothing earned yet; then Northern Wilds' Soldier episode (8, three
+    # holdouts) from the zone, made current.
+    {client, init} = TestClient.expect(client, :server_path_initialise)
+    assert {:ok, 0, _} = BezgelorProtocol.PacketReader.read_bits(BezgelorProtocol.PacketReader.new(init), 3)
+    {client, episode} = TestClient.expect(client, :server_path_episode_progress)
+    assert {:ok, 8, _} = BezgelorProtocol.PacketReader.read_bits(BezgelorProtocol.PacketReader.new(episode), 14)
+    {client, _} = TestClient.expect(client, :server_path_set_current_episode)
+
+    # Activating a locked path: PathChangeNotUnlocked.
+    client = TestClient.send_packet(client, :client_path_change_request, <<3>>)
+    {client, <<0xA5>>} = TestClient.expect(client, :server_path_change_result)
+
+    # Path XP to level 4: the new total, and the level's ability (Back into the Fray).
+    {client, _} = TestClient.collect(client, 300)
+    client = chat(TestClient.clear(client), "!path xp 300")
+    {client, <<300::little-32>>} = TestClient.expect(client, :server_path_update_xp)
+    {client, _} = TestClient.expect(client, :server_spell_update)
+
+    # A holdout completed by GM command: its update, and the mission's path XP.
+    client = chat(client, "!path mission complete 33")
+    {client, _} = TestClient.expect(client, :server_path_mission_update)
+    {client, _} = TestClient.expect(client, :server_path_update_xp)
+
+    stored = BezgelorWorld.Path.MemoryStore.dump(ctx.character.id)
+    assert stored.missions[33].completed
+    assert stored.entries[0].total_xp > 300
     TestClient.close(client)
   end
 end

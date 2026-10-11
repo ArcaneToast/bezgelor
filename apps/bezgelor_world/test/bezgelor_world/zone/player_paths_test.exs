@@ -1,0 +1,278 @@
+defmodule BezgelorWorld.Zone.PlayerPathsTest do
+  @moduledoc """
+  Paths of a player in a zone: episodes on entry and zone change, kill and
+  activate mission progress, completion XP, path levels and their abilities,
+  path change and unlock. Uses the real client tables and the in-memory path
+  store; every packet produced is checked against the client's parser when
+  the client is present.
+  """
+  use ExUnit.Case, async: false
+
+  import Bitwise
+
+  alias BezgelorProtocol.{ClientOracle, PacketReader}
+  alias BezgelorWorld.Path.MemoryStore
+  alias BezgelorWorld.Zone.PlayerPaths
+
+  @character_id 4_243_001
+
+  # Northern Wilds subzone (-> 35, Soldier episode 8: three holdouts) and Algoroc.
+  @northern_wilds_sub 647
+  @algoroc 13
+
+  # Algoroc Soldier episode 40 (Exile)
+  @swat 716
+  # PathSoldierSWAT 11: TargetGroup 1984, count 5
+  @rescue_mission 717
+  # PathSoldierActivate 15: creature 19708, count 6, no mode
+  @demolition_checklist 3172
+  # PathSoldierActivate 215: creature 53242, count 5, mode 1 (checklist)
+
+  setup do
+    MemoryStore.reset(@character_id)
+    on_exit(fn -> MemoryStore.reset(@character_id) end)
+    :ok
+  end
+
+  defp info(overrides \\ %{}) do
+    character =
+      Map.merge(
+        %{id: @character_id, faction_id: 167, active_path: 0, level: 10, class: 1, race: 1},
+        overrides
+      )
+
+    %{
+      character: character,
+      guid: 0x0100_0001,
+      connection: self(),
+      spells: %{abilities: [], action_set: []}
+    }
+    |> Map.put(:path, PlayerPaths.load(character))
+  end
+
+  defp opcodes(out), do: Enum.map(out, fn {_to, opcode, _data} -> opcode end)
+
+  defp payloads(out, opcode),
+    do: for({_to, ^opcode, data} <- out, do: data)
+
+  # Every packet is accepted whole by the client's parser.
+  defp oracle!(out) do
+    if ClientOracle.available?() do
+      for {_to, opcode, data} <- out, do: assert(:ok = ClientOracle.accepts?(opcode, data), "#{opcode}")
+    end
+
+    out
+  end
+
+  defp mission_updates(out) do
+    for data <- payloads(out, :server_path_mission_update) do
+      r = PacketReader.new(data)
+      {:ok, id, r} = PacketReader.read_bits(r, 15)
+      {:ok, completed, r} = PacketReader.read_bits(r, 1)
+      {:ok, flags, r} = PacketReader.read_bits(r, 32)
+      {:ok, state, _} = PacketReader.read_bits(r, 32)
+      %{id: id, completed: completed == 1, flags: flags, state: state}
+    end
+  end
+
+  defp episode_header(data) do
+    r = PacketReader.new(data)
+    {:ok, episode, r} = PacketReader.read_bits(r, 14)
+    {:ok, count, _} = PacketReader.read_bits(r, 16)
+    {episode, count}
+  end
+
+  defp total_xp([data]) do
+    <<xp::little-32>> = data
+    xp
+  end
+
+  test "entering Northern Wilds gives the Soldier episode and makes it current" do
+    {info, out} = PlayerPaths.entered(info(), @northern_wilds_sub)
+    oracle!(out)
+
+    assert opcodes(out) == [:server_path_episode_progress, :server_path_set_current_episode]
+    assert [data] = payloads(out, :server_path_episode_progress)
+    assert episode_header(data) == {8, 3}
+    assert info.path.episode == 8
+  end
+
+  test "a zone without an episode clears the current episode" do
+    {info, out} = PlayerPaths.entered(info(), 0)
+    assert opcodes(out) == [:server_path_set_current_episode]
+    assert info.path.episode == 0
+  end
+
+  test "crossing into another top-level zone switches the episode" do
+    {info, _} = PlayerPaths.entered(info(), @northern_wilds_sub)
+    {info, out} = PlayerPaths.zone_changed(info, @algoroc)
+    oracle!(out)
+
+    assert opcodes(out) == [:server_path_episode_progress, :server_path_set_current_episode]
+    assert info.path.episode == 40
+
+    # Same episode again: nothing to send.
+    assert {_info, []} = PlayerPaths.zone_changed(info, @algoroc)
+  end
+
+  test "SWAT: kills of the target group count up to completion, which gives path XP" do
+    {info, _} = PlayerPaths.entered(info(), @algoroc)
+    [creature | _] = BezgelorData.Paths.target_group_creatures(1984)
+
+    {info, out} =
+      Enum.reduce(1..4, {info, []}, fn _, {info, _} -> PlayerPaths.creature_killed(info, creature) end)
+
+    oracle!(out)
+    assert [%{id: @swat, completed: false, flags: 4, state: 1}] = mission_updates(out)
+
+    # Other creatures don't count.
+    assert {_, []} = PlayerPaths.creature_killed(info, 1)
+
+    {info, out} = PlayerPaths.creature_killed(info, creature)
+    oracle!(out)
+    assert [%{id: @swat, completed: true, flags: 5}] = mission_updates(out)
+
+    reward = BezgelorWorld.Path.Missions.reward_xp(0, 1)
+    assert total_xp(payloads(out, :server_path_update_xp)) == reward
+    assert info.path.entries[0].total_xp == reward
+
+    # Saved, and nothing more once complete.
+    assert %{completed: true, objective_flags: 5} = MemoryStore.dump(@character_id).missions[@swat]
+    assert {_, []} = PlayerPaths.creature_killed(info, creature)
+  end
+
+  test "Rescue: activations of the target creature count" do
+    {info, _} = PlayerPaths.entered(info(), @algoroc)
+    {_info, out} = PlayerPaths.activated(info, 19708, 0x2000_0001)
+    oracle!(out)
+    assert [%{id: @rescue_mission, completed: false, flags: 1, state: 1}] = mission_updates(out)
+  end
+
+  test "checklist missions count each activated unit once" do
+    {info, _} = PlayerPaths.entered(info(), @algoroc)
+
+    {info, out} = PlayerPaths.activated(info, 53242, 0x2000_0010)
+    assert [%{id: @demolition_checklist, flags: 0b1}] = mission_updates(out)
+
+    # The same unit again: no progress.
+    assert {info, []} = PlayerPaths.activated(info, 53242, 0x2000_0010)
+
+    {info, out} =
+      Enum.reduce(0x11..0x14, {info, []}, fn guid, {info, _} ->
+        PlayerPaths.activated(info, 53242, 0x2000_0000 + guid)
+      end)
+
+    oracle!(out)
+    assert [%{id: @demolition_checklist, completed: true, flags: 0b11111}] = mission_updates(out)
+    assert info.path.missions[@demolition_checklist].completed
+  end
+
+  test "the GM command completes any mission and sends its episode when it isn't current" do
+    {info, _} = PlayerPaths.entered(info(), @northern_wilds_sub)
+
+    {info, out} = PlayerPaths.complete_mission(info, 33)
+    oracle!(out)
+    assert [%{id: 33, completed: true}] = mission_updates(out)
+    assert :server_path_update_xp in opcodes(out)
+
+    {_info, out} = PlayerPaths.complete_mission(info, @swat)
+    oracle!(out)
+    assert List.last(opcodes(out)) == :server_path_episode_progress
+  end
+
+  test "completing every mission of an episode" do
+    {info, _} = PlayerPaths.entered(info(), @northern_wilds_sub)
+
+    {info, _} =
+      Enum.reduce([33, 34, 156], {info, []}, fn id, {info, _} -> PlayerPaths.complete_mission(info, id) end)
+
+    assert Enum.all?([33, 34, 156], &info.path.missions[&1].completed)
+  end
+
+  describe "path XP and levels" do
+    test "XP up to a level with an ability adds it to the spell book" do
+      # Soldier level 3 (120 XP); level 4 (270) grants "Back into the Fray" (69661).
+      MemoryStore.save_entry(@character_id, %{path: 0, unlocked: true, total_xp: 120, level_rewarded: 3})
+      info = info()
+
+      {info, out} = PlayerPaths.add_xp(info, 150)
+      oracle!(out)
+
+      assert total_xp(payloads(out, :server_path_update_xp)) == 270
+      assert :server_item_add in opcodes(out)
+      assert :server_spell_update in opcodes(out)
+
+      base = BezgelorProtocol.AbilityPackets.spell4_base(69661)
+      assert info.spells.abilities == [base]
+      assert_received {:abilities_added, [^base]}
+      assert info.path.entries[0].level_rewarded == 4
+      assert MemoryStore.dump(@character_id).entries[0].total_xp == 270
+    end
+
+    test "no XP at the level cap" do
+      MemoryStore.save_entry(@character_id, %{path: 0, unlocked: true, total_xp: 49_470, level_rewarded: 30})
+      assert {_info, []} = PlayerPaths.add_xp(info(), 100)
+    end
+  end
+
+  describe "path change" do
+    test "a locked path can't be activated; a GM can" do
+      {info, _} = PlayerPaths.entered(info(), @northern_wilds_sub)
+
+      {info, out} = PlayerPaths.change_path(info, 3, false)
+      assert [<<0xA5>>] = payloads(out, :server_path_change_result)
+
+      {info, out} = PlayerPaths.request(info, {:force_change, 3})
+      oracle!(out)
+
+      assert [<<0>>] = payloads(out, :server_path_change_result)
+      assert [{:all, :server_set_unit_path_type, _}] =
+               Enum.filter(out, &match?({_, :server_set_unit_path_type, _}, &1))
+
+      assert :server_path_initialise in opcodes(out)
+      # Explorer episode of Northern Wilds (9).
+      assert [data] = payloads(out, :server_path_episode_progress)
+      assert {9, _} = episode_header(data)
+      assert info.path.active == 3
+      assert info.character.active_path == 3
+      assert MemoryStore.dump(@character_id).active_path == 3
+
+      # Just changed: on cooldown.
+      MemoryStore.save_entry(@character_id, %{path: 0, unlocked: true, total_xp: 0, level_rewarded: 0})
+      info = put_in(info.path.entries[0].unlocked, true)
+      {_info, out} = PlayerPaths.change_path(info, 0, false)
+      assert [<<0xA6>>] = payloads(out, :server_path_change_result)
+      {_info, out} = PlayerPaths.change_path(info, 0, true)
+      assert [<<0xA4>>] = payloads(out, :server_path_change_result)
+    end
+
+    test "the active path again is refused" do
+      {_info, out} = PlayerPaths.change_path(info(), 0, false)
+      assert [<<0xA7>>] = payloads(out, :server_path_change_result)
+    end
+  end
+
+  describe "path unlock" do
+    test "costs service tokens; a GM unlocks for free" do
+      {info, out} = PlayerPaths.unlock_path(info(), 2)
+      oracle!(out)
+      assert [<<0xA3, 0b0001>>] = payloads(out, :server_path_unlock_result)
+
+      {info, out} = PlayerPaths.request(info, {:force_unlock, 2})
+      oracle!(out)
+      assert [<<0x00, mask>>] = payloads(out, :server_path_unlock_result)
+      assert mask == (1 ||| 4)
+      assert info.path.entries[2].unlocked
+
+      {_info, out} = PlayerPaths.unlock_path(info, 2)
+      assert [<<0xA2, _>>] = payloads(out, :server_path_unlock_result)
+    end
+  end
+
+  test "describe lists the current episode's missions" do
+    {info, _} = PlayerPaths.entered(info(), @algoroc)
+    {_info, out} = PlayerPaths.request(info, :describe)
+    assert length(out) > 5
+    assert Enum.all?(out, &match?({:player, :server_chat, _}, &1))
+  end
+end

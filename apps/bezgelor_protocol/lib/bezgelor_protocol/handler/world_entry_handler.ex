@@ -165,6 +165,13 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
     # introduces this player and the players already there to each other.
     # A teleport has already left the old instance (BezgelorProtocol.Teleport).
     leave_other_zone(previous_zone, world_id, instance_id, guid)
+    # The zone instance needs the WorldZone the player is in (path episodes);
+    # a teleport to coordinates doesn't know it (0): keep the stored one.
+    character =
+      if zone_id in [nil, 0] or not is_map_key(character, :world_zone_id),
+        do: character,
+        else: %{character | world_zone_id: zone_id}
+
     enter_zone(world_id, instance_id, entity, character, carried_cooldowns(state))
 
     # NexusForever Player.OnEnteredWorld: the teleport (if any) is complete.

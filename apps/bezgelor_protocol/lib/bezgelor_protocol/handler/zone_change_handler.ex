@@ -15,7 +15,8 @@ defmodule BezgelorProtocol.Handler.ZoneChangeHandler do
   client's report is used for the same bookkeeping: the session's WorldZone
   (saved at logout, used for trigger volumes; 0 after a teleport to
   coordinates until the client reports it), the zone's trigger volumes, and
-  `QuestManager.ObjectiveUpdate(EnterZone, zoneId)` in the zone instance.
+  `QuestManager.ObjectiveUpdate(EnterZone, zoneId)` in the zone instance, and
+  the zone's path episode (`BezgelorWorld.Zone.PlayerPaths.zone_changed/2`).
   NexusForever's "New Zone" chat line and zone tutorial aren't sent.
   """
 
@@ -71,6 +72,9 @@ defmodule BezgelorProtocol.Handler.ZoneChangeHandler do
         @objective_enter_zone,
         zone_id
       )
+
+      # Another top-level zone can have another path episode.
+      BezgelorWorld.Zone.Instance.path({world_id, session[:instance_id] || 1}, guid, {:zone, zone_id})
     end
 
     update_in(state.session_data, fn session ->

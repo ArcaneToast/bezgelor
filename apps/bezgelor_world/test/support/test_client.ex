@@ -147,6 +147,13 @@ defmodule BezgelorWorld.TestClient do
   end
 
   defp check(%{oracle?: false}, _name, _payload), do: :ok
+
+  # `oracle?` can also be a filter: only the opcodes it accepts are checked
+  # (a test can skip the creature packet stream, which other tests check).
+  defp check(%{oracle?: only} = client, name, payload) when is_function(only, 1) do
+    if only.(name), do: check(%{client | oracle?: true}, name, payload), else: :ok
+  end
+
   defp check(_client, name, payload) when is_atom(name), do: ClientOracle.accepts?(name, payload)
   defp check(_client, name, _payload), do: {:error, "unknown opcode #{inspect(name)}"}
 end

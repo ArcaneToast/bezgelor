@@ -115,12 +115,16 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
       ["creature", "attack", id] ->
         if allowed?(state), do: creature_attack(id, state), else: denied(state)
 
+      ["path" | args] ->
+        if allowed?(state), do: path(args, state), else: denied(state)
+
       ["help" | _] ->
         reply(
           state,
           "Commands: !teleport coordinates <x> <y> <z> [world] | !teleport location <id> | " <>
             "!character xp <amount> | !character level <level> | !item add <id> [quantity] | " <>
-            "!currency character add credits <amount>"
+            "!currency character add credits <amount> | !path [xp <n> | mission complete <id> | " <>
+            "activate <path> | unlock <path>]"
         )
 
       [] ->
@@ -205,6 +209,64 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
 
       _ ->
         reply(state, "Usage: !creature attack <spell4Id> (on your target; 0 restores it)")
+    end
+  end
+
+  # -- path (NexusForever PathCommandCategory, plus mission completion) ---------
+
+  @path_usage "Usage: !path | !path xp <amount> | !path mission complete <missionId> | " <>
+                "!path activate <path> | !path unlock <path> (path: soldier, settler, scientist, explorer or 0-3)"
+
+  defp path([], state), do: path(["info"], state)
+
+  defp path(["info"], state) do
+    zone_cast(state, &Instance.path(&1, &2, :describe))
+    {[], state}
+  end
+
+  defp path(["xp", amount], state) do
+    case Integer.parse(amount) do
+      {n, ""} when n > 0 ->
+        zone_cast(state, &Instance.path(&1, &2, {:add_xp, n}))
+        reply(state, "Granted #{n} path experience.")
+
+      _ ->
+        reply(state, @path_usage)
+    end
+  end
+
+  defp path(["mission", "complete", id], state) do
+    case Integer.parse(id) do
+      {n, ""} when n > 0 ->
+        zone_cast(state, &Instance.path(&1, &2, {:complete_mission, n}))
+        reply(state, "Completing path mission #{n}.")
+
+      _ ->
+        reply(state, @path_usage)
+    end
+  end
+
+  defp path([action, name], state) when action in ["activate", "unlock"] do
+    case path_id(name) do
+      nil ->
+        reply(state, @path_usage)
+
+      path ->
+        request = if action == "activate", do: {:force_change, path}, else: {:force_unlock, path}
+        zone_cast(state, &Instance.path(&1, &2, request))
+        {[], state}
+    end
+  end
+
+  defp path(_args, state), do: reply(state, @path_usage)
+
+  defp path_id(name) do
+    case String.downcase(name) do
+      n when n in ["0", "soldier"] -> 0
+      n when n in ["1", "settler"] -> 1
+      n when n in ["2", "scientist"] -> 2
+      n when n in ["3", "explorer"] -> 3
+      _ -> nil
     end
   end
 

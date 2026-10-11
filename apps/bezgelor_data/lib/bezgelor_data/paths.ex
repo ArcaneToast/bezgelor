@@ -151,7 +151,12 @@ defmodule BezgelorData.Paths do
     end
   end
 
-  @doc "The missions of an episode a player of `faction_id` (Faction2 id) can do, by id."
+  @doc """
+  The missions of an episode a player of `faction_id` (Faction2 id) can do, by
+  id. Only the first of missions sharing a (type, objectId) is kept: the
+  client stops reading an episode's mission list at such a duplicate
+  (`0x14056da50`; episodes 134 and 283 have them).
+  """
   @spec episode_missions(non_neg_integer(), non_neg_integer() | nil) :: [map()]
   def episode_missions(episode_id, faction_id) do
     allowed = [0 | List.wrap(faction_enum(faction_id))]
@@ -160,6 +165,7 @@ defmodule BezgelorData.Paths do
     |> Store.get_path_missions_for_episode()
     |> Enum.filter(&(&1.pathMissionFactionEnum in allowed))
     |> Enum.sort_by(& &1.id)
+    |> Enum.uniq_by(&{&1.pathMissionTypeEnum, &1.objectId})
   end
 
   @doc "PathMission faction enum for a Faction2 id (nil: unknown, only both-faction missions)."
@@ -194,16 +200,33 @@ defmodule BezgelorData.Paths do
 
   def target(_), do: nil
 
-  @doc "Creature2 ids of a TargetGroup (type 1: creature ids in data0..data6), in order."
+  @doc """
+  Creature2 ids of a TargetGroup, in order: type 1 (CreatureIdGroup) lists
+  creature ids in data0..data6; types 10 and 11 list other target groups
+  (NexusForever OtherTargetGroup / Unknown11 - path missions use 11, e.g.
+  SWAT 11 -> 1984 -> groups 10654, 10655), followed here. Other types
+  (factions, races, ...) give none.
+  """
   @spec target_group_creatures(non_neg_integer()) :: [non_neg_integer()]
-  def target_group_creatures(0), do: []
+  def target_group_creatures(id), do: id |> group_creatures(0) |> Enum.uniq()
 
-  def target_group_creatures(id) do
+  defp group_creatures(0, _depth), do: []
+  defp group_creatures(_id, depth) when depth > 4, do: []
+
+  defp group_creatures(id, depth) do
     case Store.get(:target_groups, id) do
-      {:ok, %{type: 1} = group} -> for i <- 0..6, c = Map.get(group, :"data#{i}", 0), c > 0, do: c
-      _ -> []
+      {:ok, %{type: 1} = group} ->
+        group_data(group)
+
+      {:ok, %{type: type} = group} when type in [10, 11] ->
+        Enum.flat_map(group_data(group), &group_creatures(&1, depth + 1))
+
+      _ ->
+        []
     end
   end
+
+  defp group_data(group), do: for(i <- 0..6, v = Map.get(group, :"data#{i}", 0), v > 0, do: v)
 
   @doc "Drop the caches (after reloading static data)."
   def reset do

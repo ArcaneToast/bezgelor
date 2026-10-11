@@ -167,6 +167,8 @@ defmodule BezgelorProtocol.PacketRegistry do
       client_spell_stop_cast: Handler.SpellStopCastHandler,
       client_cast_default_attack: Handler.DefaultAttackHandler,
       client_resurrect_accept: Handler.ResurrectAcceptHandler,
+      client_path_change_request: Handler.PathRequestHandler.Change,
+      client_path_unlock_request: Handler.PathRequestHandler.Unlock,
       client_activate_unit_cast: Handler.ActivateUnitCastHandler,
       client_request_action_set_changes: Handler.ActionSetChangesHandler,
       client_emote: Handler.EmoteHandler,
