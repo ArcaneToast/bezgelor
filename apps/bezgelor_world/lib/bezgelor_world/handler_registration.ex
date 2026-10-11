@@ -34,11 +34,9 @@ defmodule BezgelorWorld.HandlerRegistration do
     GatheringHandler,
     GroupFinderHandler,
     GuildHandler,
-    HousingHandler,
     ItemDeleteHandler,
     ItemMoveHandler,
     ItemSplitHandler,
-    LootHandler,
     MailHandler,
     MountHandler,
     NpcHandler,
@@ -120,11 +118,6 @@ defmodule BezgelorWorld.HandlerRegistration do
     {:client_mail_delete, MailHandler},
     {:client_mail_take_attachment, MailHandler},
     {:client_mail_return, MailHandler},
-    # Housing
-    {:client_housing_enter, HousingHandler},
-    {:client_housing_leave, HousingHandler},
-    {:client_housing_decor_place, HousingHandler},
-    {:client_housing_decor_remove, HousingHandler},
     # Reputation
     {:client_reputation_info, ReputationHandler},
     # Mounts
@@ -155,11 +148,6 @@ defmodule BezgelorWorld.HandlerRegistration do
     {:client_group_finder_join, GroupFinderHandler},
     {:client_group_finder_leave, GroupFinderHandler},
     {:client_group_finder_ready, GroupFinderHandler},
-    # Loot
-    {:client_loot_roll, LootHandler},
-    {:client_loot_settings, LootHandler},
-    {:client_loot_master_assign, LootHandler},
-    {:client_loot_corpse, LootHandler},
     # Duels
     {:client_duel_request, DuelHandler},
     {:client_duel_response, DuelHandler},
