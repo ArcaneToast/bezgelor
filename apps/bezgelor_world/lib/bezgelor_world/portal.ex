@@ -412,6 +412,8 @@ defmodule BezgelorWorld.Portal do
   # ============================================================================
   # Social: presence, chat moderation, GM whispers
   # (BezgelorWorld.Social.*; docs/research/2026-10-11-social.md)
+  # =====================================================================  end
+
   # ============================================================================
 
   @doc """
@@ -525,6 +527,100 @@ defmodule BezgelorWorld.Portal do
         _ -> 0
       end
     ))
+=======
+  # Zone scripts (BezgelorWorld.Script, BezgelorWorld.Zone.ScriptHooks)
+  # ============================================================================
+
+  @doc """
+  The scripts loaded in every running zone instance: `[%{zone_id,
+  instance_id, scripts: [summary]}]` (see `BezgelorWorld.Zone.Scripts.summary/1`).
+  Instances too busy to answer within a second are left out.
+  """
+  @spec list_zone_scripts() :: [map()]
+  def list_zone_scripts do
+    for {zone_id, instance_id, pid} <- InstanceSupervisor.list_instances(),
+        scripts = zone_call(pid, :list),
+        is_list(scripts) do
+      %{zone_id: zone_id, instance_id: instance_id, scripts: scripts}
+    end
+    |> Enum.sort_by(&{&1.zone_id, &1.instance_id})
+  end
+
+  @doc "Recent script errors of every zone instance, newest first."
+  @spec script_errors(pos_integer()) :: [map()]
+  def script_errors(limit \\ 50) do
+    InstanceSupervisor.list_instances()
+    |> Enum.flat_map(fn {_z, _i, pid} -> List.wrap(zone_call(pid, :errors)) end)
+    |> Enum.sort_by(&DateTime.to_unix(&1.at, :millisecond), :desc)
+    |> Enum.take(limit)
+  end
+
+  @doc "A zone instance's recent script actions (newest first)."
+  @spec script_actions(non_neg_integer(), non_neg_integer()) :: [map()]
+  def script_actions(zone_id, instance_id) do
+    case zone_pid(zone_id, instance_id) do
+      nil -> []
+      pid -> List.wrap(zone_call(pid, :log))
+    end
+  end
+
+  @doc "Every script binding (modules and instance data), for the overview."
+  @spec script_bindings() :: [map()]
+  def script_bindings, do: BezgelorWorld.Script.Registry.all()
+
+  @doc """
+  Reload scripts (`BezgelorWorld.Script.Registry.reload/0`): changed modules
+  load where safe, the encounter data is read again, every zone refreshes.
+  """
+  @spec reload_scripts() :: map()
+  def reload_scripts do
+    result = BezgelorWorld.Script.Registry.reload()
+
+    :telemetry.execute([:bezgelor, :portal, :reload_scripts], %{count: 1}, %{
+      modules: length(result.reloaded)
+    })
+
+    result
+  end
+
+  @doc """
+  Call a script hook as if its event happened (the portal's debug action):
+  `hook` an existing hook name, `args` its arguments without the context.
+  Returns `:ok` or `{:error, reason}`.
+  """
+  @spec trigger_script_hook(non_neg_integer(), non_neg_integer(), String.t(), atom(), list()) ::
+          :ok | {:error, term()}
+  def trigger_script_hook(zone_id, instance_id, key_id, hook, args) do
+    with pid when is_pid(pid) <- zone_pid(zone_id, instance_id),
+         :ok <- GenServer.call(pid, {:scripts, {:trigger, key_id, hook, args}}, 5_000) do
+      Logger.info("[Portal] Triggered #{hook} on a script in zone #{zone_id}/#{instance_id}")
+
+      :telemetry.execute([:bezgelor, :portal, :trigger_script], %{count: 1}, %{
+        zone_id: zone_id,
+        hook: hook
+      })
+
+      :ok
+    else
+      nil -> {:error, :not_found}
+      {:error, _} = error -> error
+      other -> {:error, other}
+    end
+  catch
+    :exit, _ -> {:error, :zone_busy}
+  end
+
+  defp zone_pid(zone_id, instance_id) do
+    Enum.find_value(InstanceSupervisor.list_instances(), fn
+      {^zone_id, ^instance_id, pid} -> pid
+      _ -> nil
+    end)
+  end
+
+  defp zone_call(pid, request) do
+    GenServer.call(pid, {:scripts, request}, @info_timeout)
+  catch
+    :exit, _ -> nil
   end
 
   # ============================================================================

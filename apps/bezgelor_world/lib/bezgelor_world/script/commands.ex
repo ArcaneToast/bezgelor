@@ -1,0 +1,111 @@
+defmodule BezgelorWorld.Script.Commands do
+  @moduledoc """
+  The `!script` GM commands (NF `ScriptCommandCategory`: `reload`, `info`), with
+  testing aids for scripted content:
+
+    * `!script list` - the scripts loaded in your zone instance
+    * `!script errors` - its recent script errors
+    * `!script reload` - reload changed script modules and the encounter data
+      (`BezgelorWorld.Script.Registry.reload/0`)
+    * `!script signal <name>` - send `on_signal(name)` to your zone's map
+      scripts (world bosses: `summon`, `spawn_now`, `despawn`)
+    * `!script cinematic <name>` - play a cinematic to yourself
+      (#{Enum.join(~w(northern_wilds everstar crimson levian tutorial), ", ")})
+    * `!script damage <percent>` - your target loses that share of its
+      maximum health, dealt by you (health phases, kill credit)
+
+  Each returns the reply text. Logged `[Script] GM ...`.
+  """
+
+  require Logger
+
+  alias BezgelorWorld.Script.Registry
+  alias BezgelorWorld.Zone.Instance
+
+  @cinematics %{
+    "northern_wilds" => BezgelorWorld.Cinematic.NorthernWildsOnCreate,
+    "everstar" => BezgelorWorld.Cinematic.EverstarGroveOnCreate,
+    "crimson" => BezgelorWorld.Cinematic.CrimsonIsleOnCreate,
+    "levian" => BezgelorWorld.Cinematic.LevianBayOnCreate,
+    "tutorial" => BezgelorWorld.Cinematic.NoviceTutorialOnEnter
+  }
+
+  @usage "Usage: !script list | errors | reload | signal <name> | cinematic <" <>
+           Enum.join(Map.keys(@cinematics) |> Enum.sort(), "|") <> "> | damage <percent>"
+
+  @doc "Cinematic names for `!script cinematic` (and the portal)."
+  def cinematics, do: @cinematics
+
+  @doc "Run a `!script` command for the player `guid` in zone `zone`; returns the reply."
+  @spec run([String.t()], {non_neg_integer(), non_neg_integer()} | nil, non_neg_integer() | nil) ::
+          String.t()
+  def run(args, zone, guid)
+
+  def run(["reload"], _zone, _guid) do
+    result = Registry.reload()
+    Logger.info("[Script] GM reload: #{inspect(result)}")
+
+    "Scripts reloaded: #{length(result.reloaded)} modules, #{result.bindings} bindings, #{result.zones} zones told" <>
+      if(result.skipped == [], do: ".", else: "; skipped #{inspect(result.skipped)}.")
+  end
+
+  def run(_args, nil, _guid), do: "You are not in a zone."
+
+  def run(["list"], zone, _guid) do
+    case Instance.scripts(zone, :list) do
+      [] ->
+        "No scripts in this zone."
+
+      list ->
+        "Scripts: " <>
+          Enum.map_join(list, ", ", &"#{&1.name} (#{&1.type}#{if &1.disabled, do: ", disabled"})")
+    end
+  end
+
+  def run(["errors"], zone, _guid) do
+    case Instance.scripts(zone, :errors) do
+      [] ->
+        "No script errors in this zone."
+
+      errors ->
+        errors
+        |> Enum.take(3)
+        |> Enum.map_join(
+          " | ",
+          &"#{&1.name} #{inspect(&1.hook)}: #{String.slice(&1.message, 0, 120)}"
+        )
+    end
+  end
+
+  def run(["signal", name], zone, guid) do
+    Logger.info("[Script] GM #{guid} signals #{name} in zone #{inspect(zone)}")
+    :ok = Instance.scripts(zone, {:signal_maps, name, %{gm: guid}})
+    "Signal #{name} sent to this zone's map scripts."
+  end
+
+  def run(["cinematic", name], zone, guid) do
+    case Map.fetch(@cinematics, name) do
+      {:ok, module} ->
+        :ok = Instance.scripts(zone, {:cinematic, guid, module})
+        "Playing #{module.name()}."
+
+      :error ->
+        @usage
+    end
+  end
+
+  def run(["damage", pct], zone, guid) do
+    case Float.parse(pct) do
+      {p, ""} when p > 0 and p <= 100 ->
+        case Instance.scripts(zone, {:damage_target, guid, p}) do
+          {:ok, health} -> "Your target took #{p}% of its health (#{health} left)."
+          {:error, :no_target} -> "Target a creature first."
+        end
+
+      _ ->
+        @usage
+    end
+  end
+
+  def run(_args, _zone, _guid), do: @usage
+end

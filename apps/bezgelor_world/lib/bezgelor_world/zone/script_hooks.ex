@@ -607,6 +607,22 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
             {:ok, fire(state, key, hook, args, effect)}
         end
 
+      # GM and portal aids (BezgelorWorld.Script.Commands).
+      {:signal_maps, name, data} ->
+        {:ok, fire_type(state, :map, :on_signal, [name, data], effect)}
+
+      {:cinematic, guid, module} ->
+        {:ok, play_cinematic(state, guid, module)}
+
+      {:damage_target, guid, pct} ->
+        with target when is_integer(target) <- get_in(state.player_info, [guid, :target]),
+             %{entity: %{max_health: max}} when is_integer(max) <- creature(state, target) do
+          state = effect.(state, {:damage, target, max(round(max * pct / 100), 1), guid})
+          {{:ok, (creature(state, target) || %{entity: %{health: 0}}).entity.health}, state}
+        else
+          _ -> {{:error, :no_target}, state}
+        end
+
       _ ->
         {{:error, :bad_request}, state}
     end
