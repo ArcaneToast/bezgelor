@@ -215,6 +215,13 @@ defmodule BezgelorProtocol.Connection do
     {:noreply, put_in(state.session_data[:control_guid], guid)}
   end
 
+  # Abilities granted in play (level up): their Ability bag indexes follow the
+  # ones sent at entry (see AbilityPackets.level_up_packets/2).
+  def handle_info({:abilities_added, spell4_base_ids}, state) do
+    {:noreply,
+     update_in(state.session_data[:abilities], &((&1 || []) ++ spell4_base_ids))}
+  end
+
   def handle_info({:teleport_to_bind}, state) do
     Logger.warning("Teleport to bind point requested but not implemented")
     {:noreply, state}

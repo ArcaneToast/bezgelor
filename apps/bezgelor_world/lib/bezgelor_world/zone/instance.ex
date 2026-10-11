@@ -1605,6 +1605,7 @@ defmodule BezgelorWorld.Zone.Instance do
          %Entity{} = entity <- state.entities[guid] do
       {new_abilities, ability_packets} = AbilityPackets.level_up_packets(character, old_level)
       Enum.each(ability_packets, fn {opcode, data} -> Connection.send_packet(connection, opcode, data) end)
+      if new_abilities != [], do: send(connection, {:abilities_added, new_abilities})
       info = update_in(info.spells.abilities, &(&1 ++ new_abilities))
 
       properties = PlayerProperties.for_character(character)
