@@ -11,11 +11,14 @@ defmodule BezgelorProtocol.Packets.Realm.ServerRealmMessages do
   | count | uint32 | Number of messages |
   | messages[] | array | Array of messages |
 
-  Each message:
+  Each message (decompiled client, 0x0763 / 0x0762; NexusForever agrees):
   | Field | Type | Description |
   |-------|------|-------------|
   | index | uint32 | Message index |
-  | message | wide_string | Message content |
+  | line_count | 8 bits | Number of text lines |
+  | lines[] | wide_string | The lines of the message |
+
+  A `Message` carries either `message` (one line) or `messages` (several).
   """
 
   @behaviour BezgelorProtocol.Packet.Writable
@@ -24,12 +27,19 @@ defmodule BezgelorProtocol.Packets.Realm.ServerRealmMessages do
 
   defmodule Message do
     @moduledoc "A single realm message."
-    defstruct [:index, :message]
+    defstruct [:index, :message, messages: []]
 
     @type t :: %__MODULE__{
             index: non_neg_integer(),
-            message: String.t()
+            message: String.t() | nil,
+            messages: [String.t()]
           }
+
+    @doc "The lines of a message: `messages` if given, else the single `message`."
+    @spec lines(t()) :: [String.t()]
+    def lines(%__MODULE__{messages: [_ | _] = lines}), do: lines
+    def lines(%__MODULE__{message: nil}), do: []
+    def lines(%__MODULE__{message: line}), do: [line]
   end
 
   defstruct messages: []
@@ -44,15 +54,19 @@ defmodule BezgelorProtocol.Packets.Realm.ServerRealmMessages do
   @impl true
   @spec write(t(), PacketWriter.t()) :: {:ok, PacketWriter.t()}
   def write(%__MODULE__{} = packet, writer) do
-    writer = PacketWriter.write_uint32(writer, length(packet.messages))
+    # One continuous bit stream, no byte alignment between fields.
+    writer = PacketWriter.write_uint32_bits(writer, length(packet.messages))
 
     writer =
       Enum.reduce(packet.messages, writer, fn msg, w ->
+        lines = Message.lines(msg)
+
         w
-        |> PacketWriter.write_uint32(msg.index)
-        |> PacketWriter.write_wide_string(msg.message)
+        |> PacketWriter.write_uint32_bits(msg.index)
+        |> PacketWriter.write_bits(length(lines), 8)
+        |> then(fn w -> Enum.reduce(lines, w, &PacketWriter.write_wide_string(&2, &1)) end)
       end)
 
-    {:ok, writer}
+    {:ok, PacketWriter.flush_bits(writer)}
   end
 end

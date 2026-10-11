@@ -52,6 +52,40 @@ defmodule BezgelorProtocol.ClientOracle.PregamePacketsTest do
 
   defp cut(payload), do: binary_part(payload, 0, byte_size(payload) - 1)
 
+  describe "realm packets" do
+    alias BezgelorProtocol.Packets.Realm.{ServerRealmInfo, ServerRealmMessages}
+
+    test "ServerRealmInfo: accepted whole, rejected when cut short" do
+      packet = %ServerRealmInfo{
+        address: ServerRealmInfo.ip_to_uint32("127.0.0.1"),
+        port: 24000,
+        session_key: :binary.copy(<<7>>, 16),
+        account_id: 42,
+        realm_name: "Bezgelor",
+        flags: 0,
+        type: :pve,
+        note_text_id: 0
+      }
+
+      payload = ClientOracle.encode(ServerRealmInfo, packet)
+      assert :ok = ClientOracle.accepts?(:server_realm_info, payload)
+      assert {:error, _} = ClientOracle.accepts?(:server_realm_info, cut(payload))
+    end
+
+    test "ServerRealmMessages: accepted whole, rejected when cut short" do
+      packet = %ServerRealmMessages{
+        messages: [
+          %ServerRealmMessages.Message{index: 0, message: "Welcome"},
+          %ServerRealmMessages.Message{index: 1, messages: ["Line one", "Line two"]}
+        ]
+      }
+
+      payload = ClientOracle.encode(ServerRealmMessages, packet)
+      assert :ok = ClientOracle.accepts?(:server_realm_messages, payload)
+      assert {:error, _} = ClientOracle.accepts?(:server_realm_messages, cut(payload))
+    end
+  end
+
   describe "ServerCharacterCreate" do
     for {label, packet} <- [
           {"success", quote(do: ServerCharacterCreate.success(12_345, 870))},

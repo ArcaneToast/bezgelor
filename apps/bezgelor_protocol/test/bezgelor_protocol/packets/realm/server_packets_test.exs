@@ -1,8 +1,6 @@
 defmodule BezgelorProtocol.Packets.Realm.ServerPacketsTest do
   use ExUnit.Case, async: true
 
-  import Bitwise
-
   alias BezgelorProtocol.Packets.Realm.{
     ServerAuthAccepted,
     ServerAuthDenied,
@@ -10,7 +8,7 @@ defmodule BezgelorProtocol.Packets.Realm.ServerPacketsTest do
     ServerRealmInfo
   }
 
-  alias BezgelorProtocol.PacketWriter
+  alias BezgelorProtocol.{PacketReader, PacketWriter}
 
   describe "ServerAuthAccepted" do
     test "opcode/0 returns correct opcode" do
@@ -129,12 +127,29 @@ defmodule BezgelorProtocol.Packets.Realm.ServerPacketsTest do
       writer = PacketWriter.new()
       assert {:ok, writer} = ServerRealmMessages.write(packet, writer)
 
-      binary = PacketWriter.to_binary(writer)
+      # Count and index are uint32, then the number of lines (8 bits), then each line as
+      # a bit-packed wide string (1-bit "extended" flag, 7- or 15-bit length in
+      # characters, UTF-16LE characters). Layout from the decompiled client (0x0763).
+      reader = PacketReader.new(PacketWriter.to_binary(writer))
+      assert {:ok, 1, reader} = PacketReader.read_uint32(reader)
+      assert {:ok, 0, reader} = PacketReader.read_uint32(reader)
+      assert {:ok, 1, reader} = PacketReader.read_bits(reader, 8)
+      assert {:ok, "Hi", _reader} = PacketReader.read_wide_string(reader)
+    end
 
-      # 1 message, index 0, length 2, "Hi" in UTF-16LE
-      expected_utf16 = :unicode.characters_to_binary("Hi", :utf8, {:utf16, :little})
+    test "write/2 serializes a message with several lines" do
+      packet = %ServerRealmMessages{
+        messages: [%ServerRealmMessages.Message{index: 3, messages: ["one", "two"]}]
+      }
 
-      assert <<1::little-32, 0::little-32, 2::little-32, ^expected_utf16::binary>> = binary
+      assert {:ok, writer} = ServerRealmMessages.write(packet, PacketWriter.new())
+
+      reader = PacketReader.new(PacketWriter.to_binary(writer))
+      assert {:ok, 1, reader} = PacketReader.read_uint32(reader)
+      assert {:ok, 3, reader} = PacketReader.read_uint32(reader)
+      assert {:ok, 2, reader} = PacketReader.read_bits(reader, 8)
+      assert {:ok, "one", reader} = PacketReader.read_wide_string(reader)
+      assert {:ok, "two", _reader} = PacketReader.read_wide_string(reader)
     end
 
     test "write/2 serializes multiple messages" do
@@ -176,31 +191,18 @@ defmodule BezgelorProtocol.Packets.Realm.ServerPacketsTest do
       writer = PacketWriter.new()
       assert {:ok, writer} = ServerRealmInfo.write(packet, writer)
 
-      binary = PacketWriter.to_binary(writer)
+      reader = PacketReader.new(PacketWriter.to_binary(writer))
 
-      expected_name = :unicode.characters_to_binary("Test", :utf8, {:utf16, :little})
-
-      # Parse the binary
-      <<
-        addr::big-32,
-        port::little-16,
-        key::binary-size(16),
-        account_id::little-32,
-        name_len::little-32,
-        name::binary-size(byte_size(expected_name)),
-        flags::little-32,
-        type_and_note::little-32
-      >> = binary
-
-      # 127.0.0.1 in big-endian
-      assert addr == 0x7F000001
-      assert port == 24000
-      assert key == session_key
-      assert account_id == 42
-      assert name_len == 4
-      assert name == expected_name
-      assert flags == 0
-      assert type_and_note == 0
+      # The address is written as the little-endian uint32 built by ip_to_uint32/1.
+      assert {:ok, 0x7F000001, reader} = PacketReader.read_uint32(reader)
+      assert {:ok, 24000, reader} = PacketReader.read_uint16(reader)
+      assert {:ok, ^session_key, reader} = PacketReader.read_bytes(reader, 16)
+      assert {:ok, 42, reader} = PacketReader.read_uint32(reader)
+      assert {:ok, "Test", reader} = PacketReader.read_wide_string(reader)
+      assert {:ok, 0, reader} = PacketReader.read_uint32(reader)
+      # Type (2 bits) and NoteTextId (21 bits) are bit-packed.
+      assert {:ok, 0, reader} = PacketReader.read_bits(reader, 2)
+      assert {:ok, 0, _reader} = PacketReader.read_bits(reader, 21)
     end
 
     test "write/2 serializes pvp realm type" do
@@ -220,17 +222,16 @@ defmodule BezgelorProtocol.Packets.Realm.ServerPacketsTest do
       writer = PacketWriter.new()
       assert {:ok, writer} = ServerRealmInfo.write(packet, writer)
 
-      binary = PacketWriter.to_binary(writer)
+      reader = PacketReader.new(PacketWriter.to_binary(writer))
+      {:ok, _address, reader} = PacketReader.read_uint32(reader)
+      {:ok, _port, reader} = PacketReader.read_uint16(reader)
+      {:ok, _key, reader} = PacketReader.read_bytes(reader, 16)
+      {:ok, _account, reader} = PacketReader.read_uint32(reader)
+      {:ok, "X", reader} = PacketReader.read_wide_string(reader)
+      {:ok, _flags, reader} = PacketReader.read_uint32(reader)
 
-      # Extract type_and_note (last uint32)
-      # Skip: address(4) + port(2) + session_key(16) + account_id(4) + name_len(4) + name(2 for "X" in UTF-16) + flags(4)
-      name_utf16 = :unicode.characters_to_binary("X", :utf8, {:utf16, :little})
-      offset = 4 + 2 + 16 + 4 + 4 + byte_size(name_utf16) + 4
-
-      <<_::binary-size(offset), type_and_note::little-32>> = binary
-
-      # PVP is type 1, in lowest 2 bits
-      assert (type_and_note &&& 0x3) == 1
+      # PvP is realm type 1
+      assert {:ok, 1, _reader} = PacketReader.read_bits(reader, 2)
     end
 
     test "ip_to_uint32/1 converts IP correctly" do

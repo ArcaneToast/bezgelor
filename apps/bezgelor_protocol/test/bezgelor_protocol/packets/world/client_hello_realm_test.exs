@@ -2,7 +2,7 @@ defmodule BezgelorProtocol.Packets.World.ClientHelloRealmTest do
   use ExUnit.Case, async: true
 
   alias BezgelorProtocol.Packets.World.ClientHelloRealm
-  alias BezgelorProtocol.PacketReader
+  alias BezgelorProtocol.{PacketReader, PacketWriter}
 
   describe "opcode/0" do
     test "returns the correct opcode" do
@@ -61,16 +61,16 @@ defmodule BezgelorProtocol.Packets.World.ClientHelloRealmTest do
     end
   end
 
-  # Helper to build a test packet
+  # The client packs account id, session key, a zero uint64, the email as a bit-packed
+  # wide string and the constant 3 (decompiled 0x058f ClientHelloRealm).
   defp build_packet(account_id, session_key, email) do
-    utf16_email = :unicode.characters_to_binary(email, :utf8, {:utf16, :little})
-    email_length = String.length(email)
-
-    <<
-      account_id::little-32,
-      session_key::binary-size(16),
-      email_length::little-32,
-      utf16_email::binary
-    >>
+    PacketWriter.new()
+    |> PacketWriter.write_uint32(account_id)
+    |> PacketWriter.write_bytes(session_key)
+    |> PacketWriter.write_uint64(0)
+    |> PacketWriter.write_wide_string(email)
+    |> PacketWriter.write_uint32(3)
+    |> PacketWriter.flush_bits()
+    |> PacketWriter.to_binary()
   end
 end

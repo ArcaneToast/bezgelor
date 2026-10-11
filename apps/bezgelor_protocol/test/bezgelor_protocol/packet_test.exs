@@ -30,16 +30,16 @@ defmodule BezgelorProtocol.PacketTest do
 
   describe "packet_size/1" do
     test "calculates total packet size from payload size" do
-      # Size field = 4 + payload_size
-      assert Packet.packet_size(0) == 4
-      assert Packet.packet_size(100) == 104
+      # The size field counts the 4-byte size, the 2-byte opcode and the payload.
+      assert Packet.packet_size(0) == 6
+      assert Packet.packet_size(100) == 106
     end
   end
 
   describe "payload_size/1" do
     test "calculates payload size from size field" do
-      assert Packet.payload_size(4) == 0
-      assert Packet.payload_size(104) == 100
+      assert Packet.payload_size(6) == 0
+      assert Packet.payload_size(106) == 100
     end
   end
 end
