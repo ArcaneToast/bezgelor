@@ -17,6 +17,11 @@ defmodule BezgelorWorld.Script.Context do
     * `spawned/2` - unit ids this script spawned with a tag
     * `threat/1` - the owner's threat list, highest first
     * `zone/1` - `{world_id, instance_id}`
+    * `instance/1` - for an instanced map (F4, `BezgelorWorld.Instances`): its
+      `kind`, `owner` (`{:group, id}` or `{:solo, character_id}`),
+      `difficulty`, `prime_level`, `defeated` encounters; nil in the open world.
+      A map script binds to a world id and runs once per instance of it, with
+      its own state.
 
   Entity views are maps: `guid`, `type` (:player | :creature), `creature_id`,
   `name`, `position`, `level`, `faction`, `health`, `max_health`,
@@ -56,6 +61,9 @@ defmodule BezgelorWorld.Script.Context do
 
   @doc "`{world_id, instance_id}`."
   def zone(%__MODULE__{zone: zone}), do: zone
+
+  @doc "The instanced map this zone instance is (kind, owner, difficulty, ...), or nil."
+  def instance(%__MODULE__{z: z}), do: get_in(z, [:zone_data, :instance])
 
   @doc "The owner creature's entity view (nil when not a creature script or gone)."
   def owner(%__MODULE__{owner: guid} = ctx) when is_integer(guid), do: creature(ctx, guid)

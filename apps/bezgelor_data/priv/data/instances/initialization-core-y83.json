@@ -1,13 +1,14 @@
 {
- "_meta": {
-  "description": "Initialization Core Y-83: client-derived encounter data. Labels: derived = client tables (row ids given); reference = public record (see docs/raids/initialization-core-y83.md); guess = extrapolation. Not wired into code.",
-  "generated_from": "wildstar-re/data/DB/*.tbl via tools/tbl_extractor",
-  "doc": "docs/raids/initialization-core-y83.md"
- },
+ "schema": "bezgelor.instance.v2",
+ "generated_by": "tools/research/gen_raid.py (raid research, docs/raids/README.md)",
  "slug": "initialization-core-y83",
  "name": "Initialization Core Y-83",
- "type": "raid",
- "group_size": 20,
+ "kind": "raid",
+ "world_id": 3040,
+ "world_asset": "Map/AugmentorsRaid",
+ "zone_ids": [
+  4362
+ ],
  "world": {
   "world_id": 3040,
   "asset_path": "Map\\AugmentorsRaid",
@@ -15,64 +16,84 @@
   "flags": 65,
   "type": 9,
   "veteran_tier_scaling_type": 6,
-  "label": "derived"
+  "source": "derived"
  },
+ "group_size": {
+  "max": 20,
+  "source": "reference",
+  "basis": "raid size from the raid research (docs/raids/README.md)"
+ },
+ "meta": {
+  "description": "Initialization Core Y-83: client-derived encounter data. Labels: derived = client tables (row ids given); reference = public record (see docs/raids/initialization-core-y83.md); guess = extrapolation. Not wired into code.",
+  "generated_from": "wildstar-re/data/DB/*.tbl via tools/tbl_extractor",
+  "doc": "docs/raids/initialization-core-y83.md"
+ },
+ "public_event_ids": [
+  595
+ ],
  "public_event": {
   "public_event_id": 595,
   "name": "Corrupted WiFi",
   "type": 1,
-  "label": "derived"
+  "source": "derived"
  },
- "entrance": {
-  "portal_creature": 70314,
-  "instance_portal_id": 202,
-  "exit_portal_creature": 70392,
-  "open_world_spawn": {
+ "entrances": [
+  {
+   "kind": "open_world_portal",
+   "creature_id": 70314,
+   "instance_portal_id": 202,
    "world_id": 1061,
-   "world_location2_id": 49911,
-   "zone": "Promenade of Ruin (The Defile)",
    "position": [
     4425,
     -910,
     -4410
    ],
-   "label": "derived: Spell4 79904 Teleport effect target (housing decor portal Q9960); the open-world teleporter is near this point - guess"
+   "world_location_id": 49911,
+   "zone": "Promenade of Ruin (The Defile)",
+   "source": "guess",
+   "basis": "derived: Spell4 79904 Teleport effect target (housing decor portal Q9960); the open-world teleporter is near this point - guess; derived: Spell4 79904 Teleport effect target (housing decor portal Q9960); the open-world teleporter is near this point - guess"
+  },
+  {
+   "kind": "exit_portal",
+   "creature_id": 70392,
+   "world_id": 3040,
+   "source": "guess",
+   "basis": "Creature2 70392 (raid exit portal, docs/raids); exit portal inside the raid"
   }
- },
+ ],
+ "spawns": [
+  {
+   "id": "prime_evolutionary_operants",
+   "creature_id": {
+    "normal": 50472
+   },
+   "position": [
+    1268.22,
+    -800.55,
+    922.04
+   ],
+   "yaw": 0.0,
+   "role": "boss",
+   "encounter": "prime_evolutionary_operants",
+   "world_location_id": 45913,
+   "source": "guess",
+   "basis": "objective location WorldLocation2 45913 (derived); Prime Evolutionary Operants (boss 1)"
+  }
+ ],
  "encounters": [
   {
-   "key": "prime_evolutionary_operants",
+   "id": "prime_evolutionary_operants",
    "name": "Prime Evolutionary Operants",
    "order_label": "reference (see doc)",
    "order": 1,
    "internal_code": "e2681",
    "objective_id": 2683,
-   "spawn": {
-    "world_location2_id": 45913,
-    "world_id": 3040,
-    "world_zone_id": 4751,
-    "zone": "Quarantined Core",
-    "position": [
-     1268.22,
-     -800.55,
-     922.04
-    ],
-    "radius": 1.0,
-    "facing_quat": [
-     0.0,
-     0.0,
-     0.0,
-     1.0
-    ],
-    "label": "derived"
-   },
    "spawn_label": "derived: PublicEventObjective.worldLocation2Id; treated as the encounter anchor (boss room centre / pull point) - guess",
    "creatures": [
     {
      "creature_id": 50472,
      "name": "Prime Evolutionary Operant",
      "internal": "[IC] e2681 - Augmentors - Prime Evolutionary Operant",
-     "label": "derived",
      "level": [
       50,
       50
@@ -83,13 +104,13 @@
      "tier_id": 9,
      "archetype_id": 17,
      "est_max_health": 17301911,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)"
+     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "source": "derived"
     },
     {
      "creature_id": 50423,
      "name": "Prime Phage Distributor",
      "internal": "[IC] e2681 - Augmentors - Phaged Evolutionary Operant",
-     "label": "derived",
      "level": [
       50,
       50
@@ -100,13 +121,13 @@
      "tier_id": 9,
      "archetype_id": 17,
      "est_max_health": 17301911,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)"
+     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "source": "derived"
     },
     {
      "creature_id": 50979,
      "name": "Augmenters God Unit",
      "internal": "[IC] e2681 - Augmentors - Augmenters God Unit",
-     "label": "derived",
      "level": [
       1,
       1
@@ -115,7 +136,8 @@
      "difficulty_id": 18,
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 9,
-     "archetype_id": 29
+     "archetype_id": 29,
+     "source": "derived"
     }
    ],
    "adds": [
@@ -123,7 +145,6 @@
      "creature_id": 50425,
      "name": "Sternum Buster",
      "internal": "[IC] e2681 - Augmentors - Chestacabra",
-     "label": "derived",
      "level": [
       50,
       50
@@ -134,13 +155,13 @@
      "tier_id": 9,
      "archetype_id": 1,
      "est_max_health": 566638,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)"
+     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "source": "derived"
     },
     {
      "creature_id": 50428,
      "name": "Augment Pool",
      "internal": "[IC] e2681 - Augmentors - Augment Pool",
-     "label": "derived",
      "level": [
       50,
       50
@@ -151,13 +172,13 @@
      "tier_id": 9,
      "archetype_id": 10,
      "est_max_health": 16609834,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)"
+     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "source": "derived"
     },
     {
      "creature_id": 50746,
      "name": "Corruption Wave Invis Unit",
      "internal": "[IC] e2681 - Augmentors - Corrupt Wave",
-     "label": "derived",
      "level": [
       1,
       1
@@ -166,13 +187,13 @@
      "difficulty_id": 18,
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 9,
-     "archetype_id": 29
+     "archetype_id": 29,
+     "source": "derived"
     },
     {
      "creature_id": 61597,
      "name": "Circuit Breaker",
      "internal": "[IC] e2681 - Augmentors - Circuit Breaker",
-     "label": "derived",
      "level": [
       1,
       1
@@ -181,13 +202,13 @@
      "difficulty_id": 18,
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 9,
-     "archetype_id": 29
+     "archetype_id": 29,
+     "source": "derived"
     },
     {
      "creature_id": 65780,
      "name": "Organic Incinerator",
      "internal": "[IC] e2681 - Augmentors - Laser Ball",
-     "label": "derived",
      "level": [
       50,
       50
@@ -198,13 +219,13 @@
      "tier_id": 9,
      "archetype_id": 29,
      "est_max_health": 24309184,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)"
+     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "source": "derived"
     },
     {
      "creature_id": 65932,
      "name": "Organic Incinerator",
      "internal": "[IC] e2681 - Augmentors - Panel",
-     "label": "derived",
      "level": [
       50,
       50
@@ -213,13 +234,13 @@
      "difficulty_id": 0,
      "difficulty": null,
      "tier_id": 9,
-     "archetype_id": 29
+     "archetype_id": 29,
+     "source": "derived"
     },
     {
      "creature_id": 70784,
      "name": "Organic Incinerator",
      "internal": "[IC] e2681 - Augmentors - Invisible Caster - DNT",
-     "label": "derived",
      "level": [
       50,
       50
@@ -230,13 +251,13 @@
      "tier_id": 9,
      "archetype_id": 29,
      "est_max_health": 24309184,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)"
+     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "source": "derived"
     },
     {
      "creature_id": 66047,
      "name": "Quarantine Door",
      "internal": "[IC] e2681 - Augmentors - Quarantine Door (Boss Room)",
-     "label": "derived",
      "level": [
       50,
       50
@@ -245,7 +266,8 @@
      "difficulty_id": 0,
      "difficulty": null,
      "tier_id": 9,
-     "archetype_id": 29
+     "archetype_id": 29,
+     "source": "derived"
     }
    ],
    "abilities": [
@@ -254,7 +276,6 @@
      "spell4_base_id": 32351,
      "name": "Strain Injection",
      "internal": "[IC] e2681 - Augmentors - Strain Injection - Base",
-     "label": "derived",
      "cast_ms": 1500,
      "range": 200.0,
      "effects": [
@@ -263,14 +284,14 @@
      ],
      "proxies": [
       71280
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 48608,
      "spell4_base_id": 32360,
      "name": "Chest Burst",
      "internal": "[IC] e2681 - Augmentors - Chest Burst - Base",
-     "label": "derived",
      "range": 200.0,
      "effects": [
       "Damage",
@@ -278,14 +299,14 @@
      ],
      "damage_type": [
       "physical"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 48699,
      "spell4_base_id": 32445,
      "name": "Digitize",
      "internal": "[IC] e2681 - Augmentors - Augmentation Beam - Base",
-     "label": "derived",
      "cast_ms": 3000,
      "channel_ms": 6000,
      "channel_pulse_ms": 1000,
@@ -319,14 +340,14 @@
      ],
      "damage_type": [
       "tech"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 48735,
      "spell4_base_id": 32471,
      "name": "Compromised Circuitry",
      "internal": "[IC] e2681 - Augmentors - Corrupt Augmenter - Base",
-     "label": "derived",
      "range": 1000.0,
      "effects": [
       "Disguise",
@@ -334,14 +355,14 @@
       "E82",
       "Fluff",
       "UnitPropertyModifier"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 49303,
      "spell4_base_id": 32631,
      "name": "Strain Incubation",
      "internal": "[IC] e2681 - Augmentors - Strain Incubation - Base",
-     "label": "derived",
      "range": 200.0,
      "effects": [
       "Proxy",
@@ -350,49 +371,49 @@
      "proxies": [
       0,
       48608
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 49889,
      "spell4_base_id": 32765,
      "name": "Find Nearest Augmenter",
      "internal": "[IC] e2681 - Augmentors - Find Nearest Augmenter",
-     "label": "derived",
      "effects": [
       "RavelSignal"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 50075,
      "spell4_base_id": 32863,
      "name": "Nanostrain Infusion",
      "internal": "[IC] e2681 - Augmentors - Nanostrain Infusion - Base",
-     "label": "derived",
      "effects": [
       "RavelSignal",
       "UnitPropertyModifier"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 50077,
      "spell4_base_id": 32865,
      "name": "Nanobite",
      "internal": "[IC] e2681 - Augmentors - Nano Bite - Base",
-     "label": "derived",
      "range": 300.0,
      "effects": [
       "Damage"
      ],
      "damage_type": [
       "tech"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 71164,
      "spell4_base_id": 47959,
      "name": "Radiation Bath",
      "internal": "[IC] e2681 - Augmentors - Radiation Bath - Base",
-     "label": "derived",
      "cast_ms": 5000,
      "channel_ms": 4500,
      "channel_pulse_ms": 1000,
@@ -441,14 +462,14 @@
      ],
      "proxies": [
       71188
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 71165,
      "spell4_base_id": 47960,
      "name": "Radiation Bath",
      "internal": "[IC] e2681 - Augmentors - Radiation Aura - Damage Field 1",
-     "label": "derived",
      "channel_ms": 10000,
      "channel_pulse_ms": 500,
      "duration_ms": 10000,
@@ -459,14 +480,14 @@
      ],
      "damage_type": [
       "tech"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 71188,
      "spell4_base_id": 47969,
      "name": "Radiation Bath",
      "internal": "[IC] e2681 - Augmentors - Radiation Aura - Removal Field",
-     "label": "derived",
      "channel_ms": 10000,
      "channel_pulse_ms": 1000,
      "duration_ms": 10000,
@@ -517,14 +538,14 @@
      ],
      "proxies": [
       48608
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 71262,
      "spell4_base_id": 48016,
      "name": "Circuit Corruption",
      "internal": "[IC] e2681 - Augmentors - Circuit Corruption",
-     "label": "derived",
      "cast_ms": 5000,
      "channel_ms": 180000,
      "channel_pulse_ms": 5000,
@@ -532,14 +553,14 @@
      "effects": [
       "Fluff",
       "RavelSignal"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 71279,
      "spell4_base_id": 48022,
      "name": "Digitize",
      "internal": "[IC] e2681 - Augmentors - Augmentation Beam - Circuit Proxy",
-     "label": "derived",
      "channel_ms": 6000,
      "channel_pulse_ms": 1000,
      "range": 100.0,
@@ -556,14 +577,14 @@
      ],
      "effects": [
       "RavelSignal"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 71280,
      "spell4_base_id": 48023,
      "name": "Strain Injection",
      "internal": "[IC] e2681 - Augmentors - Strain Injection - AE Proxy",
-     "label": "derived",
      "cast_ms": 1500,
      "range": 200.0,
      "telegraphs": [
@@ -585,27 +606,27 @@
      ],
      "damage_type": [
       "tech"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 71281,
      "spell4_base_id": 48024,
      "name": "Corruption Spike",
      "internal": "[IC] e2681 - Augmentors - Corruption Spike - Select Target",
-     "label": "derived",
      "channel_ms": 6000,
      "channel_pulse_ms": 1000,
      "range": 150.0,
      "effects": [
       "RavelSignal"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 71282,
      "spell4_base_id": 48025,
      "name": "Corruption Spike",
      "internal": "[IC] e2681 - Augmentors - Corruption Spike - Base",
-     "label": "derived",
      "cast_ms": 1500,
      "channel_ms": 6000,
      "channel_pulse_ms": 1000,
@@ -656,14 +677,14 @@
      ],
      "damage_type": [
       "tech"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 71283,
      "spell4_base_id": 48026,
      "name": "Corruption Spike",
      "internal": "[IC] e2681 - Augmentors - Corruption Spike - Circuit Proxy",
-     "label": "derived",
      "channel_ms": 6000,
      "channel_pulse_ms": 1000,
      "range": 150.0,
@@ -706,14 +727,14 @@
      ],
      "effects": [
       "RavelSignal"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 71335,
      "spell4_base_id": 48070,
      "name": "Fallout",
      "internal": "[IC] e2681 - Augmentors - Fallout - Transmission Proxies",
-     "label": "derived",
      "duration_ms": 10000,
      "range": 100.0,
      "telegraphs": [
@@ -739,14 +760,14 @@
      ],
      "damage_type": [
       "tech"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 71339,
      "spell4_base_id": 48070,
      "name": "Fallout",
      "internal": "[IC] e2681 - Augmentors - Fallout - Transmission Proxies",
-     "label": "derived",
      "duration_ms": 10000,
      "range": 100.0,
      "telegraphs": [
@@ -787,14 +808,14 @@
      ],
      "damage_type": [
       "tech"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 71340,
      "spell4_base_id": 48070,
      "name": "Fallout",
      "internal": "[IC] e2681 - Augmentors - Fallout - Transmission Proxies",
-     "label": "derived",
      "duration_ms": 10000,
      "range": 100.0,
      "telegraphs": [
@@ -835,14 +856,14 @@
      ],
      "damage_type": [
       "tech"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 71341,
      "spell4_base_id": 48070,
      "name": "Fallout",
      "internal": "[IC] e2681 - Augmentors - Fallout - Transmission Proxies",
-     "label": "derived",
      "duration_ms": 10000,
      "range": 100.0,
      "telegraphs": [
@@ -883,14 +904,14 @@
      ],
      "damage_type": [
       "tech"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 71349,
      "spell4_base_id": 48070,
      "name": "Fallout",
      "internal": "[IC] e2681 - Augmentors - Fallout - Transmission Proxies",
-     "label": "derived",
      "duration_ms": 10000,
      "range": 100.0,
      "telegraphs": [
@@ -931,14 +952,14 @@
      ],
      "damage_type": [
       "tech"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 71355,
      "spell4_base_id": 48080,
      "name": "Expulsion",
      "internal": "[IC] e2681 - Augmentors - Fallout AoE Proxy",
-     "label": "derived",
      "cast_ms": 500,
      "telegraphs": [
       {
@@ -955,14 +976,14 @@
      ],
      "damage_type": [
       "tech"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 71356,
      "spell4_base_id": 48081,
      "name": "Transmission",
      "internal": "[IC] e2681 - Augmentors - Transmission",
-     "label": "derived",
      "cast_ms": 12000,
      "range": 100.0,
      "telegraphs": [
@@ -1042,14 +1063,14 @@
       53057,
       75194,
       75195
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 71423,
      "spell4_base_id": 48108,
      "name": "Ruptured Organs",
      "internal": "[IC] e2681 - Augmentors - Ruptured Insides - Base",
-     "label": "derived",
      "range": 200.0,
      "effects": [
       "Proxy",
@@ -1057,14 +1078,14 @@
      ],
      "proxies": [
       0
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 71446,
      "spell4_base_id": 32351,
      "name": "Strain Injection",
      "internal": "[IC] e2681 - Augmentors - Strain Injection - Base",
-     "label": "derived",
      "cast_ms": 1500,
      "range": 200.0,
      "effects": [
@@ -1073,39 +1094,39 @@
      ],
      "proxies": [
       71280
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 71468,
      "spell4_base_id": 48150,
      "name": "Group Pull",
      "internal": "[IC] e2681 - Augmentors - Transmission - Group Pull Proxy",
-     "label": "derived",
      "effects": [
       "CCStateSet",
       "SpellForceRemove"
      ],
      "cc": [
       "Pull"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 71470,
      "spell4_base_id": 48152,
      "name": "Pull",
      "internal": "[IC] e2681 - Augmentors - Transmission - Pull",
-     "label": "derived",
      "range": 30.0,
      "effects": [
       "ForcedMove"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 75143,
      "spell4_base_id": 32351,
      "name": "Strain Injection",
      "internal": "[IC] e2681 - Augmentors - Strain Injection - Base",
-     "label": "derived",
      "cast_ms": 1500,
      "range": 200.0,
      "effects": [
@@ -1113,14 +1134,14 @@
      ],
      "proxies": [
       71280
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 75182,
      "spell4_base_id": 48070,
      "name": "Fallout",
      "internal": "[IC] e2681 - Augmentors - Fallout - Transmission Proxies",
-     "label": "derived",
      "duration_ms": 10000,
      "range": 100.0,
      "telegraphs": [
@@ -1161,14 +1182,14 @@
      ],
      "damage_type": [
       "tech"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 75183,
      "spell4_base_id": 51478,
      "name": "Fallout",
      "internal": "[IC] e2681 - Augmentors - Fallout - Persistent Proxies",
-     "label": "derived",
      "cast_ms": 3000,
      "range": 100.0,
      "telegraphs": [
@@ -1186,14 +1207,14 @@
      ],
      "damage_type": [
       "tech"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 75184,
      "spell4_base_id": 51478,
      "name": "Fallout",
      "internal": "[IC] e2681 - Augmentors - Fallout - Persistent Proxies",
-     "label": "derived",
      "cast_ms": 3000,
      "range": 100.0,
      "telegraphs": [
@@ -1237,14 +1258,14 @@
      ],
      "damage_type": [
       "tech"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 75185,
      "spell4_base_id": 51478,
      "name": "Fallout",
      "internal": "[IC] e2681 - Augmentors - Fallout - Persistent Proxies",
-     "label": "derived",
      "cast_ms": 3000,
      "range": 100.0,
      "telegraphs": [
@@ -1288,14 +1309,14 @@
      ],
      "damage_type": [
       "tech"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 75186,
      "spell4_base_id": 51478,
      "name": "Fallout",
      "internal": "[IC] e2681 - Augmentors - Fallout - Persistent Proxies",
-     "label": "derived",
      "cast_ms": 3000,
      "range": 100.0,
      "telegraphs": [
@@ -1339,14 +1360,14 @@
      ],
      "damage_type": [
       "tech"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 75187,
      "spell4_base_id": 51478,
      "name": "Fallout",
      "internal": "[IC] e2681 - Augmentors - Fallout - Persistent Proxies",
-     "label": "derived",
      "cast_ms": 3000,
      "range": 100.0,
      "telegraphs": [
@@ -1390,14 +1411,14 @@
      ],
      "damage_type": [
       "tech"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 75188,
      "spell4_base_id": 51478,
      "name": "Fallout",
      "internal": "[IC] e2681 - Augmentors - Fallout - Persistent Proxies",
-     "label": "derived",
      "cast_ms": 3000,
      "range": 100.0,
      "telegraphs": [
@@ -1441,74 +1462,74 @@
      ],
      "damage_type": [
       "tech"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 75189,
      "spell4_base_id": 51479,
      "name": "Fallout Spin",
      "internal": "[IC] e2681 - Augmentors - Fallout - Spin Proxy",
-     "label": "derived",
      "range": 100.0,
      "effects": [
       "Fluff",
       "ForcedMove"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 75190,
      "spell4_base_id": 51479,
      "name": "Fallout Spin",
      "internal": "[IC] e2681 - Augmentors - Fallout - Spin Proxy",
-     "label": "derived",
      "range": 100.0,
      "effects": [
       "Fluff",
       "ForcedMove"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 75191,
      "spell4_base_id": 51479,
      "name": "Fallout Spin",
      "internal": "[IC] e2681 - Augmentors - Fallout - Spin Proxy",
-     "label": "derived",
      "range": 100.0,
      "effects": [
       "Fluff",
       "ForcedMove"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 75192,
      "spell4_base_id": 51479,
      "name": "Fallout Spin",
      "internal": "[IC] e2681 - Augmentors - Fallout - Spin Proxy",
-     "label": "derived",
      "range": 100.0,
      "effects": [
       "Fluff",
       "ForcedMove"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 75193,
      "spell4_base_id": 51479,
      "name": "Fallout Spin",
      "internal": "[IC] e2681 - Augmentors - Fallout - Spin Proxy",
-     "label": "derived",
      "range": 100.0,
      "effects": [
       "Fluff",
       "ForcedMove"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 75194,
      "spell4_base_id": 51480,
      "name": "Fallout",
      "internal": "[IC] e2681 - Augmentors - Fallout - Cast Base",
-     "label": "derived",
      "cast_ms": 3000,
      "telegraphs": [
       {
@@ -1579,14 +1600,14 @@
      ],
      "effects": [
       "Fluff"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 75195,
      "spell4_base_id": 51480,
      "name": "Fallout",
      "internal": "[IC] e2681 - Augmentors - Fallout - Cast Base",
-     "label": "derived",
      "cast_ms": 3000,
      "range": 50.0,
      "telegraphs": [
@@ -1745,25 +1766,25 @@
      ],
      "effects": [
       "Fluff"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 75198,
      "spell4_base_id": 51483,
      "name": "Fallout Removal",
      "internal": "[IC] e2681 - Augmentors - Fallout Removal",
-     "label": "derived",
      "range": 100.0,
      "effects": [
       "E51"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 75256,
      "spell4_base_id": 51525,
      "name": "Interrupted Proc",
      "internal": "[IC] e2681 - Augmentors - Laser - Interrupt Proc",
-     "label": "derived",
      "effects": [
       "Proc",
       "Proxy",
@@ -1772,14 +1793,14 @@
      "proxies": [
       75258,
       75291
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 75258,
      "spell4_base_id": 51527,
      "name": "Disintegrate",
      "internal": "[IC] e2681 - Augmentors - Laser - Beam Cast",
-     "label": "derived",
      "cast_ms": 5000,
      "telegraphs": [
       {
@@ -1810,14 +1831,14 @@
      "proxies": [
       75259,
       80501
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 75259,
      "spell4_base_id": 51528,
      "name": "Disintegrate",
      "internal": "[IC] e2681 - Augmentors - Laser - Beam Aura",
-     "label": "derived",
      "telegraphs": [
       {
        "telegraph_damage_id": 13786,
@@ -1844,25 +1865,25 @@
      ],
      "damage_type": [
       "tech"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 75291,
      "spell4_base_id": 51560,
      "name": "Spin Laser",
      "internal": "[IC] e2681 - Augmentors - Laser - Spin",
-     "label": "derived",
      "effects": [
       "Fluff",
       "ForcedMove"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 75326,
      "spell4_base_id": 51595,
      "name": "Volatile Contagion",
      "internal": "[IC] e2681 - Augmentors - Spread - Base",
-     "label": "derived",
      "cast_ms": 3000,
      "effects": [
       "Fluff",
@@ -1870,14 +1891,14 @@
      ],
      "proxies": [
       75346
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 75346,
      "spell4_base_id": 51615,
      "name": "Volatile Contagion",
      "internal": "[IC] e2681 - Augmentors - Spread - AE Proxy",
-     "label": "derived",
      "cast_ms": 3000,
      "range": 200.0,
      "telegraphs": [
@@ -1896,14 +1917,14 @@
      ],
      "proxies": [
       75347
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 75347,
      "spell4_base_id": 51616,
      "name": "Volatile Contagion",
      "internal": "[IC] e2681 - Augmentors - Spread - Debuff Proxy",
-     "label": "derived",
      "range": 200.0,
      "effects": [
       "Fluff",
@@ -1912,25 +1933,25 @@
      ],
      "proxies": [
       75351
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 75350,
      "spell4_base_id": 51619,
      "name": "Script Kill",
      "internal": "[IC] e2681 - Augmentors - Spread - Kill Proxy",
-     "label": "derived",
      "range": 200.0,
      "effects": [
       "RavelSignal"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 75351,
      "spell4_base_id": 51615,
      "name": "Volatile Contagion",
      "internal": "[IC] e2681 - Augmentors - Spread - AE Proxy",
-     "label": "derived",
      "cast_ms": 3000,
      "range": 200.0,
      "telegraphs": [
@@ -1954,14 +1975,14 @@
      "proxies": [
       75347,
       71423
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 75352,
      "spell4_base_id": 48081,
      "name": "Transmission",
      "internal": "[IC] e2681 - Augmentors - Transmission",
-     "label": "derived",
      "cast_ms": 8000,
      "range": 100.0,
      "effects": [
@@ -1972,78 +1993,78 @@
      ],
      "cc": [
       "Stun"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 75417,
      "spell4_base_id": 48024,
      "name": "Corruption Spike",
      "internal": "[IC] e2681 - Augmentors - Corruption Spike - Select Target",
-     "label": "derived",
      "channel_ms": 6000,
      "channel_pulse_ms": 1000,
      "range": 150.0,
      "effects": [
       "RavelSignal"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 75418,
      "spell4_base_id": 48024,
      "name": "Corruption Spike",
      "internal": "[IC] e2681 - Augmentors - Corruption Spike - Select Target",
-     "label": "derived",
      "channel_ms": 6000,
      "channel_pulse_ms": 1000,
      "range": 150.0,
      "effects": [
       "RavelSignal"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 75561,
      "spell4_base_id": 51813,
      "name": "Activating",
      "internal": "[IC] e2681 - Augmentors - Open Quarantine Door",
-     "label": "derived",
      "cast_ms": 2000,
      "range": 5.0,
      "effects": [
       "Activate",
       "RavelSignal",
       "SetBusy"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 75594,
      "spell4_base_id": 51846,
      "name": "OOC Find Circuit",
      "internal": "[IC] e2681 - Augmentors - OOC Find Circuit",
-     "label": "derived",
      "channel_ms": 6000,
      "channel_pulse_ms": 1000,
      "range": 150.0,
      "effects": [
       "RavelSignal"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 75598,
      "spell4_base_id": 51850,
      "name": "Retrigger Spread",
      "internal": "[IC] e2681 - Augmentors - Spread - Retrigger Spread",
-     "label": "derived",
      "range": 200.0,
      "effects": [
       "RavelSignal"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 75606,
      "spell4_base_id": 51615,
      "name": "Volatile Contagion",
      "internal": "[IC] e2681 - Augmentors - Spread - AE Proxy",
-     "label": "derived",
      "range": 200.0,
      "telegraphs": [
       {
@@ -2058,14 +2079,14 @@
      ],
      "effects": [
       "RavelSignal"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 75607,
      "spell4_base_id": 51615,
      "name": "Volatile Contagion",
      "internal": "[IC] e2681 - Augmentors - Spread - AE Proxy",
-     "label": "derived",
      "range": 200.0,
      "telegraphs": [
       {
@@ -2084,42 +2105,42 @@
      ],
      "effects": [
       "RavelSignal"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 77630,
      "spell4_base_id": 48108,
      "name": "Ruptured Organs",
      "internal": "[IC] e2681 - Augmentors - Ruptured Insides - Base",
-     "label": "derived",
      "range": 200.0,
      "effects": [
       "Damage"
      ],
      "damage_type": [
       "physical"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 77674,
      "spell4_base_id": 32631,
      "name": "Strain Incubation",
      "internal": "[IC] e2681 - Augmentors - Strain Incubation - Base",
-     "label": "derived",
      "range": 200.0,
      "effects": [
       "Damage"
      ],
      "damage_type": [
       "physical"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 79892,
      "spell4_base_id": 55509,
      "name": "Degeneration",
      "internal": "[IC] e2681 - Augmentors - Laser - Surge",
-     "label": "derived",
      "cast_ms": 350,
      "effects": [
       "Damage",
@@ -2131,48 +2152,48 @@
      ],
      "damage_type": [
       "tech"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 79895,
      "spell4_base_id": 55512,
      "name": "Disintegration Resistant Coating",
      "internal": "[IC] e2681 - Augmentors - Reinforcement",
-     "label": "derived",
      "effects": [
       "Heal",
       "UnitPropertyModifier"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 80412,
      "spell4_base_id": 55944,
      "name": "System Reboot",
      "internal": "[IC] e2681 - Augmentors - System Reboot",
-     "label": "derived",
      "cast_ms": 20000,
      "effects": [
       "E71",
       "RavelSignal"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 80483,
      "spell4_base_id": 32863,
      "name": "Nanostrain Infusion",
      "internal": "[IC] e2681 - Augmentors - Nanostrain Infusion - Base",
-     "label": "derived",
      "effects": [
       "RavelSignal",
       "UnitPropertyModifier"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 80501,
      "spell4_base_id": 51528,
      "name": "Disintegrate",
      "internal": "[IC] e2681 - Augmentors - Laser - Beam Aura",
-     "label": "derived",
      "telegraphs": [
       {
        "telegraph_damage_id": 15280,
@@ -2187,40 +2208,40 @@
      "effects": [
       "Fluff",
       "RavelSignal"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 81628,
      "spell4_base_id": 57132,
      "name": "Fallout Script Trigger - DNT",
      "internal": "[IC] e2681 - Augmentors - Fallout Script Trigger - DNT",
-     "label": "derived",
      "effects": [
       "Proxy"
      ],
      "proxies": [
       75195
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 81771,
      "spell4_base_id": 57267,
      "name": "Fallout",
      "internal": "[IC] e2681 - Augmentors - Fallout TEMP - DNT",
-     "label": "derived",
      "effects": [
       "Proxy"
      ],
      "proxies": [
       75195
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 81783,
      "spell4_base_id": 55509,
      "name": "Degeneration",
      "internal": "[IC] e2681 - Augmentors - Laser - Surge",
-     "label": "derived",
      "cast_ms": 350,
      "effects": [
       "Damage",
@@ -2232,14 +2253,14 @@
      ],
      "damage_type": [
       "tech"
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 82844,
      "spell4_base_id": 58219,
      "name": "Fallout",
      "internal": "[IC] e2681 - Augmentors - Fallout - Proxy Spokes - DNT",
-     "label": "derived",
      "effects": [
       "Proxy"
      ],
@@ -2247,14 +2268,14 @@
       75183,
       75184,
       75186
-     ]
+     ],
+     "source": "derived"
     },
     {
      "spell4_id": 82845,
      "spell4_base_id": 58219,
      "name": "Fallout",
      "internal": "[IC] e2681 - Augmentors - Fallout - Proxy Spokes - DNT",
-     "label": "derived",
      "effects": [
       "Proxy"
      ],
@@ -2265,7 +2286,8 @@
       75186,
       75187,
       75188
-     ]
+     ],
+     "source": "derived"
     }
    ],
    "reference": {
@@ -2290,8 +2312,8 @@
       -800,
       876
      ],
-     "label": "reference",
-     "source": "https://github.com/laserloui/LUI-BossMods/blob/master/Encounters/Y83/Augmentors.lua"
+     "source": "reference",
+     "basis": "reference (https://github.com/laserloui/LUI-BossMods/blob/master/Encounters/Y83/Augmentors.lua)"
     },
     "phases": [
      {
@@ -2300,8 +2322,8 @@
        60,
        20
       ],
-      "label": "reference",
-      "source": "https://github.com/Immemor/RaidCore/blob/master/Encounters/Y83/PrimeEvolutionaryOperant.lua"
+      "source": "reference",
+      "basis": "reference (https://github.com/Immemor/RaidCore/blob/master/Encounters/Y83/PrimeEvolutionaryOperant.lua)"
      }
     ],
     "timers": [
@@ -2311,163 +2333,26 @@
       "first_s": 27,
       "repeat_s": 26,
       "after_transmission_s": 40,
-      "label": "reference",
-      "source": "https://github.com/Immemor/RaidCore/blob/master/Encounters/Y83/PrimeEvolutionaryOperant.lua"
+      "source": "reference",
+      "basis": "reference (https://github.com/Immemor/RaidCore/blob/master/Encounters/Y83/PrimeEvolutionaryOperant.lua)"
      }
     ],
     "hard_mode": {
      "activator_creature": 65932,
      "buff_spell4_id": 79895,
      "text": "+60% HP, Disintegrate beam",
-     "label": "reference + derived"
+     "source": "reference",
+     "basis": "reference + derived"
     },
     "enrage": {
      "type": "unknown",
      "guess_s": 600,
-     "label": "guess"
+     "source": "guess"
     }
-   }
-  }
- ],
- "minibosses": [],
- "events": [],
- "trash": [
-  {
-   "creature_id": 68824,
-   "name": "Control Panel",
-   "internal": "[IC] Trash - Panel",
-   "label": "derived",
-   "level": [
-    50,
-    50
-   ],
-   "faction_id": 219,
-   "difficulty_id": 1,
-   "difficulty": "Fodder",
-   "tier_id": 9,
-   "archetype_id": 2,
-   "est_max_health": 25109,
-   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)"
-  },
-  {
-   "creature_id": 68825,
-   "name": "Glow",
-   "internal": "[IC] Trash - Glow",
-   "label": "derived",
-   "level": [
-    50,
-    50
-   ],
-   "faction_id": 219,
-   "difficulty_id": 1,
-   "difficulty": "Fodder",
-   "tier_id": 9,
-   "archetype_id": 1,
-   "est_max_health": 33479,
-   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)"
-  },
-  {
-   "creature_id": 68859,
-   "name": "Phagetouched Freebot",
-   "internal": "[IC] Trash - Agressor Bot",
-   "label": "derived",
-   "level": [
-    50,
-    50
-   ],
-   "faction_id": 1327,
-   "difficulty_id": 17,
-   "difficulty": "Raid Superior (20 Man)",
-   "tier_id": 9,
-   "archetype_id": 1,
-   "est_max_health": 8521191,
-   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)"
-  },
-  {
-   "creature_id": 69130,
-   "name": "Phagetouched Drillbot",
-   "internal": "[IC] Trash - Drill Bot",
-   "label": "derived",
-   "level": [
-    50,
-    50
-   ],
-   "faction_id": 1327,
-   "difficulty_id": 17,
-   "difficulty": "Raid Superior (20 Man)",
-   "tier_id": 9,
-   "archetype_id": 1,
-   "est_max_health": 8521191,
-   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)"
-  }
- ],
- "objectives": [
-  {
-   "objective_id": 2681,
-   "type": 3,
-   "count": 6,
-   "flags": 1,
-   "label": "derived",
-   "target_group_id": 12539,
-   "creature_ids": [
-    68824
-   ],
-   "location": {
-    "world_location2_id": 49903,
-    "world_id": 3040,
-    "world_zone_id": 4750,
-    "zone": "Central Access Corridor",
-    "position": [
-     1268.53,
-     -745.99,
-     1172.45
-    ],
-    "radius": 100.5,
-    "facing_quat": [
-     0.0,
-     0.0,
-     0.0,
-     1.0
-    ],
-    "label": "derived"
-   }
-  },
-  {
-   "objective_id": 2682,
-   "type": 3,
-   "count": 1,
-   "flags": 0,
-   "label": "derived",
-   "target_group_id": 12462,
-   "creature_ids": [
-    66047
-   ],
-   "location": {
-    "world_location2_id": 49904,
-    "world_id": 3040,
-    "world_zone_id": 4750,
-    "zone": "Central Access Corridor",
-    "position": [
-     1268.54,
-     -765.11,
-     1059.08
-    ],
-    "radius": 1.0,
-    "facing_quat": [
-     0.0,
-     0.0,
-     0.0,
-     1.0
-    ],
-    "label": "derived"
-   }
-  },
-  {
-   "objective_id": 2683,
-   "type": 5,
-   "count": 1,
-   "flags": 33556496,
-   "label": "derived",
+   },
+   "creature_id": {
+    "normal": 50472
+   },
    "location": {
     "world_location2_id": 45913,
     "world_id": 3040,
@@ -2485,56 +2370,80 @@
      0.0,
      1.0
     ],
-    "label": "derived"
+    "source": "derived"
    }
+  }
+ ],
+ "minibosses": [],
+ "events": [],
+ "trash": [
+  {
+   "creature_id": 68824,
+   "name": "Control Panel",
+   "internal": "[IC] Trash - Panel",
+   "level": [
+    50,
+    50
+   ],
+   "faction_id": 219,
+   "difficulty_id": 1,
+   "difficulty": "Fodder",
+   "tier_id": 9,
+   "archetype_id": 2,
+   "est_max_health": 25109,
+   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+   "source": "derived"
   },
   {
-   "objective_id": 2684,
-   "type": 5,
-   "count": 0,
-   "flags": 4,
-   "label": "derived"
+   "creature_id": 68825,
+   "name": "Glow",
+   "internal": "[IC] Trash - Glow",
+   "level": [
+    50,
+    50
+   ],
+   "faction_id": 219,
+   "difficulty_id": 1,
+   "difficulty": "Fodder",
+   "tier_id": 9,
+   "archetype_id": 1,
+   "est_max_health": 33479,
+   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+   "source": "derived"
   },
   {
-   "objective_id": 4633,
-   "type": 14,
-   "count": 4,
-   "flags": 1,
-   "label": "derived",
-   "target_group_id": 12574,
-   "location": {
-    "world_location2_id": 49903,
-    "world_id": 3040,
-    "world_zone_id": 4750,
-    "zone": "Central Access Corridor",
-    "position": [
-     1268.53,
-     -745.99,
-     1172.45
-    ],
-    "radius": 100.5,
-    "facing_quat": [
-     0.0,
-     0.0,
-     0.0,
-     1.0
-    ],
-    "label": "derived"
-   }
+   "creature_id": 68859,
+   "name": "Phagetouched Freebot",
+   "internal": "[IC] Trash - Agressor Bot",
+   "level": [
+    50,
+    50
+   ],
+   "faction_id": 1327,
+   "difficulty_id": 17,
+   "difficulty": "Raid Superior (20 Man)",
+   "tier_id": 9,
+   "archetype_id": 1,
+   "est_max_health": 8521191,
+   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+   "source": "derived"
   },
   {
-   "objective_id": 4636,
-   "type": 5,
-   "count": 1,
-   "flags": 33554436,
-   "label": "derived"
-  },
-  {
-   "objective_id": 4637,
-   "type": 5,
-   "count": 1,
-   "flags": 4,
-   "label": "derived"
+   "creature_id": 69130,
+   "name": "Phagetouched Drillbot",
+   "internal": "[IC] Trash - Drill Bot",
+   "level": [
+    50,
+    50
+   ],
+   "faction_id": 1327,
+   "difficulty_id": 17,
+   "difficulty": "Raid Superior (20 Man)",
+   "tier_id": 9,
+   "archetype_id": 1,
+   "est_max_health": 8521191,
+   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+   "source": "derived"
   }
  ],
  "trash_abilities": [
@@ -2543,48 +2452,47 @@
    "spell4_base_id": 53779,
    "name": "Activate",
    "internal": "[IC] Trash - Activate Panel",
-   "label": "derived",
    "range": 5.0,
    "effects": [
     "Activate",
     "RavelSignal",
     "SetBusy"
-   ]
+   ],
+   "source": "derived"
   },
   {
    "spell4_id": 77928,
    "spell4_base_id": 53802,
    "name": "Pummel",
    "internal": "[IC] Trash - Aggressor - Attack 1",
-   "label": "derived",
    "range": 5.0,
    "effects": [
     "Damage"
    ],
    "damage_type": [
     "physical"
-   ]
+   ],
+   "source": "derived"
   },
   {
    "spell4_id": 77929,
    "spell4_base_id": 53803,
    "name": "Crush",
    "internal": "[IC] Trash - Aggressor - Attack 2",
-   "label": "derived",
    "range": 5.0,
    "effects": [
     "Damage"
    ],
    "damage_type": [
     "physical"
-   ]
+   ],
+   "source": "derived"
   },
   {
    "spell4_id": 77937,
    "spell4_base_id": 53811,
    "name": "Grinder",
    "internal": "[IC] Trash - Aggressor - Grinder - AE Proxy",
-   "label": "derived",
    "cast_ms": 750,
    "channel_ms": 1000,
    "channel_pulse_ms": 500,
@@ -2667,27 +2575,27 @@
    ],
    "damage_type": [
     "tech"
-   ]
+   ],
+   "source": "derived"
   },
   {
    "spell4_id": 77961,
    "spell4_base_id": 53835,
    "name": "Wind Up",
    "internal": "[IC] Trash - Aggressor - Wind Up",
-   "label": "derived",
    "cast_ms": 1750,
    "channel_ms": 1000,
    "channel_pulse_ms": 500,
    "effects": [
     "UnitPropertyModifier"
-   ]
+   ],
+   "source": "derived"
   },
   {
    "spell4_id": 77970,
    "spell4_base_id": 53844,
    "name": "Grinder",
    "internal": "[IC] Trash - Aggressor - Grinder - Base",
-   "label": "derived",
    "cast_ms": 2000,
    "channel_ms": 1000,
    "channel_pulse_ms": 500,
@@ -2714,14 +2622,14 @@
    ],
    "proxies": [
     77937
-   ]
+   ],
+   "source": "derived"
   },
   {
    "spell4_id": 78169,
    "spell4_base_id": 54026,
    "name": "Shredded",
    "internal": "[IC] Trash - Aggressor - Grinder - DoT Proxy",
-   "label": "derived",
    "channel_ms": 1000,
    "channel_pulse_ms": 500,
    "range": 200.0,
@@ -2784,14 +2692,14 @@
    ],
    "damage_type": [
     "tech"
-   ]
+   ],
+   "source": "derived"
   },
   {
    "spell4_id": 78204,
    "spell4_base_id": 54043,
    "name": "Mega Punch",
    "internal": "[IC] Trash - Aggressor - Mega Punch - Base",
-   "label": "derived",
    "cast_ms": 500,
    "range": 5.0,
    "telegraphs": [
@@ -2812,14 +2720,14 @@
    ],
    "proxies": [
     78205
-   ]
+   ],
+   "source": "derived"
   },
   {
    "spell4_id": 78205,
    "spell4_base_id": 54044,
    "name": "Mega Punch",
    "internal": "[IC] Trash - Aggressor - Mega Punch - Damage Proxy",
-   "label": "derived",
    "range": 200.0,
    "telegraphs": [
     {
@@ -2836,24 +2744,24 @@
    ],
    "damage_type": [
     "physical"
-   ]
+   ],
+   "source": "derived"
   },
   {
    "spell4_id": 78206,
    "spell4_base_id": 54045,
    "name": "Wind Up Phase Trigger",
    "internal": "[IC] Trash - Aggressor - Wind Up Phase Trigger",
-   "label": "derived",
    "effects": [
     "Fluff"
-   ]
+   ],
+   "source": "derived"
   },
   {
    "spell4_id": 78265,
    "spell4_base_id": 54099,
    "name": "Recursive Reaction",
    "internal": "[IC] Trash - Mining Bot - Recursive Reaction - Base",
-   "label": "derived",
    "cast_ms": 5000,
    "range": 200.0,
    "telegraphs": [
@@ -2905,14 +2813,14 @@
    ],
    "damage_type": [
     "tech"
-   ]
+   ],
+   "source": "derived"
   },
   {
    "spell4_id": 78268,
    "spell4_base_id": 54102,
    "name": "Recursive Overload",
    "internal": "[IC] Trash - Mining Bot - Recursive Reaction - Damage TAE",
-   "label": "derived",
    "cast_ms": 5000,
    "range": 200.0,
    "telegraphs": [
@@ -2931,14 +2839,14 @@
    ],
    "damage_type": [
     "tech"
-   ]
+   ],
+   "source": "derived"
   },
   {
    "spell4_id": 78286,
    "spell4_base_id": 54117,
    "name": "Tainted Suppression Field",
    "internal": "[IC] Trash - Mining Bot - Tainted Suppression - Base",
-   "label": "derived",
    "cast_ms": 3000,
    "range": 200.0,
    "telegraphs": [
@@ -2957,14 +2865,14 @@
    ],
    "proxies": [
     78287
-   ]
+   ],
+   "source": "derived"
   },
   {
    "spell4_id": 78287,
    "spell4_base_id": 54118,
    "name": "Tainted Suppression Field",
    "internal": "[IC] Trash - Mining Bot - Tainted Suppression - Field Proxy",
-   "label": "derived",
    "range": 200.0,
    "telegraphs": [
     {
@@ -2988,14 +2896,14 @@
    ],
    "damage_type": [
     "tech"
-   ]
+   ],
+   "source": "derived"
   },
   {
    "spell4_id": 78288,
    "spell4_base_id": 54119,
    "name": "Tainted Suppression",
    "internal": "[IC] Trash - Mining Bot - Tainted Suppression - Debuff Proxy",
-   "label": "derived",
    "range": 200.0,
    "effects": [
     "Damage",
@@ -3003,42 +2911,42 @@
    ],
    "damage_type": [
     "tech"
-   ]
+   ],
+   "source": "derived"
   },
   {
    "spell4_id": 78293,
    "spell4_base_id": 54122,
    "name": "Pummel",
    "internal": "[IC] Trash - Mining Bot - Attack 1",
-   "label": "derived",
    "range": 5.0,
    "effects": [
     "Damage"
    ],
    "damage_type": [
     "physical"
-   ]
+   ],
+   "source": "derived"
   },
   {
    "spell4_id": 78294,
    "spell4_base_id": 54123,
    "name": "Crush",
    "internal": "[IC] Trash - Mining Bot - Attack 2",
-   "label": "derived",
    "range": 5.0,
    "effects": [
     "Damage"
    ],
    "damage_type": [
     "physical"
-   ]
+   ],
+   "source": "derived"
   },
   {
    "spell4_id": 78311,
    "spell4_base_id": 54137,
    "name": "Burst",
    "internal": "[IC] Trash - Infested Corpse - Burst",
-   "label": "derived",
    "cast_ms": 750,
    "telegraphs": [
     {
@@ -3062,28 +2970,28 @@
    ],
    "damage_type": [
     "magic"
-   ]
+   ],
+   "source": "derived"
   },
   {
    "spell4_id": 78632,
    "spell4_base_id": 54440,
    "name": "Pop Corpse",
    "internal": "[IC] Trash - Mining Bot - Pop Corpse - Base",
-   "label": "derived",
    "cast_ms": 4000,
    "effects": [
     "Proxy"
    ],
    "proxies": [
     78634
-   ]
+   ],
+   "source": "derived"
   },
   {
    "spell4_id": 78633,
    "spell4_base_id": 54441,
    "name": "Pop Corpse",
    "internal": "[IC] Trash - Mining Bot - Pop Corpse - GAE Proxy",
-   "label": "derived",
    "cast_ms": 4000,
    "range": 100.0,
    "telegraphs": [
@@ -3101,14 +3009,14 @@
    ],
    "damage_type": [
     "tech"
-   ]
+   ],
+   "source": "derived"
   },
   {
    "spell4_id": 78634,
    "spell4_base_id": 54442,
    "name": "Pop Corpse",
    "internal": "[IC] Trash - Mining Bot - Pop Corpse - TAE Corpse Proxy",
-   "label": "derived",
    "range": 100.0,
    "telegraphs": [
     {
@@ -3121,18 +3029,160 @@
    ],
    "effects": [
     "Fluff"
-   ]
+   ],
+   "source": "derived"
+  }
+ ],
+ "objectives": [
+  {
+   "objective_id": 2681,
+   "type": 3,
+   "count": 6,
+   "flags": 1,
+   "target_group_id": 12539,
+   "creature_ids": [
+    68824
+   ],
+   "location": {
+    "world_location2_id": 49903,
+    "world_id": 3040,
+    "world_zone_id": 4750,
+    "zone": "Central Access Corridor",
+    "position": [
+     1268.53,
+     -745.99,
+     1172.45
+    ],
+    "radius": 100.5,
+    "facing_quat": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "source": "derived"
+   },
+   "source": "derived"
+  },
+  {
+   "objective_id": 2682,
+   "type": 3,
+   "count": 1,
+   "flags": 0,
+   "target_group_id": 12462,
+   "creature_ids": [
+    66047
+   ],
+   "location": {
+    "world_location2_id": 49904,
+    "world_id": 3040,
+    "world_zone_id": 4750,
+    "zone": "Central Access Corridor",
+    "position": [
+     1268.54,
+     -765.11,
+     1059.08
+    ],
+    "radius": 1.0,
+    "facing_quat": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "source": "derived"
+   },
+   "source": "derived"
+  },
+  {
+   "objective_id": 2683,
+   "type": 5,
+   "count": 1,
+   "flags": 33556496,
+   "location": {
+    "world_location2_id": 45913,
+    "world_id": 3040,
+    "world_zone_id": 4751,
+    "zone": "Quarantined Core",
+    "position": [
+     1268.22,
+     -800.55,
+     922.04
+    ],
+    "radius": 1.0,
+    "facing_quat": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "source": "derived"
+   },
+   "source": "derived"
+  },
+  {
+   "objective_id": 2684,
+   "type": 5,
+   "count": 0,
+   "flags": 4,
+   "source": "derived"
+  },
+  {
+   "objective_id": 4633,
+   "type": 14,
+   "count": 4,
+   "flags": 1,
+   "target_group_id": 12574,
+   "location": {
+    "world_location2_id": 49903,
+    "world_id": 3040,
+    "world_zone_id": 4750,
+    "zone": "Central Access Corridor",
+    "position": [
+     1268.53,
+     -745.99,
+     1172.45
+    ],
+    "radius": 100.5,
+    "facing_quat": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "source": "derived"
+   },
+   "source": "derived"
+  },
+  {
+   "objective_id": 4636,
+   "type": 5,
+   "count": 1,
+   "flags": 33554436,
+   "source": "derived"
+  },
+  {
+   "objective_id": 4637,
+   "type": 5,
+   "count": 1,
+   "flags": 4,
+   "source": "derived"
   }
  ],
  "reference": {
   "released": {
    "text": "Invasion: Nexus, 2015-05-05",
-   "label": "reference",
-   "source": "https://wildstar.fandom.com/wiki/Patch_05/05/2015"
+   "source": "reference",
+   "basis": "reference (https://wildstar.fandom.com/wiki/Patch_05/05/2015)"
   },
   "attunement": {
    "text": "none (optional Defile prologue)",
-   "label": "reference"
+   "source": "reference"
   }
+ },
+ "lockout": {
+  "period": "weekly",
+  "source": "reference",
+  "basis": "Raids saved progress weekly (https://wildstar.fandom.com/wiki/Raid)."
  }
 }

@@ -1,0 +1,279 @@
+defmodule BezgelorData.Instances do
+  @moduledoc """
+  The instance research data in one format, `bezgelor.instance.v2`
+  (`priv/data/instances/*.json`, master plan F4b): dungeons, adventures,
+  expeditions, raids and world bosses.
+
+  A file holds one instance, or several under `instances` (the world bosses).
+  Every instance has `slug`, `name`, `kind` (dungeon, adventure, expedition,
+  raid, world_boss), `world_id`, `zone_ids`, `group_size`, `lockout`,
+  `entrances` (`kind`: start, open_world_portal, exit_portal), `spawns` and
+  `encounters`; every spawn, ability and location carries a `source` label
+  (derived, reference or guess) and a `basis`. `script` blocks inside an
+  encounter are the F3 encounter scripts (`BezgelorWorld.Script.EncounterSpec`).
+  The format and its generators are described in docs/dungeons/README.md;
+  `tools/research/instance_v2.py` converts the older shapes.
+
+  Maps keep their JSON (string) keys. Loaded once into `:persistent_term` on
+  first use; `reload/0` re-reads the files.
+  """
+
+  require Logger
+
+  @key {__MODULE__, :data}
+  @schema "bezgelor.instance.v2"
+  @labels ~w(derived reference guess)
+
+  @type instance :: %{String.t() => term()}
+
+  # -- queries ----------------------------------------------------------------------
+
+  @doc "Every instance (world bosses included)."
+  @spec all() :: [instance()]
+  def all, do: data().all
+
+  @doc "An instance by slug, or nil."
+  @spec get(String.t()) :: instance() | nil
+  def get(slug), do: Map.get(data().by_slug, slug)
+
+  @doc "The instance (not a world boss) on `world_id`, or nil."
+  @spec for_world(non_neg_integer() | nil) :: instance() | nil
+  def for_world(world_id), do: Map.get(data().by_world, world_id)
+
+  @doc "World boss entries."
+  @spec world_bosses() :: [instance()]
+  def world_bosses, do: Enum.filter(all(), &(&1["kind"] == "world_boss"))
+
+  @doc "The file each instance came from (diagnostics, script source names)."
+  @spec source_file(String.t()) :: String.t() | nil
+  def source_file(slug), do: Map.get(data().files, slug)
+
+  @doc "The kind as an atom (`:dungeon`, `:adventure`, `:expedition`, `:raid`, `:world_boss`)."
+  @spec kind(instance() | nil) :: atom() | nil
+  def kind(nil), do: nil
+  def kind(%{"kind" => kind}) when kind in ~w(dungeon adventure expedition raid world_boss micro),
+    do: String.to_existing_atom(kind)
+
+  def kind(_), do: nil
+
+  @doc "The lockout period: `:none`, `:daily` or `:weekly` (`:none` when not given)."
+  @spec lockout_period(instance() | nil) :: :none | :daily | :weekly
+  def lockout_period(instance) do
+    case get_in(instance || %{}, ["lockout", "period"]) do
+      "daily" -> :daily
+      "weekly" -> :weekly
+      _ -> :none
+    end
+  end
+
+  @doc "Maximum players (`group_size.max`), or nil."
+  @spec max_players(instance() | nil) :: pos_integer() | nil
+  def max_players(instance) do
+    case get_in(instance || %{}, ["group_size", "max"]) do
+      n when is_integer(n) and n > 0 -> n
+      _ -> nil
+    end
+  end
+
+  @doc """
+  Where players appear inside: the first `start` entrance as `%{position: {x,
+  y, z}, yaw: radians, world_location_id, source}`, or nil.
+  """
+  @spec start(instance() | nil) :: map() | nil
+  def start(instance), do: instance |> entrances("start") |> List.first() |> location()
+
+  @doc "The open-world portal leading in (its world and position), or nil."
+  @spec open_world_entrance(instance() | nil) :: map() | nil
+  def open_world_entrance(instance) do
+    case instance |> entrances("open_world_portal") |> Enum.find(&is_list(&1["position"])) do
+      nil -> nil
+      e -> e |> location() |> Map.put(:world_id, e["world_id"])
+    end
+  end
+
+  defp entrances(nil, _kind), do: []
+  defp entrances(instance, kind), do: Enum.filter(instance["entrances"] || [], &(&1["kind"] == kind))
+
+  defp location(nil), do: nil
+
+  defp location(%{"position" => [x, y, z]} = e) do
+    %{
+      position: {x / 1, y / 1, z / 1},
+      yaw: (e["yaw"] || 0) * :math.pi() / 180,
+      world_location_id: e["world_location_id"],
+      source: e["source"]
+    }
+  end
+
+  defp location(_), do: nil
+
+  @doc """
+  Portal units named by the instance data, by Creature2 id:
+  `%{slug, world_id, direction: :enter | :exit, instance_portal_id}`.
+  """
+  @spec portals() :: %{non_neg_integer() => map()}
+  def portals, do: data().portals
+
+  @doc """
+  Spawns of an instance at a difficulty (`:normal` or `:veteran`):
+  `%{id, creature_id, position: {x, y, z}, yaw: radians, role, encounter}`.
+  Veteran uses the veteran Creature2 row where the data has one.
+  """
+  @spec spawns(instance() | nil, :normal | :veteran) :: [map()]
+  def spawns(nil, _difficulty), do: []
+
+  def spawns(instance, difficulty) do
+    for %{"position" => [x, y, z]} = s <- instance["spawns"] || [],
+        creature_id = creature(s["creature_id"], difficulty),
+        is_integer(creature_id) do
+      %{
+        id: s["id"],
+        creature_id: creature_id,
+        position: {x / 1, y / 1, z / 1},
+        yaw: (s["yaw"] || 0) * :math.pi() / 180,
+        role: s["role"],
+        encounter: s["encounter"]
+      }
+    end
+  end
+
+  @doc """
+  Whether the instance's creatures come from the world's spawn capture
+  (`creature_spawns.json`) rather than its `spawns` list.
+  """
+  @spec world_spawns?(instance() | nil) :: boolean()
+  def world_spawns?(instance), do: (instance || %{})["spawn_source"] == "world_spawns"
+
+  @doc """
+  The encounters' boss Creature2 ids (both difficulties) to their encounter id:
+  killing one defeats the encounter (lockouts, saved progress).
+  """
+  @spec encounter_creatures(instance() | nil) :: %{non_neg_integer() => String.t()}
+  def encounter_creatures(nil), do: %{}
+
+  def encounter_creatures(instance) do
+    for e <- instance["encounters"] || [],
+        id = e["id"] || e["name"],
+        creature_id <- creature_ids(e["creature_id"]),
+        into: %{},
+        do: {creature_id, id}
+  end
+
+  defp creature(%{} = ids, :veteran), do: ids["veteran"] || ids["normal"]
+  defp creature(%{} = ids, _), do: ids["normal"] || ids["veteran"]
+  defp creature(id, _) when is_integer(id), do: id
+  defp creature(_, _), do: nil
+
+  defp creature_ids(%{} = ids), do: ids |> Map.take(["normal", "veteran"]) |> Map.values() |> Enum.filter(&is_integer/1)
+  defp creature_ids(id) when is_integer(id), do: [id]
+  defp creature_ids(_), do: []
+
+  # -- validation -------------------------------------------------------------------
+
+  @doc """
+  Problems with an instance's data: missing required keys, and spawns,
+  abilities, entrances or encounters without a derived/reference/guess label.
+  `[]` when it is valid.
+  """
+  @spec validate(instance()) :: [String.t()]
+  def validate(instance) do
+    slug = instance["slug"] || "?"
+
+    required =
+      for key <- ~w(schema slug name kind world_id entrances spawns encounters),
+          not Map.has_key?(instance, key),
+          do: "#{slug}: missing #{key}"
+
+    schema = if instance["schema"] == @schema, do: [], else: ["#{slug}: schema is not #{@schema}"]
+
+    labels =
+      Enum.flat_map(instance["spawns"] || [], &label_error(slug, "spawn #{&1["id"]}", &1)) ++
+        Enum.flat_map(instance["entrances"] || [], &label_error(slug, "entrance #{&1["label"]}", &1)) ++
+        Enum.flat_map(instance["encounters"] || [], fn e ->
+          Enum.flat_map(e["abilities"] || [], &label_error(slug, "#{e["id"]} ability #{&1["name"]}", &1))
+        end)
+
+    required ++ schema ++ labels
+  end
+
+  defp label_error(_slug, _what, %{"source" => source}) when source in @labels, do: []
+  defp label_error(slug, what, _), do: ["#{slug}: #{what} has no derived/reference/guess source"]
+
+  # -- loading ----------------------------------------------------------------------
+
+  @doc "Re-read the files."
+  @spec reload() :: :ok
+  def reload do
+    :persistent_term.put(@key, load())
+    :ok
+  end
+
+  defp data do
+    case :persistent_term.get(@key, nil) do
+      nil ->
+        data = load()
+        :persistent_term.put(@key, data)
+        data
+
+      data ->
+        data
+    end
+  end
+
+  defp dir, do: Application.app_dir(:bezgelor_data, "priv/data/instances")
+
+  defp load do
+    entries =
+      for path <- Path.wildcard(Path.join(dir(), "*.json")) |> Enum.sort(),
+          instance <- read(path),
+          do: {Path.basename(path), instance}
+
+    all = Enum.map(entries, &elem(&1, 1))
+
+    %{
+      all: all,
+      by_slug: Map.new(all, &{&1["slug"], &1}),
+      by_world:
+        all
+        |> Enum.reject(&(&1["kind"] == "world_boss"))
+        |> Enum.reverse()
+        |> Map.new(&{&1["world_id"], &1}),
+      files: Map.new(entries, fn {file, i} -> {i["slug"], file} end),
+      portals: portal_index(all)
+    }
+  end
+
+  defp read(path) do
+    with {:ok, body} <- File.read(path),
+         {:ok, %{} = doc} <- Jason.decode(body) do
+      case doc do
+        %{"instances" => list} when is_list(list) -> list
+        %{"schema" => @schema} -> [doc]
+        _ -> warn(path, "not #{@schema}")
+      end
+    else
+      error -> warn(path, inspect(error))
+    end
+  end
+
+  defp warn(path, why) do
+    Logger.warning("[Instances] #{Path.basename(path)} not loaded: #{why}")
+    []
+  end
+
+  defp portal_index(all) do
+    for i <- all,
+        e <- i["entrances"] || [],
+        is_integer(e["creature_id"]),
+        e["kind"] in ["open_world_portal", "exit_portal"],
+        into: %{} do
+      {e["creature_id"],
+       %{
+         slug: i["slug"],
+         world_id: i["world_id"],
+         direction: if(e["kind"] == "exit_portal", do: :exit, else: :enter),
+         instance_portal_id: e["instance_portal_id"]
+       }}
+    end
+  end
+end

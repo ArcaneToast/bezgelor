@@ -1,5 +1,5 @@
 {
- "schema": "bezgelor.instance.v1",
+ "schema": "bezgelor.instance.v2",
  "generated_by": "docs/dungeons research pass 2026-10-10 (not wired into code)",
  "slug": "war-of-the-wilds",
  "name": "War of the Wilds",
@@ -53,15 +53,18 @@
  },
  "entrances": [
   {
-   "label": "Sim Core entrance (Northern Wilds Adventure Hub)",
    "position": [
     3313.88,
     -1017.57,
     -907.37
    ],
    "yaw": 180,
-   "source": "derived",
-   "basis": "NF world DB capture nf-worlddb/repo/Alizar/Whitevale.sql line 51037: creature 52541 \"Simulation Entrance\" (InstancePortal 94), world 51, rotation -3.1416 rad."
+   "source": "guess",
+   "basis": "NF world DB capture nf-worlddb/repo/Alizar/Whitevale.sql line 51037: creature 52541 \"Simulation Entrance\" (InstancePortal 94), world 51, rotation -3.1416 rad.; Sim Core entrance (Northern Wilds Adventure Hub)",
+   "kind": "open_world_portal",
+   "world_id": 51,
+   "creature_id": 52541,
+   "instance_portal_id": 94
   }
  ],
  "objectives": [
@@ -1661,7 +1664,6 @@
  "spawns": [
   {
    "id": "war-of-the-wilds-o512",
-   "label": "Kill Moodies",
    "creature_id": {
     "normal": 26046
    },
@@ -1673,7 +1675,7 @@
    ],
    "yaw": 180.0,
    "source": "guess",
-   "basis": "First creature of objective 512's target group, placed on the objective anchor WorldLocation2 20285 (derived anchor; placement guess)."
+   "basis": "First creature of objective 512's target group, placed on the objective anchor WorldLocation2 20285 (derived anchor; placement guess).; Kill Moodies"
   }
  ],
  "encounters": [
@@ -4171,5 +4173,15 @@
   "https://web.archive.org/web/20250816051647/http://www.tentonhammer.com/guides/wildstar-adventures-war-of-the-wilds-guide",
   "https://web.archive.org/web/20230430113511/https://www.ownedcore.com/forums/mmo/wildstar/wildstar-guides/480220-guide-veteran-war-of-wilds.html",
   "https://web.archive.org/web/20250719204507/https://www.jabbithole.com/public-events/war-of-the-wilds-158"
- ]
+ ],
+ "group_size": {
+  "max": 5,
+  "source": "reference",
+  "basis": "Adventures were five-player group content."
+ },
+ "lockout": {
+  "period": "none",
+  "source": "reference",
+  "basis": "Adventures had no lockout."
+ }
 }

@@ -5,7 +5,8 @@ defmodule BezgelorProtocol.Connection do
               BezgelorWorld.VisibilityBroadcaster,
               BezgelorWorld.Progress,
               BezgelorWorld.Social.Presence,
-              BezgelorWorld.Zone.Instance
+              BezgelorWorld.Zone.Instance,
+              BezgelorWorld.Instances
             ]}
 
   @moduledoc """
@@ -838,6 +839,8 @@ defmodule BezgelorProtocol.Connection do
 
       if character && character.id do
         persist_position_on_logout(character, state.session_data)
+        # Inside an instance: its place is kept for a relog (BezgelorWorld.Instances).
+        BezgelorWorld.Instances.logged_out(state.session_data)
         # Friends are told, channels forgotten (BezgelorWorld.Social.Presence).
         BezgelorWorld.Social.Presence.offline(character.id, self())
       end
@@ -856,6 +859,7 @@ defmodule BezgelorProtocol.Connection do
         :entity,
         :world_id,
         :instance_id,
+        :zone_key,
         :visible_creatures,
         :last_view_sync,
         :taxi_flight,

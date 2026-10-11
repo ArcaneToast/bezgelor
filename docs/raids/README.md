@@ -147,4 +147,13 @@ Spell4Effects, Spell4Telegraph → TelegraphDamage and CCStates. A hand-written
 `reference` overlay adds sourced timers and phases. Every derived element carries
 `"label": "derived"`, and overlay elements carry their own label and source. To
 reproduce, run `tools/tbl_extractor` on the `.tbl` files and apply the same joins.
+
+Since F4b (2026-10-11) the files are written in the one instance format,
+`bezgelor.instance.v2` (docs/dungeons/README.md, "Data format v2"):
+`tools/research/gen_raid.py` and `gen_wb.py` pass their output through
+`tools/research/instance_v2.py`, which turns each `label` into `source`
+(derived / reference / guess) plus `basis`, the encounter anchors into
+`encounters[].location` and boss `spawns[]`, the entrance into `entrances[]`,
+and puts each world boss under `instances[]` with its boss as `encounters[0]`
+(a hand-written `script` block survives regeneration).
 The row ids in the docs are enough to check any single fact.

@@ -1,5 +1,5 @@
 {
- "schema": "bezgelor.instance.v1",
+ "schema": "bezgelor.instance.v2",
  "generated_by": "docs/dungeons research pass 2026-10-10 (not wired into code)",
  "slug": "siege-of-tempest-refuge",
  "name": "The Siege of Tempest Refuge",
@@ -77,15 +77,18 @@
  },
  "entrances": [
   {
-   "label": "Sim Core entrance (Galeras Adventure Hub, in Whitevale)",
    "position": [
     2700.91,
     -1226.03,
     928.47
    ],
    "yaw": 0,
-   "source": "derived",
-   "basis": "NF world DB capture nf-worlddb/repo/Alizar/Whitevale.sql line 50911: creature 51593 \"Simulation Entrance\" (InstancePortal 89), world 51. Under Calmwater Lake: \"You'll have to dive\" (reference https://web.archive.org/web/20260516233708/http://wildstar.mmorpg-life.com/guides/siege-tempest-refuge-adventure-guide/)."
+   "source": "guess",
+   "basis": "NF world DB capture nf-worlddb/repo/Alizar/Whitevale.sql line 50911: creature 51593 \"Simulation Entrance\" (InstancePortal 89), world 51. Under Calmwater Lake: \"You'll have to dive\" (reference https://web.archive.org/web/20260516233708/http://wildstar.mmorpg-life.com/guides/siege-tempest-refuge-adventure-guide/).; Sim Core entrance (Galeras Adventure Hub, in Whitevale)",
+   "kind": "open_world_portal",
+   "world_id": 51,
+   "creature_id": 51593,
+   "instance_portal_id": 89
   }
  ],
  "objectives": [
@@ -7898,5 +7901,15 @@
   "https://web.archive.org/web/20260516233708/http://wildstar.mmorpg-life.com/guides/siege-tempest-refuge-adventure-guide/",
   "https://web.archive.org/web/20260316093358/https://www.gameskinny.com/tips/wildstar-adventure-guide-siege-of-the-tempest-refuge/",
   "https://web.archive.org/web/20251207064809/https://www.jabbithole.com/public-events/the-siege-of-tempest-refuge-173"
- ]
+ ],
+ "group_size": {
+  "max": 5,
+  "source": "reference",
+  "basis": "Adventures were five-player group content."
+ },
+ "lockout": {
+  "period": "none",
+  "source": "reference",
+  "basis": "Adventures had no lockout."
+ }
 }

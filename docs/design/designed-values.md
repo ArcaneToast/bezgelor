@@ -1167,6 +1167,139 @@ guess. Cross-cutting choices are listed here.
   placeholder in line with guide videos' feel. Where: encounter `phases`
   rotations marked guess. Status: to tune per boss.
 
+## Instanced maps (F4) and world entry (F7)
+
+The instance machinery (`BezgelorWorld.Instances`, `Instances.Rules`,
+`Instances.Directory`, `Instances.Manager`; docs/research/2026-10-11-instances.md).
+
+- **Instanced world kinds: World.tbl `type` 1 expedition, 6 adventure, 9 raid,
+  10 micro (quest micro-instance), 11 dungeon, 3 PvP, 5 residence, 2 community,
+  7/8 warplot; everything else is open world.** Basis: NF `MapFactory` makes 1,
+  6, 11 content instances, 3 PvP and 2/5 residence instances; 9 (every raid map:
+  Genetic Archives, Datascape, Red Moon Terror, ...), 10 (`...MicroInstance`
+  maps) and 7/8 (warplot maps) are named in the client's World table but NF
+  leaves them plain maps. The instance data's `kind` wins when present. Where:
+  `Instances.Rules` `@world_types`. Status: NF deviation (9, 10, 7, 8).
+- **Group size when the instance data has none: 5 for expeditions,
+  adventures, dungeons and micro-instances; 20 raids; 40 PvP and warplots; 50
+  residences and communities.** Basis: WildStar's five-player group content and
+  20-player raids (the research's `group_size`); the rest are placeholders
+  until matching and housing set them. Where: `Instances.Rules` `@max_players`.
+  Status: designed (PvP/housing to tune).
+- **Map locks: one instance per group (or per player outside a group), world
+  and difficulty; it lasts while the instance does.** Basis: NF keeps a solo
+  lock per character and world and leaves the group lock a TODO; WildStar groups
+  shared their instance. Where: `Instances.Directory.resolve/3`. Status: NF
+  deviation (group locks; locks end with the instance instead of living
+  forever in memory).
+- **Lockouts: only worlds whose instance data says so (raids, weekly); a
+  character is saved when an encounter boss dies while it is inside; saved
+  characters can only enter their saved instance (InstanceDifferentSavedInstance
+  otherwise), which comes back with its defeated bosses left out.** Basis: the
+  raid research ("weekly ... any boss or miniboss kill saves",
+  wildstar.fandom.com/wiki/Raid); dungeons, adventures and expeditions had no
+  lockout. Where: `Instances.Manager` `{:encounter_defeated, ...}`,
+  `BezgelorDb.Instances.save/2`, `Zone.InstanceHooks`. Status: designed on
+  reference (NF has no lockouts).
+- **Reset time: weekly Wednesday 10:00 UTC, daily 10:00 UTC**
+  (`config :bezgelor_world, :instance_reset, weekday: 3, hour: 10`). Basis: the
+  research's "weekly, Wednesday 2am PST" (= 10:00 UTC); the daily hour is
+  chosen to match. Where: `Instances.Rules.reset_at/2`. Status: reference
+  (weekly), designed (daily).
+- **An empty instance unloads after 600 s.** Basis: NF `MapConfig.GridUnloadTimer`
+  default. Where: `Instances.Rules.empty_unload_ms/0`
+  (`:instance_empty_unload_ms`). Status: NF-default.
+- **Instance creation limit: 10 per character per hour** (GM commands and the
+  portal bypass it). Basis: NF `MapConfig.MaxInstances` and its 60-minute count
+  reset; refused with InstanceLimitExceeded (0x6E). Where:
+  `Instances.Rules.creation_limit/0`. Status: NF-default.
+- **An entry reservation (a player loading into an instance) holds 120 s;**
+  it keeps the instance from unloading and counts towards its size. Basis:
+  long enough for a slow load screen. Where: `Instances.Rules.reservation_ms/0`.
+  Status: designed.
+- **Relogging inside an instance puts the player back in it if it still
+  runs, the player may still enter it (its owner, or in its group) and the
+  logout was less than 30 min ago; otherwise at its return location.** Basis:
+  NF puts a relogging player back through its solo lock (or the match lock)
+  with no time limit; WildStar removed long-disconnected players from group
+  content. Where: `BezgelorWorld.Instances.login_spawn/2`,
+  `Rules.relog_grace_ms/0` (`:instance_relog_grace_ms`). Status: designed.
+- **Return location: the open-world spot the player entered from; without
+  one, the instance data's open-world entrance, then the bind point, then the
+  faction's start.** Basis: NF's content maps return to the position captured
+  when joining a match and have a TODO (returning null) otherwise. Where:
+  `BezgelorWorld.Instances.exit_location/1`, `default_return/2`,
+  `character_instance_returns`. Status: NF deviation (fills NF's TODO).
+- **Instance start without a start entrance in the data: the world's
+  lowest-id WorldLocation2.** Basis: placeholder; every instance with research
+  has a start. Where: `BezgelorWorld.Instances` `fallback_entrance/1`. Status:
+  guess.
+- **Pending removal (left the instance's group): 30 s, then the server
+  teleports the player out; rejoining cancels it.** Basis: GameFormula 1123
+  dataint0 (30000 ms), the client's own countdown; NF `EnqueuePendingRemoval`;
+  the server does the teleport (the client's expiry only closes the window).
+  Group membership is checked every second. Where: `Instances.Manager` tick,
+  `Directory.group_check/4`. Status: client value; 1 s check designed.
+- **Resets (ClientResetInstances / ClientResetSingleInstance): the group
+  leader (or a player outside a group) resets the bound instances nobody is
+  in or loading into; one ServerInstanceResetResult, success only if every one
+  was reset (world id 0 for "all"); refused ones get ServerInstanceResetFailed.**
+  Basis: the client's group frame enables "Reset instances" only for the leader
+  outside an instance; one `OnInstanceResetResult(bool)` per request. Where:
+  `BezgelorWorld.Instances.reset/2`. Status: designed on the client UI.
+- **Instance portal types: InstancePortal.instancePortalTypeEnum 0 opens the
+  game mode dialog, 1 transports straight in, 2 and 3 lead out.** Basis: the 241
+  rows: type 0 are the dungeon/adventure "Enter" portals and Sim Cores, 1 the
+  transports and shiphand terminals, 2 the "Out" portals paired with type 0, 3
+  "Return to Nexus" / escape exits. Where: `BezgelorWorld.Instances.portal/1`.
+  Status: derived (to confirm in the client).
+- **Portal destinations come from the instance data's entrances
+  (`creature_id`, `instance_portal_id`); a portal not in the data is refused
+  (InstanceNotFound).** Basis: the client tables don't say where a portal
+  leads (server data). Where: `BezgelorData.Instances.portals/0`. Status:
+  derived per instance; others open.
+- **Portal level check: below InstancePortal.minLevel is refused
+  (InstanceWrongLevel); above maxLevel is allowed (rallied down).** Basis: the
+  client tooltip's level range and the dialog's rally option. Where:
+  `Instances.Rules.level_ok?/2`. Status: designed.
+- **Game mode dialog: Normal and Veteran offered (Veteran only for raids);
+  prime levels 0..World.primeLevelMax for everyone (prime unlocks aren't
+  tracked); ScalingLevel is the instance data's normal creature level.** Basis:
+  the client's dialog fields; no prime progression yet. Where:
+  `Instances.Rules.game_mode_dialog/4`. Status: designed.
+- **WorldForcesLevelScaling is set for veteran runs and rallied normal runs.**
+  Basis: the dialog hides the rally toggle and "forces" it for veteran. Where:
+  `Instances.Rules.settings/1`. Status: designed (scaling itself not applied
+  yet).
+- **Instance creatures at the research's levels: `level.normal_creature_level`
+  (veteran: `veteran_creature_level`) as the spawn's level stat.** Basis: the
+  research's level block. Where: `Zone.InstanceHooks.spawn_defs/2`. Status:
+  derived.
+- **Evil from the Ether spawns all of the NF capture at once** (its 25 event
+  phases aren't imported). Basis: the converter drops `entity_event`. Where:
+  `evil-from-the-ether.json` `spawn_source`. Status: designed (phasing later).
+- **Open worlds start at boot; instanced worlds only on entry (GitHub #54).**
+  Basis: open worlds' world bosses and events live in their zone process;
+  instances are per group and short-lived. Where: `Zone.Manager.initialize_zones/0`.
+  Status: designed.
+- **A world's supervisor stops with its last instance.** Basis: no process left
+  behind for worlds nobody is in. Where: `Zone.InstanceSupervisor.stop_instance/2`.
+  Status: designed.
+- **F7: the player's own ServerEntityCreate carries its BaseHealth (class,
+  level, equipment) at full health; the 200 + 50 per level formula is only a
+  fallback.** Basis: the zone already set health from PlayerProperties on
+  entry. Where: `MapEntry.entity_spawn/3`, `ServerEntityCreate.from_character/2`.
+  Status: replaces a placeholder.
+- **F7: world entry no longer sends the player's own ServerEntityCreate again**
+  (the map entry did). Basis: NF sends it once (`AddVisible(self)` in
+  `OnAddToMap`). Where: `WorldEntryHandler`. Status: NF parity (was a
+  duplicate).
+- **F7: the inbox is sent again on every map entry, without the new-mail
+  chime.** Basis: NF `MailManager.SendInitialPackets` on every add-to-map
+  (NF sets NewMail every time); ServerChangeWorld resets the client's player
+  data. Where: `Mail.Service.login/2`. Status: NF deviation (no repeated
+  chime).
+
 ## Zone scripting (F3) and encounters
 
 The scripting layer's own choices (`BezgelorWorld.Script`, `Zone.Scripts`,

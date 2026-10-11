@@ -1,5 +1,5 @@
 {
- "schema": "bezgelor.instance.v1",
+ "schema": "bezgelor.instance.v2",
  "generated_by": "docs/dungeons research pass 2026-10-10 (not wired into code)",
  "slug": "sanctuary-of-the-swordmaiden",
  "name": "Sanctuary of the Swordmaiden",
@@ -65,7 +65,6 @@
  },
  "entrances": [
   {
-   "label": "instance start (Sanctuary's Approach, south)",
    "position": [
     4294.5,
     -794.32,
@@ -74,18 +73,23 @@
    "yaw": 0.0,
    "world_location_id": 22131,
    "source": "guess",
-   "basis": "Sanctuary's Approach (zone 1553) is the southern area with Shallaos (WL22123) and the zealot objective (WL22131 r160); start placed 60 units further south. No start anchor was identified."
+   "basis": "Sanctuary's Approach (zone 1553) is the southern area with Shallaos (WL22123) and the zealot objective (WL22131 r160); start placed 60 units further south. No start anchor was identified.; instance start (Sanctuary's Approach, south)",
+   "kind": "start",
+   "world_id": 1271
   },
   {
-   "label": "open-world entrance portal in Wilderrun (world 22)",
    "position": [
     549.62,
     -520.93,
     -3800.95
    ],
    "yaw": -99.8,
-   "source": "derived",
-   "basis": "NF world DB capture nf-worlddb/repo/Olyssia/Wilderrun.sql line 30814: creature 52411 (InstancePortal 52), area 2818, rotation -1.7424 rad."
+   "source": "guess",
+   "basis": "NF world DB capture nf-worlddb/repo/Olyssia/Wilderrun.sql line 30814: creature 52411 (InstancePortal 52), area 2818, rotation -1.7424 rad.; open-world entrance portal in Wilderrun (world 22)",
+   "kind": "open_world_portal",
+   "world_id": 22,
+   "creature_id": 52411,
+   "instance_portal_id": 52
   }
  ],
  "objectives": [
@@ -3186,7 +3190,6 @@
  "spawns": [
   {
    "id": "ssm-shallaos",
-   "label": "Deadringer Shallaos",
    "creature_id": {
     "normal": 28600,
     "veteran": 28599
@@ -3201,11 +3204,10 @@
    "encounter": "shallaos",
    "role": "boss",
    "source": "guess",
-   "basis": "At the objective anchor WorldLocation2 22123 (derived)."
+   "basis": "At the objective anchor WorldLocation2 22123 (derived).; Deadringer Shallaos"
   },
   {
    "id": "ssm-ondu",
-   "label": "Ondu Lifeweaver",
    "creature_id": {
     "normal": 28721,
     "veteran": 28720
@@ -3220,11 +3222,10 @@
    "encounter": "ondu",
    "role": "boss",
    "source": "guess",
-   "basis": "At the objective anchor WorldLocation2 22124 (derived)."
+   "basis": "At the objective anchor WorldLocation2 22124 (derived).; Ondu Lifeweaver"
   },
   {
    "id": "ssm-skash",
-   "label": "Moldwood Overlord Skash",
    "creature_id": {
     "normal": 28727,
     "veteran": 28728
@@ -3239,11 +3240,10 @@
    "encounter": "skash",
    "role": "boss",
    "source": "guess",
-   "basis": "At the objective anchor WorldLocation2 22125 (derived)."
+   "basis": "At the objective anchor WorldLocation2 22125 (derived).; Moldwood Overlord Skash"
   },
   {
    "id": "ssm-rayna",
-   "label": "Rayna Darkspeaker",
    "creature_id": {
     "normal": 28733,
     "veteran": 28732
@@ -3258,11 +3258,10 @@
    "encounter": "rayna",
    "role": "boss",
    "source": "guess",
-   "basis": "At the objective anchor WorldLocation2 22126 (derived)."
+   "basis": "At the objective anchor WorldLocation2 22126 (derived).; Rayna Darkspeaker"
   },
   {
    "id": "ssm-selene",
-   "label": "Spiritmother Selene the Corrupted",
    "creature_id": {
     "normal": 28735,
     "veteran": 28736
@@ -3277,11 +3276,10 @@
    "encounter": "selene",
    "role": "boss",
    "source": "guess",
-   "basis": "At the objective anchor WorldLocation2 22128 (derived)."
+   "basis": "At the objective anchor WorldLocation2 22128 (derived).; Spiritmother Selene the Corrupted"
   },
   {
    "id": "ssm-torian",
-   "label": "Corrupted Edgesmith Torian (miniboss)",
    "creature_id": {
     "normal": 28985,
     "veteran": 28986
@@ -3296,11 +3294,10 @@
    "encounter": "minibosses",
    "role": "miniboss",
    "source": "guess",
-   "basis": "At the objective anchor WorldLocation2 22129 (derived)."
+   "basis": "At the objective anchor WorldLocation2 22129 (derived).; Corrupted Edgesmith Torian (miniboss)"
   },
   {
    "id": "ssm-khalee",
-   "label": "Corrupted Lifecaller Khalee (miniboss)",
    "creature_id": {
     "normal": 28992,
     "veteran": 28993
@@ -3315,11 +3312,10 @@
    "encounter": "minibosses",
    "role": "miniboss",
    "source": "guess",
-   "basis": "At the objective anchor WorldLocation2 22130 (derived)."
+   "basis": "At the objective anchor WorldLocation2 22130 (derived).; Corrupted Lifecaller Khalee (miniboss)"
   },
   {
    "id": "ssm-dareia",
-   "label": "Corrupted Deathbringer Dareia (miniboss)",
    "creature_id": {
     "normal": 28995,
     "veteran": 28996
@@ -3334,11 +3330,10 @@
    "encounter": "minibosses",
    "role": "miniboss",
    "source": "guess",
-   "basis": "At the objective anchor WorldLocation2 22135 (derived)."
+   "basis": "At the objective anchor WorldLocation2 22135 (derived).; Corrupted Deathbringer Dareia (miniboss)"
   },
   {
    "id": "ssm-moldjaw",
-   "label": "Hammerfist Moldjaw (miniboss)",
    "creature_id": {
     "normal": 41219,
     "veteran": 41220
@@ -3353,11 +3348,10 @@
    "encounter": "minibosses",
    "role": "miniboss",
    "source": "guess",
-   "basis": "At the objective anchor WorldLocation2 32024 (derived)."
+   "basis": "At the objective anchor WorldLocation2 32024 (derived).; Hammerfist Moldjaw (miniboss)"
   },
   {
    "id": "ssm-ravager",
-   "label": "Elder Moldwood Ravager (miniboss)",
    "creature_id": {
     "normal": 29198,
     "veteran": 29199
@@ -3372,11 +3366,10 @@
    "encounter": "minibosses",
    "role": "miniboss",
    "source": "guess",
-   "basis": "At the objective anchor WorldLocation2 23254 (derived)."
+   "basis": "At the objective anchor WorldLocation2 23254 (derived).; Elder Moldwood Ravager (miniboss)"
   },
   {
    "id": "ssm-demon",
-   "label": "Flame-Crazed Demon (miniboss)",
    "creature_id": {
     "normal": 29254
    },
@@ -3390,11 +3383,10 @@
    "encounter": "minibosses",
    "role": "miniboss",
    "source": "guess",
-   "basis": "Objective 504 anchor WorldLocation2 23256 (derived)."
+   "basis": "Objective 504 anchor WorldLocation2 23256 (derived).; Flame-Crazed Demon (miniboss)"
   },
   {
    "id": "ssm-guardian",
-   "label": "Lifeweaver Guardian (miniboss)",
    "creature_id": {
     "normal": 28774
    },
@@ -3408,11 +3400,10 @@
    "encounter": "minibosses",
    "role": "miniboss",
    "source": "guess",
-   "basis": "Objective 629 is anchored on the Lifeweaver Terrace area WL22136 (derived); exact spot unknown."
+   "basis": "Objective 629 is anchored on the Lifeweaver Terrace area WL22136 (derived); exact spot unknown.; Lifeweaver Guardian (miniboss)"
   },
   {
    "id": "ssm-selene-echo",
-   "label": "Spiritmother Selene's Echo (event NPC)",
    "creature_id": {
     "normal": 29562
    },
@@ -3424,12 +3415,11 @@
    ],
    "yaw": 0.0,
    "role": "npc",
-   "source": "derived",
-   "basis": "Objective 678 (TalkTo) anchored at WorldLocation2 22127; Creature2 29562 \"e489 - Spiritmother Selene's Echo - Holdout\"."
+   "source": "guess",
+   "basis": "Objective 678 (TalkTo) anchored at WorldLocation2 22127; Creature2 29562 \"e489 - Spiritmother Selene's Echo - Holdout\".; Spiritmother Selene's Echo (event NPC)"
   },
   {
    "id": "ssm-relic-holder",
-   "label": "Torine Spirit-Relic Holder",
    "creature_id": {
     "normal": 28459
    },
@@ -3441,12 +3431,11 @@
    ],
    "yaw": 121.0,
    "role": "object",
-   "source": "derived",
-   "basis": "Objective 482 (TG3164 -> 28459) anchored at WorldLocation2 22066."
+   "source": "guess",
+   "basis": "Objective 482 (TG3164 -> 28459) anchored at WorldLocation2 22066.; Torine Spirit-Relic Holder"
   },
   {
    "id": "ssm-exit",
-   "label": "Leave the Sanctuary of the Swordmaiden",
    "creature_id": {
     "normal": 41148
    },
@@ -3459,11 +3448,10 @@
    "yaw": 0.0,
    "role": "portal",
    "source": "guess",
-   "basis": "Creature2 41148 (InstancePortal 53); placed by the final boss."
+   "basis": "Creature2 41148 (InstancePortal 53); placed by the final boss.; Leave the Sanctuary of the Swordmaiden"
   },
   {
    "id": "ssm-approach-1-1",
-   "label": "Zealous Battlemaiden + Lifesinger",
    "creature_id": {
     "normal": 28580,
     "veteran": 28585
@@ -3477,11 +3465,10 @@
    "yaw": 0,
    "pack": "ssm-approach-1",
    "source": "guess",
-   "basis": "Objective 495 kills 8 zealous Torine in WL22131 r160 (derived); pairing (reference https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Objective 495 kills 8 zealous Torine in WL22131 r160 (derived); pairing (reference https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Members are spread evenly on a circle around the pack centre (layout guess).; Zealous Battlemaiden + Lifesinger"
   },
   {
    "id": "ssm-approach-1-2",
-   "label": "Zealous Battlemaiden + Lifesinger",
    "creature_id": {
     "normal": 28646
    },
@@ -3494,11 +3481,10 @@
    "yaw": 0,
    "pack": "ssm-approach-1",
    "source": "guess",
-   "basis": "Objective 495 kills 8 zealous Torine in WL22131 r160 (derived); pairing (reference https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Objective 495 kills 8 zealous Torine in WL22131 r160 (derived); pairing (reference https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Members are spread evenly on a circle around the pack centre (layout guess).; Zealous Battlemaiden + Lifesinger"
   },
   {
    "id": "ssm-approach-2-1",
-   "label": "Zealous Clawsister",
    "creature_id": {
     "normal": 28612,
     "veteran": 28613
@@ -3512,11 +3498,10 @@
    "yaw": 0,
    "pack": "ssm-approach-2",
    "source": "guess",
-   "basis": "See ssm-approach-1. Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "See ssm-approach-1. Members are spread evenly on a circle around the pack centre (layout guess).; Zealous Clawsister"
   },
   {
    "id": "ssm-moldwood-1-1",
-   "label": "Moldwood Skurge Tactician + Slasher",
    "creature_id": {
     "normal": 28878,
     "veteran": 28892
@@ -3530,11 +3515,10 @@
    "yaw": 0,
    "pack": "ssm-moldwood-1",
    "source": "guess",
-   "basis": "Objective 502 (Skurge and Crawlers) in WL22137 r160 (derived). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Objective 502 (Skurge and Crawlers) in WL22137 r160 (derived). Members are spread evenly on a circle around the pack centre (layout guess).; Moldwood Skurge Tactician + Slasher"
   },
   {
    "id": "ssm-moldwood-1-2",
-   "label": "Moldwood Skurge Tactician + Slasher",
    "creature_id": {
     "normal": 28929,
     "veteran": 28930
@@ -3548,11 +3532,10 @@
    "yaw": 0,
    "pack": "ssm-moldwood-1",
    "source": "guess",
-   "basis": "Objective 502 (Skurge and Crawlers) in WL22137 r160 (derived). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Objective 502 (Skurge and Crawlers) in WL22137 r160 (derived). Members are spread evenly on a circle around the pack centre (layout guess).; Moldwood Skurge Tactician + Slasher"
   },
   {
    "id": "ssm-moldwood-2-1",
-   "label": "Moldwood Corruptors",
    "creature_id": {
     "normal": 30208,
     "veteran": 30209
@@ -3566,11 +3549,10 @@
    "yaw": 0,
    "pack": "ssm-moldwood-2",
    "source": "guess",
-   "basis": "Objective 641 counts 4 Corruptors in WL22137 (derived). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Objective 641 counts 4 Corruptors in WL22137 (derived). Members are spread evenly on a circle around the pack centre (layout guess).; Moldwood Corruptors"
   },
   {
    "id": "ssm-moldwood-2-2",
-   "label": "Moldwood Corruptors",
    "creature_id": {
     "normal": 30208,
     "veteran": 30209
@@ -3584,11 +3566,10 @@
    "yaw": 0,
    "pack": "ssm-moldwood-2",
    "source": "guess",
-   "basis": "Objective 641 counts 4 Corruptors in WL22137 (derived). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Objective 641 counts 4 Corruptors in WL22137 (derived). Members are spread evenly on a circle around the pack centre (layout guess).; Moldwood Corruptors"
   },
   {
    "id": "ssm-moldwood-3-1",
-   "label": "Moldwood Maulers",
    "creature_id": {
     "normal": 29310,
     "veteran": 29311
@@ -3602,11 +3583,10 @@
    "yaw": 0,
    "pack": "ssm-moldwood-3",
    "source": "guess",
-   "basis": "Objective 627 counts 5 Maulers in WL23186 r240 (derived). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Objective 627 counts 5 Maulers in WL23186 r240 (derived). Members are spread evenly on a circle around the pack centre (layout guess).; Moldwood Maulers"
   },
   {
    "id": "ssm-moldwood-3-2",
-   "label": "Moldwood Maulers",
    "creature_id": {
     "normal": 29310,
     "veteran": 29311
@@ -3620,7 +3600,7 @@
    "yaw": 0,
    "pack": "ssm-moldwood-3",
    "source": "guess",
-   "basis": "Objective 627 counts 5 Maulers in WL23186 r240 (derived). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Objective 627 counts 5 Maulers in WL23186 r240 (derived). Members are spread evenly on a circle around the pack centre (layout guess).; Moldwood Maulers"
   }
  ],
  "encounters": [
@@ -11172,5 +11152,15 @@
   "https://wildstar.fandom.com/wiki/List_of_Sanctuary_of_the_Swordmaiden_achievements",
   "https://wildstar.fandom.com/wiki/Patch_11/11/2015",
   "https://wildstar.fandom.com/wiki/Patch_09/06/2017"
- ]
+ ],
+ "group_size": {
+  "max": 5,
+  "source": "reference",
+  "basis": "WildStar dungeons were five-player content (group finder role check: 1 tank, 1 healer, 3 DPS)."
+ },
+ "lockout": {
+  "period": "none",
+  "source": "reference",
+  "basis": "Dungeons had no lockout: they could be run repeatedly (rewards were gated by medals and daily queue bonuses, not saves)."
+ }
 }

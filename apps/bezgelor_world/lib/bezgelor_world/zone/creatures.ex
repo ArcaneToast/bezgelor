@@ -48,14 +48,35 @@ defmodule BezgelorWorld.Zone.Creatures do
 
   @doc """
   Spawn the world's static creature spawns (once). Returns how many spawned.
-  """
-  @spec load_spawns(t()) :: {non_neg_integer(), t()}
-  def load_spawns(%__MODULE__{loaded: true} = cs), do: {0, cs}
 
-  def load_spawns(%__MODULE__{world_id: world_id} = cs) do
+  Options (instanced maps, BezgelorWorld.Instances): `spawns:` a list of spawn
+  definitions to use instead of the world's (an instance's own spawns),
+  `exclude:` Creature2 ids not to spawn (encounters already defeated in a
+  saved instance).
+  """
+  @spec load_spawns(t(), keyword()) :: {non_neg_integer(), t()}
+  def load_spawns(cs, opts \\ [])
+  def load_spawns(%__MODULE__{loaded: true} = cs, _opts), do: {0, cs}
+
+  def load_spawns(%__MODULE__{} = cs, opts) when is_list(opts) do
+    case Keyword.fetch(opts, :spawns) do
+      {:ok, spawns} ->
+        {count, cs} = spawn_from_definitions(cs, excluding(spawns, opts[:exclude]))
+        Logger.info("Loaded #{count} instance spawns for world #{cs.world_id}")
+        {count, %{cs | loaded: true}}
+
+      :error ->
+        load_world_spawns(cs, opts[:exclude])
+    end
+  end
+
+  defp excluding(spawns, nil), do: spawns
+  defp excluding(spawns, exclude), do: Enum.reject(spawns, &MapSet.member?(exclude, &1.creature_id))
+
+  defp load_world_spawns(%__MODULE__{world_id: world_id} = cs, exclude) do
     case Store.get_creature_spawns(world_id) do
       {:ok, zone_data} ->
-        spawns = zone_data.creature_spawns ++ collectables(zone_data)
+        spawns = excluding(zone_data.creature_spawns ++ collectables(zone_data), exclude)
         {count, cs} = spawn_from_definitions(cs, spawns)
         Logger.info("Loaded #{count} creature spawns for world #{world_id}")
         {count, %{cs | loaded: true}}
@@ -80,13 +101,16 @@ defmodule BezgelorWorld.Zone.Creatures do
   @collectable_unit 8
   @mailbox 12
   @bind_point 19
+  # InstancePortal objects (entity type 14): the way into an instanced map
+  # (Stormtalon's Lair's in Galeras) or out of it (BezgelorWorld.Instances).
+  @instance_portal 14
 
   defp collectables(zone_data) do
     known =
       MapSet.new(zone_data.creature_spawns, fn s -> {s.creature_id, rounded(s.position)} end)
 
     for s <- Map.get(zone_data, :object_spawns, []),
-        Map.get(s, :entity_type) in [@collectable_unit, @mailbox, @bind_point],
+        Map.get(s, :entity_type) in [@collectable_unit, @mailbox, @bind_point, @instance_portal],
         not MapSet.member?(known, {s.creature_id, rounded(s.position)}),
         do: s
   end

@@ -35,7 +35,7 @@ defmodule BezgelorProtocol.CreatureView do
   def enter_world(session_data, world_id, position) do
     clear(session_data)
 
-    creatures = creatures_in_range(world_id, position, @view_range)
+    creatures = creatures_in_range(zone(session_data, world_id), position, @view_range)
     packets = Enum.flat_map(creatures, &packets_for/1)
     guids = MapSet.new(creatures, & &1.entity.guid)
     Enum.each(guids, &CreatureViewers.add(&1, self()))
@@ -114,7 +114,7 @@ defmodule BezgelorProtocol.CreatureView do
 
   defp sync(session_data, world_id, position) do
     known = session_data[:visible_creatures] || MapSet.new()
-    in_view = creatures_in_range(world_id, position, @forget_range)
+    in_view = creatures_in_range(zone(session_data, world_id), position, @forget_range)
 
     near =
       for c <- in_view,
@@ -164,10 +164,14 @@ defmodule BezgelorProtocol.CreatureView do
     distance(last_position, position) >= @sync_distance or now() - last_time >= @sync_interval_ms
   end
 
-  defp creatures_in_range(world_id, position, range) do
+  # The zone instance the connection's player is in (instanced worlds have
+  # several; BezgelorWorld.Instances).
+  defp zone(session_data, world_id), do: {world_id, session_data[:instance_id] || 1}
+
+  defp creatures_in_range(zone, position, range) do
     # Corpses stay in view (their ServerEntityCreate carries 0 health) until
     # they respawn.
-    CreatureManager.get_creatures_in_range(world_id, position, range, include_dead: true)
+    CreatureManager.get_creatures_in_range(zone, position, range, include_dead: true)
   catch
     :exit, reason ->
       Logger.warning("CreatureManager unavailable for view sync: #{inspect(reason)}")

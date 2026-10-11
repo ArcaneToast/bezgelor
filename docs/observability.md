@@ -132,6 +132,7 @@ counts are `%{count: n}`; durations are native time units (convert with
 | `[:bezgelor, :bank, :opened / :slot_bought]`, `[:bezgelor, :repair, :done]`, `[:bezgelor, :durability, :lost]`, `[:bezgelor, :recall, :cast / :bound]`, `[:bezgelor, :pet, :summon]` | `count`, `copper`, `items`, `percent` | `character_id`, ... |
 | `[:bezgelor, :portal, :kick / :broadcast / :grant_item / :clear_auras / :ability / :end_duel / :ignore_duels / :progress / :mute / :unmute / :gm_whisper / :close_channel / :reload_scripts / :trigger_script]` | `count` | what the admin did (audit-log twin) |
 | `[:bezgelor, :client, :connection / :framerate / :watchdog]` | client-reported RTT, FPS, bytes/s | `character_name` |
+| `[:bezgelor, :instance, :created / :entered / :left / :unloaded / :refused / :reset / :lockout / :lockout_reset / :removal]` | `count` | `world_id`, `kind`, `reason`, `result`, `encounter` (`Instances.Manager`, `Instances.Admin`) |
 | `[:bezgelor, :alert, :raised / :cleared]` | `count` | `rule`, `severity` |
 | `[:bezgelor, :logging, :level_set]` | `count`, `modules` | `subsystem`, `level` |
 

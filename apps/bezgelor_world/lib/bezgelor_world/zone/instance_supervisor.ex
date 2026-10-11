@@ -1,9 +1,14 @@
 defmodule BezgelorWorld.Zone.InstanceSupervisor do
   @moduledoc """
-  Dynamic supervisor for zone instances.
+  Dynamic supervisor for zone instances: one `BezgelorWorld.Zone.WorldSupervisor`
+  per running world, each supervising that world's instances.
 
-  Manages the lifecycle of zone instance processes, starting and stopping
-  them on demand. Each zone instance owns its players and creatures.
+  Instances are keyed `{world_id, instance_id}` in `BezgelorWorld.ZoneRegistry`:
+  instance 1 is a world's open-world instance; instanced worlds (dungeons,
+  expeditions, raids, ...) get one instance per group or player, numbered by
+  `BezgelorWorld.Instances.Manager`. Starting an instance starts its world's
+  supervisor first if needed; stopping a world's last instance stops the
+  world's supervisor too, so nothing is left behind.
 
   ## Usage
 
@@ -19,7 +24,7 @@ defmodule BezgelorWorld.Zone.InstanceSupervisor do
 
   use DynamicSupervisor
 
-  alias BezgelorWorld.Zone.Instance
+  alias BezgelorWorld.Zone.{Instance, WorldSupervisor}
   alias BezgelorWorld.ProcessLookup
 
   require Logger
@@ -34,45 +39,75 @@ defmodule BezgelorWorld.Zone.InstanceSupervisor do
   end
 
   @doc """
-  Start a new zone instance.
+  Start a new zone instance (`{:ok, pid}` of the running one if it already runs).
   """
   @spec start_instance(non_neg_integer(), non_neg_integer(), map()) ::
           {:ok, pid()} | {:error, term()}
-  def start_instance(zone_id, instance_id, zone_data \\ %{}) do
+  def start_instance(zone_id, instance_id, zone_data \\ %{}),
+    do: start_instance(zone_id, instance_id, zone_data, 2)
+
+  defp start_instance(zone_id, instance_id, zone_data, attempts) do
     child_spec = {
       Instance,
       [zone_id: zone_id, instance_id: instance_id, zone_data: zone_data]
     }
 
-    case DynamicSupervisor.start_child(__MODULE__, child_spec) do
-      {:ok, pid} ->
-        Logger.info("Started zone instance: zone=#{zone_id} instance=#{instance_id}")
-        {:ok, pid}
+    with {:ok, world_sup} <- world_supervisor(zone_id) do
+      case DynamicSupervisor.start_child(world_sup, child_spec) do
+        {:ok, pid} ->
+          Logger.info("Started zone instance: zone=#{zone_id} instance=#{instance_id}")
+          {:ok, pid}
 
-      {:error, {:already_started, pid}} ->
-        Logger.debug("Zone instance already running: zone=#{zone_id} instance=#{instance_id}")
-        {:ok, pid}
+        {:error, {:already_started, pid}} ->
+          Logger.debug("Zone instance already running: zone=#{zone_id} instance=#{instance_id}")
+          {:ok, pid}
 
-      {:error, reason} = error ->
-        Logger.error("Failed to start zone instance: #{inspect(reason)}")
-        error
+        {:error, reason} = error ->
+          Logger.error("Failed to start zone instance: #{inspect(reason)}")
+          error
+      end
+    end
+  catch
+    # The world's supervisor stopped (its last instance just stopped) between
+    # the lookup and the start: start it again.
+    :exit, reason when attempts > 1 ->
+      Logger.debug("World supervisor #{zone_id} went away (#{inspect(reason)}); retrying")
+      start_instance(zone_id, instance_id, zone_data, attempts - 1)
+  end
+
+  defp world_supervisor(world_id) do
+    case WorldSupervisor.whereis(world_id) do
+      nil ->
+        case DynamicSupervisor.start_child(__MODULE__, WorldSupervisor.child_spec(world_id)) do
+          {:ok, pid} -> {:ok, pid}
+          {:error, {:already_started, pid}} -> {:ok, pid}
+          {:error, _} = error -> error
+        end
+
+      pid ->
+        {:ok, pid}
     end
   end
 
   @doc """
-  Stop a zone instance.
+  Stop a zone instance; its world's supervisor stops with its last instance.
   """
   @spec stop_instance(non_neg_integer(), non_neg_integer()) :: :ok | {:error, :not_found}
   def stop_instance(zone_id, instance_id) do
-    case ProcessLookup.whereis(BezgelorWorld.ZoneRegistry, {zone_id, instance_id}) do
-      nil ->
-        {:error, :not_found}
+    with pid when is_pid(pid) <- ProcessLookup.whereis(BezgelorWorld.ZoneRegistry, {zone_id, instance_id}),
+         world_sup when is_pid(world_sup) <- WorldSupervisor.whereis(zone_id) do
+      DynamicSupervisor.terminate_child(world_sup, pid)
+      Logger.info("Stopped zone instance: zone=#{zone_id} instance=#{instance_id}")
 
-      pid ->
-        DynamicSupervisor.terminate_child(__MODULE__, pid)
-        Logger.info("Stopped zone instance: zone=#{zone_id} instance=#{instance_id}")
-        :ok
+      if DynamicSupervisor.count_children(world_sup).active == 0,
+        do: DynamicSupervisor.terminate_child(__MODULE__, world_sup)
+
+      :ok
+    else
+      _ -> {:error, :not_found}
     end
+  catch
+    :exit, _ -> {:error, :not_found}
   end
 
   @doc """

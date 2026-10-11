@@ -1,5 +1,5 @@
 {
- "schema": "bezgelor.instance.v1",
+ "schema": "bezgelor.instance.v2",
  "generated_by": "docs/dungeons research pass 2026-10-10 (not wired into code)",
  "slug": "ruins-of-kel-voreth",
  "name": "Ruins of Kel Voreth",
@@ -59,7 +59,6 @@
  },
  "entrances": [
   {
-   "label": "instance start",
    "position": [
     116.54,
     -873.84,
@@ -68,7 +67,9 @@
    "yaw": 181.7,
    "world_location_id": 40297,
    "source": "guess",
-   "basis": "WorldLocation2 40297 (yaw 182, i.e. facing into the dungeon) sits next to the quest receiver anchor 45073 and the public event anchor 18557 at the south end; players drop into the Blood Pit from here (reference: \"players drop in, so there is no retreat\", https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth)."
+   "basis": "WorldLocation2 40297 (yaw 182, i.e. facing into the dungeon) sits next to the quest receiver anchor 45073 and the public event anchor 18557 at the south end; players drop into the Blood Pit from here (reference: \"players drop in, so there is no retreat\", https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth).; instance start",
+   "kind": "start",
+   "world_id": 1336
   }
  ],
  "objectives": [
@@ -1671,7 +1672,6 @@
  "spawns": [
   {
    "id": "kv-grond",
-   "label": "Grond the Corpsemaker (boss 1)",
    "creature_id": {
     "normal": 32534,
     "veteran": 32535
@@ -1686,11 +1686,10 @@
    "encounter": "grond",
    "role": "boss",
    "source": "guess",
-   "basis": "Objective 444 anchor WorldLocation2 25145 (derived); Grond enters after 3 packs (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth)."
+   "basis": "Objective 444 anchor WorldLocation2 25145 (derived); Grond enters after 3 packs (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth).; Grond the Corpsemaker (boss 1)"
   },
   {
    "id": "kv-blood-pit-announcer",
-   "label": "Blood Pit Announcer",
    "creature_id": {
     "normal": 39945
    },
@@ -1703,11 +1702,10 @@
    "yaw": 45.8,
    "role": "flavour",
    "source": "guess",
-   "basis": "Creature2 39945 \"e444 - Grond - Blood Pit Announcer\"."
+   "basis": "Creature2 39945 \"e444 - Grond - Blood Pit Announcer\".; Blood Pit Announcer"
   },
   {
    "id": "kv-gurka",
-   "label": "Darkwitch Gurka (optional)",
    "creature_id": {
     "normal": 33049,
     "veteran": 33050
@@ -1722,11 +1720,10 @@
    "encounter": "gurka",
    "role": "miniboss",
    "source": "guess",
-   "basis": "Objective 453 anchor WorldLocation2 25403 r39 (derived); \"might not spawn on every run\" (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth)."
+   "basis": "Objective 453 anchor WorldLocation2 25403 r39 (derived); \"might not spawn on every run\" (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth).; Darkwitch Gurka (optional)"
   },
   {
    "id": "kv-drokk",
-   "label": "Slavemaster Drokk (boss 2)",
    "creature_id": {
     "normal": 32536,
     "veteran": 32539
@@ -1741,11 +1738,10 @@
    "encounter": "drokk",
    "role": "boss",
    "source": "guess",
-   "basis": "Objective 446 anchor WorldLocation2 25324 (derived)."
+   "basis": "Objective 446 anchor WorldLocation2 25324 (derived).; Slavemaster Drokk (boss 2)"
   },
   {
    "id": "kv-drokk-console",
-   "label": "Eldan Console",
    "creature_id": {
     "normal": 51058
    },
@@ -1759,11 +1755,10 @@
    "encounter": "drokk",
    "role": "object",
    "source": "guess",
-   "basis": "Creature2 51058 \"e446 - Drokk - Eldan Console\"; WL27869 is the room anchor furthest from the entrance (the green portal side, guess)."
+   "basis": "Creature2 51058 \"e446 - Drokk - Eldan Console\"; WL27869 is the room anchor furthest from the entrance (the green portal side, guess).; Eldan Console"
   },
   {
    "id": "kv-trogun",
-   "label": "Forgemaster Trogun (final boss)",
    "creature_id": {
     "normal": 32531,
     "veteran": 32533
@@ -1778,11 +1773,10 @@
    "encounter": "trogun",
    "role": "boss",
    "source": "guess",
-   "basis": "Objective 449 anchor WorldLocation2 25325 (derived); he starts at the forge (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth)."
+   "basis": "Objective 449 anchor WorldLocation2 25325 (derived); he starts at the forge (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth).; Forgemaster Trogun (final boss)"
   },
   {
    "id": "kv-exit",
-   "label": "Leave the Ruins of Kel Voreth",
    "creature_id": {
     "normal": 40771
    },
@@ -1795,11 +1789,10 @@
    "yaw": 137.2,
    "role": "portal",
    "source": "guess",
-   "basis": "Creature2 40771 (InstancePortal 42, type 3); placed at an unassigned forge anchor."
+   "basis": "Creature2 40771 (InstancePortal 42, type 3); placed at an unassigned forge anchor.; Leave the Ruins of Kel Voreth"
   },
   {
    "id": "kv-pit-1-1",
-   "label": "Blood Pit Gladiator + 4 Blood Pit Slaves",
    "creature_id": {
     "normal": 51068,
     "veteran": 51069
@@ -1813,11 +1806,10 @@
    "yaw": 0,
    "pack": "kv-pit-1",
    "source": "guess",
-   "basis": "Gladiator linked to 4 slaves; 3 packs before Grond (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Gladiator linked to 4 slaves; 3 packs before Grond (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Blood Pit Gladiator + 4 Blood Pit Slaves"
   },
   {
    "id": "kv-pit-1-2",
-   "label": "Blood Pit Gladiator + 4 Blood Pit Slaves",
    "creature_id": {
     "normal": 37119,
     "veteran": 37120
@@ -1831,11 +1823,10 @@
    "yaw": 0,
    "pack": "kv-pit-1",
    "source": "guess",
-   "basis": "Gladiator linked to 4 slaves; 3 packs before Grond (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Gladiator linked to 4 slaves; 3 packs before Grond (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Blood Pit Gladiator + 4 Blood Pit Slaves"
   },
   {
    "id": "kv-pit-1-3",
-   "label": "Blood Pit Gladiator + 4 Blood Pit Slaves",
    "creature_id": {
     "normal": 37119,
     "veteran": 37120
@@ -1849,11 +1840,10 @@
    "yaw": 0,
    "pack": "kv-pit-1",
    "source": "guess",
-   "basis": "Gladiator linked to 4 slaves; 3 packs before Grond (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Gladiator linked to 4 slaves; 3 packs before Grond (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Blood Pit Gladiator + 4 Blood Pit Slaves"
   },
   {
    "id": "kv-pit-1-4",
-   "label": "Blood Pit Gladiator + 4 Blood Pit Slaves",
    "creature_id": {
     "normal": 37119,
     "veteran": 37120
@@ -1867,11 +1857,10 @@
    "yaw": 0,
    "pack": "kv-pit-1",
    "source": "guess",
-   "basis": "Gladiator linked to 4 slaves; 3 packs before Grond (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Gladiator linked to 4 slaves; 3 packs before Grond (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Blood Pit Gladiator + 4 Blood Pit Slaves"
   },
   {
    "id": "kv-pit-1-5",
-   "label": "Blood Pit Gladiator + 4 Blood Pit Slaves",
    "creature_id": {
     "normal": 37119,
     "veteran": 37120
@@ -1885,11 +1874,10 @@
    "yaw": 0,
    "pack": "kv-pit-1",
    "source": "guess",
-   "basis": "Gladiator linked to 4 slaves; 3 packs before Grond (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Gladiator linked to 4 slaves; 3 packs before Grond (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Blood Pit Gladiator + 4 Blood Pit Slaves"
   },
   {
    "id": "kv-pit-2-1",
-   "label": "Blood Pit Necromancer (+ skeletons she raises)",
    "creature_id": {
     "normal": 50991,
     "veteran": 50992
@@ -1903,11 +1891,10 @@
    "yaw": 0,
    "pack": "kv-pit-2",
    "source": "guess",
-   "basis": "Necromancer with Raise the Dead (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Necromancer with Raise the Dead (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Blood Pit Necromancer (+ skeletons she raises)"
   },
   {
    "id": "kv-pit-3-1",
-   "label": "Blood Pit Gladiator + 4 Blood Pit Slaves",
    "creature_id": {
     "normal": 51068,
     "veteran": 51069
@@ -1921,11 +1908,10 @@
    "yaw": 0,
    "pack": "kv-pit-3",
    "source": "guess",
-   "basis": "Third arena pack (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Third arena pack (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Blood Pit Gladiator + 4 Blood Pit Slaves"
   },
   {
    "id": "kv-pit-3-2",
-   "label": "Blood Pit Gladiator + 4 Blood Pit Slaves",
    "creature_id": {
     "normal": 37121,
     "veteran": 37122
@@ -1939,11 +1925,10 @@
    "yaw": 0,
    "pack": "kv-pit-3",
    "source": "guess",
-   "basis": "Third arena pack (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Third arena pack (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Blood Pit Gladiator + 4 Blood Pit Slaves"
   },
   {
    "id": "kv-pit-3-3",
-   "label": "Blood Pit Gladiator + 4 Blood Pit Slaves",
    "creature_id": {
     "normal": 37121,
     "veteran": 37122
@@ -1957,11 +1942,10 @@
    "yaw": 0,
    "pack": "kv-pit-3",
    "source": "guess",
-   "basis": "Third arena pack (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Third arena pack (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Blood Pit Gladiator + 4 Blood Pit Slaves"
   },
   {
    "id": "kv-pit-3-4",
-   "label": "Blood Pit Gladiator + 4 Blood Pit Slaves",
    "creature_id": {
     "normal": 37121,
     "veteran": 37122
@@ -1975,11 +1959,10 @@
    "yaw": 0,
    "pack": "kv-pit-3",
    "source": "guess",
-   "basis": "Third arena pack (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Third arena pack (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Blood Pit Gladiator + 4 Blood Pit Slaves"
   },
   {
    "id": "kv-pit-3-5",
-   "label": "Blood Pit Gladiator + 4 Blood Pit Slaves",
    "creature_id": {
     "normal": 37121,
     "veteran": 37122
@@ -1993,11 +1976,10 @@
    "yaw": 0,
    "pack": "kv-pit-3",
    "source": "guess",
-   "basis": "Third arena pack (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Third arena pack (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Blood Pit Gladiator + 4 Blood Pit Slaves"
   },
   {
    "id": "kv-ruins-1-1",
-   "label": "Enslaved Augmentor + Voreth Mechano Slaver",
    "creature_id": {
     "normal": 37113,
     "veteran": 37114
@@ -2011,11 +1993,10 @@
    "yaw": 0,
    "pack": "kv-ruins-1",
    "source": "guess",
-   "basis": "Objective 448 kills Mechano Slavers and their constructs inside WL25607 r160 (derived); pairing (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Objective 448 kills Mechano Slavers and their constructs inside WL25607 r160 (derived); pairing (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Enslaved Augmentor + Voreth Mechano Slaver"
   },
   {
    "id": "kv-ruins-1-2",
-   "label": "Enslaved Augmentor + Voreth Mechano Slaver",
    "creature_id": {
     "normal": 32547,
     "veteran": 32549
@@ -2029,11 +2010,10 @@
    "yaw": 0,
    "pack": "kv-ruins-1",
    "source": "guess",
-   "basis": "Objective 448 kills Mechano Slavers and their constructs inside WL25607 r160 (derived); pairing (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Objective 448 kills Mechano Slavers and their constructs inside WL25607 r160 (derived); pairing (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Enslaved Augmentor + Voreth Mechano Slaver"
   },
   {
    "id": "kv-ruins-2-1",
-   "label": "Enslaved Protector + 2 Enslaved Probes",
    "creature_id": {
     "normal": 37110,
     "veteran": 37111
@@ -2047,11 +2027,10 @@
    "yaw": 0,
    "pack": "kv-ruins-2",
    "source": "guess",
-   "basis": "Protector with 2 probes (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Protector with 2 probes (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/). Members are spread evenly on a circle around the pack centre (layout guess).; Enslaved Protector + 2 Enslaved Probes"
   },
   {
    "id": "kv-ruins-2-2",
-   "label": "Enslaved Protector + 2 Enslaved Probes",
    "creature_id": {
     "normal": 37791,
     "veteran": 37792
@@ -2065,11 +2044,10 @@
    "yaw": 0,
    "pack": "kv-ruins-2",
    "source": "guess",
-   "basis": "Protector with 2 probes (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Protector with 2 probes (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/). Members are spread evenly on a circle around the pack centre (layout guess).; Enslaved Protector + 2 Enslaved Probes"
   },
   {
    "id": "kv-ruins-2-3",
-   "label": "Enslaved Protector + 2 Enslaved Probes",
    "creature_id": {
     "normal": 37791,
     "veteran": 37792
@@ -2083,11 +2061,10 @@
    "yaw": 0,
    "pack": "kv-ruins-2",
    "source": "guess",
-   "basis": "Protector with 2 probes (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Protector with 2 probes (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/). Members are spread evenly on a circle around the pack centre (layout guess).; Enslaved Protector + 2 Enslaved Probes"
   },
   {
    "id": "kv-ruins-3-1",
-   "label": "Voreth Gladiator + 4 Kel Voreth Slaves",
    "creature_id": {
     "normal": 51453,
     "veteran": 51454
@@ -2101,11 +2078,10 @@
    "yaw": 0,
    "pack": "kv-ruins-3",
    "source": "guess",
-   "basis": "Gladiator with 4 slaves (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth); objective 450 counts 18 slaves (derived). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Gladiator with 4 slaves (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth); objective 450 counts 18 slaves (derived). Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Gladiator + 4 Kel Voreth Slaves"
   },
   {
    "id": "kv-ruins-3-2",
-   "label": "Voreth Gladiator + 4 Kel Voreth Slaves",
    "creature_id": {
     "normal": 32621,
     "veteran": 32622
@@ -2119,11 +2095,10 @@
    "yaw": 0,
    "pack": "kv-ruins-3",
    "source": "guess",
-   "basis": "Gladiator with 4 slaves (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth); objective 450 counts 18 slaves (derived). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Gladiator with 4 slaves (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth); objective 450 counts 18 slaves (derived). Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Gladiator + 4 Kel Voreth Slaves"
   },
   {
    "id": "kv-ruins-3-3",
-   "label": "Voreth Gladiator + 4 Kel Voreth Slaves",
    "creature_id": {
     "normal": 32621,
     "veteran": 32622
@@ -2137,11 +2112,10 @@
    "yaw": 0,
    "pack": "kv-ruins-3",
    "source": "guess",
-   "basis": "Gladiator with 4 slaves (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth); objective 450 counts 18 slaves (derived). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Gladiator with 4 slaves (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth); objective 450 counts 18 slaves (derived). Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Gladiator + 4 Kel Voreth Slaves"
   },
   {
    "id": "kv-ruins-3-4",
-   "label": "Voreth Gladiator + 4 Kel Voreth Slaves",
    "creature_id": {
     "normal": 32623,
     "veteran": 32624
@@ -2155,11 +2129,10 @@
    "yaw": 0,
    "pack": "kv-ruins-3",
    "source": "guess",
-   "basis": "Gladiator with 4 slaves (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth); objective 450 counts 18 slaves (derived). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Gladiator with 4 slaves (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth); objective 450 counts 18 slaves (derived). Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Gladiator + 4 Kel Voreth Slaves"
   },
   {
    "id": "kv-ruins-3-5",
-   "label": "Voreth Gladiator + 4 Kel Voreth Slaves",
    "creature_id": {
     "normal": 32623,
     "veteran": 32624
@@ -2173,11 +2146,10 @@
    "yaw": 0,
    "pack": "kv-ruins-3",
    "source": "guess",
-   "basis": "Gladiator with 4 slaves (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth); objective 450 counts 18 slaves (derived). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Gladiator with 4 slaves (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth); objective 450 counts 18 slaves (derived). Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Gladiator + 4 Kel Voreth Slaves"
   },
   {
    "id": "kv-forge-1-1",
-   "label": "Voreth Beastmaster + 2 Warhounds",
    "creature_id": {
     "normal": 32606,
     "veteran": 32607
@@ -2191,11 +2163,10 @@
    "yaw": 0,
    "pack": "kv-forge-1",
    "source": "guess",
-   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Beastmaster + 2 Warhounds"
   },
   {
    "id": "kv-forge-1-2",
-   "label": "Voreth Beastmaster + 2 Warhounds",
    "creature_id": {
     "normal": 32727,
     "veteran": 32726
@@ -2209,11 +2180,10 @@
    "yaw": 0,
    "pack": "kv-forge-1",
    "source": "guess",
-   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Beastmaster + 2 Warhounds"
   },
   {
    "id": "kv-forge-1-3",
-   "label": "Voreth Beastmaster + 2 Warhounds",
    "creature_id": {
     "normal": 32727,
     "veteran": 32726
@@ -2227,11 +2197,10 @@
    "yaw": 0,
    "pack": "kv-forge-1",
    "source": "guess",
-   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Beastmaster + 2 Warhounds"
   },
   {
    "id": "kv-forge-2-1",
-   "label": "Voreth Blinded Slaver + 4 Slaves",
    "creature_id": {
     "normal": 32614,
     "veteran": 32613
@@ -2245,11 +2214,10 @@
    "yaw": 0,
    "pack": "kv-forge-2",
    "source": "guess",
-   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Blinded Slaver + 4 Slaves"
   },
   {
    "id": "kv-forge-2-2",
-   "label": "Voreth Blinded Slaver + 4 Slaves",
    "creature_id": {
     "normal": 32626,
     "veteran": 32627
@@ -2263,11 +2231,10 @@
    "yaw": 0,
    "pack": "kv-forge-2",
    "source": "guess",
-   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Blinded Slaver + 4 Slaves"
   },
   {
    "id": "kv-forge-2-3",
-   "label": "Voreth Blinded Slaver + 4 Slaves",
    "creature_id": {
     "normal": 32626,
     "veteran": 32627
@@ -2281,11 +2248,10 @@
    "yaw": 0,
    "pack": "kv-forge-2",
    "source": "guess",
-   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Blinded Slaver + 4 Slaves"
   },
   {
    "id": "kv-forge-2-4",
-   "label": "Voreth Blinded Slaver + 4 Slaves",
    "creature_id": {
     "normal": 32628,
     "veteran": 32629
@@ -2299,11 +2265,10 @@
    "yaw": 0,
    "pack": "kv-forge-2",
    "source": "guess",
-   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Blinded Slaver + 4 Slaves"
   },
   {
    "id": "kv-forge-2-5",
-   "label": "Voreth Blinded Slaver + 4 Slaves",
    "creature_id": {
     "normal": 32628,
     "veteran": 32629
@@ -2317,11 +2282,10 @@
    "yaw": 0,
    "pack": "kv-forge-2",
    "source": "guess",
-   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Blinded Slaver + 4 Slaves"
   },
   {
    "id": "kv-forge-3-1",
-   "label": "Voreth Darkwitch",
    "creature_id": {
     "normal": 32618,
     "veteran": 32619
@@ -2335,11 +2299,10 @@
    "yaw": 0,
    "pack": "kv-forge-3",
    "source": "guess",
-   "basis": "Objective 447 counts 5 Battlesworn/Darkwitch in WL25603 r160 (derived); abilities (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "Objective 447 counts 5 Battlesworn/Darkwitch in WL25603 r160 (derived); abilities (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Darkwitch"
   },
   {
    "id": "kv-forge-4-1",
-   "label": "Voreth Battlesworn",
    "creature_id": {
     "normal": 32555,
     "veteran": 32556
@@ -2353,7 +2316,7 @@
    "yaw": 0,
    "pack": "kv-forge-4",
    "source": "guess",
-   "basis": "See kv-forge-3. Members are spread evenly on a circle around the pack centre (layout guess)."
+   "basis": "See kv-forge-3. Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Battlesworn"
   }
  ],
  "encounters": [
@@ -5726,5 +5689,15 @@
   "https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth",
   "https://web.archive.org/web/2016/http://www.jabbithole.com/public-events/forging-an-armageddon-161",
   "https://wildstar.fandom.com/wiki/List_of_Ruins_of_Kel_Voreth_achievements"
- ]
+ ],
+ "group_size": {
+  "max": 5,
+  "source": "reference",
+  "basis": "WildStar dungeons were five-player content (group finder role check: 1 tank, 1 healer, 3 DPS)."
+ },
+ "lockout": {
+  "period": "none",
+  "source": "reference",
+  "basis": "Dungeons had no lockout: they could be run repeatedly (rewards were gated by medals and daily queue bonuses, not saves)."
+ }
 }

@@ -1,5 +1,5 @@
 {
- "schema": "bezgelor.instance.v1",
+ "schema": "bezgelor.instance.v2",
  "generated_by": "docs/dungeons research pass 2026-10-10 (not wired into code)",
  "slug": "bay-of-betrayal",
  "name": "Bay of Betrayal",
@@ -57,7 +57,6 @@
  },
  "entrances": [
   {
-   "label": "entrance: Star-Comm Basin (not captured)",
    "position": [
     0,
     0,
@@ -65,7 +64,9 @@
    ],
    "yaw": 0,
    "source": "guess",
-   "basis": "No capture of the entrance; Star-Comm Basin per reference https://wildstaronline-archive.fandom.com/wiki/Adventure. Position unknown (0,0,0 placeholder)."
+   "basis": "No capture of the entrance; Star-Comm Basin per reference https://wildstaronline-archive.fandom.com/wiki/Adventure. Position unknown (0,0,0 placeholder).; entrance: Star-Comm Basin (not captured)",
+   "kind": "start",
+   "world_id": 3176
   }
  ],
  "objectives": [
@@ -12689,5 +12690,15 @@
   "http://web.archive.org/web/20150523023631/http://queuetimes.com/wildstar-bay-betrayal-walkthrough/",
   "http://web.archive.org/web/20160411151629/http://www.jabbithole.com/public-events/levian-bay-adventure-673",
   "http://web.archive.org/web/20160409025215/http://www.jabbithole.com/zones/bay-of-betrayal-307"
- ]
+ ],
+ "group_size": {
+  "max": 5,
+  "source": "reference",
+  "basis": "Adventures were five-player group content."
+ },
+ "lockout": {
+  "period": "none",
+  "source": "reference",
+  "basis": "Adventures had no lockout."
+ }
 }

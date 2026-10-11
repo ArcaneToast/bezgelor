@@ -98,7 +98,8 @@ Other findings that apply to all of them:
 - The raid files in the same directory (`genetic-archives.json`, `datascape.json`,
   ...) come from a parallel pass (`tools/research/`, `docs/raids/`) with a
   different JSON shape (`encounters[].spawn`, `trash[]`, `est_max_health`).
-  The loader should accept one shape; unifying them is open.
+  Since F4b (2026-10-11) every file is in one format, `bezgelor.instance.v2`
+  (below), loaded by `BezgelorData.Instances`.
 
 ## How an implementation agent should use these docs
 
@@ -131,18 +132,63 @@ Other findings that apply to all of them:
    500,000 health and an invented "Eye of the Storm" add phase) and should be
    replaced, not extended (master-plan F1).
 
-## Planned data shape
+## Data format v2 (`bezgelor.instance.v2`, F4b)
 
 One machine-readable file per instance:
-`apps/bezgelor_data/priv/data/instances/<slug>.json` (schema
-`bezgelor.instance.v1`). Only `script` blocks (encounter rotations and phases, see
-`BezgelorWorld.Script.EncounterSpec` and docs/research/2026-10-11-scripting.md)
-are loaded by code so far.
+`apps/bezgelor_data/priv/data/instances/<slug>.json`; the world bosses share
+`world-bosses.json`, which holds them under `instances[]`. Dungeons, adventures,
+expeditions, raids and world bosses all use this format, loaded by
+`BezgelorData.Instances` (instanced maps, F4: spawns per instance, entrances,
+group size, lockouts; scripts, F3: `encounters[].script`).
+
+`tools/research/instance_v2.py` converts the older shapes (the dungeon pass's
+`bezgelor.instance.v1`, the raid pass's `_meta` files, the world boss
+`world_bosses[]` file) and the generators call it before writing:
+`dungeons/gen_json.py` (`from_dungeon_v1`), `gen_raid.py` (`from_raid`),
+`gen_wb.py` (`from_world_bosses`, keeping hand-written `script` blocks),
+`overlay.py` and `wb_ref.py` (edit v2 files in place).
+
+Labels are always `source` (`derived`, `reference` or `guess`) plus a free-text
+`basis` (the table row, the URL, or the reasoning). The raid pass's free-text
+`label` and URL `source` both end up in `basis`. Every spawn, entrance and
+ability carries one (`BezgelorData.Instances.validate/1`, tested).
+`script` blocks are the F3 encounter format, copied untouched.
+
+Common to every kind:
+
+```text
+schema "bezgelor.instance.v2", slug, name,
+kind          dungeon | adventure | expedition | raid | world_boss
+world_id, world_asset, zone_ids, public_event_ids, matching_game_map_ids?
+group_size    {max, source, basis}                     (instanced kinds)
+lockout       {period: none | daily | weekly, source, basis}
+spawn_source  "world_spawns" when the creatures come from the world's capture
+              (creature_spawns.json, NF world DB) instead of spawns[]
+entrances[]   kind (start | open_world_portal | exit_portal), label, world_id,
+              position [x,y,z], yaw, world_location_id?, creature_id?,
+              instance_portal_id?, source, basis
+spawns[]      id, label, creature_id {normal, veteran?}, position, yaw, role
+              (boss | miniboss | add | helper | flavour | object | portal),
+              pack?, encounter?, source, basis
+encounters[]  id, name, order?, objective_id?, creature_id {normal, veteran?},
+              creatures[]?, adds[]?, location?, phases?, interrupt_armor?,
+              enrage?, abilities[] {..., source, basis}, reference?, script?
+```
+
+Raids keep their extra research (`world`, `public_event`, `minibosses`,
+`events`, `trash`, `trash_abilities`, `objectives`, `reference`); world bosses
+keep theirs (`public_event`, `zones`, `respawn_controller`, `data_cache`,
+`arrival_countdown_ms`, `objectives`, `reference`), and their boss is
+`encounters[0]` (its script on it).
+
+The dungeon and adventure fields in detail (v1 had the same apart from the
+labels on entrances and the `kind`/`world_id` of each entrance):
 
 ```text
 slug, name, kind, level, difficulties, world_id, world_asset, zone_ids,
 public_event_ids, matching_game_map_ids
-entrances[]   label, position [x,y,z], yaw, world_location_id?, source, basis
+entrances[]   kind, label, world_id, position [x,y,z], yaw, world_location_id?,
+              creature_id?, source, basis
 objectives[]  event_id, objective_id, type, count, target_group_id, creature_ids,
               world_location_id, position, medal_points, category, fail_ms, text
 anchors[]     world_location_id, position, yaw, radius, zone_id, referenced_by, use

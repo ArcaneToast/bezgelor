@@ -1,5 +1,5 @@
 {
- "schema": "bezgelor.instance.v1",
+ "schema": "bezgelor.instance.v2",
  "generated_by": "docs/dungeons research pass 2026-10-10 (not wired into code)",
  "slug": "crimelords-of-whitevale",
  "name": "Crimelords of Whitevale",
@@ -129,15 +129,18 @@
  },
  "entrances": [
   {
-   "label": "Sim Core entrance (Whitevale Adventure Hub, in Wilderrun)",
    "position": [
     2368.68,
     -879.34,
     -4780.76
    ],
    "yaw": 180,
-   "source": "derived",
-   "basis": "NF world DB capture nf-worlddb/repo/Olyssia/Wilderrun.sql line 30675: creature 51915 \"Simulation Entrance\" (InstancePortal 92), world 22."
+   "source": "guess",
+   "basis": "NF world DB capture nf-worlddb/repo/Olyssia/Wilderrun.sql line 30675: creature 51915 \"Simulation Entrance\" (InstancePortal 92), world 22.; Sim Core entrance (Whitevale Adventure Hub, in Wilderrun)",
+   "kind": "open_world_portal",
+   "world_id": 22,
+   "creature_id": 51915,
+   "instance_portal_id": 92
   }
  ],
  "objectives": [
@@ -10650,7 +10653,6 @@
  "spawns": [
   {
    "id": "crimelords-of-whitevale-o274",
-   "label": "Defeat $(creature=23843)",
    "creature_id": {
     "normal": 23843
    },
@@ -10662,11 +10664,10 @@
    ],
    "yaw": 0.0,
    "source": "guess",
-   "basis": "First creature of objective 274's target group, placed on the objective anchor WorldLocation2 18018 (derived anchor; placement guess)."
+   "basis": "First creature of objective 274's target group, placed on the objective anchor WorldLocation2 18018 (derived anchor; placement guess).; Defeat $(creature=23843)"
   },
   {
    "id": "crimelords-of-whitevale-o1396",
-   "label": "Check for survivors",
    "creature_id": {
     "normal": 40297
    },
@@ -10678,11 +10679,10 @@
    ],
    "yaw": -99.6,
    "source": "guess",
-   "basis": "First creature of objective 1396's target group, placed on the objective anchor WorldLocation2 17450 (derived anchor; placement guess)."
+   "basis": "First creature of objective 1396's target group, placed on the objective anchor WorldLocation2 17450 (derived anchor; placement guess).; Check for survivors"
   },
   {
    "id": "crimelords-of-whitevale-o1132",
-   "label": "Steal $(creature=39785)",
    "creature_id": {
     "normal": 39785
    },
@@ -10694,7 +10694,7 @@
    ],
    "yaw": 0.0,
    "source": "guess",
-   "basis": "First creature of objective 1132's target group, placed on the objective anchor WorldLocation2 31967 (derived anchor; placement guess)."
+   "basis": "First creature of objective 1132's target group, placed on the objective anchor WorldLocation2 31967 (derived anchor; placement guess).; Steal $(creature=39785)"
   }
  ],
  "encounters": [
@@ -11277,5 +11277,15 @@
   "https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale",
   "http://web.archive.org/web/20140803133449/http://www.jabbithole.com/public-events/crimelords-of-whitevale-146",
   "https://wildstar.fandom.com/wiki/Category:Crimelords_of_Whitevale_achievements"
- ]
+ ],
+ "group_size": {
+  "max": 5,
+  "source": "reference",
+  "basis": "Adventures were five-player group content."
+ },
+ "lockout": {
+  "period": "none",
+  "source": "reference",
+  "basis": "Adventures had no lockout."
+ }
 }

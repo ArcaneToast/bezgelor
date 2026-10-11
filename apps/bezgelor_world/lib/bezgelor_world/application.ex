@@ -39,8 +39,12 @@ defmodule BezgelorWorld.Application do
       BezgelorWorld.WorldManager,
       # Registry for zone instance processes
       {Registry, keys: :unique, name: BezgelorWorld.ZoneRegistry},
-      # Dynamic supervisor for zone instances (5s shutdown)
+      # One supervisor per running world (Zone.WorldSupervisor), by world id
+      {Registry, keys: :unique, name: BezgelorWorld.WorldRegistry},
+      # Dynamic supervisor for the world supervisors and their zone instances (5s shutdown)
       Supervisor.child_spec(BezgelorWorld.Zone.InstanceSupervisor, shutdown: 5000),
+      # Instanced maps: which instance a player enters, map locks, lockouts, resets (F4)
+      BezgelorWorld.Instances.Manager,
       # Groups (parties) across zone instances (NexusForever GroupServer)
       BezgelorWorld.Group.Manager,
       # Mail across characters and zones: pushes, timed delivery, expiry, send rate limit

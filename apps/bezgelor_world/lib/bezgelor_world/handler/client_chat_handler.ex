@@ -231,6 +231,10 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
       ["mount" | args] ->
         if allowed?(state), do: mount(args, state), else: denied(state)
 
+      # Instanced maps (F4): enter, join, leave, reset, list (BezgelorWorld.Instances.Commands)
+      ["instance" | args] ->
+        if allowed?(state), do: BezgelorWorld.Instances.Commands.run(args, state), else: denied(state)
+
       ["creature", "attack", id] ->
         if allowed?(state), do: creature_attack(id, state), else: denied(state)
 
@@ -297,7 +301,8 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
             "!event list|start <id>|stop <id>|advance <id> <obj> [n]|activate <id> <obj> | " <>
             "!challenge list|unlock|start|abandon|cooldown <id>|advance <id> [n] | " <>
             "!bank [buyslot|slots <n>|give <id> [n]] | " <>
-            "!durability [set <pct>|repair] | !bindpoint [set <id>|clear] | !recall reset"
+            "!durability [set <pct>|repair] | !bindpoint [set <id>|clear] | !recall reset | " <>
+            "!instance enter <world> [veteran] [prime]|join <world> <id>|leave|reset [all|<world>]|kill|list|info"
         )
 
       [] ->

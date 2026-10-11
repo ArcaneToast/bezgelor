@@ -795,7 +795,7 @@ defmodule BezgelorWorld.Zone.Instance do
   def handle_continue(:load_spawns, state) do
     # Creatures are this instance's own (a large world takes well under a
     # second).
-    {_count, zone_creatures} = Creatures.load_spawns(state.zone_creatures)
+    {_count, zone_creatures} = BezgelorWorld.Zone.InstanceHooks.load_spawns(state)
     Process.send_after(self(), {:creature_tick, 0}, @creature_tick_ms)
 
     # Zone scripts (map, creature, quest, spell, player): BezgelorWorld.Script.
@@ -1599,7 +1599,7 @@ defmodule BezgelorWorld.Zone.Instance do
       total_entities: map_size(state.entities)
     }
 
-    {:reply, info, state}
+    {:reply, Map.merge(info, BezgelorWorld.Zone.InstanceHooks.info(state)), state}
   end
 
   # The global cooldown a queued cast was waiting for ended.
@@ -1808,7 +1808,12 @@ defmodule BezgelorWorld.Zone.Instance do
   defp player_create_packet(entity, character) do
     packet =
       character
-      |> ServerEntityCreate.from_character(%{position: entity.position, rotation: entity.rotation})
+      |> ServerEntityCreate.from_character(%{
+        position: entity.position,
+        rotation: entity.rotation,
+        health: entity.health,
+        max_health: entity.max_health
+      })
       |> Map.put(:group_id, GroupHooks.group_id(character))
 
     {:ok, writer} = ServerEntityCreate.write(packet, PacketWriter.new())
@@ -2022,6 +2027,7 @@ defmodule BezgelorWorld.Zone.Instance do
   # TODO in NexusForever).
   defp credit_kill(state, [killer | _] = guids, %Entity{creature_id: creature_id} = creature)
        when is_integer(creature_id) do
+    BezgelorWorld.Zone.InstanceHooks.killed(state, creature)
     state = Loot.killed(state, killer, guids, creature)
     state = ActivityHooks.killed(state, guids, creature, &script_effect/2)
 
@@ -2054,12 +2060,8 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   # Property 7 (BaseHealth).
-  defp player_max_health(properties, entity) do
-    case Map.get(properties, 7) do
-      value when is_number(value) and value >= 1 -> trunc(value)
-      _ -> entity.max_health || 100
-    end
-  end
+  defp player_max_health(properties, entity),
+    do: PlayerProperties.max_health(properties, entity.max_health || 100)
 
   # The player's properties (base: class and level; value: with equipment) and
   # health, after the zone has computed them.

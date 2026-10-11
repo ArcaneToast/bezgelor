@@ -2,10 +2,11 @@ defmodule BezgelorWorld.CreatureManager do
   @moduledoc """
   Creature API for code outside a zone instance.
 
-  Creatures are owned by their world's zone instance (`BezgelorWorld.Zone.Instance`,
+  Creatures are owned by their zone instance (`BezgelorWorld.Zone.Instance`,
   state in `BezgelorWorld.Zone.Creatures`); this module finds that instance and
-  asks it. There is one instance per world for now (instance 1, like player
-  sessions). Lookups by guid alone ask every running instance.
+  asks it. A world id means the world's open-world instance (1); instanced
+  worlds' instances are given as `{world_id, instance_id}`. Lookups by guid
+  alone ask every running instance.
 
   Never call this from inside a zone instance: the instance would be calling
   itself.
@@ -13,11 +14,13 @@ defmodule BezgelorWorld.CreatureManager do
 
   alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
 
-  # Single instance per world, as in WorldEntryHandler.
+  # A bare world id: the open world's instance.
   @instance_id 1
 
-  @doc "The zone instance that owns a world's creatures."
-  @spec zone(non_neg_integer()) :: {non_neg_integer(), non_neg_integer()}
+  @doc "The zone instance that owns a world's (or a zone instance's) creatures."
+  @spec zone(non_neg_integer() | {non_neg_integer(), non_neg_integer()}) ::
+          {non_neg_integer(), non_neg_integer()}
+  def zone({_world_id, _instance_id} = zone), do: zone
   def zone(world_id), do: {world_id, @instance_id}
 
   @doc "Spawn a creature from a CreatureTemplate at a position in a world."

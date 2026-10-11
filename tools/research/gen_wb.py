@@ -66,6 +66,12 @@ if __name__ == '__main__':
                                      'Labels: derived = client tables; reference = public record (see docs/world-bosses/*.md); guess = extrapolation. Not wired into code.',
                       'generated_from': 'wildstar-re/data/DB/*.tbl via tools/tbl_extractor', 'docs': 'docs/world-bosses/'},
             'world_bosses': [build(b) for b in BOSSES]}
-    json.dump(data, open(sys.argv[1], 'w'), indent=1)
-    for b in data['world_bosses']:
-        print(b['slug'], b['public_event']['public_event_id'], b['boss_location'] and b['boss_location']['position'], len(b['abilities']), b['boss'].get('est_max_health'))
+    import os
+    import instance_v2  # the one instance data format (F4b)
+    # Hand-written `script` blocks (Kraggar's, F3) survive regeneration.
+    existing = json.load(open(sys.argv[1])) if os.path.exists(sys.argv[1]) else None
+    data = instance_v2.from_world_bosses(data, existing)
+    instance_v2.write(sys.argv[1], data)
+    for b in data['instances']:
+        e = b['encounters'][0]
+        print(b['slug'], b['public_event_ids'], e.get('location') and e['location']['position'], len(e['abilities']), 'script' in e)

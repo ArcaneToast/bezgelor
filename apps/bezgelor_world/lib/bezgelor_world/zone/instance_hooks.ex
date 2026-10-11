@@ -1,0 +1,126 @@
+defmodule BezgelorWorld.Zone.InstanceHooks do
+  @moduledoc """
+  What a zone instance does as an instance of an instanced map (F4,
+  `BezgelorWorld.Instances`), called from one-line hooks in
+  `BezgelorWorld.Zone.Instance`. The zone knows it is one from its
+  `zone_data.instance` (`kind`, `owner`, `difficulty`, `prime_level`,
+  `defeated` encounters, `lockout`), given by `Instances.Manager` when it
+  starts the zone.
+
+  - **Spawns** (`load_spawns/1`): an instance spawns its own creatures: the
+    instance data's `spawns` at its difficulty (veteran Creature2 rows where the
+    research has them), or the world's capture when the data says
+    `spawn_source: world_spawns` (Evil from the Ether) or has no instance doc;
+    encounters already defeated in a saved instance are left out. Open worlds
+    spawn as before.
+  - **Encounters** (`killed/2`): a boss of the instance data's encounters dying
+    tells the Manager (saved progress, lockouts).
+  """
+
+  alias BezgelorData.Instances, as: Data
+  alias BezgelorWorld.Instances.{Manager, Rules}
+  alias BezgelorWorld.Zone.Creatures
+
+  require Logger
+
+  @doc "The zone's instance metadata, or nil for an open-world zone."
+  @spec instance(map()) :: map() | nil
+  def instance(state), do: get_in(state, [:zone_data, :instance])
+
+  @doc """
+  The zone's instance metadata and its players (`%{character_id => connection}`)
+  for `Zone.Instance.info/1`: the Manager adopts running instances after a restart.
+  """
+  @spec info(map()) :: map()
+  def info(state) do
+    %{
+      instance: instance(state),
+      occupants: Map.new(for({_guid, %{character: %{id: cid}, connection: pid}} <- state.player_info, do: {cid, pid}))
+    }
+  end
+
+  @doc "Load the zone's creatures: the open world's, or the instance's."
+  @spec load_spawns(map()) :: {non_neg_integer(), Creatures.t()}
+  def load_spawns(state) do
+    case instance(state) do
+      nil ->
+        Creatures.load_spawns(state.zone_creatures)
+
+      instance ->
+        doc = Data.for_world(state.zone_id)
+        exclude = defeated_creatures(doc, instance)
+
+        opts =
+          if doc && not Data.world_spawns?(doc) and Data.spawns(doc, :normal) != [] do
+            [spawns: spawn_defs(doc, Rules.difficulty_name(instance[:difficulty] || 0)), exclude: exclude]
+          else
+            [exclude: exclude]
+          end
+
+        {count, creatures} = Creatures.load_spawns(state.zone_creatures, opts)
+
+        Logger.info(
+          "[Instance] #{state.zone_id}/#{state.instance_id} (#{instance[:kind]}) spawned #{count} creatures" <>
+            if(MapSet.size(exclude) > 0, do: ", #{MapSet.size(exclude)} defeated bosses left out", else: "")
+        )
+
+        {count, creatures}
+    end
+  end
+
+  # The bosses of encounters already defeated in a saved instance.
+  defp defeated_creatures(doc, instance) do
+    defeated = MapSet.new(instance[:defeated] || [])
+
+    for {creature_id, encounter} <- Data.encounter_creatures(doc),
+        MapSet.member?(defeated, encounter),
+        into: MapSet.new(),
+        do: creature_id
+  end
+
+  @doc """
+  The instance data's spawns as creature spawn definitions (the shape of
+  `creature_spawns.json` entries): position, facing, and the level the research
+  gives the instance's creatures at that difficulty.
+  """
+  @spec spawn_defs(map(), :normal | :veteran) :: [map()]
+  def spawn_defs(doc, difficulty) do
+    level = creature_level(doc, difficulty)
+
+    for s <- Data.spawns(doc, difficulty) do
+      {x, y, z} = s.position
+
+      %{
+        creature_id: s.creature_id,
+        position: [x, y, z],
+        rotation: [s.yaw, 0.0, 0.0],
+        entity_type: 0,
+        display_info: 0,
+        outfit_info: 0,
+        instance_spawn: s.id,
+        stat_overrides: if(level, do: [%{stat_id: 10, value: level}], else: [])
+      }
+    end
+  end
+
+  defp creature_level(doc, :veteran), do: get_in(doc, ["level", "veteran_creature_level"]) || creature_level(doc, :normal)
+  defp creature_level(doc, _), do: get_in(doc, ["level", "normal_creature_level"])
+
+  @doc """
+  A creature died in the zone: if it is an encounter boss of an instance, the
+  Manager saves the progress (and lockouts, for worlds with a lockout).
+  """
+  @spec killed(map(), map()) :: :ok
+  def killed(state, %{creature_id: creature_id}) when is_integer(creature_id) do
+    with %{} <- instance(state),
+         encounter when is_binary(encounter) <-
+           Data.encounter_creatures(Data.for_world(state.zone_id))[creature_id] do
+      Logger.info("[Instance] #{state.zone_id}/#{state.instance_id}: encounter #{encounter} defeated (creature #{creature_id})")
+      Manager.cast({:encounter_defeated, {state.zone_id, state.instance_id}, encounter})
+    end
+
+    :ok
+  end
+
+  def killed(_state, _creature), do: :ok
+end

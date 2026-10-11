@@ -87,12 +87,16 @@ defmodule BezgelorWorld.Mail.ServiceTest do
       assert id == m.id
     end
 
-    test "a teleport's re-entry on the same connection sends nothing", %{receiver: r, sender: s} do
-      seed(s, r)
+    test "a teleport's re-entry on the same connection sends the inbox again, without the chime",
+         %{receiver: r, sender: s} do
+      m = seed(s, r)
       Service.login(r.character.id, self())
-      assert [_] = inbox_packets()
+      assert [{true, 1, [_]}] = inbox_packets()
+      # NexusForever MailManager.SendInitialPackets on every map add: ServerChangeWorld
+      # resets the client's player data.
       Service.login(r.character.id, self())
-      assert inbox_packets() == []
+      assert [{false, 1, [id]}] = inbox_packets()
+      assert id == m.id
     end
 
     test "a relog (new connection) sends the inbox again, with attachments renumbered", %{
@@ -108,7 +112,7 @@ defmodule BezgelorWorld.Mail.ServiceTest do
       # the old numbering is kept while a connection is up: a later take by position 1 is stable
       {:ok, _} = Db.claim_attachment(mail.id, 0)
       Service.login(r.character.id, self())
-      assert inbox_packets() == []
+      assert [{false, 1, _}] = inbox_packets()
       assert Enum.map(Db.get_mail(mail.id).attachments, & &1.index) == [1]
     end
 

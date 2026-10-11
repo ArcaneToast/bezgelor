@@ -79,7 +79,18 @@ TABLE_CONFIG = {
     'World.tbl': {
         'output': 'World.json',
         'key': 'world',
-        'transform': lambda records: [select_fields(r, ['ID', 'assetPath', 'flags', 'type', 'localizedTextIdName']) for r in records],
+        # Instanced maps (F4) also read the level scaling columns.
+        'transform': lambda records: [select_fields(r, ['ID', 'assetPath', 'flags', 'type', 'localizedTextIdName',
+                                                        'minItemLevel', 'maxItemLevel', 'primeLevelOffset', 'primeLevelMax',
+                                                        'veteranTierScalingType', 'rewardRotationContentId']) for r in records],
+        'compact': True
+    },
+    # Instance portals (F4): name, level range, expected completion time and
+    # portal type of the units with a Creature2.instancePortalId.
+    'InstancePortal.tbl': {
+        'output': 'InstancePortal.json',
+        'key': 'instanceportal',
+        'transform': lambda records: records,
         'compact': True
     },
     'TaxiNode.tbl': {

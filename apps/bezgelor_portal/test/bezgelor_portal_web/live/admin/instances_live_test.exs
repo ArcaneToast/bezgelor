@@ -1,17 +1,24 @@
 defmodule BezgelorPortalWeb.Admin.InstancesLiveTest do
   use BezgelorPortalWeb.AdminLiveCase, async: false
 
-  alias BezgelorWorld.WorldManager
+  alias BezgelorDb.Authorization
+  alias BezgelorWorld.{Instances, WorldManager}
   alias BezgelorWorld.Zone.InstanceSupervisor
 
   # A world id with no creature spawns, so the instance starts empty and fast.
   @world_id 59_999
 
+  @moduletag permissions: ["server.view_logs", "instances.close", "characters.teleport"]
+
   setup do
     {:ok, _pid} =
       InstanceSupervisor.start_instance(@world_id, 1, %{id: @world_id, name: "Portal Test Zone"})
 
-    on_exit(fn -> InstanceSupervisor.stop_instance(@world_id, 1) end)
+    on_exit(fn ->
+      InstanceSupervisor.stop_instance(@world_id, 1)
+      for i <- Instances.list(), do: Instances.force_reset(i.key)
+    end)
+
     :ok
   end
 
@@ -20,7 +27,7 @@ defmodule BezgelorPortalWeb.Admin.InstancesLiveTest do
 
     assert html =~ "Zone Instances"
     assert html =~ "Portal Test Zone"
-    refute html =~ "Lockout"
+    assert html =~ "No instanced maps running"
   end
 
   test "shows an instance's players and kicks one", %{conn: conn} do
@@ -40,5 +47,49 @@ defmodule BezgelorPortalWeb.Admin.InstancesLiveTest do
 
     view |> element("button[phx-value-account='#{account_id}']", "Kick") |> render_click()
     assert_receive {:disconnect, "Kicked by administrator"}
+  end
+
+  test "instanced maps: kind, owner, reset (audited)", %{conn: conn, admin: admin} do
+    cid = System.unique_integer([:positive])
+
+    {:ok, %{key: {3404, id}}} =
+      Instances.Manager.call(
+        {:resolve, %{character_id: cid, group_id: nil, world_id: 3404, kind: :expedition, difficulty: 0, max_players: 5, lockout: :none}}
+      )
+
+    {:ok, view, html} = live(conn, ~p"/admin/instances")
+    assert has_element?(view, "#map-3404-#{id}")
+    assert html =~ "Evil from the Ether"
+    assert html =~ "expedition"
+    assert html =~ "##{cid}"
+
+    view |> element("#map-3404-#{id} button", "Reset") |> render_click()
+    assert render(view) =~ "Instance 3404/#{id} reset"
+    refute Enum.any?(Instances.list(), &(&1.key == {3404, id}))
+    assert "instance.reset" in Enum.map(Authorization.list_audit_log(admin_id: admin.id), & &1.action)
+  end
+
+  test "teleport player into instance: an offline character is refused", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/admin/instances")
+
+    html =
+      view
+      |> form("#teleport-into-instance", %{character_id: "999999", world_id: "3404", difficulty: "0"})
+      |> render_submit()
+
+    assert html =~ "Teleport failed: :offline"
+
+    html =
+      view
+      |> form("#teleport-into-instance", %{character_id: "999999", world_id: "426", difficulty: "0"})
+      |> render_submit()
+
+    assert html =~ "Teleport failed: :not_instanced"
+  end
+
+  @tag permissions: ["server.view_logs"]
+  test "without the permissions there are no reset or teleport controls", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/admin/instances")
+    refute has_element?(view, "#teleport-into-instance")
   end
 end
