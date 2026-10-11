@@ -15,7 +15,7 @@ defmodule BezgelorProtocol.Packets.World.ServerDialogStartTest do
       {:ok, writer} = ServerDialogStart.write(packet, writer)
       data = PacketWriter.to_binary(writer)
 
-      # uint32 little-endian + bool
+      # uint32 little-endian + 1 bit (padded to a byte)
       assert data == <<12345::little-32, 0::8>>
     end
 

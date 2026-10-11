@@ -56,6 +56,7 @@ defmodule BezgelorWorld.Zone.Instance do
   }
 
   alias BezgelorWorld.{HarvestNodeManager, WorldManager}
+  alias BezgelorWorld.Zone.PlayerQuests
   alias BezgelorWorld.Spell.{Caster, DefaultAttack, PlayerProperties, Unit, Vital}
   alias BezgelorWorld.Zone.Creatures
 
@@ -218,6 +219,45 @@ defmodule BezgelorWorld.Zone.Instance do
   def player_moved({zone_id, instance_id}, guid, position, rotation) do
     GenServer.cast(via_tuple(zone_id, instance_id), {:player_moved, guid, position, rotation})
   end
+
+  # Quests (NexusForever QuestManager, see BezgelorWorld.Zone.PlayerQuests).
+  # Non-blocking; results go to the player as quest packets.
+
+  @doc "ClientQuestAccept: accept `quest_id` (`location` 300 = not from an item)."
+  def quest_accept({zone_id, instance_id}, guid, quest_id, location \\ 300),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:quest_accept, guid, quest_id, location})
+
+  @doc "ClientQuestAbandon."
+  def quest_abandon({zone_id, instance_id}, guid, quest_id),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:quest_abandon, guid, quest_id})
+
+  @doc "ClientQuestComplete: turn in `quest_id` with Quest2Reward `reward` (0 = none)."
+  def quest_complete({zone_id, instance_id}, guid, quest_id, reward, communicator),
+    do:
+      GenServer.cast(
+        via_tuple(zone_id, instance_id),
+        {:quest_complete, guid, quest_id, reward, communicator}
+      )
+
+  @doc "ClientQuestSetTracked."
+  def quest_track({zone_id, instance_id}, guid, quest_id, tracked),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:quest_track, guid, quest_id, tracked})
+
+  @doc """
+  Progress a player's objectives of QuestObjectiveType `type` with `data`
+  directly, like NexusForever's `quest objective` GM command (for objective
+  types the server can't detect yet, e.g. SucceedCSI).
+  """
+  def quest_objective({zone_id, instance_id}, guid, type, data, progress \\ 1),
+    do:
+      GenServer.cast(
+        via_tuple(zone_id, instance_id),
+        {:quest_objective, guid, type, data, progress}
+      )
+
+  @doc "ClientEntityInteract: quest objectives for interacting with unit `unit_id`."
+  def entity_interact({zone_id, instance_id}, guid, unit_id),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:entity_interact, guid, unit_id})
 
   @doc """
   Get an entity by GUID.
@@ -656,6 +696,42 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   @impl true
+  def handle_cast({:quest_accept, guid, quest_id, location}, state) do
+    {:noreply,
+     update_quests(state, guid, fn info, entity ->
+       PlayerQuests.accept(info, quest_id, location, quest_ctx(state, entity, info))
+     end)}
+  end
+
+  def handle_cast({:quest_abandon, guid, quest_id}, state),
+    do: {:noreply, update_quests(state, guid, &PlayerQuests.abandon(&1, quest_id))}
+
+  def handle_cast({:quest_complete, guid, quest_id, reward, communicator}, state) do
+    {:noreply,
+     update_quests(state, guid, fn info, entity ->
+       PlayerQuests.complete(info, quest_id, reward, communicator, quest_ctx(state, entity, info))
+     end)}
+  end
+
+  def handle_cast({:quest_track, guid, quest_id, tracked}, state),
+    do: {:noreply, update_quests(state, guid, &PlayerQuests.track(&1, quest_id, tracked))}
+
+  def handle_cast({:quest_objective, guid, type, data, progress}, state),
+    do:
+      {:noreply, update_quests(state, guid, &PlayerQuests.objective(&1, type, data, progress))}
+
+  # NexusForever ClientEntityInteractionHandler: objectives for a visible unit.
+  def handle_cast({:entity_interact, guid, unit_id}, state) do
+    {:noreply,
+     update_quests(state, guid, fn info, entity ->
+       case visible_creature_id(state, entity, unit_id) do
+         nil -> {info, []}
+         creature_id -> PlayerQuests.interacted(info, creature_id)
+       end
+     end)}
+  end
+
+  @impl true
   def handle_call({:enter, entity, character, connection}, _from, state) do
     # Re-entering (e.g. back to character select and in again on the same
     # connection) replaces the previous registration.
@@ -691,7 +767,10 @@ defmodule BezgelorWorld.Zone.Instance do
       vitals: %{},
       caster: Caster.new(),
       # While dead: the ghost it controls (%{guid, position, rotation}).
-      ghost: nil
+      ghost: nil,
+      guid: entity.guid,
+      # The quest log (NexusForever QuestManager), from the quest store.
+      quests: PlayerQuests.load(character)
     }
 
     state = %{
@@ -854,10 +933,8 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   def handle_call({:damage_creature, guid, attacker_guid, amount}, _from, state) do
-    {result, zone_creatures} =
-      Creatures.damage(state.zone_creatures, guid, attacker_guid, amount, now())
-
-    {:reply, result, %{state | zone_creatures: zone_creatures}}
+    {result, state} = damage_creature_in_zone(state, guid, attacker_guid, amount)
+    {:reply, result, state}
   end
 
   def handle_call({:update_creature, guid, fun}, _from, state) do
@@ -1068,14 +1145,40 @@ defmodule BezgelorWorld.Zone.Instance do
 
   # Damage to a creature: health, threat, combat and death, told to its viewers.
   defp apply_state_action(state, guid, {:damage, target_guid, amount}) do
-    case Creatures.damage(state.zone_creatures, target_guid, guid, amount, now()) do
-      {{:error, reason}, _} ->
+    case damage_creature_in_zone(state, target_guid, guid, amount) do
+      {{:error, reason}, state} ->
         Logger.debug("Spell damage to #{target_guid} not applied: #{inspect(reason)}")
         state
 
-      {_result, zone_creatures} ->
-        %{state | zone_creatures: zone_creatures}
+      {_result, state} ->
+        state
     end
+  end
+
+  # A creature takes damage; if it dies, its killers get quest credit.
+  defp damage_creature_in_zone(state, target_guid, attacker_guid, amount) do
+    case Creatures.damage(state.zone_creatures, target_guid, attacker_guid, amount, now()) do
+      {{:ok, :killed, info} = result, zone_creatures} ->
+        state = %{state | zone_creatures: zone_creatures}
+        creature_id = get_in(zone_creatures.creatures, [target_guid, :entity]).creature_id
+        {result, credit_kill(state, [attacker_guid | info.participants], creature_id)}
+
+      {result, zone_creatures} ->
+        {result, %{state | zone_creatures: zone_creatures}}
+    end
+  end
+
+  # Quest kill credit (NexusForever UnitEntity.RewardKiller): every player on
+  # the creature's threat list, and the killer.
+  defp credit_kill(state, _guids, nil), do: state
+
+  defp credit_kill(state, guids, creature_id) do
+    guids
+    |> Enum.uniq()
+    |> Enum.filter(&Map.has_key?(state.player_info, &1))
+    |> Enum.reduce(state, fn guid, state ->
+      update_quests(state, guid, &PlayerQuests.creature_killed(&1, creature_id))
+    end)
   end
 
   # Property 7 (BaseHealth).
@@ -1410,6 +1513,67 @@ defmodule BezgelorWorld.Zone.Instance do
 
   defp now, do: System.monotonic_time(:millisecond)
 
+  # Run a PlayerQuests function for a player and send what it produced. Its
+  # level (which experience can raise) is kept on the entity too.
+  defp update_quests(state, guid, fun) do
+    with %{} = info <- Map.get(state.player_info, guid),
+         %Entity{} = entity <- Map.get(state.entities, guid) do
+      {info, outbound} =
+        case Function.info(fun, :arity) do
+          {:arity, 1} -> fun.(info)
+          {:arity, 2} -> fun.(info, entity)
+        end
+
+      level = Map.get(info.character, :level) || entity.level
+
+      state = %{
+        state
+        | player_info: Map.put(state.player_info, guid, info),
+          entities: Map.put(state.entities, guid, %{entity | level: level})
+      }
+
+      Enum.each(outbound, fn
+        {:player, opcode, data} -> Connection.send_packet(info.connection, opcode, data)
+        {:all, opcode, data} -> send_to_players(state, opcode, data, nil)
+      end)
+
+      state
+    else
+      _ -> state
+    end
+  end
+
+  # Visibility range for quest givers/receivers and interactions (CreatureView).
+  @quest_view_range 200.0
+
+  # What quest checks need about a player: the creatures it can see (NexusForever
+  # GetVisibleCreature) and the player as a spell unit (Prerequisite.tbl).
+  defp quest_ctx(state, entity, info) do
+    visible =
+      state.zone_creatures
+      |> Creatures.in_range(entity.position, @quest_view_range, true, now())
+      |> Enum.map(&creature_id_of/1)
+      |> Enum.reject(&is_nil/1)
+
+    %{visible_creatures: visible, unit: player_unit(entity, info)}
+  end
+
+  # The Creature2 id of a creature unit the player can see, or nil.
+  defp visible_creature_id(state, entity, unit_id) do
+    case Creatures.get(state.zone_creatures, unit_id, now()) do
+      %{entity: %{position: position}} = creature ->
+        if distance(position, entity.position) <= @quest_view_range,
+          do: creature_id_of(creature)
+
+      nil ->
+        nil
+    end
+  end
+
+  defp creature_id_of(%{entity: %{creature_id: id}}) when is_integer(id) and id > 0, do: id
+  defp creature_id_of(_), do: nil
+
   defp distance({x1, y1, z1}, {x2, y2, z2}),
     do: :math.sqrt((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2) + (z1 - z2) * (z1 - z2))
+
 end

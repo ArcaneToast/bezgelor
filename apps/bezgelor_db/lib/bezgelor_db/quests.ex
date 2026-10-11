@@ -188,6 +188,72 @@ defmodule BezgelorDb.Quests do
     end
   end
 
+  # Quest log persistence (NexusForever character_quest / character_quest_objective)
+  #
+  # Rows of the `quests` table hold Accepted (:accepted), Achieved (:complete)
+  # and Botched (:failed) quests; `progress` is
+  # `%{"objectives" => [%{"index" => i, "current" => progress}], "state_flags" => flags}`.
+  # Completed quests live in `quest_history`.
+
+  @doc """
+  Upsert a quest's state, objective progress and QuestStateFlags.
+  `state` is :accepted, :complete or :failed.
+  """
+  @spec save_quest_state(integer(), integer(), atom(), [non_neg_integer()], non_neg_integer()) ::
+          {:ok, Quest.t()} | {:error, term()}
+  def save_quest_state(character_id, quest_id, state, objectives, flags) do
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
+
+    progress = %{
+      "objectives" =>
+        objectives
+        |> Enum.with_index()
+        |> Enum.map(fn {current, index} -> %{"index" => index, "current" => current} end),
+      "state_flags" => flags
+    }
+
+    case get_quest(character_id, quest_id) do
+      nil ->
+        %Quest{}
+        |> Quest.changeset(%{
+          character_id: character_id,
+          quest_id: quest_id,
+          state: state,
+          progress: progress,
+          accepted_at: now
+        })
+        |> Repo.insert()
+
+      quest ->
+        quest
+        |> Ecto.Changeset.change(state: state, progress: progress)
+        |> Repo.update()
+    end
+  end
+
+  @doc "Delete an active quest row (abandon). Missing rows are fine."
+  @spec delete_quest(integer(), integer()) :: :ok
+  def delete_quest(character_id, quest_id) do
+    Quest
+    |> where([q], q.character_id == ^character_id and q.quest_id == ^quest_id)
+    |> Repo.delete_all()
+
+    :ok
+  end
+
+  @doc """
+  Record a completed quest: add (or count up) its history entry and delete the
+  active row, in one transaction.
+  """
+  @spec complete_quest(integer(), integer()) :: {:ok, QuestHistory.t()} | {:error, term()}
+  def complete_quest(character_id, quest_id) do
+    Repo.transaction(fn ->
+      {:ok, history} = add_to_history(character_id, quest_id)
+      :ok = delete_quest(character_id, quest_id)
+      history
+    end)
+  end
+
   # Quest History
 
   @doc "Get quest history for a character."

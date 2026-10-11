@@ -22,8 +22,10 @@ defmodule BezgelorDb.QuestsTest do
       Characters.create_character(account.id, %{
         name: "QuestTester#{System.unique_integer([:positive])}",
         sex: 0,
-        race: 0,
-        class: 0,
+        # A valid race/faction pair (Human, Dominion) and class (Warrior).
+        race: 1,
+        class: 1,
+        realm_id: 1,
         faction_id: 166,
         world_id: 1,
         world_zone_id: 1
@@ -235,4 +237,44 @@ defmodule BezgelorDb.QuestsTest do
       assert obj2["target"] == 5
     end
   end
+
+  describe "quest log persistence (world QuestLog / Quest.DbStore)" do
+    test "save_quest_state upserts state, progress and flags", %{character: character} do
+      {:ok, quest} = Quests.save_quest_state(character.id, 3480, :accepted, [0, 0], 2)
+      assert quest.state == :accepted
+
+      assert quest.progress == %{
+               "objectives" => [%{"index" => 0, "current" => 0}, %{"index" => 1, "current" => 0}],
+               "state_flags" => 2
+             }
+
+      {:ok, quest} = Quests.save_quest_state(character.id, 3480, :complete, [3, 1000], 2)
+      assert quest.state == :complete
+      assert [%{"current" => 3}, %{"current" => 1000}] = quest.progress["objectives"]
+      assert [%{quest_id: 3480, state: :complete}] = Quests.get_active_quests(character.id)
+    end
+
+    test "delete_quest removes the row", %{character: character} do
+      {:ok, _} = Quests.save_quest_state(character.id, 3480, :accepted, [0, 0], 2)
+      assert :ok = Quests.delete_quest(character.id, 3480)
+      assert :ok = Quests.delete_quest(character.id, 3480)
+      assert Quests.get_active_quests(character.id) == []
+    end
+
+    test "complete_quest moves the quest to history", %{character: character} do
+      {:ok, _} = Quests.save_quest_state(character.id, 3480, :complete, [3, 1000], 2)
+      {:ok, history} = Quests.complete_quest(character.id, 3480)
+      assert history.quest_id == 3480
+      assert Quests.get_active_quests(character.id) == []
+      assert Quests.has_completed?(character.id, 3480)
+    end
+
+    test "Characters.set_experience stores total XP and level", %{character: character} do
+      assert :ok = Characters.set_experience(character.id, 752, 2)
+      updated = Characters.get_character(character.id)
+      assert updated.total_xp == 752 and updated.level == 2
+      assert {:error, :not_found} = Characters.set_experience(-1, 0, 1)
+    end
+  end
+
 end

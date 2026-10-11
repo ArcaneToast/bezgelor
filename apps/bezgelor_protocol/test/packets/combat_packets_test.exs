@@ -10,7 +10,6 @@ defmodule BezgelorProtocol.Packets.CombatPacketsTest do
     ServerEntityDeath,
     ClientRespawn,
     ServerRespawn,
-    ServerXPGain,
     ServerLevelUp,
     ServerLootDrop
   }
@@ -165,54 +164,6 @@ defmodule BezgelorProtocol.Packets.CombatPacketsTest do
 
     test "has correct opcode" do
       assert ServerRespawn.opcode() == :server_respawn
-    end
-  end
-
-  describe "ServerXPGain" do
-    test "writes all fields" do
-      packet = %ServerXPGain{
-        xp_amount: 100,
-        source_type: :kill,
-        source_guid: 12345,
-        current_xp: 500,
-        xp_to_level: 1000
-      }
-
-      writer = PacketWriter.new()
-      {:ok, writer} = ServerXPGain.write(packet, writer)
-      data = PacketWriter.to_binary(writer)
-
-      <<amount::32-little, source::32-little, source_guid::64-little, current::32-little,
-        to_level::32-little>> = data
-
-      assert amount == 100
-      assert source == 0
-      assert source_guid == 12345
-      assert current == 500
-      assert to_level == 1000
-    end
-
-    test "encodes source types correctly" do
-      for {type, expected} <- [kill: 0, quest: 1, exploration: 2] do
-        packet = %ServerXPGain{
-          xp_amount: 0,
-          source_type: type,
-          source_guid: 0,
-          current_xp: 0,
-          xp_to_level: 0
-        }
-
-        writer = PacketWriter.new()
-        {:ok, writer} = ServerXPGain.write(packet, writer)
-        data = PacketWriter.to_binary(writer)
-
-        <<_amount::32-little, source::32-little, _rest::binary>> = data
-        assert source == expected
-      end
-    end
-
-    test "has correct opcode" do
-      assert ServerXPGain.opcode() == :server_xp_gain
     end
   end
 

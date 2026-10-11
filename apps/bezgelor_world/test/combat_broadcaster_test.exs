@@ -37,7 +37,7 @@ defmodule BezgelorWorld.CombatBroadcasterTest do
 
       CombatBroadcaster.send_xp_gain(player_guid, 100, :kill, creature_guid)
 
-      assert_receive {:send_packet, :server_xp_gain, packet_data}, 1000
+      assert_receive {:send_packet, :server_experience_gained, packet_data}, 1000
       assert is_binary(packet_data)
     end
   end
@@ -73,7 +73,7 @@ defmodule BezgelorWorld.CombatBroadcasterTest do
 
       CombatBroadcaster.send_kill_rewards(player_guid, creature_guid, rewards)
 
-      assert_receive {:send_packet, :server_xp_gain, _packet_data}, 1000
+      assert_receive {:send_packet, :server_experience_gained, _packet_data}, 1000
     end
 
     test "does not send XP packet when XP is 0", %{player_guid: player_guid} do
@@ -82,7 +82,7 @@ defmodule BezgelorWorld.CombatBroadcasterTest do
 
       CombatBroadcaster.send_kill_rewards(player_guid, creature_guid, rewards)
 
-      refute_receive {:send_packet, :server_xp_gain, _packet_data}, 100
+      refute_receive {:send_packet, :server_experience_gained, _packet_data}, 100
     end
   end
 end

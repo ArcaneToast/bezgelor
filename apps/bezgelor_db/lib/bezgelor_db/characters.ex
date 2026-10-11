@@ -287,6 +287,20 @@ defmodule BezgelorDb.Characters do
   end
 
   @doc """
+  Set a character's total experience and level (NexusForever XpManager.Save;
+  the level is derived from XpPerLevel by the world server).
+  """
+  @spec set_experience(integer(), non_neg_integer(), pos_integer()) :: :ok | {:error, :not_found}
+  def set_experience(character_id, total_xp, level) do
+    case Character
+         |> where([c], c.id == ^character_id)
+         |> Repo.update_all(set: [total_xp: total_xp, level: level]) do
+      {1, _} -> :ok
+      _ -> {:error, :not_found}
+    end
+  end
+
+  @doc """
   Get XP required for a given level.
 
   WildStar XP curve: level * 1000 base, with exponential growth.

@@ -20,8 +20,8 @@ defmodule BezgelorWorld.CombatBroadcaster do
     ServerLootDrop,
     ServerRespawn,
     ServerSpellEffect,
-    ServerTelegraph,
-    ServerXPGain
+    ServerExperienceGained,
+    ServerTelegraph
   }
 
   alias BezgelorProtocol.PacketWriter
@@ -45,26 +45,29 @@ defmodule BezgelorWorld.CombatBroadcaster do
   end
 
   @doc """
-  Send XP gain notification to a player.
+  Send an XP gain notification (NexusForever ServerExperienceGained) to a player.
+  `source_type` :kill is ExpReason KillCreature; anything else is Cheat.
+
+  TODO(M5): kill experience should go through `BezgelorWorld.Quest.Experience`
+  (rest bonus, level ups) in the player's zone instance.
   """
   @spec send_xp_gain(non_neg_integer(), non_neg_integer(), atom(), non_neg_integer()) :: :ok
   def send_xp_gain(player_guid, xp_amount, source_type, source_guid) do
-    # Get actual player XP state from character
-    {current_xp, xp_to_level} = get_player_xp_state(player_guid)
-
-    packet = %ServerXPGain{
-      xp_amount: xp_amount,
-      source_type: source_type,
-      source_guid: source_guid,
-      current_xp: current_xp + xp_amount,
-      xp_to_level: xp_to_level
+    packet = %ServerExperienceGained{
+      total_xp_gained: xp_amount,
+      reason:
+        if(source_type == :kill,
+          do: ServerExperienceGained.reason_kill_creature(),
+          else: ServerExperienceGained.reason_cheat()
+        ),
+      unit_target: source_guid
     }
 
     writer = PacketWriter.new()
-    {:ok, writer} = ServerXPGain.write(packet, writer)
+    {:ok, writer} = ServerExperienceGained.write(packet, writer)
     packet_data = PacketWriter.to_binary(writer)
 
-    send_to_player(player_guid, :server_xp_gain, packet_data)
+    send_to_player(player_guid, :server_experience_gained, packet_data)
   end
 
   @doc """
@@ -524,32 +527,6 @@ defmodule BezgelorWorld.CombatBroadcaster do
                   Logger.error("Failed to persist XP: #{inspect(reason)}")
               end
           end
-        end
-    end
-  end
-
-  defp get_player_xp_state(player_guid) do
-    alias BezgelorDb.Characters
-
-    case WorldManager.get_session_by_entity_guid(player_guid) do
-      nil ->
-        {0, 1000}
-
-      session ->
-        if session.character_id do
-          case Characters.get_character(session.character_id) do
-            nil ->
-              {0, 1000}
-
-            character ->
-              current = character.total_xp
-              current_level_xp = Characters.total_xp_for_level(character.level)
-              next_level_xp = Characters.total_xp_for_level(character.level + 1)
-              xp_to_level = next_level_xp - current_level_xp
-              {current - current_level_xp, xp_to_level}
-          end
-        else
-          {0, 1000}
         end
     end
   end

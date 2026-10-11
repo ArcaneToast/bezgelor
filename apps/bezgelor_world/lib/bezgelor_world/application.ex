@@ -115,6 +115,10 @@ defmodule BezgelorWorld.Application do
 
     result = Supervisor.start_link(children, opts)
 
+    # Build the quest giver/receiver and target group lookups now rather than on
+    # the first quest packet (scanning Creature2 takes ~0.5 s).
+    Task.start(&BezgelorWorld.Quest.Relations.warm/0)
+
     # Initialize zones after supervisor is running
     case result do
       {:ok, _pid} ->

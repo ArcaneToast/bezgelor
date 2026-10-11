@@ -1,0 +1,41 @@
+defmodule BezgelorProtocol.Packets.World.ClientEntityInteract do
+  @moduledoc """
+  ClientEntityInteract (0x07EA): the player interacted with a unit (right click
+  or the interact key).
+
+  Layout (NexusForever `ClientEntityInteract`, bit-packed):
+
+  ```
+  unit_id : uint32 - the unit interacted with
+  type    : 7 bits - InteractionType (0x25 TalkTo, 0x31 Vendor, ...)
+  ```
+  """
+  @behaviour BezgelorProtocol.Packet.Readable
+
+  alias BezgelorProtocol.PacketReader
+
+  @type t :: %__MODULE__{unit_id: non_neg_integer(), type: non_neg_integer()}
+
+  defstruct unit_id: 0, type: 0
+
+  # NexusForever InteractionType values used by the server.
+  @talk_to 0x25
+  @vendor 0x31
+
+  @doc "InteractionType TalkTo (quest NPCs and dialog)."
+  def talk_to, do: @talk_to
+
+  @doc "InteractionType Vendor."
+  def vendor, do: @vendor
+
+  @impl true
+  def opcode, do: :client_entity_interact
+
+  @impl true
+  def read(reader) do
+    with {:ok, unit_id, reader} <- PacketReader.read_uint32(reader),
+         {:ok, type, reader} <- PacketReader.read_bits(reader, 7) do
+      {:ok, %__MODULE__{unit_id: unit_id, type: type}, reader}
+    end
+  end
+end

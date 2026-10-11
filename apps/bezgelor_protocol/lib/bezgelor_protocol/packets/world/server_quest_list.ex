@@ -21,7 +21,8 @@ defmodule BezgelorProtocol.Packets.World.ServerQuestList do
   ```
 
   `State` is NexusForever's QuestState: 1 Accepted, 2 Achieved, 3 Completed,
-  4 Botched.
+  4 Botched, 5 Mentioned, 6 Abandoned, 7 Ignored. `Flags` is QuestStateFlags
+  (0x02 Tracked).
   """
   @behaviour BezgelorProtocol.Packet.Writable
 
@@ -29,17 +30,23 @@ defmodule BezgelorProtocol.Packets.World.ServerQuestList do
 
   @type active_quest :: %{
           required(:quest_id) => non_neg_integer(),
-          required(:state) => atom(),
-          optional(:objectives) => [%{current: non_neg_integer()}]
+          required(:state) => atom() | non_neg_integer(),
+          optional(:flags) => non_neg_integer(),
+          optional(:timer) => non_neg_integer(),
+          optional(:objectives) => [non_neg_integer() | %{current: non_neg_integer()}]
         }
 
+  @type completed_quest ::
+          non_neg_integer() | %{quest_id: non_neg_integer(), completed_today: boolean()}
+
   @type t :: %__MODULE__{
-          completed: [non_neg_integer()],
+          completed: [completed_quest()],
+          inactive: [%{quest_id: non_neg_integer(), state: non_neg_integer()}],
           active: [active_quest()],
           daily_random_seed: non_neg_integer()
         }
 
-  defstruct completed: [], active: [], daily_random_seed: 0
+  defstruct completed: [], inactive: [], active: [], daily_random_seed: 0
 
   @impl true
   def opcode, do: :server_quest_list
@@ -49,19 +56,30 @@ defmodule BezgelorProtocol.Packets.World.ServerQuestList do
     writer =
       writer
       |> PacketWriter.write_uint32(length(packet.completed))
+      |> then(fn w -> Enum.reduce(packet.completed, w, &write_completed/2) end)
+      |> PacketWriter.write_uint32(length(packet.inactive))
       |> then(fn w ->
-        Enum.reduce(packet.completed, w, fn quest_id, w ->
-          w |> PacketWriter.write_bits(quest_id, 15) |> PacketWriter.write_bits(0, 1)
+        Enum.reduce(packet.inactive, w, fn quest, w ->
+          w
+          |> PacketWriter.write_bits(quest.quest_id, 15)
+          |> PacketWriter.write_bits(quest_state(quest.state), 4)
         end)
       end)
-      # Inactive quests (mentioned/abandoned) aren't tracked server-side yet.
-      |> PacketWriter.write_uint32(0)
       |> PacketWriter.write_uint32(length(packet.active))
       |> then(fn w -> Enum.reduce(packet.active, w, &write_active/2) end)
       |> PacketWriter.write_uint64(packet.daily_random_seed)
 
     {:ok, writer}
   end
+
+  defp write_completed(%{quest_id: quest_id} = quest, writer) do
+    writer
+    |> PacketWriter.write_bits(quest_id, 15)
+    |> PacketWriter.write_bits(if(Map.get(quest, :completed_today, false), do: 1, else: 0), 1)
+  end
+
+  defp write_completed(quest_id, writer) when is_integer(quest_id),
+    do: write_completed(%{quest_id: quest_id}, writer)
 
   defp write_active(quest, writer) do
     objectives = Map.get(quest, :objectives, [])
@@ -70,23 +88,29 @@ defmodule BezgelorProtocol.Packets.World.ServerQuestList do
       writer
       |> PacketWriter.write_bits(quest.quest_id, 15)
       |> PacketWriter.write_bits(quest_state(quest.state), 4)
-      # QuestObjectiveId and Flags aren't tracked yet.
+      # QuestObjectiveId: NexusForever leaves it 0.
       |> PacketWriter.write_uint32(0)
-      |> PacketWriter.write_uint32(0)
+      |> PacketWriter.write_uint32(Map.get(quest, :flags, 0))
       |> PacketWriter.write_uint32(length(objectives))
 
     writer =
       Enum.reduce(objectives, writer, fn obj, w ->
-        PacketWriter.write_uint32(w, Map.get(obj, :current, 0))
+        PacketWriter.write_uint32(w, progress(obj))
       end)
 
-    writer = PacketWriter.write_uint32(writer, 0)
+    writer = PacketWriter.write_uint32(writer, Map.get(quest, :timer, 0))
+    # Objective timers: NexusForever always sends 0.
     Enum.reduce(objectives, writer, fn _obj, w -> PacketWriter.write_uint32(w, 0) end)
   end
 
-  # Session quest state -> NexusForever QuestState
+  defp progress(value) when is_integer(value), do: value
+  defp progress(obj), do: Map.get(obj, :current, 0)
+
+  # NexusForever QuestState; legacy atoms are still accepted.
+  defp quest_state(state) when is_integer(state), do: state
   defp quest_state(:accepted), do: 1
   defp quest_state(:complete), do: 2
+  defp quest_state(:achieved), do: 2
   defp quest_state(:failed), do: 4
   defp quest_state(_), do: 1
 end

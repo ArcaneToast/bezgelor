@@ -1,0 +1,192 @@
+defmodule BezgelorWorld.Quest.Info do
+  @moduledoc """
+  Static quest data, ported from NexusForever `QuestInfo` and
+  `QuestObjectiveInfo`: a Quest2 entry with its objectives (QuestObjective),
+  prerequisite quests and rewards (Quest2Reward), plus the reward formulas.
+
+  Quest2 column names are the client table's (`preq_level`, `objective01`, ...);
+  NexusForever's names are in the comments.
+  """
+
+  import Bitwise
+
+  alias BezgelorData.Store
+
+  @type objective :: %{
+          id: non_neg_integer(),
+          type: non_neg_integer(),
+          data: non_neg_integer(),
+          count: non_neg_integer(),
+          flags: non_neg_integer()
+        }
+
+  @type t :: %__MODULE__{
+          id: non_neg_integer(),
+          entry: map(),
+          objectives: [objective()],
+          prerequisite_quests: [non_neg_integer()],
+          rewards: %{non_neg_integer() => map()}
+        }
+
+  defstruct [:id, :entry, objectives: [], prerequisite_quests: [], rewards: %{}]
+
+  # Quest2 columns for NexusForever's arrays.
+  @objective_keys [
+    :objective0,
+    :objective01,
+    :objective02,
+    :objective03,
+    :objective04,
+    :objective05
+  ]
+  @prerequisite_keys [:preq_quest0, :preq_quest01, :preq_quest02]
+  @pushed_item_keys [
+    {:pushed_itemId0, :pushed_itemCount0},
+    {:pushed_itemId01, :pushed_itemCount01},
+    {:pushed_itemId02, :pushed_itemCount02},
+    {:pushed_itemId03, :pushed_itemCount03},
+    {:pushed_itemId04, :pushed_itemCount04},
+    {:pushed_itemId05, :pushed_itemCount05}
+  ]
+
+  # QuestFlags / Quest2 flags tested by NexusForever QuestInfo.
+  @flag_auto_complete 0x0001
+  @flag_communicator_received 0x0008
+  @flag_cannot_abandon 0x4000
+  @flag_cannot_abandon_when_achieved 0x8000
+  @flag_contract 0x80000
+
+  # QuestObjectiveFlags
+  @objective_sequential 0x0002
+  @objective_hidden 0x0008
+  @objective_optional 0x0020
+  @objective_unknown_0200 0x0200
+
+  # QuestObjectiveType values whose progress is "dynamic" (per mille).
+  @dynamic_types [2, 8, 15, 16, 46]
+
+  @doc "Quest info for a Quest2 id."
+  @spec get(non_neg_integer()) :: {:ok, t()} | :error
+  def get(quest_id) do
+    with {:ok, entry} <- Store.get_quest(quest_id) do
+      objectives =
+        for key <- @objective_keys,
+            id = Map.get(entry, key, 0),
+            id != 0,
+            {:ok, o} <- [Store.get_quest_objective(id)] do
+          %{
+            id: o.id,
+            type: Map.get(o, :type, 0),
+            data: Map.get(o, :data, 0),
+            count: Map.get(o, :count, 0),
+            flags: Map.get(o, :flags, 0)
+          }
+        end
+
+      rewards =
+        quest_id
+        |> Store.get_quest_rewards()
+        |> Map.new(fn r -> {r.id, r} end)
+
+      {:ok,
+       %__MODULE__{
+         id: quest_id,
+         entry: entry,
+         objectives: objectives,
+         prerequisite_quests:
+           for(k <- @prerequisite_keys, q = Map.get(entry, k, 0), q != 0, do: q),
+         rewards: rewards
+       }}
+    end
+  end
+
+  @doc "A Quest2 column (0 when absent)."
+  def field(%__MODULE__{entry: entry}, key), do: Map.get(entry, key, 0)
+
+  def auto_complete?(info), do: flag?(info, @flag_auto_complete)
+  @doc "The quest can be accepted and completed via the communicator."
+  def communicator_received?(info), do: flag?(info, @flag_communicator_received)
+  def cannot_abandon?(info), do: flag?(info, @flag_cannot_abandon)
+  def cannot_abandon_when_achieved?(info), do: flag?(info, @flag_cannot_abandon_when_achieved)
+  def contract?(info), do: flag?(info, @flag_contract)
+
+  defp flag?(info, flag), do: (field(info, :flags) &&& flag) != 0
+
+  @doc "QuestRepeatPeriod: 0 none, 1 daily, 2 weekly, 3 monthly, 4 yearly."
+  def repeat_period(info), do: field(info, :questRepeatPeriodEnum)
+
+  @doc "Items pushed into the inventory on accept: `[{item_id, count}]`."
+  def pushed_items(info) do
+    for {id_key, count_key} <- @pushed_item_keys,
+        id = field(info, id_key),
+        id != 0,
+        do: {id, field(info, count_key)}
+  end
+
+  @doc """
+  Experience rewarded on completion (NexusForever `GetRewardExperience`):
+  RewardXpOverride, else Quest2Difficulty.XpMultiplier x
+  XpPerLevel[ConLevel].BaseQuestXpPerLevel.
+  """
+  @spec reward_experience(t()) :: non_neg_integer()
+  def reward_experience(info) do
+    case field(info, :reward_xpOverride) do
+      0 ->
+        with {:ok, difficulty} <- Store.get_quest2_difficulty(field(info, :quest2DifficultyId)),
+             {:ok, xp} <- Store.get_xp_per_level(field(info, :conLevel)) do
+          trunc(f32(f32(difficulty.xpMultiplier) * xp.baseQuestXpPerLevel))
+        else
+          _ -> 0
+        end
+
+      override ->
+        override
+    end
+  end
+
+  @doc """
+  Money (credits) rewarded on completion (NexusForever `GetRewardMoney`):
+  RewardCashOverride, else ConLevel ^ GameFormula[530].Datafloat0 x
+  Quest2Difficulty.CashRewardMultiplier (single precision, as MathF).
+  """
+  @spec reward_money(t()) :: non_neg_integer()
+  def reward_money(info) do
+    case field(info, :reward_cashOverride) do
+      0 ->
+        with {:ok, difficulty} <- Store.get_quest2_difficulty(field(info, :quest2DifficultyId)),
+             {:ok, formula} <- Store.get_game_formula(530) do
+          base = f32(:math.pow(field(info, :conLevel), f32(formula.datafloat0)))
+          trunc(f32(base * f32(difficulty.cashRewardMultiplier)))
+        else
+          _ -> 0
+        end
+
+      override ->
+        override
+    end
+  end
+
+  # Objectives (QuestObjectiveInfo / QuestObjective)
+
+  def sequential?(objective), do: (objective.flags &&& @objective_sequential) != 0
+  def hidden?(objective), do: (objective.flags &&& @objective_hidden) != 0
+  def optional?(objective), do: (objective.flags &&& @objective_optional) != 0
+
+  @doc """
+  Dynamic objectives count progress in per mille rather than units: kill
+  objectives with a count above 1 (NexusForever `QuestObjective.IsDynamic`).
+  """
+  def dynamic?(objective) do
+    objective.type in @dynamic_types and objective.count > 1 and
+      (objective.flags &&& @objective_unknown_0200) == 0
+  end
+
+  @doc "The progress at which the objective is complete."
+  def max_progress(objective), do: if(dynamic?(objective), do: 1000, else: objective.count)
+
+  # Round a float to single precision (C# float arithmetic).
+  defp f32(value) do
+    <<f::float-32>> = <<value::float-32>>
+    f
+  end
+end

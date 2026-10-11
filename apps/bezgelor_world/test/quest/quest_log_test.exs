@@ -1,0 +1,268 @@
+defmodule BezgelorWorld.Quest.QuestLogTest do
+  @moduledoc """
+  The NexusForever QuestManager port against real client data: "Reporting for
+  Duty" (3480), the first Exile quest in Northern Wilds. Commander Durek (11061)
+  gives it; Deadeye Brightland (11063) receives it. Objectives: free 3 Trapped
+  Survivors (SucceedCSI 12, creature 11070) and kill 8 yetis (KillTargetGroups 8,
+  TargetGroup 1463).
+  """
+  use ExUnit.Case, async: true
+
+  alias BezgelorProtocol.Packets.World.{ServerQuestObjectiveUpdate, ServerQuestStateChange}
+  alias BezgelorWorld.Quest.{Experience, Info, QuestLog, Relations}
+
+  @quest 3480
+  @durek 11061
+  @brightland 11063
+  @exile 167
+  @dominion 166
+
+  defp ctx(overrides \\ %{}) do
+    Map.merge(
+      %{
+        visible_creatures: MapSet.new([@durek]),
+        level: 1,
+        race: 1,
+        class: 1,
+        faction: @exile,
+        meets_prerequisite: fn _ -> true end,
+        item: nil,
+        now: ~U[2026-10-10 12:00:00Z]
+      },
+      overrides
+    )
+  end
+
+  defp accepted do
+    {:ok, log, _} = QuestLog.accept(QuestLog.new(), @quest, ctx())
+    log
+  end
+
+  defp sent(events), do: for({:send, packet} <- events, do: packet)
+
+  test "quest data: givers, receivers, target groups and rewards" do
+    assert @durek in Relations.givers(@quest)
+    assert @brightland in Relations.receivers(@quest)
+    # Yeti Snowstalker (11945) is in the yeti target group.
+    assert 1463 in Relations.target_groups(11945)
+
+    {:ok, info} = Info.get(@quest)
+
+    assert [%{type: 12, data: 11070, count: 3}, %{type: 8, data: 1463, count: 8}] =
+             info.objectives
+
+    # Quest2Difficulty 3 (x1.0) * XpPerLevel[3].BaseQuestXpPerLevel 152
+    assert Info.reward_experience(info) == 152
+    # 3 ^ GameFormula[530] 1.93 * CashRewardMultiplier 10
+    assert Info.reward_money(info) == 83
+  end
+
+  describe "accept (QuestAdd)" do
+    test "needs a visible quest giver" do
+      assert {:error, :no_quest_giver} =
+               QuestLog.accept(QuestLog.new(), @quest, ctx(%{visible_creatures: MapSet.new()}))
+    end
+
+    test "checks the faction prerequisite" do
+      assert {:error, :prerequisites} =
+               QuestLog.accept(QuestLog.new(), @quest, ctx(%{faction: @dominion}))
+    end
+
+    test "tracks the quest, sets it Accepted and saves it" do
+      {:ok, log, events} = QuestLog.accept(QuestLog.new(), @quest, ctx())
+
+      assert [%ServerQuestStateChange{quest_id: @quest, state: 1, quest_objective_id: 0}] =
+               sent(events)
+
+      assert [{:save, %{id: @quest, state: 1, flags: 0x02, objectives: [0, 0]}}] =
+               for({:save, _} = e <- events, do: e)
+
+      assert QuestLog.quest_state(log, @quest) == 1
+    end
+
+    test "refuses a quest already in progress or completed" do
+      log = accepted()
+      assert {:error, :already_in_progress} = QuestLog.accept(log, @quest, ctx())
+
+      completed = put_in(log.quests[@quest].state, 3)
+      assert {:error, :already_completed} = QuestLog.accept(completed, @quest, ctx())
+    end
+  end
+
+  describe "objectives" do
+    test "yeti kills progress the dynamic objective in per mille" do
+      {:ok, log, events} = QuestLog.objective_update(accepted(), 8, 1463, 1)
+
+      assert [%ServerQuestObjectiveUpdate{quest_id: @quest, objective_index: 1, completed: 125}] =
+               sent(events)
+
+      log =
+        Enum.reduce(2..8, log, fn n, log ->
+          {:ok, log, events} = QuestLog.objective_update(log, 8, 1463, 1)
+          assert [%ServerQuestObjectiveUpdate{completed: completed}] = sent(events)
+          assert completed == n * 125
+          log
+        end)
+
+      # Complete, but the survivors aren't freed yet.
+      assert log.quests[@quest].objectives == [0, 1000]
+      assert QuestLog.quest_state(log, @quest) == 1
+      {:ok, ^log, []} = QuestLog.objective_update(log, 8, 1463, 1)
+    end
+
+    test "unrelated objectives and quests don't progress" do
+      log = accepted()
+      assert {:ok, ^log, []} = QuestLog.objective_update(log, 2, 11945, 1)
+      assert {:ok, ^log, []} = QuestLog.objective_update(log, 8, 9999, 1)
+    end
+
+    test "all objectives done: Achieved" do
+      {:ok, log, _} = QuestLog.objective_update(accepted(), 8, 1463, 8)
+      {:ok, log, _} = QuestLog.objective_update(log, 12, 11070, 2)
+      {:ok, _log, events} = QuestLog.objective_update(log, 12, 11070, 1)
+
+      assert [
+               %ServerQuestObjectiveUpdate{objective_index: 0, completed: 3},
+               %ServerQuestStateChange{quest_id: @quest, state: 2}
+             ] = sent(events)
+
+      assert {:save, %{state: 2}} = List.last(events)
+    end
+
+    # Deviation from NexusForever (which reaches 999 and never completes).
+    test "a 3-kill dynamic objective completes on the third kill" do
+      # 4969 "A Hidden Threat": kill 3 of TargetGroup 1895 (Stonefists).
+      log = QuestLog.new([%{id: 4969, state: 1, flags: 2, objectives: [0]}])
+
+      progress =
+        for _ <- 1..3, reduce: {log, []} do
+          {log, acc} ->
+            {:ok, log, events} = QuestLog.objective_update(log, 8, 1895, 1)
+            [%ServerQuestObjectiveUpdate{completed: c} | _] = sent(events)
+            {log, acc ++ [c]}
+        end
+
+      assert {log, [333, 666, 1000]} = progress
+      assert QuestLog.quest_state(log, 4969) == 2
+    end
+  end
+
+  describe "complete (QuestComplete)" do
+    defp achieved do
+      {:ok, log, _} = QuestLog.objective_update(accepted(), 8, 1463, 8)
+      {:ok, log, _} = QuestLog.objective_update(log, 12, 11070, 3)
+      log
+    end
+
+    test "needs Achieved and a visible receiver" do
+      receiver = ctx(%{visible_creatures: MapSet.new([@brightland])})
+      assert {:error, :not_achieved} = QuestLog.complete(accepted(), @quest, 0, false, receiver)
+      assert {:error, :no_quest_receiver} = QuestLog.complete(achieved(), @quest, 0, false, ctx())
+      # 3480 can't be completed from the communicator (no flag 0x08).
+      assert {:error, :no_communicator} = QuestLog.complete(achieved(), @quest, 0, true, ctx())
+    end
+
+    test "rewards experience and credits, then Completed" do
+      receiver = ctx(%{visible_creatures: MapSet.new([@brightland])})
+      {:ok, log, events} = QuestLog.complete(achieved(), @quest, 0, false, receiver)
+
+      assert [
+               {:xp, 152, 3},
+               {:currency, 1, 83},
+               {:send, %ServerQuestStateChange{quest_id: @quest, state: 3}},
+               {:complete, %{id: @quest, state: 3, reset: nil}}
+             ] = events
+
+      assert QuestLog.quest_state(log, @quest) == 3
+      assert {:error, :already_completed} = QuestLog.accept(log, @quest, ctx())
+    end
+
+    test "an auto-complete quest is completed straight from the giver" do
+      # 8961 "Wreckage Refuge": auto-complete (flag 0x01), no objectives, given
+      # and received by Nooks Barkbiter (50974).
+      nooks = ctx(%{visible_creatures: MapSet.new([50974])})
+      {:ok, log, events} = QuestLog.complete(QuestLog.new(), 8961, 0, false, nooks)
+
+      assert [1, 2, 3] = for(%ServerQuestStateChange{state: s} <- sent(events), do: s)
+      # Quest2Difficulty 2 (x0.5) * 152; 3 ^ 1.93 * 2.5
+      assert {:xp, 76, 3} in events
+      assert {:currency, 1, 20} in events
+      assert QuestLog.quest_state(log, 8961) == 3
+    end
+
+    test "rejects an unknown reward choice" do
+      receiver = ctx(%{visible_creatures: MapSet.new([@brightland])})
+      assert {:error, :invalid_reward} = QuestLog.complete(achieved(), @quest, 1, false, receiver)
+    end
+  end
+
+  test "abandon: Abandoned, deleted, and can be accepted again" do
+    {:ok, log, events} = QuestLog.abandon(accepted(), @quest)
+    assert [%ServerQuestStateChange{quest_id: @quest, state: 6}] = sent(events)
+    assert {:delete, @quest} in events
+    assert QuestLog.quest_state(log, @quest) == nil
+    assert {:error, :not_found} = QuestLog.abandon(log, @quest)
+    assert {:ok, _, _} = QuestLog.accept(log, @quest, ctx())
+  end
+
+  test "track toggles QuestStateFlags Tracked" do
+    {:ok, log, [{:save, %{flags: 0}}]} = QuestLog.track(accepted(), @quest, false)
+    {:ok, _log, [{:save, %{flags: 2}}]} = QuestLog.track(log, @quest, true)
+  end
+
+  test "prerequisite quests" do
+    # 3667 "The Tower" needs both 3479 and 3480 completed (Deadeye Brightland gives it).
+    ctx = ctx(%{visible_creatures: MapSet.new([@brightland])})
+    assert {:error, :prerequisites} = QuestLog.accept(QuestLog.new(), 3667, ctx)
+
+    log = QuestLog.new([%{id: 3479, state: 3}, %{id: 3480, state: 3}])
+    assert {:ok, _, _} = QuestLog.accept(log, 3667, ctx)
+  end
+
+  test "ServerQuestInit lists completed, inactive and active quests" do
+    log =
+      QuestLog.new([
+        %{id: 3479, state: 3, reset: nil},
+        %{id: 3480, state: 1, flags: 2, objectives: [1, 375]},
+        %{id: 3670, state: 4}
+      ])
+
+    packet = QuestLog.init_packet(log)
+    assert packet.completed == [%{quest_id: 3479, completed_today: false}]
+    assert packet.inactive == [%{quest_id: 3670, state: 4}]
+
+    assert packet.active == [
+             %{quest_id: 3480, state: 1, flags: 2, objectives: [1, 375], timer: 0}
+           ]
+  end
+
+  test "daily and weekly resets at 10:00 UTC" do
+    assert QuestLog.next_reset(1, ~U[2026-10-10 09:00:00Z]) == ~U[2026-10-10 10:00:00Z]
+    assert QuestLog.next_reset(1, ~U[2026-10-10 12:00:00Z]) == ~U[2026-10-11 10:00:00Z]
+    # 2026-10-10 is a Saturday; the next Tuesday is the 13th.
+    assert QuestLog.next_reset(2, ~U[2026-10-10 12:00:00Z]) == ~U[2026-10-13 10:00:00Z]
+    assert QuestLog.next_reset(0, ~U[2026-10-10 12:00:00Z]) == nil
+  end
+
+  describe "Experience.grant (XpManager.GrantXp)" do
+    test "quest experience without bonuses" do
+      assert %{packet: packet, level: 1, total_xp: 152, levels_gained: []} =
+               Experience.grant(1, 0, 152, 3)
+
+      assert packet.total_xp_gained == 152 and packet.rest_xp_amount == 0 and packet.reason == 3
+    end
+
+    test "levels up at XpPerLevel.MinXpForLevel, possibly several times" do
+      # Level 2 at 655, level 3 at 1710.
+      assert %{level: 2, levels_gained: [2]} = Experience.grant(1, 600, 100, 3)
+      assert %{level: 3, levels_gained: [2, 3], total_xp: 2000} = Experience.grant(1, 0, 2000, 3)
+    end
+
+    test "creature kills get NexusForever's 50% rest bonus; level 50 gets nothing" do
+      assert %{packet: %{total_xp_gained: 150, rest_xp_amount: 50}} =
+               Experience.grant(1, 0, 100, 2)
+
+      assert %{packet: nil} = Experience.grant(50, 0, 100, 3)
+    end
+  end
+end

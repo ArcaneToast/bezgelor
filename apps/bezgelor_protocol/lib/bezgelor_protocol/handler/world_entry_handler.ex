@@ -11,14 +11,15 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
   2. Generate unique entity GUID
   3. Create player entity
   4. Send ServerEntityCreate to spawn the player
-  5. Load quests and send ServerQuestList
+  5. Load quests and send ServerQuestInit (ServerQuestList)
   6. Mark session as in-world
   """
 
   @behaviour BezgelorProtocol.Handler
   @compile {:no_warn_undefined,
             [
-              BezgelorWorld.Quest.QuestCache,
+              BezgelorWorld.Zone.PlayerQuests,
+              BezgelorWorld.Quest.QuestLog,
               BezgelorWorld.Handler.AchievementHandler,
               BezgelorWorld.Cinematic.CinematicManager,
               BezgelorWorld.TriggerManager,
@@ -34,10 +35,12 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
     ServerPlayerEnteredWorld
   }
 
+  alias BezgelorWorld.Quest.QuestLog
+  alias BezgelorWorld.Zone.PlayerQuests
+
   alias BezgelorProtocol.PacketWriter
   alias BezgelorCore.Entity
   alias BezgelorWorld.Handler.AchievementHandler
-  alias BezgelorWorld.Quest.QuestCache
   alias BezgelorWorld.TriggerManager
   alias BezgelorWorld.Cinematic.CinematicManager
   alias BezgelorWorld.WorldManager
@@ -96,11 +99,10 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
     {:ok, writer} = ServerEntityCreate.write(entity_packet, writer)
     entity_packet_data = PacketWriter.to_binary(writer)
 
-    # Load quests for character
-    {:ok, active_quests, completed_quest_ids} = QuestCache.load_quests_for_character(character.id)
-
-    # Build quest list packet
-    quest_list_packet = build_quest_list_packet(active_quests, completed_quest_ids)
+    # The quest log (NexusForever QuestManager.SendInitialPackets). The zone
+    # instance loads the same log from the quest store when the player enters.
+    quest_log = PlayerQuests.load(character)
+    quest_list_packet = QuestLog.init_packet(quest_log)
     quest_writer = PacketWriter.new()
     {:ok, quest_writer} = ServerQuestList.write(quest_list_packet, quest_writer)
     quest_packet_data = PacketWriter.to_binary(quest_writer)
@@ -128,8 +130,6 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
     state = put_in(state.session_data[:entity_guid], guid)
     state = put_in(state.session_data[:entity], entity)
     state = put_in(state.session_data[:in_world], true)
-    state = put_in(state.session_data[:active_quests], active_quests)
-    state = put_in(state.session_data[:completed_quest_ids], completed_quest_ids)
     state = put_in(state.session_data[:achievement_handler], achievement_handler)
 
     # Load trigger volumes for the zone
@@ -149,7 +149,7 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
 
     Logger.info(
       "Player '#{character.name}' (GUID: #{guid}, Level: #{character.level}) entered world " <>
-        "zone_id=#{zone_id} world_id=#{world_id} at #{inspect(entity.position)} with #{map_size(active_quests)} quests"
+        "zone_id=#{zone_id} world_id=#{world_id} at #{inspect(entity.position)} with #{map_size(quest_log.quests)} quests"
     )
 
     # Register session with WorldManager for multiplayer visibility
@@ -163,9 +163,6 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
     # The zone instance owns the player's world state from here on. It also
     # introduces this player and the players already there to each other.
     enter_zone(world_id, instance_id, entity, character)
-
-    # Schedule periodic quest persistence timer
-    send(self(), :schedule_quest_persistence)
 
     # Build ServerPlayerEnteredWorld packet - this dismisses the loading screen
     entered_world_writer = PacketWriter.new()
@@ -227,22 +224,6 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
       data = PacketWriter.to_binary(writer)
       {opcode, data}
     end)
-  end
-
-  # Convert session quests to format expected by ServerQuestList packet
-  defp build_quest_list_packet(active_quests, completed_quest_ids) do
-    active =
-      active_quests
-      |> Map.values()
-      |> Enum.map(fn quest ->
-        %{
-          quest_id: quest.quest_id,
-          state: quest.state,
-          objectives: Enum.map(quest.objectives, &%{current: &1.current})
-        }
-      end)
-
-    %ServerQuestList{completed: Enum.to_list(completed_quest_ids || []), active: active}
   end
 
   defp enter_zone(world_id, instance_id, entity, character) do

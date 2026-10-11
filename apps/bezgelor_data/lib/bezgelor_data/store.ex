@@ -168,7 +168,11 @@ defmodule BezgelorData.Store do
     # Vendor prices (Item2 currency costs) and NexusForever world-DB vendors
     # (entity_vendor*, keyed by creature id)
     :item_vendor_prices,
-    :entity_vendors
+    :entity_vendors,
+    # Quests (NexusForever QuestInfo, XpManager, AssetManager target groups)
+    :xp_per_level,
+    :quest2_difficulties,
+    :target_groups
   ]
 
   # Secondary index tables for efficient lookups by foreign key
@@ -1803,6 +1807,18 @@ defmodule BezgelorData.Store do
     end)
   end
 
+  @doc "XpPerLevel entry (minXpForLevel, baseQuestXpPerLevel, ...) for a level."
+  @spec get_xp_per_level(non_neg_integer()) :: {:ok, map()} | :error
+  def get_xp_per_level(level), do: get(:xp_per_level, level)
+
+  @doc "Quest2Difficulty entry (xpMultiplier, cashRewardMultiplier, ...) by id."
+  @spec get_quest2_difficulty(non_neg_integer()) :: {:ok, map()} | :error
+  def get_quest2_difficulty(id), do: get(:quest2_difficulties, id)
+
+  @doc "TargetGroup entry (type, data0..data6) by id."
+  @spec get_target_group(non_neg_integer()) :: {:ok, map()} | :error
+  def get_target_group(id), do: get(:target_groups, id)
+
   @doc "GameFormula entry (dataint0..04, datafloat0..04) by id."
   @spec get_game_formula(non_neg_integer()) :: {:ok, map()} | :error
   def get_game_formula(id), do: get(:game_formulas, id)
@@ -2403,6 +2419,9 @@ defmodule BezgelorData.Store do
       fn -> load_client_table(:item_support_power, "Item2SupportPower.json", "item2supportpower") end,
       fn -> load_client_table(:item_vendor_prices, "Item2VendorPrice.json", "item2vendorprice") end,
       fn -> load_client_table(:entity_vendors, "entity_vendors.json", "entity_vendors") end,
+      fn -> load_client_table(:xp_per_level, "XpPerLevel.json", "xpperlevel") end,
+      fn -> load_client_table(:quest2_difficulties, "Quest2Difficulty.json", "quest2difficulty") end,
+      fn -> load_client_table(:target_groups, "TargetGroup.json", "targetgroup") end,
       # Character customization
       fn -> load_character_customizations() end,
       # Item display source entries
