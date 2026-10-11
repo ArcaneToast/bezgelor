@@ -43,7 +43,14 @@ defmodule BezgelorPortalWeb.Admin.MailLive do
        form: default_form(),
        templates: Templates.all(),
        preview: nil,
-       log_filters: %{"event" => "", "character" => "", "text" => "", "item_id" => "", "from" => "", "to" => ""},
+       log_filters: %{
+         "event" => "",
+         "character" => "",
+         "text" => "",
+         "item_id" => "",
+         "from" => "",
+         "to" => ""
+       },
        log_rows: [],
        log_total: 0,
        log_page: 0,
@@ -71,7 +78,8 @@ defmodule BezgelorPortalWeb.Admin.MailLive do
           socket
       end
 
-    {:noreply, if(tab == :log and can?(socket, "mail.view_log"), do: load_log(socket), else: socket)}
+    {:noreply,
+     if(tab == :log and can?(socket, "mail.view_log"), do: load_log(socket), else: socket)}
   end
 
   defp default_form do
@@ -118,7 +126,12 @@ defmodule BezgelorPortalWeb.Admin.MailLive do
 
       <%= case @active_tab do %>
         <% :compose -> %>
-          <.compose_tab form={@form} preview={@preview} permissions={@permissions} templates={@templates} />
+          <.compose_tab
+            form={@form}
+            preview={@preview}
+            permissions={@permissions}
+            templates={@templates}
+          />
         <% :templates -> %>
           <.templates_tab templates={@templates} permissions={@permissions} />
         <% :log -> %>
@@ -180,7 +193,12 @@ defmodule BezgelorPortalWeb.Admin.MailLive do
             <label class="label">
               <span class="label-text">Character names (one per line or comma separated)</span>
             </label>
-            <textarea name="recipients" rows="3" class="textarea textarea-bordered" id="compose-recipients">{@form["recipients"]}</textarea>
+            <textarea
+              name="recipients"
+              rows="3"
+              class="textarea textarea-bordered"
+              id="compose-recipients"
+            >{@form["recipients"]}</textarea>
           </div>
 
           <div :if={@preview} class="alert alert-info text-sm" id="compose-preview">{@preview}</div>
@@ -188,11 +206,23 @@ defmodule BezgelorPortalWeb.Admin.MailLive do
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="form-control">
               <label class="label"><span class="label-text">Sender name</span></label>
-              <input type="text" name="sender_name" value={@form["sender_name"]} maxlength="64" class="input input-bordered" />
+              <input
+                type="text"
+                name="sender_name"
+                value={@form["sender_name"]}
+                maxlength="64"
+                class="input input-bordered"
+              />
             </div>
             <div class="form-control">
               <label class="label"><span class="label-text">Subject</span></label>
-              <input type="text" name="subject" value={@form["subject"]} maxlength="128" class="input input-bordered" />
+              <input
+                type="text"
+                name="subject"
+                value={@form["subject"]}
+                maxlength="128"
+                class="input input-bordered"
+              />
             </div>
           </div>
 
@@ -204,7 +234,9 @@ defmodule BezgelorPortalWeb.Admin.MailLive do
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="form-control">
               <label class="label">
-                <span class="label-text">Credits (copper; 100 copper = 1 silver, 100 silver = 1 gold)</span>
+                <span class="label-text">
+                  Credits (copper; 100 copper = 1 silver, 100 silver = 1 gold)
+                </span>
               </label>
               <input
                 type="number"
@@ -215,14 +247,18 @@ defmodule BezgelorPortalWeb.Admin.MailLive do
                 class="input input-bordered"
               />
               <label class="label">
-                <span class="label-text-alt">{MailView.format_credits(to_int(@form["credits"]))}</span>
+                <span class="label-text-alt">
+                  {MailView.format_credits(to_int(@form["credits"]))}
+                </span>
               </label>
             </div>
             <div class="form-control">
               <label class="label"><span class="label-text">Expires</span></label>
               <div class="join">
                 <select name="expiry" class="select select-bordered join-item">
-                  <option value="default" selected={@form["expiry"] == "default"}>After 30 days</option>
+                  <option value="default" selected={@form["expiry"] == "default"}>
+                    After 30 days
+                  </option>
                   <option value="days" selected={@form["expiry"] == "days"}>After N days</option>
                   <option value="never" selected={@form["expiry"] == "never"}>Never</option>
                 </select>
@@ -240,7 +276,9 @@ defmodule BezgelorPortalWeb.Admin.MailLive do
 
           <div class="form-control">
             <label class="label">
-              <span class="label-text">Attachments (one per line: item id, then count; at most 10 stacks)</span>
+              <span class="label-text">
+                Attachments (one per line: item id, then count; at most 10 stacks)
+              </span>
             </label>
             <textarea
               name="items"
@@ -253,17 +291,28 @@ defmodule BezgelorPortalWeb.Admin.MailLive do
 
           <div :if={@form["mode"] == "all"} class="form-control">
             <label class="label cursor-pointer justify-start gap-3">
-              <input type="checkbox" name="confirm" value="true" checked={@form["confirm"] == "true"} class="checkbox checkbox-warning" />
+              <input
+                type="checkbox"
+                name="confirm"
+                value="true"
+                checked={@form["confirm"] == "true"}
+                class="checkbox checkbox-warning"
+              />
               <span class="label-text">I understand this mails every character on the realm</span>
             </label>
           </div>
 
           <div class="flex flex-wrap gap-2 items-end">
-            <button type="submit" class="btn btn-primary" id="send-mail" disabled={"mail.send_system" not in @permissions}>
+            <button
+              type="submit"
+              class="btn btn-primary"
+              id="send-mail"
+              disabled={"mail.send_system" not in @permissions}
+            >
               <.icon name="hero-paper-airplane" class="size-4" /> Send mail
             </button>
 
-            <div class="join ml-auto" :if={"mail.manage_templates" in @permissions}>
+            <div :if={"mail.manage_templates" in @permissions} class="join ml-auto">
               <input
                 type="text"
                 name="template_name"
@@ -271,7 +320,12 @@ defmodule BezgelorPortalWeb.Admin.MailLive do
                 placeholder="Template name"
                 class="input input-bordered join-item input-sm"
               />
-              <button type="button" class="btn btn-outline btn-sm join-item" phx-click="save_template" id="save-template">
+              <button
+                type="button"
+                class="btn btn-outline btn-sm join-item"
+                phx-click="save_template"
+                id="save-template"
+              >
                 Save as template
               </button>
             </div>
@@ -321,18 +375,30 @@ defmodule BezgelorPortalWeb.Admin.MailLive do
               <tr :for={t <- @templates}>
                 <td class="font-semibold">
                   {t.name}
-                  <span :if={String.starts_with?(t.id, "builtin:")} class="badge badge-ghost badge-sm ml-1">built-in</span>
+                  <span
+                    :if={String.starts_with?(t.id, "builtin:")}
+                    class="badge badge-ghost badge-sm ml-1"
+                  >
+                    built-in
+                  </span>
                 </td>
                 <td>{t.sender_name}</td>
                 <td>{t.subject}</td>
                 <td>{MailView.format_credits(t.credits)}</td>
                 <td class="text-sm">{MailView.attachments_label(t.attachments)}</td>
                 <td class="whitespace-nowrap">
-                  <button type="button" class="btn btn-xs btn-primary" phx-click="use_template" phx-value-id={t.id}>
+                  <button
+                    type="button"
+                    class="btn btn-xs btn-primary"
+                    phx-click="use_template"
+                    phx-value-id={t.id}
+                  >
                     Use
                   </button>
                   <button
-                    :if={String.starts_with?(t.id, "custom:") and "mail.manage_templates" in @permissions}
+                    :if={
+                      String.starts_with?(t.id, "custom:") and "mail.manage_templates" in @permissions
+                    }
                     type="button"
                     class="btn btn-xs btn-error btn-outline"
                     phx-click="delete_template"
@@ -366,7 +432,11 @@ defmodule BezgelorPortalWeb.Admin.MailLive do
       <div class="card-body">
         <h2 class="card-title">Mail log</h2>
 
-        <form id="log-filter-form" phx-submit="filter_log" class="grid grid-cols-2 md:grid-cols-6 gap-2 items-end">
+        <form
+          id="log-filter-form"
+          phx-submit="filter_log"
+          class="grid grid-cols-2 md:grid-cols-6 gap-2 items-end"
+        >
           <div class="form-control">
             <label class="label py-0"><span class="label-text text-xs">Event</span></label>
             <select name="event" class="select select-bordered select-sm">
@@ -375,26 +445,50 @@ defmodule BezgelorPortalWeb.Admin.MailLive do
             </select>
           </div>
           <div class="form-control">
-            <label class="label py-0"><span class="label-text text-xs">Character (name or id)</span></label>
-            <input type="text" name="character" value={@filters["character"]} class="input input-bordered input-sm" />
+            <label class="label py-0">
+              <span class="label-text text-xs">Character (name or id)</span>
+            </label>
+            <input
+              type="text"
+              name="character"
+              value={@filters["character"]}
+              class="input input-bordered input-sm"
+            />
           </div>
           <div class="form-control">
             <label class="label py-0"><span class="label-text text-xs">Text</span></label>
-            <input type="text" name="text" value={@filters["text"]} class="input input-bordered input-sm" />
+            <input
+              type="text"
+              name="text"
+              value={@filters["text"]}
+              class="input input-bordered input-sm"
+            />
           </div>
           <div class="form-control">
             <label class="label py-0"><span class="label-text text-xs">Item id</span></label>
-            <input type="number" name="item_id" value={@filters["item_id"]} class="input input-bordered input-sm" />
+            <input
+              type="number"
+              name="item_id"
+              value={@filters["item_id"]}
+              class="input input-bordered input-sm"
+            />
           </div>
           <div class="form-control">
             <label class="label py-0"><span class="label-text text-xs">From</span></label>
-            <input type="date" name="from" value={@filters["from"]} class="input input-bordered input-sm" />
+            <input
+              type="date"
+              name="from"
+              value={@filters["from"]}
+              class="input input-bordered input-sm"
+            />
           </div>
           <div class="form-control">
             <label class="label py-0"><span class="label-text text-xs">To</span></label>
             <input type="date" name="to" value={@filters["to"]} class="input input-bordered input-sm" />
           </div>
-          <button type="submit" class="btn btn-primary btn-sm col-span-2 md:col-span-1">Search</button>
+          <button type="submit" class="btn btn-primary btn-sm col-span-2 md:col-span-1">
+            Search
+          </button>
         </form>
 
         <div :if={@error} class="alert alert-warning text-sm">{@error}</div>
@@ -433,7 +527,8 @@ defmodule BezgelorPortalWeb.Admin.MailLive do
                 <td>
                   <button
                     :if={
-                      "mail.delete" in @permissions and r.event in ["expired_deleted", "admin_deleted"] and
+                      "mail.delete" in @permissions and
+                        r.event in ["expired_deleted", "admin_deleted"] and
                         (r.attachments != [] or r.credits > 0)
                     }
                     type="button"
@@ -451,7 +546,13 @@ defmodule BezgelorPortalWeb.Admin.MailLive do
         </div>
 
         <div class="join mt-2">
-          <button type="button" class="btn btn-sm join-item" phx-click="log_page" phx-value-page={@page - 1} disabled={@page == 0}>
+          <button
+            type="button"
+            class="btn btn-sm join-item"
+            phx-click="log_page"
+            phx-value-page={@page - 1}
+            disabled={@page == 0}
+          >
             Previous
           </button>
           <button class="btn btn-sm join-item btn-disabled">Page {@page + 1}</button>
@@ -490,7 +591,17 @@ defmodule BezgelorPortalWeb.Admin.MailLive do
       {:noreply,
        socket
        |> put_flash(:info, send_summary(summary))
-       |> assign(form: %{form | "subject" => "", "message" => "", "items" => "", "credits" => "0", "confirm" => "false"}, preview: nil)}
+       |> assign(
+         form: %{
+           form
+           | "subject" => "",
+             "message" => "",
+             "items" => "",
+             "credits" => "0",
+             "confirm" => "false"
+         },
+         preview: nil
+       )}
     else
       {:error, reason} -> {:noreply, put_flash(socket, :error, error_text(reason))}
     end
@@ -511,7 +622,10 @@ defmodule BezgelorPortalWeb.Admin.MailLive do
             "items" => MailView.attachments_text(t.attachments)
         }
 
-        {:noreply, socket |> assign(form: form, active_tab: :compose) |> push_patch(to: ~p"/admin/mail?tab=compose")}
+        {:noreply,
+         socket
+         |> assign(form: form, active_tab: :compose)
+         |> push_patch(to: ~p"/admin/mail?tab=compose")}
     end
   end
 
@@ -529,19 +643,31 @@ defmodule BezgelorPortalWeb.Admin.MailLive do
              subject: form["subject"],
              message: form["message"],
              credits: to_int(form["credits"]),
-             attachments: Enum.map(items, fn {id, qty} -> %{"item_id" => id, "quantity" => qty} end),
+             attachments:
+               Enum.map(items, fn {id, qty} -> %{"item_id" => id, "quantity" => qty} end),
              created_by_account_id: socket.assigns.current_account.id
            }) do
-      Authorization.log_action(socket.assigns.current_account, "mail.template_create", "mail_template", template.id, %{name: name})
+      Authorization.log_action(
+        socket.assigns.current_account,
+        "mail.template_create",
+        "mail_template",
+        template.id,
+        %{name: name}
+      )
 
       {:noreply,
        socket
        |> assign(templates: Templates.all(), form: %{form | "template_name" => ""})
        |> put_flash(:info, "Template saved")}
     else
-      {:error, :forbidden} -> {:noreply, put_flash(socket, :error, "You do not have permission to manage templates.")}
-      {:error, %Ecto.Changeset{}} -> {:noreply, put_flash(socket, :error, "A template with that name exists already.")}
-      {:error, message} when is_binary(message) -> {:noreply, put_flash(socket, :error, message)}
+      {:error, :forbidden} ->
+        {:noreply, put_flash(socket, :error, "You do not have permission to manage templates.")}
+
+      {:error, %Ecto.Changeset{}} ->
+        {:noreply, put_flash(socket, :error, "A template with that name exists already.")}
+
+      {:error, message} when is_binary(message) ->
+        {:noreply, put_flash(socket, :error, message)}
     end
   end
 
@@ -550,8 +676,16 @@ defmodule BezgelorPortalWeb.Admin.MailLive do
          {id, ""} <- Integer.parse(n),
          %{} = template <- Db.get_template(id),
          {:ok, _} <- Db.delete_template(template) do
-      Authorization.log_action(socket.assigns.current_account, "mail.template_delete", "mail_template", id, %{name: template.name})
-      {:noreply, socket |> assign(templates: Templates.all()) |> put_flash(:info, "Template deleted")}
+      Authorization.log_action(
+        socket.assigns.current_account,
+        "mail.template_delete",
+        "mail_template",
+        id,
+        %{name: template.name}
+      )
+
+      {:noreply,
+       socket |> assign(templates: Templates.all()) |> put_flash(:info, "Template deleted")}
     else
       _ -> {:noreply, put_flash(socket, :error, "Could not delete the template.")}
     end
@@ -605,7 +739,9 @@ defmodule BezgelorPortalWeb.Admin.MailLive do
 
       names ->
         {:ok, found, unknown} = Admin.resolve({:names, names})
-        "#{length(found)} character(s) found" <> if(unknown == [], do: "", else: "; not found: " <> Enum.join(unknown, ", "))
+
+        "#{length(found)} character(s) found" <>
+          if(unknown == [], do: "", else: "; not found: " <> Enum.join(unknown, ", "))
     end
   end
 
@@ -619,12 +755,23 @@ defmodule BezgelorPortalWeb.Admin.MailLive do
 
   defp check_permissions(socket, form) do
     cond do
-      not can?(socket, "mail.send_system") -> {:error, :forbidden}
-      form["mode"] in ["all"] and not can?(socket, "mail.send_broadcast") -> {:error, :forbidden}
-      to_int(form["credits"]) > 0 and not can?(socket, "economy.grant_currency") -> {:error, :forbidden}
-      String.trim(form["items"]) != "" and not can?(socket, "economy.grant_items") -> {:error, :forbidden}
-      form["mode"] == "all" and form["confirm"] != "true" -> {:error, :confirm_all}
-      true -> :ok
+      not can?(socket, "mail.send_system") ->
+        {:error, :forbidden}
+
+      form["mode"] in ["all"] and not can?(socket, "mail.send_broadcast") ->
+        {:error, :forbidden}
+
+      to_int(form["credits"]) > 0 and not can?(socket, "economy.grant_currency") ->
+        {:error, :forbidden}
+
+      String.trim(form["items"]) != "" and not can?(socket, "economy.grant_items") ->
+        {:error, :forbidden}
+
+      form["mode"] == "all" and form["confirm"] != "true" ->
+        {:error, :confirm_all}
+
+      true ->
+        :ok
     end
   end
 
@@ -658,7 +805,14 @@ defmodule BezgelorPortalWeb.Admin.MailLive do
   defp recipient_spec(_), do: {:error, :no_recipients}
 
   defp expiry(%{"expiry" => "never"}), do: {:ok, :never}
-  defp expiry(%{"expiry" => "days", "expiry_days" => d}), do: if((n = to_int(d)) > 0, do: {:ok, {:days, n}}, else: {:error, "Expiry days must be at least 1."})
+
+  defp expiry(%{"expiry" => "days", "expiry_days" => d}),
+    do:
+      if((n = to_int(d)) > 0,
+        do: {:ok, {:days, n}},
+        else: {:error, "Expiry days must be at least 1."}
+      )
+
   defp expiry(_), do: {:ok, :default}
 
   defp to_int(value) do
@@ -702,7 +856,10 @@ defmodule BezgelorPortalWeb.Admin.MailLive do
       if(unknown == [], do: "", else: "; not found: " <> Enum.join(unknown, ", "))
   end
 
-  defp error_text(:forbidden), do: "You do not have permission for part of that mail (credits, attachments and everyone-at-once each need their own permission)."
+  defp error_text(:forbidden),
+    do:
+      "You do not have permission for part of that mail (credits, attachments and everyone-at-once each need their own permission)."
+
   defp error_text(:confirm_all), do: "Tick the box to confirm mailing every character."
   defp error_text(:no_recipients), do: "No recipients: check the names."
   defp error_text(:no_subject), do: "The mail needs a subject."
@@ -721,8 +878,11 @@ defmodule BezgelorPortalWeb.Admin.MailLive do
 
     case log_opts(f) do
       {:ok, opts} ->
-        rows = Db.search_log(opts ++ [limit: @page_size, offset: socket.assigns.log_page * @page_size])
-        admin_ids = rows |> Enum.map(& &1.admin_account_id) |> Enum.reject(&is_nil/1) |> Enum.uniq()
+        rows =
+          Db.search_log(opts ++ [limit: @page_size, offset: socket.assigns.log_page * @page_size])
+
+        admin_ids =
+          rows |> Enum.map(& &1.admin_account_id) |> Enum.reject(&is_nil/1) |> Enum.uniq()
 
         assign(socket,
           log_rows: rows,

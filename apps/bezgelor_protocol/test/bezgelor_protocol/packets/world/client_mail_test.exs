@@ -17,8 +17,12 @@ defmodule BezgelorProtocol.Packets.World.ClientMailTest do
   describe "list messages (ClientMailDelete 0x011E, ClientMailOpen 0x0122)" do
     test "read a count and that many ids" do
       payload = bytes(id_list([5, 6, 0x1_0000_0001]))
-      assert {:ok, %{mail_ids: [5, 6, 0x1_0000_0001]}} = ClientMail.read(:client_mail_delete, payload)
-      assert {:ok, %{mail_ids: [5, 6, 0x1_0000_0001]}} = ClientMail.read(:client_mail_open, payload)
+
+      assert {:ok, %{mail_ids: [5, 6, 0x1_0000_0001]}} =
+               ClientMail.read(:client_mail_delete, payload)
+
+      assert {:ok, %{mail_ids: [5, 6, 0x1_0000_0001]}} =
+               ClientMail.read(:client_mail_open, payload)
     end
 
     test "an empty list" do
@@ -32,13 +36,19 @@ defmodule BezgelorProtocol.Packets.World.ClientMailTest do
 
     test "an absurd count is refused" do
       payload = bytes(&PacketWriter.write_uint32(&1, 4_000_000_000))
-      assert {:error, {:mail_list_too_long, 4_000_000_000}} = ClientMail.read(:client_mail_delete, payload)
+
+      assert {:error, {:mail_list_too_long, 4_000_000_000}} =
+               ClientMail.read(:client_mail_delete, payload)
     end
   end
 
   test "ClientMailPayCod (0x0123): mail id, mailbox unit" do
-    payload = bytes(&(&1 |> PacketWriter.write_uint64(77) |> PacketWriter.write_uint32(0x2000_0010)))
-    assert {:ok, %{mail_id: 77, mailbox_unit_id: 0x2000_0010}} = ClientMail.read(:client_mail_pay_cod, payload)
+    payload =
+      bytes(&(&1 |> PacketWriter.write_uint64(77) |> PacketWriter.write_uint32(0x2000_0010)))
+
+    assert {:ok, %{mail_id: 77, mailbox_unit_id: 0x2000_0010}} =
+             ClientMail.read(:client_mail_pay_cod, payload)
+
     assert {:error, _} = ClientMail.read(:client_mail_pay_cod, binary_part(payload, 0, 11))
   end
 
@@ -58,7 +68,10 @@ defmodule BezgelorProtocol.Packets.World.ClientMailTest do
   test "ClientMailTakeAttachment (0x0126): mail id, index, mailbox" do
     payload =
       bytes(fn w ->
-        w |> PacketWriter.write_uint64(7) |> PacketWriter.write_uint32(3) |> PacketWriter.write_uint32(55)
+        w
+        |> PacketWriter.write_uint64(7)
+        |> PacketWriter.write_uint32(3)
+        |> PacketWriter.write_uint32(55)
       end)
 
     assert {:ok, %{mail_id: 7, index: 3, mailbox_unit_id: 55}} =
@@ -67,7 +80,9 @@ defmodule BezgelorProtocol.Packets.World.ClientMailTest do
 
   test "ClientMailTakeCash (0x0127): mail id, mailbox" do
     payload = bytes(&(&1 |> PacketWriter.write_uint64(7) |> PacketWriter.write_uint32(55)))
-    assert {:ok, %{mail_id: 7, mailbox_unit_id: 55}} = ClientMail.read(:client_mail_take_cash, payload)
+
+    assert {:ok, %{mail_id: 7, mailbox_unit_id: 55}} =
+             ClientMail.read(:client_mail_take_cash, payload)
   end
 
   describe "ClientMailSend (0x0168)" do
@@ -124,33 +139,45 @@ defmodule BezgelorProtocol.Packets.World.ClientMailTest do
 
     test "unicode and long text" do
       long = String.duplicate("é€ ", 100)
-      assert {:ok, m} = ClientMail.read(:client_mail_send, send_payload(message: long, name: "Ünï"))
+
+      assert {:ok, m} =
+               ClientMail.read(:client_mail_send, send_payload(message: long, name: "Ünï"))
+
       assert m.message == long
       assert m.name == "Ünï"
     end
 
     test "all ten item slots are read, empty ones skipped" do
       assert {:ok, m} =
-               ClientMail.read(:client_mail_send, send_payload(items: [1, 0, 3, 0, 0, 0, 0, 0, 0, 10]))
+               ClientMail.read(
+                 :client_mail_send,
+                 send_payload(items: [1, 0, 3, 0, 0, 0, 0, 0, 0, 10])
+               )
 
       assert m.item_guids == [1, 3, 10]
     end
 
     test "a truncated packet is an error" do
       payload = send_payload(items: [1])
-      assert {:error, _} = ClientMail.read(:client_mail_send, binary_part(payload, 0, byte_size(payload) - 9))
+
+      assert {:error, _} =
+               ClientMail.read(:client_mail_send, binary_part(payload, 0, byte_size(payload) - 9))
     end
   end
 
   test "an unknown message is an error" do
-    assert {:error, {:unknown_mail_message, :client_mail_nope}} = ClientMail.read(:client_mail_nope, <<>>)
+    assert {:error, {:unknown_mail_message, :client_mail_nope}} =
+             ClientMail.read(:client_mail_nope, <<>>)
   end
 
   describe "ClientPlayerInfoRequest (0x0597)" do
     test "type then identity" do
       payload =
         bytes(fn w ->
-          w |> PacketWriter.write_bits(1, 4) |> PacketWriter.write_bits(1, 14) |> PacketWriter.write_uint64(4242)
+          w
+          |> PacketWriter.write_bits(1, 4)
+          |> PacketWriter.write_bits(1, 14)
+          |> PacketWriter.write_uint64(4242)
         end)
 
       assert {:ok, %ClientPlayerInfoRequest{type: 1, realm_id: 1, id: 4242}, _} =

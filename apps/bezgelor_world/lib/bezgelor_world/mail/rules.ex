@@ -197,7 +197,9 @@ defmodule BezgelorWorld.Mail.Rules do
 
   @doc "May the mail be returned to its sender (NexusForever: not flagged NotReturnable; here also a player sender)?"
   def returnable?(%Mail{} = m),
-    do: m.sender_type == @sender_player and m.sender_id > 0 and (m.flags &&& @flag_not_returnable) == 0
+    do:
+      m.sender_type == @sender_player and m.sender_id > 0 and
+        (m.flags &&& @flag_not_returnable) == 0
 
   @doc "Has the mail arrived (its delivery time passed)?"
   def delivered?(%Mail{deliver_at: at}, now), do: DateTime.compare(at, now) != :gt
@@ -295,18 +297,28 @@ defmodule BezgelorWorld.Mail.Rules do
     guids = Enum.map(items, & &1.guid)
 
     cond do
-      length(items) > @max_attachments -> {:error, :mail_cannot_send_attachments}
-      length(Enum.uniq(guids)) != length(guids) -> {:error, :mail_invalid_inventory_slot}
-      Enum.any?(items, &(&1.item == nil or &1.item.location != 1)) -> {:error, :mail_invalid_inventory_slot}
-      Enum.any?(items, &bound?(&1.item)) -> {:error, :mail_cannot_transfer_item}
-      true -> :ok
+      length(items) > @max_attachments ->
+        {:error, :mail_cannot_send_attachments}
+
+      length(Enum.uniq(guids)) != length(guids) ->
+        {:error, :mail_invalid_inventory_slot}
+
+      Enum.any?(items, &(&1.item == nil or &1.item.location != 1)) ->
+        {:error, :mail_invalid_inventory_slot}
+
+      Enum.any?(items, &bound?(&1.item)) ->
+        {:error, :mail_cannot_transfer_item}
+
+      true ->
+        :ok
     end
   end
 
   defp bound?(%{stored: %{bound: true}}), do: true
   defp bound?(_), do: false
 
-  defp check_inbox(count), do: if(count >= max_inbox(), do: {:error, :mail_failed_to_create}, else: :ok)
+  defp check_inbox(count),
+    do: if(count >= max_inbox(), do: {:error, :mail_failed_to_create}, else: :ok)
 
   defp check_funds(have, need) when have >= need, do: :ok
   defp check_funds(_have, _need), do: {:error, :mail_insufficient_funds}

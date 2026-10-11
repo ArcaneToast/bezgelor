@@ -46,7 +46,12 @@ defmodule BezgelorWorld.Handler.PlayerInfoHandlerTest do
     {:ok, len, r} = PacketReader.read_bits(r, 16)
     assert len == String.length(p.character.name) + 1
     {:ok, utf16, r} = PacketReader.read_bytes(r, len * 2)
-    assert :unicode.characters_to_binary(binary_part(utf16, 0, byte_size(utf16) - 2), {:utf16, :little}) == p.character.name
+
+    assert :unicode.characters_to_binary(
+             binary_part(utf16, 0, byte_size(utf16) - 2),
+             {:utf16, :little}
+           ) == p.character.name
+
     assert {:ok, 167, _} = PacketReader.read_bits(r, 14)
   end
 
@@ -57,10 +62,24 @@ defmodule BezgelorWorld.Handler.PlayerInfoHandlerTest do
 
   test "a system sender's identity is its name" do
     sender = Db.sender_for_name("Quartermaster")
-    resp = PlayerInfoHandler.basic_response(%ClientPlayerInfoRequest{type: 0, realm_id: 1, id: Rules.system_identity(sender.id)})
-    assert %ServerPlayerInfoBasicResponse{result_code: 0, name: "Quartermaster", faction: 0} = resp
 
-    ghost = PlayerInfoHandler.basic_response(%ClientPlayerInfoRequest{type: 0, realm_id: 1, id: Rules.system_identity(sender.id + 1000)})
+    resp =
+      PlayerInfoHandler.basic_response(%ClientPlayerInfoRequest{
+        type: 0,
+        realm_id: 1,
+        id: Rules.system_identity(sender.id)
+      })
+
+    assert %ServerPlayerInfoBasicResponse{result_code: 0, name: "Quartermaster", faction: 0} =
+             resp
+
+    ghost =
+      PlayerInfoHandler.basic_response(%ClientPlayerInfoRequest{
+        type: 0,
+        realm_id: 1,
+        id: Rules.system_identity(sender.id + 1000)
+      })
+
     assert ghost.result_code == 1
   end
 

@@ -76,6 +76,7 @@ defmodule BezgelorDb.MailTest do
   describe "storing" do
     test "a mail keeps its attachments in order with indexes 0, 1, 2", %{alice: a, bob: b} do
       {:ok, mail} = Mail.insert_mail(attrs(b, a), items(3))
+
       assert Enum.map(mail.attachments, &{&1.index, &1.item_id, &1.quantity}) ==
                [{0, 1001, 1}, {1, 1002, 2}, {2, 1003, 3}]
 
@@ -102,11 +103,20 @@ defmodule BezgelorDb.MailTest do
     test "only delivered, unexpired mail", %{alice: a, bob: b} do
       now = DateTime.utc_now()
       {:ok, ready} = Mail.insert_mail(attrs(b, a), [])
-      {:ok, _later} = Mail.insert_mail(attrs(b, a, %{deliver_at: DateTime.add(now, 3600, :second)}), [])
-      {:ok, _old} = Mail.insert_mail(attrs(b, a, %{expires_at: DateTime.add(now, -1, :second)}), [])
+
+      {:ok, _later} =
+        Mail.insert_mail(attrs(b, a, %{deliver_at: DateTime.add(now, 3600, :second)}), [])
+
+      {:ok, _old} =
+        Mail.insert_mail(attrs(b, a, %{expires_at: DateTime.add(now, -1, :second)}), [])
+
       {:ok, forever} = Mail.insert_mail(attrs(b, a, %{expires_at: nil}), [])
 
-      assert Enum.map(Mail.list_inbox(b.id, DateTime.utc_now()), & &1.id) == [ready.id, forever.id]
+      assert Enum.map(Mail.list_inbox(b.id, DateTime.utc_now()), & &1.id) == [
+               ready.id,
+               forever.id
+             ]
+
       assert Mail.count(b.id) == 4
       assert length(Mail.list_all(b.id)) == 4
     end
@@ -123,11 +133,17 @@ defmodule BezgelorDb.MailTest do
 
     test "timed deliveries that arrived in a window", %{alice: a, bob: b} do
       now = DateTime.utc_now()
-      {:ok, soon} = Mail.insert_mail(attrs(b, a, %{deliver_at: DateTime.add(now, 5, :second)}), [])
-      {:ok, _later} = Mail.insert_mail(attrs(b, a, %{deliver_at: DateTime.add(now, 500, :second)}), [])
+
+      {:ok, soon} =
+        Mail.insert_mail(attrs(b, a, %{deliver_at: DateTime.add(now, 5, :second)}), [])
+
+      {:ok, _later} =
+        Mail.insert_mail(attrs(b, a, %{deliver_at: DateTime.add(now, 500, :second)}), [])
 
       assert Mail.due_deliveries(now, DateTime.add(now, 10, :second)) == [{b.id, soon.id}]
-      assert Mail.due_deliveries(DateTime.add(now, 10, :second), DateTime.add(now, 20, :second)) == []
+
+      assert Mail.due_deliveries(DateTime.add(now, 10, :second), DateTime.add(now, 20, :second)) ==
+               []
     end
 
     test "expired mail, oldest first", %{alice: a, bob: b} do
@@ -164,14 +180,24 @@ defmodule BezgelorDb.MailTest do
     end
 
     test "a COD has nothing to claim and a mail without credits neither", %{alice: a, bob: b} do
-      {:ok, cod} = Mail.insert_mail(attrs(b, a, %{currency_amount: 500, is_cash_on_delivery: true}), items(1))
+      {:ok, cod} =
+        Mail.insert_mail(
+          attrs(b, a, %{currency_amount: 500, is_cash_on_delivery: true}),
+          items(1)
+        )
+
       {:ok, none} = Mail.insert_mail(attrs(b, a), [])
       assert :already = Mail.claim_credits(Mail.get_mail(cod.id))
       assert :already = Mail.claim_credits(Mail.get_mail(none.id))
     end
 
     test "paying a COD once", %{alice: a, bob: b} do
-      {:ok, mail} = Mail.insert_mail(attrs(b, a, %{currency_amount: 700, is_cash_on_delivery: true}), items(1))
+      {:ok, mail} =
+        Mail.insert_mail(
+          attrs(b, a, %{currency_amount: 700, is_cash_on_delivery: true}),
+          items(1)
+        )
+
       mail = Mail.get_mail(mail.id)
       assert :ok = Mail.pay_cod(mail)
       assert :already = Mail.pay_cod(mail)
@@ -203,7 +229,12 @@ defmodule BezgelorDb.MailTest do
       {:ok, _} = Mail.claim_attachment(mail.id, 2)
 
       assert Mail.compact_attachment_indexes(b.id) == 2
-      assert Enum.map(Mail.get_mail(mail.id).attachments, &{&1.index, &1.item_id}) == [{0, 1002}, {1, 1004}]
+
+      assert Enum.map(Mail.get_mail(mail.id).attachments, &{&1.index, &1.item_id}) == [
+               {0, 1002},
+               {1, 1004}
+             ]
+
       # already compact
       assert Mail.compact_attachment_indexes(b.id) == 0
     end
@@ -252,7 +283,9 @@ defmodule BezgelorDb.MailTest do
       {:ok, mail} = Mail.insert_mail(attrs(b, a, %{currency_amount: 900}), [])
 
       {:ok, returned} =
-        Mail.return_mail(Mail.get_mail(mail.id), %{id: b.id, name: b.name}, now: DateTime.utc_now())
+        Mail.return_mail(Mail.get_mail(mail.id), %{id: b.id, name: b.name},
+          now: DateTime.utc_now()
+        )
 
       assert returned.currency_amount == 900
       assert returned.expires_at == nil
@@ -314,7 +347,16 @@ defmodule BezgelorDb.MailTest do
         })
 
       {:ok, _} =
-        Mail.log(%{event: "returned", mail_id: 1, sender_type: 0, sender_id: b.id, sender_name: b.name, recipient_id: a.id, recipient_name: a.name, subject: "Returned: Sword for you"})
+        Mail.log(%{
+          event: "returned",
+          mail_id: 1,
+          sender_type: 0,
+          sender_id: b.id,
+          sender_name: b.name,
+          recipient_id: a.id,
+          recipient_name: a.name,
+          subject: "Returned: Sword for you"
+        })
 
       :ok
     end

@@ -26,7 +26,10 @@ defmodule BezgelorPortalWeb.Admin.MailLiveTest do
 
   defp character(prefix) do
     {:ok, account} =
-      BezgelorDb.Accounts.create_account("char#{System.unique_integer([:positive])}@test.local", "password")
+      BezgelorDb.Accounts.create_account(
+        "char#{System.unique_integer([:positive])}@test.local",
+        "password"
+      )
 
     realm =
       List.first(Realms.list_realms()) ||
@@ -84,15 +87,35 @@ defmodule BezgelorPortalWeb.Admin.MailLiveTest do
       {:ok, view, html} = live(conn, ~p"/admin/mail")
       assert html =~ "Send system mail"
 
-      html = compose(view, %{"recipients" => target.name, "credits" => "2500", "items" => "#{@stackable} 4\n#{@single}"})
+      html =
+        compose(view, %{
+          "recipients" => target.name,
+          "credits" => "2500",
+          "items" => "#{@stackable} 4\n#{@single}"
+        })
+
       assert html =~ "Mail sent to 1 character(s)"
 
       assert [mail] = Db.list_inbox(target.id)
-      assert %{subject: "A reward", message: "For you", currency_amount: 2500, sender_name: "Quartermaster", sender_type: 2} = mail
-      assert Enum.map(mail.attachments, &{&1.item_id, &1.quantity}) == [{@stackable, 4}, {@single, 1}]
+
+      assert %{
+               subject: "A reward",
+               message: "For you",
+               currency_amount: 2500,
+               sender_name: "Quartermaster",
+               sender_type: 2
+             } = mail
+
+      assert Enum.map(mail.attachments, &{&1.item_id, &1.quantity}) == [
+               {@stackable, 4},
+               {@single, 1}
+             ]
+
       assert DateTime.diff(mail.expires_at, mail.create_time) == 30 * 86_400
 
-      assert [entry] = Authorization.list_audit_log(admin_id: admin.id, action: "mail.send_system")
+      assert [entry] =
+               Authorization.list_audit_log(admin_id: admin.id, action: "mail.send_system")
+
       assert entry.target_type == "character" and entry.target_id == target.id
       assert entry.details["credits"] == 2500
       assert entry.details["items"] == [[@stackable, 4], [@single, 1]]
@@ -119,7 +142,13 @@ defmodule BezgelorPortalWeb.Admin.MailLiveTest do
       {:ok, view, _} = live(conn, ~p"/admin/mail")
 
       compose(view, %{"recipients" => t.name, "expiry" => "never", "subject" => "Forever"})
-      compose(view, %{"recipients" => t.name, "expiry" => "days", "expiry_days" => "3", "subject" => "Short"})
+
+      compose(view, %{
+        "recipients" => t.name,
+        "expiry" => "days",
+        "expiry_days" => "3",
+        "subject" => "Short"
+      })
 
       by = Map.new(Db.list_inbox(t.id), &{&1.subject, &1})
       assert by["Forever"].expires_at == nil
@@ -165,8 +194,12 @@ defmodule BezgelorPortalWeb.Admin.MailLiveTest do
       {:ok, view, html} = live(conn, ~p"/admin/mail")
       refute html =~ "Every character"
 
-      assert compose(view, %{"recipients" => t.name, "credits" => "100"}) =~ "do not have permission"
-      assert compose(view, %{"recipients" => t.name, "items" => "#{@single} 1"}) =~ "do not have permission"
+      assert compose(view, %{"recipients" => t.name, "credits" => "100"}) =~
+               "do not have permission"
+
+      assert compose(view, %{"recipients" => t.name, "items" => "#{@single} 1"}) =~
+               "do not have permission"
+
       assert compose(view, %{"mode" => "all", "confirm" => "true"}) =~ "do not have permission"
       assert Db.count(t.id) == 0
 
@@ -187,12 +220,21 @@ defmodule BezgelorPortalWeb.Admin.MailLiveTest do
       t = character("Bad")
       {:ok, view, _} = live(conn, ~p"/admin/mail")
 
-      assert compose(view, %{"recipients" => t.name, "items" => "999999999 1"}) =~ "is not in the game data"
-      assert compose(view, %{"recipients" => t.name, "items" => "not an item"}) =~ "Cannot read the attachment line"
+      assert compose(view, %{"recipients" => t.name, "items" => "999999999 1"}) =~
+               "is not in the game data"
+
+      assert compose(view, %{"recipients" => t.name, "items" => "not an item"}) =~
+               "Cannot read the attachment line"
+
       assert compose(view, %{"recipients" => t.name, "subject" => ""}) =~ "needs a subject"
       assert compose(view, %{"recipients" => "Nobody"}) =~ "No recipients"
       assert compose(view, %{"recipients" => ""}) =~ "No recipients"
-      assert compose(view, %{"recipients" => t.name, "items" => "#{@single} 1\n" <> String.duplicate("#{@single} 1\n", 10)}) =~ "At most 10"
+
+      assert compose(view, %{
+               "recipients" => t.name,
+               "items" => "#{@single} 1\n" <> String.duplicate("#{@single} 1\n", 10)
+             }) =~ "At most 10"
+
       assert Db.count(t.id) == 0
     end
 
@@ -225,19 +267,34 @@ defmodule BezgelorPortalWeb.Admin.MailLiveTest do
       {:ok, view, _} = live(conn, ~p"/admin/mail")
 
       form(view)
-      |> render_change(%{"subject" => "Compensation", "message" => "Sorry", "credits" => "777", "items" => "#{@single} 2", "template_name" => "My compensation"})
+      |> render_change(%{
+        "subject" => "Compensation",
+        "message" => "Sorry",
+        "credits" => "777",
+        "items" => "#{@single} 2",
+        "template_name" => "My compensation"
+      })
 
       view |> element("#save-template") |> render_click()
       assert [saved] = Db.list_templates()
-      assert %{name: "My compensation", credits: 777, attachments: [%{"item_id" => @single, "quantity" => 2}]} = saved
-      assert [_] = Authorization.list_audit_log(admin_id: admin.id, action: "mail.template_create")
+
+      assert %{
+               name: "My compensation",
+               credits: 777,
+               attachments: [%{"item_id" => @single, "quantity" => 2}]
+             } = saved
+
+      assert [_] =
+               Authorization.list_audit_log(admin_id: admin.id, action: "mail.template_create")
 
       {:ok, view, _} = live(conn, ~p"/admin/mail?tab=templates")
       assert render(view) =~ "My compensation"
 
       view |> element("button[phx-value-id='custom:#{saved.id}']", "Delete") |> render_click()
       assert Db.list_templates() == []
-      assert [_] = Authorization.list_audit_log(admin_id: admin.id, action: "mail.template_delete")
+
+      assert [_] =
+               Authorization.list_audit_log(admin_id: admin.id, action: "mail.template_delete")
     end
 
     @tag permissions: ["mail.send_system"]
@@ -254,7 +311,14 @@ defmodule BezgelorPortalWeb.Admin.MailLiveTest do
     test "shows who sent what to whom with attachments and filters", %{conn: conn} do
       a = character("Logged")
       b = character("Other")
-      {:ok, _} = BezgelorWorld.Mail.send_system(a.id, subject: "Sword reward", items: [{@single, 1}], credits: 90)
+
+      {:ok, _} =
+        BezgelorWorld.Mail.send_system(a.id,
+          subject: "Sword reward",
+          items: [{@single, 1}],
+          credits: 90
+        )
+
       {:ok, _} = BezgelorWorld.Mail.send_system(b.id, subject: "Plain note")
 
       {:ok, view, html} = live(conn, ~p"/admin/mail?tab=log")
@@ -263,7 +327,15 @@ defmodule BezgelorPortalWeb.Admin.MailLiveTest do
 
       # (the form keeps earlier values, so each search gives every field)
       search = fn fields ->
-        blank = %{"event" => "", "character" => "", "text" => "", "item_id" => "", "from" => "", "to" => ""}
+        blank = %{
+          "event" => "",
+          "character" => "",
+          "text" => "",
+          "item_id" => "",
+          "from" => "",
+          "to" => ""
+        }
+
         view |> element("#log-filter-form") |> render_submit(Map.merge(blank, fields))
       end
 
@@ -287,9 +359,19 @@ defmodule BezgelorPortalWeb.Admin.MailLiveTest do
     end
 
     @tag permissions: @all_mail
-    test "deleted mail with contents can be restored, and that is audited", %{conn: conn, admin: admin} do
+    test "deleted mail with contents can be restored, and that is audited", %{
+      conn: conn,
+      admin: admin
+    } do
       t = character("Restored")
-      {:ok, mail} = BezgelorWorld.Mail.send_system(t.id, subject: "Lost loot", items: [{@single, 1}], credits: 40)
+
+      {:ok, mail} =
+        BezgelorWorld.Mail.send_system(t.id,
+          subject: "Lost loot",
+          items: [{@single, 1}],
+          credits: 40
+        )
+
       {:ok, _} = BezgelorWorld.Mail.Admin.delete_mail(mail.id, admin.id, "test")
       [row] = Db.search_log(event: "admin_deleted")
 
@@ -313,9 +395,19 @@ defmodule BezgelorPortalWeb.Admin.MailLiveTest do
     @tag permissions: @all_mail
     test "lists everything including pending and expired mail", %{conn: conn} do
       t = character("Boxed")
-      {:ok, _} = BezgelorWorld.Mail.send_system(t.id, subject: "Delivered one", items: [{@single, 1}], credits: 10, message: "Body <b>text</b>")
+
+      {:ok, _} =
+        BezgelorWorld.Mail.send_system(t.id,
+          subject: "Delivered one",
+          items: [{@single, 1}],
+          credits: 10,
+          message: "Body <b>text</b>"
+        )
+
       {:ok, _} = BezgelorWorld.Mail.send_system(t.id, subject: "Pending one", speed: :day)
-      {:ok, _} = BezgelorWorld.Mail.send_system(t.id, subject: "Expired one", expires: {:days, -1})
+
+      {:ok, _} =
+        BezgelorWorld.Mail.send_system(t.id, subject: "Expired one", expires: {:days, -1})
 
       {:ok, _view, html} = live(conn, ~p"/admin/characters/#{t.id}/mail")
       assert html =~ "Delivered one" and html =~ "Pending one" and html =~ "Expired one"
@@ -328,16 +420,28 @@ defmodule BezgelorPortalWeb.Admin.MailLiveTest do
     @tag permissions: @all_mail
     test "deleting a mail with attachments is logged twice over", %{conn: conn, admin: admin} do
       t = character("Deleted")
-      {:ok, mail} = BezgelorWorld.Mail.send_system(t.id, subject: "Dupe item", items: [{@single, 1}], credits: 5)
+
+      {:ok, mail} =
+        BezgelorWorld.Mail.send_system(t.id,
+          subject: "Dupe item",
+          items: [{@single, 1}],
+          credits: 5
+        )
 
       {:ok, view, _} = live(conn, ~p"/admin/characters/#{t.id}/mail")
       html = view |> element("button[phx-value-id='#{mail.id}']", "Delete") |> render_click()
 
       assert html =~ "Mail deleted"
       assert Db.get_mail(mail.id) == nil
-      assert [%{details: details}] = Authorization.list_audit_log(admin_id: admin.id, action: "mail.delete")
+
+      assert [%{details: details}] =
+               Authorization.list_audit_log(admin_id: admin.id, action: "mail.delete")
+
       assert details["mail_id"] == mail.id and details["credits"] == 5
-      assert [%{event: "admin_deleted", admin_account_id: id, attachments: [_]}] = Db.search_log(event: "admin_deleted")
+
+      assert [%{event: "admin_deleted", admin_account_id: id, attachments: [_]}] =
+               Db.search_log(event: "admin_deleted")
+
       assert id == admin.id
     end
 
@@ -353,12 +457,15 @@ defmodule BezgelorPortalWeb.Admin.MailLiveTest do
     @tag permissions: ["server.view_logs"]
     test "needs characters.view_mail", %{conn: conn} do
       t = character("Private")
-      assert {:error, {:live_redirect, %{to: "/admin/characters"}}} = live(conn, ~p"/admin/characters/#{t.id}/mail")
+
+      assert {:error, {:live_redirect, %{to: "/admin/characters"}}} =
+               live(conn, ~p"/admin/characters/#{t.id}/mail")
     end
 
     @tag permissions: @all_mail
     test "an unknown character goes back to the list", %{conn: conn} do
-      assert {:error, {:live_redirect, %{to: "/admin/characters"}}} = live(conn, ~p"/admin/characters/999999999/mail")
+      assert {:error, {:live_redirect, %{to: "/admin/characters"}}} =
+               live(conn, ~p"/admin/characters/999999999/mail")
     end
   end
 
@@ -366,7 +473,10 @@ defmodule BezgelorPortalWeb.Admin.MailLiveTest do
     test "the Mail tab shows the delivered inbox read-only", %{conn: conn, admin: admin} do
       realm =
         List.first(Realms.list_realms()) ||
-          elem(Realms.create_realm(%{name: "P", address: "127.0.0.1", port: 24000, type: :pve}), 1)
+          elem(
+            Realms.create_realm(%{name: "P", address: "127.0.0.1", port: 24000, type: :pve}),
+            1
+          )
 
       {:ok, mine} =
         Characters.create_character(admin.id, %{
@@ -380,7 +490,13 @@ defmodule BezgelorPortalWeb.Admin.MailLiveTest do
           world_zone_id: 1
         })
 
-      {:ok, _} = BezgelorWorld.Mail.send_system(mine.id, subject: "Welcome back", message: "Secret <i>body</i>", credits: 100)
+      {:ok, _} =
+        BezgelorWorld.Mail.send_system(mine.id,
+          subject: "Welcome back",
+          message: "Secret <i>body</i>",
+          credits: 100
+        )
+
       {:ok, _} = BezgelorWorld.Mail.send_system(mine.id, subject: "Not yet", speed: :day)
 
       {:ok, view, _} = live(conn, ~p"/characters/#{mine.id}")

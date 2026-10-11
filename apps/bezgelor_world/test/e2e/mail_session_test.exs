@@ -51,7 +51,10 @@ defmodule BezgelorWorld.E2E.MailSessionTest do
 
     realm =
       List.first(Realms.list_realms()) ||
-        elem(Realms.create_realm(%{name: "E2E", address: "127.0.0.1", port: 24000, type: :pve}), 1)
+        elem(
+          Realms.create_realm(%{name: "E2E", address: "127.0.0.1", port: 24000, type: :pve}),
+          1
+        )
 
     suffix =
       System.unique_integer([:positive])
@@ -205,7 +208,8 @@ defmodule BezgelorWorld.E2E.MailSessionTest do
     |> then(& &1.entity.guid)
   end
 
-  defp total_credits(ps), do: Enum.sum(for p <- ps, do: DbInventory.get_currency(p.character.id, :gold))
+  defp total_credits(ps),
+    do: Enum.sum(for p <- ps, do: DbInventory.get_currency(p.character.id, :gold))
 
   test "two players mail items, credits and a COD, and return and delete", ctx do
     alpha = ctx.alpha
@@ -302,7 +306,10 @@ defmodule BezgelorWorld.E2E.MailSessionTest do
 
     # 3. Cash on delivery: Alpha sells Beta the wand for 1 500.
     a = TestClient.clear(a)
-    a = mail_send(a, beta.character.name, unit: unit, cod: 1_500, items: [wand.id], subject: "Wand")
+
+    a =
+      mail_send(a, beta.character.name, unit: unit, cod: 1_500, items: [wand.id], subject: "Wand")
+
     {a, _} = TestClient.expect(a, :server_mail_result)
     {b, cod_push} = TestClient.expect(b, :server_mail_available)
     assert {true, [cod_mail]} = decode_available(cod_push)

@@ -43,19 +43,28 @@ defmodule BezgelorWorld.Mail.ServiceTest do
 
   defp inbox_packets do
     receive do
-      {:"$gen_cast", {:send_packet, :server_mail_available, payload}} -> [available(payload) | inbox_packets()]
+      {:"$gen_cast", {:send_packet, :server_mail_available, payload}} ->
+        [available(payload) | inbox_packets()]
     after
       50 -> []
     end
   end
 
   defp seed(from, to, extra \\ []) do
-    {:ok, mail} = Mail.send_system(to.character.id, [subject: "From #{from.character.name}", message: "x"] ++ extra)
+    {:ok, mail} =
+      Mail.send_system(
+        to.character.id,
+        [subject: "From #{from.character.name}", message: "x"] ++ extra
+      )
+
     mail
   end
 
   describe "login" do
-    test "a fresh connection gets the whole inbox, unread mail sets NewMail", %{receiver: r, sender: s} do
+    test "a fresh connection gets the whole inbox, unread mail sets NewMail", %{
+      receiver: r,
+      sender: s
+    } do
       m1 = seed(s, r)
       m2 = seed(s, r, credits: 5)
 
@@ -86,7 +95,10 @@ defmodule BezgelorWorld.Mail.ServiceTest do
       assert inbox_packets() == []
     end
 
-    test "a relog (new connection) sends the inbox again, with attachments renumbered", %{receiver: r, sender: s} do
+    test "a relog (new connection) sends the inbox again, with attachments renumbered", %{
+      receiver: r,
+      sender: s
+    } do
       mail = seed(s, r, items: [{@single, 1}, {@single, 1}, {@single, 1}])
       {:ok, _} = Db.claim_attachment(mail.id, 0)
 
@@ -131,7 +143,10 @@ defmodule BezgelorWorld.Mail.ServiceTest do
       assert Service.known(r.character.id) == nil
     end
 
-    test "a push before the login completes isn't repeated by the login", %{receiver: r, sender: s} do
+    test "a push before the login completes isn't repeated by the login", %{
+      receiver: r,
+      sender: s
+    } do
       online(r)
       mail = seed(s, r)
       Service.sync()
@@ -207,7 +222,10 @@ defmodule BezgelorWorld.Mail.ServiceTest do
   end
 
   describe "expiry" do
-    test "the sweep deletes expired empty mail, returns a player's mail with contents", %{receiver: r, sender: s} do
+    test "the sweep deletes expired empty mail, returns a player's mail with contents", %{
+      receiver: r,
+      sender: s
+    } do
       online(r)
       online(s)
       Service.login(r.character.id, self())
@@ -243,7 +261,9 @@ defmodule BezgelorWorld.Mail.ServiceTest do
       # the receiver loses both ...
       ids =
         for _ <- 1..2 do
-          assert_receive {:"$gen_cast", {:send_packet, :server_mail_unavailable, <<id::little-64>>}}
+          assert_receive {:"$gen_cast",
+                          {:send_packet, :server_mail_unavailable, <<id::little-64>>}}
+
           id
         end
 

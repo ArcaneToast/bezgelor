@@ -62,7 +62,10 @@ defmodule BezgelorWorld.MailTest do
 
   describe "sending" do
     test "a text mail costs the postage and arrives", %{sender: s, receiver: r} do
-      assert [%ServerCombatReward{new_value: 99_950}, %ServerMailResult{action: 1, mail_id: 0, result: :ok}] =
+      assert [
+               %ServerCombatReward{new_value: 99_950},
+               %ServerMailResult{action: 1, mail_id: 0, result: :ok}
+             ] =
                Mail.send_mail(ctx(s), send_req(r))
 
       assert credits(s) == 99_950
@@ -78,10 +81,17 @@ defmodule BezgelorWorld.MailTest do
       sword = give(s, @single, 1)
       herbs = give(s, @stackable, 4, 6)
 
-      packets = Mail.send_mail(ctx(s), send_req(r, %{credits: 1_000, item_guids: [sword.id, herbs.id]}))
+      packets =
+        Mail.send_mail(ctx(s), send_req(r, %{credits: 1_000, item_guids: [sword.id, herbs.id]}))
 
       # speed 0 = instant: 1000 + 200... NexusForever: base 1000 + a sixteenth of each sell price
-      assert [%ServerCombatReward{new_value: balance}, %ServerItemDelete{reason: :mail}, %ServerItemDelete{reason: :mail}, %ServerMailResult{result: :ok}] = packets
+      assert [
+               %ServerCombatReward{new_value: balance},
+               %ServerItemDelete{reason: :mail},
+               %ServerItemDelete{reason: :mail},
+               %ServerMailResult{result: :ok}
+             ] = packets
+
       assert balance == credits(s)
       assert credits(s) < 100_000 - 1_000 - 1_000 + 1
       assert bag_items(s) == []
@@ -89,7 +99,11 @@ defmodule BezgelorWorld.MailTest do
       [mail] = Db.list_inbox(r.character.id)
       assert mail.currency_amount == 1_000
       refute mail.is_cash_on_delivery
-      assert Enum.map(mail.attachments, &{&1.item_id, &1.quantity}) == [{@single, 1}, {@stackable, 4}]
+
+      assert Enum.map(mail.attachments, &{&1.item_id, &1.quantity}) == [
+               {@single, 1},
+               {@stackable, 4}
+             ]
     end
 
     test "unknown recipient, self, and bad items change nothing", %{sender: s, receiver: r} do
@@ -98,7 +112,8 @@ defmodule BezgelorWorld.MailTest do
       assert [%ServerMailResult{result: :mail_cannot_find_player}] =
                Mail.send_mail(ctx(s), send_req(r, %{name: "Nobody"}))
 
-      assert [%ServerMailResult{result: :mail_cannot_mail_self}] = Mail.send_mail(ctx(s), send_req(s))
+      assert [%ServerMailResult{result: :mail_cannot_mail_self}] =
+               Mail.send_mail(ctx(s), send_req(s))
 
       assert [%ServerMailResult{result: :mail_invalid_inventory_slot}] =
                Mail.send_mail(ctx(s), send_req(r, %{item_guids: [sword.id + 10_000]}))
@@ -155,7 +170,10 @@ defmodule BezgelorWorld.MailTest do
                Mail.send_mail(ctx(s), send_req(r, %{cash_on_delivery: 500}))
 
       assert [%ServerMailResult{result: :mail_cannot_have_cod_and_gift}] =
-               Mail.send_mail(ctx(s), send_req(r, %{cash_on_delivery: 500, credits: 5, item_guids: [sword.id]}))
+               Mail.send_mail(
+                 ctx(s),
+                 send_req(r, %{cash_on_delivery: 500, credits: 5, item_guids: [sword.id]})
+               )
     end
 
     test "sending more than ten in a minute is refused (rate limit)", %{sender: s, receiver: r} do
@@ -171,7 +189,9 @@ defmodule BezgelorWorld.MailTest do
 
       assert [_, %{result: :ok}] = Mail.send_mail(ctx(s), send_req(r))
       assert [_, %{result: :ok}] = Mail.send_mail(ctx(s), send_req(r))
-      assert [%ServerMailResult{result: :mail_failed_to_create}] = Mail.send_mail(ctx(s), send_req(r))
+
+      assert [%ServerMailResult{result: :mail_failed_to_create}] =
+               Mail.send_mail(ctx(s), send_req(r))
     end
 
     test "a timed delivery is stored but not shown until it arrives", %{sender: s, receiver: r} do
@@ -181,6 +201,102 @@ defmodule BezgelorWorld.MailTest do
       later = DateTime.add(DateTime.utc_now(), 3601, :second)
       assert [_] = Db.list_inbox(r.character.id, later)
       assert [%{delivery_time: 1}] = Db.list_all(r.character.id)
+    end
+  end
+
+  describe "atomicity: a failure midway undoes everything" do
+    # A trigger that makes inserting into `table` fail; DDL is transactional, so
+    # the sandbox rolls it back at the end of the test.
+    defp fail_inserts_into(table) do
+      Repo.query!("""
+      CREATE FUNCTION mail_test_fail() RETURNS trigger AS $$
+      BEGIN RAISE EXCEPTION 'injected failure'; END
+      $$ LANGUAGE plpgsql
+      """)
+
+      Repo.query!(
+        "CREATE TRIGGER mail_test_fail BEFORE INSERT ON #{table} FOR EACH ROW EXECUTE FUNCTION mail_test_fail()"
+      )
+    end
+
+    test "a send that fails storing the attachments keeps the credits and the items", %{
+      sender: s,
+      receiver: r
+    } do
+      sword = give(s, @single, 1)
+      fail_inserts_into("character_mail_attachments")
+
+      ExUnit.CaptureLog.capture_log(fn ->
+        assert [%ServerMailResult{result: :mail_failed_to_create}] =
+                 Mail.send_mail(ctx(s), send_req(r, %{credits: 700, item_guids: [sword.id]}))
+      end)
+
+      assert credits(s) == 100_000
+      assert [%{id: id}] = bag_items(s)
+      assert id == sword.id
+      assert Db.count(r.character.id) == 0
+      assert Db.search_log(event: "sent") == []
+    end
+
+    test "taking an attachment that fails to reach the bag leaves it in the mail", %{
+      sender: s,
+      receiver: r
+    } do
+      sword = give(s, @single, 1)
+      Mail.send_mail(ctx(s), send_req(r, %{item_guids: [sword.id]}))
+      [mail] = Db.list_inbox(r.character.id)
+      fail_inserts_into("inventory_items")
+
+      ExUnit.CaptureLog.capture_log(fn ->
+        assert [%ServerMailTakeAttachment{result: :mail_failed_to_create}] =
+                 Mail.take_attachment(ctx(r), %{mail_id: mail.id, index: 0, mailbox_unit_id: 99})
+      end)
+
+      assert bag_items(r) == []
+      assert [_] = Db.get_mail(mail.id).attachments
+      assert Db.search_log(event: "attachment_taken") == []
+    end
+
+    test "paying a COD that fails to notify the seller keeps the buyer's credits", %{
+      sender: s,
+      receiver: r
+    } do
+      sword = give(s, @single, 1)
+      Mail.send_mail(ctx(s), send_req(r, %{cash_on_delivery: 900, item_guids: [sword.id]}))
+      [mail] = Db.list_inbox(r.character.id)
+      fail_inserts_into("character_mail")
+
+      ExUnit.CaptureLog.capture_log(fn ->
+        assert [%ServerMailResult{result: :mail_failed_to_create}] =
+                 Mail.pay_cod(ctx(r), %{mail_id: mail.id, mailbox_unit_id: 99})
+      end)
+
+      assert credits(r) == 100_000
+      refute Db.get_mail(mail.id).has_paid_or_collected_currency
+    end
+
+    test "a return that fails changes nothing", %{sender: s, receiver: r} do
+      Mail.send_mail(ctx(s), send_req(r, %{credits: 50}))
+      [mail] = Db.list_inbox(r.character.id)
+
+      Repo.query!("""
+      CREATE FUNCTION mail_test_fail() RETURNS trigger AS $$
+      BEGIN RAISE EXCEPTION 'injected failure'; END
+      $$ LANGUAGE plpgsql
+      """)
+
+      Repo.query!(
+        "CREATE TRIGGER mail_test_fail BEFORE INSERT ON mail_log FOR EACH ROW EXECUTE FUNCTION mail_test_fail()"
+      )
+
+      ExUnit.CaptureLog.capture_log(fn ->
+        assert [%ServerMailResult{result: :mail_failed_to_create}] =
+                 Mail.return_mail(ctx(r), %{mail_id: mail.id})
+      end)
+
+      back = Db.get_mail(mail.id)
+      assert back.recipient_id == r.character.id
+      assert back.subject == "Hi"
     end
   end
 
@@ -213,8 +329,14 @@ defmodule BezgelorWorld.MailTest do
       {:ok, mail: mail}
     end
 
-    test "an attachment goes to the first free slot and is gone from the mail", %{receiver: r, mail: mail} do
-      assert [%ServerItemAdd{item_id: @stackable}, %ServerMailTakeAttachment{result: :ok, index: 1, mail_id: id}] =
+    test "an attachment goes to the first free slot and is gone from the mail", %{
+      receiver: r,
+      mail: mail
+    } do
+      assert [
+               %ServerItemAdd{item_id: @stackable},
+               %ServerMailTakeAttachment{result: :ok, index: 1, mail_id: id}
+             ] =
                Mail.take_attachment(ctx(r), %{mail_id: mail.id, index: 1, mailbox_unit_id: 99})
 
       assert id == mail.id
@@ -226,7 +348,10 @@ defmodule BezgelorWorld.MailTest do
     test "asking again takes nothing more", %{receiver: r, mail: mail} do
       req = %{mail_id: mail.id, index: 0, mailbox_unit_id: 99}
       assert [_, %{result: :ok}] = Mail.take_attachment(ctx(r), req)
-      assert [%ServerMailTakeAttachment{result: :mail_no_attachment}] = Mail.take_attachment(ctx(r), req)
+
+      assert [%ServerMailTakeAttachment{result: :mail_no_attachment}] =
+               Mail.take_attachment(ctx(r), req)
+
       assert length(bag_items(r)) == 1
     end
 
@@ -240,22 +365,37 @@ defmodule BezgelorWorld.MailTest do
       assert length(bag_items(r)) == 16
     end
 
-    test "out of reach of a mailbox, or someone else's mail, is refused", %{sender: s, receiver: r, mail: mail} do
+    test "out of reach of a mailbox, or someone else's mail, is refused", %{
+      sender: s,
+      receiver: r,
+      mail: mail
+    } do
       assert [%{result: :mail_mailbox_out_of_range}] =
-               Mail.take_attachment(ctx(r, false), %{mail_id: mail.id, index: 0, mailbox_unit_id: 99})
+               Mail.take_attachment(ctx(r, false), %{
+                 mail_id: mail.id,
+                 index: 0,
+                 mailbox_unit_id: 99
+               })
 
       assert [%{result: :mail_does_not_exist}] =
                Mail.take_attachment(ctx(s), %{mail_id: mail.id, index: 0, mailbox_unit_id: 99})
 
       assert [%{result: :mail_does_not_exist}] =
-               Mail.take_attachment(ctx(r), %{mail_id: mail.id + 999, index: 0, mailbox_unit_id: 99})
+               Mail.take_attachment(ctx(r), %{
+                 mail_id: mail.id + 999,
+                 index: 0,
+                 mailbox_unit_id: 99
+               })
 
       assert length(Db.get_mail(mail.id).attachments) == 2
     end
 
     test "an expired or not yet delivered mail cannot be taken from", %{receiver: r, mail: mail} do
       past = DateTime.add(DateTime.utc_now(), -5, :second)
-      Repo.update_all(from(m in BezgelorDb.Schema.Mail, where: m.id == ^mail.id), set: [expires_at: past])
+
+      Repo.update_all(from(m in BezgelorDb.Schema.Mail, where: m.id == ^mail.id),
+        set: [expires_at: past]
+      )
 
       assert [%{result: :mail_does_not_exist}] =
                Mail.take_attachment(ctx(r), %{mail_id: mail.id, index: 0, mailbox_unit_id: 99})
@@ -320,7 +460,12 @@ defmodule BezgelorWorld.MailTest do
   describe "cash on delivery" do
     setup %{sender: s, receiver: r} do
       sword = give(s, @single, 1)
-      Mail.send_mail(ctx(s), send_req(r, %{cash_on_delivery: 5_000, item_guids: [sword.id], subject: "Pay me"}))
+
+      Mail.send_mail(
+        ctx(s),
+        send_req(r, %{cash_on_delivery: 5_000, item_guids: [sword.id], subject: "Pay me"})
+      )
+
       [mail] = Db.list_inbox(r.character.id)
       {:ok, mail: mail}
     end
@@ -384,7 +529,11 @@ defmodule BezgelorWorld.MailTest do
       assert credits(r) == 100_000
     end
 
-    test "refusing a COD returns it to the seller without the COD", %{sender: s, receiver: r, mail: mail} do
+    test "refusing a COD returns it to the seller without the COD", %{
+      sender: s,
+      receiver: r,
+      mail: mail
+    } do
       assert [%ServerMailUnavailable{mail_id: id}, %ServerMailResult{result: :ok}] =
                Mail.return_mail(ctx(r), %{mail_id: mail.id})
 
@@ -408,7 +557,9 @@ defmodule BezgelorWorld.MailTest do
 
       Mail.take_attachment(ctx(r), %{mail_id: mail.id, index: 0, mailbox_unit_id: 99})
 
-      assert [%ServerMailResult{result: :mail_cannot_return}] = Mail.return_mail(ctx(r), %{mail_id: mail.id})
+      assert [%ServerMailResult{result: :mail_cannot_return}] =
+               Mail.return_mail(ctx(r), %{mail_id: mail.id})
+
       assert [_] = Db.list_inbox(r.character.id)
     end
 
@@ -420,7 +571,9 @@ defmodule BezgelorWorld.MailTest do
     end
 
     test "system mail cannot be returned", %{receiver: r} do
-      {:ok, mail} = Mail.send_system(r.character.id, subject: "Reward", message: "Thanks", credits: 10)
+      {:ok, mail} =
+        Mail.send_system(r.character.id, subject: "Reward", message: "Thanks", credits: 10)
+
       assert [%{result: :mail_cannot_return}] = Mail.return_mail(ctx(r), %{mail_id: mail.id})
     end
 
@@ -443,8 +596,11 @@ defmodule BezgelorWorld.MailTest do
       mails = Db.list_inbox(r.character.id)
       by = Map.new(mails, &{&1.subject, &1.id})
 
-      assert [%ServerMailResult{action: 5, result: :mail_cannot_delete}] = Mail.delete_mail(ctx(r), [by["With item"]])
-      assert [%ServerMailResult{result: :mail_cannot_delete}] = Mail.delete_mail(ctx(r), [by["Gift"]])
+      assert [%ServerMailResult{action: 5, result: :mail_cannot_delete}] =
+               Mail.delete_mail(ctx(r), [by["With item"]])
+
+      assert [%ServerMailResult{result: :mail_cannot_delete}] =
+               Mail.delete_mail(ctx(r), [by["Gift"]])
 
       assert [%ServerMailUnavailable{mail_id: id}, %ServerMailResult{action: 5, result: :ok}] =
                Mail.delete_mail(ctx(r), [by["Plain"]])
@@ -452,8 +608,11 @@ defmodule BezgelorWorld.MailTest do
       assert id == by["Plain"]
       assert length(Db.list_inbox(r.character.id)) == 2
 
-      assert [%ServerMailResult{result: :mail_does_not_exist}] = Mail.delete_mail(ctx(r), [by["Plain"]])
-      assert [%ServerMailResult{result: :mail_does_not_exist}] = Mail.delete_mail(ctx(s), [by["Gift"]])
+      assert [%ServerMailResult{result: :mail_does_not_exist}] =
+               Mail.delete_mail(ctx(r), [by["Plain"]])
+
+      assert [%ServerMailResult{result: :mail_does_not_exist}] =
+               Mail.delete_mail(ctx(s), [by["Gift"]])
     end
 
     test "after taking everything the mail can be deleted", %{sender: s, receiver: r} do
@@ -486,37 +645,62 @@ defmodule BezgelorWorld.MailTest do
 
       assert mail.sender_type == 2
       assert mail.sender_name == "Quartermaster"
-      assert BezgelorWorld.Mail.Rules.system_sender_row(mail.sender_id) == Db.sender_for_name("Quartermaster").id
+
+      assert BezgelorWorld.Mail.Rules.system_sender_row(mail.sender_id) ==
+               Db.sender_for_name("Quartermaster").id
+
       assert Bitwise.band(mail.flags, 0x08) != 0
       assert [%{item_id: @single}] = mail.attachments
-      assert [%{event: "sent", sender_name: "Quartermaster"}] = Db.search_log(recipient_id: r.character.id)
+
+      assert [%{event: "sent", sender_name: "Quartermaster"}] =
+               Db.search_log(recipient_id: r.character.id)
     end
 
     test "from a creature", %{receiver: r} do
-      {:ok, mail} = Mail.send_system(r.character.id, sender: {:creature, 12_345}, subject: "Quest done", message: "Well done")
+      {:ok, mail} =
+        Mail.send_system(r.character.id,
+          sender: {:creature, 12_345},
+          subject: "Quest done",
+          message: "Well done"
+        )
+
       assert {mail.sender_type, mail.creature_id, mail.sender_id} == {1, 12_345, 0}
     end
 
     test "counts above a stack become several attachments", %{receiver: r} do
-      {:ok, mail} = Mail.send_system(r.character.id, subject: "Herbs", message: "x", items: [{@stackable, 14}])
+      {:ok, mail} =
+        Mail.send_system(r.character.id,
+          subject: "Herbs",
+          message: "x",
+          items: [{@stackable, 14}]
+        )
+
       assert Enum.map(mail.attachments, & &1.quantity) == [6, 6, 2]
     end
 
-    test "refuses unknown items, too many attachments, bad credits, no subject, unknown characters", %{receiver: r} do
+    test "refuses unknown items, too many attachments, bad credits, no subject, unknown characters",
+         %{receiver: r} do
       assert {:error, {:unknown_item, 999_999_999}} =
                Mail.send_system(r.character.id, subject: "x", items: [{999_999_999, 1}])
 
       assert {:error, :too_many_attachments} =
                Mail.send_system(r.character.id, subject: "x", items: [{@stackable, 61}])
 
-      assert {:error, :invalid_credits} = Mail.send_system(r.character.id, subject: "x", credits: -5)
+      assert {:error, :invalid_credits} =
+               Mail.send_system(r.character.id, subject: "x", credits: -5)
+
       assert {:error, :no_subject} = Mail.send_system(r.character.id, message: "x")
       assert {:error, :no_such_character} = Mail.send_system(-1, subject: "x")
       assert Db.count(r.character.id) == 0
     end
 
     test "can be sent to a list, reporting failures", %{sender: s, receiver: r} do
-      result = Mail.send_system_many([s.character.id, r.character.id, -1], subject: "Event", message: "Prize")
+      result =
+        Mail.send_system_many([s.character.id, r.character.id, -1],
+          subject: "Event",
+          message: "Prize"
+        )
+
       assert result.sent == 2
       assert [{-1, :no_such_character}] = result.failed
     end

@@ -113,7 +113,8 @@ defmodule BezgelorWorld.Mail.Admin do
   Send again what a log row says an expired or deleted mail held (attachments
   and uncollected credits) to its recipient, as new system mail.
   """
-  @spec restore(integer(), integer() | nil) :: {:ok, BezgelorDb.Schema.Mail.t()} | {:error, term()}
+  @spec restore(integer(), integer() | nil) ::
+          {:ok, BezgelorDb.Schema.Mail.t()} | {:error, term()}
   def restore(log_id, admin_account_id) do
     case Repo.get(BezgelorDb.Schema.MailLog, log_id) do
       %{event: event} = row when event in ["expired_deleted", "admin_deleted"] ->
@@ -123,7 +124,9 @@ defmodule BezgelorWorld.Mail.Admin do
           Mail.send_system(row.recipient_id,
             sender: {:name, "Game Master"},
             subject: "Restored: " <> (row.subject || ""),
-            message: "This mail was removed. Its contents are returned to you.\n\n" <> (row.message || ""),
+            message:
+              "This mail was removed. Its contents are returned to you.\n\n" <>
+                (row.message || ""),
             credits: row.credits,
             items: Enum.map(row.attachments, &{&1["item_id"], &1["quantity"]}),
             expires: :default,
@@ -166,8 +169,10 @@ defmodule BezgelorWorld.Mail.Admin do
               subject: mail.subject,
               message: mail.message,
               credits: BezgelorWorld.Mail.Rules.uncollected_credits(mail),
-              cod: if(BezgelorWorld.Mail.Rules.unpaid_cod?(mail), do: mail.currency_amount, else: 0),
-              attachments: Enum.map(mail.attachments, &%{"item_id" => &1.item_id, "quantity" => &1.quantity}),
+              cod:
+                if(BezgelorWorld.Mail.Rules.unpaid_cod?(mail), do: mail.currency_amount, else: 0),
+              attachments:
+                Enum.map(mail.attachments, &%{"item_id" => &1.item_id, "quantity" => &1.quantity}),
               admin_account_id: admin_account_id,
               details: %{"reason" => reason}
             })
@@ -182,7 +187,11 @@ defmodule BezgelorWorld.Mail.Admin do
     case result do
       {:ok, mail} ->
         Service.unavailable(mail.recipient_id, [mail.id])
-        Logger.info("[Mail] admin #{inspect(admin_account_id)} deleted mail #{mail.id} of character #{mail.recipient_id}")
+
+        Logger.info(
+          "[Mail] admin #{inspect(admin_account_id)} deleted mail #{mail.id} of character #{mail.recipient_id}"
+        )
+
         :telemetry.execute([:bezgelor, :mail, :deleted], %{count: 1}, %{by: :admin})
         {:ok, mail}
 

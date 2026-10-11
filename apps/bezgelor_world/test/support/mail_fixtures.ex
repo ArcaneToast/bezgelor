@@ -15,7 +15,10 @@ defmodule BezgelorWorld.MailFixtures do
 
     realm =
       List.first(Realms.list_realms()) ||
-        elem(Realms.create_realm(%{name: "MailW", address: "127.0.0.1", port: 24000, type: :pve}), 1)
+        elem(
+          Realms.create_realm(%{name: "MailW", address: "127.0.0.1", port: 24000, type: :pve}),
+          1
+        )
 
     # Letters only (character names), unique per run.
     suffix =
@@ -38,7 +41,9 @@ defmodule BezgelorWorld.MailFixtures do
         world_zone_id: 647
       })
 
-    {:ok, _} = DbInventory.modify_currency(character.id, :gold, Keyword.get(opts, :credits, 100_000))
+    {:ok, _} =
+      DbInventory.modify_currency(character.id, :gold, Keyword.get(opts, :credits, 100_000))
+
     %{account: account, character: character}
   end
 
@@ -53,7 +58,9 @@ defmodule BezgelorWorld.MailFixtures do
 
   @doc "Put an item in the player's bags."
   def give(p, item_id, quantity, max_stack \\ 1) do
-    {:ok, [item]} = DbInventory.add_item(p.character.id, item_id, quantity, %{max_stack: max_stack})
+    {:ok, [item]} =
+      DbInventory.add_item(p.character.id, item_id, quantity, %{max_stack: max_stack})
+
     item
   end
 

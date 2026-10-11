@@ -21,7 +21,10 @@ defmodule BezgelorWorld.Mail.ExpiryTest do
 
   defp expire(ids) do
     past = DateTime.add(DateTime.utc_now(), -5, :second)
-    Repo.update_all(from(m in BezgelorDb.Schema.Mail, where: m.id in ^List.wrap(ids)), set: [expires_at: past])
+
+    Repo.update_all(from(m in BezgelorDb.Schema.Mail, where: m.id in ^List.wrap(ids)),
+      set: [expires_at: past]
+    )
   end
 
   defp player_mail(from, to, extra \\ %{}) do
@@ -61,11 +64,17 @@ defmodule BezgelorWorld.Mail.ExpiryTest do
     assert [{:unavailable, rid, [id]}] = Expiry.sweep()
     assert {rid, id} == {r.character.id, m.id}
     assert Db.get_mail(m.id) == nil
-    assert [%{event: "expired_deleted", attachments: []}] = Db.search_log(event: "expired_deleted")
+
+    assert [%{event: "expired_deleted", attachments: []}] =
+             Db.search_log(event: "expired_deleted")
+
     _ = s
   end
 
-  test "a player's mail with an item goes back to the sender, with a new clock", %{sender: s, receiver: r} do
+  test "a player's mail with an item goes back to the sender, with a new clock", %{
+    sender: s,
+    receiver: r
+  } do
     mail = player_mail(s, r)
     expire(mail.id)
 
@@ -79,7 +88,10 @@ defmodule BezgelorWorld.Mail.ExpiryTest do
     assert back.subject == "Expired: Sword"
     assert length(back.attachments) == 1
     assert DateTime.diff(back.expires_at, DateTime.utc_now()) > 29 * 86_400
-    assert [%{event: "expired_returned", recipient_id: rid}] = Db.search_log(event: "expired_returned")
+
+    assert [%{event: "expired_returned", recipient_id: rid}] =
+             Db.search_log(event: "expired_returned")
+
     assert rid == s.character.id
   end
 
@@ -96,13 +108,21 @@ defmodule BezgelorWorld.Mail.ExpiryTest do
   end
 
   test "mail that can't go back is deleted with its contents logged", %{receiver: r} do
-    {:ok, mail} = Mail.send_system(r.character.id, subject: "Reward", items: [{@single, 1}], credits: 77)
+    {:ok, mail} =
+      Mail.send_system(r.character.id, subject: "Reward", items: [{@single, 1}], credits: 77)
+
     expire(mail.id)
     Expiry.sweep()
 
     assert Db.get_mail(mail.id) == nil
 
-    assert [%{event: "expired_deleted", credits: 77, attachments: [%{"item_id" => @single, "quantity" => 1}]}] =
+    assert [
+             %{
+               event: "expired_deleted",
+               credits: 77,
+               attachments: [%{"item_id" => @single, "quantity" => 1}]
+             }
+           ] =
              Db.search_log(event: "expired_deleted")
   end
 

@@ -116,7 +116,10 @@ defmodule BezgelorWorld.Mail.Service do
     end
   rescue
     error ->
-      Logger.error("[Mail] login push failed: " <> Exception.format(:error, error, __STACKTRACE__))
+      Logger.error(
+        "[Mail] login push failed: " <> Exception.format(:error, error, __STACKTRACE__)
+      )
+
       {:reply, :ok, state}
   end
 
@@ -127,8 +130,10 @@ defmodule BezgelorWorld.Mail.Service do
     {:reply, allowed?, %{state | sends: Map.put(state.sends, cid, history)}}
   end
 
+  # An explicit pass (tests, diagnostics) leaves the periodic tick's window alone.
   def handle_call({:tick, now}, _from, state) do
-    state = deliver_due(state, now)
+    after_delivery = deliver_due(state, now)
+    state = %{after_delivery | last_tick: state.last_tick}
     Expiry.sweep(now) |> apply_effects(state) |> then(&{:reply, :ok, &1})
   end
 
@@ -140,11 +145,12 @@ defmodule BezgelorWorld.Mail.Service do
   @impl true
   def handle_cast({:push, cid, ids}, state), do: {:noreply, push_mails(state, cid, ids)}
 
-  def handle_cast({:unavailable, cid, ids}, state), do: {:noreply, send_unavailable(state, cid, ids)}
+  def handle_cast({:unavailable, cid, ids}, state),
+    do: {:noreply, send_unavailable(state, cid, ids)}
 
   def handle_cast({:sync, cid}, state) do
-    case state.known[cid] do
-      %{pid: pid, synced: true} -> {:noreply, send_inbox(state, cid, pid, :sync)}
+    case {state.known[cid], session_pid(cid)} do
+      {%{pid: pid, synced: true}, pid} -> {:noreply, send_inbox(state, cid, pid, :sync)}
       _ -> {:noreply, state}
     end
   end
@@ -195,11 +201,13 @@ defmodule BezgelorWorld.Mail.Service do
 
     if why == :login or mails != [] do
       unread? = Enum.any?(mails, &((&1.flags &&& Rules.flag_read()) == 0))
-      transmit(pid, %ServerMailAvailable{new_mail: unread? and why != :sync, mails: wire(mails, now)})
 
-      Logger.info(
-        "[Mail] sent #{length(mails)} mail(s) to character #{cid} (#{why})"
-      )
+      transmit(pid, %ServerMailAvailable{
+        new_mail: unread? and why != :sync,
+        mails: wire(mails, now)
+      })
+
+      Logger.info("[Mail] sent #{length(mails)} mail(s) to character #{cid} (#{why})")
     end
 
     ids = Enum.reduce(mails, entry.ids, &MapSet.put(&2, &1.id))
@@ -223,8 +231,15 @@ defmodule BezgelorWorld.Mail.Service do
           state
         else
           transmit(pid, %ServerMailAvailable{new_mail: true, mails: wire(mails, now)})
-          Logger.debug("[Mail] pushed mail #{inspect(Enum.map(mails, & &1.id))} to character #{cid}")
-          :telemetry.execute([:bezgelor, :mail, :pushed], %{count: length(mails)}, %{character_id: cid})
+
+          Logger.debug(
+            "[Mail] pushed mail #{inspect(Enum.map(mails, & &1.id))} to character #{cid}"
+          )
+
+          :telemetry.execute([:bezgelor, :mail, :pushed], %{count: length(mails)}, %{
+            character_id: cid
+          })
+
           ids = Enum.reduce(mails, entry.ids, &MapSet.put(&2, &1.id))
           put_in(state.known[cid].ids, ids)
         end
@@ -240,18 +255,19 @@ defmodule BezgelorWorld.Mail.Service do
         Enum.each(ids, &transmit(pid, %ServerMailUnavailable{mail_id: &1}))
 
         case state.known[cid] do
-          nil -> state
-          entry -> put_in(state.known[cid].ids, Enum.reduce(ids, entry.ids, &MapSet.delete(&2, &1)))
+          nil ->
+            state
+
+          entry ->
+            put_in(state.known[cid].ids, Enum.reduce(ids, entry.ids, &MapSet.delete(&2, &1)))
         end
     end
   end
 
-  defp online_pid(state, cid) do
-    case state.known[cid] do
-      %{pid: pid} -> pid
-      nil -> session_pid(cid)
-    end
-  end
+  # Who is playing the character now: the WorldManager session (unregistered when
+  # the player goes back to character select or disconnects), never the pid a
+  # push once went to, which may have moved on to another character.
+  defp online_pid(_state, cid), do: session_pid(cid)
 
   defp session_pid(cid) do
     case WorldManager.get_session_by_character(cid) do
@@ -277,7 +293,10 @@ defmodule BezgelorWorld.Mail.Service do
     |> Map.put(:last_tick, now)
   rescue
     error ->
-      Logger.error("[Mail] delivery pass failed: " <> Exception.format(:error, error, __STACKTRACE__))
+      Logger.error(
+        "[Mail] delivery pass failed: " <> Exception.format(:error, error, __STACKTRACE__)
+      )
+
       state
   end
 
@@ -290,7 +309,10 @@ defmodule BezgelorWorld.Mail.Service do
           Expiry.sweep(now)
         rescue
           error ->
-            Logger.error("[Mail] expiry sweep failed: " <> Exception.format(:error, error, __STACKTRACE__))
+            Logger.error(
+              "[Mail] expiry sweep failed: " <> Exception.format(:error, error, __STACKTRACE__)
+            )
+
             []
         end
 

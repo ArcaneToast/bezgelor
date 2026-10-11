@@ -95,14 +95,21 @@ defmodule BezgelorProtocol.ClientOracle.MailPacketsTest do
 
     test "ten attachments" do
       attachments = for i <- 1..10, do: %{item_id: 1000 + i, stack_count: i}
-      check(ServerMailAvailable, %ServerMailAvailable{mails: [player_mail(5, %{attachments: attachments})]})
+
+      check(ServerMailAvailable, %ServerMailAvailable{
+        mails: [player_mail(5, %{attachments: attachments})]
+      })
     end
   end
 
   describe "the small mail messages" do
     for {action, name} <- [{1, "send"}, {2, "take cash"}, {3, "pay COD"}, {5, "delete"}] do
       test "ServerMailResult #{name}" do
-        check(ServerMailResult, %ServerMailResult{action: unquote(action), mail_id: 42, result: :ok})
+        check(ServerMailResult, %ServerMailResult{
+          action: unquote(action),
+          mail_id: 42,
+          result: :ok
+        })
       end
     end
 
@@ -115,7 +122,11 @@ defmodule BezgelorProtocol.ClientOracle.MailPacketsTest do
     end
 
     test "ServerMailTakeAttachment" do
-      check(ServerMailTakeAttachment, %ServerMailTakeAttachment{mail_id: 77, result: :ok, index: 2})
+      check(ServerMailTakeAttachment, %ServerMailTakeAttachment{
+        mail_id: 77,
+        result: :ok,
+        index: 2
+      })
 
       check(ServerMailTakeAttachment, %ServerMailTakeAttachment{
         mail_id: 77,
@@ -124,7 +135,8 @@ defmodule BezgelorProtocol.ClientOracle.MailPacketsTest do
       })
     end
 
-    test "ServerMailUnavailable", do: check(ServerMailUnavailable, %ServerMailUnavailable{mail_id: 9})
+    test "ServerMailUnavailable",
+      do: check(ServerMailUnavailable, %ServerMailUnavailable{mail_id: 9})
 
     test "ServerMailItemDeprecation" do
       check(ServerMailItemDeprecation, %ServerMailItemDeprecation{mail_ids: [1, 2, 3]})
@@ -135,7 +147,9 @@ defmodule BezgelorProtocol.ClientOracle.MailPacketsTest do
   # The client's decoded struct (hex of its in-memory layout), so values are
   # checked, not only the number of bits consumed.
   defp decoded(module, packet) do
-    {:ok, %{struct: hex}} = ClientOracle.unpack(module.opcode(), ClientOracle.encode(module, packet))
+    {:ok, %{struct: hex}} =
+      ClientOracle.unpack(module.opcode(), ClientOracle.encode(module, packet))
+
     Base.decode16!(hex, case: :lower)
   end
 
@@ -209,7 +223,10 @@ defmodule BezgelorProtocol.ClientOracle.MailPacketsTest do
       assert :ok = ClientOracle.accepts?(:server_entity_create, payload)
 
       assert {:error, _} =
-               ClientOracle.accepts?(:server_entity_create, binary_part(payload, 0, byte_size(payload) - 4))
+               ClientOracle.accepts?(
+                 :server_entity_create,
+                 binary_part(payload, 0, byte_size(payload) - 4)
+               )
     end
 
     test "with the stats captured at its spawn" do
@@ -227,7 +244,8 @@ defmodule BezgelorProtocol.ClientOracle.MailPacketsTest do
     end
 
     test "the model is 18 bits, so it differs from a creature's 26" do
-      mailbox = ClientOracle.encode(ServerEntityCreate, ServerEntityCreate.from_creature(mailbox_state()))
+      mailbox =
+        ClientOracle.encode(ServerEntityCreate, ServerEntityCreate.from_creature(mailbox_state()))
 
       creature =
         ClientOracle.encode(
@@ -257,5 +275,4 @@ defmodule BezgelorProtocol.ClientOracle.MailPacketsTest do
       })
     end
   end
-
 end

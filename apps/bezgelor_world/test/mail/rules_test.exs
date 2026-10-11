@@ -88,12 +88,16 @@ defmodule BezgelorWorld.Mail.RulesTest do
     end
 
     test "the delivery speed must be 0, 1 or 2" do
-      assert {:error, :mail_invalid_delivery_speed} = Rules.check_send(req(%{delivery_speed: 3}), facts())
+      assert {:error, :mail_invalid_delivery_speed} =
+               Rules.check_send(req(%{delivery_speed: 3}), facts())
     end
 
     test "the recipient must exist and not be the sender" do
-      assert {:error, :mail_cannot_find_player} = Rules.check_send(req(), facts(%{recipient: nil}))
-      assert {:error, :mail_cannot_mail_self} = Rules.check_send(req(), facts(%{recipient: %{id: 1}}))
+      assert {:error, :mail_cannot_find_player} =
+               Rules.check_send(req(), facts(%{recipient: nil}))
+
+      assert {:error, :mail_cannot_mail_self} =
+               Rules.check_send(req(), facts(%{recipient: %{id: 1}}))
     end
 
     test "a blocked sender is squelched" do
@@ -103,8 +107,13 @@ defmodule BezgelorWorld.Mail.RulesTest do
     test "text: both parts needed, bounded, no control characters" do
       assert {:error, :mail_invalid_text} = Rules.check_send(req(%{subject: ""}), facts())
       assert {:error, :mail_invalid_text} = Rules.check_send(req(%{message: ""}), facts())
-      assert {:error, :mail_invalid_text} = Rules.check_send(req(%{subject: String.duplicate("x", 129)}), facts())
-      assert {:error, :mail_invalid_text} = Rules.check_send(req(%{message: String.duplicate("x", 4097)}), facts())
+
+      assert {:error, :mail_invalid_text} =
+               Rules.check_send(req(%{subject: String.duplicate("x", 129)}), facts())
+
+      assert {:error, :mail_invalid_text} =
+               Rules.check_send(req(%{message: String.duplicate("x", 4097)}), facts())
+
       assert {:error, :mail_invalid_text} = Rules.check_send(req(%{message: "a\u0007b"}), facts())
       assert {:ok, _} = Rules.check_send(req(%{message: "line one\nline two\ttab"}), facts())
       assert {:ok, _} = Rules.check_send(req(%{subject: String.duplicate("é", 128)}), facts())
@@ -112,10 +121,19 @@ defmodule BezgelorWorld.Mail.RulesTest do
 
     test "a COD and a gift are exclusive; a COD needs an attachment" do
       assert {:error, :mail_cannot_have_cod_and_gift} =
-               Rules.check_send(req(%{cash_on_delivery: 5, credits: 5}), facts(%{items: [item(1)]}))
+               Rules.check_send(
+                 req(%{cash_on_delivery: 5, credits: 5}),
+                 facts(%{items: [item(1)]})
+               )
 
-      assert {:error, :mail_failed_to_create} = Rules.check_send(req(%{cash_on_delivery: 5}), facts())
-      assert {:ok, _} = Rules.check_send(req(%{cash_on_delivery: 5, item_guids: [1]}), facts(%{items: [item(1)]}))
+      assert {:error, :mail_failed_to_create} =
+               Rules.check_send(req(%{cash_on_delivery: 5}), facts())
+
+      assert {:ok, _} =
+               Rules.check_send(
+                 req(%{cash_on_delivery: 5, item_guids: [1]}),
+                 facts(%{items: [item(1)]})
+               )
     end
 
     test "attachments and credits need a mailbox in range" do
@@ -144,7 +162,10 @@ defmodule BezgelorWorld.Mail.RulesTest do
 
     test "at most ten attachments" do
       many = for i <- 1..11, do: item(i)
-      assert {:error, :mail_cannot_send_attachments} = Rules.check_send(req(), facts(%{items: many}))
+
+      assert {:error, :mail_cannot_send_attachments} =
+               Rules.check_send(req(), facts(%{items: many}))
+
       assert {:ok, _} = Rules.check_send(req(), facts(%{items: Enum.take(many, 10)}))
     end
 
@@ -167,7 +188,8 @@ defmodule BezgelorWorld.Mail.RulesTest do
       assert {:error, :mail_invalid_delivery_speed} =
                Rules.check_send(req(%{delivery_speed: 3, subject: ""}), facts(%{recipient: nil}))
 
-      assert {:error, :mail_invalid_text} = Rules.check_send(req(%{subject: ""}), facts(%{recipient: nil}))
+      assert {:error, :mail_invalid_text} =
+               Rules.check_send(req(%{subject: ""}), facts(%{recipient: nil}))
     end
   end
 
@@ -214,7 +236,10 @@ defmodule BezgelorWorld.Mail.RulesTest do
 
     test "days left (negative once expired, 0 when never)" do
       assert_in_delta Rules.expiry_days_left(mail(), @now), 30.0, 0.001
-      assert Rules.expiry_days_left(mail(%{expires_at: DateTime.add(@now, -43_200)}), @now) == -0.5
+
+      assert Rules.expiry_days_left(mail(%{expires_at: DateTime.add(@now, -43_200)}), @now) ==
+               -0.5
+
       assert Rules.expiry_days_left(mail(%{expires_at: nil}), @now) == 0.0
     end
   end
@@ -228,16 +253,25 @@ defmodule BezgelorWorld.Mail.RulesTest do
     end
 
     test "collected credits and a paid COD are not" do
-      refute Rules.has_contents?(mail(%{currency_amount: 10, has_paid_or_collected_currency: true}))
+      refute Rules.has_contents?(
+               mail(%{currency_amount: 10, has_paid_or_collected_currency: true})
+             )
 
       refute Rules.has_contents?(
-               mail(%{currency_amount: 10, is_cash_on_delivery: true, has_paid_or_collected_currency: true})
+               mail(%{
+                 currency_amount: 10,
+                 is_cash_on_delivery: true,
+                 has_paid_or_collected_currency: true
+               })
              )
     end
 
     test "credits to collect exclude a COD" do
       assert Rules.uncollected_credits(mail(%{currency_amount: 10})) == 10
-      assert Rules.uncollected_credits(mail(%{currency_amount: 10, is_cash_on_delivery: true})) == 0
+
+      assert Rules.uncollected_credits(mail(%{currency_amount: 10, is_cash_on_delivery: true})) ==
+               0
+
       assert Rules.unpaid_cod?(mail(%{currency_amount: 10, is_cash_on_delivery: true}))
       refute Rules.unpaid_cod?(mail(%{currency_amount: 10}))
     end
@@ -264,13 +298,25 @@ defmodule BezgelorWorld.Mail.RulesTest do
     test "a player's mail with contents goes back to a living sender" do
       assert Rules.expiry_action(mail(%{attachments: [attachment()]}), true) == :return
       assert Rules.expiry_action(mail(%{currency_amount: 5}), true) == :return
-      assert Rules.expiry_action(mail(%{currency_amount: 5, is_cash_on_delivery: true, attachments: [attachment()]}), true) == :return
+
+      assert Rules.expiry_action(
+               mail(%{
+                 currency_amount: 5,
+                 is_cash_on_delivery: true,
+                 attachments: [attachment()]
+               }),
+               true
+             ) == :return
     end
 
     test "otherwise the contents are destroyed (and logged)" do
       assert Rules.expiry_action(mail(%{attachments: [attachment()]}), false) == :delete
-      assert Rules.expiry_action(mail(%{attachments: [attachment()], flags: 0x08}), true) == :delete
-      assert Rules.expiry_action(mail(%{attachments: [attachment()], sender_type: 2}), true) == :delete
+
+      assert Rules.expiry_action(mail(%{attachments: [attachment()], flags: 0x08}), true) ==
+               :delete
+
+      assert Rules.expiry_action(mail(%{attachments: [attachment()], sender_type: 2}), true) ==
+               :delete
     end
   end
 
@@ -321,12 +367,19 @@ defmodule BezgelorWorld.Mail.RulesTest do
 
       paid =
         Rules.to_wire(
-          mail(%{currency_amount: 500, is_cash_on_delivery: true, has_paid_or_collected_currency: true}),
+          mail(%{
+            currency_amount: 500,
+            is_cash_on_delivery: true,
+            has_paid_or_collected_currency: true
+          }),
           @now
         )
 
       assert {paid.cost_on_delivery_amount, paid.currency_sent_amount} == {0, 0}
-      taken = Rules.to_wire(mail(%{currency_amount: 500, has_paid_or_collected_currency: true}), @now)
+
+      taken =
+        Rules.to_wire(mail(%{currency_amount: 500, has_paid_or_collected_currency: true}), @now)
+
       assert taken.currency_sent_amount == 0
     end
 
@@ -347,7 +400,9 @@ defmodule BezgelorWorld.Mail.RulesTest do
 
     test "localized text ids replace the text" do
       wire = Rules.to_wire(mail(%{text_entry_subject: 77, text_entry_message: 78}), @now)
-      assert {wire.subject, wire.message, wire.subject_string_id, wire.body_string_id} == {"", "", 77, 78}
+
+      assert {wire.subject, wire.message, wire.subject_string_id, wire.body_string_id} ==
+               {"", "", 77, 78}
     end
 
     test "mail that never expires carries the NoExpiry flag" do

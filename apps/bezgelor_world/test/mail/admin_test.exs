@@ -25,13 +25,23 @@ defmodule BezgelorWorld.Mail.AdminTest do
   describe "recipients" do
     test "by name, ignoring case and reporting unknown names", %{a: a, b: b} do
       assert {:ok, found, ["Nobody"]} =
-               Admin.resolve({:names, [String.upcase(a.character.name), " " <> b.character.name, "Nobody", a.character.name]})
+               Admin.resolve(
+                 {:names,
+                  [
+                    String.upcase(a.character.name),
+                    " " <> b.character.name,
+                    "Nobody",
+                    a.character.name
+                  ]}
+               )
 
       assert Enum.map(found, & &1.id) == [a.character.id, b.character.id]
     end
 
     test "by id skips characters that don't exist", %{a: a} do
-      assert {:ok, [%{id: id, name: name}], []} = Admin.resolve({:characters, [a.character.id, -5]})
+      assert {:ok, [%{id: id, name: name}], []} =
+               Admin.resolve({:characters, [a.character.id, -5]})
+
       assert {id, name} == {a.character.id, a.character.name}
     end
 
@@ -55,7 +65,8 @@ defmodule BezgelorWorld.Mail.AdminTest do
   end
 
   describe "send_system/3" do
-    test "to one character with credits and attachments, logged as admin_sent", %{a: a, b: b} = ctx do
+    test "to one character with credits and attachments, logged as admin_sent",
+         %{a: a, b: b} = ctx do
       admin = admin_account(ctx)
 
       assert {:ok, %{sent: 1, failed: [], unknown: []}} =
@@ -73,9 +84,20 @@ defmodule BezgelorWorld.Mail.AdminTest do
 
       [mail] = Db.list_inbox(b.character.id)
       assert %{sender_type: 2, sender_name: "Game Master", currency_amount: 5_000} = mail
-      assert Enum.map(mail.attachments, &{&1.item_id, &1.quantity}) == [{@single, 1}, {@stackable, 3}]
 
-      assert [%{event: "admin_sent", admin_account_id: ^admin, credits: 5_000, recipient_name: name}] =
+      assert Enum.map(mail.attachments, &{&1.item_id, &1.quantity}) == [
+               {@single, 1},
+               {@stackable, 3}
+             ]
+
+      assert [
+               %{
+                 event: "admin_sent",
+                 admin_account_id: ^admin,
+                 credits: 5_000,
+                 recipient_name: name
+               }
+             ] =
                Db.search_log(event: "admin_sent")
 
       assert name == b.character.name
@@ -98,7 +120,11 @@ defmodule BezgelorWorld.Mail.AdminTest do
       online(a)
 
       assert {:ok, %{sent: n}} =
-               Admin.send_system(:online, [subject: "Maintenance soon", message: "m"], admin_account(ctx))
+               Admin.send_system(
+                 :online,
+                 [subject: "Maintenance soon", message: "m"],
+                 admin_account(ctx)
+               )
 
       assert n >= 1
       assert Db.count(a.character.id) == 1
@@ -118,19 +144,41 @@ defmodule BezgelorWorld.Mail.AdminTest do
 
     test "a bad item fails the request before anything is sent", %{b: b} = ctx do
       assert {:error, {:unknown_item, 999_999_999}} =
-               Admin.send_system({:characters, [b.character.id]}, [subject: "x", items: [{999_999_999, 1}]], admin_account(ctx))
+               Admin.send_system(
+                 {:characters, [b.character.id]},
+                 [subject: "x", items: [{999_999_999, 1}]],
+                 admin_account(ctx)
+               )
 
-      assert {:error, :no_subject} = Admin.send_system({:characters, [b.character.id]}, [message: "x"], admin_account(ctx))
-      assert {:error, :invalid_credits} = Admin.send_system({:characters, [b.character.id]}, [subject: "x", credits: -1], admin_account(ctx))
-      assert {:error, :no_recipients} = Admin.send_system({:names, ["Nobody"]}, [subject: "x"], admin_account(ctx))
+      assert {:error, :no_subject} =
+               Admin.send_system(
+                 {:characters, [b.character.id]},
+                 [message: "x"],
+                 admin_account(ctx)
+               )
+
+      assert {:error, :invalid_credits} =
+               Admin.send_system(
+                 {:characters, [b.character.id]},
+                 [subject: "x", credits: -1],
+                 admin_account(ctx)
+               )
+
+      assert {:error, :no_recipients} =
+               Admin.send_system({:names, ["Nobody"]}, [subject: "x"], admin_account(ctx))
+
       assert Db.count(b.character.id) == 0
     end
   end
 
   describe "deleting and restoring" do
-    test "an admin can delete mail with contents; the log keeps them, the client is told", %{a: a, b: b} = ctx do
+    test "an admin can delete mail with contents; the log keeps them, the client is told",
+         %{a: a, b: b} = ctx do
       online(b)
-      {:ok, mail} = Mail.send_system(b.character.id, subject: "Loot", credits: 900, items: [{@single, 1}])
+
+      {:ok, mail} =
+        Mail.send_system(b.character.id, subject: "Loot", credits: 900, items: [{@single, 1}])
+
       Service.sync()
       _ = a
 
@@ -153,7 +201,14 @@ defmodule BezgelorWorld.Mail.AdminTest do
     end
 
     test "restore sends the contents of a deleted mail again", %{b: b} = ctx do
-      {:ok, mail} = Mail.send_system(b.character.id, subject: "Loot", message: "yours", credits: 900, items: [{@single, 1}])
+      {:ok, mail} =
+        Mail.send_system(b.character.id,
+          subject: "Loot",
+          message: "yours",
+          credits: 900,
+          items: [{@single, 1}]
+        )
+
       {:ok, _} = Admin.delete_mail(mail.id, admin_account(ctx), "oops")
       [row] = Db.search_log(event: "admin_deleted")
 
@@ -181,7 +236,13 @@ defmodule BezgelorWorld.Mail.AdminTest do
       {:ok, _} = Mail.send_system(b.character.id, subject: "Now")
       {:ok, _} = Mail.send_system(b.character.id, subject: "Later", speed: :day)
       {:ok, _} = Mail.send_system(b.character.id, subject: "Old", expires: {:days, -1})
-      assert Enum.sort(Enum.map(Admin.mailbox(b.character.id), & &1.subject)) == ["Later", "Now", "Old"]
+
+      assert Enum.sort(Enum.map(Admin.mailbox(b.character.id), & &1.subject)) == [
+               "Later",
+               "Now",
+               "Old"
+             ]
+
       assert length(Db.list_inbox(b.character.id)) == 1
     end
   end
@@ -206,7 +267,13 @@ defmodule BezgelorWorld.Mail.AdminTest do
 
     test "saved ones come after the built-in ones and can be fetched by id" do
       {:ok, saved} =
-        Db.create_template(%{name: "Mine", subject: "S", message: "M", credits: 5, sender_name: "Me"})
+        Db.create_template(%{
+          name: "Mine",
+          subject: "S",
+          message: "M",
+          credits: 5,
+          sender_name: "Me"
+        })
 
       assert List.last(Templates.all()).id == "custom:#{saved.id}"
       assert %{name: "Mine", credits: 5, sender_name: "Me"} = Templates.get("custom:#{saved.id}")

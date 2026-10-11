@@ -88,7 +88,8 @@ defmodule BezgelorPortal.MailView do
   `item_id`) per line, comma-separated lines accepted. `{:ok, [{id, count}]}`
   or `{:error, message}`.
   """
-  @spec parse_attachments(String.t()) :: {:ok, [{pos_integer(), pos_integer()}]} | {:error, String.t()}
+  @spec parse_attachments(String.t()) ::
+          {:ok, [{pos_integer(), pos_integer()}]} | {:error, String.t()}
   def parse_attachments(text) do
     text
     |> String.split(["\n", ","], trim: true)
@@ -96,9 +97,15 @@ defmodule BezgelorPortal.MailView do
     |> Enum.reject(&(&1 == ""))
     |> Enum.reduce_while({:ok, []}, fn line, {:ok, acc} ->
       case Regex.run(~r/^(\d+)(?:\s*[x×\s]\s*(\d+))?$/u, line) do
-        [_, id] -> {:cont, {:ok, acc ++ [{String.to_integer(id), 1}]}}
-        [_, id, count] -> add_counted(acc, id, count, line)
-        _ -> {:halt, {:error, "Cannot read the attachment line #{inspect(line)}; use `item_id count`."}}
+        [_, id] ->
+          {:cont, {:ok, acc ++ [{String.to_integer(id), 1}]}}
+
+        [_, id, count] ->
+          add_counted(acc, id, count, line)
+
+        _ ->
+          {:halt,
+           {:error, "Cannot read the attachment line #{inspect(line)}; use `item_id count`."}}
       end
     end)
   end
@@ -122,6 +129,9 @@ defmodule BezgelorPortal.MailView do
   @doc "Split a list of names (commas or new lines)."
   @spec parse_names(String.t()) :: [String.t()]
   def parse_names(text) do
-    text |> String.split(["\n", ","], trim: true) |> Enum.map(&String.trim/1) |> Enum.reject(&(&1 == ""))
+    text
+    |> String.split(["\n", ","], trim: true)
+    |> Enum.map(&String.trim/1)
+    |> Enum.reject(&(&1 == ""))
   end
 end

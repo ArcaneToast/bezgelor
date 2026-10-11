@@ -172,7 +172,12 @@ defmodule BezgelorWorld.Handler.MailHandler do
     @impl true
     def handle(payload, state),
       do:
-        MailHandler.dispatch(:client_mail_take_attachment, payload, state, &Mail.take_attachment/2)
+        MailHandler.dispatch(
+          :client_mail_take_attachment,
+          payload,
+          state,
+          &Mail.take_attachment/2
+        )
   end
 
   defmodule TakeCash do
@@ -195,6 +200,11 @@ defmodule BezgelorWorld.Handler.MailHandler do
     @impl true
     def handle(payload, state),
       do:
-        MailHandler.dispatch(:client_mail_take_all_from_selection, payload, state, &Mail.take_all/2)
+        MailHandler.dispatch(
+          :client_mail_take_all_from_selection,
+          payload,
+          state,
+          &Mail.take_all/2
+        )
   end
 end

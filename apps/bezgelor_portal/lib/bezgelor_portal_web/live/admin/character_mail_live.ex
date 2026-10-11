@@ -33,12 +33,15 @@ defmodule BezgelorPortalWeb.Admin.CharacterMailLive do
     else
       false ->
         {:ok,
-         socket |> put_flash(:error, "You need the characters.view_mail permission.") |> push_navigate(to: ~p"/admin/characters"),
-         layout: {BezgelorPortalWeb.Layouts, :admin}}
+         socket
+         |> put_flash(:error, "You need the characters.view_mail permission.")
+         |> push_navigate(to: ~p"/admin/characters"), layout: {BezgelorPortalWeb.Layouts, :admin}}
 
       _ ->
-        {:ok, socket |> put_flash(:error, "Character not found") |> push_navigate(to: ~p"/admin/characters"),
-         layout: {BezgelorPortalWeb.Layouts, :admin}}
+        {:ok,
+         socket
+         |> put_flash(:error, "Character not found")
+         |> push_navigate(to: ~p"/admin/characters"), layout: {BezgelorPortalWeb.Layouts, :admin}}
     end
   end
 
@@ -51,13 +54,19 @@ defmodule BezgelorPortalWeb.Admin.CharacterMailLive do
     ~H"""
     <div class="space-y-6">
       <div>
-        <.link navigate={~p"/admin/characters/#{@character.id}"} class="text-sm text-base-content/70 hover:text-primary flex items-center gap-1">
+        <.link
+          navigate={~p"/admin/characters/#{@character.id}"}
+          class="text-sm text-base-content/70 hover:text-primary flex items-center gap-1"
+        >
           <.icon name="hero-arrow-left" class="size-4" /> Back to {@character.name}
         </.link>
         <h1 class="text-2xl font-bold mt-2">Mailbox of {@character.name}</h1>
         <p class="text-base-content/70">
           {length(@mails)} mail(s), newest first. Read-only; deleting is logged.
-          <.link navigate={~p"/admin/mail?tab=compose&to=#{@character.name}"} class="link link-primary ml-2">
+          <.link
+            navigate={~p"/admin/mail?tab=compose&to=#{@character.name}"}
+            class="link link-primary ml-2"
+          >
             Send them mail
           </.link>
         </p>
@@ -76,7 +85,9 @@ defmodule BezgelorPortalWeb.Admin.CharacterMailLive do
             <span :if={read?(m)} class="badge badge-ghost badge-sm">read</span>
             <span :if={m.is_cash_on_delivery} class="badge badge-warning badge-sm">COD</span>
             <span class="text-xs text-base-content/50 ml-auto">
-              sent {MailView.format_time(m.create_time)} &bull; arrives {MailView.format_time(m.deliver_at)} &bull; expires in {MailView.expires_in(m, @now)}
+              sent {MailView.format_time(m.create_time)} &bull; arrives {MailView.format_time(
+                m.deliver_at
+              )} &bull; expires in {MailView.expires_in(m, @now)}
             </span>
           </div>
 
@@ -84,7 +95,9 @@ defmodule BezgelorPortalWeb.Admin.CharacterMailLive do
 
           <div class="flex flex-wrap gap-x-6 gap-y-1 text-sm mt-2">
             <div :if={m.currency_amount > 0}>
-              <span class="text-base-content/70">{if m.is_cash_on_delivery, do: "Cash on delivery:", else: "Credits:"}</span>
+              <span class="text-base-content/70">
+                {if m.is_cash_on_delivery, do: "Cash on delivery:", else: "Credits:"}
+              </span>
               {MailView.format_credits(m.currency_amount)}
               <span :if={m.has_paid_or_collected_currency} class="text-base-content/50">(done)</span>
             </div>

@@ -138,7 +138,9 @@ defmodule BezgelorDb.Mail do
           acc
 
         {{id, _mail, _old}, new}, acc ->
-          {1, _} = from(a in MailAttachment, where: a.id == ^id) |> Repo.update_all(set: [index: new])
+          {1, _} =
+            from(a in MailAttachment, where: a.id == ^id) |> Repo.update_all(set: [index: new])
+
           acc + 1
       end)
     end)
@@ -159,7 +161,9 @@ defmodule BezgelorDb.Mail do
   defp attachments_query, do: from(a in MailAttachment, order_by: [asc: a.index])
 
   defp preload_attachments(nil), do: nil
-  defp preload_attachments(mail), do: Repo.preload(mail, [attachments: attachments_query()], force: true)
+
+  defp preload_attachments(mail),
+    do: Repo.preload(mail, [attachments: attachments_query()], force: true)
 
   # -- writing ------------------------------------------------------------------------
 
@@ -459,7 +463,8 @@ defmodule BezgelorDb.Mail do
 
   @doc "Create a template."
   @spec create_template(map()) :: {:ok, MailTemplate.t()} | {:error, Ecto.Changeset.t()}
-  def create_template(attrs), do: %MailTemplate{} |> MailTemplate.changeset(attrs) |> Repo.insert()
+  def create_template(attrs),
+    do: %MailTemplate{} |> MailTemplate.changeset(attrs) |> Repo.insert()
 
   @doc "Update a template."
   @spec update_template(MailTemplate.t(), map()) ::

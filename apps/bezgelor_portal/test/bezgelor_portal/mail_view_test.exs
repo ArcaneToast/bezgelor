@@ -23,7 +23,9 @@ defmodule BezgelorPortal.MailViewTest do
 
     test "attachments_text round-trips" do
       list = [%{"item_id" => 7, "quantity" => 2}, %{item_id: 8, quantity: 1}]
-      assert {:ok, [{7, 2}, {8, 1}]} = list |> MailView.attachments_text() |> MailView.parse_attachments()
+
+      assert {:ok, [{7, 2}, {8, 1}]} =
+               list |> MailView.attachments_text() |> MailView.parse_attachments()
     end
   end
 
@@ -41,7 +43,9 @@ defmodule BezgelorPortal.MailViewTest do
     assert MailView.item_label(999_999_999) == "Item #999999999"
     assert MailView.item_label(12_886) =~ "#12886"
     assert MailView.attachments_label([]) == "-"
-    assert MailView.attachments_label([%{"item_id" => 999_999_999, "quantity" => 3}]) == "Item #999999999 x3"
+
+    assert MailView.attachments_label([%{"item_id" => 999_999_999, "quantity" => 3}]) ==
+             "Item #999999999 x3"
   end
 
   test "status and time left" do
@@ -53,7 +57,10 @@ defmodule BezgelorPortal.MailViewTest do
     assert MailView.status(%{base | expires_at: DateTime.add(now, -1)}, now) == :expired
 
     assert MailView.expires_in(base, now) == "30 days"
-    assert MailView.expires_in(%{base | expires_at: DateTime.add(now, 5 * 3600)}, now) == "5 hours"
+
+    assert MailView.expires_in(%{base | expires_at: DateTime.add(now, 5 * 3600)}, now) ==
+             "5 hours"
+
     assert MailView.expires_in(%{base | expires_at: DateTime.add(now, 600)}, now) == "10 minutes"
     assert MailView.expires_in(%{base | expires_at: DateTime.add(now, -1)}, now) == "expired"
     assert MailView.expires_in(%{base | expires_at: nil}, now) == "never"
@@ -62,7 +69,9 @@ defmodule BezgelorPortal.MailViewTest do
   test "sender_label" do
     assert MailView.sender_label(%Mail{sender_type: 0, sender_name: "Robot"}) == "Robot"
     assert MailView.sender_label(%Mail{sender_type: 1, creature_id: 77}) == "NPC (creature 77)"
-    assert MailView.sender_label(%Mail{sender_type: 0, sender_name: nil, sender_id: 9}) == "Character #9"
+
+    assert MailView.sender_label(%Mail{sender_type: 0, sender_name: nil, sender_id: 9}) ==
+             "Character #9"
   end
 
   test "parse_names" do

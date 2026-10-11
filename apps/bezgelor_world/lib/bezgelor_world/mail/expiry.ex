@@ -128,7 +128,8 @@ defmodule BezgelorWorld.Mail.Expiry do
         message: mail.message,
         credits: Rules.uncollected_credits(mail),
         cod: if(Rules.unpaid_cod?(mail), do: mail.currency_amount, else: 0),
-        attachments: Enum.map(mail.attachments, &%{"item_id" => &1.item_id, "quantity" => &1.quantity})
+        attachments:
+          Enum.map(mail.attachments, &%{"item_id" => &1.item_id, "quantity" => &1.quantity})
       })
   end
 

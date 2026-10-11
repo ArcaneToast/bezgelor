@@ -100,7 +100,9 @@ defmodule BezgelorWorld.Mail do
       {:ok, plan} ->
         case store_player_mail(ctx, req, plan, model, recipient) do
           {:ok, mail, balance, inventory_packets} ->
-            telemetry(:sent, %{credits: req.credits, items: length(req.item_guids)}, %{kind: :player})
+            telemetry(:sent, %{credits: req.credits, items: length(req.item_guids)}, %{
+              kind: :player
+            })
 
             Logger.info(
               "[Mail] #{ctx.character_name} (#{cid}) sent mail #{mail.id} to #{recipient.name} " <>
@@ -157,7 +159,8 @@ defmodule BezgelorWorld.Mail do
         subject: req.subject,
         message: req.message,
         currency_type: Rules.credits(),
-        currency_amount: if(req.cash_on_delivery > 0, do: req.cash_on_delivery, else: req.credits),
+        currency_amount:
+          if(req.cash_on_delivery > 0, do: req.cash_on_delivery, else: req.credits),
         is_cash_on_delivery: req.cash_on_delivery > 0,
         flags: 0,
         delivery_time: Rules.speed_value(plan.speed),
@@ -245,7 +248,13 @@ defmodule BezgelorWorld.Mail do
         model = Inventory.load(ctx.character_id)
 
         model =
-          case Inventory.add(model, attachment.item_id, attachment.quantity, :mail, item_attrs(attachment)) do
+          case Inventory.add(
+                 model,
+                 attachment.item_id,
+                 attachment.quantity,
+                 :mail,
+                 item_attrs(attachment)
+               ) do
             {:ok, model} -> model
             {:error, :item_inventory_full} -> Repo.rollback(:item_inventory_full)
           end
@@ -265,13 +274,18 @@ defmodule BezgelorWorld.Mail do
           attachments: [attachment],
           credits: 0
         )
+
         packets
       end)
 
     case result do
       {:ok, packets} ->
         telemetry(:taken, %{items: 1}, %{what: :attachment})
-        Logger.info("[Mail] #{ctx.character_name} (#{ctx.character_id}) took attachment #{index} of mail #{mail_id}")
+
+        Logger.info(
+          "[Mail] #{ctx.character_name} (#{ctx.character_id}) took attachment #{index} of mail #{mail_id}"
+        )
+
         packets ++ [%ServerMailTakeAttachment{mail_id: mail_id, result: :ok, index: index}]
 
       {:error, reason} ->
@@ -317,7 +331,11 @@ defmodule BezgelorWorld.Mail do
     case result do
       {:ok, {amount, balance}} ->
         telemetry(:taken, %{credits: amount}, %{what: :credits})
-        Logger.info("[Mail] #{ctx.character_name} (#{ctx.character_id}) took #{amount} credits from mail #{mail_id}")
+
+        Logger.info(
+          "[Mail] #{ctx.character_name} (#{ctx.character_id}) took #{amount} credits from mail #{mail_id}"
+        )
+
         [ServerCombatReward.currency(@credits, balance), cash_result(2, mail_id, :ok)]
 
       {:error, reason} ->
@@ -362,12 +380,18 @@ defmodule BezgelorWorld.Mail do
       {cash, false}
     else
       Enum.reduce_while(mail.attachments, {cash, false}, fn att, {acc, _} ->
-        packets = take_attachment(ctx, %{mail_id: mail.id, index: att.index, mailbox_unit_id: unit})
+        packets =
+          take_attachment(ctx, %{mail_id: mail.id, index: att.index, mailbox_unit_id: unit})
 
         case List.last(packets) do
-          %ServerMailTakeAttachment{result: :item_inventory_full} -> {:halt, {acc ++ packets, true}}
-          %ServerMailTakeAttachment{result: :ok} -> {:cont, {acc ++ packets, false}}
-          _ -> {:halt, {acc ++ packets, false}}
+          %ServerMailTakeAttachment{result: :item_inventory_full} ->
+            {:halt, {acc ++ packets, true}}
+
+          %ServerMailTakeAttachment{result: :ok} ->
+            {:cont, {acc ++ packets, false}}
+
+          _ ->
+            {:halt, {acc ++ packets, false}}
         end
       end)
     end
@@ -429,7 +453,11 @@ defmodule BezgelorWorld.Mail do
     case result do
       {:ok, {payment, balance, amount}} ->
         telemetry(:cod_paid, %{credits: amount}, %{})
-        Logger.info("[Mail] #{ctx.character_name} (#{ctx.character_id}) paid COD #{amount} on mail #{mail_id}")
+
+        Logger.info(
+          "[Mail] #{ctx.character_name} (#{ctx.character_id}) paid COD #{amount} on mail #{mail_id}"
+        )
+
         Service.push(payment.recipient_id, [payment.id])
         [ServerCombatReward.currency(@credits, balance), cash_result(3, mail_id, :ok)]
 
@@ -471,7 +499,11 @@ defmodule BezgelorWorld.Mail do
     case result do
       {:ok, {returned, sender}} ->
         telemetry(:returned, %{items: length(returned.attachments)}, %{})
-        Logger.info("[Mail] #{ctx.character_name} (#{ctx.character_id}) returned mail #{mail_id} to #{sender.name}")
+
+        Logger.info(
+          "[Mail] #{ctx.character_name} (#{ctx.character_id}) returned mail #{mail_id} to #{sender.name}"
+        )
+
         Service.push(sender.id, [mail_id])
         [%ServerMailUnavailable{mail_id: mail_id}, send_result(mail_id, :ok)]
 
@@ -543,7 +575,8 @@ defmodule BezgelorWorld.Mail do
       credits = Keyword.get(opts, :credits, 0)
 
       tx(fn ->
-        {sender_type, sender_id, sender_name, creature_id} = system_sender(Keyword.get(opts, :sender))
+        {sender_type, sender_id, sender_name, creature_id} =
+          system_sender(Keyword.get(opts, :sender))
 
         attrs = %{
           recipient_id: recipient.id,
@@ -567,8 +600,12 @@ defmodule BezgelorWorld.Mail do
         mail = insert!(attrs, attachments)
         admin = Keyword.get(opts, :admin_account_id)
 
-        log!(if(admin, do: "admin_sent", else: "sent"), mail, recipient.name,
-          %{source: to_string(Keyword.get(opts, :source, "system"))}, now, admin: admin)
+        log!(
+          if(admin, do: "admin_sent", else: "sent"),
+          mail,
+          recipient.name,
+          %{source: to_string(Keyword.get(opts, :source, "system"))},
+          now, admin: admin)
 
         mail
       end)
@@ -687,7 +724,10 @@ defmodule BezgelorWorld.Mail do
     Repo.transaction(fun)
   rescue
     error ->
-      Logger.error("[Mail] transaction failed: " <> Exception.format(:error, error, __STACKTRACE__))
+      Logger.error(
+        "[Mail] transaction failed: " <> Exception.format(:error, error, __STACKTRACE__)
+      )
+
       {:error, :mail_failed_to_create}
   end
 
@@ -707,7 +747,9 @@ defmodule BezgelorWorld.Mail do
   end
 
   defp require_mailbox!(ctx, unit_id) do
-    if unit_id != 0 and ctx.at_mailbox?.(unit_id), do: :ok, else: Repo.rollback(:mail_mailbox_out_of_range)
+    if unit_id != 0 and ctx.at_mailbox?.(unit_id),
+      do: :ok,
+      else: Repo.rollback(:mail_mailbox_out_of_range)
   end
 
   defp insert!(attrs, attachments) do
@@ -734,8 +776,14 @@ defmodule BezgelorWorld.Mail do
         subject: mail.subject,
         message: mail.message,
         credits: Keyword.get(extra, :credits, uncollected_for_log(mail)),
-        cod: Keyword.get(extra, :cod, if(mail.is_cash_on_delivery, do: mail.currency_amount, else: 0)),
-        attachments: Enum.map(attachments, &%{"item_id" => &1.item_id, "quantity" => &1.quantity}),
+        cod:
+          Keyword.get(
+            extra,
+            :cod,
+            if(mail.is_cash_on_delivery, do: mail.currency_amount, else: 0)
+          ),
+        attachments:
+          Enum.map(attachments, &%{"item_id" => &1.item_id, "quantity" => &1.quantity}),
         admin_account_id: Keyword.get(extra, :admin),
         details: stringify(details)
       })
@@ -756,7 +804,11 @@ defmodule BezgelorWorld.Mail do
   end
 
   defp send_result(mail_id, result),
-    do: %ServerMailResult{action: ServerMailResult.action_send(), mail_id: mail_id, result: result}
+    do: %ServerMailResult{
+      action: ServerMailResult.action_send(),
+      mail_id: mail_id,
+      result: result
+    }
 
   defp cash_result(action, mail_id, result),
     do: %ServerMailResult{action: action, mail_id: mail_id, result: result}
