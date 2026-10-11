@@ -58,6 +58,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
   alias BezgelorWorld.{KillExperience, KillLoot, Progress, WorldManager}
   alias BezgelorWorld.Group.ZoneHooks, as: GroupHooks
+  alias BezgelorWorld.Social.ZoneHooks, as: SocialHooks
   alias BezgelorWorld.Zone.{Mounts, PlayerQuests, PlayerResources}
   alias BezgelorWorld.Zone.PlayerPaths
   alias BezgelorWorld.Zone.DuelHooks
@@ -367,6 +368,12 @@ defmodule BezgelorWorld.Zone.Instance do
           :ok
   def chat({zone_id, instance_id}, guid, channel, name, text),
     do: GenServer.cast(via_tuple(zone_id, instance_id), {:chat, guid, channel, name, text})
+
+  @doc "As `chat/5`, with the whole ServerChat line (sender identity, formats, chat id)."
+  @spec chat({non_neg_integer(), instance_id()}, non_neg_integer(), non_neg_integer(), struct()) ::
+          :ok
+  def chat({zone_id, instance_id}, guid, channel, %BezgelorProtocol.Packets.World.Chat.ServerChat{} = line),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:chat, guid, channel, line})
 
   @doc "A player's active Limited Action Set changed (Spell4Base ids on it)."
   @spec set_action_set({non_neg_integer(), instance_id()}, non_neg_integer(), [non_neg_integer()]) ::
@@ -987,28 +994,22 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
-  @local_chat_distance 155.0
-  @zone_chat 9
+  @impl true
+  def handle_cast({:chat, guid, channel, %BezgelorProtocol.Packets.World.Chat.ServerChat{} = line}, state) do
+    SocialHooks.chat(state, guid, channel, line)
+    {:noreply, state}
+  end
 
   @impl true
   def handle_cast({:chat, guid, channel, name, text}, state) do
-    with %Entity{position: position} <- state.entities[guid] do
-      line = %BezgelorProtocol.Packets.World.Chat.ServerChat{
-        channel_type: channel,
-        from_name: name,
-        text: text,
-        unit_id: guid
-      }
+    line = %BezgelorProtocol.Packets.World.Chat.ServerChat{
+      channel_type: channel,
+      from_name: name,
+      text: text,
+      unit_id: guid
+    }
 
-      for {other, %{connection: connection}} <- state.player_info,
-          other != guid,
-          %Entity{position: other_position} <- [state.entities[other]],
-          channel == @zone_chat or distance(position, other_position) <= @local_chat_distance do
-        {:ok, writer} = line.__struct__.write(line, PacketWriter.new())
-        Connection.send_packet(connection, :server_chat, PacketWriter.to_binary(writer))
-      end
-    end
-
+    SocialHooks.chat(state, guid, channel, line)
     {:noreply, state}
   end
 
@@ -1146,6 +1147,7 @@ defmodule BezgelorWorld.Zone.Instance do
     send_player_stats(entity, character, properties, connection, true)
     DuelHooks.introduce(state, connection)
     GroupHooks.entered({state.zone_id, state.instance_id}, entity, character, connection)
+    SocialHooks.entered({state.zone_id, state.instance_id}, entity, character, connection)
 
     # The path episodes of the player's zone (the map entry's ServerPathInitialise
     # cleared the client's).
@@ -2353,6 +2355,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
       send_player_stats(entity, character, properties, connection)
       send_packet_to_players(state, %ServerEntityHealthUpdate{unit_id: guid, health: entity.health}, guid)
+      SocialHooks.level_changed(character)
       state
     else
       _ -> state

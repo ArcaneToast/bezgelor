@@ -25,6 +25,8 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
   alias BezgelorProtocol.{PacketReader, PacketWriter, Teleport}
   alias BezgelorProtocol.Packets.World.Chat.{ClientChat, ServerChat, ServerChatAccept}
   alias BezgelorProtocol.Packets.World.ServerCombatReward
+  alias BezgelorWorld.Social
+  alias BezgelorWorld.Social.{Chat, Config, Moderation, Presence, RateLimit, Text}
   alias BezgelorWorld.Zone.Instance
 
   require Logger
@@ -55,12 +57,66 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
     {:reply_multi_world_encrypted, [{:server_chat_accept, accept} | packets], state}
   end
 
-  # ChatChannelType: Say 4, Yell 5, Emote 8 are local (NexusForever
-  # GlobalChatManager: players within 155 units), Zone 9 reaches the zone.
+  # A chat line to a channel. NexusForever GlobalChatManager: Say, Yell and
+  # Emote are local (players within 155 units); the others go to the ChatServer,
+  # here BezgelorWorld.Social. Zone (9) reaches the zone instance, Party (7)
+  # the group, Custom (18), Trade (11) and Nexus (33) the members of the
+  # channel named by the line's chat id.
   @local_channels [4, 5, 8]
   @zone_channel 9
+  @party_channel 7
+  @custom_channel 18
+  @trade_channel 11
+  @nexus_channel 33
+  @supported [@zone_channel, @party_channel, @custom_channel, @trade_channel, @nexus_channel | @local_channels]
 
-  defp handle_chat(%ClientChat{channel_type: channel} = chat, state)
+  defp handle_chat(%ClientChat{channel_type: channel} = chat, state) when channel in @supported do
+    case Presence.get(state.session_data[:character][:id] || 0) do
+      nil ->
+        Logger.debug("Chat from a player who isn't in the world: #{inspect(chat.message)}")
+        {:ok, state}
+
+      player ->
+        Logger.metadata(character_id: player.character_id, character: player.name)
+        chat_line(chat, player, state)
+    end
+  end
+
+  defp handle_chat(%ClientChat{} = chat, state) do
+    Logger.debug(
+      "Chat not delivered (channel #{chat.channel_type} has no server-side handler): #{inspect(chat.message)}"
+    )
+
+    {:ok, state}
+  end
+
+  defp chat_line(chat, player, state) do
+    channel = chat.channel_type
+
+    cond do
+      Text.invalid?(chat.message) ->
+        Logger.warning("[Chat] #{player.name}: invalid text on channel #{channel}")
+        refuse(chat, :invalid_message_text, state)
+
+      match?({:muted, _}, Moderation.check(player.character_id, player.account_id)) ->
+        {:muted, mute} = Moderation.check(player.character_id, player.account_id)
+        Logger.warning("[Chat] #{player.name} is muted: channel #{channel} line refused")
+        Social.telemetry(:chat_muted, %{count: 1}, %{channel: channel})
+        packets = Moderation.refusal(player.character_id, channel, chat.chat_id, chat.chat_message_id, mute)
+        {:reply_multi_world_encrypted, Enum.map(packets, &packet/1), state}
+
+      not RateLimit.allow?({:chat, player.character_id}, Config.get(:chat_throttle)) ->
+        Logger.warning("[Chat] #{player.name} is throttled on channel #{channel}")
+        refuse(chat, :throttled, state)
+
+      true ->
+        formats = Text.relay_formats(player.character_id, chat.formats, chat.message)
+        deliver(chat, formats, player, state)
+    end
+  end
+
+  # Say, Yell, Emote and Zone: the zone instance delivers (range, ignores).
+  defp deliver(%ClientChat{channel_type: channel} = chat, formats, player, state)
        when channel in [@zone_channel | @local_channels] do
     session = state.session_data
 
@@ -70,54 +126,78 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
         {world_id, session[:instance_id] || 1},
         guid,
         channel,
-        session[:character_name] || "",
-        chat.message
+        %ServerChat{
+          channel_type: channel,
+          chat_id: if(channel == @zone_channel, do: Chat.zone_chat_id(world_id), else: 0),
+          gm: player[:gm] || false,
+          from_realm_id: Social.realm_id(),
+          from_id: player.character_id,
+          from_name: player.name,
+          presence_state: player.presence,
+          text: chat.message,
+          formats: formats,
+          unit_id: guid
+        }
       )
+
+      Moderation.log(%{channel_type: channel, sender: player, text: chat.message})
     end
 
-    accept =
-      encode(%ServerChatAccept{
-        chat_message_id: chat.chat_message_id || 0,
-        sender_name: session[:character_name] || "",
-        unit_id: session[:entity_guid] || 0
-      })
-
-    {:reply_multi_world_encrypted, [{:server_chat_accept, accept}], state}
+    accept(chat, player, state)
   end
 
-  # Party 7: the other members of the player's group (NexusForever ChatChannel
-  # of type Party; BezgelorWorld.Group.Core.party_chat/5).
-  @party_channel 7
+  # Party: the other members of the player's group (NexusForever ChatChannel of
+  # type Party; BezgelorWorld.Group.Core.party_chat/5).
+  defp deliver(%ClientChat{channel_type: @party_channel} = chat, _formats, player, state) do
+    BezgelorWorld.Group.Manager.request(:party_chat, [
+      player.character_id,
+      player.name,
+      player.guid || 0,
+      chat.message
+    ])
 
-  defp handle_chat(%ClientChat{channel_type: @party_channel} = chat, state) do
-    session = state.session_data
+    Moderation.log(%{channel_type: @party_channel, sender: player, text: chat.message})
+    accept(chat, player, state)
+  end
 
-    with %{id: cid} when is_integer(cid) <- session[:character] do
-      BezgelorWorld.Group.Manager.request(:party_chat, [
-        cid,
-        session[:character_name] || "",
-        session[:entity_guid] || 0,
-        chat.message
-      ])
+  # Custom, Trade, Nexus: the channel's members.
+  defp deliver(%ClientChat{} = chat, formats, player, state) do
+    case Chat.send_text(player, chat.channel_type, chat.chat_id, chat.message, formats) do
+      :ok ->
+        accept(chat, player, state)
+
+      {:error, reason} ->
+        Logger.warning("[Chat] #{player.name}: channel #{chat.channel_type}/#{chat.chat_id}: #{reason}")
+        refuse(chat, reason, state)
     end
+  end
 
-    accept =
-      encode(%ServerChatAccept{
-        chat_message_id: chat.chat_message_id || 0,
-        sender_name: session[:character_name] || "",
-        unit_id: session[:entity_guid] || 0
+  defp accept(chat, player, state) do
+    packet =
+      packet(%ServerChatAccept{
+        chat_message_id: chat.chat_message_id,
+        gm: player[:gm] || false,
+        sender_name: player.name,
+        unit_id: player.guid || 0
       })
 
-    {:reply_multi_world_encrypted, [{:server_chat_accept, accept}], state}
+    {:reply_multi_world_encrypted, [packet], state}
   end
 
-  defp handle_chat(%ClientChat{} = chat, state) do
-    Logger.debug(
-      "Chat not delivered (channel not ported): channel #{chat.channel_type}: #{inspect(chat.message)}"
-    )
+  # ServerChatResult: the client prints its own wording of the result.
+  defp refuse(chat, reason, state) do
+    packet =
+      packet(%BezgelorProtocol.Packets.World.Chat.ServerPackets.Result{
+        channel_id: chat.channel_type,
+        chat_id: chat.chat_id,
+        result: Chat.Core.result_code(reason),
+        chat_message_id: chat.chat_message_id
+      })
 
-    {:ok, state}
+    {:reply_multi_world_encrypted, [packet], state}
   end
+
+  defp packet(%module{} = packet), do: {module.opcode(), encode(packet)}
 
   @doc """
   Run a command line (without the `!`). Returns the packets to send and the

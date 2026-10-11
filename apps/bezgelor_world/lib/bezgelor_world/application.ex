@@ -45,7 +45,10 @@ defmodule BezgelorWorld.Application do
       # Per-player progression (achievements, titles, reputation): trackers are
       # found by character id and supervised apart from connections and zones
       {Registry, keys: :unique, name: BezgelorWorld.Progress.Registry},
-      {DynamicSupervisor, strategy: :one_for_one, name: BezgelorWorld.Progress.Supervisor}
+      {DynamicSupervisor, strategy: :one_for_one, name: BezgelorWorld.Progress.Supervisor},
+      # Friends, ignores, presence, chat channels, whispers, moderation (NexusForever
+      # FriendshipServer / ChatServer / CharacterServer)
+      BezgelorWorld.Social.Supervisor
     ]
 
     server_children =
@@ -81,6 +84,7 @@ defmodule BezgelorWorld.Application do
 
     # Created here (application master owns it) so it outlives any single worker.
     BezgelorWorld.CreatureViewers.init_table()
+    BezgelorWorld.Social.Tables.init()
 
     result = Supervisor.start_link(children, opts)
 

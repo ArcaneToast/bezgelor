@@ -17,6 +17,32 @@ defmodule BezgelorDb.Friendships do
   @friend_types [0, 4]
   @rival_types [3, 4]
 
+  ## Characters
+
+  @doc "A character (not deleted) by id, without its appearance."
+  @spec character(integer()) :: Character.t() | nil
+  def character(id) do
+    Repo.one(from c in Character, where: c.id == ^id and is_nil(c.deleted_at))
+  end
+
+  @doc "A character (not deleted) by name, case-insensitive, without its appearance."
+  @spec character_by_name(String.t()) :: Character.t() | nil
+  def character_by_name(name) do
+    lower = name |> String.trim() |> String.downcase()
+
+    Repo.one(
+      from c in Character, where: fragment("lower(?)", c.name) == ^lower and is_nil(c.deleted_at)
+    )
+  end
+
+  @doc "Record that a character was last online now."
+  @spec touch_last_online(integer()) :: :ok
+  def touch_last_online(id) do
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
+    Repo.update_all(from(c in Character, where: c.id == ^id), set: [last_online: now])
+    :ok
+  end
+
   ## Friends, rivals, ignores
 
   @doc "The entries of a character's list (those it added), oldest first."

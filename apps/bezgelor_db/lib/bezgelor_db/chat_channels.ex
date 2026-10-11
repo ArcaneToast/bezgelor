@@ -18,6 +18,15 @@ defmodule BezgelorDb.ChatChannels do
     Repo.all(from c in ChatChannel, order_by: c.id, preload: [members: ^members])
   end
 
+  @doc "Character names by id: `%{id => name}`."
+  @spec names_for([integer()]) :: %{integer() => String.t()}
+  def names_for([]), do: %{}
+
+  def names_for(ids) do
+    Repo.all(from c in BezgelorDb.Schema.Character, where: c.id in ^ids, select: {c.id, c.name})
+    |> Map.new()
+  end
+
   @doc "The channel of this type and name (case-insensitive)."
   @spec get_by_name(integer(), String.t()) :: ChatChannel.t() | nil
   def get_by_name(type, name) do

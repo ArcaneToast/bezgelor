@@ -1,0 +1,200 @@
+defmodule BezgelorWorld.Social.Whisper do
+  @moduledoc """
+  Whispers (NexusForever's ChatWhisperRequestHandler) and account whispers.
+
+  Runs in the sender's connection process and reads ETS only. What happens to
+  a `/w Name text`:
+
+    1. The text is checked (empty, too long), the sender's mute (an
+       administrator's `Social.Moderation` mute: ServerChatResult `GMMuted`),
+       and a rate limit (`:whisper_throttle`, 10 per 5 seconds).
+    2. The recipient is found among the online characters of the realm. If it
+       isn't online, is the sender, is of the other faction, or has made itself
+       invisible without having the sender as a friend, the sender gets
+       ServerChatWhisperFail and the client prints "<name> can't be reached"
+       (NexusForever fails for the first three).
+    3. If the recipient ignores the sender the whisper is dropped without a
+       word: the sender gets the usual ServerChatAccept, so an ignore can't be
+       told from a whisper that arrived (designed; NexusForever has no ignore
+       checks). The ignore itself is the recipient's `Social.Friends` list.
+    4. Otherwise the recipient gets a ServerChat (type Whisper, or Account
+       Whisper) and the sender ServerChatAccept, which makes its client show
+       "To <recipient>: ...". If the recipient is away or busy and set an
+       auto-response message (`Social.Friends`), the sender also gets that as a
+       ServerChat with the auto-response bit, from the recipient.
+
+  An account whisper (`IsAccountWhisper`) goes to a character of an account
+  friend; it is refused unless the two accounts are account friends.
+  """
+
+  alias BezgelorDb.AccountFriends
+  alias BezgelorProtocol.Packets.World.Chat.{ServerChat, ServerChatAccept}
+  alias BezgelorProtocol.Packets.World.Chat.ServerPackets, as: P
+  alias BezgelorWorld.Social
+  alias BezgelorWorld.Social.{Config, Friends, Moderation, Presence, RateLimit}
+
+  require Logger
+
+  @whisper 6
+  @account_whisper 34
+  @invalid_message_text 17
+  @throttled 6
+
+  @doc """
+  Send a whisper from `sender` (a Presence record). `params` has `:to_name`,
+  `:to_realm`, `:message`, `:formats`, `:chat_message_id`, `:account_whisper`.
+  Returns the packets for the sender.
+  """
+  @spec send_whisper(map(), map()) :: [struct()]
+  def send_whisper(sender, params) do
+    type = if params.account_whisper, do: @account_whisper, else: @whisper
+    message_id = params.chat_message_id
+
+    result = fn code ->
+      [%P.Result{channel_id: type, chat_id: 0, result: code, chat_message_id: message_id}]
+    end
+
+    cond do
+      invalid_text?(params.message) ->
+        Logger.warning("[Whisper] #{sender.name}: invalid text")
+        result.(@invalid_message_text)
+
+      match?({:muted, _}, Moderation.check(sender.character_id, sender.account_id)) ->
+        {:muted, mute} = Moderation.check(sender.character_id, sender.account_id)
+        Logger.warning("[Whisper] #{sender.name} is muted")
+        Moderation.refusal(sender.character_id, type, 0, message_id, mute)
+
+      not RateLimit.allow?({:whisper, sender.character_id}, Config.get(:whisper_throttle)) ->
+        Logger.warning("[Whisper] #{sender.name} is throttled")
+        result.(@throttled)
+
+      true ->
+        route(sender, params, type)
+    end
+  end
+
+  defp route(sender, params, type) do
+    case recipient(sender, params, type) do
+      {:ok, recipient} ->
+        deliver(sender, recipient, params, type)
+
+      {:error, reason} ->
+        Logger.debug("[Whisper] #{sender.name} to #{params.to_name}: #{reason}")
+        Social.telemetry(:whisper_failed, %{count: 1}, %{reason: reason})
+
+        [
+          %P.WhisperFail{
+            recipient: params.to_name,
+            account_whisper: params.account_whisper,
+            chat_message_id: params.chat_message_id
+          }
+        ]
+    end
+  end
+
+  defp recipient(sender, params, type) do
+    found = Presence.get_by_name(params.to_name)
+
+    cond do
+      found == nil ->
+        {:error, :offline}
+
+      params.to_realm not in [nil, ""] and not our_realm?(params.to_realm) ->
+        {:error, :other_realm}
+
+      found.character_id == sender.character_id ->
+        {:error, :self}
+
+      found.faction != sender.faction ->
+        {:error, :other_faction}
+
+      found.presence == 3 and not Friends.friend?(found.character_id, sender.character_id) ->
+        {:error, :invisible}
+
+      true ->
+        check_account(sender, found, type)
+    end
+  end
+
+  defp check_account(_sender, recipient, @whisper), do: {:ok, recipient}
+
+  defp check_account(sender, recipient, @account_whisper) do
+    if AccountFriends.friendship_id(sender.account_id, recipient.account_id),
+      do: {:ok, recipient},
+      else: {:error, :not_account_friend}
+  end
+
+  defp deliver(sender, recipient, params, type) do
+    ignored? =
+      Friends.ignores?(recipient.character_id, sender.character_id) or
+        (recipient.ignore_strangers and type == @account_whisper)
+
+    unless ignored? do
+      Social.send_to_connection(recipient.connection, %ServerChat{
+        channel_type: type,
+        gm: sender[:gm] || false,
+        from_realm_id: Social.realm_id(),
+        from_id: sender.character_id,
+        from_name: sender.name,
+        presence_state: sender[:presence] || 0,
+        text: params.message,
+        formats: params.formats
+      })
+
+      auto_response(sender, recipient, type)
+    end
+
+    Moderation.log(%{
+      channel_type: type,
+      sender: sender,
+      recipient: recipient,
+      text: params.message,
+      gm: sender[:gm] || false
+    })
+
+    Logger.debug("[Whisper] #{sender.name} to #{recipient.name}#{if ignored?, do: " (ignored)", else: ""}")
+    Social.telemetry(:whisper, %{count: 1}, %{ignored: ignored?})
+
+    [
+      %ServerChatAccept{
+        chat_message_id: params.chat_message_id,
+        gm: sender[:gm] || false,
+        sender_name: recipient.name,
+        unit_id: sender[:guid] || 0
+      }
+    ]
+  end
+
+  # An away or busy recipient answers with the message it set.
+  defp auto_response(sender, recipient, type) do
+    message =
+      case recipient.presence do
+        1 -> recipient.away_message
+        2 -> recipient.busy_message
+        _ -> nil
+      end
+
+    if message not in [nil, ""] do
+      Social.send_to_connection(sender.connection, %ServerChat{
+        channel_type: type,
+        auto_response: true,
+        from_realm_id: Social.realm_id(),
+        from_id: recipient.character_id,
+        from_name: recipient.name,
+        presence_state: recipient.presence,
+        text: message
+      })
+    end
+  end
+
+  defp invalid_text?(text),
+    do: String.trim(text) == "" or String.length(text) > Config.get(:max_text_length)
+
+  # One realm: its name is the realm name from the config, or any name when none is set.
+  defp our_realm?(realm_name) do
+    case Application.get_env(:bezgelor_world, :realm_name) do
+      nil -> true
+      name -> String.downcase(name) == String.downcase(realm_name)
+    end
+  end
+end

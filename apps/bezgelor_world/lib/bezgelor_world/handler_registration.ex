@@ -34,6 +34,7 @@ defmodule BezgelorWorld.HandlerRegistration do
     PlayerInfoHandler,
     QuestHandler,
     RapidTransportHandler,
+    SocialHandler,
     TaxiHandler,
     TitleHandler,
     VendorBuybackHandler,
@@ -105,7 +106,43 @@ defmodule BezgelorWorld.HandlerRegistration do
     {:client_duel_accept, DuelHandler.Accept},
     {:client_duel_decline, DuelHandler.Decline},
     {:client_duel_forfeit, DuelHandler.Forfeit},
-    {:client_set_ignore_duel_requests, DuelHandler.SetIgnore}
+    {:client_set_ignore_duel_requests, DuelHandler.SetIgnore},
+    # Friends, rivals, ignores, account friends
+    # (NexusForever Handler/Friendship -> FriendshipServer; BezgelorWorld.Social.Friends)
+    {:client_friendship_block, SocialHandler.Block},
+    {:client_friendship_add_by_name, SocialHandler.AddByName},
+    {:client_friendship_account_add_by_identity, SocialHandler.AddByIdentity},
+    {:client_friendship_invite_response, SocialHandler.InviteResponse},
+    {:client_friendship_invite_mark_seen, SocialHandler.InviteMarkSeen},
+    {:client_friendship_remove_by_identity, SocialHandler.RemoveByIdentity},
+    {:client_friendship_remove_by_name, SocialHandler.RemoveByName},
+    {:client_friendship_set_note_by_identity, SocialHandler.SetNoteByIdentity},
+    {:client_friendship_set_note_by_name, SocialHandler.SetNoteByName},
+    {:client_friendship_get_locations, SocialHandler.GetLocations},
+    {:client_friendship_set_auto_response_message, SocialHandler.SetAutoResponse},
+    {:client_friendship_ignore_strangers_state, SocialHandler.IgnoreStrangers},
+    {:client_friendship_account_personal_presence_change, SocialHandler.PresenceChange},
+    {:client_friendship_account_add_by_email, SocialHandler.AccountAddByEmail},
+    {:client_friendship_account_upgrade_from_friend, SocialHandler.AccountUpgrade},
+    {:client_friendship_account_set_public_display_name, SocialHandler.AccountSetDisplayName},
+    {:client_friendship_account_set_public_note, SocialHandler.AccountSetPublicNote},
+    {:client_friendship_account_set_private_data, SocialHandler.AccountSetPrivateData},
+    {:client_friendship_account_invite_response, SocialHandler.AccountInviteResponse},
+    {:client_friendship_account_invite_mark_seen, SocialHandler.AccountInviteMarkSeen},
+    {:client_friendship_account_remove, SocialHandler.AccountRemove},
+    # Whispers and chat channels (NexusForever Handler/Chat -> ChatServer; BezgelorWorld.Social.Chat)
+    {:client_chat_whisper, SocialHandler.Whisper},
+    {:client_chat_join, SocialHandler.Join},
+    {:client_chat_leave, SocialHandler.Leave},
+    {:client_chat_list, SocialHandler.List},
+    {:client_chat_kick, SocialHandler.Kick},
+    {:client_chat_owner, SocialHandler.Owner},
+    {:client_chat_moderator, SocialHandler.Moderator},
+    {:client_chat_mute, SocialHandler.Mute},
+    {:client_chat_password, SocialHandler.Password},
+    # /who and who-is-this (NexusForever CharacterServer)
+    {:client_who_request, SocialHandler.WhoRequest},
+    {:client_player_info_request, SocialHandler.PlayerInfoRequest}
   ]
 
   @doc """

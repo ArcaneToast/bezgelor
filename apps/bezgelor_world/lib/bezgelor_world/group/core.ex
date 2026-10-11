@@ -338,6 +338,9 @@ defmodule BezgelorWorld.Group.Core do
       cond do
         not online?(state, inviter) -> {state, @player_not_found, [], false}
         invitee == nil -> {state, @player_not_found, [], false}
+        # An ignored player's invite is declined for the invitee, without a word
+        # (designed: NexusForever has no ignore checks; Social.Friends).
+        ignores?(invitee, inviter) -> {state, @declined, [], false}
         group_of(state, invitee) != nil -> {state, @grouped, [], false}
         Map.has_key?(state.invited, invitee) -> {state, @pending_invite, [], false}
         faction(state, invitee) != faction(state, inviter) -> {state, @wrong_faction, [], false}
@@ -365,6 +368,9 @@ defmodule BezgelorWorld.Group.Core do
 
     {state, out ++ [{:send, inviter, reply}]}
   end
+
+  # Does `owner` ignore `other` (their Social.Friends list; ETS, no call)?
+  defp ignores?(owner, other), do: BezgelorWorld.Social.Friends.ignores?(owner, other)
 
   defp invite_into_group(state, inviter, invitee, now_ms) do
     case group_of(state, inviter) do
@@ -534,6 +540,9 @@ defmodule BezgelorWorld.Group.Core do
 
         target == requester ->
           {state, @not_inviting_self, [], true}
+
+        ignores?(target, requester) ->
+          {state, @declined, [], true}
 
         group_of(state, target) == nil ->
           {state, group, out} = create_group(state, requester)

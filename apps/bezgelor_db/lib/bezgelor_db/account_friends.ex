@@ -38,6 +38,16 @@ defmodule BezgelorDb.AccountFriends do
     )
   end
 
+  @doc "When any character of the account was last online."
+  @spec last_online(integer()) :: DateTime.t() | nil
+  def last_online(account_id) do
+    Repo.one(
+      from c in BezgelorDb.Schema.Character,
+        where: c.account_id == ^account_id and is_nil(c.deleted_at),
+        select: max(c.last_online)
+    )
+  end
+
   ## Friendships
 
   @doc "An account's friendships: `[%{id, friend_account_id, note}]` (note is its own private note)."

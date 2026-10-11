@@ -23,7 +23,8 @@ defmodule BezgelorProtocol.Handler.ZoneChangeHandler do
   """
 
   @behaviour BezgelorProtocol.Handler
-  @compile {:no_warn_undefined, [BezgelorWorld.TriggerManager, BezgelorWorld.Zone.Instance]}
+  @compile {:no_warn_undefined,
+           [BezgelorWorld.TriggerManager, BezgelorWorld.Zone.Instance, BezgelorWorld.Social.Presence]}
 
   alias BezgelorProtocol.PacketReader
 
@@ -69,6 +70,10 @@ defmodule BezgelorProtocol.Handler.ZoneChangeHandler do
 
       # Another top-level zone can have another path episode.
       BezgelorWorld.Zone.Instance.path({world_id, session[:instance_id] || 1}, guid, {:zone, zone_id})
+
+      # Friends see where the player is now; the chat channels are renamed after the zone.
+      with %{id: character_id} when is_integer(character_id) <- session[:character],
+           do: BezgelorWorld.Social.Presence.zone_changed(character_id, zone_id)
     end
 
     update_in(state.session_data, fn session ->
