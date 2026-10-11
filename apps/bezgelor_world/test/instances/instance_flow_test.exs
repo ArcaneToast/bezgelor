@@ -98,8 +98,9 @@ defmodule BezgelorWorld.Instances.FlowTest do
     assert {@efte, id} = key
     assert id == state.session_data.instance_id
     assert Instance.player_count(key) == 1
-    # The NF capture's spawns, per instance (222 creatures plus objects).
-    assert Instance.info(key).creature_count > 200
+    # The capture's phase 0 stands from the start (the exit portal, Captain Weir and three
+    # crew); the ship's other rooms appear as the public event begins their phases.
+    assert Instance.info(key).creature_count == 5
     # At the instance's entrance (WorldLocation2 50210).
     {:ok, entity} = Instance.get_entity(key, EntityId.player(character.id))
     assert_in_delta elem(entity.position, 0), -438.36, 0.1

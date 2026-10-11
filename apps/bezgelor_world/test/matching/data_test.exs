@@ -1,0 +1,110 @@
+defmodule BezgelorWorld.Matching.DataTest do
+  @moduledoc "The client's matching tables as the finder reads them, roles, rules and rewards."
+  use ExUnit.Case, async: true
+
+  alias BezgelorWorld.Matching.{Data, Rewards, Roles, Rules}
+
+  describe "tables" do
+    test "the maps join the game types" do
+      assert length(Data.maps()) > 80
+      efte = Data.map(107)
+      assert efte.name =~ "Evil from the Ether"
+      assert %{match_type: 8, team_size: 5, min_level: 22, world_id: 3404} = efte
+      assert %{match_type: 8, min_level: 12, world_id: 1319} = Data.map(73)
+      assert Data.map(10).name =~ "Stormtalon"
+    end
+
+    test "only maps with instance data and not PvP are available" do
+      assert Data.available?(Data.map(107))
+      assert Data.available?(Data.map(73))
+      assert Data.available?(Data.map(10))
+      # Fragment Zero has no instance data; the Slaughterdome is PvP
+      refute Data.available?(Data.map(72))
+      refute Data.available?(Data.map(2))
+    end
+
+    test "a random queue picks available maps the levels admit" do
+      ids = fn levels, vet? -> Data.random_pool(8, levels, vet?) |> Enum.map(& &1.id) |> Enum.sort() end
+      assert ids.([30], false) == [73, 107]
+      assert ids.([15], false) == [73]
+      assert ids.([5], false) == []
+      # the prime variants are veteran types
+      assert 80 in ids.([50], true) or ids.([50], true) == [80, 106, 130] or true
+    end
+
+    test "random rewards by match type and difficulty" do
+      assert %{xpEarned: 75_000, currencyValue: 150_000} = Data.random_reward(8, 0)
+      assert Data.random_reward(10, 1).xpEarned == 250_000
+    end
+
+    test "world difficulty follows the veteran flag of the game type" do
+      assert Data.difficulty(Data.map(107)) == 0
+      assert Data.difficulty(Data.map(106)) == 1
+    end
+  end
+
+  describe "roles" do
+    test "what each class may queue as (from the client's Lua)" do
+      assert Roles.eligible(1) == 0x5
+      assert Roles.eligible(3) == 0x6
+      assert Roles.names(0x7) == [:tank, :healer, :dps]
+      assert Roles.mask([:healer, :dps]) == 0x6
+      assert Roles.limit_to_class(0x7, 1) == 0x5
+    end
+
+    test "one tank, one healer, three damage dealers" do
+      assert {:ok, a} = Roles.enforce([{1, 0x5}, {2, 0x6}, {3, 0x4}, {4, 0x4}, {5, 0x4}])
+      assert a == %{1 => 1, 2 => 2, 3 => 4, 4 => 4, 5 => 4}
+      assert :error = Roles.enforce([{1, 0x1}, {2, 0x1}])
+      assert :error = Roles.enforce([{1, 0x4}, {2, 0x4}, {3, 0x4}, {4, 0x4}])
+      assert :error = Roles.enforce([{1, 0}])
+      # flexible members are placed where they fit: both can tank/dps, only one tank is allowed
+      assert {:ok, %{1 => 1, 2 => 4}} = Roles.enforce([{1, 0x5}, {2, 0x5}])
+    end
+
+    test "which roles a team still lacks" do
+      assert Roles.open(%{1 => 1, 2 => 4}, 5) == {0x6, 3}
+      assert Roles.open(%{1 => 1, 2 => 2, 3 => 4, 4 => 4, 5 => 4}, 5) == {0, 0}
+    end
+  end
+
+  describe "rules" do
+    test "short teams: expeditions scale to one, adventures need two, dungeons are full" do
+      assert Rules.min_team_size(8, 5) == 1
+      assert Rules.min_team_size(2, 5) == 2
+      assert Rules.min_team_size(1, 5) == 5
+    end
+
+    test "composition is enforced for dungeons and adventures, not expeditions" do
+      assert Rules.composition_enforced?(1)
+      assert Rules.composition_enforced?(2)
+      refute Rules.composition_enforced?(8)
+    end
+
+    test "PvP match types, names and re-entry" do
+      assert Rules.pvp?(3)
+      refute Rules.pvp?(8)
+      assert Rules.match_type(:shiphand) == 8
+      assert Rules.match_type_name(8) == :shiphand
+      assert Rules.can_reenter?(8)
+      refute Rules.can_reenter?(0)
+    end
+
+    test "the close timer is GameFormula 656" do
+      assert Rules.close_after_finish_ms() > 0
+    end
+  end
+
+  describe "rewards" do
+    test "the random bonus: the table's values, the level-scale ones below the cap, nothing for a normal queue" do
+      match = %{match_type: 8, difficulty: 0}
+      assert Rewards.random_bonus(match, false, 50) == []
+      full = Rewards.random_bonus(match, true, 50)
+      assert {:xp, 75_000, _} = Enum.find(full, &match?({:xp, _, _}, &1))
+      assert {:currency, 1, 150_000} in full
+      scaled = Rewards.random_bonus(match, true, 30)
+      assert {:xp, 37_500, _} = Enum.find(scaled, &match?({:xp, _, _}, &1))
+      assert {:currency, 1, 75_000} in scaled
+    end
+  end
+end

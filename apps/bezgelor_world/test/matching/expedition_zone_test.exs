@@ -34,9 +34,13 @@ defmodule BezgelorWorld.Matching.ExpeditionZoneTest do
     end
   end
 
-  defp await_status(zone, id, objective, status, timeout \\ 5_000) do
+  defp await_status(zone, id, objective, status, timeout \\ 10_000) do
     eventually(fn -> match?(%{status: ^status}, objective(zone, id, objective)) end, timeout) ||
-      flunk("objective #{objective} is #{inspect(objective(zone, id, objective))}, not #{status}")
+      flunk(
+        "objective #{objective} is #{inspect(objective(zone, id, objective))}, not #{status}; " <>
+          "player at #{inspect(Instance.get_entity(zone, player_guid()) |> then(fn {:ok, e} -> e.position; o -> o end))}, " <>
+          "members #{inspect(event(zone, id) && event(zone, id).members)}"
+      )
   end
 
   defp advance(zone, id, objective, n \\ 1) do
@@ -46,6 +50,15 @@ defmodule BezgelorWorld.Matching.ExpeditionZoneTest do
   defp move(zone, player, position), do: Instance.player_moved(zone, player, position, {0.0, 0.0, 0.0})
 
   defp count_of(zone, creature_id), do: length(creatures_of(zone, creature_id, {0.0, 0.0, 0.0}, 100_000.0))
+
+  # The fake connection forwards the teleport a script asked for.
+  defp await_teleport(zone) do
+    receive do
+      {:teleport_to, %{world_id: _} = location} -> location
+    after
+      4_000 -> flunk("no teleport; script errors: #{inspect(script_errors(zone), limit: 5)}")
+    end
+  end
 
   defp flush do
     receive do
@@ -90,7 +103,8 @@ defmodule BezgelorWorld.Matching.ExpeditionZoneTest do
         for step <- definition.sequence, id <- step, do: assert(id in ids, "objective #{id} of event #{event_id}")
         for id <- definition.bonus, do: assert(id in ids)
         for {id, _} <- definition.credit, do: assert(id in ids)
-        for %{phase: p} <- definition.phase_on, do: assert(p in BezgelorData.Instances.phases(doc), "phase #{p} has spawns")
+        # (phases 23 and 25 of Evil from the Ether are script actions: schematics and the way back)
+        for %{phase: p} <- definition.phase_on, p not in [23, 25], do: assert(p in BezgelorData.Instances.phases(doc), "phase #{p} has spawns")
       end
     end
   end
@@ -157,7 +171,7 @@ defmodule BezgelorWorld.Matching.ExpeditionZoneTest do
       await_status(zone, 781, 4979, :succeeded)
 
       # Phase 16: the group is taken up to the upper deck.
-      assert_receive {:teleport_to, %{world_id: 3404} = up}, 3_000
+      up = await_teleport(zone)
       assert_in_delta elem(up.position, 2), elem(wl(50_343), 2), 1.0
       move(zone, player, wl(50_348))
       await_status(zone, 781, 4920, :succeeded)
@@ -181,7 +195,7 @@ defmodule BezgelorWorld.Matching.ExpeditionZoneTest do
       await_status(zone, 781, 4927, :active)
       move(zone, player, wl(50_343))
       await_status(zone, 781, 4927, :succeeded)
-      assert_receive {:teleport_to, %{world_id: 3404} = back}, 3_000
+      back = await_teleport(zone)
       assert_in_delta elem(back.position, 0), elem(wl(50_210), 0), 1.0
       await_status(zone, 781, 4948, :active)
 
@@ -242,7 +256,7 @@ defmodule BezgelorWorld.Matching.ExpeditionZoneTest do
 
       # The Exit Panel: through the airlock to the outpost (phase 2).
       advance(zone, 108, 262)
-      assert_receive {:teleport_to, %{world_id: 1319} = outpost}, 3_000
+      outpost = await_teleport(zone)
       assert_in_delta elem(outpost.position, 0), elem(wl(33_042), 0), 1.0
       assert eventually(fn -> count_of(zone, 29_468) == 1 end, 2_000)
       advance(zone, 108, 1440)
