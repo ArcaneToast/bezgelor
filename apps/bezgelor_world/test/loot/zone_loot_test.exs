@@ -164,7 +164,9 @@ defmodule BezgelorWorld.Loot.ZoneLootTest do
   end
 
   # The next `opcode` packet sent to `tag` (checked by the client's parser).
-  defp packet(tag, opcode, timeout \\ 1_000) do
+  # Generous: it returns as soon as the packet arrives, but under heavy load
+  # (other suites on the machine) delivery took over a second (issue #79).
+  defp packet(tag, opcode, timeout \\ 5_000) do
     assert_receive {:sent, ^tag, ^opcode, data}, timeout
     if ClientOracle.available?() and opcode in @loot_opcodes, do: assert(:ok = ClientOracle.accepts?(opcode, data))
     data
