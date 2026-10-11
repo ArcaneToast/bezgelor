@@ -31,7 +31,9 @@ defmodule BezgelorDb.Schema.Quest do
 
   @type t :: %__MODULE__{}
 
-  @states [:accepted, :complete, :failed]
+  # (mentioned/ignored: inactive quests a communicator call offered; the
+  # column is a string, so no migration.)
+  @states [:accepted, :complete, :failed, :mentioned, :ignored]
 
   schema "quests" do
     belongs_to :character, BezgelorDb.Schema.Character

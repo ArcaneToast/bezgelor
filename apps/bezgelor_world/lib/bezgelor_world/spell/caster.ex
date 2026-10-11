@@ -17,6 +17,10 @@ defmodule BezgelorWorld.Spell.Caster do
     * `{:schedule_threshold, delay_ms, spell4_id}` - call `threshold_expired/3` after the delay
     * `{:apply_aura, target_guid, aura}` - a lasting effect (crowd control,
       property modifier, fluff) lands on a unit for `aura.duration` ms
+    * `{:spell_success, spell4_id, target_guids}` - the spell executed, hitting
+      those units (besides the caster): quest SpellSuccess objectives
+    * `{:quest_advance, target_guid, objective_id, amount}` - a QuestAdvanceObjective
+      effect (0x2A) hit a unit: that player's QuestObjective advances
 
   Threshold (multi-tap) spells, castMethod 6 with a `thresholdTime` and
   Spell4Thresholds rows (e.g. Relentless Strikes 32078 -> 32079 -> 32080): the
@@ -84,6 +88,7 @@ defmodule BezgelorWorld.Spell.Caster do
   @effect_vital_modifier 0x01
   @effect_damage 0x08
   @effect_proxy 0x1A
+  @effect_quest_advance_objective 0x2A
   @effect_teleport 0x41
   @effect_cc_state_set 0x04
   @effect_unit_property_modifier 0x0B
@@ -137,6 +142,8 @@ defmodule BezgelorWorld.Spell.Caster do
           | {:modify_vital, non_neg_integer(), non_neg_integer(), integer()}
           | {:schedule_queued, non_neg_integer(), channel()}
           | {:schedule_threshold, non_neg_integer(), non_neg_integer()}
+          | {:spell_success, non_neg_integer(), [non_neg_integer()]}
+          | {:quest_advance, non_neg_integer(), non_neg_integer(), pos_integer()}
 
   @typedoc """
   How execution sees the world: `units_near.(position, radius)` returns candidate
@@ -424,9 +431,13 @@ defmodule BezgelorWorld.Spell.Caster do
             telegraph_positions: Enum.map(telegraphs, &telegraph_position(&1, unit))
           })
 
+        hit = for t <- targets, t.unit.guid != unit.guid, uniq: true, do: t.unit.guid
+
         {caster,
          cooldown_actions ++
-           effect_actions ++ [{:to_all, :server_spell_go, go}] ++ teleports ++ proxy_actions}
+           effect_actions ++
+           [{:to_all, :server_spell_go, go}, {:spell_success, spell4.id, hit}] ++
+           teleports ++ proxy_actions}
     end
   end
 
@@ -678,6 +689,19 @@ defmodule BezgelorWorld.Spell.Caster do
               do: apply_aura(type, effect, effect_id, t, index, spell4, caster_unit, acc),
               else: acc
           end)
+
+        # QuestAdvanceObjective (NexusForever has no handler): dataBits00 the
+        # QuestObjective, dataBits02 the amount, for each player it hits.
+        type == @effect_quest_advance_objective and
+            Prerequisite.met?(Map.get(effect, :prerequisiteIdCasterApply, 0), caster_unit) ->
+          objective = Map.get(effect, :dataBits00, 0)
+          amount = max(Map.get(effect, :dataBits02, 1), 1)
+
+          advances =
+            for t <- targets, Bitwise.band(t.flags, flags) != 0 and objective != 0,
+                do: {:quest_advance, t.unit.guid, objective, amount}
+
+          {targets, actions ++ advances, proxies}
 
         # Effects gated on the caster (e.g. the Warrior auto-attack's proxies)
         # only run when it meets their prerequisite.

@@ -24,8 +24,9 @@ defmodule BezgelorWorld.Quest.QuestLog do
     * A quest without objectives is Achieved as soon as it's accepted.
       NexusForever accepts it and achieves it on the player's next objective
       event of any kind.
-    * Communicator messages aren't ported: a quest can't be accepted without a
-      visible quest giver, and abandoned quests never fall back to Mentioned.
+    * Communicator calls follow the client (see `BezgelorWorld.Quest.Communicator`):
+      Mentioned comes from ClientCommunicatorAction, not from server-side
+      triggers on state changes (the client runs those itself).
     * Quest timers (MaxTimeAllowedMS) aren't run.
   """
 
@@ -37,7 +38,7 @@ defmodule BezgelorWorld.Quest.QuestLog do
     ServerQuestStateChange
   }
 
-  alias BezgelorWorld.Quest.{Info, Relations}
+  alias BezgelorWorld.Quest.{Communicator, Info, Relations}
   alias BezgelorData.Store
 
   # QuestState
@@ -61,6 +62,9 @@ defmodule BezgelorWorld.Quest.QuestLog do
   @currency_credits 1
   @reward_item 1
   @reward_money 3
+
+  # QuestObjectiveType CollectItem
+  @collect_item 4
 
   @active_states [@accepted, @achieved]
   @inactive_states [@botched, @mentioned, @ignored]
@@ -154,6 +158,8 @@ defmodule BezgelorWorld.Quest.QuestLog do
     with {:ok, info} <- info(quest_id) do
       quest = Map.get(log.quests, quest_id)
 
+      ctx = Map.put(ctx, :mentioned?, match?(%{state: @mentioned}, quest))
+
       with :ok <- check_not_in_progress(quest),
            :ok <- check_repeatable(quest, info, now(ctx)),
            :ok <- check_starter(info, ctx),
@@ -187,13 +193,20 @@ defmodule BezgelorWorld.Quest.QuestLog do
   # Shared by another player (BezgelorWorld.Group.QuestShare): no giver needed.
   defp check_starter(_info, %{shared: true}), do: :ok
 
-  # The player must see a quest giver. (Communicator-started quests aren't ported.)
+  # The player must see a quest giver, or have been offered the quest by a
+  # communicator call (NexusForever: "in range of a quest giver or eligible for
+  # a communicator message that starts the quest"): the quest is Mentioned, or
+  # `ctx.communicator_offers?` says a delivering call meets the player.
   defp check_starter(info, ctx) do
     visible = Map.get(ctx, :visible_creatures, MapSet.new())
+    offers? = Map.get(ctx, :communicator_offers?, fn _ -> false end)
 
-    if Enum.any?(Relations.givers(info.id), &(&1 in visible)),
-      do: :ok,
-      else: {:error, :no_quest_giver}
+    cond do
+      Enum.any?(Relations.givers(info.id), &(&1 in visible)) -> :ok
+      Map.get(ctx, :mentioned?, false) -> :ok
+      offers?.(info.id) -> :ok
+      true -> {:error, :no_quest_giver}
+    end
   end
 
   # The client runs the same checks, so failing here means a cheating client and
@@ -269,9 +282,11 @@ defmodule BezgelorWorld.Quest.QuestLog do
 
     events = pushed ++ [state_change(quest)]
 
-    # Deviation: a quest without objectives is Achieved straight away.
+    # Deviation: a quest without objectives is Achieved straight away (and so
+    # is one whose objectives are all optional or undriven, once they're filled).
     {quest, events} =
-      if info.objectives == [] do
+      if Enum.all?(info.objectives, &(Info.optional?(&1) or Info.undriven?(&1))) do
+        {quest, events} = complete_optional_objectives(quest, info, events)
         quest = %{quest | state: @achieved}
         {quest, events ++ [state_change(quest)]}
       else
@@ -292,13 +307,46 @@ defmodule BezgelorWorld.Quest.QuestLog do
   @spec objective_update(t(), non_neg_integer(), non_neg_integer(), non_neg_integer()) ::
           {:ok, t(), [event()]}
   def objective_update(log, type, data, progress) do
+    objective_update_matching(log, fn _quest_id, o -> o.type == type and o.data == data end, progress)
+  end
+
+  @doc """
+  Progress every active quest objective for which `match?.(quest_id, objective)`
+  is true by `progress`, at most once per objective (NexusForever
+  `ObjectiveUpdate(type, data)` generalised to the rules in
+  `BezgelorWorld.Quest.ObjectiveRules`, and `ObjectiveUpdate(id, progress)`).
+  """
+  @spec objective_update_matching(t(), (non_neg_integer(), map() -> boolean()), integer()) ::
+          {:ok, t(), [event()]}
+  def objective_update_matching(log, match?, progress) do
+    update_active(log, fn quest, info ->
+      quest_objective_update(quest, info, &match?.(quest.id, &1), &apply_progress(&1, &2, progress))
+    end)
+  end
+
+  @doc """
+  Set the progress of every matching active objective to `value` (capped at its
+  count; it can go down while the quest is Accepted). For objectives that track
+  something the player has, such as CollectItem's items in the inventory.
+  """
+  @spec objective_set(t(), (non_neg_integer(), map() -> boolean()), non_neg_integer()) ::
+          {:ok, t(), [event()]}
+  def objective_set(log, match?, value) do
+    update_active(log, fn quest, info ->
+      quest_objective_update(quest, info, &match?.(quest.id, &1), fn o, _current ->
+        min(value, Info.max_progress(o))
+      end)
+    end)
+  end
+
+  defp update_active(log, fun) do
     log
     |> active()
     |> Enum.sort_by(& &1.id)
     |> Enum.reduce({log, []}, fn quest, {log, events} ->
       case Info.get(quest.id) do
         {:ok, info} ->
-          {quest, new_events} = quest_objective_update(quest, info, type, data, progress)
+          {quest, new_events} = fun.(quest, info)
           {put_quest(log, quest), events ++ new_events}
 
         :error ->
@@ -308,28 +356,32 @@ defmodule BezgelorWorld.Quest.QuestLog do
     |> then(fn {log, events} -> {:ok, log, events} end)
   end
 
-  defp quest_objective_update(%{state: @accepted} = quest, info, type, data, progress) do
+  defp quest_objective_update(%{state: @accepted} = quest, info, match?, progress_fun) do
     objectives = Enum.with_index(info.objectives)
 
     # Reverse index order, so that sequential steps aren't completed by the same action.
     matching =
       objectives
-      |> Enum.filter(fn {o, _i} -> o.type == type and o.data == data end)
+      |> Enum.filter(fn {o, _i} -> match?.(o) end)
       |> Enum.sort_by(fn {_o, i} -> i end, :desc)
 
     {quest, events} =
       Enum.reduce(matching, {quest, []}, fn {objective, index}, {quest, events} ->
         current = Enum.at(quest.objectives, index)
+        new = progress_fun.(objective, current)
 
-        if complete?(objective, current) or not can_update?(quest, info, objective, index) do
-          {quest, events}
-        else
-          new = apply_progress(objective, current, progress)
-          quest = %{quest | objectives: List.replace_at(quest.objectives, index, new)}
+        cond do
+          new == current ->
+            {quest, events}
 
-          if new != current,
-            do: {quest, events ++ [objective_packet(quest, index, new)]},
-            else: {quest, events}
+          # Progress only moves forward on finished or locked objectives.
+          new > current and
+              (complete?(objective, current) or not can_update?(quest, info, objective, index)) ->
+            {quest, events}
+
+          true ->
+            quest = %{quest | objectives: List.replace_at(quest.objectives, index, new)}
+            {quest, events ++ [objective_packet(quest, index, new)]}
         end
       end)
 
@@ -347,7 +399,7 @@ defmodule BezgelorWorld.Quest.QuestLog do
   end
 
   # Achieved quests don't progress.
-  defp quest_objective_update(quest, _info, _type, _data, _progress), do: {quest, []}
+  defp quest_objective_update(quest, _info, _match?, _progress_fun), do: {quest, []}
 
   defp can_update?(quest, info, objective, index) do
     if Info.sequential?(objective) do
@@ -360,19 +412,22 @@ defmodule BezgelorWorld.Quest.QuestLog do
     end
   end
 
-  # When every required objective is done, the optional ones are completed too.
+  # When every required objective is done, the optional ones are completed too,
+  # and so are hidden objectives nothing can drive (see `Info.undriven?/1`).
   defp complete_optional_objectives(quest, info, events) do
+    follows? = fn o -> Info.optional?(o) or Info.undriven?(o) end
+
     required_done? =
       info.objectives
       |> Enum.with_index()
-      |> Enum.reject(fn {o, _} -> Info.optional?(o) end)
+      |> Enum.reject(fn {o, _} -> follows?.(o) end)
       |> Enum.all?(fn {o, i} -> complete?(o, Enum.at(quest.objectives, i)) end)
 
     if required_done? do
       info.objectives
       |> Enum.with_index()
       |> Enum.reduce({quest, events}, fn {o, i}, {quest, events} ->
-        if Info.optional?(o) and not complete?(o, Enum.at(quest.objectives, i)) do
+        if follows?.(o) and not complete?(o, Enum.at(quest.objectives, i)) do
           max = Info.max_progress(o)
           quest = %{quest | objectives: List.replace_at(quest.objectives, i, max)}
           {quest, events ++ [objective_packet(quest, i, max)]}
@@ -415,14 +470,17 @@ defmodule BezgelorWorld.Quest.QuestLog do
       case Map.get(log.quests, quest_id) do
         %{state: state} = quest when state in @active_states or state in @inactive_states ->
           if can_abandon?(quest, info) do
-            quest = %{
-              quest
-              | state: @abandoned,
-                objectives: Enum.map(quest.objectives, fn _ -> 0 end)
-            }
+            quest = %{quest | objectives: Enum.map(quest.objectives, fn _ -> 0 end)}
 
-            {:ok, %{log | quests: Map.delete(log.quests, quest_id)},
-             [state_change(quest), {:delete, quest_id}]}
+            # A quest a communicator call delivers goes back to Mentioned, so
+            # it can be accepted again from the call (NexusForever QuestAbandon).
+            if Communicator.delivered?(quest_id) do
+              quest = %{quest | state: @mentioned, flags: 0}
+              {:ok, put_quest(log, quest), [state_change(quest), {:save, quest}]}
+            else
+              {:ok, %{log | quests: Map.delete(log.quests, quest_id)},
+               [state_change(%{quest | state: @abandoned}), {:delete, quest_id}]}
+            end
           else
             {:error, :cannot_abandon}
           end
@@ -438,6 +496,49 @@ defmodule BezgelorWorld.Quest.QuestLog do
       quest.state != @botched and Info.cannot_abandon?(info) -> false
       quest.state == @achieved and Info.cannot_abandon_when_achieved?(info) -> false
       true -> true
+    end
+  end
+
+  # ---------------------------------------------------------------------------
+  # Communicator (ClientCommunicatorAction; NexusForever QuestMention)
+  # ---------------------------------------------------------------------------
+
+  @doc """
+  A communicator call offered the quest (ClientCommunicatorAction Engaged):
+  an unknown or abandoned quest becomes Mentioned (an inactive quest the
+  client lists as a missed call). Quests the player has in any other state
+  don't change.
+  """
+  @spec mention(t(), non_neg_integer()) :: result()
+  def mention(log, quest_id) do
+    with {:ok, info} <- info(quest_id) do
+      case Map.get(log.quests, quest_id) do
+        nil ->
+          quest = %{
+            id: quest_id,
+            state: @mentioned,
+            flags: 0,
+            objectives: List.duplicate(0, length(info.objectives)),
+            reset: nil
+          }
+
+          {:ok, put_quest(log, quest), [state_change(quest), {:save, quest}]}
+
+        _ ->
+          {:ok, log, []}
+      end
+    end
+  end
+
+  @doc """
+  The client withdrew a call's offer (ClientCommunicatorAction not Engaged):
+  a Mentioned quest is forgotten (the client already did so; nothing is sent).
+  """
+  @spec unmention(t(), non_neg_integer()) :: result()
+  def unmention(log, quest_id) do
+    case Map.get(log.quests, quest_id) do
+      %{state: @mentioned} -> {:ok, %{log | quests: Map.delete(log.quests, quest_id)}, [{:delete, quest_id}]}
+      _ -> {:ok, log, []}
     end
   end
 
@@ -459,7 +560,14 @@ defmodule BezgelorWorld.Quest.QuestLog do
          :ok <- check_achieved(quest),
          :ok <- check_receiver(info, communicator, ctx),
          {:ok, reward_events} <- rewards(info, reward) do
-      reclaim = for {item_id, count} <- Info.pushed_items(info), do: {:take_item, item_id, count}
+      # Pushed items, and the items CollectItem objectives gathered for the
+      # receiver (a design: NexusForever doesn't take them; quests ask for them
+      # to be brought, and they're quest items).
+      collected = for o <- info.objectives, o.type == @collect_item, do: {o.data, o.count}
+
+      reclaim =
+        for {item_id, count} <- Info.pushed_items(info) ++ collected,
+            do: {:take_item, item_id, count}
 
       quest = %{quest | state: @completed, reset: next_reset(Info.repeat_period(info), now(ctx))}
 

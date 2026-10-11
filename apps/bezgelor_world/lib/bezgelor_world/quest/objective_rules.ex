@@ -1,0 +1,141 @@
+defmodule BezgelorWorld.Quest.ObjectiveRules do
+  @moduledoc """
+  Which quest objectives a player's action advances.
+
+  NexusForever updates objectives by `(QuestObjectiveType, data)` only, with
+  `data` a Creature2 id (KillCreature, TalkTo, ActivateEntity, ...) or a
+  TargetGroup id (KillTargetGroup(s), TalkToTargetGroup, ActivateTargetGroup).
+  The client data has more shapes than that, so the rules here also cover:
+
+    * **`data` 0 with `targetGroupIdRewardPane`**: the objective's creatures are
+      that TargetGroup's (e.g. "Rescue Exile Prisoners", QuestObjective 4745:
+      ActivateEntity, data 0, TargetGroup 7261 = Imprisoned Survivor 14124).
+      In the starting zones 89 ActivateEntity objectives are like this; 27 of
+      the groups are activatable objects, 62 are creatures to kill, escort or
+      talk to, so activation, a kill and an interaction all count. Where the
+      text names a creature it is in the group (42 of 54; the others name the
+      quest giver).
+    * **`data` a TargetGroup for a creature type** (QuestObjective 4880:
+      ActivateEntity, data = targetGroupIdRewardPane = 2143, the Captive Exile
+      Soldiers 12537/21015/21016).
+    * **VirtualCollect (32)**, data a VirtualItem: progresses when the player
+      activates or kills a creature of the objective's TargetGroup ("Gather
+      supplies from the Exile Supply Crates", TargetGroup 4372 = crate 12919;
+      "collect ... by jumping into them or by destroying them", TargetGroup
+      4985 = Frostbite / Crystal Guardian). The virtual item itself is only a
+      name and an icon (VirtualItem.tbl); nothing is put in the inventory.
+    * **Unknown10 (10)**, data a TargetGroup of activatable objects ("Overload
+      the Dominion Cannons", TargetGroup 1322 = Dominion Cannon 11251, which
+      has an activate spell): progresses on activation.
+    * **GatheResource (21)**, data a creature to harvest or destroy: on
+      activation or kill.
+    * **Unknown15 (15)**, "kill named creatures": like KillCreature, with data
+      a creature or a TargetGroup.
+
+  `event` is `{:kill | :activate | :interact, creature_id}`; `groups` the
+  TargetGroups the creature belongs to, directly or through a group of groups
+  (`BezgelorWorld.Quest.Relations.target_groups/1`).
+
+  CollectItem (4) with a TargetGroup is handled by the zone as a drop (see
+  `BezgelorWorld.Zone.PlayerQuests.quest_drops/2`), not here.
+  """
+
+  alias BezgelorData.Store
+
+  # QuestObjectiveType
+  @kill_creature 2
+  @talk_to 3
+  @activate_entity 5
+  @kill_target_groups 8
+  @activate_entity2 9
+  @unknown10 10
+  @succeed_csi 12
+  @activate_target_group_checklist 14
+  @unknown15 15
+  @kill_target_group 16
+  @talk_to_target_group 18
+  @gather_resource 21
+  @enter_area 22
+  @activate_target_group 23
+  @virtual_collect 32
+  @kill_creature2 46
+
+  @doc "Whether `event` advances `objective` (a `BezgelorWorld.Quest.Info` objective)."
+  @spec matches?(map(), {atom(), non_neg_integer()}, [non_neg_integer()] | MapSet.t()) ::
+          boolean()
+  def matches?(objective, {kind, creature_id}, groups) do
+    data = objective.data
+    tg = Map.get(objective, :target_group, 0)
+    in_group? = fn group -> group != 0 and group in groups end
+
+    # A creature-typed objective names its creature by data, or by its
+    # targetGroupIdRewardPane when data is 0 or that same group.
+    names_creature? = data == creature_id or ((data == 0 or data == tg) and in_group?.(tg))
+
+    case {kind, objective.type} do
+      {:kill, t} when t in [@kill_creature, @kill_creature2] -> data == creature_id
+      {:kill, t} when t in [@kill_target_group, @kill_target_groups] -> in_group?.(data)
+      {:kill, @unknown15} -> data == creature_id or in_group?.(data)
+      {:kill, @virtual_collect} -> in_group?.(tg)
+      # data 0 + TargetGroup: escort/kill/talk targets as often as objects.
+      {:kill, @activate_entity} -> data != creature_id and names_creature?
+      {:kill, @gather_resource} -> data == creature_id
+      {:activate, t} when t in [@activate_entity, @activate_entity2, @succeed_csi] -> names_creature?
+      {:activate, t} when t in [@activate_target_group, @activate_target_group_checklist] -> in_group?.(data)
+      {:activate, @unknown10} -> data == creature_id or in_group?.(data)
+      {:activate, @virtual_collect} -> in_group?.(tg)
+      {:activate, @gather_resource} -> data == creature_id
+      # NexusForever ClientEntityInteractionHandler: ActivateEntity, TalkTo, TalkToTargetGroup.
+      {:interact, @activate_entity} -> names_creature?
+      {:interact, @talk_to} -> names_creature?
+      {:interact, @talk_to_target_group} -> in_group?.(data)
+      _ -> false
+    end
+  end
+
+  # -- places ---------------------------------------------------------------------
+
+  # Marker radii below this are points on the map, not the area itself.
+  @min_radius 15.0
+  # Height allowed when the location gives no maxVerticalDistance.
+  @min_height 20.0
+
+  @doc """
+  An objective completed by going somewhere: EnterArea (22, data a trigger
+  volume of the world's map files, which we don't have) and ActivateEntity
+  with neither data nor TargetGroup ("Follow the power cables that lead north
+  of the Ancient Tower", "Investigate ship wreckage"), when they have a map
+  marker (worldLocationsIdIndicator, WorldLocation2). Being inside a marker
+  completes them: see `at_location?/3`.
+  """
+  def location_objective?(objective) do
+    Map.get(objective, :locations, []) != [] and
+      (objective.type == @enter_area or
+         (objective.type == @activate_entity and objective.data == 0 and
+            Map.get(objective, :target_group, 0) == 0))
+  end
+
+  @doc """
+  Whether `position` in world `world_id` is inside one of the objective's map
+  markers: within the WorldLocation2 radius (at least #{@min_radius}, since most
+  markers are points with radius 1) horizontally, and within its
+  maxVerticalDistance (or the radius, at least #{@min_height}) vertically.
+  """
+  def at_location?(objective, world_id, {x, y, z}) do
+    Enum.any?(Map.get(objective, :locations, []), fn id ->
+      case Store.get_world_location(id) do
+        {:ok, %{worldId: ^world_id} = l} ->
+          radius = max(l.radius || 0.0, @min_radius)
+          vertical = Map.get(l, :maxVerticalDistance) || 0.0
+          height = if vertical > 0, do: vertical, else: max(radius, @min_height)
+
+          dx = x - l.position0
+          dz = z - l.position2
+          dx * dx + dz * dz <= radius * radius and abs(y - l.position1) <= height
+
+        _ ->
+          false
+      end
+    end)
+  end
+end

@@ -200,6 +200,8 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
          model = BezgelorWorld.Inventory.load(character_id),
          {:ok, model} <- BezgelorWorld.Inventory.create(model, item_id, count, :player_requested),
          {:ok, packets} <- BezgelorWorld.Inventory.commit(model) do
+      zone_cast(state, &Instance.items_changed(&1, &2, [item_id]))
+
       {Enum.map(packets, &{&1.__struct__.opcode(), encode(&1)}) ++
          system("Added item #{item_id} x#{count}."), state}
     else

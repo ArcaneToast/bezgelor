@@ -5,7 +5,10 @@ defmodule BezgelorWorld.Quest.ItemRewards do
 
     * `:item` - a Quest2Reward of type Item: `Inventory.ItemCreate(Inventory, id, count)`
     * `:push_item` - Quest2 pushed items on accept: the same
-    * `:take_item` - pushed items reclaimed on completion: `Inventory.ItemDelete(id, count)`
+    * `:take_item` - pushed items (and CollectItem items) reclaimed on completion:
+    `Inventory.ItemDelete(id, count)`
+  * `:quest_drop` - a quest item a kill dropped (`Zone.PlayerQuests.quest_drops/2`),
+    reason Loot
 
   Returns the packets to send the player (ServerItemAdd / ServerItemStackCountUpdate /
   ServerItemDelete, reason Quest). A full inventory sends ServerItemError
@@ -17,7 +20,7 @@ defmodule BezgelorWorld.Quest.ItemRewards do
   alias BezgelorProtocol.Packets.World.ServerItemError
   alias BezgelorWorld.Inventory
 
-  @spec handle(:item | :push_item | :take_item, integer() | nil, non_neg_integer(), non_neg_integer()) ::
+  @spec handle(:item | :push_item | :take_item | :quest_drop, integer() | nil, non_neg_integer(), non_neg_integer()) ::
           [struct()]
   def handle(_kind, nil, _item_id, _count), do: []
   def handle(_kind, _character_id, _item_id, count) when count < 1, do: []
@@ -28,6 +31,7 @@ defmodule BezgelorWorld.Quest.ItemRewards do
     result =
       case kind do
         :take_item -> {:ok, Inventory.remove_count(model, item_id, count, :quest)}
+        :quest_drop -> Inventory.create(model, item_id, count, :loot)
         _ -> Inventory.create(model, item_id, count, :quest)
       end
 

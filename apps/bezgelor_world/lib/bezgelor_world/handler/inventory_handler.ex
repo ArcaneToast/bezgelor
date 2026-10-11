@@ -62,6 +62,7 @@ defmodule BezgelorWorld.Handler.InventoryHandler do
             case commit(character_id, model, deltas) do
               {:ok, packets} ->
                 if Inventory.equipment_changed?(model), do: refresh_equipment(session)
+                quest_items_changed(session)
                 reply(before ++ packets ++ after_packets, state)
 
               {:error, reason} ->
@@ -77,6 +78,14 @@ defmodule BezgelorWorld.Handler.InventoryHandler do
             Logger.warning("[Inventory] #{label} ignored: #{inspect(reason)}")
             reply(before, state)
         end
+    end
+  end
+
+  # CollectItem quest objectives count what's in the bags.
+  defp quest_items_changed(session) do
+    with world_id when not is_nil(world_id) <- session[:world_id],
+         guid when not is_nil(guid) <- session[:entity_guid] do
+      BezgelorWorld.Zone.Instance.items_changed({world_id, session[:instance_id] || 1}, guid, :all)
     end
   end
 

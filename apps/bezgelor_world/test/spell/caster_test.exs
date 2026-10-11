@@ -48,7 +48,9 @@ defmodule BezgelorWorld.Spell.CasterTest do
 
     assert opcodes(actions) == [
              {:to_caster, :server_spell_cooldown_start},
-             {:to_all, :server_spell_go}
+             {:to_all, :server_spell_go},
+             # quest SpellSuccess objectives (no unit hit besides the caster)
+             {:spell_success, 58591}
            ]
 
     refute Caster.casting?(caster)

@@ -574,13 +574,14 @@ defmodule BezgelorWorld.Inventory do
   end
 
   @doc "NexusForever `HasItemCount`: at least `count` of an item in the Inventory."
-  def has_item_count?(model, item_id, count) do
-    total =
-      for {_, item} <- model.bags[@inventory].items, item.item_id == item_id, reduce: 0 do
-        acc -> acc + item.quantity
-      end
+  def has_item_count?(model, item_id, count), do: item_count(model, item_id) >= count
 
-    total >= count
+  @doc "How many of an item are in the Inventory (the bags)."
+  @spec item_count(t(), non_neg_integer()) :: non_neg_integer()
+  def item_count(model, item_id) do
+    for {_, item} <- model.bags[@inventory].items, item.item_id == item_id, reduce: 0 do
+      acc -> acc + item.quantity
+    end
   end
 
   @doc "NexusForever `ItemDelete(itemId, count, reason)` from the Inventory."

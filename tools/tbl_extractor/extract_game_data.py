@@ -296,6 +296,14 @@ TABLE_CONFIG = {
         'key': 'pathexploreractivate',
         'transform': lambda records: records
     },
+    # Communicator calls that offer quests (NexusForever CommunicatorMessage):
+    # the server accepts a quest without a giver when one of these delivers it.
+    'CommunicatorMessages.tbl': {
+        'output': 'CommunicatorMessages.json',
+        'key': 'communicatormessages',
+        'transform': lambda records: [sparse(r, keep=('ID',)) for r in records],
+        'compact': True
+    },
 }
 
 # Spell4Base columns the server uses (the full table is ~45k rows x 42 columns).

@@ -289,6 +289,24 @@ defmodule BezgelorWorld.Zone.Instance do
         {:quest_objective, guid, type, data, progress}
       )
 
+  @doc """
+  ClientZoneChange: the player entered WorldZone `zone_id` (EnterZone
+  objectives, server-started communicator calls).
+  """
+  def zone_entered({zone_id, instance_id}, guid, world_zone_id),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:quest_event, guid, {:zone_entered, world_zone_id}})
+
+  @doc "ClientCommunicatorAction: a call offered (`engaged`) or withdrew `quest_id`."
+  def communicator_action({zone_id, instance_id}, guid, quest_id, engaged),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:quest_event, guid, {:communicator, quest_id, engaged}})
+
+  @doc """
+  Items in the player's bags changed outside the zone (vendor, item commands,
+  inventory handlers): CollectItem objectives recount `item_ids`.
+  """
+  def items_changed({zone_id, instance_id}, guid, item_ids),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:quest_event, guid, {:items_changed, item_ids}})
+
   @doc "ClientEntityInteract: quest objectives for interacting with unit `unit_id`."
   def entity_interact({zone_id, instance_id}, guid, unit_id),
     do: GenServer.cast(via_tuple(zone_id, instance_id), {:entity_interact, guid, unit_id})
@@ -774,7 +792,10 @@ defmodule BezgelorWorld.Zone.Instance do
         # Only an actual change of position interrupts casts (rotation alone doesn't).
         state =
           if position != entity.position,
-            do: update_caster(state, guid, fn caster -> Caster.moved(caster) end),
+            do:
+              state
+              |> update_caster(guid, fn caster -> Caster.moved(caster) end)
+              |> quest_event(guid, {:moved, position}),
             else: state
 
         {:noreply, state}
@@ -828,6 +849,9 @@ defmodule BezgelorWorld.Zone.Instance do
   def handle_cast({:quest_objective, guid, type, data, progress}, state),
     do:
       {:noreply, update_quests(state, guid, &PlayerQuests.objective(&1, type, data, progress))}
+
+  def handle_cast({:quest_event, guid, event}, state),
+    do: {:noreply, quest_event(state, guid, event)}
 
   # NexusForever ClientEntityInteractionHandler: objectives for a visible unit.
   def handle_cast({:entity_interact, guid, unit_id}, state) do
@@ -1375,10 +1399,26 @@ defmodule BezgelorWorld.Zone.Instance do
   defp state_action?({:modify_vital, _, _, _}), do: true
   defp state_action?({:damage, _, _}), do: true
   defp state_action?({:apply_aura, _, _}), do: true
+  defp state_action?({:spell_success, _, _}), do: true
+  defp state_action?({:quest_advance, _, _, _}), do: true
   defp state_action?(_action), do: false
 
   defp apply_state_action(state, _guid, {:modify_vital, target, vital, delta}),
     do: modify_vital(state, target, vital, delta)
+
+  # Quest objectives from casts (SpellSuccess, QuestAdvanceObjective).
+  defp apply_state_action(state, guid, {:spell_success, spell4_id, hit}) do
+    creature_ids =
+      for target <- hit,
+          id = creature_id_of(Creatures.get(state.zone_creatures, target, now())),
+          id != nil,
+          do: id
+
+    update_quests(state, guid, &PlayerQuests.spell_succeeded(&1, spell4_id, creature_ids))
+  end
+
+  defp apply_state_action(state, _guid, {:quest_advance, target, objective_id, amount}),
+    do: update_quests(state, target, &PlayerQuests.objective_advanced(&1, objective_id, amount))
 
   defp apply_state_action(state, _guid, {:damage, target_guid, amount})
        when is_map_key(state.player_info, target_guid),
@@ -2062,6 +2102,22 @@ defmodule BezgelorWorld.Zone.Instance do
       _ -> state
     end
   end
+
+  # Quest events that only need the player (see the quest_event casts).
+  defp quest_event(state, guid, {:moved, position}),
+    do: update_quests(state, guid, &PlayerQuests.moved(&1, state.zone_id, position))
+
+  defp quest_event(state, guid, {:zone_entered, world_zone_id}) do
+    update_quests(state, guid, fn info, entity ->
+      PlayerQuests.zone_entered(info, state.zone_id, world_zone_id, %{unit: player_unit(entity, info)})
+    end)
+  end
+
+  defp quest_event(state, guid, {:communicator, quest_id, engaged}),
+    do: update_quests(state, guid, &PlayerQuests.communicator_action(&1, quest_id, engaged))
+
+  defp quest_event(state, guid, {:items_changed, item_ids}),
+    do: update_quests(state, guid, &PlayerQuests.items_changed(&1, item_ids))
 
   # Visibility range for quest givers/receivers and interactions (CreatureView).
   @quest_view_range 200.0

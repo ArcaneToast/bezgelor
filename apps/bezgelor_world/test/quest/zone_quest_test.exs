@@ -252,9 +252,10 @@ defmodule BezgelorWorld.Quest.ZoneQuestTest do
     Instance.quest_accept(zone, guid, @quest)
     assert %{state: 1} = receive_packet(:server_quest_state_change, 5_000)
 
+    # A communicator call delivers it, so it goes back to Mentioned (not deleted).
     Instance.quest_abandon(zone, guid, @quest)
-    assert %{quest_id: @quest, state: 6} = receive_packet(:server_quest_state_change)
-    assert MemoryStore.dump(@character_id).quests == %{}
+    assert %{quest_id: @quest, state: 5} = receive_packet(:server_quest_state_change)
+    assert %{@quest => %{state: 5}} = MemoryStore.dump(@character_id).quests
 
     Instance.quest_accept(zone, guid, @quest)
     assert %{state: 1} = receive_packet(:server_quest_state_change)

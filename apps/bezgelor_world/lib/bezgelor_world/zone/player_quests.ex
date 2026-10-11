@@ -16,26 +16,22 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
 
   alias BezgelorProtocol.Packets.World.{
     ServerCombatReward,
-    ServerEntityStatUpdateInteger
+    ServerCommunicatorMessage,
+    ServerEntityStatUpdateInteger,
+    ServerQuestStateChange
   }
 
-  alias BezgelorWorld.Quest.{Experience, QuestLog, Relations, Store}
+  alias BezgelorWorld.Inventory
+  alias BezgelorWorld.Quest.{Communicator, Experience, Info, ObjectiveRules, QuestLog, Relations, Store}
   alias BezgelorWorld.Spell.{PlayerProperties, Prerequisite}
 
   require Logger
 
   # QuestObjectiveType (NexusForever)
-  @kill_creature 2
-  @talk_to 3
-  @activate_entity 5
-  @activate_entity2 9
-  @succeed_csi 12
-  @activate_target_group_checklist 14
-  @activate_target_group 23
-  @kill_target_groups 8
-  @kill_target_group 16
-  @talk_to_target_group 18
-  @kill_creature2 46
+  @collect_item 4
+  @enter_zone 17
+  @complete_quest 24
+  @spell_success_types [11, 13, 35, 36]
 
   @no_item 300
 
@@ -89,35 +85,36 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   def objective(info, type, data, progress \\ 1),
     do: run(info, :objective, type, QuestLog.objective_update(log(info), type, data, progress))
 
+
   @doc """
   The player killed (got credit for) creature `creature_id` (NexusForever
-  `UnitEntity.RewardKiller`): KillCreature, KillCreature2, and KillTargetGroup /
-  KillTargetGroups for each target group the creature is in.
+  `UnitEntity.RewardKiller`: KillCreature, KillCreature2, KillTargetGroup(s)),
+  plus the kill rules of `BezgelorWorld.Quest.ObjectiveRules` (VirtualCollect,
+  ActivateEntity by TargetGroup, ...) and the creature's quest item drops
+  (`quest_drops/2`).
   """
   @spec creature_killed(map(), non_neg_integer()) :: {map(), outbound()}
   def creature_killed(info, creature_id) do
-    updates =
-      [{@kill_creature, creature_id}, {@kill_creature2, creature_id}] ++
-        Enum.flat_map(Relations.target_groups(creature_id), fn group ->
-          [{@kill_target_group, group}, {@kill_target_groups, group}]
-        end)
+    {info, out} = creature_event(info, {:kill, creature_id})
 
-    objectives(info, updates)
+    {info, drops} =
+      info
+      |> quest_drops(creature_id)
+      |> Enum.reduce({info, []}, fn {item_id, count}, {info, acc} ->
+        {info, more} = perform(info, {:quest_drop, item_id, count})
+        {info, acc ++ more}
+      end)
+
+    {info, out ++ drops}
   end
 
   @doc """
   The player interacted with a visible creature (NexusForever
-  `ClientEntityInteractionHandler`): ActivateEntity, TalkTo, and
-  TalkToTargetGroup for each target group the creature is in.
+  `ClientEntityInteractionHandler`: ActivateEntity, TalkTo, TalkToTargetGroup),
+  with the TargetGroup rules of `BezgelorWorld.Quest.ObjectiveRules`.
   """
   @spec interacted(map(), non_neg_integer()) :: {map(), outbound()}
-  def interacted(info, creature_id) do
-    updates =
-      [{@activate_entity, creature_id}, {@talk_to, creature_id}] ++
-        Enum.map(Relations.target_groups(creature_id), &{@talk_to_target_group, &1})
-
-    objectives(info, updates)
-  end
+  def interacted(info, creature_id), do: creature_event(info, {:interact, creature_id})
 
   @doc """
   The player activated (used) a visible creature, e.g. freed a Trapped
@@ -125,25 +122,250 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   updates ActivateEntity and ActivateTargetGroup; this adds ActivateEntity2,
   SucceedCSI ("interacting with object after succeeding a ClientSideInteraction
   event", data = the creature, the second most common objective type, which
-  NexusForever never updates) and ActivateTargetGroupChecklist, all naming the
-  activated creature or its target groups.
+  NexusForever never updates), ActivateTargetGroupChecklist, VirtualCollect
+  and the other rules of `BezgelorWorld.Quest.ObjectiveRules`.
   """
   @spec activated(map(), non_neg_integer()) :: {map(), outbound()}
-  def activated(info, creature_id) do
-    updates =
-      [{@activate_entity, creature_id}, {@activate_entity2, creature_id}, {@succeed_csi, creature_id}] ++
-        Enum.flat_map(Relations.target_groups(creature_id), fn group ->
-          [{@activate_target_group, group}, {@activate_target_group_checklist, group}]
-        end)
+  def activated(info, creature_id), do: creature_event(info, {:activate, creature_id})
 
-    objectives(info, updates)
+  defp creature_event(info, {kind, creature_id} = event) do
+    groups = MapSet.new(Relations.target_groups(creature_id))
+    match? = fn _quest_id, o -> ObjectiveRules.matches?(o, event, groups) end
+    run(info, kind, creature_id, QuestLog.objective_update_matching(log(info), match?, 1))
   end
 
-  defp objectives(info, updates) do
-    Enum.reduce(updates, {info, []}, fn {type, data}, {info, out} ->
-      {info, more} = objective(info, type, data, 1)
-      {info, out ++ more}
+  @doc """
+  Quest items a kill of `creature_id` drops for the player: one of each
+  CollectItem objective's item whose targetGroupIdRewardPane holds the
+  creature, while the objective is short of items ("Collect Pure Loftite
+  Fragments" from Loftite Crystals, TargetGroup 7534; "Tooth of Chompy" from
+  Chompy the Devourer). No client table or NexusForever data says what drops
+  quest items or how often, so this is a design: every kill of a named source
+  drops one until the objective has its count.
+  """
+  @spec quest_drops(map(), non_neg_integer()) :: [{non_neg_integer(), pos_integer()}]
+  def quest_drops(info, creature_id) do
+    groups = Relations.target_groups(creature_id)
+
+    for {quest, info_q} <- accepted_quests(log(info)),
+        {o, index} <- Enum.with_index(info_q.objectives),
+        o.type == @collect_item and o.target_group != 0 and o.target_group in groups,
+        Enum.at(quest.objectives, index, 0) < o.count,
+        uniq: true,
+        do: {o.data, 1}
+  end
+
+  @doc """
+  Items in the player's bags changed (`item_ids`, or `:all`): CollectItem objectives for
+  them track how many the player has (they go down again if items are lost
+  before the quest is Achieved).
+  """
+  @spec items_changed(map(), [non_neg_integer()] | :all) :: {map(), outbound()}
+  def items_changed(info, item_ids) do
+    wanted =
+      for {_quest, info_q} <- accepted_quests(log(info)),
+          o <- info_q.objectives,
+          o.type == @collect_item and (item_ids == :all or o.data in item_ids),
+          uniq: true,
+          do: o.data
+
+    case {wanted, character_id(info)} do
+      {[], _} ->
+        {info, []}
+
+      {_, nil} ->
+        {info, []}
+
+      {wanted, id} ->
+        model = Inventory.load(id)
+
+        Enum.reduce(wanted, {info, []}, fn item_id, {info, out} ->
+          count = Inventory.item_count(model, item_id)
+          match? = fn _q, o -> o.type == @collect_item and o.data == item_id end
+          {info, more} = run(info, :collect, item_id, QuestLog.objective_set(log(info), match?, count))
+          {info, out ++ more}
+        end)
+    end
+  end
+
+  @doc """
+  The player is at `position` in world `world_id`: location objectives
+  (EnterArea, ActivateEntity with only a map marker; see
+  `BezgelorWorld.Quest.ObjectiveRules.location_objective?/1`) whose marker it
+  is inside are done. Cheap when the player has none.
+  """
+  @spec moved(map(), non_neg_integer(), {number(), number(), number()}) :: {map(), outbound()}
+  def moved(info, world_id, position) do
+    {info, watch} = location_watch(info)
+
+    reached =
+      for {quest_id, o} <- watch,
+          ObjectiveRules.at_location?(o, world_id, position),
+          into: MapSet.new(),
+          do: {quest_id, o.id}
+
+    if MapSet.size(reached) == 0 do
+      {info, []}
+    else
+      match? = fn quest_id, o -> MapSet.member?(reached, {quest_id, o.id}) end
+      run(info, :location, world_id, QuestLog.objective_update_matching(log(info), match?, 1))
+    end
+  end
+
+  # The player's incomplete location objectives, cached in its info until the
+  # quest log changes.
+  defp location_watch(%{location_watch: {log, watch}} = info) do
+    if log == log(info), do: {info, watch}, else: location_watch(Map.delete(info, :location_watch))
+  end
+
+  defp location_watch(info) do
+    log = log(info)
+
+    watch =
+      for {quest, info_q} <- accepted_quests(log),
+          {o, index} <- Enum.with_index(info_q.objectives),
+          ObjectiveRules.location_objective?(o),
+          Enum.at(quest.objectives, index, 0) < Info.max_progress(o),
+          do: {quest.id, o}
+
+    {Map.put(info, :location_watch, {log, watch}), watch}
+  end
+
+  @doc """
+  The player entered WorldZone `zone_id` of world `world_id` (ClientZoneChange):
+
+    * EnterZone (17) objectives for it and for the zones it is part of
+      (WorldZone parentZoneId), since being in a sub-zone is being in its
+      parent too (NexusForever `Player.OnZoneUpdate` sends only the map grid's
+      zone);
+    * server-started communicator calls for those zones
+      (`BezgelorWorld.Quest.Communicator.server_calls/3`): ServerCommunicatorMessage.
+
+  `ctx` may carry `:unit` (Prerequisite.tbl checks).
+  """
+  @spec zone_entered(map(), non_neg_integer(), non_neg_integer(), map()) :: {map(), outbound()}
+  def zone_entered(info, world_id, zone_id, ctx \\ %{}) do
+    zones = zone_and_parents(zone_id)
+    zone_set = MapSet.new(zones)
+    match? = fn _q, o -> o.type == @enter_zone and o.data in zone_set end
+    {info, out} = run(info, :enter_zone, zone_id, QuestLog.objective_update_matching(log(info), match?, 1))
+    player = communicator_player(info, Map.get(ctx, :unit, %{}))
+
+    calls =
+      for id <- Communicator.server_calls(world_id, zones, player) do
+        Logger.info("[Quest] Character #{Map.get(info.character, :id)} communicator call #{id}")
+        player(%ServerCommunicatorMessage{communicator_messages_id: id, check_conditions: true})
+      end
+
+    {info, out ++ calls}
+  end
+
+  @doc """
+  ClientCommunicatorAction: the client showed a call offering `quest_id`
+  (`engaged`: the quest is Mentioned) or withdrew the offer.
+  """
+  @spec communicator_action(map(), non_neg_integer(), boolean()) :: {map(), outbound()}
+  def communicator_action(info, quest_id, true),
+    do: run(info, :mention, quest_id, QuestLog.mention(log(info), quest_id))
+
+  def communicator_action(info, quest_id, false),
+    do: run(info, :unmention, quest_id, QuestLog.unmention(log(info), quest_id))
+
+  defp zone_and_parents(zone_id, depth \\ 0)
+  defp zone_and_parents(0, _depth), do: []
+  defp zone_and_parents(_zone_id, 16), do: []
+
+  defp zone_and_parents(zone_id, depth) do
+    case BezgelorData.Store.get(:zones, zone_id) do
+      {:ok, %{parent_zone_id: parent}} when is_integer(parent) and parent > 0 ->
+        [zone_id | zone_and_parents(parent, depth + 1)]
+
+      _ ->
+        [zone_id]
+    end
+  end
+
+  @doc """
+  The player's spell `spell4_id` executed (Caster), hitting `target_creature_ids`:
+  SpellSuccess (11), SpellSuccess2 (13), SpellSuccess3 (35), SpellSuccess4 (36),
+  whose data is the Spell4 id. When the objective has a TargetGroup, a target
+  must be in it ("Shoot the Glop at ..."); otherwise the cast alone counts.
+  """
+  @spec spell_succeeded(map(), non_neg_integer(), [non_neg_integer()]) :: {map(), outbound()}
+  def spell_succeeded(info, spell4_id, target_creature_ids \\ []) do
+    groups = target_creature_ids |> Enum.flat_map(&Relations.target_groups/1) |> MapSet.new()
+
+    match? = fn _q, o ->
+      o.type in @spell_success_types and o.data == spell4_id and
+        (o.target_group == 0 or o.target_group in groups)
+    end
+
+    if has_spell_objective?(info, spell4_id),
+      do: run(info, :spell, spell4_id, QuestLog.objective_update_matching(log(info), match?, 1)),
+      else: {info, []}
+  end
+
+  defp has_spell_objective?(info, spell4_id) do
+    Enum.any?(accepted_quests(log(info)), fn {_q, info_q} ->
+      Enum.any?(info_q.objectives, &(&1.type in @spell_success_types and &1.data == spell4_id))
     end)
+  end
+
+  @doc """
+  A QuestAdvanceObjective spell effect (SpellEffectType 0x2A: dataBits00 the
+  QuestObjective id, dataBits02 the amount) hit the player (NexusForever
+  `QuestManager.ObjectiveUpdate(id, progress)`).
+  """
+  @spec objective_advanced(map(), non_neg_integer(), non_neg_integer()) :: {map(), outbound()}
+  def objective_advanced(info, objective_id, amount) do
+    match? = fn _q, o -> o.id == objective_id end
+    run(info, :advance, objective_id, QuestLog.objective_update_matching(log(info), match?, max(amount, 1)))
+  end
+
+  # Accepted quests with their Info.
+  defp accepted_quests(log) do
+    for quest <- QuestLog.active(log),
+        quest.state == QuestLog.state(:accepted),
+        {:ok, info_q} <- [Info.get(quest.id)],
+        do: {quest, info_q}
+  end
+
+  # A quest changed state (ServerQuestStateChange was sent).
+  #   * Accepted: CollectItem objectives count the items already in the bags,
+  #     and CompleteQuest objectives for quests already completed are done.
+  #   * Completed: CompleteQuest (24) objectives naming it progress.
+  defp state_changed(info, quest_id, state) do
+    cond do
+      state == QuestLog.state(:accepted) -> quest_accepted(info, quest_id)
+      state == QuestLog.state(:completed) -> objective(info, @complete_quest, quest_id, 1)
+      true -> {info, []}
+    end
+  end
+
+  defp quest_accepted(info, quest_id) do
+    case Info.get(quest_id) do
+      {:ok, info_q} ->
+        items = for o <- info_q.objectives, o.type == @collect_item, do: o.data
+        {info, out} = if items == [], do: {info, []}, else: items_changed(info, items)
+
+        done =
+          for o <- info_q.objectives,
+              o.type == @complete_quest,
+              QuestLog.quest_state(log(info), o.data) == QuestLog.state(:completed),
+              into: MapSet.new(),
+              do: o.id
+
+        if MapSet.size(done) == 0 do
+          {info, out}
+        else
+          match? = fn q, o -> q == quest_id and MapSet.member?(done, o.id) end
+          {info, more} = run(info, :objective, quest_id, QuestLog.objective_update_matching(log(info), match?, 1))
+          {info, out ++ more}
+        end
+
+      :error ->
+        {info, []}
+    end
   end
 
   @doc "Grant experience (NexusForever `XpManager.GrantXp`), with level ups."
@@ -221,11 +443,40 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
       class: Map.get(character, :class),
       faction: Map.get(character, :faction_id),
       meets_prerequisite: &Prerequisite.met?(&1, unit),
+      communicator_offers?: &Communicator.offers?(&1, communicator_player(info, unit)),
       item: nil,
       # Accepted from another player's share (no quest giver needed).
       shared: Map.get(ctx, :shared, false),
       now: DateTime.utc_now()
     }
+  end
+
+  # The player as `BezgelorWorld.Quest.Communicator` checks it. A delivered
+  # quest is deliverable when the player doesn't have it and meets its
+  # prerequisites (faction, race, class, level, prerequisite quests).
+  defp communicator_player(info, unit) do
+    character = info.character
+    log = log(info)
+
+    player = %{
+      level: Map.get(character, :level) || 1,
+      race: Map.get(character, :race),
+      class: Map.get(character, :class),
+      faction: Map.get(character, :faction_id),
+      log: log,
+      meets_prerequisite: &Prerequisite.met?(&1, unit)
+    }
+
+    deliverable? = fn quest_id ->
+      with nil <- QuestLog.quest_state(log, quest_id),
+           {:ok, info_q} <- Info.get(quest_id) do
+        QuestLog.meets_prerequisites?(log, info_q, player)
+      else
+        _ -> false
+      end
+    end
+
+    Map.put(player, :deliverable?, deliverable?)
   end
 
   defp run(info, op, id, {:error, reason}) do
@@ -244,6 +495,12 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
       {info, more} = perform(info, event)
       {info, out ++ more}
     end)
+  end
+
+  # A state change also runs what follows from it (`state_changed/3`).
+  defp perform(info, {:send, %ServerQuestStateChange{quest_id: id, state: state} = packet}) do
+    {info, more} = state_changed(info, id, state)
+    {info, [player(packet) | more]}
   end
 
   defp perform(info, {:send, packet}), do: {info, [player(packet)]}
@@ -283,9 +540,11 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     end
   end
 
-  defp perform(info, {kind, item_id, count}) when kind in [:item, :push_item, :take_item] do
+  defp perform(info, {kind, item_id, count})
+       when kind in [:item, :push_item, :take_item, :quest_drop] do
     packets = BezgelorWorld.Quest.ItemRewards.handle(kind, character_id(info), item_id, count)
-    {info, Enum.map(packets, &player/1)}
+    {info, more} = items_changed(info, [item_id])
+    {info, Enum.map(packets, &player/1) ++ more}
   end
 
   defp perform(info, {:unhandled_reward, type, reward_id}) do

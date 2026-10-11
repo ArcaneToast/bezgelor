@@ -11,7 +11,7 @@ defmodule BezgelorWorld.Quest.DbStore do
 
   require Logger
 
-  @db_states %{1 => :accepted, 2 => :complete, 4 => :failed}
+  @db_states %{1 => :accepted, 2 => :complete, 4 => :failed, 5 => :mentioned, 7 => :ignored}
   @states Map.new(@db_states, fn {k, v} -> {v, k} end)
 
   # NexusForever CurrencyType -> CharacterCurrency field
@@ -20,7 +20,7 @@ defmodule BezgelorWorld.Quest.DbStore do
   @impl true
   def load(character_id) do
     active =
-      for row <- Quests.get_active_quests(character_id) ++ failed(character_id) do
+      for row <- Quests.get_active_quests(character_id) ++ inactive(character_id) do
         progress = row.progress || %{}
 
         objectives =
@@ -63,11 +63,12 @@ defmodule BezgelorWorld.Quest.DbStore do
       []
   end
 
-  defp failed(character_id) do
+  # Botched, Mentioned and Ignored quests.
+  defp inactive(character_id) do
     import Ecto.Query
 
     BezgelorDb.Schema.Quest
-    |> where([q], q.character_id == ^character_id and q.state == :failed)
+    |> where([q], q.character_id == ^character_id and q.state in [:failed, :mentioned, :ignored])
     |> BezgelorDb.Repo.all()
   end
 
@@ -80,7 +81,6 @@ defmodule BezgelorWorld.Quest.DbStore do
         end)
 
       :error ->
-        # Mentioned/Ignored aren't stored (communicator messages aren't ported).
         :ok
     end
   end
