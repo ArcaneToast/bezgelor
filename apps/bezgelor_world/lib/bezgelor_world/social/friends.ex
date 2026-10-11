@@ -143,11 +143,22 @@ defmodule BezgelorWorld.Social.Friends do
 
   def handle_info(_msg, state), do: {:noreply, state}
 
+  defp safely(fun) do
+    fun.()
+  rescue
+    error -> Logger.warning("[Friends] #{Exception.message(error)}")
+  catch
+    :exit, reason -> Logger.warning("[Friends] exit #{inspect(reason)}")
+  end
+
   defp guarded(what, fun) do
     fun.()
   rescue
     error ->
       Logger.error("[Friends] #{what} failed: #{Exception.format(:error, error, __STACKTRACE__)}")
+  catch
+    # The database (or its connection pool) going away mid-request is not a reason to die.
+    :exit, reason -> Logger.error("[Friends] #{what} failed: exit #{inspect(reason)}")
   end
 
   defp with_player(cid, fun) do
@@ -521,7 +532,8 @@ defmodule BezgelorWorld.Social.Friends do
     Social.log_metadata(cid, record.name)
 
     :ets.match_delete(Tables.table(:relations), {{cid, :_}, :_, :_})
-    Task.start(fn -> Friendships.touch_last_online(cid) end)
+    # One indexed UPDATE; a failure is logged by `guarded/2` and doesn't stop the notifications below.
+    safely(fn -> Friendships.touch_last_online(cid) end)
 
     days = Core.days_offline(DateTime.utc_now(), DateTime.utc_now())
 

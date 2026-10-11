@@ -265,6 +265,11 @@ defmodule BezgelorWorld.Social.Chat do
       Logger.warning("[Chat] Could not load channels yet: #{Exception.message(error)}")
       Process.send_after(self(), :retry_load, 10_000)
       state
+  catch
+    :exit, reason ->
+      Logger.warning("[Chat] Could not load channels yet: exit #{inspect(reason)}")
+      Process.send_after(self(), :retry_load, 10_000)
+      state
   end
 
   # Trade and Nexus rows (NexusForever creates them when a world comes online).
@@ -344,6 +349,8 @@ defmodule BezgelorWorld.Social.Chat do
     fun.()
   rescue
     error -> Logger.error("[Chat] #{what} failed: #{Exception.format(:error, error, __STACKTRACE__)}")
+  catch
+    :exit, reason -> Logger.error("[Chat] #{what} failed: exit #{inspect(reason)}")
   end
 
   defp guarded_state(state, what, fun) do
@@ -351,6 +358,10 @@ defmodule BezgelorWorld.Social.Chat do
   rescue
     error ->
       Logger.error("[Chat] #{what} failed: #{Exception.format(:error, error, __STACKTRACE__)}")
+      state
+  catch
+    :exit, reason ->
+      Logger.error("[Chat] #{what} failed: exit #{inspect(reason)}")
       state
   end
 

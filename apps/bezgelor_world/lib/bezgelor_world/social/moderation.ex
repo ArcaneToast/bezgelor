@@ -212,6 +212,10 @@ defmodule BezgelorWorld.Social.Moderation do
     error ->
       Logger.warning("[Moderation] Could not load mutes: #{Exception.message(error)}")
       {:ok, %{buffer: []}}
+  catch
+    :exit, reason ->
+      Logger.warning("[Moderation] Could not load mutes: exit #{inspect(reason)}")
+      {:ok, %{buffer: []}}
   end
 
   @impl true
@@ -278,6 +282,8 @@ defmodule BezgelorWorld.Social.Moderation do
       end
     rescue
       error -> Logger.warning("[Moderation] Pruning the chat log failed: #{Exception.message(error)}")
+    catch
+      :exit, reason -> Logger.warning("[Moderation] Pruning the chat log failed: exit #{inspect(reason)}")
     end
 
     {:noreply, state}
@@ -294,6 +300,10 @@ defmodule BezgelorWorld.Social.Moderation do
     error ->
       Logger.warning("[Moderation] Writing #{length(buffer)} chat log rows failed: #{Exception.message(error)}")
       # Keep a bounded backlog rather than lose everything or grow forever.
+      %{state | buffer: Enum.take(buffer, 1000)}
+  catch
+    :exit, reason ->
+      Logger.warning("[Moderation] Writing chat log rows failed: exit #{inspect(reason)}")
       %{state | buffer: Enum.take(buffer, 1000)}
   end
 
