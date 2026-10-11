@@ -61,6 +61,34 @@ defmodule BezgelorWorld.Tutorial.NpeFlowTest do
     _ = Instance.info(zone)
   end
 
+  # A Departures Terminal's activate spell is a ClientSideInteraction (yes/no):
+  # the activation starts the player's cast (ServerSpellStart opens the window),
+  # nothing moves until the client answers; "no" fails the cast, "yes" departs.
+  defp depart(zone, guid, terminal) do
+    collect_packets(100)
+    Instance.activate_unit(zone, guid, terminal)
+    {cast_id, spell4_id} = spell_start(await_packet(:server_spell_start))
+    assert spell4_id in [34_680, 34_681, 37_270, 50_279]
+    refute_received {:teleport_to, _}
+
+    Instance.client_side_interaction(zone, guid, cast_id, 0)
+    await_packet(:server_spell_interrupted1)
+    refute_received {:teleport_to, _}
+
+    Instance.activate_unit(zone, guid, terminal)
+    {cast_id, _} = spell_start(await_packet(:server_spell_start))
+    Instance.client_side_interaction(zone, guid, cast_id, 2)
+    await_packet(:server_spell_go)
+    await_teleport()
+  end
+
+  defp spell_start(payload) do
+    r = BezgelorProtocol.PacketReader.new(payload)
+    {:ok, cast_id, r} = BezgelorProtocol.PacketReader.read_uint32(r)
+    {:ok, spell4_id, _} = BezgelorProtocol.PacketReader.read_bits(r, 18)
+    {cast_id, spell4_id}
+  end
+
   defp await_teleport(timeout \\ 3_000) do
     receive do
       {:teleport_to, location} -> location
@@ -75,6 +103,10 @@ defmodule BezgelorWorld.Tutorial.NpeFlowTest do
     # Arrival: the cryo cinematic and the first quest, pushed.
     assert_action(zone, {:cinematic, ^guid, BezgelorWorld.Cinematic.NoviceTutorialOnEnter})
     await_state(id, 10_513, 1)
+    # The movement and camera popups and Dorian's call (the client raises none itself).
+    assert_action(zone, {:tutorial, ^guid, 122})
+    assert_action(zone, {:tutorial, ^guid, 124})
+    assert_action(zone, {:packet, ^guid, %{communicator_messages_id: 7976}})
 
     # Navigating Nexus: the three blue circles. The server completes it (no receiver),
     # opens the barrier and pushes part two.
@@ -100,6 +132,7 @@ defmodule BezgelorWorld.Tutorial.NpeFlowTest do
     Instance.entity_interact(zone, guid, unit(zone, 73_491, dorian, 20.0))
     await_state(id, 10_529, 3)
     await_state(id, 10_518, 1)
+    assert_action(zone, {:tutorial, ^guid, 363})
 
     # The Face of the Enemy: beasts, mines, turrets, legionnaires (in order; the steps are sequential).
     kill(zone, guid, 73_464, {-131.1, -875.2, 333.3}, 5)
@@ -176,7 +209,7 @@ defmodule BezgelorWorld.Tutorial.NpeFlowTest do
     assert eventually(fn -> Enum.at(quest(id, 10_520).objectives, 0) == 3 end, 3_000)
     move(zone, guid, {508.6, -424.2, 294.1})
     move(zone, guid, {473.0, -393.2, 255.8})
-    assert_action(zone, {:spawn, 73_499, _, _})
+    assert eventually(fn -> creatures_of(zone, 73_499, {429.3, -388.9, 253.8}, 60.0) != [] end, 2_000)
     kill(zone, guid, 73_499, {429.3, -388.9, 253.8}, 1)
     move(zone, guid, {389.0, -383.6, 251.6})
     Instance.activate_unit(zone, guid, unit(zone, 73_745, {389.0, -383.7, 251.6}, 10.0))
@@ -193,8 +226,7 @@ defmodule BezgelorWorld.Tutorial.NpeFlowTest do
     move(zone, guid, {-4300.0, -446.8, -4106.2})
     Instance.entity_interact(zone, guid, unit(zone, 73_604, {-4300.0, -446.8, -4106.2}, 10.0))
     move(zone, guid, {-4152.1, -449.6, -4187.1})
-    Instance.activate_unit(zone, guid, unit(zone, 73_606, {-4152.1, -449.6, -4187.1}, 10.0))
-    nexus = await_teleport()
+    nexus = depart(zone, guid, unit(zone, 73_606, {-4152.1, -449.6, -4187.1}, 10.0))
     assert nexus.world_id == 426
     await_state(id, 10_528, 2)
   end
@@ -219,7 +251,6 @@ defmodule BezgelorWorld.Tutorial.NpeFlowTest do
     await_state(id, 10_530, 1)
     Instance.entity_interact(zone, guid, unit(zone, 74_778, {-3638.4, -437.9, -4357.5}, 10.0))
     move(zone, guid, {-3570.5, -436.9, -4316.3})
-    Instance.activate_unit(zone, guid, unit(zone, 74_773, {-3570.5, -436.9, -4316.3}, 10.0))
-    assert await_teleport().world_id == 1387
+    assert depart(zone, guid, unit(zone, 74_773, {-3570.5, -436.9, -4316.3}, 10.0)).world_id == 1387
   end
 end

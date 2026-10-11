@@ -90,12 +90,23 @@ defmodule BezgelorProtocol.ClientOracle.PregamePacketsTest do
     for {label, packet} <- [
           {"success", quote(do: ServerCharacterCreate.success(12_345, 870))},
           {"name taken", quote(do: ServerCharacterCreate.failure(:name_taken))},
-          {"invalid faction", quote(do: ServerCharacterCreate.failure(:invalid_faction))}
+          {"invalid faction", quote(do: ServerCharacterCreate.failure(:invalid_faction))},
+          {"insufficient funds (Level 50 without a boost token)",
+           quote(do: ServerCharacterCreate.failure(:insufficient_funds))}
         ] do
       test "#{label}: accepted whole, rejected when cut short" do
         payload = ClientOracle.encode(ServerCharacterCreate, unquote(packet))
         assert :ok = ClientOracle.accepts?(:server_character_create, payload)
         assert {:error, _} = ClientOracle.accepts?(:server_character_create, cut(payload))
+      end
+    end
+
+    test "Result is 6 bits: the client reads 0x39 (InsufficientFunds) and 0x0C whole" do
+      for {reason, code} <- [insufficient_funds: 0x39, server_error: 0x0C, name_taken: 0x06, success: 0x03] do
+        payload = ClientOracle.encode(ServerCharacterCreate, ServerCharacterCreate.failure(reason))
+        {:ok, %{struct: struct, consumed_bits: 102}} = ClientOracle.unpack(:server_character_create, payload)
+        <<_id::little-64, _world::little-32, result::little-32, _::binary>> = Base.decode16!(struct, case: :mixed)
+        assert result == code
       end
     end
   end
@@ -149,6 +160,15 @@ defmodule BezgelorProtocol.ClientOracle.PregamePacketsTest do
         max_characters: 12
       }
 
+      payload = ClientOracle.encode(ServerCharacterList, packet)
+      assert :ok = ClientOracle.accepts?(:server_character_list, payload)
+      assert {:error, _} = ClientOracle.accepts?(:server_character_list, cut(payload))
+    end
+
+    test "every enabled creation row (the start types the client may offer) is accepted" do
+      ids = BezgelorProtocol.CreationStart.enabled_ids()
+      assert length(ids) > 200
+      packet = %ServerCharacterList{server_time: 1, enabled_character_creation_ids: ids}
       payload = ClientOracle.encode(ServerCharacterList, packet)
       assert :ok = ClientOracle.accepts?(:server_character_list, payload)
       assert {:error, _} = ClientOracle.accepts?(:server_character_list, cut(payload))

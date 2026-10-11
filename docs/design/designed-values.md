@@ -2162,6 +2162,44 @@ Research: `docs/research/2026-10-11-npe.md`. Data: `apps/bezgelor_data/priv/data
   `destinations`. Status: designed (basis: Bon Voyage's receivers and NF
   character_create).
 
+- **Tutorial popups and scripted communicator calls of the NPE are sent by
+  the server at the step whose objective text they teach** (movement and
+  camera on the first quest, jump on the second, action set and class
+  resource on the combat quest, telegraphs and dash after the beasts,
+  moments of opportunity before the turrets, interrupt armor before the last
+  group, housing, store, innate ability, map). The client raises none of them
+  (its 52 tutorial-manager call sites); the step matching is by title. Class
+  tutorials are all sent; the client shows the class's by its prerequisite.
+  Where: the JSON `tutorial.prompts`, `Tutorial.prompts/3`. Status: designed.
+- **ClientSideInteraction activate spells (castMethod 5, 1,011 Creature2
+  rows) are cast by the player on ClientActivateUnitCast (ServerSpellStart
+  opens the client's window); the activation counts only when the client
+  answers success (response 2); no answer in 120 s fails the cast.** The
+  activation used to count at the right-click. Response 2 = success is NF's
+  reading ("2 or 0"). `config :bezgelor_world, :client_side_interactions,
+  false` restores the old behaviour. Where: `Zone.ClientSideInteractions`,
+  `Caster.client_side_interaction/6`. Status: designed (client flow from the
+  decompile), to verify in the client.
+- **Character creation: disabled CharacterCreation rows (every Arkship row)
+  are refused (CreateFailed); a row's account currency cost (Level 50: one
+  Character Boost Token, type 13) is reserved before the character is written
+  and refunded if writing fails; the row's xp gives the level (XpPerLevel).**
+  NF checks only the token. Where: `BezgelorProtocol.CreationStart`. Status:
+  designed.
+- **Veteran starts by race (NF's character_create): Exile Human/Granok
+  Northern Wilds, Aurin/Mordesh Everstar Grove; Dominion Cassian/Mechari
+  Levian Bay, Draken/Chua Crimson Isle. Demo rows (1, 2) start like
+  Veteran; an Arkship row (only reachable with a modified client) starts the
+  Novice tutorial.** Where: `BezgelorCore.Zone.starting_location/3`. Status:
+  designed (the 1.5.1 rule that offered Veteran only to accounts that had
+  finished the Novice tutorial is not applied: every enabled row is offered).
+- **ServerCharacterList carries every enabled CharacterCreation row as
+  `EnabledCharacterCreationIds`** (NF sends none). Where:
+  `CreationStart.enabled_ids/0`, `CharacterListHandler`. Status: designed
+  (basis: the client's IsCharacterCreationStartAllowed reads that set).
+- **ServerCharacterCreate's Result is 6 bits (the client's unpack); NF writes
+  3, which truncated every failure code above 7.** Status: NF deviation.
+
 ## Logging, testing and tooling
 
 - **The headless client oracle-checks each received batch in parallel**

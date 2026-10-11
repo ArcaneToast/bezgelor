@@ -125,6 +125,12 @@ defmodule BezgelorWorld.Spell.Caster do
   @cast_result_spell_cooldown 0x0F
   @cast_result_caster_movement 0x16
   @cast_result_spell_no_charges 0xB6
+  # CastResult ClientSideInteractionFail (NexusForever CastResult 0x92)
+  @cast_result_csi_fail 0x92
+  # Spell4Base castMethod ClientSideInteraction: the cast waits for the
+  # client's ClientSpellClientSideInteraction; no answer by then fails it.
+  @client_side_interaction 5
+  @csi_timeout_ms 120_000
 
   # SpellEffectTargetFlags
   @target_caster 0x01
@@ -638,8 +644,41 @@ defmodule BezgelorWorld.Spell.Caster do
   def execute(%__MODULE__{} = caster, cast_id, unit, now, world \\ %{}) do
     case Map.get(caster.pending, cast_id) do
       # Cancelled or already executed.
-      nil -> {caster, []}
-      cast -> execute_step(caster, cast_id, cast, unit, now, world)
+      nil ->
+        {caster, []}
+
+      # A client-side interaction nobody answered: it fails.
+      %{csi: :waiting} ->
+        {%{caster | pending: Map.delete(caster.pending, cast_id)}, [interrupted(cast_id, @cast_result_csi_fail)]}
+
+      cast ->
+        execute_step(caster, cast_id, cast, unit, now, world)
+    end
+  end
+
+  @doc """
+  The client answered a ClientSideInteraction cast (castMethod 5:
+  ClientSpellClientSideInteraction after the yes/no or minigame window that
+  ServerSpellStart opened, client 0x14053dd00): on success the cast executes
+  (ServerSpellGo, its effects) and, when it was a unit's activate spell,
+  `{:csi_succeeded, unit_id, spell4_id}` follows for the zone (the activation
+  counts); otherwise it ends with ServerSpellInterrupted1
+  (ClientSideInteractionFail).
+  """
+  @spec client_side_interaction(t(), pos_integer(), boolean(), map(), integer(), world()) :: {t(), [action()]}
+  def client_side_interaction(%__MODULE__{} = caster, cast_id, success?, unit, now, world \\ %{}) do
+    case Map.get(caster.pending, cast_id) do
+      %{csi: :waiting} = cast when success? ->
+        cast = %{cast | csi: :done}
+        caster = %{caster | pending: Map.put(caster.pending, cast_id, cast)}
+        {caster, actions} = execute_step(caster, cast_id, cast, unit, now, world)
+        {caster, actions ++ if(cast.csi_unit, do: [{:csi_succeeded, cast.csi_unit, cast.spell4.id}], else: [])}
+
+      %{csi: :waiting} ->
+        {%{caster | pending: Map.delete(caster.pending, cast_id)}, [interrupted(cast_id, @cast_result_csi_fail)]}
+
+      _ ->
+        {caster, []}
     end
   end
 
@@ -978,6 +1017,7 @@ defmodule BezgelorWorld.Spell.Caster do
       end
 
     schedule = CastMethod.schedule(spell4, spell4.cast_time + effect_delay(spell4))
+    csi? = CastMethod.of(spell4) == @client_side_interaction
 
     # NexusForever Spell.Cast: a non-player caster's telegraphs are placed when
     # the cast starts ("non-player entities will be stood still to cast") and
@@ -999,7 +1039,10 @@ defmodule BezgelorWorld.Spell.Caster do
       steps: schedule.steps,
       step: 0,
       costs: Vital.costs(spell4),
-      telegraphs: if(start_telegraphs == [], do: nil, else: start_telegraphs)
+      telegraphs: if(start_telegraphs == [], do: nil, else: start_telegraphs),
+      # ClientSideInteraction casts (castMethod 5): waiting for the client's answer.
+      csi: if(csi?, do: :waiting),
+      csi_unit: Map.get(request, :csi_unit)
     }
 
     channel = starting_channel(spell4)
@@ -1047,7 +1090,7 @@ defmodule BezgelorWorld.Spell.Caster do
 
     {caster,
      [{:to_all, :server_spell_start, start_packet}] ++
-       started ++ [{:schedule, hd(schedule.steps).at, cast_id}]}
+       started ++ [{:schedule, if(csi?, do: @csi_timeout_ms, else: hd(schedule.steps).at), cast_id}]}
   end
 
   # Spell4Effects delayTime: the effects land that long after the cast goes off

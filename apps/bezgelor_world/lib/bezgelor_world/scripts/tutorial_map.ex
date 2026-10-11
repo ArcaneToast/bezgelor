@@ -79,8 +79,9 @@ defmodule BezgelorWorld.Scripts.TutorialMap do
     with %{} = spec <- s.spec,
          [_ | _] = actions <-
            Tutorial.objective_changed(spec, player, quest_id, index, quests(ctx, player.guid), s.construct?) do
-      Logger.info("[Tutorial] #{player.name}: the construct appears", character_id: player.character_id)
-      {actions, %{s | construct?: true}}
+      construct? = Enum.any?(actions, &construct_spawn?/1)
+      if construct?, do: Logger.info("[Tutorial] #{player.name}: the construct appears", character_id: player.character_id)
+      {actions, %{s | construct?: s.construct? or construct?}}
     else
       _ -> :ok
     end

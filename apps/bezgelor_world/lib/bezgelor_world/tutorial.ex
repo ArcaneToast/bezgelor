@@ -82,7 +82,19 @@ defmodule BezgelorWorld.Tutorial do
       destinations: Map.new(t["destinations"] || %{}, fn {k, l} -> {k, location(l)} end),
       faction_only:
         Map.new(t["faction_only"] || %{}, fn {k, list} -> {k, Enum.map(list, & &1["creature_id"])} end),
-      spawns: Enum.map(doc["spawns"] || [], &spawn_def/1)
+      spawns: Enum.map(doc["spawns"] || [], &spawn_def/1),
+      prompts: Enum.map(t["prompts"] || [], &prompt/1)
+    }
+  end
+
+  defp prompt(p) do
+    %{
+      on: String.to_atom(p["on"]),
+      role: p["role"] && String.to_atom(p["role"]),
+      index: p["index"],
+      to: p["to"],
+      tutorials: p["tutorials"] || [],
+      communicator: p["communicator"] || %{}
     }
   end
 
@@ -234,11 +246,14 @@ defmodule BezgelorWorld.Tutorial do
 
       role ->
         cond do
+          new == @accepted ->
+            prompts(spec, player, {:accepted, role})
+
           new == @achieved and role in server_completed() ->
             [{:quest_finish, player.guid, quest_id}]
 
           new == @completed ->
-            completed(spec, f, role, player, quests)
+            completed(spec, f, role, player, quests) ++ prompts(spec, player, {:completed, role})
 
           true ->
             []
@@ -270,10 +285,51 @@ defmodule BezgelorWorld.Tutorial do
   def objective_changed(spec, player, quest_id, index, quests, construct_spawned?) do
     f = side(spec, player)
 
-    if quest_id == f.quests.construct and not construct_spawned? and
-         objective_index(quest_id, f.objectives.platform) == index and construct_due?(f, quests),
-       do: construct(spec),
-       else: []
+    construct =
+      if quest_id == f.quests.construct and not construct_spawned? and
+           objective_index(quest_id, f.objectives.platform) == index and construct_due?(f, quests),
+         do: construct(spec),
+         else: []
+
+    prompts =
+      case role(f, quest_id) do
+        nil -> []
+        role -> if objective_done_at?(quests, quest_id, index), do: prompts(spec, player, {:objective, role, index}), else: []
+      end
+
+    construct ++ prompts
+  end
+
+  @doc """
+  The tutorial popups (ServerTutorial) and scripted communicator calls
+  (ServerCommunicatorMessage, CommunicatorMessages rows with flag 0x1) for an
+  event: `{:accepted, role}`, `{:completed, role}`, `{:objective, role,
+  index}` (that objective done), `{:teleport, location}`, `:mine`. The client
+  raises none of these itself; it skips a tutorial the player has viewed.
+  """
+  @spec prompts(map(), map(), term()) :: [tuple()]
+  def prompts(spec, player, event) do
+    key = faction_key(player.faction)
+
+    for p <- Map.get(spec, :prompts, []), matches?(p, event), action <- prompt_actions(p, player, key), do: action
+  end
+
+  defp matches?(%{on: on, role: role}, {on, role}) when on in [:accepted, :completed], do: true
+  defp matches?(%{on: :objective, role: role, index: index}, {:objective, role, index}), do: true
+  defp matches?(%{on: :teleport, to: to}, {:teleport, to}), do: true
+  defp matches?(%{on: :mine}, :mine), do: true
+  defp matches?(_, _), do: false
+
+  defp prompt_actions(p, player, key) do
+    tutorials = for id <- p.tutorials, do: {:tutorial, player.guid, id}
+
+    calls =
+      case Map.get(p.communicator, key) do
+        nil -> []
+        id -> [{:packet, player.guid, %BezgelorProtocol.Packets.World.ServerCommunicatorMessage{communicator_messages_id: id, check_conditions: true}}]
+      end
+
+    tutorials ++ calls
   end
 
   # The construct stands while the platform is reached and it is not yet destroyed.
@@ -310,7 +366,9 @@ defmodule BezgelorWorld.Tutorial do
         departure(spec, f, departure, player, quests)
 
       objective = f.objectives.mines[id] ->
-        if kind != :interact, do: [{:advance_objective, player.guid, objective, 1}], else: []
+        if kind != :interact,
+          do: [{:advance_objective, player.guid, objective, 1} | prompts(spec, player, :mine)],
+          else: []
 
       # A plain activation (ClientActivateUnit) credits what a cast activation
       # does through the quest rules (the combat projector, the hoverboard and
@@ -331,7 +389,7 @@ defmodule BezgelorWorld.Tutorial do
          {:ok, index} <- enter_zone_index(quest_id, zone_id),
          true <- ready_for?(quests, quest_id, index) do
       to = if p.to == "docking", do: f.docking_location, else: p.to
-      teleport(spec, player, to) ++ [{:quest_objective, player.guid, @enter_zone, zone_id, 1}]
+      teleport(spec, player, to) ++ [{:quest_objective, player.guid, @enter_zone, zone_id, 1}] ++ prompts(spec, player, {:teleport, p.to})
     else
       _ -> [{:log, :info, "[Tutorial] projector #{p.creature_id} refused: quest #{quest_id} not at its step"}]
     end

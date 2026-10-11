@@ -68,6 +68,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.Zone.SpecHooks
   alias BezgelorWorld.Zone.AppearanceHooks
   alias BezgelorWorld.Zone.LoreHooks
+  alias BezgelorWorld.Zone.ClientSideInteractions
   alias BezgelorWorld.Spell.{Caster, DefaultAttack, PlayerProperties, Unit}
   alias BezgelorWorld.Zone.Creatures
   alias BezgelorWorld.Telemetry.Observe
@@ -469,6 +470,14 @@ defmodule BezgelorWorld.Zone.Instance do
           :ok
   def activate_unit({zone_id, instance_id}, guid, unit_id, mode \\ :cast),
     do: GenServer.cast(via_tuple(zone_id, instance_id), {:activate_unit, guid, unit_id, mode})
+
+  @doc """
+  ClientSpellClientSideInteraction: the player answered the client-side
+  interaction of cast `cast_id` (response 2 = success).
+  """
+  @spec client_side_interaction({non_neg_integer(), instance_id()}, non_neg_integer(), non_neg_integer(), non_neg_integer()) :: :ok
+  def client_side_interaction({zone_id, instance_id}, guid, cast_id, response),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:client_side_interaction, guid, cast_id, response})
 
   @doc """
   A path request for a player (`BezgelorWorld.Zone.PlayerPaths`):
@@ -1217,26 +1226,27 @@ defmodule BezgelorWorld.Zone.Instance do
        |> LoreHooks.activated(guid, unit_id, :plain)
        |> ScriptHooks.unit_used(guid, :plain, unit_id, &script_effect/2)}
 
+  # A unit whose activate spell is a ClientSideInteraction: the player casts it
+  # (ServerSpellStart opens the client's window) and the activation counts when
+  # the client answers yes (Zone.ClientSideInteractions).
   def handle_cast({:activate_unit, guid, unit_id, :cast}, state) do
-    state = LoreHooks.activated(state, guid, unit_id, :cast)
+    case ClientSideInteractions.spell(state.zone_creatures, unit_id) do
+      nil ->
+        {:noreply, unit_activated(state, guid, unit_id)}
 
-    activated = fn module ->
-      fn info, entity ->
-        case visible_creature_id(state, entity, unit_id) do
-          nil -> {info, []}
-          creature_id when module == PlayerPaths -> PlayerPaths.activated(info, creature_id, unit_id)
-          creature_id -> PlayerQuests.activated(info, creature_id)
-        end
-      end
+      spell4_id ->
+        request = ClientSideInteractions.request(spell4_id, unit_id)
+        {:noreply, update_caster(state, guid, &Caster.cast(&1, request, &2, now()))}
     end
+  end
+
+  def handle_cast({:client_side_interaction, guid, cast_id, response}, state) do
+    success? = ClientSideInteractions.success?(response)
 
     {:noreply,
-     state
-     |> update_quests(guid, activated.(PlayerQuests))
-     |> update_quests(guid, activated.(PlayerPaths))
-     |> ActivityHooks.used(guid, :activate, unit_id, &script_effect/2)
-     |> ScriptHooks.unit_used(guid, :activate, unit_id, &script_effect/2)
-     |> path_unit(guid, unit_id)}
+     update_caster(state, guid, fn caster, unit ->
+       Caster.client_side_interaction(caster, cast_id, success?, unit, now(), spell_world(state))
+     end)}
   end
 
   @impl true
@@ -1897,6 +1907,7 @@ defmodule BezgelorWorld.Zone.Instance do
   defp state_action?({:absorb, _, _, _}), do: true
   defp state_action?({:consume_absorb, _, _}), do: true
   defp state_action?({:forced_move, _, _}), do: true
+  defp state_action?({:csi_succeeded, _, _}), do: true
   defp state_action?(action) when is_tuple(action), do: elem(action, 0) in @aura_actions
 
   defp apply_state_action(state, _guid, {:modify_vital, target, vital, delta}),
@@ -1960,6 +1971,10 @@ defmodule BezgelorWorld.Zone.Instance do
         state
     end
   end
+
+  # A ClientSideInteraction activate spell answered yes: the activation counts.
+  defp apply_state_action(state, guid, {:csi_succeeded, unit_id, _spell4_id}),
+    do: unit_activated(state, guid, unit_id)
 
   defp apply_state_action(state, _guid, {:forced_move, target, position}),
     do: forced_move(state, target, position)
@@ -3085,6 +3100,29 @@ defmodule BezgelorWorld.Zone.Instance do
       |> Enum.reject(&is_nil/1)
 
     %{visible_creatures: visible, unit: player_unit(entity, info)}
+  end
+
+  # The activation of a unit counts (ClientActivateUnitCast, or a
+  # ClientSideInteraction answered yes): lore, quests, paths, activities, scripts.
+  defp unit_activated(state, guid, unit_id) do
+    state = LoreHooks.activated(state, guid, unit_id, :cast)
+
+    activated = fn module ->
+      fn info, entity ->
+        case visible_creature_id(state, entity, unit_id) do
+          nil -> {info, []}
+          creature_id when module == PlayerPaths -> PlayerPaths.activated(info, creature_id, unit_id)
+          creature_id -> PlayerQuests.activated(info, creature_id)
+        end
+      end
+    end
+
+    state
+    |> update_quests(guid, activated.(PlayerQuests))
+    |> update_quests(guid, activated.(PlayerPaths))
+    |> ActivityHooks.used(guid, :activate, unit_id, &script_effect/2)
+    |> ScriptHooks.unit_used(guid, :activate, unit_id, &script_effect/2)
+    |> path_unit(guid, unit_id)
   end
 
   # A unit activated or interacted with, for the path mission systems (PathHooks).

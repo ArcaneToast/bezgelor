@@ -239,8 +239,49 @@ ENCOUNTERS = [
     },
 ]
 
+# Tutorial popups and communicator calls the server must send (the client raises
+# none of these itself: decompiled tutorial manager 0x140437a10 call sites, and the
+# CommunicatorMessages rows with flag 0x1). Which step shows which is matched by
+# title against the objective texts: a design.
+PROMPTS = [
+    {'on': 'accepted', 'role': 'navigate_1', 'tutorials': [122, 124], 'communicator': {'exile': 7976, 'dominion': 7995},
+     'basis': 'Tutorial 122 Movement, 124 Camera; CommunicatorMessages 7976/7995 "move onto the pad in the blue circle" (flag 1, no condition)'},
+    {'on': 'objective', 'role': 'navigate_1', 'index': 1, 'tutorials': [399],
+     'basis': 'Tutorial 399 Camera reminder; objective 3 of 5 "To rotate the camera ... hold the right mouse button"'},
+    {'on': 'objective', 'role': 'navigate_1', 'index': 3, 'tutorials': [154],
+     'basis': 'Tutorial 154 Quests: Objective Directions; objective 5 "Press ... to see a Direction Arrow"'},
+    {'on': 'accepted', 'role': 'navigate_2', 'tutorials': [123],
+     'basis': 'Tutorial 123 Jump; objective 1 "jump onto the high platform"'},
+    {'on': 'objective', 'role': 'navigate_2', 'index': 0, 'tutorials': [400, 150],
+     'basis': 'Tutorial 400 double jump (objective 2), 150 Interactive Objects (objective 3, the Hoverboard Projector)'},
+    {'on': 'accepted', 'role': 'meet_guide', 'tutorials': [360, 371],
+     'basis': 'Tutorial 360 Icons: Quest Available, 371 Icons: Talk To; the guide is the first quest NPC'},
+    {'on': 'accepted', 'role': 'combat', 'tutorials': [363, 128, 276, 277, 278, 279, 280, 281], 'communicator': {'exile': 7970, 'dominion': 8001},
+     'basis': 'Tutorial 363/128 Limited Action Set ("Use your Abilities on the Action Bar"), 276-281 Class Resource (the client shows the '
+              'player class\'s by its prerequisite); CommunicatorMessages 7970/8001 (flag 1, The Face of the Enemy accepted)'},
+    {'on': 'objective', 'role': 'combat', 'index': 0, 'tutorials': [73, 271], 'communicator': {'exile': 7975, 'dominion': 8007},
+     'basis': 'Tutorial 73 Telegraphs, 271 Dash ("Detonate ... and avoid the telegraph"); CommunicatorMessages 7975/8007 "mines up ahead" (flag 1)'},
+    {'on': 'objective', 'role': 'combat', 'index': 3, 'tutorials': [405, 390],
+     'basis': 'Tutorial 405/390 Moments of Opportunity ("Interrupt the Sim-Turret ... then destroy it")'},
+    {'on': 'objective', 'role': 'combat', 'index': 4, 'tutorials': [318],
+     'basis': 'Tutorial 318 Interrupt Armor ("Kill ... using what you learned about your abilities and interrupts")'},
+    {'on': 'completed', 'role': 'combat', 'tutorials': [370],
+     'basis': 'Tutorial 370 Icons: Quest Complete (the guide now has a quest to give and turn in)'},
+    {'on': 'accepted', 'role': 'housing', 'tutorials': [403], 'basis': 'Tutorial 403 Housing Info (A Claim to Stake)'},
+    {'on': 'teleport', 'to': 'skyplot', 'communicator': {'exile': 8050, 'dominion': 8038},
+     'basis': 'CommunicatorMessages 8050/8038 "Protostar puts on quite a show ... a skyplot showroom" (flag 1)'},
+    {'on': 'accepted', 'role': 'store', 'tutorials': [396], 'basis': 'Tutorial 396 The In-Game Store (Lots in Store!)'},
+    {'on': 'accepted', 'role': 'construct', 'tutorials': [345, 346, 347, 348, 349, 172],
+     'basis': 'Tutorial 345-349/172 Innate Ability per class (the client shows the player class\'s by its prerequisite): the primal '
+              'manifestations "increase your abilities"'},
+    {'on': 'accepted', 'role': 'voyage', 'tutorials': [157], 'basis': 'Tutorial 157 Map (the departure choice; the minimap on Nexus)'},
+    {'on': 'mine', 'communicator': {'exile': 7979, 'dominion': 8008},
+     'basis': 'CommunicatorMessages 7979/8008 "Get out of the blast radius" (flag 1) when a sim-mine is set off'},
+]
+
 TUTORIAL = {
     'variant': 'npe',
+    'prompts': PROMPTS,
     'label': 'guess',
     'basis': 'The order and the server\'s part (which quests it starts and completes, the teleports) are read from the '
              'Quest2 chain: quests with no Creature2 giver are started by the server, quests with no receiver are '

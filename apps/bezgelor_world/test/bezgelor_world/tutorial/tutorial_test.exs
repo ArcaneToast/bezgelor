@@ -1,0 +1,98 @@
+defmodule BezgelorWorld.TutorialTest do
+  @moduledoc "The New Player Experience's pure rules (`BezgelorWorld.Tutorial`) on the real spec."
+  use ExUnit.Case, async: true
+
+  alias BezgelorWorld.Tutorial
+
+  @exile %{guid: 7, name: "Ex", faction: 167, position: {0.0, 0.0, 0.0}}
+  @dominion %{guid: 8, name: "Dom", faction: 166, position: {0.0, 0.0, 0.0}}
+
+  setup_all do
+    {:ok, spec: Tutorial.spec(3460)}
+  end
+
+  defp quests(map), do: fn id -> Map.get(map, id) end
+
+  test "the spec loads from the instance data and validates", %{spec: spec} do
+    assert spec.variant == "npe"
+    assert spec.factions["exile"].quests.navigate_1 == 10_513
+    assert spec.factions["dominion"].quests.voyage == 10_530
+    assert BezgelorData.Instances.validate(BezgelorData.Instances.for_world(3460)) == []
+    assert Tutorial.spec(426) == nil
+  end
+
+  test "first arrival: spawns, the other faction's guide removed, the cinematic, the first quest", %{spec: spec} do
+    actions = Tutorial.arrival(spec, @dominion, quests(%{}), false)
+    assert {:despawn, {:creature_id, 73_491}} in actions
+    assert Enum.any?(actions, &match?({:spawn, 74_861, _, _}, &1))
+    assert {:quest_push, 8, 10_521} in actions
+    assert {:cinematic, 8, BezgelorWorld.Cinematic.NoviceTutorialOnEnter} in actions
+
+    # An Exile keeps Dorian; the instance's spawns come once.
+    exile = Tutorial.arrival(spec, @exile, quests(%{}), true)
+    refute Enum.any?(exile, &match?({:spawn, _, _, _}, &1))
+    refute Enum.any?(exile, &match?({:despawn, _}, &1))
+  end
+
+  test "resume: an Achieved receiver-less quest is completed, a missing pushed quest is pushed", %{spec: spec} do
+    q = quests(%{10_513 => {3, [1, 1, 1, 1, 1]}, 10_527 => {2, [1, 1, 1, 1, 1]}})
+    actions = Tutorial.arrival(spec, @exile, q, true)
+    assert {:quest_finish, 7, 10_527} in actions
+    refute Enum.any?(actions, &match?({:cinematic, _, _}, &1))
+
+    q = quests(%{10_513 => {3, []}, 10_527 => {3, []}})
+    assert {:quest_push, 7, 10_529} in Tutorial.resume(spec, @exile, q)
+  end
+
+  test "the second Navigating Nexus done: teleport into the combat lane (+ the cinematic for Exiles)", %{spec: spec} do
+    q = quests(%{10_527 => {3, []}})
+    exile = Tutorial.quest_changed(spec, @exile, 10_527, 3, q)
+    assert [{:teleport, 7, %{world_id: 3460, position: {x, _, _}}} | _] = exile
+    assert x < -150
+    assert {:cinematic, 7, BezgelorWorld.Cinematic.NoviceTutorialCombatProjector} in exile
+
+    dominion = Tutorial.quest_changed(spec, @dominion, 10_532, 3, quests(%{10_532 => {3, []}}))
+    refute Enum.any?(dominion, &match?({:cinematic, _, _}, &1))
+    assert {:quest_push, 8, 10_533} in dominion
+  end
+
+  test "a projector is refused before its step and far away", %{spec: spec} do
+    projector = %{creature_id: 73_741, position: {0.0, 0.0, 5.0}}
+    assert [{:log, :info, _}] = Tutorial.activated(spec, @exile, projector, :activate, quests(%{}))
+    assert [] = Tutorial.activated(spec, @exile, %{projector | position: {100.0, 0.0, 0.0}}, :activate, quests(%{10_525 => {1, [0, 0, 0, 0, 0, 0]}}))
+
+    assert [{:teleport, 7, %{position: {1399.85, _, _}}} | rest] =
+             Tutorial.activated(spec, @exile, projector, :activate, quests(%{10_525 => {1, [0, 0, 0, 0, 0, 0]}}))
+
+    assert {:quest_objective, 7, 17, 4965, 1} in rest
+  end
+
+  test "a departure needs the briefing first", %{spec: spec} do
+    terminal = %{creature_id: 73_606, position: {0.0, 0.0, 1.0}}
+    assert [{:log, :info, _}] = Tutorial.activated(spec, @exile, terminal, :activate, quests(%{10_528 => {1, [0, 0, 0, 0, 0]}}))
+    actions = Tutorial.activated(spec, @exile, terminal, :activate, quests(%{10_528 => {1, [1, 1, 0, 0, 0]}}))
+    assert {:advance_objective, 7, 21_328, 1} in actions
+    assert Enum.any?(actions, &match?({:teleport, 7, %{world_id: 426}}, &1))
+  end
+
+  test "the guide's talk completes 'accept the quest from Dorian Walker'", %{spec: spec} do
+    dorian = %{creature_id: 73_491, position: {1.0, 0.0, 0.0}}
+    assert [{:quest_objective, 7, 12, 73_491, 1}] = Tutorial.activated(spec, @exile, dorian, :interact, quests(%{10_529 => {1, [0]}}))
+  end
+
+  test "manifestations credit once each within range, with their buffs in order", %{spec: spec} do
+    units = [%{guid: 1, position: {0.0, 0.0, 2.0}}, %{guid: 2, position: {50.0, 0.0, 0.0}}]
+    q = quests(%{10_520 => {1, [0, 0, 0, 0, 0]}})
+    {actions, passed} = Tutorial.manifestations(spec, @exile, units, MapSet.new(), q)
+    assert actions == [{:advance_objective, 7, 21_294, 1}, {:apply_aura, 7, 85_708}]
+    assert {[], ^passed} = Tutorial.manifestations(spec, @exile, units, passed, q)
+  end
+
+  test "prompts: movement on the first quest, Dorian's call for an Exile, Artemis's for the Dominion", %{spec: spec} do
+    exile = Tutorial.prompts(spec, @exile, {:accepted, :navigate_1})
+    assert {:tutorial, 7, 122} in exile
+    assert Enum.any?(exile, &match?({:packet, 7, %{communicator_messages_id: 7976}}, &1))
+    assert Enum.any?(Tutorial.prompts(spec, @dominion, {:accepted, :navigate_1}), &match?({:packet, 8, %{communicator_messages_id: 7995}}, &1))
+    assert Tutorial.prompts(spec, @exile, {:accepted, :circuits}) == []
+  end
+end
