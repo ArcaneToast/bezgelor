@@ -310,7 +310,7 @@ Progress.Effects  -> Store (write-through) | packets to the connection |
 
 ## 8. Persistence
 
-Migration `20261011100000_nexusforever_progression` (reversible; `down`
+Migration `20261011131500_nexusforever_progression` (reversible; `down`
 restores the old columns and backfills `progress` and `completed`):
 
 * `achievements`: NF's `Data0`, `Data1`, `DateCompleted` (was `progress`,
