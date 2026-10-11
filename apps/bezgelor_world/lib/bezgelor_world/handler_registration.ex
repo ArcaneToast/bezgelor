@@ -26,6 +26,7 @@ defmodule BezgelorWorld.HandlerRegistration do
     AchievementHandler,
     BattlegroundHandler,
     ChatHandler,
+    ClientChatHandler,
     CombatHandler,
     CraftingHandler,
     DuelHandler,
@@ -60,7 +61,6 @@ defmodule BezgelorWorld.HandlerRegistration do
   # modules were written against an invented layout. Registering them would make the
   # handlers misparse real client traffic, so they stay off until ported from NF.
   @pending_port [
-    :client_chat,
     :client_emote,
     :client_mail_send,
     :client_mail_delete,
@@ -70,8 +70,8 @@ defmodule BezgelorWorld.HandlerRegistration do
   ]
 
   @registrations [
-    # Chat
-    {:client_chat, ChatHandler},
+    # Chat (NexusForever ClientChatHandler: ! commands; channels not ported)
+    {:client_chat, ClientChatHandler},
     {:client_emote, ChatHandler},
     # Combat
     {:client_set_target, CombatHandler},

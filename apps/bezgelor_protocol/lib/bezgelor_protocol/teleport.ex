@@ -1,0 +1,282 @@
+defmodule BezgelorProtocol.Teleport do
+  @moduledoc """
+  Moving the connection's player to another position or world (NexusForever
+  `Player.TeleportTo`).
+
+  NexusForever flow, ported:
+
+    1. `CanTeleport`: a teleport already pending is refused with
+       ServerGenericError(InstanceTransferPending).
+    2. `SetControl(null)`: ServerMovementControlRemove.
+    3. `MapManager.AddToMap` -> `BaseMap.CanEnter`: a position off the map grid
+       fails (`OnTeleportToFailed`): ServerGenericError(InstanceInvalidDestination)
+       and control is given back (ServerMovementControl).
+    4. The player is removed from its map - also for a teleport within the same
+       world (`BaseMap.EnqueueAdd` removes an entity that is on a map before
+       adding it again): the other players get ServerEntityDestroy. The
+       player's own client isn't sent destroys; ServerChangeWorld resets it.
+    5. `OnAddToMap` at the destination: the full add-to-map sequence again
+       (`BezgelorProtocol.MapEntry`, starting with ServerChangeWorld).
+    6. The client loads and sends ClientEnteredWorld; world entry
+       (`BezgelorProtocol.Handler.WorldEntryHandler`) joins the destination zone
+       instance, sends what's around and ServerPlayerEnteredWorld, and clears
+       the pending teleport (`OnEnteredWorld`).
+
+  Locations are `%{world_id, position, rotation, zone_id}`; `rotation` nil keeps
+  the player's current facing (NexusForever only sets `Rotation` before
+  teleporting to a WorldLocation2), `zone_id` nil keeps the current WorldZone
+  within the same world and is 0 (unknown) in another one.
+
+  Runs in the connection process.
+  """
+
+  @compile {:no_warn_undefined, [BezgelorWorld.Zone.Instance]}
+
+  alias BezgelorData.Store
+  alias BezgelorDb.Characters
+  alias BezgelorProtocol.{CreatureView, MapEntry, PacketWriter}
+
+  alias BezgelorProtocol.Packets.World.{
+    ServerGenericError,
+    ServerMovementControl,
+    ServerMovementControlRemove
+  }
+
+  require Logger
+
+  # MapDefines: GridSize 512 * WorldGridCount 128 / 2 (BaseMap.IsValidPosition).
+  @map_radius 512 * 128 / 2
+
+  @type location :: %{
+          required(:world_id) => non_neg_integer(),
+          required(:position) => {float(), float(), float()},
+          optional(:rotation) => {float(), float(), float()} | nil,
+          optional(:zone_id) => non_neg_integer() | nil
+        }
+
+  @type packets :: [{atom(), binary()}]
+
+  @doc """
+  Teleport the player. Returns the packets to send and the new state:
+  `{:ok, packets, state}` when the teleport started, `{:error, reason, packets,
+  state}` when it was refused (`:not_in_world`, `:dead`, `:pending`,
+  `:invalid_world`, `:invalid_destination`).
+  """
+  @spec teleport_to(map(), location()) ::
+          {:ok, packets(), map()} | {:error, atom(), packets(), map()}
+  def teleport_to(state, location) do
+    session = state.session_data
+
+    cond do
+      is_nil(session[:character]) or not Map.get(session, :in_world, false) ->
+        {:error, :not_in_world, [], state}
+
+      # Dead (controlling its ghost): refused. NexusForever keeps a dead player
+      # dead across the teleport (OnAddToMap -> OnDeath); here the ghost and the
+      # dead state live in the zone instance the player would leave, so a
+      # teleport would silently resurrect it. Resurrect first.
+      session[:control_guid] != nil ->
+        {:error, :dead, [], state}
+
+      session[:pending_teleport] ->
+        {:error, :pending, [generic_error(ServerGenericError.instance_transfer_pending())],
+         state}
+
+      not valid_world?(location.world_id) ->
+        {:error, :invalid_world, [], state}
+
+      not valid_position?(location.position) ->
+        guid = session[:entity_guid] || session[:player_guid]
+
+        {:error, :invalid_destination,
+         [
+           control_remove(),
+           generic_error(ServerGenericError.instance_invalid_destination()),
+           {:server_movement_control,
+            encode(%ServerMovementControl{ticket: 1, immediate: true, unit_id: guid})}
+         ], state}
+
+      true ->
+        do_teleport(state, location)
+    end
+  end
+
+  @doc "Is there a World table entry for `world_id`?"
+  @spec valid_world?(non_neg_integer()) :: boolean()
+  def valid_world?(world_id), do: match?({:ok, _}, Store.get_world(world_id))
+
+  @doc "NexusForever BaseMap.IsValidPosition: inside the world grid (x and z)."
+  @spec valid_position?({number(), number(), number()}) :: boolean()
+  def valid_position?({x, _y, z}),
+    do: x >= -@map_radius and x <= @map_radius and z >= -@map_radius and z <= @map_radius
+
+  @doc """
+  The location of WorldLocation2 `id`, facing as its quaternion (NexusForever
+  `TeleportCommandCategory.HandleTeleportLocation`), or `:error`.
+  """
+  @spec world_location(non_neg_integer()) :: {:ok, location()} | :error
+  def world_location(id) do
+    case Store.get_world_location(id) do
+      {:ok, wl} ->
+        {:ok,
+         %{
+           world_id: wl.worldId,
+           zone_id: wl.worldZoneId,
+           position: {wl.position0 / 1, wl.position1 / 1, wl.position2 / 1},
+           rotation: to_euler({wl.facing0, wl.facing1, wl.facing2, wl.facing3})
+         }}
+
+      :error ->
+        :error
+    end
+  end
+
+  @doc """
+  NexusForever `MathsExtensions.ToEuler`: quaternion `{x, y, z, w}` to
+  `{yaw, pitch, roll}` radians.
+  """
+  @spec to_euler({number(), number(), number(), number()}) :: {float(), float(), float()}
+  def to_euler({x, y, z, w}) do
+    p = :math.asin(clamp(-2 * (y * z - x * w)))
+    yaw = :math.atan2(2 * (x * z + y * w), 1 - 2 * (x * x + y * y))
+    r = :math.atan2(2 * (x * y + z * w), 1 - 2 * (x * x + z * z))
+    {yaw, p, r}
+  end
+
+  defp clamp(v) when v > 1, do: 1.0
+  defp clamp(v) when v < -1, do: -1.0
+  defp clamp(v), do: v / 1
+
+  # -- the teleport ---------------------------------------------------------------
+
+  defp do_teleport(state, location) do
+    session = state.session_data
+    {state, entity} = leave_map(state)
+
+    rotation =
+      location[:rotation] || (entity && entity.rotation) ||
+        get_in(session, [:spawn_location, :rotation]) || {0.0, 0.0, 0.0}
+
+    zone_id =
+      cond do
+        location[:zone_id] not in [nil, 0] -> location.zone_id
+        location.world_id == get_in(session, [:spawn_location, :world_id]) -> session[:zone_id] || 0
+        true -> 0
+      end
+
+    spawn = %{
+      world_id: location.world_id,
+      zone_id: zone_id,
+      position: location.position,
+      rotation: rotation
+    }
+
+    # The character as stored (level, xp, money may have changed since login);
+    # the destination is saved first so a disconnect while loading logs in there.
+    character = reload_character(session)
+    character = save_location(character, spawn)
+
+    {add_packets, state} = MapEntry.add_to_map(state, character, spawn)
+    state = put_in(state.session_data[:pending_teleport], %{location: spawn})
+
+    Logger.info(
+      "Teleporting #{character.name} (#{character.id}) to world #{spawn.world_id} " <>
+        "zone #{spawn.zone_id} at #{inspect(spawn.position)}"
+    )
+
+    {:ok, [control_remove() | add_packets], state}
+  end
+
+  # The player leaves its zone instance (the other players are told it's gone)
+  # and stops viewing creatures. The world keys are dropped so movement and
+  # casts sent while the client loads go nowhere (NexusForever: no control).
+  defp leave_map(state) do
+    session = state.session_data
+    guid = session[:entity_guid]
+    world_id = session[:world_id]
+
+    entity =
+      with true <- guid != nil and world_id != nil,
+           {:ok, entity} <-
+             safe_leave({world_id, session[:instance_id] || 1}, guid) do
+        entity
+      else
+        _ -> session[:entity]
+      end
+
+    CreatureView.clear(session)
+
+    session =
+      session
+      |> Map.drop([
+        :entity_guid,
+        :world_id,
+        :control_guid,
+        :visible_creatures,
+        :last_view_sync,
+        :zone_triggers,
+        :active_triggers
+      ])
+      |> Map.put(:entity, entity)
+
+    {%{state | session_data: session}, entity}
+  end
+
+  defp safe_leave(zone, guid) do
+    BezgelorWorld.Zone.Instance.leave(zone, guid)
+  catch
+    :exit, _ -> :error
+  end
+
+  defp reload_character(session) do
+    case session[:account_id] && Characters.get_character(session[:account_id], session[:character_id]) do
+      %{} = character -> character
+      _ -> session[:character]
+    end
+  rescue
+    _ -> session[:character]
+  end
+
+  defp save_location(character, spawn) do
+    {x, y, z} = spawn.position
+    {rx, ry, rz} = spawn.rotation
+
+    attrs = %{
+      location_x: x,
+      location_y: y,
+      location_z: z,
+      rotation_x: rx,
+      rotation_y: ry,
+      rotation_z: rz,
+      world_id: spawn.world_id,
+      world_zone_id: spawn.zone_id
+    }
+
+    case is_struct(character, BezgelorDb.Schema.Character) && Characters.update_position(character, attrs) do
+      {:ok, updated} ->
+        updated
+
+      {:error, reason} ->
+        Logger.warning("Could not save teleport destination: #{inspect(reason)}")
+        Map.merge(character, attrs)
+
+      _ ->
+        Map.merge(character, attrs)
+    end
+  rescue
+    error ->
+      Logger.warning("Could not save teleport destination: #{Exception.message(error)}")
+      character
+  end
+
+  defp control_remove,
+    do: {:server_movement_control_remove, encode(%ServerMovementControlRemove{})}
+
+  defp generic_error(error),
+    do: {:server_generic_error, encode(%ServerGenericError{error: error})}
+
+  defp encode(%module{} = packet) do
+    {:ok, writer} = module.write(packet, PacketWriter.new())
+    PacketWriter.to_binary(writer)
+  end
+end

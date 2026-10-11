@@ -115,6 +115,9 @@ defmodule BezgelorData.Store do
     # World location data
     :world_locations,
     :bind_points,
+    # Travel: destination worlds and Rapid Transport nodes (client World, TaxiNode)
+    :worlds,
+    :taxi_nodes,
     # Prerequisites
     :prerequisites,
     # Loot data
@@ -1819,6 +1822,14 @@ defmodule BezgelorData.Store do
   @spec get_target_group(non_neg_integer()) :: {:ok, map()} | :error
   def get_target_group(id), do: get(:target_groups, id)
 
+  @doc "World entry (assetPath, type, flags, localizedTextIdName) by id."
+  @spec get_world(non_neg_integer()) :: {:ok, map()} | :error
+  def get_world(id), do: get(:worlds, id)
+
+  @doc "TaxiNode entry (worldLocation2Id, autoUnlockLevel, flags, ...) by id."
+  @spec get_taxi_node(non_neg_integer()) :: {:ok, map()} | :error
+  def get_taxi_node(id), do: get(:taxi_nodes, id)
+
   @doc "GameFormula entry (dataint0..04, datafloat0..04) by id."
   @spec get_game_formula(non_neg_integer()) :: {:ok, map()} | :error
   def get_game_formula(id), do: get(:game_formulas, id)
@@ -2380,6 +2391,8 @@ defmodule BezgelorData.Store do
       # World location data
       fn -> load_client_table(:world_locations, "world_locations.json", "worldlocation2") end,
       fn -> load_client_table(:bind_points, "bind_points.json", "bindpoint") end,
+      fn -> load_client_table(:worlds, "World.json", "world") end,
+      fn -> load_client_table(:taxi_nodes, "TaxiNode.json", "taxinode") end,
       # Prerequisites
       fn -> load_client_table(:prerequisites, "prerequisites.json", "prerequisite") end,
       # Loot data

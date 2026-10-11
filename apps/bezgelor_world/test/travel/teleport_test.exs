@@ -1,0 +1,310 @@
+defmodule BezgelorWorld.Travel.TeleportTest do
+  @moduledoc """
+  Teleport end to end through the real handlers (NexusForever Player.TeleportTo):
+  character select, world entry, teleport within a world and to another world,
+  re-entry on ClientEnteredWorld, and the GM chat command. The test process is
+  the player's connection.
+  """
+  use ExUnit.Case, async: false
+
+  alias BezgelorCore.{Entity, EntityId}
+  alias BezgelorDb.{Accounts, Characters, Realms, Repo}
+  alias BezgelorProtocol.{Connection, PacketWriter, Teleport}
+  alias BezgelorProtocol.Handler.{CharacterSelectHandler, WorldEntryHandler}
+  alias BezgelorWorld.Handler.ClientChatHandler
+  alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
+
+  @moduletag :database
+
+  # Small real worlds (World table entries without creature spawns).
+  @world_a 625
+  @world_b 170
+
+  setup do
+    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
+    Ecto.Adapters.SQL.Sandbox.mode(Repo, {:shared, self()})
+
+    {:ok, account} =
+      Accounts.create_account("tele#{System.unique_integer([:positive])}@test.com", "password123")
+
+    realm =
+      List.first(Realms.list_realms()) ||
+        elem(
+          Realms.create_realm(%{name: "TeleRealm", address: "127.0.0.1", port: 24000, type: :pve}),
+          1
+        )
+
+    {:ok, character} =
+      Characters.create_character(account.id, %{
+        realm_id: realm.id,
+        name: "Teletester#{System.unique_integer([:positive])}",
+        sex: 0,
+        race: 1,
+        class: 1,
+        faction_id: 167,
+        world_id: @world_a,
+        world_zone_id: 0,
+        location_x: 10.0,
+        location_y: 20.0,
+        location_z: 30.0
+      })
+
+    on_exit(fn ->
+      for world <- [@world_a, @world_b], do: InstanceSupervisor.stop_instance(world, 1)
+    end)
+
+    state = %Connection{
+      connection_type: :world,
+      state: :authenticated,
+      buffer: <<>>,
+      session_data: %{account_id: account.id}
+    }
+
+    {:ok, character: character, state: state}
+  end
+
+  # Character select + ClientEnteredWorld, as the client does at login.
+  defp log_in(state, character) do
+    {:reply_multi_world_encrypted, packets, state} =
+      CharacterSelectHandler.handle(<<character.id::little-64>>, state)
+
+    assert [{:server_world_enter, _} | _] = packets
+    enter_world(state)
+  end
+
+  defp enter_world(state) do
+    {:reply_multi_world_encrypted, packets, state} = WorldEntryHandler.handle(<<>>, state)
+    assert {:server_player_entered_world, _} = List.last(packets)
+    state
+  end
+
+  defp opcodes(packets), do: Enum.map(packets, &elem(&1, 0))
+
+  # ServerChangeWorld: WorldId 15 bits, then position, yaw, pitch floats.
+  defp change_world(packets) do
+    {:server_world_enter, payload} = List.keyfind(packets, :server_world_enter, 0)
+    <<bits::little-176>> = payload <> <<0::size(176 - bit_size(payload))>>
+    import Bitwise
+    world_id = bits &&& 0x7FFF
+    <<x::little-float-32, y::little-float-32, z::little-float-32, yaw::little-float-32>> =
+      <<bits >>> 15::little-128>>
+
+    %{world_id: world_id, position: {x, y, z}, yaw: yaw}
+  end
+
+  defp close?({a, b, c}, {x, y, z}), do: abs(a - x) + abs(b - y) + abs(c - z) < 0.01
+
+  defp fake_connection do
+    test = self()
+
+    spawn_link(fn ->
+      loop = fn loop ->
+        receive do
+          {:"$gen_cast", {:send_packet, opcode, _data}} -> send(test, {:other_got, opcode})
+        end
+
+        loop.(loop)
+      end
+
+      loop.(loop)
+    end)
+  end
+
+  test "teleport within the same world: leaves the instance, re-adds the player in NexusForever order",
+       %{character: character, state: state} do
+    state = log_in(state, character)
+    guid = EntityId.player(character.id)
+    zone = {@world_a, 1}
+    assert Instance.player_count(zone) == 1
+
+    # Another player in the zone sees the teleporting player go.
+    other = %Entity{guid: EntityId.player(character.id + 1_000_000), type: :player, name: "O", level: 1,
+                    position: {0.0, 0.0, 0.0}, rotation: {0.0, 0.0, 0.0}}
+    :ok = Instance.enter(zone, other, %{character | id: character.id + 1_000_000, name: "O"}, fake_connection())
+
+    destination = {100.0, 50.0, -200.0}
+
+    assert {:ok, packets, state} =
+             Teleport.teleport_to(state, %{world_id: @world_a, position: destination, rotation: {1.5, 0.0, 0.0}})
+
+    # SetControl(null), then OnAddToMap's packets from ServerChangeWorld on.
+    assert [
+             :server_movement_control_remove,
+             :server_world_enter,
+             :server_character_flags_updated,
+             :server_entity_create,
+             :server_set_unit_path_type,
+             :server_player_changed,
+             :server_time_of_day,
+             :server_path_initialise,
+             :server_housing_neighbors,
+             :server_instance_settings,
+             :server_movement_control,
+             :server_player_create | _spells
+           ] = opcodes(packets)
+
+    assert %{world_id: @world_a, position: pos, yaw: 1.5} = change_world(packets)
+    assert close?(pos, destination)
+
+    assert_receive {:other_got, :server_entity_destroy}
+    assert Instance.get_entity(zone, guid) == :error or Instance.get_entity(zone, guid) == {:error, :not_found}
+    assert state.session_data.pending_teleport
+    refute Map.has_key?(state.session_data, :world_id)
+
+    # The destination is saved before the client loads.
+    saved = Characters.get_character(character.id)
+    assert {saved.world_id, saved.location_x} == {@world_a, 100.0}
+
+    # A second teleport while loading: InstanceTransferPending.
+    assert {:error, :pending, [{:server_generic_error, <<0x7F>>}], ^state} =
+             Teleport.teleport_to(state, %{world_id: @world_b, position: {0.0, 0.0, 0.0}})
+
+    # ClientEnteredWorld: back in the instance at the destination.
+    state = enter_world(state)
+    refute Map.has_key?(state.session_data, :pending_teleport)
+    assert state.session_data.world_id == @world_a
+    assert {:ok, %Entity{position: ^destination}} = Instance.get_entity(zone, guid)
+    assert Instance.player_count(zone) == 2
+  end
+
+  test "teleport to another world: leaves the old instance and joins the new one on entry",
+       %{character: character, state: state} do
+    state = log_in(state, character)
+    guid = EntityId.player(character.id)
+
+    assert {:ok, packets, state} =
+             Teleport.teleport_to(state, %{world_id: @world_b, position: {-5.0, 1.0, 7.0}})
+
+    assert %{world_id: @world_b} = change_world(packets)
+    assert Instance.player_count({@world_a, 1}) == 0
+
+    state = enter_world(state)
+    assert state.session_data.world_id == @world_b
+    assert {:ok, %Entity{position: {-5.0, 1.0, 7.0}}} = Instance.get_entity({@world_b, 1}, guid)
+    assert Instance.player_count({@world_a, 1}) == 0
+
+    # Logging out afterwards saves the new world.
+    _state = Connection.leave_world(state)
+    assert Characters.get_character(character.id).world_id == @world_b
+  end
+
+  test "refused teleports", %{character: character, state: state} do
+    assert {:error, :not_in_world, [], _} =
+             Teleport.teleport_to(state, %{world_id: @world_a, position: {0.0, 0.0, 0.0}})
+
+    state = log_in(state, character)
+
+    assert {:error, :invalid_world, [], _} =
+             Teleport.teleport_to(state, %{world_id: 0x7FFE, position: {0.0, 0.0, 0.0}})
+
+    # Off the map grid: control removed, InstanceInvalidDestination, control back.
+    assert {:error, :invalid_destination, packets, ^state} =
+             Teleport.teleport_to(state, %{world_id: @world_a, position: {40_000.0, 0.0, 0.0}})
+
+    assert opcodes(packets) ==
+             [:server_movement_control_remove, :server_generic_error, :server_movement_control]
+
+    assert {:server_generic_error, <<0x80>>} = Enum.at(packets, 1)
+    assert Instance.player_count({@world_a, 1}) == 1
+
+    # Dead (moving its ghost): refused, still in the zone.
+    dead = put_in(state.session_data[:control_guid], 0x6000_0001)
+
+    assert {:error, :dead, [], ^dead} =
+             Teleport.teleport_to(dead, %{world_id: @world_a, position: {0.0, 0.0, 0.0}})
+
+    assert Instance.player_count({@world_a, 1}) == 1
+  end
+
+  test "WorldLocation2 locations face as their quaternion" do
+    # Pure yaw quaternion (0, sin(a/2), 0, cos(a/2)) -> yaw a.
+    a = 1.2
+    assert {yaw, pitch, roll} = Teleport.to_euler({0.0, :math.sin(a / 2), 0.0, :math.cos(a / 2)})
+    assert_in_delta yaw, a, 1.0e-6
+    assert_in_delta pitch, 0.0, 1.0e-6
+    assert_in_delta roll, 0.0, 1.0e-6
+
+    {:ok, wl} = BezgelorData.Store.get_world_location(75)
+    assert {:ok, %{world_id: 46, position: {45.0, _, 50.0}}} = Teleport.world_location(wl.id)
+  end
+
+  describe "!teleport chat command" do
+    setup do
+      Application.put_env(:bezgelor_world, :gm_commands_for_all, true)
+      on_exit(fn -> Application.delete_env(:bezgelor_world, :gm_commands_for_all) end)
+    end
+
+    defp chat(text, id \\ 9) do
+      utf16 = :unicode.characters_to_binary(text, :utf8, {:utf16, :little})
+
+      PacketWriter.new()
+      |> PacketWriter.write_bits(4, 14)
+      |> PacketWriter.write_bits(0, 64)
+      |> PacketWriter.write_bits(0, 1)
+      |> PacketWriter.write_bits(div(byte_size(utf16), 2), 7)
+      |> PacketWriter.write_bytes(utf16)
+      |> PacketWriter.write_bits(0, 5)
+      |> PacketWriter.write_bits(id, 16)
+      |> PacketWriter.to_binary()
+    end
+
+    test "coordinates in another world", %{character: character, state: state} do
+      state = log_in(state, character)
+
+      assert {:reply_multi_world_encrypted, packets, state} =
+               ClientChatHandler.handle(chat("!tele coordinates 1 2 3 #{@world_b}"), state)
+
+      assert [:server_chat_accept, :server_movement_control_remove, :server_world_enter | _] =
+               opcodes(packets)
+
+      # ServerChatAccept echoes the line's ChatMessageId.
+      {:server_chat_accept, <<9, 0, _::binary>>} = hd(packets)
+      assert %{world_id: @world_b, position: {1.0, 2.0, 3.0}} = change_world(packets)
+      assert state.session_data.pending_teleport
+    end
+
+    test "coordinates default to the current world; location uses WorldLocation2",
+         %{character: character, state: state} do
+      state = log_in(state, character)
+
+      {:reply_multi_world_encrypted, packets, state} =
+        ClientChatHandler.handle(chat("!teleport coordinates 4.5 5 6"), state)
+
+      assert %{world_id: @world_a} = change_world(packets)
+      state = enter_world(state)
+
+      {:reply_multi_world_encrypted, packets, _state} =
+        ClientChatHandler.handle(chat("!port location 75"), state)
+
+      assert %{world_id: 46, position: {45.0, _, 50.0}} = change_world(packets)
+    end
+
+    test "errors are System chat lines", %{character: character, state: state} do
+      state = log_in(state, character)
+
+      for line <- ["!tele location 999999999", "!tele coordinates a b c", "!tele", "!nope"] do
+        assert {:reply_multi_world_encrypted, [{:server_chat_accept, _}, {:server_chat, _}], _} =
+                 ClientChatHandler.handle(chat(line), state)
+      end
+
+      assert {:reply_multi_world_encrypted, [_, {:server_chat, _}], _} =
+               ClientChatHandler.handle(chat("!tele coordinates 1 2 3 32766"), state)
+    end
+
+    test "without the permission (and without the dev flag) commands are refused",
+         %{character: character, state: state} do
+      Application.put_env(:bezgelor_world, :gm_commands_for_all, false)
+      state = log_in(state, character)
+
+      assert {:reply_multi_world_encrypted, [_, {:server_chat, _}], state} =
+               ClientChatHandler.handle(chat("!tele coordinates 1 2 3"), state)
+
+      refute Map.has_key?(state.session_data, :pending_teleport)
+    end
+
+    test "plain chat isn't a command", %{character: character, state: state} do
+      state = log_in(state, character)
+      assert {:ok, ^state} = ClientChatHandler.handle(chat("hello"), state)
+    end
+  end
+end

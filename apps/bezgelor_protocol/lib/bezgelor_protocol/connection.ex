@@ -222,6 +222,25 @@ defmodule BezgelorProtocol.Connection do
      update_in(state.session_data[:abilities], &((&1 || []) ++ spell4_base_ids))}
   end
 
+  # Teleport requested by the player's zone instance (a spell's Teleport or
+  # RapidTransport effect): NexusForever Player.TeleportTo, see BezgelorProtocol.Teleport.
+  def handle_info({:teleport_to, location}, state) do
+    {_result, packets, state} =
+      case BezgelorProtocol.Teleport.teleport_to(state, location) do
+        {:ok, packets, state} -> {:ok, packets, state}
+        {:error, reason, packets, state} ->
+          Logger.info("Teleport refused: #{inspect(reason)}")
+          {:error, packets, state}
+      end
+
+    state =
+      Enum.reduce(packets, state, fn {opcode, payload}, acc ->
+        do_send_encrypted_world_packet(acc, opcode, payload)
+      end)
+
+    {:noreply, state}
+  end
+
   def handle_info({:teleport_to_bind}, state) do
     Logger.warning("Teleport to bind point requested but not implemented")
     {:noreply, state}
