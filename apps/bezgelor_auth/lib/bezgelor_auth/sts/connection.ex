@@ -40,12 +40,13 @@ defmodule BezgelorAuth.Sts.Connection do
     client_addr = "#{:inet.ntoa(client_ip)}:#{client_port}"
 
     Logger.info("[STS] New connection from #{client_addr}")
+    Bezgelor.Events.emit(:session_connected, %{server: :auth, ip: client_ip})
 
     state = %__MODULE__{
       socket: socket,
       transport: transport,
       buffer: <<>>,
-      session: Session.new(),
+      session: %{Session.new() | client_ip: client_ip},
       client_addr: client_addr
     }
 

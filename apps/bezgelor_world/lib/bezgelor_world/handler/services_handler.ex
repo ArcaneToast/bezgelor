@@ -110,11 +110,11 @@ defmodule BezgelorWorld.Handler.RepairHandler do
         "for #{paid} copper (the client sent #{request.price})"
     )
 
-    :telemetry.execute(
-      [:bezgelor, :repair, :done],
-      %{copper: paid, items: if(request.item_guid == 0, do: items, else: 1)},
-      %{character_id: session[:character_id]}
-    )
+    Bezgelor.Events.emit(:repair_done, %{
+      character_id: session[:character_id],
+      amount: paid,
+      items: if(request.item_guid == 0, do: items, else: 1)
+    })
   end
 
   defp report({:error, _}, session, request, _model),

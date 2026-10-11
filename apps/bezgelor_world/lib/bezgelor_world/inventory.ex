@@ -796,11 +796,15 @@ defmodule BezgelorWorld.Inventory do
           packet -> packet
         end)
 
-      BezgelorWorld.EconomyEvents.items(
-        model.character_id,
-        item_deltas(model),
-        Keyword.get_lazy(opts, :reason, fn -> packet_reason(model) end)
-      )
+      # Inside a transaction that may still roll back, the caller emits after it
+      # commits (`emit: false`, then `EconomyEvents.items/4` with `item_deltas/1`).
+      if Keyword.get(opts, :emit, true) do
+        BezgelorWorld.EconomyEvents.items(
+          model.character_id,
+          item_deltas(model),
+          Keyword.get_lazy(opts, :reason, fn -> packet_reason(model) end)
+        )
+      end
 
       {:ok, packets}
     end

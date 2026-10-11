@@ -164,12 +164,12 @@ defmodule BezgelorWorld.Handler.TaxiHandler do
   end
 
   defp charge(_character_id, 0), do: []
-  defp charge(character_id, price), do: BezgelorWorld.Vendor.apply_currency(character_id, [{@credits, -price}])
+  defp charge(character_id, price), do: BezgelorWorld.Vendor.apply_currency(character_id, [{@credits, -price}], :taxi)
 
   defp depart(state, flight) do
     case Application.get_env(:bezgelor_world, :taxi_flight, :spline) do
       :teleport ->
-        case Teleport.teleport_to(state, flight.destination) do
+        case Teleport.teleport_to(state, Map.put(flight.destination, :source, :taxi)) do
           {:ok, packets, state} -> {packets, state}
           {:error, _reason, packets, state} -> {packets, state}
         end

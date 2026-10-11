@@ -236,7 +236,25 @@ defmodule BezgelorProtocol.Teleport do
         "zone #{spawn.zone_id} at #{inspect(spawn.position)}"
     )
 
+    teleport_events(character, session, spawn, location[:source])
+
     {:ok, [control_remove() | add_packets], state}
+  end
+
+  # session.teleported (with its kind: gm, recall, spell, script, instance, taxi),
+  # and session.zone_changed when the map changes.
+  defp teleport_events(character, session, spawn, source) do
+    attrs = %{
+      character_id: character.id,
+      account_id: session[:account_id],
+      from_world_id: session[:world_id],
+      world_id: spawn.world_id,
+      world_zone_id: spawn.zone_id,
+      instance_id: spawn.instance_id
+    }
+
+    Bezgelor.Events.emit(:session_teleported, Map.put(attrs, :kind, source || :unknown))
+    if session[:world_id] != spawn.world_id, do: Bezgelor.Events.emit(:session_zone_changed, attrs)
   end
 
   # The player leaves its zone instance (the other players are told it's gone)

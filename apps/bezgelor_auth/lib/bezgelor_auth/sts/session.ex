@@ -18,7 +18,9 @@ defmodule BezgelorAuth.Sts.Session do
     :game_token,
     :game_token_raw,
     :client_encryption,
-    :server_encryption
+    :server_encryption,
+    # The client's address, for the event stream's login events (Bezgelor.Events).
+    :client_ip
   ]
 
   @type session_state :: :none | :connected | :login_start | :authenticated

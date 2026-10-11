@@ -93,6 +93,14 @@ defmodule BezgelorProtocol.Handler.RealmAuthHandler do
     else
       {:error, reason} ->
         Logger.warning("Realm authentication failed: #{inspect(reason)}")
+
+        Bezgelor.Events.emit(:session_login_failed, %{
+          server: :realm,
+          reason: reason,
+          email_hash: packet.email && Bezgelor.Events.Ip.hash_value(packet.email),
+          ip: state.session_data[:client_ip]
+        })
+
         {result, days} = denial_from_reason(reason)
         response = build_denial(result, days)
         {:reply_encrypted, :server_auth_denied_realm, encode_packet(response), state}

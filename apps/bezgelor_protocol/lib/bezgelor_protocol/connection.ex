@@ -118,6 +118,7 @@ defmodule BezgelorProtocol.Connection do
     Logger.metadata(conn_id: conn_id)
 
     Logger.info("[#{server_name(connection_type)}] New connection from #{client_addr}")
+    Bezgelor.Events.emit(:session_connected, %{server: connection_type, ip: client_ip, conn_id: conn_id})
 
     state = %__MODULE__{
       socket: socket,
@@ -130,7 +131,8 @@ defmodule BezgelorProtocol.Connection do
         active_quests: %{},
         completed_quest_ids: MapSet.new(),
         quest_dirty: false,
-        client_addr: client_addr
+        client_addr: client_addr,
+        client_ip: client_ip
       }
     }
 
@@ -160,7 +162,7 @@ defmodule BezgelorProtocol.Connection do
 
       {:error, reason} ->
         Logger.warning("Packet processing error: #{inspect(reason)}")
-        {:stop, :normal, state}
+        {:stop, :normal, disconnect_reason(state, :packet_error)}
     end
   end
 
@@ -169,7 +171,7 @@ defmodule BezgelorProtocol.Connection do
       "[#{server_name(state.connection_type)}] Connection closed by client (#{state.session_data[:client_addr]})"
     )
 
-    {:stop, :normal, %{state | state: :disconnected}}
+    {:stop, :normal, disconnect_reason(%{state | state: :disconnected}, :closed)}
   end
 
   def handle_info({:tcp_error, socket, reason}, %{socket: socket} = state) do
@@ -177,7 +179,7 @@ defmodule BezgelorProtocol.Connection do
       "[#{server_name(state.connection_type)}] TCP error: #{inspect(reason)} (#{state.session_data[:client_addr]})"
     )
 
-    {:stop, :normal, %{state | state: :disconnected}}
+    {:stop, :normal, disconnect_reason(%{state | state: :disconnected}, :tcp_error)}
   end
 
   # Handle packets sent as structs (from handlers)
@@ -197,7 +199,7 @@ defmodule BezgelorProtocol.Connection do
       "[#{server_name(state.connection_type)}] Disconnecting client: #{inspect(reason)}"
     )
 
-    {:stop, :normal, state}
+    {:stop, :normal, disconnect_reason(state, :kick)}
   end
 
   # The zone removed a creature from this player's view (a corpse despawned)
@@ -668,6 +670,7 @@ defmodule BezgelorProtocol.Connection do
           "[#{server_name(state.connection_type)}] No handler for #{Opcode.name(opcode_atom)}"
         )
 
+        BezgelorProtocol.PacketEvents.unhandled(state, opcode_atom)
         {:ok, state}
 
       handler ->
@@ -798,7 +801,15 @@ defmodule BezgelorProtocol.Connection do
       Process.cancel_timer(state.quest_persist_timer)
     end
 
-    _state = leave_world(state)
+    reason = get_in(state.session_data, [:disconnect_reason]) || :disconnect
+    _state = leave_world(state, reason)
+
+    if state.connection_type == :world do
+      Bezgelor.Events.emit(:session_disconnected, %{
+        account_id: get_in(state.session_data, [:account_id]),
+        reason: reason
+      })
+    end
 
     # Unregister session from WorldManager. Only world connections register one; the
     # realm connection also knows the account id, and must not reach for the world app
@@ -825,9 +836,13 @@ defmodule BezgelorProtocol.Connection do
   re-register creature views. Calling it when not in the world does nothing.
   Must run in the connection process.
   """
-  @spec leave_world(map()) :: map()
-  def leave_world(%{connection_type: :world} = state) do
+  @spec leave_world(map(), atom()) :: map()
+  def leave_world(state, reason \\ :logout)
+
+  def leave_world(%{connection_type: :world} = state, reason) do
     if get_in(state.session_data, [:entity_guid]) != nil do
+      session_logout(state.session_data, reason)
+
       # Leave the zone first: the zone instance owns the player's world state, so
       # its final entity is what gets persisted.
       # Mid-flight on a taxi: land at the destination first, so that's saved.
@@ -870,7 +885,35 @@ defmodule BezgelorProtocol.Connection do
     )
   end
 
-  def leave_world(state), do: state
+  def leave_world(state, _reason), do: state
+
+  # Why the connection ends, for the event stream's session.logout / session.disconnected.
+  defp disconnect_reason(state, reason) do
+    if is_map(state.session_data),
+      do: %{state | session_data: Map.put_new(state.session_data, :disconnect_reason, reason)},
+      else: state
+  end
+
+  # session.logout on the event stream: the character left the world.
+  defp session_logout(session, reason) do
+    character = session[:character]
+
+    played_s =
+      case session[:world_entered_at] do
+        t when is_integer(t) -> System.monotonic_time(:second) - t
+        _ -> nil
+      end
+
+    Bezgelor.Events.emit(:session_logout, %{
+      account_id: session[:account_id],
+      character_id: character && character.id,
+      world_id: session[:world_id],
+      world_zone_id: session[:zone_id],
+      instance_id: session[:instance_id],
+      reason: reason,
+      played_s: played_s
+    })
+  end
 
   # Remove the player from its zone instance and adopt the zone's final entity
   # (authoritative position/rotation) for logout persistence.

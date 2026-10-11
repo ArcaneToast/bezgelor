@@ -425,7 +425,7 @@ defmodule BezgelorWorld.Vendor do
   skipped with a warning. Raises (rolling back an enclosing transaction) when
   a currency would go negative.
   """
-  def apply_currency(character_id, deltas) do
+  def apply_currency(character_id, deltas, reason \\ :vendor) do
     Enum.flat_map(deltas, fn {type, delta} ->
       case Db.currency_field(type) do
         nil ->
@@ -434,6 +434,8 @@ defmodule BezgelorWorld.Vendor do
 
         field ->
           {:ok, currency} = Db.modify_currency(character_id, field, delta)
+          # currency.changed with its source or sink (the event stream).
+          BezgelorWorld.EconomyEvents.currency(character_id, type, delta, Map.fetch!(currency, field), reason)
           [ServerCombatReward.currency(type, Map.fetch!(currency, field))]
       end
     end)

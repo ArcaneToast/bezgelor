@@ -64,6 +64,18 @@ defmodule Bezgelor.Events.Ip do
     end
   end
 
+  @doc """
+  The salted hash of any string (same salt and form as IPs), for an
+  identifier that must be matchable but not readable: the email of a login
+  for an unknown account.
+  """
+  @spec hash_value(String.t()) :: String.t()
+  def hash_value(value) when is_binary(value) do
+    :crypto.mac(:hmac, :sha256, salt(), String.downcase(value))
+    |> binary_part(0, 16)
+    |> Base.encode16(case: :lower)
+  end
+
   defp salt do
     case :persistent_term.get(@key, nil) do
       nil ->

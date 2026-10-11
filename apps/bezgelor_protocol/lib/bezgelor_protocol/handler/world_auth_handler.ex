@@ -66,6 +66,14 @@ defmodule BezgelorProtocol.Handler.WorldAuthHandler do
     else
       {:error, reason} ->
         Logger.warning("World authentication failed: #{inspect(reason)}")
+
+        Bezgelor.Events.emit(:session_login_failed, %{
+          server: :world,
+          reason: reason,
+          email_hash: is_binary(packet.email) && Bezgelor.Events.Ip.hash_value(packet.email),
+          ip: state.session_data[:client_ip]
+        })
+
         {:error, reason}
     end
   end

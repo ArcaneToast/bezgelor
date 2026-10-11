@@ -2966,7 +2966,7 @@ defmodule BezgelorWorld.Zone.Instance do
   # teleport (BezgelorProtocol.Teleport), which takes the player out of this zone.
   defp perform_spell_action(state, _guid, _info, {:teleport, target, location}) do
     case Map.get(state.player_info, target) do
-      %{connection: connection} -> send(connection, {:teleport_to, location})
+      %{connection: connection} -> send(connection, {:teleport_to, Map.put(location, :source, :spell)})
       nil -> :ok
     end
   end

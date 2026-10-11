@@ -30,7 +30,7 @@ defmodule BezgelorWorld.Mail do
   alias BezgelorDb.Inventory, as: DbInventory
   alias BezgelorDb.Mail, as: Db
   alias BezgelorDb.Schema.Mail, as: MailRow
-  alias BezgelorWorld.{Inventory, Vendor}
+  alias BezgelorWorld.{EconomyEvents, Inventory, Vendor}
   alias BezgelorWorld.Mail.{Rules, Service}
 
   alias BezgelorProtocol.Packets.World.{
@@ -99,10 +99,17 @@ defmodule BezgelorWorld.Mail do
 
       {:ok, plan} ->
         case store_player_mail(ctx, req, plan, model, recipient) do
-          {:ok, mail, balance, inventory_packets} ->
-            telemetry(:sent, %{credits: req.credits, items: length(req.item_guids)}, %{
-              kind: :player
+          {:ok, mail, balance, inventory_packets, item_deltas} ->
+            mail_events(:sent, ctx, mail, recipient.id, %{
+              kind: :player,
+              credits: req.credits,
+              items: length(req.item_guids),
+              cod: req.cash_on_delivery
             })
+
+            EconomyEvents.currency(cid, @credits, -plan.postage, nil, :mail_postage, %{mail_id: mail.id})
+            EconomyEvents.currency(cid, @credits, -req.credits, balance, :mail_send, %{mail_id: mail.id})
+            EconomyEvents.items(cid, item_deltas, :mail_send, %{mail_id: mail.id})
 
             Logger.info(
               "[Mail] #{ctx.character_name} (#{cid}) sent mail #{mail.id} to #{recipient.name} " <>
@@ -146,7 +153,7 @@ defmodule BezgelorWorld.Mail do
         end)
 
       inventory_packets =
-        case Inventory.commit(model) do
+        case Inventory.commit(model, emit: false) do
           {:ok, packets} -> packets
           {:error, reason} -> Repo.rollback(reason)
         end
@@ -172,10 +179,10 @@ defmodule BezgelorWorld.Mail do
       attachments = taken |> Enum.reverse() |> Enum.map(&attachment_attrs/1)
       mail = insert!(attrs, attachments)
       log!("sent", mail, recipient.name, %{}, now)
-      {mail, balance, inventory_packets}
+      {mail, balance, inventory_packets, Inventory.item_deltas(model)}
     end)
     |> case do
-      {:ok, {mail, balance, packets}} -> {:ok, mail, balance, packets}
+      {:ok, {mail, balance, packets, deltas}} -> {:ok, mail, balance, packets, deltas}
       {:error, reason} -> {:error, reason}
     end
   end
@@ -265,7 +272,7 @@ defmodule BezgelorWorld.Mail do
         end
 
         packets =
-          case Inventory.commit(model) do
+          case Inventory.commit(model, emit: false) do
             {:ok, packets} -> packets
             {:error, reason} -> Repo.rollback(reason)
           end
@@ -275,12 +282,15 @@ defmodule BezgelorWorld.Mail do
           credits: 0
         )
 
-        packets
+        {packets, mail, attachment}
       end)
 
     case result do
-      {:ok, packets} ->
-        telemetry(:taken, %{items: 1}, %{what: :attachment})
+      {:ok, {packets, mail, attachment}} ->
+        mail_events(:taken, ctx, mail, nil, %{items: 1, credits: 0})
+        # Loot that came by mail because the bags were full still counts as loot.
+        reason = if loot_mail?(mail), do: :loot, else: :mail
+        EconomyEvents.items(ctx.character_id, [{attachment.item_id, attachment.quantity}], reason, %{mail_id: mail.id})
 
         Logger.info(
           "[Mail] #{ctx.character_name} (#{ctx.character_id}) took attachment #{index} of mail #{mail_id}"
@@ -325,12 +335,13 @@ defmodule BezgelorWorld.Mail do
 
         {:ok, balance} = Db.adjust_credits(ctx.character_id, amount)
         log!("credits_taken", mail, nil, %{}, DateTime.utc_now(), credits: amount)
-        {amount, balance}
+        {amount, balance, mail}
       end)
 
     case result do
-      {:ok, {amount, balance}} ->
-        telemetry(:taken, %{credits: amount}, %{what: :credits})
+      {:ok, {amount, balance, mail}} ->
+        mail_events(:taken, ctx, mail, nil, %{items: 0, credits: amount})
+        EconomyEvents.currency(ctx.character_id, @credits, amount, balance, :mail, %{mail_id: mail.id})
 
         Logger.info(
           "[Mail] #{ctx.character_name} (#{ctx.character_id}) took #{amount} credits from mail #{mail_id}"
@@ -453,6 +464,7 @@ defmodule BezgelorWorld.Mail do
     case result do
       {:ok, {payment, balance, amount}} ->
         telemetry(:cod_paid, %{credits: amount}, %{})
+        EconomyEvents.currency(ctx.character_id, @credits, -amount, balance, :cod, %{mail_id: mail_id})
 
         Logger.info(
           "[Mail] #{ctx.character_name} (#{ctx.character_id}) paid COD #{amount} on mail #{mail_id}"
@@ -611,7 +623,13 @@ defmodule BezgelorWorld.Mail do
       end)
       |> case do
         {:ok, mail} ->
-          telemetry(:sent, %{credits: credits, items: length(attachments)}, %{kind: :system})
+          mail_events(:sent, %{character_id: nil}, mail, recipient.id, %{
+            kind: if(Keyword.get(opts, :admin_account_id), do: :admin, else: :system),
+            credits: credits,
+            items: length(attachments),
+            source: to_string(Keyword.get(opts, :source, "system")),
+            account_id: Keyword.get(opts, :admin_account_id)
+          })
 
           Logger.info(
             "[Mail] system mail #{mail.id} to #{recipient.name} (#{recipient.id}) from " <>
@@ -832,4 +850,34 @@ defmodule BezgelorWorld.Mail do
 
   defp telemetry(event, measurements, metadata),
     do: :telemetry.execute([:bezgelor, :mail, event], measurements, metadata)
+
+  # mail.sent / mail.taken on the event stream (which fires the same telemetry events):
+  # metadata only, never the subject or text. The recipient is a participant.
+  defp mail_events(:sent, ctx, mail, recipient_id, attrs) do
+    Bezgelor.Events.emit(
+      :mail_sent,
+      Map.merge(attrs, %{
+        character_id: ctx.character_id,
+        mail_id: mail.id,
+        participant_character_ids: List.wrap(recipient_id),
+        recipient_character_id: recipient_id
+      })
+    )
+  end
+
+  defp mail_events(:taken, ctx, mail, _recipient, attrs) do
+    sender = if mail.sender_type == Rules.sender_player(), do: mail.sender_id
+
+    Bezgelor.Events.emit(
+      :mail_taken,
+      Map.merge(attrs, %{
+        character_id: ctx.character_id,
+        mail_id: mail.id,
+        participant_character_ids: List.wrap(sender),
+        sender_character_id: sender
+      })
+    )
+  end
+
+  defp loot_mail?(mail), do: mail.sender_type != Rules.sender_player() and mail.sender_name == "Loot"
 end

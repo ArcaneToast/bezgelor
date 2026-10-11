@@ -640,7 +640,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
   end
 
   defp start_teleport(state, location) do
-    case Teleport.teleport_to(state, location) do
+    case Teleport.teleport_to(state, Map.put(location, :source, :gm)) do
       {:ok, packets, state} ->
         {packets, state}
 

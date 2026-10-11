@@ -58,7 +58,7 @@ defmodule BezgelorWorld.Handler.InventoryHandler do
 
         case result do
           {:ok, model, deltas, after_packets} ->
-            case commit(character_id, model, deltas) do
+            case commit(character_id, model, deltas, economy_reasons(label)) do
               {:ok, packets} ->
                 if Inventory.equipment_changed?(model), do: refresh_equipment(session)
                 quest_items_changed(session)
@@ -89,12 +89,20 @@ defmodule BezgelorWorld.Handler.InventoryHandler do
     end
   end
 
-  defp commit(_character_id, model, []), do: Inventory.commit(model)
+  # The event stream's source/sink of the item and currency changes of each message.
+  defp economy_reasons("ClientVendorPurchase"), do: {:vendor, :vendor_buy}
+  defp economy_reasons("ClientSellItemToVendor"), do: {:vendor, :vendor_sell}
+  defp economy_reasons("ClientBuybackItemFromVendor"), do: {:vendor_buyback, :vendor_buyback}
+  defp economy_reasons("ClientItemDelete"), do: {:destroy, :destroy}
+  defp economy_reasons("ClientRepairItems"), do: {:repair, :repair}
+  defp economy_reasons(_label), do: {nil, :unknown}
 
   # A delta `{:guild, ctx, guild_id, price}` is a repair paid from a guild's
   # credits (BezgelorWorld.Guild.Bank): paid in the same transaction as the
   # repair, which fails with it.
-  defp commit(character_id, model, deltas) do
+  defp commit(_character_id, model, [], {item_reason, _}), do: Inventory.commit(model, item_opts(item_reason))
+
+  defp commit(character_id, model, deltas, {item_reason, currency_reason}) do
     {guild_payments, deltas} = Enum.split_with(deltas, &match?({:guild, _, _, _}, &1))
 
     BezgelorDb.Repo.transaction(fn ->
@@ -105,9 +113,9 @@ defmodule BezgelorWorld.Handler.InventoryHandler do
         end
       end
 
-      rewards = BezgelorWorld.Vendor.apply_currency(character_id, deltas)
+      rewards = BezgelorWorld.Vendor.apply_currency(character_id, deltas, currency_reason)
 
-      case Inventory.commit(model) do
+      case Inventory.commit(model, item_opts(item_reason)) do
         {:ok, packets} -> rewards ++ packets
         {:error, reason} -> BezgelorDb.Repo.rollback(reason)
       end
@@ -115,6 +123,9 @@ defmodule BezgelorWorld.Handler.InventoryHandler do
   rescue
     error -> {:error, Exception.message(error)}
   end
+
+  defp item_opts(nil), do: []
+  defp item_opts(reason), do: [reason: reason]
 
   @doc "Reply with packet structs, world-encrypted, in order."
   def reply([], state), do: {:ok, state}

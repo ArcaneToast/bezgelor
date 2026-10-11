@@ -133,7 +133,7 @@ defmodule BezgelorWorld.Zone.ServiceHooks do
             character_id: character_id
           })
 
-          send(connection, {:teleport_to, location})
+          send(connection, {:teleport_to, Map.put(location, :source, :recall)})
 
         {:error, reason} ->
           Logger.warning("[Recall] character #{character_id}: recall refused (#{reason})")

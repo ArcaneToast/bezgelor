@@ -45,7 +45,7 @@ defmodule BezgelorWorld.Ability.Wallet do
           {:ok, []}
 
         :db ->
-          {:ok, BezgelorWorld.Vendor.apply_currency(character_id, [{@credits, -amount}])}
+          {:ok, BezgelorWorld.Vendor.apply_currency(character_id, [{@credits, -amount}], :ability)}
       end
     end
   end
