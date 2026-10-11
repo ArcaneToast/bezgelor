@@ -125,3 +125,79 @@ defmodule BezgelorProtocol.ClientOracle.InventoryPacketsTest do
     end
   end
 end
+
+defmodule BezgelorProtocol.ClientOracle.VendorPacketsTest do
+  @moduledoc "Vendor, buyback and currency packets, checked against the client's parser."
+  use ExUnit.Case, async: true
+
+  @moduletag :client_oracle
+
+  alias BezgelorProtocol.ClientOracle
+
+  alias BezgelorProtocol.Packets.World.{
+    ServerBuybackItemRemoved,
+    ServerBuybackItems,
+    ServerBuybackItemUpdated,
+    ServerCombatReward,
+    ServerVendorItemsUpdated
+  }
+
+  defp check(opcode, module, packet) do
+    payload = ClientOracle.encode(module, packet)
+    assert :ok = ClientOracle.accepts?(opcode, payload)
+
+    assert {:error, _} =
+             ClientOracle.accepts?(opcode, binary_part(payload, 0, byte_size(payload) - 4))
+  end
+
+  @buyback %{unique_id: 3, item_id: 13179, quantity: 1, currencies: [{1, 78}]}
+
+  test "ServerVendorItemsUpdated (0x090B): Supply Officer Mazzu's stock" do
+    items =
+      for {item_id, i} <- Enum.with_index([13179, 13176, 13148, 83720, 27873], 1),
+          do: %{index: i, category_index: div(i + 1, 2), item_id: item_id}
+
+    items =
+      items ++
+        [
+          %{
+            index: 6,
+            category_index: 4,
+            item_id: 83725,
+            extra_cost1: %{type: 2, quantity: 50, item_or_currency_id: 2},
+            extra_cost2: %{type: 1, quantity: 3, item_or_currency_id: 987}
+          }
+        ]
+
+    check(:server_vendor_items_updated, ServerVendorItemsUpdated, %ServerVendorItemsUpdated{
+      guid: 0x2000_0042,
+      categories: [
+        %{index: 1, localised_text_id: 712_282},
+        %{index: 2, localised_text_id: 712_302}
+      ],
+      items: items
+    })
+  end
+
+  test "ServerCombatReward (0x0919): credits total" do
+    check(:server_combat_reward, ServerCombatReward, ServerCombatReward.currency(1, 123_456_789))
+  end
+
+  test "ServerBuybackItemUpdated (0x00BA)" do
+    check(:server_buyback_item_updated, ServerBuybackItemUpdated, %ServerBuybackItemUpdated{
+      item: @buyback
+    })
+  end
+
+  test "ServerBuybackItems (0x00BC)" do
+    check(:server_buyback_items, ServerBuybackItems, %ServerBuybackItems{
+      items: [@buyback, %{@buyback | unique_id: 4, currencies: [{1, 5}, {2, 9}]}]
+    })
+  end
+
+  test "ServerBuybackItemRemoved (0x00BD)" do
+    check(:server_buyback_item_removed, ServerBuybackItemRemoved, %ServerBuybackItemRemoved{
+      unique_id: 3
+    })
+  end
+end

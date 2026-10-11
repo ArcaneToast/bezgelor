@@ -168,6 +168,42 @@ defmodule BezgelorWorld.Handler.ItemHandlersTest do
              Inventory.get_item(ctx.character.id, ctx.items.stack.id)
   end
 
+  test "vendor purchase, sell and buyback move credits", ctx do
+    %{state: state, character: character} = ctx
+    {:ok, _} = Inventory.modify_currency(character.id, :gold, 2000)
+    {:ok, _} = BezgelorWorld.Vendor.open(24491, 77)
+
+    # Mazzu's item 1 (13179) costs 525 credits
+    payload =
+      PacketWriter.new()
+      |> PacketWriter.write_uint32(1)
+      |> PacketWriter.write_uint32(1)
+      |> bytes()
+
+    assert [:server_combat_reward, :server_item_add] =
+             opcodes(BezgelorWorld.Handler.VendorPurchaseHandler.handle(payload, state))
+
+    assert Inventory.get_currency(character.id, :gold) == 1475
+    # first free slot after the stack (0) and the other chest (3)
+    assert %{item_id: 13179} = bought = Inventory.get_item_at(character.id, :bag, 0, 1)
+
+    payload = PacketWriter.new() |> location(1, 1) |> PacketWriter.write_uint32(1) |> bytes()
+
+    assert [:server_combat_reward, :server_item_delete, :server_buyback_item_updated] =
+             opcodes(BezgelorWorld.Handler.VendorSellHandler.handle(payload, state))
+
+    assert Inventory.get_currency(character.id, :gold) == 1553
+    assert Inventory.get_item(character.id, bought.id) == nil
+
+    payload = PacketWriter.new() |> PacketWriter.write_uint32(1) |> bytes()
+
+    assert [:server_combat_reward, :server_item_add, :server_buyback_item_removed] =
+             opcodes(BezgelorWorld.Handler.VendorBuybackHandler.handle(payload, state))
+
+    assert Inventory.get_currency(character.id, :gold) == 1475
+    assert %{item_id: 13179} = Inventory.get_item_at(character.id, :bag, 0, 1)
+  end
+
   test "split then delete", ctx do
     %{items: items, state: state, character: character} = ctx
 

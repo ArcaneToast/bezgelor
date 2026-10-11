@@ -48,7 +48,10 @@ defmodule BezgelorWorld.HandlerRegistration do
     SocialHandler,
     StorefrontHandler,
     TitleHandler,
-    TradeskillHandler
+    TradeskillHandler,
+    VendorBuybackHandler,
+    VendorPurchaseHandler,
+    VendorSellHandler
   }
 
   require Logger
@@ -83,6 +86,10 @@ defmodule BezgelorWorld.HandlerRegistration do
     {:client_item_move, ItemMoveHandler},
     {:client_item_split, ItemSplitHandler},
     {:client_item_delete, ItemDeleteHandler},
+    # Vendors (NexusForever Handler/Vendor)
+    {:client_vendor_purchase, VendorPurchaseHandler},
+    {:client_sell_item_to_vendor, VendorSellHandler},
+    {:client_buyback_item_from_vendor, VendorBuybackHandler},
     # NPC interaction
     {:client_npc_interact, NpcHandler},
     # Quests

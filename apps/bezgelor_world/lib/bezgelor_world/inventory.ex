@@ -488,6 +488,129 @@ defmodule BezgelorWorld.Inventory do
     end
   end
 
+  # -- NexusForever Inventory.ItemCreate / AddItem / ItemDelete(itemId, count) ----
+
+  @doc """
+  NexusForever `ItemCreate(Inventory, itemId, count, reason)`: top up existing
+  stacks (ServerItemStackCountUpdate), then create new stacks in the first free
+  slots (ServerItemAdd). Unlike NexusForever, which creates what fits and then
+  sends ItemInventoryFull, nothing changes unless everything fits:
+  `{:error, :item_inventory_full}`.
+  """
+  @spec create(t(), non_neg_integer(), pos_integer(), atom()) :: {:ok, t()} | {:error, atom()}
+  def create(model, item_id, count, reason \\ :no_reason) do
+    info = item_info(item_id)
+    max = if info.stackable?, do: info.max_stack, else: 1
+
+    partial =
+      if info.stackable? do
+        model.bags[@inventory].items
+        |> Enum.sort_by(fn {index, _} -> index end)
+        |> Enum.map(fn {_, item} -> item end)
+        |> Enum.filter(&(&1.item_id == item_id and &1.quantity < max))
+      else
+        []
+      end
+
+    room = Enum.reduce(partial, 0, &(&2 + max - &1.quantity))
+    new_stacks = div(max(count - room, 0) + max - 1, max)
+
+    if new_stacks > slots_remaining(model, @inventory) do
+      {:error, :item_inventory_full}
+    else
+      {model, count} =
+        Enum.reduce(partial, {model, count}, fn item, {model, count} ->
+          if count == 0 do
+            {model, 0}
+          else
+            new_count = min(item.quantity + count, max)
+
+            {stack_count_update(model, item, new_count, reason),
+             count - (new_count - item.quantity)}
+          end
+        end)
+
+      {:ok, add_stacks(model, item_id, info, count, max, reason)}
+    end
+  end
+
+  defp add_stacks(model, _item_id, _info, 0, _max, _reason), do: model
+
+  defp add_stacks(model, item_id, info, count, max, reason) do
+    quantity = min(count, max)
+    model = add_new(model, item_id, info, quantity, first_available(model, @inventory), reason)
+    add_stacks(model, item_id, info, count - quantity, max, reason)
+  end
+
+  @doc """
+  NexusForever `AddItem(item, Inventory, reason)`: a whole item (e.g. bought
+  back) in the first free Inventory slot, without merging stacks.
+  `{:error, :item_inventory_full}` when there is no free slot.
+  """
+  @spec add(t(), non_neg_integer(), pos_integer(), atom(), map()) :: {:ok, t()} | {:error, atom()}
+  def add(model, item_id, quantity, reason \\ :no_reason, attrs \\ %{}) do
+    case first_available(model, @inventory) do
+      nil -> {:error, :item_inventory_full}
+      index -> {:ok, add_new(model, item_id, item_info(item_id), quantity, index, reason, attrs)}
+    end
+  end
+
+  defp add_new(model, item_id, info, quantity, index, reason, attrs \\ %{}) do
+    ref = model.next_ref
+
+    item = %{
+      id: {:new, ref},
+      item_id: item_id,
+      quantity: quantity,
+      location: @inventory,
+      index: index,
+      stored: Map.merge(%{durability: 100, bound: false}, attrs),
+      info: info
+    }
+
+    %{model | next_ref: ref + 1, new_items: model.new_items ++ [item.id]}
+    |> put(item)
+    |> push({:item_add, item.id, reason})
+  end
+
+  @doc "NexusForever `HasItemCount`: at least `count` of an item in the Inventory."
+  def has_item_count?(model, item_id, count) do
+    total =
+      for {_, item} <- model.bags[@inventory].items, item.item_id == item_id, reduce: 0 do
+        acc -> acc + item.quantity
+      end
+
+    total >= count
+  end
+
+  @doc "NexusForever `ItemDelete(itemId, count, reason)` from the Inventory."
+  @spec remove_count(t(), non_neg_integer(), non_neg_integer(), atom()) :: t()
+  def remove_count(model, item_id, count, reason \\ :loot) do
+    model.bags[@inventory].items
+    |> Enum.sort_by(fn {index, _} -> index end)
+    |> Enum.filter(fn {_, item} -> item.item_id == item_id end)
+    |> Enum.reduce_while({model, count}, fn {_, item}, {model, count} ->
+      cond do
+        count == 0 ->
+          {:halt, {model, 0}}
+
+        item.quantity > count ->
+          {:halt, {stack_count_update(model, item, item.quantity - count), 0}}
+
+        true ->
+          {:cont, {delete_item(model, item, reason), count - item.quantity}}
+      end
+    end)
+    |> elem(0)
+  end
+
+  @doc "Reduce an item's stack (e.g. part of a stack sold); ServerItemStackCountUpdate."
+  def set_stack_count(model, item, count, reason \\ :no_reason),
+    do: stack_count_update(model, item, count, reason)
+
+  @doc "Slots free in a location."
+  def free_slots(model, location), do: slots_remaining(model, location)
+
   # -- NexusForever Inventory.ItemDelete(ItemLocation) ---------------------------
 
   @doc """

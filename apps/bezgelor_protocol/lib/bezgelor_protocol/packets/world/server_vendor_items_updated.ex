@@ -1,0 +1,93 @@
+defmodule BezgelorProtocol.Packets.World.ServerVendorItemsUpdated do
+  @moduledoc """
+  ServerVendorItemsUpdated (0x090B): opens a vendor window with its stock
+  (NexusForever `VendorInfo.Build`, sent on ClientEntityInteract Vendor).
+
+  NexusForever layout:
+  ```
+  Guid u32, Categories count u32, Category[] {Index u32, LocalisedTextId u32},
+  Items count u32, Item[] {Index u32, Unknown1 4, ItemId u32, Unknown3 u32,
+    Unknown4 u32, Unknown5 17, Unknown6 u32, CategoryIndex u32, Unknown8 u32,
+    Unknown9 u64, UnknownA u32,
+    ExtraCost1/2 {ExtraCostType 3, Quantity u32, ItemOrCurrencyId u32}},
+  SellPriceMultiplier f32, BuyPriceMultiplier f32, Unknown2 bool,
+  Unknown3 bool, Unknown4 bool
+  ```
+
+  Items are `%{index, item_id, category_index}` with optional `:extra_cost1`
+  and `:extra_cost2` (`%{type, quantity, item_or_currency_id}`); the unknown
+  fields are 0 as in NexusForever. NexusForever sends Unknown2 = Unknown3 =
+  true, Unknown4 = false.
+  """
+  @behaviour BezgelorProtocol.Packet.Writable
+
+  alias BezgelorProtocol.PacketWriter
+
+  defstruct guid: 0,
+            categories: [],
+            items: [],
+            sell_price_multiplier: 1.0,
+            buy_price_multiplier: 1.0,
+            unknown2: true,
+            unknown3: true,
+            unknown4: false
+
+  @impl true
+  def opcode, do: :server_vendor_items_updated
+
+  @impl true
+  def write(%__MODULE__{} = p, writer) do
+    writer =
+      writer
+      |> PacketWriter.write_uint32(p.guid)
+      |> PacketWriter.write_uint32(length(p.categories))
+
+    writer =
+      Enum.reduce(p.categories, writer, fn c, w ->
+        w |> PacketWriter.write_uint32(c.index) |> PacketWriter.write_uint32(c.localised_text_id)
+      end)
+
+    writer = PacketWriter.write_uint32(writer, length(p.items))
+    writer = Enum.reduce(p.items, writer, &write_item(&2, &1))
+
+    writer =
+      writer
+      |> PacketWriter.write_float32(p.sell_price_multiplier / 1)
+      |> PacketWriter.write_float32(p.buy_price_multiplier / 1)
+      |> PacketWriter.write_bits(bit(p.unknown2), 1)
+      |> PacketWriter.write_bits(bit(p.unknown3), 1)
+      |> PacketWriter.write_bits(bit(p.unknown4), 1)
+
+    {:ok, writer}
+  end
+
+  defp write_item(w, item) do
+    w
+    |> PacketWriter.write_uint32(item.index)
+    |> PacketWriter.write_bits(0, 4)
+    |> PacketWriter.write_uint32(item.item_id)
+    |> PacketWriter.write_uint32(0)
+    |> PacketWriter.write_uint32(0)
+    |> PacketWriter.write_bits(0, 17)
+    |> PacketWriter.write_uint32(0)
+    |> PacketWriter.write_uint32(item.category_index)
+    |> PacketWriter.write_uint32(0)
+    |> PacketWriter.write_uint64(0)
+    |> PacketWriter.write_uint32(0)
+    |> write_extra_cost(Map.get(item, :extra_cost1))
+    |> write_extra_cost(Map.get(item, :extra_cost2))
+  end
+
+  defp write_extra_cost(w, nil),
+    do: write_extra_cost(w, %{type: 0, quantity: 0, item_or_currency_id: 0})
+
+  defp write_extra_cost(w, cost) do
+    w
+    |> PacketWriter.write_bits(cost.type, 3)
+    |> PacketWriter.write_uint32(cost.quantity)
+    |> PacketWriter.write_uint32(cost.item_or_currency_id)
+  end
+
+  defp bit(true), do: 1
+  defp bit(_), do: 0
+end

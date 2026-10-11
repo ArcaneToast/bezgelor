@@ -3,7 +3,15 @@ defmodule BezgelorProtocol.Packets.World.ItemClientPacketsTest do
   use ExUnit.Case, async: true
 
   alias BezgelorProtocol.{PacketReader, PacketWriter}
-  alias BezgelorProtocol.Packets.World.{ClientItemDelete, ClientItemMove, ClientItemSplit}
+
+  alias BezgelorProtocol.Packets.World.{
+    ClientBuybackItemFromVendor,
+    ClientItemDelete,
+    ClientItemMove,
+    ClientItemSplit,
+    ClientVendorPurchase,
+    ClientVendorSell
+  }
 
   # NF ItemLocation.Write: Location 9 bits, BagIndex u32 (no alignment)
   defp location(w, location, bag_index),
@@ -48,7 +56,34 @@ defmodule BezgelorProtocol.Packets.World.ItemClientPacketsTest do
              ClientItemDelete.read(PacketReader.new(payload))
   end
 
+  test "ClientVendorPurchase: VendorIndex, VendorItemQty" do
+    payload =
+      PacketWriter.new()
+      |> PacketWriter.write_uint32(7)
+      |> PacketWriter.write_uint32(3)
+      |> bytes()
+
+    assert {:ok, %ClientVendorPurchase{vendor_index: 7, vendor_item_qty: 3}, _} =
+             ClientVendorPurchase.read(PacketReader.new(payload))
+  end
+
+  test "ClientSellItemToVendor: ItemLocation, Quantity" do
+    payload = PacketWriter.new() |> location(1, 18) |> PacketWriter.write_uint32(20) |> bytes()
+
+    assert {:ok, %ClientVendorSell{item_location: %{location: 1, bag_index: 18}, quantity: 20}, _} =
+             ClientVendorSell.read(PacketReader.new(payload))
+  end
+
+  test "ClientBuybackItemFromVendor: UniqueId" do
+    payload = PacketWriter.new() |> PacketWriter.write_uint32(42) |> bytes()
+
+    assert {:ok, %ClientBuybackItemFromVendor{unique_id: 42}, _} =
+             ClientBuybackItemFromVendor.read(PacketReader.new(payload))
+  end
+
   test "truncated payloads are rejected" do
+    assert {:error, _} = ClientVendorPurchase.read(PacketReader.new(<<1, 2, 3, 4, 5>>))
+    assert {:error, _} = ClientVendorSell.read(PacketReader.new(<<1, 2, 3, 4, 5, 6>>))
     assert {:error, _} = ClientItemMove.read(PacketReader.new(<<1, 2, 3, 4, 5, 6>>))
     assert {:error, _} = ClientItemSplit.read(PacketReader.new(<<1, 2, 3, 4, 5, 6, 7, 8>>))
   end

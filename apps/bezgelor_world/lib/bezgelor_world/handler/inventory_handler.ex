@@ -19,11 +19,15 @@ defmodule BezgelorWorld.Handler.InventoryHandler do
   require Logger
 
   @doc """
-  Run `operation` (model -> `{:ok, model}` | `{:error, %ServerItemError{}}` |
-  `{:ignore, reason}`) for the session's character.
+  Run `operation` for the session's character. It gets the inventory model
+  (and, when it takes two arguments, the character's money by CurrencyType id)
+  and returns `{:ok, model}`, `{:ok, model, currency_deltas, after_packets}`,
+  `{:error, %ServerItemError{}}` or `{:ignore, reason}`. Currency and
+  inventory changes are saved in one transaction; the reply is the currency
+  updates (ServerCombatReward), the inventory packets, then `after_packets`.
   """
-  @spec run(map(), String.t(), (Inventory.t() -> term())) :: {:ok, map()} | tuple()
-  def run(state, label, operation) do
+  @spec run(map(), String.t(), function(), [struct()]) :: {:ok, map()} | tuple()
+  def run(state, label, operation, before \\ []) do
     session = state.session_data
 
     case session[:character_id] do
@@ -31,34 +35,64 @@ defmodule BezgelorWorld.Handler.InventoryHandler do
         {:ok, state}
 
       character_id ->
+        # Vendor operations update the connection's vendor session; put it
+        # back if the change can't be saved.
+        vendor_session = BezgelorWorld.Vendor.session()
+
         result =
           try do
-            operation.(Inventory.load(character_id))
+            model = Inventory.load(character_id)
+
+            if is_function(operation, 2),
+              do: operation.(model, BezgelorDb.Inventory.money(character_id)),
+              else: operation.(model)
           rescue
             # NexusForever logs the exception and leaves the inventory as is.
             error -> {:ignore, Exception.message(error)}
           end
 
+        result =
+          case result do
+            {:ok, model} -> {:ok, model, [], []}
+            other -> other
+          end
+
         case result do
-          {:ok, model} ->
-            case Inventory.commit(model) do
+          {:ok, model, deltas, after_packets} ->
+            case commit(character_id, model, deltas) do
               {:ok, packets} ->
                 if Inventory.equipment_changed?(model), do: refresh_equipment(session)
-                reply(packets, state)
+                reply(before ++ packets ++ after_packets, state)
 
               {:error, reason} ->
                 Logger.warning("[Inventory] #{label} failed to save: #{inspect(reason)}")
-                {:ok, state}
+                BezgelorWorld.Vendor.restore_session(vendor_session)
+                reply(before, state)
             end
 
           {:error, %ServerItemError{} = error} ->
-            reply([error], state)
+            reply(before ++ [error], state)
 
           {:ignore, reason} ->
             Logger.warning("[Inventory] #{label} ignored: #{inspect(reason)}")
-            {:ok, state}
+            reply(before, state)
         end
     end
+  end
+
+  defp commit(_character_id, model, []), do: Inventory.commit(model)
+
+  defp commit(character_id, model, deltas) do
+    BezgelorDb.Repo.transaction(fn ->
+      rewards = BezgelorWorld.Vendor.apply_currency(character_id, deltas)
+
+      case Inventory.commit(model) do
+        {:ok, packets} -> rewards ++ packets
+        {:error, reason} -> BezgelorDb.Repo.rollback(reason)
+      end
+    end)
+  rescue
+    error -> {:error, Exception.message(error)}
   end
 
   @doc "Reply with packet structs, world-encrypted, in order."
