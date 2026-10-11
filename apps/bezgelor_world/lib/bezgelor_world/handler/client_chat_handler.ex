@@ -71,7 +71,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
   @supported [@zone_channel, @party_channel, @custom_channel, @trade_channel, @nexus_channel | @local_channels]
 
   defp handle_chat(%ClientChat{channel_type: channel} = chat, state) when channel in @supported do
-    case Presence.get(state.session_data[:character][:id] || 0) do
+    case player_record(state) do
       nil ->
         Logger.debug("Chat from a player who isn't in the world: #{inspect(chat.message)}")
         {:ok, state}
@@ -88,6 +88,14 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
     )
 
     {:ok, state}
+  end
+
+  # The player's Social.Presence record, once it is in the world.
+  defp player_record(state) do
+    case state.session_data[:character] do
+      %{id: cid} when is_integer(cid) -> Presence.get(cid)
+      _ -> nil
+    end
   end
 
   defp chat_line(chat, player, state) do
