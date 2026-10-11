@@ -406,6 +406,39 @@ defmodule BezgelorWorld.E2E.ServicesSessionTest do
     TestClient.close(client)
   end
 
+  @tag timeout: 600_000
+  test "admin actions on an online character run in its connection and reach its client", ctx do
+    p = player(@armorer)
+    chest = put_item(p.character, @chest, :equipped, 0, durability: 0)
+    client = enter(ctx.port, p)
+
+    assert BezgelorWorld.Services.online?(p.character.id)
+
+    # Into the bank: the client gets the item (ServerItemAdd).
+    assert {:ok, %{item_id: @stackable}} = BezgelorWorld.Services.bank_grant(p.character.id, @stackable, 3)
+    {client, add} = TestClient.expect(client, :server_item_add)
+    assert byte_size(add) > 0
+    assert [%{container_type: :bank}] = Db.get_items(p.character.id, :bank)
+
+    # A bind point: ServerBindPoint, so the Recall button shows.
+    assert {:ok, _} = BezgelorWorld.Services.set_bind_point(p.character.id, 21)
+    {client, bind} = TestClient.expect(client, :server_bind_point)
+    assert <<21::little-16>> = bind
+
+    # Bank bag slots: the entitlement and the BankSlots property.
+    assert {:ok, %{bag_slots: 5}} = BezgelorWorld.Services.set_bank_slots(p.character.id, 3)
+    {client, _} = TestClient.expect(client, :server_entitlement)
+    {client, _} = TestClient.expect(client, :server_premium_rewards)
+
+    # A free repair: the item's new durability and the completion.
+    assert {:ok, %{repaired: 1}} = BezgelorWorld.Services.repair_all(p.character.id)
+    {client, update} = TestClient.expect(client, :server_item_durability_update)
+    assert <<id::little-64, 1.0::little-float-32>> = update
+    assert id == chest.id
+    {client, _} = TestClient.expect(client, :server_repair_completed)
+    TestClient.close(client)
+  end
+
   defp stuck(client, action, cast_id) do
     payload =
       PacketWriter.new()

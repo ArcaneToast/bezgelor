@@ -17,6 +17,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
     interrupt armor, absorb, pets, and the effect telemetry since start; GM
     action "Clear auras" (`characters.modify_spells`, audit log
     `character.clear_auras`)
+  - Bank, durability and bind point (`CharacterServicesComponent`)
   """
   use BezgelorPortalWeb, :live_view
 
@@ -197,7 +198,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
       <!-- Tabs -->
       <div role="tablist" class="tabs tabs-boxed bg-base-100 p-1 w-fit">
         <button
-          :for={tab <- [:overview, :inventory, :currencies, :duels, :achievements, :titles, :reputation, :spells]}
+          :for={tab <- [:overview, :inventory, :currencies, :duels, :achievements, :titles, :reputation, :spells, :bank, :durability, :bind_point]}
           type="button"
           role="tab"
           class={"tab #{if @active_tab == tab, do: "tab-active"}"}
@@ -234,6 +235,15 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
                 spell_state={@spell_state}
                 effect_stats={@effect_stats}
                 can_modify={"characters.modify_spells" in @permissions}
+              />
+            <% section when section in [:bank, :durability, :bind_point] -> %>
+              <.live_component
+                module={BezgelorPortalWeb.Admin.CharacterServicesComponent}
+                id={"services-#{section}"}
+                character={@character}
+                admin={@current_account}
+                permissions={@permissions}
+                section={section}
               />
           <% end %>
         </div>
@@ -1071,6 +1081,8 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
   end
   # Achievements, titles and reputation load themselves (CharacterProgressComponent).
   defp load_tab_data(socket, tab) when tab in [:achievements, :titles, :reputation], do: socket
+  # Bank, durability and bind point load themselves (CharacterServicesComponent).
+  defp load_tab_data(socket, tab) when tab in [:bank, :durability, :bind_point], do: socket
 
   defp load_tab_data(socket, :currencies) do
     character_id = socket.assigns.character.id
@@ -1093,6 +1105,9 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
   defp tab_label(:achievements), do: "Achievements"
   defp tab_label(:titles), do: "Titles"
   defp tab_label(:reputation), do: "Reputation"
+  defp tab_label(:bank), do: "Bank"
+  defp tab_label(:durability), do: "Durability"
+  defp tab_label(:bind_point), do: "Bind point"
 
   defp format_datetime(nil), do: "-"
   defp format_datetime(datetime), do: Calendar.strftime(datetime, "%Y-%m-%d %H:%M")
