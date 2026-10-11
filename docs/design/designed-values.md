@@ -2223,6 +2223,118 @@ Research: `docs/research/2026-10-11-npe.md`. Data: `apps/bezgelor_data/priv/data
   client's CharacterCreation table disables every Arkship row. Status:
   designed.
 
+## Event stream (F12)
+
+Design and user decisions: `docs/plans/2026-10-11-event-stream.md`; notes,
+taxonomy and measurements: `docs/research/2026-10-11-event-stream.md`.
+
+- **Tier-1 events and per-minute rollups kept forever; debug rows 14 days; raw
+  IPs 30 days, their salted hash forever; chat text never** — the user's
+  decisions 1-5 — `config :bezgelor_events, debug_retention_days:, raw_ip_days:`,
+  `Bezgelor.Events.Retention` — user decision.
+- **One taxonomy: an event's type is `<feature>.<event>` and its `:telemetry`
+  name `[:bezgelor, feature, event]`; F9's overlapping names moved onto it**
+  (`social.login` → `session.world_entered`, `social.chat_line` →
+  `chat.message`, `spell.cast_request` → `combat.cast`, `combat.damage` →
+  `combat.damage_dealt`, `script.encounter.*` → `encounter.*`, the
+  `public_event.finished` event-level counter → `public_event.ended`) — F9's
+  convention already was feature.event, so most names carry over unchanged —
+  `Bezgelor.Events.Taxonomy` — designed.
+- **Buffer: write every 1 s or 500 events; past 50 000 queued, drop and count;
+  a failed batch is lost (counted), not retried** — the design's numbers (1 s,
+  500); 50 000 events is about 25 MB of messages, a minute of a very busy
+  server; retrying would queue without bound — `config :bezgelor_events,
+  :buffer` — designed.
+- **Rollup counters are updated in the emitting process with
+  `:ets.update_counter/4`; gauges (performance samples) through the rollup
+  process; ended minutes flushed every 10 s, upserted (counts and sums added,
+  min/max kept)** — no message per hit; a straggler or a second node adds to
+  its minute — `Bezgelor.Events.Rollups`, `:rollup_flush_ms` — designed.
+- **Combat rollup scopes: character, zone instance and global; fields: count
+  (casts) and amount (damage dealt, taken, healing)** — the dashboards and the
+  player's combat summary need the three; overkill excluded from dealt —
+  `Taxonomy` `:rollup` opts — designed.
+- **Monthly partitions created 2 months ahead (hourly check), plus a default
+  partition whose stray rows move into a month's partition when it is
+  created** — a partition always exists weeks before it is needed; a clock
+  far off never fails an insert — `Bezgelor.Events.Partitions`,
+  `:partition_months_ahead` — designed.
+- **Debug toggles expire after 24 h by default (portal and GM may choose);
+  persisted in `event_debug_targets`** — a forgotten global toggle writes about
+  1 800 position rows per player-hour — `Bezgelor.Events.Debug`,
+  `:debug_default_hours` — designed.
+- **Debug position sample at most every 2 s while moving, from the movement
+  handler (connection process); every cast and hit; every client message** —
+  the task's example rate; enough to retrace a path, a tenth of the movement
+  packet rate — `BezgelorProtocol.Handler.MovementHandler`,
+  `BezgelorProtocol.PacketEvents` — designed.
+- **IP hash: HMAC-SHA256(salt, address) truncated to 16 bytes (32 hex); salt
+  from `EVENTS_IP_SALT`, else generated once into `event_settings`** — salted
+  so a hash cannot be reversed by enumerating IPv4; stable so storms can be
+  followed across months — `Bezgelor.Events.Ip` — designed.
+- **Unknown-account logins carry a salted hash of the email, not the email** —
+  login-storm detection needs a key; the email itself is personal data —
+  `AuthHandler` — designed.
+- **Actor and location are filled from the emitting process's
+  `Logger.metadata` when not given (`character_id`, `conn_id`, F9's `zone_id`
+  as `world_id`, `instance_id`); an explicit `nil` is kept** — zone and
+  connection processes already carry them; keeps each emit a one-liner —
+  `Bezgelor.Events.emit/2` — designed.
+- **`packet.unhandled` once per opcode per connection** — a client repeating an
+  ignored message must not become a row per packet — `PacketEvents` — designed.
+- **A kill is one `combat.kill` row: the killer is the actor, every credited
+  character (threat list and group sharers) a participant; Progress fans it out
+  as `{:kill, ...}` to each** — one row per outcome, as the design asks, and
+  the player view's "kills I took part in" — `Zone.EventHooks.killed/4`,
+  `Progress.Feed` — designed.
+- **Title and reputation rewards stay direct commands to the tracker; the
+  tracker's results are the stream events (`title.granted`,
+  `reputation.changed`)** — a reward is an instruction, not an observation;
+  emitting both would double every grant — `Progress.Feed`, `PlayerQuests`,
+  `PlayerPaths` — designed.
+- **Loot sent by mail (bags full) counts as `item.acquired` with `source: loot`
+  when the mail is taken, not when it is sent** — that is when the player has
+  it; achievements count it then — `Mail.take_attachment/2` — NF deviation
+  (NF has no overflow mail).
+- **Currency events are emitted by the callers that know the reason; item
+  events by `Inventory.commit/2` from the difference of loaded and saved
+  counts (moves emit nothing); inside a transaction the caller emits after it
+  commits** — no database function knows why — `BezgelorWorld.EconomyEvents`
+  — designed.
+- **Gross abuse detectors (`{threshold, window}`): logins per account 10/5 min,
+  per IP hash 20/5 min, connections per IP hash 30/1 min (a login is three),
+  character create+delete per account 10/60 min, player mail per character
+  30/10 min, chat lines per character 60/1 min; alerts only, nothing blocked**
+  — well above a real player (a relog loop or a family behind one NAT stays
+  under), low enough to show a script — `BezgelorWorld.Telemetry.Abuse`
+  (`config :bezgelor_world, :abuse`) — to tune.
+- **Stream health alerts: any drop or lost batch since the last check is
+  critical** — the stream is the record; losing rows is never routine —
+  `Telemetry.Alerts` `:events_dropped`, `:events_lost` — designed.
+- **Permissions `stream.view` (explorer, timeline, dashboards, abuse),
+  `stream.export` (CSV, audited), `stream.debug` (toggles, audited); the Admin
+  role gets view** — exports and debug recording widen what is collected or
+  leaves the server — `seeds/permissions.exs`, `seeds/roles.exs` — designed.
+- **Staff CSV export: at most 100 000 rows, IP hashes included, raw IPs never;
+  spreadsheet formulas neutralised** — an investigation can match hashes; raw
+  addresses stay in the database — `EventStreamExportController`,
+  `Query.csv_field/1` — designed.
+- **Player view privacy: only events of the account's characters (actor or
+  participant) and the account's character-less events, player-visible types
+  only (never moderation, abuse alerts, audit entries, system events, failed
+  logins); metadata only; other players by character name only; never IPs,
+  IP hashes, email hashes, connection ids or account ids** — the user's rules
+  for the player dashboard — `Bezgelor.Events.PlayerView`, Taxonomy
+  `:visibility` — user decision.
+- **Players are not shown their own raw login IPs, even within the 30 days** —
+  the raw address is kept for staff investigations; a shared portal session or
+  account would expose it; login times already answer "was that me?" —
+  `PlayerView` — designed.
+- **Data keys ending in `_character_id` are character references (shown to
+  players as names); keys ending in `_account_id` are never shown** — one
+  convention lets the player view present any event type safely —
+  `Bezgelor.Events.Event`, `PlayerView` — designed.
+
 ## Logging, testing and tooling
 
 - **The headless client oracle-checks each received batch in parallel**

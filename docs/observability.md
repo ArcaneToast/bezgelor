@@ -76,6 +76,18 @@ are off by default so the console and `logs/dev.log` stay readable).
 
 ## Telemetry catalogue
 
+**One taxonomy (F12).** Player and game-system events are emitted with
+`Bezgelor.Events.emit/2` (the game event stream, `apps/bezgelor_events`), which
+stores them and fires the `:telemetry` event of the same name
+(`quest.completed` → `[:bezgelor, :quest, :completed]`). The list of those names
+is `Bezgelor.Events.Taxonomy` (catalogue in
+`docs/research/2026-10-11-event-stream.md`); the tables below keep the
+performance spans and the feature-internal counters that are telemetry only.
+The polled performance events (`zone.population`, `world.online`,
+`connection.queues`, `packet.totals`, `vm.system`) are emitted through the
+stream too, which keeps their per-minute count, mean, min and max in
+`event_rollups` forever.
+
 Convention: `[:bezgelor, :<feature>, :<event>]`, the feature in the singular;
 counts are `%{count: n}`; durations are native time units (convert with
 `System.convert_time_unit/3`); `zone_id` is the world id. Tested by
@@ -101,13 +113,14 @@ counts are `%{count: n}`; durations are native time units (convert with
 
 | Event | Measurements | Metadata | Emitted by |
 |---|---|---|---|
-| `[:bezgelor, :social, :login]` / `:logout` | `count` | `character_id` | `Social.Presence` (world entry, leave) |
-| `[:bezgelor, :spell, :cast_request]` | `count` | `zone_id` | `CastSpellHandler` (client cast requests; creature casts are not counted) |
-| `[:bezgelor, :combat, :damage]` | `amount` (dealt, overkill excluded) | `target: :creature`, `zone_id` | `Zone.Creatures.damage/5` (damage to creatures) |
-| `[:bezgelor, :combat, :kill]` | `count` | `zone_id`, `creature_id` | `Zone.Creatures.damage/5` |
-| `[:bezgelor, :combat, :death]` | `count` | `zone_id` | `Zone.ServiceHooks.died/2` (real player deaths; a duel defeat is not one) |
-| `[:bezgelor, :progress, :event]` | `duration`, `effects` | `kind` (`:quest_complete`, `:kill`, `:level`, ...) | `Progress.Tracker`; `kind: :quest_complete` is the quests-completed counter |
-| `[:bezgelor, :social, :chat_line]` | `count` | `channel` | `ClientChatHandler` (accepted lines) |
+| `[:bezgelor, :session, :world_entered]` / `[:bezgelor, :session, :logout]` (stream) | `count` | `character_id`, `account_id`, `reason`, `played_s` | world entry handler, `Connection.leave_world/2` (was `social.login`/`logout`) |
+| `[:bezgelor, :combat, :cast]` (stream, rollup) | `count` | `character_id`, `zone_id` | `CastSpellHandler` (client cast requests; was `spell.cast_request`) |
+| `[:bezgelor, :combat, :damage_dealt]` / `:damage_taken` / `:healing` (stream, rollups) | `amount` (dealt: overkill excluded) | `character_id`, `zone_id`, target or source | `Zone.EventHooks` (was `combat.damage`, creatures only) |
+| `[:bezgelor, :combat, :kill]` (stream) | `count` | `zone_id`, `creature_id`, `participant_character_ids` | `Zone.EventHooks.killed/4` |
+| `[:bezgelor, :combat, :death]` (stream) | `count` | `zone_id`, `killer_type` | `Zone.EventHooks.died/3` (real player deaths; a duel defeat is not one) |
+| `[:bezgelor, :quest, :completed]` (stream) | `count` | `character_id`, `quest_id` | `Zone.PlayerQuests` (the quests-completed counter) |
+| `[:bezgelor, :progress, :event]` | `duration`, `effects` | `kind` | `Progress.Tracker` (its events come from the stream through `Progress.Feed`) |
+| `[:bezgelor, :chat, :message]` (stream) | `count`, `length` | `channel`, `recipient_kind` | `ClientChatHandler`, `Whisper` (accepted lines; was `social.chat_line`) |
 | `[:bezgelor, :spell, :effect]` | `count` | `type`, `outcome` (`:handled`, `:visual`, `:unhandled`) | `Spell.EffectCoverage.record/1`, every effect row run |
 | `[:bezgelor, :spell, :effect, :unhandled]` | `count` | `type` | same, rows with no handler |
 | `[:bezgelor, :spell, :aura]` / `:interrupt_armor` | `count` | `spell4_id`, `type` / `cc` | `Zone.Instance` |
@@ -119,7 +132,7 @@ counts are `%{count: n}`; durations are native time units (convert with
 | `[:bezgelor, :script, :error]` / `:disabled` | `count` | `module`, `name`, `hook`, `zone_id` | `Zone.Scripts` |
 | `[:bezgelor, :script, :hook]` | `duration` | `module`, `name`, `hook`, `type`, `zone_id`, `outcome` | `Zone.Scripts.invoke/5` |
 | `[:bezgelor, :script, :loaded / :unloaded / :trigger / :action / :public_event / :cinematic / :reload]` | `count` (`reload`: `modules`, `bindings`) | module, zone, hook, action | `Zone.ScriptHooks`, `Script.Registry` |
-| `[:bezgelor, :script, :encounter, :enrage / :reset / :defeated / :phase]` | `count` | `name`, `phase` | `Script.Encounter` |
+| `[:bezgelor, :encounter, :enrage / :reset / :defeated / :phase]` (stream) | `count` | `name`, `phase` | `Script.Encounter` (was `script.encounter.*`) |
 
 ### Other features
 
@@ -133,7 +146,7 @@ counts are `%{count: n}`; durations are native time units (convert with
 | `[:bezgelor, :portal, :kick / :broadcast / :grant_item / :clear_auras / :ability / :end_duel / :ignore_duels / :progress / :mute / :unmute / :gm_whisper / :close_channel / :reload_scripts / :trigger_script]` | `count` | what the admin did (audit-log twin) |
 | `[:bezgelor, :client, :connection / :framerate / :watchdog]` | client-reported RTT, FPS, bytes/s | `character_name` |
 | `[:bezgelor, :instance, :created / :entered / :left / :unloaded / :refused / :reset / :lockout / :lockout_reset / :removal]` | `count` | `world_id`, `kind`, `reason`, `result`, `encounter` (`Instances.Manager`, `Instances.Admin`) |
-| `[:bezgelor, :alert, :raised / :cleared]` | `count` | `rule`, `severity` |
+| `[:bezgelor, :alert, :raised / :cleared]` (stream) | `count` | `rule`, `severity`, the abuse key as actor |
 | `[:bezgelor, :logging, :level_set]` | `count`, `modules` | `subsystem`, `level` |
 
 Normalised in F9: `[:bezgelor, :pets, :summon]` is now `[:bezgelor, :pet, :summon]`
@@ -187,6 +200,8 @@ Rules run every 10 s (`BezgelorWorld.Telemetry.Alerts`):
 | `zone_tick_p95` | a zone's tick p95 over its last 256 ticks (at least 20) is above the threshold | 125 ms |
 | `zone_stalled` | a zone has not ticked for | 5 s |
 | `script_errors` | script hook errors in the last minute exceed | 5 per minute |
+| `events_dropped`, `events_lost` | the event stream dropped events (buffer full) or its sink lost a batch since the last check | any |
+| `abuse_*` | a gross abuse detector is over its threshold (`Telemetry.Abuse`, portal `/admin/abuse`) | see `config :bezgelor_world, :abuse` |
 
 A rule that starts firing logs one `[Alert]` warning, emits
 `[:bezgelor, :alert, :raised]` and shows as a banner on `/admin` and
@@ -199,8 +214,11 @@ config :bezgelor_world, :alerts,
 
 ## Adding telemetry to a feature
 
-1. Emit `:telemetry.execute([:bezgelor, :<feature>, :<event>], %{count: 1}, %{...})`
-   at the key actions (not per packet, not per tick per entity).
+1. A player or game-system action: add it to `Bezgelor.Events.Taxonomy` and
+   `Bezgelor.Events.emit(:name, %{character_id: ..., ...})` at the key action;
+   that stores it and fires the telemetry. A feature-internal counter or a
+   duration: `:telemetry.execute([:bezgelor, :<feature>, :<event>], %{count: 1}, %{...})`
+   (not per packet, not per tick per entity).
 2. Log with `Logger` and a `[Feature]` tag; set `Logger.metadata` in the process
    that owns the context.
 3. Add the event to the table above. If it should be charted, add a metric to
