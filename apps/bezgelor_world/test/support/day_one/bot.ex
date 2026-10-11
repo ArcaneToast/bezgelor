@@ -1731,6 +1731,10 @@ defmodule BezgelorWorld.DayOne.Bot do
     s = travel(s, s.world, anchor(d))
     {s, start} = await_since(s, since, &match?({:server_public_event_start, _}, &1), 8_000)
 
+    # Already a member (the bot passed by the camp while questing): no new Start.
+    running? = match?(%{status: :active}, Map.get(safe(fn -> Instance.scripts(zone(s), :public_events) end) || %{}, d.id))
+    start = start || if(running?, do: :already_joined)
+
     if start == nil do
       s = %{s | report: Report.count(s.report, :events_not_started)}
       units = event_units(d)
@@ -1941,8 +1945,16 @@ defmodule BezgelorWorld.DayOne.Bot do
     {s, _packets} = pump(s, 300)
 
     cond do
-      seen(s, since, &match?({:server_path_soldier_holdout_end, _}, &1)) ->
-        %{s | report: Report.count(s.report, :holdouts_ended)}
+      (ended = seen(s, since, &match?({:server_path_soldier_holdout_end, _}, &1))) != nil ->
+        {_, data} = ended
+        r = BezgelorProtocol.PacketReader.new(data)
+        {:ok, _event, r} = BezgelorProtocol.PacketReader.read_bits(r, 14)
+        {:ok, reason, _} = BezgelorProtocol.PacketReader.read_bits(r, 32)
+        deaths = Enum.count(s.recent, fn {n, op, _} -> n > since and op == :server_path_soldier_holdout_death end)
+        waves = Enum.count(s.recent, fn {n, op, _} -> n > since and op == :server_path_soldier_hold_out_next_wave end)
+        s = %{s | report: Report.count(s.report, :holdouts_ended)}
+        # PlayerPathSoldierResult: Success 9; 1 FailTimeOut, 2 FailDefenceDeath, 5 FailLeaveArea, 6 FailDeath ...
+        note(s, "holdout at #{inspect(round_pos(pos))} ended: PlayerPathSoldierResult #{reason} after #{waves} waves, #{deaths} participant deaths")
 
       now_ms() > deadline ->
         blocker(s, :holdout_not_finished, detail: "holdout at #{inspect(round_pos(pos))} didn't end")

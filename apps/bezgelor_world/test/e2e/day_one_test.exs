@@ -10,7 +10,7 @@ defmodule BezgelorWorld.E2E.DayOneTest do
   Slow (tens of minutes per class): tagged `:day_one`, excluded by default.
 
       cd apps/bezgelor_world
-      mix test test/e2e/day_one_test.exs --include day_one
+      LIMIT_HEAVY=1 ../../scripts/limited.sh mix test test/e2e/day_one_test.exs --include day_one
 
   Environment (all optional):
 
@@ -19,8 +19,10 @@ defmodule BezgelorWorld.E2E.DayOneTest do
     * `DAY_ONE_MODES` - comma list of `strict` (no GM shortcuts but
       `!teleport`) and `fast` (GM experience when content runs out); default `fast`
     * `DAY_ONE_FACTION` - `exile` (default) or `dominion`
-    * `DAY_ONE_START` - `novice` (default; the New Player Experience, where
-      new characters start) or `veteran` (the faction's level 3 start on Nexus)
+    * `DAY_ONE_START` - `veteran` (default: the faction's level 3 start on
+      Nexus; the New Player Experience is being built separately) or `novice`
+      (the New Player Experience, world 3460, recorded as a blocker when it
+      can't be played)
     * `DAY_ONE_TARGET_LEVEL` (15), `DAY_ONE_TIME_BUDGET` (seconds per run, 3600)
     * `DAY_ONE_REPORT_DIR` (default `tmp/day_one` under the umbrella root)
     * `DAY_ONE_ORACLE` - `0` to skip the client parser (faster; default on
@@ -109,7 +111,7 @@ defmodule BezgelorWorld.E2E.DayOneTest do
     classes = env_list("DAY_ONE_CLASSES", "warrior")
     modes = env_list("DAY_ONE_MODES", "fast")
     faction = Map.fetch!(@factions, System.get_env("DAY_ONE_FACTION", "exile"))
-    start = Map.fetch!(@starts, System.get_env("DAY_ONE_START", "novice"))
+    start = Map.fetch!(@starts, System.get_env("DAY_ONE_START", "veteran"))
     target = String.to_integer(System.get_env("DAY_ONE_TARGET_LEVEL", "15"))
     budget = String.to_integer(System.get_env("DAY_ONE_TIME_BUDGET", "3600"))
     dir = System.get_env("DAY_ONE_REPORT_DIR", Path.expand("../../../../tmp/day_one", __DIR__))
