@@ -44,7 +44,8 @@ player casting/damage/kill (M3/M4), threshold spells, Kinetic Energy.
 | Quests: more objective types, communicator | NF partial | agent in progress |
 | Flight-path taxis | none in NF (client RE) | agent in progress |
 | Groups (#34), quest sharing (#36) | NF (partly in internal servers) | agent in progress |
-| Mounts, bank, mail, guilds, crafting, housing | NF ports exist for some | not started |
+| Mounts: unlock (effect, !mount), summon, ride, dismount | NF MountEntity/VehicleEntity; dismount on hit designed | done (docs/research/2026-10-10-mounts.md); mount items need item use |
+| Bank, mail, guilds, crafting, housing | NF ports exist for some | not started |
 | Creature attack animations (#62) | needs client evidence | open issue |
 
 ## Key protocol facts gathered

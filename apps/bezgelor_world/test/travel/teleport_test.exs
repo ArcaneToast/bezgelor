@@ -254,6 +254,14 @@ defmodule BezgelorWorld.Travel.TeleportTest do
              Teleport.teleport_to(dead, %{world_id: @world_a, position: {0.0, 0.0, 0.0}})
 
     assert Instance.player_count({@world_a, 1}) == 1
+
+    # Riding (moving its mount) isn't dead: the teleport goes ahead (here to a
+    # world that doesn't exist).
+    mounted =
+      update_in(state.session_data, &Map.merge(&1, %{control_guid: 0x7000_0001, mount_guid: 0x7000_0001}))
+
+    assert {:error, :invalid_world, [], _} =
+             Teleport.teleport_to(mounted, %{world_id: 0x7FFE, position: {0.0, 0.0, 0.0}})
   end
 
   test "WorldLocation2 locations face as their quaternion" do

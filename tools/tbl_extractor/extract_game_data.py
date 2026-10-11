@@ -235,6 +235,17 @@ TABLE_CONFIG = {
         'transform': lambda records: transform_creature_auto_attacks(records),
         'compact': True
     },
+    # The creatures mount spells summon (SummonMount effects), with what
+    # NexusForever's MountEntity takes from other tables: the display info
+    # (Creature2DisplayGroupEntry of the creature's display group) and the
+    # creature's UnitVehicle (used when the effect names none).
+    'MountCreatures': {
+        'source': 'Spell4Effects.tbl',
+        'output': 'mount_creatures.json',
+        'key': 'mount_creatures',
+        'transform': lambda records: transform_mount_creatures(records),
+        'compact': True
+    },
     'Class.tbl': {
         'output': 'Class.json',
         'key': 'class',
@@ -417,6 +428,37 @@ HUMANOID_ASSET_FOLDERS = ('', 'npc', 'character')
 # Asset folders of models that are combatants at all; the rest (Prop, FX,
 # Structure, Icon, Item, Terrain...) are objects that never attack.
 COMBATANT_ASSET_FOLDERS = ('creature', 'mount') + HUMANOID_ASSET_FOLDERS
+
+
+SPELL_EFFECT_SUMMON_MOUNT = 0x24
+
+
+def transform_mount_creatures(effects: list) -> list:
+    """
+    One row per creature a SummonMount effect (dataBits00) summons: its
+    display info (NexusForever MountEntity.Initialise: the
+    Creature2DisplayGroupEntry of the creature's display group; 0 when the
+    group has no single entry, where NexusForever's SingleOrDefault finds
+    none) and its unitVehicleId.
+    """
+    wanted = {e['dataBits00'] for e in effects if e['effectType'] == SPELL_EFFECT_SUMMON_MOUNT}
+    creatures = {c['ID']: c for c in TblExtractor(str(TBL_DIR / 'Creature2.tbl')).extract()
+                 if c['ID'] in wanted}
+    groups = {}
+    for entry in TblExtractor(str(TBL_DIR / 'Creature2DisplayGroupEntry.tbl')).extract():
+        groups.setdefault(entry['creature2DisplayGroupId'], []).append(entry['creature2DisplayInfoId'])
+    out = []
+    for creature_id in sorted(wanted):
+        creature = creatures.get(creature_id)
+        if creature is None:
+            continue
+        infos = groups.get(creature['creature2DisplayGroupId'], [])
+        out.append({
+            'ID': creature_id,
+            'displayInfo': infos[0] if len(infos) == 1 else 0,
+            'unitVehicleId': creature['unitVehicleId'],
+        })
+    return out
 
 
 def transform_creature_auto_attacks(records: list) -> list:

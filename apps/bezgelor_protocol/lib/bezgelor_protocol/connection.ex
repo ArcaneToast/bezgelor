@@ -221,10 +221,17 @@ defmodule BezgelorProtocol.Connection do
      update_in(state.session_data[:visible_creatures], &MapSet.put(&1 || MapSet.new(), guid))}
   end
 
-  # The unit this player's movement controls (a dead player's ghost), or nil
-  # for its own; set by the zone instance (NexusForever Player.SetControl).
+  # The unit this player's movement controls (a dead player's ghost, or its
+  # mount), or nil for its own; set by the zone instance (NexusForever
+  # Player.SetControl).
   def handle_info({:control_unit, guid}, state) do
-    {:noreply, put_in(state.session_data[:control_guid], guid)}
+    session = state.session_data |> Map.put(:control_guid, guid) |> Map.delete(:mount_guid)
+    {:noreply, %{state | session_data: session}}
+  end
+
+  def handle_info({:control_unit, guid, :mount}, state) do
+    session = state.session_data |> Map.put(:control_guid, guid) |> Map.put(:mount_guid, guid)
+    {:noreply, %{state | session_data: session}}
   end
 
   # Abilities granted in play (level up): their Ability bag indexes follow the
@@ -232,6 +239,13 @@ defmodule BezgelorProtocol.Connection do
   def handle_info({:abilities_added, spell4_base_ids}, state) do
     {:noreply,
      update_in(state.session_data[:abilities], &((&1 || []) ++ spell4_base_ids))}
+  end
+
+  # Mount spells unlocked in play: their Ability slots follow the ones sent at
+  # entry (AbilityPackets.mount_slot/1).
+  def handle_info({:mounts_added, spell4_base_ids}, state) do
+    {:noreply,
+     update_in(state.session_data[:mount_abilities], &((&1 || []) ++ spell4_base_ids))}
   end
 
   # Teleport requested by the player's zone instance (a spell's Teleport or

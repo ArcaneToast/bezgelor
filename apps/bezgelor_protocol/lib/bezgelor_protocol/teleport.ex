@@ -75,7 +75,7 @@ defmodule BezgelorProtocol.Teleport do
       # dead across the teleport (OnAddToMap -> OnDeath); here the ghost and the
       # dead state live in the zone instance the player would leave, so a
       # teleport would silently resurrect it. Resurrect first.
-      session[:control_guid] != nil ->
+      session[:control_guid] != nil and session[:control_guid] != session[:mount_guid] ->
         {:error, :dead, [], state}
 
       session[:pending_teleport] ->
@@ -227,6 +227,7 @@ defmodule BezgelorProtocol.Teleport do
         :entity_guid,
         :world_id,
         :control_guid,
+        :mount_guid,
         :visible_creatures,
         :last_view_sync,
         :zone_triggers,

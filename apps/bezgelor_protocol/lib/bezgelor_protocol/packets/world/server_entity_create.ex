@@ -75,6 +75,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   # EntityType values (from NexusForever)
   # NexusForever EntityType values (NexusForever.Game.Static/Entity/EntityType.cs)
   @entity_type_nonplayer 0
+  @entity_type_mount 7
   @entity_type_collectable_unit 8
   @entity_type_simple 10
   @entity_type_ai_turret 13
@@ -164,6 +165,11 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
             # NonPlayer entity model fields (type = 0)
             creature_id: 0,
             quest_checklist_idx: 0,
+            # Mount entity model fields (type = 7): UnitVehicle id, owner unit id
+            # and passengers (%{seat_type, seat_position, unit_id})
+            unit_vehicle_id: 0,
+            owner_id: 0,
+            passengers: [],
             # Common entity fields
             create_flags: 0,
             # Stats: list of {stat_id, stat_type, value} tuples
@@ -297,6 +303,25 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
 
   defp write_entity_model(writer, %{entity_type: @entity_type_ghost} = packet) do
     write_ghost_entity_model(writer, packet)
+  end
+
+  # NexusForever MountEntityModel: CreatureId 18 bits, UnitVehicleId 14 bits,
+  # OwnerId uint32, passenger count 3 bits, then each passenger (VehiclePassenger:
+  # SeatType 2 bits, SeatPosition 3 bits, UnitId uint32).
+  defp write_entity_model(writer, %{entity_type: @entity_type_mount} = packet) do
+    writer =
+      writer
+      |> PacketWriter.write_bits(packet.creature_id, 18)
+      |> PacketWriter.write_bits(packet.unit_vehicle_id, 14)
+      |> PacketWriter.write_bits(packet.owner_id, 32)
+      |> PacketWriter.write_bits(length(packet.passengers), 3)
+
+    Enum.reduce(packet.passengers, writer, fn p, w ->
+      w
+      |> PacketWriter.write_bits(p.seat_type, 2)
+      |> PacketWriter.write_bits(p.seat_position, 3)
+      |> PacketWriter.write_bits(p.unit_id, 32)
+    end)
   end
 
   # Default to player model for unknown types (shouldn't happen)
@@ -649,6 +674,44 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
         time: BezgelorCore.EntityClock.now(),
         position: position,
         rotation: rotation
+    }
+  end
+
+  @doc """
+  A player's mount (NexusForever `MountEntity` / `VehicleEntity.Initialise`):
+  entity type 7 with its creature, UnitVehicle, owner and passengers; Health
+  800, Level 3 and Sheathed 800 (NexusForever's placeholder stats, "temp") and
+  BaseHealth 800; at the owner's position and facing, with the creature's
+  display info and the default commands of a new entity.
+
+  `mount` has `:guid, :creature_id, :vehicle_id, :owner_id, :display_info,
+  :position, :rotation, :passengers, :faction` and `:create_flags`
+  (UseDefaultBirthSequence 0x01 when it appears, Immediate 0x02 for later
+  viewers, as NexusForever's MountEntity.OnAddToMap).
+  """
+  @spec mount(map()) :: t()
+  def mount(mount) do
+    %__MODULE__{
+      guid: mount.guid,
+      entity_type: @entity_type_mount,
+      creature_id: mount.creature_id,
+      unit_vehicle_id: mount.vehicle_id,
+      owner_id: mount.owner_id,
+      passengers: Map.get(mount, :passengers, []),
+      create_flags: Map.get(mount, :create_flags, 0x01),
+      stats: [
+        {@stat_health, @stat_type_integer, 800},
+        {@stat_level, @stat_type_integer, 3},
+        {@stat_sheathed, @stat_type_integer, 800}
+      ],
+      properties: [{@property_base_health, 800.0, 800.0}],
+      time: BezgelorCore.EntityClock.now(),
+      faction1: Map.get(mount, :faction, 0),
+      faction2: Map.get(mount, :faction, 0),
+      display_info: Map.get(mount, :display_info, 0),
+      position: mount.position,
+      rotation: mount.rotation,
+      initial_commands: :client_defaults
     }
   end
 

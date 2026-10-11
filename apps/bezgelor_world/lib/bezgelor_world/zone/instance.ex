@@ -59,7 +59,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
   alias BezgelorWorld.{HarvestNodeManager, KillExperience, KillLoot, WorldManager}
   alias BezgelorWorld.Group.ZoneHooks, as: GroupHooks
-  alias BezgelorWorld.Zone.PlayerQuests
+  alias BezgelorWorld.Zone.{Mounts, PlayerQuests}
   alias BezgelorWorld.Zone.PlayerPaths
   alias BezgelorWorld.Spell.{Caster, DefaultAttack, PlayerProperties, Unit, Vital}
   alias BezgelorWorld.Zone.Creatures
@@ -506,6 +506,19 @@ defmodule BezgelorWorld.Zone.Instance do
     GenServer.cast(via_tuple(zone_id, instance_id), {:resurrect, guid, rez_type})
   end
 
+  @doc "ClientVehicleDisembark: the player leaves its mount (ignored when not mounted)."
+  @spec dismount({non_neg_integer(), instance_id()}, non_neg_integer()) :: :ok
+  def dismount({zone_id, instance_id}, guid),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:dismount, guid})
+
+  @doc """
+  The player unlocks the mount summoned by `spell4_id` (an UnlockMount effect,
+  or the GM command): it joins the player's spells and mount list.
+  """
+  @spec unlock_mount({non_neg_integer(), instance_id()}, non_neg_integer(), non_neg_integer()) :: :ok
+  def unlock_mount({zone_id, instance_id}, guid, spell4_id),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:unlock_mount, guid, spell4_id})
+
   @doc "Spawn a creature from a CreatureTemplate (test templates, encounter adds)."
   @spec spawn_creature({non_neg_integer(), instance_id()}, non_neg_integer(), tuple()) ::
           {:ok, non_neg_integer()} | {:error, term()}
@@ -715,6 +728,8 @@ defmodule BezgelorWorld.Zone.Instance do
   @impl true
   def handle_cast({:cast_spell, guid, request}, state) do
     now = System.monotonic_time(:millisecond)
+    # NexusForever UnitEntity.CastSpell: a user-initiated cast dismounts first.
+    state = if Map.get(request, :user_initiated, true), do: dismount_player(state, guid), else: state
 
     {:noreply,
      update_caster(state, guid, fn caster, unit -> traced_cast(caster, request, unit, now) end)}
@@ -736,6 +751,7 @@ defmodule BezgelorWorld.Zone.Instance do
   @impl true
   def handle_cast({:default_attack, guid}, state) do
     now = System.monotonic_time(:millisecond)
+    state = dismount_player(state, guid)
 
     {:noreply,
      update_caster(state, guid, fn caster, unit, info ->
@@ -749,6 +765,13 @@ defmodule BezgelorWorld.Zone.Instance do
        end
      end)}
   end
+
+  @impl true
+  def handle_cast({:dismount, guid}, state), do: {:noreply, dismount_player(state, guid)}
+
+  @impl true
+  def handle_cast({:unlock_mount, guid, spell4_id}, state),
+    do: {:noreply, unlock_player_mount(state, guid, spell4_id)}
 
   @impl true
   def handle_cast({:set_target, guid, target_guid}, state) do
@@ -788,6 +811,9 @@ defmodule BezgelorWorld.Zone.Instance do
           | entities: Map.put(state.entities, guid, updated),
             spatial_grid: SpatialGrid.update(state.spatial_grid, guid, position)
         }
+
+        # A pilot's movement is its mount's (the client moves the mount).
+        state = move_mount(state, guid, position, rotation)
 
         # Only an actual change of position interrupts casts (rotation alone doesn't).
         state =
@@ -1009,6 +1035,8 @@ defmodule BezgelorWorld.Zone.Instance do
       caster: Caster.with_cooldowns(Caster.new(), cooldowns, System.monotonic_time(:millisecond)),
       # While dead: the ghost it controls (%{guid, position, rotation}).
       ghost: nil,
+      # While riding: its mount (BezgelorWorld.Zone.Mounts).
+      mount: nil,
       guid: entity.guid,
       # The quest log (NexusForever QuestManager), from the quest store.
       quests: PlayerQuests.load(character),
@@ -1045,6 +1073,12 @@ defmodule BezgelorWorld.Zone.Instance do
           Connection.send_packet(connection, :server_entity_create, data)
         end
       end)
+
+      # Their mounts, with them aboard.
+      for {_guid, %{mount: %{} = mount}} <- others, packet <- Mounts.introduce(mount) do
+        {:ok, writer} = packet.__struct__.write(packet, PacketWriter.new())
+        Connection.send_packet(connection, packet.__struct__.opcode(), PacketWriter.to_binary(writer))
+      end
     end
 
     send_player_stats(entity, character, properties, connection, true)
@@ -1322,6 +1356,9 @@ defmodule BezgelorWorld.Zone.Instance do
         if info.ghost,
           do: send_packet_to_players(state, %ServerEntityDestroy{guid: info.ghost.guid}, guid)
 
+        # NexusForever Player.OnRemoveFromMap -> Dismount: its mount goes too.
+        if info[:mount], do: send_mount_outbound(state, guid, Mounts.dismount(info.mount))
+
         if reason != :reenter do
           {:ok, writer} =
             ServerEntityDestroy.write(
@@ -1401,6 +1438,8 @@ defmodule BezgelorWorld.Zone.Instance do
   defp state_action?({:apply_aura, _, _}), do: true
   defp state_action?({:spell_success, _, _}), do: true
   defp state_action?({:quest_advance, _, _, _}), do: true
+  defp state_action?({:summon_mount, _, _}), do: true
+  defp state_action?({:unlock_mount, _, _}), do: true
   defp state_action?(_action), do: false
 
   defp apply_state_action(state, _guid, {:modify_vital, target, vital, delta}),
@@ -1419,6 +1458,12 @@ defmodule BezgelorWorld.Zone.Instance do
 
   defp apply_state_action(state, _guid, {:quest_advance, target, objective_id, amount}),
     do: update_quests(state, target, &PlayerQuests.objective_advanced(&1, objective_id, amount))
+
+  defp apply_state_action(state, _guid, {:summon_mount, target, effect}),
+    do: summon_mount(state, target, effect)
+
+  defp apply_state_action(state, _guid, {:unlock_mount, target, spell4_id}),
+    do: unlock_player_mount(state, target, spell4_id)
 
   defp apply_state_action(state, _guid, {:damage, target_guid, amount})
        when is_map_key(state.player_info, target_guid),
@@ -1796,6 +1841,8 @@ defmodule BezgelorWorld.Zone.Instance do
   # (ServerPlayerHealthUpdate) and so is everyone else (ServerEntityHealthUpdate);
   # at 0 it dies (NexusForever Player.ModifyHealth / OnDeath).
   defp damage_player(state, guid, amount) do
+    state = dismount_player(state, guid, dismounted_by_damage: true)
+
     case Map.get(state.entities, guid) do
       %Entity{health: health} = entity when is_integer(health) and health > 0 ->
         health = max(health - amount, 0)
@@ -1819,6 +1866,8 @@ defmodule BezgelorWorld.Zone.Instance do
   # on their next tick.
   defp player_died(state, guid) do
     Logger.info("Player #{guid} died in zone #{state.zone_id}")
+    # NexusForever Player.OnDeath: Dismount first.
+    state = dismount_player(state, guid)
     send_packet_to_players(state, %ServerEntityDeathState{unit_id: guid, dead: true, rez_health: 0})
 
     with %{character: character, connection: connection} <- state.player_info[guid],
@@ -1911,7 +1960,7 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   defp player_unit(entity, info) do
-    auras = info |> Map.get(:auras, %{}) |> Map.values()
+    auras = (info |> Map.get(:auras, %{}) |> Map.values()) ++ Mounts.speed_auras(info[:mount])
 
     properties =
       BezgelorWorld.Spell.PropertyModifiers.apply(
@@ -2152,4 +2201,120 @@ defmodule BezgelorWorld.Zone.Instance do
   defp distance({x1, y1, z1}, {x2, y2, z2}),
     do: :math.sqrt((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2) + (z1 - z2) * (z1 - z2))
 
+  # -- mounts (BezgelorWorld.Zone.Mounts) ------------------------------------------
+
+  # SummonMount on a living player without a mount (NexusForever
+  # Player.CanMount): the mount appears, the player boards and controls it,
+  # and the riding skill and mount sprint are cast on it (their
+  # MountSpeedMultiplier modifiers last while it rides).
+  defp summon_mount(state, guid, effect) do
+    with %{mount: nil, ghost: nil, connection: connection, character: character} <-
+           state.player_info[guid],
+         %Entity{health: health} = entity when health > 0 <- state.entities[guid] do
+      player = %{
+        guid: guid,
+        position: entity.position,
+        rotation: entity.rotation,
+        faction: Map.get(character, :faction_id) || 166
+      }
+
+      {mount, outbound} = Mounts.summon(player, effect, WorldManager.generate_guid(:vehicle))
+      send_mount_outbound(state, guid, outbound)
+      send(connection, {:control_unit, mount.guid, :mount})
+      state = put_in(state.player_info[guid].mount, mount)
+      send_pilot_visuals(state, guid, mount, true)
+      Logger.info("Player #{guid} mounted #{mount.guid} (spell #{mount.spell4_id})")
+
+      state =
+        Enum.reduce(Mounts.riding_spells(), state, fn spell4_id, state ->
+          request = %{spell4_id: spell4_id, user_initiated: false}
+          update_caster(state, guid, &Caster.cast(&1, request, &2, now()))
+        end)
+
+      send_modified_property(state, guid, Mounts.mount_speed_property())
+      state
+    else
+      _ -> state
+    end
+  end
+
+  # NexusForever Player.Dismount: the pilot leaves, the mount goes, control
+  # returns to the player, who stands where the mount was.
+  defp dismount_player(state, guid, opts \\ []) do
+    case state.player_info[guid] do
+      %{mount: %{} = mount, connection: connection} ->
+        send_mount_outbound(state, guid, Mounts.dismount(mount, opts))
+        send(connection, {:control_unit, nil})
+        state = put_in(state.player_info[guid].mount, nil)
+        send_pilot_visuals(state, guid, mount, false)
+        send_modified_property(state, guid, Mounts.mount_speed_property())
+        Logger.info("Player #{guid} dismounted #{mount.guid}")
+        state
+
+      _ ->
+        state
+    end
+  end
+
+  defp move_mount(state, guid, position, rotation) do
+    case state.player_info[guid] do
+      %{mount: %{} = mount} ->
+        put_in(state.player_info[guid].mount, Mounts.moved(mount, position, rotation))
+
+      _ ->
+        state
+    end
+  end
+
+  # A hoverboard's board is the pilot's item visual while it rides
+  # (NexusForever MountEntity.OnPassengerAdd/Remove).
+  defp send_pilot_visuals(state, guid, mount, riding?) do
+    with visual when not is_nil(visual) <- Mounts.pilot_visual(mount),
+         %{character: character} <- state.player_info[guid] do
+      update = BezgelorWorld.EquipmentRefresh.visual_update(guid, character)
+      update = if riding?, do: %{update | item_visuals: update.item_visuals ++ [visual]}, else: update
+      send_packet_to_players(state, update)
+    end
+
+    :ok
+  rescue
+    error -> Logger.debug("Pilot visuals for #{guid} not sent: #{Exception.message(error)}")
+  end
+
+  # UnlockMount (NexusForever HandleEffectUnlockMount): the mount spell joins
+  # the character's spells (saved in its collection) with its ability item,
+  # ServerSpellUpdate and ServerUnlockMount. Already known: nothing (AddSpell
+  # refuses a known spell).
+  defp unlock_player_mount(state, guid, spell4_id) do
+    with %{character: %{id: character_id} = character, connection: connection} <-
+           state.player_info[guid],
+         true <- is_integer(character_id),
+         known = AbilityPackets.mount_abilities(character),
+         {:ok, %{base_spell_id: base}} <- BezgelorData.Store.get(:spells, spell4_id),
+         false <- base in known,
+         {:ok, _} <- BezgelorDb.Collections.unlock_character_mount(character_id, spell4_id, "spell") do
+      for {opcode, data} <- AbilityPackets.mount_unlock_packets(character, spell4_id, length(known)),
+          do: Connection.send_packet(connection, opcode, data)
+
+      send(connection, {:mounts_added, [base]})
+      Logger.info("Player #{guid} unlocked mount spell #{spell4_id}")
+      state
+    else
+      other ->
+        Logger.debug("Mount #{spell4_id} not unlocked for #{guid}: #{inspect(other)}")
+        state
+    end
+  rescue
+    error ->
+      Logger.warning("Mount #{spell4_id} unlock for #{guid} failed: #{Exception.message(error)}")
+      state
+  end
+
+  defp send_mount_outbound(state, guid, outbound) do
+    Enum.each(outbound, fn
+      {:player, packet} -> send_packet_to_player(state, guid, packet)
+      {:all, packet} -> send_packet_to_players(state, packet)
+      {:others, packet} -> send_packet_to_players(state, packet, guid)
+    end)
+  end
 end

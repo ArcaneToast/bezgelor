@@ -199,4 +199,40 @@ defmodule BezgelorWorld.Spell.CasterTest do
     {_caster, actions} = Caster.cast(Caster.new(), %{spell4_base_id: @relentless_strikes}, @unit, 0)
     assert {:schedule, 266, _} = List.keyfind(actions, :schedule, 0)
   end
+
+  describe "mount effects" do
+    @player Map.put(@unit, :type, :player)
+
+    test "SummonMount (Equivar, 2823): a 1.5 s cast, then the zone summons the mount after SpellGo" do
+      {caster, [{:to_all, :server_spell_start, _}, {:schedule, 1500, id}]} =
+        Caster.cast(Caster.new(), %{spell4_id: 2823}, @player, 0)
+
+      {_caster, actions} = Caster.execute(caster, id, @player, 1500)
+
+      assert [{:to_all, :server_spell_go, _}, {:spell_success, 2823, []}, {:summon_mount, 0x2000_0001, effect}] =
+               actions
+      assert effect == %{spell4_id: 2823, creature_id: 8725, vehicle_id: 1, item_display_id: 0}
+    end
+
+    test "a hoverboard's SummonMount names the pilot's board" do
+      {caster, [_, {:schedule, _, id}]} = Caster.cast(Caster.new(), %{spell4_id: 38544}, @player, 0)
+      {_caster, actions} = Caster.execute(caster, id, @player, 1500)
+
+      assert {:summon_mount, _, %{creature_id: 34552, vehicle_id: 411, item_display_id: 6976}} =
+               List.keyfind(actions, :summon_mount, 0)
+    end
+
+    test "UnlockMount (48517 unlocks 2823)" do
+      {caster, [_, {:schedule, delay, id}]} = Caster.cast(Caster.new(), %{spell4_id: 48517}, @player, 0)
+      {_caster, actions} = Caster.execute(caster, id, @player, delay)
+      assert {:unlock_mount, 0x2000_0001, 2823} = List.keyfind(actions, :unlock_mount, 0)
+    end
+
+    test "mount effects only land on players" do
+      creature = Map.put(@unit, :type, :creature)
+      {caster, [_, {:schedule, _, id}]} = Caster.cast(Caster.new(), %{spell4_id: 2823}, creature, 0)
+      {_caster, actions} = Caster.execute(caster, id, creature, 1500)
+      refute List.keyfind(actions, :summon_mount, 0)
+    end
+  end
 end

@@ -39,6 +39,7 @@ defmodule BezgelorDb.Collections do
   def get_character_mounts(character_id) do
     CharacterCollection
     |> where([c], c.character_id == ^character_id and c.collectible_type == "mount")
+    |> order_by([c], asc: c.id)
     |> select([c], c.collectible_id)
     |> Repo.all()
   end

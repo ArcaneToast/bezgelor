@@ -19,6 +19,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCommand do
 
   Commands are maps with a `:type` key. Supported types:
 
+  - `:set_platform` - Stand on a unit (`unit_id`, 0 for none), e.g. a mount
   - `:set_position` - Instant position change
   - `:set_position_path` - Path following with waypoints
   - `:set_position_spline` - Follow a client Spline2 table spline by id
@@ -70,6 +71,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCommand do
   alias BezgelorProtocol.PacketWriter
 
   # Entity command types (5 bits) - only defining those currently in use
+  @cmd_set_platform 1
   @cmd_set_position 2
   @cmd_set_position_path 4
   @cmd_set_position_spline 5
@@ -173,6 +175,15 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCommand do
   defp bool_to_bit(false), do: 0
 
   # Write individual commands based on :type key
+
+  # SetPlatform: the unit the entity stands on (a mount, a moving platform),
+  # 0 for none; its positions are then relative to that unit.
+  defp write_command(%{type: :set_platform} = cmd, writer) do
+    writer
+    |> PacketWriter.write_bits(@cmd_set_platform, 5)
+    |> PacketWriter.write_uint32(Map.get(cmd, :unit_id, 0))
+  end
+
   defp write_command(%{type: :set_position} = cmd, writer) do
     writer
     |> PacketWriter.write_bits(@cmd_set_position, 5)

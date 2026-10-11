@@ -163,6 +163,8 @@ defmodule BezgelorData.Store do
     :faction_relationships,
     :creature_model_infos,
     :creature_auto_attacks,
+    # Creatures summoned by mount spells (display info, UnitVehicle)
+    :mount_creatures,
     # Creature default properties (CreatureLevel x archetype/difficulty/tier multipliers)
     :creature_levels,
     :creature_archetypes,
@@ -1925,6 +1927,13 @@ defmodule BezgelorData.Store do
     end
   end
 
+  @doc """
+  A creature a mount spell summons: `%{id, displayInfo, unitVehicleId}`
+  (tools/tbl_extractor transform_mount_creatures).
+  """
+  @spec get_mount_creature(non_neg_integer()) :: {:ok, map()} | :error
+  def get_mount_creature(creature_id), do: get(:mount_creatures, creature_id)
+
   @doc "List all character creation templates."
   @spec get_all_character_creations() :: [map()]
   def get_all_character_creations, do: list(:character_creations)
@@ -2453,6 +2462,7 @@ defmodule BezgelorData.Store do
       fn ->
         load_client_table(:creature_auto_attacks, "creature_auto_attacks.json", "creature_auto_attacks")
       end,
+      fn -> load_client_table(:mount_creatures, "mount_creatures.json", "mount_creatures") end,
       fn -> load_client_table(:creature_levels, "CreatureLevel.json", "creaturelevel") end,
       fn -> load_client_table(:creature_archetypes, "Creature2ArcheType.json", "creature2archetype") end,
       fn -> load_client_table(:creature_difficulties, "Creature2Difficulty.json", "creature2difficulty") end,

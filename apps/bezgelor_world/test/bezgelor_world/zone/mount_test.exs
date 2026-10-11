@@ -1,0 +1,392 @@
+defmodule BezgelorWorld.Zone.MountTest do
+  @moduledoc """
+  Mounts end to end in a zone instance (NexusForever SummonMount, VehicleEntity,
+  Player.Dismount): summoning by casting the mount spell, riding (the client
+  moves the mount), dismounting, and what other players see. Every packet sent
+  to either player is checked against the client's parser.
+  """
+  use ExUnit.Case, async: false
+
+  alias BezgelorCore.{AI, Entity, EntityId}
+  alias BezgelorProtocol.{ClientOracle, PacketWriter}
+  alias BezgelorWorld.{CreatureManager, CreatureViewers}
+  alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
+
+  alias BezgelorProtocol.Packets.World.{
+    Server089B,
+    ServerEntityFaction,
+    ServerMovementControl,
+    ServerVehiclePassengerAdd,
+    ServerVehiclePassengerRemove
+  }
+
+  # [PMOUNT] Summon Spell - Ground Mount - Equivar: 1.5 s cast, Creature2 8725, UnitVehicle 1.
+  @equivar 2823
+  @rider EntityId.player(81)
+  @watcher EntityId.player(82)
+  @pos {1000.0, 10.0, 1000.0}
+
+  setup do
+    world_id = 950_000 + System.unique_integer([:positive])
+
+    {:ok, zone_pid} =
+      InstanceSupervisor.start_instance(world_id, 1, %{id: world_id, name: "Test"})
+
+    on_exit(fn -> InstanceSupervisor.stop_instance(world_id, 1) end)
+    allow_database(zone_pid)
+    {:ok, zone: {world_id, 1}, world_id: world_id}
+  end
+
+  defp allow_database(zone_pid) do
+    :ok = Ecto.Adapters.SQL.Sandbox.checkout(BezgelorDb.Repo)
+    Ecto.Adapters.SQL.Sandbox.allow(BezgelorDb.Repo, self(), zone_pid)
+  rescue
+    _ -> :ok
+  catch
+    _, _ -> :ok
+  end
+
+  # A fake connection: every packet sent to it is reported (with the client's
+  # verdict) as {:sent, tag, opcode, data, verdict}; control changes as
+  # {:control, tag, guid}.
+  defp connection(tag) do
+    test = self()
+
+    spawn_link(fn ->
+      loop = fn loop ->
+        receive do
+          {:"$gen_cast", {:send_packet, opcode, data}} ->
+            send(test, {:sent, tag, opcode, data, ClientOracle.accepts?(opcode, data)})
+
+          {:control_unit, guid} ->
+            send(test, {:control, tag, guid})
+
+          {:control_unit, guid, :mount} ->
+            send(test, {:control, tag, guid})
+
+          _ ->
+            :ok
+        end
+
+        loop.(loop)
+      end
+
+      loop.(loop)
+    end)
+  end
+
+  defp enter(zone, conn, guid, id, position \\ @pos) do
+    player = %Entity{
+      guid: guid,
+      type: :player,
+      name: "P#{id}",
+      level: 3,
+      position: position,
+      rotation: {0.5, 0.0, 0.0},
+      health: 100,
+      max_health: 100
+    }
+
+    character = %{id: id, name: "P#{id}", race: 1, sex: 0, class: 1, level: 3, faction_id: 167}
+    :ok = Instance.enter(zone, player, character, conn)
+  end
+
+  # Packets sent to `tag` until (and including) the first one `match?` accepts,
+  # each checked by the client. (The fake connection checks every packet with
+  # the client's parser, which takes a while: wait for packets, not for time.)
+  defp collect_until(tag, match?, timeout \\ 6_000)
+
+  defp collect_until(tag, opcode, timeout) when is_atom(opcode),
+    do: collect_until(tag, &match?({^opcode, _}, &1), timeout)
+
+  defp collect_until(tag, match?, timeout) do
+    receive do
+      {:sent, ^tag, op, data, verdict} ->
+        assert verdict == :ok, "#{op} rejected by the client: #{inspect(verdict)}"
+
+        if match?.({op, data}),
+          do: [{op, data}],
+          else: [{op, data} | collect_until(tag, match?, timeout)]
+    after
+      timeout -> flunk("#{tag}: the expected packet didn't come within #{timeout} ms")
+    end
+  end
+
+  defp collect_for(tag, ms) do
+    receive do
+      {:sent, ^tag, op, data, verdict} ->
+        assert verdict == :ok, "#{op} rejected by the client: #{inspect(verdict)}"
+        [{op, data} | collect_for(tag, ms)]
+    after
+      ms -> []
+    end
+  end
+
+  defp encode(%module{} = packet) do
+    {:ok, writer} = module.write(packet, PacketWriter.new())
+    PacketWriter.to_binary(writer)
+  end
+
+  defp ops(packets), do: Enum.map(packets, &elem(&1, 0))
+
+  # ServerEntityPropertiesUpdate with only MountSpeedMultiplier (191).
+  defp mount_speed?({:server_entity_properties_update, <<_unit::32, 1, 191, _::binary>>}),
+    do: true
+
+  defp mount_speed?(_packet), do: false
+
+  defp unit_of({_op, <<guid::little-32, _::binary>>}), do: guid
+
+  defp mount_of({world_id, instance_id}, guid) do
+    state = GenServer.call(Instance.via_tuple(world_id, instance_id), :get_state)
+    state.player_info[guid].mount
+  end
+
+  # The packets of the summon sequence, in the order sent.
+  @summon_ops [
+    :server_entity_create,
+    :server_path_scientist_unit_scan_parameters,
+    :server_interaction_change,
+    :server089b,
+    :server_vehicle_passenger_add,
+    :server_movement_control,
+    :server_entity_faction,
+    :server_entity_command
+  ]
+
+  # Mount up: cast the Equivar; the pilot's packets up to its new mount speed
+  # (sent last, after the riding spells are cast).
+  defp mount_up(zone) do
+    Instance.cast_spell(zone, @rider, %{spell4_id: @equivar})
+    sent = collect_until(:rider, &mount_speed?/1)
+    assert_receive {:control, :rider, mount_guid} when is_integer(mount_guid), 1_000
+    {mount_guid, sent}
+  end
+
+  test "casting the mount spell summons the mount and seats the pilot", %{zone: zone} do
+    rider = connection(:rider)
+    watcher = connection(:watcher)
+    enter(zone, rider, @rider, 81)
+    enter(zone, watcher, @watcher, 82)
+
+    {mount, sent} = mount_up(zone)
+    order = ops(sent)
+
+    # The cast (1.5 s), then NexusForever's summon and PassengerAdd sequence,
+    # then the riding skill and mount sprint casts.
+    assert Enum.member?(order, :server_spell_start)
+    assert Enum.filter(order, &(&1 in @summon_ops)) |> Enum.take(-8) == @summon_ops
+
+    assert Enum.any?(sent, &match?({:server_entity_create, <<^mount::little-32, _::binary>>}, &1))
+
+    assert {:server089b,
+            encode(%Server089B{self: @rider, vehicle: mount, seat_type: 0, seat_position: 0})} in sent
+
+    assert {:server_movement_control,
+            encode(%ServerMovementControl{ticket: 1, immediate: true, unit_id: mount})} in sent
+
+    assert {:server_entity_faction, encode(%ServerEntityFaction{unit_id: mount, faction: 167})} in sent
+
+    # The riding skill (x1.0) and mount sprint (x1.5) make MountSpeedMultiplier 1.5.
+    riding = Enum.drop_while(sent, &(elem(&1, 0) != :server_entity_command))
+    assert Enum.count(riding, &match?({:server_spell_start, _}, &1)) == 2
+
+    assert List.last(sent) ==
+             {:server_entity_properties_update,
+              encode(%BezgelorProtocol.Packets.World.ServerEntityPropertiesUpdate{
+                unit_id: @rider,
+                properties: [{191, 1.0, 1.5}]
+              })}
+
+    # The watcher sees the mount and its pilot, not the pilot-only packets.
+    seen =
+      collect_until(
+        :watcher,
+        &match?({:server_entity_command, <<@rider::little-32, _::binary>>}, &1)
+      )
+
+    assert Enum.any?(seen, &match?({:server_entity_create, <<^mount::little-32, _::binary>>}, &1))
+
+    assert {:server_vehicle_passenger_add,
+            encode(%ServerVehiclePassengerAdd{
+              self: mount,
+              seat_type: 0,
+              seat_position: 0,
+              unit_id: @rider
+            })} in seen
+
+    assert :server_entity_faction in ops(seen)
+    refute :server089b in ops(seen)
+    refute :server_movement_control in ops(seen)
+
+    assert %{guid: ^mount, creature_id: 8725, vehicle_id: 1, display_info: 22400} =
+             mount_of(zone, @rider)
+  end
+
+  test "riding moves the mount and the pilot; disembarking removes it", %{zone: zone} do
+    rider = connection(:rider)
+    watcher = connection(:watcher)
+    enter(zone, rider, @rider, 81)
+    enter(zone, watcher, @watcher, 82)
+    {mount, _} = mount_up(zone)
+
+    collect_until(
+      :watcher,
+      &match?({:server_entity_command, <<@rider::little-32, _::binary>>}, &1)
+    )
+
+    # The client moves the mount; the connection reports it as the player's move.
+    Instance.player_moved(zone, @rider, {1030.0, 11.0, 990.0}, {1.0, 0.0, 0.0})
+    moved = mount_of(zone, @rider)
+    assert moved.position == {1030.0, 11.0, 990.0}
+    assert moved.rotation == {1.0, 0.0, 0.0}
+    {:ok, rider_entity} = Instance.get_entity(zone, @rider)
+    assert rider_entity.position == {1030.0, 11.0, 990.0}
+
+    # ClientVehicleDisembark.
+    Instance.dismount(zone, @rider)
+    sent = collect_until(:rider, &mount_speed?/1)
+
+    dismount_ops = [
+      :server_movement_control,
+      :server_vehicle_passenger_remove,
+      :server_entity_destroy
+    ]
+
+    assert Enum.filter(ops(sent), &(&1 in dismount_ops)) == dismount_ops
+
+    assert {:server_movement_control,
+            encode(%ServerMovementControl{ticket: 1, immediate: true, unit_id: @rider})} in sent
+
+    # MountSpeedMultiplier back to 1.0.
+    assert List.last(sent) ==
+             {:server_entity_properties_update,
+              encode(%BezgelorProtocol.Packets.World.ServerEntityPropertiesUpdate{
+                unit_id: @rider,
+                properties: [{191, 1.0, 1.0}]
+              })}
+
+    assert_receive {:control, :rider, nil}, 1_000
+    assert mount_of(zone, @rider) == nil
+
+    # The watcher: passenger gone, mount gone, the pilot standing where the mount was.
+    seen =
+      collect_until(
+        :watcher,
+        &match?({:server_entity_command, <<@rider::little-32, _::binary>>}, &1)
+      )
+
+    assert {:server_vehicle_passenger_remove,
+            encode(%ServerVehiclePassengerRemove{self: mount, passenger: @rider})} in seen
+
+    assert Enum.any?(
+             seen,
+             &match?({:server_entity_destroy, <<^mount::little-32, _::binary>>}, &1)
+           )
+
+    # A second disembark (the client sends two when swapping mounts) does nothing.
+    Instance.dismount(zone, @rider)
+    refute :server_vehicle_passenger_remove in ops(collect_for(:rider, 500))
+  end
+
+  test "a cast while mounted dismounts first", %{zone: zone} do
+    rider = connection(:rider)
+    enter(zone, rider, @rider, 81)
+    {_mount, _} = mount_up(zone)
+
+    # Relentless Strikes (Spell4Base 38017, Spell4 32078).
+    Instance.cast_spell(zone, @rider, %{spell4_base_id: 38017, client_cast_id: 7})
+    sent = collect_until(:rider, :server_vehicle_passenger_remove)
+    assert mount_of(zone, @rider) == nil
+
+    refute Enum.any?(
+             sent,
+             &match?({:server_spell_start, <<_::32, 32078::little-32, _::bits>>}, &1)
+           )
+
+    collect_until(:rider, :server_spell_start)
+  end
+
+  test "a player arriving later sees the mount with its pilot", %{zone: zone} do
+    rider = connection(:rider)
+    enter(zone, rider, @rider, 81)
+    {mount, _} = mount_up(zone)
+
+    watcher = connection(:watcher)
+    enter(zone, watcher, @watcher, 82)
+
+    seen =
+      collect_until(
+        :watcher,
+        &match?({:server_entity_command, <<@rider::little-32, _::binary>>}, &1)
+      )
+
+    creates = for {:server_entity_create, _} = p <- seen, do: unit_of(p)
+    assert @rider in creates
+    assert mount in creates
+  end
+
+  test "leaving the zone while mounted takes the mount away", %{zone: zone} do
+    rider = connection(:rider)
+    watcher = connection(:watcher)
+    enter(zone, rider, @rider, 81)
+    enter(zone, watcher, @watcher, 82)
+    {mount, _} = mount_up(zone)
+
+    collect_until(
+      :watcher,
+      &match?({:server_entity_command, <<@rider::little-32, _::binary>>}, &1)
+    )
+
+    {:ok, _entity} = Instance.leave(zone, @rider)
+
+    seen =
+      collect_until(
+        :watcher,
+        &match?({:server_entity_destroy, <<@rider::little-32, _::binary>>}, &1)
+      )
+
+    assert :server_vehicle_passenger_remove in ops(seen)
+    assert mount in for({:server_entity_destroy, _} = p <- seen, do: unit_of(p))
+  end
+
+  test "a hit from a creature knocks the pilot off", %{zone: zone, world_id: world_id} do
+    rider = connection(:rider)
+    enter(zone, rider, @rider, 81)
+    {mount, _} = mount_up(zone)
+
+    # A hostile Famished Boreal Snowstalker next to the rider.
+    {:ok, guid} = CreatureManager.spawn_creature(1, {1003.0, 10.0, 1000.0}, world_id)
+
+    :ok =
+      Instance.update_creature(zone, guid, fn c ->
+        %{
+          c
+          | entity: %{c.entity | creature_id: 11441, level: 3},
+            ai: AI.new({1003.0, 10.0, 1000.0}, wander_enabled: false)
+        }
+        # Dominion (166): hostile to the Exile rider.
+        |> Map.put(:spawn_def, %{faction1: 166, faction2: 166, entity_type: 0})
+      end)
+
+    CreatureViewers.add(guid, rider)
+    sent = collect_until(:rider, :server_vehicle_passenger_remove, 10_000)
+    assert {:server_movement_control, _} = List.keyfind(sent, :server_movement_control, 0)
+    assert mount_of(zone, @rider) == nil
+
+    # The mount goes and the combat log says so (CombatLogMount, type 25 in
+    # the low 6 bits, dismounted).
+    rest =
+      collect_until(:rider, fn
+        {:server_combat_log, <<type, _::binary>>} -> Bitwise.band(type, 0x3F) == 25
+        _ -> false
+      end)
+
+    assert Enum.any?(
+             rest,
+             &match?({:server_entity_destroy, <<^mount::little-32, _::binary>>}, &1)
+           )
+
+    CreatureViewers.remove(guid, rider)
+  end
+end

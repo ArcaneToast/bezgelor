@@ -18,6 +18,15 @@ defmodule BezgelorProtocol.AbilityPackets do
       ServerAbilityPoints, a ServerActionSet and ServerAmpList per spec, and
       ServerCooldownList. Sent right after ServerPlayerCreate.
 
+  Mounts are spells too (NexusForever UnlockMount: `SpellManager.AddSpell` of
+  the mount spell's Spell4Base): the character's unlocked mount spells
+  (`BezgelorDb.Collections`, by Spell4 id) get ability items and book entries
+  like its abilities, so the client's mount list (CollectiblesLib.GetMountList,
+  whose bIsKnown is the book entry's) shows them and the mount button casts
+  them by their Ability slot. Their items sit at Ability slots 256+ (the bag
+  holds 512, NexusForever InventoryLocation.Ability) so that abilities granted
+  on level up keep the slots after the class's.
+
   Action sets are saved when the player edits them (`BezgelorDb.ActionSets`,
   ClientRequestActionSetChanges); unsaved specs get the default (spec 0) or
   nothing.
@@ -42,6 +51,8 @@ defmodule BezgelorProtocol.AbilityPackets do
   # Ability items are client-side spellbook entries, not database items; keep their
   # guids far above database item ids.
   @ability_item_guid_base 0x7000_0000_0000
+  # First Ability slot of the mount spells' items.
+  @mount_slot_base 256
 
   @class_spell_fields [
     :spell4IdInnateAbilityActive00,
@@ -87,6 +98,72 @@ defmodule BezgelorProtocol.AbilityPackets do
           do: base
 
     Enum.uniq(from_levels ++ from_class ++ from_path)
+  end
+
+  @doc """
+  Spell4Base ids of the character's unlocked mount spells, in unlock order
+  (their Ability slots are #{@mount_slot_base}, #{@mount_slot_base + 1}, ...).
+  """
+  @spec mount_abilities(map()) :: [non_neg_integer()]
+  def mount_abilities(character) do
+    character
+    |> unlocked_mount_spells()
+    |> Enum.map(&spell4_base_id/1)
+    |> Enum.reject(&is_nil/1)
+    |> Enum.uniq()
+  end
+
+  defp unlocked_mount_spells(%{id: id}) when is_integer(id) do
+    BezgelorDb.Collections.get_character_mounts(id)
+  rescue
+    _ -> []
+  catch
+    :exit, _ -> []
+  end
+
+  defp unlocked_mount_spells(_character), do: []
+
+  @doc "The Ability slot of a mount spell's item (`index` in mount_abilities/1)."
+  @spec mount_slot(non_neg_integer()) :: non_neg_integer()
+  def mount_slot(index), do: @mount_slot_base + index
+
+  @doc "The mount abilities' first Ability slot."
+  def mount_slot_base, do: @mount_slot_base
+
+  @doc """
+  Packets for a mount spell the character just unlocked (NexusForever
+  HandleEffectUnlockMount: AddSpell - its ability item, ServerSpellUpdate -
+  then ServerUnlockMount). `index` is its place among the character's mount
+  abilities.
+  """
+  @spec mount_unlock_packets(map(), non_neg_integer(), non_neg_integer()) :: [{atom(), binary()}]
+  def mount_unlock_packets(character, spell4_id, index) do
+    case spell4_base_id(spell4_id) do
+      nil ->
+        []
+
+      base ->
+        [
+          encode(mount_item(character, base, index)),
+          encode(%BezgelorProtocol.Packets.World.ServerSpellUpdate{
+            spell4_base_id: base,
+            tier_index: 1,
+            activated: true
+          }),
+          encode(%BezgelorProtocol.Packets.World.ServerUnlockMount{spell4_id: spell4_id})
+        ]
+    end
+  end
+
+  defp mount_item(character, base, index) do
+    %ServerItemAdd{
+      guid: @ability_item_guid_base + character.id * 1_000 + mount_slot(index),
+      item_id: base,
+      location: :ability,
+      bag_index: mount_slot(index),
+      stack_count: 1,
+      durability: 0.0
+    }
   end
 
   @doc "Default LAS for spec 0: the class's level-1 abilities in slots 0, 1, 2, ..."
@@ -150,7 +227,14 @@ defmodule BezgelorProtocol.AbilityPackets do
         })
       end)
 
-    book = encode(%ServerAbilityBook{spells: Enum.flat_map(abilities, &book_entries/1)})
+    mounts = mount_abilities(character)
+
+    mount_items =
+      mounts
+      |> Enum.with_index()
+      |> Enum.map(fn {base, index} -> encode(mount_item(character, base, index)) end)
+
+    book = encode(%ServerAbilityBook{spells: Enum.flat_map(abilities ++ mounts, &book_entries/1)})
 
     points =
       encode(%ServerAbilityPoints{
@@ -176,7 +260,8 @@ defmodule BezgelorProtocol.AbilityPackets do
 
     cooldown_list = %ServerCooldownList{cooldowns: running}
 
-    item_packets ++ [book, points] ++ action_sets ++ amps ++ [encode(cooldown_list)]
+    item_packets ++
+      mount_items ++ [book, points] ++ action_sets ++ amps ++ [encode(cooldown_list)]
   end
 
   @doc """

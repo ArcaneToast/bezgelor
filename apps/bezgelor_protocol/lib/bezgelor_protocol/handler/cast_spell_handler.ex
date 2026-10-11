@@ -69,9 +69,8 @@ defmodule BezgelorProtocol.Handler.CastSpellHandler do
 
   defp dispatch(cast, state) do
     session = state.session_data
-    abilities = session[:abilities] || []
 
-    with base when is_integer(base) <- Enum.at(abilities, cast.bag_index),
+    with base when is_integer(base) <- ability_at(session, cast.bag_index),
          world_id when not is_nil(world_id) <- session[:world_id],
          guid when not is_nil(guid) <- session[:entity_guid] do
       ZoneInstance.cast_spell({world_id, session[:instance_id] || 1}, guid, %{
@@ -85,5 +84,15 @@ defmodule BezgelorProtocol.Handler.CastSpellHandler do
     end
 
     {:ok, state}
+  end
+
+  # Class abilities fill the Ability slots from 0, mount spells from
+  # AbilityPackets.mount_slot_base().
+  defp ability_at(session, bag_index) do
+    mount_base = BezgelorProtocol.AbilityPackets.mount_slot_base()
+
+    if bag_index >= mount_base,
+      do: Enum.at(session[:mount_abilities] || [], bag_index - mount_base),
+      else: Enum.at(session[:abilities] || [], bag_index)
   end
 end
