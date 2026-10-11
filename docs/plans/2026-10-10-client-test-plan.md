@@ -241,12 +241,41 @@ Tester is a Soldier. Full checklist: `docs/research/2026-10-10-paths.md`.
    20931/20932: SWAT mission 716 counts to 5/5 and completes.
 7. Relog: path XP, level, missions and abilities are kept.
 
+## K. More quests (new)
+
+Objective types beyond NexusForever: activating, entering areas and zones,
+spell success, collecting items, communicator calls. Full notes and checklist:
+`docs/research/2026-10-10-quest-objectives.md`. Report `[Quest]` log lines.
+
+1. **Scattered Supplies (3741).** `!tele coordinates 4339 -751 -5679` takes you
+   to Commander Durek (11066); accept it. Use 6 Exile Supply Crates nearby,
+   e.g. (4327, -735, -5504), (4387, -742, -5518), (4437, -744, -5495). Each
+   takes about a 2 s cast, and the tracker counts 1/6 to 6/6. Turn in at Durek.
+2. **The Tower (3667), then Empowered Tower (3486).** These need Reporting for
+   Duty done.
+   - Deadeye Brightland gives The Tower. Use the Master Control Panel at
+     (4146.6, -722.0, -5729.9) and turn it in there.
+   - The panel then gives Empowered Tower. Walk north along the cables
+     toward (4109, -683, -5881) and **note where the objective completes**
+     (the area trigger radius is our design).
+   - Kill 5 Crystal Guardians around (4026–4199, -695, -5830…-5919) and turn
+     in at the panel.
+3. **Securing the Area (3797).** From Durek after step 2: 8 yetis or
+   Rootbrutes, 1/8 each. This never counted before.
+4. **Communicator.** On a character without Reporting for Duty, cross into
+   another Northern Wilds zone. Durek's call should come in, and you should be
+   able to accept it with no NPC nearby. Abandon the quest: it comes back as a
+   missed call.
+5. Optional, **Fiery Distraction (3886)**: torch near (4560, -731, -5670), burn
+   huts near (4622–4796, -725, …). Report what the tracker shows per hut.
+
 ## Not in this round
 
 - Loot tables: kills give credits and, half the time, a family junk item
   (designed; no real loot tables exist).
-- Being merged as they finish (they get their own sections): mounts, more
-  quest objective types, other classes' cast methods and resources.
+- Being merged as they finish (they get their own sections): mounts and
+  other classes' cast methods and resources.
+- Timed quests (none in the starting zones).
 - Paths: holdouts, scans, vistas, datacubes and settler builds.
 - Recall, bank, mail. Kinetic Energy draining out of combat.
 
