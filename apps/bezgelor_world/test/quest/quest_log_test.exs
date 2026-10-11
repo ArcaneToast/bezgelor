@@ -197,12 +197,24 @@ defmodule BezgelorWorld.Quest.QuestLogTest do
   end
 
   test "abandon: Abandoned, deleted, and can be accepted again" do
+    # "The Tower" (3667): no communicator call delivers it.
+    log = QuestLog.new([%{id: 3667, state: 1, flags: 2, objectives: [0]}])
+    {:ok, log, events} = QuestLog.abandon(log, 3667)
+    assert [%ServerQuestStateChange{quest_id: 3667, state: 6}] = sent(events)
+    assert {:delete, 3667} in events
+    assert QuestLog.quest_state(log, 3667) == nil
+    assert {:error, :not_found} = QuestLog.abandon(log, 3667)
+  end
+
+  test "abandon a quest a communicator call delivers: back to Mentioned, accepted again" do
+    # Calls 1293 / 7057 deliver "Reporting for Duty" (NexusForever QuestAbandon).
     {:ok, log, events} = QuestLog.abandon(accepted(), @quest)
-    assert [%ServerQuestStateChange{quest_id: @quest, state: 6}] = sent(events)
-    assert {:delete, @quest} in events
-    assert QuestLog.quest_state(log, @quest) == nil
-    assert {:error, :not_found} = QuestLog.abandon(log, @quest)
-    assert {:ok, _, _} = QuestLog.accept(log, @quest, ctx())
+    assert [%ServerQuestStateChange{quest_id: @quest, state: 5}] = sent(events)
+    assert [{:save, %{state: 5, objectives: [0, 0]}}] = for({:save, _} = e <- events, do: e)
+    assert QuestLog.quest_state(log, @quest) == 5
+    # Mentioned: accepted without a quest giver in sight.
+    assert {:ok, log, _} = QuestLog.accept(log, @quest, ctx(%{visible_creatures: MapSet.new()}))
+    assert QuestLog.quest_state(log, @quest) == 1
   end
 
   test "track toggles QuestStateFlags Tracked" do

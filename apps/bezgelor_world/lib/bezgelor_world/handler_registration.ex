@@ -100,6 +100,7 @@ defmodule BezgelorWorld.HandlerRegistration do
     {:client_quest_set_tracked, QuestHandler.SetTracked},
     {:client_quest_share, QuestHandler.Share},
     {:client_quest_share_result, QuestHandler.ShareResult},
+    {:client_communicator_action, QuestHandler.CommunicatorAction},
     # Achievements
     {:client_achievement_track, AchievementHandler},
     {:client_achievement_claim, AchievementHandler},

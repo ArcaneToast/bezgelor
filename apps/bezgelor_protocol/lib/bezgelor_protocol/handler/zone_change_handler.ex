@@ -15,16 +15,15 @@ defmodule BezgelorProtocol.Handler.ZoneChangeHandler do
   client's report is used for the same bookkeeping: the session's WorldZone
   (saved at logout, used for trigger volumes; 0 after a teleport to
   coordinates until the client reports it), the zone's trigger volumes, and
-  `QuestManager.ObjectiveUpdate(EnterZone, zoneId)` in the zone instance, and
+  `QuestManager.ObjectiveUpdate(EnterZone, zoneId)` in the zone instance (for
+  the zone and its parent zones, which also starts server-started communicator
+  calls for the zone: `BezgelorWorld.Zone.PlayerQuests.zone_entered/4`), and
   the zone's path episode (`BezgelorWorld.Zone.PlayerPaths.zone_changed/2`).
   NexusForever's "New Zone" chat line and zone tutorial aren't sent.
   """
 
   @behaviour BezgelorProtocol.Handler
   @compile {:no_warn_undefined, [BezgelorWorld.TriggerManager, BezgelorWorld.Zone.Instance]}
-
-  # QuestObjectiveType.EnterZone (data = WorldZone id)
-  @objective_enter_zone 17
 
   alias BezgelorProtocol.PacketReader
 
@@ -66,12 +65,7 @@ defmodule BezgelorProtocol.Handler.ZoneChangeHandler do
 
     with world_id when not is_nil(world_id) <- session[:world_id],
          guid when not is_nil(guid) <- session[:entity_guid] do
-      BezgelorWorld.Zone.Instance.quest_objective(
-        {world_id, session[:instance_id] || 1},
-        guid,
-        @objective_enter_zone,
-        zone_id
-      )
+      BezgelorWorld.Zone.Instance.zone_entered({world_id, session[:instance_id] || 1}, guid, zone_id)
 
       # Another top-level zone can have another path episode.
       BezgelorWorld.Zone.Instance.path({world_id, session[:instance_id] || 1}, guid, {:zone, zone_id})

@@ -17,7 +17,9 @@ defmodule BezgelorWorld.Quest.Info do
           type: non_neg_integer(),
           data: non_neg_integer(),
           count: non_neg_integer(),
-          flags: non_neg_integer()
+          flags: non_neg_integer(),
+          target_group: non_neg_integer(),
+          locations: [non_neg_integer()]
         }
 
   @type t :: %__MODULE__{
@@ -62,6 +64,13 @@ defmodule BezgelorWorld.Quest.Info do
   @objective_optional 0x0020
   @objective_unknown_0200 0x0200
 
+  @indicator_keys [
+    :worldLocationsIdIndicator00,
+    :worldLocationsIdIndicator01,
+    :worldLocationsIdIndicator02,
+    :worldLocationsIdIndicator03
+  ]
+
   # QuestObjectiveType values whose progress is "dynamic" (per mille).
   @dynamic_types [2, 8, 15, 16, 46]
 
@@ -79,7 +88,13 @@ defmodule BezgelorWorld.Quest.Info do
             type: Map.get(o, :type, 0),
             data: Map.get(o, :data, 0),
             count: Map.get(o, :count, 0),
-            flags: Map.get(o, :flags, 0)
+            flags: Map.get(o, :flags, 0),
+            # QuestObjective targetGroupIdRewardPane: the TargetGroup of the
+            # creatures the objective is about (when `data` doesn't name them).
+            target_group: Map.get(o, :targetGroupIdRewardPane, 0),
+            # worldLocationsIdIndicator00-03: WorldLocation2 map markers.
+            locations:
+              for(k <- @indicator_keys, l = Map.get(o, k, 0), l != 0, do: l)
           }
         end
 
@@ -179,6 +194,17 @@ defmodule BezgelorWorld.Quest.Info do
   def dynamic?(objective) do
     objective.type in @dynamic_types and objective.count > 1 and
       (objective.flags &&& @objective_unknown_0200) == 0
+  end
+
+  @doc """
+  A hidden objective with nothing to drive it: no data, no target group and no
+  map marker (e.g. QuestObjective 13391 in "Contact with Thayd"). Carbine's
+  server scripts completed these; here they complete with the quest's other
+  objectives, like optional ones.
+  """
+  def undriven?(objective) do
+    hidden?(objective) and objective.data == 0 and Map.get(objective, :target_group, 0) == 0 and
+      Map.get(objective, :locations, []) == []
   end
 
   @doc "The progress at which the objective is complete."

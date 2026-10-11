@@ -183,7 +183,8 @@ defmodule BezgelorData.Store do
     # Quests (NexusForever QuestInfo, XpManager, AssetManager target groups)
     :xp_per_level,
     :quest2_difficulties,
-    :target_groups
+    :target_groups,
+    :communicator_messages
   ]
 
   # Secondary index tables for efficient lookups by foreign key
@@ -1826,6 +1827,10 @@ defmodule BezgelorData.Store do
   @spec get_quest2_difficulty(non_neg_integer()) :: {:ok, map()} | :error
   def get_quest2_difficulty(id), do: get(:quest2_difficulties, id)
 
+  @doc "CommunicatorMessages entry by id (sparse: absent columns are 0)."
+  @spec get_communicator_message(non_neg_integer()) :: {:ok, map()} | :error
+  def get_communicator_message(id), do: get(:communicator_messages, id)
+
   @doc "TargetGroup entry (type, data0..data6) by id."
   @spec get_target_group(non_neg_integer()) :: {:ok, map()} | :error
   def get_target_group(id), do: get(:target_groups, id)
@@ -2463,6 +2468,9 @@ defmodule BezgelorData.Store do
       fn -> load_client_table(:xp_per_level, "XpPerLevel.json", "xpperlevel") end,
       fn -> load_client_table(:quest2_difficulties, "Quest2Difficulty.json", "quest2difficulty") end,
       fn -> load_client_table(:target_groups, "TargetGroup.json", "targetgroup") end,
+      fn ->
+        load_client_table(:communicator_messages, "CommunicatorMessages.json", "communicatormessages")
+      end,
       # Character customization
       fn -> load_character_customizations() end,
       # Item display source entries

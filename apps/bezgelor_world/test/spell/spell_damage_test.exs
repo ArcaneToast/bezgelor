@@ -178,17 +178,21 @@ defmodule BezgelorWorld.Spell.SpellDamageTest do
            ]
 
     # The combat log and damage come before SpellGo (NexusForever order).
-    # Knockdown aura, then the damage (combat log, health), then SpellGo.
+    # Knockdown aura, then the damage (combat log, health), then SpellGo, then
+    # the cast's quest SpellSuccess report.
     assert Enum.map(actions, &elem(&1, 0)) == [
              :to_caster,
              :apply_aura,
              :to_all,
              :damage,
-             :to_all
+             :to_all,
+             :spell_success
            ]
 
     assert {:apply_aura, _, %{cc_state: 8, duration: 3000, cast_id: 1}} =
              List.keyfind(actions, :apply_aura, 0)
+
+    assert {:spell_success, 58591, [mob.guid]} == List.last(actions)
   end
 
   test "Kick misses creatures behind the caster or out of range" do
@@ -276,8 +280,12 @@ defmodule BezgelorWorld.Spell.SpellDamageTest do
     {caster, actions} = execute(@relentless_strikes, [])
 
     # The caster casts 70033 (not user-initiated), which executes like any cast.
-    assert [{:to_all, :server_spell_go, _}, {:to_all, :server_spell_start, _}, {:schedule, _delay, id}] =
-             actions
+    assert [
+             {:to_all, :server_spell_go, _},
+             {:spell_success, 32078, []},
+             {:to_all, :server_spell_start, _},
+             {:schedule, _delay, id}
+           ] = actions
 
     mob = creature(1, ahead(2.0))
     {_caster, actions} = Caster.execute(caster, id, @player, 0, world([mob]))

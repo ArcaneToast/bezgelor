@@ -6,12 +6,15 @@ defmodule BezgelorWorld.Quest.Relations do
     * quest givers and receivers, from Creature2 questIdGiven00-24 and
       questIdReceive00-24 (NexusForever `GlobalQuestManager.InitialiseQuestRelations`);
     * the target groups a creature belongs to, from TargetGroup entries of type
-      CreatureIdGroup (1) (NexusForever `AssetManager.CacheCreatureTargetGroups`).
+      CreatureIdGroup (1) (NexusForever `AssetManager.CacheCreatureTargetGroups`)
+      and of type 11, groups of groups (e.g. 3980 = groups 3981, 9109, ...),
+      which NexusForever doesn't expand.
   """
 
   alias BezgelorData.Store
 
   @creature_id_group 1
+  @group_id_group 11
 
   @doc "Creature ids that give `quest_id`."
   @spec givers(non_neg_integer()) :: [non_neg_integer()]
@@ -68,21 +71,46 @@ defmodule BezgelorWorld.Quest.Relations do
     end)
   end
 
+  # A creature's groups: the CreatureIdGroup (1) entries listing it, and the
+  # TargetGroupIdGroup (11) entries listing one of those (recursively). Kill
+  # objectives such as KillTargetGroups name groups of groups.
   defp creature_target_groups do
     cached(:target_groups, fn ->
-      :target_groups
-      |> Store.list()
-      |> Enum.filter(&(Map.get(&1, :type) == @creature_id_group))
-      |> Enum.reduce(%{}, fn group, acc ->
-        Enum.reduce(0..6, acc, fn i, acc ->
-          case Map.get(group, :"data#{i}", 0) do
-            0 -> acc
-            creature_id -> Map.update(acc, creature_id, [group.id], &[group.id | &1])
-          end
+      groups = Store.list(:target_groups)
+      by_id = Map.new(groups, &{&1.id, &1})
+
+      Enum.reduce(groups, %{}, fn group, acc ->
+        group.id
+        |> creatures_of(by_id, MapSet.new())
+        |> Enum.reduce(acc, fn creature_id, acc ->
+          Map.update(acc, creature_id, [group.id], &[group.id | &1])
         end)
       end)
       |> sort_values()
     end)
+  end
+
+  defp creatures_of(id, by_id, seen) do
+    case Map.get(by_id, id) do
+      nil ->
+        []
+
+      group ->
+        members = for i <- 0..6, m = Map.get(group, :"data#{i}", 0), m != 0, do: m
+
+        case Map.get(group, :type) do
+          @creature_id_group ->
+            members
+
+          @group_id_group ->
+            if MapSet.member?(seen, id),
+              do: [],
+              else: Enum.flat_map(members, &creatures_of(&1, by_id, MapSet.put(seen, id)))
+
+          _ ->
+            []
+        end
+    end
   end
 
   defp sort_values(map), do: Map.new(map, fn {k, v} -> {k, v |> Enum.uniq() |> Enum.sort()} end)

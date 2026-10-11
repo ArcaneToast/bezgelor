@@ -12,6 +12,7 @@ defmodule BezgelorProtocol.ClientOracle.QuestPacketsTest do
 
   alias BezgelorProtocol.Packets.World.{
     ServerCombatReward,
+    ServerCommunicatorMessage,
     ServerDialogStart,
     ServerEntityStatUpdateInteger,
     ServerExperienceGained,
@@ -103,5 +104,20 @@ defmodule BezgelorProtocol.ClientOracle.QuestPacketsTest do
       ],
       daily_random_seed: 0
     })
+  end
+
+  describe "ServerCommunicatorMessage (0x0757)" do
+    test "accepted whole and rejected when cut short" do
+      packet = %ServerCommunicatorMessage{communicator_messages_id: 7057, check_conditions: true}
+      accepts(ServerCommunicatorMessage, packet)
+      accepts(ServerCommunicatorMessage, %{packet | communicator_messages_id: 0x7FFF, check_conditions: false})
+
+      payload = ClientOracle.encode(ServerCommunicatorMessage, packet)
+      assert {:error, _} = ClientOracle.accepts?(:server_communicator_message, binary_part(payload, 0, 1))
+    end
+  end
+
+  test "ServerQuestStateChange Mentioned (5)" do
+    accepts(ServerQuestStateChange, %ServerQuestStateChange{quest_id: 3480, state: 5})
   end
 end

@@ -222,14 +222,17 @@ defmodule BezgelorProtocol.ClientOracle.WorldPacketsTest do
       }
     end
 
-    for {name, type} <- [non_player: 0, simple: 10, simple_collidable: 32] do
+    for {name, type} <- [non_player: 0, collectable_unit: 8, simple: 10, simple_collidable: 32] do
       test "creature spawn as #{name}" do
         packet = ServerEntityCreate.from_creature(creature_state(unquote(type)))
+        payload = ClientOracle.encode(ServerEntityCreate, packet)
 
-        assert :ok =
+        assert :ok = ClientOracle.accepts?(:server_entity_create, payload)
+
+        assert {:error, _} =
                  ClientOracle.accepts?(
                    :server_entity_create,
-                   ClientOracle.encode(ServerEntityCreate, packet)
+                   binary_part(payload, 0, byte_size(payload) - 4)
                  )
       end
     end

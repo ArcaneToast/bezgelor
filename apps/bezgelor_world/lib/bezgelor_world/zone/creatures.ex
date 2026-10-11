@@ -54,7 +54,8 @@ defmodule BezgelorWorld.Zone.Creatures do
   def load_spawns(%__MODULE__{world_id: world_id} = cs) do
     case Store.get_creature_spawns(world_id) do
       {:ok, zone_data} ->
-        {count, cs} = spawn_from_definitions(cs, zone_data.creature_spawns)
+        spawns = zone_data.creature_spawns ++ collectables(zone_data)
+        {count, cs} = spawn_from_definitions(cs, spawns)
         Logger.info("Loaded #{count} creature spawns for world #{world_id}")
         {count, %{cs | loaded: true}}
 
@@ -63,6 +64,26 @@ defmodule BezgelorWorld.Zone.Creatures do
         {0, %{cs | loaded: true}}
     end
   end
+
+  # CollectableUnit (entity type 8) object spawns that aren't creature spawns
+  # too: quest objects to gather from, such as the 23 Exile Supply Crates
+  # (12919) of "Scattered Supplies" in Northern Wilds. They share the creature
+  # entity model (NexusForever CollectableUnitEntityModel) and are activated
+  # like any quest object. Other object-only types (doors, mailboxes,
+  # platforms, portals) have models of their own and stay unspawned.
+  @collectable_unit 8
+
+  defp collectables(zone_data) do
+    known =
+      MapSet.new(zone_data.creature_spawns, fn s -> {s.creature_id, rounded(s.position)} end)
+
+    for s <- Map.get(zone_data, :object_spawns, []),
+        Map.get(s, :entity_type) == @collectable_unit,
+        not MapSet.member?(known, {s.creature_id, rounded(s.position)}),
+        do: s
+  end
+
+  defp rounded(position), do: Enum.map(position, &Float.round(&1 / 1, 1))
 
   @doc "Spawn the creatures of one area of the world."
   @spec load_area_spawns(t(), non_neg_integer()) :: {non_neg_integer(), t()}
