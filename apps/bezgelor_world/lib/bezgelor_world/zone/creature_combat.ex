@@ -56,6 +56,10 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   @reach_margin 0.75
   @default_run_speed 7.0
   @default_attack_interval 2_000
+  # A swing every 1.5 s (the auto-attack's global cooldown) started each new
+  # cast before the last swing animation finished, so swings went missing in
+  # the client (2026-10-10 test). Creatures attack no faster than this.
+  @min_attack_interval 2_500
 
   @type players :: %{non_neg_integer() => map()}
   @type cast :: {non_neg_integer(), map()}
@@ -210,10 +214,15 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     end
   end
 
+  # Alternates the family's Auto-Attack #1 and #2 when it has both (two swing
+  # animations).
   defp attack(c, target_guid, profile, now) do
     if now >= (Map.get(c, :next_attack_at) || now) and profile.spell4_id do
-      {Map.put(c, :next_attack_at, now + profile.interval),
-       [{guid(c), %{spell4_id: profile.spell4_id, target_id: target_guid, user_initiated: false}}]}
+      swing = Map.get(c, :swing, 0)
+      spell4_id = Enum.at(profile.attacks, rem(swing, length(profile.attacks)))
+
+      {c |> Map.put(:next_attack_at, now + profile.interval) |> Map.put(:swing, swing + 1),
+       [{guid(c), %{spell4_id: spell4_id, target_id: target_guid, user_initiated: false}}]}
     else
       {c, []}
     end
@@ -310,12 +319,42 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
 
     %{
       spell4_id: spell4_id,
+      attacks: if(spell4_id, do: [spell4_id | List.wrap(second_attack(spell4_id))], else: []),
       object?: auto_attack == 0,
       range: range,
-      interval: interval,
+      interval: max(interval, @min_attack_interval),
       run_speed: (model_info && Store.get_model_run_speed(model_info)) || @default_run_speed,
       hit_radius: Unit.from_creature(c).hit_radius
     }
+  end
+
+  # "... Auto-Attack #2 ..." for an "... Auto-Attack #1 ..." spell, if it exists.
+  defp second_attack(spell4_id) do
+    with {:ok, %{description: description}} when is_binary(description) <- Store.get(:spells, spell4_id),
+         true <- String.contains?(description, "#1") do
+      wanted = String.replace(description, "#1", "#2")
+
+      Enum.find_value(spells_by_description(), fn {d, id} -> if d == wanted, do: id end)
+    else
+      _ -> nil
+    end
+  end
+
+  defp spells_by_description do
+    case :persistent_term.get({__MODULE__, :auto_attack_descriptions}, nil) do
+      nil ->
+        index =
+          for spell <- Store.list(:spells),
+              is_binary(Map.get(spell, :description)),
+              String.contains?(spell.description, "Auto-Attack #2"),
+              do: {spell.description, spell.id}
+
+        :persistent_term.put({__MODULE__, :auto_attack_descriptions}, index)
+        index
+
+      index ->
+        index
+    end
   end
 
   defp model_info_id(nil), do: nil
