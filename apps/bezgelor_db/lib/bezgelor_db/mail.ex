@@ -86,15 +86,62 @@ defmodule BezgelorDb.Mail do
     Repo.aggregate(from(m in Mail, where: m.recipient_id == ^recipient_id), :count)
   end
 
-  @doc "Distinct recipients of mail whose `deliver_at` is in `(from, to]` (timed deliveries that arrived)."
-  @spec due_recipients(DateTime.t(), DateTime.t()) :: [integer()]
-  def due_recipients(from, to) do
+  @doc "`{recipient_id, mail_id}` of mail whose `deliver_at` is in `(from, to]` (timed deliveries that arrived)."
+  @spec due_deliveries(DateTime.t(), DateTime.t()) :: [{integer(), integer()}]
+  def due_deliveries(from, to) do
     from(m in Mail,
       where: m.deliver_at > ^from and m.deliver_at <= ^to,
-      distinct: true,
-      select: m.recipient_id
+      order_by: [asc: m.id],
+      select: {m.recipient_id, m.id}
     )
     |> Repo.all()
+  end
+
+  @doc "The delivered, unexpired mails of a recipient among `ids`, oldest first, with attachments."
+  @spec list_by_ids(integer(), [integer()], DateTime.t()) :: [Mail.t()]
+  def list_by_ids(_recipient_id, [], _now), do: []
+
+  def list_by_ids(recipient_id, ids, now) do
+    from(m in Mail,
+      where: m.recipient_id == ^recipient_id and m.id in ^ids and m.deliver_at <= ^now,
+      where: is_nil(m.expires_at) or m.expires_at > ^now,
+      order_by: [asc: m.id],
+      preload: [attachments: ^attachments_query()]
+    )
+    |> Repo.all()
+  end
+
+  @doc """
+  Renumber the attachments of a recipient's mails to 0, 1, 2, ... (no gaps
+  where some were taken). The client names an attachment by its position in
+  the list it was sent, so this is done when a client starts with a fresh
+  inbox (login), never while it holds the old numbering. Returns how many
+  attachments changed index.
+  """
+  @spec compact_attachment_indexes(integer()) :: non_neg_integer()
+  def compact_attachment_indexes(recipient_id) do
+    from(a in MailAttachment,
+      join: m in Mail,
+      on: m.id == a.mail_id,
+      where: m.recipient_id == ^recipient_id,
+      order_by: [asc: a.mail_id, asc: a.index],
+      select: {a.id, a.mail_id, a.index}
+    )
+    |> Repo.all()
+    |> Enum.group_by(&elem(&1, 1))
+    |> Enum.reduce(0, fn {_mail_id, rows}, changed ->
+      # Ascending: a new index is always lower than the old one and free by then.
+      rows
+      |> Enum.with_index()
+      |> Enum.reduce(changed, fn
+        {{_id, _mail, index}, index}, acc ->
+          acc
+
+        {{id, _mail, _old}, new}, acc ->
+          {1, _} = from(a in MailAttachment, where: a.id == ^id) |> Repo.update_all(set: [index: new])
+          acc + 1
+      end)
+    end)
   end
 
   @doc "Mail whose `expires_at` has passed, oldest first (at most `limit`), with attachments."

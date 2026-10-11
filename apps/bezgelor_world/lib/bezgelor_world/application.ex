@@ -41,7 +41,9 @@ defmodule BezgelorWorld.Application do
       # Dynamic supervisor for zone instances (5s shutdown)
       Supervisor.child_spec(BezgelorWorld.Zone.InstanceSupervisor, shutdown: 5000),
       # Groups (parties) across zone instances (NexusForever GroupServer)
-      BezgelorWorld.Group.Manager
+      BezgelorWorld.Group.Manager,
+      # Mail across characters and zones: pushes, timed delivery, expiry, send rate limit
+      BezgelorWorld.Mail.Service
     ]
 
     server_children =

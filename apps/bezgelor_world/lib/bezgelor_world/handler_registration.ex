@@ -29,7 +29,9 @@ defmodule BezgelorWorld.HandlerRegistration do
     ItemDeleteHandler,
     ItemMoveHandler,
     ItemSplitHandler,
+    MailHandler,
     NpcHandler,
+    PlayerInfoHandler,
     QuestHandler,
     RapidTransportHandler,
     TaxiHandler,
@@ -41,7 +43,7 @@ defmodule BezgelorWorld.HandlerRegistration do
   require Logger
 
   # Only handlers for messages the real client sends, with packet readers checked
-  # against the client's layout. Systems still to be ported (mail, friends, guilds,
+  # against the client's layout. Systems still to be ported (friends, guilds,
   # titles, ...) add their registrations here when they land.
   @registrations [
     # Chat (NexusForever ClientChatHandler: ! commands, local and zone channels;
@@ -69,6 +71,17 @@ defmodule BezgelorWorld.HandlerRegistration do
     {:client_quest_share, QuestHandler.Share},
     {:client_quest_share_result, QuestHandler.ShareResult},
     {:client_communicator_action, QuestHandler.CommunicatorAction},
+    # Mail (NexusForever Handler/Mail; BezgelorWorld.Mail, Mail.Service)
+    {:client_mail_send, MailHandler.Send},
+    {:client_mail_open, MailHandler.Open},
+    {:client_mail_delete, MailHandler.Delete},
+    {:client_mail_pay_cod, MailHandler.PayCod},
+    {:client_mail_return, MailHandler.Return},
+    {:client_mail_take_attachment, MailHandler.TakeAttachment},
+    {:client_mail_take_cash, MailHandler.TakeCash},
+    {:client_mail_take_all_from_selection, MailHandler.TakeAll},
+    # Who is this character identity? (a mail's sender, ...)
+    {:client_player_info_request, PlayerInfoHandler},
     # Paths: ClientPathChangeRequest / ClientPathUnlockRequest are protocol
     # handlers (PacketRegistry) that call the zone instance.
     # Groups (NexusForever Handler/Group -> GroupServer; BezgelorWorld.Group.Manager)

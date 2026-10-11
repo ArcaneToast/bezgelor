@@ -21,12 +21,16 @@ defmodule BezgelorProtocol.Packets.World.ClientEntityInteract do
   # NexusForever InteractionType values used by the server.
   @talk_to 0x25
   @vendor 0x31
+  @mail 0x44
 
   @doc "InteractionType TalkTo (quest NPCs and dialog)."
   def talk_to, do: @talk_to
 
   @doc "InteractionType Vendor."
   def vendor, do: @vendor
+
+  @doc "InteractionType Mail (a mailbox; the client opens the window itself)."
+  def mail, do: @mail
 
   @impl true
   def opcode, do: :client_entity_interact

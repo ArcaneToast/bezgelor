@@ -45,6 +45,10 @@ defmodule BezgelorWorld.Inventory do
   @family_flag_bag 0x100
 
   @containers %{@equipped => :equipped, @inventory => :bag, @bank => :bank}
+
+  # Item state an item keeps when it leaves and re-enters the inventory (mail):
+  # saved with a new item when its `stored` map has them.
+  @carried_attrs [:max_durability, :charges, :random_seed, :enchant_id, :gem_ids]
   @locations %{equipped: @equipped, bag: @inventory, bank: @bank}
 
   defstruct character_id: nil, bags: %{}, original: %{}, new_items: [], packets: [], next_ref: 1
@@ -605,6 +609,20 @@ defmodule BezgelorWorld.Inventory do
     |> elem(0)
   end
 
+  @doc """
+  Take a whole item (its full stack) out of the Inventory bags by guid, for
+  mail: `{:ok, model, item}` (ServerItemDelete with `reason`), or
+  `{:error, :no_item | :not_in_bags}` (equipped and bank items can't be mailed).
+  """
+  @spec take_whole(t(), term(), atom()) :: {:ok, t(), map()} | {:error, :no_item | :not_in_bags}
+  def take_whole(model, guid, reason \\ :mail) do
+    case get_item_by_guid(model, guid) do
+      nil -> {:error, :no_item}
+      %{location: @inventory} = item -> {:ok, model |> remove_item(item) |> delete_item(item, reason), item}
+      _ -> {:error, :not_in_bags}
+    end
+  end
+
   @doc "Reduce an item's stack (e.g. part of a stack sold); ServerItemStackCountUpdate."
   def set_stack_count(model, item, count, reason \\ :no_reason),
     do: stack_count_update(model, item, count, reason)
@@ -692,7 +710,8 @@ defmodule BezgelorWorld.Inventory do
            max_stack: item.info.max_stack,
            durability: item.stored.durability,
            bound: item.stored.bound
-         }}
+         }
+         |> Map.merge(Map.take(item.stored, @carried_attrs))}
       end
 
     updates ++ inserts
