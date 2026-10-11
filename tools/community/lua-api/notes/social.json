@@ -1,0 +1,592 @@
+{
+  "addons": {
+    "Mail": {
+      "purpose": "Inbox list, read-message windows and the compose window. Handles taking attachments and money, paying or refusing COD, returning, deleting and replying.",
+      "server_state": [
+        "MailSystemLib.GetInbox() must return messages; each message is keyed by msg:GetIdStr(). The server must have sent the mail list (ServerMailAvailable). The client then fires AvailableMail(arMail, bIsNewMail) (inferred: trace shows only ItemDeprecationAlert, depth 3, for ServerMailAvailable).",
+        "msg:GetMessageInfo() fields used: strSenderName, eSenderType (MailSystemLib.EmailType_GMMail / EmailType_Creature / EmailType_Character), strSubject, strBody, bIsRead, bIsGift, bNoExpiry, fExpirationTime (days, float; < 0 means expired), monGift, monCod, bIsReturnable, and arAttachments[] {itemAttached, nStackCount, nServerIndex, itemModData}",
+        "MailSystemLib.AtMailbox() must be true (a mailbox interaction is active) before the UI allows taking attachments or money, paying COD, or attaching items and money to new mail",
+        "ServerMailUnavailable -> UnavailableMail(arMailIds) removes rows; ServerMailResult and ServerMailTakeAttachment -> MailResult(eResult) plus RefreshMail(strMailId) (traced)",
+        "MailBoxActivate is fired by the client itself when it interacts with an NPC of interaction type 0x44 Mail. MailBoxDeactivate fires when the server sends ServerInteractionChange (traced)."
+      ],
+      "notable_logic": [
+        "MailBoxActivate opens the window and calls PopulateList(). ToggleMailWindow (keybind) also opens it from anywhere, read-only in practice because AtMailbox() is false.",
+        "The list sorts GM mail first, then by GetExpirationTime(). Rows refresh on a timer in batches limited to 100 ms each. Opened messages are sent to MarkMultipleMessagesAsRead in batches.",
+        "The unread count (bIsRead == false) drives the InterfaceMenuList alert. It is recalculated on SubZoneChanged, AvailableMail and UnavailableMail even when the window is closed.",
+        "Bulk actions: Take is enabled only at a mailbox with gift money or attachments. Delete is enabled only when the mail has no gift, no attachments and no COD. Both bulk actions show a confirm dialog first.",
+        "Compose: Send requires non-empty To, Realm, Subject AND Body, IsTextValid(MailSubject/MailBody, Strict), no Chat privilege restriction, and money >= GetSendCost(speed, attachments). Attachments additionally require AtMailbox().",
+        "Attachments are limited to 10 (knMaxAttachments / GetAttachmentMaxCount()). Items must be IsAlwaysTradeable() or IsAccountTradeable(); otherwise the UI shows Mail_CannotTransferItem locally. Attached inventory slots are locked with LockInventorySlot and unlocked when the window closes.",
+        "COD is only possible with attachments at a mailbox. Delivery speed defaults to MailDeliverySpeed_Hour (Instant/Hour/Day selectable only with attachments). VIP accounts are capped by GameLib.GetMoneyTradeLimit().",
+        "Reading a mail: Delete needs 0 attachments and no gift. Reply only works for EmailType_Character. Return/ReportSpam need bIsReturnable. Accepting COD needs enough cash and AtMailbox(); refusing COD calls ReturnToSender."
+      ]
+    },
+    "Housing": {
+      "purpose": "The housing edit suite: HousingDecorate (crate and vendor decor placement), HousingLandscape (plot plugs), HousingRemodel (exterior/interior/community remodel, property settings, rename, random-visit list, community plots), HousingList (placed-decor list), HousingDatachron (legacy datachron buttons), and DecorPreview/PlugPreview (model previews).",
+      "server_state": [
+        "HousingPanelControlOpen(idPropertyInfo, idZone, bPlayerIsInside) is the master on-property signal that every module listens to (traced from ServerHousingOwnership, depth 2). HousingPanelControlClose is fired via ServerHousingOwnership (traced) and ServerChangeWorld (traced, depth 2).",
+        "HousingLib.GetResidence() must be non-nil before HousingPanelControlOpen fires in a housing world. HousingDecorate:PrepUi calls GetResidence():IsWarplotResidence() without a nil check.",
+        "ServerHousingResidences -> HousingPropertiesRecieved and ServerHousingPlots -> HousingPlotsRecieved (traced). Residence getters used include GetPropertyName, IsCommunityResidence, IsWarplotResidence, GetResidencePrivacyLevel, GetNeighborHarvestSplit/GardenSplit, GetNum/Max placed and owned decor counts, GetDecorCrateList and GetPlacedDecorList.",
+        "HousingLib.GetPlot(i) returns plot objects (GetPlugItemId, GetPlugFacing, IsActive, IsBuilding, NeedsRepair, GetRepairCosts, CanBeRotated, GetPlugItemUpgrade). Plot 1 is the house plug; tPlot.isBuilding disables Remodel.",
+        "The plug catalogue comes from HousingLib.GetVendorList() after RequestVendorList -> ClientHousingVendorList (traced). The reply ServerHousingVendorList -> HousingVendorListRecieved is traced.",
+        "ServerHousingResult -> HousingResult(strName, eResult) (traced); every module uses it to reset previews and refresh. ServerHousingRandomResidenceList -> HousingRandomResidenceListRecieved (traced). ServerHousingCommunityRename -> CommunityRenameResult (traced)."
+      ],
+      "notable_logic": [
+        "Each module opens from generic HUD events (HousingButtonCrate, HousingButtonVendor, HousingButtonList, HousingButtonRemodel, HousingButtonLandscape) and closes the others when it opens. If bPlayerIsInside changes between panel opens, open windows close.",
+        "HousingDecorate: GetDecorCatalogList (vendor) or GetResidence():GetDecorCrateList (crate). Previews come from PreviewVendorDecor / PreviewCrateDecor and are committed with decor:Place() (ClientHousingDecorUpdate, traced). Vendor buy-to-crate uses PurchaseDecorIntoCrate(idInfo). The UI checks client-side that the player can afford it, that placement is valid (ValidatePlacement) and that exterior placed count is within GetCurrentMaxPlacedDecorExterior().",
+        "HousingDecorate refreshes on HousingMyResidenceDecorChanged(decor) and HousingResult. HousingResult_Mannequin_NotEmpty shows a dedicated warning. Dragging a bag item of type housing interior furniture or exterior accent calls AddItemToCrate (ClientHousingAddItemToCrate, traced). SendDecorToInventory is commented out.",
+        "HousingLandscape calls RequestVendorList on load and again on each open. plot:PlacePlug(id, false) first; the client fires HousingConfirmReplace when a plug would be replaced, and the confirm calls PlacePlug(id, true). It also uses RemovePlug, RepairPlug and HousingLib.SetPlugRotation. The starter tent plug cannot be removed. Warplots show GetWarplotMaintenanceCost().",
+        "HousingRemodel: the exterior tabs are enabled only when the matching GetRemodel*List is non-empty. Commit sends residence:ModifyResidenceDecor(roof, wallpaper, entry, door, sky, music, ground); community residences pass only sky/music/ground. Interior commits use PurchaseInteriorWallpaper(...).",
+        "Property rename costs HousingLib.PropertyRenameCost in Renown and is free if the residence is unnamed. Names are validated with IsTextValid(HousingResidenceName). HousingNamePropertyOpen forces the rename popup.",
+        "Random visit list: RequestRandomResidenceList / RequestRandomCommunityList fill rows {nId, strCharacterName or strCommunityLeader, strResidenceName}. Visiting uses RequestVisitPlayer(name), RequestRandomVisit(nId), RequestVisitCommunityByName or RequestRandomCommunityVisit (all ClientHousingVisit, traced). TeleportHome calls RequestTakeMeHome.",
+        "Community settings popup: guild:RequestMembers() plus RequestCommunityPlacedResidencesList(), which waits for HousingCommunityPlacedResidencesListRecieved(tList). Plot reserve/revoke depends on GetReservedCommunityPlotIndex, CanReserveCommunityPlot, CanRevokeCommunityPlotReservations and tPlotInfo.strReservedBy. There are 5 plots. Community rename goes through GenericEvent_ServiceTokenPrompt with CodeEnumConfirmButtonType.RenameCommunity."
+      ]
+    },
+    "HousingAlerts": {
+      "purpose": "Turns HousingResult codes into chat or system messages. Windows that want the result inline can claim it through an intercept mechanism.",
+      "server_state": [
+        "ServerHousingResult -> HousingResult(strName, eResult) (traced); eResult values are the HousingLib.HousingResult_* constants"
+      ],
+      "notable_logic": [
+        "Codes have simple strings (Decor_*, Plug_*, InvalidPermissions, InvalidResidence, Failed, MustHaveResidenceName, CommunityNotFound, some Neighbor_*) or complex strings that take strName (Neighbor_* including Success, RequestTimedOut, PlayerNotFound, PlayerNotOnline, PlayerWrongFaction, AlreadyNeighbors, InvitePending).",
+        "Another addon fires HousingResultInterceptRequest(wnd, arResultSet). When a matching result arrives, HousingAlerts fires HousingResultInterceptResponse(eResult, wnd, strMsg) instead of posting to chat. The intercept is single-use.",
+        "Results that are not intercepted are posted to ChatChannel_System, wrapped in HousingList_Error, or Warplot_Error when on a warplot residence."
+      ]
+    },
+    "NeighborList": {
+      "purpose": "The Neighbors tab of the Social panel: lists neighbors and roommates; handles adding by name, permission changes, visiting, and accepting or declining neighbor invites.",
+      "server_state": [
+        "HousingLib.GetNeighborList() entries: nId, strCharacterName, ePermissionNeighbor (HousingLib.NeighborPermissionLevel.Normal/Roommate/Account), nLevel, nClassId, nPathId, fLastOnline (0 = online, otherwise days), and a zone string shown when online",
+        "ServerHousingNeighbourUpdate -> HousingNeighborUpdate / HousingNeighborsLoaded (traced); both refresh the list",
+        "ServerHousingResult -> HousingNeighborInviteAccepted / HousingNeighborInviteDeclined (traced)",
+        "ServerHousingNeighbourInviteReceived -> HousingNeighborInviteRecieved(strInviterName) (traced)",
+        "HousingPrivacyUpdated(bIsPrivate) comes from ServerHousingBasics (traced)"
+      ],
+      "notable_logic": [
+        "The window is created by GenericEvent_InitializeNeighbors from SocialPanel. SocialPanel only enables the Neighbors tab when HousingLib.IsResidenceOwner() is true.",
+        "When shown, it registers a HousingResultInterceptRequest for all Neighbor_* and Visit_* results (Visit_Private, Visit_Ignored, Visit_InvalidWorld, Visit_Failed). Intercepted messages are shown in the window and also posted to the system channel.",
+        "Add: NeighborInviteByName(strName) (opcode 0x512, traced). The UI immediately posts 'added to neighbors' locally without waiting for the server.",
+        "Permission toggle: NeighborSetPermission(nId, Roommate or Normal) (traced). Account-level neighbors cannot be modified.",
+        "Visit: VisitNeighborResidence(nId). It is enabled only while HousingLib.IsHousingWorld() is true.",
+        "An invite popup can arrive at any time (registered at load): accepting calls NeighborInviteAccept() and declining calls NeighborInviteDecline() (both opcode 0x513, traced). Neither takes arguments, so the server must track the single pending invite.",
+        "Removing a neighbor is done from ContextMenuPlayer with HousingLib.NeighborEvict(tNeighbor.nId) (ClientHousingNeighbourEvict, traced)."
+      ]
+    },
+    "Guild": {
+      "purpose": "Guild tab host inside the Social panel. Switches between the Info, Roster and Perks sub-addons and shows the guild invite popup.",
+      "server_state": [
+        "GuildLib.GetGuilds() must contain a guild with GetType() == GuildLib.GuildType_Guild. ServerGuildInit, ServerGuildJoin and ServerGuildRemove -> GuildChange (traced).",
+        "GuildLib:IsLoading() must eventually return false",
+        "The guild invite arrives as GuildInvite(strGuildName, strInvitorName, eGuildType, tFlags) via ServerGuildInvite (traced). tFlags.bTax shows a tax notice."
+      ],
+      "notable_logic": [
+        "If there is no guild, or the guild list is still loading, the UI shows JoinContainer with the tabs disabled and retries OnGuildOn every 1 s on a timer.",
+        "Tab buttons fire Guild_ToggleInfo, Guild_ToggleRoster and Guild_TogglePerks with the content window. The guild object is stored on the main window data, and the sub-addons read it from there.",
+        "Invite accept calls GuildLib.Accept() and decline calls GuildLib.Decline() (both ClientGuildInviteResponse, traced). Only eGuildType Guild is handled here; other types are handled by Warparty, Communities and the Circles addon.",
+        "GuildResult with GuildResult_PendingInviteExpired closes the invite popup. GuildChange hides the window and rebuilds it."
+      ]
+    },
+    "GuildAlerts": {
+      "purpose": "Central translator from GuildResult codes to chat text, with an intercept mechanism so registration and designer windows can show results inline. Also posts the MOTD.",
+      "server_state": [
+        "ServerGuildResult and ServerGuildResult2 -> GuildResult(guildSender, strName, nRank, eResult) (traced); eResult uses the GuildLib.GuildResult_* constants",
+        "ServerGuildInit and ServerGuildJoin -> GuildMessageOfTheDay(guild) (traced); the MOTD is posted to the guild's chat channel"
+      ],
+      "notable_logic": [
+        "Without an intercept, the message goes to guildSender:GetChannel():Post() when the guild has a channel, otherwise to ChatChannel_System. GuildResult_MemberOnline also plays a friend-alert sound.",
+        "GuildResultInterceptRequest(eGuildType, wnd, arResultSet) is single-use. A match fires GuildResultInterceptResponse(guild, eGuildType, eResult, wnd, strMsg). The guild type must match guildSender:GetType() when guildSender is non-nil.",
+        "GenerateAlert indexes guildSender:GetRanks()[1].strName unconditionally, and GetRanks()[nRank] when nRank ~= 0. A guild with an empty rank table will raise a Lua error on any result.",
+        "Messages are interpolated with the guild type name (Guild/Circle/Arena/Warparty/Community), the residence name, and GuildLib.GetMinimumLevel(eGuildType) for NotHighEnoughLevel.",
+        "The result enum covers bank (BankTab*, Withdraw limits), ranks, invites, votes, perks, active-game restrictions for arena teams and warparties, and creation errors (AtMaxGuildCount, GuildNameUnavailable, NotEnoughCredits, VendorOutOfRange, and others)."
+      ]
+    },
+    "GuildBank": {
+      "purpose": "Guild bank window (vault tabs, cash deposit/withdraw, tab management and perks, per-rank tab permissions, logs). Opened from the guild bank NPC.",
+      "server_state": [
+        "GuildBankerOpen(unitBank) is fired by the client on interaction type 0x48 GuildBank. GuildBankerClose fires on ServerInteractionChange (traced).",
+        "The player must be in a GuildType_Guild with a valid GetRanks()[GetMyRank()]. Otherwise the UI posts 'not in a guild' and calls Event_CancelGuildBank / Event_CancelWarpartyBank.",
+        "Rank data must include arBankTab[nTab] {bVisible, bDeposit, idWithdrawLimit} plus bBankTabRename, bSpendInfluence and bBankTabLog. GuildLib.GetBankWithdrawLimits() provides the limit table.",
+        "guild:OpenBankTab(n) -> GuildBankTab(guild, nTab) (inferred; ServerGuildBankTabInventory traces only to GuildResult). Item changes arrive as GuildBankItem (ServerGuildBankInventoryCount, traced at depth 2). ServerGuildBankTabRename -> GuildBankTabRename and ServerGuildBankWithdraw -> GuildBankWithdraw (traced).",
+        "guild:GetMoney(), GetInfluence(), GetBankTabCount(), GetBankTabName(n), GetBankMoneyWithdrawnToday() and GetBankTabItemWithdrawnToday(). Updates arrive via GuildInfluenceAndMoney (not traced; the trace shows ServerGuildInfluenceAndMoney -> GuildWarCoinsChanged)."
+      ],
+      "notable_logic": [
+        "Checking a tab calls OpenBankTab, and the UI waits for GuildBankTab before drawing it. GetBankTab(nTab) reads the client cache only and never contacts the server. Unchecking a tab calls CloseBankTab().",
+        "When bVisible is false for the player's rank on that tab, the UI shows MainBankNoVisibility instead of the items.",
+        "Moving items: BeginBankItemTransfer(item, count) then EndBankItemTransfer(tab, slot). BeginBankItemTransfer returns nil for guild types without a bank. Right-click withdraw uses MoveBankItemToInventory(item).",
+        "Cash uses DepositMoney(mon) and WithdrawMoney(mon), bounded by the player's GetMoneyTradeLimit and the rank money limits. Logs use RequestBankLogs, RequestMoneyLogs and RequestRepairLogs, which reply with GuildBankLog(guild, arLogs).",
+        "Management covers RenameBankTab, SetBankTabPermissions, SetRankBankMoneyLimit(ToAll), SetRankBankRepairLimit(ToAll), and PurchasePerk for new bank tabs (GuildBankTabCount / GuildPerkUnlocked refresh the view).",
+        "GuildRankChange redraws the permissions grid. GuildChange closes the window."
+      ]
+    },
+    "GuildContentInfo": {
+      "purpose": "Guild Info sub-tab: guild master, creation date, member count, MOTD, info text, holomark, tax toggle and news (event log).",
+      "server_state": [
+        "On first open it calls guild:RequestMembers() and guild:RequestEventLogList(). The pane is only populated once a GuildRoster arrives containing a member with nRank == 1 (the guild master).",
+        "guild:GetMessageOfTheDay(), GetInfoMessage(), GetFlags().bTax, GetCreationDate(), GetMemberCount(), GetOnlineMemberCount() and GetStandard() must be populated",
+        "Event log entries (GetEventLogs) have eType GuildLib.CodeEnumGuildEventType.*, fCreationTime, strMemberName, nOldRank/nNewRank, achEarned and tGuildPerk. ServerGuildEventLogChange -> GuildEventLogChange (traced)."
+      ],
+      "notable_logic": [
+        "MemberRankChanged log entries are displayed using GetRanks()[nNewRank + 1]: event-log ranks are 0-based while roster and GetMyRank ranks are 1-based.",
+        "The edit buttons for MOTD and info appear only if the rank has bMessageOfTheDay. The tax toggle appears only with bChangeRankPermissions (the code comments call this a GOTCHA).",
+        "SetMessageOfTheDay and SetInfoMessage are validated client-side with IsTextValid (GuildMessageOfTheDay / GuildInfoMessage). The tax toggle uses SetFlags({bTax=...}).",
+        "The UI refreshes on GuildMessageOfTheDay, GuildInfoMessage, GuildFlags, GuildName, GuildNameplateChange and GuildEventLogChange."
+      ]
+    },
+    "GuildContentPerks": {
+      "purpose": "Guild Perks sub-tab: perk tiers and bank-tab perks, unlock and activate perks with influence, influence and daily bonus display.",
+      "server_state": [
+        "guild:GetPerks() entries include idPerk, strTitle, nPurchaseInfluenceCost, nActivateInfluenceCost, arRequiredIds and achRequired. guild:GetInfluence(), GetBonusInfluenceRemaining(), GuildLib.GetGuildInfluenceLimit() and GetGuildInfluenceDailyBonus() are also used.",
+        "ServerGuildPerkUnlocked -> GuildPerkUnlocked and ServerGuildPerkActivated -> GuildPerkActivated(guild, idPerk) (traced). GuildInfluenceAndMoney refreshes costs."
+      ],
+      "notable_logic": [
+        "The buttons are enabled only if the rank has bSpendInfluence and influence >= the cost, checked client-side.",
+        "guild:PurchasePerk(idPerk) unlocks a perk and guild:ActivatePerk(idPerk) activates a timed perk. PurchasePerk sends ClientGuildOperation op 25 (PurchasePerk) and ActivatePerk sends ClientGuildPerkActivate (both traced).",
+        "AchievementUpdated re-checks perks that require an achievement."
+      ]
+    },
+    "GuildContentRoster": {
+      "purpose": "Guild Roster sub-tab: member grid, invite/kick/promote/demote/leave/disband, rank editor, and the player's own member note.",
+      "server_state": [
+        "guild:RequestMembers() (ClientGuildOperation op 11, traced) -> ServerGuildRoster -> GuildRoster(arMembers, guild) (traced, depth 2). Member fields: strName, nRank, nLevel, strClass, ePathType, fLastOnline (0 = online, otherwise days), strNote.",
+        "guild:GetRanks() must be non-nil, otherwise the roster refuses to draw (the code comments this as a new guild whose data has not yet been received). Ranks are a 1-based array, where 1 is the guild master and 2 is council.",
+        "GuildLib.GetPermissions(GuildType_Guild) lists the rank permission flags (strName, strDescription, strLuaVariable) shown in the rank editor.",
+        "ServerGuildMemberChange and ServerGuildMemberRemove -> GuildMemberChange; ServerGuildRankChange -> GuildRankChange (traced)."
+      ],
+      "notable_logic": [
+        "GuildMemberChange makes the UI call RequestMembers() again and redraw. Each member change therefore costs a full roster round-trip; the server should answer RequestMembers promptly.",
+        "Offline members are hidden unless ShowOffline is checked. Rank names come from GetRanks()[nRank].strName.",
+        "Invite (guild:Invite(name)) is shown only with bInvite and GuildLib.CanInvite(GuildType_Guild). Promote, Demote, Kick and PromoteMaster act on member names.",
+        "Leave: when GetMyRank() == 1 the button calls Disband() instead of Leave().",
+        "The rank editor uses AddRank(id, name), RenameRank(id, name), ModifyRank(id, tRankInfo with permission booleans) and RemoveRank(id). Rank 1's permissions are locked in the UI.",
+        "Notes use SetMemberNoteSelf(text), validated with IsTextValid and capped by GetTextTypeMaxLength(GuildMemberNote)."
+      ]
+    },
+    "GuildDesigner": {
+      "purpose": "Holomark (guild standard) editor, opened at the Guild Registrar when the player already has a guild and the emblem permission.",
+      "server_state": [
+        "Opened via Event_GuildDesignerOn, which GuildRegistration fires on GuildRegistrarOpen when the player's rank has bEmblemAndStandard. GuildRegistrarClose closes it.",
+        "guild:GetStandard(), guild:GetInfluence(), GuildLib.GetHolomarkModifyCost(), and the GuildLib.GetBannerBackgroundIcons / GetBannerForegroundIcons / GetBannerScanLines option lists"
+      ],
+      "notable_logic": [
+        "Commit registers an intercept for VendorOutOfRange, InvalidStandard, RankLacksSufficientPermissions, InsufficientInfluence and others, then calls guild:Modify(tHolomark). The client message is ClientGuildStandardModify (traced).",
+        "The cost is GetHolomarkModifyCost() in influence. The UI waits for GuildResultInterceptResponse and refreshes on GuildStandard (ServerGuildStandard; no event traced)."
+      ]
+    },
+    "GuildRegistration": {
+      "purpose": "Creation forms for guilds (Guild Registrar NPC), circles (Social panel) and communities (Community Registrar NPC), plus the forced-rename prompt.",
+      "server_state": [
+        "GuildRegistrarOpen and CommunityRegistrarOpen are fired by the client on interaction types 0x46 and 0x54 (traced); the matching Close events fire on ServerInteractionChange",
+        "GuildLib.GetCreateCost(type), GetAlternateCreateCost(type) (service tokens, community only), CanCreate(type) (entitlement), GetMinimumLevel(type) and GetGuilds()",
+        "The result arrives as GuildResult and is routed by the intercept to GuildResultInterceptResponse. Success is judged on GuildResult_Success, YouCreated or YouJoined."
+      ],
+      "notable_logic": [
+        "Guild: name plus three rank names (master, council, member) are validated client-side with IsTextValid (GuildName / GuildRankName, Strict). The player must meet the level requirement and must not already be in a guild. Holomark parts are sent with the request: GuildLib.Create(name, GuildType_Guild, master, council, member, tHolomark).",
+        "After clicking Register the button stays disabled (the code comments that it requires a server response to progress). A GuildResult must arrive or the form stays stuck.",
+        "Circle: GuildLib.Create(name, GuildType_Circle, master, council, member), opened by EventGeneric_OpenCircleRegistrationPanel from SocialPanel.",
+        "Community: the cost is paid through GenericEvent_ServiceTokenPrompt with CodeEnumConfirmButtonType.PurchaseCommunity (name, bUseAlternateCost). The client checks credits or account currency before enabling the button.",
+        "Expected-result sets include AtMaxGuildCount, InvalidGuildName, GuildNameUnavailable, NotEnoughRenown, NotEnoughCredits, InsufficientInfluence, NotHighEnoughLevel, MaxArenaTeamCount, MaxWarPartyCount, AtMaxCircleCount and VendorOutOfRange.",
+        "Forced rename: 5.5 s after load it scans GetGuilds() for GetFlags().bRename where GetMyRank() == 1 and prompts guild:Rename(newName). The prompts appear one at a time."
+      ]
+    },
+    "Communities": {
+      "purpose": "Roster and rank management for the player's housing Community (GuildType_Community), shown in the Social panel's housing tab, plus the community invite popup.",
+      "server_state": [
+        "The community guild object is passed in by SocialPanel (GenericEvent_InitializeCommunities(wnd, guild)). SocialPanel only enables the button when GetGuilds() contains a GuildType_Community.",
+        "guild:GetRanks() entries carry bValid. Slots with bValid false are skipped, and an 'add rank' slot is shown when valid ranks < #ranks and the player has bRankCreate.",
+        "GuildRoster, GuildMemberChange(guild, tMember), GuildRankChange and GuildInfluenceAndMoney"
+      ],
+      "notable_logic": [
+        "On init it calls RequestMembers(); the code comments that this returns a GuildRoster event. GuildMemberChange with a tMember updates a single row; without one it does a full redraw.",
+        "An offline-time refresh timer runs every 30 s, and alerts display for 3 s.",
+        "Invite, Kick, Promote/Demote, PromoteMaster, Leave/Disband, AddRank/RenameRank/ModifyRank/RemoveRank and SetMemberNoteSelf work as in the guild roster. Invite requires bInvite and CanInvite(GuildType_Community).",
+        "Community invites (GuildInvite with GuildType_Community) are accepted with GuildLib.Accept and declined with GuildLib.Decline."
+      ]
+    },
+    "Warparty": {
+      "purpose": "Warparty roster and info window (rating, mercenary flag, ranks), warparty registration, and the warplot battle crate (WarpartyBattle) that lists boss tokens.",
+      "server_state": [
+        "Opened from MatchMaker: Event_ShowWarpartyInfo if the player is in a GuildType_WarParty, otherwise GenericEvent_RegisterWarparty. No addon in this set handles WarPartyRegistrarOpen (interaction 0x47).",
+        "guild:GetPvpRatings().nRating comes via ServerGuildPvpStatsUpdate -> GuildPvp (traced). GetFlags().bMercenary is also read.",
+        "WarPartyBattleOpen(guild) / WarPartyBattleClose. guild:ListBossTokens() leads to ServerWarPartyBossTokens -> WarPartyBossTokensUpdated (traced); guild:GetBossTokens() is read afterwards.",
+        "MatchingGameLib.GetWarplotBattleState() is re-read on WarplotBattleStateChanged"
+      ],
+      "notable_logic": [
+        "On open it calls guild:RequestMembers(). GuildMemberChange reloads the info at most once per second (ReloadCooldownTimer).",
+        "GuildResult: YouJoined reloads the window. YouQuit, KickedYou and GuildDisbanded hide it. PendingInviteExpired closes the invite popup. Any other result re-requests members while the window is shown.",
+        "The mercenary toggle uses SetFlags({bMercenary}) and is enabled only with bCanQueueTheWarparty. Kick, Invite, Leave and Disband act on the guild object.",
+        "Registration: GuildLib.Create(name, GuildType_WarParty), with a GuildResultInterceptRequest registered for the result.",
+        "WarpartyBattle toggles HousingLib.SetEditMode for warplot layout editing."
+      ]
+    },
+    "WarpartyBank": {
+      "purpose": "Warparty bank: tabs, item moves, permissions and war-coin display. It reuses the guild bank form.",
+      "server_state": [
+        "WarPartyBankerOpen is fired by the client on interaction type 0x49 (traced). The player must be in a GuildType_WarParty: Initialize(nil) would hit a Lua error on guildOwner:GetPerks().",
+        "guild:GetWarCoins() shows the war coins (GroupCurrency WarCoins). It is refreshed on GuildInfluenceAndMoney.",
+        "It uses the same tab protocol as GuildBank: OpenBankTab, then GuildBankTab and GuildBankItem"
+      ],
+      "notable_logic": [
+        "The vault and permissions buttons are enabled only if GetBankTabCount() > 0. Bank tabs are perks bought with PurchasePerk.",
+        "There is no cash withdraw or deposit; the cash screen only shows war coins.",
+        "Closes on GuildBankerClose (shared with the guild bank)."
+      ]
+    },
+    "ArenaTeam": {
+      "purpose": "Arena team roster and info (2v2, 3v3 and 5v5) and arena team registration.",
+      "server_state": [
+        "Opened from MatchMaker: Event_ShowArenaInfo(eTeamType, tPos) or GenericEvent_RegisterArenaTeam(eTeamType, tPos). It looks up the GetGuilds() entry whose GetType() == eTeamType (GuildType_ArenaTeam_2v2/3v3/5v5).",
+        "guild:GetPvpRatings() via GuildPvp (traced from ServerGuildPvpStatsUpdate). The roster comes via RequestMembers and GuildRoster."
+      ],
+      "notable_logic": [
+        "Rank 1 is shown as Leader and every other rank as Member. Promote, Demote and PromoteMaster are available.",
+        "Registration: GuildLib.Create(name, eTeamType), with an intercept registered for the result.",
+        "GuildInvite for arena types is accepted with GuildLib.Accept and declined with GuildLib.Decline."
+      ]
+    },
+    "FriendsList": {
+      "purpose": "Contacts tab: character friends, rivals, ignored players, suggested players, account friends, incoming invites, own presence and public note, and the account block toggles.",
+      "server_state": [
+        "FriendshipLib.IsLoaded() must be true, otherwise the list stays behind ListBlocker with the tabs disabled until FriendshipLoaded fires. FriendshipLoaded only fires on login; it is traced from ServerFriendshipList.",
+        "FriendshipLib.GetList() entries have nId, strCharacterName, bFriend, bRival, bIgnore (bIgnore excludes the others), strNote, nLevel, nClassId, nPathId and fLastOnline (0 = online). GetAccountList(), GetInviteList(), GetAccountInviteList() and GetSuggestedList() are also read.",
+        "ServerFriendshipRemove -> FriendshipRemove; ServerFriendshipLevelUpdate -> FriendshipUpdate; ServerFriendshipResult -> FriendshipResult(strName, eResult); ServerFriendshipInviteRemove -> FriendshipInviteRemoved (all traced)",
+        "Account side: ServerFriendshipAccountUpdate, AccountRemovedCharacter, AccountPrivateNote and AccountLastOnlineUpdate -> FriendshipAccountDataUpdate; AccountRemoved -> FriendshipAccountFriendRemoved; AccountInviteRemove -> FriendshipAccountInviteRemoved; AccountPresenceUpdate and IgnoreStrangersState -> FriendshipAccountPersonalStatusUpdate; AccountCharacterLevelUpdate -> FriendshipAccountCharacterLevelUpdate (all traced)",
+        "ServerFriendshipAdd -> FriendshipAdd (traced). FriendshipInvitesRecieved, FriendshipAccountInvitesRecieved, FriendshipAccountFriendsRecieved and FriendshipLocation have no traced server source (presumably ServerFriendshipInviteList, AccountInviteList, AccountList and LocationUpdate; inferred)"
+      ],
+      "notable_logic": [
+        "FriendshipUpdate(nId) is the main 'membership changed' signal. The UI re-reads GetById(nId) and moves the entry between the Friend, Rival and Ignore lists based on the flags. It also calls InviteMarkSeen(nId) every time.",
+        "Adding: FriendshipLib.AddByName(eType, name, realm or nil, note). eType comes from the current tab (Friend, Rival or Ignore) or is CharacterFriendshipType_Account. If an email is given instead of a name, AccountAddByEmail(email, note) is used. Notes are validated with IsTextValid(FriendshipInviteNote).",
+        "Removing: Remove(nId, eType of the current tab) for character lists, or AccountRemove(nId) for account friends.",
+        "Location: a 10 s one-shot timer calls GetLocations({online friend ids}) while the Friends tab is shown, and FriendshipLocation redraws the rows. A 120 s repeating timer refreshes the last-online text.",
+        "Invites: RespondToInvite(id, FriendshipResponse_Accept, Mutual, Decline or Ignore) and AccountInviteRespond(id, bAccept). AccountInviteMarkSeen is called when an invite is viewed.",
+        "Own status: SetPersonalPresenceState (Available/Away/Busy/Invisible) returns the effective state and the UI re-checks its buttons from that return value. SetPublicNote, SetPublicDisplayName and SetFriendPrivateData (account note) or SetNote (character note) are also available.",
+        "Block toggles: SetLock(bBlocked) blocks friend requests. SetPersonalIgnoreStrangersState(bBlocked) returns the effective value and the UI resyncs the checkbox when it differs.",
+        "FriendshipRequest(tRequest {nId, strCharacterName, nLevel, nClassId, nPathId}) shows a request popup. FriendshipRequestWithdrawn(tRequest, eResult) hides it and prints the result."
+      ]
+    },
+    "SocialPanel": {
+      "purpose": "The Social window frame: splash page and tabs for Contacts (FriendsList), Neighbors, Community, Guild and up to 5 Circles. It lazily initializes the sub-addons.",
+      "server_state": [
+        "GuildLib.GetGuilds() supplies the circles (GuildType_Circle) and the community (GuildType_Community). GuildChange, GuildName and HousingBasicsUpdated redraw it.",
+        "HousingLib.IsResidenceOwner() gates the Neighbors tab; non-owners get a disabled button",
+        "GuildLib.CanCreate(GuildType_Circle) and the premium tier gate the 'add circle' slot. Free players get one circle slot and the others show as locked."
+      ],
+      "notable_logic": [
+        "It fires GenericEvent_Initialize* and Destroy* for Friends, Neighbors, Guild, Circles and Communities as tabs change. Each sub-addon creates its window inside the frame passed to it.",
+        "If circles exist but GuildLib:IsLoading() is true, the splash screen retries on a RetryLoadingSocialPanel timer.",
+        "Friend-invite badges are recomputed on Friendship(Account)InvitesRecieved/InviteRemoved and EventGeneric_FriendInviteSeen.",
+        "Entry points: ToggleSocialWindow, ToggleGuild, InvokeFriendsList, InvokeNeighborsList and the GenericEvent_Open*Panel events."
+      ]
+    },
+    "Who": {
+      "purpose": "Who window with two tabs: /who search results and nearby players (from the units the client knows about).",
+      "server_state": [
+        "WhoResponse(arResponse, eWhoResult, strResponse) is expected from ServerWhoResponse (inferred; no event traced). eWhoResult is GameLib.CodeEnumWhoResult; results are kept only when it is OK or Partial.",
+        "Result rows: strName, nLevel, eClassId, ePlayerPathType, strZone, strSubZone"
+      ],
+      "notable_logic": [
+        "The search is triggered by the /who slash command; this addon makes no Lua call to send it. The client presumably sends ClientWhoRequest (inferred from the NF name).",
+        "When a response arrives, the window is invoked automatically and the results tab updates in place: rows are matched by name and stale rows are deleted.",
+        "The nearby tab is built purely from UnitCreated, UnitDestroyed and UnitLevelChanged plus friendship and group events, with debounce timers. It needs no server request.",
+        "Clicking a nearby row targets the unit and shows a hint arrow."
+      ]
+    },
+    "ContextMenuPlayer": {
+      "purpose": "Right-click player menu: whisper, group, trade, duel, inspect, friend/rival/ignore, neighbor invite/evict/visit, guild promote/demote, report, PvP flag.",
+      "server_state": [
+        "GameLib.SearchRelationshipStatusByCharacterName(name) returns tFriend {nId, bFriend, bRival, bIgnore}, tAccountFriend {arCharacters, strCharacterName}, tNeighbor {nId} and nPartyIndex. This data is built from client caches, so the friends and neighbor lists must already be populated.",
+        "Guild options need the caller to pass tOptionalCharacterData.guildCurr and tPlayerGuildData.nRank (for example from the guild roster)"
+      ],
+      "notable_logic": [
+        "Friend actions use FriendshipLib.AddByName with CharacterFriendshipType_Friend, _Rival or _Ignore (ClientFriendshipAddByName, traced) and Remove(tFriend.nId, type) (ClientFriendshipRemoveByIdentity, traced). AccountAddByUpgrade upgrades a friend to an account friend (ClientFriendshipAccountUpgradeFromFriend, traced).",
+        "Housing actions (shown only when IsHousingWorld()): NeighborInviteByName, NeighborEvict(tNeighbor.nId) and RequestVisitPlayer(name).",
+        "The guild submenu is shown only if my rank has bChangeMemberRank and GetMyRank() < the target's rank. Promote is hidden at target rank 2 and Demote at rank 10, so the UI assumes ranks 1 to 10.",
+        "Guild kick from the menu is commented out."
+      ]
+    }
+  },
+  "features": {
+    "mail": {
+      "title": "Mail (mailbox, inbox, compose, attachments, COD)",
+      "flow": [
+        "Login/zone: server pushes mail list (ServerMailAvailable) -> client fills MailSystemLib inbox and fires AvailableMail(arMail, bIsNewMail) (inferred; trace shows only ItemDeprecationAlert, depth 3, for ServerMailAvailable) -> Mail plays new-mail sound if bIsNewMail and updates unread badge (counts GetMessageInfo().bIsRead == false)",
+        "Player opens the window remotely with the ToggleMailWindow keybind -> PopulateList() from GetInbox(). Taking anything, COD and attachments stay disabled because AtMailbox() is false.",
+        "Player right-clicks a mailbox NPC (interaction type 0x44) -> client sends ClientEntityInteract and fires MailBoxActivate itself (traced) -> Mail:OpenMailWindow -> PopulateList()",
+        "Player opens a message -> MailReceived window -> messages queued in timer and MailSystemLib.MarkMultipleMessagesAsRead(arMail) called (client message presumably ClientMailOpen, inferred; msg:MarkAsRead is traced to ClientMailOpen) -> MailRead(strMailId) refreshes the row",
+        "Take single attachment -> msg:TakeAttachment(nServerIndex) -> ClientMailTakeAttachment (traced) -> server replies ServerMailTakeAttachment -> MailResult(eResult) + RefreshMail(strMailId) (traced) -> row and open message refresh",
+        "Take money -> msg:TakeMoney() -> ClientMailTakeCash (traced) -> ServerMailResult -> MailResult + RefreshMail (traced)",
+        "Take all (one message) -> msg:TakeAllAttachments(); bulk -> MailSystemLib.TakeAllAttachmentsFromMultipleMessages(arMail) after confirm dialog (presumably ClientMailTakeAllFromSelection, inferred from NF name)",
+        "COD: message with monCod > 0 and attachments shows COD frame; Accept enabled only if cash >= monCod and AtMailbox() -> msg:PayCoD() -> ClientMailPayCod (traced) -> RefreshMail clears Mail.strPendingCOD; Reject -> msg:ReturnToSender() -> ClientMailReturn (traced)",
+        "Return -> msg:ReturnToSender() -> ClientMailReturn (traced) (enabled only when bIsReturnable)",
+        "Delete -> msg:DeleteMessage() or bulk MailSystemLib.DeleteMultipleMessages(arMail) after confirm (presumably ClientMailDelete, inferred) -> server sends ServerMailUnavailable -> UnavailableMail(arMailIds) (traced) -> rows destroyed",
+        "Compose -> fill To/Realm(prefilled GameLib.GetRealmName())/Subject/Body, optionally drag tradeable items (locks inventory slot) and set gift or COD money and delivery speed -> Send button is an ActionConfirmButton with CodeEnumConfirmButtonType.SendMail(to, realm, subject, body, arAttachments, eSpeed, monCoD, monGift); the client sends the request itself (presumably ClientMailSend, inferred)",
+        "Send result -> button fires EmailSent(bSuccess) -> compose window closes only when bSuccess; failures come back as MailResult(eResult) -> error popup with the GenericError_Mail_* string",
+        "Reply (character mail only) -> opens compose prefilled with sender, 'Re:' subject and quoted body",
+        "Walking away/interacting elsewhere -> ServerInteractionChange -> MailBoxDeactivate (traced) -> compose UpdateControls() disables attachments/COD/money since AtMailbox() is now false"
+      ],
+      "events_waited_for": [
+        "MailBoxActivate: opens the window in 'at mailbox' mode (client-fired on interaction 0x44)",
+        "MailBoxDeactivate: re-evaluates compose controls (fired by ServerInteractionChange)",
+        "AvailableMail(arMail, bIsNewMail): new/updated messages present in GetInbox(); repopulates list or just updates badge when hidden",
+        "UnavailableMail(arMailIds): removes messages (deleted/returned/expired)",
+        "RefreshMail(strMailId): a message changed (attachment/money taken, COD paid); refreshes row and open read window",
+        "MailRead(strMailId): message marked read; refreshes row",
+        "MailResult(eResult): error popup; eResult is a GameLib.CodeEnumGenericError Mail_* value",
+        "EmailSent(bSuccess): fired on the SendMail confirm button; closes compose on success",
+        "MailAddAttachment(nInventoryLoc): add an item (e.g. from bag right-click) to the open compose window",
+        "PlayerCurrencyChanged / MoneyTradeLimitChanged / AccountPrivilegeRestrictionUpdate: recompute send button state"
+      ],
+      "client_actions": [
+        "MailSystemLib.GetInbox(): client cache of mail objects",
+        "MailSystemLib.AtMailbox(): true while a mailbox interaction is active",
+        "MailSystemLib.MarkMultipleMessagesAsRead(arMail): mark read (ClientMailOpen, inferred; msg:MarkAsRead is traced to it)",
+        "MailSystemLib.DeleteMultipleMessages(arMail) / msg:DeleteMessage(): delete (ClientMailDelete, inferred)",
+        "MailSystemLib.TakeAllAttachmentsFromMultipleMessages(arMail) / msg:TakeAllAttachments(): take all (ClientMailTakeAllFromSelection, inferred)",
+        "msg:TakeAttachment(nServerIndex): ClientMailTakeAttachment (traced)",
+        "msg:TakeMoney(): ClientMailTakeCash (traced)",
+        "msg:PayCoD(): ClientMailPayCod (traced)",
+        "msg:ReturnToSender(): ClientMailReturn (traced)",
+        "ActionConfirmButton SetActionData(CodeEnumConfirmButtonType.SendMail, ...): sends the mail (ClientMailSend, inferred)",
+        "MailSystemLib.GetSendCost(eSpeed, arAttachments): client-side cost preview used to gate Send",
+        "MailSystemLib.GetNameCharacterLimit / GetRealmCharacterLimit / GetSubjectCharacterLimit / GetMessageCharacterLimit / GetAttachmentMaxCount: input limits",
+        "MailSystemLib.GetItemFromInventoryId(loc), unit:LockInventorySlot / UnlockInventorySlot: attachment bookkeeping"
+      ],
+      "implementation_notes": [
+        "Result codes for MailResult are GameLib.CodeEnumGenericError values: Mail_CannotFindPlayer, Mail_FailedToCreate, Mail_InsufficientFunds, Mail_MailBoxOutOfRange, Mail_UniqueExists, Mail_NoAttachment, Player_CannotWhileInCombat, Mail_Busy, Mail_DoesNotExist, Mail_CannotDelete, Mail_InvalidInventorySlot, Mail_CannotTransferItem, Mail_InvalidText, Mail_CanNotHaveCoDAndGift, Mail_CannotMailSelf, Mail_CannotReturn, Item_InventoryFull, MissingEntitlement, Mail_Squelched, Mail_LevelRequirement, Mail_CannotSendAttachments; unknown codes are silently ignored",
+        "After every take/pay operation send ServerMailTakeAttachment or ServerMailResult so the client fires RefreshMail; the UI relies on it (timer comment: 'UpdateControl handles changes to message if it occurs') and on updated GetMessageInfo() data (attachment removed, monGift zeroed, monCod zeroed)",
+        "Attachment take uses the attachment's nServerIndex, not its UI position; keep indexes stable per message",
+        "Client-side gates (server must still validate): attachments only at a mailbox; max 10 attachments; only IsAlwaysTradeable/IsAccountTradeable items; COD requires attachments; gift vs COD are mutually exclusive in the UI (radio); body and subject must be non-empty and pass profanity filter; sender must afford GetSendCost; VIP money limited by GetMoneyTradeLimit; Chat privilege restriction blocks sending",
+        "Delivery speeds are MailSystemLib.MailDeliverySpeed_Instant / _Hour / _Day (default Hour); speeds are only selectable when there are attachments",
+        "fExpirationTime is days remaining as a float (UI shows minutes/hours under 1 day, warns under 16/11 days, 'Expired' when negative); bNoExpiry hides it",
+        "eSenderType controls icons and reply: EmailType_GMMail (sorted first), EmailType_Creature (NPC), EmailType_Character (only one that can be replied to)",
+        "Delete button on an individual message is enabled only with zero attachments (and hidden gift); bulk delete only for mail without gift, attachments or COD - server should still reject deleting mail with contents (Mail_CannotDelete)",
+        "Mailbox proximity is purely the interaction state: send MailBoxDeactivate trigger (ServerInteractionChange) when the player leaves range so the UI re-disables at-mailbox actions"
+      ]
+    },
+    "housing": {
+      "title": "Housing (residence, decor, plugs, remodel, neighbors, communities, visiting)",
+      "flow": [
+        "Player enters a housing world -> server sends residence data (ServerHousingResidences -> HousingPropertiesRecieved, ServerHousingPlots -> HousingPlotsRecieved, ServerHousingBasics -> HousingBasicsUpdated/HousingPrivacyUpdated; all traced) -> client fires HousingPanelControlOpen(idPropertyInfo, idZone, bPlayerIsInside) (traced from ServerHousingOwnership, depth 2) -> Decorate/Landscape/Remodel/List record zone and inside/outside state; HousingRemodel shows header with property name, Settings (owner) or TeleportHome (visitor)",
+        "Residence has no name -> HousingNamePropertyOpen -> rename popup (free first time) -> residence:RenameProperty(name) (ClientHousingRenameProperty, traced) -> HousingResult",
+        "Edit mode: HUD toggle -> HousingLib.SetEditMode(true) (ClientHousingEditMode, traced); HousingEnterEditMode / HousingExitEditMode keep buttons in sync",
+        "Decor from crate: HousingButtonCrate -> list from GetResidence():GetDecorCrateList() -> select -> PreviewCrateDecor(idLow, idHi) spawns a local preview -> move/rotate (decor:Translate/Rotate, HousingLib.SetControlMode) -> HousingFreePlaceDecorPlaced/HousingHookDecorPlaced validate (ValidatePlacement, decor limit) -> Place -> decor:Place() -> ClientHousingDecorUpdate (traced) -> server applies and sends decor update -> HousingMyResidenceDecorChanged(decor) -> list refresh, or HousingResult(name, eResult) on failure",
+        "Decor from vendor: HousingButtonVendor -> GetDecorCatalogList() -> preview with optional colour shift (GetDecorColorOptions/GetDecorColorPrice) -> Buy places directly via decor:Place(), or 'buy to crate' via HousingLib.PurchaseDecorIntoCrate(idInfo) (message not traced)",
+        "Existing decor: select placed decor -> move -> Place (ClientHousingDecorUpdate); Crate -> decor:Crate() (ClientHousingDecorUpdate, traced); Link/Unlink for decor hierarchies (Link traced to ClientHousingDecorUpdate); delete -> decor:DestroyDecor() or residence:DestroyDecorFromCrate(idLow, idHi); donate -> residence:DonateDecorToCommunityFromCrate (ClientHousingCommunityDonate, inferred)",
+        "Drag inventory decor item onto Decorate window -> HousingLib.AddItemToCrate(invLoc) -> ClientHousingAddItemToCrate (traced)",
+        "Decor list: HousingButtonList -> GetResidence():GetPlacedDecorList() -> Recall All (if HousingLib.CanCrateAllDecor()) -> HousingLib.CrateAllDecor() -> ClientHousingCrateAllDecor (traced)",
+        "Plugs: HousingButtonLandscape -> HousingLib.RequestVendorList() -> ClientHousingVendorList (traced) -> ServerHousingVendorList -> HousingVendorListRecieved (traced) -> GetVendorList() populates; select plot -> plot:PlacePlug(idItem, false) -> if occupied client fires HousingConfirmReplace(idPlot, idPlug, bFromCrate) -> confirm -> PlacePlug(idItem, true) (ClientHousingPlugUpdate, traced) -> HousingBuildStarted(nPlot) -> HousingPlotsRecieved / HousingBuildComplete(nPlot)",
+        "Plug maintenance: plot:RemovePlug(), plot:RepairPlug() (enabled when NeedsRepair or inactive with costs met), HousingLib.SetPlugRotation(iPlot, eFacing) (all traced to ClientHousingPlugUpdate)",
+        "Remodel exterior: HousingButtonRemodel -> tabs from GetRemodelRoofList/WallpaperExterior/Entry/Door/SkyExterior/MusicExterior/Ground -> preview via residence:PreviewResidenceBakedDecor -> Accept -> residence:ModifyResidenceDecor(roof, wall, entry, door, sky, music, ground) (ClientHousingRemodel, inferred) -> HousingPropertiesRecieved refreshes",
+        "Remodel interior: residence:PurchaseInteriorWallpaper(wallpaper, floor, ceiling, trim, lighting, music) / RemoveInteriorWallpaper(eType) (ClientHousingChangeInteriorWallpaper, traced)",
+        "Property settings (owner): SetResidencePrivacyLevel(level) -> ClientHousingResidencePrivacyLevel (traced) -> ServerHousingBasics -> HousingPrivacyUpdated/HousingBasicsUpdated (traced); SetGroundClutterHidden / SetSkyplotsHidden -> ClientHousingFlagsUpdate (traced); SetNeighborHarvestSplit / SetNeighborGardenSplit (not traced)",
+        "Visiting: Random list -> RequestRandomResidenceList() -> ClientHousingRequestRandomResidenceList (traced) -> ServerHousingRandomResidenceList -> HousingRandomResidenceListRecieved (traced) -> GetRandomResidenceList(); communities -> RequestRandomCommunityList() -> ClientHousingRequestRandomCommunityList (traced) -> ServerHousingRandomCommunityList -> HousingRandomCommunityListReceived (traced) -> GetRandomCommunityList()",
+        "Visit actions RequestVisitPlayer(name) / RequestRandomVisit(nId) / RequestVisitCommunityByName(name) / RequestRandomCommunityVisit(nId) / RequestCommunityVisit() -> ClientHousingVisit (traced); RequestTakeMeHome() -> ClientHousingTakeMeHome (traced) -> server moves player (ServerChangeWorld -> HousingPanelControlClose, traced) -> new residence -> HousingPanelControlOpen; failures -> HousingResult Visit_Private / Visit_Ignored / Visit_InvalidWorld / Visit_Failed",
+        "Neighbors: Social panel Neighbors tab -> GetNeighborList(); NeighborInviteByName(name) -> opcode 0x512 (traced) -> target gets HousingNeighborInviteRecieved(strInviter) (traced from ServerHousingNeighbourInviteReceived) -> NeighborInviteAccept()/NeighborInviteDecline() -> opcode 0x513 (traced) -> ServerHousingResult -> HousingNeighborInviteAccepted/Declined (traced) + ServerHousingNeighbourUpdate -> HousingNeighborUpdate/HousingNeighborsLoaded (traced)",
+        "Neighbor management: NeighborSetPermission(nId, Roommate|Normal) -> ClientHousingNeighbourSetPermission (traced); NeighborEvict(nId) (context menu) -> ClientHousingNeighbourEvict (traced); VisitNeighborResidence(nId) (message not traced)",
+        "Community: create at Community Registrar (interaction 0x54 -> CommunityRegistrarOpen) -> service-token prompt CodeEnumConfirmButtonType.PurchaseCommunity -> GuildResult; then Remodel 'Community settings' -> guild:RequestMembers() + RequestCommunityPlacedResidencesList() -> ClientHousingRequestCommunityPlacedResidencesList (traced) -> HousingCommunityPlacedResidencesListRecieved(tList) (inferred from ServerHousingPlacedResidencesList)",
+        "Community plots: ReserveCommunityPlot(idx) / ReserveCommunityPlot(-1) / RemoveCommunityPlotReservation(name) -> ClientGuildOperation op 41 / op 42 (traced); RequestCommunityPlacement(idx) -> ClientHousingRequestCommunityPlacement (traced); RequestCommunityRemoveResidence() -> ClientHousingCommunityRemoval (traced); SetCommunityPrivacyLevel(Private|Public) -> ClientHousingCommunityPrivacyLevel (traced); rename via service-token prompt RenameCommunity -> ServerHousingCommunityRename -> CommunityRenameResult(nResult) (traced)",
+        "Every failure/notification -> ServerHousingResult -> HousingResult(strName, eResult) (traced) -> HousingAlerts posts to System chat unless a window intercepted it (NeighborList, via HousingResultInterceptRequest)"
+      ],
+      "events_waited_for": [
+        "HousingPanelControlOpen(idPropertyInfo, idZone, bPlayerIsInside): on-property master switch; every housing module needs it before its buttons work",
+        "HousingPanelControlClose: leaving property; fired via ServerChangeWorld (traced)",
+        "HousingPropertiesRecieved: residence data refresh (ServerHousingResidences, traced)",
+        "HousingPlotsRecieved: plot/plug state (ServerHousingPlots, traced)",
+        "HousingVendorListRecieved / HousingStorageListRecieved: plug catalogue (HousingVendorListRecieved traced from ServerHousingVendorList; HousingStorageListRecieved inferred)",
+        "HousingMyResidenceDecorChanged(decor): decor placed/moved/crated; Decorate cancels matching preview and refreshes",
+        "HousingResult(strName, eResult): success/failure of any housing op (ServerHousingResult, traced)",
+        "HousingBuildStarted(nPlot) / HousingBuildComplete(nPlot): plug construction; plot 1 disables/enables Remodel",
+        "HousingConfirmReplace(idPlot, idPlug, bFromCrate): client asks UI to confirm replacing an existing plug",
+        "HousingNamePropertyOpen: residence needs a name",
+        "HousingRandomResidenceListRecieved (traced) / HousingRandomCommunityListReceived (traced): visit list data",
+        "HousingCommunityPlacedResidencesListRecieved(tList): community plot occupancy",
+        "CommunityRenameResult(nResult): community rename outcome (HousingLib.HousingResult_Success/Failed/InvalidPermissions/InvalidResidenceName/InsufficientFunds)",
+        "HousingNeighborsLoaded / HousingNeighborUpdate(idNeighbor) / HousingNeighborInviteRecieved / HousingNeighborInviteAccepted / HousingNeighborInviteDeclined / HousingPrivacyUpdated(bIsPrivate)",
+        "HousingFreePlaceDecorPlaced/Selected/Cancelled/Moving, HousingHookDecorPlaced, HousingSelectHook: client-side placement feedback (no server involvement)"
+      ],
+      "client_actions": [
+        "decor:Place() / decor:Crate() / decor:Link(): ClientHousingDecorUpdate (traced)",
+        "HousingLib.CrateAllDecor(): ClientHousingCrateAllDecor (traced)",
+        "HousingLib.AddItemToCrate(invLoc): ClientHousingAddItemToCrate (traced)",
+        "HousingLib.PurchaseDecorIntoCrate(idDecorInfo): buy vendor decor to crate (not traced)",
+        "residence:DestroyDecorFromCrate(idLow, idHi), decor:DestroyDecor(): delete decor (DestroyDecor -> ClientHousingDecorUpdate, traced; DestroyDecorFromCrate not traced)",
+        "residence:DonateDecorToCommunityFromCrate(idLow, idHi): ClientHousingCommunityDonate (inferred)",
+        "HousingLib.SetEditMode(bool): ClientHousingEditMode (traced)",
+        "plot:PlacePlug(idItem, bConfirmed) / RemovePlug() / RepairPlug(), HousingLib.SetPlugRotation(iPlot, eFacing): ClientHousingPlugUpdate (traced)",
+        "HousingLib.RequestVendorList(): ClientHousingVendorList (traced)",
+        "residence:ModifyResidenceDecor(roof, wallpaper, entry, door, sky, music, ground): ClientHousingRemodel (inferred)",
+        "residence:PurchaseInteriorWallpaper(...) / RemoveInteriorWallpaper(eType): ClientHousingChangeInteriorWallpaper (traced)",
+        "residence:RenameProperty(name): ClientHousingRenameProperty (traced)",
+        "residence:SetResidencePrivacyLevel(level): ClientHousingResidencePrivacyLevel (traced)",
+        "residence:SetGroundClutterHidden(b) / SetSkyplotsHidden(b): ClientHousingFlagsUpdate (traced)",
+        "HousingLib.RequestRandomResidenceList(): ClientHousingRequestRandomResidenceList (traced)",
+        "HousingLib.RequestRandomCommunityList(): ClientHousingRequestRandomCommunityList (traced)",
+        "HousingLib.RequestVisitPlayer / RequestRandomVisit / RequestVisitCommunityByName / RequestRandomCommunityVisit / RequestCommunityVisit: ClientHousingVisit (traced)",
+        "HousingLib.RequestTakeMeHome(): ClientHousingTakeMeHome (traced)",
+        "HousingLib.NeighborInviteByName(name): opcode 0x512 (traced, unnamed)",
+        "HousingLib.NeighborInviteAccept() / NeighborInviteDecline(): opcode 0x513 (traced, unnamed; NF ClientHousingNeighbourInviteResponse, inferred)",
+        "HousingLib.NeighborSetPermission(nId, eLevel): ClientHousingNeighbourSetPermission (traced)",
+        "HousingLib.NeighborEvict(nId): ClientHousingNeighbourEvict (traced)",
+        "HousingLib.VisitNeighborResidence(nId): visit neighbor (not traced; presumably ClientHousingVisit, inferred)",
+        "HousingLib.RequestCommunityPlacedResidencesList(): ClientHousingRequestCommunityPlacedResidencesList (traced)",
+        "HousingLib.RequestCommunityPlacement(idx): ClientHousingRequestCommunityPlacement (traced)",
+        "HousingLib.RequestCommunityRemoveResidence(): ClientHousingCommunityRemoval (traced)",
+        "HousingLib.ReserveCommunityPlot(idx) / RemoveCommunityPlotReservation(name): ClientGuildOperation op 41 / op 42 (traced)",
+        "HousingLib.SetCommunityPrivacyLevel(level): ClientHousingCommunityPrivacyLevel (traced)",
+        "HousingLib.RefreshUI(): asks client to re-fire housing UI state (called on addon load)"
+      ],
+      "implementation_notes": [
+        "HousingLib.GetResidence() must be valid whenever the client fires HousingPanelControlOpen in a housing world; HousingDecorate:PrepUi dereferences it unguarded (GetResidence():IsWarplotResidence())",
+        "Result enum is HousingLib.HousingResult_*: Decor_* (PrereqNotMet, CannotCreateDecor, CannotModifyDecor, CannotDeleteDecor, InvalidDecor, InvalidPosition, CannotAfford, ExceedsDecorLimit, CouldNotValidate, MustBeUnique, CannotOwnMore), Plug_* (PrereqNotMet, InvalidPlug, CannotAfford, ModifyFailed, MustBeUnique, NotActive, CannotRotate), Neighbor_* (Success, RequestTimedOut, RequestAccepted, RequestDeclined, PlayerNotFound, PlayerNotOnline, PlayerNotAHomeowner, PlayerDoesntExist, InvalidNeighbor, AlreadyNeighbors, NoPendingInvite, InvitePending, PlayerWrongFaction, Full, PlayerIsIgnored, IgnoredByPlayer, MissingEntitlement, PrivilegeRestricted), Visit_* (Private, Ignored, InvalidWorld, Failed), plus Success, Failed, InvalidPermissions, InvalidResidence, InvalidResidenceName, MustHaveResidenceName, InsufficientFunds, CommunityNotFound, Mannequin_NotEmpty",
+        "Every decor/plug/remodel window resets its preview on any HousingResult, so always send ServerHousingResult (or a decor/plot update) in response to edits, including successes",
+        "Client-side gates (server must still validate): decor placement validity (ValidatePlacement), placed-decor caps GetCurrentMaxPlacedDecorExterior/Interior, owned-decor cap GetMaxOwnedDecor (affected by reward property ExtraDecorSlots), vendor affordability, Renown for property rename (HousingLib.PropertyRenameCost, free when unnamed), name validity IsTextValid(HousingResidenceName)",
+        "Remodel/landscape buttons are disabled for non-owners on non-warplot residences (HousingLib.IsOnMyResidence()); Remodel also needs plot 1 not building and GetBakedDecorDetails() non-empty",
+        "Decor ids are 64-bit split into nDecorId/nDecorIdHi (crate entries tDecorItems[]); PreviewCrateDecor/DestroyDecorFromCrate take (idLow, idHi)",
+        "Neighbor invites are stateful on the server: NeighborInviteAccept/Decline carry no target, so keep one pending invite per player; HousingResult Neighbor_* uses strName for the other party",
+        "fLastOnline == 0 means online for neighbors (same convention as friends and guild roster); otherwise it is days as a float",
+        "NeighborPermissionLevel: Normal, Roommate, Account; Account-level entries cannot be modified in the UI",
+        "Neighbors tab in Social panel only appears for HousingLib.IsResidenceOwner() players",
+        "Community plots are 5 per community (UI loops Plot1..Plot5); tPlotInfo.strReservedBy drives reserve/revoke buttons together with guild rank permissions bCanReserveCommunityPlot / bCanRemoveCommunityPlotReservation",
+        "Teleport home is disabled when the player is already on their community and their residence is placed there (IsOnMyCommunity() and IsMyResidenceOnCommunity())",
+        "HousingDatachron depends on the legacy Datachron_LoadHousingContent event and g_wndDatachron; the active HUD uses HousingButton* generic events"
+      ]
+    },
+    "guilds": {
+      "title": "Guilds, Circles, Communities, Warparties and Arena Teams (GuildLib)",
+      "flow": [
+        "Login -> server sends guild membership (ServerGuildInit -> GuildChange + GuildMessageOfTheDay, traced) -> GuildLib.GetGuilds() populated; GuildAlerts posts MOTD to guild channel; GuildRegistration 5.5 s later checks GetFlags().bRename for forced renames",
+        "Player opens Social panel Guild tab -> GenericEvent_InitializeGuild -> if no GuildType_Guild or GuildLib:IsLoading() show 'join' view and retry every 1 s; else Guild_ToggleInfo -> GuildInfo calls guild:RequestMembers() + guild:RequestEventLogList() (ClientGuildOperation op 11 RosterRequest / op 32 RequestEventLog, traced)",
+        "Server replies roster (ServerGuildRoster) -> GuildRoster(arMembers, guild) (traced, depth 2) -> Info pane populates only once a member with nRank == 1 exists; Roster tab draws grid (requires GetRanks() non-nil); event log (ServerGuildEventLog) -> GuildEventLogChange (traced)",
+        "Create guild: right-click Guild Registrar (interaction 0x46) -> client fires GuildRegistrarOpen (traced) -> if already in guild with bEmblemAndStandard open GuildDesigner instead -> fill name + 3 rank names + holomark -> GuildResultInterceptRequest registered -> GuildLib.Create(name, GuildType_Guild, master, council, member, tHolomark) (ClientGuildRegister, inferred) -> server replies ServerGuildResult -> GuildResult -> intercepted -> GuildResultInterceptResponse -> success (Success/YouCreated/YouJoined) or error message; plus ServerGuildJoin -> GuildChange (traced)",
+        "Create circle: Social panel 'add circle' -> EventGeneric_OpenCircleRegistrationPanel -> GuildLib.Create(name, GuildType_Circle, master, council, member); create community at Community Registrar (0x54) via service-token prompt (PurchaseCommunity); create warparty/arena from MatchMaker -> GenericEvent_RegisterWarparty / GenericEvent_RegisterArenaTeam -> GuildLib.Create(name, eType)",
+        "Invite: roster Add -> guild:Invite(name) (ClientGuildOperation op 8 MemberInvite, traced) -> invitee receives ServerGuildInvite -> GuildInvite(strGuildName, strInvitorName, eGuildType, tFlags) (traced) -> type-specific popup (Guild/Warparty/Communities/ArenaTeam addons) -> GuildLib.Accept() / GuildLib.Decline() -> ClientGuildInviteResponse (traced) -> ServerGuildJoin -> GuildChange (traced); inviter gets GuildResult InviteSent/InviteAccepted/InviteDeclined; expiry -> GuildResult_PendingInviteExpired closes popup",
+        "Member changes: Promote/Demote/Kick/PromoteMaster/SetMemberNoteSelf (ClientGuildOperation ops 6/7/9/21/28, traced) -> ServerGuildMemberChange / ServerGuildMemberRemove -> GuildMemberChange (traced) -> roster calls RequestMembers() again -> GuildRoster",
+        "Leave: guild:Leave(), or guild:Disband() when GetMyRank() == 1 -> ServerGuildRemove -> GuildChange (traced) -> Guild window closes/rebuilds",
+        "Ranks: AddRank(id, name) / RenameRank / ModifyRank(id, tRankInfo) / RemoveRank(id) (ClientGuildOperation op 2 RankAdd / 15 RankRename / 4 RankPermissions / 3 RankDelete, traced) -> ServerGuildRankChange -> GuildRankChange (traced)",
+        "Info edits: SetMessageOfTheDay(text) / SetInfoMessage(text) / SetFlags({bTax}) -> ServerGuildMotdUpdate / ServerGuildInfoMessageUpdate / ServerGuildFlagsUpdate -> GuildMessageOfTheDay / GuildInfoMessage / GuildFlags (traced)",
+        "Perks: guild:PurchasePerk(id) / guild:ActivatePerk(id) (ClientGuildOperation op 25 PurchasePerk / ClientGuildPerkActivate, traced) -> ServerGuildPerkUnlocked -> GuildPerkUnlocked, ServerGuildPerkActivated -> GuildPerkActivated (traced); influence changes -> GuildInfluenceAndMoney (not traced; trace maps ServerGuildInfluenceAndMoney to GuildWarCoinsChanged)",
+        "Holomark: GuildDesigner commit -> guild:Modify(tHolomark) (ClientGuildStandardModify, traced) -> GuildResult intercepted (InvalidStandard, InsufficientInfluence, ...) -> GuildStandard (ServerGuildStandard, no event traced)",
+        "Guild bank: right-click guild bank (0x48) -> GuildBankerOpen (traced) -> check tab -> guild:OpenBankTab(n) (ClientGuildBankTabOpen, inferred) -> GuildBankTab(guild, nTab) -> GetBankTab(n) cache -> drag item: BeginBankItemTransfer(item, n) + EndBankItemTransfer(tab, slot) (ClientGuildBankTransaction / ClientGuildBankTransaction2, traced, depth 2) -> GuildBankItem (traced via ServerGuildBankInventoryCount) / GuildBankWithdraw (traced)",
+        "Guild bank cash: DepositMoney/WithdrawMoney (ClientGuildBankMoneyTransaction, traced) -> GuildInfluenceAndMoney / GuildBankWithdraw; logs RequestBankLogs/RequestMoneyLogs/RequestRepairLogs -> GuildBankLog(guild, arLogs); tab rename -> GuildBankTabRename (traced)",
+        "Warparty bank (0x49 -> WarPartyBankerOpen, traced) uses the same tab protocol and shows GetWarCoins(); warplot battle crate: WarPartyBattleOpen -> guild:ListBossTokens() (ClientWarPartyBossTokensRequest, traced) -> ServerWarPartyBossTokens -> WarPartyBossTokensUpdated (traced) -> GetBossTokens()",
+        "PvP teams: ServerGuildPvpStatsUpdate -> GuildPvp (traced) -> Warparty/ArenaTeam re-read GetPvpRatings().nRating; match end -> ServerWarPartyMatchResults -> WarPartyMatchResults (traced)",
+        "Community residence ops (plot reservation) go through ClientGuildOperation (traced: op 41 ReserveCommunityPlot / op 42 RemoveCommunityPlotReservation); see housing feature"
+      ],
+      "events_waited_for": [
+        "GuildChange: added to/removed from any guild type (ServerGuildInit/Join/Remove, traced); windows rebuild",
+        "GuildRoster(arMembers, guild): reply to RequestMembers (traced from ServerGuildRoster, depth 2); roster and info panes draw from it",
+        "GuildMemberChange(guild[, tMember]): member online/offline/level/rank/note/join/leave (traced); triggers re-request of roster",
+        "GuildRankChange(guild): rank table changed (traced)",
+        "GuildResult(guild, strName, nRank, eResult): outcome of every operation (traced); registration/designer forms block until it arrives",
+        "GuildInvite(strGuildName, strInvitorName, eGuildType, tFlags): invitation popup (traced from ServerGuildInvite)",
+        "GuildMessageOfTheDay / GuildInfoMessage / GuildFlags / GuildName / GuildNameplateChange / GuildEventLogChange / GuildStandard: info pane refresh",
+        "GuildInfluenceAndMoney(guild, nInfluence, monCash, nBonusInfluenceRemaining) / GuildWarCoinsChanged: currency refresh",
+        "GuildPerkUnlocked / GuildPerkActivated(guild, idPerk): perk state (traced)",
+        "GuildBankerOpen(unitBank) / GuildBankerClose / WarPartyBankerOpen: bank window lifecycle (client-fired on interaction 0x48/0x49, closed by ServerInteractionChange)",
+        "GuildBankTab(guild, nTab) / GuildBankItem(guild, nTab, nSlot, item, bRemoved) / GuildBankTabCount / GuildBankTabRename / GuildBankWithdraw / GuildBankLog(guild, arLogs): bank data",
+        "GuildRegistrarOpen / GuildRegistrarClose / CommunityRegistrarOpen / CommunityRegistrarClose: registrar NPC windows (client-fired on interaction 0x46/0x54)",
+        "GuildPvp(guild), WarPartyBossTokensUpdated(guild), WarPartyBattleOpen/Close, WarPartyMatchResults: warparty/arena state",
+        "GuildResultInterceptResponse: Lua-side routed GuildResult for forms that registered GuildResultInterceptRequest"
+      ],
+      "client_actions": [
+        "GuildLib.GetGuilds() / GuildLib:IsLoading(): client cache of memberships",
+        "GuildLib.Accept() / GuildLib.Decline(): ClientGuildInviteResponse (traced)",
+        "GuildLib.Create(name, eType[, master, council, member, tHolomark]): ClientGuildRegister (inferred)",
+        "guild:RequestMembers(): roster request (ClientGuildOperation op 11 RosterRequest, traced)",
+        "guild:RequestEventLogList(): event log (ClientGuildOperation op 32 RequestEventLog, traced)",
+        "guild:Invite / Kick / Promote / Demote / PromoteMaster / Leave / Disband: ClientGuildOperation op 8 MemberInvite / 9 MemberRemove / 6 MemberPromote / 7 MemberDemote / 21 MakeLeader / 10 MemberQuit / 1 Disband (traced)",
+        "guild:AddRank / RemoveRank / RenameRank / ModifyRank: ClientGuildOperation op 2 RankAdd / 3 RankDelete / 15 RankRename / 4 RankPermissions (traced)",
+        "guild:SetMessageOfTheDay / SetInfoMessage / SetFlags / SetMemberNoteSelf / Rename: ClientGuildOperation op 27 MessageOfTheDay / AdditionalInfo / op 29 TaxUpdate / op 28 EditPlayerNote / GuildRename (traced for SetMessageOfTheDay, SetFlags, SetMemberNoteSelf; SetInfoMessage and Rename inferred)",
+        "guild:PurchasePerk(id) / ActivatePerk(id): ClientGuildOperation op 25 PurchasePerk / ClientGuildPerkActivate (traced)",
+        "guild:Modify(tHolomark): ClientGuildStandardModify (traced)",
+        "guild:OpenBankTab(n) / CloseBankTab(): ClientGuildBankTabOpen (inferred)",
+        "guild:BeginBankItemTransfer(item, count) + EndBankItemTransfer(tab, slot) / MoveBankItemToInventory(item): ClientGuildBankTransaction / ClientGuildBankTransaction2 (traced; depth 2 for EndBankItemTransfer)",
+        "guild:DepositMoney(mon) / WithdrawMoney(mon): ClientGuildBankMoneyTransaction (traced)",
+        "guild:RenameBankTab / SetBankTabPermissions / SetRankBankMoneyLimit(ToAll) / SetRankBankRepairLimit(ToAll): ClientGuildBankTabRename / ClientGuildOperation BankTabPermissions / op 24 WithdrawalLimitChange / op 30 RepairLimitChange (traced except SetBankTabPermissions, inferred)",
+        "guild:RequestBankLogs / RequestMoneyLogs / RequestRepairLogs: ClientGuildOperation op 31 RequestBankLog (traced)",
+        "guild:ListBossTokens(): ClientWarPartyBossTokensRequest (traced)",
+        "HousingLib.ReserveCommunityPlot / RemoveCommunityPlotReservation: ClientGuildOperation op 41 / op 42 (traced)",
+        "GameLib ShowGuildHolomark: ClientGuildHolomarkUpdate (traced; not used by these addons)",
+        "GuildLib.GetPermissions(eType), GetCreateCost(eType), GetAlternateCreateCost(eType), CanCreate(eType), CanInvite(eType), GetMinimumLevel(eType), GetHolomarkModifyCost(), GetBankWithdrawLimits(), GetBanner*Icons(): static/config data used for client-side gating"
+      ],
+      "implementation_notes": [
+        "Guild types: GuildLib.GuildType_Guild, _Circle, _ArenaTeam_2v2, _ArenaTeam_3v3, _ArenaTeam_5v5, _WarParty, _Community; each addon filters events by guild:GetType()",
+        "GetRanks() is a 1-based array (slots carry bValid); rank 1 = guild master/leader, 2 = council; GetMyRank() indexes it; ContextMenuPlayer assumes the lowest rank is 10; guild event log nOldRank/nNewRank are 0-based (UI adds 1)",
+        "Never send a guild with an empty rank table: GuildAlerts reads GetRanks()[1].strName on every GuildResult and GetRanks()[nRank] when nRank ~= 0",
+        "Rank permission flags (from GuildBank reference comment): bRankCreate, bChangeRankPermissions, bSpendInfluence, bRankRename, bVote, bChangeMemberRank, bInvite, bKick, bEmblemAndStandard, bMemberChat, bCouncilChat, bBankTabRename, bMessageOfTheDay, bRecruit, bBankTabLog, bCanActivatePlugs, bCanAddDeployablesHousing, bCanAddPlugHousing, bCanUpgradePlugWarplot, bCanRemovePlugHousing, bCanPayUpkeepPlugsHousing, bCanRepairPlugsInMatch, bCanIssueASurrenderVoteForAWarplot, bCanQueueTheWarparty, bCanUseWarplotVehicles, bCanKickPlayersFromWarplot, bCanDecorateCommunity, bCanChangeCommunityRemodelOptions, bCanReserveCommunityPlot, bCanRemoveCommunityPlotReservation; plus arBankTab[n] {bVisible, bDeposit, idWithdrawLimit}",
+        "Result enum is GuildLib.GuildResult_* (e.g. Success, YouCreated, YouJoined, YouQuit, KickedYou, GuildDisbanded, InviteSent, InviteAccepted, InviteDeclined, PendingInviteExpired, MemberOnline, MemberOffline, AtMaxGuildCount, AtMaxCircleCount, AtMaxCommunityCount, MaxArenaTeamCount, MaxWarPartyCount, InvalidGuildName, GuildNameUnavailable, NotEnoughCredits, NotEnoughRenown, InsufficientInfluence, NotHighEnoughLevel, VendorOutOfRange, RankLacksSufficientPermissions, BankTab*, ExceededMoneyWithdrawLimitToday, Cannot*WithActiveGame, Vote*); unknown codes print Guild_UnknownResult",
+        "Registration forms disable the Register button until a GuildResult arrives - always answer GuildLib.Create with a ServerGuildResult (success or error), and on success also ServerGuildJoin/Init so GuildChange fires",
+        "GuildMemberChange causes every open roster (Guild, Communities, Warparty, ArenaTeam) to call RequestMembers again; expect roster requests after each member update and answer with the full roster",
+        "Roster member fields: strName, nRank, nLevel, strClass, ePathType, fLastOnline (0 = online), strNote; Info pane needs at least the nRank == 1 member present",
+        "Guild bank requires the player to be in a GuildType_Guild with valid rank data; Warparty bank Lua errors if the player has no warparty - don't open interaction 0x49 for non-members",
+        "Bank tab content is only drawn after GuildBankTab arrives in response to OpenBankTab; GetBankTab() itself never queries the server",
+        "No addon in this set handles WarPartyRegistrarOpen (interaction 0x47); warparty creation is driven from the MatchMaker UI",
+        "Client-side gates: name/rank/note/MOTD validity via GameLib.IsTextValid (GuildName, GuildRankName, GuildMemberNote, GuildMessageOfTheDay, GuildInfoMessage), level >= GuildLib.GetMinimumLevel(type), CanCreate (entitlement), credit/influence affordability, rank permissions for every button; server must re-validate",
+        "Forced rename: set guild flag bRename for a guild whose leader should rename; UI prompts the rank-1 member and calls guild:Rename(name)",
+        "Circles: max 5 shown in Social panel; free accounts can use one circle slot (others shown locked)"
+      ]
+    },
+    "friends": {
+      "title": "Friends, Rivals, Ignore, Account Friends and /who",
+      "flow": [
+        "Login -> server sends friend list (ServerFriendshipList), invites and account lists -> client marks FriendshipLib loaded and fires FriendshipLoaded (traced from ServerFriendshipList; only fires on login, not UI reload)",
+        "Player opens Social panel -> GenericEvent_InitializeFriends -> if FriendshipLib.IsLoaded() is false the list is blocked with tabs disabled until FriendshipLoaded; else LoadAssociations() reads GetList/GetAccountList/GetInviteList/GetAccountInviteList/GetSuggestedList",
+        "Friends tab shown -> 10 s timer -> FriendshipLib.GetLocations({online ids}) (ClientFriendshipGetLocations, inferred) -> ServerFriendshipLocationUpdate -> FriendshipLocation(arLocationInfo) (inferred) -> rows redrawn",
+        "Add character friend/rival/ignore: FriendshipLib.AddByName(eType, name, realm, note) -> ClientFriendshipAddByName (traced) -> server sends ServerFriendshipAdd (FriendshipAdd, traced) or a type update -> FriendshipUpdate(nId) (traced for ServerFriendshipLevelUpdate) -> UI moves entry into Friend/Rival/Ignore lists by bFriend/bRival/bIgnore and posts 'added to ...'; errors -> ServerFriendshipResult -> FriendshipResult(strName, eResult) (traced)",
+        "Target of a friend request receives an invite -> FriendshipInvitesRecieved(arInviteInfo) (inferred from ServerFriendshipInviteList) and/or FriendshipRequest(tRequest) popup -> RespondToInvite(id, FriendshipResponse_Accept | _Mutual | _Decline | _Ignore) -> ClientFriendshipInviteResponse (traced) -> ServerFriendshipInviteRemove -> FriendshipInviteRemoved (traced)",
+        "Viewing an invite / friend update -> FriendshipLib.InviteMarkSeen(id) (ClientFriendshipInviteMarkSeen, inferred) / AccountInviteMarkSeen(id) -> ClientFriendshipAccountInviteMarkSeen (traced)",
+        "Remove: FriendshipLib.Remove(nId, eType) -> ClientFriendshipRemoveByIdentity (traced) -> ServerFriendshipRemove -> FriendshipRemove + FriendshipPostRemove (traced)",
+        "Note: SetNote(nId, text) -> ClientFriendshipSetNoteByIdentity (traced); account friend private note SetFriendPrivateData(nId, text) -> ClientFriendshipAccountSetPrivateData (traced) -> ServerFriendshipAccountPrivateNote -> FriendshipAccountDataUpdate (traced)",
+        "Account friend by name/email: AddByName(CharacterFriendshipType_Account, name, realm, note) or AccountAddByEmail(email, note) -> ClientFriendshipAccountAddByEmail (traced) -> invitee gets FriendshipAccountInvitesRecieved (inferred from ServerFriendshipAccountInviteList) -> AccountInviteRespond(id, bAccept) (ClientFriendshipAccountInviteResponse, traced) -> ServerFriendshipAccountInviteRemove -> FriendshipAccountInviteRemoved (traced); both sides get FriendshipAccountFriendsRecieved (inferred from ServerFriendshipAccountList)",
+        "Upgrade character friend to account friend (context menu): AccountAddByUpgrade(nId) -> ClientFriendshipAccountUpgradeFromFriend (traced)",
+        "Account remove: AccountRemove(nId) (ClientFriendshipAccountRemove, traced) -> ServerFriendshipAccountRemoved -> FriendshipAccountFriendRemoved (traced)",
+        "Own presence: SetPersonalPresenceState(eState) -> ClientFriendshipSetAutoResponseMessage + ClientFriendshipAccountPersonalPresenceChange (traced) -> friends get ServerFriendshipAccountPresenceUpdate -> FriendshipAccountDataUpdate / FriendshipAccountPersonalStatusUpdate (traced)",
+        "Own public note / display name: SetPublicNote(text) -> ClientFriendshipAccountSetPublicNote (traced); SetPublicDisplayName(name) -> ClientFriendshipAccountSetPublicDisplayName (traced)",
+        "Block toggles: SetLock(b) -> ClientFriendshipBlock (traced); SetPersonalIgnoreStrangersState(b) -> ClientFriendshipIgnoreStrangersState (traced) -> ServerFriendshipIgnoreStrangersState -> FriendshipAccountPersonalStatusUpdate (traced)",
+        "Friend comes online/levels: ServerFriendshipLevelUpdate -> FriendshipUpdate (traced); FriendshipUpdateOnline(nId) toggles online state (source not traced); account friends: ServerFriendshipAccountLastOnlineUpdate / AccountUpdate -> FriendshipAccountDataUpdate, AccountCharacterLevelUpdate -> FriendshipAccountCharacterLevelUpdate (traced)",
+        "/who: player types /who -> client sends request (ClientWhoRequest, inferred) -> ServerWhoResponse -> WhoResponse(arResponse, eWhoResult, strResponse) (inferred) -> Who window opens with results when eWhoResult is CodeEnumWhoResult.OK or Partial"
+      ],
+      "events_waited_for": [
+        "FriendshipLoaded: unblocks the Contacts list (login only)",
+        "FriendshipAdd(idFriend) / FriendshipUpdate(idFriend) / FriendshipRemove(idFriend) / FriendshipUpdateOnline(idFriend): character relationship changes; FriendshipUpdate drives list membership",
+        "FriendshipResult(strName, eResult): message for any friendship op (traced)",
+        "FriendshipInvitesRecieved(arInviteInfo) / FriendshipInviteRemoved(idFriend) / FriendshipRequest(tRequest) / FriendshipRequestWithdrawn(tRequest, eResult): character invites",
+        "FriendshipAccountFriendsRecieved / FriendshipAccountFriendRemoved / FriendshipAccountInvitesRecieved / FriendshipAccountInviteRemoved / FriendshipAccountDataUpdate / FriendshipAccountCharacterLevelUpdate / FriendshipAccountPersonalStatusUpdate: account friend state",
+        "FriendshipSuggestedAdd/Update/Remove: suggested players list",
+        "FriendshipLocation(arLocationInfo): reply to GetLocations",
+        "WhoResponse(arResponse, eWhoResult, strResponse): /who results"
+      ],
+      "client_actions": [
+        "FriendshipLib.AddByName(eType, name, realm, note): ClientFriendshipAddByName (traced)",
+        "FriendshipLib.AddByUnit / AddByGroupIndex / AddBySuggested: ClientFriendshipAccountAddByIdentity (traced; not used by these addons)",
+        "FriendshipLib.Remove(nId, eType): ClientFriendshipRemoveByIdentity (traced)",
+        "FriendshipLib.RespondToInvite(id, eResponse): ClientFriendshipInviteResponse (traced)",
+        "FriendshipLib.InviteMarkSeen(id): ClientFriendshipInviteMarkSeen (inferred)",
+        "FriendshipLib.SetNote(nId, text): ClientFriendshipSetNoteByIdentity (traced)",
+        "FriendshipLib.SetLock(b): ClientFriendshipBlock (traced)",
+        "FriendshipLib.SetPersonalPresenceState(e): ClientFriendshipSetAutoResponseMessage + ClientFriendshipAccountPersonalPresenceChange (traced); returns effective state",
+        "FriendshipLib.SetPersonalIgnoreStrangersState(b): ClientFriendshipIgnoreStrangersState (traced); returns effective value",
+        "FriendshipLib.AccountAddByEmail(email, note): ClientFriendshipAccountAddByEmail (traced)",
+        "FriendshipLib.AccountAddByUpgrade(nId): ClientFriendshipAccountUpgradeFromFriend (traced)",
+        "FriendshipLib.AccountInviteMarkSeen(id): ClientFriendshipAccountInviteMarkSeen (traced)",
+        "FriendshipLib.AccountInviteRespond(id, bAccept): ClientFriendshipAccountInviteResponse (traced)",
+        "FriendshipLib.AccountRemove(nId): ClientFriendshipAccountRemove (traced)",
+        "FriendshipLib.SetPublicNote(text): ClientFriendshipAccountSetPublicNote (traced)",
+        "FriendshipLib.SetPublicDisplayName(name): ClientFriendshipAccountSetPublicDisplayName (traced)",
+        "FriendshipLib.SetFriendPrivateData(nId, text): ClientFriendshipAccountSetPrivateData (traced)",
+        "FriendshipLib.GetLocations(arIds): ClientFriendshipGetLocations (inferred)",
+        "GameLib.SearchRelationshipStatusByCharacterName(name): client-cache lookup of tFriend/tAccountFriend/tNeighbor used by ContextMenuPlayer"
+      ],
+      "implementation_notes": [
+        "Result enum is FriendshipLib.FriendshipResult_* (RequestSent, RequestDenied, RequestTimedOut, RequestNotFound, PlayerNotFound, PlayerOffline, PlayerAlreadyFriend/Rival/Ignored/Neighbor, PlayerNotFriend/Rival/Ignored/Neighbor, PlayerOnIgnored, PlayerNotOfThisRealm, PlayerConsideringOtherFriend, MaxFriends, MaxRivals, MaxIgnored, InvalidType, InvalidNote, InvalidPublicNote, InvalidPublicDisplayName, InvalidEmail, InvalidAutoResponse, ContainsProfanity, CannotInviteSelf, FriendsBlocked, BlockedForStrangers, FriendshipNotFound, NameUnavailable, RealmNotFound, MissingEntitlement, PrivilegeRestricted, ThrottledRequest, Busy, UnableToProcess); unknown codes print Friends_UnknownResult",
+        "Relationship types: FriendshipLib.CharacterFriendshipType_Friend, _Rival, _Ignore, _Account; one character entry can be both bFriend and bRival; bIgnore excludes the others in the UI",
+        "Invite responses: FriendshipLib.FriendshipResponse_Accept, _Mutual (accept and add back), _Decline, _Ignore",
+        "Presence states: FriendshipLib.AccountPresenceState_Available, _Away, _Busy, _Invisible; GetPersonalStatus().nPresenceState is read back",
+        "fLastOnline == 0 means online (list colouring, location polling); otherwise it is days as a float rendered by HelperConvertToTime",
+        "The Contacts list is unusable until FriendshipLib reports loaded - the initial friendship list must be sent at login even if empty (inferred)",
+        "FriendshipUpdate is the generic 'entry changed' event: after any add/remove-from-type the server should push an updated entry so GetById reflects new bFriend/bRival/bIgnore flags; the UI also calls InviteMarkSeen for that id",
+        "Location polling: GetLocations is sent ~10 s after the Friends tab opens (one-shot timer started on open) with only online ids; a 120 s repeating timer refreshes last-online text locally",
+        "ContextMenuPlayer and Who rely on client relationship caches (SearchRelationshipStatusByCharacterName, FriendshipUpdate/Remove) - keep friend/neighbor lists pushed and current",
+        "/who result rows need strName, nLevel, eClassId, ePlayerPathType, strZone, strSubZone; eWhoResult is GameLib.CodeEnumWhoResult (only OK/Partial update results); the Who window auto-invokes on each response"
+      ]
+    }
+  }
+}

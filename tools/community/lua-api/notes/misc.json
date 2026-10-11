@@ -1,0 +1,755 @@
+{
+  "addons": {
+    "AbilityVendor": {
+      "purpose": "Class trainer window that lists unlearned Assault/Support/Utility abilities (tier 1) with level requirement and training cost, plus an AMP respec entry.",
+      "server_state": [
+        "ToggleAbilitiesWindow(bAtVendor): the window opens only when bAtVendor is true (trainer interaction); the same event also drives the Abilities builder",
+        "AbilityBook.GetAbilitiesList(SpellTag) entries with bIsActive, tTiers[1].bCanPurchase, nLevelReq, nTrainingCost",
+        "PlayerLevelChange, PlayerCurrencyChanged, CharacterEldanAugmentationsUpdated trigger redraws"
+      ],
+      "notable_logic": [
+        "Buying calls AbilityBook.ActivateSpell(id, true); buttons are disabled client-side when level or money is too low",
+        "The AMP respec entry needs level 6+ and spent AMP points (GetTotalPower ~= GetAvailablePower); it calls UpdateEldanAugmentationSpec(currentSpec, 0, {}) and then CommitEldanAugmentationSpec"
+      ]
+    },
+    "ActionBarFrame": {
+      "purpose": "Main HUD action bars: the 8-slot LAS bar, utility bars, mount/potion/recall flyouts, the innate ability button and the vehicle/shortcut bar dock.",
+      "server_state": [
+        "AbilityBookChange, StanceChanged, PlayerEquippedItemChanged, UpdateInventory, PlayerLevelChange",
+        "ShowActionBarShortcut(eWhichBar, bIsVisible, nNumShortcuts) shows temporary bars; NexusForever's ServerShowActionBar is the counterpart",
+        "Mount list from CollectiblesLib.GetMountList; slot unlocks from ActionSetLib.IsSlotUnlocked"
+      ],
+      "notable_logic": [
+        "Picking a mount or potion calls GameLib.SetShortcutMount / SetShortcutPotion, which persists the choice through the client",
+        "Innate ability choice goes through GameLib.SetCurrentClassInnateAbilityIndex and GetClassInnateAbilitySpells",
+        "ActionBarNonSpellShortcutAddFailed is surfaced as an error when the server rejects a non-spell shortcut"
+      ]
+    },
+    "ActionBarShortcut": {
+      "purpose": "Floating, undockable versions of the temporary shortcut bars (vehicle, quest-item and other ActionSetLib shortcut sets).",
+      "server_state": [
+        "ShowActionBarShortcut(nBar, bIsVisible, nShortcuts) per ActionSetLib.CodeEnumShortcutSet"
+      ],
+      "notable_logic": [
+        "Each bar's window is resized to nShortcuts slots; position is saved per character through OnSave/OnRestore"
+      ]
+    },
+    "AdventureClueTracker": {
+      "purpose": "Small clue list panel for adventures that use a clue mechanic.",
+      "server_state": [
+        "ShowClueUI, HideClueUI and PopulateClueUI(nWhich, strText); these names are rows in LuaEvent.tbl, fired by ServerQuestLuaEvent (0x0359)"
+      ],
+      "notable_logic": [
+        "Entirely script-driven: nothing appears unless the server's adventure script fires these Lua events"
+      ]
+    },
+    "AdventureLevianBay": {
+      "purpose": "Race/progress HUD for the Levian Bay adventure: team positions along legs, set-piece progress and team death.",
+      "server_state": [
+        "AdvLevianBayUpdatePosition(nTeam, nLeg, nPosition, bIsDead), AdvLevianBayUpdateProgress(nSetPiece), AdvLevianBayTeamDead(nTeam), AdvLevianBayHideUI; all are LuaEvent.tbl events sent with ServerQuestLuaEvent"
+      ],
+      "notable_logic": [
+        "Hidden on ChangeWorld; there is no explicit Show event, so the first update makes it visible"
+      ]
+    },
+    "AdventureMalgrave": {
+      "purpose": "Resource HUD for the Malgrave Trail adventure (fatigue, food, water, fodder, caravan members).",
+      "server_state": [
+        "AdvMalgraveShowResource, AdvMalgraveResourceSet(nMax, nFatigue), AdvMalgraveUpdateResource(nFatigue, nFood, nWater, nFodder, nMembers), AdvMalgraveHideResource; all are LuaEvent.tbl events"
+      ],
+      "notable_logic": [
+        "The server must send ResourceSet for the bar maximums before sending updates"
+      ]
+    },
+    "AdventureNorthernWilds": {
+      "purpose": "HUD for the Northern Wilds adventure: level, progress, Skeech/Moodie base counts, three shrine states and the kill/death ratio.",
+      "server_state": [
+        "NWADV_ShowUI/HideUI/UpdateLevel/UpdateProgress/SkeechBases/MoodieBases/MeleeShrine/MagicShrine/HunterShrine/KillDeathRatio; all are LuaEvent.tbl events",
+        "OnInstanceResetResult; MatchingGameLib.IsInGameInstance and GroupLib.IsMemberInGroupInstance gate visibility"
+      ],
+      "notable_logic": [
+        "Each shrine event carries (nPlayerUp, nEnemyUp) to show which side holds the shrine"
+      ]
+    },
+    "AdventureWhitevale": {
+      "purpose": "Resource HUD for the Whitevale adventure (reputation and counts of Sons, Rollers and Grinders).",
+      "server_state": [
+        "WhitevaleAdvShow(bShow) and WhitevaleAdvResource(iRep, iSons, iRollers, iGrinders); both are LuaEvent.tbl events"
+      ],
+      "notable_logic": []
+    },
+    "BuildMap": {
+      "purpose": "Settler build map (choose and upgrade infrastructure nodes at a depot) and the Soldier holdout build panel.",
+      "server_state": [
+        "InvokeSettlerBuild(unitPlayer, tList) and InvokeSoldierBuild(unitPlayer, tList) open the window with a list of build-node objects",
+        "SettlerHubUpdated, SettlerBuildStatusUpdate(nHub, unitDepot), SettlerBuildResult, SettlerHubClose; PlayerPathLib.GetSettlerHubValues for resources",
+        "SoldierHoldoutStatus and UpdateSoldierBuild for soldier builds"
+      ],
+      "notable_logic": [
+        "Each node object exposes GetAvenueType, GetName and BuildTier(nTier); the Build button calls node:BuildTier(tier) directly",
+        "Nodes are placed on a ZoneMap-style world map control at their positions"
+      ]
+    },
+    "CastBar": {
+      "purpose": "Player cast bar, including tiered charge-up/press-and-hold/rapid-tap threshold spells.",
+      "server_state": [
+        "StartSpellThreshold(idSpell, nMaxThresholds, eCastMethod), UpdateSpellThreshold(idSpell, nNewThreshold), ClearSpellThreshold(idSpell); NexusForever's counterparts are ServerSpellThresholdStart, ServerSpellThresholdUpdate and ServerSpellThresholdClear",
+        "Normal casts are polled from the unit: ShouldShowCastBar, GetCastBarType, GetCastDuration, GetCastElapsed, GetCastName"
+      ],
+      "notable_logic": [
+        "A StartSpellThreshold for the spell already being tracked is ignored, so tier changes must use UpdateSpellThreshold",
+        "Threshold fill progress comes from GameLib.GetSpellThresholdTimePrcntDone(idSpell), polled each frame"
+      ]
+    },
+    "CharacterCustomization": {
+      "purpose": "In-game appearance and bone (face/body slider) change window, opened by the 'ShowDye' event despite the name.",
+      "server_state": [
+        "ShowDye and HideDye open and close it (fired by the appearance-change interaction)",
+        "PlayerCurrencyChanged and AccountCurrencyChanged recompute the cost; StoreLinksRefresh",
+        "Costume window cost via GetTotalCustomizationCost and GetItemizedCustomizationCost"
+      ],
+      "notable_logic": [
+        "The commit is a protected ActionConfirmButton action (CodeEnumConfirmButtonType.CommitCustomizationChanges), so the client engine sends it, not Lua",
+        "Can be paid with service tokens; the result comes back as ServiceTokenClosed_CharacterCustomization(strParent, eAction, bSuccess)",
+        "Race and gender changes depend on account entitlements and store links (StorefrontLib.IsLinkValid)"
+      ]
+    },
+    "ChatLog": {
+      "purpose": "The chat window system: tabs, channel subscriptions, slash-command dispatch, whispers, item/quest/article links, and loot/crafting/progress channel text.",
+      "server_state": [
+        "ChatMessage(channel, tMessage) with fields strSender, strRealmName, bGM, bSelf, bCrossFaction, bAutoResponse, nPresenceState, nReportId, unitSource, bShowChatBubble, and arMessageSegments (strText, bAlien, bProfanity, bRolePlay, uItem, uQuest, uArchiveArticle, tNavPoint)",
+        "ChatJoin, ChatLeave(channel, bKicked, bBanned), ChatList, ChatResult, ChatJoinResult, ChatAction, ChatFlag, ChatTellFailed, ChatAccountTellFailed",
+        "ChannelUpdate_Loot/Crafting/Progress(eType, tEventArgs), ItemSentToCrate, HarvestItemsSentToOwner, PlayedTime(...)",
+        "ChatSystemLib.GetChannels, GetCommands and GetEmotes"
+      ],
+      "notable_logic": [
+        "Input is parsed with ChatSystemLib.SplitInput; a valid command channel calls ChatSystemLib.Command(text), and other text goes to channel:Send",
+        "The client refuses to send on a channel that no chat window is viewing and prints a local error, so the server never sees that message",
+        "Whisper targets are parsed client-side: a character name is taken as two words (first and last), an account whisper as one word",
+        "Many system messages are local: ChatSystemLib.PostOnChannel writes to the Command, System, Loot or Debug channels without a server round trip"
+      ]
+    },
+    "Cinematics": {
+      "purpose": "Prompt asking whether to play a cinematic.",
+      "server_state": [
+        "CinematicsNotify(msg, param) and CinematicsCancel(param); NexusForever's ServerCinematicNotify is the counterpart"
+      ],
+      "notable_logic": [
+        "Calls the global functions Cinematics_Play(param) or Cinematics_Cancel(param); a cancel only hides the prompt if param matches"
+      ]
+    },
+    "Circles": {
+      "purpose": "Circle (guild type Circle) management pane embedded in the social panel: roster, ranks, invites and create/leave.",
+      "server_state": [
+        "GuildRoster(guild, tRoster), GuildMemberChange, GuildRankChange, GuildResult(guild, strName, nRank, eResult), GuildInvite(strGuildName, strInvitor, guildType)",
+        "AccountEntitlementUpdate and CharacterEntitlementUpdate, which gate how many circles a player may join"
+      ],
+      "notable_logic": [
+        "Created through GenericEvent_InitializeCircles(wndParent, guild) from the social panel, not opened standalone",
+        "Uses the same GuildLib object API as guilds: Invite, Kick, Promote, Demote, AddRank, ModifyRank, RenameRank, Disband, Leave, RequestMembers"
+      ]
+    },
+    "ClassResources": {
+      "purpose": "Class resource HUD (Esper psi points, Spellslinger spell power, Medic actuators, Stalker suit power, Warrior kinetic energy, Engineer volatility) plus Engineer pet and stance controls.",
+      "server_state": [
+        "Polls unit:GetResource(n) and GetMaxResource(n) on timers: index 1 for Esper, Medic, Warrior and Engineer, 3 for Stalker, 4 for Spellslinger; Medic also reads GetFocus",
+        "GameLib.IsCurrentInnateAbilityActive, IsSpellSurgeActive and IsOverdriveActive",
+        "PetSpawned and PetStanceChanged for Engineer bots"
+      ],
+      "notable_logic": [
+        "The resource indices are hard-coded per class, so the server must fill the matching unit resource slot for the bar to work",
+        "Fades out when out of combat (UnitEnteredCombat)"
+      ]
+    },
+    "CombatLog": {
+      "purpose": "Formats combat events into text on the Combat chat channel.",
+      "server_state": [
+        "About 35 CombatLog* events (Damage, Heal, MultiHit, Absorption, Deflect, CCState, Interrupted, Death, Resurrect, Experience, Dispel, Immunity, Pet, Mount, LAS, BuildSwitch and others), each with a tEventArgs table",
+        "Common tEventArgs fields: unitCaster, unitTarget, splCallingSpell, eDamageType, eCombatResult, nDamageAmount, nShield, nAbsorption, nOverkill, nGlanceAmount, bTargetKilled, bPeriodic, bMultiHit"
+      ],
+      "notable_logic": [
+        "Output goes through ChatSystemLib.PostOnChannel(ChatChannel_Combat); filters are console variables such as cmbtlog.disableOtherPlayers",
+        "Also handles FactionFloater (reputation) and UpdatePathXp text"
+      ]
+    },
+    "CommDisplay": {
+      "purpose": "Communicator call window: an NPC portrait with dialogue text and rewards for quest and path communicator messages.",
+      "server_state": [
+        "CommDisplayQuestText(idState, idQuest, bIsCommCall, tLayout), CommDisplayRegularText(idMsg, idCreature, strText, tLayout), Communicator_ShowQueuedMsg(tMessage)",
+        "CommunicatorLib.GetPathMissionDelivered(idMsg) and PlaySpamVO(idMsg)"
+      ],
+      "notable_logic": [
+        "Messages are queued with CommunicatorLib.QueueMessage; the layout (portrait placement, background, overlay) comes from data, not Lua"
+      ]
+    },
+    "ContextMenuItem": {
+      "purpose": "Right-click item context menu: link to chat, preview or dressing room, split stack, edit runes, unlock costume, decor preview.",
+      "server_state": [],
+      "notable_logic": [
+        "Opened by ToggleItemContextMenu(item); Shift-click on a stack goes straight to SplitItemStack",
+        "Options are validated against item properties (rune slots, costume unlock eligibility, previewable for this race)"
+      ]
+    },
+    "CrowdControlGameplay": {
+      "purpose": "Stun breakout minigame prompt telling the player which direction key to mash.",
+      "server_state": [
+        "ActivateCCStateStun(eChosenDirection), UpdateCCStateStun(fProgress), RemoveCCStateStun",
+        "GameLib.GetCCStateStunTimeRemaining"
+      ],
+      "notable_logic": [
+        "StunVGPressed(bPushed) gives key-press feedback; the engine counts breakout progress, and Lua only displays it"
+      ]
+    },
+    "CSI": {
+      "purpose": "Client-side interaction (CSI) minigames: yes/no prompts, memory, keypad, press-and-hold, rapid tapping, precision tapping and metronome.",
+      "server_state": [
+        "CSIsLib.GetActiveCSI returns eType, strContext and timing data; ProgressClickWindowDisplay(bShow) opens or closes it",
+        "SetProgressClickTimes, ProgressClickWindowCompletionLevel, HighlightProgressOption, AcceptProgressInput"
+      ],
+      "notable_logic": [
+        "Input is sent with CSIsLib.CSIProcessInteraction(bool), SelectCSIOption, StartActiveCSI and CancelActiveCSI; the server decides success",
+        "Metronome and PrecisionTapping must call StartActiveCSI before input; PressAndHold and RapidTapping send input right away"
+      ]
+    },
+    "CustomerSurvey": {
+      "purpose": "Pop-up player satisfaction surveys (for example after a dungeon or event).",
+      "server_state": [
+        "NewCustomerSurveyRequest; CustomerSurveyLib.GetPending(idx) and GetPendingCount"
+      ],
+      "notable_logic": [
+        "The alert is held back while in combat; answers are sent with survey:SendResult()"
+      ]
+    },
+    "Datachron": {
+      "purpose": "Datachron HUD panel: incoming and missed communicator calls, NPC dialog state and quest call-backs.",
+      "server_state": [
+        "Communicator_ShowQuestMsg(idMsg, idCreature, queSource, strText), Communicator_ShowSpamMsg(idMsg, idCreature, strText, bPriority), Communicator_EndIncoming, Communicator_SpamVOEnded",
+        "Dialog_ShowState(eState, quest) and Dialog_Close, using DialogSys.GetResponses and GetCommCreatureId",
+        "QuestStateChanged, SetPlayerPath, ShowResurrectDialog, PlayerResurrected"
+      ],
+      "notable_logic": [
+        "Quest messages are ignored during an ongoing dialog and for quests already in the Achieved state",
+        "Call-back actions: CommunicatorLib.CallContact, CallbackLastContact, IgnoreCallback and QueueNextCall"
+      ]
+    },
+    "ErrorDialog": {
+      "purpose": "Bug report and Lua error dialog: shows addon errors (with suspend/disable options) and submits in-game bug reports.",
+      "server_state": [
+        "GameLib.GetErrorCategories for report categories; QuestLib.GetAllEpisodes for quest context"
+      ],
+      "notable_logic": [
+        "LuaError(tAddon, strError, bCanIgnore) offers Apollo.SuspendAddon or Apollo.DisableAddon; Carbine addons get different wording than third-party ones",
+        "Reports are sent with GameLib.ReportBug(categoryId, unitSelected, questId, text); GameClickUnit, GameClickProp and GameClickWorld let the player pick a target"
+      ]
+    },
+    "FloatText": {
+      "purpose": "World-space combat and notification floaters (damage, heals, misses, XP, path XP, cast errors, zone names, realm broadcasts) plus FloatTextPanel center-screen alerts for quests, achievements, entitlements and public events.",
+      "server_state": [
+        "DamageOrHealingDone(caster, target, eDamageType, nDamage, nShieldDamaged, nAbsorption, bCritical), AttackMissed, UnitEvaded, CombatMomentum, FloaterMultiHit/MultiHeal/Transference",
+        "ExperienceGained(eReason, unitTarget, strText, fDelay, nAmount), ElderPointsGained, UpdatePathXp, FactionFloater",
+        "SpellCastFailed(eMessageType, eCastResult, unitTarget, unitSource, strMessage), GenericError(eError, strMessage), PrereqFailureMessage",
+        "RealmBroadcastTierHigh/Medium, SubZoneChanged, QuestFloater, EpisodeStateChanged, AchievementGranted, PublicEventEnd"
+      ],
+      "notable_logic": [
+        "Floaters are queued through Float_RequestShowTextFloater to MessageManager, which calls CombatFloater.ShowTextFloater",
+        "Damage to the controlled unit, the mount or the player's pets uses the 'player damaged' style; everything is gated on the ui.showCombatFloater console variable"
+      ]
+    },
+    "GalacticArchive": {
+      "purpose": "Galactic Archive (lore encyclopedia) browser and article reader.",
+      "server_state": [
+        "GalacticArchiveArticleAdded(art), GalacticArchiveEntryAdded(artParent, entry), GalacticArchiveRefresh",
+        "GalacticArchiveArticle.GetArticles and GetAllCategories; article methods GetTitle, GetText, GetEntries, GetLinks, IsViewed, SetViewed"
+      ],
+      "notable_logic": [
+        "Hosted inside LoreWindow (ToggleGalacticArchiveWindow(wndParent, wndTop)); unlock state comes from the server"
+      ]
+    },
+    "Hazards": {
+      "purpose": "Environmental hazard meters (radiation, heat, toxicity and similar) and the breath meter.",
+      "server_state": [
+        "HazardEnabled(idHazard, strDisplayTxt), HazardUpdated, HazardRemoved(idHazard); NexusForever's counterparts are ServerHazardList and related packets",
+        "HazardsLib.GetHazardActiveList with eHazardType, fMeterValue, fMaxValue and thresholds",
+        "BreathChanged(nBreath) and Breath_FlashEvent"
+      ],
+      "notable_logic": [
+        "Meters are cleared on ChangeWorld"
+      ]
+    },
+    "HoustonSprEd": {
+      "purpose": "Sprite editor used by Carbine's Houston addon IDE (toc ExternalTool=1); it is not part of the in-game UI.",
+      "server_state": [],
+      "notable_logic": [
+        "Not needed for server emulation"
+      ]
+    },
+    "HUDAlerts": {
+      "purpose": "HUD alert icons (incoming datachron call, vacuum loot, durability warning, datacube playback, challenge unlocks) and the HUDInteract 'press F to interact' prompt.",
+      "server_state": [
+        "InteractiveUnitChanged(unit, strText) drives the interact prompt; empty text shows the default 'Interact'",
+        "CanVacuumChange(bCanVacuum), ItemDurabilityUpdate, DatachronCallIncoming/Missed/Cleared, DatacubeUpdated, ChallengeUnlocked"
+      ],
+      "notable_logic": [
+        "The interact prompt is hidden for lootable units while vacuum looting is available",
+        "The prompt can be drawn on the unit or as a HUD alert, depending on OptionsUpdated_HUDInteract"
+      ]
+    },
+    "Integrations": {
+      "purpose": "Alienware AlienFX lighting integration: tints keyboard LEDs by faction, with brightness scaled to player health.",
+      "server_state": [],
+      "notable_logic": [
+        "Polls every 0.5 s with AlienFxLib.CanUse, IsReady and SetLocationColor; it is purely cosmetic"
+      ]
+    },
+    "InterfaceMenuList": {
+      "purpose": "Bottom-left main menu bar listing addon windows, with alert badges, store and marketplace buttons and keybind hints.",
+      "server_state": [
+        "AccountCurrencyChanged for the NCoin/Omnibit display"
+      ],
+      "notable_logic": [
+        "Addons register themselves with Event_FireGenericEvent('InterfaceMenuList_NewAddOn', name, {toggleEvent, keybind, icon}) and raise badges with InterfaceMenuList_AlertAddOn",
+        "Store buttons call GameLib.OpenStore or GameLib.OpenFortunes"
+      ]
+    },
+    "Keybinding": {
+      "purpose": "Keybinding editor (/keybind) for input actions across account, character and default key sets.",
+      "server_state": [
+        "KeyBindingUpdated fires when the server has sent the key set; GameLib.SetCurrInputKeySet returns false until that arrives"
+      ],
+      "notable_logic": [
+        "Key sets are Default1, Account and Character (CodeEnumInputSets); custom sets are stored server-side",
+        "Saving uses the protected ActionConfirmButton type SaveKeyBinding; GameLib.CanEditKeySet blocks edits to default sets",
+        "Game input is paused while capturing a key (GameLib.PauseGameActionInput)"
+      ]
+    },
+    "LoreWindow": {
+      "purpose": "Lore window with per-zone datacubes, tales and journals and their completion counts; also hosts the Galactic Archive.",
+      "server_state": [
+        "DatacubeUpdated(id, bIsVolume), DatacubePlaybackEnded, GalacticArchiveArticleAdded",
+        "DatacubeLib.GetZonesWithDatacubes/Tales/Journals, Get*ForZone and GetTotal*ForZone"
+      ],
+      "notable_logic": [
+        "/compactlore switches to the compact layout; it plays datacube voice-over with DatacubeLib.PlayDatacubeSound"
+      ]
+    },
+    "Macros": {
+      "purpose": "Macro editor and list (/macros); also registers /reloadui.",
+      "server_state": [],
+      "notable_logic": [
+        "MacrosLib CreateMacro, SetMacroData(id, bGlobal, name, sprite, commands), DeleteMacro, DoMacro and GetMacroIconList; macros carry a bIsGlobal flag set from a 'Global' checkbox",
+        "Macros can be dragged onto action bars (Apollo.BeginDragDrop)"
+      ]
+    },
+    "MessageManager": {
+      "purpose": "Central queue and scheduler for text floaters, so overlapping messages of the same type and location do not collide.",
+      "server_state": [],
+      "notable_logic": [
+        "Listens for Float_RequestShowTextFloater(eMessageType, tParams, tContent) and drives CombatFloater.ShowTextFloater and HideTextFloater; /hidetext is a test command"
+      ]
+    },
+    "MiniMap": {
+      "purpose": "Minimap: units, quest/path/event objectives, group members, nav point, harvest nodes, ghost mode, clock and zone name.",
+      "server_state": [
+        "UnitCreated/UnitDestroyed/UnitMiniMapMarkerChanged/UnitActivationTypeChanged; unit:GetMiniMapMarkers returns marker strings (for example Vendor, Trainer, QuestKill, ore and plant node names) that map to icons in a Lua table",
+        "Group_UpdatePosition(arMembers) for party dots; PublicEvent*Location* and PlayerPathMission* events; QuestObjectiveUpdated",
+        "Challenge* events, NavPointSet/Cleared, ZoneMapPing, SubZoneChanged"
+      ],
+      "notable_logic": [
+        "Units with IsVisibleOnCurrentZoneMinimap false are held in a hidden list until the subzone changes",
+        "Harvest nodes are shown only when unit:CanBeHarvestedBy(player), which depends on known tradeskills"
+      ]
+    },
+    "Nameplates": {
+      "purpose": "Overhead nameplates: name/title/guild, health, shield and absorb bars, cast bar, CC state and reward icons.",
+      "server_state": [
+        "UnitCreated and UnitDestroyed; unit:ShouldShowNamePlate, GetType, GetDispositionTo, GetRewardInfo, GetActivationState",
+        "UnitNameChanged, UnitTitleChanged, UnitGuildNameplateChanged, UnitLevelChanged, UnitEnteredCombat, UnitGibbed, TargetUnitChanged"
+      ],
+      "notable_logic": [
+        "Units of type Collectible or PinataLoot, or with ShouldShowNamePlate false, get no nameplate unless targeted",
+        "Type 'Simple' units skip health bars; the reward icons come from RewardIcons.GetUnitRewardIconsForm"
+      ]
+    },
+    "NCCB": {
+      "purpose": "Legacy non-combat cast bar timing minigame (positive, negative or bouncing progress with sweet-spot boxes).",
+      "server_state": [
+        "Interaction(text, bartype, speed, sweetspot, width1, width2)"
+      ],
+      "notable_logic": [
+        "Reports the outcome through the global function Interaction_Result(win); probably a prototype system"
+      ]
+    },
+    "NonCombatSpellbook": {
+      "purpose": "Spellbook for non-combat abilities: Misc-tag spells (recalls, mounts and similar) and game commands (sprint, dash, interact, path action, scanbot) that can be dragged to bars.",
+      "server_state": [
+        "AbilityBook.GetAbilitiesList(Spell.CodeEnumSpellTag.Misc); AbilityBookChange"
+      ],
+      "notable_logic": [
+        "Game commands come from GameLib.GetGameCommand(CodeEnumGameCommandType); ToggleScannerBot is shown only to Scientists"
+      ]
+    },
+    "ObjectiveTracker": {
+      "purpose": "Container for the right-side tracker; other trackers (quests, paths, events, contracts) register into it.",
+      "server_state": [
+        "NavPointSet/NavPointCleared to show the current nav point"
+      ],
+      "notable_logic": [
+        "Hosts register through ObjectiveTracker_NewAddOn, ObjectiveTracker_UpdateAddOn and ObjectiveTracker_RemoveAddOn with a settings table; it fires ObjectiveTrackerLoaded(wndForm) for children",
+        "The navpoints script handles GameLib.SetNavPoint, ShowNavPointHintArrow and ClearNavPoint"
+      ]
+    },
+    "OptionsInterface": {
+      "purpose": "The 'Interface' options panel (HUD preferences, callouts, duel and challenge-sharing prefs) and the window-management system that saves HUD window positions.",
+      "server_state": [
+        "CharacterFlagsUpdated; GameLib.SetIgnoreDuelRequests and SetSharedChallengePreference send preferences to the server"
+      ],
+      "notable_logic": [
+        "Other addons call WindowManagementRegister and WindowManagementAdd({wnd, strName, nSaveVersion}); this addon stores and restores the positions and fires WindowManagementReady",
+        "Fires OptionsUpdated_HUDPreferences, OptionsUpdated_QuestTracker and similar events that many HUD addons listen to"
+      ]
+    },
+    "PathExplorerContent": {
+      "purpose": "Explorer path mission UIs: power maps (claim/race), scavenger hunts and hint display.",
+      "server_state": [
+        "LoadExplorerMission(pmMission), PlayerPathExplorerPowerMapStarted/Waiting/Exited/Failed, PlayerPathExplorerScavengerHuntStarted",
+        "PlayerPathLib.CanExplorerShowHint and ExplorerShowHint"
+      ],
+      "notable_logic": [
+        "Mission progress comes from PathMission objects (pmMission) sent by the server"
+      ]
+    },
+    "PathFrame": {
+      "purpose": "HUD button for the active path ability, with a picker to swap which path ability sits in the path slot.",
+      "server_state": [
+        "AbilityBook.GetAbilitiesList(Spell.CodeEnumSpellTag.Path); AbilityBookChange, UpdatePathXp"
+      ],
+      "notable_logic": [
+        "The path ability lives in action set index 10; swapping calls ActionSetLib.RequestActionSetChanges with the whole set and checks CodeEnumLimitedActionSetResult"
+      ]
+    },
+    "PathScientistContent": {
+      "purpose": "Scientist scanbot customization (name, profile, flair) and the experimentation minigame.",
+      "server_state": [
+        "PlayerPathScientistScanBotDeployed/Despawned/Cooldown, ScanBotCooldownComplete",
+        "InvokeScientistExperimentation(pmExperiment) and ScientistExperimentationResult(arResults)",
+        "PetCustomizationUpdated, PetCustomizationFailed, PetFlairUnlocked"
+      ],
+      "notable_logic": [
+        "Scanbot profile and name are set with PlayerPathLib.ScientistSetScanBotProfile and SetScannerName (validated with GameLib.IsTextValid)"
+      ]
+    },
+    "PathSettlerContent": {
+      "purpose": "Settler mission UIs: infrastructure status and depot/hub resource displays.",
+      "server_state": [
+        "LoadSettlerMission(pmMission); PlayerPathLib.GetSettlerHubValues, GetCurrentSettlerInfrastructure, GetInfrastructureStatusForMission"
+      ],
+      "notable_logic": []
+    },
+    "PathSoldierContent": {
+      "purpose": "Soldier holdout HUD (waves, timers, deaths) and whack-a-mole burrow events.",
+      "server_state": [
+        "LoadSoldierMission(seEvent), SoldierHoldoutStatus, SoldierHoldoutNextWave, SoldierHoldoutDeath, SoldierHoldoutEnd",
+        "PlayerPathSoldierNewWhackAMoleBurrows(nDelayUntilPop, tUnits)"
+      ],
+      "notable_logic": [
+        "Holdout events are also in LuaEvent.tbl (SoldierHoldoutStart, SoldierHoldoutNextWave, SoldierHoldoutEnd)"
+      ]
+    },
+    "PathTracker": {
+      "purpose": "Path missions section of the objective tracker: active and unlocked missions per episode, with mission-specific widgets (power map, scan data, holdout).",
+      "server_state": [
+        "PlayerPathMissionUnlocked/Activate/Deactivate/Update/Advanced/Complete(pmMission), PlayerPathRefresh, SetPlayerPath",
+        "PlayerPathLib.GetEpisodes and GetCurrentEpisode; PlayerPathScientistScanData(tScannedUnits)"
+      ],
+      "notable_logic": [
+        "Registers into ObjectiveTracker; sets the interact hint arrow on a mission's target (GameLib.SetInteractHintArrowObject)"
+      ]
+    },
+    "PopupText": {
+      "purpose": "Center-screen banner for episode and path alerts.",
+      "server_state": [],
+      "notable_logic": [
+        "Listens only for PopupText_ShowEpisodeAlert(str) and PopupText_ShowPathAlert(str), which other addons fire"
+      ]
+    },
+    "PreGame/AccountServices": {
+      "purpose": "Character-select account services: paid rename, realm transfer (free and paid), PTR character copy, CREDD redemption, trusted-IP management and claiming escrowed account items.",
+      "server_state": [
+        "CharacterRename(eResult, strName), RealmTransferResult(eResult), TransferDestinationRealmList(tRealmList), PTRCharacterCopyQueued, CREDDRedeemResult(eResult)",
+        "TrustedIPListReady (AccountItemLib.GetTrustedIPList and RevokeTrustedIP); AccountItemLib.GetPendingAccountItemGroups and ClaimPendingItemGroup",
+        "CharacterList and QueueStatus hide the UI while queued"
+      ],
+      "notable_logic": [
+        "Requests go through CharacterScreenLib.RenameCharacter, RealmTransfer, GetRealmTransferDestinations and InitiatePTRCharacterCopy; names are pre-validated client-side with IsCharacterNameValid and IsCharacterNamePartValid"
+      ]
+    },
+    "PreGame/Character": {
+      "purpose": "The core front-end controller: realm queue screen, character list reception, the character creation wizard (race, class, path, faction, gender, customization, name), and the 3D scene and actors shared with CharacterSelection.",
+      "server_state": [
+        "CharacterList(nMaxNumCharacters, arCharacters, arCharacterInWorld, eFactionRestriction) fills the globals g_arCharacters and g_arCharacterInWorld that other pregame addons read",
+        "QueueStatus(nPosition, nEstimatedWaitSeconds, bIsGuest) and QueueFinished for the realm login queue",
+        "CharacterCreateFailed(nReason) with CreateFailed_UniqueName/CharacterOnline/AccountFull/InvalidName/Faction/Internal; RealmBroadcast(str, nTier)",
+        "CharacterScreenLib.GetCharacterCreation(start) builds options from the CharacterCreation table"
+      ],
+      "notable_logic": [
+        "Create resolves the CharacterCreation table id with GetCharacterCreationIdsByValues(start, faction, class, race, gender).arEnabledIds[1], then calls CreateCharacter(name, creationId, actor, path); the server receives a creation-table id, not raw race/class values",
+        "Creation start options are PreTutorial (novice), Nexus (expert) and Level50; Level50 uses free level-50 tokens (GetFreeLevel50sRemaining) or a promotion token cost",
+        "The CharacterList can arrive while the queue screen is showing; character select opens only after QueueFinished",
+        "A subscription-expired flag (GetSubscriptionExpired) blocks entering the world"
+      ]
+    },
+    "PreGame/CharacterSelection": {
+      "purpose": "Character select screen: list with portraits, enter world, delete (type the name to confirm), forced rename, realm button, store and entitlement-based slot counts.",
+      "server_state": [
+        "Reads g_arCharacters entries: strName, nLevel, idClass, idPath, idFaction, strZone, bDisabled, bRequiresRename, fLastLoggedOutDays",
+        "CharacterDelete(eResult, nData) with DeleteOk/DeleteFailed/DeleteFailed_GuildMaster/DeleteFailed_CharacterOnline; CharacterRename(eResult, strName)",
+        "CharacterSelectFail(nResult) with FailedRename/FailedDisabled/FailedCharacterInWorld; CharacterDisabled(idx, bDisabled)",
+        "Entitlements and premium tier (AccountItemLib) set character slot counts beyond GetBaseCharacterSlots"
+      ],
+      "notable_logic": [
+        "Entering the world calls CharacterScreenLib.SelectCharacter(index); characters flagged bRequiresRename get a rename prompt first",
+        "The delete button is disabled while g_arCharacterInWorld.nCharacterIndex is set (a character still logged in); a countdown re-enables it",
+        "Faction-restricted realms (GetFactionRestriction) and China PvP rules show an extra confirmation"
+      ]
+    },
+    "PreGame/Credits": {
+      "purpose": "Scrolling game credits on the front end.",
+      "server_state": [],
+      "notable_logic": [
+        "Text comes from PreGameLib.GetCredits; ShowCredits and HideCredits events, and any key skips"
+      ]
+    },
+    "PreGame/Login": {
+      "purpose": "Login screen backdrop: 3D scene (map 1559), music, client version string, last realm messages and network status overlay.",
+      "server_state": [
+        "NetworkStatus(strStatus) shows connection progress (after a 2 s delay); LoginError(strError)",
+        "PreGameLib.GetLastRealmMessages for the server message banner"
+      ],
+      "notable_logic": [
+        "Credentials are not entered here (the launcher handles auth); this addon is cosmetic plus status display"
+      ]
+    },
+    "PreGame/Microstore": {
+      "purpose": "Front-end store used from character select (NCoin and Omnibit offers, top-up, needs-funds dialogs).",
+      "server_state": [
+        "StoreCatalogReady and AccountCurrencyChanged; StorefrontLib.GetOfferGroupInfo, GetOfferInfo, GetVirtualCurrencyPackages, GetBalance",
+        "OpenStoreLinkSingle(nOfferGroupId, nVariant)"
+      ],
+      "notable_logic": [
+        "Purchases call StorefrontLib.PurchaseOffer and PurchaseVirtualCurrencyPackage; Steam builds redirect with RedirectToSteamNCoinPurchase"
+      ]
+    },
+    "PreGame/RealmSelect": {
+      "purpose": "Realm list with All/PvE/PvP/'my characters' filters, sorting, population and status, and message of the day.",
+      "server_state": [
+        "RealmListChanged; RealmSelectScreenLib.GetRealmList entries: nRealmId, strName, nPopulation (0-3 Low..Full), nRealmStatus (Up/Standby/Down/Offline), nRealmPVPType, nCount (characters), strLastPlayed",
+        "RealmSelectScreenLib.GetRealmMessages and NetworkStatus"
+      ],
+      "notable_logic": [
+        "Clicking a realm calls SetCurrentRealm(id); SelectRealm() runs only after the ship animation (sequence 1109) finishes",
+        "The 'my characters' filter is on by default if any realm has nCount > 0; the console variable login.realm preselects the last realm"
+      ]
+    },
+    "ProgressLog": {
+      "purpose": "The Codex container window that tabs between Quest Log, Achievements, Challenges and Path.",
+      "server_state": [],
+      "notable_logic": [
+        "Handles ToggleQuestLog, ShowQuestLog(idQuest), ToggleAchievementWindow, ToggleChallengesWindow, PlayerPathShow and ToggleCodex; fires PL_TabChanged and CodexWindowHasBeenClosed so child addons can react"
+      ]
+    },
+    "ProtectedAddons/Options": {
+      "purpose": "Protected system options screen (toc OptionsScreen=1): video, sound, controls and targeting console variables, the addon manager, camp and exit.",
+      "server_state": [],
+      "notable_logic": [
+        "Mostly Apollo.SetConsoleVariable and ResetConsoleVariable (video.*, lod.*, sound.*, player.* and spell.* such as telegraph color set and visual suppression)",
+        "The Camp button calls Camp() (logout to character select) and is enabled only when IsInGame(); ExitGame() quits",
+        "Closes itself on EnteredCombat; the addon manager sets per machine/account/realm/character load settings"
+      ]
+    },
+    "Protogames": {
+      "purpose": "Protogames Academy dungeon scoring HUD: total and room points, multiplier, boss medal states and point tally pop-ups.",
+      "server_state": [
+        "Detects the match from PublicEvent.GetActiveEvents with type PublicEventType_Dungeon and objective ids 4351 (TotalPoints), 4352 (RoomPoints), 4353 (Multiplier), 4659 (Room) and 4660-4662 (bosses)",
+        "Protogames_EventTally(nMsgId, nPoints) and Protogames_PersonalPoint(nPoints), which are LuaEvent.tbl events"
+      ],
+      "notable_logic": [
+        "Hard-coded public event objective ids: the server's public event must expose these objectives for the HUD to activate"
+      ]
+    },
+    "QuestTracker": {
+      "purpose": "Quest section of the objective tracker: tracked episodes and quests with objectives, timers, call-backs and distance sorting.",
+      "server_state": [
+        "QuestStateChanged(quest, eState), QuestObjectiveUpdated(quest, nIndex), QuestTrackedChanged(quest, bTracked), QuestInit, EpisodeStateChanged",
+        "QuestLib.GetTrackedEpisodes(bByDistance) and episode:GetTrackedQuests"
+      ],
+      "notable_logic": [
+        "Waits for QuestLib.IsInitialized before drawing",
+        "Can call a quest-giver contact (CommunicatorLib.CallContact) and set the interact hint arrow on a quest objective"
+      ]
+    },
+    "RaidFrameBase": {
+      "purpose": "Raid frames: member health and shields, roles, marks, ready check, master-loot indicator, leave group and go to instance.",
+      "server_state": [
+        "Group_Join/Left/Add/Remove, Group_FlagsChanged, Group_MemberFlagsChanged(idx, bFromPromotion, tChangedFlags), Group_LootRulesChanged, Group_SetMark",
+        "GroupLib.GetGroupMember and GetUnitForGroupMember; MasterLootUpdate"
+      ],
+      "notable_logic": [
+        "Shown only when GroupLib.InRaid(); role buttons call GroupLib.SetRoleTank, SetRoleHealer and SetRoleDPS; ReadyCheck honours IsReadyCheckOnCooldown"
+      ]
+    },
+    "RaidFrameLeaderOptions": {
+      "purpose": "Raid leader management grid: promote, kick, assistant, main tank and main assist, and role locking.",
+      "server_state": [],
+      "notable_logic": [
+        "Calls GroupLib.Promote, Kick, SetRaidAssistant, SetMainTank, SetMainAssist, SetRoleLocked and the SetRole* functions; available when GroupLib.AmILeader()"
+      ]
+    },
+    "RecallFrame": {
+      "purpose": "Recall button with a menu of recall destinations (bind point, house, warplot, Illium, Thayd) and service-token skip-cooldown costs.",
+      "server_state": [
+        "GameLib.HasBindPoint, HousingLib.IsResidenceOwner, warparty membership (GuildLib.GetGuilds), and active Misc spells matching GetTeleportIlliumSpell or GetTeleportThaydSpell",
+        "AbilityBookChange, GuildResult, HousingNeighborhoodRecieved"
+      ],
+      "notable_logic": [
+        "The default recall is stored with GameLib.SetDefaultRecallCommand; entries are spell content buttons showing GetCooldownRemaining and GetSpellServiceTokenCost"
+      ]
+    },
+    "ReportPlayer": {
+      "purpose": "Report-player dialog for units, chat lines, mail, invites (friend, guild, circle, neighbor, group, warparty, arena), trades and PvP participants.",
+      "server_state": [],
+      "notable_logic": [
+        "Each source builds an infraction object with a PrepareInfractionReport call (on the unit, ChatSystemLib(nReportId), the mail message, FriendshipLib, GuildLib, HousingLib, P2PTrading, GroupLib, GameLib)",
+        "Submitting uses the protected ActionConfirmButton type ReportPlayer with the infraction object; it can also set a permanent ignore"
+      ]
+    },
+    "RewardIcons": {
+      "purpose": "Shared helper that draws the unit reward icons (quest, challenge, path, public event, rival/friend) used by Nameplates and TargetFrame.",
+      "server_state": [
+        "unit:GetRewardInfo() entries keyed by Unit.CodeEnumRewardInfoType"
+      ],
+      "notable_logic": [
+        "Publishes the global RewardIcons.GetUnitRewardIconsForm(...) for other addons; keybind hints for Path Action and Cast Objective Ability"
+      ]
+    },
+    "Sabotage": {
+      "purpose": "Daggerstone Pass (Sabotage battleground) HUD: team health, control points and bomb carrier timers.",
+      "server_state": [
+        "Active only in a PvP match with a public event of type PublicEventType_PVP_Battleground_Sabotage; objective ids 1710/1711 (team health) and 1415-1417 (control points)",
+        "PublicEventBombStatus(nTimeInMs, unitCarrier, idTeam) and PublicEventBombDropped(idCarrier)"
+      ],
+      "notable_logic": [
+        "Team ids are hard-coded (red 6, blue 7); the bomb timer maximum is 90000 ms"
+      ]
+    },
+    "SprintMeter": {
+      "purpose": "Sprint stamina and dash charge meter near the player.",
+      "server_state": [
+        "SprintEnergyUpdated(nCurr, nMax), DashEnergyUpdated(nCurr, nMax), SprintStateUpdated(bEnabled), PlayerMovementSpeedUpdate(eMoveSpeed)"
+      ],
+      "notable_logic": [
+        "Each bar is hidden once full (and while dead), after a brief 'just filled' flash, unless the HUD is in move mode"
+      ]
+    },
+    "StoryPanel": {
+      "purpose": "Scripted story text panels in several styles (bubble, low, center, fullscreen, whiteout, urgent, blackout, informational).",
+      "server_state": [
+        "StoryPanelDialog_Show(eWindowType, tLines, nDisplayLength) and StoryPanelDialog_Hide; NexusForever's counterparts are ServerStoryPanelShow and ServerStoryPanelHide"
+      ],
+      "notable_logic": [
+        "An out-of-range eWindowType falls back to 1 (Default); the panel auto-hides after nDisplayLength seconds and on ChangeWorld"
+      ]
+    },
+    "Stuck": {
+      "purpose": "The /stuck window: recall to bind point, recall to house, or die and respawn, each with a cooldown.",
+      "server_state": [
+        "GameLib.GetStuckCooldowns()[action].fCooldownTime for RecallBind, RecallHouse and RecallDeath"
+      ],
+      "notable_logic": [
+        "Actions call GameLib.SupportStuck(GameLib.SupportStuckAction.*); the death option needs confirmation and is labelled free when off cooldown"
+      ]
+    },
+    "SuggestedMenu": {
+      "purpose": "Name autocomplete dropdown for text boxes (friends, account friends, group members, neighbors, recent contacts).",
+      "server_state": [
+        "FriendshipLib lists and Friendship* events, Group_* events, HousingNeighborsLoaded/HousingNeighborUpdate"
+      ],
+      "notable_logic": [
+        "Provides a window subclass (SuggestedTextBoxSubclass via Apollo.RegisterWindowSubclass); results are returned with SuggestedMenuResult(tInfo, nTextBoxId)"
+      ]
+    },
+    "TargetFrame": {
+      "purpose": "Unit frames for the player, target, target-of-target and focus: health, shield, absorb, cast bar, buffs, PvP flag, scanbot.",
+      "server_state": [
+        "TargetUnitChanged and AlternateTargetUnitChanged; unit health, shield, cast and buff getters polled each frame"
+      ],
+      "notable_logic": [
+        "/focus calls player:SetAlternateTarget(currentTarget); the internal module is named UnitFrames",
+        "Reward icons come from RewardIcons; the Scientist scanbot frame uses PlayerPathLib.ScientistGetScanBotUnit"
+      ]
+    },
+    "TaxiMap": {
+      "purpose": "Taxi vendor flight map and Rapid Transport (teleport anywhere) map, plus the shuttle confirmation prompt.",
+      "server_state": [
+        "InvokeTaxiWindow(unitTaxi, bSettlerTaxi): unitTaxi:GetFlightPaths() nodes with idNode, strName, eType, bUnlocked, bOrigin, bTransportAllowed; a nil unitTaxi means Rapid Transport",
+        "GameLib.GetRapidTransportDestinationsForWorld, GetRapidTransportCooldown, GetNearestRapidTransportNodeForWorldLocation; FlightPathUpdate",
+        "InvokeShuttlePrompt(unitTaxi) with unitTaxi:GetTransferDestination()"
+      ],
+      "notable_logic": [
+        "A taxi purchase calls unitTaxi:PurchaseFlightPath(idNode) only if GetFlightPathToPoint finds a route; locked nodes show 'not unlocked'",
+        "Rapid Transport uses the protected ActionConfirmButton type RapidTransport with the node id; shuttles call unitTaxi:TakeShuttle()"
+      ]
+    },
+    "ToolTips": {
+      "purpose": "Builds all item, spell, buff, housing-buff and signature tooltips, plus world unit tooltips.",
+      "server_state": [
+        "Item and spell detail data from the client's item and spell objects (tooltip info tables), MouseOverUnitChanged, PlayerRealmName(unit, strRealm)"
+      ],
+      "notable_logic": [
+        "Assigns the globals Tooltip.GetItemTooltipForm, GetSpellTooltipForm, GetBuffTooltipForm, GetHousingBuffTooltipForm and GetSignatureTooltipForm that every other addon calls",
+        "World tooltips respect the hud.unitTooltipDisplay console variable (always, in combat, out of combat, off)"
+      ]
+    },
+    "Tutorial": {
+      "purpose": "Tutorial pop-ups and anchored callouts (TutorialPrompts) and the /tutorials browser (TutorialMenu).",
+      "server_state": [
+        "ShowTutorial(nTutorialId, bInstantPopUp, strPopupText, eAnchor, bForce) and ForceTutorial; NexusForever's ServerTutorial is the counterpart",
+        "GameLib.GetPendingTutorials at load; GetTutorial, GetTutorialLayouts and GetAllTutorials"
+      ],
+      "notable_logic": [
+        "Viewed tutorials are marked with GameLib.MarkTutorialViewed(id, true), which the server persists; GameLib.ResetTutorials resets them",
+        "Callouts anchor to other addons' windows through Tutorial_RequestUIAnchor and Tutorial_ShowCallout"
+      ]
+    },
+    "Util": {
+      "purpose": "Shared Lua utilities loaded for other addons: string and time helpers, TableUtil:Copy, a Queue class, a Promise implementation and the ItemWindowSubclass window subclass.",
+      "server_state": [],
+      "notable_logic": [
+        "Defines globals (ConvertSecondsToTimer, GetPluralizeActor, FixXMLString, TableUtil, Queue, Promise) that many addons depend on"
+      ]
+    },
+    "XPBar": {
+      "purpose": "Experience bar and HUD stats: XP and rested XP, elder points and gems after the level cap, path XP, currencies, bag slots, PvP flag and premium tier.",
+      "server_state": [
+        "UI_XPChanged, ElderPointsGained, UpdatePathXp, PlayerLevelChange, PlayerCurrencyChanged, PremiumTierChanged",
+        "GetXp, GetXpToCurrentLevel, GetXpToNextLevel, GetRestXp, GetRestXpKillCreaturePool, GetElderPoints, GetPeriodicElderPoints; GameLib.ElderPointsDailyMax and ElderPointsPerGem",
+        "PlayerPathLib.GetPathXP and GetPathXPAtLevel; GameLib.GetOmnibitsBonusInfo, HasXPBonus"
+      ],
+      "notable_logic": [
+        "Also shows mentoring state (Group_MentorRelationship)"
+      ]
+    },
+    "ZoneMap": {
+      "purpose": "World, continent and zone map: quest and public-event regions, path missions, challenges, group members, nav point, city directions, hex-group overlays and level-up unlock highlights.",
+      "server_state": [
+        "Quest*, PublicEvent*, PlayerPathMission*, Challenge*, Group_* and Unit* events, as on the minimap",
+        "CityDirectionsList(tDirections) from city guide NPCs; GameLib.MarkCityDirection; CityDirectionMarked",
+        "LevelUpUnlock_WorldMap* events and GameLib.GetLevelUpUnlock highlight newly opened zones and dungeons",
+        "SetNavPointFailed, MapTrackedUnitUpdate/Disable, ZoneMapUpdateHexGroup, RewardTrackUpdated"
+      ],
+      "notable_logic": [
+        "Nav points use GameLib.CanSetNavPoint, SetNavPoint and ClearNavPoint; SetNavPointFailed prints a local 'nav point blocked' system message",
+        "Opened by ToggleZoneMap and also by ZoneMap_OpenMapToQuest, ZoneMap_OpenMapToPublicEvent and ShowLocOnWorldMap"
+      ]
+    }
+  }
+}

@@ -1,0 +1,705 @@
+{
+  "addons": {
+    "ProtectedAddons/Storefront": {
+      "purpose": "The in-game cash shop (Storefront.lua) plus its modal sub-dialogs: AddFunds (buying NCoins and converting to Protobucks), History (purchase history), Loyalty (the loyalty reward-track bar in the header) and Signature (the premium/VIP tier page).",
+      "server_state": [
+        "Store catalog: category tree (StorefrontLib.GetCategoryTree), offer groups per category or search, offer info per variant (StorefrontLib.GetOfferInfo), display info, mannequins, banners (StorefrontLib.GetBanners), featured category id, protobucks offers, virtual currency packages",
+        "Account currency balances: StorefrontLib.GetBalance for AccountItemLib.GetPremiumCurrency() and GetAlternativeCurrency()",
+        "Account entitlements: FraudCheck, TwoStepVerification, plus each offer's arRequiredEntitlements; premium tier and premium system (AccountItemLib.GetPremiumTier, GetPremiumSystem)",
+        "Character names on the account (AccountItemLib.GetCharacterNames) and the friends list (FriendshipLib.GetList) for gifting",
+        "Purchase history (StorefrontLib.GetPurchaseHistory) and the active Loyalty reward track (RewardTrackLib.GetActiveRewardTrackByType(Loyalty))",
+        "Events: StoreCatalogReady, StoreCatalogUpdated, StoreError, StoreBannersReady, StorePurchaseOfferResult, AccountCurrencyChanged, Account/CharacterEntitlementUpdate, StorePurchaseVirtualCurrencyPackageResult, StoreCompleteOrderVirtualCurrencyPackageResult, StorePurchaseHistoryReady, RewardTrackUpdated/Active, PremiumTierChanged"
+      ],
+      "notable_logic": [
+        "OnOpenStore: if not StorefrontLib.IsStoreReady() or IsStoreCatalogDirty(), it shows a full-screen blocking spinner and calls StorefrontLib.RequestCatalog() (ClientStorefrontRequestCatalog per trace). The UI stays blocked until StoreCatalogReady arrives. Otherwise it calls RequestBanners() and shows the Featured page.",
+        "BuildNavigation treats an empty GetCategoryTree() as StoreError CatalogUnavailable and shows an error prompt. Accepting the prompt re-runs OnOpenStore, so an empty catalog keeps the player in an error loop.",
+        "StoreCatalogUpdated puts the blocker back up and re-requests the catalog if IsStoreOpen(). On StoreCatalogReady the UI rebuilds navigation and tries to restore the previously selected category; if that category is gone it shows a 'catalog updated' prompt.",
+        "Offer purchases wait on Promise.WhenAll(StorePurchaseOfferResult, AccountCurrencyChanged). Success needs bSuccess=true AND a currency-changed event. A false result alone rejects the promise and shows the failure prompt.",
+        "Client-side gating per offer: bCanPurchase; the FraudCheck entitlement count must be 0; per-item eClaimState (StorefrontLib.CodeEnumClaimItemState); bAlreadyOwnBoundMultiRedeem, bAlreadyOwnPendingMultiRedeem, bAccountUnlockAlreadyOwned; nRequiredTier > GetPremiumTier() hides the price section.",
+        "Gift button requires: premium currency selected, tOfferInfo.bItemsAreGiftable, and TwoStepVerification entitlement > 0. Buying for an alt is sent as a gift with a character name and friend id 0.",
+        "Timers: banner rotation every 10s, a 1s countdown for limited-time offers (tRealTimeCountdownWndRefs), and a 1s search debounce. History re-requests StorefrontLib.RequestHistory (0x82e per trace) the next time it is opened after any purchase, currency, catalog or error event.",
+        "Loyalty.lua indexes arRewards[#arRewards].nCost without an empty check, so an active Loyalty track with zero rewards throws a Lua error. Signature page only checks GetPremiumTier() > 0 and redirects to the web (RedirectToSignatureOffer)."
+      ]
+    },
+    "ProtectedAddons/AccountInventory": {
+      "purpose": "Account inventory dialog hosted inside the store frame (ShowDialog \"AccountInventory\"). It lists account currencies, account-bound items and pending (escrow) item groups, including received gifts, and lets the player claim/bind, gift and redeem CREDD.",
+      "server_state": [
+        "AccountItemLib.GetAccountItems(): index, item or entitlement, cooldown, prereqId, canClaim",
+        "AccountItemLib.GetPendingAccountItemGroups(): index, items[], canClaim, canGift, canReturn, giftReturnTimeRemaining (seconds), multiRedeem",
+        "Account currencies (AccountItemLib.GetAccountCurrency for every CodeEnumAccountCurrency; CREDD, NameChange and RealmTransfer appear as list rows)",
+        "Entitlements FraudCheck and TwoStepVerification; friends (FriendshipLib) for gifting",
+        "Events: AccountPendingItemsUpdate, AccountInventoryUpdate, AccountCurrencyChanged, AccountOperationResults(eOperation, eResult), Character/AccountEntitlementUpdate, UpdateInventory"
+      ],
+      "notable_logic": [
+        "Refreshes on AccountPendingItemsUpdate, AccountInventoryUpdate and AccountCurrencyChanged. RefreshInventory is throttled by an Apollo timer (AccountInventory_RefreshInventory).",
+        "Take/Bind button: for a pending group it calls AccountItemLib.ClaimPendingItemGroup(index) (ClientPendingAccountItemClaim per trace); for an account item it calls TakeAccountItem(index) (ClientAccountItemTake per trace). Neither path has a Lua-side confirm.",
+        "Take is enabled only if the pending group has canClaim, or the account item has cooldown == 0 and a met prereq (unitPlayer:GetPrereqInfo(prereqId).bIsMet and canClaim).",
+        "The Redeem CREDD button appears only on the CREDD currency row, and only while not AccountItemLib.IsRedeemCREDDInProgress(). RedeemCREDD() sends ClientCreddRedeem per trace.",
+        "AccountOperationResults: posts a system-channel message mapped from CREDDExchangeLib.CodeEnumAccountOperationResult. On a successful CREDDRedeem it closes the window; on a successful TakeItem it waits for UpdateInventory before refreshing.",
+        "Gifting a pending group calls GiftPendingItemGroupToCharacter(index, friendId) for character friends, else GiftPendingItemGroupToAccount (account friends). Requires the TwoStepVerification entitlement unless GameLib.GetGameMode() is China.",
+        "Gift groups that have giftReturnTimeRemaining sort first. The visible ReturnGiftBtn is wired in XML to OnPendingGiftBtn; the Lua OnPendingReturnBtn calls an undefined RefreshInventoryGiftReturnConfirm and is dead code.",
+        "Closing calls MarkAllInventoryItemsAsSeen and MarkAllPendingItemsAsSeen."
+      ]
+    },
+    "ProtectedAddons/Gacha": {
+      "purpose": "Overlay controls for the Fortunes card-flip lockbox scene: coin count, reward list, buy button and 'view rewards'. The card scene itself is driven by C++.",
+      "server_state": [
+        "MysticShiny (Fortune coin) balance via AccountItemLib.GetAccountCurrency",
+        "FortunesLib.GetFortunesLootList() for the possible-rewards list",
+        "Events: ShowGachaUI, FortuneCoinSpent, TickClaimCount, CardFlipped, FlippedCardMouseEnter/Leave, ShowPurchaseReminder, ShowFraudReminder, StoreLinksRefresh, GameEnd"
+      ],
+      "notable_logic": [
+        "ShowGachaUI attaches the windows to scene attachment points (FortunesLib.CodeEnumModelAttachment), shows the MysticShiny count and resets the rewards-earned counter.",
+        "TickClaimCount increments a local rewards counter and enables the 'View Rewards' button, which opens the regular inventory.",
+        "The Buy button calls OpenLinkToStore(StorefrontLib.CodeEnumStoreLink.MysticShiny) and is enabled only when StorefrontLib.IsLinkValid(MysticShiny).",
+        "ShowFraudReminder opens a blocking prompt. Close calls the global CloseGacha().",
+        "trace_summary.md lists ServerFortuneCards/CardUpdate/Reset/Rewards (0x3cf-0x3d2) with no Lua event traced, so card state reaches the scene natively."
+      ]
+    },
+    "AccountInventory": {
+      "purpose": "Lightweight, always-loaded companion to the protected account inventory. It owns the Interface Menu entry and alert badge and forwards toggle requests to GameLib.OpenAccountInventory().",
+      "server_state": [
+        "Pending account item groups and account items (to count alerts)",
+        "Events: AccountPendingItemsUpdate, AccountInventoryUpdate, UpdateInventory, AccountOperationResults, entitlement updates, AccountInventoryWindowShow/ToggleAccountInventoryWindow"
+      ],
+      "notable_logic": [
+        "Alert count = total items across all pending groups + 1 per account item whose item id is 44359 (the 'boom box'). The badge highlights when a boom box has cooldown == 0 or the count changed since last time.",
+        "Posts AccountOperationResults failures (not Ok) to the system channel using the same CREDDExchangeLib result-to-string table.",
+        "OnRestore checks tSavedData.tLocation (never saved), so nLastAccountBoundCount is never restored.",
+        "OnEntitlementUpdate references window refs that this addon never creates (copied code); it returns early because wndMain is nil."
+      ]
+    },
+    "Costumes": {
+      "purpose": "The Holo-Wardrobe. Players edit and save costumes (item per slot, visibility, dye channels), equip a costume, unlock gear into the wardrobe, and forget unlocked items. The same window edits Housing mannequins.",
+      "server_state": [
+        "CostumesLib.GetCostume(idx), GetCostumeIndex, GetCostumeCount, GetCostumeMaxCount, GetActiveMannequinCostume",
+        "CostumesLib.GetUnlockedSlotItems(slot, bShowUnusable) and GetUnlockItemCount() {nCurrent, nMax}",
+        "Known dyes (GameLib.GetKnownDyes), costume equip cooldown (CostumesLib.GetCostumeCooldownTimeRemaining)",
+        "Credits and ServiceToken balance; entitlements CostumeSlots and AdditionalCostumeUnlocks",
+        "Events: CostumeSaveResult, CostumeUnlockResult, CostumeForgetResult, CostumeCooldownComplete, DyeLearned, AppearanceChanged, PlayerEquippedItemChanged, HousingMannequinOpen/Close, entitlement updates"
+      ],
+      "notable_logic": [
+        "Opened by GenericEvent_OpenCostumes or ToggleHoloWardrobeWindow. HousingMannequinOpen opens mannequin mode, which uses GameLib.GetTargetUnit() as the preview unit and CostumesLib.GetActiveMannequinCostume().",
+        "All edits are local to the Costume object (SetSlotItem, SetSlotDyes, SetSlotVisible). Cost comes from GetCostOfChanges(false) for credits and GetCostOfChanges(true) for service tokens. Save is a confirm button with action SaveCostumeChanges(costume, bUseServiceTokens).",
+        "CostumeSaveResult(eCostumeType, nCostumeIdx, eResult): Saving is ignored. Saved re-fetches the costume object and resets the editor. Other results show a CostumesLib.CostumeSaveResult string for 2s.",
+        "Equip calls CostumesLib.SetCostumeIndex(idx) and fires the CostumeSet event itself. If GetCostumeCooldownTimeRemaining() > 0, Equip is disabled until CostumeCooldownComplete.",
+        "Item unlock (GenericEvent_CostumeUnlock from inventory or context menu) accepts only Weapon/Armor/Costume families. It blocks bUnlocked, !bCanUnlock and nCurrent >= nMax, and warns when credits fall short of monUnlockCost. Confirm action is UnlockCostumeItem(inventoryId).",
+        "Forget uses confirm action ForgetCostumeItem(itemId). CostumeForgetResult ForgetItemSuccess rebuilds the slot list; other results except ForgetRequested show an error.",
+        "Dye id 0 means 'remove dye'. Closes on ChangeWorld, HousingMannequinClose and CloseVendorWindow.",
+        "The service-token save path opens ServiceTokenConfirmation with strEventName ServiceTokenClosed_Costumes."
+      ]
+    },
+    "Achievements": {
+      "purpose": "Read-only achievement browser embedded in the Progress Log (player and guild tabs, category tree, summary and recent list, tiered and checklist achievements).",
+      "server_state": [
+        "AchievementsLib.GetAchievementCategoryTree(bGuild), GetAchievementsForCategory(cat, true, bGuild), GetRecentCompletedAchievements(10, bGuild), GetAchievementPoints / GetGuildAchievementPoints",
+        "Per achievement: IsComplete, GetNumCompleted/GetNumNeeded, GetDateCompleted, GetChecklistItems (bIsComplete), Get(Parent|Child)Tier, GetRewards (strTitle), IsCurrencyShown/GetCurrencySystem, IsGuildAchievement",
+        "Events: AchievementUpdated, AchievementGranted"
+      ],
+      "notable_logic": [
+        "Loaded into g_wndProgressLog ContentWnd_4 on PL_ToggleAchievementWindow. With an achievement argument it zooms to that achievement's category and switches player/guild mode as needed.",
+        "AchievementUpdated redraws the summary screen, or only that entry (checklist / tier / simple), and refreshes the point total.",
+        "AchievementGranted is registered to OnAchievementGranted, which is not defined in the file, so completion is shown only through AchievementUpdated in this addon (FloatTextPanel, MatchMaker and GuildPerks also listen).",
+        "Only title rewards are displayed (tRewards.strTitle:GetTitle()). Tier chains are walked through GetParentTier with a safety cap of 99.",
+        "Sends no client messages."
+      ]
+    },
+    "Challenges": {
+      "purpose": "Three windows. ChallengeLog is the per-zone challenge list with start/abandon/locate and the zone's Challenge reward track. ChallengeTracker shows challenges in the objective tracker. ChallengeDisplay is the HUD timer/medal pop-up with retry.",
+      "server_state": [
+        "ChallengesLib.GetActiveChallengeList(): Challenge objects with GetId, GetType, IsActivated, IsInCooldown, GetTimer, GetDuration, GetCurrentCount/GetTotalCount, GetCurrentTier/GetDisplayTier, GetAllTierCounts, GetCompletionCount/GetCompletionTotal, GetZoneInfo/GetZoneRestrictionInfo",
+        "ChallengesLib.GetTimeRemaining(id, ChallengeTimerFlags_LeftArea), GetRewardTrackInfo() (tFinal.nBronze/nSilver/nGold, tBonuses.fSignature/fLoyalty), GetRewardTrackByZone(zoneId), GetRewardTrackPoints(tier)",
+        "Challenge reward tracks (RewardTrackLib.GetActiveRewardTracks, type Challenge); premium tier and LoyaltyChallengeBonus entitlement",
+        "Events: ChallengeActivate, ChallengeUpdated, ChallengeCompleted, ChallengeAbandon, ChallengeFailTime/FailArea/FailGeneric, ChallengeLeftArea, ChallengeTierAchieved, ChallengeRewardListReady, ChallengeRewardReady, ChallengeTimeUpdated, ChallengeUnlocked, ChallengeShared, ChallengeAreaRestriction, ChallengeCooldownActive, RewardTrackUpdated/Active"
+      ],
+      "notable_logic": [
+        "Start (Log, Display retry, or Tracker right-click) calls ChallengesLib.ShowHintArrow(id) then ActivateChallenge(id) (ClientChallengeChoice per trace). Abandon calls AbandonChallenge(id), also ClientChallengeChoice.",
+        "Startable check is client-side: GetCompletionCount() < GetCompletionTotal() or total == -1, and not IsActivated() and not IsInCooldown(). A 1s timer re-evaluates whether the player is in the start zone.",
+        "ChallengeAreaRestriction(id, header, desc, fDuration) shows a warning for fDuration seconds, using one timer per challenge type ('can only have one active challenge per type').",
+        "ChallengeFail* with GetDisplayTier() > 0 is not treated as a failure (at least one tier was earned).",
+        "ChallengeDisplay shows only challenges with GetTimer() and IsActivated(), and updates every 1s. The success/fail pop-up auto-closes 15s after the last active challenge ends. The whole HUD is hidden while a Soldier holdout path mission is Started.",
+        "Success pop-up shows medal points from GetRewardTrackInfo().tFinal indexed by GetCurrentTier() (1 = Bronze, 2 = Silver, 3 = Gold).",
+        "ChallengeShared opens an accept/reject notice (ignored if one is already open). The 'always reject' checkbox fires ChallengeLog_UpdateShareChallengePreference(AutoReject).",
+        "ChallengeTracker registers ChallengeAreaRestriction to OnChallengeAreaRestriction but defines ChallengeTracker:ChallengeAreaRestriction (name mismatch, handler never runs)."
+      ]
+    },
+    "Contracts": {
+      "purpose": "Contract board window with PvE and PvP sections: periodic available contracts, active contract slots, contract details with accept/abandon/turn-in, and each section's contract reward track with milestone claims.",
+      "server_state": [
+        "ContractsLib.GetPeriodicContracts(), GetActiveContracts() (both keyed by ContractsLib.ContractType), GetMaxActiveContracts(), IsAtContractBoard()",
+        "Contract objects: GetId, GetType, GetQuality (ContractsLib.ContractQuality), GetQuest, GetRewardTrackValue, IsAvailable/IsAccepted/IsAchieved/IsCompleted",
+        "Reward tracks RewardTrackLib.GetActiveRewardTrackByType(RewardTrackLib.RewardTrackType.Contract_Pve / Contract_Pvp)",
+        "Unlock level from GameLib.GetLevelUpUnlock(GameLib.LevelUpUnlock.Contracts).nLevel",
+        "Events: ContractBoardOpen/Close, ContractStateChanged(contract, eState), ContractObjectiveUpdated, ContractGoodQualityChanged, RewardTrackUpdated, RewardTrackActive, LevelUpUnlock_PvE_Contracts"
+      ],
+      "notable_logic": [
+        "ContractBoardOpen comes from NPC interaction 0x55 ContractBoard (the client fires it after ClientEntityInteract, per trace); closing calls Event_CancelContractBoard(). The window can also be opened anywhere for browsing, but Accept and Turn-in buttons only show when ContractsLib.IsAtContractBoard().",
+        "Accept calls contract:Accept(). The button is shown only if at the board, IsAvailable() and player level >= unlock level. Available slots draw as locked when active count == GetMaxActiveContracts().",
+        "Turn-in calls contract:Complete() only if IsAchieved().",
+        "Abandon passes the contract's Quest to the confirm. If any objective has nCompleted > 0 it asks for confirmation, else abandons immediately (Abandon()).",
+        "ContractStateChanged redraws that contract type's section and flashes Accepted, Abandoned or Completed entries (Quest.QuestState_*).",
+        "Reward track: progress bar = GetRewardPointsEarned(); a teaser bar adds the sum of active contracts' GetRewardTrackValue(). Milestone claim calls rt:ClaimRewardPoint(nRewardIdx, nChoiceIdx).",
+        "OnRewardTrackUpdated indexes arRewards[#arRewards].nCost, so a contract track with no rewards errors."
+      ]
+    },
+    "ContractTracker": {
+      "purpose": "Objective-tracker section listing active contracts and their objectives, with quest links and hint arrows.",
+      "server_state": [
+        "ContractsLib.GetActiveContracts(); quest objective data for each contract's Quest",
+        "Events: QuestInit, PlayerLevelChange, CharacterCreated, ContractStateChanged, ContractObjectiveUpdated"
+      ],
+      "notable_logic": [
+        "Hidden entirely unless GameLib.GetPlayerLevel(true) >= 50. This is hard-coded, unlike Contracts, which uses the LevelUpUnlock level. It re-checks on QuestInit, PlayerLevelChange and CharacterCreated.",
+        "Contract events are registered only after setup succeeds (level gate passed).",
+        "On ContractStateChanged Accepted it calls GameLib.SetInteractHintArrowObject(quest). It draws on Accepted or Achieved.",
+        "Timers: 0.1s resize delay, 1s real-time update, 4s arrow blinker."
+      ]
+    },
+    "WelcomeWindow": {
+      "purpose": "Tabbed login splash with sub-addons: Overview, DailyRewards (login rewards and premium lockbox key), LiveEvents, StoreContent (store banners), SuggestedContent, and an ExitWindow/camp screen with signature upsell and customer surveys.",
+      "server_state": [
+        "AccountItemLib.GetDailyLoginRewards, GetDailyLoginRewardsAvailable, GetLoginDays, GetPremiumLockboxKeyInfo (ePremiumKeyStatus)",
+        "LiveEventsLib.GetBonusLiveEventList, ContentFinderLib.GetSuggestedContent, StorefrontLib banners (IsStoreReady/GetBanners), CustomerSurveyLib.GetPending, premium tier and static reward properties",
+        "Events: DailyLoginUpdate(tLoginUpdate), AccountInventoryUpdate, PremiumTierChanged, BonusEventsChanged, StoreBannersReady, StoreLinksRefresh, NewCustomerSurveyRequest, PlayerCampStart/Cancel"
+      ],
+      "notable_logic": [
+        "Auto-opens on CharacterCreated (tab 1) unless already shown or the player is in a tutorial zone (GameLib.IsTutorialZone). If tabs have not registered yet, it defers with bRequestOpen.",
+        "Claim button calls AccountItemLib.RequestDailyLoginRewards() (ClientDailyLoginRewardsRequest per trace). If no daily rewards remain but ePremiumKeyStatus == Available, it calls RequestPremiumLockboxKey() instead (ClientPremiumLockboxKeyRequest per trace).",
+        "DailyLoginUpdate(tLoginUpdate) is the expected reply: it reads ePremiumKeyStatus, nRewardsAvailable and nLoginDaysTotal and re-reads the reward lists. It returns early if tLoginUpdate is nil.",
+        "When the key status is OnCooldown, a 1s timer updates the lockbox countdown text.",
+        "StoreContent rotates store banners and opens them via StorefrontLib.OpenStoreFromBannerLink(nStoreBannerId); it needs StorefrontLib.IsStoreReady().",
+        "ExitWindow (camp/exit) polls GameLib.GetGameExitInfo every 0.5s and upsells Signature using AccountItemLib.GetStaticRewardPropertyValueForTier."
+      ]
+    },
+    "Collectables": {
+      "purpose": "Tabbed container window ('Collectibles') that hosts the VanityPets and MountCustomization pages.",
+      "server_state": [
+        "None directly; child addons register their tabs through GenericEvent_RegisterCollectableWindow"
+      ],
+      "notable_logic": [
+        "Fires GenericEvent_CollectablesReady(container) when loaded or on GenericEvent_RequestCollectablesReady. Tab check/uncheck fires GenericEvent_<Tab>Checked / <Tab>Unchecked.",
+        "Opened by ToggleCollectiblesWindow, GenericEvent_ToggleCollectiblesWindow or GenericEvent_OpenTo<Tab>. Close fires GenericEvent_CollectablesClose."
+      ]
+    },
+    "VanityPets": {
+      "purpose": "Collectibles tab listing vanity pets (known and unknown) with a model preview and summon/dismiss.",
+      "server_state": [
+        "CollectiblesLib.GetVanityPetList() (nSpellId, strName, bIsKnown...), GameLib.GetPlayerPets() to detect the currently summoned pet, CollectiblesLib.HasPurchasedAllStorePets()",
+        "Events: AbilityBookChange (rebuild list), StoreLinksRefresh"
+      ],
+      "notable_logic": [
+        "Summon calls GameLib.SummonVanityPet(id) (ClientSummonVanityPet per trace), is skipped while the player IsCasting(), and closes the Collectibles window.",
+        "The Summon button is enabled only for bIsKnown pets. A pet counts as summoned when a unit in GetPlayerPets() has the same name.",
+        "The pet list refreshes on AbilityBookChange, so newly learned pet spells should arrive as ability book updates (inferred).",
+        "'Purchase more pets' shows when StoreLink Pets is valid and not all store pets are owned."
+      ]
+    },
+    "MountCustomization": {
+      "purpose": "Collectibles tab listing mounts and hoverboards, with a preview and flair customization per slot.",
+      "server_state": [
+        "CollectiblesLib.GetMountList() (nId, nSpellId, strName, bIsKnown, bIsHoverboard, nPreviewCreatureId...)",
+        "PetCustomizationLib.CanCustomize/GetCustomization(PetType, spellId), GetUnlockedPetFlairByType(eFlairType) with GetUnlockCount",
+        "Events: MountUnlocked, PetFlairUnlocked, StoreLinksRefresh"
+      ],
+      "notable_logic": [
+        "Selecting a flair calls customization:SetFlairInSlot(flair, slot) -> ClientPetCustomisation (traced; ClearFlairInSlot sends the same message).",
+        "Ground-mount side flair with an unlock count of 1 cannot be on both Left and Right at once. The UI rebalances the opposite list.",
+        "Customization is allowed only for known mounts where CanCustomize is true.",
+        "MountUnlocked rebuilds the list (ServerUnlockMount 0x129 -> MountUnlocked per trace)."
+      ]
+    },
+    "ServiceTokenConfirmation": {
+      "purpose": "Shared confirmation pop-up for paying with Service Tokens (or other currency). Other addons call it through GenericEvent_ServiceTokenPrompt. It also prompts automatically when a spell is cast with a service-token cost.",
+      "server_state": [
+        "Account currency balances (ServiceToken) and player currency; spell service-token cost and cooldown",
+        "Events: SpellCastWithServiceToken(spellId), GenericEvent_ServiceTokenPrompt(tData), AccountCurrencyChanged, StoreLinksRefresh, CostumeSaveResult"
+      ],
+      "notable_logic": [
+        "tData supplies monCost, strConfirmation, tActionData (a confirm-button action, e.g. CastSpellService, SaveCostumeChanges, UnlockPath, ChangePath), wndParent and strEventName. The confirm button performs the actual action.",
+        "If the balance is short and the currency is ServiceToken, it swaps Confirm for a Buy button (StoreLink ServiceTokens). Other currencies just disable Confirm.",
+        "For SpellCastWithServiceToken it polls every 0.25s and auto-closes when the spell's GetCooldownRemaining() reaches 0.",
+        "On close it fires the caller's strEventName(parentName, actionType, bSuccess). It closes on any CostumeSaveResult."
+      ]
+    },
+    "ZoneCompletion": {
+      "purpose": "Zone-map side panel showing zone and world completion percentages broken down by completion type and path.",
+      "server_state": [
+        "GameLib.GetAllZoneCompletionMapZones, GetZoneCompletionTypes, GetZoneCompletion(zoneId) (tOverallValues nComplete/nGoal, tExplorationValues, per-path values), GetWorldCompletionPercent; PlayerPathLib.GetPlayerPathType"
+      ],
+      "notable_logic": [
+        "Pull-only: it re-reads data on open and on the zone-map events GenericEvent_ZoneMap_ZoneChanged and ZoomLevelChanged. It does not register ZoneCompletionUpdated (which trace shows firing from ServerPlayerEnteredWorld).",
+        "Exploration is hidden when tExplorationValues.bHideExploration."
+      ]
+    },
+    "Reputation": {
+      "purpose": "Reputation tab inside the Character window: a faction tree with level bars.",
+      "server_state": [
+        "GameLib.GetReputationInfo() (strName, strParent, nOrder, nLevel, nCurrent, bIsLabel) and GameLib.GetReputationLevels() (nMin, nMax, strName)",
+        "Event ReputationChanged(strFaction, nReputation, fDelta)"
+      ],
+      "notable_logic": [
+        "Built on GenericEvent_InitializeReputation from Character and updated in place on ReputationChanged.",
+        "trace_summary.md shows ServerReputationUpdate (0x1a5) with no event traced, so the ReputationChanged source is unconfirmed."
+      ]
+    },
+    "Character": {
+      "purpose": "Character sheet: equipment and costume preview, attributes, titles, guild tag and holomark, entitlements list, and the reputation tab host.",
+      "server_state": [
+        "CharacterTitle.GetAvailableTitles / CanUseTitle / IsActiveTitle; costume index and count; account and character entitlements; guilds; stats (PersonaUpdateCharacterStats)",
+        "Events: PlayerTitleChange, PlayerTitleUpdate, CostumeSet, CostumeCooldownComplete, PremiumTierChanged, entitlement updates, LevelUpUnlock_* (gear slots, costume slots, path title)"
+      ],
+      "notable_logic": [
+        "Title select calls CharacterTitle.SetTitle(title) when CanUseTitle (ClientTitleSet per trace); clearing calls SetTitle(nil). A 1s timer then redraws the title list.",
+        "Quick costume swap calls CostumesLib.SetCostumeIndex(id) and fires CostumeSet. Index 0 means 'no costume'.",
+        "Holomark visibility is sent with GameLib.ShowGuildHolomark(left, right, back, near) (ClientGuildHolomarkUpdate per trace)."
+      ]
+    },
+    "PrimalMatrix": {
+      "purpose": "Primal Matrix (elder-game hex node grid) allocation window with an essence exchange (transducer).",
+      "server_state": [
+        "Matrix window data (pending/allocated nodes), Red/Blue/Green/Purple essence balances, ServiceToken balance, resource conversions (idConversion, nSourceCount, nTargetCount, monSurcharge)",
+        "Events: PrimalMatrixUpdated, PlayerCurrencyChanged, PersonaUpdateCharacterStats, UnitEnteredCombat"
+      ],
+      "notable_logic": [
+        "Save uses confirm action SavePrimalMatrix(wndMatrix). PrimalMatrixUpdated reverts pending state to server state (unnamed server message 0x6df fires PrimalMatrixUpdated and CharacterEldanAugmentationsUpdated, per trace).",
+        "Exchange uses confirm action ResourceConversion(idConversion, count). Conversions to the same currency, or with insufficient source currency, are disabled client-side.",
+        "Closes immediately when the player enters combat. Tutorial gating keeps the Exchange button disabled until the PrimalMatrixPending tutorial has been viewed."
+      ]
+    },
+    "Abilities": {
+      "purpose": "Ability builder (LAS): pick 8 abilities plus gadget and path slot, set ability tiers, switch specs, and host the AMP page.",
+      "server_state": [
+        "AbilityBook ability info and tiers, GameLib.GetAbilityPoints/GetTotalAbilityPoints, ActionSetLib.GetCurrentActionSet, AbilityBook.GetNumUnlockedSpecs, AMP power",
+        "Events: AbilityBookChange, SpecChanged, ActionSetError, CharacterEldanAugmentationsUpdated, LevelUpUnlock_* (LAS slots, tier points, AMPs)"
+      ],
+      "notable_logic": [
+        "Tier changes are cached (AbilityBook.UpdateSpellTier). Save sends ActionSetLib.RequestActionSetChanges(arSpellIds) with 12 slots (index 9 gadget, index 10 path ability); the message is inferred as NF ClientRequestActionSetChanges, which also carries AMPs.",
+        "RequestActionSetChanges returns synchronously; InCombat or RestrictedInPVP and other non-Ok results show errors without closing.",
+        "AbilityBook.CommitEldanAugmentationSpec() is commented out, so AMP changes ride on the action-set save (inferred). Closing without saving calls ClearCachedLASUpdates and ClearCachedEldanAugmentationSpec.",
+        "Opened by NPC interaction 0x2a Trainer (ToggleAbilitiesWindow, per trace)."
+      ]
+    },
+    "AbilityAMPs": {
+      "purpose": "AMP (Eldan Augmentation) page inside the ability builder: pick AMPs by category, see power budget, and reset single AMPs or categories for credits.",
+      "server_state": [
+        "AbilityBook.GetEldanAugmentationData(GetCurrentSpec()) (eEldanAvailability, bIsCached, dependencies), GetTotalPower, GetAvailablePower, GetAvailableLockedInPower, GetEldanAugmentationRespecCost(type, id), credits",
+        "Events: CharacterEldanAugmentationsUpdated, CharacterUnlockedInlaidEldanAugmentation, LevelUpUnlock_AMPPoint, PlayerLevelChange"
+      ],
+      "notable_logic": [
+        "Selecting an AMP calls AbilityBook.UpdateEldanAugmentationSpec(id) and caches it locally. Errors report 'at max power' or 'not enough power'.",
+        "Reset calls AbilityBook.RespecEldanAugmentations(CodeEnumAMPRespecType.Single|Section, id), or no args for full. The confirm is enabled only if credits >= respec cost. It sends ClientRespecAmps (traced); the reply ServerAmpRespecResult fires CharacterEldanAugmentationsReset per trace.",
+        "Fires AbilityAMPs_ToggleDirtyBit so the builder warns on close when cached AMPs exist."
+      ]
+    },
+    "LevelUpUnlocks": {
+      "purpose": "Level-up / path-level-up reminder pop-ups and a permanent 'what unlocks at level N' browser with replay.",
+      "server_state": [
+        "GameLib.GetPendingLevelUpUnlocks(), GetUnlocksForLevel(level, GameLib.LevelUpUnlockSystem.Level|Path), PlayerPathLib.GetPathLevel, GameLib.GetPlayerLevel",
+        "Events: PlayerLevelChange, PathLevelUp"
+      ],
+      "notable_logic": [
+        "Clicking an unlock fires its tAction.strEvent (the LevelUpUnlock_* events other addons listen to) and calls GameLib.MarkLevelUpUnlockViewed(id, true).",
+        "Replay uses GameLib.ReplayLevelUp(level). Reminders auto-hide on a timer and are suppressed in tutorial zones."
+      ]
+    },
+    "PlayerPath": {
+      "purpose": "Path window: path level and XP, episodes and missions, path rewards, and switching or unlocking paths.",
+      "server_state": [
+        "PlayerPathLib.GetPlayerPathType, GetPathStatuses, IsPathUnlocked, GetPathLevel/GetPathXP/GetPathXPAtLevel/GetPathLevelData, GetEpisodes, GetCurrentEpisode, GetPathChangeCooldown, GetPathChangeCooldownBypassCost, GetPathUnlockCost",
+        "Events: SetPlayerPath, PlayerPathRefresh, PlayerPathMissionUpdate, UpdatePathXp, PathLevelUp, PathChangeResult, PathUnlockResult"
+      ],
+      "notable_logic": [
+        "Change path uses confirm action ChangePath(ePath). While on cooldown it routes through ServiceTokenConfirmation with the bypass cost.",
+        "Unlock path uses confirm action UnlockPath(ePath) through ServiceTokenConfirmation with GetPathUnlockCost().",
+        "PathChangeResult(nResult) uses GameLib.CodeEnumGenericError. Ok closes the overlay; PathChange_Requested is ignored (pending); other values show an error string.",
+        "The path type is cached at load. A code comment says swapping paths requires a /reloadui for this window."
+      ]
+    }
+  },
+  "features": {
+    "storefront": {
+      "title": "Storefront: catalog, purchase, currencies, history, loyalty and signature",
+      "flow": [
+        "Player opens the store (client fires OpenStore) -> Storefront:OnOpenStore -> UpdateCurrency reads StorefrontLib.GetBalance(premium) and GetBalance(alternative).",
+        "If not StorefrontLib.IsStoreReady() or IsStoreCatalogDirty(): full-screen spinner -> StorefrontLib.RequestCatalog() -> ClientStorefrontRequestCatalog (traced) -> server sends catalog data (ServerStoreCategories 0x988 and ServerStoreOffers 0x98B, no event traced; ServerStoreFinalise 0x987 -> StoreCatalogReady, traced) -> StoreCatalogReady -> blocker hidden, BuildNavigation, Featured shown.",
+        "If ready: StorefrontLib.RequestBanners() (message not traced) -> StoreBannersReady -> Featured page rebuilt from GetBanners() (Rotating / UpperRight / LowerRight locations) and GetOfferGroupsForCategory(GetFeaturedCategoryId()).",
+        "BuildNavigation -> GetCategoryTree(); empty tree -> OnStoreError(CatalogUnavailable). Signature category (StorefrontLib.kSignatureGoodsCategoryId) drawn under the Premium nav; premium page labelled Signature if GetPremiumSystem()==Hybrid else VIP.",
+        "Browse: category click -> GetOfferGroupsForCategory(id, tSortingOptions, nFilterOptions); search (1s debounce) -> GetOfferGroupsForSearchStr; CategoryClicked/StoreSearched/BannerClicked are analytics calls (no message traced).",
+        "Offer click -> SetupOffer(tOffer, nVariant, nCategoryId) -> GetOfferInfo(offerId, variant) for every variant (quantity dropdown groups variants whose first item id matches) -> preview, prices (tPrices.tPremium / tPrices.tAlternative), validation notices.",
+        "Currency radio -> OnPurchaseWithCheck computes balance-after and enables Purchase/Gift per the client-side rules (see implementation_notes).",
+        "Purchase click (OnPurchaseConfirmSignal): if balance < price and currency is premium -> fires ShowNeedsFunds (AddFunds top-up flow); if alternative currency is short the button was already disabled.",
+        "If not tOfferInfo.bAccountLevelItemsOnly and the account has >1 character -> character picker (PurchaseSelfConfirm); picking another character becomes a gift to that character name.",
+        "PurchaseForSelf: RequestFullDialogSpinner -> StorefrontLib.PurchaseOffer(nOfferId, monPrice, nCategoryId) -> ClientStorefrontPurchaseCharacter 0x82A (traced; NF also defines ClientStorefrontPurchaseAccount 0x828, not reached by a traced path).",
+        "Server reply must produce StorePurchaseOfferResult(bSuccess[, eReason]) AND AccountCurrencyChanged -> HideFullDialog -> PurchaseConfirmed screen (cost, remaining GetBalance, claim-detail text by item type).",
+        "Failure: StorePurchaseOfferResult(false, eReason) -> RequestFullDialogPrompt 'purchase failed' (eReason IneligibleGiftRecipient gets a specific message for gifts).",
+        "Gift: Gift button -> recipient list (FriendshipLib.GetList entries with bFriend, plus alts if 'show alts') or typed name -> PurchaseAsGift -> StorefrontLib.PurchaseOffer(offerId, monPrice, catId, 1, nFriendId, strGiftToCharacterName) -> same two-event wait.",
+        "After success, 'Open inventory' -> OpenAccountInventory(); purchased goods are expected to appear as pending account items (AccountPendingItemsUpdate; inferred from claim-detail strings).",
+        "Entitlement changes (Account/CharacterEntitlementUpdate) while viewing an offer re-run SetupOffer so claim limits refresh.",
+        "Top-up NCoins (AddFunds 'Funds' dialog): TopupOpen() -> GetVirtualCurrencyPackages() -> PurchaseVirtualCurrencyPackage(nPackageId, nPrice) -> 0x82c (traced, unnamed) -> StorePurchaseVirtualCurrencyPackageResult(bSuccess, eError, bToSExists, bPrivacyPolicyExists, bLegalNoticeExists, bPrivacyRightsExists, bCookiePolicyExists, strDRName, strDRFooter, fSubtotal, fTax, fTotal, strDescription) -> confirm page with tax/total and ToS checkbox.",
+        "Complete top-up: CompleteOrderVirtualCurrencyPackage() -> Msg_0x825 (traced) -> StoreCompleteOrderVirtualCurrencyPackageResult(bSuccess, eError, ...) -> confirmed page; TopupClosed() on dialog close.",
+        "Convert to Protobucks (ConvertFunds dialog): GetProtobucksOffers()[1] -> PurchaseOffer(offer.nId, price*amount, StorefrontLib.kProtobucksCategoryId, nAmount) but waits for StorePurchaseVirtualCurrencyPackageResult + AccountCurrencyChanged (NOT StorePurchaseOfferResult).",
+        "History: ShowDialog('History') -> if dirty, StorefrontLib.RequestHistory() -> 0x82e (traced, unnamed) -> StorePurchaseHistoryReady or StoreRealCurrencyPurchaseHistoryReady -> GetPurchaseHistory() rows (strPurchaseId, strName, bRefunded, strTimestamp, nTimestamp, monPrice or eRealCurrency+nPrice).",
+        "Loyalty header: RewardTrackLib.GetActiveRewardTrackByType(CodeEnumRewardTrackType.Loyalty) -> progress bar from GetRewardPointsEarned vs last reward nCost; tier paging via GetParent/GetChild; RewardTrackActive/RewardTrackUpdated refresh (see reward_track).",
+        "Signature page: ShowPremiumPage -> AccountItemLib.GetPremiumTier() > 0 shows 'you are signature'; buy -> StorefrontLib.RedirectToSignatureOffer() (web); PremiumTierChanged refreshes.",
+        "StoreError(eError) at any time -> blocking prompt with a CodeEnumStoreError string (unknown codes shown as CatalogUnavailable); accept -> OnOpenStore again."
+      ],
+      "events_waited_for": [
+        "StoreCatalogReady: unblocks the store after RequestCatalog/StoreCatalogUpdated; without it the spinner never clears",
+        "StoreCatalogUpdated: tells the UI the catalog changed; it blocks and re-requests the catalog",
+        "StoreBannersReady: rebuilds Featured (also used by WelcomeWindow StoreContent)",
+        "StorePurchaseOfferResult(bSuccess, eReason): purchase/gift outcome; must be paired with AccountCurrencyChanged on success",
+        "AccountCurrencyChanged: second half of the purchase promise; also refreshes wallet and marks history dirty",
+        "StorePurchaseVirtualCurrencyPackageResult(...): NCoin package quote (tax/legal) and Protobucks conversion result",
+        "StoreCompleteOrderVirtualCurrencyPackageResult(bSuccess, eError, ...): NCoin order completion",
+        "StorePurchaseHistoryReady / StoreRealCurrencyPurchaseHistoryReady: history grid rebuild",
+        "StoreError(eError): generic store failure prompt",
+        "AccountEntitlementUpdate / CharacterEntitlementUpdate: re-evaluate offer eligibility",
+        "PremiumTierChanged: Signature page and premium-only offers",
+        "RewardTrackActive / RewardTrackUpdated: loyalty bar",
+        "StoreLinksRefresh: other addons re-check StorefrontLib.IsLinkValid(CodeEnumStoreLink.*) before showing 'buy more' buttons"
+      ],
+      "client_actions": [
+        "StorefrontLib.RequestCatalog(): ClientStorefrontRequestCatalog (traced)",
+        "StorefrontLib.RequestBanners(): request banner data (message not traced)",
+        "StorefrontLib.PurchaseOffer(nOfferId, monPrice, nCategoryId[, nQuantity, nFriendId, strCharacterName]): buy, gift or convert (traced: ClientStorefrontPurchaseCharacter 0x82A)",
+        "StorefrontLib.PurchaseVirtualCurrencyPackage(nPackageId, nPrice): 0x82c (traced, unnamed)",
+        "StorefrontLib.CompleteOrderVirtualCurrencyPackage(): finalize NCoin order (traced: Msg_0x825)",
+        "StorefrontLib.RequestHistory(): 0x82e (traced, unnamed)",
+        "StorefrontLib.TopupOpen() / TopupClosed(): top-up dialog lifecycle notifications (not traced)",
+        "StorefrontLib.CategoryClicked(id) / StoreSearched(str) / BannerClicked(eLocation, nOrder) / MarkStoreUiUpdateMessageSeen(): analytics/state (not traced)",
+        "StorefrontLib.RedirectToSignatureOffer / RedirectToAccountSettings / RedirectToLegalLink / RedirectToSteamNCoinPurchase / OpenBannerBrowserLink: open external web pages",
+        "Read-only getters: IsStoreReady, IsStoreCatalogDirty, GetCategoryTree, GetOfferGroupsForCategory, GetOfferGroupsForSearchStr, GetOfferGroupInfo, GetOfferInfo, GetStoreDisplayInfo, GetBanners, GetBannerById, GetBalance, GetProtobucksOffers, GetVirtualCurrencyPackages, GetPurchaseHistory, GetRealCurrency, GetIsPTR, IsSteam, GetStoreTutorialOffer",
+        "Global CloseStore() / IsStoreOpen() / OpenAccountInventory(): store window control"
+      ],
+      "implementation_notes": [
+        "A successful purchase MUST raise both StorePurchaseOfferResult(true) and AccountCurrencyChanged (i.e. an account currency update), or the 'purchase in progress' spinner never clears. This holds even for zero-price or alternative-currency purchases.",
+        "The Protobucks conversion calls PurchaseOffer but listens for StorePurchaseVirtualCurrencyPackageResult. A server that only answers PurchaseOffer with the offer-result path will hang that dialog.",
+        "Catalog must be non-empty: GetCategoryTree() == {} is shown as CatalogUnavailable. Categories need bDisplayable, and the Featured page uses StorefrontLib.GetFeaturedCategoryId().",
+        "Offer info fields the UI reads: nId, strVariantName, tItems[] (eItemType StorefrontLib.CodeEnumStoreItemType GameItem|Subscription, item, monCurrency, entitlement{eScope}, multiRedeem, nCount, nId, nStoreDisplayInfoId, eClaimState, bAlreadyOwnBoundMultiRedeem, bAlreadyOwnPendingMultiRedeem, bAccountUnlockAlreadyOwned), tPrices{tPremium,tAlternative}{monPrice, eCurrencyType, eDiscountType, nDiscountAmount}, nRequiredTier, bCanPurchase, arRequiredEntitlements, bItemsAreGiftable, bAccountLevelItemsOnly. Offer group: nId, nNumVariants, nDisplayInfoOverride.",
+        "Client-side purchase rules: the Purchase button is disabled when every GameItem is unclaimable (eClaimState != CanClaim or owned-multi-redeem flags), unless the offer contains a Subscription item. It is also disabled when !bCanPurchase or the alternative balance is short. A premium-currency shortfall still enables the button and routes to top-up.",
+        "FraudCheck entitlement count > 0 blocks purchase/gift messaging ('unable to claim paid or gift items'). Gifting requires TwoStepVerification entitlement > 0, premium currency (never Omnibits/alternative) and bItemsAreGiftable.",
+        "nRequiredTier > AccountItemLib.GetPremiumTier() hides the currency/summary section and shows a 'Signature exclusive' upsell. The server should still enforce this.",
+        "Gift-to-alt passes nFriendId = 0 and the alt's character name. Gift-to-friend passes the friend's nId and name. The server should answer an ineligible recipient with eReason StorefrontLib.CodeEnumStoreError.IneligibleGiftRecipient.",
+        "Enums used: StorefrontLib.CodeEnumStoreError (CatalogUnavailable, GenericFail, InvalidOffer, InvalidPrice, StoreDisabled, PurchasePending, PurchaseVelocityLimit, IneligibleGiftRecipient, PgWs_*), CodeEnumClaimItemState (CanClaim, CharacterMaxed, AccountMaxed, AccountMaxedWithPending), CodeEnumStoreItemType, CodeEnumEntitlementScope, CodeEnumStoreDisplayInfoDisplayType, CodeEnumStoreDisplayFlag, CodeEnumBannerLocation, BannerPageType, CodeEnumRealCurrency, CodeEnumStoreDiscountType, CodeEnumLegalLink; AccountItemLib.CodeEnumAccountCurrency, CodeEnumEntitlement, CodeEnumPremiumSystem.",
+        "Premium vs alternative currency is decided by AccountItemLib.GetPremiumCurrency() / GetAlternativeCurrency() (NCoins / Omnibits per the currency-name helper). Per NF comments, CurrencyId 1408 is NCCoin and 768 is Omnibits in the purchase message.",
+        "History is fetched lazily. bUpdateHistory starts true and is set again by any StoreCatalogReady, purchase result, currency change or StoreError, so the server will see RequestHistory (0x82e) on the next History open.",
+        "The Loyalty bar requires the active Loyalty reward track to have at least one reward (it indexes the last reward's nCost)."
+      ]
+    },
+    "account_items": {
+      "title": "Account items: account inventory, pending claims, gifts, entitlements, CREDD redeem, service tokens, daily login",
+      "flow": [
+        "Login / store open: client caches account items, pending groups, currencies and entitlements. Traced: ServerAccountItems 0x96D / ServerAccountItemAdd 0x975 -> AccountItemUpdate; ServerPendingAccountItemsAdd 0x979 / Add 0x976 / GroupRemove 0x97E -> AccountPendingItemsUpdate + AccountItemUpdate; ServerAccountEntitlements 0x968 / ServerAccountEntitlement 0x973 -> AccountEntitlementUpdate; ServerAccountCurrencyGrant 0x967 has no event traced. trace: ServerEntitlement 0x918 -> CharacterEntitlementUpdate/AccountEntitlementUpdate; ServerPlayerCreate 0x25e also reaches both entitlement events (d3).",
+        "Interface menu badge (AccountInventory addon) -> on AccountPendingItemsUpdate / AccountInventoryUpdate / UpdateInventory -> counts pending items (+ boom box items) -> InterfaceMenuList_AlertAddOn.",
+        "Player opens account inventory (menu or store button) -> GameLib.OpenAccountInventory() / OpenAccountInventory() -> store frame ShowDialog('AccountInventory') -> protected AccountInventory builds the grid from GetAccountItems() and GetPendingAccountItemGroups().",
+        "Select pending group -> Take/Bind -> AccountItemLib.ClaimPendingItemGroup(index) -> ClientPendingAccountItemClaim (traced; NF field TransactionId wide string) -> server moves the items -> AccountPendingItemsUpdate (+ AccountInventoryUpdate / UpdateInventory / AccountCurrencyChanged as applicable) -> grid refresh.",
+        "Select account item -> Take/Bind -> AccountItemLib.TakeAccountItem(index) -> ClientAccountItemTake (traced; NF UserInventoryId ulong) -> AccountOperationResults(TakeItem, Ok) -> UI waits for UpdateInventory -> RefreshInventory; AccountInventoryUpdate also refreshes.",
+        "Failure of any account operation -> AccountOperationResults(eOperation, eResult != Ok) -> system channel message from CREDDExchangeLib.CodeEnumAccountOperationResult (both AccountInventory addons).",
+        "Gift pending group -> friend picker -> AccountItemLib.GiftPendingItemGroupToCharacter(index, friendId) or GiftPendingItemGroupToAccount(index, accountFriendId) (ClientAccountItemGiftByIdentity 0x3F2 / ClientAccountItemGiftToAccountFriend 0x3F1, traced) -> UI refreshes immediately and expects AccountPendingItemsUpdate.",
+        "Received gift appears as a pending group with giftReturnTimeRemaining and canReturn (NF has ClientAccountItemGiftReturn 0x7C6; no Lua call to it was found in these addons).",
+        "CREDD redeem: select CREDD currency row -> Redeem (hidden while AccountItemLib.IsRedeemCREDDInProgress()) -> AccountItemLib.RedeemCREDD() -> ClientCreddRedeem (traced) -> ServerCreddRedeemResult 0x97B fires CREDDRedeemResult (traced); the UI acts on AccountOperationResults(CREDDExchangeLib.CodeEnumAccountOperation.CREDDRedeem, Ok) (ServerAccountOperationResult 0x970, traced) -> window closes so the spell effect is visible; AccountCurrencyChanged updates the count.",
+        "NPC CREDD exchange: interaction 0x52 CREDDExchange opens ToggleCREDDExchangeWindow (trace); RequestExchangeInfo -> ClientCreddExchangeInfoRequest, CancelOrder -> ClientCreddExchangeOrderCancel, GetCREDDHistory -> ClientCreddHistoryRequest (traced; window addon not in this group).",
+        "Service tokens: any addon fires GenericEvent_ServiceTokenPrompt(tData) or the client fires SpellCastWithServiceToken(spellId) -> ServiceTokenConfirmation shows cost vs AccountItemLib.GetAccountCurrency(ServiceToken) -> Confirm executes tData.tActionData via the confirm-button action (e.g. CastSpellService, SaveCostumeChanges(..., true), UnlockPath, ChangePath) -> server result -> AccountCurrencyChanged re-evaluates -> close fires tData.strEventName(parent, actionType, bSuccess).",
+        "Short on service tokens -> Buy button -> StorefrontLib.OpenLink(CodeEnumStoreLink.ServiceTokens) (store link validity from StoreLinksRefresh).",
+        "Daily login: WelcomeWindow DailyRewards reads GetDailyLoginRewards, GetDailyLoginRewardsAvailable, GetLoginDays, GetPremiumLockboxKeyInfo -> Claim -> AccountItemLib.RequestDailyLoginRewards() -> ClientDailyLoginRewardsRequest (traced) -> DailyLoginUpdate(tLoginUpdate{ePremiumKeyStatus, nRewardsAvailable, nLoginDaysTotal}) (ServerDailyLoginUpdate 0x96E, traced, depth 2) -> UI redraw.",
+        "Lockbox key only: if no daily rewards are left but ePremiumKeyStatus == Available -> AccountItemLib.RequestPremiumLockboxKey() -> ClientPremiumLockboxKeyRequest (traced) -> DailyLoginUpdate (inferred).",
+        "Entitlement updates: AccountEntitlementUpdate/CharacterEntitlementUpdate(tEntitlementInfo{nEntitlementId...}) -> AccountInventory re-checks FraudCheck; Costumes re-checks CostumeSlots/AdditionalCostumeUnlocks; Storefront re-validates the offer; ChallengeLog re-checks LoyaltyChallengeBonus.",
+        "Closing the account inventory -> AccountItemLib.MarkAllInventoryItemsAsSeen() and MarkAllPendingItemsAsSeen() (local state; no message traced)."
+      ],
+      "events_waited_for": [
+        "AccountPendingItemsUpdate: pending (escrow) list changed; refresh grid and badge",
+        "AccountInventoryUpdate: account-bound items changed",
+        "AccountCurrencyChanged: currency rows, CREDD count, store wallet, service-token prompts",
+        "AccountOperationResults(eOperation, eResult): result of take/claim/gift/redeem; drives system chat and the CREDD close",
+        "UpdateInventory: after a successful TakeItem the protected UI waits for it before refreshing",
+        "AccountEntitlementUpdate / CharacterEntitlementUpdate(tEntitlementInfo): FraudCheck, TwoStepVerification, slot entitlements",
+        "DailyLoginUpdate(tLoginUpdate): reply to the daily reward or lockbox key request",
+        "SpellCastWithServiceToken(spellId): auto-prompt to pay tokens for a spell",
+        "StoreLinksRefresh: enables 'buy tokens / buy more' links",
+        "AccountInventoryWindowShow / ToggleAccountInventoryWindow / GenericEvent_ToggleAccountInventory: open requests"
+      ],
+      "client_actions": [
+        "AccountItemLib.ClaimPendingItemGroup(index): ClientPendingAccountItemClaim (traced)",
+        "AccountItemLib.TakeAccountItem(index): ClientAccountItemTake (traced)",
+        "AccountItemLib.RedeemCREDD(): ClientCreddRedeem (traced)",
+        "AccountItemLib.GiftPendingItemGroupToCharacter(index, friendId) / GiftPendingItemGroupToAccount(index, accountFriendId): gift a pending group (ClientAccountItemGiftByIdentity / ClientAccountItemGiftToAccountFriend, traced)",
+        "AccountItemLib.RequestDailyLoginRewards(): ClientDailyLoginRewardsRequest (traced)",
+        "AccountItemLib.RequestPremiumLockboxKey(): ClientPremiumLockboxKeyRequest (traced)",
+        "AccountItemLib.MarkAllInventoryItemsAsSeen() / MarkAllPendingItemsAsSeen(): local seen flags (not traced)",
+        "GameLib.OpenAccountInventory(): opens the store frame on the account inventory dialog",
+        "StorefrontLib.OpenLink(CodeEnumStoreLink.ServiceTokens) / IsLinkValid(...): store deep links",
+        "Read-only: AccountItemLib.GetAccountItems, GetPendingAccountItemGroups, GetAccountCurrency, GetEntitlementCount, GetMaxEntitlementCount, GetEntitlementInfo, GetAccountEntitlements, GetCharacterEntitlements, GetPremiumTier, GetPremiumSystem, IsRedeemCREDDInProgress, GetDailyLoginRewards, GetDailyLoginRewardsAvailable, GetLoginDays, GetPremiumLockboxKeyInfo, GetStaticRewardPropertyValueForTier, GetPlayerRewardProperty"
+      ],
+      "implementation_notes": [
+        "The account item and pending item records the UI reads: index, item | entitlement{name, count, maxCount, icon, description} | currency, cooldown (0 = claimable now), prereqId, canClaim, multiRedeem, bIsPetUnlock/bIsMountUnlock/bIsDyeUnlock. Group records: index, items[], canClaim, canGift, canReturn, giftReturnTimeRemaining (seconds).",
+        "Take/Bind is enabled client-side only when canClaim (pending), or cooldown == 0 and the prereq is met (unitPlayer:GetPrereqInfo(prereqId).bIsMet). The server must still validate.",
+        "The FraudCheck entitlement (count != 0) shows a validation banner and the tooltip 'unable to claim paid or gift any items'. TwoStepVerification <= 0 blocks gifting (except GameLib.CodeEnumGameMode.China).",
+        "Reply to every take/claim/redeem with AccountOperationResults; eResult uses CREDDExchangeLib.CodeEnumAccountOperationResult (Ok, GenericFail, DBError, InvalidOffer, InvalidPrice, NotEnoughCurrency, NeedTransaction, InvalidAccountItem, InvalidPendingItem, InvalidInventoryItem, NoConnection, NoCharacter, AlreadyClaimed, MaxEntitlementCount, NoRegift, NoGifting, InvalidFriend, InvalidCoupon, CannotReturn, Prereq, CREDDExchangeNotLoaded, NoCREDD, NoMatchingOrder, InvalidCREDDOrder, AlreadyClaimedMultiRedeem). eOperation is compared against CREDDExchangeLib.CodeEnumAccountOperation.CREDDRedeem and AccountItemLib.CodeEnumAccountOperation.TakeItem.",
+        "After a successful TakeItem the UI waits for UpdateInventory (the character bag update) before refreshing. Send the item to the bag as well as removing it from the account list.",
+        "The CREDD Redeem button hides while AccountItemLib.IsRedeemCREDDInProgress(). Clear that state (by sending the redeem result) or the button never comes back.",
+        "Currencies shown in the list: any CodeEnumAccountCurrency with a non-zero balance and bShowInList (CREDD, NameChange, RealmTransfer by default). Gacha names others: Essence, MysticShiny, Omnibits, NCoins, Loyalty, ServiceToken, Protobucks.",
+        "Item id 44359 (the 'boom box') is special-cased for the menu badge and highlight when its account-item cooldown is 0.",
+        "DailyLoginUpdate must carry ePremiumKeyStatus (AccountItemLib.CodeEnumPremiumLockboxKeyStatus Available | OnCooldown ...), nRewardsAvailable and nLoginDaysTotal. A nil table is ignored.",
+        "Service token flows depend on the confirm-button action types in GameLib.CodeEnumConfirmButtonType (CastSpellService, SaveCostumeChanges, UnlockPath, ChangePath, AccountClaimItem...). The actual request is issued natively by the confirm button, so the server sees the system-specific message rather than a generic 'pay tokens' message (inferred)."
+      ]
+    },
+    "costumes": {
+      "title": "Costumes: holo-wardrobe, mannequins, dyes, unlock and forget",
+      "flow": [
+        "Login: server sends the costume list and unlocked costume items (trace: ServerCostumeList 0x0d9, ServerCostume 0x0d8 and ServerCostumeItemList 0x25a have no Lua event traced; the UI pulls them via CostumesLib getters).",
+        "Player opens the wardrobe (GenericEvent_OpenCostumes, ToggleHoloWardrobeWindow, or the Character window button) -> Costumes:OnInit -> CostumesLib.GetCostumeIndex(), GetCostume(idx), GetUnlockItemCount(), GetUnlockedSlotItems(slot, bShowUnusable).",
+        "Mannequin: NPC interaction 0x50 HousingMannequin -> client fires HousingMannequinOpen (trace) -> OnMannequinInit -> preview unit = GameLib.GetTargetUnit(), costume = CostumesLib.GetActiveMannequinCostume(); HousingMannequinClose closes it. (Interaction 0x41 Mannequin fires MannequinWindowOpen, which no addon here handles.)",
+        "Edit: drag/select items -> costume:SetSlotItem(slot, itemId); visibility -> SetSlotVisible; dye channel pick (GameLib.GetKnownDyes, id 0 = remove) -> SetSlotDyes. All local; UpdateCost reads GetCostOfChanges(false) and GetCostOfChanges(true).",
+        "Save with credits: footer button's confirm action SaveCostumeChanges(costume, false) -> client message (NF ClientCostumeSave 0x255: Index, Type, MannequinDecorId, Items[Item2Id, 3 dye ramp ids], VisibilityMask, UseServiceToken; inferred) -> server CostumeSaveResult.",
+        "Save with service tokens: OnPurchaseServiceTokens -> GenericEvent_ServiceTokenPrompt with tActionData SaveCostumeChanges(costume, true) -> ServiceTokenConfirmation confirm -> same save message (inferred).",
+        "Reply: ServerCostumeSaveResult 0x257 -> CostumeSaveResult(eCostumeType, nCostumeIdx, eResult) (traced, d0). Saving is ignored; Saved -> SetCostumeIndex(displayed) and re-fetch GetCostume (or GetActiveMannequinCostume) -> editor reset; errors -> overlay for 2s. ServiceTokenConfirmation also closes on CostumeSaveResult.",
+        "Equip: Equip button / Character quick-swap -> CostumesLib.SetCostumeIndex(idx) (ClientCostumeSet 0x256, traced) and the addon fires CostumeSet(idx) itself -> if GetCostumeCooldownTimeRemaining() > 0 the button is disabled -> CostumeCooldownComplete re-enables it. Appearance updates arrive as AppearanceChanged (redraw).",
+        "Unlock item into wardrobe: inventory right-click/context menu -> GenericEvent_CostumeUnlock(item) -> UnlockConfirmation (cost tUnlockInfo.monUnlockCost, checks) -> confirm action UnlockCostumeItem(inventoryId) -> (NF ClientCostumeItemUnlock 0x90F with ItemLocation; inferred) -> ServerCostumeItemUnlock 0x259 -> CostumeUnlockResult(item, eResult) (traced, d2).",
+        "UnlockSuccess -> item added to tUnlockedItems[slot]; if auto-equip was requested it also calls SetSlotItem; UpdateItemCount. UnlockRequested is an intermediate state that does not reset auto-equip.",
+        "Forget item: right-click unlocked item -> RemoveItem overlay -> confirm action ForgetCostumeItem(itemId) -> (NF ClientCostumeItemForget 0x38B Item2Id; inferred) -> ServerCostumeItemUnlock 0x259 -> CostumeForgetResult(item, eResult) (traced, d2) -> ForgetItemSuccess rebuilds slot list; ForgetRequested ignored; others show error.",
+        "Dyes learned elsewhere -> DyeLearned(idDye, arDyeInfo) -> dye list rebuilt. Interaction 0x45 Dye opens ShowDye (CharacterCustomization addon, not in this group).",
+        "Entitlements: CostumeSlots change -> UpdateCostumeList (number of costume buttons = GetCostumeCount up to GetCostumeMaxCount); AdditionalCostumeUnlocks change -> unlock list rebuilt; 'buy more' via StoreLink CostumeSlots / HoloWardrobeSlots / Dyes."
+      ],
+      "events_waited_for": [
+        "CostumeSaveResult(eCostumeType, nCostumeIdx, eResult): save outcome; Saved refreshes the editor (from ServerCostumeSaveResult 0x257, traced)",
+        "CostumeUnlockResult(item, eResult): unlock outcome (ServerCostumeItemUnlock 0x259, traced)",
+        "CostumeForgetResult(item, eResult): forget outcome (ServerCostumeItemUnlock 0x259, traced)",
+        "CostumeCooldownComplete: re-enable Equip after the swap cooldown",
+        "CostumeSet(idx): generic event fired by Costumes/Character themselves after SetCostumeIndex",
+        "AppearanceChanged / PlayerEquippedItemChanged: redraw preview and map equipment",
+        "DyeLearned: refresh dye swatches",
+        "HousingMannequinOpen / HousingMannequinClose: mannequin edit lifecycle",
+        "AccountEntitlementUpdate / CharacterEntitlementUpdate: CostumeSlots, AdditionalCostumeUnlocks",
+        "PlayerCurrencyChanged / AccountCurrencyChanged: recompute affordability",
+        "ChangeWorld / CloseVendorWindow: force close"
+      ],
+      "client_actions": [
+        "CostumesLib.SetCostumeIndex(idx): equip costume (ClientCostumeSet, traced)",
+        "Confirm action GameLib.CodeEnumConfirmButtonType.SaveCostumeChanges(costume, bUseServiceTokens): save edits (NF ClientCostumeSave; inferred)",
+        "Confirm action UnlockCostumeItem(inventoryId): unlock a bag item into the wardrobe (NF ClientCostumeItemUnlock; inferred)",
+        "Confirm action ForgetCostumeItem(itemId): remove an unlocked item (NF ClientCostumeItemForget; inferred)",
+        "Costume:SetSlotItem / SetSlotDyes / SetSlotVisible / DiscardChanges / HasChanges / GetCostOfChanges(bServiceTokens): local edit buffer",
+        "CostumesLib.GetCostume, GetCostumeIndex, GetCostumeCount, GetCostumeMaxCount, GetActiveMannequinCostume, GetUnlockedSlotItems, GetUnlockItemCount, GetCostumeCooldownTimeRemaining; Item:GetCostumeUnlockInfo(); GameLib.GetKnownDyes: read state",
+        "StorefrontLib.OpenLink(CostumeSlots | HoloWardrobeSlots | Dyes): upsell"
+      ],
+      "implementation_notes": [
+        "Client-side unlock checks: item family must be Weapon, Armor or Costume. It blocks if tUnlockInfo.bUnlocked, !bCanUnlock, or GetUnlockItemCount().nCurrent >= nMax. Insufficient credits only shows a warning.",
+        "CostumeSaveResult must be sent for every save. Saving is treated as a progress tick; any non-Saved value is an error using CostumesLib.CostumeSaveResult: Saved, Saving, InvalidCostumeIndex, CostumeIndexNotUnlocked, UnknownMannequinError, ItemNotUnlocked, InvalidItem, UnusableItem, InvalidDye, DyeNotUnlocked, NotEnoughTokens, InsufficientFunds, UnknownError.",
+        "Unlock/forget results use CostumesLib.CostumeUnlockResult: UnlockSuccess, UnlockRequested, ForgetItemSuccess, ForgetRequested, AlreadyKnown, FailedPrerequisites, ForgetItemFailed, InsufficientCredits, InvalidItem, ItemInUse, ItemNotKnown, OutOfSpace, UnknownFailure. Both events originate from ServerCostumeItemUnlock (0x259) per trace.",
+        "After Saved the UI re-fetches the costume object (comment: 'need to get a new instance of the costume every time we save'). The server's updated costume data must be in the client cache by then (send the costume update before or with the result; ordering inferred).",
+        "Equip throttling is client-driven via GetCostumeCooldownTimeRemaining(). The server should provide the cooldown so CostumeCooldownComplete fires (mechanism not traced).",
+        "Mannequin editing depends on the mannequin being the current target (GameLib.GetTargetUnit()). The save message for mannequins carries a decor id per NF (inferred).",
+        "Costume count shown = CostumesLib.GetCostumeCount(), max = GetCostumeMaxCount(). The CostumeSlots entitlement drives unlocked slots, and the Character window also has LevelUpUnlock_Character_CostumeSlot2..6 handlers."
+      ]
+    },
+    "achievements": {
+      "title": "Achievements",
+      "flow": [
+        "Login: ServerAchievementInit 0x0ae -> per trace fires AlertAchievement, TradeskillAchievementComplete, TradeskillAchievementUpdate, AchievementGranted (d1). The client populates AchievementsLib state.",
+        "Progress: ServerAchievementUpdate 0x0af -> AchievementUpdated(achUpdated) and ProfessionAchievementUpdated (d1); AlertAchievement, TradeskillAchievement*, AchievementGranted (d2) on completion (traced).",
+        "Player opens Achievements in the Progress Log (PL_ToggleAchievementWindow) -> window loaded into g_wndProgressLog ContentWnd_4 -> GetAchievementCategoryTree(bGuild) + summary (GetRecentCompletedAchievements(10, bGuild)) + points (GetAchievementPoints / GetGuildAchievementPoints).",
+        "Category click -> AchievementsLib.GetAchievementsForCategory(categoryId, true, bGuild) -> entries built as simple, checklist (GetChecklistItems) or tiered (GetParentTier/GetChildTier chain).",
+        "AchievementUpdated -> Achievements redraws the summary or that entry and the points header. GuildPerks also listens.",
+        "AchievementGranted -> FloatTextPanel float text (OnAchievementUpdated) and MatchMaker refresh. The Achievements addon's own OnAchievementGranted is undefined.",
+        "AlertAchievement -> FloatTextPanel achievement notice.",
+        "Realm-first: ServerRealmFirstAchievement 0x75f -> RealmFirstAchievementAnnounce (traced).",
+        "Titles granted by achievements appear via the title flow (PlayerTitleUpdate) in Character (see character_progression)."
+      ],
+      "events_waited_for": [
+        "AchievementUpdated(achUpdated): progress changes; redraw entry and points",
+        "AchievementGranted(achComplete): completion (used by FloatText, MatchMaker; Achievements registers but has no handler)",
+        "AlertAchievement: completion notice in FloatTextPanel",
+        "ProfessionAchievementUpdated: tradeskill achievement progress (FloatText, TradeskillTree)"
+      ],
+      "client_actions": [
+        "None that send messages; read-only AchievementsLib.GetAchievementCategoryTree, GetAchievementsForCategory, GetRecentCompletedAchievements, GetAchievementPoints, GetGuildAchievementPoints, GetCategoryParent",
+        "Achievement object reads: GetId, GetName, GetDescription, GetProgressText, GetPoints, IsComplete, GetDateCompleted, GetNumCompleted, GetNumNeeded, IsChecklist, GetChecklistItems, GetParentTier, GetChildTier, GetRewards, IsCurrencyShown, GetCurrencySystem, IsGuildAchievement, GetCategoryId"
+      ],
+      "implementation_notes": [
+        "The UI is entirely data-driven from the client's achievement cache (ServerAchievementInit at login, ServerAchievementUpdate afterwards). There is no request message.",
+        "Per trace, ServerAchievementInit can fire AchievementGranted and AlertAchievement directly (d1). Avoid flagging already-completed achievements as newly granted in the init packet, or players may get completion spam on login (inferred).",
+        "Checklist entries compare bIsComplete per item. Tier chains are traversed with a 99-iteration safety cap. Only title rewards (tRewards.strTitle) are displayed.",
+        "Guild achievements are a separate tree (bShowGuild) with their own points (GetGuildAchievementPoints)."
+      ]
+    },
+    "challenges": {
+      "title": "Challenges",
+      "flow": [
+        "Challenges become known/unlocked in a zone -> ChallengeUnlocked(clgUnlocked) -> ChallengeLog adds it to the zone's list; ChallengeTracker shows challenges that are activated, timed, or in the current zone (GetZoneInfo().idZone).",
+        "Player opens Challenge Log (PL_ToggleChallengesWindow / ToggleChallengesWindow) -> zone list (current zone preselected via GameLib.GetCurrentZoneId / IsZoneInZone) -> ChallengesLib.GetActiveChallengeList() filtered per zone; rtRewardTrack = ChallengesLib.GetRewardTrackByZone(zone).",
+        "Select a challenge -> controls: Start enabled when not IsActivated(), not IsInCooldown(), IsStartable (GetCompletionCount < GetCompletionTotal or total == -1) and the player is inside GetZoneRestrictionInfo(); a 1s timer re-checks location.",
+        "Start (Log button, ChallengeDisplay Retry, Tracker right-click Restart) -> ChallengesLib.ShowHintArrow(id) + ChallengesLib.ActivateChallenge(id) -> ClientChallengeChoice (traced; NF fields ChallengeId(14 bits), Choice(5 bits))",
+        "Server accepts -> ServerChallengeUpdate 0x0c7 -> ChallengeUpdated(id) (traced; ChallengeActivate(clg) inferred) -> Log redraws, Tracker builds item, Display shows the HUD timer bar (GetTimer/GetDuration) and starts its 1s update.",
+        "Server rejects because the player is outside the start area -> ChallengeAreaRestriction(id, header, desc, fDuration) -> warning text shown for fDuration seconds; on cooldown -> ChallengeCooldownActive(id, header, msg, nDuration) -> tracker redraw.",
+        "Progress -> ChallengeUpdated(id) -> GetCurrentCount/GetTotalCount, tier thresholds (GetAllTierCounts) update; ChallengeTierAchieved(id, nTier 1=Bronze 2=Silver 3=Gold) -> medal update and sound.",
+        "Player leaves area -> ChallengeLeftArea(id, header, desc, bShow) -> Display shows out-of-bounds countdown from ChallengesLib.GetTimeRemaining(id, ChallengeTimerFlags_LeftArea).",
+        "End -> ServerChallengeResult 0x0c6 (no event traced) -> ChallengeCompleted(id, header, desc, nDuration) or ChallengeFailTime / ChallengeFailArea / ChallengeFailGeneric(clg, header, desc, nDuration) (inferred).",
+        "Completed -> Display success pop-up with tier color and points from ChallengesLib.GetRewardTrackInfo().tFinal (nBronze/nSilver/nGold by GetCurrentTier()); 'open challenges' button -> ToggleChallengesWindow(clg). Pop-up auto-hides 15s after last active challenge.",
+        "Failed (GetDisplayTier()==0) -> Display fail pop-up with Retry (ShowHintArrow + ActivateChallenge again); Log shows red fail text until re-activated.",
+        "Rewards: ChallengeRewardListReady(id, nTier) / ChallengeRewardReady -> tracker redraw; reward points accrue to the zone's Challenge reward track -> RewardTrackUpdated -> Log reward tracker redraw; claim -> rt:ClaimRewardPoint(nRewardIdx, nChoiceIdx) -> ClientRewardTrackClaimRewardPoint (traced; see reward_track).",
+        "Abandon (Log button, Display close X, Tracker restart while active) -> ChallengesLib.AbandonChallenge(id) -> ClientChallengeChoice (traced) -> ChallengeAbandon(id, strDescription) -> tracker/display update.",
+        "Sharing: another player shares -> ServerChallengeShared 0x0a9 -> ChallengeShared(idChallenge, idSharingPlayer, nTimeToAccept) (traced) -> notice window -> Accept: ChallengesLib.AcceptSharedChallenge(id) / Close: RejectSharedChallenge(id) -> ClientChallengeChoice (traced). Timeout: ServerChallengeShareTimeout 0x0aa -> ChallengeShareTimedOut (traced, d0).",
+        "'Always reject shares' checkbox -> fires ChallengeLog_UpdateShareChallengePreference(GameLib.SharedChallengePreference.AutoReject); SetSharedChallengePreference -> ClientOptions (traced). With auto-accept, ChallengeShared does not fire and the challenge just starts (code comment).",
+        "Signature/loyalty bonus: PremiumTierChanged / entitlement updates -> if premium system Hybrid and (tier > 0 or LoyaltyChallengeBonus entitlement) show bonus icon with GetRewardTrackInfo().tBonuses.fSignature/fLoyalty percentages."
+      ],
+      "events_waited_for": [
+        "ChallengeActivate(clgActivated): challenge started; clears fail text, stops area-restriction timer, starts HUD",
+        "ChallengeUpdated(idChallenge): progress, re-entering area, reward-tier roll bonus selection (data.xml)",
+        "ChallengeCompleted(id, strHeader, strDescription, nDuration): success pop-up",
+        "ChallengeFailTime / ChallengeFailArea / ChallengeFailGeneric(clg, header, desc, nDuration): failure (ignored as failure if a tier was reached)",
+        "ChallengeTierAchieved(id, nTier): medal progress",
+        "ChallengeLeftArea(id, header, desc, bShow): out-of-bounds warning",
+        "ChallengeAreaRestriction(id, header, desc, fDuration): start attempted outside the start area",
+        "ChallengeCooldownActive(id, header, msg, nDuration): start attempted while on cooldown",
+        "ChallengeAbandon(id, strDescription): abandoned",
+        "ChallengeUnlocked(clg): new challenge available",
+        "ChallengeShared(id, idSharingPlayer, nTimeToAccept): share invitation (ServerChallengeShared, traced)",
+        "ChallengeRewardListReady(id, nTier) / ChallengeRewardReady / ChallengeTimeUpdated: tracker redraws",
+        "RewardTrackUpdated / RewardTrackActive: zone challenge reward track",
+        "SoldierHoldoutStatus: ChallengeDisplay hides itself during soldier holdouts"
+      ],
+      "client_actions": [
+        "ChallengesLib.ActivateChallenge(id): ClientChallengeChoice (traced)",
+        "ChallengesLib.AbandonChallenge(id): ClientChallengeChoice (traced)",
+        "ChallengesLib.AcceptSharedChallenge(id) / RejectSharedChallenge(id): ClientChallengeChoice (traced)",
+        "ChallengesLib.ShowHintArrow(id): local hint arrow to the challenge area (no message traced)",
+        "GameLib.SetSharedChallengePreference (via ChallengeLog_UpdateShareChallengePreference): ClientOptions (traced)",
+        "RewardTrack:ClaimRewardPoint(nRewardIdx, nChoiceIdx): ClientRewardTrackClaimRewardPoint (traced)",
+        "Read-only: ChallengesLib.GetActiveChallengeList, GetTimeRemaining, GetRewardTrackInfo, GetRewardTrackByZone, GetRewardTrackPoints; Challenge:GetId/GetType/GetName/GetDescription/IsActivated/IsInCooldown/GetTimer/GetDuration/GetCurrentCount/GetTotalCount/GetCurrentTier/GetDisplayTier/GetAllTierCounts/GetCompletionCount/GetCompletionTotal/GetZoneInfo/GetZoneRestrictionInfo"
+      ],
+      "implementation_notes": [
+        "All four choices (activate, abandon, accept share, reject share) go through one message, ClientChallengeChoice (NF: ChallengeId, Choice enum, Unused uint). Dispatch on Choice.",
+        "trace_summary.md shows ServerChallengeUpdate (0x0c7) firing ChallengeUpdated (d1) but no Lua event under ServerChallengeResult (0x0c6). The client probably fires ChallengeActivate/Completed/Fail* from native code (inferred). Without these messages the HUD and log never leave the 'not started' state.",
+        "Only one active challenge per ChallengesLib challenge type is assumed (ChallengeLog keeps one area-restriction timer per ChallengeType_Combat/Ability/General/Item/ChecklistActivate).",
+        "Startable is decided client-side from GetCompletionCount/GetCompletionTotal (-1 = unlimited), IsInCooldown and zone restriction. The server should still validate and reply with an area-restriction or cooldown result.",
+        "A failure where GetDisplayTier() > 0 is treated as a success with a lower medal, so the server's end state should set the achieved tier before signalling the end.",
+        "Tier indices: GetCurrentTier() is 0-based in the HUD (+1 for display); events use 1=Bronze, 2=Silver, 3=Gold. Reward points per medal come from GetRewardTrackInfo().tFinal {nBronze, nSilver, nGold}.",
+        "Challenge timers are displayed from client-side GetTimer()/GetDuration(), updated every 1s. Send accurate remaining time at activation and on ChallengeTimeUpdated.",
+        "Share timeout is server-driven (ServerChallengeShareTimeout -> ChallengeShareTimedOut). ChallengeShared includes nTimeToAccept."
+      ]
+    },
+    "contracts": {
+      "title": "Contracts (PvE/PvP contract board)",
+      "flow": [
+        "Player interacts with a contract board NPC (interaction type 0x55 ContractBoard) -> ClientEntityInteract -> client fires ContractBoardOpen itself (trace) -> Contracts:OpenContracts builds PvE and PvP sections.",
+        "The window can also open from the Interface Menu (ToggleContractsWindow / GenericEvent_InterfaceMenu_OpenContracts) or LevelUpUnlock_PvE_Contracts, but Accept and Turn-in are shown only while ContractsLib.IsAtContractBoard().",
+        "Each section: ContractsLib.GetPeriodicContracts()[type] (available this period), GetActiveContracts()[type] (slots up to GetMaxActiveContracts()), and reward track RewardTrackLib.GetActiveRewardTrackByType(RewardTrackLib.RewardTrackType.Contract_Pve / Contract_Pvp).",
+        "Select contract -> overview (quest title, quality ContractsLib.ContractQuality, quest subtype, GetRewardTrackValue points, objectives from Quest:GetVisibleObjectiveData, completion rewards).",
+        "Accept (at board, contract:IsAvailable(), level >= GameLib.GetLevelUpUnlock(GameLib.LevelUpUnlock.Contracts).nLevel) -> contract:Accept() -> ClientQuestAccept (traced) -> ContractStateChanged(contract, Quest.QuestState_Accepted) -> section redraw and accept flash; ContractTracker sets the hint arrow.",
+        "Progress -> ContractObjectiveUpdated(contract) -> when IsAchieved() a toast shows (3s, 6s when achieved) and the tracker updates.",
+        "Turn in (at board, IsAchieved()) -> contract:Complete() -> ClientQuestComplete (traced) -> ContractStateChanged(..., QuestState_Completed) -> reward points added to the track -> RewardTrackUpdated(rt) -> progress bar animates; milestone sounds for crossed nCost thresholds.",
+        "Abandon -> AbandonBtn data is the contract's Quest; if any objective nCompleted > 0 a confirm opens, else immediate -> Quest:Abandon() -> ClientQuestAbandon (traced) -> ContractStateChanged(..., QuestState_Abandoned) -> section redraw.",
+        "Good-quality contract change -> ServerQuestContractGoodQualityChanged 0x252 -> ContractGoodQualityChanged (traced) -> RedrawAll.",
+        "Claim milestone: reward point button -> reward list (tRewardChoices with eRewardType RewardTrack.RewardTrackRewardType.Item / AccountItem) -> pick choice -> rt:ClaimRewardPoint(nRewardIdx, nChoiceIdx) -> ClientRewardTrackClaimRewardPoint (traced) -> RewardTrackUpdated.",
+        "New period/reset -> RewardTrackActive -> RedrawAll (track swap); contract list changes arrive as ContractStateChanged (inferred).",
+        "Leaving: close button -> window destroyed and Event_CancelContractBoard(); server-side interaction end uses ContractBoardClose (ServerInteractionChange closes the NPC window, per trace)."
+      ],
+      "events_waited_for": [
+        "ContractBoardOpen / ContractBoardClose: board interaction lifecycle",
+        "ContractStateChanged(contract, eState): accept, abandon, complete (Quest.QuestState_*); main redraw trigger",
+        "ContractObjectiveUpdated(contract): progress and 'achieved' toast",
+        "ContractGoodQualityChanged: redraw (traced from ServerQuestContractGoodQualityChanged)",
+        "RewardTrackUpdated(rt): contract reward track progress/claims",
+        "RewardTrackActive: track replaced (RedrawAll)",
+        "QuestInit / PlayerLevelChange / CharacterCreated: ContractTracker setup and level gate"
+      ],
+      "client_actions": [
+        "Contract:Accept(): accept a periodic contract -> ClientQuestAccept (traced)",
+        "Contract:Complete(): turn in an achieved contract -> ClientQuestComplete (traced)",
+        "Quest:Abandon(): abandon an accepted contract -> ClientQuestAbandon (traced)",
+        "RewardTrack:ClaimRewardPoint(nRewardIdx, nChoiceIdx): ClientRewardTrackClaimRewardPoint (traced)",
+        "Event_CancelContractBoard(): end the board interaction when the window closes",
+        "GameLib.SetInteractHintArrowObject(quest): tracker hint arrow on accept",
+        "Read-only: ContractsLib.GetPeriodicContracts, GetActiveContracts, GetMaxActiveContracts, IsAtContractBoard; Contract:GetId/GetType/GetQuality/GetQuest/GetRewardTrackValue/IsAvailable/IsAccepted/IsAchieved/IsCompleted"
+      ],
+      "implementation_notes": [
+        "Contracts are quests underneath (contract:GetQuest()). State changes are reported with Quest.QuestState_* (Accepted, Achieved, Completed, Abandoned) through ContractStateChanged.",
+        "Client-side gates: Accept needs IsAtContractBoard(), IsAvailable() and level >= LevelUpUnlock.Contracts level. Available entries show locked when the active count equals GetMaxActiveContracts(). Turn-in needs IsAtContractBoard() and IsAchieved().",
+        "ContractTracker hides everything below level 50 (hard-coded), regardless of the LevelUpUnlock level the board uses.",
+        "Two separate reward tracks keyed by RewardTrackLib.RewardTrackType.Contract_Pve and Contract_Pvp. The UI expects both to exist; it indexes arRewards[#arRewards].nCost and calls GetAllRewards() on the result without a nil check, so missing or empty tracks raise Lua errors.",
+        "The teaser bar shows earned points plus the sum of GetRewardTrackValue() of active contracts, so each contract needs a reward-track value.",
+        "Messaging states the UI derives (no server strings): 'return for more contracts', 'return completed contracts', 'complete contracts first' (not available/accepted/achieved/completed), 'already done', level requirement."
+      ]
+    },
+    "reward_track": {
+      "title": "Reward tracks (RewardTrackLib): Loyalty, Challenge, Contract tracks",
+      "flow": [
+        "Server sends reward tracks (trace: ServerRewardTracksReload 0x7d3 -> RewardTracksLoaded (d1); ServerRewardTrackUpdate 0x7d5 -> RewardTrackActive (d1) and RewardTrackUpdated (traced, depth 2); ServerRewardTrackAdd 0x7cd and ServerRewardTrackRemove 0x7d0 have no event traced).",
+        "UI obtains a track: Loyalty -> RewardTrackLib.GetActiveRewardTrackByType(RewardTrackLib.CodeEnumRewardTrackType.Loyalty); Challenge -> ChallengesLib.GetRewardTrackByZone(zoneId) and RewardTrackLib.GetActiveRewardTracks() filtered by CodeEnumRewardTrackType.Challenge; Contracts -> GetActiveRewardTrackByType(RewardTrackLib.RewardTrackType.Contract_Pve / Contract_Pvp).",
+        "Render: rt:GetAllRewards() -> milestones placed at tReward.nCost / last reward's nCost along the bar; progress = rt:GetRewardPointsEarned(); final milestone = last entry (index GetNumRewards()-1) styled as the gold/final reward.",
+        "Tooltips/list: tReward.tRewardChoices[] (Loyalty: accountItemReward.item / .entitlement / .icon; Contracts: eRewardType RewardTrack.RewardTrackRewardType.Item or AccountItem, nChoiceIdx), tReward.monReward, bCanClaim, bIsClaimed; points still needed = nCost - GetRewardPointsEarned().",
+        "Earning points: completing contracts (GetRewardTrackValue), challenges (tFinal medal points, plus Signature/Loyalty bonus percentages from ChallengesLib.GetRewardTrackInfo().tBonuses), or store purchases for Loyalty (inferred) -> RewardTrackUpdated(rt) -> bar animates (Loyalty uses a 0.05s timer; Contracts and ChallengeLog animate and play milestone sounds).",
+        "Interface menu alert: ChallengeLog counts rewards with bCanClaim and not bIsClaimed across Challenge-type tracks.",
+        "Claim: player selects a reward choice (claim button enabled only when bCanClaim and not bIsClaimed) -> rt:ClaimRewardPoint(tReward.nRewardIdx, nChoiceIdx) -> ClientRewardTrackClaimRewardPoint (traced; NF fields RewardTrackRewardsId ushort(14), ChoiceIndex uint) -> server grants and marks claimed -> ServerRewardTrackUpdate -> RewardTrackUpdated (traced, depth 2) -> UI redraws.",
+        "Track rollover (e.g. new Loyalty tier or contract period) -> RewardTrackActive(eNewType, rtNew, rtOld) -> Loyalty rebuilds when eNewType == Loyalty; Contracts and ChallengeLog redraw.",
+        "Loyalty tier navigation: rt:GetParent() / rt:GetChild() page through linked tracks (previous/next tier buttons enabled by non-nil), name via GetName(), icon via GetImageAssetPath().",
+        "Reward rotations (separate system): GetRewardRotations / RequestRewardUpdate -> ClientRewardRotationsRequestUpdate (traced); ServerRewardRotations 0x7ca -> RewardRotationsUpdated (traced); the locked-rotation messages have no event traced. Not used by these addons."
+      ],
+      "events_waited_for": [
+        "RewardTrackUpdated(rtUpdated): points or claimed state changed; all three consumers filter by rt:GetType()",
+        "RewardTrackActive(eNewType, rtNew, rtOld): active track for a type replaced",
+        "RewardTracksLoaded: full reload (ServerRewardTracksReload, traced); none of these addons register it"
+      ],
+      "client_actions": [
+        "RewardTrack:ClaimRewardPoint(nRewardIdx, nChoiceIdx): ClientRewardTrackClaimRewardPoint (traced)",
+        "RewardTrackLib.GetActiveRewardTrackByType(eType) / GetActiveRewardTracks(): look up tracks",
+        "ChallengesLib.GetRewardTrackByZone(zoneId) / GetRewardTrackInfo(): challenge track and medal/bonus point values",
+        "RewardTrack reads: GetId, GetType, GetName, GetImageAssetPath, GetNumRewards, GetAllRewards, GetRewardPointsEarned, GetParent, GetChild"
+      ],
+      "implementation_notes": [
+        "Every consumer assumes at least one reward: Loyalty, Contracts and ChallengeLog compute nRewardMax = arRewards[#arRewards].nCost. An empty reward list raises a Lua error; ChallengeLog only guards against nil.",
+        "tReward fields used: nCost (cumulative points threshold), nRewardIdx (0-based index sent back in the claim), bCanClaim, bIsClaimed, tRewardChoices[] with nChoiceIdx and accountItemReward{item, entitlement, icon} or eRewardType (RewardTrack.RewardTrackRewardType.Item / AccountItem), monReward.",
+        "Rewards sharing the same nCost are grouped into one milestone (Loyalty). The last reward is the 'final' reward, compared via nRewardIdx == GetNumRewards() - 1.",
+        "Enum naming differs by addon: Loyalty and ChallengeLog use RewardTrackLib.CodeEnumRewardTrackType (Loyalty, Challenge); Contracts uses RewardTrackLib.RewardTrackType.Contract_Pve / Contract_Pvp.",
+        "Claim message identifies the reward by RewardTrackRewards id plus choice index (NF). Map the client's nRewardIdx and track to that id server-side (inferred).",
+        "Send a track update after a claim so bIsClaimed flips. Otherwise the claim button stays enabled and the ChallengeLog alert badge keeps counting the reward (inferred).",
+        "Challenge track bonuses: GetRewardTrackInfo().tBonuses.fSignature and fLoyalty are fractions (displayed *100 as percent). The bonus icon shows only under AccountItemLib.CodeEnumPremiumSystem.Hybrid."
+      ]
+    },
+    "character_progression": {
+      "title": "Character progression: titles, paths, abilities/AMPs, Primal Matrix, level-up unlocks, reputation",
+      "flow": [
+        "Titles: Character window -> CharacterTitle.GetAvailableTitles() -> select -> if CanUseTitle: CharacterTitle.SetTitle(title) (or SetTitle(nil) to clear) -> ClientTitleSet (traced) -> ServerTitleSet 0x189 -> PlayerTitleChange + UnitTitleChanged (traced) -> names redraw; new titles: ServerTitles 0x18b -> PlayerTitleUpdate (traced) -> title list redraw.",
+        "Path change: PlayerPath -> OnSelectPath -> if PlayerPathLib.GetPathChangeCooldown() > 0 -> ServiceTokenConfirmation with GetPathChangeCooldownBypassCost(), else plain confirm; confirm action ChangePath(ePath) -> (NF ClientPathChangeRequest 0x6B2, inferred) -> ServerPathChangeResult 0x6b3 -> PathChangeResult(nResult) (traced) -> Ok closes, PathChange_Requested ignored, else error.",
+        "Path unlock: OnUnlockPath -> ServiceTokenConfirmation with GetPathUnlockCost(), action UnlockPath(ePath) -> (NF ClientPathUnlockRequest 0x6BD, inferred) -> ServerPathUnlockResult 0x6be (no event traced) -> PathUnlockResult refreshes UI.",
+        "Path state: ServerPathInitialise 0x6bc -> SetPlayerPath, PlayerPathRefresh; ServerPathRefresh 0x6b4 -> PlayerPathRefresh; ServerPathUpdateXP 0x1aa -> UpdatePathXp, PathLevelUp; ServerPathMissionUpdate 0x6bb -> PlayerPathMissionUpdate (all traced).",
+        "Abilities: Trainer NPC (0x2a) or keybind -> ToggleAbilitiesWindow -> edit slots and tiers (AbilityBook.UpdateSpellTier, cached) -> Save -> ActionSetLib.RequestActionSetChanges(12 ids; [9]=gadget, [10]=path) -> sync result check (InCombat/RestrictedInPVP/other) -> (NF ClientRequestActionSetChanges with Actions, ActionTiers, Amps; inferred) -> AbilityBookChange from ServerAbilityPoints 0x169 / ServerSpellUpdate 0x17b / ServerActionSetClearCache 0x0b2 (traced); invalid -> ActionSetError(eResult).",
+        "Specs: AbilityBook.NextSpec / PrevSpec -> (ClientSetSpec 0x174, traced) -> ServerSpecChanged 0x175 -> SpecChanged(nSpecIndex, eResult) (traced).",
+        "AMPs: AbilityAMPs page -> AbilityBook.UpdateEldanAugmentationSpec(id) caches picks -> committed with the action-set save (CommitEldanAugmentationSpec is commented out; inferred) -> ServerAmpList 0x1a3 / ServerAmpPowerUpdate 0x1a1 -> CharacterEldanAugmentationsUpdated (traced).",
+        "AMP reset: AbilityBook.RespecEldanAugmentations(CodeEnumAMPRespecType.Single|Section, id) (credits check client-side) -> (ClientRespecAmps 0x151, traced) -> ServerAmpRespecResult 0x152 -> CharacterEldanAugmentationsReset (traced).",
+        "Primal Matrix: allocate nodes locally -> confirm action SavePrimalMatrix(wndMatrix) -> server -> unnamed 0x6df -> PrimalMatrixUpdated + CharacterEldanAugmentationsUpdated (traced) -> matrix Revert() to server state; essence exchange via confirm action ResourceConversion(idConversion, count) -> PlayerCurrencyChanged.",
+        "Level-up unlocks: PlayerLevelChange / PathLevelUp -> GameLib.GetPendingLevelUpUnlocks() reminders -> click fires the unlock's LevelUpUnlock_* event (e.g. LevelUpUnlock_PvE_Contracts, LevelUpUnlock_AMPPoint, LevelUpUnlock_LASSlotN) and GameLib.MarkLevelUpUnlockViewed(id, true).",
+        "Reputation: Character -> Reputation tab -> GameLib.GetReputationInfo() / GetReputationLevels() -> ReputationChanged updates bars (ServerReputationUpdate 0x1a5 has no event traced).",
+        "Zone completion: ZoneCompletion panel pulls GameLib.GetZoneCompletion(zoneId) on map open/zone change; ServerPlayerEnteredWorld fires ZoneCompletionUpdated (traced) but this panel does not listen."
+      ],
+      "events_waited_for": [
+        "PlayerTitleChange / PlayerTitleUpdate: active title changed / titles granted",
+        "PathChangeResult(nResult GameLib.CodeEnumGenericError): path switch outcome; PathUnlockResult; SetPlayerPath; PlayerPathRefresh; UpdatePathXp; PathLevelUp; PlayerPathMissionUpdate",
+        "AbilityBookChange, SpecChanged(nSpecIndex, eResult), ActionSetError(eResult): ability builder",
+        "CharacterEldanAugmentationsUpdated, CharacterEldanAugmentationsReset, CharacterUnlockedInlaidEldanAugmentation: AMPs",
+        "PrimalMatrixUpdated: matrix saved / refreshed",
+        "ReputationChanged(strFaction, nReputation, fDelta): reputation bars",
+        "PlayerLevelChange, LevelUpUnlock_*: unlock reminders and gated features"
+      ],
+      "client_actions": [
+        "CharacterTitle.SetTitle(title|nil): ClientTitleSet (traced)",
+        "Confirm action ChangePath(ePath) / UnlockPath(ePath): path switch/unlock (NF ClientPathChangeRequest / ClientPathUnlockRequest, inferred)",
+        "ActionSetLib.RequestActionSetChanges(arSpellIds): save LAS, tiers and cached AMPs (NF ClientRequestActionSetChanges, inferred)",
+        "AbilityBook.UpdateSpellTier(id, tier), UpdateEldanAugmentationSpec(id), ClearCachedLASUpdates(), ClearCachedEldanAugmentationSpec(): local caches",
+        "AbilityBook.RespecEldanAugmentations(eType, id): AMP reset (ClientRespecAmps, traced)",
+        "AbilityBook.NextSpec() / PrevSpec(): spec switch (ClientSetSpec, traced)",
+        "Confirm action SavePrimalMatrix(wndMatrix) / ResourceConversion(idConversion, count): matrix save / essence exchange (messages not traced)",
+        "GameLib.MarkLevelUpUnlockViewed(id, bViewed) / ReplayLevelUp(level): level-up unlock UI state",
+        "GameLib.ShowGuildHolomark(...): ClientGuildHolomarkUpdate (traced)"
+      ],
+      "implementation_notes": [
+        "PathChangeResult uses GameLib.CodeEnumGenericError. Send Ok on success; PathChange_Requested is treated as 'still pending' and leaves the overlay up.",
+        "Path change cooldown and bypass/unlock costs come from PlayerPathLib getters. The ServiceTokenConfirmation path relies on the confirm-button action, so the server sees the path request with token payment implied (inferred).",
+        "The action-set save is validated client-side first (CodeEnumLimitedActionSetResult: Ok, InCombat, RestrictedInPVP, ...). Slot layout is 8 LAS slots then index 9 = gadget, index 10 = path ability, padded to 12.",
+        "AMP picks are only cached until the action-set save. Closing the builder without saving discards them (ClearCachedEldanAugmentationSpec).",
+        "Primal Matrix closes on entering combat. The exchange is disabled until the PrimalMatrixPending tutorial is viewed. PrimalMatrixUpdated triggers Revert(), so send the authoritative matrix state after a save.",
+        "Reputation levels come from GameLib.GetReputationLevels() indexed by tFaction.nLevel (nMin/nMax/strName). Factions with bIsLabel are headers only."
+      ]
+    }
+  }
+}

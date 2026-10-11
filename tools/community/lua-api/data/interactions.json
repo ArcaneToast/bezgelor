@@ -1,0 +1,1012 @@
+[
+ {
+  "type": 8,
+  "nf_name": "HousingGuildBroker",
+  "open": [],
+  "close": [
+   "HousingGuildNeighborhoodBrokerClose"
+  ],
+  "close_calls": [],
+  "open_calls": []
+ },
+ {
+  "type": 9,
+  "nf_name": "HousingUpkeep",
+  "open": [],
+  "close": [],
+  "close_calls": [
+   "0x1403f4900"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 10,
+  "nf_name": "ProgressClick",
+  "open": [],
+  "close": [],
+  "close_calls": [
+   "0x1403f4900"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 11,
+  "nf_name": "QuestReward",
+  "open": [],
+  "close": [
+   "Dialog_Close"
+  ],
+  "close_calls": [
+   "0x140554ea0"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 12,
+  "nf_name": "QuestInstant",
+  "open": [],
+  "close": [
+   "Dialog_Close"
+  ],
+  "close_calls": [
+   "0x140554ea0"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 13,
+  "nf_name": "QuestNewMain",
+  "open": [],
+  "close": [
+   "Dialog_Close"
+  ],
+  "close_calls": [
+   "0x140554ea0"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 14,
+  "nf_name": "QuestNewMain2",
+  "open": [],
+  "close": [
+   "Dialog_Close"
+  ],
+  "close_calls": [
+   "0x140554ea0"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 15,
+  "nf_name": "QuestNewMain3",
+  "open": [],
+  "close": [
+   "Dialog_Close"
+  ],
+  "close_calls": [
+   "0x140554ea0"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 16,
+  "nf_name": "QuestNew",
+  "open": [],
+  "close": [
+   "Dialog_Close"
+  ],
+  "close_calls": [
+   "0x140554ea0"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 17,
+  "nf_name": "QuestNewTradeskill",
+  "open": [],
+  "close": [
+   "Dialog_Close"
+  ],
+  "close_calls": [
+   "0x140554ea0"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 18,
+  "nf_name": "QuestNewPVP",
+  "open": [],
+  "close": [
+   "Dialog_Close"
+  ],
+  "close_calls": [
+   "0x140554ea0"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 19,
+  "nf_name": "QuestNewRepeatable",
+  "open": [],
+  "close": [
+   "Dialog_Close"
+  ],
+  "close_calls": [
+   "0x140554ea0"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 20,
+  "nf_name": "QuestNewDaily",
+  "open": [],
+  "close": [],
+  "close_calls": [
+   "0x1403f4900"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 21,
+  "nf_name": "QuestNewWeekly",
+  "open": [],
+  "close": [],
+  "close_calls": [
+   "0x1403f4900"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 22,
+  "nf_name": "QuestNewMonthly",
+  "open": [],
+  "close": [],
+  "close_calls": [
+   "0x1403f4900"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 23,
+  "nf_name": "QuestNewYearly",
+  "open": [],
+  "close": [],
+  "close_calls": [
+   "0x1403f4900"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 24,
+  "nf_name": "MissionGiver",
+  "open": [],
+  "close": [],
+  "close_calls": [
+   "0x1403f4900"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 25,
+  "nf_name": "PublicEvent",
+  "open": [],
+  "close": [],
+  "close_calls": [
+   "0x1403f4900"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 26,
+  "nf_name": "Collect",
+  "open": [],
+  "close": [],
+  "close_calls": [
+   "0x1403f4900"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 27,
+  "nf_name": "Vehicle",
+  "open": [],
+  "close": [],
+  "close_calls": [
+   "0x1403f4900"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 28,
+  "nf_name": "SettlerActivate",
+  "open": [],
+  "close": [],
+  "close_calls": [
+   "0x1403f4900"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 29,
+  "nf_name": "ScientistActivate",
+  "open": [],
+  "close": [],
+  "close_calls": [
+   "0x1403f4900"
+  ],
+  "open_calls": [],
+  "lua_close": [
+   "Event_CancelExperimentation"
+  ],
+  "lua_close_sends": true
+ },
+ {
+  "type": 30,
+  "nf_name": "SettlerImprovement",
+  "open": [],
+  "close": [
+   "SettlerHubClose"
+  ],
+  "close_calls": [],
+  "open_calls": [],
+  "lua_close": [
+   "Event_CancelSettlerHub"
+  ],
+  "lua_close_sends": true
+ },
+ {
+  "type": 31,
+  "nf_name": "ExplorerActivate",
+  "open": [],
+  "close": [],
+  "close_calls": [
+   "0x1403f4900"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 32,
+  "nf_name": "SoldierActivate",
+  "open": [],
+  "close": [],
+  "close_calls": [
+   "0x1403f4900"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 33,
+  "nf_name": "SoldierBuild",
+  "open": [],
+  "close": [],
+  "close_calls": [
+   "0x1403f4900"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 34,
+  "nf_name": "ExplorerInterest",
+  "open": [],
+  "close": [],
+  "close_calls": [
+   "0x1403f4900"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 35,
+  "nf_name": "ExplorerInterest2",
+  "open": [],
+  "close": [],
+  "close_calls": [
+   "0x1403f4900"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 36,
+  "nf_name": "InstancePortal",
+  "open": [],
+  "close": [
+   "HideInstanceGameModeDialog"
+  ],
+  "close_calls": [],
+  "open_calls": []
+ },
+ {
+  "type": 37,
+  "nf_name": "TalkTo",
+  "open": [],
+  "close": [
+   "Dialog_Close"
+  ],
+  "close_calls": [
+   "0x140554ea0"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 38,
+  "nf_name": "Datacube",
+  "open": [],
+  "close": [],
+  "close_calls": [
+   "0x1403f4900"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 39,
+  "nf_name": "Interact",
+  "open": [],
+  "close": [],
+  "close_calls": [
+   "0x1403f4900"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 40,
+  "nf_name": "ConvertItem",
+  "open": [
+   "ResourceConversionOpen"
+  ],
+  "close": [
+   "ResourceConversionClose"
+  ],
+  "close_calls": [],
+  "open_calls": [
+   "0x1403ac530"
+  ],
+  "lua_close": [
+   "Event_CancelConverting"
+  ],
+  "lua_close_sends": true
+ },
+ {
+  "type": 41,
+  "nf_name": "ConvertRep",
+  "open": [
+   "ResourceConversionOpen"
+  ],
+  "close": [
+   "ResourceConversionClose"
+  ],
+  "close_calls": [],
+  "open_calls": [
+   "0x1403ac530"
+  ]
+ },
+ {
+  "type": 42,
+  "nf_name": "Trainer",
+  "open": [
+   "ToggleAbilitiesWindow"
+  ],
+  "close": [
+   "AbilitiesWindowClose"
+  ],
+  "close_calls": [],
+  "open_calls": [],
+  "lua_close": [
+   "Event_CancelTraining"
+  ],
+  "lua_close_sends": true
+ },
+ {
+  "type": 43,
+  "nf_name": "TradeskillTrainer",
+  "open": [
+   "InvokeTradeskillTrainerWindow"
+  ],
+  "close": [
+   "CloseTradeskillTrainerWindow"
+  ],
+  "close_calls": [
+   "0x140426b60"
+  ],
+  "open_calls": [],
+  "lua_close": [
+   "Event_CloseTradeskillTrainerWindow",
+   "Event_CancelTradeskillTraining"
+  ],
+  "lua_close_sends": true
+ },
+ {
+  "type": 44,
+  "nf_name": "CraftingStation",
+  "open": [],
+  "close": [
+   "CraftingStationClose"
+  ],
+  "close_calls": [],
+  "open_calls": [],
+  "lua_close": [
+   "Event_CancelCrafting"
+  ],
+  "lua_close_sends": true
+ },
+ {
+  "type": 45,
+  "nf_name": "Shuttle",
+  "open": [
+   "InvokeShuttlePrompt"
+  ],
+  "close": [
+   "ShuttlePromptClose"
+  ],
+  "close_calls": [],
+  "open_calls": []
+ },
+ {
+  "type": 46,
+  "nf_name": "FlightPathSettler",
+  "open": [],
+  "close": [
+   "TaxiWindowClose"
+  ],
+  "close_calls": [],
+  "open_calls": []
+ },
+ {
+  "type": 47,
+  "nf_name": "FlightPathNew",
+  "open": [
+   "InvokeTaxiWindow"
+  ],
+  "close": [
+   "TaxiWindowClose"
+  ],
+  "close_calls": [],
+  "open_calls": []
+ },
+ {
+  "type": 48,
+  "nf_name": "FlightPath",
+  "open": [
+   "InvokeTaxiWindow"
+  ],
+  "close": [
+   "TaxiWindowClose"
+  ],
+  "close_calls": [],
+  "open_calls": [],
+  "lua_close": [
+   "Event_CancelTaxiVendor"
+  ],
+  "lua_close_sends": true
+ },
+ {
+  "type": 49,
+  "nf_name": "Vendor",
+  "open": [],
+  "close": [
+   "CloseVendorWindow"
+  ],
+  "close_calls": [
+   "0x140426ac0"
+  ],
+  "open_calls": [],
+  "lua_close": [
+   "Event_CloseVendorWindow",
+   "Event_CancelVending"
+  ],
+  "lua_close_sends": true
+ },
+ {
+  "type": 50,
+  "nf_name": "Spell",
+  "open": [],
+  "close": [],
+  "close_calls": [
+   "0x1403f4900"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 51,
+  "nf_name": "QuestGiving",
+  "open": [],
+  "close": [
+   "Dialog_Close"
+  ],
+  "close_calls": [
+   "0x140554ea0"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 52,
+  "nf_name": "QuestGivingRepeatable",
+  "open": [],
+  "close": [],
+  "close_calls": [
+   "0x1403f4900"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 53,
+  "nf_name": "QuestGivingDaily",
+  "open": [],
+  "close": [],
+  "close_calls": [
+   "0x1403f4900"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 54,
+  "nf_name": "QuestGivingWeekly",
+  "open": [],
+  "close": [],
+  "close_calls": [
+   "0x1403f4900"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 55,
+  "nf_name": "QuestGivingMonthly",
+  "open": [],
+  "close": [],
+  "close_calls": [
+   "0x1403f4900"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 56,
+  "nf_name": "QuestGivingYearly",
+  "open": [],
+  "close": [],
+  "close_calls": [
+   "0x1403f4900"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 57,
+  "nf_name": "QuestGivingEpisode",
+  "open": [],
+  "close": [],
+  "close_calls": [
+   "0x1403f4900"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 58,
+  "nf_name": "QuestGivingZoneEpisode",
+  "open": [],
+  "close": [],
+  "close_calls": [
+   "0x1403f4900"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 59,
+  "nf_name": "QuestGivingWorldEpisode",
+  "open": [],
+  "close": [],
+  "close_calls": [
+   "0x1403f4900"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 60,
+  "nf_name": "QuestGivingPVP",
+  "open": [],
+  "close": [],
+  "close_calls": [
+   "0x1403f4900"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 61,
+  "nf_name": "QuestReceiving",
+  "open": [],
+  "close": [
+   "Dialog_Close"
+  ],
+  "close_calls": [
+   "0x140554ea0"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 62,
+  "nf_name": "QuestGivingTradeskill",
+  "open": [],
+  "close": [
+   "Dialog_Close"
+  ],
+  "close_calls": [
+   "0x140554ea0"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 63,
+  "nf_name": "QuestReceivingTradeskill",
+  "open": [],
+  "close": [
+   "Dialog_Close"
+  ],
+  "close_calls": [
+   "0x140554ea0"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 64,
+  "nf_name": "Loot",
+  "open": [],
+  "close": [],
+  "close_calls": [
+   "0x1403f4900"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 65,
+  "nf_name": "Mannequin",
+  "open": [
+   "MannequinWindowOpen"
+  ],
+  "close": [
+   "MannequinWindowClose"
+  ],
+  "close_calls": [],
+  "open_calls": []
+ },
+ {
+  "type": 66,
+  "nf_name": "Bank",
+  "open": [
+   "ShowBank"
+  ],
+  "close": [
+   "HideBank"
+  ],
+  "close_calls": [
+   "0x140426890"
+  ],
+  "open_calls": [],
+  "lua_close": [
+   "Event_CloseBankWindow",
+   "Event_CancelBanking"
+  ],
+  "lua_close_sends": true
+ },
+ {
+  "type": 67,
+  "nf_name": "SharedRealmBank",
+  "open": [
+   "ShowRealmBank"
+  ],
+  "close": [
+   "HideRealmBank"
+  ],
+  "close_calls": [
+   "0x1404268d0"
+  ],
+  "open_calls": [],
+  "lua_close": [
+   "Event_CloseRealmBankWindow",
+   "Event_CancelRealmBanking"
+  ],
+  "lua_close_sends": true
+ },
+ {
+  "type": 68,
+  "nf_name": "Mail",
+  "open": [
+   "MailBoxActivate"
+  ],
+  "close": [
+   "MailBoxDeactivate"
+  ],
+  "close_calls": [],
+  "open_calls": [],
+  "lua_close": [
+   "Event_CancelMail"
+  ],
+  "lua_close_sends": true
+ },
+ {
+  "type": 69,
+  "nf_name": "Dye",
+  "open": [
+   "ShowDye"
+  ],
+  "close": [
+   "HideDye"
+  ],
+  "close_calls": [],
+  "open_calls": [],
+  "lua_close": [
+   "Event_CancelDyeWindow"
+  ],
+  "lua_close_sends": true
+ },
+ {
+  "type": 70,
+  "nf_name": "GuildRegistrar",
+  "open": [
+   "GuildRegistrarOpen"
+  ],
+  "close": [
+   "GuildRegistrarClose"
+  ],
+  "close_calls": [],
+  "open_calls": [],
+  "lua_close": [
+   "Event_CancelGuildRegistration"
+  ],
+  "lua_close_sends": true
+ },
+ {
+  "type": 71,
+  "nf_name": "WarPartyRegistrar",
+  "open": [
+   "WarPartyRegistrarOpen"
+  ],
+  "close": [
+   "WarPartyRegistrarClose"
+  ],
+  "close_calls": [],
+  "open_calls": []
+ },
+ {
+  "type": 72,
+  "nf_name": "GuildBank",
+  "open": [
+   "GuildBankerOpen"
+  ],
+  "close": [
+   "GuildBankerClose"
+  ],
+  "close_calls": [],
+  "open_calls": [],
+  "lua_close": [
+   "Event_CancelGuildBank"
+  ],
+  "lua_close_sends": true
+ },
+ {
+  "type": 73,
+  "nf_name": "WarPartyBank",
+  "open": [
+   "WarPartyBankerOpen"
+  ],
+  "close": [
+   "WarPartyBankerClose"
+  ],
+  "close_calls": [],
+  "open_calls": [],
+  "lua_close": [
+   "Event_CancelWarpartyBank"
+  ],
+  "lua_close_sends": true
+ },
+ {
+  "type": 74,
+  "nf_name": "SettlerMinfrastructure",
+  "open": [],
+  "close": [],
+  "close_calls": [
+   "0x1403f4900"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 75,
+  "nf_name": "CommodityMarketplace",
+  "open": [
+   "ToggleMarketplaceWindow"
+  ],
+  "close": [
+   "MarketplaceWindowClose"
+  ],
+  "close_calls": [],
+  "open_calls": [],
+  "lua_close": [
+   "Event_CancelCommodities"
+  ],
+  "lua_close_sends": true
+ },
+ {
+  "type": 76,
+  "nf_name": "ItemAuctionhouse",
+  "open": [
+   "ToggleAuctionWindow"
+  ],
+  "close": [
+   "AuctionWindowClose"
+  ],
+  "close_calls": [],
+  "open_calls": [],
+  "lua_close": [
+   "Event_CancelAuctionhouse"
+  ],
+  "lua_close_sends": true
+ },
+ {
+  "type": 77,
+  "nf_name": "Resurrect",
+  "open": [],
+  "close": [],
+  "close_calls": [
+   "0x1403f4900"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 78,
+  "nf_name": "Chair",
+  "open": [],
+  "close": [],
+  "close_calls": [
+   "0x1403f4900"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 79,
+  "nf_name": "EngravingStation",
+  "open": [
+   "TradeskillEngravingStationOpen"
+  ],
+  "close": [
+   "TradeskillEngravingStationClose"
+  ],
+  "close_calls": [],
+  "open_calls": [],
+  "lua_close": [
+   "Event_CancelEngravingStation"
+  ],
+  "lua_close_sends": true
+ },
+ {
+  "type": 80,
+  "nf_name": "HousingMannequin",
+  "open": [
+   "HousingMannequinOpen"
+  ],
+  "close": [
+   "HousingMannequinClose"
+  ],
+  "close_calls": [],
+  "open_calls": [],
+  "lua_close": [
+   "Event_CancelHousingMannequin"
+  ],
+  "lua_close_sends": true
+ },
+ {
+  "type": 81,
+  "nf_name": "CityDirections",
+  "open": [],
+  "close": [
+   "CityDirectionsClose"
+  ],
+  "close_calls": [],
+  "open_calls": [
+   "0x1403a9da0",
+   "0x14042f470"
+  ],
+  "lua_close": [
+   "Event_CancelCityDirections"
+  ],
+  "lua_close_sends": true
+ },
+ {
+  "type": 82,
+  "nf_name": "CREDDExchange",
+  "open": [
+   "ToggleCREDDExchangeWindow"
+  ],
+  "close": [
+   "CREDDExchangeWindowClose"
+  ],
+  "close_calls": [],
+  "open_calls": [],
+  "lua_close": [
+   "Event_CancelCREDDExchange"
+  ],
+  "lua_close_sends": true
+ },
+ {
+  "type": 83,
+  "nf_name": "TradeskillNode",
+  "open": [],
+  "close": [],
+  "close_calls": [
+   "0x1403f4900"
+  ],
+  "open_calls": []
+ },
+ {
+  "type": 84,
+  "nf_name": "CommunityRegistrar",
+  "open": [
+   "CommunityRegistrarOpen"
+  ],
+  "close": [
+   "CommunityRegistrarClose"
+  ],
+  "close_calls": [],
+  "open_calls": [],
+  "lua_close": [
+   "Event_CancelCommunityRegistration"
+  ],
+  "lua_close_sends": true
+ },
+ {
+  "type": 85,
+  "nf_name": "ContractBoard",
+  "open": [
+   "ContractBoardOpen"
+  ],
+  "close": [
+   "ContractBoardClose"
+  ],
+  "close_calls": [],
+  "open_calls": [
+   "0x140437a10"
+  ],
+  "lua_close": [
+   "Event_CancelContractBoard"
+  ],
+  "lua_close_sends": true
+ },
+ {
+  "type": 86,
+  "nf_name": "Barber",
+  "open": [
+   "BarberOpen"
+  ],
+  "close": [
+   "BarberClose"
+  ],
+  "close_calls": [],
+  "open_calls": [],
+  "lua_close": [
+   "Event_CancelBarber"
+  ],
+  "lua_close_sends": true
+ },
+ {
+  "type": 87,
+  "nf_name": "MasterCraftsman",
+  "open": [
+   "MasterCraftsmanOpen"
+  ],
+  "close": [
+   "MasterCraftsmanClose"
+  ],
+  "close_calls": [
+   "0x1403f4900"
+  ],
+  "open_calls": [],
+  "lua_close": [
+   "Event_CancelMasterCraftsman"
+  ],
+  "lua_close_sends": true
+ },
+ {
+  "type": 88,
+  "nf_name": "Fortune",
+  "open": [],
+  "close": [],
+  "open_calls": [
+   "0x1403fa280"
+  ]
+ }
+]

@@ -1,0 +1,653 @@
+{
+  "addons": {
+    "MatchMaker": {
+      "purpose": "Three scripts in one addon. MatchMaker.lua is the Content Finder (group finder) window: queue selection, the queue-status window, the 'match found' popup, in-match options and the vote-kick/surrender popups. ConfirmRole.lua is the role-check popup and Duel.lua handles the duel request, countdown and out-of-area warning.",
+      "server_state": [
+        "Queue state queried through MatchMakingLib.IsQueuedForMatching, MatchMakingLib.GetQueuedEntries([eMatchType]), entry:IsQueued/IsQueuedAsGroup/GetTimeInQueue/GetAverageWaitTime/GetMatchHash",
+        "Pending-match state: MatchingGameLib.IsPendingGame and MatchingGameLib.GetPendingInfo (eMatchType, nAcceptedAllies, nTotalAllies, nAcceptedEnemies, nTotalEnemies)",
+        "Current matching game: MatchingGameLib.GetQueueEntry, IsFinished, IsInGameInstance, IsInPvpGame, CanVoteSurrender, CanLookForReplacements, IsLookingForReplacements, entry:GetRotationRewards().bRewardsLocked",
+        "Queue penalties: MatchMakingLib.GetPenalizedPartyMembers(eMatchType) returns fPenaltyDuration in seconds, arPenalized names and bSelfPenalized",
+        "Role eligibility (MatchMakingLib.GetEligibleRoles), PvP season (GetPvpSeason), ratings (GetPvpRatingByType), and arena/warparty guilds (GuildLib.GetGuilds: GetPvpRatings, GetRanks()[GetMyRank()].bCanQueueTheWarparty)",
+        "Reward rotations: GameLib.GetRewardRotations / GetRewardRotation, filled by GameLib.RequestRewardUpdate",
+        "Duel events: DuelStateChanged, DuelAccepted, DuelLeftArea, DuelCancelWarning"
+      ],
+      "notable_logic": [
+        "OnDocumentReady calls GameLib.RequestRewardUpdate once for every GameLib.CodeEnumRewardRotationContentType (traced: ClientRewardRotationsRequestUpdate). Opening the Featured tab requests again, then reads GameLib.GetRewardRotations straight away and registers no update event. The rotations must therefore already be cached from the load-time requests, or the tab comes up empty.",
+        "On load, if IsQueuedForMatching() or IsPendingGame() is true, it rebuilds the queue window (OnJoinQueue). This lets the queue state survive a UI reload, provided the client still holds it.",
+        "The match list is built client-side from MatchMakingLib.GetMatchMakingEntries(eMatchType, bVeteran, true) and filtered by nMinLevel/nMaxLevel. Arenas and warplots are keyed by nTeamSize. The Lua makes no server request for the list.",
+        "Client-side queue validation: a role is required unless every selected match is solo-only (nTeamSize 1 and not random) or the type is Arena. Rated arena needs an arena-team guild. Warplot needs a warparty whose rank has bCanQueueTheWarparty, unless queuing as mercenary. Each match must also return MatchQueueResult.Success from match:CanQueue / CanQueueAsGroup.",
+        "Both queue buttons are disabled while in an unfinished matching game (GetQueueEntry and not IsFinished). Solo queue is disabled while queued as a group. The group 'leave all' button is enabled only for the leader. Leaving a single group queue needs MatchMakingLib.CanLeaveQueueAsGroup(eMatchType).",
+        "The queue-status window ticks once a second from client-held values (GetTimeInQueue, GetAverageWaitTime). PrimeLevelDungeon and PrimeLevelExpedition show 'Reserving instance' instead of a wait time.",
+        "The match-found popup (JoinGame) uses action-confirm buttons with GameLib.CodeEnumConfirmButtonType.MatchingGameRespondToPending true/false. OnGameReady ignores repeats while the popup is open. The allies/enemies waiting window is shown only after the popup is closed, and it reads GetPendingInfo without a nil check.",
+        "MatchEntered and MatchExited destroy every MatchMaker window (CleanUpAll). ChangeWorld closes the main window. ConfirmRole saves the selected roles at character level, and Duel.lua posts the countdown to ChatChannel_ZonePvP from a local 1-second timer."
+      ]
+    },
+    "MatchTracker": {
+      "purpose": "HUD tracker for PvP matches. It shows the match timer, the Walatiki (CTF) mask state, Hold the Line round and progress, the deathmatch lives pool, and the victory/defeat blocker with a Leave button.",
+      "server_state": [
+        "MatchingGameLib.GetPvpMatchState(): eState (MatchingGameLib.PVPGameState Preparation/InProgress/Finished), fTimeRemaining, eMyTeam, eRules (MatchingGameLib.Rules Default/DeathmatchPool/WaveRespawn), tLivesRemaining[MatchingGameLib.Team.Team1/Team2]",
+        "Active PvP public event (PublicEvent.GetActiveEvents) with objectives: GetObjectives, GetObjective(id), GetCount, GetRequiredCount, GetTeam, GetOwningTeam, GetJoinedTeam; plus a PublicEventType_SubEvent for HTL rounds",
+        "Events: MatchEntered, MatchExited, PVPMatchStateUpdated, PVPMatchFinished(eWinner, eReason), PVPDeathmatchPoolUpdated, MatchingPvpInactivityAlert(nRemainingTimeMs), PublicEventEnd, PvP_CTF_* and PvP_HTL_* script events, PVP_BG_HALLS_ROUND_WINNER"
+      ],
+      "notable_logic": [
+        "The 1-second OneSecMatchTimer starts on MatchEntered only if MatchingGameLib.IsInPvpGame() is true. PVPMatchStateUpdated and PVPDeathmatchPoolUpdated force an immediate redraw.",
+        "Nothing is drawn while GetPvpMatchState() returns nil. The server must have sent the PvP match state, which is traced as ServerMatchingMatchPvpStateInitial/Updated -> PVPMatchStateUpdated.",
+        "It assumes one PvP public event at a time. The first non-SubEvent active event becomes peMatch.",
+        "Hold the Line uses hardcoded objective IDs: progress 5170 (red) and 5171 (blue), rounds 5173, 5174 and 5203. Owning-team value 6 means red and 7 means blue.",
+        "eMyTeam is compared against a local enum (Red=0, Blue=1) to colour the team alerts.",
+        "PVPMatchFinished picks the message from MatchingGameLib.MatchEndReason.Forfeit, MatchingGameLib.Winner.Draw and eMyTeam versus eWinner, then shows a blocker whose Leave button calls MatchingGameLib.LeaveGame (only if IsInGameInstance).",
+        "On PublicEventEnd with CompleteSuccess/CompleteFailure for PvP event types it keeps the stats. The 'view stats' button fires GenericEvent_OpenEventStats with peEvent:GetLiveStats().",
+        "MatchingPvpInactivityAlert posts the remaining AFK time (ms / 1000) to the system chat channel."
+      ]
+    },
+    "PvPKillBoard": {
+      "purpose": "Kill feed shown during PvP matches (also opened with /killboard).",
+      "server_state": [
+        "PvpKillNotification(strVictimName, eReason, strKillerName, eKillerClass, eVictimTeam)",
+        "MatchEntered / MatchExited, MatchingGameLib.IsInPvpGame, MatchingGameLib.GetPvpMatchState"
+      ],
+      "notable_logic": [
+        "The window is created on MatchEntered only if IsInPvpGame(). On reload it checks GetPvpMatchState() ~= nil.",
+        "eReason uses MatchingGameLib.PvpDeathReason (KilledByPlayer, KilledByCreature, Falling, Drowning).",
+        "Colours come from eVictimTeam == MatchingGameLib.Team.Team1.",
+        "PvpKillNotification is driven by 0x5e7 ServerMatchingPvpKillNotification (traced)."
+      ]
+    },
+    "Warplots": {
+      "purpose": "HUD for Warplot matches: team energy bars, nanopack currency, generator health and control-point ownership.",
+      "server_state": [
+        "An active PublicEvent of type PublicEventType_PVP_Warplot and a non-nil MatchingGameLib.GetPvpMatchState()",
+        "Public event objectives by hardcoded ID: energy 1495 (blue) / 1494 (red); nanopacks 2463 (blue) / 2441 (red); generators 1387/1388 (blue N/S) and 1389/1390 (red N/S); control points 1605-1609"
+      ],
+      "notable_logic": [
+        "CheckForWarplot runs on PublicEventStart, MatchEntered and load. It caches the objective objects and starts a 1-second redraw timer.",
+        "Energy and generators use objective GetCount / GetRequiredCount. A generator with count 0 is drawn as inactive.",
+        "Control points use GetOwningTeam(): 0 means neutral, 6 means red, anything else means blue.",
+        "Every listed objective ID must exist in the warplot public event. The draw code calls methods on GetObjective() results without nil checks.",
+        "ChangeWorld tears the window down."
+      ]
+    },
+    "InstanceSettings": {
+      "purpose": "Instance difficulty and entry dialog shown at dungeon or adventure portals (normal, veteran or prime level, rally/scaling, reset), plus the pending-removal countdown when a player no longer belongs in an instance.",
+      "server_state": [
+        "ShowInstanceGameModeDialog(tData): bDifficultyNormal, bDifficultyVeteran, bPrimeAllowed, bFlagsScaling, bHasPrimeLevels, nMaxPrimeLevelWorld, nMaxPrimeLevelGroup, bIsRaid, nExistingDifficulty (GroupLib.Difficulty.Count means no existing instance), bExistingScaling, nExistingPrimeLevel",
+        "ShowInstanceRestrictedDialog, HideInstanceGameModeDialog(bNeedToNotifyServer), OnInstanceResetResult(bSuccess)",
+        "PendingWorldRemovalWarning(eRemovalReason as GameLib.WorldRemovalReason), PendingWorldRemovalCancel, GameLib.GetPendingRemovalWarningRemaining"
+      ],
+      "notable_logic": [
+        "Trace: 0x164 ServerShowInstanceGameModeDialog -> ShowInstanceGameModeDialog and also closes the current NPC interaction window. NPC interaction type 0x24 InstancePortal is opened by the server reply and closed by HideInstanceGameModeDialog.",
+        "If an instance already exists, the options are locked to its settings and only Enter/Reset are offered.",
+        "Enter calls GameLib.SetInstanceSettings(eDifficulty, nRally, nPrimeLevel). Prime is sent as GroupLib.Difficulty.Veteran with a prime level and rally 0. Veteran sends rally 0 and prime 0. (Traced: ClientSetInstanceSettings.)",
+        "Reset disables both buttons and calls GameLib.ResetSingleInstance (traced: ClientResetSingleInstance). The buttons come back only through OnInstanceResetResult, or through the 4-second error timer after a failed reset, so the server must answer.",
+        "Closing the window calls GameLib.OnClosedInstanceSettings(true) (traced: ClientClosedInstanceSettings). A server-driven hide passes the server's bNeedToNotifyServer through.",
+        "The pending-removal countdown runs locally from GetPendingRemovalWarningRemaining. The Leave button calls GameLib.LeavePendingRemovalInstance (traced: ClientLeavePendingRemovalInstance). The countdown is re-checked on ChangeWorld."
+      ]
+    },
+    "Leaderboards": {
+      "purpose": "Leaderboard window for PvP (rated 3v3 arena, per-class battleground) and PvE (prime dungeon and expedition times and medals).",
+      "server_state": [
+        "LeaderboardLib.GetLeaderboard(eType[, eMatchingMap, nPrimeLevel, eMedal]) returns bReady, tEntries and tOwnEntry. Entries carry strName, nRating, nRank, nLastRank and tTeamMembers (strName, eClass); PvE entries add nPrimeLevel, nCompletionTimeMS and nRewardedTier.",
+        "LeaderboardLib.GetNextUpdate(...) text, and the LeaderboardUpdate(eLeaderboardType) event",
+        "LeaderboardLib.CodeEnumLeaderboardType: Arena3v3, Battleground<Class>, PveDungeon, PveExpeditionGroup, PveExpeditionSolo"
+      ],
+      "notable_logic": [
+        "A loading blocker stays up while tLeaderboard.bReady is false. The list redraws only when LeaderboardUpdate fires for that type.",
+        "Trace: 0x579 ServerLeaderboardPve and 0x57a ServerLeaderboardPvp -> LeaderboardUpdate. GetLeaderboard sends the request (traced: ClientLeaderboardPvpRequest; NexusForever's ClientLeaderboardPveRequest is not traced).",
+        "The window opens on the PvP Arena3v3 board by default.",
+        "The PvE instance lists come from MatchMakingLib.GetMatchMakingEntries(PrimeLevelDungeon/PrimeLevelExpedition, true, true).",
+        "A tOwnEntry.nRank of 0 or less is shown as unranked. The player's own row is matched to a list entry by strName."
+      ]
+    },
+    "DungeonMedals": {
+      "purpose": "HUD showing elapsed time and medal points against bronze, silver and gold thresholds in dungeons.",
+      "server_state": [
+        "A public event where peEvent:ShouldShowMedalsUI() is true, with GetRewardThreshold(PublicEventRewardTier_None/Bronze/Silver/Gold), GetElapsedTime (ms) and GetStat(PublicEvent.PublicEventStatType.MedalPoints)",
+        "PublicEventStatsUpdate(peUpdated), PublicEventStart, MatchEntered"
+      ],
+      "notable_logic": [
+        "The HUD stays hidden until peMatch:GetElapsedTime() > 0, so the event time must be sent.",
+        "The point delta '+N' floater appears only for PublicEventType_Dungeon stat updates.",
+        "Tier progress bars are computed client-side from the three thresholds."
+      ]
+    },
+    "PublicEventStats": {
+      "purpose": "Scoreboard and summary windows: live and final PvP or non-combat event scoreboards, the adventure/dungeon end summary, the dungeon medal breakdown, and warplot result headers.",
+      "server_state": [
+        "peEvent:HasLiveStats / GetLiveStats() returns arTeamStats (strTeamName and totals) and arParticipantStats (strName, strTeamName, nKills, nDeaths, nAssists, nDamage, nHealed, nDamageReceived, nHealingReceived, nSaves, nKillStreak, nMedalPoints, and so on), plus eRewardTier and eRewardType",
+        "peEvent:GetMyStats (including arCustomStats), GetStatsToDisplay, GetElapsedTime, IsActive, GetName",
+        "PublicEventEnd(peEvent, eReason, tStats), PublicEventLeave, PublicEventLiveStatsUpdate, PVPMatchFinished(eWinner, eReason, nDeltaTeam1, nDeltaTeam2), WarPartyMatchResults(arResults: nRating, nDestroyedPlugs, nRepairCost, nWarCoinsEarned), GuildWarCoinsChanged",
+        "MatchingGameLib.GetPvpMatchState().arTeams (strName, nTeam, nRating, nDelta) for arena team headers"
+      ],
+      "notable_logic": [
+        "On PublicEventStart, any event with HasLiveStats calls peEvent:RequestScoreboard(true), which subscribes to PublicEventLiveStatsUpdate (traced: ClientPublicEventRequestScoreboard), and pre-builds a hidden scoreboard.",
+        "No scoreboard is built when arParticipantStats is empty.",
+        "PublicEventEnd shows the scoreboard for PvP and NonCombat events using the tStats from the event. PvE instanced events (adventures, dungeons, shiphands) get the adventure summary instead, built from GetMyStats.",
+        "PVPMatchFinished is handled only while the scoreboard is visible and never for warplots. Warplots use WarPartyMatchResults, and the surrender button is hidden for them.",
+        "The Leave button (MatchingGameLib.LeaveGame) appears when final stats exist or the PvP state is Finished. Surrender calls InitiateVoteToSurrender only when IsVoteSurrenderActive() is false.",
+        "OnClose tries RequestScoreboard(false) through the window's data, but this addon never calls SetData on the scoreboard window, so the unsubscribe may never be sent.",
+        "Right-clicking a participant offers Add Rival (FriendshipLib.AddByName) and an infraction report built with peEvent:PrepareInfractionReport.",
+        "GuildWarCoinsChanged with a positive amount posts to the loot channel."
+      ]
+    },
+    "PubliceventTracker": {
+      "purpose": "Objective-tracker section that lists active public events (except LiveEvent) with timers and objective progress. Completed events stay listed with a stats callback button.",
+      "server_state": [
+        "PublicEvent.GetActiveEvents with GetName, GetTotalTime, GetElapsedTime, IsActive, HasLiveStats, ShouldUseCustomTracker and GetObjectives",
+        "Objectives: GetStatus (PublicEventObjective.PublicEventStatus_Active), IsHidden, GetObjectiveType (ContestedArea, TimedWin, HardMode, DefendObjectiveUnits), GetCategory (PlayerPath, Optional, Challenge), GetCount/GetRequiredCount, GetContestedAreaRatio/GetContestedAreaOwningTeam, GetTotalTime/GetElapsedTime, IsBusy, GetSpell, ShowPercent, ShowHealthBar",
+        "Events: PublicEventStart, PublicEventEnd(peEvent, eReason, tStats), PublicEventLeave, PublicEventUpdate, PublicEventObjectiveUpdate(peo), PublicEventLiveStatsUpdate, AddSpellShortcut"
+      ],
+      "notable_logic": [
+        "Windows are cached by event name, so two active events with the same name would collide.",
+        "An objective is drawn only while its status is Active and it is not hidden. Every PublicEventObjectiveUpdate re-evaluates this.",
+        "Timers are computed client-side every second as (GetTotalTime - GetElapsedTime) / 1000.",
+        "Ending with CompleteSuccess/CompleteFailure (not SubEvent) leaves a completed entry. For PublicEventType_WorldEvent its button opens the stats summary (GenericEvent_OpenEventStatsZombie). LeftArea and Logout remove the entry.",
+        "Objectives with a spell get a spell button through SetContentId(peoObjective).",
+        "The tracker registers its events only after ObjectiveTrackerLoaded."
+      ]
+    },
+    "PublicEventVote": {
+      "purpose": "Popup for group votes during public events, with a countdown, the options, the tally and the winning choice.",
+      "server_state": [
+        "PublicEvent.GetActiveVote() returns strTitle, strDescription, fTimeRemaining and arOptions (nChoice, nTally, strLabel, strChoiceDescription)",
+        "PublicEvent.CanVote()",
+        "Events: PublicEventInitiateVote, PublicEventVoteTallied(nChoice), PublicEventVoteEnded(nWinner)"
+      ],
+      "notable_logic": [
+        "PublicEventInitiateVote with GetActiveVote() == nil closes the window. The addon also re-checks this way 5 seconds after a vote ends.",
+        "Clicking an option calls PublicEvent.CastVote(nChoice) (traced: ClientPublicEventVote) and disables the other options locally.",
+        "Tallies are counted client-side: each PublicEventVoteTallied adds 1 to the matching option's count (traced: 0x6ff ServerPublicEventVoteTally).",
+        "PublicEventVoteEnded(nWinner) keeps only the winning option with its vote count. If nWinner matches no option it shows 'none picked'.",
+        "The countdown title is refreshed every second from fTimeRemaining."
+      ]
+    },
+    "NeedVsGreed": {
+      "purpose": "Need/Greed/Pass roll popup for group loot, plus loot-channel messages for roll results.",
+      "server_state": [
+        "GameLib.GetLootRolls() returns entries with nLootId, itemDrop, tModData, tSigilData and nTimeLeft (ms). GameLib.IsNeedRollAllowed(nLootId).",
+        "Events: LootRollUpdate, LootRollSelected, LootRollPassed, LootRoll, LootRollWon, LootRollAllPassed. All are handled as a single table (itemLoot, strPlayer, bNeed, nRoll), not the separate parameters data.xml lists."
+      ],
+      "notable_logic": [
+        "LootRollUpdate starts a 1-second polling timer that re-reads GetLootRolls and shows the entry with the lowest nTimeLeft.",
+        "The popup reappears on the next tick for any nLootId still returned by GetLootRolls. After a roll the entry must leave the client list (through the server roll/remove messages) or the window keeps reopening.",
+        "Need/Greed call GameLib.RollOnLoot(nLootId, bNeed). Pass calls GameLib.PassOnLoot(nLootId). Both are traced to ClientLootRollAction.",
+        "The Need button is enabled from IsNeedRollAllowed. A queue-count badge shows when more than one roll is pending.",
+        "Result events only produce chat text through GenericEvent_LootChannelMessage."
+      ]
+    },
+    "MasterLoot": {
+      "purpose": "Master-loot assignment window for the master looter, plus a read-only list for other looters showing the items awaiting assignment.",
+      "server_state": [
+        "GameLib.GetMasterLoot() returns entries with nLootId, itemDrop, bIsMaster, tLooters (units in range) and tLootersOutOfRange (names)",
+        "Events: MasterLootUpdate, LootAssigned(tLootInfo: itemLoot, strPlayer), Group_Left, GenericEvent_ToggleGroupBag"
+      ],
+      "notable_logic": [
+        "Entries with bIsMaster true go to the assigner window. The others go to the looter window. Each window auto-opens only when the item count grows.",
+        "Out-of-range looters are listed but disabled, so only units in tLooters can be chosen.",
+        "Assign calls GameLib.AssignMasterLoot(nLootId, unitLooter) (traced: ClientLootAssignMaster). The window updates only on the next MasterLootUpdate, so the server must send the updated list.",
+        "Windows hide when GetMasterLoot() comes back empty. Leaving the group closes the master window."
+      ]
+    },
+    "LootConfirm": {
+      "purpose": "Bind-on-pickup confirmation list shown while grouped. The player confirms each BoP item before looting it.",
+      "server_state": [
+        "LootBindcheck(tLootDetail: nLootId, itemDrop, unitLooter) and LootTakenBy(tLootDetail)",
+        "GameLib.CanVacuum()"
+      ],
+      "notable_logic": [
+        "Trace: 0x11c ServerLootBindOnPickup -> LootBindcheck (depth 2). 0x8a5 ServerLootGrant -> LootTakenBy and UnitDestroyed.",
+        "The Loot button is an action-confirm button, GameLib.CodeEnumConfirmButtonType.LootItem with the nLootId (inferred: ClientLootItem).",
+        "Items taken by another unit are shown greyed with that unit's name. Items the local player took disappear.",
+        "The window is shown only while GameLib.CanVacuum() is true and items remain. It redraws every second except while the mouse is over the button.",
+        "At most 5 rows are visible before scrolling."
+      ]
+    },
+    "LootNotificationWindow": {
+      "purpose": "Two HUD floaters. LootStack shows the player's own looted items and credits. LootNotifications shows items looted by other units.",
+      "server_state": [
+        "ChannelUpdate_Loot(eType as GameLib.ChannelUpdateLootType Item/Currency, tEventArgs: itemNew, nCount, monNew, unitLooter)"
+      ],
+      "notable_logic": [
+        "Trace: 0x111 ServerItemAdd -> ChannelUpdate_Loot (depth 3).",
+        "LootStack sums only Money.CodeEnumCurrencyType.Credits into the cash floater. Other currencies are ignored.",
+        "Item entries with nCount 0 are dropped. Items that pass CanTakeFromSupplySatchel fire LootStackItemSentToTradeskillBag.",
+        "LootNotifications ignores events without unitLooter."
+      ]
+    },
+    "RaidFrameMasterLoot": {
+      "purpose": "Raid loot-rules editor: normal and threshold distribution rules, quality threshold and harvest rule.",
+      "server_state": [
+        "GroupLib.GetLootRules() returns eNormalRule and eThresholdRule (GroupLib.LootRule Master/RoundRobin/FreeForAll/NeedBeforeGreed), eThresholdQuality (Item.CodeEnumItemQuality) and eHarvestRule (GroupLib.HarvestLootRule RoundRobin/FirstTagger)"
+      ],
+      "notable_logic": [
+        "Each change re-sends the full rule set with GroupLib.SetLootRules(eNormalRule, eThresholdRule, eThresholdQuality, eHarvestRule), copying the other fields from GetLootRules (traced: ClientGroupLootRulesChange).",
+        "Trace: 0x42f ServerGroupLootRulesChange -> Group_LootRulesChanged.",
+        "The window is opened by GenericEvent_Raid_ToggleMasterLoot from the raid frame."
+      ]
+    },
+    "RaidFrameReady": {
+      "purpose": "Ready-check popup ('Are you ready?') and the live results bar for groups and raids.",
+      "server_state": [
+        "Group_ReadyCheck(nMemberIdx, strMessage), Group_ReadyCheckCooldownExpired",
+        "GroupLib.GetGroupMember(i).bHasSetReady / bReady, GroupLib.GetMemberCount, GroupLib.IsReadyCheckOnCooldown"
+      ],
+      "notable_logic": [
+        "/readycheck calls GroupLib.ReadyCheck(message) (traced: ClientGroupSendReadyCheck). 0x44c ServerGroupSendReadyCheck -> Group_ReadyCheck.",
+        "The Yes/No buttons call GroupLib.SetReady(bool), which is traced to ClientGroupSetRole (depth 0). Ready state travels on the set-role message.",
+        "Fixed client timers: the popup auto-closes after 14 seconds and the results bar is force-closed after 16 seconds. Results are polled every 0.25 seconds from member bHasSetReady/bReady, so the server must update member flags.",
+        "When every member has bHasSetReady, the check ends early. The success or failure summary is posted to the party channel.",
+        "On CharacterCreated, if a check is on cooldown or someone else has set ready and the local player has not, it calls SetReady(false)."
+      ]
+    },
+    "GroupFrame": {
+      "purpose": "Party HUD (GroupDisplay.lua) and leader options menu (GroupDisplayOptions.lua). Covers invite and join-request dialogs, result toasts, member portraits, kick/promote/leave/disband, loot threshold, join/referral methods, mentoring and raid conversion.",
+      "server_state": [
+        "GroupLib.GetInvite() returns the invite roster (strCharacterName, nLevel, ePathType, eClassId, bIsLeader). Also GetGroupMember(i) flags (bCanKick, bCanInvite, bDisconnected, bMainTank, bMainAssist, bRaidAssistant, bIsMentoring, nMenteeIdx), GetLootRules, GetInstanceDifficulty, GetJoinRequestMethod, GetReferralMethod, InRaid, InInstance, AmILeader and CanGotoGroupInstance",
+        "Events: Group_Invited, Group_Invite_Result, Group_JoinRequest, Group_Referral, Group_Request_Result, Group_Join, Group_Add, Group_Remove, Group_Left, Group_MemberFlagsChanged, Group_MemberPromoted, Group_Operation_Result, Group_Updated, Group_FlagsChanged, Group_LootRulesChanged, Group_AcceptInvite, Group_DeclineInvite, Group_Mentor, Group_MentorLeftAOI, Group_ReadyCheck, RaidInfoResponse, MasterLootUpdate"
+      ],
+      "notable_logic": [
+        "The invite dialog shows a 30-second countdown that is purely cosmetic. The client never auto-declines. It closes when the server sends Group_Invite_Result with GroupLib.Result.ExpiredInvitee, or Group_AcceptInvite / Group_DeclineInvite.",
+        "Group size is hardcoded to 5 in the invite roster view (knGroupMax).",
+        "Result codes map to toasts: GroupLib.Result (Sent, NoPermissions, PlayerNotFound, Grouped, Full, RoleFull, Declined, Accepted, Busy, PvPFlagRestriction, and others), GroupLib.ActionResult for Group_Operation_Result, and GroupLib.RemoveReason (Kicked, VoteKicked, Left, and others) for Group_Remove and Group_Left.",
+        "Disband (GroupLib.DisbandGroup) is allowed only for the leader when not in an instance. Leader options are disabled for non-leaders and inside instances.",
+        "Loot threshold and distribution re-send the full set through GroupLib.SetLootRules. Join-request and referral methods use SetJoinRequestMethod / SetReferralMethod (traced: ClientGroupFlagsChanged).",
+        "'Reset instances' runs the /resetinstances chat command instead of a library call. 'Wrong instance' calls GroupLib.GotoGroupInstance.",
+        "The report-spam button deliberately does not decline the invite, so the invite stays valid for the report.",
+        "Portraits refresh on a 50 ms GroupUpdateTimer while grouped."
+      ]
+    },
+    "Death": {
+      "purpose": "Resurrection dialog with Wake Here (credits or service token), Holocrypt, Exit Instance, accept-caster-rez and auto-release countdown. It also accounts for PvP rule sets.",
+      "server_state": [
+        "GameLib.GetPlayerDeathState() returns bIsDead, fDeathPenalty, bWakeHere, fWakeHereCooldown, monRezCost, bWakeHereServiceToken, monRezServiceTokenCost, bHolocrypt, bExitInstance, bAcceptCasterRez, bHasCasterRezRequest and fForceRezTimer",
+        "Events: ShowResurrectDialog, UpdateResurrectDialog, CasterResurrectedPlayer(strCasterName), ForceResurrect, ScriptResurrect, MatchExited, PVPDeathmatchPoolUpdated",
+        "MatchingGameLib.GetPvpMatchState() (eRules, tLivesRemaining, eMyTeam)"
+      ],
+      "notable_logic": [
+        "Trace: 0x1b3 ServerResurrectionShow -> ShowResurrectDialog. 0x1ab ServerResurrectionUpdate -> UpdateResurrectDialog. 0x101 -> ForceResurrect. 0x160 -> ScriptResurrect. 0x15b ServerResurrectRequest -> CasterResurrectedPlayer.",
+        "A 0.12-second timer re-reads GetPlayerDeathState continuously. While fDeathPenalty > 0 no buttons are shown.",
+        "Under DeathmatchPool with 0 lives left for the player's team, all options are hidden ('no lives'). Under WaveRespawn the dialog is closed entirely and respawn is server-driven.",
+        "The buttons call unitPlayer:Resurrect(GameLib.RezType.WakeHere/Holocrypt/ExitInstance/SpellCasterLocation, 0) (traced: ClientResurrectAccept). The dialog closes immediately and optimistically. The service-token option is a CodeEnumConfirmButtonType.WakeHereService action button.",
+        "Wake Here is enabled only when the cooldown is 0 or less and the player can afford monRezCost. Exit Instance asks for confirmation first.",
+        "After a Holocrypt rez, a 'PvP flag reset' chat line is posted whenever GetPvpFlagInfo().nCooldown is non-nil. In Lua a value of 0 also counts as true."
+      ]
+    },
+    "Dialog": {
+      "purpose": "NPC conversation UI: an NPC speech bubble with quest text and rewards, and player response buttons (quest accept or complete with reward choice, more info, vendor, goodbye).",
+      "server_state": [
+        "Dialog_ShowState(eState, queCurrent) using the DialogSys.DialogState_* enum (Inactive, TopicChoice, QuestAccept, QuestComplete, QuestIncomplete, Vending, Training, TradeskillTraining, CraftingStation), and Dialog_Close",
+        "DialogSys.GetResponses(idQuest), GetNPC, GetNPCText, GetResponseText, GetViewableQuest, IsItemQuestGiver, GetCommCreatureId",
+        "Quest data: GetRewardData().arRewardChoices (idReward, eType Quest.Quest2RewardType_*), IsPvPQuest, GetConLevel"
+      ],
+      "notable_logic": [
+        "Dialog_ShowState with Vending, Training, TradeskillTraining, CraftingStation or Inactive closes the dialog because another window takes over. An empty response list also closes it.",
+        "Responses are DialogResponse objects (DialogResponse.DialogResponseType_*). Every click goes through drResponse:Select(), which data.xml describes as telling the client the player chose this response. The client then builds the server message (traced: ClientQuestAccept, depth 2; ClientQuestComplete inferred).",
+        "Reward choice: the first click on a QuestComplete response that has a non-zero GetRewardId() only marks it picked ('Take <item>'). A second click on the same response calls Select.",
+        "Accepting a PvP quest (IsPvPQuest) shows a PvP-flag warning confirmation first, unless the player turned the warning off.",
+        "Esc or window close calls DialogSys.End().",
+        "Trace: 0x357 ServerDialogStart -> Dialog_Close (depth 2). 0x358 ServerDialogEnd -> Dialog_Close and also closes the current NPC interaction window. 0x755 ServerUnitInUse -> Dialog_Close.",
+        "The NPC bubble follows the NPC's overhead anchor on a 50 ms timer. It is skipped for communicator dialogs (GetCommCreatureId non-nil)."
+      ]
+    },
+    "QuestLog": {
+      "purpose": "Quest log (codex). Server-facing parts: abandon, share and accept-share, hide/ignore, track, and quest state refreshes.",
+      "server_state": [
+        "QuestLib.GetMaxCount, GetCount, GetKnownCategories, GetAllEpisodes. Quest:GetState() using Quest.QuestState_* (Accepted, Achieved, Botched, Completed, Abandoned, Ignored, Mentioned, Unknown). Quest:CanAbandon and Quest:CanShare.",
+        "Events: QuestStateChanged, QuestObjectiveUpdated, QuestTrackedChanged, EpisodeStateChanged, Dialog_QuestShare(queToShare, unitTarget), Group_Join, Group_Left"
+      ],
+      "notable_logic": [
+        "Abandon calls quest:Abandon() (traced: ClientQuestAbandon). Hide/unhide calls quest:ToggleIgnored() (traced: ToggleIgnored -> ClientQuestSetIgnore). Track calls quest:SetTracked(bool) (traced: ClientQuestSetTracked).",
+        "Share calls quest:Share() (traced: ClientQuestShare). It is enabled from CanShare and re-checked on Group_Join and Group_Left.",
+        "Receiving a share: 0x363 ServerQuestShared -> Dialog_QuestShare. A notice appears with a Quest.kQuestShareAcceptTimeoutMs timer. Accept and Reject call quest:AcceptShare() / RejectShare() (traced: ClientQuestShareResult).",
+        "The active-quest counter turns colour near QuestLib.GetMaxCount() (within 10, then within 3).",
+        "The control buttons appear only for Accepted, Achieved and Botched states. Hide is offered for Abandoned and Mentioned."
+      ]
+    }
+  },
+  "features": {
+    "matchmaking": {
+      "title": "Matchmaking: queues, role check, ready/join, match lifecycle, vote kick/surrender, replacements",
+      "flow": [
+        "Player opens the Content Finder (ToggleGroupFinder). MatchMaker builds the match list client-side from MatchMakingLib.GetMatchMakingEntries and reads penalties, eligible roles and guild teams. It sends GameLib.RequestRewardUpdate per reward content type, traced to ClientRewardRotationsRequestUpdate.",
+        "Player selects matches and roles and clicks Solo Queue, which calls MatchMakingLib.Queue(arMatches, tOptions), or Join as Group, which calls MatchMakingLib.QueueAsGroup(arMatches, tOptions). tOptions is {bVeteran, bFindOthers, arRoles} for PvE and {bAsMercenary, arRoles} for PvP. Both are traced to ClientMatchingQueue / ClientMatchingQueueRandom; NexusForever's ClientMatchingQueueParty is not traced.",
+        "Group queue: the server starts a role check. Traced: 0x5f1 ServerMatchingRoleCheckStarted -> MatchingRoleCheckStarted(bRolesRequired). ConfirmRole.lua opens RoleConfirm, and MatchMaker shows a 'queue pending' blocker if grouped.",
+        "Each member answers with MatchingGameLib.ConfirmRole(tRoles) (traced: ClientMatchingRoleCheckResponse) or MatchingGameLib.DeclineRoleCheck() (traced: ClientMatchingRoleCheckResponse).",
+        "Role check aborted: traced 0x5e1 ServerMatchingQueueResultAnnounce -> MatchingRoleCheckCanceled (also MatchingCancelPendingGame and MatchLeft). The RoleConfirm popup and blocker close.",
+        "Queue joined: traced 0x5df ServerMatchingQueueJoin -> MatchingJoinQueue(eMatchType). MatchMaker.OnJoinQueue opens the queue-status window from MatchMakingLib.GetQueuedEntries and starts its 1-second timer.",
+        "While queued: traced 0x628 ServerMatchingAverageWaitTimeUpdate -> MatchingAverageWaitTimeUpdated, and 0x5d9 ServerMatchingPenaltyUpdated (also 0x436) -> MatchingPenaltyUpdated, which triggers CheckQueuePenalties. ServerMatchingEligibilityChanged is presumably behind MatchingEligibilityChanged (inferred), which triggers RecalculateContents.",
+        "Leaving the queue: the Leave All button calls MatchMakingLib.LeaveAllQueues() (traced: ClientMatchingQueueLeaveAll). The per-type button calls entry:LeaveQueue() (traced: ClientMatchingQueueLeave) or entry:LeaveQueueAsGroup() (traced: ClientMatchingQueueLeaveAsGroup). Then MatchingLeaveQueue(tQueuesLeft) fires, which removes those rows and destroys the window when nothing remains queued. It is traced (depth 3) from 0x5e1 ServerMatchingQueueResultAnnounce and 0x5e3 ServerMatchingQueueStatus.",
+        "Match found: traced 0x5ca ServerMatchingMatchReady -> MatchingGameReady(bInProgress). For a match already in progress: 0x5c4 ServerMatchingMatchInProgressReady -> MatchingGamePendingUpdate and MatchingGameReady. The JoinGame popup opens with a type-specific sound, a 'Found X' title and a rated warning for rated PvP types.",
+        "Player clicks Yes/No. These are action-confirm buttons with GameLib.CodeEnumConfirmButtonType.MatchingGameRespondToPending true/false (inferred: ClientMatchingMatchReadyResponse or ClientMatchingGameReadyResponse in NexusForever). The popup closes, and so does the Content Finder.",
+        "Waiting for others: traced 0x5cc ServerMatchingMatchParticipantCountUpdate -> MatchingGamePendingUpdate(bCompleted). MatchMaker reads MatchingGameLib.GetPendingInfo (nAcceptedAllies/nTotalAllies, nAcceptedEnemies/nTotalEnemies) and shows a WaitingOnAllies or WaitingOnAlliesAndEnemies window until bCompleted.",
+        "Someone declined or timed out: traced 0x5bc ServerMatchingMatchReadyCancel -> MatchingCancelPendingGame. Pending windows close, and if MatchMakingLib.IsQueuedForMatching() is still true the queue window re-opens.",
+        "Joined and entered: traced 0x5c6 ServerMatchingMatchJoined -> MatchJoined, and 0x5bf ServerMatchingMatchEntered -> MatchEntered. MatchMaker destroys all its windows. MatchTracker, PvPKillBoard and Warplots initialise for PvP games.",
+        "In the instance, the Content Finder shows InstanceOptions: Leave calls MatchingGameLib.LeaveGame() (traced: ClientMatchingMatchLeave). Teleport calls MatchingGameLib.TransferIntoMatch() (traced: ClientMatchingTransferIntoMatch), enabled only when not IsInGameInstance. Find Replacements calls MatchingGameLib.LookForReplacements() (traced: ClientMatchingMatchInitiateLookingForReplacements). Cancel calls MatchingGameLib.StopLookingForReplacements() (traced: ClientMatchingStopLookingForReplacements), leader only.",
+        "Replacement search state: traced 0x5f2 ServerMatchingGroupIsQueued -> MatchLookingForReplacements, and 0x604 ServerMatchingLeftQueue -> MatchStoppedLookingForReplacements. Both refresh the in-match controls and cancel any role-check popup.",
+        "Vote kick: the group-member context menu calls MatchingGameLib.InitiateVoteToKick(nGroupMemberId) (traced: ClientMatchingMatchInitiateVoteToKick). It is offered only while in an unfinished matching game and disabled while IsVoteKickActive().",
+        "Traced: 0x614 ServerMatchingMatchVoteKickBegin -> MatchVoteKickBegin(tPlayerInfo). The VoteKick popup shows tPlayerInfo.strCharacterName. Yes/No call MatchingGameLib.CastVoteKick(bool) (traced: ClientMatchingMatchCastVoteKick).",
+        "Vote kick ends: traced 0x61a ServerMatchingMatchVoteKickSucceeded, 0x612 ServerMatchingMatchVoteKickFailed and 0x60d ServerMatchingMatchVoteKickCancelled all lead to MatchVoteKickEnd, which closes the popup. A kicked member shows up in GroupFrame as Group_Remove with GroupLib.RemoveReason.VoteKicked.",
+        "Vote surrender (PvP) or disband (PvE): started from the Content Finder VoteDisband button (enabled by CanVoteSurrender), the PublicEventStats surrender button, or the context menu (hidden when eRules is DeathmatchPool). It calls MatchingGameLib.InitiateVoteToSurrender() (traced: ClientMatchingMatchInitiateVoteToSurrender).",
+        "Traced: 0x621 ServerMatchingMatchVoteSurrenderBegin -> MatchVoteSurrenderBegin. The popup is titled Surrender if IsInPvpGame and Disband otherwise. Yes/No call MatchingGameLib.CastVoteSurrender(bool) (traced: ClientMatchingMatchCastVoteSurrender).",
+        "Surrender ends: traced 0x61f ServerMatchingMatchVoteSurrenderFailed -> MatchVoteSurrenderEnd. No message is traced for a successful surrender. Presumably the match ends with PVPMatchFinished and MatchEndReason.Forfeit (inferred).",
+        "Match over and exit: traced 0x5be ServerMatchingMatchFinished -> MatchFinished, 0x5c0 ServerMatchingMatchExited -> MatchExited (MatchMaker.CleanUpAll, MatchTracker teardown, Death force-close), and 0x5dc ServerMatchingMatchLeft -> MatchLeft (MatchMaker.UpdateInMatchControls)."
+      ],
+      "events_waited_for": [
+        "MatchingJoinQueue(eMatchType): the only trigger that opens the queue-status window and starts the queue timer. Without it the player gets no queue feedback.",
+        "MatchingLeaveQueue(tQueuesLeft): removes queue rows. The window and timer go away only when IsQueuedForMatching() turns false.",
+        "MatchingRoleCheckStarted(bRolesRequired) / MatchingRoleCheckCanceled: open and close the role-confirm popup. bRolesRequired false turns it into a plain 'confirm queue' prompt with the role buttons hidden.",
+        "MatchingGameReady(bInProgress): opens the accept/decline popup. It is ignored while a popup is already open.",
+        "MatchingGamePendingUpdate(bCompleted): drives the allies/enemies accept counter. bCompleted true hides it.",
+        "MatchingCancelPendingGame: closes all pending windows and re-shows the queue window if still queued.",
+        "MatchEntered / MatchExited / MatchLeft / MatchJoined: match lifecycle. MatchEntered and MatchExited wipe the MatchMaker windows. MatchLeft refreshes the in-match buttons.",
+        "MatchLookingForReplacements / MatchStoppedLookingForReplacements: toggle between Find and Cancel replacements, and cancel role checks.",
+        "MatchVoteKickBegin(tPlayerInfo) / MatchVoteKickEnd and MatchVoteSurrenderBegin / MatchVoteSurrenderEnd: open and close the vote popups. Without the End events the popups stay open until the player answers.",
+        "MatchingPenaltyUpdated, MatchingEligibilityChanged and MatchingAverageWaitTimeUpdated: refresh penalties, eligibility and the wait estimate.",
+        "Group_Join / Group_Left / Group_Add / Group_Remove: re-validate the queue buttons, because queuing as a group depends on group state."
+      ],
+      "client_actions": [
+        "MatchMakingLib.Queue(arMatches, tOptions): solo queue (traced: ClientMatchingQueue / ClientMatchingQueueRandom).",
+        "MatchMakingLib.QueueAsGroup(arMatches, tOptions): group queue (traced: ClientMatchingQueue / ClientMatchingQueueRandom, the same messages as solo; NexusForever's ClientMatchingQueueParty is not traced). ClientMatchingQueueRandom is presumably used when a random entry is selected (inferred).",
+        "MatchMakingLib.LeaveAllQueues(): traced ClientMatchingQueueLeaveAll.",
+        "MatchMakingEntry:LeaveQueue() / LeaveQueueAsGroup(): traced ClientMatchingQueueLeave / ClientMatchingQueueLeaveAsGroup.",
+        "MatchingGameLib.ConfirmRole(tRoles): role-check accept. tRoles is keyed by MatchMakingLib.Roles (Tank, Healer, DPS). (traced: ClientMatchingRoleCheckResponse)",
+        "MatchingGameLib.DeclineRoleCheck(): traced ClientMatchingRoleCheckResponse.",
+        "Action button GameLib.CodeEnumConfirmButtonType.MatchingGameRespondToPending (true/false): accept or decline a found match (inferred: ClientMatchingMatchReadyResponse / ClientMatchingGameReadyResponse).",
+        "MatchingGameLib.TransferIntoMatch(): traced ClientMatchingTransferIntoMatch.",
+        "MatchingGameLib.LeaveGame(): traced ClientMatchingMatchLeave.",
+        "MatchingGameLib.LookForReplacements() / StopLookingForReplacements(): traced ClientMatchingMatchInitiateLookingForReplacements / ClientMatchingStopLookingForReplacements.",
+        "MatchingGameLib.InitiateVoteToKick(nMemberIdx) / CastVoteKick(bool): traced ClientMatchingMatchInitiateVoteToKick / ClientMatchingMatchCastVoteKick.",
+        "MatchingGameLib.InitiateVoteToSurrender() / CastVoteSurrender(bool): traced ClientMatchingMatchInitiateVoteToSurrender / ClientMatchingMatchCastVoteSurrender.",
+        "GameLib.RequestRewardUpdate(nContentType): traced ClientRewardRotationsRequestUpdate. Fires once per GameLib.CodeEnumRewardRotationContentType on load and when the Featured tab opens."
+      ],
+      "implementation_notes": [
+        "Most queue UI reads client-held state (GetQueuedEntries, IsQueuedForMatching, GetPendingInfo, GetPenalizedPartyMembers). Those caches must be kept current by server messages. The trace confirms only the event side for some of them (0x5b8 ServerMatchingEligibilityChanged has no traced event).",
+        "Client-side validation exists but is not authoritative: role selection, arena team membership, warparty rank permission bCanQueueTheWarparty, entry:CanQueue() / CanQueueAsGroup() returning MatchMakingLib.MatchQueueResult, no queuing inside an unfinished matching game, no solo queue while group-queued, group leave-all for the leader only, and CanLeaveQueueAsGroup per type. The server should repeat these checks.",
+        "PvP options carry bAsMercenary (true is a mercenary queue, false is a warparty queue). PvE options carry bFindOthers, which is forced off when a PrimeLevelExpedition non-random entry is selected, and bVeteran.",
+        "Penalties: fPenaltyDuration is in seconds. The UI shows minutes as fPenaltyDuration/60 + 0.5 and turns the queue title red while the penalty exceeds the time in queue.",
+        "The accept popup does not close itself on timeout. It closes when the player responds, on MatchingCancelPendingGame, on MatchingLeaveQueue (when no queues remain) or on MatchEntered. The server must send a cancel or result, or the popup hangs.",
+        "If MatchingGamePendingUpdate arrives with bCompleted false while GetPendingInfo() returns nil, DisplayPendingInfo raises a Lua error because it reads tPendingInfo fields without a nil check. Keep the pending info populated until completion.",
+        "Role-check semantics: bRolesRequired true means at least one role must be checked before Accept is enabled, limited to MatchMakingLib.GetEligibleRoles (class-based). ConfirmRole is still sent with the saved roles even when bRolesRequired is false.",
+        "Vote kick target: the Lua reads tPlayerInfo.strCharacterName from MatchVoteKickBegin. data.xml documents the parameter as unitMember. Follow the Lua.",
+        "Vote-to-disband is hidden for DeathmatchPool rules (arenas), so arenas offer no surrender from the context menu.",
+        "Enums used: MatchMakingLib.MatchType (Dungeon, Adventure, Shiphand, WorldStory, Battleground, RatedBattleground, Arena, OpenArena, Warplot, PrimeLevelDungeon/Expedition/Adventure, ScaledPrimeLevel*), MatchMakingLib.Roles, MatchMakingLib.MatchQueueResult, MatchMakingLib.RatingType, MatchingGameLib.Rules.",
+        "data.xml lists no parameters for several events whose Lua handlers do take arguments: MatchingGameReady(bInProgress) is documented, but MatchingRoleCheckStarted(bRolesRequired), MatchingGamePendingUpdate(bCompleted), MatchingJoinQueue(eMatchType) and MatchingLeaveQueue(tQueuesLeft) are not. The Lua argument lists are authoritative for what the UI expects.",
+        "The client keeps the queue windows across UI reloads only if IsQueuedForMatching() or IsPendingGame() is true at load."
+      ]
+    },
+    "duels": {
+      "title": "Duels",
+      "flow": [
+        "Player right-clicks a same-faction or grouped player. ContextMenuPlayer offers Duel unless GameLib.GetCurrentZonePvpRules() is GameLib.CodeEnumZonePvpRules.Sanctuary. It offers Forfeit Duel instead when GameLib.GetDuelOpponent(player) is that target and GameLib.GetDuelState() is CodeEnumDuelState.Dueling.",
+        "Duel calls GameLib.InitiateDuel(unitTarget) (traced: ClientDuelInitate).",
+        "The server notifies the target (0x896 ServerDuelChallenge -> DuelStateChanged, traced, depth 2). The target's client fires DuelStateChanged(eNewState, unitOpponent) with GameLib.CodeEnumDuelState.WaitingToAccept. Duel.lua opens DuelRequest with the opponent's name.",
+        "Target clicks Accept, which calls GameLib.AcceptDuel() (traced: ClientDuelAccept), or Decline, which calls GameLib.DeclineDuel() (traced: ClientDuelDecline). The popup is destroyed locally.",
+        "Countdown: traced 0x893 ServerDuelCountdown -> DuelStateChanged and DuelAccepted(fCountdownTime). Duel.lua posts a starting message to ChatChannel_ZonePvP and counts down once a second, ending with a 'begin' line.",
+        "Start: traced 0x895 ServerDuelStart -> DuelStateChanged. Any state other than WaitingToAccept destroys the request popup and any out-of-area warning.",
+        "Leaving the area: traced 0x114 ServerDuelLeftArea -> DuelLeftArea(fTimeRemaining). A DuelWarning window counts down locally once a second.",
+        "Returning to the area: traced 0x0c1 ServerDuelCancelWarning -> DuelCancelWarning, which destroys the warning.",
+        "Forfeit: the context menu calls GameLib.ForfeitDuel(unitTarget) (traced: ClientDuelForfeit).",
+        "End: 0x894 ServerDuelResult -> DuelStateChanged (traced, depth 2); 0x0eb ServerDuelFailure has no traced Lua event. The Duel addon only reacts to DuelStateChanged, so the result should carry the state back to None (inferred)."
+      ],
+      "events_waited_for": [
+        "DuelStateChanged(eNewState, unitOpponent): WaitingToAccept opens the accept prompt. Any other state closes it and clears the area warning. The Lua argument order is (eNewState, unitOpponent). data.xml lists (unitDueling, eDuelState).",
+        "DuelAccepted(fCountdownTime): starts the chat countdown. The duration comes from the server.",
+        "DuelLeftArea(fTimeRemaining): shows the 'return to area' countdown.",
+        "DuelCancelWarning: hides the countdown."
+      ],
+      "client_actions": [
+        "GameLib.InitiateDuel(unit): traced ClientDuelInitate.",
+        "GameLib.AcceptDuel(): traced ClientDuelAccept.",
+        "GameLib.DeclineDuel(): traced ClientDuelDecline.",
+        "GameLib.ForfeitDuel(unit): traced ClientDuelForfeit.",
+        "GameLib.SetIgnoreDuelRequests(bool): traced ClientSetIgnoreDuelRequests. It is not called by the addons covered here.",
+        "GameLib.GetDuelState() / GameLib.GetDuelOpponent(unit): client-side state readers used to choose between the Duel and Forfeit menu entries."
+      ],
+      "implementation_notes": [
+        "State enum is GameLib.CodeEnumDuelState: None, Pending, WaitingToAccept, Dueling. Only the challenged player should be put in WaitingToAccept. That state alone opens the prompt.",
+        "The accept prompt has no client timeout. It closes only on a button press or a DuelStateChanged to another state. The server must change the state on expiry or cancel, or the prompt stays open.",
+        "The countdown and the area warning are both local 1-second timers seeded from the server's value. The server should enforce the real timing and forfeit.",
+        "The client hides the Duel menu entry in Sanctuary zones and offers it only for targets of the same faction or in the player's group. The server must still validate.",
+        "Duel results are not shown by Duel.lua: ServerDuelResult fires only DuelStateChanged (traced, depth 2), so any result text has to come from other channels (for example chat)."
+      ]
+    },
+    "pvp": {
+      "title": "PvP: flags, battlegrounds, arenas, warplots, scoreboards",
+      "flow": [
+        "PvP flag: ContextMenuPlayer (self target) shows Turn PvP On or Off from GameLib.GetPvpFlagInfo() (bIsFlagged, nCooldown, bIsForced, bIsInCrossFactionGroup). The entry is disabled when bIsForced and hidden in a cross-faction group.",
+        "If the player is flagged and has active PvP quests (QuestLib.GetActivePvPQuestCount() > 0), a confirmation offers to abandon them: QuestLib.AbandonAllPvPQuests() followed by GameLib.TogglePvpFlags(). Otherwise GameLib.TogglePvpFlags() is called directly (traced: ClientPvpToggleFlags).",
+        "Flag cooldown changes: traced 0x13e ServerPvpCooldownUpdate and 0x13d ServerPvpCooldownClear -> UnitPvpFlagsChanged.",
+        "Accepting a PvP quest in Dialog (quest:IsPvPQuest) first shows a 'this flags you for PvP' confirmation, which can be turned off.",
+        "Queueing for battlegrounds, arenas and warplots goes through the matchmaking flow. Rated arena requires an arena-team guild (GuildLib.GuildType_ArenaTeam_*). Warplots require a warparty (GuildLib.GuildType_WarParty) or a mercenary queue.",
+        "On entering a match: traced 0x5e8 ServerMatchingMatchPvpStateInitial -> PVPMatchStateUpdated. MatchTracker starts its 1-second timer (only if IsInPvpGame) and reads MatchingGameLib.GetPvpMatchState() for eState, fTimeRemaining, eMyTeam and eRules.",
+        "Team info: traced 0x5ee ServerMatchingPvpTeamInfoUpdate -> PVPMatchTeamInfoUpdated. arTeams (strName, nRating, nDelta) feed the PublicEventStats headers.",
+        "Preparation: while eState is MatchingGameLib.PVPGameState.Preparation, the background art is hidden and only the timer is drawn. CTF, Warplot and Sabotage show a 5-second 'you are on Red/Blue team' alert.",
+        "During the match: traced 0x5ea ServerMatchingMatchPvpStateUpdated -> PVPMatchStateUpdated. Arena lives: traced 0x5e5 ServerMatchingMatchPvpPoolUpdated -> PVPDeathmatchPoolUpdated, drawn from tLivesRemaining[Team1/Team2].",
+        "Objective HUDs read public event objectives each second: Walatiki (Vortex) mask counts, Hold the Line progress (objectives 5170/5171), and Warplot energy, nanopacks, generators and control points (objectives 1387-1390, 1494/1495, 2441/2463, 1605-1609).",
+        "Kill feed: PvpKillNotification(strVictimName, eReason, strKillerName, eKillerClass, eVictimTeam) adds a row to PvPKillBoard (traced from 0x5e7 ServerMatchingPvpKillNotification).",
+        "AFK warning: traced 0x5e6 ServerMatchingPvpInactivityAlert -> MatchingPvpInactivityAlert(nRemainingTimeMs), posted to system chat.",
+        "Live scoreboard: on PublicEventStart, an event with HasLiveStats calls peEvent:RequestScoreboard(true) (traced: ClientPublicEventRequestScoreboard). The client then receives PublicEventLiveStatsUpdate about once per second (per data.xml) and the scoreboard redraws every second from GetLiveStats.",
+        "Match end: traced 0x5e9 ServerMatchingMatchPvpFinished -> PVPMatchFinished(eWinner, eReason, nDeltaTeam1, nDeltaTeam2). MatchTracker shows Victory, Defeat, Draw or Forfeit with a Leave button. PublicEventStats, if open, shows a winner bar and arena rating changes.",
+        "Warplot end: traced 0x954 ServerWarPartyMatchResults -> WarPartyMatchResults(arResults) with nRating, nDestroyedPlugs, nRepairCost and nWarCoinsEarned. Traced 0x48d ServerGuildInfluenceAndMoney -> GuildWarCoinsChanged, posted to the loot channel.",
+        "Rating update: traced 0x5ed ServerMatchingPvpRatingUpdated -> PvpRatingUpdated(eRatingType).",
+        "Final stats: PublicEventEnd(peEvent, eReason, tStats) for PvP event types opens the scoreboard with tStats. The Leave button calls MatchingGameLib.LeaveGame (traced: ClientMatchingMatchLeave), followed by MatchExited.",
+        "Leaderboards: LeaderboardLib.GetLeaderboard(Arena3v3 or Battleground<Class>). Traced 0x57a ServerLeaderboardPvp -> LeaderboardUpdate. The UI waits on bReady."
+      ],
+      "events_waited_for": [
+        "PVPMatchStateUpdated(eState, fTimeRemaining): drives the timer and phase. Nothing in MatchTracker draws while GetPvpMatchState() is nil.",
+        "PVPMatchFinished(eWinner, eReason, nDeltaTeam1, nDeltaTeam2): result screen and rating deltas.",
+        "PVPDeathmatchPoolUpdated(nLivesTeam1, nLivesTeam2): arena lives. The Death dialog also hides every rez option when the player's team has 0 lives.",
+        "PVPMatchTeamInfoUpdated / PvpRatingUpdated: team names and ratings.",
+        "PvpKillNotification: kill feed rows.",
+        "MatchingPvpInactivityAlert(nRemainingTimeMs): AFK warnings. data.xml says they arrive at 2 minutes, 1 minute, 30 seconds and every 5 seconds.",
+        "WarPartyMatchResults: warplot result headers. PVPMatchFinished is deliberately ignored for warplots by PublicEventStats.",
+        "PublicEventStart / PublicEventEnd / PublicEventLiveStatsUpdate: scoreboard data.",
+        "PvP_CTF_FlagSpawned/Dropped/Recovered/Collected/Stolen/StolenDroppedCollected/Socketed, PvP_CTF_NeutralDespawned, PvP_HTL_TimeToBeat/Respawn/CaptureModifier/PrepPhase and PVP_BG_HALLS_ROUND_WINNER(nRound, nWinner): battleground-specific HUD cues. The server message behind them is not traced.",
+        "UnitPvpFlagsChanged: PvP flag and cooldown changes (traced from ServerPvpCooldownUpdate/Clear)."
+      ],
+      "client_actions": [
+        "GameLib.TogglePvpFlags(): traced ClientPvpToggleFlags.",
+        "QuestLib.AbandonAllPvPQuests(): sent before unflagging when PvP quests are active. Traced: ClientQuestAbandon.",
+        "PublicEvent:RequestScoreboard(bool): subscribes or unsubscribes from live stats (traced: ClientPublicEventRequestScoreboard).",
+        "MatchingGameLib.LeaveGame(): traced ClientMatchingMatchLeave. Called from the MatchTracker blocker, the scoreboard Leave button and the Content Finder.",
+        "MatchingGameLib.InitiateVoteToSurrender(): traced ClientMatchingMatchInitiateVoteToSurrender. Called from the scoreboard surrender button when no vote is active.",
+        "PublicEvent:PrepareInfractionReport(idx) and FriendshipLib.AddByName(CharacterFriendshipType_Rival, name): scoreboard context menu.",
+        "LeaderboardLib.GetLeaderboard(eType): reads or requests a leaderboard (request message traced: ClientLeaderboardPvpRequest)."
+      ],
+      "implementation_notes": [
+        "GetPvpMatchState fields the UI uses: eState (MatchingGameLib.PVPGameState Preparation/InProgress/Finished), fTimeRemaining (seconds), eMyTeam, eRules (MatchingGameLib.Rules Default/DeathmatchPool/WaveRespawn), tLivesRemaining keyed by MatchingGameLib.Team.Team1/Team2, and arTeams.",
+        "Team numbering differs between code paths. MatchTracker compares eMyTeam with a local Red=0/Blue=1 enum. Deathmatch uses MatchingGameLib.Team.Team1/Team2. Public event objective GetOwningTeam uses 6 for red and 7 for blue (0 neutral). The server must be consistent with each one.",
+        "Result enums: MatchingGameLib.Winner (Team1, Team2, Draw) and MatchingGameLib.MatchEndReason (Completed, Forfeit, TimeExpired). MatchTracker shows a forfeit message only when eReason is Forfeit.",
+        "Battleground and warplot HUDs hardcode retail public event objective IDs and call objective methods without nil checks. Custom content has to reuse those IDs or the HUD errors.",
+        "Under WaveRespawn rules the Death dialog closes itself. Respawn is entirely server-driven, so the server must resurrect players on its wave timer.",
+        "The scoreboard needs arParticipantStats with at least one entry, or no window is built. Teams are split by strTeamName equality between arTeamStats and arParticipantStats.",
+        "PublicEventStats never unsubscribes reliably (its OnClose reads peEvent from window data that is never set), so the server should tolerate subscriptions that are never closed.",
+        "PvP flag info fields: bIsFlagged, nCooldown, bIsForced (toggle disabled) and bIsInCrossFactionGroup (toggle hidden). The client shows Turn Off only when bIsFlagged and nCooldown == 0.",
+        "Holocrypt resurrection posts a 'PvP flag reset' line whenever nCooldown is non-nil, including 0, because 0 counts as true in Lua."
+      ]
+    },
+    "public_events": {
+      "title": "Public events: trackers, stats, votes, dungeon medals",
+      "flow": [
+        "Server starts or joins the player to an event (0x112 ServerPublicEventStart; no event traced). The client fires PublicEventStart(peEvent) (inferred mapping). PublicEventTracker draws the event and its Active, non-hidden objectives. PublicEventStats subscribes to live stats if HasLiveStats. DungeonMedals and Warplots check whether the event concerns them.",
+        "Objective progress: 0x132 ServerPublicEventObjectiveUpdate and 0x134 ServerPublicEventObjectiveStatusUpdate have no traced event. The client fires PublicEventObjectiveUpdate(peo) (inferred), and the tracker redraws or removes the objective by status and visibility.",
+        "Event-level changes: PublicEventUpdate(peEvent) redraws the event block. Time comes from GetTotalTime/GetElapsedTime (inferred source: 0x136 ServerPublicEventTimeUpdate).",
+        "Objective start message: traced 0x6f9 ServerPublicEventObjectiveStart -> PublicEventObjectiveStartMessage.",
+        "Event units: traced 0x8bb ServerPublicEventUnitAdd and 0x8bc ServerPublicEventUnitUpdate -> PublicEventUnitUpdate.",
+        "Bomb objectives: traced 0x6f5 ServerPublicEventBombDropped -> PublicEventBombDropped, and 0x6f6 ServerPublicEventBombStatus -> PublicEventBombStatus.",
+        "Stats: PublicEventStatsUpdate(pe) (inferred source: 0x130 ServerPublicEventStatsUpdate / 0x137 ServerPublicEventPersonalStatsUpdate) updates DungeonMedals points through GetStat(PublicEventStatType.MedalPoints) and shows a '+N' floater for dungeons.",
+        "Live scoreboard: peEvent:RequestScoreboard(true) (traced: ClientPublicEventRequestScoreboard), then PublicEventLiveStatsUpdate about once per second. The player opens the scoreboard from the tracker's stats button (GenericEvent_OpenEventStats).",
+        "Vote: the server starts a vote (0x6f1 ServerPublicEventVoteInitate / 0x6fe ServerPublicEventDetailedVoteInitiate -> PublicEventInitiateVote, traced). PublicEventVote reads PublicEvent.GetActiveVote() for the title, description, fTimeRemaining and options.",
+        "Player clicks an option. If PublicEvent.CanVote() is true, PublicEvent.CastVote(nChoice) is sent (traced: ClientPublicEventVote) and the other options are disabled.",
+        "Tally: traced 0x6ff ServerPublicEventVoteTally -> PublicEventVoteTallied(nChoice). The client adds 1 to that option's count.",
+        "Vote end: traced 0x6fd ServerPublicEventVoteEnd -> PublicEventVoteEnded(nWinner). The window shows the winner and its vote count, then after 5 seconds re-checks GetActiveVote and closes if nil.",
+        "Event end: 0x0d6 ServerPublicEventEnd has no traced event. The client fires PublicEventEnd(peEvent, eReason, tStats) (inferred). eReason is PublicEvent.PublicEventParticipantRemoveReason_CompleteSuccess/CompleteFailure/LeftArea/Logout.",
+        "On end, the tracker keeps a completed entry for CompleteSuccess/CompleteFailure (not SubEvent) and removes it otherwise. PublicEventStats opens the PvP or NonCombat scoreboard with tStats, the adventure/dungeon summary for PvE instanced types (with a medal breakdown for dungeons), or the WorldEvent stats from the completed entry.",
+        "Leaving the area: 0x113 ServerPublicEventLeave has no traced event. PublicEventLeave(peEvent, eReason) (inferred) removes the event from the tracker and hides the scoreboard winner bar."
+      ],
+      "events_waited_for": [
+        "PublicEventStart(peEvent): every public event UI starts here (tracker, scoreboard subscription, DungeonMedals, Warplots).",
+        "PublicEventUpdate / PublicEventObjectiveUpdate: tracker redraws.",
+        "PublicEventStatsUpdate: dungeon medal points.",
+        "PublicEventLiveStatsUpdate: live scoreboard data. data.xml says it fires about once per second, and only after RequestScoreboard(true).",
+        "PublicEventEnd(peEvent, eReason, tStats): end screens. tStats holds the final stats. Without it the end scoreboard and summary have no data.",
+        "PublicEventLeave(peEvent, eReason): removes the event.",
+        "PublicEventInitiateVote / PublicEventVoteTallied(nChoice) / PublicEventVoteEnded(nWinner): drive the vote window.",
+        "AddSpellShortcut(tSpellData, eReason, nObjectiveId): refreshes an objective's spell button."
+      ],
+      "client_actions": [
+        "PublicEvent.CastVote(nChoice): traced ClientPublicEventVote.",
+        "PublicEvent:RequestScoreboard(bRegister): live-stats subscription (traced: ClientPublicEventRequestScoreboard).",
+        "PublicEventObjective:ShowHintArrow() / GameLib.SetInteractHintArrowObject(obj): client-only navigation.",
+        "PublicEvent:PrepareInfractionReport(idx): builds a report for a scoreboard participant."
+      ],
+      "implementation_notes": [
+        "Tallies are counted client-side from PublicEventVoteTallied, starting at each option's nTally from GetActiveVote. Send exactly one tally per vote cast, or the counts drift. Send the initial nTally for players who join late.",
+        "The vote window treats GetActiveVote() == nil as the vote being closed. Clear the active vote on the client once it ends.",
+        "The tracker caches windows by event name (peEvent:GetName()), so concurrent events with the same name collide.",
+        "Objective visibility depends on PublicEventObjective.PublicEventStatus_Active and IsHidden(). Objective type and category enums affect rendering: ContestedArea uses GetContestedAreaRatio/OwningTeam, TimedWin turns its timer green, HardMode, and the Optional and Challenge categories show bronze or gold icons in dungeons.",
+        "Timers are derived client-side from GetTotalTime/GetElapsedTime in milliseconds. Send an accurate elapsed time or the countdowns drift. DungeonMedals stays hidden until the elapsed time is above 0.",
+        "DungeonMedals requires ShouldShowMedalsUI() and reward thresholds for PublicEventRewardTier_Bronze/Silver/Gold. Points come from PublicEvent.PublicEventStatType.MedalPoints.",
+        "PublicEventType_LiveEvent is skipped by this tracker (another addon handles it). PublicEventType_SubEvent is used for sub-objectives such as HTL rounds and never gets a completed entry."
+      ]
+    },
+    "loot": {
+      "title": "Loot: need-vs-greed rolls, master loot, bind-on-pickup confirm, loot notifications",
+      "flow": [
+        "Group loot rules are set by the leader: GroupLib.SetLootRules(eNormalRule, eThresholdRule, eThresholdQuality, eHarvestRule) from RaidFrameMasterLoot or GroupDisplayOptions (traced: ClientGroupLootRulesChange). Traced: 0x42f ServerGroupLootRulesChange -> Group_LootRulesChanged, and GroupDisplay posts the change to chat.",
+        "Need-before-greed drop: 0x8a2 ServerLootRoll traces only to LootRollSelected / LootRollPassed (depth 2). LootRollUpdate (inferred) starts NeedVsGreed's 1-second poll of GameLib.GetLootRolls(), and the entry with the lowest nTimeLeft is shown.",
+        "Player clicks Need or Greed, which calls GameLib.RollOnLoot(nLootId, bNeed), or Pass, which calls GameLib.PassOnLoot(nLootId). Both are traced to ClientLootRollAction. The popup closes locally.",
+        "Other members' choices arrive as LootRollSelected / LootRollPassed (chat lines; traced from 0x8a2 ServerLootRoll, depth 2). After everyone has chosen, LootRoll per roller (with nRoll), then LootRollWon or LootRollAllPassed. Those sources are not traced; presumably 0x8a3 ServerLootWinner and 0x8a6 ServerLootNotification (inferred).",
+        "Master loot: MasterLootUpdate (source not traced) leads to GameLib.GetMasterLoot(). Entries with bIsMaster go to the assigner window, the rest to the looter window.",
+        "The master looter selects an item and an in-range looter and clicks Assign, which calls GameLib.AssignMasterLoot(nLootId, unitLooter) (traced: ClientLootAssignMaster). LootAssigned(tLootInfo) posts '<item> assigned to <player>' and a new MasterLootUpdate refreshes the list.",
+        "Bind-on-pickup in a group: traced 0x11c ServerLootBindOnPickup -> LootBindcheck(tLootDetail). LootConfirm lists the item if GameLib.CanVacuum() is true.",
+        "Player selects a BoP item and clicks Loot. This is an action-confirm button, GameLib.CodeEnumConfirmButtonType.LootItem with the nLootId (inferred: ClientLootItem).",
+        "Traced: 0x8a5 ServerLootGrant -> LootTakenBy(tLootDetail) and UnitDestroyed. LootConfirm greys the row with the taker's name, or removes it if the taker is the local player.",
+        "Item received: traced 0x111 ServerItemAdd -> ChannelUpdate_Loot(GameLib.ChannelUpdateLootType.Item, {itemNew, nCount, unitLooter}). LootStack shows the player's own pickups and LootNotifications shows other looters' pickups (only when unitLooter is set).",
+        "Currency received: ChannelUpdate_Loot(ChannelUpdateLootType.Currency, {monNew}). Only credits are summed into the LootStack cash floater."
+      ],
+      "events_waited_for": [
+        "LootRollUpdate: starts the poll. Further changes are read from GetLootRolls each second.",
+        "LootRollSelected / LootRollPassed / LootRoll / LootRollWon / LootRollAllPassed: chat feedback. The Lua takes one table argument (itemLoot, strPlayer, bNeed, nRoll). data.xml documents positional parameters instead.",
+        "MasterLootUpdate: the only refresh trigger for both master-loot windows, fired to everyone in the party or raid per data.xml.",
+        "LootAssigned(tLootInfo): assignment chat line.",
+        "LootBindcheck(tLootDetail) / LootTakenBy(tLootDetail): BoP confirm list.",
+        "ChannelUpdate_Loot(eType, tArgs): loot floaters.",
+        "Group_LootRulesChanged: rules display and chat notice.",
+        "Group_Left: closes the master-loot window."
+      ],
+      "client_actions": [
+        "GameLib.RollOnLoot(nLootId, bNeed): traced ClientLootRollAction.",
+        "GameLib.PassOnLoot(nLootId): traced ClientLootRollAction.",
+        "GameLib.AssignMasterLoot(nLootId, unitLooter): traced ClientLootAssignMaster.",
+        "Action button GameLib.CodeEnumConfirmButtonType.LootItem (nLootId): loot a BoP item (inferred: ClientLootItem).",
+        "GroupLib.SetLootRules(eNormal, eThreshold, eQuality, eHarvest): always sends all four fields (traced: ClientGroupLootRulesChange).",
+        "GameLib.IsNeedRollAllowed(nLootId) / GameLib.CanVacuum(): client-side gates for the Need button and the BoP window."
+      ],
+      "implementation_notes": [
+        "GetLootRolls entries need nLootId, itemDrop, nTimeLeft (ms), and optionally tModData and tSigilData for tooltips. Remove the entry from the client's list after a roll or pass, or NeedVsGreed reopens the popup on the next poll.",
+        "Roll timeouts are not enforced client-side. The popup shows 0:00 and stays open until the entry disappears. The server should auto-pass on expiry, which data.xml describes for LootRollPassed.",
+        "Need eligibility is decided by GameLib.IsNeedRollAllowed. The server must validate need rolls itself.",
+        "Master-loot entries need nLootId, itemDrop, bIsMaster (true only for the master looter's copy), tLooters (units, which must be in range to be selectable) and tLootersOutOfRange (names shown disabled).",
+        "The master-loot UI does not remove an item locally after assignment. The server must send a new master-loot list (MasterLootUpdate) without it.",
+        "LootConfirm keys rows by nLootId. LootTakenBy must carry the same nLootId with unitLooter set. The window only opens while CanVacuum() is true.",
+        "Rule enums: GroupLib.LootRule (Master, RoundRobin, FreeForAll, NeedBeforeGreed), GroupLib.HarvestLootRule (RoundRobin, FirstTagger), and Item.CodeEnumItemQuality for the threshold (the UI offers Average through Artifact).",
+        "ChannelUpdate_Loot item events with nCount 0 are ignored by LootStack, and events without unitLooter are ignored by LootNotifications."
+      ]
+    },
+    "groups": {
+      "title": "Groups: invites, join requests, ready check, roles, leadership, loot/instance settings",
+      "flow": [
+        "Invite: the context menu or the arena team UI calls GroupLib.Invite(name[, realm]) (traced: ClientGroupInvite). Traced: 0x41d ServerGroupInviteResult -> Group_Invite_Result(strName, eResult). The inviter sees a GroupLib.Result toast such as Sent, PlayerNotFound, Grouped, Full or Busy.",
+        "Invitee: traced 0x41f ServerGroupInviteReceived -> Group_Invited(strInviterName). GroupDisplay reads GroupLib.GetInvite() for the roster and shows the dialog with a cosmetic 30-second countdown.",
+        "Invitee accepts with GroupLib.AcceptInvite() (traced: ClientGroupInviteResponse) or declines with GroupLib.DeclineInvite() (traced: ClientGroupInviteResponse). The dialog closes locally. Group_AcceptInvite / Group_DeclineInvite also close it.",
+        "Invite expiry: the server sends Group_Invite_Result with GroupLib.Result.ExpiredInvitee to the invitee, which closes the dialog. ExpiredInviter is sent to the inviter.",
+        "Joining: traced 0x427 ServerGroupJoin -> Group_Join. GroupDisplay reads GetInstanceDifficulty and GetLootRules and starts the 50 ms portrait timer. Other members get traced 0x405 ServerGroupMemberAdd -> Group_Add(strName).",
+        "Request to join: GroupLib.Join(name) (traced: ClientGroupRequestJoin). The leader gets traced 0x424 ServerGroupRequestJoinResponse -> Group_JoinRequest(strRequester). A referral arrives as traced 0x44f ServerGroupReferral -> Group_Referral(nMemberIdx, strTarget).",
+        "The leader accepts or denies with GroupLib.AcceptRequest() / DenyRequest() (traced: ClientGroupRequestJoinResponse). The requester gets traced 0x456 ServerGroupRequestJoinResult -> Group_Request_Result(strName, eResult, bIsJoin).",
+        "Ready check: /readycheck or the raid frame calls GroupLib.ReadyCheck(msg) (traced: ClientGroupSendReadyCheck). Traced: 0x44c ServerGroupSendReadyCheck -> Group_ReadyCheck(nMemberIdx, strMessage). RaidFrameReady shows the popup and results bar, and GroupDisplay posts to chat.",
+        "Members answer with GroupLib.SetReady(bool) (traced: ClientGroupSetRole, depth 0). Results are polled from GetGroupMember(i).bHasSetReady and .bReady, with a 14-second popup timeout and a 16-second results cap. Group_ReadyCheckCooldownExpired clears the UI.",
+        "Roles and permissions: GroupLib.SetRoleTank/Healer/DPS, SetMainTank, SetMainAssist, SetRaidAssistant, SetRoleLocked, SetCanMark, SetKickPermission and SetInvitePermission are all traced to ClientGroupSetRole. Changes come back as Group_MemberFlagsChanged(nMemberIdx, bIsFromPromotion, tChangedFlags) (traced from 0x437 ServerGroupMemberFlagsChanged), and GroupDisplay toasts permission and role changes.",
+        "Leadership: GroupLib.Promote(idx) (traced: ClientGroupPromote) leads to traced 0x447 ServerGroupPromote -> Group_MemberPromoted(strName, bSelf). Kick: GroupLib.Kick(idx) (traced: ClientGroupKick) leads to Group_Remove(strName, eReason) (traced from 0x450 ServerGroupRemove).",
+        "Leaving: GroupLib.LeaveGroup() or DisbandGroup() (both traced: ClientGroupLeave; disband is leader-only and not allowed in an instance). The leaver gets Group_Left(eReason) (traced from 0x42d ServerGroupLeave).",
+        "Group settings: ConvertToRaid, SetJoinRequestMethod and SetReferralMethod are traced to ClientGroupFlagsChanged, followed by traced 0x410 ServerGroupFlagsChanged -> Group_FlagsChanged. SetInstanceDifficulty is traced to 0x412.",
+        "Failures: traced 0x443 ServerGroupActionResult -> Group_Operation_Result(strName, eResult as GroupLib.ActionResult), shown as an error toast.",
+        "Wrong instance: if GroupLib.CanGotoGroupInstance() is true, a button calls GroupLib.GotoGroupInstance(). Raid lockouts arrive as RaidInfoResponse(arRaidInfo) and are printed to chat."
+      ],
+      "events_waited_for": [
+        "Group_Invited(strInviter): opens the invite dialog. It needs GroupLib.GetInvite() populated.",
+        "Group_Invite_Result(strName, eResult): toasts. ExpiredInvitee is the only thing that auto-closes the invitee's dialog.",
+        "Group_JoinRequest / Group_Referral / Group_Request_Result: join-request dialog and results.",
+        "Group_Join / Group_Add / Group_Remove / Group_Left / Group_Updated: roster changes. Group_Updated covers member count and instance difficulty changes per data.xml.",
+        "Group_MemberFlagsChanged(nMemberIdx, bIsFromPromotion, tChangedFlags): permission, role and disconnect toasts. tChangedFlags marks which of bCanKick, bCanInvite, bDisconnected, bMainTank, bMainAssist and bRaidAssistant changed.",
+        "Group_MemberPromoted(strName, bSelf): leader change.",
+        "Group_ReadyCheck(nMemberIdx, strMessage) and Group_ReadyCheckCooldownExpired: ready check.",
+        "Group_FlagsChanged / Group_LootRulesChanged: settings.",
+        "Group_Operation_Result(strName, eResult): failure feedback."
+      ],
+      "client_actions": [
+        "GroupLib.Invite(name, realm, msg): traced ClientGroupInvite.",
+        "GroupLib.AcceptInvite() / DeclineInvite(): traced ClientGroupInviteResponse.",
+        "GroupLib.Join(name): traced ClientGroupRequestJoin. GroupLib.AcceptRequest() / DenyRequest(): traced ClientGroupRequestJoinResponse.",
+        "GroupLib.ReadyCheck(msg): traced ClientGroupSendReadyCheck. GroupLib.SetReady(bool): traced ClientGroupSetRole.",
+        "GroupLib.SetRoleTank/Healer/DPS, SetMainTank, SetMainAssist, SetRaidAssistant, SetRoleLocked, SetCanMark, SetKickPermission, SetInvitePermission: traced ClientGroupSetRole.",
+        "GroupLib.Promote(idx): traced ClientGroupPromote. GroupLib.Kick(idx): traced ClientGroupKick.",
+        "GroupLib.LeaveGroup() / DisbandGroup(): traced ClientGroupLeave.",
+        "GroupLib.ConvertToRaid(), SetJoinRequestMethod, SetReferralMethod: traced ClientGroupFlagsChanged. GroupLib.SetInstanceDifficulty: traced 0x412.",
+        "GroupLib.AcceptMentoring / CancelMentoring / CloseMentoringAOIDialog: traced 0x43e / 0x43b / 0x439.",
+        "GroupLib.SetLootRules: traced ClientGroupLootRulesChange. Unit:ClearTargetMarker: traced ClientGroupMarkUnit."
+      ],
+      "implementation_notes": [
+        "ClientGroupSetRole is shared by many settings: ready state, combat roles, main tank and assist, raid assistant, role lock, mark permission, and kick and invite permissions. The server must decode which flag changed.",
+        "The invite countdown is display-only (about 30 seconds). Expire the invite server-side and send Group_Invite_Result with ExpiredInvitee to the invitee (and ExpiredInviter to the inviter), or the dialog stays open.",
+        "The ready check finishes early only when every member's bHasSetReady is true. Otherwise the client gives up after 16 seconds. Member flags must be pushed promptly, and members who never answer should stay bHasSetReady false.",
+        "GroupLib.Result codes the UI understands include Sent, NoPermissions, PlayerNotFound, RealmNotFound, Grouped, Pending, ExpiredInviter, ExpiredInvitee, InvitedYou, IsInvited, NoInvitingSelf, Full, RoleFull, Declined, Accepted, NotAcceptingRequests, Busy, PrivilegeRestricted and PvPFlagRestriction.",
+        "GroupLib.ActionResult codes include LeaveFailed, DisbandFailed, KickFailed, PromoteFailed, FlagsFailed, MemberFlagsFailed, NotInGroup, ChangeSettingsFailed, Mentoring*, InvalidGroup, ReadyCheckFailed, MarkingNotPermitted, InvalidMarkIndex, InvalidMarkTarget and AlreadyInGroupInstance.",
+        "GroupLib.RemoveReason values include Kicked, VoteKicked and Left. Group_Left looks up a message table by eReason with no nil check, so send only known reasons.",
+        "Member index 1 is always the local player. GroupDisplay treats nMemberIndex == 1 as self.",
+        "Leader-only settings are disabled client-side for non-leaders and inside instances (GroupLib.InInstance). Disband also requires not being in an instance.",
+        "'Reset instances' sends the /resetinstances chat command instead of a dedicated message."
+      ]
+    },
+    "quests_dialog": {
+      "title": "NPC dialog flow and quest accept/complete/share",
+      "flow": [
+        "Player interacts with an NPC, and the client sends ClientEntityInteract. For quest and talk interaction types (0x0b QuestReward, 0x0c QuestInstant, 0x0d-0x13 QuestNew*, 0x25 TalkTo, 0x33 QuestGiving, 0x3d QuestReceiving, 0x3e/0x3f tradeskill variants), trace_summary says the server reply opens the window and Dialog_Close closes it.",
+        "Server reply: 0x357 ServerDialogStart (traced to Dialog_Close at depth 2, presumably closing any previous dialog). DialogSys then fires Dialog_ShowState(eState, queCurrent) client-side (mapping inferred; Dialog_ShowState is not traced from a server handler).",
+        "Dialog reads DialogSys.GetResponses(idQuest). An empty list closes the dialog. Vending, Training, TradeskillTraining, CraftingStation and Inactive states close it so another window can take over.",
+        "The NPC bubble shows DialogSys.GetNPCText and the rewards of DialogSys.GetViewableQuest(idQuest). The player panel lists responses by DialogResponse.DialogResponseType_* (ViewQuestAccept, QuestAccept, QuestMoreInfo, QuestComplete, ViewVending, Goodbye, and others).",
+        "Player picks a topic or 'more info'. drResponse:Select() navigates the client-side dialog tree and Dialog_ShowState fires again with the new state (DialogState_TopicChoice, DialogState_QuestAccept, DialogState_QuestComplete, DialogState_QuestIncomplete).",
+        "Accept quest: a QuestAccept response calls Select(). For a PvP quest a flag warning is confirmed first. The client then sends the accept (traced: ClientQuestAccept, depth 2). Quest state returns through ServerQuestStateChange -> QuestStateChanged (traced, depth 2).",
+        "Complete quest: with reward choices, the first click on a QuestComplete response marks that GetRewardId() choice and the second click calls Select(). The client sends the completion with the chosen reward (inferred: ClientQuestComplete; trace_summary maps Contract:Complete to ClientQuestComplete, while Select traces only to ClientQuestAccept).",
+        "Goodbye, Esc or closing the window calls DialogSys.End(). The server ends the dialog with traced 0x358 ServerDialogEnd -> Dialog_Close, which also closes the current NPC interaction window. 0x755 ServerUnitInUse -> Dialog_Close is traced too.",
+        "Vendor or trainer responses: Select() makes the dialog close through the Vending or Training state, and the vendor or trainer window opens (Vendor 0x31 is opened by the server reply; Trainer 0x2a fires ToggleAbilitiesWindow client-side).",
+        "Objective progress: ServerQuestObjectiveUpdate leads to QuestObjectiveUpdated (traced, depth 2), and QuestLog redraws if that quest is selected.",
+        "Share: QuestLog calls quest:Share() (traced: ClientQuestShare). The recipient gets traced 0x363 ServerQuestShared -> Dialog_QuestShare(queToShare, unitSharer), shown with a Quest.kQuestShareAcceptTimeoutMs timer. Accept and Reject call quest:AcceptShare() / RejectShare() (traced: ClientQuestShareResult).",
+        "Abandon, hide and track from QuestLog: quest:Abandon() (traced: ClientQuestAbandon), quest:ToggleIgnored() (traced: ClientQuestSetIgnore), quest:SetTracked(bool) (traced: ClientQuestSetTracked)."
+      ],
+      "events_waited_for": [
+        "Dialog_ShowState(eState, queCurrent): renders every dialog step. eState is a DialogSys.DialogState_* value.",
+        "Dialog_Close: hides the dialog. Traced from ServerDialogStart, ServerDialogEnd and ServerUnitInUse.",
+        "Dialog_QuestShare(queToShare, unitSharer): shared-quest prompt.",
+        "QuestStateChanged / QuestObjectiveUpdated / QuestTrackedChanged / EpisodeStateChanged: quest log refreshes.",
+        "Group_Join / Group_Left: QuestLog re-checks CanShare."
+      ],
+      "client_actions": [
+        "DialogResponse:Select(): the only response action. data.xml says it tells the client the player chose this response, and the client builds any server message (traced: ClientQuestAccept, depth 2; ClientQuestComplete inferred).",
+        "DialogSys.End(): cancels the current dialog. The message is not traced.",
+        "Quest:Share(): traced ClientQuestShare. Quest:AcceptShare() / RejectShare(): traced ClientQuestShareResult.",
+        "Quest:ToggleIgnored(): traced ClientQuestSetIgnore.",
+        "Quest:Abandon() / Quest:SetTracked(bool): traced ClientQuestAbandon / ClientQuestSetTracked.",
+        "Quest:Complete() / Contract:Complete(): ClientQuestComplete (the trace attributes it to Contract:Complete). In the retail UI it is used by Contracts; Dialog completion goes through Select (inferred)."
+      ],
+      "implementation_notes": [
+        "The dialog tree itself (responses, NPC text, quest view) is resolved client-side by DialogSys from game data. The server's role is to start and end the dialog for the interacted unit and to apply quest accept and complete.",
+        "For the quest and talk interaction types the client does not open anything itself. The server must reply (presumably with ServerDialogStart, inferred), or nothing happens after ClientEntityInteract.",
+        "Always end dialogs with ServerDialogEnd when the interaction ends, the NPC becomes invalid or the player walks away. It closes both the dialog and the NPC interaction window. ServerEntityDeathState and ServerInteractionChange also close interaction windows.",
+        "Reward-choice completion needs a two-step click client-side. The completion request should carry the chosen reward ID and the server must validate it against arRewardChoices.",
+        "PvP quests (IsPvPQuest) show a flag warning before accept, and accepting such a quest presumably flags the player. On unflag, ContextMenuPlayer offers QuestLib.AbandonAllPvPQuests.",
+        "QuestLog control buttons depend on Quest.QuestState_*. Accepted, Achieved and Botched show the abandon, share and track controls. Abandoned and Mentioned show Hide. Unknown shows only episode info. CanAbandon and CanShare gate the buttons client-side.",
+        "Quest share acceptance times out client-side after Quest.kQuestShareAcceptTimeoutMs. The server should also expire share offers.",
+        "QuestLib.GetMaxCount() caps the log, and the UI warns within 10 and within 3 of the cap. The server must enforce the cap on accept."
+      ]
+    }
+  }
+}

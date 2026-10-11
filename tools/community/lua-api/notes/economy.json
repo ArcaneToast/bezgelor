@@ -1,0 +1,579 @@
+{
+  "addons": {
+    "Crafting": {
+      "purpose": "Circuit-board crafting window (equipment crafts): power core selection, per-socket property/charge choice, AP/SP slider, overcharge/fail-chance bars, and the final Craft button.",
+      "server_state": [
+        "Schematic data via CraftingLib.GetSchematicInfo (arMaterials with nNeeded/nOwned, monMaxCraftingCost, bIsKnown, bIsOneUse, bIsUniversal, nParentSchematicId, itemOutput)",
+        "Current craft state via CraftingLib.GetCurrentCraft(tSocketInfo): nSchematicId, arStats (eCraftingGroup per socket), tResult (nBudget, nFailCap, nFailChance, fCraftedBudget, bIsValidCraft, monCraftingCost, nUnbuffedFailCap, nFailChanceBuff), tSettings (nApSpSplitMaxDelta, nChargeMaxDelta), itemPowerCore",
+        "Player inventory power cores (GetAvailablePowerCores), currency, and free bag slots",
+        "CraftingUpdateCurrent after the craft attempt is started; CraftingInterrupted; CraftingStationClose"
+      ],
+      "notable_logic": [
+        "Opened only by GenericEvent_StartCircuitCraft(idSchematic) from CraftingResume/MasterCraftsman; a sub-schematic id is replaced by its nParentSchematicId.",
+        "Registers CraftingUpdateCurrent/UpdateInventory/PlayerCurrencyChanged only while open; if GetCurrentCraft() already exists it calls InitCraftAttempt immediately (resume).",
+        "Preview mode: PreviewStartCraftBtn calls CraftingLib.CraftItem(idSchematic) only if no current craft (or nSchematicId == 0); the sockets are drawn only when CraftingUpdateCurrent arrives.",
+        "Client-side gating: not known and not one-use -> locked; materials nNeeded > nOwned or no power core (non-universal) -> NoMaterials blocker; credits < monMaxCraftingCost -> start disabled; no free bag slot -> Craft disabled.",
+        "Must be at a crafting station (IsAtCraftingStation) or, for bIsUniversal schematics, at a Master Craftsman (IsAtMasterCraftsman); otherwise NoStation blocker hides all buttons.",
+        "Power core/property/charge/AP-SP choices are held locally in tSocketInfo and previewed with GetCurrentCraft(tSocketInfo)/GetPreviewInfo; Craft enabled only when tResult.bIsValidCraft and bag space.",
+        "Craft button: fires GenericEvent_ClearCraftSummary + GenericEvent_CraftSummaryMsg (materials list), then CraftingLib.CompleteCraft(tSocketInfo), then GenericEvent_StartCraftCastBar and shows PostCraftBlocker.",
+        "CraftingStationClose -> Event_CancelCrafting + Event_CancelMasterCraftsman + close; P2PTradeInvite/P2PTradeWithTarget destroy the window if a craft is in progress."
+      ]
+    },
+    "CraftingGrid": {
+      "purpose": "Coordinate (hot/cold discovery) crafting window used by tradeskills with bIsCoordinateCrafting (e.g. Cooking, Architect, Augmentor): catalysts, additive shop, grid of sub-recipe circles and attempt markers.",
+      "server_state": [
+        "GetSchematicInfo: fVectorX/fVectorY/fRadius, tSubRecipes (fVectorX/Y, fRadius, fDiscoveryDistanceMin, bIsKnown, bIsUndiscovered, itemOutput), nMaxAdditives, arMaterials, fBonusSignatureRadius, fBonusLoyaltyRadius",
+        "GetCurrentCraft: nSchematicId, nSubSchematicId, nAdditiveCount, fVectorX, fVectorY",
+        "GetTradeskillInfo(eTradeskillId).tAxisNames; GetAvailableAdditives (items with GetAdditiveInfo vectors and GetBuyPrice); GetAvailableCatalysts",
+        "Events: CraftingUpdateCurrent, CraftingDiscoveryHotCold, CraftingSchematicLearned, CraftingInterrupted, UpdateInventory"
+      ],
+      "notable_logic": [
+        "Opened by GenericEvent_StartCraftingGrid(idSchematic); 1s repeating timer re-checks IsAtCraftingStation and shows a station blocker if out of range.",
+        "Start: OnPreviewStartCraftBtn calls CraftingLib.CraftItem(idSchematic, itemCatalyst-or-nil) only when no current craft; choosing a catalyst forces a full window rebuild on the next CraftingUpdateCurrent.",
+        "OnCraftingUpdateCurrent: if GetCurrentCraft() is nil (or catalyst rebuild flagged) the window is destroyed and re-opened, otherwise RedrawAll.",
+        "Additive click calls CraftingLib.AddAdditive(item) and relies on CraftingUpdateCurrent to redraw; the marker position comes from GetCurrentCraft().fVectorX/Y.",
+        "Additive list hidden when nAdditiveCount == nMaxAdditives; Craft button disabled when no empty bag slot; affordability coloring only (nPlayerMoneyInCopper > price).",
+        "Craft: GenericEvent_ClearCraftSummary/CraftSummaryMsg, CraftingLib.CompleteCraft() (no args), cast bar, 3.25s timer before the post-craft mouse blocker is removed (also cleared by CraftingInterrupted).",
+        "CraftingDiscoveryHotCold(eHotCold, eDirection) records the attempt marker (non-Success only); CraftingSchematicLearned rebuilds the grid and keeps the result overlay.",
+        "Signature (Hybrid premium tier > 0) and loyalty entitlement LoyaltyBonusCoordinateCraftingRadius enlarge displayed radius bonuses."
+      ]
+    },
+    "CraftingResume": {
+      "purpose": "Router for opening crafts: decides whether a crafting/engraving station interaction resumes an in-progress craft, opens the schematic list, or starts the circuit vs coordinate crafting UI; also offers Abandon.",
+      "server_state": [
+        "InvokeCraftingWindow (crafting station interaction) and TradeskillEngravingStationOpen events",
+        "GetCurrentCraft (nSchematicId, arSlotTypes) persisted server-side across window closes",
+        "GetTradeskillInfo(...).bIsCoordinateCrafting / bIsCircuitBoardCrafting"
+      ],
+      "notable_logic": [
+        "Ignores all opens while the player unit IsCasting().",
+        "InvokeCraftingWindow: if a current craft exists -> GenericEvent_CraftFromPL(current id), else AlwaysShowTradeskills (opens Tradeskills schematic list).",
+        "TradeskillEngravingStationOpen: current craft -> resume; else closes crafting windows and fires GenericEvent_CraftingResume_OpenEngraving (Runecrafting).",
+        "GenericEvent_CraftFromPL(id): if a different craft is in progress shows a popup with Finish Old (only enabled at a crafting station) or Abandon; else HelperStartCraft.",
+        "Abandon button uses an ActionConfirmButton with GameLib.CodeEnumConfirmButtonType.CraftingAbandon (client performs the abandon; NF ClientCraftingAbandon (inferred)), then fires GenericEvent_BotchCraft and Event_CancelMasterCraftsman.",
+        "HelperStartCraft fires GenericEvent_StartCraftingGrid for coordinate tradeskills or GenericEvent_StartCircuitCraft for circuit tradeskills.",
+        "A current craft with arSlotTypes (runecrafting reroll) routes to the engraving UI."
+      ]
+    },
+    "CraftingSummaryScreen": {
+      "purpose": "Post-craft cast bar and result panel (success/fail, tradeskill XP gained, returned materials, discovery hints, achievement progress, newly learned schematics) with Recraft/OK.",
+      "server_state": [
+        "CraftingSchematicComplete(idSchematic, bPass, nEarnedXP, arMaterialReturnedIds, idSchematicCrafted, idItemCrafted)",
+        "CraftingDiscoveryHotCold, CraftingSchematicLearned, TradeskillAchievementUpdate, TradeSkillFloater, CraftingInterrupted",
+        "GetTradeskillInfo nXp / nXpForNextTier for the XP bar; materials nOwned for Recraft enable"
+      ],
+      "notable_logic": [
+        "GenericEvent_StartCraftCastBar starts a client-side cast bar animation (progress rate 1/2.5) and pre-creates a hidden summary form; the result panel appears only when CraftingSchematicComplete arrives.",
+        "CraftingSchematicComplete with idItemCrafted == 0 is ignored entirely (the cast bar stays up).",
+        "Pass shows the override preview item (modded output) or schematic itemOutput; fail shows a red failure title. Uses idSchematicCrafted (may be a sub-schematic) for display.",
+        "XP bar shown only when nEarnedXP > 0, computed as tTradeskillInfo.nXp + nEarnedXP (so nXp is expected to be the pre-craft value when the event fires).",
+        "Returned materials are listed from arMaterialReturnedIds via Item.GetDataFromId.",
+        "CraftingInterrupted destroys the cast bar, posts CoordCrafting_MovementInterrupt and closes.",
+        "1s self-rescheduling timer enables Recraft only if at a crafting station and materials suffice; Recraft re-routes via GenericEvent_CraftFromPL (or AlwaysShowTradeskills for bIsAutoCraft)."
+      ]
+    },
+    "Tradeskills": {
+      "purpose": "Tradeskill container window with three tabs: Schematics list (TradeskillSchematics), tech-tree achievements (TradeskillTree) and Talents (TradeskillTalents).",
+      "server_state": [
+        "CraftingLib.GetKnownTradeskills / GetTradeskillInfo (eTier, bIsActive, bIsHobby, bIsHarvesting, nXp, nXpForNextTier, nTalentPoints, bIsCoordinateCrafting)",
+        "GetSchematicList(eTradeskill, nil, nTier, bFilterLocked) / GetSchematicInfo (bIsKnown, bIsOneUse, bIsAutoCraft, arMaterials, tSubRecipes, achSource)",
+        "AchievementsLib.GetTradeskillAchievementCategoryTree / GetTradeskillAchievementLayout; GetTradeskillTalents; GetTradeskillTalentRespecCost",
+        "Events: CraftingSchematicLearned, TradeSkills_Learned, TradeskillLearnedFromTHOR, ProfessionAchievementUpdated, UpdateInventory, PlayerCurrencyChanged"
+      ],
+      "notable_logic": [
+        "Opened by AlwaysShowTradeskills/ToggleTradeskills/TradeSkills_Learned/TradeskillLearnedFromTHOR; refuses to open while the player is casting.",
+        "Schematic list excludes harvesting tradeskills and Runecrafting; hobby tradeskills use tier 0; active ones list tiers from current eTier down.",
+        "Craft button fires GenericEvent_CraftFromPL and hides the window; for bIsAutoCraft schematics a Simple Craft button (only visible at a crafting station, 1s station-check timer) calls CraftingLib.CraftItem(id) directly with no CompleteCraft.",
+        "Talents tab excludes Farmer and Runecrafting; talents in a tier are disabled if nTalentPoints < nPointsRequired or one talent in the tier is already bActive.",
+        "PickTradeskillTalent(idTradeskill, nLevel, idTalent) -> ClientTradeskillPickTalent; ResetTradeskillTalents(id) -> ClientTradeskillResetTalents (traced); both just start a 1s timer and redraw from client state, no reply event is awaited.",
+        "Reset confirm is disabled client-side if respec cost (any money type) exceeds the player's currency of that type.",
+        "Harvesting tradeskills show only tier XP (nXp / nXpForNextTier) in the talents tab."
+      ]
+    },
+    "TradeskillTrainer": {
+      "purpose": "Tradeskill trainer NPC window: learn a tradeskill, or swap one of the two active tradeskills (with cost and relearn cooldown).",
+      "server_state": [
+        "InvokeTradeskillTrainerWindow(unitTrainer) and unitTrainer:GetTrainerTradeskills() (eTradeskillId list)",
+        "GetTradeskillInfo (bIsActive, bIsHobby, bIsHarvesting, strDescription, nRelearnCooldownDays), GetKnownTradeskills",
+        "CraftingLib.GetRelearnCooldown, GetRelearnCost(id), GetCurrentCraft",
+        "CloseTradeskillTrainerWindow"
+      ],
+      "notable_logic": [
+        "Interaction type 0x2b TradeskillTrainer: the client fires InvokeTradeskillTrainerWindow itself after ClientEntityInteract; ServerInteractionChange closes (fires CloseTradeskillTrainerWindow).",
+        "knMaxTradeskills = 2: at max, an unknown tradeskill shows Swap buttons (one per active tradeskill) with GetRelearnCost and nRelearnCooldownDays warning.",
+        "A non-zero GetRelearnCooldown blocks learning/swapping; the UI formats it as days (data.xml describes it as milliseconds).",
+        "Hobby tradeskills are listed from GetKnownTradeskills (not the trainer list) with an informational message only; Farmer is excluded.",
+        "A BotchCraft blocker covers the learn panel if a craft is in progress.",
+        "Learn: CraftingLib.LearnTradeskill(id) -> ClientTradeskillLearn (traced); Swap: LearnTradeskill(id, idDropped). For non-harvesting skills it fires TradeskillLearnedFromTHOR locally, then closes immediately.",
+        "Closing calls Event_CancelTradeskillTraining."
+      ]
+    },
+    "MasterCraftsman": {
+      "purpose": "Master Craftsman NPC window listing owned universal schematic items (e.g. crafting vouchers) and starting a universal circuit craft.",
+      "server_state": [
+        "MasterCraftsmanOpen / MasterCraftsmanClose events",
+        "CraftingLib.GetUniversalSchematicsOwned() (list of Item objects)",
+        "CraftingUpdateCurrent and GetCurrentCraft (to hand off to the Crafting window)"
+      ],
+      "notable_logic": [
+        "Interaction type 0x57 MasterCraftsman: client fires MasterCraftsmanOpen itself; close via MasterCraftsmanClose.",
+        "On open, if a craft is already in progress it fires GenericEvent_CraftFromPL to resume instead of listing.",
+        "Craft button calls CraftingLib.CraftItem(item) with the selected Item object (not a schematic id).",
+        "The window waits for CraftingUpdateCurrent with a non-zero current schematic, then fires GenericEvent_StartCircuitCraft and closes; no reply means the window just sits there.",
+        "Items whose equip prerequisites fail (IsEquippable and not CanEquip) are shown in red but still craftable.",
+        "On close, Event_CancelMasterCraftsman unless the current craft is a universal schematic."
+      ]
+    },
+    "Runecrafting": {
+      "purpose": "Engraving station / runecrafting window: create runes from rune schematics (element and set tabs) and manage rune slots on equipment (install, add slot, reroll, clear/extract).",
+      "server_state": [
+        "TradeskillEngravingStationOpen/Close; CraftingLib.IsAtEngravingStation",
+        "Runecrafting schematic data: GetRuneSets, GetRunecraftingLevels, GetRunecraftingSchematicFilters, GetRuneSetSchematicFilters, GetRunecraftingSchematicList, GetRuneSetSchematicList, GetSchematicInfo",
+        "Item rune data: item:GetRuneSlots() (nMaximum, arRuneSlots), CraftingLib.GetEngravingInfo(item) (tAddInfo, tRerollInfo, tClearInfo with monCost/monExtractGoldCost/monServiceTokenCost), GetValidRuneItems",
+        "ItemModified, UpdateInventory, player level vs GameLib.GetLevelUpUnlock(Runecrafting), ServiceToken account currency"
+      ],
+      "notable_logic": [
+        "Creation tabs are disabled unless IsAtEngravingStation(); creation requires player level >= LevelUpUnlock.Runecrafting level.",
+        "Rune creation: CraftingLib.CraftItem(nSchematicId) with no CompleteCraft; enabled only if materials, credits >= monMaxCraftingCost and an empty inventory slot; result shown by CraftingSummaryScreen.",
+        "Equipment editing accepts drag-dropped bag items with GetRuneSlots().nMaximum > 0 (also via GenericEvent_RightClick_OpenEngraving).",
+        "Install: CraftingLib.InstallRuneIntoSlot(itemSource, tListOfRunes) sends the full per-slot array of rune item ids (0 = empty) with the chosen slot replaced; ClientCraftingRuneInstall (traced).",
+        "Add slot / reroll / clear(destroy or extract) are ActionConfirmButtons with CodeEnumConfirmButtonType.RuneSlotAdd / RuneSlotReroll / RuneSlotClear; NF ClientCraftingRuneSlotAdd/Reroll/Clear (inferred). Service-token variants go through GenericEvent_ServiceTokenPrompt.",
+        "Costs are pre-checked client-side against credits and ServiceToken balance (buttons disabled if short).",
+        "The UI refreshes only on ItemModified for the displayed item; it does not handle TradeSkillSigilResult (fired by ServerTradeskillSigilResult, CraftingLib.CodeEnumTradeskillResult).",
+        "Close calls Event_CancelEngravingStation."
+      ]
+    },
+    "RuneSets": {
+      "purpose": "Character-window panel listing active rune set bonuses from equipped items.",
+      "server_state": [
+        "Item.GetSetBonuses() (strName, nPower, nMaxPower, arBonuses with nPower, bIsActive, splBonus, eProperty, nValue/nScalar, strName, strFlavor)",
+        "UpdateRuneSets, PlayerEquippedItemChanged, ItemModified"
+      ],
+      "notable_logic": [
+        "Drawn on UpdateRuneSets(wndParent); redrawn on PlayerEquippedItemChanged/ItemModified only while visible.",
+        "Purely client-side computation from equipped items' rune data; no requests.",
+        "Bonuses sorted by nPower; active ones colored ItemQuality_Good."
+      ]
+    },
+    "MarketplaceAuction": {
+      "purpose": "Item auction house: category/search browsing with paging, sort and property filters; bid/buyout; posting new auctions.",
+      "server_state": [
+        "ToggleAuctionWindow / AuctionWindowClose",
+        "ItemAuctionSearchResults(nPage, nTotalResults, arAuctions) replies to RequestItemAuctionsBy{Items,Family,Category,Type}",
+        "OwnedItemAuctions (counts against GetMaxAuctions/GetMaxBids), PostItemAuctionResult, ItemAuctionBidResult, ItemCancelResult, ItemAuctionWon/Outbid/Expired",
+        "ItemAuction objects: GetItem, GetMinBid, GetCurrentBid, GetBuyoutPrice, IsOwned, IsTopBidder, expiration; MarketplaceLib.GetItemAuctionCost(item); AuctionAccess reward property"
+      ],
+      "notable_logic": [
+        "Interaction 0x4c ItemAuctionhouse: client fires ToggleAuctionWindow itself; on open calls MarketplaceLib.RequestOwnedItemAuctions -> ClientRequestOwnedItemAuctions (traced).",
+        "Text search resolves item ids locally (SearchAuctionableItems, no server hit), capped at kAuctionSearchMaxIds; filters capped at kAuctionSearchMaxFilters; then RequestItemAuctionsByItems.",
+        "Search shows WaitScreen until ItemAuctionSearchResults arrives; paging uses kAuctionSearchPageSize and the returned nTotalResults.",
+        "Bid validity: bid >= max(minBid, currentBid), <= player cash, <= buyout; buyout-only when default bid >= buyout; no bid on own auction or when already top bidder; requires AuctionAccess reward property != 0.",
+        "Bid/Buyout use ActionConfirmButton MarketplaceAuctionBuySubmit (aucCurr, bBuyout, monBid); Sell uses MarketplaceAuctionSellSubmit (item, monBid, monBuyout).",
+        "Sell validation: item must be an instance and IsAuctionable, bid >= 1, bid <= buyout (if buyout > 0); default bid = vendor price; amount limit 9999 plat.",
+        "Selecting a sell item requests RequestItemAuctionsByItems({itemId}, 0, AuctionSort.Buyout, reverse) to show similar listings in the sell panel.",
+        "Results mapped from MarketplaceLib.AuctionPostResult; Bid Ok or NotFound re-runs the last search; every result/notification calls RequestOwnedItemAuctions."
+      ]
+    },
+    "MarketplaceCommodity": {
+      "purpose": "Commodities exchange: Buy Now / Buy Order / Sell Now / Sell Order tabs for stackable commodity items with live top-of-book prices.",
+      "server_state": [
+        "ToggleMarketplaceWindow / MarketplaceWindowClose",
+        "CommodityInfoResults(nItemId, tStats, tOrders) per item (tStats.nSellOrderCount, arBuyOrderPrices/arSellOrderPrices top 1/10/50 with monPrice and nCount)",
+        "OwnedCommodityOrders, PostCommodityOrderResult(eResult, order, nActualCost), CommodityAuctionRemoved",
+        "Static category tree (GetCommodityFamilies/Categories/Types), SearchCommodityItems, player inventory + supply satchel, CommodityAccess/CommodityOrders reward properties"
+      ],
+      "notable_logic": [
+        "Refuses to open without the EconomyParticipation entitlement (guest accounts).",
+        "On open: RequestOwnedCommodityOrders -> ClientRequestOwnedCommodityOrders (traced) to count used order slots.",
+        "Every listed item calls MarketplaceLib.RequestCommodityInfo(itemId) -> ClientRequestCommodityInfo (traced); list rows are created hidden and only shown when the matching CommodityInfoResults arrives.",
+        "Sell tabs list non-soulbound commodity items from inventory and supply satchel; buy tabs use local SearchCommodityItems with rarity/level filters (levels 1-300).",
+        "Submit enabled only if price > 0, 1 <= qty <= MarketplaceLib.kMaxCommodityOrder, available > 0, can afford (price*qty + max(price*qty*kfCommodityBuyOrderTaxMultiplier, knCommodityBuyOrderTaxMinimum)), CommodityAccess != 0 and CommodityOrder:CanPost().",
+        "Order built client-side with CommodityOrder.newBuyOrder/newSellOrder, SetCount, SetPrices, SetForceImmediate(Buy Now/Sell Now) and posted via ActionConfirmButton MarketplaceCommoditiesSubmit.",
+        "PostCommodityOrderResult shows a 4s notification mapped from MarketplaceLib.AuctionPostResult (CannotFillOrder has Buy-Now/Sell-Now specific text), re-requests CommodityInfo for the item and bumps the slot count if IsPosted().",
+        "Sell order confirm tooltip shows the kCommodityAuctionRake cut and kCommodityOrderListTimeDays duration."
+      ]
+    },
+    "MarketplaceCREDD": {
+      "purpose": "CREDD exchange: buy/sell CREDD now or via orders for in-game credits, with market stats and a transaction log.",
+      "server_state": [
+        "ToggleCREDDExchangeWindow / CREDDExchangeWindowClose",
+        "CREDDExchangeInfoResults(arMarketStats, arOrders): arBuyOrderPrices/arSellOrderPrices[1..3] monPrice/nCount, player's orders",
+        "AccountOperationResults(eOperationType, eResult) with CREDDExchangeLib.CodeEnumAccountOperationResult",
+        "CREDDOperationHistoryResults(tHistory); bound CREDD account currency; pending account item groups (escrow)"
+      ],
+      "notable_logic": [
+        "Requires EconomyParticipation entitlement; interaction 0x52 CREDDExchange is client-fired ToggleCREDDExchangeWindow.",
+        "On show: CREDDExchangeLib.RequestExchangeInfo -> ClientCreddExchangeInfoRequest (traced); Log tab: GetCREDDHistory -> ClientCreddHistoryRequest (traced).",
+        "Refresh button is disabled until CREDDExchangeInfoResults arrives; Act Now price is pre-filled from the top sell (buy tab) or top buy (sell tab) order.",
+        "Buy-now enabled only if price > 0 and <= cash; sell buttons need bound CREDD count > 0.",
+        "Submit via ActionConfirmButton CREDDExchangeSubmit (bBuy, monAmount, bNow) with the pre-tax amount; buy total shown as amount + amount*kfCREDDExchangeBuyTaxMultiplier + kCREDDExchangeBuyRake.",
+        "After submit a WaitingScreen is shown until AccountOperationResults arrives (2s result notification), and RequestExchangeInfo is re-sent.",
+        "Escrowed CREDD count derives from AccountItemLib.GetPendingAccountItemGroups entries with CREDD account currency."
+      ]
+    },
+    "MarketplaceListings": {
+      "purpose": "My Listings window aggregating the player's item auctions/bids, commodity buy/sell orders and CREDD orders, with cancel buttons.",
+      "server_state": [
+        "OwnedItemAuctions, OwnedCommodityOrders, CREDDExchangeInfoResults",
+        "Incremental events: CommodityAuctionRemoved, CommodityAuctionFilledPartial, PostCommodityOrderResult, ItemAuctionWon/Outbid/Expired, ItemCancelResult, ItemAuctionBidPosted, PostItemAuctionResult, ItemAuctionBidResult",
+        "Order/auction expiration times (GetExpirationTime) and reward-property slot limits"
+      ],
+      "notable_logic": [
+        "At addon load it already calls RequestOwnedCommodityOrders, RequestOwnedItemAuctions and RequestExchangeInfo (for the interface-menu alert count), so these requests arrive right after login.",
+        "Opening shows WaitScreen and re-requests all three; the screen hides when any of the three replies is drawn.",
+        "Auction cancel: ItemAuction:Cancel() -> ClientAuctionCancel (traced); commodity cancel: CommodityOrder:Cancel() -> ClientCommodityOrderCancel (traced), only if IsPosted().",
+        "CREDD cancel: CREDDExchangeLib.CancelOrder(order) -> ClientCreddExchangeOrderCancel (traced), then re-requests everything.",
+        "ItemCancelResult with AuctionPostResult.AlreadyHasBid prints MarketplaceListings_CantCancelHasBid; only Ok removes the row.",
+        "Partial fills and new posts are merged into the cached list (compared by object equality) and redrawn; if no cache exists it re-requests."
+      ]
+    },
+    "Vendor": {
+      "purpose": "NPC vendor window with Buy, Sell, Buyback and Repair tabs, stock limits, alt currencies, restocking-fee warning, guild repair and auto-sell-junk option.",
+      "server_state": [
+        "InvokeVendorWindow(unitVendor), VendorItemsUpdated, BuybackItemsUpdated, CloseVendorWindow",
+        "unitVendor:GetVendorItems / GetVendorGroups (idUnique, nStockCount, bFutureStock, bMeetsPreq, nStackSize, tPriceInfo with eCurrencyType1/eAltType1/nAmount1/itemExchange1/eAccountCurrencyType1), GetBuybackItems, GetRepairableItems; IsRepairVendor",
+        "GameLib.GetRepairAllCost, player currencies, guild bank repair funds",
+        "ItemAdded/ItemRemoved (Item.CodeEnumItemUpdateReason Vendor/Buyback), GenericError (Vendor_* codes), ItemDurabilityUpdate, UpdateInventory"
+      ],
+      "notable_logic": [
+        "Interaction 0x31 Vendor is opened by a server reply (client does not self-fire); the server answers with ServerVendorItemsUpdated (0x90b), which fires InvokeVendorWindow (traced). data.xml says VendorItemsUpdated also fires on open and on limited-stock changes.",
+        "If auto-sell-junk is enabled, SellJunkToVendor() (traced to opcode 0x167) is called on every open.",
+        "Buy: BuyItemFromVendor(idUnique, nAmount) -> ClientVendorPurchase (traced); disabled if too expensive, bFutureStock or not bMeetsPreq; quantity capped by nStockCount and affordability.",
+        "Sell: SellItemToVendorById(idItem, nAmount) -> ClientSellItemToVendor (traced); Buyback: BuybackItemFromVendor(id) -> ClientBuybackItemFromVendor (traced).",
+        "Repair: RepairItemVendor(idLocation) / RepairAllItemsVendor(); guild repair via Guild:RepairItemVendor / RepairAllItemsVendor (RepairAllItemsVendor and both guild calls -> opcode 0x14c, traced; RepairItemVendor not traced).",
+        "Feedback is event driven: ItemAdded/ItemRemoved with Vendor/Buyback reasons show success, GenericError Vendor_* codes show failure, ItemDurabilityUpdate increase shows Vendor_RepairsComplete.",
+        "Items with HasRestockingFee() require a second click (first click shows Vendor_RestockAlert).",
+        "Window close calls Event_CancelVending; Buyback/Sell/Repair tabs auto-disable when their lists are empty."
+      ]
+    },
+    "Trading": {
+      "purpose": "Player-to-player secure trade: invite dialog, 8 item slots per side, money offer, commit/accept, decline/error notices.",
+      "server_state": [
+        "P2PTradeInvite(unitInviter), P2PTradeResult(eResult), P2PTradeChange, P2PCancelTrade(eResult), P2PTradeCommit, MoneyTradeLimitChanged",
+        "P2PTrading.GetTradeItems (bIsMine, nId, itemTrading, nQuantity, strIcon, itemModData), GetPartnerTradeMoney, GetMyTradeMoney, IsPartnerCommitted, AmICommitted, IsTrading, CanInitiateTrade",
+        "GameLib.GetMoneyTradeLimit (VIP premium), Trading reward property, EconomyParticipation entitlement"
+      ],
+      "notable_logic": [
+        "knMaxTradeItems = 8 per side; money amount limit 2147483648 copper, clamped to current cash, or to GetMoneyTradeLimit under the VIP premium system.",
+        "Initiator: P2PTradeWithTarget -> P2PTrading.InitiateTrade(unit) -> ClientP2PTradingInitiateTrade (traced); window opens locked (ConfirmBlocker) until P2PTradeResult PlayerAcceptedInvite; items dropped before that are queued and added after acceptance.",
+        "Target: P2PTradeInvite shows invite; Accept -> AcceptInvite (ClientP2PTradingAcceptInvite, traced); Decline -> DeclineInvite (ClientP2PTradingDeclineInvite, traced).",
+        "Drag-drop only accepts items with IsAlwaysTradeable or IsTradeableTo(partner); AddItem(invLoc) -> ClientP2PTradingAddItem (traced); clicking an own slot -> RemoveItem(nId) -> ClientP2PTradingRemoveItem (traced).",
+        "Commit is an ActionConfirmButton CommitTrade (P2PTradeCommit event fires); button text switches Commit->Accept when the partner is committed.",
+        "Cancel while committed: SetMoney(0), UnCommit (ClientP2PTradingCommit, traced) then CancelTrade (ClientP2PTradingCancelTrade, traced).",
+        "Starting any craft UI (StartCircuitCraft/StartCraftingGrid/OpenEngraving) cancels and declines trades; crafting windows likewise close on P2PTradeInvite.",
+        "On reload the addon resumes an active trade using CanInitiateTrade == P2PTradeError_AlreadyTrading."
+      ]
+    },
+    "ResourceConversion": {
+      "purpose": "Resource conversion NPC window: convert items/account currency into other items or reputation in multiples of a source count.",
+      "server_state": [
+        "ResourceConversionOpen(unitVendor) / ResourceConversionClose",
+        "unitVendor:GetResourceConversions(): idConversion, eType (Unit.CodeEnumResourceConversionType Item2Item/Item2Rep/AccountCurrency2Rep), itemSource, itemTarget, nSourceCount, nTargetCount, nAvailableCount, strName, accountCurrencyTooltip",
+        "UpdateInventory and AccountCurrencyChanged (full redraw)"
+      ],
+      "notable_logic": [
+        "Interaction types 0x28 ConvertItem and 0x29 ConvertRep: client fires ResourceConversionOpen itself.",
+        "Slider/edit box limits conversions to nAvailableCount / nSourceCount; rows with nAvailableCount == 0 are blacked out.",
+        "Convert: unitVendor:ConvertResource(idConversion, nConversions * nSourceCount) (passes total source units); -> opcode 0x0d7 (traced).",
+        "No result event: the window simply rebuilds on UpdateInventory/AccountCurrencyChanged, so the server must update inventory/currency (and nAvailableCount) for feedback.",
+        "Close calls Event_CancelConverting."
+      ]
+    },
+    "Inventory": {
+      "purpose": "Player bag window (InventoryBag) plus salvage-all (ImprovedSalvage) and item preview; drag to trash/salvage, stack split, bag slots, supply satchel shortcut.",
+      "server_state": [
+        "UpdateInventory, PlayerEquippedItemChanged (bag changes), ItemModified",
+        "Bag items via the native BagWindow control; GetBagItem/GetBagSlots",
+        "GameLib.SalvageKeyCount, item:DoesSalvageRequireKey, item:CanDelete; SalvageKeyRequiresConfirm event",
+        "LootStackItemSentToTradeskillBag, SupplySatchelOpen/Closed, CraftingLib.GetUniversalSchematicsOwned"
+      ],
+      "notable_logic": [
+        "Auto-opens on InvokeVendorWindow, ShowBank and GuildBank_ShowPersonalInventory.",
+        "knMaxBags = 4 equipped bag slots.",
+        "Delete (drag to trash or drop on world) uses ActionConfirmButton CodeEnumConfirmButtonType.DeleteItem; salvage uses SalvageItem (with a key variant when DoesSalvageRequireKey).",
+        "Code comment: these confirmations are entirely a UI concept; the server must enforce delete/salvage rules itself.",
+        "Stack split via BagWindow:StartSplitStack(item, n) with 1..stack-1.",
+        "ImprovedSalvage (RequestSalvageAll) lists inventory items with CanSalvage() and not CanAutoSalvage(), and salvages the selected one via a SalvageItem confirm button (item:GetInventoryId()).",
+        "Shows the CraftingImprint tutorial when GetUniversalSchematicsOwned is non-empty."
+      ]
+    },
+    "BankViewer": {
+      "purpose": "Personal bank window: bank bag grid, bank bag slots (with store unlock), sorting.",
+      "server_state": [
+        "ShowBank / HideBank (and ToggleBank)",
+        "GameLib.GetNumBankBagSlots, GameLib.knMaxBankBagSlots, bank bag items (bag ids 21+) via BagBtn windows",
+        "AccountEntitlementUpdate (ExtraBankSlots), PersonaUpdateCharacterStats"
+      ],
+      "notable_logic": [
+        "Interaction 0x42 Bank: client fires ShowBank itself; HideBank (and CloseVendorWindow) close it.",
+        "Slots beyond GetNumBankBagSlots are disabled; next slot shows a store unlock when the BankSlots store link is valid.",
+        "ExtraBankSlots entitlement update triggers a rebuild and a 12s 'new bag purchased' alert.",
+        "Item moves are handled by the native bag controls (no Lua requests).",
+        "Close calls Event_CancelBanking."
+      ]
+    },
+    "RealmBankViewer": {
+      "purpose": "Account-shared realm bank window gated by entitlements.",
+      "server_state": [
+        "ShowRealmBank / HideRealmBank",
+        "Entitlements SharedRealmBankUnlock and SharedRealmBankSlots (GetEntitlementCount/GetEntitlementInfo), store links UnlockRealmBank/RealmBankSlots"
+      ],
+      "notable_logic": [
+        "Interaction 0x43 SharedRealmBank: client fires ShowRealmBank itself.",
+        "LockedBlocker shown if SharedRealmBankUnlock entitlement count <= 0.",
+        "Close calls Event_CancelRealmBanking; CloseVendorWindow also hides it.",
+        "Contents use the native BagWindow control; no Lua requests."
+      ]
+    },
+    "SupplySatchel": {
+      "purpose": "Tradeskill materials satchel: category grid of crafting materials with counts vs max stack, drag in from bags, click to take out.",
+      "server_state": [
+        "unitPlayer:GetSupplySatchelItems(0) per category: itemMaterial, nCount, nMaxStackCount, idLocation",
+        "UpdateInventory, PlayerEnteredWorld, LootStackItemSentToTradeskillBag, PremiumTierChanged (VIP stack increase)"
+      ],
+      "notable_logic": [
+        "Drop a bag item: item:CanMoveToSupplySatchel() then item:MoveToSupplySatchel() -> ClientItemMoveToSupplySatchel (traced).",
+        "Click: itemMaterial:TakeFromSupplySatchel(nCount) -> ClientItemMoveFromSupplySatchel (traced).",
+        "Counts colored red at max, orange at >= 90%, warning frame if nCount > nMaxStackCount.",
+        "Window unloads from memory 300s after close; fires SupplySatchelOpen/Closed generic events for the bag window.",
+        "ServerSupplySatchelUpdate has no traced Lua event; refresh relies on UpdateInventory."
+      ]
+    }
+  },
+  "features": {
+    "crafting": {
+      "title": "Crafting (tradeskills, schematics, circuit and coordinate crafting, talents, trainer, runecrafting)",
+      "flow": [
+        "Learning: player interacts with a tradeskill trainer NPC (interaction 0x2b) -> client sends ClientEntityInteract and itself fires InvokeTradeskillTrainerWindow(unitTrainer) -> TradeskillTrainer lists unitTrainer:GetTrainerTradeskills().",
+        "Player clicks Learn/Swap -> CraftingLib.LearnTradeskill(id[, idDropped]) -> ClientTradeskillLearn (traced) -> UI fires TradeskillLearnedFromTHOR locally (non-harvesting) and closes; server is expected to update tradeskill/schematic state (ServerProfessionUpdate 0x860 -> ProfessionUpdated, traced; ServerSchematicAddLearned 0x85f, no Lua event traced) and ProfessionUpdated / TradeSkills_Learned (inferred) refresh Tradeskills.",
+        "Opening a station: player interacts with a crafting station (interaction 0x2c, 'server reply opens it' per trace; server message not traced) -> InvokeCraftingWindow -> CraftingResume: if GetCurrentCraft() has nSchematicId != 0 -> GenericEvent_CraftFromPL(resume) else AlwaysShowTradeskills (Tradeskills schematic list).",
+        "Player picks a schematic and clicks Craft -> GenericEvent_CraftFromPL(id) -> CraftingResume -> GenericEvent_StartCircuitCraft (bIsCircuitBoardCrafting) or GenericEvent_StartCraftingGrid (bIsCoordinateCrafting); if a different craft is in progress a Finish Old / Abandon popup appears first.",
+        "Circuit craft: Crafting window shows preview; player clicks Begin -> CraftingLib.CraftItem(idSchematic) -> NF ClientCraftingCraftItem (inferred) -> server starts the attempt and sends current-craft state (NF ServerCraftingCurrentCraft 0x854, no event traced) -> CraftingUpdateCurrent (inferred) -> InitCraftAttempt draws sockets from GetCurrentCraft().arStats, budget and fail cap.",
+        "Player selects power core, socket properties, charge levels and AP/SP split; all of this is local (tSocketInfo) and previewed with GetCurrentCraft(tSocketInfo) / GetPreviewInfo; Craft enabled when tResult.bIsValidCraft and a bag slot is free.",
+        "Player clicks Craft -> CraftingLib.CompleteCraft(tSocketInfo) -> ClientCraftingComplexCraft (ApSpSplitDelta, ChargeCounts, CraftStats) (traced, depth 2) -> GenericEvent_StartCraftCastBar starts the client-side cast bar.",
+        "Server finishes -> ServerCraftingFinish (0x853) -> CraftingDiscoveryHotCold (d1) and CraftingSchematicComplete (d2) (traced) -> CraftingSummaryScreen shows pass/fail, XP, returned materials; ServerItemAdd delivers the item (ItemAdded / ChannelUpdate_Crafting traced).",
+        "Coordinate craft: CraftingGrid; player optionally picks a catalyst and clicks start -> CraftingLib.CraftItem(idSchematic, itemCatalyst) -> CraftingUpdateCurrent (inferred) -> grid redraw.",
+        "Player buys/places additives -> CraftingLib.AddAdditive(item) -> NF ClientCraftingAdditive (inferred) -> server moves the craft vector and sends current craft -> CraftingUpdateCurrent -> marker drawn at GetCurrentCraft().fVectorX/Y; repeat up to nMaxAdditives.",
+        "Player clicks Craft -> CraftingLib.CompleteCraft() -> ClientCraftingSimpleCraft (traced, depth 2) -> ServerCraftingFinish -> CraftingDiscoveryHotCold(eHotCold, eDirection) (Cold/Warm/Hot/Success + 8-way direction, printed as a hint) and CraftingSchematicComplete; landing in an undiscovered circle -> CraftingSchematicLearned (server likely ServerSchematicAddLearned, event mapping inferred) -> grid rebuilds and summary lists the new schematic.",
+        "Auto/simple crafts (bIsAutoCraft): Tradeskills Simple Craft button (only at a crafting station) -> CraftingLib.CraftItem(id) only, no CompleteCraft -> NF ClientCraftingCraftItemAutoCraft (inferred) -> CraftingSchematicComplete.",
+        "Abandon: CraftingResume ActionConfirmButton CraftingAbandon -> NF ClientCraftingAbandon (inferred) -> GenericEvent_BotchCraft closes crafting windows.",
+        "Interruption: moving/leaving -> CraftingInterrupted (summary closes with movement message, post-craft blockers removed) and CraftingStationClose (Crafting window calls Event_CancelCrafting and closes).",
+        "Talents: Tradeskills Talents tab -> PickTradeskillTalent(idTradeskill, nTier, idTalent) -> ClientTradeskillPickTalent (traced); Reset -> ResetTradeskillTalents(id) -> ClientTradeskillResetTalents (traced); UI redraws after a fixed 1s timer from GetTradeskillTalents/GetTradeskillInfo.",
+        "Tech tree: crafting progress -> ServerAchievementUpdate (0x0af) -> ProfessionAchievementUpdated / TradeskillAchievementUpdate (traced) -> TradeskillTree redraw and summary progress lines.",
+        "Master Craftsman: interaction 0x57 -> client fires MasterCraftsmanOpen -> list GetUniversalSchematicsOwned items -> CraftItem(item) -> CraftingUpdateCurrent -> GenericEvent_StartCircuitCraft (universal schematics need no power core and can be crafted at the Master Craftsman).",
+        "Runecrafting: engraving station interaction 0x4f -> client fires TradeskillEngravingStationOpen -> CraftingResume -> GenericEvent_CraftingResume_OpenEngraving -> Runecrafting; rune creation uses CraftingLib.CraftItem(schematicId) then CraftingSchematicComplete.",
+        "Rune install: drop equipment -> pick rune -> CraftingLib.InstallRuneIntoSlot(item, full rune id array) -> ClientCraftingRuneInstall (traced) -> server modifies item -> ItemModified -> slots redrawn; ServerTradeskillSigilResult -> TradeSkillSigilResult(CraftingLib.CodeEnumTradeskillResult) (traced, not consumed by the stock addon).",
+        "Rune slot add/reroll/clear: ActionConfirmButtons RuneSlotAdd / RuneSlotReroll / RuneSlotClear (gold or service token) -> NF ClientCraftingRuneSlotAdd/Reroll/Clear (inferred) -> ItemModified."
+      ],
+      "events_waited_for": [
+        "InvokeCraftingWindow: crafting station opened (routes to resume or schematic list).",
+        "InvokeTradeskillTrainerWindow(unitTrainer) / CloseTradeskillTrainerWindow: trainer open/close.",
+        "CraftingUpdateCurrent: after CraftItem/AddAdditive/CompleteCraft; Crafting draws sockets only on this, CraftingGrid redraws (or reopens if the current craft became nil), MasterCraftsman hands off to the Crafting window.",
+        "CraftingSchematicComplete(idSchematic, bPass, nEarnedXP, arMaterialReturnedIds, idSchematicCrafted, idItemCrafted): the only trigger for the result panel; ignored if idItemCrafted == 0.",
+        "CraftingDiscoveryHotCold(eHotCold, eDirection): coordinate craft hint and attempt-marker history.",
+        "CraftingSchematicLearned(eTradeskill, idSchematic): rebuild grid / schematic list, summary line.",
+        "CraftingInterrupted: cancels cast bar and post-craft blockers.",
+        "CraftingStationClose: closes Crafting window (with Event_CancelCrafting).",
+        "TradeSkills_Learned / TradeskillLearnedFromTHOR: open/refresh Tradeskills window.",
+        "ProfessionAchievementUpdated / TradeskillAchievementUpdate: tech tree and summary progress.",
+        "TradeskillEngravingStationOpen / TradeskillEngravingStationClose: runecrafting window.",
+        "MasterCraftsmanOpen / MasterCraftsmanClose: universal crafting.",
+        "ItemModified: runecrafting slot redraw after install/add/reroll/clear.",
+        "UpdateInventory / PlayerCurrencyChanged: material, cost and core availability re-checks.",
+        "TradeSkillFloater(unit, strMessage): extra summary text."
+      ],
+      "client_actions": [
+        "CraftingLib.LearnTradeskill(eTradeskill[, eDropped]): learn or swap a tradeskill -> ClientTradeskillLearn (traced).",
+        "CraftingLib.PickTradeskillTalent(eTradeskill, nTier, idTalent) -> ClientTradeskillPickTalent (traced).",
+        "CraftingLib.ResetTradeskillTalents(eTradeskill) -> ClientTradeskillResetTalents (traced).",
+        "CraftingLib.CraftItem(idSchematic[, itemCatalyst]) / CraftItem(item) at Master Craftsman: begin a craft attempt (or perform an auto craft) -> NF ClientCraftingCraftItem / ClientCraftingCraftItemAutoCraft (inferred).",
+        "CraftingLib.AddAdditive(itemAdditive): add one additive to the coordinate craft -> NF ClientCraftingAdditive (inferred).",
+        "CraftingLib.CompleteCraft(tSocketInfo): finish circuit craft with chosen power core/charges/AP-SP -> ClientCraftingComplexCraft (traced, depth 2).",
+        "CraftingLib.CompleteCraft(): finish coordinate craft -> ClientCraftingSimpleCraft (traced, depth 2).",
+        "ActionConfirmButton CodeEnumConfirmButtonType.CraftingAbandon: abandon current craft -> NF ClientCraftingAbandon (inferred).",
+        "CraftingLib.InstallRuneIntoSlot(itemSource, arRuneItemIds) -> ClientCraftingRuneInstall (traced).",
+        "ActionConfirmButton RuneSlotAdd / RuneSlotReroll / RuneSlotClear(item, nSlot, bExtract, bServiceToken) -> NF ClientCraftingRuneSlotAdd / ClientCraftingRuneSlotReroll / ClientCraftingRuneSlotClear (inferred).",
+        "Event_CancelCrafting / Event_CancelMasterCraftsman / Event_CancelEngravingStation / Event_CancelTradeskillTraining: deselect the interaction target and fire the matching close event (no message traced).",
+        "Read-only (client data/state): GetSchematicInfo, GetSchematicList, GetKnownTradeskills, GetTradeskillInfo, GetTradeskillTalents, GetTradeskillTalentRespecCost, GetRelearnCooldown, GetRelearnCost, GetAvailablePowerCores, GetAvailableProperties, GetAvailableAdditives, GetAvailableCatalysts, GetPreviewInfo, GetCurrentCraft, IsAtCraftingStation, IsAtMasterCraftsman, IsAtEngravingStation, GetUniversalSchematicsOwned, GetEngravingInfo, GetValidRuneItems, GetRunecrafting* / GetRuneSet*."
+      ],
+      "implementation_notes": [
+        "The current craft is server state that persists across window closes: every crafting entry point (station, schematic list, Master Craftsman, engraving) first checks GetCurrentCraft() and resumes it; the server must report it accurately (NF ServerCraftingCurrentCraft carries CraftStats, SchematicCount, AdditiveCount, DiscoveryRadiusMultiplier).",
+        "CraftItem only starts the attempt for circuit/coordinate crafts; without a current-craft update -> CraftingUpdateCurrent the Crafting window stays in preview mode with no sockets, and Master Craftsman never hands off.",
+        "CraftingSummaryScreen depends solely on CraftingSchematicComplete; if it never arrives (or idItemCrafted is 0) the cast bar remains and the post-craft blocker is not cleared (CraftingGrid only clears its mouse blocker after 3.25s).",
+        "NF ServerCraftingFinish carries Pass, HotOrCold, Direction, EarnedXp, MaterialReturnedIds; the schematic/item ids in CraftingSchematicComplete appear to be filled client-side from current-craft state (inferred).",
+        "The summary XP bar adds nEarnedXP to GetTradeskillInfo().nXp, so profession XP should be updated after (or at least not before) the finish message to avoid double counting on screen.",
+        "Client-side checks are display-only: materials nNeeded vs nOwned, monMaxCraftingCost vs credits, free bag slot, station range, schematic bIsKnown/bIsOneUse, power core presence, additive affordability, max additives, tResult.bIsValidCraft and fail cap; the server must re-validate all of them.",
+        "Universal schematics (bIsUniversal) need no power core and may be crafted at a Master Craftsman instead of a crafting station.",
+        "Coordinate discovery results use CraftingLib.CodeEnumCraftingDiscoveryHotCold (Cold, Warm, Hot, Success) and CraftingLib.CodeEnumCraftingDirection (None, N, NE, E, SE, S, SW, W, NW); direction None suppresses the hint text.",
+        "Talent pick/reset have no awaited reply: the UI redraws after 1s, so updated nTalentPoints / talent bActive (NF ServerProfessionUpdate) should arrive within that window or the tab shows stale data until reopened.",
+        "Trainer allows 2 active (non-hobby) tradeskills (knMaxTradeskills); swaps pass the dropped tradeskill id; GetRelearnCooldown > 0 blocks swapping. ServerTradeskillRelearnCooldown (0x861) fires ProfessionUpdated (traced).",
+        "Rune install sends the complete desired rune layout, not a single slot; runecrafting result codes are CraftingLib.CodeEnumTradeskillResult (Success, InsufficentFund, InvalidItem, InvalidSlot, MissingEngravingStation, ... RuneSlotLimit).",
+        "Starting a P2P trade (P2PTradeInvite/P2PTradeWithTarget) closes in-progress crafting windows, and opening crafting UIs cancels trades.",
+        "Interaction close: ServerInteractionChange (and death/instance dialogs) close the current NPC window; for crafting stations the close event is CraftingStationClose."
+      ]
+    },
+    "marketplace": {
+      "title": "Marketplace (commodity exchange, item auction house, CREDD exchange, listings)",
+      "flow": [
+        "Commodity: player interacts with a commodities NPC (interaction 0x4b) -> ClientEntityInteract; client fires ToggleMarketplaceWindow itself -> MarketplaceCommodity checks EconomyParticipation entitlement and opens.",
+        "On open -> MarketplaceLib.RequestOwnedCommodityOrders -> ClientRequestOwnedCommodityOrders (traced) -> ServerOwnedCommodityOrders (0x64c) -> OwnedCommodityOrders(arOrders) (traced) -> order-slot counter.",
+        "Category/search/tab change -> rows built hidden and MarketplaceLib.RequestCommodityInfo(itemId) per item -> ClientRequestCommodityInfo (traced) -> ServerCommodityInfoResults (0x24c) -> CommodityInfoResults(nItemId, tStats, tOrders) (traced) -> row shown with top 1/10/50 buy/sell prices.",
+        "Player enters qty/price and confirms -> CommodityOrder.newBuyOrder/newSellOrder + SetCount/SetPrices/SetForceImmediate, posted by ActionConfirmButton MarketplaceCommoditiesSubmit -> NF ClientCommoditySellOrderSubmit (carries the CommodityOrder; buy-side message name inferred) -> ServerCommodityOrderResult (0x6db) -> PostCommodityOrderResult(eResult, order, nActualCost) (traced) -> 4s result banner, re-request CommodityInfo, slot count +1 if IsPosted().",
+        "Order filled partly by others -> ServerCommodityAuctionFilledPartial (0x24a) -> CommodityAuctionFilledPartial(nFilledCount, order) (traced) -> Listings merge; order removed/filled/expired -> ServerCommodityAuctionRemoved (0x24b, no event traced) -> CommodityAuctionRemoved(eAuctionEventType, order) (inferred) -> slot count -1, Listings drop row.",
+        "Auction house: interaction 0x4c -> client fires ToggleAuctionWindow -> MarketplaceAuction opens -> RequestOwnedItemAuctions -> ClientRequestOwnedItemAuctions (traced) -> ServerOwnedItemAuctions (0x64d) -> OwnedItemAuctions (traced) -> auction/bid slot counter.",
+        "Browse/search -> local SearchAuctionableItems resolves item ids (no server hit) -> RequestItemAuctionsByItems/ByFamily/ByCategory/ByType(id(s), nPage, eAuctionSort, bReverse, arFilters, ..., nPropertySort) -> NF ClientAuctionsByFilterRequest (inferred) -> ServerAuctionSearchResults (0x563) -> ItemAuctionSearchResults(nPage, nTotalResults, arAuctions) (traced) -> list + paging, WaitScreen hidden.",
+        "Bid/Buyout -> ActionConfirmButton MarketplaceAuctionBuySubmit(auction, bBuyout, monBid) -> NF ClientAuctionBuyOrderSubmit (inferred) -> ServerAuctionBidResult (0x560) -> ItemAuctionBidResult(eResult, auction) (traced) -> banner; Ok or NotFound re-runs last search.",
+        "Post auction -> select bag item (similar listings fetched via RequestItemAuctionsByItems) -> ActionConfirmButton MarketplaceAuctionSellSubmit(item, monBid, monBuyout) -> NF ClientAuctionSellOrderSubmit (inferred) -> ServerAuctionPostResult (0x6dd) -> PostItemAuctionResult(eResult, auction) (traced) -> banner + RequestOwnedItemAuctions.",
+        "Async auction notifications: ServerAuctionWon (0x564) -> ItemAuctionWon (sold/won loot message), ServerAuctionOutbid (0x562) -> ItemAuctionOutbid, ServerAuctionExpired (0x561) -> ItemAuctionExpired, ServerAuctionBidPosted (0x55f) -> ItemAuctionBidPosted (all traced); each triggers RequestOwnedItemAuctions.",
+        "CREDD: interaction 0x52 -> client fires ToggleCREDDExchangeWindow -> CREDDExchangeLib.RequestExchangeInfo -> ClientCreddExchangeInfoRequest (traced) -> ServerCreddExchangeInfo (0x26a) -> CREDDExchangeInfoResults(arMarketStats, arOrders) (traced) -> prices, refresh re-enabled.",
+        "CREDD trade -> ActionConfirmButton CREDDExchangeSubmit(bBuy, monAmount, bNow) -> NF ClientCreddExchangeBuyOrderSubmit / ClientCreddExchangeSellOrderSubmit (inferred) -> WaitingScreen -> AccountOperationResults(eOperation, eResult) (ServerAccountOperationResult 0x970, traced) -> result banner; UI also re-sends RequestExchangeInfo.",
+        "CREDD log tab -> CREDDExchangeLib.GetCREDDHistory -> ClientCreddHistoryRequest (traced) -> NF ServerCreddOperationHistory -> CREDDOperationHistoryResults(tHistory) (inferred).",
+        "Listings: opened from menu or from any exchange -> RequestOwnedCommodityOrders + RequestOwnedItemAuctions + RequestExchangeInfo -> three result events -> grouped lists (also requested at addon load for the menu alert).",
+        "Cancel: ItemAuction:Cancel() -> ClientAuctionCancel (traced) -> ServerAuctionCancelResult (0x565) -> ItemCancelResult(eResult, auction) (traced); CommodityOrder:Cancel() -> ClientCommodityOrderCancel (traced) -> CommodityAuctionRemoved (inferred); CREDDExchangeLib.CancelOrder(order) -> ClientCreddExchangeOrderCancel (traced) then full re-request.",
+        "Server disables a market -> ServerMarketplaceStatus (0x640) -> ItemAuctionsDisabled / CommodityAuctionsDisabled (traced) and closes the current NPC interaction window.",
+        "Leaving range -> ServerInteractionChange closes -> MarketplaceWindowClose / AuctionWindowClose / CREDDExchangeWindowClose; closing from UI calls Event_CancelCommodities / Event_CancelAuctionhouse / Event_CancelCREDDExchange."
+      ],
+      "events_waited_for": [
+        "ToggleMarketplaceWindow / ToggleAuctionWindow / ToggleCREDDExchangeWindow: client-fired on NPC interaction; open the windows.",
+        "CommodityInfoResults: one per requested item id; rows stay invisible until it arrives.",
+        "OwnedCommodityOrders / OwnedItemAuctions: slot counters and Listings content.",
+        "PostCommodityOrderResult(eResult, order, nActualCost): commodity post feedback.",
+        "CommodityAuctionRemoved / CommodityAuctionFilledPartial: keep counts and Listings current.",
+        "ItemAuctionSearchResults(nPage, nTotalResults, arAuctions): fills buy list or sell-side similar listings; WaitScreen waits on it.",
+        "PostItemAuctionResult / ItemAuctionBidResult / ItemCancelResult: auction feedback.",
+        "ItemAuctionWon / ItemAuctionOutbid / ItemAuctionExpired / ItemAuctionBidPosted: async notifications.",
+        "CREDDExchangeInfoResults(arMarketStats, arOrders): CREDD prices and the player's CREDD orders.",
+        "AccountOperationResults(eOperation, eResult): CREDD transaction result (clears WaitingScreen).",
+        "CREDDOperationHistoryResults(tHistory): CREDD log.",
+        "ItemAuctionsDisabled / CommodityAuctionsDisabled: market availability.",
+        "MarketplaceWindowClose / AuctionWindowClose / CREDDExchangeWindowClose: range/interaction close.",
+        "PlayerCurrencyChanged / UpdateInventory / AccountInventoryUpdate: affordability and sellable lists."
+      ],
+      "client_actions": [
+        "MarketplaceLib.RequestOwnedCommodityOrders() -> ClientRequestOwnedCommodityOrders (traced).",
+        "MarketplaceLib.RequestCommodityInfo(idItem) -> ClientRequestCommodityInfo (traced).",
+        "MarketplaceLib.RequestOwnedItemAuctions() -> ClientRequestOwnedItemAuctions (traced).",
+        "MarketplaceLib.RequestItemAuctionsByItems / ByFamily / ByCategory / ByType(..., nPage, eAuctionSort, bReverse, arFilters, nil, nil, nPropertySort) -> NF ClientAuctionsByFilterRequest (inferred).",
+        "CommodityOrder.newBuyOrder / newSellOrder(idItem), :SetCount, :SetPrices, :SetForceImmediate, :CanPost: client-side order construction/validation.",
+        "ActionConfirmButton MarketplaceCommoditiesSubmit(order) -> NF ClientCommoditySellOrderSubmit (inferred).",
+        "ActionConfirmButton MarketplaceAuctionSellSubmit(item, monBid, monBuyout) -> NF ClientAuctionSellOrderSubmit (inferred).",
+        "ActionConfirmButton MarketplaceAuctionBuySubmit(auction, bBuyout, monBid) -> NF ClientAuctionBuyOrderSubmit (inferred).",
+        "ItemAuction:Cancel() -> ClientAuctionCancel (traced); CommodityOrder:Cancel() -> ClientCommodityOrderCancel (traced).",
+        "CREDDExchangeLib.RequestExchangeInfo() -> ClientCreddExchangeInfoRequest (traced).",
+        "CREDDExchangeLib.GetCREDDHistory() -> ClientCreddHistoryRequest (traced).",
+        "CREDDExchangeLib.CancelOrder(order) -> ClientCreddExchangeOrderCancel (traced).",
+        "ActionConfirmButton CREDDExchangeSubmit(bBuy, monAmount, bNow) -> NF ClientCreddExchangeBuyOrderSubmit / ClientCreddExchangeSellOrderSubmit (inferred).",
+        "Local only: GetCommodityFamilies/Categories/Types, SearchCommodityItems, GetAuctionableFamilies/Categories/Types, SearchAuctionableItems, GetItemProperties, GetItemAuctionCost, GetMaxCommodityOrders, GetMaxAuctions, GetMaxBids.",
+        "Event_CancelCommodities / Event_CancelAuctionhouse / Event_CancelCREDDExchange: end the NPC interaction (no message traced)."
+      ],
+      "implementation_notes": [
+        "Commodity rows are hidden until CommodityInfoResults with the matching nItemId arrives; a server that ignores ClientRequestCommodityInfo makes the exchange look empty. Reply once per requested item, including items with no orders (zero prices are shown as 'no data').",
+        "tStats must provide arBuyOrderPrices and arSellOrderPrices with at least 3 entries (indexed 1..3, each with monPrice and nCount) and nSellOrderCount; the UI indexes them unconditionally. CREDD stats use the same shape.",
+        "The auction search WaitScreen and CREDD WaitingScreen only clear on ItemAuctionSearchResults / AccountOperationResults respectively; always reply, even with zero results or an error.",
+        "Result enum for commodity and auction posts/bids/cancels is MarketplaceLib.AuctionPostResult (Ok, DbFailure, Item_BadId, NotReady, CannotFillOrder, TooManyOrders, OrderTooBig, NotFound, BidTooLow, OwnItem, BidTooHigh, AlreadyHasBid, NotEnoughToFillQuantity, NotEnoughCash, ItemAuctionDisabled, CommodityDisabled, TooManyBids); CREDD uses CREDDExchangeLib.CodeEnumAccountOperationResult.",
+        "Buy Now / Sell Now are normal orders with ForceImmediate set; CannotFillOrder is the expected reply when no matching order can fill them.",
+        "Client-side commodity checks (display only): price >= 1 copper, 1 <= qty <= MarketplaceLib.kMaxCommodityOrder, buy cost includes max(total*kfCommodityBuyOrderTaxMultiplier, knCommodityBuyOrderTaxMinimum), sell shows kCommodityAuctionRake cut, CommodityAccess reward property, order slot limit from CommodityOrders reward property.",
+        "Client-side auction checks: item IsAuctionable and an instance; bid >= 1; bid <= buyout when buyout > 0; bid >= max(minBid, currentBid) and <= cash; cannot bid on own or when already top bidder; AuctionAccess reward property; listing duration kItemAuctionListTimeDays; deposit from GetItemAuctionCost.",
+        "Auction search paging is 0-based (nPage), page size MarketplaceLib.kAuctionSearchPageSize; nTotalResults drives page buttons.",
+        "Cancelling an auction with bids is expected to fail with AlreadyHasBid (MarketplaceListings shows a dedicated message).",
+        "All three exchanges plus Listings require the EconomyParticipation entitlement (guests are refused client-side); Listings polls owned orders/auctions/CREDD at login.",
+        "Partial fills and posts are matched to cached orders by object identity, so order ids in update messages should be stable.",
+        "ItemAuctionWon is used both for won and sold auctions (aucCurrent:IsOwned() picks the message).",
+        "CREDD submit passes the pre-tax amount; the UI adds kfCREDDExchangeBuyTaxMultiplier and kCREDDExchangeBuyRake for display. Bound CREDD comes from AccountItemLib CREDD account currency; escrow from pending account item groups."
+      ]
+    },
+    "vendor": {
+      "title": "NPC Vendor (buy, sell, buyback, repair)",
+      "flow": [
+        "Player interacts with a vendor NPC (interaction 0x31) -> ClientEntityInteract -> server reply opens the window (trace: 'server reply opens it'; ServerVendorItemsUpdated 0x90b fires InvokeVendorWindow, traced) -> InvokeVendorWindow(unitVendor) -> Vendor window opens and Inventory auto-opens.",
+        "If the auto-sell-junk option is on -> SellJunkToVendor() -> opcode 0x167 (traced; unnamed in NF).",
+        "UI reads unitVendor:GetVendorGroups/GetVendorItems/GetBuybackItems/GetRepairableItems and IsRepairVendor(unitVendor); tabs without data are disabled.",
+        "Buy: select item, set quantity -> BuyItemFromVendor(idUnique, nQuantity) -> ClientVendorPurchase (traced) -> server adds item (ServerItemAdd -> ItemAdded with Item.CodeEnumItemUpdateReason.Vendor, traced) and deducts currency (PlayerCurrencyChanged) -> success banner; on failure GenericError (ServerGenericError 0x106 / ServerItemError 0x56a, traced) with GameLib.CodeEnumGenericError.Vendor_* -> failure banner.",
+        "Limited stock change -> VendorItemsUpdated (server message presumably ServerVendorItemsUpdated, inferred) -> redraw.",
+        "Sell: SellItemToVendorById(idItem, nQuantity) -> ClientSellItemToVendor (traced) -> ItemRemoved(reason Vendor) -> 'sold' banner; buyback list grows -> ServerBuybackItems (0x0bc) / ServerBuybackItemUpdated (0x0ba) -> BuybackItemsUpdated (traced).",
+        "Buyback: BuybackItemFromVendor(idItem) -> ClientBuybackItemFromVendor (traced) -> ItemAdded(reason Buyback) + ServerBuybackItemRemoved (0x0bd) -> BuybackItemsUpdated (traced).",
+        "Repair: RepairItemVendor(idLocation) / RepairAllItemsVendor() (or Guild:RepairItemVendor / RepairAllItemsVendor for guild funds) -> durability updates (0x1a7 -> ItemDurabilityUpdate, traced; 0x14d -> RepairItemCompleted, traced) -> Vendor_RepairsComplete banner.",
+        "Close: walking away / interacting elsewhere -> ServerInteractionChange closes -> CloseVendorWindow; closing the window calls Event_CancelVending."
+      ],
+      "events_waited_for": [
+        "InvokeVendorWindow(unitVendor): opens the window.",
+        "VendorItemsUpdated: vendor list or limited stock changed.",
+        "BuybackItemsUpdated: buyback list changed.",
+        "ItemAdded / ItemRemoved (eReason Vendor or Buyback): purchase/sale confirmation banners.",
+        "GenericError(eError, strMessage): purchase/sale failures (Vendor_* codes, Item_InventoryFull, Faction_NotEnoughRep, Item_NeedsRepair, ...).",
+        "ItemDurabilityUpdate(item, nOldValue): repair confirmation.",
+        "UpdateInventory / PlayerCurrencyChanged / GuildWarCoinsChanged: redraw and affordability.",
+        "GuildChange / GuildBankWithdraw: guild repair availability.",
+        "CloseVendorWindow: close (also closes BankViewer/RealmBankViewer)."
+      ],
+      "client_actions": [
+        "BuyItemFromVendor(idUnique, nQuantity) -> ClientVendorPurchase (traced).",
+        "SellItemToVendorById(idItem, nQuantity) / SellItemToVendor(nInventoryLocation, nQuantity) -> ClientSellItemToVendor (traced).",
+        "BuybackItemFromVendor(idItem) -> ClientBuybackItemFromVendor (traced).",
+        "SellJunkToVendor() -> 0x167 (traced).",
+        "RepairItemVendor(nInventoryLocation) / RepairAllItemsVendor(): repair with own currency (RepairAllItemsVendor -> opcode 0x14c, traced; RepairItemVendor not traced).",
+        "Guild:RepairItemVendor(idLocation) / Guild:RepairAllItemsVendor(): repair from guild funds (both -> opcode 0x14c, traced).",
+        "Event_CancelVending(): end vendor interaction.",
+        "Read-only: unitVendor:GetVendorItems, GetVendorGroups, GetBuybackItems, GetRepairableItems, IsRepairVendor, GameLib.GetRepairAllCost, item:HasRestockingFee."
+      ],
+      "implementation_notes": [
+        "The vendor window is not client-fired: the server must answer the interaction with the vendor inventory message that triggers InvokeVendorWindow (ServerVendorItemsUpdated 0x90b -> InvokeVendorWindow, traced).",
+        "Vendor items are keyed by idUnique; BuyItemFromVendor passes that id plus quantity. nStockCount 0 means unlimited; > 0 caps the spinner; bFutureStock and bMeetsPreq false disable buying.",
+        "Prices come from tPriceInfo (eCurrencyType1/eAltType1/nAmount1, optional second price, itemExchange1 for item costs, eAccountCurrencyType1 for account currency); the UI caps quantity by what the player can afford for both prices.",
+        "There is no dedicated purchase-result event: success is shown only via ItemAdded/ItemRemoved with Item.CodeEnumItemUpdateReason Vendor/Buyback, failure only via GenericError with GameLib.CodeEnumGenericError Vendor_* codes. Send the correct update reason or no confirmation appears.",
+        "Repair-tab entries reuse idLocation as their idUnique (RefreshRepairTab sets tItem.idUnique = tItem.idLocation); RepairItemVendor takes that inventory location.",
+        "Restocking fee items require a second click client-side; the server should still charge per its rules.",
+        "Guild repair checks remaining daily guild repair allowance and guild funds client-side only.",
+        "All money/stock checks are UI-side gating; the server must validate range (Vendor_TooFar), funds, stock, prerequisites and inventory space."
+      ]
+    },
+    "trading": {
+      "title": "Player-to-player trading",
+      "flow": [
+        "Initiator drags an item onto a player or uses the trade option -> P2PTradeWithTarget(unit, strType, itemData) -> EconomyParticipation check -> P2PTrading.InitiateTrade(unit) -> ClientP2PTradingInitiateTrade (traced); returns P2PTrading.P2PTradeError_* synchronously; on P2PTradeError_Ok the trade window opens locked and any dragged item is queued.",
+        "Server forwards invite -> ServerP2PTradeInvite (0x193) -> P2PTradeInvite(unitInviter) (traced) -> target sees the invite dialog.",
+        "Target accepts -> P2PTrading.AcceptInvite() -> ClientP2PTradingAcceptInvite (traced) -> target window opens; declines -> P2PTrading.DeclineInvite() -> ClientP2PTradingDeclineInvite (traced).",
+        "Server notifies -> ServerP2PTradeResult (0x196) -> P2PTradeResult(eResult) (traced): PlayerAcceptedInvite unlocks the initiator, who now sends the queued P2PTrading.AddItem calls; PlayerDeclinedInvite shows the decline notice.",
+        "Add item: drag bag item (must be IsAlwaysTradeable or IsTradeableTo(partner), max 8) -> P2PTrading.AddItem(invLoc) -> ClientP2PTradingAddItem (traced) -> ServerP2PTradeUpdateItem (0x18e) -> P2PTradeChange (traced) -> both windows redraw from GetTradeItems.",
+        "Remove item: click own slot -> P2PTrading.RemoveItem(nId) -> ClientP2PTradingRemoveItem (traced) -> ServerP2PTradeItemRemoved (0x195) -> P2PTradeChange (traced).",
+        "Money: edit cash box (clamped to cash / VIP trade limit) -> P2PTrading.SetMoney(n) -> ClientP2PTradingSetMoney (traced) -> ServerP2PTradeUpdateMoney (0x198) -> P2PTradeChange (traced) -> partner cash shown via GetPartnerTradeMoney.",
+        "Commit: ActionConfirmButton CommitTrade -> P2PTradeCommit event (data.xml) and commit message (NF ClientP2PTradingCommit, inferred for commit; UnCommit -> ClientP2PTradingCommit is traced) -> ServerP2PTradeResult with InitiatorCommitted / TargetCommitted -> CommitIndicator, button text Commit -> Accept.",
+        "Both committed -> trade executes -> ServerP2PTradeResult (FinishedSuccess, or errors) -> P2PTradeResult and P2PCancelTrade (both traced from 0x196) -> window resets; item moves arrive as normal inventory updates.",
+        "Cancel: P2PTrading.CancelTrade() -> ClientP2PTradingCancelTrade (traced); if already committed the UI first sends SetMoney(0) and UnCommit -> partner gets P2PCancelTrade.",
+        "Zone change -> ServerChangeWorld fires P2PCancelTrade (traced); opening crafting UIs cancels and declines trades from the client."
+      ],
+      "events_waited_for": [
+        "P2PTradeInvite(unitInviter): show invite to the target.",
+        "P2PTradeResult(eResult): accepted/declined/commit state changes (P2PTrading.P2PTradeResultCode_*).",
+        "P2PTradeChange: items or money changed on either side; triggers full redraw from P2PTrading getters.",
+        "P2PCancelTrade(eResult): trade ended; ErrorInitiating and TargetNotAllowedToTrade show specific notices.",
+        "P2PTradeCommit: local commit confirmation (focus).",
+        "P2PTradeWithTarget(unit, strType, itemData): client-side request to start a trade.",
+        "MoneyTradeLimitChanged / PremiumTierChanged: VIP money limit and Trading reward property (trade cancelled if it becomes 0)."
+      ],
+      "client_actions": [
+        "P2PTrading.InitiateTrade(unit) -> ClientP2PTradingInitiateTrade (traced); returns P2PTradeError code.",
+        "P2PTrading.AcceptInvite() -> ClientP2PTradingAcceptInvite (traced).",
+        "P2PTrading.DeclineInvite() -> ClientP2PTradingDeclineInvite (traced).",
+        "P2PTrading.AddItem(nInventoryLocation) -> ClientP2PTradingAddItem (traced); returns success.",
+        "P2PTrading.RemoveItem(nId) -> ClientP2PTradingRemoveItem (traced).",
+        "P2PTrading.SetMoney(nCopper) -> ClientP2PTradingSetMoney (traced).",
+        "ActionConfirmButton CommitTrade -> commit (NF ClientP2PTradingCommit, inferred).",
+        "P2PTrading.UnCommit() -> ClientP2PTradingCommit (traced).",
+        "P2PTrading.CancelTrade() -> ClientP2PTradingCancelTrade (traced).",
+        "Read-only: CanInitiateTrade, IsTrading, GetTradeItems, GetMyTradeMoney, GetPartnerTradeMoney, AmICommitted, IsPartnerCommitted, GameLib.GetMoneyTradeLimit."
+      ],
+      "implementation_notes": [
+        "The initiator's window stays locked (ConfirmBlocker, cash box disabled) until P2PTradeResult PlayerAcceptedInvite arrives; without it the initiator can never add items.",
+        "Items dropped before acceptance are only queued client-side and sent as AddItem after acceptance, so the server should accept AddItem only after both parties are in the session.",
+        "Every visual update comes from P2PTradeChange followed by the P2PTrading getters; the client's trade state must be updated by ServerP2PTradeUpdateItem / ServerP2PTradeItemRemoved / ServerP2PTradeUpdateMoney for both sides.",
+        "Result enum: P2PTrading.P2PTradeResultCode_* (PlayerAcceptedInvite, PlayerDeclinedInvite, InitiatorCommitted, TargetCommitted, InitiatorUnCommitted, TargetUnCommitted, FinishedSuccess, PlayerCanceled, ErrorInitiating, TargetNotAllowedToTrade, TargetBusy, NothingToTrade, MissingPlayer, PlayerLogOut, DbFailed, DbFailedToInit, ErrorAddingItem, ErrorRemovingItem); synchronous errors: P2PTrading.P2PTradeError_* (AlreadyTrading, InCombat, Dead, TargetRangeMax, TargetFaction, NotEnoughMoney, ItemLocked, ...).",
+        "ServerP2PTradeResult fires both P2PTradeResult and P2PCancelTrade per trace; the cancel handler resets the window, so terminal results should use this path.",
+        "A partner change (items/money) after commit should un-commit both sides (InitiatorUnCommitted/TargetUnCommitted exist); the stock UI's own uncommit path immediately cancels the trade.",
+        "Client limits: 8 items per side; money up to 2147483648 copper and current cash; VIP premium system caps money at GetMoneyTradeLimit and requires Trading reward property; guests (no EconomyParticipation) cannot initiate.",
+        "Tradeability is pre-checked with item:IsAlwaysTradeable() / IsTradeableTo(partner); the server must still reject soulbound/locked items (P2PTradeError_ItemLocked, BindUnique, etc.).",
+        "Changing world cancels the trade (ServerChangeWorld -> P2PCancelTrade)."
+      ]
+    }
+  }
+}

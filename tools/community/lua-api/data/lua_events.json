@@ -1,0 +1,500 @@
+{
+ "note": "Derived from LuaEvent.tbl (id, event name, parameter type string): events the server fires by id with ServerQuestLuaEvent (0x359).",
+ "rows": [
+  {
+   "id": 2,
+   "event": "AlertReputation",
+   "params": "s"
+  },
+  {
+   "id": 3,
+   "event": "AlertChallenge",
+   "params": "i"
+  },
+  {
+   "id": 4,
+   "event": "SoldierHoldoutStart",
+   "params": "i"
+  },
+  {
+   "id": 5,
+   "event": "SoldierHoldoutNextWave",
+   "params": "b"
+  },
+  {
+   "id": 6,
+   "event": "SoldierHoldoutEnd",
+   "params": "i"
+  },
+  {
+   "id": 7,
+   "event": "AlertChallengeSucceed",
+   "params": "i"
+  },
+  {
+   "id": 8,
+   "event": "AlertChallengeFail",
+   "params": "i"
+  },
+  {
+   "id": 9,
+   "event": "AlertSpacehandStartFishing",
+   "params": "i"
+  },
+  {
+   "id": 10,
+   "event": "AlertSpacehandUpdateFishing",
+   "params": "i"
+  },
+  {
+   "id": 11,
+   "event": "AlertSpacehandSucceedFishing",
+   "params": ""
+  },
+  {
+   "id": 12,
+   "event": "AlertSpacehandFailFishing",
+   "params": ""
+  },
+  {
+   "id": 13,
+   "event": "StoryPanelDialogShow",
+   "params": "isi"
+  },
+  {
+   "id": 14,
+   "event": "LeftDemoArea",
+   "params": ""
+  },
+  {
+   "id": 15,
+   "event": "ResourceScanClear",
+   "params": ""
+  },
+  {
+   "id": 16,
+   "event": "ResourceScanAdd",
+   "params": "siiii"
+  },
+  {
+   "id": 17,
+   "event": "PursuitIndicatorUpdate",
+   "params": "ib"
+  },
+  {
+   "id": 18,
+   "event": "PursuitIndicatorShow",
+   "params": ""
+  },
+  {
+   "id": 19,
+   "event": "PursuitIndicatorHide",
+   "params": ""
+  },
+  {
+   "id": 20,
+   "event": "ShowVote",
+   "params": "iib"
+  },
+  {
+   "id": 21,
+   "event": "HideVote",
+   "params": ""
+  },
+  {
+   "id": 22,
+   "event": "PopulateVote",
+   "params": "iii"
+  },
+  {
+   "id": 23,
+   "event": "AdvMalgraveShowResource",
+   "params": ""
+  },
+  {
+   "id": 24,
+   "event": "AdvMalgraveUpdateResource",
+   "params": "iiiii"
+  },
+  {
+   "id": 26,
+   "event": "AdvMalgraveHideResource",
+   "params": ""
+  },
+  {
+   "id": 27,
+   "event": "AdvMalgraveResourceSet",
+   "params": "ii"
+  },
+  {
+   "id": 28,
+   "event": "ProfessionShow",
+   "params": "i"
+  },
+  {
+   "id": 29,
+   "event": "ProfessionHide",
+   "params": ""
+  },
+  {
+   "id": 30,
+   "event": "ShowClueUI",
+   "params": ""
+  },
+  {
+   "id": 31,
+   "event": "HideClueUI",
+   "params": ""
+  },
+  {
+   "id": 32,
+   "event": "PopulateClueUI",
+   "params": "ii"
+  },
+  {
+   "id": 33,
+   "event": "ShowCost",
+   "params": "ii"
+  },
+  {
+   "id": 34,
+   "event": "ScoreBoardDisplay",
+   "params": "b"
+  },
+  {
+   "id": 35,
+   "event": "ScoreBoardUpdate",
+   "params": "ii"
+  },
+  {
+   "id": 36,
+   "event": "ShowAugment",
+   "params": "b"
+  },
+  {
+   "id": 37,
+   "event": "UpdateAugment",
+   "params": "i"
+  },
+  {
+   "id": 38,
+   "event": "CraftingTutorial",
+   "params": "i"
+  },
+  {
+   "id": 39,
+   "event": "VoteResult",
+   "params": "ii"
+  },
+  {
+   "id": 40,
+   "event": "ShowTutorial",
+   "params": "i"
+  },
+  {
+   "id": 41,
+   "event": "Show_Press_F_Window",
+   "params": "b"
+  },
+  {
+   "id": 42,
+   "event": "WhitevaleAdvResource",
+   "params": "iiii"
+  },
+  {
+   "id": 43,
+   "event": "WhitevaleArea",
+   "params": "iiii"
+  },
+  {
+   "id": 44,
+   "event": "ShowProfessionSelection",
+   "params": ""
+  },
+  {
+   "id": 45,
+   "event": "VoteTimerCancel",
+   "params": ""
+  },
+  {
+   "id": 46,
+   "event": "WhitevaleAdvShow",
+   "params": "b"
+  },
+  {
+   "id": 47,
+   "event": "NWAdventureResource",
+   "params": "ii"
+  },
+  {
+   "id": 48,
+   "event": "KillDeathDisplay",
+   "params": "b"
+  },
+  {
+   "id": 49,
+   "event": "KillDeathUpdate",
+   "params": "s"
+  },
+  {
+   "id": 50,
+   "event": "ShowBattleUI",
+   "params": "iiiii"
+  },
+  {
+   "id": 51,
+   "event": "HideBattleUI",
+   "params": ""
+  },
+  {
+   "id": 52,
+   "event": "UpdateEnemy",
+   "params": "iiiii"
+  },
+  {
+   "id": 53,
+   "event": "UpdateSelf",
+   "params": "iiiii"
+  },
+  {
+   "id": 54,
+   "event": "PvP_CTF_FlagSpawned",
+   "params": "i"
+  },
+  {
+   "id": 55,
+   "event": "PvP_CTF_FlagCollected",
+   "params": "i"
+  },
+  {
+   "id": 56,
+   "event": "PvP_CTF_FlagSocketed",
+   "params": "i"
+  },
+  {
+   "id": 57,
+   "event": "PvP_CTF_FlagDropped",
+   "params": "i"
+  },
+  {
+   "id": 58,
+   "event": "PvP_CTF_FlagStolen",
+   "params": "i"
+  },
+  {
+   "id": 59,
+   "event": "PvP_CTF_FlagRecovered",
+   "params": "i"
+  },
+  {
+   "id": 60,
+   "event": "PvP_CTF_FlagStolenDroppedCollected",
+   "params": "i"
+  },
+  {
+   "id": 62,
+   "event": "PvP_HTL_TimeToBeat",
+   "params": "ib"
+  },
+  {
+   "id": 63,
+   "event": "PvP_HTL_Respawn",
+   "params": ""
+  },
+  {
+   "id": 64,
+   "event": "NWADV_ShowUI",
+   "params": ""
+  },
+  {
+   "id": 65,
+   "event": "NWADV_HideUI",
+   "params": ""
+  },
+  {
+   "id": 66,
+   "event": "NWADV_UpdateProgress",
+   "params": "i"
+  },
+  {
+   "id": 67,
+   "event": "NWADV_UpdateLevel",
+   "params": "i"
+  },
+  {
+   "id": 68,
+   "event": "NWADV_SkeechBases",
+   "params": "i"
+  },
+  {
+   "id": 69,
+   "event": "NWADV_MoodieBases",
+   "params": "i"
+  },
+  {
+   "id": 70,
+   "event": "NWADV_MeleeShrine",
+   "params": "ii"
+  },
+  {
+   "id": 71,
+   "event": "NWADV_MagicShrine",
+   "params": "ii"
+  },
+  {
+   "id": 72,
+   "event": "NWADV_HunterShrine",
+   "params": "ii"
+  },
+  {
+   "id": 74,
+   "event": "PvP_HTL_CaptureModifier",
+   "params": "ii"
+  },
+  {
+   "id": 75,
+   "event": "PvP_HTL_PrepPhase",
+   "params": "b"
+  },
+  {
+   "id": 76,
+   "event": "Farside_UpdateEnemyAttacks",
+   "params": "iiii"
+  },
+  {
+   "id": 77,
+   "event": "Farside_UpdateUnits",
+   "params": "iiiii"
+  },
+  {
+   "id": 78,
+   "event": "Farside_UpdateTrainers",
+   "params": "iiiib"
+  },
+  {
+   "id": 79,
+   "event": "Farside_NewDay",
+   "params": "iii"
+  },
+  {
+   "id": 80,
+   "event": "Farside_UpdateResources",
+   "params": "iiiii"
+  },
+  {
+   "id": 81,
+   "event": "Farside_UpdateEnemyBuilding",
+   "params": "iiii"
+  },
+  {
+   "id": 82,
+   "event": "Farside_UpdateResourceSummary",
+   "params": "ii"
+  },
+  {
+   "id": 83,
+   "event": "Farside_OpenTrainerWindow",
+   "params": "iiii"
+  },
+  {
+   "id": 84,
+   "event": "Farside_HideGemini",
+   "params": ""
+  },
+  {
+   "id": 85,
+   "event": "PvP_Sabotage_BombCarrier",
+   "params": "iii"
+  },
+  {
+   "id": 86,
+   "event": "PvP_Sabotage_BombDropped",
+   "params": "i"
+  },
+  {
+   "id": 87,
+   "event": "NWADV_KillDeathRatio",
+   "params": "ii"
+  },
+  {
+   "id": 88,
+   "event": "AdvLevianBayShowUI",
+   "params": ""
+  },
+  {
+   "id": 89,
+   "event": "AdvLevianBayUpdateProgress",
+   "params": "i"
+  },
+  {
+   "id": 90,
+   "event": "AdvLevianBayUpdatePosition",
+   "params": "iiib"
+  },
+  {
+   "id": 91,
+   "event": "AdvLevianBayHideUI",
+   "params": ""
+  },
+  {
+   "id": 92,
+   "event": "AdvLevianBayTeamDead",
+   "params": "i"
+  },
+  {
+   "id": 93,
+   "event": "Protogames_PersonalPoint",
+   "params": "i"
+  },
+  {
+   "id": 94,
+   "event": "Protogames_EventTally",
+   "params": "ii"
+  },
+  {
+   "id": 95,
+   "event": "Protogames_PhineasFlavor",
+   "params": "s"
+  },
+  {
+   "id": 96,
+   "event": "Dungeons_IncreasePoints",
+   "params": "i"
+  },
+  {
+   "id": 97,
+   "event": "PvP_CTF_NeutralDespawned",
+   "params": "i"
+  },
+  {
+   "id": 103,
+   "event": "ArcterraShow",
+   "params": ""
+  },
+  {
+   "id": 104,
+   "event": "ArcterraUpdatePoints",
+   "params": "i"
+  },
+  {
+   "id": 105,
+   "event": "ArcterraUpdateTimer",
+   "params": "iii"
+  },
+  {
+   "id": 106,
+   "event": "PVP_BG_HALLS_ROUND_WINNER",
+   "params": "ii"
+  },
+  {
+   "id": 107,
+   "event": "PVP_BG_HALLS_R2_WINNER",
+   "params": "i"
+  },
+  {
+   "id": 108,
+   "event": "PVP_BG_HALLS_R3_WINNER",
+   "params": "i"
+  }
+ ]
+}
