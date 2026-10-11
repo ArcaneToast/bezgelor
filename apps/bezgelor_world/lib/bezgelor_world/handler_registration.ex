@@ -38,7 +38,6 @@ defmodule BezgelorWorld.HandlerRegistration do
     ItemMoveHandler,
     ItemSplitHandler,
     MailHandler,
-    MountHandler,
     NpcHandler,
     PetHandler,
     QuestHandler,
@@ -123,10 +122,6 @@ defmodule BezgelorWorld.HandlerRegistration do
     {:client_mail_return, MailHandler},
     # Reputation
     {:client_reputation_info, ReputationHandler},
-    # Mounts
-    {:client_mount_summon, MountHandler},
-    {:client_mount_dismiss, MountHandler},
-    {:client_mount_set_favorite, MountHandler},
     # Pets
     {:client_pet_summon, PetHandler},
     {:client_pet_dismiss, PetHandler},

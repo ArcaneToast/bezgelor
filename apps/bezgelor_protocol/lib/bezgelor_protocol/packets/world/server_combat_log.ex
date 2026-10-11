@@ -10,6 +10,9 @@ defmodule BezgelorProtocol.Packets.World.ServerCombatLog do
       killed and periodic bits, damage type (3 bits), effect type (8 bits),
       cast data.
     * `{:deflect, %{multi_hit: bool, cast_data: ...}}` - CombatLogDeflect (type 17).
+    * `{:mount, %{dismounted: bool, cast_data: ...}}` - CombatLogMount (type 25):
+      the client's combat log shows "<target> summons a mount" or, with
+      `dismounted`, "<target> dismounted".
 
   Cast data (CombatLogCastData): caster id, target id (uint32), spell4 id (18 bits),
   combat result (4 bits).
@@ -20,6 +23,7 @@ defmodule BezgelorProtocol.Packets.World.ServerCombatLog do
 
   @type_damage 3
   @type_deflect 17
+  @type_mount 25
 
   defstruct [:entry]
 
@@ -51,6 +55,14 @@ defmodule BezgelorProtocol.Packets.World.ServerCombatLog do
      |> PacketWriter.write_bits(@type_deflect, 6)
      |> write_bool(Map.get(d, :multi_hit, false))
      |> write_cast_data(d.cast_data)}
+  end
+
+  def write(%__MODULE__{entry: {:mount, m}}, writer) do
+    {:ok,
+     writer
+     |> PacketWriter.write_bits(@type_mount, 6)
+     |> write_bool(Map.get(m, :dismounted, false))
+     |> write_cast_data(m.cast_data)}
   end
 
   defp write_cast_data(writer, c) do
