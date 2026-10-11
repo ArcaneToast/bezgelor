@@ -1,0 +1,183 @@
+defmodule BezgelorWorld.Zone.PathSettlerZoneTest do
+  @moduledoc """
+  Settler missions through a zone (`BezgelorWorld.Zone.PathHooks`), with the
+  real inventory: resource nodes placed for the episode's hubs and gathered,
+  a depot's build window, building an improvement (costs taken, status,
+  hub mission credit), a refused build; and an Explorer scavenger hunt
+  started at its creature. Every packet is checked by the client oracle.
+  """
+  use BezgelorWorld.ScriptCase
+
+  import BezgelorDb.DataCase, only: [account_with_character: 1]
+
+  alias BezgelorProtocol.PacketReader
+  alias BezgelorWorld.Inventory
+  alias BezgelorWorld.Path.MemoryStore
+
+  @moduletag :database
+
+  setup do
+    :ok = Ecto.Adapters.SQL.Sandbox.checkout(BezgelorDb.Repo)
+    Ecto.Adapters.SQL.Sandbox.mode(BezgelorDb.Repo, {:shared, self()})
+    :ok
+  end
+
+  defmodule Spawner do
+    @moduledoc false
+    use BezgelorWorld.Script, name: "SettlerTestSpawner"
+
+    @impl true
+    def on_signal({:spawn, creature_id, position}, _data, _ctx),
+      do: [{:spawn, creature_id, position, %{tag: :test}}]
+
+    def on_signal(_name, _data, _ctx), do: :ok
+  end
+
+  # Northern Wilds: Settler episode 82 (hubs 46, 47, 48); resource place 17542.
+  @resource_place {4041.0, -728.0, -5424.0}
+  @salvaged_parts 14_400
+  @resource_node 25_492
+  @depot 18_717
+  @hub_mission 650
+
+  defp start(path) do
+    {_account, character} = account_with_character(%{world_id: 426, world_zone_id: 35})
+    MemoryStore.reset(character.id)
+    on_exit(fn -> MemoryStore.reset(character.id) end)
+    world_id = 962_000 + System.unique_integer([:positive])
+    zone = start_zone(world_id: world_id, scripts: [{:map, [world_id], Spawner, nil}])
+    conn = connection()
+
+    guid =
+      enter(zone, conn,
+        id: character.id,
+        position: @resource_place,
+        character: [active_path: path, world_zone_id: 35, name: character.name]
+      )
+
+    _ = collect_packets(500)
+    {zone, guid, character}
+  end
+
+  defp spawn_at(zone, creature_id, position) do
+    [%{id: spawner}] = for s <- script_list(zone), s.name == "SettlerTestSpawner", do: s
+
+    Instance.scripts(
+      zone,
+      {:trigger, spawner, :on_signal, [{:spawn, creature_id, position}, nil]}
+    )
+
+    [c | _] = eventually(fn -> creatures_of(zone, creature_id, position, 5.0) end, 3_000)
+    c.entity.guid
+  end
+
+  defp mission_update(mission) do
+    data = await_packet(:server_path_mission_update, 60_000)
+    r = PacketReader.new(data)
+    {:ok, id, r} = PacketReader.read_bits(r, 15)
+    {:ok, completed, r} = PacketReader.read_bits(r, 1)
+    {:ok, flags, _} = PacketReader.read_bits(r, 32)
+
+    if id == mission,
+      do: %{completed: completed == 1, flags: flags},
+      else: mission_update(mission)
+  end
+
+  defp build_result do
+    data = await_packet(:server_path_settler_build_result, 60_000)
+    r = PacketReader.new(data)
+    {:ok, result, r} = PacketReader.read_bits(r, 32)
+    {:ok, _, r} = PacketReader.read_bits(r, 15)
+    {:ok, group, _} = PacketReader.read_bits(r, 14)
+    {result, group}
+  end
+
+  test "resource nodes are placed and gathered; a depot builds an improvement for the hub mission" do
+    {zone, guid, character} = start(1)
+
+    # The hub's resource places got nodes; activating one gives a part.
+    [node | _] =
+      eventually(fn -> creatures_of(zone, @resource_node, @resource_place, 10.0) end, 3_000)
+
+    Instance.activate_unit(zone, guid, node.entity.guid)
+
+    assert eventually(
+             fn -> Inventory.item_count(Inventory.load(character.id), @salvaged_parts) == 1 end,
+             10_000
+           )
+
+    assert eventually(
+             fn ->
+               creatures_of(zone, @resource_node, @resource_place, 1.0)
+               |> Enum.all?(&(&1.entity.guid != node.entity.guid))
+             end,
+             3_000
+           )
+
+    # Enough parts for the Medical Station (5) and one more build.
+    {:ok, model} =
+      Inventory.create(Inventory.load(character.id), @salvaged_parts, 9, :path_reward)
+
+    {:ok, _} = Inventory.commit(model)
+
+    depot = spawn_at(zone, @depot, @resource_place)
+    Instance.activate_unit(zone, guid, depot)
+    _ = await_packet(:server_path_settler_build_invoke, 60_000)
+
+    Instance.path_mission(zone, guid, {:build_tier, 11, 0})
+    assert build_result() == {0, 11}
+    _ = await_packet(:server_path_settler_build_status, 60_000)
+    assert %{completed: false, flags: 1} = mission_update(@hub_mission)
+    assert Inventory.item_count(Inventory.load(character.id), @salvaged_parts) == 5
+
+    # A second group, then not enough parts for a third build.
+    Instance.path_mission(zone, guid, {:build_tier, 12, 0})
+    assert build_result() == {0, 12}
+    assert %{flags: 2} = mission_update(@hub_mission)
+    Instance.path_mission(zone, guid, {:build_tier, 13, 0})
+    assert build_result() == {1, 13}
+    assert Inventory.item_count(Inventory.load(character.id), @salvaged_parts) == 0
+
+    assert %{improvements: improvements} = Instance.path_summary(zone)
+    assert Enum.map(improvements, & &1.group_id) |> Enum.sort() == [11, 12]
+  end
+
+  test "a build away from any opened depot is refused" do
+    {zone, guid, _character} = start(1)
+    Instance.path_mission(zone, guid, {:build_tier, 11, 0})
+    assert build_result() == {1, 11}
+  end
+
+  test "an Explorer's scavenger hunt starts at its creature and lists its clues" do
+    {_account, character} = account_with_character(%{world_id: 51, world_zone_id: 13})
+    MemoryStore.reset(character.id)
+    world_id = 963_000 + System.unique_integer([:positive])
+    zone = start_zone(world_id: world_id, scripts: [{:map, [world_id], Spawner, nil}])
+    conn = connection()
+
+    guid =
+      enter(zone, conn,
+        id: character.id,
+        position: {0.0, 0.0, 0.0},
+        character: [active_path: 3, world_zone_id: 13, level: 10]
+      )
+
+    _ = collect_packets(500)
+
+    hunt = BezgelorData.Paths.row(:scavenger_hunt, BezgelorData.Paths.mission(700).objectId)
+    start = spawn_at(zone, hunt.creature2IdStart, {2.0, 0.0, 0.0})
+    Instance.activate_unit(zone, guid, start)
+
+    packets = collect_packets(5_000)
+
+    clue_messages =
+      Enum.filter(packets, fn {op, _} ->
+        op in [
+          :server_path_explorer_scavenger_hunt_clue_add_unit_list,
+          :server_path_explorer_scavenger_hunt_clue_add_world_location
+        ]
+      end)
+
+    assert length(clue_messages) == 3
+  end
+end
