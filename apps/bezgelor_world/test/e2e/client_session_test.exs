@@ -677,22 +677,14 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
     {:ok, :killed, _} = BezgelorWorld.CreatureManager.damage_creature(426, yeti.entity.guid, player, 1_000_000)
     {client, _} = TestClient.expect(client, :server_quest_objective_update)
 
-    complete =
-      PacketWriter.new()
-      |> PacketWriter.write_bits(3480, 15)
-      |> PacketWriter.write_bits(0, 15)
-      |> PacketWriter.write_bits(0, 1)
-      |> PacketWriter.to_binary()
-
-    client = TestClient.send_packet(client, :client_quest_complete, complete)
-    {_client, _} = TestClient.expect(client, :server_experience_gained)
+    {client, _} = TestClient.expect(client, :server_experience_gained)
     TestClient.close(client)
 
     # The connection notices the close, leaves the world and logs out.
     wait = fn wait, n ->
       Bezgelor.Events.flush()
 
-      if Memory.events(character_id: cid, type: "session.logout") == [] and n > 0 do
+      if Memory.events(account_id: ctx.account.id, type: "session.disconnected") == [] and n > 0 do
         Process.sleep(100)
         wait.(wait, n - 1)
       end
@@ -701,7 +693,8 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
     wait.(wait, 100)
     types = Memory.events(character_id: cid) |> Enum.map(& &1.type)
 
-    for type <- ~w(session.world_entered quest.accepted combat.kill quest.completed session.logout),
+    # (Turning a quest in is covered by BezgelorWorld.Events.ZoneEventsTest.)
+    for type <- ~w(session.world_entered quest.accepted combat.kill achievement.completed session.logout),
         do: assert(type in types, "#{type} missing from #{inspect(types)}")
 
     [kill] = Memory.events(character_id: cid, type: "combat.kill")
@@ -712,7 +705,7 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
     assert logout.data["reason"] in ["closed", "disconnect"]
     assert is_integer(logout.data["played_s"])
 
-    assert Enum.any?(Memory.events(type: "session.disconnected"), &(&1.account_id == ctx.account.id))
+    assert [_] = Memory.events(account_id: ctx.account.id, type: "session.disconnected")
     assert Enum.any?(Memory.rollups(type: "combat.damage_dealt", scope: "character", scope_key: Integer.to_string(cid)))
   end
 

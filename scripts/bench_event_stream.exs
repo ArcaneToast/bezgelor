@@ -50,6 +50,15 @@ IO.puts("== emit cost in the emitting process (#{n} calls each)")
 # The buffer would drop past max_pending at this rate; let it drain between runs.
 drain = fn -> Events.flush() end
 
+# Baselines on the same machine and load: F9's telemetry (same handlers) alone,
+# and an empty function.
+base =
+  time.("baseline: :telemetry.execute (same handlers)", fn ->
+    :telemetry.execute([:bezgelor, :quest, :completed], %{count: 1}, %{character_id: 1, quest_id: 3480})
+  end)
+
+noop = time.("baseline: empty call", fn -> :ok end)
+
 t1 =
   time.("tier 1: quest.completed", fn ->
     Events.emit(:quest_completed, %{character_id: 1, quest_id: 3480, world_id: 426})
@@ -108,5 +117,6 @@ s1 = size.()
 IO.puts("#{count} rows in #{div(us, 1000)} ms: #{round(count / (us / 1_000_000))} rows/s; #{div(s1 - s0, count)} bytes/row (heap + indexes)")
 
 IO.puts("== summary")
+IO.puts("baselines (us): telemetry #{Float.round(base, 2)}, empty #{Float.round(noop, 3)}")
 IO.puts("per-emit (us): tier1 #{Float.round(t1, 2)}, kill #{Float.round(t1k, 2)}, rollup #{Float.round(r, 2)}, debug-off #{Float.round(d, 3)}, debug? #{Float.round(c, 3)}")
 IO.puts("a 250 ms zone tick with 100 player hits and 5 kills adds about #{Float.round((100 * r + 5 * t1k) / 1000, 3)} ms")

@@ -54,7 +54,7 @@ defmodule Bezgelor.Events.Taxonomy do
     {:session_connected, "session.connected", :session, :event,
      visibility: :admin, doc: "A client TCP connection was accepted. `server` (auth, realm, world), `ip`."},
     {:session_login, "session.login", :session, :event,
-     doc: "An account authenticated. `server` (auth: the STS login with the password; realm/world: the game-token hand-over), `ip`."},
+     doc: "An account logged in with its password at the auth server (STS). `server`, `ip`. (The realm and world token hand-overs are not separate logins; their failures are `session.login_failed`.)"},
     {:session_login_failed, "session.login_failed", :session, :event,
      visibility: :admin, doc: "A login was refused. `server`, `reason`, `email_hash` when the account is unknown, `ip`."},
     {:session_world_entered, "session.world_entered", :session, :event,
