@@ -67,6 +67,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.Zone.ServiceHooks
   alias BezgelorWorld.Zone.SpecHooks
   alias BezgelorWorld.Zone.AppearanceHooks
+  alias BezgelorWorld.Zone.LoreHooks
   alias BezgelorWorld.Spell.{Caster, DefaultAttack, PlayerProperties, Unit}
   alias BezgelorWorld.Zone.Creatures
   alias BezgelorWorld.Telemetry.Observe
@@ -460,11 +461,14 @@ defmodule BezgelorWorld.Zone.Instance do
   def spec_admin({zone_id, instance_id}, guid, action),
     do: GenServer.call(via_tuple(zone_id, instance_id), {:spec_admin, guid, action}, @call_timeout)
 
-  @doc "A player activated (used) a unit (ClientActivateUnitCast)."
-  @spec activate_unit({non_neg_integer(), instance_id()}, non_neg_integer(), non_neg_integer()) ::
+  @doc """
+  A player activated (used) a unit: ClientActivateUnitCast (`:cast`, credits
+  quest and path objectives and lore) or ClientActivateUnit (`:plain`, lore only).
+  """
+  @spec activate_unit({non_neg_integer(), instance_id()}, non_neg_integer(), non_neg_integer(), :cast | :plain) ::
           :ok
-  def activate_unit({zone_id, instance_id}, guid, unit_id),
-    do: GenServer.cast(via_tuple(zone_id, instance_id), {:activate_unit, guid, unit_id})
+  def activate_unit({zone_id, instance_id}, guid, unit_id, mode \\ :cast),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:activate_unit, guid, unit_id, mode})
 
   @doc """
   A path request for a player (`BezgelorWorld.Zone.PlayerPaths`):
@@ -1053,7 +1057,8 @@ defmodule BezgelorWorld.Zone.Instance do
               |> update_caster(guid, fn caster -> Caster.moved(caster) end)
               |> quest_event(guid, {:moved, position})
               |> DuelHooks.moved(guid, position)
-              |> PathHooks.moved(guid, position, &script_effect/2),
+              |> PathHooks.moved(guid, position, &script_effect/2)
+              |> LoreHooks.moved(guid, position),
             else: state
 
         {:noreply, state}
@@ -1204,7 +1209,12 @@ defmodule BezgelorWorld.Zone.Instance do
     do: {:noreply, SpecHooks.grant(state, guid, grant)}
 
   @impl true
-  def handle_cast({:activate_unit, guid, unit_id}, state) do
+  def handle_cast({:activate_unit, guid, unit_id, :plain}, state),
+    do: {:noreply, LoreHooks.activated(state, guid, unit_id, :plain)}
+
+  def handle_cast({:activate_unit, guid, unit_id, :cast}, state) do
+    state = LoreHooks.activated(state, guid, unit_id, :cast)
+
     activated = fn module ->
       fn info, entity ->
         case visible_creature_id(state, entity, unit_id) do

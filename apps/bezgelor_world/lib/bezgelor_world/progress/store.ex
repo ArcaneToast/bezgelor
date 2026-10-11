@@ -16,7 +16,13 @@ defmodule BezgelorWorld.Progress.Store do
           achievements: [map()],
           titles: [map()],
           active_title: non_neg_integer(),
-          reputations: %{non_neg_integer() => float()}
+          reputations: %{non_neg_integer() => float()},
+          lore: %{
+            datacubes: [map()],
+            archive: [map()],
+            hex_groups: %{non_neg_integer() => [non_neg_integer()]},
+            tutorials: [non_neg_integer()]
+          }
         }
 
   @callback load(character_id :: integer()) :: loaded()
@@ -27,6 +33,16 @@ defmodule BezgelorWorld.Progress.Store do
   @callback save_reputation(character_id :: integer(), faction_id :: integer(), amount :: float()) :: :ok
   @callback delete_reputation(character_id :: integer(), faction_id :: integer()) :: :ok
   @callback completed_by_others?(character_id :: integer(), achievement_id :: integer()) :: boolean()
+
+  # Lore and exploration (BezgelorDb.Lore)
+  @callback save_datacube(integer(), 0 | 2, integer(), integer()) :: :ok
+  @callback delete_datacube(integer(), 0 | 2, integer()) :: :ok
+  @callback save_archive(integer(), integer(), integer(), integer()) :: :ok
+  @callback delete_archive(integer(), integer()) :: :ok
+  @callback save_hex_groups(integer(), integer(), [integer()]) :: :ok
+  @callback delete_hex_groups(integer(), integer() | :all) :: :ok
+  @callback save_tutorial(integer(), integer()) :: :ok
+  @callback delete_tutorials(integer(), integer() | :all) :: :ok
 
   @doc "The configured implementation."
   @spec impl() :: module()
@@ -41,7 +57,7 @@ defmodule BezgelorWorld.Progress.DbStore do
   """
   @behaviour BezgelorWorld.Progress.Store
 
-  alias BezgelorDb.{Achievements, Reputations, Titles}
+  alias BezgelorDb.{Achievements, Lore, Reputations, Titles}
 
   require Logger
 
@@ -57,12 +73,18 @@ defmodule BezgelorWorld.Progress.DbStore do
           %{title_id: t.title_id, time_remaining: t.time_remaining, revoked: t.revoked}
         end,
       active_title: Titles.active(character_id),
-      reputations: Reputations.amounts(character_id)
+      reputations: Reputations.amounts(character_id),
+      lore: %{
+        datacubes: Lore.list_datacubes(character_id),
+        archive: Lore.list_archive(character_id),
+        hex_groups: Lore.list_hex_groups(character_id),
+        tutorials: Lore.list_tutorials(character_id)
+      }
     }
   rescue
     error ->
       Logger.error("[Progress] Could not load character #{character_id}: #{Exception.message(error)}")
-      %{achievements: [], titles: [], active_title: 0, reputations: %{}}
+      %{achievements: [], titles: [], active_title: 0, reputations: %{}, lore: %{}}
   end
 
   @impl true
@@ -96,6 +118,37 @@ defmodule BezgelorWorld.Progress.DbStore do
     _ -> true
   end
 
+  @impl true
+  def save_datacube(character_id, kind, id, progress),
+    do: safely("save datacube #{id}", fn -> Lore.save_datacube(character_id, kind, id, progress) end)
+
+  @impl true
+  def delete_datacube(character_id, kind, id),
+    do: safely("delete datacube #{id}", fn -> Lore.delete_datacube(character_id, kind, id) end)
+
+  @impl true
+  def save_archive(character_id, article, unlocked, viewed),
+    do: safely("save archive article #{article}", fn -> Lore.save_archive(character_id, article, unlocked, viewed) end)
+
+  @impl true
+  def delete_archive(character_id, article),
+    do: safely("delete archive article #{article}", fn -> Lore.delete_archive(character_id, article) end)
+
+  @impl true
+  def save_hex_groups(character_id, zone_map, ids),
+    do: safely("save zone map hex groups", fn -> Lore.save_hex_groups(character_id, zone_map, ids) end)
+
+  @impl true
+  def delete_hex_groups(character_id, which),
+    do: safely("delete zone map hex groups", fn -> Lore.delete_hex_groups(character_id, which) end)
+
+  @impl true
+  def save_tutorial(character_id, id), do: safely("save tutorial #{id}", fn -> Lore.save_tutorial(character_id, id) end)
+
+  @impl true
+  def delete_tutorials(character_id, which),
+    do: safely("delete tutorials", fn -> Lore.delete_tutorials(character_id, which) end)
+
   defp safely(what, fun) do
     fun.()
     :ok
@@ -115,7 +168,17 @@ defmodule BezgelorWorld.Progress.MemoryStore do
 
   @table __MODULE__
 
-  defp empty, do: %{achievements: %{}, titles: %{}, active_title: 0, reputations: %{}}
+  defp empty,
+    do: %{
+      achievements: %{},
+      titles: %{},
+      active_title: 0,
+      reputations: %{},
+      datacubes: %{},
+      archive: %{},
+      hex_groups: %{},
+      tutorials: MapSet.new()
+    }
 
   @doc "Forget a character."
   def reset(character_id) do
@@ -132,7 +195,13 @@ defmodule BezgelorWorld.Progress.MemoryStore do
       achievements: data.achievements |> Enum.sort() |> Enum.map(&elem(&1, 1)),
       titles: data.titles |> Enum.sort() |> Enum.map(&elem(&1, 1)),
       active_title: data.active_title,
-      reputations: data.reputations
+      reputations: data.reputations,
+      lore: %{
+        datacubes: for({{kind, id}, progress} <- Enum.sort(data.datacubes), do: %{kind: kind, datacube_id: id, progress: progress}),
+        archive: for({id, {u, v}} <- Enum.sort(data.archive), do: %{article_id: id, unlocked_flags: u, viewed_flags: v}),
+        hex_groups: Map.new(data.hex_groups, fn {zone, set} -> {zone, Enum.sort(set)} end),
+        tutorials: data.tutorials |> MapSet.to_list() |> Enum.sort()
+      }
     }
   end
 
@@ -165,6 +234,45 @@ defmodule BezgelorWorld.Progress.MemoryStore do
   @impl true
   def delete_reputation(character_id, faction_id),
     do: update(character_id, fn d -> %{d | reputations: Map.delete(d.reputations, faction_id)} end)
+
+  @impl true
+  def save_datacube(character_id, kind, id, progress),
+    do: update(character_id, fn d -> %{d | datacubes: Map.put(d.datacubes, {kind, id}, progress)} end)
+
+  @impl true
+  def delete_datacube(character_id, kind, id),
+    do: update(character_id, fn d -> %{d | datacubes: Map.delete(d.datacubes, {kind, id})} end)
+
+  @impl true
+  def save_archive(character_id, article, unlocked, viewed),
+    do: update(character_id, fn d -> %{d | archive: Map.put(d.archive, article, {unlocked, viewed})} end)
+
+  @impl true
+  def delete_archive(character_id, article),
+    do: update(character_id, fn d -> %{d | archive: Map.delete(d.archive, article)} end)
+
+  @impl true
+  def save_hex_groups(character_id, zone_map, ids) do
+    update(character_id, fn d ->
+      %{d | hex_groups: Map.update(d.hex_groups, zone_map, MapSet.new(ids), &MapSet.union(&1, MapSet.new(ids)))}
+    end)
+  end
+
+  @impl true
+  def delete_hex_groups(character_id, :all), do: update(character_id, fn d -> %{d | hex_groups: %{}} end)
+
+  def delete_hex_groups(character_id, zone_map),
+    do: update(character_id, fn d -> %{d | hex_groups: Map.delete(d.hex_groups, zone_map)} end)
+
+  @impl true
+  def save_tutorial(character_id, id),
+    do: update(character_id, fn d -> %{d | tutorials: MapSet.put(d.tutorials, id)} end)
+
+  @impl true
+  def delete_tutorials(character_id, :all), do: update(character_id, fn d -> %{d | tutorials: MapSet.new()} end)
+
+  def delete_tutorials(character_id, id),
+    do: update(character_id, fn d -> %{d | tutorials: MapSet.delete(d.tutorials, id)} end)
 
   @impl true
   def completed_by_others?(character_id, achievement_id) do

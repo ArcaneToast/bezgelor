@@ -74,7 +74,16 @@ defmodule BezgelorData.AchievementTypes do
     # "earned Bronze or better on challenges in <zone>": checklist rows hold Challenge ids
     121 => %{kind: :challenge, style: :checklist, zero: :skip, alt: :equal},
     # "earned Gold on N challenges" (first gold of each challenge)
-    86 => %{kind: :challenge_gold, style: :count, zero: :any, alt: :equal}
+    86 => %{kind: :challenge_gold, style: :count, zero: :any, alt: :equal},
+    # Interacting with a world object: objectId = the object's Creature2 id (a
+    # lockbox, a datacube a quest asks for, a Secret Stash); the lore journals
+    # (16) are a checklist of the datacube / journal creatures of a zone.
+    # Every activation of a creature feeds these (BezgelorWorld.Lore).
+    15 => %{kind: :interact, style: :count, zero: :skip, alt: :equal},
+    16 => %{kind: :interact, style: :checklist, zero: :skip, alt: :equal},
+    82 => %{kind: :interact, style: :count, zero: :skip, alt: :equal},
+    # "Map Maker": the whole zone map revealed; objectId = MapZone id
+    53 => %{kind: :map_complete, style: :count, zero: :skip, alt: :equal}
   }
 
   # Why each other type cannot advance yet. Counts are in the research doc.
@@ -83,15 +92,12 @@ defmodule BezgelorData.AchievementTypes do
     12 => {:script, "scripted counters and events (842 achievements): objectId is a script id"},
     13 => {:script, "scripted collections: checklist rows have no resolvable ids"},
     14 => {:script, "used an item during an event"},
-    15 => {:script, "interacted with a scripted object (datacubes, lockboxes)"},
-    16 => {:script, "lore journals (checklist of datacube ids)"},
     22 => {:script, "lit lanterns at night"},
     26 => {:script, "ate a quest food N times"},
     65 => {:script, "found a hidden spot / jumped a waterfall (trigger volumes)"},
     66 => {:script, "Soldier disguise gun"},
     68 => {:script, "burned corpses, fed jabbits (event counters)"},
     79 => {:script, "no description; objectId is a script id"},
-    82 => {:script, "found a Secret Stash (interaction)"},
     9 => {:script, "mixed quest/creature checklists with scripted conditions"},
     38 => {:script, "pre-order and edition unlocks (entitlements)"},
     # Tradeskills (crafting, salvaging, schematics): no tradeskill system yet.
@@ -135,7 +141,6 @@ defmodule BezgelorData.AchievementTypes do
     113 => {:housing, "decor purchases"},
     114 => {:housing, "house types"},
     # Zone map, contracts, reward tracks, misc
-    53 => {:map, "MapComplete: zone map reveal (no map exploration yet)"},
     73 => {:misc, "access to a raid"},
     83 => {:misc, "settler structures"},
     118 => {:misc, "two-step verification"},

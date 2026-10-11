@@ -36,6 +36,7 @@ defmodule BezgelorWorld.HandlerRegistration do
     ItemMoveHandler,
     ItemSplitHandler,
     LootHandler,
+    LoreHandler,
     MailHandler,
     NpcHandler,
     PetHandler,
@@ -90,6 +91,9 @@ defmodule BezgelorWorld.HandlerRegistration do
     {:client_non_spell_action_set_changes, SpecHandler.NonSpell},
     # Titles (NexusForever ClientTitleSetHandler)
     {:client_title_set, TitleHandler},
+    # Galactic Archive (not handled by NexusForever; BezgelorWorld.Lore.Archive)
+    {:client_galactic_archive_viewed, LoreHandler.ArchiveViewed},
+    {:client_galactic_archive_unlock, LoreHandler.ArchiveUnlock},
     # Unit interaction (NexusForever ClientEntityInteractionHandler)
     {:client_entity_interact, NpcHandler},
     # Instanced maps (F4, BezgelorWorld.Instances): the instance settings dialog,

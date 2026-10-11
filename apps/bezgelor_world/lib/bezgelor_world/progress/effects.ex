@@ -38,6 +38,19 @@ defmodule BezgelorWorld.Progress.Effects do
   defp effect({:delete_reputation, faction}, ctx),
     do: Store.impl().delete_reputation(ctx.character_id, faction)
 
+  # Lore and exploration (BezgelorWorld.Lore.Events)
+  defp effect({:save_datacube, kind, id, progress}, ctx), do: Store.impl().save_datacube(ctx.character_id, kind, id, progress)
+  defp effect({:delete_datacube, kind, id}, ctx), do: Store.impl().delete_datacube(ctx.character_id, kind, id)
+
+  defp effect({:save_archive, article, unlocked, viewed}, ctx),
+    do: Store.impl().save_archive(ctx.character_id, article, unlocked, viewed)
+
+  defp effect({:delete_archive, article}, ctx), do: Store.impl().delete_archive(ctx.character_id, article)
+  defp effect({:save_hex_groups, zone_map, ids}, ctx), do: Store.impl().save_hex_groups(ctx.character_id, zone_map, ids)
+  defp effect({:delete_hex_groups, which}, ctx), do: Store.impl().delete_hex_groups(ctx.character_id, which)
+  defp effect({:save_tutorial, id}, ctx), do: Store.impl().save_tutorial(ctx.character_id, id)
+  defp effect({:delete_tutorials, which}, ctx), do: Store.impl().delete_tutorials(ctx.character_id, which)
+
   # The zone broadcasts the title to everyone who sees the player (ServerTitleSet).
   defp effect({:zone_title, title_id}, %{zone: zone, guid: guid}) when not is_nil(zone) and is_integer(guid) do
     Instance.title_changed(zone, guid, title_id)

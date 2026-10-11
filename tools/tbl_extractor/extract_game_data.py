@@ -684,11 +684,140 @@ TABLE_CONFIG = {
         'key': 'pathsettlersheriff',
         'transform': lambda records: records
     },
-    # Datacubes (Scientist DatacubeDiscovery missions: a datacube's zone).
+    # Lore and exploration (docs/research/2026-10-11-exploration.md): datacubes,
+    # journals (volumes), tales, the per-zone completion goals, which creatures
+    # are datacube objects, the Galactic Archive, tutorials and the zone map.
     'Datacube.tbl': {
         'output': 'Datacube.json',
         'key': 'datacube',
-        'transform': lambda records: [select_fields(r, ['ID', 'datacubeTypeEnum', 'localizedTextIdTitle', 'worldZoneId', 'datacubeFactionEnum', 'worldLocation2Id']) for r in records]
+        # texts are the client's; the server needs type (0 datacube, 1 tale /
+        # chronicle, 2 journal entry), zone, faction, unlockCount (parts of a tale)
+        'transform': lambda records: [
+            select_fields(r, ['ID', 'datacubeTypeEnum', 'localizedTextIdTitle', 'worldZoneId',
+                              'unlockCount', 'datacubeFactionEnum', 'worldLocation2Id'])
+            for r in records],
+        'compact': True
+    },
+    'DatacubeVolume.tbl': {
+        'output': 'DatacubeVolume.json',
+        'key': 'datacubevolume',
+        'transform': lambda records: [
+            {'ID': r['ID'], 'localizedTextIdName': r['localizedTextIdName'],
+             'datacubes': [v for v in columns(r, 'datacubeId', 'v')['v'] if v]}
+            for r in records],
+        'compact': True
+    },
+    'ZoneCompletion.tbl': {
+        'output': 'ZoneCompletion.json',
+        'key': 'zonecompletion',
+        'transform': lambda records: records,
+        'compact': True
+    },
+    # The creatures that are datacube / journal objects (Creature2.datacubeId,
+    # datacubeVolumeId), with how the client activates them.
+    'CreatureDatacubes': {
+        'source': 'Creature2.tbl',
+        'output': 'creature_datacubes.json',
+        'key': 'creature_datacubes',
+        'transform': lambda records: [
+            {'ID': r['ID'], 'datacubeId': r['datacubeId'], 'datacubeVolumeId': r['datacubeVolumeId'],
+             'spell4IdActivate': r['spell4IdActivate00'], 'activateSpellCastTime': r['activateSpellCastTime'],
+             'description': r['description']}
+            for r in records if r.get('datacubeId') or r.get('datacubeVolumeId')],
+        'compact': True
+    },
+    'ArchiveArticle.tbl': {
+        'output': 'ArchiveArticle.json',
+        'key': 'archivearticle',
+        'transform': lambda records: [
+            {'ID': r['ID'], 'localizedTextIdTitle': r['localizedTextIdTitle'], 'worldZoneId': r['worldZoneId'],
+             'characterTitleIdReward': r['characterTitleIdReward'], 'archiveArticleFlags': r['archiveArticleFlags'],
+             'entries': [v for v in columns(r, 'archiveEntryId', 'v')['v']],
+             'categories': [v for v in columns(r, 'archiveCategoryId', 'v')['v'] if v]}
+            for r in records],
+        'compact': True
+    },
+    'ArchiveEntry.tbl': {
+        'output': 'ArchiveEntry.json',
+        'key': 'archiveentry',
+        'transform': lambda records: [
+            select_fields(r, ['ID', 'localizedTextIdHeading', 'archiveEntryFlags', 'characterTitleIdReward'])
+            for r in records],
+        'compact': True
+    },
+    'ArchiveEntryUnlockRule.tbl': {
+        'output': 'ArchiveEntryUnlockRule.json',
+        'key': 'archiveentryunlockrule',
+        'transform': lambda records: [
+            {'ID': r['ID'], 'archiveEntryId': r['archiveEntryId'], 'rule': r['archiveEntryUnlockRuleEnum'],
+             'flags': r['archiveEntryUnlockRuleFlags'],
+             'objects': [v for v in columns(r, 'object', 'v')['v'] if v]}
+            for r in records],
+        'compact': True
+    },
+    'ArchiveLink.tbl': {
+        'output': 'ArchiveLink.json',
+        'key': 'archivelink',
+        'transform': lambda records: records,
+        'compact': True
+    },
+    'ArchiveCategory.tbl': {
+        'output': 'ArchiveCategory.json',
+        'key': 'archivecategory',
+        'transform': lambda records: records,
+        'compact': True
+    },
+    'Tutorial.tbl': {
+        'output': 'Tutorial.json',
+        'key': 'tutorial',
+        'transform': lambda records: records,
+        'compact': True
+    },
+    'TutorialPage.tbl': {
+        'output': 'TutorialPage.json',
+        'key': 'tutorialpage',
+        'transform': lambda records: [
+            select_fields(r, ['ID', 'tutorialId', 'page', 'localizedTextIdTitle']) for r in records],
+        'compact': True
+    },
+    # Which tutorial the server sends on entering which WorldZone (see
+    # transform_zone_tutorials: NexusForever reads this from a table that its
+    # database repository does not ship).
+    'ZoneTutorials': {
+        'source': 'Tutorial.tbl',
+        'output': 'zone_tutorials.json',
+        'key': 'zone_tutorials',
+        'transform': lambda records: transform_zone_tutorials(records),
+        'compact': True
+    },
+    # The zone map (fog of war): zones, the hex groups explored by walking, and
+    # which world each zone map belongs to.
+    'MapZone.tbl': {
+        'output': 'MapZone.json',
+        'key': 'mapzone',
+        'transform': lambda records: [
+            select_fields(r, ['ID', 'localizedTextIdName', 'mapContinentId', 'folder', 'hexMinX', 'hexMinY',
+                              'hexLimX', 'hexLimY', 'mapZoneIdParent', 'worldZoneId', 'flags'])
+            for r in records],
+        'compact': True
+    },
+    'MapZoneWorldJoin.tbl': {
+        'output': 'MapZoneWorldJoin.json',
+        'key': 'mapzoneworldjoin',
+        'transform': lambda records: records,
+        'compact': True
+    },
+    'MapZoneHexGroup.tbl': {
+        'output': 'MapZoneHexGroup.json',
+        'key': 'mapzonehexgroup',
+        'transform': lambda records: records,
+        'compact': True
+    },
+    'MapZoneHexGroupEntry.tbl': {
+        'output': 'MapZoneHexGroupEntry.json',
+        'key': 'mapzonehexgroupentry',
+        'transform': lambda records: records,
+        'compact': True
     },
     # Communicator calls that offer quests (NexusForever CommunicatorMessage):
     # the server accepts a quest without a giver when one of these delivers it.
@@ -870,6 +999,45 @@ def transform_zone(record: dict) -> dict:
         'pvp_rules': record.get('zonePvpRulesEnum', 0),
         'reward_rotation_id': record.get('rewardRotationContentId', 0),
     }
+
+
+# The tutorial the server sends when the player enters a WorldZone.
+#
+# NexusForever (AssetManager.GetTutorialIdForZone) reads rows of its World
+# database `tutorial` table with Type 29 and TriggerId = WorldZone id; its
+# database repository does not ship that table. In the client's Tutorial.tbl
+# the zone tutorials are exactly the category 29 rows ("Zones"; 59 of them),
+# and each one's first page is titled "Welcome to <zone name>". So the mapping
+# is rebuilt by matching that name to WorldZone names (WorldZone.tbl and the
+# English text table, texts.json): every WorldZone with that exact name
+# triggers the tutorial. A "(Dominion)" / "(Exile)" suffix limits it to that
+# faction (1 Exile, 2 Dominion; 0 both). Tutorials that name no zone ("Arcterra
+# - Enemies", an empty title) or whose zone has no WorldZone of that name have
+# an empty `zones` list and trigger nowhere.
+def transform_zone_tutorials(records: list) -> list:
+    import re
+    texts_path = Path(__file__).parent / '../../apps/bezgelor_data/priv/data/texts.json'
+    texts = json.load(open(texts_path.resolve(), encoding='utf-8'))['texts']
+    by_name = {}
+    for z in TblExtractor(str(TBL_DIR / 'WorldZone.tbl')).extract():
+        name = texts.get(str(z['localizedTextIdName']), '').strip().lower()
+        if name:
+            by_name.setdefault(name, []).append(z['ID'])
+    first_page = {}
+    for p in TblExtractor(str(TBL_DIR / 'TutorialPage.tbl')).extract():
+        if p['tutorialId'] not in first_page or p['page'] < first_page[p['tutorialId']]['page']:
+            first_page[p['tutorialId']] = p
+    out = []
+    for t in records:
+        if t.get('tutorialCategoryEnum') != 29:
+            continue
+        page = first_page.get(t['ID'])
+        title = texts.get(str(page['localizedTextIdTitle']), '') if page else ''
+        m = re.match(r'Welcome to (?:the )?(.*?)\s*(\((Dominion|Exile)\))?$', title)
+        faction = {'Exile': 1, 'Dominion': 2}.get(m.group(3), 0) if m else 0
+        zones = by_name.get(m.group(1).strip().lower(), []) if m else []
+        out.append({'ID': t['ID'], 'title': title, 'faction': faction, 'zones': zones})
+    return out
 
 
 # Set by main(): transforms that join other tables read them from here.

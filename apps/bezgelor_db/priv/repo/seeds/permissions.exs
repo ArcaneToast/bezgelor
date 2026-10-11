@@ -33,6 +33,7 @@ permissions = [
   %{key: "characters.manage_durability", category: "character_management", description: "Repair a character's equipment for free"},
   %{key: "characters.manage_bindpoint", category: "character_management", description: "Set or clear a character's bind point, end the recall cooldown"},
   %{key: "characters.manage_paths", category: "character_management", description: "Complete or reset a character's path missions"},
+  %{key: "characters.modify_lore", category: "character_management", description: "Grant or revoke datacubes and archive entries, reveal or hide zone maps, send or reset tutorials"},
 
   # Mail (system mail from the portal; see docs/research/2026-10-11-mail.md)
   %{key: "mail.send_system", category: "mail", description: "Send system mail to characters (credits need economy.grant_currency, items economy.grant_items)"},

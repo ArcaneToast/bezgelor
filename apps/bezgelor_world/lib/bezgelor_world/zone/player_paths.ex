@@ -402,6 +402,8 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
     if new.completed and not old.completed do
       Logger.info("[Path] Character #{character_id(info)} completed path mission #{row.id}")
       publish(info, {:path_mission_completed, info.path.active, row.pathMissionTypeEnum})
+      # (the Galactic Archive opens Scientist lore entries for particular missions)
+      publish(info, {:path_mission_done, row.id})
       {info, reward_out} = mission_completed(info, row)
       {info, [update | reward_out]}
     else

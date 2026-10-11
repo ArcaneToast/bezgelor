@@ -13,6 +13,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
   - Currency grant
   - Duels: record, recent duels, the "ignore duel requests" setting
   - Achievements, titles and reputation (`CharacterProgressComponent`)
+  - Lore, zone completion and tutorials (`CharacterLoreComponent`)
   - Spells (online characters): active auras, class resources, cooldowns,
     interrupt armor, absorb, pets, and the effect telemetry since start; GM
     action "Clear auras" (`characters.modify_spells`, audit log
@@ -200,7 +201,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
       <!-- Tabs -->
       <div role="tablist" class="tabs tabs-boxed bg-base-100 p-1 w-fit">
         <button
-          :for={tab <- [:overview, :inventory, :currencies, :duels, :guilds, :events, :achievements, :titles, :reputation, :abilities, :spells, :paths, :bank, :durability, :bind_point, :instances, :wardrobe, :pets]}
+          :for={tab <- [:overview, :inventory, :currencies, :duels, :guilds, :events, :achievements, :titles, :reputation, :lore, :zones, :tutorials, :abilities, :spells, :paths, :bank, :durability, :bind_point, :instances, :wardrobe, :pets]}
           type="button"
           role="tab"
           class={"tab #{if @active_tab == tab, do: "tab-active"}"}
@@ -243,6 +244,15 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
                 character={@character}
                 admin={@current_account}
                 permissions={@permissions}
+              />
+            <% section when section in [:lore, :zones, :tutorials] -> %>
+              <.live_component
+                module={BezgelorPortalWeb.Admin.CharacterLoreComponent}
+                id={"lore-#{section}"}
+                character={@character}
+                admin={@current_account}
+                permissions={@permissions}
+                section={section}
               />
             <% :spells -> %>
               <.spells_tab
@@ -1163,7 +1173,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
     assign(socket, duel_record: BezgelorDb.Duels.record_for(id), duels: BezgelorDb.Duels.recent(20, id))
   end
   # Achievements, titles and reputation load themselves (CharacterProgressComponent).
-  defp load_tab_data(socket, tab) when tab in [:achievements, :titles, :reputation, :abilities], do: socket
+  defp load_tab_data(socket, tab) when tab in [:achievements, :titles, :reputation, :lore, :zones, :tutorials, :abilities], do: socket
   # Bank, durability and bind point load themselves (CharacterServicesComponent).
   defp load_tab_data(socket, tab) when tab in [:bank, :durability, :bind_point, :paths, :instances], do: socket
   # Costumes, dyes and pets load themselves (CharacterAppearanceComponent).
@@ -1200,6 +1210,9 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
   defp tab_label(:abilities), do: "Abilities"
   defp tab_label(:wardrobe), do: "Costumes"
   defp tab_label(:pets), do: "Pets"
+  defp tab_label(:lore), do: "Lore"
+  defp tab_label(:zones), do: "Zones"
+  defp tab_label(:tutorials), do: "Tutorials"
 
   defp format_datetime(nil), do: "-"
   defp format_datetime(datetime), do: Calendar.strftime(datetime, "%Y-%m-%d %H:%M")

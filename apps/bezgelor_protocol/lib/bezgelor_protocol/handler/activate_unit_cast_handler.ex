@@ -21,7 +21,7 @@ defmodule BezgelorProtocol.Handler.ActivateUnitCastHandler do
     with {:ok, %{unit_id: unit_id}} <- read(payload),
          world_id when not is_nil(world_id) <- session[:world_id],
          guid when not is_nil(guid) <- session[:entity_guid] do
-      ZoneInstance.activate_unit({world_id, session[:instance_id] || 1}, guid, unit_id)
+      ZoneInstance.activate_unit({world_id, session[:instance_id] || 1}, guid, unit_id, :cast)
     else
       {:error, reason} -> Logger.warning("Failed to parse ClientActivateUnitCast: #{inspect(reason)}")
       _ -> :ok

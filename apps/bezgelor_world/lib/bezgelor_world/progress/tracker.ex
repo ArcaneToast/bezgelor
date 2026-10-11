@@ -140,7 +140,11 @@ defmodule BezgelorWorld.Progress.Tracker do
         for({id, row} <- Enum.sort(state.engine.achievements.rows), do: Achievements.client_entry(id, row))
     }
 
-    if is_pid(state.connection), do: send_to(state.connection, packet)
+    if is_pid(state.connection) do
+      send_to(state.connection, packet)
+      send_lore(state.connection, state.engine.lore)
+    end
+
     {:noreply, state}
   end
 
@@ -174,6 +178,15 @@ defmodule BezgelorWorld.Progress.Tracker do
   end
 
   defp schedule(state), do: state
+
+  # What the client holds of lore and exploration at login (NexusForever
+  # DatacubeManager.SendInitialPackets, ZoneMapManager.SendInitialPackets): the
+  # datacube sets, the archive's articles and the revealed zone maps.
+  defp send_lore(connection, lore) do
+    send_to(connection, BezgelorWorld.Lore.Datacubes.list_packet(lore.datacubes))
+    Enum.each(BezgelorWorld.Lore.Archive.list_packets(lore.archive), &send_to(connection, &1))
+    Enum.each(BezgelorWorld.Lore.ZoneMap.packets(lore.zone_map), &send_to(connection, &1))
+  end
 
   defp kind(event) when is_tuple(event), do: elem(event, 0)
   defp kind(event), do: event
