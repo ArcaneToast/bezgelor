@@ -263,6 +263,25 @@ defmodule BezgelorWorld.Quest.QuestLog do
   end
 
   @doc """
+  A quest the server starts (a tutorial step, a script; NexusForever
+  `QuestAdd(info)` from a script): no quest giver is needed, but the quest must
+  not be in progress or done, and the player must meet its prerequisites
+  (faction, race, class, level, previous quests).
+  """
+  @spec push(t(), non_neg_integer(), map()) :: result()
+  def push(log, quest_id, ctx) do
+    with {:ok, info} <- info(quest_id) do
+      quest = Map.get(log.quests, quest_id)
+
+      with :ok <- check_not_in_progress(quest),
+           :ok <- check_repeatable(quest, info, now(ctx)),
+           :ok <- check_prerequisites(log, info, ctx) do
+        add(log, info)
+      end
+    end
+  end
+
+  @doc """
   Add a quest without any checks (NexusForever `QuestAdd(info)`): push its
   items, track it and set it Accepted.
   """
@@ -610,6 +629,9 @@ defmodule BezgelorWorld.Quest.QuestLog do
     # TODO (NexusForever): the client also refers to contact info for this.
     if Info.communicator_received?(info), do: :ok, else: {:error, :no_communicator}
   end
+
+  # The server completing a quest itself (a tutorial step with no receiver).
+  defp check_receiver(_info, false, %{scripted: true}), do: :ok
 
   defp check_receiver(info, false, ctx) do
     visible = Map.get(ctx, :visible_creatures, MapSet.new())

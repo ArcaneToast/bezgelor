@@ -16,6 +16,7 @@ defmodule BezgelorWorld.CinematicTest do
     EverstarGroveOnCreate,
     LevianBayOnCreate,
     NorthernWildsOnCreate,
+    NoviceTutorialCombatProjector,
     NoviceTutorialOnEnter
   }
 
@@ -24,7 +25,8 @@ defmodule BezgelorWorld.CinematicTest do
     EverstarGroveOnCreate,
     CrimsonIsleOnCreate,
     LevianBayOnCreate,
-    NoviceTutorialOnEnter
+    NoviceTutorialOnEnter,
+    NoviceTutorialCombatProjector
   ]
   @exile %{guid: 0x2000_0042, position: {4100.0, -660.0, -5140.0}, faction: 167, race: 1}
   @dominion %{guid: 0x2000_0043, position: {40.0, -852.0, -530.0}, faction: 166, race: 4}
@@ -160,6 +162,15 @@ defmodule BezgelorWorld.CinematicTest do
            )
 
     assert Enum.any?(exile, &match?(%World.ServerCinematicVisualEffectEnd{delay: 16_100}, &1))
+  end
+
+  test "Combat projector: 10 s, the player on the camera actor at the simulation start, a white-out" do
+    packets = packets(NoviceTutorialCombatProjector, @exile)
+    assert [%World.ServerCinematicNotify{delay: 10_000} | _] = packets
+    assert Enum.count(packets, &match?(%World.ServerCinematicActorAdd{}, &1)) == 24
+    assert Enum.any?(packets, &match?(%World.ServerCinematicPlatformAdd{attachment_id: 71}, &1))
+    assert Enum.any?(packets, &match?(%World.ServerCinematicCamera{delay: 8500, flags: 0}, &1))
+    assert Enum.any?(packets, &match?(%World.ServerCinematicScaleTransition{type: 2}, &1))
   end
 
   test "ids are unique across cinematics" do

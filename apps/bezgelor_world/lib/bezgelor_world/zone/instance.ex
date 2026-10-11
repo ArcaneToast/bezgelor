@@ -1126,6 +1126,7 @@ defmodule BezgelorWorld.Zone.Instance do
        end
      end)
      |> ActivityHooks.used(guid, :interact, unit_id, &script_effect/2)
+     |> ScriptHooks.unit_used(guid, :interact, unit_id, &script_effect/2)
      |> path_unit(guid, unit_id)}
   end
 
@@ -1210,7 +1211,11 @@ defmodule BezgelorWorld.Zone.Instance do
 
   @impl true
   def handle_cast({:activate_unit, guid, unit_id, :plain}, state),
-    do: {:noreply, LoreHooks.activated(state, guid, unit_id, :plain)}
+    do:
+      {:noreply,
+       state
+       |> LoreHooks.activated(guid, unit_id, :plain)
+       |> ScriptHooks.unit_used(guid, :plain, unit_id, &script_effect/2)}
 
   def handle_cast({:activate_unit, guid, unit_id, :cast}, state) do
     state = LoreHooks.activated(state, guid, unit_id, :cast)
@@ -1230,6 +1235,7 @@ defmodule BezgelorWorld.Zone.Instance do
      |> update_quests(guid, activated.(PlayerQuests))
      |> update_quests(guid, activated.(PlayerPaths))
      |> ActivityHooks.used(guid, :activate, unit_id, &script_effect/2)
+     |> ScriptHooks.unit_used(guid, :activate, unit_id, &script_effect/2)
      |> path_unit(guid, unit_id)}
   end
 
@@ -3136,6 +3142,7 @@ defmodule BezgelorWorld.Zone.Instance do
     do: update_quests(state, player, &PlayerPaths.advance(&1, mission_id, step))
 
   defp script_effect(state, {:path_update, player, fun}), do: update_quests(state, player, fun)
+  defp script_effect(state, {:player_quests, player, fun}), do: update_quests(state, player, fun)
 
   defp script_effect(state, {:damage, target, amount, source}) do
     if Map.has_key?(state.player_info, target),

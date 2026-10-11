@@ -471,6 +471,63 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
   `on_objective_update` per changed objective.
   """
   def quests_changed(state, guid, old_log, new_log, effect) do
+    state
+    |> map_quests_changed(guid, old_log, new_log, effect)
+    |> quest_scripts_changed(guid, old_log, new_log, effect)
+  end
+
+  # Map scripts that define the quest hooks (the tutorials) hear every quest of
+  # their zone's players (an extension of NF, whose map scripts have none).
+  defp map_quests_changed(state, guid, old_log, new_log, effect) do
+    keys =
+      for {:map, module, _} = key <- Scripts.keys(scripts(state), :map),
+          function_exported?(module, :on_quest_state_change, 5) or
+            function_exported?(module, :on_objective_update, 5),
+          do: key
+
+    if keys == [] or old_log == new_log do
+      state
+    else
+      old_quests = (old_log && old_log.quests) || %{}
+      new_quests = (new_log && new_log.quests) || %{}
+      ids = Map.keys(new_quests) ++ Map.keys(old_quests)
+
+      ids
+      |> Enum.uniq()
+      |> Enum.sort()
+      |> Enum.reduce(state, fn quest_id, state ->
+        old = Map.get(old_quests, quest_id)
+        new = Map.get(new_quests, quest_id)
+
+        if old == new or player_view(state, guid) == nil do
+          state
+        else
+          Enum.reduce(keys, state, fn {:map, module, _} = key, state ->
+            state =
+              if (old && old.state) != (new && new.state) and function_exported?(module, :on_quest_state_change, 5),
+                do: fire(state, key, :on_quest_state_change, [player_view(state, guid), quest_id, new && new.state, old && old.state], effect),
+                else: state
+
+            if function_exported?(module, :on_objective_update, 5) do
+              old_objectives = (old && old.objectives) || []
+
+              ((new && new.objectives) || [])
+              |> Enum.with_index()
+              |> Enum.reduce(state, fn {progress, index}, state ->
+                if Enum.at(old_objectives, index) != progress,
+                  do: fire(state, key, :on_objective_update, [player_view(state, guid), quest_id, index, progress], effect),
+                  else: state
+              end)
+            else
+              state
+            end
+          end)
+        end
+      end)
+    end
+  end
+
+  defp quest_scripts_changed(state, guid, old_log, new_log, effect) do
     s = scripts(state)
 
     if Scripts.any?(s, :quest) and old_log != new_log do
@@ -524,6 +581,31 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
 
   defp quest_of(%{quests: quests}, id), do: Map.get(quests, id)
   defp quest_of(_, _id), do: nil
+
+  @doc """
+  A player activated (`:activate`: ClientActivateUnitCast, `:plain`:
+  ClientActivateUnit) or interacted with (`:interact`) creature unit
+  `unit_id`: `on_activate(player, unit, kind, ctx)` of the zone's map scripts
+  and of the unit's own scripts (an extension of NF: projectors, terminals and
+  other scripted objects).
+  """
+  def unit_used(state, guid, kind, unit_id, effect) do
+    s = scripts(state)
+
+    map_keys =
+      for {:map, module, _} = key <- Scripts.keys(s, :map), function_exported?(module, :on_activate, 4), do: key
+
+    unit_keys =
+      for {:creature, ^unit_id, module} = key <- Map.keys(s.instances), function_exported?(module, :on_activate, 4), do: key
+
+    with [_ | _] = keys <- map_keys ++ unit_keys,
+         %{} = player <- player_view(state, guid),
+         %{} = unit <- player_view_of_creature(state, unit_id) do
+      Enum.reduce(keys, state, &fire(&2, &1, :on_activate, [player, unit, kind], effect))
+    else
+      _ -> state
+    end
+  end
 
   @doc "A player's cast of `spell4_id` executed: the spell's scripts' `on_cast`."
   def spell_cast(state, caster, spell4_id, hit, effect) do
@@ -1005,6 +1087,33 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
         state,
         &effect.(&2, {:quest_advance, &1, objective_id, amount})
       )
+
+  defp apply_action(state, key, {:quest_push, player, quest_id}, effect),
+    do:
+      Enum.reduce(
+        units(state, key, player),
+        state,
+        &effect.(&2, {:player_quests, &1, fn info -> BezgelorWorld.Zone.PlayerQuests.push(info, quest_id) end})
+      )
+
+  defp apply_action(state, key, {:quest_finish, player, quest_id}, effect),
+    do:
+      Enum.reduce(
+        units(state, key, player),
+        state,
+        &effect.(&2, {:player_quests, &1, fn info -> BezgelorWorld.Zone.PlayerQuests.finish(info, quest_id) end})
+      )
+
+  defp apply_action(state, key, {:tutorial, player, tutorial_id}, _effect) do
+    for guid <- units(state, key, player),
+        %{character: %{id: cid}} when is_integer(cid) <- [state.player_info[guid]] do
+      # The progress tracker records it and sends ServerTutorial; it is called,
+      # so not from the zone process.
+      Task.start(fn -> BezgelorWorld.Tutorials.send_tutorial(cid, tutorial_id) end)
+    end
+
+    state
+  end
 
   defp apply_action(state, key, {:quest_objective, player, type, data, amount}, effect),
     do:

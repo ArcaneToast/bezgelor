@@ -103,6 +103,14 @@ defmodule BezgelorWorld.Script.Context do
     end
   end
 
+  @doc "A player's objective progress for `quest_id` (a list, by objective index), or nil."
+  def quest_objectives(%__MODULE__{z: z}, guid, quest_id) do
+    case get_in(z.player_info, [guid, :quests]) do
+      %{quests: quests} -> with %{objectives: objectives} <- Map.get(quests, quest_id), do: objectives
+      _ -> nil
+    end
+  end
+
   # -- creatures -------------------------------------------------------------------
 
   @doc "A creature's entity view, or nil."

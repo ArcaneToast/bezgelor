@@ -101,7 +101,7 @@ defmodule BezgelorWorld.Zone.Scripts do
       error_times: [],
       range: binding.range,
       in_range: MapSet.new(),
-      update?: function_exported?(module, :update, 2),
+      update?: Code.ensure_loaded?(module) and function_exported?(module, :update, 2),
       name: name(module, args, binding)
     }
 

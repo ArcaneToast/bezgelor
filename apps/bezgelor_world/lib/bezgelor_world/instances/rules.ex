@@ -27,6 +27,7 @@ defmodule BezgelorWorld.Instances.Rules do
           | :residence
           | :community
           | :warplot
+          | :tutorial
 
   # World.tbl `type` -> kind. NexusForever MapFactory makes MiniDungeon (1),
   # Adventure (6) and Dungeon (11) content instances, Pvp (3) PvP instances and
@@ -57,7 +58,8 @@ defmodule BezgelorWorld.Instances.Rules do
     pvp: 40,
     warplot: 40,
     residence: 50,
-    community: 50
+    community: 50,
+    tutorial: 1
   }
 
   # WorldDifficulty (GroupLib.Difficulty): Normal 0, Veteran 1; Count (2) as
@@ -88,7 +90,7 @@ defmodule BezgelorWorld.Instances.Rules do
 
   def kind(world_id) do
     case Instances.kind(Instances.for_world(world_id)) do
-      kind when kind in [:dungeon, :adventure, :expedition, :raid, :micro] -> kind
+      kind when kind in [:dungeon, :adventure, :expedition, :raid, :micro, :tutorial] -> kind
       _ -> world_type_kind(world_id)
     end
   end
@@ -101,6 +103,14 @@ defmodule BezgelorWorld.Instances.Rules do
   rescue
     _ -> :open
   end
+
+  @doc """
+  Is `world_id` a tutorial (the New Player Experience, the arkships): one
+  instance per player whatever their group, made again at login when the
+  player's has gone (docs/research/2026-10-11-npe.md).
+  """
+  @spec tutorial?(non_neg_integer() | nil) :: boolean()
+  def tutorial?(world_id), do: kind(world_id) == :tutorial
 
   @doc "Is `world_id` an instanced world (one zone instance per group or player)?"
   @spec instanced?(non_neg_integer() | nil) :: boolean()

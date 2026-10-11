@@ -77,6 +77,12 @@ defmodule BezgelorWorld.Script.Actions do
       progress (like the QuestAdvanceObjective spell effect)
     * `{:quest_objective, player, objective_type, data, amount}` - progress
       objectives by QuestObjectiveType and data (like NF's `quest objective`)
+    * `{:quest_push, player, quest_id}` - start a quest for the player with no
+      quest giver (its prerequisites are checked): tutorial steps
+    * `{:quest_finish, player, quest_id}` - complete an Achieved quest with its
+      rewards and no receiver
+    * `{:tutorial, player, tutorial_id}` - show a Tutorial.tbl popup
+      (ServerTutorial, recorded by the progress tracker)
     * `{:teleport, player, location}` - `%{world_id, position, rotation}` or
       `{:world_location, id}` (WorldLocation2)
     * `{:cinematic, player, module}` - play a `BezgelorWorld.Cinematic`,
@@ -117,7 +123,7 @@ defmodule BezgelorWorld.Script.Actions do
             set_faction set_flags set_leash auto_attack set_interrupt_armor fixate threat_reset
             evade set_health kill door advance_objective quest_objective teleport cinematic
             public_event set_phase world_phase timer cancel_timer cancel_timers signal packet log
-            path_mission finish)a
+            path_mission finish quest_push quest_finish tutorial)a
 
   @doc "Every action verb."
   def verbs, do: @verbs

@@ -1,0 +1,1538 @@
+{
+ "schema": "bezgelor.instance.v2",
+ "generated_by": "tools/research/npe/gen_npe.py (client tables via tools/research/q.py, NF world DB capture)",
+ "slug": "new-player-experience",
+ "name": "New Player Experience",
+ "kind": "tutorial",
+ "world_id": 3460,
+ "world_asset": "Map/NewPlayerExperience",
+ "zone_ids": [
+  4961,
+  4962,
+  4963,
+  4964,
+  4965,
+  5966,
+  5967,
+  5968,
+  5969,
+  5997,
+  5998,
+  5999,
+  6009,
+  6010
+ ],
+ "public_event_ids": [],
+ "level": {
+  "min": 1,
+  "max": 3,
+  "source": "derived",
+  "basis": "Quest2 conLevel 1-3 of the 18 quests"
+ },
+ "group_size": {
+  "max": 1,
+  "source": "guess",
+  "basis": "World 3460 has flag 0x1 like the shiphand maps; one player per instance keeps every scripted step (spawns, despawns, the construct) the player's own"
+ },
+ "lockout": {
+  "period": "none",
+  "source": "guess",
+  "basis": "A tutorial; nothing to save"
+ },
+ "spawn_source": "world_spawns",
+ "spawn_basis": "The NF world database capture (Instance/Tutorial/New Player Experience.sql, 431 spawns): the Exile side only. `spawns` below are what the map script adds: the Dominion side and the script spawns.",
+ "coordinate_note": "position = [x, y, z] with y up; yaw in degrees about +y",
+ "labels": {
+  "derived": "client tables or NF capture",
+  "reference": "public record",
+  "guess": "extrapolated; see basis"
+ },
+ "entrances": [
+  {
+   "label": "Rider's Reef cryo start (new characters)",
+   "world_id": 3460,
+   "zone_id": 6009,
+   "world_location_id": 51596,
+   "position": [
+    29.13,
+    -853.87,
+    -560.19
+   ],
+   "yaw": 202.4,
+   "source": "derived",
+   "basis": "NF character_create (creationStart 4, every race) = WorldLocation2 51596, zone 6009",
+   "kind": "start"
+  }
+ ],
+ "spawns": [
+  {
+   "id": "dagun_01",
+   "label": "Virtual Defense Dagun",
+   "creature_id": {
+    "normal": 73465
+   },
+   "position": [
+    68.89,
+    -875.49,
+    308.4
+   ],
+   "yaw": 0.0,
+   "role": "add",
+   "faction": "dominion",
+   "group": "always",
+   "source": "guess",
+   "basis": "The Exile lane's Virtual Battle Beast 1 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312"
+  },
+  {
+   "id": "dagun_02",
+   "label": "Virtual Defense Dagun",
+   "creature_id": {
+    "normal": 73465
+   },
+   "position": [
+    67.99,
+    -875.49,
+    282.8
+   ],
+   "yaw": 0.0,
+   "role": "add",
+   "faction": "dominion",
+   "group": "always",
+   "source": "guess",
+   "basis": "The Exile lane's Virtual Battle Beast 2 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312"
+  },
+  {
+   "id": "dagun_03",
+   "label": "Virtual Defense Dagun",
+   "creature_id": {
+    "normal": 73465
+   },
+   "position": [
+    62.09,
+    -875.49,
+    266.7
+   ],
+   "yaw": 0.0,
+   "role": "add",
+   "faction": "dominion",
+   "group": "always",
+   "source": "guess",
+   "basis": "The Exile lane's Virtual Battle Beast 3 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312"
+  },
+  {
+   "id": "dagun_04",
+   "label": "Virtual Defense Dagun",
+   "creature_id": {
+    "normal": 73465
+   },
+   "position": [
+    57.09,
+    -875.49,
+    321.0
+   ],
+   "yaw": 0.0,
+   "role": "add",
+   "faction": "dominion",
+   "group": "always",
+   "source": "guess",
+   "basis": "The Exile lane's Virtual Battle Beast 4 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312"
+  },
+  {
+   "id": "dagun_05",
+   "label": "Virtual Defense Dagun",
+   "creature_id": {
+    "normal": 73465
+   },
+   "position": [
+    43.09,
+    -875.49,
+    325.1
+   ],
+   "yaw": 0.0,
+   "role": "add",
+   "faction": "dominion",
+   "group": "always",
+   "source": "guess",
+   "basis": "The Exile lane's Virtual Battle Beast 5 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312"
+  },
+  {
+   "id": "dagun_06",
+   "label": "Virtual Defense Dagun",
+   "creature_id": {
+    "normal": 73465
+   },
+   "position": [
+    38.09,
+    -875.49,
+    312.1
+   ],
+   "yaw": 0.0,
+   "role": "add",
+   "faction": "dominion",
+   "group": "always",
+   "source": "guess",
+   "basis": "The Exile lane's Virtual Battle Beast 6 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312"
+  },
+  {
+   "id": "dagun_07",
+   "label": "Virtual Defense Dagun",
+   "creature_id": {
+    "normal": 73465
+   },
+   "position": [
+    33.59,
+    -875.49,
+    296.3
+   ],
+   "yaw": 0.0,
+   "role": "add",
+   "faction": "dominion",
+   "group": "always",
+   "source": "guess",
+   "basis": "The Exile lane's Virtual Battle Beast 7 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312"
+  },
+  {
+   "id": "dagun_08",
+   "label": "Virtual Defense Dagun",
+   "creature_id": {
+    "normal": 73465
+   },
+   "position": [
+    28.69,
+    -875.49,
+    252.1
+   ],
+   "yaw": 0.0,
+   "role": "add",
+   "faction": "dominion",
+   "group": "always",
+   "source": "guess",
+   "basis": "The Exile lane's Virtual Battle Beast 8 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312"
+  },
+  {
+   "id": "dagun_09",
+   "label": "Virtual Defense Dagun",
+   "creature_id": {
+    "normal": 73465
+   },
+   "position": [
+    22.29,
+    -875.49,
+    314.6
+   ],
+   "yaw": 0.0,
+   "role": "add",
+   "faction": "dominion",
+   "group": "always",
+   "source": "guess",
+   "basis": "The Exile lane's Virtual Battle Beast 9 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312"
+  },
+  {
+   "id": "dagun_10",
+   "label": "Virtual Defense Dagun",
+   "creature_id": {
+    "normal": 73465
+   },
+   "position": [
+    10.89,
+    -875.49,
+    264.7
+   ],
+   "yaw": 0.0,
+   "role": "add",
+   "faction": "dominion",
+   "group": "always",
+   "source": "guess",
+   "basis": "The Exile lane's Virtual Battle Beast 10 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312"
+  },
+  {
+   "id": "dagun_11",
+   "label": "Virtual Defense Dagun",
+   "creature_id": {
+    "normal": 73465
+   },
+   "position": [
+    9.39,
+    -875.49,
+    304.8
+   ],
+   "yaw": 0.0,
+   "role": "add",
+   "faction": "dominion",
+   "group": "always",
+   "source": "guess",
+   "basis": "The Exile lane's Virtual Battle Beast 11 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312"
+  },
+  {
+   "id": "dagun_12",
+   "label": "Virtual Defense Dagun",
+   "creature_id": {
+    "normal": 73465
+   },
+   "position": [
+    3.89,
+    -875.49,
+    280.5
+   ],
+   "yaw": 0.0,
+   "role": "add",
+   "faction": "dominion",
+   "group": "always",
+   "source": "guess",
+   "basis": "The Exile lane's Virtual Battle Beast 12 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312"
+  },
+  {
+   "id": "dagun_13",
+   "label": "Virtual Defense Dagun",
+   "creature_id": {
+    "normal": 73465
+   },
+   "position": [
+    -2.91,
+    -875.49,
+    269.9
+   ],
+   "yaw": 0.0,
+   "role": "add",
+   "faction": "dominion",
+   "group": "always",
+   "source": "guess",
+   "basis": "The Exile lane's Virtual Battle Beast 13 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312"
+  },
+  {
+   "id": "dagun_14",
+   "label": "Virtual Defense Dagun",
+   "creature_id": {
+    "normal": 73465
+   },
+   "position": [
+    -3.31,
+    -875.49,
+    319.8
+   ],
+   "yaw": 0.0,
+   "role": "add",
+   "faction": "dominion",
+   "group": "always",
+   "source": "guess",
+   "basis": "The Exile lane's Virtual Battle Beast 14 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312"
+  },
+  {
+   "id": "dagun_15",
+   "label": "Virtual Defense Dagun",
+   "creature_id": {
+    "normal": 73465
+   },
+   "position": [
+    -9.01,
+    -875.49,
+    287.1
+   ],
+   "yaw": 0.0,
+   "role": "add",
+   "faction": "dominion",
+   "group": "always",
+   "source": "guess",
+   "basis": "The Exile lane's Virtual Battle Beast 15 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312"
+  },
+  {
+   "id": "dagun_16",
+   "label": "Virtual Defense Dagun",
+   "creature_id": {
+    "normal": 73465
+   },
+   "position": [
+    84.79,
+    -875.49,
+    290.6
+   ],
+   "yaw": 0.0,
+   "role": "add",
+   "faction": "dominion",
+   "group": "always",
+   "source": "guess",
+   "basis": "The Exile lane's Virtual Battle Beast 16 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312"
+  },
+  {
+   "id": "d_mine_1",
+   "label": "Explosive Sim-Mine",
+   "creature_id": {
+    "normal": 73463
+   },
+   "position": [
+    72.99,
+    -872.09,
+    357.63
+   ],
+   "yaw": 0.0,
+   "role": "object",
+   "faction": "dominion",
+   "group": "always",
+   "source": "derived",
+   "basis": "Objective 21313 marker (WorldLocation2 52899)"
+  },
+  {
+   "id": "d_mine_2",
+   "label": "Bigger Explosive Sim-Mine",
+   "creature_id": {
+    "normal": 73667
+   },
+   "position": [
+    53.51,
+    -872.09,
+    374.48
+   ],
+   "yaw": 0.0,
+   "role": "object",
+   "faction": "dominion",
+   "group": "always",
+   "source": "derived",
+   "basis": "Objective 21314 marker (text names 73667) (WorldLocation2 52900)"
+  },
+  {
+   "id": "d_mine_3",
+   "label": "Biggest Explosive Sim-Mine",
+   "creature_id": {
+    "normal": 73668
+   },
+   "position": [
+    43.12,
+    -872.09,
+    395.19
+   ],
+   "yaw": 0.0,
+   "role": "object",
+   "faction": "dominion",
+   "group": "always",
+   "source": "derived",
+   "basis": "Objective 21315 marker (text names 73668) (WorldLocation2 52901)"
+  },
+  {
+   "id": "d_turret_1",
+   "label": "Sim-Turret",
+   "creature_id": {
+    "normal": 74862
+   },
+   "position": [
+    80.83,
+    -864.21,
+    426.11
+   ],
+   "yaw": 98.2,
+   "role": "add",
+   "faction": "dominion",
+   "group": "always",
+   "source": "derived",
+   "basis": "Objective 21316 marker 1 (WorldLocation2 52902)"
+  },
+  {
+   "id": "d_turret_2",
+   "label": "Sim-Turret",
+   "creature_id": {
+    "normal": 74862
+   },
+   "position": [
+    114.16,
+    -864.21,
+    428.63
+   ],
+   "yaw": 72.3,
+   "role": "add",
+   "faction": "dominion",
+   "group": "always",
+   "source": "derived",
+   "basis": "Objective 21316 marker 2 (WorldLocation2 52903)"
+  },
+  {
+   "id": "artemis_combat",
+   "label": "Artemis Zin (Warfare Woods)",
+   "creature_id": {
+    "normal": 74861
+   },
+   "position": [
+    142.51,
+    -849.48,
+    544.77
+   ],
+   "yaw": -27.3,
+   "role": "helper",
+   "faction": "dominion",
+   "group": "always",
+   "source": "derived",
+   "basis": "Objective 21358 marker (WorldLocation2 52904)"
+  },
+  {
+   "id": "d_housing_projector",
+   "label": "Housing Projector",
+   "creature_id": {
+    "normal": 73741
+   },
+   "position": [
+    147.37,
+    -849.46,
+    553.61
+   ],
+   "yaw": 17.7,
+   "role": "object",
+   "faction": "dominion",
+   "group": "always",
+   "source": "derived",
+   "basis": "Objective 21377 marker (WorldLocation2 52905)"
+  },
+  {
+   "id": "artemis_solitude",
+   "label": "Artemis Zin (Solitude of Secrets)",
+   "creature_id": {
+    "normal": 74861
+   },
+   "position": [
+    611.07,
+    -399.62,
+    283.19
+   ],
+   "yaw": 169.9,
+   "role": "helper",
+   "faction": "dominion",
+   "group": "always",
+   "source": "derived",
+   "basis": "Lots in Store! 10541 receiver location (shared with Dorian Walker's for 10540) (WorldLocation2 51743)"
+  },
+  {
+   "id": "artemis_docking",
+   "label": "Artemis Zin (Destiny docking bay)",
+   "creature_id": {
+    "normal": 74863
+   },
+   "position": [
+    -3669.18,
+    -437.98,
+    -4352.73
+   ],
+   "yaw": 66.4,
+   "role": "helper",
+   "faction": "dominion",
+   "group": "always",
+   "source": "derived",
+   "basis": "Deconstruct the Construct 10523 receiver location (WorldLocation2 52906)"
+  },
+  {
+   "id": "juro",
+   "label": "Chancellor Juro Takigurian",
+   "creature_id": {
+    "normal": 74778
+   },
+   "position": [
+    -3638.41,
+    -437.86,
+    -4357.47
+   ],
+   "yaw": 105.6,
+   "role": "helper",
+   "faction": "dominion",
+   "group": "always",
+   "source": "derived",
+   "basis": "Bon Voyage objective 21347 marker (WorldLocation2 52750)"
+  },
+  {
+   "id": "terminal_levian",
+   "label": "Departures Terminal: Levian Bay",
+   "creature_id": {
+    "normal": 74773
+   },
+   "position": [
+    -3570.54,
+    -436.93,
+    -4316.31
+   ],
+   "yaw": 136.6,
+   "role": "object",
+   "faction": "dominion",
+   "group": "always",
+   "source": "derived",
+   "basis": "Bon Voyage objective 21349 marker (WorldLocation2 52748)"
+  },
+  {
+   "id": "terminal_crimson",
+   "label": "Departures Terminal: Crimson Isle",
+   "creature_id": {
+    "normal": 74772
+   },
+   "position": [
+    -3567.2,
+    -436.93,
+    -4312.83
+   ],
+   "yaw": 92.5,
+   "role": "object",
+   "faction": "dominion",
+   "group": "always",
+   "source": "derived",
+   "basis": "Bon Voyage objective 21350 marker (WorldLocation2 52747)"
+  },
+  {
+   "id": "e_legionnaire_1",
+   "label": "Virtual Legionnaire",
+   "creature_id": {
+    "normal": 73492
+   },
+   "position": [
+    -116.96,
+    -860.35,
+    544.65
+   ],
+   "yaw": -70.4,
+   "role": "add",
+   "faction": "exile",
+   "group": "combat_final",
+   "source": "guess",
+   "basis": "TargetGroup 14356 (objective 21290); the combat cinematic's Legionnaire actor stands here (WorldLocation2 52923)"
+  },
+  {
+   "id": "e_legionnaire_2",
+   "label": "Virtual Legionnaire",
+   "creature_id": {
+    "normal": 73492
+   },
+   "position": [
+    -130.95,
+    -859.6,
+    588.69
+   ],
+   "yaw": 41.7,
+   "role": "add",
+   "faction": "exile",
+   "group": "combat_final",
+   "source": "guess",
+   "basis": "TargetGroup 14356; a cinematic Exile elite actor's spot (WorldLocation2 52925)"
+  },
+  {
+   "id": "e_legionnaire_3",
+   "label": "Virtual Legionnaire",
+   "creature_id": {
+    "normal": 73492
+   },
+   "position": [
+    -142.07,
+    -860.46,
+    556.81
+   ],
+   "yaw": 0.0,
+   "role": "add",
+   "faction": "exile",
+   "group": "combat_final",
+   "source": "guess",
+   "basis": "TargetGroup 14356; centre of objective 21290's area (WorldLocation2 51740)"
+  },
+  {
+   "id": "d_elite_1",
+   "label": "Virtual Elite Exile",
+   "creature_id": {
+    "normal": 73473
+   },
+   "position": [
+    152.68,
+    -855.1,
+    512.44
+   ],
+   "yaw": 233.9,
+   "role": "add",
+   "faction": "dominion",
+   "group": "combat_final",
+   "source": "guess",
+   "basis": "TargetGroup 14402 (objective 21317); unreferenced WorldLocation2 in the Dominion kill area 53015 (WorldLocation2 52920)"
+  },
+  {
+   "id": "d_elite_2",
+   "label": "Virtual Elite Exile",
+   "creature_id": {
+    "normal": 73473
+   },
+   "position": [
+    133.24,
+    -854.96,
+    479.15
+   ],
+   "yaw": 51.9,
+   "role": "add",
+   "faction": "dominion",
+   "group": "combat_final",
+   "source": "guess",
+   "basis": "TargetGroup 14402; Dominion kill area anchor (WorldLocation2 52921)"
+  },
+  {
+   "id": "d_elite_3",
+   "label": "Virtual Elite Exile",
+   "creature_id": {
+    "normal": 73473
+   },
+   "position": [
+    154.91,
+    -855.09,
+    514.24
+   ],
+   "yaw": 54.8,
+   "role": "add",
+   "faction": "dominion",
+   "group": "combat_final",
+   "source": "guess",
+   "basis": "TargetGroup 14402; Dominion kill area anchor (WorldLocation2 52810)"
+  },
+  {
+   "id": "construct",
+   "label": "Virtual Eldan Defense Construct",
+   "creature_id": {
+    "normal": 73499
+   },
+   "position": [
+    429.3,
+    -388.88,
+    253.78
+   ],
+   "yaw": -96.0,
+   "role": "boss",
+   "faction": "both",
+   "group": "construct",
+   "source": "guess",
+   "basis": "Objective 21296/21310 area centre (radius 27); appears once the player reaches the platform (objective 21295/21308), as the quest text orders (WorldLocation2 51744)"
+  }
+ ],
+ "encounters": [
+  {
+   "id": "construct",
+   "name": "Virtual Eldan Defense Construct",
+   "creature_id": {
+    "normal": 73499
+   },
+   "abilities": [
+    {
+     "spell4_id": 85523,
+     "spell4_base_id": 60665,
+     "name": "Vortex Grenades",
+     "internal": "[TELEGRAPH](ct) (NPE Boss) Protector Bot - Vortex Grenades - Summon",
+     "label": "derived",
+     "cast_ms": 3500,
+     "range": 40.0,
+     "effects": [
+      "Fluff",
+      "NpcExecutionDelay",
+      "Proxy"
+     ],
+     "proxies": [
+      85524,
+      85525,
+      85526
+     ],
+     "source": "derived",
+     "basis": "Spell4 85523 \"(NPE Boss) Protector Bot\""
+    },
+    {
+     "spell4_id": 85535,
+     "spell4_base_id": 60677,
+     "name": "Ionic Discharge",
+     "internal": "[TELEGRAPH](ct) (NPE Boss) Protector Bot - Ionic Discharge - Prog",
+     "label": "derived",
+     "cast_ms": 4000,
+     "channel_ms": 3300,
+     "channel_pulse_ms": 2633,
+     "range": 7.0,
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 16084,
+       "shape": "circle",
+       "params": [
+        6.0
+       ],
+       "time_ms": [
+        1666,
+        3500
+       ],
+       "offset": [
+        0.0,
+        1.0
+       ]
+      },
+      {
+       "telegraph_damage_id": 16085,
+       "shape": "cone",
+       "params": [
+        8.0,
+        18.0,
+        5.0
+       ],
+       "time_ms": [
+        1666,
+        3500
+       ],
+       "rotation_deg": 20.0
+      },
+      {
+       "telegraph_damage_id": 16086,
+       "shape": "cone",
+       "params": [
+        8.0,
+        18.0,
+        5.0
+       ],
+       "time_ms": [
+        1666,
+        3500
+       ],
+       "rotation_deg": -20.0
+      },
+      {
+       "telegraph_damage_id": 16087,
+       "shape": "cone",
+       "params": [
+        8.0,
+        10.0,
+        70.0
+       ],
+       "time_ms": [
+        1666,
+        3500
+       ]
+      },
+      {
+       "telegraph_damage_id": 16089,
+       "shape": "ring",
+       "params": [
+        12.0,
+        13.0
+       ],
+       "time_ms": [
+        1666,
+        3500
+       ],
+       "offset": [
+        0.0,
+        8.0
+       ]
+      },
+      {
+       "telegraph_damage_id": 16090,
+       "shape": "circle",
+       "params": [
+        6.0
+       ],
+       "time_ms": [
+        0,
+        1666
+       ],
+       "offset": [
+        0.0,
+        1.0
+       ]
+      },
+      {
+       "telegraph_damage_id": 16091,
+       "shape": "cone",
+       "params": [
+        8.0,
+        18.0,
+        5.0
+       ],
+       "time_ms": [
+        0,
+        1666
+       ],
+       "rotation_deg": 20.0
+      },
+      {
+       "telegraph_damage_id": 16092,
+       "shape": "cone",
+       "params": [
+        8.0,
+        18.0,
+        5.0
+       ],
+       "time_ms": [
+        0,
+        1666
+       ],
+       "rotation_deg": -20.0
+      },
+      {
+       "telegraph_damage_id": 16093,
+       "shape": "cone",
+       "params": [
+        8.0,
+        10.0,
+        70.0
+       ],
+       "time_ms": [
+        0,
+        1666
+       ]
+      },
+      {
+       "telegraph_damage_id": 16094,
+       "shape": "ring",
+       "params": [
+        12.0,
+        13.0
+       ],
+       "time_ms": [
+        0,
+        1666
+       ],
+       "offset": [
+        0.0,
+        8.0
+       ]
+      }
+     ],
+     "effects": [
+      "Damage",
+      "NpcExecutionDelay"
+     ],
+     "damage_type": [
+      "physical"
+     ],
+     "source": "derived",
+     "basis": "Spell4 85535 \"(NPE Boss) Protector Bot\""
+    },
+    {
+     "spell4_id": 85550,
+     "spell4_base_id": 60692,
+     "name": "Plasma Sweep",
+     "internal": "[TELEGERAPH](ct) (NPE Boss) Protector Bot - Plasma Sweep - complex",
+     "label": "derived",
+     "cast_ms": 1000,
+     "range": 50.0,
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 16103,
+       "shape": "rect",
+       "params": [
+        3.0,
+        10.0,
+        25.0
+       ],
+       "time_ms": [
+        0,
+        1750
+       ],
+       "offset": [
+        0.0,
+        3.0
+       ]
+      },
+      {
+       "telegraph_damage_id": 16104,
+       "shape": "rect",
+       "params": [
+        3.0,
+        10.0,
+        25.0
+       ],
+       "time_ms": [
+        0,
+        1750
+       ],
+       "offset": [
+        8.0,
+        5.0
+       ]
+      },
+      {
+       "telegraph_damage_id": 16105,
+       "shape": "rect",
+       "params": [
+        3.0,
+        10.0,
+        25.0
+       ],
+       "time_ms": [
+        0,
+        1750
+       ],
+       "offset": [
+        -8.0,
+        5.0
+       ]
+      }
+     ],
+     "effects": [
+      "NpcExecutionDelay",
+      "Proxy"
+     ],
+     "proxies": [
+      85551
+     ],
+     "source": "derived",
+     "basis": "Spell4 85550 \"(NPE Boss) Protector Bot\""
+    }
+   ],
+   "script": {
+    "label": "guess",
+    "basis": "The construct's kit is the three Spell4 rows tagged \"(NPE Boss) Protector Bot\" (Vortex Grenades, Ionic Discharge, Plasma Sweep); no cadence is published, so each is cast on a timer that leaves a level 2 player time to read the telegraph and step out (docs/research/2026-10-11-npe.md).",
+    "encounter": {
+     "creature_id": 73499,
+     "name": "Virtual Eldan Defense Construct",
+     "leash_range": 45.0,
+     "despawn_on_reset": false,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Plasma Sweep",
+       "spell4_id": 85550,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "label": "guess"
+      },
+      {
+       "name": "Ionic Discharge",
+       "spell4_id": 85535,
+       "first_ms": 9000,
+       "every_ms": 16000,
+       "jitter_ms": 1000,
+       "target": "self",
+       "label": "guess"
+      },
+      {
+       "name": "Vortex Grenades",
+       "spell4_id": 85523,
+       "first_ms": 14000,
+       "every_ms": 20000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "label": "guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "label": "guess"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "legionnaire",
+   "name": "Virtual Legionnaire / Virtual Elite Exile",
+   "creature_id": {
+    "normal": 73492
+   },
+   "creatures": [
+    73492,
+    73473
+   ],
+   "abilities": [
+    {
+     "spell4_id": 85438,
+     "spell4_base_id": 60588,
+     "name": "Rapid Slash",
+     "internal": "[TELEGRAPH](ct) Humanoid 2H Sword (NPE ONLY) Rapid Slash - Prog",
+     "label": "derived",
+     "cast_ms": 5600,
+     "channel_ms": 3300,
+     "channel_pulse_ms": 2633,
+     "range": 7.0,
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 16040,
+       "shape": "cone",
+       "params": [
+        7.0,
+        8.0,
+        7.0
+       ],
+       "time_ms": [
+        3666,
+        5600
+       ],
+       "rotation_deg": -20.0
+      },
+      {
+       "telegraph_damage_id": 16039,
+       "shape": "cone",
+       "params": [
+        7.0,
+        8.0,
+        7.0
+       ],
+       "time_ms": [
+        3666,
+        5600
+       ],
+       "rotation_deg": 20.0
+      },
+      {
+       "telegraph_damage_id": 16038,
+       "shape": "circle",
+       "params": [
+        2.0
+       ],
+       "time_ms": [
+        3666,
+        5600
+       ]
+      },
+      {
+       "telegraph_damage_id": 16042,
+       "shape": "cone",
+       "params": [
+        4.0,
+        5.0,
+        70.0
+       ],
+       "time_ms": [
+        3666,
+        5600
+       ]
+      },
+      {
+       "telegraph_damage_id": 16064,
+       "shape": "circle",
+       "params": [
+        2.0
+       ],
+       "time_ms": [
+        0,
+        3666
+       ]
+      },
+      {
+       "telegraph_damage_id": 16065,
+       "shape": "cone",
+       "params": [
+        7.0,
+        8.0,
+        7.0
+       ],
+       "time_ms": [
+        0,
+        3666
+       ],
+       "rotation_deg": 20.0
+      },
+      {
+       "telegraph_damage_id": 16066,
+       "shape": "cone",
+       "params": [
+        7.0,
+        8.0,
+        7.0
+       ],
+       "time_ms": [
+        0,
+        3666
+       ],
+       "rotation_deg": -20.0
+      },
+      {
+       "telegraph_damage_id": 16067,
+       "shape": "cone",
+       "params": [
+        4.0,
+        5.0,
+        70.0
+       ],
+       "time_ms": [
+        0,
+        3666
+       ]
+      }
+     ],
+     "effects": [
+      "CCStateSet",
+      "Damage",
+      "NpcExecutionDelay"
+     ],
+     "cc": [
+      "Knockback"
+     ],
+     "damage_type": [
+      "physical"
+     ],
+     "source": "derived",
+     "basis": "Spell4 85438 \"Humanoid 2H Sword (NPE ONLY)\""
+    },
+    {
+     "spell4_id": 85439,
+     "spell4_base_id": 60589,
+     "name": "Sonic Blade",
+     "internal": "[TELEGRAPH](ct) Humanoid 2H Sword (NPE ONLY) - Sonic Blade - Complex",
+     "label": "derived",
+     "cast_ms": 5800,
+     "channel_ms": 5833,
+     "channel_pulse_ms": 5300,
+     "range": 35.0,
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 16044,
+       "shape": "rect",
+       "params": [
+        1.0,
+        10.0,
+        16.0
+       ],
+       "offset": [
+        3.0,
+        1.0
+       ]
+      },
+      {
+       "telegraph_damage_id": 16043,
+       "shape": "rect",
+       "params": [
+        1.0,
+        10.0,
+        16.0
+       ],
+       "offset": [
+        -3.0,
+        1.0
+       ]
+      },
+      {
+       "telegraph_damage_id": 16045,
+       "shape": "square",
+       "params": [
+        6.0,
+        10.0,
+        6.0
+       ],
+       "rotation_deg": 45.0
+      },
+      {
+       "telegraph_damage_id": 16046,
+       "shape": "circle",
+       "params": [
+        2.5,
+        10.0,
+        4.5
+       ],
+       "rotation_deg": 45.0
+      }
+     ],
+     "effects": [
+      "Damage",
+      "NpcExecutionDelay"
+     ],
+     "damage_type": [
+      "physical"
+     ],
+     "source": "derived",
+     "basis": "Spell4 85439 \"Humanoid 2H Sword (NPE ONLY)\""
+    }
+   ]
+  }
+ ],
+ "tutorial": {
+  "variant": "npe",
+  "label": "guess",
+  "basis": "The order and the server's part (which quests it starts and completes, the teleports) are read from the Quest2 chain: quests with no Creature2 giver are started by the server, quests with no receiver are completed by it, and each \"Right-click the ... Projector to continue to <zone>\" objective is a teleport into that zone. See docs/research/2026-10-11-npe.md.",
+  "factions": {
+   "exile": {
+    "quests": {
+     "navigate_1": 10513,
+     "navigate_2": 10527,
+     "meet_guide": 10529,
+     "combat": 10518,
+     "housing": 10525,
+     "store": 10540,
+     "circuits": 10519,
+     "construct": 10520,
+     "voyage": 10528
+    },
+    "guide": [
+     73491,
+     74812
+    ],
+    "combat_location": "combat_exile",
+    "docking_location": "docking_exile",
+    "cinematic_combat": true,
+    "zone_docking": 5998,
+    "departures": [
+     {
+      "creature_id": 73606,
+      "destination": "northern_wilds",
+      "objective_id": 21328,
+      "spell4_id": 34680
+     },
+     {
+      "creature_id": 73605,
+      "destination": "everstar_grove",
+      "objective_id": 21329,
+      "spell4_id": 34681
+     }
+    ],
+    "objectives": {
+     "manifestations": 21294,
+     "platform": 21295,
+     "construct_kill": 21296,
+     "mines": {
+      "73463": 21287,
+      "73667": 21340,
+      "73668": 21318
+     }
+    }
+   },
+   "dominion": {
+    "quests": {
+     "navigate_1": 10521,
+     "navigate_2": 10532,
+     "meet_guide": 10533,
+     "combat": 10524,
+     "housing": 10526,
+     "store": 10541,
+     "circuits": 10522,
+     "construct": 10523,
+     "voyage": 10530
+    },
+    "guide": [
+     74861,
+     74863
+    ],
+    "combat_location": "combat_dominion",
+    "docking_location": "docking_dominion",
+    "cinematic_combat": false,
+    "zone_docking": 5999,
+    "departures": [
+     {
+      "creature_id": 74773,
+      "destination": "levian_bay",
+      "objective_id": 21349,
+      "spell4_id": 50279
+     },
+     {
+      "creature_id": 74772,
+      "destination": "crimson_isle",
+      "objective_id": 21350,
+      "spell4_id": 37270
+     }
+    ],
+    "objectives": {
+     "manifestations": 21307,
+     "platform": 21308,
+     "construct_kill": 21310,
+     "mines": {
+      "73463": 21313,
+      "73667": 21314,
+      "73668": 21315
+     }
+    }
+   }
+  },
+  "projectors": [
+   {
+    "creature_id": 73741,
+    "role": "housing",
+    "zone_id": 4965,
+    "to": "skyplot",
+    "source": "derived",
+    "basis": "Creature2 73741 \"Housing Projector\" (Spell4 87061 Holo Teleport/Transport Projector); A Claim to Stake objective 21344/21377 (EnterZone 4965)"
+   },
+   {
+    "creature_id": 73743,
+    "role": "store",
+    "zone_id": 4964,
+    "to": "solitude",
+    "source": "derived",
+    "basis": "Creature2 73743 \"Mission Projector\"; Lots in Store! objective 21373/21376 (EnterZone 4964)"
+   },
+   {
+    "creature_id": 73745,
+    "role": "construct",
+    "zone_id": null,
+    "to": "docking",
+    "source": "derived",
+    "basis": "Creature2 73745 \"Cryo Projector\"; Deconstruct the Construct objective 21298/21311 (EnterZone 5998 Exile / 5999 Dominion)"
+   }
+  ],
+  "manifestations": {
+   "creature_id": 73500,
+   "range": 4.0,
+   "buffs": [
+    85708,
+    86888,
+    86889
+   ],
+   "source": "derived",
+   "basis": "TargetGroup 14425 (objective \"Jump through Primal Manifestations\"); Spell4 85708/86888/86889 \"Primal Power obj0/1/2 - Jump Buff\"; the 4-unit range is a guess"
+  },
+  "combat_projector": {
+   "creature_id": 73735,
+   "source": "derived",
+   "basis": "Navigating Nexus objective 21325/21356"
+  },
+  "barrier": {
+   "creature_id": 73610,
+   "source": "guess",
+   "basis": "Creature2 73610 \"Barrier\" (NF capture) between the movement circles and the jump platform; it goes when the first Navigating Nexus is done"
+  },
+  "locations": {
+   "start": {
+    "label": "Rider's Reef cryo start (new characters)",
+    "world_id": 3460,
+    "zone_id": 6009,
+    "world_location_id": 51596,
+    "position": [
+     29.13,
+     -853.87,
+     -560.19
+    ],
+    "yaw": 202.4,
+    "source": "derived",
+    "basis": "NF character_create (creationStart 4, every race) = WorldLocation2 51596, zone 6009"
+   },
+   "combat_exile": {
+    "label": "Warfare Woods, Exile lane start",
+    "world_id": 3460,
+    "zone_id": 5967,
+    "world_location_id": 51668,
+    "position": [
+     -172.94,
+     -879.54,
+     263.56
+    ],
+    "yaw": 201.6,
+    "source": "guess",
+    "basis": "Unreferenced WorldLocation2 in zone 5967 beside the six Target Dummies (75108) and 80 units from the Virtual Battle Beast objective area (51739); its Dominion mirror is 52853"
+   },
+   "combat_dominion": {
+    "label": "Warfare Woods, Dominion lane start",
+    "world_id": 3460,
+    "zone_id": 5967,
+    "world_location_id": 52853,
+    "position": [
+     25.59,
+     -877.18,
+     228.47
+    ],
+    "yaw": 202.7,
+    "source": "guess",
+    "basis": "Unreferenced WorldLocation2 in zone 5967 at the same offset from the Virtual Defense Dagun objective area (52898) as 51668 is from the Exile one"
+   },
+   "skyplot": {
+    "label": "Protostar's Model Skyplot arrival",
+    "world_id": 3460,
+    "zone_id": 5969,
+    "world_location_id": 51611,
+    "position": [
+     1399.85,
+     -494.3,
+     238.02
+    ],
+    "yaw": 90.0,
+    "source": "guess",
+    "basis": "Unreferenced WorldLocation2 in zone 5969 facing into the skyplot, beside the hoverboard dispenser (74780) and Phineas T. Rotostar (73421); 51617/51622 are the cinematic anchors"
+   },
+   "solitude": {
+    "label": "Solitude of Secrets arrival",
+    "world_id": 3460,
+    "zone_id": 5968,
+    "world_location_id": 51610,
+    "position": [
+     611.55,
+     -398.78,
+     294.67
+    ],
+    "yaw": 6.9,
+    "source": "guess",
+    "basis": "Unreferenced WorldLocation2 in zone 5968, 12 units from Dorian Walker / Artemis Zin (the Lots in Store! receiver location 51743)"
+   },
+   "docking_exile": {
+    "label": "Gambler's Ruin docking bay (awake)",
+    "world_id": 3460,
+    "zone_id": 5998,
+    "world_location_id": 51675,
+    "position": [
+     -4329.78,
+     -446.27,
+     -4104.64
+    ],
+    "yaw": -90.0,
+    "source": "guess",
+    "basis": "WorldLocation2 in zone 5998 facing the room, 14 units from Dorian Walker 74812 (Deconstruct the Construct receiver location 51693); its Dominion mirror is 52851"
+   },
+   "docking_dominion": {
+    "label": "Destiny docking bay (awake)",
+    "world_id": 3460,
+    "zone_id": 5999,
+    "world_location_id": 52851,
+    "position": [
+     -3680.66,
+     -437.86,
+     -4355.89
+    ],
+    "yaw": -90.0,
+    "source": "guess",
+    "basis": "WorldLocation2 in zone 5999 facing the room, 12 units from Artemis Zin 74863 (receiver location 52906)"
+   }
+  },
+  "destinations": {
+   "northern_wilds": {
+    "label": "Northern Wilds landing (Scout Frostfield)",
+    "world_id": 426,
+    "zone_id": 0,
+    "position": [
+     4110.71,
+     -658.6249,
+     -5145.48
+    ],
+    "yaw": 18.2,
+    "source": "derived",
+    "basis": "NF character_create Exile Human/Granok Veteran; Scout Frostfield 53532 (Bon Voyage 10528 receiver, WorldLocation2 42074) stands 22 units away"
+   },
+   "everstar_grove": {
+    "label": "Everstar Grove landing (Scout Frostfield)",
+    "world_id": 990,
+    "zone_id": 0,
+    "position": [
+     -771.823,
+     -904.2852,
+     -2269.56
+    ],
+    "yaw": -64.3,
+    "source": "derived",
+    "basis": "NF character_create Exile Aurin/Mordesh Veteran; Scout Frostfield 53533 (Bon Voyage 10528 receiver) stands 6 units away"
+   },
+   "crimson_isle": {
+    "label": "Crimson Isle landing (Lieutenant Ticus)",
+    "world_id": 870,
+    "zone_id": 0,
+    "position": [
+     -8261.398,
+     -995.471,
+     -242.3648
+    ],
+    "yaw": -126.9,
+    "source": "derived",
+    "basis": "NF character_create Dominion Draken/Chua Veteran; Lieutenant Ticus 53620 (Bon Voyage 10530 receiver, WorldLocation2 42150) stands 7 units away"
+   },
+   "levian_bay": {
+    "label": "Levian Bay landing (Lieutenant Ticus)",
+    "world_id": 1387,
+    "zone_id": 0,
+    "position": [
+     -3835.341,
+     -980.2174,
+     -6050.524
+    ],
+    "yaw": -26.2,
+    "source": "derived",
+    "basis": "NF character_create Dominion Cassian/Mechari Veteran; Lieutenant Ticus 53619 (Bon Voyage 10530 receiver) stands 3 units away"
+   }
+  },
+  "faction_only": {
+   "exile": [
+    {
+     "creature_id": 73491,
+     "near": [
+      611.1,
+      -399.6,
+      283.2
+     ],
+     "basis": "Dorian Walker in the Solitude of Secrets (shared area); Artemis Zin stands there for the Dominion"
+    }
+   ]
+  }
+ },
+ "sources": []
+}
