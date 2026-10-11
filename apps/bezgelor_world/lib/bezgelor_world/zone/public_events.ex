@@ -25,7 +25,7 @@ defmodule BezgelorWorld.Zone.PublicEvents do
   alias BezgelorData.PublicEvents, as: Data
   alias BezgelorProtocol.{Connection, PacketWriter}
   alias BezgelorProtocol.Packets.World
-  alias BezgelorWorld.{Progress, PublicEvent}
+  alias BezgelorWorld.PublicEvent
   alias BezgelorWorld.PublicEvent.{Definitions, Rewards}
   alias BezgelorWorld.Quest.Relations
   alias BezgelorWorld.Zone.ScriptHooks
@@ -399,7 +399,12 @@ defmodule BezgelorWorld.Zone.PublicEvents do
             character_id: player.character_id
           )
 
-          :telemetry.execute([:bezgelor, :public_event, :joined], %{count: 1}, %{event_id: id, zone_id: state.zone_id})
+          Bezgelor.Events.emit(:public_event_joined, %{
+            character_id: player.character_id,
+            public_event_id: id,
+            world_id: state.zone_id,
+            instance_id: state.instance_id
+          })
         end
 
         state |> put_event(id, event) |> apply_out(id, out, effect)
@@ -620,7 +625,16 @@ defmodule BezgelorWorld.Zone.PublicEvents do
       character_id: character_id
     )
 
-    Progress.publish(character_id, {:public_event, id, tier})
+    # Achievements count it through the stream (Progress.Feed).
+    Bezgelor.Events.emit(:public_event_finished, %{
+      character_id: character_id,
+      public_event_id: id,
+      tier: tier,
+      contribution: contribution,
+      world_id: state.zone_id,
+      instance_id: state.instance_id
+    })
+
     {effect.(state, {:reward, guid, actions}), ts}
   end
 
@@ -656,7 +670,7 @@ defmodule BezgelorWorld.Zone.PublicEvents do
 
     Logger.info("[PublicEvent] #{name(id)} (#{id}) finished: #{result}", zone_id: state.zone_id, public_event_id: id)
 
-    :telemetry.execute([:bezgelor, :public_event, :finished], %{duration: PublicEvent.elapsed(event, now), participants: map_size(event.participants)}, %{
+    :telemetry.execute([:bezgelor, :public_event, :ended], %{duration: PublicEvent.elapsed(event, now), participants: map_size(event.participants)}, %{
       event_id: id,
       result: result,
       zone_id: state.zone_id

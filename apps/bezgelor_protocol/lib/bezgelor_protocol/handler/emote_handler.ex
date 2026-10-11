@@ -51,7 +51,7 @@ defmodule BezgelorProtocol.Handler.EmoteHandler do
     with character_id when is_integer(character_id) <- session[:character_id],
          %{entity: %{creature_id: creature_id}} when is_integer(creature_id) <-
            ZoneInstance.get_creature({session[:world_id], session[:instance_id] || 1}, target) do
-      BezgelorWorld.Progress.publish(character_id, {:emote, creature_id, emote.emote_id})
+      Bezgelor.Events.emit(:social_emote, %{character_id: character_id, creature_id: creature_id, emote_id: emote.emote_id})
     else
       _ -> :ok
     end

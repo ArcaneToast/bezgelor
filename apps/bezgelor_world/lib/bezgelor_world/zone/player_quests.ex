@@ -268,7 +268,7 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     zone_set = MapSet.new(zones)
     match? = fn _q, o -> o.type == @enter_zone and o.data in zone_set end
     {info, out} = run(info, :enter_zone, zone_id, QuestLog.objective_update_matching(log(info), match?, 1))
-    publish(info, {:zone_entered, zones, world_id})
+    emit(info, :zone_entered, %{world_id: world_id, world_zone_id: zone_id, parents: Enum.drop(zones, 1)})
     player = communicator_player(info, Map.get(ctx, :unit, %{}))
 
     calls =
@@ -356,11 +356,21 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   #   * Completed: CompleteQuest (24) objectives naming it progress.
   defp state_changed(info, quest_id, state) do
     cond do
-      state == QuestLog.state(:accepted) -> quest_accepted(info, quest_id)
+      state == QuestLog.state(:accepted) ->
+        emit(info, :quest_accepted, %{quest_id: quest_id})
+        quest_accepted(info, quest_id)
+
       state == QuestLog.state(:completed) ->
-        publish(info, {:quest_complete, quest_id})
+        # Achievements count it through the stream (Progress.Feed).
+        emit(info, :quest_completed, %{quest_id: quest_id})
         objective(info, @complete_quest, quest_id, 1)
-      true -> {info, []}
+
+      state == QuestLog.state(:abandoned) ->
+        emit(info, :quest_abandoned, %{quest_id: quest_id})
+        {info, []}
+
+      true ->
+        {info, []}
     end
   end
 
@@ -397,10 +407,14 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   """
   @spec reward(map(), [tuple()]) :: {map(), outbound()}
   def reward(info, actions) do
-    Enum.reduce(actions, {info, []}, fn action, {info, out} ->
-      {info, more} = perform(info, action)
-      {info, out ++ more}
-    end)
+    # Currency from script rewards (public events, challenges) is `source: :reward`.
+    {info, out} =
+      Enum.reduce(actions, {Map.put(info, :reward_source, :reward), []}, fn action, {info, out} ->
+        {info, more} = perform(info, action)
+        {info, out ++ more}
+      end)
+
+    {Map.delete(info, :reward_source), out}
   end
 
   @doc "Grant experience (NexusForever `XpManager.GrantXp`), with level ups."
@@ -450,7 +464,7 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     # SpellManager.GrantSpells (new abilities for the level) - both need packets
     # and the Ability inventory that aren't ported yet.
     Logger.info("[Quest] Character #{Map.get(info.character, :id)} reached level #{level}")
-    publish(info, {:level, level})
+    emit(info, :character_level_up, %{level: level, from: level - length(levels)})
 
     stat =
       for l <- levels do
@@ -570,7 +584,12 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
       id ->
         case Store.impl().add_currency(id, currency_type, amount) do
           {:ok, total} ->
-            publish(info, {:currency, currency_type, amount})
+            emit(info, :currency_changed, %{
+              currency_type: currency_type,
+              amount: amount,
+              balance: total,
+              source: Map.get(info, :reward_source, :quest)
+            })
 
             {info,
              [
@@ -620,8 +639,15 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     end
   end
 
-  # A progression event for BezgelorWorld.Progress (achievements, titles, reputation).
+  # A reward command for BezgelorWorld.Progress (reputation).
   defp publish(info, event), do: BezgelorWorld.Progress.publish(character_id(info), event)
+
+  # A stream event (Bezgelor.Events) for this character; Progress.Feed passes
+  # the ones that count on to achievements.
+  defp emit(info, name, attrs) do
+    if id = character_id(info), do: Bezgelor.Events.emit(name, Map.put(attrs, :character_id, id))
+    :ok
+  end
 
   defp player(%module{} = packet), do: {:player, module.opcode(), encode(packet)}
   defp all(%module{} = packet), do: {:all, module.opcode(), encode(packet)}

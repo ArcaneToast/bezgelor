@@ -32,9 +32,7 @@ defmodule BezgelorWorld.Zone.ServiceHooks do
   @doc "Player `guid` died: its equipment loses durability (not for a duel)."
   @spec died(map(), non_neg_integer()) :: map()
   def died(state, guid) do
-    # Every real player death passes here (a duel's defeat does not):
-    # [:bezgelor, :combat, :death].
-    :telemetry.execute([:bezgelor, :combat, :death], %{count: 1}, %{zone_id: state.zone_id})
+    # (The death itself is the stream's combat.death, emitted by Zone.EventHooks.died/3.)
 
     with %{character: %{id: character_id}, connection: connection} <- state.player_info[guid] do
       zone = {state.zone_id, state.instance_id}

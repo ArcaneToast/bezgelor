@@ -799,6 +799,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
     Logger.metadata(zone_id: zone_id, instance_id: instance_id)
     Logger.info("Zone instance started: #{zone_data[:name] || zone_id} (instance #{instance_id})")
+    BezgelorWorld.Zone.EventHooks.zone_started(state)
 
     # Load creature spawns asynchronously after init completes
     {:ok, state, {:continue, :load_spawns}}
@@ -2029,6 +2030,8 @@ defmodule BezgelorWorld.Zone.Instance do
 
   # A creature takes damage; if it dies, its killers get quest credit.
   defp damage_creature_in_zone(state, target_guid, attacker_guid, amount) do
+    before = get_in(state.zone_creatures.creatures, [target_guid, :entity, Access.key(:health)]) || 0
+
     {result, state} =
       case Creatures.damage(state.zone_creatures, target_guid, attacker_guid, amount, now()) do
         {{:ok, :killed, info} = result, zone_creatures} ->
@@ -2043,6 +2046,9 @@ defmodule BezgelorWorld.Zone.Instance do
         {result, zone_creatures} ->
           {result, %{state | zone_creatures: zone_creatures}}
       end
+
+    if match?({:ok, _, _}, result),
+      do: BezgelorWorld.Zone.EventHooks.creature_damaged(state, attacker_guid, target_guid, min(amount, before))
 
     state = ActivityHooks.damaged(state, target_guid, attacker_guid, amount, &script_effect/2)
     {result, ScriptHooks.creature_damaged(state, target_guid, attacker_guid, amount, result, &script_effect/2)}
@@ -2063,14 +2069,18 @@ defmodule BezgelorWorld.Zone.Instance do
     state = ActivityHooks.killed(state, guids, creature, &script_effect/2)
 
     # Group members near the kill share it (BezgelorWorld.Group.ZoneHooks).
-    state
-    |> GroupHooks.credited(Enum.uniq(guids), creature)
-    |> Enum.filter(&Map.has_key?(state.player_info, &1))
-    |> Enum.reduce(state, fn guid, state ->
+    credited =
+      state
+      |> GroupHooks.credited(Enum.uniq(guids), creature)
+      |> Enum.filter(&Map.has_key?(state.player_info, &1))
+
+    # combat.kill on the event stream; achievements count it for every credited player (Progress.Feed).
+    BezgelorWorld.Zone.EventHooks.killed(state, killer, credited, creature)
+
+    Enum.reduce(credited, state, fn guid, state ->
       state = update_quests(state, guid, &PlayerQuests.creature_killed(&1, creature_id))
       state = update_quests(state, guid, &PlayerPaths.creature_killed(&1, creature_id))
       state = PathHooks.killed(state, guid, creature.guid, creature_id, &script_effect/2)
-      publish_progress(state, guid, {:kill, creature_id, creature.faction})
 
       update_quests(state, guid, fn info, entity ->
         xp = KillExperience.for_kill(creature_id, creature.level || 1, entity.level || 1)
@@ -2626,12 +2636,13 @@ defmodule BezgelorWorld.Zone.Instance do
             state = dismount_player(state, guid, dismounted_by_damage: true)
             state = put_in(state.entities[guid], %{entity | health: health})
             state = ServiceHooks.took_hit(state, guid)
+            BezgelorWorld.Zone.EventHooks.player_damaged(state, guid, attacker, entity.health - health)
             send_packet_to_player(state, guid, %ServerPlayerHealthUpdate{unit_id: guid, health: health})
             send_packet_to_players(state, %ServerEntityHealthUpdate{unit_id: guid, health: health}, guid)
 
             cond do
               outcome == :defeated -> DuelHooks.defeated(state, guid, attacker)
-              health == 0 -> player_died(state, guid)
+              health == 0 -> player_died(state, guid, attacker)
               true -> state
             end
         end
@@ -2648,8 +2659,9 @@ defmodule BezgelorWorld.Zone.Instance do
   # cost and timer are TODOs; the service-token option is shown but only usable
   # while Wake Here is on its timer). Creatures drop it from their threat lists
   # on their next tick.
-  defp player_died(state, guid) do
+  defp player_died(state, guid, attacker) do
     Logger.info("Player #{guid} died in zone #{state.zone_id}")
+    BezgelorWorld.Zone.EventHooks.died(state, guid, attacker)
     state = DuelHooks.died(state, guid)
     state = ScriptHooks.player_died(state, guid, nil, &script_effect/2)
     state = ActivityHooks.died(state, guid)
@@ -2705,6 +2717,7 @@ defmodule BezgelorWorld.Zone.Instance do
       health = max(div(entity.max_health || 2, 2), 1)
       state = put_in(state.entities[guid], %{entity | health: health})
       Logger.info("Player #{guid} woke up in zone #{state.zone_id}")
+      BezgelorWorld.Zone.EventHooks.resurrected(state, guid, :wake_here)
 
       send_packet_to_player(state, guid, %ServerPlayerHealthUpdate{unit_id: guid, health: health})
       send_packet_to_players(state, %ServerEntityHealthUpdate{unit_id: guid, health: health}, guid)
@@ -2864,6 +2877,7 @@ defmodule BezgelorWorld.Zone.Instance do
     case Map.get(state.entities, guid) do
       %Entity{health: health, max_health: max} = entity
       when is_integer(health) and health > 0 and is_integer(max) ->
+        BezgelorWorld.Zone.EventHooks.player_healed(state, guid, min(health + amount, max) - health)
         health = min(health + amount, max)
         state = put_in(state.entities[guid], %{entity | health: health})
         send_packet_to_player(state, guid, %ServerPlayerHealthUpdate{unit_id: guid, health: health})
@@ -3212,6 +3226,7 @@ defmodule BezgelorWorld.Zone.Instance do
       state = DuelHooks.mounted(state, guid)
       send_pilot_visuals(state, guid, mount, true)
       Logger.info("Player #{guid} mounted #{mount.guid} (spell #{mount.spell4_id})")
+      BezgelorWorld.Zone.EventHooks.mount(state, :mount_summoned, guid, mount.spell4_id)
 
       state =
         Enum.reduce(Mounts.riding_spells(), state, fn spell4_id, state ->
@@ -3294,6 +3309,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
       send(connection, {:mounts_added, [base]})
       Logger.info("Player #{guid} unlocked mount spell #{spell4_id}")
+      BezgelorWorld.Zone.EventHooks.mount(state, :mount_unlocked, guid, spell4_id)
       state
     else
       other ->

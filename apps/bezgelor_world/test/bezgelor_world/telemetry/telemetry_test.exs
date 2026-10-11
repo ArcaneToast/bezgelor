@@ -23,15 +23,15 @@ defmodule BezgelorWorld.TelemetryTest do
       assert names == Enum.uniq(names)
 
       for required <- ~w(
-            bezgelor.social.login.count
-            bezgelor.spell.cast_request.count
-            bezgelor.combat.damage.amount
+            bezgelor.session.world_entered.count
+            bezgelor.combat.cast.count
+            bezgelor.combat.damage_dealt.amount
             bezgelor.combat.kill.count
             bezgelor.combat.death.count
             bezgelor.quest.completed.count
             bezgelor.loot.drop.count
             bezgelor.mail.sent.count
-            bezgelor.social.chat_line.count
+            bezgelor.chat.message.count
             bezgelor.duel.started.count
             bezgelor.script.error.count
             bezgelor.spell.effect.unhandled.count
@@ -51,12 +51,14 @@ defmodule BezgelorWorld.TelemetryTest do
       end
     end
 
-    test "the quest metric counts only quest completions of the progress feed" do
-      metric = Enum.find(WorldTelemetry.metrics(), &(Enum.join(&1.name, ".") == "bezgelor.quest.completed.count"))
+    test "gameplay metrics are on the event stream's names (one taxonomy)" do
+      stream = MapSet.new(Bezgelor.Events.Taxonomy.telemetry_events())
 
-      assert metric.event_name == [:bezgelor, :progress, :event]
-      assert metric.keep.(%{kind: :quest_complete})
-      refute metric.keep.(%{kind: :kill})
+      for name <- ~w(bezgelor.quest.completed.count bezgelor.combat.kill.count bezgelor.chat.message.count
+                     bezgelor.session.world_entered.count bezgelor.combat.damage_dealt.amount bezgelor.mail.sent.count) do
+        metric = Enum.find(WorldTelemetry.metrics(), &(Enum.join(&1.name, ".") == name))
+        assert metric.event_name in stream, "#{name} is not a stream event"
+      end
     end
 
     test "summaries convert native time to milliseconds" do
@@ -179,22 +181,22 @@ defmodule BezgelorWorld.TelemetryTest do
 
     test "counts the gameplay events" do
       exec = &:telemetry.execute/3
+      emit = &Bezgelor.Events.emit/2
 
-      exec.([:bezgelor, :social, :login], %{count: 1}, %{character_id: 1})
-      exec.([:bezgelor, :social, :login], %{count: 1}, %{character_id: 2})
-      exec.([:bezgelor, :spell, :cast_request], %{count: 1}, %{zone_id: 1})
-      exec.([:bezgelor, :combat, :damage], %{amount: 40}, %{zone_id: 1})
-      exec.([:bezgelor, :combat, :damage], %{amount: 2}, %{zone_id: 1})
-      exec.([:bezgelor, :combat, :kill], %{count: 1}, %{zone_id: 1})
-      exec.([:bezgelor, :combat, :death], %{count: 1}, %{zone_id: 1})
-      exec.([:bezgelor, :progress, :event], %{duration: 1}, %{kind: :quest_complete})
-      exec.([:bezgelor, :progress, :event], %{duration: 1}, %{kind: :kill})
+      emit.(:session_world_entered, %{character_id: 1})
+      emit.(:session_world_entered, %{character_id: 2})
+      emit.(:combat_cast, %{character_id: 1, world_id: 1})
+      emit.(:combat_damage_dealt, %{character_id: 1, amount: 40, world_id: 1})
+      emit.(:combat_damage_dealt, %{character_id: 1, amount: 2, world_id: 1})
+      emit.(:combat_kill, %{character_id: 1, creature_id: 5, world_id: 1})
+      emit.(:combat_death, %{character_id: 1, world_id: 1})
+      emit.(:quest_completed, %{character_id: 1, quest_id: 9})
       exec.([:bezgelor, :loot, :drop], %{count: 3}, %{})
-      exec.([:bezgelor, :mail, :sent], %{credits: 0, items: 0}, %{})
+      emit.(:mail_sent, %{character_id: 1, credits: 0, items: 0})
       exec.([:bezgelor, :mail, :admin_sent], %{count: 4}, %{})
-      exec.([:bezgelor, :social, :chat_line], %{count: 1}, %{channel: 4})
-      exec.([:bezgelor, :duel, :started], %{count: 1}, %{})
-      exec.([:bezgelor, :script, :error], %{count: 1}, %{})
+      emit.(:chat_message, %{character_id: 1, channel: 4, length: 3})
+      emit.(:duel_started, %{character_id: 1})
+      emit.(:script_error, %{world_id: 1})
       exec.([:bezgelor, :spell, :effect, :unhandled], %{count: 1}, %{type: 99})
 
       c = Store.counters()
@@ -240,34 +242,37 @@ defmodule BezgelorWorld.TelemetryTest do
     end
   end
 
-  describe "creature damage and kills (Zone.Creatures)" do
-    test "emit the combat events" do
-      test = self()
-      id = "tel-combat-#{System.unique_integer([:positive])}"
-
-      :telemetry.attach_many(
-        id,
-        [[:bezgelor, :combat, :damage], [:bezgelor, :combat, :kill]],
-        fn event, m, meta, _ -> send(test, {:combat, event, m, meta}) end,
-        nil
-      )
-
-      on_exit(fn -> :telemetry.detach(id) end)
+  describe "combat on the event stream (Zone.EventHooks)" do
+    test "hits, kills and deaths emit the stream's combat events" do
+      import Bezgelor.Events.TestHelpers
+      subscribe([:combat_damage_dealt, :combat_damage_taken, :combat_kill, :combat_death])
 
       cs = Creatures.new(1)
-      {{:ok, guid}, cs} = Creatures.spawn(cs, 2, {10.0, 10.0, 10.0})
-      now = System.monotonic_time(:millisecond)
-      health = Creatures.get(cs, guid, now).entity.health
+      {{:ok, cguid}, cs} = Creatures.spawn(cs, 2, {10.0, 10.0, 10.0})
 
-      {{:ok, :damaged, _}, cs} = Creatures.damage(cs, guid, 1, 1, now)
-      assert_received {:combat, [:bezgelor, :combat, :damage], %{amount: 1}, %{zone_id: 1, target: :creature}}
-      refute_received {:combat, [:bezgelor, :combat, :kill], _, _}
+      state = %{
+        zone_id: 1,
+        instance_id: 1,
+        zone_creatures: cs,
+        player_info: %{100 => %{character: %{id: 42}}, 101 => %{character: %{id: 43}}}
+      }
 
-      {{:ok, :killed, _}, _cs} = Creatures.damage(cs, guid, 1, health * 2, now)
-      # Overkill is not counted as damage dealt.
-      assert_received {:combat, [:bezgelor, :combat, :damage], %{amount: dealt}, _}
-      assert dealt == health - 1
-      assert_received {:combat, [:bezgelor, :combat, :kill], %{count: 1}, %{zone_id: 1}}
+      alias BezgelorWorld.Zone.EventHooks
+      EventHooks.creature_damaged(state, 100, cguid, 7)
+      assert_received {:event, :combat_damage_dealt, %{character_id: 42, amount: 7, zone_id: 1, target_type: :creature}}
+
+      # A creature's hit is not damage dealt by a player.
+      EventHooks.creature_damaged(state, cguid, cguid, 7)
+      refute_received {:event, :combat_damage_dealt, _}
+
+      EventHooks.killed(state, 100, [100, 101], %{creature_id: 2, level: 3, faction: 281})
+      assert_received {:event, :combat_kill, %{character_id: 42, participant_character_ids: [42, 43], creature_id: 2}}
+
+      EventHooks.player_damaged(state, 100, cguid, 30)
+      assert_received {:event, :combat_damage_taken, %{character_id: 42, amount: 30, source_type: :creature}}
+
+      EventHooks.died(state, 100, cguid)
+      assert_received {:event, :combat_death, %{character_id: 42, killer_type: :creature}}
     end
   end
 

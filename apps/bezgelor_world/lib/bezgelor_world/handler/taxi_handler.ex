@@ -80,9 +80,13 @@ defmodule BezgelorWorld.Handler.TaxiHandler do
           "(routes #{inspect(routes, charlists: :as_lists)}) for #{plan.price} credits"
       )
 
-      # Achievements: the nodes of a flight count as visited (Progress).
-      BezgelorWorld.Progress.publish(character.id, {:taxi_node, plan.origin})
-      BezgelorWorld.Progress.publish(character.id, {:taxi_node, plan.destination})
+      # Achievements count both nodes as visited (Progress.Feed).
+      Bezgelor.Events.emit(:taxi_flight, %{
+        character_id: character.id,
+        taxi_node_id: plan.origin,
+        destination: plan.destination,
+        cost: plan.price
+      })
 
       {flight_packets, state} = depart(state, flight)
       reply(encode(rewards ++ [close]) ++ flight_packets, state)

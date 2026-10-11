@@ -40,13 +40,16 @@ defmodule BezgelorWorld.Telemetry.Store do
   # Past this many sessions the connection-queue scan samples the first ones only.
   @max_connection_scan 5_000
 
-  # event -> {counter, measurement key or nil (count events)}
+  # event -> {counter, measurement key or nil (count events)}. The gameplay events
+  # are the event stream's (Bezgelor.Events.Taxonomy): emit/2 fires them.
   @counter_events %{
-    [:bezgelor, :social, :login] => {:logins, nil},
-    [:bezgelor, :social, :chat_line] => {:chat_lines, nil},
-    [:bezgelor, :spell, :cast_request] => {:casts, nil},
+    [:bezgelor, :session, :world_entered] => {:logins, nil},
+    [:bezgelor, :chat, :message] => {:chat_lines, nil},
+    [:bezgelor, :combat, :cast] => {:casts, nil},
     [:bezgelor, :spell, :effect, :unhandled] => {:unhandled_effects, nil},
-    [:bezgelor, :combat, :damage] => {:damage, :amount},
+    [:bezgelor, :combat, :damage_dealt] => {:damage, :amount},
+    [:bezgelor, :combat, :damage_taken] => {:damage_taken, :amount},
+    [:bezgelor, :quest, :completed] => {:quests_completed, nil},
     [:bezgelor, :combat, :kill] => {:kills, nil},
     [:bezgelor, :combat, :death] => {:deaths, nil},
     [:bezgelor, :loot, :drop] => {:loot_drops, :count},
@@ -59,12 +62,11 @@ defmodule BezgelorWorld.Telemetry.Store do
   @attached Map.keys(@counter_events) ++
               [
                 [:bezgelor, :zone, :tick, :stop],
-                [:bezgelor, :zone, :tick, :exception],
-                [:bezgelor, :progress, :event]
+                [:bezgelor, :zone, :tick, :exception]
               ]
 
   @counter_names (Map.values(@counter_events) |> Enum.map(&elem(&1, 0)) |> Enum.uniq()) ++
-                   [:damage_hits, :quests_completed, :zone_ticks, :tick_errors]
+                   [:damage_hits, :zone_ticks, :tick_errors]
 
   @handler_id "bezgelor-metrics-store"
 
@@ -212,12 +214,7 @@ defmodule BezgelorWorld.Telemetry.Store do
 
   def handle_event([:bezgelor, :zone, :tick, :exception], _m, _meta, _config), do: bump(:tick_errors, 1)
 
-  def handle_event([:bezgelor, :progress, :event], _m, %{kind: :quest_complete}, _config),
-    do: bump(:quests_completed, 1)
-
-  def handle_event([:bezgelor, :progress, :event], _m, _meta, _config), do: :ok
-
-  def handle_event([:bezgelor, :combat, :damage], %{amount: amount}, _meta, _config) do
+  def handle_event([:bezgelor, :combat, :damage_dealt], %{amount: amount}, _meta, _config) do
     bump(:damage_hits, 1)
     bump(:damage, amount)
   end

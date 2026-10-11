@@ -99,8 +99,8 @@ defmodule Bezgelor.Events.Taxonomy do
     {:path_mission_completed, "path.mission_completed", :progression, :event,
      subject: :path_mission, doc: "A path mission was completed. `path`, `mission_type`."},
     {:path_level_up, "path.level_up", :progression, :event, doc: "A path level was reached. `path`, `level`."},
-    {:zone_discovered, "zone.discovered", :progression, :event,
-     subject: :world_zone, doc: "A character entered a sub-zone for the first time this session. `parents`."},
+    {:zone_entered, "zone.entered", :progression, :event,
+     doc: "A character entered a sub-zone (WorldZone; the `world_zone_id` column). `parents` (the enclosing zones)."},
 
     # ---- combat (outcomes) ---------------------------------------------------------------
     {:combat_kill, "combat.kill", :combat, :event,
