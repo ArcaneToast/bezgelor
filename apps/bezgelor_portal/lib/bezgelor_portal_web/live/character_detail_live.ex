@@ -9,6 +9,8 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
   - Duels: the character's duel record and recent duels
   - Mail: the character's mailbox as the game shows it (read-only; mail is
     read, collected and deleted in game at a mailbox)
+  - Social: friends, rivals, ignores and invites waiting, read-only (the list is
+    changed in the game; `BezgelorWorld.Social.Friends`)
 
   Guild and tradeskill tabs were removed in the F1 cleanup (backed by invented
   schemas); they return with the guild and crafting ports.
@@ -17,11 +19,12 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
 
   import BezgelorPortalWeb.DuelComponents
 
-  alias BezgelorDb.{Characters, Inventory}
+  alias BezgelorDb.{Characters, Friendships, Inventory}
+  alias BezgelorWorld.Social.Presence
   alias BezgelorPortal.GameData
   alias BezgelorPortal.MailView
 
-  @tabs ~w(overview inventory currencies duels mail achievements titles reputation)a
+  @tabs ~w(overview inventory currencies duels mail achievements titles reputation social)a
 
   @impl true
   def mount(%{"id" => id}, _session, socket) do
@@ -47,6 +50,7 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
            equipped_items: [],
            mails: [],
            mail_now: DateTime.utc_now(),
+           social: %{friends: [], rivals: [], ignores: [], invites: []},
            show_delete_modal: false
          )
          |> load_tab_data(:overview)}
@@ -125,12 +129,14 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
   defp tab_label(:achievements), do: "Achievements"
   defp tab_label(:titles), do: "Titles"
   defp tab_label(:reputation), do: "Reputation"
+  defp tab_label(:social), do: "Friends"
 
   # Render tab content based on active tab
   defp render_tab_content(%{active_tab: :overview} = assigns), do: render_overview(assigns)
   defp render_tab_content(%{active_tab: :inventory} = assigns), do: render_inventory(assigns)
   defp render_tab_content(%{active_tab: :currencies} = assigns), do: render_currencies(assigns)
   defp render_tab_content(%{active_tab: :duels} = assigns), do: render_duels(assigns)
+  defp render_tab_content(%{active_tab: :social} = assigns), do: render_social(assigns)
   defp render_tab_content(%{active_tab: :mail} = assigns), do: render_mail(assigns)
   defp render_tab_content(%{active_tab: _} = assigns), do: render_progress(assigns)
 
@@ -159,6 +165,56 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
       section={@active_tab}
       viewer={:player}
     />
+    """
+  end
+
+  # Friends tab: read-only; friends are added and removed in the game.
+  defp render_social(assigns) do
+    ~H"""
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" id="social-tab">
+      <.social_card title="Friends" icon="hero-user-group" rows={@social.friends} empty="No friends yet. Add them in the game with /friend or the Social window." />
+      <.social_card title="Rivals" icon="hero-fire" rows={@social.rivals} empty="No rivals." />
+      <.social_card title="Ignored" icon="hero-no-symbol" rows={@social.ignores} empty="Nobody is ignored." />
+
+      <div class="card bg-base-100 shadow-xl">
+        <div class="card-body">
+          <h2 class="card-title"><.icon name="hero-envelope" class="size-5" /> Friend invites waiting</h2>
+          <p :if={@social.invites == []} class="text-base-content/50">None.</p>
+          <ul :if={@social.invites != []} id="friend-invites">
+            <li :for={invite <- @social.invites}>
+              <span class="font-semibold">{invite.name}</span>
+              <span class="text-base-content/60">level {invite.level}</span>
+              <span :if={invite.note}>&mdash; {invite.note}</span>
+            </li>
+          </ul>
+          <p class="text-xs text-base-content/50">Answer invites in the game.</p>
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  attr :title, :string, required: true
+  attr :icon, :string, required: true
+  attr :rows, :list, required: true
+  attr :empty, :string, required: true
+
+  defp social_card(assigns) do
+    ~H"""
+    <div class="card bg-base-100 shadow-xl">
+      <div class="card-body">
+        <h2 class="card-title"><.icon name={@icon} class="size-5" /> {@title} ({length(@rows)})</h2>
+        <p :if={@rows == []} class="text-base-content/50">{@empty}</p>
+        <ul :if={@rows != []}>
+          <li :for={row <- @rows} class="flex items-center gap-2 py-1">
+            <span class={"badge badge-xs #{if row.online, do: "badge-success", else: "badge-ghost"}"}></span>
+            <span class="font-semibold">{row.name}</span>
+            <span class="text-base-content/60">level {row.level} {GameData.class_name(row.class)}</span>
+            <span :if={row.note} class="text-base-content/70">&mdash; {row.note}</span>
+          </li>
+        </ul>
+      </div>
+    </div>
     """
   end
 
@@ -586,10 +642,39 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
     assign(socket, mails: mails, mail_now: now)
   end
 
+  defp load_tab_data(socket, :social) do
+    character_id = socket.assigns.character.id
+
+    entries =
+      for {entry, other} <- Friendships.list_with_characters(character_id) do
+        %{
+          name: other.name,
+          level: other.level,
+          class: other.class,
+          note: entry.note,
+          type: entry.type,
+          online: Presence.online?(other.id)
+        }
+      end
+
+    invites =
+      for {invite, inviter} <- Friendships.invites_for(character_id),
+          do: %{name: inviter.name, level: inviter.level, note: invite.note, expires_at: invite.expires_at}
+
+    assign(socket,
+      social: %{
+        friends: Enum.filter(entries, &(&1.type in [0, 4])),
+        rivals: Enum.filter(entries, &(&1.type in [3, 4])),
+        ignores: Enum.filter(entries, &(&1.type == 1)),
+        invites: invites
+      }
+    )
+  end
+
   # Event handlers
   @impl true
   def handle_event("switch_tab", %{"tab" => tab}, socket)
-      when tab in ["overview", "inventory", "currencies", "duels", "mail", "achievements", "titles", "reputation"] do
+      when tab in ["overview", "inventory", "currencies", "duels", "mail", "achievements", "titles", "reputation", "social"] do
     tab = String.to_existing_atom(tab)
 
     socket =

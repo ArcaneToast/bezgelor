@@ -222,6 +222,16 @@ defmodule BezgelorPortalWeb.Layouts do
         />
 
         <.sidebar_section
+          title="Social"
+          icon="hero-chat-bubble-left-right"
+          permission_set={@permission_set}
+          links={[
+            %{href: "/admin/social", label: "Online & Social", permission: "characters.view"},
+            %{href: "/admin/chat", label: "Chat Moderation", permission: "chat.mute"}
+          ]}
+        />
+
+        <.sidebar_section
           title="Server"
           icon="hero-server"
           permission_set={@permission_set}

@@ -119,6 +119,10 @@ defmodule BezgelorPortalWeb.Router do
       # Server Operations
       live "/server", ServerLive, :index
 
+      # Social: presence and friend graphs, chat moderation
+      live "/social", SocialLive, :index
+      live "/chat", ChatLive, :index
+
       # Analytics
       live "/analytics", AnalyticsLive, :index
     end

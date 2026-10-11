@@ -356,6 +356,124 @@ defmodule BezgelorWorld.Portal do
   def first_completions(limit \\ 20), do: BezgelorDb.Achievements.first_completions(limit: limit)
 
   # ============================================================================
+  # Social: presence, chat moderation, GM whispers
+  # (BezgelorWorld.Social.*; docs/research/2026-10-11-social.md)
+  # ============================================================================
+
+  @doc """
+  Online characters as the social services know them: character_id,
+  account_id, name, level, class, race, faction, path, world_zone_id,
+  world_id, presence (0 available, 1 away, 2 busy, 3 invisible), logged_in_at.
+  """
+  @spec online_characters() :: [map()]
+  def online_characters do
+    BezgelorWorld.Social.Presence.all()
+    |> Enum.map(
+      &Map.take(&1, [
+        :character_id,
+        :account_id,
+        :name,
+        :level,
+        :class,
+        :race,
+        :faction,
+        :path,
+        :world_zone_id,
+        :world_id,
+        :presence,
+        :logged_in_at
+      ])
+    )
+    |> Enum.sort_by(&String.downcase(&1.name))
+  end
+
+  @doc """
+  Silence a character. Options: `:minutes` (none: until lifted), `:reason`,
+  `:account_wide`, `:admin_account_id`. The player is told when online.
+  """
+  @spec mute_character(non_neg_integer(), keyword()) :: {:ok, struct()} | {:error, term()}
+  def mute_character(character_id, opts \\ []) do
+    with %{} = character <- BezgelorDb.Friendships.character(character_id) do
+      attrs = %{
+        character_id: character_id,
+        account_id: character.account_id,
+        account_wide: Keyword.get(opts, :account_wide, false),
+        reason: Keyword.get(opts, :reason),
+        muted_by_account_id: Keyword.get(opts, :admin_account_id),
+        minutes: Keyword.get(opts, :minutes)
+      }
+
+      Logger.info("[Portal] Muting character #{character_id}: #{inspect(opts)}")
+      :telemetry.execute([:bezgelor, :portal, :mute], %{count: 1}, %{character_id: character_id})
+      BezgelorWorld.Social.Moderation.mute(attrs)
+    else
+      nil -> {:error, :not_found}
+    end
+  end
+
+  @doc "Lift a mute."
+  @spec lift_mute(non_neg_integer(), non_neg_integer() | nil) :: {:ok, struct()} | {:error, term()}
+  def lift_mute(mute_id, admin_account_id) do
+    Logger.info("[Portal] Lifting mute #{mute_id}")
+    :telemetry.execute([:bezgelor, :portal, :unmute], %{count: 1}, %{mute_id: mute_id})
+    BezgelorWorld.Social.Moderation.lift(mute_id, admin_account_id)
+  end
+
+  @doc """
+  Whisper to an online character as a GM; the player sees it from
+  `"GM <label>"`. `{:error, :not_online}` if it isn't.
+  """
+  @spec gm_whisper(String.t(), non_neg_integer(), String.t(), non_neg_integer() | nil) ::
+          :ok | {:error, :not_online}
+  def gm_whisper(label, character_id, text, admin_account_id) do
+    :telemetry.execute([:bezgelor, :portal, :gm_whisper], %{count: 1}, %{character_id: character_id})
+    BezgelorWorld.Social.Moderation.gm_whisper(label, character_id, text, admin_account_id)
+  end
+
+  @doc "The custom chat channels with their members (name, flags) and owner."
+  @spec chat_channels() :: [map()]
+  def chat_channels do
+    BezgelorWorld.Social.Chat.channels()
+    |> Enum.map(fn channel ->
+      names = BezgelorDb.ChatChannels.names_for(Map.keys(channel.members))
+
+      Map.merge(channel, %{
+        owner_name: Map.get(names, channel.owner),
+        members: Enum.map(channel.members, fn {cid, flags} -> %{id: cid, name: names[cid], flags: flags} end)
+      })
+    end)
+    |> Enum.sort_by(&String.downcase(&1.name))
+  end
+
+  @doc "Close a custom channel; its members are told they left."
+  @spec close_chat_channel(non_neg_integer()) :: :ok
+  def close_chat_channel(chat_id) do
+    Logger.info("[Portal] Closing chat channel #{chat_id}")
+    :telemetry.execute([:bezgelor, :portal, :close_channel], %{count: 1}, %{chat_id: chat_id})
+    BezgelorWorld.Social.Chat.close(chat_id)
+  end
+
+  @doc """
+  A character's social state for the portal: its list entries, who lists it,
+  its invites, its channels, its mutes and whether it is online.
+  """
+  @spec character_social(non_neg_integer()) :: map()
+  def character_social(character_id) do
+    graph = BezgelorDb.Friendships.graph(character_id)
+
+    graph
+    |> Map.put(:online, BezgelorWorld.Social.Presence.get(character_id))
+    |> Map.put(:channels, BezgelorDb.ChatChannels.for_character(character_id))
+    |> Map.put(:mutes, BezgelorDb.ChatModeration.mutes_for(character_id))
+    |> Map.put(:account, BezgelorDb.AccountFriends.social(
+      case BezgelorDb.Friendships.character(character_id) do
+        %{account_id: id} -> id
+        _ -> 0
+      end
+    ))
+  end
+
+  # ============================================================================
   # Server status
   # ============================================================================
 

@@ -72,6 +72,11 @@ permissions = [
   %{key: "server.kick_players", category: "server", description: "Force disconnect players"},
   %{key: "server.view_logs", category: "server", description: "View recent errors/warnings"},
 
+  # Chat moderation (docs/research/2026-10-11-social.md)
+  %{key: "chat.view_logs", category: "chat", description: "Search the chat log (whispers included); searches are audited"},
+  %{key: "chat.mute", category: "chat", description: "Silence and unsilence characters, close custom chat channels"},
+  %{key: "chat.whisper", category: "chat", description: "Whisper to a player as a GM"},
+
   # Administration
   %{key: "admin.manage_roles", category: "administration", description: "Create/edit/delete roles"},
   %{key: "admin.assign_roles", category: "administration", description: "Assign roles to users"},

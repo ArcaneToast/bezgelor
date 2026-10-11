@@ -31,7 +31,11 @@ roles_config = [
       "characters.view",
       "events.broadcast_message",
       "server.kick_players",
-      "admin.view_audit_log"
+      "admin.view_audit_log",
+      # Chat moderation
+      "chat.view_logs",
+      "chat.mute",
+      "chat.whisper"
     ]
   },
   %{
@@ -86,7 +90,11 @@ roles_config = [
       # PvP
       "pvp.view_stats",
       # Server
-      "server.view_logs"
+      "server.view_logs",
+      # Chat moderation
+      "chat.view_logs",
+      "chat.mute",
+      "chat.whisper"
     ]
   },
   %{

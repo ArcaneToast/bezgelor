@@ -84,6 +84,13 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
           </p>
         </div>
         <div class="flex gap-2">
+          <.link
+            :if={"characters.view" in @permissions}
+            navigate={~p"/admin/social?character=#{@character.id}"}
+            class="btn btn-ghost btn-sm"
+          >
+            <.icon name="hero-user-group" class="size-4" /> Friends &amp; chat
+          </.link>
           <%= if @character.deleted_at do %>
             <span class="badge badge-error badge-lg">Deleted</span>
           <% end %>
