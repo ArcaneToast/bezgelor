@@ -486,13 +486,9 @@ defmodule BezgelorWorld.CombatBroadcaster do
   end
 
   defp find_connection_for_guid(player_guid) do
-    sessions = WorldManager.list_sessions()
-
-    case Enum.find(sessions, fn {_account_id, session} ->
-           session.entity_guid == player_guid
-         end) do
+    case WorldManager.get_session_by_entity_guid(player_guid) do
       nil -> nil
-      {_account_id, session} -> session.connection_pid
+      session -> session.connection_pid
     end
   end
 

@@ -22,73 +22,114 @@ defmodule BezgelorProtocol.PacketRegistry do
       PacketRegistry.register(:my_opcode, MyHandler)
 
   Handler modules must implement the `BezgelorProtocol.Handler` behaviour.
+
+  ## Storage
+
+  The handler map lives in `:persistent_term`, so `lookup/1` (called for every
+  inbound packet) is a lock-free read with no message passing. Writes are rare
+  (startup registration) and are serialized through the registry process when
+  it is running. Every write replaces the whole map and costs a global
+  persistent_term GC pass, so register in batches with `register_many/1`.
   """
 
-  use Agent
+  use GenServer
 
   alias BezgelorProtocol.{Handler, Opcode}
 
-  @doc "Start the packet registry."
-  def start_link(_opts) do
-    Agent.start_link(&init_handlers/0, name: __MODULE__)
+  @key {__MODULE__, :handlers}
+
+  @doc "Start the packet registry process (owns writes; reads never touch it)."
+  def start_link(opts \\ []) do
+    GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
   @doc "Look up the handler for an opcode."
   @spec lookup(atom()) :: module() | nil
   def lookup(opcode) when is_atom(opcode) do
-    opcode = Opcode.canonical(opcode)
-
-    case Process.whereis(__MODULE__) do
-      nil ->
-        # Registry not started, use default handlers
-        Map.get(default_handlers(), opcode)
-
-      _pid ->
-        Agent.get(__MODULE__, &Map.get(&1, opcode))
-    end
+    Map.get(handlers(), Opcode.canonical(opcode))
   end
 
   @doc "Register a handler for an opcode."
   @spec register(atom(), module()) :: :ok
   def register(opcode, handler) when is_atom(opcode) and is_atom(handler) do
+    register_many([{opcode, handler}])
+  end
+
+  @doc "Register several handlers with a single persistent_term write."
+  @spec register_many([{atom(), module()}]) :: :ok
+  def register_many(entries) when is_list(entries) do
+    entries =
+      Enum.map(entries, fn {opcode, handler} when is_atom(opcode) and is_atom(handler) ->
+        {Opcode.canonical(opcode), handler}
+      end)
+
+    case Process.whereis(__MODULE__) do
+      nil -> put_entries(entries)
+      _pid -> GenServer.call(__MODULE__, {:register, entries})
+    end
+  end
+
+  @doc "Remove the handler for an opcode (tests)."
+  @spec unregister(atom()) :: :ok
+  def unregister(opcode) when is_atom(opcode) do
     opcode = Opcode.canonical(opcode)
 
     case Process.whereis(__MODULE__) do
-      nil ->
-        {:ok, _} = start_link([])
-        register(opcode, handler)
-
-      _pid ->
-        Agent.update(__MODULE__, &Map.put(&1, opcode, handler))
+      nil -> delete_entry(opcode)
+      _pid -> GenServer.call(__MODULE__, {:unregister, opcode})
     end
   end
 
   @doc "List all registered handlers."
   @spec all() :: %{atom() => module()}
-  def all do
-    case Process.whereis(__MODULE__) do
-      nil -> default_handlers()
-      _pid -> Agent.get(__MODULE__, & &1)
-    end
-  end
+  def all, do: handlers()
 
   @doc "The built-in handler map (canonical opcode atoms), ignoring runtime registrations."
   @spec defaults() :: %{atom() => module()}
   def defaults, do: default_handlers()
 
-  # Private
+  # GenServer
 
-  defp init_handlers do
-    default_handlers()
+  @impl true
+  def init(_opts) do
+    # Defaults always present; registrations made before a (re)start survive it.
+    :persistent_term.put(@key, Map.merge(default_handlers(), :persistent_term.get(@key, %{})))
+    {:ok, nil}
   end
 
-  defp canonical_defaults do
+  @impl true
+  def handle_call({:register, entries}, _from, state) do
+    {:reply, put_entries(entries), state}
+  end
+
+  def handle_call({:unregister, opcode}, _from, state) do
+    {:reply, delete_entry(opcode), state}
+  end
+
+  # Private
+
+  defp handlers do
+    case :persistent_term.get(@key, nil) do
+      nil -> default_handlers()
+      map -> map
+    end
+  end
+
+  defp put_entries(entries) do
+    :persistent_term.put(@key, Map.merge(handlers(), Map.new(entries)))
+    :ok
+  end
+
+  defp delete_entry(opcode) do
+    :persistent_term.put(@key, Map.delete(handlers(), opcode))
+    :ok
+  end
+
+  defp default_handlers do
     Map.new(raw_default_handlers(), fn {opcode, handler} ->
       {Opcode.canonical(opcode), handler}
     end)
   end
-
-  defp default_handlers, do: canonical_defaults()
 
   defp raw_default_handlers do
     %{

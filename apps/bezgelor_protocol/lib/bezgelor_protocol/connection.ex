@@ -177,8 +177,7 @@ defmodule BezgelorProtocol.Connection do
     {:ok, writer} = packet.__struct__.write(packet, writer)
     payload = PacketWriter.to_binary(writer)
 
-    state = do_send_encrypted_world_packet(state, opcode, payload)
-    {:noreply, state}
+    {:noreply, deliver(state, opcode, payload)}
   end
 
   # Raw packets sent as plain messages (CombatBroadcaster, GossipManager); same
@@ -278,16 +277,10 @@ defmodule BezgelorProtocol.Connection do
 
   @impl GenServer
   def handle_cast({:send_packet, opcode, payload}, state) do
-    cond do
-      stale_creature_command?(opcode, payload, state) ->
-        {:noreply, state}
-
-      # World server uses encrypted packets, other servers use plain
-      state.connection_type == :world ->
-        {:noreply, do_send_encrypted_world_packet(state, opcode, payload)}
-
-      true ->
-        {:noreply, do_send_packet(state, opcode, payload)}
+    if stale_creature_command?(opcode, payload, state) do
+      {:noreply, state}
+    else
+      {:noreply, deliver(state, opcode, payload)}
     end
   end
 
@@ -343,14 +336,26 @@ defmodule BezgelorProtocol.Connection do
 
     payload = PacketWriter.to_binary(writer)
 
-    # World server sends ServerHello encrypted with ServerRealmEncrypted wrapper
-    # Auth/Realm servers send unencrypted
-    if state.connection_type == :world do
-      do_send_encrypted_world_packet(state, :server_hello, payload)
-    else
-      do_send_packet(state, :server_hello, payload)
-    end
+    # World: ServerRealmEncrypted (auth build key); auth/realm: plain.
+    deliver(state, :server_hello, payload)
   end
+
+  # The one outbound path for game messages. On the world connection every
+  # message, ServerHello included, goes inside the encrypted ServerRealmEncrypted
+  # wrapper - the client rejects anything else ("message from [id] without
+  # wrapper", WildStar64+0x150cc). Auth/realm connections send plain frames.
+  defp deliver(%{connection_type: :world} = state, opcode, payload),
+    do: do_send_encrypted_world_packet(state, opcode, payload)
+
+  defp deliver(state, opcode, payload), do: do_send_packet(state, opcode, payload)
+
+  # Handler replies asking for ServerAuthEncrypted (the realm server's wrapper).
+  # A world connection still only ever uses its own wrapper.
+  defp deliver_auth_encrypted(%{connection_type: :world} = state, opcode, payload),
+    do: do_send_encrypted_world_packet(state, opcode, payload)
+
+  defp deliver_auth_encrypted(state, opcode, payload),
+    do: do_send_encrypted_packet(state, opcode, payload)
 
   defp do_send_packet(state, opcode, payload) when is_atom(opcode) do
     case resolve_opcode(state, opcode) do
@@ -519,17 +524,6 @@ defmodule BezgelorProtocol.Connection do
     end
   end
 
-  # Plain {:reply, ...}/{:reply_multi, ...} from handlers. On the world connection
-  # every game message must be inside the encrypted ServerRealmEncrypted wrapper -
-  # the client rejects anything else except ServerHello ("message from [id]
-  # without wrapper", WildStar64+0x150cc). Realm/auth replies are unchanged.
-  defp send_reply(%{connection_type: :world} = state, opcode, payload)
-       when opcode != :server_hello do
-    do_send_encrypted_world_packet(state, opcode, payload)
-  end
-
-  defp send_reply(state, opcode, payload), do: do_send_packet(state, opcode, payload)
-
   # Unknown opcode atoms (invented names not in the NexusForever table) are dropped
   # with an error rather than crashing the connection.
   defp resolve_opcode(state, opcode) do
@@ -640,7 +634,7 @@ defmodule BezgelorProtocol.Connection do
             {:ok, new_state}
 
           {:reply, reply_opcode, reply_payload, new_state} ->
-            send_reply(
+            deliver(
               %{state | session_data: new_state.session_data},
               reply_opcode,
               reply_payload
@@ -654,7 +648,7 @@ defmodule BezgelorProtocol.Connection do
 
           {:reply_encrypted, reply_opcode, reply_payload, new_state} ->
             # Send encrypted packet (for realm server)
-            do_send_encrypted_packet(
+            deliver_auth_encrypted(
               %{state | session_data: new_state.session_data},
               reply_opcode,
               reply_payload
@@ -671,7 +665,7 @@ defmodule BezgelorProtocol.Connection do
             updated_state = %{state | session_data: new_state.session_data}
 
             Enum.each(responses, fn {op, pl} ->
-              send_reply(updated_state, op, pl)
+              deliver(updated_state, op, pl)
             end)
 
             Logger.debug(
@@ -685,7 +679,7 @@ defmodule BezgelorProtocol.Connection do
             updated_state = %{state | session_data: new_state.session_data}
 
             Enum.each(responses, fn {op, pl} ->
-              do_send_encrypted_packet(updated_state, op, pl)
+              deliver_auth_encrypted(updated_state, op, pl)
             end)
 
             Logger.debug(
@@ -728,6 +722,15 @@ defmodule BezgelorProtocol.Connection do
             )
 
             {:error, reason}
+
+          # A handler returning an unknown shape (e.g. an unwired handler's
+          # {:reply, op, payload, state, opts}) must not crash the connection.
+          other ->
+            Logger.error(
+              "[#{server_name(state.connection_type)}] Unexpected result from #{inspect(handler)} for #{Opcode.name(opcode_atom)}: #{inspect(other, limit: 5)}"
+            )
+
+            {:ok, state}
         end
     end
   end
@@ -749,7 +752,7 @@ defmodule BezgelorProtocol.Connection do
 
     # Unregister session from WorldManager
     if account_id = get_in(state.session_data, [:account_id]) do
-      BezgelorWorld.WorldManager.unregister_session(account_id)
+      BezgelorWorld.WorldManager.unregister_session(account_id, self())
     end
 
     :ok
@@ -782,7 +785,7 @@ defmodule BezgelorProtocol.Connection do
 
       # The in-world session (chat, whispers); world entry registers it again.
       if account_id = get_in(state.session_data, [:account_id]),
-        do: BezgelorWorld.WorldManager.unregister_session(account_id)
+        do: BezgelorWorld.WorldManager.unregister_session(account_id, self())
     end
 
     BezgelorProtocol.CreatureView.clear(state.session_data)
