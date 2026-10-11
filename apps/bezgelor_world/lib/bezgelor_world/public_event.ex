@@ -871,6 +871,12 @@ defmodule BezgelorWorld.PublicEvent do
     end)
   end
 
+  @doc "Team stats now (ServerPublicEventStatsUpdate, the scoreboard)."
+  def summary_team_stats(e), do: team_stats(e)
+
+  @doc "Every member's stats now (ServerPublicEventStatsUpdate, the scoreboard)."
+  def summary_participants(e), do: participant_stats(e)
+
   defp participant_stats(e) do
     for {_guid, cid} <- e.members, p = e.participants[cid] do
       %{

@@ -110,18 +110,32 @@ defmodule BezgelorWorld.Scripts.WorldBoss do
   defp arrive(ctx, text \\ nil) do
     boss = args(ctx)
 
+    countdown =
+      if boss.countdown_objective_id,
+        do: [{:public_event, :activate, boss.public_event_id, boss.countdown_objective_id}],
+        else: []
+
     {[
-       {:public_event, :start, boss.public_event_id},
-       announce(text || "#{boss.name} is coming!"),
-       {:timer, :arrive, boss.arrival_ms}
-     ], %{state(ctx) | phase: :arriving, since: now(ctx)}}
+       {:public_event, :start, boss.public_event_id}
+     ] ++
+       countdown ++
+       [
+         announce(text || "#{boss.name} is coming!"),
+         {:timer, :arrive, boss.arrival_ms}
+       ], %{state(ctx) | phase: :arriving, since: now(ctx)}}
   end
 
   defp spawn_boss(ctx, extra) do
     boss = args(ctx)
     Logger.info("[Script] #{boss.name} spawns at #{inspect(boss.position)}", zone_id: ctx.world_id)
 
+    kill =
+      if boss.kill_objective_id,
+        do: [{:public_event, :activate, boss.public_event_id, boss.kill_objective_id}],
+        else: []
+
     {extra ++
+       kill ++
        [
          {:spawn, boss.creature_id, boss.position, tag: :boss, yaw: boss.yaw},
          announce("#{boss.name} has arrived!")
@@ -135,7 +149,7 @@ defmodule BezgelorWorld.Scripts.WorldBoss do
     {:timer, :natural_spawn, ms}
   end
 
-  # A system line to everyone in the zone (the public event's own messages
-  # come with the public events feature).
+  # A system line to everyone in the zone (the public event's tracker shows
+  # the countdown and the kill objective: BezgelorWorld.Zone.PublicEvents).
   defp announce(text), do: {:packet, :players, ServerChat.system(text)}
 end

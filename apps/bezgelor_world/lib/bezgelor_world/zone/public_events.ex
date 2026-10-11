@@ -611,7 +611,8 @@ defmodule BezgelorWorld.Zone.PublicEvents do
 
   defp apply_item(state, id, {:reward, guid, character_id, tier, contribution}, ts, effect) do
     level = (state.entities[guid] && state.entities[guid].level) || 1
-    actions = Rewards.for_event(tier, level)
+    class = state.player_info |> Map.get(guid, %{}) |> Map.get(:character, %{}) |> Map.get(:class)
+    actions = Rewards.for_event(tier, level) ++ Rewards.loot(:event, tier, level, class)
 
     Logger.info(
       "[PublicEvent] Character #{character_id} completed #{name(id)} (#{id}): tier #{tier}, contribution #{contribution}",
@@ -712,9 +713,15 @@ defmodule BezgelorWorld.Zone.PublicEvents do
         end
 
       Task.start(fn ->
-        case BezgelorDb.PublicEvents.record_run(attrs, participations) do
-          {:ok, _} -> :ok
-          error -> Logger.warning("[PublicEvent] History of #{event.id} not written: #{inspect(error, limit: 5)}")
+        try do
+          case BezgelorDb.PublicEvents.record_run(attrs, participations) do
+            {:ok, _} -> :ok
+            error -> Logger.warning("[PublicEvent] History of #{event.id} not written: #{inspect(error, limit: 5)}")
+          end
+        rescue
+          error -> Logger.warning("[PublicEvent] History of #{event.id} not written: #{Exception.message(error)}")
+        catch
+          kind, reason -> Logger.warning("[PublicEvent] History of #{event.id} not written: #{inspect({kind, reason}, limit: 5)}")
         end
       end)
     end

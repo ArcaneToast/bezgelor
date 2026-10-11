@@ -23,6 +23,7 @@ defmodule BezgelorWorld.HandlerRegistration do
   alias BezgelorProtocol.{Opcode, PacketRegistry}
 
   alias BezgelorWorld.Handler.{
+    ActivityHandler,
     CinematicHandler,
     BindHandler,
     ClientChatHandler,
@@ -126,6 +127,11 @@ defmodule BezgelorWorld.HandlerRegistration do
     {:client_duel_decline, DuelHandler.Decline},
     {:client_duel_forfeit, DuelHandler.Forfeit},
     {:client_set_ignore_duel_requests, DuelHandler.SetIgnore},
+    # Public events (NexusForever ClientPublicEventVoteHandler) and challenges
+    # (not in NexusForever): BezgelorWorld.Zone.ActivityHooks
+    {:client_public_event_vote, ActivityHandler.Vote},
+    {:client_public_event_request_scoreboard, ActivityHandler.Scoreboard},
+    {:client_challenge_choice, ActivityHandler.ChallengeChoice},
     # Friends, rivals, ignores, account friends
     # (NexusForever Handler/Friendship -> FriendshipServer; BezgelorWorld.Social.Friends)
     {:client_friendship_block, SocialHandler.Block},

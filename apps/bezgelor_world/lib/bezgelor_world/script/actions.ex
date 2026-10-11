@@ -86,12 +86,14 @@ defmodule BezgelorWorld.Script.Actions do
 
     * `{:public_event, :start, event_id}`,
       `{:public_event, :advance, event_id, objective_id, amount}`,
+      `{:public_event, :activate, event_id, objective_id}` (or `{objective_id, max}`),
       `{:public_event, :phase, event_id, phase}`,
+      `{:public_event, :vote, event_id, {vote_id, default_choice}}`,
       `{:public_event, :complete, event_id, :success | :failure}` - the zone's
-      public event record (`BezgelorWorld.Zone.Scripts`): status, phase and
-      objective progress, the event's scripts' hooks, and the map scripts'
-      `on_public_event_finish`. Its client packets come with the public
-      events feature (wave B).
+      public events (`BezgelorWorld.Zone.PublicEvents`): members in the
+      event's area get the tracker packets, objectives progress, rewards at
+      the end; the event's scripts hear the hooks and map scripts
+      `on_public_event_finish`.
     * `{:set_phase, phase}` - the script's own encounter phase (its
       `on_signal(:phase, phase, ctx)`); world phasing (who sees what) comes
       later and is refused with a warning (`{:world_phase, ...}`)

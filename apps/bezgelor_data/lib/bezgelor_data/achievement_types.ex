@@ -62,7 +62,14 @@ defmodule BezgelorData.AchievementTypes do
     # "You joined a group"
     107 => %{kind: :group_joined, style: :count, zero: :any, alt: :equal},
     # "found X and flexed at him": checklist rows hold Creature2 id + emote id (alt)
-    104 => %{kind: :emote, style: :checklist, zero: :skip, alt: :equal}
+    104 => %{kind: :emote, style: :checklist, zero: :skip, alt: :equal},
+    # public event medals: objectId = PublicEvent id, objectIdAlt = reward tier
+    # (0 completion, 1 bronze, 2 silver, 3 gold)
+    57 => %{kind: :public_event, style: :count, zero: :skip, alt: :at_least},
+    # "earned Bronze or better on challenges in <zone>": checklist rows hold Challenge ids
+    121 => %{kind: :challenge, style: :checklist, zero: :skip, alt: :equal},
+    # "earned Gold on N challenges" (first gold of each challenge)
+    86 => %{kind: :challenge_gold, style: :count, zero: :any, alt: :equal}
   }
 
   # Why each other type cannot advance yet. Counts are in the research doc.
@@ -105,11 +112,8 @@ defmodule BezgelorData.AchievementTypes do
     98 => {:pvp, "duels won"},
     102 => {:pvp, "team arena rating"},
     # Instances, public events, challenges
-    57 => {:instances, "medals in dungeons and public events"},
-    85 => {:challenges, "challenges in a zone"},
-    86 => {:challenges, "gold challenges"},
+    85 => {:challenges, "challenges in a zone (needs the zone of the challenge on the counter)"},
     116 => {:instances, "realm firsts (dungeon and raid kills)"},
-    121 => {:challenges, "bronze or better per zone"},
     143 => {:instances, "boss kills in later content"},
     157 => {:instances, "unlock tiers"},
     # Guild, circles, friends, housing

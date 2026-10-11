@@ -63,6 +63,36 @@ defmodule BezgelorWorld.PublicEvent.Rewards do
     end
   end
 
+  # Gear (F5 loot: open-world drops near the level, usable by the class):
+  # {chance of a quality-3 (good) item, chance it is quality 4 (excellent)
+  # instead}, by tier.
+  @event_gear %{0 => {0.0, 0.0}, 1 => {0.0, 0.0}, 2 => {0.25, 0.0}, 3 => {1.0, 0.2}}
+  @challenge_gear %{0 => {0.0, 0.0}, 1 => {0.0, 0.0}, 2 => {0.25, 0.0}, 3 => {0.75, 0.1}}
+
+  @doc """
+  A gear item for the reward (`:event` or `:challenge`, by tier), from the
+  loot framework's open-world gear (`BezgelorWorld.Loot.Roller.gear_item/5`):
+  `[{:item, item_id, 1}]` or `[]`.
+  """
+  @spec loot(:event | :challenge, 0..3, pos_integer(), non_neg_integer() | nil, (-> float())) :: [tuple()]
+  def loot(kind, tier, level, class, rand \\ &:rand.uniform/0) do
+    {p, upgrade} = Map.get(if(kind == :event, do: @event_gear, else: @challenge_gear), min(tier, 3), {0.0, 0.0})
+
+    if p > 0 and rand.() < p do
+      quality = if rand.() < upgrade, do: 4, else: 3
+      profile = %BezgelorWorld.Loot.Profile{level: max(level || 1, 1)}
+
+      case BezgelorWorld.Loot.Roller.gear_item(profile, quality, BezgelorWorld.Loot.Config.get(), List.wrap(class), rand) do
+        %{id: id} -> [{:item, id, 1}]
+        _ -> []
+      end
+    else
+      []
+    end
+  rescue
+    _ -> []
+  end
+
   defp actions(difficulty_id, level) do
     {xp, credits} = quest_like(difficulty_id, level)
 

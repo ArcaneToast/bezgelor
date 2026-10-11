@@ -578,7 +578,7 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
         {Scripts.log(s), state}
 
       :public_events ->
-        {s.public_events, state}
+        {BezgelorWorld.Zone.PublicEvents.summaries(state), state}
 
       {:state, id} ->
         case Scripts.key_from_id(s, id) do
@@ -1327,97 +1327,83 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
     end
   end
 
+  # A script's public event action: the event itself is BezgelorWorld.Zone.PublicEvents
+  # (packets, members, objectives); its transitions come back through
+  # public_event_transitions/4 as script hooks.
   defp public_event(state, key, op, event_id, arg, effect) do
-    s = scripts(state)
-    record = Map.get(s.public_events, event_id)
-    now_ms = System.system_time(:millisecond)
+    Logger.debug("[Script] #{inspect(key)} public event #{event_id} #{op} #{inspect(arg)}")
 
-    {record, hooks} =
-      case {op, record} do
-        {:start, r} when r == nil or r.status != :active ->
-          {%{status: :active, phase: 0, objectives: %{}, started_at: now_ms, finished_at: nil},
-           [{:on_public_event_status, [:active]}]}
+    :telemetry.execute([:bezgelor, :script, :public_event], %{count: 1}, %{
+      event_id: event_id,
+      op: op,
+      zone_id: state.zone_id
+    })
 
-        {:start, r} ->
-          {r, []}
-
-        {_, nil} ->
-          {nil, []}
-
-        {:advance, %{status: :active} = r} ->
-          {objective_id, amount} = arg
-          progress = Map.get(r.objectives, objective_id, 0) + amount
-
-          {%{r | objectives: Map.put(r.objectives, objective_id, progress)},
-           [{:on_objective_status, [objective_id, progress]}]}
-
-        {:phase, %{status: :active} = r} ->
-          {%{r | phase: arg}, [{:on_public_event_phase, [arg]}]}
-
-        {:complete, %{status: :active} = r} ->
-          result = arg || :success
-          {%{r | status: result, finished_at: now_ms}, [{:on_public_event_status, [result]}]}
-
-        {_, r} ->
-          {r, []}
-      end
-
-    if record do
-      Logger.info(
-        "[Script] Public event #{event_id} #{op}#{if arg, do: " #{inspect(arg)}"} in zone #{state.zone_id}",
-        zone_id: state.zone_id
-      )
-
-      :telemetry.execute([:bezgelor, :script, :public_event], %{count: 1}, %{
-        event_id: event_id,
-        op: op,
-        zone_id: state.zone_id
-      })
-    end
-
-    state =
-      put(state, %{
-        s
-        | public_events:
-            if(record, do: Map.put(s.public_events, event_id, record), else: s.public_events)
-      })
-
-    # The event's own scripts load when it starts and unload when it ends.
-    state =
-      if op == :start and hooks != [] do
-        Enum.reduce(Scripts.bindings(scripts(state), :public_event, event_id), state, fn {module,
-                                                                                          args},
-                                                                                         state ->
-          load(
-            state,
-            {:public_event, event_id, module},
-            :public_event,
-            module,
-            args,
-            event_id,
-            effect
-          )
-        end)
-      else
-        state
-      end
-
-    event_keys =
-      for {:public_event, ^event_id, _} = k <- Map.keys(scripts(state).instances), do: k
-
-    state =
-      Enum.reduce(hooks, state, fn {hook, args}, state ->
-        Enum.reduce(event_keys, state, &fire(&2, &1, hook, args, effect))
-      end)
-
-    if op == :complete and record do
-      Logger.debug("[Script] Public event #{event_id} completed by #{inspect(key)}")
-      state = fire_type(state, :map, :on_public_event_finish, [event_id, record.status], effect)
-      Enum.reduce(event_keys, state, &unload(&2, &1, effect))
-    else
-      state
-    end
+    BezgelorWorld.Zone.PublicEvents.script_op(state, op, event_id, arg, effect)
   end
+
+  @doc """
+  A public event changed (`BezgelorWorld.Zone.PublicEvents`): the event's
+  scripts load when it starts and hear `on_public_event_status`,
+  `on_objective_status`, `on_public_event_phase` and `on_vote_finished`; when
+  it finishes, map scripts hear `on_public_event_finish(event_id, result)` and
+  the event's scripts unload.
+  """
+  def public_event_transitions(state, _event_id, [], _effect), do: state
+
+  def public_event_transitions(state, event_id, transitions, effect) do
+    Enum.reduce(transitions, state, fn t, state ->
+      case t do
+        {:started} ->
+          state =
+            Enum.reduce(Scripts.bindings(scripts(state), :public_event, event_id), state, fn {module, args}, state ->
+              load(state, {:public_event, event_id, module}, :public_event, module, args, event_id, effect)
+            end)
+
+          fire_event_scripts(state, event_id, :on_public_event_status, [:active], effect)
+
+        {:objective, objective_id, _status, count} ->
+          fire_event_scripts(state, event_id, :on_objective_status, [objective_id, count], effect)
+
+        {:phase, phase} ->
+          fire_event_scripts(state, event_id, :on_public_event_phase, [phase], effect)
+
+        {:vote, vote_id, winner} ->
+          fire_event_scripts(state, event_id, :on_vote_finished, [vote_id, winner], effect)
+
+        {:finished, result} ->
+          state = fire_event_scripts(state, event_id, :on_public_event_status, [result], effect)
+          state = fire_type(state, :map, :on_public_event_finish, [event_id, result], effect)
+
+          Enum.reduce(event_script_keys(state, event_id), state, &unload(&2, &1, effect))
+
+        _ ->
+          state
+      end
+    end)
+  end
+
+  defp event_script_keys(state, event_id),
+    do: for({:public_event, ^event_id, _} = k <- Map.keys(scripts(state).instances), do: k)
+
+  defp fire_event_scripts(state, event_id, hook, args, effect),
+    do: Enum.reduce(event_script_keys(state, event_id), state, &fire(&2, &1, hook, args, effect))
+
+  @doc "Spawn a creature for another zone system (public events): `{state, guid | nil}`."
+  def spawn_unit(state, creature_id, position, opts, effect) do
+    before = state.zone_creatures.creatures
+    state = spawn(state, {:system, :public_event}, creature_id, position, Map.put(opts, :count, 1), effect)
+
+    guid =
+      state.zone_creatures.creatures
+      |> Map.keys()
+      |> Enum.find(&(not Map.has_key?(before, &1)))
+
+    {state, guid}
+  end
+
+  @doc "Remove a creature another zone system spawned."
+  def despawn_unit(state, guid, effect), do: despawn(state, guid, effect)
 
   # -- cinematics --------------------------------------------------------------------------
 

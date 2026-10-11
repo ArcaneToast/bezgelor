@@ -62,6 +62,7 @@ defmodule BezgelorDb.Schema.PublicEventParticipation do
     |> cast(attrs, @fields)
     |> validate_required([:run_id, :character_id, :event_id, :result, :finished_at])
     |> validate_number(:tier, greater_than_or_equal_to: 0, less_than_or_equal_to: 3)
+    |> foreign_key_constraint(:character_id)
   end
 end
 
@@ -100,5 +101,6 @@ defmodule BezgelorDb.Schema.CharacterChallenge do
     |> validate_required([:character_id, :challenge_id])
     |> validate_number(:best_tier, greater_than_or_equal_to: 0, less_than_or_equal_to: 3)
     |> unique_constraint([:character_id, :challenge_id])
+    |> foreign_key_constraint(:character_id)
   end
 end

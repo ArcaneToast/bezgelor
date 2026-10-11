@@ -62,6 +62,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.Zone.PlayerPaths
   alias BezgelorWorld.Zone.DuelHooks
   alias BezgelorWorld.Zone.ScriptHooks
+  alias BezgelorWorld.Zone.ActivityHooks
   alias BezgelorWorld.Zone.ServiceHooks
   alias BezgelorWorld.Zone.SpecHooks
   alias BezgelorWorld.Spell.{Caster, DefaultAttack, PlayerProperties, Unit}
@@ -568,6 +569,22 @@ defmodule BezgelorWorld.Zone.Instance do
     GenServer.cast(via_tuple(zone_id, instance_id), {:broadcast, message})
   end
 
+  @doc """
+  A public event or challenge message from a player (`{:vote, msg}`,
+  `{:scoreboard, msg}`, `{:challenge, msg}`; `BezgelorWorld.Zone.ActivityHooks`).
+  """
+  def activity({zone_id, instance_id}, guid, request),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:activity, guid, request})
+
+  @doc """
+  Public events and challenges for the portal, GM commands and tests
+  (`BezgelorWorld.Zone.ActivityHooks.call/3`).
+  """
+  def activity(instance, request) when is_pid(instance), do: GenServer.call(instance, {:activity, request}, @call_timeout)
+
+  def activity({zone_id, instance_id}, request),
+    do: GenServer.call(via_tuple(zone_id, instance_id), {:activity, request}, @call_timeout)
+
   @doc "A duel message from a player (`BezgelorWorld.Zone.DuelHooks.request/3`)."
   def duel({zone_id, instance_id}, guid, request),
     do: GenServer.cast(via_tuple(zone_id, instance_id), {:duel, guid, request})
@@ -730,7 +747,8 @@ defmodule BezgelorWorld.Zone.Instance do
     Process.send_after(self(), {:creature_tick, 0}, @creature_tick_ms)
 
     # Zone scripts (map, creature, quest, spell, player): BezgelorWorld.Script.
-    {:noreply, ScriptHooks.zone_loaded(%{state | zone_creatures: zone_creatures}, &script_effect/2)}
+    state = ActivityHooks.zone_loaded(%{state | zone_creatures: zone_creatures})
+    {:noreply, ScriptHooks.zone_loaded(state, &script_effect/2)}
   end
 
   @impl true
@@ -840,6 +858,9 @@ defmodule BezgelorWorld.Zone.Instance do
 
   @impl true
   def handle_cast({:duel, guid, request}, state), do: {:noreply, DuelHooks.request(state, guid, request)}
+
+  def handle_cast({:activity, guid, request}, state),
+    do: {:noreply, ActivityHooks.request(state, guid, request, &script_effect/2)}
 
   def handle_cast({:loot, guid, request}, state), do: {:noreply, Loot.request(state, guid, request)}
 
@@ -1022,7 +1043,8 @@ defmodule BezgelorWorld.Zone.Instance do
          nil -> {info, []}
          creature_id -> PlayerQuests.interacted(info, creature_id)
        end
-     end)}
+     end)
+     |> ActivityHooks.used(guid, :interact, unit_id, &script_effect/2)}
   end
 
   @impl true
@@ -1119,7 +1141,8 @@ defmodule BezgelorWorld.Zone.Instance do
     {:noreply,
      state
      |> update_quests(guid, activated.(PlayerQuests))
-     |> update_quests(guid, activated.(PlayerPaths))}
+     |> update_quests(guid, activated.(PlayerPaths))
+     |> ActivityHooks.used(guid, :activate, unit_id, &script_effect/2)}
   end
 
   @impl true
@@ -1249,6 +1272,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
     deliver(state, entity.guid, resource_packets)
     state = ScriptHooks.player_entered(state, entity.guid, Map.get(character, :login, true), &script_effect/2)
+    state = ActivityHooks.entered(state, entity.guid, &script_effect/2)
 
     # The class's innate passives (stances), right after entry
     # (Spell.AuraEffects: lasting-until-removed auras).
@@ -1434,6 +1458,11 @@ defmodule BezgelorWorld.Zone.Instance do
 
   def handle_call({:duels, :list}, _from, state), do: {:reply, DuelHooks.list(state), state}
 
+  def handle_call({:activity, request}, _from, state) do
+    {reply, state} = ActivityHooks.call(state, request, &script_effect/2)
+    {:reply, reply, state}
+  end
+
   def handle_call({:scripts, request}, _from, state) do
     {reply, state} = ScriptHooks.call(state, request, &script_effect/2)
     {:reply, reply, state}
@@ -1591,6 +1620,9 @@ defmodule BezgelorWorld.Zone.Instance do
 
   def handle_info(:scripts_reloaded, state), do: {:noreply, ScriptHooks.reloaded(state, &script_effect/2)}
 
+  # Public events and challenges (BezgelorWorld.Zone.ActivityHooks).
+  def handle_info(:activity_tick, state), do: {:noreply, ActivityHooks.tick(state, &script_effect/2)}
+
   def handle_info(_msg, state), do: {:noreply, state}
 
   # Remove a player and tell the remaining players it's gone.
@@ -1598,6 +1630,7 @@ defmodule BezgelorWorld.Zone.Instance do
     state = DuelHooks.left(state, guid, if(reason == :reenter, do: :reenter, else: :logout))
     state = Pets.dismiss_all(state, guid)
     state = ScriptHooks.player_removed(state, guid, &script_effect/2)
+    state = ActivityHooks.removed(state, guid, reason, &script_effect/2)
     state = ServiceHooks.left(state, guid)
     state = Loot.left(state, guid)
 
@@ -1742,6 +1775,7 @@ defmodule BezgelorWorld.Zone.Instance do
     state
     |> update_quests(guid, &PlayerQuests.spell_succeeded(&1, spell4_id, creature_ids))
     |> ScriptHooks.spell_cast(guid, spell4_id, hit, &script_effect/2)
+    |> ActivityHooks.cast(guid, spell4_id, &script_effect/2)
   end
 
   defp apply_state_action(state, _guid, {:quest_advance, target, objective_id, amount}),
@@ -1854,6 +1888,7 @@ defmodule BezgelorWorld.Zone.Instance do
           {result, %{state | zone_creatures: zone_creatures}}
       end
 
+    state = ActivityHooks.damaged(state, target_guid, attacker_guid, amount, &script_effect/2)
     {result, ScriptHooks.creature_damaged(state, target_guid, attacker_guid, amount, result, &script_effect/2)}
   end
 
@@ -1868,6 +1903,7 @@ defmodule BezgelorWorld.Zone.Instance do
   defp credit_kill(state, [killer | _] = guids, %Entity{creature_id: creature_id} = creature)
        when is_integer(creature_id) do
     state = Loot.killed(state, killer, guids, creature)
+    state = ActivityHooks.killed(state, guids, creature, &script_effect/2)
 
     # Group members near the kill share it (BezgelorWorld.Group.ZoneHooks).
     state
@@ -2462,6 +2498,7 @@ defmodule BezgelorWorld.Zone.Instance do
     Logger.info("Player #{guid} died in zone #{state.zone_id}")
     state = DuelHooks.died(state, guid)
     state = ScriptHooks.player_died(state, guid, nil, &script_effect/2)
+    state = ActivityHooks.died(state, guid)
     # Equipment durability loss (BezgelorWorld.Zone.ServiceHooks).
     state = ServiceHooks.died(state, guid)
     # NexusForever Player.OnDeath: Dismount first.
@@ -2882,6 +2919,7 @@ defmodule BezgelorWorld.Zone.Instance do
     state
     |> DuelHooks.zone_entered(guid, world_zone_id)
     |> ScriptHooks.zone_entered(guid, world_zone_id, &script_effect/2)
+    |> ActivityHooks.zone_entered(guid, world_zone_id, &script_effect/2)
     |> update_quests(guid, fn info, entity ->
       PlayerQuests.zone_entered(info, state.zone_id, world_zone_id, %{unit: player_unit(entity, info)})
     end)
@@ -2945,6 +2983,9 @@ defmodule BezgelorWorld.Zone.Instance do
 
   defp script_effect(state, {:quest_objective, player, type, data, amount}),
     do: update_quests(state, player, &PlayerQuests.objective(&1, type, data, amount))
+
+  defp script_effect(state, {:reward, player, actions}),
+    do: update_quests(state, player, &PlayerQuests.reward(&1, actions))
 
   defp script_effect(state, {:damage, target, amount, source}) do
     if Map.has_key?(state.player_info, target),

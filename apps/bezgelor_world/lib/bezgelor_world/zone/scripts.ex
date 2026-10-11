@@ -30,7 +30,6 @@ defmodule BezgelorWorld.Zone.Scripts do
             errors: [],
             log: [],
             cinematics: %{},
-            public_events: %{},
             seen: %{},
             override: nil,
             depth: 0,

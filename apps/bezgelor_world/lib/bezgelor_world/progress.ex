@@ -28,6 +28,8 @@ defmodule BezgelorWorld.Progress do
       {:emote, creature_id, emote_id}         an emote aimed at a creature
       {:title_grant, title_id}                quest, path, spell or achievement reward
       {:reputation_gain, faction_id, amount, source}
+      {:public_event, event_id, reward_tier}  a public event completed (tier 0-3)
+      {:challenge, challenge_id, tiers, first_gold?}  a challenge completed
 
   `achievement criteria` that no event feeds yet are listed in
   `BezgelorData.AchievementTypes` and the research doc.

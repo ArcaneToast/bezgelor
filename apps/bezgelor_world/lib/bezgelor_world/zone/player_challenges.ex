@@ -1,0 +1,341 @@
+defmodule BezgelorWorld.Zone.PlayerChallenges do
+  @moduledoc """
+  The challenges of the players in one zone instance (kept in its state as
+  `player_challenges`: guid => `%{challenges: BezgelorWorld.Challenge, character_id,
+  zones}`): loads a player's records at world entry and sends every unlocked
+  challenge (the client must know them all), unlocks challenges as the player
+  enters their areas, feeds kills, activations and casts, ticks timers and
+  areas once a second, handles ClientChallengeChoice and share offers, and
+  carries out what `BezgelorWorld.Challenge` returns (packets, records written
+  off the zone process, rewards, achievements).
+
+  Logging is tagged `[Challenge]`; telemetry is `[:bezgelor, :challenge,
+  :activated | :completed | :failed | :unlocked]`.
+  """
+
+  require Logger
+
+  alias BezgelorCore.{Entity, EntityId}
+  alias BezgelorProtocol.{Connection, PacketWriter}
+  alias BezgelorWorld.{Challenge, Progress}
+  alias BezgelorWorld.Group.Manager, as: Groups
+  alias BezgelorWorld.PublicEvent.Rewards
+  alias BezgelorWorld.Quest.Relations
+
+  @share_range 60.0
+
+  defp players(state), do: Map.get(state, :player_challenges) || %{}
+  defp put_players(state, players), do: Map.put(state, :player_challenges, players)
+
+  @doc "A player's challenge state (nil when not in this zone)."
+  def get(state, guid), do: players(state)[guid]
+
+  # -- players -------------------------------------------------------------------------------
+
+  @doc "A player entered the zone: its records load and every unlocked challenge is sent."
+  def entered(state, guid, effect) do
+    with %{character: character} <- state.player_info[guid] do
+      character_id = Map.get(character, :id)
+      records = load_records(character_id)
+      s = Challenge.load(records)
+      entry = %{challenges: s, character_id: character_id, zones: nil}
+      state = put_players(state, Map.put(players(state), guid, entry))
+      state = apply_out(state, guid, [{:send, Challenge.login_packet(s, now())}], effect)
+
+      case Map.get(character, :world_zone_id) do
+        z when is_integer(z) and z > 0 -> zone_entered(state, guid, z, effect)
+        _ -> state
+      end
+    else
+      _ -> state
+    end
+  end
+
+  defp load_records(character_id) when is_integer(character_id) do
+    if Application.get_env(:bezgelor_world, :challenge_persistence, true) do
+      BezgelorDb.Challenges.load(character_id)
+    else
+      %{}
+    end
+  rescue
+    error ->
+      Logger.warning("[Challenge] Records of #{character_id} not loaded: #{Exception.message(error)}")
+      %{}
+  end
+
+  defp load_records(_), do: %{}
+
+  @doc "A player left the zone (logout, teleport): its active challenges end quietly."
+  def removed(state, guid) do
+    case players(state)[guid] do
+      nil ->
+        state
+
+      %{challenges: s} = p ->
+        if map_size(s.active) > 0,
+          do: Logger.info("[Challenge] Character #{p.character_id} left the zone: #{inspect(Map.keys(s.active))} ended", zone_id: state.zone_id)
+
+        put_players(state, Map.delete(players(state), guid))
+    end
+  end
+
+  @doc "ClientZoneChange: the player's zones (unlocks, area checks)."
+  def zone_entered(state, guid, world_zone_id, effect) do
+    update(state, guid, effect, fn p, now ->
+      zones = zone_and_parents(world_zone_id)
+      {s, out} = Challenge.zones_entered(p.challenges, zones, now)
+      {%{p | challenges: s, zones: zones}, out}
+    end)
+  end
+
+  # -- client -----------------------------------------------------------------------------------
+
+  @doc "ClientChallengeChoice."
+  def choice(state, guid, %{challenge_id: id, choice: choice}, effect) do
+    update(state, guid, effect, fn p, now ->
+      ctx = ctx(state, guid, p)
+
+      {s, out} =
+        case choice do
+          :activate -> Challenge.activate(p.challenges, id, now, ctx)
+          :abandon -> Challenge.abandon(p.challenges, id, now)
+          :accept_shared -> Challenge.accept_shared(p.challenges, id, now, ctx)
+          :reject_shared -> Challenge.reject_shared(p.challenges, id)
+          other -> {p.challenges, [{:log, :warning, "unknown choice #{inspect(other)} for #{id}"}]}
+        end
+
+      {%{p | challenges: s}, out}
+    end)
+  end
+
+  # -- zone events --------------------------------------------------------------------------------
+
+  @doc "A creature died: every credited player's challenges (kills; Combat auto-starts)."
+  def killed(state, credited, %Entity{creature_id: cid}, effect) when is_integer(cid) do
+    groups = Relations.target_groups(cid)
+
+    credited
+    |> List.wrap()
+    |> Enum.uniq()
+    |> Enum.filter(&Map.has_key?(players(state), &1))
+    |> Enum.reduce(state, fn guid, state ->
+      update(state, guid, effect, fn p, now ->
+        {s, out} = Challenge.event(p.challenges, {:kill, cid, groups}, now, ctx(state, guid, p))
+        {%{p | challenges: s}, out}
+      end)
+    end)
+  end
+
+  def killed(state, _credited, _creature, _effect), do: state
+
+  @doc "A player activated a creature (ChecklistActivate, General)."
+  def activated(state, guid, creature_id, effect) when is_integer(creature_id) do
+    groups = Relations.target_groups(creature_id)
+
+    update(state, guid, effect, fn p, now ->
+      {s, out} = Challenge.event(p.challenges, {:activate, creature_id, groups}, now, ctx(state, guid, p))
+      {%{p | challenges: s}, out}
+    end)
+  end
+
+  def activated(state, _guid, _creature_id, _effect), do: state
+
+  @doc "A player's spell executed (Ability, General)."
+  def cast(state, guid, spell4_id, effect) do
+    if Map.has_key?(players(state), guid) and map_size(players(state)[guid].challenges.active) > 0 do
+      update(state, guid, effect, fn p, now ->
+        {s, out} = Challenge.event(p.challenges, {:cast, spell4_id}, now, ctx(state, guid, p))
+        {%{p | challenges: s}, out}
+      end)
+    else
+      state
+    end
+  end
+
+  @doc "Once a second: timers, areas, share offers of players with something active."
+  def tick(state, effect) do
+    Enum.reduce(players(state), state, fn
+      {guid, %{challenges: %{active: a, shares: sh}}}, state when map_size(a) > 0 or map_size(sh) > 0 ->
+        update(state, guid, effect, fn p, now ->
+          {s, out} = Challenge.tick(p.challenges, now, ctx(state, guid, p))
+          {%{p | challenges: s}, out}
+        end)
+
+      _, state ->
+        state
+    end)
+  end
+
+  # -- GM and portal --------------------------------------------------------------------------------
+
+  @doc """
+  A GM or portal operation on a player's challenge: `:unlock`, `:activate`
+  (no area or cooldown checks), `:advance` (by `n`), `:abandon`,
+  `:clear_cooldown`. `{state, :ok | {:error, reason}}`.
+  """
+  def gm(state, guid, op, id, n \\ 1, effect) do
+    case players(state)[guid] do
+      nil ->
+        {state, {:error, :not_in_zone}}
+
+      _ ->
+        if Challenge.info(id) == nil do
+          {state, {:error, :unknown_challenge}}
+        else
+          state =
+            update(state, guid, effect, fn p, now ->
+              {s, out} =
+                case op do
+                  :unlock -> Challenge.unlock(p.challenges, id, now)
+                  :activate -> Challenge.activate(p.challenges, id, now, %{force: true})
+                  :advance -> Challenge.progress(p.challenges, id, n, now)
+                  :abandon -> Challenge.abandon(p.challenges, id, now)
+                  :clear_cooldown -> Challenge.clear_cooldown(p.challenges, id, now)
+                end
+
+              {%{p | challenges: s}, out}
+            end)
+
+          {state, :ok}
+        end
+    end
+  end
+
+  @doc "Every player's challenges in this zone, for the portal."
+  def list(state) do
+    now = now()
+
+    for {guid, p} <- players(state) do
+      Map.merge(Challenge.summary(p.challenges, now), %{guid: guid, character_id: p.character_id})
+    end
+  end
+
+  # -- out -------------------------------------------------------------------------------------------
+
+  defp update(state, guid, effect, fun) do
+    case players(state)[guid] do
+      nil ->
+        state
+
+      p ->
+        {p, out} = fun.(p, now())
+        state = put_players(state, Map.put(players(state), guid, p))
+        apply_out(state, guid, out, effect)
+    end
+  end
+
+  defp apply_out(state, guid, out, effect), do: Enum.reduce(out, state, &apply_item(&2, guid, &1, effect))
+
+  defp apply_item(state, guid, {:send, %module{} = packet}, _effect) do
+    with %{connection: conn} <- state.player_info[guid] do
+      {:ok, writer} = module.write(packet, PacketWriter.new())
+      Connection.send_packet(conn, module.opcode(), PacketWriter.to_binary(writer))
+    end
+
+    state
+  end
+
+  defp apply_item(state, guid, {:save, id, attrs}, _effect) do
+    character_id = players(state)[guid] && players(state)[guid].character_id
+
+    if is_integer(character_id) and Application.get_env(:bezgelor_world, :challenge_persistence, true) do
+      Task.start(fn ->
+        try do
+          case BezgelorDb.Challenges.upsert(character_id, id, attrs) do
+            {:ok, _} -> :ok
+            error -> Logger.warning("[Challenge] Record #{character_id}/#{id} not saved: #{inspect(error, limit: 5)}")
+          end
+        rescue
+          error -> Logger.warning("[Challenge] Record #{character_id}/#{id} not saved: #{Exception.message(error)}")
+        catch
+          kind, reason -> Logger.warning("[Challenge] Record #{character_id}/#{id} not saved: #{inspect({kind, reason}, limit: 5)}")
+        end
+      end)
+    end
+
+    state
+  end
+
+  defp apply_item(state, guid, {:reward, id, tiers, first_gold?}, effect) do
+    p = players(state)[guid]
+    level = (state.entities[guid] && state.entities[guid].level) || 1
+    class = state.player_info |> Map.get(guid, %{}) |> Map.get(:character, %{}) |> Map.get(:class)
+    actions = Rewards.for_challenge(tiers, level) ++ Rewards.loot(:challenge, tiers, level, class)
+    Progress.publish(p && p.character_id, {:challenge, id, tiers, first_gold?})
+
+    :telemetry.execute([:bezgelor, :challenge, :completed], %{count: 1, tiers: tiers}, %{
+      challenge_id: id,
+      zone_id: state.zone_id
+    })
+
+    effect.(state, {:reward, guid, actions})
+  end
+
+  defp apply_item(state, guid, {:share, id}, effect), do: share(state, guid, id, effect)
+
+  defp apply_item(state, guid, {:log, level, message}, _effect) do
+    character_id = players(state)[guid] && players(state)[guid].character_id
+    Logger.log(level, "[Challenge] Character #{character_id} #{message}", zone_id: state.zone_id, character_id: character_id)
+
+    event =
+      cond do
+        String.starts_with?(message, "activated") -> :activated
+        String.starts_with?(message, "failed") -> :failed
+        String.starts_with?(message, "unlocked") -> :unlocked
+        true -> nil
+      end
+
+    if event, do: :telemetry.execute([:bezgelor, :challenge, event], %{count: 1}, %{zone_id: state.zone_id})
+    state
+  end
+
+  # Group members in this zone near the sharer who have nothing of the type active get the offer.
+  defp share(state, guid, id, effect) do
+    with %{character_id: cid} when is_integer(cid) <- players(state)[guid],
+         %Entity{position: pos} <- state.entities[guid],
+         %{type: type} <- Challenge.info(id) do
+      for member <- Groups.members(cid),
+          member != cid,
+          mguid = EntityId.player(member),
+          %{challenges: s} <- [players(state)[mguid]],
+          Challenge.active_of_type(s, type) == nil,
+          %Entity{position: mp} <- [state.entities[mguid]],
+          distance(pos, mp) <= @share_range,
+          reduce: state do
+        state ->
+          update(state, mguid, effect, fn p, now ->
+            {s, out} = Challenge.offered(p.challenges, id, guid, now)
+            {%{p | challenges: s}, out}
+          end)
+      end
+    else
+      _ -> state
+    end
+  rescue
+    _ -> state
+  end
+
+  # -- helpers ----------------------------------------------------------------------------------------
+
+  defp ctx(state, guid, p) do
+    %{position: state.entities[guid] && state.entities[guid].position, zones: p.zones}
+  end
+
+  defp zone_and_parents(zone_id, depth \\ 0)
+  defp zone_and_parents(0, _), do: []
+  defp zone_and_parents(_zone_id, 16), do: []
+
+  defp zone_and_parents(zone_id, depth) do
+    case BezgelorData.Store.get(:zones, zone_id) do
+      {:ok, %{parent_zone_id: parent}} when is_integer(parent) and parent > 0 -> [zone_id | zone_and_parents(parent, depth + 1)]
+      _ -> [zone_id]
+    end
+  end
+
+  defp distance({x1, y1, z1}, {x2, y2, z2}),
+    do: :math.sqrt((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2) + (z1 - z2) * (z1 - z2))
+
+  defp distance(_, _), do: :infinity
+
+  defp now, do: System.system_time(:millisecond)
+end
