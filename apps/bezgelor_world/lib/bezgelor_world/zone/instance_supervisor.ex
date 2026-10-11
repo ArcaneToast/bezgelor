@@ -98,6 +98,7 @@ defmodule BezgelorWorld.Zone.InstanceSupervisor do
          world_sup when is_pid(world_sup) <- WorldSupervisor.whereis(zone_id) do
       DynamicSupervisor.terminate_child(world_sup, pid)
       Logger.info("Stopped zone instance: zone=#{zone_id} instance=#{instance_id}")
+      Bezgelor.Events.emit(:zone_stopped, %{character_id: nil, world_id: zone_id, instance_id: instance_id, reason: :stopped})
 
       if DynamicSupervisor.count_children(world_sup).active == 0,
         do: DynamicSupervisor.terminate_child(__MODULE__, world_sup)

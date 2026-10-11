@@ -72,7 +72,7 @@ defmodule BezgelorWorld.Zone.AppearanceHooks do
           do: Connection.send_packet(info.connection, opcode, data)
 
       Logger.info("[Pet] vanity pet spell #{spell4_id} unlocked", character_id: character.id)
-      :telemetry.execute([:bezgelor, :pet, :unlocked], %{count: 1}, %{spell4_id: spell4_id})
+      Bezgelor.Events.emit(:pet_unlocked, %{character_id: character.id, spell4_id: spell4_id})
     else
       other -> Logger.debug("[Pet] vanity pet #{spell4_id} not unlocked: #{inspect(other)}", character_id: character.id)
     end
@@ -134,7 +134,7 @@ defmodule BezgelorWorld.Zone.AppearanceHooks do
       send(connection, {:vanity_pet, creature_id})
 
       Logger.info("[Pet] vanity pet #{creature_id} summoned", character_id: character.id)
-      :telemetry.execute([:bezgelor, :pet, :summoned], %{count: 1}, %{creature_id: creature_id})
+      Bezgelor.Events.emit(:pet_summoned, %{character_id: character.id, creature_id: creature_id, world_id: state.zone_id})
       put_in(state.player_info[guid].vanity_pet, pet)
     else
       _ -> state

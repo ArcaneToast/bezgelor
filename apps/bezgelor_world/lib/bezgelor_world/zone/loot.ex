@@ -688,6 +688,7 @@ defmodule BezgelorWorld.Zone.Loot do
         })
 
         :telemetry.execute([:bezgelor, :loot, :winner], %{count: 1}, %{outcome: :all_passed})
+        roll_event(state, entry, nil, rolls)
         to_ffa(state, entry)
 
       guid ->
@@ -701,11 +702,25 @@ defmodule BezgelorWorld.Zone.Loot do
         })
 
         :telemetry.execute([:bezgelor, :loot, :winner], %{count: 1}, %{outcome: :won})
+        roll_event(state, entry, guid, rolls)
         Logger.info("[Loot] #{guid} won #{describe(entry.drop)} (#{elem(won, 1)} #{elem(won, 2)})")
         entry = %{entry | state: :open, can_loot: MapSet.new([guid])}
         state = put_drop(state, entry)
         grant(state, entry, guid, :roll)
     end
+  end
+
+  # loot.roll on the event stream: the winner is the actor, every roller a participant.
+  defp roll_event(state, entry, winner, rolls) do
+    Bezgelor.Events.emit(:loot_roll, %{
+      character_id: winner && character_id(winner),
+      participant_character_ids: rolls |> Enum.map(&character_id(elem(&1, 0))) |> Enum.reject(&(&1 == 0)),
+      item_id: entry.drop.item_id,
+      quality: entry.drop.quality,
+      rolls: Enum.map(rolls, fn {_guid, action, value} -> [action, value] end),
+      world_id: state.zone_id,
+      instance_id: state.instance_id
+    })
   end
 
   # The drop becomes free for all in its party.

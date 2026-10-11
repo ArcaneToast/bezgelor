@@ -81,8 +81,26 @@ defmodule BezgelorWorld.Progress.Effects do
 
   defp effect({:log, level, message}, _ctx), do: Logger.log(level, message)
 
-  defp effect({:telemetry, name, measurements, metadata}, _ctx),
-    do: :telemetry.execute(name, measurements, metadata)
+  # Achievements, titles and reputation changes go on the event stream (which fires the
+  # same telemetry events); other engine telemetry (title.set) stays telemetry only.
+  @stream_events %{
+    [:bezgelor, :achievement, :completed] => :achievement_completed,
+    [:bezgelor, :title, :granted] => :title_granted,
+    [:bezgelor, :title, :revoked] => :title_revoked,
+    [:bezgelor, :reputation, :changed] => :reputation_changed
+  }
+
+  defp effect({:telemetry, name, measurements, metadata}, _ctx) do
+    case Map.fetch(@stream_events, name) do
+      {:ok, event} ->
+        attrs = measurements |> Map.delete(:count) |> Map.merge(metadata)
+        attrs = if event == :reputation_changed, do: Map.put(attrs, :amount, Map.get(attrs, :delta)), else: attrs
+        Bezgelor.Events.emit(event, attrs)
+
+      :error ->
+        :telemetry.execute(name, measurements, metadata)
+    end
+  end
 
   defp send_packet(pid, %module{} = packet) do
     Logger.debug("[Progress] #{inspect(module)} #{inspect(packet, limit: 8)}")

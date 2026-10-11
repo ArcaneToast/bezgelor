@@ -87,7 +87,14 @@ defmodule BezgelorProtocol.Handler.CastSpellHandler do
     with base when is_integer(base) <- ability_at(session, cast.bag_index),
          world_id when not is_nil(world_id) <- session[:world_id],
          guid when not is_nil(guid) <- session[:entity_guid] do
-      :telemetry.execute([:bezgelor, :spell, :cast_request], %{count: 1}, %{zone_id: world_id})
+      # combat.cast: a per-minute rollup per character (a debug row while toggled on).
+      Bezgelor.Events.emit(:combat_cast, %{
+        character_id: session[:character_id],
+        world_id: world_id,
+        instance_id: session[:instance_id] || 1,
+        spell4_base_id: base,
+        target: cast.target_id
+      })
 
       ZoneInstance.cast_spell({world_id, session[:instance_id] || 1}, guid, %{
         spell4_base_id: base,

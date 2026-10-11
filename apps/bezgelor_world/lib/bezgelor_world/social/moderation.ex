@@ -230,7 +230,12 @@ defmodule BezgelorWorld.Social.Moderation do
           "[Moderation] Muted character #{mute.character_id} until #{inspect(mute.expires_at)}: #{mute.reason}"
         )
 
-        Social.telemetry(:mute, %{count: 1}, %{character_id: mute.character_id})
+        Bezgelor.Events.emit(:social_mute, %{
+          character_id: mute.character_id,
+          account_id: Map.get(mute, :account_id),
+          by_account_id: Map.get(mute, :muted_by_account_id),
+          expires_at: mute.expires_at
+        })
         {:reply, {:ok, mute}, state}
 
       error ->
@@ -244,7 +249,7 @@ defmodule BezgelorWorld.Social.Moderation do
         delete_mute(mute)
         notify(mute, "You are no longer silenced.")
         Logger.info("[Moderation] Lifted mute #{id} on character #{mute.character_id}")
-        Social.telemetry(:unmute, %{count: 1}, %{character_id: mute.character_id})
+        Bezgelor.Events.emit(:social_unmute, %{character_id: mute.character_id, account_id: Map.get(mute, :account_id)})
         {:reply, {:ok, mute}, state}
 
       error ->

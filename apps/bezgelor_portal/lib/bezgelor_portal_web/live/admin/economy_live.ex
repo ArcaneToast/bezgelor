@@ -355,11 +355,15 @@ defmodule BezgelorPortalWeb.Admin.EconomyLive do
          {amount, ""} <- Integer.parse(params["amount"] || ""),
          currency_type when not is_nil(currency_type) <- currency_id_to_atom(currency_id) do
       case Inventory.modify_currency(character.id, currency_type, amount) do
-        {:ok, _} ->
+        {:ok, currency} ->
           Authorization.log_action(admin, "character.grant_currency", "character", character.id, %{
             currency_type: currency_type,
             amount: amount,
             reason: reason
+          })
+
+          BezgelorWorld.EconomyEvents.currency(character.id, currency_type, amount, Map.get(currency, currency_type), :admin, %{
+            by_account_id: admin.id
           })
 
           currency_name = currency_type |> Atom.to_string() |> String.replace("_", " ") |> String.capitalize()

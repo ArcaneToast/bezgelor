@@ -48,6 +48,11 @@ defmodule BezgelorRealm.Application do
       end
 
     opts = [strategy: :one_for_one, name: BezgelorRealm.Supervisor]
-    Supervisor.start_link(children, opts)
+    result = Supervisor.start_link(children, opts)
+
+    if match?({:ok, _}, result) and children != [],
+      do: Bezgelor.Events.emit(:server_started, %{server: :realm, port: Application.get_env(:bezgelor_realm, :port, 23115)})
+
+    result
   end
 end
