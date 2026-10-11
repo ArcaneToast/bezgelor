@@ -230,7 +230,7 @@ defmodule BezgelorWorld.Portal do
 
   # ============================================================================
   # Duels (BezgelorWorld.Zone.Duels; history in BezgelorDb.Duels)
-  # =====================================================================
+  # ============================================================================
 
   @doc """
   Duels in progress in every zone instance: id, zone_id, instance_id, phase
@@ -311,7 +311,7 @@ defmodule BezgelorWorld.Portal do
     end
   end
 
-=======
+  # ============================================================================
   # Progression: achievements, titles, reputation (BezgelorWorld.Progress)
   # ============================================================================
 

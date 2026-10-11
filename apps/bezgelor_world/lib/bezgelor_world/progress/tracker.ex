@@ -120,6 +120,14 @@ defmodule BezgelorWorld.Progress.Tracker do
 
   def handle_info(_message, state), do: {:noreply, state}
 
+  # Leave the Registry before the process ends, so a new tracker for the same
+  # character (a relog) never finds this one.
+  @impl true
+  def terminate(_reason, state) do
+    Registry.unregister(BezgelorWorld.Progress.Registry, state.engine.character_id)
+    :ok
+  end
+
   @impl true
   def handle_cast({:attach_zone, zone, guid}, state), do: {:noreply, %{state | zone: zone, guid: guid}}
   def handle_cast(:detach_zone, state), do: {:noreply, %{state | zone: nil, guid: nil}}

@@ -166,11 +166,12 @@ defmodule BezgelorWorld.E2E.ProgressionSessionTest do
     {client, login} = TestClient.collect(client, 1_500)
     ops = Enum.map(login, &elem(&1, 0))
 
-    # Login: the title list and the achievement list (both empty here).
+    # Login: the title list and the achievement list.
     assert :server_titles in ops
     assert :server_achievement_init in ops
     {_, init} = Enum.find(login, &(elem(&1, 0) == :server_achievement_init))
-    assert achievements(init, :init) == []
+    # (Level achievements show the level reached so far, none complete.)
+    assert Enum.all?(achievements(init, :init), &(not &1.completed))
     client = TestClient.clear(client)
 
     # Level 3 -> 10: "Level Up" (4238, Exile, 10 points) completes, with its title (165).
