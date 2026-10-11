@@ -424,6 +424,14 @@ TABLE_CONFIG = {
         'transform': lambda records: transform_mount_creatures(records),
         'compact': True
     },
+    # The creatures vanity pet spells summon (SummonVanityPet effects) and their display info.
+    'VanityPetCreatures': {
+        'source': 'Spell4Effects.tbl',
+        'output': 'vanity_pet_creatures.json',
+        'key': 'vanity_pet_creatures',
+        'transform': lambda records: transform_vanity_pet_creatures(records),
+        'compact': True
+    },
     'Class.tbl': {
         'output': 'Class.json',
         'key': 'class',
@@ -652,6 +660,32 @@ def transform_mount_creatures(effects: list) -> list:
             'displayInfo': infos[0] if len(infos) == 1 else 0,
             'unitVehicleId': creature['unitVehicleId'],
         })
+    return out
+
+
+SPELL_EFFECT_SUMMON_VANITY_PET = 0x89
+
+
+def transform_vanity_pet_creatures(effects: list) -> list:
+    """
+    One row per creature a SummonVanityPet effect (dataBits00) summons: its
+    display info (NexusForever PetEntity.Initialise: the
+    Creature2DisplayGroupEntry of the creature's display group; 0 when the
+    group has no single entry).
+    """
+    wanted = {e['dataBits00'] for e in effects if e['effectType'] == SPELL_EFFECT_SUMMON_VANITY_PET}
+    creatures = {c['ID']: c for c in TblExtractor(str(TBL_DIR / 'Creature2.tbl')).extract()
+                 if c['ID'] in wanted}
+    groups = {}
+    for entry in TblExtractor(str(TBL_DIR / 'Creature2DisplayGroupEntry.tbl')).extract():
+        groups.setdefault(entry['creature2DisplayGroupId'], []).append(entry['creature2DisplayInfoId'])
+    out = []
+    for creature_id in sorted(wanted):
+        creature = creatures.get(creature_id)
+        if creature is None:
+            continue
+        infos = groups.get(creature['creature2DisplayGroupId'], [])
+        out.append({'ID': creature_id, 'displayInfo': infos[0] if len(infos) == 1 else 0})
     return out
 
 

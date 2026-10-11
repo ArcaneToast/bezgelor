@@ -33,7 +33,7 @@ defmodule BezgelorProtocol.Handler.CharacterListHandler do
     ServerCharacterList
   }
 
-  alias BezgelorProtocol.{PacketReader, PacketWriter}
+  alias BezgelorProtocol.{Appearance, PacketReader, PacketWriter}
   alias BezgelorProtocol.Packets.World.ServerCharacterList.ItemVisual
   alias BezgelorDb.{Authorization, Characters, Inventory}
 
@@ -78,27 +78,38 @@ defmodule BezgelorProtocol.Handler.CharacterListHandler do
       remaining_slots = max(0, total_slots - length(characters))
 
       # Build all the pre-character-list packets
-      currency_set = %ServerAccountCurrencySet{currencies: []}
-      unlock_list = %ServerGenericUnlockAccountList{unlock_ids: []}
+      # The account layer (BezgelorWorld.Account): currency balances and the
+      # unlocked dyes. NexusForever CharacterListManager sends them here.
+      currency_set = BezgelorWorld.Account.Currencies.list_packet(account_id)
+      unlock_list = BezgelorWorld.Account.Unlocks.list_packet(account_id)
 
       # EntitlementType.BaseCharacterSlots = 12
       # Client adds entitlement value to base 2 slots, so send (total - 2)
       entitlement_slots = max(0, total_slots - 2)
 
+      # The account's stored entitlements (BezgelorDb.Entitlements) with the
+      # character slots the tier gives (a stored count of its own wins).
+      stored = BezgelorDb.Entitlements.list_account(account_id)
+
       entitlements = %ServerAccountEntitlements{
-        entitlements: [
-          %ServerAccountEntitlements.Entitlement{type: 12, count: entitlement_slots}
-        ]
+        entitlements:
+          stored
+          |> Map.put_new(12, entitlement_slots)
+          |> Enum.sort()
+          |> Enum.map(fn {id, count} -> %ServerAccountEntitlements.Entitlement{type: id, count: count} end)
       }
 
       tier = %ServerAccountTier{tier: account_tier}
       max_level_packet = %ServerMaxCharacterLevelAchieved{level: max_level}
 
-      # Build gear visuals for each character
+      # Build gear visuals for each character, with its worn costume over them
+      # (NexusForever CharacterListManager), and the costume's visibility mask.
       gear_by_character =
         characters
         |> Enum.map(fn char -> {char.id, get_gear_visuals(char.id, char.class)} end)
         |> Map.new()
+
+      characters = Enum.map(characters, &with_costume_gear_mask/1)
 
       character_list = ServerCharacterList.from_characters(characters, remaining_slots, %{gear: gear_by_character})
 
@@ -155,6 +166,30 @@ defmodule BezgelorProtocol.Handler.CharacterListHandler do
   # Get gear visuals for a character from their equipped inventory items
   # Falls back to class default visuals if inventory items have no display_id
   defp get_gear_visuals(character_id, class_id) do
+    character_id
+    |> plain_gear_visuals(class_id)
+    |> apply_worn_costume(character_id)
+  end
+
+  # The worn costume lies over the gear (BezgelorProtocol.Appearance).
+  defp apply_worn_costume(visuals, character_id) do
+    visuals
+    |> Enum.map(&{&1.slot, &1.display_id, &1.colour_set_id, &1.dye_data})
+    |> Appearance.apply_costume(Appearance.worn_costume(character_id))
+    |> Enum.map(fn {slot, display_id, colour_set_id, dye_data} ->
+      %ItemVisual{slot: slot, display_id: display_id, colour_set_id: colour_set_id, dye_data: dye_data}
+    end)
+  end
+
+  # NexusForever lists the costume's visibility mask as the gear mask.
+  defp with_costume_gear_mask(character) do
+    case Appearance.worn_costume(character.id) do
+      %{visibility_mask: mask} -> %{character | gear_mask: mask}
+      nil -> character
+    end
+  end
+
+  defp plain_gear_visuals(character_id, class_id) do
     # Get all equipped items for this character
     equipped_items = Inventory.get_items(character_id, :equipped)
 

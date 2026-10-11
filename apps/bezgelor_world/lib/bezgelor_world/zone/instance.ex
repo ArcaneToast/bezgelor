@@ -63,6 +63,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.Zone.DuelHooks
   alias BezgelorWorld.Zone.ScriptHooks
   alias BezgelorWorld.Zone.ServiceHooks
+  alias BezgelorWorld.Zone.AppearanceHooks
   alias BezgelorWorld.Spell.{Caster, DefaultAttack, PlayerProperties, Unit}
   alias BezgelorWorld.Zone.Creatures
 
@@ -221,6 +222,41 @@ defmodule BezgelorWorld.Zone.Instance do
   @spec refresh_equipment({non_neg_integer(), instance_id()}, non_neg_integer()) :: :ok
   def refresh_equipment({zone_id, instance_id}, guid) do
     GenServer.cast(via_tuple(zone_id, instance_id), {:refresh_equipment, guid})
+  end
+
+  @doc """
+  An appearance effect on a player outside a spell (the GM commands, a teleport
+  summoning the pet again): `:learn_dye`, `:unlock_pet_flair`, `:unlock_vanity_pet`
+  (a Spell4 id) or `:summon_vanity_pet` (a Creature2 id); see `BezgelorWorld.Zone.AppearanceHooks`.
+  """
+  @spec appearance_effect({non_neg_integer(), instance_id()}, non_neg_integer(), atom(), non_neg_integer()) :: :ok
+  def appearance_effect({zone_id, instance_id}, guid, kind, id) do
+    GenServer.cast(via_tuple(zone_id, instance_id), {:appearance_effect, guid, kind, id})
+  end
+
+  @doc "Summon the player's vanity pet of this creature again (after a teleport)."
+  @spec summon_vanity_pet({non_neg_integer(), instance_id()}, non_neg_integer(), non_neg_integer()) :: :ok
+  def summon_vanity_pet(zone, guid, creature_id), do: appearance_effect(zone, guid, :summon_vanity_pet, creature_id)
+
+  @doc "ClientSummonVanityPet: summon the pet of this Spell4Base, or dismiss it if it is already out."
+  @spec vanity_pet_request({non_neg_integer(), instance_id()}, non_neg_integer(), non_neg_integer()) :: :ok
+  def vanity_pet_request({zone_id, instance_id}, guid, spell4_base_id) do
+    GenServer.cast(via_tuple(zone_id, instance_id), {:vanity_pet_request, guid, spell4_base_id})
+  end
+
+  @doc "Dismiss the player's vanity pet."
+  @spec dismiss_vanity_pet({non_neg_integer(), instance_id()}, non_neg_integer()) :: :ok
+  def dismiss_vanity_pet({zone_id, instance_id}, guid) do
+    GenServer.cast(via_tuple(zone_id, instance_id), {:dismiss_vanity_pet, guid})
+  end
+
+  @doc """
+  A player's look changed without its equipment changing (a costume was saved,
+  worn or taken off): show its visuals to everyone (`BezgelorWorld.EquipmentRefresh`).
+  """
+  @spec refresh_visuals({non_neg_integer(), instance_id()}, non_neg_integer()) :: :ok
+  def refresh_visuals({zone_id, instance_id}, guid) do
+    GenServer.cast(via_tuple(zone_id, instance_id), {:refresh_visuals, guid})
   end
 
   @doc "A player selected a target (ClientEntitySelect); 0 clears it."
@@ -886,6 +922,26 @@ defmodule BezgelorWorld.Zone.Instance do
     do: {:noreply, BezgelorWorld.EquipmentRefresh.refresh(state, guid)}
 
   @impl true
+  def handle_cast({:appearance_effect, guid, kind, id}, state),
+    do: {:noreply, AppearanceHooks.effect(state, guid, kind, id)}
+
+  @impl true
+  def handle_cast({:vanity_pet_request, guid, spell4_base_id}, state) do
+    case AppearanceHooks.request(state, guid, spell4_base_id) do
+      {{:cast, spell4_id}, state} -> handle_cast({:cast_spell, guid, %{spell4_id: spell4_id}}, state)
+      {_dismissed_or_refused, state} -> {:noreply, state}
+    end
+  end
+
+  @impl true
+  def handle_cast({:dismiss_vanity_pet, guid}, state),
+    do: {:noreply, AppearanceHooks.dismiss(state, guid)}
+
+  @impl true
+  def handle_cast({:refresh_visuals, guid}, state),
+    do: {:noreply, BezgelorWorld.EquipmentRefresh.refresh_visuals(state, guid)}
+
+  @impl true
   def handle_cast({:change_vital, guid, vital, delta}, state),
     do: {:noreply, modify_vital(state, guid, vital, delta)}
 
@@ -932,6 +988,9 @@ defmodule BezgelorWorld.Zone.Instance do
 
         # A pilot's movement is its mount's (the client moves the mount).
         state = move_mount(state, guid, position, rotation)
+
+        # Its vanity pet follows.
+        state = AppearanceHooks.moved(state, guid, position)
 
         # Only an actual change of position interrupts casts (rotation alone doesn't).
         state =
@@ -1164,6 +1223,8 @@ defmodule BezgelorWorld.Zone.Instance do
       ghost: nil,
       # While riding: its mount (BezgelorWorld.Zone.Mounts).
       mount: nil,
+      # Its vanity pet (BezgelorWorld.Zone.VanityPets), if one is out.
+      vanity_pet: nil,
       guid: entity.guid,
       # When it entered (the resource decay clock's start, Vital.decay/5).
       entered_at: System.monotonic_time(:millisecond),
@@ -1216,6 +1277,7 @@ defmodule BezgelorWorld.Zone.Instance do
     send_player_stats(entity, character, properties, connection, true)
     DuelHooks.introduce(state, connection)
     Loot.introduce(state, entity.guid, connection)
+    AppearanceHooks.introduce(state, connection)
     GroupHooks.entered({state.zone_id, state.instance_id}, entity, character, connection)
     SocialHooks.entered({state.zone_id, state.instance_id}, entity, character, connection)
 
@@ -1619,6 +1681,9 @@ defmodule BezgelorWorld.Zone.Instance do
         # NexusForever Player.OnRemoveFromMap -> Dismount: its mount goes too.
         if info[:mount], do: send_mount_outbound(state, guid, Mounts.dismount(info.mount))
 
+        # ... and its vanity pet (DestroyDependents).
+        AppearanceHooks.left(state, guid, info)
+
         if reason != :reenter do
           {:ok, writer} =
             ServerEntityDestroy.write(
@@ -1718,6 +1783,7 @@ defmodule BezgelorWorld.Zone.Instance do
   defp state_action?({:summon_mount, _, _}), do: true
   defp state_action?({:unlock_mount, _, _}), do: true
   defp state_action?({:title_grant, _, _}), do: true
+  defp state_action?({:appearance_effect, _, _, _}), do: true
   defp state_action?({:heal, _, _}), do: true
   defp state_action?({:absorb, _, _, _}), do: true
   defp state_action?({:consume_absorb, _, _}), do: true
@@ -1748,6 +1814,10 @@ defmodule BezgelorWorld.Zone.Instance do
 
   defp apply_state_action(state, _guid, {:unlock_mount, target, spell4_id}),
     do: unlock_player_mount(state, target, spell4_id)
+
+  # LearnDyeColor, UnlockPetFlair, UnlockVanityPet, SummonVanityPet.
+  defp apply_state_action(state, _guid, {:appearance_effect, target, kind, id}),
+    do: AppearanceHooks.effect(state, target, kind, id)
 
   # TitleGrant: the player's tracker adds the title (and tells the client).
   defp apply_state_action(state, _guid, {:title_grant, target, title_id}) do

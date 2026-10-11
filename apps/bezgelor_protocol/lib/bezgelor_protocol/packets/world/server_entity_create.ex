@@ -88,6 +88,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   @entity_type_player 20
   @entity_type_pet 24
   @entity_type_ghost 23
+  @entity_type_pet 24
   @entity_type_simple_collidable 32
 
   # Entity types whose model is {CreatureId(18), QuestChecklistIdx(8)}
@@ -396,6 +397,16 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       |> PacketWriter.write_bits(p.seat_position, 3)
       |> PacketWriter.write_bits(p.unit_id, 32)
     end)
+  end
+
+  # NexusForever PetEntityModel: CreatureId 18 bits, OwnerId uint32, an unknown
+  # 15-bit field, then the pet's name (wide string; empty for a vanity pet).
+  defp write_entity_model(writer, %{entity_type: @entity_type_pet} = packet) do
+    writer
+    |> PacketWriter.write_bits(packet.creature_id, 18)
+    |> PacketWriter.write_bits(packet.owner_id, 32)
+    |> PacketWriter.write_bits(0, 15)
+    |> PacketWriter.write_wide_string(packet.name || "")
   end
 
   # Default to player model for unknown types (shouldn't happen)
@@ -790,6 +801,41 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   end
 
   @doc """
+  A player's vanity pet (NexusForever `PetEntity.Initialise`): entity type 24
+  with its creature, owner and name; Health 800, Level 3, Sheathed 0 and
+  BaseHealth 800 (NexusForever's placeholders), the creature's display info, at
+  `position` facing `rotation`, with the default commands of a new entity.
+
+  `pet` has `:guid, :creature_id, :owner_id, :display_info, :position, :rotation`
+  and optionally `:name`, `:faction` (the owner's) and `:create_flags`
+  (UseDefaultBirthSequence 0x01 when it appears, Immediate 0x02 for later viewers).
+  """
+  @spec vanity_pet(map()) :: t()
+  def vanity_pet(pet) do
+    %__MODULE__{
+      guid: pet.guid,
+      entity_type: @entity_type_pet,
+      creature_id: pet.creature_id,
+      owner_id: pet.owner_id,
+      name: Map.get(pet, :name, ""),
+      create_flags: Map.get(pet, :create_flags, 0x01),
+      stats: [
+        {@stat_health, @stat_type_integer, 800},
+        {@stat_level, @stat_type_integer, 3},
+        {@stat_sheathed, @stat_type_integer, 0}
+      ],
+      properties: [{@property_base_health, 800.0, 800.0}],
+      time: BezgelorCore.EntityClock.now(),
+      faction1: Map.get(pet, :faction, 0),
+      faction2: Map.get(pet, :faction, 0),
+      display_info: Map.get(pet, :display_info, 0),
+      position: pet.position,
+      rotation: pet.rotation,
+      initial_commands: :client_defaults
+    }
+  end
+
+  @doc """
   A player's visible items as `{slot, display_id, colour_set_id, dye_data}`:
   its appearance (body) visuals followed by its equipped gear visuals. With
   `default_gear: true` (entity creation), class default gear stands in when
@@ -822,6 +868,9 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
         |> BezgelorProtocol.EquippedSlot.visuals()
         |> Enum.map(fn {slot, display_id} -> {slot, display_id, 0, 0} end)
       end
+
+    # The worn costume (BezgelorProtocol.Appearance) lies over the gear.
+    gear = BezgelorProtocol.Appearance.apply_costume(gear, BezgelorProtocol.Appearance.worn_costume(character.id))
 
     appearance_items ++ gear
   end

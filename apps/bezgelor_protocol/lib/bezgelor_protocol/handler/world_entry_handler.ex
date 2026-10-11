@@ -178,6 +178,13 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
 
     enter_zone(world_id, instance_id, entity, character, carried_cooldowns(state))
 
+    # A vanity pet summoned before a teleport is summoned again here (NexusForever
+    # Player.OnAddToMap with PendingTeleport.VanityPetId).
+    with creature_id when is_integer(creature_id) <- state.session_data[:vanity_pet],
+         true <- state.session_data[:pending_teleport] != nil do
+      ZoneInstance.summon_vanity_pet({world_id, instance_id}, guid, creature_id)
+    end
+
     # NexusForever Player.OnEnteredWorld: the teleport (if any) is complete.
     state =
       update_in(state.session_data, &Map.drop(&1, [:pending_teleport, :carried_cooldowns]))

@@ -203,7 +203,8 @@ defmodule BezgelorData.Store do
     # Costumes, dyes and vanity pets (DyeColorRamp, ItemDisplay dye channels, PetFlair)
     :dye_color_ramps,
     :item_display_dyes,
-    :pet_flairs
+    :pet_flairs,
+    :vanity_pet_creatures
   ]
 
   # Secondary index tables for efficient lookups by foreign key
@@ -1774,6 +1775,10 @@ defmodule BezgelorData.Store do
     end
   end
 
+  @doc "A vanity pet creature's `displayInfo` (Creature2DisplayInfo id; 0 when its group has no single entry)."
+  @spec get_vanity_pet_creature(non_neg_integer()) :: {:ok, map()} | :error
+  def get_vanity_pet_creature(creature_id), do: get(:vanity_pet_creatures, creature_id)
+
   @doc "PetFlair row (`unlockBitIndex00/01`, `type`, `spell4Id`, `prerequisiteId`) by id."
   @spec get_pet_flair(non_neg_integer()) :: {:ok, map()} | :error
   def get_pet_flair(id), do: get(:pet_flairs, id)
@@ -2393,6 +2398,7 @@ defmodule BezgelorData.Store do
       fn -> load_client_table(:dye_color_ramps, "DyeColorRamp.json", "dyecolorramp") end,
       fn -> load_client_table(:item_display_dyes, "ItemDisplayDye.json", "itemdisplaydye") end,
       fn -> load_client_table(:pet_flairs, "PetFlair.json", "petflair") end,
+      fn -> load_client_table(:vanity_pet_creatures, "vanity_pet_creatures.json", "vanity_pet_creatures") end,
       fn -> load_client_table(:xp_per_level, "XpPerLevel.json", "xpperlevel") end,
       fn -> load_client_table(:quest2_difficulties, "Quest2Difficulty.json", "quest2difficulty") end,
       fn -> load_client_table(:target_groups, "TargetGroup.json", "targetgroup") end,
