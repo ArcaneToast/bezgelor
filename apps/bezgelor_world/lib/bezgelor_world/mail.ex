@@ -1,0 +1,835 @@
+defmodule BezgelorWorld.Mail do
+  @moduledoc """
+  In-game mail, ported from NexusForever `MailManager` (docs/research/2026-10-11-mail.md).
+
+  The operations a player's connection runs (`send_mail/2`, `take_attachment/2`,
+  `take_cash/2`, `pay_cod/2`, `return_mail/2`, `delete_mail/2`, `mark_read/2`,
+  `take_all/2`) and the ones the server runs (`send_system/2`, `send_system_many/3`).
+
+  NexusForever keeps mail in memory and writes it when the character saves, so
+  an item can sit in two places for up to a minute. Here every operation is one
+  database transaction that moves the item or credits and changes the mail
+  together, with each mail state change a compare-and-set
+  (`BezgelorDb.Mail`): a duplicated request, a crash or a disconnect midway
+  can't duplicate or lose either. The audit log (`mail_log`) is written in the
+  same transaction.
+
+  Each player operation returns the packet structs to reply with, in order;
+  recipients who are online are told through `BezgelorWorld.Mail.Service`
+  after the commit. The pure rules are `BezgelorWorld.Mail.Rules`.
+
+  `ctx` is `%{character_id, character_name, at_mailbox?}` where `at_mailbox?`
+  is a function from a mailbox unit id to "that unit is a mailbox in range"
+  (the handler knows the zone and the player's position).
+  """
+
+  import Bitwise, only: [|||: 2]
+
+  alias BezgelorData.Store
+  alias BezgelorDb.{Characters, Repo}
+  alias BezgelorDb.Inventory, as: DbInventory
+  alias BezgelorDb.Mail, as: Db
+  alias BezgelorDb.Schema.Mail, as: MailRow
+  alias BezgelorWorld.{Inventory, Vendor}
+  alias BezgelorWorld.Mail.{Rules, Service}
+
+  alias BezgelorProtocol.Packets.World.{
+    ServerCombatReward,
+    ServerMailResult,
+    ServerMailTakeAttachment,
+    ServerMailUnavailable
+  }
+
+  require Logger
+
+  @type ctx :: %{
+          character_id: integer(),
+          character_name: String.t(),
+          at_mailbox?: (non_neg_integer() -> boolean())
+        }
+
+  # CurrencyType.Credits
+  @credits 1
+
+  # -- sending ---------------------------------------------------------------------------
+
+  @doc """
+  ClientMailSend: validate (`Rules.check_send/2`), then in one transaction take
+  the postage and credits, remove the attached items from the bags and store
+  the mail. Replies with the credits update, the item deletions and
+  `ServerMailResult` (action 1, mail id 0 as NexusForever sends it).
+  """
+  @spec send_mail(ctx(), map()) :: [struct()]
+  def send_mail(ctx, req) do
+    cid = ctx.character_id
+
+    if Service.allow_send?(cid) do
+      do_send(ctx, req)
+    else
+      refuse(ctx, :send, :mail_busy, "rate limited")
+      [send_result(0, :mail_busy)]
+    end
+  end
+
+  defp do_send(ctx, req) do
+    cid = ctx.character_id
+    recipient = Characters.get_character_by_name(String.trim(req.name))
+    model = Inventory.load(cid)
+
+    items =
+      Enum.map(req.item_guids, fn guid ->
+        %{guid: guid, item: Inventory.get_item_by_guid(model, guid)}
+      end)
+
+    facts = %{
+      recipient: recipient && %{id: recipient.id},
+      sender_id: cid,
+      at_mailbox?: ctx.at_mailbox?.(req.mailbox_unit_id),
+      items: items,
+      sell_credits: Enum.map(items, &sell_credits/1),
+      credits: Map.get(DbInventory.money(cid), @credits, 0),
+      recipient_mail_count: if(recipient, do: Db.count(recipient.id), else: 0),
+      blocked?: blocked?(recipient, cid)
+    }
+
+    case Rules.check_send(req, facts) do
+      {:error, reason} ->
+        refuse(ctx, :send, reason, "to #{inspect(req.name)}")
+        [send_result(0, reason)]
+
+      {:ok, plan} ->
+        case store_player_mail(ctx, req, plan, model, recipient) do
+          {:ok, mail, balance, inventory_packets} ->
+            telemetry(:sent, %{credits: req.credits, items: length(req.item_guids)}, %{
+              kind: :player
+            })
+
+            Logger.info(
+              "[Mail] #{ctx.character_name} (#{cid}) sent mail #{mail.id} to #{recipient.name} " <>
+                "(#{recipient.id}): #{length(req.item_guids)} item(s), #{req.credits} credits, " <>
+                "COD #{req.cash_on_delivery}, #{plan.speed}"
+            )
+
+            Service.push(recipient.id, [mail.id])
+
+            currency =
+              if plan.postage + req.credits > 0,
+                do: [ServerCombatReward.currency(@credits, balance)],
+                else: []
+
+            currency ++ inventory_packets ++ [send_result(0, :ok)]
+
+          {:error, reason} ->
+            refuse(ctx, :send, reason, "transaction failed")
+            [send_result(0, error_atom(reason))]
+        end
+    end
+  end
+
+  # One transaction: credits, items, mail, log.
+  defp store_player_mail(ctx, req, plan, model, recipient) do
+    now = DateTime.utc_now()
+
+    tx(fn ->
+      balance =
+        case Db.adjust_credits(ctx.character_id, -(plan.postage + req.credits)) do
+          {:ok, balance} -> balance
+          {:error, :insufficient_funds} -> Repo.rollback(:mail_insufficient_funds)
+        end
+
+      {model, taken} =
+        Enum.reduce(req.item_guids, {model, []}, fn guid, {model, taken} ->
+          case Inventory.take_whole(model, guid, :mail) do
+            {:ok, model, item} -> {model, [item | taken]}
+            {:error, _} -> Repo.rollback(:mail_invalid_inventory_slot)
+          end
+        end)
+
+      inventory_packets =
+        case Inventory.commit(model) do
+          {:ok, packets} -> packets
+          {:error, reason} -> Repo.rollback(reason)
+        end
+
+      attrs = %{
+        recipient_id: recipient.id,
+        sender_type: Rules.sender_player(),
+        sender_id: ctx.character_id,
+        sender_name: ctx.character_name,
+        subject: req.subject,
+        message: req.message,
+        currency_type: Rules.credits(),
+        currency_amount:
+          if(req.cash_on_delivery > 0, do: req.cash_on_delivery, else: req.credits),
+        is_cash_on_delivery: req.cash_on_delivery > 0,
+        flags: 0,
+        delivery_time: Rules.speed_value(plan.speed),
+        create_time: now,
+        deliver_at: Rules.deliver_at(now, plan.speed),
+        expires_at: Rules.expires_at(now, :default)
+      }
+
+      attachments = taken |> Enum.reverse() |> Enum.map(&attachment_attrs/1)
+      mail = insert!(attrs, attachments)
+      log!("sent", mail, recipient.name, %{}, now)
+      {mail, balance, inventory_packets}
+    end)
+    |> case do
+      {:ok, {mail, balance, packets}} -> {:ok, mail, balance, packets}
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  defp attachment_attrs(item) do
+    stored = item.stored
+
+    %{
+      item_id: item.item_id,
+      quantity: item.quantity,
+      max_stack: item.info.max_stack,
+      durability: Map.get(stored, :durability) || 100,
+      max_durability: Map.get(stored, :max_durability) || 100,
+      bound: Map.get(stored, :bound) || false,
+      charges: Map.get(stored, :charges),
+      random_seed: Map.get(stored, :random_seed),
+      enchant_id: Map.get(stored, :enchant_id),
+      gem_ids: Map.get(stored, :gem_ids) || []
+    }
+  end
+
+  # The item's stack at its vendor sell price, in credits (for instant postage).
+  defp sell_credits(%{item: nil}), do: 0
+
+  defp sell_credits(%{item: item}) do
+    # An item the client tables don't know has no price.
+    case Store.get(:items, item.item_id) do
+      {:ok, _} ->
+        item.item_id
+        |> Vendor.sell_price()
+        |> Enum.filter(fn {type, _} -> type == @credits end)
+        |> Enum.map(fn {_, amount} -> amount * item.quantity end)
+        |> Enum.sum()
+
+      :error ->
+        0
+    end
+  end
+
+  # Extension point for the ignore list (friends port): "recipient ignores sender".
+  defp blocked?(_recipient, _sender_id), do: false
+
+  # -- reading ---------------------------------------------------------------------------
+
+  @doc "ClientMailOpen: mark mails read. No reply."
+  @spec mark_read(ctx(), [integer()]) :: [struct()]
+  def mark_read(ctx, ids) do
+    Db.mark_read(ctx.character_id, ids)
+    []
+  end
+
+  # -- taking ----------------------------------------------------------------------------
+
+  @doc """
+  ClientMailTakeAttachment: the attachment at `index` goes into the first free
+  bag slot (never merged, as NexusForever's `AddItem`). Refused while the mail
+  is an unpaid COD. Reply: the item packets and `ServerMailTakeAttachment`.
+  """
+  @spec take_attachment(ctx(), map()) :: [struct()]
+  def take_attachment(ctx, %{mail_id: mail_id, index: index} = req) do
+    result =
+      tx(fn ->
+        mail = lock_deliverable!(ctx, mail_id)
+        require_mailbox!(ctx, req.mailbox_unit_id)
+        if Rules.unpaid_cod?(mail), do: Repo.rollback(:mail_insufficient_funds)
+
+        attachment =
+          Enum.find(mail.attachments, &(&1.index == index)) || Repo.rollback(:mail_no_attachment)
+
+        model = Inventory.load(ctx.character_id)
+
+        model =
+          case Inventory.add(
+                 model,
+                 attachment.item_id,
+                 attachment.quantity,
+                 :mail,
+                 item_attrs(attachment)
+               ) do
+            {:ok, model} -> model
+            {:error, :item_inventory_full} -> Repo.rollback(:item_inventory_full)
+          end
+
+        case Db.claim_attachment(mail.id, index) do
+          {:ok, _} -> :ok
+          :none -> Repo.rollback(:mail_no_attachment)
+        end
+
+        packets =
+          case Inventory.commit(model) do
+            {:ok, packets} -> packets
+            {:error, reason} -> Repo.rollback(reason)
+          end
+
+        log!("attachment_taken", mail, nil, %{index: index}, DateTime.utc_now(),
+          attachments: [attachment],
+          credits: 0
+        )
+
+        packets
+      end)
+
+    case result do
+      {:ok, packets} ->
+        telemetry(:taken, %{items: 1}, %{what: :attachment})
+
+        Logger.info(
+          "[Mail] #{ctx.character_name} (#{ctx.character_id}) took attachment #{index} of mail #{mail_id}"
+        )
+
+        packets ++ [%ServerMailTakeAttachment{mail_id: mail_id, result: :ok, index: index}]
+
+      {:error, reason} ->
+        refuse(ctx, :take_attachment, reason, "mail #{mail_id} index #{index}")
+        [%ServerMailTakeAttachment{mail_id: mail_id, result: error_atom(reason), index: index}]
+    end
+  end
+
+  defp item_attrs(a) do
+    %{
+      durability: a.durability,
+      max_durability: a.max_durability,
+      bound: a.bound,
+      charges: a.charges,
+      random_seed: a.random_seed,
+      enchant_id: a.enchant_id,
+      gem_ids: a.gem_ids
+    }
+  end
+
+  @doc """
+  ClientMailTakeCash: collect the credits sent with a (non-COD) mail. Reply:
+  the credits update and `ServerMailResult` (action 2).
+  """
+  @spec take_cash(ctx(), map()) :: [struct()]
+  def take_cash(ctx, %{mail_id: mail_id} = req) do
+    result =
+      tx(fn ->
+        mail = lock_deliverable!(ctx, mail_id)
+        require_mailbox!(ctx, req.mailbox_unit_id)
+
+        amount =
+          case Db.claim_credits(mail) do
+            {:ok, amount} -> amount
+            :already -> Repo.rollback(:mail_no_attachment)
+          end
+
+        {:ok, balance} = Db.adjust_credits(ctx.character_id, amount)
+        log!("credits_taken", mail, nil, %{}, DateTime.utc_now(), credits: amount)
+        {amount, balance}
+      end)
+
+    case result do
+      {:ok, {amount, balance}} ->
+        telemetry(:taken, %{credits: amount}, %{what: :credits})
+
+        Logger.info(
+          "[Mail] #{ctx.character_name} (#{ctx.character_id}) took #{amount} credits from mail #{mail_id}"
+        )
+
+        [ServerCombatReward.currency(@credits, balance), cash_result(2, mail_id, :ok)]
+
+      {:error, reason} ->
+        refuse(ctx, :take_cash, reason, "mail #{mail_id}")
+        [cash_result(2, mail_id, error_atom(reason))]
+    end
+  end
+
+  @doc """
+  ClientMailTakeAllFromSelection (not in NexusForever): per mail, the credits
+  then every attachment in order, each its own transaction; stops at the first
+  full bag. A COD that isn't paid is skipped.
+  """
+  @spec take_all(ctx(), map()) :: [struct()]
+  def take_all(ctx, %{mail_ids: ids, mailbox_unit_id: unit}) do
+    {packets, _full?} =
+      Enum.reduce(ids, {[], false}, fn
+        _id, {acc, true} ->
+          {acc, true}
+
+        id, {acc, false} ->
+          case Db.get_mail(id) do
+            %MailRow{recipient_id: cid} = mail when cid == ctx.character_id ->
+              {more, full?} = take_all_one(ctx, mail, unit)
+              {acc ++ more, full?}
+
+            _ ->
+              {acc ++ [cash_result(2, id, :mail_does_not_exist)], false}
+          end
+      end)
+
+    packets
+  end
+
+  defp take_all_one(ctx, mail, unit) do
+    cash =
+      if Rules.uncollected_credits(mail) > 0,
+        do: take_cash(ctx, %{mail_id: mail.id, mailbox_unit_id: unit}),
+        else: []
+
+    if Rules.unpaid_cod?(mail) do
+      {cash, false}
+    else
+      Enum.reduce_while(mail.attachments, {cash, false}, fn att, {acc, _} ->
+        packets =
+          take_attachment(ctx, %{mail_id: mail.id, index: att.index, mailbox_unit_id: unit})
+
+        case List.last(packets) do
+          %ServerMailTakeAttachment{result: :item_inventory_full} ->
+            {:halt, {acc ++ packets, true}}
+
+          %ServerMailTakeAttachment{result: :ok} ->
+            {:cont, {acc ++ packets, false}}
+
+          _ ->
+            {:halt, {acc ++ packets, false}}
+        end
+      end)
+    end
+  end
+
+  # -- COD -------------------------------------------------------------------------------
+
+  @doc """
+  ClientMailPayCod: pay the cash on delivery. The credits go to the sender in
+  a mail of their own (NexusForever: "Cash from: <subject>", instant, from the
+  payer), the COD is cleared and the mail can no longer be returned. Reply:
+  the credits update and `ServerMailResult` (action 3).
+  """
+  @spec pay_cod(ctx(), map()) :: [struct()]
+  def pay_cod(ctx, %{mail_id: mail_id} = req) do
+    result =
+      tx(fn ->
+        mail = lock_deliverable!(ctx, mail_id)
+        require_mailbox!(ctx, req.mailbox_unit_id)
+        unless Rules.unpaid_cod?(mail), do: Repo.rollback(:mail_does_not_exist)
+
+        balance =
+          case Db.adjust_credits(ctx.character_id, -mail.currency_amount) do
+            {:ok, balance} -> balance
+            {:error, :insufficient_funds} -> Repo.rollback(:mail_insufficient_funds)
+          end
+
+        :ok = if(Db.pay_cod(mail) == :ok, do: :ok, else: Repo.rollback(:mail_busy))
+
+        now = DateTime.utc_now()
+        seller = Characters.get_character(mail.sender_id)
+
+        payment =
+          insert!(
+            %{
+              recipient_id: mail.sender_id,
+              sender_type: Rules.sender_player(),
+              sender_id: ctx.character_id,
+              sender_name: ctx.character_name,
+              subject: "Cash from: " <> mail.subject,
+              message: "",
+              currency_type: Rules.credits(),
+              currency_amount: mail.currency_amount,
+              flags: Rules.flag_not_returnable(),
+              create_time: now,
+              deliver_at: now,
+              expires_at: Rules.expires_at(now, :default)
+            },
+            []
+          )
+
+        log!("cod_paid", mail, seller && seller.name, %{payment_mail_id: payment.id}, now,
+          cod: mail.currency_amount
+        )
+
+        {payment, balance, mail.currency_amount}
+      end)
+
+    case result do
+      {:ok, {payment, balance, amount}} ->
+        telemetry(:cod_paid, %{credits: amount}, %{})
+
+        Logger.info(
+          "[Mail] #{ctx.character_name} (#{ctx.character_id}) paid COD #{amount} on mail #{mail_id}"
+        )
+
+        Service.push(payment.recipient_id, [payment.id])
+        [ServerCombatReward.currency(@credits, balance), cash_result(3, mail_id, :ok)]
+
+      {:error, reason} ->
+        refuse(ctx, :pay_cod, reason, "mail #{mail_id}")
+        [cash_result(3, mail_id, error_atom(reason))]
+    end
+  end
+
+  # -- return and delete -----------------------------------------------------------------
+
+  @doc """
+  ClientMailReturn (also refusing a COD): back to the sender, who gets it
+  again as a returned mail from the player returning it. Not possible once
+  anything was taken or paid, for system mail, or when the sender is gone.
+  Reply: `ServerMailUnavailable` and `ServerMailResult` (action 1).
+  """
+  @spec return_mail(ctx(), map()) :: [struct()]
+  def return_mail(ctx, %{mail_id: mail_id}) do
+    result =
+      tx(fn ->
+        mail = lock_deliverable!(ctx, mail_id)
+        unless Rules.returnable?(mail), do: Repo.rollback(:mail_cannot_return)
+        sender = Characters.get_character(mail.sender_id) || Repo.rollback(:mail_cannot_return)
+        if sender.id == ctx.character_id, do: Repo.rollback(:mail_cannot_return)
+
+        now = DateTime.utc_now()
+
+        {:ok, returned} =
+          Db.return_mail(mail, %{id: ctx.character_id, name: ctx.character_name},
+            now: now,
+            expires_at: Rules.expires_at(now, :default)
+          )
+
+        log!("returned", returned, sender.name, %{}, now)
+        {returned, sender}
+      end)
+
+    case result do
+      {:ok, {returned, sender}} ->
+        telemetry(:returned, %{items: length(returned.attachments)}, %{})
+
+        Logger.info(
+          "[Mail] #{ctx.character_name} (#{ctx.character_id}) returned mail #{mail_id} to #{sender.name}"
+        )
+
+        Service.push(sender.id, [mail_id])
+        [%ServerMailUnavailable{mail_id: mail_id}, send_result(mail_id, :ok)]
+
+      {:error, reason} ->
+        refuse(ctx, :return, reason, "mail #{mail_id}")
+        [send_result(mail_id, error_atom(reason))]
+    end
+  end
+
+  @doc """
+  ClientMailDelete (one or several): only mail with nothing left to collect
+  (the client only offers Delete then; NexusForever doesn't check, so a
+  modified client could destroy items). Reply per mail: `ServerMailUnavailable`
+  and `ServerMailResult` (action 5).
+  """
+  @spec delete_mail(ctx(), [integer()]) :: [struct()]
+  def delete_mail(ctx, ids) do
+    Enum.flat_map(ids, fn id ->
+      result =
+        tx(fn ->
+          mail = lock_deliverable!(ctx, id)
+          unless Rules.can_delete?(mail), do: Repo.rollback(:mail_cannot_delete)
+          :ok = Db.delete_mail(id, ctx.character_id)
+          mail
+        end)
+
+      case result do
+        {:ok, _mail} ->
+          telemetry(:deleted, %{count: 1}, %{by: :player})
+          [%ServerMailUnavailable{mail_id: id}, cash_result(5, id, :ok)]
+
+        {:error, reason} ->
+          refuse(ctx, :delete, reason, "mail #{id}")
+          [cash_result(5, id, error_atom(reason))]
+      end
+    end)
+  end
+
+  # -- system mail -----------------------------------------------------------------------
+
+  @doc """
+  Mail from the server to a character: quest and event rewards, GM compensation.
+
+  Options:
+    * `:sender` - `{:name, "Quartermaster"}` (default `{:name, "Server"}`; shown
+      as a GM mail from that name), or `{:creature, creature_id}` (an NPC; the
+      client names it from Creature2)
+    * `:subject`, `:message` - text; or `:subject_text_id`, `:message_text_id`
+      (LocalizedText ids the client translates)
+    * `:credits` - credits to collect
+    * `:items` - `[{item_id, count}]` (counts above a stack's size become several
+      attachments; at most #{Rules.max_attachments()} attachments)
+    * `:expires` - `:default` (30 days), `:never`, `{:days, n}`
+    * `:speed` - `:instant` (default), `:hour`, `:day`
+    * `:admin_account_id` - the admin who sent it (the log says `admin_sent`)
+    * `:source` - what sent it, for the log (`"quest"`, `"admin"`, ...)
+
+  System mail can't be returned or replied to, and ignores the inbox limit and
+  the send rate limit. `{:ok, mail}` or `{:error, reason}`.
+  """
+  @spec send_system(integer(), keyword()) :: {:ok, MailRow.t()} | {:error, term()}
+  def send_system(character_id, opts) do
+    with {:ok, recipient} <- fetch_character(character_id),
+         {:ok, attachments} <- build_attachments(Keyword.get(opts, :items, [])),
+         :ok <- check_system(opts) do
+      now = DateTime.utc_now()
+      speed = Keyword.get(opts, :speed, :instant)
+      expires = Keyword.get(opts, :expires, :default)
+      credits = Keyword.get(opts, :credits, 0)
+
+      tx(fn ->
+        {sender_type, sender_id, sender_name, creature_id} =
+          system_sender(Keyword.get(opts, :sender))
+
+        attrs = %{
+          recipient_id: recipient.id,
+          sender_type: sender_type,
+          sender_id: sender_id,
+          sender_name: sender_name,
+          creature_id: creature_id,
+          subject: Keyword.get(opts, :subject, ""),
+          message: Keyword.get(opts, :message, ""),
+          text_entry_subject: Keyword.get(opts, :subject_text_id, 0),
+          text_entry_message: Keyword.get(opts, :message_text_id, 0),
+          currency_type: Rules.credits(),
+          currency_amount: credits,
+          flags: Rules.flag_not_returnable() ||| Rules.expiry_flags(expires),
+          delivery_time: Rules.speed_value(speed),
+          create_time: now,
+          deliver_at: Rules.deliver_at(now, speed),
+          expires_at: Rules.expires_at(now, expires)
+        }
+
+        mail = insert!(attrs, attachments)
+        admin = Keyword.get(opts, :admin_account_id)
+
+        log!(
+          if(admin, do: "admin_sent", else: "sent"),
+          mail,
+          recipient.name,
+          %{source: to_string(Keyword.get(opts, :source, "system"))},
+          now, admin: admin)
+
+        mail
+      end)
+      |> case do
+        {:ok, mail} ->
+          telemetry(:sent, %{credits: credits, items: length(attachments)}, %{kind: :system})
+
+          Logger.info(
+            "[Mail] system mail #{mail.id} to #{recipient.name} (#{recipient.id}) from " <>
+              "#{inspect(mail.sender_name || mail.creature_id)}: #{length(attachments)} attachment(s), #{credits} credits"
+          )
+
+          Service.push(recipient.id, [mail.id])
+          {:ok, mail}
+
+        {:error, reason} ->
+          Logger.warning("[Mail] system mail to #{recipient.id} failed: #{inspect(reason)}")
+          {:error, reason}
+      end
+    else
+      {:error, reason} = error ->
+        Logger.warning("[Mail] system mail to #{character_id} refused: #{inspect(reason)}")
+        error
+    end
+  end
+
+  @doc "Check system mail options without sending: `:ok` or `{:error, reason}` (as `send_system/2` would)."
+  @spec validate_system(keyword()) :: :ok | {:error, term()}
+  def validate_system(opts) do
+    with {:ok, _attachments} <- build_attachments(Keyword.get(opts, :items, [])),
+         do: check_system(opts)
+  end
+
+  @doc """
+  `send_system/2` to each of `character_ids`. `%{sent: n, failed: [{id, reason}]}`.
+  """
+  @spec send_system_many([integer()], keyword()) :: %{sent: non_neg_integer(), failed: list()}
+  def send_system_many(character_ids, opts) do
+    Enum.reduce(character_ids, %{sent: 0, failed: []}, fn id, acc ->
+      case send_system(id, opts) do
+        {:ok, _} -> %{acc | sent: acc.sent + 1}
+        {:error, reason} -> %{acc | failed: [{id, reason} | acc.failed]}
+      end
+    end)
+  end
+
+  defp fetch_character(id) do
+    case Characters.get_character(id) do
+      nil -> {:error, :no_such_character}
+      character -> {:ok, character}
+    end
+  end
+
+  defp check_system(opts) do
+    credits = Keyword.get(opts, :credits, 0)
+    subject? = Keyword.get(opts, :subject, "") != "" or Keyword.get(opts, :subject_text_id, 0) > 0
+
+    cond do
+      not is_integer(credits) or credits < 0 -> {:error, :invalid_credits}
+      not subject? -> {:error, :no_subject}
+      true -> :ok
+    end
+  end
+
+  # [{item_id, count}] (or maps) -> attachment attrs, split into stacks.
+  defp build_attachments(items) do
+    items
+    |> Enum.map(&normalize_item/1)
+    |> Enum.reduce_while({:ok, []}, fn
+      {item_id, count}, {:ok, acc} when is_integer(item_id) and is_integer(count) and count > 0 ->
+        case Store.get(:items, item_id) do
+          {:ok, item} ->
+            max = max(Map.get(item, :max_stack_count) || 1, 1)
+            {:cont, {:ok, acc ++ stacks(item_id, count, max)}}
+
+          :error ->
+            {:halt, {:error, {:unknown_item, item_id}}}
+        end
+
+      other, _ ->
+        {:halt, {:error, {:invalid_item, other}}}
+    end)
+    |> case do
+      {:ok, list} when length(list) > 10 -> {:error, :too_many_attachments}
+      other -> other
+    end
+  end
+
+  defp normalize_item({id, count}), do: {id, count}
+  defp normalize_item(%{item_id: id, quantity: count}), do: {id, count}
+  defp normalize_item(%{"item_id" => id, "quantity" => count}), do: {id, count}
+  defp normalize_item(other), do: other
+
+  defp stacks(item_id, count, max) do
+    full = div(count, max)
+    rest = rem(count, max)
+
+    List.duplicate(%{item_id: item_id, quantity: max, max_stack: max}, full) ++
+      if(rest > 0, do: [%{item_id: item_id, quantity: rest, max_stack: max}], else: [])
+  end
+
+  # {sender_type, sender_id, sender_name, creature_id}
+  defp system_sender({:creature, creature_id}), do: {Rules.sender_creature(), 0, nil, creature_id}
+
+  defp system_sender({:name, name}) do
+    sender = Db.sender_for_name(name)
+    {Rules.sender_gm(), Rules.system_identity(sender.id), name, 0}
+  end
+
+  defp system_sender(nil), do: system_sender({:name, "Server"})
+
+  # -- helpers ---------------------------------------------------------------------------
+
+  # Run in a transaction; a `Repo.rollback(reason)` gives `{:error, reason}`.
+  defp tx(fun) do
+    Repo.transaction(fun)
+  rescue
+    error ->
+      Logger.error(
+        "[Mail] transaction failed: " <> Exception.format(:error, error, __STACKTRACE__)
+      )
+
+      {:error, :mail_failed_to_create}
+  end
+
+  # The recipient's own mail that has arrived and not expired, locked.
+  defp lock_deliverable!(ctx, mail_id) do
+    now = DateTime.utc_now()
+
+    case Db.lock_mail(mail_id, ctx.character_id) do
+      nil ->
+        Repo.rollback(:mail_does_not_exist)
+
+      mail ->
+        if Rules.delivered?(mail, now) and not Rules.expired?(mail, now),
+          do: mail,
+          else: Repo.rollback(:mail_does_not_exist)
+    end
+  end
+
+  defp require_mailbox!(ctx, unit_id) do
+    if unit_id != 0 and ctx.at_mailbox?.(unit_id),
+      do: :ok,
+      else: Repo.rollback(:mail_mailbox_out_of_range)
+  end
+
+  defp insert!(attrs, attachments) do
+    case Db.insert_mail(attrs, attachments) do
+      {:ok, mail} -> mail
+      {:error, changeset} -> Repo.rollback({:invalid_mail, changeset})
+    end
+  end
+
+  # Append to the audit log; `extra` may carry :credits, :cod, :attachments, :admin.
+  defp log!(event, %MailRow{} = mail, recipient_name, details, now, extra \\ []) do
+    attachments = Keyword.get(extra, :attachments, mail.attachments)
+
+    {:ok, _} =
+      Db.log(%{
+        at: now,
+        event: event,
+        mail_id: mail.id,
+        sender_type: mail.sender_type,
+        sender_id: mail.sender_id,
+        sender_name: mail.sender_name,
+        recipient_id: mail.recipient_id,
+        recipient_name: recipient_name || character_name(mail.recipient_id),
+        subject: mail.subject,
+        message: mail.message,
+        credits: Keyword.get(extra, :credits, uncollected_for_log(mail)),
+        cod:
+          Keyword.get(
+            extra,
+            :cod,
+            if(mail.is_cash_on_delivery, do: mail.currency_amount, else: 0)
+          ),
+        attachments:
+          Enum.map(attachments, &%{"item_id" => &1.item_id, "quantity" => &1.quantity}),
+        admin_account_id: Keyword.get(extra, :admin),
+        details: stringify(details)
+      })
+
+    :ok
+  end
+
+  defp uncollected_for_log(%MailRow{is_cash_on_delivery: true}), do: 0
+  defp uncollected_for_log(%MailRow{currency_amount: amount}), do: amount
+
+  defp stringify(map), do: Map.new(map, fn {k, v} -> {to_string(k), v} end)
+
+  defp character_name(id) do
+    case Characters.get_character(id) do
+      nil -> nil
+      character -> character.name
+    end
+  end
+
+  defp send_result(mail_id, result),
+    do: %ServerMailResult{
+      action: ServerMailResult.action_send(),
+      mail_id: mail_id,
+      result: result
+    }
+
+  defp cash_result(action, mail_id, result),
+    do: %ServerMailResult{action: action, mail_id: mail_id, result: result}
+
+  # Rollback reasons are MailError atoms; anything else is a failure to store.
+  defp error_atom(reason) when is_atom(reason) do
+    if reason in BezgelorProtocol.Packets.World.MailError.atoms(),
+      do: reason,
+      else: :mail_failed_to_create
+  end
+
+  defp error_atom(_), do: :mail_failed_to_create
+
+  defp refuse(ctx, action, reason, detail) do
+    Logger.warning(
+      "[Mail] #{ctx.character_name} (#{ctx.character_id}) #{action} refused: #{inspect(reason)} (#{detail})"
+    )
+
+    telemetry(:refused, %{count: 1}, %{action: action, reason: reason})
+  end
+
+  defp telemetry(event, measurements, metadata),
+    do: :telemetry.execute([:bezgelor, :mail, event], measurements, metadata)
+end

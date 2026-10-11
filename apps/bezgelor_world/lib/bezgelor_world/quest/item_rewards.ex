@@ -12,7 +12,9 @@ defmodule BezgelorWorld.Quest.ItemRewards do
 
   Returns the packets to send the player (ServerItemAdd / ServerItemStackCountUpdate /
   ServerItemDelete, reason Quest). A full inventory sends ServerItemError
-  ItemInventoryFull (NexusForever GenericError) and changes nothing.
+  ItemInventoryFull (NexusForever GenericError) and changes nothing, except for
+  `:item` rewards, which are mailed to the player instead so a reward is never
+  lost (designed: docs/design/designed-values.md, "Mail").
   """
 
   require Logger
@@ -39,6 +41,10 @@ defmodule BezgelorWorld.Quest.ItemRewards do
          {:ok, packets} <- Inventory.commit(model) do
       packets
     else
+      {:error, :item_inventory_full} when kind == :item ->
+        Logger.info("[Quest] reward item #{item_id} x#{count}: inventory full, mailing it")
+        mail_reward(character_id, item_id, count)
+
       {:error, :item_inventory_full} ->
         Logger.info("[Quest] #{kind} item #{item_id} x#{count}: inventory full")
         [%ServerItemError{error_code: :item_inventory_full}]
@@ -51,5 +57,23 @@ defmodule BezgelorWorld.Quest.ItemRewards do
     error ->
       Logger.warning("[Quest] #{kind} item #{item_id} x#{count} failed: #{Exception.message(error)}")
       []
+  end
+
+  # A reward that doesn't fit the bags arrives by mail instead.
+  defp mail_reward(character_id, item_id, count) do
+    case BezgelorWorld.Mail.send_system(character_id,
+           sender: {:name, "Quest Rewards"},
+           subject: "Your quest reward",
+           message: "Your bags were full, so your reward was sent to you by mail.",
+           items: [{item_id, count}],
+           source: "quest_overflow"
+         ) do
+      {:ok, _mail} ->
+        []
+
+      {:error, reason} ->
+        Logger.warning("[Quest] reward item #{item_id} x#{count} couldn't be mailed: #{inspect(reason)}")
+        [%ServerItemError{error_code: :item_inventory_full}]
+    end
   end
 end

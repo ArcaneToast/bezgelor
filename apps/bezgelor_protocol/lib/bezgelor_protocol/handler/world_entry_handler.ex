@@ -21,6 +21,7 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
               BezgelorWorld.Zone.PlayerQuests,
               BezgelorWorld.Quest.QuestLog,
               BezgelorWorld.Handler.AchievementHandler,
+              BezgelorWorld.Mail.Service,
               BezgelorWorld.Cinematic.CinematicManager,
               BezgelorWorld.TriggerManager,
               BezgelorWorld.CreatureManager,
@@ -160,6 +161,9 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
     WorldManager.set_entity_guid(account_id, guid)
     # Use world_id (not zone_id) since Zone.Instance is keyed by world_id
     WorldManager.update_session_zone(account_id, world_id, instance_id)
+
+    # The inbox, to a fresh connection only (a teleport's re-entry sends nothing).
+    BezgelorWorld.Mail.Service.login(character.id, connection_pid)
 
     # The zone instance owns the player's world state from here on. It also
     # introduces this player and the players already there to each other.

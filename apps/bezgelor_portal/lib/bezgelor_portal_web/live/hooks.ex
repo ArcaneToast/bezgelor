@@ -121,7 +121,10 @@ defmodule BezgelorPortalWeb.Live.Hooks do
     "events.broadcast_message",
     "server.view_logs",
     "admin.manage_roles",
-    "admin.view_audit_log"
+    "admin.view_audit_log",
+    "characters.view_mail",
+    "mail.send_system",
+    "mail.view_log"
   ]
 
   defp has_admin_access?(account) do

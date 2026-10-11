@@ -85,7 +85,7 @@ Bezgelor is an Elixir port of NexusForever, a WildStar server emulator. The proj
 | 7.5 Achievements | ✅ Complete | Achievement tracking, criteria progress, unlocks |
 | 7.6 Paths | ✅ Complete | Soldier, Settler, Scientist, Explorer missions |
 | 7.7 Guilds | ✅ Complete | Create, invite, ranks, permissions, bank, MOTD |
-| 7.8 Mail | ✅ Complete | Send, receive, attachments, gold, COD, return to sender |
+| 7.8 Mail | ✅ Built (2026-10-11) | Replaced the invented mail with a NexusForever port: send, items, credits, COD, return, delete, expiry, system mail, admin tools. Client test pending: `docs/research/2026-10-11-mail.md` |
 | 7.9 Mounts & Pets | ✅ Complete | Summon, dismiss, customize, pet XP from combat |
 | 7.10 Housing | ✅ Complete | Plots, decor placement, fabkits, neighbors, roommates |
 | 7.11 Storefront | ✅ Complete | Categories, purchases, promo codes, daily deals |
@@ -169,8 +169,7 @@ Bezgelor is an Elixir port of NexusForever, a WildStar server emulator. The proj
 ### Social
 - `friend` - Friends list
 - `ignore` - Ignore list
-- `mail` - Mail messages
-- `mail_attachment` - Mail item attachments
+- `character_mail`, `character_mail_attachments` - Mail (NexusForever layout); `mail_log` (audit), `mail_senders`, `mail_templates`
 
 ### Guilds
 - `guild` - Guild data

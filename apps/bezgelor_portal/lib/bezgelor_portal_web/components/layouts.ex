@@ -212,6 +212,16 @@ defmodule BezgelorPortalWeb.Layouts do
         />
 
         <.sidebar_section
+          title="Mail"
+          icon="hero-envelope"
+          permission_set={@permission_set}
+          links={[
+            %{href: "/admin/mail?tab=compose", label: "Send System Mail", permission: "mail.send_system"},
+            %{href: "/admin/mail?tab=log", label: "Mail Log", permission: "mail.view_log"}
+          ]}
+        />
+
+        <.sidebar_section
           title="Server"
           icon="hero-server"
           permission_set={@permission_set}

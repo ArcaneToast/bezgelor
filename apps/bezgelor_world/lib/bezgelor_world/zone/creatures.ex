@@ -69,16 +69,20 @@ defmodule BezgelorWorld.Zone.Creatures do
   # too: quest objects to gather from, such as the 23 Exile Supply Crates
   # (12919) of "Scattered Supplies" in Northern Wilds. They share the creature
   # entity model (NexusForever CollectableUnitEntityModel) and are activated
-  # like any quest object. Other object-only types (doors, mailboxes,
-  # platforms, portals) have models of their own and stay unspawned.
+  # like any quest object. MailBox objects (entity type 12) are spawned the same
+  # way: the player interacts with them (mail, `BezgelorWorld.Mail`), and
+  # ServerEntityCreate writes them with their own model (just the creature id).
+  # Other object-only types (doors, platforms, portals) have models of their own
+  # and stay unspawned.
   @collectable_unit 8
+  @mailbox 12
 
   defp collectables(zone_data) do
     known =
       MapSet.new(zone_data.creature_spawns, fn s -> {s.creature_id, rounded(s.position)} end)
 
     for s <- Map.get(zone_data, :object_spawns, []),
-        Map.get(s, :entity_type) == @collectable_unit,
+        Map.get(s, :entity_type) in [@collectable_unit, @mailbox],
         not MapSet.member?(known, {s.creature_id, rounded(s.position)}),
         do: s
   end

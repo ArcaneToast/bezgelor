@@ -578,6 +578,22 @@ defmodule BezgelorDb.Characters do
   end
 
   @doc """
+  Ids of every character that isn't deleted (admin broadcasts such as system mail).
+  """
+  @spec list_character_ids() :: [integer()]
+  def list_character_ids do
+    Repo.all(from(c in Character, where: is_nil(c.deleted_at), order_by: c.id, select: c.id))
+  end
+
+  @doc "`%{id => name}` for the given character ids (deleted characters included)."
+  @spec names_by_id([integer()]) :: %{integer() => String.t()}
+  def names_by_id([]), do: %{}
+
+  def names_by_id(ids) do
+    Repo.all(from(c in Character, where: c.id in ^ids, select: {c.id, c.name})) |> Map.new()
+  end
+
+  @doc """
   Get a character for admin view (includes deleted, no account check).
   """
   @spec get_character_for_admin(integer()) :: Character.t() | nil

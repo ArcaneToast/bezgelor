@@ -16,6 +16,9 @@ defmodule BezgelorWorld.Handler.NpcHandler do
       name the vendor. The player's unlocked taxi nodes are sent
       (ServerFlightPathUpdate). Any other interaction (e.g. 0x65, sent with
       unit 0 when the taxi map is closed) forgets the vendor;
+    * Mail (0x44, a mailbox) opens the client's mailbox window by itself; the
+      server sends the inbox mail the connection hasn't had
+      (`BezgelorWorld.Mail.Service.mailbox_opened/1`);
     * other interaction types (bank, ...) aren't handled yet, as in
       NexusForever.
   """
@@ -68,6 +71,11 @@ defmodule BezgelorWorld.Handler.NpcHandler do
 
       packet.type == ClientEntityInteract.vendor() ->
         handle_vendor(connection_pid, packet.unit_id)
+
+      packet.type == ClientEntityInteract.mail() ->
+        # The client opens the mailbox window itself; send any mail it hasn't had.
+        with %{id: character_id} <- session_data[:character],
+             do: BezgelorWorld.Mail.Service.mailbox_opened(character_id)
 
       Taxi.interaction?(packet.type) ->
         send(

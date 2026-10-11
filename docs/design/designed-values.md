@@ -624,6 +624,144 @@ guess. Cross-cutting choices are listed here.
   placeholder in line with guide videos' feel. Where: encounter `phases`
   rotations marked guess. Status: to tune per boss.
 
+## Mail
+
+Ported from NexusForever `MailManager`; see `docs/research/2026-10-11-mail.md`.
+"Rules" is `BezgelorWorld.Mail.Rules`, "Ops" is `BezgelorWorld.Mail`,
+"Service" is `BezgelorWorld.Mail.Service`.
+
+- **Mail expires 30 days after it is sent, returned or paid.** NF has the
+  constant `ExpiryTime => 30f` and a `// TODO: remove expired mail`; the
+  client shows the days left and "Expired" below zero. Mail an admin sends can
+  be set to never expire (NoExpiry flag 0x20) or to N days. Where:
+  `Rules.expires_at/2`, config `:mail_expiry_days`. Status: NF value, our
+  behaviour.
+- **What expiry does:** an empty mail is deleted; a player's mail that still
+  holds attachments, credits or an unpaid COD goes back to its sender (fresh 30
+  days, "Expired: ..." subject, COD dropped); anything else (system mail, mail
+  already returned, a sender who was deleted) is deleted with its contents,
+  which the mail log keeps so an admin can send them again. Basis: the usual
+  convention of MMO mail (WoW, EQ2); not WildStar-verified. Where:
+  `Rules.expiry_action/2`, `Mail.Expiry`. Status: designed.
+- **Expiry sweep every 5 minutes**, at most 200 mails per sweep, in a task
+  (never in the service process); the delivery check for timed mail runs every
+  15 s. Where: `Mail.Service` (`@tick_ms`, `@sweep_every`), `Mail.Expiry`
+  (`@batch`, `@max_batches`). Status: designed, to tune.
+- **Expired mail is no longer sent to clients** (login, pushes), though the
+  row stays until the sweep. Where: `BezgelorDb.Mail.list_inbox/2`. Status:
+  designed.
+- **Postage is GameFormula 860-863** exactly as NF's `CalculateMailCost` (text
+  only 50; instant 1000 plus a 16th of each item's sell price; hour 100 plus
+  200 per item; day 50 plus 50 per item), the formulas the client's own
+  `GetSendCost` reads. The sell share uses the whole stack's sell price (NF:
+  per item; its stack handling is unclear). Where: `Rules.postage/2`. Status:
+  client table, stack detail designed.
+- **Delivery delay from the table:** Hour is `datafloat0` days of GameFormula
+  862 (1 hour), Day that of 863 (24 hours); NF hardcodes `> 1 hour` and
+  `> 1 day`. Where: `Rules.deliver_at/2`. Status: NF deviation (same values,
+  from the client's table).
+- **Mailbox reach is GameFormula 237** (`datafloat0` 20 m), the distance the
+  client's `MailSystemLib.AtMailbox` uses, like NF; checked against the
+  mailbox unit named in the request, the player's session position and the
+  mailbox's spawn in the player's zone. Items **and credits** need a mailbox
+  (the client UI requires it for both; NF only checks for items). Text-only
+  mail needs none. Where: `Handler.MailHandler.mailbox_in_range?/2`,
+  `Rules.check_send/2`. Status: client rule; credits check is an NF deviation.
+- **Send rate limit: 10 mails per 60 s per character** (a relog does not reset
+  it), refused with `MailBusy`. NF has none. Where: `Rules.send_limit/0`
+  (config `:mail_send_limit`), `Mail.Service.allow_send?/1`. Status: designed,
+  to tune.
+- **Inbox cap: 200 mails.** Player mail to a full inbox is refused
+  (`MailFailedToCreate`); system mail, returns and COD proceeds always arrive.
+  Basis: stops one player burying another; the client's own cap is unknown.
+  Where: `Rules.max_inbox/0` (config `:mail_max_inbox`). Status: designed, to
+  tune.
+- **Text limits: subject 128 and body 4096 characters, no control characters
+  other than newline and tab, both non-empty** (the client enforces non-empty
+  and its own `GetSubjectCharacterLimit`/`GetMessageCharacterLimit`, whose
+  values we could not read; ours are generous so the server never rejects what
+  the client allows). Error `MailInvalidText`. Where: `Rules.check_text/3`
+  (`@max_subject`, `@max_message`). Status: designed.
+- **Which items may be mailed:** only items in the bags, not equipped or in the
+  bank, not bound (`MailInvalidInventorySlot`, `MailCannotTransferItem`). NF has
+  a TODO for tradeability. At most 10 attachments, none twice. Where:
+  `Rules.check_items/1`, `Inventory.take_whole/3`. Status: designed.
+- **Cross-faction mail is allowed and the Realm field is ignored** (one
+  realm), as in NF. Recipients are matched by name, case-insensitively,
+  trimmed. Open question whether retail forbade cross-faction mail. Where:
+  `Mail.do_send/2`. Status: NF behaviour, to verify.
+- **Ignore list hook:** `MailSquelched` when the recipient ignores the sender is
+  wired as `blocked?/2` but always false until the friends and ignore port
+  lands. Where: `BezgelorWorld.Mail.blocked?/2`. Status: designed
+  (placeholder).
+- **COD rules (NF deviations):** a COD needs player mail with an attachment
+  and no gift credits (NF); the attachments of an unpaid COD cannot be taken
+  (`MailInsufficientFunds`; NF does not check, so a modified client could skip
+  paying); paying works only on an unpaid COD (NF lets a plain gift be "paid"
+  and subtracts the credits); the proceeds reach the seller as an instant mail
+  "Cash from: <subject>" from the payer that cannot be returned (NF: returnable,
+  so the buyer could be refunded by the seller returning it). Where:
+  `Mail.take_attachment/2`, `Mail.pay_cod/2`. Status: NF deviation.
+- **Returning:** the sender receives the mail again as sent by whoever returns
+  it ("Returned: <subject>", NF keeps the original sender, which makes the
+  mail appear to come from the sender themselves), unread, with a fresh expiry;
+  a COD becomes a plain return; a gift keeps its credits; not possible after
+  anything was taken or paid, for system mail, for a returned mail, or when the
+  sender no longer exists. Where: `BezgelorDb.Mail.return_mail/3`,
+  `Rules.returnable?/1`. Status: NF deviation.
+- **Deleting:** only mail with nothing left to collect (the client only offers
+  Delete then; NF does not check). Where: `Rules.can_delete?/1`. Status: NF
+  deviation.
+- **Attachment indexes stay put while a client holds a mail and are renumbered
+  at login.** The client names an attachment by its position in the list it
+  was sent, so after a partial take the server must not renumber (NF's
+  `RemoveAt` shifts the list, so a client keeping its numbering takes the wrong
+  attachment) nor resend the mail. At login (a fresh client) gaps are closed.
+  Where: `BezgelorDb.Mail.claim_attachment/2`, `compact_attachment_indexes/1`,
+  `Mail.Service`. Status: designed (client behaviour inferred from
+  `Mail.lua`; to verify in client).
+- **Pushes:** a mail is sent to a connection once; a new-mail notice carries
+  NewMail = true (the chime); the login list rings only when something is
+  unread (NF always rings, and resends the whole inbox on every change).
+  Opening a mailbox sends only mail the connection has not had. Where:
+  `Mail.Service`. Status: designed.
+- **System mail** (quests, admin rewards): SenderType GM with a synthetic
+  identity (`4611686018427387904 + sender row`) that `ClientPlayerInfoRequest`
+  resolves to the sender's name, or SenderType Creature with a creature id
+  (the client names it from Creature2). Never returnable, cannot be replied to
+  (the client allows replies to character mail only), not subject to the
+  inbox cap or rate limit. Attachment counts above a stack's size become
+  several attachments, at most 10. Where: `Mail.send_system/2`,
+  `Handler.PlayerInfoHandler`. Status: designed (the client's handling of a GM
+  sender's name is unverified).
+- **Quest reward items that do not fit the bags are mailed** from "Quest
+  Rewards" instead of being refused (NF refuses and the item is lost to the
+  player). Only `:item` rewards; kill drops still error. Where:
+  `Quest.ItemRewards.mail_reward/3`. Status: designed.
+- **Mailboxes are spawned** from the NF world database's object spawns (entity
+  type 12) through the creature pipeline, as NF's `MailboxEntity`: model =
+  creature id only, no unit stats. They stay out of combat and targeting
+  rules. Where: `Zone.Creatures.collectables/1`, `ServerEntityCreate`.
+  Status: NF behaviour, spawn data captured.
+- **Audit log:** every sent, returned, COD-paid, credits-taken,
+  attachment-taken, expired and admin-deleted event is a `mail_log` row written
+  in the same transaction as the change; rows are kept forever (no pruning).
+  Where: `BezgelorDb.Mail.log/1`. Status: designed, to tune when it grows.
+- **Admin mail permissions:** `mail.send_system` (credits additionally need
+  `economy.grant_currency`, attachments `economy.grant_items`),
+  `mail.send_broadcast` (every character; Super Admin only by seed, with a
+  confirmation tick), `mail.manage_templates`, `mail.view_log`, `mail.delete`;
+  viewing a mailbox is the existing `characters.view_mail`. Admin and Super
+  Admin roles are seeded with them; Moderator has none. Where:
+  `priv/repo/seeds/permissions.exs`, `roles.exs`. Status: designed.
+- **Built-in templates** (welcome gift 10 gold, downtime apology 25 gold,
+  event reward 50 gold, bug thanks 5 gold, item replacement and notice with
+  none). Amounts are placeholders in the scale of early quest rewards. Where:
+  `Mail.Templates`. Status: designed, to tune.
+- **Bulk admin send** runs 4 recipients at a time (one transaction each), so
+  a failure affects one recipient, and returns a count of sent and failed. Where:
+  `Mail.Admin.send_system/3`. Status: designed.
+
 ## Admin portal
 
 - **Announcements are ServerRealmBroadcast** (NF `!broadcast message`), at
@@ -637,8 +775,9 @@ guess. Cross-cutting choices are listed here.
 - **Admin item grant: offline characters only**, straight into the bags
   through `BezgelorWorld.Inventory` (reason PlayerRequested, as
   `!item add`). An online character is refused, because its connection owns
-  inventory changes. No mail until mail is ported. Where:
-  `Portal.grant_item/3`. Status: designed.
+  inventory changes. Items for an online character (or credits with a message,
+  to a list or everyone) go by system mail instead (`/admin/mail`, see "Mail").
+  Where: `Portal.grant_item/3`. Status: designed.
 - **Admin currency grant is a database write.** An online player sees it
   only after relogging, because no ServerCombatReward is sent. Where:
   `EconomyLive` and the admin `CharacterDetailLive`. Status: designed, a

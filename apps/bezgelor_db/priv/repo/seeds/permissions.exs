@@ -27,6 +27,13 @@ permissions = [
   %{key: "characters.view_mail", category: "character_management", description: "View sent/received mail"},
   %{key: "characters.view_trades", category: "character_management", description: "View trade history"},
 
+  # Mail (system mail from the portal; see docs/research/2026-10-11-mail.md)
+  %{key: "mail.send_system", category: "mail", description: "Send system mail to characters (credits need economy.grant_currency, items economy.grant_items)"},
+  %{key: "mail.send_broadcast", category: "mail", description: "Send system mail to all characters or everyone online"},
+  %{key: "mail.manage_templates", category: "mail", description: "Create and delete mail templates"},
+  %{key: "mail.view_log", category: "mail", description: "Search the mail log (who sent what to whom)"},
+  %{key: "mail.delete", category: "mail", description: "Delete a character's mail, and restore what expired or was deleted"},
+
   # Achievements & Collections
   %{key: "collections.grant_achievements", category: "collections", description: "Unlock achievements"},
   %{key: "collections.grant_titles", category: "collections", description: "Unlock titles"},

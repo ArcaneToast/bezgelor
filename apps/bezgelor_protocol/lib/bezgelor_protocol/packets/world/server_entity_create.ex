@@ -78,6 +78,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   @entity_type_mount 7
   @entity_type_collectable_unit 8
   @entity_type_simple 10
+  @entity_type_mailbox 12
   @entity_type_ai_turret 13
   @entity_type_player 20
   @entity_type_ghost 23
@@ -97,6 +98,13 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
 
   @doc "Entity types spawnable through the creature pipeline (share the NonPlayer model)."
   def unit_model_types, do: @unit_model_types
+
+  @doc """
+  EntityType MailBox: spawned through the creature pipeline too, but its model
+  is the creature id alone (NexusForever `MailboxEntityModel`), and it has no
+  stats or properties of a unit.
+  """
+  def mailbox_type, do: @entity_type_mailbox
 
   # Stat enum values (from NexusForever)
   @stat_health 0
@@ -295,6 +303,11 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   # Branch entity model writing based on entity type
   defp write_entity_model(writer, %{entity_type: type} = packet) when type in @unit_model_types do
     write_nonplayer_entity_model(writer, packet)
+  end
+
+  # NexusForever MailboxEntityModel: CreatureId 18 bits.
+  defp write_entity_model(writer, %{entity_type: @entity_type_mailbox} = packet) do
+    PacketWriter.write_bits(writer, packet.creature_id, 18)
   end
 
   defp write_entity_model(writer, %{entity_type: @entity_type_player} = packet) do
@@ -846,20 +859,26 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
     max_health = entity.max_health || template.max_health || health
     level = entity.level || template.level || 1
 
+    mailbox? = spawn_def[:entity_type] == @entity_type_mailbox
+
+    # A mailbox is a plain world entity (NexusForever MailboxEntity): only the
+    # stats captured with its spawn, no health, level or properties.
     stats =
       merge_spawn_stats(
-        [
-          {@stat_health, @stat_type_integer, health},
-          {@stat_level, @stat_type_integer, level},
-          {@stat_sheathed, @stat_type_integer, 0}
-        ],
+        if(mailbox?,
+          do: [],
+          else: [
+            {@stat_health, @stat_type_integer, health},
+            {@stat_level, @stat_type_integer, level},
+            {@stat_sheathed, @stat_type_integer, 0}
+          ]
+        ),
         spawn_def[:stat_overrides]
       )
 
     # Properties - BaseHealth for max health display
-    properties = [
-      {@property_base_health, max_health / 1.0, max_health / 1.0}
-    ]
+    properties =
+      if mailbox?, do: [], else: [{@property_base_health, max_health / 1.0, max_health / 1.0}]
 
     # Get outfit_info from entity (populated from creature data), spawn_def, or default
     outfit_info =
@@ -935,6 +954,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   defp spawn_entity_type(spawn_def) do
     case spawn_def[:entity_type] do
       type when type in @unit_model_types -> type
+      @entity_type_mailbox -> @entity_type_mailbox
       _ -> @entity_type_nonplayer
     end
   end
