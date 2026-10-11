@@ -33,6 +33,7 @@ defmodule BezgelorWorld.HandlerRegistration do
     QuestHandler,
     RapidTransportHandler,
     TaxiHandler,
+    TitleHandler,
     VendorBuybackHandler,
     VendorPurchaseHandler,
     VendorSellHandler
@@ -42,7 +43,7 @@ defmodule BezgelorWorld.HandlerRegistration do
 
   # Only handlers for messages the real client sends, with packet readers checked
   # against the client's layout. Systems still to be ported (mail, friends, guilds,
-  # titles, ...) add their registrations here when they land.
+  # ...) add their registrations here when they land.
   @registrations [
     # Chat (NexusForever ClientChatHandler: ! commands, local and zone channels;
     # emotes are BezgelorProtocol.Handler.EmoteHandler)
@@ -59,6 +60,8 @@ defmodule BezgelorWorld.HandlerRegistration do
     {:client_rapid_transport, RapidTransportHandler},
     # Flight-path taxis (from the client; not in NexusForever)
     {:client_purchase_flight_path, TaxiHandler},
+    # Titles (NexusForever ClientTitleSetHandler)
+    {:client_title_set, TitleHandler},
     # Unit interaction (NexusForever ClientEntityInteractionHandler)
     {:client_entity_interact, NpcHandler},
     # Quests (NexusForever Handler/Quest)

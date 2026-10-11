@@ -56,7 +56,7 @@ defmodule BezgelorWorld.Zone.Instance do
     ServerUnitEnteredCombat
   }
 
-  alias BezgelorWorld.{KillExperience, KillLoot, WorldManager}
+  alias BezgelorWorld.{KillExperience, KillLoot, Progress, WorldManager}
   alias BezgelorWorld.Group.ZoneHooks, as: GroupHooks
   alias BezgelorWorld.Zone.{Mounts, PlayerQuests, PlayerResources}
   alias BezgelorWorld.Zone.PlayerPaths
@@ -349,6 +349,14 @@ defmodule BezgelorWorld.Zone.Instance do
   @spec broadcast_packet({non_neg_integer(), instance_id()}, struct(), non_neg_integer() | nil) :: :ok
   def broadcast_packet({zone_id, instance_id}, packet, exclude_guid \\ nil),
     do: GenServer.cast(via_tuple(zone_id, instance_id), {:broadcast_packet, packet, exclude_guid})
+
+  @doc """
+  A player's active title changed (`BezgelorWorld.Progress`): the zone keeps it
+  for players who enter later and tells everyone here (ServerTitleSet).
+  """
+  @spec title_changed({non_neg_integer(), instance_id()}, non_neg_integer(), non_neg_integer()) :: :ok
+  def title_changed({zone_id, instance_id}, guid, title_id),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:title_changed, guid, title_id})
 
   @doc """
   A player said something on a local channel (Say, Yell, Emote: players within
@@ -966,6 +974,19 @@ defmodule BezgelorWorld.Zone.Instance do
     {:noreply, state}
   end
 
+  def handle_cast({:title_changed, guid, title_id}, state) do
+    case state.player_info do
+      %{^guid => info} ->
+        info = put_in(info.character, Map.put(info.character, :title, title_id))
+        state = %{state | player_info: Map.put(state.player_info, guid, info)}
+        send_packet_to_players(state, %BezgelorProtocol.Packets.World.ServerTitleSet{guid: guid, title: title_id})
+        {:noreply, state}
+
+      _ ->
+        {:noreply, state}
+    end
+  end
+
   @local_chat_distance 155.0
   @zone_chat 9
 
@@ -1508,6 +1529,7 @@ defmodule BezgelorWorld.Zone.Instance do
   defp state_action?({:quest_advance, _, _, _}), do: true
   defp state_action?({:summon_mount, _, _}), do: true
   defp state_action?({:unlock_mount, _, _}), do: true
+  defp state_action?({:title_grant, _, _}), do: true
   defp state_action?({:heal, _, _}), do: true
   defp state_action?({:absorb, _, _, _}), do: true
   defp state_action?({:consume_absorb, _, _}), do: true
@@ -1536,6 +1558,12 @@ defmodule BezgelorWorld.Zone.Instance do
 
   defp apply_state_action(state, _guid, {:unlock_mount, target, spell4_id}),
     do: unlock_player_mount(state, target, spell4_id)
+
+  # TitleGrant: the player's tracker adds the title (and tells the client).
+  defp apply_state_action(state, _guid, {:title_grant, target, title_id}) do
+    publish_progress(state, target, {:title_grant, title_id})
+    state
+  end
 
   defp apply_state_action(state, _guid, {:heal, target, amount}), do: heal_player(state, target, amount)
 
@@ -1621,6 +1649,7 @@ defmodule BezgelorWorld.Zone.Instance do
     |> Enum.reduce(state, fn guid, state ->
       state = update_quests(state, guid, &PlayerQuests.creature_killed(&1, creature_id))
       state = update_quests(state, guid, &PlayerPaths.creature_killed(&1, creature_id))
+      publish_progress(state, guid, {:kill, creature_id, creature.faction})
 
       update_quests(state, guid, fn info, entity ->
         xp = KillExperience.for_kill(creature_id, creature.level || 1, entity.level || 1)
@@ -1630,6 +1659,15 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   defp credit_kill(state, _guids, _creature), do: state
+
+  # Achievements, titles and reputation (BezgelorWorld.Progress): a message to
+  # the player's tracker, never a wait.
+  defp publish_progress(state, guid, event) do
+    case state.player_info do
+      %{^guid => %{character: %{id: id}}} -> Progress.publish(id, event)
+      _ -> :ok
+    end
+  end
 
   # The killer's loot (BezgelorWorld.KillLoot), straight into its purse and bag:
   # ServerChannelUpdateLoot + ServerCombatReward for credits (NexusForever
@@ -1641,6 +1679,7 @@ defmodule BezgelorWorld.Zone.Instance do
       if credits > 0 do
         case BezgelorDb.Inventory.modify_currency(character_id, :gold, credits) do
           {:ok, currency} ->
+            Progress.publish(character_id, {:currency, 1, credits})
             send_packet_to_player(state, guid, %ServerChannelUpdateLoot{currency_id: 1, amount: credits})
             send_packet_to_player(state, guid, ServerCombatReward.currency(1, currency.gold))
 

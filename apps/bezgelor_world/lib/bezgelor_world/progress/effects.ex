@@ -1,0 +1,83 @@
+defmodule BezgelorWorld.Progress.Effects do
+  @moduledoc """
+  Carries out the effects `BezgelorWorld.Progress.Engine` returns: database
+  writes (`BezgelorWorld.Progress.Store`), packets to the player's
+  connection, the zone showing a new title, realm-first announcements, log
+  lines and telemetry.
+
+  `ctx` is `%{character_id, name, connection, zone, guid}`; `connection` is
+  nil for an offline character (the portal edits one): packets and zone
+  updates are skipped, the rest happens.
+  """
+
+  alias BezgelorProtocol.{Connection, PacketWriter}
+  alias BezgelorProtocol.Packets.World.ServerRealmFirstAchievement
+  alias BezgelorWorld.Progress.Store
+  alias BezgelorWorld.WorldManager
+  alias BezgelorWorld.Zone.Instance
+
+  require Logger
+
+  @spec run([tuple()], map()) :: :ok
+  def run(effects, ctx) do
+    Logger.metadata(character_id: ctx.character_id, character: ctx.name)
+    Enum.each(effects, &effect(&1, ctx))
+  end
+
+  defp effect({:send, packet}, %{connection: pid}) when is_pid(pid), do: send_packet(pid, packet)
+  defp effect({:send, _packet}, _ctx), do: :ok
+
+  defp effect({:save_achievements, rows}, ctx), do: Store.impl().save_achievements(ctx.character_id, rows)
+  defp effect({:delete_achievement, id}, ctx), do: Store.impl().delete_achievement(ctx.character_id, id)
+  defp effect({:save_titles, rows}, ctx), do: Store.impl().save_titles(ctx.character_id, rows)
+  defp effect({:save_active_title, id}, ctx), do: Store.impl().save_active_title(ctx.character_id, id)
+
+  defp effect({:save_reputation, faction, amount}, ctx),
+    do: Store.impl().save_reputation(ctx.character_id, faction, amount)
+
+  defp effect({:delete_reputation, faction}, ctx),
+    do: Store.impl().delete_reputation(ctx.character_id, faction)
+
+  # The zone broadcasts the title to everyone who sees the player (ServerTitleSet).
+  defp effect({:zone_title, title_id}, %{zone: zone, guid: guid}) when not is_nil(zone) and is_integer(guid) do
+    Instance.title_changed(zone, guid, title_id)
+  catch
+    :exit, _ -> :ok
+  end
+
+  defp effect({:zone_title, _title_id}, _ctx), do: :ok
+
+  # Realm First: announce to everyone, once, when nobody completed it before.
+  defp effect({:realm_first, achievement_id}, ctx) do
+    unless Store.impl().completed_by_others?(ctx.character_id, achievement_id) do
+      packet = %ServerRealmFirstAchievement{achievement_id: achievement_id, name: ctx.name}
+      payload = encode(packet)
+
+      count =
+        for {_account, %{connection_pid: pid}} when is_pid(pid) <- WorldManager.list_sessions(), reduce: 0 do
+          n ->
+            Connection.send_packet(pid, packet.__struct__.opcode(), payload)
+            n + 1
+        end
+
+      Logger.info("[Achievement] Realm first: #{ctx.name} completed achievement #{achievement_id}; told #{count} players")
+    end
+
+    :ok
+  end
+
+  defp effect({:log, level, message}, _ctx), do: Logger.log(level, message)
+
+  defp effect({:telemetry, name, measurements, metadata}, _ctx),
+    do: :telemetry.execute(name, measurements, metadata)
+
+  defp send_packet(pid, %module{} = packet) do
+    Logger.debug("[Progress] #{inspect(module)} #{inspect(packet, limit: 8)}")
+    Connection.send_packet(pid, module.opcode(), encode(packet))
+  end
+
+  defp encode(%module{} = packet) do
+    {:ok, writer} = module.write(packet, PacketWriter.new())
+    PacketWriter.to_binary(writer)
+  end
+end

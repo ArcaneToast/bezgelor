@@ -34,8 +34,8 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
     * Path level: NexusForever `GrantLevelUpReward` - PathReward type 0 rows of
       the PathLevel id without flags or prerequisite: items (reason PathReward)
       and spells (the path abilities, added to the spell book now). Titles
-      aren't granted (no title system); NexusForever's level-up spell 53234
-      isn't cast.
+      are published to `BezgelorWorld.Progress` (`{:title_grant, id}`);
+      NexusForever's level-up spell 53234 isn't cast.
   """
 
   import Bitwise
@@ -320,6 +320,7 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
 
     if new.completed and not old.completed do
       Logger.info("[Path] Character #{character_id(info)} completed path mission #{row.id}")
+      publish(info, {:path_mission_completed, info.path.active})
       {info, reward_out} = mission_completed(info, row)
       {info, [update | reward_out]}
     else
@@ -404,13 +405,14 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
 
         new_spells = for r <- rewards, r.spell4Id > 0, do: r.spell4Id
 
-        for r <- rewards, r.characterTitleId > 0,
-            do: Logger.info("[Path] Title #{r.characterTitleId} not granted (no title system)")
+        # NexusForever PathManager.GrantReward: PathReward.characterTitleId -> TitleManager.AddTitle
+        for r <- rewards, r.characterTitleId > 0, do: publish(info, {:title_grant, r.characterTitleId})
 
         {info, out ++ items, spells ++ new_spells}
       end)
 
     info = put_in(info.path.entries[path].level_rewarded, Enum.max(levels))
+    publish(info, {:path_level, path, Enum.max(levels)})
     {info, ability_out} = add_abilities(info, spells)
     {info, out ++ ability_out}
   end
@@ -480,6 +482,7 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
   # client's) and its abilities.
   defp activate_path(info, path, now) do
     Logger.info("[Path] Character #{character_id(info)} changed path to #{path}")
+    publish(info, {:path_changed, path})
     store(info, &Store.impl().set_active_path(&1, path, now))
 
     entries = Map.update!(info.path.entries, path, &%{&1 | unlocked: true})
@@ -660,6 +663,9 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
     if id = character_id(info), do: fun.(id)
     :ok
   end
+
+  # A progression event for BezgelorWorld.Progress (achievements, titles, reputation).
+  defp publish(info, event), do: BezgelorWorld.Progress.publish(character_id(info), event)
 
   defp character_id(info) do
     case Map.get(info.character, :id) do

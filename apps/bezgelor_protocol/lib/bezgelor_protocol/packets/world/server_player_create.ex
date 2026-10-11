@@ -63,7 +63,9 @@ defmodule BezgelorProtocol.Packets.World.ServerPlayerCreate do
             is_pvp_server: false,
             matching_flags: 0,
             inventory: [],
-            money: %{}
+            money: %{},
+            # [{Faction2 id, reputation amount}] (NexusForever ReputationManager)
+            reputations: []
 
   @type t :: %__MODULE__{
           xp: non_neg_integer(),
@@ -80,7 +82,8 @@ defmodule BezgelorProtocol.Packets.World.ServerPlayerCreate do
           is_pvp_server: boolean(),
           matching_flags: non_neg_integer(),
           inventory: [map()],
-          money: %{pos_integer() => non_neg_integer()}
+          money: %{pos_integer() => non_neg_integer()},
+          reputations: [{non_neg_integer(), number()}]
         }
 
   @impl true
@@ -112,9 +115,11 @@ defmodule BezgelorProtocol.Packets.World.ServerPlayerCreate do
       |> PacketWriter.write_bits(packet.bonus_power, 16)
       # Unknown A0
       |> PacketWriter.write_bits(0, 32)
-      # Faction data: faction_id (14 bits) + reputation count (uint16)
+      # Faction data: faction_id (14 bits), reputation count (uint16) and
+      # [Faction2 id 14 bits, amount float32] per faction
       |> PacketWriter.write_bits(packet.faction_id, 14)
-      |> PacketWriter.write_bits(0, 16)
+      |> PacketWriter.write_bits(length(packet.reputations), 16)
+      |> write_reputations(packet.reputations)
       # Pets count
       |> PacketWriter.write_bits(0, 32)
       # Input key set
@@ -142,6 +147,14 @@ defmodule BezgelorProtocol.Packets.World.ServerPlayerCreate do
       |> PacketWriter.flush_bits()
 
     {:ok, writer}
+  end
+
+  defp write_reputations(writer, reputations) do
+    Enum.reduce(reputations, writer, fn {faction_id, amount}, w ->
+      w
+      |> PacketWriter.write_bits(faction_id, 14)
+      |> PacketWriter.write_float32_bits(amount * 1.0)
+    end)
   end
 
   # Money[16] (uint64): NexusForever Player.BuildCreatePacket puts each
@@ -175,8 +188,8 @@ defmodule BezgelorProtocol.Packets.World.ServerPlayerCreate do
   `NetworkItem.write_item/2`, e.g. `NetworkItem.from_db/1`) and money by
   CurrencyType id.
   """
-  @spec from_character(map(), [map()], map()) :: t()
-  def from_character(character, inventory \\ [], money \\ %{}) do
+  @spec from_character(map(), [map()], map(), [{non_neg_integer(), number()}]) :: t()
+  def from_character(character, inventory \\ [], money \\ %{}, reputations \\ []) do
     %__MODULE__{
       xp: character.total_xp || 0,
       rest_bonus_xp: character.rest_bonus_xp || 0,
@@ -185,7 +198,8 @@ defmodule BezgelorProtocol.Packets.World.ServerPlayerCreate do
       faction_id: character.faction_id || 166,
       active_costume_index: character.active_costume_index || -1,
       inventory: inventory,
-      money: money
+      money: money,
+      reputations: reputations
     }
   end
 

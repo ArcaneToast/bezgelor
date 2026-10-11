@@ -1,0 +1,161 @@
+defmodule BezgelorWorld.Progress.Tracker do
+  @moduledoc """
+  One online character's progression: its achievements, titles and reputation
+  (`BezgelorWorld.Progress.Engine` holds the rules; this is the process around
+  them).
+
+  A tracker starts when the player enters the world, lives across zone changes
+  and teleports, and stops with the connection (`Progress.stop/1` on logout, or
+  its monitor on a drop). It is not linked to the connection or the zone, so a
+  crash here loses only the event being handled and neither takes anything
+  down; `restart: :temporary` and the next world entry starts a fresh one from
+  the database, which has everything up to the previous event (every change is
+  written as it happens).
+
+  Events arrive as plain messages (`BezgelorWorld.Progress.publish/2`), so the
+  zone never waits for achievements.
+  """
+
+  use GenServer, restart: :temporary
+
+  alias BezgelorProtocol.{Connection, PacketWriter}
+  alias BezgelorProtocol.Packets.World.ServerAchievementList
+  alias BezgelorWorld.Progress.{Achievements, Effects, Engine, Store, Titles}
+
+  require Logger
+
+  # Timed titles (CharacterTitle lifeTimeSeconds) count down once a minute.
+  @title_tick_ms 60_000
+
+  defstruct [:engine, :connection, :monitor, :zone, :guid, :timer, :ticked_at]
+
+  # Client API
+
+  @doc """
+  Start the tracker for `character` (a map with `:id, :name, :level, :race,
+  :class, :faction_id, :active_path, :world_id, :world_zone_id`) whose client
+  is `connection`.
+  """
+  def start_link(%{character: %{id: id}} = args) do
+    GenServer.start_link(__MODULE__, args, name: via(id))
+  end
+
+  @doc false
+  def via(character_id), do: {:via, Registry, {BezgelorWorld.Progress.Registry, character_id}}
+
+  # Server
+
+  @impl true
+  def init(%{character: character, connection: connection}) do
+    Logger.metadata(character_id: character.id, character: character.name)
+    loaded = Store.impl().load(character.id)
+
+    engine =
+      Engine.new(
+        character.id,
+        character.name,
+        Map.take(character, [:level, :race, :class, :faction_id, :active_path, :world_id, :world_zone_id]),
+        loaded
+      )
+
+    monitor = if is_pid(connection), do: Process.monitor(connection)
+
+    state =
+      schedule(%__MODULE__{
+        engine: engine,
+        connection: connection,
+        monitor: monitor,
+        ticked_at: System.monotonic_time(:second)
+      })
+
+    Logger.info(
+      "[Progress] Tracker started: #{map_size(engine.achievements.rows)} achievements " <>
+        "(#{Achievements.points(engine.achievements)} points), #{Titles.owned_count(engine.titles)} titles, " <>
+        "#{map_size(engine.reputation)} reputations"
+    )
+
+    {:ok, state}
+  end
+
+  @impl true
+  def handle_info({:progress, event}, state) do
+    started = System.monotonic_time()
+    {engine, effects} = Engine.handle(state.engine, event, DateTime.utc_now() |> DateTime.truncate(:second))
+    run(effects, state)
+
+    :telemetry.execute(
+      [:bezgelor, :progress, :event],
+      %{duration: System.monotonic_time() - started, effects: length(effects)},
+      %{kind: kind(event)}
+    )
+
+    {:noreply, schedule(%{state | engine: engine})}
+  end
+
+  def handle_info(:title_tick, state) do
+    now = System.monotonic_time(:second)
+    {engine, effects} = Engine.tick(state.engine, now - state.ticked_at, DateTime.utc_now())
+    run(effects, state)
+    {:noreply, schedule(%{state | engine: engine, ticked_at: now, timer: nil})}
+  end
+
+  def handle_info({:DOWN, ref, :process, _pid, _reason}, %{monitor: ref} = state) do
+    Logger.debug("[Progress] Connection gone; tracker stopping")
+    {:stop, :normal, state}
+  end
+
+  def handle_info(_message, state), do: {:noreply, state}
+
+  @impl true
+  def handle_cast({:attach_zone, zone, guid}, state), do: {:noreply, %{state | zone: zone, guid: guid}}
+  def handle_cast(:detach_zone, state), do: {:noreply, %{state | zone: nil, guid: nil}}
+
+  def handle_cast(:send_initial, state) do
+    packet = %ServerAchievementList{
+      achievements:
+        for({id, row} <- Enum.sort(state.engine.achievements.rows), do: Achievements.client_entry(id, row))
+    }
+
+    if is_pid(state.connection), do: send_to(state.connection, packet)
+    {:noreply, state}
+  end
+
+  @impl true
+  def handle_call({:command, command}, _from, state) do
+    {engine, result, effects} = Engine.command(state.engine, command, DateTime.utc_now() |> DateTime.truncate(:second))
+    run(effects, state)
+    {:reply, result, schedule(%{state | engine: engine})}
+  end
+
+  def handle_call(:state, _from, state), do: {:reply, state.engine, state}
+
+  # A zone/connection is told through effects; the tracker only supplies its identity.
+  defp run(effects, state) do
+    engine = state.engine
+
+    Effects.run(effects, %{
+      character_id: engine.character_id,
+      name: engine.name,
+      connection: state.connection,
+      zone: state.zone,
+      guid: state.guid
+    })
+  end
+
+  # (Re)arm the title countdown while a timed title is owned.
+  defp schedule(%{timer: nil} = state) do
+    if Titles.timed?(state.engine.titles),
+      do: %{state | timer: Process.send_after(self(), :title_tick, @title_tick_ms)},
+      else: state
+  end
+
+  defp schedule(state), do: state
+
+  defp kind(event) when is_tuple(event), do: elem(event, 0)
+  defp kind(event), do: event
+
+  defp send_to(pid, %module{} = packet) do
+    {:ok, writer} = module.write(packet, PacketWriter.new())
+    Connection.send_packet(pid, module.opcode(), PacketWriter.to_binary(writer))
+  end
+end

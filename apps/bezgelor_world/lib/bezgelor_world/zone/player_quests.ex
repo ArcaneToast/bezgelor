@@ -249,6 +249,7 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     zone_set = MapSet.new(zones)
     match? = fn _q, o -> o.type == @enter_zone and o.data in zone_set end
     {info, out} = run(info, :enter_zone, zone_id, QuestLog.objective_update_matching(log(info), match?, 1))
+    publish(info, {:zone_entered, zones, world_id})
     player = communicator_player(info, Map.get(ctx, :unit, %{}))
 
     calls =
@@ -337,7 +338,9 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   defp state_changed(info, quest_id, state) do
     cond do
       state == QuestLog.state(:accepted) -> quest_accepted(info, quest_id)
-      state == QuestLog.state(:completed) -> objective(info, @complete_quest, quest_id, 1)
+      state == QuestLog.state(:completed) ->
+        publish(info, {:quest_complete, quest_id})
+        objective(info, @complete_quest, quest_id, 1)
       true -> {info, []}
     end
   end
@@ -415,6 +418,7 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     # SpellManager.GrantSpells (new abilities for the level) - both need packets
     # and the Ability inventory that aren't ported yet.
     Logger.info("[Quest] Character #{Map.get(info.character, :id)} reached level #{level}")
+    publish(info, {:level, level})
 
     stat =
       for l <- levels do
@@ -534,6 +538,8 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
       id ->
         case Store.impl().add_currency(id, currency_type, amount) do
           {:ok, total} ->
+            publish(info, {:currency, currency_type, amount})
+
             {info,
              [
                player(%ServerCombatReward{
@@ -559,6 +565,12 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     {info, Enum.map(packets, &player/1) ++ more}
   end
 
+  # Quest2 reputation rewards (Info.reward_reputations): the tracker applies them.
+  defp perform(info, {:reputation, faction, amount}) do
+    publish(info, {:reputation_gain, faction, amount, :quest})
+    {info, []}
+  end
+
   defp perform(info, {:unhandled_reward, type, reward_id}) do
     Logger.warning("[Quest] Unhandled quest reward type #{type} (Quest2Reward #{reward_id})")
     {info, []}
@@ -575,6 +587,9 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
       _ -> nil
     end
   end
+
+  # A progression event for BezgelorWorld.Progress (achievements, titles, reputation).
+  defp publish(info, event), do: BezgelorWorld.Progress.publish(character_id(info), event)
 
   defp player(%module{} = packet), do: {:player, module.opcode(), encode(packet)}
   defp all(%module{} = packet), do: {:all, module.opcode(), encode(packet)}

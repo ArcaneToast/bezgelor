@@ -1,7 +1,7 @@
 defmodule BezgelorDb.AchievementsTest do
   use ExUnit.Case
 
-  alias BezgelorDb.{Accounts, Characters, Achievements, Repo}
+  alias BezgelorDb.{Accounts, Achievements, Characters, Realms, Reputations, Repo, Titles}
 
   @moduletag :database
 
@@ -14,17 +14,21 @@ defmodule BezgelorDb.AchievementsTest do
     :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
     Ecto.Adapters.SQL.Sandbox.mode(Repo, {:shared, self()})
 
-    # Create test account and character
     email = "ach_test#{System.unique_integer([:positive])}@test.com"
     {:ok, account} = Accounts.create_account(email, "password123")
 
+    realm =
+      List.first(Realms.list_realms()) ||
+        elem(Realms.create_realm(%{name: "Ach", address: "127.0.0.1", port: 24000, type: :pve}), 1)
+
     {:ok, character} =
       Characters.create_character(account.id, %{
+        realm_id: realm.id,
         name: "AchTester#{System.unique_integer([:positive])}",
         sex: 0,
-        race: 0,
-        class: 0,
-        faction_id: 166,
+        race: 1,
+        class: 1,
+        faction_id: 167,
         world_id: 1,
         world_zone_id: 1
       })
@@ -32,138 +36,98 @@ defmodule BezgelorDb.AchievementsTest do
     {:ok, account: account, character: character}
   end
 
-  describe "update_progress/5" do
-    test "creates and updates progress", %{character: character} do
-      {:ok, ach, :progress} = Achievements.update_progress(character.id, 1001, 5, 10)
+  describe "achievements" do
+    test "save_all upserts counters and completion", %{character: character} do
+      assert :ok =
+               Achievements.save_all(character.id, [
+                 %{achievement_id: 1001, data0: 5, data1: 0, date_completed: nil},
+                 %{achievement_id: 1002, data0: 1, data1: 3, date_completed: nil}
+               ])
 
-      assert ach.achievement_id == 1001
-      assert ach.progress == 5
-      refute ach.completed
+      assert [%{achievement_id: 1001, data0: 5}, %{achievement_id: 1002, data1: 3}] =
+               Achievements.list(character.id)
+
+      done = DateTime.utc_now()
+
+      assert :ok =
+               Achievements.save_all(character.id, [
+                 %{achievement_id: 1001, data0: 10, data1: 0, date_completed: done}
+               ])
+
+      row = Achievements.get(character.id, 1001)
+      assert row.data0 == 10
+      assert row.date_completed
+      assert length(Achievements.list(character.id)) == 2
     end
 
-    test "completes when target reached", %{character: character} do
-      {:ok, ach, :completed} = Achievements.update_progress(character.id, 1001, 10, 10, 15)
+    test "delete removes the row", %{character: character} do
+      Achievements.save_all(character.id, [
+        %{achievement_id: 7, data0: 1, data1: 0, date_completed: nil}
+      ])
 
-      assert ach.completed
-      assert ach.points_awarded == 15
-      assert ach.completed_at != nil
+      assert Achievements.delete(character.id, 7) == 1
+      assert Achievements.get(character.id, 7) == nil
     end
 
-    test "returns already_complete for completed achievement", %{character: character} do
-      {:ok, _, :completed} = Achievements.update_progress(character.id, 1001, 10, 10)
-      {:ok, ach, :already_complete} = Achievements.update_progress(character.id, 1001, 15, 10)
+    test "first_completions names the earliest completer", %{account: account, character: first} do
+      realm = List.first(Realms.list_realms())
 
-      assert ach.completed
-      assert ach.progress == 10  # Not updated
-    end
-  end
+      {:ok, second} =
+        Characters.create_character(account.id, %{
+          realm_id: realm.id,
+          name: "AchSecond#{System.unique_integer([:positive])}",
+          sex: 0,
+          race: 1,
+          class: 1,
+          faction_id: 167,
+          world_id: 1,
+          world_zone_id: 1
+        })
 
-  describe "increment_progress/5" do
-    test "increments progress by amount", %{character: character} do
-      {:ok, _, :progress} = Achievements.increment_progress(character.id, 1001, 3, 10)
-      {:ok, ach, :progress} = Achievements.increment_progress(character.id, 1001, 4, 10)
+      early = ~U[2026-10-01 10:00:00Z]
+      late = ~U[2026-10-02 10:00:00Z]
 
-      assert ach.progress == 7
-    end
+      Achievements.save_all(second.id, [
+        %{achievement_id: 99_001, data0: 1, data1: 0, date_completed: late}
+      ])
 
-    test "completes when increment reaches target", %{character: character} do
-      {:ok, _, :progress} = Achievements.increment_progress(character.id, 1001, 8, 10)
-      {:ok, ach, :completed} = Achievements.increment_progress(character.id, 1001, 5, 10)
+      Achievements.save_all(first.id, [
+        %{achievement_id: 99_001, data0: 1, data1: 0, date_completed: early}
+      ])
 
-      assert ach.completed
-      # Progress is set to target when completing
-      assert ach.progress == 10
-    end
-  end
+      assert [%{character_id: id, date_completed: ^early}] =
+               Achievements.first_completions(ids: [99_001])
 
-  describe "update_criteria/6" do
-    test "updates criteria progress", %{character: character} do
-      all_criteria = ["crit_a", "crit_b", "crit_c"]
-
-      {:ok, ach, :progress} =
-        Achievements.update_criteria(character.id, 1001, "crit_a", true, all_criteria)
-
-      assert ach.criteria_progress["crit_a"] == true
-      refute ach.completed
-    end
-
-    test "completes when all criteria met", %{character: character} do
-      all_criteria = ["crit_a", "crit_b"]
-
-      {:ok, _, :progress} =
-        Achievements.update_criteria(character.id, 1001, "crit_a", true, all_criteria)
-
-      {:ok, ach, :completed} =
-        Achievements.update_criteria(character.id, 1001, "crit_b", true, all_criteria)
-
-      assert ach.completed
-    end
-  end
-
-  describe "complete/3" do
-    test "directly completes achievement", %{character: character} do
-      {:ok, ach, :completed} = Achievements.complete(character.id, 1001, 25)
-
-      assert ach.completed
-      assert ach.points_awarded == 25
+      assert id == first.id
+      assert Achievements.completed_by_others?(second.id, 99_001)
+      refute Achievements.completed_by_others?(first.id, 99_002)
     end
   end
 
-  describe "queries" do
-    test "get_achievements returns all", %{character: character} do
-      Achievements.complete(character.id, 1001, 10)
-      Achievements.update_progress(character.id, 1002, 5, 10)
+  describe "titles" do
+    test "save, revoke and the active title", %{character: character} do
+      Titles.save(character.id, %{title_id: 5, time_remaining: 0, revoked: false})
+      Titles.save(character.id, %{title_id: 9, time_remaining: 3600, revoked: false})
+      Titles.save(character.id, %{title_id: 9, time_remaining: 3000, revoked: true})
 
-      achievements = Achievements.get_achievements(character.id)
+      assert [%{title_id: 5, revoked: false}, %{title_id: 9, revoked: true, time_remaining: 3000}] =
+               Titles.list(character.id)
 
-      assert length(achievements) == 2
-    end
-
-    test "get_completed returns only completed", %{character: character} do
-      Achievements.complete(character.id, 1001, 10)
-      Achievements.update_progress(character.id, 1002, 5, 10)
-
-      completed = Achievements.get_completed(character.id)
-
-      assert length(completed) == 1
-      assert hd(completed).achievement_id == 1001
-    end
-
-    test "completed? returns correct status", %{character: character} do
-      refute Achievements.completed?(character.id, 1001)
-
-      Achievements.complete(character.id, 1001, 10)
-
-      assert Achievements.completed?(character.id, 1001)
-    end
-
-    test "total_points sums completed", %{character: character} do
-      Achievements.complete(character.id, 1001, 10)
-      Achievements.complete(character.id, 1002, 25)
-      Achievements.update_progress(character.id, 1003, 5, 10, 15)  # Not complete
-
-      assert Achievements.total_points(character.id) == 35
-    end
-
-    test "completed_count counts completed", %{character: character} do
-      Achievements.complete(character.id, 1001, 10)
-      Achievements.complete(character.id, 1002, 25)
-      Achievements.update_progress(character.id, 1003, 5, 10)
-
-      assert Achievements.completed_count(character.id) == 2
+      assert Titles.active(character.id) == 0
+      Titles.set_active(character.id, 5)
+      assert Titles.active(character.id) == 5
+      assert Titles.delete(character.id, 9) == 1
     end
   end
 
-  describe "recent_completions/2" do
-    test "returns recent in order", %{character: character} do
-      Achievements.complete(character.id, 1001, 10)
-      Process.sleep(10)  # Ensure different timestamps
-      Achievements.complete(character.id, 1002, 10)
+  describe "reputations" do
+    test "save stores the absolute amount", %{character: character} do
+      Reputations.save(character.id, 260, 150.0)
+      Reputations.save(character.id, 260, 175.5)
+      Reputations.save(character.id, 927, -20)
 
-      recent = Achievements.recent_completions(character.id, 5)
-
-      assert length(recent) == 2
-      assert hd(recent).achievement_id == 1002  # Most recent first
+      assert %{260 => 175.5, 927 => -20.0} == Reputations.amounts(character.id)
+      assert Reputations.delete(character.id, 927) == 1
     end
   end
 end

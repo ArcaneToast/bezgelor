@@ -37,7 +37,6 @@ defmodule BezgelorDb.Schema.Account do
           game_token: String.t() | nil,
           session_key: String.t() | nil,
           session_key_created_at: DateTime.t() | nil,
-          active_title_id: integer() | nil,
           # Portal fields
           email_verified_at: DateTime.t() | nil,
           totp_secret_encrypted: binary() | nil,
@@ -58,7 +57,6 @@ defmodule BezgelorDb.Schema.Account do
     field :game_token, :string
     field :session_key, :string
     field :session_key_created_at, :utc_datetime
-    field :active_title_id, :integer
 
     # Portal fields
     field :email_verified_at, :utc_datetime
@@ -89,7 +87,7 @@ defmodule BezgelorDb.Schema.Account do
   @spec changeset(t(), map()) :: Ecto.Changeset.t()
   def changeset(account, attrs) do
     account
-    |> cast(attrs, [:email, :salt, :verifier, :game_token, :session_key, :active_title_id])
+    |> cast(attrs, [:email, :salt, :verifier, :game_token, :session_key])
     |> validate_required([:email, :salt, :verifier])
     |> validate_format(:email, ~r/^[^\s]+@[^\s]+\.[^\s]+$/, message: "has invalid format")
     |> update_change(:email, &String.downcase/1)

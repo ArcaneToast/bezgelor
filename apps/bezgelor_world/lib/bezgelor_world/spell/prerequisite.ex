@@ -48,6 +48,11 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_class 3
   @type_quest_state 6
   @type_other_prerequisite 11
+  @type_achievement_state 7
+  @type_path 52
+  @type_world 109
+  @type_base_faction 250
+  @type_purchased_title 288
   @type_under_spell 15
   @type_in_combat 28
   @type_vital 73
@@ -146,6 +151,36 @@ defmodule BezgelorWorld.Spell.Prerequisite do
     state = BezgelorWorld.Quest.QuestLog.quest_state(log, quest_id)
     if comparison == @equal, do: state == value, else: state != value
   end
+
+  # The checks achievements read (the unit is `BezgelorWorld.Progress.Engine`'s):
+
+  # NexusForever PrerequisiteCheckBaseFaction: the player's base faction
+  # (Dominion 166, Exile 167) equal / not equal to `value`.
+  defp condition_met?({@type_base_faction, comparison, _object_id, value}, %{faction: faction})
+       when comparison in [@equal, @not_equal] and is_integer(faction),
+       do: compare_value(comparison, faction, value)
+
+  # NexusForever PrerequisiteCheckPath: the active path (`value`) equals the unit's.
+  defp condition_met?({@type_path, @equal, _object_id, value}, %{path: path}) when is_integer(path),
+    do: path == value
+
+  # NexusForever PrerequisiteCheckAchievementState: the achievement `objectId`
+  # is (not) completed.
+  defp condition_met?({@type_achievement_state, comparison, achievement_id, _value}, %{achievements: done})
+       when comparison in [@equal, @not_equal],
+       do: compare_membership(comparison, achievement_id, done)
+
+  # NexusForever PrerequisiteCheckPurchasedTitle: the title `objectId` is (not) owned.
+  defp condition_met?({@type_purchased_title, comparison, title_id, _value}, %{titles: titles})
+       when comparison in [@equal, @not_equal],
+       do: compare_membership(comparison, title_id, titles)
+
+  # WorldRequirement (not in NexusForever): the unit is (not) in the World
+  # `objectId`. Achievements use it to keep a kill count out of instances and
+  # battlegrounds; only the first world of an entry is read.
+  defp condition_met?({@type_world, comparison, world_id, _value}, %{world_id: current})
+       when comparison in [@equal, @not_equal] and is_integer(current),
+       do: compare_value(comparison, current, world_id)
 
   defp condition_met?({type, _comparison, _object_id, _value}, _unit) do
     Logger.debug("Unhandled prerequisite type #{type}")

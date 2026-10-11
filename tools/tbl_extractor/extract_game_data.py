@@ -237,7 +237,39 @@ TABLE_CONFIG = {
     'Faction2.tbl': {
         'output': 'Faction2.json',
         'key': 'faction2',
-        'transform': lambda records: [select_fields(r, ['ID', 'faction2IdParent', 'flags']) for r in records],
+        # name/order feed the reputation window; flags: bit 0 = no reputation
+        # tracking, bit 1 = label (header), bit 2 = top-level tab
+        'transform': lambda records: [select_fields(r, ['ID', 'faction2IdParent', 'flags',
+                                                        'localizedTextIdName', 'orderIndex']) for r in records],
+        'compact': True
+    },
+    # Achievements: criteria rows, checklist bits and the category tree
+    'Achievement.tbl': {
+        'output': 'achievements.json',
+        'key': 'achievement',
+        'transform': lambda records: records
+    },
+    'AchievementChecklist.tbl': {
+        'output': 'achievement_checklists.json',
+        'key': 'achievementchecklist',
+        'transform': lambda records: records
+    },
+    'AchievementCategory.tbl': {
+        'output': 'achievement_categories.json',
+        'key': 'achievementcategory',
+        'transform': lambda records: records
+    },
+    # Titles (CharacterTitle: category, name/title text, activation spell, lifetime)
+    'CharacterTitle.tbl': {
+        'output': 'CharacterTitle.json',
+        'key': 'charactertitle',
+        'transform': lambda records: records,
+        'compact': True
+    },
+    'CharacterTitleCategory.tbl': {
+        'output': 'CharacterTitleCategory.json',
+        'key': 'charactertitlecategory',
+        'transform': lambda records: records,
         'compact': True
     },
     'Faction2Relationship.tbl': {

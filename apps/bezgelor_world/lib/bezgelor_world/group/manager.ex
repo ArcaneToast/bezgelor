@@ -146,6 +146,11 @@ defmodule BezgelorWorld.Group.Manager do
     {core, out} = fun.(state.core)
     Enum.each(out, &deliver(core, &1))
     sync_table(state.core, core)
+
+    # Achievements: "You joined a group" (BezgelorWorld.Progress).
+    for cid <- Map.keys(core.membership), not Map.has_key?(state.core.membership, cid),
+        do: BezgelorWorld.Progress.publish(cid, {:group_joined})
+
     %{state | core: core}
   end
 

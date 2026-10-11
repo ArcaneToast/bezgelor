@@ -1,226 +1,198 @@
 defmodule BezgelorData.AchievementTypes do
   @moduledoc """
-  Maps WildStar achievement type IDs to event types.
+  What each `Achievement.achievementTypeId` counts.
 
-  Based on analysis of 4,943 achievements across 83 unique types.
-  Each achievement type ID maps to an event type that triggers progress.
+  The client has no table for this: the server decides what advances an
+  achievement. NexusForever names five types (1 KillCreatureEntry,
+  2 KillCreatureGroup, 3 QuestComplete, 53 MapComplete, 80 ItemConsume); the
+  rest are read from the data: each type's descriptions ("You killed ...",
+  "You reached level 10"), its `objectId` / `objectIdAlt` / `value` columns, and
+  whether the objectIds in its AchievementChecklist rows resolve to quests,
+  creatures, zones, taxi nodes and so on. See `docs/research/2026-10-11-progression.md`
+  for the survey of all 83 types.
 
-  ## Type Categories
+  A type is either **implemented** (`info/1` returns a map) or **unreachable**
+  (`status/1` says why: the system it counts does not exist yet, or it is
+  driven by a server script whose ids no table explains).
 
-  - Kill/Combat: Types 2, 61, 105
-  - Quest: Types 35, 77
-  - Exploration/Zone: Types 5, 8, 12, 121
-  - Dungeon/Instance: Types 6, 7, 38, 54, 80, 97, 98, 103
-  - Path: Types 37, 40, 96
-  - Tradeskill: Types 87, 88, 94, 102
-  - Challenge: Types 44, 45
-  - PvP: Types 33, 76
-  - Datacube/Lore: Types 1, 15, 46, 82
-  - Event: Types 57, 116, 137, 143, 157
-  - Social/Economy: Types 9, 63
-  - Housing: Types 53, 65
-  - Adventure: Types 42, 67
-  - Meta: Types 104, 141
-  - Progression: Types 3, 13, 16
+  An implemented type has
 
-  ## Unmapped Types (312 achievements across 45 minor types)
-
-  These are handled as generic/counter achievements:
-  14, 15, 22, 26, 46, 54, 55, 56, 62, 64, 66, 68, 72, 73, 75, 79, 83, 85, 86,
-  89, 92, 97, 98, 101, 103, 106, 107, 108, 109, 111, 112, 113, 114, 118, 121,
-  129, 130, 131, 133, 137, 140, 143, 152, 156, 157
+    * `kind` - the event it listens for (see `BezgelorWorld.Progress`)
+    * `style` -
+        * `:count`: `Data0` counts events, completing at `value`
+          (NexusForever `Data0 += count`);
+        * `:checklist`: each AchievementChecklist row is a bit of `Data0` /
+          `Data1`, set when an event matches the row's `objectId`;
+        * `:reach`: `Data0` follows a level the event reports (level, path
+          level, titles owned) and completes when it reaches `value`
+    * `zero` - what `objectId == 0` means: `:any` (every event of the kind),
+      `:exact` (the id 0 itself: path 0 is Soldier) or `:skip` (nothing to
+      match: the achievement is script-driven)
+    * `alt` - how `objectIdAlt` is matched: `:equal`, or `:at_least` (the event
+      must report at least that level: reputation)
   """
 
-  # Kill/Combat achievements (506 achievements)
-  @kill_types [2, 61, 105]
+  @implemented %{
+    # objectId = Creature2 id
+    1 => %{kind: :kill_creature, style: :count, zero: :skip, alt: :equal},
+    # objectId = TargetGroup id
+    2 => %{kind: :kill_group, style: :count, zero: :skip, alt: :equal},
+    # boss kills: checklist rows hold Creature2 ids (dungeons and adventures)
+    5 => %{kind: :kill_creature, style: :checklist, zero: :skip, alt: :equal},
+    # chains and episodes / "find and complete N quests in a zone": checklist rows hold Quest2 ids
+    6 => %{kind: :quest, style: :checklist, zero: :skip, alt: :equal},
+    45 => %{kind: :quest, style: :checklist, zero: :skip, alt: :equal},
+    # "discover" / "enter" a zone: checklist rows hold WorldZone ids
+    8 => %{kind: :zone, style: :checklist, zero: :skip, alt: :equal},
+    # "You reached level N" (value = N)
+    54 => %{kind: :level, style: :reach, zero: :any, alt: :equal},
+    # "You earned N titles"
+    56 => %{kind: :title_count, style: :reach, zero: :any, alt: :equal},
+    # objectId = Faction2 id, objectIdAlt = FactionLevel (10 = Beloved)
+    42 => %{kind: :reputation, style: :count, zero: :skip, alt: :at_least},
+    # "completed N <path> missions" (the path comes from the prerequisite)
+    62 => %{kind: :path_mission, style: :count, zero: :any, alt: :equal},
+    # "reached path level N as a ..." (objectId = path, 0 = Soldier)
+    64 => %{kind: :path_level, style: :reach, zero: :exact, alt: :equal},
+    # objectId = CurrencyType id ("earned N platinum", "collected N OmniBits")
+    75 => %{kind: :currency, style: :count, zero: :skip, alt: :equal},
+    137 => %{kind: :currency, style: :count, zero: :skip, alt: :equal},
+    # "unlocked all major taxi kiosks": checklist rows hold TaxiNode ids
+    101 => %{kind: :taxi, style: :checklist, zero: :skip, alt: :equal},
+    # "You joined a group"
+    107 => %{kind: :group_joined, style: :count, zero: :any, alt: :equal},
+    # "found X and flexed at him": checklist rows hold Creature2 id + emote id (alt)
+    104 => %{kind: :emote, style: :checklist, zero: :skip, alt: :equal}
+  }
 
-  # Quest achievements (830 achievements)
-  @quest_types [35, 77]
+  # Why each other type cannot advance yet. Counts are in the research doc.
+  @unreachable %{
+    # Script-driven: objectId is a server-script id (or 0) that no client table explains.
+    12 => {:script, "scripted counters and events (842 achievements): objectId is a script id"},
+    13 => {:script, "scripted collections: checklist rows have no resolvable ids"},
+    14 => {:script, "used an item during an event"},
+    15 => {:script, "interacted with a scripted object (datacubes, lockboxes)"},
+    16 => {:script, "lore journals (checklist of datacube ids)"},
+    22 => {:script, "lit lanterns at night"},
+    26 => {:script, "ate a quest food N times"},
+    65 => {:script, "found a hidden spot / jumped a waterfall (trigger volumes)"},
+    66 => {:script, "Soldier disguise gun"},
+    68 => {:script, "burned corpses, fed jabbits (event counters)"},
+    79 => {:script, "no description; objectId is a script id"},
+    82 => {:script, "found a Secret Stash (interaction)"},
+    9 => {:script, "mixed quest/creature checklists with scripted conditions"},
+    38 => {:script, "pre-order and edition unlocks (entitlements)"},
+    63 => {:script, "path mission sub-types and helped-NPC events"},
+    # Tradeskills (crafting, salvaging, schematics): no tradeskill system yet.
+    33 => {:tradeskill, "salvaged items"},
+    35 => {:tradeskill, "crafted items (797 achievements)"},
+    37 => {:tradeskill, "reached a tradeskill tier"},
+    40 => {:tradeskill, "crafted every piece of a set"},
+    44 => {:tradeskill, "learned schematics (mixed checklist)"},
+    76 => {:tradeskill, "crafting counts"},
+    77 => {:tradeskill, "salvage counts"},
+    7 => {:tradeskill, "schematics plus quests (mixed checklist: ids are ambiguous)"},
+    80 => {:items, "ItemConsume: no consumable use yet"},
+    46 => {:items, "items collected and turned in to a quest giver (objectId = item)"},
+    # PvP, duels, arenas, battlegrounds
+    55 => {:pvp, "rated arena seasons"},
+    61 => {:pvp, "kill streaks"},
+    87 => {:pvp, "player kills"},
+    88 => {:pvp, "control point kills"},
+    94 => {:pvp, "personal arena rating"},
+    96 => {:pvp, "battleground match statistics"},
+    97 => {:pvp, "duels fought (duels are not on main yet)"},
+    98 => {:pvp, "duels won"},
+    102 => {:pvp, "team arena rating"},
+    # Instances, public events, challenges
+    57 => {:instances, "medals in dungeons and public events"},
+    85 => {:challenges, "challenges in a zone"},
+    86 => {:challenges, "gold challenges"},
+    116 => {:instances, "realm firsts (dungeon and raid kills)"},
+    121 => {:challenges, "bronze or better per zone"},
+    143 => {:instances, "boss kills in later content"},
+    157 => {:instances, "unlock tiers"},
+    # Guild, circles, friends, housing
+    3 => {:guild, "guild quest completions (guild achievements are a separate tree)"},
+    67 => {:guild, "guild reputations"},
+    72 => {:guild, "guild challenges"},
+    89 => {:guild, "guild influence"},
+    92 => {:guild, "guild path levels"},
+    103 => {:guild, "guild class levels"},
+    105 => {:guild, "guild critical hits"},
+    106 => {:guild, "joined a guild or circle"},
+    108 => {:social, "added a friend (friends are not on main yet)"},
+    109 => {:housing, "set a neighbour"},
+    111 => {:housing, "placed plugs"},
+    112 => {:housing, "visitors"},
+    113 => {:housing, "decor purchases"},
+    114 => {:housing, "house types"},
+    # Zone map, contracts, reward tracks, misc
+    53 => {:map, "MapComplete: zone map reveal (no map exploration yet)"},
+    73 => {:misc, "access to a raid"},
+    83 => {:misc, "settler structures"},
+    118 => {:misc, "two-step verification"},
+    129 => {:contracts, "reward tracks"},
+    130 => {:contracts, "contracts by level"},
+    131 => {:contracts, "contracts by kind"},
+    133 => {:contracts, "contracts"},
+    140 => {:items, "premium fabkits owned"},
+    141 => {:items, "costume sets owned"},
+    152 => {:misc, "primal essences collected"},
+    156 => {:misc, "primal matrix spending"}
+  }
 
-  # Exploration/Zone achievements (984 achievements)
-  @zone_types [5, 8, 12, 121]
+  @doc "The implementation of a type, or nil when it is unreachable."
+  @spec info(integer()) :: map() | nil
+  def info(type_id), do: Map.get(@implemented, type_id)
 
-  # Dungeon/Instance achievements (688 achievements)
-  @dungeon_types [6, 7, 38, 54, 80, 97, 98, 103]
+  @doc "Is the type implemented?"
+  @spec implemented?(integer()) :: boolean()
+  def implemented?(type_id), do: Map.has_key?(@implemented, type_id)
 
-  # Path achievements (380 achievements)
-  @path_types [37, 40, 96]
-
-  # Tradeskill achievements (202 achievements)
-  @tradeskill_types [87, 88, 94, 102]
-
-  # Challenge achievements (184 achievements)
-  @challenge_types [44, 45]
-
-  # PvP achievements (117 achievements)
-  @pvp_types [33, 76]
-
-  # Datacube/Lore achievements (148 achievements)
-  @datacube_types [1, 15, 46, 82]
-
-  # Event achievements (258 achievements)
-  @event_types [57, 116, 137, 143, 157]
-
-  # Social/Economy achievements (135 achievements)
-  @social_types [9, 63]
-
-  # Housing achievements (49 achievements)
-  @housing_types [53, 65]
-
-  # Adventure achievements (29 achievements)
-  @adventure_types [42, 67]
-
-  # Meta achievements - triggered by other achievements (22 achievements)
-  @meta_types [104, 141]
-
-  # Level/Currency/Progression achievements (50 achievements)
-  @progression_types [3, 13, 16]
-
-  # Mount/Pet achievements (14 achievements)
-  @mount_types [72, 86]
-
-  # Reputation achievements (19 achievements) - shares type 13 with progression
-  # Note: Type 13 is in @progression_types for reputation-based progression
-
-  @doc """
-  Get event type for achievement type ID.
-
-  Returns the event type atom that triggers this achievement, or nil if unknown.
-
-  ## Examples
-
-      iex> AchievementTypes.event_type(2)
-      :kill
-
-      iex> AchievementTypes.event_type(35)
-      :quest_complete
-
-      iex> AchievementTypes.event_type(9999)
-      nil
-  """
-  @spec event_type(non_neg_integer()) :: atom() | nil
-  def event_type(type_id) when type_id in @kill_types, do: :kill
-  def event_type(type_id) when type_id in @quest_types, do: :quest_complete
-  def event_type(type_id) when type_id in @zone_types, do: :zone_explore
-  def event_type(type_id) when type_id in @dungeon_types, do: :dungeon_complete
-  def event_type(type_id) when type_id in @path_types, do: :path_mission
-  def event_type(type_id) when type_id in @tradeskill_types, do: :tradeskill
-  def event_type(type_id) when type_id in @challenge_types, do: :challenge_complete
-  def event_type(type_id) when type_id in @pvp_types, do: :pvp
-  def event_type(type_id) when type_id in @datacube_types, do: :datacube
-  def event_type(type_id) when type_id in @event_types, do: :event
-  def event_type(type_id) when type_id in @social_types, do: :social
-  def event_type(type_id) when type_id in @housing_types, do: :housing
-  def event_type(type_id) when type_id in @adventure_types, do: :adventure_complete
-  def event_type(type_id) when type_id in @meta_types, do: :meta
-  def event_type(type_id) when type_id in @progression_types, do: :progression
-  def event_type(type_id) when type_id in @mount_types, do: :mount
-  def event_type(_), do: nil
-
-  @doc """
-  Check if achievement type uses objectId as the specific target.
-
-  These achievement types track a specific object (creature, quest, datacube, etc.)
-  and should be indexed by that object ID for O(1) lookup.
-
-  ## Examples
-
-      iex> AchievementTypes.uses_object_id?(2)
-      true
-
-      iex> AchievementTypes.uses_object_id?(61)
-      false
-  """
-  @spec uses_object_id?(non_neg_integer()) :: boolean()
-  def uses_object_id?(type_id) do
-    type_id in (@kill_types -- [61, 105]) ++
-               @quest_types ++
-               @datacube_types ++
-               @housing_types ++
-               @adventure_types ++
-               [37, 42, 46, 82]
+  @doc "`:implemented` or `{category, why}` for a type; `:unknown` for one the data has not shown."
+  @spec status(integer()) :: :implemented | {atom(), String.t()} | :unknown
+  def status(type_id) do
+    cond do
+      implemented?(type_id) -> :implemented
+      match?({_, _}, Map.get(@unreachable, type_id)) -> Map.fetch!(@unreachable, type_id)
+      true -> :unknown
+    end
   end
 
-  @doc """
-  Check if achievement type uses value as a counter target.
+  @doc "All implemented type ids."
+  @spec implemented() :: [integer()]
+  def implemented, do: @implemented |> Map.keys() |> Enum.sort()
 
-  These achievement types count occurrences (kill X creatures, complete X quests)
-  and should be indexed with :any target for counter-based tracking.
-
-  ## Examples
-
-      iex> AchievementTypes.uses_counter?(61)
-      true
-
-      iex> AchievementTypes.uses_counter?(2)
-      false
-  """
-  @spec uses_counter?(non_neg_integer()) :: boolean()
-  def uses_counter?(type_id) do
-    type_id in [61, 77, 87, 88, 94, 102, 33, 76, 3, 13, 105]
-  end
+  @doc "The event kinds that implemented types listen for."
+  @spec kinds() :: [atom()]
+  def kinds, do: @implemented |> Map.values() |> Enum.map(& &1.kind) |> Enum.uniq() |> Enum.sort()
 
   @doc """
-  Get all type IDs for a given event type.
-
-  ## Examples
-
-      iex> AchievementTypes.types_for_event(:kill)
-      [2, 61, 105]
-  """
-  @spec types_for_event(atom()) :: [non_neg_integer()]
-  def types_for_event(:kill), do: @kill_types
-  def types_for_event(:quest_complete), do: @quest_types
-  def types_for_event(:zone_explore), do: @zone_types
-  def types_for_event(:dungeon_complete), do: @dungeon_types
-  def types_for_event(:path_mission), do: @path_types
-  def types_for_event(:tradeskill), do: @tradeskill_types
-  def types_for_event(:challenge_complete), do: @challenge_types
-  def types_for_event(:pvp), do: @pvp_types
-  def types_for_event(:datacube), do: @datacube_types
-  def types_for_event(:event), do: @event_types
-  def types_for_event(:social), do: @social_types
-  def types_for_event(:housing), do: @housing_types
-  def types_for_event(:adventure_complete), do: @adventure_types
-  def types_for_event(:meta), do: @meta_types
-  def types_for_event(:progression), do: @progression_types
-  def types_for_event(:mount), do: @mount_types
-  def types_for_event(_), do: []
-
-  @doc """
-  Get all supported event types.
-  """
-  @spec all_event_types() :: [atom()]
-  def all_event_types do
-    [
-      :kill,
-      :quest_complete,
-      :zone_explore,
-      :dungeon_complete,
-      :path_mission,
-      :tradeskill,
-      :challenge_complete,
-      :pvp,
-      :datacube,
-      :event,
-      :social,
-      :housing,
-      :adventure_complete,
-      :meta,
-      :progression,
-      :mount
-    ]
-  end
-
-  @doc """
-  Get point value for achievement point enum.
-
-  WildStar achievements have point values 0-3 mapped to actual points.
+  Achievement points for `achievementPointEnum` (NexusForever
+  `BaseAchievementManager.GetAchievementPoints`).
   """
   @spec points_for_enum(non_neg_integer()) :: non_neg_integer()
-  def points_for_enum(0), do: 0
-  def points_for_enum(1), do: 5
-  def points_for_enum(2), do: 10
-  def points_for_enum(3), do: 25
+  def points_for_enum(1), do: 10
+  def points_for_enum(2), do: 25
+  def points_for_enum(3), do: 50
   def points_for_enum(_), do: 0
+
+  @doc "Achievement flag: a guild achievement (NexusForever `AchievementFlags.Guild`)."
+  @spec guild_flag() :: 4
+  def guild_flag, do: 4
+
+  @doc """
+  Survey of the type ids in `achievements` (Achievement rows): a list of
+  `%{type_id, count, status}` sorted by type id.
+  """
+  @spec survey([map()]) :: [map()]
+  def survey(achievements) do
+    achievements
+    |> Enum.frequencies_by(& &1.achievementTypeId)
+    |> Enum.map(fn {type_id, count} ->
+      %{type_id: type_id, count: count, status: status(type_id)}
+    end)
+    |> Enum.sort_by(& &1.type_id)
+  end
 end

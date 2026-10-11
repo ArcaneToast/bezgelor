@@ -68,7 +68,8 @@ defmodule BezgelorData.Store do
     :house_types,
     :housing_decor,
     :housing_fabkits,
-    :titles,
+    :character_titles,
+    :character_title_categories,
     :tradeskill_professions,
     :tradeskill_schematics,
     :tradeskill_talents,
@@ -1816,6 +1817,26 @@ defmodule BezgelorData.Store do
     |> then(&fetch_by_ids(:factions2, &1))
   end
 
+  @doc "All Faction2 entries."
+  @spec list_factions2() :: [map()]
+  def list_factions2, do: list(:factions2)
+
+  @doc "All Faction2Relationship rows."
+  @spec list_faction_relationships() :: [map()]
+  def list_faction_relationships, do: list(:faction_relationships)
+
+  @doc "CharacterTitle entry (category, name and title text ids, activation spell, lifetime) by id."
+  @spec get_character_title(non_neg_integer()) :: {:ok, map()} | :error
+  def get_character_title(id), do: get(:character_titles, id)
+
+  @doc "All CharacterTitle entries."
+  @spec list_character_titles() :: [map()]
+  def list_character_titles, do: list(:character_titles)
+
+  @doc "CharacterTitleCategory entry by id."
+  @spec get_character_title_category(non_neg_integer()) :: {:ok, map()} | :error
+  def get_character_title_category(id), do: get(:character_title_categories, id)
+
   @doc "Faction2Relationship rows from `faction_id` (factionId0), in table order."
   @spec get_faction2_relationships(non_neg_integer()) :: [map()]
   def get_faction2_relationships(faction_id) do
@@ -2312,7 +2333,8 @@ defmodule BezgelorData.Store do
       fn -> load_table(:house_types, "house_types.json", "house_types") end,
       fn -> load_table(:housing_decor, "housing_decor.json", "decor") end,
       fn -> load_table(:housing_fabkits, "housing_fabkits.json", "fabkits") end,
-      fn -> load_table(:titles, "titles.json", "titles") end,
+      fn -> load_client_table(:character_titles, "CharacterTitle.json", "charactertitle") end,
+      fn -> load_client_table(:character_title_categories, "CharacterTitleCategory.json", "charactertitlecategory") end,
       # Tradeskill data
       fn -> load_table(:tradeskill_professions, "tradeskill_professions.json", "professions") end,
       fn -> load_table(:tradeskill_schematics, "tradeskill_schematics.json", "schematics") end,

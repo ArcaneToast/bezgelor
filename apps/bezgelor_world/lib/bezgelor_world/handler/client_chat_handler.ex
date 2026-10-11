@@ -147,6 +147,11 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
       ["path" | args] ->
         if allowed?(state), do: path(args, state), else: denied(state)
 
+      [category | args] when category in ["achievement", "title", "reputation"] ->
+        if allowed?(state),
+          do: reply(state, BezgelorWorld.Progress.Commands.run(category, args, state.session_data[:character_id])),
+          else: denied(state)
+
       ["help" | _] ->
         reply(
           state,
@@ -154,7 +159,9 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
             "!character xp <amount> | !character level <level> | " <>
             "!character resource <vital> <amount> | !item add <id> [quantity] | " <>
             "!currency character add credits <amount> | !path [xp <n> | mission complete <id> | " <>
-            "activate <path> | unlock <path>] | !mount unlock|summon <spell4Id> | !mount dismount"
+            "activate <path> | unlock <path>] | !mount unlock|summon <spell4Id> | !mount dismount | " <>
+            "!achievement grant|revoke|progress|info | !title add|revoke|set|clear|all|none|list | " <>
+            "!reputation add|set|reset|list"
         )
 
       [] ->

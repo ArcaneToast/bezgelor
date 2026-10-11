@@ -31,10 +31,11 @@ defmodule BezgelorProtocol.MapEntry do
     ServerPlayerCreate,
     ServerSetUnitPathType,
     ServerTimeOfDay,
+    ServerTitles,
     ServerWorldEnter
   }
 
-  alias BezgelorDb.Inventory
+  alias BezgelorDb.{Inventory, Reputations, Titles}
 
   @typedoc "%{world_id, zone_id, position: {x, y, z}, rotation: {yaw, pitch, roll}}"
   @type spawn :: map()
@@ -48,6 +49,10 @@ defmodule BezgelorProtocol.MapEntry do
   @spec add_to_map(map(), map(), spawn(), map()) :: {[{atom(), binary()}], map()}
   def add_to_map(state, character, spawn, cooldowns \\ %{}) do
     player_guid = BezgelorCore.EntityId.player(character.id)
+
+    # The active title can change during a session (ClientTitleSet, GM commands);
+    # the stored one is what the entity shows.
+    character = Map.put(character, :title, Titles.active(character.id))
 
     # Stored items are already at NexusForever locations (EquippedItem index /
     # flat Inventory index); the guid is the database id.
@@ -78,8 +83,15 @@ defmodule BezgelorProtocol.MapEntry do
          encode(%ServerMovementControl{ticket: 1, immediate: true, unit_id: player_guid})},
         {:server_player_create,
          encode(
-           ServerPlayerCreate.from_character(character, inventory, Inventory.money(character.id))
-         )}
+           ServerPlayerCreate.from_character(
+             character,
+             inventory,
+             Inventory.money(character.id),
+             reputations(character.id)
+           )
+         )},
+        # NexusForever sends TitleManager.SendTitles right after ServerPlayerCreate.
+        {:server_titles, encode(titles(character.id))}
       ] ++ AbilityPackets.initial_packets(character, cooldowns)
 
     session_data =
@@ -98,6 +110,21 @@ defmodule BezgelorProtocol.MapEntry do
       })
 
     {packets, %{state | session_data: session_data}}
+  end
+
+  # [{Faction2 id, amount}] (NexusForever Player.SendPacketsAfterAddToMap)
+  defp reputations(character_id) do
+    character_id |> Reputations.list() |> Enum.map(&{&1.faction_id, &1.amount})
+  end
+
+  # Every title row, revoked ones flagged (NexusForever TitleManager.SendTitles).
+  defp titles(character_id) do
+    %ServerTitles{
+      titles:
+        for t <- Titles.list(character_id) do
+          %{title_id: t.title_id, revoked: t.revoked, time_remaining: t.time_remaining}
+        end
+    }
   end
 
   defp encode(%module{} = packet) do

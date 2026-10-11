@@ -41,7 +41,11 @@ defmodule BezgelorWorld.Application do
       # Dynamic supervisor for zone instances (5s shutdown)
       Supervisor.child_spec(BezgelorWorld.Zone.InstanceSupervisor, shutdown: 5000),
       # Groups (parties) across zone instances (NexusForever GroupServer)
-      BezgelorWorld.Group.Manager
+      BezgelorWorld.Group.Manager,
+      # Per-player progression (achievements, titles, reputation): trackers are
+      # found by character id and supervised apart from connections and zones
+      {Registry, keys: :unique, name: BezgelorWorld.Progress.Registry},
+      {DynamicSupervisor, strategy: :one_for_one, name: BezgelorWorld.Progress.Supervisor}
     ]
 
     server_children =
