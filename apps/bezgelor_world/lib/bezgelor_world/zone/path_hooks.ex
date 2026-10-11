@@ -41,7 +41,7 @@ defmodule BezgelorWorld.Zone.PathHooks do
   @doc "The initial `state.path_hooks`."
   def new do
     %{
-      next_tick: 0,
+      next_tick: nil,
       scanbots: %{},
       scanned: %{},
       nodes: %{},
@@ -54,7 +54,7 @@ defmodule BezgelorWorld.Zone.PathHooks do
         resource_nodes: %{},
         respawns: [],
         improvements: %{},
-        next_pulse: 0,
+        next_pulse: nil,
         projects: %{},
         project_nodes: %{}
       }
@@ -769,7 +769,12 @@ defmodule BezgelorWorld.Zone.PathHooks do
             put(state, %{
               h
               | scanbots:
-                  Map.put(h.scanbots, guid, %{unit: bot, profile: profile, scan: nil, ready_at: 0})
+                  Map.put(h.scanbots, guid, %{
+                    unit: bot,
+                    profile: profile,
+                    scan: nil,
+                    ready_at: nil
+                  })
             })
 
           mark_scannables(state, guid)
@@ -824,7 +829,7 @@ defmodule BezgelorWorld.Zone.PathHooks do
     Enum.reduce(hooks(state).scanbots, state, fn {guid, bot}, state ->
       cond do
         bot.scan && bot.scan.done_at <= now -> finish_scan(state, guid, bot, now, effect)
-        bot.scan == nil and bot.ready_at <= now -> maybe_start_scan(state, guid, bot, now)
+        bot.scan == nil and due?(bot.ready_at, now) -> maybe_start_scan(state, guid, bot, now)
         true -> state
       end
     end)
@@ -1197,7 +1202,7 @@ defmodule BezgelorWorld.Zone.PathHooks do
   def tick(state, now, effect) do
     h = hooks(state)
 
-    if now < h.next_tick do
+    if not due?(h.next_tick, now) do
       state
     else
       state = put(state, %{h | next_tick: now + @tick_ms})
@@ -1228,7 +1233,7 @@ defmodule BezgelorWorld.Zone.PathHooks do
     for {id, _} <- expired, do: Logger.info("[Path] Settler improvement #{id} expired")
     state = put(state, %{h | settler: %{h.settler | improvements: Map.new(standing)}})
 
-    if now >= h.settler.next_pulse and standing != [] do
+    if due?(h.settler.next_pulse, now) and standing != [] do
       h = hooks(state)
       state = put(state, %{h | settler: %{h.settler | next_pulse: now + Settler.buff_pulse_ms()}})
       depots = depot_positions(state)
@@ -1341,4 +1346,8 @@ defmodule BezgelorWorld.Zone.PathHooks do
     do: :math.sqrt((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2) + (z1 - z2) * (z1 - z2))
 
   defp now, do: System.monotonic_time(:millisecond)
+
+  # Is a time (monotonic ms, possibly negative; nil: never set) due?
+  defp due?(nil, _now), do: true
+  defp due?(at, now), do: at <= now
 end
