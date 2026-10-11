@@ -12,9 +12,9 @@ defmodule BezgelorProtocol.Packets.World.ClientRepairItems do
     * `guild_id`: 0 for a repair paid by the player (the guild's id for a
       guild repair);
     * `item_guid`: the item to repair, 0 to repair everything;
-    * `price`: the cost the client expects (for one item the repair cost it
-      showed, for all the player's credits at the time); the server charges its
-      own price and only logs this.
+    * `price`: a number the client computes (its meaning isn't settled; the
+      sender reads a currency cap and the item's missing durability); the
+      server charges its own price and only logs this.
   """
   @behaviour BezgelorProtocol.Packet.Readable
 

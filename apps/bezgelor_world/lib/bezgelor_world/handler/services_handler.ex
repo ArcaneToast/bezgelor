@@ -63,7 +63,7 @@ defmodule BezgelorWorld.Handler.RepairHandler do
     Logger.info(
       "[Repair] #{session[:character_name]} repaired " <>
         "#{if request.item_guid == 0, do: "#{items} item(s)", else: "item #{request.item_guid}"} " <>
-        "for #{paid} copper (the client expected #{request.price})"
+        "for #{paid} copper (the client sent #{request.price})"
     )
 
     :telemetry.execute(

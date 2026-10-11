@@ -10,10 +10,10 @@ defmodule BezgelorWorld.Durability do
   `inventory_items.durability` is the item's durability as a percent of its
   maximum (0-100; `max_durability` stays 100). The client wants a fraction of
   its own maximum (ServerItemAdd's and ServerItemDurabilityUpdate's `Durability`
-  float, 0.0-1.0), and shows `round(maximum * fraction)` points, where the
-  maximum is computed by the client from its tables (`Item:GetMaxDurability`,
-  GameFormula 559 `dataint01` plus an item term). Working in percent keeps the
-  server independent of that maximum.
+  float, 0.0-1.0) and shows `round(maximum * fraction)` points, the maximum being
+  the item's power level plus GameFormula 559 `dataint01` (20): `max_points/1`.
+  A percent is a fraction of that; the points the client shows for it are
+  `client_points/2`.
 
   ## What has durability
 
@@ -43,12 +43,10 @@ defmodule BezgelorWorld.Durability do
   Vendor window's Repair tab, `GameLib.GetRepairAllCost`, WildStar64
   `0x1403b54a0`): `trunc(f * m * v + 0.5)` in single precision, where `f` is
   GameFormula 559 `datafloat03` (#{0.25}), `m` the missing share of the item's
-  durability `(max - current) / max` and `v` the item's base value in copper.
-  The item's value (`value/1`) is its vendor value: the explicit credits buy
-  price or the calculated one (GameFormula 1078, `BezgelorWorld.Vendor`). The
-  client reads `v` from a field of the item record we couldn't identify, so
-  this is the best fit, not a verified one (see
-  docs/research/2026-10-11-services.md).
+  durability points `(max - current) / max` (`max_points/1`, `client_points/2`)
+  and `v` the item's value in copper: its calculated amount, kept by the
+  client's ItemInfo constructor next to the price entries and independent of
+  the table's explicit prices (`BezgelorWorld.Vendor.item_value/1`).
 
   A damaged item also sells for less: the client subtracts the repair cost
   from the sell price (`Item:GetSellPrice`, `0x14041bcc0`), floored at 0.
@@ -134,17 +132,55 @@ defmodule BezgelorWorld.Durability do
   # -- repair cost ----------------------------------------------------------------
 
   @doc """
+  The most durability points an item has (the client's
+  `Item:GetMaxDurability`): its power level plus GameFormula 559 `dataint01`
+  (20) for Armor and Weapon items, 0 for any other.
+  """
+  @spec max_points(non_neg_integer()) :: non_neg_integer()
+  def max_points(item_id) do
+    with true <- durable?(item_id),
+         {:ok, item} <- Store.get(:items, item_id) do
+      (Map.get(item, :power_level) || 0) + base_points()
+    else
+      _ -> 0
+    end
+  end
+
+  defp base_points do
+    case Store.get_game_formula(@repair_formula) do
+      {:ok, %{dataint01: points}} when is_integer(points) -> points
+      _ -> 20
+    end
+  end
+
+  @doc """
+  The points the client shows (`Item:GetDurability`, `0x1403b5360`) for an item
+  with `max` points at a durability fraction: `trunc(max * fraction + 0.5)` in
+  single precision, at least 1 unless the fraction is 0.
+  """
+  @spec client_points(non_neg_integer(), number()) :: non_neg_integer()
+  def client_points(_max, fraction) when fraction <= 0, do: 0
+  def client_points(0, _fraction), do: 0
+
+  def client_points(max, fraction) do
+    max(trunc(f32(f32(max * 1.0) * f32(fraction)) + 0.5), 1)
+  end
+
+  @doc """
   The cost in copper of repairing an item with this durability percent (the
   client's `Item:GetRepairCost`). 0 for items without durability or at 100%.
   """
   @spec repair_cost(non_neg_integer(), number()) :: non_neg_integer()
   def repair_cost(item_id, percent) do
     percent = clamp(percent)
+    max = max_points(item_id)
+    current = client_points(max, fraction(percent))
 
-    if percent >= 100 or not durable?(item_id) do
+    if max == 0 or current >= max do
       0
     else
-      client_cost(repair_share(), (100 - percent) / 100, value(item_id))
+      missing = f32(f32(max - current) / f32(max))
+      client_cost(repair_share(), missing, value(item_id))
     end
   end
 
@@ -177,8 +213,8 @@ defmodule BezgelorWorld.Durability do
   end
 
   @doc """
-  The base value in copper the repair cost scales with: the item's credits buy
-  price (explicit, else GameFormula 1078).
+  The value in copper the repair cost scales with: the item's calculated amount
+  (GameFormula 1078, `BezgelorWorld.Vendor.calculated_amount/1`).
   """
   @spec value(non_neg_integer()) :: non_neg_integer()
   def value(item_id) do

@@ -46,7 +46,8 @@ player casting/damage/kill (M3/M4), threshold spells, Kinetic Energy.
 | Flight-path taxis | none in NF (client RE) | agent in progress |
 | Groups (#34), quest sharing (#36) | NF (partly in internal servers) | agent in progress |
 | Mounts: unlock (effect, !mount), summon, ride, dismount | NF MountEntity/VehicleEntity; dismount on hit designed | done (docs/research/2026-10-10-mounts.md); mount items need item use |
-| Bank, mail, guilds, crafting, housing | NF ports exist for some | not started |
+| Bank (open, deposit/withdraw, bag slots), durability (death and use), repair, client sell price, bind points and recall (10 s cast, 20 min cooldown) | none in NF; client decompile + tables | built (docs/research/2026-10-11-services.md); client test pending |
+| Guilds, crafting, housing | NF ports exist for some | not started |
 | F1: remove invented subsystems (dead handlers, processes, packets, 49 tables); F10 portal audit, real announcements | — | done (docs/research/2026-10-10-portal-audit.md); boot 6.9 s → 5.7 s |
 | Creature attack animations (#62) | needs client evidence | open issue |
 | Duels: challenge, countdown, area, 1 HP, forfeits, ignore setting, history, portal | messages only in NF; designed from the client | built (docs/research/2026-10-11-duels.md); client test pending |

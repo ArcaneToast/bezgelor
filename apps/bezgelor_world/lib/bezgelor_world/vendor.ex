@@ -42,7 +42,14 @@ defmodule BezgelorWorld.Vendor do
   @buyback_lifetime_ms 1_800_000
   @session_key {__MODULE__, :session}
 
-  # -- prices (NexusForever ItemInfo) --------------------------------------------
+  # -- prices (NexusForever ItemInfo, checked against the client's) -----------------
+  #
+  # The client builds an item's price entries in its ItemInfo constructor
+  # (WildStar64 `0x14040d16f`): the buy and sell entries are the table's when the
+  # row names a currency (either of the two), otherwise credits computed from
+  # the item's *value* (`calculated_amount/1`, `0x14040bee0`): buy = value, sell
+  # = max(1, trunc(value x GameFormula 1026 datafloat0)). The value is also kept
+  # on its own (`item_value/1`) and is what a repair cost scales with.
 
   @doc "`[{currency_type_id, amount}, ...]` (two entries) an item is bought for."
   @spec buy_price(non_neg_integer()) :: [{non_neg_integer(), non_neg_integer()}]
@@ -55,7 +62,7 @@ defmodule BezgelorWorld.Vendor do
       t0 = if Bitwise.band(item.flags || 0, @flag_war_coin) != 0, do: @war_coin, else: t0
       [{t0, a0}, second]
     else
-      [{@credits, floor(vendor_amount(item))}, {0, 0}]
+      [{@credits, calculated_amount(item)}, {0, 0}]
     end
   end
 
@@ -69,26 +76,21 @@ defmodule BezgelorWorld.Vendor do
       explicit
     else
       {:ok, f1026} = Store.get_game_formula(1026)
-      [{@credits, floor(vendor_amount(item) * f1026.datafloat0)}, {@credits, 0}]
+      sell = trunc(Durability.f32(Durability.f32(calculated_amount(item)) * Durability.f32(f1026.datafloat0)))
+      [{@credits, max(sell, 1)}, {@credits, 0}]
     end
   end
 
   @doc """
-  The item's base value in copper: its explicit credits buy price, else the
-  calculated one (`ItemInfo.CalculateVendorAmount`, GameFormula 1078). What
-  `BezgelorWorld.Durability` scales a repair cost with.
+  The item's value in copper, whatever its table prices say: the client's
+  calculated amount (`calculated_amount/1`). What `BezgelorWorld.Durability`
+  scales a repair cost with (the client keeps it at ItemInfo +0x88).
   """
   @spec item_value(non_neg_integer()) :: non_neg_integer()
   def item_value(item_id) do
     case Store.get(:items, item_id) do
-      {:ok, item} ->
-        case buy_price(item_id) do
-          [{@credits, amount} | _] when amount > 0 -> amount
-          _ -> max(floor(vendor_amount(item)), 0)
-        end
-
-      :error ->
-        0
+      {:ok, item} -> calculated_amount(item)
+      :error -> 0
     end
   end
 
@@ -116,25 +118,39 @@ defmodule BezgelorWorld.Vendor do
     end
   end
 
-  # ItemInfo.CalculateVendorAmount (GameFormula 1078)
-  defp vendor_amount(item) do
+  @doc """
+  The item's calculated value in copper, as the client computes it
+  (`ItemInfo.CalculateVendorAmount`, GameFormula 1078; WildStar64
+  `0x14040bee0`): `max(1, trunc(curve(power level) x quality x multipliers))`
+  in single precision, a quality of 0 counting as 1. NexusForever floors without
+  the minimum of 1 (so cheap items cost and sold for nothing) and multiplies by
+  a quality of 0.
+  """
+  @spec calculated_amount(map()) :: pos_integer()
+  def calculated_amount(item) do
     {:ok, f} = Store.get_game_formula(1078)
     v15 = (item.power_level || 0) - f.datafloat0
     v14 = :math.pow(:math.exp(1), v15 * f.datafloat01)
-    v16 = v14 * f.datafloat0 + pow(v15, f.datafloat03) * f.datafloat02
-    v16 * ((item.quality_id || 0) * multiplier(item))
+    curve = Durability.f32(v14 * f.datafloat0 + pow(v15, f.datafloat03) * f.datafloat02)
+    quality = if (item.quality_id || 0) == 0, do: 1.0, else: item.quality_id * 1.0
+    factor = Durability.f32(quality * multiplier(item))
+
+    max(trunc(Durability.f32(curve * factor)), 1)
   end
 
+  # Category x family x type vendor multipliers, in single precision.
   defp multiplier(item) do
     m = fn table, id ->
       case Store.get(table, id) do
-        {:ok, row} -> (Map.get(row, :vendorMultiplier) || 0) / 1
+        {:ok, row} -> Durability.f32((Map.get(row, :vendorMultiplier) || 0) / 1)
         :error -> 0.0
       end
     end
 
-    m.(:item_categories, item.category_id) * m.(:item_families, item.family_id) *
-      m.(:item_types, item.type_id)
+    Durability.f32(
+      Durability.f32(m.(:item_families, item.family_id) * m.(:item_categories, item.category_id)) *
+        m.(:item_types, item.type_id)
+    )
   end
 
   defp pow(base, exponent) when base < 0 and exponent != trunc(exponent), do: 0.0

@@ -653,6 +653,15 @@ stated.
 - **Sell price is credited once** (NF pays an explicit price twice); **selling
   part of a stack reduces the stack** (NF deletes it all). Where: `vendor.ex`.
   Status: NF deviation.
+- **Calculated prices follow the client's ItemInfo constructor** (decompiled
+  `0x14040d16f`, `0x14040bee0`, `0x14040bfb0`): an item with no currency in its
+  table row is bought for its calculated value and sold for
+  `max(1, trunc(value x GameFormula 1026 datafloat0))` credits, where value =
+  `max(1, trunc(curve(power level) x quality x multipliers))` in single
+  precision and a quality of 0 counts as 1. NF floors without the minimum of 1,
+  so thousands of cheap items cost or sold for 0. Where: `vendor.ex`
+  `calculated_amount/1`, `buy_price/1`, `sell_price/1`. Status: client rule (NF
+  deviation).
 - **Sell price follows the client's `Item:GetSellPrice`** (decompiled
   `0x14041bcc0`): per unit and per sell entry, credits are `trunc(amount x the
   vendor's sell multiplier)` in single precision minus the item's repair cost,
@@ -735,15 +744,17 @@ vendor and bind prompts itself; the server supplies the data and the rules.
   alerts (HUD "broken" count). Where: `spell/player_properties.ex`. Status:
   designed.
 - **Repair cost = `trunc(0.25 x missing share x value + 0.5)`** in single
-  precision, per item; the share 0.25 is GameFormula 559 `datafloat03` and the
-  formula is the client's `Item:GetRepairCost` (decompiled `0x1403b54a0`). The
-  client takes `value` from an item-record field we could not identify; we use
-  the item's credits buy price (the explicit price or GameFormula 1078), which
-  fits the shape of the formula. The "missing share" is `(100 - percent) / 100`;
-  the client rounds the item's points first, a difference of a copper or two.
-  Where: `durability.ex` `repair_cost/2`, `vendor.ex` `item_value/1`. Status:
-  client formula with an unverified input (basis unknown for `value`; compare
-  the Repair tab's price with the server's log line).
+  precision, per item, exactly the client's `Item:GetRepairCost` (decompiled
+  `0x1403b54a0`): the share 0.25 is GameFormula 559 `datafloat03`; the missing
+  share is `(max - current) / max` in the client's points, where `max` is the
+  item's power level + GameFormula 559 `dataint01` (20) and `current` is
+  `round(max x durability fraction)` (at least 1 unless broken); `value` is the
+  item's calculated amount (`Vendor.calculated_amount/1`), which the client keeps
+  in its ItemInfo next to the price entries. Our durability percent is a
+  fraction of `max`, so a 99% sword can show full points and cost nothing, as in
+  the client. Where: `durability.ex` `repair_cost/2`, `max_points/1`,
+  `client_points/2`. Status: client formula (decoded; the percent granularity is
+  ours).
 - **Repair works at every vendor, for equipped items and items in the bags**
   (not the bank), one charge for all items, refused with `VendorNotEnoughCash`
   when short. The client treats every vendor as a repair vendor (`IsRepairVendor`

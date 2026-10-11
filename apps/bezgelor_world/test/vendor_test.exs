@@ -42,6 +42,15 @@ defmodule BezgelorWorld.VendorTest do
     assert Vendor.buy_stack_count(@item) == 1
   end
 
+  test "calculated prices are at least 1 copper, as the client computes them" do
+    # PL 1, quality 2: 7.5 x 2 x the multipliers rounds down to 0 without the minimum
+    assert [{1, buy}, _] = Vendor.buy_price(4_886)
+    assert buy >= 1
+    assert [{1, sell}, _] = Vendor.sell_price(4_886)
+    assert sell >= 1
+    assert Vendor.item_value(4_886) == buy
+  end
+
   test "opening a vendor with NexusForever data" do
     assert {:ok, %ServerVendorItemsUpdated{guid: 77} = packet} = Vendor.open(@mazzu, 77)
     assert length(packet.categories) == 4
@@ -81,10 +90,11 @@ defmodule BezgelorWorld.VendorTest do
       ])
     end
 
-    # 78 copper new; repair at 50% is 66, at 90% 13, at 0% 131
+    # 78 copper new; the client shows 23 of its 25 points at 90% (repair 11), 13
+    # points at 50% (repair 63) and none at 0% (repair 131, more than it fetches)
     assert {:ok, _, [{1, 78}], _} = Vendor.sell(damaged.(100), %{location: 1, bag_index: 2}, 1)
-    assert {:ok, _, [{1, 65}], _} = Vendor.sell(damaged.(90), %{location: 1, bag_index: 2}, 1)
-    assert {:ok, _, [{1, 12}], _} = Vendor.sell(damaged.(50), %{location: 1, bag_index: 2}, 1)
+    assert {:ok, _, [{1, 67}], _} = Vendor.sell(damaged.(90), %{location: 1, bag_index: 2}, 1)
+    assert {:ok, _, [{1, 15}], _} = Vendor.sell(damaged.(50), %{location: 1, bag_index: 2}, 1)
     assert {:ok, _, [], _} = Vendor.sell(damaged.(0), %{location: 1, bag_index: 2}, 1)
   end
 

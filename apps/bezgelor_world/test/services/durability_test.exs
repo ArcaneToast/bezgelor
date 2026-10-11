@@ -55,6 +55,26 @@ defmodule BezgelorWorld.DurabilityTest do
     end
   end
 
+  describe "points (the client's Item:GetMaxDurability / GetDurability)" do
+    test "the maximum is the item's power level plus 20, for Armor and Weapons only" do
+      # Tester's chest and sword are power level 2, the Greatsword from Mazzu 5
+      assert Durability.max_points(@chest) == 22
+      assert Durability.max_points(@sword) == 22
+      assert Durability.max_points(13_179) == 25
+      assert Durability.max_points(@shield) == 0
+      assert Durability.max_points(@stackable) == 0
+    end
+
+    test "the client rounds max x fraction, at least 1 point unless the fraction is 0" do
+      assert Durability.client_points(22, 1.0) == 22
+      assert Durability.client_points(22, 0.5) == 11
+      assert Durability.client_points(22, 0.99) == 22
+      assert Durability.client_points(22, 0.01) == 1
+      assert Durability.client_points(22, 0.0) == 0
+      assert Durability.client_points(0, 0.5) == 0
+    end
+  end
+
   describe "repair cost (the client's Item:GetRepairCost)" do
     test "an undamaged or undurable item costs nothing" do
       assert Durability.repair_cost(@chest, 100) == 0
@@ -66,11 +86,13 @@ defmodule BezgelorWorld.DurabilityTest do
       assert Durability.value(@chest) == 75
       assert Durability.repair_cost(@chest, 0) == 19
       assert Durability.repair_cost(@chest, 50) == 9
+      # the client shows 22 of 22 points at 99%: nothing to repair
       assert Durability.repair_cost(@chest, 99) == 0
 
-      # The Greatsword from Mazzu: 525 copper
+      # The Greatsword from Mazzu: 525 copper, 25 points
       assert Durability.value(13_179) == 525
       assert Durability.repair_cost(13_179, 0) == 131
+      assert Durability.repair_cost(13_179, 50) == 63
     end
 
     test "GameFormula 559 holds the share" do
