@@ -105,7 +105,13 @@ config :bezgelor_world,
   host: System.get_env("WORLD_HOST", "0.0.0.0"),
   port: String.to_integer(System.get_env("WORLD_PORT", "24000")),
   # Public address clients connect to (defaults to host if not set)
-  public_address: System.get_env("WORLD_PUBLIC_ADDRESS", "127.0.0.1")
+  public_address: System.get_env("WORLD_PUBLIC_ADDRESS", "127.0.0.1"),
+  # Chat moderation log (docs/research/2026-10-11-social.md, "Privacy and retention"):
+  # lines are kept this many days and then deleted; 0 logs nothing.
+  chat_log_retention_days: String.to_integer(System.get_env("CHAT_LOG_RETENTION_DAYS", "7")),
+  # Channel types that are logged: say 4, yell 5, whisper 6, party 7, zone 9, trade 11,
+  # custom 18, nexus 33, account whisper 34. Take 6 and 34 out to keep private messages unlogged.
+  chat_log_channels: [4, 5, 6, 7, 9, 11, 18, 33, 34]
 
 # Import environment specific config. This must remain at the bottom
 # of this file so it overrides the configuration defined above.

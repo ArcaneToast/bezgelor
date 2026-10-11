@@ -521,10 +521,11 @@ defmodule BezgelorWorld.Social.Chat do
     Social.send_to_connection(pid, %P.ZoneChange{world_zone_id: record.world_zone_id})
     join_zone(record)
 
-    for {kind, type, name} <- [{:trade, @trade, "Trade"}, {:nexus, @nexus, "Nexus"}] do
+    for {kind, type, name} <- [{:trade, @trade, "Trade"}, {:nexus, @nexus, "Nexus"}],
+        chat_id = state.realm[kind] do
       Social.send_to_connection(pid, %P.Join{
         channel_id: type,
-        chat_id: state.realm[kind],
+        chat_id: chat_id,
         name: name,
         member_count: Presence.count()
       })

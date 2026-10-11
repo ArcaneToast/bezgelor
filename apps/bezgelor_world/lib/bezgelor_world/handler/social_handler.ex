@@ -59,7 +59,7 @@ defmodule BezgelorWorld.Handler.SocialHandler do
     with {:ok, message} <- parsed,
          %{id: cid} when is_integer(cid) <- state.session_data[:character],
          true <- state.session_data[:entity_guid] != nil,
-         %{} = player <- Presence.get(cid) do
+         %{} = player <- player_record(reader, cid, state) do
       Logger.metadata(character_id: cid, character: player.name)
       Logger.debug("[Social] #{opcode} from #{player.name}: #{inspect(message, limit: 8)}")
 
@@ -79,6 +79,20 @@ defmodule BezgelorWorld.Handler.SocialHandler do
   end
 
   defp encode(%module{} = packet), do: {module.opcode(), Social.encode(packet)}
+
+  # Who-is-this is asked early (windows that only know ids ask as soon as they
+  # open), possibly before the zone has reported the player: answer it anyway.
+  defp player_record(PlayerInfo, cid, state) do
+    Presence.get(cid) ||
+      %{
+        character_id: cid,
+        account_id: Map.get(state.session_data[:character], :account_id),
+        name: Map.get(state.session_data[:character], :name, ""),
+        presence: 0
+      }
+  end
+
+  defp player_record(_reader, cid, _state), do: Presence.get(cid)
 
   ## Friends
 
