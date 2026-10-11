@@ -3,8 +3,7 @@ defmodule BezgelorWorld.Zone.InstanceSupervisor do
   Dynamic supervisor for zone instances.
 
   Manages the lifecycle of zone instance processes, starting and stopping
-  them on demand. Each zone instance also gets a dedicated creature manager
-  for handling creature AI in that zone.
+  them on demand. Each zone instance owns its players and creatures.
 
   ## Usage
 
@@ -21,7 +20,6 @@ defmodule BezgelorWorld.Zone.InstanceSupervisor do
   use DynamicSupervisor
 
   alias BezgelorWorld.Zone.Instance
-  alias BezgelorWorld.EventManagerSupervisor
   alias BezgelorWorld.ProcessLookup
 
   require Logger
@@ -49,9 +47,6 @@ defmodule BezgelorWorld.Zone.InstanceSupervisor do
     case DynamicSupervisor.start_child(__MODULE__, child_spec) do
       {:ok, pid} ->
         Logger.info("Started zone instance: zone=#{zone_id} instance=#{instance_id}")
-
-        # Also start an EventManager for this zone instance
-        EventManagerSupervisor.start_manager(zone_id, instance_id)
         {:ok, pid}
 
       {:error, {:already_started, pid}} ->
@@ -74,9 +69,6 @@ defmodule BezgelorWorld.Zone.InstanceSupervisor do
         {:error, :not_found}
 
       pid ->
-        # Stop the EventManager
-        EventManagerSupervisor.stop_manager(zone_id, instance_id)
-
         DynamicSupervisor.terminate_child(__MODULE__, pid)
         Logger.info("Stopped zone instance: zone=#{zone_id} instance=#{instance_id}")
         :ok

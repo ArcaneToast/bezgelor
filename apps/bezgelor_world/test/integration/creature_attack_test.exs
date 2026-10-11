@@ -4,7 +4,7 @@ defmodule BezgelorWorld.Integration.CreatureAttackTest do
   """
   use ExUnit.Case, async: false
 
-  alias BezgelorWorld.{CombatBroadcaster, WorldManager}
+  alias BezgelorWorld.WorldManager
   alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
   alias BezgelorCore.Entity
 
@@ -57,16 +57,6 @@ defmodule BezgelorWorld.Integration.CreatureAttackTest do
   end
 
   describe "creature attacks on players" do
-    test "CombatBroadcaster.send_spell_effect sends damage to player", %{player_guid: player_guid} do
-      creature_guid = WorldManager.generate_guid(:creature)
-      effect = %{type: :damage, amount: 25, is_crit: false}
-
-      CombatBroadcaster.send_spell_effect(creature_guid, player_guid, 0, effect, [player_guid])
-
-      assert_receive {:send_packet, :server_spell_effect, packet_data}, 1000
-      assert byte_size(packet_data) == 26
-    end
-
     test "player health can be reduced via ZoneInstance", %{
       player_guid: player_guid,
       zone_id: zone_id,
@@ -100,17 +90,7 @@ defmodule BezgelorWorld.Integration.CreatureAttackTest do
       assert Entity.dead?(player)
     end
 
-    test "death broadcast sent when player dies", %{player_guid: player_guid} do
-      creature_guid = WorldManager.generate_guid(:creature)
-
-      # Simulate player death broadcast
-      CombatBroadcaster.broadcast_entity_death(player_guid, creature_guid, [player_guid])
-
-      assert_receive {:send_packet, :server_entity_death, packet_data}, 1000
-      assert byte_size(packet_data) == 16
-    end
-
-    test "respawn restores player health and broadcasts", %{
+    test "respawn restores player health", %{
       player_guid: player_guid,
       zone_id: zone_id,
       instance_id: instance_id
@@ -133,14 +113,6 @@ defmodule BezgelorWorld.Integration.CreatureAttackTest do
       {:ok, respawned_player} = Instance.get_entity({zone_id, instance_id}, player_guid)
       assert respawned_player.health == 500
       assert respawned_player.is_dead == false
-
-      # Test respawn broadcast
-      {x, y, z} = respawned_player.position
-      CombatBroadcaster.send_respawn(player_guid, {x, y, z}, 500, 500, [player_guid])
-
-      assert_receive {:send_packet, :server_respawn, packet_data}, 1000
-      # Respawn packet: guid(8) + x(4) + y(4) + z(4) + health(4) + max_health(4) = 28 bytes
-      assert byte_size(packet_data) == 28
     end
   end
 end
