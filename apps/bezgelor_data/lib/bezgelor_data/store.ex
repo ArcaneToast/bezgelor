@@ -76,11 +76,8 @@ defmodule BezgelorData.Store do
     :tradeskill_nodes,
     :tradeskill_work_orders,
     :public_events,
-    :world_bosses,
     :event_spawn_points,
     :event_loot_tables,
-    :instances,
-    :instance_bosses,
     :mythic_affixes,
     # PvP data
     :battlegrounds,
@@ -200,9 +197,6 @@ defmodule BezgelorData.Store do
     :nodes_by_profession,
     :work_orders_by_profession,
     :events_by_zone,
-    :world_bosses_by_zone,
-    :instances_by_type,
-    :bosses_by_instance,
     # Quest indexes
     :quests_by_zone,
     :quest_objectives_by_quest,
@@ -553,23 +547,6 @@ defmodule BezgelorData.Store do
   end
 
   @doc """
-  Get a world boss definition by ID.
-  """
-  @spec get_world_boss(non_neg_integer()) :: {:ok, map()} | :error
-  def get_world_boss(id), do: get(:world_bosses, id)
-
-  @doc """
-  Get all world bosses for a zone.
-
-  Uses secondary index for O(1) lookup instead of scanning all bosses.
-  """
-  @spec get_zone_world_bosses(non_neg_integer()) :: [map()]
-  def get_zone_world_bosses(zone_id) do
-    ids = lookup_index(:world_bosses_by_zone, zone_id)
-    fetch_by_ids(:world_bosses, ids)
-  end
-
-  @doc """
   Get spawn points for a zone.
   """
   @spec get_event_spawn_points(non_neg_integer()) :: {:ok, map()} | :error
@@ -627,80 +604,6 @@ defmodule BezgelorData.Store do
       :error ->
         []
     end
-  end
-
-  # Instance/Dungeon queries
-
-  @doc """
-  Get an instance definition by ID.
-  """
-  @spec get_instance(non_neg_integer()) :: {:ok, map()} | :error
-  def get_instance(id), do: get(:instances, id)
-
-  @doc """
-  Get all instances of a specific type.
-
-  Uses secondary index for O(1) lookup instead of scanning all instances.
-  """
-  @spec get_instances_by_type(String.t()) :: [map()]
-  def get_instances_by_type(type) when type in ["dungeon", "adventure", "raid", "expedition"] do
-    ids = lookup_index(:instances_by_type, type)
-    fetch_by_ids(:instances, ids)
-  end
-
-  @doc """
-  Get instances available for a player level.
-  """
-  @spec get_available_instances(non_neg_integer()) :: [map()]
-  def get_available_instances(player_level) do
-    list(:instances)
-    |> Enum.filter(fn i -> i.min_level <= player_level and i.max_level >= player_level end)
-  end
-
-  @doc """
-  Get instances with a specific difficulty.
-  """
-  @spec get_instances_with_difficulty(String.t()) :: [map()]
-  def get_instances_with_difficulty(difficulty) do
-    list(:instances)
-    |> Enum.filter(fn i -> difficulty in i.difficulties end)
-  end
-
-  @doc """
-  Get an instance boss definition by ID.
-  """
-  @spec get_instance_boss(non_neg_integer()) :: {:ok, map()} | :error
-  def get_instance_boss(id), do: get(:instance_bosses, id)
-
-  @doc """
-  Get all bosses for an instance.
-
-  Uses secondary index for O(1) lookup instead of scanning all bosses.
-  """
-  @spec get_bosses_for_instance(non_neg_integer()) :: [map()]
-  def get_bosses_for_instance(instance_id) do
-    ids = lookup_index(:bosses_by_instance, instance_id)
-
-    fetch_by_ids(:instance_bosses, ids)
-    |> Enum.sort_by(fn b -> b.order end)
-  end
-
-  @doc """
-  Get required bosses for an instance (non-optional).
-  """
-  @spec get_required_bosses(non_neg_integer()) :: [map()]
-  def get_required_bosses(instance_id) do
-    get_bosses_for_instance(instance_id)
-    |> Enum.filter(fn b -> not b.is_optional end)
-  end
-
-  @doc """
-  Get optional bosses for an instance.
-  """
-  @spec get_optional_bosses(non_neg_integer()) :: [map()]
-  def get_optional_bosses(instance_id) do
-    get_bosses_for_instance(instance_id)
-    |> Enum.filter(fn b -> b.is_optional end)
   end
 
   @doc """
@@ -2407,12 +2310,9 @@ defmodule BezgelorData.Store do
       fn -> load_table(:tradeskill_work_orders, "tradeskill_work_orders.json", "work_order_templates") end,
       # Public events data
       fn -> load_table(:public_events, "public_events.json", "public_events") end,
-      fn -> load_table(:world_bosses, "world_bosses.json", "world_bosses") end,
       fn -> load_table_by_zone(:event_spawn_points, "event_spawn_points.json", "event_spawn_points") end,
       fn -> load_table(:event_loot_tables, "event_loot_tables.json", "event_loot_tables") end,
       # Instance/dungeon data
-      fn -> load_table(:instances, "instances.json", "instances") end,
-      fn -> load_table(:instance_bosses, "instance_bosses.json", "instance_bosses") end,
       fn -> load_mythic_affixes() end,
       # PvP data
       fn -> load_battlegrounds() end,
@@ -3682,10 +3582,7 @@ defmodule BezgelorData.Store do
       fn -> build_index(:tradeskill_work_orders, :work_orders_by_profession, :profession_id) end,
       # Zone-based indexes
       fn -> build_index(:public_events, :events_by_zone, :zone_id) end,
-      fn -> build_index(:world_bosses, :world_bosses_by_zone, :zone_id) end,
       # Instance indexes
-      fn -> build_index_string(:instances, :instances_by_type, :type) end,
-      fn -> build_index(:instance_bosses, :bosses_by_instance, :instance_id) end,
       # Quest indexes
       fn -> build_index(:quests, :quests_by_zone, :worldZoneId) end,
       fn -> build_index(:quest_rewards, :quest_rewards_by_quest, :quest2Id) end,

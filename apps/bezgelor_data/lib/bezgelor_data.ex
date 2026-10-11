@@ -581,43 +581,6 @@ defmodule BezgelorData do
     Store.get_zone_public_events(zone_id)
   end
 
-  # World Bosses
-
-  @doc """
-  Get a world boss definition by ID.
-  """
-  @spec get_world_boss(non_neg_integer()) :: {:ok, map()} | :error
-  def get_world_boss(id) do
-    Store.get_world_boss(id)
-  end
-
-  @doc """
-  Get a world boss by ID, raising if not found.
-  """
-  @spec get_world_boss!(non_neg_integer()) :: map()
-  def get_world_boss!(id) do
-    case get_world_boss(id) do
-      {:ok, boss} -> boss
-      :error -> raise "World boss #{id} not found"
-    end
-  end
-
-  @doc """
-  List all world bosses.
-  """
-  @spec list_world_bosses() :: [map()]
-  def list_world_bosses do
-    Store.list(:world_bosses)
-  end
-
-  @doc """
-  Get all world bosses for a zone.
-  """
-  @spec world_bosses_for_zone(non_neg_integer()) :: [map()]
-  def world_bosses_for_zone(zone_id) do
-    Store.get_zone_world_bosses(zone_id)
-  end
-
   # Event Spawn Points
 
   @doc """
@@ -930,7 +893,6 @@ defmodule BezgelorData do
       housing_fabkits: Store.count(:housing_fabkits),
       titles: Store.count(:titles),
       public_events: Store.count(:public_events),
-      world_bosses: Store.count(:world_bosses),
       event_spawn_points: Store.count(:event_spawn_points),
       # New extracted data
       quests: Store.count(:quests),

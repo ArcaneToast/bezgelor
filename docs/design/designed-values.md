@@ -571,11 +571,15 @@ guess. Cross-cutting choices are listed here.
   ServerPathRefresh, ServerFlightPathAdd and Clear, ServerBuybackItems,
   ServerSpellFinish, ServerRewardPropertySet and ClientVehicleDisembark.
   Status: kept.
-- **BezgelorData tables for removed systems kept** (tradeskills, events,
-  world bosses, instances, Mythic+ affixes, PvP, housing, titles, loot and
-  harvest tables, resource spawns): instance data is being added
-  concurrently and the tables are cheap to load. Trim each family when its
-  feature is rebuilt. Status: kept.
+- **Invented instance data removed:** `instances.json`, `instance_bosses.json`,
+  `instance_spawns.json`, `world_bosses.json` and `encounters/*.json` (made-up
+  creature ids, e.g. Experiment X-89 as 60001 instead of 49198) and their
+  Store loaders, indexes and accessors. The research data in
+  `priv/data/instances/` replaces them. Status: dropped.
+- **Other BezgelorData tables for removed systems kept** (tradeskills, public
+  events, event spawn points and loot tables, Mythic+ affixes, PvP, housing,
+  titles, loot and harvest tables, resource spawns): cheap to load; trim each
+  family when its feature is rebuilt. Status: kept.
 - **HarvestNodeManager dropped:** its nodes never became zone entities or
   reached a client. The resource spawn data stays for the gathering port.
   Status: dropped.
