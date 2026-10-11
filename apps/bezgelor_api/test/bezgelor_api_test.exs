@@ -8,11 +8,11 @@ defmodule BezgelorApiTest do
 
   @opts Router.init([])
 
-  describe "GET /health" do
-    test "returns OK" do
+  describe "GET /health/live" do
+    test "returns OK without checking anything" do
       conn =
         :get
-        |> conn("/health")
+        |> conn("/health/live")
         |> Router.call(@opts)
 
       assert conn.status == 200

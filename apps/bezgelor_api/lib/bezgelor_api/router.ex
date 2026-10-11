@@ -8,6 +8,8 @@ defmodule BezgelorApi.Router do
   - `GET /api/v1/zones` - List active zones
   - `GET /api/v1/zones/:id` - Get zone details
   - `GET /api/v1/players/online` - Online player count
+  - `GET /health` - JSON health report (listeners, database, zones, alerts); 503 when down
+  - `GET /health/live` - `OK` while the node answers
   """
 
   use Plug.Router
@@ -42,8 +44,17 @@ defmodule BezgelorApi.Router do
     PlayerController.online(conn)
   end
 
-  # Health check
+  # Health: listeners, database, zones and alerts (BezgelorApi.Health); 503 when down.
   get "/health" do
+    report = BezgelorApi.Health.report()
+
+    conn
+    |> put_resp_content_type("application/json")
+    |> send_resp(BezgelorApi.Health.http_status(report), Jason.encode!(report))
+  end
+
+  # Liveness only: the node answers HTTP (no dependency checks).
+  get "/health/live" do
     send_resp(conn, 200, "OK")
   end
 
