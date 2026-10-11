@@ -392,6 +392,15 @@ defmodule BezgelorWorld.Quest.ObjectiveTypesTest do
       assert QuestLog.active(info.quests) |> hd() |> Map.get(:objectives) == [1]
     end
 
+    test "kills count for groups of groups: Securing the Area (3797), TargetGroup 1177" do
+      # 1177 (type 11) = groups 1160, 1113, ...: Rootbrute Grimspores and yetis.
+      info = info([%{id: 3797, state: 1, objectives: [0]}])
+      {info, out} = PlayerQuests.creature_killed(info, 11945)
+      assert sent_types(out) == [:server_quest_objective_update]
+      # Dynamic (per mille): 1 of 8.
+      assert [%{objectives: [125]}] = QuestLog.active(info.quests)
+    end
+
     test "QuestAdvanceObjective advances an objective by id" do
       info = info([%{id: 3651, state: 1, objectives: [0]}])
       {info, out} = PlayerQuests.objective_advanced(info, 4718, 2)
