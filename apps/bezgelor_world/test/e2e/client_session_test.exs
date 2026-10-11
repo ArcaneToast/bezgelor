@@ -278,4 +278,69 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
     {client, _} = TestClient.expect(client, :server_combat_reward)
     TestClient.close(client)
   end
+
+  # Flight Master Markus in Gallow (Algoroc, world 51): Creature2 3107, TaxiNode 5.
+  @gallow {4203.1, -1044.3, -4006.7}
+
+  # Gallow is busy: every creature's ServerEntityCreate goes through the oracle.
+  @tag timeout: 300_000
+  test "fly a taxi from Gallow to Tremor Ridge, over the wire", ctx do
+    # Fly fast so the flight lands within the test.
+    Application.put_env(:bezgelor_world, :taxi_flight_speed, 3_000.0)
+    on_exit(fn -> Application.delete_env(:bezgelor_world, :taxi_flight_speed) end)
+
+    {x, y, z} = @gallow
+
+    {:ok, character} =
+      Characters.update_position(ctx.character, %{
+        world_id: 51,
+        world_zone_id: 21,
+        location_x: x,
+        location_y: y,
+        location_z: z
+      })
+
+    {:ok, _} = BezgelorDb.Inventory.modify_currency(character.id, :gold, 1_000)
+
+    select = PacketWriter.new() |> PacketWriter.write_uint64(character.id) |> PacketWriter.to_binary()
+    client = ctx |> log_in() |> TestClient.send_packet(:client_character_select, select)
+    {client, _} = TestClient.expect(client, :server_player_create, 30_000)
+    client = TestClient.send_packet(client, :client_entered_world, <<21::little-16>>)
+    {client, _} = TestClient.expect(client, :server_player_entered_world, 200_000)
+    {client, _} = TestClient.collect(client, 500)
+    client = TestClient.clear(client)
+
+    markus =
+      BezgelorWorld.Zone.Instance.creatures_in_range({51, 1}, @gallow, 20.0)
+      |> Enum.find(&(&1.entity.creature_id == 3107))
+
+    # ClientEntityInteract: unit u32, InteractionType 7 bits (0x30 FlightPath).
+    interact =
+      PacketWriter.new()
+      |> PacketWriter.write_uint32(markus.entity.guid)
+      |> PacketWriter.write_bits(0x30, 7)
+      |> PacketWriter.to_binary()
+
+    client = TestClient.send_packet(client, :client_entity_interact, interact)
+    {client, _} = TestClient.expect(client, :server_flight_path_update)
+
+    # ClientPurchaseFlightPath: count u32, TaxiRoute ids (114: Gallow -> Tremor Ridge).
+    purchase = PacketWriter.new() |> PacketWriter.write_uint32(1) |> PacketWriter.write_uint32(114) |> PacketWriter.to_binary()
+    client = TestClient.send_packet(client, :client_purchase_flight_path, purchase)
+
+    {client, _} = TestClient.expect(client, :server_combat_reward)
+    {client, _} = TestClient.expect(client, :server_interaction_change)
+    {client, _} = TestClient.expect(client, :server_movement_control_remove)
+    {client, _} = TestClient.expect(client, :server_entity_command)
+    # Landed: control comes back.
+    {client, _} = TestClient.expect(client, :server_movement_control, 15_000)
+
+    assert BezgelorDb.Inventory.money(character.id)[1] == 1_000 - 531
+    player = BezgelorCore.EntityId.player(character.id)
+    {:ok, entity} = BezgelorWorld.Zone.Instance.get_entity({51, 1}, player)
+    {px, _, pz} = entity.position
+    assert_in_delta px, 3801.7, 1.0
+    assert_in_delta pz, -4550.2, 1.0
+    TestClient.close(client)
+  end
 end

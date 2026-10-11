@@ -60,7 +60,7 @@ defmodule BezgelorProtocol.Teleport do
   Teleport the player. Returns the packets to send and the new state:
   `{:ok, packets, state}` when the teleport started, `{:error, reason, packets,
   state}` when it was refused (`:not_in_world`, `:dead`, `:pending`,
-  `:invalid_world`, `:invalid_destination`).
+  `:invalid_world`, `:invalid_destination`, `:on_taxi`).
   """
   @spec teleport_to(map(), location()) ::
           {:ok, packets(), map()} | {:error, atom(), packets(), map()}
@@ -80,6 +80,11 @@ defmodule BezgelorProtocol.Teleport do
 
       session[:pending_teleport] ->
         {:error, :pending, [generic_error(ServerGenericError.instance_transfer_pending())],
+         state}
+
+      # On a taxi (BezgelorProtocol.TaxiFlight): the flight owns the player's movement.
+      Map.has_key?(session, :taxi_flight) ->
+        {:error, :on_taxi, [generic_error(ServerGenericError.embark_cannot_do_while_on_taxi())],
          state}
 
       not valid_world?(location.world_id) ->
