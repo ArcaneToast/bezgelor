@@ -81,7 +81,7 @@ The client data gave more than expected. The most useful pieces:
    - Scorchwing's Data Cache anchor (2401, -841, -6700) matches the nf-worlddb spawn (2402.4, -841.0, -6699.0).
 3. **Internal descriptions name the encounter.** `Spell4.description` and `Creature2.description` carry the raid tag (`[GA]`, `[DS]`, `[RMT]`, `[IC]`, `[WB]`) and an encounter code (e.g. `e410` = X-89). That gives every boss's full spell list, including the hidden proxies, with telegraph shapes and sizes (`TelegraphDamage`), cast and channel times, effects, crowd control and summons.
 4. **Addon spell ids are Spell4 ids.** RaidCore's X-89 bomb debuff ids (47316, 47285), its Y-83 buff ids (48735, 50075, 71188), Jabbithole's world boss spell ids (40781, 63363, 64925 …) and the ws-strategies datminer ids all match our derived rows. Wherever a guide gives an id, our mapping is confirmed.
-5. **HP.** Estimates come from `CreatureLevel × Creature2Difficulty × Tier × ArcheType`, which is what `creature_properties.ex` already does. They land within 0.7-1.8x of the wiki values, except **Avatus (3.3x low)**.
+5. **HP.** Estimates come from `CreatureLevel × Creature2Difficulty × Tier × ArcheType`, which is what `creature_properties.ex` already does. They land within 0.56-1.9x of the GA wiki values (the wiki mixes per-unit and pooled HP), except **Avatus (3.3x low)**.
 6. **World boss lifecycle** comes straight from the objectives:
    - the Progenitor Data Cache (creature 71753)
    - a 75 Progenitor Access Particle summon (item 81325)

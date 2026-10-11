@@ -99,7 +99,7 @@ Bits 0x1 and 0x2 likely mean "act 1 / act 2 boss".
 HP estimates are `CreatureLevel[50].BaseHealth (39,706) × Difficulty × Tier ×
 ArcheType`, which is what `creature_properties.ex` computes (**guess**). Wiki
 values (**reference**) are given alongside: they are mostly the 2014-15 tuning
-and fit our estimates within 10-80%. Use the wiki values when tuning.
+and are 0.56-1.9x our estimates. Use the wiki values when tuning.
 
 ### 1. Experiment X-89 (e410, "Strain Mauler")
 
