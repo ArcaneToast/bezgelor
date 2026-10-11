@@ -1119,6 +1119,63 @@ Research and evidence: `docs/research/2026-10-11-social.md`. Tunables are
   `@tutorial_worlds`. Status: designed.
 - **One instance per zone** for the open world, instance 1. Where:
   `bezgelor_protocol/handler/world_entry_handler.ex`. Status: designed.
+
+## Account security: 2-Step Verification (#21)
+
+Design and evidence: `docs/research/2026-10-11-game-2fa.md`. NF has no
+2-Step Verification; the wire behaviour (AuthType 5 keypad,
+VerifySecondaryAuth, RegisterVerifiedIp, PageVerifiedIps) is from the
+decompiled client, the values below are ours.
+
+- **TOTP: RFC 6238 SHA-1, 6 digits, 30 s, one step of drift either way**
+  (the code before and after the current one). Why: authenticator-app
+  default, what retail used with Google Authenticator; the client's keypad
+  takes 6 digits; one step is the RFC's recommended limit. Where:
+  `BezgelorCrypto.Totp` `@period`, `@drift_steps`. Status: designed.
+- **Replay protection: a code is accepted only for a time step later than the
+  last accepted one** (atomic conditional UPDATE on `accounts.totp_last_step`,
+  shared by game and portal, also stored at enrolment). Why: RFC 6238 §5.2.
+  Where: `BezgelorDb.TwoFactor.verify/3`. Status: designed.
+- **Attempt limit: 5 wrong codes lock code entry for 15 minutes, per
+  account, game and portal together**; a replayed code counts as wrong;
+  while locked no code is checked. Brute force is then about 480
+  guesses/day, ~0.14 %/day with 3 valid codes in 10^6, and the password is
+  needed first. Where: `BezgelorDb.TwoFactor` `@max_failures`,
+  `@lockout_seconds`. Status: designed, to tune.
+- **Locked at game login: LoginFinish refused with STS 3023** (client text
+  588395 "This account is currently suspended. Please contact Customer
+  Support"). Why: the clearest refusal the client's LoginFinish callback can
+  show; 3002 ("Invalid account name or password") would send the player
+  chasing the password. Where: `BezgelorAuth.Sts.TwoStep` `@error_suspended`.
+  Status: designed.
+- **Wrong or timed-out code at the keypad: STS 3002** ("Invalid account name
+  or password"), the only refusal text the client's VerifySecondaryAuth
+  callback has. The client then returns to its login form. Where:
+  `TwoStep` `@error_invalid`. Status: designed (client limitation).
+- **Keypad must be answered within 5 minutes, on the same STS connection**:
+  the passed second factor is bound to that connection's session (the
+  client's second LoginFinish carries no token), never to the account or a
+  time window. Where: `TwoStep` `@pending_timeout_s`. Status: designed.
+- **Trusted IP ("Remember IP Address"): 7 days, the exact client address**
+  (as the auth server sees it), renewed when trusted again; at most 20 per
+  account (oldest dropped); forgotten on admin reset. Why: retail's own text
+  "Remember current IP for 7 days" (en-US 738437); exact-IP binding is the
+  narrowest the client allows (no device id in STS). Where:
+  `BezgelorDb.TwoFactor` `@trusted_ip_days`, `@max_trusted_ips`. Status:
+  designed (7 days from retail text).
+- **Backup codes: 10 codes of 10 characters (50 bits), PBKDF2-HMAC-SHA256
+  with 20 000 iterations and a per-code salt; web only** (the game keypad
+  takes digits). Earlier SHA-256 hashes of 8-character codes are still
+  accepted. Where: `BezgelorCrypto.Totp`. Status: designed.
+- **New backup codes need a TOTP code, not a backup code.** Where:
+  `SettingsLive` `regenerate_backup_codes`. Status: designed.
+- **Admin reset: permission `users.reset_2fa` (Admin and Super Admin)**,
+  turns 2FA off and forgets trusted IPs; audit action `user.reset_2fa`.
+  Where: `seeds/permissions.exs`, `seeds/roles.exs`,
+  `admin/user_detail_live.ex`. Status: designed.
+- **Production refuses to start without a 32-byte `CLOAK_KEY`**; dev/test
+  fall back to a public key. Where: `config/runtime.exs`, `config/config.exs`.
+  Status: designed.
 ## Economy
 
 - **Storefront mode toggle**, defaulting to **paid**, with currency granted
