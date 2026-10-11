@@ -198,6 +198,13 @@ defmodule BezgelorWorld.Portal do
   defdelegate reset_lockout(character_id, world_id, difficulty \\ nil), to: BezgelorWorld.Instances.Admin
   @doc "Reset a running instance (its players are sent to their return locations)."
   defdelegate reset_instance(key, opts \\ []), to: BezgelorWorld.Instances.Admin
+  @doc "A character's New Player Experience progress (BezgelorWorld.Tutorial.Admin)."
+  defdelegate tutorial_progress(character), to: BezgelorWorld.Tutorial.Admin, as: :progress
+  @doc "Skip a character's New Player Experience (kicks it if online)."
+  defdelegate skip_tutorial(character_id), to: BezgelorWorld.Tutorial.Admin, as: :skip
+  @doc "Reset a character's New Player Experience (kicks it if online)."
+  defdelegate reset_tutorial(character_id), to: BezgelorWorld.Tutorial.Admin, as: :reset
+
   @doc "Send an online character into an instance."
   defdelegate teleport_into_instance(character_id, world_id, opts \\ %{}),
     to: BezgelorWorld.Instances.Admin,

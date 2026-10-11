@@ -14,6 +14,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
   - Duels: record, recent duels, the "ignore duel requests" setting
   - Achievements, titles and reputation (`CharacterProgressComponent`)
   - Lore, zone completion and tutorials (`CharacterLoreComponent`)
+  - The New Player Experience: progress, skip, reset (`CharacterTutorialComponent`)
   - Spells (online characters): active auras, class resources, cooldowns,
     interrupt armor, absorb, pets, and the effect telemetry since start; GM
     action "Clear auras" (`characters.modify_spells`, audit log
@@ -201,7 +202,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
       <!-- Tabs -->
       <div role="tablist" class="tabs tabs-boxed bg-base-100 p-1 w-fit">
         <button
-          :for={tab <- [:overview, :inventory, :currencies, :duels, :guilds, :events, :achievements, :titles, :reputation, :lore, :zones, :tutorials, :abilities, :spells, :paths, :bank, :durability, :bind_point, :instances, :wardrobe, :pets]}
+          :for={tab <- [:overview, :inventory, :currencies, :duels, :guilds, :events, :achievements, :titles, :reputation, :lore, :zones, :tutorials, :npe, :abilities, :spells, :paths, :bank, :durability, :bind_point, :instances, :wardrobe, :pets]}
           type="button"
           role="tab"
           class={"tab #{if @active_tab == tab, do: "tab-active"}"}
@@ -253,6 +254,14 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
                 admin={@current_account}
                 permissions={@permissions}
                 section={section}
+              />
+            <% :npe -> %>
+              <.live_component
+                module={BezgelorPortalWeb.Admin.CharacterTutorialComponent}
+                id="npe-tab"
+                character={@character}
+                admin={@current_account}
+                permissions={@permissions}
               />
             <% :spells -> %>
               <.spells_tab
@@ -1177,7 +1186,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
   # Bank, durability and bind point load themselves (CharacterServicesComponent).
   defp load_tab_data(socket, tab) when tab in [:bank, :durability, :bind_point, :paths, :instances], do: socket
   # Costumes, dyes and pets load themselves (CharacterAppearanceComponent).
-  defp load_tab_data(socket, tab) when tab in [:wardrobe, :pets], do: socket
+  defp load_tab_data(socket, tab) when tab in [:wardrobe, :pets, :npe], do: socket
 
   defp load_tab_data(socket, :currencies) do
     character_id = socket.assigns.character.id
@@ -1213,6 +1222,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
   defp tab_label(:lore), do: "Lore"
   defp tab_label(:zones), do: "Zones"
   defp tab_label(:tutorials), do: "Tutorials"
+  defp tab_label(:npe), do: "New Player Experience"
 
   defp format_datetime(nil), do: "-"
   defp format_datetime(datetime), do: Calendar.strftime(datetime, "%Y-%m-%d %H:%M")
