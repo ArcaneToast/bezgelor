@@ -12,7 +12,6 @@ defmodule BezgelorWorld.Loot.ZoneLootTest do
 
   alias BezgelorCore.{Entity, EntityId}
   alias BezgelorDb.Inventory, as: DbInventory
-  alias BezgelorDb.Repo
   alias BezgelorProtocol.ClientOracle
   alias BezgelorWorld.CreatureManager
   alias BezgelorWorld.Group.Manager, as: Groups
@@ -32,8 +31,7 @@ defmodule BezgelorWorld.Loot.ZoneLootTest do
                    server_unit_tag_owner server_entity_create server_entity_destroy)a
 
   setup do
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
-    Ecto.Adapters.SQL.Sandbox.mode(Repo, {:shared, self()})
+    BezgelorDb.DataCase.checkout_sandbox(%{async: false})
     Settings.reset()
     DropLog.clear()
 
