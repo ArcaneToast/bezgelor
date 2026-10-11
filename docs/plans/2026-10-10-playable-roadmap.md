@@ -9,29 +9,30 @@ when it can't be settled without an in-client test.
 Each workstream ends with a client test checklist in its research doc, collected in
 the next summary for the user.
 
-## Status of the surveys (2026-10-10)
+## Status (2026-10-10, evening)
 
 Past world entry, almost every client message for these systems used invented
 opcode atoms or layouts, so the connection dropped them. What really works today:
 login, movement, NPC right-click → ServerDialogStart, ServerQuestInit at login,
 player casting/damage/kill (M3/M4), threshold spells, Kinetic Energy.
 
-| Workstream | NF coverage | Owner | State |
-|---|---|---|---|
-| Combat: auto-attack pacing | client tables (GlobalCooldownEnum) | main | done `818477c` |
-| Combat: mobs fight back (threat, aggro, chase, creature casts, player damage) | threat + combat-state packets only; AI is TODO in NF | main | in progress |
-| Combat: player death + resurrect (wake here) | ResurrectionShow/Accept, ghost entity | main | next |
-| Combat: regen | NF 0.25 s MaxHealth/200 | main | next |
-| XP (quest + kill), level up | XpManager, XpPerLevel; kill XP is TODO in NF (no data) | quest agent (quest XP) / main (kill XP, needs a designed formula) | |
-| Quests: accept, objectives, kill credit, complete, rewards | QuestManager etc. (good) | quest agent (worktree) | in progress |
-| Inventory: login state, move/equip/unequip, split, delete | Inventory.cs (good) | inventory agent (worktree) | in progress |
-| Vendors: open, buy, sell, buyback | VendorHandler (good; vendor stock data source?) | inventory agent | in progress |
-| Loot | packets only in NF; no drop tables | — | later, needs designed tables |
-| Teleport / re-entry (world change) | Player.TeleportTo + full login sequence | — | after inventory merges (both touch login) |
-| Taxis (Rapid Transport) | ClientRapidTransport → spell 82922 → teleport | — | after teleport |
-| Flight-path taxis | none in NF | — | original work, later |
-| Recall (transmat / house), bind points | Teleport effect only | — | after teleport |
-| Mounts | SummonMount effect, vehicle packets | — | after teleport |
+| Workstream | NF coverage | State |
+|---|---|---|
+| Combat: auto-attack pacing | client tables (GlobalCooldownEnum) | done `818477c` |
+| Creatures owned by zone instances (architecture item 1) | NF per-map ownership | done `bf248c2` |
+| Combat: mobs fight back (threat, aggro, chase, creature casts, leash/evade, player damage) | packets + threat semantics; AI designed | done `f99788d`, `20fdd25` |
+| Combat: player death + resurrect (ghost, Wake Here) | NF port | done `b1c7d78` |
+| Combat: regen (out of combat), kill XP (designed) | NF regen; kill XP designed | done `9a8f699` |
+| XP, level up (stat level, properties, health, new abilities) | XpManager, GrantSpells | done (quests merge, `e2f9f87`, `7907f60`, `dfb83af`) |
+| Quests: accept, objectives, kill credit, activation (SucceedCSI), complete, rewards incl. items | QuestManager (good) | done (`57f7747`, `75e08db`, `2f392f6`) |
+| Inventory: login state, move/equip/unequip, split, delete | Inventory.cs | done (`926695d`) |
+| Vendors: open, buy, sell, buyback | VendorHandler; stock only for Mazzu (NF data) | done (`926695d`) |
+| Action bar edits saved | ClientRequestActionSetChangesHandler | done `4540ffb` (tiers/AMPs not yet) |
+| Teleport / re-entry, taxis (Rapid Transport), recall | Player.TeleportTo etc. | travel agent, in progress |
+| Loot | packets only in NF; no drop tables | not started (needs designed tables) |
+| Auras/buffs, CC (Kick's stun), Kinetic Energy drain | NF partial | not started; KE drain is an aura condition (stance passive: -1200 KE unless under 59092) |
+| Other classes' cast methods (charge, channel, press-hold) | none in NF | not started |
+| Chat, mounts, groups, bank, mail | NF ports exist for some | not started |
 
 ## Key protocol facts gathered
 
