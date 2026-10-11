@@ -113,16 +113,50 @@ From `docs/research/2026-10-10-inventory.md`.
    weapon slot is refused. Destroy an item. Relog: everything where you left it.
 4. If hair or skin disappears after an equip change, report it.
 
-## E. Vendors
+## E. Travel (new)
 
-The only NexusForever vendor with stock data is Supply Officer Mazzu
-(creature 24491) in world 870, at (-7663.98, -942.842, -683.979). Getting there
-needs a teleport, which is being built now (see travel, below). Once it's in:
-open Mazzu (4 categories, 24 items), buy item 13179 (−525 copper), sell it
-(+78, appears under buyback), buy it back (−78).
+GM chat commands are open to everyone on the dev server (`gm_commands_for_all`
+in `config/dev.exs`). Type them in Say. Full details in
+`docs/research/2026-10-10-travel.md`.
+
+1. `!tele location 8911`: a short load, then you're about 75 m away. Fight
+   something and check your ability bar (no duplicates or gaps).
+2. Type it twice quickly: the second should give a "pending teleport" error.
+3. `!tele coordinates 4150 -724 -5383` brings you back;
+   `!tele coordinates 40000 0 0` gives an invalid-destination error and you
+   can still move.
+4. `!tele location 4552`: Gallow, Algoroc (another world). Relog: you log in
+   there.
+5. `!tele location 999999999`, `!tele`, `!nope`: each answers with a System
+   chat line.
+6. Rapid Transport needs level 3. From Gallow open Rapid Transport (interface
+   menu), report whether nodes show as unlocked, pick Tremor Ridge: a 5 s cast,
+   a load, arrival, and about a 1 h cooldown on the map afterwards.
+7. While dead, `!tele` is refused.
+8. Recall: decoded and logged only (the stuck window's buttons); report the
+   `Recall request not handled` log lines.
+
+## F. Vendors
+
+Supply Officer Mazzu (creature 24491) is the only vendor with stock data
+(NexusForever has no other). Get there with
+`!tele coordinates -7663.98 -942.842 -683.979 870`, right-click him: 4
+categories, 24 items. Buy item 13179 (−525 copper), sell it (+78, appears
+under buyback), buy it back (−78).
 
 ## Not in this round
 
-- Teleports, taxis and recall: in progress; their checklist follows when done.
 - Loot drops: no data source (NexusForever has none); not started.
-- Mounts, chat commands, group play: not started.
+- Flight-path taxis (not in NexusForever), recall, mounts, groups, bank, mail.
+- Auras/buffs, crowd control (Kick's stun), Kinetic Energy draining out of
+  combat.
+
+## What I can test without you now
+
+A headless client (`apps/bezgelor_world/test/e2e`) logs in through the real
+protocol (encryption included), enters Northern Wilds, fights a Yeti, dies,
+resurrects and teleports by chat command, with every packet the server sends
+checked by the real client's parser. It found one broken login packet
+(achievements) on its first run. What it can't tell is how the client
+*behaves* (animations, UI, whether a window opens), which is what this plan
+asks you to look at.
