@@ -248,6 +248,16 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
             ),
           else: denied(state)
 
+      ["event" | args] ->
+        if allowed?(state),
+          do: reply(state, BezgelorWorld.PublicEvent.Commands.event(args, zone(state), state.session_data[:entity_guid])),
+          else: denied(state)
+
+      ["challenge" | args] ->
+        if allowed?(state),
+          do: reply(state, BezgelorWorld.PublicEvent.Commands.challenge(args, zone(state), state.session_data[:entity_guid])),
+          else: denied(state)
+
       [category | args] when category in ["achievement", "title", "reputation"] ->
         if allowed?(state),
           do:
@@ -277,6 +287,8 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
             "!achievement grant|revoke|progress|info | !title add|revoke|set|clear|all|none|list | " <>
             "!reputation add|set|reset|list | " <>
             "!script list|errors|reload|signal <name>|cinematic <name>|damage <percent> | " <>
+            "!event list|start <id>|stop <id>|advance <id> <obj> [n]|activate <id> <obj> | " <>
+            "!challenge list|unlock|start|abandon|cooldown <id>|advance <id> [n] | " <>
             "!bank [buyslot|slots <n>|give <id> [n]] | " <>
             "!durability [set <pct>|repair] | !bindpoint [set <id>|clear] | !recall reset"
         )
