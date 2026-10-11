@@ -91,10 +91,24 @@ defmodule BezgelorWorld.DayOne.Knowledge do
     cached({:spawns, world_id}, fn ->
       case Store.get_creature_spawns(world_id) do
         {:ok, data} ->
-          (Map.get(data, :creature_spawns, []) ++ Map.get(data, :object_spawns, []) ++ Map.get(data, :resource_spawns, []))
+          creatures = for sp <- Map.get(data, :creature_spawns, []), do: Map.put(sp, :live, true)
+
+          # Object spawns the zone spawns: CollectableUnit 8, MailBox 12,
+          # BindPoint 19 (Zone.Creatures); the others (HarvestUnit 5, Simple
+          # 10, doors, ...) aren't spawned.
+          objects =
+            for sp <- Map.get(data, :object_spawns, []),
+                do: Map.put(sp, :live, Map.get(sp, :entity_type) in [8, 12, 19])
+
+          (creatures ++ objects)
           |> Enum.filter(&is_integer(Map.get(&1, :creature_id)))
           |> Enum.group_by(& &1.creature_id, fn s ->
-            %{position: List.to_tuple(Enum.map(s.position, &(&1 * 1.0))), area_id: Map.get(s, :area_id, 0)}
+            %{
+              position: List.to_tuple(Enum.map(s.position, &(&1 * 1.0))),
+              area_id: Map.get(s, :area_id, 0) || 0,
+              entity_type: Map.get(s, :entity_type, 0),
+              live: s.live
+            }
           end)
 
         :error ->
@@ -267,6 +281,68 @@ defmodule BezgelorWorld.DayOne.Knowledge do
     case Enum.min_by(points, fn {p, _} -> distance(p, position) end, fn -> nil end) do
       {p, area} -> if distance(p, position) <= 300, do: area
       nil -> nil
+    end
+  end
+
+  @doc """
+  Content readiness, from the tables and spawn lists alone: for each quest
+  offered in `worlds` up to `max_level` that a character of `faction` can take
+  (no tradeskill quests, dailies or contracts), what can't work whatever the
+  server does - a receiver or an objective's creatures with no spawn in any
+  world, objective types nothing drives. `[{quest_id, level, title, [issue]}]`.
+  """
+  def readiness(worlds, max_level, faction) do
+    enum = if faction == 167, do: 0, else: 1
+    all_worlds = Enum.map(BezgelorData.Store.get_all_spawn_zones(), & &1.world_id)
+
+    worlds
+    |> Enum.flat_map(&Map.keys(quests_offered(&1)))
+    |> Enum.uniq()
+    |> Enum.map(&{&1, info(&1)})
+    |> Enum.reject(fn {_q, i} -> i == nil end)
+    |> Enum.filter(fn {_q, i} ->
+      f = &BezgelorWorld.Quest.Info.field(i, &1)
+      f.(:conLevel) <= max_level and f.(:questPlayerFactionEnum) in [enum, 2] and f.(:type) != 5 and
+        f.(:questRepeatPeriodEnum) == 0 and not BezgelorWorld.Quest.Info.contract?(i)
+    end)
+    |> Enum.map(fn {q, i} ->
+      receivers = BezgelorWorld.Quest.Relations.receivers(q)
+      spawned? = fn ids -> Enum.any?(all_worlds, fn w -> Enum.any?(spawns_of(w, ids), fn {_c, sp} -> sp.live end) end) end
+
+      receiver_issue =
+        if receivers != [] and not spawned?.(receivers) and not BezgelorWorld.Quest.Info.communicator_received?(i),
+          do: ["receiver #{inspect(receivers)} has no spawn"],
+          else: []
+
+      objective_issues =
+        for o <- i.objectives, issue = objective_issue(o, spawned?), issue != nil, do: issue
+
+      {q, BezgelorWorld.Quest.Info.field(i, :conLevel), title(q), receiver_issue ++ objective_issues}
+    end)
+    |> Enum.sort_by(fn {q, level, _, _} -> {level, q} end)
+  end
+
+  defp objective_issue(o, spawned?) do
+    hidden? = Bitwise.band(o.flags, 0x08) != 0
+
+    case plan(o) do
+      {kind, []} when kind in [:kill, :activate, :talk] ->
+        "objective #{o.id} (type #{o.type}): no creatures named"
+
+      {kind, ids} when kind in [:kill, :activate, :talk] ->
+        if spawned?.(ids), do: nil, else: "objective #{o.id} (type #{o.type}): #{inspect(Enum.take(ids, 4))} have no spawn the server makes"
+
+      {:spell, spell, _} ->
+        "objective #{o.id}: SpellSuccess #{spell} (a quest ability the client gets from elsewhere)"
+
+      {:event, data} ->
+        "objective #{o.id}: CompleteEvent #{data}"
+
+      {:unsupported, reason} ->
+        if hidden?, do: nil, else: "objective #{o.id}: #{reason}"
+
+      _ ->
+        nil
     end
   end
 

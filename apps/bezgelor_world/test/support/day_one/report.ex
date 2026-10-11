@@ -19,7 +19,8 @@ defmodule BezgelorWorld.DayOne.Report do
             blockers: [],
             counters: %{},
             worlds: [],
-            notes: []
+            notes: [],
+            content: []
 
   @type t :: %__MODULE__{}
 
@@ -166,7 +167,22 @@ defmodule BezgelorWorld.DayOne.Report do
     ## Notes
 
     #{Enum.map_join(report.notes, "\n", &"- #{&1}")}
+
+    ## Content readiness (static: tables and spawn lists)
+
+    #{content_md(report.content)}
     """
+  end
+
+  defp content_md([]), do: "(not computed)"
+
+  defp content_md(content) do
+    ready = Enum.count(content, fn {_q, _l, _t, issues} -> issues == [] end)
+
+    "#{ready} of #{length(content)} quests have no static issue. With issues:\n\n| Quest | Level | Title | Issues |\n|---|---|---|---|\n" <>
+      (content
+       |> Enum.reject(fn {_q, _l, _t, issues} -> issues == [] end)
+       |> Enum.map_join("\n", fn {q, l, t, issues} -> "| #{q} | #{l} | #{t} | #{Enum.join(issues, "; ")} |" end))
   end
 
   defp blocker_md(b) do

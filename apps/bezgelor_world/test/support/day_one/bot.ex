@@ -59,11 +59,16 @@ defmodule BezgelorWorld.DayOne.Bot do
             # be tried again (after a refusal: cooldown, resource, global cooldown).
             cast_slots: %{},
             ready_at: %{},
+            busy_until: nil,
             # Loot notifies not yet vacuumed.
             loot: [],
             deaths: 0,
             visited_worlds: [],
             last_progress_ms: 0,
+            # Every packet received, numbered (newest first, the last 4000), so
+            # a wait can look back past packets a nested pump already took.
+            pkt_seq: 0,
+            recent: [],
             # Quests to hand in in another world: %{quest_id => world}.
             deferred: %{},
             # Log mark at the start of the current step (blockers carry the
@@ -124,6 +129,8 @@ defmodule BezgelorWorld.DayOne.Bot do
       end
 
     s = server_log_summary(s, mark)
+    content = safe(fn -> Knowledge.readiness(config.worlds, config.target_level, config.faction) end) || []
+    s = %{s | report: %{s.report | content: content}}
     finish(s)
   end
 
@@ -274,6 +281,11 @@ defmodule BezgelorWorld.DayOne.Bot do
     client = TestClient.clear(client)
     {client, failures} = TestClient.take_failures(client)
     s = %{s | client: client, packets: s.packets + length(packets)}
+
+    {recent, seq} =
+      Enum.reduce(packets, {s.recent, s.pkt_seq}, fn {op, data}, {acc, n} -> {[{n + 1, op, data} | acc], n + 1} end)
+
+    s = %{s | recent: Enum.take(recent, 4000), pkt_seq: seq}
     s = Enum.reduce(failures, s, &oracle_failure(&2, &1))
     s = Enum.reduce(packets, s, &handle_packet(&2, &1))
     Process.put(:day_one_last, s)
@@ -284,6 +296,19 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp await(s, pred, timeout) do
     deadline = now_ms() + timeout
     do_await(s, pred, deadline)
+  end
+
+  # The same, also matching packets received since packet mark `since`
+  # (`s.pkt_seq` taken earlier), which nested pumps may already have taken.
+  defp await_since(s, since, pred, timeout) do
+    case seen(s, since, pred) do
+      nil -> await(s, pred, timeout)
+      found -> {s, found}
+    end
+  end
+
+  defp seen(s, since, pred) do
+    Enum.find_value(s.recent, fn {n, op, data} -> if n > since and pred.({op, data}), do: {op, data} end)
   end
 
   defp do_await(s, pred, deadline) do
@@ -314,6 +339,7 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp handle_packet(s, {:server_loot_notify, data}) do
     {owner, items} = Wire.loot_notify(data)
     mine = Enum.filter(items, & &1.can_loot)
+    s = %{s | report: Report.count(s.report, :loot_offered, length(mine))}
     if mine == [], do: s, else: %{s | loot: s.loot ++ [{owner, mine}]}
   end
 
@@ -346,7 +372,29 @@ defmodule BezgelorWorld.DayOne.Bot do
     end
   end
 
-  defp handle_packet(s, {:server_spell_start, _}), do: %{s | report: Report.count(s.report, :spells_started)}
+  defp handle_packet(s, {:server_loot_grant, _}), do: %{s | report: Report.count(s.report, :loot_granted)}
+
+  # A cast of ours started: its ability is on cooldown (Spell4 cooldown) and
+  # the next press waits for its cast time.
+  defp handle_packet(s, {:server_spell_start, data}) do
+    s = %{s | report: Report.count(s.report, :spells_started)}
+    r = BezgelorProtocol.PacketReader.new(data)
+    {:ok, _cast, r} = BezgelorProtocol.PacketReader.read_uint32(r)
+    {:ok, spell4, r} = BezgelorProtocol.PacketReader.read_bits(r, 18)
+    {:ok, root, r} = BezgelorProtocol.PacketReader.read_bits(r, 18)
+    {:ok, _parent, r} = BezgelorProtocol.PacketReader.read_bits(r, 18)
+    {:ok, caster, _} = BezgelorProtocol.PacketReader.read_uint32(r)
+
+    # Only our own top-level casts (not procs, passives' pulses or others' spells).
+    with true <- caster == s.guid and root in [0, spell4],
+         {:ok, spell} <- BezgelorData.Store.get(:spells, spell4),
+         slot when is_integer(slot) <- Enum.find_index(s.abilities, &(&1 == spell.base_spell_id)) do
+      now = now_ms()
+      %{s | ready_at: Map.put(s.ready_at, slot, now + (spell.cooldown || 0)), busy_until: now + max(spell.cast_time || 0, 600)}
+    else
+      _ -> s
+    end
+  end
   defp handle_packet(s, {:server_combat_log, _}), do: %{s | report: Report.count(s.report, :combat_log_entries)}
 
   defp handle_packet(s, {:server_resurrection_show, _}) do
@@ -1002,7 +1050,7 @@ defmodule BezgelorWorld.DayOne.Bot do
 
     case nearest_live(s, ids, 150.0) do
       nil ->
-        spawns = Knowledge.spawns_of(s.world, ids)
+        {all_spawns, spawns} = live_spawns(s, ids)
         markers = for {w, p} <- Knowledge.locations(objective), w == s.world, do: p
 
         places =
@@ -1011,15 +1059,37 @@ defmodule BezgelorWorld.DayOne.Bot do
             _ -> markers
           end
 
-        if spawns == [] and markers == [] do
-          {:error, blocker(s, :no_spawn, quest: quest.id, objective: objective.id, detail: "no spawn of #{inspect(Enum.take(ids, 8))} (#{Enum.map_join(Enum.take(ids, 3), ", ", &inspect(Knowledge.creature_name(&1)))}) in world #{s.world}")}
-        else
-          search(s, places, ids, quest, objective)
+        cond do
+          all_spawns != [] and spawns == [] ->
+            {:error, not_spawned(s, quest, objective, all_spawns)}
+
+          spawns == [] and markers == [] ->
+            {:error, blocker(s, :no_spawn, quest: quest.id, objective: objective.id, detail: "no spawn of #{inspect(Enum.take(ids, 8))} (#{Enum.map_join(Enum.take(ids, 3), ", ", &inspect(Knowledge.creature_name(&1)))}) in world #{s.world}")}
+
+          true ->
+            search(s, places, ids, quest, objective)
         end
 
       c ->
         {:ok, s, c}
     end
+  end
+
+  # Spawns of `ids` in this world, and the ones the server makes.
+  defp live_spawns(s, ids) do
+    all = Knowledge.spawns_of(s.world, ids)
+    {all, Enum.filter(all, fn {_c, sp} -> sp.live end)}
+  end
+
+  defp not_spawned(s, quest, objective, all_spawns) do
+    types = all_spawns |> Enum.map(fn {_c, sp} -> sp.entity_type end) |> Enum.uniq()
+    ids = all_spawns |> Enum.map(&elem(&1, 0)) |> Enum.uniq()
+
+    blocker(s, :object_not_spawned,
+      quest: quest.id,
+      objective: objective.id,
+      detail: "#{inspect(ids)} (#{Enum.map_join(Enum.take(ids, 3), ", ", &inspect(Knowledge.creature_name(&1)))}) are only object spawns of entity types #{inspect(types)} (5 HarvestUnit, 10 Simple, ...), which the zone doesn't make"
+    )
   end
 
   defp search(s, [], ids, quest, objective) do
@@ -1104,7 +1174,7 @@ defmodule BezgelorWorld.DayOne.Bot do
 
     case near do
       nil ->
-        spawns = Knowledge.spawns_of(s.world, ids)
+        {all_spawns, spawns} = live_spawns(s, ids)
 
         far =
           spawns
@@ -1113,6 +1183,9 @@ defmodule BezgelorWorld.DayOne.Bot do
           |> Enum.find(fn p -> Knowledge.distance(p, s.position) > 100 end)
 
         cond do
+          all_spawns != [] and spawns == [] ->
+            {:error, not_spawned(s, quest, objective, all_spawns)}
+
           spawns == [] ->
             {:error, blocker(s, :no_spawn, quest: quest.id, objective: objective.id, detail: "no spawn of #{inspect(Enum.take(ids, 8))} (#{Enum.map_join(Enum.take(ids, 3), ", ", &inspect(Knowledge.creature_name(&1)))}) in world #{s.world}")}
 
@@ -1209,7 +1282,7 @@ defmodule BezgelorWorld.DayOne.Bot do
         # Only move when the target got away (moving cancels a cast).
         s = if Knowledge.distance(s.position, target) > 4.5, do: move_to(s, near(target, s.position, 2.5), target), else: s
         s = rotation_cast(s, guid, n)
-        {s, _} = pump(s, 400)
+        {s, _} = pump(s, 250)
         fight_loop(s, guid, deadline, n + 1)
     end
   end
@@ -1230,6 +1303,7 @@ defmodule BezgelorWorld.DayOne.Bot do
     slotted = if slotted == [], do: Enum.to_list(0..(min(length(s.abilities), 4) - 1)//1), else: slotted
     now = now_ms()
     ready = Enum.filter(slotted, &(Map.get(s.ready_at, &1, now) <= now))
+    ready = if is_integer(s.busy_until) and now < s.busy_until, do: [], else: ready
 
     case ready do
       [] when slotted == [] ->
@@ -1254,13 +1328,9 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp vacuum(%{loot: []} = s), do: s
 
   defp vacuum(s) do
-    items = Enum.flat_map(s.loot, &elem(&1, 1))
     s = send_msg(%{s | loot: []}, :client_loot_vacuum, <<>>)
-    {s, packets} = pump(s, 800)
-    granted = Enum.count(packets, &match?({:server_loot_grant, _}, &1))
-    s = if granted < length(items), do: %{s | report: Report.count(s.report, :loot_not_granted, length(items) - granted)}, else: s
-    s = %{s | report: s.report |> Report.count(:loot_offered, length(items)) |> Report.count(:loot_granted, granted)}
-    s
+    {s, _} = pump(s, 800)
+    %{s | report: Report.count(s.report, :vacuums)}
   end
 
   defp usable_item?(s, item_id) do
@@ -1652,17 +1722,25 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp public_event(s, d) do
     s = give_up(s, {:event, d.id})
     name = Map.get(d, :name) || "event #{d.id}"
+    since = s.pkt_seq
     s = travel(s, s.world, anchor(d))
-    {s, start} = await(s, &match?({:server_public_event_start, _}, &1), 8_000)
+    {s, start} = await_since(s, since, &match?({:server_public_event_start, _}, &1), 8_000)
 
     if start == nil do
       s = %{s | report: Report.count(s.report, :events_not_started)}
-      note(s, "public event #{d.id} (#{name}) didn't start on arrival (cooldown, or its units are dead)")
+      units = event_units(d)
+      alive = for c <- creatures_near(s, anchor(d), (Map.get(d, :radius) || 100) * 1.0), c.entity.creature_id in units, alive?(c), do: c.entity.creature_id
+      running = safe(fn -> Instance.scripts(zone(s), :public_events) end)
+      detail = "public event #{d.id} (#{name}) didn't start on arrival: its units alive within the radius #{inspect(alive)} (of #{inspect(units)}); events in the zone #{inspect(running) |> String.slice(0, 300)}"
+
+      if alive != [],
+        do: blocker(s, :event_not_started, detail: detail),
+        else: note(s, detail)
     else
       s = %{s | report: Report.count(s.report, :events_joined)}
       units = event_units(d)
       started = now_ms()
-      {s, outcome} = event_loop(s, d, units, started + 240_000)
+      {s, outcome} = event_loop(s, d, units, started + 240_000, since)
       s = %{s | report: Report.count(s.report, :"events_#{outcome}")}
       s = note(s, "public event #{d.id} (#{name}): #{outcome} after #{div(now_ms() - started, 1000)} s")
 
@@ -1679,23 +1757,23 @@ defmodule BezgelorWorld.DayOne.Bot do
     Enum.uniq(Enum.reject(from_objectives ++ from_spawns ++ from_units, &is_nil/1))
   end
 
-  defp event_loop(s, d, units, deadline) do
-    {s, packets} = pump(s, 300)
+  defp event_loop(s, d, units, deadline, since) do
+    {s, _packets} = pump(s, 300)
 
     cond do
-      Enum.any?(packets, &match?({:server_public_event_end, _}, &1)) ->
+      seen(s, since, &match?({:server_public_event_end, _}, &1)) ->
         {s, :finished}
 
       now_ms() > deadline ->
         {s, :timeout}
 
       dead?(s) ->
-        event_loop(elem(pump(s, 2_000), 0), d, units, deadline)
+        event_loop(elem(pump(s, 2_000), 0), d, units, deadline, since)
 
       true ->
         case nearest_live(%{s | position: anchor(d)}, units, (Map.get(d, :radius) || 100) * 1.5) do
-          nil -> event_loop(s, d, units, deadline)
-          c -> event_loop(s |> fight(c) |> vacuum(), d, units, deadline)
+          nil -> event_loop(s, d, units, deadline, since)
+          c -> event_loop(s |> fight(c) |> vacuum(), d, units, deadline, since)
         end
     end
   end
@@ -1824,8 +1902,9 @@ defmodule BezgelorWorld.DayOne.Bot do
             blocker(s, :no_spawn, detail: "holdout #{m.id}: no beacon #{inspect(beacons)} near #{inspect(round_pos(pos))}")
 
           beacon ->
+            since = s.pkt_seq
             s = s |> approach(beacon) |> use_unit(beacon, :activate)
-            {s, status} = await(s, &match?({:server_path_soldier_holdout_status, _}, &1), 15_000)
+            {s, status} = await_since(s, since, &match?({:server_path_soldier_holdout_status, _}, &1), 15_000)
 
             if status == nil do
               blocker(s, :holdout_not_started, detail: "holdout #{m.id}: activating beacon #{beacon.entity.creature_id} sent no ServerPathSoldierHoldoutStatus")
@@ -1833,7 +1912,7 @@ defmodule BezgelorWorld.DayOne.Bot do
               attackers =
                 Enum.uniq(for(w <- Map.get(h, :waves) || [], {cid, _} <- spawns_of_wave(w), do: cid) ++ (Map.get(h, :boss) || []))
 
-              holdout_loop(s, pos, attackers, now_ms() + (Map.get(h, :max_event_time) || 180_000) + 30_000)
+              holdout_loop(s, pos, attackers, now_ms() + (Map.get(h, :max_event_time) || 180_000) + 30_000, since)
             end
         end
 
@@ -1853,20 +1932,20 @@ defmodule BezgelorWorld.DayOne.Bot do
     end
   end
 
-  defp holdout_loop(s, pos, attackers, deadline) do
-    {s, packets} = pump(s, 300)
+  defp holdout_loop(s, pos, attackers, deadline, since) do
+    {s, _packets} = pump(s, 300)
 
     cond do
-      Enum.any?(packets, &match?({:server_path_soldier_holdout_end, _}, &1)) ->
-        s
+      seen(s, since, &match?({:server_path_soldier_holdout_end, _}, &1)) ->
+        %{s | report: Report.count(s.report, :holdouts_ended)}
 
       now_ms() > deadline ->
         blocker(s, :holdout_not_finished, detail: "holdout at #{inspect(round_pos(pos))} didn't end")
 
       true ->
         case nearest_live(%{s | position: pos}, attackers, 60.0) do
-          nil -> holdout_loop(s, pos, attackers, deadline)
-          c -> holdout_loop(fight(s, c), pos, attackers, deadline)
+          nil -> holdout_loop(s, pos, attackers, deadline, since)
+          c -> holdout_loop(fight(s, c), pos, attackers, deadline, since)
         end
     end
   end
