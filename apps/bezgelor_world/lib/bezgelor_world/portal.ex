@@ -427,7 +427,8 @@ defmodule BezgelorWorld.Portal do
   # ============================================================================
   # Social: presence, chat moderation, GM whispers
   # (BezgelorWorld.Social.*; docs/research/2026-10-11-social.md)
-  # =====================================================================
+  # ============================================================================
+
   @doc """
   Online characters as the social services know them: character_id,
   account_id, name, level, class, race, faction, path, world_zone_id,
@@ -646,7 +647,8 @@ defmodule BezgelorWorld.Portal do
   catch
     :exit, _ -> nil
   end
-=======
+
+  # ============================================================================
   # Account layer, costumes, dyes and pets (BezgelorWorld.Appearance.Admin)
   # ============================================================================
   #
