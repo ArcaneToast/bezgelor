@@ -7,8 +7,10 @@ defmodule BezgelorProtocol.AbilityPackets do
 
     * Abilities (`GrantSpells`): every SpellLevel entry for the class at or below
       the character's level without a prerequisite, plus the Class table's innate
-      active/passive, primary attack and unarmed attack spells. Each is identified
-      by its Spell4Base id (Spell4.base_spell_id), at tier 1.
+      active/passive, primary attack and unarmed attack spells, plus the active
+      path's level reward spells up to its path level (`PathManager.GrantPathReward`,
+      `BezgelorProtocol.PathPackets`). Each is identified by its Spell4Base id
+      (Spell4.base_spell_id), at tier 1.
     * Default action set (`ClientCharacterCreateHandler`): the class's level-1
       SpellLevel abilities in LAS slots 0, 1, 2, ...
     * `SendInitialPackets`: one ServerItemAdd per ability (Ability inventory
@@ -79,7 +81,12 @@ defmodule BezgelorProtocol.AbilityPackets do
           []
       end
 
-    Enum.uniq(from_levels ++ from_class)
+    from_path =
+      for spell4_id <- BezgelorProtocol.PathPackets.ability_spells(character),
+          base = spell4_base_id(spell4_id),
+          do: base
+
+    Enum.uniq(from_levels ++ from_class ++ from_path)
   end
 
   @doc "Default LAS for spec 0: the class's level-1 abilities in slots 0, 1, 2, ..."
@@ -103,7 +110,9 @@ defmodule BezgelorProtocol.AbilityPackets do
   def action_set(character, spec) do
     case Map.get(saved_action_sets(character), spec) do
       nil -> if spec == 0, do: default_action_set(character), else: %{}
-      slots -> Map.filter(slots, fn {_slot, base} -> base in abilities(character) end)
+      slots ->
+        known = abilities(character)
+        Map.filter(slots, fn {_slot, base} -> base in known end)
     end
   end
 
@@ -181,30 +190,41 @@ defmodule BezgelorProtocol.AbilityPackets do
   def level_up_packets(character, old_level) do
     before = abilities(%{character | level: old_level})
     new = abilities(character) -- before
-
-    packets =
-      new
-      |> Enum.with_index(length(before))
-      |> Enum.flat_map(fn {base, index} ->
-        [
-          encode(%ServerItemAdd{
-            guid: @ability_item_guid_base + character.id * 1_000 + index,
-            item_id: base,
-            location: :ability,
-            bag_index: index,
-            stack_count: 1,
-            durability: 0.0
-          }),
-          encode(%BezgelorProtocol.Packets.World.ServerSpellUpdate{
-            spell4_base_id: base,
-            tier_index: 1,
-            activated: true
-          })
-        ]
-      end)
-
-    {new, packets}
+    {new, added_packets(character, length(before), new)}
   end
+
+  @doc """
+  Packets that add abilities to a character's spell book in play (NexusForever
+  `SpellManager.AddSpell`): per Spell4Base id its ability item at the next
+  Ability slots from `first_index` (the length of the ability list the client
+  has), then ServerSpellUpdate.
+  """
+  @spec added_packets(map(), non_neg_integer(), [non_neg_integer()]) :: [{atom(), binary()}]
+  def added_packets(character, first_index, bases) do
+    bases
+    |> Enum.with_index(first_index)
+    |> Enum.flat_map(fn {base, index} ->
+      [
+        encode(%ServerItemAdd{
+          guid: @ability_item_guid_base + character.id * 1_000 + index,
+          item_id: base,
+          location: :ability,
+          bag_index: index,
+          stack_count: 1,
+          durability: 0.0
+        }),
+        encode(%BezgelorProtocol.Packets.World.ServerSpellUpdate{
+          spell4_base_id: base,
+          tier_index: 1,
+          activated: true
+        })
+      ]
+    end)
+  end
+
+  @doc "The Spell4Base id of a Spell4 id (nil when unknown)."
+  @spec spell4_base(non_neg_integer()) :: non_neg_integer() | nil
+  def spell4_base(spell4_id), do: spell4_base_id(spell4_id)
 
   # Class abilities appear once per spec, everything else once.
   defp book_entries(base) do

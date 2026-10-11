@@ -102,6 +102,8 @@ defmodule BezgelorDb.Schema.Character do
     # State
     field :title, :integer, default: 0
     field :active_path, :integer, default: 0
+    # When the active path was last changed (path change cooldown).
+    field :path_activated_at, :utc_datetime
     field :active_costume_index, :integer, default: -1
     field :active_spec, :integer, default: 0
     field :innate_index, :integer, default: 0
@@ -125,7 +127,7 @@ defmodule BezgelorDb.Schema.Character do
 
   @required_fields ~w(account_id realm_id name sex race class faction_id world_id world_zone_id)a
   @optional_fields ~w(level location_x location_y location_z rotation_x rotation_y rotation_z
-                      title active_path active_costume_index active_spec innate_index
+                      title active_path path_activated_at active_costume_index active_spec innate_index
                       total_xp rest_bonus_xp time_played_total time_played_level flags gear_mask
                       last_online deleted_at original_name)a
 

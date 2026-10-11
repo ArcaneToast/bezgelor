@@ -1,16 +1,21 @@
 defmodule BezgelorProtocol.Packets.World.ServerPathInitialise do
   @moduledoc """
-  Server packet to initialize the player's path data.
+  ServerPathInitialise (0x06BC): the player's path log - active path, total XP
+  of each path, which paths are unlocked and the path change cooldown
+  (NexusForever `ServerPathInitialise`, sent by `PathManager.SendInitialPackets`).
 
-  Sent during character login to initialize the PathTracker UI.
+  The client (handler `0x1404927d0`) replaces its whole path manager with a new
+  one on this message, dropping every episode and mission it knew, so episodes
+  and missions are sent after it (`ServerPathEpisodeProgress`, ...). It then
+  fires the `SetPlayerPath` UI event.
 
-  ## Wire Format (from NexusForever)
+  Layout (client unpack `0x14008d480`, bit-packed, no alignment):
 
   ```
-  active_path              : 3 bits - Current path (0=Soldier, 1=Settler, 2=Scientist, 3=Explorer)
-  path_progress[4]         : 4x uint32 - XP for each path
-  path_unlocked_mask       : 4 bits - Which paths are unlocked
-  time_since_last_activate : float32 - Days since last path change (negative = cooldown active)
+  active_path              : 3 bits   (0 Soldier, 1 Settler, 2 Scientist, 3 Explorer)
+  path_progress[4]         : 4 x 32 bits - total path XP, indexed by path
+  path_unlocked_mask       : 4 bits   (bit n = path n unlocked)
+  time_since_last_activate : float32  - days; negative while the change cooldown runs
   ```
   """
 
@@ -20,11 +25,11 @@ defmodule BezgelorProtocol.Packets.World.ServerPathInitialise do
 
   defstruct active_path: 0,
             path_progress: [0, 0, 0, 0],
-            path_unlocked_mask: 0x0F,  # All paths unlocked by default
+            path_unlocked_mask: 0,
             time_since_last_activate: 0.0
 
   @type t :: %__MODULE__{
-          active_path: non_neg_integer(),
+          active_path: 0..3,
           path_progress: [non_neg_integer()],
           path_unlocked_mask: non_neg_integer(),
           time_since_last_activate: float()
@@ -36,33 +41,14 @@ defmodule BezgelorProtocol.Packets.World.ServerPathInitialise do
   @impl true
   @spec write(t(), PacketWriter.t()) :: {:ok, PacketWriter.t()}
   def write(%__MODULE__{} = packet, writer) do
-    # Active path (3 bits)
+    progress = Enum.take(packet.path_progress ++ [0, 0, 0, 0], 4)
+
     writer = PacketWriter.write_bits(writer, packet.active_path, 3)
+    writer = Enum.reduce(progress, writer, &PacketWriter.write_bits(&2, &1, 32))
 
-    # Path progress - 4 uint32 values (XP for each path)
-    writer = Enum.reduce(packet.path_progress, writer, fn xp, w ->
-      PacketWriter.write_bits(w, xp, 32)
-    end)
-
-    # Path unlocked mask (4 bits)
-    writer = PacketWriter.write_bits(writer, packet.path_unlocked_mask, 4)
-
-    # Flush bits before writing float
-    writer = PacketWriter.flush_bits(writer)
-
-    # Time since last activate (float32)
-    writer = PacketWriter.write_float32(writer, packet.time_since_last_activate)
-
-    {:ok, writer}
-  end
-
-  @doc "Create from character data"
-  def from_character(character) do
-    %__MODULE__{
-      active_path: character.active_path || 0,
-      path_progress: [0, 0, 0, 0],  # TODO: Load from character path progress
-      path_unlocked_mask: 0x0F,     # All paths unlocked
-      time_since_last_activate: -30.0  # No cooldown (30 days ago)
-    }
+    {:ok,
+     writer
+     |> PacketWriter.write_bits(packet.path_unlocked_mask, 4)
+     |> PacketWriter.write_float32(packet.time_since_last_activate / 1)}
   end
 end

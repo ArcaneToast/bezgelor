@@ -39,7 +39,6 @@ defmodule BezgelorWorld.HandlerRegistration do
     MailHandler,
     MountHandler,
     NpcHandler,
-    PathHandler,
     PetHandler,
     QuestHandler,
     RapidTransportHandler,
@@ -101,9 +100,8 @@ defmodule BezgelorWorld.HandlerRegistration do
     # Achievements
     {:client_achievement_track, AchievementHandler},
     {:client_achievement_claim, AchievementHandler},
-    # Paths
-    {:client_path_ability, PathHandler},
-    {:client_path_unlock, PathHandler},
+    # Paths: ClientPathChangeRequest / ClientPathUnlockRequest are protocol
+    # handlers (PacketRegistry) that call the zone instance.
     # Guilds
     {:client_guild_create, GuildHandler},
     {:client_guild_invite, GuildHandler},

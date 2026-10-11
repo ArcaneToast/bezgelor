@@ -269,6 +269,33 @@ TABLE_CONFIG = {
         'transform': lambda records: records,
         'compact': True
     },
+    # Paths: XP per path level, and the targets of the kill / activate mission
+    # types the server drives (PathMission objectId -> these rows).
+    'PathLevel.tbl': {
+        'output': 'PathLevel.json',
+        'key': 'pathlevel',
+        'transform': lambda records: records
+    },
+    'PathSoldierAssassinate.tbl': {
+        'output': 'PathSoldierAssassinate.json',
+        'key': 'pathsoldierassassinate',
+        'transform': lambda records: records
+    },
+    'PathSoldierSWAT.tbl': {
+        'output': 'PathSoldierSWAT.json',
+        'key': 'pathsoldierswat',
+        'transform': lambda records: records
+    },
+    'PathSoldierActivate.tbl': {
+        'output': 'PathSoldierActivate.json',
+        'key': 'pathsoldieractivate',
+        'transform': lambda records: records
+    },
+    'PathExplorerActivate.tbl': {
+        'output': 'PathExplorerActivate.json',
+        'key': 'pathexploreractivate',
+        'transform': lambda records: records
+    },
 }
 
 # Spell4Base columns the server uses (the full table is ~45k rows x 42 columns).
