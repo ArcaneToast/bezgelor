@@ -169,12 +169,16 @@ defmodule BezgelorWorld.Vendor do
 
   @doc """
   Open the vendor of `creature_id` (unit `guid`): select it and return the
-  ServerVendorItemsUpdated packet, or `:error` when the creature has no vendor
-  data.
+  ServerVendorItemsUpdated packet.
+
+  Stock comes from NexusForever's world database where it was published (one
+  vendor). The client only asks to open creatures it knows are vendors, so any
+  other creature opens an empty shop (designed): nothing to buy, but selling,
+  buyback and repair work at every vendor. `:error` for an unknown creature.
   """
   @spec open(non_neg_integer(), non_neg_integer()) :: {:ok, struct()} | :error
   def open(creature_id, guid) do
-    with {:ok, vendor} <- Store.get_entity_vendor(creature_id) do
+    with {:ok, vendor} <- stock(creature_id) do
       put_session(session() |> Map.put(:vendor, vendor) |> Map.put(:unit, guid))
 
       {:ok,
@@ -185,6 +189,29 @@ defmodule BezgelorWorld.Vendor do
          sell_price_multiplier: vendor.sell_price_multiplier,
          buy_price_multiplier: vendor.buy_price_multiplier
        }}
+    end
+  end
+
+  # Published stock, or an empty shop for a creature that is in the tables.
+  defp stock(creature_id) do
+    case Store.get_entity_vendor(creature_id) do
+      {:ok, vendor} ->
+        {:ok, vendor}
+
+      :error ->
+        case Store.get_creature_full(creature_id) do
+          {:ok, _creature} ->
+            {:ok,
+             %{
+               categories: [],
+               items: [],
+               sell_price_multiplier: 1.0,
+               buy_price_multiplier: 1.0
+             }}
+
+          :error ->
+            :error
+        end
     end
   end
 

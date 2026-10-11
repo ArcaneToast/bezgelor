@@ -47,7 +47,45 @@ defmodule BezgelorWorld.VendorTest do
     assert length(packet.categories) == 4
     assert length(packet.items) == 24
     assert %{index: 1, category_index: 1, item_id: @item} = hd(packet.items)
-    assert Vendor.open(1, 77) == :error
+    assert Vendor.open(999_999_999, 77) == :error
+    assert Vendor.selected_unit() == 77
+  end
+
+  test "a vendor without published stock opens an empty shop (sell, buyback and repair work)" do
+    # Armorer Thaako in Gallow
+    assert {:ok, %ServerVendorItemsUpdated{guid: 88, categories: [], items: []} = packet} =
+             Vendor.open(21_264, 88)
+
+    assert packet.sell_price_multiplier == 1.0
+    assert Vendor.selected_unit() == 88
+
+    assert {:ok, _model, [{1, 78}], _} =
+             Vendor.sell(model([{5, @item, 2, 1}]), %{location: 1, bag_index: 2}, 1)
+  end
+
+  test "a damaged item sells for less: the repair cost comes off (the client's GetSellPrice)" do
+    {:ok, _} = Vendor.open(@mazzu, 77)
+
+    damaged = fn durability ->
+      Inventory.new(1, [
+        %{
+          id: 5,
+          item_id: @item,
+          container_type: :bag,
+          slot: 2,
+          quantity: 1,
+          max_stack: 1,
+          durability: durability,
+          bound: false
+        }
+      ])
+    end
+
+    # 78 copper new; repair at 50% is 66, at 90% 13, at 0% 131
+    assert {:ok, _, [{1, 78}], _} = Vendor.sell(damaged.(100), %{location: 1, bag_index: 2}, 1)
+    assert {:ok, _, [{1, 65}], _} = Vendor.sell(damaged.(90), %{location: 1, bag_index: 2}, 1)
+    assert {:ok, _, [{1, 12}], _} = Vendor.sell(damaged.(50), %{location: 1, bag_index: 2}, 1)
+    assert {:ok, _, [], _} = Vendor.sell(damaged.(0), %{location: 1, bag_index: 2}, 1)
   end
 
   test "purchase charges credits and creates the item" do
