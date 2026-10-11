@@ -13,6 +13,8 @@ defmodule BezgelorProtocol.Handler.CharacterDeleteHandler do
 
   @behaviour BezgelorProtocol.Handler
 
+  @compile {:no_warn_undefined, [BezgelorWorld.Guild.Manager]}
+
   alias BezgelorProtocol.Packets.World.{
     ClientCharacterDelete,
     ServerCharacterDeleteResult
@@ -53,8 +55,16 @@ defmodule BezgelorProtocol.Handler.CharacterDeleteHandler do
       {:ok, deleted_char} ->
         Logger.info("Deleted character '#{deleted_char.original_name}' (ID: #{character_id}) for account #{account_id}")
 
+        # Take the character out of its guilds (a leader is refused above).
+        BezgelorWorld.Guild.Manager.character_deleted(character_id)
+
         # Send delete success result
         response = ServerCharacterDeleteResult.success()
+        {:reply_world_encrypted, :server_character_delete_result, encode_packet(response), state}
+
+      {:error, {:guild_leader, count}} ->
+        Logger.info("Character #{character_id} leads #{count} guild(s) and was not deleted")
+        response = ServerCharacterDeleteResult.guild_master_failure(count)
         {:reply_world_encrypted, :server_character_delete_result, encode_packet(response), state}
 
       {:error, :not_found} ->

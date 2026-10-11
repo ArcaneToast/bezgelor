@@ -60,4 +60,11 @@ config :bezgelor_world, initialize_zones: false
 # zone tests see only the packets they cause (tests of passives turn it on).
 config :bezgelor_world, innate_passives: false
 
+# The guild manager loads its guilds from its own process, which a test's sandbox
+# cannot cover (tests reload it); a registrar and a banker in reach are checked
+# by the tests that exercise those rules.
+config :bezgelor_world, guild_autoload: false
+config :bezgelor_world, guild_registrar_required: false
+config :bezgelor_world, guild_bank_requires_banker: false
+
 config :logger, level: :warning

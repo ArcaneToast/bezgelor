@@ -247,7 +247,11 @@ defmodule BezgelorData.Store do
     :pet_flairs,
     # Instance portals (InstancePortal.tbl, F4)
     :instance_portals,
-    :vanity_pet_creatures
+    :vanity_pet_creatures,
+    # Guilds (perks, rank permission bits, holomark parts)
+    :guild_perks,
+    :guild_permissions,
+    :guild_standard_parts
   ]
 
   # Secondary index tables for efficient lookups by foreign key
@@ -1834,6 +1838,30 @@ defmodule BezgelorData.Store do
   @spec get_pet_flair(non_neg_integer()) :: {:ok, map()} | :error
   def get_pet_flair(id), do: get(:pet_flairs, id)
 
+  @doc """
+  GuildPerk row by id (`purchaseInfluenceCost`, `activateInfluenceCost`,
+  `spell4IdActivate`, `guildPerkIdRequired00..02`, `achievementIdRequired`,
+  `luaName`, text ids for title and description).
+  """
+  @spec get_guild_perk(non_neg_integer()) :: {:ok, map()} | :error
+  def get_guild_perk(id), do: get(:guild_perks, id)
+
+  @doc "All GuildPerk rows, by id."
+  @spec guild_perks() :: [map()]
+  def guild_perks, do: :guild_perks |> list() |> Enum.sort_by(& &1.id)
+
+  @doc """
+  All GuildPermission rows by id. The row id is the bit index of the rank
+  permission mask (`luaVariable` names it for the Lua UI); `guildTypeEnumFlags`
+  has bit `type` set for the guild types the permission applies to.
+  """
+  @spec guild_permissions() :: [map()]
+  def guild_permissions, do: :guild_permissions |> list() |> Enum.sort_by(& &1.id)
+
+  @doc "GuildStandardPart row (`guildStandardPartTypeEnum`, `itemDisplayIdStandard`) by id."
+  @spec get_guild_standard_part(non_neg_integer()) :: {:ok, map()} | :error
+  def get_guild_standard_part(id), do: get(:guild_standard_parts, id)
+
   @doc "UnitProperty2 default value for a property id (0.0 for unknown properties)."
   @spec unit_property_default(non_neg_integer()) :: float()
   def unit_property_default(property_id) do
@@ -2487,6 +2515,9 @@ defmodule BezgelorData.Store do
       fn -> load_client_table(:item_display_dyes, "ItemDisplayDye.json", "itemdisplaydye") end,
       fn -> load_client_table(:pet_flairs, "PetFlair.json", "petflair") end,
       fn -> load_client_table(:instance_portals, "InstancePortal.json", "instanceportal") end,
+      fn -> load_client_table(:guild_perks, "GuildPerk.json", "guildperk") end,
+      fn -> load_client_table(:guild_permissions, "GuildPermission.json", "guildpermission") end,
+      fn -> load_client_table(:guild_standard_parts, "GuildStandardPart.json", "guildstandardpart") end,
       fn -> load_client_table(:vanity_pet_creatures, "vanity_pet_creatures.json", "vanity_pet_creatures") end,
       fn -> load_client_table(:xp_per_level, "XpPerLevel.json", "xpperlevel") end,
       fn -> load_client_table(:eldan_augmentations, "EldanAugmentation.json", "eldanaugmentation") end,

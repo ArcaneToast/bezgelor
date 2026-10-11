@@ -31,6 +31,7 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
               BezgelorWorld.Zone.PlayerQuests,
               BezgelorWorld.Quest.QuestLog,
               BezgelorWorld.Mail.Service,
+              BezgelorWorld.Guild.Manager,
               BezgelorWorld.Progress,
               BezgelorWorld.TriggerManager,
               BezgelorWorld.WorldManager,
@@ -151,6 +152,8 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
 
     # The inbox: all of it at login, again (no chime) on re-entry.
     BezgelorWorld.Mail.Service.login(character.id, self())
+    # The player's guilds, circles and bank access (a re-entry on the same connection sends nothing).
+    BezgelorWorld.Guild.Manager.login(character, self())
 
     # 3. The zone instance owns the player's world state from here on. It needs
     # the WorldZone the player is in (path episodes): after a teleport to

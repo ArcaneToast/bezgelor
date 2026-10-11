@@ -68,7 +68,10 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
   @custom_channel 18
   @trade_channel 11
   @nexus_channel 33
-  @supported [@zone_channel, @party_channel, @custom_channel, @trade_channel, @nexus_channel | @local_channels]
+  # Guild (15), Guild Officer (16), Society (17), War Party (29), War Party Officer (30), Community (47)
+  @guild_channels [15, 16, 17, 29, 30, 47]
+  @supported [@zone_channel, @party_channel, @custom_channel, @trade_channel, @nexus_channel] ++
+               @guild_channels ++ @local_channels
 
   defp handle_chat(%ClientChat{channel_type: channel} = chat, state) when channel in @supported do
     case player_record(state) do
@@ -277,6 +280,11 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
             ),
           else: denied(state)
 
+      ["guild" | args] ->
+        if allowed?(state),
+          do: reply(state, BezgelorWorld.Guild.Commands.run(args, state.session_data[:character_id])),
+          else: denied(state)
+
       [category | args] when category in ["bank", "durability", "bindpoint", "recall"] ->
         if allowed?(state) or BezgelorWorld.Services.Commands.public?(category, args),
           do: BezgelorWorld.Services.Commands.run(category, args, state),
@@ -300,6 +308,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
             "!script list|errors|reload|signal <name>|cinematic <name>|damage <percent> | " <>
             "!event list|start <id>|stop <id>|advance <id> <obj> [n]|activate <id> <obj> | " <>
             "!challenge list|unlock|start|abandon|cooldown <id>|advance <id> [n] | " <>
+            "!guild [create <name>|circle <name>|influence <n>|money <n>|give <tab> <item> [n]|perk <id>|disband|leader <name>] | " <>
             "!bank [buyslot|slots <n>|give <id> [n]] | " <>
             "!durability [set <pct>|repair] | !bindpoint [set <id>|clear] | !recall reset | " <>
             "!instance enter <world> [veteran] [prime]|join <world> <id>|leave|reset [all|<world>]|kill|list|info"

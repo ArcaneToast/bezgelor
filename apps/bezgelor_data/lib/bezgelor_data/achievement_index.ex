@@ -26,6 +26,8 @@ defmodule BezgelorData.AchievementIndex do
 
   @key {__MODULE__, :index}
   @defs_key {__MODULE__, :defs}
+  @guild_key {__MODULE__, :guild_index}
+  @guild_defs_key {__MODULE__, :guild_defs}
 
   @type definition :: map()
   @type entry :: %{def: definition(), row: map() | nil}
@@ -56,8 +58,45 @@ defmodule BezgelorData.AchievementIndex do
     :persistent_term.put(@key, index)
     :persistent_term.put(@defs_key, Map.new(defs, &{&1.id, &1}))
     Logger.debug("[Achievements] indexed #{length(defs)} achievements under #{map_size(index)} keys")
+    build_guild_index(checklists)
     :ok
   end
+
+  # The guild achievements members' events advance (`AchievementTypes.guild_info/1`).
+  defp build_guild_index(checklists) do
+    defs =
+      for a <- Store.list(:achievements),
+          band(a.flags, AchievementTypes.guild_flag()) != 0,
+          type = AchievementTypes.guild_info(a.achievementTypeId),
+          do: definition(a, type, Map.get(checklists, a.id, []))
+
+    index =
+      Enum.reduce(defs, %{}, fn definition, acc ->
+        definition
+        |> entries()
+        |> Enum.reduce(acc, fn {key, entry}, acc -> Map.update(acc, key, [entry], &[entry | &1]) end)
+      end)
+      |> Map.new(fn {key, entries} -> {key, Enum.reverse(entries)} end)
+
+    :persistent_term.put(@guild_key, index)
+    :persistent_term.put(@guild_defs_key, Map.new(defs, &{&1.id, &1}))
+    :ok
+  end
+
+  @doc "The definition of an implemented guild achievement."
+  @spec guild_definition(non_neg_integer()) :: definition() | nil
+  def guild_definition(achievement_id), do: Map.get(:persistent_term.get(@guild_defs_key, %{}), achievement_id)
+
+  @doc "Entries a member's event advances for the guild (`lookup/2` over the guild achievements)."
+  @spec guild_lookup(atom(), non_neg_integer()) :: [entry()]
+  def guild_lookup(kind, object_id) do
+    index = :persistent_term.get(@guild_key, %{})
+    Map.get(index, {kind, object_id}, []) ++ Map.get(index, {kind, :any}, [])
+  end
+
+  @doc "Number of implemented guild achievements."
+  @spec guild_count() :: non_neg_integer()
+  def guild_count, do: map_size(:persistent_term.get(@guild_defs_key, %{}))
 
   @doc """
   Entries that an event of `kind` about `object_id` can advance: those indexed

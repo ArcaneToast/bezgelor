@@ -164,19 +164,19 @@ defmodule BezgelorDb.Characters do
   is modified to free it up for new characters.
 
   Returns `{:error, :not_found}` if character doesn't exist or
-  doesn't belong to the account.
+  doesn't belong to the account, and `{:error, {:guild_leader, count}}` while
+  the character leads a guild (the client's DeleteFailed_GuildMaster).
   """
   @spec delete_character(integer(), integer()) ::
-          {:ok, Character.t()} | {:error, :not_found | Ecto.Changeset.t()}
+          {:ok, Character.t()}
+          | {:error, :not_found | {:guild_leader, pos_integer()} | Ecto.Changeset.t()}
   def delete_character(account_id, character_id) do
     case get_character(account_id, character_id) do
       nil ->
         {:error, :not_found}
 
       character ->
-        character
-        |> Character.delete_changeset()
-        |> Repo.update()
+        admin_delete_character(character)
     end
   end
 
@@ -656,14 +656,21 @@ defmodule BezgelorDb.Characters do
   end
 
   @doc """
-  Admin delete a character (bypasses account check).
+  Admin delete a character (bypasses account check). A guild leader is not
+  deleted: `{:error, {:guild_leader, count}}`.
   """
   @spec admin_delete_character(Character.t()) ::
-          {:ok, Character.t()} | {:error, Ecto.Changeset.t()}
+          {:ok, Character.t()} | {:error, {:guild_leader, pos_integer()} | Ecto.Changeset.t()}
   def admin_delete_character(character) do
-    character
-    |> Character.delete_changeset()
-    |> Repo.update()
+    case BezgelorDb.Guilds.led_count(character.id) do
+      0 ->
+        character
+        |> Character.delete_changeset()
+        |> Repo.update()
+
+      count ->
+        {:error, {:guild_leader, count}}
+    end
   end
 
   @doc """

@@ -200,7 +200,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
       <!-- Tabs -->
       <div role="tablist" class="tabs tabs-boxed bg-base-100 p-1 w-fit">
         <button
-          :for={tab <- [:overview, :inventory, :currencies, :duels, :events, :achievements, :titles, :reputation, :abilities, :spells, :paths, :bank, :durability, :bind_point, :instances, :wardrobe, :pets]}
+          :for={tab <- [:overview, :inventory, :currencies, :duels, :guilds, :events, :achievements, :titles, :reputation, :abilities, :spells, :paths, :bank, :durability, :bind_point, :instances, :wardrobe, :pets]}
           type="button"
           role="tab"
           class={"tab #{if @active_tab == tab, do: "tab-active"}"}
@@ -223,6 +223,8 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
               <.currencies_tab currencies={@currencies} />
             <% :duels -> %>
               <.duels_tab character={@character} record={@duel_record} duels={@duels} />
+            <% :guilds -> %>
+              <.guilds_tab memberships={@guild_memberships} />
             <% :events -> %>
               <BezgelorPortalWeb.ActivityComponents.activities medals={@activities.medals} events={@activities.events} challenges={@activities.challenges} />
             <% section when section in [:achievements, :titles, :reputation] -> %>
@@ -318,6 +320,39 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
   end
 
   # Tab components
+
+  attr :memberships, :list, required: true
+
+  defp guilds_tab(assigns) do
+    ~H"""
+    <div class="space-y-3" id="guilds-tab">
+      <p :if={@memberships == []} class="text-base-content/50">Not in any guild or circle.</p>
+      <table :if={@memberships != []} id="guild-memberships" class="table table-sm">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Rank</th>
+            <th>Note</th>
+            <th>Joined</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr :for={m <- @memberships}>
+            <td>
+              <a href={"/admin/guilds/#{m.guild_id}"} class="link link-hover font-semibold">{m.name}</a>
+              <span :if={m.leader} class="badge badge-sm badge-primary">Leader</span>
+            </td>
+            <td>{BezgelorWorld.Guild.Types.name(m.type)}</td>
+            <td>{m.rank}</td>
+            <td class="max-w-xs truncate">{m.note}</td>
+            <td>{m.joined_at && Calendar.strftime(m.joined_at, "%Y-%m-%d")}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    """
+  end
 
   attr :character, :map, required: true
   attr :record, :map, required: true
@@ -1038,6 +1073,8 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
 
     case Characters.admin_delete_character(character) do
       {:ok, updated} ->
+        BezgelorWorld.Guild.Manager.character_deleted(character.id)
+
         Authorization.log_action(admin, "character.delete", "character", character.id, %{
           name: character.name
         })
@@ -1046,6 +1083,9 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
          socket
          |> put_flash(:info, "Character deleted")
          |> assign(character: updated)}
+
+      {:error, {:guild_leader, _}} ->
+        {:noreply, put_flash(socket, :error, "Leads a guild: make another member the leader or disband it first")}
 
       {:error, _} ->
         {:noreply, put_flash(socket, :error, "Failed to delete character")}
@@ -1112,6 +1152,9 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
     )
   end
 
+  defp load_tab_data(socket, :guilds),
+    do: assign(socket, guild_memberships: BezgelorDb.Guilds.memberships(socket.assigns.character.id))
+
   defp load_tab_data(socket, :events),
     do: assign(socket, activities: BezgelorWorld.Portal.character_activities(socket.assigns.character.id))
 
@@ -1144,6 +1187,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
   defp tab_label(:inventory), do: "Inventory"
   defp tab_label(:currencies), do: "Currencies"
   defp tab_label(:duels), do: "Duels"
+  defp tab_label(:guilds), do: "Guilds"
   defp tab_label(:events), do: "Events & Challenges"
   defp tab_label(:achievements), do: "Achievements"
   defp tab_label(:titles), do: "Titles"

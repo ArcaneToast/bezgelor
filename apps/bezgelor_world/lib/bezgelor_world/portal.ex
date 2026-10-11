@@ -947,6 +947,161 @@ defmodule BezgelorWorld.Portal do
   end
 
   # ============================================================================
+  # Guilds (BezgelorWorld.Guild.Manager, BezgelorDb.Guilds)
+  # ============================================================================
+
+  @doc """
+  Guilds for the admin list: `opts` as `BezgelorDb.Guilds.list/1` (`:search`,
+  `:type`, `:include_deleted`, `:limit`), each row with `type_name`.
+  """
+  @spec list_guilds(keyword()) :: [map()]
+  def list_guilds(opts \\ []) do
+    for row <- BezgelorDb.Guilds.list(opts), do: Map.put(row, :type_name, BezgelorWorld.Guild.Types.name(row.type))
+  end
+
+  @doc """
+  One guild for the admin detail page: the running guild (roster with names and
+  who is online, ranks, perks, money, influence) merged with its bank items.
+  `nil` when there is no such guild; a disbanded guild comes back as
+  `%{disbanded: true, ...}` with what the database still has (name, log).
+  """
+  @spec guild_detail(integer()) :: map() | nil
+  def guild_detail(gid) do
+    case BezgelorWorld.Guild.Manager.admin_guild(gid) do
+      nil -> disbanded_guild(gid)
+      guild -> Map.merge(guild, %{disbanded: false, bank_items: BezgelorDb.Guilds.all_bank_items(gid)})
+    end
+  catch
+    :exit, _ -> nil
+  end
+
+  defp disbanded_guild(gid) do
+    case BezgelorDb.Guilds.get(gid) do
+      nil ->
+        nil
+
+      row ->
+        %{
+          id: row.id,
+          type: row.type,
+          name: row.name || row.original_name,
+          disbanded: true,
+          deleted_at: row.deleted_at,
+          members_view: [],
+          ranks: %{},
+          perks: %{},
+          bank_items: [],
+          money: 0,
+          influence: 0,
+          flags: row.flags,
+          leader_id: row.leader_id,
+          motd: nil,
+          bank_tab_names: []
+        }
+    end
+  end
+
+  @doc """
+  What a player may see of their own guilds (the player portal): per guild its
+  name, type, message of the day, their rank and the roster with ranks and who
+  is online. No bank, no logs.
+  """
+  @spec player_guilds(integer()) :: [map()]
+  def player_guilds(character_id) do
+    for m <- BezgelorDb.Guilds.memberships(character_id),
+        guild = guild_detail(m.guild_id),
+        not guild.disbanded do
+      %{
+        id: guild.id,
+        name: guild.name,
+        type: guild.type,
+        type_name: BezgelorWorld.Guild.Types.name(guild.type),
+        motd: guild.motd,
+        rank_name: get_in(guild.ranks, [m.rank, :name]) || "Rank #{m.rank}",
+        members:
+          for v <- guild.members_view do
+            %{
+              name: v.name,
+              level: v.level,
+              class: v.class,
+              online: v.online,
+              rank_name: get_in(guild.ranks, [v.rank, :name]) || "Rank #{v.rank}",
+              leader: v.character_id == guild.leader_id
+            }
+          end
+      }
+    end
+  end
+
+  @doc "A guild's event log (`:news`, `:money`, `:repair` or `{:tab, n}`), newest first, with character names."
+  @spec guild_log(integer(), atom() | tuple(), pos_integer()) :: [map()]
+  def guild_log(gid, kind, limit \\ 50) do
+    for e <- BezgelorDb.Guilds.events(gid, kind, limit) do
+      Map.merge(Map.from_struct(e), %{character_name: log_character_name(e.character_id, e.type)})
+    end
+  end
+
+  # Slot 1 of the guild news (types 0-2) is a perk or achievement id, not a character.
+  defp log_character_name(id, _type) when id in [nil, 0], do: nil
+  defp log_character_name(_id, type) when type in 0..2, do: nil
+
+  defp log_character_name(id, _type) do
+    case BezgelorDb.Friendships.character(id) do
+      %{name: name} -> name
+      _ -> nil
+    end
+  end
+
+  @doc "The perks the data offers, for the GM unlock list: `[%{id, name, cost}]`."
+  @spec guild_perk_catalog() :: [map()]
+  def guild_perk_catalog do
+    for perk <- BezgelorData.Store.guild_perks() do
+      %{
+        id: perk.id,
+        name: BezgelorData.text_or_nil(Map.get(perk, :localizedTextIdTitle, 0)) || "Perk #{perk.id}",
+        cost: Map.get(perk, :purchaseInfluenceCost, 0)
+      }
+    end
+  end
+
+  @doc """
+  A game master's change to a guild. `action` is one of `:disband`,
+  `:force_rename`, `{:rename, name}`, `{:leader, character_id}`,
+  `{:kick, character_id}`, `{:influence, delta}`, `{:perk, perk_id}`,
+  `{:money, copper_delta}`, `{:give, tab, item_id, count}` and `{:take, bank_item_id}`.
+  `by` names the admin in the log. Returns `:ok` or `{:error, reason}`.
+  """
+  @spec guild_action(integer(), term(), String.t()) :: :ok | {:error, atom()}
+  def guild_action(gid, action, by) do
+    alias BezgelorWorld.Guild.{Bank, Manager}
+
+    Logger.info("[Portal] #{by} runs #{inspect(action)} on guild #{gid}")
+    :telemetry.execute([:bezgelor, :portal, :guild], %{count: 1}, %{guild: gid, action: action_name(action)})
+
+    result =
+      case action do
+        :disband -> Manager.admin_disband(gid, by)
+        :force_rename -> Manager.admin_force_rename(gid, by)
+        {:rename, name} -> Manager.admin_rename(gid, name, by)
+        {:leader, cid} -> Manager.admin_set_leader(gid, cid, by)
+        {:kick, cid} -> Manager.admin_kick(gid, cid, by)
+        {:influence, delta} -> Manager.admin_influence(gid, delta, by)
+        {:perk, perk} -> Manager.admin_perk(gid, perk, by)
+        bank when elem(bank, 0) in [:money, :give, :take] -> Bank.admin(gid, bank, by)
+      end
+
+    case result do
+      {:error, reason} -> {:error, reason}
+      _ -> :ok
+    end
+  catch
+    :exit, _ -> {:error, :unavailable}
+  end
+
+  defp action_name(action) when is_atom(action), do: action
+  defp action_name(action) when is_tuple(action), do: elem(action, 0)
+
+  # ============================================================================
   # Server status
   # ============================================================================
 

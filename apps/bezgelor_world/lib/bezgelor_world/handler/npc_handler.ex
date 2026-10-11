@@ -24,6 +24,11 @@ defmodule BezgelorWorld.Handler.NpcHandler do
       is a banker within reach (`BezgelorWorld.Bank.Access`), which item moves
       into and out of the bank need. Any other interaction, including the
       client's close (type 0x65), closes the bank;
+    * GuildBank (0x48) opens the client's guild bank window by itself; the server
+      records the unit as the session's `:guild_bank_unit`, which the guild bank
+      messages need. Any other interaction closes it. The guild registrar (0x46)
+      needs nothing from the server: the client opens its window and the
+      registration message names the registrar;
     * other interaction types aren't handled yet, as in NexusForever.
   """
 
@@ -53,7 +58,7 @@ defmodule BezgelorWorld.Handler.NpcHandler do
           end
         else
           handle_interact(self(), packet, state.session_data)
-          {:ok, state |> remember_taxi_vendor(packet) |> remember_bank(packet)}
+          {:ok, state |> remember_taxi_vendor(packet) |> remember_bank(packet) |> remember_guild_bank(packet)}
         end
 
       {:error, reason} ->
@@ -101,6 +106,17 @@ defmodule BezgelorWorld.Handler.NpcHandler do
 
     :ok
   end
+
+  # The guild bank whose window is open (GuildBank, 0x48): the guild bank
+  # messages (BezgelorWorld.Handler.GuildHandler) need it. Cleared by any other
+  # interaction, including the client's close (type 0x65).
+  @guild_bank_interaction 0x48
+
+  defp remember_guild_bank(state, %ClientEntityInteract{type: @guild_bank_interaction, unit_id: unit_id})
+       when unit_id != 0,
+       do: put_in(state.session_data[:guild_bank_unit], unit_id)
+
+  defp remember_guild_bank(state, _packet), do: update_in(state.session_data, &Map.delete(&1, :guild_bank_unit))
 
   # The banker whose window is open (cleared by any other interaction).
   defp remember_bank(state, %ClientEntityInteract{type: type, unit_id: unit_id}) do

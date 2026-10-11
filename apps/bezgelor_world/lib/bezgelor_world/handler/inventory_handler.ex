@@ -12,7 +12,6 @@ defmodule BezgelorWorld.Handler.InventoryHandler do
   """
 
   alias BezgelorProtocol.PacketWriter
-  alias BezgelorProtocol.Packets.World.ServerItemError
   alias BezgelorWorld.Inventory
   alias BezgelorWorld.Zone.Instance, as: ZoneInstance
 
@@ -71,7 +70,8 @@ defmodule BezgelorWorld.Handler.InventoryHandler do
                 reply(before, state)
             end
 
-          {:error, %ServerItemError{} = error} ->
+          # a refusal is any packet struct: a ServerItemError, or a guild result for a repair a guild won't pay
+          {:error, %{__struct__: _} = error} ->
             reply(before ++ [error], state)
 
           {:ignore, reason} ->
@@ -91,8 +91,20 @@ defmodule BezgelorWorld.Handler.InventoryHandler do
 
   defp commit(_character_id, model, []), do: Inventory.commit(model)
 
+  # A delta `{:guild, ctx, guild_id, price}` is a repair paid from a guild's
+  # credits (BezgelorWorld.Guild.Bank): paid in the same transaction as the
+  # repair, which fails with it.
   defp commit(character_id, model, deltas) do
+    {guild_payments, deltas} = Enum.split_with(deltas, &match?({:guild, _, _, _}, &1))
+
     BezgelorDb.Repo.transaction(fn ->
+      for {:guild, ctx, guild_id, price} <- guild_payments do
+        case BezgelorWorld.Guild.Bank.pay_repair(ctx, guild_id, price) do
+          :ok -> :ok
+          {:error, reason} -> BezgelorDb.Repo.rollback({:guild_repair, reason})
+        end
+      end
+
       rewards = BezgelorWorld.Vendor.apply_currency(character_id, deltas)
 
       case Inventory.commit(model) do

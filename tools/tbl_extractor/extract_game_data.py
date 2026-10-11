@@ -289,6 +289,26 @@ TABLE_CONFIG = {
         'transform': lambda records: records,
         'compact': True
     },
+    # Guilds (NexusForever GuildManager): perks (influence costs, prerequisites),
+    # rank permission bits (row id = bit index) and holomark parts
+    'GuildPerk.tbl': {
+        'output': 'GuildPerk.json',
+        'key': 'guildperk',
+        'transform': lambda records: records,
+        'compact': True
+    },
+    'GuildPermission.tbl': {
+        'output': 'GuildPermission.json',
+        'key': 'guildpermission',
+        'transform': lambda records: records,
+        'compact': True
+    },
+    'GuildStandardPart.tbl': {
+        'output': 'GuildStandardPart.json',
+        'key': 'guildstandardpart',
+        'transform': lambda records: records,
+        'compact': True
+    },
     # Threshold (multi-tap) spells: the spell each further press casts
     'Spell4Thresholds.tbl': {
         'output': 'Spell4Thresholds.json',

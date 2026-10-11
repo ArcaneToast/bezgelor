@@ -28,7 +28,7 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
   alias BezgelorPortal.GameData
   alias BezgelorPortal.MailView
 
-  @tabs ~w(overview inventory currencies duels events mail services instances paths achievements titles reputation abilities social wardrobe pets account)a
+  @tabs ~w(overview inventory currencies duels guild events mail services instances paths achievements titles reputation abilities social wardrobe pets account)a
 
   @impl true
   def mount(%{"id" => id}, _session, socket) do
@@ -55,6 +55,7 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
            mails: [],
            mail_now: DateTime.utc_now(),
            social: %{friends: [], rivals: [], ignores: [], invites: []},
+           guilds: [],
            show_delete_modal: false
          )
          |> load_tab_data(:overview)}
@@ -129,6 +130,7 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
   defp tab_label(:inventory), do: "Inventory"
   defp tab_label(:currencies), do: "Currencies"
   defp tab_label(:duels), do: "Duels"
+  defp tab_label(:guild), do: "Guild"
   defp tab_label(:events), do: "Events & Challenges"
   defp tab_label(:mail), do: "Mail"
   defp tab_label(:services), do: "Services"
@@ -148,6 +150,7 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
   defp render_tab_content(%{active_tab: :inventory} = assigns), do: render_inventory(assigns)
   defp render_tab_content(%{active_tab: :currencies} = assigns), do: render_currencies(assigns)
   defp render_tab_content(%{active_tab: :duels} = assigns), do: render_duels(assigns)
+  defp render_tab_content(%{active_tab: :guild} = assigns), do: render_guild(assigns)
 
   defp render_tab_content(%{active_tab: :events} = assigns) do
     ~H"""
@@ -297,6 +300,37 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
       section={@active_tab}
       viewer={:player}
     />
+    """
+  end
+
+  # Guild tab: read-only; guilds are run in the game (the guild window).
+  defp render_guild(assigns) do
+    ~H"""
+    <div class="space-y-6" id="guild-tab">
+      <div :if={@guilds == []} class="card bg-base-100 shadow-xl">
+        <div class="card-body">
+          <p class="text-base-content/50">
+            Not in a guild or circle. Register one at a guild registrar in Thayd or Illium, or accept an invitation in the game.
+          </p>
+        </div>
+      </div>
+
+      <div :for={g <- @guilds} class="card bg-base-100 shadow-xl" id={"guild-#{g.id}"}>
+        <div class="card-body">
+          <h2 class="card-title">{g.name} <span class="badge badge-sm">{g.type_name}</span></h2>
+          <p class="text-sm">Your rank: <strong>{g.rank_name}</strong></p>
+          <p :if={g.motd not in [nil, ""]} class="italic">{g.motd}</p>
+          <ul class="text-sm">
+            <li :for={m <- g.members} class="flex items-center gap-2 py-0.5">
+              <span class={"badge badge-xs #{if m.online, do: "badge-success", else: "badge-ghost"}"}></span>
+              <span class="font-semibold">{m.name}</span>
+              <span class="text-base-content/60">level {m.level}, {m.rank_name}</span>
+              <span :if={m.leader} class="badge badge-sm badge-primary">Leader</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
     """
   end
 
@@ -779,6 +813,9 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
     assign(socket, mails: mails, mail_now: now)
   end
 
+  defp load_tab_data(socket, :guild),
+    do: assign(socket, guilds: BezgelorWorld.Portal.player_guilds(socket.assigns.character.id))
+
   defp load_tab_data(socket, :social) do
     character_id = socket.assigns.character.id
 
@@ -811,7 +848,7 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
   # Event handlers
   @impl true
   def handle_event("switch_tab", %{"tab" => tab}, socket)
-      when tab in ["overview", "inventory", "currencies", "duels", "events", "mail", "services", "instances", "paths", "achievements", "titles", "reputation", "abilities", "social", "wardrobe", "pets", "account"] do
+      when tab in ["overview", "inventory", "currencies", "duels", "guild", "events", "mail", "services", "instances", "paths", "achievements", "titles", "reputation", "abilities", "social", "wardrobe", "pets", "account"] do
     tab = String.to_existing_atom(tab)
 
     socket =
@@ -838,10 +875,18 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
 
       case Characters.delete_character(account_id, character.id) do
         {:ok, _} ->
+          BezgelorWorld.Guild.Manager.character_deleted(character.id)
+
           {:noreply,
            socket
            |> put_flash(:info, "Character #{character.name} has been deleted.")
            |> push_navigate(to: ~p"/characters")}
+
+        {:error, {:guild_leader, _}} ->
+          {:noreply,
+           socket
+           |> put_flash(:error, "#{character.name} leads a guild. Hand over the leadership or disband it in the game first.")
+           |> assign(show_delete_modal: false)}
 
         {:error, _} ->
           {:noreply,
