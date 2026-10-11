@@ -115,12 +115,23 @@ defmodule BezgelorWorld.TestClient do
   defp absorb(client, data) do
     {:ok, frames, rest} = Framing.parse_packets(client.buffer <> data)
 
-    Enum.reduce(frames, %{client | buffer: rest}, fn {opcode, payload}, client ->
-      {opcode, payload} = unwrap(client, opcode, payload)
-      name = case Opcode.from_integer(opcode), do: ({:ok, n} -> n; _ -> opcode)
-      check(client, name, payload)
-      %{client | inbox: client.inbox ++ [{name, payload}]}
-    end)
+    packets =
+      for {opcode, payload} <- frames do
+        {opcode, payload} = unwrap(client, opcode, payload)
+        name = case Opcode.from_integer(opcode), do: ({:ok, n} -> n; _ -> opcode)
+        {name, payload}
+      end
+
+    # One emulator process per check: run a batch's checks side by side (a
+    # zone sends hundreds of entities on entry).
+    packets
+    |> Task.async_stream(fn {name, payload} -> {name, check(client, name, payload)} end,
+      max_concurrency: System.schedulers_online(),
+      timeout: :infinity
+    )
+    |> Enum.each(fn {:ok, {name, result}} -> assert {^name, :ok} = {name, result} end)
+
+    %{client | buffer: rest, inbox: client.inbox ++ packets}
   end
 
   # Like the real client, accept nothing on the world connection that isn't
@@ -136,8 +147,6 @@ defmodule BezgelorWorld.TestClient do
   end
 
   defp check(%{oracle?: false}, _name, _payload), do: :ok
-
-  defp check(_client, name, payload) when is_atom(name) do
-    assert {^name, :ok} = {name, ClientOracle.accepts?(name, payload)}
-  end
+  defp check(_client, name, payload) when is_atom(name), do: ClientOracle.accepts?(name, payload)
+  defp check(_client, name, _payload), do: {:error, "unknown opcode #{inspect(name)}"}
 end
