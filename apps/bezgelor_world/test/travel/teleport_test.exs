@@ -188,6 +188,23 @@ defmodule BezgelorWorld.Travel.TeleportTest do
     assert Characters.get_character(character.id).world_id == @world_b
   end
 
+  test "the add-to-map sequence uses the character as stored now (level ups in play)",
+       %{character: character, state: state} do
+    state = log_in(state, character)
+    :ok = Characters.set_experience(character.id, 50_000, 10)
+
+    assert {:ok, _packets, state} =
+             Teleport.teleport_to(state, %{world_id: @world_a, position: {1.0, 2.0, 3.0}})
+
+    assert state.session_data.character.level == 10
+    # The Ability bag order the client is sent is the one casts are resolved with.
+    assert state.session_data.abilities ==
+             BezgelorProtocol.AbilityPackets.abilities(state.session_data.character)
+
+    assert length(state.session_data.abilities) >
+             length(BezgelorProtocol.AbilityPackets.abilities(character))
+  end
+
   test "refused teleports", %{character: character, state: state} do
     assert {:error, :not_in_world, [], _} =
              Teleport.teleport_to(state, %{world_id: @world_a, position: {0.0, 0.0, 0.0}})
