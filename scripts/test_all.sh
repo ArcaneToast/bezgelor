@@ -4,7 +4,7 @@
 # summary table (tests, failures, time, and the failing test names).
 #
 #   scripts/test_all.sh                    # everything available on this machine
-#   scripts/test_all.sh --no-db            # skip :database tests (no PostgreSQL needed)
+#   scripts/test_all.sh --no-db            # skip the :database tests
 #   scripts/test_all.sh --no-oracle        # skip :client_oracle tests (no WildStar client)
 #   scripts/test_all.sh --only protocol,world
 #   scripts/test_all.sh --slowest 10       # list each suite's 10 slowest tests. ExUnit then
@@ -14,8 +14,9 @@
 #
 # What it does:
 #   * runs with MIX_ENV=test; if PostgreSQL answers on POSTGRES_HOST:POSTGRES_PORT
-#     (default localhost:5433) it creates and migrates the test database
-#     (bezgelor_test, plus MIX_TEST_PARTITION if set) and includes the :database tests
+#     (default localhost:5433) the :database tests run. The apps that use the database
+#     create and migrate the test database themselves (bezgelor_test; a git worktree
+#     under worktrees gets bezgelor_test_<id>, see config/test.exs)
 #   * detects the client oracle (BezgelorProtocol.ClientOracle): the WildStar client
 #     binary and the reverse-engineering workspace. Tests tagged :client_oracle run when
 #     it is present and are skipped by the suites themselves when it is not. --no-oracle
@@ -65,22 +66,17 @@ mkdir -p "$LOG_DIR"
 # --- PostgreSQL -------------------------------------------------------------------
 db_host="${POSTGRES_HOST:-localhost}"
 db_port="${POSTGRES_PORT:-5433}"
-db_name="bezgelor_test${MIX_TEST_PARTITION:-}"
+db_name="the test database"
 
 db_reachable() { (exec 3<>"/dev/tcp/$db_host/$db_port") 2>/dev/null; }
 
 db_status="skipped (--no-db)"
 if [ "$use_db" != "no" ]; then
   if db_reachable; then
-    echo "==> preparing database $db_name on $db_host:$db_port"
-    if mix ecto.create >"$LOG_DIR/db_setup.log" 2>&1 && mix ecto.migrate >>"$LOG_DIR/db_setup.log" 2>&1; then
-      use_db=yes
-      db_status="yes ($db_name on $db_host:$db_port)"
-    else
-      echo "database setup failed, see $LOG_DIR/db_setup.log" >&2
-      tail -5 "$LOG_DIR/db_setup.log" >&2
-      exit 2
-    fi
+    # Each app that uses the database creates and migrates this checkout's test database
+    # itself (the `test` alias in its mix.exs; a git worktree gets bezgelor_test_<id>).
+    use_db=yes
+    db_status="yes ($db_name on $db_host:$db_port)"
   elif [ "$use_db" = "yes" ]; then
     echo "PostgreSQL is not reachable on $db_host:$db_port (needed by --db)" >&2
     exit 2
@@ -108,7 +104,7 @@ echo "client oracle:   $oracle_status"
 echo
 
 test_flags=()
-[ "$use_db" = "yes" ] && test_flags+=(--include database)
+[ "$use_db" = "no" ] && test_flags+=(--exclude database)
 [ "$slowest" -gt 0 ] && test_flags+=(--slowest "$slowest")
 
 # --- run the suites ---------------------------------------------------------------
