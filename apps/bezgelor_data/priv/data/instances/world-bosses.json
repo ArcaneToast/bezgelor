@@ -2,7 +2,8 @@
  "_meta": {
   "description": "World bosses: client-derived data (PublicEvent, PublicEventObjective, WorldLocation2, Creature2, Spell4*, TelegraphDamage). Labels: derived = client tables; reference = public record (see docs/world-bosses/*.md); guess = extrapolation. Not wired into code.",
   "generated_from": "wildstar-re/data/DB/*.tbl via tools/tbl_extractor",
-  "docs": "docs/world-bosses/"
+  "docs": "docs/world-bosses/",
+  "state_machine_guess": "idle (24-48h) or cache filled (75 PAP) -> arrival countdown -> active -> defeated -> cache reset 1h -> idle"
  },
  "world_bosses": [
   {
@@ -1097,7 +1098,31 @@
       "tech"
      ]
     }
-   ]
+   ],
+   "reference": {
+    "natural_respawn_hours": {
+     "min": 24,
+     "max": 48,
+     "label": "reference",
+     "source": "http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org)"
+    },
+    "group": {
+     "text": "balanced for 20: 1-2 tanks, 2-3 healers, rest DPS; no hard limit",
+     "label": "reference",
+     "source": "http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org)"
+    },
+    "tagging": {
+     "text": "open tagging; reward bags for all participants",
+     "label": "reference",
+     "source": "https://wildstar.fandom.com/wiki/Patch_10/21/2015"
+    },
+    "in_official_2015_list": true,
+    "contract": {
+     "name": "Olyssia Obliteration",
+     "label": "reference",
+     "source": "https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html"
+    }
+   }
   },
   {
    "slug": "metal-maw-prime",
@@ -2640,7 +2665,31 @@
       "UnitPropertyModifier"
      ]
     }
-   ]
+   ],
+   "reference": {
+    "natural_respawn_hours": {
+     "min": 24,
+     "max": 48,
+     "label": "reference",
+     "source": "http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org)"
+    },
+    "group": {
+     "text": "balanced for 20: 1-2 tanks, 2-3 healers, rest DPS; no hard limit",
+     "label": "reference",
+     "source": "http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org)"
+    },
+    "tagging": {
+     "text": "open tagging; reward bags for all participants",
+     "label": "reference",
+     "source": "https://wildstar.fandom.com/wiki/Patch_10/21/2015"
+    },
+    "in_official_2015_list": true,
+    "contract": {
+     "name": "Alizar Annihilations",
+     "label": "reference",
+     "source": "https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html"
+    }
+   }
   },
   {
    "slug": "kraggar",
@@ -3650,7 +3699,31 @@
       83058
      ]
     }
-   ]
+   ],
+   "reference": {
+    "natural_respawn_hours": {
+     "min": 24,
+     "max": 48,
+     "label": "reference",
+     "source": "http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org)"
+    },
+    "group": {
+     "text": "balanced for 20: 1-2 tanks, 2-3 healers, rest DPS; no hard limit",
+     "label": "reference",
+     "source": "http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org)"
+    },
+    "tagging": {
+     "text": "open tagging; reward bags for all participants",
+     "label": "reference",
+     "source": "https://wildstar.fandom.com/wiki/Patch_10/21/2015"
+    },
+    "in_official_2015_list": true,
+    "contract": {
+     "name": "Alizar Annihilations",
+     "label": "reference",
+     "source": "https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html"
+    }
+   }
   },
   {
    "slug": "king-honeygrave",
@@ -4418,7 +4491,31 @@
       "ForcedMove"
      ]
     }
-   ]
+   ],
+   "reference": {
+    "natural_respawn_hours": {
+     "min": 24,
+     "max": 48,
+     "label": "reference",
+     "source": "http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org)"
+    },
+    "group": {
+     "text": "balanced for 20: 1-2 tanks, 2-3 healers, rest DPS; no hard limit",
+     "label": "reference",
+     "source": "http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org)"
+    },
+    "tagging": {
+     "text": "open tagging; reward bags for all participants",
+     "label": "reference",
+     "source": "https://wildstar.fandom.com/wiki/Patch_10/21/2015"
+    },
+    "in_official_2015_list": true,
+    "contract": {
+     "name": "Olyssia Obliteration",
+     "label": "reference",
+     "source": "https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html"
+    }
+   }
   },
   {
    "slug": "dreamspore",
@@ -5430,7 +5527,31 @@
       "physical"
      ]
     }
-   ]
+   ],
+   "reference": {
+    "natural_respawn_hours": {
+     "min": 24,
+     "max": 48,
+     "label": "reference",
+     "source": "http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org)"
+    },
+    "group": {
+     "text": "balanced for 20: 1-2 tanks, 2-3 healers, rest DPS; no hard limit",
+     "label": "reference",
+     "source": "http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org)"
+    },
+    "tagging": {
+     "text": "open tagging; reward bags for all participants",
+     "label": "reference",
+     "source": "https://wildstar.fandom.com/wiki/Patch_10/21/2015"
+    },
+    "in_official_2015_list": true,
+    "contract": {
+     "name": "Olyssia Obliteration",
+     "label": "reference",
+     "source": "https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html"
+    }
+   }
   },
   {
    "slug": "grendelus",
@@ -6239,7 +6360,31 @@
       66514
      ]
     }
-   ]
+   ],
+   "reference": {
+    "natural_respawn_hours": {
+     "min": 24,
+     "max": 48,
+     "label": "reference",
+     "source": "http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org)"
+    },
+    "group": {
+     "text": "balanced for 20: 1-2 tanks, 2-3 healers, rest DPS; no hard limit",
+     "label": "reference",
+     "source": "http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org)"
+    },
+    "tagging": {
+     "text": "open tagging; reward bags for all participants",
+     "label": "reference",
+     "source": "https://wildstar.fandom.com/wiki/Patch_10/21/2015"
+    },
+    "in_official_2015_list": true,
+    "contract": {
+     "name": "Alizar Annihilations",
+     "label": "reference",
+     "source": "https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html"
+    }
+   }
   },
   {
    "slug": "zoetic",
@@ -7710,7 +7855,31 @@
       "Fluff"
      ]
     }
-   ]
+   ],
+   "reference": {
+    "natural_respawn_hours": {
+     "min": 24,
+     "max": 48,
+     "label": "reference",
+     "source": "http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org)"
+    },
+    "group": {
+     "text": "balanced for 20: 1-2 tanks, 2-3 healers, rest DPS; no hard limit",
+     "label": "reference",
+     "source": "http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org)"
+    },
+    "tagging": {
+     "text": "open tagging; reward bags for all participants",
+     "label": "reference",
+     "source": "https://wildstar.fandom.com/wiki/Patch_10/21/2015"
+    },
+    "in_official_2015_list": true,
+    "contract": {
+     "name": "Olyssia Obliteration",
+     "label": "reference",
+     "source": "https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html"
+    }
+   }
   },
   {
    "slug": "mechathorn",
@@ -8351,7 +8520,31 @@
       "physical"
      ]
     }
-   ]
+   ],
+   "reference": {
+    "natural_respawn_hours": {
+     "min": 24,
+     "max": 48,
+     "label": "reference",
+     "source": "http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org)"
+    },
+    "group": {
+     "text": "balanced for 20: 1-2 tanks, 2-3 healers, rest DPS; no hard limit",
+     "label": "reference",
+     "source": "http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org)"
+    },
+    "tagging": {
+     "text": "open tagging; reward bags for all participants",
+     "label": "reference",
+     "source": "https://wildstar.fandom.com/wiki/Patch_10/21/2015"
+    },
+    "in_official_2015_list": true,
+    "contract": {
+     "name": "Lunar Liquidation",
+     "label": "reference",
+     "source": "https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html"
+    }
+   }
   },
   {
    "slug": "king-plush",
@@ -8792,7 +8985,31 @@
       "UnitPropertyModifier"
      ]
     }
-   ]
+   ],
+   "reference": {
+    "natural_respawn_hours": {
+     "min": 24,
+     "max": 48,
+     "label": "reference",
+     "source": "http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org)"
+    },
+    "group": {
+     "text": "balanced for 20: 1-2 tanks, 2-3 healers, rest DPS; no hard limit",
+     "label": "reference",
+     "source": "http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org)"
+    },
+    "tagging": {
+     "text": "open tagging; reward bags for all participants",
+     "label": "reference",
+     "source": "https://wildstar.fandom.com/wiki/Patch_10/21/2015"
+    },
+    "in_official_2015_list": true,
+    "contract": {
+     "name": "Alizar Annihilations",
+     "label": "reference",
+     "source": "https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html"
+    }
+   }
   },
   {
    "slug": "gargantua",
@@ -9522,7 +9739,31 @@
       "E92"
      ]
     }
-   ]
+   ],
+   "reference": {
+    "natural_respawn_hours": {
+     "min": 24,
+     "max": 48,
+     "label": "reference",
+     "source": "http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org)"
+    },
+    "group": {
+     "text": "balanced for 20: 1-2 tanks, 2-3 healers, rest DPS; no hard limit",
+     "label": "reference",
+     "source": "http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org)"
+    },
+    "tagging": {
+     "text": "open tagging; reward bags for all participants",
+     "label": "reference",
+     "source": "https://wildstar.fandom.com/wiki/Patch_10/21/2015"
+    },
+    "in_official_2015_list": true,
+    "contract": {
+     "name": "Lunar Liquidation",
+     "label": "reference",
+     "source": "https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html"
+    }
+   }
   },
   {
    "slug": "scorchwing",
@@ -10311,7 +10552,31 @@
       70074
      ]
     }
-   ]
+   ],
+   "reference": {
+    "natural_respawn_hours": {
+     "min": 24,
+     "max": 48,
+     "label": "reference",
+     "source": "http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org)"
+    },
+    "group": {
+     "text": "balanced for 20: 1-2 tanks, 2-3 healers, rest DPS; no hard limit",
+     "label": "reference",
+     "source": "http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org)"
+    },
+    "tagging": {
+     "text": "open tagging; reward bags for all participants",
+     "label": "reference",
+     "source": "https://wildstar.fandom.com/wiki/Patch_10/21/2015"
+    },
+    "in_official_2015_list": true,
+    "contract": {
+     "name": "Lunar Liquidation",
+     "label": "reference",
+     "source": "https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html"
+    }
+   }
   },
   {
    "slug": "tower-engineer-renhakul",
@@ -10528,7 +10793,26 @@
     }
    ],
    "adds": [],
-   "abilities": []
+   "abilities": [],
+   "reference": {
+    "natural_respawn_hours": {
+     "min": 24,
+     "max": 48,
+     "label": "guess (applies the official rule)",
+     "source": "http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org)"
+    },
+    "group": {
+     "text": "balanced for 20: 1-2 tanks, 2-3 healers, rest DPS; no hard limit",
+     "label": "reference",
+     "source": "http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org)"
+    },
+    "tagging": {
+     "text": "open tagging; reward bags for all participants",
+     "label": "reference",
+     "source": "https://wildstar.fandom.com/wiki/Patch_10/21/2015"
+    },
+    "in_official_2015_list": false
+   }
   },
   {
    "slug": "sulak",
@@ -11180,7 +11464,26 @@
       "Teleport"
      ]
     }
-   ]
+   ],
+   "reference": {
+    "natural_respawn_hours": {
+     "min": 24,
+     "max": 48,
+     "label": "guess (applies the official rule)",
+     "source": "http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org)"
+    },
+    "group": {
+     "text": "balanced for 20: 1-2 tanks, 2-3 healers, rest DPS; no hard limit",
+     "label": "reference",
+     "source": "http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org)"
+    },
+    "tagging": {
+     "text": "open tagging; reward bags for all participants",
+     "label": "reference",
+     "source": "https://wildstar.fandom.com/wiki/Patch_10/21/2015"
+    },
+    "in_official_2015_list": false
+   }
   }
  ]
 }

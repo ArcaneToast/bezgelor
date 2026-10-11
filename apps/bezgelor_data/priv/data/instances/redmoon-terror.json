@@ -1270,7 +1270,28 @@
       "physical"
      ]
     }
-   ]
+   ],
+   "reference": {
+    "path": {
+     "start": [
+      -20.05,
+      597.66,
+      -809.43
+     ],
+     "end": [
+      -20.5,
+      597.89,
+      -973.21
+     ],
+     "add_waves_pct_of_walk": [
+      11,
+      45,
+      66
+     ],
+     "label": "reference",
+     "source": "https://github.com/Immemor/RaidCore/blob/master/Encounters/RMT/Shredder.lua"
+    }
+   }
   },
   {
    "key": "robomination",
@@ -12126,7 +12147,45 @@
       "UnitPropertyModifier"
      ]
     }
-   ]
+   ],
+   "reference": {
+    "phases": [
+     {
+      "name": "maze midphase",
+      "at_pct": [
+       75,
+       50
+      ],
+      "label": "reference"
+     }
+    ],
+    "timers": [
+     {
+      "ability": "Crush",
+      "first_s": 7.5,
+      "repeat_s": 17.5,
+      "label": "reference"
+     },
+     {
+      "ability": "Incineration Laser",
+      "after_midphase_s": 18.5,
+      "repeat_s": 42.5,
+      "label": "reference"
+     },
+     {
+      "ability": "Noxious Belch",
+      "first_s": 15.6,
+      "repeat_s": 31.75,
+      "label": "reference"
+     },
+     {
+      "ability": "arms",
+      "repeat_s": 45,
+      "label": "reference"
+     }
+    ],
+    "source": "https://github.com/Immemor/RaidCore/blob/master/Encounters/RMT/Robomination.lua"
+   }
   },
   {
    "key": "engineers",
@@ -14101,7 +14160,30 @@
       "UnitPropertyModifier"
      ]
     }
-   ]
+   ],
+   "reference": {
+    "timers": [
+     {
+      "ability": "Electroshock",
+      "first_s": 11,
+      "repeat_s": 18,
+      "label": "reference"
+     },
+     {
+      "ability": "Liquidate",
+      "first_s": 12,
+      "repeat_s": 22,
+      "label": "reference"
+     },
+     {
+      "ability": "Discharged Plasma",
+      "after_fusion_core_s": 21,
+      "repeat_s": 24,
+      "label": "reference"
+     }
+    ],
+    "source": "https://github.com/Immemor/RaidCore/blob/master/Encounters/RMT/Engineers.lua"
+   }
   },
   {
    "key": "mordechai_redmoon",
@@ -15384,7 +15466,62 @@
       "tech"
      ]
     }
-   ]
+   ],
+   "reference": {
+    "phases": [
+     {
+      "name": "airlock",
+      "at_pct": [
+       85,
+       60,
+       35,
+       10
+      ],
+      "label": "reference"
+     }
+    ],
+    "anchors": [
+     [
+      93.85,
+      353.87,
+      209.71
+     ],
+     [
+      93.85,
+      353.87,
+      179.71
+     ],
+     [
+      123.85,
+      353.87,
+      209.71
+     ],
+     [
+      123.85,
+      353.87,
+      179.71
+     ]
+    ],
+    "timers": [
+     {
+      "ability": "Shatter Shock",
+      "first_s": 11,
+      "repeat_s": 22
+     },
+     {
+      "ability": "Vicious Barrage",
+      "first_s": 19,
+      "repeat_s": 44
+     },
+     {
+      "ability": "Kinetic Orb",
+      "first_s": 22,
+      "repeat_s": 27
+     }
+    ],
+    "label": "reference",
+    "source": "https://github.com/Immemor/RaidCore/blob/master/Encounters/RMT/Mordechai.lua"
+   }
   },
   {
    "key": "star_eater",
@@ -16897,7 +17034,38 @@
       "tech"
      ]
     }
-   ]
+   ],
+   "reference": {
+    "phases": [
+     {
+      "name": "Supernova midphase",
+      "at_pct": [
+       65,
+       35,
+       5
+      ],
+      "label": "reference"
+     }
+    ],
+    "timers": [
+     {
+      "ability": "Hookshot",
+      "first_s": 10,
+      "repeat_s": 30
+     },
+     {
+      "ability": "Flamethrower",
+      "repeat_s": 40
+     }
+    ],
+    "spawn_guess": [
+     -82,
+     351,
+     393
+    ],
+    "label": "reference; spawn guess",
+    "source": "https://github.com/Immemor/RaidCore/blob/master/Encounters/RMT/Octog.lua"
+   }
   },
   {
    "key": "starmap",
@@ -18290,7 +18458,42 @@
       "Fluff"
      ]
     }
-   ]
+   ],
+   "reference": {
+    "phases": [
+     {
+      "name": "Catastrophic Solar Event",
+      "at_pct": [
+       75,
+       45,
+       12
+      ],
+      "label": "reference"
+     }
+    ],
+    "orbits": {
+     "Aldinari": [
+      16,
+      23
+     ],
+     "Cassus": [
+      36,
+      44
+     ],
+     "Vulpes Nix": [
+      53,
+      65
+     ],
+     "outer": 84,
+     "centre": [
+      -76.78,
+      -95,
+      356.81
+     ]
+    },
+    "label": "reference",
+    "source": "https://github.com/Immemor/RaidCore/blob/master/Encounters/RMT/Starmap.lua"
+   }
   },
   {
    "key": "laveka",
@@ -19515,7 +19718,39 @@
       "Fluff"
      ]
     }
-   ]
+   ],
+   "reference": {
+    "phases": [
+     {
+      "name": "Barrier of Souls midphase",
+      "at_pct": [
+       75,
+       50,
+       25
+      ],
+      "label": "reference"
+     }
+    ],
+    "room_centre": [
+     -723.72,
+     186.83,
+     -265.19
+    ],
+    "timers": [
+     {
+      "ability": "Soul Eater",
+      "first_s": 76,
+      "repeat_s": 61
+     },
+     {
+      "ability": "Risen Titan",
+      "first_s": 35,
+      "repeat_s": 90
+     }
+    ],
+    "label": "reference",
+    "source": "https://github.com/Immemor/RaidCore/blob/master/Encounters/RMT/Laveka.lua"
+   }
   }
  ],
  "minibosses": [
@@ -26894,5 +27129,12 @@
     "tech"
    ]
   }
- ]
+ ],
+ "reference": {
+  "released": {
+   "text": "phase 1 2016-08-17 (Swabbie, Robomination, Engineers, Mordechai); phase 2 2016-11-16 (Star-Eater, Starmap, Laveka, minibosses)",
+   "label": "reference",
+   "source": "https://wildstar.fandom.com/wiki/Redmoon_Rising"
+  }
+ }
 }

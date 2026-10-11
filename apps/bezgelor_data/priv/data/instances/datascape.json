@@ -2181,7 +2181,48 @@
       "Fluff"
      ]
     }
-   ]
+   ],
+   "reference": {
+    "reference_health_each_40man": 24230000,
+    "phases": [
+     {
+      "name": "enhancement/pillars",
+      "at_pct": [
+       70,
+       30
+      ],
+      "label": "reference"
+     }
+    ],
+    "timers": [
+     {
+      "ability": "Disconnect",
+      "spell4_id": 43377,
+      "first_s": 41,
+      "repeat_s": 60,
+      "after_enhancement_s": 85,
+      "label": "reference",
+      "source": "https://github.com/Immemor/RaidCore/blob/master/Encounters/DS/SystemDaemons.lua"
+     },
+     {
+      "ability": "Purge",
+      "spell4_id": 44006,
+      "repeat_s": 27,
+      "label": "reference",
+      "source": "https://github.com/Immemor/RaidCore/blob/master/Encounters/DS/SystemDaemons.lua"
+     },
+     {
+      "ability": "add waves",
+      "first_s": 15,
+      "then_s": [
+       50,
+       "90-110"
+      ],
+      "label": "reference",
+      "source": "https://github.com/Immemor/RaidCore/blob/master/Encounters/DS/SystemDaemons.lua"
+     }
+    ]
+   }
   },
   {
    "key": "maelstrom_authority",
@@ -4097,7 +4138,18 @@
       79428
      ]
     }
-   ]
+   ],
+   "reference": {
+    "timers": [
+     {
+      "ability": "Weather Station",
+      "first_s": 25,
+      "after_cycle_s": 13,
+      "label": "reference",
+      "source": "https://github.com/Immemor/RaidCore/blob/master/Encounters/DS/Maelstrom.lua"
+     }
+    ]
+   }
   },
   {
    "key": "limbo_infomatrix",
@@ -7633,7 +7685,30 @@
       "UnitPropertyModifier"
      ]
     }
-   ]
+   ],
+   "reference": {
+    "reference_health_40man": 48000000,
+    "shield_thresholds_pct": [
+     100,
+     85,
+     65,
+     45,
+     25,
+     16,
+     0
+    ],
+    "timers": [
+     {
+      "ability": "Rupture",
+      "spell4_id": 44171,
+      "first_s": 35,
+      "repeat_s": "39-43",
+      "interrupt_armor": 8,
+      "label": "reference",
+      "source": "https://github.com/Immemor/RaidCore/blob/master/Encounters/DS/Gloomclaw.lua"
+     }
+    ]
+   }
   },
   {
    "key": "volatility_lattice",
@@ -8781,7 +8856,23 @@
       70611
      ]
     }
-   ]
+   ],
+   "reference": {
+    "enrage": {
+     "type": "timer",
+     "seconds": 576,
+     "label": "reference",
+     "source": "https://github.com/Immemor/RaidCore/blob/master/Encounters/DS/VolatilyLattice.lua"
+    },
+    "timers": [
+     {
+      "ability": "Null and Void pillars",
+      "spell4_id": 69485,
+      "repeat_s": "45-75",
+      "label": "reference"
+     }
+    ]
+   }
   },
   {
    "key": "elemental_pairs",
@@ -19272,7 +19363,35 @@
       "UnitPropertyModifier"
      ]
     }
-   ]
+   ],
+   "reference": {
+    "avatus_incoming_s": {
+     "earth_air": 280,
+     "earth_logic": 310,
+     "water_fire": 380,
+     "water_logic": 421,
+     "earth_fire": 425,
+     "life_logic": 480,
+     "air_life": 500,
+     "label": "reference (RaidCore/LUI Ep*.lua)"
+    },
+    "enrage": {
+     "type": "Avatus incoming + 34s",
+     "spell4_ids": [
+      78363,
+      78370,
+      78371
+     ],
+     "label": "reference; spell mapping guess"
+    },
+    "fixed": {
+     "Megalith": "Vortex Alpha",
+     "Hydroflux": "Vortex Beta",
+     "Visceralus": "Vortex Delta",
+     "label": "reference",
+     "source": "https://wildstar.fandom.com/wiki/Elemental_Guardians"
+    }
+   }
   },
   {
    "key": "avatus",
@@ -28259,7 +28378,54 @@
       0
      ]
     }
-   ]
+   ],
+   "reference": {
+    "reference_health": 72000016,
+    "phases": [
+     {
+      "name": "portals",
+      "at_pct": [
+       75,
+       50
+      ],
+      "label": "reference"
+     },
+     {
+      "name": "final showdown",
+      "at_pct": 25,
+      "label": "reference"
+     }
+    ],
+    "timers": [
+     {
+      "ability": "Obliteration Beam",
+      "spell4_id": 45892,
+      "first_s": 26,
+      "repeat_s": 37,
+      "label": "reference",
+      "source": "https://github.com/Immemor/RaidCore/blob/master/Encounters/DS/Avatus.lua"
+     },
+     {
+      "ability": "Gun Grid",
+      "first_s": 21,
+      "repeat_s_by_phase": [
+       112,
+       112,
+       81
+      ],
+      "label": "reference",
+      "source": "https://github.com/Immemor/RaidCore/blob/master/Encounters/DS/Avatus.lua"
+     }
+    ],
+    "room_centre": {
+     "position_xz": [
+      618.21,
+      -174.2
+     ],
+     "label": "reference",
+     "source": "https://github.com/Immemor/RaidCore/blob/master/Encounters/DS/Avatus.lua"
+    }
+   }
   }
  ],
  "minibosses": [
@@ -38758,5 +38924,17 @@
     "Tether"
    ]
   }
- ]
+ ],
+ "reference": {
+  "size_history": {
+   "text": "40 at launch; 20 from 2015-02-03 (Drop 4)",
+   "label": "reference",
+   "source": "https://wildstar.fandom.com/wiki/Patch_02/03/2015"
+  },
+  "order": {
+   "text": "System Daemons; one of Limbo/Lattice/Gloomclaw (Maelstrom on the Limbo branch); 3 elemental pairs (Earth/Water/Life fixed, Fire/Air/Logic float weekly); Avatus",
+   "label": "reference",
+   "source": "https://web.archive.org/web/20171128114710/https://www.origination-jabbit.com/index.php/Guides/--ds/-ds-short/"
+  }
+ }
 }

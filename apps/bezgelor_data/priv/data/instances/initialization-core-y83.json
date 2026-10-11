@@ -2267,7 +2267,66 @@
       75188
      ]
     }
-   ]
+   ],
+   "reference": {
+    "spawns": {
+     "operant_north": [
+      1268.16,
+      -800.51,
+      830.32
+     ],
+     "operant_west": [
+      1227.63,
+      -800.51,
+      900.47
+     ],
+     "operant_east": [
+      1308.6,
+      -800.51,
+      900.56
+     ],
+     "organic_incinerator": [
+      1268,
+      -800,
+      876
+     ],
+     "label": "reference",
+     "source": "https://github.com/laserloui/LUI-BossMods/blob/master/Encounters/Y83/Augmentors.lua"
+    },
+    "phases": [
+     {
+      "name": "distributor switch",
+      "at_pct": [
+       60,
+       20
+      ],
+      "label": "reference",
+      "source": "https://github.com/Immemor/RaidCore/blob/master/Encounters/Y83/PrimeEvolutionaryOperant.lua"
+     }
+    ],
+    "timers": [
+     {
+      "ability": "Radiation Bath",
+      "spell4_id": 71164,
+      "first_s": 27,
+      "repeat_s": 26,
+      "after_transmission_s": 40,
+      "label": "reference",
+      "source": "https://github.com/Immemor/RaidCore/blob/master/Encounters/Y83/PrimeEvolutionaryOperant.lua"
+     }
+    ],
+    "hard_mode": {
+     "activator_creature": 65932,
+     "buff_spell4_id": 79895,
+     "text": "+60% HP, Disintegrate beam",
+     "label": "reference + derived"
+    },
+    "enrage": {
+     "type": "unknown",
+     "guess_s": 600,
+     "label": "guess"
+    }
+   }
   }
  ],
  "minibosses": [],
@@ -3064,5 +3123,16 @@
     "Fluff"
    ]
   }
- ]
+ ],
+ "reference": {
+  "released": {
+   "text": "Invasion: Nexus, 2015-05-05",
+   "label": "reference",
+   "source": "https://wildstar.fandom.com/wiki/Patch_05/05/2015"
+  },
+  "attunement": {
+   "text": "none (optional Defile prologue)",
+   "label": "reference"
+  }
+ }
 }
