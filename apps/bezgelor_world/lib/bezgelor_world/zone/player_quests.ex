@@ -272,8 +272,8 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   end
 
   defp perform(info, {kind, item_id, count}) when kind in [:item, :push_item, :take_item] do
-    BezgelorWorld.Quest.ItemRewards.handle(kind, character_id(info), item_id, count)
-    {info, []}
+    packets = BezgelorWorld.Quest.ItemRewards.handle(kind, character_id(info), item_id, count)
+    {info, Enum.map(packets, &player/1)}
   end
 
   defp perform(info, {:unhandled_reward, type, reward_id}) do

@@ -1,32 +1,51 @@
 defmodule BezgelorWorld.Quest.ItemRewards do
   @moduledoc """
-  HOOK for quest items, waiting on the inventory rewrite.
+  Quest items, as NexusForever's QuestManager does them, through the inventory
+  port (`BezgelorWorld.Inventory`):
 
-  NexusForever (QuestManager):
-    * `:item` - a Quest2Reward of type Item: `Inventory.ItemCreate(InventoryLocation.Inventory, id, count)`
-    * `:push_item` - Quest2 pushed items on accept: same, after checking there's room
-      (GenericError ItemInventoryFull otherwise)
+    * `:item` - a Quest2Reward of type Item: `Inventory.ItemCreate(Inventory, id, count)`
+    * `:push_item` - Quest2 pushed items on accept: the same
     * `:take_item` - pushed items reclaimed on completion: `Inventory.ItemDelete(id, count)`
 
-  Wire these to the inventory API (which sends ServerItemAdd / ServerItemDelete)
-  once it exists. Until then they're only logged.
+  Returns the packets to send the player (ServerItemAdd / ServerItemStackCountUpdate /
+  ServerItemDelete, reason Quest). A full inventory sends ServerItemError
+  ItemInventoryFull (NexusForever GenericError) and changes nothing.
   """
 
   require Logger
 
-  @spec handle(
-          :item | :push_item | :take_item,
-          integer() | nil,
-          non_neg_integer(),
-          non_neg_integer()
-        ) ::
-          :ok
-  def handle(kind, character_id, item_id, count) do
-    # TODO(inventory): create/delete the item and send its packets.
-    Logger.warning(
-      "[Quest] Item hook not wired: #{kind} item #{item_id} x#{count} for character #{inspect(character_id)}"
-    )
+  alias BezgelorProtocol.Packets.World.ServerItemError
+  alias BezgelorWorld.Inventory
 
-    :ok
+  @spec handle(:item | :push_item | :take_item, integer() | nil, non_neg_integer(), non_neg_integer()) ::
+          [struct()]
+  def handle(_kind, nil, _item_id, _count), do: []
+  def handle(_kind, _character_id, _item_id, count) when count < 1, do: []
+
+  def handle(kind, character_id, item_id, count) do
+    model = Inventory.load(character_id)
+
+    result =
+      case kind do
+        :take_item -> {:ok, Inventory.remove_count(model, item_id, count, :quest)}
+        _ -> Inventory.create(model, item_id, count, :quest)
+      end
+
+    with {:ok, model} <- result,
+         {:ok, packets} <- Inventory.commit(model) do
+      packets
+    else
+      {:error, :item_inventory_full} ->
+        Logger.info("[Quest] #{kind} item #{item_id} x#{count}: inventory full")
+        [%ServerItemError{error_code: :item_inventory_full}]
+
+      {:error, reason} ->
+        Logger.warning("[Quest] #{kind} item #{item_id} x#{count} failed: #{inspect(reason)}")
+        []
+    end
+  rescue
+    error ->
+      Logger.warning("[Quest] #{kind} item #{item_id} x#{count} failed: #{Exception.message(error)}")
+      []
   end
 end
