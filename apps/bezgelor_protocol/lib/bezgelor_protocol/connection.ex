@@ -90,10 +90,23 @@ defmodule BezgelorProtocol.Connection do
   @doc false
   def ranch_init({ref, transport, opts}) do
     {:ok, socket} = :ranch.handshake(ref)
-    :ok = transport.setopts(socket, [{:active, :once}])
-
     connection_type = Keyword.get(opts, :connection_type, :auth)
-    {:ok, {client_ip, client_port}} = :inet.peername(socket)
+
+    # A peer that connects and closes at once (a port probe, a client giving
+    # up) leaves nothing to serve: setopts/peername return {:error, :einval}.
+    # Exit quietly instead of crashing (it was logged every 30 s).
+    with :ok <- transport.setopts(socket, [{:active, :once}]),
+         {:ok, {client_ip, client_port}} <- :inet.peername(socket) do
+      start_session(socket, transport, connection_type, client_ip, client_port)
+    else
+      {:error, reason} ->
+        Logger.debug("[#{server_name(connection_type)}] Connection closed before setup: #{inspect(reason)}")
+        transport.close(socket)
+        :ok
+    end
+  end
+
+  defp start_session(socket, transport, connection_type, client_ip, client_port) do
     client_addr = "#{:inet.ntoa(client_ip)}:#{client_port}"
 
     # Set connection ID for log tracing across sessions
