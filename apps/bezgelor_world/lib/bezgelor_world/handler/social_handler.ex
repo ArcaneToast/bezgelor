@@ -30,7 +30,7 @@ defmodule BezgelorWorld.Handler.SocialHandler do
   chat channels and whispers (`Handler/Chat`), /who and player info. Each
   handler parses its message with the reader for its family
   (`Packets.World.ClientFriendship`, `Chat.ClientMessages`, `Who`,
-  `PlayerInfo`), finds the player's `Social.Presence` record (a player who is
+  ), finds the player's `Social.Presence` record (a player who is
   not in the world is ignored) and hands the request to the service that owns
   it. Handlers aren't told their opcode, so each message is a module of its
   own, registered in `BezgelorWorld.HandlerRegistration`.
@@ -38,7 +38,7 @@ defmodule BezgelorWorld.Handler.SocialHandler do
 
   import BezgelorWorld.Handler.SocialHandler.Macros
 
-  alias BezgelorProtocol.Packets.World.{ClientFriendship, PlayerInfo, Who}
+  alias BezgelorProtocol.Packets.World.{ClientFriendship, Who}
   alias BezgelorProtocol.Packets.World.Chat.ClientMessages
   alias BezgelorWorld.Social
   alias BezgelorWorld.Social.{Chat, Friends, Presence}
@@ -47,19 +47,19 @@ defmodule BezgelorWorld.Handler.SocialHandler do
   require Logger
 
   @doc false
-  # Read `payload` with `reader` (a module with `read/2`, or `Who`/`PlayerInfo` with
+  # Read `payload` with `reader` (a module with `read/2`, or `Who` with
   # `read/1`), then run `fun.(player_record, message)` for a player in the world.
   def dispatch(opcode, reader, payload, state, fun) do
     parsed =
       case reader do
-        mod when mod in [Who, PlayerInfo] -> mod.read(payload)
+        Who -> Who.read(payload)
         mod -> mod.read(opcode, payload)
       end
 
     with {:ok, message} <- parsed,
          %{id: cid} when is_integer(cid) <- state.session_data[:character],
          true <- state.session_data[:entity_guid] != nil,
-         %{} = player <- player_record(reader, cid, state) do
+         %{} = player <- Presence.get(cid) do
       Logger.metadata(character_id: cid, character: player.name)
       Logger.debug("[Social] #{opcode} from #{player.name}: #{inspect(message, limit: 8)}")
 
@@ -79,20 +79,6 @@ defmodule BezgelorWorld.Handler.SocialHandler do
   end
 
   defp encode(%module{} = packet), do: {module.opcode(), Social.encode(packet)}
-
-  # Who-is-this is asked early (windows that only know ids ask as soon as they
-  # open), possibly before the zone has reported the player: answer it anyway.
-  defp player_record(PlayerInfo, cid, state) do
-    Presence.get(cid) ||
-      %{
-        character_id: cid,
-        account_id: Map.get(state.session_data[:character], :account_id),
-        name: Map.get(state.session_data[:character], :name, ""),
-        presence: 0
-      }
-  end
-
-  defp player_record(_reader, cid, _state), do: Presence.get(cid)
 
   ## Friends
 
@@ -225,9 +211,5 @@ defmodule BezgelorWorld.Handler.SocialHandler do
 
   message WhoRequest, :client_who_request, Who do
     {:reply, [WhoSearch.query(player, m)]}
-  end
-
-  message PlayerInfoRequest, :client_player_info_request, PlayerInfo do
-    {:reply, [Social.Info.answer(player, m)]}
   end
 end

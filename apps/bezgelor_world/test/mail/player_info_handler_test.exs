@@ -83,8 +83,11 @@ defmodule BezgelorWorld.Handler.PlayerInfoHandlerTest do
     assert ghost.result_code == 1
   end
 
-  test "request types NexusForever answers in full are left to the social port" do
-    assert {:ok, %{}} = PlayerInfoHandler.handle(request(5, 2), %{})
+  test "friend, rival and neighbour requests are answered in full (the social port)" do
+    p = player("Whofull")
+
+    assert {:reply_multi_world_encrypted, [{:server_player_info_full_response, _}], _} =
+             PlayerInfoHandler.handle(request(p.character.id, 2), %{session_data: %{}})
   end
 
   test "a garbled request is ignored" do

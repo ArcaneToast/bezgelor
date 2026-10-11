@@ -19,22 +19,35 @@ defmodule BezgelorWorld.Social.Info do
   """
 
   alias BezgelorDb.Friendships
-  alias BezgelorProtocol.Packets.World.PlayerInfo
+  alias BezgelorProtocol.Packets.World.{ClientPlayerInfoRequest, ServerPlayerInfoFullResponse}
   alias BezgelorWorld.Social
   alias BezgelorWorld.Social.{Friends, Presence}
   alias BezgelorWorld.Social.Friends.Core
 
   @not_found 1
 
-  @doc "The answer packet for `request` (`%{type, identity}`) from `asker` (a Presence record)."
-  @spec answer(map(), map()) :: struct()
-  def answer(asker, %{type: type, identity: {_realm, id}}) do
-    info = lookup(asker, id)
+  @doc """
+  The full answer to `request` (a `ClientPlayerInfoRequest`) from `asker` (a
+  Presence record, or `%{character_id, account_id}`). The basic answers
+  (also for mail senders) are `Handler.PlayerInfoHandler.basic_response/1`.
+  """
+  @spec full(map(), struct()) :: struct()
+  def full(asker, %ClientPlayerInfoRequest{id: id}) do
+    case lookup(asker, id) do
+      nil ->
+        %ServerPlayerInfoFullResponse{result_code: @not_found, realm_id: Social.realm_id(), id: id}
 
-    if type in PlayerInfo.basic_types() do
-      basic(id, info)
-    else
-      full(id, info)
+      info ->
+        %ServerPlayerInfoFullResponse{
+          realm_id: Social.realm_id(),
+          id: id,
+          name: info.name,
+          faction: info.faction,
+          path: info.path,
+          class: info.class,
+          level: info.level,
+          last_online_days: info.last_online_days
+        }
     end
   end
 
@@ -74,25 +87,6 @@ defmodule BezgelorWorld.Social.Info do
       class: character.class,
       level: character.level,
       last_online_days: Core.days_offline(character.last_online, DateTime.utc_now())
-    }
-  end
-
-  defp basic(id, nil), do: %PlayerInfo.Basic{result: @not_found, identity: Social.identity(id)}
-
-  defp basic(id, info),
-    do: %PlayerInfo.Basic{identity: Social.identity(id), name: info.name, faction: info.faction}
-
-  defp full(id, nil), do: %PlayerInfo.Full{result: @not_found, identity: Social.identity(id)}
-
-  defp full(id, info) do
-    %PlayerInfo.Full{
-      identity: Social.identity(id),
-      name: info.name,
-      faction: info.faction,
-      path: info.path,
-      class: info.class,
-      level: info.level,
-      last_online_days: info.last_online_days
     }
   end
 end

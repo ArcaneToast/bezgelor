@@ -11,7 +11,7 @@ defmodule BezgelorWorld.Handler.PlayerInfoHandler do
   client can show a sender name that isn't a character.
 
   The full response (class, path, level, last online) for friends, rivals and
-  neighbours belongs to the social port.
+  neighbours is `BezgelorWorld.Social.Info.full/2`.
   """
   @behaviour BezgelorProtocol.Handler
 
@@ -21,6 +21,8 @@ defmodule BezgelorWorld.Handler.PlayerInfoHandler do
   alias BezgelorProtocol.Packets.World.{ClientPlayerInfoRequest, ServerPlayerInfoBasicResponse}
   alias BezgelorWorld.Handler.InventoryHandler
   alias BezgelorWorld.Mail.Rules
+  alias BezgelorWorld.Social
+  alias BezgelorWorld.Social.Presence
 
   require Logger
 
@@ -35,14 +37,23 @@ defmodule BezgelorWorld.Handler.PlayerInfoHandler do
         if type in ClientPlayerInfoRequest.basic_types() do
           InventoryHandler.reply([basic_response(request)], state)
         else
-          Logger.debug("[PlayerInfo] request type #{type} for #{request.id} not handled")
-          {:ok, state}
+          InventoryHandler.reply([Social.Info.full(asker(state), request)], state)
         end
 
       {:error, reason} ->
         Logger.warning("[PlayerInfo] Could not parse ClientPlayerInfoRequest: #{inspect(reason)}")
         {:ok, state}
     end
+  end
+
+  # Who is asking: its presence record, or (the zone may not have reported it
+  # yet; windows ask as soon as they open) what the session knows.
+  defp asker(state) do
+    character = state.session_data[:character] || %{}
+    cid = Map.get(character, :id)
+
+    (cid && Presence.get(cid)) ||
+      %{character_id: cid, account_id: Map.get(character, :account_id), presence: 0}
   end
 
   @doc "The basic response for a request."

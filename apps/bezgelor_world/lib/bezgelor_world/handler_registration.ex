@@ -140,9 +140,8 @@ defmodule BezgelorWorld.HandlerRegistration do
     {:client_chat_moderator, SocialHandler.Moderator},
     {:client_chat_mute, SocialHandler.Mute},
     {:client_chat_password, SocialHandler.Password},
-    # /who and who-is-this (NexusForever CharacterServer)
-    {:client_who_request, SocialHandler.WhoRequest},
-    {:client_player_info_request, SocialHandler.PlayerInfoRequest}
+    # /who (NexusForever CharacterServer); who-is-this is PlayerInfoHandler (mail and social)
+    {:client_who_request, SocialHandler.WhoRequest}
   ]
 
   @doc """

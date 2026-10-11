@@ -6,7 +6,13 @@ defmodule BezgelorWorld.Social.AccountFriendsTest do
 
   alias BezgelorDb.{AccountFriends, Accounts, Friendships}
   alias BezgelorProtocol.Packets.World.Friendship, as: F
-  alias BezgelorProtocol.Packets.World.PlayerInfo
+  alias BezgelorProtocol.Packets.World.{
+    ClientPlayerInfoRequest,
+    ServerPlayerInfoBasicResponse,
+    ServerPlayerInfoFullResponse
+  }
+
+  alias BezgelorWorld.Handler.PlayerInfoHandler
   alias BezgelorWorld.Social.{Friends, Info, Presence}
 
   @moduletag :database
@@ -230,33 +236,38 @@ defmodule BezgelorWorld.Social.AccountFriendsTest do
   end
 
   describe "who is this" do
-    defp ask(asker, target, type),
-      do: Info.answer(Presence.get(asker.id), %{type: type, identity: {1, target.id}})
+    defp ask(asker, target, type) do
+      request = %ClientPlayerInfoRequest{type: type, realm_id: 1, id: target.id}
+
+      if type in ClientPlayerInfoRequest.basic_types(),
+        do: PlayerInfoHandler.basic_response(request),
+        else: Info.full(Presence.get(asker.id), request)
+    end
 
     test "online: no last-online time", %{a: a, b: b} do
-      assert %PlayerInfo.Full{name: name, level: 5, last_online_days: nil, result: 0} = ask(a, b, 2)
+      assert %ServerPlayerInfoFullResponse{name: name, level: 5, last_online_days: nil, result_code: 0} = ask(a, b, 2)
       assert name == b.name
-      assert %PlayerInfo.Basic{name: ^name, faction: 166} = ask(a, b, 0)
-      assert %PlayerInfo.Basic{} = ask(a, b, 9)
+      assert %ServerPlayerInfoBasicResponse{name: ^name, faction: 166} = ask(a, b, 0)
+      assert %ServerPlayerInfoBasicResponse{} = ask(a, b, 9)
     end
 
     test "offline: days since, positive", %{a: a} do
       offline = create_character("Delta")
       {:ok, _} = Friendships.put(a.id, offline.id, 0)
       Friendships.touch_last_online(offline.id)
-      assert %PlayerInfo.Full{last_online_days: days} = ask(a, offline, 2)
+      assert %ServerPlayerInfoFullResponse{last_online_days: days} = ask(a, offline, 2)
       assert days > 0 and days < 0.01
     end
 
     test "unknown characters are not found", %{a: a} do
-      assert %PlayerInfo.Full{result: 1} = ask(a, %{id: 99_999_999}, 2)
-      assert %PlayerInfo.Basic{result: 1} = ask(a, %{id: 99_999_999}, 0)
+      assert %ServerPlayerInfoFullResponse{result_code: 1} = ask(a, %{id: 99_999_999}, 2)
+      assert %ServerPlayerInfoBasicResponse{result_code: 1} = ask(a, %{id: 99_999_999}, 0)
     end
 
     test "an invisible character looks offline to strangers, online to its friends", %{a: a, b: b} do
       Friends.set_presence(b.id, 3)
       settle()
-      assert %PlayerInfo.Full{last_online_days: days} = ask(a, b, 2)
+      assert %ServerPlayerInfoFullResponse{last_online_days: days} = ask(a, b, 2)
       assert days > 0
 
       {:ok, _} = Friendships.put(b.id, a.id, 0)
@@ -264,7 +275,7 @@ defmodule BezgelorWorld.Social.AccountFriendsTest do
       login(b, :b)
       Friends.set_presence(b.id, 3)
       settle()
-      assert %PlayerInfo.Full{last_online_days: nil} = ask(a, b, 2)
+      assert %ServerPlayerInfoFullResponse{last_online_days: nil} = ask(a, b, 2)
     end
   end
 

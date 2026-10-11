@@ -12,7 +12,7 @@ defmodule BezgelorProtocol.ClientOracle.SocialPacketsTest do
   alias BezgelorProtocol.Packets.World.Chat.{Formats, ServerChat, ServerChatAccept}
   alias BezgelorProtocol.Packets.World.Chat.ServerPackets, as: Chat
   alias BezgelorProtocol.Packets.World.Friendship, as: F
-  alias BezgelorProtocol.Packets.World.PlayerInfo
+  alias BezgelorProtocol.Packets.World.{ServerPlayerInfoBasicResponse, ServerPlayerInfoFullResponse}
   alias BezgelorProtocol.Packets.World.Who
 
   defp check(module, packet) do
@@ -322,19 +322,21 @@ defmodule BezgelorProtocol.ClientOracle.SocialPacketsTest do
 
   describe "player info and /who" do
     test "ServerPlayerInfoBasicResponse" do
-      check(PlayerInfo.Basic, %PlayerInfo.Basic{identity: {1, 42}, name: "Robot", faction: 167})
+      check(ServerPlayerInfoBasicResponse, %ServerPlayerInfoBasicResponse{realm_id: 1, id: 42, name: "Robot", faction: 167})
 
-      check(PlayerInfo.Basic, %PlayerInfo.Basic{
-        result: 1,
-        identity: {1, 42},
+      check(ServerPlayerInfoBasicResponse, %ServerPlayerInfoBasicResponse{
+        result_code: 1,
+        realm_id: 1,
+        id: 42,
         name: "",
         faction: 0
       })
     end
 
     test "ServerPlayerInfoFullResponse" do
-      check(PlayerInfo.Full, %PlayerInfo.Full{
-        identity: {1, 42},
+      check(ServerPlayerInfoFullResponse, %ServerPlayerInfoFullResponse{
+        realm_id: 1,
+        id: 42,
         name: "Robot",
         faction: 167,
         path: 2,
@@ -342,8 +344,9 @@ defmodule BezgelorProtocol.ClientOracle.SocialPacketsTest do
         level: 12
       })
 
-      check(PlayerInfo.Full, %PlayerInfo.Full{
-        identity: {1, 42},
+      check(ServerPlayerInfoFullResponse, %ServerPlayerInfoFullResponse{
+        realm_id: 1,
+        id: 42,
         name: "Robot",
         faction: 167,
         path: 2,

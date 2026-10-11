@@ -8,7 +8,7 @@ defmodule BezgelorProtocol.Packets.World.ClientSocialTest do
 
   alias BezgelorProtocol.{PacketReader, PacketWriter}
   alias BezgelorProtocol.Packets.World.Chat.{ClientChat, ClientMessages, Formats}
-  alias BezgelorProtocol.Packets.World.{ClientFriendship, PlayerInfo, Who}
+  alias BezgelorProtocol.Packets.World.{ClientFriendship, ClientPlayerInfoRequest, Who}
 
   defp bits(fun), do: PacketWriter.new() |> fun.() |> PacketWriter.to_binary()
   defp identity(w, {realm, id}), do: w |> PacketWriter.write_bits(realm, 14) |> PacketWriter.write_uint64(id)
@@ -319,8 +319,10 @@ defmodule BezgelorProtocol.Packets.World.ClientSocialTest do
   describe "ClientPlayerInfoRequest" do
     test "type and identity" do
       payload = bits(&(&1 |> PacketWriter.write_bits(2, 4) |> identity({1, 42})))
-      assert {:ok, %{type: 2, identity: {1, 42}}} = PlayerInfo.read(payload)
-      assert {:error, _} = PlayerInfo.read(<<2>>)
+      assert {:ok, %ClientPlayerInfoRequest{type: 2, realm_id: 1, id: 42}, _} =
+               ClientPlayerInfoRequest.read(PacketReader.new(payload))
+
+      assert {:error, _} = ClientPlayerInfoRequest.read(PacketReader.new(<<2>>))
     end
   end
 

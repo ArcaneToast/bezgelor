@@ -9,7 +9,8 @@ defmodule BezgelorWorld.Handler.SocialHandlerTest do
 
   alias BezgelorProtocol.{PacketReader, PacketWriter}
   alias BezgelorProtocol.Packets.World.Friendship, as: F
-  alias BezgelorProtocol.Packets.World.PlayerInfo
+  alias BezgelorProtocol.Packets.World.ServerPlayerInfoFullResponse
+  alias BezgelorWorld.Handler.PlayerInfoHandler
   alias BezgelorWorld.Handler.SocialHandler, as: H
   alias BezgelorWorld.Social.{Chat, Presence}
 
@@ -77,11 +78,12 @@ defmodule BezgelorWorld.Handler.SocialHandlerTest do
       )
 
     assert {:reply_multi_world_encrypted, [{:server_player_info_full_response, answer}], _} =
-             H.PlayerInfoRequest.handle(bin, state(newcomer))
+             PlayerInfoHandler.handle(bin, state(newcomer))
 
     assert answer ==
-             encode(%PlayerInfo.Full{
-               identity: {1, b.id},
+             encode(%ServerPlayerInfoFullResponse{
+               realm_id: 1,
+               id: b.id,
                name: b.name,
                faction: b.faction_id,
                path: 0,

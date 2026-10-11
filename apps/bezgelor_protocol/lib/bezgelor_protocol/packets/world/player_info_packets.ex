@@ -64,3 +64,55 @@ defmodule BezgelorProtocol.Packets.World.ServerPlayerInfoBasicResponse do
      |> PacketWriter.write_bits(p.faction, 14)}
   end
 end
+
+defmodule BezgelorProtocol.Packets.World.ServerPlayerInfoFullResponse do
+  @moduledoc """
+  ServerPlayerInfoFullResponse (0x0599): the answer to a friend, rival or
+  neighbour request. The basic response, then `class and path set 1 bit`,
+  `path 3`, `class 14`, `level 32`, `last online set 1 bit` and the days since
+  the character was last online (float; the FriendsList addon reads "no
+  last-online time" as online, so `last_online_days` is nil for an online
+  character).
+  """
+  @behaviour BezgelorProtocol.Packet.Writable
+
+  alias BezgelorProtocol.PacketWriter
+  alias BezgelorProtocol.Packets.World.ServerPlayerInfoBasicResponse
+
+  defstruct result_code: 0,
+            realm_id: 0,
+            id: 0,
+            name: "",
+            faction: 0,
+            path: 0,
+            class: 0,
+            level: 1,
+            last_online_days: nil
+
+  @impl true
+  def opcode, do: :server_player_info_full_response
+
+  @impl true
+  def write(%__MODULE__{} = p, writer) do
+    {:ok, writer} =
+      ServerPlayerInfoBasicResponse.write(
+        %ServerPlayerInfoBasicResponse{
+          result_code: p.result_code,
+          realm_id: p.realm_id,
+          id: p.id,
+          name: p.name,
+          faction: p.faction
+        },
+        writer
+      )
+
+    {:ok,
+     writer
+     |> PacketWriter.write_bits(if(p.result_code == 0, do: 1, else: 0), 1)
+     |> PacketWriter.write_bits(p.path, 3)
+     |> PacketWriter.write_bits(p.class, 14)
+     |> PacketWriter.write_uint32(p.level)
+     |> PacketWriter.write_bits(if(p.last_online_days == nil, do: 0, else: 1), 1)
+     |> PacketWriter.write_float32((p.last_online_days || 0.0) * 1.0)}
+  end
+end
