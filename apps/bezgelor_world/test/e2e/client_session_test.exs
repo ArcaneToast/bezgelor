@@ -78,7 +78,7 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
   defp enter_world(client, character) do
     select = PacketWriter.new() |> PacketWriter.write_uint64(character.id) |> PacketWriter.to_binary()
     client = TestClient.send_packet(client, :client_character_select, select)
-    {client, _} = TestClient.expect(client, :server_player_create, 10_000)
+    {client, _} = TestClient.expect(client, :server_player_create, 30_000)
 
     # ClientEnteredWorld: the client finished loading.
     client = TestClient.send_packet(client, :client_entered_world, <<647::little-16>>)
@@ -96,6 +96,55 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
     assert :server_entity_create in ops
     assert :server_entity_properties_update in ops
     assert :server_player_health_update in ops
+    TestClient.close(client)
+  end
+
+  # Yetis near Tester's spot (neutral: they fight back when hit).
+  @yetis [11945, 11948, 51126]
+
+  test "fight a yeti, get hit, die, see the ghost and resurrect, all over the wire", ctx do
+    client = ctx |> log_in() |> enter_world(ctx.character)
+    {client, _} = TestClient.collect(client, 500)
+    client = TestClient.clear(client)
+
+    player = BezgelorCore.EntityId.player(ctx.character.id)
+    zone = {426, 1}
+    {x, y, z} = @position
+
+    # A yeti, moved next to us (we have no movement script).
+    yeti =
+      BezgelorWorld.CreatureManager.get_creatures_in_range(426, @position, 150.0)
+      |> Enum.find(&(&1.entity.creature_id in @yetis))
+
+    assert yeti, "no yeti near the test position"
+    guid = yeti.entity.guid
+
+    :ok =
+      BezgelorWorld.Zone.Instance.update_creature(zone, guid, fn c ->
+        %{c | entity: %{c.entity | position: {x + 2.0, y, z}}, ai: BezgelorCore.AI.new({x + 2.0, y, z}, wander_enabled: false)}
+      end)
+
+    # Select it (ClientEntitySelect) and punch it (ClientCastDefaultAttack).
+    client = TestClient.send_packet(client, :client_entity_select, <<guid::little-32>>)
+    client = TestClient.send_packet(client, :client_cast_default_attack, <<1>>)
+
+    {client, _} = TestClient.expect(client, :server_combat_log)
+    # The yeti fights back: it enters combat, targets us and hits us.
+    {client, _} = TestClient.expect(client, :server_entity_aggro_switch, 30_000)
+    {client, _} = TestClient.expect(client, :server_player_health_update, 30_000)
+
+    # Down to 1 health: the next hit kills.
+    :ok = BezgelorWorld.Zone.Instance.update_entity(zone, player, &%{&1 | health: 1})
+    {client, death} = TestClient.expect(client, :server_entity_death_state, 30_000)
+    assert <<^player::little-32, _::binary>> = death
+    {client, _} = TestClient.expect(client, :server_resurrection_show)
+
+    # Wake Here (ClientResurrectAccept, ResurrectionType 1).
+    client = TestClient.send_packet(client, :client_resurrect_accept, <<player::little-32, 1::little-32>>)
+    {client, alive} = TestClient.expect(client, :server_entity_death_state, 30_000)
+    assert <<^player::little-32, _::binary>> = alive
+    {:ok, entity} = BezgelorWorld.Zone.Instance.get_entity(zone, player)
+    assert entity.health > 0
     TestClient.close(client)
   end
 end

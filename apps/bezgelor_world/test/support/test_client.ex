@@ -67,7 +67,8 @@ defmodule BezgelorWorld.TestClient do
   packet on the way is kept in `inbox` (in order) and checked by the oracle.
   """
   @spec expect(t(), atom(), non_neg_integer()) :: {t(), binary()}
-  def expect(client, opcode, timeout \\ 5_000) do
+  # Generous: the oracle check takes a moment per packet, and a zone sends many.
+  def expect(client, opcode, timeout \\ 30_000) do
     case Enum.split_while(client.inbox, fn {op, _} -> op != opcode end) do
       {before, [{^opcode, payload} | rest]} ->
         {%{client | inbox: before ++ rest}, payload}
