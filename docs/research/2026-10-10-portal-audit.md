@@ -48,6 +48,22 @@ warning is gone. Most of what's left is game data loading (about 5.4 s).
 - `Quest.MemoryStore` and `Path.MemoryStore` (test stores) and the
   `bezgelor_dev` tooling.
 
+### Database
+
+The migration was checked before it touched the dev database:
+
+- on a database migrated from scratch: up, then rollback, with the schema
+  diffed against the pre-drop one (identical), then up again;
+- on a full copy of `bezgelor_dev`.
+
+It was then run on `bezgelor_dev`. All 49 tables had 0 rows. A backup taken
+just before is at
+`~/bezgelor-backups/bezgelor_dev_before_f1_drop.dump`
+(`pg_restore -c -h localhost -p 5433 -U bezgelor -d bezgelor_dev <file>`).
+**A dev server still running pre-F1 code will log errors about once a
+minute** from EventScheduler, LockoutManager and SeasonScheduler querying
+dropped tables. Restart it on the new code.
+
 ### HarvestNodeManager decision
 
 It loaded node spawns per zone into its own state, but never created an
