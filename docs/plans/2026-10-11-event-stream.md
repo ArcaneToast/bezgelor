@@ -122,3 +122,13 @@ These settle the tensions between the requirements:
 5. **Chat contents** never go into the stream. The moderation log (contents,
    7 days, configurable) stays a separate store, as requested earlier.
 6. Fine-grained abuse management is #86.
+7. **Players see and export their own data.** A player-portal dashboard shows
+   the events where one of their characters is the actor or a participant:
+   timeline, levelling and playtime, quests and achievements, economy,
+   combat summaries, social counts. It can be aggregated across the
+   account's characters, and exported as CSV and JSON. Events record
+   participants explicitly (an indexed array), so this stays cheap at forever
+   retention.
+   - Other players appear only as they would in game, on shared events.
+   - No IP hashes, and no admin-only event types (moderation, abuse
+     detection, audit entries).
