@@ -21,30 +21,13 @@ defmodule BezgelorProtocol.Handler.PackedWorldHandler do
   @impl true
   def handle(payload, state) do
     case parse_and_dispatch(payload, state) do
-      {:ok, new_state} ->
-        {:ok, new_state}
-
-      {:reply, opcode, response, new_state} ->
-        {:reply, opcode, response, new_state}
-
-      {:reply_encrypted, opcode, response, new_state} ->
-        {:reply_encrypted, opcode, response, new_state}
-
-      {:reply_multi, responses, new_state} ->
-        {:reply_multi, responses, new_state}
-
-      {:reply_multi_encrypted, responses, new_state} ->
-        {:reply_multi_encrypted, responses, new_state}
-
-      {:reply_world_encrypted, opcode, response, new_state} ->
-        {:reply_world_encrypted, opcode, response, new_state}
-
-      {:reply_multi_world_encrypted, responses, new_state} ->
-        {:reply_multi_world_encrypted, responses, new_state}
-
       {:error, reason} ->
         Logger.warning("PackedWorldHandler: failed to process - #{inspect(reason)}")
         {:ok, state}
+
+      # {:ok, _} and every reply shape go back to the Connection unchanged.
+      result ->
+        result
     end
   end
 

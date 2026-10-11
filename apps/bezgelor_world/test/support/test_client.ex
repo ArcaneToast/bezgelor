@@ -123,13 +123,15 @@ defmodule BezgelorWorld.TestClient do
     end)
   end
 
+  # Like the real client, accept nothing on the world connection that isn't
+  # inside ServerRealmEncrypted ("message from [id] without wrapper").
   defp unwrap(client, opcode, payload) do
     if opcode == Opcode.to_integer(:server_realm_encrypted) do
       <<_size::little-32, encrypted::binary>> = payload
       {:ok, <<inner::little-16, inner_payload::binary>>} = PacketCrypt.decrypt(client.crypt, encrypted)
       {inner, inner_payload}
     else
-      {opcode, payload}
+      flunk("world packet without ServerRealmEncrypted wrapper: #{inspect(Opcode.from_integer(opcode))}")
     end
   end
 
