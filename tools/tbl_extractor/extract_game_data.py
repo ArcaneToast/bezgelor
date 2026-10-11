@@ -118,16 +118,35 @@ TABLE_CONFIG = {
             for r in records if r.get('supportPowerPercentage')],
         'compact': True
     },
+    # Vendor prices (NexusForever ItemInfo.CalculateVendorBuyAmount/SellAmount):
+    # explicit currency costs and the purchase stack size, for items that have
+    # any; the rest are priced by formula from power level and quality.
+    'Item2VendorPrice': {
+        'source': 'Item2.tbl',
+        'output': 'Item2VendorPrice.json',
+        'key': 'item2vendorprice',
+        'transform': lambda records: [
+            select_fields(r, ['ID', 'buyFromVendorStackCount',
+                              'currencyTypeId0', 'currencyTypeId1',
+                              'currencyAmount0', 'currencyAmount1',
+                              'currencyTypeId0SellToVendor', 'currencyTypeId1SellToVendor',
+                              'currencyAmount0SellToVendor', 'currencyAmount1SellToVendor'])
+            for r in records
+            if r.get('currencyTypeId0') or r.get('currencyTypeId1')
+            or r.get('currencyTypeId0SellToVendor') or r.get('currencyTypeId1SellToVendor')
+            or r.get('buyFromVendorStackCount', 1) != 1],
+        'compact': True
+    },
     'Item2Family.tbl': {
         'output': 'Item2Family.json',
         'key': 'item2family',
-        'transform': lambda records: [select_fields(r, ['ID', 'flags']) for r in records],
+        'transform': lambda records: [select_fields(r, ['ID', 'flags', 'vendorMultiplier']) for r in records],
         'compact': True
     },
     'Item2Category.tbl': {
         'output': 'Item2Category.json',
         'key': 'item2category',
-        'transform': lambda records: [select_fields(r, ['ID', 'flags', 'armorModifier', 'item2FamilyId']) for r in records],
+        'transform': lambda records: [select_fields(r, ['ID', 'flags', 'armorModifier', 'item2FamilyId', 'vendorMultiplier']) for r in records],
         'compact': True
     },
     'ItemSlot.tbl': {

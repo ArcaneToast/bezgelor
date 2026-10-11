@@ -1,0 +1,734 @@
+defmodule BezgelorWorld.Inventory do
+  @moduledoc """
+  A player's inventory rules, ported from NexusForever `Game/Entity/Inventory.cs`
+  and `Bag.cs`: moving (equip, unequip, move, swap, stack merge), splitting and
+  deleting items, with `CanMoveItem` validation, bag resizing and the server
+  packets the client expects.
+
+  NexusForever keeps the inventory in memory and saves it periodically; here
+  the database is the source of truth. Each operation loads the character's
+  items into a model (`load/1`), runs NexusForever's logic on it purely
+  (`move/3`, `split/4`, `delete/2` on the model), and `commit/2` writes the
+  difference in one transaction and returns the packets.
+
+  Locations (InventoryLocation): Equipped 0 (30 slots, bag index =
+  EquippedItem), Inventory 1 (16 slots plus the size of each bag in
+  EquippedItem Bag0-3), PlayerBank 2 (32 plus BankBag0-9).
+  """
+
+  alias BezgelorData.Store
+  alias BezgelorDb.Inventory, as: Db
+
+  alias BezgelorProtocol.Packets.World.{
+    ServerItemAdd,
+    ServerItemDelete,
+    ServerItemMove,
+    ServerItemStackCountUpdate,
+    ServerItemSwap
+  }
+
+  require Logger
+
+  @equipped 0
+  @inventory 1
+  @bank 2
+
+  # InventoryLocation capacities (NexusForever InventoryLocationAttribute)
+  @default_slots %{@equipped => 30, @inventory => 16, @bank => 32}
+
+  @bag_slots 17..20
+  @bank_bag_slots 21..30
+  # EquippedItem slots whose item shows on the model (IsVisualItemSlot)
+  @visual_slots [0, 1, 2, 3, 4, 5, 16]
+
+  # SecondaryItemFlags.Bag on Item2Family
+  @family_flag_bag 0x100
+
+  @containers %{@equipped => :equipped, @inventory => :bag, @bank => :bank}
+  @locations %{equipped: @equipped, bag: @inventory, bank: @bank}
+
+  defstruct character_id: nil, bags: %{}, original: %{}, new_items: [], packets: [], next_ref: 1
+
+  @type t :: %__MODULE__{}
+
+  # -- item info (NexusForever ItemInfo) --------------------------------------------
+
+  @doc """
+  What the inventory needs to know about an Item2 id: `max_stack`
+  (MaxStackCount), `slot_flags` (its ItemSlot's equippedSlotFlags), `bag?`
+  (IsEquippableBag), `stackable?` (IsStackable).
+  """
+  @spec item_info(non_neg_integer()) :: map()
+  def item_info(item_id) do
+    item =
+      case Store.get(:items, item_id) do
+        {:ok, item} -> item
+        :error -> %{}
+      end
+
+    family_flags =
+      case Store.get(:item_families, Map.get(item, :family_id, 0)) do
+        {:ok, family} -> Map.get(family, :flags) || 0
+        :error -> 0
+      end
+
+    slot_flags =
+      with {:ok, type} <- Store.get(:item_types, Map.get(item, :type_id, 0)),
+           {:ok, slot} <- Store.get(:item_slots, Map.get(type, :itemSlotId, 0)) do
+        Map.get(slot, :equippedSlotFlags) || 0
+      else
+        _ -> 0
+      end
+
+    max_stack = Map.get(item, :max_stack_count) || 1
+    bag? = Bitwise.band(family_flags, @family_flag_bag) != 0
+
+    %{
+      max_stack: max_stack,
+      slot_flags: slot_flags,
+      bag?: bag?,
+      stackable?: not bag? and max_stack > 1
+    }
+  end
+
+  defp equippable?(item), do: item.info.slot_flags != 0
+
+  defp equippable_into?(item, index),
+    do: Bitwise.band(item.info.slot_flags, Bitwise.bsl(1, index)) != 0
+
+  defp bag_slot?(@equipped, index), do: index in @bag_slots
+  defp bag_slot?(_location, _index), do: false
+
+  defp bank_bag_slot?(@equipped, index), do: index in @bank_bag_slots
+  defp bank_bag_slot?(_location, _index), do: false
+
+  @doc "Is an Equipped bag index one whose item shows on the character model?"
+  def visual_slot?(index), do: index in @visual_slots
+
+  # -- model ----------------------------------------------------------------------
+
+  @doc """
+  The inventory model for a list of stored items (`BezgelorDb.Schema.InventoryItem`
+  or maps with `:id, :item_id, :container_type, :slot, :quantity`). Equipped bags
+  add their size to the Inventory/PlayerBank capacity.
+  """
+  @spec new(integer() | nil, [map()]) :: %__MODULE__{}
+  def new(character_id, stored_items) do
+    items =
+      for stored <- stored_items,
+          location = Map.get(@locations, stored.container_type),
+          location != nil do
+        %{
+          id: stored.id,
+          item_id: stored.item_id,
+          quantity: stored.quantity,
+          location: location,
+          index: stored.slot,
+          stored: stored,
+          info: item_info(stored.item_id)
+        }
+      end
+
+    bags =
+      Map.new(@default_slots, fn {location, slots} ->
+        {location, %{slots: slots, items: %{}}}
+      end)
+
+    bags =
+      Enum.reduce(items, bags, fn item, bags ->
+        put_in(bags, [item.location, :items, item.index], item)
+      end)
+
+    extra = fn range ->
+      for {index, item} <- bags[@equipped].items, index in range, item.info.bag?, reduce: 0 do
+        acc -> acc + item.info.max_stack
+      end
+    end
+
+    bags =
+      bags
+      |> update_in([@inventory, :slots], &(&1 + extra.(@bag_slots)))
+      |> update_in([@bank, :slots], &(&1 + extra.(@bank_bag_slots)))
+
+    %__MODULE__{
+      character_id: character_id,
+      bags: bags,
+      original: Map.new(items, &{&1.id, &1})
+    }
+  end
+
+  @doc "Load a character's inventory model from the database."
+  @spec load(integer()) :: %__MODULE__{}
+  def load(character_id), do: new(character_id, Db.get_items(character_id))
+
+  @doc "The item at a location, or nil."
+  def get_item(%__MODULE__{bags: bags}, location, index) do
+    case bags[location] do
+      nil -> nil
+      bag -> bag.items[index]
+    end
+  end
+
+  @doc "The item with a guid (database id), or nil."
+  def get_item_by_guid(%__MODULE__{bags: bags}, guid) do
+    Enum.find_value(bags, fn {_location, bag} ->
+      Enum.find_value(bag.items, fn {_index, item} -> if item.id == guid, do: item end)
+    end)
+  end
+
+  defp slots_remaining(model, location) do
+    bag = model.bags[location]
+    bag.slots - map_size(bag.items)
+  end
+
+  defp first_available(model, location) do
+    bag = model.bags[location]
+    Enum.find(0..(bag.slots - 1)//1, &(not Map.has_key?(bag.items, &1)))
+  end
+
+  # -- NexusForever Inventory.CanMoveItem ---------------------------------------
+
+  @doc """
+  nil if `item` may move to `location`/`index`, otherwise a GenericError atom
+  for ServerItemError.
+
+  Deviations from NexusForever (see docs/research/2026-10-10-inventory.md):
+    * no `IsInventoryFull(location)` check: an empty destination always has a
+      free slot, and NF's check only ever rejected swaps and stack merges in a
+      full bag;
+    * when the destination is occupied by an item that would move back to
+      `item`'s Equipped slot, that item must fit the slot too (NF doesn't check,
+      so a swap could put a potion in a weapon slot).
+  """
+  @spec can_move_item(%__MODULE__{}, map(), non_neg_integer(), non_neg_integer()) :: atom() | nil
+  def can_move_item(model, item, location, index) do
+    with nil <- can_move_one(model, item, location, index) do
+      case get_item(model, location, index) do
+        nil ->
+          nil
+
+        dst when dst.id == item.id ->
+          nil
+
+        dst ->
+          if stack_merge?(item, dst),
+            do: nil,
+            else: can_move_one(model, dst, item.location, item.index)
+      end
+    end
+  end
+
+  defp can_move_one(model, item, location, index) do
+    bag = model.bags[location]
+
+    cond do
+      bag == nil ->
+        :item_not_valid_for_slot
+
+      bag.slots < index + 1 ->
+        :item_not_valid_for_slot
+
+      location == @inventory ->
+        # Removing bag capacity must leave room for the items in the inventory.
+        if item.info.bag? and bag_slot?(item.location, item.index) and
+             slots_remaining(model, @inventory) < item.info.max_stack,
+           do: :item_bag_must_be_empty
+
+      location == @equipped ->
+        cond do
+          not equippable?(item) -> :item_not_valid_for_slot
+          not equippable_into?(item, index) -> :item_not_valid_for_slot
+          true -> nil
+        end
+
+      true ->
+        nil
+    end
+  end
+
+  defp stack_merge?(item, dst), do: dst.info.stackable? and item.item_id == dst.item_id
+
+  # -- NexusForever Inventory.ItemMove ------------------------------------------
+
+  @doc "Move `item` to `location`/`index` (validate with `can_move_item/4` first)."
+  @spec move(%__MODULE__{}, map(), {non_neg_integer(), non_neg_integer()}) :: %__MODULE__{}
+  def move(model, item, {location, index}) do
+    case get_item(model, location, index) do
+      nil ->
+        {model, item} =
+          if item.location == location do
+            bag_move(model, item, index)
+          else
+            model = remove_item(model, item)
+
+            # The slot may be gone if removing a bag shrank the destination.
+            index =
+              if index >= model.bags[location].slots,
+                do: first_available(model, location),
+                else: index
+
+            add_item(model, %{item | location: nil}, location, index)
+          end
+
+        push(model, %ServerItemMove{guid: item.id, location: item.location, bag_index: item.index})
+
+      dst ->
+        cond do
+          stack_merge?(item, dst) ->
+            new_count = min(dst.quantity + item.quantity, dst.info.max_stack)
+            old_count = item.quantity - (new_count - dst.quantity)
+            model = stack_count_update(model, dst, new_count)
+
+            if old_count == 0,
+              do: delete_item(model, item, :loot),
+              else: stack_count_update(model, item, old_count)
+
+          true ->
+            {model, item, dst} = swap(model, item, dst)
+
+            push(model, %ServerItemSwap{
+              to: %{guid: item.id, location: item.location, bag_index: item.index},
+              from: %{guid: dst.id, location: dst.location, bag_index: dst.index}
+            })
+        end
+    end
+  end
+
+  defp swap(model, item, dst) do
+    cond do
+      # same bag: a simple swap
+      item.location == dst.location ->
+        {item, dst} = {%{item | index: dst.index}, %{dst | index: item.index}}
+        model = model |> put(item) |> put(dst)
+        {model, item, dst}
+
+      # two bags exchanged (equipped bag slot <-> inventory): adjust capacity by
+      # the difference between them
+      item.info.bag? and dst.info.bag? ->
+        model = model |> drop(item) |> drop(dst)
+
+        {item, dst} =
+          {%{item | location: dst.location, index: dst.index},
+           %{dst | location: item.location, index: item.index}}
+
+        model = model |> put(item) |> put(dst)
+
+        # NexusForever only checks the dragged bag's new slot; when the dragged
+        # bag leaves an equipped slot, the other bag is the one equipped.
+        {equipped, other} =
+          if bag_slot?(item.location, item.index) or bank_bag_slot?(item.location, item.index),
+            do: {item, dst},
+            else: {dst, item}
+
+        change = equipped.info.max_stack - other.info.max_stack
+
+        model =
+          cond do
+            change == 0 -> model
+            bag_slot?(equipped.location, equipped.index) -> resize(model, @inventory, change)
+            bank_bag_slot?(equipped.location, equipped.index) -> resize(model, @bank, change)
+            true -> model
+          end
+
+        {model, get_item_by_guid(model, item.id), get_item_by_guid(model, dst.id)}
+
+      true ->
+        {item_loc, item_index} = {item.location, item.index}
+        {dst_loc, dst_index} = {dst.location, dst.index}
+        model = model |> remove_item(item) |> remove_item(dst)
+        {model, item} = add_item(model, %{item | location: nil}, dst_loc, dst_index)
+        {model, dst} = add_item(model, %{dst | location: nil}, item_loc, item_index)
+        {model, item, dst}
+    end
+  end
+
+  defp bag_move(model, item, index) do
+    model = drop(model, item)
+    item = %{item | index: index}
+    {put(model, item), item}
+  end
+
+  # NexusForever Inventory.AddItem(item, location, bagIndex): equipping a bag
+  # grows the inventory.
+  defp add_item(model, item, location, index) do
+    item = %{item | location: location, index: index}
+    model = put(model, item)
+
+    model =
+      cond do
+        bag_slot?(location, index) and item.info.bag? ->
+          resize(model, @inventory, item.info.max_stack)
+
+        bank_bag_slot?(location, index) and item.info.bag? ->
+          resize(model, @bank, item.info.max_stack)
+
+        true ->
+          model
+      end
+
+    {model, item}
+  end
+
+  # NexusForever Inventory.RemoveItem: removing a bag shrinks the inventory.
+  defp remove_item(model, item) do
+    cond do
+      bag_slot?(item.location, item.index) and item.info.bag? ->
+        model |> resize(@inventory, -item.info.max_stack) |> drop(item)
+
+      bank_bag_slot?(item.location, item.index) and item.info.bag? ->
+        model |> resize(@bank, -item.info.max_stack) |> drop(item)
+
+      true ->
+        drop(model, item)
+    end
+  end
+
+  # NexusForever Inventory.InventoryResize: items in removed slots move to the
+  # first free slots (ServerItemMove each).
+  defp resize(model, location, change) when change < 0 do
+    slots = model.bags[location].slots
+    keep = slots + change
+
+    model =
+      Enum.reduce((slots - 1)..keep//-1, model, fn index, model ->
+        case get_item(model, location, index) do
+          nil ->
+            model
+
+          item ->
+            case first_available(model, location) do
+              free when is_integer(free) and free < keep ->
+                {model, moved} = bag_move(model, item, free)
+                push(model, %ServerItemMove{guid: moved.id, location: location, bag_index: free})
+
+              _ ->
+                raise "no room to shrink location #{location}"
+            end
+        end
+      end)
+
+    update_in(model.bags[location].slots, &(&1 + change))
+  end
+
+  defp resize(model, location, change), do: update_in(model.bags[location].slots, &(&1 + change))
+
+  defp stack_count_update(model, item, count, reason \\ :no_reason) do
+    model
+    |> put(%{item | quantity: count})
+    |> push(%ServerItemStackCountUpdate{guid: item.id, stack_count: count, reason: reason})
+  end
+
+  defp delete_item(model, item, reason) do
+    model
+    |> drop(item)
+    |> push(%ServerItemDelete{guid: item.id, reason: reason})
+  end
+
+  # -- NexusForever Inventory.ItemSplit -----------------------------------------
+
+  @doc """
+  Split `count` off the item with `guid` into the empty `location`/`index`.
+  `{:ok, model}` or `{:error, reason}` (NexusForever throws
+  InvalidPacketValueException: the packet is ignored).
+  """
+  @spec split(
+          %__MODULE__{},
+          non_neg_integer(),
+          {non_neg_integer(), non_neg_integer()},
+          non_neg_integer()
+        ) ::
+          {:ok, %__MODULE__{}} | {:error, atom()}
+  def split(model, guid, {location, index}, count) do
+    item = get_item_by_guid(model, guid)
+    bag = model.bags[location]
+
+    cond do
+      item == nil ->
+        {:error, :no_item}
+
+      item.info.bag? ->
+        {:error, :bag}
+
+      item.info.max_stack <= 1 ->
+        {:error, :not_stackable}
+
+      count >= item.quantity ->
+        {:error, :count}
+
+      # NF doesn't check these, the bag lookup throws
+      count == 0 ->
+        {:error, :count}
+
+      bag == nil or index >= bag.slots ->
+        {:error, :bad_location}
+
+      get_item(model, location, index) != nil ->
+        {:error, :occupied}
+
+      true ->
+        ref = model.next_ref
+
+        new_item = %{
+          id: {:new, ref},
+          item_id: item.item_id,
+          quantity: min(count, item.info.max_stack),
+          location: location,
+          index: index,
+          stored: item.stored,
+          info: item.info
+        }
+
+        model =
+          %{model | next_ref: ref + 1, new_items: model.new_items ++ [new_item.id]}
+          |> put(new_item)
+          |> push({:item_add, new_item.id, :no_reason})
+          |> stack_count_update(item, item.quantity - count)
+
+        {:ok, model}
+    end
+  end
+
+  # -- NexusForever Inventory.ItemCreate / AddItem / ItemDelete(itemId, count) ----
+
+  @doc """
+  NexusForever `ItemCreate(Inventory, itemId, count, reason)`: top up existing
+  stacks (ServerItemStackCountUpdate), then create new stacks in the first free
+  slots (ServerItemAdd). Unlike NexusForever, which creates what fits and then
+  sends ItemInventoryFull, nothing changes unless everything fits:
+  `{:error, :item_inventory_full}`.
+  """
+  @spec create(t(), non_neg_integer(), pos_integer(), atom()) :: {:ok, t()} | {:error, atom()}
+  def create(model, item_id, count, reason \\ :no_reason) do
+    info = item_info(item_id)
+    max = if info.stackable?, do: info.max_stack, else: 1
+
+    partial =
+      if info.stackable? do
+        model.bags[@inventory].items
+        |> Enum.sort_by(fn {index, _} -> index end)
+        |> Enum.map(fn {_, item} -> item end)
+        |> Enum.filter(&(&1.item_id == item_id and &1.quantity < max))
+      else
+        []
+      end
+
+    room = Enum.reduce(partial, 0, &(&2 + max - &1.quantity))
+    new_stacks = div(max(count - room, 0) + max - 1, max)
+
+    if new_stacks > slots_remaining(model, @inventory) do
+      {:error, :item_inventory_full}
+    else
+      {model, count} =
+        Enum.reduce(partial, {model, count}, fn item, {model, count} ->
+          if count == 0 do
+            {model, 0}
+          else
+            new_count = min(item.quantity + count, max)
+
+            {stack_count_update(model, item, new_count, reason),
+             count - (new_count - item.quantity)}
+          end
+        end)
+
+      {:ok, add_stacks(model, item_id, info, count, max, reason)}
+    end
+  end
+
+  defp add_stacks(model, _item_id, _info, 0, _max, _reason), do: model
+
+  defp add_stacks(model, item_id, info, count, max, reason) do
+    quantity = min(count, max)
+    model = add_new(model, item_id, info, quantity, first_available(model, @inventory), reason)
+    add_stacks(model, item_id, info, count - quantity, max, reason)
+  end
+
+  @doc """
+  NexusForever `AddItem(item, Inventory, reason)`: a whole item (e.g. bought
+  back) in the first free Inventory slot, without merging stacks.
+  `{:error, :item_inventory_full}` when there is no free slot.
+  """
+  @spec add(t(), non_neg_integer(), pos_integer(), atom(), map()) :: {:ok, t()} | {:error, atom()}
+  def add(model, item_id, quantity, reason \\ :no_reason, attrs \\ %{}) do
+    case first_available(model, @inventory) do
+      nil -> {:error, :item_inventory_full}
+      index -> {:ok, add_new(model, item_id, item_info(item_id), quantity, index, reason, attrs)}
+    end
+  end
+
+  defp add_new(model, item_id, info, quantity, index, reason, attrs \\ %{}) do
+    ref = model.next_ref
+
+    item = %{
+      id: {:new, ref},
+      item_id: item_id,
+      quantity: quantity,
+      location: @inventory,
+      index: index,
+      stored: Map.merge(%{durability: 100, bound: false}, attrs),
+      info: info
+    }
+
+    %{model | next_ref: ref + 1, new_items: model.new_items ++ [item.id]}
+    |> put(item)
+    |> push({:item_add, item.id, reason})
+  end
+
+  @doc "NexusForever `HasItemCount`: at least `count` of an item in the Inventory."
+  def has_item_count?(model, item_id, count) do
+    total =
+      for {_, item} <- model.bags[@inventory].items, item.item_id == item_id, reduce: 0 do
+        acc -> acc + item.quantity
+      end
+
+    total >= count
+  end
+
+  @doc "NexusForever `ItemDelete(itemId, count, reason)` from the Inventory."
+  @spec remove_count(t(), non_neg_integer(), non_neg_integer(), atom()) :: t()
+  def remove_count(model, item_id, count, reason \\ :loot) do
+    model.bags[@inventory].items
+    |> Enum.sort_by(fn {index, _} -> index end)
+    |> Enum.filter(fn {_, item} -> item.item_id == item_id end)
+    |> Enum.reduce_while({model, count}, fn {_, item}, {model, count} ->
+      cond do
+        count == 0 ->
+          {:halt, {model, 0}}
+
+        item.quantity > count ->
+          {:halt, {stack_count_update(model, item, item.quantity - count), 0}}
+
+        true ->
+          {:cont, {delete_item(model, item, reason), count - item.quantity}}
+      end
+    end)
+    |> elem(0)
+  end
+
+  @doc "Reduce an item's stack (e.g. part of a stack sold); ServerItemStackCountUpdate."
+  def set_stack_count(model, item, count, reason \\ :no_reason),
+    do: stack_count_update(model, item, count, reason)
+
+  @doc "Slots free in a location."
+  def free_slots(model, location), do: slots_remaining(model, location)
+
+  # -- NexusForever Inventory.ItemDelete(ItemLocation) ---------------------------
+
+  @doc """
+  Delete the item at `location`/`index` (ClientItemDelete; reason Loot, as
+  NexusForever's default). `{:ok, model}` or `{:error, :no_item}`.
+  """
+  @spec delete(%__MODULE__{}, {non_neg_integer(), non_neg_integer()}) ::
+          {:ok, %__MODULE__{}} | {:error, atom()}
+  def delete(model, {location, index}, reason \\ :loot) do
+    case get_item(model, location, index) do
+      nil -> {:error, :no_item}
+      item -> {:ok, model |> remove_item(item) |> delete_item(item, reason)}
+    end
+  end
+
+  # -- model helpers ----------------------------------------------------------------
+
+  defp put(model, item), do: put_in(model.bags[item.location].items[item.index], item)
+
+  defp drop(model, item) do
+    {_, model} = pop_in(model.bags[item.location].items[item.index])
+    model
+  end
+
+  defp push(model, packet), do: %{model | packets: model.packets ++ [packet]}
+
+  @doc "Every item in the model."
+  def items(%__MODULE__{bags: bags}),
+    do: Enum.flat_map(bags, fn {_location, bag} -> Map.values(bag.items) end)
+
+  # -- persistence ----------------------------------------------------------------
+
+  @doc """
+  The database changes (`BezgelorDb.Inventory.apply_changes/1`) that turn the
+  loaded inventory into `model`.
+  """
+  @spec changes(%__MODULE__{}) :: [tuple()]
+  def changes(%__MODULE__{} = model) do
+    current = Map.new(items(model), &{&1.id, &1})
+
+    updates =
+      Enum.flat_map(model.original, fn {id, before} ->
+        case Map.get(current, id) do
+          nil ->
+            [{:delete, before.stored}]
+
+          now ->
+            place =
+              if {now.location, now.index} != {before.location, before.index},
+                do: [{:place, before.stored, @containers[now.location], now.index}],
+                else: []
+
+            quantity =
+              if now.quantity != before.quantity,
+                do: [{:quantity, before.stored, now.quantity}],
+                else: []
+
+            bag_size =
+              if now.location == @equipped and now.info.bag? and
+                   before.stored.max_stack != now.info.max_stack,
+                 do: [{:max_stack, before.stored, now.info.max_stack}],
+                 else: []
+
+            place ++ quantity ++ bag_size
+        end
+      end)
+
+    inserts =
+      for ref <- model.new_items, item = current[ref], item != nil do
+        {:insert,
+         %{
+           character_id: model.character_id,
+           item_id: item.item_id,
+           container_type: @containers[item.location],
+           bag_index: 0,
+           slot: item.index,
+           quantity: item.quantity,
+           max_stack: item.info.max_stack,
+           durability: item.stored.durability,
+           bound: item.stored.bound
+         }}
+      end
+
+    updates ++ inserts
+  end
+
+  @doc """
+  Did the operation change what is equipped (properties, default attack,
+  visuals)?
+  """
+  @spec equipment_changed?(%__MODULE__{}) :: boolean()
+  def equipment_changed?(%__MODULE__{} = model) do
+    before =
+      for {_id, i} <- model.original,
+          i.location == @equipped,
+          into: MapSet.new(),
+          do: {i.id, i.index}
+
+    now = for i <- items(model), i.location == @equipped, into: MapSet.new(), do: {i.id, i.index}
+    before != now
+  end
+
+  @doc """
+  Persist `model` and return `{:ok, packets}` (packet structs in order, new
+  items with their database guid), or `{:error, reason}`.
+  """
+  @spec commit(%__MODULE__{}) :: {:ok, [struct()]} | {:error, term()}
+  def commit(%__MODULE__{} = model) do
+    with {:ok, inserted} <- Db.apply_changes(changes(model)) do
+      ids = model.new_items |> Enum.zip(inserted) |> Map.new()
+
+      packets =
+        Enum.map(model.packets, fn
+          {:item_add, ref, reason} -> ServerItemAdd.from_db(Map.fetch!(ids, ref), reason)
+          packet -> packet
+        end)
+
+      {:ok, packets}
+    end
+  end
+end

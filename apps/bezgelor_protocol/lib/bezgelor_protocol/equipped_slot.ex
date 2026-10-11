@@ -1,24 +1,62 @@
 defmodule BezgelorProtocol.EquippedSlot do
   @moduledoc """
-  Equipped items are stored with their ItemSlot id (e.g. 20 WeaponPrimary), but
-  the client addresses the Equipped inventory location by EquippedItem index
-  (NexusForever `EquippedItem`, e.g. 16 WeaponPrimary), which is the bit an
-  ItemSlot sets in its `equippedSlotFlags`.
+  Equipped item positions. Equipped items are stored, and addressed by the
+  client, by `EquippedItem` index (NexusForever `EquippedItem`, e.g. 16
+  WeaponPrimary): the bag index in the Equipped location. An item's ItemSlot
+  (Item2Type.itemSlotId, e.g. 20 WeaponPrimary) says which indexes it fits:
+  the bits set in the ItemSlot's `equippedSlotFlags`.
   """
 
   alias BezgelorData.Store
 
-  @doc "EquippedItem index (bag index in the Equipped location) for an ItemSlot id."
+  # EquippedItem indexes whose item shows on the character model
+  # (NexusForever Inventory.IsVisualItemSlot): Chest, Legs, Head, Shoulder,
+  # Feet, Hands, WeaponPrimary.
+  @visual [0, 1, 2, 3, 4, 5, 16]
+
+  @doc "Lowest EquippedItem index an ItemSlot id can be equipped into."
   @spec from_item_slot(non_neg_integer()) :: {:ok, non_neg_integer()} | :error
   def from_item_slot(item_slot_id) do
-    with {:ok, item_slot} <- Store.get(:item_slots, item_slot_id),
-         flags when is_integer(flags) and flags > 0 <- Map.get(item_slot, :equippedSlotFlags) do
-      {:ok, lowest_bit(flags, 0)}
-    else
-      _ -> :error
+    case indexes(item_slot_id) do
+      [index | _] -> {:ok, index}
+      [] -> :error
     end
   end
 
-  defp lowest_bit(flags, index) when Bitwise.band(flags, 1) == 1, do: index
-  defp lowest_bit(flags, index), do: lowest_bit(Bitwise.bsr(flags, 1), index + 1)
+  @doc "Every EquippedItem index an ItemSlot id can be equipped into, ascending."
+  @spec indexes(non_neg_integer()) :: [non_neg_integer()]
+  def indexes(item_slot_id) do
+    case Store.get(:item_slots, item_slot_id) do
+      {:ok, item_slot} ->
+        flags = Map.get(item_slot, :equippedSlotFlags) || 0
+        for i <- 0..31, Bitwise.band(flags, Bitwise.bsl(1, i)) != 0, do: i
+
+      :error ->
+        []
+    end
+  end
+
+  @doc "Does an item at this EquippedItem index show on the model?"
+  @spec visual?(non_neg_integer()) :: boolean()
+  def visual?(index), do: index in @visual
+
+  @doc """
+  Item visuals `{item_slot_id, display_id}` of equipped items (maps with
+  `:item_id` and `:slot`, the EquippedItem index), as NexusForever
+  `Inventory.GetItemVisuals`: items in visual slots, keyed by the item's
+  ItemSlot, with a display id (ItemDisplaySourceEntry-resolved).
+  """
+  @spec visuals([map()]) :: [{non_neg_integer(), non_neg_integer()}]
+  def visuals(equipped_items) do
+    for %{slot: index, item_id: item_id} <- equipped_items,
+        visual?(index),
+        item_slot = Store.get_item_slot(item_id),
+        is_integer(item_slot) and item_slot > 0,
+        display_id = Store.get_item_display_id(item_id),
+        display_id > 0,
+        do: {item_slot, display_id}
+  end
+
+  @doc "EquippedItem index of the primary weapon."
+  def weapon_primary, do: 16
 end

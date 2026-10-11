@@ -1,0 +1,70 @@
+defmodule BezgelorWorld.EquipmentRefresh do
+  @moduledoc """
+  What a zone instance does when a player's equipment changes (NexusForever
+  `Inventory.AddItem`/`RemoveItem` -> `ApplyProperties`/`RemoveProperties`
+  and `Player.AddVisual`/`RemoveVisual`):
+
+    * recompute the player's properties (base + equipped items) and default
+      attack spell (which depends on the primary weapon) in its player info;
+    * send ServerEntityVisualUpdate with the player's complete visual set to
+      everyone in the zone, the player included (NexusForever emits it to the
+      entity and every player who sees it on the next world update).
+
+  NexusForever also emits ServerEntityPropertiesUpdate for the changed
+  properties; that isn't sent yet because the player's entity is created with
+  only BaseHealth (see docs/research/2026-10-10-inventory.md).
+  """
+
+  alias BezgelorProtocol.{Connection, PacketWriter}
+  alias BezgelorProtocol.Packets.World.{ServerEntityCreate, ServerEntityVisualUpdate}
+  alias BezgelorWorld.Spell.{DefaultAttack, PlayerProperties}
+
+  require Logger
+
+  @doc "Refresh player `guid` in a zone instance state; returns the new state."
+  @spec refresh(map(), non_neg_integer()) :: map()
+  def refresh(state, guid) do
+    case Map.get(state.player_info, guid) do
+      nil ->
+        state
+
+      info ->
+        character = info.character
+        equipped = PlayerProperties.equipped_items(character)
+
+        info = %{
+          info
+          | properties: PlayerProperties.for_character(character, equipped),
+            default_attack: DefaultAttack.spell4_id(character, equipped)
+        }
+
+        broadcast_visuals(state, guid, character)
+        put_in(state.player_info[guid], info)
+    end
+  end
+
+  @doc "ServerEntityVisualUpdate for a player entity."
+  @spec visual_update(non_neg_integer(), map()) :: ServerEntityVisualUpdate.t()
+  def visual_update(guid, character) do
+    %ServerEntityVisualUpdate{
+      unit_id: guid,
+      race: character.race || 0,
+      sex: character.sex || 0,
+      item_visuals: ServerEntityCreate.player_visuals(character, default_gear: false)
+    }
+  end
+
+  defp broadcast_visuals(state, guid, character) do
+    {:ok, writer} =
+      ServerEntityVisualUpdate.write(visual_update(guid, character), PacketWriter.new())
+
+    payload = PacketWriter.to_binary(writer)
+
+    Enum.each(state.player_info, fn {_guid, other} ->
+      Connection.send_packet(other.connection, :server_entity_visual_update, payload)
+    end)
+  rescue
+    error ->
+      Logger.warning("Could not send visual update for #{guid}: #{Exception.message(error)}")
+  end
+end

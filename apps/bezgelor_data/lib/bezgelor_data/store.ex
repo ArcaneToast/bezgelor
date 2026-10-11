@@ -164,7 +164,11 @@ defmodule BezgelorData.Store do
     :item_slots,
     :item_budgets,
     :item_stats,
-    :item_support_power
+    :item_support_power,
+    # Vendor prices (Item2 currency costs) and NexusForever world-DB vendors
+    # (entity_vendor*, keyed by creature id)
+    :item_vendor_prices,
+    :entity_vendors
   ]
 
   # Secondary index tables for efficient lookups by foreign key
@@ -1365,6 +1369,14 @@ defmodule BezgelorData.Store do
   # NPC/Vendor queries
 
   @doc """
+  NexusForever world-database vendor for a creature (`entity_vendors.json`):
+  price multipliers, categories and items (index, category_index, item_id,
+  extra costs). Only real NexusForever vendor data; `:error` otherwise.
+  """
+  @spec get_entity_vendor(non_neg_integer()) :: {:ok, map()} | :error
+  def get_entity_vendor(creature_id), do: get(:entity_vendors, creature_id)
+
+  @doc """
   Get vendor data by vendor ID.
   """
   @spec get_vendor(non_neg_integer()) :: {:ok, map()} | :error
@@ -2389,6 +2401,8 @@ defmodule BezgelorData.Store do
       fn -> load_client_table(:item_budgets, "ItemBudget.json", "itembudget") end,
       fn -> load_client_table(:item_stats, "ItemStat.json", "itemstat") end,
       fn -> load_client_table(:item_support_power, "Item2SupportPower.json", "item2supportpower") end,
+      fn -> load_client_table(:item_vendor_prices, "Item2VendorPrice.json", "item2vendorprice") end,
+      fn -> load_client_table(:entity_vendors, "entity_vendors.json", "entity_vendors") end,
       # Character customization
       fn -> load_character_customizations() end,
       # Item display source entries

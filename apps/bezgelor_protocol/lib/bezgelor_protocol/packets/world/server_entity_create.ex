@@ -586,32 +586,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       {@property_base_health, max_health / 1.0, max_health / 1.0}
     ]
 
-    # Build visible items from appearance visuals (body parts: face, hair, skin, etc.)
-    # Each visual is stored as %{slot: n, display_id: n} or %{"slot" => n, "display_id" => n}
-    appearance_items =
-      case character do
-        %{appearance: %{visuals: visuals}} when is_list(visuals) ->
-          Enum.map(visuals, fn visual ->
-            slot = visual[:slot] || visual["slot"] || 0
-            display_id = visual[:display_id] || visual["display_id"] || 0
-            colour_set_id = visual[:colour_set_id] || visual["colour_set_id"] || 0
-            dye_data = visual[:dye_data] || visual["dye_data"] || 0
-            {slot, display_id, colour_set_id, dye_data}
-          end)
-
-        _ ->
-          []
-      end
-
-    # Get gear visuals (equipped items: armor, weapons)
-    gear_items = get_gear_visuals(character.id, character.class)
-
-    # Combine appearance and gear visuals
-    visible_items = appearance_items ++ gear_items
-
-    Logger.debug(
-      "ServerEntityCreate: #{length(appearance_items)} appearance + #{length(gear_items)} gear = #{length(visible_items)} visible items"
-    )
+    visible_items = player_visuals(character)
 
     %__MODULE__{
       guid: player_guid,
@@ -671,6 +646,43 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
         position: position,
         rotation: rotation
     }
+  end
+
+  @doc """
+  A player's visible items as `{slot, display_id, colour_set_id, dye_data}`:
+  its appearance (body) visuals followed by its equipped gear visuals. With
+  `default_gear: true` (entity creation), class default gear stands in when
+  nothing visible is equipped; a visual update after unequipping must not.
+  """
+  @spec player_visuals(map(), keyword()) :: [tuple()]
+  def player_visuals(character, opts \\ [default_gear: true]) do
+    # Each appearance visual is %{slot: n, display_id: n} or with string keys
+    appearance_items =
+      case character do
+        %{appearance: %{visuals: visuals}} when is_list(visuals) ->
+          Enum.map(visuals, fn visual ->
+            slot = visual[:slot] || visual["slot"] || 0
+            display_id = visual[:display_id] || visual["display_id"] || 0
+            colour_set_id = visual[:colour_set_id] || visual["colour_set_id"] || 0
+            dye_data = visual[:dye_data] || visual["dye_data"] || 0
+            {slot, display_id, colour_set_id, dye_data}
+          end)
+
+        _ ->
+          []
+      end
+
+    gear =
+      if Keyword.get(opts, :default_gear, true) do
+        get_gear_visuals(character.id, character.class)
+      else
+        character.id
+        |> Inventory.get_items(:equipped)
+        |> BezgelorProtocol.EquippedSlot.visuals()
+        |> Enum.map(fn {slot, display_id} -> {slot, display_id, 0, 0} end)
+      end
+
+    appearance_items ++ gear
   end
 
   @doc """
@@ -868,20 +880,12 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
     equipped_items = Inventory.get_items(character_id, :equipped)
 
     # Try to get display_ids from inventory items using ItemDisplaySourceEntry lookup
+    # Visible equipped items, keyed by the item's ItemSlot (ItemDisplaySourceEntry
+    # resolves display ids for items with item_source_id > 0)
     gear_from_inventory =
       equipped_items
-      |> Enum.map(fn item ->
-        # Use get_item_display_id which handles ItemDisplaySourceEntry lookup
-        # for items with item_source_id > 0 and display_id == 0
-        display_id = BezgelorData.Store.get_item_display_id(item.item_id)
-
-        if display_id > 0 do
-          {item.slot, display_id, 0, 0}
-        else
-          nil
-        end
-      end)
-      |> Enum.reject(&is_nil/1)
+      |> BezgelorProtocol.EquippedSlot.visuals()
+      |> Enum.map(fn {slot, display_id} -> {slot, display_id, 0, 0} end)
 
     # If we have gear with display_ids, use that; otherwise fall back to class defaults
     if Enum.any?(gear_from_inventory) do

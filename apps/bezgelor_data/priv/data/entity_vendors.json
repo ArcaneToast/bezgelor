@@ -1,0 +1,397 @@
+{
+ "source": "NexusForever Obsolete/Database/Base/World.sql (entity_vendor*)",
+ "entity_vendors": [
+  {
+   "ID": 24491,
+   "entity_id": 263029,
+   "world_id": 870,
+   "position": [
+    -7663.98,
+    -942.842,
+    -683.979
+   ],
+   "buy_price_multiplier": 1.0,
+   "sell_price_multiplier": 1.0,
+   "categories": [
+    {
+     "index": 1,
+     "localised_text_id": 712282
+    },
+    {
+     "index": 2,
+     "localised_text_id": 712302
+    },
+    {
+     "index": 3,
+     "localised_text_id": 712312
+    },
+    {
+     "index": 4,
+     "localised_text_id": 712322
+    }
+   ],
+   "items": [
+    {
+     "index": 1,
+     "category_index": 1,
+     "item_id": 13179,
+     "extra_cost1": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     },
+     "extra_cost2": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     }
+    },
+    {
+     "index": 2,
+     "category_index": 1,
+     "item_id": 13176,
+     "extra_cost1": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     },
+     "extra_cost2": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     }
+    },
+    {
+     "index": 3,
+     "category_index": 1,
+     "item_id": 13194,
+     "extra_cost1": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     },
+     "extra_cost2": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     }
+    },
+    {
+     "index": 4,
+     "category_index": 1,
+     "item_id": 13188,
+     "extra_cost1": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     },
+     "extra_cost2": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     }
+    },
+    {
+     "index": 5,
+     "category_index": 1,
+     "item_id": 13191,
+     "extra_cost1": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     },
+     "extra_cost2": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     }
+    },
+    {
+     "index": 6,
+     "category_index": 1,
+     "item_id": 13185,
+     "extra_cost1": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     },
+     "extra_cost2": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     }
+    },
+    {
+     "index": 7,
+     "category_index": 2,
+     "item_id": 13148,
+     "extra_cost1": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     },
+     "extra_cost2": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     }
+    },
+    {
+     "index": 8,
+     "category_index": 2,
+     "item_id": 13151,
+     "extra_cost1": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     },
+     "extra_cost2": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     }
+    },
+    {
+     "index": 9,
+     "category_index": 2,
+     "item_id": 13154,
+     "extra_cost1": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     },
+     "extra_cost2": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     }
+    },
+    {
+     "index": 10,
+     "category_index": 2,
+     "item_id": 83720,
+     "extra_cost1": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     },
+     "extra_cost2": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     }
+    },
+    {
+     "index": 11,
+     "category_index": 2,
+     "item_id": 13157,
+     "extra_cost1": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     },
+     "extra_cost2": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     }
+    },
+    {
+     "index": 12,
+     "category_index": 2,
+     "item_id": 83721,
+     "extra_cost1": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     },
+     "extra_cost2": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     }
+    },
+    {
+     "index": 13,
+     "category_index": 3,
+     "item_id": 13160,
+     "extra_cost1": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     },
+     "extra_cost2": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     }
+    },
+    {
+     "index": 14,
+     "category_index": 3,
+     "item_id": 13163,
+     "extra_cost1": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     },
+     "extra_cost2": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     }
+    },
+    {
+     "index": 15,
+     "category_index": 3,
+     "item_id": 13166,
+     "extra_cost1": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     },
+     "extra_cost2": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     }
+    },
+    {
+     "index": 16,
+     "category_index": 3,
+     "item_id": 83722,
+     "extra_cost1": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     },
+     "extra_cost2": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     }
+    },
+    {
+     "index": 17,
+     "category_index": 3,
+     "item_id": 13169,
+     "extra_cost1": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     },
+     "extra_cost2": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     }
+    },
+    {
+     "index": 18,
+     "category_index": 3,
+     "item_id": 83723,
+     "extra_cost1": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     },
+     "extra_cost2": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     }
+    },
+    {
+     "index": 19,
+     "category_index": 4,
+     "item_id": 27873,
+     "extra_cost1": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     },
+     "extra_cost2": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     }
+    },
+    {
+     "index": 20,
+     "category_index": 4,
+     "item_id": 27875,
+     "extra_cost1": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     },
+     "extra_cost2": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     }
+    },
+    {
+     "index": 21,
+     "category_index": 4,
+     "item_id": 27876,
+     "extra_cost1": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     },
+     "extra_cost2": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     }
+    },
+    {
+     "index": 22,
+     "category_index": 4,
+     "item_id": 83724,
+     "extra_cost1": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     },
+     "extra_cost2": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     }
+    },
+    {
+     "index": 23,
+     "category_index": 4,
+     "item_id": 27874,
+     "extra_cost1": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     },
+     "extra_cost2": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     }
+    },
+    {
+     "index": 24,
+     "category_index": 4,
+     "item_id": 83725,
+     "extra_cost1": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     },
+     "extra_cost2": {
+      "type": 0,
+      "quantity": 0,
+      "item_or_currency_id": 0
+     }
+    }
+   ]
+  }
+ ]
+}

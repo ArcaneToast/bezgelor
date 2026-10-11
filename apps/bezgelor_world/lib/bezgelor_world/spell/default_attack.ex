@@ -18,12 +18,12 @@ defmodule BezgelorWorld.Spell.DefaultAttack do
 
   alias BezgelorData.Store
 
-  # EquippedItem.WeaponPrimary, as a bit of ItemSlot.equippedSlotFlags.
+  # EquippedItem.WeaponPrimary
   @weapon_primary 16
 
   @doc """
   Spell4 id of the default attack for a character (`:class`), given its equipped
-  inventory items (`:slot` is the ItemSlot id). nil if its class has none.
+  inventory items (`:slot` is the EquippedItem index). nil if its class has none.
   """
   @spec spell4_id(map(), [map()]) :: non_neg_integer() | nil
   def spell4_id(character, equipped_items) do
@@ -42,16 +42,7 @@ defmodule BezgelorWorld.Spell.DefaultAttack do
     end
   end
 
-  defp weapon_primary?(%{slot: slot}) when is_integer(slot) do
-    case Store.get(:item_slots, slot) do
-      {:ok, item_slot} ->
-        Bitwise.band(Map.get(item_slot, :equippedSlotFlags) || 0, Bitwise.bsl(1, @weapon_primary)) !=
-          0
-
-      :error ->
-        false
-    end
-  end
-
+  # Equipped items are stored at their EquippedItem index.
+  defp weapon_primary?(%{slot: @weapon_primary}), do: true
   defp weapon_primary?(_item), do: false
 end

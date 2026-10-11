@@ -1,0 +1,355 @@
+defmodule BezgelorWorld.Vendor do
+  @moduledoc """
+  NPC vendors, ported from NexusForever: opening (`ClientEntityInteractionHandler.HandleVendor`
+  -> `VendorInfo.Build`), purchase, sell and buyback (`Handler/Vendor/*`),
+  `BuybackManager`, and vendor prices (`ItemInfo.CalculateVendorBuyAmount` /
+  `CalculateVendorSellAmount`).
+
+  Vendor stock comes only from NexusForever's world database
+  (`BezgelorData.Store.get_entity_vendor/1`, keyed by creature id); creatures
+  without real data don't open a vendor.
+
+  The selected vendor and the buyback list live with the connection (the
+  process dictionary of the connection process, where handlers run), like
+  NexusForever's `Player.SelectedVendorInfo`. NexusForever keeps buyback per
+  character for the server's lifetime; here it lasts for the connection.
+  Items expire after 30 minutes, checked whenever the list is used.
+  """
+
+  alias BezgelorData.Store
+  alias BezgelorDb.Inventory, as: Db
+
+  alias BezgelorProtocol.Packets.World.{
+    ServerBuybackItemRemoved,
+    ServerBuybackItemUpdated,
+    ServerCombatReward,
+    ServerVendorItemsUpdated
+  }
+
+  alias BezgelorWorld.Inventory
+
+  require Logger
+
+  @credits 1
+  @war_coin 15
+  # ItemFlags.Unknown200: explicit price is in war coins
+  @flag_war_coin 0x200
+  # ItemExtraCostType
+  @extra_none 0
+  @extra_item 1
+  @extra_currency 2
+
+  @buyback_lifetime_ms 1_800_000
+  @session_key {__MODULE__, :session}
+
+  # -- prices (NexusForever ItemInfo) --------------------------------------------
+
+  @doc "`[{currency_type_id, amount}, ...]` (two entries) an item is bought for."
+  @spec buy_price(non_neg_integer()) :: [{non_neg_integer(), non_neg_integer()}]
+  def buy_price(item_id) do
+    explicit = explicit_price(item_id, :buy)
+    {:ok, item} = Store.get(:items, item_id)
+
+    if Enum.any?(explicit, fn {type, _} -> type != 0 end) do
+      [{t0, a0}, second] = explicit
+      t0 = if Bitwise.band(item.flags || 0, @flag_war_coin) != 0, do: @war_coin, else: t0
+      [{t0, a0}, second]
+    else
+      [{@credits, floor(vendor_amount(item))}, {0, 0}]
+    end
+  end
+
+  @doc "`[{currency_type_id, amount}, ...]` an item sells to a vendor for."
+  @spec sell_price(non_neg_integer()) :: [{non_neg_integer(), non_neg_integer()}]
+  def sell_price(item_id) do
+    explicit = explicit_price(item_id, :sell)
+    {:ok, item} = Store.get(:items, item_id)
+
+    if Enum.any?(explicit, fn {type, _} -> type != 0 end) do
+      explicit
+    else
+      {:ok, f1026} = Store.get_game_formula(1026)
+      [{@credits, floor(vendor_amount(item) * f1026.datafloat0)}, {@credits, 0}]
+    end
+  end
+
+  @doc "Purchase stack size (Item2 buyFromVendorStackCount)."
+  def buy_stack_count(item_id) do
+    case Store.get(:item_vendor_prices, item_id) do
+      {:ok, p} -> max(p.buyFromVendorStackCount || 1, 1)
+      :error -> 1
+    end
+  end
+
+  defp explicit_price(item_id, kind) do
+    case Store.get(:item_vendor_prices, item_id) do
+      {:ok, p} when kind == :buy ->
+        [{p.currencyTypeId0, p.currencyAmount0}, {p.currencyTypeId1, p.currencyAmount1}]
+
+      {:ok, p} ->
+        [
+          {p.currencyTypeId0SellToVendor, p.currencyAmount0SellToVendor},
+          {p.currencyTypeId1SellToVendor, p.currencyAmount1SellToVendor}
+        ]
+
+      :error ->
+        [{0, 0}, {0, 0}]
+    end
+  end
+
+  # ItemInfo.CalculateVendorAmount (GameFormula 1078)
+  defp vendor_amount(item) do
+    {:ok, f} = Store.get_game_formula(1078)
+    v15 = (item.power_level || 0) - f.datafloat0
+    v14 = :math.pow(:math.exp(1), v15 * f.datafloat01)
+    v16 = v14 * f.datafloat0 + pow(v15, f.datafloat03) * f.datafloat02
+    v16 * ((item.quality_id || 0) * multiplier(item))
+  end
+
+  defp multiplier(item) do
+    m = fn table, id ->
+      case Store.get(table, id) do
+        {:ok, row} -> (Map.get(row, :vendorMultiplier) || 0) / 1
+        :error -> 0.0
+      end
+    end
+
+    m.(:item_categories, item.category_id) * m.(:item_families, item.family_id) *
+      m.(:item_types, item.type_id)
+  end
+
+  defp pow(base, exponent) when base < 0 and exponent != trunc(exponent), do: 0.0
+  defp pow(base, exponent), do: :math.pow(base, exponent)
+
+  # -- session (selected vendor, buyback) ------------------------------------------
+
+  @doc false
+  def session, do: Process.get(@session_key, %{vendor: nil, buyback: [], next_id: 1})
+
+  defp put_session(session), do: Process.put(@session_key, session)
+
+  @doc false
+  def restore_session(session), do: put_session(session)
+
+  @doc """
+  Drop expired buyback items; returns the ServerBuybackItemRemoved packets
+  (NexusForever `BuybackManager.Update`).
+  """
+  def expire_buyback(now \\ System.monotonic_time(:millisecond)) do
+    s = session()
+    {expired, live} = Enum.split_with(s.buyback, &(now - &1.sold_at >= @buyback_lifetime_ms))
+    put_session(%{s | buyback: live})
+    Enum.map(expired, &%ServerBuybackItemRemoved{unique_id: &1.unique_id})
+  end
+
+  # -- open ----------------------------------------------------------------------
+
+  @doc """
+  Open the vendor of `creature_id` (unit `guid`): select it and return the
+  ServerVendorItemsUpdated packet, or `:error` when the creature has no vendor
+  data.
+  """
+  @spec open(non_neg_integer(), non_neg_integer()) :: {:ok, struct()} | :error
+  def open(creature_id, guid) do
+    with {:ok, vendor} <- Store.get_entity_vendor(creature_id) do
+      put_session(%{session() | vendor: vendor})
+
+      {:ok,
+       %ServerVendorItemsUpdated{
+         guid: guid,
+         categories: vendor.categories,
+         items: vendor.items,
+         sell_price_multiplier: vendor.sell_price_multiplier,
+         buy_price_multiplier: vendor.buy_price_multiplier
+       }}
+    end
+  end
+
+  # -- purchase ----------------------------------------------------------------------
+
+  @doc """
+  NexusForever `ClientVendorPurchaseHandler`. Returns `{:ok, model, currency_deltas, []}`,
+  `{:error, packet}` or `{:ignore, reason}`.
+  """
+  def purchase(model, money, vendor_index, qty) do
+    with %{} = vendor <- session().vendor || {:ignore, :no_vendor},
+         %{} = entry <-
+           Enum.find(vendor.items, &(&1.index == vendor_index)) || {:ignore, :no_item},
+         {:ok, _item} <- Store.get(:items, entry.item_id) do
+      {currency, items} = purchase_cost(entry, vendor, qty)
+
+      cond do
+        not affordable?(money, currency) ->
+          {:ignore, :cannot_afford}
+
+        not Enum.all?(items, fn {id, n} -> Inventory.has_item_count?(model, id, n) end) ->
+          {:ignore, :missing_cost_items}
+
+        true ->
+          model = Enum.reduce(items, model, fn {id, n}, m -> Inventory.remove_count(m, id, n) end)
+
+          case Inventory.create(model, entry.item_id, qty * buy_stack_count(entry.item_id)) do
+            {:ok, model} ->
+              {:ok, model, Enum.map(currency, fn {type, cost} -> {type, -cost} end), []}
+
+            {:error, code} ->
+              {:error,
+               %BezgelorProtocol.Packets.World.ServerItemError{item_guid: 0, error_code: code}}
+          end
+      end
+    else
+      {:ignore, _} = ignore -> ignore
+      :error -> {:ignore, :unknown_item}
+    end
+  end
+
+  defp purchase_cost(entry, vendor, qty) do
+    extra = [Map.get(entry, :extra_cost1), Map.get(entry, :extra_cost2)] |> Enum.reject(&is_nil/1)
+
+    if Enum.all?(extra, &(&1.type == @extra_none)) do
+      currency =
+        for {type, amount} <- buy_price(entry.item_id), type != 0 do
+          cost = amount * qty
+          cost = if type == @credits, do: cost * ceil(vendor.buy_price_multiplier), else: cost
+          {type, cost}
+        end
+
+      {currency, []}
+    else
+      # Extra costs are charged as listed (not per quantity), as NexusForever.
+      Enum.reduce(extra, {[], []}, fn
+        %{type: @extra_item} = c, {cur, items} ->
+          {cur, items ++ [{c.item_or_currency_id, c.quantity}]}
+
+        %{type: @extra_currency} = c, {cur, items} ->
+          {cur ++ [{c.item_or_currency_id, c.quantity}], items}
+
+        %{type: @extra_none}, acc ->
+          acc
+
+        # AccountCurrency: account currencies aren't modelled; refuse
+        c, {cur, items} ->
+          {cur ++ [{{:account, c.item_or_currency_id}, c.quantity}], items}
+      end)
+    end
+  end
+
+  defp affordable?(money, costs) do
+    Enum.all?(costs, fn
+      {_type, 0} -> true
+      {type, cost} when is_integer(type) -> Map.get(money, type, 0) >= cost
+      _ -> false
+    end)
+  end
+
+  # -- sell ------------------------------------------------------------------------
+
+  @doc """
+  NexusForever `ClientVendorSellHandler`: credit the sell price times the
+  vendor's multiplier and quantity, delete the item (reason Vendor) and add it
+  to the buyback list (ServerBuybackItemUpdated, returned in `after`).
+
+  Deviations: only the item's sell price is credited (NexusForever also adds
+  `GetVendorSellAmount(0)` credits on top of an explicit price, paying credits
+  twice), and selling part of a stack reduces the stack instead of deleting
+  all of it.
+  """
+  def sell(model, location, quantity) do
+    with %{} = vendor <- session().vendor || {:ignore, :no_vendor},
+         %{} = item <-
+           Inventory.get_item(model, location.location, location.bag_index) || {:ignore, :no_item} do
+      quantity = if quantity == 0 or quantity > item.quantity, do: item.quantity, else: quantity
+      multiplier = vendor.sell_price_multiplier * quantity
+
+      currency =
+        for {type, amount} <- sell_price(item.item_id),
+            type != 0 and amount > 0,
+            do: {type, trunc(amount * multiplier)}
+
+      model =
+        if quantity < item.quantity do
+          Inventory.set_stack_count(model, item, item.quantity - quantity, :vendor)
+        else
+          {:ok, model} = Inventory.delete(model, {item.location, item.index}, :vendor)
+          model
+        end
+
+      s = session()
+
+      buyback = %{
+        unique_id: s.next_id,
+        item_id: item.item_id,
+        quantity: quantity,
+        currencies: currency,
+        durability: item.stored.durability,
+        sold_at: System.monotonic_time(:millisecond)
+      }
+
+      put_session(%{s | buyback: s.buyback ++ [buyback], next_id: s.next_id + 1})
+      {:ok, model, currency, [%ServerBuybackItemUpdated{item: buyback}]}
+    else
+      {:ignore, _} = ignore -> ignore
+    end
+  end
+
+  # -- buyback ---------------------------------------------------------------------
+
+  @doc """
+  NexusForever `ClientBuybackItemFromVendorHandler`: needs a free Inventory
+  slot (ItemInventoryFull otherwise, sent as ServerItemError where
+  NexusForever sends ServerGenericError) and the sale's currency back.
+  """
+  def buyback(model, money, unique_id) do
+    s = session()
+
+    with %{} = item <- Enum.find(s.buyback, &(&1.unique_id == unique_id)) || {:ignore, :no_item} do
+      cond do
+        Inventory.free_slots(model, 1) < 1 ->
+          {:error,
+           %BezgelorProtocol.Packets.World.ServerItemError{
+             item_guid: 0,
+             error_code: :item_inventory_full
+           }}
+
+        not affordable?(money, item.currencies) ->
+          {:ignore, :cannot_afford}
+
+        true ->
+          {:ok, model} =
+            Inventory.add(model, item.item_id, item.quantity, :no_reason, %{
+              durability: item.durability
+            })
+
+          put_session(%{s | buyback: Enum.reject(s.buyback, &(&1.unique_id == unique_id))})
+
+          {:ok, model, Enum.map(item.currencies, fn {type, amount} -> {type, -amount} end),
+           [%ServerBuybackItemRemoved{unique_id: unique_id}]}
+      end
+    else
+      {:ignore, _} = ignore -> ignore
+    end
+  end
+
+  # -- currency (NexusForever CurrencyManager) ---------------------------------------
+
+  @doc """
+  Apply currency deltas (`{currency_type_id, delta}`) for a character; returns
+  ServerCombatReward packets with each currency's new total
+  (`CurrencyManager.CurrencyAmountUpdate`). Currencies we don't store are
+  skipped with a warning. Raises (rolling back an enclosing transaction) when
+  a currency would go negative.
+  """
+  def apply_currency(character_id, deltas) do
+    Enum.flat_map(deltas, fn {type, delta} ->
+      case Db.currency_field(type) do
+        nil ->
+          Logger.warning("[Vendor] currency #{inspect(type)} isn't stored, skipped")
+          []
+
+        field ->
+          {:ok, currency} = Db.modify_currency(character_id, field, delta)
+          [ServerCombatReward.currency(type, Map.fetch!(currency, field))]
+      end
+    end)
+  end
+end

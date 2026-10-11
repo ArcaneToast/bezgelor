@@ -74,8 +74,8 @@ defmodule BezgelorWorld.Handler.NpcHandler do
         send_dialog_start(connection_pid, npc_guid)
 
       49 ->
-        # Vendor
-        if creature_id, do: handle_vendor(connection_pid, character_id, creature_id, npc_guid)
+        # Vendor (InteractionType.Vendor 0x31)
+        handle_vendor(connection_pid, character_id, creature_id, npc_guid)
 
       _ ->
         # Fallback to legacy type-based routing for other events
@@ -179,18 +179,26 @@ defmodule BezgelorWorld.Handler.NpcHandler do
   end
 
   @doc """
-  Handle interaction with a vendor NPC.
+  Open a vendor (NexusForever `ClientEntityInteractionHandler.HandleVendor`):
+  ServerVendorItemsUpdated from the creature's NexusForever vendor data, see
+  `BezgelorWorld.Vendor`. The creature is looked up by unit guid in the
+  CreatureManager (`creature_id` is the fallback).
   """
-  @spec handle_vendor(pid(), integer(), integer(), non_neg_integer()) :: :ok
-  def handle_vendor(_connection_pid, _character_id, creature_id, _npc_guid) do
-    # Get vendor inventory
-    items = Store.get_vendor_items_for_creature(creature_id)
+  @spec handle_vendor(pid(), integer(), integer() | nil, non_neg_integer()) :: :ok
+  def handle_vendor(connection_pid, _character_id, creature_id, npc_guid) do
+    creature_id =
+      case BezgelorWorld.CreatureManager.get_creature(npc_guid) do
+        %{entity: %{creature_id: id}} when is_integer(id) -> id
+        _ -> creature_id
+      end
 
-    if length(items) > 0 do
-      Logger.debug("Opening vendor #{creature_id} with #{length(items)} items")
-      # TODO: Send ServerVendorOpen packet with items
-    else
-      Logger.warning("Vendor #{creature_id} has no items")
+    case creature_id && BezgelorWorld.Vendor.open(creature_id, npc_guid) do
+      {:ok, packet} ->
+        Enum.each(BezgelorWorld.Vendor.expire_buyback(), &send(connection_pid, {:send_packet, &1}))
+        send(connection_pid, {:send_packet, packet})
+
+      _ ->
+        Logger.warning("Creature #{inspect(creature_id)} (unit #{npc_guid}) has no vendor data")
     end
 
     :ok

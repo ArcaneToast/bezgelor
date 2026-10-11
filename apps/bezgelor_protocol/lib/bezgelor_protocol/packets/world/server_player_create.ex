@@ -46,9 +46,8 @@ defmodule BezgelorProtocol.Packets.World.ServerPlayerCreate do
 
   @behaviour BezgelorProtocol.Packet.Writable
 
-  import Bitwise
-
   alias BezgelorProtocol.PacketWriter
+  alias BezgelorProtocol.Packets.World.NetworkItem
 
   defstruct xp: 0,
             rest_bonus_xp: 0,
@@ -63,7 +62,8 @@ defmodule BezgelorProtocol.Packets.World.ServerPlayerCreate do
             gear_score: 0.0,
             is_pvp_server: false,
             matching_flags: 0,
-            inventory: []
+            inventory: [],
+            money: %{}
 
   @type t :: %__MODULE__{
           xp: non_neg_integer(),
@@ -79,16 +79,9 @@ defmodule BezgelorProtocol.Packets.World.ServerPlayerCreate do
           gear_score: float(),
           is_pvp_server: boolean(),
           matching_flags: non_neg_integer(),
-          inventory: list()
+          inventory: [map()],
+          money: %{pos_integer() => non_neg_integer()}
         }
-
-  # InventoryLocation enum values
-  @location_equipped 0
-  @location_inventory 1
-  @location_bank 2
-
-  # ItemUpdateReason enum (6 bits)
-  @reason_no_reason 0
 
   @impl true
   def opcode, do: :server_player_create
@@ -101,8 +94,8 @@ defmodule BezgelorProtocol.Packets.World.ServerPlayerCreate do
       # Inventory count and items
       |> PacketWriter.write_uint32(length(packet.inventory))
       |> write_inventory_items(packet.inventory)
-      # Money[16] - 16 uint64 currencies (all zero)
-      |> write_money()
+      # Money[16]: amount of CurrencyType id i+1 at index i
+      |> write_money(packet.money)
       # XP
       |> PacketWriter.write_bits(packet.xp, 32)
       # Rest bonus XP
@@ -151,10 +144,11 @@ defmodule BezgelorProtocol.Packets.World.ServerPlayerCreate do
     {:ok, writer}
   end
 
-  # Write 16 uint64 values for money (all zero)
-  defp write_money(writer) do
-    Enum.reduce(1..16, writer, fn _i, w ->
-      PacketWriter.write_bits(w, 0, 64)
+  # Money[16] (uint64): NexusForever Player.BuildCreatePacket puts each
+  # currency's amount at index CurrencyType id - 1.
+  defp write_money(writer, money) do
+    Enum.reduce(1..16, writer, fn id, w ->
+      PacketWriter.write_bits(w, Map.get(money, id, 0), 64)
     end)
   end
 
@@ -177,108 +171,26 @@ defmodule BezgelorProtocol.Packets.World.ServerPlayerCreate do
   end
 
   @doc """
-  Create a player create packet from character data and inventory.
+  Create a player create packet from character data, the inventory (items for
+  `NetworkItem.write_item/2`, e.g. `NetworkItem.from_db/1`) and money by
+  CurrencyType id.
   """
-  @spec from_character(map(), list()) :: t()
-  def from_character(character, inventory \\ []) do
+  @spec from_character(map(), [map()], map()) :: t()
+  def from_character(character, inventory \\ [], money \\ %{}) do
     %__MODULE__{
       xp: character.total_xp || 0,
       rest_bonus_xp: character.rest_bonus_xp || 0,
       spec_index: character.active_spec || 0,
       faction_id: character.faction_id || 166,
       active_costume_index: character.active_costume_index || -1,
-      inventory: inventory
+      inventory: inventory,
+      money: money
     }
   end
 
-  # Write all inventory items
-  defp write_inventory_items(writer, []), do: writer
-
-  defp write_inventory_items(writer, [item | rest]) do
-    writer
-    |> write_inventory_item(item)
-    |> write_inventory_items(rest)
-  end
-
-  # Write a single inventory item (InventoryItem = Item + 6-bit reason)
-  defp write_inventory_item(writer, item) do
-    # Generate guid from item ID or use database ID
-    guid = item[:id] || generate_item_guid(item)
-
-    writer
-    # Item guid (uint64)
-    |> PacketWriter.write_uint64(guid)
-    # Unknown0 (uint64)
-    |> PacketWriter.write_uint64(0)
-    # Item ID (18 bits)
-    |> PacketWriter.write_bits(item[:item_id] || 0, 18)
-    # Location (9 bits)
-    |> PacketWriter.write_bits(location_to_int(item[:container_type]), 9)
-    # Bag index (uint32) - for equipped items, this is the slot number
-    |> PacketWriter.write_uint32(item[:slot] || 0)
-    # Stack count (uint32)
-    |> PacketWriter.write_uint32(item[:quantity] || 1)
-    # Charges (uint32)
-    |> PacketWriter.write_uint32(item[:charges] || 0)
-    # Random circuit data (uint64)
-    |> PacketWriter.write_uint64(0)
-    # Random glyph data (uint32)
-    |> PacketWriter.write_uint32(0)
-    # Threshold data (uint64)
-    |> PacketWriter.write_uint64(0)
-    # Durability (float32)
-    |> PacketWriter.write_float32(normalize_durability(item[:durability]))
-    # Unknown44 (uint32)
-    |> PacketWriter.write_uint32(0)
-    # Unknown48 (uint8)
-    |> PacketWriter.write_byte(0)
-    # Dye data (uint32)
-    |> PacketWriter.write_uint32(0)
-    # Dynamic flags (uint32)
-    |> PacketWriter.write_uint32(0)
-    # Expiration time left (uint32)
-    |> PacketWriter.write_uint32(0)
-    # Unknown58 array (2 elements, each 3-bit + uint32 + uint32)
-    |> write_unknown58_entry()
-    |> write_unknown58_entry()
-    # Unknown70 (18 bits)
-    |> PacketWriter.write_bits(0, 18)
-    # Microchips count (3 bits) + array
-    |> PacketWriter.write_bits(0, 3)
-    # Glyphs count (4 bits) + array
-    |> PacketWriter.write_bits(0, 4)
-    # Unknown88 count (6 bits) + array
-    |> PacketWriter.write_bits(0, 6)
-    # Effective item level (uint32)
-    |> PacketWriter.write_uint32(0)
-    # ItemUpdateReason (6 bits)
-    |> PacketWriter.write_bits(@reason_no_reason, 6)
-  end
-
-  # Write an Unknown58 entry (3-bit + uint32 + uint32)
-  defp write_unknown58_entry(writer) do
-    writer
-    |> PacketWriter.write_bits(0, 3)
-    |> PacketWriter.write_uint32(0)
-    |> PacketWriter.write_uint32(0)
-  end
-
-  # Convert durability (0-100) to float 0.0-1.0
-  defp normalize_durability(nil), do: 1.0
-  defp normalize_durability(d) when is_float(d) and d <= 1.0, do: d
-  defp normalize_durability(d) when is_integer(d), do: d / 100.0
-  defp normalize_durability(d) when is_float(d), do: d / 100.0
-
-  defp location_to_int(:equipped), do: @location_equipped
-  defp location_to_int(:inventory), do: @location_inventory
-  defp location_to_int(:bag), do: @location_inventory
-  defp location_to_int(:bank), do: @location_bank
-  defp location_to_int(loc) when is_integer(loc), do: loc
-  defp location_to_int(_), do: @location_inventory
-
-  # Generate a unique item guid from location and slot
-  defp generate_item_guid(item) do
-    container_int = location_to_int(item[:container_type])
-    (container_int <<< 32) ||| (item[:slot] || 0)
+  # NexusForever sends every stored item (except the Ability location) with
+  # ItemUpdateReason.NoReason.
+  defp write_inventory_items(writer, items) do
+    Enum.reduce(items, writer, &NetworkItem.write_inventory_item(&2, &1, :no_reason))
   end
 end
