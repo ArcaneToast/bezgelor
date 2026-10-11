@@ -215,6 +215,26 @@ defmodule BezgelorWorld.Combat.ScenariosTest do
     assert_consistent(ctx.zone)
   end
 
+  test "a dead player whose ghost couldn't be built leaves without taking the zone down", ctx do
+    player = enter_player(ctx.zone, 16, position: @pos, health: 1_000)
+    creature = spawn_creature(ctx.world_id, ahead(@pos, 0.0, 3.0), health: 1_000_000, level: 15)
+    Instance.creature_enter_combat(ctx.zone, creature, player)
+    eventually(fn -> player(ctx.zone, player).health < 1_000 end, 6_000, "never hit")
+    set_player_health(ctx.zone, player, 1)
+    eventually(fn -> zone_state(ctx.zone).player_info[player].ghost != nil end, 6_000, "never died")
+
+    # The ghost's create packet failed (e.g. the database was unreachable).
+    {world, instance} = ctx.zone
+    pid = GenServer.whereis(Instance.via_tuple(world, instance))
+    :sys.replace_state(pid, fn s -> put_in(s.player_info[player].ghost.guid, nil) end)
+
+    assert {:ok, _entity} = Instance.leave(ctx.zone, player)
+    assert Process.alive?(pid)
+    # (creatures drop a departed player from their threat on their next tick)
+    Process.sleep(400)
+    assert_consistent(ctx.zone)
+  end
+
   # -- casting while moving -----------------------------------------------------------
 
   test "moving interrupts a cast with a cast time, not an instant", ctx do

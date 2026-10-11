@@ -1772,7 +1772,9 @@ defmodule BezgelorWorld.Zone.Instance do
             player_info: player_info
         }
 
-        if info.ghost,
+        # (A ghost whose create packet failed has no guid: nothing to destroy.
+        # Leaving dead with one crashed the zone; found by the combat soak.)
+        if info.ghost && info.ghost.guid,
           do: send_packet_to_players(state, %ServerEntityDestroy{guid: info.ghost.guid}, guid)
 
         # NexusForever Player.OnRemoveFromMap -> Dismount: its mount goes too.
