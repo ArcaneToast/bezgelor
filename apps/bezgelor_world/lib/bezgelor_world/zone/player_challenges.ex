@@ -112,7 +112,7 @@ defmodule BezgelorWorld.Zone.PlayerChallenges do
 
   @doc "A creature died: every credited player's challenges (kills; Combat auto-starts)."
   def killed(state, credited, %Entity{creature_id: cid}, effect) when is_integer(cid) do
-    groups = Relations.target_groups(cid)
+    groups = Enum.uniq(Relations.target_groups(cid) ++ Challenge.creature_groups(cid))
 
     credited
     |> List.wrap()
@@ -130,7 +130,7 @@ defmodule BezgelorWorld.Zone.PlayerChallenges do
 
   @doc "A player activated a creature (ChecklistActivate, General)."
   def activated(state, guid, creature_id, effect) when is_integer(creature_id) do
-    groups = Relations.target_groups(creature_id)
+    groups = Enum.uniq(Relations.target_groups(creature_id) ++ Challenge.creature_groups(creature_id))
 
     update(state, guid, effect, fn p, now ->
       {s, out} = Challenge.event(p.challenges, {:activate, creature_id, groups}, now, ctx(state, guid, p))

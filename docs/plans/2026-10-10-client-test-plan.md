@@ -391,6 +391,24 @@ portal's Abilities tab) and the open questions are in
 6. Change stance: the old buff leaves, the new one appears; relog keeps it.
 7. Items, mounts and macros dragged on the action bars survive a relog.
 
+## S. Public events and challenges (new)
+
+Full checklist, the events of every starting world and their teleports:
+`docs/research/2026-10-11-events-challenges.md`.
+
+1. `!teleport coordinates 4392 -699 -5135 426` (Camp Icefury): the tracker
+   shows "Dominion Ultrabot". Kill it (`!script damage 100` on it): the event
+   completes, experience and credits, a medal in the summary; click the
+   completed row for the scoreboard.
+2. Log in to Northern Wilds: "Unlocked" for Rootbrute Slayer once. Kill a
+   Rootbrute Grimspore (`!teleport coordinates 4495 -746 -5486 426`): the
+   challenge starts (5:00), five kills give bronze and a reward, then a
+   30-minute cooldown in the log.
+3. `!challenge unlock 77`, `!challenge start 77`, `!challenge advance 77 3`
+   twice and `2`: bronze, silver, gold.
+4. Portal `/admin/events`: Start/Advance/End an event, the history; the
+   character page's Events & Challenges tab.
+
 ## Not in this round
 
 - Loot tables: kills give credits and, half the time, a family junk item

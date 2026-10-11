@@ -140,6 +140,67 @@ defmodule BezgelorWorld.Challenge do
     end
   end
 
+  @doc """
+  The challenge TargetGroups (targets of Combat, ChecklistActivate and
+  General challenges, reward panes) a creature belongs to. Challenge groups
+  use types the quest index doesn't (9: Creature2 ids as type 1; 11: groups of
+  groups), so they get their own reverse index.
+  """
+  def creature_groups(creature_id) do
+    index =
+      case :persistent_term.get({__MODULE__, :groups}, nil) do
+        nil ->
+          index = build_groups()
+          if map_size(index) > 0, do: :persistent_term.put({__MODULE__, :groups}, index)
+          index
+
+        index ->
+          index
+      end
+
+    Map.get(index, creature_id, [])
+  end
+
+  defp build_groups do
+    groups = Map.new(Store.list(:target_groups), &{&1.id, &1})
+
+    wanted =
+      :challenges
+      |> Store.list()
+      |> Enum.flat_map(fn c ->
+        target =
+          cond do
+            c.target == 0 -> []
+            c.challengeTypeEnum in [@type_combat, @type_checklist] -> [c.target]
+            c.challengeTypeEnum == @type_general and Store.get(:spells, c.target) == :error -> [c.target]
+            true -> []
+          end
+
+        target ++ if(c.targetGroupIdRewardPane > 0, do: [c.targetGroupIdRewardPane], else: [])
+      end)
+      |> Enum.uniq()
+
+    Enum.reduce(wanted, %{}, fn tg, acc ->
+      tg
+      |> group_members(groups, MapSet.new())
+      |> Enum.reduce(acc, fn cid, acc -> Map.update(acc, cid, [tg], &[tg | &1]) end)
+    end)
+  end
+
+  defp group_members(id, groups, seen) do
+    if MapSet.member?(seen, id) do
+      []
+    else
+      case groups[id] do
+        %{type: t} = g when t in [1, 9] -> data(g)
+        %{type: t} = g when t in [10, 11] -> Enum.flat_map(data(g), &group_members(&1, groups, MapSet.put(seen, id)))
+        _ -> []
+      end
+    end
+  end
+
+  defp data(g), do: for(i <- 0..6, v = Map.get(g, String.to_atom("data#{i}"), 0), v > 0, do: v)
+
   @doc "The goal count of the tier being worked on (or the last tier's)."
   def goal(%{time_tiered: true, tiers: [g | _]}, _tier), do: max(g, 1)
   def goal(%{tiers: []}, _tier), do: 1

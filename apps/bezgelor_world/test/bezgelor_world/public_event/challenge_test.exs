@@ -33,6 +33,13 @@ defmodule BezgelorWorld.ChallengeTest do
     assert Challenge.reward_points(3) == 300
   end
 
+  test "challenge TargetGroups resolve through types 9 and 11 (Skeech Slayer: 8851 -> 2309, 8852)" do
+    assert 8851 in Challenge.creature_groups(11_580)
+    assert 8851 in Challenge.creature_groups(17_185)
+    assert @gronyx_tg in Challenge.creature_groups(21_001)
+    assert Challenge.creature_groups(1) == []
+  end
+
   test "entering an area unlocks its challenges once: Update then Result Unlock" do
     {s, out} = Challenge.zones_entered(%Challenge{}, [786, 13], 0)
     assert {0, 0} in results(out)

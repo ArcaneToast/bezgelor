@@ -1124,6 +1124,62 @@ The scripting layer's own choices (`BezgelorWorld.Script`, `Zone.Scripts`,
 - `Portal reload and trigger hook need server.reload_data` — both change live zone behaviour; viewing needs server.view_logs — `Admin.ScriptsLive` — designed
 - `World phasing ({:world_phase, ...}) is refused with a warning` — phasing comes later (master plan) — `Zone.ScriptHooks` — designed, deferred
 
+## Public events
+
+Open-world public events (`BezgelorWorld.PublicEvent`, `PublicEvent.Definitions`,
+`PublicEvent.Rewards`, `Zone.PublicEvents`); research doc
+`docs/research/2026-10-11-events-challenges.md`. NexusForever drives only
+instanced events from scripts, so how an open-world event starts and who is in
+it is designed.
+
+- `How each open-world event starts (proximity, timer, zone entry, script), its anchor, area radius, static units, spawned units, objective order and extra credit` — the client tables give objectives only; per event, labelled derived/guess with its basis — `apps/bezgelor_data/priv/data/public_event_definitions.json` — designed
+- `Proximity start: a player within the event radius of the anchor while its static units are alive` — a boss standing in its camp (Dominion Ultrabot, Firestorm Tank, Iron Sentry) — `Zone.PublicEvents.start_if_due/4` — designed
+- `Members are the players within the event radius (default the location radius x 2, at least 100 units); they leave beyond 1.25 x the radius (ServerPublicEventLeave, LeftArea)` — NF joins players from scripts only; the margin stops flicker at the edge — `Zone.PublicEvents:@leave_margin`, `Definitions.default_radius/0` — designed
+- `Hitting or killing an event unit joins the event from anywhere` — a ranged attacker outside the area still takes part — `Zone.PublicEvents.creature_damaged/5` — designed
+- `No minimum level to join` — NF comments out JoinEvent's MinPlayerLevel check — `Zone.PublicEvents.update_members/3` — NF-equivalent
+- `Flag 0x10 on a Main objective: its success completes the event; without one, every Main objective without flag 0x04 must succeed` — 0x10 marks the final objective of every starting-zone event (371, 417, 999, 308, 61, 319, 506...); NF counts every Main objective (which never completes Kraggar: its Data Cache objectives are Main) — `PublicEvent.after_status/4` — designed (NF deviation)
+- `A Main objective failing fails the event (unless listed in may_fail)` — timed objectives (The Last Resistance) fail the event when they run out — `PublicEvent.after_status/4` — designed
+- `TimedWin (13) succeeds when its timer runs out` — "Prepare to repel waves" (30 s) and "Kill as many waves as you can before time runs out" read as survive-the-timer; NF fails every timed objective — `PublicEvent.tick/3` — designed (NF deviation)
+- `Optional Script objectives with a failure time and no progress ("complete within 10 minutes") succeed when the event succeeds first` — Pikefall's bonus 214 — `PublicEvent.finish_out/3` — designed
+- `Event-unit objectives with count 0 (Exterminate) count their units: dynamic max = units registered` — "Kill all ..." has no table count — `PublicEvent.dynamic_units/3` — designed
+- `NF's UpdateObjective(type, objectId) matches objectives of the type OR with the id; here both must match` — NF's `type != t && id != objectId` test advances unrelated objectives — `PublicEvent.kill_matches?/5` — designed (NF bug fixed)
+- `Contribution: 10 per objective credit (the objective's medal points when set), 10 per event unit killed, 1 per percent of an event unit's health dealt` — gives medals by share of the work — `PublicEvent:@credit_points, @kill_points`, `PublicEvent.damaged/5` — designed
+- `Medal thresholds bronze 25, silver 50, gold 100 contribution; RewardType Individual (1)` — a solo boss kill earns gold, a share of a group kill bronze or silver — `PublicEvent:@default_thresholds`, definition `thresholds` — designed
+- `Rewards by tier as a quest of Quest2Difficulty 2 (no medal), 3 (bronze), 4 (silver), 5 (gold) at the player's level` — reuses the quest formulas (XP and credits) — `PublicEvent.Rewards.for_event/2` — designed
+- `Gear from the loot framework: silver 25% a good (3) item, gold a good item with 20% chance of excellent (4)` — open-world drops near the level, usable by the class — `PublicEvent.Rewards:@event_gear` — designed
+- `Experience with ExpReason 17 (PublicEvent)` — the client's CodeEnumExpReason order counted from Load = 0, as Cheat 1, KillCreature 2, Quest 3 are — `PublicEvent.Rewards:@exp_reason_public_event` — derived
+- `Cooldown after an event ends: 60 s by default (5-10 min for the village, arena and Pikefall events)` — keeps a proximity event from restarting at once — definition `cooldown_ms` — designed
+- `An event nobody is in ends quietly after 3 minutes (units despawned)` — open-world events must not run forever; NF finishes an event when its last member leaves — definition `idle_reset_ms` — designed (NF deviation)
+- `Timer events: Marauders every 20-30 min (first after 10), Crushing Waves every 30-40 min (first after 15), only with players in the world` — no client data on schedules — definitions 147, 437 — designed
+- `Spawned event units for events without spawn data: Megatech Contractors x5 and Mercs x8 (142), Redmoon Marauders x8 (147), Bloodfire Arena waves of Stonetusks (100), the Tidal Lord (437), Demonroot Stumpkins x15 and Rockgnasher Canimids x10 (49)` — creatures named by the objective texts, placed in a circle around the anchor — definitions — guess
+- `A Rockgnasher Canimid kill counts 5 towards Pikefall's 60 (50 drills or kills)` — the drills aren't built — definition 49 `credit` — guess
+- `InteractDepot: interacting with the depot creature counts 1 without taking the item` — the depot item flow isn't built — `Zone.PublicEvents.creature_used/5` — designed (simplification)
+- `Health-bar objectives (type flag 0x02) send the unit's health as Count and max health as DynamicMax, once a second when changed` — the client draws GetCount/GetRequiredCount as the bar — `PublicEvent.damaged/5`, `PublicEvent.flush/1` — derived (client)
+- `Units of a definition are found within 2 x the radius of the anchor; the scan stops once every unit objective has a unit` — bounds the per-second scan of the zone's creatures — `Zone.PublicEvents.tag_static_units/3` — designed
+- `Event history and participations are written off the zone process` — a slow database never stalls the zone — `Zone.PublicEvents.record_run/5` — designed
+
+## Challenges
+
+Challenges (`BezgelorWorld.Challenge`, `Zone.PlayerChallenges`); research doc
+`docs/research/2026-10-11-events-challenges.md`. NexusForever has none.
+
+- `Time limit 5 minutes for every challenge` — no table column; NF's capture notes on ServerChallengeUpdate: "varies, most commonly 5 minutes" — `Challenge:@duration_ms` — designed (reference)
+- `Cooldown 30 minutes after a completion or a failure` — NF's notes: "typically 30 minutes" — `Challenge:@cooldown_ms` — designed (reference)
+- `Out of the area: 10 s to come back before the challenge fails` — NF's notes: "typically 10 seconds" — `Challenge:@area_fail_ms` — designed (reference)
+- `Unlock on entering the challenge's area (worldZoneIdRestriction, else worldZoneId)` — the log groups by zone; area entry avoids a flood of 28 "Unlocked!" popups per zone — `Challenge.area_index/0` — designed
+- `Activate within 30 units (or the location's radius) of worldLocation2IdStartLocation when the challenge has one; else Result AreaRestriction` — the client flashes the start location on that result — `Challenge:@start_radius` — designed
+- `Combat challenges with flag 0x20 start on a qualifying kill in their area` — 114 of the 131 rows with 0x20 are Combat — `Challenge.maybe_auto_start/4` — designed (guess)
+- `Item (4) and Collect (5) count kills of creatures in targetGroupIdRewardPane, one each` — the virtual items and drops aren't built; the pane lists the creatures that drop them — `Challenge.counts?/2` — designed
+- `General (2) with target 0 counts reaching worldLocation2IdIndicator (within its radius, at least 6 units)` — races and vistas ("Reach the top ... before time runs out") — `Challenge:@reach_radius` — designed
+- `Ability (1) counts each executed cast of the target spell` — the target is a Spell4 id (45 of 45 rows) — `Challenge.counts?/2` — designed
+- `Time-tiered (0x08): the goal is tier 0 (at least 1); silver and gold need tier 1 and tier 2 ms left` — the client computes Duration - tierGoal - elapsed for these — `Challenge.time_tiers/2` — derived (client)
+- `The timer running out with a tier reached completes the challenge with that tier (TimerExpired, then Completed)` — the client's TimerExpired shows "Time Expired: ... Achieved" when CurrentTier > 0 — `Challenge.tick/3` — derived (client)
+- `Leaving the world (logout, teleport) ends active challenges with no cooldown or failure` — the timers are zone state; a disconnect shouldn't cost a cooldown — `Challenge.drop_active/1`, `Zone.PlayerChallenges.removed/2` — designed
+- `A second challenge of the same type abandons the first (Result TypeAlreadyActive with the old id)` — the client keeps one active slot per type — `Challenge.activate/4` — derived (client)
+- `Share: on activation, group members within 60 units with nothing of the type active get the offer (ServerChallengeShared), 30 s to accept` — 30 s from GameFormula 1046; the range is designed — `Zone.PlayerChallenges:@share_range`, `Challenge:@share_timeout_ms` — designed
+- `Rewards by tiers as a quest of Quest2Difficulty 2 (bronze), 3 (silver), 4 (gold); gear: silver 25% good, gold 75% good with 10% excellent` — no reward wheel in this client; reward-track points are recorded (GameFormula 1268: 100 per tier) but not yet sent (reward tracks are not built) — `PublicEvent.Rewards.for_challenge/2`, `Challenge.reward_points/1` — designed
+- `Achievement type 86 (gold on N challenges) counts the first gold of each challenge` — repeat golds would inflate it — `Challenge.complete/4` (`first_gold?`) — designed
+
 ## Mail
 
 Ported from NexusForever `MailManager`; see `docs/research/2026-10-11-mail.md`.
