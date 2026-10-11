@@ -24,7 +24,10 @@ defmodule BezgelorWorld.Social.ZoneHooks do
   @doc "A player entered the zone instance (login or world change)."
   def entered({world_id, instance_id}, %Entity{} = entity, character, connection) do
     with %{id: cid} when is_integer(cid) <- character do
+      {guild_name, _type} = BezgelorWorld.Guild.Manager.nameplate_info(cid)
+
       Presence.online(%{
+        guild_name: guild_name,
         character_id: cid,
         account_id: Map.get(character, :account_id),
         name: Map.get(character, :name) || entity.name || "",
@@ -46,8 +49,10 @@ defmodule BezgelorWorld.Social.ZoneHooks do
   end
 
   @doc "A player's level changed (experience, `!character level`)."
-  def level_changed(%{id: cid, level: level}) when is_integer(cid) and is_integer(level),
-    do: Presence.level_changed(cid, level)
+  def level_changed(%{id: cid, level: level}) when is_integer(cid) and is_integer(level) do
+    Presence.level_changed(cid, level)
+    BezgelorWorld.Guild.Manager.level_changed(cid, level)
+  end
 
   def level_changed(_character), do: :ok
 

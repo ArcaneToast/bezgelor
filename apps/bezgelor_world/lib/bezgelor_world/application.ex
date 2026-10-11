@@ -43,6 +43,9 @@ defmodule BezgelorWorld.Application do
       Supervisor.child_spec(BezgelorWorld.Zone.InstanceSupervisor, shutdown: 5000),
       # Groups (parties) across zone instances (NexusForever GroupServer)
       BezgelorWorld.Group.Manager,
+      # Guilds, circles, communities, war parties and arena teams across zones
+      # (NexusForever GlobalGuildManager), persisted
+      BezgelorWorld.Guild.Manager,
       # Mail across characters and zones: pushes, timed delivery, expiry, send rate limit
       BezgelorWorld.Mail.Service,
       # Recent loot hand-outs for the portal (an ETS window the zones write to)

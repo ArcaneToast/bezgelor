@@ -144,6 +144,10 @@ defmodule BezgelorWorld.Social.Chat do
     end
   end
 
+  # Guild, Guild Officer, Society (circle), War Party, War Party Officer, Community
+  def send_text(sender, type, chat_id, text, formats) when type in [15, 16, 17, 29, 30, 47],
+    do: BezgelorWorld.Guild.Chat.send_text(sender, type, chat_id, text, formats)
+
   def send_text(_sender, _type, _chat_id, _text, _formats), do: {:error, :doesnt_exist}
 
   # Encode once per cross-faction variant; skip players who ignore the sender.

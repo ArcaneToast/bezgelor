@@ -15,7 +15,7 @@ defmodule BezgelorProtocol.Packets.World.ClientGuild do
   | 0x010C | ClientGuildHolomarkUpdate | left, right, back hidden (1 each), near 1 |
   | 0x04A6 | ClientGuildStandardModify | guild identity, three standard parts |
   | 0x04CF | ClientGuildSetStandard | same body |
-  | 0x0471 | ClientGuildBankTransaction | guild identity, item guids u64 x2, location x2, count u32 (a move inside the bank) |
+  | 0x0471 | ClientGuildBankTransaction | guild identity, item guids u64 x2 (source, destination slot), locations: source then destination, count u32 (a move inside the bank) |
   | 0x0473 | ClientGuildBankTransaction2 | guild identity, item guids u64 x2, item id 18, location x2, first free slot 1, count u32 (deposit or withdrawal) |
   | 0x04A8 | ClientGuildBankMoneyTransaction | guild identity, amount i64 (negative = deposit, positive = withdrawal) |
   | 0x0477 | ClientGuildBankTabOpen | guild identity, tab 9 |

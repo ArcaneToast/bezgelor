@@ -127,6 +127,10 @@ defmodule BezgelorDb.Schema.Character do
     field :bank_slots_bought, :integer, default: 0
     field :recall_ready_at, :utc_datetime
 
+    # The guild shown on the nameplate (NexusForever character.guildAffiliation;
+    # BezgelorWorld.Guild.Manager)
+    field :guild_affiliation, :integer
+
     # Timestamps
     field :last_online, :utc_datetime
     field :deleted_at, :utc_datetime
@@ -139,7 +143,7 @@ defmodule BezgelorDb.Schema.Character do
   @optional_fields ~w(level location_x location_y location_z rotation_x rotation_y rotation_z
                       title active_path path_activated_at active_costume_index active_spec innate_index
                       total_xp rest_bonus_xp time_played_total time_played_level flags gear_mask
-                      bind_point_id bank_slots_bought recall_ready_at last_online deleted_at original_name)a
+                      bind_point_id bank_slots_bought recall_ready_at guild_affiliation last_online deleted_at original_name)a
 
   @doc """
   Build a changeset for creating or updating a character.

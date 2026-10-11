@@ -5,6 +5,7 @@ defmodule BezgelorProtocol.Connection do
               BezgelorWorld.VisibilityBroadcaster,
               BezgelorWorld.Progress,
               BezgelorWorld.Social.Presence,
+              BezgelorWorld.Guild.Manager,
               BezgelorWorld.Zone.Instance
             ]}
 
@@ -840,6 +841,7 @@ defmodule BezgelorProtocol.Connection do
         persist_position_on_logout(character, state.session_data)
         # Friends are told, channels forgotten (BezgelorWorld.Social.Presence).
         BezgelorWorld.Social.Presence.offline(character.id, self())
+        BezgelorWorld.Guild.Manager.logout(character.id, self())
       end
 
       # The in-world session (chat, whispers); world entry registers it again.

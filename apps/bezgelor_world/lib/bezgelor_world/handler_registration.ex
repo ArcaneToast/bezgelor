@@ -31,6 +31,7 @@ defmodule BezgelorWorld.HandlerRegistration do
     CostumeHandler,
     DuelHandler,
     GroupHandler,
+    GuildHandler,
     ItemDeleteHandler,
     ItemMoveHandler,
     ItemSplitHandler,
@@ -203,7 +204,23 @@ defmodule BezgelorWorld.HandlerRegistration do
     # Vanity pets and pet flair (NexusForever Handler/Pet; BezgelorWorld.Appearance.Pets)
     {:client_pet_customisation, PetHandler.Customisation},
     {:client_path_scientist_set_scanner_name, PetHandler.Rename},
-    {:client_summon_vanity_pet, PetHandler.Summon}
+    {:client_summon_vanity_pet, PetHandler.Summon},
+    # Guilds, circles, communities, war parties, arena teams and the guild bank
+    # (NexusForever Handler/Guild and what it lacks; BezgelorWorld.Guild.Manager, Guild.Bank)
+    {:client_guild_operation, GuildHandler.Operation},
+    {:client_guild_perk_activate, GuildHandler.PerkActivate},
+    {:client_guild_bank_tab_rename, GuildHandler.BankTabRename},
+    {:client_guild_register, GuildHandler.Register},
+    {:client_guild_invite_response, GuildHandler.InviteResponse},
+    {:client_guild_holomark_update, GuildHandler.HolomarkUpdate},
+    {:client_guild_standard_modify, GuildHandler.StandardModify},
+    {:client_guild_set_standard, GuildHandler.SetStandard},
+    {:client_guild_bank_tab_open, GuildHandler.BankTabOpen},
+    {:client_guild_bank_transaction, GuildHandler.BankTransaction},
+    {:client_guild_bank_transaction2, GuildHandler.BankTransaction2},
+    {:client_guild_bank_money_transaction, GuildHandler.BankMoney},
+    {:client_recruitment_guild_subscribe, GuildHandler.RecruitmentSubscribe},
+    {:client_war_party_boss_tokens_request, GuildHandler.BossTokens}
   ]
 
   @doc """
