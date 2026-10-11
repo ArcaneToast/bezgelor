@@ -19,8 +19,9 @@ defmodule BezgelorWorld.Spell.EffectCoverage do
   @table :bezgelor_spell_effect_stats
 
   # Types the caster itself handles: VitalModifier, Damage (and DoTs), Proxy,
-  # QuestAdvanceObjective, Teleport, RapidTransport, SummonMount, UnlockMount.
-  @core [0x01, 0x08, 0x1A, 0x2A, 0x41, 0x8B, 0x24, 0x7D]
+  # QuestAdvanceObjective, Teleport, RapidTransport, SummonMount, UnlockMount,
+  # Transference.
+  @core [0x01, 0x08, 0x1A, 0x2A, 0x41, 0x8B, 0x24, 0x7D, 0x05]
   @fluff 0x11
 
   @doc "Create the counters table. Called from `BezgelorWorld.Application.start/2`."
@@ -82,6 +83,93 @@ defmodule BezgelorWorld.Spell.EffectCoverage do
     :ok
   rescue
     ArgumentError -> :ok
+  end
+
+  @class_spell_fields [
+    :spell4IdInnateAbilityActive00,
+    :spell4IdInnateAbilityActive01,
+    :spell4IdInnateAbilityActive02,
+    :spell4IdInnateAbilityPassive00,
+    :spell4IdInnateAbilityPassive01,
+    :spell4IdInnateAbilityPassive02,
+    :spell4IdAttackPrimary00,
+    :spell4IdAttackPrimary01,
+    :spell4IdAttackUnarmed00,
+    :spell4IdAttackUnarmed01
+  ]
+
+  @doc """
+  A class's kit up to `level`: its SpellLevel abilities (tier 1, no
+  prerequisite), its Class table innate and attack spells, and every spell
+  they lead to (`closure/1`). Spell4 ids.
+  """
+  @spec class_kit(non_neg_integer(), pos_integer()) :: [non_neg_integer()]
+  def class_kit(class_id, level \\ 15) do
+    from_levels =
+      for entry <- BezgelorData.Store.get_class_spell_levels(class_id),
+          entry.characterLevel <= level and Map.get(entry, :prerequisiteId, 0) == 0,
+          do: entry.spell4Id
+
+    from_class =
+      case BezgelorData.Store.get_class(class_id) do
+        {:ok, class} -> for f <- @class_spell_fields, id = Map.get(class, f, 0), id > 0, do: id
+        :error -> []
+      end
+
+    closure(from_levels ++ from_class)
+  end
+
+  @doc """
+  The spells `roots` lead to, themselves included: proxies (Proxy dataBits00
+  or its Spell4Base with dataBits08 = 1, a periodic Proxy's dataBits01;
+  ProxyLinearAE, ProxyChannel, ProxyChannelVariableTime; each
+  ProxyRandomExclusive choice), Proc spells, PetCastSpell, Spell4Thresholds
+  rows, the class mechanic's alternate spell and `Spell.DesignedLinks`.
+  """
+  @spec closure([non_neg_integer()]) :: [non_neg_integer()]
+  def closure(roots), do: roots |> do_closure(MapSet.new()) |> MapSet.to_list() |> Enum.sort()
+
+  defp do_closure([], seen), do: seen
+
+  defp do_closure([id | rest], seen) do
+    if MapSet.member?(seen, id) do
+      do_closure(rest, seen)
+    else
+      case BezgelorData.Store.get(:spells, id) do
+        {:ok, spell4} -> do_closure(refs(spell4) ++ rest, MapSet.put(seen, id))
+        :error -> do_closure(rest, seen)
+      end
+    end
+  end
+
+  defp refs(spell4) do
+    alias BezgelorData.Store
+
+    alternate = List.wrap(Map.get(Store.get_spell4_aura(spell4.id), :spell4IdMechanicAlternateSpell))
+    thresholds = for row <- Store.get_spell4_thresholds(spell4.id), do: row.spell4IdToCast
+
+    effects =
+      Enum.flat_map(Store.get_spell4_effects(spell4.id), fn e ->
+        bits = fn i -> Map.get(e, :"dataBits0#{i}", 0) || 0 end
+
+        case Map.get(e, :effectType, 0) do
+          0x1A ->
+            first =
+              if bits.(8) == 1,
+                do: with({:ok, s} <- Store.get_spell4_for_tier(bits.(0), 1), do: [s.id], else: (_ -> [])),
+                else: [bits.(0)]
+
+            first ++ [bits.(1)]
+
+          type when type in [0x13, 0x19, 0x5E, 0x6F] -> [bits.(0)]
+          0x60 -> for i <- [0, 2, 4, 6, 8], do: bits.(i)
+          0x0E -> [bits.(1)]
+          _ -> []
+        end
+      end)
+
+    (alternate ++ thresholds ++ effects ++ BezgelorWorld.Spell.DesignedLinks.on_finish(spell4))
+    |> Enum.filter(&(is_integer(&1) and &1 > 0))
   end
 
   @doc """

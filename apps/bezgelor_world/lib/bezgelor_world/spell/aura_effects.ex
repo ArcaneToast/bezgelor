@@ -104,6 +104,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
 
     cond do
       type in [@effect_heal, @effect_proxy, @effect_vital_modifier, @effect_heal_shields] -> periodic?(effect)
+      type == @effect_cc_state_set -> true
       type in @lasting -> lasting?(effect)
       type in @instant -> true
       true -> false
@@ -144,9 +145,17 @@ defmodule BezgelorWorld.Spell.AuraEffects do
         {targets, actions, proxies} = acc
         {targets, actions ++ [{:interrupt_armor_hit, t.unit.guid, caster.guid, spell4.id, cc}], proxies}
 
-      true ->
+      lasting?(effect) ->
         aura = aura(effect, effect_id, spell4, caster, %{cc_state: cc})
         acc |> listed(t, index, effect, effect_id) |> add_action({:apply_aura, t.unit.guid, aura})
+
+      # An instant CC (no duration: Interrupt 22, the Pull 18 of a grab): it
+      # interrupts the target's cast when it is an interrupting state.
+      InterruptArmor.interrupt?(cc) ->
+        acc |> listed(t, index, effect, effect_id) |> add_action({:interrupt_cast, t.unit.guid})
+
+      true ->
+        listed(acc, t, index, effect, effect_id)
     end
   end
 

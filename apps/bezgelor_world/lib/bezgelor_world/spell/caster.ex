@@ -128,6 +128,7 @@ defmodule BezgelorWorld.Spell.Caster do
   # SpellEffectType
   @effect_vital_modifier 0x01
   @effect_damage 0x08
+  @effect_transference 0x05
   @effect_proxy 0x1A
   @effect_quest_advance_objective 0x2A
   @effect_teleport 0x41
@@ -665,6 +666,24 @@ defmodule BezgelorWorld.Spell.Caster do
 
         {caster, modify_actions} = modify_cooldowns(caster, cooldown_mods, now)
 
+        # ModifyAbilityCharges effects change the caster's own charges.
+        {charge_mods, effect_actions} =
+          Enum.split_with(effect_actions, &match?({:modify_charges, _, _}, &1))
+
+        {caster, charge_actions} =
+          Enum.reduce(charge_mods, {caster, []}, fn {:modify_charges, base, delta}, {caster, acc} ->
+            case Store.get_spell4_for_tier(base, 1) do
+              {:ok, spell4} ->
+                {charges, actions} = Charges.add(caster.charges, spell4, delta)
+                {%{caster | charges: charges}, acc ++ actions}
+
+              :error ->
+                {caster, acc}
+            end
+          end)
+
+        modify_actions = modify_actions ++ charge_actions
+
         # Teleports go after ServerSpellGo: NexusForever's TeleportTo only
         # queues the map change, which happens after the cast has finished;
         # so does a summoned mount (added to the map at its next update).
@@ -1185,7 +1204,7 @@ defmodule BezgelorWorld.Spell.Caster do
 
         # Effects gated on the caster (e.g. the Warrior auto-attack's proxies)
         # only run when it meets their prerequisite.
-        type in [@effect_vital_modifier, @effect_damage, @effect_proxy] and
+        type in [@effect_vital_modifier, @effect_damage, @effect_proxy, @effect_transference] and
             Prerequisite.met?(Map.get(effect, :prerequisiteIdCasterApply, 0), caster_unit) ->
           effect_id = next_effect_id(world)
 
@@ -1391,6 +1410,17 @@ defmodule BezgelorWorld.Spell.Caster do
     end
   end
 
+  # Transference (5, the Stalker's Nano Virus): Damage that heals the caster
+  # by the damage dealt times dataBits05 (a float, 1.0); periodic rows too (the
+  # DoT's ticks heal, see periodic_tick/3). Designed: NexusForever has no
+  # handler; the combat log's Transference entry isn't sent (a Damage one is).
+  defp apply_effect(@effect_transference, effect, effect_id, t, index, spell4, caster_unit, opts, acc) do
+    {_targets, before, _proxies} = acc
+    {targets, actions, proxies} = apply_effect(@effect_damage, effect, effect_id, t, index, spell4, caster_unit, opts, acc)
+    dealt = actions |> Enum.drop(length(before)) |> Enum.map(fn {:damage, _, n} -> n; _ -> 0 end) |> Enum.sum()
+    {targets, actions ++ transfer_heal(caster_unit, effect, dealt), proxies}
+  end
+
   defp apply_effect(@effect_damage, effect, effect_id, t, index, spell4, caster_unit, opts, acc) do
     {targets, actions, proxies} = acc
     victim = current_unit(targets, t.unit)
@@ -1521,6 +1551,18 @@ defmodule BezgelorWorld.Spell.Caster do
 
   defp threat(_victim, _caster, _effect, _dealt), do: []
 
+  defp transfer_heal(%{type: :player} = caster, effect, dealt) when dealt > 0 do
+    ratio =
+      case <<(Map.get(effect, :dataBits05, 0) || 0)::unsigned-32>> do
+        <<f::float-32>> when f > 0 -> f
+        _ -> 1.0
+      end
+
+    [{:heal, caster.guid, round(dealt * ratio)}]
+  end
+
+  defp transfer_heal(_caster, _effect, _dealt), do: []
+
   @doc """
   One tick of a periodic aura on `victim` (a unit map), from the caster as it
   was when the aura landed (`periodic.caster`):
@@ -1576,7 +1618,13 @@ defmodule BezgelorWorld.Spell.Caster do
     if victim.alive? and victim.health > 0 do
       info = %{entry: p.effect, effect_unique_id: aura.effect_unique_id}
       {_info, actions} = damage_target(victim, p.caster, p.effect, p.spell4, info, opts)
-      actions
+
+      if Map.get(p.effect, :effectType) == @effect_transference do
+        dealt = actions |> Enum.map(fn {:damage, _, n} -> n; _ -> 0 end) |> Enum.sum()
+        actions ++ transfer_heal(p.caster, p.effect, dealt)
+      else
+        actions
+      end
     else
       []
     end

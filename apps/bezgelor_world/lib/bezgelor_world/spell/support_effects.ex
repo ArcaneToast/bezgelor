@@ -44,6 +44,7 @@ defmodule BezgelorWorld.Spell.SupportEffects do
   @effect_modify_spell_cooldown 0x49
   @effect_proxy_random_exclusive 0x60
   @effect_heal_shields 0x76
+  @effect_modify_ability_charges 0x5A
 
   @combat_result_hit 2
 
@@ -56,7 +57,8 @@ defmodule BezgelorWorld.Spell.SupportEffects do
       @effect_absorption,
       @effect_modify_spell_cooldown,
       @effect_proxy_random_exclusive,
-      @effect_heal_shields
+      @effect_heal_shields,
+      @effect_modify_ability_charges
     ]
 
   @doc """
@@ -225,6 +227,21 @@ defmodule BezgelorWorld.Spell.SupportEffects do
 
       {List.replace_at(targets, index, %{t | effects: t.effects ++ [info]}), actions ++ new_actions,
        proxies}
+    else
+      acc
+    end
+  end
+
+  # ModifyAbilityCharges (90) on the caster: dataBits00 a Spell4Base,
+  # dataBits01 the charges to add (the Warrior's Onslaught refills three
+  # abilities' charges): `{:modify_charges, spell4_base_id, delta}`.
+  def apply(@effect_modify_ability_charges, effect, effect_id, t, index, _spell4, caster_unit, _opts, acc) do
+    {targets, actions, proxies} = acc
+
+    if t.unit.guid == caster_unit.guid do
+      info = %{entry: effect, effect_unique_id: effect_id}
+      action = {:modify_charges, Map.get(effect, :dataBits00, 0), BezgelorWorld.Spell.Vital.signed(Map.get(effect, :dataBits01, 0))}
+      {List.replace_at(targets, index, %{t | effects: t.effects ++ [info]}), actions ++ [action], proxies}
     else
       acc
     end

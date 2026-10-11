@@ -1650,7 +1650,8 @@ defmodule BezgelorWorld.Zone.Instance do
     :avoided,
     :cast_started,
     :consume_shield,
-    :heal_shield
+    :heal_shield,
+    :interrupt_cast
   ]
 
   # Caster actions that change the zone's state (applied in order after the
@@ -2237,6 +2238,13 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   defp aura_action(state, _guid, {:summon_pet, owner, spec}), do: Pets.summon(state, owner, spec)
+
+  # An instant interrupting CC (Spell.AuraEffects): the target's casts stop.
+  defp aura_action(state, _guid, {:interrupt_cast, target}) do
+    if Map.has_key?(state.player_info, target),
+      do: interrupt_player_cast(state, target),
+      else: interrupt_creature_cast(state, target)
+  end
 
   # Shields (Zone.PlayerResources): damage took part of a hit from a player's
   # shield; a HealShields restored some.
