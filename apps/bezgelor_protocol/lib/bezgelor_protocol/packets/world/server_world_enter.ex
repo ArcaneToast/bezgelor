@@ -89,14 +89,16 @@ defmodule BezgelorProtocol.Packets.World.ServerWorldEnter do
   @spec from_spawn(map()) :: t()
   def from_spawn(spawn) do
     {x, y, z} = spawn.position
-    {_rx, _ry, rz} = spawn.rotation
+    # Rotation is {yaw, pitch, roll}, as the client sends it (SetRotation) and as
+    # NexusForever's Rotation vector: ServerChangeWorld's Yaw is Rotation.X.
+    {yaw, _pitch, _roll} = spawn.rotation
 
     %__MODULE__{
       world_id: spawn.world_id,
       position_x: x,
       position_y: y,
       position_z: z,
-      yaw: rz,
+      yaw: yaw,
       pitch: 0.0
     }
   end

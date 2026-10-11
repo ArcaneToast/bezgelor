@@ -62,6 +62,9 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
   end
 
   defp spawn_player(character, state) do
+    # The zone instance this connection is registered in, if any (see leave_other_zone/4).
+    previous_zone = {state.session_data[:world_id], state.session_data[:instance_id] || 1}
+
     # Get spawn location from session or use character's last location
     # spawn_location comes from Zone.spawn_location/1 which returns:
     # %{world_id, zone_id, position: {x, y, z}, rotation: {rx, ry, rz}}
@@ -116,12 +119,9 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
     # Connection PID is self() since handlers run in the Connection GenServer
     connection_pid = self()
 
-    {:ok, achievement_handler} =
-      AchievementHandler.start_link(
-        connection_pid,
-        character.id,
-        account_id: account_id
-      )
+    # One achievement handler per connection: world entry happens again after
+    # every teleport (NexusForever re-sends AchievementManager's initial packets).
+    achievement_handler = achievement_handler(state, connection_pid, character, account_id)
 
     # Send achievement list to client
     AchievementHandler.send_achievement_list(connection_pid, character.id)
@@ -137,7 +137,8 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
     zone_id = if spawn_location, do: spawn_location.zone_id, else: character.world_zone_id
     world_id = if spawn_location, do: spawn_location.world_id, else: character.world_id
 
-    triggers = TriggerManager.load_zone_triggers(zone_id)
+    # Teleports to coordinates don't know the WorldZone (0): no trigger volumes.
+    triggers = if zone_id in [nil, 0], do: [], else: TriggerManager.load_zone_triggers(zone_id)
     state = put_in(state.session_data[:zone_triggers], triggers)
     state = put_in(state.session_data[:active_triggers], MapSet.new())
     state = put_in(state.session_data[:zone_id], zone_id)
@@ -162,7 +163,12 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
 
     # The zone instance owns the player's world state from here on. It also
     # introduces this player and the players already there to each other.
+    # A teleport has already left the old instance (BezgelorProtocol.Teleport).
+    leave_other_zone(previous_zone, world_id, instance_id, guid)
     enter_zone(world_id, instance_id, entity, character)
+
+    # NexusForever Player.OnEnteredWorld: the teleport (if any) is complete.
+    state = update_in(state.session_data, &Map.delete(&1, :pending_teleport))
 
     # Build ServerPlayerEnteredWorld packet - this dismisses the loading screen
     entered_world_writer = PacketWriter.new()
@@ -224,6 +230,32 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
       data = PacketWriter.to_binary(writer)
       {opcode, data}
     end)
+  end
+
+  defp achievement_handler(state, connection_pid, character, account_id) do
+    case state.session_data[:achievement_handler] do
+      pid when is_pid(pid) ->
+        if Process.alive?(pid), do: pid, else: start_achievement_handler(connection_pid, character, account_id)
+
+      _ ->
+        start_achievement_handler(connection_pid, character, account_id)
+    end
+  end
+
+  defp start_achievement_handler(connection_pid, character, account_id) do
+    {:ok, pid} = AchievementHandler.start_link(connection_pid, character.id, account_id: account_id)
+    pid
+  end
+
+  # Still registered in another zone instance (ClientEnteredWorld without a
+  # teleport having left it): leave it first.
+  defp leave_other_zone({nil, _}, _world_id, _instance_id, _guid), do: :ok
+  defp leave_other_zone({world_id, instance_id}, world_id, instance_id, _guid), do: :ok
+
+  defp leave_other_zone(previous_zone, _world_id, _instance_id, guid) do
+    ZoneInstance.leave(previous_zone, guid)
+  catch
+    :exit, _ -> :ok
   end
 
   defp enter_zone(world_id, instance_id, entity, character) do
