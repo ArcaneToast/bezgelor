@@ -29,8 +29,7 @@ Within each area the most gameplay-relevant entries come first.
   "where" of each entry is `module:attribute` unless it names a config key.
 * A few are **config keys** (`config :bezgelor_world, key: value`, set in
   `config/dev.exs` or `config/runtime.exs`): `gm_commands_for_all`,
-  `taxi_flight`, `taxi_flight_speed`, `:tradeskills`, `:lockouts`,
-  `:mythic_plus`, `:maintenance_mode`, `:motd`. Prefer this route for anything
+  `taxi_flight`, `taxi_flight_speed`. Prefer this route for anything
   that is a tunable rather than a protocol constant: **when you touch a
   "to tune" attribute, move it to config** (read it with
   `Application.get_env(:bezgelor_world, :key, @default)`, as
@@ -38,9 +37,6 @@ Within each area the most gameplay-relevant entries come first.
 * Values that come from a data file (`creature_auto_attacks.json` and the other
   extracted JSON) are changed in `tools/tbl_extractor/` and re-extracted, not
   in Elixir.
-* Dead code: `BezgelorCore.Experience`, `CharacterStats`, `Chat.range/1`
-  and the legacy `Zone.CreatureDeath` carry numbers nothing reads. They are
-  noted below so nobody tunes the wrong place.
 
 ## Combat: player
 
@@ -167,9 +163,6 @@ Within each area the most gameplay-relevant entries come first.
   live. Where: `zone/creatures.ex` `build_template_from_data/3`,
   `tier_to_level/1`, `calculate_max_health/3`, `calculate_damage/2`. Status:
   designed placeholders.
-- **Legacy template XP (`level x 10`)** in `Zone.CreatureDeath` is not the
-  XP players get; `KillExperience` is. Status: designed, dead path.
-
 ## Death, corpses, respawn
 
 - **Corpse despawn:** min(30 s, respawn / 2), so a corpse never visibly stands
@@ -215,11 +208,6 @@ Within each area the most gameplay-relevant entries come first.
   `handler/client_chat_handler.ex`. Status: NF deviation.
 - **Persistence of XP is immediate** (quest log writes go through at once); NF
   saves on a timer. Status: NF deviation.
-- **Dead code:** `BezgelorCore.Experience` (100 x level^2 curve, cap 60,
-  level-difference table), `CharacterStats`, `Chat.range/1` (30 / 100 units)
-  are unused and contradict the live values. Status: basis unknown, candidates
-  for deletion.
-
 ## Loot
 
 - **Kill credits:** 2 + level^1.6 x 2 x difficulty weight (copper); about 11
@@ -233,12 +221,6 @@ Within each area the most gameplay-relevant entries come first.
 - **Loot goes straight to the killer's bag and purse** (no corpse loot window,
   no group loot rules; the loot-rules UI changes a setting nothing reads).
   Where: `kill_loot.ex`, `group/zone_hooks.ex`. Status: designed.
-- **Need/greed priorities 100 / 50, roll 1-100, luck bonus 1% per 10 luck,
-  "all classes wear specific armor types"** in the older loot-rules module.
-  Where: `loot/loot_rules.ex`. Status: basis unknown (pre-NF scaffolding).
-- **Equipment drop quality tiers** (Good 3 .. Legendary 6) and families.
-  Where: `equipment_drops.ex`. Status: basis unknown (scaffolding).
-
 ## Classes and resources
 
 - **Focus pool: 1000** for Esper, Medic and Spellslinger, regenerating 1.1%
@@ -416,10 +398,6 @@ Within each area the most gameplay-relevant entries come first.
   Where: `server_entity_create.ex` `mount/1`. Status: NF-default.
 - **No riding skill or level requirement, no mount cooldowns, no passengers**;
   `!mount unlock` stands in for item use. Status: designed gap.
-- **Pet XP share 25%** of the enemy's XP goes to a pet. Where:
-  `bezgelor_protocol/handler/pet_handler.ex` `@pet_xp_share`. Status: basis
-  unknown (pre-NF scaffolding).
-
 ## Inventory and vendors
 
 - **Container sizes:** equipped 30, inventory 16, bank 32; bag slots 17-20,
@@ -475,10 +453,6 @@ Within each area the most gameplay-relevant entries come first.
   (NF GlobalChatManager); Zone chat reaches the zone; other channels are not
   ported. Where: `zone/instance.ex` `@local_chat_distance`. Status:
   NF-default.
-- **Chat limits:** 1024 characters per line, 4096 per string, 64 per name.
-  Where: `bezgelor_protocol/validation.ex`. Status: basis unknown (hardening
-  limits, not from the client).
-
 ## Network and session
 
 - **Creature visibility: send at 200 units, forget at 220**, re-check after
@@ -491,14 +465,12 @@ Within each area the most gameplay-relevant entries come first.
 - **Speed anti-cheat:** mounted limit 25, absolute 35 units/s, flag after 3
   violations in 60 s. Where: `handler/movement_speed_update_handler.ex`.
   Status: basis unknown (checked against no client data).
-- **Auth rate limit: 5 attempts per minute per IP.** Where:
-  `handler/auth_handler.ex`. Status: designed.
 - **Character creation limits:** names 3-24 characters, letters first, up to
   100 customisations, 200 bones in [-10, 10]. Where:
   `handler/character_create_handler.ex`. Status: designed (name rules are not
   the client's).
 - **Expected client build 16042**; realm id 1, group 21; the realm list is
-  always this one realm. Where: `connection.ex`, `handler/auth_handler.ex`.
+  always this one realm. Where: `connection.ex`, `handler/realm_auth_handler.ex`.
   Status: NF-default.
 - **Zone call timeout 10 s; at most 20-50 zones start concurrently** (4-8+
   cores). Where: `zone/instance.ex` `@call_timeout`; `zone/manager.ex`
@@ -508,9 +480,6 @@ Within each area the most gameplay-relevant entries come first.
   `@tutorial_worlds`. Status: designed.
 - **One instance per zone** for the open world, instance 1. Where:
   `bezgelor_protocol/handler/world_entry_handler.ex`. Status: designed.
-- **Buff manager shards: 8.** Where: config `:buff_manager_shards`. Status:
-  designed.
-
 ## Economy
 
 - **Storefront mode toggle**, defaulting to **paid**, with currency granted
@@ -518,14 +487,6 @@ Within each area the most gameplay-relevant entries come first.
   *Basis unknown in code: no `:storefront_mode` key or reference exists
   anywhere in `apps/` or `config/` at the time of this sweep, so it is
   recorded intent, not an implemented toggle.*
-- **Respec gold cost 10_00 (10 silver), crafting limits 2 / gathering 3,
-  strict stations, character-scoped discovery, first-tap nodes with a 5 s
-  shared window.** Where: `config/config.exs` `:tradeskills`,
-  `tradeskill_config.ex`. Status: designed (feature toggles, user-tunable).
-- **Gathering node tap duration 10 s; crafting overcharge up to 3.** Where:
-  `gathering/gathering_node.ex`, `crafting/crafting_session.ex`. Status: basis
-  unknown.
-
 ## Instances, dungeons and raids
 
 The per-instance choices live in `docs/dungeons/`, `docs/raids/` and
@@ -566,51 +527,67 @@ guess. Cross-cutting choices are listed here.
   abilities every ~20 s, phase abilities only on their trigger. Basis:
   placeholder in line with guide videos' feel. Where: encounter `phases`
   rotations marked guess. Status: to tune per boss.
-- **Lockout daily reset 10:00 server time**, weekly reset Tuesday (config).
-  Where: `instance/lockout_manager.ex`, config `:lockouts`. Status: designed.
-- **Mythic+ keystones and affixes are our own invention** (WildStar had
-  Challenge dungeons): Fortified +30% trash health / +20% damage, Tyrannical
-  +40% boss health / +15% damage, a 5 s death penalty, season 1. Where:
-  `mythic_plus/affix.ex`, `mythic_run.ex` `@death_penalty`, `mythic_manager.ex`
-  `@current_season`, config `:mythic_plus`. Status: designed, to tune.
-- **Boss ability check every 100 ms.** Where: `instance/boss_encounter.ex`
-  `@ability_tick_interval`. Status: designed.
-- **Group finder: match every 5 s, 30 s to confirm.** Where:
-  `group_finder/group_finder.ex`. Status: designed.
 
-## PvP
+## Admin portal
 
-All of this is pre-NF scaffolding from the phase 11 plan
-(`docs/plans/phase11_pvp_fj_design.md`), not from client tables. Status for
-every item: designed, to tune.
+- **Announcements are ServerRealmBroadcast** (NF `!broadcast message`), at
+  tier **Medium** (centre screen and chat) unless the admin picks High or
+  Low. Each broadcast is encoded once and sent as raw bytes to every
+  connection. Where: `BezgelorWorld.Portal.broadcast_system_message/2`.
+  Status: NF packet; the default tier is designed.
+- **Zone broadcast:** the same packet, sent only to one zone's sessions. NF
+  only broadcasts realm-wide. Where: `Portal.broadcast_to_zone/3`. Status:
+  designed.
+- **Admin item grant: offline characters only**, straight into the bags
+  through `BezgelorWorld.Inventory` (reason PlayerRequested, as
+  `!item add`). An online character is refused, because its connection owns
+  inventory changes. No mail until mail is ported. Where:
+  `Portal.grant_item/3`. Status: designed.
+- **Admin currency grant is a database write.** An online player sees it
+  only after relogging, because no ServerCombatReward is sent. Where:
+  `EconomyLive` and the admin `CharacterDetailLive`. Status: designed, a
+  known gap.
+- **Zone instance info: 1 s timeout**; an instance that doesn't answer is
+  left out of the list. Where: `Portal.list_zone_instances/0`. Status:
+  designed.
+- **Portal refresh intervals:** Server Operations every 10 s, Zone
+  Instances every 5 s. Status: designed.
+- **Dropped from the portal** (backed by invented code that never reached
+  the game): maintenance mode, MOTD, zone restart, the Events page (public
+  events and world bosses), dungeon instances, lockouts, teleport out, mail
+  gifts, the guild and tradeskill tabs, and fake analytics counters (CPU now
+  shows "n/a"). What each becomes is in
+  `docs/research/2026-10-10-portal-audit.md`. Status: dropped (F1).
 
-- **Rating:** start 1500, bounds 0-5000, K-factor 40 (new), 24 (established),
-  16 (veteran). Where: `pvp/rating.ex`.
-- **Rating decay:** 50 points per week of inactivity above 2000, floor 2000,
-  checked daily (Tuesday). Where: `pvp/rating_decay.ex`,
-  `pvp/season_scheduler.ex`.
-- **Seasons last 12 weeks.** Where: `pvp/season.ex`.
-- **Deserter:** 15 minutes, doubling per stack to a 1 h cap, 5 stacks. Where:
-  `pvp/deserter.ex`.
-- **Queues:** arena rating window 100 widening by 50 every 30 s up to 500, max
-  wait 10 min (battlegrounds 30 min, 4-10 per team), pop check every 5 s.
-  Where: `pvp/arena_queue.ex`, `pvp/battleground_queue.ex`.
-- **Matches:** arena 30 s prep, 10 min rounds, dampening from 5 min; battleground
-  60 s prep, 20 min, score limit 1600; warplot 2 min prep, 40 min, 5000 to win.
-  Where: `pvp/arena_instance.ex`, `battleground_instance.ex`,
-  `warplot_instance.ex`.
-- **Duels:** 30 s to accept, 5 s countdown, 40-unit boundary with 5 s grace,
-  10 min cap. Where: `pvp/duel_manager.ex`.
-- **PvP respawn:** 30 s base, 15 s waves, 3 s graveyard protection. Where:
-  `pvp/respawn.ex`.
+## Codebase scope (F1 cleanup)
+
+- **Handler registrations must use an opcode the client has.** An unknown
+  one is skipped with a `[Handlers]` warning rather than crashing boot.
+  Where: `BezgelorWorld.HandlerRegistration`. Status: designed.
+- **AchievementHandler kept:** the login achievement list, and the checker
+  the achievement triggers will feed. Achievement title grants are logged
+  and skipped until titles are ported. Status: kept or stubbed.
+- **Kept, though not sent yet:** oracle-tested NF packets ServerPathMission*,
+  ServerPathRefresh, ServerFlightPathAdd and Clear, ServerBuybackItems,
+  ServerSpellFinish, ServerRewardPropertySet and ClientVehicleDisembark.
+  Status: kept.
+- **BezgelorData tables for removed systems kept** (tradeskills, events,
+  world bosses, instances, Mythic+ affixes, PvP, housing, titles, loot and
+  harvest tables, resource spawns): instance data is being added
+  concurrently and the tables are cheap to load. Trim each family when its
+  feature is rebuilt. Status: kept.
+- **HarvestNodeManager dropped:** its nodes never became zone entities or
+  reached a client. The resource spawn data stays for the gathering port.
+  Status: dropped.
+- **49 invented tables dropped** (all empty) by
+  `20261011000000_drop_invented_system_tables`; `down/0` recreates them from
+  a schema dump. `accounts.active_title_id` and the `events.*` and
+  `instances.*` permission seeds are kept. Status: dropped or kept (F1).
 
 ## Logging, testing and tooling
 
 - **The headless client oracle-checks each received batch in parallel**
   (one emulator process per packet). Status: designed.
-- **Event scheduler checks every 60 s** and "simulates with a random check" for
-  some conditions. Where: `event_scheduler.ex`. Status: basis unknown
-  (scaffolding).
 - **`docs/protocol_deviations.md`** lists where we differ from NF on the wire
   (for example 4-bit versus 64-bit enums); those are bugs in NF, not designed
   values, and are not repeated here.
