@@ -2220,7 +2220,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
       {mount, outbound} = Mounts.summon(player, effect, WorldManager.generate_guid(:vehicle))
       send_mount_outbound(state, guid, outbound)
-      send(connection, {:control_unit, mount.guid})
+      send(connection, {:control_unit, mount.guid, :mount})
       state = put_in(state.player_info[guid].mount, mount)
       send_pilot_visuals(state, guid, mount, true)
       Logger.info("Player #{guid} mounted #{mount.guid} (spell #{mount.spell4_id})")

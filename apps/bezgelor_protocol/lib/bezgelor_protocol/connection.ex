@@ -221,10 +221,17 @@ defmodule BezgelorProtocol.Connection do
      update_in(state.session_data[:visible_creatures], &MapSet.put(&1 || MapSet.new(), guid))}
   end
 
-  # The unit this player's movement controls (a dead player's ghost), or nil
-  # for its own; set by the zone instance (NexusForever Player.SetControl).
+  # The unit this player's movement controls (a dead player's ghost, or its
+  # mount), or nil for its own; set by the zone instance (NexusForever
+  # Player.SetControl).
   def handle_info({:control_unit, guid}, state) do
-    {:noreply, put_in(state.session_data[:control_guid], guid)}
+    session = state.session_data |> Map.put(:control_guid, guid) |> Map.delete(:mount_guid)
+    {:noreply, %{state | session_data: session}}
+  end
+
+  def handle_info({:control_unit, guid, :mount}, state) do
+    session = state.session_data |> Map.put(:control_guid, guid) |> Map.put(:mount_guid, guid)
+    {:noreply, %{state | session_data: session}}
   end
 
   # Abilities granted in play (level up): their Ability bag indexes follow the
