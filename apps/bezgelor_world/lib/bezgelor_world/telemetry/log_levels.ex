@@ -62,8 +62,16 @@ defmodule BezgelorWorld.Telemetry.LogLevels do
         "BezgelorWorld.Zone.Loot",
         "BezgelorWorld.Zone.Duel",
         "BezgelorWorld.Zone.Script",
-        "BezgelorWorld.Zone.PlayerQuests"
+        "BezgelorWorld.Zone.PlayerQuests",
+        "BezgelorWorld.Zone.InstanceHooks"
       ]
+    },
+    %{
+      id: :instances,
+      label: "Instances",
+      description: "Instanced maps: entry, map locks, lockouts, resets, unloading (F4)",
+      include: ["BezgelorWorld.Instances", "BezgelorWorld.Zone.InstanceHooks"],
+      exclude: []
     },
     %{
       id: :spells,

@@ -82,6 +82,8 @@ defmodule BezgelorWorld.Telemetry do
       counter("bezgelor.social.chat_line.count", tags: [:channel], description: "Accepted chat lines"),
       counter("bezgelor.duel.started.count", tags: [:zone_id], description: "Duels started"),
       counter("bezgelor.script.error.count", tags: [:zone_id], description: "Zone script hook errors"),
+      counter("bezgelor.instance.created.count", tags: [:kind], description: "Instanced map instances created"),
+      counter("bezgelor.instance.refused.count", tags: [:reason], description: "Instance entries refused"),
       counter("bezgelor.spell.effect.unhandled.count",
         tags: [:type],
         description: "Spell effect rows with no handler"

@@ -54,6 +54,7 @@ defmodule BezgelorWorld.Instances.Manager do
 
   @impl true
   def init(_opts) do
+    Logger.metadata(service: :instances)
     Process.send_after(self(), :tick, @tick_ms)
     send(self(), :expire_lockouts)
     state = %{dir: Directory.new(max_saved_id()), monitors: %{}}
