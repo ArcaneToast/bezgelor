@@ -184,9 +184,9 @@ All of these live in `BezgelorWorld.Quest.ObjectiveRules` (matching) and
   ClientZoneChange → call 7057, ClientCommunicatorAction → Mentioned, accept,
   six real crate spawns activated, turn in.
   - World entry now allows 90 s, because every packet is oracle-checked.
-  - Under heavy machine load (load average ~25 while other agents ran), the
-    older e2e tests timed out waiting behind the oracle. Running alone, the
-    new one passes in ~30 s.
+  - After rebasing onto main, all 9 e2e tests pass. Earlier, under heavy
+    machine load (load average ~25), the older ones timed out waiting behind
+    the oracle.
 
 ## Open questions (need the client)
 
