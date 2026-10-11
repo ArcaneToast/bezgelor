@@ -1,0 +1,287 @@
+defmodule BezgelorWorld.DayOne.Knowledge do
+  @moduledoc """
+  What the day-one bot knows about the game, from the client's tables (the
+  client has the same: quest givers and receivers from Creature2, objectives
+  from QuestObjective, map markers from WorldLocation2, TargetGroup) and from
+  the world's spawn list (where a player would read a guide or see the "!"
+  on the map). Pure lookups, cached per world in `:persistent_term`.
+
+  `plan/1` sorts an objective into what has to be done for it:
+
+    * `{:kill, creature_ids}` - kill one of these (KillCreature, KillTargetGroup(s),
+      named kills, VirtualCollect and CollectItem from monsters)
+    * `{:activate, creature_ids}` - use one of these (ActivateEntity, SucceedCSI,
+      ActivateTargetGroup(Checklist), Unknown10, VirtualCollect objects, GatheResource)
+    * `{:talk, creature_ids}` - interact (TalkTo, TalkToTargetGroup)
+    * `{:location, [{world, position}]}` - go there (EnterArea, marker objectives)
+    * `{:zone, world_zone_id}` - enter a WorldZone (EnterZone)
+    * `{:spell, spell4_id, creature_ids}` - cast a spell (SpellSuccess)
+    * `{:quest, quest_id}` - complete another quest (CompleteQuest)
+    * `{:event, data}` - a public event (CompleteEvent)
+    * `{:unsupported, reason}` - nothing the bot (or the server) can drive
+  """
+
+  alias BezgelorData.Store
+  alias BezgelorWorld.Quest.Info
+
+  # QuestObjectiveType
+  @kill_types [2, 46]
+  @kill_group_types [8, 16]
+  @activate_types [5, 9, 12]
+  @activate_group_types [14, 23]
+
+  @doc "Quest info (`BezgelorWorld.Quest.Info`), or nil."
+  def info(quest_id) do
+    case Info.get(quest_id) do
+      {:ok, info} -> info
+      :error -> nil
+    end
+  end
+
+  @doc "A localized text, or nil."
+  def text(0), do: nil
+  def text(nil), do: nil
+
+  def text(id) do
+    case Store.get(:texts, id) do
+      {:ok, text} when is_binary(text) -> text
+      _ -> nil
+    end
+  end
+
+  @doc "A quest's title."
+  def title(quest_id) do
+    case Store.get_quest(quest_id) do
+      {:ok, q} -> text(Map.get(q, :localizedTextIdTitle))
+      :error -> nil
+    end
+  end
+
+  @doc "An objective's text (short, then full)."
+  def objective_text(objective_id) do
+    case Store.get_quest_objective(objective_id) do
+      {:ok, o} -> text(Map.get(o, :localizedTextIdShort)) || text(Map.get(o, :localizedTextIdFull))
+      :error -> nil
+    end
+  end
+
+  @doc "A creature's name."
+  def creature_name(creature_id) do
+    case Store.get_creature_full(creature_id) do
+      {:ok, c} -> text(Map.get(c, :localizedTextIdName))
+      :error -> nil
+    end
+  end
+
+  @doc "A creature's full Creature2 row, or nil."
+  def creature(creature_id) do
+    case Store.get_creature_full(creature_id) do
+      {:ok, c} -> c
+      :error -> nil
+    end
+  end
+
+  # -- spawns -------------------------------------------------------------------
+
+  @doc """
+  The world's spawns (creatures, objects and resources) by creature id:
+  `%{creature_id => [%{position, area_id}]}`.
+  """
+  def spawns(world_id) do
+    cached({:spawns, world_id}, fn ->
+      case Store.get_creature_spawns(world_id) do
+        {:ok, data} ->
+          (Map.get(data, :creature_spawns, []) ++ Map.get(data, :object_spawns, []) ++ Map.get(data, :resource_spawns, []))
+          |> Enum.filter(&is_integer(Map.get(&1, :creature_id)))
+          |> Enum.group_by(& &1.creature_id, fn s ->
+            %{position: List.to_tuple(Enum.map(s.position, &(&1 * 1.0))), area_id: Map.get(s, :area_id, 0)}
+          end)
+
+        :error ->
+          %{}
+      end
+    end)
+  end
+
+  @doc "Spawns of any of `creature_ids` in the world: [{creature_id, spawn}]."
+  def spawns_of(world_id, creature_ids) do
+    all = spawns(world_id)
+    for cid <- creature_ids, spawn <- Map.get(all, cid, []), do: {cid, spawn}
+  end
+
+  @doc """
+  Quests offered by creatures spawned in this world:
+  `%{quest_id => [{giver creature id, position}]}`.
+  """
+  def quests_offered(world_id) do
+    cached({:offered, world_id}, fn ->
+      for {cid, spawns} <- spawns(world_id),
+          c = creature(cid),
+          c != nil,
+          quest_id <- quest_ids(c, "questIdGiven"),
+          spawn <- spawns,
+          reduce: %{} do
+        acc -> Map.update(acc, quest_id, [{cid, spawn.position}], &[{cid, spawn.position} | &1])
+      end
+    end)
+  end
+
+  @doc "Receivers of a quest spawned in this world: [{creature id, position}]."
+  def receivers_in(world_id, quest_id) do
+    receivers = BezgelorWorld.Quest.Relations.receivers(quest_id)
+    for {cid, spawn} <- spawns_of(world_id, receivers), do: {cid, spawn.position}
+  end
+
+  defp quest_ids(creature, prefix) do
+    for i <- 0..24,
+        key = String.to_atom(prefix <> String.pad_leading(Integer.to_string(i), 2, "0")),
+        q = Map.get(creature, key, 0),
+        is_integer(q) and q > 0,
+        do: q
+  end
+
+  # -- target groups ---------------------------------------------------------------
+
+  @doc "Creature ids in a TargetGroup (groups of groups expanded)."
+  def group_members(group_id), do: group_members(group_id, MapSet.new())
+
+  defp group_members(0, _seen), do: []
+
+  defp group_members(group_id, seen) do
+    if MapSet.member?(seen, group_id) do
+      []
+    else
+      case Store.get_target_group(group_id) do
+        {:ok, group} ->
+          members = for i <- 0..6, m = Map.get(group, :"data#{i}", 0), m != 0, do: m
+
+          case Map.get(group, :type) do
+            t when t in [1, 9] -> members
+            t when t in [10, 11] -> Enum.flat_map(members, &group_members(&1, MapSet.put(seen, group_id)))
+            _ -> []
+          end
+
+        :error ->
+          []
+      end
+    end
+  end
+
+  # -- objectives --------------------------------------------------------------------
+
+  @doc "What to do for an objective (see the moduledoc)."
+  def plan(%{type: type, data: data} = o) do
+    tg = Map.get(o, :target_group, 0)
+    named = named(data, tg)
+
+    cond do
+      type in @kill_types -> {:kill, [data]}
+      type in @kill_group_types -> {:kill, group_members(data)}
+      type == 15 -> {:kill, if(creature(data), do: [data], else: group_members(data))}
+      # ActivateEntity without data or group: a map marker ("Investigate ...").
+      type == 5 and data == 0 and tg == 0 -> location_plan(o)
+      type in @activate_types and named != [] -> {:activate, named}
+      type in @activate_group_types -> {:activate, group_members(data)}
+      type == 10 -> {:activate, if(creature(data), do: [data], else: group_members(data))}
+      type == 21 -> {:activate, [data]}
+      type == 32 and tg != 0 -> virtual_collect(tg)
+      type == 3 -> {:talk, named}
+      type == 18 -> {:talk, group_members(data)}
+      type == 22 -> location_plan(o)
+      type == 17 -> {:zone, data}
+      type in [11, 13, 35, 36] -> {:spell, data, group_members(tg)}
+      type == 24 -> {:quest, data}
+      type == 4 and tg != 0 -> {:kill, group_members(tg)}
+      type == 4 -> {:unsupported, "CollectItem #{data} without a TargetGroup (gathering, salvage or crafting)"}
+      type == 25 -> {:event, data}
+      type in [33, 38] -> {:unsupported, "tradeskill objective (type #{type})"}
+      true -> {:unsupported, "objective type #{type}, data #{data}, TargetGroup #{tg}"}
+    end
+  end
+
+  defp named(data, tg) do
+    cond do
+      data != 0 and creature(data) != nil and data != tg -> [data]
+      tg != 0 -> group_members(tg)
+      data != 0 -> group_members(data)
+      true -> []
+    end
+  end
+
+  # VirtualCollect: from objects (activate) or monsters (kill), whichever the group holds.
+  defp virtual_collect(tg) do
+    members = group_members(tg)
+    if Enum.any?(members, &activatable?/1), do: {:activate, members}, else: {:kill, members}
+  end
+
+  @doc "Does the creature have an activate spell (an object to use)?"
+  def activatable?(creature_id) do
+    case creature(creature_id) do
+      nil -> false
+      c -> Enum.any?(0..3, &(Map.get(c, :"spell4IdActivate0#{&1}", 0) != 0))
+    end
+  end
+
+  defp location_plan(o) do
+    case locations(o) do
+      [] -> {:unsupported, "location objective without a map marker"}
+      places -> {:location, places}
+    end
+  end
+
+  @doc "An objective's WorldLocation2 markers: [{world_id, position}]."
+  def locations(o) do
+    for id <- Map.get(o, :locations, []),
+        {:ok, l} <- [Store.get_world_location(id)],
+        do: {l.worldId, {l.position0 * 1.0, l.position1 * 1.0, l.position2 * 1.0}}
+  end
+
+  @doc "A place in WorldZone `zone_id` of the world: a marker of the zone, or a spawn in it."
+  def place_in_zone(world_id, zone_id) do
+    markers =
+      for l <- Store.get_world_locations_for_zone(zone_id),
+          Map.get(l, :worldId) == world_id,
+          do: {l.position0 * 1.0, l.position1 * 1.0, l.position2 * 1.0}
+
+    case markers do
+      [p | _] ->
+        p
+
+      [] ->
+        Enum.find_value(spawns(world_id), fn {_cid, spawns} ->
+          Enum.find_value(spawns, &(&1.area_id == zone_id && &1.position))
+        end)
+    end
+  end
+
+  @doc """
+  The WorldZone at a point, as the client would report it (it reads its map;
+  here: the area of the nearest spawn within 300 units), or nil.
+  """
+  def area_at(world_id, position) do
+    points =
+      cached({:areas, world_id}, fn ->
+        for {_cid, spawns} <- spawns(world_id), sp <- spawns, sp.area_id not in [0, nil], do: {sp.position, sp.area_id}
+      end)
+
+    case Enum.min_by(points, fn {p, _} -> distance(p, position) end, fn -> nil end) do
+      {p, area} -> if distance(p, position) <= 300, do: area
+      nil -> nil
+    end
+  end
+
+  @doc "Distance between two points."
+  def distance({a, b, c}, {x, y, z}), do: :math.sqrt((a - x) ** 2 + (b - y) ** 2 + (c - z) ** 2)
+
+  defp cached(key, fun) do
+    case :persistent_term.get({__MODULE__, key}, nil) do
+      nil ->
+        value = fun.()
+        :persistent_term.put({__MODULE__, key}, value)
+        value
+
+      value ->
+        value
+    end
+  end
+end

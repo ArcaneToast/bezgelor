@@ -17,7 +17,18 @@ defmodule BezgelorWorld.TestClient do
   alias BezgelorCrypto.PacketCrypt
   alias BezgelorProtocol.{ClientOracle, Framing, Opcode, PacketWriter}
 
-  defstruct socket: nil, crypt: nil, buffer: <<>>, inbox: [], oracle?: false, oracle_skip: []
+  defstruct socket: nil,
+            crypt: nil,
+            buffer: <<>>,
+            inbox: [],
+            oracle?: false,
+            oracle_skip: [],
+            # `record_failures/1`: oracle rejections and unknown opcodes are kept
+            # here ({opcode, payload, reason}) instead of failing the test.
+            failures: nil,
+            # Verdicts already given, by {opcode, payload} hash: identical bytes
+            # get the same verdict, so they're checked once.
+            checked: MapSet.new()
 
   @type t :: %__MODULE__{}
 
@@ -93,6 +104,16 @@ defmodule BezgelorWorld.TestClient do
   """
   def skip_oracle(client, opcodes), do: %{client | oracle_skip: opcodes}
 
+  @doc """
+  Keep oracle rejections and unknown opcodes in `failures` instead of failing
+  (a long-running bot reports them as findings and goes on).
+  """
+  def record_failures(client), do: %{client | failures: []}
+
+  @doc "Take the recorded failures (oldest first) and clear them."
+  def take_failures(%{failures: nil} = client), do: {client, []}
+  def take_failures(client), do: {%{client | failures: []}, Enum.reverse(client.failures)}
+
   @doc "Drop what's in the inbox."
   def clear(client), do: %{client | inbox: []}
 
@@ -131,14 +152,39 @@ defmodule BezgelorWorld.TestClient do
 
     # One emulator process per check: run a batch's checks side by side (a
     # zone sends hundreds of entities on entry).
-    packets
-    |> Task.async_stream(fn {name, payload} -> {name, check(client, name, payload)} end,
-      max_concurrency: String.to_integer(System.get_env("ORACLE_WORKERS", "1")),
-      timeout: :infinity
-    )
-    |> Enum.each(fn {:ok, {name, result}} -> assert {^name, :ok} = {name, result} end)
+    {fresh, checked} =
+      Enum.reduce(packets, {[], client.checked}, fn {name, payload} = packet, {fresh, checked} ->
+        key = :erlang.phash2({name, payload})
+        if MapSet.member?(checked, key), do: {fresh, checked}, else: {[packet | fresh], MapSet.put(checked, key)}
+      end)
 
-    %{client | buffer: rest, inbox: client.inbox ++ packets}
+    results =
+      fresh
+      |> Enum.reverse()
+      |> Task.async_stream(fn {name, payload} -> {name, payload, check(client, name, payload)} end,
+        max_concurrency: String.to_integer(System.get_env("ORACLE_WORKERS", "1")),
+        timeout: :infinity
+      )
+      |> Enum.map(fn {:ok, result} -> result end)
+
+    client =
+      Enum.reduce(results, client, fn
+        {_name, _payload, :ok}, client ->
+          client
+
+        {name, payload, result}, %{failures: failures} = client when is_list(failures) ->
+          %{client | failures: [{name, payload, result} | failures]}
+
+        {name, _payload, result}, client ->
+          assert {^name, :ok} = {name, result}
+          client
+      end)
+
+    # A rejected packet is checked again if it comes again (it isn't cached as fine).
+    rejected = for {name, payload, result} <- results, result != :ok, do: :erlang.phash2({name, payload})
+    checked = Enum.reduce(rejected, checked, &MapSet.delete(&2, &1))
+
+    %{client | buffer: rest, inbox: client.inbox ++ packets, checked: checked}
   end
 
   # Like the real client, accept nothing on the world connection that isn't

@@ -38,3 +38,6 @@ Thumbs.db
 logs/
 apps/bezgelor_data/priv/data/extracted/
 __pycache__/
+
+# Day-one run reports (apps/bezgelor_world/test/e2e/day_one_test.exs)
+/tmp/day_one/

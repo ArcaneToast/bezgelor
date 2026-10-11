@@ -1,0 +1,185 @@
+defmodule BezgelorWorld.DayOne.Report do
+  @moduledoc """
+  What a day-one run did: the quests it accepted and completed (with their
+  times), the levels it reached and when, the counters (kills, deaths, loot,
+  equips, packets), and every blocker - a point where progress stopped: a quest
+  that couldn't be accepted or completed, an objective that didn't advance, a
+  missing spawn, a refused action, an unhandled message, an oracle rejection,
+  a crash. Written as JSON and markdown (`write/2`).
+  """
+
+  defstruct config: %{},
+            started_at: nil,
+            finished_at: nil,
+            runtime_s: 0,
+            result: nil,
+            character: %{},
+            levels: [],
+            quests: %{},
+            blockers: [],
+            counters: %{},
+            worlds: [],
+            notes: []
+
+  @type t :: %__MODULE__{}
+
+  def new(config) do
+    %__MODULE__{config: config, started_at: DateTime.utc_now() |> DateTime.to_iso8601(), counters: %{}}
+  end
+
+  @doc "Count something (kills, deaths, loot_items, ...)."
+  def count(report, key, n \\ 1), do: update_in(report.counters, &Map.update(&1, key, n, fn v -> v + n end))
+
+  @doc "A level reached."
+  def level(report, level, elapsed_s),
+    do: %{report | levels: report.levels ++ [%{level: level, at_s: round1(elapsed_s)}]}
+
+  @doc "A note (context, decisions)."
+  def note(report, text), do: %{report | notes: report.notes ++ [text]}
+
+  @doc "A world entered."
+  def world(report, world_id, elapsed_s, level),
+    do: %{report | worlds: report.worlds ++ [%{world_id: world_id, at_s: round1(elapsed_s), level: level}]}
+
+  @doc "Quest bookkeeping: `event` is :offered | :accepted | :achieved | :completed | :abandoned | :given_up."
+  def quest(report, quest_id, event, attrs \\ %{}) do
+    now = System.monotonic_time(:millisecond)
+
+    entry =
+      Map.get(report.quests, quest_id, %{id: quest_id, title: attrs[:title], level: attrs[:level], events: []})
+
+    entry = Map.merge(entry, Map.drop(attrs, [:title, :level]))
+    entry = %{entry | events: entry.events ++ [%{event: event, at_ms: now}]}
+
+    entry =
+      case event do
+        :accepted -> Map.put(entry, :accepted_ms, now)
+        :completed -> entry |> Map.put(:completed_ms, now) |> Map.put(:duration_s, duration(entry, now))
+        _ -> entry
+      end
+
+    %{report | quests: Map.put(report.quests, quest_id, entry)}
+  end
+
+  defp duration(%{accepted_ms: a}, now) when is_integer(a), do: round1((now - a) / 1000)
+  defp duration(_, _), do: nil
+
+  @doc """
+  A blocker: `kind` (an atom such as :accept_refused, :objective_stuck,
+  :no_spawn, :turn_in_refused, :oracle_rejected, :unknown_opcode, :crash,
+  :unsupported_objective, :npe_stalled), with a quest/objective where it
+  applies, a detail and the server's warnings around it. Repeats of the same
+  {kind, quest, objective, detail} are counted, not listed again.
+  """
+  def blocker(report, kind, attrs) do
+    key = {kind, attrs[:quest], attrs[:objective], attrs[:detail]}
+
+    case Enum.find_index(report.blockers, &(&1.key == key)) do
+      nil ->
+        entry =
+          %{key: key, kind: kind, count: 1}
+          |> Map.merge(Map.new(attrs))
+          |> Map.update(:logs, [], &Enum.take(Enum.uniq(&1), 12))
+
+        %{report | blockers: report.blockers ++ [entry]}
+
+      i ->
+        %{report | blockers: List.update_at(report.blockers, i, &%{&1 | count: &1.count + 1})}
+    end
+  end
+
+  @doc "Finish: totals and timing."
+  def finish(report, result, elapsed_s) do
+    %{report | result: result, runtime_s: round1(elapsed_s), finished_at: DateTime.utc_now() |> DateTime.to_iso8601()}
+  end
+
+  @doc "Write `<base>.json` and `<base>.md`; returns the two paths."
+  def write(report, base) do
+    File.mkdir_p!(Path.dirname(base))
+    json = base <> ".json"
+    md = base <> ".md"
+    File.write!(json, Jason.encode_to_iodata!(to_map(report), pretty: true))
+    File.write!(md, markdown(report))
+    {json, md}
+  end
+
+  @doc "A plain map for JSON (keys made strings, tuples made lists)."
+  def to_map(report) do
+    report
+    |> Map.from_struct()
+    |> Map.update!(:quests, fn quests ->
+      quests |> Map.values() |> Enum.sort_by(&(&1[:accepted_ms] || &1[:completed_ms] || 0)) |> Enum.map(&clean/1)
+    end)
+    |> Map.update!(:blockers, fn blockers -> Enum.map(blockers, &(&1 |> Map.delete(:key) |> clean())) end)
+    |> clean()
+  end
+
+  defp clean(%{__struct__: _} = s), do: s |> Map.from_struct() |> clean()
+  defp clean(map) when is_map(map), do: Map.new(map, fn {k, v} -> {to_string(k), clean(v)} end)
+  defp clean(list) when is_list(list), do: Enum.map(list, &clean/1)
+  defp clean(tuple) when is_tuple(tuple), do: tuple |> Tuple.to_list() |> clean()
+  defp clean(other), do: other
+
+  @doc "The markdown summary."
+  def markdown(report) do
+    c = report.config
+    completed = report.quests |> Map.values() |> Enum.filter(&Map.has_key?(&1, :completed_ms)) |> Enum.sort_by(& &1.completed_ms)
+    open = report.quests |> Map.values() |> Enum.reject(&Map.has_key?(&1, :completed_ms)) |> Enum.sort_by(&(&1[:accepted_ms] || 0))
+    final = report.character[:level]
+
+    """
+    # Day one: #{c[:class_name]} (#{c[:faction_name]}), #{c[:mode]} mode
+
+    - Result: **#{report.result}**; reached level **#{final}** (target #{c[:target_level]})
+    - Runtime: #{report.runtime_s} s (#{Float.round(report.runtime_s / 60, 1)} min)
+    - Character: #{inspect(report.character)}
+    - Quests completed: #{length(completed)}; accepted but not completed: #{length(open)}
+    - Blockers: #{length(report.blockers)} distinct (#{Enum.sum(Enum.map(report.blockers, & &1.count))} occurrences)
+    - Counters: #{report.counters |> Enum.sort() |> Enum.map_join(", ", fn {k, v} -> "#{k} #{if is_integer(v), do: v, else: inspect(v)}" end)}
+
+    ## Levels
+
+    | Level | At (s) |
+    |---|---|
+    #{Enum.map_join(report.levels, "\n", &"| #{&1.level} | #{&1.at_s} |")}
+
+    ## Worlds
+
+    #{Enum.map_join(report.worlds, "\n", &"- world #{&1.world_id} at #{&1.at_s} s (level #{&1.level})")}
+
+    ## Quests completed
+
+    | # | Quest | Title | Level | Time (s) |
+    |---|---|---|---|---|
+    #{completed |> Enum.with_index(1) |> Enum.map_join("\n", fn {q, i} -> "| #{i} | #{q.id} | #{q[:title]} | #{q[:level]} | #{q[:duration_s]} |" end)}
+
+    ## Quests not completed
+
+    | Quest | Title | Level | Last state |
+    |---|---|---|---|
+    #{Enum.map_join(open, "\n", fn q -> "| #{q.id} | #{q[:title]} | #{q[:level]} | #{q.events |> List.last() |> Map.get(:event)} |" end)}
+
+    ## Blockers
+
+    #{Enum.map_join(report.blockers, "\n\n", &blocker_md/1)}
+
+    ## Notes
+
+    #{Enum.map_join(report.notes, "\n", &"- #{&1}")}
+    """
+  end
+
+  defp blocker_md(b) do
+    where =
+      [b[:quest] && "quest #{b[:quest]}#{if b[:quest_title], do: " (#{b[:quest_title]})"}", b[:objective] && "objective #{b[:objective]}"]
+      |> Enum.reject(&is_nil/1)
+      |> Enum.join(", ")
+
+    logs = Enum.map_join(b[:logs] || [], "\n", &"    > #{String.replace(&1, "\n", " ")}")
+
+    "- **#{b.kind}** ×#{b.count}#{if where != "", do: " (#{where})"}: #{b[:detail]}" <>
+      if(logs != "", do: "\n" <> logs, else: "")
+  end
+
+  defp round1(n) when is_number(n), do: Float.round(n * 1.0, 1)
+end

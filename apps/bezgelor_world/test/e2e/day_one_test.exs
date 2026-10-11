@@ -1,0 +1,184 @@
+defmodule BezgelorWorld.E2E.DayOneTest do
+  @moduledoc """
+  "Day one" (master plan, Wave B exit criterion): a new character of a class
+  is created through the real protocol and plays from its starting zone,
+  headless (`BezgelorWorld.DayOne.Bot` on `BezgelorWorld.TestClient`, every
+  server packet checked by the client's parser), towards level 15 with quests,
+  loot, events and paths. The run writes a report (JSON and markdown) of the
+  quests completed, the levels reached and every blocker found.
+
+  Slow (tens of minutes per class): tagged `:day_one`, excluded by default.
+
+      cd apps/bezgelor_world
+      mix test test/e2e/day_one_test.exs --include day_one
+
+  Environment (all optional):
+
+    * `DAY_ONE_CLASSES` - comma list of warrior, engineer, esper, medic,
+      stalker, spellslinger (default `warrior`)
+    * `DAY_ONE_MODES` - comma list of `strict` (no GM shortcuts but
+      `!teleport`) and `fast` (GM experience when content runs out); default `fast`
+    * `DAY_ONE_FACTION` - `exile` (default) or `dominion`
+    * `DAY_ONE_START` - `novice` (default; the New Player Experience, where
+      new characters start) or `veteran` (the faction's level 3 start on Nexus)
+    * `DAY_ONE_TARGET_LEVEL` (15), `DAY_ONE_TIME_BUDGET` (seconds per run, 3600)
+    * `DAY_ONE_REPORT_DIR` (default `tmp/day_one` under the umbrella root)
+    * `DAY_ONE_ORACLE` - `0` to skip the client parser (faster; default on
+      when the client is installed)
+  """
+  use ExUnit.Case, async: false
+  import BezgelorDb.DataCase, only: [ensure_realm: 0]
+
+  alias BezgelorDb.{Accounts, Repo}
+  alias BezgelorProtocol.TcpListener
+  alias BezgelorWorld.DayOne.{Bot, LogCapture, Report}
+
+  @moduletag :day_one
+  @moduletag :database
+  @moduletag timeout: :infinity
+
+  @classes %{"warrior" => 1, "engineer" => 2, "esper" => 3, "medic" => 4, "stalker" => 5, "spellslinger" => 7}
+  @factions %{"exile" => 167, "dominion" => 166}
+  # CharacterCreationStart: Novice (PreTutorial) and Nexus (Veteran).
+  @starts %{"novice" => 4, "veteran" => 3}
+  # The open worlds each faction levels through after its start: Exile
+  # Northern Wilds (426) then Alizar (51: Algoroc, Thayd, Galeras); Dominion
+  # Levian Bay (1387) then Alizar (Celestion).
+  @worlds %{167 => [426, 51], 166 => [1387, 51]}
+
+  setup_all do
+    {:ok, _} =
+      TcpListener.start_link(
+        port: 0,
+        handler: BezgelorProtocol.Connection,
+        handler_opts: [connection_type: :world],
+        name: :e2e_day_one_listener
+      )
+
+    on_exit(fn -> TcpListener.stop(:e2e_day_one_listener) end)
+    {:ok, port: TcpListener.get_port(:e2e_day_one_listener)}
+  end
+
+  setup do
+    # One sandbox owner for the whole run, shared with the server's processes,
+    # and not timed out (a run takes much longer than the default 2 minutes).
+    owner = Ecto.Adapters.SQL.Sandbox.start_owner!(Repo, shared: true, ownership_timeout: :infinity)
+    on_exit(fn -> Ecto.Adapters.SQL.Sandbox.stop_owner(owner) end)
+
+    # As a live server: quests, paths, progress and abilities in the database;
+    # class passives on entry; GM commands (the bot uses !teleport for travel,
+    # and fast mode its experience shortcuts).
+    saved =
+      for key <- [:quest_store, :path_store, :progress_store, :duel_store, :ability_store, :innate_passives, :gm_commands_for_all],
+          do: {key, Application.fetch_env(:bezgelor_world, key)}
+
+    Application.put_env(:bezgelor_world, :quest_store, BezgelorWorld.Quest.DbStore)
+    Application.put_env(:bezgelor_world, :path_store, BezgelorWorld.Path.DbStore)
+    Application.put_env(:bezgelor_world, :progress_store, BezgelorWorld.Progress.DbStore)
+    Application.put_env(:bezgelor_world, :duel_store, BezgelorWorld.Duel.DbStore)
+    Application.put_env(:bezgelor_world, :ability_store, :db)
+    Application.put_env(:bezgelor_world, :innate_passives, true)
+    Application.put_env(:bezgelor_world, :gm_commands_for_all, true)
+    previous_level = LogCapture.attach()
+
+    # Characters are created in the configured realm (CharacterCreateHandler).
+    realm = ensure_realm()
+    saved_realm = Application.fetch_env(:bezgelor_realm, :realm_id)
+    Application.put_env(:bezgelor_realm, :realm_id, realm.id)
+
+    on_exit(fn ->
+      LogCapture.detach(previous_level)
+
+      case saved_realm do
+        {:ok, v} -> Application.put_env(:bezgelor_realm, :realm_id, v)
+        :error -> Application.delete_env(:bezgelor_realm, :realm_id)
+      end
+
+      for {key, value} <- saved do
+        case value do
+          {:ok, v} -> Application.put_env(:bezgelor_world, key, v)
+          :error -> Application.delete_env(:bezgelor_world, key)
+        end
+      end
+    end)
+
+    :ok
+  end
+
+  test "day one: new characters level through their starting zones", ctx do
+    classes = env_list("DAY_ONE_CLASSES", "warrior")
+    modes = env_list("DAY_ONE_MODES", "fast")
+    faction = Map.fetch!(@factions, System.get_env("DAY_ONE_FACTION", "exile"))
+    start = Map.fetch!(@starts, System.get_env("DAY_ONE_START", "novice"))
+    target = String.to_integer(System.get_env("DAY_ONE_TARGET_LEVEL", "15"))
+    budget = String.to_integer(System.get_env("DAY_ONE_TIME_BUDGET", "3600"))
+    dir = System.get_env("DAY_ONE_REPORT_DIR", Path.expand("../../../../tmp/day_one", __DIR__))
+    oracle = System.get_env("DAY_ONE_ORACLE", "1") != "0"
+
+    reports =
+      for class_name <- classes, mode <- modes do
+        class = Map.fetch!(@classes, class_name)
+        {creation_id, race} = creation(class, faction, start)
+        email = "dayone#{System.unique_integer([:positive])}@test.com"
+        {:ok, account} = Accounts.create_account(email, "password123")
+        session_key = :crypto.strong_rand_bytes(16)
+        {:ok, account} = Accounts.update_session_key(account, Base.encode16(session_key))
+        _ = Repo
+
+        config = %{
+          port: ctx.port,
+          account: account,
+          email: email,
+          session_key: session_key,
+          creation_id: creation_id,
+          class: class,
+          class_name: class_name,
+          race: race,
+          faction: faction,
+          faction_name: if(faction == 167, do: "Exile", else: "Dominion"),
+          start: start,
+          path: 0,
+          mode: Map.fetch!(%{"strict" => :strict, "fast" => :fast}, mode),
+          target_level: target,
+          time_budget_s: budget,
+          worlds: Map.fetch!(@worlds, faction),
+          oracle: oracle
+        }
+
+        report =
+          try do
+            Bot.run(config)
+          rescue
+            e -> IO.puts(Exception.format(:error, e, __STACKTRACE__)); reraise e, __STACKTRACE__
+          end
+        {json, md} = Report.write(report, Path.join(dir, "#{class_name}-#{mode}"))
+        IO.puts("\n[day one] #{class_name} #{mode}: level #{report.character[:level]}, #{map_size(report.quests)} quests seen, #{length(report.blockers)} blockers, #{report.runtime_s} s -> #{md}, #{json}")
+        report
+      end
+
+    for report <- reports do
+      # The run itself must get going: a character, a world, a quest.
+      assert report.character[:id], "no character was created"
+      refute Enum.any?(report.blockers, &(&1.kind == :crash)), "the run crashed: #{inspect(Enum.find(report.blockers, &(&1.kind == :crash)))}"
+    end
+  end
+
+  defp env_list(name, default), do: name |> System.get_env(default) |> String.split(",", trim: true) |> Enum.map(&String.trim/1)
+
+  # A CharacterCreation row for the class, faction and start (sex 0, a Human
+  # where the faction has one).
+  defp creation(class, faction, start) do
+    rows =
+      BezgelorData.Store.list(:character_creations)
+      |> Enum.filter(fn r ->
+        g = &(Map.get(r, &1) || Map.get(r, String.to_atom(to_string(&1))))
+        g.(:classId) == class and g.(:factionId) == faction and g.(:characterCreationStartEnum) == start and g.(:sex) == 0 and g.(:enabled) != false
+      end)
+      |> Enum.sort_by(&{Map.get(&1, :raceId) != 1, Map.get(&1, :id) || Map.get(&1, :ID)})
+
+    case rows do
+      [r | _] -> {Map.get(r, :id) || Map.get(r, :ID), Map.get(r, :raceId)}
+      [] -> flunk("no CharacterCreation row for class #{class}, faction #{faction}, start #{start}")
+    end
+  end
+end

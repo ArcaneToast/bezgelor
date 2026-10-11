@@ -1,0 +1,247 @@
+defmodule BezgelorWorld.DayOne.Wire do
+  @moduledoc """
+  The client messages the day-one bot sends, written the way the client's
+  pack functions write them (bit-packed, no byte alignment), and the few
+  server messages it reads. Layouts are the ones the handlers parse; each is
+  noted with its fields.
+  """
+
+  import Bitwise
+
+  alias BezgelorProtocol.{PacketReader, PacketWriter}
+
+  # -- client messages --------------------------------------------------------------
+
+  @doc "ClientCharacterCreate: CharacterCreationId u32, Name wide string, Path 3, customisation u32 count + labels + values, bones u32 count + floats."
+  def character_create(creation_id, name, path) do
+    PacketWriter.new()
+    |> PacketWriter.write_uint32(creation_id)
+    |> PacketWriter.write_wide_string(name)
+    |> PacketWriter.write_bits(path, 3)
+    |> PacketWriter.write_uint32(0)
+    |> PacketWriter.write_uint32(0)
+    |> PacketWriter.to_binary()
+  end
+
+  @doc "ClientCharacterSelect: CharacterId u64."
+  def character_select(id), do: PacketWriter.new() |> PacketWriter.write_uint64(id) |> PacketWriter.to_binary()
+
+  @doc "ClientEnteredWorld: the client finished loading (u16, the zone it thinks it's in)."
+  def entered_world(zone_id), do: <<zone_id::little-16>>
+
+  @doc "ClientEntityInteract: UnitId u32, InteractionType 7 bits (TalkTo 0x25, Vendor 0x31)."
+  def interact(unit, type \\ 0x25),
+    do: PacketWriter.new() |> PacketWriter.write_uint32(unit) |> PacketWriter.write_bits(type, 7) |> PacketWriter.to_binary()
+
+  @doc "ClientQuestAccept: ItemLocation (Location 9 bits, 300 = none; BagIndex u32), QuestId 15."
+  def quest_accept(quest_id) do
+    PacketWriter.new()
+    |> PacketWriter.write_bits(300, 9)
+    |> PacketWriter.write_uint32(0)
+    |> PacketWriter.write_bits(quest_id, 15)
+    |> PacketWriter.to_binary()
+  end
+
+  @doc "ClientQuestComplete: QuestId 15, RewardSelection 15, IsCommunicatorMsg 1."
+  def quest_complete(quest_id, reward \\ 0, communicator \\ false) do
+    PacketWriter.new()
+    |> PacketWriter.write_bits(quest_id, 15)
+    |> PacketWriter.write_bits(reward, 15)
+    |> PacketWriter.write_bits(if(communicator, do: 1, else: 0), 1)
+    |> PacketWriter.to_binary()
+  end
+
+  @doc "ClientCommunicatorAction: QuestId 15, Engaged 1."
+  def communicator_action(quest_id, engaged \\ true),
+    do: bits([{quest_id, 15}, {if(engaged, do: 1, else: 0), 1}])
+
+  @doc "ClientActivateUnitCast: ClientCastId u32, UnitId u32."
+  def activate_unit(cast_id, unit), do: <<cast_id::little-32, unit::little-32>>
+
+  @doc "ClientCastSpell: ClientSpellCastUniqueId u32, BagIndex u16, TargetUnitId u32, ButtonPressed 1."
+  def cast_spell(cast_id, bag_index, target, pressed \\ true) do
+    PacketWriter.new()
+    |> PacketWriter.write_uint32(cast_id)
+    |> PacketWriter.write_uint16(bag_index)
+    |> PacketWriter.write_uint32(target)
+    |> PacketWriter.write_bits(if(pressed, do: 1, else: 0), 1)
+    |> PacketWriter.to_binary()
+  end
+
+  @doc "ClientEntitySelect: UnitId u32."
+  def entity_select(unit), do: <<unit::little-32>>
+
+  @doc "ClientCastDefaultAttack (the auto attack toggle byte)."
+  def default_attack, do: <<1>>
+
+  @doc "ClientEntityCommand: Time u32, count u32, SetPosition (5 bits = 2, Vector3, blend 1) and SetRotation (14)."
+  def move(time, {x, y, z}, yaw \\ nil) do
+    commands =
+      [{2, {x, y, z}}] ++ if(yaw, do: [{14, {yaw, 0.0, 0.0}}], else: [])
+
+    writer =
+      PacketWriter.new()
+      |> PacketWriter.write_uint32(time)
+      |> PacketWriter.write_uint32(length(commands))
+
+    commands
+    |> Enum.reduce(writer, fn {id, v}, w ->
+      w |> PacketWriter.write_bits(id, 5) |> PacketWriter.write_vector3(v) |> PacketWriter.write_bits(0, 1)
+    end)
+    |> PacketWriter.to_binary()
+  end
+
+  @doc "ClientZoneChange: PreviousZoneId 15, NewZoneId 15."
+  def zone_change(previous, new), do: bits([{previous, 15}, {new, 15}])
+
+  @doc "ClientChat (Say): channel 14 bits, chat id u64, wide string, format count 5, message id u16."
+  def chat(text) do
+    PacketWriter.new()
+    |> PacketWriter.write_bits(1, 14)
+    |> PacketWriter.write_uint64(0)
+    |> PacketWriter.write_wide_string(text)
+    |> PacketWriter.write_bits(0, 5)
+    |> PacketWriter.write_uint16(0)
+    |> PacketWriter.to_binary()
+  end
+
+  @doc "ClientItemMove: From (Location 9, BagIndex u32), To (Location 9, BagIndex u32). Equipped 0, Inventory 1."
+  def item_move({from_loc, from_index}, {to_loc, to_index}) do
+    PacketWriter.new()
+    |> PacketWriter.write_bits(from_loc, 9)
+    |> PacketWriter.write_uint32(from_index)
+    |> PacketWriter.write_bits(to_loc, 9)
+    |> PacketWriter.write_uint32(to_index)
+    |> PacketWriter.to_binary()
+  end
+
+  @doc "ClientItemDelete: ItemLocation (Location 9, BagIndex u32)."
+  def item_delete({loc, index}),
+    do: PacketWriter.new() |> PacketWriter.write_bits(loc, 9) |> PacketWriter.write_uint32(index) |> PacketWriter.to_binary()
+
+  @doc "ClientResurrectAccept: UnitId u32, ResurrectionType u32 (1 Wake Here)."
+  def resurrect_accept(unit, type \\ 1), do: <<unit::little-32, type::little-32>>
+
+  @doc "ClientRequestActionSetChanges: actions 4-bit count + u32 each, spec 3, tiers 5-bit count + (base 18, tier 8), AMPs 7-bit count + u16 each."
+  def action_set_changes(actions, spec, tiers, amps) do
+    writer = PacketWriter.write_bits(PacketWriter.new(), length(actions), 4)
+    writer = Enum.reduce(actions, writer, &PacketWriter.write_uint32(&2, &1))
+    writer = PacketWriter.write_bits(writer, spec, 3)
+    writer = PacketWriter.write_bits(writer, length(tiers), 5)
+
+    writer =
+      Enum.reduce(tiers, writer, fn {base, tier}, w ->
+        w |> PacketWriter.write_bits(base, 18) |> PacketWriter.write_bits(tier, 8)
+      end)
+
+    writer = PacketWriter.write_bits(writer, length(amps), 7)
+    writer |> then(&Enum.reduce(amps, &1, fn amp, w -> PacketWriter.write_uint16(w, amp) end)) |> PacketWriter.to_binary()
+  end
+
+  @doc "Fields written back to back: [{value, bits}]."
+  def bits(fields) do
+    fields
+    |> Enum.reduce(PacketWriter.new(), fn {v, w}, acc -> PacketWriter.write_bits(acc, v, w) end)
+    |> PacketWriter.to_binary()
+  end
+
+  # -- server messages ----------------------------------------------------------------
+
+  @doc "ServerCharacterCreate: CharacterId u64, WorldId u32, Result 3 (3 = CreateOk)."
+  def character_created(<<id::little-64, world::little-32, rest::bits>>) do
+    <<result_bits::8, _::bits>> = <<rest::bits, 0::8>>
+    {id, world, result_bits &&& 0x7}
+  end
+
+  @doc "ServerQuestStateChange: QuestId 15, State u32 -> {quest, state}."
+  def quest_state(data) do
+    {:ok, quest, r} = PacketReader.read_bits(PacketReader.new(data), 15)
+    {:ok, state, _} = PacketReader.read_uint32(r)
+    {quest, state}
+  end
+
+  @doc "ServerQuestObjectiveUpdate: QuestId 15, ObjectiveIndex u32, Completed u32."
+  def objective_update(data) do
+    {:ok, quest, r} = PacketReader.read_bits(PacketReader.new(data), 15)
+    {:ok, index, r} = PacketReader.read_uint32(r)
+    {:ok, completed, _} = PacketReader.read_uint32(r)
+    {quest, index, completed}
+  end
+
+  @doc "ServerEntityDeathState: UnitId u32 first."
+  def death_unit(<<unit::little-32, _::bits>>), do: unit
+
+  @doc "ServerEntityDestroy: UnitId u32 first."
+  def destroyed_unit(<<unit::little-32, _::bits>>), do: unit
+
+  @doc "ServerLootNotify -> {owner, [%{id, type, item_id, amount, can_loot}]}."
+  def loot_notify(data) do
+    r = PacketReader.new(data)
+    {:ok, owner, r} = PacketReader.read_bits(r, 32)
+    {:ok, _parent, r} = PacketReader.read_bits(r, 32)
+    {:ok, _explosion, r} = PacketReader.read_bits(r, 1)
+    {:ok, count, r} = PacketReader.read_bits(r, 32)
+
+    {items, _} =
+      Enum.map_reduce(1..count//1, r, fn _, r ->
+        {:ok, id, r} = PacketReader.read_bits(r, 32)
+        {:ok, type, r} = PacketReader.read_bits(r, 32)
+        {:ok, item_id, r} = PacketReader.read_bits(r, 32)
+        {:ok, amount, r} = PacketReader.read_bits(r, 32)
+        {:ok, can_loot, r} = PacketReader.read_bits(r, 1)
+        {:ok, _requires_roll, r} = PacketReader.read_bits(r, 1)
+        {:ok, _flags, r} = PacketReader.read_bits(r, 2)
+        {:ok, _rest, r} = PacketReader.read_bits(r, 32 + 64 + 32 + 32)
+        {:ok, masters, r} = PacketReader.read_bits(r, 32)
+        r = if masters > 0, do: elem(PacketReader.read_bits(r, 78 * masters), 2), else: r
+        {%{id: id, type: type, item_id: item_id, amount: amount, can_loot: can_loot == 1}, r}
+      end)
+
+    {owner, items}
+  end
+
+  @doc "ServerCastResult / ServerSpellStart client cast id (u32 first)."
+  def cast_id(<<id::little-32, _::bits>>), do: id
+
+  @doc "ServerActionSet: Spec 3, Unlocked 2, Result 6, count 6, slots (Type 4, Location 9, Index u32, Object u32); abilities are Type 4."
+  def action_set(data) do
+    r = PacketReader.new(data)
+    {:ok, spec, r} = PacketReader.read_bits(r, 3)
+    {:ok, unlocked, r} = PacketReader.read_bits(r, 2)
+    {:ok, result, r} = PacketReader.read_bits(r, 6)
+    {:ok, count, r} = PacketReader.read_bits(r, 6)
+
+    {slots, _} =
+      Enum.map_reduce(0..(count - 1)//1, r, fn slot, r ->
+        {:ok, type, r} = PacketReader.read_bits(r, 4)
+        {:ok, _location, r} = PacketReader.read_bits(r, 9)
+        {:ok, _index, r} = PacketReader.read_uint32(r)
+        {:ok, object, r} = PacketReader.read_uint32(r)
+        {{slot, type, object}, r}
+      end)
+
+    %{spec: spec, unlocked: unlocked, result: result, abilities: for({slot, 4, id} <- slots, id != 0, do: {slot, id})}
+  end
+
+  @doc "ServerChat text (the system replies to GM commands), best effort."
+  def chat_text(data) do
+    # ServerChat: channel(14), chat id(64), GM(1), self(1), auto(1), unit(32),
+    # sender (wide string), realm (wide string), presence(3), text (wide string) ...
+    try do
+      r = PacketReader.new(data)
+      {:ok, _channel, r} = PacketReader.read_bits(r, 14)
+      {:ok, _chat_id, r} = PacketReader.read_bits(r, 64)
+      {:ok, _flags, r} = PacketReader.read_bits(r, 3)
+      {:ok, _unit, r} = PacketReader.read_bits(r, 32)
+      {:ok, _from, r} = PacketReader.read_wide_string(r)
+      {:ok, _realm, r} = PacketReader.read_wide_string(r)
+      {:ok, _presence, r} = PacketReader.read_bits(r, 3)
+      {:ok, text, _} = PacketReader.read_wide_string(r)
+      text
+    rescue
+      _ -> nil
+    catch
+      _, _ -> nil
+    end
+  end
+end
