@@ -360,6 +360,12 @@ Within each area the most gameplay-relevant entries come first.
   `handler/client_chat_handler.ex`. Status: NF deviation.
 - **Persistence of XP is immediate** (quest log writes go through at once); NF
   saves on a timer. Status: NF deviation.
+- **A new character's level is the highest its CharacterCreation `xp`
+  reaches** (XpPerLevel MinXpForLevel <= xp); NF takes the first level whose
+  minimum is at least the experience. The same for the table's values (0 and
+  1710 = level 3); NF's would round any other value up. Where:
+  `bezgelor_protocol/handler/character_create_handler.ex` `starting_progress/1`.
+  Status: NF deviation (found by the day-one run).
 ## Loot
 
 Tables are generated from the client tables (`tools/loot/generate_loot_tables.py`
