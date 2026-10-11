@@ -135,6 +135,42 @@ defmodule BezgelorProtocol.AbilityPackets do
     item_packets ++ [book, points] ++ action_sets ++ amps ++ [encode(%ServerCooldownList{})]
   end
 
+  @doc """
+  Packets for the abilities a character gains on reaching its current level
+  from `old_level` (NexusForever `SpellManager.GrantSpells` on level up, which
+  `AddSpell`s each new one: its ability item via `Inventory.SpellCreate`, then
+  ServerSpellUpdate). New ability items take the Ability slots after those
+  sent at entry. Returns the new Spell4Base ids and the encoded packets.
+  """
+  @spec level_up_packets(map(), pos_integer()) :: {[non_neg_integer()], [{atom(), binary()}]}
+  def level_up_packets(character, old_level) do
+    before = abilities(%{character | level: old_level})
+    new = abilities(character) -- before
+
+    packets =
+      new
+      |> Enum.with_index(length(before))
+      |> Enum.flat_map(fn {base, index} ->
+        [
+          encode(%ServerItemAdd{
+            guid: @ability_item_guid_base + character.id * 1_000 + index,
+            item_id: base,
+            location: :ability,
+            bag_index: index,
+            stack_count: 1,
+            durability: 0.0
+          }),
+          encode(%BezgelorProtocol.Packets.World.ServerSpellUpdate{
+            spell4_base_id: base,
+            tier_index: 1,
+            activated: true
+          })
+        ]
+      end)
+
+    {new, packets}
+  end
+
   # Class abilities appear once per spec, everything else once.
   defp book_entries(base) do
     specs =

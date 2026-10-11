@@ -1590,18 +1590,23 @@ defmodule BezgelorWorld.Zone.Instance do
         {:all, opcode, data} -> send_to_players(state, opcode, data, nil)
       end)
 
-      if level > (entity.level || level), do: leveled_up(state, guid), else: state
+      if level > (entity.level || level), do: leveled_up(state, guid, entity.level), else: state
     else
       _ -> state
     end
   end
 
-  # NexusForever Player.Level: properties recalculated for the new level (with
-  # equipment), sent to the player; health keeps its fraction of the new
-  # maximum. (GrantSpells, new abilities for the level, isn't ported yet.)
-  defp leveled_up(state, guid) do
+  # NexusForever Player.Level / XpManager.GrantLevel: properties recalculated
+  # for the new level (with equipment), sent to the player; health keeps its
+  # fraction of the new maximum; the new level's abilities are granted
+  # (SpellManager.GrantSpells: ability items and ServerSpellUpdate).
+  defp leveled_up(state, guid, old_level) do
     with %{character: character, connection: connection} = info <- state.player_info[guid],
          %Entity{} = entity <- state.entities[guid] do
+      {new_abilities, ability_packets} = AbilityPackets.level_up_packets(character, old_level)
+      Enum.each(ability_packets, fn {opcode, data} -> Connection.send_packet(connection, opcode, data) end)
+      info = update_in(info.spells.abilities, &(&1 ++ new_abilities))
+
       properties = PlayerProperties.for_character(character)
       max_health = player_max_health(properties, entity)
       health = div((entity.health || 0) * max_health, max(entity.max_health || max_health, 1))

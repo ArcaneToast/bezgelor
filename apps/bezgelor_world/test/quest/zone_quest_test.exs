@@ -271,6 +271,9 @@ defmodule BezgelorWorld.Quest.ZoneQuestTest do
     # Level 2 properties and health (BaseHealth for a level 2 Warrior).
     {:ok, entity} = Instance.get_entity(zone, guid)
     assert entity.level == 2
+    # Level 2 Warrior abilities: an ability item and ServerSpellUpdate each.
+    {new, _} = BezgelorProtocol.AbilityPackets.level_up_packets(%{id: 1, class: 1, level: 2}, 1)
+    for _ <- new, do: assert_receive({:sent, :server_spell_update, _}, 1_000)
     assert entity.max_health == trunc(BezgelorWorld.Spell.PlayerProperties.base(1, 2)[7])
 
     assert %{level: 2, total_xp: 752} = MemoryStore.dump(@character_id)

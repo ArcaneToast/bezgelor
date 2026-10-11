@@ -90,4 +90,32 @@ defmodule BezgelorProtocol.ClientOracle.AbilityPacketsTest do
       assert {^opcode, :ok} = {opcode, ClientOracle.accepts?(opcode, payload)}
     end
   end
+
+  test "ServerSpellUpdate, accepted whole and rejected when cut short" do
+    payload =
+      ClientOracle.encode(
+        BezgelorProtocol.Packets.World.ServerSpellUpdate,
+        %BezgelorProtocol.Packets.World.ServerSpellUpdate{spell4_base_id: 38017, tier_index: 1}
+      )
+
+    # 18 + 4 + 3 + 1 bits
+    assert byte_size(payload) == 4
+    assert :ok = ClientOracle.accepts?(:server_spell_update, payload)
+    assert {:error, _} = ClientOracle.accepts?(:server_spell_update, binary_part(payload, 0, 3))
+  end
+
+  test "a Warrior reaching level 5 from 1 gains abilities, each a parsable item and spell update" do
+    character = %{id: 1, class: 1, level: 5}
+    {new, packets} = BezgelorProtocol.AbilityPackets.level_up_packets(character, 1)
+
+    assert new != []
+    assert new -- BezgelorProtocol.AbilityPackets.abilities(character) == []
+    assert length(packets) == 2 * length(new)
+
+    for {opcode, payload} <- packets,
+        do: assert({^opcode, :ok} = {opcode, ClientOracle.accepts?(opcode, payload)})
+
+    # Nothing new without a level gained.
+    assert {[], []} = BezgelorProtocol.AbilityPackets.level_up_packets(character, 5)
+  end
 end
