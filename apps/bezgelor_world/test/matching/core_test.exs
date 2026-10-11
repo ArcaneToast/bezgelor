@@ -567,6 +567,19 @@ defmodule BezgelorWorld.Matching.CoreTest do
       Application.delete_env(:bezgelor_world, :matching_close_ms)
     end
 
+    test "a member who leaves the match's group leaves the match" do
+      {state, _} = running_match()
+      {state, _} = Match.member_entered(state, 3, {3404, 7}, 300)
+      id = match_id(state, 3)
+      {state, ef} = Match.group_check(state, fn cid -> if cid == 3, do: nil, else: 1 end, 400)
+      assert {:exit_player, 3, id, :left_group} in ef
+      assert has_packet?(ef, 3, W.ServerMatchingMatchLeft)
+      assert Core.match_of(state, 3) == nil
+      assert Core.match_of(state, 1)
+      # nobody else is touched while the group holds
+      assert {_, []} = Match.group_check(state, fn _ -> 1 end, 500)
+    end
+
     test "a failed run finishes without a reward" do
       {state, _} = running_match()
       {_state, ef} = Match.finished(state, {3404, 7}, :failure, 1_000)

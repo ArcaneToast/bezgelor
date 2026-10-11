@@ -85,6 +85,12 @@ defmodule BezgelorWorld.Telemetry do
       counter("bezgelor.script.error.count", tags: [:zone_id], description: "Zone script hook errors"),
       counter("bezgelor.instance.created.count", tags: [:kind], description: "Instanced map instances created"),
       counter("bezgelor.instance.refused.count", tags: [:reason], description: "Instance entries refused"),
+      counter("bezgelor.matching.queued.count", tags: [:match_type], description: "Group finder requests queued"),
+      counter("bezgelor.matching.refused.count", tags: [:reason], description: "Group finder requests refused"),
+      counter("bezgelor.matching.proposal.count", tags: [:match_type], description: "Match proposals made"),
+      counter("bezgelor.matching.declined.count", tags: [:reason], description: "Match proposals declined or expired"),
+      counter("bezgelor.matching.match_started.count", tags: [:match_type], description: "Matches started"),
+      counter("bezgelor.matching.match_finished.count", tags: [:result], description: "Matches finished"),
       counter("bezgelor.spell.effect.unhandled.count",
         tags: [:type],
         description: "Spell effect rows with no handler"

@@ -147,6 +147,8 @@ counts are `%{count: n}`; durations are native time units (convert with
 | `[:bezgelor, :client, :connection / :framerate / :watchdog]` | client-reported RTT, FPS, bytes/s | `character_name` |
 | `[:bezgelor, :instance, :created / :entered / :left / :unloaded / :refused / :reset / :lockout / :lockout_reset / :removal]` | `count` | `world_id`, `kind`, `reason`, `result`, `encounter` (`Instances.Manager`, `Instances.Admin`) |
 | `[:bezgelor, :alert, :raised / :cleared]` (stream) | `count` | `rule`, `severity`, the abuse key as actor |
+| `[:bezgelor, :matching, :queued / :refused / :left_queue / :role_check / :proposal / :accepted / :declined / :match_started / :member_entered / :member_left / :match_finished / :match_closed / :backfilled / :vote_kick]` | `count`, `waited_ms`, `duration_ms` | `match_type`, `map_id`, `world_id`, `reason`, `result`, `party`, `random`, `solo_match` (`Matching.Core`, `Matching.Match`, run by `Matching.Manager`; the game event stream's source for the group finder) |
+| `[:bezgelor, :alert, :raised / :cleared]` | `count` | `rule`, `severity` |
 | `[:bezgelor, :logging, :level_set]` | `count`, `modules` | `subsystem`, `level` |
 
 Normalised in F9: `[:bezgelor, :pets, :summon]` is now `[:bezgelor, :pet, :summon]`

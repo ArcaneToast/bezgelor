@@ -185,7 +185,13 @@ defmodule BezgelorWorld.Matching.Manager do
   @impl true
   def handle_info(:tick, state) do
     Process.send_after(self(), :tick, @tick_ms)
-    {:noreply, run(state, &Core.tick(&1, &2))}
+
+    {:noreply,
+     run(state, fn core, now ->
+       {core, a} = Match.group_check(core, &Group.Manager.group_id/1, now)
+       {core, b} = Core.tick(core, now)
+       {core, a ++ b}
+     end)}
   end
 
   def handle_info({:DOWN, ref, :process, _pid, _reason}, state) do

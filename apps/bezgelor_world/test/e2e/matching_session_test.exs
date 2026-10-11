@@ -17,7 +17,7 @@ defmodule BezgelorWorld.E2E.MatchingSessionTest do
   alias BezgelorDb.{Accounts, Characters, Realms}
   alias BezgelorProtocol.{PacketWriter, TcpListener}
   alias BezgelorWorld.{Instances, TestClient}
-  alias BezgelorWorld.Matching.Manager
+  alias BezgelorWorld.Matching.{Core, Manager}
   alias BezgelorWorld.Zone.Instance
 
   @moduletag timeout: 600_000
@@ -275,5 +275,37 @@ defmodule BezgelorWorld.E2E.MatchingSessionTest do
     assert Enum.all?(Instances.list(), &(&1.occupants == %{} or &1.world_id != @efte))
 
     Enum.each([a, b, c, d], &TestClient.close/1)
+  end
+
+  test "a declined proposal cancels for both; the player who accepted stays queued and can leave the queue", ctx do
+    [_, _, pc, pd] = ctx.players
+    c = enter(ctx.port, pc)
+    d = enter(ctx.port, pd)
+
+    c = TestClient.send_packet(c, :client_matching_queue, queue_payload(@efte_map, 0, 5))
+    {c, _} = TestClient.expect(c, :server_matching_queue_join)
+    d = TestClient.send_packet(d, :client_matching_queue, queue_payload(@efte_map, 0, 5))
+    {d, _} = TestClient.expect(d, :server_matching_queue_join)
+    {c, _} = TestClient.expect(c, :server_matching_match_ready, 15_000)
+    {d, _} = TestClient.expect(d, :server_matching_match_ready, 15_000)
+
+    # Delta declines: the proposal is cancelled for both, Delta is out of the queue.
+    d = TestClient.send_packet(d, :client_matching_match_ready_response, bit(0))
+    {c, _} = TestClient.expect(c, :server_matching_match_ready_cancel, 15_000)
+    {d, _} = TestClient.expect(d, :server_matching_match_ready_cancel, 15_000)
+    {d, <<result::little-16>>} = TestClient.expect(d, :server_matching_queue_result_announce, 15_000)
+    assert Bitwise.band(result, 0x3F) == BezgelorWorld.Matching.Result.code(:declined)
+    assert Core.queued_types(Manager.state(), pd.character.id) == []
+
+    # Gamma is still queued; she leaves the queue.
+    assert Core.queued_types(Manager.state(), pc.character.id) == [8]
+    c = TestClient.send_packet(c, :client_matching_queue_leave_all, <<>>)
+    {c, <<left::little-16>>} = TestClient.expect(c, :server_matching_queue_result_announce, 15_000)
+    assert Bitwise.band(left, 0x3F) == BezgelorWorld.Matching.Result.code(:left)
+    _ = Manager.sync()
+    assert Manager.snapshot().entries == []
+    assert Manager.snapshot().proposals == []
+
+    Enum.each([c, d], &TestClient.close/1)
   end
 end

@@ -2509,6 +2509,136 @@ taxonomy and measurements: `docs/research/2026-10-11-event-stream.md`.
   players as names); keys ending in `_account_id` are never shown** — one
   convention lets the player view present any event type safely —
   `Bezgelor.Events.Event`, `PlayerView` — designed.
+## Matching (group finder) and expeditions
+
+The group finder (`BezgelorWorld.Matching.*`, docs/research/2026-10-11-matching.md)
+and the two expeditions built on it. NexusForever (NF) stops at queues,
+role checks, proposals and leaving; everything below is ours unless it says NF.
+
+- **A team starts short-handed after the oldest request has waited 45 s, with
+  at least a minimum size: 1 for expeditions and world stories, 2 for
+  adventures, the full team for dungeons.** Basis: the client only has team
+  sizes; the research says expeditions "scaled from 1 to 5 players"; a private
+  server rarely has five people queuing at once. Where:
+  `Matching.Rules.fill_timeout_ms/0` (`:matching_fill_timeout_ms`, `:never`
+  to switch off), `min_team_size/2`. Status: to tune.
+- **A request that asks not to find others (QueueFlags SoloMatch 0x80, the
+  Shiphand "Don't find others" box) is matched alone and at once, a whole
+  group included.** Basis: NF `InstantQueue`. Where: `Matching.Matcher`. Status:
+  NF-default.
+- **Teams are single-faction for all matched content** (NF: adventures and
+  open arenas only). Basis: the server has no temporary faction, so Exiles
+  and Dominion in one team could not heal each other. Where:
+  `Rules.single_faction?/1` (`:matching_cross_faction` lifts it). Status: NF
+  deviation.
+- **Roles (one tank, one healer, three damage dealers) are enforced for
+  dungeons and adventures and their prime and scaled-prime variants** (NF: the
+  two base types). Basis: same content. Where: `Rules.composition_enforced?/1`.
+  Status: NF deviation. NF's recursive role search is replaced by an exhaustive
+  assignment (`Roles.enforce/2`), same answer.
+- **A random queue's pool is the available maps of the type whose game type
+  admits every member's level, normal or veteran as asked.** NF puts every map
+  of the type in, which fails its own level check. Where: `Data.random_pool/3`.
+  Status: NF deviation.
+- **A proposal's silent members are treated as declined when it expires**
+  (NF leaves them queued and the same proposal re-forms forever). Where:
+  `Core.tick/2`. Status: NF deviation.
+- **A group request must come from the group's leader; any member leaving
+  the queue removes the whole group request; a player who logs out removes
+  the request.** Basis: the client offers group queuing to the leader (Lua
+  `MatchMaker`), NF never checked. Where: `Matching.queue/3`,
+  `Core.leave_queue/4`, `Core.player_offline/3`. Status: designed.
+- **A solo request while in a group is allowed; when it matches, the player
+  leaves its old group for the match's.** Where: `Group.Core.form_group/3`.
+  Status: designed.
+- **A match's group is the largest existing group made up only of matched
+  players, else a new one led by the party leader; it is not an open-world
+  group (it must not disband at two members inside the instance).** Basis: NF
+  only links a match to an existing group. Where: `Group.Core.form_group/3`.
+  Status: designed.
+- **Every match gets a fresh instance** bound to its group, even if the group
+  still has one of the world (`fresh` in `Instances.Directory.resolve/3`).
+  Basis: a finished expedition must not be re-entered by the next queue.
+  Status: designed.
+- **Members are teleported in the moment the team is formed (NF), retried
+  every 5 s for 2 minutes if they can't be (dead, loading, on a taxi); the
+  client's Transfer-into-match button works at any time.** Where:
+  `Rules.teleport_retry_ms/0`, `teleport_give_up_ms/0`. Status: designed.
+- **A finished match closes after GameFormula 656 (300 s, NF's figure); an
+  unfinished one nobody has been in for 11 minutes closes (the instance
+  unloads at 10).** Where: `Rules.close_after_finish_ms/0`, `Match`
+  `@idle_close_ms`. Status: NF-default / designed.
+- **Role check and proposal wait 30 s; the wait shown before any sample is 10
+  minutes; 10 samples are averaged.** NF's values. Where: `Rules`.
+- **Votes to kick: any member of a match of at least 3 who is in the
+  instance, one vote at a time, 30 s, more than half of the others must say
+  yes; the initiator counts as yes; the target is not asked; the initiator
+  waits 5 minutes after a vote, the match 60 s; a kicked player can't queue for
+  15 minutes (0 disables); the kick leaves the group too.** Basis: the client
+  has the messages and result codes, no rules. Where: `Rules.vote_ms/0`,
+  `kick_*`. Status: to tune.
+- **Votes to disband (the client's surrender messages, PvE): more than half
+  of the members, 30 s, 5-minute personal cooldown. PvP surrender waits for
+  PvP matches.** Where: `Match.initiate_disband/3`. Status: designed.
+- **Replacements: a member asks for roles (0 = any); waiting requests of the
+  same faction that share the map, are not on anyone's ignore list, fit the
+  roles and are not "don't find others" are offered the place with
+  ServerMatchingMatchInProgressReady; accepting adds them to the group and
+  sends them in.** Where: `Match.fill_vacancies/3`. Status: designed.
+- **The ignore list is enforced in team building** (NF TODO); the **rating
+  hook** (`rating_ok?`) accepts everyone for PvE. Where: `Matcher`. Status:
+  designed.
+- **The random-queue bonus (MatchingRandomReward) is paid on every completed
+  random run, with the table's `...LevelScale` values to characters below
+  level 50.** Basis: the table doesn't say what the columns mean; the real
+  game paid a daily first, which needs the reward rotations. Where:
+  `Matching.Rewards`. Status: to tune.
+- **Queue penalty for declining: none (0); the hook exists.** Where:
+  `Rules.decline_penalty_ms/0`. Status: designed.
+- **Maps the server can't run are refused with UnableToQueue: no instance data
+  with a start position, or PvP.** Basis: NF refuses worlds without a map
+  entrance. Where: `Data.available?/1`. Status: NF-default.
+- **Queues and matches live in memory (a restart empties them).** Status:
+  designed.
+- **Before a group's role check the client is sent QueueStatus 3 (the asker) or 4
+  (the others) with the match type as ReadyMatchType, because
+  ClientMatchingRoleCheckResponse echoes it.** Status: designed (check in the client).
+
+Expeditions (`Scripts.Expedition`, `public_event_expeditions.json`,
+`tools/research/expedition_definitions.py`, `expedition_phases.py`):
+
+- **An expedition's public event takes every player in the instance as a
+  member, not those near an anchor (`scope: instance`).** NF joins on
+  add-to-map. Where: `Zone.PublicEvents.update_members/3`. Status: NF-default.
+- **A gather objective with no count wants every member in its area** (the
+  0x80 percent bar); an objective with no count can be given one (`counts`);
+  a script objective can be completed by standing in its WorldLocation2 area
+  (`enter`). Basis: the tables leave these to the retail scripts. Where:
+  `PublicEvent.tick/3`. Status: designed.
+- **The order of both events is read from the objective texts, the
+  WorldLocation2 coordinates and the NF phases; which creature completes
+  which objective comes from the target groups; each phase begins when the
+  objective that leads into its room becomes active (`phase_on`).** Where:
+  `public_event_expeditions.json`. Status: designed (labelled per entry).
+- **Evil from the Ether's 236 NF entities are spawned phase by phase from the
+  instance data; its Platform (type 11) is left out (no entity model); doors
+  spawn open; the lasers are decoration.** Status: designed.
+- **The medal of an expedition is bronze for finishing, silver for at least
+  half of the bonus objectives, gold for all (`medal: bonus`); a timed bonus
+  holds if the event finishes in time; "don't get hit" / "defend" hold unless
+  failed; Evil from the Ether's "don't get hit" is lost by a player dying
+  after the bridge phase begins.** Basis: the client's dungeon-medals window
+  lists the Optional and Challenge objectives as passed or failed. Where:
+  `PublicEvent.medal_tier/2`, `Scripts.EvilFromTheEther`. Status: designed.
+- **Phase 16 teleports the group to WorldLocation2 50343 (the upper deck),
+  phase 25 back to the start (50210); Drive Schematics (71821) drop where
+  Katja stood.** Status: designed.
+- **Outpost M-13: all creature positions are placed around the objectives'
+  WorldLocation2 anchors (NF has none), creature level 14, the Exit Panel
+  moves the group to WorldLocation2 33042, the "Novaburn Leader" is a
+  Plunderer, 30 hive creatures stand along the mine between two anchors, the
+  mining-charge medal (4696) is not offered (no objects).** Status: designed
+  (guess labels in the data).
 
 ## Logging, testing and tooling
 

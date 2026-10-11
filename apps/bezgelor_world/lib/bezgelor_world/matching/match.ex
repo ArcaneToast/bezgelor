@@ -351,6 +351,29 @@ defmodule BezgelorWorld.Matching.Match do
   # A member went: a vote it was part of ends; a match looking for replacements keeps looking.
   defp after_vacancy(state, _match), do: {state, []}
 
+  @doc """
+  Members who are no longer in the match's group leave the match (NexusForever
+  `GroupMemberLeftHandler`: leaving the group exits the match and sends the
+  player back). `group_of` gives a character's current group id.
+  """
+  def group_check(state, group_of, now) do
+    for match <- Map.values(state.matches),
+        match.group_id != nil and match.status in [:in_progress, :finished],
+        {cid, _m} <- match.members,
+        group_of.(cid) != match.group_id,
+        reduce: {state, []} do
+      {s, ef} ->
+        case s.matches[match.id] do
+          nil ->
+            {s, ef}
+
+          current ->
+            {s, more} = leave_member(s, current, cid, :left_group, now, [])
+            {s, ef ++ more}
+        end
+    end
+  end
+
   @doc "ClientMatchingTransferIntoMatch: teleport (back) into the match's instance."
   def transfer_into(state, cid, now) do
     case Core.match_of(state, cid) do
