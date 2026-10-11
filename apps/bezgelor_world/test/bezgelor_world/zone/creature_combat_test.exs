@@ -66,7 +66,7 @@ defmodule BezgelorWorld.Zone.CreatureCombatTest do
       loop = fn loop ->
         receive do
           {:"$gen_cast", {:send_packet, opcode, data}} ->
-            send(test, {:sent, opcode, data, ClientOracle.accepts?(opcode, data)})
+            send(test, {:sent, opcode, data, if(ClientOracle.available?(), do: ClientOracle.accepts?(opcode, data), else: :ok)})
 
           {tag, guid} when tag in [:forget_creature, :remember_creature] ->
             send(test, {tag, guid})

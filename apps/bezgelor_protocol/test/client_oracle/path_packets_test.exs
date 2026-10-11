@@ -56,6 +56,13 @@ defmodule BezgelorProtocol.ClientOracle.PathPacketsTest do
 
       # 3 + 4 x 32 + 4 + 32 bits = 167 -> 21 bytes, no padding in between.
       assert byte_size(payload) == 21
+
+      # The verdict alone can't see a byte flush before the float (it still
+      # rounds to the same size), so check the value the client decoded: the
+      # float is the last 4 bytes of the 28-byte struct.
+      {:ok, %{struct: hex}} = ClientOracle.unpack(:server_path_initialise, payload)
+      <<_::binary-size(24), t::little-float-32>> = Base.decode16!(hex, case: :mixed)
+      assert t == -30.0
     end
 
     test "explorer, every path unlocked, large xp" do

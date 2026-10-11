@@ -56,7 +56,7 @@ defmodule BezgelorWorld.Zone.MountTest do
       loop = fn loop ->
         receive do
           {:"$gen_cast", {:send_packet, opcode, data}} ->
-            send(test, {:sent, tag, opcode, data, ClientOracle.accepts?(opcode, data)})
+            send(test, {:sent, tag, opcode, data, if(ClientOracle.available?(), do: ClientOracle.accepts?(opcode, data), else: :ok)})
 
           {:control_unit, guid} ->
             send(test, {:control, tag, guid})
