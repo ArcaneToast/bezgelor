@@ -1,0 +1,326 @@
+defmodule BezgelorWorld.Group.CoreTest do
+  use ExUnit.Case, async: true
+
+  alias BezgelorWorld.Group.Core
+
+  alias BezgelorProtocol.Packets.World.{
+    ServerEntityGroupAssociation,
+    ServerGroupActionResult,
+    ServerGroupInviteReceived,
+    ServerGroupInviteResult,
+    ServerGroupJoin,
+    ServerGroupLeave,
+    ServerGroupMemberAdd,
+    ServerGroupMemberFlagsChanged,
+    ServerGroupMemberStatUpdate,
+    ServerGroupPositionUpdate,
+    ServerGroupPromote,
+    ServerGroupReferral,
+    ServerGroupRemove,
+    ServerGroupRequestJoinResult,
+    ServerGroupUpdatePlayerRealm
+  }
+
+  @a 1
+  @b 2
+  @c 3
+  @d 4
+
+  defp info(name, opts) do
+    Map.merge(
+      %{
+        name: name,
+        faction: 167,
+        race: 1,
+        class: 1,
+        sex: 0,
+        level: 3,
+        path: 0,
+        guid: 1000 + String.length(name),
+        connection: self(),
+        world_id: 426,
+        world_zone_id: 647,
+        instance_id: 1,
+        position: {0.0, 0.0, 0.0},
+        health: 600,
+        health_max: 600
+      },
+      Map.new(opts)
+    )
+  end
+
+  defp online(state, cid, name, opts \\ []) do
+    {state, _} = Core.player_online(state, cid, info(name, opts))
+    state
+  end
+
+  defp world(players \\ [{@a, "Alice"}, {@b, "Bob"}, {@c, "Cara"}]) do
+    Enum.reduce(players, Core.new(), fn {cid, name}, s -> online(s, cid, name) end)
+  end
+
+  defp sent(out, cid, module), do: for({:send, ^cid, %^module{} = p} <- out, do: p)
+
+  defp group_of_two do
+    {s, _} = Core.invite(world(), @a, "bob", 0)
+    {s, _} = Core.invite_response(s, @b, Core.group_of(s, @a), true)
+    s
+  end
+
+  test "inviting creates the group, the invitee gets the invite and the inviter the result" do
+    {s, out} = Core.invite(world(), @a, "Bob", 0)
+    group_id = Core.group_of(s, @a)
+    assert group_id
+
+    assert [%ServerGroupJoin{group: %{members: [%{identity: {1, @a}, flags: 0x2006}]}}] =
+             sent(out, @a, ServerGroupJoin)
+
+    assert [
+             %ServerGroupInviteReceived{
+               group_id: ^group_id,
+               leader_index: 0,
+               inviter_index: 0,
+               members: [%{name: "Alice"}]
+             }
+           ] =
+             sent(out, @b, ServerGroupInviteReceived)
+
+    assert [%ServerGroupInviteResult{name: "Bob", result: 0}] =
+             sent(out, @a, ServerGroupInviteResult)
+
+    assert Core.group_of(s, @b) == nil
+  end
+
+  test "accepting joins: the joiner gets the group, the others the new member" do
+    {s, _} = Core.invite(world(), @a, "Bob", 0)
+    group_id = Core.group_of(s, @a)
+    {s, out} = Core.invite_response(s, @b, group_id, true)
+
+    assert Core.group_of(s, @b) == group_id
+    assert Core.member_ids(s, group_id) == [@a, @b]
+
+    assert [
+             %ServerGroupJoin{
+               target: {1, @b},
+               group: %{members: [_, %{identity: {1, @b}, index: 2}], leader: {1, @a}}
+             }
+           ] =
+             sent(out, @b, ServerGroupJoin)
+
+    assert [%ServerGroupMemberStatUpdate{target: {1, @a}}] =
+             sent(out, @b, ServerGroupMemberStatUpdate)
+
+    assert [%ServerGroupMemberAdd{member: %{identity: {1, @b}}}] =
+             sent(out, @a, ServerGroupMemberAdd)
+
+    assert [%ServerGroupMemberStatUpdate{target: {1, @b}}] =
+             sent(out, @a, ServerGroupMemberStatUpdate)
+
+    assert [%ServerGroupInviteResult{name: "Bob", result: 2}] =
+             sent(out, @a, ServerGroupInviteResult)
+
+    assert Enum.any?(
+             out,
+             &match?({:zone, {426, 1}, %ServerEntityGroupAssociation{group_id: ^group_id}}, &1)
+           )
+  end
+
+  test "declining tells the inviter and disbands the one-member group" do
+    {s, _} = Core.invite(world(), @a, "Bob", 0)
+    group_id = Core.group_of(s, @a)
+    {s, out} = Core.invite_response(s, @b, group_id, false)
+
+    assert [%ServerGroupInviteResult{result: 1}] = sent(out, @a, ServerGroupInviteResult)
+    assert [%ServerGroupLeave{reason: 4}] = sent(out, @a, ServerGroupLeave)
+    assert Core.group_of(s, @a) == nil
+  end
+
+  test "invite errors" do
+    s = online(world(), @d, "Dom", faction: 166)
+
+    assert [%ServerGroupInviteResult{result: 5}] =
+             s |> Core.invite(@a, "Nobody", 0) |> elem(1) |> sent(@a, ServerGroupInviteResult)
+
+    assert [%ServerGroupInviteResult{result: 22}] =
+             s |> Core.invite(@a, "Dom", 0) |> elem(1) |> sent(@a, ServerGroupInviteResult)
+
+    assert [%ServerGroupInviteResult{result: 15}] =
+             s |> Core.invite(@a, "Alice", 0) |> elem(1) |> sent(@a, ServerGroupInviteResult)
+
+    {s2, _} = Core.invite(s, @a, "Bob", 0)
+
+    assert [%ServerGroupInviteResult{result: 7}] =
+             s2 |> Core.invite(@c, "Bob", 0) |> elem(1) |> sent(@c, ServerGroupInviteResult)
+
+    s3 = group_of_two()
+
+    assert [%ServerGroupInviteResult{result: 6}] =
+             s3 |> Core.invite(@c, "Bob", 0) |> elem(1) |> sent(@c, ServerGroupInviteResult)
+  end
+
+  test "a member without invite rights refers the player to the leader" do
+    s = online(group_of_two(), @d, "Dom")
+    group_id = Core.group_of(s, @a)
+    {s, out} = Core.invite(s, @b, "Dom", 0)
+
+    assert [%ServerGroupReferral{name: "Dom"}] = sent(out, @a, ServerGroupReferral)
+
+    assert [%ServerGroupRequestJoinResult{result: 20, is_join: false}] =
+             sent(out, @b, ServerGroupRequestJoinResult)
+
+    {s, out} = Core.request_join_response(s, @a, group_id, true)
+    assert Core.group_of(s, @d) == group_id
+    assert [%ServerGroupJoin{}] = sent(out, @d, ServerGroupJoin)
+  end
+
+  test "leaving a two-member group disbands it" do
+    s = group_of_two()
+    group_id = Core.group_of(s, @a)
+    {s, out} = Core.leave(s, @b, group_id, false)
+
+    assert [%ServerGroupLeave{reason: 4}] = sent(out, @a, ServerGroupLeave)
+    assert [%ServerGroupLeave{reason: 4}] = sent(out, @b, ServerGroupLeave)
+    assert [%ServerGroupActionResult{result: 1}] = sent(out, @b, ServerGroupActionResult)
+    assert Core.group_of(s, @a) == nil and Core.group_of(s, @b) == nil
+  end
+
+  defp group_of_three do
+    s = group_of_two()
+    group_id = Core.group_of(s, @a)
+    {s, _} = Core.invite(s, @a, "Cara", 0)
+    {s, _} = Core.invite_response(s, @c, group_id, true)
+    {s, group_id}
+  end
+
+  test "the leader leaving promotes the next member; the others see it leave" do
+    {s, group_id} = group_of_three()
+    {s, out} = Core.leave(s, @a, group_id, false)
+
+    assert [%ServerGroupPromote{leader: {1, @b}, leader_index: 2}] =
+             sent(out, @c, ServerGroupPromote)
+
+    assert Enum.any?(
+             sent(out, @c, ServerGroupMemberFlagsChanged),
+             &(&1.target == {1, @b} and &1.flags == 0x2006)
+           )
+
+    assert [%ServerGroupLeave{reason: 3}] = sent(out, @a, ServerGroupLeave)
+    assert [%ServerGroupRemove{target: {1, @a}, reason: 3}] = sent(out, @c, ServerGroupRemove)
+    assert Core.member_ids(s, group_id) == [@b, @c]
+    assert s.groups[group_id].leader == @b
+  end
+
+  test "kick needs CanKick; promote needs the leader" do
+    {s, group_id} = group_of_three()
+
+    {s, out} = Core.kick(s, @b, group_id, @c)
+    assert [%ServerGroupActionResult{result: 6}] = sent(out, @b, ServerGroupActionResult)
+
+    {s, out} = Core.promote(s, @b, group_id, @c)
+    assert [%ServerGroupActionResult{result: 8}] = sent(out, @b, ServerGroupActionResult)
+
+    {s, out} = Core.kick(s, @a, group_id, @c)
+    assert [%ServerGroupActionResult{result: 5}] = sent(out, @a, ServerGroupActionResult)
+    assert [%ServerGroupLeave{reason: 1}] = sent(out, @c, ServerGroupLeave)
+    assert Core.member_ids(s, group_id) == [@a, @b]
+
+    {s, out} = Core.promote(s, @a, group_id, @b)
+    assert [%ServerGroupActionResult{result: 7}] = sent(out, @a, ServerGroupActionResult)
+    assert [%ServerGroupPromote{leader: {1, @b}}] = sent(out, @a, ServerGroupPromote)
+    assert s.groups[group_id].leader == @b
+  end
+
+  test "disband is for the leader" do
+    {s, group_id} = group_of_three()
+    {s, out} = Core.leave(s, @b, group_id, true)
+    assert [%ServerGroupActionResult{result: 4}] = sent(out, @b, ServerGroupActionResult)
+
+    {s, out} = Core.leave(s, @a, group_id, true)
+    assert [%ServerGroupActionResult{result: 3}] = sent(out, @a, ServerGroupActionResult)
+
+    for cid <- [@a, @b, @c],
+        do: assert([%ServerGroupLeave{reason: 4}] = sent(out, cid, ServerGroupLeave))
+
+    assert s.groups == %{}
+  end
+
+  test "logging out keeps the member, flagged Disconnected; logging in sends the group again" do
+    s = group_of_two()
+    group_id = Core.group_of(s, @a)
+    {s, out} = Core.player_offline(s, @b)
+
+    assert [%ServerGroupMemberFlagsChanged{target: {1, @b}, flags: flags}] =
+             sent(out, @a, ServerGroupMemberFlagsChanged)
+
+    assert Bitwise.band(flags, 0x8) != 0
+    assert Core.group_of(s, @b) == group_id
+
+    {_s, out} = Core.player_online(s, @b, info("Bob", connection: spawn(fn -> :ok end)))
+    assert [%ServerGroupJoin{group: %{members: members}}] = sent(out, @b, ServerGroupJoin)
+    assert Enum.all?(members, &(Bitwise.band(&1.flags, 0x8) == 0))
+
+    assert [%ServerGroupMemberFlagsChanged{target: {1, @b}}] =
+             sent(out, @a, ServerGroupMemberFlagsChanged)
+  end
+
+  test "a world change on the same connection updates the member's realm" do
+    s = group_of_two()
+    {_s, out} = Core.player_online(s, @b, info("Bob", world_id: 22, world_zone_id: 9))
+
+    assert [%ServerGroupUpdatePlayerRealm{target: {1, @b}, world_id: 22, world_zone_id: 9}] =
+             sent(out, @a, ServerGroupUpdatePlayerRealm)
+
+    assert sent(out, @b, ServerGroupJoin) == []
+  end
+
+  test "reported changes go out at the next flush" do
+    s = group_of_two()
+    # Joining sends everyone's position once.
+    {s, out} = Core.flush(s)
+
+    assert [%ServerGroupPositionUpdate{updates: [_, _]}] =
+             sent(out, @b, ServerGroupPositionUpdate)
+
+    {s, []} = Core.flush(s)
+
+    {s, _} =
+      Core.report(s, @b, %{
+        level: 3,
+        health: 500,
+        health_max: 600,
+        position: {1.0, 2.0, 3.0},
+        world_id: 426
+      })
+
+    {s, out} = Core.flush(s)
+
+    assert [%ServerGroupMemberStatUpdate{target: {1, @b}, character: %{health: 500}}] =
+             sent(out, @a, ServerGroupMemberStatUpdate)
+
+    assert sent(out, @b, ServerGroupMemberStatUpdate) == []
+
+    assert [
+             %ServerGroupPositionUpdate{
+               world_id: 426,
+               updates: [%{identity: {1, @b}, position: {1.0, 2.0, 3.0}}]
+             }
+           ] =
+             sent(out, @a, ServerGroupPositionUpdate)
+
+    assert {_, []} = Core.flush(s)
+  end
+
+  test "invites expire after 30 s; the lone inviter's group disbands" do
+    {s, _} = Core.invite(world(), @a, "Bob", 0)
+    {s, []} = Core.expire(s, 29_000)
+    {s, out} = Core.expire(s, 30_000)
+
+    assert [%ServerGroupInviteResult{result: 8, name: "Bob"}] =
+             sent(out, @a, ServerGroupInviteResult)
+
+    assert [%ServerGroupInviteResult{result: 10, name: "Alice"}] =
+             sent(out, @b, ServerGroupInviteResult)
+
+    assert [%ServerGroupLeave{reason: 4}] = sent(out, @a, ServerGroupLeave)
+    assert s.groups == %{}
+  end
+end

@@ -32,6 +32,7 @@ defmodule BezgelorWorld.HandlerRegistration do
     EventHandler,
     GatheringHandler,
     GroupFinderHandler,
+    GroupHandler,
     GuildHandler,
     ItemDeleteHandler,
     ItemMoveHandler,
@@ -142,6 +143,19 @@ defmodule BezgelorWorld.HandlerRegistration do
     # Public events
     {:client_event_join, EventHandler},
     {:client_event_leave, EventHandler},
+    # Groups (NexusForever Handler/Group -> GroupServer; BezgelorWorld.Group.Manager)
+    {:client_group_invite, GroupHandler.Invite},
+    {:client_group_invite_response, GroupHandler.InviteResponse},
+    {:client_group_request_join, GroupHandler.RequestJoin},
+    {:client_group_request_join_response, GroupHandler.RequestJoinResponse},
+    {:client_group_leave, GroupHandler.Leave},
+    {:client_group_kick, GroupHandler.Kick},
+    {:client_group_promote, GroupHandler.Promote},
+    {:client_group_set_role, GroupHandler.SetRole},
+    {:client_group_flags_changed, GroupHandler.FlagsChanged},
+    {:client_group_loot_rules_change, GroupHandler.LootRulesChange},
+    {:client_group_send_ready_check, GroupHandler.SendReadyCheck},
+    {:client_group_mark_unit, GroupHandler.MarkUnit},
     # Group finder
     {:client_group_finder_join, GroupFinderHandler},
     {:client_group_finder_leave, GroupFinderHandler},

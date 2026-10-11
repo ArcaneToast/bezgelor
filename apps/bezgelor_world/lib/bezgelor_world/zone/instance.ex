@@ -58,6 +58,7 @@ defmodule BezgelorWorld.Zone.Instance do
   }
 
   alias BezgelorWorld.{HarvestNodeManager, KillExperience, KillLoot, WorldManager}
+  alias BezgelorWorld.Group.ZoneHooks, as: GroupHooks
   alias BezgelorWorld.Zone.PlayerQuests
   alias BezgelorWorld.Spell.{Caster, DefaultAttack, PlayerProperties, Unit, Vital}
   alias BezgelorWorld.Zone.Creatures
@@ -971,6 +972,7 @@ defmodule BezgelorWorld.Zone.Instance do
     end
 
     send_player_stats(entity, character, properties, connection, true)
+    GroupHooks.entered({state.zone_id, state.instance_id}, entity, character, connection)
 
     Logger.debug(
       "Player #{entity.guid} entered zone #{state.zone_id} (#{MapSet.size(state.players)} players)"
@@ -983,6 +985,7 @@ defmodule BezgelorWorld.Zone.Instance do
   def handle_call({:leave, guid}, _from, state) do
     case Map.get(state.entities, guid) do
       %Entity{type: :player} = entity ->
+        GroupHooks.left(get_in(state.player_info, [guid, :character]))
         {:reply, {:ok, entity}, drop_player(state, guid, :disconnect)}
 
       _ ->
@@ -1182,6 +1185,7 @@ defmodule BezgelorWorld.Zone.Instance do
       |> update_players_in_combat()
       |> regenerate_players()
 
+    if rem(n, @idle_ticks) == 0, do: GroupHooks.report(state)
     {:noreply, state}
   end
 
@@ -1273,10 +1277,9 @@ defmodule BezgelorWorld.Zone.Instance do
   # ServerEntityCreate for a player as other players see it, at its current position.
   defp player_create_packet(entity, character) do
     packet =
-      ServerEntityCreate.from_character(character, %{
-        position: entity.position,
-        rotation: entity.rotation
-      })
+      character
+      |> ServerEntityCreate.from_character(%{position: entity.position, rotation: entity.rotation})
+      |> Map.put(:group_id, GroupHooks.group_id(character))
 
     {:ok, writer} = ServerEntityCreate.write(packet, PacketWriter.new())
     {:ok, PacketWriter.to_binary(writer)}
@@ -1386,8 +1389,9 @@ defmodule BezgelorWorld.Zone.Instance do
     if Map.has_key?(state.player_info, killer),
       do: give_loot(state, killer, KillLoot.roll(creature_id, creature.level || 1))
 
-    guids
-    |> Enum.uniq()
+    # Group members near the kill share it (BezgelorWorld.Group.ZoneHooks).
+    state
+    |> GroupHooks.credited(Enum.uniq(guids), creature)
     |> Enum.filter(&Map.has_key?(state.player_info, &1))
     |> Enum.reduce(state, fn guid, state ->
       state = update_quests(state, guid, &PlayerQuests.creature_killed(&1, creature_id))

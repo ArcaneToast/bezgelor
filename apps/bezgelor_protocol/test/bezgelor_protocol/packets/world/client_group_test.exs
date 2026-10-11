@@ -1,0 +1,87 @@
+defmodule BezgelorProtocol.Packets.World.ClientGroupTest do
+  use ExUnit.Case, async: true
+
+  alias BezgelorProtocol.PacketWriter
+  alias BezgelorProtocol.Packets.World.ClientGroup
+
+  defp bytes(fun), do: PacketWriter.new() |> fun.() |> PacketWriter.to_binary()
+
+  defp identity(w, id), do: w |> PacketWriter.write_bits(1, 14) |> PacketWriter.write_uint64(id)
+
+  test "ClientGroupInvite" do
+    payload =
+      bytes(
+        &(&1
+          |> PacketWriter.write_wide_string("Robot")
+          |> PacketWriter.write_wide_string(""))
+      )
+
+    assert {:ok, %{name: "Robot", realm_name: ""}} =
+             ClientGroup.read(:client_group_invite, payload)
+  end
+
+  test "ClientGroupInviteResponse" do
+    payload =
+      bytes(
+        &(&1
+          |> PacketWriter.write_uint64(7)
+          |> PacketWriter.write_bits(1, 1)
+          |> PacketWriter.write_uint32(0))
+      )
+
+    assert {:ok, %{group_id: 7, accept: true}} =
+             ClientGroup.read(:client_group_invite_response, payload)
+  end
+
+  test "ClientGroupLeave, Kick, Promote, SetRole" do
+    assert {:ok, %{group_id: 7, disband: true}} =
+             ClientGroup.read(
+               :client_group_leave,
+               bytes(&(&1 |> PacketWriter.write_uint64(7) |> PacketWriter.write_bits(1, 1)))
+             )
+
+    kick = bytes(&(&1 |> PacketWriter.write_uint64(7) |> identity(42)))
+    assert {:ok, %{group_id: 7, target: 42}} = ClientGroup.read(:client_group_kick, kick)
+    assert {:ok, %{group_id: 7, target: 42}} = ClientGroup.read(:client_group_promote, kick)
+
+    role =
+      bytes(
+        &(&1
+          |> PacketWriter.write_uint64(7)
+          |> identity(42)
+          |> PacketWriter.write_uint32(0x2000)
+          |> PacketWriter.write_uint32(0x20))
+      )
+
+    assert {:ok, %{target: 42, current_flags: 0x2000, changed_flag: 0x20}} =
+             ClientGroup.read(:client_group_set_role, role)
+  end
+
+  test "ClientGroupLootRulesChange, MarkUnit, QuestShare" do
+    rules =
+      bytes(fn w ->
+        w
+        |> PacketWriter.write_uint64(7)
+        |> PacketWriter.write_bits(1, 3)
+        |> PacketWriter.write_bits(2, 3)
+        |> PacketWriter.write_bits(4, 4)
+        |> PacketWriter.write_bits(0, 2)
+      end)
+
+    assert {:ok, %{loot_rule: 1, loot_rule_threshold: 2, loot_threshold: 4, harvest_rule: 0}} =
+             ClientGroup.read(:client_group_loot_rules_change, rules)
+
+    mark = bytes(&(&1 |> PacketWriter.write_uint32(3) |> PacketWriter.write_uint32(0x2000_0001)))
+
+    assert {:ok, %{marker: 3, unit_id: 0x2000_0001}} =
+             ClientGroup.read(:client_group_mark_unit, mark)
+
+    assert {:ok, %{quest_id: 3480}} =
+             ClientGroup.read(:client_quest_share, bytes(&PacketWriter.write_bits(&1, 3480, 15)))
+
+    result = bytes(&(&1 |> PacketWriter.write_bits(3480, 15) |> PacketWriter.write_bits(1, 1)))
+
+    assert {:ok, %{quest_id: 3480, accept: true}} =
+             ClientGroup.read(:client_quest_share_result, result)
+  end
+end
