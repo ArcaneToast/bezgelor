@@ -30,6 +30,7 @@ defmodule BezgelorWorld.Progress.Engine do
     ServerTitleUpdate
   }
 
+  alias BezgelorWorld.Lore.Events, as: LoreEvents
   alias BezgelorWorld.Progress.{Achievements, Reputation, Targets, Titles}
   alias BezgelorWorld.Spell.Prerequisite
 
@@ -39,7 +40,8 @@ defmodule BezgelorWorld.Progress.Engine do
           character: map(),
           achievements: Achievements.t(),
           titles: Titles.t(),
-          reputation: Reputation.amounts()
+          reputation: Reputation.amounts(),
+          lore: map()
         }
 
   # BezgelorData title ids granted by Achievement.tbl are 14-bit
@@ -57,7 +59,8 @@ defmodule BezgelorWorld.Progress.Engine do
       character: character,
       achievements: Achievements.new(loaded.achievements),
       titles: Titles.new(loaded.titles, loaded.active_title),
-      reputation: loaded.reputations
+      reputation: loaded.reputations,
+      lore: LoreEvents.new(Map.get(loaded, :lore, %{}))
     }
   end
 
@@ -76,13 +79,21 @@ defmodule BezgelorWorld.Progress.Engine do
     run(state, rest ++ follow_ups, now, effects ++ more_effects)
   end
 
+  # Lore and exploration (datacubes, the Galactic Archive, the zone map,
+  # zone tutorials) see every event first; then the core handling.
+  defp event(state, event, now) do
+    {state, lore_effects, lore_ups} = LoreEvents.handle(state, event, now)
+    {state, effects, ups} = core_event(state, event, now)
+    {state, lore_effects ++ effects, lore_ups ++ ups}
+  end
+
   # Update the facts prerequisites read, then count the event.
-  defp event(state, {:level, level} = event, now) do
+  defp core_event(state, {:level, level} = event, now) do
     state = put_character(state, :level, level)
     count(state, event, now)
   end
 
-  defp event(state, {:zone_entered, zone_ids, world_id} = event, now) do
+  defp core_event(state, {:zone_entered, zone_ids, world_id} = event, now) do
     state =
       state
       |> put_character(:world_id, world_id)
@@ -91,9 +102,9 @@ defmodule BezgelorWorld.Progress.Engine do
     count(state, event, now)
   end
 
-  defp event(state, {:path_changed, path}, _now), do: {put_character(state, :active_path, path), [], []}
+  defp core_event(state, {:path_changed, path}, _now), do: {put_character(state, :active_path, path), [], []}
 
-  defp event(state, {:kill, creature_id, creature_faction} = event, now) do
+  defp core_event(state, {:kill, creature_id, creature_faction} = event, now) do
     {state, effects, follow_ups} = count(state, event, now)
 
     gains =
@@ -104,15 +115,15 @@ defmodule BezgelorWorld.Progress.Engine do
     {state, effects, follow_ups ++ gains}
   end
 
-  defp event(state, {:title_grant, title_id}, _now), do: grant_title(state, title_id)
+  defp core_event(state, {:title_grant, title_id}, _now), do: grant_title(state, title_id)
 
-  defp event(state, {:reputation_gain, faction, amount, source}, now),
-    do: event(state, {:reputation_gain, faction, amount, source, []}, now)
+  defp core_event(state, {:reputation_gain, faction, amount, source}, now),
+    do: core_event(state, {:reputation_gain, faction, amount, source, []}, now)
 
-  defp event(state, {:reputation_gain, faction, amount, source, opts}, _now),
+  defp core_event(state, {:reputation_gain, faction, amount, source, opts}, _now),
     do: reputation_gain(state, faction, amount, source, opts)
 
-  defp event(state, event, now), do: count(state, event, now)
+  defp core_event(state, event, now), do: count(state, event, now)
 
   # The achievement criteria an event feeds.
   defp count(state, event, now) do
@@ -163,12 +174,13 @@ defmodule BezgelorWorld.Progress.Engine do
     # type 116 is "Realm First: ..." (announced to the realm when nobody completed it before)
     effects = if definition.type_id == 116, do: effects ++ [{:realm_first, id}], else: effects
 
-    follow_ups =
+    title_ups =
       if definition.title_id in [0, nil] or definition.title_id > @max_title,
         do: [],
         else: [{:title_grant, definition.title_id}]
 
-    {state, effects, follow_ups}
+    # (the Galactic Archive opens entries for some achievements)
+    {state, effects, title_ups ++ [{:achievement_completed, id}]}
   end
 
   # TitleManager.AddTitle
@@ -263,6 +275,10 @@ defmodule BezgelorWorld.Progress.Engine do
   def probes({:emote, creature_id, emote_id}), do: [{:emote, creature_id, emote_id, 1}]
   def probes({:reputation_level, faction, level}), do: [{:reputation, faction, level, 1}]
   def probes({:title_count, count}), do: [{:title_count, 0, 0, count}]
+  # an object used (a lockbox, a datacube, a journal): objectId = its Creature2 id
+  def probes({:activate, creature_id, _idx, _mode}), do: [{:interact, creature_id, 0, 1}]
+  # the whole zone map revealed: objectId = MapZone id
+  def probes({:map_complete, map_zone_id}), do: [{:map_complete, map_zone_id, 0, 1}]
   def probes(_event), do: []
 
   # The unit Prerequisite.tbl entries are checked against.
@@ -298,8 +314,28 @@ defmodule BezgelorWorld.Progress.Engine do
     * `{:add_reputation, faction, delta}` / `{:set_reputation, faction, amount}` /
       `{:reset_reputation, faction}`
     * `{:grant_all_titles}` / `{:revoke_all_titles}`
+    * the lore commands of `BezgelorWorld.Lore.Events` (datacubes, the archive,
+      the zone map, tutorials)
   """
+  @lore_commands [
+    :grant_datacube,
+    :revoke_datacube,
+    :unlock_archive_entry,
+    :revoke_archive_article,
+    :view_archive_article,
+    :reveal_map,
+    :hide_map,
+    :send_tutorial,
+    :reset_tutorials
+  ]
+
   @spec command(t(), tuple(), DateTime.t()) :: {t(), :ok | {:error, term()}, [tuple()]}
+  def command(state, command, now) when is_tuple(command) and elem(command, 0) in @lore_commands do
+    {state, result, effects, follow_ups} = LoreEvents.command(state, command, now)
+    {state, effects} = settle(state, follow_ups, now, effects)
+    {state, result, effects}
+  end
+
   def command(state, {:grant_achievement, id}, now) do
     case Achievements.grant(state.achievements, id, now) do
       {_, {:error, reason}} ->

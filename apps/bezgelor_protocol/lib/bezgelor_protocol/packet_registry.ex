@@ -172,6 +172,7 @@ defmodule BezgelorProtocol.PacketRegistry do
       client_path_unlock_request: Handler.PathRequestHandler.Unlock,
       client_vehicle_disembark: Handler.VehicleDisembarkHandler,
       client_activate_unit_cast: Handler.ActivateUnitCastHandler,
+      client_activate_unit: Handler.ActivateUnitHandler,
       client_emote: Handler.EmoteHandler,
       client_zone_change: Handler.ZoneChangeHandler,
       client_player_movement_speed_update: Handler.MovementSpeedUpdateHandler,

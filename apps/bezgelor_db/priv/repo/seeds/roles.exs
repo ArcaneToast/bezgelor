@@ -74,6 +74,7 @@ roles_config = [
       "characters.manage_durability",
       "characters.manage_bindpoint",
       "characters.manage_paths",
+      "characters.modify_lore",
       # Collections
       "collections.grant_achievements",
       "collections.grant_titles",

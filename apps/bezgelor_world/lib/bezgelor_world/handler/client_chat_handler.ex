@@ -293,6 +293,11 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
       [category | args] when category in ["account", "costume", "dye", "pet"] ->
         if allowed?(state), do: appearance_command(category, args, state), else: denied(state)
 
+      [category | args] when category in ["datacube", "archive", "map", "tutorial", "zonecompletion"] ->
+        if allowed?(state),
+          do: reply(state, BezgelorWorld.Lore.Commands.run(category, args, lore_session(state), self())),
+          else: denied(state)
+
       ["help" | _] ->
         reply(
           state,
@@ -311,7 +316,9 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
             "!guild [create <name>|circle <name>|influence <n>|money <n>|give <tab> <item> [n]|perk <id>|disband|leader <name>] | " <>
             "!bank [buyslot|slots <n>|give <id> [n]] | " <>
             "!durability [set <pct>|repair] | !bindpoint [set <id>|clear] | !recall reset | " <>
-            "!instance enter <world> [veteran] [prime]|join <world> <id>|leave|reset [all|<world>]|kill|list|info"
+            "!instance enter <world> [veteran] [prime]|join <world> <id>|leave|reset [all|<world>]|kill|list|info | " <>
+            "!datacube grant|volume|revoke|list | !archive unlock|revoke|list | !map reveal|hide|info | " <>
+            "!tutorial send|reset|list | !zonecompletion"
         )
 
       [] ->
@@ -583,6 +590,22 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
   defp denied(state), do: reply(state, "You don't have permission to use this command.")
 
   # -- teleport -----------------------------------------------------------------
+
+  # What the lore commands need to know about the player.
+  defp lore_session(state) do
+    session = state.session_data
+    character = session[:character] || %{}
+
+    %{
+      character_id: session[:character_id],
+      guid: session[:entity_guid],
+      position: with(%{position: p} <- session[:entity], do: p) || {0.0, 0.0, 0.0},
+      race: Map.get(character, :race),
+      faction_id: Map.get(character, :faction_id),
+      zone_id: session[:zone_id],
+      world_id: session[:world_id]
+    }
+  end
 
   defp teleport(["coordinates", x, y, z | rest], state) do
     with {:ok, position} <- floats([x, y, z]),

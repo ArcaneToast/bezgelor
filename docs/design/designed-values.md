@@ -2033,6 +2033,88 @@ as choices; only what we picked is here.
   `server.set_log_levels` (changing levels); Admin role gets view only** —
   LiveDashboard exposes process and ETS internals — `seeds/permissions.exs`,
   `seeds/roles.exs` — designed.
+## Lore, exploration, tutorials and cinematics
+
+Research: `docs/research/2026-10-11-exploration.md`.
+
+- **A plain activation (ClientActivateUnit) of a datacube sets the whole word
+  only for a plain datacube (Datacube type 0); a tale or journal object
+  without an activate spell sets its checklist bit.** NexusForever's
+  `OnActivate` stores `int.MaxValue` for anything and its `AddDatacube`
+  throws when the character already has the datacube. The client ignores a
+  datacube's progress, but a tale counts bits against `unlockCount` and a
+  volume against its entries. Where: `Lore.Datacubes.pickup/4`. Status: NF
+  deviation.
+- **Datacube pickup range 40 units** (the activate spell's range is 5; the
+  server's position lags the client's and the request travels). Where:
+  `Zone.LoreHooks` `@pickup_range`. Status: designed, to tune.
+- **A datacube pickup counts for achievements as an interaction:** every
+  activation of a creature publishes `{:activate, creature_id, ...}`, which
+  drives Achievement types 15 (a scripted object), 16 (lore journals, a
+  checklist of creature ids) and 82 (Secret Stash). The ids in those
+  achievements are Creature2 ids (checked: 25461.. are Auroria's datacube
+  creatures); the types had no driver. Where: `Progress.Engine.probes/1`,
+  `BezgelorData.AchievementTypes`. Status: designed (basis: the data).
+- **Zone map hex groups reveal when the player is within one hex of any of the
+  group's hexes, checked every 10 units moved.** NexusForever's rule and rate
+  limit, kept. Where: `Lore.ZoneMap.explore/3`, `Zone.LoreHooks` `@step`.
+  Status: NF-default.
+- **ServerZoneMap carries `ceil(hexes / 8)` bytes and says so.** NexusForever
+  writes `size / 8` as the count but the whole buffer, which disagrees by a
+  byte when the grid size is not a multiple of 8. Where:
+  `Packets.World.Lore.ZoneMap`, `Lore.ZoneMap.bitmap/2`. Status: NF deviation
+  (client layout).
+- **Archive entries unlock when any one of their rules is met** (rule 0 an
+  achievement, 1 a path mission, 2 a quest; an entry with several ids or rule
+  rows opens on any). The rule kinds come from matching every row's ids to
+  the tables; "any" is a guess (the ids of one rule look like the same quest
+  for each faction or the steps of a chain). Where: `Lore.Archive.on_event/3`.
+  Status: designed, basis partly unknown.
+- **The article bit (bit 31) is set with an article's first entry.** The
+  client raises `GalacticArchiveArticleAdded` when it becomes set. Where:
+  `Lore.Archive.unlock/2`. Status: designed (client rule).
+- **ClientGalacticArchiveViewed marks the whole article viewed; the server
+  echoes the article.** The client's `SetViewed` takes an article id only.
+  Where: `Lore.Archive.view/2`. Status: designed.
+- **ClientGalacticArchiveUnlock is refused and logged.** No Lua function of
+  the client sends it; the server unlocks by rules. Where:
+  `Handler.LoreHandler.ArchiveUnlock`. Status: designed.
+- **Archive titles: an entry's `characterTitleIdReward` on unlock, an
+  article's on its last entry.** Where: `Lore.Archive`. Status: designed
+  (basis: the client's `GetCompletionTitle`).
+- **Zone welcome tutorials are matched to zones by name.** NexusForever's
+  World database `tutorial` table (Type 29, TriggerId = zone id) is not in
+  its repository. The 59 category 29 tutorials are titled "Welcome to <zone>";
+  every WorldZone of that exact name triggers it, a "(Dominion)" / "(Exile)"
+  suffix limits the faction. Where: `tools/tbl_extractor` `transform_zone_tutorials`,
+  `zone_tutorials.json`. Status: designed (basis: Tutorial.tbl, WorldZone names).
+- **The server sends a zone tutorial once per character** (`character_tutorials`);
+  NexusForever sends on every entry. The client already keeps what was viewed.
+  Where: `Lore.Tutorials.zone_due/4`. Status: NF deviation.
+- **Zone completion quests are counted approximately** (Quest2.worldZoneId in
+  the zone, the faction's or none, against episode + task goals together):
+  how the client splits episode and task quests is in no table. Datacubes,
+  tales and journals are exact. Status: designed; the client computes its own.
+- **Zone completion percent is the mean of the goals' shares, exploration a
+  goal of 100.** Only the portal and GM command show it. Where:
+  `Lore.ZoneCompletion.percent/2`. Status: designed.
+- **Cinematics: the packets go after ServerPlayerEnteredWorld**
+  (`config :bezgelor_world, cinematic_before_entered_world: true` restores
+  NexusForever's order, where they are queued before the client has finished
+  loading). Where: `WorldEntryHandler`. Status: designed, needs a client check.
+- **The cinematic queue frees a connection `duration + 15 s` after a
+  cinematic starts if the client never reports "ended".** Where:
+  `BezgelorProtocol.CinematicQueue` `@grace_ms`. Status: designed.
+- **A cinematic plays on entering its world only until the zone's first quest
+  is in the log** (NexusForever: `GetQuestState == null` for quests 3480,
+  6296, 6780, 5593); the NPE tutorial cinematic plays on every entry. Where:
+  `Cinematic` `@on_enter`. Status: NF-default.
+- **Everstar Grove's second camera is built with delay 4133 and mode 0**
+  (NexusForever's call passes 4133 as the mode). Where: `Cinematic.Library`.
+  Status: NF deviation.
+- **Cinematic unit and effect ids come from a global counter starting at
+  0x40000000** (NexusForever's `GlobalCinematicManager`), shared by all
+  players. Where: `Cinematic.reserve_ids/1`. Status: NF-default.
 
 ## Logging, testing and tooling
 
