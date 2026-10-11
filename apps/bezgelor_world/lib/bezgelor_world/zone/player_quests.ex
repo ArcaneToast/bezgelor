@@ -28,6 +28,10 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   @kill_creature 2
   @talk_to 3
   @activate_entity 5
+  @activate_entity2 9
+  @succeed_csi 12
+  @activate_target_group_checklist 14
+  @activate_target_group 23
   @kill_target_groups 8
   @kill_target_group 16
   @talk_to_target_group 18
@@ -108,6 +112,26 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     updates =
       [{@activate_entity, creature_id}, {@talk_to, creature_id}] ++
         Enum.map(Relations.target_groups(creature_id), &{@talk_to_target_group, &1})
+
+    objectives(info, updates)
+  end
+
+  @doc """
+  The player activated (used) a visible creature, e.g. freed a Trapped
+  Survivor (ClientActivateUnitCast). NexusForever's ClientActivateUnitCastHandler
+  updates ActivateEntity and ActivateTargetGroup; this adds ActivateEntity2,
+  SucceedCSI ("interacting with object after succeeding a ClientSideInteraction
+  event", data = the creature, the second most common objective type, which
+  NexusForever never updates) and ActivateTargetGroupChecklist, all naming the
+  activated creature or its target groups.
+  """
+  @spec activated(map(), non_neg_integer()) :: {map(), outbound()}
+  def activated(info, creature_id) do
+    updates =
+      [{@activate_entity, creature_id}, {@activate_entity2, creature_id}, {@succeed_csi, creature_id}] ++
+        Enum.flat_map(Relations.target_groups(creature_id), fn group ->
+          [{@activate_target_group, group}, {@activate_target_group_checklist, group}]
+        end)
 
     objectives(info, updates)
   end

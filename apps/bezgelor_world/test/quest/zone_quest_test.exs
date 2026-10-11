@@ -213,9 +213,12 @@ defmodule BezgelorWorld.Quest.ZoneQuestTest do
     assert %{quest_id: @quest, index: 1, completed: 1000} =
              receive_packet(:server_quest_objective_update, 2_000)
 
-    # The Trapped Survivors objective (SucceedCSI) isn't detected yet: the GM path.
-    Instance.quest_objective(zone, guid, 12, 11070, 3)
-    assert %{index: 0, completed: 3} = receive_packet(:server_quest_objective_update)
+    # Free three Trapped Survivors (ClientActivateUnitCast on each: SucceedCSI).
+    for n <- 1..3 do
+      survivor = spawn_creature(w, 11070, @yeti_pos, 100, %{faction1: 219, faction2: 219})
+      Instance.activate_unit(zone, guid, survivor)
+      assert %{index: 0, completed: ^n} = receive_packet(:server_quest_objective_update)
+    end
     assert %{quest_id: @quest, state: 2} = receive_packet(:server_quest_state_change)
 
     assert %{quests: %{@quest => %{state: 2, objectives: [3, 1000]}}} =

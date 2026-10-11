@@ -76,15 +76,20 @@ From `docs/research/2026-10-10-quests.md`; positions are in-game x, y, z.
    "Reporting for Duty". Accept: it shows in the tracker with two objectives.
 2. Kill 8 yetis around (4161, -718, -5342): each kill moves the yeti objective
    by 1/8. **Note exactly what the tracker shows after the first kill.**
-   (The "free 3 Trapped Survivors" objective can't be done yet.)
-3. Relog: the quest and its progress are kept. Abandon it: it disappears and
+3. Free 3 Trapped Survivors (interact with them; they're among the yetis).
+   Each should count toward the objective. Report whether a cast bar appears
+   (the survivor's activate spell has a 2 s cast; the server credits the
+   objective as soon as the client asks, like NexusForever) and whether the
+   survivor reacts. With both objectives done, the quest turns in at Deadeye
+   Brightland (4185.6, -722.7, -5695.5): 152 XP, 83 copper.
+4. Relog: the quest and its progress are kept (test before turning in). Abandon it: it disappears and
    Durek offers it again.
-4. **Nooks Barkbiter** (4208.9, -746.9, -5592.7): "Wreckage Refuge" completes
+5. **Nooks Barkbiter** (4208.9, -746.9, -5592.7): "Wreckage Refuge" completes
    at once: +76 XP, +20 copper; not offered again; kept after relog.
-5. Optional: "Body in the Snow" (object at 3993.3, -653.9, -5674.0) and
+6. Optional: "Body in the Snow" (object at 3993.3, -653.9, -5674.0) and
    "Final Farewell" (Trooper Renzo at 4539.0, -732.1, -5724.0) for more XP;
    crossing 1710 total XP shows level 3 on the unit frame.
-6. Report server log lines starting with `[Quest]`.
+7. Report server log lines starting with `[Quest]`.
 
 ## D. Inventory and equipment
 

@@ -259,6 +259,12 @@ defmodule BezgelorWorld.Zone.Instance do
   def entity_interact({zone_id, instance_id}, guid, unit_id),
     do: GenServer.cast(via_tuple(zone_id, instance_id), {:entity_interact, guid, unit_id})
 
+  @doc "A player activated (used) a unit (ClientActivateUnitCast)."
+  @spec activate_unit({non_neg_integer(), instance_id()}, non_neg_integer(), non_neg_integer()) ::
+          :ok
+  def activate_unit({zone_id, instance_id}, guid, unit_id),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:activate_unit, guid, unit_id})
+
   @doc """
   Get an entity by GUID.
   """
@@ -727,6 +733,17 @@ defmodule BezgelorWorld.Zone.Instance do
        case visible_creature_id(state, entity, unit_id) do
          nil -> {info, []}
          creature_id -> PlayerQuests.interacted(info, creature_id)
+       end
+     end)}
+  end
+
+  @impl true
+  def handle_cast({:activate_unit, guid, unit_id}, state) do
+    {:noreply,
+     update_quests(state, guid, fn info, entity ->
+       case visible_creature_id(state, entity, unit_id) do
+         nil -> {info, []}
+         creature_id -> PlayerQuests.activated(info, creature_id)
        end
      end)}
   end

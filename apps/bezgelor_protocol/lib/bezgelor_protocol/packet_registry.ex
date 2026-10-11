@@ -126,6 +126,7 @@ defmodule BezgelorProtocol.PacketRegistry do
       client_spell_stop_cast: Handler.SpellStopCastHandler,
       client_cast_default_attack: Handler.DefaultAttackHandler,
       client_resurrect_accept: Handler.ResurrectAcceptHandler,
+      client_activate_unit_cast: Handler.ActivateUnitCastHandler,
       client_zone_change: Handler.ZoneChangeHandler,
       client_player_movement_speed_update: Handler.MovementSpeedUpdateHandler,
       # Settings/Options
