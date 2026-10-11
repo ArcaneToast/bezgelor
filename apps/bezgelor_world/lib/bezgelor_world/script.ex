@@ -1,0 +1,228 @@
+defmodule BezgelorWorld.Script do
+  @moduledoc """
+  Zone scripting (master plan F3): modules that react to what happens in a
+  zone instance and answer with actions. The design follows NexusForever's
+  `NexusForever.Script` (script types per target, filters binding a script to
+  an owner id or creature id, the same hooks), done the Elixir way:
+
+    * a script is a module with `use BezgelorWorld.Script, <binding>`;
+    * it runs **inside the zone process**, as pure callbacks: each hook gets its
+      arguments and a `BezgelorWorld.Script.Context` (the script's own state,
+      its owner, read-only queries on the zone) and returns actions
+      (`BezgelorWorld.Script.Actions`), which the zone carries out;
+    * timers are zone timers (`{:timer, name, ms}`), keyed per script instance
+      and cancelled when it unloads;
+    * a crash in a script is caught, logged (`[Script]`), counted and shown in the
+      portal; it never takes the zone down. A script that keeps failing is
+      disabled until the next reload;
+    * every hook call emits `[:bezgelor, :script, :hook]` telemetry with its
+      duration.
+
+  ## Bindings (NF `ScriptFilterOwnerId` / `ScriptFilterCreatureId`)
+
+      use BezgelorWorld.Script, map: 426                # a world (NF IMapScript)
+      use BezgelorWorld.Script, map: 3460, kind: :instanced_map
+      use BezgelorWorld.Script, creature: [26732]       # each creature of these Creature2 ids
+      use BezgelorWorld.Script, creature: 17160, range: 30.0   # with enter/exit range checks
+      use BezgelorWorld.Script, quest: 3480             # NF IQuestScript
+      use BezgelorWorld.Script, spell: 38751            # NF ISpellScript
+      use BezgelorWorld.Script, public_event: 169       # NF IPublicEventScript
+      use BezgelorWorld.Script, player: :all            # NF IPlayerScript
+
+  Scripts are found at boot among the world app's modules
+  (`BezgelorWorld.Script.Registry`); data-driven encounters come from the
+  instance JSON (`BezgelorWorld.Script.Encounter`).
+
+  ## Return values
+
+  Every hook returns one of:
+
+    * `:ok` or `nil` - nothing to do;
+    * a list of actions - the state is unchanged;
+    * `{actions, new_state}`.
+
+  ## Hooks
+
+  All are optional; the zone calls only those a module defines. `ctx` is the
+  last argument of each. Entities passed to hooks are plain maps
+  (`%{guid, type, creature_id, name, position, level, faction}`).
+
+  Every type: `on_load(ctx)` (the initial state comes from its return),
+  `on_unload(ctx)`, `on_timer(name, data, ctx)`, `on_signal(name, data, ctx)`
+  (from another script's `{:signal, ...}` or the portal's "trigger hook"),
+  `update(elapsed_ms, ctx)` (each zone tick, 250 ms; prefer timers).
+
+  Map (NF IMapScript, IInstancedMapScript, IContentMapScript, IContentPvpMapScript):
+  `on_add_to_map(entity, ctx)` (players, and creatures spawned by scripts),
+  `on_remove_from_map(entity, ctx)`, `on_enter_zone(player, world_zone_id, ctx)`
+  (NF IWorldEntityScript.OnEnterZone), `on_unit_death(unit, killer_guid, ctx)`,
+  `on_public_event_finish(event_id, result, ctx)`, `on_match_finish(ctx)`,
+  `on_pvp_match_state(state, ctx)`, `on_pvp_match_finish(winner, reason, ctx)`.
+
+  Creature (NF INonPlayerScript / IUnitScript / IGridEntityScript, and the hook
+  points of NF's `CombatAI`): `on_add_to_map(ctx)` (spawned),
+  `on_enter_combat(target_guid, ctx)`, `on_threat_add(guid, ctx)`,
+  `on_threat_remove(guid, ctx)`, `on_damaged(attacker_guid, amount, ctx)`,
+  `on_evade(ctx)` (it lost its targets or was leashed: a wipe or a reset
+  starts), `on_reset(ctx)` (back home at full health), `on_death(killer_guid, ctx)`,
+  `on_enter_range(player, ctx)` / `on_exit_range(player, ctx)` (with `range:`).
+
+  Player (NF IPlayerScript): `on_login(player, ctx)`, `on_logout(player, ctx)`,
+  `on_enter_zone(player, world_zone_id, ctx)`, `on_death(player, killer_guid, ctx)`.
+
+  Quest (NF IQuestScript): `on_quest_state_change(player, quest_id, new, old, ctx)`
+  (QuestState numbers, nil when not in the log), `on_objective_update(player,
+  quest_id, index, progress, ctx)`.
+
+  Spell (NF ISpellScript, which has no hooks yet): `on_cast(caster_guid,
+  spell4_id, target_guids, ctx)` when a player's cast of the spell executes.
+
+  Public event (NF IPublicEventScript): `on_public_event_status(status, ctx)`,
+  `on_public_event_phase(phase, ctx)`, `on_objective_status(objective_id,
+  progress, ctx)`, `on_vote_finished(vote_id, winner, ctx)`,
+  `on_match_state(state, ctx)`, `on_add_to_map(entity, ctx)`,
+  `on_remove_from_map(entity, ctx)`.
+  """
+
+  alias BezgelorWorld.Script.Context
+
+  @type action :: tuple()
+  @type result :: :ok | nil | [action()] | {[action()], term()}
+  @type entity :: map()
+
+  @callback on_load(Context.t()) :: result()
+  @callback on_unload(Context.t()) :: result()
+  @callback on_timer(term(), term(), Context.t()) :: result()
+  @callback on_signal(term(), term(), Context.t()) :: result()
+  @callback update(non_neg_integer(), Context.t()) :: result()
+
+  @callback on_add_to_map(entity(), Context.t()) :: result()
+  @callback on_remove_from_map(entity(), Context.t()) :: result()
+  @callback on_enter_zone(entity(), non_neg_integer(), Context.t()) :: result()
+  @callback on_unit_death(entity(), non_neg_integer() | nil, Context.t()) :: result()
+  @callback on_public_event_finish(non_neg_integer(), term(), Context.t()) :: result()
+  @callback on_match_finish(Context.t()) :: result()
+  @callback on_pvp_match_state(term(), Context.t()) :: result()
+  @callback on_pvp_match_finish(term(), term(), Context.t()) :: result()
+
+  @callback on_add_to_map(Context.t()) :: result()
+  @callback on_enter_combat(non_neg_integer(), Context.t()) :: result()
+  @callback on_threat_add(non_neg_integer(), Context.t()) :: result()
+  @callback on_threat_remove(non_neg_integer(), Context.t()) :: result()
+  @callback on_damaged(non_neg_integer(), non_neg_integer(), Context.t()) :: result()
+  @callback on_evade(Context.t()) :: result()
+  @callback on_reset(Context.t()) :: result()
+  @callback on_death(non_neg_integer() | nil, Context.t()) :: result()
+  @callback on_enter_range(entity(), Context.t()) :: result()
+  @callback on_exit_range(entity(), Context.t()) :: result()
+
+  @callback on_login(entity(), Context.t()) :: result()
+  @callback on_logout(entity(), Context.t()) :: result()
+  @callback on_death(entity(), non_neg_integer() | nil, Context.t()) :: result()
+
+  @callback on_quest_state_change(
+              entity(),
+              non_neg_integer(),
+              integer() | nil,
+              integer() | nil,
+              Context.t()
+            ) ::
+              result()
+  @callback on_objective_update(
+              entity(),
+              non_neg_integer(),
+              non_neg_integer(),
+              non_neg_integer(),
+              Context.t()
+            ) ::
+              result()
+
+  @callback on_cast(non_neg_integer(), non_neg_integer(), [non_neg_integer()], Context.t()) ::
+              result()
+
+  @callback on_public_event_status(term(), Context.t()) :: result()
+  @callback on_public_event_phase(non_neg_integer(), Context.t()) :: result()
+  @callback on_objective_status(non_neg_integer(), non_neg_integer(), Context.t()) :: result()
+  @callback on_vote_finished(non_neg_integer(), non_neg_integer(), Context.t()) :: result()
+  @callback on_match_state(term(), Context.t()) :: result()
+
+  @optional_callbacks on_load: 1,
+                      on_unload: 1,
+                      on_timer: 3,
+                      on_signal: 3,
+                      update: 2,
+                      on_add_to_map: 2,
+                      on_remove_from_map: 2,
+                      on_enter_zone: 3,
+                      on_unit_death: 3,
+                      on_public_event_finish: 3,
+                      on_match_finish: 1,
+                      on_pvp_match_state: 2,
+                      on_pvp_match_finish: 3,
+                      on_add_to_map: 1,
+                      on_enter_combat: 2,
+                      on_threat_add: 2,
+                      on_threat_remove: 2,
+                      on_damaged: 3,
+                      on_evade: 1,
+                      on_reset: 1,
+                      on_death: 2,
+                      on_enter_range: 2,
+                      on_exit_range: 2,
+                      on_login: 2,
+                      on_logout: 2,
+                      on_death: 3,
+                      on_quest_state_change: 5,
+                      on_objective_update: 5,
+                      on_cast: 4,
+                      on_public_event_status: 2,
+                      on_public_event_phase: 2,
+                      on_objective_status: 3,
+                      on_vote_finished: 3,
+                      on_match_state: 2
+
+  @types [:map, :creature, :quest, :spell, :public_event, :player]
+
+  @doc "Script types (binding keys)."
+  def types, do: @types
+
+  defmacro __using__(opts) do
+    quote bind_quoted: [opts: opts] do
+      @behaviour BezgelorWorld.Script
+      import BezgelorWorld.Script.Context,
+        only: [state: 1, owner: 1, args: 1, now: 1, players: 1, player: 2, quest_state: 3]
+
+      @script_binding BezgelorWorld.Script.binding!(opts, __MODULE__)
+
+      @doc false
+      def __script__, do: @script_binding
+    end
+  end
+
+  @doc false
+  # The binding from `use` options: %{type, ids, kind, range, name}.
+  def binding!(opts, module) do
+    {type, ids} =
+      case Enum.filter(opts, fn {k, _} -> k in @types end) do
+        [{:player, _}] ->
+          {:player, [:all]}
+
+        [{type, ids}] ->
+          {type, List.wrap(ids)}
+
+        [] ->
+          {nil, []}
+
+        more ->
+          raise ArgumentError, "#{inspect(module)}: one binding per script, got #{inspect(more)}"
+      end
+
+    %{
+      type: type,
+      ids: ids,
+      kind: Keyword.get(opts, :kind, type),
+      range: Keyword.get(opts, :range),
+      name: Keyword.get(opts, :name, module |> Module.split() |> List.last())
+    }
+  end
+end

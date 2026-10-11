@@ -1,0 +1,401 @@
+defmodule BezgelorWorld.Zone.Scripts do
+  @moduledoc """
+  The script runtime of one zone instance (kept in its state as `scripts`):
+  the loaded script instances, their timers, the recent errors and actions,
+  per-player cinematic queues and the zone's public event records.
+
+  `invoke/5` calls one hook of one instance with containment: an exception, a
+  throw or an exit inside the hook is caught and recorded (`errors/1`, the
+  `[Script]` log, `[:bezgelor, :script, :error]` telemetry), and the hook
+  produces no actions. An instance that fails #{5} times within #{60} s is
+  disabled (its timers cancelled) until the scripts are reloaded. Every call
+  emits `[:bezgelor, :script, :hook]` with its duration.
+
+  Instance keys: `{:map, module, slug | nil}`, `{:creature, guid, module}`,
+  `{:player, module}`, `{:quest, quest_id, module}`, `{:spell, spell4_id,
+  module}`, `{:public_event, event_id, module}`.
+  """
+
+  require Logger
+
+  alias BezgelorWorld.Script.Context
+
+  @max_errors 25
+  @max_log 100
+  @quarantine_errors 5
+  @quarantine_window_ms 60_000
+
+  defstruct instances: %{},
+            creature_keys: %{},
+            errors: [],
+            log: [],
+            cinematics: %{},
+            public_events: %{},
+            seen: %{},
+            override: nil,
+            depth: 0,
+            timer_seq: 0
+
+  @type t :: %__MODULE__{}
+
+  @type instance :: %{
+          key: tuple(),
+          type: atom(),
+          module: module(),
+          args: term(),
+          owner: term(),
+          state: term(),
+          timers: %{term() => {reference(), non_neg_integer()}},
+          spawned: %{term() => [non_neg_integer()]},
+          disabled: boolean(),
+          error_times: [integer()],
+          range: float() | nil,
+          in_range: MapSet.t(),
+          update?: boolean(),
+          name: String.t()
+        }
+
+  @doc "No scripts yet; `override` replaces the registry's bindings (tests)."
+  def new(override \\ nil), do: %__MODULE__{override: override}
+
+  @doc "Bindings for `{type, id}`: the override's, else the registry's."
+  def bindings(%__MODULE__{override: nil}, type, id),
+    do: BezgelorWorld.Script.Registry.lookup(type, id)
+
+  def bindings(%__MODULE__{override: override}, type, id),
+    do:
+      for(
+        {^type, ids, module, args} <- override,
+        id in List.wrap(ids) or ids == :all,
+        do: {module, args}
+      )
+
+  @doc "Are any `type` scripts bound (cheap guard)?"
+  def any?(%__MODULE__{override: nil}, type), do: BezgelorWorld.Script.Registry.any?(type)
+  def any?(%__MODULE__{override: override}, type), do: Enum.any?(override, &(elem(&1, 0) == type))
+
+  @doc "Ids bound for `type` (a MapSet; for creatures, the Creature2 ids)."
+  def bound_ids(%__MODULE__{override: nil}, type), do: BezgelorWorld.Script.Registry.ids(type)
+
+  def bound_ids(%__MODULE__{override: override}, type),
+    do: for({^type, ids, _m, _a} <- override, id <- List.wrap(ids), into: MapSet.new(), do: id)
+
+  # -- instances -------------------------------------------------------------------
+
+  @doc "Add an instance (not yet loaded: call its `on_load` with `invoke/5`)."
+  def add(%__MODULE__{} = s, key, type, module, args, owner) do
+    binding =
+      if function_exported?(module, :__script__, 0),
+        do: module.__script__(),
+        else: %{range: nil, name: inspect(module)}
+
+    instance = %{
+      key: key,
+      type: type,
+      module: module,
+      args: args,
+      owner: owner,
+      state: nil,
+      timers: %{},
+      spawned: %{},
+      disabled: false,
+      error_times: [],
+      range: binding.range,
+      in_range: MapSet.new(),
+      update?: function_exported?(module, :update, 2),
+      name: name(module, args, binding)
+    }
+
+    s = %{s | instances: Map.put(s.instances, key, instance)}
+
+    case key do
+      {:creature, guid, _} ->
+        %{s | creature_keys: Map.update(s.creature_keys, guid, [key], &[key | &1])}
+
+      _ ->
+        s
+    end
+  end
+
+  defp name(_module, %{name: name}, _binding) when is_binary(name), do: name
+  defp name(_module, _args, %{name: name}), do: name
+
+  @doc "Remove an instance, cancelling its timers."
+  def remove(%__MODULE__{} = s, key) do
+    case Map.pop(s.instances, key) do
+      {nil, _} ->
+        s
+
+      {instance, instances} ->
+        cancel_all_timers(instance)
+
+        creature_keys =
+          case key do
+            {:creature, guid, _} ->
+              case List.delete(Map.get(s.creature_keys, guid, []), key) do
+                [] -> Map.delete(s.creature_keys, guid)
+                keys -> Map.put(s.creature_keys, guid, keys)
+              end
+
+            _ ->
+              s.creature_keys
+          end
+
+        %{s | instances: instances, creature_keys: creature_keys}
+    end
+  end
+
+  @doc "Keys of instances of `type` (map, player, quest, ...)."
+  def keys(%__MODULE__{} = s, type), do: for({key, %{type: ^type}} <- s.instances, do: key)
+
+  @doc "Keys of a creature's instances."
+  def creature_keys(%__MODULE__{} = s, guid), do: Map.get(s.creature_keys, guid, [])
+
+  def get(%__MODULE__{} = s, key), do: Map.get(s.instances, key)
+
+  def update(%__MODULE__{} = s, key, fun) do
+    case Map.fetch(s.instances, key) do
+      {:ok, i} -> %{s | instances: Map.put(s.instances, key, fun.(i))}
+      :error -> s
+    end
+  end
+
+  # -- invoking ----------------------------------------------------------------------
+
+  @doc """
+  Call `hook` with `args` (plus the context) on instance `key` in zone state
+  `zone`; returns `{scripts, actions}`. Missing or disabled instances, and
+  modules without the hook, give no actions.
+  """
+  @spec invoke(t(), tuple(), atom(), list(), map()) :: {t(), [tuple()]}
+  def invoke(%__MODULE__{} = s, key, hook, args, zone) do
+    with %{disabled: false, module: module} = instance <- Map.get(s.instances, key),
+         true <-
+           Code.ensure_loaded?(module) and function_exported?(module, hook, length(args) + 1) do
+      now = System.monotonic_time(:millisecond)
+
+      ctx =
+        Context.new(
+          zone,
+          key,
+          instance.owner,
+          instance.state,
+          instance.args,
+          instance.spawned,
+          now
+        )
+
+      started = System.monotonic_time()
+
+      try do
+        result = apply(module, hook, args ++ [ctx])
+        {actions, state} = normalize(result, instance.state)
+        telemetry_hook(instance, hook, zone, started, :ok)
+        {%{s | instances: Map.put(s.instances, key, %{instance | state: state})}, actions}
+      catch
+        kind, reason ->
+          telemetry_hook(instance, hook, zone, started, :error)
+          {failed(s, instance, hook, kind, reason, __STACKTRACE__, zone), []}
+      end
+    else
+      _ -> {s, []}
+    end
+  end
+
+  defp normalize(nil, state), do: {[], state}
+  defp normalize(:ok, state), do: {[], state}
+  defp normalize(actions, state) when is_list(actions), do: {actions, state}
+  defp normalize({actions, new_state}, _state) when is_list(actions), do: {actions, new_state}
+
+  defp normalize(other, _state),
+    do:
+      raise(
+        ArgumentError,
+        "a script hook returned #{inspect(other, limit: 5)}; expected :ok, actions or {actions, state}"
+      )
+
+  defp telemetry_hook(instance, hook, zone, started, outcome) do
+    :telemetry.execute(
+      [:bezgelor, :script, :hook],
+      %{duration: System.monotonic_time() - started},
+      %{
+        module: instance.module,
+        name: instance.name,
+        hook: hook,
+        type: instance.type,
+        zone_id: zone.zone_id,
+        outcome: outcome
+      }
+    )
+  end
+
+  @doc "Record a failure of `instance` (a hook or one of its actions); may disable it."
+  def failed(%__MODULE__{} = s, instance, where, kind, reason, stacktrace, zone) do
+    now = System.monotonic_time(:millisecond)
+    message = Exception.format_banner(kind, reason, stacktrace)
+
+    Logger.error(
+      "[Script] #{instance.name} #{describe_where(where)} failed in zone #{zone.zone_id}/#{zone.instance_id}: #{message}\n" <>
+        Exception.format_stacktrace(Enum.take(stacktrace, 5)),
+      zone_id: zone.zone_id
+    )
+
+    :telemetry.execute([:bezgelor, :script, :error], %{count: 1}, %{
+      module: instance.module,
+      name: instance.name,
+      hook: where,
+      zone_id: zone.zone_id
+    })
+
+    error = %{
+      at: DateTime.utc_now(),
+      zone_id: zone.zone_id,
+      instance_id: zone.instance_id,
+      key: instance.key,
+      name: instance.name,
+      module: instance.module,
+      hook: where,
+      message: message,
+      stacktrace: stacktrace |> Enum.take(5) |> Exception.format_stacktrace()
+    }
+
+    times = [now | Enum.filter(instance.error_times, &(now - &1 < @quarantine_window_ms))]
+    disable? = length(times) >= @quarantine_errors
+
+    if disable? do
+      cancel_all_timers(instance)
+
+      Logger.error(
+        "[Script] #{instance.name} disabled in zone #{zone.zone_id} after #{length(times)} errors",
+        zone_id: zone.zone_id
+      )
+
+      :telemetry.execute([:bezgelor, :script, :disabled], %{count: 1}, %{
+        module: instance.module,
+        zone_id: zone.zone_id
+      })
+    end
+
+    instance = %{
+      instance
+      | error_times: times,
+        disabled: disable?,
+        timers: if(disable?, do: %{}, else: instance.timers)
+    }
+
+    %{
+      s
+      | errors: Enum.take([error | s.errors], @max_errors),
+        instances: Map.put(s.instances, instance.key, instance)
+    }
+  end
+
+  defp describe_where(where) when is_atom(where), do: Atom.to_string(where)
+  defp describe_where({:action, action}), do: "action #{action}"
+  defp describe_where(where), do: inspect(where)
+
+  @doc "Re-enable every disabled instance (after a reload)."
+  def enable_all(%__MODULE__{} = s),
+    do: %{
+      s
+      | instances:
+          Map.new(s.instances, fn {k, i} -> {k, %{i | disabled: false, error_times: []}} end)
+    }
+
+  # -- timers ------------------------------------------------------------------------
+
+  @doc "Start (or restart) instance `key`'s timer `name`: `{:script_timer, key, name, token, data}` to self()."
+  def start_timer(%__MODULE__{} = s, key, name, ms, data) do
+    case Map.get(s.instances, key) do
+      nil ->
+        s
+
+      instance ->
+        cancel_timer_ref(Map.get(instance.timers, name))
+        token = s.timer_seq + 1
+
+        ref =
+          Process.send_after(self(), {:script_timer, key, name, token, data}, max(trunc(ms), 0))
+
+        instance = %{instance | timers: Map.put(instance.timers, name, {ref, token})}
+        %{s | timer_seq: token, instances: Map.put(s.instances, key, instance)}
+    end
+  end
+
+  @doc "Cancel one timer."
+  def cancel_timer(%__MODULE__{} = s, key, name) do
+    update(s, key, fn i ->
+      cancel_timer_ref(Map.get(i.timers, name))
+      %{i | timers: Map.delete(i.timers, name)}
+    end)
+  end
+
+  @doc "Cancel all of an instance's timers."
+  def cancel_timers(%__MODULE__{} = s, key) do
+    update(s, key, fn i ->
+      cancel_all_timers(i)
+      %{i | timers: %{}}
+    end)
+  end
+
+  @doc "A timer message arrived: is it still current? (Drops it from the instance if so.)"
+  def take_timer(%__MODULE__{} = s, key, name, token) do
+    case Map.get(s.instances, key) do
+      %{timers: %{^name => {_ref, ^token}}} = i ->
+        {:ok,
+         %{s | instances: Map.put(s.instances, key, %{i | timers: Map.delete(i.timers, name)})}}
+
+      _ ->
+        :stale
+    end
+  end
+
+  defp cancel_all_timers(instance),
+    do: Enum.each(instance.timers, fn {_, t} -> cancel_timer_ref(t) end)
+
+  defp cancel_timer_ref({ref, _token}), do: Process.cancel_timer(ref)
+  defp cancel_timer_ref(_), do: :ok
+
+  # -- log -----------------------------------------------------------------------------
+
+  @doc "Record an action carried out (the portal's and tests' recent actions)."
+  def log_action(%__MODULE__{} = s, key, action) do
+    name = with %{name: name} <- Map.get(s.instances, key), do: name
+    entry = %{at: System.system_time(:millisecond), key: key, name: name, action: action}
+    %{s | log: Enum.take([entry | s.log], @max_log)}
+  end
+
+  @doc "Errors, newest first."
+  def errors(%__MODULE__{errors: errors}), do: errors
+
+  @doc "Actions carried out, newest first."
+  def log(%__MODULE__{log: log}), do: log
+
+  @doc "A summary of the loaded instances, for the portal."
+  def summary(%__MODULE__{} = s) do
+    s.instances
+    |> Map.values()
+    |> Enum.map(fn i ->
+      %{
+        key: i.key,
+        id: key_id(i.key),
+        type: i.type,
+        name: i.name,
+        module: i.module,
+        owner: i.owner,
+        disabled: i.disabled,
+        timers: Map.keys(i.timers),
+        errors: length(i.error_times),
+        state: inspect(i.state, limit: 12, printable_limit: 120)
+      }
+    end)
+    |> Enum.sort_by(&{&1.type, &1.name, inspect(&1.owner)})
+  end
+
+  @doc "A stable string id for an instance key (portal forms)."
+  def key_id(key), do: key |> :erlang.term_to_binary() |> Base.url_encode64(padding: false)
+
+  @doc "The key for a `key_id/1` string, if an instance has it."
+  def key_from_id(%__MODULE__{} = s, id),
+    do: Enum.find(Map.keys(s.instances), &(key_id(&1) == id))
+end

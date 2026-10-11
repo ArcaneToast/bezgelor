@@ -1,0 +1,132 @@
+defmodule BezgelorWorld.Script.Actions do
+  @moduledoc """
+  The action vocabulary: what a script hook can ask its zone to do. The zone
+  carries actions out in order (`BezgelorWorld.Zone.ScriptHooks`), after the
+  hook returns; actions that cause hooks (a spawn loads the new creature's
+  scripts, a despawn unloads them, a signal calls another script) run those
+  hooks in turn, up to a nesting depth of #{8}.
+
+  ## Who
+
+  Actions that act on units take a reference:
+
+    * `:self` - the script's owner creature
+    * a unit id (integer)
+    * `:target` - the owner's current target
+    * `{:spawned, tag}` - every creature this script spawned with that tag
+    * `{:creature_id, id}` - every live creature of a Creature2 id in the zone
+    * `:players` - every player in the zone; `{:players_in_range, r}` - live
+      players within `r` of the owner
+
+  Text is a string or `{:text_id, id}` (a localized text from the client's
+  tables, English).
+
+  ## Talk
+
+    * `{:say, who, text}` - NPCSay (ChatChannelType 20) to players within 155
+      units (NF `WorldEntity.NpcSay`)
+    * `{:yell, who, text}` - NPCYell (21) to players within 310 units (NF `NpcYell`)
+    * `{:whisper, who, player, text}` - NPCWhisper (22) to one player
+    * `{:emote, who, emote_id}` - an animated emote (ServerEmote, Emotes.tbl id)
+
+  ## Creatures
+
+    * `{:spawn, creature_id, where, opts}` - `where` is `{x, y, z}`, `:self`
+      (the owner's position) or `{:around, who, radius}` (spread on a circle);
+      opts: `tag:` (for `{:spawned, tag}`), `count:`, `yaw:`, `faction:`,
+      `level:`, `aggro: true` (attacks the owner's target or the nearest
+      player), `door: true` (spawned as a Door entity, closed). The creature's
+      own scripts load.
+    * `{:despawn, who}` - removed for everyone (ServerEntityDestroy); its
+      scripts unload
+    * `{:cast, who, spell4_id, target}` - the creature casts a spell through
+      the spell pipeline (`target`: a unit id, `:target`, `:self`, or a
+      reference); it faces the target, and stands still for the cast time and
+      channel (no auto-attack, no chase)
+    * `{:apply_aura, who, spell4_id}` - `who` (creature or player) casts the
+      spell on itself: its lasting effects (CCStateSet, UnitPropertyModifier,
+      Fluff) apply. `{:apply_aura, who, spell4_id, caster}` has another
+      creature cast it at `who`.
+    * `{:move_to, who, {x, y, z}}`, `{:move_to, who, position, speed}` - walk
+      or run there (ServerEntityCommand path)
+    * `{:patrol, who, [positions], opts}` - patrol the points (`speed:`,
+      `mode: :cyclic | :back_and_forth`)
+    * `{:stop, who}`
+    * `{:hold, who, ms}` - stand still, no swings, for `ms`
+    * `{:set_faction, who, faction_id}` - ServerEntityFaction (NF `SetFaction`)
+    * `{:set_flags, who, %{...}}` - server-side behaviour flags, merged:
+      `invulnerable` (damage refused), `passive` (never aggroes),
+      `stationary` (never chases), `aggro_range` (units)
+    * `{:set_leash, who, range}` - reset when farther than `range` from where
+      combat started
+    * `{:auto_attack, who, true | false | [spell4_id]}` - keep, disable or
+      replace its auto-attacks
+    * `{:set_interrupt_armor, who, value}` - Stat InterruptArmour (21) to
+      viewers; kept on the creature for the interrupt effects (F2)
+    * `{:fixate, who, target, ms}` - attack `target` regardless of threat
+    * `{:threat_reset, who}` - every threat value back to 0 (it stays in combat)
+    * `{:evade, who}` - drop all threat: it resets
+    * `{:set_health, who, value | {:pct, p}}`, `{:kill, who}` (the kill path:
+      credit to whoever is on its threat list)
+    * `{:door, who, :open | :close}` - a door's StandState (State1 open, State0
+      closed; NF `DoorEntity`)
+
+  ## Players and quests
+
+    * `{:advance_objective, player, objective_id, amount}` - QuestObjective
+      progress (like the QuestAdvanceObjective spell effect)
+    * `{:quest_objective, player, objective_type, data, amount}` - progress
+      objectives by QuestObjectiveType and data (like NF's `quest objective`)
+    * `{:teleport, player, location}` - `%{world_id, position, rotation}` or
+      `{:world_location, id}` (WorldLocation2)
+    * `{:cinematic, player, module}` - play a `BezgelorWorld.Cinematic`,
+      queued per player (NF `CinematicManager.QueueCinematic`)
+
+  ## Public events and phases
+
+    * `{:public_event, :start, event_id}`,
+      `{:public_event, :advance, event_id, objective_id, amount}`,
+      `{:public_event, :phase, event_id, phase}`,
+      `{:public_event, :complete, event_id, :success | :failure}` - the zone's
+      public event record (`BezgelorWorld.Zone.Scripts`): status, phase and
+      objective progress, the event's scripts' hooks, and the map scripts'
+      `on_public_event_finish`. Its client packets come with the public
+      events feature (wave B).
+    * `{:set_phase, phase}` - the script's own encounter phase (its
+      `on_signal(:phase, phase, ctx)`); world phasing (who sees what) comes
+      later and is refused with a warning (`{:world_phase, ...}`)
+
+  ## Timers and signals
+
+    * `{:timer, name, ms}`, `{:timer, name, ms, data}` - `on_timer(name, data,
+      ctx)` after `ms` (a new timer with the same name replaces the old one)
+    * `{:cancel_timer, name}`, `{:cancel_timers}`
+    * `{:signal, to, name, data}` - `on_signal(name, data, ctx)` of `:map` (the
+      zone's map scripts), `:self`, `{:creature, guid}`, `{:creature_id, id}`
+      or `{:public_event, id}`
+
+  ## Other
+
+    * `{:packet, who, struct}` - send a server packet to players
+    * `{:log, level, message}`
+  """
+
+  @verbs ~w(say yell whisper emote spawn despawn cast apply_aura move_to patrol stop hold
+            set_faction set_flags set_leash auto_attack set_interrupt_armor fixate threat_reset
+            evade set_health kill door advance_objective quest_objective teleport cinematic
+            public_event set_phase world_phase timer cancel_timer cancel_timers signal packet log)a
+
+  @doc "Every action verb."
+  def verbs, do: @verbs
+
+  @doc "An action's verb (its first element), or nil when it isn't an action."
+  def verb(action) when is_tuple(action) and tuple_size(action) > 0 do
+    verb = elem(action, 0)
+    if verb in @verbs, do: verb
+  end
+
+  def verb(_), do: nil
+
+  @doc "A short description for logs and the portal."
+  def describe(action), do: action |> inspect(limit: 6, printable_limit: 60) |> String.slice(0, 160)
+end

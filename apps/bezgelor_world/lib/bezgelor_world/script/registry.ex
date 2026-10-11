@@ -1,0 +1,243 @@
+defmodule BezgelorWorld.Script.Registry do
+  @moduledoc """
+  Which scripts are bound to what (NF `ScriptManager` + its filters).
+
+  Two sources:
+
+    * **Modules** under `BezgelorWorld.Scripts.*` that `use BezgelorWorld.Script`
+      with a binding (`map: 426`, `creature: [26732]`, ...).
+    * **Data**: `script` blocks in the instance JSON
+      (`apps/bezgelor_data/priv/data/instances/*.json`, see
+      `BezgelorWorld.Script.EncounterSpec`): an `encounter` block binds the
+      generic `BezgelorWorld.Script.Encounter` to its creature id with the
+      parsed spec as args; a world boss's block also binds
+      `BezgelorWorld.Scripts.WorldBoss` to the boss's world.
+
+  The index lives in `:persistent_term` (read on every zone event that may have
+  scripts, written only at first use and on `reload/0`). Lookups return
+  `[{module, args}]`.
+
+  `reload/0` is the portal's "reload scripts": script modules whose `.beam` on
+  disk changed (after `mix compile` in development) are loaded again when the
+  old code can be purged safely (no process still runs it: scripts only run
+  for the length of a hook, so this holds unless a hook is running right now),
+  the JSON specs are read again, the index is rebuilt and every zone instance
+  is told (`:scripts_reloaded`) so it loads newly bound map scripts, unloads
+  unbound ones, refreshes specs and re-enables scripts disabled by errors.
+  Running instances keep their state; module code changes take effect at their
+  next hook, since the zone always calls the current code.
+  """
+
+  require Logger
+
+  alias BezgelorWorld.Script.EncounterSpec
+
+  @key {__MODULE__, :index}
+  @namespace "Elixir.BezgelorWorld.Scripts."
+
+  @type binding :: %{type: atom(), id: term(), module: module(), args: term(), source: String.t(), name: String.t()}
+
+  # -- lookups ---------------------------------------------------------------------
+
+  @doc "Scripts bound to `{type, id}`: `[{module, args}]`."
+  @spec lookup(atom(), term()) :: [{module(), term()}]
+  def lookup(type, id) do
+    case Map.get(index().by_key, {type, id}) do
+      nil -> []
+      bindings -> Enum.map(bindings, &{&1.module, &1.args})
+    end
+  end
+
+  @doc "Are any scripts of `type` bound at all? (cheap guard for hot paths)"
+  @spec any?(atom()) :: boolean()
+  def any?(type), do: MapSet.member?(index().types, type)
+
+  @doc "Ids bound for `type` (a MapSet)."
+  def ids(type), do: Map.get(index().ids, type, MapSet.new())
+
+  @doc "Every binding, for the portal."
+  @spec all() :: [binding()]
+  def all, do: index().all
+
+  @doc "The world boss specs from the instance JSON (`world-bosses.json`), by slug."
+  def world_bosses, do: index().world_bosses
+
+  # -- building ----------------------------------------------------------------------
+
+  defp index do
+    case :persistent_term.get(@key, nil) do
+      nil ->
+        index = build()
+        :persistent_term.put(@key, index)
+        index
+
+      index ->
+        index
+    end
+  end
+
+  @doc "Rebuild the index from modules and data (no code reload)."
+  def rebuild do
+    index = build()
+    :persistent_term.put(@key, index)
+    index
+  end
+
+  defp build do
+    module_bindings =
+      for module <- script_modules(),
+          %{type: type, ids: ids} = b <- [module.__script__()],
+          type != nil,
+          id <- ids,
+          do: %{type: type, id: id, module: module, args: nil, source: "module", name: b.name, kind: b.kind}
+
+    {data_bindings, world_bosses} = data_bindings()
+    all = module_bindings ++ data_bindings
+
+    %{
+      all: all,
+      by_key: Enum.group_by(all, &{&1.type, &1.id}),
+      types: MapSet.new(all, & &1.type),
+      ids: all |> Enum.group_by(& &1.type, & &1.id) |> Map.new(fn {t, ids} -> {t, MapSet.new(ids)} end),
+      world_bosses: world_bosses
+    }
+  end
+
+  @doc "Script modules of the world app (`BezgelorWorld.Scripts.*` with a binding)."
+  def script_modules do
+    modules =
+      case Application.spec(:bezgelor_world, :modules) do
+        list when is_list(list) -> list
+        nil -> []
+      end
+
+    for module <- Enum.uniq(modules ++ ebin_modules()),
+        String.starts_with?(Atom.to_string(module), @namespace),
+        Code.ensure_loaded?(module),
+        function_exported?(module, :__script__, 0),
+        do: module
+  end
+
+  # Modules added since the release started (a new script compiled in development).
+  defp ebin_modules do
+    case :code.lib_dir(:bezgelor_world) do
+      {:error, _} ->
+        []
+
+      dir ->
+        Path.join([to_string(dir), "ebin", @namespace <> "*.beam"])
+        |> Path.wildcard()
+        |> Enum.map(&(&1 |> Path.basename(".beam") |> String.to_atom()))
+    end
+  end
+
+  defp data_bindings do
+    world_bosses = EncounterSpec.load_world_bosses()
+
+    boss_bindings =
+      for {slug, boss} <- world_bosses, binding <- boss_binding(slug, boss), do: binding
+
+    encounter_bindings =
+      for {source, spec} <- EncounterSpec.load_instance_encounters(),
+          do: %{
+            type: :creature,
+            id: spec.creature_id,
+            module: BezgelorWorld.Script.Encounter,
+            args: spec,
+            source: source,
+            name: spec.name,
+            kind: :creature
+          }
+
+    {boss_bindings ++ encounter_bindings, world_bosses}
+  end
+
+  defp boss_binding(slug, boss) do
+    [
+      %{
+        type: :map,
+        id: boss.world_id,
+        module: BezgelorWorld.Scripts.WorldBoss,
+        args: boss,
+        source: "world-bosses.json##{slug}",
+        name: "WorldBoss(#{slug})",
+        kind: :map
+      },
+      %{
+        type: :creature,
+        id: boss.encounter.creature_id,
+        module: BezgelorWorld.Script.Encounter,
+        args: boss.encounter,
+        source: "world-bosses.json##{slug}",
+        name: boss.encounter.name,
+        kind: :creature
+      }
+    ]
+  end
+
+  # -- reload ------------------------------------------------------------------------
+
+  @doc """
+  Hot reload (see the moduledoc). Returns `%{reloaded: [module], skipped:
+  [{module, reason}], bindings: count, zones: count}`.
+  """
+  def reload do
+    {reloaded, skipped} =
+      script_code_modules()
+      |> Enum.filter(&changed_on_disk?/1)
+      |> Enum.reduce({[], []}, fn module, {ok, skipped} ->
+        case reload_module(module) do
+          :ok -> {[module | ok], skipped}
+          {:error, reason} -> {ok, [{module, reason} | skipped]}
+        end
+      end)
+
+    index = rebuild()
+
+    zones =
+      for {_zone_id, _instance_id, pid} <- BezgelorWorld.Zone.InstanceSupervisor.list_instances() do
+        send(pid, :scripts_reloaded)
+      end
+
+    Logger.info(
+      "[Script] Reloaded: #{length(reloaded)} modules (#{inspect(Enum.reverse(reloaded))}), " <>
+        "#{length(skipped)} skipped, #{length(index.all)} bindings, #{length(zones)} zones told"
+    )
+
+    :telemetry.execute([:bezgelor, :script, :reload], %{modules: length(reloaded), bindings: length(index.all)}, %{})
+
+    %{reloaded: Enum.reverse(reloaded), skipped: Enum.reverse(skipped), bindings: length(index.all), zones: length(zones)}
+  end
+
+  # Script modules and the scripting layer's own pure modules.
+  defp script_code_modules do
+    script_modules() ++
+      [BezgelorWorld.Script.Encounter, BezgelorWorld.Script.EncounterSpec, BezgelorWorld.Script.Actions] ++
+      cinematic_modules()
+  end
+
+  defp cinematic_modules do
+    for module <- Application.spec(:bezgelor_world, :modules) || [],
+        String.starts_with?(Atom.to_string(module), "Elixir.BezgelorWorld.Cinematic."),
+        do: module
+  end
+
+  defp changed_on_disk?(module) do
+    case :code.is_loaded(module) do
+      {:file, path} when is_list(path) -> module in :code.modified_modules()
+      false -> false
+      _ -> false
+    end
+  end
+
+  defp reload_module(module) do
+    if :code.soft_purge(module) do
+      case :code.load_file(module) do
+        {:module, ^module} -> :ok
+        {:error, reason} -> {:error, reason}
+      end
+    else
+      {:error, :old_code_in_use}
+    end
+  end
+end

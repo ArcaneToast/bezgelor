@@ -1,0 +1,186 @@
+defmodule BezgelorWorld.Script.Context do
+  @moduledoc """
+  What a script hook sees: its own `state`, its `owner` (the creature's unit id
+  for creature scripts, the quest or event id for quest and public-event
+  scripts, nil for map and player scripts), its registry `args`, the time
+  (`now`, monotonic ms) and read-only queries on the zone it runs in.
+
+  The queries read the zone instance's state directly (scripts run inside the
+  zone process, so this costs nothing and is always consistent with what the
+  zone does next). Scripts must not reach into the zone state themselves; the
+  functions here are the stable surface:
+
+    * `owner/1` - the owner creature as an entity view (see `creature/2`)
+    * `players/1`, `player/2`, `players_in_range/3`, `random_player/2`
+    * `creature/2`, `creatures/2` (by Creature2 id), `creatures_in_range/3`
+    * `quest_state/3` - a player's QuestState for a quest (nil if not in its log)
+    * `spawned/2` - unit ids this script spawned with a tag
+    * `threat/1` - the owner's threat list, highest first
+    * `zone/1` - `{world_id, instance_id}`
+
+  Entity views are maps: `guid`, `type` (:player | :creature), `creature_id`,
+  `name`, `position`, `level`, `faction`, `health`, `max_health`,
+  `health_pct`, `alive?`, and for creatures `in_combat?`, `target`.
+  """
+
+  alias BezgelorCore.Entity
+  alias BezgelorWorld.Zone.{CreatureCombat, Creatures}
+
+  defstruct [:zone, :world_id, :key, :owner, :state, :args, :now, :z, spawned: %{}]
+
+  @type t :: %__MODULE__{}
+
+  @doc false
+  def new(zone_state, key, owner, state, args, spawned, now) do
+    %__MODULE__{
+      zone: {zone_state.zone_id, zone_state.instance_id},
+      world_id: zone_state.zone_id,
+      key: key,
+      owner: owner,
+      state: state,
+      args: args,
+      spawned: spawned || %{},
+      now: now,
+      z: zone_state
+    }
+  end
+
+  @doc "The script's own state."
+  def state(%__MODULE__{state: state}), do: state
+
+  @doc "The script's registry arguments (an encounter spec, ...)."
+  def args(%__MODULE__{args: args}), do: args
+
+  @doc "Monotonic milliseconds."
+  def now(%__MODULE__{now: now}), do: now
+
+  @doc "`{world_id, instance_id}`."
+  def zone(%__MODULE__{zone: zone}), do: zone
+
+  @doc "The owner creature's entity view (nil when not a creature script or gone)."
+  def owner(%__MODULE__{owner: guid} = ctx) when is_integer(guid), do: creature(ctx, guid)
+  def owner(_ctx), do: nil
+
+  # -- players ---------------------------------------------------------------------
+
+  @doc "Every player in the zone."
+  def players(%__MODULE__{z: z}) do
+    for {guid, info} <- z.player_info, %Entity{} = e <- [z.entities[guid]], do: player_view(e, info)
+  end
+
+  @doc "One player, or nil."
+  def player(%__MODULE__{z: z}, guid) do
+    with %{} = info <- z.player_info[guid], %Entity{} = e <- z.entities[guid], do: player_view(e, info)
+  end
+
+  @doc "Live players within `range` of `position`."
+  def players_in_range(ctx, position, range),
+    do: for(p <- players(ctx), p.alive?, distance(p.position, position) <= range, do: p)
+
+  @doc "A random live player within `range` of the owner (or of `position`), or nil."
+  def random_player(ctx, range, position \\ nil) do
+    center = position || (owner(ctx) || %{})[:position]
+
+    case center && players_in_range(ctx, center, range) do
+      [_ | _] = players -> Enum.random(players)
+      _ -> nil
+    end
+  end
+
+  @doc "A player's QuestState for `quest_id` (1 accepted, 2 achieved, 3 completed, ...), or nil."
+  def quest_state(%__MODULE__{z: z}, guid, quest_id) do
+    case get_in(z.player_info, [guid, :quests]) do
+      %{quests: quests} -> with %{state: state} <- Map.get(quests, quest_id), do: state
+      _ -> nil
+    end
+  end
+
+  # -- creatures -------------------------------------------------------------------
+
+  @doc "A creature's entity view, or nil."
+  def creature(%__MODULE__{z: z, now: now}, guid) do
+    case Creatures.get(z.zone_creatures, guid, now) do
+      %{entity: _} = c -> creature_view(c)
+      nil -> nil
+    end
+  end
+
+  @doc "Live creatures of a Creature2 id."
+  def creatures(%__MODULE__{z: z, now: now}, creature_id) do
+    for c <- Creatures.list(z.zone_creatures),
+        c.entity.creature_id == creature_id,
+        c.ai.state != :dead,
+        not Map.get(c, :despawned, false),
+        do: creature_view(put_in(c.entity.position, CreatureCombat.current_position(c, now)))
+  end
+
+  @doc "Live creatures within range of a position."
+  def creatures_in_range(%__MODULE__{z: z, now: now}, position, range),
+    do: z.zone_creatures |> Creatures.in_range(position, range, false, now) |> Enum.map(&creature_view/1)
+
+  @doc "Unit ids this script spawned with `tag` (still alive or not yet despawned)."
+  def spawned(%__MODULE__{spawned: spawned}, tag), do: Map.get(spawned, tag, [])
+
+  @doc "The owner creature's threat list as `[{guid, threat}]`, highest first."
+  def threat(%__MODULE__{z: z, owner: guid}) when is_integer(guid) do
+    case z.zone_creatures.creatures[guid] do
+      %{ai: %{threat_table: threat}} -> threat |> Enum.sort_by(fn {_, t} -> -t end)
+      _ -> []
+    end
+  end
+
+  def threat(_ctx), do: []
+
+  # -- views -----------------------------------------------------------------------
+
+  @doc false
+  def player_view(%Entity{} = e, info) do
+    character = Map.get(info, :character, %{})
+
+    %{
+      guid: e.guid,
+      type: :player,
+      creature_id: nil,
+      character_id: Map.get(character, :id),
+      name: Map.get(character, :name) || e.name,
+      position: e.position,
+      level: e.level,
+      faction: Map.get(character, :faction_id),
+      race: Map.get(character, :race),
+      class: Map.get(character, :class),
+      health: e.health,
+      max_health: e.max_health,
+      health_pct: pct(e.health, e.max_health),
+      alive?: (e.health || 0) > 0 and Map.get(info, :ghost) == nil
+    }
+  end
+
+  @doc false
+  def creature_view(%{entity: e, ai: ai} = c) do
+    %{
+      guid: e.guid,
+      type: :creature,
+      creature_id: e.creature_id,
+      name: e.name,
+      position: e.position,
+      rotation: e.rotation,
+      level: e.level,
+      faction: e.faction,
+      health: e.health,
+      max_health: e.max_health,
+      health_pct: pct(e.health, e.max_health),
+      alive?: ai.state != :dead and (e.health || 0) > 0,
+      in_combat?: ai.state == :combat,
+      ai_state: ai.state,
+      target: Map.get(ai, :target_guid),
+      spawn_position: Map.get(c, :spawn_position)
+    }
+  end
+
+  defp pct(health, max) when is_integer(health) and is_integer(max) and max > 0, do: health * 100 / max
+  defp pct(_health, _max), do: 0.0
+
+  @doc false
+  def distance({x1, y1, z1}, {x2, y2, z2}),
+    do: :math.sqrt((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2) + (z1 - z2) * (z1 - z2))
+end

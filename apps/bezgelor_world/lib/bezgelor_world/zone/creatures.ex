@@ -136,6 +136,60 @@ defmodule BezgelorWorld.Zone.Creatures do
     end
   end
 
+  @doc """
+  Spawn a creature of Creature2 `spawn_def.creature_id` at `spawn_def.position`
+  (`[x, y, z]`), built from the game data like the world's static spawns
+  (scripted adds, world bosses). `respawn_time_ms` 0 (the default) means it
+  doesn't come back after death. Other spawn_def keys as static spawns:
+  `faction1`, `faction2`, `entity_type`, `stat_overrides`, `rotation`.
+  """
+  @spec spawn_dynamic(t(), map()) :: {{:ok, non_neg_integer()} | {:error, term()}, t()}
+  def spawn_dynamic(%__MODULE__{} = cs, spawn_def) do
+    spawn_def = Map.merge(%{respawn_time_ms: 0, entity_type: 0}, spawn_def)
+
+    case spawn_creature_from_def(spawn_def, cs.world_id) do
+      {:ok, creature_state} ->
+        creature_state =
+          case spawn_def[:rotation] do
+            {_, _, _} = rotation -> put_in(creature_state.entity.rotation, rotation)
+            _ -> creature_state
+          end
+
+        # Static entities (doors, objects) don't wander; scripted units stand
+        # still until their script moves them.
+        creature_state = %{creature_state | ai: AI.new(creature_state.spawn_position, wander_enabled: false)}
+        {{:ok, creature_state.entity.guid}, put(cs, creature_state)}
+
+      {:error, reason} ->
+        {{:error, reason}, cs}
+    end
+  end
+
+  @doc """
+  Remove a creature for good (a script despawn, a dismissed pet): its viewers are sent
+  ServerEntityDestroy and forget it, its respawn timer is cancelled.
+  """
+  @spec remove(t(), non_neg_integer()) :: t()
+  def remove(%__MODULE__{} = cs, guid) do
+    case Map.pop(cs.creatures, guid) do
+      {nil, _} ->
+        cs
+
+      {creature_state, creatures} ->
+        if creature_state.respawn_timer, do: Process.cancel_timer(creature_state.respawn_timer)
+
+        data = encode_packet(%BezgelorProtocol.Packets.World.ServerEntityDestroy{guid: guid})
+
+        for pid <- CreatureViewers.viewers(guid) do
+          BezgelorProtocol.Connection.send_packet(pid, :server_entity_destroy, data)
+          send(pid, {:forget_creature, guid})
+          CreatureViewers.remove(guid, pid)
+        end
+
+        %{cs | creatures: creatures, aura_holders: MapSet.delete(cs.aura_holders, guid)}
+    end
+  end
+
   # -- reads ----------------------------------------------------------------------
 
   @doc "A creature, at where it is now, or nil."
@@ -218,6 +272,10 @@ defmodule BezgelorWorld.Zone.Creatures do
 
       %{ai: %{state: :dead}} ->
         {{:error, :creature_dead}, cs}
+
+      # A script made it invulnerable (a boss's shield phase).
+      %{script_flags: %{invulnerable: true}} ->
+        {{:error, :invulnerable}, cs}
 
       creature_state ->
         # Threat and combat for creatures that fight (not objects).
@@ -305,7 +363,9 @@ defmodule BezgelorWorld.Zone.Creatures do
               leash_position: nil,
               announced_target: nil,
               next_attack_at: nil,
-              despawned: false
+              despawned: false,
+              casting_until: nil,
+              fixate: nil
             }
           )
         )
@@ -587,7 +647,10 @@ defmodule BezgelorWorld.Zone.Creatures do
           CreatureViewers.remove(guid, pid)
         end
 
-        put(cs, Map.put(creature_state, :despawned, true))
+        # A script's spawn (no respawn) is gone for good once its corpse is.
+        if get_in(creature_state, [:spawn_def, :respawn_time_ms]) == 0,
+          do: %{cs | creatures: Map.delete(cs.creatures, guid), aura_holders: MapSet.delete(cs.aura_holders, guid)},
+          else: put(cs, Map.put(creature_state, :despawned, true))
 
       _ ->
         cs
@@ -620,26 +683,6 @@ defmodule BezgelorWorld.Zone.Creatures do
       {:ok, creature_state} -> {{:ok, creature_state.entity.guid}, put(cs, creature_state)}
       {:error, reason} -> {{:error, reason}, cs}
     end
-  end
-
-  @doc "Remove a creature for good (a dismissed pet), telling its viewers."
-  @spec remove(t(), non_neg_integer()) :: t()
-  def remove(%__MODULE__{} = cs, guid) do
-    {:ok, writer} =
-      BezgelorProtocol.Packets.World.ServerEntityDestroy.write(
-        %BezgelorProtocol.Packets.World.ServerEntityDestroy{guid: guid},
-        BezgelorProtocol.PacketWriter.new()
-      )
-
-    data = BezgelorProtocol.PacketWriter.to_binary(writer)
-
-    for pid <- CreatureViewers.viewers(guid) do
-      BezgelorProtocol.Connection.send_packet(pid, :server_entity_destroy, data)
-      send(pid, {:forget_creature, guid})
-      CreatureViewers.remove(guid, pid)
-    end
-
-    %{cs | creatures: Map.delete(cs.creatures, guid), aura_holders: MapSet.delete(cs.aura_holders, guid)}
   end
 
   @doc """

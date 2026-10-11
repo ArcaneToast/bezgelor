@@ -195,13 +195,20 @@ defmodule BezgelorWorld.Cinematic do
 
   @doc "NF `Actor.AddVisibility`: show or hide `actor` at `delay`."
   def actor_visibility(c, actor, delay, hide) do
-    frame = %World.ServerCinematicActorVisibility{delay: delay, unit_id: actor.unit_id, hide: hide}
+    frame = %World.ServerCinematicActorVisibility{
+      delay: delay,
+      unit_id: actor.unit_id,
+      hide: hide
+    }
 
     update_actor(c, actor.unit_id, fn a -> %{a | keyframes: a.keyframes ++ [frame]} end)
   end
 
   defp update_actor(c, unit_id, fun),
-    do: %{c | actors: Enum.map(c.actors, fn a -> if a.unit_id == unit_id, do: fun.(a), else: a end)}
+    do: %{
+      c
+      | actors: Enum.map(c.actors, fn a -> if a.unit_id == unit_id, do: fun.(a), else: a end)
+    }
 
   @doc """
   NF `SetAsPlayerActor`: the player appears as a copy (creature 0) at
@@ -246,7 +253,8 @@ defmodule BezgelorWorld.Cinematic do
   def add_keyframes(c, frames), do: %{c | keyframes: c.keyframes ++ List.wrap(frames)}
 
   @doc "NF `AddText`: subtitle `text_id` from `start` until `end` (a 0 text clears it)."
-  def add_text(c, text_id, start, end_), do: %{c | texts: c.texts ++ [{start, text_id}, {end_, 0}]}
+  def add_text(c, text_id, start, end_),
+    do: %{c | texts: c.texts ++ [{start, text_id}, {end_, 0}]}
 
   @doc """
   NF `Camera(spline, splineMode, delay, speed, target, useRotation)`: a camera
@@ -269,7 +277,16 @@ defmodule BezgelorWorld.Cinematic do
   NF `Camera(actor, attachId, attachType, useRotation, transitionType, start, mid, end)`:
   a camera attached to an actor, with its first transition.
   """
-  def actor_camera(actor, attach_id, attach_type, use_rotation, transition_type, start \\ 1500, mid \\ 0, end_ \\ 1500) do
+  def actor_camera(
+        actor,
+        attach_id,
+        attach_type,
+        use_rotation,
+        transition_type,
+        start \\ 1500,
+        mid \\ 0,
+        end_ \\ 1500
+      ) do
     [
       camera_attach_frame(actor, 0, attach_id, attach_type, use_rotation),
       camera_transition_frame(0, transition_type, start, mid, end_)
@@ -320,7 +337,9 @@ defmodule BezgelorWorld.Cinematic do
       List.wrap(c.start_transition) ++
       Enum.flat_map(c.actors, &actor_packets/1) ++
       player_actor_packets(c, viewer) ++
-      Enum.map(c.texts, fn {delay, text} -> %World.ServerCinematicText{delay: delay, localized_text_id: text} end) ++
+      Enum.map(c.texts, fn {delay, text} ->
+        %World.ServerCinematicText{delay: delay, localized_text_id: text}
+      end) ++
       List.flatten(c.cameras) ++
       List.wrap(c.scale_transition) ++
       Enum.flat_map(c.keyframes, &keyframe_packets/1) ++
@@ -380,11 +399,18 @@ defmodule BezgelorWorld.Cinematic do
     }
 
     if v.duration > 0,
-      do: [add, %World.ServerCinematicVisualEffectEnd{delay: v.delay + v.duration, visual_effect_unique_id: v.id}],
+      do: [
+        add,
+        %World.ServerCinematicVisualEffectEnd{
+          delay: v.delay + v.duration,
+          visual_effect_unique_id: v.id
+        }
+      ],
       else: [add]
   end
 
-  defp keyframe_packets(%{kind: :flags} = f), do: [%World.ServerCinematicFlags{delay: f.delay, flags: f.flags}]
-  defp keyframe_packets(%_{} = packet), do: [packet]
+  defp keyframe_packets(%{kind: :flags} = f),
+    do: [%World.ServerCinematicFlags{delay: f.delay, flags: f.flags}]
 
+  defp keyframe_packets(%_{} = packet), do: [packet]
 end

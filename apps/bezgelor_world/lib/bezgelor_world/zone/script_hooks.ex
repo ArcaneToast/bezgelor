@@ -1,0 +1,1607 @@
+defmodule BezgelorWorld.Zone.ScriptHooks do
+  @moduledoc """
+  Runs zone scripts (`BezgelorWorld.Script`) inside a zone instance: loads the
+  scripts bound to the zone, its creatures, quests, spells and public events;
+  turns zone events into hooks; and carries out the actions the hooks return
+  (`BezgelorWorld.Script.Actions`).
+
+  The zone calls one function per event, each taking the zone state and an
+  `effect` function and returning the new zone state:
+
+    * `zone_loaded/2` (after the static spawns), `reloaded/2`
+    * `player_entered/4`, `player_logout/3`, `player_removed/3`,
+      `player_died/3`, `zone_entered/4`
+    * `creatures_ticked/4` (combat transitions, range checks, `update`)
+    * `creature_damaged/6` (enter combat, `on_damaged`, health phases, death)
+    * `quests_changed/5`, `spell_cast/5`
+    * `timer/6` (a script timer fired), `cinematic_state/4` (ClientCinematicState)
+    * `call/3` (the portal and tests: list, errors, actions, state, trigger)
+
+  Actions that need the zone's own machinery come back through `effect`
+  (applied at once, in order): `{:creature_cast, guid, request}`,
+  `{:player_cast, guid, request}`, `{:introduce_creature, guid}`,
+  `{:quest_advance, player, objective_id, amount}`, `{:quest_objective,
+  player, type, data, amount}`, `{:damage, target, amount, source}`.
+  Everything else (creature state, packets, timers, cinematics, public event
+  records) is done here.
+
+  Logging is tagged `[Script]`; telemetry is `[:bezgelor, :script, ...]`.
+  """
+
+  require Logger
+
+  alias BezgelorCore.{AI, Entity}
+  alias BezgelorProtocol.{Connection, PacketWriter}
+  alias BezgelorProtocol.Packets.World
+  alias BezgelorProtocol.Packets.World.Chat.ServerChat
+  alias BezgelorWorld.{Cinematic, CreatureViewers}
+  alias BezgelorWorld.Script.{Actions, Context}
+  alias BezgelorWorld.Zone.{CreatureCombat, Creatures, Scripts}
+
+  @max_depth 8
+  # NF WorldEntity.NpcSay / NpcYell ranges; ChatChannelType NPCSay, NPCYell, NPCWhisper
+  @say_range 155.0
+  @yell_range 310.0
+  @npc_say 20
+  @npc_yell 21
+  @npc_whisper 22
+  # Stat InterruptArmour; StandState State0 (closed) / State1 (open)
+  @stat_interrupt_armor 21
+  @door_closed 3
+  @door_open 4
+  # ClientCinematicState: Ended
+  @cinematic_ended 3
+  # A cinematic the client never reported finished is over this long after its end.
+  @cinematic_grace_ms 15_000
+  @visible_range 200.0
+
+  @type effect :: (map(), tuple() -> map())
+
+  # -- state ---------------------------------------------------------------------------
+
+  @doc "The zone's script runtime (`BezgelorWorld.Zone.Scripts`)."
+  def scripts(state), do: Map.get(state, :scripts) || Scripts.new()
+
+  defp put(state, %Scripts{} = s), do: Map.put(state, :scripts, s)
+
+  # -- zone lifecycle ------------------------------------------------------------------
+
+  @doc """
+  The zone's static spawns are loaded: load its map scripts, its quest, spell
+  and player scripts, and the scripts of creatures with bound Creature2 ids.
+  `zone_data[:scripts]` (a list of `{type, ids, module, args}`) replaces the
+  registry's bindings (tests).
+  """
+  def zone_loaded(state, effect) do
+    override = get_in(state, [:zone_data, :scripts])
+    state = put(state, Scripts.new(override))
+    s = scripts(state)
+
+    state =
+      Enum.reduce(Scripts.bindings(s, :map, state.zone_id), state, fn {module, args}, state ->
+        load(state, map_key(module, args), :map, module, args, nil, effect)
+      end)
+
+    state = load_global(state, :player, [:all], effect)
+    state = load_global(state, :quest, scripts(state) |> Scripts.bound_ids(:quest), effect)
+    state = load_global(state, :spell, scripts(state) |> Scripts.bound_ids(:spell), effect)
+
+    creature_ids = Scripts.bound_ids(scripts(state), :creature)
+
+    state =
+      if MapSet.size(creature_ids) == 0 do
+        state
+      else
+        state.zone_creatures
+        |> Creatures.list()
+        |> Enum.filter(&MapSet.member?(creature_ids, &1.entity.creature_id))
+        |> Enum.reduce(state, fn c, state ->
+          attach_creature(state, c.entity.guid, c.entity.creature_id, effect)
+        end)
+      end
+
+    count = map_size(scripts(state).instances)
+
+    if count > 0,
+      do:
+        Logger.info(
+          "[Script] Zone #{state.zone_id}/#{state.instance_id}: #{count} scripts loaded",
+          zone_id: state.zone_id
+        )
+
+    state
+  end
+
+  # A map script's key: its module, and its args' slug when one module is bound
+  # several times to a world (the world bosses of one continent).
+  defp map_key(module, %{slug: slug}), do: {:map, module, slug}
+  defp map_key(module, _args), do: {:map, module, nil}
+
+  defp load_global(state, type, ids, effect) do
+    Enum.reduce(ids, state, fn id, state ->
+      Enum.reduce(Scripts.bindings(scripts(state), type, id), state, fn {module, args}, state ->
+        key = if type == :player, do: {:player, module}, else: {type, id, module}
+        load(state, key, type, module, args, if(type == :player, do: nil, else: id), effect)
+      end)
+    end)
+  end
+
+  @doc """
+  Scripts were reloaded (`BezgelorWorld.Script.Registry.reload/0`): map
+  scripts newly bound to this world load, unbound ones unload, specs are
+  refreshed, scripts of creatures with newly bound ids attach, and every
+  disabled instance is enabled again.
+  """
+  def reloaded(state, effect) do
+    s = scripts(state)
+    bindings = Scripts.bindings(s, :map, state.zone_id)
+    bound = MapSet.new(bindings, fn {m, args} -> map_key(m, args) end)
+    loaded = Scripts.keys(s, :map)
+
+    state =
+      Enum.reduce(Enum.reject(loaded, &MapSet.member?(bound, &1)), state, &unload(&2, &1, effect))
+
+    state =
+      Enum.reduce(bindings, state, fn {module, args}, state ->
+        key = map_key(module, args)
+
+        if key in loaded,
+          do: put(state, Scripts.update(scripts(state), key, &%{&1 | args: args})),
+          else: load(state, key, :map, module, args, nil, effect)
+      end)
+
+    # Data-driven creature specs may have changed.
+    state =
+      put(
+        state,
+        Enum.reduce(Map.keys(scripts(state).instances), scripts(state), fn
+          {:creature, guid, module} = key, s ->
+            with %{entity: %{creature_id: cid}} <- state.zone_creatures.creatures[guid],
+                 {^module, args} <-
+                   Enum.find(Scripts.bindings(s, :creature, cid), &(elem(&1, 0) == module)) do
+              Scripts.update(s, key, &%{&1 | args: args})
+            else
+              _ -> s
+            end
+
+          _, s ->
+            s
+        end)
+      )
+
+    creature_ids = Scripts.bound_ids(scripts(state), :creature)
+
+    state =
+      state.zone_creatures
+      |> Creatures.list()
+      |> Enum.filter(
+        &(MapSet.member?(creature_ids, &1.entity.creature_id) and
+            Scripts.creature_keys(scripts(state), &1.entity.guid) == [])
+      )
+      |> Enum.reduce(state, fn c, state ->
+        attach_creature(state, c.entity.guid, c.entity.creature_id, effect)
+      end)
+
+    put(state, Scripts.enable_all(scripts(state)))
+  end
+
+  # -- players -----------------------------------------------------------------------
+
+  @doc "A player entered the zone (`login?`: not a teleport): map on_add_to_map, player on_login."
+  def player_entered(state, guid, login?, effect) do
+    case player_view(state, guid) do
+      nil ->
+        state
+
+      player ->
+        state
+        |> fire_type(:map, :on_add_to_map, [player], effect)
+        |> fire_type(:public_event, :on_add_to_map, [player], effect)
+        |> then(&if(login?, do: fire_type(&1, :player, :on_login, [player], effect), else: &1))
+    end
+  end
+
+  @doc "A player logged out or its connection dropped (not a teleport): player on_logout."
+  def player_logout(state, guid, effect) do
+    case player_view(state, guid) do
+      nil -> state
+      player -> fire_type(state, :player, :on_logout, [player], effect)
+    end
+  end
+
+  @doc "A player is leaving the zone (any reason): map on_remove_from_map; its cinematic queue goes."
+  def player_removed(state, guid, effect) do
+    s = scripts(state)
+    state = put(state, %{s | cinematics: Map.delete(s.cinematics, guid)})
+
+    case player_view(state, guid) do
+      nil ->
+        state
+
+      player ->
+        state
+        |> fire_type(:map, :on_remove_from_map, [player], effect)
+        |> fire_type(:public_event, :on_remove_from_map, [player], effect)
+        |> forget_in_range(guid)
+    end
+  end
+
+  @doc "A player died: player on_death, map on_unit_death."
+  def player_died(state, guid, killer, effect) do
+    case player_view(state, guid) do
+      nil ->
+        state
+
+      player ->
+        state
+        |> fire_type(:player, :on_death, [player, killer], effect)
+        |> fire_type(:map, :on_unit_death, [player, killer], effect)
+    end
+  end
+
+  @doc "ClientZoneChange: map and player on_enter_zone (NF IWorldEntityScript.OnEnterZone)."
+  def zone_entered(state, guid, world_zone_id, effect) do
+    case player_view(state, guid) do
+      nil ->
+        state
+
+      player ->
+        state
+        |> fire_type(:map, :on_enter_zone, [player, world_zone_id], effect)
+        |> fire_type(:player, :on_enter_zone, [player, world_zone_id], effect)
+    end
+  end
+
+  # -- creatures ---------------------------------------------------------------------
+
+  @doc """
+  After the creature tick: combat transitions of scripted creatures
+  (`on_enter_combat`, `on_threat_add/remove`, `on_evade`, `on_reset`), range
+  checks (`on_enter_range` / `on_exit_range`) and `update`.
+  """
+  def creatures_ticked(state, elapsed_ms, now, effect) do
+    s = scripts(state)
+
+    state =
+      if map_size(s.creature_keys) == 0,
+        do: state,
+        else: Enum.reduce(Map.keys(s.creature_keys), state, &sync_creature(&2, &1, now, effect))
+
+    Enum.reduce(Map.values(scripts(state).instances), state, fn
+      %{update?: true, disabled: false, key: key}, state ->
+        fire(state, key, :update, [elapsed_ms], effect)
+
+      _, state ->
+        state
+    end)
+  end
+
+  # Fire the combat transitions of creature `guid` since we last looked, and
+  # its range checks.
+  defp sync_creature(state, guid, now, effect) do
+    s = scripts(state)
+    keys = Scripts.creature_keys(s, guid)
+    creature = state.zone_creatures.creatures[guid]
+
+    case {keys, creature} do
+      {[], _} ->
+        state
+
+      {_, nil} ->
+        state
+
+      {keys, %{ai: ai}} ->
+        threat = MapSet.new(Map.keys(ai.threat_table || %{}))
+        {old_state, old_threat} = Map.get(s.seen, guid, {:idle, MapSet.new()})
+        state = put(state, %{s | seen: Map.put(s.seen, guid, {ai.state, threat})})
+
+        hooks =
+          cond do
+            old_state not in [:combat, :dead] and ai.state == :combat ->
+              target = ai.target_guid || threat |> MapSet.to_list() |> List.first()
+              [{:on_enter_combat, [target]}]
+
+            old_state == :combat and ai.state == :evade ->
+              [{:on_evade, []}]
+
+            # Evaded and already home within one tick (it lost combat where it started).
+            old_state == :combat and ai.state not in [:combat, :evade, :dead] ->
+              [{:on_evade, []}, {:on_reset, []}]
+
+            old_state == :evade and ai.state not in [:evade, :combat, :dead] ->
+              [{:on_reset, []}]
+
+            true ->
+              []
+          end
+
+        threat_hooks =
+          if ai.state == :combat and old_state == :combat do
+            for(g <- MapSet.difference(threat, old_threat), do: {:on_threat_add, [g]}) ++
+              for g <- MapSet.difference(old_threat, threat), do: {:on_threat_remove, [g]}
+          else
+            []
+          end
+
+        state =
+          Enum.reduce(hooks ++ threat_hooks, state, fn {hook, args}, state ->
+            Enum.reduce(keys, state, &fire(&2, &1, hook, args, effect))
+          end)
+
+        range_check(state, guid, keys, now, effect)
+    end
+  end
+
+  defp range_check(state, guid, keys, now, effect) do
+    Enum.reduce(keys, state, fn key, state ->
+      case Scripts.get(scripts(state), key) do
+        %{range: range, in_range: was} when is_number(range) ->
+          with %{entity: _} = c <- Creatures.get(state.zone_creatures, guid, now) do
+            position = c.entity.position
+
+            now_in =
+              for {pg, %{}} <- state.player_info,
+                  %Entity{position: pp, health: h} <- [state.entities[pg]],
+                  (h || 0) > 0,
+                  Context.distance(pp, position) <= range,
+                  into: MapSet.new(),
+                  do: pg
+
+            state = put(state, Scripts.update(scripts(state), key, &%{&1 | in_range: now_in}))
+
+            state =
+              Enum.reduce(MapSet.difference(now_in, was), state, fn pg, state ->
+                fire(state, key, :on_enter_range, [player_view(state, pg)], effect)
+              end)
+
+            Enum.reduce(MapSet.difference(was, now_in), state, fn pg, state ->
+              case player_view(state, pg) do
+                nil -> state
+                p -> fire(state, key, :on_exit_range, [p], effect)
+              end
+            end)
+          else
+            _ -> state
+          end
+
+        _ ->
+          state
+      end
+    end)
+  end
+
+  defp forget_in_range(state, player_guid) do
+    s = scripts(state)
+
+    instances =
+      Map.new(s.instances, fn {k, i} ->
+        {k, %{i | in_range: MapSet.delete(i.in_range, player_guid)}}
+      end)
+
+    put(state, %{s | instances: instances})
+  end
+
+  @doc """
+  A creature took damage (`result` from `Zone.Creatures.damage/5`): its
+  scripts see the combat transition first, then `on_damaged`; on a kill,
+  `on_death` and the map's `on_unit_death`. A script-spawned creature that
+  doesn't respawn unloads its scripts after dying.
+  """
+  def creature_damaged(state, guid, attacker, amount, result, effect) do
+    s = scripts(state)
+    keys = Scripts.creature_keys(s, guid)
+    killed? = match?({:ok, :killed, _}, result)
+    map_keys = Scripts.keys(s, :map)
+
+    cond do
+      keys == [] and not (killed? and map_keys != []) ->
+        state
+
+      true ->
+        now = System.monotonic_time(:millisecond)
+        state = if keys != [], do: sync_creature(state, guid, now, effect), else: state
+
+        state =
+          case result do
+            {:ok, _, _} ->
+              Enum.reduce(keys, state, &fire(&2, &1, :on_damaged, [attacker, amount], effect))
+
+            _ ->
+              state
+          end
+
+        if killed?, do: creature_died(state, guid, attacker, keys, effect), else: state
+    end
+  end
+
+  defp creature_died(state, guid, killer, keys, effect) do
+    state = Enum.reduce(keys, state, &fire(&2, &1, :on_death, [killer], effect))
+
+    state =
+      case state.zone_creatures.creatures[guid] do
+        nil -> state
+        c -> fire_type(state, :map, :on_unit_death, [Context.creature_view(c), killer], effect)
+      end
+
+    s = scripts(state)
+    state = put(state, %{s | seen: Map.put(s.seen, guid, {:dead, MapSet.new()})})
+
+    case state.zone_creatures.creatures[guid] do
+      %{spawn_def: %{respawn_time_ms: 0}} ->
+        Enum.reduce(Scripts.creature_keys(scripts(state), guid), state, &unload(&2, &1, effect))
+
+      _ ->
+        state
+    end
+  end
+
+  defp attach_creature(state, guid, creature_id, effect) do
+    Enum.reduce(Scripts.bindings(scripts(state), :creature, creature_id), state, fn {module, args},
+                                                                                    state ->
+      key = {:creature, guid, module}
+
+      state
+      |> load(key, :creature, module, args, guid, effect)
+      |> fire(key, :on_add_to_map, [], effect)
+    end)
+  end
+
+  # -- quests and spells ---------------------------------------------------------------
+
+  @doc """
+  A player's quest log changed: for quests with scripts,
+  `on_quest_state_change` (QuestState numbers, nil when not in the log) and
+  `on_objective_update` per changed objective.
+  """
+  def quests_changed(state, guid, old_log, new_log, effect) do
+    s = scripts(state)
+
+    if Scripts.any?(s, :quest) and old_log != new_log do
+      Enum.reduce(Scripts.bound_ids(s, :quest), state, fn quest_id, state ->
+        old = quest_of(old_log, quest_id)
+        new = quest_of(new_log, quest_id)
+
+        if old == new do
+          state
+        else
+          player = player_view(state, guid)
+          keys = for {:quest, ^quest_id, _} = k <- Map.keys(scripts(state).instances), do: k
+
+          state =
+            if (old && old.state) != (new && new.state),
+              do:
+                Enum.reduce(
+                  keys,
+                  state,
+                  &fire(
+                    &2,
+                    &1,
+                    :on_quest_state_change,
+                    [player, quest_id, new && new.state, old && old.state],
+                    effect
+                  )
+                ),
+              else: state
+
+          old_objectives = (old && old.objectives) || []
+          new_objectives = (new && new.objectives) || []
+
+          new_objectives
+          |> Enum.with_index()
+          |> Enum.reduce(state, fn {progress, index}, state ->
+            if Enum.at(old_objectives, index) != progress,
+              do:
+                Enum.reduce(
+                  keys,
+                  state,
+                  &fire(&2, &1, :on_objective_update, [player, quest_id, index, progress], effect)
+                ),
+              else: state
+          end)
+        end
+      end)
+    else
+      state
+    end
+  end
+
+  defp quest_of(%{quests: quests}, id), do: Map.get(quests, id)
+  defp quest_of(_, _id), do: nil
+
+  @doc "A player's cast of `spell4_id` executed: the spell's scripts' `on_cast`."
+  def spell_cast(state, caster, spell4_id, hit, effect) do
+    s = scripts(state)
+
+    if Scripts.any?(s, :spell) and MapSet.member?(Scripts.bound_ids(s, :spell), spell4_id) do
+      keys = for {:spell, ^spell4_id, _} = k <- Map.keys(s.instances), do: k
+      Enum.reduce(keys, state, &fire(&2, &1, :on_cast, [caster, spell4_id, hit], effect))
+    else
+      state
+    end
+  end
+
+  # -- timers, cinematics, portal ------------------------------------------------------
+
+  @doc "A script timer fired (`{:script_timer, key, name, token, data}`); stale ones are ignored."
+  def timer(state, key, name, token, data, effect) do
+    case Scripts.take_timer(scripts(state), key, name, token) do
+      {:ok, s} -> state |> put(s) |> fire(key, :on_timer, [name, data], effect)
+      :stale -> state
+    end
+  end
+
+  @doc "ClientCinematicState: on Ended (3) the player's next queued cinematic plays (NF CinematicManager)."
+  def cinematic_state(state, guid, client_state, _effect) do
+    Logger.debug("[Script] Player #{guid} cinematic state #{client_state}")
+
+    if client_state == @cinematic_ended do
+      s = scripts(state)
+
+      case Map.get(s.cinematics, guid) do
+        %{queue: [next | rest]} ->
+          state =
+            put(state, %{
+              s
+              | cinematics: Map.put(s.cinematics, guid, %{current: nil, queue: rest})
+            })
+
+          play_cinematic(state, guid, next)
+
+        %{} ->
+          put(state, %{s | cinematics: Map.put(s.cinematics, guid, %{current: nil, queue: []})})
+
+        nil ->
+          state
+      end
+    else
+      state
+    end
+  end
+
+  @doc """
+  Portal and test requests: `:list` (loaded instances), `:errors`, `:log`
+  (recent actions), `{:state, key_id}`, `:public_events`, `{:trigger, key_id,
+  hook, args}` (call a hook as if the event happened; `args` without the
+  context). Returns `{reply, state}`.
+  """
+  def call(state, request, effect) do
+    s = scripts(state)
+
+    case request do
+      :list ->
+        {Scripts.summary(s), state}
+
+      :errors ->
+        {Scripts.errors(s), state}
+
+      :log ->
+        {Scripts.log(s), state}
+
+      :public_events ->
+        {s.public_events, state}
+
+      {:state, id} ->
+        case Scripts.key_from_id(s, id) do
+          nil -> {{:error, :not_found}, state}
+          key -> {{:ok, Scripts.get(s, key).state}, state}
+        end
+
+      {:trigger, id, hook, args} when is_atom(hook) and is_list(args) ->
+        key = Scripts.key_from_id(s, id) || if(is_tuple(id) and Scripts.get(s, id) != nil, do: id)
+
+        case key do
+          nil ->
+            {{:error, :not_found}, state}
+
+          key ->
+            Logger.info(
+              "[Script] Triggered #{inspect(hook)} on #{Scripts.get(s, key).name} in zone #{state.zone_id}",
+              zone_id: state.zone_id
+            )
+
+            :telemetry.execute([:bezgelor, :script, :trigger], %{count: 1}, %{
+              hook: hook,
+              zone_id: state.zone_id
+            })
+
+            {:ok, fire(state, key, hook, args, effect)}
+        end
+
+      _ ->
+        {{:error, :bad_request}, state}
+    end
+  end
+
+  # -- loading and firing ----------------------------------------------------------------
+
+  defp load(state, key, type, module, args, owner, effect) do
+    s = Scripts.add(scripts(state), key, type, module, args, owner)
+    state = put(state, s)
+
+    :telemetry.execute([:bezgelor, :script, :loaded], %{count: 1}, %{
+      module: module,
+      type: type,
+      zone_id: state.zone_id
+    })
+
+    Logger.debug("[Script] Loaded #{Scripts.get(s, key).name} (#{type}) in zone #{state.zone_id}")
+    fire(state, key, :on_load, [], effect)
+  end
+
+  defp unload(state, key, effect) do
+    case Scripts.get(scripts(state), key) do
+      nil ->
+        state
+
+      instance ->
+        state = fire(state, key, :on_unload, [], effect)
+        s = Scripts.remove(scripts(state), key)
+
+        s =
+          case key do
+            {:creature, guid, _} -> %{s | seen: Map.delete(s.seen, guid)}
+            _ -> s
+          end
+
+        :telemetry.execute([:bezgelor, :script, :unloaded], %{count: 1}, %{
+          module: instance.module,
+          zone_id: state.zone_id
+        })
+
+        put(state, s)
+    end
+  end
+
+  defp fire_type(state, type, hook, args, effect) do
+    Enum.reduce(Scripts.keys(scripts(state), type), state, &fire(&2, &1, hook, args, effect))
+  end
+
+  @doc false
+  # Call a hook of instance `key` and carry out its actions.
+  def fire(state, key, hook, args, effect) do
+    s = scripts(state)
+
+    if s.depth >= @max_depth do
+      Logger.warning(
+        "[Script] #{hook} on #{inspect(key)} skipped: actions nested #{@max_depth} deep",
+        zone_id: state.zone_id
+      )
+
+      state
+    else
+      {s, actions} = Scripts.invoke(s, key, hook, args, state)
+      run(put(state, s), key, actions, effect)
+    end
+  end
+
+  defp run(state, _key, [], _effect), do: state
+
+  defp run(state, key, actions, effect) do
+    s = scripts(state)
+    state = put(state, %{s | depth: s.depth + 1})
+
+    state =
+      Enum.reduce(actions, state, fn action, state ->
+        try do
+          state = put(state, Scripts.log_action(scripts(state), key, action))
+
+          if verb = Actions.verb(action),
+            do:
+              :telemetry.execute([:bezgelor, :script, :action], %{count: 1}, %{
+                action: verb,
+                zone_id: state.zone_id
+              })
+
+          apply_action(state, key, action, effect)
+        catch
+          kind, reason ->
+            case Scripts.get(scripts(state), key) do
+              nil ->
+                state
+
+              instance ->
+                put(
+                  state,
+                  Scripts.failed(
+                    scripts(state),
+                    instance,
+                    {:action, Actions.describe(action)},
+                    kind,
+                    reason,
+                    __STACKTRACE__,
+                    state
+                  )
+                )
+            end
+        end
+      end)
+
+    s = scripts(state)
+    put(state, %{s | depth: max(s.depth - 1, 0)})
+  end
+
+  # -- actions ---------------------------------------------------------------------------
+
+  defp apply_action(state, key, {:say, who, text}, _e),
+    do: talk(state, key, who, text, @npc_say, @say_range)
+
+  defp apply_action(state, key, {:yell, who, text}, _e),
+    do: talk(state, key, who, text, @npc_yell, @yell_range)
+
+  defp apply_action(state, key, {:whisper, who, player, text}, _e) do
+    for guid <- units(state, key, who),
+        %{} = c <- [creature(state, guid)],
+        p <- units(state, key, player) do
+      send_packet(state, p, %ServerChat{
+        channel_type: @npc_whisper,
+        from_name: c.entity.name || "",
+        text: text(text),
+        unit_id: guid
+      })
+    end
+
+    state
+  end
+
+  defp apply_action(state, key, {:emote, who, emote_id}, _e) do
+    for guid <- units(state, key, who),
+        do: to_viewers(guid, %World.ServerEmote{emotes_id: emote_id, source_unit_id: guid})
+
+    state
+  end
+
+  defp apply_action(state, key, {:spawn, creature_id, where, opts}, effect),
+    do: spawn(state, key, creature_id, where, Map.new(opts), effect)
+
+  defp apply_action(state, key, {:spawn, creature_id, where}, effect),
+    do: spawn(state, key, creature_id, where, %{}, effect)
+
+  defp apply_action(state, key, {:despawn, who}, effect),
+    do: Enum.reduce(units(state, key, who), state, &despawn(&2, &1, effect))
+
+  defp apply_action(state, key, {:cast, who, spell4_id, target}, effect) do
+    target_guid = one(state, key, target)
+
+    Enum.reduce(units(state, key, who), state, fn guid, state ->
+      creature_cast(state, guid, spell4_id, target_guid, effect)
+    end)
+  end
+
+  defp apply_action(state, key, {:apply_aura, who, spell4_id}, effect) do
+    Enum.reduce(units(state, key, who), state, fn guid, state ->
+      if Map.has_key?(state.player_info, guid),
+        do:
+          effect.(
+            state,
+            {:player_cast, guid, %{spell4_id: spell4_id, target_id: guid, user_initiated: false}}
+          ),
+        else: creature_cast(state, guid, spell4_id, guid, effect)
+    end)
+  end
+
+  defp apply_action(state, key, {:apply_aura, who, spell4_id, caster}, effect) do
+    case one(state, key, caster) do
+      nil ->
+        state
+
+      caster_guid ->
+        Enum.reduce(
+          units(state, key, who),
+          state,
+          &creature_cast(&2, caster_guid, spell4_id, &1, effect)
+        )
+    end
+  end
+
+  defp apply_action(state, key, {:move_to, who, position}, e),
+    do: apply_action(state, key, {:move_to, who, position, nil}, e)
+
+  defp apply_action(state, key, {:move_to, who, {x, _, _} = to, speed}, _e) when is_number(x) do
+    now = now()
+
+    update_creatures(
+      state,
+      units(state, key, who),
+      &CreatureCombat.script_move(&1, to, speed, now)
+    )
+  end
+
+  defp apply_action(state, key, {:patrol, who, points, opts}, _e) do
+    opts = Map.new(opts)
+
+    update_creatures(state, units(state, key, who), fn c ->
+      position = CreatureCombat.current_position(c, now())
+
+      ai =
+        AI.new(position,
+          wander_enabled: false,
+          patrol_waypoints:
+            Enum.map(points, &%{position: &1, pause_ms: Map.get(opts, :pause_ms, 0)}),
+          patrol_speed: Map.get(opts, :speed, 3.0),
+          patrol_mode: Map.get(opts, :mode, :cyclic)
+        )
+
+      %{c | ai: ai} |> Map.put(:move, nil) |> then(&put_in(&1.entity.position, position))
+    end)
+  end
+
+  defp apply_action(state, key, {:stop, who}, _e),
+    do: update_creatures(state, units(state, key, who), &CreatureCombat.script_stop(&1, now()))
+
+  defp apply_action(state, key, {:hold, who, ms}, _e),
+    do: update_creatures(state, units(state, key, who), &Map.put(&1, :casting_until, now() + ms))
+
+  defp apply_action(state, key, {:set_faction, who, faction}, _e) do
+    guids = units(state, key, who)
+
+    for guid <- guids,
+        do: to_viewers(guid, %World.ServerEntityFaction{unit_id: guid, faction: faction})
+
+    update_creatures(state, guids, fn c ->
+      spawn_def =
+        (Map.get(c, :spawn_def) || %{}) |> Map.merge(%{faction1: faction, faction2: faction})
+
+      %{c | entity: %{c.entity | faction: faction}} |> Map.put(:spawn_def, spawn_def)
+    end)
+  end
+
+  defp apply_action(state, key, {:set_flags, who, flags}, _e),
+    do:
+      update_creatures(
+        state,
+        units(state, key, who),
+        &Map.update(&1, :script_flags, Map.new(flags), fn f -> Map.merge(f, Map.new(flags)) end)
+      )
+
+  defp apply_action(state, key, {:set_leash, who, range}, _e),
+    do: update_creatures(state, units(state, key, who), &Map.put(&1, :leash_range, range / 1))
+
+  defp apply_action(state, key, {:auto_attack, who, setting}, _e),
+    do: update_creatures(state, units(state, key, who), &Map.put(&1, :auto_attack, setting))
+
+  defp apply_action(state, key, {:set_interrupt_armor, who, value}, _e) do
+    guids = units(state, key, who)
+
+    for guid <- guids,
+        do:
+          to_viewers(guid, %World.ServerEntityStatUpdateInteger{
+            unit_id: guid,
+            stat: @stat_interrupt_armor,
+            value: value
+          })
+
+    # The spell pipeline's interrupt armor (Zone.Creatures.interrupt_armor/2,
+    # F2) takes its maximum from the spawn's stat 21 and the current value
+    # from :interrupt_armor; set both.
+    update_creatures(state, guids, fn c ->
+      spawn_def = Map.get(c, :spawn_def) || %{}
+
+      overrides =
+        (spawn_def[:stat_overrides] || [])
+        |> Enum.reject(&match?(%{stat_id: @stat_interrupt_armor}, &1))
+        |> Kernel.++([%{stat_id: @stat_interrupt_armor, value: value}])
+
+      c
+      |> Map.put(:interrupt_armor, value)
+      |> Map.put(:spawn_def, Map.put(spawn_def, :stat_overrides, overrides))
+    end)
+  end
+
+  defp apply_action(state, key, {:fixate, who, target, ms}, _e) do
+    case one(state, key, target) do
+      nil ->
+        state
+
+      target_guid ->
+        update_creatures(
+          state,
+          units(state, key, who),
+          &Map.put(&1, :fixate, {target_guid, now() + ms})
+        )
+    end
+  end
+
+  defp apply_action(state, key, {:threat_reset, who}, _e),
+    do:
+      update_creatures(state, units(state, key, who), fn c ->
+        put_in(c.ai.threat_table, Map.new(c.ai.threat_table, fn {g, _} -> {g, 0} end))
+      end)
+
+  defp apply_action(state, key, {:evade, who}, _e),
+    do:
+      update_creatures(state, units(state, key, who), fn c -> put_in(c.ai.threat_table, %{}) end)
+
+  defp apply_action(state, key, {:set_health, who, value}, effect) do
+    Enum.reduce(units(state, key, who), state, fn guid, state ->
+      case creature(state, guid) do
+        %{entity: %{max_health: max, health: health}}
+        when is_integer(max) and is_integer(health) ->
+          new =
+            case value do
+              {:pct, p} -> round(max * p / 100)
+              n when is_integer(n) -> n
+            end
+            |> max(0)
+            |> min(max)
+
+          cond do
+            new == 0 ->
+              effect.(state, {:damage, guid, health, nil})
+
+            true ->
+              to_viewers(guid, %World.ServerEntityHealthUpdate{unit_id: guid, health: new})
+              update_creatures(state, [guid], &put_in(&1.entity.health, new))
+          end
+
+        _ ->
+          state
+      end
+    end)
+  end
+
+  defp apply_action(state, key, {:kill, who}, effect) do
+    Enum.reduce(units(state, key, who), state, fn guid, state ->
+      case creature(state, guid) do
+        %{entity: %{health: h}} when is_integer(h) and h > 0 ->
+          effect.(state, {:damage, guid, h, nil})
+
+        _ ->
+          state
+      end
+    end)
+  end
+
+  defp apply_action(state, key, {:door, who, open_or_close}, _e) do
+    open? = open_or_close == :open
+    guids = units(state, key, who)
+
+    for guid <- guids,
+        do:
+          to_viewers(guid, %World.ServerEntityStandState{
+            unit_id: guid,
+            stand_state: if(open?, do: @door_open, else: @door_closed)
+          })
+
+    update_creatures(state, guids, &Map.put(&1, :door_open, open?))
+  end
+
+  defp apply_action(state, key, {:advance_objective, player, objective_id, amount}, effect),
+    do:
+      Enum.reduce(
+        units(state, key, player),
+        state,
+        &effect.(&2, {:quest_advance, &1, objective_id, amount})
+      )
+
+  defp apply_action(state, key, {:quest_objective, player, type, data, amount}, effect),
+    do:
+      Enum.reduce(
+        units(state, key, player),
+        state,
+        &effect.(&2, {:quest_objective, &1, type, data, amount})
+      )
+
+  defp apply_action(state, key, {:teleport, player, location}, _e) do
+    location =
+      case location do
+        {:world_location, id} ->
+          case BezgelorProtocol.Teleport.world_location(id) do
+            {:ok, loc} -> loc
+            :error -> raise ArgumentError, "unknown WorldLocation2 #{id}"
+          end
+
+        %{} = loc ->
+          loc
+      end
+
+    for guid <- units(state, key, player), %{connection: c} <- [state.player_info[guid]] do
+      Logger.info("[Script] Teleporting player #{guid} to world #{location.world_id}",
+        zone_id: state.zone_id
+      )
+
+      send(c, {:teleport_to, location})
+    end
+
+    state
+  end
+
+  defp apply_action(state, key, {:cinematic, player, module}, _e),
+    do: Enum.reduce(units(state, key, player), state, &play_cinematic(&2, &1, module))
+
+  defp apply_action(state, key, {:public_event, op, event_id}, effect),
+    do: public_event(state, key, op, event_id, nil, effect)
+
+  defp apply_action(state, key, {:public_event, op, event_id, arg}, effect),
+    do: public_event(state, key, op, event_id, arg, effect)
+
+  defp apply_action(
+         state,
+         key,
+         {:public_event, :advance, event_id, objective_id, amount},
+         effect
+       ),
+       do: public_event(state, key, :advance, event_id, {objective_id, amount}, effect)
+
+  defp apply_action(state, key, {:set_phase, phase}, effect),
+    do: fire(state, key, :on_signal, [:phase, phase], effect)
+
+  defp apply_action(state, _key, {:world_phase, _who, _phase} = action, _e) do
+    Logger.warning("[Script] World phasing isn't supported yet: #{Actions.describe(action)}",
+      zone_id: state.zone_id
+    )
+
+    state
+  end
+
+  defp apply_action(state, key, {:timer, name, ms}, _e),
+    do: put(state, Scripts.start_timer(scripts(state), key, name, ms, nil))
+
+  defp apply_action(state, key, {:timer, name, ms, data}, _e),
+    do: put(state, Scripts.start_timer(scripts(state), key, name, ms, data))
+
+  defp apply_action(state, key, {:cancel_timer, name}, _e),
+    do: put(state, Scripts.cancel_timer(scripts(state), key, name))
+
+  defp apply_action(state, key, {:cancel_timers}, _e),
+    do: put(state, Scripts.cancel_timers(scripts(state), key))
+
+  defp apply_action(state, key, {:signal, to, name, data}, effect) do
+    s = scripts(state)
+
+    targets =
+      case to do
+        :map ->
+          Scripts.keys(s, :map)
+
+        :self ->
+          [key]
+
+        {:creature, guid} ->
+          Scripts.creature_keys(s, guid)
+
+        {:creature_id, id} ->
+          Enum.flat_map(units(state, key, {:creature_id, id}), &Scripts.creature_keys(s, &1))
+
+        {:public_event, id} ->
+          for {:public_event, ^id, _} = k <- Map.keys(s.instances), do: k
+      end
+
+    Enum.reduce(targets, state, &fire(&2, &1, :on_signal, [name, data], effect))
+  end
+
+  defp apply_action(state, key, {:packet, who, %_{} = packet}, _e) do
+    for guid <- units(state, key, who), do: send_packet(state, guid, packet)
+    state
+  end
+
+  defp apply_action(state, key, {:log, level, message}, _e) do
+    name = with %{name: name} <- Scripts.get(scripts(state), key), do: name
+    Logger.log(level, "[Script] #{name}: #{message}", zone_id: state.zone_id)
+    state
+  end
+
+  defp apply_action(_state, _key, action, _e) do
+    raise ArgumentError, "unknown script action #{Actions.describe(action)}"
+  end
+
+  # -- action helpers ----------------------------------------------------------------------
+
+  defp talk(state, key, who, text, channel, range) do
+    text = text(text)
+
+    for guid <- units(state, key, who), %{entity: e} = c <- [creature(state, guid)] do
+      position = CreatureCombat.current_position(c, now())
+
+      line = %ServerChat{
+        channel_type: channel,
+        from_name: e.name || "",
+        text: text,
+        unit_id: guid
+      }
+
+      data = encode(line)
+
+      for {pg, %{connection: conn}} <- state.player_info,
+          %Entity{position: pp} <- [state.entities[pg]],
+          Context.distance(pp, position) <= range,
+          do: Connection.send_packet(conn, :server_chat, data)
+    end
+
+    state
+  end
+
+  defp text({:text_id, id}) do
+    case BezgelorData.get_text(id) do
+      {:ok, text} -> text
+      _ -> ""
+    end
+  end
+
+  defp text(text) when is_binary(text), do: text
+
+  defp spawn(state, key, creature_id, where, opts, effect) do
+    count = Map.get(opts, :count, 1)
+    positions = spawn_positions(state, key, where, count)
+
+    Enum.reduce(positions, state, fn position, state ->
+      {x, y, z} = position
+
+      spawn_def =
+        %{
+          creature_id: creature_id,
+          position: [x, y, z],
+          rotation: {Map.get(opts, :yaw, 0.0) / 1, 0.0, 0.0}
+        }
+        |> then(&if(f = opts[:faction], do: Map.merge(&1, %{faction1: f, faction2: f}), else: &1))
+        |> then(
+          &if(opts[:door],
+            do: Map.put(&1, :entity_type, World.ServerEntityCreate.door_type()),
+            else: &1
+          )
+        )
+        |> then(
+          &if(l = opts[:level],
+            do: Map.put(&1, :stat_overrides, [%{stat_id: 10, value: l}]),
+            else: &1
+          )
+        )
+
+      case Creatures.spawn_dynamic(state.zone_creatures, spawn_def) do
+        {{:ok, guid}, cs} ->
+          state = %{state | zone_creatures: cs}
+
+          state =
+            put(state, Scripts.update(scripts(state), key, &tag_spawn(&1, opts[:tag], guid)))
+
+          Logger.debug("[Script] Spawned #{creature_id} (#{guid}) at #{inspect(position)}")
+          state = effect.(state, {:introduce_creature, guid})
+          state = attach_creature(state, guid, creature_id, effect)
+
+          state =
+            case player_view_of_creature(state, guid) do
+              nil -> state
+              view -> fire_type(state, :map, :on_add_to_map, [view], effect)
+            end
+
+          if opts[:aggro], do: aggro_spawn(state, key, guid), else: state
+
+        {{:error, reason}, _cs} ->
+          Logger.warning("[Script] Spawn of #{creature_id} failed: #{inspect(reason)}",
+            zone_id: state.zone_id
+          )
+
+          state
+      end
+    end)
+  end
+
+  defp tag_spawn(instance, nil, _guid), do: instance
+
+  defp tag_spawn(instance, tag, guid),
+    do: %{instance | spawned: Map.update(instance.spawned, tag, [guid], &(&1 ++ [guid]))}
+
+  # Forget spawned unit ids that are gone (despawned, or a script spawn's corpse removed).
+  defp prune_spawned(state) do
+    creatures = state.zone_creatures.creatures
+
+    put(
+      state,
+      Enum.reduce(Map.keys(scripts(state).instances), scripts(state), fn key, s ->
+        Scripts.update(s, key, fn i ->
+          %{
+            i
+            | spawned:
+                Map.new(i.spawned, fn {tag, guids} ->
+                  {tag, Enum.filter(guids, &Map.has_key?(creatures, &1))}
+                end)
+          }
+        end)
+      end)
+    )
+  end
+
+  defp spawn_positions(_state, _key, {x, y, z} = position, count)
+       when is_number(x) and is_number(y) and is_number(z),
+       do: List.duplicate(position, count)
+
+  defp spawn_positions(state, key, :self, count),
+    do: spawn_positions(state, key, {:around, :self, 0.0}, count)
+
+  defp spawn_positions(state, key, {:around, who, radius}, count) do
+    case one(state, key, who) do
+      nil ->
+        []
+
+      guid ->
+        {cx, cy, cz} = unit_position(state, guid)
+
+        for i <- 0..(count - 1) do
+          angle = 2 * :math.pi() * i / max(count, 1)
+          {cx + radius * :math.cos(angle), cy, cz + radius * :math.sin(angle)}
+        end
+    end
+  end
+
+  defp aggro_spawn(state, key, guid) do
+    target =
+      with owner when is_integer(owner) <- owner_of(state, key),
+           %{ai: %{target_guid: t}} when is_integer(t) <- state.zone_creatures.creatures[owner] do
+        t
+      else
+        _ ->
+          position = unit_position(state, guid)
+
+          state.player_info
+          |> Map.keys()
+          |> Enum.filter(
+            &match?(%Entity{health: h} when is_integer(h) and h > 0, state.entities[&1])
+          )
+          |> Enum.min_by(&Context.distance(state.entities[&1].position, position), fn -> nil end)
+      end
+
+    if target,
+      do: %{
+        state
+        | zone_creatures: Creatures.enter_combat(state.zone_creatures, guid, target, now())
+      },
+      else: state
+  end
+
+  defp despawn(state, guid, effect) do
+    if Map.has_key?(state.zone_creatures.creatures, guid) do
+      view = player_view_of_creature(state, guid)
+
+      state =
+        Enum.reduce(Scripts.creature_keys(scripts(state), guid), state, &unload(&2, &1, effect))
+
+      state =
+        if view, do: fire_type(state, :map, :on_remove_from_map, [view], effect), else: state
+
+      Logger.debug("[Script] Despawned #{guid}")
+
+      prune_spawned(%{
+        state
+        | zone_creatures: Creatures.remove(state.zone_creatures, guid),
+          creature_casters: Map.delete(state.creature_casters, guid)
+      })
+    else
+      state
+    end
+  end
+
+  # A creature casts: it faces the target (the telegraphs are placed facing
+  # it) and stands for the cast time and channel.
+  defp creature_cast(state, guid, spell4_id, target_guid, effect) do
+    case creature(state, guid) do
+      %{ai: %{state: ai_state}} = c when ai_state != :dead ->
+        now = now()
+        position = CreatureCombat.current_position(c, now)
+
+        yaw =
+          case target_guid && target_guid != guid && unit_position(state, target_guid) do
+            {_, _, _} = tp -> BezgelorCore.Telegraph.angle_to(position, tp)
+            _ -> elem(c.entity.rotation || {0.0, 0.0, 0.0}, 0)
+          end
+
+        busy = spell_busy_ms(spell4_id)
+
+        state =
+          update_creatures(state, [guid], fn c ->
+            c
+            |> put_in([:entity, Access.key(:rotation)], {yaw / 1, 0.0, 0.0})
+            |> Map.put(:casting_until, now + busy)
+          end)
+
+        effect.(
+          state,
+          {:creature_cast, guid,
+           %{spell4_id: spell4_id, target_id: target_guid || 0, user_initiated: false}}
+        )
+
+      _ ->
+        state
+    end
+  end
+
+  # How long a creature stands for a spell: cast time plus channel.
+  defp spell_busy_ms(spell4_id) do
+    case BezgelorData.Store.get(:spells, spell4_id) do
+      {:ok, spell} -> (spell[:cast_time] || 0) + (spell[:channel_max_time] || 0)
+      _ -> 0
+    end
+  end
+
+  defp public_event(state, key, op, event_id, arg, effect) do
+    s = scripts(state)
+    record = Map.get(s.public_events, event_id)
+    now_ms = System.system_time(:millisecond)
+
+    {record, hooks} =
+      case {op, record} do
+        {:start, r} when r == nil or r.status != :active ->
+          {%{status: :active, phase: 0, objectives: %{}, started_at: now_ms, finished_at: nil},
+           [{:on_public_event_status, [:active]}]}
+
+        {:start, r} ->
+          {r, []}
+
+        {_, nil} ->
+          {nil, []}
+
+        {:advance, %{status: :active} = r} ->
+          {objective_id, amount} = arg
+          progress = Map.get(r.objectives, objective_id, 0) + amount
+
+          {%{r | objectives: Map.put(r.objectives, objective_id, progress)},
+           [{:on_objective_status, [objective_id, progress]}]}
+
+        {:phase, %{status: :active} = r} ->
+          {%{r | phase: arg}, [{:on_public_event_phase, [arg]}]}
+
+        {:complete, %{status: :active} = r} ->
+          result = arg || :success
+          {%{r | status: result, finished_at: now_ms}, [{:on_public_event_status, [result]}]}
+
+        {_, r} ->
+          {r, []}
+      end
+
+    if record do
+      Logger.info(
+        "[Script] Public event #{event_id} #{op}#{if arg, do: " #{inspect(arg)}"} in zone #{state.zone_id}",
+        zone_id: state.zone_id
+      )
+
+      :telemetry.execute([:bezgelor, :script, :public_event], %{count: 1}, %{
+        event_id: event_id,
+        op: op,
+        zone_id: state.zone_id
+      })
+    end
+
+    state =
+      put(state, %{
+        s
+        | public_events:
+            if(record, do: Map.put(s.public_events, event_id, record), else: s.public_events)
+      })
+
+    # The event's own scripts load when it starts and unload when it ends.
+    state =
+      if op == :start and hooks != [] do
+        Enum.reduce(Scripts.bindings(scripts(state), :public_event, event_id), state, fn {module,
+                                                                                          args},
+                                                                                         state ->
+          load(
+            state,
+            {:public_event, event_id, module},
+            :public_event,
+            module,
+            args,
+            event_id,
+            effect
+          )
+        end)
+      else
+        state
+      end
+
+    event_keys =
+      for {:public_event, ^event_id, _} = k <- Map.keys(scripts(state).instances), do: k
+
+    state =
+      Enum.reduce(hooks, state, fn {hook, args}, state ->
+        Enum.reduce(event_keys, state, &fire(&2, &1, hook, args, effect))
+      end)
+
+    if op == :complete and record do
+      Logger.debug("[Script] Public event #{event_id} completed by #{inspect(key)}")
+      state = fire_type(state, :map, :on_public_event_finish, [event_id, record.status], effect)
+      Enum.reduce(event_keys, state, &unload(&2, &1, effect))
+    else
+      state
+    end
+  end
+
+  # -- cinematics --------------------------------------------------------------------------
+
+  defp play_cinematic(state, guid, module) do
+    s = scripts(state)
+    queue = Map.get(s.cinematics, guid, %{current: nil, queue: []})
+    now = now()
+
+    busy? =
+      case queue.current do
+        {_m, started, duration} -> now < started + duration + @cinematic_grace_ms
+        nil -> false
+      end
+
+    if busy? do
+      put(state, %{
+        s
+        | cinematics: Map.put(s.cinematics, guid, %{queue | queue: queue.queue ++ [module]})
+      })
+    else
+      case {state.player_info[guid], state.entities[guid]} do
+        {%{connection: conn} = info, %Entity{} = e} ->
+          viewer = viewer(state, guid, e, info)
+          cinematic = module.build(viewer)
+
+          for packet <- Cinematic.packets(cinematic, viewer),
+              do: Connection.send_packet(conn, packet.__struct__.opcode(), encode(packet))
+
+          Logger.info("[Script] Playing cinematic #{module.name()} for player #{guid}",
+            zone_id: state.zone_id
+          )
+
+          :telemetry.execute([:bezgelor, :script, :cinematic], %{count: 1}, %{
+            cinematic: module.name(),
+            zone_id: state.zone_id
+          })
+
+          put(state, %{
+            s
+            | cinematics:
+                Map.put(s.cinematics, guid, %{queue | current: {module, now, cinematic.duration}})
+          })
+
+        _ ->
+          state
+      end
+    end
+  end
+
+  defp viewer(state, guid, %Entity{} = e, info) do
+    character = Map.get(info, :character, %{})
+
+    %{
+      guid: guid,
+      position: e.position,
+      faction: Map.get(character, :faction_id),
+      race: Map.get(character, :race),
+      visible_creature: fn creature_id ->
+        state.zone_creatures
+        |> Creatures.in_range(e.position, @visible_range, true, now())
+        |> Enum.filter(&(&1.entity.creature_id == creature_id))
+        |> Enum.min_by(&Context.distance(&1.entity.position, e.position), fn -> nil end)
+        |> case do
+          nil -> nil
+          c -> c.entity.guid
+        end
+      end
+    }
+  end
+
+  # -- references ------------------------------------------------------------------------
+
+  defp owner_of(state, key),
+    do: with(%{owner: owner} <- Scripts.get(scripts(state), key), do: owner)
+
+  # Every unit id a reference names.
+  defp units(state, key, who) do
+    case who do
+      :self ->
+        List.wrap(owner_of(state, key)) |> Enum.filter(&is_integer/1)
+
+      :target ->
+        List.wrap(target_of(state, owner_of(state, key)))
+
+      guid when is_integer(guid) ->
+        [guid]
+
+      {:spawned, tag} ->
+        case Scripts.get(scripts(state), key) do
+          %{spawned: sp} ->
+            sp
+            |> Map.get(tag, [])
+            |> Enum.filter(&Map.has_key?(state.zone_creatures.creatures, &1))
+
+          _ ->
+            []
+        end
+
+      {:creature_id, id} ->
+        for c <- Creatures.list(state.zone_creatures),
+            c.entity.creature_id == id,
+            c.ai.state != :dead,
+            do: c.entity.guid
+
+      :players ->
+        Map.keys(state.player_info)
+
+      {:players_in_range, r} ->
+        players_in_range(state, owner_of(state, key), r)
+
+      list when is_list(list) ->
+        Enum.flat_map(list, &units(state, key, &1))
+
+      %{guid: guid} ->
+        [guid]
+
+      nil ->
+        []
+    end
+  end
+
+  defp one(state, key, who), do: state |> units(key, who) |> List.first()
+
+  defp target_of(state, guid) when is_integer(guid) do
+    case state.zone_creatures.creatures[guid] do
+      %{ai: %{target_guid: t}} when is_integer(t) -> t
+      _ -> nil
+    end
+  end
+
+  defp target_of(_state, _guid), do: nil
+
+  defp players_in_range(state, guid, range) when is_integer(guid) do
+    center = unit_position(state, guid)
+
+    for {pg, _} <- state.player_info,
+        %Entity{position: pp, health: h} <- [state.entities[pg]],
+        (h || 0) > 0,
+        center != nil and Context.distance(pp, center) <= range,
+        do: pg
+  end
+
+  defp players_in_range(_state, _guid, _range), do: []
+
+  defp unit_position(state, guid) do
+    case state.entities[guid] do
+      %Entity{position: p} ->
+        p
+
+      nil ->
+        case Creatures.get(state.zone_creatures, guid, now()) do
+          %{entity: %{position: p}} -> p
+          nil -> nil
+        end
+    end
+  end
+
+  defp creature(state, guid), do: Creatures.get(state.zone_creatures, guid, now())
+
+  defp update_creatures(state, guids, fun),
+    do: %{
+      state
+      | zone_creatures: Enum.reduce(guids, state.zone_creatures, &Creatures.update(&2, &1, fun))
+    }
+
+  defp player_view(state, guid) do
+    with %{} = info <- state.player_info[guid],
+         %Entity{} = e <- state.entities[guid],
+         do: Context.player_view(e, info)
+  end
+
+  defp player_view_of_creature(state, guid) do
+    case creature(state, guid) do
+      %{entity: _} = c -> Context.creature_view(c)
+      nil -> nil
+    end
+  end
+
+  # -- packets ---------------------------------------------------------------------------
+
+  defp send_packet(state, guid, %module{} = packet) do
+    with %{connection: conn} <- state.player_info[guid],
+         do: Connection.send_packet(conn, module.opcode(), encode(packet))
+  end
+
+  defp to_viewers(guid, %module{} = packet) do
+    case CreatureViewers.viewers(guid) do
+      [] ->
+        :ok
+
+      viewers ->
+        data = encode(packet)
+        Enum.each(viewers, &Connection.send_packet(&1, module.opcode(), data))
+    end
+  end
+
+  defp encode(%module{} = packet) do
+    {:ok, writer} = module.write(packet, PacketWriter.new())
+    PacketWriter.to_binary(writer)
+  end
+
+  defp now, do: System.monotonic_time(:millisecond)
+end

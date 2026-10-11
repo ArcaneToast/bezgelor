@@ -111,16 +111,20 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   """
   @spec aggro_target(map(), players(), {float(), float(), float()}) :: non_neg_integer() | nil
   def aggro_target(creature_state, players, position) do
+    flags = Map.get(creature_state, :script_flags, %{})
+    aggro_range = Map.get(flags, :aggro_range) || @aggro_range
+
     candidates =
       for {guid, player} <- players,
           player.alive?,
           # Stealthed players aren't seen (designed; see Spell.AuraEffects Stealth).
           not Map.get(player, :stealthed?, false),
           d = distance(position, player.position),
-          d <= @aggro_range + player.hit_radius + 2.0,
+          d <= aggro_range + player.hit_radius + 2.0,
           do: {d, guid, player}
 
-    if candidates == [] or profile(creature_state).spell4_id == nil do
+    # A script's passive flag: it only fights back.
+    if candidates == [] or Map.get(flags, :passive, false) or not attacks?(creature_state) do
       nil
     else
       unit = Unit.from_creature(creature_state)
@@ -129,7 +133,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
         candidates
         |> Enum.sort()
         |> Enum.find_value(fn {d, guid, player} ->
-          if d <= @aggro_range + unit.hit_radius + player.hit_radius and
+          if d <= aggro_range + unit.hit_radius + player.hit_radius and
                Faction.disposition(unit.faction, player.faction) == :hostile,
              do: guid
         end)
@@ -206,16 +210,17 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     threat = Map.filter(c.ai.threat_table, fn {guid, _} -> MapSet.member?(live, guid) end)
     c = put_in(c.ai.threat_table, threat)
     leash = Map.get(c, :leash_position) || position
+    flags = Map.get(c, :script_flags, %{})
 
     cond do
       threat == %{} ->
         {start_evade(c, position, now), []}
 
-      distance(position, leash) > @leash_range ->
+      distance(position, leash) > (Map.get(c, :leash_range) || @leash_range) ->
         {start_evade(c, position, now), []}
 
       true ->
-        target_guid = taunter(c, live, now) || AI.highest_threat_target(c.ai)
+        target_guid = taunter(c, live, now) || fixated(c, live, now) || AI.highest_threat_target(c.ai)
         target = Map.fetch!(players, target_guid)
         c = retarget(c, target_guid, target)
         profile = profile(c)
@@ -226,9 +231,14 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
         {c, velocity} = track_target(c, target_guid, target.position, now)
 
         cond do
+          # A script's cast in progress (a boss ability): stand, face the
+          # target, no swings, no chase (NF: NPCs stand still to cast).
+          casting?(c, now) ->
+            {stop(c, position, target_guid), []}
+
           distance(position, target.position) > reach ->
-            if under?(cc, @cc_root),
-              do: {c, []},
+            if under?(cc, @cc_root) or Map.get(flags, :stationary, false),
+              do: {stop(c, position, target_guid), []},
               else: {chase(c, position, target, velocity, reach - @reach_margin, profile, now), []}
 
           under?(cc, @cc_no_attack) ->
@@ -238,7 +248,8 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
           # keep pace instead of stopping, or the creature stops at the edge of
           # reach, the target steps out, and it starts again (move, stop, move,
           # stop; 2026-10-11 client test).
-          not attack_ready?(c, now) and moving?(velocity) and not under?(cc, @cc_root) ->
+          not attack_ready?(c, now) and moving?(velocity) and not under?(cc, @cc_root) and
+              not Map.get(flags, :stationary, false) ->
             {keep_pace(c, position, velocity, profile, now), []}
 
           true ->
@@ -371,6 +382,29 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
 
   defp attack_ready?(c, now), do: now >= (Map.get(c, :next_attack_at) || now)
 
+  # Busy with a scripted cast (or held by a script) until `casting_until`.
+  defp casting?(c, now) do
+    case Map.get(c, :casting_until) do
+      until when is_integer(until) -> until > now
+      _ -> false
+    end
+  end
+
+  # A script's fixate (`{guid, until}`) on a live player, else nil.
+  defp fixated(c, live, now) do
+    case Map.get(c, :fixate) do
+      {guid, until} when is_integer(until) and until > now ->
+        if MapSet.member?(live, guid), do: guid
+
+      _ ->
+        nil
+    end
+  end
+
+  # Does it fight (an attack spell, or a script giving it attacks or abilities)?
+  defp attacks?(c),
+    do: profile(c).spell4_id != nil or is_list(Map.get(c, :auto_attack)) or Map.has_key?(c, :script_flags)
+
   # The target's velocity (units/s), measured between position *changes*: a
   # player's position arrives about every 250 ms, as do creature ticks, so
   # some ticks see no change. The last velocity is kept until the position
@@ -420,8 +454,15 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   # Alternates the family's Auto-Attack #1 and #2 when it has both (two swing
   # animations).
   defp attack(c, target_guid, profile, now) do
-    # A GM override (!creature attack) replaces the attacks.
-    attacks = if id = Map.get(c, :attack_override), do: [id], else: profile.attacks
+    # A GM override (!creature attack) replaces the attacks; a script may
+    # replace them (a boss's own auto-attack) or turn them off.
+    attacks =
+      cond do
+        id = Map.get(c, :attack_override) -> [id]
+        Map.get(c, :auto_attack, true) == false -> []
+        is_list(Map.get(c, :auto_attack)) -> Map.get(c, :auto_attack)
+        true -> profile.attacks
+      end
 
     if now >= (Map.get(c, :next_attack_at) || now) and attacks != [] do
       swing = Map.get(c, :swing, 0)
@@ -490,6 +531,19 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   end
 
   # -- movement ---------------------------------------------------------------------
+
+  @doc """
+  A scripted move (`{:move_to, ...}`): walk or run from where it is now to
+  `to` at `speed` (default its run speed), told to its viewers.
+  """
+  @spec script_move(map(), {float(), float(), float()}, number() | nil, integer()) :: map()
+  def script_move(c, to, speed, now) do
+    move(c, current_position(c, now), to, (speed || profile(c).run_speed) / 1, now)
+  end
+
+  @doc "Stop a moving creature where it is now (a script's `{:stop, who}`)."
+  @spec script_stop(map(), integer()) :: map()
+  def script_stop(c, now), do: held(c, now)
 
   defp move(c, from, to, speed, now) do
     send_commands(c, CreatureMovement.path_commands([from, to], speed))

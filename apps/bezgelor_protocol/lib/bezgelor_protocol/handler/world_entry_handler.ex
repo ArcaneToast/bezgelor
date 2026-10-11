@@ -172,6 +172,10 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
         do: %{character | world_zone_id: zone_id},
         else: character
 
+    # A login (not a teleport's re-entry): zone scripts' on_login (NF
+    # Player.OnLogin when PreviousMap is null).
+    character = Map.put(character, :login, is_nil(state.session_data[:pending_teleport]))
+
     enter_zone(world_id, instance_id, entity, character, carried_cooldowns(state))
 
     # NexusForever Player.OnEnteredWorld: the teleport (if any) is complete.

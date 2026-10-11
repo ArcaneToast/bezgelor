@@ -1,6 +1,6 @@
 {
  "_meta": {
-  "description": "World bosses: client-derived data (PublicEvent, PublicEventObjective, WorldLocation2, Creature2, Spell4*, TelegraphDamage). Labels: derived = client tables; reference = public record (see docs/world-bosses/*.md); guess = extrapolation. Not wired into code.",
+  "description": "World bosses: client-derived data (PublicEvent, PublicEventObjective, WorldLocation2, Creature2, Spell4*, TelegraphDamage). Labels: derived = client tables; reference = public record (see docs/world-bosses/*.md); guess = extrapolation. A boss with a \"script\" block (Kraggar) runs on the F3 scripting layer: BezgelorWorld.Script.EncounterSpec reads it.",
   "generated_from": "wildstar-re/data/DB/*.tbl via tools/tbl_extractor",
   "docs": "docs/world-bosses/",
   "state_machine_guess": "idle (24-48h) or cache filled (75 PAP) -> arrival countdown -> active -> defeated -> cache reset 1h -> idle"
@@ -3722,6 +3722,173 @@
      "name": "Alizar Annihilations",
      "label": "reference",
      "source": "https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html"
+    }
+   },
+   "script": {
+    "label": "guess",
+    "basis": "No published ability cadence or phase thresholds exist (docs/world-bosses/kraggar.md, open questions). Abilities and their spells are derived (Spell4 rows tagged [WB] Algoroc - Kraggar); the four earthquake spells' descriptions name 'Earthquake Phase 1-4', so each health phase uses its own quake; thresholds 75/50/25% are the doc's guess; Tectonic Fracture's description says 'Phase Change Spell', so it opens phases 2-4; cooldowns follow the doc's 15-30 s single-target / 45-60 s raid-wide guess. Written for the F3 scripting layer (docs/research/2026-10-11-scripting.md).",
+    "world_boss": {
+     "natural_respawn_hours": [
+      24,
+      48
+     ],
+     "arrival_countdown_ms": 120000,
+     "label": "reference (respawn, official 2015 post) / derived (countdown, PublicEventObjective 507)"
+    },
+    "encounter": {
+     "creature_id": 26732,
+     "name": "Kraggar the Earth-Render",
+     "leash_range": 60.0,
+     "despawn_on_reset": true,
+     "auto_attack": true,
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "label": "guess"
+      },
+      {
+       "id": 2,
+       "health_below": 75,
+       "on_enter": [
+        {
+         "cast": 83073,
+         "target": "target"
+        }
+       ],
+       "label": "guess"
+      },
+      {
+       "id": 3,
+       "health_below": 50,
+       "on_enter": [
+        {
+         "cast": 83073,
+         "target": "target"
+        }
+       ],
+       "label": "guess"
+      },
+      {
+       "id": 4,
+       "health_below": 25,
+       "on_enter": [
+        {
+         "cast": 83073,
+         "target": "target"
+        }
+       ],
+       "label": "guess"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Pulverize",
+       "spell4_id": 64925,
+       "first_ms": 10000,
+       "every_ms": 20000,
+       "jitter_ms": 2000,
+       "target": "target",
+       "label": "guess"
+      },
+      {
+       "name": "Rock Toss",
+       "spell4_id": 64967,
+       "first_ms": 15000,
+       "every_ms": 25000,
+       "jitter_ms": 3000,
+       "target": "random_player",
+       "label": "guess"
+      },
+      {
+       "name": "Micro Quake",
+       "spell4_id": 66694,
+       "first_ms": 30000,
+       "every_ms": 50000,
+       "target": "self",
+       "phases": [
+        1
+       ],
+       "label": "guess"
+      },
+      {
+       "name": "Earth Surge",
+       "spell4_id": 66675,
+       "first_ms": 8000,
+       "every_ms": 18000,
+       "jitter_ms": 2000,
+       "target": "random_player",
+       "phases": [
+        2,
+        3,
+        4
+       ],
+       "label": "guess"
+      },
+      {
+       "name": "Earthquake",
+       "spell4_id": 83056,
+       "first_ms": 6000,
+       "every_ms": 50000,
+       "target": "self",
+       "phases": [
+        2
+       ],
+       "label": "guess"
+      },
+      {
+       "name": "Boulderdash",
+       "spell4_id": 66702,
+       "first_ms": 12000,
+       "every_ms": 30000,
+       "jitter_ms": 3000,
+       "target": "random_player",
+       "phases": [
+        3,
+        4
+       ],
+       "label": "guess"
+      },
+      {
+       "name": "Mega Quake",
+       "spell4_id": 83057,
+       "first_ms": 6000,
+       "every_ms": 50000,
+       "target": "self",
+       "phases": [
+        3
+       ],
+       "label": "guess"
+      },
+      {
+       "name": "Giga Quake",
+       "spell4_id": 83058,
+       "first_ms": 6000,
+       "every_ms": 45000,
+       "target": "self",
+       "phases": [
+        4
+       ],
+       "label": "guess"
+      },
+      {
+       "name": "Boulder Collapse",
+       "spell4_id": 83021,
+       "first_ms": 20000,
+       "every_ms": 40000,
+       "target": "self",
+       "phases": [
+        4
+       ],
+       "label": "guess"
+      }
+     ]
     }
    }
   },

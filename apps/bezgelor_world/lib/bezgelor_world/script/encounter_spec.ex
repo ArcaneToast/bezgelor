@@ -1,0 +1,272 @@
+defmodule BezgelorWorld.Script.EncounterSpec do
+  @moduledoc """
+  The encounter data format: timed ability rotations and health phases written
+  as data, in the instance JSON next to the research that backs them, run by
+  `BezgelorWorld.Script.Encounter`.
+
+  A `script` block sits on a world boss (`world-bosses.json`,
+  `world_bosses[].script`) or on a dungeon/raid encounter
+  (`<instance>.json`, `encounters[].script`). Every block carries a `label`
+  (derived / reference / guess) and a `basis`, like the rest of the research.
+
+      "script": {
+        "label": "guess",
+        "basis": "why these timings",
+        "encounter": {
+          "creature_id": 26732,
+          "leash_range": 60.0,             // reset when farther than this from the pull spot
+          "despawn_on_reset": true,        // a wipe despawns it (world bosses)
+          "auto_attack": true,             // or false, or [spell4 ids] replacing its swings
+          "stationary": false,             // never chases (casts at range)
+          "interrupt_armor": 2,
+          "on_aggro": [actions], "on_reset": [actions], "on_death": [actions],
+          "abilities": [                   // in every phase unless "phases" lists some
+            {"name": "Pulverize", "spell4_id": 64925, "first_ms": 8000, "every_ms": 20000,
+             "jitter_ms": 2000, "target": "target", "phases": [1, 2], "label": "guess"}
+          ],
+          "phases": [                      // entered when health drops to health_below percent
+            {"id": 1, "health_below": 100},
+            {"id": 2, "health_below": 75, "on_enter": [{"cast": 83056, "target": "self"}]}
+          ],
+          "enrage": {"after_ms": 480000, "actions": [{"cast": 12345, "target": "self"}]}
+        },
+        "world_boss": { "natural_respawn_hours": [24, 48], "arrival_countdown_ms": 120000 }
+      }
+
+  Targets: `target` (its current target), `self`, `random_player` (a live
+  player within 40 units), `nearest`, `farthest`.
+
+  JSON actions (each an object with one verb key):
+
+    * `{"cast": id, "target": t}`
+    * `{"say": text}`, `{"yell": text}`, `{"emote": emote_id}`
+    * `{"spawn": creature_id, "count": n, "radius": r, "tag": "adds", "attack": true}`
+    * `{"despawn": "adds"}` (a tag) or `{"despawn": "self"}`
+    * `{"signal": "map", "name": "boss_reset"}` (to the zone's map scripts)
+    * `{"flags": {"invulnerable": true, "passive": false, "stationary": true}}`
+    * `{"interrupt_armor": n}`, `{"threat_reset": true}`
+    * `{"public_event": "advance", "event": id, "objective": id, "amount": 1}`,
+      `{"public_event": "complete", "event": id, "result": "success"}`
+
+  `parse_encounter/1` turns a JSON block (string keys) into the spec map the
+  runner uses; it also accepts the same shape with atom keys, so an encounter
+  can be written as Elixir data.
+  """
+
+  require Logger
+
+  @default_leash 60.0
+  @random_player_range 40.0
+
+  @doc "The `random_player` search range (units)."
+  def random_player_range, do: @random_player_range
+
+  # -- loading -------------------------------------------------------------------------
+
+  defp instances_dir, do: Application.app_dir(:bezgelor_data, "priv/data/instances")
+
+  @doc """
+  World bosses with a `script` block in `world-bosses.json`, by slug: the boss,
+  where it spawns, its public event, Data Cache and the parsed encounter.
+  """
+  @spec load_world_bosses() :: %{String.t() => map()}
+  def load_world_bosses do
+    path = Path.join(instances_dir(), "world-bosses.json")
+
+    with {:ok, body} <- File.read(path),
+         {:ok, %{"world_bosses" => bosses}} <- Jason.decode(body) do
+      for %{"script" => %{} = script} = boss <- bosses, into: %{} do
+        {boss["slug"], world_boss(boss, script)}
+      end
+    else
+      error ->
+        Logger.warning("[Script] world-bosses.json not loaded: #{inspect(error)}")
+        %{}
+    end
+  rescue
+    error ->
+      Logger.warning("[Script] world-bosses.json script blocks invalid: #{Exception.message(error)}")
+      %{}
+  end
+
+  defp world_boss(boss, script) do
+    lifecycle = Map.get(script, "world_boss", %{})
+    location = boss["boss_location"] || %{}
+    [x, y, z] = location["position"]
+    objectives = boss["objectives"] || []
+
+    kill = Enum.find(objectives, &(&1["type"] == 0))
+    countdown = Enum.find(objectives, &(&1["type"] == 13 and &1["count"] == 1))
+
+    {min_h, max_h} =
+      case lifecycle["natural_respawn_hours"] do
+        [a, b] -> {a, b}
+        _ -> {24, 48}
+      end
+
+    encounter =
+      script
+      |> Map.fetch!("encounter")
+      |> Map.put_new("creature_id", get_in(boss, ["boss", "creature_id"]))
+      |> Map.put_new("name", boss["name"])
+      |> parse_encounter()
+
+    %{
+      slug: boss["slug"],
+      name: boss["name"],
+      world_id: get_in(boss, ["world", "world_id"]),
+      public_event_id: get_in(boss, ["public_event", "public_event_id"]),
+      creature_id: get_in(boss, ["boss", "creature_id"]),
+      position: {x / 1, y / 1, z / 1},
+      yaw: (lifecycle["yaw"] || 0.0) / 1,
+      kill_objective_id: kill && kill["objective_id"],
+      countdown_objective_id: countdown && countdown["objective_id"],
+      arrival_ms: lifecycle["arrival_countdown_ms"] || boss["arrival_countdown_ms"] || 120_000,
+      respawn_hours: {min_h, max_h},
+      data_cache: boss["data_cache"] && get_in(boss, ["data_cache", "creature_id"]),
+      label: script["label"],
+      encounter: encounter
+    }
+  end
+
+  @doc "`{source, spec}` for every `encounters[].script.encounter` block in the other instance files."
+  @spec load_instance_encounters() :: [{String.t(), map()}]
+  def load_instance_encounters do
+    for path <- Path.wildcard(Path.join(instances_dir(), "*.json")),
+        Path.basename(path) != "world-bosses.json",
+        {:ok, body} <- [File.read(path)],
+        # Most files have no script blocks: skip decoding them.
+        :binary.match(body, "\"script\"") != :nomatch,
+        {:ok, %{} = data} <- [Jason.decode(body)],
+        %{"script" => %{"encounter" => %{} = enc}} = encounter <- List.wrap(data["encounters"]),
+        spec = enc |> Map.put_new("creature_id", encounter_creature(encounter)) |> Map.put_new("name", encounter["name"]),
+        is_integer(spec["creature_id"]),
+        do: {"#{Path.basename(path)}##{encounter["id"] || encounter["name"]}", parse_encounter(spec)}
+  rescue
+    error ->
+      Logger.warning("[Script] instance encounter scripts not loaded: #{Exception.message(error)}")
+      []
+  end
+
+  defp encounter_creature(%{"creature_id" => %{"normal" => id}}), do: id
+  defp encounter_creature(%{"creature_id" => id}) when is_integer(id), do: id
+  defp encounter_creature(_), do: nil
+
+  # -- parsing --------------------------------------------------------------------------
+
+  @doc "A spec map from a JSON encounter block (string keys) or Elixir data (atom keys)."
+  @spec parse_encounter(map()) :: map()
+  def parse_encounter(enc) do
+    phases =
+      enc
+      |> get(:phases, [])
+      |> Enum.map(fn p ->
+        %{
+          id: get(p, :id),
+          health_below: get(p, :health_below, 100) / 1,
+          on_enter: actions(get(p, :on_enter, []))
+        }
+      end)
+      |> Enum.sort_by(& &1.health_below, :desc)
+
+    phases = if phases == [], do: [%{id: 1, health_below: 100.0, on_enter: []}], else: phases
+
+    %{
+      name: get(enc, :name, "Encounter"),
+      creature_id: get(enc, :creature_id),
+      leash_range: (get(enc, :leash_range, @default_leash) || @default_leash) / 1,
+      aggro_range: get(enc, :aggro_range),
+      despawn_on_reset: get(enc, :despawn_on_reset, false),
+      auto_attack: get(enc, :auto_attack, true),
+      stationary: get(enc, :stationary, false),
+      interrupt_armor: get(enc, :interrupt_armor),
+      on_spawn: actions(get(enc, :on_spawn, [])),
+      on_aggro: actions(get(enc, :on_aggro, [])),
+      on_reset: actions(get(enc, :on_reset, [])),
+      on_death: actions(get(enc, :on_death, [])),
+      phases: phases,
+      abilities: enc |> get(:abilities, []) |> Enum.with_index() |> Enum.map(&ability/1),
+      enrage: enrage(get(enc, :enrage)),
+      label: get(enc, :label)
+    }
+  end
+
+  defp ability({a, index}) do
+    %{
+      index: index,
+      name: get(a, :name, "ability #{index}"),
+      spell4_id: get(a, :spell4_id),
+      first_ms: get(a, :first_ms, get(a, :every_ms, 10_000)),
+      every_ms: get(a, :every_ms),
+      jitter_ms: get(a, :jitter_ms, 0),
+      target: target(get(a, :target, "target")),
+      phases: get(a, :phases),
+      label: get(a, :label)
+    }
+  end
+
+  defp enrage(nil), do: nil
+  defp enrage(e), do: %{after_ms: get(e, :after_ms), actions: actions(get(e, :actions, []))}
+
+  @doc "JSON actions (see the moduledoc) to action tuples; Elixir tuples pass through."
+  def actions(list), do: list |> List.wrap() |> Enum.flat_map(&action/1)
+
+  defp action(tuple) when is_tuple(tuple), do: [tuple]
+
+  defp action(%{} = a) do
+    a = Map.new(a, fn {k, v} -> {to_string(k), v} end)
+
+    cond do
+      Map.has_key?(a, "cast") -> [{:cast, :self, a["cast"], target(a["target"] || "target")}]
+      Map.has_key?(a, "say") -> [{:say, :self, a["say"]}]
+      Map.has_key?(a, "yell") -> [{:yell, :self, a["yell"]}]
+      Map.has_key?(a, "emote") -> [{:emote, :self, a["emote"]}]
+      Map.has_key?(a, "spawn") -> [spawn_action(a)]
+      Map.has_key?(a, "despawn") -> [{:despawn, despawn_target(a["despawn"])}]
+      Map.has_key?(a, "signal") -> [{:signal, String.to_atom(a["signal"]), a["name"], Map.get(a, "data", %{})}]
+      Map.has_key?(a, "flags") -> [{:set_flags, :self, Map.new(a["flags"], fn {k, v} -> {String.to_atom(k), v} end)}]
+      Map.has_key?(a, "interrupt_armor") -> [{:set_interrupt_armor, :self, a["interrupt_armor"]}]
+      Map.has_key?(a, "threat_reset") -> [{:threat_reset, :self}]
+      Map.has_key?(a, "public_event") -> [public_event_action(a)]
+      true -> raise ArgumentError, "unknown encounter action #{inspect(a)}"
+    end
+  end
+
+  defp spawn_action(a) do
+    opts =
+      [
+        tag: a["tag"],
+        count: a["count"] || 1,
+        aggro: a["attack"] == true
+      ]
+      |> Enum.reject(fn {_, v} -> is_nil(v) end)
+
+    {:spawn, a["spawn"], {:around, :self, (a["radius"] || 5.0) / 1}, opts}
+  end
+
+  defp despawn_target("self"), do: :self
+  defp despawn_target(tag), do: {:spawned, tag}
+
+  defp public_event_action(%{"public_event" => "advance"} = a),
+    do: {:public_event, :advance, a["event"], a["objective"], a["amount"] || 1}
+
+  defp public_event_action(%{"public_event" => "complete"} = a),
+    do: {:public_event, :complete, a["event"], String.to_atom(a["result"] || "success")}
+
+  defp public_event_action(%{"public_event" => "start"} = a), do: {:public_event, :start, a["event"]}
+
+  defp target(t) when t in [:target, :self, :random_player, :nearest, :farthest], do: t
+  defp target("target"), do: :target
+  defp target("self"), do: :self
+  defp target("random_player"), do: :random_player
+  defp target("nearest"), do: :nearest
+  defp target("farthest"), do: :farthest
+  defp target(other), do: raise(ArgumentError, "unknown target #{inspect(other)}")
+
+  defp get(map, key, default \\ nil) do
+    case Map.fetch(map, key) do
+      {:ok, v} -> v
+      :error -> Map.get(map, Atom.to_string(key), default)
+    end
+  end
+end
