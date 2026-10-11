@@ -198,6 +198,24 @@ TABLE_CONFIG = {
         'transform': lambda records: [select_fields(r, SPELL4BASE_FIELDS) for r in records],
         'compact': True
     },
+    # Quests (NexusForever QuestInfo/XpManager/AssetManager): XP per level and
+    # the quest reward formula inputs, and target groups for group objectives.
+    'XpPerLevel.tbl': {
+        'output': 'XpPerLevel.json',
+        'key': 'xpperlevel',
+        'transform': lambda records: records
+    },
+    'Quest2Difficulty.tbl': {
+        'output': 'Quest2Difficulty.json',
+        'key': 'quest2difficulty',
+        'transform': lambda records: records
+    },
+    'TargetGroup.tbl': {
+        'output': 'TargetGroup.json',
+        'key': 'targetgroup',
+        'transform': lambda records: records,
+        'compact': True
+    },
 }
 
 # Spell4Base columns the server uses (the full table is ~45k rows x 42 columns).
