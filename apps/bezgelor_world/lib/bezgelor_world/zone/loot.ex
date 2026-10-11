@@ -515,12 +515,8 @@ defmodule BezgelorWorld.Zone.Loot do
       {:ok, state} ->
         state = remove_drop(state, entry.id)
 
-        broadcast(state, entry.members, %ServerLootGrant{
-          owner_unit_id: entry.owner,
-          looter_unit_id: recipient,
-          item: %{loot_item(entry, recipient) | can_loot: true}
-        })
-
+        # "X looted Y" for the others first: the client builds it from its loot
+        # entry (FUN_1403db1f0), which the grant then removes.
         notification = %ServerLootNotification{
           loot_unit_id: entry.id,
           item_id: if(entry.drop.kind == :cash, do: @currency_credits, else: entry.drop.item_id),
@@ -530,6 +526,12 @@ defmodule BezgelorWorld.Zone.Loot do
         }
 
         broadcast(state, entry.members -- [recipient], notification)
+
+        broadcast(state, entry.members, %ServerLootGrant{
+          owner_unit_id: entry.owner,
+          looter_unit_id: recipient,
+          item: %{loot_item(entry, recipient) | can_loot: true}
+        })
 
         :telemetry.execute([:bezgelor, :loot, :pickup], %{count: entry.drop.count}, %{
           how: how,
