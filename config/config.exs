@@ -71,9 +71,6 @@ config :logger, :default_formatter,
 # Use Jason for JSON parsing in Phoenix
 config :phoenix, :json_library, Jason
 
-# Import environment specific config. This must remain at the bottom
-# of this file so it overrides the configuration defined above.
-import_config "#{config_env()}.exs"
 
 config :bezgelor_db,
   ecto_repos: [BezgelorDb.Repo]
@@ -109,3 +106,7 @@ config :bezgelor_world,
   port: String.to_integer(System.get_env("WORLD_PORT", "24000")),
   # Public address clients connect to (defaults to host if not set)
   public_address: System.get_env("WORLD_PUBLIC_ADDRESS", "127.0.0.1")
+
+# Import environment specific config. This must remain at the bottom
+# of this file so it overrides the configuration defined above.
+import_config "#{config_env()}.exs"
