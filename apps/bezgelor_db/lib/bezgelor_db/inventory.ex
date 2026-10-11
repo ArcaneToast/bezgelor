@@ -412,6 +412,7 @@ defmodule BezgelorDb.Inventory do
     * `{:place, item, container_type, slot}` - the item ends at that location
     * `{:quantity, item, n}` - new stack count
     * `{:max_stack, item, n}` - for an equipped bag, its size (MaxStackCount)
+    * `{:durability, item, n}` - new durability (percent of the item's maximum)
     * `{:delete, item}`
     * `{:insert, attrs}` - a new item (`InventoryItem.changeset/2` attrs)
 
@@ -446,6 +447,12 @@ defmodule BezgelorDb.Inventory do
 
           acc
 
+        {:durability, item, n}, acc ->
+          {1, _} =
+            InventoryItem |> where([i], i.id == ^item.id) |> Repo.update_all(set: [durability: n])
+
+          acc
+
         {:delete, item}, acc ->
           {1, _} = InventoryItem |> where([i], i.id == ^item.id) |> Repo.delete_all()
           acc
@@ -457,6 +464,24 @@ defmodule BezgelorDb.Inventory do
           end
       end)
       |> Enum.reverse()
+    end)
+  end
+
+  @doc """
+  Set the durability (percent of maximum, clamped to 0-100) of items by
+  database id: `[{id, percent}]`. Returns the `{id, percent}` pairs written.
+  One transaction, idempotent.
+  """
+  @spec set_durabilities([{integer(), integer()}]) :: {:ok, [{integer(), integer()}]} | {:error, term()}
+  def set_durabilities(pairs) do
+    pairs = Enum.map(pairs, fn {id, n} -> {id, n |> max(0) |> min(100)} end)
+
+    Repo.transaction(fn ->
+      for {id, n} <- pairs do
+        InventoryItem |> where([i], i.id == ^id) |> Repo.update_all(set: [durability: n])
+      end
+
+      pairs
     end)
   end
 

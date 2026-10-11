@@ -1,0 +1,499 @@
+defmodule BezgelorWorld.E2E.ServicesSessionTest do
+  @moduledoc """
+  The everyday services end to end with the headless client (every packet the
+  server sends is checked by the real client's parser):
+
+    * the bank: open it at a Personal Depositron in Gallow, deposit and
+      withdraw, buy a bag slot, have a move refused once the bank is closed,
+      equip a bank bag;
+    * dying in Northern Wilds costs durability (item updates and the combat
+      log line); repairing at Gallow's armorer, one item and all;
+    * binding to Gallow's Transmat Terminal and recalling to it (the 10 second
+      cast), with the cooldown surviving a relog.
+  """
+  use ExUnit.Case, async: false
+
+  alias BezgelorDb.Inventory, as: Db
+  alias BezgelorDb.Schema.InventoryItem
+  alias BezgelorDb.{Accounts, CharacterServices, Characters, Realms, Repo}
+  alias BezgelorProtocol.{PacketWriter, TcpListener}
+  alias BezgelorWorld.TestClient
+
+  @moduletag :database
+  @moduletag timeout: 600_000
+
+  @chest 81_359
+  @sword 81_346
+  @stackable 987
+  @bag4 4_753
+
+  # Gallow (Algoroc, world 51): a Personal Depositron (Creature2 34606), Armorer
+  # Thaako (21264) and Gallow's Transmat Terminal (10483, bind point 6).
+  @depositron {4066.0, -1051.8, -3941.2}
+  @armorer {4201.2, -1042.0, -3977.0}
+  @terminal {4136.58, -1058.25, -4086.81}
+  @far {4198.0, -1042.0, -3983.0}
+
+  # Gallow is busy: its creatures are checked by other tests.
+  @unchecked [:server_entity_create, :server_entity_command, :server_item_add]
+
+  setup_all do
+    port = 50_000 + rem(System.unique_integer([:positive]), 1_000)
+
+    {:ok, _} =
+      TcpListener.start_link(
+        port: port,
+        handler: BezgelorProtocol.Connection,
+        handler_opts: [connection_type: :world],
+        name: :e2e_services_listener
+      )
+
+    on_exit(fn -> TcpListener.stop(:e2e_services_listener) end)
+    {:ok, port: port}
+  end
+
+  setup do
+    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
+    Ecto.Adapters.SQL.Sandbox.mode(Repo, {:shared, self()})
+    :ok
+  end
+
+  defp player(position, opts \\ []) do
+    email = "e2e#{System.unique_integer([:positive])}@test.com"
+    {:ok, account} = Accounts.create_account(email, "password123")
+    session_key = :crypto.strong_rand_bytes(16)
+    {:ok, account} = Accounts.update_session_key(account, Base.encode16(session_key))
+
+    realm =
+      List.first(Realms.list_realms()) ||
+        elem(
+          Realms.create_realm(%{name: "E2E", address: "127.0.0.1", port: 24000, type: :pve}),
+          1
+        )
+
+    {x, y, z} = position
+    {world, zone} = Keyword.get(opts, :area, {51, 21})
+
+    {:ok, character} =
+      Characters.create_character(account.id, %{
+        realm_id: realm.id,
+        name: "Svc#{System.unique_integer([:positive])}",
+        sex: 0,
+        race: 1,
+        class: 1,
+        level: 3,
+        faction_id: 167,
+        world_id: world,
+        world_zone_id: zone,
+        location_x: x,
+        location_y: y,
+        location_z: z
+      })
+
+    {:ok, _} = Db.modify_currency(character.id, :gold, Keyword.get(opts, :credits, 500_000))
+
+    %{
+      account: account,
+      email: email,
+      session_key: session_key,
+      character: character,
+      zone: zone,
+      world: world
+    }
+  end
+
+  defp put_item(character, item_id, container, slot, opts \\ []) do
+    %InventoryItem{}
+    |> InventoryItem.changeset(%{
+      character_id: character.id,
+      item_id: item_id,
+      container_type: container,
+      bag_index: 0,
+      slot: slot,
+      quantity: Keyword.get(opts, :quantity, 1),
+      max_stack: Keyword.get(opts, :max_stack, 1),
+      durability: Keyword.get(opts, :durability, 100)
+    })
+    |> Repo.insert!()
+  end
+
+  defp enter(port, p) do
+    client =
+      port
+      |> TestClient.connect()
+      |> TestClient.skip_oracle(@unchecked)
+      |> TestClient.hello_realm(p.account.id, p.session_key, p.email)
+      |> TestClient.send_packet(:client_character_list, <<>>)
+      |> TestClient.expect(:server_character_list)
+      |> elem(0)
+
+    select =
+      PacketWriter.new() |> PacketWriter.write_uint64(p.character.id) |> PacketWriter.to_binary()
+
+    client = TestClient.send_packet(client, :client_character_select, select)
+    {client, _} = TestClient.expect(client, :server_player_create, 60_000)
+    client = TestClient.send_packet(client, :client_entered_world, <<p.zone::little-16>>)
+    {client, _} = TestClient.expect(client, :server_player_entered_world, 120_000)
+    {client, _} = TestClient.collect(client, 500)
+    TestClient.clear(client)
+  end
+
+  # -- packets ---------------------------------------------------------------------------
+
+  defp chat(client, text) do
+    payload =
+      PacketWriter.new()
+      |> PacketWriter.write_bits(1, 14)
+      |> PacketWriter.write_uint64(0)
+      |> PacketWriter.write_wide_string(text)
+      |> PacketWriter.write_bits(0, 5)
+      |> PacketWriter.write_uint16(0)
+      |> PacketWriter.to_binary()
+
+    TestClient.send_packet(client, :client_chat, payload)
+  end
+
+  defp interact(client, unit, type) do
+    payload =
+      PacketWriter.new()
+      |> PacketWriter.write_uint32(unit)
+      |> PacketWriter.write_bits(type, 7)
+      |> PacketWriter.to_binary()
+
+    TestClient.send_packet(client, :client_entity_interact, payload)
+  end
+
+  defp item_move(client, {from_loc, from_idx}, {to_loc, to_idx}) do
+    payload =
+      PacketWriter.new()
+      |> PacketWriter.write_bits(from_loc, 9)
+      |> PacketWriter.write_uint32(from_idx)
+      |> PacketWriter.write_bits(to_loc, 9)
+      |> PacketWriter.write_uint32(to_idx)
+      |> PacketWriter.to_binary()
+
+    TestClient.send_packet(client, :client_item_move, payload)
+  end
+
+  defp repair(client, item_guid) do
+    payload = <<0::little-64, item_guid::little-64, 0::little-64>>
+    TestClient.send_packet(client, :client_repair_items, payload)
+  end
+
+  defp unit(world, position, creature_id) do
+    BezgelorWorld.Zone.Instance.creatures_in_range({world, 1}, position, 25.0)
+    |> Enum.find(&(&1.entity.creature_id == creature_id))
+    |> case do
+      nil -> flunk("creature #{creature_id} not near #{inspect(position)}")
+      creature -> creature.entity.guid
+    end
+  end
+
+  # -- the bank -----------------------------------------------------------------------------
+
+  @tag timeout: 600_000
+  test "open the bank, deposit and withdraw, buy a bag slot, equip a bank bag", ctx do
+    p = player(@depositron)
+    put_item(p.character, @stackable, :bag, 0, quantity: 5, max_stack: 20)
+    put_item(p.character, @bag4, :bag, 2, max_stack: 4)
+
+    client = enter(ctx.port, p)
+    banker = unit(51, @depositron, 34_606)
+
+    # Right-click the Depositron (InteractionType Bank 0x42): the client opens the
+    # window itself; the server only records the banker.
+    client = interact(client, banker, 0x42)
+
+    # Deposit the stack: Inventory slot 0 -> PlayerBank slot 3.
+    client = item_move(client, {1, 0}, {2, 3})
+    {client, _} = TestClient.expect(client, :server_item_move)
+    assert [%{container_type: :bank, slot: 3, quantity: 5}] = Db.get_items(p.character.id, :bank)
+
+    # ... and take it back to Inventory slot 1.
+    client = item_move(client, {2, 3}, {1, 1})
+    {client, _} = TestClient.expect(client, :server_item_move)
+
+    assert [%{container_type: :bag, slot: 1}] =
+             Db.get_items(p.character.id, :bag) |> Enum.filter(&(&1.item_id == @stackable))
+
+    # A bank bag slot beyond the two free ones is locked.
+    client = item_move(client, {1, 2}, {0, 23})
+    {client, error} = TestClient.expect(client, :server_item_error)
+    assert <<_guid::little-64, 0x1F::little-32>> = error
+
+    # Buy the next slot (5 gold): credits, the entitlement and the BankSlots property.
+    before = Db.money(p.character.id)[1]
+    client = chat(client, "!bank buyslot")
+    {client, _} = TestClient.expect(client, :server_combat_reward)
+    {client, entitlement} = TestClient.expect(client, :server_entitlement)
+    # Entitlement 27 (14 bits), count 1 (32 bits), least significant bit first
+    value = :binary.decode_unsigned(entitlement, :little)
+    assert Bitwise.band(value, 0x3FFF) == 27
+    assert Bitwise.band(Bitwise.bsr(value, 14), 0xFFFFFFFF) == 1
+    {client, _} = TestClient.expect(client, :server_premium_rewards)
+    assert Db.money(p.character.id)[1] == before - 50_000
+    assert CharacterServices.get(p.character.id).bank_slots_bought == 1
+
+    # The bag now goes into BankBag2 (EquippedItem 23) and the bank grows by 4.
+    client = item_move(client, {1, 2}, {0, 23})
+    {client, _} = TestClient.expect(client, :server_item_move)
+
+    assert Enum.any?(
+             Db.get_items(p.character.id, :equipped),
+             &(&1.item_id == @bag4 and &1.slot == 23)
+           )
+
+    # The client closes the bank (ClientEntityInteract, unit 0, type 0x65): moves
+    # into the bank are refused and the item stays.
+    client = interact(client, 0, 0x65)
+    client = item_move(client, {1, 1}, {2, 0})
+    {client, _} = TestClient.expect(client, :server_item_error)
+    assert Db.get_items(p.character.id, :bank) == []
+    TestClient.close(client)
+  end
+
+  @tag timeout: 600_000
+  test "the bank is closed to a player who isn't near a banker", ctx do
+    p = player(@far)
+    put_item(p.character, @stackable, :bag, 0, quantity: 5, max_stack: 20)
+    client = enter(ctx.port, p)
+    # The client says it opened a banker 140 units away.
+    banker = unit(51, @depositron, 34_606)
+    client = interact(client, banker, 0x42)
+    client = item_move(client, {1, 0}, {2, 0})
+    {client, _} = TestClient.expect(client, :server_item_error)
+    assert Db.get_items(p.character.id, :bank) == []
+    TestClient.close(client)
+  end
+
+  # -- death and repair ---------------------------------------------------------------------
+
+  @yetis [11_945, 11_948, 51_126]
+  @nw_position {4150.8, -724.1, -5382.8}
+
+  @tag timeout: 600_000
+  test "dying costs durability and says so; the armorer repairs one item and then all", ctx do
+    p = player(@nw_position, area: {426, 647})
+    chest = put_item(p.character, @chest, :equipped, 0)
+    sword = put_item(p.character, @sword, :equipped, 16)
+
+    client = enter(ctx.port, p)
+    player_guid = BezgelorCore.EntityId.player(p.character.id)
+    zone = {426, 1}
+    {x, y, z} = @nw_position
+
+    yeti =
+      BezgelorWorld.CreatureManager.get_creatures_in_range(426, @nw_position, 150.0)
+      |> Enum.find(&(&1.entity.creature_id in @yetis))
+
+    :ok =
+      BezgelorWorld.Zone.Instance.update_creature(zone, yeti.entity.guid, fn c ->
+        %{
+          c
+          | entity: %{c.entity | position: {x + 2.0, y, z}},
+            ai: BezgelorCore.AI.new({x + 2.0, y, z}, wander_enabled: false)
+        }
+      end)
+
+    client =
+      TestClient.send_packet(client, :client_entity_select, <<yeti.entity.guid::little-32>>)
+
+    client = TestClient.send_packet(client, :client_cast_default_attack, <<1>>)
+    {client, _} = TestClient.expect(client, :server_player_health_update, 60_000)
+
+    :ok = BezgelorWorld.Zone.Instance.update_entity(zone, player_guid, &%{&1 | health: 1})
+    {client, _} = TestClient.expect(client, :server_entity_death_state, 60_000)
+
+    # Both items lose 10%: ServerItemDurabilityUpdate each, then the combat log line.
+    {client, update} = TestClient.expect(client, :server_item_durability_update, 30_000)
+    assert <<id::little-64, durability::little-float-32>> = update
+    assert_in_delta durability, 0.9, 1.0e-6
+    assert id in [chest.id, sword.id]
+    {client, _} = TestClient.expect(client, :server_item_durability_update, 30_000)
+
+    {client, packets} = TestClient.collect(client, 1_000)
+    types = for {:server_combat_log, log} <- packets, do: Bitwise.band(:binary.first(log), 0x3F)
+    assert 29 in types
+
+    assert [90, 90] = Db.get_items(p.character.id, :equipped) |> Enum.map(& &1.durability)
+    TestClient.close(client)
+
+    # Repair at Gallow's armorer: first the sword alone, then everything.
+    {:ok, _} = Db.set_durabilities([{chest.id, 0}, {sword.id, 50}])
+
+    {:ok, _} =
+      Characters.update_position(Characters.get_character(p.character.id), %{
+        world_id: 51,
+        world_zone_id: 21,
+        location_x: elem(@armorer, 0),
+        location_y: elem(@armorer, 1),
+        location_z: elem(@armorer, 2)
+      })
+
+    p = %{p | zone: 21}
+    Process.sleep(1_000)
+
+    client = enter(ctx.port, p)
+    armorer = unit(51, @armorer, 21_264)
+
+    # ClientEntityInteract Vendor (0x31): the shop opens, empty (no published stock).
+    client = interact(client, armorer, 0x31)
+    {client, _} = TestClient.expect(client, :server_vendor_items_updated)
+
+    before = Db.money(p.character.id)[1]
+    client = repair(client, sword.id)
+    {client, update} = TestClient.expect(client, :server_item_durability_update)
+    assert <<id::little-64, 1.0::little-float-32>> = update
+    assert id == sword.id
+    {client, _} = TestClient.expect(client, :server_repair_completed)
+    {client, _} = TestClient.expect(client, :server_combat_reward)
+    assert before - Db.money(p.character.id)[1] == 11
+    assert Repo.get(InventoryItem, sword.id).durability == 100
+    assert Repo.get(InventoryItem, chest.id).durability == 0
+
+    client = repair(TestClient.clear(client), 0)
+    {client, _} = TestClient.expect(client, :server_item_durability_update)
+    {client, _} = TestClient.expect(client, :server_repair_completed)
+    {client, _} = TestClient.expect(client, :server_combat_reward)
+    assert before - Db.money(p.character.id)[1] == 11 + 19
+    assert Repo.get(InventoryItem, chest.id).durability == 100
+
+    # Nothing left to repair: nothing is sent, nothing charged.
+    client = repair(TestClient.clear(client), 0)
+    {client, packets} = TestClient.collect(client, 800)
+
+    refute Enum.any?(packets, fn {op, _} ->
+             op in [:server_repair_completed, :server_combat_reward]
+           end)
+
+    TestClient.close(client)
+  end
+
+  @tag timeout: 600_000
+  test "a repair needs the vendor within reach", ctx do
+    p = player(@depositron)
+    chest = put_item(p.character, @chest, :equipped, 0, durability: 0)
+    client = enter(ctx.port, p)
+
+    # The armorer is 140 units away, but the client says it opened it.
+    armorer = unit(51, @armorer, 21_264)
+    client = interact(client, armorer, 0x31)
+    {client, _} = TestClient.expect(client, :server_vendor_items_updated)
+    client = repair(client, 0)
+    {client, error} = TestClient.expect(client, :server_generic_error)
+    # VendorTooFar
+    assert <<0x11>> = error
+    assert Repo.get(InventoryItem, chest.id).durability == 0
+    TestClient.close(client)
+  end
+
+  # -- bind point and recall -----------------------------------------------------------------
+
+  @tag timeout: 600_000
+  test "bind to Gallow's terminal, recall to it, and the cooldown survives a relog", ctx do
+    p = player(@terminal)
+    client = enter(ctx.port, p)
+    terminal = unit(51, @terminal, 10_483)
+
+    # No bind point yet: the Recall (ClientStuck RecallBind) is refused with a chat line.
+    client = stuck(client, 1, 7)
+    {client, _} = TestClient.expect(client, :server_chat)
+
+    # Right-click the terminal: the client casts "Bind to Transmat Terminal" and,
+    # on Yes, sends ClientCastBindPointSpell (cast id, unit).
+    client =
+      TestClient.send_packet(
+        client,
+        :client_cast_bind_point_spell,
+        <<1::little-32, terminal::little-32>>
+      )
+
+    {client, bind} = TestClient.expect(client, :server_bind_point)
+    assert <<6::little-16>> = bind
+    assert CharacterServices.get(p.character.id).bind_point_id == 6
+    TestClient.close(client)
+
+    # Back at the vendors, 120 units away: Recall (10 second cast).
+    {x, y, z} = @far
+
+    {:ok, _} =
+      Characters.update_position(Characters.get_character(p.character.id), %{
+        location_x: x,
+        location_y: y,
+        location_z: z
+      })
+
+    Process.sleep(1_000)
+
+    client = enter(ctx.port, p)
+    client = stuck(client, 1, 9)
+    {client, _} = TestClient.expect(client, :server_spell_start)
+    {client, _} = TestClient.expect(client, :server_spell_go, 15_000)
+    {client, _} = TestClient.expect(client, :server_change_world, 15_000)
+
+    c = Characters.get_character(p.character.id)
+    {tx, _, tz} = @terminal
+
+    assert_in_delta :math.sqrt(:math.pow(c.location_x - tx, 2) + :math.pow(c.location_z - tz, 2)),
+                    3.0,
+                    4.0
+
+    assert c.recall_ready_at != nil
+    TestClient.close(client)
+
+    # The cooldown is still there after a relog: the client's cooldown list
+    # carries the recall spell, and a second recall is refused by the server.
+    Process.sleep(1_000)
+    client = enter(ctx.port, %{p | zone: 21})
+    client = stuck(client, 1, 11)
+    {client, packets} = TestClient.collect(client, 1_500)
+    refute Enum.any?(packets, fn {op, _} -> op == :server_spell_start end)
+    TestClient.close(client)
+  end
+
+  @tag timeout: 600_000
+  test "admin actions on an online character run in its connection and reach its client", ctx do
+    p = player(@armorer)
+    chest = put_item(p.character, @chest, :equipped, 0, durability: 0)
+    client = enter(ctx.port, p)
+
+    assert BezgelorWorld.Services.online?(p.character.id)
+
+    # Into the bank: the client gets the item (ServerItemAdd).
+    assert {:ok, %{item_id: @stackable}} =
+             BezgelorWorld.Services.bank_grant(p.character.id, @stackable, 3)
+
+    {client, add} = TestClient.expect(client, :server_item_add)
+    assert byte_size(add) > 0
+    assert [%{container_type: :bank}] = Db.get_items(p.character.id, :bank)
+
+    # A bind point: ServerBindPoint, so the Recall button shows.
+    assert {:ok, _} = BezgelorWorld.Services.set_bind_point(p.character.id, 21)
+    {client, bind} = TestClient.expect(client, :server_bind_point)
+    assert <<21::little-16>> = bind
+
+    # Bank bag slots: the entitlement and the BankSlots property.
+    assert {:ok, %{bag_slots: 5}} = BezgelorWorld.Services.set_bank_slots(p.character.id, 3)
+    {client, _} = TestClient.expect(client, :server_entitlement)
+    {client, _} = TestClient.expect(client, :server_premium_rewards)
+
+    # A free repair: the item's new durability and the completion.
+    assert {:ok, %{repaired: 1}} = BezgelorWorld.Services.repair_all(p.character.id)
+    {client, update} = TestClient.expect(client, :server_item_durability_update)
+    assert <<id::little-64, 1.0::little-float-32>> = update
+    assert id == chest.id
+    {client, _} = TestClient.expect(client, :server_repair_completed)
+    TestClient.close(client)
+  end
+
+  defp stuck(client, action, cast_id) do
+    payload =
+      PacketWriter.new()
+      |> PacketWriter.write_bits(action, 3)
+      |> PacketWriter.write_bits(cast_id, 32)
+      |> PacketWriter.flush_bits()
+      |> PacketWriter.to_binary()
+
+    TestClient.send_packet(client, :client_stuck, payload)
+  end
+end

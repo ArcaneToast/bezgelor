@@ -24,6 +24,7 @@ defmodule BezgelorWorld.HandlerRegistration do
 
   alias BezgelorWorld.Handler.{
     CinematicHandler,
+    BindHandler,
     ClientChatHandler,
     DuelHandler,
     GroupHandler,
@@ -35,7 +36,9 @@ defmodule BezgelorWorld.HandlerRegistration do
     PlayerInfoHandler,
     QuestHandler,
     RapidTransportHandler,
+    RepairHandler,
     SocialHandler,
+    StuckHandler,
     TaxiHandler,
     TitleHandler,
     VendorBuybackHandler,
@@ -60,6 +63,11 @@ defmodule BezgelorWorld.HandlerRegistration do
     {:client_vendor_purchase, VendorPurchaseHandler},
     {:client_sell_item_to_vendor, VendorSellHandler},
     {:client_buyback_item_from_vendor, VendorBuybackHandler},
+    # Repair at a vendor (from the client; not in NexusForever)
+    {:client_repair_items, RepairHandler},
+    # Bind points and recall (from the client; not in NexusForever)
+    {:client_cast_bind_point_spell, BindHandler},
+    {:client_stuck, StuckHandler},
     # Travel (NexusForever ClientRapidTransportHandler)
     {:client_rapid_transport, RapidTransportHandler},
     # Flight-path taxis (from the client; not in NexusForever)

@@ -19,8 +19,12 @@ defmodule BezgelorWorld.Handler.NpcHandler do
     * Mail (0x44, a mailbox) opens the client's mailbox window by itself; the
       server sends the inbox mail the connection hasn't had
       (`BezgelorWorld.Mail.Service.mailbox_opened/1`);
-    * other interaction types (bank, ...) aren't handled yet, as in
-      NexusForever.
+    * Bank (0x42, a banker or Depositron) opens the client's bank window by
+      itself; the server records the unit as the session's `:bank_unit` once it
+      is a banker within reach (`BezgelorWorld.Bank.Access`), which item moves
+      into and out of the bank need. Any other interaction, including the
+      client's close (type 0x65), closes the bank;
+    * other interaction types aren't handled yet, as in NexusForever.
   """
 
   @behaviour BezgelorProtocol.Handler
@@ -42,7 +46,7 @@ defmodule BezgelorWorld.Handler.NpcHandler do
     case ClientEntityInteract.read(PacketReader.new(payload)) do
       {:ok, packet, _reader} ->
         handle_interact(self(), packet, state.session_data)
-        {:ok, remember_taxi_vendor(state, packet)}
+        {:ok, state |> remember_taxi_vendor(packet) |> remember_bank(packet)}
 
       {:error, reason} ->
         Logger.warning("Failed to parse ClientEntityInteract: #{inspect(reason)}")
@@ -88,6 +92,22 @@ defmodule BezgelorWorld.Handler.NpcHandler do
     end
 
     :ok
+  end
+
+  # The banker whose window is open (cleared by any other interaction).
+  defp remember_bank(state, %ClientEntityInteract{type: type, unit_id: unit_id}) do
+    if type == ClientEntityInteract.bank() and unit_id != 0 do
+      case BezgelorWorld.Bank.Access.open(state.session_data, unit_id) do
+        {:ok, session} ->
+          %{state | session_data: session}
+
+        {:error, reason} ->
+          Logger.warning("[Bank] #{state.session_data[:character_name]} can't open unit #{unit_id}: #{reason}")
+          %{state | session_data: BezgelorWorld.Bank.Access.close(state.session_data)}
+      end
+    else
+      %{state | session_data: BezgelorWorld.Bank.Access.close(state.session_data)}
+    end
   end
 
   # The taxi vendor whose map is open (cleared by any other interaction).

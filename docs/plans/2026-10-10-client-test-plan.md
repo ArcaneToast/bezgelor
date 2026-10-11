@@ -354,6 +354,25 @@ The full checklist and open questions are in
    2 minutes later at full health.
 5. Portal `/admin/scripts`: the scripts of your zone, Trigger hook, Reload.
 
+## Q. Bank, durability, repair, bind points and recall (new)
+
+Full checklist with the `!teleport` commands for a banker, repair vendors and a
+Transmat Terminal in Gallow and Thayd: `docs/research/2026-10-11-services.md`.
+
+1. Gallow banker: right-click the Personal Depositron; the bank opens; deposit,
+   withdraw, `!bank buyslot` (5 gold, a new bag slot opens), equip a bag in it.
+2. `!durability set 15` / `set 0`: HUD damaged and broken alerts; broken gear gives
+   no stats. Dying costs 10% per piece and shows "Your equipped items suffer a
+   minor durability loss".
+3. Gallow's Armorer Thaako or Weaponsmith Dunpepper: the Repair tab lists damaged
+   items; compare its prices with `!durability`; repair one, repair all; a damaged
+   item sells for less by its repair cost.
+4. Gallow's Transmat Terminal: right-click, Yes; the Recall button appears. Recall
+   from the vendors: 10 s cast, you arrive at the terminal, 20 min cooldown that
+   survives a relog.
+5. Portal: the character page's Bank, Durability and Bind point tabs and the
+   player's read-only Services tab.
+
 ## Not in this round
 
 - Loot tables: kills give credits and, half the time, a family junk item
@@ -362,7 +381,8 @@ The full checklist and open questions are in
   classes' cast methods and resources.
 - Timed quests (none in the starting zones).
 - Paths: holdouts, scans, vistas, datacubes and settler builds.
-- Recall, bank, mail. Kinetic Energy draining out of combat.
+- Mail is in its own section; recall and bank are in P. Kinetic Energy draining
+  out of combat.
 
 ## What I can test without you now
 

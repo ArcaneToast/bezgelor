@@ -42,12 +42,60 @@ defmodule BezgelorWorld.VendorTest do
     assert Vendor.buy_stack_count(@item) == 1
   end
 
+  test "calculated prices are at least 1 copper, as the client computes them" do
+    # PL 1, quality 2: 7.5 x 2 x the multipliers rounds down to 0 without the minimum
+    assert [{1, buy}, _] = Vendor.buy_price(4_886)
+    assert buy >= 1
+    assert [{1, sell}, _] = Vendor.sell_price(4_886)
+    assert sell >= 1
+    assert Vendor.item_value(4_886) == buy
+  end
+
   test "opening a vendor with NexusForever data" do
     assert {:ok, %ServerVendorItemsUpdated{guid: 77} = packet} = Vendor.open(@mazzu, 77)
     assert length(packet.categories) == 4
     assert length(packet.items) == 24
     assert %{index: 1, category_index: 1, item_id: @item} = hd(packet.items)
-    assert Vendor.open(1, 77) == :error
+    assert Vendor.open(999_999_999, 77) == :error
+    assert Vendor.selected_unit() == 77
+  end
+
+  test "a vendor without published stock opens an empty shop (sell, buyback and repair work)" do
+    # Armorer Thaako in Gallow
+    assert {:ok, %ServerVendorItemsUpdated{guid: 88, categories: [], items: []} = packet} =
+             Vendor.open(21_264, 88)
+
+    assert packet.sell_price_multiplier == 1.0
+    assert Vendor.selected_unit() == 88
+
+    assert {:ok, _model, [{1, 78}], _} =
+             Vendor.sell(model([{5, @item, 2, 1}]), %{location: 1, bag_index: 2}, 1)
+  end
+
+  test "a damaged item sells for less: the repair cost comes off (the client's GetSellPrice)" do
+    {:ok, _} = Vendor.open(@mazzu, 77)
+
+    damaged = fn durability ->
+      Inventory.new(1, [
+        %{
+          id: 5,
+          item_id: @item,
+          container_type: :bag,
+          slot: 2,
+          quantity: 1,
+          max_stack: 1,
+          durability: durability,
+          bound: false
+        }
+      ])
+    end
+
+    # 78 copper new; the client shows 23 of its 25 points at 90% (repair 11), 13
+    # points at 50% (repair 63) and none at 0% (repair 131, more than it fetches)
+    assert {:ok, _, [{1, 78}], _} = Vendor.sell(damaged.(100), %{location: 1, bag_index: 2}, 1)
+    assert {:ok, _, [{1, 67}], _} = Vendor.sell(damaged.(90), %{location: 1, bag_index: 2}, 1)
+    assert {:ok, _, [{1, 15}], _} = Vendor.sell(damaged.(50), %{location: 1, bag_index: 2}, 1)
+    assert {:ok, _, [], _} = Vendor.sell(damaged.(0), %{location: 1, bag_index: 2}, 1)
   end
 
   test "purchase charges credits and creates the item" do

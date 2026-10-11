@@ -22,12 +22,16 @@ defmodule BezgelorProtocol.Packets.World.ClientEntityInteract do
   @talk_to 0x25
   @vendor 0x31
   @mail 0x44
+  @bank 0x42
 
   @doc "InteractionType TalkTo (quest NPCs and dialog)."
   def talk_to, do: @talk_to
 
   @doc "InteractionType Vendor."
   def vendor, do: @vendor
+
+  @doc "InteractionType Bank (a banker or Depositron; the client opens the window itself)."
+  def bank, do: @bank
 
   @doc "InteractionType Mail (a mailbox; the client opens the window itself)."
   def mail, do: @mail

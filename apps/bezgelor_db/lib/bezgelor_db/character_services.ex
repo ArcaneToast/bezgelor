@@ -1,0 +1,75 @@
+defmodule BezgelorDb.CharacterServices do
+  @moduledoc """
+  A character's everyday-service state: the bind point (BindPoint.tbl row), the
+  ExtraBankSlots entitlement bought for the bank, and when the Recall cooldown
+  ends (`characters.bind_point_id`, `bank_slots_bought`, `recall_ready_at`).
+
+  Plain reads and writes; the rules (which bind points exist, what a bank slot
+  costs, the cooldown) live in `BezgelorWorld.BindPoint`, `BezgelorWorld.Bank`
+  and `BezgelorWorld.Recall`. Writes are idempotent (they set values).
+  """
+
+  import Ecto.Query
+
+  alias BezgelorDb.Repo
+  alias BezgelorDb.Schema.Character
+
+  @type state :: %{
+          bind_point_id: non_neg_integer(),
+          bank_slots_bought: non_neg_integer(),
+          recall_ready_at: DateTime.t() | nil
+        }
+
+  @doc "The service state of a character, or nil when it doesn't exist."
+  @spec get(integer()) :: state() | nil
+  def get(character_id) do
+    Character
+    |> where([c], c.id == ^character_id)
+    |> select([c], %{
+      bind_point_id: c.bind_point_id,
+      bank_slots_bought: c.bank_slots_bought,
+      recall_ready_at: c.recall_ready_at
+    })
+    |> Repo.one()
+  end
+
+  @doc "Bind a character to a BindPoint.tbl row (0 clears it)."
+  @spec set_bind_point(integer(), non_neg_integer()) :: :ok | {:error, :not_found}
+  def set_bind_point(character_id, bind_point_id) do
+    write(character_id, bind_point_id: bind_point_id)
+  end
+
+  @doc "Set the number of bank bag slots bought (the ExtraBankSlots entitlement)."
+  @spec set_bank_slots_bought(integer(), non_neg_integer()) :: :ok | {:error, :not_found}
+  def set_bank_slots_bought(character_id, count) when count >= 0 do
+    write(character_id, bank_slots_bought: count)
+  end
+
+  @doc "Record when the Recall cooldown ends (nil clears it)."
+  @spec set_recall_ready_at(integer(), DateTime.t() | nil) :: :ok | {:error, :not_found}
+  def set_recall_ready_at(character_id, ready_at) do
+    write(character_id, recall_ready_at: ready_at && DateTime.truncate(ready_at, :second))
+  end
+
+  @doc """
+  Milliseconds left on the Recall cooldown at `now` (0 when it is over or was
+  never started).
+  """
+  @spec recall_remaining_ms(state() | nil, DateTime.t()) :: non_neg_integer()
+  def recall_remaining_ms(nil, _now), do: 0
+  def recall_remaining_ms(%{recall_ready_at: nil}, _now), do: 0
+
+  def recall_remaining_ms(%{recall_ready_at: ready_at}, now),
+    do: max(DateTime.diff(ready_at, now, :millisecond), 0)
+
+  defp write(character_id, fields) do
+    {count, _} =
+      Character
+      |> where([c], c.id == ^character_id)
+      |> Repo.update_all(
+        set: fields ++ [updated_at: DateTime.truncate(DateTime.utc_now(), :second)]
+      )
+
+    if count == 1, do: :ok, else: {:error, :not_found}
+  end
+end

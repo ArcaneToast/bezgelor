@@ -65,6 +65,9 @@ roles_config = [
       "characters.view_mail",
       "characters.view_trades",
       "characters.modify_reputation",
+      "characters.manage_bank",
+      "characters.manage_durability",
+      "characters.manage_bindpoint",
       # Collections
       "collections.grant_achievements",
       "collections.grant_titles",

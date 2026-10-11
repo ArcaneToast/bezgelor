@@ -11,6 +11,8 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
     read, collected and deleted in game at a mailbox)
   - Social: friends, rivals, ignores and invites waiting, read-only (the list is
     changed in the game; `BezgelorWorld.Social.Friends`)
+  - Services: the bank, the equipment's durability and repair cost, and the
+    bind point with the recall cooldown (read-only; `CharacterServicesComponent`)
 
   Guild and tradeskill tabs were removed in the F1 cleanup (backed by invented
   schemas); they return with the guild and crafting ports.
@@ -24,7 +26,7 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
   alias BezgelorPortal.GameData
   alias BezgelorPortal.MailView
 
-  @tabs ~w(overview inventory currencies duels mail achievements titles reputation social)a
+  @tabs ~w(overview inventory currencies duels mail services achievements titles reputation social)a
 
   @impl true
   def mount(%{"id" => id}, _session, socket) do
@@ -126,6 +128,7 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
   defp tab_label(:currencies), do: "Currencies"
   defp tab_label(:duels), do: "Duels"
   defp tab_label(:mail), do: "Mail"
+  defp tab_label(:services), do: "Services"
   defp tab_label(:achievements), do: "Achievements"
   defp tab_label(:titles), do: "Titles"
   defp tab_label(:reputation), do: "Reputation"
@@ -138,6 +141,7 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
   defp render_tab_content(%{active_tab: :duels} = assigns), do: render_duels(assigns)
   defp render_tab_content(%{active_tab: :social} = assigns), do: render_social(assigns)
   defp render_tab_content(%{active_tab: :mail} = assigns), do: render_mail(assigns)
+  defp render_tab_content(%{active_tab: :services} = assigns), do: render_services(assigns)
   defp render_tab_content(%{active_tab: _} = assigns), do: render_progress(assigns)
 
   # Duels tab (read-only)
@@ -148,6 +152,28 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
         <h2 class="card-title">Duels</h2>
         <.duel_record record={@duel_record} />
         <.duel_history duels={@duels} />
+      </div>
+    </div>
+    """
+  end
+
+  # Bank, durability and bind point: the admin page's read-only view.
+  defp render_services(assigns) do
+    ~H"""
+    <div class="space-y-6" id="services-tab">
+      <div :for={{title, section} <- [{"Bank", :bank}, {"Durability", :durability}, {"Bind point", :bind_point}]} class="card bg-base-100 shadow">
+        <div class="card-body">
+          <h2 class="card-title">{title}</h2>
+          <.live_component
+            module={BezgelorPortalWeb.Admin.CharacterServicesComponent}
+            id={"services-#{section}"}
+            character={@character}
+            admin={nil}
+            permissions={[]}
+            section={section}
+            viewer={:player}
+          />
+        </div>
       </div>
     </div>
     """
@@ -628,7 +654,7 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
   end
 
   defp load_tab_data(socket, :currencies), do: socket
-  defp load_tab_data(socket, tab) when tab in [:achievements, :titles, :reputation], do: socket
+  defp load_tab_data(socket, tab) when tab in [:achievements, :titles, :reputation, :services], do: socket
 
   defp load_tab_data(socket, :duels) do
     id = socket.assigns.character.id
@@ -674,7 +700,7 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
   # Event handlers
   @impl true
   def handle_event("switch_tab", %{"tab" => tab}, socket)
-      when tab in ["overview", "inventory", "currencies", "duels", "mail", "achievements", "titles", "reputation", "social"] do
+      when tab in ["overview", "inventory", "currencies", "duels", "mail", "services", "achievements", "titles", "reputation", "social"] do
     tab = String.to_existing_atom(tab)
 
     socket =

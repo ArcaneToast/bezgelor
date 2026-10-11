@@ -16,6 +16,8 @@ defmodule BezgelorProtocol.MapEntry do
   Runs in the connection process.
   """
 
+  @compile {:no_warn_undefined, [BezgelorWorld.Bank, BezgelorWorld.Recall]}
+
   alias BezgelorProtocol.AbilityPackets
   alias BezgelorProtocol.PacketWriter
   alias BezgelorProtocol.PathPackets
@@ -29,6 +31,7 @@ defmodule BezgelorProtocol.MapEntry do
     ServerMovementControl,
     ServerPlayerChanged,
     ServerPlayerCreate,
+    ServerRewardPropertySet,
     ServerSetUnitPathType,
     ServerTimeOfDay,
     ServerTitles,
@@ -49,6 +52,7 @@ defmodule BezgelorProtocol.MapEntry do
   @spec add_to_map(map(), map(), spawn(), map()) :: {[{atom(), binary()}], map()}
   def add_to_map(state, character, spawn, cooldowns \\ %{}) do
     player_guid = BezgelorCore.EntityId.player(character.id)
+    cooldowns = recall_cooldowns(character, cooldowns)
 
     # The active title can change during a session (ClientTitleSet, GM commands);
     # the stored one is what the entity shows.
@@ -91,7 +95,14 @@ defmodule BezgelorProtocol.MapEntry do
            )
          )},
         # NexusForever sends TitleManager.SendTitles right after ServerPlayerCreate.
-        {:server_titles, encode(titles(character.id))}
+        {:server_titles, encode(titles(character.id))},
+        # The bank bag slots the bank window unlocks (GameLib.GetNumBankBagSlots).
+        {:server_reward_property_set,
+         encode(
+           ServerRewardPropertySet.with_bank_slots(
+             BezgelorWorld.Bank.bag_slots(Map.get(character, :bank_slots_bought) || 0)
+           )
+         )}
       ] ++ AbilityPackets.initial_packets(character, cooldowns)
 
     session_data =
@@ -103,6 +114,9 @@ defmodule BezgelorProtocol.MapEntry do
         player_guid: player_guid,
         zone_id: spawn.zone_id,
         instance_id: 1,
+        # Spell cooldowns the zone instance's caster starts with (deadlines):
+        # the Recall cooldown survives a logout.
+        carried_cooldowns: carried_deadlines(state, cooldowns),
         # Ability inventory order: a cast's BagIndex indexes this list.
         abilities: AbilityPackets.abilities(character),
         # Unlocked mount spells, from Ability slot AbilityPackets.mount_slot_base().
@@ -110,6 +124,22 @@ defmodule BezgelorProtocol.MapEntry do
       })
 
     {packets, %{state | session_data: session_data}}
+  end
+
+  # The Recall cooldown outlives a logout (`characters.recall_ready_at`):
+  # carried-over cooldowns win when they are longer.
+  defp recall_cooldowns(character, cooldowns) do
+    Map.merge(BezgelorWorld.Recall.persisted_cooldowns(character), cooldowns, fn _spell, a, b ->
+      max(a, b)
+    end)
+  end
+
+  defp carried_deadlines(state, cooldowns) do
+    now = System.monotonic_time(:millisecond)
+
+    Enum.reduce(cooldowns, state.session_data[:carried_cooldowns] || %{}, fn {id, ms}, acc ->
+      Map.update(acc, id, now + ms, &max(&1, now + ms))
+    end)
   end
 
   # [{Faction2 id, amount}] (NexusForever Player.SendPacketsAfterAddToMap)

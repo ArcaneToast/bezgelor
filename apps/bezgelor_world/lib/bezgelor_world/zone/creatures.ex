@@ -73,17 +73,20 @@ defmodule BezgelorWorld.Zone.Creatures do
   # like any quest object. MailBox objects (entity type 12) are spawned the same
   # way: the player interacts with them (mail, `BezgelorWorld.Mail`), and
   # ServerEntityCreate writes them with their own model (just the creature id).
+  # BindPoint objects (entity type 19, the Transmat Terminals) are spawned the
+  # same way: the player binds to them (`BezgelorWorld.BindPoint`).
   # Other object-only types (doors, platforms, portals) have models of their own
   # and stay unspawned.
   @collectable_unit 8
   @mailbox 12
+  @bind_point 19
 
   defp collectables(zone_data) do
     known =
       MapSet.new(zone_data.creature_spawns, fn s -> {s.creature_id, rounded(s.position)} end)
 
     for s <- Map.get(zone_data, :object_spawns, []),
-        Map.get(s, :entity_type) in [@collectable_unit, @mailbox],
+        Map.get(s, :entity_type) in [@collectable_unit, @mailbox, @bind_point],
         not MapSet.member?(known, {s.creature_id, rounded(s.position)}),
         do: s
   end

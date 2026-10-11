@@ -63,6 +63,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.Zone.PlayerPaths
   alias BezgelorWorld.Zone.DuelHooks
   alias BezgelorWorld.Zone.ScriptHooks
+  alias BezgelorWorld.Zone.ServiceHooks
   alias BezgelorWorld.Spell.{Caster, DefaultAttack, PlayerProperties, Unit}
   alias BezgelorWorld.Zone.Creatures
 
@@ -690,7 +691,8 @@ defmodule BezgelorWorld.Zone.Instance do
       zone_creatures: Creatures.new(zone_id),
       creature_casters: %{},
       players_in_combat: MapSet.new(),
-      duels: BezgelorWorld.Zone.Duels.new()
+      duels: BezgelorWorld.Zone.Duels.new(),
+      services: ServiceHooks.new()
     }
 
     Logger.info("Zone instance started: #{zone_data[:name] || zone_id} (instance #{instance_id})")
@@ -1580,6 +1582,7 @@ defmodule BezgelorWorld.Zone.Instance do
     state = DuelHooks.left(state, guid, if(reason == :reenter, do: :reenter, else: :logout))
     state = Pets.dismiss_all(state, guid)
     state = ScriptHooks.player_removed(state, guid, &script_effect/2)
+    state = ServiceHooks.left(state, guid)
 
     case Map.pop(state.player_info, guid) do
       {nil, _} ->
@@ -1807,7 +1810,8 @@ defmodule BezgelorWorld.Zone.Instance do
         fire_unit_procs(state, guid, :dealt_damage, target_guid)
 
       {_result, state} ->
-        damage_procs(state, guid, target_guid)
+        state = damage_procs(state, guid, target_guid)
+        ServiceHooks.dealt_hit(state, guid)
     end
   end
 
@@ -2421,6 +2425,7 @@ defmodule BezgelorWorld.Zone.Instance do
           {outcome, health} ->
             state = dismount_player(state, guid, dismounted_by_damage: true)
             state = put_in(state.entities[guid], %{entity | health: health})
+            state = ServiceHooks.took_hit(state, guid)
             send_packet_to_player(state, guid, %ServerPlayerHealthUpdate{unit_id: guid, health: health})
             send_packet_to_players(state, %ServerEntityHealthUpdate{unit_id: guid, health: health}, guid)
 
@@ -2447,6 +2452,8 @@ defmodule BezgelorWorld.Zone.Instance do
     Logger.info("Player #{guid} died in zone #{state.zone_id}")
     state = DuelHooks.died(state, guid)
     state = ScriptHooks.player_died(state, guid, nil, &script_effect/2)
+    # Equipment durability loss (BezgelorWorld.Zone.ServiceHooks).
+    state = ServiceHooks.died(state, guid)
     # NexusForever Player.OnDeath: Dismount first.
     state = dismount_player(state, guid)
 
@@ -2747,6 +2754,12 @@ defmodule BezgelorWorld.Zone.Instance do
       %{connection: connection} -> send(connection, {:teleport_to, location})
       nil -> :ok
     end
+  end
+
+  # The Recall spell's Teleport effect (no WorldLocation): to the bind point.
+  defp perform_spell_action(state, _guid, _info, {:recall, target}) do
+    ServiceHooks.recall(state, target)
+    :ok
   end
 
   # What a cast executing in this zone can hit: its creatures and its players,
