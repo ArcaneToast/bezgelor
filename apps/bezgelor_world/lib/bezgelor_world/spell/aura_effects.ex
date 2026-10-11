@@ -125,7 +125,9 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   def apply(effect, effect_id, t, index, spell4, caster_unit, acc) do
     type = Map.get(effect, :effectType, 0)
 
-    if Prerequisite.met?(Map.get(effect, :prerequisiteIdTargetApply, 0), t.unit),
+    # Nothing from other players lands on a duellist (Zone.Duels.interferes?/2).
+    if Prerequisite.met?(Map.get(effect, :prerequisiteIdTargetApply, 0), t.unit) and
+         not BezgelorWorld.Zone.Duels.interferes?(t.unit, caster_unit),
       do: run(type, effect, effect_id, t, index, spell4, caster_unit, acc),
       else: acc
   end
@@ -365,10 +367,10 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   # As Caster's damage check (NexusForever target.CanAttack(caster)).
   defp hostile?(target, caster) do
     BezgelorWorld.Spell.Unit.attackable?(target) and Map.get(target, :alive?, true) and
-      (Map.get(target, :health, 1) || 0) > 0 and
-      not (Map.get(target, :type) == :player and Map.get(caster, :type) == :player) and
-      target.guid != caster.guid and
-      Faction.can_attack?(Map.get(target, :faction, 166), Map.get(caster, :faction, 166))
+      (Map.get(target, :health, 1) || 0) > 0 and target.guid != caster.guid and
+      (BezgelorWorld.Zone.Duels.hostile?(target, caster) or
+         (not (Map.get(target, :type) == :player and Map.get(caster, :type) == :player) and
+            Faction.can_attack?(Map.get(target, :faction, 166), Map.get(caster, :faction, 166))))
   end
 
   defp float(bits, default) when is_integer(bits) and bits > 0 do

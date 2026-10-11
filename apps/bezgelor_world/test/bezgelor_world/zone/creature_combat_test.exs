@@ -398,9 +398,20 @@ defmodule BezgelorWorld.Zone.CreatureCombatTest do
     CreatureViewers.add(guid, conn)
 
     Instance.cast_spell(zone, @player, %{spell4_base_id: 38017, client_cast_id: 1})
+
+    # The zone's state first: the packets reach this test late (the fake
+    # connection runs every packet, the creature's movement too, through the
+    # client oracle), possibly after the 3 s knockdown is over.
+    assert eventually(
+             fn ->
+               BezgelorWorld.Zone.CreatureCombat.cc_states(CreatureManager.get_creature(guid), System.monotonic_time(:millisecond))
+               |> MapSet.member?(8)
+             end,
+             2_000
+           )
+
     set = await(:server_entity_cc_state_set)
     assert <<^guid::little-32, _::binary>> = set
-    assert BezgelorWorld.Zone.CreatureCombat.cc_states(CreatureManager.get_creature(guid), System.monotonic_time(:millisecond)) |> MapSet.member?(8)
 
     # Knocked down: no attack for the duration, though it's in combat with us.
     refute_receive {:sent, :server_spell_start, <<_::little-32, 33251::little-32, _::binary>>, _}, 2_000

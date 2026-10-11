@@ -271,12 +271,13 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
 
       is_map(target) ->
         reach = profile.range + profile.hit_radius + Map.get(target, :hit_radius, 1.0)
+        {c, velocity} = track_target(c, target.guid, target.position, now)
 
         cond do
           distance(position, target.position) > reach ->
             if under?(cc, @cc_root),
               do: {c, []},
-              else: {chase(c, position, target, reach - @reach_margin, profile, now), []}
+              else: {chase(c, position, target, velocity, reach - @reach_margin, profile, now), []}
 
           under?(cc, @cc_no_attack) or profile.spell4_id == nil ->
             {stop(c, position, target.guid), []}
@@ -287,7 +288,8 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
         end
 
       distance(position, owner_position) > @pet_follow_distance and not under?(cc, @cc_root) ->
-        {chase(c, position, %{position: owner_position}, @pet_follow_stop, profile, now), []}
+        {c, velocity} = track_target(c, :owner, owner_position, now)
+        {chase(c, position, %{position: owner_position}, velocity, @pet_follow_stop, profile, now), []}
 
       true ->
         {c, []}
