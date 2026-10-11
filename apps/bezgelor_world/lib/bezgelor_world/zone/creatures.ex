@@ -1,0 +1,825 @@
+defmodule BezgelorWorld.Zone.Creatures do
+  @moduledoc """
+  The creatures of one zone instance: spawns, health, AI and respawns.
+
+  Owned by `BezgelorWorld.Zone.Instance` and only used inside its process, so
+  a cast, the creatures it hits and the players they fight are one consistent
+  snapshot (NexusForever's per-map ownership). This replaces the global
+  CreatureManager process; `BezgelorWorld.CreatureManager` remains as a thin
+  API that finds a world's zone instance.
+
+  Side effects stay where the old manager had them: packets go straight to the
+  creature's viewers (`BezgelorWorld.CreatureViewers`), and respawn timers are
+  messages to the calling process (`{:respawn_creature, guid}`), which is the
+  zone instance.
+  """
+
+  require Logger
+
+  alias BezgelorCore.{AI, CreatureTemplate, Entity, Spline}
+  alias BezgelorData.Store
+  alias BezgelorProtocol.CreatureMovement
+  alias BezgelorWorld.{CreatureViewers, WorldManager}
+
+  @type creature_state :: %{
+          entity: Entity.t(),
+          template: CreatureTemplate.t(),
+          ai: AI.t(),
+          spawn_position: {float(), float(), float()},
+          respawn_timer: reference() | nil,
+          world_id: non_neg_integer() | nil
+        }
+
+  @type t :: %__MODULE__{
+          world_id: non_neg_integer() | nil,
+          creatures: %{non_neg_integer() => creature_state()},
+          loaded: boolean()
+        }
+
+  defstruct world_id: nil, creatures: %{}, loaded: false
+
+  # Combat timeout - creatures exit combat after this many ms without activity
+  @combat_timeout_ms 30_000
+
+  @doc "No creatures yet, for `world_id`."
+  @spec new(non_neg_integer() | nil) :: t()
+  def new(world_id), do: %__MODULE__{world_id: world_id}
+
+  # -- spawning -------------------------------------------------------------------
+
+  @doc """
+  Spawn the world's static creature spawns (once). Returns how many spawned.
+  """
+  @spec load_spawns(t()) :: {non_neg_integer(), t()}
+  def load_spawns(%__MODULE__{loaded: true} = cs), do: {0, cs}
+
+  def load_spawns(%__MODULE__{world_id: world_id} = cs) do
+    case Store.get_creature_spawns(world_id) do
+      {:ok, zone_data} ->
+        {count, cs} = spawn_from_definitions(cs, zone_data.creature_spawns)
+        Logger.info("Loaded #{count} creature spawns for world #{world_id}")
+        {count, %{cs | loaded: true}}
+
+      :error ->
+        Logger.debug("No spawn data found for world #{world_id}")
+        {0, %{cs | loaded: true}}
+    end
+  end
+
+  @doc "Spawn the creatures of one area of the world."
+  @spec load_area_spawns(t(), non_neg_integer()) :: {non_neg_integer(), t()}
+  def load_area_spawns(%__MODULE__{} = cs, area_id) do
+    cs.world_id
+    |> Store.get_spawns_in_area(area_id)
+    |> then(&spawn_from_definitions(cs, &1))
+  end
+
+  @doc "Spawn a creature from a CreatureTemplate (test templates, encounter adds)."
+  @spec spawn(t(), non_neg_integer(), {float(), float(), float()}) ::
+          {{:ok, non_neg_integer()} | {:error, term()}, t()}
+  def spawn(%__MODULE__{} = cs, template_id, position) do
+    case CreatureTemplate.get(template_id) do
+      nil ->
+        {{:error, :template_not_found}, cs}
+
+      template ->
+        guid = WorldManager.generate_guid(:creature)
+
+        entity = %Entity{
+          guid: guid,
+          type: :creature,
+          name: template.name,
+          display_info: template.display_info,
+          faction: faction_to_int(template.faction),
+          level: template.level,
+          position: position,
+          creature_id: template_id,
+          health: template.max_health,
+          max_health: template.max_health
+        }
+
+        creature_state = %{
+          entity: entity,
+          template: template,
+          ai: AI.new(position),
+          spawn_position: position,
+          respawn_timer: nil,
+          world_id: cs.world_id
+        }
+
+        Logger.debug("Spawned creature #{template.name} (#{guid}) at #{inspect(position)}")
+        {{:ok, guid}, put(cs, creature_state)}
+    end
+  end
+
+  # -- reads ----------------------------------------------------------------------
+
+  @doc "A creature, at where it is now, or nil."
+  @spec get(t(), non_neg_integer(), integer()) :: creature_state() | nil
+  def get(%__MODULE__{} = cs, guid, now) do
+    case Map.get(cs.creatures, guid) do
+      nil -> nil
+      creature_state -> at_current_position(creature_state, now)
+    end
+  end
+
+  @doc "Every creature (as stored)."
+  @spec list(t()) :: [creature_state()]
+  def list(%__MODULE__{} = cs), do: Map.values(cs.creatures)
+
+  @doc "How many creatures."
+  @spec count(t()) :: non_neg_integer()
+  def count(%__MODULE__{} = cs), do: map_size(cs.creatures)
+
+  @doc """
+  Live creatures within range of a position, where they are now. With
+  `include_dead`, corpses too: a dead creature stays visible until it respawns
+  (NexusForever keeps dead units on the map), so player views want them while
+  spells don't.
+  """
+  @spec in_range(t(), {float(), float(), float()}, float(), boolean(), integer()) ::
+          [creature_state()]
+  def in_range(%__MODULE__{} = cs, position, range, include_dead, now) do
+    for {_guid, creature_state} <- cs.creatures,
+        include_dead or not AI.dead?(creature_state.ai),
+        creature_state = at_current_position(creature_state, now),
+        AI.distance(creature_state.entity.position, position) <= range,
+        do: creature_state
+  end
+
+  @doc "Is the creature alive (targetable)?"
+  @spec targetable?(t(), non_neg_integer()) :: boolean()
+  def targetable?(%__MODULE__{} = cs, guid) do
+    case Map.get(cs.creatures, guid) do
+      nil -> false
+      %{ai: ai} -> AI.targetable?(ai)
+    end
+  end
+
+  @doc "Replace a creature's state with `fun.(state)` (no-op for unknown guids)."
+  @spec update(t(), non_neg_integer(), (creature_state() -> creature_state())) :: t()
+  def update(%__MODULE__{} = cs, guid, fun) do
+    case Map.fetch(cs.creatures, guid) do
+      {:ok, creature_state} -> put(cs, fun.(creature_state))
+      :error -> cs
+    end
+  end
+
+  # -- damage and death -------------------------------------------------------------
+
+  @doc """
+  Take `amount` health from a creature and tell its viewers
+  (ServerEntityHealthUpdate, and ServerEntityDeathState when it dies). The
+  attacker gains threat and the creature enters combat with it. A dead creature
+  stops moving and respawns after its respawn time.
+
+  Returns `{:ok, :damaged | :killed, info}` or `{:error, reason}`.
+  """
+  @spec damage(t(), non_neg_integer(), non_neg_integer(), non_neg_integer(), integer()) ::
+          {{:ok, :damaged | :killed, map()} | {:error, term()}, t()}
+  def damage(%__MODULE__{} = cs, guid, attacker_guid, amount, now) do
+    case Map.get(cs.creatures, guid) do
+      nil ->
+        {{:error, :creature_not_found}, cs}
+
+      %{ai: %{state: :dead}} ->
+        {{:error, :creature_dead}, cs}
+
+      creature_state ->
+        ai = AI.add_threat(creature_state.ai, attacker_guid, amount)
+
+        creature_state =
+          if AI.in_combat?(ai),
+            do: %{creature_state | ai: ai},
+            else: enter_combat_state(%{creature_state | ai: ai}, attacker_guid, now)
+
+        entity = creature_state.entity
+        health = max((entity.health || 0) - amount, 0)
+        creature_state = %{creature_state | entity: %{entity | health: health}}
+        broadcast_to_viewers(guid, health_update(guid, health))
+
+        info = %{
+          remaining_health: health,
+          max_health: entity.max_health,
+          participants: AI.get_combat_participants(creature_state.ai)
+        }
+
+        if health == 0 do
+          {{:ok, :killed, info}, put(cs, kill(creature_state, now))}
+        else
+          {{:ok, :damaged, info}, put(cs, creature_state)}
+        end
+    end
+  end
+
+  @doc "Put a creature in combat with `target_guid` (no-op if dead or unknown)."
+  @spec enter_combat(t(), non_neg_integer(), non_neg_integer(), integer()) :: t()
+  def enter_combat(%__MODULE__{} = cs, guid, target_guid, now) do
+    case Map.get(cs.creatures, guid) do
+      nil -> cs
+      %{ai: %{state: :dead}} -> cs
+      creature_state -> put(cs, enter_combat_state(creature_state, target_guid, now))
+    end
+  end
+
+  @doc """
+  The respawn timer of a dead creature fired: back to life at its spawn point,
+  for anyone who saw it die (NexusForever DeathState = null).
+  """
+  @spec respawn(t(), non_neg_integer()) :: t()
+  def respawn(%__MODULE__{} = cs, guid) do
+    case Map.get(cs.creatures, guid) do
+      nil ->
+        cs
+
+      creature_state ->
+        new_entity = %{
+          creature_state.entity
+          | health: creature_state.entity.max_health || creature_state.template.max_health,
+            position: creature_state.spawn_position
+        }
+
+        broadcast_entity_commands(guid, CreatureMovement.stop_commands(new_entity.position))
+        broadcast_to_viewers(guid, death_state(guid, false, new_entity.health))
+        broadcast_to_viewers(guid, health_update(guid, new_entity.health))
+
+        Logger.debug("Respawned creature #{new_entity.name} (#{guid})")
+
+        put(cs, %{
+          creature_state
+          | entity: new_entity,
+            ai: AI.respawn(creature_state.ai),
+            respawn_timer: nil
+        })
+    end
+  end
+
+  @doc "Cancel every respawn timer (the zone is going away)."
+  @spec cancel_timers(t()) :: :ok
+  def cancel_timers(%__MODULE__{} = cs) do
+    for {_guid, %{respawn_timer: timer}} <- cs.creatures, timer != nil do
+      Process.cancel_timer(timer)
+    end
+
+    :ok
+  end
+
+  # A creature killed: dead AI (no more patrol or wandering), stopped where it
+  # is, ServerEntityDeathState to its viewers, respawn timer.
+  defp kill(creature_state, now) do
+    guid = creature_state.entity.guid
+
+    creature_state =
+      case AI.current_position(creature_state.ai, now) do
+        nil ->
+          creature_state
+
+        position ->
+          broadcast_entity_commands(guid, CreatureMovement.stop_commands(position))
+          %{creature_state | entity: %{creature_state.entity | position: position}}
+      end
+
+    broadcast_to_viewers(guid, death_state(guid, true, 0))
+
+    spawn_def = Map.get(creature_state, :spawn_def) || %{}
+    respawn_ms = spawn_def[:respawn_time_ms] || creature_state.template.respawn_time
+
+    timer =
+      if is_integer(respawn_ms) and respawn_ms > 0,
+        do: Process.send_after(self(), {:respawn_creature, guid}, respawn_ms)
+
+    %{creature_state | ai: AI.set_dead(creature_state.ai), respawn_timer: timer}
+  end
+
+  # Entering combat while following a client spline: the client would keep the
+  # creature walking its patrol, so stop it where the server thinks it is. The AI
+  # remembers the spot and resumes the spline from there once it is idle again.
+  defp enter_combat_state(creature_state, target_guid, now) do
+    stop_at = AI.spline_position(creature_state.ai, now)
+    ai = AI.enter_combat(creature_state.ai, target_guid)
+
+    case stop_at do
+      nil ->
+        %{creature_state | ai: ai}
+
+      position ->
+        broadcast_entity_commands(
+          creature_state.entity.guid,
+          CreatureMovement.stop_commands(position)
+        )
+
+        %{creature_state | ai: ai, entity: %{creature_state.entity | position: position}}
+    end
+  end
+
+  # -- AI ---------------------------------------------------------------------------
+
+  @doc """
+  One AI tick. `players?` is whether the zone has players: without them only
+  creatures in combat or evading are processed.
+  """
+  @spec tick(t(), boolean(), integer()) :: t()
+  def tick(%__MODULE__{} = cs, players?, now) do
+    Enum.reduce(cs.creatures, cs, fn {_guid, creature_state}, cs ->
+      if (players? or active?(creature_state.ai)) and needs_ai_processing?(creature_state, now) do
+        case process_creature_ai(creature_state, now) do
+          {:no_change, _} -> cs
+          {:updated, new_creature_state} -> put(cs, new_creature_state)
+        end
+      else
+        cs
+      end
+    end)
+  end
+
+  defp active?(ai), do: ai.state in [:combat, :evade]
+
+  # Determine if a creature needs AI processing this tick
+  defp needs_ai_processing?(%{ai: ai}, now) do
+    ai.state == :combat or
+      ai.state == :evade or
+      ai.state == :wandering or
+      ai.state == :patrol or
+      map_size(ai.threat_table) > 0 or
+      (ai.state == :idle and ai.patrol_enabled) or
+      (ai.state == :idle and AI.can_wander?(ai, now))
+  end
+
+  defp process_creature_ai(%{ai: ai, template: template, entity: entity} = creature_state, now) do
+    # Exit combat after a while with nobody on the threat table.
+    ai =
+      if ai.state == :combat and ai.combat_start_time != nil and
+           now - ai.combat_start_time > @combat_timeout_ms and map_size(ai.threat_table) == 0,
+         do: AI.exit_combat(ai),
+         else: ai
+
+    context = %{attack_speed: template.attack_speed, position: entity.position}
+
+    case AI.tick(ai, context) do
+      :none ->
+        if ai.state == :evade and AI.distance(entity.position, ai.spawn_position) < 1.0 do
+          # Reached spawn: complete evade and restore health
+          new_entity = %{entity | health: template.max_health, position: ai.spawn_position}
+          {:updated, %{creature_state | ai: AI.complete_evade(ai), entity: new_entity}}
+        else
+          {:no_change, creature_state}
+        end
+
+      {:attack, _target_guid} ->
+        # Creature attacks are M6 (they go through the spell Caster).
+        {:updated, %{creature_state | ai: AI.record_attack(ai)}}
+
+      {:move_to, _position} ->
+        {:no_change, creature_state}
+
+      {:start_wander, new_ai} ->
+        broadcast_entity_commands(
+          entity.guid,
+          CreatureMovement.path_commands(new_ai.movement_path, new_ai.wander_speed)
+        )
+
+        # The client animates the path; the entity's position is where it ends.
+        end_position = List.last(new_ai.movement_path) || entity.position
+        {:updated, %{creature_state | ai: new_ai, entity: %{entity | position: end_position}}}
+
+      {:wander_complete, new_ai} ->
+        {:updated, %{creature_state | ai: new_ai}}
+
+      {:start_patrol, new_ai} ->
+        broadcast_entity_commands(
+          entity.guid,
+          CreatureMovement.path_commands(new_ai.movement_path, new_ai.patrol_speed)
+        )
+
+        end_position = List.last(new_ai.movement_path) || entity.position
+        {:updated, %{creature_state | ai: new_ai, entity: %{entity | position: end_position}}}
+
+      {:patrol_segment_complete, new_ai} ->
+        {:updated, %{creature_state | ai: new_ai}}
+
+      {:start_spline_patrol, new_ai, position} ->
+        # One command; the client follows the whole spline from here on.
+        {_elapsed, t} = AI.spline_progress(new_ai, now)
+
+        broadcast_entity_commands(
+          entity.guid,
+          CreatureMovement.spline_commands(new_ai.patrol_spline, t)
+        )
+
+        {:updated, %{creature_state | ai: new_ai, entity: %{entity | position: position}}}
+
+      {:spline_patrol_moved, new_ai, position} ->
+        {:updated, %{creature_state | ai: new_ai, entity: %{entity | position: position}}}
+
+      {:spline_patrol_complete, new_ai, position} ->
+        {:updated, %{creature_state | ai: new_ai, entity: %{entity | position: position}}}
+    end
+  end
+
+  # -- spawning from static data ----------------------------------------------------
+
+  defp spawn_from_definitions(cs, spawn_defs) do
+    Enum.reduce(spawn_defs, {0, cs}, fn spawn_def, {count, cs} ->
+      case spawn_creature_from_def(spawn_def, cs.world_id) do
+        {:ok, creature_state} ->
+          {count + 1, put(cs, creature_state)}
+
+        {:error, reason} ->
+          Logger.warning(
+            "Failed to spawn creature #{spawn_def.creature_id} at #{inspect(spawn_def.position)}: #{inspect(reason)}"
+          )
+
+          {count, cs}
+      end
+    end)
+  end
+
+  defp spawn_creature_from_def(spawn_def, world_id) do
+    creature_id = spawn_def.creature_id
+    [x, y, z] = spawn_def.position
+    position = {x, y, z}
+
+    case get_creature_template(creature_id, spawn_def) do
+      {:error, reason} ->
+        {:error, reason}
+
+      {:ok, template, display_info, outfit_info} ->
+        guid = WorldManager.generate_guid(:creature)
+
+        # The level the client is told (the spawn's captured Level stat, else
+        # the template's) and the max health it derives from it.
+        level = spawn_level(spawn_def, template.level)
+        max_health = BezgelorWorld.CreatureProperties.max_health(creature_id, level)
+        max_health = if max_health > 0, do: max_health, else: template.max_health
+
+        entity = %Entity{
+          guid: guid,
+          type: :creature,
+          name: template.name,
+          display_info: display_info,
+          outfit_info: outfit_info,
+          faction: spawn_def[:faction1] || faction_to_int(template.faction),
+          level: level,
+          position: position,
+          creature_id: creature_id,
+          health: max_health,
+          max_health: max_health
+        }
+
+        ai_opts =
+          if static_entity?(spawn_def),
+            do: [wander_enabled: false],
+            else: build_ai_options(spawn_def, world_id, position)
+
+        # Movement starts on the AI tick once the zone has players, which keeps
+        # server and client timing in sync.
+        {:ok,
+         %{
+           entity: entity,
+           template: template,
+           ai: AI.new(position, ai_opts),
+           spawn_position: position,
+           respawn_timer: nil,
+           spawn_def: Map.put(spawn_def, :vendor, vendor?(creature_id)),
+           world_id: world_id
+         }}
+    end
+  end
+
+  # NexusForever entity_stats Level (stat 10), as sent in ServerEntityCreate.
+  defp spawn_level(spawn_def, default) do
+    Enum.find_value(spawn_def[:stat_overrides] || [], default, fn
+      %{stat_id: 10, value: level} when level > 0 -> trunc(level)
+      _ -> nil
+    end)
+  end
+
+  # World objects spawned through the creature pipeline (NexusForever entity types
+  # Simple 10, AiTurret 13, SimpleCollidable 32: arrows, pads, barriers, holograms)
+  # never wander or auto-patrol; only NonPlayer (0) units move.
+  defp static_entity?(spawn_def), do: (spawn_def[:entity_type] || 0) != 0
+
+  # Vendors are created with HasInteractionPrereq, which is what makes the client
+  # show them as vendors (and give them a nameplate).
+  defp vendor?(creature_id) do
+    match?({:ok, _}, Store.get_vendor_by_creature(creature_id))
+  rescue
+    ArgumentError -> false
+  end
+
+  # AI options from the spawn definition:
+  #   - patrol_waypoints: [...] - pre-enriched patrol waypoints from entity_spline matching
+  #   - patrol_path: "path_name" - named patrol path from patrol_paths.json
+  #   - patrol_path_id: 123 - NexusForever entity_spline (Spline2 id + mode + speed)
+  #   - spline_id: 123 - numeric spline ID from client Spline2.tbl data
+  #   - auto_spline: true - opt-in: guess the nearest spline within 15 units
+  #   - wander: true - opt-in random wandering
+  # With none of these the creature stands still, like NexusForever spawns
+  # without an entity_spline.
+  defp build_ai_options(spawn_def, world_id, position) do
+    patrol_opts(spawn_def, world_id, position) ++
+      [wander_enabled: Map.get(spawn_def, :wander, false)]
+  end
+
+  defp patrol_opts(spawn_def, world_id, position) do
+    waypoints = Map.get(spawn_def, :patrol_waypoints)
+
+    cond do
+      is_list(waypoints) and length(waypoints) > 1 ->
+        [
+          patrol_waypoints: waypoints,
+          patrol_speed: Map.get(spawn_def, :patrol_speed, 3.0),
+          patrol_mode: Map.get(spawn_def, :patrol_mode, :cyclic)
+        ]
+
+      # NexusForever entity_spline: the client follows the Spline2 table spline
+      # itself (SetPositionSpline with the spline id, mode and speed).
+      spline_id = Map.get(spawn_def, :patrol_path_id) ->
+        table_spline_opts(spawn_def, spline_id, position)
+
+      spline_id = Map.get(spawn_def, :spline_id) ->
+        case Store.get_spline_as_patrol(spline_id) do
+          {:ok, patrol_data} ->
+            [
+              patrol_waypoints: patrol_data.waypoints,
+              patrol_speed: Map.get(spawn_def, :spline_speed, patrol_data.speed),
+              patrol_mode: Map.get(spawn_def, :spline_mode, patrol_data.mode)
+            ]
+
+          :error ->
+            Logger.warning("Spline #{spline_id} not found for creature spawn")
+            []
+        end
+
+      path_name = Map.get(spawn_def, :patrol_path) ->
+        case Store.get_patrol_path(path_name) do
+          {:ok, patrol_data} ->
+            [
+              patrol_waypoints: patrol_data.waypoints,
+              patrol_speed: patrol_data.speed,
+              patrol_mode: patrol_data.mode
+            ]
+
+          :error ->
+            Logger.warning("Patrol path '#{path_name}' not found for creature spawn")
+            []
+        end
+
+      Map.get(spawn_def, :auto_spline, false) ->
+        find_auto_spline(world_id, position)
+
+      true ->
+        []
+    end
+  end
+
+  # entity_spline Mode is the client's spline mode (0-10, all implemented by the
+  # client; 8, the most common, is an out-and-back patrol pausing once at each
+  # end). Speed -1 means the client times the spline from the nodes' frameTime.
+  # The creature starts at the point of its first pass nearest its spawn
+  # position (NexusForever captured spawns part-way along their patrols).
+  defp table_spline_opts(spawn_def, spline_id, position) do
+    mode = Map.get(spawn_def, :patrol_mode) || 0
+    speed = Map.get(spawn_def, :patrol_speed) || -1.0
+
+    with {:ok, spline} <- Store.get_spline(spline_id),
+         nodes =
+           Enum.map(spline.nodes, fn node ->
+             %{
+               position: {node.position0, node.position1, node.position2},
+               delay: node.delay || 0.0,
+               frame_time: node.frame_time || 0.0
+             }
+           end),
+         {:ok, patrol_spline} <-
+           Spline.new(spline_id, nodes, spline.spline_type || 1, mode, speed) do
+      [
+        patrol_spline: patrol_spline,
+        patrol_spline_elapsed: Spline.elapsed_nearest(patrol_spline, position)
+      ]
+    else
+      :error ->
+        Logger.warning("Spline #{spline_id} not found for creature spawn")
+        []
+
+      {:error, reason} ->
+        Logger.warning("Spline #{spline_id} unusable for creature spawn: #{inspect(reason)}")
+        []
+    end
+  end
+
+  # Opt-in: the nearest spline to the spawn position (15 units balances coverage
+  # with accuracy). The spatial index is built once, on first use.
+  defp find_auto_spline(world_id, position) do
+    case Store.find_nearest_spline_indexed(spline_index(), world_id, position, max_distance: 15.0) do
+      {:ok, spline_id, _distance} ->
+        case Store.get_spline_as_patrol(spline_id) do
+          {:ok, patrol_data} ->
+            [
+              patrol_waypoints: patrol_data.waypoints,
+              patrol_speed: patrol_data.speed,
+              patrol_mode: patrol_data.mode
+            ]
+
+          :error ->
+            Logger.warning("Spline #{spline_id} found but get_spline_as_patrol failed")
+            []
+        end
+
+      :none ->
+        []
+    end
+  end
+
+  defp spline_index do
+    case :persistent_term.get({__MODULE__, :spline_index}, nil) do
+      nil ->
+        index = Store.build_spline_spatial_index()
+        :persistent_term.put({__MODULE__, :spline_index}, index)
+        index
+
+      index ->
+        index
+    end
+  end
+
+  # Creature template: a hardcoded test template, else built from BezgelorData.
+  # Returns {:ok, template, display_info, outfit_info} or {:error, reason}.
+  defp get_creature_template(creature_id, spawn_def) do
+    case CreatureTemplate.get(creature_id) do
+      nil ->
+        case BezgelorData.get_creature(creature_id) do
+          {:ok, creature_data} -> build_template_from_data(creature_id, creature_data, spawn_def)
+          :error -> {:error, :template_not_found}
+        end
+
+      template ->
+        display_info =
+          if spawn_def[:display_info] && spawn_def.display_info > 0,
+            do: spawn_def.display_info,
+            else: template.display_info
+
+        {:ok, template, display_info, spawn_def[:outfit_info] || 0}
+    end
+  end
+
+  # A CreatureTemplate-compatible struct from BezgelorData. Its level, health
+  # and damage are placeholders: the spawn's level and CreatureLevel-based
+  # properties are what the client sees and spells use.
+  defp build_template_from_data(creature_id, creature_data, spawn_def) do
+    tier_id = Map.get(creature_data, :tier_id, 1)
+    difficulty_id = Map.get(creature_data, :difficulty_id, 1)
+    level = tier_to_level(tier_id)
+    {damage_min, damage_max} = calculate_damage(level, difficulty_id)
+    ai_type = archetype_to_ai_type(Map.get(creature_data, :archetype_id, 0))
+
+    template = %CreatureTemplate{
+      id: creature_id,
+      name: get_creature_name(creature_data),
+      level: level,
+      max_health: calculate_max_health(tier_id, difficulty_id, level),
+      faction: :hostile,
+      display_info: Map.get(creature_data, :display_group_id, 0),
+      ai_type: ai_type,
+      aggro_range: if(ai_type == :aggressive, do: 15.0, else: 0.0),
+      leash_range: 40.0,
+      respawn_time: 60_000,
+      xp_reward: level * 10,
+      loot_table_id: nil,
+      damage_min: damage_min,
+      damage_max: damage_max,
+      attack_speed: 2000
+    }
+
+    display_info =
+      if spawn_def[:display_info] && spawn_def.display_info > 0,
+        do: spawn_def.display_info,
+        else: template.display_info
+
+    # outfit_group_id controls the creature's clothing/appearance
+    outfit_info =
+      if spawn_def[:outfit_info] && spawn_def.outfit_info > 0,
+        do: spawn_def.outfit_info,
+        else: Map.get(creature_data, :outfit_group_id, 0)
+
+    {:ok, template, display_info, outfit_info}
+  end
+
+  defp get_creature_name(creature_data) do
+    case BezgelorData.get_text(Map.get(creature_data, :name_text_id, 0)) do
+      {:ok, text} -> text
+      :error -> "Creature #{Map.get(creature_data, :id, 0)}"
+    end
+  end
+
+  defp tier_to_level(tier_id) do
+    case tier_id do
+      1 -> Enum.random(1..10)
+      2 -> Enum.random(10..20)
+      3 -> Enum.random(20..35)
+      4 -> Enum.random(35..50)
+      _ -> Enum.random(1..50)
+    end
+  end
+
+  defp calculate_max_health(tier_id, difficulty_id, level) do
+    tier_mult =
+      case tier_id do
+        2 -> 1.5
+        3 -> 2.0
+        4 -> 3.0
+        _ -> 1.0
+      end
+
+    difficulty_mult =
+      case difficulty_id do
+        2 -> 2.0
+        3 -> 5.0
+        4 -> 10.0
+        _ -> 1.0
+      end
+
+    round((50 + level * 20) * tier_mult * difficulty_mult)
+  end
+
+  defp calculate_damage(level, difficulty_id) do
+    mult =
+      case difficulty_id do
+        2 -> 1.5
+        3 -> 2.0
+        4 -> 3.0
+        _ -> 1.0
+      end
+
+    {round((5 + level) * mult), round((10 + level * 2) * mult)}
+  end
+
+  defp archetype_to_ai_type(30), do: :passive
+  defp archetype_to_ai_type(31), do: :defensive
+  defp archetype_to_ai_type(_), do: :aggressive
+
+  defp faction_to_int(:hostile), do: 0
+  defp faction_to_int(:neutral), do: 1
+  defp faction_to_int(:friendly), do: 2
+  defp faction_to_int(_), do: 0
+
+  # -- helpers ----------------------------------------------------------------------
+
+  defp put(cs, creature_state),
+    do: %{cs | creatures: Map.put(cs.creatures, creature_state.entity.guid, creature_state)}
+
+  # A moving creature's entity.position is where its current leg ends (the client
+  # animates the leg from one command); spells and other readers want where it
+  # is now.
+  defp at_current_position(creature_state, now) do
+    case AI.current_position(creature_state.ai, now) do
+      nil -> creature_state
+      position -> put_in(creature_state.entity.position, position)
+    end
+  end
+
+  defp health_update(guid, health) do
+    {:server_entity_health_update,
+     encode_packet(%BezgelorProtocol.Packets.World.ServerEntityHealthUpdate{
+       unit_id: guid,
+       health: health
+     })}
+  end
+
+  defp death_state(guid, dead, rez_health) do
+    {:server_entity_death_state,
+     encode_packet(%BezgelorProtocol.Packets.World.ServerEntityDeathState{
+       unit_id: guid,
+       dead: dead,
+       rez_health: rez_health
+     })}
+  end
+
+  defp encode_packet(%module{} = packet) do
+    {:ok, writer} = module.write(packet, BezgelorProtocol.PacketWriter.new())
+    BezgelorProtocol.PacketWriter.to_binary(writer)
+  end
+
+  # Only players who were sent a creature know its unit id; anyone else would
+  # report "Unhandled network message" (see BezgelorWorld.CreatureViewers).
+  defp broadcast_to_viewers(creature_guid, {opcode, data}) do
+    creature_guid
+    |> CreatureViewers.viewers()
+    |> Enum.each(&BezgelorProtocol.Connection.send_packet(&1, opcode, data))
+  end
+
+  defp broadcast_entity_commands(creature_guid, commands) do
+    case CreatureViewers.viewers(creature_guid) do
+      [] ->
+        :ok
+
+      viewers ->
+        packet_data = CreatureMovement.encode(creature_guid, commands)
+
+        Enum.each(
+          viewers,
+          &BezgelorProtocol.Connection.send_packet(&1, :server_entity_command, packet_data)
+        )
+    end
+  end
+end

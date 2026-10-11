@@ -22,7 +22,6 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
               BezgelorWorld.Handler.AchievementHandler,
               BezgelorWorld.Cinematic.CinematicManager,
               BezgelorWorld.TriggerManager,
-              BezgelorWorld.Creature.ZoneManager,
               BezgelorWorld.CreatureManager,
               BezgelorWorld.WorldManager,
               BezgelorWorld.Zone.Instance,

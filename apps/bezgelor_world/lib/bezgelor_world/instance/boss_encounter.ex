@@ -710,7 +710,7 @@ defmodule BezgelorWorld.Instance.BossEncounter do
     new_adds =
       positions
       |> Enum.map(fn position ->
-        case CreatureManager.spawn_creature(creature_id, position) do
+        case CreatureManager.spawn_creature(creature_id, position, state.zone_id) do
           {:ok, guid} ->
             # Set initial aggro based on type
             set_add_aggro(state, guid, aggro_type)
@@ -781,7 +781,7 @@ defmodule BezgelorWorld.Instance.BossEncounter do
       end
 
     if target_guid do
-      CreatureManager.creature_enter_combat(creature_guid, target_guid)
+      CreatureManager.creature_enter_combat(state.zone_id, creature_guid, target_guid)
     end
   end
 
@@ -1043,7 +1043,7 @@ defmodule BezgelorWorld.Instance.BossEncounter do
     |> Enum.filter(fn add -> Map.get(add, :despawn_on_boss_death, true) end)
     |> Enum.each(fn add ->
       # Kill the add by dealing massive damage
-      case CreatureManager.damage_creature(add.guid, state.boss_guid || 0, 999_999_999) do
+      case CreatureManager.damage_creature(state.zone_id, add.guid, state.boss_guid || 0, 999_999_999) do
         {:ok, :killed, _} ->
           Logger.debug("Despawned add #{add.guid}")
         _ ->

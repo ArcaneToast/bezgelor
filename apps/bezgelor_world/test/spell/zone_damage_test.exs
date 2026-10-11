@@ -1,10 +1,10 @@
 defmodule BezgelorWorld.Spell.ZoneDamageTest do
   @moduledoc """
-  End to end in a zone: a player casts Kick at a hostile creature held by
-  CreatureManager; the creature loses health, its viewers are told, and a
+  End to end in a zone: a player casts Kick at a hostile creature of the same
+  zone instance; the creature loses health, its viewers are told, and a
   killing blow kills it.
   """
-  # Uses the application's CreatureManager.
+  # Uses the shared viewer registry.
   use ExUnit.Case, async: false
 
   alias BezgelorCore.{Entity, EntityId, Telegraph}
@@ -26,8 +26,8 @@ defmodule BezgelorWorld.Spell.ZoneDamageTest do
     position = Telegraph.point_for_telegraph(@pos, @yaw + :math.pi() / 2, 4.0)
     {:ok, guid} = CreatureManager.spawn_creature(1, position, world_id)
 
-    :sys.replace_state(CreatureManager, fn state ->
-      update_in(state, [:creatures, guid], fn c ->
+    :ok =
+      Instance.update_creature({world_id, 1}, guid, fn c ->
         c
         # No deflect or glance rolls: the creature's real stats include small chances.
         |> Map.put(
@@ -41,12 +41,11 @@ defmodule BezgelorWorld.Spell.ZoneDamageTest do
         )
         |> Map.put(:spawn_def, %{faction1: 171, faction2: 171, entity_type: 0})
       end)
-    end)
 
     guid
   end
 
-  # Forwards each packet the zone or CreatureManager sends this "connection".
+  # Forwards each packet the zone sends this "connection".
   defp fake_connection do
     test = self()
 

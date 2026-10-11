@@ -31,22 +31,20 @@ defmodule BezgelorWorld.Application do
     # This breaks the compile-time dependency from protocol to world layer
     BezgelorWorld.HandlerRegistration.register_all()
 
-    # Always start WorldManager, CreatureManager, HarvestNodeManager, and Zone infrastructure
+    # Always start WorldManager, HarvestNodeManager, and Zone infrastructure
+    # (zone instances own their creatures)
     base_children = [
       # Realm health monitor (marks current realm online, monitors others)
       BezgelorWorld.RealmMonitor,
       BezgelorWorld.WorldManager,
-      # TickScheduler must start before CreatureManager and BuffManager (they register with it)
+      # TickScheduler must start before BuffManager (it registers with it)
       BezgelorWorld.TickScheduler,
-      BezgelorWorld.CreatureManager,
       BezgelorWorld.HarvestNodeManager,
       BezgelorWorld.BuffManager,
       # Corpse manager for loot pickup
       BezgelorWorld.CorpseManager,
       # Registry for zone instance processes
       {Registry, keys: :unique, name: BezgelorWorld.ZoneRegistry},
-      # Registry for creature zone managers
-      {Registry, keys: :unique, name: BezgelorWorld.Creature.Registry},
       # Registry for instance processes (must start before supervisors)
       BezgelorWorld.Instance.Registry,
       # Dynamic supervisor for zone instances (5s shutdown)

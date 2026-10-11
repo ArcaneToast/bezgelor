@@ -21,7 +21,6 @@ defmodule BezgelorWorld.Zone.InstanceSupervisor do
   use DynamicSupervisor
 
   alias BezgelorWorld.Zone.Instance
-  alias BezgelorWorld.Creature.ZoneManager, as: CreatureZoneManager
   alias BezgelorWorld.EventManagerSupervisor
   alias BezgelorWorld.ProcessLookup
 
@@ -51,9 +50,6 @@ defmodule BezgelorWorld.Zone.InstanceSupervisor do
       {:ok, pid} ->
         Logger.info("Started zone instance: zone=#{zone_id} instance=#{instance_id}")
 
-        # Start a per-zone creature manager for AI processing
-        start_creature_manager(zone_id, instance_id)
-
         # Also start an EventManager for this zone instance
         EventManagerSupervisor.start_manager(zone_id, instance_id)
         {:ok, pid}
@@ -68,27 +64,6 @@ defmodule BezgelorWorld.Zone.InstanceSupervisor do
     end
   end
 
-  # Start a creature manager for a zone instance
-  defp start_creature_manager(zone_id, instance_id) do
-    creature_spec = {
-      CreatureZoneManager,
-      [zone_id: zone_id, instance_id: instance_id]
-    }
-
-    case DynamicSupervisor.start_child(__MODULE__, creature_spec) do
-      {:ok, _pid} ->
-        Logger.debug("Started creature manager: zone=#{zone_id} instance=#{instance_id}")
-        :ok
-
-      {:error, {:already_started, _pid}} ->
-        :ok
-
-      {:error, reason} ->
-        Logger.error("Failed to start creature manager: #{inspect(reason)}")
-        {:error, reason}
-    end
-  end
-
   @doc """
   Stop a zone instance.
   """
@@ -99,27 +74,11 @@ defmodule BezgelorWorld.Zone.InstanceSupervisor do
         {:error, :not_found}
 
       pid ->
-        # Stop the creature manager first
-        stop_creature_manager(zone_id, instance_id)
-
         # Stop the EventManager
         EventManagerSupervisor.stop_manager(zone_id, instance_id)
 
         DynamicSupervisor.terminate_child(__MODULE__, pid)
         Logger.info("Stopped zone instance: zone=#{zone_id} instance=#{instance_id}")
-        :ok
-    end
-  end
-
-  # Stop the creature manager for a zone instance
-  defp stop_creature_manager(zone_id, instance_id) do
-    case CreatureZoneManager.whereis(zone_id, instance_id) do
-      nil ->
-        :ok
-
-      pid ->
-        DynamicSupervisor.terminate_child(__MODULE__, pid)
-        Logger.debug("Stopped creature manager: zone=#{zone_id} instance=#{instance_id}")
         :ok
     end
   end

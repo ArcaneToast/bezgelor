@@ -1,5 +1,5 @@
 defmodule BezgelorWorld.CreatureViewTest do
-  # Not async: uses the shared CreatureManager and viewer registry.
+  # Not async: uses the shared viewer registry and fixed world ids.
   use ExUnit.Case, async: false
 
   alias BezgelorProtocol.CreatureView
@@ -8,7 +8,18 @@ defmodule BezgelorWorld.CreatureViewTest do
   @world 910_001
 
   setup do
-    on_exit(fn -> CreatureViewers.remove_all(self()) end)
+    # The world's zone instance owns its creatures.
+    alias BezgelorWorld.Zone.InstanceSupervisor
+
+    for world <- [@world, @world + 1] do
+      {:ok, _} = InstanceSupervisor.start_instance(world, 1, %{id: world, name: "Test"})
+    end
+
+    on_exit(fn ->
+      CreatureViewers.remove_all(self())
+      for world <- [@world, @world + 1], do: InstanceSupervisor.stop_instance(world, 1)
+    end)
+
     :ok
   end
 
@@ -90,7 +101,9 @@ defmodule BezgelorWorld.CreatureViewTest do
   test "a creature killed in view stays in view as a corpse" do
     {:ok, guid} = CreatureManager.spawn_creature(1, {15_000.0, 0.0, 15_000.0}, @world)
     {_packets, session} = CreatureView.enter_world(%{}, @world, {15_000.0, 0.0, 15_000.0})
-    {:ok, :killed, _} = CreatureManager.damage_creature(guid, 12_345, 100_000)
+    {:ok, :killed, _} = CreatureManager.damage_creature(@world, guid, 12_345, 100_000)
+    # Its viewers (this "connection") are told it died.
+    assert [:server_entity_health_update, :server_entity_death_state] = receive_sent()
 
     # A later re-sync (in-client, a second after the kill) used to destroy it.
     state =

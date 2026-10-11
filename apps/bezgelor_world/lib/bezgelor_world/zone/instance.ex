@@ -47,8 +47,9 @@ defmodule BezgelorWorld.Zone.Instance do
     ServerEntityStatUpdateFloat
   }
 
-  alias BezgelorWorld.{CreatureManager, HarvestNodeManager}
+  alias BezgelorWorld.HarvestNodeManager
   alias BezgelorWorld.Spell.{Caster, DefaultAttack, PlayerProperties, Unit, Vital}
+  alias BezgelorWorld.Zone.Creatures
 
   require Logger
 
@@ -62,8 +63,14 @@ defmodule BezgelorWorld.Zone.Instance do
           spatial_grid: SpatialGrid.t(),
           players: MapSet.t(non_neg_integer()),
           creatures: MapSet.t(non_neg_integer()),
-          player_info: %{non_neg_integer() => player_info()}
+          player_info: %{non_neg_integer() => player_info()},
+          zone_creatures: Creatures.t()
         }
+
+  # Creature AI tick: combat every tick; idle movement (patrols, wandering)
+  # every @idle_ticks ticks, the 1 s of the old shared tick.
+  @creature_tick_ms 250
+  @idle_ticks 4
 
   # Per-player data the instance needs besides the entity.
   @type player_info :: %{
@@ -317,6 +324,65 @@ defmodule BezgelorWorld.Zone.Instance do
     GenServer.cast(via_tuple(zone_id, instance_id), {:broadcast, message})
   end
 
+  @doc "Spawn a creature from a CreatureTemplate (test templates, encounter adds)."
+  @spec spawn_creature({non_neg_integer(), instance_id()}, non_neg_integer(), tuple()) ::
+          {:ok, non_neg_integer()} | {:error, term()}
+  def spawn_creature({zone_id, instance_id}, template_id, position) do
+    GenServer.call(
+      via_tuple(zone_id, instance_id),
+      {:spawn_creature, template_id, position},
+      @call_timeout
+    )
+  end
+
+  @doc "Creatures within range of a position (`include_dead`: corpses too)."
+  @spec creatures_in_range({non_neg_integer(), instance_id()}, tuple(), float(), boolean()) ::
+          [map()]
+  def creatures_in_range({zone_id, instance_id}, position, range, include_dead \\ false) do
+    GenServer.call(
+      via_tuple(zone_id, instance_id),
+      {:creatures_in_range, position, range, include_dead},
+      @call_timeout
+    )
+  end
+
+  @doc "A creature of this instance, or nil (also nil if the instance isn't running)."
+  @spec get_creature({non_neg_integer(), instance_id()}, non_neg_integer()) :: map() | nil
+  def get_creature({zone_id, instance_id}, guid) do
+    GenServer.call(via_tuple(zone_id, instance_id), {:get_creature, guid}, @call_timeout)
+  catch
+    :exit, {:noproc, _} -> nil
+  end
+
+  @doc "Damage a creature (threat, combat, death); see `Zone.Creatures.damage/5`."
+  @spec damage_creature(
+          {non_neg_integer(), instance_id()},
+          non_neg_integer(),
+          non_neg_integer(),
+          non_neg_integer()
+        ) :: {:ok, :damaged | :killed, map()} | {:error, term()}
+  def damage_creature({zone_id, instance_id}, guid, attacker_guid, amount) do
+    GenServer.call(
+      via_tuple(zone_id, instance_id),
+      {:damage_creature, guid, attacker_guid, amount},
+      @call_timeout
+    )
+  end
+
+  @doc "Put a creature in combat with a target."
+  @spec creature_enter_combat({non_neg_integer(), instance_id()}, non_neg_integer(), non_neg_integer()) ::
+          :ok
+  def creature_enter_combat({zone_id, instance_id}, guid, target_guid) do
+    GenServer.cast(via_tuple(zone_id, instance_id), {:creature_enter_combat, guid, target_guid})
+  end
+
+  @doc "Replace a creature's state with `fun.(state)` (tests, scripted encounters)."
+  @spec update_creature({non_neg_integer(), instance_id()}, non_neg_integer(), (map() -> map())) ::
+          :ok
+  def update_creature({zone_id, instance_id}, guid, fun) do
+    GenServer.call(via_tuple(zone_id, instance_id), {:update_creature, guid, fun}, @call_timeout)
+  end
+
   @doc """
   Get zone info.
   """
@@ -348,7 +414,8 @@ defmodule BezgelorWorld.Zone.Instance do
       spatial_grid: SpatialGrid.new(50.0),
       players: MapSet.new(),
       creatures: MapSet.new(),
-      player_info: %{}
+      player_info: %{},
+      zone_creatures: Creatures.new(zone_id)
     }
 
     Logger.info("Zone instance started: #{zone_data[:name] || zone_id} (instance #{instance_id})")
@@ -359,12 +426,13 @@ defmodule BezgelorWorld.Zone.Instance do
 
   @impl true
   def handle_continue(:load_spawns, state) do
-    # Load spawns asynchronously - don't block zone startup
-    # Managers log results directly
-    CreatureManager.load_zone_spawns_async(state.zone_id)
+    # Creatures are this instance's own (a large world takes well under a
+    # second); harvest nodes still load in their manager.
+    {_count, zone_creatures} = Creatures.load_spawns(state.zone_creatures)
     HarvestNodeManager.load_zone_spawns_async(state.zone_id)
+    Process.send_after(self(), {:creature_tick, 0}, @creature_tick_ms)
 
-    {:noreply, state}
+    {:noreply, %{state | zone_creatures: zone_creatures}}
   end
 
   @impl true
@@ -466,6 +534,15 @@ defmodule BezgelorWorld.Zone.Instance do
 
     {:noreply,
      update_caster(state, guid, fn caster, unit -> traced_cast(caster, request, unit, now) end)}
+  end
+
+  @impl true
+  def handle_cast({:creature_enter_combat, guid, target_guid}, state) do
+    {:noreply,
+     %{
+       state
+       | zone_creatures: Creatures.enter_combat(state.zone_creatures, guid, target_guid, now())
+     }}
   end
 
   @impl true
@@ -699,6 +776,32 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   @impl true
+  def handle_call({:spawn_creature, template_id, position}, _from, state) do
+    {result, zone_creatures} = Creatures.spawn(state.zone_creatures, template_id, position)
+    {:reply, result, %{state | zone_creatures: zone_creatures}}
+  end
+
+  def handle_call({:creatures_in_range, position, range, include_dead}, _from, state) do
+    {:reply, Creatures.in_range(state.zone_creatures, position, range, include_dead, now()),
+     state}
+  end
+
+  def handle_call({:get_creature, guid}, _from, state) do
+    {:reply, Creatures.get(state.zone_creatures, guid, now()), state}
+  end
+
+  def handle_call({:damage_creature, guid, attacker_guid, amount}, _from, state) do
+    {result, zone_creatures} =
+      Creatures.damage(state.zone_creatures, guid, attacker_guid, amount, now())
+
+    {:reply, result, %{state | zone_creatures: zone_creatures}}
+  end
+
+  def handle_call({:update_creature, guid, fun}, _from, state) do
+    {:reply, :ok, %{state | zone_creatures: Creatures.update(state.zone_creatures, guid, fun)}}
+  end
+
+  @impl true
   def handle_call(:player_count, _from, state) do
     {:reply, MapSet.size(state.players), state}
   end
@@ -710,7 +813,7 @@ defmodule BezgelorWorld.Zone.Instance do
       instance_id: state.instance_id,
       zone_name: Map.get(state.zone_data, :name, "Unknown"),
       player_count: MapSet.size(state.players),
-      creature_count: MapSet.size(state.creatures),
+      creature_count: MapSet.size(state.creatures) + Creatures.count(state.zone_creatures),
       total_entities: map_size(state.entities)
     }
 
@@ -746,6 +849,23 @@ defmodule BezgelorWorld.Zone.Instance do
      update_caster(state, guid, fn caster, unit ->
        Caster.execute(caster, cast_id, unit, now, spell_world(state))
      end)}
+  end
+
+  # Creature AI. Skipped (but kept ticking) while nothing needs it.
+  def handle_info({:creature_tick, n}, state) do
+    Process.send_after(self(), {:creature_tick, n + 1}, @creature_tick_ms)
+    players? = MapSet.size(state.players) > 0
+
+    zone_creatures =
+      if rem(n, @idle_ticks) == 0,
+        do: Creatures.tick(state.zone_creatures, players?, now()),
+        else: state.zone_creatures
+
+    {:noreply, %{state | zone_creatures: zone_creatures}}
+  end
+
+  def handle_info({:respawn_creature, guid}, state) do
+    {:noreply, %{state | zone_creatures: Creatures.respawn(state.zone_creatures, guid)}}
   end
 
   # A player's connection died without calling leave/2.
@@ -794,9 +914,8 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   # The zone's player count, kept in its ZoneRegistry value so that other
-  # processes (the creature AI tick, via InstanceSupervisor.list_zones_with_players)
-  # can read it without calling the zone. A call would deadlock while the zone
-  # is itself waiting on a call into CreatureManager.
+  # processes (InstanceSupervisor.list_zones_with_players) can read it without
+  # calling the zone.
   defp publish_player_count(state) do
     Registry.update_value(
       BezgelorWorld.ZoneRegistry,
@@ -844,15 +963,33 @@ defmodule BezgelorWorld.Zone.Instance do
           {:arity, 3} -> fun.(caster, player_unit(entity, info), info)
         end
 
-      {vital_actions, actions} = Enum.split_with(actions, &match?({:modify_vital, _, _, _}, &1))
+      {state_actions, actions} = Enum.split_with(actions, &state_action?/1)
       Enum.each(actions, &perform_spell_action(state, guid, info, &1))
       state = %{state | player_info: Map.put(state.player_info, guid, %{info | caster: caster})}
-
-      Enum.reduce(vital_actions, state, fn {:modify_vital, target, vital, delta}, state ->
-        modify_vital(state, target, vital, delta)
-      end)
+      Enum.reduce(state_actions, state, &apply_state_action(&2, guid, &1))
     else
       _ -> state
+    end
+  end
+
+  # Caster actions that change the zone's state (applied in order after the
+  # caster is stored) rather than only sending packets or scheduling.
+  defp state_action?({:modify_vital, _, _, _}), do: true
+  defp state_action?({:damage, _, _}), do: true
+  defp state_action?(_action), do: false
+
+  defp apply_state_action(state, _guid, {:modify_vital, target, vital, delta}),
+    do: modify_vital(state, target, vital, delta)
+
+  # Damage to a creature: health, threat, combat and death, told to its viewers.
+  defp apply_state_action(state, guid, {:damage, target_guid, amount}) do
+    case Creatures.damage(state.zone_creatures, target_guid, guid, amount, now()) do
+      {{:error, reason}, _} ->
+        Logger.debug("Spell damage to #{target_guid} not applied: #{inspect(reason)}")
+        state
+
+      {_result, zone_creatures} ->
+        %{state | zone_creatures: zone_creatures}
     end
   end
 
@@ -929,20 +1066,16 @@ defmodule BezgelorWorld.Zone.Instance do
   defp perform_spell_action(_state, guid, _info, {:schedule_threshold, delay_ms, spell4_id}),
     do: Process.send_after(self(), {:spell_threshold, guid, spell4_id}, max(delay_ms, 0))
 
-  # CreatureManager owns creature health and tells the creature's viewers.
-  defp perform_spell_action(_state, guid, _info, {:damage, target_guid, amount}),
-    do: CreatureManager.apply_spell_damage_async(target_guid, guid, amount)
-
-  # What a cast executing in this zone can hit: creatures (from CreatureManager,
-  # keyed by this zone's world id) and the zone's players.
+  # What a cast executing in this zone can hit: its creatures and its players,
+  # as they are now.
   defp spell_world(state) do
+    now = now()
+
     %{
       units_near: fn position, radius ->
-        creature_query([], fn ->
-          state.zone_id
-          |> CreatureManager.get_creatures_in_range(position, radius)
-          |> Enum.map(&Unit.from_creature/1)
-        end)
+        state.zone_creatures
+        |> Creatures.in_range(position, radius, false, now)
+        |> Enum.map(&Unit.from_creature/1)
       end,
       unit: fn guid ->
         case Map.get(state.player_info, guid) do
@@ -950,25 +1083,14 @@ defmodule BezgelorWorld.Zone.Instance do
             player_unit(Map.fetch!(state.entities, guid), info)
 
           nil ->
-            creature_query(nil, fn ->
-              case CreatureManager.get_creature(guid) do
-                %{entity: _} = creature -> Unit.from_creature(creature)
-                _ -> nil
-              end
-            end)
+            case Creatures.get(state.zone_creatures, guid, now) do
+              %{entity: _} = creature -> Unit.from_creature(creature)
+              nil -> nil
+            end
         end
       end
     }
   end
 
-  # A CreatureManager read for a cast. If CreatureManager is too busy to answer
-  # (loading a large world's spawns, say), the cast hits nothing rather than
-  # the timeout taking down the zone and every player in it.
-  defp creature_query(default, fun) do
-    fun.()
-  catch
-    :exit, {:timeout, _} = reason ->
-      Logger.warning("CreatureManager query for a cast failed: #{inspect(reason)}")
-      default
-  end
+  defp now, do: System.monotonic_time(:millisecond)
 end
