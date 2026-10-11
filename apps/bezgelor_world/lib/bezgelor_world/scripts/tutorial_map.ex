@@ -1,7 +1,8 @@
 defmodule BezgelorWorld.Scripts.TutorialMap do
   @moduledoc """
-  The New Player Experience's map script (world 3460; NF `TutorialMapScript`,
-  which only queues the awakening cinematic). It runs the tutorial chain from
+  The tutorial maps' script: the New Player Experience (world 3460; NF
+  `TutorialMapScript`, which only queues the awakening cinematic) and the
+  Exile arkship (world 1537, `BezgelorWorld.Tutorial.Arkship`). It runs the tutorial chain from
   the world's instance data (`BezgelorWorld.Tutorial`, whose moduledoc lists
   what the server does): arrival, the quests nobody gives or receives, the
   projectors, the Primal Manifestations, the construct and the departure to
@@ -13,7 +14,7 @@ defmodule BezgelorWorld.Scripts.TutorialMap do
   Logging `[Tutorial]`; telemetry `[:bezgelor, :tutorial, :arrival | :step |
   :departure]`.
   """
-  use BezgelorWorld.Script, map: 3460, kind: :instanced_map
+  use BezgelorWorld.Script, map: [3460, 1537], kind: :instanced_map
 
   require Logger
 
@@ -35,7 +36,7 @@ defmodule BezgelorWorld.Scripts.TutorialMap do
         :ok
 
       spec ->
-        actions = Tutorial.arrival(spec, player, quests(ctx, player.guid), s.spawned?)
+        actions = engine(spec).arrival(spec, player, quests(ctx, player.guid), s.spawned?)
         construct? = s.construct? or Enum.any?(actions, &construct_spawn?/1)
 
         :telemetry.execute([:bezgelor, :tutorial, :arrival], %{count: 1}, %{
@@ -59,7 +60,7 @@ defmodule BezgelorWorld.Scripts.TutorialMap do
     s = Context.state(ctx)
 
     with %{} = spec <- s.spec,
-         [_ | _] = actions <- Tutorial.quest_changed(spec, player, quest_id, new, quests(ctx, player.guid)) do
+         [_ | _] = actions <- engine(spec).quest_changed(spec, player, quest_id, new, quests(ctx, player.guid)) do
       :telemetry.execute([:bezgelor, :tutorial, :step], %{count: 1}, %{quest_id: quest_id, state: new, character_id: player.character_id})
 
       Logger.info("[Tutorial] #{player.name}: quest #{quest_id} #{inspect(old)} -> #{inspect(new)}",
@@ -78,7 +79,7 @@ defmodule BezgelorWorld.Scripts.TutorialMap do
 
     with %{} = spec <- s.spec,
          [_ | _] = actions <-
-           Tutorial.objective_changed(spec, player, quest_id, index, quests(ctx, player.guid), s.construct?) do
+           engine(spec).objective_changed(spec, player, quest_id, index, quests(ctx, player.guid), s.construct?) do
       construct? = Enum.any?(actions, &construct_spawn?/1)
       if construct?, do: Logger.info("[Tutorial] #{player.name}: the construct appears", character_id: player.character_id)
       {actions, %{s | construct?: s.construct? or construct?}}
@@ -92,7 +93,7 @@ defmodule BezgelorWorld.Scripts.TutorialMap do
     s = Context.state(ctx)
 
     with %{} = spec <- s.spec,
-         [_ | _] = actions <- Tutorial.activated(spec, player, unit, kind, quests(ctx, player.guid)) do
+         [_ | _] = actions <- engine(spec).activated(spec, player, unit, kind, quests(ctx, player.guid)) do
       if Enum.any?(actions, &match?({:teleport, _, %{world_id: w}} when w != spec.world_id, &1)),
         do: :telemetry.execute([:bezgelor, :tutorial, :departure], %{count: 1}, %{character_id: player.character_id, creature_id: unit.creature_id})
 
@@ -134,6 +135,10 @@ defmodule BezgelorWorld.Scripts.TutorialMap do
       _ -> :ok
     end
   end
+
+  # The New Player Experience's rules, or the arkships'.
+  defp engine(%{variant: "arkship"}), do: BezgelorWorld.Tutorial.Arkship
+  defp engine(_spec), do: Tutorial
 
   defp quests(ctx, guid) do
     fn quest_id ->

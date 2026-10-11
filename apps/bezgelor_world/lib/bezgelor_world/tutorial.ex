@@ -60,6 +60,7 @@ defmodule BezgelorWorld.Tutorial do
   @spec spec(non_neg_integer()) :: map() | nil
   def spec(world_id) do
     case BezgelorData.Instances.for_world(world_id) do
+      %{"tutorial" => %{"variant" => "arkship"} = t} = doc -> BezgelorWorld.Tutorial.Arkship.parse(t, doc)
       %{"tutorial" => %{} = t} = doc -> parse(t, doc)
       _ -> nil
     end

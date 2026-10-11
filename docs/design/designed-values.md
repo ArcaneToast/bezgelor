@@ -2200,6 +2200,29 @@ Research: `docs/research/2026-10-11-npe.md`. Data: `apps/bezgelor_data/priv/data
 - **ServerCharacterCreate's Result is 6 bits (the client's unpack); NF writes
   3, which truncated every failure code above 7.** Status: NF deviation.
 
+- **The Exile arkship (world 1537, the 2015 Reloaded Gambler's Ruin) is a
+  `tutorial` instanced map whose 57 spawns are placed on the map's own
+  WorldLocation2 anchors** (no capture exists): givers and receivers on their
+  quest's receiver location, enemies on circles inside their objective's
+  area, objects on their objective markers. Data:
+  `apps/bezgelor_data/priv/data/instances/exile-arkship.json`
+  (`tools/research/npe/gen_arkship.py`, every spawn labelled). Status: guess
+  (docs/dungeons/exile-arkship.md).
+- **The arkship's tram and teleporters move the player when their "Ride the
+  tram" / "Take the teleporter" EnterArea objective completes**, to the next
+  deck's arrival anchor; the Cryo Awakening Protocol's completion wakes the
+  character in the Cryogenics Bay. No Spell4 Teleport effect points into the
+  map, so they were server scripts. Where: `Tutorial.Arkship`
+  (`objective_teleports`, `quest_teleports`). Status: designed (arrival
+  anchors guessed).
+- **Green Thumb's escort: reaching a planter delivers every veggie rescued so
+  far.** Escorts (followers) are not built. Where: `Tutorial.Arkship.escort/5`.
+  Status: designed.
+- **The arkship is entered with `!instance enter 1537` (or the portal's
+  instance tools); character creation offers no Arkship start**, as the final
+  client's CharacterCreation table disables every Arkship row. Status:
+  designed.
+
 ## Logging, testing and tooling
 
 - **The headless client oracle-checks each received batch in parallel**
