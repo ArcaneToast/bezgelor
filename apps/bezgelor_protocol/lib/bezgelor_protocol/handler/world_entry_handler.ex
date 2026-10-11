@@ -165,10 +165,11 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
     # introduces this player and the players already there to each other.
     # A teleport has already left the old instance (BezgelorProtocol.Teleport).
     leave_other_zone(previous_zone, world_id, instance_id, guid)
-    enter_zone(world_id, instance_id, entity, character)
+    enter_zone(world_id, instance_id, entity, character, carried_cooldowns(state))
 
     # NexusForever Player.OnEnteredWorld: the teleport (if any) is complete.
-    state = update_in(state.session_data, &Map.delete(&1, :pending_teleport))
+    state =
+      update_in(state.session_data, &Map.drop(&1, [:pending_teleport, :carried_cooldowns]))
 
     # Build ServerPlayerEnteredWorld packet - this dismisses the loading screen
     entered_world_writer = PacketWriter.new()
@@ -258,10 +259,20 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
     :exit, _ -> :ok
   end
 
-  defp enter_zone(world_id, instance_id, entity, character) do
+  # Spell cooldowns a teleport carried over (deadlines), as remaining ms.
+  defp carried_cooldowns(state) do
+    now = System.monotonic_time(:millisecond)
+
+    for {id, deadline} <- state.session_data[:carried_cooldowns] || %{},
+        deadline > now,
+        into: %{},
+        do: {id, deadline - now}
+  end
+
+  defp enter_zone(world_id, instance_id, entity, character, cooldowns) do
     case InstanceSupervisor.get_or_start_instance(world_id, instance_id) do
       {:ok, _pid} ->
-        ZoneInstance.enter({world_id, instance_id}, entity, character, self())
+        ZoneInstance.enter({world_id, instance_id}, entity, character, self(), cooldowns)
 
       {:error, reason} ->
         Logger.error(

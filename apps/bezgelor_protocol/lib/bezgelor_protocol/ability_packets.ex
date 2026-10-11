@@ -117,9 +117,14 @@ defmodule BezgelorProtocol.AbilityPackets do
 
   defp saved_action_sets(_character), do: %{}
 
-  @doc "Encoded `{opcode, payload}` packets to send after ServerPlayerCreate."
-  @spec initial_packets(map()) :: [{atom(), binary()}]
-  def initial_packets(character) do
+  @doc """
+  Encoded `{opcode, payload}` packets to send after ServerPlayerCreate.
+  `cooldowns` (`%{spell4_id => remaining_ms}`) go in ServerCooldownList
+  (NexusForever SpellManager.SendInitialPackets; after a teleport, the
+  cooldowns carried over).
+  """
+  @spec initial_packets(map(), map()) :: [{atom(), binary()}]
+  def initial_packets(character, cooldowns \\ %{}) do
     abilities = abilities(character)
 
     item_packets =
@@ -155,7 +160,14 @@ defmodule BezgelorProtocol.AbilityPackets do
 
     amps = for spec <- 0..(@max_action_sets - 1), do: encode(%ServerAmpList{spec_index: spec})
 
-    item_packets ++ [book, points] ++ action_sets ++ amps ++ [encode(%ServerCooldownList{})]
+    running =
+      for {spell4_id, ms} <- Enum.sort(cooldowns),
+          ms > 0,
+          do: %{spell_id: spell4_id, time_remaining_ms: ms}
+
+    cooldown_list = %ServerCooldownList{cooldowns: running}
+
+    item_packets ++ [book, points] ++ action_sets ++ amps ++ [encode(cooldown_list)]
   end
 
   @doc """

@@ -1,0 +1,161 @@
+defmodule BezgelorWorld.Travel.RapidTransportTest do
+  @moduledoc """
+  Rapid Transport end to end (NexusForever ClientRapidTransportHandler ->
+  Spell4 82922 -> RapidTransport effect -> Player.TeleportTo), with the spell's
+  cooldown carried to the destination. The test process is the connection.
+  """
+  use ExUnit.Case, async: false
+
+  alias BezgelorCore.EntityId
+  alias BezgelorDb.{Accounts, Characters, Realms, Repo}
+  alias BezgelorProtocol.{Connection, PacketReader, PacketWriter, Teleport}
+  alias BezgelorProtocol.Handler.{CharacterSelectHandler, WorldEntryHandler}
+  alias BezgelorWorld.Handler.RapidTransportHandler
+  alias BezgelorWorld.Spell.Caster
+  alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
+
+  @moduletag :database
+
+  @world_a 625
+  # TaxiNode 9: WorldLocation2 17240 in world 170, AutoUnlockLevel 0.
+  @node 9
+  @node_world 170
+  # TaxiNode 5: AutoUnlockLevel 3.
+  @level_3_node 5
+  @rapid_transport 82922
+
+  setup do
+    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
+    Ecto.Adapters.SQL.Sandbox.mode(Repo, {:shared, self()})
+
+    {:ok, account} =
+      Accounts.create_account("taxi#{System.unique_integer([:positive])}@test.com", "password123")
+
+    realm =
+      List.first(Realms.list_realms()) ||
+        elem(Realms.create_realm(%{name: "TaxiRealm", address: "127.0.0.1", port: 24000, type: :pve}), 1)
+
+    {:ok, character} =
+      Characters.create_character(account.id, %{
+        realm_id: realm.id,
+        name: "Taxitester#{System.unique_integer([:positive])}",
+        sex: 0,
+        race: 1,
+        class: 1,
+        faction_id: 167,
+        world_id: @world_a,
+        world_zone_id: 0,
+        location_x: 160.0,
+        location_y: -952.0,
+        location_z: 350.0
+      })
+
+    on_exit(fn ->
+      for world <- [@world_a, @node_world], do: InstanceSupervisor.stop_instance(world, 1)
+    end)
+
+    state = %Connection{
+      connection_type: :world,
+      state: :authenticated,
+      buffer: <<>>,
+      session_data: %{account_id: account.id}
+    }
+
+    {:reply_multi_world_encrypted, _, state} =
+      CharacterSelectHandler.handle(<<character.id::little-64>>, state)
+
+    {:reply_multi_world_encrypted, _, state} = WorldEntryHandler.handle(<<>>, state)
+    flush()
+
+    {:ok, character: character, state: state, guid: EntityId.player(character.id)}
+  end
+
+  defp flush do
+    receive do
+      _ -> flush()
+    after
+      50 -> :ok
+    end
+  end
+
+  defp rapid_transport(node) do
+    PacketWriter.new()
+    |> PacketWriter.write_bits(node, 14)
+    |> PacketWriter.write_bits(1234, 32)
+    |> PacketWriter.to_binary()
+  end
+
+  # Read fields LSB-first as the client does: :u32 or a bit width.
+  defp fields(data, widths) do
+    {values, _} =
+      Enum.map_reduce(widths, PacketReader.new(data), fn
+        :u32, r -> {:ok, v, r} = PacketReader.read_uint32(r); {v, r}
+        n, r -> {:ok, v, r} = PacketReader.read_bits(r, n); {v, r}
+      end)
+
+    values
+  end
+
+  defp sent(opcode) do
+    receive do
+      {:"$gen_cast", {:send_packet, ^opcode, data}} -> data
+    after
+      1_000 -> flunk("#{opcode} not sent")
+    end
+  end
+
+  test "the cast's RapidTransport effect teleports to the node, cooldown carried over",
+       %{state: state, guid: guid} do
+    zone = {@world_a, 1}
+    assert {:ok, ^state} = RapidTransportHandler.handle(rapid_transport(@node), state)
+
+    # ServerSpellStart for Rapid Transport (5 s cast); run it now.
+    assert [1, @rapid_transport] = fields(sent(:server_spell_start), [:u32, 18])
+    [{pid, _}] = Registry.lookup(BezgelorWorld.ZoneRegistry, zone)
+    send(pid, {:spell_execute, guid, 1})
+
+    sent(:server_spell_cooldown_start)
+    sent(:server_spell_go)
+    assert_receive {:teleport_to, location}, 1_000
+    assert %{world_id: @node_world, position: {x, _, _}} = location
+    assert_in_delta x, 4330.6, 0.1
+
+    # What the connection does with it.
+    assert {:ok, packets, state} = Teleport.teleport_to(state, location)
+    assert Instance.player_count(zone) == 0
+
+    # The 1 h cooldown goes with the player: in the re-sent ServerCooldownList...
+    {:server_cooldown_list, list} = List.keyfind(packets, :server_cooldown_list, 0)
+    assert [1, 1, @rapid_transport] = fields(list, [:u32, 3, 18])
+
+    # ...and in the destination's caster.
+    {:reply_multi_world_encrypted, _, state} = WorldEntryHandler.handle(<<>>, state)
+    flush()
+    assert state.session_data.world_id == @node_world
+    refute Map.has_key?(state.session_data, :carried_cooldowns)
+
+    Instance.cast_spell({@node_world, 1}, guid, %{spell4_id: @rapid_transport, taxi_node: @node})
+    assert [_, @rapid_transport, result] = fields(sent(:server_spell_cast_result), [:u32, 18, 9])
+    assert result == Caster.cast_results().spell_cooldown
+  end
+
+  test "a node above the player's level or an unknown node is rejected", %{state: state} do
+    assert {:ok, ^state} = RapidTransportHandler.handle(rapid_transport(@level_3_node), state)
+    assert {:ok, ^state} = RapidTransportHandler.handle(rapid_transport(0x3FFF), state)
+    refute_receive {:"$gen_cast", {:send_packet, :server_spell_start, _}}, 200
+  end
+
+  test "Caster: RapidTransport and Teleport effects make teleport actions after SpellGo" do
+    unit = %{guid: 0x2000_0001, type: :player, position: {0.0, 0.0, 0.0}, rotation: {0.0, 0.0, 0.0},
+             level: 1, health: 100, max_health: 100, alive?: true, faction: 167}
+
+    {caster, _} = Caster.cast(Caster.new(), %{spell4_id: @rapid_transport, taxi_node: @node}, unit, 0)
+    {_caster, actions} = Caster.execute(caster, 1, unit, 5_000, %{})
+
+    go = Enum.find_index(actions, &match?({:to_all, :server_spell_go, _}, &1))
+    tp = Enum.find_index(actions, &match?({:teleport, _, _}, &1))
+    assert go < tp
+    assert {:teleport, 0x2000_0001, %{world_id: @node_world, rotation: {yaw, _, _}}} = Enum.at(actions, tp)
+    assert_in_delta yaw, 0.0, 1.0e-6
+  end
+end

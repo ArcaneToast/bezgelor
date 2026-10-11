@@ -41,10 +41,12 @@ defmodule BezgelorProtocol.MapEntry do
 
   @doc """
   The add-to-map packets for `character` at `spawn`, and the session with the
-  character, spawn and ability order recorded for world entry.
+  character, spawn and ability order recorded for world entry. `cooldowns`
+  (`%{spell4_id => remaining_ms}`) are spell cooldowns still running (carried
+  over by a teleport).
   """
-  @spec add_to_map(map(), map(), spawn()) :: {[{atom(), binary()}], map()}
-  def add_to_map(state, character, spawn) do
+  @spec add_to_map(map(), map(), spawn(), map()) :: {[{atom(), binary()}], map()}
+  def add_to_map(state, character, spawn, cooldowns \\ %{}) do
     player_guid = BezgelorCore.EntityId.player(character.id)
 
     # Stored items are already at NexusForever locations (EquippedItem index /
@@ -75,7 +77,7 @@ defmodule BezgelorProtocol.MapEntry do
          encode(
            ServerPlayerCreate.from_character(character, inventory, Inventory.money(character.id))
          )}
-      ] ++ AbilityPackets.initial_packets(character)
+      ] ++ AbilityPackets.initial_packets(character, cooldowns)
 
     session_data =
       Map.merge(state.session_data, %{

@@ -50,7 +50,7 @@ defmodule BezgelorWorld.Spell.Caster do
 
   alias BezgelorCore.Telegraph
   alias BezgelorData.Store
-  alias BezgelorProtocol.PacketWriter
+  alias BezgelorProtocol.{PacketWriter, Teleport}
   alias BezgelorWorld.Faction
   alias BezgelorWorld.Spell.{DamageCalculator, Prerequisite, Unit, Vital}
 
@@ -82,6 +82,8 @@ defmodule BezgelorWorld.Spell.Caster do
   @effect_vital_modifier 0x01
   @effect_damage 0x08
   @effect_proxy 0x1A
+  @effect_teleport 0x41
+  @effect_rapid_transport 0x8B
 
   # CombatResult
   @combat_result_avoid 0
@@ -144,6 +146,23 @@ defmodule BezgelorWorld.Spell.Caster do
   @doc "New, idle caster."
   @spec new() :: t()
   def new, do: %__MODULE__{}
+
+  @doc """
+  A caster with spell cooldowns carried over from another zone instance
+  (`%{spell4_id => remaining_ms}`): NexusForever's SpellManager belongs to the
+  player, so cooldowns survive a teleport.
+  """
+  @spec with_cooldowns(t(), %{non_neg_integer() => non_neg_integer()}, integer()) :: t()
+  def with_cooldowns(%__MODULE__{} = caster, remaining, now) do
+    cooldowns = for {id, ms} <- remaining, ms > 0, into: caster.cooldowns, do: {id, now + ms}
+    %{caster | cooldowns: cooldowns}
+  end
+
+  @doc "Spell cooldowns still running at `now`: `%{spell4_id => remaining_ms}`."
+  @spec remaining_cooldowns(t(), integer()) :: %{non_neg_integer() => pos_integer()}
+  def remaining_cooldowns(%__MODULE__{cooldowns: cooldowns}, now) do
+    for {id, until} <- cooldowns, until > now, into: %{}, do: {id, until - now}
+  end
 
   @doc "CastResult codes used by this module."
   def cast_results do
@@ -357,7 +376,12 @@ defmodule BezgelorWorld.Spell.Caster do
         telegraphs = telegraphs(spell4, unit)
         targets = select_targets(cast, unit, telegraphs, world)
 
-        {targets, effect_actions, proxies} = execute_effects(spell4, unit, targets, world)
+        params = %{taxi_node: Map.get(cast, :taxi_node)}
+        {targets, effect_actions, proxies} = execute_effects(spell4, unit, targets, world, params)
+
+        # Teleports go after ServerSpellGo: NexusForever's TeleportTo only
+        # queues the map change, which happens after the cast has finished.
+        {teleports, effect_actions} = Enum.split_with(effect_actions, &match?({:teleport, _, _}, &1))
 
         # Proxy effects: the caster casts the proxied spell (at the target the
         # proxy hit, if not itself), which runs through the same loop (not
@@ -387,7 +411,8 @@ defmodule BezgelorWorld.Spell.Caster do
           })
 
         {caster,
-         cooldown_actions ++ effect_actions ++ [{:to_all, :server_spell_go, go}] ++ proxy_actions}
+         cooldown_actions ++
+           effect_actions ++ [{:to_all, :server_spell_go, go}] ++ teleports ++ proxy_actions}
     end
   end
 
@@ -490,6 +515,8 @@ defmodule BezgelorWorld.Spell.Caster do
       client_cast_id: Map.get(request, :client_cast_id, 0),
       target_id: Map.get(request, :target_id, 0),
       root_spell4_id: Map.get(request, :root_spell4_id, 0),
+      # SpellParameters.TaxiNode (Rapid Transport), for the RapidTransport effect.
+      taxi_node: Map.get(request, :taxi_node),
       started_at: now
     }
 
@@ -579,7 +606,7 @@ defmodule BezgelorWorld.Spell.Caster do
 
   # Run every effect row on its targets. Returns the targets with their effect
   # results, the actions (combat logs, damage) and the spells proxied to the caster.
-  defp execute_effects(spell4, caster_unit, targets, world) do
+  defp execute_effects(spell4, caster_unit, targets, world, params) do
     random = Map.get(world, :random)
     calc_opts = if random, do: [random: random], else: []
 
@@ -589,13 +616,24 @@ defmodule BezgelorWorld.Spell.Caster do
       flags = Map.get(effect, :targetFlags, 0)
       type = Map.get(effect, :effectType, 0)
 
-      # Effects gated on the caster (e.g. the Warrior auto-attack's proxies)
-      # only run when it meets their prerequisite.
-      if type in [@effect_vital_modifier, @effect_damage, @effect_proxy] and
-           Prerequisite.met?(Map.get(effect, :prerequisiteIdCasterApply, 0), caster_unit) do
-        effect_id = next_effect_id(world)
+      cond do
+        type in [@effect_teleport, @effect_rapid_transport] ->
+          effect_id = next_effect_id(world)
 
-        {targets, actions, proxies} =
+          targets
+          |> Enum.with_index()
+          |> Enum.reduce({targets, actions, proxies}, fn {t, index}, acc ->
+            if Bitwise.band(t.flags, flags) != 0,
+              do: apply_travel_effect(type, effect, effect_id, t, index, params, acc),
+              else: acc
+          end)
+
+        # Effects gated on the caster (e.g. the Warrior auto-attack's proxies)
+        # only run when it meets their prerequisite.
+        type in [@effect_vital_modifier, @effect_damage, @effect_proxy] and
+            Prerequisite.met?(Map.get(effect, :prerequisiteIdCasterApply, 0), caster_unit) ->
+          effect_id = next_effect_id(world)
+
           targets
           |> Enum.with_index()
           |> Enum.reduce({targets, actions, proxies}, fn {t, index}, acc ->
@@ -615,11 +653,43 @@ defmodule BezgelorWorld.Spell.Caster do
               else: acc
           end)
 
-        {targets, actions, proxies}
-      else
-        {targets, actions, proxies}
+        true ->
+          {targets, actions, proxies}
       end
     end)
+  end
+
+  # Teleport (dataBits00 = WorldLocation2, facing unchanged) and RapidTransport
+  # (the cast's TaxiNode -> its WorldLocation2, facing as the entry) on a player
+  # target: NexusForever SpellEffectHandler.HandleEffectTeleport /
+  # HandleEffectRapidTransport call Player.TeleportTo; the zone has the
+  # target's connection do it (`{:teleport, guid, location}`). NexusForever's
+  # RapidTransport builds the facing quaternion from Facing0 twice (always yaw
+  # 0 for these entries); the entry's real facing is used here.
+  defp apply_travel_effect(type, effect, effect_id, t, index, params, acc) do
+    {targets, actions, proxies} = acc
+
+    location =
+      case type do
+        @effect_teleport ->
+          with {:ok, location} <- Teleport.world_location(Map.get(effect, :dataBits00, 0)),
+               do: {:ok, %{location | rotation: nil}}
+
+        @effect_rapid_transport ->
+          with node_id when is_integer(node_id) <- params[:taxi_node],
+               {:ok, node} <- Store.get_taxi_node(node_id),
+               do: Teleport.world_location(node.worldLocation2Id)
+      end
+
+    case {Map.get(t.unit, :type), location} do
+      {:player, {:ok, location}} ->
+        info = %{entry: effect, effect_unique_id: effect_id}
+        targets = List.replace_at(targets, index, %{t | effects: t.effects ++ [info]})
+        {targets, actions ++ [{:teleport, t.unit.guid, location}], proxies}
+
+      _ ->
+        acc
+    end
   end
 
   # A proxy makes the caster cast another spell (NexusForever has the *target*

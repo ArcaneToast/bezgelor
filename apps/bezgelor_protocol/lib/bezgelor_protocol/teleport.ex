@@ -151,7 +151,7 @@ defmodule BezgelorProtocol.Teleport do
 
   defp do_teleport(state, location) do
     session = state.session_data
-    {state, entity} = leave_map(state)
+    {state, entity, cooldowns} = leave_map(state)
 
     rotation =
       location[:rotation] || (entity && entity.rotation) ||
@@ -176,8 +176,18 @@ defmodule BezgelorProtocol.Teleport do
     character = reload_character(session)
     character = save_location(character, spawn)
 
-    {add_packets, state} = MapEntry.add_to_map(state, character, spawn)
-    state = put_in(state.session_data[:pending_teleport], %{location: spawn})
+    {add_packets, state} = MapEntry.add_to_map(state, character, spawn, cooldowns)
+
+    # Spell cooldowns go on with the player (NexusForever SpellManager is the
+    # player's): as deadlines until the destination instance takes them.
+    now = System.monotonic_time(:millisecond)
+    deadlines = Map.new(cooldowns, fn {id, ms} -> {id, now + ms} end)
+
+    state =
+      update_in(
+        state.session_data,
+        &Map.merge(&1, %{pending_teleport: %{location: spawn}, carried_cooldowns: deadlines})
+      )
 
     Logger.info(
       "Teleporting #{character.name} (#{character.id}) to world #{spawn.world_id} " <>
@@ -195,13 +205,13 @@ defmodule BezgelorProtocol.Teleport do
     guid = session[:entity_guid]
     world_id = session[:world_id]
 
-    entity =
+    {entity, cooldowns} =
       with true <- guid != nil and world_id != nil,
-           {:ok, entity} <-
+           {:ok, entity, cooldowns} <-
              safe_leave({world_id, session[:instance_id] || 1}, guid) do
-        entity
+        {entity, cooldowns}
       else
-        _ -> session[:entity]
+        _ -> {session[:entity], %{}}
       end
 
     CreatureView.clear(session)
@@ -219,11 +229,11 @@ defmodule BezgelorProtocol.Teleport do
       ])
       |> Map.put(:entity, entity)
 
-    {%{state | session_data: session}, entity}
+    {%{state | session_data: session}, entity, cooldowns}
   end
 
   defp safe_leave(zone, guid) do
-    BezgelorWorld.Zone.Instance.leave(zone, guid)
+    BezgelorWorld.Zone.Instance.transfer_out(zone, guid)
   catch
     :exit, _ -> :error
   end

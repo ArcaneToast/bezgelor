@@ -45,6 +45,7 @@ defmodule BezgelorWorld.HandlerRegistration do
     PathHandler,
     PetHandler,
     QuestHandler,
+    RapidTransportHandler,
     ReputationHandler,
     SocialHandler,
     StorefrontHandler,
@@ -89,6 +90,8 @@ defmodule BezgelorWorld.HandlerRegistration do
     {:client_vendor_purchase, VendorPurchaseHandler},
     {:client_sell_item_to_vendor, VendorSellHandler},
     {:client_buyback_item_from_vendor, VendorBuybackHandler},
+    # Travel (NexusForever ClientRapidTransportHandler)
+    {:client_rapid_transport, RapidTransportHandler},
     # Unit interaction (NexusForever ClientEntityInteractionHandler)
     {:client_entity_interact, NpcHandler},
     # Quests (NexusForever Handler/Quest)
