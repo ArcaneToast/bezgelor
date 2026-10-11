@@ -228,6 +228,85 @@ defmodule BezgelorData.Paths do
 
   defp group_data(group), do: for(i <- 0..6, v = Map.get(group, :"data#{i}", 0), v > 0, do: v)
 
+  # ---------------------------------------------------------------------------
+  # The other mission tables (PathMission objectId -> a row of these)
+
+  @tables %{
+    soldier_event: :path_soldier_events,
+    soldier_event_wave: :path_soldier_event_waves,
+    soldier_tower_defense: :path_soldier_tower_defenses,
+    explorer_area: :path_explorer_areas,
+    explorer_node: :path_explorer_nodes,
+    scavenger_hunt: :path_explorer_scavenger_hunts,
+    scavenger_clue: :path_explorer_scavenger_clues,
+    power_map: :path_explorer_power_maps,
+    explorer_door: :path_explorer_doors,
+    explorer_door_entrance: :path_explorer_door_entrances,
+    scientist_creature_info: :path_scientist_creature_infos,
+    scanbot_profile: :path_scientist_scanbot_profiles,
+    datacube_discovery: :path_scientist_datacube_discoveries,
+    field_study: :path_scientist_field_studies,
+    specimen_survey: :path_scientist_specimen_surveys,
+    experimentation: :path_scientist_experimentations,
+    experimentation_pattern: :path_scientist_experimentation_patterns,
+    settler_hub: :path_settler_hubs,
+    improvement_group: :path_settler_improvement_groups,
+    improvement: :path_settler_improvements,
+    infrastructure: :path_settler_infrastructures,
+    mayor: :path_settler_mayors,
+    sheriff: :path_settler_sheriffs
+  }
+
+  @doc """
+  A row of one of the mission tables by kind (`:soldier_event`,
+  `:explorer_area`, `:settler_hub`, ... see `@tables`), or nil.
+  """
+  @spec row(atom(), non_neg_integer()) :: map() | nil
+  def row(kind, id) when is_integer(id) do
+    case Store.get(Map.fetch!(@tables, kind), id) do
+      {:ok, row} -> row
+      :error -> nil
+    end
+  end
+
+  def row(_kind, _id), do: nil
+
+  @doc "All rows of a mission table by kind."
+  @spec rows(atom()) :: [map()]
+  def rows(kind), do: kind |> then(&Map.fetch!(@tables, &1)) |> Store.list() |> Enum.sort_by(& &1.id)
+
+  @doc """
+  PathExplorerNode rows of a PathExplorerArea, by id: the places a Vista,
+  Area or Settler Scout mission sends the player (the client's GetNumNeeded
+  for those types is this count; objective bit = the node's index here).
+  """
+  @spec area_nodes(non_neg_integer()) :: [map()]
+  def area_nodes(area_id), do: Map.get(grouped(:explorer_node, :pathExplorerAreaId), area_id, [])
+
+  @doc "PathSoldierEventWave rows of a holdout event, by wave index."
+  @spec event_waves(non_neg_integer()) :: [map()]
+  def event_waves(event_id) do
+    :soldier_event_wave
+    |> grouped(:pathSoldierEventId)
+    |> Map.get(event_id, [])
+    |> Enum.sort_by(&{&1.waveIndex, &1.id})
+  end
+
+  @doc "PathSettlerImprovementGroup rows of a settler hub, by id."
+  @spec improvement_groups(non_neg_integer()) :: [map()]
+  def improvement_groups(hub_id), do: Map.get(grouped(:improvement_group, :pathSettlerHubId), hub_id, [])
+
+  @doc "PathSettlerImprovementGroup rows whose depot is this creature."
+  @spec improvement_groups_for_depot(non_neg_integer()) :: [map()]
+  def improvement_groups_for_depot(creature_id),
+    do: Map.get(grouped(:improvement_group, :creature2IdDepot), creature_id, [])
+
+  defp grouped(kind, field) do
+    cached({:grouped, kind, field}, fn ->
+      kind |> rows() |> Enum.group_by(&Map.get(&1, field))
+    end)
+  end
+
   @doc "Drop the caches (after reloading static data)."
   def reset do
     for {{__MODULE__, _} = key, _} <- :persistent_term.get(), do: :persistent_term.erase(key)
