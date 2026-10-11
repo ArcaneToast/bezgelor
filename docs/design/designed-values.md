@@ -1564,6 +1564,92 @@ and are *not* listed here.
   `Ability.Persistence`. Status: designed.
 - **The portal's ability tools need `characters.modify_abilities`**; admin
   resets and grants are audited as `character.ability_*`. Status: designed.
+## Account layer, costumes, dyes and pets
+
+Research: `docs/research/2026-10-11-appearance.md`. Numbers decoded from the
+client (GameFormula rows, the dye cost routine) are **client rules**, not listed
+as choices; only what we picked is here.
+
+- **Mounts and vanity pets are per character, not per account.** The client has
+  no account-level mount or pet list (its account lists are costume items, dyes
+  and entitlements) and the account item text says a mount is claimed by the
+  character that "hasn't already learned" it. Where: `BezgelorDb.Collections`
+  (the invented `account_collections` table is dropped). Status: client rule.
+- **No account currency cap; every currency in AccountCurrencyType.tbl can be
+  granted**, including the promotion token (13) that NF hides. Where:
+  `Account.Currencies`. Status: NF deviation.
+- **Currency balances are bigint** (max 9.22e18), changes are atomic with a
+  transaction row (who, why). Where: `BezgelorDb.AccountCurrencies`. Status:
+  designed.
+- **Account tier is Signature when the account has `account.signature`, else
+  Basic.** Selects the reward-property rows. Where: `Account.Tier`. Status:
+  designed (existing rule, now shared).
+- **Reward properties are sent at world entry in full** (costume slots, bank
+  slots, rested XP rates, trading, auction, ...), from the Hybrid premium
+  system rows. Where: `Account.Rewards`, `Account.Login`. Status: NF-default.
+- **An account starts with no dyes** (the client's table has no default set).
+  Where: `Account.Unlocks`. Status: designed.
+- **Dye prerequisites (2 of 422 ramps) are not checked** when learning a dye.
+  Where: `Account.Unlocks.known_ramp_ids/1`. Status: designed gap.
+- **Account item prerequisites are checked only when every condition is one we
+  can judge** (level, race, class, Spell4Base known, nested prerequisites); the
+  rest (types 246, 190, 275...) trust the client's own gate on the Take button.
+  Where: `Account.Items.evaluable?/2`. Status: designed, to revisit when those
+  prerequisite types are decoded.
+- **A full bag refuses an account item with GenericFail and keeps it**; NF has
+  no account items. Where: `Account.Items`. Status: designed.
+- **Gifting and returning account items are refused** (NoGifting, CannotReturn).
+  Status: designed gap.
+- **Unlocking a costume item costs 75 copper per `powerLevel`** (client formula
+  GameFormula 1204 x a level-like Item2 field; the field is not confirmed) and
+  does not consume or bind the item. Where: `Appearance.CostumeRules.unlock_cost/1`.
+  Status: designed, to tune.
+- **Forgetting a costume item is refused while one of the character's own costumes
+  uses it** (ItemInUse); other characters' costumes are not checked. Where:
+  `Appearance.Costumes`. Status: designed.
+- **A costume piece must fit its slot** (UnusableItem otherwise): NF has this as a
+  TODO and accepts anything unlocked. Where: `Appearance.Costumes`. Status: NF
+  deviation. Class and race restrictions of the item are not checked.
+- **Mannequin costumes are refused** (UnknownMannequinError): NF throws. They
+  belong to housing. Status: designed gap.
+- **The costume swap cooldown (15 s) is enforced per session and a refused change
+  keeps the stored costume**; the client has already switched by then and gets no
+  message to revert. Where: `Handler.CostumeHandler.Set`. Status: designed.
+- **Dyes on an empty costume slot colour the equipped gear in that slot** (NF
+  drops them); the client's editor prices them this way. Where:
+  `BezgelorProtocol.Appearance.apply_costume/2`. Status: NF deviation.
+- **A hidden slot (visibility bit clear) hides the gear even if the costume slot is
+  empty**, as NF. A costume piece is shown even where no gear is equipped (NF only
+  replaces equipped slots). Status: NF deviation (shown pieces).
+- **Dye data packs to 0 when no channel is dyed** (NF always sets the top bit).
+  Where: `BezgelorProtocol.Appearance.pack_dye_data/1`. Status: NF deviation,
+  to verify in the client (the flag's meaning is unknown).
+- **A flair with a prerequisite (3 of 336) unlocks anyway**, and only real unlock
+  bit indexes (1-375) are sent (NF also sets bit 0). Where: `Appearance.Pets`.
+  Status: NF deviation.
+- **Pet names: 1-24 characters of letters, digits, spaces, apostrophes and
+  hyphens.** NF uses the text filter (not ported). Where:
+  `Appearance.Pets` `@max_name`. Status: designed.
+- **Flair slot against flair type is not checked** (NF doesn't; the numeric flair
+  type mapping is unconfirmed). Status: designed gap.
+- **The summon button toggles: asking for the pet that is out dismisses it.** The
+  VanityPets window's Dismiss button sends the same message as Summon; NF has no
+  dismissal. Where: `Zone.AppearanceHooks.request/3`. Status: designed (client
+  flow).
+- **Vanity pet follow: 3 m beside the owner, re-evaluated once a second when 5 m or
+  more away (NF's constants), walking a straight line at 9 m/s, placed beside the
+  owner if more than 60 m away.** NF uses its navmesh follow movement. Where:
+  `Zone.VanityPets` `@speed` (config `:vanity_pet_speed`), `@teleport_distance`.
+  Status: designed, to tune.
+- **A pet summoned before a teleport is summoned again in the new map**; it does
+  not survive a relog or logout (NF the same). Where: `Connection` `{:vanity_pet, _}`,
+  `WorldEntryHandler`. Status: NF-default.
+- **Vanity pet entity stats Health 800, Level 3, Sheathed 0** are NF's
+  placeholders. Where: `ServerEntityCreate.vanity_pet/1`. Status: NF-default.
+- **GM commands grant account currency, account items, entitlements, costume
+  items, dyes and pets** (`!account`, `!costume`, `!dye`, `!pet`) to the invoker;
+  they are open to every player when `gm_commands_for_all` is on. Status: user
+  decision (master plan decision 3) for the currency.
 
 ## Logging, testing and tooling
 

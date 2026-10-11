@@ -238,6 +238,12 @@ defmodule BezgelorProtocol.Connection do
      update_in(state.session_data[:mount_abilities], &((&1 || []) ++ spell4_base_ids))}
   end
 
+  # The zone summoned or dismissed the player's vanity pet: remember the creature
+  # so a teleport can summon it again in the new map (NexusForever PendingTeleport.VanityPetId).
+  def handle_info({:vanity_pet, creature_id}, state) do
+    {:noreply, put_in(state.session_data[:vanity_pet], creature_id)}
+  end
+
   # Teleport requested by the player's zone instance (a spell's Teleport or
   # RapidTransport effect): NexusForever Player.TeleportTo, see BezgelorProtocol.Teleport.
   def handle_info({:teleport_to, location}, state) do

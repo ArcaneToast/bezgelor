@@ -276,6 +276,9 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
           do: BezgelorWorld.Services.Commands.run(category, args, state),
           else: denied(state)
 
+      [category | args] when category in ["account", "costume", "dye", "pet"] ->
+        if allowed?(state), do: appearance_command(category, args, state), else: denied(state)
+
       ["help" | _] ->
         reply(
           state,
@@ -286,6 +289,8 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
             "activate <path> | unlock <path>] | !mount unlock|summon <spell4Id> | !mount dismount | " <>
             "!achievement grant|revoke|progress|info | !title add|revoke|set|clear|all|none|list | " <>
             "!reputation add|set|reset|list | " <>
+            "!account currency|item|entitlement ... | " <>
+            "!costume unlock|forget|list|wear|clear | !dye unlock|list | !pet flair|vanity|summon|dismiss|list | " <>
             "!script list|errors|reload|signal <name>|cinematic <name>|damage <percent> | " <>
             "!event list|start <id>|stop <id>|advance <id> <obj> [n]|activate <id> <obj> | " <>
             "!challenge list|unlock|start|abandon|cooldown <id>|advance <id> [n] | " <>
@@ -505,6 +510,18 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
          guid when not is_nil(guid) <- state.session_data[:entity_guid] do
       fun.({world_id, state.session_data[:instance_id] || 1}, guid)
     end
+  end
+
+  # Account layer, costumes, dyes and pets (BezgelorWorld.Appearance.Commands).
+  defp appearance_command(category, args, state) do
+    ctx = BezgelorWorld.Appearance.Session.ctx(state)
+    {text, packets, effects} = BezgelorWorld.Appearance.Commands.run(category, args, ctx)
+
+    Enum.each(effects, fn effect ->
+      BezgelorWorld.Appearance.Session.effect(effect, state.session_data)
+    end)
+
+    {Enum.map(packets, &BezgelorWorld.Account.Delivery.encode/1) ++ system(text), state}
   end
 
   defp denied(state), do: reply(state, "You don't have permission to use this command.")

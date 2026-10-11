@@ -220,6 +220,16 @@ defmodule BezgelorPortalWeb.Admin.UserDetailLive do
         </div>
       </div>
 
+      <!-- Account layer: currencies, entitlements, account items -->
+      <.live_component
+        module={BezgelorPortalWeb.Admin.AccountLayerComponent}
+        id="account-layer"
+        account={@user}
+        admin={@current_account}
+        permissions={@permissions}
+        viewer={:admin}
+      />
+
       <!-- Characters Card -->
       <div class="card bg-base-100 shadow">
         <div class="card-body">

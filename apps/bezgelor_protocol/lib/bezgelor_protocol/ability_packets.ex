@@ -57,8 +57,9 @@ defmodule BezgelorProtocol.AbilityPackets do
   # Ability items are client-side spellbook entries, not database items; keep their
   # guids far above database item ids.
   @ability_item_guid_base 0x7000_0000_0000
-  # First Ability slot of the mount spells' items.
+  # First Ability slot of the mount spells' items, and of the vanity pet spells'.
   @mount_slot_base 256
+  @pet_slot_base 384
 
   @class_spell_fields [
     :spell4IdInnateAbilityActive00,
@@ -132,6 +133,73 @@ defmodule BezgelorProtocol.AbilityPackets do
   @doc "The Ability slot of a mount spell's item (`index` in mount_abilities/1)."
   @spec mount_slot(non_neg_integer()) :: non_neg_integer()
   def mount_slot(index), do: @mount_slot_base + index
+
+  @doc """
+  Spell4Base ids of the character's unlocked vanity pet spells, in unlock order.
+  Like mounts, a vanity pet is a spell (NexusForever UnlockVanityPet:
+  `SpellManager.AddSpell`): it gets an ability item and a book entry so the
+  client's pet list (CollectiblesLib.GetVanityPetList) shows it as known. Their
+  items sit at Ability slots #{@pet_slot_base}+.
+  """
+  @spec pet_abilities(map()) :: [non_neg_integer()]
+  def pet_abilities(character) do
+    character
+    |> unlocked_pet_spells()
+    |> Enum.map(&spell4_base_id/1)
+    |> Enum.reject(&is_nil/1)
+    |> Enum.uniq()
+  end
+
+  defp unlocked_pet_spells(%{id: id}) when is_integer(id) do
+    BezgelorDb.Collections.get_character_pets(id)
+  rescue
+    _ -> []
+  catch
+    :exit, _ -> []
+  end
+
+  defp unlocked_pet_spells(_character), do: []
+
+  @doc "The Ability slot of a vanity pet spell's item (`index` in pet_abilities/1)."
+  @spec pet_slot(non_neg_integer()) :: non_neg_integer()
+  def pet_slot(index), do: @pet_slot_base + index
+
+  @doc """
+  Packets for a vanity pet spell the character just unlocked (NexusForever
+  HandleEffectUnlockVanityPet: AddSpell - its ability item, ServerSpellUpdate -
+  then the unlock message; NexusForever sends ServerUnlockMount there, the
+  client's ServerUnlockVanityPet is the right one). `index` is its place among
+  the character's pet abilities.
+  """
+  @spec pet_unlock_packets(map(), non_neg_integer(), non_neg_integer()) :: [{atom(), binary()}]
+  def pet_unlock_packets(character, spell4_id, index) do
+    case spell4_base_id(spell4_id) do
+      nil ->
+        []
+
+      base ->
+        [
+          encode(pet_item(character, base, index)),
+          encode(%BezgelorProtocol.Packets.World.ServerSpellUpdate{
+            spell4_base_id: base,
+            tier_index: 1,
+            activated: true
+          }),
+          encode(%BezgelorProtocol.Packets.World.ServerUnlockVanityPet{spell4_id: spell4_id})
+        ]
+    end
+  end
+
+  defp pet_item(character, base, index) do
+    %ServerItemAdd{
+      guid: @ability_item_guid_base + character.id * 1_000 + pet_slot(index),
+      item_id: base,
+      location: :ability,
+      bag_index: pet_slot(index),
+      stack_count: 1,
+      durability: 0.0
+    }
+  end
 
   @doc "The mount abilities' first Ability slot."
   def mount_slot_base, do: @mount_slot_base
@@ -302,7 +370,14 @@ defmodule BezgelorProtocol.AbilityPackets do
       |> Enum.with_index()
       |> Enum.map(fn {base, index} -> encode(mount_item(character, base, index)) end)
 
-    book = encode(ability_book(abilities ++ mounts, state))
+    pets = pet_abilities(character)
+
+    pet_items =
+      pets
+      |> Enum.with_index()
+      |> Enum.map(fn {base, index} -> encode(pet_item(character, base, index)) end)
+
+    book = encode(ability_book(abilities ++ mounts ++ pets, state))
     points = encode(ability_points_packet(state, level))
 
     action_sets = for spec <- 0..(@max_action_sets - 1), do: encode(action_set_packet(state, spec, level))
@@ -324,6 +399,7 @@ defmodule BezgelorProtocol.AbilityPackets do
 
     item_packets ++
       mount_items ++
+      pet_items ++
       [book, points] ++
       action_sets ++
       amps ++

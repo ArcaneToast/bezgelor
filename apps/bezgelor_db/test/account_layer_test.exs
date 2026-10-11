@@ -1,0 +1,141 @@
+defmodule BezgelorDb.AccountLayerTest do
+  @moduledoc "Account currencies, entitlements, generic unlocks and account items (F6 persistence)."
+  use BezgelorDb.DataCase
+
+  alias BezgelorDb.{AccountCurrencies, AccountItems, Entitlements, GenericUnlocks}
+
+  setup do
+    {account, character} = account_with_character()
+    {:ok, account: account, character: character}
+  end
+
+  describe "account currencies" do
+    test "a currency never granted has a zero balance", %{account: account} do
+      assert AccountCurrencies.balance(account.id, 9) == 0
+      assert AccountCurrencies.balances(account.id) == %{}
+    end
+
+    test "add and subtract keep the balance and a trail", %{account: account} do
+      assert {:ok, 10} = AccountCurrencies.add(account.id, 9, 10, "gm", actor: "tester")
+      assert {:ok, 7} = AccountCurrencies.subtract(account.id, 9, 3, "spend")
+      assert AccountCurrencies.balances(account.id) == %{9 => 7}
+
+      [spend, grant] = AccountCurrencies.transactions(account.id)
+      assert %{delta: -3, balance: 7, reason: "spend"} = spend
+      assert %{delta: 10, balance: 10, reason: "gm", actor: "tester"} = grant
+    end
+
+    test "a spend can't take the balance below zero", %{account: account} do
+      {:ok, 5} = AccountCurrencies.add(account.id, 9, 5, "gm")
+      assert {:error, :insufficient_funds} = AccountCurrencies.subtract(account.id, 9, 6, "spend")
+      assert AccountCurrencies.balance(account.id, 9) == 5
+      # the refused spend left no row
+      assert length(AccountCurrencies.transactions(account.id)) == 1
+    end
+
+    test "amounts must be positive", %{account: account} do
+      assert {:error, :invalid_amount} = AccountCurrencies.add(account.id, 9, 0, "gm")
+      assert {:error, :invalid_amount} = AccountCurrencies.add(account.id, 9, -5, "gm")
+      assert {:error, :invalid_amount} = AccountCurrencies.subtract(account.id, 9, 0, "gm")
+    end
+
+    test "a balance can't overflow the column", %{account: account} do
+      {:ok, _} = AccountCurrencies.set(account.id, 6, 9_223_372_036_854_775_800, "gm")
+      assert {:error, :overflow} = AccountCurrencies.add(account.id, 6, 100, "gm")
+    end
+
+    test "set records the difference", %{account: account} do
+      {:ok, 40} = AccountCurrencies.set(account.id, 7, 40, "admin")
+      {:ok, 15} = AccountCurrencies.set(account.id, 7, 15, "admin")
+      assert [%{delta: -25, balance: 15}, %{delta: 40}] = AccountCurrencies.transactions(account.id)
+    end
+
+    test "currencies are independent", %{account: account} do
+      {:ok, _} = AccountCurrencies.add(account.id, 9, 1, "gm")
+      {:ok, _} = AccountCurrencies.add(account.id, 6, 2, "gm")
+      assert AccountCurrencies.balances(account.id) == %{9 => 1, 6 => 2}
+    end
+
+    test "concurrent grants all count", %{account: account} do
+      parent = self()
+
+      tasks =
+        for _ <- 1..10 do
+          Task.async(fn ->
+            Ecto.Adapters.SQL.Sandbox.allow(BezgelorDb.Repo, parent, self())
+            AccountCurrencies.add(account.id, 9, 1, "gm")
+          end)
+        end
+
+      Enum.each(tasks, &Task.await/1)
+      assert AccountCurrencies.balance(account.id, 9) == 10
+    end
+  end
+
+  describe "entitlements" do
+    test "account and character counts are stored separately", %{account: account, character: character} do
+      :ok = Entitlements.set_account(account.id, 36, 100)
+      :ok = Entitlements.set_character(character.id, 3, 4)
+      assert Entitlements.list_account(account.id) == %{36 => 100}
+      assert Entitlements.list_character(character.id) == %{3 => 4}
+    end
+
+    test "setting again replaces the count", %{account: account} do
+      :ok = Entitlements.set_account(account.id, 36, 100)
+      :ok = Entitlements.set_account(account.id, 36, 250)
+      assert Entitlements.list_account(account.id) == %{36 => 250}
+      assert Entitlements.delete_account(account.id, 36) == 1
+      assert Entitlements.list_account(account.id) == %{}
+    end
+  end
+
+  describe "generic unlocks" do
+    test "unlock returns only the new entries", %{account: account} do
+      assert GenericUnlocks.unlock(account.id, [5, 3, 5]) == [3, 5]
+      assert GenericUnlocks.unlock(account.id, [3, 9]) == [9]
+      assert GenericUnlocks.list(account.id) == [3, 5, 9]
+    end
+
+    test "remove takes one away", %{account: account} do
+      GenericUnlocks.unlock(account.id, [3, 5])
+      assert GenericUnlocks.remove(account.id, 3) == 1
+      assert GenericUnlocks.list(account.id) == [5]
+    end
+  end
+
+  describe "account items" do
+    test "add, list and take", %{account: account} do
+      {:ok, a} = AccountItems.add(account.id, 100)
+      {:ok, b} = AccountItems.add(account.id, 200)
+      assert Enum.map(AccountItems.list(account.id), & &1.id) == [a.id, b.id]
+
+      assert %{account_item_id: 100} = AccountItems.take(account.id, a.id)
+      assert AccountItems.take(account.id, a.id) == nil
+      assert Enum.map(AccountItems.list(account.id), & &1.account_item_id) == [200]
+    end
+
+    test "an item of another account can't be taken", %{account: account} do
+      other = create_account("other")
+      {:ok, item} = AccountItems.add(other.id, 100)
+      assert AccountItems.take(account.id, item.id) == nil
+      assert AccountItems.get(other.id, item.id)
+    end
+
+    test "claiming a pending item moves it to the inventory", %{account: account} do
+      {:ok, pending} = AccountItems.add_pending(account.id, 300, transaction_id: "t-1")
+      assert [%{transaction_id: "t-1"}] = AccountItems.pending(account.id)
+
+      assert {:ok, item} = AccountItems.claim_pending(account.id, pending.transaction_id)
+      assert item.account_item_id == 300
+      assert AccountItems.pending(account.id) == []
+      assert [%{account_item_id: 300}] = AccountItems.list(account.id)
+    end
+
+    test "a pending item can only be claimed once", %{account: account} do
+      {:ok, _} = AccountItems.add_pending(account.id, 300, transaction_id: "t-1")
+      assert {:ok, _} = AccountItems.claim_pending(account.id, "t-1")
+      assert {:error, :not_found} = AccountItems.claim_pending(account.id, "t-1")
+      assert length(AccountItems.list(account.id)) == 1
+    end
+  end
+end

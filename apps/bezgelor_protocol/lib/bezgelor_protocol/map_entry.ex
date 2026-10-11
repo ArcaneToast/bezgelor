@@ -16,7 +16,7 @@ defmodule BezgelorProtocol.MapEntry do
   Runs in the connection process.
   """
 
-  @compile {:no_warn_undefined, [BezgelorWorld.Bank, BezgelorWorld.Recall]}
+  @compile {:no_warn_undefined, [BezgelorWorld.Bank, BezgelorWorld.Recall, BezgelorWorld.Account.Login]}
 
   alias BezgelorProtocol.AbilityPackets
   alias BezgelorProtocol.PacketWriter
@@ -89,26 +89,37 @@ defmodule BezgelorProtocol.MapEntry do
         {:server_instance_settings,
          encode(%ServerInstanceSettings{client_entity_send_update_interval: 125})},
         {:server_movement_control,
-         encode(%ServerMovementControl{ticket: 1, immediate: true, unit_id: player_guid})},
-        {:server_player_create,
-         encode(
-           ServerPlayerCreate.from_character(
-             character,
-             inventory,
-             Inventory.money(character.id),
-             reputations(character.id)
-           )
-         )},
-        # NexusForever sends TitleManager.SendTitles right after ServerPlayerCreate.
-        {:server_titles, encode(titles(character.id))},
-        # The bank bag slots the bank window unlocks (GameLib.GetNumBankBagSlots).
-        {:server_reward_property_set,
-         encode(
-           ServerRewardPropertySet.with_bank_slots(
-             BezgelorWorld.Bank.bag_slots(Map.get(character, :bank_slots_bought) || 0)
-           )
-         )}
-      ] ++ AbilityPackets.initial_packets(character, cooldowns, spec)
+         encode(%ServerMovementControl{ticket: 1, immediate: true, unit_id: player_guid})}
+      ] ++
+        # The costumes and the account's unlocked costume items come before ServerPlayerCreate.
+        account_packets(BezgelorWorld.Account.Login.before_player_create(character)) ++
+        [
+          {:server_player_create,
+           encode(
+             ServerPlayerCreate.from_character(
+               character,
+               inventory,
+               Inventory.money(character.id),
+               reputations(character.id),
+               BezgelorWorld.Account.Login.character_entitlements(character.id)
+             )
+           )},
+          # NexusForever sends TitleManager.SendTitles right after ServerPlayerCreate.
+          {:server_titles, encode(titles(character.id))}
+        ] ++
+        AbilityPackets.initial_packets(character, cooldowns, spec) ++
+        # Pet flair, account currencies, reward properties and the account inventory follow.
+        account_packets(BezgelorWorld.Account.Login.after_player_create(character)) ++
+        [
+          # The bank bag slots the bank window unlocks (GameLib.GetNumBankBagSlots). Last, so
+          # the character's bought slots win over the account reward table's property 13.
+          {:server_reward_property_set,
+           encode(
+             ServerRewardPropertySet.with_bank_slots(
+               BezgelorWorld.Bank.bag_slots(Map.get(character, :bank_slots_bought) || 0)
+             )
+           )}
+        ]
 
     session_data =
       Map.merge(state.session_data, %{
@@ -161,6 +172,9 @@ defmodule BezgelorProtocol.MapEntry do
         end
     }
   end
+
+  # Packet structs as `{opcode, payload}`.
+  defp account_packets(packets), do: Enum.map(packets, &{&1.__struct__.opcode(), encode(&1)})
 
   defp encode(%module{} = packet) do
     {:ok, writer} = module.write(packet, PacketWriter.new())

@@ -1,133 +1,75 @@
 defmodule BezgelorDb.Collections do
   @moduledoc """
-  Collection management for mounts and pets.
+  A character's mounts and vanity pets (type "mount" / "pet"): the Spell4 ids
+  of the spells that summon them (NexusForever stores them as character spells;
+  the client builds its mount and pet lists from the character's spell book).
 
-  Supports both account-wide (purchases, achievements) and
-  character-specific (quest rewards, drops) collections.
+  Collections are **per character**, as in retail: the client has no account
+  level mount or pet list (its only account-wide unlocks are costume items,
+  dyes and entitlements, `BezgelorDb.Costumes` and `BezgelorDb.GenericUnlocks`),
+  and an account item that teaches a mount ("You can only claim this account item
+  if ... you haven't already learned how to use this mount") teaches the character
+  that takes it. The invented account-wide collection (table `account_collections`)
+  is gone. See docs/research/2026-10-11-appearance.md.
   """
 
   import Ecto.Query
   alias BezgelorDb.Repo
-  alias BezgelorDb.Schema.{AccountCollection, CharacterCollection}
-
-  # Account Mounts
-
-  @spec get_account_mounts(integer()) :: [integer()]
-  def get_account_mounts(account_id) do
-    AccountCollection
-    |> where([c], c.account_id == ^account_id and c.collectible_type == "mount")
-    |> select([c], c.collectible_id)
-    |> Repo.all()
-  end
-
-  @spec unlock_account_mount(integer(), integer(), String.t()) ::
-          {:ok, AccountCollection.t()} | {:error, term()}
-  def unlock_account_mount(account_id, mount_id, source) do
-    %AccountCollection{}
-    |> AccountCollection.changeset(%{
-      account_id: account_id,
-      collectible_type: "mount",
-      collectible_id: mount_id,
-      unlock_source: source
-    })
-    |> Repo.insert(on_conflict: :nothing)
-  end
-
-  # Character Mounts
+  alias BezgelorDb.Schema.CharacterCollection
 
   @spec get_character_mounts(integer()) :: [integer()]
-  def get_character_mounts(character_id) do
+  def get_character_mounts(character_id), do: list(character_id, "mount")
+
+  @spec unlock_character_mount(integer(), integer(), String.t()) ::
+          {:ok, CharacterCollection.t()} | {:error, term()}
+  def unlock_character_mount(character_id, mount_id, source),
+    do: unlock(character_id, "mount", mount_id, source)
+
+  @spec remove_character_mount(integer(), integer()) :: non_neg_integer()
+  def remove_character_mount(character_id, mount_id), do: remove(character_id, "mount", mount_id)
+
+  @spec get_character_pets(integer()) :: [integer()]
+  def get_character_pets(character_id), do: list(character_id, "pet")
+
+  @spec unlock_character_pet(integer(), integer(), String.t()) ::
+          {:ok, CharacterCollection.t()} | {:error, term()}
+  def unlock_character_pet(character_id, pet_id, source),
+    do: unlock(character_id, "pet", pet_id, source)
+
+  @spec remove_character_pet(integer(), integer()) :: non_neg_integer()
+  def remove_character_pet(character_id, pet_id), do: remove(character_id, "pet", pet_id)
+
+  @spec owns_pet?(integer(), integer()) :: boolean()
+  def owns_pet?(character_id, pet_id), do: pet_id in get_character_pets(character_id)
+
+  defp list(character_id, type) do
     CharacterCollection
-    |> where([c], c.character_id == ^character_id and c.collectible_type == "mount")
+    |> where([c], c.character_id == ^character_id and c.collectible_type == ^type)
     |> order_by([c], asc: c.id)
     |> select([c], c.collectible_id)
     |> Repo.all()
   end
 
-  @spec unlock_character_mount(integer(), integer(), String.t()) ::
-          {:ok, CharacterCollection.t()} | {:error, term()}
-  def unlock_character_mount(character_id, mount_id, source) do
+  defp unlock(character_id, type, id, source) do
     %CharacterCollection{}
     |> CharacterCollection.changeset(%{
       character_id: character_id,
-      collectible_type: "mount",
-      collectible_id: mount_id,
+      collectible_type: type,
+      collectible_id: id,
       unlock_source: source
     })
     |> Repo.insert(on_conflict: :nothing)
   end
 
-  # Merged Queries
+  defp remove(character_id, type, id) do
+    {count, _} =
+      CharacterCollection
+      |> where(
+        [c],
+        c.character_id == ^character_id and c.collectible_type == ^type and c.collectible_id == ^id
+      )
+      |> Repo.delete_all()
 
-  @spec get_all_mounts(integer(), integer()) :: [integer()]
-  def get_all_mounts(account_id, character_id) do
-    account_mounts = get_account_mounts(account_id)
-    character_mounts = get_character_mounts(character_id)
-    Enum.uniq(account_mounts ++ character_mounts)
-  end
-
-  @spec owns_mount?(integer(), integer(), integer()) :: boolean()
-  def owns_mount?(account_id, character_id, mount_id) do
-    mount_id in get_all_mounts(account_id, character_id)
-  end
-
-  # Account Pets
-
-  @spec get_account_pets(integer()) :: [integer()]
-  def get_account_pets(account_id) do
-    AccountCollection
-    |> where([c], c.account_id == ^account_id and c.collectible_type == "pet")
-    |> select([c], c.collectible_id)
-    |> Repo.all()
-  end
-
-  @spec unlock_account_pet(integer(), integer(), String.t()) ::
-          {:ok, AccountCollection.t()} | {:error, term()}
-  def unlock_account_pet(account_id, pet_id, source) do
-    %AccountCollection{}
-    |> AccountCollection.changeset(%{
-      account_id: account_id,
-      collectible_type: "pet",
-      collectible_id: pet_id,
-      unlock_source: source
-    })
-    |> Repo.insert(on_conflict: :nothing)
-  end
-
-  # Character Pets
-
-  @spec get_character_pets(integer()) :: [integer()]
-  def get_character_pets(character_id) do
-    CharacterCollection
-    |> where([c], c.character_id == ^character_id and c.collectible_type == "pet")
-    |> select([c], c.collectible_id)
-    |> Repo.all()
-  end
-
-  @spec unlock_character_pet(integer(), integer(), String.t()) ::
-          {:ok, CharacterCollection.t()} | {:error, term()}
-  def unlock_character_pet(character_id, pet_id, source) do
-    %CharacterCollection{}
-    |> CharacterCollection.changeset(%{
-      character_id: character_id,
-      collectible_type: "pet",
-      collectible_id: pet_id,
-      unlock_source: source
-    })
-    |> Repo.insert(on_conflict: :nothing)
-  end
-
-  # Merged Pet Queries
-
-  @spec get_all_pets(integer(), integer()) :: [integer()]
-  def get_all_pets(account_id, character_id) do
-    account_pets = get_account_pets(account_id)
-    character_pets = get_character_pets(character_id)
-    Enum.uniq(account_pets ++ character_pets)
-  end
-
-  @spec owns_pet?(integer(), integer(), integer()) :: boolean()
-  def owns_pet?(account_id, character_id, pet_id) do
-    pet_id in get_all_pets(account_id, character_id)
+    count
   end
 end

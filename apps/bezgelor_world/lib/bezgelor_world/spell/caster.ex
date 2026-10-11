@@ -28,6 +28,9 @@ defmodule BezgelorWorld.Spell.Caster do
     * `{:spec_grant, player_guid, grant}` - an UnlockActionBar (0x14),
       GiveAbilityPointsToPlayer (0x4E) or UnlockInlaidAugment (0x7F) effect:
       `grant` is `{:unlock_spec, n}`, `{:tier_points, n}` or `{:unlock_amp, id}`.
+    * `{:appearance_effect, player_guid, kind, id}` - LearnDyeColor, UnlockPetFlair,
+      UnlockVanityPet or SummonVanityPet (`:learn_dye | :unlock_pet_flair |
+      :unlock_vanity_pet | :summon_vanity_pet`): `BezgelorWorld.Zone.AppearanceHooks`
     * `{:title_grant, player_guid, title_id}` - a TitleGrant effect (0x42,
       dataBits00 the CharacterTitle): the title joins the player's titles
     * `{:schedule_recharge, delay_ms, spell4_id}` - call `recharge/3` after the delay
@@ -145,6 +148,17 @@ defmodule BezgelorWorld.Spell.Caster do
   @effect_unlock_action_bar 0x14
   @effect_give_ability_points 0x4E
   @effect_unlock_inlaid_augment 0x7F
+  # Appearance effects (BezgelorWorld.Zone.AppearanceHooks): dyes, pet flair, vanity pets.
+  @effect_learn_dye_color 0x6E
+  @effect_unlock_pet_flair 0x7B
+  @effect_unlock_vanity_pet 0x88
+  @effect_summon_vanity_pet 0x89
+  @appearance_effects %{
+    @effect_learn_dye_color => :learn_dye,
+    @effect_unlock_pet_flair => :unlock_pet_flair,
+    @effect_unlock_vanity_pet => :unlock_vanity_pet,
+    @effect_summon_vanity_pet => :summon_vanity_pet
+  }
 
   # CombatResult
   @combat_result_avoid 0
@@ -195,6 +209,7 @@ defmodule BezgelorWorld.Spell.Caster do
           | {:spell_success, non_neg_integer(), [non_neg_integer()]}
           | {:quest_advance, non_neg_integer(), non_neg_integer(), pos_integer()}
           | {:title_grant, non_neg_integer(), non_neg_integer()}
+          | {:appearance_effect, non_neg_integer(), atom(), non_neg_integer()}
           | {:schedule_recharge, non_neg_integer(), non_neg_integer()}
           | {:heal, non_neg_integer(), non_neg_integer()}
           | {:absorb, non_neg_integer(), non_neg_integer(), non_neg_integer()}
@@ -1244,6 +1259,20 @@ defmodule BezgelorWorld.Spell.Caster do
                 do: {:spec_grant, t.unit.guid, grant}
 
           {targets, actions ++ grants, proxies}
+        # LearnDyeColor, UnlockPetFlair, UnlockVanityPet and SummonVanityPet
+        # (NexusForever SpellEffectHandler): dataBits00 is the GenericUnlockEntry,
+        # PetFlair, Spell4 (the pet's spell) or Creature2 respectively, applied to
+        # each player the effect hits (`{:appearance_effect, guid, kind, id}`).
+        is_map_key(@appearance_effects, type) ->
+          kind = Map.fetch!(@appearance_effects, type)
+          id = Map.get(effect, :dataBits00, 0)
+
+          hits =
+            for t <- targets,
+                Bitwise.band(t.flags, flags) != 0 and id != 0 and Map.get(t.unit, :type) == :player,
+                do: {:appearance_effect, t.unit.guid, kind, id}
+
+          {targets, actions ++ hits, proxies}
 
         # Effects gated on the caster (e.g. the Warrior auto-attack's proxies)
         # only run when it meets their prerequisite.

@@ -1,0 +1,147 @@
+defmodule BezgelorDb.AccountCurrencies do
+  @moduledoc """
+  Account currencies (NexusForever `AccountCurrencyModel` / `AccountCurrencyManager`):
+  service tokens, Omnibits, NCoins and the rest of AccountCurrencyType.tbl,
+  held per account and shared by all its characters.
+
+  Rules (which currencies exist, caps) are in `BezgelorWorld.Account.Currencies`;
+  this module only stores balances. Every change is one atomic statement plus a
+  `account_currency_transactions` row in the same transaction, so concurrent
+  grants and spends (two admins, a spend racing a grant) never lose an update,
+  and a spend can never take a balance below zero.
+  """
+
+  import Ecto.Query
+
+  alias BezgelorDb.Repo
+  alias BezgelorDb.Schema.{AccountCurrency, AccountCurrencyTransaction}
+
+  # PostgreSQL bigint
+  @max_balance 9_223_372_036_854_775_807
+
+  @type opts :: [actor: String.t() | nil, details: map()]
+
+  @doc "All balances of an account, `%{currency_id => amount}` (currencies never granted are absent)."
+  @spec balances(integer()) :: %{integer() => non_neg_integer()}
+  def balances(account_id) do
+    AccountCurrency
+    |> where([c], c.account_id == ^account_id)
+    |> select([c], {c.currency_id, c.amount})
+    |> Repo.all()
+    |> Map.new()
+  end
+
+  @doc "One balance (0 when never granted)."
+  @spec balance(integer(), integer()) :: non_neg_integer()
+  def balance(account_id, currency_id) do
+    AccountCurrency
+    |> where([c], c.account_id == ^account_id and c.currency_id == ^currency_id)
+    |> select([c], c.amount)
+    |> Repo.one()
+    |> Kernel.||(0)
+  end
+
+  @doc "Add `amount` (> 0). Returns the new balance."
+  @spec add(integer(), integer(), pos_integer(), String.t(), opts()) ::
+          {:ok, non_neg_integer()} | {:error, :invalid_amount | :overflow}
+  def add(account_id, currency_id, amount, reason, opts \\ [])
+
+  def add(account_id, currency_id, amount, reason, opts) when is_integer(amount) and amount > 0 do
+    Repo.transaction(fn ->
+      current = lock_balance(account_id, currency_id)
+
+      if current + amount > @max_balance do
+        Repo.rollback(:overflow)
+      else
+        write(account_id, currency_id, current + amount, amount, reason, opts)
+      end
+    end)
+  end
+
+  def add(_account_id, _currency_id, _amount, _reason, _opts), do: {:error, :invalid_amount}
+
+  @doc "Take `amount` (> 0) if the account has it. Returns the new balance."
+  @spec subtract(integer(), integer(), pos_integer(), String.t(), opts()) ::
+          {:ok, non_neg_integer()} | {:error, :invalid_amount | :insufficient_funds}
+  def subtract(account_id, currency_id, amount, reason, opts \\ [])
+
+  def subtract(account_id, currency_id, amount, reason, opts) when is_integer(amount) and amount > 0 do
+    Repo.transaction(fn ->
+      current = lock_balance(account_id, currency_id)
+
+      if current < amount do
+        Repo.rollback(:insufficient_funds)
+      else
+        write(account_id, currency_id, current - amount, -amount, reason, opts)
+      end
+    end)
+  end
+
+  def subtract(_account_id, _currency_id, _amount, _reason, _opts), do: {:error, :invalid_amount}
+
+  @doc "Set the balance (admin). Returns the new balance."
+  @spec set(integer(), integer(), non_neg_integer(), String.t(), opts()) ::
+          {:ok, non_neg_integer()} | {:error, :invalid_amount}
+  def set(account_id, currency_id, amount, reason, opts \\ [])
+
+  def set(account_id, currency_id, amount, reason, opts)
+      when is_integer(amount) and amount >= 0 and amount <= @max_balance do
+    Repo.transaction(fn ->
+      current = lock_balance(account_id, currency_id)
+      write(account_id, currency_id, amount, amount - current, reason, opts)
+    end)
+  end
+
+  def set(_account_id, _currency_id, _amount, _reason, _opts), do: {:error, :invalid_amount}
+
+  @doc "The latest balance changes of an account, newest first."
+  @spec transactions(integer(), keyword()) :: [AccountCurrencyTransaction.t()]
+  def transactions(account_id, opts \\ []) do
+    limit = Keyword.get(opts, :limit, 50)
+
+    AccountCurrencyTransaction
+    |> where([t], t.account_id == ^account_id)
+    |> order_by([t], desc: t.id)
+    |> limit(^limit)
+    |> Repo.all()
+  end
+
+  # The row exists and is locked for this transaction (the lock serialises changes
+  # of one balance; different currencies and accounts don't wait for each other).
+  defp lock_balance(account_id, currency_id) do
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
+
+    Repo.insert_all(
+      AccountCurrency,
+      [%{account_id: account_id, currency_id: currency_id, amount: 0, inserted_at: now, updated_at: now}],
+      on_conflict: :nothing,
+      conflict_target: [:account_id, :currency_id]
+    )
+
+    AccountCurrency
+    |> where([c], c.account_id == ^account_id and c.currency_id == ^currency_id)
+    |> select([c], c.amount)
+    |> lock("FOR UPDATE")
+    |> Repo.one!()
+  end
+
+  defp write(account_id, currency_id, new_balance, delta, reason, opts) do
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
+
+    AccountCurrency
+    |> where([c], c.account_id == ^account_id and c.currency_id == ^currency_id)
+    |> Repo.update_all(set: [amount: new_balance, updated_at: now])
+
+    Repo.insert!(%AccountCurrencyTransaction{
+      account_id: account_id,
+      currency_id: currency_id,
+      delta: delta,
+      balance: new_balance,
+      reason: reason,
+      actor: Keyword.get(opts, :actor),
+      details: Keyword.get(opts, :details, %{})
+    })
+
+    new_balance
+  end
+end

@@ -1,0 +1,245 @@
+defmodule BezgelorWorld.Zone.AppearanceHooks do
+  @moduledoc """
+  The zone's side of dyes, pet flair and vanity pets: one-line hooks in
+  `BezgelorWorld.Zone.Instance` call these functions with the zone state and
+  get the state back, so the zone process holds the pet and nothing else.
+
+    * **Spell effects** (`effect/4`), from the caster's `{:appearance_effect, ...}`:
+      LearnDyeColor (unlock a dye for the account), UnlockPetFlair, UnlockVanityPet
+      (the pet's spell joins the character's spells, with its ability item,
+      ServerSpellUpdate and ServerUnlockVanityPet) and SummonVanityPet.
+    * **Summon button** (`request/3`): the VanityPets window sends the pet's
+      Spell4Base (ClientSummonVanityPet). The pet must be one the character
+      knows. Asking for the pet that is already out **dismisses it**: that is
+      what the window's Dismiss button sends (it summons the selected pet again;
+      NexusForever has no dismissal). Otherwise the pet's spell is cast.
+    * **Following** (`moved/3`), **latecomers** (`introduce/3`) and **leaving**
+      (`left/3`).
+
+  The pet lives in the owner's player info as `:vanity_pet`
+  (`BezgelorWorld.Zone.VanityPets`); its creature is also told to the owner's
+  connection (`{:vanity_pet, creature_id}`) so a teleport can summon it again in
+  the next map.
+  """
+
+  alias BezgelorData.Store
+  alias BezgelorDb.Collections
+  alias BezgelorProtocol.{AbilityPackets, Connection, PacketWriter}
+  alias BezgelorWorld.Account.{Delivery, Unlocks}
+  alias BezgelorWorld.Appearance.Pets
+  alias BezgelorWorld.WorldManager
+  alias BezgelorWorld.Zone.VanityPets
+
+  require Logger
+
+  # -- spell effects -------------------------------------------------------------------
+
+  @doc "Apply an appearance spell effect to a player of the zone."
+  @spec effect(map(), non_neg_integer(), atom(), non_neg_integer()) :: map()
+  def effect(state, guid, :learn_dye, entry_id) do
+    with_player(state, guid, fn info ->
+      {status, packets} = Unlocks.unlock(info.character.account_id, entry_id)
+      Logger.info("[Dye] LearnDyeColor #{entry_id}: #{status}", character_id: info.character.id)
+      Delivery.push(info.connection, packets)
+    end)
+  end
+
+  def effect(state, guid, :unlock_pet_flair, flair_id) do
+    with_player(state, guid, fn info ->
+      case Pets.unlock_flair(info.character.id, flair_id) do
+        {:ok, packets} -> Delivery.push(info.connection, packets)
+        {:error, reason} -> Logger.info("[Pet] UnlockPetFlair #{flair_id} not applied: #{reason}", character_id: info.character.id)
+      end
+    end)
+  end
+
+  def effect(state, guid, :unlock_vanity_pet, spell4_id) do
+    with_player(state, guid, fn info -> unlock_pet(info, spell4_id) end)
+  end
+
+  def effect(state, guid, :summon_vanity_pet, creature_id), do: summon(state, guid, creature_id, nil)
+
+  # NexusForever HandleEffectUnlockVanityPet: AddSpell of the pet's Spell4Base (nothing
+  # when it is already known), ServerUnlockVanityPet.
+  defp unlock_pet(info, spell4_id) do
+    character = info.character
+    known = AbilityPackets.pet_abilities(character)
+
+    with {:ok, %{base_spell_id: base}} <- Store.get(:spells, spell4_id),
+         false <- base in known,
+         {:ok, _} <- Collections.unlock_character_pet(character.id, spell4_id, "spell") do
+      for {opcode, data} <- AbilityPackets.pet_unlock_packets(character, spell4_id, length(known)),
+          do: Connection.send_packet(info.connection, opcode, data)
+
+      Logger.info("[Pet] vanity pet spell #{spell4_id} unlocked", character_id: character.id)
+      :telemetry.execute([:bezgelor, :pet, :unlocked], %{count: 1}, %{spell4_id: spell4_id})
+    else
+      other -> Logger.debug("[Pet] vanity pet #{spell4_id} not unlocked: #{inspect(other)}", character_id: character.id)
+    end
+  end
+
+  # -- summon, dismiss ------------------------------------------------------------------
+
+  @doc """
+  ClientSummonVanityPet for a Spell4Base: `{:dismissed | :cast | :refused, state}`.
+  `:cast` means the caller casts `spell4_id` (the Spell4 the character learnt, returned
+  with it) as a normal spell, whose SummonVanityPet effect then calls `effect/4`.
+  """
+  @spec request(map(), non_neg_integer(), non_neg_integer()) ::
+          {:dismissed, map()} | {{:cast, non_neg_integer()}, map()} | {:refused, map()}
+  def request(state, guid, spell4_base_id) do
+    case state.player_info[guid] do
+      nil ->
+        {:refused, state}
+
+      %{vanity_pet: %{spell4_base_id: ^spell4_base_id}} ->
+        {:dismissed, dismiss(state, guid)}
+
+      info ->
+        case learnt_spell(info.character, spell4_base_id) do
+          nil ->
+            Logger.warning("[Pet] summon of unknown vanity pet #{spell4_base_id}", character_id: info.character.id)
+            {:refused, state}
+
+          spell4_id ->
+            {{:cast, spell4_id}, state}
+        end
+    end
+  end
+
+  # The Spell4 a character learnt for this Spell4Base.
+  defp learnt_spell(character, base) do
+    Enum.find(Collections.get_character_pets(character.id), fn spell4_id ->
+      match?({:ok, %{base_spell_id: ^base}}, Store.get(:spells, spell4_id))
+    end)
+  end
+
+  @doc "Summon a pet of `creature_id` for the player (replacing the one it has)."
+  @spec summon(map(), non_neg_integer(), non_neg_integer(), non_neg_integer() | nil) :: map()
+  def summon(state, guid, creature_id, spell4_base_id) do
+    with %{connection: connection, character: character} = info <- state.player_info[guid],
+         %{health: health} = entity when health > 0 <- state.entities[guid] do
+      state = dismiss(state, guid)
+      now = now()
+
+      owner = %{
+        guid: guid,
+        position: entity.position,
+        rotation: entity.rotation,
+        faction: Map.get(character, :faction_id) || 166
+      }
+
+      pet = VanityPets.new(owner, creature_id, spell4_base_id || base_of_summon(info, creature_id), WorldManager.generate_guid(:creature), now)
+      deliver(state, guid, VanityPets.summon_packets(pet, now))
+      send(connection, {:vanity_pet, creature_id})
+
+      Logger.info("[Pet] vanity pet #{creature_id} summoned", character_id: character.id)
+      :telemetry.execute([:bezgelor, :pet, :summoned], %{count: 1}, %{creature_id: creature_id})
+      put_in(state.player_info[guid].vanity_pet, pet)
+    else
+      _ -> state
+    end
+  end
+
+  # The Spell4Base of the spell that summoned it, so asking for the same pet again can dismiss it.
+  defp base_of_summon(info, creature_id) do
+    Enum.find_value(Collections.get_character_pets(info.character.id), fn spell4_id ->
+      with true <-
+             Enum.any?(Store.get_spell4_effects(spell4_id), fn e ->
+               Map.get(e, :effectType) == 0x89 and Map.get(e, :dataBits00) == creature_id
+             end),
+           {:ok, %{base_spell_id: base}} <- Store.get(:spells, spell4_id) do
+        base
+      else
+        _ -> nil
+      end
+    end)
+  end
+
+  @doc "Dismiss the player's pet, if it has one."
+  @spec dismiss(map(), non_neg_integer()) :: map()
+  def dismiss(state, guid) do
+    case state.player_info[guid] do
+      %{vanity_pet: %{} = pet, connection: connection} ->
+        deliver(state, guid, VanityPets.dismiss_packets(pet))
+        send(connection, {:vanity_pet, nil})
+        Logger.info("[Pet] vanity pet dismissed", character_id: state.player_info[guid].character.id)
+        put_in(state.player_info[guid].vanity_pet, nil)
+
+      _ ->
+        state
+    end
+  end
+
+  # -- following, arrivals, departures --------------------------------------------------
+
+  @doc "The owner moved: the pet follows (once a second)."
+  @spec moved(map(), non_neg_integer(), {float(), float(), float()}) :: map()
+  def moved(state, guid, position) do
+    case state.player_info[guid] do
+      %{vanity_pet: %{} = pet} ->
+        {pet, outbound} = VanityPets.follow(pet, position, now())
+        if outbound != [], do: deliver(state, guid, outbound)
+        put_in(state.player_info[guid].vanity_pet, pet)
+
+      _ ->
+        state
+    end
+  end
+
+  @doc "A player arrived: show it the pets that are out."
+  @spec introduce(map(), pid()) :: :ok
+  def introduce(state, connection) do
+    now = now()
+
+    for {_guid, %{vanity_pet: %{} = pet}} <- state.player_info,
+        packet <- VanityPets.introduce(pet, now) do
+      {opcode, data} = Delivery.encode(packet)
+      Connection.send_packet(connection, opcode, data)
+    end
+
+    :ok
+  end
+
+  @doc "The owner left the zone: its pet goes (the owner's own client is changing world)."
+  @spec left(map(), non_neg_integer(), map()) :: :ok
+  def left(state, guid, %{vanity_pet: %{} = pet}) do
+    for {opcode, data} <- encode_all(VanityPets.dismiss_packets(pet)),
+        {other, %{connection: connection}} <- state.player_info,
+        other != guid,
+        do: Connection.send_packet(connection, opcode, data)
+
+    :ok
+  end
+
+  def left(_state, _guid, _info), do: :ok
+
+  # -- delivery ----------------------------------------------------------------------------
+
+  # Encode once, send to everyone in the zone.
+  defp deliver(state, _guid, outbound) do
+    for {opcode, data} <- encode_all(outbound),
+        {_guid, %{connection: connection}} <- state.player_info,
+        do: Connection.send_packet(connection, opcode, data)
+
+    :ok
+  end
+
+  defp encode_all(outbound) do
+    Enum.map(outbound, fn {_to, %module{} = packet} ->
+      {:ok, writer} = module.write(packet, PacketWriter.new())
+      {module.opcode(), PacketWriter.to_binary(writer)}
+    end)
+  end
+
+  defp with_player(state, guid, fun) do
+    case state.player_info[guid] do
+      nil -> :ok
+      info -> fun.(info)
+    end
+
+    state
+  end
+
+  defp now, do: System.monotonic_time(:millisecond)
+end

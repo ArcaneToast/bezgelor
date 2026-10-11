@@ -70,7 +70,7 @@ defmodule BezgelorProtocol.Packets.World.ServerPlayerCreate do
             reputations: [],
             # BindPoint.tbl id the character is bound to (0 = none)
             bind_point_id: 0,
-            # [{EntitlementType, count}] (NexusForever CharacterEntitlementManager)
+            # [{Entitlement id, count}] (NexusForever CharacterEntitlementManager)
             entitlements: []
 
   @type t :: %__MODULE__{
@@ -159,9 +159,9 @@ defmodule BezgelorProtocol.Packets.World.ServerPlayerCreate do
   end
 
   defp write_entitlements(writer, entitlements) do
-    Enum.reduce(entitlements, writer, fn {entitlement, count}, w ->
+    Enum.reduce(entitlements, writer, fn {id, count}, w ->
       w
-      |> PacketWriter.write_bits(entitlement, 14)
+      |> PacketWriter.write_bits(id, 14)
       |> PacketWriter.write_bits(count, 32)
     end)
   end
@@ -205,8 +205,10 @@ defmodule BezgelorProtocol.Packets.World.ServerPlayerCreate do
   `NetworkItem.write_item/2`, e.g. `NetworkItem.from_db/1`) and money by
   CurrencyType id.
   """
-  @spec from_character(map(), [map()], map(), [{non_neg_integer(), number()}]) :: t()
-  def from_character(character, inventory \\ [], money \\ %{}, reputations \\ []) do
+  @spec from_character(map(), [map()], map(), [{non_neg_integer(), number()}], [
+          {non_neg_integer(), non_neg_integer()}
+        ]) :: t()
+  def from_character(character, inventory \\ [], money \\ %{}, reputations \\ [], entitlements \\ []) do
     %__MODULE__{
       xp: character.total_xp || 0,
       rest_bonus_xp: character.rest_bonus_xp || 0,
@@ -218,7 +220,7 @@ defmodule BezgelorProtocol.Packets.World.ServerPlayerCreate do
       money: money,
       reputations: reputations,
       bind_point_id: Map.get(character, :bind_point_id) || 0,
-      entitlements: entitlements(character)
+      entitlements: merge_entitlements(entitlements(character), entitlements)
     }
   end
 
@@ -229,6 +231,12 @@ defmodule BezgelorProtocol.Packets.World.ServerPlayerCreate do
       count when is_integer(count) and count > 0 -> [{27, count}]
       _ -> []
     end
+  end
+
+  # The stored character entitlements win over the ones derived from character fields.
+  defp merge_entitlements(derived, stored) do
+    stored_ids = MapSet.new(stored, &elem(&1, 0))
+    Enum.reject(derived, fn {id, _} -> MapSet.member?(stored_ids, id) end) ++ stored
   end
 
   # NexusForever Player.GetItemProficiencies: the Class table's

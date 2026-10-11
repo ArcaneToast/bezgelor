@@ -43,6 +43,19 @@ defmodule BezgelorWorld.EquipmentRefresh do
     end
   end
 
+  @doc """
+  Show a player's complete visuals to the zone again (a costume was saved, worn
+  or taken off: the worn costume is read from the database by
+  `ServerEntityCreate.player_visuals/2`). Returns the state unchanged.
+  """
+  @spec refresh_visuals(map(), non_neg_integer()) :: map()
+  def refresh_visuals(state, guid) do
+    case Map.get(state.player_info, guid) do
+      nil -> state
+      info -> tap(state, &broadcast_visuals(&1, guid, info.character))
+    end
+  end
+
   @doc "ServerEntityVisualUpdate for a player entity."
   @spec visual_update(non_neg_integer(), map()) :: ServerEntityVisualUpdate.t()
   def visual_update(guid, character) do

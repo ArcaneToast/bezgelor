@@ -26,7 +26,7 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
   alias BezgelorPortal.GameData
   alias BezgelorPortal.MailView
 
-  @tabs ~w(overview inventory currencies duels events mail services achievements titles reputation abilities social)a
+  @tabs ~w(overview inventory currencies duels events mail services achievements titles reputation abilities social wardrobe pets account)a
 
   @impl true
   def mount(%{"id" => id}, _session, socket) do
@@ -135,6 +135,9 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
   defp tab_label(:reputation), do: "Reputation"
   defp tab_label(:abilities), do: "Abilities"
   defp tab_label(:social), do: "Friends"
+  defp tab_label(:wardrobe), do: "Costumes"
+  defp tab_label(:pets), do: "Pets"
+  defp tab_label(:account), do: "Account"
 
   # Render tab content based on active tab
   defp render_tab_content(%{active_tab: :overview} = assigns), do: render_overview(assigns)
@@ -156,6 +159,38 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
   defp render_tab_content(%{active_tab: :mail} = assigns), do: render_mail(assigns)
   defp render_tab_content(%{active_tab: :services} = assigns), do: render_services(assigns)
   defp render_tab_content(%{active_tab: :abilities} = assigns), do: render_abilities(assigns)
+
+  # Costumes, dyes, pets and the account's currencies and items: read-only views.
+  defp render_tab_content(%{active_tab: section} = assigns) when section in [:wardrobe, :pets] do
+    ~H"""
+    <div class="card bg-base-100 shadow">
+      <div class="card-body">
+        <.live_component
+          module={BezgelorPortalWeb.Admin.CharacterAppearanceComponent}
+          id={"appearance-#{@active_tab}"}
+          character={@character}
+          admin={nil}
+          permissions={[]}
+          section={@active_tab}
+          viewer={:player}
+        />
+      </div>
+    </div>
+    """
+  end
+
+  defp render_tab_content(%{active_tab: :account} = assigns) do
+    ~H"""
+    <.live_component
+      module={BezgelorPortalWeb.Admin.AccountLayerComponent}
+      id="account-layer"
+      account={@current_account}
+      admin={nil}
+      permissions={[]}
+      viewer={:player}
+    />
+    """
+  end
   defp render_tab_content(%{active_tab: _} = assigns), do: render_progress(assigns)
 
   # Action sets, tiers and AMPs: the admin page's read-only view.
@@ -682,7 +717,9 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
   end
 
   defp load_tab_data(socket, :currencies), do: socket
-  defp load_tab_data(socket, tab) when tab in [:achievements, :titles, :reputation, :services, :abilities], do: socket
+  defp load_tab_data(socket, tab)
+       when tab in [:achievements, :titles, :reputation, :services, :abilities, :wardrobe, :pets, :account],
+       do: socket
 
   defp load_tab_data(socket, :events),
     do: assign(socket, activities: BezgelorWorld.Portal.character_activities(socket.assigns.character.id))
@@ -731,7 +768,7 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
   # Event handlers
   @impl true
   def handle_event("switch_tab", %{"tab" => tab}, socket)
-      when tab in ["overview", "inventory", "currencies", "duels", "events", "mail", "services", "achievements", "titles", "reputation", "abilities", "social"] do
+      when tab in ["overview", "inventory", "currencies", "duels", "events", "mail", "services", "achievements", "titles", "reputation", "abilities", "social", "wardrobe", "pets", "account"] do
     tab = String.to_existing_atom(tab)
 
     socket =

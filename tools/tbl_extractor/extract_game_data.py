@@ -187,6 +187,97 @@ TABLE_CONFIG = {
         'transform': lambda records: [columns(r, 'budget', 'budgets') for r in records],
         'compact': True
     },
+    # Account layer (NexusForever Account/*, GameTable AccountCurrencyType,
+    # AccountItem, Entitlement, GenericUnlockEntry/Set, RewardProperty*)
+    'AccountCurrencyType.tbl': {
+        'output': 'AccountCurrencyType.json',
+        'key': 'accountcurrencytype',
+        'transform': lambda records: [select_fields(r, ['ID', 'localizedTextId', 'accountItemId']) for r in records],
+        'compact': True
+    },
+    'AccountItem.tbl': {
+        'output': 'AccountItem.json',
+        'key': 'accountitem',
+        'transform': lambda records: [
+            select_fields(r, ['ID', 'flags', 'item2Id', 'entitlementId', 'entitlementCount',
+                              'entitlementScopeEnum', 'instantEventEnum', 'accountCurrencyEnum',
+                              'accountCurrencyAmount', 'prerequisiteId', 'accountItemCooldownGroupId',
+                              'genericUnlockSetId'])
+            for r in records],
+        'compact': True
+    },
+    'Entitlement.tbl': {
+        'output': 'Entitlement.json',
+        'key': 'entitlement',
+        'transform': lambda records: [
+            select_fields(r, ['ID', 'maxCount', 'flags', 'spell4IdPersistentBuff', 'characterTitleId',
+                              'localizedTextIdName'])
+            for r in records],
+        'compact': True
+    },
+    'GenericUnlockEntry.tbl': {
+        'output': 'GenericUnlockEntry.json',
+        'key': 'genericunlockentry',
+        'transform': lambda records: [
+            select_fields(r, ['ID', 'genericUnlockTypeEnum', 'unlockObject', 'localizedTextIdDescription'])
+            for r in records],
+        'compact': True
+    },
+    'GenericUnlockSet.tbl': {
+        'output': 'GenericUnlockSet.json',
+        'key': 'genericunlockset',
+        'transform': lambda records: records,
+        'compact': True
+    },
+    # Items that unlock generic unlock sets (dyes): ClientItemGenericUnlock
+    'Item2GenericUnlock': {
+        'source': 'Item2.tbl',
+        'output': 'Item2GenericUnlock.json',
+        'key': 'item2genericunlock',
+        'transform': lambda records: [
+            {'ID': r['ID'], 'genericUnlockSetId': r['genericUnlockSetId']}
+            for r in records if r.get('genericUnlockSetId')],
+        'compact': True
+    },
+    'RewardProperty.tbl': {
+        'output': 'RewardProperty.json',
+        'key': 'rewardproperty',
+        'transform': lambda records: [select_fields(r, ['ID', 'rewardModifierValueTypeEnum']) for r in records],
+        'compact': True
+    },
+    'RewardPropertyPremiumModifier.tbl': {
+        'output': 'RewardPropertyPremiumModifier.json',
+        'key': 'rewardpropertypremiummodifier',
+        'transform': lambda records: records,
+        'compact': True
+    },
+    # Costumes and dyes (NexusForever CostumeManager, GameTable DyeColorRamp, ItemDisplay)
+    'DyeColorRamp.tbl': {
+        'output': 'DyeColorRamp.json',
+        'key': 'dyecolorramp',
+        'transform': lambda records: [
+            select_fields(r, ['ID', 'flags', 'localizedTextIdName', 'rampIndex', 'costMultiplier',
+                              'componentMapEnum', 'prerequisiteId'])
+            for r in records],
+        'compact': True
+    },
+    # ItemDisplay rows that have dye channels (bit n = channel n can be dyed)
+    'ItemDisplayDye': {
+        'source': 'ItemDisplay.tbl',
+        'output': 'ItemDisplayDye.json',
+        'key': 'itemdisplaydye',
+        'transform': lambda records: [
+            {'ID': r['ID'], 'dyeChannelFlags': r['dyeChannelFlags']}
+            for r in records if r.get('dyeChannelFlags')],
+        'compact': True
+    },
+    # Vanity pet flair (NexusForever PetCustomisationManager)
+    'PetFlair.tbl': {
+        'output': 'PetFlair.json',
+        'key': 'petflair',
+        'transform': lambda records: records,
+        'compact': True
+    },
     # Threshold (multi-tap) spells: the spell each further press casts
     'Spell4Thresholds.tbl': {
         'output': 'Spell4Thresholds.json',
@@ -331,6 +422,14 @@ TABLE_CONFIG = {
         'output': 'mount_creatures.json',
         'key': 'mount_creatures',
         'transform': lambda records: transform_mount_creatures(records),
+        'compact': True
+    },
+    # The creatures vanity pet spells summon (SummonVanityPet effects) and their display info.
+    'VanityPetCreatures': {
+        'source': 'Spell4Effects.tbl',
+        'output': 'vanity_pet_creatures.json',
+        'key': 'vanity_pet_creatures',
+        'transform': lambda records: transform_vanity_pet_creatures(records),
         'compact': True
     },
     'Class.tbl': {
@@ -666,6 +765,32 @@ def transform_mount_creatures(effects: list) -> list:
             'displayInfo': infos[0] if len(infos) == 1 else 0,
             'unitVehicleId': creature['unitVehicleId'],
         })
+    return out
+
+
+SPELL_EFFECT_SUMMON_VANITY_PET = 0x89
+
+
+def transform_vanity_pet_creatures(effects: list) -> list:
+    """
+    One row per creature a SummonVanityPet effect (dataBits00) summons: its
+    display info (NexusForever PetEntity.Initialise: the
+    Creature2DisplayGroupEntry of the creature's display group; 0 when the
+    group has no single entry).
+    """
+    wanted = {e['dataBits00'] for e in effects if e['effectType'] == SPELL_EFFECT_SUMMON_VANITY_PET}
+    creatures = {c['ID']: c for c in TblExtractor(str(TBL_DIR / 'Creature2.tbl')).extract()
+                 if c['ID'] in wanted}
+    groups = {}
+    for entry in TblExtractor(str(TBL_DIR / 'Creature2DisplayGroupEntry.tbl')).extract():
+        groups.setdefault(entry['creature2DisplayGroupId'], []).append(entry['creature2DisplayInfoId'])
+    out = []
+    for creature_id in sorted(wanted):
+        creature = creatures.get(creature_id)
+        if creature is None:
+            continue
+        infos = groups.get(creature['creature2DisplayGroupId'], [])
+        out.append({'ID': creature_id, 'displayInfo': infos[0] if len(infos) == 1 else 0})
     return out
 
 

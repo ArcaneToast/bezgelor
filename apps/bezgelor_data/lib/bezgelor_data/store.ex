@@ -205,7 +205,22 @@ defmodule BezgelorData.Store do
     :ability_tiers,
     :quest2_difficulties,
     :target_groups,
-    :communicator_messages
+    :communicator_messages,
+    # Account layer (NexusForever Account/*): currencies, account items,
+    # entitlements, generic unlocks (dyes), reward properties
+    :account_currency_types,
+    :account_items,
+    :entitlements,
+    :generic_unlock_entries,
+    :generic_unlock_sets,
+    :item_generic_unlocks,
+    :reward_properties,
+    :reward_property_premium_modifiers,
+    # Costumes, dyes and vanity pets (DyeColorRamp, ItemDisplay dye channels, PetFlair)
+    :dye_color_ramps,
+    :item_display_dyes,
+    :pet_flairs,
+    :vanity_pet_creatures
   ]
 
   # Secondary index tables for efficient lookups by foreign key
@@ -1730,6 +1745,58 @@ defmodule BezgelorData.Store do
   @spec get_game_formula(non_neg_integer()) :: {:ok, map()} | :error
   def get_game_formula(id), do: get(:game_formulas, id)
 
+  # -- Account layer, costumes, dyes, vanity pets (client tables) ---------------------
+
+  @doc "AccountCurrencyType row (`localizedTextId`, `accountItemId`) by currency id."
+  @spec get_account_currency_type(non_neg_integer()) :: {:ok, map()} | :error
+  def get_account_currency_type(id), do: get(:account_currency_types, id)
+
+  @doc "AccountItem row (item2Id, entitlement, currency, prerequisite, ...) by id."
+  @spec get_account_item(non_neg_integer()) :: {:ok, map()} | :error
+  def get_account_item(id), do: get(:account_items, id)
+
+  @doc "Entitlement row (`maxCount`, `flags`: 1 character, 2 disabled) by entitlement id."
+  @spec get_entitlement(non_neg_integer()) :: {:ok, map()} | :error
+  def get_entitlement(id), do: get(:entitlements, id)
+
+  @doc "GenericUnlockEntry row (`genericUnlockTypeEnum`, `unlockObject`) by id."
+  @spec get_generic_unlock_entry(non_neg_integer()) :: {:ok, map()} | :error
+  def get_generic_unlock_entry(id), do: get(:generic_unlock_entries, id)
+
+  @doc "GenericUnlockSet row (`genericUnlockEntryId00..05`) by id."
+  @spec get_generic_unlock_set(non_neg_integer()) :: {:ok, map()} | :error
+  def get_generic_unlock_set(id), do: get(:generic_unlock_sets, id)
+
+  @doc "The GenericUnlockSet id an item (a dye) unlocks, or 0."
+  @spec item_generic_unlock_set(non_neg_integer()) :: non_neg_integer()
+  def item_generic_unlock_set(item_id) do
+    case get(:item_generic_unlocks, item_id) do
+      {:ok, %{genericUnlockSetId: id}} -> id
+      _ -> 0
+    end
+  end
+
+  @doc "DyeColorRamp row (`flags`, `rampIndex`, `costMultiplier`, `prerequisiteId`) by id."
+  @spec get_dye_color_ramp(non_neg_integer()) :: {:ok, map()} | :error
+  def get_dye_color_ramp(id), do: get(:dye_color_ramps, id)
+
+  @doc "Dye channel bits (bit n set: channel n can be dyed) of an ItemDisplay; 0 when it has none."
+  @spec item_display_dye_channels(non_neg_integer()) :: non_neg_integer()
+  def item_display_dye_channels(display_id) do
+    case get(:item_display_dyes, display_id) do
+      {:ok, %{dyeChannelFlags: flags}} -> flags
+      _ -> 0
+    end
+  end
+
+  @doc "A vanity pet creature's `displayInfo` (Creature2DisplayInfo id; 0 when its group has no single entry)."
+  @spec get_vanity_pet_creature(non_neg_integer()) :: {:ok, map()} | :error
+  def get_vanity_pet_creature(creature_id), do: get(:vanity_pet_creatures, creature_id)
+
+  @doc "PetFlair row (`unlockBitIndex00/01`, `type`, `spell4Id`, `prerequisiteId`) by id."
+  @spec get_pet_flair(non_neg_integer()) :: {:ok, map()} | :error
+  def get_pet_flair(id), do: get(:pet_flairs, id)
+
   @doc "UnitProperty2 default value for a property id (0.0 for unknown properties)."
   @spec unit_property_default(non_neg_integer()) :: float()
   def unit_property_default(property_id) do
@@ -2341,6 +2408,24 @@ defmodule BezgelorData.Store do
       fn -> load_client_table(:item_support_power, "Item2SupportPower.json", "item2supportpower") end,
       fn -> load_client_table(:item_vendor_prices, "Item2VendorPrice.json", "item2vendorprice") end,
       fn -> load_client_table(:entity_vendors, "entity_vendors.json", "entity_vendors") end,
+      fn -> load_client_table(:account_currency_types, "AccountCurrencyType.json", "accountcurrencytype") end,
+      fn -> load_client_table(:account_items, "AccountItem.json", "accountitem") end,
+      fn -> load_client_table(:entitlements, "Entitlement.json", "entitlement") end,
+      fn -> load_client_table(:generic_unlock_entries, "GenericUnlockEntry.json", "genericunlockentry") end,
+      fn -> load_client_table(:generic_unlock_sets, "GenericUnlockSet.json", "genericunlockset") end,
+      fn -> load_client_table(:item_generic_unlocks, "Item2GenericUnlock.json", "item2genericunlock") end,
+      fn -> load_client_table(:reward_properties, "RewardProperty.json", "rewardproperty") end,
+      fn ->
+        load_client_table(
+          :reward_property_premium_modifiers,
+          "RewardPropertyPremiumModifier.json",
+          "rewardpropertypremiummodifier"
+        )
+      end,
+      fn -> load_client_table(:dye_color_ramps, "DyeColorRamp.json", "dyecolorramp") end,
+      fn -> load_client_table(:item_display_dyes, "ItemDisplayDye.json", "itemdisplaydye") end,
+      fn -> load_client_table(:pet_flairs, "PetFlair.json", "petflair") end,
+      fn -> load_client_table(:vanity_pet_creatures, "vanity_pet_creatures.json", "vanity_pet_creatures") end,
       fn -> load_client_table(:xp_per_level, "XpPerLevel.json", "xpperlevel") end,
       fn -> load_client_table(:eldan_augmentations, "EldanAugmentation.json", "eldanaugmentation") end,
       fn ->

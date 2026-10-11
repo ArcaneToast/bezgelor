@@ -1,0 +1,374 @@
+defmodule BezgelorWorld.Account.Items do
+  @moduledoc """
+  The account inventory (the client's AccountInventory window,
+  `AccountItemLib`): items bought, gifted or granted to the account, which a
+  character **takes** into its bags, entitlements or account currencies, and
+  pending items (gifts and purchases) it **claims** into the account inventory
+  first. NexusForever has the messages but no logic; this is designed from the
+  Lua flow in `docs/community/lua-api/server-feature-guide.md` (Account items)
+  and the AccountItem.tbl rows.
+
+  An AccountItem row can grant, all at once: an item (`item2Id`, to the
+  taking character's bags), an entitlement (`entitlementId` x `entitlementCount`,
+  by the entitlement's scope), an account currency (`accountCurrencyEnum` x
+  `accountCurrencyAmount`) and a generic unlock set (`genericUnlockSetId`).
+
+  **Take** (`ClientAccountItemTake`, the row id is the client's UserInventoryId):
+
+    1. the row must exist for the account, and, when bound to a character, be
+       that character's (else InvalidAccountItem);
+    2. the AccountItem row must exist (InvalidAccountItem);
+    3. its prerequisite (the client gates the Take button with the same
+       entry): checked when every condition is one the server can evaluate
+       (level, race, class, Spell4Base known, nested prerequisites), otherwise
+       **trusted to the client's gate** (the table uses types 246, 190, 275...
+       that nothing evaluates yet; see docs/research/2026-10-11-appearance.md);
+       a failed check is Prereq;
+    4. an entitlement that would pass its maximum is MaxEntitlementCount; a
+       full bag is GenericFail (nothing changes);
+    5. the row is deleted (so a double click grants once), the grants are
+       applied, and the client gets the removal, the bag, entitlement and
+       currency updates, then ServerAccountOperationResult(TakeItem, Ok) (the
+       window waits for the bag update before it refreshes).
+
+  Every function takes a context `%{account_id, character_id, character}` and
+  returns `{packets, effects}`: the structs to send in order, and what the
+  caller does besides (`:items_changed`).
+  """
+
+  alias BezgelorData.Store
+  alias BezgelorDb.AccountItems, as: Db
+  alias BezgelorProtocol.AbilityPackets
+
+  alias BezgelorProtocol.Packets.World.{
+    ServerAccountItemAdd,
+    ServerAccountItemRemove,
+    ServerAccountItems,
+    ServerAccountOperationResult,
+    ServerPendingAccountItemAdd,
+    ServerPendingAccountItemRemove,
+    ServerPendingAccountItemsAdd
+  }
+
+  alias BezgelorWorld.Account.{Currencies, Entitlements, Unlocks}
+  alias BezgelorWorld.Inventory
+  alias BezgelorWorld.Spell.Prerequisite
+
+  require Logger
+
+  # AccountOperation
+  @op_claim_pending 1
+  @op_return_pending 2
+  @op_take_item 3
+  @op_gift_item 4
+
+  # AccountOperationResult
+  @ok 0
+  @generic_fail 1
+  @invalid_account_item 8
+  @already_claimed 13
+  @max_entitlement_count 14
+  @no_gifting 16
+  @cannot_return 19
+  @prereq 20
+
+  # PrerequisiteType: level, race, class, other prerequisite, Spell4Base known
+  @evaluable_types [1, 2, 3, 11, 214]
+
+  @doc "AccountOperationResult values the server sends."
+  def results,
+    do: %{
+      ok: @ok,
+      generic_fail: @generic_fail,
+      invalid_account_item: @invalid_account_item,
+      already_claimed: @already_claimed,
+      max_entitlement_count: @max_entitlement_count,
+      no_gifting: @no_gifting,
+      cannot_return: @cannot_return,
+      prereq: @prereq
+    }
+
+  # -- the lists the client holds ---------------------------------------------------
+
+  @doc "The packets that give the client its account inventory and pending items at world entry."
+  @spec initial_packets(integer()) :: [struct()]
+  def initial_packets(account_id) do
+    pending = Db.pending(account_id)
+
+    [%ServerAccountItems{items: Enum.map(Db.list(account_id), &wire_item/1)}] ++
+      if(pending == [], do: [], else: [%ServerPendingAccountItemsAdd{items: Enum.map(pending, &wire_pending/1)}])
+  end
+
+  @doc "Add an item to the account inventory (GM, admin, purchases). Pushes ServerAccountItemAdd."
+  @spec grant(integer(), integer(), keyword()) :: {:ok, [struct()]} | {:error, :unknown_item}
+  def grant(account_id, account_item_id, opts \\ []) do
+    with {:ok, _entry} <- Store.get_account_item(account_item_id) |> known(),
+         {:ok, row} <- Db.add(account_id, account_item_id, opts) do
+      Logger.info("[AccountItem] account item #{account_item_id} granted", account_id: account_id)
+      :telemetry.execute([:bezgelor, :account, :item_granted], %{count: 1}, %{account_item_id: account_item_id})
+      {:ok, [%ServerAccountItemAdd{item: wire_item(row)}]}
+    end
+  end
+
+  @doc "Add a pending item (a gift or purchase waiting to be claimed). Pushes ServerPendingAccountItemAdd."
+  @spec grant_pending(integer(), integer(), keyword()) :: {:ok, [struct()]} | {:error, :unknown_item}
+  def grant_pending(account_id, account_item_id, opts \\ []) do
+    with {:ok, _entry} <- Store.get_account_item(account_item_id) |> known(),
+         {:ok, row} <- Db.add_pending(account_id, account_item_id, opts) do
+      Logger.info("[AccountItem] pending account item #{account_item_id} granted", account_id: account_id)
+      {:ok, [%ServerPendingAccountItemAdd{item: wire_pending(row)}]}
+    end
+  end
+
+  # -- take --------------------------------------------------------------------------
+
+  @doc "Take an account inventory row into the character (see the module doc)."
+  @spec take(map(), integer()) :: {[struct()], [atom()]}
+  def take(ctx, user_inventory_id) do
+    with {:ok, row} <- row(ctx, user_inventory_id),
+         {:ok, entry} <- entry(row),
+         :ok <- prerequisite(ctx, entry),
+         {:ok, plan} <- plan(ctx, entry),
+         %{} <- Db.take(ctx.account_id, row.id) do
+      grants = apply_plan(ctx, entry, plan)
+      Logger.info("[AccountItem] account item #{row.account_item_id} taken", character_id: ctx[:character_id])
+      :telemetry.execute([:bezgelor, :account, :item_taken], %{count: 1}, %{account_item_id: row.account_item_id})
+
+      {[%ServerAccountItemRemove{id: row.id}] ++ grants.packets ++ [result(@op_take_item, @ok)],
+       if(grants.items_changed?, do: [:items_changed], else: [])}
+    else
+      {:error, code} ->
+        Logger.warning("[AccountItem] take #{user_inventory_id} refused: #{inspect(code)}",
+          character_id: ctx[:character_id]
+        )
+
+        {[result(@op_take_item, code_value(code))], []}
+
+      nil ->
+        # deleted between the check and the take
+        {[result(@op_take_item, @invalid_account_item)], []}
+    end
+  end
+
+  @doc "Claim a pending item into the account inventory (`ClientPendingAccountItemClaim`)."
+  @spec claim(map(), String.t()) :: {[struct()], [atom()]}
+  def claim(ctx, transaction_id) do
+    case Db.claim_pending(ctx.account_id, transaction_id) do
+      {:ok, row} ->
+        Logger.info("[AccountItem] pending item #{transaction_id} claimed", character_id: ctx[:character_id])
+
+        {[
+           %ServerPendingAccountItemRemove{transaction_id: transaction_id, redeemed: true},
+           %ServerAccountItemAdd{item: wire_item(row)},
+           result(@op_claim_pending, @ok)
+         ], []}
+
+      {:error, :not_found} ->
+        Logger.warning("[AccountItem] claim of unknown pending item #{inspect(transaction_id)}",
+          character_id: ctx[:character_id]
+        )
+
+        {[result(@op_claim_pending, @already_claimed)], []}
+    end
+  end
+
+  @doc "Gifting isn't supported: the answer the client's gift buttons get."
+  @spec refuse_gift() :: [struct()]
+  def refuse_gift, do: [result(@op_gift_item, @no_gifting)]
+
+  @doc "Returning a received gift isn't supported."
+  @spec refuse_return() :: [struct()]
+  def refuse_return, do: [result(@op_return_pending, @cannot_return)]
+
+  # -- checks ------------------------------------------------------------------------
+
+  defp row(ctx, id) do
+    mine = ctx[:character_id]
+
+    case Db.get(ctx.account_id, id) do
+      nil -> {:error, :invalid_account_item}
+      %{character_id: nil} = row -> {:ok, row}
+      %{character_id: ^mine} = row -> {:ok, row}
+      _bound_elsewhere -> {:error, :invalid_account_item}
+    end
+  end
+
+  defp entry(row) do
+    case Store.get_account_item(row.account_item_id) do
+      {:ok, entry} -> {:ok, entry}
+      :error -> {:error, :invalid_account_item}
+    end
+  end
+
+  defp prerequisite(_ctx, %{prerequisiteId: id}) when id in [0, nil], do: :ok
+
+  defp prerequisite(ctx, %{prerequisiteId: id}) do
+    cond do
+      not evaluable?(id) ->
+        Logger.debug("[AccountItem] prerequisite #{id} has conditions the server can't evaluate; trusting the client")
+        :ok
+
+      Prerequisite.met?(id, unit(ctx)) ->
+        :ok
+
+      true ->
+        {:error, :prereq}
+    end
+  end
+
+  @doc false
+  # Can the server judge this prerequisite? Every condition must be of a type it reads.
+  def evaluable?(id, depth \\ 0)
+  def evaluable?(_id, depth) when depth > 4, do: false
+
+  def evaluable?(id, depth) do
+    case Store.get_prerequisite(id) do
+      {:ok, entry} ->
+        conditions =
+          for i <- 0..2,
+              type = Map.get(entry, :"prerequisiteTypeId#{i}", 0),
+              type != 0,
+              do: {type, Map.get(entry, :"objectId#{i}", 0)}
+
+        Enum.all?(conditions, fn
+          {11, other} -> evaluable?(other, depth + 1)
+          {type, _} -> type in @evaluable_types
+        end)
+
+      :error ->
+        false
+    end
+  end
+
+  defp unit(ctx) do
+    character = ctx[:character] || %{}
+
+    %{
+      level: Map.get(character, :level) || 1,
+      race: Map.get(character, :race),
+      class: Map.get(character, :class),
+      abilities: abilities(character)
+    }
+  end
+
+  defp abilities(%{id: _} = character) do
+    AbilityPackets.abilities(character) ++ AbilityPackets.mount_abilities(character) ++
+      AbilityPackets.pet_abilities(character)
+  rescue
+    _ -> []
+  end
+
+  defp abilities(_), do: []
+
+  # What taking would do, checked without changing anything.
+  defp plan(ctx, entry) do
+    with {:ok, bags} <- bag_plan(ctx, entry),
+         :ok <- entitlement_plan(ctx, entry) do
+      {:ok, %{bags: bags}}
+    end
+  end
+
+  defp bag_plan(_ctx, %{item2Id: 0}), do: {:ok, nil}
+
+  defp bag_plan(%{character_id: nil}, _entry), do: {:error, :generic_fail}
+
+  defp bag_plan(ctx, %{item2Id: item_id}) do
+    model = Inventory.load(ctx.character_id)
+
+    case Inventory.create(model, item_id, 1, :account_item) do
+      {:ok, model} -> {:ok, model}
+      {:error, _} -> {:error, :generic_fail}
+    end
+  end
+
+  defp entitlement_plan(_ctx, %{entitlementId: 0}), do: :ok
+
+  defp entitlement_plan(ctx, %{entitlementId: id, entitlementCount: count}) do
+    case Store.get_entitlement(id) do
+      {:ok, %{maxCount: max}} ->
+        if Entitlements.count(ctx, id) + count > max, do: {:error, :max_entitlement_count}, else: :ok
+
+      :error ->
+        {:error, :invalid_account_item}
+    end
+  end
+
+  # -- grants ------------------------------------------------------------------------
+
+  defp apply_plan(ctx, entry, plan) do
+    empty = %{packets: [], items_changed?: false}
+
+    empty
+    |> grant_item(plan.bags)
+    |> grant_entitlement(ctx, entry)
+    |> grant_currency(ctx, entry)
+    |> grant_unlock(ctx, entry)
+  end
+
+  defp grant_item(acc, nil), do: acc
+
+  defp grant_item(acc, model) do
+    case Inventory.commit(model) do
+      {:ok, packets} ->
+        %{acc | packets: acc.packets ++ packets, items_changed?: true}
+
+      {:error, reason} ->
+        Logger.error("[AccountItem] could not save the item grant: #{inspect(reason)}")
+        acc
+    end
+  end
+
+  defp grant_entitlement(acc, _ctx, %{entitlementId: 0}), do: acc
+
+  defp grant_entitlement(acc, ctx, %{entitlementId: id, entitlementCount: count}) do
+    case Entitlements.add(ctx, id, count) do
+      {:ok, _count, packets} -> %{acc | packets: acc.packets ++ packets}
+      {:error, reason} -> log_failed("entitlement #{id}", reason, acc)
+    end
+  end
+
+  defp grant_currency(acc, _ctx, %{accountCurrencyEnum: 0}), do: acc
+
+  defp grant_currency(acc, ctx, %{accountCurrencyEnum: currency, accountCurrencyAmount: amount}) when amount > 0 do
+    case Currencies.grant(ctx.account_id, currency, amount, "account_item") do
+      {:ok, _balance, packets} -> %{acc | packets: acc.packets ++ packets}
+      {:error, reason} -> log_failed("currency #{currency}", reason, acc)
+    end
+  end
+
+  defp grant_currency(acc, _ctx, _entry), do: acc
+
+  defp grant_unlock(acc, _ctx, %{genericUnlockSetId: 0}), do: acc
+
+  defp grant_unlock(acc, ctx, %{genericUnlockSetId: set}) do
+    {_status, packets} = Unlocks.unlock_set(ctx.account_id, set)
+    %{acc | packets: acc.packets ++ packets}
+  end
+
+  defp log_failed(what, reason, acc) do
+    Logger.error("[AccountItem] could not grant #{what}: #{inspect(reason)}")
+    acc
+  end
+
+  # -- wire --------------------------------------------------------------------------
+
+  defp wire_item(row), do: %{id: row.id, account_item_id: row.account_item_id, character_id: row.character_id}
+
+  defp wire_pending(row),
+    do: %{
+      transaction_id: row.transaction_id,
+      account_item_id: row.account_item_id,
+      group_id: row.group_id,
+      giftable: row.giftable
+    }
+
+  defp result(operation, value), do: %ServerAccountOperationResult{operation: operation, result: value}
+
+  defp code_value(:invalid_account_item), do: @invalid_account_item
+  defp code_value(:prereq), do: @prereq
+  defp code_value(:max_entitlement_count), do: @max_entitlement_count
+  defp code_value(:generic_fail), do: @generic_fail
+
+  defp known({:ok, entry}), do: {:ok, entry}
+  defp known(:error), do: {:error, :unknown_item}
+end

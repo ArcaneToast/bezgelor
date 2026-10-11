@@ -1,0 +1,124 @@
+defmodule BezgelorWorld.Account.Currencies do
+  @moduledoc """
+  Account currencies (NexusForever `AccountCurrencyManager`): service tokens,
+  Omnibits, NCoins, ... (AccountCurrencyType.tbl), shared by all of an
+  account's characters.
+
+  `grant/5` and `spend/5` change a balance atomically (`BezgelorDb.AccountCurrencies`,
+  with a transaction row saying why) and return the ServerAccountCurrencyGrant
+  packet for the client, whose `new_amount` is the **new balance**. A spend of
+  more than the account has is refused (NexusForever throws).
+
+  There is no cap (NexusForever has a TODO for one). Unlike NexusForever, which
+  hides the promotion token (13) because granting it broke level 50 character
+  creation, every currency in the table can be granted: bezgelor's character
+  creation doesn't use it.
+
+  The shop's paid items and service tokens are paid in these currencies, which
+  game masters grant (master plan decision 3, `!account currency add`).
+  """
+
+  alias BezgelorData.Store
+  alias BezgelorDb.AccountCurrencies, as: Db
+  alias BezgelorProtocol.Packets.World.{ServerAccountCurrencyGrant, ServerAccountCurrencySet}
+
+  require Logger
+
+  @service_token 9
+
+  @doc "AccountCurrencyType.ServiceToken."
+  def service_token, do: @service_token
+
+  @doc "Every currency of AccountCurrencyType.tbl, `[%{id, name_text_id, icon_item}]`, by id."
+  @spec definitions() :: [map()]
+  def definitions do
+    for c <- Store.list(:account_currency_types) |> Enum.sort_by(& &1.id) do
+      %{id: c.id, name_text_id: Map.get(c, :localizedTextId, 0), account_item_id: Map.get(c, :accountItemId, 0)}
+    end
+  end
+
+  @doc "Is this a currency of the client's table?"
+  @spec valid?(integer()) :: boolean()
+  def valid?(currency_id), do: Store.get_account_currency_type(currency_id) != :error
+
+  @doc "An account's balances, `%{currency_id => amount}`."
+  @spec balances(integer()) :: %{integer() => non_neg_integer()}
+  def balances(account_id), do: Db.balances(account_id)
+
+  @doc """
+  Add `amount` of a currency. `opts`: `:actor` (who: "gm", "admin portal: name"),
+  `:details` (a map stored with the transaction).
+  """
+  @spec grant(integer(), integer(), pos_integer(), String.t(), keyword()) ::
+          {:ok, non_neg_integer(), [struct()]} | {:error, :unknown_currency | :invalid_amount | :overflow}
+  def grant(account_id, currency_id, amount, reason, opts \\ []) do
+    with :ok <- known(currency_id),
+         {:ok, balance} <- Db.add(account_id, currency_id, amount, reason, opts) do
+      changed(account_id, currency_id, amount, balance, reason)
+      {:ok, balance, [grant_packet(currency_id, balance)]}
+    end
+  end
+
+  @doc "Take `amount` of a currency if the account has it."
+  @spec spend(integer(), integer(), pos_integer(), String.t(), keyword()) ::
+          {:ok, non_neg_integer(), [struct()]} | {:error, :unknown_currency | :invalid_amount | :insufficient_funds}
+  def spend(account_id, currency_id, amount, reason, opts \\ []) do
+    with :ok <- known(currency_id),
+         {:ok, balance} <- Db.subtract(account_id, currency_id, amount, reason, opts) do
+      changed(account_id, currency_id, -amount, balance, reason)
+      {:ok, balance, [grant_packet(currency_id, balance)]}
+    end
+  end
+
+  @doc "Set a balance (admin)."
+  @spec set(integer(), integer(), non_neg_integer(), String.t(), keyword()) ::
+          {:ok, non_neg_integer(), [struct()]} | {:error, :unknown_currency | :invalid_amount}
+  def set(account_id, currency_id, amount, reason, opts \\ []) do
+    old = Db.balance(account_id, currency_id)
+
+    with :ok <- known(currency_id),
+         {:ok, balance} <- Db.set(account_id, currency_id, amount, reason, opts) do
+      changed(account_id, currency_id, balance - old, balance, reason)
+      {:ok, balance, [grant_packet(currency_id, balance)]}
+    end
+  end
+
+  @doc "Can the account pay this much?"
+  @spec can_afford?(integer(), integer(), non_neg_integer()) :: boolean()
+  def can_afford?(account_id, currency_id, amount), do: Db.balance(account_id, currency_id) >= amount
+
+  @doc "ServerAccountCurrencies for the character list: every balance the account has."
+  @spec list_packet(integer()) :: ServerAccountCurrencySet.t()
+  def list_packet(account_id) do
+    %ServerAccountCurrencySet{
+      currencies:
+        for({id, amount} <- Enum.sort(balances(account_id)),
+            do: %ServerAccountCurrencySet.AccountCurrency{type: id, amount: amount})
+    }
+  end
+
+  @doc "The grant packets that restate every non-zero balance at world entry (NexusForever `SendInitialPackets`)."
+  @spec initial_packets(integer()) :: [struct()]
+  def initial_packets(account_id) do
+    for {id, amount} <- Enum.sort(balances(account_id)), amount > 0, do: grant_packet(id, amount)
+  end
+
+  defp grant_packet(currency_id, balance),
+    do: %ServerAccountCurrencyGrant{type: currency_id, new_amount: balance}
+
+  defp known(currency_id), do: if(valid?(currency_id), do: :ok, else: {:error, :unknown_currency})
+
+  defp changed(account_id, currency_id, delta, balance, reason) do
+    Logger.info("[AccountCurrency] currency #{currency_id} #{signed(delta)} (#{reason}), balance #{balance}",
+      account_id: account_id
+    )
+
+    :telemetry.execute([:bezgelor, :account, :currency], %{delta: delta, balance: balance}, %{
+      currency_id: currency_id,
+      reason: reason
+    })
+  end
+
+  defp signed(n) when n >= 0, do: "+#{n}"
+  defp signed(n), do: "#{n}"
+end

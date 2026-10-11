@@ -26,7 +26,9 @@ defmodule BezgelorWorld.HandlerRegistration do
     ActivityHandler,
     CinematicHandler,
     BindHandler,
+    AccountHandler,
     ClientChatHandler,
+    CostumeHandler,
     DuelHandler,
     GroupHandler,
     ItemDeleteHandler,
@@ -35,6 +37,7 @@ defmodule BezgelorWorld.HandlerRegistration do
     LootHandler,
     MailHandler,
     NpcHandler,
+    PetHandler,
     PlayerInfoHandler,
     QuestHandler,
     RapidTransportHandler,
@@ -174,7 +177,23 @@ defmodule BezgelorWorld.HandlerRegistration do
     {:client_loot_item, LootHandler.LootItem},
     {:client_loot_vacuum, LootHandler.Vacuum},
     {:client_loot_roll_action, LootHandler.RollAction},
-    {:client_loot_assign_master, LootHandler.AssignMaster}
+    {:client_loot_assign_master, LootHandler.AssignMaster},
+    # Account items and dye items (NexusForever has the messages only; BezgelorWorld.Account)
+    {:client_account_item_take, AccountHandler.Take},
+    {:client_pending_account_item_claim, AccountHandler.Claim},
+    {:client_account_item_gift_return, AccountHandler.GiftReturn},
+    {:client_account_item_gift_by_identity, AccountHandler.GiftByIdentity},
+    {:client_account_item_gift_to_account_friend, AccountHandler.GiftToFriend},
+    {:client_item_generic_unlock, AccountHandler.GenericUnlock},
+    # Costumes (NexusForever Handler/Costume; BezgelorWorld.Appearance.Costumes)
+    {:client_costume_save, CostumeHandler.Save},
+    {:client_costume_set, CostumeHandler.Set},
+    {:client_costume_item_unlock, CostumeHandler.Unlock},
+    {:client_costume_item_forget, CostumeHandler.Forget},
+    # Vanity pets and pet flair (NexusForever Handler/Pet; BezgelorWorld.Appearance.Pets)
+    {:client_pet_customisation, PetHandler.Customisation},
+    {:client_path_scientist_set_scanner_name, PetHandler.Rename},
+    {:client_summon_vanity_pet, PetHandler.Summon}
   ]
 
   @doc """

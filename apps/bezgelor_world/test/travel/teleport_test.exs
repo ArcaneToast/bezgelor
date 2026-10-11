@@ -136,6 +136,9 @@ defmodule BezgelorWorld.Travel.TeleportTest do
              :server_housing_neighbors,
              :server_instance_settings,
              :server_movement_control,
+             # CostumeManager / Account.CostumeManager.SendInitialPackets
+             :server_costume_list,
+             :server_costume_item_list,
              :server_player_create | _spells
            ] = opcodes(packets)
 
