@@ -2,6 +2,10 @@ defmodule BezgelorWorld.EventDispatcher do
   @moduledoc """
   Unified event dispatcher for routing game events to quest and path mission systems.
 
+  Currently a no-op kept for its callers (trigger volumes): quests and path
+  missions moved into the player's zone instance (`BezgelorWorld.Zone.PlayerQuests`,
+  `BezgelorWorld.Zone.PlayerPaths`). The rest of this description is historical.
+
   ## Overview
 
   This module centralizes game event processing, ensuring both quest objectives
@@ -43,10 +47,6 @@ defmodule BezgelorWorld.EventDispatcher do
       })
   """
 
-  alias BezgelorWorld.Path.SessionPathManager
-
-  require Logger
-
   @type event_type :: atom()
   @type event_data :: map()
   @type session_data :: map()
@@ -62,18 +62,12 @@ defmodule BezgelorWorld.EventDispatcher do
   Returns `{updated_session_data, all_packets}`.
   """
   @spec dispatch(session_data(), event_type(), event_data()) :: {session_data(), [packet()]}
-  def dispatch(session_data, event_type, event_data) do
-    # Quest objectives are no longer driven from here: quests live in the
+  def dispatch(session_data, _event_type, _event_data) do
+    # Quests and path missions are no longer driven from here: both live in the
     # player's zone instance (BezgelorWorld.Zone.PlayerQuests, a NexusForever
-    # QuestManager port) and are updated by kills and interactions there.
-    {session_after_paths, path_packets} =
-      SessionPathManager.process_game_event(session_data, event_type, event_data)
-
-    if path_packets != [] do
-      Logger.debug("Event #{event_type} generated #{length(path_packets)} path packets")
-    end
-
-    {session_after_paths, path_packets}
+    # QuestManager port, and BezgelorWorld.Zone.PlayerPaths) and are updated by
+    # kills and interactions there.
+    {session_data, []}
   end
 
   @doc """
@@ -307,133 +301,4 @@ defmodule BezgelorWorld.EventDispatcher do
     dispatch(session_data, :observe, %{creature_id: creature_id})
   end
 
-  # ============================================================================
-  # Zone Entry/Exit
-  # ============================================================================
-
-  @doc """
-  Initialize session data for a zone entry.
-
-  Loads path missions available in the zone for the player's path.
-  Should be called when player enters a new zone or logs in.
-
-  ## Parameters
-
-  - `session_data` - Current session data with path info
-  - `world_id` - World ID being entered
-  - `zone_id` - Zone ID within the world
-
-  ## Required session_data keys
-
-  - `:character_id` - Player's character ID
-  - `:path_type` - Player's path (0=Soldier, 1=Settler, 2=Scientist, 3=Explorer)
-  - `:faction` - Player's faction (for faction-gated missions)
-
-  ## Example
-
-      # When player enters zone
-      {session_data, packets} = EventDispatcher.on_zone_entry(
-        state.session_data,
-        world_id,
-        zone_id
-      )
-      send_packets(packets, state)
-      {:noreply, %{state | session_data: session_data}}
-  """
-  @spec on_zone_entry(session_data(), integer(), integer()) :: {session_data(), [packet()]}
-  def on_zone_entry(session_data, world_id, zone_id) do
-    character_id = session_data[:character_id] || 0
-    path_type = session_data[:path_type] || 0
-
-    Logger.info(
-      "Zone entry: character=#{character_id}, world=#{world_id}, zone=#{zone_id}, path=#{path_name(path_type)}"
-    )
-
-    # Store current zone in session
-    session_data =
-      session_data
-      |> Map.put(:current_world_id, world_id)
-      |> Map.put(:current_zone_id, zone_id)
-
-    # Initialize path missions for this zone
-    {updated_session, path_packets} =
-      SessionPathManager.initialize_zone_missions(
-        session_data,
-        character_id,
-        path_type,
-        world_id,
-        zone_id
-      )
-
-    # Also trigger zone entry events for any active quest objectives
-    {final_session, quest_packets} =
-      dispatch(updated_session, :enter_zone, %{
-        world_id: world_id,
-        zone_id: zone_id
-      })
-
-    {final_session, path_packets ++ quest_packets}
-  end
-
-  @doc """
-  Clean up session data when leaving a zone.
-
-  Marks zone-specific path missions as abandoned (not completed).
-  """
-  @spec on_zone_exit(session_data(), integer(), integer()) :: session_data()
-  def on_zone_exit(session_data, _world_id, zone_id) do
-    # Remove zone-specific missions that weren't completed
-    active_missions = session_data[:active_path_missions] || %{}
-
-    # Keep missions that are from other zones or are already completable
-    remaining_missions =
-      active_missions
-      |> Enum.reject(fn {_id, mission} ->
-        mission.zone_id == zone_id and mission.state == :active
-      end)
-      |> Enum.into(%{})
-
-    removed_count = map_size(active_missions) - map_size(remaining_missions)
-
-    if removed_count > 0 do
-      Logger.debug("Zone exit: removed #{removed_count} incomplete path missions from zone #{zone_id}")
-    end
-
-    Map.put(session_data, :active_path_missions, remaining_missions)
-  end
-
-  @doc """
-  Initialize session data on login.
-
-  Loads persisted quest and path mission progress into session_data.
-  """
-  @spec on_login(session_data(), integer()) :: {session_data(), [packet()]}
-  def on_login(session_data, character_id) do
-    # Load completed path missions from database
-    completed_mission_ids =
-      case BezgelorDb.Paths.get_completed_missions(character_id) do
-        {:ok, ids} -> MapSet.new(ids)
-        _ -> MapSet.new()
-      end
-
-    session_data =
-      session_data
-      |> Map.put(:character_id, character_id)
-      |> Map.put(:completed_path_mission_ids, completed_mission_ids)
-      |> Map.put(:active_path_missions, %{})
-
-    Logger.info("Login: character=#{character_id}, #{MapSet.size(completed_mission_ids)} completed path missions")
-
-    {session_data, []}
-  end
-
-  # ============================================================================
-  # Private Helpers
-  # ============================================================================
-
-  defp path_name(0), do: "Soldier"
-  defp path_name(1), do: "Settler"
-  defp path_name(2), do: "Scientist"
-  defp path_name(3), do: "Explorer"
-  defp path_name(_), do: "Unknown"
 end

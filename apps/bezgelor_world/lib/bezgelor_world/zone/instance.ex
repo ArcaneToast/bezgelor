@@ -60,6 +60,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.{HarvestNodeManager, KillExperience, KillLoot, WorldManager}
   alias BezgelorWorld.Group.ZoneHooks, as: GroupHooks
   alias BezgelorWorld.Zone.PlayerQuests
+  alias BezgelorWorld.Zone.PlayerPaths
   alias BezgelorWorld.Spell.{Caster, DefaultAttack, PlayerProperties, Unit, Vital}
   alias BezgelorWorld.Zone.Creatures
 
@@ -336,6 +337,16 @@ defmodule BezgelorWorld.Zone.Instance do
           :ok
   def activate_unit({zone_id, instance_id}, guid, unit_id),
     do: GenServer.cast(via_tuple(zone_id, instance_id), {:activate_unit, guid, unit_id})
+
+  @doc """
+  A path request for a player (`BezgelorWorld.Zone.PlayerPaths`):
+  `{:change, path, use_tokens}`, `{:unlock, path}`, `{:zone, world_zone_id}`,
+  and the GM commands `{:add_xp, amount}`, `{:complete_mission, id}`,
+  `{:force_change, path}`, `{:force_unlock, path}`, `{:describe, reply_to}`.
+  """
+  @spec path({non_neg_integer(), instance_id()}, non_neg_integer(), tuple()) :: :ok
+  def path({zone_id, instance_id}, guid, request),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:path, guid, request})
 
   @doc """
   Get an entity by GUID.
@@ -903,14 +914,25 @@ defmodule BezgelorWorld.Zone.Instance do
 
   @impl true
   def handle_cast({:activate_unit, guid, unit_id}, state) do
+    activated = fn module ->
+      fn info, entity ->
+        case visible_creature_id(state, entity, unit_id) do
+          nil -> {info, []}
+          creature_id when module == PlayerPaths -> PlayerPaths.activated(info, creature_id, unit_id)
+          creature_id -> PlayerQuests.activated(info, creature_id)
+        end
+      end
+    end
+
     {:noreply,
-     update_quests(state, guid, fn info, entity ->
-       case visible_creature_id(state, entity, unit_id) do
-         nil -> {info, []}
-         creature_id -> PlayerQuests.activated(info, creature_id)
-       end
-     end)}
+     state
+     |> update_quests(guid, activated.(PlayerQuests))
+     |> update_quests(guid, activated.(PlayerPaths))}
   end
+
+  @impl true
+  def handle_cast({:path, guid, request}, state),
+    do: {:noreply, update_quests(state, guid, &PlayerPaths.request(&1, request))}
 
   @impl true
   def handle_call({:enter, entity, character, connection}, from, state),
@@ -965,7 +987,9 @@ defmodule BezgelorWorld.Zone.Instance do
       ghost: nil,
       guid: entity.guid,
       # The quest log (NexusForever QuestManager), from the quest store.
-      quests: PlayerQuests.load(character)
+      quests: PlayerQuests.load(character),
+      # Paths, path XP and path missions (PlayerPaths), from the path store.
+      path: PlayerPaths.load(character)
     }
 
     state = %{
@@ -1001,6 +1025,11 @@ defmodule BezgelorWorld.Zone.Instance do
 
     send_player_stats(entity, character, properties, connection, true)
     GroupHooks.entered({state.zone_id, state.instance_id}, entity, character, connection)
+
+    # The path episodes of the player's zone (the map entry's ServerPathInitialise
+    # cleared the client's).
+    state =
+      update_quests(state, entity.guid, &PlayerPaths.entered(&1, Map.get(character, :world_zone_id)))
 
     Logger.debug(
       "Player #{entity.guid} entered zone #{state.zone_id} (#{MapSet.size(state.players)} players)"
@@ -1423,6 +1452,7 @@ defmodule BezgelorWorld.Zone.Instance do
     |> Enum.filter(&Map.has_key?(state.player_info, &1))
     |> Enum.reduce(state, fn guid, state ->
       state = update_quests(state, guid, &PlayerQuests.creature_killed(&1, creature_id))
+      state = update_quests(state, guid, &PlayerPaths.creature_killed(&1, creature_id))
 
       update_quests(state, guid, fn info, entity ->
         xp = KillExperience.for_kill(creature_id, creature.level || 1, entity.level || 1)

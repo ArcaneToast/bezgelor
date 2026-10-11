@@ -18,6 +18,7 @@ defmodule BezgelorProtocol.MapEntry do
 
   alias BezgelorProtocol.AbilityPackets
   alias BezgelorProtocol.PacketWriter
+  alias BezgelorProtocol.PathPackets
 
   alias BezgelorProtocol.Packets.World.{
     NetworkItem,
@@ -26,7 +27,6 @@ defmodule BezgelorProtocol.MapEntry do
     ServerHousingNeighbors,
     ServerInstanceSettings,
     ServerMovementControl,
-    ServerPathInitialise,
     ServerPlayerChanged,
     ServerPlayerCreate,
     ServerSetUnitPathType,
@@ -67,7 +67,7 @@ defmodule BezgelorProtocol.MapEntry do
         {:server_player_changed, encode(%ServerPlayerChanged{guid: player_guid, unknown1: 1})},
         # SendPacketsAfterAddToMap: SendInGameTime, then PathManager.SendInitialPackets.
         {:server_time_of_day, encode(ServerTimeOfDay.now())},
-        {:server_path_initialise, encode(ServerPathInitialise.from_character(character))},
+        {:server_path_initialise, encode(PathPackets.initialise(character))},
         {:server_housing_neighbors, encode(%ServerHousingNeighbors{})},
         {:server_instance_settings,
          encode(%ServerInstanceSettings{client_entity_send_update_interval: 125})},

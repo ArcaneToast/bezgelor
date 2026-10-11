@@ -109,6 +109,12 @@ defmodule BezgelorData.Store do
     :path_missions,
     :path_episodes,
     :path_rewards,
+    # Path levels and the targets of kill/activate path missions (client tables)
+    :path_levels,
+    :path_soldier_assassinates,
+    :path_soldier_swats,
+    :path_soldier_activates,
+    :path_explorer_activates,
     # Challenge data
     :challenges,
     :challenge_tiers,
@@ -2395,6 +2401,17 @@ defmodule BezgelorData.Store do
       fn -> load_client_table(:path_missions, "path_missions.json", "pathmission") end,
       fn -> load_client_table(:path_episodes, "path_episodes.json", "pathepisode") end,
       fn -> load_client_table(:path_rewards, "path_rewards.json", "pathreward") end,
+      fn -> load_client_table(:path_levels, "PathLevel.json", "pathlevel") end,
+      fn ->
+        load_client_table(:path_soldier_assassinates, "PathSoldierAssassinate.json", "pathsoldierassassinate")
+      end,
+      fn -> load_client_table(:path_soldier_swats, "PathSoldierSWAT.json", "pathsoldierswat") end,
+      fn ->
+        load_client_table(:path_soldier_activates, "PathSoldierActivate.json", "pathsoldieractivate")
+      end,
+      fn ->
+        load_client_table(:path_explorer_activates, "PathExplorerActivate.json", "pathexploreractivate")
+      end,
       # Challenge data
       fn -> load_client_table(:challenges, "challenges.json", "challenge") end,
       fn -> load_client_table(:challenge_tiers, "challenge_tiers.json", "challengetier") end,

@@ -30,6 +30,7 @@ defmodule BezgelorProtocol.Packets.World.NetworkItem do
     consume_charge: 0x01,
     vendor: 0x07,
     quest: 0x08,
+    path_reward: 0x0B,
     loot: 0x0F,
     buyback: 0x10,
     mail: 0x14,
