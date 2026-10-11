@@ -17,7 +17,7 @@ defmodule BezgelorWorld.TestClient do
   alias BezgelorCrypto.PacketCrypt
   alias BezgelorProtocol.{ClientOracle, Framing, Opcode, PacketWriter}
 
-  defstruct socket: nil, crypt: nil, buffer: <<>>, inbox: [], oracle?: false
+  defstruct socket: nil, crypt: nil, buffer: <<>>, inbox: [], oracle?: false, oracle_skip: []
 
   @type t :: %__MODULE__{}
 
@@ -86,6 +86,13 @@ defmodule BezgelorWorld.TestClient do
     {client, client.inbox}
   end
 
+  @doc """
+  Stop checking these opcodes with the oracle (each check takes a moment; a
+  test running two clients can't keep up with creature movement otherwise).
+  Only for packets other tests already check.
+  """
+  def skip_oracle(client, opcodes), do: %{client | oracle_skip: opcodes}
+
   @doc "Drop what's in the inbox."
   def clear(client), do: %{client | inbox: []}
 
@@ -147,6 +154,10 @@ defmodule BezgelorWorld.TestClient do
   end
 
   defp check(%{oracle?: false}, _name, _payload), do: :ok
-  defp check(_client, name, payload) when is_atom(name), do: ClientOracle.accepts?(name, payload)
+
+  defp check(client, name, payload) when is_atom(name) do
+    if name in client.oracle_skip, do: :ok, else: ClientOracle.accepts?(name, payload)
+  end
+
   defp check(_client, name, _payload), do: {:error, "unknown opcode #{inspect(name)}"}
 end

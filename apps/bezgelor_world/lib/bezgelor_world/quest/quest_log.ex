@@ -146,6 +146,7 @@ defmodule BezgelorWorld.Quest.QuestLog do
     * `:level`, `:race`, `:class`, `:faction` - the player
     * `:meets_prerequisite` - `fn prerequisite_id -> boolean end`
     * `:item` - the item the quest was started from (`%{quest2_id_activation: id}`), or nil
+    * `:shared` - accepted from another player's share (no quest giver needed)
     * `:now` - `DateTime`
   """
   @spec accept(t(), non_neg_integer(), map()) :: result()
@@ -182,6 +183,9 @@ defmodule BezgelorWorld.Quest.QuestLog do
       do: :ok,
       else: {:error, :invalid_item}
   end
+
+  # Shared by another player (BezgelorWorld.Group.QuestShare): no giver needed.
+  defp check_starter(_info, %{shared: true}), do: :ok
 
   # The player must see a quest giver. (Communicator-started quests aren't ported.)
   defp check_starter(info, ctx) do

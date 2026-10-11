@@ -1,0 +1,122 @@
+defmodule BezgelorWorld.Group.ZoneHooks do
+  @moduledoc """
+  What a zone instance (`BezgelorWorld.Zone.Instance`) does for groups. Each
+  function runs in the zone process, reads membership from ETS
+  (`Group.Manager.members/1`) and only casts to the manager, so the zone never
+  waits on it.
+
+  ## Group kill credit (designed; NexusForever has no group rewards)
+
+  When a creature dies, everyone on its threat list (and the killer) is
+  credited, as before. Each of them also brings the members of their group who
+  are in the same zone instance, alive, and within 100 units of the
+  creature. Every credited player gets quest kill credit and the full kill
+  experience - there is no split, so grouping is never worse than fighting the
+  same creature ungrouped (which already credits every attacker in full).
+  Loot still goes to the killer only (group loot rules aren't applied).
+  """
+
+  alias BezgelorCore.{Entity, EntityId}
+  alias BezgelorWorld.Group.Manager
+
+  @credit_range 100.0
+
+  @doc "Credit range for group kill credit."
+  def credit_range, do: @credit_range
+
+  @doc "A player entered the zone (login or world change)."
+  def entered(zone, %Entity{} = entity, character, connection) do
+    with %{id: cid} when is_integer(cid) <- character do
+      Manager.player_online(cid, player_info(zone, entity, character, connection))
+    end
+
+    :ok
+  end
+
+  @doc "A player left the world (logout or disconnect; not a teleport)."
+  def left(character) do
+    with %{id: cid} when is_integer(cid) <- character, do: Manager.player_offline(cid)
+    :ok
+  end
+
+  @doc "Report every grouped player's level, health and position (each second)."
+  def report(state) do
+    for {guid, info} <- state.player_info,
+        %{id: cid} when is_integer(cid) <- [info.character],
+        Manager.group_id(cid) != nil,
+        %Entity{} = entity <- [state.entities[guid]] do
+      Manager.report(cid, %{
+        level: entity.level || 1,
+        health: entity.health || 0,
+        health_max: entity.max_health || 0,
+        position: entity.position,
+        world_id: state.zone_id,
+        world_zone_id: world_zone_id(entity, info.character),
+        in_combat: MapSet.member?(state.players_in_combat, guid)
+      })
+    end
+
+    :ok
+  end
+
+  @doc """
+  The players credited for a kill: `guids` (threat list and killer) plus their
+  group members in this instance, alive and within range of the creature.
+  """
+  def credited(state, guids, %Entity{position: position}) do
+    extra =
+      for guid <- guids,
+          %{character: %{id: cid}} when is_integer(cid) <- [state.player_info[guid]],
+          member <- Manager.members(cid),
+          member_guid <- [EntityId.player(member)],
+          member_guid not in guids,
+          eligible?(state, member_guid, position),
+          do: member_guid
+
+    Enum.uniq(guids ++ extra)
+  end
+
+  def credited(_state, guids, _creature), do: guids
+
+  @doc "The group id to show on a player's ServerEntityCreate (0 = none)."
+  def group_id(%{id: cid}) when is_integer(cid), do: Manager.group_id(cid) || 0
+  def group_id(_character), do: 0
+
+  defp eligible?(state, guid, position) do
+    with %{ghost: nil} <- state.player_info[guid],
+         %Entity{health: health, position: member_position} when is_integer(health) and health > 0 <-
+           state.entities[guid] do
+      distance(member_position, position) <= @credit_range
+    else
+      _ -> false
+    end
+  end
+
+  defp player_info({world_id, instance_id}, entity, character, connection) do
+    %{
+      name: Map.get(character, :name) || "",
+      faction: Map.get(character, :faction_id) || 0,
+      race: Map.get(character, :race) || 0,
+      class: Map.get(character, :class) || 0,
+      sex: Map.get(character, :sex) || 0,
+      level: entity.level || Map.get(character, :level) || 1,
+      path: Map.get(character, :active_path) || 0,
+      guid: entity.guid,
+      connection: connection,
+      world_id: world_id,
+      instance_id: instance_id,
+      world_zone_id: world_zone_id(entity, character),
+      position: entity.position,
+      health: entity.health || 0,
+      health_max: entity.max_health || 0
+    }
+  end
+
+  defp world_zone_id(%Entity{zone_id: zone_id}, _character)
+       when is_integer(zone_id) and zone_id > 0, do: zone_id
+
+  defp world_zone_id(_entity, character), do: Map.get(character, :world_zone_id) || 0
+
+  defp distance({x1, y1, z1}, {x2, y2, z2}),
+    do: :math.sqrt((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2) + (z1 - z2) * (z1 - z2))
+end

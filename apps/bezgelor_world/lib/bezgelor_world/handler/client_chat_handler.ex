@@ -85,6 +85,32 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
     {:reply_multi_world_encrypted, [{:server_chat_accept, accept}], state}
   end
 
+  # Party 7: the other members of the player's group (NexusForever ChatChannel
+  # of type Party; BezgelorWorld.Group.Core.party_chat/5).
+  @party_channel 7
+
+  defp handle_chat(%ClientChat{channel_type: @party_channel} = chat, state) do
+    session = state.session_data
+
+    with %{id: cid} when is_integer(cid) <- session[:character] do
+      BezgelorWorld.Group.Manager.request(:party_chat, [
+        cid,
+        session[:character_name] || "",
+        session[:entity_guid] || 0,
+        chat.message
+      ])
+    end
+
+    accept =
+      encode(%ServerChatAccept{
+        chat_message_id: chat.chat_message_id || 0,
+        sender_name: session[:character_name] || "",
+        unit_id: session[:entity_guid] || 0
+      })
+
+    {:reply_multi_world_encrypted, [{:server_chat_accept, accept}], state}
+  end
+
   defp handle_chat(%ClientChat{} = chat, state) do
     Logger.debug(
       "Chat not delivered (channel not ported): channel #{chat.channel_type}: #{inspect(chat.message)}"
@@ -170,8 +196,8 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
          model = BezgelorWorld.Inventory.load(character_id),
          {:ok, model} <- BezgelorWorld.Inventory.create(model, item_id, count, :player_requested),
          {:ok, packets} <- BezgelorWorld.Inventory.commit(model) do
-      {Enum.map(packets, &{&1.__struct__.opcode(), encode(&1)}) ++ system("Added item #{item_id} x#{count}."),
-       state}
+      {Enum.map(packets, &{&1.__struct__.opcode(), encode(&1)}) ++
+         system("Added item #{item_id} x#{count}."), state}
     else
       {:error, :item_inventory_full} -> reply(state, "Your inventory is full.")
       _ -> reply(state, "Usage: !item add <itemId> [quantity]")
@@ -257,7 +283,8 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
         {packets, state}
 
       {:error, :pending, packets, state} ->
-        {packets ++ system("You have a pending teleport! Please wait to use this command."), state}
+        {packets ++ system("You have a pending teleport! Please wait to use this command."),
+         state}
 
       {:error, :dead, packets, state} ->
         {packets ++ system("You can't teleport while dead."), state}

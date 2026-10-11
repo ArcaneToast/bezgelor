@@ -51,6 +51,8 @@ defmodule BezgelorWorld.Application do
       Supervisor.child_spec(BezgelorWorld.Zone.InstanceSupervisor, shutdown: 5000),
       # Dynamic supervisor for dungeon/raid instances (5s shutdown)
       Supervisor.child_spec(BezgelorWorld.Instance.Supervisor, shutdown: 5000),
+      # Groups (parties) across zone instances (NexusForever GroupServer)
+      BezgelorWorld.Group.Manager,
       # Group finder matchmaking
       BezgelorWorld.GroupFinder.GroupFinder,
       # Lockout reset manager

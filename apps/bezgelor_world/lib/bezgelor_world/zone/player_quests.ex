@@ -39,6 +39,9 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
 
   @no_item 300
 
+  @doc "ClientQuestAccept location meaning the quest wasn't started from an item."
+  def no_item, do: @no_item
+
   @type outbound :: [{:player | :all, atom(), binary()}]
 
   @doc "The quest log for a character entering a zone, from the store."
@@ -219,6 +222,8 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
       faction: Map.get(character, :faction_id),
       meets_prerequisite: &Prerequisite.met?(&1, unit),
       item: nil,
+      # Accepted from another player's share (no quest giver needed).
+      shared: Map.get(ctx, :shared, false),
       now: DateTime.utc_now()
     }
   end

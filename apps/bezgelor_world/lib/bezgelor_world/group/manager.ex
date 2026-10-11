@@ -1,0 +1,180 @@
+defmodule BezgelorWorld.Group.Manager do
+  @moduledoc """
+  The realm's groups (parties): one process, like NexusForever's separate
+  GroupServer, since members can be in different zone instances. The rules are
+  `BezgelorWorld.Group.Core`; this process holds its state, delivers the
+  packets it produces to the players' connections (or zone instances), runs
+  the 1 s housekeeping (invite expiry, member stats and positions), and
+  mirrors membership into a protected ETS table so zone instances can ask
+  "who is in my group" without a call (`members/1`, `group_id/1`).
+
+  Players are reported by their zone instance (`player_online/2` on entry,
+  `report/2` every second while grouped) and their connection
+  (`player_offline/1` on logout); the connection is also monitored.
+  """
+
+  use GenServer
+
+  alias BezgelorProtocol.{Connection, PacketWriter}
+  alias BezgelorWorld.Group.Core
+
+  require Logger
+
+  @table __MODULE__.Members
+  @tick_ms 1_000
+
+  ## Client API
+
+  def start_link(opts \\ []), do: GenServer.start_link(__MODULE__, opts, name: __MODULE__)
+
+  @doc "A player entered a zone instance (login or world change); see `Core.player_online/3`."
+  def player_online(cid, info), do: cast({:player_online, cid, info})
+
+  @doc "A player left the world (logout, back to character select, disconnect)."
+  def player_offline(cid), do: cast({:player_offline, cid})
+
+  @doc "A grouped player's current level, health, world and position (from its zone)."
+  def report(cid, snapshot), do: cast({:report, cid, snapshot})
+
+  @doc "Run a client request: `Core.<fun>(state, args...)`."
+  def request(fun, args) when is_atom(fun) and is_list(args), do: cast({:request, fun, args})
+
+  @doc "Group id of a character (ETS read), or nil."
+  @spec group_id(non_neg_integer()) :: non_neg_integer() | nil
+  def group_id(cid) do
+    case :ets.lookup(@table, cid) do
+      [{^cid, group_id, _members}] -> group_id
+      [] -> nil
+    end
+  rescue
+    ArgumentError -> nil
+  end
+
+  @doc "Character ids in a character's group, itself included (ETS read); [] if ungrouped."
+  @spec members(non_neg_integer()) :: [non_neg_integer()]
+  def members(cid) do
+    case :ets.lookup(@table, cid) do
+      [{^cid, _group_id, members}] -> members
+      [] -> []
+    end
+  rescue
+    ArgumentError -> []
+  end
+
+  @doc "The current state (tests and diagnostics)."
+  def state, do: GenServer.call(__MODULE__, :state)
+
+  @doc "Wait until every earlier cast has been handled (tests)."
+  def sync, do: GenServer.call(__MODULE__, :sync)
+
+  defp cast(msg) do
+    GenServer.cast(__MODULE__, msg)
+  catch
+    :exit, _ -> :ok
+  end
+
+  ## Server
+
+  @impl true
+  def init(_opts) do
+    if :ets.whereis(@table) == :undefined,
+      do: :ets.new(@table, [:named_table, :protected, :set, read_concurrency: true])
+
+    Process.send_after(self(), :tick, @tick_ms)
+    {:ok, %{core: Core.new(), monitors: %{}}}
+  end
+
+  @impl true
+  def handle_cast({:player_online, cid, info}, state) do
+    state = monitor(state, cid, info[:connection])
+    {:noreply, run(state, fn core -> Core.player_online(core, cid, info) end)}
+  end
+
+  def handle_cast({:player_offline, cid}, state),
+    do: {:noreply, run(state, &Core.player_offline(&1, cid))}
+
+  def handle_cast({:report, cid, snapshot}, state),
+    do: {:noreply, run(state, &Core.report(&1, cid, snapshot))}
+
+  def handle_cast({:request, fun, args}, state) do
+    {:noreply, run(state, fn core -> apply(Core, fun, [core | args]) end)}
+  rescue
+    error ->
+      Logger.warning("[Group] #{fun} #{inspect(args)} failed: #{Exception.message(error)}")
+      {:noreply, state}
+  end
+
+  @impl true
+  def handle_call(:state, _from, state), do: {:reply, state.core, state}
+  def handle_call(:sync, _from, state), do: {:reply, :ok, state}
+
+  @impl true
+  def handle_info(:tick, state) do
+    Process.send_after(self(), :tick, @tick_ms)
+    now = System.monotonic_time(:millisecond)
+    state = run(state, &Core.expire(&1, now))
+    {:noreply, run(state, &Core.flush/1)}
+  end
+
+  def handle_info({:DOWN, ref, :process, _pid, _reason}, state) do
+    case Enum.find(state.monitors, fn {_cid, {_pid, r}} -> r == ref end) do
+      {cid, _} ->
+        state = %{state | monitors: Map.delete(state.monitors, cid)}
+        {:noreply, run(state, &Core.player_offline(&1, cid))}
+
+      nil ->
+        {:noreply, state}
+    end
+  end
+
+  def handle_info(_msg, state), do: {:noreply, state}
+
+  defp monitor(state, cid, pid) when is_pid(pid) do
+    case state.monitors[cid] do
+      {^pid, _ref} ->
+        state
+
+      previous ->
+        if previous, do: Process.demonitor(elem(previous, 1), [:flush])
+        %{state | monitors: Map.put(state.monitors, cid, {pid, Process.monitor(pid)})}
+    end
+  end
+
+  defp monitor(state, _cid, _pid), do: state
+
+  defp run(state, fun) do
+    {core, out} = fun.(state.core)
+    Enum.each(out, &deliver(core, &1))
+    sync_table(state.core, core)
+    %{state | core: core}
+  end
+
+  defp deliver(core, {:send, cid, %module{} = packet}) do
+    with %{online: true, connection: pid} when is_pid(pid) <- core.players[cid] do
+      {:ok, writer} = module.write(packet, PacketWriter.new())
+      Connection.send_packet(pid, module.opcode(), PacketWriter.to_binary(writer))
+    end
+  end
+
+  defp deliver(_core, {:zone, zone, packet}) do
+    BezgelorWorld.Zone.Instance.broadcast_packet(zone, packet)
+  catch
+    :exit, _ -> :ok
+  end
+
+  # Membership into ETS for the zones (only when it changed).
+  defp sync_table(old, new) when old.membership == new.membership and old.groups == new.groups,
+    do: :ok
+
+  defp sync_table(old, new) do
+    for cid <- Map.keys(old.membership),
+        not Map.has_key?(new.membership, cid),
+        do: :ets.delete(@table, cid)
+
+    for {cid, group_id} <- new.membership do
+      :ets.insert(@table, {cid, group_id, Core.member_ids(new, group_id)})
+    end
+
+    :ok
+  end
+end
