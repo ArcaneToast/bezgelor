@@ -124,6 +124,10 @@ defmodule BezgelorPortalWeb.Router do
       live "/guilds", GuildsLive, :index
       live "/guilds/:id", GuildDetailLive, :show
 
+      # Housing: residences, decor, plugs, privacy, neighbours, GM actions
+      live "/housing", HousingLive, :index
+      live "/housing/:id", HousingLive, :show
+
       # Zone scripts (F3)
       live "/scripts", ScriptsLive, :index
 

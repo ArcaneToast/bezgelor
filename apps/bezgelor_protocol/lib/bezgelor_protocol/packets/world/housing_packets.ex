@@ -180,7 +180,9 @@ defmodule BezgelorProtocol.Packets.World.Housing do
 
     chunks
     |> Enum.with_index()
-    |> Enum.map(fn {chunk, i} -> struct(__MODULE__.ServerHousingResidenceDecor, decor: chunk, remaining: n - i - 1) end)
+    |> Enum.map(fn {chunk, i} ->
+      struct(__MODULE__.ServerHousingResidenceDecor, decor: chunk, remaining: n - i - 1)
+    end)
   end
 
   # -- messages ---------------------------------------------------------------------
@@ -188,7 +190,10 @@ defmodule BezgelorProtocol.Packets.World.Housing do
   # 0x010E: the player's residence id (0 = none: HousingLib.IsResidenceOwner is
   # false), its neighbourhood and its privacy level as flags (NexusForever
   # ResidencePrivacyLevelFlags: 0 public, 1 private, 2 neighbours, 4 roommates).
-  packet ServerHousingBasics, :server_housing_basics, residence_id: 0, neighbourhood_id: 0, privacy_flags: 0 do
+  packet ServerHousingBasics, :server_housing_basics,
+    residence_id: 0,
+    neighbourhood_id: 0,
+    privacy_flags: 0 do
     w
     |> PacketWriter.write_bits(p.residence_id, 64)
     |> PacketWriter.write_bits(p.neighbourhood_id, 64)
@@ -213,7 +218,10 @@ defmodule BezgelorProtocol.Packets.World.Housing do
   end
 
   # 0x0536: a housing result (an error, or a neighbour invite outcome).
-  packet ServerHousingResult, :server_housing_result, residence_id: 0, player_name: "", result: 1 do
+  packet ServerHousingResult, :server_housing_result,
+    residence_id: 0,
+    player_name: "",
+    result: 1 do
     w
     |> Housing.identity(p.residence_id)
     |> PacketWriter.write_wide_string(p.player_name || "")
@@ -227,7 +235,9 @@ defmodule BezgelorProtocol.Packets.World.Housing do
 
   # 0x0519: one neighbour added (0), its permissions changed (1), removed (2) or
   # reloaded (3). The client reads the result as 3 bits (NexusForever: 7).
-  packet ServerHousingNeighbourUpdate, :server_housing_neighbour_update, neighbour: nil, result: 0 do
+  packet ServerHousingNeighbourUpdate, :server_housing_neighbour_update,
+    neighbour: nil,
+    result: 0 do
     w |> Housing.neighbour(p.neighbour) |> PacketWriter.write_bits(p.result, 3)
   end
 
@@ -243,7 +253,8 @@ defmodule BezgelorProtocol.Packets.World.Housing do
   # order). The client sends the identity back in ClientHousingVisit
   # (RequestRandomVisit); `id` here is the owner's character id (designed: so a
   # visit identity is always a character's, as VisitNeighborResidence's is).
-  packet ServerHousingRandomResidenceList, :server_housing_random_residence_list, residences: [] do
+  packet ServerHousingRandomResidenceList, :server_housing_random_residence_list,
+    residences: [] do
     Enum.reduce(p.residences, Housing.u32(w, length(p.residences)), fn r, w ->
       w
       |> Housing.identity(r.id)
@@ -268,7 +279,11 @@ defmodule BezgelorProtocol.Packets.World.Housing do
   end
 
   # 0x053B: a plot's plug build progress.
-  packet ServerHousingBuildState, :server_housing_build_state, residence_id: 0, plot_index: 0, build_stage: 0, state: 0 do
+  packet ServerHousingBuildState, :server_housing_build_state,
+    residence_id: 0,
+    plot_index: 0,
+    build_stage: 0,
+    state: 0 do
     w
     |> Housing.identity(p.residence_id)
     |> Housing.u32(p.plot_index)
@@ -283,13 +298,18 @@ defmodule BezgelorProtocol.Packets.World.Housing do
   end
 
   # 0x051F: every decor of a plot went to the crate.
-  packet ServerHousingCrateAllDecorOnPlot, :server_housing_crate_all_decor_on_plot, residence_id: 0, plot_index: 0 do
+  packet ServerHousingCrateAllDecorOnPlot, :server_housing_crate_all_decor_on_plot,
+    residence_id: 0,
+    plot_index: 0 do
     w |> Housing.identity(p.residence_id) |> Housing.u32(p.plot_index)
   end
 
   # 0x016C: show an action bar (housing: ShortcutSet FloatingSpellBar 7,
   # ActionBarShortcutSet 1553, NexusForever ResidenceMapInstance.AddEntity).
-  packet ServerShowActionBar, :server_show_action_bar, shortcut_set: 7, shortcut_set_id: 1553, unit_id: 0 do
+  packet ServerShowActionBar, :server_show_action_bar,
+    shortcut_set: 7,
+    shortcut_set_id: 1553,
+    unit_id: 0 do
     w
     |> PacketWriter.write_bits(p.shortcut_set, 4)
     |> PacketWriter.write_bits(p.shortcut_set_id, 14)

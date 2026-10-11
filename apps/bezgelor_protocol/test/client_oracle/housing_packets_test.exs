@@ -19,7 +19,10 @@ defmodule BezgelorProtocol.ClientOracle.HousingPacketsTest do
     module = packet.__struct__
     payload = ClientOracle.encode(module, packet)
     assert :ok = ClientOracle.accepts?(module.opcode(), payload), "#{inspect(module)} rejected"
-    if byte_size(payload) > 0, do: assert({:error, _} = ClientOracle.accepts?(module.opcode(), cut(payload)))
+
+    if byte_size(payload) > 0,
+      do: assert({:error, _} = ClientOracle.accepts?(module.opcode(), cut(payload)))
+
     payload
   end
 
@@ -56,27 +59,47 @@ defmodule BezgelorProtocol.ClientOracle.HousingPacketsTest do
 
   describe "server messages" do
     test "ServerHousingBasics (0x010E): residence id, neighbourhood, privacy flags" do
-      payload = check(%P.ServerHousingBasics{residence_id: 42, neighbourhood_id: 0, privacy_flags: 2})
+      payload =
+        check(%P.ServerHousingBasics{residence_id: 42, neighbourhood_id: 0, privacy_flags: 2})
+
       assert <<42::little-64, 0::little-64, 2::little-32>> = payload
     end
 
     test "ServerHousingResidences (0x04DF): one residence, and a deleted one" do
       check(%P.ServerHousingResidences{residences: [@residence]})
-      check(%P.ServerHousingResidences{residences: [@residence, Map.merge(@residence, %{id: 43, name: "", deleted: true})]})
+
+      check(%P.ServerHousingResidences{
+        residences: [@residence, Map.merge(@residence, %{id: 43, name: "", deleted: true})]
+      })
+
       check(%P.ServerHousingResidences{residences: []})
     end
 
     test "ServerHousingPlots (0x04E1): the seven plots of the sky plot" do
       plots =
         for i <- 0..6,
-            do: %{index: i, plug_item_id: if(i == 0, do: 531, else: 0), plug_facing: 2, plot_info_id: 165 + i, build_state: if(i == 0, do: 4, else: 0)}
+            do: %{
+              index: i,
+              plug_item_id: if(i == 0, do: 531, else: 0),
+              plug_facing: 2,
+              plot_info_id: 165 + i,
+              build_state: if(i == 0, do: 4, else: 0)
+            }
 
       check(%P.ServerHousingPlots{residence_id: 42, plots: plots})
       check(%P.ServerHousingPlots{residence_id: 42, plots: []})
     end
 
     test "ServerHousingResidenceDecor (0x04DE): placed and crated decor, chunks of 100" do
-      crated = %{@decor | id: 1002, decor_type: 0, scale: 0.0, position: {0.0, 0.0, 0.0}, rotation: {0.0, 0.0, 0.0, 1.0}}
+      crated = %{
+        @decor
+        | id: 1002,
+          decor_type: 0,
+          scale: 0.0,
+          position: {0.0, 0.0, 0.0},
+          rotation: {0.0, 0.0, 0.0, 1.0}
+      }
+
       payload = check(%P.ServerHousingResidenceDecor{decor: [@decor, crated], remaining: 0})
       # count, remaining, 2 x 700 bits
       assert byte_size(payload) == div(64 + 1400 + 7, 8)
@@ -85,7 +108,13 @@ defmodule BezgelorProtocol.ClientOracle.HousingPacketsTest do
       check(%P.ServerHousingResidenceDecor{decor: [deleted], remaining: 0})
 
       messages = P.decor_messages(for i <- 1..250, do: %{@decor | id: i})
-      assert Enum.map(messages, &{length(&1.decor), &1.remaining}) == [{100, 2}, {100, 1}, {50, 0}]
+
+      assert Enum.map(messages, &{length(&1.decor), &1.remaining}) == [
+               {100, 2},
+               {100, 1},
+               {50, 0}
+             ]
+
       Enum.each(messages, &check/1)
       # never a message without decor: the client looks the residence up from the first one
       assert P.decor_messages([]) == []
@@ -99,7 +128,11 @@ defmodule BezgelorProtocol.ClientOracle.HousingPacketsTest do
     test "ServerHousingNeighbours (0x0507) and ServerHousingNeighbourUpdate (0x0519, result 3 bits)" do
       n = %{character_id: 9, identity: {1, 9}, permissions: 1}
       check(%P.ServerHousingNeighbours{neighbours: []})
-      check(%P.ServerHousingNeighbours{neighbours: [n, %{n | character_id: 10, identity: {1, 10}, permissions: 0}]})
+
+      check(%P.ServerHousingNeighbours{
+        neighbours: [n, %{n | character_id: 10, identity: {1, 10}, permissions: 0}]
+      })
+
       payload = check(%P.ServerHousingNeighbourUpdate{neighbour: n, result: 2})
       assert byte_size(payload) == div(238 + 3 + 7, 8)
     end
@@ -109,12 +142,21 @@ defmodule BezgelorProtocol.ClientOracle.HousingPacketsTest do
     end
 
     test "ServerHousingRandomResidenceList (0x0527)" do
-      check(%P.ServerHousingRandomResidenceList{residences: [%{id: 7, owner_name: "Tester", name: "Tester's House"}, %{id: 8, owner_name: "B", name: "Hut"}]})
+      check(%P.ServerHousingRandomResidenceList{
+        residences: [
+          %{id: 7, owner_name: "Tester", name: "Tester's House"},
+          %{id: 8, owner_name: "B", name: "Hut"}
+        ]
+      })
+
       check(%P.ServerHousingRandomResidenceList{residences: []})
     end
 
     test "ServerHousingVendorList (0x0508): plug items, ListType 0" do
-      check(%P.ServerHousingVendorList{plugs: [%{plug_item_id: 80, cost: 0, flags: 0}, %{plug_item_id: 4, cost: 100, flags: 0}], list_type: 0})
+      check(%P.ServerHousingVendorList{
+        plugs: [%{plug_item_id: 80, cost: 0, flags: 0}, %{plug_item_id: 4, cost: 100, flags: 0}],
+        list_type: 0
+      })
     end
 
     test "ServerHousingBuildState (0x053B), ServerHousingOwnership (0x0533), ServerHousingCrateAllDecorOnPlot (0x051F)" do
@@ -124,7 +166,13 @@ defmodule BezgelorProtocol.ClientOracle.HousingPacketsTest do
     end
 
     test "ServerShowActionBar (0x016C): the housing bar" do
-      payload = check(%P.ServerShowActionBar{shortcut_set: 7, shortcut_set_id: 1553, unit_id: 0x2000_0007})
+      payload =
+        check(%P.ServerShowActionBar{
+          shortcut_set: 7,
+          shortcut_set_id: 1553,
+          unit_id: 0x2000_0007
+        })
+
       assert byte_size(payload) == 7
     end
 
@@ -141,7 +189,12 @@ defmodule BezgelorProtocol.ClientOracle.HousingPacketsTest do
 
       payload = ClientOracle.encode(ServerEntityCreate, packet)
       assert :ok = ClientOracle.accepts?(:server_entity_create, payload)
-      assert {:error, _} = ClientOracle.accepts?(:server_entity_create, binary_part(payload, 0, byte_size(payload) - 4))
+
+      assert {:error, _} =
+               ClientOracle.accepts?(
+                 :server_entity_create,
+                 binary_part(payload, 0, byte_size(payload) - 4)
+               )
     end
   end
 
@@ -182,7 +235,9 @@ defmodule BezgelorProtocol.ClientOracle.HousingPacketsTest do
 
   describe "client readers" do
     test "ClientHousingResidencePrivacyLevel (0x00C9): u32" do
-      assert {:ok, %{privacy_level: 3}} = ClientHousing.read(:client_housing_residence_privacy_level, <<3::little-32>>)
+      assert {:ok, %{privacy_level: 3}} =
+               ClientHousing.read(:client_housing_residence_privacy_level, <<3::little-32>>)
+
       assert {:error, _} = ClientHousing.read(:client_housing_residence_privacy_level, <<3, 0>>)
     end
 
@@ -197,18 +252,35 @@ defmodule BezgelorProtocol.ClientOracle.HousingPacketsTest do
         |> bits(0, 1)
         |> done()
 
-      assert {:ok, %{operation: 1, decor: [a, b]}} = ClientHousing.read(:client_housing_decor_update, payload)
-      assert %{residence: {1, 42}, id: 1001, decor_type: 4, scale: 1.5, decor_info_id: 4, colour_shift: 12, use_service_token: true} = a
+      assert {:ok, %{operation: 1, decor: [a, b]}} =
+               ClientHousing.read(:client_housing_decor_update, payload)
+
+      assert %{
+               residence: {1, 42},
+               id: 1001,
+               decor_type: 4,
+               scale: 1.5,
+               decor_info_id: 4,
+               colour_shift: 12,
+               use_service_token: true
+             } = a
+
       assert {10.0, -700.0, 20.0} = a.position
       assert %{id: 1002, decor_type: 0, use_service_token: false} = b
       assert {:error, _} = ClientHousing.read(:client_housing_decor_update, cut(payload) |> cut())
     end
 
     test "ClientHousingAddItemToCrate (0x04E7), ClientHousingCrateAllDecor (0x04EC), ClientHousingDoorInteraction (0x052F)" do
-      assert {:ok, %{item_guid: 77}} = ClientHousing.read(:client_housing_add_item_to_crate, <<77::little-64>>)
+      assert {:ok, %{item_guid: 77}} =
+               ClientHousing.read(:client_housing_add_item_to_crate, <<77::little-64>>)
+
       payload = w() |> id({1, 42}) |> done()
-      assert {:ok, %{residence: {1, 42}}} = ClientHousing.read(:client_housing_crate_all_decor, payload)
-      assert {:ok, %{residence: {1, 42}}} = ClientHousing.read(:client_housing_door_interaction, payload)
+
+      assert {:ok, %{residence: {1, 42}}} =
+               ClientHousing.read(:client_housing_crate_all_decor, payload)
+
+      assert {:ok, %{residence: {1, 42}}} =
+               ClientHousing.read(:client_housing_door_interaction, payload)
     end
 
     test "ClientHousingRemodel (0x050A): wallpaper, roof, entryway, door, sky, music, ground, operation" do
@@ -217,7 +289,18 @@ defmodule BezgelorProtocol.ClientOracle.HousingPacketsTest do
         |> bits(1, 3)
         |> done()
 
-      assert {:ok, %{residence: {1, 42}, wallpaper: 2, roof: 13, entryway: 15, door: 26, sky: 40, music: 50, ground: 60, operation: 1}} =
+      assert {:ok,
+              %{
+                residence: {1, 42},
+                wallpaper: 2,
+                roof: 13,
+                entryway: 15,
+                door: 26,
+                sky: 40,
+                music: 50,
+                ground: 60,
+                operation: 1
+              }} =
                ClientHousing.read(:client_housing_remodel, payload)
     end
 
@@ -226,18 +309,29 @@ defmodule BezgelorProtocol.ClientOracle.HousingPacketsTest do
         Enum.reduce(1..6, w(), fn i, acc -> bits(acc, if(i == 2, do: 1, else: 0), 32) end)
         |> then(fn acc ->
           Enum.reduce(1..6, acc, fn i, acc ->
-            decor_entry(acc, %{@decor | id: 0, decor_type: 3, hook_index: i, decor_info_id: if(i == 2, do: 700, else: 0)})
+            decor_entry(acc, %{
+              @decor
+              | id: 0,
+                decor_type: 3,
+                hook_index: i,
+                decor_info_id: if(i == 2, do: 700, else: 0)
+            })
           end)
         end)
         |> done()
 
-      assert {:ok, %{layers: [0, 1, 0, 0, 0, 0], decor: decor}} = ClientHousing.read(:client_housing_change_interior_wallpaper, payload)
-      assert [%{hook_index: 2, decor_info_id: 700, decor_type: 3}] = Enum.filter(decor, &(&1.decor_info_id != 0))
+      assert {:ok, %{layers: [0, 1, 0, 0, 0, 0], decor: decor}} =
+               ClientHousing.read(:client_housing_change_interior_wallpaper, payload)
+
+      assert [%{hook_index: 2, decor_info_id: 700, decor_type: 3}] =
+               Enum.filter(decor, &(&1.decor_info_id != 0))
     end
 
     test "ClientHousingFlagsUpdate (0x050E)" do
       payload = w() |> id({1, 42}) |> bits(3, 32) |> bits(2, 3) |> bits(5, 3) |> done()
-      assert {:ok, %{flags: 3, harvest_split: 2, garden_split: 5}} = ClientHousing.read(:client_housing_flags_update, payload)
+
+      assert {:ok, %{flags: 3, harvest_split: 2, garden_split: 5}} =
+               ClientHousing.read(:client_housing_flags_update, payload)
     end
 
     test "ClientHousingPlugUpdate (0x0510): plot info, plug, facing, flags, operation, 5 contributions" do
@@ -252,7 +346,14 @@ defmodule BezgelorProtocol.ClientOracle.HousingPacketsTest do
         |> then(fn acc -> Enum.reduce(1..25, acc, &bits(&2, &1, 32)) end)
         |> done()
 
-      assert {:ok, %{plot_info_id: 166, plug_item_id: 12, plug_facing: 4, operation: 1, contributions: [c1 | _]}} =
+      assert {:ok,
+              %{
+                plot_info_id: 166,
+                plug_item_id: 12,
+                plug_facing: 4,
+                operation: 1,
+                contributions: [c1 | _]
+              }} =
                ClientHousing.read(:client_housing_plug_update, payload)
 
       assert c1 == [1, 2, 3, 4, 5]
@@ -260,34 +361,62 @@ defmodule BezgelorProtocol.ClientOracle.HousingPacketsTest do
 
     test "neighbours: invite 0x0512 (identity, name), answer 0x0513 (1 bit), evict 0x0515, permission 0x0518" do
       assert {:ok, %{residence: {0, 0}, name: "Bob"}} =
-               ClientHousing.read(:client_housing_neighbour_invite, w() |> id({0, 0}) |> str("Bob") |> done())
+               ClientHousing.read(
+                 :client_housing_neighbour_invite,
+                 w() |> id({0, 0}) |> str("Bob") |> done()
+               )
 
       assert {:ok, %{residence: {1, 9}, name: ""}} =
-               ClientHousing.read(:client_housing_neighbour_invite, w() |> id({1, 9}) |> str("") |> done())
+               ClientHousing.read(
+                 :client_housing_neighbour_invite,
+                 w() |> id({1, 9}) |> str("") |> done()
+               )
 
-      assert {:ok, %{accept: true}} = ClientHousing.read(:client_housing_neighbour_invite_response, <<1>>)
-      assert {:ok, %{accept: false}} = ClientHousing.read(:client_housing_neighbour_invite_response, <<0>>)
+      assert {:ok, %{accept: true}} =
+               ClientHousing.read(:client_housing_neighbour_invite_response, <<1>>)
+
+      assert {:ok, %{accept: false}} =
+               ClientHousing.read(:client_housing_neighbour_invite_response, <<0>>)
 
       assert {:ok, %{residence: {1, 9}, name: ""}} =
-               ClientHousing.read(:client_housing_neighbour_evict, w() |> id({1, 9}) |> str("") |> done())
+               ClientHousing.read(
+                 :client_housing_neighbour_evict,
+                 w() |> id({1, 9}) |> str("") |> done()
+               )
 
       assert {:ok, %{residence: {1, 9}, name: "", permission: 1}} =
-               ClientHousing.read(:client_housing_neighbour_set_permission, w() |> id({1, 9}) |> str("") |> bits(1, 32) |> done())
+               ClientHousing.read(
+                 :client_housing_neighbour_set_permission,
+                 w() |> id({1, 9}) |> str("") |> bits(1, 32) |> done()
+               )
     end
 
     test "ClientHousingVendorList (0x0525), ClientHousingRenameProperty (0x0529), ClientHousingEditMode (0x053C)" do
-      assert {:ok, %{residence: {1, 42}, broker: 0}} = ClientHousing.read(:client_housing_vendor_list, w() |> id({1, 42}) |> bits(0, 2) |> done())
+      assert {:ok, %{residence: {1, 42}, broker: 0}} =
+               ClientHousing.read(
+                 :client_housing_vendor_list,
+                 w() |> id({1, 42}) |> bits(0, 2) |> done()
+               )
 
       assert {:ok, %{residence: {1, 42}, name: "Sky Hut"}} =
-               ClientHousing.read(:client_housing_rename_property, w() |> id({1, 42}) |> str("Sky Hut") |> done())
+               ClientHousing.read(
+                 :client_housing_rename_property,
+                 w() |> id({1, 42}) |> str("Sky Hut") |> done()
+               )
 
-      assert {:ok, %{residence: {1, 42}, enabled: true}} = ClientHousing.read(:client_housing_edit_mode, w() |> id({1, 42}) |> bits(1, 1) |> done())
+      assert {:ok, %{residence: {1, 42}, enabled: true}} =
+               ClientHousing.read(
+                 :client_housing_edit_mode,
+                 w() |> id({1, 42}) |> bits(1, 1) |> done()
+               )
     end
 
     test "ClientHousingVisit (0x0531): u64, identity, name, community identity, community name" do
-      payload = w() |> bits(0, 64) |> id({1, 7}) |> str("Tester") |> id({0, 0}) |> str("") |> done()
+      payload =
+        w() |> bits(0, 64) |> id({1, 7}) |> str("Tester") |> id({0, 0}) |> str("") |> done()
 
-      assert {:ok, %{target: {1, 7}, player_name: "Tester", community: {0, 0}, community_name: ""}} =
+      assert {:ok,
+              %{target: {1, 7}, player_name: "Tester", community: {0, 0}, community_name: ""}} =
                ClientHousing.read(:client_housing_visit, payload)
     end
 

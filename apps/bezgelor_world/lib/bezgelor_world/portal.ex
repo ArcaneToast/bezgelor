@@ -210,6 +210,25 @@ defmodule BezgelorWorld.Portal do
     to: BezgelorWorld.Instances.Admin,
     as: :teleport_into
 
+  # Housing (BezgelorWorld.Housing.Admin): residences, a residence's detail,
+  # the GM actions on it, a character's residence.
+  @doc "Residences (search by owner or residence name)."
+  defdelegate list_residences(opts \\ []), to: BezgelorWorld.Housing.Admin, as: :list
+  @doc "One residence's detail, or nil."
+  defdelegate residence(residence_id), to: BezgelorWorld.Housing.Admin, as: :show
+  @doc "A character's residence summary, or nil."
+  defdelegate character_residence(character_id), to: BezgelorWorld.Housing.Admin
+  @doc "Add decor to a residence's crate."
+  defdelegate grant_residence_decor(residence_id, decor_info_id, count), to: BezgelorWorld.Housing.Admin, as: :grant_decor
+  @doc "Remove a decor from a residence."
+  defdelegate remove_residence_decor(residence_id, decor_id), to: BezgelorWorld.Housing.Admin, as: :remove_decor
+  @doc "Reset a residence."
+  defdelegate reset_residence(residence_id, opts \\ []), to: BezgelorWorld.Housing.Admin, as: :reset
+  @doc "Set a residence's privacy."
+  defdelegate set_residence_privacy(residence_id, level), to: BezgelorWorld.Housing.Admin, as: :set_privacy
+  @doc "Send an online character into a residence."
+  defdelegate teleport_into_residence(character_id, residence_id), to: BezgelorWorld.Housing.Admin, as: :teleport_into
+
   # ============================================================================
   # Characters
   # ============================================================================

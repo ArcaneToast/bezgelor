@@ -193,7 +193,8 @@ defmodule BezgelorWorld.Housing.Residence do
   end
 
   @doc "Every decor's packet entry, by id."
-  def packet_decor_list(r), do: r.decor |> Map.values() |> Enum.sort_by(& &1.id) |> Enum.map(&packet_decor(r, &1))
+  def packet_decor_list(r),
+    do: r.decor |> Map.values() |> Enum.sort_by(& &1.id) |> Enum.map(&packet_decor(r, &1))
 
   @doc "The entry that tells the client a decor is gone (HousingDecorInfoId 0, NexusForever DecorDelete)."
   def packet_decor_deleted(r, id), do: %{residence_id: r.id, id: id, decor_info_id: 0}
@@ -207,7 +208,8 @@ defmodule BezgelorWorld.Housing.Residence do
   unknown decor info, Decor_CannotOwnMore (45) over the owned limit, then the
   placement checks when it is placed straight away.
   """
-  @spec create_decor(t(), map()) :: {:ok, map(), {pos_integer(), pos_integer()} | nil} | {:error, non_neg_integer()}
+  @spec create_decor(t(), map()) ::
+          {:ok, map(), {pos_integer(), pos_integer()} | nil} | {:error, non_neg_integer()}
   def create_decor(r, update) do
     info = Data.decor(update.decor_info_id)
 
@@ -274,7 +276,11 @@ defmodule BezgelorWorld.Housing.Residence do
 
   defp place(r, decor, update) do
     info = Data.decor(decor.decor_info_id) || %{}
-    limits = if decor.decor_type == Rules.crate(), do: Rules.placement_limits(r, info, placed_infos(r)), else: :ok
+
+    limits =
+      if decor.decor_type == Rules.crate(),
+        do: Rules.placement_limits(r, info, placed_infos(r)),
+        else: :ok
 
     with :ok <- limits,
          {:ok, u} <- Rules.validate_placement(r, info, update) do
@@ -337,7 +343,8 @@ defmodule BezgelorWorld.Housing.Residence do
   or `{:error, result}`.
   """
   @spec set_wallpaper(t(), non_neg_integer(), non_neg_integer()) ::
-          {:ok, t(), [integer()], map() | nil, {pos_integer(), pos_integer()} | nil} | {:error, non_neg_integer()}
+          {:ok, t(), [integer()], map() | nil, {pos_integer(), pos_integer()} | nil}
+          | {:error, non_neg_integer()}
   def set_wallpaper(r, hook, decor_info_id) do
     old = for d <- placed(r), d.decor_type == 3, Map.get(d, :hook_index, 0) == hook, do: d.id
     r2 = %{r | decor: Map.drop(r.decor, old)}
@@ -366,10 +373,12 @@ defmodule BezgelorWorld.Housing.Residence do
   def update(r, attrs), do: Map.merge(r, Map.take(attrs, @columns))
 
   @doc "Set a plot's plug, facing and build state."
-  def put_plot(r, index, attrs), do: %{r | plots: Map.update!(r.plots, index, &Map.merge(&1, attrs))}
+  def put_plot(r, index, attrs),
+    do: %{r | plots: Map.update!(r.plots, index, &Map.merge(&1, attrs))}
 
   @doc "The plot with HousingPlotInfo id `plot_info_id`, or nil."
-  def plot_by_info(r, plot_info_id), do: Enum.find_value(r.plots, fn {_i, p} -> if p.plot_info_id == plot_info_id, do: p end)
+  def plot_by_info(r, plot_info_id),
+    do: Enum.find_value(r.plots, fn {_i, p} -> if p.plot_info_id == plot_info_id, do: p end)
 
   @doc "Replace the neighbours (`[%{character_id, name, permission}]`)."
   def put_neighbours(r, list), do: %{r | neighbours: Map.new(list, &{&1.character_id, &1})}

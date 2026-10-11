@@ -60,7 +60,8 @@ defmodule BezgelorWorld.Housing.Neighbours do
   def limit, do: Application.get_env(:bezgelor_world, :housing_neighbour_limit, 50)
 
   @doc "How long an invite waits for an answer (designed: 60 s)."
-  def invite_timeout_ms, do: Application.get_env(:bezgelor_world, :housing_invite_timeout_ms, 60_000)
+  def invite_timeout_ms,
+    do: Application.get_env(:bezgelor_world, :housing_invite_timeout_ms, 60_000)
 
   @doc "ServerHousingNeighbours for a character's residence (empty without one)."
   @spec list_packet(integer()) :: struct()
@@ -92,18 +93,35 @@ defmodule BezgelorWorld.Housing.Neighbours do
     with {:ok, own} <- own_residence(inviter),
          {:ok, target} <- find_character(name, identity),
          :ok <- check_invite(inviter, own, target) do
-      case Invites.put(target.id, %{inviter_id: inviter.id, inviter_name: inviter.name, residence_id: own.id}) do
+      case Invites.put(target.id, %{
+             inviter_id: inviter.id,
+             inviter_name: inviter.name,
+             residence_id: own.id
+           }) do
         :ok ->
-          send_to(target.id, [%P.ServerHousingNeighbourInviteReceived{residence_id: own.id, inviter_name: inviter.name}])
+          send_to(target.id, [
+            %P.ServerHousingNeighbourInviteReceived{
+              residence_id: own.id,
+              inviter_name: inviter.name
+            }
+          ])
+
           Logger.info("[Housing] #{inviter.name} invited #{target.name} to be neighbours")
           :telemetry.execute([:bezgelor, :housing, :neighbour], %{count: 1}, %{action: :invite})
           []
 
         {:error, :pending} ->
-          refuse(inviter, own_id(own), target.name, @invite_pending, "invite to #{target.name}: one is pending")
+          refuse(
+            inviter,
+            own_id(own),
+            target.name,
+            @invite_pending,
+            "invite to #{target.name}: one is pending"
+          )
       end
     else
-      {:error, code, target_name} -> refuse(inviter, 0, target_name, code, "invite #{inspect(name || identity)}")
+      {:error, code, target_name} ->
+        refuse(inviter, 0, target_name, code, "invite #{inspect(name || identity)}")
     end
   end
 
@@ -161,29 +179,48 @@ defmodule BezgelorWorld.Housing.Neighbours do
 
       invite ->
         Logger.info("[Housing] #{me.name} declined #{invite.inviter_name}'s neighbour invite")
-        send_to(invite.inviter_id, [Housing.result_packet(invite.residence_id, me.name, @declined)])
+
+        send_to(invite.inviter_id, [
+          Housing.result_packet(invite.residence_id, me.name, @declined)
+        ])
+
         [Housing.result_packet(invite.residence_id, invite.inviter_name, @declined)]
     end
   end
 
   defp accept(me, invite) do
     with %{id: my_rid} <- Housing.residence_of(me.id),
-         :ok <- safe(fn -> Db.link(invite.residence_id, invite.inviter_id, my_rid, me.id) end) || :error do
+         :ok <-
+           safe(fn -> Db.link(invite.residence_id, invite.inviter_id, my_rid, me.id) end) ||
+             :error do
       Logger.info("[Housing] #{me.name} and #{invite.inviter_name} are now neighbours")
       :telemetry.execute([:bezgelor, :housing, :neighbour], %{count: 1}, %{action: :accept})
       changed([invite.residence_id, my_rid])
 
       send_to(invite.inviter_id, [
         Housing.result_packet(invite.residence_id, me.name, @accepted),
-        %P.ServerHousingNeighbourUpdate{neighbour: entry(%{character_id: me.id, permission: 0}), result: @update_add}
+        %P.ServerHousingNeighbourUpdate{
+          neighbour: entry(%{character_id: me.id, permission: 0}),
+          result: @update_add
+        }
       ])
 
       [
         Housing.result_packet(my_rid, invite.inviter_name, @accepted),
-        %P.ServerHousingNeighbourUpdate{neighbour: entry(%{character_id: invite.inviter_id, permission: 0}), result: @update_add}
+        %P.ServerHousingNeighbourUpdate{
+          neighbour: entry(%{character_id: invite.inviter_id, permission: 0}),
+          result: @update_add
+        }
       ]
     else
-      _ -> refuse(me, invite.residence_id, invite.inviter_name, @not_homeowner, "accept without a residence")
+      _ ->
+        refuse(
+          me,
+          invite.residence_id,
+          invite.inviter_name,
+          @not_homeowner,
+          "accept without a residence"
+        )
     end
   end
 
@@ -209,7 +246,9 @@ defmodule BezgelorWorld.Housing.Neighbours do
 
     with {:ok, own} <- own_residence(me),
          {:ok, target} <- find_character(name, identity),
-         %{} <- safe(fn -> Db.neighbour(own.id, target.id) end) || {:error, @invalid_neighbour, target.name} do
+         %{} <-
+           safe(fn -> Db.neighbour(own.id, target.id) end) ||
+             {:error, @invalid_neighbour, target.name} do
       their = Housing.residence_of(target.id)
       Db.unlink(own.id, me.id, their && their.id, target.id)
       Logger.info("[Housing] #{me.name} evicted neighbour #{target.name}")
@@ -217,28 +256,49 @@ defmodule BezgelorWorld.Housing.Neighbours do
       changed(Enum.reject([own.id, their && their.id], &is_nil/1))
 
       send_to(target.id, [
-        %P.ServerHousingNeighbourUpdate{neighbour: entry(%{character_id: me.id, permission: 0}), result: @update_remove}
+        %P.ServerHousingNeighbourUpdate{
+          neighbour: entry(%{character_id: me.id, permission: 0}),
+          result: @update_remove
+        }
       ])
 
-      [%P.ServerHousingNeighbourUpdate{neighbour: entry(%{character_id: target.id, permission: 0}), result: @update_remove}]
+      [
+        %P.ServerHousingNeighbourUpdate{
+          neighbour: entry(%{character_id: target.id, permission: 0}),
+          result: @update_remove
+        }
+      ]
     else
-      {:error, code, target_name} -> refuse(me, 0, target_name, code, "evict #{inspect(name || identity)}")
+      {:error, code, target_name} ->
+        refuse(me, 0, target_name, code, "evict #{inspect(name || identity)}")
     end
   end
 
   @doc "ClientHousingNeighbourSetPermission: 0 neighbour, 1 roommate, 2 account."
-  @spec set_permission(map(), String.t() | nil, {integer(), integer()} | nil, non_neg_integer()) :: list()
+  @spec set_permission(map(), String.t() | nil, {integer(), integer()} | nil, non_neg_integer()) ::
+          list()
   def set_permission(session, name, identity, permission) do
     me = session[:character]
 
     with {:ok, own} <- own_residence(me),
          {:ok, target} <- find_character(name, identity),
          true <- permission in 0..2 || {:error, @invalid_permissions, target.name},
-         true <- permission != 2 or target.account_id == me.account_id || {:error, @invalid_permissions, target.name},
-         %{} <- safe(fn -> Db.neighbour(own.id, target.id) end) || {:error, @invalid_neighbour, target.name},
+         true <-
+           (permission != 2 or target.account_id == me.account_id) ||
+             {:error, @invalid_permissions, target.name},
+         %{} <-
+           safe(fn -> Db.neighbour(own.id, target.id) end) ||
+             {:error, @invalid_neighbour, target.name},
          :ok <- Db.put_neighbour(own.id, target.id, permission) do
-      Logger.info("[Housing] #{me.name} set #{target.name}'s permission on residence #{own.id} to #{permission}")
-      :telemetry.execute([:bezgelor, :housing, :neighbour], %{count: 1}, %{action: :permission, permission: permission})
+      Logger.info(
+        "[Housing] #{me.name} set #{target.name}'s permission on residence #{own.id} to #{permission}"
+      )
+
+      :telemetry.execute([:bezgelor, :housing, :neighbour], %{count: 1}, %{
+        action: :permission,
+        permission: permission
+      })
+
       changed([own.id])
 
       [
@@ -248,8 +308,17 @@ defmodule BezgelorWorld.Housing.Neighbours do
         }
       ]
     else
-      {:error, code, target_name} -> refuse(me, 0, target_name, code, "permission #{permission} for #{inspect(name || identity)}")
-      _ -> refuse(me, 0, name || "", 1, "permission #{permission}")
+      {:error, code, target_name} ->
+        refuse(
+          me,
+          0,
+          target_name,
+          code,
+          "permission #{permission} for #{inspect(name || identity)}"
+        )
+
+      _ ->
+        refuse(me, 0, name || "", 1, "permission #{permission}")
     end
   end
 
@@ -273,7 +342,10 @@ defmodule BezgelorWorld.Housing.Neighbours do
   defp send_to(character_id, packets) do
     case BezgelorWorld.WorldManager.get_session_by_character(character_id) do
       %{connection_pid: pid} when is_pid(pid) ->
-        for p <- packets, {opcode, payload} = Housing.encode(p), do: Connection.send_packet(pid, opcode, payload)
+        for p <- packets,
+            {opcode, payload} = Housing.encode(p),
+            do: Connection.send_packet(pid, opcode, payload)
+
         :ok
 
       _ ->

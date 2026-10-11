@@ -62,7 +62,12 @@ defmodule BezgelorWorld.Housing.RulesTest do
       plots = Rules.default_plots(35)
       assert Enum.map(plots, & &1.index) == [0, 1, 2, 3, 4, 5, 6]
       assert %{plug_item_id: 531, build_state: 4, plot_info_id: 165} = hd(plots)
-      assert Enum.all?(tl(plots), &(&1.plug_item_id == 0 and &1.build_state == 0 and &1.plug_facing == 2))
+
+      assert Enum.all?(
+               tl(plots),
+               &(&1.plug_item_id == 0 and &1.build_state == 0 and &1.plug_facing == 2)
+             )
+
       assert Rules.default_name("Tester") == "Tester's House"
       assert Data.property_world(35) == 1229
       assert %{world_id: 1229, position: {x, _, _}} = Data.entrance(35)
@@ -85,7 +90,14 @@ defmodule BezgelorWorld.Housing.RulesTest do
     end
 
     test "relations: owner, roommate, neighbour, visitor; who decorates and manages" do
-      r = residence(neighbours: %{5 => %{character_id: 5, permission: 1}, 6 => %{character_id: 6, permission: 0}})
+      r =
+        residence(
+          neighbours: %{
+            5 => %{character_id: 5, permission: 1},
+            6 => %{character_id: 6, permission: 0}
+          }
+        )
+
       assert Rules.relation(r, 100) == :owner
       assert Rules.relation(r, 5) == :roommate
       assert Rules.relation(r, 6) == :neighbour
@@ -112,10 +124,19 @@ defmodule BezgelorWorld.Housing.RulesTest do
       r = residence()
       info = Data.decor(4)
       %{x: bx, y_max: ymax} = Rules.bounds()
-      assert {:error, 20} = Rules.validate_placement(r, info, update(position: {bx + 1.0, 0.0, 0.0}))
-      assert {:error, 20} = Rules.validate_placement(r, info, update(position: {0.0, ymax + 1.0, 0.0}))
-      assert {:error, 20} = Rules.validate_placement(r, info, update(position: {1.0e31, 0.0, 0.0}))
-      assert {:error, 24} = Rules.validate_placement(r, info, update(rotation: {0.0, 0.0, 0.0, 0.0}))
+
+      assert {:error, 20} =
+               Rules.validate_placement(r, info, update(position: {bx + 1.0, 0.0, 0.0}))
+
+      assert {:error, 20} =
+               Rules.validate_placement(r, info, update(position: {0.0, ymax + 1.0, 0.0}))
+
+      assert {:error, 20} =
+               Rules.validate_placement(r, info, update(position: {1.0e31, 0.0, 0.0}))
+
+      assert {:error, 24} =
+               Rules.validate_placement(r, info, update(rotation: {0.0, 0.0, 0.0, 0.0}))
+
       assert {:error, 24} = Rules.validate_placement(r, info, update(decor_type: 5))
     end
 
@@ -133,7 +154,16 @@ defmodule BezgelorWorld.Housing.RulesTest do
       r = residence()
 
       assert {:ok, %{rotation: {+0.0, +0.0, +0.0, +0.0}, scale: +0.0}} =
-               Rules.validate_placement(r, Data.decor(4), update(decor_type: 2, rotation: {0.0, 0.0, 0.0, 0.0}, scale: 0.0, position: {0.0, 0.0, 0.0}))
+               Rules.validate_placement(
+                 r,
+                 Data.decor(4),
+                 update(
+                   decor_type: 2,
+                   rotation: {0.0, 0.0, 0.0, 0.0},
+                   scale: 0.0,
+                   position: {0.0, 0.0, 0.0}
+                 )
+               )
     end
 
     test "plots: one of the residence's or none; a parent must be another decor of the residence" do
@@ -155,7 +185,13 @@ defmodule BezgelorWorld.Housing.RulesTest do
       placed = List.duplicate(light, 40)
       assert {:error, 22} = Rules.placement_limits(residence(), light, placed)
       assert :ok = Rules.placement_limits(residence(), light, Enum.take(placed, 39))
-      assert {:error, 22} = Rules.placement_limits(residence(), Data.decor(4), List.duplicate(Data.decor(4), 500))
+
+      assert {:error, 22} =
+               Rules.placement_limits(
+                 residence(),
+                 Data.decor(4),
+                 List.duplicate(Data.decor(4), 500)
+               )
     end
 
     test "price: HousingDecorInfo cost and currency" do
@@ -167,15 +203,31 @@ defmodule BezgelorWorld.Housing.RulesTest do
   describe "remodel and plugs" do
     test "remodel: decor rows for roof/entryway/door, wallpaper rows with their flag for sky/music/ground" do
       r = residence()
-      assert {:ok, %{roof_decor_info_id: 13, door_decor_info_id: 26}, _} = Rules.remodel(r, %{roof: 13, door: 26})
-      sky = Enum.find(BezgelorData.Store.list(:housing_wallpaper_info), &(Bitwise.band(&1.flags, 0x40) != 0))
+
+      assert {:ok, %{roof_decor_info_id: 13, door_decor_info_id: 26}, _} =
+               Rules.remodel(r, %{roof: 13, door: 26})
+
+      sky =
+        Enum.find(
+          BezgelorData.Store.list(:housing_wallpaper_info),
+          &(Bitwise.band(&1.flags, 0x40) != 0)
+        )
+
       assert {:ok, %{sky_wallpaper_id: id}, _} = Rules.remodel(r, %{sky: sky.id})
       assert id == sky.id
-      not_music = Enum.find(BezgelorData.Store.list(:housing_wallpaper_info), &(Bitwise.band(&1.flags, 0x100) == 0))
+
+      not_music =
+        Enum.find(
+          BezgelorData.Store.list(:housing_wallpaper_info),
+          &(Bitwise.band(&1.flags, 0x100) == 0)
+        )
+
       assert {:error, :invalid_option} = Rules.remodel(r, %{music: not_music.id})
       assert {:error, :invalid_option} = Rules.remodel(r, %{roof: 999_999})
       # Unchanged and zero fields change nothing.
-      assert {:ok, attrs, []} = Rules.remodel(%{r | roof_decor_info_id: 13}, %{roof: 13, wallpaper: 0})
+      assert {:ok, attrs, []} =
+               Rules.remodel(%{r | roof_decor_info_id: 13}, %{roof: 13, wallpaper: 0})
+
       assert attrs == %{}
     end
 
@@ -206,8 +258,13 @@ defmodule BezgelorWorld.Housing.RulesTest do
   describe "residence decor operations" do
     test "buy into the crate, buy placed, refused unknown or over the owned limit" do
       r = residence()
-      assert {:ok, %{decor_type: 0, decor_info_id: 4}, {1, 22_500}} = Residence.create_decor(r, update(decor_type: 0))
-      assert {:ok, %{decor_type: 4, position: {10.0, -700.0, 20.0}}, _} = Residence.create_decor(r, update([]))
+
+      assert {:ok, %{decor_type: 0, decor_info_id: 4}, {1, 22_500}} =
+               Residence.create_decor(r, update(decor_type: 0))
+
+      assert {:ok, %{decor_type: 4, position: {10.0, -700.0, 20.0}}, _} =
+               Residence.create_decor(r, update([]))
+
       assert {:error, 31} = Residence.create_decor(r, update(decor_info_id: 9_999_999))
       full = residence(decor: Map.new(1..1000, &{&1, crated(&1)}))
       assert {:error, 45} = Residence.create_decor(full, update(decor_type: 0))
@@ -215,11 +272,20 @@ defmodule BezgelorWorld.Housing.RulesTest do
 
     test "change: crate to world, move, back to the crate; unknown decor refused" do
       r = residence(decor: %{7 => crated(7)})
-      assert {:ok, r, %{decor_type: 4, position: {10.0, -700.0, 20.0}}} = Residence.change_decor(r, update(id: 7))
+
+      assert {:ok, r, %{decor_type: 4, position: {10.0, -700.0, 20.0}}} =
+               Residence.change_decor(r, update(id: 7))
+
       assert [%{id: 7}] = Residence.placed(r)
-      assert {:ok, r, %{position: {11.0, -700.0, 20.0}}} = Residence.change_decor(r, update(id: 7, position: {11.0, -700.0, 20.0}))
+
+      assert {:ok, r, %{position: {11.0, -700.0, 20.0}}} =
+               Residence.change_decor(r, update(id: 7, position: {11.0, -700.0, 20.0}))
+
       assert {:error, 20} = Residence.change_decor(r, update(id: 7, position: {5000.0, 0.0, 0.0}))
-      assert {:ok, r, %{decor_type: 0, scale: +0.0, plot_index: 0x7FFF_FFFF}} = Residence.change_decor(r, update(id: 7, decor_type: 0))
+
+      assert {:ok, r, %{decor_type: 0, scale: +0.0, plot_index: 0x7FFF_FFFF}} =
+               Residence.change_decor(r, update(id: 7, decor_type: 0))
+
       assert [%{id: 7}] = Residence.crated(r)
       assert {:error, 31} = Residence.change_decor(r, update(id: 8))
     end
@@ -243,7 +309,10 @@ defmodule BezgelorWorld.Housing.RulesTest do
 
       wall = %{crated(9) | decor_type: 3, hook_index: 2}
       r = residence(decor: %{9 => wall})
-      assert {:ok, r2, [9], %{decor_type: 3, hook_index: 2, decor_info_id: 4}, _} = Residence.set_wallpaper(r, 2, 4)
+
+      assert {:ok, r2, [9], %{decor_type: 3, hook_index: 2, decor_info_id: 4}, _} =
+               Residence.set_wallpaper(r, 2, 4)
+
       refute Map.has_key?(r2.decor, 9)
       assert {:ok, _, [9], nil, nil} = Residence.set_wallpaper(r, 2, 5)
       assert {:error, 24} = Residence.set_wallpaper(r, 7, 4)

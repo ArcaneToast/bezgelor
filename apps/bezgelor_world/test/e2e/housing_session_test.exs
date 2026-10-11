@@ -54,7 +54,10 @@ defmodule BezgelorWorld.E2E.HousingSessionTest do
 
     realm =
       List.first(Realms.list_realms()) ||
-        elem(Realms.create_realm(%{name: "E2E", address: "127.0.0.1", port: 24000, type: :pve}), 1)
+        elem(
+          Realms.create_realm(%{name: "E2E", address: "127.0.0.1", port: 24000, type: :pve}),
+          1
+        )
 
     suffix =
       System.unique_integer([:positive])
@@ -92,7 +95,9 @@ defmodule BezgelorWorld.E2E.HousingSessionTest do
       |> TestClient.expect(:server_character_list)
       |> elem(0)
 
-    select = PacketWriter.new() |> PacketWriter.write_uint64(p.character.id) |> PacketWriter.to_binary()
+    select =
+      PacketWriter.new() |> PacketWriter.write_uint64(p.character.id) |> PacketWriter.to_binary()
+
     client = TestClient.send_packet(client, :client_character_select, select)
     {client, basics} = TestClient.expect(client, :server_housing_basics, 30_000)
     {client, _} = TestClient.expect(client, :server_player_create, 30_000)
@@ -157,10 +162,13 @@ defmodule BezgelorWorld.E2E.HousingSessionTest do
   end
 
   defp key_of(character_id) do
-    Enum.find_value(Instances.list(), fn i -> if Map.has_key?(i.occupants, character_id), do: i.key end)
+    Enum.find_value(Instances.list(), fn i ->
+      if Map.has_key?(i.occupants, character_id), do: i.key
+    end)
   end
 
-  test "the owner decorates; a neighbour is invited, accepts and visits, and sees the decor move", ctx do
+  test "the owner decorates; a neighbour is invited, accepts and visits, and sees the decor move",
+       ctx do
     {o, <<rid::little-64, _::binary>>} = enter(ctx.port, ctx.owner)
     assert rid > 0
     {n, <<their::little-64, _::binary>>} = enter(ctx.port, ctx.neighbour)
@@ -178,13 +186,24 @@ defmodule BezgelorWorld.E2E.HousingSessionTest do
     o = chat(o, "!house decor add 4 1")
     {o, _} = TestClient.expect(o, :server_housing_residence_decor)
     [decor] = Db.load(rid).decor
-    o = TestClient.send_packet(o, :client_housing_decor_update, decor_update(rid, decor.id, {40.0, -700.0, -110.0}))
+
+    o =
+      TestClient.send_packet(
+        o,
+        :client_housing_decor_update,
+        decor_update(rid, decor.id, {40.0, -700.0, -110.0})
+      )
+
     {o, _} = TestClient.expect(o, :server_housing_residence_decor)
-    assert %{decor_type: 4, x: 40.0} = BezgelorDb.Repo.get(BezgelorDb.Schema.ResidenceDecor, decor.id)
+
+    assert %{decor_type: 4, x: 40.0} =
+             BezgelorDb.Repo.get(BezgelorDb.Schema.ResidenceDecor, decor.id)
 
     # Neighbours only.
     o = TestClient.send_packet(o, :client_housing_residence_privacy_level, <<1::little-32>>)
-    {o, <<^rid::little-64, 0::little-64, 2::little-32>>} = TestClient.expect(o, :server_housing_basics)
+
+    {o, <<^rid::little-64, 0::little-64, 2::little-32>>} =
+      TestClient.expect(o, :server_housing_basics)
 
     # The neighbour can't come in yet: Visit_Private.
     visit =
@@ -233,7 +252,13 @@ defmodule BezgelorWorld.E2E.HousingSessionTest do
     assert length(players) == 2
 
     # The owner moves the decor; the neighbour is told.
-    o = TestClient.send_packet(o, :client_housing_decor_update, decor_update(rid, decor.id, {45.0, -700.0, -110.0}))
+    o =
+      TestClient.send_packet(
+        o,
+        :client_housing_decor_update,
+        decor_update(rid, decor.id, {45.0, -700.0, -110.0})
+      )
+
     {o, _} = TestClient.expect(o, :server_housing_residence_decor)
     {n, _} = TestClient.expect(n, :server_housing_residence_decor)
     assert %{x: 45.0} = BezgelorDb.Repo.get(BezgelorDb.Schema.ResidenceDecor, decor.id)

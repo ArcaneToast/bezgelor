@@ -43,7 +43,13 @@ defmodule BezgelorWorld.Housing.Invites do
       {:reply, {:error, :pending}, state}
     else
       token = make_ref()
-      Process.send_after(self(), {:expire, target_id, token}, BezgelorWorld.Housing.Neighbours.invite_timeout_ms())
+
+      Process.send_after(
+        self(),
+        {:expire, target_id, token},
+        BezgelorWorld.Housing.Neighbours.invite_timeout_ms()
+      )
+
       {:reply, :ok, Map.put(state, target_id, Map.put(invite, :token, token))}
     end
   end
@@ -53,7 +59,8 @@ defmodule BezgelorWorld.Housing.Invites do
     {:reply, invite, state}
   end
 
-  def handle_call({:peek, target_id}, _from, state), do: {:reply, Map.get(state, target_id), state}
+  def handle_call({:peek, target_id}, _from, state),
+    do: {:reply, Map.get(state, target_id), state}
 
   @impl true
   def handle_info({:expire, target_id, token}, state) do

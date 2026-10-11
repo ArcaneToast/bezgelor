@@ -60,7 +60,13 @@ defmodule BezgelorWorld.Housing do
 
       nil ->
         property = Data.residence_property()
-        attrs = Map.merge(Rules.default_remodel(), %{property_info_id: property, name: Rules.default_name(name), privacy_level: 0})
+
+        attrs =
+          Map.merge(Rules.default_remodel(), %{
+            property_info_id: property,
+            name: Rules.default_name(name),
+            privacy_level: 0
+          })
 
         case safe(fn -> Db.create(cid, attrs, Rules.default_plots(property)) end) do
           {:ok, residence} ->
@@ -69,7 +75,10 @@ defmodule BezgelorWorld.Housing do
             {:ok, residence}
 
           other ->
-            Logger.warning("[Housing] could not create a residence for #{name}: #{inspect(other)}")
+            Logger.warning(
+              "[Housing] could not create a residence for #{name}: #{inspect(other)}"
+            )
+
             {:error, :database}
         end
     end
@@ -98,8 +107,10 @@ defmodule BezgelorWorld.Housing do
   @doc "Does the character (by id) have GM rights (`characters.teleport`)?"
   @spec gm?(integer()) :: boolean()
   def gm?(character_id) do
-    with %{account_id: account_id} <- safe(fn -> BezgelorDb.Characters.get_character(character_id) end) do
-      safe(fn -> BezgelorDb.Authorization.has_permission?(account_id, "characters.teleport") end) == true
+    with %{account_id: account_id} <-
+           safe(fn -> BezgelorDb.Characters.get_character(character_id) end) do
+      safe(fn -> BezgelorDb.Authorization.has_permission?(account_id, "characters.teleport") end) ==
+        true
     else
       _ -> false
     end
@@ -118,7 +129,12 @@ defmodule BezgelorWorld.Housing do
 
     base =
       Data.entrance(property) ||
-        %{world_id: world_id(), zone_id: 0, position: {1573.51, -707.93, 1322.66}, rotation: {0.0, 0.0, 0.0}}
+        %{
+          world_id: world_id(),
+          zone_id: 0,
+          position: {1573.51, -707.93, 1322.66},
+          rotation: {0.0, 0.0, 0.0}
+        }
 
     Map.put(base, :instance, %{owner: {:residence, residence.id}})
   end
@@ -234,8 +250,10 @@ defmodule BezgelorWorld.Housing do
           {:ok, instance} ->
             Logger.info("[Housing] #{character.name} logs back into residence #{rid}")
 
-            {Map.merge(spawn, %{instance_id: instance.instance_id, instance: BezgelorWorld.Instances.Rules.settings(instance)}),
-             %{instance_return: return_location(ret)}}
+            {Map.merge(spawn, %{
+               instance_id: instance.instance_id,
+               instance: BezgelorWorld.Instances.Rules.settings(instance)
+             }), %{instance_return: return_location(ret)}}
 
           {:error, reason} ->
             out_of_housing(character, spawn, ret, reason)
@@ -247,13 +265,20 @@ defmodule BezgelorWorld.Housing do
   end
 
   defp out_of_housing(character, spawn, ret, reason) do
-    location = return_location(ret) || BezgelorWorld.Instances.default_return(spawn.world_id, character)
+    location =
+      return_location(ret) || BezgelorWorld.Instances.default_return(spawn.world_id, character)
+
     Logger.info("[Housing] #{character.name} logs in out of housing (#{inspect(reason)})")
     {Map.merge(location, %{instance_id: 1, instance: nil}), %{}}
   end
 
   defp return_location(%{world_id: w, position: [x, y, z], rotation: [rx, ry, rz]} = ret),
-    do: %{world_id: w, zone_id: ret.world_zone_id || 0, position: {x, y, z}, rotation: {rx, ry, rz}}
+    do: %{
+      world_id: w,
+      zone_id: ret.world_zone_id || 0,
+      position: {x, y, z},
+      rotation: {rx, ry, rz}
+    }
 
   defp return_location(_), do: nil
 
@@ -305,11 +330,18 @@ defmodule BezgelorWorld.Housing do
 
         case BezgelorProtocol.Teleport.teleport_to(state, entrance(r)) do
           {:ok, packets, state} ->
-            :telemetry.execute([:bezgelor, :housing, :visit], %{count: 1}, %{residence_id: rid, reason: reason})
+            :telemetry.execute([:bezgelor, :housing, :visit], %{count: 1}, %{
+              residence_id: rid,
+              reason: reason
+            })
+
             {packets, state}
 
           {:error, why, packets, state} ->
-            Logger.warning("[Housing] #{character.name} could not go to residence #{rid}: #{inspect(why)}")
+            Logger.warning(
+              "[Housing] #{character.name} could not go to residence #{rid}: #{inspect(why)}"
+            )
+
             {packets ++ [result_packet(rid, character.name, 23)], state}
         end
 
@@ -331,12 +363,18 @@ defmodule BezgelorWorld.Housing do
 
     cond do
       target == nil ->
-        Logger.warning("[Housing] #{character.name} visit #{inspect(request, limit: 6)}: no such residence")
+        Logger.warning(
+          "[Housing] #{character.name} visit #{inspect(request, limit: 6)}: no such residence"
+        )
+
         # Neighbour_PlayerNotAHomeowner (5): the client's "doesn't own a residence".
         {[result_packet(0, request_name(request), 5)], state}
 
       not may_visit?(target, character.id) and not gm?(character.id) ->
-        Logger.warning("[Housing] #{character.name} may not visit residence #{target.id} (privacy #{target.privacy_level})")
+        Logger.warning(
+          "[Housing] #{character.name} may not visit residence #{target.id} (privacy #{target.privacy_level})"
+        )
+
         {[result_packet(target.id, character.name, Rules.visit_refusal())], state}
 
       true ->
@@ -379,7 +417,9 @@ defmodule BezgelorWorld.Housing do
   @spec vendor_list() :: list()
   def vendor_list do
     plugs =
-      for plug <- Data.plugs(), Rules.vendor_plug?(plug), do: %{plug_item_id: plug.id, cost: 0, flags: 0}
+      for plug <- Data.plugs(),
+          Rules.vendor_plug?(plug),
+          do: %{plug_item_id: plug.id, cost: 0, flags: 0}
 
     [%P.ServerHousingVendorList{plugs: Enum.sort_by(plugs, & &1.plug_item_id), list_type: 0}]
   end
@@ -403,7 +443,12 @@ defmodule BezgelorWorld.Housing do
         {:error, :not_running} ->
           safe(fn -> Db.update(rid, %{privacy_level: level}) end)
           Logger.info("[Housing] #{character.name} set residence #{rid} privacy to #{level}")
-          :telemetry.execute([:bezgelor, :housing, :privacy], %{count: 1}, %{residence_id: rid, level: level})
+
+          :telemetry.execute([:bezgelor, :housing, :privacy], %{count: 1}, %{
+            residence_id: rid,
+            level: level
+          })
+
           [%P.ServerHousingBasics{residence_id: r.id, privacy_flags: Rules.privacy_flags(level)}]
 
         other ->
@@ -447,7 +492,10 @@ defmodule BezgelorWorld.Housing do
       end
     else
       {:error, code} ->
-        Logger.warning("[Housing] #{character.name} rename to #{inspect(name)} refused (result #{code})")
+        Logger.warning(
+          "[Housing] #{character.name} rename to #{inspect(name)} refused (result #{code})"
+        )
+
         [result_packet(0, character.name, code)]
     end
   end
@@ -464,14 +512,19 @@ defmodule BezgelorWorld.Housing do
     character = session[:character]
     model = BezgelorWorld.Inventory.load(character.id)
 
-    with %{} = item <- BezgelorWorld.Inventory.get_item_by_guid(model, item_guid) || {:error, :no_item},
-         decor_info_id when is_integer(decor_info_id) <- Data.item_decor(item.item_id) || {:error, :not_decor},
+    with %{} = item <-
+           BezgelorWorld.Inventory.get_item_by_guid(model, item_guid) || {:error, :no_item},
+         decor_info_id when is_integer(decor_info_id) <-
+           Data.item_decor(item.item_id) || {:error, :not_decor},
          {:ok, residence} <- ensure_residence(character),
          {:ok, model} <- consume_one(model, item),
          {:ok, packets} <- BezgelorWorld.Inventory.commit(model) do
       case add_decor(residence.id, decor_info_id, 1) do
         {:ok, _} ->
-          Logger.info("[Housing] #{character.name} put item #{item.item_id} in the crate (decor #{decor_info_id})")
+          Logger.info(
+            "[Housing] #{character.name} put item #{item.item_id} in the crate (decor #{decor_info_id})"
+          )
+
           {:ok, packets}
 
         error ->
@@ -488,10 +541,12 @@ defmodule BezgelorWorld.Housing do
   defp consume_one(model, %{quantity: q} = item) when q > 1,
     do: {:ok, BezgelorWorld.Inventory.set_stack_count(model, item, q - 1, :housing)}
 
-  defp consume_one(model, item), do: BezgelorWorld.Inventory.delete(model, {item.location, item.index}, :housing)
+  defp consume_one(model, item),
+    do: BezgelorWorld.Inventory.delete(model, {item.location, item.index}, :housing)
 
   @doc "Add crated decor to a residence (GM, admin, items): through its zone, or in the database."
-  @spec add_decor(integer(), non_neg_integer(), pos_integer()) :: {:ok, non_neg_integer()} | {:error, term()}
+  @spec add_decor(integer(), non_neg_integer(), pos_integer()) ::
+          {:ok, non_neg_integer()} | {:error, term()}
   def add_decor(residence_id, decor_info_id, count) do
     case call_zone(residence_id, {:grant_decor, decor_info_id, count}) do
       {:error, :not_running} ->
@@ -499,11 +554,13 @@ defmodule BezgelorWorld.Housing do
           Data.decor(decor_info_id) == nil ->
             {:error, :unknown_decor}
 
-          (Db.decor_counts(residence_id) |> then(&(&1.placed + &1.crated))) + count > Rules.owned_limit() ->
+          (Db.decor_counts(residence_id) |> then(&(&1.placed + &1.crated))) + count >
+              Rules.owned_limit() ->
             {:error, :crate_full}
 
           true ->
-            attrs = List.duplicate(Residence.decor_to_db(Residence.new_crated(decor_info_id)), count)
+            attrs =
+              List.duplicate(Residence.decor_to_db(Residence.new_crated(decor_info_id)), count)
 
             case safe(fn -> Db.insert_decor(residence_id, attrs) end) do
               {:ok, rows} -> {:ok, length(rows)}
@@ -522,8 +579,12 @@ defmodule BezgelorWorld.Housing do
   """
   @spec reset_rows(integer(), String.t() | nil, keyword()) :: :ok | {:error, term()}
   def reset_rows(residence_id, owner_name, opts) do
-    attrs = Map.merge(Rules.default_remodel(), %{name: Rules.default_name(owner_name || "Someone")})
-    plots = Rules.default_plots(Data.residence_property()) |> Enum.map(&Map.delete(&1, :plot_info_id))
+    attrs =
+      Map.merge(Rules.default_remodel(), %{name: Rules.default_name(owner_name || "Someone")})
+
+    plots =
+      Rules.default_plots(Data.residence_property()) |> Enum.map(&Map.delete(&1, :plot_info_id))
+
     safe(fn -> Db.reset(residence_id, attrs, plots, opts) end) || {:error, :database}
   end
 
@@ -547,7 +608,11 @@ defmodule BezgelorWorld.Housing do
 
   @doc "A ServerHousingResult."
   def result_packet(residence_id, name, code),
-    do: %P.ServerHousingResult{residence_id: residence_id || 0, player_name: name || "", result: code}
+    do: %P.ServerHousingResult{
+      residence_id: residence_id || 0,
+      player_name: name || "",
+      result: code
+    }
 
   @doc false
   def encode(%module{} = packet) do

@@ -12,21 +12,21 @@ defmodule BezgelorDb.Schema.ResidenceDecor do
   @type t :: %__MODULE__{}
 
   schema "residence_decor" do
-    belongs_to :residence, BezgelorDb.Schema.Residence
-    field :decor_info_id, :integer
-    field :decor_type, :integer, default: 0
-    field :plot_index, :integer, default: 2_147_483_647
-    field :hook_index, :integer, default: 0
-    field :scale, :float, default: 0.0
-    field :x, :float, default: 0.0
-    field :y, :float, default: 0.0
-    field :z, :float, default: 0.0
-    field :qx, :float, default: 0.0
-    field :qy, :float, default: 0.0
-    field :qz, :float, default: 0.0
-    field :qw, :float, default: 1.0
-    field :decor_parent_id, :integer, default: 0
-    field :colour_shift_id, :integer, default: 0
+    belongs_to(:residence, BezgelorDb.Schema.Residence)
+    field(:decor_info_id, :integer)
+    field(:decor_type, :integer, default: 0)
+    field(:plot_index, :integer, default: 2_147_483_647)
+    field(:hook_index, :integer, default: 0)
+    field(:scale, :float, default: 0.0)
+    field(:x, :float, default: 0.0)
+    field(:y, :float, default: 0.0)
+    field(:z, :float, default: 0.0)
+    field(:qx, :float, default: 0.0)
+    field(:qy, :float, default: 0.0)
+    field(:qz, :float, default: 0.0)
+    field(:qw, :float, default: 1.0)
+    field(:decor_parent_id, :integer, default: 0)
+    field(:colour_shift_id, :integer, default: 0)
 
     timestamps(type: :utc_datetime)
   end

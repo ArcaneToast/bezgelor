@@ -62,11 +62,18 @@ defmodule BezgelorWorld.Housing.Commands do
 
     case Housing.residence_of(character.id) do
       nil ->
-        reply(state, "You have no residence (level #{Housing.min_level()} gives one; !house makes one now).")
+        reply(
+          state,
+          "You have no residence (level #{Housing.min_level()} gives one; !house makes one now)."
+        )
 
       r ->
         counts = Db.decor_counts(r.id)
-        neighbours = Db.neighbours(r.id) |> Enum.map_join(", ", &"#{&1.name}#{if &1.permission == 1, do: " (roommate)"}")
+
+        neighbours =
+          Db.neighbours(r.id)
+          |> Enum.map_join(", ", &"#{&1.name}#{if &1.permission == 1, do: " (roommate)"}")
+
         running = if Housing.zone(r.id), do: "loaded", else: "not loaded"
 
         reply(
@@ -81,7 +88,7 @@ defmodule BezgelorWorld.Housing.Commands do
     character = state.session_data[:character]
 
     with {decor_id, ""} <- Integer.parse(id),
-         count = (rest |> List.first() |> int()) || 1,
+         count = rest |> List.first() |> int() || 1,
          true <- count in 1..100 || {:error, "Count must be 1-100."},
          {:ok, r} <- Housing.ensure_residence(character),
          {:ok, n} <- Housing.add_decor(r.id, decor_id, count) do
@@ -113,7 +120,9 @@ defmodule BezgelorWorld.Housing.Commands do
     case Map.fetch(@privacy, level) do
       {:ok, value} ->
         log(state, "privacy #{level}")
-        {Enum.map(Housing.set_privacy(state.session_data, value), &Housing.encode/1) ++ system("Privacy: #{level}."), state}
+
+        {Enum.map(Housing.set_privacy(state.session_data, value), &Housing.encode/1) ++
+           system("Privacy: #{level}."), state}
 
       :error ->
         reply(state, @usage)
@@ -124,12 +133,18 @@ defmodule BezgelorWorld.Housing.Commands do
     with {index, ""} <- Integer.parse(plot),
          {plug_id, ""} <- Integer.parse(plug),
          {:ok, r, plot_info_id} <- own_plot(state, index) do
-      facing = (rest |> List.first() |> int()) || 2
+      facing = rest |> List.first() |> int() || 2
       log(state, "plug #{index} #{plug_id}")
 
       Housing.zone_request(state.session_data, {
         :plug,
-        %{residence: {1, r.id}, plot_info_id: plot_info_id, plug_item_id: plug_id, plug_facing: facing, operation: 1}
+        %{
+          residence: {1, r.id},
+          plot_info_id: plot_info_id,
+          plug_item_id: plug_id,
+          plug_facing: facing,
+          operation: 1
+        }
       })
 
       reply(state, "Placing #{Data.name(Data.plug(plug_id))} (#{plug_id}) on plot #{index}.")
@@ -146,7 +161,13 @@ defmodule BezgelorWorld.Housing.Commands do
 
       Housing.zone_request(state.session_data, {
         :plug,
-        %{residence: {1, r.id}, plot_info_id: plot_info_id, plug_item_id: 0, plug_facing: 4, operation: 2}
+        %{
+          residence: {1, r.id},
+          plot_info_id: plot_info_id,
+          plug_item_id: 0,
+          plug_facing: 4,
+          operation: 2
+        }
       })
 
       reply(state, "Removing the plug of plot #{index}.")
@@ -176,7 +197,13 @@ defmodule BezgelorWorld.Housing.Commands do
             other -> other
           end
 
-        reply(state, if(result == :ok, do: "Your residence was reset.", else: "Reset failed: #{inspect(result)}"))
+        reply(
+          state,
+          if(result == :ok,
+            do: "Your residence was reset.",
+            else: "Reset failed: #{inspect(result)}"
+          )
+        )
     end
   end
 
@@ -186,13 +213,24 @@ defmodule BezgelorWorld.Housing.Commands do
     character = state.session_data[:character]
 
     with {:ok, own} <- Housing.ensure_residence(character),
-         %{} = target <- BezgelorDb.Characters.get_character_by_name(name) || {:error, "No character named #{name}."},
+         %{} = target <-
+           BezgelorDb.Characters.get_character_by_name(name) ||
+             {:error, "No character named #{name}."},
          {:ok, theirs} <- Housing.ensure_residence(target),
          :ok <- Db.link(own.id, character.id, theirs.id, target.id),
-         :ok <- Db.put_neighbour(own.id, target.id, if(rest == ["roommate"], do: Rules.roommate(), else: 0)) do
+         :ok <-
+           Db.put_neighbour(
+             own.id,
+             target.id,
+             if(rest == ["roommate"], do: Rules.roommate(), else: 0)
+           ) do
       log(state, "neighbour #{name} #{inspect(rest)}")
       for rid <- [own.id, theirs.id], do: Housing.call_zone(rid, :neighbours_changed)
-      reply(state, "#{target.name} is now your #{if rest == ["roommate"], do: "roommate", else: "neighbour"} (relog to see the list).")
+
+      reply(
+        state,
+        "#{target.name} is now your #{if rest == ["roommate"], do: "roommate", else: "neighbour"} (relog to see the list)."
+      )
     else
       {:error, text} when is_binary(text) -> reply(state, text)
       other -> reply(state, "Can't: #{inspect(other)}")
@@ -204,12 +242,15 @@ defmodule BezgelorWorld.Housing.Commands do
 
     with %{} = r <- Housing.residence_of(character.id) || {:error, "You have no residence."},
          plots = Data.plots_for_property(r.property_info_id),
-         %{id: plot_info_id} <- Enum.find(plots, &(&1.housingPropertyPlotIndex == index)) || {:error, "No plot #{index}."} do
+         %{id: plot_info_id} <-
+           Enum.find(plots, &(&1.housingPropertyPlotIndex == index)) ||
+             {:error, "No plot #{index}."} do
       {:ok, r, plot_info_id}
     end
   end
 
-  defp privacy_name(level), do: Enum.find_value(@privacy, "#{level}", fn {name, v} -> if v == level, do: name end)
+  defp privacy_name(level),
+    do: Enum.find_value(@privacy, "#{level}", fn {name, v} -> if v == level, do: name end)
 
   defp teleported({packets, state}, what) do
     packets = Enum.map(packets, &encoded/1)
@@ -231,7 +272,8 @@ defmodule BezgelorWorld.Housing.Commands do
     end
   end
 
-  defp log(state, what), do: Logger.info("[Housing] GM #{state.session_data[:character_name]}: !house #{what}")
+  defp log(state, what),
+    do: Logger.info("[Housing] GM #{state.session_data[:character_name]}: !house #{what}")
 
   defp reply(state, text), do: {system(text), state}
   defp system(text), do: [Housing.encode(ServerChat.system(text))]

@@ -52,7 +52,14 @@ defmodule BezgelorProtocol.Packets.World.ClientHousing do
          {:ok, decor_info_id, r} <- PacketReader.read_bits(r, 32),
          {:ok, operation, r} <- PacketReader.read_bits(r, 3),
          {:ok, floats, _} <- floats(r, 7) do
-      {:ok, %{residence: residence, decor_id: decor_id, decor_info_id: decor_info_id, operation: operation, floats: floats}}
+      {:ok,
+       %{
+         residence: residence,
+         decor_id: decor_id,
+         decor_info_id: decor_info_id,
+         operation: operation,
+         floats: floats
+       }}
     end
   end
 
@@ -130,7 +137,11 @@ defmodule BezgelorProtocol.Packets.World.ClientHousing do
   end
 
   defp do_read(op, r)
-       when op in [:client_housing_neighbour_invite, :client_housing_neighbour_evict, :client_housing_rename_property] do
+       when op in [
+              :client_housing_neighbour_invite,
+              :client_housing_neighbour_evict,
+              :client_housing_rename_property
+            ] do
     with {:ok, residence, r} <- identity(r),
          {:ok, name, _} <- PacketReader.read_wide_string(r) do
       {:ok, %{residence: residence, name: name}}
@@ -167,7 +178,13 @@ defmodule BezgelorProtocol.Packets.World.ClientHousing do
          {:ok, community, r} <- identity(r),
          {:ok, community_name, _} <- PacketReader.read_wide_string(r) do
       {:ok,
-       %{unused: unused, target: target, player_name: player_name, community: community, community_name: community_name}}
+       %{
+         unused: unused,
+         target: target,
+         player_name: player_name,
+         community: community,
+         community_name: community_name
+       }}
     end
   end
 

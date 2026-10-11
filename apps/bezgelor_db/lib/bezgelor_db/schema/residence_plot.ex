@@ -13,12 +13,12 @@ defmodule BezgelorDb.Schema.ResidencePlot do
 
   @primary_key false
   schema "residence_plots" do
-    belongs_to :residence, BezgelorDb.Schema.Residence, primary_key: true
-    field :index, :integer, primary_key: true
-    field :plot_info_id, :integer
-    field :plug_item_id, :integer, default: 0
-    field :plug_facing, :integer, default: 2
-    field :build_state, :integer, default: 0
+    belongs_to(:residence, BezgelorDb.Schema.Residence, primary_key: true)
+    field(:index, :integer, primary_key: true)
+    field(:plot_info_id, :integer)
+    field(:plug_item_id, :integer, default: 0)
+    field(:plug_facing, :integer, default: 2)
+    field(:build_state, :integer, default: 0)
 
     timestamps(type: :utc_datetime)
   end

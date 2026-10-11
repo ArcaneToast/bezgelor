@@ -200,7 +200,8 @@ defmodule BezgelorPortalWeb.Layouts do
           links={[
             %{href: "/admin/characters", label: "Character Search", permission: "characters.view"},
             %{href: "/admin/duels", label: "Duels", permission: "characters.view"},
-            %{href: "/admin/guilds", label: "Guilds", permission: "guilds.view"}
+            %{href: "/admin/guilds", label: "Guilds", permission: "guilds.view"},
+            %{href: "/admin/housing", label: "Housing", permission: "housing.view"}
           ]}
         />
 

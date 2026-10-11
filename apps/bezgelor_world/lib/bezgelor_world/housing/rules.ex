@@ -49,7 +49,13 @@ defmodule BezgelorWorld.Housing.Rules do
   @construction_yard 531
 
   @doc "ResidencePrivacyLevel values."
-  def privacy_levels, do: %{public: @public, neighbours: @neighbours_only, roommates: @roommates_only, private: @private}
+  def privacy_levels,
+    do: %{
+      public: @public,
+      neighbours: @neighbours_only,
+      roommates: @roommates_only,
+      private: @private
+    }
 
   @doc "DecorType.Crate (0)."
   def crate, do: @crate
@@ -197,7 +203,8 @@ defmodule BezgelorWorld.Housing.Rules do
   """
   @spec placed_limit(map()) :: pos_integer()
   def placed_limit(_residence) do
-    Application.get_env(:bezgelor_world, :housing_placed_decor_limit) || formula(1178, :dataint0, 500)
+    Application.get_env(:bezgelor_world, :housing_placed_decor_limit) ||
+      formula(1178, :dataint0, 500)
   end
 
   @doc """
@@ -207,7 +214,9 @@ defmodule BezgelorWorld.Housing.Rules do
   """
   @spec owned_limit() :: pos_integer()
   def owned_limit,
-    do: Application.get_env(:bezgelor_world, :housing_owned_decor_limit) || formula(1035, :dataint0, 1000)
+    do:
+      Application.get_env(:bezgelor_world, :housing_owned_decor_limit) ||
+        formula(1035, :dataint0, 1000)
 
   defp formula(id, field, default) do
     case BezgelorData.Store.get_game_formula(id) do
@@ -234,7 +243,8 @@ defmodule BezgelorWorld.Housing.Rules do
         {:error, 22}
 
       category_limit != nil and
-          Enum.count(placed, &((Map.get(&1, :housingDecorLimitCategoryId, 0) || 0) == category)) >= category_limit ->
+          Enum.count(placed, &((Map.get(&1, :housingDecorLimitCategoryId, 0) || 0) == category)) >=
+            category_limit ->
         {:error, if(category_limit == 1, do: 42, else: 22)}
 
       true ->
@@ -291,10 +301,17 @@ defmodule BezgelorWorld.Housing.Rules do
     {x, y, z} = update.position
 
     cond do
-      not Enum.all?([x, y, z], &finite?/1) -> {:error, 20}
-      abs(x) > @bounds.x or abs(z) > @bounds.z or y < @bounds.y_min or y > @bounds.y_max -> {:error, 20}
-      normalize_quaternion(update.rotation) == :invalid -> {:error, 24}
-      true -> {:ok, %{update | rotation: normalize_quaternion(update.rotation)}}
+      not Enum.all?([x, y, z], &finite?/1) ->
+        {:error, 20}
+
+      abs(x) > @bounds.x or abs(z) > @bounds.z or y < @bounds.y_min or y > @bounds.y_max ->
+        {:error, 20}
+
+      normalize_quaternion(update.rotation) == :invalid ->
+        {:error, 24}
+
+      true ->
+        {:ok, %{update | rotation: normalize_quaternion(update.rotation)}}
     end
   end
 
@@ -331,7 +348,10 @@ defmodule BezgelorWorld.Housing.Rules do
   def normalize_quaternion({x, y, z, w} = q) do
     if Enum.all?([x, y, z, w], &finite?/1) do
       len = :math.sqrt(x * x + y * y + z * z + w * w)
-      if len < 1.0e-6, do: :invalid, else: if(abs(len - 1.0) < 1.0e-4, do: q, else: {x / len, y / len, z / len, w / len})
+
+      if len < 1.0e-6,
+        do: :invalid,
+        else: if(abs(len - 1.0) < 1.0e-4, do: q, else: {x / len, y / len, z / len, w / len})
     else
       :invalid
     end
@@ -342,7 +362,9 @@ defmodule BezgelorWorld.Housing.Rules do
   `{currency_type_id, amount}`, or nil when free.
   """
   @spec decor_price(map()) :: {pos_integer(), pos_integer()} | nil
-  def decor_price(%{cost: cost, costCurrencyTypeId: currency}) when cost > 0 and currency > 0, do: {currency, cost}
+  def decor_price(%{cost: cost, costCurrencyTypeId: currency}) when cost > 0 and currency > 0,
+    do: {currency, cost}
+
   def decor_price(_), do: nil
 
   # -- remodel ------------------------------------------------------------------------
@@ -365,9 +387,11 @@ defmodule BezgelorWorld.Housing.Rules do
   the options that changed (`[{currency, amount}]`, from the rows' cost).
   `{:ok, attrs, prices}` or `{:error, :invalid_option}`.
   """
-  @spec remodel(map(), map()) :: {:ok, map(), [{pos_integer(), pos_integer()}]} | {:error, :invalid_option}
+  @spec remodel(map(), map()) ::
+          {:ok, map(), [{pos_integer(), pos_integer()}]} | {:error, :invalid_option}
   def remodel(residence, request) do
-    Enum.reduce_while(@remodel_fields, {:ok, %{}, []}, fn {key, column, kind}, {:ok, attrs, prices} ->
+    Enum.reduce_while(@remodel_fields, {:ok, %{}, []}, fn {key, column, kind},
+                                                          {:ok, attrs, prices} ->
       case Map.get(request, key, 0) do
         0 ->
           {:cont, {:ok, attrs, prices}}
@@ -414,10 +438,17 @@ defmodule BezgelorWorld.Housing.Rules do
     plug_type = plug.housingPlotTypeId
 
     cond do
-      plot_type == nil -> {:error, 33}
-      plot_type == @house_plot_type -> if plug_type in @house_plug_types, do: :ok, else: {:error, 33}
-      plug_type == plot_type -> :ok
-      true -> {:error, 33}
+      plot_type == nil ->
+        {:error, 33}
+
+      plot_type == @house_plot_type ->
+        if plug_type in @house_plug_types, do: :ok, else: {:error, 33}
+
+      plug_type == plot_type ->
+        :ok
+
+      true ->
+        {:error, 33}
     end
   end
 
@@ -433,14 +464,20 @@ defmodule BezgelorWorld.Housing.Rules do
 
       build ->
         times = for i <- 0..7, do: Map.get(build, String.to_atom("buildTime0#{i}"), 0.0) || 0.0
-        trunc((build.buildPreDelayTimeMS || 0.0) + Enum.sum(times) + (build.buildPostDelayTimeMS || 0.0))
+
+        trunc(
+          (build.buildPreDelayTimeMS || 0.0) + Enum.sum(times) +
+            (build.buildPostDelayTimeMS || 0.0)
+        )
     end
   end
 
   def build_ms(_), do: 0
 
   @doc "Is the plug offered on the plug vendor? (HousingPlugItem flag 0x2 marks internal plugs: not offered.)"
-  def vendor_plug?(%{flags: flags, housingPlotTypeId: type}), do: band(flags || 0, 0x2) == 0 and type > 0
+  def vendor_plug?(%{flags: flags, housingPlotTypeId: type}),
+    do: band(flags || 0, 0x2) == 0 and type > 0
+
   def vendor_plug?(_), do: false
 
   @doc "A HousingPlugFacing value (0..3; 4 Default becomes east)."

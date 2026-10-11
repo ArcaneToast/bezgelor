@@ -14,25 +14,25 @@ defmodule BezgelorDb.Schema.Residence do
   @type t :: %__MODULE__{}
 
   schema "residences" do
-    belongs_to :owner, BezgelorDb.Schema.Character
-    field :guild_owner_id, :integer
-    field :property_info_id, :integer, default: 35
-    field :name, :string, default: ""
-    field :privacy_level, :integer, default: 0
-    field :wallpaper_id, :integer, default: 0
-    field :roof_decor_info_id, :integer, default: 0
-    field :entryway_decor_info_id, :integer, default: 0
-    field :door_decor_info_id, :integer, default: 0
-    field :ground_wallpaper_id, :integer, default: 0
-    field :music_id, :integer, default: 0
-    field :sky_wallpaper_id, :integer, default: 0
-    field :flags, :integer, default: 0
-    field :resource_sharing, :integer, default: 0
-    field :garden_sharing, :integer, default: 0
+    belongs_to(:owner, BezgelorDb.Schema.Character)
+    field(:guild_owner_id, :integer)
+    field(:property_info_id, :integer, default: 35)
+    field(:name, :string, default: "")
+    field(:privacy_level, :integer, default: 0)
+    field(:wallpaper_id, :integer, default: 0)
+    field(:roof_decor_info_id, :integer, default: 0)
+    field(:entryway_decor_info_id, :integer, default: 0)
+    field(:door_decor_info_id, :integer, default: 0)
+    field(:ground_wallpaper_id, :integer, default: 0)
+    field(:music_id, :integer, default: 0)
+    field(:sky_wallpaper_id, :integer, default: 0)
+    field(:flags, :integer, default: 0)
+    field(:resource_sharing, :integer, default: 0)
+    field(:garden_sharing, :integer, default: 0)
 
-    has_many :plots, BezgelorDb.Schema.ResidencePlot, preload_order: [asc: :index]
-    has_many :decor, BezgelorDb.Schema.ResidenceDecor, preload_order: [asc: :id]
-    has_many :neighbours, BezgelorDb.Schema.ResidenceNeighbour
+    has_many(:plots, BezgelorDb.Schema.ResidencePlot, preload_order: [asc: :index])
+    has_many(:decor, BezgelorDb.Schema.ResidenceDecor, preload_order: [asc: :id])
+    has_many(:neighbours, BezgelorDb.Schema.ResidenceNeighbour)
 
     timestamps(type: :utc_datetime)
   end

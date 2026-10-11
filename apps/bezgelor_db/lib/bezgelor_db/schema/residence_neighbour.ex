@@ -10,9 +10,9 @@ defmodule BezgelorDb.Schema.ResidenceNeighbour do
   @type t :: %__MODULE__{}
 
   schema "residence_neighbours" do
-    belongs_to :residence, BezgelorDb.Schema.Residence
-    belongs_to :character, BezgelorDb.Schema.Character
-    field :permission, :integer, default: 0
+    belongs_to(:residence, BezgelorDb.Schema.Residence)
+    belongs_to(:character, BezgelorDb.Schema.Character)
+    field(:permission, :integer, default: 0)
 
     timestamps(type: :utc_datetime)
   end

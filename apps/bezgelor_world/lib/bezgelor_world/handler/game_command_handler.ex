@@ -50,9 +50,14 @@ defmodule BezgelorWorld.Handler.GameCommandHandler do
     end
   end
 
-  defp command(@bind_point, session), do: started(session, Recall.start(session, :recall_bind, 0), :bind_point)
+  defp command(@bind_point, session),
+    do: started(session, Recall.start(session, :recall_bind, 0), :bind_point)
+
   defp command(@go_to_house, session), do: started(session, house(session), :go_to_house)
-  defp command(@escape_house, session), do: started(session, Recall.cast_spell(session, escape_spell(), 0), :escape_house)
+
+  defp command(@escape_house, session),
+    do: started(session, Recall.cast_spell(session, escape_spell(), 0), :escape_house)
+
   defp command(_other, _session), do: :ok
 
   defp house(session) do
@@ -64,8 +69,11 @@ defmodule BezgelorWorld.Handler.GameCommandHandler do
 
   defp started(session, result, what) do
     case result do
-      :ok -> Logger.info("[GameCommand] #{session[:character_name]} #{what}")
-      {:error, reason} -> Logger.warning("[GameCommand] #{session[:character_name]} #{what} refused: #{reason}")
+      :ok ->
+        Logger.info("[GameCommand] #{session[:character_name]} #{what}")
+
+      {:error, reason} ->
+        Logger.warning("[GameCommand] #{session[:character_name]} #{what} refused: #{reason}")
     end
   end
 

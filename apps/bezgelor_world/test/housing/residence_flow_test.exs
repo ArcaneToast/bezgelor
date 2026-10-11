@@ -28,11 +28,23 @@ defmodule BezgelorWorld.Housing.ResidenceFlowTest do
   @house 1229
 
   setup do
-    {:ok, account} = Accounts.create_account("house#{System.unique_integer([:positive])}@test.com", "password123")
+    {:ok, account} =
+      Accounts.create_account(
+        "house#{System.unique_integer([:positive])}@test.com",
+        "password123"
+      )
 
     realm =
       List.first(Realms.list_realms()) ||
-        elem(Realms.create_realm(%{name: "HouseRealm", address: "127.0.0.1", port: 24000, type: :pve}), 1)
+        elem(
+          Realms.create_realm(%{
+            name: "HouseRealm",
+            address: "127.0.0.1",
+            port: 24000,
+            type: :pve
+          }),
+          1
+        )
 
     make = fn prefix, level ->
       {:ok, c} =
@@ -65,7 +77,13 @@ defmodule BezgelorWorld.Housing.ResidenceFlowTest do
       end
     end)
 
-    state = %Connection{connection_type: :world, state: :authenticated, buffer: <<>>, session_data: %{account_id: account.id}}
+    state = %Connection{
+      connection_type: :world,
+      state: :authenticated,
+      buffer: <<>>,
+      session_data: %{account_id: account.id}
+    }
+
     {:ok, owner: owner, visitor: visitor, stranger: stranger, state: state}
   end
 
@@ -84,7 +102,9 @@ defmodule BezgelorWorld.Housing.ResidenceFlowTest do
   end
 
   defp world_of(packets) do
-    {:server_world_enter, <<low, high, _::binary>>} = List.keyfind(packets, :server_world_enter, 0)
+    {:server_world_enter, <<low, high, _::binary>>} =
+      List.keyfind(packets, :server_world_enter, 0)
+
     Bitwise.band(low + high * 256, 0x7FFF)
   end
 
@@ -122,7 +142,8 @@ defmodule BezgelorWorld.Housing.ResidenceFlowTest do
     :ok = Instance.enter(key, entity, character, conn)
   end
 
-  defp summary(key), do: GenServer.call(Instance.via_tuple(key |> elem(0), key |> elem(1)), {:housing, :summary})
+  defp summary(key),
+    do: GenServer.call(Instance.via_tuple(key |> elem(0), key |> elem(1)), {:housing, :summary})
 
   defp decor_entry(rid, id, attrs) do
     Map.merge(
@@ -197,17 +218,29 @@ defmodule BezgelorWorld.Housing.ResidenceFlowTest do
     # Place one from the crate (ClientHousingDecorUpdate Change).
     Housing.zone_request(state.session_data, {:decor_update, 1, [decor_entry(rid, d1.id, [])]})
     assert {:ok, %{placed: 1, crated: 1}} = summary(key)
-    assert %{decor_type: 4, x: 50.0, z: -100.0, scale: 1.0} = BezgelorDb.Repo.get(BezgelorDb.Schema.ResidenceDecor, d1.id)
+
+    assert %{decor_type: 4, x: 50.0, z: -100.0, scale: 1.0} =
+             BezgelorDb.Repo.get(BezgelorDb.Schema.ResidenceDecor, d1.id)
+
     assert_receive {:visitor, :server_housing_residence_decor}, 2_000
 
     # Move it.
-    Housing.zone_request(state.session_data, {:decor_update, 1, [decor_entry(rid, d1.id, position: {60.0, -700.0, -90.0})]})
+    Housing.zone_request(
+      state.session_data,
+      {:decor_update, 1, [decor_entry(rid, d1.id, position: {60.0, -700.0, -90.0})]}
+    )
+
     _ = summary(key)
     assert %{x: 60.0} = BezgelorDb.Repo.get(BezgelorDb.Schema.ResidenceDecor, d1.id)
 
     # Out of bounds: refused, the client is told where it really is.
     flush_packets()
-    Housing.zone_request(state.session_data, {:decor_update, 1, [decor_entry(rid, d1.id, position: {9000.0, -700.0, 0.0})]})
+
+    Housing.zone_request(
+      state.session_data,
+      {:decor_update, 1, [decor_entry(rid, d1.id, position: {9000.0, -700.0, 0.0})]}
+    )
+
     _ = summary(key)
     assert_receive {:"$gen_cast", {:send_packet, :server_housing_result, _}}, 2_000
     assert_receive {:"$gen_cast", {:send_packet, :server_housing_residence_decor, _}}, 2_000
@@ -215,19 +248,33 @@ defmodule BezgelorWorld.Housing.ResidenceFlowTest do
 
     # Buying (Create into the crate): refused without the credits, then paid.
     flush_packets()
-    Housing.zone_request(state.session_data, {:decor_update, 0, [decor_entry(rid, 0, decor_type: 0)]})
+
+    Housing.zone_request(
+      state.session_data,
+      {:decor_update, 0, [decor_entry(rid, 0, decor_type: 0)]}
+    )
+
     _ = summary(key)
     assert_receive {:"$gen_cast", {:send_packet, :server_housing_result, _}}, 2_000
     assert {:ok, %{crated: 1}} = summary(key)
 
     {:ok, _} = BezgelorDb.Inventory.modify_currency(owner.id, :gold, 30_000)
-    Housing.zone_request(state.session_data, {:decor_update, 0, [decor_entry(rid, 0, decor_type: 0)]})
+
+    Housing.zone_request(
+      state.session_data,
+      {:decor_update, 0, [decor_entry(rid, 0, decor_type: 0)]}
+    )
+
     assert {:ok, %{crated: 2}} = summary(key)
     assert BezgelorDb.Inventory.money(owner.id)[1] == 7_500
     assert_receive {:"$gen_cast", {:send_packet, :server_combat_reward, _}}, 2_000
 
     # Destroy the crated one; crate all.
-    Housing.zone_request(state.session_data, {:decor_update, 2, [decor_entry(rid, d2.id, decor_type: 0)]})
+    Housing.zone_request(
+      state.session_data,
+      {:decor_update, 2, [decor_entry(rid, d2.id, decor_type: 0)]}
+    )
+
     assert {:ok, %{crated: 1, placed: 1}} = summary(key)
     Housing.zone_request(state.session_data, {:crate_all, {1, rid}})
     assert {:ok, %{crated: 2, placed: 0}} = summary(key)
@@ -235,7 +282,21 @@ defmodule BezgelorWorld.Housing.ResidenceFlowTest do
     # Remodel (roof, door; their HousingDecorInfo costs, 25007 + 50 credits):
     # refused short of the credits, then paid; everyone in the residence is told.
     flush_packets()
-    remodel = {:remodel, %{residence: {1, rid}, wallpaper: 0, roof: 13, entryway: 0, door: 26, sky: 0, music: 0, ground: 0, operation: 1}}
+
+    remodel =
+      {:remodel,
+       %{
+         residence: {1, rid},
+         wallpaper: 0,
+         roof: 13,
+         entryway: 0,
+         door: 26,
+         sky: 0,
+         music: 0,
+         ground: 0,
+         operation: 1
+       }}
+
     Housing.zone_request(state.session_data, remodel)
     _ = summary(key)
     assert_receive {:"$gen_cast", {:send_packet, :server_housing_result, _}}, 2_000
@@ -251,7 +312,9 @@ defmodule BezgelorWorld.Housing.ResidenceFlowTest do
     # Rename (through the zone).
     assert [] = Housing.rename(state.session_data, {1, rid}, "Sky Hut")
     assert %{name: "Sky Hut"} = Db.get(rid)
-    assert [%P.ServerHousingResult{result: 47}] = Housing.rename(state.session_data, {1, rid}, "x")
+
+    assert [%P.ServerHousingResult{result: 47}] =
+             Housing.rename(state.session_data, {1, rid}, "x")
 
     # Privacy: neighbours only. The visitor isn't a neighbour: sent out.
     assert [] = Housing.set_privacy(state.session_data, 1)
@@ -274,7 +337,10 @@ defmodule BezgelorWorld.Housing.ResidenceFlowTest do
     assert Enum.any?(list.residences, &(&1.id == owner.id and &1.name == "Sky Hut"))
   end
 
-  test "relog inside the residence: back in it; recall to house; take me home", %{owner: owner, state: state} do
+  test "relog inside the residence: back in it; recall to house; take me home", %{
+    owner: owner,
+    state: state
+  } do
     {_, state} = log_in(state, owner)
     {_, state} = Commands.run(["home"], state)
     state = enter_world(state)
@@ -292,7 +358,9 @@ defmodule BezgelorWorld.Housing.ResidenceFlowTest do
     {_, state} = Commands.run(["leave"], state)
     state = enter_world(state)
     assert state.session_data.zone_key == {@open, 1}
-    assert {:ok, %{world_id: @house, instance: %{owner: {:residence, _}}}} = BezgelorWorld.Recall.house_destination(owner.id)
+
+    assert {:ok, %{world_id: @house, instance: %{owner: {:residence, _}}}} =
+             BezgelorWorld.Recall.house_destination(owner.id)
 
     # Take me home works from anywhere.
     {packets, state} = Housing.take_me_home(state)
@@ -302,7 +370,12 @@ defmodule BezgelorWorld.Housing.ResidenceFlowTest do
   end
 
   test "below level 14 there's no residence until one is made", %{state: state} do
-    {:ok, account} = Accounts.create_account("young#{System.unique_integer([:positive])}@test.com", "password123")
+    {:ok, account} =
+      Accounts.create_account(
+        "young#{System.unique_integer([:positive])}@test.com",
+        "password123"
+      )
+
     realm = List.first(Realms.list_realms())
 
     {:ok, young} =
@@ -319,7 +392,10 @@ defmodule BezgelorWorld.Housing.ResidenceFlowTest do
       })
 
     {packets, state} = log_in(%{state | session_data: %{account_id: account.id}}, young)
-    assert {:server_housing_basics, <<0::little-64, _::binary>>} = List.keyfind(packets, :server_housing_basics, 0)
+
+    assert {:server_housing_basics, <<0::little-64, _::binary>>} =
+             List.keyfind(packets, :server_housing_basics, 0)
+
     assert Housing.residence_of(young.id) == nil
     assert {:error, :no_residence} = BezgelorWorld.Recall.house_destination(young.id)
 

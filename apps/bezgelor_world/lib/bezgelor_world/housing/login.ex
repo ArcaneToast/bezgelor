@@ -36,23 +36,40 @@ defmodule BezgelorWorld.Housing.Login do
       Neighbours.list_packet(character.id)
     ]
 
-    %{basics: Enum.map(basics, &Housing.encode/1), residence: Enum.map(residence_packets(character, spawn), &Housing.encode/1)}
+    %{
+      basics: Enum.map(basics, &Housing.encode/1),
+      residence: Enum.map(residence_packets(character, spawn), &Housing.encode/1)
+    }
   rescue
     error ->
       Logger.warning("[Housing] map entry packets: #{Exception.message(error)}")
-      %{basics: [Housing.encode(%P.ServerHousingBasics{}), Housing.encode(%P.ServerHousingNeighbours{})], residence: []}
+
+      %{
+        basics: [
+          Housing.encode(%P.ServerHousingBasics{}),
+          Housing.encode(%P.ServerHousingNeighbours{})
+        ],
+        residence: []
+      }
   end
 
   defp residence_packets(character, %{world_id: world_id} = spawn) do
     instance_id = Map.get(spawn, :instance_id) || 1
 
     if instance_id != 1 and BezgelorWorld.Instances.Rules.kind(world_id) == :residence do
-      case GenServer.call(BezgelorWorld.Zone.Instance.via_tuple(world_id, instance_id), {:housing, :snapshot}, 10_000) do
+      case GenServer.call(
+             BezgelorWorld.Zone.Instance.via_tuple(world_id, instance_id),
+             {:housing, :snapshot},
+             10_000
+           ) do
         {:ok, packets} when packets != [] ->
           packets ++ [%P.ServerShowActionBar{unit_id: BezgelorCore.EntityId.player(character.id)}]
 
         other ->
-          Logger.warning("[Housing] no residence in #{world_id}/#{instance_id} for #{character.name}: #{inspect(other)}")
+          Logger.warning(
+            "[Housing] no residence in #{world_id}/#{instance_id} for #{character.name}: #{inspect(other)}"
+          )
+
           []
       end
     else
@@ -60,7 +77,10 @@ defmodule BezgelorWorld.Housing.Login do
     end
   catch
     :exit, reason ->
-      Logger.warning("[Housing] residence snapshot for #{character.name}: #{inspect(reason, limit: 5)}")
+      Logger.warning(
+        "[Housing] residence snapshot for #{character.name}: #{inspect(reason, limit: 5)}"
+      )
+
       []
   end
 

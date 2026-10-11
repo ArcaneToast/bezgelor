@@ -12,7 +12,14 @@ defmodule BezgelorDb.Housing do
   import Ecto.Query
 
   alias BezgelorDb.Repo
-  alias BezgelorDb.Schema.{Character, Residence, ResidenceDecor, ResidenceNeighbour, ResidencePlot}
+
+  alias BezgelorDb.Schema.{
+    Character,
+    Residence,
+    ResidenceDecor,
+    ResidenceNeighbour,
+    ResidencePlot
+  }
 
   # -- residences -------------------------------------------------------------------
 
@@ -76,7 +83,7 @@ defmodule BezgelorDb.Housing do
   @doc "Delete a residence (and, by cascade, its plots, decor and neighbours)."
   @spec delete(integer()) :: :ok
   def delete(residence_id) do
-    Repo.delete_all(from r in Residence, where: r.id == ^residence_id)
+    Repo.delete_all(from(r in Residence, where: r.id == ^residence_id))
     :ok
   end
 
@@ -103,13 +110,14 @@ defmodule BezgelorDb.Housing do
   @spec random_public(pos_integer(), integer() | nil) :: [map()]
   def random_public(limit \\ 50, exclude_owner \\ nil) do
     query =
-      from r in Residence,
+      from(r in Residence,
         join: c in Character,
         on: c.id == r.owner_id,
         where: r.privacy_level == 0 and is_nil(c.deleted_at),
         order_by: fragment("random()"),
         limit: ^limit,
         select: %{id: r.id, name: r.name, owner_name: c.name, owner_id: c.id}
+      )
 
     query = if exclude_owner, do: where(query, [r], r.owner_id != ^exclude_owner), else: query
     Repo.all(query)
@@ -125,19 +133,23 @@ defmodule BezgelorDb.Housing do
     limit = Keyword.get(opts, :limit, 200)
 
     decor =
-      from d in ResidenceDecor,
+      from(d in ResidenceDecor,
         group_by: d.residence_id,
         select: %{
           residence_id: d.residence_id,
           placed: fragment("count(*) filter (where ? <> 0)", d.decor_type),
           crated: fragment("count(*) filter (where ? = 0)", d.decor_type)
         }
+      )
 
     neighbours =
-      from n in ResidenceNeighbour, group_by: n.residence_id, select: %{residence_id: n.residence_id, count: count(n.id)}
+      from(n in ResidenceNeighbour,
+        group_by: n.residence_id,
+        select: %{residence_id: n.residence_id, count: count(n.id)}
+      )
 
     query =
-      from r in Residence,
+      from(r in Residence,
         left_join: c in Character,
         on: c.id == r.owner_id,
         left_join: d in subquery(decor),
@@ -157,12 +169,19 @@ defmodule BezgelorDb.Housing do
           neighbours: coalesce(n.count, 0),
           updated_at: r.updated_at
         }
+      )
 
     query =
       case Keyword.get(opts, :search) do
         s when is_binary(s) and s != "" ->
           like = "%#{String.downcase(s)}%"
-          where(query, [r, c], fragment("lower(?)", c.name) |> like(^like) or fragment("lower(?)", r.name) |> like(^like))
+
+          where(
+            query,
+            [r, c],
+            fragment("lower(?)", c.name) |> like(^like) or
+              fragment("lower(?)", r.name) |> like(^like)
+          )
 
         _ ->
           query
@@ -224,7 +243,11 @@ defmodule BezgelorDb.Housing do
 
     Repo.transaction(fn ->
       for {id, attrs} <- changes do
-        set = attrs |> Map.take(ResidenceDecor.fields()) |> Map.put(:updated_at, now) |> Enum.to_list()
+        set =
+          attrs
+          |> Map.take(ResidenceDecor.fields())
+          |> Map.put(:updated_at, now)
+          |> Enum.to_list()
 
         from(d in ResidenceDecor, where: d.id == ^id and d.residence_id == ^residence_id)
         |> Repo.update_all(set: set)
@@ -239,7 +262,10 @@ defmodule BezgelorDb.Housing do
   @doc "Delete decor rows of a residence."
   @spec delete_decor(integer(), [integer()]) :: :ok
   def delete_decor(residence_id, ids) do
-    Repo.delete_all(from d in ResidenceDecor, where: d.residence_id == ^residence_id and d.id in ^ids)
+    Repo.delete_all(
+      from(d in ResidenceDecor, where: d.residence_id == ^residence_id and d.id in ^ids)
+    )
+
     :ok
   end
 
@@ -254,11 +280,23 @@ defmodule BezgelorDb.Housing do
       if Keyword.get(opts, :keep_decor, false) do
         from(d in ResidenceDecor, where: d.residence_id == ^residence_id)
         |> Repo.update_all(
-          set: [decor_type: 0, hook_index: 0, x: 0.0, y: 0.0, z: 0.0, qx: 0.0, qy: 0.0, qz: 0.0, qw: 1.0, scale: 0.0,
-                plot_index: 2_147_483_647, decor_parent_id: 0]
+          set: [
+            decor_type: 0,
+            hook_index: 0,
+            x: 0.0,
+            y: 0.0,
+            z: 0.0,
+            qx: 0.0,
+            qy: 0.0,
+            qz: 0.0,
+            qw: 1.0,
+            scale: 0.0,
+            plot_index: 2_147_483_647,
+            decor_parent_id: 0
+          ]
         )
       else
-        Repo.delete_all(from d in ResidenceDecor, where: d.residence_id == ^residence_id)
+        Repo.delete_all(from(d in ResidenceDecor, where: d.residence_id == ^residence_id))
       end
 
       {:ok, _} = __MODULE__.update(residence_id, attrs)
@@ -285,7 +323,13 @@ defmodule BezgelorDb.Housing do
       on: c.id == n.character_id,
       where: n.residence_id == ^residence_id and is_nil(c.deleted_at),
       order_by: [asc: c.name],
-      select: %{character_id: c.id, name: c.name, permission: n.permission, level: c.level, faction_id: c.faction_id}
+      select: %{
+        character_id: c.id,
+        name: c.name,
+        permission: n.permission,
+        level: c.level,
+        faction_id: c.faction_id
+      }
     )
     |> Repo.all()
   end
@@ -299,9 +343,18 @@ defmodule BezgelorDb.Housing do
   @spec put_neighbour(integer(), integer(), non_neg_integer()) :: :ok | {:error, term()}
   def put_neighbour(residence_id, character_id, permission \\ 0) do
     %ResidenceNeighbour{}
-    |> ResidenceNeighbour.changeset(%{residence_id: residence_id, character_id: character_id, permission: permission})
+    |> ResidenceNeighbour.changeset(%{
+      residence_id: residence_id,
+      character_id: character_id,
+      permission: permission
+    })
     |> Repo.insert(
-      on_conflict: [set: [permission: permission, updated_at: DateTime.utc_now() |> DateTime.truncate(:second)]],
+      on_conflict: [
+        set: [
+          permission: permission,
+          updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        ]
+      ],
       conflict_target: [:residence_id, :character_id]
     )
     |> case do
@@ -314,7 +367,9 @@ defmodule BezgelorDb.Housing do
   @spec remove_neighbour(integer(), integer()) :: :ok
   def remove_neighbour(residence_id, character_id) do
     Repo.delete_all(
-      from n in ResidenceNeighbour, where: n.residence_id == ^residence_id and n.character_id == ^character_id
+      from(n in ResidenceNeighbour,
+        where: n.residence_id == ^residence_id and n.character_id == ^character_id
+      )
     )
 
     :ok
@@ -323,7 +378,11 @@ defmodule BezgelorDb.Housing do
   @doc "Count of a residence's neighbours."
   @spec neighbour_count(integer()) :: non_neg_integer()
   def neighbour_count(residence_id),
-    do: Repo.aggregate(from(n in ResidenceNeighbour, where: n.residence_id == ^residence_id), :count)
+    do:
+      Repo.aggregate(
+        from(n in ResidenceNeighbour, where: n.residence_id == ^residence_id),
+        :count
+      )
 
   @doc """
   Make two residences neighbours of each other (an accepted invite: designed
@@ -334,7 +393,11 @@ defmodule BezgelorDb.Housing do
     Repo.transaction(fn ->
       for {residence_id, character_id} <- [{residence_a, owner_b}, {residence_b, owner_a}] do
         %ResidenceNeighbour{}
-        |> ResidenceNeighbour.changeset(%{residence_id: residence_id, character_id: character_id, permission: 0})
+        |> ResidenceNeighbour.changeset(%{
+          residence_id: residence_id,
+          character_id: character_id,
+          permission: 0
+        })
         |> Repo.insert!(on_conflict: :nothing, conflict_target: [:residence_id, :character_id])
       end
 
