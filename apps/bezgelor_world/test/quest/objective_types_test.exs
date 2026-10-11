@@ -5,7 +5,7 @@ defmodule BezgelorWorld.Quest.ObjectiveTypesTest do
   run in a zone instance with real client data at Northern Wilds positions.
   Every packet the player is sent is checked against the client's parser.
   """
-  use ExUnit.Case, async: false
+  use BezgelorDb.DataCase
 
   alias BezgelorCore.{Entity, EntityId}
   alias BezgelorProtocol.{ClientOracle, PacketReader}

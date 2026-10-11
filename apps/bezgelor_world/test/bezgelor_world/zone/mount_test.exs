@@ -5,7 +5,7 @@ defmodule BezgelorWorld.Zone.MountTest do
   moves the mount), dismounting, and what other players see. Every packet sent
   to either player is checked against the client's parser.
   """
-  use ExUnit.Case, async: false
+  use BezgelorDb.DataCase
 
   alias BezgelorCore.{AI, Entity, EntityId}
   alias BezgelorProtocol.{ClientOracle, PacketWriter}
@@ -29,21 +29,11 @@ defmodule BezgelorWorld.Zone.MountTest do
   setup do
     world_id = 950_000 + System.unique_integer([:positive])
 
-    {:ok, zone_pid} =
+    {:ok, _zone_pid} =
       InstanceSupervisor.start_instance(world_id, 1, %{id: world_id, name: "Test"})
 
     on_exit(fn -> InstanceSupervisor.stop_instance(world_id, 1) end)
-    allow_database(zone_pid)
     {:ok, zone: {world_id, 1}, world_id: world_id}
-  end
-
-  defp allow_database(zone_pid) do
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(BezgelorDb.Repo)
-    Ecto.Adapters.SQL.Sandbox.allow(BezgelorDb.Repo, self(), zone_pid)
-  rescue
-    _ -> :ok
-  catch
-    _, _ -> :ok
   end
 
   # A fake connection: every packet sent to it is reported (with the client's

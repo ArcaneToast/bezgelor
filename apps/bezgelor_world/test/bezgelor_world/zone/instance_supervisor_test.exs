@@ -1,16 +1,16 @@
 defmodule BezgelorWorld.Zone.InstanceSupervisorTest do
-  use ExUnit.Case, async: false
+  use BezgelorDb.DataCase
+
+  import BezgelorWorld.TestHelpers
 
   alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
   alias BezgelorCore.Entity
 
   setup do
-    # InstanceSupervisor is already started by the application
-    # Clean up any instances from previous tests
-    for {zone_id, instance_id, _pid} <- InstanceSupervisor.list_instances() do
-      InstanceSupervisor.stop_instance(zone_id, instance_id)
-    end
-
+    # InstanceSupervisor is already started by the application. These tests assert on
+    # "all running instances", so start from none, and leave none for other modules.
+    stop_all_instances()
+    on_exit(&stop_all_instances/0)
     :ok
   end
 

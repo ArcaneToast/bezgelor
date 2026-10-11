@@ -1,7 +1,9 @@
 defmodule BezgelorProtocol.Handler.ActionSetChangesHandlerTest do
   use ExUnit.Case, async: false
 
-  alias BezgelorDb.{Accounts, ActionSets, Characters, Realms, Repo}
+  import BezgelorDb.DataCase
+
+  alias BezgelorDb.ActionSets
   alias BezgelorProtocol.{PacketReader, PacketWriter}
   alias BezgelorProtocol.Handler.ActionSetChangesHandler
   alias BezgelorProtocol.Packets.World.ClientRequestActionSetChanges
@@ -46,29 +48,11 @@ defmodule BezgelorProtocol.Handler.ActionSetChangesHandlerTest do
   describe "with the database" do
     @describetag :database
 
+    setup :checkout_sandbox
+
     setup do
-      :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
-
-      {:ok, account} =
-        Accounts.create_account("las#{System.unique_integer([:positive])}@test.com", "password123")
-
-      realm =
-        List.first(Realms.list_realms()) ||
-          elem(Realms.create_realm(%{name: "R", address: "127.0.0.1", port: 24000, type: :pve}), 1)
-
-      {:ok, character} =
-        Characters.create_character(account.id, %{
-          realm_id: realm.id,
-          name: "Lasser#{System.unique_integer([:positive])}",
-          sex: 0,
-          race: 1,
-          class: 1,
-          faction_id: 167,
-          world_id: 426,
-          world_zone_id: 1
-        })
-
-      {:ok, character: character}
+      account = create_account("las")
+      {:ok, character: create_character!(account.id, %{name: "Lasser#{System.unique_integer([:positive])}", world_id: 426})}
     end
 
     test "an edit is saved, answered with ServerActionSet, and sent at the next login", %{

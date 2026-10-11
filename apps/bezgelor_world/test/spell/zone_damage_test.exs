@@ -5,7 +5,7 @@ defmodule BezgelorWorld.Spell.ZoneDamageTest do
   killing blow kills it.
   """
   # Uses the shared viewer registry.
-  use ExUnit.Case, async: false
+  use BezgelorDb.DataCase
 
   alias BezgelorCore.{Entity, EntityId, Telegraph}
   alias BezgelorWorld.{CreatureManager, CreatureViewers}

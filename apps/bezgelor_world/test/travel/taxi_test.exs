@@ -6,17 +6,16 @@ defmodule BezgelorWorld.Travel.TaxiTest do
   along the route's splines and the landing. The test process is the
   player's connection.
   """
-  use ExUnit.Case, async: false
+  use BezgelorDb.DataCase
 
   alias BezgelorCore.EntityId
-  alias BezgelorDb.{Accounts, Characters, Realms, Repo}
+  alias BezgelorDb.{Accounts, Characters, Realms}
   alias BezgelorProtocol.{Connection, PacketReader, PacketWriter, TaxiFlight}
   alias BezgelorProtocol.Handler.{CharacterSelectHandler, WorldEntryHandler}
   alias BezgelorProtocol.Packets.World.ServerFlightPathUpdate
   alias BezgelorWorld.Handler.{NpcHandler, TaxiHandler}
   alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
 
-  @moduletag :database
   @moduletag timeout: 120_000
 
   @gallow 51
@@ -39,8 +38,6 @@ defmodule BezgelorWorld.Travel.TaxiTest do
   @flight_path 0x30
 
   setup do
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
-    Ecto.Adapters.SQL.Sandbox.mode(Repo, {:shared, self()})
 
     {:ok, account} =
       Accounts.create_account("flight#{System.unique_integer([:positive])}@test.com", "password123")

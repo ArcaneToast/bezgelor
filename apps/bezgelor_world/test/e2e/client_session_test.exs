@@ -4,36 +4,32 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
   log in, select a character, enter Northern Wilds, and play. Every packet the
   server sends is checked by the real client's parser.
   """
-  use ExUnit.Case, async: false
+  use BezgelorDb.DataCase
 
   alias BezgelorDb.{Accounts, Characters, Realms, Repo}
   alias BezgelorProtocol.{PacketWriter, TcpListener}
   alias BezgelorWorld.TestClient
 
-  @moduletag :database
   @moduletag timeout: 120_000
 
   # Tester's spot in Northern Wilds (world 426), near the yetis.
   @position {4150.8, -724.1, -5382.8}
 
   setup_all do
-    port = 47_000 + rem(System.unique_integer([:positive]), 1_000)
-
     {:ok, _} =
       TcpListener.start_link(
-        port: port,
+        # An ephemeral port: parallel test runs on one machine never collide.
+        port: 0,
         handler: BezgelorProtocol.Connection,
         handler_opts: [connection_type: :world],
         name: :e2e_world_listener
       )
 
     on_exit(fn -> TcpListener.stop(:e2e_world_listener) end)
-    {:ok, port: port}
+    {:ok, port: TcpListener.get_port(:e2e_world_listener)}
   end
 
   setup do
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
-    Ecto.Adapters.SQL.Sandbox.mode(Repo, {:shared, self()})
 
     email = "e2e#{System.unique_integer([:positive])}@test.com"
     {:ok, account} = Accounts.create_account(email, "password123")
@@ -564,9 +560,18 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
     # Get off (ClientVehicleDisembark).
     client = TestClient.send_packet(client, :client_vehicle_disembark, <<>>)
     {client, _} = TestClient.expect(client, :server_vehicle_passenger_remove)
-    {client, destroy} = TestClient.expect(client, :server_entity_destroy)
-    assert <<^mount::little-32, _::bits>> = destroy
+    # (A wandering creature leaving view can be destroyed first: wait for the mount's.)
+    {client, _destroy} = expect_destroy(client, mount)
     TestClient.close(client)
+  end
+
+  defp expect_destroy(client, guid) do
+    {client, destroy} = TestClient.expect(client, :server_entity_destroy)
+
+    case destroy do
+      <<^guid::little-32, _::bits>> -> {client, destroy}
+      _other -> expect_destroy(client, guid)
+    end
   end
 
   defp near?({a, b, c}, {x, y, z}), do: abs(a - x) + abs(b - y) + abs(c - z) < 0.01

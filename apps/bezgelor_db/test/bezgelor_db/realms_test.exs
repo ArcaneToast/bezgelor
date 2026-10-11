@@ -1,14 +1,7 @@
 defmodule BezgelorDb.RealmsTest do
-  use ExUnit.Case, async: false
+  use BezgelorDb.DataCase
 
-  alias BezgelorDb.{Realms, Repo}
-
-  @moduletag :database
-
-  setup do
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
-    :ok
-  end
+  alias BezgelorDb.Realms
 
   describe "list_realms/0" do
     test "returns empty list when no realms" do
@@ -170,14 +163,5 @@ defmodule BezgelorDb.RealmsTest do
     test "converts 0.0.0.0 correctly" do
       assert Realms.ip_to_uint32("0.0.0.0") == 0
     end
-  end
-
-  # Helper function to extract errors from changeset
-  defp errors_on(changeset) do
-    Ecto.Changeset.traverse_errors(changeset, fn {message, opts} ->
-      Regex.replace(~r"%{(\w+)}", message, fn _, key ->
-        opts |> Keyword.get(String.to_existing_atom(key), key) |> to_string()
-      end)
-    end)
   end
 end

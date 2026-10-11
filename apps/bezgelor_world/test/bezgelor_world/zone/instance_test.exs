@@ -1,5 +1,5 @@
 defmodule BezgelorWorld.Zone.InstanceTest do
-  use ExUnit.Case, async: false
+  use BezgelorDb.DataCase
 
   alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
   alias BezgelorCore.Entity

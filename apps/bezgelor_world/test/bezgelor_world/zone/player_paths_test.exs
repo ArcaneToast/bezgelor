@@ -6,7 +6,7 @@ defmodule BezgelorWorld.Zone.PlayerPathsTest do
   store; every packet produced is checked against the client's parser when
   the client is present.
   """
-  use ExUnit.Case, async: false
+  use BezgelorDb.DataCase
 
   import Bitwise
 

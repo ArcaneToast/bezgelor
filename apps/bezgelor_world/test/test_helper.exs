@@ -9,4 +9,4 @@ Application.put_env(:bezgelor_world, :duel_store, BezgelorWorld.Duel.MemoryStore
 Application.put_env(:bezgelor_world, :progress_store, BezgelorWorld.Progress.MemoryStore)
 
 # Spell effects land after their Spell4Effects delayTime (Kick: 166 ms).
-ExUnit.start(exclude: oracle_exclude, assert_receive_timeout: 1_000)
+BezgelorDb.DataCase.start_exunit(exclude: oracle_exclude, assert_receive_timeout: 1_000)

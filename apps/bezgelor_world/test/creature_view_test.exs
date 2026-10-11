@@ -1,6 +1,6 @@
 defmodule BezgelorWorld.CreatureViewTest do
   # Not async: uses the shared viewer registry and fixed world ids.
-  use ExUnit.Case, async: false
+  use BezgelorDb.DataCase
 
   alias BezgelorProtocol.CreatureView
   alias BezgelorWorld.{CreatureManager, CreatureViewers}

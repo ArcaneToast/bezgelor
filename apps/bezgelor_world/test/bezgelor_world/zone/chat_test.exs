@@ -1,6 +1,6 @@
 defmodule BezgelorWorld.Zone.ChatTest do
   @moduledoc "Local (Say/Yell/Emote) and Zone chat delivered by the zone instance."
-  use ExUnit.Case, async: false
+  use BezgelorDb.DataCase
 
   alias BezgelorCore.{Entity, EntityId}
   alias BezgelorProtocol.ClientOracle

@@ -6,7 +6,7 @@ defmodule BezgelorWorld.Quest.ZoneQuestTest do
   turn in at Deadeye Brightland for experience and credits. Every packet the
   player is sent is checked against the client's parser.
   """
-  use ExUnit.Case, async: false
+  use BezgelorDb.DataCase
 
   alias BezgelorCore.{Entity, EntityId, Telegraph}
   alias BezgelorProtocol.{ClientOracle, PacketReader}

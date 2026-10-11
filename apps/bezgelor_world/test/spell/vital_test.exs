@@ -16,7 +16,7 @@ defmodule BezgelorWorld.Spell.VitalTest do
     assert {:changed, %{6 => 1000.0}, 3, 1000.0} = Vital.modify(%{6 => 900.0}, @warrior, 6, 180)
     assert :unchanged = Vital.modify(%{6 => 1000.0}, @warrior, 6, 180)
     # Drain ticks (Augmented Blade: -5) stop at 0.
-    assert {:changed, %{6 => 0.0}, 3, 0.0} =
+    assert {:changed, %{6 => +0.0}, 3, +0.0} =
              Vital.modify(%{6 => 3.0}, @warrior, 6, Vital.signed(4_294_967_291))
 
     # Not a class resource.

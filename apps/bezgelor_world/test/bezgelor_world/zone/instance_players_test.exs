@@ -1,17 +1,12 @@
 defmodule BezgelorWorld.Zone.InstancePlayersTest do
   @moduledoc "Zone.Instance as owner of player world state (enter/leave/move/monitoring)."
   # Shared DB sandbox: building a player's ServerEntityCreate reads equipped gear.
-  use ExUnit.Case, async: false
+  use BezgelorDb.DataCase
 
   alias BezgelorCore.{Entity, EntityId}
-  alias BezgelorDb.Repo
   alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
 
-  @moduletag :database
-
   setup do
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
-    Ecto.Adapters.SQL.Sandbox.mode(Repo, {:shared, self()})
 
     world_id = 920_000 + System.unique_integer([:positive])
     {:ok, _} = InstanceSupervisor.start_instance(world_id, 1, %{id: world_id, name: "Test"})
@@ -68,7 +63,7 @@ defmodule BezgelorWorld.Zone.InstancePlayersTest do
 
     Instance.player_moved(zone, EntityId.player(1), {10.0, 20.0, 30.0}, {1.25, 0.0, 0.0})
 
-    assert {:ok, %Entity{position: {10.0, 20.0, 30.0}, rotation: {1.25, 0.0, 0.0}}} =
+    assert {:ok, %Entity{position: {10.0, 20.0, 30.0}, rotation: {1.25, +0.0, +0.0}}} =
              Instance.leave(zone, EntityId.player(1))
 
     assert Instance.player_count(zone) == 0

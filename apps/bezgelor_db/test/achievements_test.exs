@@ -1,38 +1,10 @@
 defmodule BezgelorDb.AchievementsTest do
-  use ExUnit.Case
+  use BezgelorDb.DataCase
 
-  alias BezgelorDb.{Accounts, Achievements, Characters, Realms, Reputations, Repo, Titles}
-
-  @moduletag :database
+  alias BezgelorDb.{Achievements, Reputations, Titles}
 
   setup do
-    case Repo.start_link([]) do
-      {:ok, _pid} -> :ok
-      {:error, {:already_started, _pid}} -> :ok
-    end
-
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
-    Ecto.Adapters.SQL.Sandbox.mode(Repo, {:shared, self()})
-
-    email = "ach_test#{System.unique_integer([:positive])}@test.com"
-    {:ok, account} = Accounts.create_account(email, "password123")
-
-    realm =
-      List.first(Realms.list_realms()) ||
-        elem(Realms.create_realm(%{name: "Ach", address: "127.0.0.1", port: 24000, type: :pve}), 1)
-
-    {:ok, character} =
-      Characters.create_character(account.id, %{
-        realm_id: realm.id,
-        name: "AchTester#{System.unique_integer([:positive])}",
-        sex: 0,
-        race: 1,
-        class: 1,
-        faction_id: 167,
-        world_id: 1,
-        world_zone_id: 1
-      })
-
+    {account, character} = account_with_character()
     {:ok, account: account, character: character}
   end
 

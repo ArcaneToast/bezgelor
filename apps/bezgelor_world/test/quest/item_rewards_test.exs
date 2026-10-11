@@ -1,19 +1,15 @@
 defmodule BezgelorWorld.Quest.ItemRewardsTest do
   @moduledoc "Quest item rewards through the inventory port (database)."
-  use ExUnit.Case, async: false
+  use BezgelorDb.DataCase
 
-  alias BezgelorDb.{Accounts, Characters, Inventory, Realms, Repo}
+  alias BezgelorDb.{Accounts, Characters, Inventory, Realms}
   alias BezgelorProtocol.ClientOracle
   alias BezgelorProtocol.Packets.World.{ServerItemAdd, ServerItemDelete}
   alias BezgelorWorld.Quest.ItemRewards
 
-  @moduletag :database
-
   @stackable 987
 
   setup do
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
-    Ecto.Adapters.SQL.Sandbox.mode(Repo, {:shared, self()})
 
     {:ok, account} =
       Accounts.create_account("rewards#{System.unique_integer([:positive])}@test.com", "password123")

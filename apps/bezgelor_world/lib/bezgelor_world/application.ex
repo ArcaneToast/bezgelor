@@ -33,8 +33,6 @@ defmodule BezgelorWorld.Application do
 
     # Realm-wide processes; each zone instance owns its own players and creatures.
     base_children = [
-      # Realm health monitor (marks current realm online, monitors others)
-      BezgelorWorld.RealmMonitor,
       BezgelorWorld.WorldManager,
       # Registry for zone instance processes
       {Registry, keys: :unique, name: BezgelorWorld.ZoneRegistry},
@@ -70,7 +68,15 @@ defmodule BezgelorWorld.Application do
         []
       end
 
-    children = base_children ++ server_children
+    # Realm health monitor (marks current realm online, monitors others). It queries the
+    # database from its own process on a timer, which a test's sandbox cannot cover, so
+    # the test environment turns it off.
+    monitor_children =
+      if Application.get_env(:bezgelor_world, :start_realm_monitor, true),
+        do: [BezgelorWorld.RealmMonitor],
+        else: []
+
+    children = monitor_children ++ base_children ++ server_children
     opts = [strategy: :one_for_one, name: BezgelorWorld.Supervisor]
 
     # Created here (application master owns it) so it outlives any single worker.

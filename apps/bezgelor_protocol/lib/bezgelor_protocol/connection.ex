@@ -761,8 +761,12 @@ defmodule BezgelorProtocol.Connection do
 
     _state = leave_world(state)
 
-    # Unregister session from WorldManager
-    if account_id = get_in(state.session_data, [:account_id]) do
+    # Unregister session from WorldManager. Only world connections register one; the
+    # realm connection also knows the account id, and must not reach for the world app
+    # (which is not running in every deployment or test).
+    account_id = get_in(state.session_data, [:account_id])
+
+    if state.connection_type == :world and account_id do
       BezgelorWorld.WorldManager.unregister_session(account_id, self())
     end
 

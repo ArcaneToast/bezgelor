@@ -4,17 +4,15 @@ defmodule BezgelorWorld.Travel.RapidTransportTest do
   Spell4 82922 -> RapidTransport effect -> Player.TeleportTo), with the spell's
   cooldown carried to the destination. The test process is the connection.
   """
-  use ExUnit.Case, async: false
+  use BezgelorDb.DataCase
 
   alias BezgelorCore.EntityId
-  alias BezgelorDb.{Accounts, Characters, Realms, Repo}
+  alias BezgelorDb.{Accounts, Characters, Realms}
   alias BezgelorProtocol.{Connection, PacketReader, PacketWriter, Teleport}
   alias BezgelorProtocol.Handler.{CharacterSelectHandler, WorldEntryHandler}
   alias BezgelorWorld.Handler.RapidTransportHandler
   alias BezgelorWorld.Spell.Caster
   alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
-
-  @moduletag :database
 
   @world_a 625
   # TaxiNode 9: WorldLocation2 17240 in world 170, AutoUnlockLevel 0.
@@ -25,8 +23,6 @@ defmodule BezgelorWorld.Travel.RapidTransportTest do
   @rapid_transport 82922
 
   setup do
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
-    Ecto.Adapters.SQL.Sandbox.mode(Repo, {:shared, self()})
 
     {:ok, account} =
       Accounts.create_account("taxi#{System.unique_integer([:positive])}@test.com", "password123")

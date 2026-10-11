@@ -1,267 +1,147 @@
 defmodule BezgelorProtocol.Packets.World.CharacterManagementTest do
+  @moduledoc """
+  Character select / create / delete packets. Layouts follow the client's pack
+  functions (ghidra decomp 0x025b ClientCharacterCreate, 0x07dd ClientCharacterSelect,
+  0x0352 ClientCharacterDelete). The server's reply is checked against the client's
+  parser in test/client_oracle/pregame_packets_test.exs.
+  """
   use ExUnit.Case, async: true
 
-  alias BezgelorProtocol.Packets.World.ClientCharacterSelect
-  alias BezgelorProtocol.Packets.World.ClientCharacterCreate
-  alias BezgelorProtocol.Packets.World.ClientCharacterCreate.Appearance
-  alias BezgelorProtocol.Packets.World.ServerCharacterCreate
-  alias BezgelorProtocol.Packets.World.ClientCharacterDelete
-  alias BezgelorProtocol.PacketReader
-  alias BezgelorProtocol.PacketWriter
+  alias BezgelorProtocol.Packets.World.{
+    ClientCharacterCreate,
+    ClientCharacterDelete,
+    ClientCharacterSelect,
+    ServerCharacterCreate
+  }
+
+  alias BezgelorProtocol.{PacketReader, PacketWriter}
 
   describe "ClientCharacterSelect" do
-    test "opcode/0 returns correct opcode" do
+    test "opcode/0" do
       assert ClientCharacterSelect.opcode() == :client_character_select
     end
 
-    test "read/1 parses character ID" do
-      character_id = 123_456_789
-      payload = <<character_id::little-64>>
-      reader = PacketReader.new(payload)
-
-      assert {:ok, packet, _reader} = ClientCharacterSelect.read(reader)
-      assert packet.character_id == character_id
+    test "read/1 parses the character id" do
+      reader = PacketReader.new(<<123_456_789::little-64>>)
+      assert {:ok, %{character_id: 123_456_789}, _reader} = ClientCharacterSelect.read(reader)
     end
 
-    test "read/1 handles large character IDs" do
-      character_id = 18_446_744_073_709_551_615
-      payload = <<character_id::little-64>>
-      reader = PacketReader.new(payload)
+    test "read/1 handles the largest character id" do
+      reader = PacketReader.new(<<18_446_744_073_709_551_615::little-64>>)
 
-      assert {:ok, packet, _reader} = ClientCharacterSelect.read(reader)
-      assert packet.character_id == character_id
+      assert {:ok, %{character_id: 18_446_744_073_709_551_615}, _} =
+               ClientCharacterSelect.read(reader)
     end
 
-    test "read/1 returns error on truncated data" do
-      payload = <<1, 2, 3, 4>>
-      reader = PacketReader.new(payload)
+    test "read/1 fails on truncated data" do
+      assert {:error, :eof} = ClientCharacterSelect.read(PacketReader.new(<<1, 2, 3, 4>>))
+    end
+  end
 
-      assert {:error, :eof} = ClientCharacterSelect.read(reader)
+  describe "ClientCharacterDelete" do
+    test "opcode/0" do
+      assert ClientCharacterDelete.opcode() == :client_character_delete
+    end
+
+    test "read/1 parses the character id" do
+      reader = PacketReader.new(<<987_654::little-64>>)
+      assert {:ok, %{character_id: 987_654}, _} = ClientCharacterDelete.read(reader)
+    end
+
+    test "read/1 fails on truncated data" do
+      assert {:error, :eof} = ClientCharacterDelete.read(PacketReader.new(<<1, 2>>))
     end
   end
 
   describe "ClientCharacterCreate" do
-    test "opcode/0 returns correct opcode" do
+    # Bit-packed with no alignment: creation id (32), name, path (3 bits), customisation
+    # count (32), labels, values, bone count (32), bones.
+    defp create_payload(creation_id, name, path, labels, values, bones) do
+      writer =
+        PacketWriter.new()
+        |> PacketWriter.write_uint32_bits(creation_id)
+        |> PacketWriter.write_wide_string(name)
+        |> PacketWriter.write_bits(path, 3)
+        |> PacketWriter.write_uint32_bits(length(labels))
+
+      writer = Enum.reduce(labels, writer, &PacketWriter.write_uint32_bits(&2, &1))
+      writer = Enum.reduce(values, writer, &PacketWriter.write_uint32_bits(&2, &1))
+      writer = PacketWriter.write_uint32_bits(writer, length(bones))
+      writer = Enum.reduce(bones, writer, &PacketWriter.write_float32_bits(&2, &1))
+
+      writer |> PacketWriter.flush_bits() |> PacketWriter.to_binary()
+    end
+
+    test "opcode/0" do
       assert ClientCharacterCreate.opcode() == :client_character_create
     end
 
-    test "read/1 parses character creation request" do
-      payload = build_create_packet("TestHero", 0, 0, 0, 2, default_appearance())
-      reader = PacketReader.new(payload)
+    test "read/1 parses a creation request without customisation" do
+      payload = create_payload(7, "TestHero", 2, [], [], [])
 
-      assert {:ok, packet, _reader} = ClientCharacterCreate.read(reader)
+      assert {:ok, packet, _} = ClientCharacterCreate.read(PacketReader.new(payload))
+      assert packet.character_creation_id == 7
       assert packet.name == "TestHero"
-      assert packet.sex == 0
-      assert packet.race == 0
-      assert packet.class == 0
       assert packet.path == 2
-      assert packet.appearance != nil
+      assert packet.labels == []
+      assert packet.values == []
+      assert packet.bones == []
     end
 
-    test "read/1 parses appearance data" do
-      appearance = %{
-        body_type: 1,
-        body_height: 2,
-        body_weight: 3,
-        face_type: 4,
-        eye_type: 5,
-        eye_color: 6,
-        nose_type: 7,
-        mouth_type: 8,
-        ear_type: 9,
-        hair_style: 10,
-        hair_color: 11,
-        facial_hair: 12,
-        skin_color: 13,
-        feature_1: 14,
-        feature_2: 15,
-        feature_3: 16,
-        feature_4: 17,
-        bones: [0.5, 1.0, -0.5]
-      }
+    test "read/1 parses customisation labels, values and bones" do
+      payload = create_payload(21, "Styled", 3, [1, 2, 3], [10, 20, 30], [0.5, 1.0, -0.5])
 
-      payload = build_create_packet("Styled", 1, 4, 2, 1, appearance)
-      reader = PacketReader.new(payload)
-
-      assert {:ok, packet, _reader} = ClientCharacterCreate.read(reader)
-      assert packet.appearance.body_type == 1
-      assert packet.appearance.hair_style == 10
-      assert packet.appearance.skin_color == 13
-      assert length(packet.appearance.bones) == 3
+      assert {:ok, packet, _} = ClientCharacterCreate.read(PacketReader.new(payload))
+      assert packet.character_creation_id == 21
+      assert packet.path == 3
+      assert packet.labels == [1, 2, 3]
+      assert packet.values == [10, 20, 30]
+      assert packet.bones == [0.5, 1.0, -0.5]
     end
 
-    test "appearance_to_map/1 converts appearance to map" do
-      appearance = %Appearance{
-        body_type: 1,
-        body_height: 2,
-        body_weight: 3,
-        face_type: 4,
-        eye_type: 5,
-        eye_color: 6,
-        nose_type: 7,
-        mouth_type: 8,
-        ear_type: 9,
-        hair_style: 10,
-        hair_color: 11,
-        facial_hair: 12,
-        skin_color: 13,
-        feature_1: 14,
-        feature_2: 15,
-        feature_3: 16,
-        feature_4: 17,
-        bones: [1.0, 2.0]
-      }
+    test "read/1 fails on truncated data" do
+      payload = create_payload(7, "TestHero", 2, [1], [2], [1.0])
+      cut = binary_part(payload, 0, byte_size(payload) - 3)
+      assert {:error, _} = ClientCharacterCreate.read(PacketReader.new(cut))
+    end
 
-      map = ClientCharacterCreate.appearance_to_map(appearance)
-      assert map.body_type == 1
-      assert map.hair_style == 10
+    test "customization_to_map/1 pairs labels with values and keeps the bones" do
+      packet = %ClientCharacterCreate{labels: [1, 2], values: [10, 20], bones: [1.0, 2.0]}
+      map = ClientCharacterCreate.customization_to_map(packet)
+
+      assert map.customizations == %{1 => 10, 2 => 20}
+      assert map.labels == [1, 2]
+      assert map.values == [10, 20]
       assert map.bones == [1.0, 2.0]
     end
   end
 
   describe "ServerCharacterCreate" do
-    test "opcode/0 returns correct opcode" do
+    test "opcode/0" do
       assert ServerCharacterCreate.opcode() == :server_character_create
     end
 
-    test "write/2 writes success response" do
-      packet = ServerCharacterCreate.success(12345)
+    test "write/2 writes character id, world id and the 3-bit CharacterModifyResult" do
+      {:ok, writer} = ServerCharacterCreate.write(ServerCharacterCreate.success(12_345, 426), PacketWriter.new())
 
-      writer = PacketWriter.new()
-      assert {:ok, writer} = ServerCharacterCreate.write(packet, writer)
-
-      data = PacketWriter.to_binary(writer)
-      <<result::little-32, char_id::little-64>> = data
-
-      assert result == 0
-      assert char_id == 12345
+      # CreateOk = 0x03
+      assert <<12_345::little-64, 426::little-32, 0x03>> = PacketWriter.to_binary(writer)
     end
 
-    test "write/2 writes failure response" do
-      packet = ServerCharacterCreate.failure(:name_taken)
+    test "failure/1 carries no character" do
+      {:ok, writer} = ServerCharacterCreate.write(ServerCharacterCreate.failure(:name_taken), PacketWriter.new())
 
-      writer = PacketWriter.new()
-      assert {:ok, writer} = ServerCharacterCreate.write(packet, writer)
-
-      data = PacketWriter.to_binary(writer)
-      <<result::little-32, char_id::little-64>> = data
-
-      assert result == 1
-      assert char_id == 0
+      # CreateFailed_UniqueName = 0x06
+      assert <<0::little-64, 0::little-32, 0x06>> = PacketWriter.to_binary(writer)
     end
 
-    test "result_to_code/1 converts all results" do
-      assert ServerCharacterCreate.result_to_code(:success) == 0
-      assert ServerCharacterCreate.result_to_code(:name_taken) == 1
-      assert ServerCharacterCreate.result_to_code(:invalid_name) == 2
-      assert ServerCharacterCreate.result_to_code(:max_characters) == 3
-      assert ServerCharacterCreate.result_to_code(:invalid_race) == 4
-      assert ServerCharacterCreate.result_to_code(:invalid_class) == 5
-      assert ServerCharacterCreate.result_to_code(:invalid_faction) == 6
-      assert ServerCharacterCreate.result_to_code(:server_error) == 7
+    test "result_to_code/1 maps every result to its CharacterModifyResult" do
+      assert ServerCharacterCreate.result_to_code(:success) == 0x03
+      assert ServerCharacterCreate.result_to_code(:name_taken) == 0x06
+      assert ServerCharacterCreate.result_to_code(:max_characters) == 0x09
+      assert ServerCharacterCreate.result_to_code(:invalid_name) == 0x0A
+      assert ServerCharacterCreate.result_to_code(:invalid_faction) == 0x0B
+      assert ServerCharacterCreate.result_to_code(:server_error) == 0x0C
     end
-
-    test "code_to_result/1 converts all codes" do
-      assert ServerCharacterCreate.code_to_result(0) == :success
-      assert ServerCharacterCreate.code_to_result(1) == :name_taken
-      assert ServerCharacterCreate.code_to_result(2) == :invalid_name
-      assert ServerCharacterCreate.code_to_result(3) == :max_characters
-      assert ServerCharacterCreate.code_to_result(4) == :invalid_race
-      assert ServerCharacterCreate.code_to_result(5) == :invalid_class
-      assert ServerCharacterCreate.code_to_result(6) == :invalid_faction
-      assert ServerCharacterCreate.code_to_result(99) == :server_error
-    end
-  end
-
-  describe "ClientCharacterDelete" do
-    test "opcode/0 returns correct opcode" do
-      assert ClientCharacterDelete.opcode() == :client_character_delete
-    end
-
-    test "read/1 parses character ID" do
-      character_id = 987_654
-      payload = <<character_id::little-64>>
-      reader = PacketReader.new(payload)
-
-      assert {:ok, packet, _reader} = ClientCharacterDelete.read(reader)
-      assert packet.character_id == character_id
-    end
-
-    test "read/1 returns error on truncated data" do
-      payload = <<1, 2>>
-      reader = PacketReader.new(payload)
-
-      assert {:error, :eof} = ClientCharacterDelete.read(reader)
-    end
-  end
-
-  # Helper functions
-
-  defp build_create_packet(name, sex, race, class, path, appearance) do
-    utf16_name = :unicode.characters_to_binary(name, :utf8, {:utf16, :little})
-    name_length = String.length(name)
-
-    <<
-      name_length::little-32,
-      utf16_name::binary,
-      sex::little-32,
-      race::little-32,
-      class::little-32,
-      path::little-32
-    >> <> build_appearance(appearance)
-  end
-
-  defp build_appearance(appearance) do
-    bones = Map.get(appearance, :bones, [])
-    bone_count = length(bones)
-
-    bone_data =
-      bones
-      |> Enum.map(fn b -> <<b::little-float-32>> end)
-      |> Enum.join()
-
-    <<
-      Map.get(appearance, :body_type, 0)::little-32,
-      Map.get(appearance, :body_height, 0)::little-32,
-      Map.get(appearance, :body_weight, 0)::little-32,
-      Map.get(appearance, :face_type, 0)::little-32,
-      Map.get(appearance, :eye_type, 0)::little-32,
-      Map.get(appearance, :eye_color, 0)::little-32,
-      Map.get(appearance, :nose_type, 0)::little-32,
-      Map.get(appearance, :mouth_type, 0)::little-32,
-      Map.get(appearance, :ear_type, 0)::little-32,
-      Map.get(appearance, :hair_style, 0)::little-32,
-      Map.get(appearance, :hair_color, 0)::little-32,
-      Map.get(appearance, :facial_hair, 0)::little-32,
-      Map.get(appearance, :skin_color, 0)::little-32,
-      Map.get(appearance, :feature_1, 0)::little-32,
-      Map.get(appearance, :feature_2, 0)::little-32,
-      Map.get(appearance, :feature_3, 0)::little-32,
-      Map.get(appearance, :feature_4, 0)::little-32,
-      bone_count::little-32
-    >> <> bone_data
-  end
-
-  defp default_appearance do
-    %{
-      body_type: 0,
-      body_height: 0,
-      body_weight: 0,
-      face_type: 0,
-      eye_type: 0,
-      eye_color: 0,
-      nose_type: 0,
-      mouth_type: 0,
-      ear_type: 0,
-      hair_style: 0,
-      hair_color: 0,
-      facial_hair: 0,
-      skin_color: 0,
-      feature_1: 0,
-      feature_2: 0,
-      feature_3: 0,
-      feature_4: 0,
-      bones: []
-    }
   end
 end

@@ -10,14 +10,13 @@ defmodule BezgelorWorld.E2E.ClassAbilitiesTest do
   The outcome of each cast is printed (`mix test ... --include database`) for
   the research notes.
   """
-  use ExUnit.Case, async: false
+  use BezgelorDb.DataCase
 
   alias BezgelorData.Store
   alias BezgelorDb.{Accounts, Characters, Realms, Repo}
   alias BezgelorProtocol.{AbilityPackets, PacketReader, PacketWriter, TcpListener}
   alias BezgelorWorld.TestClient
 
-  @moduletag :database
   @moduletag timeout: 900_000
 
   @position {4150.8, -724.1, -5382.8}
@@ -28,23 +27,20 @@ defmodule BezgelorWorld.E2E.ClassAbilitiesTest do
   @resources [{6, 100}, {8, 100}, {9, 100}, {15, 1000}]
 
   setup_all do
-    port = 48_000 + rem(System.unique_integer([:positive]), 1_000)
-
     {:ok, _} =
       TcpListener.start_link(
-        port: port,
+        # An ephemeral port: parallel test runs on one machine never collide.
+        port: 0,
         handler: BezgelorProtocol.Connection,
         handler_opts: [connection_type: :world],
         name: :e2e_class_listener
       )
 
     on_exit(fn -> TcpListener.stop(:e2e_class_listener) end)
-    {:ok, port: port}
+    {:ok, port: TcpListener.get_port(:e2e_class_listener)}
   end
 
   setup do
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
-    Ecto.Adapters.SQL.Sandbox.mode(Repo, {:shared, self()})
     Application.put_env(:bezgelor_world, :gm_commands_for_all, true)
     on_exit(fn -> Application.delete_env(:bezgelor_world, :gm_commands_for_all) end)
 

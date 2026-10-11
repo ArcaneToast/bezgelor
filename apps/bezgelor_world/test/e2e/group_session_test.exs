@@ -5,13 +5,12 @@ defmodule BezgelorWorld.E2E.GroupSessionTest do
   leave. Every packet either client receives is checked by the real client's
   parser.
   """
-  use ExUnit.Case, async: false
+  use BezgelorDb.DataCase
 
   alias BezgelorDb.{Accounts, Characters, Realms, Repo}
   alias BezgelorProtocol.{PacketWriter, TcpListener}
   alias BezgelorWorld.TestClient
 
-  @moduletag :database
   @moduletag timeout: 400_000
 
   @position {4150.8, -724.1, -5382.8}
@@ -19,23 +18,20 @@ defmodule BezgelorWorld.E2E.GroupSessionTest do
   @unchecked [:server_entity_create, :server_entity_command, :server_item_add]
 
   setup_all do
-    port = 48_000 + rem(System.unique_integer([:positive]), 1_000)
-
     {:ok, _} =
       TcpListener.start_link(
-        port: port,
+        # An ephemeral port: parallel test runs on one machine never collide.
+        port: 0,
         handler: BezgelorProtocol.Connection,
         handler_opts: [connection_type: :world],
         name: :e2e_group_listener
       )
 
     on_exit(fn -> TcpListener.stop(:e2e_group_listener) end)
-    {:ok, port: port}
+    {:ok, port: TcpListener.get_port(:e2e_group_listener)}
   end
 
   setup do
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
-    Ecto.Adapters.SQL.Sandbox.mode(Repo, {:shared, self()})
     {:ok, alpha: player("Alpha"), beta: player("Beta", {4155.0, -724.1, -5382.8})}
   end
 

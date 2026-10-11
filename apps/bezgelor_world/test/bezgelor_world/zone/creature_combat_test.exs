@@ -7,7 +7,7 @@ defmodule BezgelorWorld.Zone.CreatureCombatTest do
   against the client's parser.
   """
   # Shared viewer registry; real zone timers.
-  use ExUnit.Case, async: false
+  use BezgelorDb.DataCase
 
   alias BezgelorCore.{AI, Entity, EntityId}
   alias BezgelorProtocol.ClientOracle
@@ -20,22 +20,38 @@ defmodule BezgelorWorld.Zone.CreatureCombatTest do
 
   setup do
     world_id = 940_000 + System.unique_integer([:positive])
-    {:ok, zone_pid} = InstanceSupervisor.start_instance(world_id, 1, %{id: world_id, name: "Test"})
+    {:ok, _zone_pid} = InstanceSupervisor.start_instance(world_id, 1, %{id: world_id, name: "Test"})
     on_exit(fn -> InstanceSupervisor.stop_instance(world_id, 1) end)
-    allow_database(zone_pid)
+
+    # Every packet the fake connections receive is logged, and checked with the client's
+    # parser when the test is over. (Checking each packet before reporting it, as this
+    # test used to, takes a Python emulator run per packet: under load the report of a
+    # 3 s knockdown reached the test after the knockdown had ended.)
+    {:ok, log} = Agent.start(fn -> [] end)
+    Process.put(:packet_log, log)
+    on_exit(fn -> verify_packets(log) end)
+
     {:ok, zone: {world_id, 1}, world_id: world_id}
   end
 
-  # The ghost's appearance reads the character's equipped items. With the
-  # database sandbox in manual mode (some other tests set it), let the zone use
-  # this test's connection; without a database the lookup fails either way.
-  defp allow_database(zone_pid) do
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(BezgelorDb.Repo)
-    Ecto.Adapters.SQL.Sandbox.allow(BezgelorDb.Repo, self(), zone_pid)
-  rescue
-    _ -> :ok
-  catch
-    _, _ -> :ok
+  defp verify_packets(log) do
+    packets = Agent.get(log, & &1)
+    Agent.stop(log)
+
+    if ClientOracle.available?() do
+      rejected =
+        packets
+        |> Task.async_stream(fn {opcode, data} -> {opcode, ClientOracle.accepts?(opcode, data)} end,
+          max_concurrency: System.schedulers_online(),
+          timeout: :infinity
+        )
+        |> Enum.flat_map(fn
+          {:ok, {_opcode, :ok}} -> []
+          {:ok, {opcode, verdict}} -> [{opcode, verdict}]
+        end)
+
+      assert rejected == [], "packets rejected by the client: #{inspect(rejected)}"
+    end
   end
 
   # A Snowstalker at `position`, hostile to the player's faction (171 vs 166),
@@ -58,15 +74,17 @@ defmodule BezgelorWorld.Zone.CreatureCombatTest do
     guid
   end
 
-  # Records every packet sent to this "connection" and checks it parses in the client.
+  # Reports every packet sent to this "connection" at once and logs it for `verify_packets/1`.
   defp connection do
     test = self()
+    log = Process.get(:packet_log)
 
     spawn_link(fn ->
       loop = fn loop ->
         receive do
           {:"$gen_cast", {:send_packet, opcode, data}} ->
-            send(test, {:sent, opcode, data, if(ClientOracle.available?(), do: ClientOracle.accepts?(opcode, data), else: :ok)})
+            Agent.cast(log, &[{opcode, data} | &1])
+            send(test, {:sent, opcode, data, :ok})
 
           {tag, guid} when tag in [:forget_creature, :remember_creature] ->
             send(test, {tag, guid})
@@ -100,7 +118,7 @@ defmodule BezgelorWorld.Zone.CreatureCombatTest do
     :ok = Instance.enter(zone, player, character, conn)
   end
 
-  # Wait for a packet, asserting along the way that every packet parses.
+  # Wait for a packet.
   defp await(opcode, timeout \\ 3_000) do
     receive do
       {:sent, ^opcode, data, accepted} ->

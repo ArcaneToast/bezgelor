@@ -1,36 +1,10 @@
 defmodule BezgelorDb.QuestsTest do
-  use ExUnit.Case
+  use BezgelorDb.DataCase
 
-  alias BezgelorDb.{Accounts, Characters, Quests, Repo}
-
-  @moduletag :database
+  alias BezgelorDb.{Characters, Quests}
 
   setup do
-    case Repo.start_link([]) do
-      {:ok, _pid} -> :ok
-      {:error, {:already_started, _pid}} -> :ok
-    end
-
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
-    Ecto.Adapters.SQL.Sandbox.mode(Repo, {:shared, self()})
-
-    # Create test account and character
-    email = "quest_test#{System.unique_integer([:positive])}@test.com"
-    {:ok, account} = Accounts.create_account(email, "password123")
-
-    {:ok, character} =
-      Characters.create_character(account.id, %{
-        name: "QuestTester#{System.unique_integer([:positive])}",
-        sex: 0,
-        # A valid race/faction pair (Human, Dominion) and class (Warrior).
-        race: 1,
-        class: 1,
-        realm_id: 1,
-        faction_id: 166,
-        world_id: 1,
-        world_zone_id: 1
-      })
-
+    {account, character} = account_with_character()
     {:ok, account: account, character: character}
   end
 
