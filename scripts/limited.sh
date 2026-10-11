@@ -13,11 +13,13 @@
 #   LIMIT_HEAVY=1  a heavy job (full suite, e2e batch, soak): first take the
 #                  machine-wide lock shared with other sessions on this host
 #                  (<LIMIT_LOCK_PREFIX>.lock), so only one heavy job runs at a time
+#   LIMIT_TIMEOUT  heavy jobs are killed after this long (default 60m), so an
+#                  orphaned run (its agent gone) can't hold the shared lock forever
 set -euo pipefail
 
 if [ "${LIMIT_HEAVY:-0}" = "1" ] && [ -z "${LIMIT_SLOT_HELD:-}" ]; then
   export LIMIT_SLOT_HELD=1
-  exec flock "${HOME}/.heavy.lock" "$0" "$@"
+  exec flock "${HOME}/.heavy.lock" timeout --kill-after=60s "${LIMIT_TIMEOUT:-60m}" "$0" "$@"
 fi
 
 mem="${LIMIT_MEM:-6G}"
