@@ -2077,8 +2077,6 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
-  # A cast by a player or a creature that isn't the one acting now (a
-  # periodic proxy, a proc): through its own caster.
   # Put spells on a player and take others off (Zone.SpecHooks): the ones that
   # left have their auras removed, the new ones are cast by the player as
   # lasting passives (not user initiated).
@@ -2097,6 +2095,8 @@ defmodule BezgelorWorld.Zone.Instance do
     end)
   end
 
+  # A cast by a player or a creature that isn't the one acting now (a
+  # periodic proxy, a proc): through its own caster.
   defp cast_for(state, caster_guid, request, now) do
     request = Map.put_new(request, :user_initiated, false)
 
