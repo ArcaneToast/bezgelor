@@ -55,9 +55,39 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
     {:reply_multi_world_encrypted, [{:server_chat_accept, accept} | packets], state}
   end
 
+  # ChatChannelType: Say 4, Yell 5, Emote 8 are local (NexusForever
+  # GlobalChatManager: players within 155 units), Zone 9 reaches the zone.
+  @local_channels [4, 5, 8]
+  @zone_channel 9
+
+  defp handle_chat(%ClientChat{channel_type: channel} = chat, state)
+       when channel in [@zone_channel | @local_channels] do
+    session = state.session_data
+
+    with world_id when not is_nil(world_id) <- session[:world_id],
+         guid when not is_nil(guid) <- session[:entity_guid] do
+      Instance.chat(
+        {world_id, session[:instance_id] || 1},
+        guid,
+        channel,
+        session[:character_name] || "",
+        chat.message
+      )
+    end
+
+    accept =
+      encode(%ServerChatAccept{
+        chat_message_id: chat.chat_message_id || 0,
+        sender_name: session[:character_name] || "",
+        unit_id: session[:entity_guid] || 0
+      })
+
+    {:reply_multi_world_encrypted, [{:server_chat_accept, accept}], state}
+  end
+
   defp handle_chat(%ClientChat{} = chat, state) do
     Logger.debug(
-      "Chat not delivered (chat channels not ported): channel #{chat.channel_type}: #{inspect(chat.message)}"
+      "Chat not delivered (channel not ported): channel #{chat.channel_type}: #{inspect(chat.message)}"
     )
 
     {:ok, state}

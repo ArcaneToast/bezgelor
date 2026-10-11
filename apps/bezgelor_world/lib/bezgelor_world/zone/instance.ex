@@ -301,6 +301,16 @@ defmodule BezgelorWorld.Zone.Instance do
   def grant_xp_to({zone_id, instance_id}, guid, total, reason),
     do: GenServer.cast(via_tuple(zone_id, instance_id), {:grant_xp, guid, total, reason, :to})
 
+  @doc """
+  A player said something on a local channel (Say, Yell, Emote: players within
+  155 units, NexusForever GlobalChatManager) or the Zone channel (everyone in
+  the zone). The speaker isn't sent its own line (it gets ServerChatAccept).
+  """
+  @spec chat({non_neg_integer(), instance_id()}, non_neg_integer(), non_neg_integer(), String.t(), String.t()) ::
+          :ok
+  def chat({zone_id, instance_id}, guid, channel, name, text),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:chat, guid, channel, name, text})
+
   @doc "A player's active Limited Action Set changed (Spell4Base ids on it)."
   @spec set_action_set({non_neg_integer(), instance_id()}, non_neg_integer(), [non_neg_integer()]) ::
           :ok
@@ -816,6 +826,31 @@ defmodule BezgelorWorld.Zone.Instance do
 
        PlayerQuests.grant_xp(info, amount, reason)
      end)}
+  end
+
+  @local_chat_distance 155.0
+  @zone_chat 9
+
+  @impl true
+  def handle_cast({:chat, guid, channel, name, text}, state) do
+    with %Entity{position: position} <- state.entities[guid] do
+      line = %BezgelorProtocol.Packets.World.Chat.ServerChat{
+        channel_type: channel,
+        from_name: name,
+        text: text,
+        unit_id: guid
+      }
+
+      for {other, %{connection: connection}} <- state.player_info,
+          other != guid,
+          %Entity{position: other_position} <- [state.entities[other]],
+          channel == @zone_chat or distance(position, other_position) <= @local_chat_distance do
+        {:ok, writer} = line.__struct__.write(line, PacketWriter.new())
+        Connection.send_packet(connection, :server_chat, PacketWriter.to_binary(writer))
+      end
+    end
+
+    {:noreply, state}
   end
 
   @impl true
