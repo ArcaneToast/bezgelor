@@ -187,6 +187,14 @@ defmodule BezgelorData.Store do
     :entity_vendors,
     # Quests (NexusForever QuestInfo, XpManager, AssetManager target groups)
     :xp_per_level,
+    # Limited Action Set progression: AMPs (Eldan augmentations) and their
+    # categories, ability tier level requirements and per-tier costs, LAS slot
+    # unlock prerequisites
+    :eldan_augmentations,
+    :eldan_categories,
+    :spell_tier_requirements,
+    :action_slot_prereqs,
+    :ability_tiers,
     :quest2_difficulties,
     :target_groups,
     :communicator_messages
@@ -1680,6 +1688,61 @@ defmodule BezgelorData.Store do
     end)
   end
 
+  @doc """
+  An AMP (client EldanAugmentation row): `classId` (0 = every class, 16 =
+  the client's unused test rows), `powerCost`, `eldanAugmentationIdRequired`
+  (the AMP that must be active first), `spell4IdAugment` (the passive spell it
+  applies, 0 for none), `item2IdUnlock` (non-zero: an "inlaid" AMP that must be
+  unlocked first), `eldanAugmentationCategoryId` and `categoryTier` (0-2).
+  """
+  @spec get_eldan_augmentation(non_neg_integer()) :: {:ok, map()} | :error
+  def get_eldan_augmentation(id), do: get(:eldan_augmentations, id)
+
+  @doc "The AMPs a class can take: its own and the shared (class 0) ones, by id."
+  @spec eldan_augmentations_for_class(non_neg_integer()) :: [map()]
+  def eldan_augmentations_for_class(class_id) do
+    :eldan_augmentations
+    |> list()
+    |> Enum.filter(&(&1.classId in [0, class_id]))
+    |> Enum.sort_by(& &1.id)
+  end
+
+  @doc "An AMP category (client EldanAugmentationCategory): tier 2 and 3 unlock costs."
+  @spec get_eldan_category(non_neg_integer()) :: {:ok, map()} | :error
+  def get_eldan_category(id), do: get(:eldan_categories, id)
+
+  @doc "All AMP categories, by id."
+  @spec eldan_categories() :: [map()]
+  def eldan_categories do
+    :eldan_categories |> list() |> Enum.sort_by(& &1.id)
+  end
+
+  @doc "Character level each ability tier index needs (Spell4TierRequirements): `%{tier_index => level}`."
+  @spec spell_tier_levels() :: %{pos_integer() => non_neg_integer()}
+  def spell_tier_levels do
+    :spell_tier_requirements
+    |> list()
+    |> Map.new(&{&1.tierIndex, &1.levelRequirement})
+  end
+
+  @doc "ActionSlotPrereq rows: the prerequisite that unlocks each LAS slot index."
+  @spec action_slot_prereqs() :: [map()]
+  def action_slot_prereqs do
+    :action_slot_prereqs |> list() |> Enum.sort_by(& &1.slotIndex)
+  end
+
+  @doc """
+  An ability's tiers (`[[tier_index, spell4_id, ability_point_cost], ...]`),
+  for a Spell4Base with more than one; `:error` for single-tier spells.
+  """
+  @spec get_ability_tiers(non_neg_integer()) :: {:ok, [[non_neg_integer()]]} | :error
+  def get_ability_tiers(spell4_base_id) do
+    case get(:ability_tiers, spell4_base_id) do
+      {:ok, %{tiers: tiers}} -> {:ok, tiers}
+      _ -> :error
+    end
+  end
+
   @doc "XpPerLevel entry (minXpForLevel, baseQuestXpPerLevel, ...) for a level."
   @spec get_xp_per_level(non_neg_integer()) :: {:ok, map()} | :error
   def get_xp_per_level(level), do: get(:xp_per_level, level)
@@ -2315,6 +2378,15 @@ defmodule BezgelorData.Store do
       fn -> load_client_table(:item_vendor_prices, "Item2VendorPrice.json", "item2vendorprice") end,
       fn -> load_client_table(:entity_vendors, "entity_vendors.json", "entity_vendors") end,
       fn -> load_client_table(:xp_per_level, "XpPerLevel.json", "xpperlevel") end,
+      fn -> load_client_table(:eldan_augmentations, "EldanAugmentation.json", "eldanaugmentation") end,
+      fn ->
+        load_client_table(:eldan_categories, "EldanAugmentationCategory.json", "eldanaugmentationcategory")
+      end,
+      fn ->
+        load_client_table(:spell_tier_requirements, "Spell4TierRequirements.json", "spell4tierrequirements")
+      end,
+      fn -> load_client_table(:action_slot_prereqs, "ActionSlotPrereq.json", "actionslotprereq") end,
+      fn -> load_client_table(:ability_tiers, "AbilityTiers.json", "abilitytiers") end,
       fn -> load_client_table(:quest2_difficulties, "Quest2Difficulty.json", "quest2difficulty") end,
       fn -> load_client_table(:target_groups, "TargetGroup.json", "targetgroup") end,
       fn ->

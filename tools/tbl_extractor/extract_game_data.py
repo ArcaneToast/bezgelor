@@ -356,6 +356,46 @@ TABLE_CONFIG = {
         'key': 'xpperlevel',
         'transform': lambda records: records
     },
+    # Limited Action Set progression (AMPs, ability tiers, specs): the Eldan
+    # augmentations (AMPs) and their categories, the level each ability tier
+    # needs, the prerequisites that unlock each LAS slot, and the per-tier
+    # ability point costs of every multi-tier ability (Spell4.abilityPointCost).
+    'EldanAugmentation.tbl': {
+        'output': 'EldanAugmentation.json',
+        'key': 'eldanaugmentation',
+        'transform': lambda records: [
+            select_fields(r, ['ID', 'displayRow', 'displayColumn', 'classId', 'powerCost',
+                              'eldanAugmentationIdRequired', 'spell4IdAugment', 'item2IdUnlock',
+                              'eldanAugmentationCategoryId', 'categoryTier',
+                              'localizedTextIdTitle', 'localizedTextIdTooltip'])
+            for r in records],
+        'compact': True
+    },
+    'EldanAugmentationCategory.tbl': {
+        'output': 'EldanAugmentationCategory.json',
+        'key': 'eldanaugmentationcategory',
+        'transform': lambda records: records,
+        'compact': True
+    },
+    'Spell4TierRequirements.tbl': {
+        'output': 'Spell4TierRequirements.json',
+        'key': 'spell4tierrequirements',
+        'transform': lambda records: records,
+        'compact': True
+    },
+    'ActionSlotPrereq.tbl': {
+        'output': 'ActionSlotPrereq.json',
+        'key': 'actionslotprereq',
+        'transform': lambda records: records,
+        'compact': True
+    },
+    'AbilityTiers': {
+        'source': 'Spell4.tbl',
+        'output': 'AbilityTiers.json',
+        'key': 'abilitytiers',
+        'transform': lambda records: transform_ability_tiers(records),
+        'compact': True
+    },
     'Quest2Difficulty.tbl': {
         'output': 'Quest2Difficulty.json',
         'key': 'quest2difficulty',
@@ -766,6 +806,21 @@ def transform_item(record: dict) -> dict:
         'stat_id': record.get('itemStatId', 0),
         'budget_id': record.get('itemBudgetId', 0),
     }
+
+
+def transform_ability_tiers(records):
+    """Spell4Base id -> its tiers, for abilities with more than one.
+
+    Each tier is [tierIndex, Spell4 id, abilityPointCost]; the cost is the
+    ability points that tier takes on top of the one below (Spell4.abilityPointCost:
+    1 per tier except the 4th and 8th upgrades, which cost 5).
+    """
+    by_base = {}
+    for r in records:
+        by_base.setdefault(r['spell4BaseIdBaseSpell'], []).append(
+            [r['tierIndex'], r['ID'], r['abilityPointCost']])
+    return [{'ID': base, 'tiers': sorted(tiers)}
+            for base, tiers in sorted(by_base.items()) if len(tiers) > 1]
 
 
 def extract_table(tbl_path: Path, config: dict, output_dir: Path) -> bool:
