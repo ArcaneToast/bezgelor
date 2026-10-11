@@ -254,6 +254,20 @@ defmodule BezgelorDb.Quests do
     end)
   end
 
+  @doc """
+  Forget quests entirely (active rows and history), in one transaction: an
+  admin resetting a quest chain (the New Player Experience). Returns the
+  number of rows removed.
+  """
+  @spec forget_quests(integer(), [integer()]) :: {:ok, non_neg_integer()} | {:error, term()}
+  def forget_quests(character_id, quest_ids) do
+    Repo.transaction(fn ->
+      {active, _} = Quest |> where([q], q.character_id == ^character_id and q.quest_id in ^quest_ids) |> Repo.delete_all()
+      {history, _} = QuestHistory |> where([h], h.character_id == ^character_id and h.quest_id in ^quest_ids) |> Repo.delete_all()
+      active + history
+    end)
+  end
+
   # Quest History
 
   @doc "Get quest history for a character."

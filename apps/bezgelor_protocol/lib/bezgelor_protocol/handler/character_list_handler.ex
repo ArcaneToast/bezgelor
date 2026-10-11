@@ -113,7 +113,12 @@ defmodule BezgelorProtocol.Handler.CharacterListHandler do
 
       characters = Enum.map(characters, &with_costume_gear_mask/1)
 
-      character_list = ServerCharacterList.from_characters(characters, remaining_slots, %{gear: gear_by_character})
+      # The creation rows the client may offer (its IsCharacterCreationStartAllowed
+      # checks this set): every enabled CharacterCreation row (CreationStart).
+      character_list =
+        characters
+        |> ServerCharacterList.from_characters(remaining_slots, %{gear: gear_by_character})
+        |> Map.put(:enabled_character_creation_ids, BezgelorProtocol.CreationStart.enabled_ids())
 
       # Send all packets as encrypted world packets
       responses = [

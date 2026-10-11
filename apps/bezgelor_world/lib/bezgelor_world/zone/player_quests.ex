@@ -61,6 +61,25 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     run(info, :accept, quest_id, QuestLog.accept(log(info), quest_id, check_ctx(info, ctx)))
   end
 
+  @doc """
+  The server starts `quest_id` for the player (no quest giver; prerequisites
+  checked): a tutorial step or a script (`{:quest_push, player, quest_id}`).
+  """
+  @spec push(map(), non_neg_integer(), map()) :: {map(), outbound()}
+  def push(info, quest_id, ctx \\ %{}),
+    do: run(info, :push, quest_id, QuestLog.push(log(info), quest_id, check_ctx(info, ctx)))
+
+  @doc """
+  The server completes an Achieved `quest_id` with its rewards and no receiver:
+  quests nobody takes the turn-in of (the New Player Experience's "Navigating
+  Nexus"; `{:quest_finish, player, quest_id}`).
+  """
+  @spec finish(map(), non_neg_integer()) :: {map(), outbound()}
+  def finish(info, quest_id) do
+    ctx = info |> check_ctx(%{}) |> Map.put(:scripted, true)
+    run(info, :finish, quest_id, QuestLog.complete(log(info), quest_id, 0, false, ctx))
+  end
+
   @doc "ClientQuestAbandon."
   @spec abandon(map(), non_neg_integer()) :: {map(), outbound()}
   def abandon(info, quest_id),

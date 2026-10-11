@@ -48,10 +48,10 @@ defmodule BezgelorData.Instances do
   @spec source_file(String.t()) :: String.t() | nil
   def source_file(slug), do: Map.get(data().files, slug)
 
-  @doc "The kind as an atom (`:dungeon`, `:adventure`, `:expedition`, `:raid`, `:world_boss`)."
+  @doc "The kind as an atom (`:dungeon`, `:adventure`, `:expedition`, `:raid`, `:world_boss`, `:micro`, `:tutorial`)."
   @spec kind(instance() | nil) :: atom() | nil
   def kind(nil), do: nil
-  def kind(%{"kind" => kind}) when kind in ~w(dungeon adventure expedition raid world_boss micro),
+  def kind(%{"kind" => kind}) when kind in ~w(dungeon adventure expedition raid world_boss micro tutorial),
     do: String.to_existing_atom(kind)
 
   def kind(_), do: nil

@@ -71,16 +71,4 @@ defmodule BezgelorWorld.Scripts.LevianBayMapScript do
     cinematic: BezgelorWorld.Cinematic.LevianBayOnCreate
 end
 
-defmodule BezgelorWorld.Scripts.TutorialMapScript do
-  @moduledoc """
-  The New Player Experience (world 3460; NF `TutorialMapScript`): the arkship
-  awakening cinematic plays every time a player is added to the map, as in NF.
-  """
-  use BezgelorWorld.Script, map: 3460, kind: :instanced_map
-
-  @impl true
-  def on_add_to_map(%{type: :player, guid: guid}, _ctx),
-    do: [{:cinematic, guid, BezgelorWorld.Cinematic.NoviceTutorialOnEnter}]
-
-  def on_add_to_map(_entity, _ctx), do: :ok
-end
+# The New Player Experience (world 3460) is BezgelorWorld.Scripts.TutorialMap.

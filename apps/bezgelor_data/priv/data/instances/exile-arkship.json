@@ -1,0 +1,1345 @@
+{
+ "schema": "bezgelor.instance.v2",
+ "generated_by": "tools/research/npe/gen_arkship.py (client tables via tools/research/q.py; no capture exists)",
+ "slug": "exile-arkship",
+ "name": "The Gambler's Ruin (Exile arkship tutorial)",
+ "kind": "tutorial",
+ "world_id": 1537,
+ "world_asset": "Map/ExileArkShipTutorial",
+ "zone_ids": [
+  799,
+  843,
+  1069,
+  1070,
+  1071,
+  1072,
+  1073,
+  1074,
+  1075,
+  1076,
+  1077,
+  1078,
+  2268,
+  2987,
+  2988,
+  2989,
+  2990,
+  2991,
+  4813,
+  4947
+ ],
+ "public_event_ids": [],
+ "level": {
+  "min": 1,
+  "max": 3,
+  "source": "derived",
+  "basis": "Quest2 conLevel 1-3; 327+328 xp reach level 2, +527+528 level 3 (XpPerLevel)"
+ },
+ "group_size": {
+  "max": 1,
+  "source": "guess",
+  "basis": "World 1537 flags 0x5 (0x1 like the instanced shiphand maps); the steps are scripted per player"
+ },
+ "lockout": {
+  "period": "none",
+  "source": "guess",
+  "basis": "A tutorial"
+ },
+ "coordinate_note": "position = [x, y, z] with y up; yaw in degrees about +y",
+ "labels": {
+  "derived": "client tables",
+  "reference": "public record",
+  "guess": "extrapolated; see basis"
+ },
+ "entrances": [
+  {
+   "label": "Cryo Awakening Protocol start",
+   "world_id": 1537,
+   "zone_id": 4813,
+   "world_location_id": 50230,
+   "position": [
+    4605.65,
+    -7.57,
+    495.0
+   ],
+   "yaw": 0.0,
+   "source": "guess",
+   "basis": "WorldLocation2 50230 (with 50580/50582 on the same spot) at the far end of zone 4813: the zone's anchors line up from it to Noelia (50246) and the final platform (50570)",
+   "kind": "start"
+  }
+ ],
+ "spawns": [
+  {
+   "id": "noelia",
+   "label": "Noelia",
+   "creature_id": {
+    "normal": 47431
+   },
+   "position": [
+    4605.66,
+    5.6,
+    353.48
+   ],
+   "yaw": 180.0,
+   "role": "helper",
+   "faction": "both",
+   "group": "always",
+   "source": "derived",
+   "basis": "Cryo Awakening Protocol 10045 receiver location (WorldLocation2 50246)"
+  },
+  {
+   "id": "holobot_w_1",
+   "label": "Holobot",
+   "creature_id": {
+    "normal": 47436
+   },
+   "position": [
+    4564.86,
+    9.63,
+    353.3
+   ],
+   "yaw": 180.0,
+   "role": "add",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Objective 19141 area (radius 15) of TargetGroup 13001 \"Pre-Tutorial - Combat Kill Targets\"; on a 8-unit circle around WorldLocation2 50247"
+  },
+  {
+   "id": "holobot_w_2",
+   "label": "Holobot",
+   "creature_id": {
+    "normal": 47436
+   },
+   "position": [
+    4559.33,
+    9.63,
+    360.91
+   ],
+   "yaw": 252.0,
+   "role": "add",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Objective 19141 area (radius 15) of TargetGroup 13001 \"Pre-Tutorial - Combat Kill Targets\"; on a 8-unit circle around WorldLocation2 50247"
+  },
+  {
+   "id": "holobot_w_3",
+   "label": "Holobot",
+   "creature_id": {
+    "normal": 47436
+   },
+   "position": [
+    4550.39,
+    9.63,
+    358.01
+   ],
+   "yaw": 324.0,
+   "role": "add",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Objective 19141 area (radius 15) of TargetGroup 13001 \"Pre-Tutorial - Combat Kill Targets\"; on a 8-unit circle around WorldLocation2 50247"
+  },
+  {
+   "id": "holobot_w_4",
+   "label": "Holobot",
+   "creature_id": {
+    "normal": 47436
+   },
+   "position": [
+    4550.39,
+    9.63,
+    348.6
+   ],
+   "yaw": 396.0,
+   "role": "add",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Objective 19141 area (radius 15) of TargetGroup 13001 \"Pre-Tutorial - Combat Kill Targets\"; on a 8-unit circle around WorldLocation2 50247"
+  },
+  {
+   "id": "holobot_w_5",
+   "label": "Holobot",
+   "creature_id": {
+    "normal": 47436
+   },
+   "position": [
+    4559.33,
+    9.63,
+    345.7
+   ],
+   "yaw": 468.0,
+   "role": "add",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Objective 19141 area (radius 15) of TargetGroup 13001 \"Pre-Tutorial - Combat Kill Targets\"; on a 8-unit circle around WorldLocation2 50247"
+  },
+  {
+   "id": "holobot_e_1",
+   "label": "Holobot",
+   "creature_id": {
+    "normal": 47436
+   },
+   "position": [
+    4662.37,
+    9.63,
+    353.72
+   ],
+   "yaw": 180.0,
+   "role": "add",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Objective 19141 area (radius 15); on a 8-unit circle around WorldLocation2 50248"
+  },
+  {
+   "id": "holobot_e_2",
+   "label": "Holobot",
+   "creature_id": {
+    "normal": 47436
+   },
+   "position": [
+    4656.84,
+    9.63,
+    361.33
+   ],
+   "yaw": 252.0,
+   "role": "add",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Objective 19141 area (radius 15); on a 8-unit circle around WorldLocation2 50248"
+  },
+  {
+   "id": "holobot_e_3",
+   "label": "Holobot",
+   "creature_id": {
+    "normal": 47436
+   },
+   "position": [
+    4647.9,
+    9.63,
+    358.43
+   ],
+   "yaw": 324.0,
+   "role": "add",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Objective 19141 area (radius 15); on a 8-unit circle around WorldLocation2 50248"
+  },
+  {
+   "id": "holobot_e_4",
+   "label": "Holobot",
+   "creature_id": {
+    "normal": 47436
+   },
+   "position": [
+    4647.9,
+    9.63,
+    349.02
+   ],
+   "yaw": 396.0,
+   "role": "add",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Objective 19141 area (radius 15); on a 8-unit circle around WorldLocation2 50248"
+  },
+  {
+   "id": "holobot_e_5",
+   "label": "Holobot",
+   "creature_id": {
+    "normal": 47436
+   },
+   "position": [
+    4656.84,
+    9.63,
+    346.12
+   ],
+   "yaw": 468.0,
+   "role": "add",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Objective 19141 area (radius 15); on a 8-unit circle around WorldLocation2 50248"
+  },
+  {
+   "id": "deadeye",
+   "label": "Deadeye Brightland",
+   "creature_id": {
+    "normal": 30536
+   },
+   "position": [
+    1422.57,
+    71.93,
+    741.33
+   ],
+   "yaw": 88.3,
+   "role": "helper",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Cryo Crisis giver; the cryopod anchor nearest the Cryo Controls, facing them (WorldLocation2 41548)"
+  },
+  {
+   "id": "sadie",
+   "label": "Sadie Brightland",
+   "creature_id": {
+    "normal": 30995
+   },
+   "position": [
+    1416.16,
+    72.43,
+    740.6
+   ],
+   "yaw": 111.9,
+   "role": "helper",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "freed from her pod by the Cryo Controls (objective 15736) (WorldLocation2 38698)"
+  },
+  {
+   "id": "cryo_controls",
+   "label": "Cryo Controls",
+   "creature_id": {
+    "normal": 54818
+   },
+   "position": [
+    1423.88,
+    73.21,
+    746.75
+   ],
+   "yaw": -41.1,
+   "role": "object",
+   "faction": "both",
+   "group": "always",
+   "source": "derived",
+   "basis": "Objective 15736 marker (WorldLocation2 37488)"
+  },
+  {
+   "id": "sabotage_bot_a_1",
+   "label": "Sabotage Bot",
+   "creature_id": {
+    "normal": 70943
+   },
+   "position": [
+    1524.09,
+    71.93,
+    742.05
+   ],
+   "yaw": 180.0,
+   "role": "add",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Objective 15739 area 1 (radius 47); on a 14-unit circle around WorldLocation2 50235"
+  },
+  {
+   "id": "sabotage_bot_a_2",
+   "label": "Sabotage Bot",
+   "creature_id": {
+    "normal": 70943
+   },
+   "position": [
+    1503.09,
+    71.93,
+    754.17
+   ],
+   "yaw": 300.0,
+   "role": "add",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Objective 15739 area 1 (radius 47); on a 14-unit circle around WorldLocation2 50235"
+  },
+  {
+   "id": "sabotage_bot_a_3",
+   "label": "Sabotage Bot",
+   "creature_id": {
+    "normal": 70943
+   },
+   "position": [
+    1503.09,
+    71.93,
+    729.92
+   ],
+   "yaw": 420.0,
+   "role": "add",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Objective 15739 area 1 (radius 47); on a 14-unit circle around WorldLocation2 50235"
+  },
+  {
+   "id": "sabotage_bot_b_1",
+   "label": "Sabotage Bot",
+   "creature_id": {
+    "normal": 70943
+   },
+   "position": [
+    1519.14,
+    80.55,
+    675.75
+   ],
+   "yaw": 208.6,
+   "role": "add",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Objective 15739 area 2 (radius 33); on a 10-unit circle around WorldLocation2 50236"
+  },
+  {
+   "id": "sabotage_bot_b_2",
+   "label": "Sabotage Bot",
+   "creature_id": {
+    "normal": 70943
+   },
+   "position": [
+    1501.82,
+    80.55,
+    676.16
+   ],
+   "yaw": 328.6,
+   "role": "add",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Objective 15739 area 2 (radius 33); on a 10-unit circle around WorldLocation2 50236"
+  },
+  {
+   "id": "sabotage_bot_b_3",
+   "label": "Sabotage Bot",
+   "creature_id": {
+    "normal": 70943
+   },
+   "position": [
+    1510.13,
+    80.55,
+    660.96
+   ],
+   "yaw": 448.6,
+   "role": "add",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Objective 15739 area 2 (radius 33); on a 10-unit circle around WorldLocation2 50236"
+  },
+  {
+   "id": "victor",
+   "label": "Victor Lazarin",
+   "creature_id": {
+    "normal": 30537
+   },
+   "position": [
+    1437.82,
+    85.53,
+    -106.82
+   ],
+   "yaw": 177.9,
+   "role": "helper",
+   "faction": "both",
+   "group": "always",
+   "source": "derived",
+   "basis": "Cryo Crisis 6735 receiver location (WorldLocation2 37456)"
+  },
+  {
+   "id": "saboteur_1",
+   "label": "Dominion Saboteur",
+   "creature_id": {
+    "normal": 70955
+   },
+   "position": [
+    1339.23,
+    85.9,
+    -104.47
+   ],
+   "yaw": 180.0,
+   "role": "add",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Objective 16086 area (radius 51), TargetGroup 14067; on a 18-unit circle around WorldLocation2 23734"
+  },
+  {
+   "id": "saboteur_2",
+   "label": "Dominion Saboteur",
+   "creature_id": {
+    "normal": 70955
+   },
+   "position": [
+    1312.23,
+    85.9,
+    -88.88
+   ],
+   "yaw": 300.0,
+   "role": "add",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Objective 16086 area (radius 51), TargetGroup 14067; on a 18-unit circle around WorldLocation2 23734"
+  },
+  {
+   "id": "saboteur_3",
+   "label": "Dominion Saboteur",
+   "creature_id": {
+    "normal": 70955
+   },
+   "position": [
+    1312.23,
+    85.9,
+    -120.06
+   ],
+   "yaw": 420.0,
+   "role": "add",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Objective 16086 area (radius 51), TargetGroup 14067; on a 18-unit circle around WorldLocation2 23734"
+  },
+  {
+   "id": "medbot_1",
+   "label": "Malfunctioning Medbot",
+   "creature_id": {
+    "normal": 30869
+   },
+   "position": [
+    1326.63,
+    85.9,
+    -96.06
+   ],
+   "yaw": 237.3,
+   "role": "add",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Objective 16086 area, TargetGroup 14067; on a 10-unit circle around WorldLocation2 23734"
+  },
+  {
+   "id": "medbot_2",
+   "label": "Malfunctioning Medbot",
+   "creature_id": {
+    "normal": 30869
+   },
+   "position": [
+    1311.24,
+    85.9,
+    -104.0
+   ],
+   "yaw": 357.3,
+   "role": "add",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Objective 16086 area, TargetGroup 14067; on a 10-unit circle around WorldLocation2 23734"
+  },
+  {
+   "id": "medbot_3",
+   "label": "Malfunctioning Medbot",
+   "creature_id": {
+    "normal": 30869
+   },
+   "position": [
+    1325.82,
+    85.9,
+    -113.36
+   ],
+   "yaw": 477.3,
+   "role": "add",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Objective 16086 area, TargetGroup 14067; on a 10-unit circle around WorldLocation2 23734"
+  },
+  {
+   "id": "durek",
+   "label": "Commander Durek",
+   "creature_id": {
+    "normal": 49424
+   },
+   "position": [
+    -1356.16,
+    335.39,
+    -15.2
+   ],
+   "yaw": 182.6,
+   "role": "helper",
+   "faction": "both",
+   "group": "always",
+   "source": "derived",
+   "basis": "Medbay Mayhem 6832 receiver location (WorldLocation2 23437)"
+  },
+  {
+   "id": "draken_1",
+   "label": "Draken Agent",
+   "creature_id": {
+    "normal": 45915
+   },
+   "position": [
+    -1337.29,
+    321.59,
+    -68.31
+   ],
+   "yaw": 0.0,
+   "role": "flavour",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Unreferenced deck-floor anchor inside objective 15759's area (39156, radius 122); TargetGroup 6376 (WorldLocation2 40767)"
+  },
+  {
+   "id": "draken_2",
+   "label": "Draken Agent",
+   "creature_id": {
+    "normal": 45915
+   },
+   "position": [
+    -1304.49,
+    318.44,
+    -68.73
+   ],
+   "yaw": 0.0,
+   "role": "flavour",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Unreferenced deck-floor anchor inside objective 15759's area (39156, radius 122); TargetGroup 6376 (WorldLocation2 40768)"
+  },
+  {
+   "id": "draken_3",
+   "label": "Draken Agent",
+   "creature_id": {
+    "normal": 45915
+   },
+   "position": [
+    -1318.34,
+    318.44,
+    -48.3
+   ],
+   "yaw": 0.0,
+   "role": "flavour",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Unreferenced deck-floor anchor inside objective 15759's area (39156, radius 122); TargetGroup 6376 (WorldLocation2 40769)"
+  },
+  {
+   "id": "mechari_1",
+   "label": "Mechari Agent",
+   "creature_id": {
+    "normal": 45929
+   },
+   "position": [
+    -1375.37,
+    321.59,
+    -68.65
+   ],
+   "yaw": 0.0,
+   "role": "flavour",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Unreferenced deck-floor anchor inside objective 15759's area (WorldLocation2 40770)"
+  },
+  {
+   "id": "mechari_2",
+   "label": "Mechari Agent",
+   "creature_id": {
+    "normal": 45929
+   },
+   "position": [
+    -1388.7,
+    319.71,
+    -50.88
+   ],
+   "yaw": 0.0,
+   "role": "flavour",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Unreferenced deck-floor anchor inside objective 15759's area (WorldLocation2 40771)"
+  },
+  {
+   "id": "mechari_3",
+   "label": "Mechari Agent",
+   "creature_id": {
+    "normal": 45929
+   },
+   "position": [
+    -1407.85,
+    318.44,
+    -66.79
+   ],
+   "yaw": 0.0,
+   "role": "flavour",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Unreferenced deck-floor anchor inside objective 15759's area (WorldLocation2 40772)"
+  },
+  {
+   "id": "myala_greenhouse",
+   "label": "Queen Myala Everstar",
+   "creature_id": {
+    "normal": 30539
+   },
+   "position": [
+    -917.91,
+    -28.14,
+    -1301.11
+   ],
+   "yaw": 200.2,
+   "role": "helper",
+   "faction": "both",
+   "group": "always",
+   "source": "derived",
+   "basis": "Deck Sweeper 6758 / Green Thumb 6742 receiver location (WorldLocation2 23626)"
+  },
+  {
+   "id": "durek_greenhouse",
+   "label": "Commander Durek",
+   "creature_id": {
+    "normal": 34355
+   },
+   "position": [
+    -918.27,
+    -34.77,
+    -1458.51
+   ],
+   "yaw": 173.5,
+   "role": "helper",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Warbot Worries giver in the Greenhouse; the Greenhouse receiver anchor of quest 8796 / objective 16035 (WorldLocation2 23627)"
+  },
+  {
+   "id": "taproot_1",
+   "label": "Terrified Taproot",
+   "creature_id": {
+    "normal": 49039
+   },
+   "position": [
+    -950.68,
+    -36.19,
+    -1362.3
+   ],
+   "yaw": 180.0,
+   "role": "object",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Objective 15784 area 1 (radius 28), TargetGroup 6912; on a 6-unit circle around WorldLocation2 39317"
+  },
+  {
+   "id": "taproot_2",
+   "label": "Terrified Taproot",
+   "creature_id": {
+    "normal": 49039
+   },
+   "position": [
+    -962.68,
+    -36.19,
+    -1362.3
+   ],
+   "yaw": 360.0,
+   "role": "object",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Objective 15784 area 1 (radius 28), TargetGroup 6912; on a 6-unit circle around WorldLocation2 39317"
+  },
+  {
+   "id": "celery_1",
+   "label": "Seared Celery",
+   "creature_id": {
+    "normal": 49051
+   },
+   "position": [
+    -873.49,
+    -31.31,
+    -1361.74
+   ],
+   "yaw": 180.0,
+   "role": "object",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Objective 15784 area 2 (radius 29), TargetGroup 6912; on a 6-unit circle around WorldLocation2 39318"
+  },
+  {
+   "id": "celery_2",
+   "label": "Seared Celery",
+   "creature_id": {
+    "normal": 49051
+   },
+   "position": [
+    -885.49,
+    -31.31,
+    -1361.74
+   ],
+   "yaw": 360.0,
+   "role": "object",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Objective 15784 area 2 (radius 29), TargetGroup 6912; on a 6-unit circle around WorldLocation2 39318"
+  },
+  {
+   "id": "radish_1",
+   "label": "Roasted Radish",
+   "creature_id": {
+    "normal": 49052
+   },
+   "position": [
+    -955.83,
+    -36.19,
+    -1350.33
+   ],
+   "yaw": 265.9,
+   "role": "object",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Objective 15784 area 1, TargetGroup 6912; on a 12-unit circle around WorldLocation2 39317"
+  },
+  {
+   "id": "radish_2",
+   "label": "Roasted Radish",
+   "creature_id": {
+    "normal": 49052
+   },
+   "position": [
+    -957.53,
+    -36.19,
+    -1374.27
+   ],
+   "yaw": 445.9,
+   "role": "object",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Objective 15784 area 1, TargetGroup 6912; on a 12-unit circle around WorldLocation2 39317"
+  },
+  {
+   "id": "chua_inc_1",
+   "label": "Chua Incinerator",
+   "creature_id": {
+    "normal": 45913
+   },
+   "position": [
+    -948.55,
+    -34.94,
+    -1514.92
+   ],
+   "yaw": 180.0,
+   "role": "add",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Objective 19139 area 1 (radius 137), TargetGroup 12995; on a 25-unit circle around WorldLocation2 50267"
+  },
+  {
+   "id": "chua_inc_2",
+   "label": "Chua Incinerator",
+   "creature_id": {
+    "normal": 45913
+   },
+   "position": [
+    -998.55,
+    -34.94,
+    -1514.92
+   ],
+   "yaw": 360.0,
+   "role": "add",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Objective 19139 area 1 (radius 137), TargetGroup 12995; on a 25-unit circle around WorldLocation2 50267"
+  },
+  {
+   "id": "chua_sab_1",
+   "label": "Chua Saboteur",
+   "creature_id": {
+    "normal": 45914
+   },
+   "position": [
+    -847.29,
+    -34.85,
+    -1435.01
+   ],
+   "yaw": 180.0,
+   "role": "add",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Objective 19139 area 2 (radius 127), TargetGroup 12995; on a 25-unit circle around WorldLocation2 50268"
+  },
+  {
+   "id": "chua_sab_2",
+   "label": "Chua Saboteur",
+   "creature_id": {
+    "normal": 45914
+   },
+   "position": [
+    -897.29,
+    -34.85,
+    -1435.01
+   ],
+   "yaw": 360.0,
+   "role": "add",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Objective 19139 area 2 (radius 127), TargetGroup 12995; on a 25-unit circle around WorldLocation2 50268"
+  },
+  {
+   "id": "cassian_soldier_1",
+   "label": "Cassian Soldier",
+   "creature_id": {
+    "normal": 45931
+   },
+   "position": [
+    -945.68,
+    -34.94,
+    -1486.22
+   ],
+   "yaw": 225.8,
+   "role": "add",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Objective 19139 area 1; on a 40-unit circle around WorldLocation2 50267"
+  },
+  {
+   "id": "cassian_soldier_2",
+   "label": "Cassian Soldier",
+   "creature_id": {
+    "normal": 45931
+   },
+   "position": [
+    -1001.42,
+    -34.94,
+    -1543.61
+   ],
+   "yaw": 405.8,
+   "role": "add",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Objective 19139 area 1; on a 40-unit circle around WorldLocation2 50267"
+  },
+  {
+   "id": "cassian_medic_1",
+   "label": "Cassian Medic",
+   "creature_id": {
+    "normal": 45932
+   },
+   "position": [
+    -844.42,
+    -34.85,
+    -1406.32
+   ],
+   "yaw": 225.8,
+   "role": "add",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Objective 19139 area 2; on a 40-unit circle around WorldLocation2 50268"
+  },
+  {
+   "id": "cassian_medic_2",
+   "label": "Cassian Medic",
+   "creature_id": {
+    "normal": 45932
+   },
+   "position": [
+    -900.16,
+    -34.85,
+    -1463.71
+   ],
+   "yaw": 405.8,
+   "role": "add",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Objective 19139 area 2; on a 40-unit circle around WorldLocation2 50268"
+  },
+  {
+   "id": "cassian_commander",
+   "label": "Cassian Commander",
+   "creature_id": {
+    "normal": 49582
+   },
+   "position": [
+    -871.56,
+    -34.64,
+    -1558.72
+   ],
+   "yaw": 0.0,
+   "role": "flavour",
+   "faction": "both",
+   "group": "always",
+   "source": "guess",
+   "basis": "Centre of objective 15962's area (radius 96); TargetGroup 12995 (WorldLocation2 37799)"
+  },
+  {
+   "id": "warbot",
+   "label": "Eradicator Warbot",
+   "creature_id": {
+    "normal": 45934
+   },
+   "position": [
+    -916.96,
+    -34.55,
+    -1688.42
+   ],
+   "yaw": 0.5,
+   "role": "boss",
+   "faction": "both",
+   "group": "always",
+   "source": "derived",
+   "basis": "Objective 16009 marker \"Destroy the Eradicator Warbot\" (WorldLocation2 37751)"
+  },
+  {
+   "id": "myala_docking",
+   "label": "Queen Myala Everstar",
+   "creature_id": {
+    "normal": 47748
+   },
+   "position": [
+    -991.03,
+    84.58,
+    768.09
+   ],
+   "yaw": 90.8,
+   "role": "helper",
+   "faction": "both",
+   "group": "always",
+   "source": "derived",
+   "basis": "Warbot Worries 8913 receiver location (WorldLocation2 38534)"
+  },
+  {
+   "id": "rhoda",
+   "label": "Professor Rhoda Wellspring",
+   "creature_id": {
+    "normal": 62232
+   },
+   "position": [
+    -986.52,
+    83.56,
+    846.4
+   ],
+   "yaw": 0.0,
+   "role": "helper",
+   "faction": "both",
+   "group": "always",
+   "source": "derived",
+   "basis": "Nexus, Ho! objective 15901 marker (WorldLocation2 50283)"
+  },
+  {
+   "id": "terminal_nw",
+   "label": "Departures Terminal: The Northern Wilds",
+   "creature_id": {
+    "normal": 33710
+   },
+   "position": [
+    -852.88,
+    78.79,
+    811.37
+   ],
+   "yaw": 0.0,
+   "role": "object",
+   "faction": "both",
+   "group": "always",
+   "source": "derived",
+   "basis": "Objective 19333 marker (WorldLocation2 50686)"
+  },
+  {
+   "id": "terminal_eg",
+   "label": "Departures Terminal: Everstar Grove",
+   "creature_id": {
+    "normal": 33711
+   },
+   "position": [
+    -852.61,
+    78.66,
+    805.31
+   ],
+   "yaw": 0.0,
+   "role": "object",
+   "faction": "both",
+   "group": "always",
+   "source": "derived",
+   "basis": "Objective 19334 marker (WorldLocation2 50687)"
+  },
+  {
+   "id": "avra",
+   "label": "Avra Darkos",
+   "creature_id": {
+    "normal": 46505
+   },
+   "position": [
+    -992.34,
+    83.45,
+    748.42
+   ],
+   "yaw": 0.0,
+   "role": "helper",
+   "faction": "both",
+   "group": "always",
+   "source": "derived",
+   "basis": "Mysteries of the Eldan 9552/9555 receiver location (WorldLocation2 25030)"
+  }
+ ],
+ "encounters": [],
+ "tutorial": {
+  "variant": "arkship",
+  "faction": "exile",
+  "label": "guess",
+  "basis": "The 2015 Reloaded Gambler's Ruin as the client's tables hold it (Quest2 zone 799 tree: Cryo Awakening Protocol, Cryo Crisis, Medbay Mayhem, Deck Sweeper, Green Thumb, Warbot Worries, Nexus, Ho!), its order from the quests' prerequisites and the public record (wildstar.fandom.com The_Gambler's_Ruin). The tram and the teleporters are server-side: no Spell4 Teleport effect points into world 1537, so each \"Ride the tram\" / \"Take the teleporter\" step moves the player when its EnterArea objective completes.",
+  "first_quest_giver": 47431,
+  "quest_teleports": [
+   {
+    "quest": 10045,
+    "state": "completed",
+    "to": "cryo_bay",
+    "basis": "the Reloaded flow: after the Cryo Awakening Protocol the character wakes in its cryopod"
+   }
+  ],
+  "objective_teleports": [
+   {
+    "objective": 15728,
+    "to": "medbay",
+    "basis": "Cryo Crisis \"Ride the tram to the Medbay\" (EnterArea 5704)"
+   },
+   {
+    "objective": 15743,
+    "to": "command_deck",
+    "basis": "Medbay Mayhem \"Take the teleporter from the Medbay to the Command Deck\""
+   },
+   {
+    "objective": 16216,
+    "to": "greenhouse",
+    "basis": "Deck Sweeper"
+   },
+   {
+    "objective": 19140,
+    "to": "docking",
+    "basis": "Warbot Worries \"Take the teleporter to the Docking Bay from the Greenhouse\""
+   }
+  ],
+  "escorts": [
+   {
+    "quest": 6742,
+    "rescue": 15784,
+    "deliver": 15970,
+    "basis": "Green Thumb: \"Rescue Veggies\" then \"Lead the Veggies to a safe planter\" (two planter markers, WorldLocation2 39321/39322). Escorts are not built: reaching a planter delivers every veggie rescued so far (design)"
+   }
+  ],
+  "voyage": 6760,
+  "departures": [
+   {
+    "creature_id": 33710,
+    "destination": "northern_wilds",
+    "objective_id": 19333
+   },
+   {
+    "creature_id": 33711,
+    "destination": "everstar_grove",
+    "objective_id": 19334
+   }
+  ],
+  "locations": {
+   "cap_start": {
+    "label": "Cryo Awakening Protocol start",
+    "world_id": 1537,
+    "zone_id": 4813,
+    "world_location_id": 50230,
+    "position": [
+     4605.65,
+     -7.57,
+     495.0
+    ],
+    "yaw": 0.0,
+    "source": "guess",
+    "basis": "WorldLocation2 50230 (with 50580/50582 on the same spot) at the far end of zone 4813: the zone's anchors line up from it to Noelia (50246) and the final platform (50570)"
+   },
+   "cryo_bay": {
+    "label": "Cryogenics Bay, the cryopods (awake)",
+    "world_id": 1537,
+    "zone_id": 1069,
+    "world_location_id": 52949,
+    "position": [
+     1412.24,
+     72.25,
+     742.03
+    ],
+    "yaw": 0.0,
+    "source": "guess",
+    "basis": "WorldLocation2 52949 among the cryopod anchors (50238, 41353/41354, 41548) beside the Cryo Controls (Cryo Crisis objective 15736, WorldLocation2 37488)"
+   },
+   "medbay": {
+    "label": "Medbay, the tram stop",
+    "world_id": 1537,
+    "zone_id": 1074,
+    "world_location_id": 23805,
+    "position": [
+     1487.76,
+     86.13,
+     -121.62
+    ],
+    "yaw": 0.0,
+    "source": "guess",
+    "basis": "WorldLocation2 23805 at the Medbay's east end, the end facing the Cryogenics Bay tram (objective 15728)"
+   },
+   "command_deck": {
+    "label": "Command Deck, the teleporter from the Medbay",
+    "world_id": 1537,
+    "zone_id": 1075,
+    "world_location_id": 24608,
+    "position": [
+     -1357.35,
+     336.06,
+     -68.6
+    ],
+    "yaw": 0.0,
+    "source": "guess",
+    "basis": "WorldLocation2 24608 (duplicated as 37313) on the deck's upper floor, 54 units from Commander Durek (23437)"
+   },
+   "greenhouse": {
+    "label": "Greenhouse, the teleporter from the Command Deck",
+    "world_id": 1537,
+    "zone_id": 1072,
+    "world_location_id": 23506,
+    "position": [
+     -918.0,
+     -25.32,
+     -1259.34
+    ],
+    "yaw": 0.0,
+    "source": "guess",
+    "basis": "WorldLocation2 23506 at the Greenhouse entrance (an older version's objective 10489 marker), 42 units from Queen Myala (23626)"
+   },
+   "docking": {
+    "label": "Docking Bay, the teleporter from the Greenhouse",
+    "world_id": 1537,
+    "zone_id": 2991,
+    "world_location_id": 23882,
+    "position": [
+     -920.13,
+     88.08,
+     699.47
+    ],
+    "yaw": 90.0,
+    "source": "guess",
+    "basis": "WorldLocation2 23882 (an older version's objective 10541/17999 marker) in Docking Bay zone 2991"
+   }
+  },
+  "destinations": {
+   "northern_wilds": {
+    "label": "Northern Wilds landing (Scout Frostfield)",
+    "world_id": 426,
+    "zone_id": 0,
+    "position": [
+     4110.71,
+     -658.6249,
+     -5145.48
+    ],
+    "yaw": 18.2,
+    "source": "derived",
+    "basis": "NF character_create Exile Human/Granok Veteran; Scout Frostfield 53532 (Bon Voyage 10528 receiver, WorldLocation2 42074) stands 22 units away"
+   },
+   "everstar_grove": {
+    "label": "Everstar Grove landing (Scout Frostfield)",
+    "world_id": 990,
+    "zone_id": 0,
+    "position": [
+     -771.823,
+     -904.2852,
+     -2269.56
+    ],
+    "yaw": -64.3,
+    "source": "derived",
+    "basis": "NF character_create Exile Aurin/Mordesh Veteran; Scout Frostfield 53533 (Bon Voyage 10528 receiver) stands 6 units away"
+   }
+  },
+  "prompts": [
+   {
+    "on": "arrival",
+    "tutorials": [
+     122,
+     124
+    ],
+    "basis": "Tutorial 122 Movement, 124 Camera: the Cryo Awakening Protocol teaches movement and camera (Reloaded dev blog, 25 Aug 2015)"
+   },
+   {
+    "on": "accepted",
+    "quest": 10045,
+    "tutorials": [
+     363,
+     128,
+     276,
+     277,
+     278,
+     279,
+     280,
+     281
+    ],
+    "basis": "Tutorial 363/128 Limited Action Set, 276-281 Class Resource: \"destroy holobots\" with the action bar"
+   },
+   {
+    "on": "accepted",
+    "quest": 6735,
+    "tutorials": [
+     154,
+     360,
+     371
+    ],
+    "basis": "Tutorial 154 Objective Directions, 360/371 quest icons"
+   },
+   {
+    "on": "objective",
+    "quest": 6735,
+    "index": 1,
+    "communicator": 4518,
+    "basis": "CommunicatorMessages 4518 (flag 1, Cryo Crisis): Deadeye thanks the player once Sadie is freed"
+   },
+   {
+    "on": "accepted",
+    "quest": 6832,
+    "tutorials": [
+     73,
+     271
+    ],
+    "communicator": 4560,
+    "basis": "Tutorial 73 Telegraphs, 271 Dash (the first real fight); CommunicatorMessages 4560 (flag 1, Medbay Mayhem)"
+   },
+   {
+    "on": "accepted",
+    "quest": 8913,
+    "tutorials": [
+     318
+    ],
+    "communicator": 7784,
+    "basis": "Tutorial 318 Interrupt Armor (the Eradicator Warbot); CommunicatorMessages 7784 (flag 3) Durek's reminder"
+   },
+   {
+    "on": "accepted",
+    "quest": 6760,
+    "tutorials": [
+     157
+    ],
+    "basis": "Tutorial 157 Map (the departure choice)"
+   }
+  ]
+ },
+ "sources": [
+  "https://wildstar.fandom.com/wiki/The_Gambler%27s_Ruin",
+  "https://web.archive.org/web/2015/https://www.wildstar-online.com/en/news/ (Reloaded dev blog, 25 Aug 2015)"
+ ]
+}

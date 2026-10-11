@@ -1,0 +1,256 @@
+defmodule BezgelorWorld.Tutorial.NpeFlowTest do
+  @moduledoc """
+  The New Player Experience (world 3460) run in a zone instance with the NF
+  capture's spawns and the tutorial map script: every step of the Exile chain
+  from the cryo start to the departure for Northern Wilds, and the Dominion
+  side's extrapolated spawns, guide and departure. Every packet the player is
+  sent is checked by the client's parser (ScriptCase).
+  """
+  use BezgelorWorld.ScriptCase, async: false
+
+  alias BezgelorWorld.Quest.MemoryStore
+  alias BezgelorWorld.Scripts.TutorialMap
+
+  @start {29.13, -853.87, -560.19}
+
+  setup do
+    id = 60_000 + System.unique_integer([:positive])
+    MemoryStore.reset(id)
+    on_exit(fn -> MemoryStore.reset(id) end)
+
+    zone =
+      start_zone(
+        world_id: 3460,
+        instance_id: 700_000 + System.unique_integer([:positive]),
+        scripts: [{:map, :all, TutorialMap, nil}]
+      )
+
+    {:ok, id: id, zone: zone}
+  end
+
+  defp quest(id, quest_id), do: id |> MemoryStore.dump() |> get_in([:quests, quest_id])
+  defp state(id, quest_id), do: (quest(id, quest_id) || %{})[:state]
+
+  defp await_state(id, quest_id, expected, timeout \\ 3_000) do
+    eventually(fn -> state(id, quest_id) == expected end, timeout) ||
+      flunk("quest #{quest_id}: #{inspect(quest(id, quest_id))}, expected #{expected}")
+  end
+
+  defp move(zone, guid, position) do
+    Instance.player_moved(zone, guid, position, nil)
+    # The quest/location work happens in the zone process.
+    _ = Instance.info(zone)
+  end
+
+  defp unit(zone, creature_id, near, range \\ 400.0) do
+    case creatures_of(zone, creature_id, near, range) do
+      [c | _] -> c.entity.guid
+      [] -> flunk("no creature #{creature_id} near #{inspect(near)}")
+    end
+  end
+
+  defp kill(zone, guid, creature_id, near, n) do
+    zone
+    |> creatures_of(creature_id, near, 200.0)
+    |> Enum.take(n)
+    |> Enum.each(fn c ->
+      move(zone, guid, c.entity.position)
+      damage(zone, c.entity.guid, guid, 10_000_000)
+    end)
+
+    _ = Instance.info(zone)
+  end
+
+  # A Departures Terminal's activate spell is a ClientSideInteraction (yes/no):
+  # the activation starts the player's cast (ServerSpellStart opens the window),
+  # nothing moves until the client answers; "no" fails the cast, "yes" departs.
+  defp depart(zone, guid, terminal) do
+    collect_packets(100)
+    Instance.activate_unit(zone, guid, terminal)
+    {cast_id, spell4_id} = spell_start(await_packet(:server_spell_start))
+    assert spell4_id in [34_680, 34_681, 37_270, 50_279]
+    refute_received {:teleport_to, _}
+
+    Instance.client_side_interaction(zone, guid, cast_id, 0)
+    await_packet(:server_spell_interrupted1)
+    refute_received {:teleport_to, _}
+
+    Instance.activate_unit(zone, guid, terminal)
+    {cast_id, _} = spell_start(await_packet(:server_spell_start))
+    Instance.client_side_interaction(zone, guid, cast_id, 2)
+    await_packet(:server_spell_go)
+    await_teleport()
+  end
+
+  defp spell_start(payload) do
+    r = BezgelorProtocol.PacketReader.new(payload)
+    {:ok, cast_id, r} = BezgelorProtocol.PacketReader.read_uint32(r)
+    {:ok, spell4_id, _} = BezgelorProtocol.PacketReader.read_bits(r, 18)
+    {cast_id, spell4_id}
+  end
+
+  defp await_teleport(timeout \\ 3_000) do
+    receive do
+      {:teleport_to, location} -> location
+    after
+      timeout -> flunk("no teleport")
+    end
+  end
+
+  test "Exile: cryo start to the Northern Wilds departure", %{id: id, zone: zone} do
+    guid = enter(zone, connection(), id: id, position: @start, character: [level: 1])
+
+    # Arrival: the cryo cinematic and the first quest, pushed.
+    assert_action(zone, {:cinematic, ^guid, BezgelorWorld.Cinematic.NoviceTutorialOnEnter})
+    await_state(id, 10_513, 1)
+    # The movement and camera popups and Dorian's call (the client raises none itself).
+    assert_action(zone, {:tutorial, ^guid, 122})
+    assert_action(zone, {:tutorial, ^guid, 124})
+    assert_action(zone, {:packet, ^guid, %{communicator_messages_id: 7976}})
+
+    # Navigating Nexus: the three blue circles. The server completes it (no receiver),
+    # opens the barrier and pushes part two.
+    for p <- [{32.6, -854.6, -544.8}, {54.1, -854.6, -540.2}, {48.8, -851.7, -519.4}], do: move(zone, guid, p)
+    await_state(id, 10_513, 3)
+    assert_action(zone, {:despawn, {:creature_id, 73_610}})
+    await_state(id, 10_527, 1)
+
+    # Part two: the jump platform, the hoverboard projector, the ride's end, the Combat Projector.
+    move(zone, guid, {57.4, -847.1, -504.7})
+    Instance.activate_unit(zone, guid, unit(zone, 73_419, {55.9, -848.9, -501.2}))
+    move(zone, guid, {48.0, -830.3, 156.5})
+    Instance.activate_unit(zone, guid, unit(zone, 73_735, {48.0, -830.3, 156.5}))
+    await_state(id, 10_527, 3)
+
+    # The combat simulation: teleport, the combat cinematic, "accept the quest from Dorian".
+    combat = await_teleport()
+    assert combat.world_id == 3460 and elem(combat.position, 0) < -150
+    assert_action(zone, {:cinematic, ^guid, BezgelorWorld.Cinematic.NoviceTutorialCombatProjector})
+    await_state(id, 10_529, 1)
+    dorian = {-167.5, -847.9, 625.6}
+    move(zone, guid, dorian)
+    Instance.entity_interact(zone, guid, unit(zone, 73_491, dorian, 20.0))
+    await_state(id, 10_529, 3)
+    await_state(id, 10_518, 1)
+    assert_action(zone, {:tutorial, ^guid, 363})
+
+    # The Face of the Enemy: beasts, mines, turrets, legionnaires (in order; the steps are sequential).
+    kill(zone, guid, 73_464, {-131.1, -875.2, 333.3}, 5)
+
+    for {creature, at} <- [{73_463, {-70.4, -868.6, 383.6}}, {73_667, {-87.9, -868.7, 414.0}}, {73_668, {-119.4, -868.8, 425.0}}] do
+      move(zone, guid, at)
+      Instance.activate_unit(zone, guid, unit(zone, creature, at, 10.0))
+    end
+
+    kill(zone, guid, 73_494, {-110.0, -864.7, 485.0}, 2)
+    kill(zone, guid, 73_492, {-130.0, -860.0, 560.0}, 3)
+    await_state(id, 10_518, 3)
+
+    # A Claim to Stake: Dorian gives it; the Housing Projector moves the player to the skyplot.
+    move(zone, guid, dorian)
+    Instance.quest_accept(zone, guid, 10_525)
+    await_state(id, 10_525, 1)
+    Instance.activate_unit(zone, guid, unit(zone, 73_741, {-176.4, -848.0, 626.1}, 20.0))
+    skyplot = await_teleport()
+    assert skyplot.position == {1399.85, -494.3, 238.02}
+    move(zone, guid, skyplot.position)
+
+    for {creature, n} <- [{73_422, 2}, {73_662, 2}, {73_663, 1}, {73_664, 1}] do
+      zone
+      |> creatures_of(creature, {1290.0, -494.0, 200.0}, 300.0)
+      |> Enum.take(n)
+      |> Enum.each(fn c ->
+        move(zone, guid, c.entity.position)
+        Instance.entity_interact(zone, guid, c.entity.guid)
+      end)
+    end
+
+    move(zone, guid, {1357.6, -493.6, 166.5})
+    await_state(id, 10_525, 2)
+    Instance.quest_complete(zone, guid, 10_525, 0, false)
+    await_state(id, 10_525, 3)
+
+    # Lots in Store!: the Mission Projector to the Solitude of Secrets; the store steps are optional.
+    Instance.quest_accept(zone, guid, 10_540)
+    await_state(id, 10_540, 1)
+    move(zone, guid, {1373.3, -494.3, 149.9})
+    Instance.activate_unit(zone, guid, unit(zone, 73_743, {1373.3, -494.3, 149.9}, 20.0))
+    solitude = await_teleport()
+    move(zone, guid, solitude.position)
+    await_state(id, 10_540, 2)
+    move(zone, guid, {611.1, -399.6, 283.2})
+    Instance.quest_complete(zone, guid, 10_540, 0, false)
+    await_state(id, 10_540, 3)
+
+    # Servicing Circuitry: three switches.
+    Instance.quest_accept(zone, guid, 10_519)
+    await_state(id, 10_519, 1)
+
+    for {creature, at} <- [{73_498, {577.8, -426.0, 234.0}}, {74_745, {539.5, -426.0, 262.7}}, {74_746, {513.2, -426.0, 257.4}}] do
+      move(zone, guid, at)
+      Instance.activate_unit(zone, guid, unit(zone, creature, at, 10.0))
+    end
+
+    await_state(id, 10_519, 2)
+    move(zone, guid, {611.1, -399.6, 283.2})
+    Instance.quest_complete(zone, guid, 10_519, 0, false)
+    await_state(id, 10_519, 3)
+
+    # Deconstruct the Construct: the manifestations (the tick credits passing through),
+    # the platform (the construct appears), the kill, the Cryo Projector to the docking bay.
+    Instance.quest_accept(zone, guid, 10_520)
+    await_state(id, 10_520, 1)
+
+    for at <- [{464.8, -410.6, 280.4}, {482.7, -421.0, 296.0}, {508.6, -429.2, 293.9}] do
+      move(zone, guid, at)
+      Process.sleep(400)
+    end
+
+    assert eventually(fn -> Enum.at(quest(id, 10_520).objectives, 0) == 3 end, 3_000)
+    move(zone, guid, {508.6, -424.2, 294.1})
+    move(zone, guid, {473.0, -393.2, 255.8})
+    assert eventually(fn -> creatures_of(zone, 73_499, {429.3, -388.9, 253.8}, 60.0) != [] end, 2_000)
+    kill(zone, guid, 73_499, {429.3, -388.9, 253.8}, 1)
+    move(zone, guid, {389.0, -383.6, 251.6})
+    Instance.activate_unit(zone, guid, unit(zone, 73_745, {389.0, -383.7, 251.6}, 10.0))
+    docking = await_teleport()
+    move(zone, guid, docking.position)
+    await_state(id, 10_520, 2)
+    move(zone, guid, {-4316.0, -446.8, -4100.3})
+    Instance.quest_complete(zone, guid, 10_520, 0, false)
+    await_state(id, 10_520, 3)
+
+    # Bon Voyage: the briefing, then the Northern Wilds terminal takes the player to Nexus.
+    Instance.quest_accept(zone, guid, 10_528)
+    await_state(id, 10_528, 1)
+    move(zone, guid, {-4300.0, -446.8, -4106.2})
+    Instance.entity_interact(zone, guid, unit(zone, 73_604, {-4300.0, -446.8, -4106.2}, 10.0))
+    move(zone, guid, {-4152.1, -449.6, -4187.1})
+    nexus = depart(zone, guid, unit(zone, 73_606, {-4152.1, -449.6, -4187.1}, 10.0))
+    assert nexus.world_id == 426
+    await_state(id, 10_528, 2)
+  end
+
+  test "Dominion: Artemis Zin replaces Dorian, the Dominion lane is populated, Levian Bay departure",
+       %{id: id, zone: zone} do
+    guid = enter(zone, connection(), id: id, position: @start, character: [faction_id: 166, race: 12, level: 1])
+    await_state(id, 10_521, 1)
+
+    # The extrapolated Dominion spawns (Daguns, Artemis in the combat lane and the Solitude).
+    assert eventually(fn -> creatures_of(zone, 73_465, {37.9, -875.5, 289.1}, 80.0) != [] end, 2_000)
+    assert creatures_of(zone, 74_861, {611.1, -399.6, 283.2}, 5.0) != []
+    assert creatures_of(zone, 73_491, {611.1, -399.6, 283.2}, 5.0) == []
+
+    # Fast-forward to Bon Voyage (the chain itself is the Exile test's).
+    for q <- [10_521, 10_532, 10_533, 10_524, 10_526, 10_541, 10_522, 10_523],
+        do: MemoryStore.save_quest(id, %{id: q, state: 3, flags: 0, objectives: [], reset: nil})
+
+    guid2 = enter(zone, connection(), id: id, position: {-3638.4, -437.9, -4357.5}, character: [faction_id: 166, race: 12, level: 3])
+    assert guid2 == guid
+    Instance.quest_accept(zone, guid, 10_530)
+    await_state(id, 10_530, 1)
+    Instance.entity_interact(zone, guid, unit(zone, 74_778, {-3638.4, -437.9, -4357.5}, 10.0))
+    move(zone, guid, {-3570.5, -436.9, -4316.3})
+    assert depart(zone, guid, unit(zone, 74_773, {-3570.5, -436.9, -4316.3}, 10.0)).world_id == 1387
+  end
+end

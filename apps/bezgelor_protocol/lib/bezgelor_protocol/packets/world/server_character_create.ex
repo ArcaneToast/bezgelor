@@ -41,6 +41,7 @@ defmodule BezgelorProtocol.Packets.World.ServerCharacterCreate do
   @result_invalid_name 0x0A
   @result_faction 0x0B
   @result_internal 0x0C
+  @result_insufficient_funds 0x39
 
   # Default world ID for new characters
   @default_world_id 870
@@ -73,12 +74,13 @@ defmodule BezgelorProtocol.Packets.World.ServerCharacterCreate do
   def write(%__MODULE__{} = packet, writer) do
     result_code = result_to_code(packet.result)
 
-    # Format: character_id (uint64), world_id (uint32), result (3 bits)
+    # Format: character_id (uint64), world_id (uint32), result (6 bits: the
+    # client unpack; NexusForever writes 3, which truncates every failure code)
     writer =
       writer
       |> PacketWriter.write_uint64(packet.character_id)
       |> PacketWriter.write_uint32(packet.world_id)
-      |> PacketWriter.write_bits(result_code, 3)
+      |> PacketWriter.write_bits(result_code, 6)
       |> PacketWriter.flush_bits()
 
     {:ok, writer}
@@ -92,6 +94,8 @@ defmodule BezgelorProtocol.Packets.World.ServerCharacterCreate do
   def result_to_code(:max_characters), do: @result_account_full
   def result_to_code(:invalid_faction), do: @result_faction
   def result_to_code(:server_error), do: @result_internal
+  def result_to_code(:insufficient_funds), do: @result_insufficient_funds
+  def result_to_code(:create_failed), do: @result_create_failed
   def result_to_code(_), do: @result_internal
 
   @doc "Create a success response with character ID."

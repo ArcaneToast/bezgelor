@@ -2,7 +2,7 @@ defmodule BezgelorWorld.Script.MapScriptsTest do
   @moduledoc """
   NexusForever's map scripts, ported: the zone intro cinematics (Northern
   Wilds, Everstar Grove, Crimson Isle, Levian Bay) for players without the
-  zone's first quest, the novice tutorial's on every entry, and the cinematic
+  zone's first quest, the New Player Experience's on the first entry, and the cinematic
   queue (ClientCinematicState Ended plays the next). Every packet is checked by
   the client's parser.
   """
@@ -15,7 +15,7 @@ defmodule BezgelorWorld.Script.MapScriptsTest do
     EverstarGroveMapScript,
     LevianBayMapScript,
     NorthernWildsMapScript,
-    TutorialMapScript
+    TutorialMap
   }
 
   @intro_scripts [
@@ -26,7 +26,7 @@ defmodule BezgelorWorld.Script.MapScriptsTest do
   ]
 
   test "the registry binds each map script to its world (NF ScriptFilterOwnerId)" do
-    for {module, world, _quest} <- @intro_scripts ++ [{TutorialMapScript, 3460, nil}] do
+    for {module, world, _quest} <- @intro_scripts ++ [{TutorialMap, 3460, nil}] do
       assert {module, nil} in Registry.lookup(:map, world), "#{inspect(module)} not bound to #{world}"
     end
   end
@@ -62,8 +62,14 @@ defmodule BezgelorWorld.Script.MapScriptsTest do
     end
   end
 
-  test "the tutorial cinematic plays on every entry; a second cinematic waits for ClientCinematicState Ended" do
-    zone = start_zone(scripts: [{:map, :all, TutorialMapScript, nil}, {:map, :all, NorthernWildsMapScript, nil}])
+  test "the tutorial cinematic plays on the first entry; a second cinematic waits for ClientCinematicState Ended" do
+    zone =
+      start_zone(
+        world_id: 3460,
+        instance_id: 900_000 + System.unique_integer([:positive]),
+        scripts: [{:map, :all, TutorialMap, nil}, {:map, :all, NorthernWildsMapScript, nil}]
+      )
+
     guid = enter(zone, connection())
 
     # Both scripts queue a cinematic: the tutorial's (50 s) plays, Northern Wilds' waits.

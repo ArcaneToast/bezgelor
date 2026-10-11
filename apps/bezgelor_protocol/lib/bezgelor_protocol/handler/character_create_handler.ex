@@ -30,6 +30,7 @@ defmodule BezgelorProtocol.Handler.CharacterCreateHandler do
   alias BezgelorData.Store
   alias BezgelorDb.{Characters, Inventory}
   alias BezgelorCore.Zone
+  alias BezgelorProtocol.CreationStart
 
   require Logger
 
@@ -148,8 +149,26 @@ defmodule BezgelorProtocol.Handler.CharacterCreateHandler do
         Map.get(creation_entry, :characterCreationStartEnum) ||
         4
 
-    # Get starting location based on creation type and faction
-    spawn = Zone.starting_location(creation_start, faction_id)
+    case CreationStart.reserve(creation_entry, account_id) do
+      :ok ->
+        create_with_start(account_id, packet, creation_entry, state, race, class, sex, faction_id, creation_start)
+
+      {:error, reason} ->
+        Logger.warning(
+          "[CharacterCreate] Account #{account_id}: creation #{packet.character_creation_id} refused (#{reason})"
+        )
+
+        response = ServerCharacterCreate.failure(reason)
+        {:reply_world_encrypted, :server_character_create, encode_packet(response), state}
+    end
+  end
+
+  defp create_with_start(account_id, packet, creation_entry, state, race, class, sex, faction_id, creation_start) do
+    # The start type's location (the Veteran start depends on the race) and the
+    # template's experience (Veteran rows carry level 3's, Level 50 rows level 50's).
+    spawn = Zone.starting_location(creation_start, faction_id, race)
+    total_xp = CreationStart.experience(creation_entry)
+    level = CreationStart.level_for_xp(total_xp)
 
     # Get current realm ID
     realm_id = Application.get_env(:bezgelor_realm, :realm_id, 1)
@@ -174,7 +193,9 @@ defmodule BezgelorProtocol.Handler.CharacterCreateHandler do
       rotation_x: elem(spawn.rotation, 0),
       rotation_y: elem(spawn.rotation, 1),
       rotation_z: elem(spawn.rotation, 2),
-      active_path: packet.path
+      active_path: packet.path,
+      level: level,
+      total_xp: total_xp
     }
 
     # Convert customization data
@@ -185,13 +206,27 @@ defmodule BezgelorProtocol.Handler.CharacterCreateHandler do
     visuals = compute_visuals(race, sex, packet.labels, packet.values)
     customization_attrs = Map.put(customization_attrs, :visuals, visuals)
 
-    case Characters.create_character(account_id, character_attrs, customization_attrs) do
+    result = Characters.create_character(account_id, character_attrs, customization_attrs)
+    if not match?({:ok, _}, result), do: CreationStart.refund(creation_entry, account_id)
+
+    case result do
       {:ok, character} ->
         Logger.info("Created character '#{character.name}' (ID: #{character.id}) for account #{account_id} in world #{character.world_id}")
 
         # Initialize inventory bags and add starting gear
         Inventory.init_bags(character.id)
         add_starting_gear(character.id, creation_entry)
+
+        Logger.info(
+          "[CharacterCreate] #{character.name}: start #{CreationStart.name(creation_start)}, level #{level}, world #{spawn.world_id}"
+        )
+
+        :telemetry.execute([:bezgelor, :character, :created], %{count: 1}, %{
+          start: CreationStart.name(creation_start),
+          faction: faction_id,
+          race: race,
+          level: level
+        })
 
         response = ServerCharacterCreate.success(character.id, character.world_id)
         {:reply_world_encrypted, :server_character_create, encode_packet(response), state}

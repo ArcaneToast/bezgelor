@@ -74,6 +74,12 @@ defmodule BezgelorWorld.Script do
   (QuestState numbers, nil when not in the log), `on_objective_update(player,
   quest_id, index, progress, ctx)`.
 
+  Map and creature (an extension of NF): `on_activate(player, unit, kind, ctx)`
+  when a player activates (`:activate` cast, `:plain`) or interacts with
+  (`:interact`) a creature unit (the unit's own scripts, and the map's).
+  Map scripts may also define the quest hooks below: they hear every quest of
+  the zone's players (the tutorials).
+
   Spell (NF ISpellScript, which has no hooks yet): `on_cast(caster_guid,
   spell4_id, target_guids, ctx)` when a player's cast of the spell executes.
 
@@ -140,6 +146,8 @@ defmodule BezgelorWorld.Script do
   @callback on_cast(non_neg_integer(), non_neg_integer(), [non_neg_integer()], Context.t()) ::
               result()
 
+  @callback on_activate(entity(), entity(), :activate | :plain | :interact, Context.t()) :: result()
+
   @callback on_public_event_status(term(), Context.t()) :: result()
   @callback on_public_event_phase(non_neg_integer(), Context.t()) :: result()
   @callback on_objective_status(non_neg_integer(), non_neg_integer(), Context.t()) :: result()
@@ -175,6 +183,7 @@ defmodule BezgelorWorld.Script do
                       on_quest_state_change: 5,
                       on_objective_update: 5,
                       on_cast: 4,
+                      on_activate: 4,
                       on_public_event_status: 2,
                       on_public_event_phase: 2,
                       on_objective_status: 3,

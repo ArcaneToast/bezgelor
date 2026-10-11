@@ -19,7 +19,8 @@ defmodule BezgelorWorld.ScriptCase do
     with explicit script bindings (`scripts:` - `{type, ids, module, args}`,
     the same shape as `zone_data[:scripts]`), stopped when the test ends.
     `world_id:` picks the world (its static spawns load, its registry
-    bindings don't apply unless listed).
+    bindings don't apply unless listed); `instance:` makes it an instanced
+    map's instance (`%{kind: :tutorial, ...}`: the instance data's spawns load).
   * `connection/0` - a fake player connection: every packet sent to it is
     forwarded to the test as `{:sent, opcode, payload, verdict}`, where the
     verdict is the client oracle's (`:ok` when the oracle isn't available).
@@ -59,6 +60,7 @@ defmodule BezgelorWorld.ScriptCase do
     zone_data =
       %{id: world_id, name: "Script test", scripts: Keyword.get(opts, :scripts, [])}
       |> then(&if(pe = opts[:public_events], do: Map.put(&1, :public_events, pe), else: &1))
+      |> then(&if(i = opts[:instance], do: Map.put(&1, :instance, i), else: &1))
     {:ok, pid} = InstanceSupervisor.start_instance(world_id, instance_id, zone_data)
     ExUnit.Callbacks.on_exit(fn -> InstanceSupervisor.stop_instance(world_id, instance_id) end)
     allow_database(pid)

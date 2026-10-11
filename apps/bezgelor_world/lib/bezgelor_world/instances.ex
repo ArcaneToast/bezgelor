@@ -156,7 +156,8 @@ defmodule BezgelorWorld.Instances do
     cid = session[:character_id]
     world_id = location.world_id
     difficulty = Rules.difficulty(Map.get(opts, :difficulty, 0))
-    group_id = BezgelorWorld.Group.Manager.group_id(cid)
+    # A tutorial is the player's own, grouped or not.
+    group_id = if Rules.tutorial?(world_id), do: nil, else: BezgelorWorld.Group.Manager.group_id(cid)
 
     req = %{
       character_id: cid,
@@ -266,14 +267,33 @@ defmodule BezgelorWorld.Instances do
            %{instance_return: return_location}}
 
         {:error, reason} ->
-          location = return_location || default_return(spawn.world_id, character)
-          Logger.info("[Instance] #{character.name} logs in out of world #{spawn.world_id} (#{reason})")
-          safe_db(fn -> BezgelorDb.Instances.clear_return(character.id) end)
-          {Map.merge(location, %{instance_id: @open_world, instance: nil}), %{}}
+          if Rules.tutorial?(spawn.world_id),
+            do: tutorial_login(character, spawn, reason),
+            else: leave_on_login(character, spawn, return_location, reason)
       end
     else
       {spawn, %{}}
     end
+  end
+
+  # A player logging into a tutorial whose instance has gone gets a new one
+  # where they stood: the tutorial's progress is the quest log.
+  defp tutorial_login(character, spawn, reason) do
+    case enter(%{character_id: character.id}, spawn, %{}) do
+      {:ok, located} ->
+        Logger.info("[Instance] #{character.name} logs into a new tutorial instance of world #{spawn.world_id} (#{reason})")
+        {located, %{}}
+
+      {:error, error} ->
+        leave_on_login(character, spawn, nil, error)
+    end
+  end
+
+  defp leave_on_login(character, spawn, return_location, reason) do
+    location = return_location || default_return(spawn.world_id, character)
+    Logger.info("[Instance] #{character.name} logs in out of world #{spawn.world_id} (#{reason})")
+    safe_db(fn -> BezgelorDb.Instances.clear_return(character.id) end)
+    {Map.merge(location, %{instance_id: @open_world, instance: nil}), %{}}
   end
 
   defp login_instance(character, spawn, ret) do
