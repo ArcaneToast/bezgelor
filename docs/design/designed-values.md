@@ -1651,6 +1651,35 @@ as choices; only what we picked is here.
   they are open to every player when `gm_commands_for_all` is on. Status: user
   decision (master plan decision 3) for the currency.
 
+## Observability (F9)
+
+- **Alert rules: zone tick p95 above 125 ms, a zone silent for 5 s, more than 5
+  script errors per minute** — the tick budget is 250 ms, so 125 ms leaves
+  headroom before ticks queue; five seconds is twenty missed ticks; a script
+  that fails repeatedly is disabled by `Zone.Scripts`, so a few per minute is
+  already a pattern — `BezgelorWorld.Telemetry.Alerts` (`config :bezgelor_world,
+  :alerts`) — designed.
+- **Tick statistics over the last 256 ticks per zone (about 64 s); history of
+  360 samples taken every 5 s (30 minutes), 120 shown** — enough to see a spike
+  and its aftermath without memory growth — `Telemetry.Store`
+  (`:metrics_sample_ms`) — designed.
+- **1 packet in 64 is timed, every packet counted** — a distribution without
+  per-packet cost — `BezgelorProtocol.PacketStats` — designed.
+- **Per-packet debug logging is off by default in development**
+  (`log_levels: [packets: :info]`) — the file log takes debug and filled with
+  packet lines — `config/dev.exs`, `Telemetry.LogLevels` — designed.
+- **Log level changes from the portal last until restart and are audited**
+  (`logging.set_level`) — permanent defaults belong in config, reviewed in
+  code — `LoggingLive` — designed.
+- **`/health` answers 503 only when the database or an enabled listener is down;
+  an alert or a stalled zone is `degraded` with 200** — a restart rule on
+  `degraded` would loop on a busy but working server — `BezgelorApi.Health` —
+  designed.
+- **Metrics permissions: `server.view_metrics` (metrics, LiveDashboard, alerts) and
+  `server.set_log_levels` (changing levels); Admin role gets view only** —
+  LiveDashboard exposes process and ETS internals — `seeds/permissions.exs`,
+  `seeds/roles.exs` — designed.
+
 ## Logging, testing and tooling
 
 - **The headless client oracle-checks each received batch in parallel**

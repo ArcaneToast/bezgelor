@@ -100,6 +100,7 @@ defmodule BezgelorWorld.Mail.Service do
 
   @impl true
   def init(_opts) do
+    Logger.metadata(service: :mail)
     Process.send_after(self(), :tick, @tick_ms)
     {:ok, %{known: %{}, sends: %{}, last_tick: DateTime.utc_now(), ticks: 0, sweeping: false}}
   end

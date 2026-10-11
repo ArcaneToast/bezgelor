@@ -10,6 +10,8 @@ defmodule BezgelorPortalWeb.Admin.AdminDashboardLive do
   use BezgelorPortalWeb, :live_view
 
   alias BezgelorDb.{Accounts, Authorization}
+  alias BezgelorPortalWeb.Admin.MetricsLive
+  alias BezgelorWorld.Telemetry.Alerts
 
   @impl true
   def mount(_params, _session, socket) do
@@ -28,15 +30,26 @@ defmodule BezgelorPortalWeb.Admin.AdminDashboardLive do
         []
       end
 
+    # Active alert rules (zone tick p95, script errors), for those who may see metrics.
+    if connected?(socket), do: :timer.send_interval(10_000, self(), :refresh_alerts)
+
     {:ok,
      assign(socket,
        page_title: "Admin Dashboard",
        permissions: permission_keys,
        stats: stats,
-       recent_actions: recent_actions
+       recent_actions: recent_actions,
+       alerts: alerts_for(permission_keys)
      ),
      layout: {BezgelorPortalWeb.Layouts, :admin}}
   end
+
+  @impl true
+  def handle_info(:refresh_alerts, socket),
+    do: {:noreply, assign(socket, alerts: alerts_for(socket.assigns.permissions))}
+
+  defp alerts_for(permission_keys),
+    do: if("server.view_metrics" in permission_keys, do: Alerts.active(), else: [])
 
   @impl true
   def render(assigns) do
@@ -46,6 +59,8 @@ defmodule BezgelorPortalWeb.Admin.AdminDashboardLive do
         <h1 class="text-3xl font-bold">Admin Dashboard</h1>
         <p class="text-base-content/70 mt-1">Welcome to the administration panel</p>
       </div>
+
+      <MetricsLive.alert_banner alerts={@alerts} />
 
       <!-- Stats Cards -->
       <div class="stats shadow w-full bg-base-100">
@@ -129,6 +144,14 @@ defmodule BezgelorPortalWeb.Admin.AdminDashboardLive do
               description="Manage roles and permissions"
               href="/admin/roles"
               icon="hero-shield-check"
+            />
+
+            <.admin_card
+              :if={"server.view_metrics" in @permissions}
+              title="Server Metrics"
+              description="Zone tick times, players, gameplay rates, alerts"
+              href="/admin/metrics"
+              icon="hero-chart-bar"
             />
 
             <.admin_card

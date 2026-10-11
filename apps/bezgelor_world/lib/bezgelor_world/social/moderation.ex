@@ -203,6 +203,7 @@ defmodule BezgelorWorld.Social.Moderation do
 
   @impl true
   def init(_opts) do
+    Logger.metadata(service: :moderation)
     load_mutes()
     Process.send_after(self(), :flush, @flush_ms)
     Process.send_after(self(), :sweep, @sweep_ms)

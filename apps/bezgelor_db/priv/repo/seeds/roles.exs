@@ -101,6 +101,7 @@ roles_config = [
       "pvp.view_stats",
       # Server
       "server.view_logs",
+      "server.view_metrics",
       # Chat moderation
       "chat.view_logs",
       "chat.mute",

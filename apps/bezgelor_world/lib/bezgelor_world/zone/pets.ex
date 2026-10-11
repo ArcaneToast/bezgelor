@@ -58,7 +58,7 @@ defmodule BezgelorWorld.Zone.Pets do
           introduce(state, guid)
           send_to(info, %ServerPetSpawned{pet_unit_id: guid, summoning_spell4_id: spell4_id})
           Logger.info("[Pets] #{owner} summoned pet #{guid} (creature #{creature_id}, spell #{spell4_id})")
-          :telemetry.execute([:bezgelor, :pets, :summon], %{count: 1}, %{creature_id: creature_id})
+          :telemetry.execute([:bezgelor, :pet, :summon], %{count: 1}, %{creature_id: creature_id})
 
           put_in(state.player_info[owner], Map.update(info, :pets, %{guid => pet}, &Map.put(&1, guid, pet)))
 

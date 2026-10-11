@@ -1,0 +1,136 @@
+defmodule BezgelorPortalWeb.Admin.MetricsLiveTest do
+  @moduledoc "The /admin/metrics page, its permission, the dashboard alert banner and LiveDashboard (foundation F9)."
+  use BezgelorPortalWeb.AdminLiveCase, async: false
+
+  @moduletag permissions: ["server.view_metrics"]
+
+  alias BezgelorWorld.Telemetry.Store
+
+  defp tick(zone_id, ms, extra \\ %{}) do
+    :telemetry.execute(
+      [:bezgelor, :zone, :tick, :stop],
+      %{duration: System.convert_time_unit(ms, :millisecond, :native)},
+      Map.merge(%{zone_id: zone_id, instance_id: 1, players: 2, creatures: 30, queue_len: 1}, extra)
+    )
+  end
+
+  setup do
+    Store.reset()
+    on_exit(fn -> Store.reset() end)
+    :ok
+  end
+
+  test "renders the stats, the charts and the counters before any data", %{conn: conn} do
+    {:ok, _view, html} = live(conn, ~p"/admin/metrics")
+
+    assert html =~ "Server Metrics"
+    assert html =~ "Players online"
+    assert html =~ "chart-tick-p95"
+    assert html =~ "Zone tick p95"
+    assert html =~ "chart-connections"
+    assert html =~ "chart-memory"
+    assert html =~ "No zone instance has ticked yet"
+    assert html =~ "Unhandled spell effects"
+    assert html =~ ~s(href="/admin/dashboard")
+  end
+
+  test "shows a zone's tick times and population, and charts them", %{conn: conn} do
+    for ms <- [3, 4, 5, 6, 50], do: tick(8_801, ms)
+    Store.sample_now()
+    Process.sleep(5)
+    for ms <- [3, 4], do: tick(8_801, ms)
+    Store.sample_now()
+
+    {:ok, view, html} = live(conn, ~p"/admin/metrics")
+
+    assert html =~ "zone-8801-1"
+    assert has_element?(view, "#zone-8801-1", "30")
+    assert html =~ "Zone 8801/1"
+    # A line was drawn for the zone in the tick chart.
+    assert has_element?(view, "#chart-tick-p95 polyline")
+    # The alert threshold line is dashed.
+    assert has_element?(view, "#chart-tick-p95 line[stroke-dasharray]")
+  end
+
+  test "the counters table lists totals and the page refreshes on the poll", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/admin/metrics")
+    refute has_element?(view, "#counter-kills", "7")
+
+    for _ <- 1..7, do: :telemetry.execute([:bezgelor, :combat, :kill], %{count: 1}, %{zone_id: 1})
+    Store.sample_now()
+    send(view.pid, :refresh)
+
+    assert has_element?(view, "#counter-kills", "7")
+  end
+
+  test "active alerts show as a banner", %{conn: conn} do
+    :ets.insert(:bezgelor_alerts, {
+      :active,
+      [%{id: :x, rule: :zone_tick_p95, severity: :warning, message: "zone 3/1: tick p95 180.0 ms exceeds 125 ms", since: 0}]
+    })
+
+    on_exit(fn -> :ets.insert(:bezgelor_alerts, {:active, []}) end)
+
+    {:ok, view, _html} = live(conn, ~p"/admin/metrics")
+    assert has_element?(view, "#alert-banner", "zone 3/1: tick p95 180.0 ms")
+
+    # ... and on the admin dashboard.
+    {:ok, dash, _html} = live(conn, ~p"/admin")
+    assert has_element?(dash, "#alert-banner", "tick p95 180.0 ms")
+  end
+
+  describe "permissions" do
+    @tag permissions: ["server.view_logs"]
+    test "an admin without server.view_metrics is sent back to the admin dashboard", %{conn: conn} do
+      assert {:error, {:redirect, %{to: "/admin", flash: flash}}} = live(conn, ~p"/admin/metrics")
+      assert flash["error"] =~ "server.view_metrics"
+    end
+
+    @tag permissions: ["server.view_logs"]
+    test "the admin dashboard shows no alerts without the permission", %{conn: conn} do
+      :ets.insert(:bezgelor_alerts, {
+        :active,
+        [%{id: :y, rule: :script_errors, severity: :warning, message: "script errors: 9.0 per minute exceeds 5", since: 0}]
+      })
+
+      on_exit(fn -> :ets.insert(:bezgelor_alerts, {:active, []}) end)
+
+      {:ok, dash, _html} = live(conn, ~p"/admin")
+      refute has_element?(dash, "#alert-banner")
+    end
+
+    test "a visitor who is not logged in goes to the login page" do
+      conn = Phoenix.ConnTest.build_conn()
+      assert {:error, {:redirect, %{to: "/login"}}} = live(conn, ~p"/admin/metrics")
+    end
+  end
+
+  describe "LiveDashboard (/admin/dashboard)" do
+    test "an admin with server.view_metrics gets the dashboard", %{conn: conn} do
+      conn = get(conn, "/admin/dashboard/home")
+      assert html_response(conn, 200) =~ "LiveDashboard"
+    end
+
+    test "the metrics page lists the game server's metrics", %{conn: conn} do
+      {:ok, _view, html} = live(conn, "/admin/dashboard/metrics?nav=bezgelor")
+      assert html =~ "Metrics"
+      assert html =~ "bezgelor"
+    end
+
+    test "the Ecto page is configured for the repo", %{conn: conn} do
+      conn = get(conn, "/admin/dashboard/ecto_stats")
+      assert html_response(conn, 200) =~ "LiveDashboard"
+    end
+
+    @tag permissions: ["server.view_logs"]
+    test "other admins are redirected", %{conn: conn} do
+      conn = get(conn, "/admin/dashboard/home")
+      assert redirected_to(conn) == "/admin"
+    end
+
+    test "a visitor who is not logged in is redirected to the login page" do
+      conn = get(Phoenix.ConnTest.build_conn(), "/admin/dashboard/home")
+      assert redirected_to(conn) == "/login"
+    end
+  end
+end

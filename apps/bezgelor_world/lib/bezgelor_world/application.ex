@@ -33,6 +33,9 @@ defmodule BezgelorWorld.Application do
 
     # Realm-wide processes; each zone instance owns its own players and creatures.
     base_children = [
+      # Metrics store, poller and alert rules (foundation F9); first, so the
+      # zones' first ticks are recorded.
+      BezgelorWorld.Telemetry,
       BezgelorWorld.WorldManager,
       # Registry for zone instance processes
       {Registry, keys: :unique, name: BezgelorWorld.ZoneRegistry},
@@ -88,6 +91,7 @@ defmodule BezgelorWorld.Application do
     BezgelorWorld.CreatureViewers.init_table()
     BezgelorWorld.Social.Tables.init()
     BezgelorWorld.Spell.EffectCoverage.init_table()
+    BezgelorProtocol.PacketStats.init()
 
     result = Supervisor.start_link(children, opts)
 

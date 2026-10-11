@@ -1,6 +1,8 @@
 defmodule BezgelorPortalWeb.Router do
   use BezgelorPortalWeb, :router
 
+  import Phoenix.LiveDashboard.Router
+
   pipeline :browser do
     plug :accepts, ["html"]
     plug :fetch_session
@@ -128,6 +130,10 @@ defmodule BezgelorPortalWeb.Router do
       # Server Operations
       live "/server", ServerLive, :index
 
+      # Observability (F9): live metrics, alerts, per-subsystem log levels
+      live "/metrics", MetricsLive, :index
+      live "/logging", LoggingLive, :index
+
       # Social: presence and friend graphs, chat moderation
       live "/social", SocialLive, :index
       live "/chat", ChatLive, :index
@@ -135,6 +141,18 @@ defmodule BezgelorPortalWeb.Router do
       # Analytics
       live "/analytics", AnalyticsLive, :index
     end
+  end
+
+  # Phoenix LiveDashboard (metrics, request logger, processes, ETS, Ecto stats):
+  # admins with the server.view_metrics permission (and TOTP), like the other admin pages.
+  scope "/admin" do
+    pipe_through :browser
+
+    live_dashboard "/dashboard",
+      metrics: BezgelorPortalWeb.Telemetry,
+      ecto_repos: [BezgelorDb.Repo],
+      live_session_name: :admin_live_dashboard,
+      on_mount: [{BezgelorPortalWeb.Live.Hooks, {:require_permission, "server.view_metrics"}}]
   end
 
   # Development routes - mailbox preview and tracing

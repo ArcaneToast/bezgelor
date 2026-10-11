@@ -68,6 +68,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.Zone.AppearanceHooks
   alias BezgelorWorld.Spell.{Caster, DefaultAttack, PlayerProperties, Unit}
   alias BezgelorWorld.Zone.Creatures
+  alias BezgelorWorld.Telemetry.Observe
 
   import Bitwise, only: [|||: 2]
 
@@ -769,6 +770,7 @@ defmodule BezgelorWorld.Zone.Instance do
       loot: Loot.new()
     }
 
+    Logger.metadata(zone_id: zone_id, instance_id: instance_id)
     Logger.info("Zone instance started: #{zone_data[:name] || zone_id} (instance #{instance_id})")
 
     # Load creature spawns asynchronously after init completes
@@ -1608,14 +1610,17 @@ defmodule BezgelorWorld.Zone.Instance do
     do: {:noreply, apply_spec_auras(state, guid, remove, cast)}
 
   # Creature AI: combat every tick, idle movement and aggro every @idle_ticks.
-  def handle_info({:creature_tick, n}, state) do
+  def handle_info({:creature_tick, n}, state),
+    do: Observe.zone_tick(state, fn -> handle_info({:creature_tick_run, n}, state) end)
+
+  def handle_info({:creature_tick_run, n}, state) do
     Process.send_after(self(), {:creature_tick, n + 1}, @creature_tick_ms)
     now = now()
 
     {zone_creatures, casts} =
-      Creatures.tick(state.zone_creatures, combat_players(state), now,
-        idle: rem(n, @idle_ticks) == 0
-      )
+      Observe.creature_tick(state.zone_id, fn ->
+        Creatures.tick(state.zone_creatures, combat_players(state), now, idle: rem(n, @idle_ticks) == 0)
+      end)
 
     state = %{state | zone_creatures: zone_creatures}
 

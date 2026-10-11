@@ -40,7 +40,7 @@ defmodule BezgelorProtocol.Connection do
   use GenServer
   require Logger
 
-  alias BezgelorProtocol.{Framing, Opcode, PacketWriter}
+  alias BezgelorProtocol.{Framing, Opcode, PacketStats, PacketWriter}
   alias BezgelorCrypto.PacketCrypt
   alias BezgelorDb.Characters
 
@@ -459,6 +459,7 @@ defmodule BezgelorProtocol.Connection do
          payload
        ) do
     opcode_int = opcode
+    stats_started = PacketStats.sent_start()
 
     # Build inner packet: opcode (16 bits) + payload
     inner =
@@ -482,6 +483,8 @@ defmodule BezgelorProtocol.Connection do
         # Frame with ServerRealmEncrypted opcode (0x03DC) for world server
         packet =
           Framing.frame_packet(Opcode.to_integer(:server_realm_encrypted), encrypted_payload)
+
+        PacketStats.sent_stop(stats_started, opcode_int, byte_size(packet))
 
         case transport.send(socket, packet) do
           :ok ->

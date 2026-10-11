@@ -41,7 +41,9 @@ defmodule BezgelorWorld.MixProject do
       {:bezgelor_protocol, in_umbrella: true},
       {:bezgelor_db, in_umbrella: true},
       {:bezgelor_core, in_umbrella: true},
-      {:bezgelor_data, in_umbrella: true}
+      {:bezgelor_data, in_umbrella: true},
+      {:telemetry_metrics, "~> 1.0"},
+      {:telemetry_poller, "~> 1.0"}
     ]
   end
 end

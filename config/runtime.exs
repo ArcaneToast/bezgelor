@@ -23,6 +23,20 @@ end
 config :bezgelor_portal, BezgelorPortalWeb.Endpoint,
   http: [port: String.to_integer(System.get_env("PORT", "4000"))]
 
+# LOG_FORMAT=json: one JSON object per log line with every metadata key
+# (BezgelorCore.LogFormatter.JSON), for log shipping. Unset: the readable console
+# format. LOG_LEVEL (debug, info, warning, error) sets the primary level in
+# production (config/prod.exs defaults to info).
+if System.get_env("LOG_FORMAT") == "json" do
+  config :logger, :default_formatter,
+    format: {BezgelorCore.LogFormatter.JSON, :format},
+    metadata: :all
+end
+
+if config_env() == :prod and System.get_env("LOG_LEVEL") in ~w(debug info notice warning error) do
+  config :logger, level: String.to_existing_atom(System.get_env("LOG_LEVEL"))
+end
+
 if config_env() == :prod do
   # The secret key base is used to sign/encrypt cookies and other secrets.
   # A default value is used in config/dev.exs and config/test.exs but you

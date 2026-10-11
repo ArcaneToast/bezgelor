@@ -186,6 +186,8 @@ defmodule BezgelorWorld.Zone.Scripts do
         )
 
       started = System.monotonic_time()
+      # Log lines of the hook (and its failure) carry the script's name.
+      Logger.metadata(script: instance.name)
 
       try do
         result = apply(module, hook, args ++ [ctx])
@@ -196,6 +198,8 @@ defmodule BezgelorWorld.Zone.Scripts do
         kind, reason ->
           telemetry_hook(instance, hook, zone, started, :error)
           {failed(s, instance, hook, kind, reason, __STACKTRACE__, zone), []}
+      after
+        Logger.metadata(script: nil)
       end
     else
       _ -> {s, []}
