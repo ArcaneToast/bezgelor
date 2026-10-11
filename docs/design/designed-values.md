@@ -1847,6 +1847,113 @@ from the client's own GameFormula rows (764, 872, 1044, 1159, 744, 1020, 945).
   `guild.<action>` to the audit log.** Where: `seeds/permissions.exs`,
   `seeds/roles.exs`, `Admin.GuildDetailLive`. Status: designed.
 
+## Housing
+
+Research: `docs/research/2026-10-11-housing.md`. Values the client gives
+(GameFormula 1035 owned-decor limit 1000, 1178 placed limit 500,
+HousingDecorLimitCategory limits, HousingDecorInfo prices and scale ranges,
+residence names 3-24 from the client's text filter, the plug vendor's
+ListType 0) and NF's (the residence property 35, "<name>'s House", the
+Construction Yard on plot 0, 100 decor per message, the random list of 50)
+are not listed.
+
+- **A character owns a residence from level 14**, created at the first map
+  entry at that level (or by `!house`, a visit home or an admin action);
+  ServerHousingBasics carries its id, which makes the House recall entry and
+  the Stuck window's Home button appear. NF creates it on the first teleport
+  there and has no level. Basis: period knowledge (housing opened at 14).
+  Where: `Housing.min_level/0` (`config :bezgelor_world, :housing_min_level`).
+  Status: designed; client check.
+- **One zone instance per residence (instance owner `{:residence, id}`),
+  joined by visitors, exempt from the instance creation limit, unloaded 600 s
+  after it empties** (the F4 timer). Where: `Housing.instance_request/2`,
+  `Instances.Directory`. Status: designed (NF: ResidenceInstancedMap).
+- **The residence's zone writes each change to the database at once** (NF
+  saves dirty fields every 60 s), so a crash loses nothing; a residence zone
+  has no creatures, so the writes never delay a tick. Where:
+  `Zone.HousingHooks`. Status: designed.
+- **Logging in inside a residence world puts the character back in that
+  residence if it may still visit it (its instance started again if it had
+  unloaded), else in its own residence, at its saved position** (every
+  residence has the same layout). NF: the player's own residence. Where:
+  `Housing.login_spawn/2`. Status: designed.
+- **Privacy: public everyone; neighbours only neighbours and roommates;
+  roommates only roommates; private the owner. GMs bypass it.** NF refuses
+  Private and has TODOs for the other two. Where: `Housing.Rules.may_visit?/2`.
+  Status: designed.
+- **When the privacy tightens or a neighbour is evicted, visitors who may no
+  longer stay are sent back where they came from (with Visit_Private).** NF
+  leaves them. Where: `Zone.HousingHooks.remove_unwelcome/2`. Status: designed.
+- **Roommates may place, move, crate, buy and destroy decor and change the
+  interior wallpaper; remodel, rename, privacy, flags and plugs are the
+  owner's.** Basis: the Lua housing datachron ("Roommates can only modify
+  interior & exterior decor"); NF: owner only (roommate TODO). Where:
+  `Housing.Rules.may_decorate?/1`, `may_manage?/1`. Status: designed.
+- **Decor positions are checked against a box of ±1024 horizontally and
+  -4096..4096 vertically around the property origin** (the client sends
+  property-relative positions, NF's commented `IsValidPlotForPosition`);
+  out of it: Decor_InvalidPosition (20) and the decor's real place is sent
+  back. Only rejects garbage; the client does the real placement checks.
+  Where: `Housing.Rules.bounds/0`. Status: designed; to tune.
+- **A free-placed or landscape decor's scale of 0 is taken as 1.0; scales
+  outside HousingDecorInfo minScale..maxScale are refused** (the client's own
+  clamp wasn't found); rotations are normalized, a zero quaternion refused.
+  Where: `Housing.Rules.validate_placement/3`. Status: designed.
+- **Destroying placed decor is allowed** (HousingLib's DestroyDecor sends it);
+  NF only destroys crated decor. Where: `Housing.Residence.delete_decor/2`.
+  Status: designed (NF deviation).
+- **Buying decor charges its HousingDecorInfo cost in its currency, taken in
+  the same transaction as the decor is created** (NF has the charge commented
+  out); too little: Decor_CannotAfford (21). The UseServiceToken bit is
+  ignored. Where: `Zone.HousingHooks.pay/3`. Status: designed.
+- **Remodelling charges each changed option's table cost** (HousingDecorInfo
+  for roof, entryway, door; HousingWallpaperInfo for wallpaper, sky, music,
+  ground; the interior wallpaper slots their HousingDecorInfo cost); NF
+  charges nothing. Where: `Housing.Rules.remodel/2`. Status: designed.
+- **Interior wallpaper is kept as wallpaper decor (DecorType 3) with its slot
+  in a hook_index column NF doesn't have.** Where: `residence_decor.hook_index`,
+  `Housing.Residence.set_wallpaper/3`. Status: designed.
+- **Plugs: house plugs (HousingPlotType 42-45) only on plot 0 (type 42), any
+  other plug only on a plot of its own type; offered on the plug vendor unless
+  flagged 0x2; free; built in HousingBuild's pre-delay plus build times
+  (InProgress, then Complete); a build interrupted by an unload is complete on
+  reload; removing plot 0's plug brings the Construction Yard back and crates
+  the plot's decor (ServerHousingCrateAllDecorOnPlot). Repair, upkeep,
+  contributions, harvests, buffs and challenges are stubs.** NF's SetPlug is a
+  TODO and its plug handler empty. Where: `Housing.Rules.plug_fits?/2`,
+  `build_ms/1`, `vendor_plug?/1`, `Zone.HousingHooks.plug_request/5`.
+  Status: designed; plug prices to design with the economy.
+- **A plug entity's world is the plug's `worldIdPlug0n` for its facing
+  (n = 0..3)**; NF always uses 00. Where: `Zone.HousingHooks.plug_entity/3`.
+  Status: designed; client check.
+- **Neighbours are mutual**: an accepted invite links both residences, an
+  eviction unlinks both. Both players must own a residence and be of the same
+  faction; 50 neighbours at most; an invite waits 60 s (Neighbour_RequestTimedOut
+  to the inviter after). Permission 2 (Account) only for the owner's own
+  characters. NF has no neighbour storage or logic. Where:
+  `Housing.Neighbours` (`limit/0`, `invite_timeout_ms/0`), `Housing.Invites`.
+  Status: designed.
+- **The random residence list carries each owner's character identity**, so
+  ClientHousingVisit's identity is always a character's (as
+  VisitNeighborResidence's is). NF sends the residence identity. Where:
+  `Housing.random_list/1`. Status: designed (NF deviation).
+- **Privacy changes, renames, visits and Take me home work from anywhere**
+  (NF requires a residence map; the client only offers them there). Where:
+  `Housing`. Status: designed.
+- **ClientGameCommand's first u32 is taken as the GameCommand id** (0x12
+  bind point recall, 0x13 GoToHouse casts Spell4 38408, 0x14 EscapeHouse
+  casts 41323) and every message is logged. Which field carries the command
+  isn't settled. Where: `Handler.GameCommandHandler`. Status: designed;
+  client check.
+- **HousingEscape (effect 0x74) takes the caster out to its return location;
+  HousingTeleport (0x16) to its residence's entrance.** NF handles neither.
+  Where: `Spell.Caster`, `Zone.HousingHooks.escape/2`, `recall/2`.
+  Status: designed.
+- **New plots: the Construction Yard's BuildState is InProgress (NF's value);
+  placed plugs end Complete.** The client keeps a housing world's loading
+  screen until each plot's internal state allows it; NF's values are known to
+  load. Status: designed; client check (loading screen).
+
 ## Admin portal
 
 - **Loot page permissions:** `loot.view` (tables, simulator, recent drops;

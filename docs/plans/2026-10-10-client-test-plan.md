@@ -496,6 +496,26 @@ The full audit and its 11-item checklist (C1-C11) are in
    then, within 10 s, Plasma Blast (5 s) on the same creature. The second
    taunt lasts 75% (about 3.75 s).
 
+## V. Housing core: residence, decor, remodel, privacy, plugs, neighbours (new)
+
+Full steps in `docs/research/2026-10-11-housing.md` ("Client test
+checklist"). In short:
+
+1. Level 3: no House in the recall menu. `!character level 14`, relog: House
+   appears (and `/stuck` Home); `!house info`.
+2. `!house`: the sky plot, the housing bar, the datachron panel (if the
+   loading screen hangs, report it). Escape on the bar: back out. Recall menu
+   House and `/stuck` Home: home again.
+3. `!house decor add 29 3`: place, move, rotate, scale, crate, destroy;
+   relog: kept. Buy from the Vendor with credits.
+4. Remodel roof, door, sky, music; rename; plugs (`!house plug 0 80`, a Water
+   Well on a small plot).
+5. Privacy Private / Public. Second account: neighbour invite and accept,
+   roommate, visit (sees the decor move), sent out when made private, evict;
+   the random list.
+6. Portal `/admin/housing`: detail, add/remove decor, privacy, teleport,
+   reset; character Housing tabs; audit log.
+
 ## Not in this round
 
 - Loot tables: kills give credits and, half the time, a family junk item
