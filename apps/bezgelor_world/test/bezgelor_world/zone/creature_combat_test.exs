@@ -315,6 +315,28 @@ defmodule BezgelorWorld.Zone.CreatureCombatTest do
     assert conn in CreatureViewers.viewers(guid)
   end
 
+  # Kick (Spell4 58591): Damage plus CCStateSet Knockdown (CCState 8) for 3 s
+  # on the creatures in its telegraph.
+  test "Kick knocks a creature down for 3 s: it stops fighting, then recovers", %{zone: zone, world_id: w} do
+    conn = connection()
+    enter(zone, conn)
+    front = BezgelorCore.Telegraph.point_for_telegraph(@player_pos, :math.pi() / 2, 4.0)
+    guid = snowstalker(w, front)
+    :ok = Instance.update_creature(zone, guid, &put_in(&1.entity.health, 100_000))
+    CreatureViewers.add(guid, conn)
+
+    Instance.cast_spell(zone, @player, %{spell4_base_id: 38017, client_cast_id: 1})
+    set = await(:server_entity_cc_state_set)
+    assert <<^guid::little-32, _::binary>> = set
+    assert BezgelorWorld.Zone.CreatureCombat.cc_states(CreatureManager.get_creature(guid), System.monotonic_time(:millisecond)) |> MapSet.member?(8)
+
+    # Knocked down: no attack for the duration, though it's in combat with us.
+    refute_receive {:sent, :server_spell_start, <<_::little-32, 33251::little-32, _::binary>>, _}, 2_000
+    assert <<^guid::little-32, _::binary>> = await(:server_entity_cc_state_remove, 3_000)
+    await(:server_spell_buff_remove)
+    CreatureViewers.remove(guid, conn)
+  end
+
   test "killing a creature gives experience", %{zone: zone, world_id: w} do
     conn = connection()
     enter(zone, conn)

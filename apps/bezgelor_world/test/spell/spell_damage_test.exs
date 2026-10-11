@@ -123,7 +123,7 @@ defmodule BezgelorWorld.Spell.SpellDamageTest do
       killed_target: false
     }
 
-    # Effect ids: 1 = Damage (CCStateSet isn't handled).
+    # Effect ids: 1 = CCStateSet (Knockdown, 3 s, shown as a debuff), 2 = Damage.
     expected_go =
       encode(%ServerSpellGo{
         server_unique_id: 1,
@@ -135,9 +135,10 @@ defmodule BezgelorWorld.Spell.SpellDamageTest do
             instance_count: 1,
             combat_result: 2,
             effects: [
+              %{spell4_effect_id: 140_382, effect_unique_id: 1, time_remaining: 3000},
               %{
                 spell4_effect_id: 140_383,
-                effect_unique_id: 1,
+                effect_unique_id: 2,
                 time_remaining: -1,
                 damage: damage
               }
@@ -177,12 +178,17 @@ defmodule BezgelorWorld.Spell.SpellDamageTest do
            ]
 
     # The combat log and damage come before SpellGo (NexusForever order).
-    assert Enum.map(actions, &elem(&1, 1)) == [
-             :server_spell_cooldown_start,
-             :server_combat_log,
-             mob.guid,
-             :server_spell_go
+    # Knockdown aura, then the damage (combat log, health), then SpellGo.
+    assert Enum.map(actions, &elem(&1, 0)) == [
+             :to_caster,
+             :apply_aura,
+             :to_all,
+             :damage,
+             :to_all
            ]
+
+    assert {:apply_aura, _, %{cc_state: 8, duration: 3000, cast_id: 1}} =
+             List.keyfind(actions, :apply_aura, 0)
   end
 
   test "Kick misses creatures behind the caster or out of range" do

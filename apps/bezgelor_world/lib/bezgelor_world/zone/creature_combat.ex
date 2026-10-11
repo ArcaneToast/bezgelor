@@ -123,9 +123,44 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
 
   # -- the combat tick --------------------------------------------------------------
 
+  # CCState values that stop a creature acting (Stun, Sleep, Polymorph, Fear,
+  # Hold, Knockdown, Disable, Subdue), that stop it moving (Root) and that stop
+  # it attacking (Disarm, Silence).
+  @cc_incapacitate [0, 1, 5, 6, 7, 8, 12, 24]
+  @cc_root [2]
+  @cc_no_attack [3, 4]
+
+  @doc "The crowd-control states a creature is under now."
+  @spec cc_states(map(), integer()) :: MapSet.t(non_neg_integer())
+  def cc_states(c, now) do
+    for {_id, %{cc_state: cc, expires_at: until}} <- Map.get(c, :auras, %{}),
+        cc != nil and until > now,
+        into: MapSet.new(),
+        do: cc
+  end
+
+  defp under?(states, list), do: Enum.any?(list, &MapSet.member?(states, &1))
+
+  @doc "Crowd control landed: a moving creature stops where it is."
+  @spec held(map(), integer()) :: map()
+  def held(c, now) do
+    case Map.get(c, :move) do
+      nil ->
+        c
+
+      _ ->
+        position = current_position(c, now)
+        send_commands(c, CreatureMovement.stop_commands(position))
+        c |> Map.put(:move, nil) |> then(&%{&1 | entity: %{&1.entity | position: position}})
+    end
+  end
+
   @doc "One combat or evade tick. Returns the new state and the casts to run."
   @spec tick(map(), players(), integer()) :: {map(), [cast()]}
-  def tick(%{ai: %{state: :combat}} = c, players, now), do: fight(c, players, now)
+  def tick(%{ai: %{state: :combat}} = c, players, now) do
+    if under?(cc_states(c, now), @cc_incapacitate), do: {c, []}, else: fight(c, players, now)
+  end
+
   def tick(%{ai: %{state: :evade}} = c, _players, now), do: {evade(c, now), []}
   def tick(c, _players, _now), do: {c, []}
 
@@ -151,11 +186,20 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
         profile = profile(c)
         reach = profile.range + profile.hit_radius + target.hit_radius
 
-        if distance(position, target.position) > reach do
-          {chase(c, position, target, reach - @reach_margin, profile, now), []}
-        else
-          c = stop(c, position, target_guid)
-          attack(c, target_guid, profile, now)
+        cc = cc_states(c, now)
+
+        cond do
+          distance(position, target.position) > reach ->
+            if under?(cc, @cc_root),
+              do: {c, []},
+              else: {chase(c, position, target, reach - @reach_margin, profile, now), []}
+
+          under?(cc, @cc_no_attack) ->
+            {stop(c, position, target_guid), []}
+
+          true ->
+            c = stop(c, position, target_guid)
+            attack(c, target_guid, profile, now)
         end
     end
   end

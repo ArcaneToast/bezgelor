@@ -89,7 +89,8 @@ defmodule BezgelorWorld.Spell.Unit do
       abilities: [],
       action_set: [],
       vitals: %{},
-      auras: []
+      # Spell4 ids of the lasting effects on it (UnderSpell prerequisites).
+      auras: creature_state |> Map.get(:auras, %{}) |> Map.values() |> Enum.map(& &1.spell4_id)
     }
   end
 

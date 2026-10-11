@@ -15,6 +15,8 @@ defmodule BezgelorWorld.Spell.Caster do
     * `{:schedule_queued, delay_ms, channel}` - call `cast_queued/4` for that
       global cooldown channel after the delay
     * `{:schedule_threshold, delay_ms, spell4_id}` - call `threshold_expired/3` after the delay
+    * `{:apply_aura, target_guid, aura}` - a lasting effect (crowd control,
+      property modifier, fluff) lands on a unit for `aura.duration` ms
 
   Threshold (multi-tap) spells, castMethod 6 with a `thresholdTime` and
   Spell4Thresholds rows (e.g. Relentless Strikes 32078 -> 32079 -> 32080): the
@@ -83,7 +85,13 @@ defmodule BezgelorWorld.Spell.Caster do
   @effect_damage 0x08
   @effect_proxy 0x1A
   @effect_teleport 0x41
+  @effect_cc_state_set 0x04
+  @effect_unit_property_modifier 0x0B
+  @effect_fluff 0x11
   @effect_rapid_transport 0x8B
+
+  # Lasting effect types kept as auras on their targets.
+  @aura_types [@effect_cc_state_set, @effect_unit_property_modifier, @effect_fluff]
 
   # CombatResult
   @combat_result_avoid 0
@@ -379,6 +387,12 @@ defmodule BezgelorWorld.Spell.Caster do
         params = %{taxi_node: Map.get(cast, :taxi_node)}
         {targets, effect_actions, proxies} = execute_effects(spell4, unit, targets, world, params)
 
+        effect_actions =
+          Enum.map(effect_actions, fn
+            {:apply_aura, target, aura} -> {:apply_aura, target, Map.put(aura, :cast_id, cast_id)}
+            action -> action
+          end)
+
         # Teleports go after ServerSpellGo: NexusForever's TeleportTo only
         # queues the map change, which happens after the cast has finished.
         {teleports, effect_actions} = Enum.split_with(effect_actions, &match?({:teleport, _, _}, &1))
@@ -650,6 +664,21 @@ defmodule BezgelorWorld.Spell.Caster do
               else: acc
           end)
 
+        # Lasting effects (auras): crowd control, property modifiers and fluff
+        # with a duration land on their targets for that long (see
+        # `{:apply_aura, ...}`).
+        type in @aura_types and (Map.get(effect, :durationTime) || 0) > 0 and
+            Prerequisite.met?(Map.get(effect, :prerequisiteIdCasterApply, 0), caster_unit) ->
+          effect_id = next_effect_id(world)
+
+          targets
+          |> Enum.with_index()
+          |> Enum.reduce({targets, actions, proxies}, fn {t, index}, acc ->
+            if Bitwise.band(t.flags, flags) != 0,
+              do: apply_aura(type, effect, effect_id, t, index, spell4, caster_unit, acc),
+              else: acc
+          end)
+
         # Effects gated on the caster (e.g. the Warrior auto-attack's proxies)
         # only run when it meets their prerequisite.
         type in [@effect_vital_modifier, @effect_damage, @effect_proxy] and
@@ -679,6 +708,36 @@ defmodule BezgelorWorld.Spell.Caster do
           {targets, actions, proxies}
       end
     end)
+  end
+
+  # Lasting effects. Crowd control lands only on units the caster can attack
+  # (Kick's Knockdown hits the creatures in its telegraph, not friends);
+  # property modifiers and fluff on whatever the effect targets. The target's
+  # SpellGo entry carries the duration (TimeRemaining), which the client shows
+  # as a buff or debuff; the zone keeps the aura (`{:apply_aura, target, aura}`)
+  # until it expires. The cast id is filled in by execute/5.
+  defp apply_aura(type, effect, effect_id, t, index, spell4, caster_unit, acc) do
+    {targets, actions, proxies} = acc
+    duration = Map.get(effect, :durationTime) || 0
+
+    if type == @effect_cc_state_set and not can_damage?(t.unit, caster_unit) do
+      acc
+    else
+      info = %{entry: effect, effect_unique_id: effect_id, time_remaining: duration}
+      targets = List.replace_at(targets, index, %{t | effects: t.effects ++ [info]})
+
+      aura = %{
+        effect_unique_id: effect_id,
+        effect_id: effect.id,
+        spell4_id: spell4.id,
+        type: type,
+        cc_state: if(type == @effect_cc_state_set, do: Map.get(effect, :dataBits00, 0)),
+        caster_guid: caster_unit.guid,
+        duration: duration
+      }
+
+      {targets, actions ++ [{:apply_aura, t.unit.guid, aura}], proxies}
+    end
   end
 
   # Teleport (dataBits00 = WorldLocation2, facing unchanged) and RapidTransport
@@ -913,7 +972,7 @@ defmodule BezgelorWorld.Spell.Caster do
             %{
               spell4_effect_id: e.entry.id,
               effect_unique_id: e.effect_unique_id,
-              time_remaining: -1,
+              time_remaining: Map.get(e, :time_remaining, -1),
               damage: Map.get(e, :damage)
             }
           end)

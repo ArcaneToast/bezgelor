@@ -37,7 +37,7 @@ defmodule BezgelorWorld.Zone.Creatures do
           loaded: boolean()
         }
 
-  defstruct world_id: nil, creatures: %{}, loaded: false
+  defstruct world_id: nil, creatures: %{}, loaded: false, aura_holders: MapSet.new()
 
   @doc "No creatures yet, for `world_id`."
   @spec new(non_neg_integer() | nil) :: t()
@@ -309,7 +309,7 @@ defmodule BezgelorWorld.Zone.Creatures do
     creature_state =
       creature_state
       |> then(&%{&1 | entity: %{&1.entity | position: position}})
-      |> Map.merge(%{move: nil, leash_position: nil, announced_target: nil})
+      |> Map.merge(%{move: nil, leash_position: nil, announced_target: nil, auras: %{}})
 
     broadcast_to_viewers(guid, death_state(guid, true, 0))
 
@@ -328,6 +328,86 @@ defmodule BezgelorWorld.Zone.Creatures do
     Process.send_after(self(), {:despawn_corpse, guid}, corpse_ms(respawn_ms))
 
     %{creature_state | ai: AI.set_dead(creature_state.ai), respawn_timer: timer}
+  end
+
+  # -- auras (lasting effects) ---------------------------------------------------
+
+  @doc """
+  A lasting effect lands on a creature (see `BezgelorWorld.Spell.Caster`
+  `{:apply_aura, ...}`): kept until it expires; crowd control is shown to the
+  creature's viewers (ServerEntityCCStateSet) and stops a moving creature.
+  """
+  @spec apply_aura(t(), non_neg_integer(), map(), integer()) :: t()
+  def apply_aura(%__MODULE__{} = cs, guid, aura, now) do
+    case Map.get(cs.creatures, guid) do
+      %{ai: %{state: state}} = c when state != :dead ->
+        aura = Map.put(aura, :expires_at, now + aura.duration)
+
+        c =
+          if aura.cc_state do
+            broadcast_to_viewers(guid, cc_set(guid, aura))
+            CreatureCombat.held(c, now)
+          else
+            c
+          end
+
+        auras = Map.put(Map.get(c, :auras, %{}), aura.effect_unique_id, aura)
+        %{put(cs, Map.put(c, :auras, auras)) | aura_holders: MapSet.put(cs.aura_holders, guid)}
+
+      _ ->
+        cs
+    end
+  end
+
+  @doc "Drop expired auras, telling viewers (CC removed, buff removed)."
+  @spec expire_auras(t(), integer()) :: t()
+  def expire_auras(%__MODULE__{aura_holders: holders} = cs, now) do
+    Enum.reduce(holders, cs, fn guid, cs ->
+      case Map.get(cs.creatures, guid) do
+        nil ->
+          %{cs | aura_holders: MapSet.delete(cs.aura_holders, guid)}
+
+        c ->
+          {expired, kept} =
+            c |> Map.get(:auras, %{}) |> Enum.split_with(fn {_id, a} -> a.expires_at <= now end)
+
+          Enum.each(expired, fn {_id, aura} -> announce_aura_end(guid, aura) end)
+          cs = put(cs, Map.put(c, :auras, Map.new(kept)))
+          if kept == [], do: %{cs | aura_holders: MapSet.delete(cs.aura_holders, guid)}, else: cs
+      end
+    end)
+  end
+
+  defp announce_aura_end(guid, aura) do
+    if aura.cc_state, do: broadcast_to_viewers(guid, cc_remove(guid, aura))
+
+    broadcast_to_viewers(
+      guid,
+      {:server_spell_buff_remove,
+       encode_packet(%BezgelorProtocol.Packets.World.ServerSpellBuffRemove{
+         server_unique_id: Map.get(aura, :cast_id, 0),
+         targets: [guid]
+       })}
+    )
+  end
+
+  defp cc_set(guid, aura) do
+    {:server_entity_cc_state_set,
+     encode_packet(%BezgelorProtocol.Packets.World.ServerEntityCCStateSet{
+       unit_id: guid,
+       cc_type: aura.cc_state,
+       spell_effect_unique_id: aura.effect_unique_id
+     })}
+  end
+
+  defp cc_remove(guid, aura) do
+    {:server_entity_cc_state_remove,
+     encode_packet(%BezgelorProtocol.Packets.World.ServerEntityCCStateRemove{
+       unit_id: guid,
+       cc_type: aura.cc_state,
+       spell_cast_unique_id: Map.get(aura, :cast_id, 0),
+       spell_effect_unique_id: aura.effect_unique_id
+     })}
   end
 
   # How long a corpse stays: 30 s, or half the respawn time if that's shorter.

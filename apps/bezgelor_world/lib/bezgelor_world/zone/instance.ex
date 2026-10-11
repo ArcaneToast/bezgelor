@@ -1128,7 +1128,12 @@ defmodule BezgelorWorld.Zone.Instance do
         update_creature_caster(state, guid, &Caster.cast(&1, request, &2, now))
       end)
 
-    state = state |> update_players_in_combat() |> regenerate_players()
+    state =
+      %{state | zone_creatures: Creatures.expire_auras(state.zone_creatures, now)}
+      |> expire_player_auras(now)
+      |> update_players_in_combat()
+      |> regenerate_players()
+
     {:noreply, state}
   end
 
@@ -1261,6 +1266,7 @@ defmodule BezgelorWorld.Zone.Instance do
   # caster is stored) rather than only sending packets or scheduling.
   defp state_action?({:modify_vital, _, _, _}), do: true
   defp state_action?({:damage, _, _}), do: true
+  defp state_action?({:apply_aura, _, _}), do: true
   defp state_action?(_action), do: false
 
   defp apply_state_action(state, _guid, {:modify_vital, target, vital, delta}),
@@ -1269,6 +1275,28 @@ defmodule BezgelorWorld.Zone.Instance do
   defp apply_state_action(state, _guid, {:damage, target_guid, amount})
        when is_map_key(state.player_info, target_guid),
        do: damage_player(state, target_guid, amount)
+
+  # A lasting effect on a player: kept in its info until it expires; crowd
+  # control is shown to everyone (ServerEntityCCStateSet).
+  defp apply_state_action(state, _guid, {:apply_aura, target_guid, aura})
+       when is_map_key(state.player_info, target_guid) do
+    aura = Map.put(aura, :expires_at, now() + aura.duration)
+
+    if aura.cc_state do
+      send_packet_to_players(state, %BezgelorProtocol.Packets.World.ServerEntityCCStateSet{
+        unit_id: target_guid,
+        cc_type: aura.cc_state,
+        spell_effect_unique_id: aura.effect_unique_id
+      })
+    end
+
+    update_in(state.player_info[target_guid], fn info ->
+      Map.update(info, :auras, %{aura.effect_unique_id => aura}, &Map.put(&1, aura.effect_unique_id, aura))
+    end)
+  end
+
+  defp apply_state_action(state, _guid, {:apply_aura, target_guid, aura}),
+    do: %{state | zone_creatures: Creatures.apply_aura(state.zone_creatures, target_guid, aura, now())}
 
   # Damage to a creature: health, threat, combat and death, told to its viewers.
   defp apply_state_action(state, guid, {:damage, target_guid, amount}) do
@@ -1451,6 +1479,9 @@ defmodule BezgelorWorld.Zone.Instance do
           {:damage, _target, _amount} = action, state ->
             apply_state_action(state, guid, action)
 
+          {:apply_aura, _target, _aura} = action, state ->
+            apply_state_action(state, guid, action)
+
           _other, state ->
             state
         end)
@@ -1458,6 +1489,33 @@ defmodule BezgelorWorld.Zone.Instance do
       nil ->
         state
     end
+  end
+
+  # Players' lasting effects that ran out: CC removed and buff removed, to
+  # everyone.
+  defp expire_player_auras(state, now) do
+    Enum.reduce(state.player_info, state, fn {guid, info}, state ->
+      {expired, kept} =
+        info |> Map.get(:auras, %{}) |> Enum.split_with(fn {_id, a} -> a.expires_at <= now end)
+
+      Enum.each(expired, fn {_id, aura} ->
+        if aura.cc_state do
+          send_packet_to_players(state, %BezgelorProtocol.Packets.World.ServerEntityCCStateRemove{
+            unit_id: guid,
+            cc_type: aura.cc_state,
+            spell_cast_unique_id: Map.get(aura, :cast_id, 0),
+            spell_effect_unique_id: aura.effect_unique_id
+          })
+        end
+
+        send_packet_to_players(state, %BezgelorProtocol.Packets.World.ServerSpellBuffRemove{
+          server_unique_id: Map.get(aura, :cast_id, 0),
+          targets: [guid]
+        })
+      end)
+
+      if expired == [], do: state, else: put_in(state.player_info[guid], Map.put(info, :auras, Map.new(kept)))
+    end)
   end
 
   # NexusForever UnitEntity.HandleStatUpdate: every 0.25 s (this tick) a live
@@ -1627,8 +1685,11 @@ defmodule BezgelorWorld.Zone.Instance do
       :error
   end
 
-  defp player_unit(entity, info),
-    do: Unit.from_player(entity, info.character, info.properties, info.spells, info.vitals)
+  defp player_unit(entity, info) do
+    entity
+    |> Unit.from_player(info.character, info.properties, info.spells, info.vitals)
+    |> Map.put(:auras, info |> Map.get(:auras, %{}) |> Map.values() |> Enum.map(& &1.spell4_id))
+  end
 
   # A VitalModifier on a player: store the new value and tell everyone (the
   # client shows a Warrior's Kinetic Energy from Stat Resource1). Creatures have
