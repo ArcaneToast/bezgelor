@@ -76,6 +76,15 @@ Spell4 rows whose internal description names this boss. Telegraph params follow 
 - Spawn the boss at the boss location above and the Data Cache at its location. Open tagging and reward bags for all participants (https://wildstar.fandom.com/wiki/Patch_10/21/2015).
 - Ability cadences aren't published. Start with the cast times above and **guess** cooldowns of 15-30s for single-target abilities and 45-60s for raid-wide ones.
 
+## Implementation (F3, 2026-10-11)
+
+Built on the scripting layer: the `script` block of `kraggar` in
+`world-bosses.json` drives `BezgelorWorld.Scripts.WorldBoss` (lifecycle) and
+`BezgelorWorld.Script.Encounter` (phases at 75/50/25% opened by Tectonic
+Fracture, each with its own quake; Pulverize, Rock Toss, Earth Surge,
+Boulderdash and Boulder Collapse on timers). Cadences and thresholds are
+labelled guesses there. See `docs/research/2026-10-11-scripting.md`.
+
 ## Open questions
 
 - Ability cooldowns and phase thresholds.

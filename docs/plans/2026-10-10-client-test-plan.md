@@ -335,6 +335,25 @@ are in `docs/research/2026-10-11-social.md`. The short version:
 7. Portal `/admin/social` and `/admin/chat`: log search, mute (the player is
    told, chat refused, ends by itself), GM whisper, announcement.
 
+## P. Zone scripts: intro cinematics and the Kraggar world boss (new)
+
+The full checklist and open questions are in
+`docs/research/2026-10-11-scripting.md`. The short version:
+
+1. `!script cinematic northern_wilds`: the drop-pod arrival plays (camera
+   path, two subtitles, about 11 s) and control returns. Then
+   `!script cinematic everstar` followed at once by `!script cinematic levian`:
+   each waits for the previous one to end.
+2. `!character level 50`, `!teleport coordinates 3545 -928 -3314 51`,
+   `!script signal spawn_now`: Kraggar appears. Attack him: cast bars and red
+   telegraphs that land where drawn, and he stands still while casting.
+3. `!script damage 30` three times: a new phase each time (Tectonic Fracture,
+   then Earthquake / Mega Quake / Giga Quake). `!script damage 100`: he dies
+   ("has been defeated!"), experience.
+4. Pull him again and run 60+ units away: he vanishes, "is reforming!", back
+   2 minutes later at full health.
+5. Portal `/admin/scripts`: the scripts of your zone, Trigger hook, Reload.
+
 ## Not in this round
 
 - Loot tables: kills give credits and, half the time, a family junk item
