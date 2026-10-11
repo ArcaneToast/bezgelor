@@ -123,6 +123,9 @@ defmodule BezgelorWorld.DayOne.Bot do
           report = Report.blocker(s.report, :crash, detail: Exception.message(e) |> String.slice(0, 500), logs: [String.slice(trace, 0, 1500)] ++ LogCapture.problems(mark))
           %{s | report: Report.note(report, "run stopped by an exception")}
       catch
+        :throw, {:day_one_budget, s} ->
+          note(s, "time budget (#{s.config.time_budget_s} s) spent during a step at level #{current_level(s)}: stopped")
+
         kind, reason ->
           s = Process.get(:day_one_last) || s0
           %{s | report: Report.blocker(s.report, :crash, detail: "#{kind}: #{inspect(reason) |> String.slice(0, 500)}", logs: LogCapture.problems(mark))}
@@ -197,6 +200,9 @@ defmodule BezgelorWorld.DayOne.Bot do
       c.port
       |> TestClient.connect()
       |> TestClient.record_failures()
+      # Every opcode is checked; a busy zone's stream (creature movement) is
+      # sampled so the oracle keeps up (see TestClient.oracle_sample/3).
+      |> TestClient.oracle_sample(200, 50)
       |> TestClient.hello_realm(c.account.id, c.session_key, c.email)
       |> TestClient.send_packet(:client_character_list, <<>>)
       |> TestClient.expect(:server_character_list)
@@ -277,6 +283,10 @@ defmodule BezgelorWorld.DayOne.Bot do
   # Receive for `ms`, take what came: global handling (oracle failures, deaths,
   # loot, world changes, level), returns {s, packets}.
   defp pump(s, ms) do
+    # Past the budget (plus a minute's grace for the step in hand): stop here,
+    # whatever the step, rather than overrun.
+    if now_ms() > s.deadline_ms + 60_000, do: throw({:day_one_budget, s})
+
     {client, packets} = TestClient.collect(s.client, ms)
     client = TestClient.clear(client)
     {client, failures} = TestClient.take_failures(client)

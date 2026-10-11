@@ -28,7 +28,11 @@ defmodule BezgelorWorld.TestClient do
             failures: nil,
             # Verdicts already given, by {opcode, payload} hash: identical bytes
             # get the same verdict, so they're checked once.
-            checked: MapSet.new()
+            checked: MapSet.new(),
+            # `oracle_sample/3`: {first, every} - per opcode, check the first
+            # `first` distinct packets, then one in `every`; and the counts.
+            sample: nil,
+            seen_by_opcode: %{}
 
   @type t :: %__MODULE__{}
 
@@ -110,6 +114,15 @@ defmodule BezgelorWorld.TestClient do
   """
   def record_failures(client), do: %{client | failures: []}
 
+  @doc """
+  Bound the oracle's work on a long session: per opcode, the first `first`
+  distinct packets are checked, then one in `every` (every opcode is still
+  checked, and identical bytes once). A day-one run receives ~100 packets a
+  second in a busy zone, mostly creature movement, more than one oracle
+  worker checks.
+  """
+  def oracle_sample(client, first, every), do: %{client | sample: {first, every}}
+
   @doc "Take the recorded failures (oldest first) and clear them."
   def take_failures(%{failures: nil} = client), do: {client, []}
   def take_failures(client), do: {%{client | failures: []}, Enum.reverse(client.failures)}
@@ -152,11 +165,23 @@ defmodule BezgelorWorld.TestClient do
 
     # One emulator process per check: run a batch's checks side by side (a
     # zone sends hundreds of entities on entry).
-    {fresh, checked} =
-      Enum.reduce(packets, {[], client.checked}, fn {name, payload} = packet, {fresh, checked} ->
+    {fresh, checked, seen} =
+      Enum.reduce(packets, {[], client.checked, client.seen_by_opcode}, fn {name, payload} = packet, {fresh, checked, seen} ->
         key = :erlang.phash2({name, payload})
-        if MapSet.member?(checked, key), do: {fresh, checked}, else: {[packet | fresh], MapSet.put(checked, key)}
+
+        cond do
+          MapSet.member?(checked, key) ->
+            {fresh, checked, seen}
+
+          sampled_out?(client.sample, Map.get(seen, name, 0) + 1) ->
+            {fresh, checked, Map.update(seen, name, 1, &(&1 + 1))}
+
+          true ->
+            {[packet | fresh], MapSet.put(checked, key), Map.update(seen, name, 1, &(&1 + 1))}
+        end
       end)
+
+    client = %{client | seen_by_opcode: seen}
 
     results =
       fresh
@@ -186,6 +211,9 @@ defmodule BezgelorWorld.TestClient do
 
     %{client | buffer: rest, inbox: client.inbox ++ packets, checked: checked}
   end
+
+  defp sampled_out?(nil, _n), do: false
+  defp sampled_out?({first, every}, n), do: n > first and rem(n, every) != 0
 
   # Like the real client, accept nothing on the world connection that isn't
   # inside ServerRealmEncrypted ("message from [id] without wrapper").

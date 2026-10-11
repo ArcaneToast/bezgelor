@@ -23,7 +23,9 @@ defmodule BezgelorWorld.E2E.DayOneTest do
       Nexus; the New Player Experience is being built separately) or `novice`
       (the New Player Experience, world 3460, recorded as a blocker when it
       can't be played)
-    * `DAY_ONE_TARGET_LEVEL` (15), `DAY_ONE_TIME_BUDGET` (seconds per run, 3600)
+    * `DAY_ONE_TARGET_LEVEL` (15), `DAY_ONE_TIME_BUDGET` (seconds per run,
+      2400: a run stops within a minute of it, so one class and mode fits the
+      shared host's 60-minute heavy-job limit)
     * `DAY_ONE_REPORT_DIR` (default `tmp/day_one` under the umbrella root)
     * `DAY_ONE_ORACLE` - `0` to skip the client parser (faster; default on
       when the client is installed)
@@ -113,7 +115,7 @@ defmodule BezgelorWorld.E2E.DayOneTest do
     faction = Map.fetch!(@factions, System.get_env("DAY_ONE_FACTION", "exile"))
     start = Map.fetch!(@starts, System.get_env("DAY_ONE_START", "veteran"))
     target = String.to_integer(System.get_env("DAY_ONE_TARGET_LEVEL", "15"))
-    budget = String.to_integer(System.get_env("DAY_ONE_TIME_BUDGET", "3600"))
+    budget = String.to_integer(System.get_env("DAY_ONE_TIME_BUDGET", "2400"))
     dir = System.get_env("DAY_ONE_REPORT_DIR", Path.expand("../../../../tmp/day_one", __DIR__))
     oracle = System.get_env("DAY_ONE_ORACLE", "1") != "0"
 
