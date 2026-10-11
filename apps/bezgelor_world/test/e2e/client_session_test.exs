@@ -500,4 +500,74 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
     {:ok, completed, _} = BezgelorProtocol.PacketReader.read_uint32(r)
     {quest, index, completed}
   end
+
+  test "unlock the Equivar, summon it from its ability slot, ride it and get off, over the wire", ctx do
+    Application.put_env(:bezgelor_world, :gm_commands_for_all, true)
+    on_exit(fn -> Application.delete_env(:bezgelor_world, :gm_commands_for_all) end)
+
+    client = ctx |> log_in() |> enter_world(ctx.character)
+    {client, _} = TestClient.collect(client, 500)
+    client = TestClient.clear(client)
+    zone = {426, 1}
+    player = BezgelorCore.EntityId.player(ctx.character.id)
+
+    # Unlock: the mount spell's ability item, ServerSpellUpdate, ServerUnlockMount.
+    client = chat(client, "!mount unlock 2823")
+    {client, item} = TestClient.expect(client, :server_item_add)
+    {client, _} = TestClient.expect(client, :server_spell_update)
+    {client, unlock} = TestClient.expect(client, :server_unlock_mount)
+    assert unlock == <<2823::little-24>>
+    assert byte_size(item) > 0
+    assert BezgelorDb.Collections.get_character_mounts(ctx.character.id) == [2823]
+
+    # The mount button casts it from its Ability slot (256): ClientCastSpell.
+    cast =
+      PacketWriter.new()
+      |> PacketWriter.write_uint32(1)
+      |> PacketWriter.write_uint16(256)
+      |> PacketWriter.write_uint32(0)
+      |> PacketWriter.write_bits(1, 1)
+      |> PacketWriter.to_binary()
+
+    client = TestClient.send_packet(TestClient.clear(client), :client_cast_spell, cast)
+    {client, _} = TestClient.expect(client, :server_spell_start)
+    {client, create} = TestClient.expect(client, :server_entity_create, 10_000)
+    <<mount::little-32, _::binary>> = create
+    {client, _} = TestClient.expect(client, :server089b)
+    {client, _} = TestClient.expect(client, :server_vehicle_passenger_add)
+    {client, control} = TestClient.expect(client, :server_movement_control)
+    assert <<1::little-32, _::bits>> = control
+    {client, _} = TestClient.expect(client, :server_entity_faction)
+
+    # Ride: the client moves the mount (ClientEntityCommand SetPosition).
+    {x, y, z} = @position
+    destination = {x + 20.0, y, z + 5.0}
+
+    move =
+      PacketWriter.new()
+      |> PacketWriter.write_uint32(1000)
+      |> PacketWriter.write_uint32(1)
+      |> PacketWriter.write_bits(2, 5)
+      |> PacketWriter.write_vector3(destination)
+      |> PacketWriter.write_bits(0, 1)
+      |> PacketWriter.to_binary()
+
+    client = TestClient.send_packet(client, :client_entity_command, move)
+    Process.sleep(300)
+    state = GenServer.call(BezgelorWorld.Zone.Instance.via_tuple(426, 1), :get_state)
+    # (positions travel as float32)
+    assert %{guid: ^mount, position: ridden} = state.player_info[player].mount
+    assert near?(ridden, destination)
+    {:ok, entity} = BezgelorWorld.Zone.Instance.get_entity(zone, player)
+    assert near?(entity.position, destination)
+
+    # Get off (ClientVehicleDisembark).
+    client = TestClient.send_packet(client, :client_vehicle_disembark, <<>>)
+    {client, _} = TestClient.expect(client, :server_vehicle_passenger_remove)
+    {client, destroy} = TestClient.expect(client, :server_entity_destroy)
+    assert <<^mount::little-32, _::bits>> = destroy
+    TestClient.close(client)
+  end
+
+  defp near?({a, b, c}, {x, y, z}), do: abs(a - x) + abs(b - y) + abs(c - z) < 0.01
 end
