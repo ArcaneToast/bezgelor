@@ -1395,6 +1395,150 @@ Ported from NexusForever `MailManager`; see `docs/research/2026-10-11-mail.md`.
   a failure affects one recipient, and returns a count of sent and failed. Where:
   `Mail.Admin.send_system/3`. Status: designed.
 
+## Guilds
+
+Research: `docs/research/2026-10-11-guilds.md`. Sizes and per-player counts
+are NF's and the Lua UI's (guild 40, circle 20 and five per player, war party
+30, arena teams 2/3/5, community 20) and are not listed. Costs and levels come
+from the client's own GameFormula rows (764, 872, 1044, 1159, 744, 1020, 945).
+
+- **A guild can be disbanded by its leader only when its bank is empty**
+  (no items, no credits); otherwise the leader is told "bank not empty". The
+  assets would be lost; mailing them is the alternative. Where:
+  `Guild.Manager` (the disband `operation/3` clause). Status: designed.
+- **A game master disbands any guild from the portal or `!guild disband`, bank
+  contents included; they are lost.** Where: `Guild.Core.disband_guild/4`.
+  Status: designed.
+- **Text rules (the server repeats the client's check): guild, circle and
+  community names 3-30 characters, rank names 1-16, bank tab names 1-20 (the
+  UI's limit), all letters of any script, digits, space, `'` `-` `.`, no
+  leading, trailing or double spaces; member note 0-32, message of the day
+  0-200, guild info 0-400, recruitment description 0-200, printable.** NF asks a
+  text filter we have no data for; the lengths are NF's column sizes and the UI's
+  limits. Where: `Guild.Rules` `@name_range`, `@rank_range`, `@tab_range`,
+  `free_text?/2` limits. Status: designed.
+- **Guild names are unique per guild type, case-insensitive, among living
+  guilds** (a disbanded name is free again). Where: `BezgelorDb.Guilds.get_by_name/2`,
+  `Guild.Core` names index. Status: designed.
+- **Circles may include members of either faction; all other types are
+  faction-locked.** NF: circles and guilds both locked in some paths. Where:
+  `Guild.Types.faction_locked?/1`. Status: designed.
+- **An invitation lasts 120 seconds** and then expires with a result to the
+  invitee; an invitee who ignores the inviter never sees it, and the inviter is
+  told "invite sent" all the same.
+  Where: `Guild.Core` `@invite_seconds`. Status: designed, to tune.
+- **New guild ranks: Leader (index 0) has every permission the type allows,
+  unlimited credits and repair; Council (index 1) has NF's set (officer chat,
+  member chat, kick, invite, change member rank, vote), full bank rights,
+  unlimited credits and repair; Member (index 9) has member chat only, no bank,
+  no credits, no repair.** The bank values are not NF's (NF has no bank). Where:
+  `Guild.Permissions.default_ranks/4`, `@council`. Status: designed.
+- **The lowest rank index is 9; a promotion goes to the next rank that exists
+  and never creates a second leader (MakeLeader does that); a demotion from
+  the lowest rank is refused.** NF's promote can reach rank 0. Where:
+  `Guild.Core` `@lowest_rank`. Status: NF deviation.
+- **The permission mask is clamped to the permissions of the guild type
+  (`guildTypeEnumFlags`) and bit 0 is never set.** Where:
+  `Guild.Permissions.clamp/2`. Status: NF deviation.
+- **Bank tabs: one per bank tab perk, up to five, 128 slots each; the tab
+  perks are 36, 3, 7, 8 and 9 in that order.** The tab perk ids are the
+  `luaName` BankTab1-5 rows of GuildPerk. Where: `Guild.Rules.tab_perks/0`,
+  `Guild.Bank` `@slots`. Status: designed (client table).
+- **Only guilds (type 1) and war parties have a bank; circles, arena teams and
+  communities have none.** Where: `Guild.View.bank_tabs/1`. Status: designed.
+- **Bank bits per tab (six bits per tab, tab 0 lowest): withdraw-limit id in
+  bits 0-2, visible 8, may deposit 16, authenticator 32 (unused).** From the
+  client's `SetBankTabPermissions`. Where: `Guild.Permissions`. Status: designed
+  (client RE).
+- **Withdraw limits by id 1-8: 0, 1, 2, 5, 10, 25, 50 withdrawals a day, or
+  unlimited.** Counted per tab and per member; the UI counts withdrawals, not
+  items. Where: `Guild.Permissions` `@withdraw_limits`. Status: designed
+  (client RE), to verify.
+- **The bank day is the UTC date; yesterday's counters are forgotten at the
+  first withdrawal of the new day.** Where: `Guild.Rules.bank_day/1`. Status:
+  designed.
+- **A bound item cannot be deposited; a stack may be split by the count the
+  client sends (0 = all); dropping on the same item merges up to the stack
+  limit; dropping on a different item is refused (in the same tab or a move,
+  a drop on another item swaps).** Where: `Guild.Bank`. Status: designed.
+- **Moving inside the bank needs the deposit bit or a withdraw limit and does
+  not count against the daily limit.** Where: `Guild.Bank`. Status: designed.
+- **Every deposit and withdrawal of an item or credits is logged (the log
+  the bank window shows); moves are not; each log keeps the latest 200
+  lines.** The cap is `BezgelorDb.Guilds` `@log_cap`. Status: designed, to tune.
+- **Credits in the guild bank are not capped.** NF/the client give no cap.
+  Where: `BezgelorDb.Guilds.adjust_money/2`. Status: designed.
+- **Repair paid by a guild: the rank's repair limit (a day's total, copper)
+  and the bank's credits decide; the player's own purse is not touched;
+  the repair is logged under type 2000.** Where: `Guild.Bank.pay_repair/3`.
+  Status: designed.
+- **Influence: one influence for every 10 experience a member earns, added
+  up to the cap (2,500,000, GameFormula 744); a daily bonus pool
+  (GameFormula 1020, 200,000) doubles what is earned until it is used up.** The
+  client names the daily bonus but not how it fills. Where: `Guild.Manager`
+  `influence_for/1` (config `:guild_xp_per_influence`), `Guild.Core.add_influence/4`.
+  Status: designed, to tune.
+- **Perk purchase: influence cost, the prerequisite perks and achievement
+  from GuildPerk must be done; an activatable perk (`activateInfluenceCost`)
+  runs for one day.** The day is ours. Where: `Guild.Core` `@perk_days`.
+  Status: designed, to tune.
+- **Perk effects (the buff spells, XP, loot and repair bonuses) are not
+  applied yet; the perk is unlocked and shown only.** Where: `Guild.Core`
+  `{:perk_buff, ...}` effect (no consumer). Status: designed gap.
+- **A game master unlocks a perk free, ignoring cost and prerequisites
+  (`!guild perk`, portal).** Where: `Guild.Core.admin_unlock_perk/5`. Status:
+  designed.
+- **Taxes are only the flag** (the UI sets and shows it); no tax is taken.
+  Where: `Guild.Types.flag(:taxes)`. Status: designed gap.
+- **Elections: `NominateOrVote` by a rank with Vote starts a 24-hour vote
+  for a member; one at a time; a new one only 7 days after the last ended;
+  it passes when more than half of the members with the Vote permission have
+  voted for the candidate (the nominator counts); the candidate becomes
+  leader.** NF has none. Where: `Guild.Core` `@vote_seconds`,
+  `@vote_cooldown_seconds`. Status: designed, to tune.
+- **Rename: the leader renames a guild only when the rename flag is set (a GM
+  sets it, `!guild forcerename` or the portal), and names are unique per type.**
+  Where: `Guild.Core.rename/4`. Status: designed.
+- **Recruitment: description, minimum level, demands and the member's
+  availability are stored; recruiters are the members with the Invite
+  permission; the demand "role" bit is assumed.** The client has no window for
+  it. Where: `Guild.Core`. Status: designed, to verify.
+- **Holomark change costs 100 influence (GameFormula 945) and needs
+  `EditHolomark`; background, foreground and scan-line parts must exist in
+  GuildStandardPart.** Where: `Guild.Rules.valid_standard?/1`. Status: designed.
+- **Guild chat sends no `ServerChatJoin`; the client knows the channel
+  types (15, 16, 17, 29, 30, 47). Officer chat needs `OfficerChat`, main chat
+  needs `MemberChat`.** NF: the channel is built on the chat server. Where:
+  `Guild.Chat`. Status: designed, to verify in the client.
+- **Registrar and banker presence are required (the unit's activation flag
+  0x100 or 0x4000000, and 0x8000), switched off by `:guild_registrar_required`
+  and `:guild_bank_requires_banker` (tests).** Where:
+  `Handler.GuildHandler`. Status: designed.
+- **Registering charges the credits in the same transaction that creates the
+  guild; a failure takes nothing.** Where: `BezgelorDb.Guilds.create/1`.
+  Status: designed.
+- **Guild achievements use a second index (flag 4 of the achievement
+  table); members' progress events are forwarded to the guild and a completed
+  one adds a news line.** Where: `Progress.Achievements`, `Guild.Core`. Status:
+  designed.
+- **A kicked, departed or disbanded member's nameplate guild falls back to
+  another guild they are in.** NF leaves the old one. Where:
+  `Guild.Core.remove_member/5` (private; the nameplate fallback). Status: NF deviation.
+- **A character that leads a guild cannot be deleted** (the client's
+  DeleteFailed_GuildMaster, with the count of guilds led); any other deleted
+  character leaves its guilds at once. Where: `Characters.admin_delete_character/1`,
+  `Guild.Manager.character_deleted/1`. Status: designed.
+- **Arena teams, war parties and communities exist as data only (no PvP
+  matches, ratings or plots).** Status: designed gap.
+- **GM chat commands `!guild ...` skip the level, fee and registrar and add
+  influence, credits and items to the bank.** Where: `Guild.Commands`. Status:
+  designed.
+- **Admin portal permissions: `guilds.view` (Moderator, Admin), `guilds.manage`
+  (disband, rename, force rename, make leader, kick) and `guilds.manage_bank`
+  (credits, items, influence, perks) (Admin); every action writes
+  `guild.<action>` to the audit log.** Where: `seeds/permissions.exs`,
+  `seeds/roles.exs`, `Admin.GuildDetailLive`. Status: designed.
+
 ## Admin portal
 
 - **Loot page permissions:** `loot.view` (tables, simulator, recent drops;

@@ -1064,6 +1064,8 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
 
     case Characters.admin_delete_character(character) do
       {:ok, updated} ->
+        BezgelorWorld.Guild.Manager.character_deleted(character.id)
+
         Authorization.log_action(admin, "character.delete", "character", character.id, %{
           name: character.name
         })
@@ -1072,6 +1074,9 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
          socket
          |> put_flash(:info, "Character deleted")
          |> assign(character: updated)}
+
+      {:error, {:guild_leader, _}} ->
+        {:noreply, put_flash(socket, :error, "Leads a guild: make another member the leader or disband it first")}
 
       {:error, _} ->
         {:noreply, put_flash(socket, :error, "Failed to delete character")}

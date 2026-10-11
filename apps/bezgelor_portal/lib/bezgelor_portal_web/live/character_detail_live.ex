@@ -855,10 +855,18 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
 
       case Characters.delete_character(account_id, character.id) do
         {:ok, _} ->
+          BezgelorWorld.Guild.Manager.character_deleted(character.id)
+
           {:noreply,
            socket
            |> put_flash(:info, "Character #{character.name} has been deleted.")
            |> push_navigate(to: ~p"/characters")}
+
+        {:error, {:guild_leader, _}} ->
+          {:noreply,
+           socket
+           |> put_flash(:error, "#{character.name} leads a guild. Hand over the leadership or disband it in the game first.")
+           |> assign(show_delete_modal: false)}
 
         {:error, _} ->
           {:noreply,

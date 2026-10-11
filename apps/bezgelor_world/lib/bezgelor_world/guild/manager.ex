@@ -87,6 +87,9 @@ defmodule BezgelorWorld.Guild.Manager do
     if guild_of_type(cid, 1), do: cast({:member_event, cid, event}), else: :ok
   end
 
+  @doc "A character was deleted: it leaves every guild it was in (a leader cannot be deleted)."
+  def character_deleted(cid), do: cast({:character_deleted, cid})
+
   @doc "A member opened a bank tab (so the manager sends it later changes)."
   def tab_opened(cid, gid, tab), do: cast({:tab_opened, cid, gid, tab})
 
@@ -321,6 +324,17 @@ defmodule BezgelorWorld.Guild.Manager do
         probes = BezgelorWorld.Progress.Engine.probes(event)
         {:noreply, if(probes == [], do: state, else: run(state, nil, &Core.member_probes(&1, guild.id, probes, &2)))}
     end
+  end
+
+  def handle_cast({:character_deleted, cid}, state) do
+    state = ensure_loaded(state)
+
+    state =
+      Enum.reduce(Core.guild_ids(state.core, cid), state, fn gid, acc ->
+        run(acc, nil, &Core.quit(&1, cid, gid, &2))
+      end)
+
+    {:noreply, state}
   end
 
   def handle_cast({:tab_opened, cid, gid, tab}, state) do
@@ -858,7 +872,7 @@ defmodule BezgelorWorld.Guild.Manager do
 
   ## Influence
 
-  # One influence for every 10 experience a member earns (designed, `:guild_influence_per_xp`).
+  # One influence for every 10 experience a member earns (designed, `:guild_xp_per_influence`).
   defp influence_for(xp) do
     div(max(xp, 0), Application.get_env(:bezgelor_world, :guild_xp_per_influence, 10))
   end

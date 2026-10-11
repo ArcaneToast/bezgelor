@@ -239,6 +239,17 @@ defmodule BezgelorDb.GuildsTest do
     end
   end
 
+  test "a guild leader's character is not deleted until the guild is led by someone else", %{a: a} do
+    {:ok, guild} = create(a)
+
+    assert {:error, {:guild_leader, 1}} = Characters.delete_character(a.account_id, a.id)
+    assert {:error, {:guild_leader, 1}} = Characters.admin_delete_character(a)
+    assert Characters.get_character(a.account_id, a.id)
+
+    {:ok, _} = Guilds.apply_ops([{:disband, guild.id}])
+    assert {:ok, _} = Characters.delete_character(a.account_id, a.id)
+  end
+
   test "list filters by name and type and counts members", %{a: a, b: b} do
     {:ok, _} = create(a, "Alpha Guild")
     {:ok, _} = create(b, "Beta Circle", %{type: 2})

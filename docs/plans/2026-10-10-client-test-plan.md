@@ -427,6 +427,27 @@ Full checklist per path, GM commands and every starter mission's
    (5 parts): mission 650 1/4, health buff around the depot.
 5. Portal: character page Paths tab: missions, Complete / Reset (audited).
 
+## U. Guilds, circles, the guild bank, perks (new)
+
+Needs a second Exile character on a second account in a second client. The
+full checklist (24 steps, including the admin portal) and the open questions
+are in `docs/research/2026-10-11-guilds.md`. The short version:
+
+1. Tester (level 12, 10 gold: `!character level 12`,
+   `!currency character add credits 100000`): register a guild at a registrar
+   in Thayd (or `!guild create Tank Commanders`). The window opens, the
+   nameplate and holomark show. If the registrar refuses, `!account
+   entitlement add 38 1` and report.
+2. Invite Second, accept; promote, demote, notes, message of the day, rank
+   editor; guild chat (`/g`) and officer chat (`/o`).
+3. `!guild influence 1000000` and `!guild perk 36`: bank tab 1. Deposit an
+   item and credits, withdraw as Second, limits, moves inside the bank, the
+   bank log; repair at a vendor paid by the guild.
+4. Kick, quit, make leader; disband (refused while the bank holds anything).
+5. A circle (`!guild circle Raid Night`) and Society chat.
+6. Portal `/admin/guilds`: list, detail, GM kick, rename, bank edits,
+   influence, perks, disband; the character page tabs; the audit log.
+
 ## Not in this round
 
 - Loot tables: kills give credits and, half the time, a family junk item

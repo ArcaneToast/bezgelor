@@ -171,6 +171,20 @@ defmodule BezgelorWorld.Guild.ManagerTest do
     assert Guilds.get(gid).members |> length() == 1
   end
 
+  test "a deleted character leaves its guilds", %{a: a, b: b} do
+    register(a)
+    gid = guild_id(a)
+    join(a, b, gid)
+    assert b.id in Manager.guild(gid).members
+
+    Manager.character_deleted(b.id)
+    Manager.sync()
+
+    assert Manager.guild_ids(b.id) == []
+    assert Manager.guild(gid).members == [a.id]
+    assert Guilds.get(gid).members |> length() == 1
+  end
+
   test "disband removes the guild everywhere and frees the name", %{a: a, b: b} do
     register(a)
     gid = guild_id(a)
