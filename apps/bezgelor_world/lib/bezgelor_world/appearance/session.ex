@@ -70,19 +70,21 @@ defmodule BezgelorWorld.Appearance.Session do
     InventoryHandler.reply(packets, state)
   end
 
-  defp effect(:visuals_changed, session) do
+  @doc "Carry out one effect an operation asked for."
+  @spec effect(atom(), map()) :: any()
+  def effect(:visuals_changed, session) do
     with world_id when not is_nil(world_id) <- session[:world_id],
          guid when not is_nil(guid) <- session[:entity_guid] do
       ZoneInstance.refresh_visuals({world_id, session[:instance_id] || 1}, guid)
     end
   end
 
-  defp effect(:items_changed, session) do
+  def effect(:items_changed, session) do
     with world_id when not is_nil(world_id) <- session[:world_id],
          guid when not is_nil(guid) <- session[:entity_guid] do
       ZoneInstance.items_changed({world_id, session[:instance_id] || 1}, guid, :all)
     end
   end
 
-  defp effect(_other, _session), do: :ok
+  def effect(_other, _session), do: :ok
 end
