@@ -1512,9 +1512,7 @@ defmodule BezgelorWorld.Zone.Instance do
   # shows them as passive buffs (Zone.SpecHooks).
   def handle_info({:innate_passives, guid}, state), do: {:noreply, SpecHooks.entered(state, guid)}
 
-  # Spells leaving and joining a player's action sets (SpecHooks): the ones
-  # that left have their auras removed, the new ones are cast quietly (only
-  # their lasting effects count, no cast animation).
+  # Spells leaving and joining a player's action sets (SpecHooks).
   def handle_info({:spec_auras, guid, remove, cast}, state),
     do: {:noreply, apply_spec_auras(state, guid, remove, cast)}
 
@@ -2081,9 +2079,9 @@ defmodule BezgelorWorld.Zone.Instance do
 
   # A cast by a player or a creature that isn't the one acting now (a
   # periodic proxy, a proc): through its own caster.
-  # Quietly put spells on a player and take others off (Zone.SpecHooks): only a
-  # cast's lasting effects are kept (auras and what they set going), none of
-  # its animation or packets.
+  # Put spells on a player and take others off (Zone.SpecHooks): the ones that
+  # left have their auras removed, the new ones are cast by the player as
+  # lasting passives (not user initiated).
   defp apply_spec_auras(state, guid, remove, cast) do
     state =
       Enum.reduce(remove, state, fn spell4_id, state ->
@@ -2093,20 +2091,9 @@ defmodule BezgelorWorld.Zone.Instance do
     now = now()
 
     Enum.reduce(cast, state, fn spell4_id, state ->
-      case state.player_info[guid] do
-        %{caster: caster, ghost: nil} = info ->
-          with %Entity{} = entity <- state.entities[guid] do
-            unit = Map.put(player_unit(entity, info), :in_combat?, MapSet.member?(state.players_in_combat, guid))
-            {caster, actions} = Caster.cast(caster, %{spell4_id: spell4_id, user_initiated: false}, unit, now)
-            state = put_in(state.player_info[guid].caster, caster)
-            Enum.reduce(Enum.filter(actions, &state_action?/1), state, &apply_state_action(&2, guid, &1))
-          else
-            _ -> state
-          end
-
-        _ ->
-          state
-      end
+      update_caster(state, guid, fn caster, unit ->
+        Caster.cast(caster, %{spell4_id: spell4_id, user_initiated: false}, unit, now)
+      end)
     end)
   end
 

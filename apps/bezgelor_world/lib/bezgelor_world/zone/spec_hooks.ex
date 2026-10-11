@@ -20,9 +20,9 @@ defmodule BezgelorWorld.Zone.SpecHooks do
   be on it: the augment spell of each AMP of the active set
   (`EldanAugmentation.spell4IdAugment`) and the passive of the chosen stance
   (`Class.spell4IdInnateAbilityPassive0N`). A change is reconciled by removing
-  the spells that left the set and casting the ones that joined it - quietly,
-  as lasting effects only (no cast animation) - through a `{:spec_auras, ...}`
-  message to the zone, which runs them with its own aura and caster code.
+  the spells that left the set and casting the ones that joined it (as the
+  player, not user initiated) through a `{:spec_auras, ...}` message to the
+  zone, which runs them with its own aura and caster code.
   """
 
   alias BezgelorCore.Entity
