@@ -11,7 +11,8 @@ defmodule BezgelorWorld.Spell.Caster do
     * `{:schedule, delay_ms, cast_id}` - call `execute/5` for `cast_id` after the delay
     * `{:damage, target_guid, amount}` - take `amount` health from a creature; the
       zone applies it and tells the creature's viewers (health update, death)
-    * `{:schedule_queued, delay_ms}` - call `cast_queued/3` after the delay
+    * `{:schedule_queued, delay_ms, channel}` - call `cast_queued/4` for that
+      global cooldown channel after the delay
     * `{:schedule_threshold, delay_ms, spell4_id}` - call `threshold_expired/3` after the delay
 
   Threshold (multi-tap) spells, castMethod 6 with a `thresholdTime` and
@@ -24,9 +25,9 @@ defmodule BezgelorWorld.Spell.Caster do
   packets but no logic; the flow follows the client's handlers (see
   docs/research/2026-10-10-spell-thresholds.md).
 
-  A player cast blocked only by the global cooldown is queued (one slot, the
-  latest press wins) and cast when the global cooldown ends, instead of being
-  rejected. The client expects this: it sends casts its own check reports as
+  A player cast blocked only by the global cooldown is queued (one slot per
+  global cooldown channel, the latest press wins) and cast when the global
+  cooldown ends, instead of being rejected. The client expects this: it sends casts its own check reports as
   Queued (CastResult 0x13D), and with continuous casting it resends a held key
   every ~100 ms. NexusForever rejects them (SpellGlobalCooldown), which the
   client shows as "You can't do that yet".
@@ -92,20 +93,23 @@ defmodule BezgelorWorld.Spell.Caster do
   # Times are monotonic ms, which are usually negative on the BEAM: "no cooldown"
   # is nil / absent, never 0.
   defstruct next_cast_id: 1,
-            global_cooldown_until: nil,
+            global_cooldowns: %{},
             cooldowns: %{},
             pending: %{},
-            queued: nil,
+            queued: %{},
             thresholds: %{}
 
   @type t :: %__MODULE__{
           next_cast_id: pos_integer(),
-          global_cooldown_until: integer() | nil,
+          global_cooldowns: %{channel() => integer()},
           cooldowns: %{non_neg_integer() => integer()},
           pending: %{pos_integer() => map()},
-          queued: request() | nil,
+          queued: %{channel() => request()},
           thresholds: %{non_neg_integer() => map()}
         }
+
+  @typedoc "A global cooldown channel (GlobalCooldownEnum)."
+  @type channel :: non_neg_integer()
 
   @type request :: %{
           required(:spell4_base_id) => non_neg_integer(),
@@ -120,7 +124,7 @@ defmodule BezgelorWorld.Spell.Caster do
           | {:schedule, non_neg_integer(), pos_integer()}
           | {:damage, non_neg_integer(), non_neg_integer()}
           | {:modify_vital, non_neg_integer(), non_neg_integer(), integer()}
-          | {:schedule_queued, non_neg_integer()}
+          | {:schedule_queued, non_neg_integer(), channel()}
           | {:schedule_threshold, non_neg_integer(), non_neg_integer()}
 
   @typedoc """
@@ -171,8 +175,8 @@ defmodule BezgelorWorld.Spell.Caster do
       :error ->
         {caster, [cast_result(client_cast_id, 0, @cast_result_spell_unknown)]}
 
-      {:error, @cast_result_spell_global_cooldown, _spell4_id} ->
-        queue(caster, request, now)
+      {:error, @cast_result_spell_global_cooldown, channel} ->
+        queue(caster, channel, request, now)
 
       {:error, result, spell4_id} ->
         {caster, [cast_result(client_cast_id, spell4_id, result)]}
@@ -195,14 +199,21 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   @doc """
-  The global cooldown a queued cast was waiting for has ended: cast it (it's
-  queued again if the global cooldown was extended meanwhile).
+  The global cooldown `channel` a queued cast was waiting for has ended: cast it
+  (it's queued again if the global cooldown was extended meanwhile).
   """
-  @spec cast_queued(t(), map(), integer()) :: {t(), [action()]}
-  def cast_queued(%__MODULE__{queued: nil} = caster, _unit, _now), do: {caster, []}
+  @spec cast_queued(t(), channel(), map(), integer()) :: {t(), [action()]}
+  def cast_queued(%__MODULE__{} = caster, channel, unit, now) do
+    case Map.pop(caster.queued, channel) do
+      {nil, _} -> {caster, []}
+      {request, queued} -> cast(%{caster | queued: queued}, request, unit, now)
+    end
+  end
 
-  def cast_queued(%__MODULE__{queued: request} = caster, unit, now),
-    do: cast(%{caster | queued: nil}, request, unit, now)
+  @doc "When global cooldown `channel` ends (nil if it isn't running)."
+  @spec global_cooldown_until(t(), channel()) :: integer() | nil
+  def global_cooldown_until(%__MODULE__{} = caster, channel \\ 0),
+    do: Map.get(caster.global_cooldowns, channel)
 
   # -- thresholds ----------------------------------------------------------------
 
@@ -307,15 +318,15 @@ defmodule BezgelorWorld.Spell.Caster do
 
   defp start_cooldown(caster, _spell4, _now), do: {caster, []}
 
-  # Queue a cast blocked by the global cooldown. Only the first queued cast
-  # schedules the wake-up; later presses replace the request.
-  defp queue(caster, request, now) do
+  # Queue a cast blocked by global cooldown `channel`. Only the first queued
+  # cast schedules the wake-up; later presses replace the request.
+  defp queue(caster, channel, request, now) do
     actions =
-      if caster.queued == nil,
-        do: [{:schedule_queued, max(caster.global_cooldown_until - now, 0)}],
-        else: []
+      if Map.has_key?(caster.queued, channel),
+        do: [],
+        else: [{:schedule_queued, max(caster.global_cooldowns[channel] - now, 0), channel}]
 
-    {%{caster | queued: request}, actions}
+    {%{caster | queued: Map.put(caster.queued, channel, request)}, actions}
   end
 
   @doc """
@@ -430,17 +441,39 @@ defmodule BezgelorWorld.Spell.Caster do
     end
   end
 
-  # "this isn't entirely correct, research GlobalCooldownEnum" (NexusForever):
-  # only spells with enum 0 are blocked by the global cooldown. Unlike
-  # NexusForever, casts proxied by another spell aren't: the global cooldown
-  # belongs to the cast the player started (the Warrior auto-attack, which
-  # starts one, proxies Relentless Strikes, which is blocked by one).
+  # A global cooldown block reports its channel (the cast is queued on it).
+  # Unlike NexusForever, casts proxied by another spell aren't blocked: the
+  # global cooldown belongs to the cast the player started (the Warrior
+  # auto-attack, paced by its own channel, proxies Relentless Strikes, which is
+  # paced by the abilities' channel).
   defp check_global_cooldown(caster, spell4, request, now) do
-    if user_initiated?(request) and spell4.global_cooldown_enum == 0 and
-         active?(caster.global_cooldown_until, now),
-       do: {:error, @cast_result_spell_global_cooldown, spell4.id},
+    channel = blocking_channel(spell4)
+
+    if user_initiated?(request) and channel != nil and
+         active?(Map.get(caster.global_cooldowns, channel), now),
+       do: {:error, @cast_result_spell_global_cooldown, channel},
        else: :ok
   end
+
+  # GlobalCooldownEnum ("this isn't entirely correct, research
+  # GlobalCooldownEnum", NexusForever, which only applies enum 0). Read from
+  # the tables: 0 is the abilities' shared global cooldown; 2 is a channel of
+  # its own, used by every class's auto-attack (spell4IdAttackPrimary00, e.g.
+  # Sword Strike 55543 with a 1000 ms "global" cooldown: the unarmed punch
+  # it replaces is literally "Punch - 1 Sec GCD", enum 0) and by quest items
+  # and portals. Its own channel paces the auto-attack, which the client
+  # resends about every 380 ms while the button is held, without blocking
+  # abilities. Enums 1 and 3 aren't blocked (NexusForever).
+  @gcd_abilities 0
+  @gcd_own 2
+
+  defp blocking_channel(%{global_cooldown_enum: @gcd_own}), do: @gcd_own
+  defp blocking_channel(%{global_cooldown_enum: @gcd_abilities}), do: @gcd_abilities
+  defp blocking_channel(_spell4), do: nil
+
+  # The channel a cast's global cooldown starts on.
+  defp starting_channel(%{global_cooldown_enum: @gcd_own}), do: @gcd_own
+  defp starting_channel(_spell4), do: @gcd_abilities
 
   defp start(caster, spell4, request, unit, now) do
     cast_id = caster.next_cast_id
@@ -459,10 +492,22 @@ defmodule BezgelorWorld.Spell.Caster do
       started_at: now
     }
 
+    channel = starting_channel(spell4)
+
+    global_cooldowns =
+      if global_cooldown > 0,
+        do:
+          Map.put(
+            caster.global_cooldowns,
+            channel,
+            later(Map.get(caster.global_cooldowns, channel), now + global_cooldown)
+          ),
+        else: caster.global_cooldowns
+
     caster = %{
       caster
       | next_cast_id: cast_id + 1,
-        global_cooldown_until: later(caster.global_cooldown_until, now + global_cooldown),
+        global_cooldowns: global_cooldowns,
         pending: Map.put(caster.pending, cast_id, cast)
     }
 

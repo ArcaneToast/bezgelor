@@ -76,19 +76,19 @@ defmodule BezgelorWorld.Spell.CasterTest do
 
     # Pressed 500 ms into the 750 ms global cooldown: queued, woken at its end.
     {caster, actions} = Caster.cast(caster, %{spell4_base_id: @relentless_strikes}, @unit, 500)
-    assert [{:schedule_queued, 250}] = actions
-    assert caster.queued.spell4_base_id == @relentless_strikes
+    assert [{:schedule_queued, 250, 0}] = actions
+    assert caster.queued[0].spell4_base_id == @relentless_strikes
 
     # Held key (continuous casting) resends: still one queued cast, no new wake-up.
     {caster, actions} =
       Caster.cast(caster, %{spell4_base_id: @relentless_strikes, client_cast_id: 7}, @unit, 600)
 
     assert actions == []
-    assert caster.queued.client_cast_id == 7
+    assert caster.queued[0].client_cast_id == 7
 
     # At the end of the global cooldown the queued press is cast: Relentless
     # Strikes' threshold window is open, so it's the second stage.
-    {caster, actions} = Caster.cast_queued(caster, @unit, 750)
+    {caster, actions} = Caster.cast_queued(caster, 0, @unit, 750)
 
     assert [
              {:to_all, :server_spell_start, _},
@@ -96,20 +96,20 @@ defmodule BezgelorWorld.Spell.CasterTest do
              {:to_caster, :server_spell_threshold_update, _}
            ] = actions
 
-    assert caster.queued == nil
+    assert caster.queued == %{}
 
     # Nothing queued: nothing to do.
-    assert {^caster, []} = Caster.cast_queued(caster, @unit, 800)
+    assert {^caster, []} = Caster.cast_queued(caster, 0, @unit, 800)
   end
 
   test "a queued cast still blocked when woken is queued again" do
     {caster, _} = Caster.cast(Caster.new(), %{spell4_base_id: @relentless_strikes}, @unit, 0)
 
-    {caster, [{:schedule_queued, 250}]} =
+    {caster, [{:schedule_queued, 250, 0}]} =
       Caster.cast(caster, %{spell4_base_id: @relentless_strikes}, @unit, 500)
 
-    assert {caster, [{:schedule_queued, 50}]} = Caster.cast_queued(caster, @unit, 700)
-    assert caster.queued != nil
+    assert {caster, [{:schedule_queued, 50, 0}]} = Caster.cast_queued(caster, 0, @unit, 700)
+    assert caster.queued != %{}
   end
 
   test "spell cooldowns are still rejected, not queued" do
@@ -119,7 +119,7 @@ defmodule BezgelorWorld.Spell.CasterTest do
     {caster, actions} = Caster.cast(caster, %{spell4_base_id: @kick}, @unit, 5_000)
     assert [{:to_caster, :server_spell_cast_result, payload}] = actions
     assert payload == encode_result(0, 58591, 0x0F)
-    assert caster.queued == nil
+    assert caster.queued == %{}
   end
 
   test "an unknown spell is rejected with SpellUnknown" do

@@ -719,11 +719,13 @@ defmodule BezgelorWorld.Zone.Instance do
 
   # The global cooldown a queued cast was waiting for ended.
   @impl true
-  def handle_info({:spell_queued, guid}, state) do
+  def handle_info({:spell_queued, guid, channel}, state) do
     now = System.monotonic_time(:millisecond)
 
     {:noreply,
-     update_caster(state, guid, fn caster, unit -> Caster.cast_queued(caster, unit, now) end)}
+     update_caster(state, guid, fn caster, unit ->
+       Caster.cast_queued(caster, channel, unit, now)
+     end)}
   end
 
   # A threshold spell's window may have expired.
@@ -893,11 +895,13 @@ defmodule BezgelorWorld.Zone.Instance do
         %{spell4_base_id: id} -> "base #{id}"
       end
 
-    gcd_left = max((caster.global_cooldown_until || now) - now, 0)
+    gcd_left = max((Caster.global_cooldown_until(caster) || now) - now, 0)
+
+    queued? = request in Map.values(new_caster.queued)
 
     outcome =
       case for({:to_caster, :server_spell_cast_result, bin} <- actions, do: bin) do
-        [] when new_caster.queued != nil and new_caster.queued == request -> "queued"
+        [] when queued? -> "queued"
         [] -> "started"
         [bin | _] -> "rejected (ServerSpellCastResult #{Base.encode16(bin)})"
       end
@@ -919,8 +923,8 @@ defmodule BezgelorWorld.Zone.Instance do
   defp perform_spell_action(_state, guid, _info, {:schedule, delay_ms, cast_id}),
     do: Process.send_after(self(), {:spell_execute, guid, cast_id}, max(delay_ms, 0))
 
-  defp perform_spell_action(_state, guid, _info, {:schedule_queued, delay_ms}),
-    do: Process.send_after(self(), {:spell_queued, guid}, max(delay_ms, 0))
+  defp perform_spell_action(_state, guid, _info, {:schedule_queued, delay_ms, channel}),
+    do: Process.send_after(self(), {:spell_queued, guid, channel}, max(delay_ms, 0))
 
   defp perform_spell_action(_state, guid, _info, {:schedule_threshold, delay_ms, spell4_id}),
     do: Process.send_after(self(), {:spell_threshold, guid, spell4_id}, max(delay_ms, 0))

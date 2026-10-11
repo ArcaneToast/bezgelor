@@ -61,4 +61,39 @@ defmodule BezgelorWorld.Spell.DefaultAttackCastTest do
     {[], actions} = auto_attack(player([]))
     assert [:server_spell_go] = for({:to_all, op, _} <- actions, do: op)
   end
+
+  describe "pacing (GlobalCooldownEnum 2: a global cooldown channel of its own)" do
+    defp press(caster, request, now) do
+      {caster, actions} = Caster.cast(caster, request, player([]), now)
+      started? = Enum.any?(actions, &match?({:to_all, :server_spell_start, _}, &1))
+      {caster, actions, started?}
+    end
+
+    test "the held button (resent every ~380 ms) swings once per 1000 ms" do
+      attack = %{spell4_id: @sword_strike}
+      {c, _a, true} = press(Caster.new(), attack, 0)
+
+      # Resends inside the swing are queued for its end, not cast.
+      {c, a, false} = press(c, attack, 380)
+      assert [{:schedule_queued, 620, 2}] = a
+      {c, [], false} = press(c, attack, 760)
+
+      # At the swing's end the queued press swings, starting the next 1000 ms.
+      {c, a} = Caster.cast_queued(c, 2, player([]), 1000)
+      assert Enum.any?(a, &match?({:to_all, :server_spell_start, _}, &1))
+      assert Caster.global_cooldown_until(c, 2) == 2000
+    end
+
+    test "auto-attacks and abilities don't block each other" do
+      {c, _a, true} = press(Caster.new(), %{spell4_id: @sword_strike}, 0)
+      assert Caster.global_cooldown_until(c, 0) == nil
+
+      # Relentless Strikes right after the swing starts at once...
+      {c, _a, true} = press(c, %{spell4_base_id: @relentless_base}, 100)
+      assert Caster.global_cooldown_until(c, 0) == 850
+
+      # ...and the abilities' global cooldown doesn't hold up the next swing.
+      {_c, _a, true} = press(c, %{spell4_id: @sword_strike}, 1000)
+    end
+  end
 end
