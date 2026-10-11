@@ -82,6 +82,9 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
       ["currency" | args] ->
         if allowed?(state), do: currency(args, state), else: denied(state)
 
+      ["creature", "attack", id] ->
+        if allowed?(state), do: creature_attack(id, state), else: denied(state)
+
       ["help" | _] ->
         reply(
           state,
@@ -161,6 +164,19 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
   end
 
   defp currency(_args, state), do: reply(state, "Usage: !currency character add credits <amount>")
+
+  # Testing aid for creature attack animations (issue #62): the targeted
+  # creature attacks with this spell from now on; 0 restores its own.
+  defp creature_attack(id, state) do
+    case Integer.parse(id) do
+      {spell4_id, ""} when spell4_id >= 0 ->
+        zone_cast(state, &Instance.set_creature_attack(&1, &2, spell4_id))
+        reply(state, "Your target now attacks with spell #{spell4_id} (0 = its own).")
+
+      _ ->
+        reply(state, "Usage: !creature attack <spell4Id> (on your target; 0 restores it)")
+    end
+  end
 
   defp zone_cast(state, fun) do
     with world_id when not is_nil(world_id) <- state.session_data[:world_id],

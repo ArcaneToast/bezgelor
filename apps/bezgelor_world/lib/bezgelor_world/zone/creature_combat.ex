@@ -217,9 +217,12 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   # Alternates the family's Auto-Attack #1 and #2 when it has both (two swing
   # animations).
   defp attack(c, target_guid, profile, now) do
-    if now >= (Map.get(c, :next_attack_at) || now) and profile.spell4_id do
+    # A GM override (!creature attack) replaces the attacks.
+    attacks = if id = Map.get(c, :attack_override), do: [id], else: profile.attacks
+
+    if now >= (Map.get(c, :next_attack_at) || now) and attacks != [] do
       swing = Map.get(c, :swing, 0)
-      spell4_id = Enum.at(profile.attacks, rem(swing, length(profile.attacks)))
+      spell4_id = Enum.at(attacks, rem(swing, length(attacks)))
 
       {c |> Map.put(:next_attack_at, now + profile.interval) |> Map.put(:swing, swing + 1),
        [{guid(c), %{spell4_id: spell4_id, target_id: target_guid, user_initiated: false}}]}

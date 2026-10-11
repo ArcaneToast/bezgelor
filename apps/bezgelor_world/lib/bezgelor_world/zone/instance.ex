@@ -283,6 +283,12 @@ defmodule BezgelorWorld.Zone.Instance do
   def entity_interact({zone_id, instance_id}, guid, unit_id),
     do: GenServer.cast(via_tuple(zone_id, instance_id), {:entity_interact, guid, unit_id})
 
+  @doc "Make the player's target creature attack with `spell4_id` (GM command; 0 restores it)."
+  @spec set_creature_attack({non_neg_integer(), instance_id()}, non_neg_integer(), non_neg_integer()) ::
+          :ok
+  def set_creature_attack({zone_id, instance_id}, guid, spell4_id),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:set_creature_attack, guid, spell4_id})
+
   @doc "Grant a player experience (GM command; ExpReason `reason`)."
   @spec grant_xp({non_neg_integer(), instance_id()}, non_neg_integer(), pos_integer(), non_neg_integer()) ::
           :ok
@@ -777,6 +783,25 @@ defmodule BezgelorWorld.Zone.Instance do
          creature_id -> PlayerQuests.interacted(info, creature_id)
        end
      end)}
+  end
+
+  @impl true
+  def handle_cast({:set_creature_attack, guid, spell4_id}, state) do
+    case get_in(state.player_info, [guid, :target]) do
+      nil ->
+        {:noreply, state}
+
+      target ->
+        override = if spell4_id > 0, do: spell4_id
+        Logger.info("[GM] Creature #{target} attacks with #{inspect(override)}")
+
+        {:noreply,
+         %{
+           state
+           | zone_creatures:
+               Creatures.update(state.zone_creatures, target, &Map.put(&1, :attack_override, override))
+         }}
+    end
   end
 
   @impl true
