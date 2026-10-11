@@ -118,6 +118,10 @@ defmodule BezgelorPortalWeb.Router do
       # Duels
       live "/duels", DuelsLive, :index
 
+      # Guilds: list, roster, bank, logs, GM actions
+      live "/guilds", GuildsLive, :index
+      live "/guilds/:id", GuildDetailLive, :show
+
       # Zone scripts (F3)
       live "/scripts", ScriptsLive, :index
 

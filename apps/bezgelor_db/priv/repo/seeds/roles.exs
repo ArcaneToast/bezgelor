@@ -37,7 +37,9 @@ roles_config = [
       "chat.mute",
       "chat.whisper",
       # Loot
-      "loot.view"
+      "loot.view",
+      # Guilds
+      "guilds.view"
     ]
   },
   %{
@@ -106,7 +108,11 @@ roles_config = [
       # Chat moderation
       "chat.view_logs",
       "chat.mute",
-      "chat.whisper"
+      "chat.whisper",
+      # Guilds
+      "guilds.view",
+      "guilds.manage",
+      "guilds.manage_bank"
     ]
   },
   %{

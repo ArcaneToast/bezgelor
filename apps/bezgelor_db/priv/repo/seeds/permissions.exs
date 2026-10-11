@@ -89,6 +89,11 @@ permissions = [
   %{key: "chat.mute", category: "chat", description: "Silence and unsilence characters, close custom chat channels"},
   %{key: "chat.whisper", category: "chat", description: "Whisper to a player as a GM"},
 
+  # Guilds (docs/research/2026-10-11-guilds.md)
+  %{key: "guilds.view", category: "guilds", description: "View guilds, rosters, banks and logs"},
+  %{key: "guilds.manage", category: "guilds", description: "Disband, rename, transfer leadership and kick members of a guild"},
+  %{key: "guilds.manage_bank", category: "guilds", description: "Edit a guild's bank, influence and perks"},
+
   # Administration
   %{key: "admin.manage_roles", category: "administration", description: "Create/edit/delete roles"},
   %{key: "admin.assign_roles", category: "administration", description: "Assign roles to users"},
