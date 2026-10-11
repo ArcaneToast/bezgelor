@@ -75,6 +75,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   # EntityType values (from NexusForever)
   # NexusForever EntityType values (NexusForever.Game.Static/Entity/EntityType.cs)
   @entity_type_nonplayer 0
+  @entity_type_collectable_unit 8
   @entity_type_simple 10
   @entity_type_ai_turret 13
   @entity_type_player 20
@@ -82,9 +83,12 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   @entity_type_simple_collidable 32
 
   # Entity types whose model is {CreatureId(18), QuestChecklistIdx(8)}
-  # (NonPlayer/Simple/AiTurret/SimpleCollidableEntityModel in NexusForever).
+  # (NonPlayer/CollectableUnit/Simple/AiTurret/SimpleCollidableEntityModel in
+  # NexusForever). CollectableUnit: quest objects to gather from, e.g. the
+  # Exile Supply Crates (12919) of "Scattered Supplies".
   @unit_model_types [
     @entity_type_nonplayer,
+    @entity_type_collectable_unit,
     @entity_type_simple,
     @entity_type_ai_turret,
     @entity_type_simple_collidable
