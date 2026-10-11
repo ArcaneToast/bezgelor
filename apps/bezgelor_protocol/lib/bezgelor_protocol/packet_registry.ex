@@ -169,6 +169,7 @@ defmodule BezgelorProtocol.PacketRegistry do
       client_resurrect_accept: Handler.ResurrectAcceptHandler,
       client_activate_unit_cast: Handler.ActivateUnitCastHandler,
       client_request_action_set_changes: Handler.ActionSetChangesHandler,
+      client_emote: Handler.EmoteHandler,
       client_zone_change: Handler.ZoneChangeHandler,
       # Recall requests (no NexusForever handler): decoded and logged
       client_cast_bind_point_spell: Handler.RecallRequestHandler.BindPoint,

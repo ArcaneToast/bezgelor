@@ -301,6 +301,11 @@ defmodule BezgelorWorld.Zone.Instance do
   def grant_xp_to({zone_id, instance_id}, guid, total, reason),
     do: GenServer.cast(via_tuple(zone_id, instance_id), {:grant_xp, guid, total, reason, :to})
 
+  @doc "Send a packet struct to every player in the zone except `exclude_guid`."
+  @spec broadcast_packet({non_neg_integer(), instance_id()}, struct(), non_neg_integer() | nil) :: :ok
+  def broadcast_packet({zone_id, instance_id}, packet, exclude_guid \\ nil),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:broadcast_packet, packet, exclude_guid})
+
   @doc """
   A player said something on a local channel (Say, Yell, Emote: players within
   155 units, NexusForever GlobalChatManager) or the Zone channel (everyone in
@@ -826,6 +831,12 @@ defmodule BezgelorWorld.Zone.Instance do
 
        PlayerQuests.grant_xp(info, amount, reason)
      end)}
+  end
+
+  @impl true
+  def handle_cast({:broadcast_packet, packet, exclude_guid}, state) do
+    send_packet_to_players(state, packet, exclude_guid)
+    {:noreply, state}
   end
 
   @local_chat_distance 155.0
