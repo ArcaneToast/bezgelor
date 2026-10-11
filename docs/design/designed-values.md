@@ -545,6 +545,17 @@ table or NF data has drop rates) and **to tune**.
   `group/quest_share.ex` `@offer_ms`. Status: designed.
 - **Quest view range 200 units** for givers/receivers and interactions. Where:
   `zone/instance.ex` `@quest_view_range`. Status: designed.
+- **TargetGroup type 9 is a creature list** (like CreatureIdGroup 1) and
+  **type 10 (OtherTargetGroup) a group of groups** (like 11). Basis: 790 of
+  type 9's 1,223 members are Creature2 ids and the others name deleted
+  creatures; its 51 objective uses name those creatures ("Rescue Trapped
+  Aurin", 3665 = Frazzle). NF leaves both unexpanded. Where:
+  `quest/relations.ex`. Status: designed (found by the day-one run).
+- **ActivateEntity counts a member of its TargetGroup** whatever `data` names
+  (NF matches `data` only). Basis: the client's marker matcher (0x140550c50)
+  ignores `data` for ActivateEntity; "By Leaps and Bounds" (5076) names a
+  deleted creature in `data`. Where: `quest/objective_rules.ex`. Status:
+  client-derived (found by the day-one run).
 
 ## Paths
 

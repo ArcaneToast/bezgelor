@@ -72,21 +72,28 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
     # targetGroupIdRewardPane when data is 0 or that same group.
     names_creature? = data == creature_id or ((data == 0 or data == tg) and in_group?.(tg))
 
+    # ActivateEntity: the client's marker matcher ignores `data` and matches the
+    # TargetGroup, so a member of the group counts even when `data` names
+    # something else ("Collect a Loftite Crystal by jumping through it", 5076:
+    # data 6952, a deleted creature; TargetGroup 7534 = Loftite Crystal 13120).
+    activate_names? = names_creature? or in_group?.(tg)
+
     case {kind, objective.type} do
       {:kill, t} when t in [@kill_creature, @kill_creature2] -> data == creature_id
       {:kill, t} when t in [@kill_target_group, @kill_target_groups] -> in_group?.(data)
       {:kill, @unknown15} -> data == creature_id or in_group?.(data)
       {:kill, @virtual_collect} -> in_group?.(tg)
       # data 0 + TargetGroup: escort/kill/talk targets as often as objects.
-      {:kill, @activate_entity} -> data != creature_id and names_creature?
+      {:kill, @activate_entity} -> data != creature_id and activate_names?
       {:kill, @gather_resource} -> data == creature_id
-      {:activate, t} when t in [@activate_entity, @activate_entity2, @succeed_csi] -> names_creature?
+      {:activate, @activate_entity} -> activate_names?
+      {:activate, t} when t in [@activate_entity2, @succeed_csi] -> names_creature?
       {:activate, t} when t in [@activate_target_group, @activate_target_group_checklist] -> in_group?.(data)
       {:activate, @unknown10} -> data == creature_id or in_group?.(data)
       {:activate, @virtual_collect} -> in_group?.(tg)
       {:activate, @gather_resource} -> data == creature_id
       # NexusForever ClientEntityInteractionHandler: ActivateEntity, TalkTo, TalkToTargetGroup.
-      {:interact, @activate_entity} -> names_creature?
+      {:interact, @activate_entity} -> activate_names?
       {:interact, @talk_to} -> names_creature?
       {:interact, @talk_to_target_group} -> in_group?.(data)
       _ -> false
