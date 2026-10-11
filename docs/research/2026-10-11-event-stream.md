@@ -329,6 +329,30 @@ staff-only types excluded; export completeness), `activity_live_test.exs`
 Run the seeds (`mix run apps/bezgelor_db/priv/repo/seeds.exs`) to add the
 three permissions; the Admin role gets `stream.view`.
 
+## Full fidelity inside; the anonymised export hook (Milestone P)
+
+User decision: the internal stream stays full fidelity (stable character and
+account ids, microsecond timestamps), plainly usable for retention and
+cohorts, performance, debugging, abuse investigations and the economy.
+Nothing is anonymised or coarsened internally; only the raw IP is scrubbed
+after 30 days (decision 4), its salted hash kept.
+
+Milestone P will publish daily anonymised exports through an open-source
+anonymiser (defaults in master plan section 12b: 7-day delay, daily rotating
+pseudonyms, hour-level timestamps for session and social events, k=5
+small-group suppression, no names, free text, IPs or social pairs). It is not
+built here; the schema keeps a per-day export cheap:
+
+- `game_events` and `event_rollups` are partitioned by month on the time
+  column and `game_events` has a BRIN index on `occurred_at`, so "one day,
+  seven days ago" reads a contiguous slice of one partition;
+- the actor (`account_id`, `character_id`), `participant_character_ids`,
+  `type` and `category` are explicit columns (no JSON digging to pseudonymise
+  or to drop social pairs), and `data` keys follow the `_character_id` /
+  `_account_id` conventions, so an anonymiser can find every identifier;
+- the export would be another `Bezgelor.Events.Sink`-style reader over
+  `Query.stream_rows/2` with `%{from: day, to: day + 1}`.
+
 ## Open questions
 
 - Rates and thresholds of the abuse detectors are designed; tune them on real
