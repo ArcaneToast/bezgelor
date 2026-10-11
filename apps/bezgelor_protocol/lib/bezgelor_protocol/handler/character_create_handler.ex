@@ -148,8 +148,13 @@ defmodule BezgelorProtocol.Handler.CharacterCreateHandler do
         Map.get(creation_entry, :characterCreationStartEnum) ||
         4
 
-    # Get starting location based on creation type and faction
-    spawn = Zone.starting_location(creation_start, faction_id)
+    # Starting location by creation type, faction and race (NexusForever
+    # CharacterManager.GetStartingLocation).
+    spawn = Zone.starting_location(creation_start, faction_id, race)
+
+    # The template's experience and the level it gives (NexusForever: TotalXp =
+    # creationEntry.Xp; Veteran starts have 1710, level 3).
+    {level, total_xp} = starting_progress(creation_entry)
 
     # Get current realm ID
     realm_id = Application.get_env(:bezgelor_realm, :realm_id, 1)
@@ -174,7 +179,9 @@ defmodule BezgelorProtocol.Handler.CharacterCreateHandler do
       rotation_x: elem(spawn.rotation, 0),
       rotation_y: elem(spawn.rotation, 1),
       rotation_z: elem(spawn.rotation, 2),
-      active_path: packet.path
+      active_path: packet.path,
+      level: level,
+      total_xp: total_xp
     }
 
     # Convert customization data
@@ -216,6 +223,27 @@ defmodule BezgelorProtocol.Handler.CharacterCreateHandler do
         Logger.error("Character creation failed: #{inspect(reason)}")
         response = ServerCharacterCreate.failure(:server_error)
         {:reply_world_encrypted, :server_character_create, encode_packet(response), state}
+    end
+  end
+
+  @doc """
+  The level and total experience a CharacterCreation template starts with:
+  its `xp` (NexusForever `TotalXp = creationEntry.Xp`) and the highest level
+  whose XpPerLevel.MinXpForLevel it reaches. (NexusForever takes the first
+  level whose minimum is at least the experience, which is the same for the
+  table's values, 0 and 1710, but would round other values up.)
+  """
+  @spec starting_progress(map()) :: {pos_integer(), non_neg_integer()}
+  def starting_progress(creation_entry) do
+    xp = Map.get(creation_entry, "xp") || Map.get(creation_entry, :xp) || 0
+    level = Enum.reduce_while(2..50, 1, fn l, acc -> if reached?(l, xp), do: {:cont, l}, else: {:halt, acc} end)
+    {level, xp}
+  end
+
+  defp reached?(level, xp) do
+    case Store.get_xp_per_level(level) do
+      {:ok, %{minXpForLevel: min}} -> xp >= min
+      _ -> false
     end
   end
 

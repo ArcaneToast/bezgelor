@@ -62,7 +62,8 @@ defmodule BezgelorCore.Zone do
   # Exile starting zone on Nexus (Veteran/Nexus = 3)
   @exile_nexus_start %{
     world_id: 426,
-    zone_id: 1,
+    # WorldZone Landing Site (in Northern Wilds 35).
+    zone_id: 648,
     position: {4110.71, -658.6249, -5145.48},
     rotation: {0.317613, 0.0, 0.0}
   }
@@ -70,7 +71,8 @@ defmodule BezgelorCore.Zone do
   # Dominion starting zone on Nexus (Veteran/Nexus = 3)
   @dominion_nexus_start %{
     world_id: 1387,
-    zone_id: 2,
+    # WorldZone Stormcaller Landing (Levian Bay).
+    zone_id: 1411,
     position: {-3835.341, -980.2174, -6050.524},
     rotation: {-0.45682, 0.0, 0.0}
   }
@@ -78,7 +80,8 @@ defmodule BezgelorCore.Zone do
   # Exile Level 50 start (Thayd)
   @exile_level50_start %{
     world_id: 51,
-    zone_id: 1,
+    # WorldZone Champion's Corner (Thayd).
+    zone_id: 4959,
     position: {4074.34, -797.8368, -2399.37},
     rotation: {0.0, 0.0, 0.0}
   }
@@ -86,7 +89,8 @@ defmodule BezgelorCore.Zone do
   # Dominion Level 50 start (Illium)
   @dominion_level50_start %{
     world_id: 22,
-    zone_id: 2,
+    # WorldZone Conqueror's Square (Illium).
+    zone_id: 4957,
     position: {-3343.58, -887.4646, -536.03},
     rotation: {-0.7632219, 0.0, 0.0}
   }
@@ -151,6 +155,43 @@ defmodule BezgelorCore.Zone do
   def starting_location(_creation_start, @faction_dominion), do: @dominion_tutorial_start
   def starting_location(_creation_start, _faction_id), do: @exile_tutorial_start
 
+  # Veteran starts of the races that don't start in the faction's Human
+  # zone (NexusForever CharacterContext starting locations): Exile Aurin (4)
+  # and Mordesh (16) in Everstar Grove; Dominion Chua (13) and Draken (5) on
+  # Crimson Isle.
+  @everstar_grove_start %{
+    world_id: 990,
+    # WorldZone Greenleaf Glade (Everstar Grove).
+    zone_id: 1417,
+    position: {-771.823, -904.2852, -2269.56},
+    rotation: {-1.1214035, 0.0, 0.0}
+  }
+
+  @crimson_isle_start %{
+    world_id: 870,
+    # WorldZone Mondo's Beachhead (Crimson Isle).
+    zone_id: 1236,
+    position: {-8261.3984, -995.471, -242.3648},
+    rotation: {-2.215535, 0.0, 0.0}
+  }
+
+  @doc """
+  Starting location by creation type, faction and race (NexusForever
+  `CharacterManager.GetStartingLocation(race, faction, creationStart)`): as
+  `starting_location/2`, except Veteran (3) Aurin and Mordesh Exiles start in
+  Everstar Grove (990) and Chua and Draken Dominion on Crimson Isle (870).
+
+      iex> Zone.starting_location(3, 167, 4).world_id
+      990
+
+      iex> Zone.starting_location(3, 167, 1).world_id
+      426
+  """
+  @spec starting_location(non_neg_integer(), non_neg_integer(), non_neg_integer() | nil) :: spawn_location()
+  def starting_location(@creation_start_nexus, @faction_exile, race) when race in [4, 16], do: @everstar_grove_start
+  def starting_location(@creation_start_nexus, @faction_dominion, race) when race in [5, 13], do: @crimson_isle_start
+  def starting_location(creation_start, faction_id, _race), do: starting_location(creation_start, faction_id)
+
   @doc """
   Get default spawn location for a faction (legacy function).
 
@@ -159,10 +200,10 @@ defmodule BezgelorCore.Zone do
   ## Examples
 
       iex> Zone.default_spawn(166)
-      %{world_id: 1387, zone_id: 2, position: {-3835.341, -980.2174, -6050.524}, rotation: {-0.45682, 0.0, 0.0}}
+      %{world_id: 1387, zone_id: 1411, position: {-3835.341, -980.2174, -6050.524}, rotation: {-0.45682, 0.0, 0.0}}
 
       iex> Zone.default_spawn(167)
-      %{world_id: 426, zone_id: 1, position: {4110.71, -658.6249, -5145.48}, rotation: {0.317613, 0.0, 0.0}}
+      %{world_id: 426, zone_id: 648, position: {4110.71, -658.6249, -5145.48}, rotation: {0.317613, 0.0, 0.0}}
   """
   @spec default_spawn(non_neg_integer()) :: spawn_location()
   def default_spawn(@faction_exile), do: @exile_nexus_start
