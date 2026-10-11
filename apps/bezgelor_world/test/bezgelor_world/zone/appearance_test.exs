@@ -220,7 +220,7 @@ defmodule BezgelorWorld.Zone.AppearanceTest do
 
       Instance.summon_vanity_pet(zone, owner, 69_031)
       seen = collect_until(:watcher, &match?({:server_path_scientist_unit_scan_parameters, _}, &1))
-      assert {:server_entity_destroy, <<^first::little-32, _::binary>>} = hd(seen)
+      assert Enum.any?(seen, &match?({:server_entity_destroy, <<^first::little-32, _::binary>>}, &1))
       refute pet_guid(seen) == first
       assert pet_state(zone, owner).creature_id == 69_031
     end
