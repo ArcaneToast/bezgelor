@@ -63,7 +63,7 @@ Blasterbots, levels 5–6) about 240 units east, around (4380, -717, -5315).
    Warrior abilities appear in the ability book (Limited Action Set screen).
 10. **Action bar edits (new).** Open the Limited Action Set screen, drag an
     ability onto the bar (or rearrange), confirm. Relog: the bar is as you
-    left it (tiers, AMPs and action sets: section P). With a different builder in slot 1, right-click attacks should
+    left it (tiers, AMPs and action sets: section Q). With a different builder in slot 1, right-click attacks should
     use it (the auto-attack casts whichever builder is on the bar).
 
 ## B. Death and resurrection (new)
