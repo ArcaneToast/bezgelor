@@ -183,4 +183,70 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
     assert_in_delta x, 4160.0, 1.0
     TestClient.close(client)
   end
+
+  test "accept Reporting for Duty, kill a yeti for it, over the wire", ctx do
+    client = ctx |> log_in() |> enter_world(ctx.character)
+    {client, _} = TestClient.collect(client, 500)
+    client = TestClient.clear(client)
+
+    # ClientQuestAccept: ItemLocation (location 9 bits = 300, none; bag index
+    # u32), QuestId 15 bits. Commander Durek is within sight of this spot.
+    accept =
+      PacketWriter.new()
+      |> PacketWriter.write_bits(300, 9)
+      |> PacketWriter.write_uint32(0)
+      |> PacketWriter.write_bits(3480, 15)
+      |> PacketWriter.to_binary()
+
+    client = TestClient.send_packet(client, :client_quest_accept, accept)
+    {client, change} = TestClient.expect(client, :server_quest_state_change)
+    # QuestId 3480 (15 bits), State Accepted (1).
+    assert <<_::bits>> = change
+
+    player = BezgelorCore.EntityId.player(ctx.character.id)
+
+    yeti =
+      BezgelorWorld.CreatureManager.get_creatures_in_range(426, @position, 150.0)
+      |> Enum.find(&(&1.entity.creature_id in @yetis))
+
+    {:ok, :killed, _} = BezgelorWorld.CreatureManager.damage_creature(426, yeti.entity.guid, player, 1_000_000)
+    {client, _} = TestClient.expect(client, :server_quest_objective_update)
+    {client, _} = TestClient.expect(client, :server_experience_gained)
+    TestClient.close(client)
+  end
+
+  test "unequip the sword into the bag, over the wire", ctx do
+    {:ok, _} =
+      %BezgelorDb.Schema.InventoryItem{}
+      |> BezgelorDb.Schema.InventoryItem.changeset(%{
+        character_id: ctx.character.id,
+        item_id: 81346,
+        container_type: :equipped,
+        bag_index: 0,
+        slot: 16,
+        quantity: 1,
+        max_stack: 1
+      })
+      |> Repo.insert()
+
+    client = ctx |> log_in() |> enter_world(ctx.character)
+    {client, _} = TestClient.collect(client, 500)
+    client = TestClient.clear(client)
+
+    # ClientItemMove: from Equipped (0) slot 16 to Inventory (1) slot 0.
+    move =
+      PacketWriter.new()
+      |> PacketWriter.write_bits(0, 9)
+      |> PacketWriter.write_uint32(16)
+      |> PacketWriter.write_bits(1, 9)
+      |> PacketWriter.write_uint32(0)
+      |> PacketWriter.to_binary()
+
+    client = TestClient.send_packet(client, :client_item_move, move)
+    {client, _} = TestClient.expect(client, :server_item_move)
+    {client, _} = TestClient.expect(client, :server_entity_visual_update)
+
+    assert [%{container_type: :bag, slot: 0}] = BezgelorDb.Inventory.get_items(ctx.character.id)
+    TestClient.close(client)
+  end
 end
