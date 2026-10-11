@@ -505,7 +505,7 @@ defmodule BezgelorWorld.Social.Friends do
 
     entries = Friendships.list_with_characters(cid)
     load_relations(cid, entries)
-    Accounts.login(record)
+    with_account(record, &Accounts.login/1)
 
     friends = for {friendship, _character} <- entries, do: friend_data(friendship)
     send_to_connection(record, %Packet.List{friends: friends})
@@ -541,7 +541,7 @@ defmodule BezgelorWorld.Social.Friends do
       %Packet.LastOnlineUpdate{identity: Social.identity(cid), days: days}
     end)
 
-    Accounts.logout(record)
+    with_account(record, &Accounts.logout/1)
   end
 
   defp presence(:moved, record, old) do
@@ -556,7 +556,7 @@ defmodule BezgelorWorld.Social.Friends do
       %Packet.LocationUpdate{locations: [{friendship_id, record.world_zone_id}]}
     end)
 
-    Accounts.zone_changed(record)
+    with_account(record, &Accounts.zone_changed/1)
   end
 
   defp presence(:level, record, _old) do
@@ -566,10 +566,14 @@ defmodule BezgelorWorld.Social.Friends do
       %Packet.LevelUpdate{identity: Social.identity(cid), level: record.level}
     end)
 
-    Accounts.level_changed(record)
+    with_account(record, &Accounts.level_changed/1)
   end
 
-  defp presence(:presence, record, _old), do: Accounts.presence_changed(record)
+  defp presence(:presence, record, _old), do: with_account(record, &Accounts.presence_changed/1)
+
+  # Account friends need an account (test characters and system entities may have none).
+  defp with_account(%{account_id: nil}, _fun), do: :ok
+  defp with_account(record, fun), do: fun.(record)
 
   # Send a packet to every online character that lists `cid` as a friend or
   # rival; `build.(owner_id, friendship_id)` makes the packet for one of them.

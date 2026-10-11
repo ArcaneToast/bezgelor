@@ -48,7 +48,11 @@ defmodule BezgelorPortalWeb.Admin.SocialLiveTest do
       connection: self()
     })
 
-    Presence.update(c.id, presence: presence)
+    # Through the service, which stores it for the account (a login resets it from there).
+    Presence.sync()
+    BezgelorWorld.Social.Friends.sync()
+    BezgelorWorld.Social.Friends.set_presence(c.id, presence)
+    BezgelorWorld.Social.Friends.sync()
     Presence.sync()
   end
 
