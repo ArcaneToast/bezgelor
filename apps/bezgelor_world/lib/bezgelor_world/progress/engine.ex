@@ -216,7 +216,8 @@ defmodule BezgelorWorld.Progress.Engine do
     effects = [
       {:save_reputation, change.faction_id, change.new},
       {:send, %ServerReputationUpdate{faction_id: change.faction_id, value: change.delta}},
-      {:log, :info,
+      # (kill reputation arrives with every kill: debug; quests and admin changes: info)
+      {:log, if(source_kind(source) == :kill, do: :debug, else: :info),
        "[Reputation] #{state.name} #{signed(change.delta)} with #{Reputation.name(change.faction_id)} " <>
          "(#{change.faction_id}) -> #{round(change.new)} #{Reputation.level_name(change.new_level)} (#{inspect(source)})"},
       {:telemetry, [:bezgelor, :reputation, :changed], %{delta: change.delta},

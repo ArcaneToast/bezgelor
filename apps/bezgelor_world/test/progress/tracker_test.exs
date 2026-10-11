@@ -1,0 +1,142 @@
+defmodule BezgelorWorld.Progress.TrackerTest do
+  @moduledoc """
+  The per-player tracker process: it persists as it goes (a fresh tracker
+  after a relog has it all), survives a bad event, ends with its connection,
+  counts down timed titles, and works for offline characters too.
+  """
+  use ExUnit.Case, async: false
+
+  alias BezgelorWorld.Progress
+  alias BezgelorWorld.Progress.{Achievements, MemoryStore, Titles}
+
+  @character_id 7001
+
+  defp character(overrides \\ %{}) do
+    Map.merge(
+      %{id: @character_id, name: "Tracked", level: 3, race: 1, class: 1, faction_id: 167, active_path: 0, world_id: 426, world_zone_id: 0},
+      overrides
+    )
+  end
+
+  defp fake_connection do
+    test = self()
+
+    spawn(fn ->
+      loop = fn loop ->
+        receive do
+          {:"$gen_cast", {:send_packet, opcode, data}} -> send(test, {:sent, opcode, data})
+        end
+
+        loop.(loop)
+      end
+
+      loop.(loop)
+    end)
+  end
+
+  setup do
+    MemoryStore.reset(@character_id)
+
+    on_exit(fn ->
+      Progress.stop(@character_id)
+      MemoryStore.reset(@character_id)
+    end)
+
+    :ok
+  end
+
+  test "everything is written as it happens and a new tracker starts from it" do
+    conn = fake_connection()
+    {:ok, pid} = Progress.start_tracker(conn, character())
+    assert Progress.whereis(@character_id) == pid
+    # starting again finds the same one
+    assert {:ok, ^pid} = Progress.start_tracker(conn, character())
+
+    Progress.publish(@character_id, {:quest_complete, 6167})
+    Progress.publish(@character_id, {:reputation_gain, 260, 300.0, :quest})
+    assert {:ok, state} = Progress.state(@character_id)
+    assert Achievements.completed?(state.achievements, 1720)
+    assert Titles.owned?(state.titles, 71)
+
+    Progress.stop(@character_id)
+    assert Progress.whereis(@character_id) == nil
+
+    # relog
+    {:ok, _} = Progress.start_tracker(conn, character())
+    {:ok, state} = Progress.state(@character_id)
+    assert Achievements.completed?(state.achievements, 1720)
+    assert Titles.owned?(state.titles, 71)
+    assert state.reputation == %{260 => 300.0}
+  end
+
+  test "the client gets its list at login" do
+    conn = fake_connection()
+    {:ok, _} = Progress.start_tracker(conn, character())
+    Progress.publish(@character_id, {:quest_complete, 6167})
+    Progress.state(@character_id)
+
+    Progress.send_initial(@character_id)
+    assert_receive {:sent, :server_achievement_list, data}, 1_000
+    assert {:ok, count, _} = BezgelorProtocol.PacketReader.read_bits(BezgelorProtocol.PacketReader.new(data), 32)
+    assert count >= 1
+  end
+
+  test "a character already past a level is given its level achievements when the tracker starts" do
+    conn = fake_connection()
+    {:ok, _} = Progress.start_tracker(conn, character(%{level: 25}))
+    {:ok, state} = Progress.state(@character_id)
+    # Level Up 10 and 20 (Exile): 4238, 4239
+    assert Achievements.completed?(state.achievements, 4238)
+    assert Achievements.completed?(state.achievements, 4239)
+    refute Achievements.completed?(state.achievements, 4240)
+  end
+
+  test "a bad event is logged and dropped, the next one is handled" do
+    conn = fake_connection()
+    {:ok, pid} = Progress.start_tracker(conn, character())
+
+    ExUnit.CaptureLog.capture_log(fn ->
+      send(pid, {:progress, {:reputation_gain, 260, "oops", :test}})
+      Progress.state(@character_id)
+    end)
+
+    assert Process.alive?(pid)
+    Progress.publish(@character_id, {:quest_complete, 6167})
+    {:ok, state} = Progress.state(@character_id)
+    assert Achievements.completed?(state.achievements, 1720)
+  end
+
+  test "the tracker ends with its connection" do
+    conn = fake_connection()
+    {:ok, pid} = Progress.start_tracker(conn, character())
+    ref = Process.monitor(pid)
+    Process.exit(conn, :kill)
+    assert_receive {:DOWN, ^ref, :process, ^pid, :normal}, 1_000
+    assert Progress.whereis(@character_id) == nil
+  end
+
+  test "timed titles are revoked when they run out" do
+    conn = fake_connection()
+    {:ok, pid} = Progress.start_tracker(conn, character())
+    # CharacterTitle 6 lasts 10 seconds
+    assert :ok = Progress.command(@character_id, {:grant_title, 6})
+    assert_receive {:sent, :server_title_update, _}, 1_000
+
+    # a minute passes (the tracker's countdown, brought forward)
+    :sys.replace_state(pid, fn s -> %{s | ticked_at: System.monotonic_time(:second) - 60} end)
+    send(pid, :title_tick)
+    assert_receive {:sent, :server_title_update, data}, 1_000
+    assert {:ok, 6, r} = BezgelorProtocol.PacketReader.read_bits(BezgelorProtocol.PacketReader.new(data), 14)
+    assert {:ok, 0, r} = BezgelorProtocol.PacketReader.read_bits(r, 1)
+    assert {:ok, 1, _} = BezgelorProtocol.PacketReader.read_bits(r, 1)
+
+    {:ok, state} = Progress.state(@character_id)
+    refute Titles.owned?(state.titles, 6)
+    assert [%{title_id: 6, revoked: true}] = MemoryStore.load(@character_id).titles
+  end
+
+  test "events for a character with no tracker are dropped" do
+    assert :ok = Progress.publish(@character_id, {:quest_complete, 6167})
+    assert MemoryStore.load(@character_id).achievements == []
+  end
+end

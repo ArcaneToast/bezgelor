@@ -674,7 +674,8 @@ guess. Cross-cutting choices are listed here.
   `priv/data/instances/` replaces them. Status: dropped.
 - **Other BezgelorData tables for removed systems kept** (tradeskills, public
   events, event spawn points and loot tables, Mythic+ affixes, PvP, housing,
-  titles, loot and harvest tables, resource spawns): cheap to load; trim each
+  loot and harvest tables, resource spawns; the invented `titles.json` and
+  `factions.json` were deleted with the progression port): cheap to load; trim each
   family when its feature is rebuilt. Status: kept.
 - **HarvestNodeManager dropped:** its nodes never became zone entities or
   reached a client. The resource spawn data stays for the gathering port.

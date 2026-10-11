@@ -74,22 +74,36 @@ defmodule BezgelorWorld.Progress.Tracker do
         "#{map_size(engine.reputation)} reputations"
     )
 
+    # Level achievements for a character that was already past the level when
+    # this system started counting (idempotent: a completed one stays complete).
+    if is_integer(character[:level]), do: send(self(), {:progress, {:level, character.level}})
+
     {:ok, state}
   end
 
   @impl true
   def handle_info({:progress, event}, state) do
     started = System.monotonic_time()
-    {engine, effects} = Engine.handle(state.engine, event, DateTime.utc_now() |> DateTime.truncate(:second))
-    run(effects, state)
 
-    :telemetry.execute(
-      [:bezgelor, :progress, :event],
-      %{duration: System.monotonic_time() - started, effects: length(effects)},
-      %{kind: kind(event)}
-    )
+    try do
+      {engine, effects} = Engine.handle(state.engine, event, DateTime.utc_now() |> DateTime.truncate(:second))
+      run(effects, state)
 
-    {:noreply, schedule(%{state | engine: engine})}
+      :telemetry.execute(
+        [:bezgelor, :progress, :event],
+        %{duration: System.monotonic_time() - started, effects: length(effects)},
+        %{kind: kind(event)}
+      )
+
+      {:noreply, schedule(%{state | engine: engine})}
+    rescue
+      # A bad event (or data row) must not end the player's progression: the
+      # state stays as it was and the next event is handled normally.
+      error ->
+        Logger.error("[Progress] Event #{inspect(event)} failed: #{Exception.format(:error, error, __STACKTRACE__)}")
+        :telemetry.execute([:bezgelor, :progress, :error], %{count: 1}, %{kind: kind(event)})
+        {:noreply, state}
+    end
   end
 
   def handle_info(:title_tick, state) do

@@ -11,10 +11,9 @@ defmodule BezgelorCore.Application do
     # Set up rotating file log in dev (keeps console clean, captures debug)
     setup_file_log()
 
-    children = [
-      # PubSub for real-time event broadcasting (achievements, etc.)
-      {Phoenix.PubSub, name: BezgelorCore.PubSub}
-    ]
+    # (The PubSub that carried the invented achievement events is gone: progression
+    # events are plain messages, see BezgelorWorld.Progress.)
+    children = []
 
     # See https://hexdocs.pm/elixir/Supervisor.html
     # for other strategies and supported options
