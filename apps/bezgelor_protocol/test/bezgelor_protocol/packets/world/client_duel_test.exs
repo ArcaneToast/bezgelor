@@ -10,7 +10,12 @@ defmodule BezgelorProtocol.Packets.World.ClientDuelTest do
   alias BezgelorProtocol.Packets.World.ClientDuel
 
   test "the empty duel messages" do
-    for opcode <- [:client_duel_initate, :client_duel_accept, :client_duel_decline, :client_duel_forfeit] do
+    for opcode <- [
+          :client_duel_initate,
+          :client_duel_accept,
+          :client_duel_decline,
+          :client_duel_forfeit
+        ] do
       assert {:ok, %{}} = ClientDuel.read(opcode, <<>>)
     end
   end

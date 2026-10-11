@@ -1197,7 +1197,9 @@ defmodule BezgelorWorld.Spell.Caster do
     {targets, actions, proxies} = acc
     duration = Map.get(effect, :durationTime) || 0
 
-    if type == @effect_cc_state_set and not can_damage?(t.unit, caster_unit) do
+    # (and nothing from other players lands on a duellist: Zone.Duels.interferes?/2)
+    if (type == @effect_cc_state_set and not can_damage?(t.unit, caster_unit)) or
+         BezgelorWorld.Zone.Duels.interferes?(t.unit, caster_unit) do
       acc
     else
       info = %{entry: effect, effect_unique_id: effect_id, time_remaining: duration}
@@ -1410,11 +1412,14 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   # NexusForever HandleEffectDamage: target.CanAttack(caster). Players can't be
-  # attacked by players (no PvP yet, as in NexusForever Player.CanAttack).
+  # attacked by players (NexusForever Player.CanAttack is always false), except
+  # by their opponent in an active duel (Zone.Duels.hostile?/2), whatever their
+  # factions.
   defp can_damage?(victim, caster_unit) do
     Unit.attackable?(victim) and victim.alive? and victim.health > 0 and
-      not (Map.get(victim, :type) == :player and Map.get(caster_unit, :type) == :player) and
-      Faction.can_attack?(victim.faction, Map.get(caster_unit, :faction, 166))
+      (BezgelorWorld.Zone.Duels.hostile?(victim, caster_unit) or
+         (not (Map.get(victim, :type) == :player and Map.get(caster_unit, :type) == :player) and
+            Faction.can_attack?(victim.faction, Map.get(caster_unit, :faction, 166))))
   end
 
   defp damage_target(victim, caster_unit, effect, spell4, info, opts) do

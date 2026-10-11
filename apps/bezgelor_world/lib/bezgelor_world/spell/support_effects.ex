@@ -223,7 +223,10 @@ defmodule BezgelorWorld.Spell.SupportEffects do
   """
   @spec healable?(map(), map()) :: boolean()
   def healable?(target, caster) do
-    Map.get(target, :alive?, true) and (Map.get(target, :health, 1) || 0) > 0 and
+    # Not a duel opponent, and a duellist only by itself (Zone.Duels).
+    not BezgelorWorld.Zone.Duels.hostile?(target, caster) and
+      not BezgelorWorld.Zone.Duels.interferes?(target, caster) and
+      Map.get(target, :alive?, true) and (Map.get(target, :health, 1) || 0) > 0 and
       (target.guid == caster.guid or
          (Map.get(target, :type) == :player and
             not Faction.can_attack?(Map.get(target, :faction, 166), Map.get(caster, :faction, 166))) or

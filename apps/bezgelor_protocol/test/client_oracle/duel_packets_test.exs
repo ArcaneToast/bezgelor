@@ -28,7 +28,10 @@ defmodule BezgelorProtocol.ClientOracle.DuelPacketsTest do
   defp check(opcode, module, packet) do
     payload = ClientOracle.encode(module, packet)
     assert :ok = ClientOracle.accepts?(opcode, payload)
-    if byte_size(payload) > 0, do: assert({:error, _} = ClientOracle.accepts?(opcode, cut(payload)))
+
+    if byte_size(payload) > 0,
+      do: assert({:error, _} = ClientOracle.accepts?(opcode, cut(payload)))
+
     {:ok, %{struct: struct}} = ClientOracle.unpack(opcode, payload)
     {payload, struct}
   end
@@ -69,17 +72,37 @@ defmodule BezgelorProtocol.ClientOracle.DuelPacketsTest do
 
   test "ServerDuelFailure: a 5-bit reason, 1-18" do
     for reason <- [1, 11, 15, 18] do
-      {payload, struct} = check(:server_duel_failure, ServerDuelFailure, %ServerDuelFailure{reason: reason})
+      {payload, struct} =
+        check(:server_duel_failure, ServerDuelFailure, %ServerDuelFailure{reason: reason})
+
       assert payload == <<reason>>
       # (the oracle dumps at least 8 bytes of struct)
       assert String.starts_with?(struct, hex32(reason))
     end
   end
 
+  test "ServerCharacterFlagsUpdated with IgnoreDuelRequests (0x8), the ClientSetIgnoreDuelRequests answer" do
+    alias BezgelorProtocol.Packets.World.ServerCharacterFlagsUpdated
+
+    {payload, struct} =
+      check(
+        :server_character_flags_updated,
+        ServerCharacterFlagsUpdated,
+        %ServerCharacterFlagsUpdated{flags: 0x8}
+      )
+
+    assert payload == <<8, 0, 0, 0>>
+    assert String.starts_with?(struct, hex32(8))
+  end
+
   test "ServerDuelLeftArea and ServerDuelCancelWarning have no payload" do
     assert {<<>>, _} = check(:server_duel_left_area, ServerDuelLeftArea, %ServerDuelLeftArea{})
 
     assert {<<>>, _} =
-             check(:server_duel_cancel_warning, ServerDuelCancelWarning, %ServerDuelCancelWarning{})
+             check(
+               :server_duel_cancel_warning,
+               ServerDuelCancelWarning,
+               %ServerDuelCancelWarning{}
+             )
   end
 end

@@ -60,6 +60,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.Group.ZoneHooks, as: GroupHooks
   alias BezgelorWorld.Zone.{Mounts, PlayerQuests, PlayerResources}
   alias BezgelorWorld.Zone.PlayerPaths
+  alias BezgelorWorld.Zone.DuelHooks
   alias BezgelorWorld.Spell.{Caster, DefaultAttack, PlayerProperties, Unit}
   alias BezgelorWorld.Zone.Creatures
 
@@ -512,6 +513,13 @@ defmodule BezgelorWorld.Zone.Instance do
     GenServer.cast(via_tuple(zone_id, instance_id), {:broadcast, message})
   end
 
+  @doc "A duel message from a player (`BezgelorWorld.Zone.DuelHooks.request/3`)."
+  def duel({zone_id, instance_id}, guid, request),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:duel, guid, request})
+
+  @doc "The instance's duels (`:list`) or a GM ending one (`{:end, duel_id}`), for the portal."
+  def duels(instance, request) when is_pid(instance), do: GenServer.call(instance, {:duels, request}, @call_timeout)
+
   @doc """
   A dead player accepted a resurrection option (ClientResurrectAccept's
   ResurrectionType).
@@ -627,7 +635,8 @@ defmodule BezgelorWorld.Zone.Instance do
       player_info: %{},
       zone_creatures: Creatures.new(zone_id),
       creature_casters: %{},
-      players_in_combat: MapSet.new()
+      players_in_combat: MapSet.new(),
+      duels: BezgelorWorld.Zone.Duels.new()
     }
 
     Logger.info("Zone instance started: #{zone_data[:name] || zone_id} (instance #{instance_id})")
@@ -750,6 +759,9 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   @impl true
+  def handle_cast({:duel, guid, request}, state), do: {:noreply, DuelHooks.request(state, guid, request)}
+
+  @impl true
   def handle_cast({:resurrect, guid, rez_type}, state),
     do: {:noreply, resurrect_player(state, guid, rez_type)}
 
@@ -845,7 +857,8 @@ defmodule BezgelorWorld.Zone.Instance do
             do:
               state
               |> update_caster(guid, fn caster -> Caster.moved(caster) end)
-              |> quest_event(guid, {:moved, position}),
+              |> quest_event(guid, {:moved, position})
+              |> DuelHooks.moved(guid, position),
             else: state
 
         {:noreply, state}
@@ -1016,6 +1029,7 @@ defmodule BezgelorWorld.Zone.Instance do
     case {Map.get(state.entities, guid), Map.get(state.player_info, guid)} do
       {%Entity{type: :player} = entity, %{caster: caster}} ->
         cooldowns = Caster.remaining_cooldowns(caster, System.monotonic_time(:millisecond))
+        state = DuelHooks.left(state, guid, :teleport)
         {:reply, {:ok, entity, cooldowns}, drop_player(state, guid, :disconnect)}
 
       _ ->
@@ -1109,6 +1123,7 @@ defmodule BezgelorWorld.Zone.Instance do
     end
 
     send_player_stats(entity, character, properties, connection, true)
+    DuelHooks.introduce(state, connection)
     GroupHooks.entered({state.zone_id, state.instance_id}, entity, character, connection)
 
     # The path episodes of the player's zone (the map entry's ServerPathInitialise
@@ -1254,6 +1269,13 @@ defmodule BezgelorWorld.Zone.Instance do
     {:reply, :ok, %{state | zone_creatures: Creatures.update(state.zone_creatures, guid, fun)}}
   end
 
+  def handle_call({:duels, :list}, _from, state), do: {:reply, DuelHooks.list(state), state}
+
+  def handle_call({:duels, {:end, id}}, _from, state) do
+    {result, state} = DuelHooks.gm_end(state, id)
+    {:reply, result, state}
+  end
+
   @impl true
   def handle_call(:player_count, _from, state) do
     {:reply, MapSet.size(state.players), state}
@@ -1373,10 +1395,14 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
+  def handle_info({:duel_timer, id, kind}, state), do: {:noreply, DuelHooks.timer(state, id, kind)}
+
   def handle_info(_msg, state), do: {:noreply, state}
 
   # Remove a player and tell the remaining players it's gone.
   defp drop_player(state, guid, reason) do
+    state = DuelHooks.left(state, guid, if(reason == :reenter, do: :reenter, else: :logout))
+
     case Map.pop(state.player_info, guid) do
       {nil, _} ->
         state
@@ -1522,9 +1548,9 @@ defmodule BezgelorWorld.Zone.Instance do
   defp apply_state_action(state, _guid, {:forced_move, target, position}),
     do: forced_move(state, target, position)
 
-  defp apply_state_action(state, _guid, {:damage, target_guid, amount})
+  defp apply_state_action(state, guid, {:damage, target_guid, amount})
        when is_map_key(state.player_info, target_guid),
-       do: damage_player(state, target_guid, amount)
+       do: damage_player(state, target_guid, amount, guid)
 
   # A lasting effect on a player: kept in its info until it expires; crowd
   # control is shown to everyone (ServerEntityCCStateSet).
@@ -1873,7 +1899,11 @@ defmodule BezgelorWorld.Zone.Instance do
   # Players are in combat while on a creature's threat list (NexusForever's
   # threat is mutual); everyone is told when that changes.
   defp update_players_in_combat(state) do
-    engaged = MapSet.intersection(Creatures.engaged(state.zone_creatures), state.players)
+    engaged =
+      state.zone_creatures
+      |> Creatures.engaged()
+      |> MapSet.intersection(state.players)
+      |> MapSet.union(DuelHooks.in_combat(state))
 
     for guid <- MapSet.symmetric_difference(engaged, state.players_in_combat) do
       send_packet_to_players(state, %ServerUnitEnteredCombat{
@@ -1900,17 +1930,27 @@ defmodule BezgelorWorld.Zone.Instance do
   # Damage to a player (from a creature): its health goes down, it is told
   # (ServerPlayerHealthUpdate) and so is everyone else (ServerEntityHealthUpdate);
   # at 0 it dies (NexusForever Player.ModifyHealth / OnDeath).
-  defp damage_player(state, guid, amount) do
-    state = dismount_player(state, guid, dismounted_by_damage: true)
-
+  # A duel opponent's blow stops at 1 HP and wins the duel; a player's hit
+  # outside a duel between them is dropped (Zone.DuelHooks.health_after_hit/4).
+  defp damage_player(state, guid, amount, attacker) do
     case Map.get(state.entities, guid) do
       %Entity{health: health} = entity when is_integer(health) and health > 0 ->
-        health = max(health - amount, 0)
-        state = put_in(state.entities[guid], %{entity | health: health})
-        send_packet_to_player(state, guid, %ServerPlayerHealthUpdate{unit_id: guid, health: health})
-        send_packet_to_players(state, %ServerEntityHealthUpdate{unit_id: guid, health: health}, guid)
+        case DuelHooks.health_after_hit(state, guid, attacker, max(health - amount, 0)) do
+          :drop ->
+            state
 
-        if health == 0, do: player_died(state, guid), else: state
+          {outcome, health} ->
+            state = dismount_player(state, guid, dismounted_by_damage: true)
+            state = put_in(state.entities[guid], %{entity | health: health})
+            send_packet_to_player(state, guid, %ServerPlayerHealthUpdate{unit_id: guid, health: health})
+            send_packet_to_players(state, %ServerEntityHealthUpdate{unit_id: guid, health: health}, guid)
+
+            cond do
+              outcome == :defeated -> DuelHooks.defeated(state, guid, attacker)
+              health == 0 -> player_died(state, guid)
+              true -> state
+            end
+        end
 
       _ ->
         state
@@ -1926,6 +1966,7 @@ defmodule BezgelorWorld.Zone.Instance do
   # on their next tick.
   defp player_died(state, guid) do
     Logger.info("Player #{guid} died in zone #{state.zone_id}")
+    state = DuelHooks.died(state, guid)
     # NexusForever Player.OnDeath: Dismount first.
     state = dismount_player(state, guid)
     send_packet_to_players(state, %ServerEntityDeathState{unit_id: guid, dead: true, rez_health: 0})
@@ -2034,6 +2075,7 @@ defmodule BezgelorWorld.Zone.Instance do
     |> Unit.from_player(info.character, properties, info.spells, info.vitals)
     |> Map.put(:auras, Enum.map(auras, & &1.spell4_id))
     |> Map.put(:absorb, PlayerResources.absorb_left(info, now()))
+    |> Map.put(:duel_opponent, info[:duel_opponent])
   end
 
   # A VitalModifier on a player: store the new value and tell everyone (the
@@ -2283,7 +2325,9 @@ defmodule BezgelorWorld.Zone.Instance do
     do: update_quests(state, guid, &PlayerQuests.moved(&1, state.zone_id, position))
 
   defp quest_event(state, guid, {:zone_entered, world_zone_id}) do
-    update_quests(state, guid, fn info, entity ->
+    state
+    |> DuelHooks.zone_entered(guid, world_zone_id)
+    |> update_quests(guid, fn info, entity ->
       PlayerQuests.zone_entered(info, state.zone_id, world_zone_id, %{unit: player_unit(entity, info)})
     end)
   end
@@ -2348,6 +2392,7 @@ defmodule BezgelorWorld.Zone.Instance do
       send_mount_outbound(state, guid, outbound)
       send(connection, {:control_unit, mount.guid, :mount})
       state = put_in(state.player_info[guid].mount, mount)
+      state = DuelHooks.mounted(state, guid)
       send_pilot_visuals(state, guid, mount, true)
       Logger.info("Player #{guid} mounted #{mount.guid} (spell #{mount.spell4_id})")
 
