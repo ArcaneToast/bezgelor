@@ -181,6 +181,8 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
   end
 
   defp accept(chat, player, state) do
+    Social.telemetry(:chat_line, %{count: 1}, %{channel: chat.channel_type})
+
     packet =
       packet(%ServerChatAccept{
         chat_message_id: chat.chat_message_id,

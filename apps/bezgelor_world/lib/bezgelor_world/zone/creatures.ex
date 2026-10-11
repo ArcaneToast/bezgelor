@@ -298,6 +298,7 @@ defmodule BezgelorWorld.Zone.Creatures do
         entity = creature_state.entity
         health = max((entity.health || 0) - amount, 0)
         creature_state = %{creature_state | entity: %{entity | health: health}}
+        damage_telemetry(cs, entity, amount, health)
         broadcast_to_viewers(guid, health_update(guid, health))
 
         info = %{
@@ -317,6 +318,16 @@ defmodule BezgelorWorld.Zone.Creatures do
           {{:ok, :damaged, info}, put(cs, creature_state)}
         end
     end
+  end
+
+  # [:bezgelor, :combat, :damage] (damage actually dealt) and, when the hit
+  # kills, [:bezgelor, :combat, :kill] (foundation F9, docs/observability.md).
+  defp damage_telemetry(cs, entity, amount, health_after) do
+    dealt = min(amount, entity.health || 0)
+    :telemetry.execute([:bezgelor, :combat, :damage], %{amount: dealt}, %{target: :creature, zone_id: cs.world_id})
+
+    if health_after == 0 and (entity.health || 0) > 0,
+      do: :telemetry.execute([:bezgelor, :combat, :kill], %{count: 1}, %{zone_id: cs.world_id, creature_id: entity.creature_id})
   end
 
   @doc "Put a creature in combat with `target_guid` (no-op if dead or unknown)."

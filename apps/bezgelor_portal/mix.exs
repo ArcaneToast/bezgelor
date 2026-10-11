@@ -60,6 +60,8 @@ defmodule BezgelorPortal.MixProject do
        app: false,
        compile: false,
        depth: 1},
+      {:phoenix_live_dashboard, "~> 0.8"},
+      {:ecto_psql_extras, "~> 0.8"},
       {:telemetry_metrics, "~> 1.0"},
       {:telemetry_poller, "~> 1.0"},
       {:gettext, "~> 1.0"},

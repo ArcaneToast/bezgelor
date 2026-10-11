@@ -1,0 +1,364 @@
+defmodule BezgelorWorld.TelemetryTest do
+  @moduledoc """
+  Foundation F9: the metric definitions, the tick spans, the metrics store and
+  the alert rules.
+  """
+  use BezgelorDb.DataCase
+
+  alias BezgelorWorld.Telemetry, as: WorldTelemetry
+  alias BezgelorWorld.Telemetry.{Alerts, Observe, Store}
+  alias BezgelorWorld.Zone.{Creatures, Instance, InstanceSupervisor}
+
+  setup do
+    Store.reset()
+    :ok
+  end
+
+  describe "metrics/0" do
+    test "defines the gameplay, performance and VM metrics, with unique names" do
+      metrics = WorldTelemetry.metrics()
+      names = Enum.map(metrics, &Enum.join(&1.name, "."))
+
+      assert Enum.all?(metrics, &is_struct(&1))
+      assert names == Enum.uniq(names)
+
+      for required <- ~w(
+            bezgelor.social.login.count
+            bezgelor.spell.cast_request.count
+            bezgelor.combat.damage.amount
+            bezgelor.combat.kill.count
+            bezgelor.combat.death.count
+            bezgelor.quest.completed.count
+            bezgelor.loot.drop.count
+            bezgelor.mail.sent.count
+            bezgelor.social.chat_line.count
+            bezgelor.duel.started.count
+            bezgelor.script.error.count
+            bezgelor.spell.effect.unhandled.count
+            bezgelor.zone.tick.stop.duration
+            bezgelor.zone.creature_tick.stop.duration
+            bezgelor.zone.population.players
+            bezgelor.zone.population.queue_len
+            bezgelor.connection.queues.max
+            bezgelor_db.repo.query.total_time
+            bezgelor.packet.encode.duration
+            vm.memory.total
+            vm.total_run_queue_lengths.total
+            bezgelor.vm.system.process_count
+            bezgelor.vm.system.schedulers_online
+          ) do
+        assert required in names, "missing metric #{required}"
+      end
+    end
+
+    test "the quest metric counts only quest completions of the progress feed" do
+      metric = Enum.find(WorldTelemetry.metrics(), &(Enum.join(&1.name, ".") == "bezgelor.quest.completed.count"))
+
+      assert metric.event_name == [:bezgelor, :progress, :event]
+      assert metric.keep.(%{kind: :quest_complete})
+      refute metric.keep.(%{kind: :kill})
+    end
+
+    test "summaries convert native time to milliseconds" do
+      tick = Enum.find(WorldTelemetry.metrics(), &(Enum.join(&1.name, ".") == "bezgelor.zone.tick.stop.duration"))
+
+      assert tick.unit == :millisecond
+      assert tick.tags == [:zone_id]
+    end
+  end
+
+  describe "span wrappers" do
+    setup do
+      id = "tel-test-#{System.unique_integer([:positive])}"
+      test = self()
+
+      :telemetry.attach_many(
+        id,
+        [
+          [:bezgelor, :zone, :tick, :start],
+          [:bezgelor, :zone, :tick, :stop],
+          [:bezgelor, :zone, :tick, :exception],
+          [:bezgelor, :zone, :creature_tick, :stop]
+        ],
+        fn event, measurements, meta, _ -> send(test, {:event, event, measurements, meta}) end,
+        nil
+      )
+
+      on_exit(fn -> :telemetry.detach(id) end)
+    end
+
+    test "zone_tick/2 emits start and stop with the zone's population and queue" do
+      state = %{
+        zone_id: 7,
+        instance_id: 2,
+        players: MapSet.new([1, 2, 3]),
+        zone_creatures: %{creatures: %{10 => :a, 11 => :b}}
+      }
+
+      assert {:noreply, ^state} = Observe.zone_tick(state, fn -> {:noreply, state} end)
+
+      assert_received {:event, [:bezgelor, :zone, :tick, :start], _, %{zone_id: 7, instance_id: 2}}
+
+      assert_received {:event, [:bezgelor, :zone, :tick, :stop], %{duration: duration},
+                       %{zone_id: 7, instance_id: 2, players: 3, creatures: 2, queue_len: queue_len}}
+
+      assert duration >= 0
+      assert is_integer(queue_len)
+    end
+
+    test "zone_tick/2 emits an exception event and re-raises" do
+      state = %{zone_id: 1, instance_id: 1}
+
+      assert_raise RuntimeError, "boom", fn -> Observe.zone_tick(state, fn -> raise "boom" end) end
+      assert_received {:event, [:bezgelor, :zone, :tick, :exception], _, %{zone_id: 1}}
+    end
+
+    test "creature_tick/2 returns the result and reports the casts" do
+      assert {:cs, [:a, :b]} = Observe.creature_tick(5, fn -> {:cs, [:a, :b]} end)
+      assert_received {:event, [:bezgelor, :zone, :creature_tick, :stop], _, %{zone_id: 5, casts: 2}}
+    end
+
+    test "a running zone instance emits both tick spans and the store records them" do
+      zone_id = System.unique_integer([:positive])
+      {:ok, _pid} = InstanceSupervisor.start_instance(zone_id, 1, %{id: zone_id, name: "Telemetry Zone"})
+      on_exit(fn -> InstanceSupervisor.stop_instance(zone_id, 1) end)
+
+      assert_receive {:event, [:bezgelor, :zone, :tick, :stop], %{duration: _},
+                      %{zone_id: ^zone_id, instance_id: 1}},
+                     2_000
+
+      assert_receive {:event, [:bezgelor, :zone, :creature_tick, :stop], _, %{zone_id: ^zone_id}}, 2_000
+
+      # The zone still answers: the span wrapper changed no behaviour.
+      _ = Instance.info({zone_id, 1})
+
+      assert %{zone_id: ^zone_id, ticks: ticks} =
+               Enum.find(Store.zone_stats(), &(&1.zone_id == zone_id))
+
+      assert ticks >= 1
+    end
+  end
+
+  describe "Store" do
+    test "records zone ticks and computes percentiles from the ring" do
+      for ms <- 1..100 do
+        :telemetry.execute(
+          [:bezgelor, :zone, :tick, :stop],
+          %{duration: System.convert_time_unit(ms, :millisecond, :native)},
+          %{zone_id: 9, instance_id: 1, players: 4, creatures: 12, queue_len: 3}
+        )
+      end
+
+      assert [z] = Enum.filter(Store.zone_stats(), &(&1.zone_id == 9))
+      assert z.players == 4
+      assert z.creatures == 12
+      assert z.queue_len == 3
+      assert z.ticks == 100
+      assert z.samples == 100
+      assert_in_delta z.p50_ms, 50.0, 0.01
+      assert_in_delta z.p95_ms, 95.0, 0.01
+      assert_in_delta z.max_ms, 100.0, 0.01
+      assert_in_delta z.last_ms, 100.0, 0.01
+      assert Store.counters().zone_ticks == 100
+    end
+
+    test "the ring keeps the last 256 ticks" do
+      for ms <- 1..300 do
+        :telemetry.execute(
+          [:bezgelor, :zone, :tick, :stop],
+          %{duration: System.convert_time_unit(ms, :millisecond, :native)},
+          %{zone_id: 10, instance_id: 1}
+        )
+      end
+
+      z = Enum.find(Store.zone_stats(), &(&1.zone_id == 10))
+      assert z.samples == 256
+      assert z.ticks == 300
+      assert_in_delta z.max_ms, 300.0, 0.01
+    end
+
+    test "counts the gameplay events" do
+      exec = &:telemetry.execute/3
+
+      exec.([:bezgelor, :social, :login], %{count: 1}, %{character_id: 1})
+      exec.([:bezgelor, :social, :login], %{count: 1}, %{character_id: 2})
+      exec.([:bezgelor, :spell, :cast_request], %{count: 1}, %{zone_id: 1})
+      exec.([:bezgelor, :combat, :damage], %{amount: 40}, %{zone_id: 1})
+      exec.([:bezgelor, :combat, :damage], %{amount: 2}, %{zone_id: 1})
+      exec.([:bezgelor, :combat, :kill], %{count: 1}, %{zone_id: 1})
+      exec.([:bezgelor, :combat, :death], %{count: 1}, %{zone_id: 1})
+      exec.([:bezgelor, :progress, :event], %{duration: 1}, %{kind: :quest_complete})
+      exec.([:bezgelor, :progress, :event], %{duration: 1}, %{kind: :kill})
+      exec.([:bezgelor, :loot, :drop], %{count: 3}, %{})
+      exec.([:bezgelor, :mail, :sent], %{credits: 0, items: 0}, %{})
+      exec.([:bezgelor, :mail, :admin_sent], %{count: 4}, %{})
+      exec.([:bezgelor, :social, :chat_line], %{count: 1}, %{channel: 4})
+      exec.([:bezgelor, :duel, :started], %{count: 1}, %{})
+      exec.([:bezgelor, :script, :error], %{count: 1}, %{})
+      exec.([:bezgelor, :spell, :effect, :unhandled], %{count: 1}, %{type: 99})
+
+      c = Store.counters()
+      assert c.logins == 2
+      assert c.casts == 1
+      assert c.damage == 42
+      assert c.damage_hits == 2
+      assert c.kills == 1
+      assert c.deaths == 1
+      assert c.quests_completed == 1
+      assert c.loot_drops == 3
+      assert c.mail_sent == 5
+      assert c.chat_lines == 1
+      assert c.duels == 1
+      assert c.script_errors == 1
+      assert c.unhandled_effects == 1
+    end
+
+    test "samples go into a history and counter rates are differences" do
+      first = Store.sample_now()
+      assert %{counters: %{logins: 0}, zones: [], vm: %{processes: p}} = first
+      assert p > 0
+
+      Process.sleep(20)
+      :telemetry.execute([:bezgelor, :script, :error], %{count: 1}, %{})
+      :telemetry.execute([:bezgelor, :script, :error], %{count: 1}, %{})
+      second = Store.sample_now()
+
+      history = Store.history(10)
+      assert [^first, ^second] = history
+      assert Store.latest() == second
+
+      rate = Store.rate_per_minute(history, :script_errors)
+      # 2 errors over (second.at - first.at) ms
+      assert_in_delta rate, 2 * 60_000 / (second.at - first.at), 0.001
+      assert Store.rate_per_minute([first], :script_errors) == nil
+      assert Store.rate_per_minute([], :script_errors) == nil
+    end
+
+    test "percentiles of an empty ring are zero" do
+      assert Store.percentiles([]) == {0, 0, 0}
+      assert Store.percentiles([5]) == {5, 5, 5}
+    end
+  end
+
+  describe "creature damage and kills (Zone.Creatures)" do
+    test "emit the combat events" do
+      test = self()
+      id = "tel-combat-#{System.unique_integer([:positive])}"
+
+      :telemetry.attach_many(
+        id,
+        [[:bezgelor, :combat, :damage], [:bezgelor, :combat, :kill]],
+        fn event, m, meta, _ -> send(test, {:combat, event, m, meta}) end,
+        nil
+      )
+
+      on_exit(fn -> :telemetry.detach(id) end)
+
+      cs = Creatures.new(1)
+      {{:ok, guid}, cs} = Creatures.spawn(cs, 2, {10.0, 10.0, 10.0})
+      now = System.monotonic_time(:millisecond)
+      health = Creatures.get(cs, guid, now).entity.health
+
+      {{:ok, :damaged, _}, cs} = Creatures.damage(cs, guid, 1, 1, now)
+      assert_received {:combat, [:bezgelor, :combat, :damage], %{amount: 1}, %{zone_id: 1, target: :creature}}
+      refute_received {:combat, [:bezgelor, :combat, :kill], _, _}
+
+      {{:ok, :killed, _}, _cs} = Creatures.damage(cs, guid, 1, health * 2, now)
+      # Overkill is not counted as damage dealt.
+      assert_received {:combat, [:bezgelor, :combat, :damage], %{amount: dealt}, _}
+      assert dealt == health - 1
+      assert_received {:combat, [:bezgelor, :combat, :kill], %{count: 1}, %{zone_id: 1}}
+    end
+  end
+
+  describe "Alerts" do
+    @settings [
+      zone_tick_p95_ms: 100,
+      zone_tick_min_samples: 20,
+      zone_stalled_ms: 5_000,
+      script_errors_per_min: 5
+    ]
+
+    defp zone(overrides) do
+      Map.merge(
+        %{zone_id: 1, instance_id: 1, samples: 100, p50_ms: 5.0, p95_ms: 10.0, max_ms: 20.0, age_ms: 100},
+        Map.new(overrides)
+      )
+    end
+
+    test "a healthy zone raises nothing" do
+      assert Alerts.evaluate([zone([])], [], @settings) == []
+    end
+
+    test "a slow tick p95 raises a warning" do
+      assert [%{rule: :zone_tick_p95, severity: :warning, id: {:zone_tick_p95, 1, 1}} = alert] =
+               Alerts.evaluate([zone(p95_ms: 140.0)], [], @settings)
+
+      assert alert.message =~ "zone 1/1"
+      assert alert.message =~ "140.0 ms"
+      assert alert.threshold == 100
+    end
+
+    test "too few tick samples do not raise" do
+      assert Alerts.evaluate([zone(p95_ms: 500.0, samples: 5)], [], @settings) == []
+    end
+
+    test "a stalled zone is critical" do
+      assert [%{rule: :zone_stalled, severity: :critical}] =
+               Alerts.evaluate([zone(age_ms: 9_000)], [], @settings)
+    end
+
+    test "script errors per minute over the threshold" do
+      history = [
+        %{at: 0, counters: %{script_errors: 0}},
+        %{at: 60_000, counters: %{script_errors: 9}}
+      ]
+
+      assert [%{rule: :script_errors, id: :script_errors, value: 9.0}] = Alerts.evaluate([], history, @settings)
+
+      calm = [%{at: 0, counters: %{script_errors: 0}}, %{at: 60_000, counters: %{script_errors: 5}}]
+      assert Alerts.evaluate([], calm, @settings) == []
+    end
+
+    test "check_now/0 raises once per episode, logs a warning and clears" do
+      Store.reset()
+      before = length(Alerts.active())
+      assert before == 0
+
+      for _ <- 1..30 do
+        :telemetry.execute(
+          [:bezgelor, :zone, :tick, :stop],
+          %{duration: System.convert_time_unit(400, :millisecond, :native)},
+          %{zone_id: 424_242, instance_id: 1}
+        )
+      end
+
+      # The zone must be a running instance for its alerts to count.
+      {:ok, _} = InstanceSupervisor.start_instance(424_242, 1, %{id: 424_242, name: "Alert Zone"})
+      on_exit(fn -> InstanceSupervisor.stop_instance(424_242, 1) end)
+
+      test = self()
+      id = "alert-raised-#{System.unique_integer([:positive])}"
+
+      :telemetry.attach(id, [:bezgelor, :alert, :raised], fn _, _, meta, _ -> send(test, {:raised, meta}) end, nil)
+      on_exit(fn -> :telemetry.detach(id) end)
+
+      log =
+        ExUnit.CaptureLog.capture_log([level: :warning], fn ->
+          assert [%{rule: :zone_tick_p95}] = Alerts.check_now()
+          # The second check is the same episode.
+          assert [%{rule: :zone_tick_p95}] = Alerts.check_now()
+        end)
+
+      assert [%{rule: :zone_tick_p95, id: {:zone_tick_p95, 424_242, 1}}] = Alerts.active()
+      assert log =~ "[Alert] zone 424242/1"
+      assert length(String.split(log, "[Alert] zone 424242/1")) == 2
+      assert_received {:raised, %{rule: :zone_tick_p95}}
+      refute_received {:raised, _}
+
+      Store.reset()
+      assert [] = Alerts.check_now()
+      assert [] = Alerts.active()
+    end
+  end
+end
