@@ -1,0 +1,86 @@
+defmodule BezgelorDb.ActionSetsTest do
+  use ExUnit.Case
+
+  alias BezgelorDb.{Accounts, ActionSets, Characters, Repo}
+
+  @moduletag :database
+
+  setup do
+    case Repo.start_link([]) do
+      {:ok, _pid} -> :ok
+      {:error, {:already_started, _pid}} -> :ok
+    end
+
+    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
+    Ecto.Adapters.SQL.Sandbox.mode(Repo, {:shared, self()})
+
+    {:ok, account} = Accounts.create_account("sets#{System.unique_integer([:positive])}@test.com", "password123")
+
+    realm =
+      List.first(BezgelorDb.Realms.list_realms()) ||
+        elem(
+          BezgelorDb.Realms.create_realm(%{name: "Sets", address: "127.0.0.1", port: 24000, type: :pve}),
+          1
+        )
+
+    {:ok, character} =
+      Characters.create_character(account.id, %{
+        realm_id: realm.id,
+        name: "Sets#{System.unique_integer([:positive])}",
+        sex: 0,
+        race: 1,
+        class: 1,
+        faction_id: 167,
+        world_id: 426,
+        world_zone_id: 647
+      })
+
+    {:ok, character: character}
+  end
+
+  test "a character with nothing saved has the default state", %{character: c} do
+    assert ActionSets.load(c.id) == ActionSets.new_state()
+  end
+
+  test "sets, tiers, AMPs, shortcuts and progression round-trip", %{character: c} do
+    state = %{
+      ActionSets.new_state()
+      | active: 1,
+        innate: 1,
+        unlocked_specs: [0, 1, 3],
+        unlocked_amps: [20, 30],
+        bonus_power: 2,
+        bonus_tier_points: 1,
+        last_switch_at: ~U[2026-10-11 12:00:00.000000Z],
+        sets: %{
+          0 => %{
+            slots: %{0 => 18309, 3 => 38711},
+            tiers: %{18309 => 5},
+            amps: [23, 24],
+            shortcuts: %{12 => {3, 26}, 30 => {1, 1234}}
+          },
+          2 => %{ActionSets.empty_set() | slots: %{1 => 7}}
+        }
+    }
+
+    assert :ok = ActionSets.save(c.id, state)
+    assert ActionSets.load(c.id) == state
+  end
+
+  test "saving again replaces a set (idempotent)", %{character: c} do
+    one = %{ActionSets.new_state() | sets: %{0 => %{ActionSets.empty_set() | slots: %{0 => 1, 1 => 2}}}}
+    two = %{ActionSets.new_state() | sets: %{0 => %{ActionSets.empty_set() | slots: %{4 => 3}, amps: [23]}}}
+
+    assert :ok = ActionSets.save(c.id, one)
+    assert :ok = ActionSets.save(c.id, one)
+    assert :ok = ActionSets.save(c.id, two)
+
+    assert ActionSets.load(c.id).sets == two.sets
+  end
+
+  test "action set 0 is always unlocked in the mask" do
+    assert ActionSets.mask_from_specs([1, 2]) == 7
+    assert ActionSets.specs_from_mask(6) == [0, 1, 2]
+    assert ActionSets.specs_from_mask(0) == [0]
+  end
+end

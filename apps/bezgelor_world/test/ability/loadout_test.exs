@@ -1,0 +1,319 @@
+defmodule BezgelorWorld.Ability.LoadoutTest do
+  use ExUnit.Case, async: true
+
+  alias BezgelorDb.ActionSets
+  alias BezgelorWorld.Ability.Loadout
+
+  # Warrior abilities (Spell4Base ids): Relentless Strikes (9 tiers), Rampage, Kick, Leap
+  @relentless 18309
+  @rampage 37968
+  @kick 38017
+
+  @now ~U[2026-10-11 12:00:00.000000Z]
+
+  defp ctx(overrides \\ %{}) do
+    known = BezgelorProtocol.AbilityPackets.abilities(%{class: 1, level: 15})
+
+    Map.merge(
+      %{level: 15, class: 1, known: known, alive?: true, in_combat?: false, now: @now},
+      overrides
+    )
+  end
+
+  defp request(overrides) do
+    Map.merge(%{spec: 0, actions: [], tiers: [], amps: []}, Map.new(overrides))
+  end
+
+  defp state, do: ActionSets.new_state()
+
+  describe "editing a set" do
+    test "places known abilities in open slots" do
+      assert {:ok, st, changes} =
+               Loadout.apply_request(state(), ctx(), request(actions: [@relentless, @rampage, @kick]))
+
+      assert Loadout.set(st, 0).slots == %{0 => @relentless, 1 => @rampage, 2 => @kick}
+      assert Enum.sort(changes.placed) == Enum.sort([@relentless, @rampage, @kick])
+    end
+
+    test "refuses an unknown ability, a duplicate, a locked slot and too many slots" do
+      assert {:error, :unknown_spell_id} = Loadout.apply_request(state(), ctx(), request(actions: [999_999]))
+
+      assert {:error, :duplicate_spell} =
+               Loadout.apply_request(state(), ctx(), request(actions: [@kick, @kick]))
+
+      # slot 7 opens at level 10, slot 3 at 4
+      assert {:error, :slot_unlock_prereq_false} =
+               Loadout.apply_request(
+                 state(),
+                 ctx(%{level: 3, known: ctx().known}),
+                 request(actions: [@kick, 0, 0, @rampage])
+               )
+
+      assert {:error, :invalid_action_set_size} =
+               Loadout.apply_request(state(), ctx(), request(actions: List.duplicate(0, 12) ++ [@kick]))
+    end
+
+    test "refuses while dead or in combat, and for a locked or unknown set" do
+      assert {:error, :player_is_dead} = Loadout.apply_request(state(), ctx(%{alive?: false}), request([]))
+      assert {:error, :in_combat} = Loadout.apply_request(state(), ctx(%{in_combat?: true}), request([]))
+      # set 2 only opens by grant
+      assert {:error, :slot_unlock_prereq_false} = Loadout.apply_request(state(), ctx(), request(spec: 2))
+      assert {:error, :invalid_action_set_table} = Loadout.apply_request(state(), ctx(), request(spec: 5))
+    end
+
+    test "set 1 opens at level 10 and not before" do
+      assert {:ok, _, _} = Loadout.apply_request(state(), ctx(%{level: 10}), request(spec: 1))
+      assert {:error, _} = Loadout.apply_request(state(), ctx(%{level: 9}), request(spec: 1))
+    end
+  end
+
+  describe "ability tiers" do
+    test "raise a placed ability's tier within the points and the level" do
+      # level 15 has 6 points and opens tier index 3; tier 3 costs 2
+      assert {:ok, st, changes} =
+               Loadout.apply_request(
+                 state(),
+                 ctx(),
+                 request(actions: [@relentless], tiers: [{@relentless, 3}])
+               )
+
+      assert Loadout.set(st, 0).tiers == %{@relentless => 3}
+      assert changes.tiers == [{@relentless, 1, 3}]
+      assert Loadout.tier(st, @relentless) == 3
+      assert Loadout.available_tier_points(st, 0, 15) == 4
+    end
+
+    test "the fourth upgrade (tier index 5) costs five points and needs level 25" do
+      req = request(actions: [@relentless], tiers: [{@relentless, 5}])
+      assert {:error, :spell_action_set_prereq_false} = Loadout.apply_request(state(), ctx(%{level: 24}), req)
+      assert {:ok, st, _} = Loadout.apply_request(state(), ctx(%{level: 25}), req)
+      # 16 points at level 25, tiers 2 to 5 take 1 + 1 + 1 + 5
+      assert Loadout.available_tier_points(st, 0, 25) == 16 - 8
+    end
+
+    test "a tier needs its level (tier index 4 at level 20)" do
+      req = request(actions: [@relentless], tiers: [{@relentless, 4}])
+      assert {:ok, _, _} = Loadout.apply_request(state(), ctx(%{level: 20}), req)
+      assert {:error, :spell_action_set_prereq_false} = Loadout.apply_request(state(), ctx(%{level: 19}), req)
+    end
+
+    test "more points than the character has are refused; bonus points count" do
+      # level 25: 16 points. Two abilities at tier 5 take 16; a third at tier 3 needs 2 more
+      req =
+        request(
+          actions: [@relentless, @rampage, @kick],
+          tiers: [{@relentless, 5}, {@rampage, 5}, {@kick, 3}]
+        )
+
+      assert {:error, :spell_action_set_prereq_false} = Loadout.apply_request(state(), ctx(%{level: 25}), req)
+      assert {:ok, st, _} = Loadout.apply_request(Loadout.grant_tier_points(state(), 2), ctx(%{level: 25}), req)
+      assert Loadout.available_tier_points(st, 0, 25) == 0
+    end
+
+    test "a tier for an ability not on the set, or past its last tier, is refused" do
+      assert {:error, :bad_spell_in_action_set} =
+               Loadout.apply_request(state(), ctx(), request(actions: [@kick], tiers: [{@relentless, 2}]))
+
+      assert {:error, :bad_spell_in_action_set} =
+               Loadout.apply_request(state(), ctx(), request(actions: [@kick], tiers: [{@kick, 10}]))
+    end
+
+    test "lowering a tier gives the points back; taking the ability off drops its tier" do
+      {:ok, st, _} =
+        Loadout.apply_request(state(), ctx(), request(actions: [@relentless, @kick], tiers: [{@relentless, 3}]))
+
+      {:ok, st2, c2} =
+        Loadout.apply_request(st, ctx(), request(actions: [@relentless, @kick], tiers: [{@relentless, 2}]))
+
+      assert Loadout.tier(st2, @relentless) == 2
+      assert c2.tiers == [{@relentless, 3, 2}]
+
+      {:ok, st3, c3} = Loadout.apply_request(st, ctx(), request(actions: [@kick]))
+      assert Loadout.set(st3, 0).tiers == %{}
+      assert c3.removed == [@relentless]
+      assert c3.tiers == [{@relentless, 3, 1}]
+      assert Loadout.available_tier_points(st3, 0, 15) == 6
+    end
+
+    test "tiers carry over when the ability only moves slot" do
+      {:ok, st, _} = Loadout.apply_request(state(), ctx(), request(actions: [@relentless], tiers: [{@relentless, 3}]))
+      {:ok, st2, _} = Loadout.apply_request(st, ctx(), request(actions: [@kick, @relentless]))
+      assert Loadout.tier(st2, @relentless) == 3
+    end
+
+    test "tiers belong to the set: another set starts at tier 1" do
+      {:ok, st, _} = Loadout.apply_request(state(), ctx(), request(actions: [@relentless], tiers: [{@relentless, 3}]))
+      {:ok, st, _} = Loadout.apply_request(st, ctx(), request(spec: 1, actions: [@relentless]))
+      {:ok, st, _} = Loadout.switch_spec(st, ctx(), 1)
+      assert Loadout.tier(st, @relentless) == 1
+      assert Loadout.available_tier_points(st, 1, 15) == 6
+      assert Loadout.available_tier_points(st, 0, 15) == 4
+    end
+  end
+
+  describe "AMPs through a request" do
+    # Warrior Critical Hit I-III: 23, 24, 25 (chain, 1 power each)
+    test "new AMPs are added to the set's, subject to the rules" do
+      assert {:ok, st, changes} = Loadout.apply_request(state(), ctx(), request(amps: [23, 24]))
+      assert Loadout.amps(st) == [23, 24]
+      assert changes.amps_added == [23, 24]
+
+      assert {:ok, st, changes} = Loadout.apply_request(st, ctx(), request(amps: [24, 25]))
+      assert Loadout.amps(st) == [23, 24, 25]
+      assert changes.amps_added == [25]
+      assert Loadout.available_power(st, 0, 15) == 12 - 3
+    end
+
+    test "an AMP out of order, for another class, or past the power is refused with the client's reason" do
+      assert {:error, :invalid_series} = Loadout.apply_request(state(), ctx(), request(amps: [25]))
+      assert {:error, :unknown_class} = Loadout.apply_request(state(), ctx(), request(amps: [172]))
+      assert {:error, :invalid_id} = Loadout.apply_request(state(), ctx(), request(amps: [999_999]))
+      assert {:error, :not_enough_power} = Loadout.apply_request(state(), ctx(%{level: 9}), request(amps: [23]))
+    end
+
+    test "a refused request changes nothing at all (abilities and AMPs are one request)" do
+      assert {:error, :invalid_series} =
+               Loadout.apply_request(state(), ctx(), request(actions: [@kick], amps: [25]))
+    end
+
+    test "bonus AMP power from the server counts" do
+      st = %{state() | bonus_power: 1}
+      ids = [23, 24, 25, 27, 28, 29, 35, 36, 37, 16, 17, 18, 52]
+      assert {:error, :not_enough_power} = Loadout.apply_request(state(), ctx(), request(amps: ids))
+      assert {:ok, _, _} = Loadout.apply_request(st, ctx(), request(amps: ids))
+    end
+  end
+
+  describe "committing and respeccing AMPs" do
+    setup do
+      {:ok, st, _} = Loadout.apply_request(state(), ctx(), request(amps: [23, 24, 25, 27]))
+      {:ok, st: st}
+    end
+
+    test "a commit with more AMPs adds them for nothing", %{st: st} do
+      assert {:ok, st2, %{added: [28], removed: [], price: 0}} = Loadout.commit_amps(st, ctx(), [23, 24, 25, 27, 28])
+      assert Loadout.amps(st2) == [23, 24, 25, 27, 28]
+    end
+
+    test "an empty commit (the ability vendor's respec) removes everything for the factor times the power", %{st: st} do
+      assert {:ok, st2, %{removed: removed, price: price}} = Loadout.commit_amps(st, ctx(), [])
+      assert Enum.sort(removed) == [23, 24, 25, 27]
+      assert price == 137 * 4
+      assert Loadout.amps(st2) == []
+    end
+
+    test "full, section and single respecs are priced like the client does", %{st: st} do
+      assert {:ok, _, %{removed: removed, price: 548}} = Loadout.respec_amps(st, ctx(), 0, :full)
+      assert length(removed) == 4
+
+      # 27 is the category 3 (assault) tier 0 AMP, as are 23-25: a section takes all four
+      assert {:ok, _, %{price: 548}} = Loadout.respec_amps(st, ctx(), 0, {:section, 3})
+
+      # 24 takes its dependent 25: 2 power at 137 * 1.1
+      assert {:ok, st2, %{removed: removed, price: price}} = Loadout.respec_amps(st, ctx(), 0, {:single, 24})
+      assert Enum.sort(removed) == [24, 25]
+      assert price == trunc(137 * 1.1 * 2)
+      assert Loadout.amps(st2) == [23, 27]
+    end
+
+    test "respecs are refused in combat and when they would lock a tier", %{st: st} do
+      assert {:error, :in_combat} = Loadout.respec_amps(st, ctx(%{in_combat?: true}), 0, :full)
+
+      # AMP 30 (category 3, tier 2) needs 3 power on the tier 1 AMPs; 23, 24, 25 and 27 give 4
+      {:ok, with_tier2, _} = Loadout.apply_request(st, ctx(%{level: 20}), request(amps: [30]))
+      # taking 24 (and its dependent 25) leaves 2 power
+      assert {:error, :locked_category_tier} = Loadout.respec_amps(with_tier2, ctx(%{level: 20}), 0, {:single, 24})
+      assert {:ok, _, %{removed: [25]}} = Loadout.respec_amps(with_tier2, ctx(%{level: 20}), 0, {:single, 25})
+    end
+  end
+
+  describe "switching the active set" do
+    test "to an open set, then back, with a cooldown between" do
+      assert {:ok, st, %{from: 0, to: 1}} = Loadout.switch_spec(state(), ctx(), 1)
+      assert st.active == 1
+      assert st.last_switch_at == @now
+
+      assert {:error, :in_combat, :cooldown} = Loadout.switch_spec(st, ctx(%{now: DateTime.add(@now, 1, :second)}), 0)
+      assert {:ok, %{active: 0}, _} = Loadout.switch_spec(st, ctx(%{now: DateTime.add(@now, 6, :second)}), 0)
+    end
+
+    test "errors the client knows" do
+      assert {:error, :invalid_index, _} = Loadout.switch_spec(state(), ctx(), 4)
+      assert {:error, :no_change, _} = Loadout.switch_spec(state(), ctx(), 0)
+      assert {:error, :index_locked, _} = Loadout.switch_spec(state(), ctx(), 2)
+      assert {:error, :index_locked, _} = Loadout.switch_spec(state(), ctx(%{level: 9}), 1)
+      assert {:error, :in_combat, :in_combat} = Loadout.switch_spec(state(), ctx(%{in_combat?: true}), 1)
+      assert {:error, :invalid_player, _} = Loadout.switch_spec(state(), ctx(%{alive?: false}), 1)
+    end
+
+    test "a granted set opens" do
+      assert {:ok, st} = Loadout.unlock_spec(state(), 2)
+      assert {:ok, %{active: 2}, _} = Loadout.switch_spec(st, ctx(), 2)
+      assert Loadout.unlock_spec(st, 2) == :unchanged
+      assert Loadout.unlocked_specs(st, 15) == [0, 1, 2]
+      assert Loadout.unlocked_specs(state(), 5) == [0]
+    end
+  end
+
+  describe "stance" do
+    test "a Warrior has two stances; the second needs its prerequisite (Class table)" do
+      assert Loadout.stance_count(1) == 2
+      assert Loadout.stances(1, 3) == [0]
+      assert Loadout.stances(1, 15) == [0, 1]
+      # Stalker has three, the third from level 11 (prerequisite 39779: level > 10)
+      assert Loadout.stance_count(5) == 3
+      assert Loadout.stances(5, 15) == [0, 1, 2]
+      # Esper, Medic and Spellslinger have one
+      assert Loadout.stance_count(3) == 1
+    end
+
+    test "choosing a stance" do
+      assert {:ok, %{innate: 1}, %{from: 0, to: 1}} = Loadout.set_stance(state(), ctx(), 1)
+      assert {:error, :no_change} = Loadout.set_stance(state(), ctx(), 0)
+      assert {:error, :invalid_stance} = Loadout.set_stance(state(), ctx(), 2)
+      assert {:error, :invalid_stance} = Loadout.set_stance(state(), ctx(), -1)
+      assert {:error, :stance_locked} = Loadout.set_stance(state(), ctx(%{level: 3}), 1)
+    end
+  end
+
+  describe "action bar shortcuts" do
+    test "game commands, macros and items go in slots 12 to 47" do
+      assert {:ok, st, _} = Loadout.set_shortcut(state(), 0, 12, 3, 0x1A)
+      assert {:ok, st, _} = Loadout.set_shortcut(st, 0, 13, 2, 7)
+      assert {:ok, st, _} = Loadout.set_shortcut(st, 0, 47, 1, 1)
+      assert Loadout.set(st, 0).shortcuts == %{12 => {3, 0x1A}, 13 => {2, 7}, 47 => {1, 1}}
+    end
+
+    test "removing, and the refusals (NexusForever throws on the last)" do
+      {:ok, st, _} = Loadout.set_shortcut(state(), 0, 12, 3, 0x1A)
+      assert {:ok, st, %{removed: 12}} = Loadout.set_shortcut(st, 0, 12, 0, 0)
+      assert Loadout.set(st, 0).shortcuts == %{}
+
+      assert {:error, :invalid_slot} = Loadout.set_shortcut(state(), 0, 11, 3, 0x1A)
+      assert {:error, :invalid_slot} = Loadout.set_shortcut(state(), 0, 48, 3, 0x1A)
+      assert {:error, :invalid_shortcut} = Loadout.set_shortcut(state(), 0, 12, 4, 18309)
+      assert {:error, :invalid_shortcut} = Loadout.set_shortcut(state(), 0, 12, 9, 1)
+      assert {:error, :invalid_shortcut} = Loadout.set_shortcut(state(), 0, 12, 3, 0x07)
+      assert {:error, :invalid_shortcut} = Loadout.set_shortcut(state(), 0, 12, 1, 4_000_000_000)
+    end
+  end
+
+  describe "grants" do
+    test "inlaid AMPs unlock once, and only real ones" do
+      assert {:ok, st} = Loadout.unlock_amp(state(), 20)
+      assert st.unlocked_amps == [20]
+      assert Loadout.unlock_amp(st, 20) == :unchanged
+      assert Loadout.unlock_amp(state(), 999_999) == :unchanged
+    end
+
+    test "reset" do
+      {:ok, st, _} =
+        Loadout.apply_request(state(), ctx(), request(actions: [@relentless], tiers: [{@relentless, 3}], amps: [23]))
+
+      assert Loadout.set(Loadout.reset(st, :amps), 0).amps == []
+      assert Loadout.set(Loadout.reset(st, :amps), 0).tiers == %{@relentless => 3}
+      assert Loadout.set(Loadout.reset(st, :tiers), 0).tiers == %{}
+      assert Loadout.reset(st, :sets).sets == %{}
+    end
+  end
+end

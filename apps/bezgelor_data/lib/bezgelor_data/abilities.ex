@@ -51,6 +51,34 @@ defmodule BezgelorData.Abilities do
   @doc "Slots in an action set message (LAS plus the three item/macro bars)."
   def action_slots, do: @action_slots
 
+  # -- action sets -----------------------------------------------------------------------
+
+  # Designed: the level the second action set opens at (the level the client's
+  # level-up notices open Ability Tiering and the AMP system at); the third and
+  # fourth open only through UnlockActionBar effects (the "Class - Action Set N
+  # Unlock" spells) or the portal.
+  @spec_levels %{1 => 10}
+
+  @doc """
+  Is action set `spec` open to a character of `level` with `granted` sets
+  (`BezgelorDb.ActionSets` `unlocked_specs`)? Set 0 always is.
+  """
+  @spec spec_unlocked?(non_neg_integer(), non_neg_integer(), [non_neg_integer()]) :: boolean()
+  def spec_unlocked?(0, _level, _granted), do: true
+
+  def spec_unlocked?(spec, level, granted) do
+    spec in granted or
+      case Map.fetch(@spec_levels, spec) do
+        {:ok, required} -> level >= required
+        :error -> false
+      end
+  end
+
+  @doc "The level an action set opens at without being granted (nil: only through a grant)."
+  @spec spec_level(non_neg_integer()) :: non_neg_integer() | nil
+  def spec_level(0), do: 0
+  def spec_level(spec), do: Map.get(@spec_levels, spec)
+
   # -- ability tier points -------------------------------------------------------------
 
   @doc """
@@ -68,6 +96,11 @@ defmodule BezgelorData.Abilities do
   end
 
   def tier_points(_level), do: 0
+
+  @doc "Ability tier points left: `level`'s plus `bonus`, less what `tiers` (`%{base => tier}`) hold."
+  @spec available_tier_points(pos_integer(), non_neg_integer(), %{non_neg_integer() => pos_integer()}) :: integer()
+  def available_tier_points(level, bonus, tiers),
+    do: tier_points(level) + bonus - spent_tier_points(tiers)
 
   @doc "Highest tier index an ability has (1 for single-tier abilities)."
   @spec max_tier(non_neg_integer()) :: pos_integer()
