@@ -66,13 +66,39 @@ are only listed).
 
 ## Instances
 
-| Instance | Doc | World | Kind | Completeness |
-|---|---|---|---|---|
-| (filled in at the end of the research pass) | | | | |
+| Instance | Doc | World | Kind, level | Completeness | Best public source |
+|---|---|---|---|---|---|
+| Stormtalon's Lair | [stormtalons-lair.md](stormtalons-lair.md) | 382 | dungeon 20 / vet 50 | **A** | Dulfy veteran guide, archive wiki, Reloaded notes |
+| Ruins of Kel Voreth | [ruins-of-kel-voreth.md](ruins-of-kel-voreth.md) | 1336 | dungeon 25 / vet 50 | **A** | Dulfy veteran guide, archive wiki |
+| Skullcano | [skullcano.md](skullcano.md) | 1263 | dungeon 35 / vet 50 | **B** | archive wiki (no veteran numbers anywhere) |
+| Sanctuary of the Swordmaiden | [sanctuary-of-the-swordmaiden.md](sanctuary-of-the-swordmaiden.md) | 1271 | dungeon 40 / vet 50 | **B** | archive wiki, Reloaded notes |
+| Ultimate Protogames | [ultimate-protogames.md](ultimate-protogames.md) | 2980 | dungeon 50 (Prime queues only) | **C** | Jabbithole objectives and NPC pages; rooms documented, rotations not |
+| Protogames Academy | [protogames-academy.md](protogames-academy.md) | 3173 | dungeon 10 / vet 50 | **B** | partial wsguides guide, patch notes |
+| The Hycrest Insurrection | [hycrest-insurrection.md](hycrest-insurrection.md) | 1149 | adventure 15, Exile only | **B** | Jabbithole sub-events, GameSkinny branch map |
+| War of the Wilds | [war-of-the-wilds.md](war-of-the-wilds.md) | 1393 | adventure 25 / vet 50 | **B** | archive wiki, OwnedCore veteran guide |
+| The Siege of Tempest Refuge | [siege-of-tempest-refuge.md](siege-of-tempest-refuge.md) | 1233 | adventure 30 / vet 50 | **B** | mmorpg-life guide, Jabbithole divisions |
+| Crimelords of Whitevale | [crimelords-of-whitevale.md](crimelords-of-whitevale.md) | 1323 | adventure 40 / vet 50 | **B** | archive wiki, Jabbithole sub-events |
+| The Malgrave Trail | [malgrave-trail.md](malgrave-trail.md) | 1181 | adventure 45 / vet 50 | **B** | archive wiki, Jabbithole destinations |
+| Bay of Betrayal | [bay-of-betrayal.md](bay-of-betrayal.md) | 3176 | adventure 50 (Veteran queue only) | **C** | official Deep Dive, QueueTimes PTR walkthrough |
 
-Completeness: **A** client ids, objectives, abilities and a full public-record
-walkthrough per boss; **B** client data complete, public record partial; **C**
-client data only, little public record.
+Completeness: **A** client ids, objectives, abilities and a public-record
+walkthrough with numbers (HP, interrupt armor, thresholds) per boss; **B** client
+data complete, mechanics described but numbers or branching rules partial; **C**
+client data complete, mechanics thin. In every instance the **positions are the
+weakest part**: bosses and objective objects sit on client anchors, trash packs
+are placeholders.
+
+Other findings that apply to all of them:
+
+- Adventure veteran creatures are tier 3 (dungeons use tier 5) (derived).
+- Every dungeon's public event carries the medal points per objective; the
+  bronze/silver/gold point thresholds are not in the tables that were read.
+- The open-world entrance portals and adventure Sim Core entrances were found in
+  the NF world DB captures (cited per doc), except Bay of Betrayal's.
+- The raid files in the same directory (`genetic-archives.json`, `datascape.json`,
+  ...) come from a parallel pass (`tools/research/`, `docs/raids/`) with a
+  different JSON shape (`encounters[].spawn`, `trash[]`, `est_max_health`).
+  The loader should accept one shape; unifying them is open.
 
 ## How an implementation agent should use these docs
 
@@ -137,12 +163,24 @@ quaternion where an anchor was used.
 
 ## Reproducing the client extraction
 
-The extraction scripts used for this pass are not part of the repo; the steps
-are: extract `World`, `WorldZone`, `WorldLocation2`, `InstancePortal`,
-`MatchingGameMap`, `MatchingGameType`, `PublicEvent`, `PublicEventObjective`,
-`PublicEventVote`, `TargetGroup`, `Creature2`, `Creature2Difficulty`,
-`Creature2ArcheType`, `Spell4`, `Spell4Base`, `Spell4Effects`, `Spell4Telegraph`,
-`TelegraphDamage`, `Prerequisite`, `Quest2`, `QuestDirectionEntry`,
-`QuestObjective`, `Datacube` with `tools/tbl_extractor/tbl_extractor.py`, then
-join them as described above with `apps/bezgelor_data/priv/data/texts.json` for
-names.
+`tools/research/dungeons/` has the generators (extract, dump, ability tables,
+doc parts, JSON) and the guess modules that hold every reference and guess fact
+for the JSON. See its README.
+
+## Recommended implementation order
+
+1. **Stormtalon's Lair**: linear, three bosses with complete client kits and the
+   best numbers; exercises F3 health triggers, interrupt armor (F2), adds and a
+   random miniboss.
+2. **Ruins of Kel Voreth**: linear, good numbers; adds hazards (bone cages,
+   lasers) and Drokk's phased add waves.
+3. **Protogames Academy**: a level-10 boss gauntlet, short, and teaches the same
+   interrupt mechanics; good for a low-level test path.
+4. **Skullcano**, then **Sanctuary of the Swordmaiden** (branching path, wing
+   selection, the Spiritual Revival event).
+5. Adventures need a vote handler and sub-event chaining first (NF has
+   `OnVoteFinished`): **Hycrest** (smallest branch graph), then **Crimelords** and
+   **Malgrave** (largest), with **War of the Wilds** and **Tempest Refuge**
+   needing their own systems (lanes and totems; troop placement and morale).
+6. **Ultimate Protogames** and **Bay of Betrayal** last: many bespoke rooms and
+   the thinnest public record.
