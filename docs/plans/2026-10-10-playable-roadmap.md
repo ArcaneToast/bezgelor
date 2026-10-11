@@ -40,7 +40,7 @@ player casting/damage/kill (M3/M4), threshold spells, Kinetic Energy.
 | Headless end-to-end client (real protocol + oracle) | — | done; covers login, combat, death, quests, inventory, teleport, GM commands |
 | Hot paths: PacketRegistry, sessions, single encrypted send path | review items | done |
 | Other classes' cast methods and resources | none in NF | agent in progress |
-| Paths | NF PathManager (partial) | agent in progress |
+| Paths: path log, XP/levels/rewards, change/unlock, episodes, kill/activate missions | NF PathManager (partial); missions designed | done (`docs/research/2026-10-10-paths.md`); holdouts, scans, vistas, settler builds need their systems |
 | Quests: more objective types, communicator | NF partial | agent in progress |
 | Flight-path taxis | none in NF (client RE) | agent in progress |
 | Groups (#34), quest sharing (#36) | NF (partly in internal servers) | agent in progress |
