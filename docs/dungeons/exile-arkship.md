@@ -114,7 +114,13 @@ fidelity.
 * The Dominion arkship (the Destiny, world 1634: Rise and Shine, Moving
   Targets, Misplaced Mordesh, Burning Trees Busting Skulls, Seizing the
   Saboteur, Ready for the Big Time; 238 anchors, 36 communicator rows). The
-  same generator and engine apply (`Tutorial.Arkship`); not done for time.
+  same generator and engine apply (`Tutorial.Arkship`), but it needs more:
+  a public event (Misplaced Mordesh objective 16104 is CompleteEvent 628,
+  "Defend the Chief Orderly from test subjects"), the flamethrower that
+  incinerates the Saplings (7017), a boss (Psi-Armored Jaillyn Sweetspur
+  71195), an escort to the Main Bridge (19185), a "CINEMATIC" objective
+  (19188, no capture) and EnterZone teleporters (16058, 19184, 19187, 19189).
+  Not done for time.
 * Cinematics: none were captured for the arkships (NF has none).
 * Escorts (the veggies following the player), Durek's shield and weapon
   replacement calls (5004/5112), the Relic Room.
