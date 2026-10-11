@@ -207,6 +207,49 @@ defmodule BezgelorWorld.Spell.AuraEffectsTest do
              for({:summon_pet, owner, spec} <- actions, do: {owner, spec})
   end
 
+  test "under Spell Surge a pressed ability casts its surged version (25 Spell Power)" do
+    slinger = player(7, auras: [47439], vitals: %{15 => 1000.0, 9 => 100.0})
+    {_c, actions} = Caster.cast(Caster.new(), %{spell4_base_id: 27638}, slinger, 0)
+    assert [start] = for({:to_all, :server_spell_start, bin} <- actions, do: bin)
+    assert <<_cast::little-32, 76002::little-32, _::binary>> = start
+
+    {_c, plain} = Caster.cast(Caster.new(), %{spell4_base_id: 27638}, %{slinger | auras: []}, 0)
+    assert [<<_::little-32, 43468::little-32, _::binary>>] = for({:to_all, :server_spell_start, bin} <- plain, do: bin)
+  end
+
+  test "Volatile Injection casts its Volatility gain (designed link from its tooltip)" do
+    actions = run(%{spell4_base_id: 25951}, player(2))
+    assert Enum.any?(auras(actions), fn {_, a} -> a.spell4_id == 78061 and a.periodic.kind == :proxy end)
+  end
+
+  test "ForcedMove: a knockback pushes a hostile creature away; the caster blinks forward" do
+    me = player(1)
+    mob = creature(1)
+    effect = %{id: 1, effectType: 3, dataBits00: 4, dataBits01: 1_090_519_040}
+    t = %{flags: 4, unit: mob, effects: []}
+    {_, [{:forced_move, guid, {x, _y, z}}], _} =
+      BezgelorWorld.Spell.SupportEffects.apply(3, effect, 1, t, 0, %{id: 1}, me, [], {[t], [], []})
+
+    assert guid == mob.guid
+    {mx, _, mz} = mob.position
+    {px, _, pz} = me.position
+    assert :math.sqrt((x - px) ** 2 + (z - pz) ** 2) > :math.sqrt((mx - px) ** 2 + (mz - pz) ** 2) + 7.5
+
+    # Players aren't pushed (no PvP).
+    friend = %{mob | type: :player, guid: 0x2000_0005}
+    t = %{flags: 4, unit: friend, effects: []}
+    assert {_, [], _} = BezgelorWorld.Spell.SupportEffects.apply(3, effect, 1, t, 0, %{id: 1}, me, [], {[t], [], []})
+  end
+
+  test "threat: a damage effect's threatMultiplier and the caster's ThreatMultiplier property" do
+    # Juggernaut's ThreatMultiplier (property 132) x2.75: extra threat on top of the damage.
+    warrior = %{player(1, vitals: %{6 => 1000.0}) | properties: Map.put(player(1).properties, 132, 2.75)}
+    actions = run(%{spell4_base_id: 38017}, warrior, [creature(1)])
+    [{:damage, _, dealt}] = for {:damage, _, _} = d <- actions, do: d
+    assert [{:threat, 0x4000_0001, _, {:add, extra}}] = for({:threat, _, _, _} = t <- actions, do: t)
+    assert extra == round(dealt * 2.75) - dealt
+  end
+
   test "the Geist lasts its 15 s" do
     actions = run(%{spell4_id: 36155}, player(3))
     assert [%{effect: %{dataBits00: 32944, durationTime: 15_000}}] = for({:summon_pet, _, spec} <- actions, do: spec)

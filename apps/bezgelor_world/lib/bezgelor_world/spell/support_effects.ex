@@ -150,21 +150,38 @@ defmodule BezgelorWorld.Spell.SupportEffects do
   def apply(@effect_forced_move, effect, effect_id, t, index, _spell4, caster_unit, _opts, acc) do
     {targets, actions, proxies} = acc
 
-    if t.unit.guid == caster_unit.guid do
-      bits =
-        case Map.get(effect, :dataBits02, 0) do
-          0 -> Map.get(effect, :dataBits01, 0)
-          bits -> bits
-        end
+    bits =
+      case Map.get(effect, :dataBits02, 0) do
+        0 -> Map.get(effect, :dataBits01, 0)
+        bits -> bits
+      end
 
-      distance = bits_to_float(bits)
-      destination = forward(caster_unit.position, yaw(caster_unit), distance)
-      info = %{entry: effect, effect_unique_id: effect_id}
+    distance = bits_to_float(bits)
+    mode = Map.get(effect, :dataBits00, 0)
 
-      {List.replace_at(targets, index, %{t | effects: t.effects ++ [info]}),
-       actions ++ [{:forced_move, caster_unit.guid, destination}], proxies}
-    else
-      acc
+    # Other units are only pushed or pulled when hostile to the caster.
+    destination =
+      cond do
+        t.unit.guid == caster_unit.guid ->
+          self_move(mode, caster_unit, distance, primary_target(targets, caster_unit))
+
+        Map.get(t.unit, :type) == :creature and Map.get(t.unit, :alive?, true) and
+            Faction.can_attack?(Map.get(t.unit, :faction, 166), Map.get(caster_unit, :faction, 166)) ->
+          target_move(mode, t.unit, caster_unit, distance)
+
+        true ->
+          nil
+      end
+
+    case destination do
+      nil ->
+        acc
+
+      destination ->
+        info = %{entry: effect, effect_unique_id: effect_id}
+
+        {List.replace_at(targets, index, %{t | effects: t.effects ++ [info]}),
+         actions ++ [{:forced_move, t.unit.guid, destination}], proxies}
     end
   end
 
@@ -250,6 +267,66 @@ defmodule BezgelorWorld.Spell.SupportEffects do
          (Map.get(target, :type) == :player and
             not Faction.can_attack?(Map.get(target, :faction, 166), Map.get(caster, :faction, 166))) or
          (Map.get(target, :type) == :player and Map.get(caster, :type) == :player))
+  end
+
+  # ForcedMove dataBits00 is the kind of move (designed reading of how the
+  # tables use it; dataBits01/02 the distance, 03 the time, 06 the arc height):
+  #   0, 1, 3 - along the caster's facing (Gate 0 blinks 20 m, Leap 3 and
+  #             Projected Spirit 3 jump, Restrictor 1)
+  #   4, 12   - away: the caster backwards (Tactical Retreat, Fade Out, Urgent
+  #             Withdrawal), any other target away from the caster (the 1,767
+  #             "damage and knockback" rows)
+  #   9, 10   - to the target: the caster to its primary target (Pounce,
+  #             False Retreat's return), a target pulled to the caster
+  #   8, 13   - a target pulled to the caster
+  # Others (5 knock-up, 11 trampoline, 2 warp) move nothing horizontally.
+  @move_forward [0, 1, 3]
+  @move_away [4, 12]
+  @move_to [9, 10]
+  @move_pull [8, 13]
+  @stop_short 1.5
+
+  defp self_move(mode, caster, distance, _target) when mode in @move_forward,
+    do: forward(caster.position, yaw(caster), distance)
+
+  defp self_move(mode, caster, distance, _target) when mode in @move_away,
+    do: forward(caster.position, yaw(caster), -distance)
+
+  defp self_move(mode, caster, _distance, %{position: to}) when mode in @move_to,
+    do: toward(caster.position, to, @stop_short)
+
+  defp self_move(_mode, _caster, _distance, _target), do: nil
+
+  defp target_move(mode, target, caster, distance) when mode in @move_away do
+    {x, y, z} = target.position
+    {cx, _cy, cz} = caster.position
+    {dx, dz} = {x - cx, z - cz}
+    len = :math.sqrt(dx * dx + dz * dz)
+
+    if len < 0.01,
+      do: forward(target.position, yaw(caster), distance),
+      else: {x + dx / len * distance, y, z + dz / len * distance}
+  end
+
+  defp target_move(mode, target, caster, _distance) when mode in @move_to or mode in @move_pull,
+    do: toward(target.position, caster.position, @stop_short)
+
+  defp target_move(_mode, _target, _caster, _distance), do: nil
+
+  # A point `stop` short of `to`, coming from `from` (height of `to`).
+  defp toward({fx, _fy, fz}, {tx, ty, tz}, stop) do
+    {dx, dz} = {tx - fx, tz - fz}
+    len = :math.sqrt(dx * dx + dz * dz)
+
+    if len <= stop,
+      do: {fx, ty, fz},
+      else: {tx - dx / len * stop, ty, tz - dz / len * stop}
+  end
+
+  defp primary_target(targets, caster) do
+    Enum.find_value(targets, fn t ->
+      if Bitwise.band(t.flags, 0x02) != 0 and t.unit.guid != caster.guid, do: t.unit
+    end)
   end
 
   # Forward is (-sin yaw, -cos yaw) in x/z, as telegraphs are placed

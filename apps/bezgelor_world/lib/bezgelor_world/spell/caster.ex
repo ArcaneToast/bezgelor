@@ -247,6 +247,7 @@ defmodule BezgelorWorld.Spell.Caster do
     client_cast_id = Map.get(request, :client_cast_id, 0)
 
     with {:ok, spell4} <- fetch_spell4(request, tier),
+         {:ok, spell4} <- mechanic_alternate(spell4, unit, request),
          {:ok, spell4, cast_request, threshold} <- threshold_step(caster, spell4, request, now),
          :ok <- check_cast(caster, spell4, cast_request, unit, now) do
       cast_id = caster.next_cast_id
@@ -1010,6 +1011,26 @@ defmodule BezgelorWorld.Spell.Caster do
 
   defp primary_target(unit, _request), do: unit.guid
 
+  # The class mechanic's alternate spell (Spell4.spell4IdMechanicAlternateSpell):
+  # a Spellslinger under Spell Surge (a spell of spell group 615, its buff)
+  # casts the surged version of an ability it presses (Quick Draw 43468 ->
+  # 76002), whose innate cost is the 25 Spell Power (vital 19, Spell Surge).
+  @spell_surge_group 615
+
+  defp mechanic_alternate(spell4, unit, %{spell4_base_id: _} = request) do
+    with true <- user_initiated?(request),
+         alt when is_integer(alt) and alt > 0 <-
+           Map.get(Store.get_spell4_aura(spell4.id), :spell4IdMechanicAlternateSpell),
+         true <- Enum.any?(Map.get(unit, :auras, []), &(@spell_surge_group in Store.get_spell4_groups(&1))),
+         {:ok, surged} <- Store.get(:spells, alt) do
+      {:ok, surged}
+    else
+      _ -> {:ok, spell4}
+    end
+  end
+
+  defp mechanic_alternate(spell4, _unit, _request), do: {:ok, spell4}
+
   defp fetch_spell4(%{spell4_id: id}, _tier), do: Store.get(:spells, id)
   defp fetch_spell4(request, tier), do: Store.get_spell4_for_tier(request.spell4_base_id, tier)
 
@@ -1469,9 +1490,30 @@ defmodule BezgelorWorld.Spell.Caster do
         consumed = if absorbed > 0, do: [{:consume_absorb, victim.guid, absorbed}], else: []
 
         {Map.put(info, :damage, d),
-         [{:to_all, :server_combat_log, log} | consumed] ++ [{:damage, victim.guid, dealt}]}
+         [{:to_all, :server_combat_log, log} | consumed] ++
+           [{:damage, victim.guid, dealt}] ++ threat(victim, caster_unit, effect, dealt)}
     end
   end
+
+  # Threat from damage to a creature: the damage (Zone.Creatures.damage/5)
+  # times the effect's threatMultiplier and the caster's ThreatMultiplier
+  # property (132, the Warrior's Juggernaut stance x2.75); the difference goes
+  # as `{:threat, creature, attacker, {:add, amount}}`. NexusForever counts
+  # damage only.
+  @property_threat_multiplier 132
+
+  defp threat(%{type: :creature} = victim, caster, effect, dealt) when dealt > 0 do
+    multiplier =
+      (Map.get(effect, :threatMultiplier, 1.0) || 1.0) *
+        (Map.get(Map.get(caster, :properties, %{}), @property_threat_multiplier, 1.0) || 1.0)
+
+    case round(dealt * multiplier) - dealt do
+      0 -> []
+      extra -> [{:threat, victim.guid, caster.guid, {:add, extra}}]
+    end
+  end
+
+  defp threat(_victim, _caster, _effect, _dealt), do: []
 
   @doc """
   One tick of a periodic aura on `victim` (a unit map), from the caster as it

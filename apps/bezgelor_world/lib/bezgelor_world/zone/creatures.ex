@@ -642,6 +642,24 @@ defmodule BezgelorWorld.Zone.Creatures do
     %{cs | creatures: Map.delete(cs.creatures, guid), aura_holders: MapSet.delete(cs.aura_holders, guid)}
   end
 
+  @doc """
+  A knockback or pull (ForcedMove) moves a living creature to `position`: it
+  stops any movement and its viewers see it placed there (ServerEntityCommand
+  SetPosition, blended).
+  """
+  @spec forced_move(t(), non_neg_integer(), tuple(), integer()) :: t()
+  def forced_move(%__MODULE__{} = cs, guid, position, now) do
+    case Map.get(cs.creatures, guid) do
+      %{ai: %{state: state}} = c when state != :dead ->
+        c = CreatureCombat.held(c, now)
+        broadcast_entity_commands(guid, CreatureMovement.stop_commands(position))
+        put(cs, %{c | entity: %{c.entity | position: position}})
+
+      _ ->
+        cs
+    end
+  end
+
   @doc "A pet creature's owner, or nil."
   @spec pet_owner(t(), non_neg_integer()) :: non_neg_integer() | nil
   def pet_owner(%__MODULE__{} = cs, guid),

@@ -2000,6 +2000,9 @@ defmodule BezgelorWorld.Zone.Instance do
             {:modify_vital, target, vital, delta}, state ->
               modify_vital(state, target, vital, delta)
 
+            {:threat, _creature, _attacker, _change} = threat, state ->
+              aura_action(state, aura.caster_guid, threat)
+
             {:proxy_tick, caster_guid, request}, state ->
               cast_for(state, caster_guid, request, now)
 
@@ -2195,6 +2198,23 @@ defmodule BezgelorWorld.Zone.Instance do
       | zone_creatures:
           Creatures.update(state.zone_creatures, creature, fn c ->
             put_in(c.ai.threat_table, Map.delete(c.ai.threat_table, player))
+          end)
+    }
+  end
+
+  # Extra (or less) threat from a damage effect's threat multipliers; never
+  # below 1 for a unit already on the list.
+  defp aura_action(state, _guid, {:threat, creature, attacker, {:add, amount}}) do
+    attacker = Pets.owner(state, attacker) || attacker
+
+    %{
+      state
+      | zone_creatures:
+          Creatures.update(state.zone_creatures, creature, fn c ->
+            case Map.fetch(c.ai.threat_table, attacker) do
+              {:ok, current} -> put_in(c.ai.threat_table[attacker], max(current + amount, 1))
+              :error -> c
+            end
           end)
     }
   end
@@ -2561,8 +2581,9 @@ defmodule BezgelorWorld.Zone.Instance do
             spatial_grid: SpatialGrid.update(state.spatial_grid, guid, position)
         }
 
+      # A knockback or pull on a creature (Spell.SupportEffects ForcedMove).
       _ ->
-        state
+        %{state | zone_creatures: Creatures.forced_move(state.zone_creatures, guid, position, now())}
     end
   end
 
