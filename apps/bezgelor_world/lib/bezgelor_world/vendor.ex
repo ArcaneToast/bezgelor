@@ -318,7 +318,8 @@ defmodule BezgelorWorld.Vendor do
   Deviations: only the item's sell price is credited (NexusForever also adds
   `GetVendorSellAmount(0)` credits on top of an explicit price, paying credits
   twice), and selling part of a stack reduces the stack instead of deleting
-  all of it.
+  all of it. The amount follows the client's own price (`sale_currency/3`):
+  a damaged item fetches less by its repair cost.
   """
   def sell(model, location, quantity) do
     with %{} = vendor <- session().vendor || {:ignore, :no_vendor},
