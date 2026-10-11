@@ -42,19 +42,7 @@ defmodule BezgelorDb.AchievementsTest do
     end
 
     test "first_completions names the earliest completer", %{account: account, character: first} do
-      realm = List.first(Realms.list_realms())
-
-      {:ok, second} =
-        Characters.create_character(account.id, %{
-          realm_id: realm.id,
-          name: "AchSecond#{System.unique_integer([:positive])}",
-          sex: 0,
-          race: 1,
-          class: 1,
-          faction_id: 167,
-          world_id: 1,
-          world_zone_id: 1
-        })
+      second = create_character!(account.id, %{name: "AchSecond#{System.unique_integer([:positive])}"})
 
       early = ~U[2026-10-01 10:00:00Z]
       late = ~U[2026-10-02 10:00:00Z]
