@@ -16,7 +16,9 @@ defmodule BezgelorProtocol.AbilityPackets do
       ServerAbilityPoints, a ServerActionSet and ServerAmpList per spec, and
       ServerCooldownList. Sent right after ServerPlayerCreate.
 
-  Action sets aren't persisted yet: every login gets the default set.
+  Action sets are saved when the player edits them (`BezgelorDb.ActionSets`,
+  ClientRequestActionSetChanges); unsaved specs get the default (spec 0) or
+  nothing.
   """
 
   alias BezgelorData.Store
@@ -93,11 +95,32 @@ defmodule BezgelorProtocol.AbilityPackets do
     |> Map.new(fn {base, slot} -> {slot, base} end)
   end
 
+  @doc """
+  The character's action set for a spec: saved, else the default for spec 0
+  (empty for the others). Only known abilities are kept.
+  """
+  @spec action_set(map(), non_neg_integer()) :: %{non_neg_integer() => non_neg_integer()}
+  def action_set(character, spec) do
+    case Map.get(saved_action_sets(character), spec) do
+      nil -> if spec == 0, do: default_action_set(character), else: %{}
+      slots -> Map.filter(slots, fn {_slot, base} -> base in abilities(character) end)
+    end
+  end
+
+  defp saved_action_sets(%{id: id}) when is_integer(id) do
+    BezgelorDb.ActionSets.get(id)
+  rescue
+    _ -> %{}
+  catch
+    :exit, _ -> %{}
+  end
+
+  defp saved_action_sets(_character), do: %{}
+
   @doc "Encoded `{opcode, payload}` packets to send after ServerPlayerCreate."
   @spec initial_packets(map()) :: [{atom(), binary()}]
   def initial_packets(character) do
     abilities = abilities(character)
-    action_set = default_action_set(character)
 
     item_packets =
       abilities
@@ -126,7 +149,7 @@ defmodule BezgelorProtocol.AbilityPackets do
         encode(%ServerActionSet{
           spec_index: spec,
           unlocked: 1,
-          spells: if(spec == 0, do: action_set, else: %{})
+          spells: action_set(character, spec)
         })
       end
 

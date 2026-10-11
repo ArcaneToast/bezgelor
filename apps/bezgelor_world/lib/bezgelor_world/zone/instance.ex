@@ -259,6 +259,12 @@ defmodule BezgelorWorld.Zone.Instance do
   def entity_interact({zone_id, instance_id}, guid, unit_id),
     do: GenServer.cast(via_tuple(zone_id, instance_id), {:entity_interact, guid, unit_id})
 
+  @doc "A player's active Limited Action Set changed (Spell4Base ids on it)."
+  @spec set_action_set({non_neg_integer(), instance_id()}, non_neg_integer(), [non_neg_integer()]) ::
+          :ok
+  def set_action_set({zone_id, instance_id}, guid, spell4_base_ids),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:set_action_set, guid, spell4_base_ids})
+
   @doc "A player activated (used) a unit (ClientActivateUnitCast)."
   @spec activate_unit({non_neg_integer(), instance_id()}, non_neg_integer(), non_neg_integer()) ::
           :ok
@@ -738,6 +744,14 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   @impl true
+  def handle_cast({:set_action_set, guid, bases}, state) do
+    case state.player_info[guid] do
+      nil -> {:noreply, state}
+      _info -> {:noreply, put_in(state.player_info[guid].spells.action_set, bases)}
+    end
+  end
+
+  @impl true
   def handle_cast({:activate_unit, guid, unit_id}, state) do
     {:noreply,
      update_quests(state, guid, fn info, entity ->
@@ -773,10 +787,10 @@ defmodule BezgelorWorld.Zone.Instance do
       properties: properties,
       default_attack: DefaultAttack.spell4_id(character, equipped),
       # Known abilities and the Limited Action Set (Spell4Base ids), for spell
-      # prerequisites. Action sets aren't persisted: the client has the default.
+      # prerequisites. The action set is the saved one (or the default).
       spells: %{
         abilities: AbilityPackets.abilities(character),
-        action_set: character |> AbilityPackets.default_action_set() |> Map.values()
+        action_set: character |> AbilityPackets.action_set(0) |> Map.values()
       },
       target: nil,
       # Class resources (Kinetic Energy, ...), from 0 on each entry; the client
