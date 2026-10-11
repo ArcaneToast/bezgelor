@@ -1,0 +1,190 @@
+defmodule BezgelorWorld.Zone.Pets do
+  @moduledoc """
+  Class pets: the Engineer's bots (Artillerybot, Bruiser Bot) and the Esper's
+  Geist, summoned by a SummonPet effect (Spell4Effects type 98,
+  `BezgelorWorld.Spell.AuraEffects`). NexusForever has the packet models
+  (ServerPetSpawned, ServerPetDespawned, PetEntityModel) and no pet code; the
+  rest is designed:
+
+    * **Summon:** the effect's dataBits00 is the pet's Creature2 (Artillerybot
+      42683, Geist 32944). It appears 2 m behind its owner as an entity of
+      type Pet (24) naming the owner, on the owner's faction and level, and
+      the owner gets ServerPetSpawned (the pet frame). A pet with a duration
+      (the Geist's 15 s, durationTime) goes when it runs out; one without
+      (flag 0x2, the bots) stays until dismissed. Summoning the same spell
+      again replaces its pet.
+    * **AI** (`Zone.CreatureCombat.pet_tick/4`, every creature tick): attack
+      the owner's target when it is a living creature hostile to the owner,
+      with the pet's auto-attack (its model's, as creatures); otherwise follow
+      the owner, staying within 5 m.
+    * **Threat and credit:** the pet's damage counts as its owner's (the
+      creature fights the owner, the owner gets the kill), so creature AI
+      never has to target a pet.
+    * **Gone:** with its owner's death, when the owner leaves the zone, and
+      by GM action (`dismiss_all/2`).
+
+  Pets live in `Zone.Creatures` (spawn definition `:pet`); the owner's player
+  info lists them (`:pets`, `%{guid => %{spell4_id, expires_at}}`).
+  """
+
+  require Logger
+
+  alias BezgelorCore.Entity
+  alias BezgelorProtocol.{Connection, CreatureView, PacketWriter}
+  alias BezgelorProtocol.Packets.World.{ServerPetDespawned, ServerPetSpawned}
+  alias BezgelorWorld.{CreatureViewers, Faction}
+  alias BezgelorWorld.Zone.{CreatureCombat, Creatures}
+
+  @view_range 200.0
+  @behind 2.0
+
+  @doc "A SummonPet effect from `owner` (`%{effect, spell4_id}`)."
+  @spec summon(map(), non_neg_integer(), map()) :: map()
+  def summon(state, owner, %{effect: effect, spell4_id: spell4_id}) do
+    with %{} = info <- Map.get(state.player_info, owner),
+         %Entity{} = entity <- Map.get(state.entities, owner) do
+      now = System.monotonic_time(:millisecond)
+      state = dismiss_where(state, owner, fn _guid, pet -> pet.spell4_id == spell4_id end)
+      creature_id = Map.get(effect, :dataBits00, 0)
+      duration = Map.get(effect, :durationTime) || 0
+      expires_at = if duration > 0, do: now + duration
+      faction = Map.get(info.character, :faction_id) || 166
+      position = behind(entity)
+      pet = %{owner: owner, spell4_id: spell4_id, expires_at: expires_at}
+
+      case Creatures.spawn_pet(state.zone_creatures, creature_id, position, entity.level || 1, faction, pet) do
+        {{:ok, guid}, zone_creatures} ->
+          state = %{state | zone_creatures: zone_creatures}
+          introduce(state, guid)
+          send_to(info, %ServerPetSpawned{pet_unit_id: guid, summoning_spell4_id: spell4_id})
+          Logger.info("[Pets] #{owner} summoned pet #{guid} (creature #{creature_id}, spell #{spell4_id})")
+          :telemetry.execute([:bezgelor, :pets, :summon], %{count: 1}, %{creature_id: creature_id})
+
+          put_in(state.player_info[owner], Map.update(info, :pets, %{guid => pet}, &Map.put(&1, guid, pet)))
+
+        {{:error, reason}, _} ->
+          Logger.warning("[Pets] #{owner}: pet creature #{creature_id} not summoned: #{inspect(reason)}")
+          state
+      end
+    else
+      _ -> state
+    end
+  end
+
+  @doc "Dismiss every pet of `owner` (death, leaving, GM)."
+  @spec dismiss_all(map(), non_neg_integer()) :: map()
+  def dismiss_all(state, owner), do: dismiss_where(state, owner, fn _guid, _pet -> true end)
+
+  defp dismiss_where(state, owner, fun) do
+    case Map.get(state.player_info, owner) do
+      %{pets: pets} = info when map_size(pets) > 0 ->
+        {gone, kept} = Enum.split_with(pets, fn {guid, pet} -> fun.(guid, pet) end)
+
+        state =
+          Enum.reduce(gone, state, fn {guid, _pet}, state ->
+            send_to(info, %ServerPetDespawned{pet_unit_id: guid})
+            Logger.info("[Pets] #{owner}: pet #{guid} dismissed")
+
+            %{
+              state
+              | zone_creatures: Creatures.remove(state.zone_creatures, guid),
+                creature_casters: Map.delete(state.creature_casters, guid)
+            }
+          end)
+
+        put_in(state.player_info[owner], %{info | pets: Map.new(kept)})
+
+      _ ->
+        state
+    end
+  end
+
+  @doc """
+  Every pet's tick: expired pets go; the others follow or attack
+  (`CreatureCombat.pet_tick/4`). Returns the state and the casts
+  (`{pet_guid, request}`) for the zone to run. O(pets).
+  """
+  @spec tick(map(), integer()) :: {map(), [{non_neg_integer(), map()}]}
+  def tick(state, now) do
+    Enum.reduce(state.player_info, {state, []}, fn
+      {owner, %{pets: pets}}, {state, casts} when map_size(pets) > 0 ->
+        state =
+          dismiss_where(state, owner, fn _guid, pet -> is_integer(pet.expires_at) and pet.expires_at <= now end)
+
+        pets = get_in(state.player_info, [owner, :pets]) || %{}
+
+        Enum.reduce(Map.keys(pets), {state, casts}, fn guid, {state, casts} ->
+          {state, more} = pet_tick(state, owner, guid, now)
+          {state, casts ++ more}
+        end)
+
+      _, acc ->
+        acc
+    end)
+  end
+
+  defp pet_tick(state, owner, guid, now) do
+    with %{} = info <- state.player_info[owner],
+         %Entity{position: owner_position} <- state.entities[owner],
+         %{} = c <- Map.get(state.zone_creatures.creatures, guid) do
+      target = target(state, info, now)
+      {c, casts} = CreatureCombat.pet_tick(c, owner_position, target, now)
+      zone_creatures = %{state.zone_creatures | creatures: Map.put(state.zone_creatures.creatures, guid, c)}
+      {%{state | zone_creatures: zone_creatures}, casts}
+    else
+      _ -> {state, []}
+    end
+  end
+
+  # The owner's target, when it is a living creature hostile to the owner.
+  defp target(state, info, now) do
+    with guid when is_integer(guid) <- Map.get(info, :target),
+         %{entity: entity} = c <- Creatures.get(state.zone_creatures, guid, now),
+         true <- (entity.health || 0) > 0,
+         true <- Faction.can_attack?(BezgelorWorld.Spell.Unit.from_creature(c).faction, Map.get(info.character, :faction_id) || 166) do
+      %{guid: guid, position: CreatureCombat.current_position(c, now), hit_radius: 1.0}
+    else
+      _ -> nil
+    end
+  end
+
+  @doc "The owner of `guid` when it is a pet, else nil."
+  @spec owner(map(), non_neg_integer()) :: non_neg_integer() | nil
+  def owner(state, guid), do: Creatures.pet_owner(state.zone_creatures, guid)
+
+  # The pet appears for every player in view range.
+  defp introduce(state, guid) do
+    with %{entity: %{position: position}} = creature <- Map.get(state.zone_creatures.creatures, guid) do
+      packets = CreatureView.packets_for(creature)
+
+      for {player_guid, %{connection: connection}} <- state.player_info,
+          %Entity{position: player_position} <- [state.entities[player_guid]],
+          distance(player_position, position) <= @view_range do
+        CreatureViewers.add(guid, connection)
+        send(connection, {:remember_creature, guid})
+        Enum.each(packets, fn {opcode, data} -> Connection.send_packet(connection, opcode, data) end)
+      end
+    end
+
+    :ok
+  end
+
+  defp behind(%Entity{position: {x, y, z}} = entity) do
+    yaw =
+      case entity.rotation do
+        {yaw, _, _} when is_number(yaw) -> yaw
+        _ -> 0.0
+      end
+
+    # Forward is (-sin yaw, -cos yaw); behind is the opposite.
+    {x + :math.sin(yaw) * @behind, y, z + :math.cos(yaw) * @behind}
+  end
+
+  defp send_to(%{connection: connection}, %module{} = packet) do
+    {:ok, writer} = module.write(packet, PacketWriter.new())
+    Connection.send_packet(connection, module.opcode(), PacketWriter.to_binary(writer))
+  end
+
+  defp distance({x1, y1, z1}, {x2, y2, z2}),
+    do: :math.sqrt((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2) + (z1 - z2) * (z1 - z2))
+end

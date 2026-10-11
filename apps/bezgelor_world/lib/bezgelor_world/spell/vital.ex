@@ -258,6 +258,35 @@ defmodule BezgelorWorld.Spell.Vital do
         do: {vital, rate * max * ms / 1000}
   end
 
+  # Builder resources that drain out of combat (designed: the client and
+  # NexusForever have no rate; the stance passive's -1200 Kinetic Energy,
+  # Spell4Effects 108420, is a stance switch, not a decay): Kinetic Energy
+  # (Warrior), Volatility (Engineer), Psi Points (Esper), all Resource1
+  # (vital 6). Out of combat for @decay_delay_ms, each loses @decay_rate of
+  # its maximum per second. The Medic's Actuators are left alone.
+  @decaying_classes [1, 2, 3]
+  @builder 6
+  @decay_delay_ms 3_000
+  @decay_rate 0.1
+
+  @doc """
+  Out-of-combat decay over `ms`: `[{vital, delta}]` (negative) for a class's
+  builder resource once the player has been out of combat for
+  #{@decay_delay_ms} ms (`out_of_combat_ms`).
+  """
+  @spec decay(map(), map(), non_neg_integer() | nil, non_neg_integer(), non_neg_integer()) ::
+          [{non_neg_integer(), float()}]
+  def decay(vitals, properties, class_id, out_of_combat_ms, ms) do
+    with true <- class_id in @decaying_classes and out_of_combat_ms >= @decay_delay_ms,
+         {:ok, _v, _stat, max_property} <- resource(@builder),
+         max when max > 0 <- Map.get(properties, max_property, 0.0),
+         current when current > 0 <- Map.get(vitals, @builder, 0.0) do
+      [{@builder, -min(current, @decay_rate * max * ms / 1000)}]
+    else
+      _ -> []
+    end
+  end
+
   @doc "The Stat a canonical resource vital is shown as (for stat updates)."
   @spec stat(non_neg_integer()) :: non_neg_integer() | nil
   def stat(vital) do

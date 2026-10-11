@@ -1,0 +1,57 @@
+defmodule BezgelorWorld.Spell.InterruptArmor do
+  @moduledoc """
+  Interrupt armor: points on a unit (Stat 21 InterruptArmour, which the client
+  shows as the pips on a unit frame) that each block one interrupting crowd
+  control. Pure rules; the zone keeps the values.
+
+    * A unit's armor is its **base** armor (a creature's spawn stat 21, the
+      value NexusForever's world database captured for 2,730 spawns; 0 for
+      players) plus what its ModifyInterruptArmor auras give
+      (`BezgelorWorld.Spell.Auras.interrupt_armor/1`; Phantasmal Armor's
+      "Interrupt Armor - 5 Seconds" gives 1).
+    * An interrupting CC that lands on a unit with armor takes one point
+      (aura armor first, oldest aura first; then base armor) and is blocked
+      (the client's CCStateApplyRulesResult Target_InterruptArmorReduced /
+      Target_InterruptArmorBlocked); with no armor left it applies.
+    * Base armor comes back to full when the unit's crowd control ends after a
+      CC got through (the creature's "moment of opportunity" is over) and when
+      it leaves combat. The client's UnitProperty2 has recharge properties
+      (InterruptArmor_RechargeTime 45 / _AfterCCRechargeTime 23, 1000 ms by
+      default) but nothing says when the timer starts; full-on-CC-end is
+      designed.
+
+  Which CC states interrupt is designed (the client's CCState enum names them,
+  not which ones armor blocks): the ones that take control or stop casting.
+  Root, Snare, Daze, Disarm, Taunt, Detaunt, Vulnerability, Tether, Grounded
+  and the cinematic/ability restrictions don't use armor.
+  """
+
+  # Stun 0, Sleep 1, Silence 4, Polymorph 5, Fear 6, Hold 7, Knockdown 8,
+  # Disorient 11, Disable 12, Blind 15, Knockback 16, Pushback 17, Pull 18,
+  # PositionSwitch 19, Interrupt 22, Subdue 24.
+  @interrupts [0, 1, 4, 5, 6, 7, 8, 11, 12, 15, 16, 17, 18, 19, 22, 24]
+
+  @doc "Does crowd-control state `cc` interrupt (use up interrupt armor)?"
+  @spec interrupt?(non_neg_integer()) :: boolean()
+  def interrupt?(cc), do: cc in @interrupts
+
+  @doc "The CC states that interrupt."
+  def interrupts, do: @interrupts
+
+  @doc "A unit's current interrupt armor (`:interrupt_armor` on its spell unit)."
+  @spec value(map()) :: non_neg_integer()
+  def value(unit), do: max(Map.get(unit, :interrupt_armor, 0) || 0, 0)
+
+  @doc """
+  An interrupting CC hit a unit with `base` armor and `auras`: take a point.
+  Returns `{:blocked, base, auras}` or `{:applies, base, auras}` (no armor).
+  """
+  @spec hit(non_neg_integer(), map()) :: {:blocked | :applies, non_neg_integer(), map()}
+  def hit(base, auras) do
+    case BezgelorWorld.Spell.Auras.spend_interrupt_armor(auras) do
+      {:ok, auras} -> {:blocked, base, auras}
+      :none when base > 0 -> {:blocked, base - 1, auras}
+      :none -> {:applies, base, auras}
+    end
+  end
+end

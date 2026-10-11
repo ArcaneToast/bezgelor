@@ -21,6 +21,7 @@ permissions = [
   %{key: "characters.modify_currency", category: "character_management", description: "Add/subtract currency"},
   %{key: "characters.modify_level", category: "character_management", description: "Set level, add XP"},
   %{key: "characters.teleport", category: "character_management", description: "Move character to location"},
+  %{key: "characters.modify_spells", category: "character_management", description: "Clear an online character's auras"},
   %{key: "characters.rename", category: "character_management", description: "Force name change"},
   %{key: "characters.delete", category: "character_management", description: "Soft delete characters"},
   %{key: "characters.restore", category: "character_management", description: "Restore deleted characters"},

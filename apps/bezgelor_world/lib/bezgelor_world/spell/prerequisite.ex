@@ -55,6 +55,11 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_purchased_title 288
   @type_under_spell 15
   @type_in_combat 28
+  @type_unknown50 50
+  @type_unknown64 64
+  @type_stealth 116
+  @type_faction 243
+  @type_base_faction 250
   @type_vital 73
   @type_spell_base_id 214
   @type_action_set_spell_base 221
@@ -107,6 +112,35 @@ defmodule BezgelorWorld.Spell.Prerequisite do
 
   defp condition_met?({@type_under_spell, comparison, _object_id, spell4_id}, unit),
     do: compare_membership(comparison, spell4_id, Map.get(unit, :auras, []))
+
+  # Unknown50 (NexusForever's name): every use names a Spell4 (Spell Surge's
+  # 20118 "not 47439", Stealth's 16152/16153 the AMP 59389); read as
+  # UnderSpell (designed).
+  defp condition_met?({@type_unknown50, comparison, _object_id, spell4_id}, unit),
+    do: compare_membership(comparison, spell4_id, Map.get(unit, :auras, []) ++ Map.get(unit, :amps, []))
+
+  # Unknown64: objectId a resource slot (0..7, Vital Resource0 = 5 + slot),
+  # value the amount: Spell Surge's buff persists while Spell Power (slot 4)
+  # is above 25 (36425). Designed reading.
+  defp condition_met?({@type_unknown64, comparison, slot, value}, unit),
+    do: compare_value(comparison, Vital.value(unit, 5 + slot), value)
+
+  # Faction243 / BaseFaction250 (NexusForever names): the unit's faction
+  # (Exile 166, Dominion 167) equal to the value. The Engineer's bots pick
+  # their faction's model this way (30100 Dominion, 30101 Exile).
+  defp condition_met?({type, comparison, _object_id, value}, unit) when type in [@type_faction, @type_base_faction],
+    do: compare_value(comparison, Map.get(unit, :faction), value)
+
+  # Stealth (116): the unit is (not) stealthed.
+  defp condition_met?({@type_stealth, comparison, _object_id, _value}, unit) do
+    stealthed? = Map.get(unit, :stealthed?, false)
+
+    case comparison do
+      @equal -> stealthed?
+      @not_equal -> not stealthed?
+      _ -> false
+    end
+  end
 
   defp condition_met?({@type_in_combat, comparison, _object_id, _value}, unit) do
     in_combat? = Map.get(unit, :in_combat?, false)

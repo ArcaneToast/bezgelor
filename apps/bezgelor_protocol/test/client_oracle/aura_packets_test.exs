@@ -9,7 +9,11 @@ defmodule BezgelorProtocol.ClientOracle.AuraPacketsTest do
   alias BezgelorProtocol.Packets.World.{
     ServerEntityCCStateRemove,
     ServerEntityCCStateSet,
-    ServerSpellBuffRemove
+    ServerEntityStatUpdateInteger,
+    ServerPetDespawned,
+    ServerPetSpawned,
+    ServerSpellBuffRemove,
+    ServerSpellBuffsUpdate
   }
 
   defp check(opcode, module, packet) do
@@ -40,5 +44,73 @@ defmodule BezgelorProtocol.ClientOracle.AuraPacketsTest do
       server_unique_id: 12,
       targets: [0x4000_0001, 0x2000_0001]
     })
+  end
+
+  test "ServerSpellBuffsUpdate (a stack count)" do
+    check(:server_spell_buffs_update, ServerSpellBuffsUpdate, %ServerSpellBuffsUpdate{
+      buffs: [
+        %{server_unique_id: 12, target_id: 0x2000_0001, count: 2},
+        %{server_unique_id: 13, target_id: 0x4000_0001, count: 5}
+      ]
+    })
+
+    # Each buff is three uint32: the client reads a 12-byte element.
+    payload = ClientOracle.encode(ServerSpellBuffsUpdate, %ServerSpellBuffsUpdate{buffs: [%{server_unique_id: 1, target_id: 2, count: 3}]})
+    assert <<1::little-32, 1::little-32, 2::little-32, 3::little-32>> = payload
+  end
+
+  test "ServerEntityStatUpdateInteger: interrupt armor (Stat 21)" do
+    check(:server_entity_stat_update_integer, ServerEntityStatUpdateInteger, %ServerEntityStatUpdateInteger{
+      unit_id: 0x4000_0001,
+      stat: 21,
+      value: 2
+    })
+  end
+
+  test "ServerPetSpawned and ServerPetDespawned" do
+    check(:server_pet_spawned, ServerPetSpawned, %ServerPetSpawned{
+      pet_unit_id: 0x4000_0099,
+      summoning_spell4_id: 42814,
+      valid_stances: 0,
+      stance: 0
+    })
+
+    check(:server_pet_despawned, ServerPetDespawned, %ServerPetDespawned{pet_unit_id: 0x4000_0099})
+  end
+
+  test "a class pet (ServerEntityCreate, entity type 24, PetEntityModel)" do
+    state = %{
+      entity: %BezgelorCore.Entity{
+        guid: 0x4000_0099,
+        type: :creature,
+        name: "Artillerybot",
+        level: 4,
+        position: {91.0, -850.0, -470.0},
+        rotation: {1.5, 0.0, 0.0},
+        health: 100,
+        max_health: 100,
+        creature_id: 59846,
+        faction: 166
+      },
+      template: %{display_info: 0, max_health: 100, level: 4, faction: :exile},
+      ai: BezgelorCore.AI.new({91.0, -850.0, -470.0}, wander_enabled: false),
+      spawn_def: %{
+        entity_type: 24,
+        creature_id: 59846,
+        faction1: 166,
+        faction2: 166,
+        pet: %{owner: 0x2000_0001, spell4_id: 42814, expires_at: nil}
+      },
+      world_id: 426
+    }
+
+    packet = BezgelorProtocol.Packets.World.ServerEntityCreate.from_creature(state)
+    assert packet.entity_type == 24 and packet.owner_id == 0x2000_0001
+    check(:server_entity_create, BezgelorProtocol.Packets.World.ServerEntityCreate, packet)
+  end
+
+  test "ClientCancelEffect reads the cast's ServerUniqueId" do
+    assert {:ok, %{server_unique_id: 77}} = BezgelorProtocol.Handler.CancelEffectHandler.read(<<77::little-32>>)
+    assert {:error, _} = BezgelorProtocol.Handler.CancelEffectHandler.read(<<77, 0>>)
   end
 end

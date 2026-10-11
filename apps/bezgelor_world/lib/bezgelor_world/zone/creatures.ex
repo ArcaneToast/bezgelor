@@ -20,6 +20,7 @@ defmodule BezgelorWorld.Zone.Creatures do
   alias BezgelorData.Store
   alias BezgelorProtocol.CreatureMovement
   alias BezgelorWorld.{CreatureViewers, WorldManager}
+  alias BezgelorWorld.Spell.{AuraPackets, Auras, InterruptArmor}
   alias BezgelorWorld.Zone.CreatureCombat
 
   @type creature_state :: %{
@@ -245,7 +246,12 @@ defmodule BezgelorWorld.Zone.Creatures do
         }
 
         if health == 0 do
-          {{:ok, :killed, info}, put(cs, kill(creature_state, now))}
+          # Procs on its death (a player's debuff such as Analyze Weakness),
+          # read before kill/2 clears its auras.
+          {_auras, _events, procs} =
+            BezgelorWorld.Spell.Procs.fire(Map.get(creature_state, :auras, %{}), :death, guid, attacker_guid, now)
+
+          {{:ok, :killed, Map.put(info, :procs, procs)}, put(cs, kill(creature_state, now))}
         else
           {{:ok, :damaged, info}, put(cs, creature_state)}
         end
@@ -361,24 +367,23 @@ defmodule BezgelorWorld.Zone.Creatures do
 
   @doc """
   A lasting effect lands on a creature (see `BezgelorWorld.Spell.Caster`
-  `{:apply_aura, ...}`): kept until it expires; crowd control is shown to the
-  creature's viewers (ServerEntityCCStateSet) and stops a moving creature.
+  `{:apply_aura, ...}`), by the stacking rules of `BezgelorWorld.Spell.Auras`;
+  its viewers are told (`BezgelorWorld.Spell.AuraPackets`: crowd control,
+  replaced applications, stack counts), and crowd control stops a moving
+  creature.
   """
   @spec apply_aura(t(), non_neg_integer(), map(), integer()) :: t()
   def apply_aura(%__MODULE__{} = cs, guid, aura, now) do
     case Map.get(cs.creatures, guid) do
       %{ai: %{state: state}} = c when state != :dead ->
-        aura = aura |> Map.put(:expires_at, now + aura.duration) |> first_tick(now)
+        {auras, events} = Auras.add(Map.get(c, :auras, %{}), aura, now)
+        announce(guid, events, auras)
 
         c =
-          if aura.cc_state do
-            broadcast_to_viewers(guid, cc_set(guid, aura))
-            CreatureCombat.held(c, now)
-          else
-            c
-          end
+          if Enum.any?(events, &match?({:added, %{cc_state: cc}} when is_integer(cc), &1)),
+            do: CreatureCombat.held(c, now),
+            else: c
 
-        auras = Map.put(Map.get(c, :auras, %{}), aura.effect_unique_id, aura)
         %{put(cs, Map.put(c, :auras, auras)) | aura_holders: MapSet.put(cs.aura_holders, guid)}
 
       _ ->
@@ -387,39 +392,42 @@ defmodule BezgelorWorld.Zone.Creatures do
   end
 
   @doc """
-  Damage-over-time auras due a tick: returns them as `{creature_guid, aura}`
-  (for the zone to run through `Caster.periodic_tick/3`) with their next tick
-  scheduled.
+  Remove a creature's auras that `selector` picks (`Spell.Auras.selector/1`:
+  SpellForceRemove, dispel, CCStateBreak), telling its viewers.
+  """
+  @spec remove_auras(t(), non_neg_integer(), term(), atom(), keyword()) :: t()
+  def remove_auras(%__MODULE__{} = cs, guid, selector, reason, opts \\ []) do
+    case Map.get(cs.creatures, guid) do
+      %{auras: auras} = c when map_size(auras) > 0 ->
+        {auras, events} = Auras.remove(auras, selector, reason, opts)
+        announce(guid, events, auras)
+        put(cs, Map.put(c, :auras, auras)) |> recharge_armor_after_cc(guid, events)
+
+      _ ->
+        cs
+    end
+  end
+
+  @doc "A creature's auras (a `Spell.Auras` container)."
+  @spec auras(t(), non_neg_integer()) :: map()
+  def auras(%__MODULE__{} = cs, guid), do: cs.creatures |> Map.get(guid, %{}) |> Map.get(:auras, %{})
+
+  @doc """
+  Periodic auras due a tick: returns them as `{creature_guid, aura}` (for the
+  zone to run through `Caster.periodic_tick/3`) with their next tick
+  scheduled. O(creatures holding auras).
   """
   @spec due_ticks(t(), integer()) :: {t(), [{non_neg_integer(), map()}]}
   def due_ticks(%__MODULE__{aura_holders: holders} = cs, now) do
     Enum.reduce(holders, {cs, []}, fn guid, {cs, due} ->
       case Map.get(cs.creatures, guid) do
         %{auras: auras} = c when map_size(auras) > 0 ->
-          {auras, ticks} = advance_ticks(auras, now)
+          {auras, ticks} = Auras.advance_ticks(auras, now)
           {put(cs, %{c | auras: auras}), due ++ Enum.map(ticks, &{guid, &1})}
 
         _ ->
           {cs, due}
       end
-    end)
-  end
-
-  @doc "Schedule an aura's first tick (damage over time); other auras unchanged."
-  @spec first_tick(map(), integer()) :: map()
-  def first_tick(%{periodic: %{tick_ms: tick}} = aura, now), do: Map.put(aura, :next_tick_at, now + tick)
-  def first_tick(aura, _now), do: aura
-
-  @doc "Advance the due ticks of `auras` (`%{id => aura}`): `{auras, due}`."
-  @spec advance_ticks(map(), integer()) :: {map(), [map()]}
-  def advance_ticks(auras, now) do
-    Enum.reduce(auras, {auras, []}, fn
-      {id, %{next_tick_at: at, expires_at: until, periodic: %{tick_ms: tick}} = a}, {auras, due}
-      when at <= now and at <= until ->
-        {Map.put(auras, id, %{a | next_tick_at: at + tick}), due ++ [a]}
-
-      _, acc ->
-        acc
     end)
   end
 
@@ -432,46 +440,121 @@ defmodule BezgelorWorld.Zone.Creatures do
           %{cs | aura_holders: MapSet.delete(cs.aura_holders, guid)}
 
         c ->
-          {expired, kept} =
-            c |> Map.get(:auras, %{}) |> Enum.split_with(fn {_id, a} -> a.expires_at <= now end)
+          {auras, events} = Auras.expire(Map.get(c, :auras, %{}), now)
 
-          Enum.each(expired, fn {_id, aura} -> announce_aura_end(guid, aura) end)
-          cs = put(cs, Map.put(c, :auras, Map.new(kept)))
-          if kept == [], do: %{cs | aura_holders: MapSet.delete(cs.aura_holders, guid)}, else: cs
+          cs =
+            if events == [] do
+              cs
+            else
+              announce(guid, events, auras)
+              cs |> put(Map.put(c, :auras, auras)) |> recharge_armor_after_cc(guid, events)
+            end
+
+          if auras == %{}, do: %{cs | aura_holders: MapSet.delete(cs.aura_holders, guid)}, else: cs
       end
     end)
   end
 
-  defp announce_aura_end(guid, aura) do
-    if aura.cc_state, do: broadcast_to_viewers(guid, cc_remove(guid, aura))
+  defp announce(guid, events, auras) do
+    guid
+    |> AuraPackets.for_events(events, auras)
+    |> Enum.each(&broadcast_to_viewers(guid, &1))
+  end
 
-    broadcast_to_viewers(
-      guid,
-      {:server_spell_buff_remove,
-       encode_packet(%BezgelorProtocol.Packets.World.ServerSpellBuffRemove{
-         server_unique_id: Map.get(aura, :cast_id, 0),
-         targets: [guid]
+  # -- interrupt armor (Spell.InterruptArmor) --------------------------------------
+
+  @stat_interrupt_armor 21
+
+  @doc """
+  A creature's interrupt armor: `{current, max}`. The base is its spawn's
+  stat 21 (NexusForever entity_stats InterruptArmour, also sent in its
+  ServerEntityCreate); its ModifyInterruptArmor auras add to the current.
+  """
+  @spec interrupt_armor(t(), non_neg_integer()) :: {non_neg_integer(), non_neg_integer()}
+  def interrupt_armor(%__MODULE__{} = cs, guid) do
+    case Map.get(cs.creatures, guid) do
+      nil -> {0, 0}
+      c -> {base_armor(c) + Auras.interrupt_armor(Map.get(c, :auras, %{})), max_armor(c)}
+    end
+  end
+
+  @doc """
+  An interrupting CC hit a creature: a point of armor goes (`:blocked`; its
+  viewers get Stat 21) or it had none (`:applies`).
+  """
+  @spec interrupt_armor_hit(t(), non_neg_integer()) :: {:blocked | :applies, t()}
+  def interrupt_armor_hit(%__MODULE__{} = cs, guid) do
+    case Map.get(cs.creatures, guid) do
+      nil ->
+        {:applies, cs}
+
+      c ->
+        case InterruptArmor.hit(base_armor(c), Map.get(c, :auras, %{})) do
+          {:blocked, base, auras} ->
+            c = c |> Map.put(:interrupt_armor, base) |> Map.put(:auras, auras)
+            broadcast_to_viewers(guid, armor_stat(guid, base + Auras.interrupt_armor(auras)))
+            {:blocked, put(cs, c)}
+
+          {:applies, _base, _auras} ->
+            {:applies, cs}
+        end
+    end
+  end
+
+  # Base armor comes back to full when the last crowd control on the creature
+  # ends (designed; see Spell.InterruptArmor).
+  defp recharge_armor_after_cc(cs, guid, events) do
+    cc_ended? = Enum.any?(events, &match?({:removed, %{cc_state: cc}, _} when is_integer(cc), &1))
+
+    with true <- cc_ended?,
+         %{} = c <- Map.get(cs.creatures, guid),
+         [] <- Auras.cc_states(Map.get(c, :auras, %{})),
+         max when max > 0 <- max_armor(c),
+         base when base < max <- base_armor(c) do
+      broadcast_to_viewers(guid, armor_stat(guid, max + Auras.interrupt_armor(c.auras)))
+      put(cs, Map.put(c, :interrupt_armor, max))
+    else
+      _ -> cs
+    end
+  end
+
+  defp base_armor(c), do: Map.get(c, :interrupt_armor) || max_armor(c)
+
+  defp max_armor(c) do
+    (Map.get(c, :spawn_def) || %{})
+    |> Map.get(:stat_overrides, [])
+    |> Kernel.||([])
+    |> Enum.find_value(0, fn
+      %{stat_id: @stat_interrupt_armor, value: v} when is_number(v) and v > 0 -> trunc(v)
+      _ -> nil
+    end)
+  end
+
+  defp armor_stat(guid, value),
+    do:
+      {:server_entity_stat_update_integer,
+       encode_packet(%BezgelorProtocol.Packets.World.ServerEntityStatUpdateInteger{
+         unit_id: guid,
+         stat: @stat_interrupt_armor,
+         value: value
        })}
-    )
-  end
 
-  defp cc_set(guid, aura) do
-    {:server_entity_cc_state_set,
-     encode_packet(%BezgelorProtocol.Packets.World.ServerEntityCCStateSet{
-       unit_id: guid,
-       cc_type: aura.cc_state,
-       spell_effect_unique_id: aura.effect_unique_id
-     })}
-  end
+  @doc """
+  Fire a creature's procs for `trigger` (`Spell.Procs`; e.g. a player's
+  debuff on it that procs when it dies): `{cs, casts}`.
+  """
+  @spec fire_procs(t(), non_neg_integer(), atom(), non_neg_integer() | nil, integer()) ::
+          {t(), [{non_neg_integer(), map()}]}
+  def fire_procs(%__MODULE__{} = cs, guid, trigger, other, now) do
+    case Map.get(cs.creatures, guid) do
+      %{auras: auras} = c when map_size(auras) > 0 ->
+        {auras, events, casts} = BezgelorWorld.Spell.Procs.fire(auras, trigger, guid, other, now)
+        announce(guid, events, auras)
+        {put(cs, Map.put(c, :auras, auras)), casts}
 
-  defp cc_remove(guid, aura) do
-    {:server_entity_cc_state_remove,
-     encode_packet(%BezgelorProtocol.Packets.World.ServerEntityCCStateRemove{
-       unit_id: guid,
-       cc_type: aura.cc_state,
-       spell_cast_unique_id: Map.get(aura, :cast_id, 0),
-       spell_effect_unique_id: aura.effect_unique_id
-     })}
+      _ ->
+        {cs, []}
+    end
   end
 
   # How long a corpse stays: 30 s, or half the respawn time if that's shorter.
@@ -510,6 +593,77 @@ defmodule BezgelorWorld.Zone.Creatures do
         cs
     end
   end
+
+  @entity_type_pet 24
+
+  @doc """
+  Spawn a class pet (`BezgelorWorld.Zone.Pets`): Creature2 `creature_id` at
+  `position`, entity type Pet (24, NexusForever PetEntityModel with its
+  owner), on its owner's faction, never wandering or aggroing on its own.
+  `pet` (`%{owner, spell4_id, expires_at}`) is kept in its spawn definition.
+  """
+  @spec spawn_pet(t(), non_neg_integer(), tuple(), non_neg_integer(), non_neg_integer(), map()) ::
+          {{:ok, non_neg_integer()} | {:error, term()}, t()}
+  def spawn_pet(%__MODULE__{} = cs, creature_id, {x, y, z}, level, faction, pet) do
+    spawn_def = %{
+      creature_id: creature_id,
+      position: [x, y, z],
+      entity_type: @entity_type_pet,
+      faction1: faction,
+      faction2: faction,
+      pet: pet,
+      stat_overrides: [%{stat_id: 10, value: level / 1}],
+      respawn_time_ms: 0
+    }
+
+    case spawn_creature_from_def(spawn_def, cs.world_id) do
+      {:ok, creature_state} -> {{:ok, creature_state.entity.guid}, put(cs, creature_state)}
+      {:error, reason} -> {{:error, reason}, cs}
+    end
+  end
+
+  @doc "Remove a creature for good (a dismissed pet), telling its viewers."
+  @spec remove(t(), non_neg_integer()) :: t()
+  def remove(%__MODULE__{} = cs, guid) do
+    {:ok, writer} =
+      BezgelorProtocol.Packets.World.ServerEntityDestroy.write(
+        %BezgelorProtocol.Packets.World.ServerEntityDestroy{guid: guid},
+        BezgelorProtocol.PacketWriter.new()
+      )
+
+    data = BezgelorProtocol.PacketWriter.to_binary(writer)
+
+    for pid <- CreatureViewers.viewers(guid) do
+      BezgelorProtocol.Connection.send_packet(pid, :server_entity_destroy, data)
+      send(pid, {:forget_creature, guid})
+      CreatureViewers.remove(guid, pid)
+    end
+
+    %{cs | creatures: Map.delete(cs.creatures, guid), aura_holders: MapSet.delete(cs.aura_holders, guid)}
+  end
+
+  @doc """
+  A knockback or pull (ForcedMove) moves a living creature to `position`: it
+  stops any movement and its viewers see it placed there (ServerEntityCommand
+  SetPosition, blended).
+  """
+  @spec forced_move(t(), non_neg_integer(), tuple(), integer()) :: t()
+  def forced_move(%__MODULE__{} = cs, guid, position, now) do
+    case Map.get(cs.creatures, guid) do
+      %{ai: %{state: state}} = c when state != :dead ->
+        c = CreatureCombat.held(c, now)
+        broadcast_entity_commands(guid, CreatureMovement.stop_commands(position))
+        put(cs, %{c | entity: %{c.entity | position: position}})
+
+      _ ->
+        cs
+    end
+  end
+
+  @doc "A pet creature's owner, or nil."
+  @spec pet_owner(t(), non_neg_integer()) :: non_neg_integer() | nil
+  def pet_owner(%__MODULE__{} = cs, guid),
+    do: get_in(cs.creatures, [guid, :spawn_def, :pet, :owner])
 
   # Entering combat while patrolling or wandering: the client would keep the
   # creature walking, so stop it where the server thinks it is. The AI

@@ -81,6 +81,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   @entity_type_mailbox 12
   @entity_type_ai_turret 13
   @entity_type_player 20
+  @entity_type_pet 24
   @entity_type_ghost 23
   @entity_type_simple_collidable 32
 
@@ -178,6 +179,8 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
             unit_vehicle_id: 0,
             owner_id: 0,
             passengers: [],
+            # Pet entity model (type = 24): the owner (owner_id above) and a name
+            pet_name: "",
             # Common entity fields
             create_flags: 0,
             # Stats: list of {stat_id, stat_type, value} tuples
@@ -316,6 +319,17 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
 
   defp write_entity_model(writer, %{entity_type: @entity_type_ghost} = packet) do
     write_ghost_entity_model(writer, packet)
+  end
+
+  # NexusForever PetEntityModel (a class pet: the Engineer's bots, the Esper's
+  # Geist): CreatureId 18 bits, OwnerId uint32, Unknown1 15 bits, Name (wide
+  # string).
+  defp write_entity_model(writer, %{entity_type: @entity_type_pet} = packet) do
+    writer
+    |> PacketWriter.write_bits(packet.creature_id, 18)
+    |> PacketWriter.write_bits(packet.owner_id, 32)
+    |> PacketWriter.write_bits(0, 15)
+    |> PacketWriter.write_wide_string(packet.pet_name || "")
   end
 
   # NexusForever MountEntityModel: CreatureId 18 bits, UnitVehicleId 14 bits,
@@ -893,6 +907,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       entity_type: spawn_entity_type(spawn_def),
       creature_id: creature_id,
       quest_checklist_idx: spawn_def[:quest_checklist_idx] || 0,
+      owner_id: get_in(spawn_def, [:pet, :owner]) || 0,
       create_flags: creature_create_flags(spawn_def),
       stats: stats,
       properties: properties,
@@ -955,6 +970,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
     case spawn_def[:entity_type] do
       type when type in @unit_model_types -> type
       @entity_type_mailbox -> @entity_type_mailbox
+      @entity_type_pet -> @entity_type_pet
       _ -> @entity_type_nonplayer
     end
   end

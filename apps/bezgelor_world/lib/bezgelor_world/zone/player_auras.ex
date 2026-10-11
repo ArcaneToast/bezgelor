@@ -1,0 +1,192 @@
+defmodule BezgelorWorld.Zone.PlayerAuras do
+  @moduledoc """
+  A player's auras as its zone instance keeps them (player info `:auras`, a
+  `BezgelorWorld.Spell.Auras` container), as pure functions. Each returns the
+  new player info, what to send (`{:to_all, opcode, binary}`, as
+  `Zone.PlayerResources`) and a `changes` map the zone acts on:
+
+    * `:properties` - properties a modifier aura changed (send the player
+      its new values);
+    * `:stealth` - `:entered` / `:left` (procs 217 / 218, creatures lose
+      the player);
+    * `:interrupt_armor` - the new total when it changed (Stat 21 went out);
+    * `:absorb_gone` - an absorb shield's aura went (clear the pool);
+    * `:cc` - CC states that landed (interrupt the player's cast);
+    * `:events` - the raw `Spell.Auras` events.
+
+  Players have no base interrupt armor; theirs comes from ModifyInterruptArmor
+  auras (`BezgelorWorld.Spell.InterruptArmor`).
+  """
+
+  require Logger
+
+  alias BezgelorProtocol.PacketWriter
+  alias BezgelorProtocol.Packets.World.ServerEntityStatUpdateInteger
+  alias BezgelorWorld.Spell.{AuraPackets, Auras, InterruptArmor, Prerequisite}
+
+  @stat_interrupt_armor 21
+
+  @type outbound :: [{:to_all, atom(), binary()}]
+
+  @doc "An aura lands on the player."
+  @spec apply(map(), non_neg_integer(), map(), integer()) :: {map(), outbound(), map()}
+  def apply(info, guid, aura, now) do
+    before = auras(info)
+    {after_auras, events} = Auras.add(before, aura, now)
+    finish(info, guid, before, after_auras, events)
+  end
+
+  @doc "Remove the auras `selector` picks (`Spell.Auras.selector/1`)."
+  @spec remove(map(), non_neg_integer(), term(), atom(), keyword()) :: {map(), outbound(), map()}
+  def remove(info, guid, selector, reason, opts \\ []) do
+    before = auras(info)
+    {after_auras, events} = Auras.remove(before, selector, reason, opts)
+
+    if events != [],
+      do: Logger.debug("[Auras] #{guid}: #{length(events)} aura(s) removed (#{reason})")
+
+    finish(info, guid, before, after_auras, events)
+  end
+
+  @doc "Auras that ran out by `now`."
+  @spec expire(map(), non_neg_integer(), integer()) :: {map(), outbound(), map()}
+  def expire(info, guid, now) do
+    before = auras(info)
+
+    if map_size(before) == 0 do
+      {info, [], %{}}
+    else
+      {after_auras, events} = Auras.expire(before, now)
+      finish(info, guid, before, after_auras, events)
+    end
+  end
+
+  @doc """
+  Auras whose persistence prerequisites (`aura.persistence`) the player no
+  longer meets (`unit` is its spell unit), removed with reason `:persistence`.
+  """
+  @spec check_persistence(map(), non_neg_integer(), map()) :: {map(), outbound(), map()}
+  def check_persistence(info, guid, unit) do
+    failing = fn a -> Enum.any?(Map.get(a, :persistence, []), &(not Prerequisite.met?(&1, unit))) end
+
+    if Enum.any?(Map.values(auras(info)), &(Map.get(&1, :persistence, []) != [])),
+      do: remove(info, guid, failing, :persistence),
+      else: {info, [], %{}}
+  end
+
+  @doc "Periodic auras due a tick: `{info, due}`."
+  @spec advance_ticks(map(), integer()) :: {map(), [map()]}
+  def advance_ticks(info, now) do
+    case auras(info) do
+      auras when map_size(auras) == 0 ->
+        {info, []}
+
+      auras ->
+        {auras, due} = Auras.advance_ticks(auras, now)
+        {Map.put(info, :auras, auras), due}
+    end
+  end
+
+  @doc """
+  An interrupting CC hit the player: an aura's interrupt armor point goes
+  (`:blocked`), or there was none (`:applies`).
+  """
+  @spec interrupt_armor_hit(map(), non_neg_integer()) :: {:blocked | :applies, map(), outbound()}
+  def interrupt_armor_hit(info, guid) do
+    case InterruptArmor.hit(0, auras(info)) do
+      {:blocked, _base, auras} ->
+        info = Map.put(info, :auras, auras)
+        {:blocked, info, [armor_stat(guid, Auras.interrupt_armor(auras))]}
+
+      {:applies, _base, _auras} ->
+        {:applies, info, []}
+    end
+  end
+
+  @doc "The player's current interrupt armor."
+  @spec interrupt_armor(map()) :: non_neg_integer()
+  def interrupt_armor(info), do: Auras.interrupt_armor(auras(info))
+
+  @doc "Is the player stealthed?"
+  @spec stealthed?(map()) :: boolean()
+  def stealthed?(info), do: Auras.stealthed?(auras(info))
+
+  @doc """
+  Fire the player's procs for `trigger` (`Spell.Procs`): `{info, outbound,
+  changes, casts}`.
+  """
+  @spec fire_procs(map(), non_neg_integer(), atom(), non_neg_integer() | nil, integer()) ::
+          {map(), outbound(), map(), [{non_neg_integer(), map()}]}
+  def fire_procs(info, guid, trigger, other, now) do
+    before = auras(info)
+
+    case BezgelorWorld.Spell.Procs.fire(before, trigger, guid, other, now) do
+      {_auras, [], []} ->
+        {info, [], %{}, []}
+
+      {after_auras, events, casts} ->
+        {info, out, changes} = finish(info, guid, before, after_auras, events)
+        {info, out, changes, casts}
+    end
+  end
+
+  defp auras(info), do: Map.get(info, :auras) || %{}
+
+  defp finish(info, guid, before, after_auras, events) do
+    info = Map.put(info, :auras, after_auras)
+    packets = for {opcode, bin} <- AuraPackets.for_events(guid, events, after_auras), do: {:to_all, opcode, bin}
+    changes = changes(before, after_auras, events)
+
+    armor =
+      case changes do
+        %{interrupt_armor: value} -> [armor_stat(guid, value)]
+        _ -> []
+      end
+
+    {info, packets ++ armor, changes}
+  end
+
+  @doc "What `events` changed (see the module doc)."
+  @spec changes(map(), map(), [Auras.event()]) :: map()
+  def changes(before, after_auras, events) do
+    touched = for {kind, a, _} <- events, kind == :removed, do: a
+    touched = touched ++ for({:added, a} <- events, do: a)
+
+    properties = for %{modifier: %{property: p}} <- touched, uniq: true, do: p
+
+    stealth =
+      case {Auras.stealthed?(before), Auras.stealthed?(after_auras)} do
+        {false, true} -> :entered
+        {true, false} -> :left
+        _ -> nil
+      end
+
+    armor_before = Auras.interrupt_armor(before)
+    armor_after = Auras.interrupt_armor(after_auras)
+
+    %{events: events, properties: properties}
+    |> put_if(stealth != nil, :stealth, stealth)
+    |> put_if(armor_before != armor_after, :interrupt_armor, armor_after)
+    # (A re-cast shield replaces the old aura but keeps its new pool.)
+    |> put_if(
+      Enum.any?(events, &match?({:removed, %{absorb: true}, reason} when reason != :replaced, &1)),
+      :absorb_gone,
+      true
+    )
+    |> put_if(true, :cc, for({:added, %{cc_state: cc}} when is_integer(cc) <- events, do: cc))
+  end
+
+  defp put_if(map, true, key, value), do: Map.put(map, key, value)
+  defp put_if(map, false, _key, _value), do: map
+
+  @doc "Stat 21 (InterruptArmour) for a unit, to everyone."
+  def armor_stat(guid, value) do
+    {:ok, writer} =
+      ServerEntityStatUpdateInteger.write(
+        %ServerEntityStatUpdateInteger{unit_id: guid, stat: @stat_interrupt_armor, value: value},
+        PacketWriter.new()
+      )
+
+    {:to_all, :server_entity_stat_update_integer, PacketWriter.to_binary(writer)}
+  end
+end

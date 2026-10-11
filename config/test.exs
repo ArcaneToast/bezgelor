@@ -56,4 +56,8 @@ config :bezgelor_api, start_server: false
 # zones start them explicitly.
 config :bezgelor_world, initialize_zones: false
 
+# Class innate passives (stance auras) are cast on zone entry; off in tests so
+# zone tests see only the packets they cause (tests of passives turn it on).
+config :bezgelor_world, innate_passives: false
+
 config :logger, level: :warning

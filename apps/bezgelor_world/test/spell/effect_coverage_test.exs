@@ -1,0 +1,57 @@
+defmodule BezgelorWorld.Spell.EffectCoverageTest do
+  @moduledoc """
+  Spell effect coverage of every class's level 1-15 kit (Spell.EffectCoverage).
+  `COVERAGE=1 mix test test/spell/effect_coverage_test.exs` prints the table
+  (docs/research/2026-10-10-spell-effects.md quotes it).
+  """
+  use ExUnit.Case, async: true
+
+  alias BezgelorWorld.Spell.EffectCoverage
+
+  @classes [{1, "Warrior"}, {2, "Engineer"}, {3, "Esper"}, {4, "Medic"}, {5, "Stalker"}, {7, "Spellslinger"}]
+
+  test "the kits' closures reach their proxies, thresholds, alternates and designed links" do
+    engineer = EffectCoverage.class_kit(2)
+    # Pulse Blast's and Volatile Injection's designed links.
+    assert 42148 in engineer and 78061 in engineer
+    # Volatile Injection's periodic proxy (dataBits01).
+    assert 42145 in engineer
+
+    slinger = EffectCoverage.class_kit(7)
+    # Quick Draw's surged version (spell4IdMechanicAlternateSpell).
+    assert 76002 in slinger
+  end
+
+  test "every class's level 1-15 kit: no more than a few unhandled rows" do
+    rows =
+      for {class, name} <- @classes do
+        c = EffectCoverage.coverage(EffectCoverage.class_kit(class))
+
+        unhandled =
+          for {type, outcomes} <- c.by_type, n = Map.get(outcomes, :unhandled, 0), n > 0, do: {type, n}
+
+        {name, c, Enum.sort_by(unhandled, &(-elem(&1, 1)))}
+      end
+
+    if System.get_env("COVERAGE") do
+      IO.puts("\nclass | rows | handled | visual | unhandled | unhandled types (type x rows)")
+
+      for {name, c, unhandled} <- rows do
+        IO.puts(
+          "#{name} | #{c.rows} | #{c.handled} | #{c.visual} | #{c.unhandled} | " <>
+            Enum.map_join(unhandled, ", ", fn {t, n} -> "#{t}x#{n}" end)
+        )
+      end
+
+      total = Enum.reduce(rows, %{rows: 0, handled: 0, visual: 0, unhandled: 0}, fn {_, c, _}, acc ->
+        %{rows: acc.rows + c.rows, handled: acc.handled + c.handled, visual: acc.visual + c.visual, unhandled: acc.unhandled + c.unhandled}
+      end)
+
+      IO.puts("total | #{total.rows} | #{total.handled} | #{total.visual} | #{total.unhandled}")
+    end
+
+    for {name, c, _} <- rows do
+      assert c.unhandled * 10 <= c.rows, "#{name}: #{c.unhandled} of #{c.rows} rows unhandled"
+    end
+  end
+end

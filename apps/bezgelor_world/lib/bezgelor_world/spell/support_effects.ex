@@ -43,6 +43,8 @@ defmodule BezgelorWorld.Spell.SupportEffects do
   @effect_absorption 0x1D
   @effect_modify_spell_cooldown 0x49
   @effect_proxy_random_exclusive 0x60
+  @effect_heal_shields 0x76
+  @effect_modify_ability_charges 0x5A
 
   @combat_result_hit 2
 
@@ -54,8 +56,72 @@ defmodule BezgelorWorld.Spell.SupportEffects do
       @effect_fluff,
       @effect_absorption,
       @effect_modify_spell_cooldown,
-      @effect_proxy_random_exclusive
+      @effect_proxy_random_exclusive,
+      @effect_heal_shields,
+      @effect_modify_ability_charges
     ]
+
+  @doc """
+  Heal `target` by `effect` from `caster` (an instant Heal or one HoT tick):
+  NexusForever's formula, capped at the missing health. Returns the
+  ServerSpellGo effect info and the actions (CombatLogHeal, `{:heal, guid,
+  amount}`).
+  """
+  @spec heal_target(map(), non_neg_integer(), map(), map(), map(), keyword()) :: {map(), list()}
+  def heal_target(effect, effect_id, target, spell4, caster_unit, opts) do
+    d = DamageCalculator.heal(caster_unit, target, effect, opts)
+    missing = max(Map.get(target, :max_health, 0) - Map.get(target, :health, 0), 0)
+    healed = min(d.adjusted_damage, missing)
+    overheal = d.adjusted_damage - healed
+
+    info = %{
+      entry: effect,
+      effect_unique_id: effect_id,
+      damage: Map.merge(d, %{adjusted_damage: healed, overkill_amount: overheal})
+    }
+
+    log =
+      encode(%ServerCombatLog{
+        entry:
+          {:heal,
+           %{
+             amount: healed,
+             overheal: overheal,
+             effect_type: @effect_heal,
+             cast_data: cast_data(caster_unit, target, spell4, d.combat_result)
+           }}
+      })
+
+    heal = if healed > 0, do: [{:heal, target.guid, healed}], else: []
+    {info, [{:to_all, :server_combat_log, log} | heal]}
+  end
+
+  @doc """
+  Restore `target`'s shield by `effect` (an instant HealShields or a tick):
+  the ServerSpellGo info and the actions (CombatLogHeal with effect type 118,
+  `{:heal_shield, guid, amount}`).
+  """
+  @spec heal_shield_target(map(), non_neg_integer(), map(), map(), map(), keyword()) :: {map(), list()}
+  def heal_shield_target(effect, effect_id, target, spell4, caster_unit, opts) do
+    d = DamageCalculator.heal(caster_unit, target, effect, Keyword.put(opts, :crit, false))
+    missing = max(Map.get(target, :max_shield, 0) - Map.get(target, :shield, 0), 0)
+    restored = min(d.adjusted_damage, missing)
+
+    log =
+      encode(%ServerCombatLog{
+        entry:
+          {:heal,
+           %{
+             amount: restored,
+             overheal: d.adjusted_damage - restored,
+             effect_type: @effect_heal_shields,
+             cast_data: cast_data(caster_unit, target, spell4, @combat_result_hit)
+           }}
+      })
+
+    info = %{entry: effect, effect_unique_id: effect_id}
+    {info, [{:to_all, :server_combat_log, log}] ++ if(restored > 0, do: [{:heal_shield, target.guid, restored}], else: [])}
+  end
 
   @doc """
   Run effect `type` on target `t` (at `index` in `targets`). `acc` is
@@ -70,33 +136,10 @@ defmodule BezgelorWorld.Spell.SupportEffects do
     periodic? = (Map.get(effect, :tickTime, 0) || 0) > 0
 
     if not periodic? and healable?(target, caster_unit) do
-      d = DamageCalculator.heal(caster_unit, target, effect, opts)
-      missing = max(Map.get(target, :max_health, 0) - Map.get(target, :health, 0), 0)
-      healed = min(d.adjusted_damage, missing)
-      overheal = d.adjusted_damage - healed
+      {info, new_actions} = heal_target(effect, effect_id, target, spell4, caster_unit, opts)
 
-      info = %{
-        entry: effect,
-        effect_unique_id: effect_id,
-        damage: Map.merge(d, %{adjusted_damage: healed, overkill_amount: overheal})
-      }
-
-      log =
-        encode(%ServerCombatLog{
-          entry:
-            {:heal,
-             %{
-               amount: healed,
-               overheal: overheal,
-               effect_type: @effect_heal,
-               cast_data: cast_data(caster_unit, target, spell4, d.combat_result)
-             }}
-        })
-
-      heal = if healed > 0, do: [{:heal, target.guid, healed}], else: []
-
-      {List.replace_at(targets, index, %{t | effects: t.effects ++ [info]}),
-       actions ++ [{:to_all, :server_combat_log, log} | heal], proxies}
+      {List.replace_at(targets, index, %{t | effects: t.effects ++ [info]}), actions ++ new_actions,
+       proxies}
     else
       acc
     end
@@ -109,7 +152,12 @@ defmodule BezgelorWorld.Spell.SupportEffects do
     if healable?(target, caster_unit) do
       d = DamageCalculator.heal(caster_unit, target, effect, Keyword.put(opts, :crit, false))
       amount = d.adjusted_damage
-      info = %{entry: effect, effect_unique_id: effect_id}
+      duration = Map.get(effect, :durationTime, 0) || 0
+
+      # Listed with its duration so the client shows the shield as a buff;
+      # the aura (`absorb: true`) goes when the shield is used up or expires.
+      info = %{entry: effect, effect_unique_id: effect_id, time_remaining: if(duration > 0, do: duration, else: -1)}
+      aura = BezgelorWorld.Spell.AuraEffects.aura(effect, effect_id, spell4, caster_unit, %{absorb: true})
 
       log =
         encode(%ServerCombatLog{
@@ -118,11 +166,13 @@ defmodule BezgelorWorld.Spell.SupportEffects do
              %{amount: amount, cast_data: cast_data(caster_unit, target, spell4, @combat_result_hit)}}
         })
 
-      duration = Map.get(effect, :durationTime, 0) || 0
-
       {List.replace_at(targets, index, %{t | effects: t.effects ++ [info]}),
-       actions ++ [{:to_all, :server_combat_log, log}, {:absorb, target.guid, amount, duration}],
-       proxies}
+       actions ++
+         [
+           {:to_all, :server_combat_log, log},
+           {:absorb, target.guid, amount, duration},
+           {:apply_aura, target.guid, aura}
+         ], proxies}
     else
       acc
     end
@@ -131,19 +181,67 @@ defmodule BezgelorWorld.Spell.SupportEffects do
   def apply(@effect_forced_move, effect, effect_id, t, index, _spell4, caster_unit, _opts, acc) do
     {targets, actions, proxies} = acc
 
+    bits =
+      case Map.get(effect, :dataBits02, 0) do
+        0 -> Map.get(effect, :dataBits01, 0)
+        bits -> bits
+      end
+
+    distance = bits_to_float(bits)
+    mode = Map.get(effect, :dataBits00, 0)
+
+    # Other units are only pushed or pulled when hostile to the caster.
+    destination =
+      cond do
+        t.unit.guid == caster_unit.guid ->
+          self_move(mode, caster_unit, distance, primary_target(targets, caster_unit))
+
+        Map.get(t.unit, :type) == :creature and Map.get(t.unit, :alive?, true) and
+            Faction.can_attack?(Map.get(t.unit, :faction, 166), Map.get(caster_unit, :faction, 166)) ->
+          target_move(mode, t.unit, caster_unit, distance)
+
+        true ->
+          nil
+      end
+
+    case destination do
+      nil ->
+        acc
+
+      destination ->
+        info = %{entry: effect, effect_unique_id: effect_id}
+
+        {List.replace_at(targets, index, %{t | effects: t.effects ++ [info]}),
+         actions ++ [{:forced_move, t.unit.guid, destination}], proxies}
+    end
+  end
+
+  # HealShields (118): the target's shield goes up by NexusForever's heal
+  # formula (no crit), to its maximum (`Zone.PlayerResources.heal_shield/3`).
+  # Emergency Reserves, Energize. Periodic rows are Spell.AuraEffects'.
+  def apply(@effect_heal_shields, effect, effect_id, t, index, spell4, caster_unit, opts, acc) do
+    {targets, actions, proxies} = acc
+
+    if healable?(t.unit, caster_unit) and Map.get(t.unit, :type) == :player do
+      {info, new_actions} = heal_shield_target(effect, effect_id, t.unit, spell4, caster_unit, opts)
+
+      {List.replace_at(targets, index, %{t | effects: t.effects ++ [info]}), actions ++ new_actions,
+       proxies}
+    else
+      acc
+    end
+  end
+
+  # ModifyAbilityCharges (90) on the caster: dataBits00 a Spell4Base,
+  # dataBits01 the charges to add (the Warrior's Onslaught refills three
+  # abilities' charges): `{:modify_charges, spell4_base_id, delta}`.
+  def apply(@effect_modify_ability_charges, effect, effect_id, t, index, _spell4, caster_unit, _opts, acc) do
+    {targets, actions, proxies} = acc
+
     if t.unit.guid == caster_unit.guid do
-      bits =
-        case Map.get(effect, :dataBits02, 0) do
-          0 -> Map.get(effect, :dataBits01, 0)
-          bits -> bits
-        end
-
-      distance = bits_to_float(bits)
-      destination = forward(caster_unit.position, yaw(caster_unit), distance)
       info = %{entry: effect, effect_unique_id: effect_id}
-
-      {List.replace_at(targets, index, %{t | effects: t.effects ++ [info]}),
-       actions ++ [{:forced_move, caster_unit.guid, destination}], proxies}
+      action = {:modify_charges, Map.get(effect, :dataBits00, 0), BezgelorWorld.Spell.Vital.signed(Map.get(effect, :dataBits01, 0))}
+      {List.replace_at(targets, index, %{t | effects: t.effects ++ [info]}), actions ++ [action], proxies}
     else
       acc
     end
@@ -231,6 +329,66 @@ defmodule BezgelorWorld.Spell.SupportEffects do
          (Map.get(target, :type) == :player and
             not Faction.can_attack?(Map.get(target, :faction, 166), Map.get(caster, :faction, 166))) or
          (Map.get(target, :type) == :player and Map.get(caster, :type) == :player))
+  end
+
+  # ForcedMove dataBits00 is the kind of move (designed reading of how the
+  # tables use it; dataBits01/02 the distance, 03 the time, 06 the arc height):
+  #   0, 1, 3 - along the caster's facing (Gate 0 blinks 20 m, Leap 3 and
+  #             Projected Spirit 3 jump, Restrictor 1)
+  #   4, 12   - away: the caster backwards (Tactical Retreat, Fade Out, Urgent
+  #             Withdrawal), any other target away from the caster (the 1,767
+  #             "damage and knockback" rows)
+  #   9, 10   - to the target: the caster to its primary target (Pounce,
+  #             False Retreat's return), a target pulled to the caster
+  #   8, 13   - a target pulled to the caster
+  # Others (5 knock-up, 11 trampoline, 2 warp) move nothing horizontally.
+  @move_forward [0, 1, 3]
+  @move_away [4, 12]
+  @move_to [9, 10]
+  @move_pull [8, 13]
+  @stop_short 1.5
+
+  defp self_move(mode, caster, distance, _target) when mode in @move_forward,
+    do: forward(caster.position, yaw(caster), distance)
+
+  defp self_move(mode, caster, distance, _target) when mode in @move_away,
+    do: forward(caster.position, yaw(caster), -distance)
+
+  defp self_move(mode, caster, _distance, %{position: to}) when mode in @move_to,
+    do: toward(caster.position, to, @stop_short)
+
+  defp self_move(_mode, _caster, _distance, _target), do: nil
+
+  defp target_move(mode, target, caster, distance) when mode in @move_away do
+    {x, y, z} = target.position
+    {cx, _cy, cz} = caster.position
+    {dx, dz} = {x - cx, z - cz}
+    len = :math.sqrt(dx * dx + dz * dz)
+
+    if len < 0.01,
+      do: forward(target.position, yaw(caster), distance),
+      else: {x + dx / len * distance, y, z + dz / len * distance}
+  end
+
+  defp target_move(mode, target, caster, _distance) when mode in @move_to or mode in @move_pull,
+    do: toward(target.position, caster.position, @stop_short)
+
+  defp target_move(_mode, _target, _caster, _distance), do: nil
+
+  # A point `stop` short of `to`, coming from `from` (height of `to`).
+  defp toward({fx, _fy, fz}, {tx, ty, tz}, stop) do
+    {dx, dz} = {tx - fx, tz - fz}
+    len = :math.sqrt(dx * dx + dz * dz)
+
+    if len <= stop,
+      do: {fx, ty, fz},
+      else: {tx - dx / len * stop, ty, tz - dz / len * stop}
+  end
+
+  defp primary_target(targets, caster) do
+    Enum.find_value(targets, fn t ->
+      if Bitwise.band(t.flags, 0x02) != 0 and t.unit.guid != caster.guid, do: t.unit
+    end)
   end
 
   # Forward is (-sin yaw, -cos yaw) in x/z, as telegraphs are placed

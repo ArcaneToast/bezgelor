@@ -67,6 +67,24 @@ defmodule BezgelorWorld.Spell.Charges do
     end
   end
 
+  @doc """
+  ModifyAbilityCharges: add `delta` charges (up to the maximum; the recharge
+  timer keeps running while still below it).
+  """
+  @spec add(map(), map(), integer()) :: {map(), list()}
+  def add(charges, spell4, delta) do
+    case Map.get(charges, spell4.id) do
+      %{count: count} = entry when delta != 0 ->
+        count = count |> Kernel.+(delta) |> Kernel.max(0) |> min(max(spell4))
+        full? = count >= max(spell4)
+        {Map.put(charges, spell4.id, %{entry | count: count, recharging: entry.recharging and not full?}),
+         [packet(spell4, count)]}
+
+      _ ->
+        {charges, []}
+    end
+  end
+
   defp recharge_time(spell4), do: Kernel.max(Map.get(spell4, :ability_recharge_time, 0) || 0, 1000)
 
   @doc "ServerSpellAbilityCharges for a spell and count, as a caster action."

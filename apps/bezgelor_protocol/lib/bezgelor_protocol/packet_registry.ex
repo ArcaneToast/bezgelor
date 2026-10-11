@@ -165,6 +165,7 @@ defmodule BezgelorProtocol.PacketRegistry do
       client_cast_spell: Handler.CastSpellHandler,
       client_cast_spell_continuous: Handler.CastSpellContinuousHandler,
       client_spell_stop_cast: Handler.SpellStopCastHandler,
+      client_cancel_effect: Handler.CancelEffectHandler,
       client_cast_default_attack: Handler.DefaultAttackHandler,
       client_resurrect_accept: Handler.ResurrectAcceptHandler,
       client_path_change_request: Handler.PathRequestHandler.Change,

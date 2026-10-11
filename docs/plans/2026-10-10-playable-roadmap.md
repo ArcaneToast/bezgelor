@@ -40,6 +40,7 @@ player casting/damage/kill (M3/M4), threshold spells, Kinetic Energy.
 | Headless end-to-end client (real protocol + oracle) | — | done; covers login, combat, death, quests, inventory, teleport, GM commands |
 | Hot paths: PacketRegistry, sessions, single encrypted send path | review items | done |
 | Other classes' cast methods and resources | none in NF | done: channels, multiphase, ChargeRelease, ability charges, resources/costs/Focus, heals/absorbs/Gate; all 40 level 1-6 abilities of the five classes cast over the wire (docs/research/2026-10-10-other-classes.md); PressHold not yet |
+| Spell effects and auras (F2): stacking, HoTs, periodic proxies, procs, dispels, interrupt armor, stealth, Spell Surge, pets, shields, knockback, threat, resource decay | NF enum and packet models only | built: 95% of the level 1-15 kits' effect rows handled (82% before); level 15 kits cast over the wire (docs/research/2026-10-10-spell-effects.md); PersonalDmgHealMod, aura cast method, creature CC immunities not yet |
 | Paths: path log, XP/levels/rewards, change/unlock, episodes, kill/activate missions | NF PathManager (partial); missions designed | done (`docs/research/2026-10-10-paths.md`); holdouts, scans, vistas, settler builds need their systems |
 | Quests: more objective types, communicator | NF partial | agent in progress |
 | Flight-path taxis | none in NF (client RE) | agent in progress |

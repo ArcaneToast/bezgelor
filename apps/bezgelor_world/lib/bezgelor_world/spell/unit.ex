@@ -100,8 +100,21 @@ defmodule BezgelorWorld.Spell.Unit do
       vitals: %{},
       # Spell4 ids of the lasting effects on it (UnderSpell prerequisites).
       auras: creature_state |> Map.get(:auras, %{}) |> Map.values() |> Enum.map(& &1.spell4_id),
+      # A class pet's owner (Zone.Pets; Zone.Duels counts pets for their owners).
+      owner_guid: get_in(spawn_def, [:pet, :owner]),
+      # Base interrupt armor (spawn stat 21, see Zone.Creatures) plus auras'.
+      interrupt_armor:
+        (Map.get(creature_state, :interrupt_armor) || spawn_stat(spawn_def, 21)) +
+          BezgelorWorld.Spell.Auras.interrupt_armor(Map.get(creature_state, :auras, %{})),
       class: nil
     }
+  end
+
+  defp spawn_stat(spawn_def, stat) do
+    Enum.find_value(spawn_def[:stat_overrides] || [], 0, fn
+      %{stat_id: ^stat, value: v} when is_number(v) and v > 0 -> trunc(v)
+      _ -> nil
+    end)
   end
 
   @doc """

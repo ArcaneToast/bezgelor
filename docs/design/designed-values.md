@@ -93,8 +93,8 @@ Within each area the most gameplay-relevant entries come first.
   `spell/default_attack.ex`. Status: designed (from client decomp).
 - **UnderSpell (15) and Spell221 prerequisites:** 221 is read as "on the
   Limited Action Set" (from the Warrior auto-attack's proxy chain); UnderSpell
-  is never true because units track no auras yet. Where:
-  `spell/prerequisite.ex`. Status: designed, revisit with the aura framework.
+  reads the unit's auras (the aura framework, see "Spells: auras and
+  effects"). Where: `spell/prerequisite.ex`. Status: designed.
 - **InCombat prerequisite (28)** is evaluated (NF has no handler): players are
   "in combat" while on a creature's threat list. Where: `spell/prerequisite.ex`,
   `zone/instance.ex` `update_players_in_combat/1`. Status: designed.
@@ -109,6 +109,142 @@ Within each area the most gameplay-relevant entries come first.
   `bezgelor_protocol/packets/world/server_entity_create.ex`. Status: designed
   placeholder, to replace (see inventory research TODO on
   ServerEntityPropertiesUpdate).
+
+## Spells: auras and effects
+
+- **Stack types (Spell4StackGroup.stackTypeEnum):** 0 and 2 count a group's
+  applications per caster, 1 and 3 across casters; 4 and 5 (and group 2, the
+  default for 26,699 spells) don't group. The same spell again replaces its
+  earlier application, carrying one more stack up to stackCap; a different
+  spell of a full group replaces the lowest stackPriority (oldest first) or is
+  refused when everything there outranks it. Basis: how the tables use the
+  types (debuffs from several players are type 1, self buffs type 0); no
+  client or NF source names them. Where: `spell/auras.ex` `rule/1`,
+  `add_application/3`. Status: designed.
+- **A stack is carried by the newest cast:** the old application's buff is
+  removed (ServerSpellBuffRemove) and the new one gets the count
+  (ServerSpellBuffsUpdate). Where: `spell/auras.ex`, `spell/aura_packets.ex`.
+  Status: designed (client handlers 0x1405a5980 / 0x1405a5aa0 read for the
+  packet semantics).
+- **ServerSpellBuffRemove only when a cast's last aura on a unit goes**; an
+  aura that ends early while others of its cast stay is left to the client's
+  own TimeRemaining. Where: `spell/aura_packets.ex`. Status: designed.
+- **Effect flag 0x2 means "lasts until removed"** when durationTime is 0
+  (8,694 UnitPropertyModifier, 3,390 Fluff, 2,637 Proc rows: stance
+  passives, Spell Surge's buff). Where: `spell/aura_effects.ex` `lasting?/1`.
+  Status: designed (from the tables).
+- **An until-removed effect of a spell that has a duration lasts the
+  spell's duration** (Spell4.spellDuration: Aura cast method fields such as
+  Nullifier's 6 s field, whose periodic proxy is flagged 0x2). Read
+  literally, every field kept damaging forever (found by the level 15 e2e
+  run). Where: `spell/aura_effects.ex` `bounded/2`. Status: designed.
+- **A periodic Proxy casts dataBits01 each tick** (dataBits00, when set, once
+  on landing): Volatile Injection's gain (78061) and the Juggernaut stance's
+  5 s proxy only fill dataBits01. Where: `spell/aura_effects.ex`. Status:
+  designed (from the tables).
+- **Proc triggers** (Spell4Effects 14 dataBits00): 0 holder died, 12 dealt
+  damage, 16 took damage, 44 left combat, 51 avoided an attack, 217 / 218
+  entered / left stealth; other triggers never fire. Target dataBits03 4 is
+  the event's other unit, else the holder; dataBits02 chance, 04 internal
+  cooldown, 05 charges (0 unlimited). Basis: proc and target spell names (see
+  `spell/procs.ex`). Where: `spell/procs.ex`. Status: designed.
+- **ForcedMove kinds (dataBits00):** 0, 1, 3 along the caster's facing; 4, 12
+  away (the caster backwards, others away from the caster); 9, 10 to the
+  primary target (the caster) or pulled to the caster (others); 8, 13 pulled;
+  others nothing. Only hostile creatures are pushed or pulled. Where:
+  `spell/support_effects.ex` `self_move/4`, `target_move/4`. Status:
+  designed (from how the tables use the kinds).
+- **Interrupting crowd control** (Stun, Sleep, Silence, Polymorph, Fear,
+  Hold, Knockdown, Disorient, Disable, Blind, Knockback, Pushback, Pull,
+  PositionSwitch, Interrupt, Subdue) uses a point of interrupt armor and is
+  blocked while any is left; the rest never uses armor. Where:
+  `spell/interrupt_armor.ex` `@interrupts`. Status: designed.
+- **Interrupt armor:** a creature's base is its spawn stat 21 (NF capture);
+  players have none of their own. Base armor comes back to full when the last
+  crowd control on the creature ends; aura armor goes first. The client's
+  recharge properties (23/24/45/46, 1000 ms / 1 by default) aren't used: when
+  their timer starts is unknown. Where: `spell/interrupt_armor.ex`,
+  `zone/creatures.ex` `recharge_armor_after_cc/3`. Status: designed, to tune.
+- **An interrupting CC that lands cancels the unit's casts** (CastResult
+  CCInterrupt 0x101). Where: `zone/instance.ex` `interrupt_player_cast/2`.
+  Status: designed.
+- **Taunt (CCState 13):** the creature attacks the taunter while the taunt
+  lasts. Where: `zone/creature_combat.ex` `taunter/3`. Status: designed.
+- **Stealth:** creatures don't aggro on stealthed players and drop them from
+  their target choice; a user cast breaks stealth unless its
+  Spell4.spellCastStealthChange is 2 (0 and 1 break it). Damage cancels
+  stealth only with the data's AMP proc (59389), not by default. Where:
+  `zone/creature_combat.ex`, `zone/instance.ex` `aura_action/3`
+  (`:cast_started`). Status: designed (break rule), from the tables (damage).
+- **Spell Surge:** the surged spell is cast while the caster is under a spell
+  of spell group 615 (Spell Surge's buff); its own innate cost is the 25 Spell
+  Power. Surged and normal versions keep separate cooldowns (their own
+  Spell4 ids). Where: `spell/caster.ex` `mechanic_alternate/3`. Status:
+  designed (group from SpellForceRemove 111668), cooldown sharing to check.
+- **Prerequisite types read by meaning:** Unknown50 as "under spell or has the
+  AMP", Unknown64 as "resource slot objectId compared with the value" (Spell
+  Surge persists above 25 Spell Power), Faction243 / BaseFaction250 as the
+  unit's faction, Stealth116 as stealthed. Where: `spell/prerequisite.ex`.
+  Status: designed.
+- **Persistence prerequisites are checked every zone tick** (250 ms) for
+  auras that have one; failing removes the aura. Where:
+  `zone/player_auras.ex` `check_persistence/3`. Status: designed.
+- **Death removes a player's timed auras and its pets**; until-removed auras
+  (stances) stay. Where: `zone/instance.ex` `player_died/2`. Status:
+  designed.
+- **Auras are not kept across a zone change or relog**; innate passives are
+  cast again on every zone entry (Class spell4IdInnateAbilityPassive00 when
+  its prerequisite is met; 01/02 come from their activation spells). Basis:
+  no table marks auras as saved (Spell4 has no such flag); NF keeps none.
+  Where: `zone/instance.ex` `{:innate_passives, guid}`. Status: designed.
+- **Right-click cancel (ClientCancelEffect)** works for Spell4Base spellClass
+  36 (BuffDispellable) and 14 (BuffNonDispelRightClickOk). NF answers with
+  ServerSpellFinish only. Where: `spell/auras.ex` `cancellable?/1`. Status:
+  designed (from the class names), NF deviation.
+- **Threat:** damage threat is the damage times the effect's
+  threatMultiplier and the caster's ThreatMultiplier property (132). NF counts
+  the damage only. Where: `spell/caster.ex` `threat/4`. Status: NF deviation.
+- **ThreatModification dataBits00 2 drops the caster** from the target's
+  threat list (Tactical Retreat); other modes do nothing. Where:
+  `spell/aura_effects.ex`. Status: designed.
+- **Absorb shields show as buffs:** the Absorption effect is listed in
+  ServerSpellGo with its duration and kept as an aura that goes when the
+  shield is used up. Where: `spell/support_effects.ex`, `zone/instance.ex`
+  `{:consume_absorb, ...}`. Status: designed.
+- **Class pets:** the pet appears 2 m behind its owner, on the owner's
+  faction and level; it attacks the owner's hostile creature target with its
+  model's auto-attack and otherwise follows within 5 m (stops 2.5 m short);
+  its damage counts as the owner's; the same summoning spell again replaces
+  its pet; pets go with the owner's death or departure; a SummonPet with a
+  duration (Geist 15 s) expires. Where: `zone/pets.ex`,
+  `zone/creature_combat.ex` `pet_tick/4` (`@pet_follow_distance`,
+  `@pet_follow_stop`). Status: designed, to tune.
+- **Transference heals its caster** by the damage dealt times dataBits05 (a
+  float, 1.0 in the kits), per hit and per DoT tick; only player casters.
+  Where: `spell/caster.ex` `transfer_heal/3`. Status: designed.
+- **ModifyAbilityCharges:** dataBits00 a Spell4Base, dataBits01 the charges
+  added (capped at the maximum). Where: `spell/support_effects.ex`,
+  `spell/charges.ex` `add/3`. Status: designed (from the Onslaught rows).
+- **An instant CCStateSet** (no duration, no flag 0x2: Interrupt, a grab's
+  Pull) interrupts the target's casts when the state interrupts; armor
+  blocks it like any interrupting CC. Where: `spell/aura_effects.ex`.
+  Status: designed.
+- **Innate passives on zone entry:** Class spell4IdInnateAbilityPassive00
+  (when its prerequisiteIdInnateAbility is met) is cast right after entry;
+  Passive01/02 (the second stance) only through their activation spells.
+  Config `:innate_passives` (default true; false in `config/test.exs`).
+  Where: `zone/instance.ex` `{:innate_passives, guid}`. Status: designed.
+- **Player shields:** full on entry; each hit's ShieldMitigationMax share
+  comes off the shield first; once ShieldRebootTime has passed since the last
+  hit, ShieldRegenPct of the maximum comes back per ShieldTickTime (the
+  UnitProperty2 defaults 2500 ms, 0.25, 500 ms unless items change them).
+  The values are the client's; reading "reboot, then regen per tick" is ours
+  (NF has no shield regeneration). Creature shields (spawn stat 20) aren't
+  modelled. Where: `zone/player_resources.ex` `regen_shield/4`. Status:
+  designed, to tune.
+- **Volatile Injection casts its Volatility gain (78061)** when it executes:
+  the tooltip names effect 204468; no table links it. Where:
+  `spell/designed_links.ex`. Status: designed.
 
 ## Combat: creatures
 
@@ -255,8 +391,14 @@ Within each area the most gameplay-relevant entries come first.
 - **Kinetic Energy, Volatility, Psi Points, Actuators start at 0 and never
   regenerate**; NF's "Warrior kinetic regen 1.0" seed (property 17) is ignored.
   Where: `spell/vital.ex`. Status: designed.
-- **Resource decay out of combat** (Kinetic Energy / Volatility / Psi) is not
-  implemented. Status: designed gap.
+- **Resource decay out of combat:** Kinetic Energy (Warrior), Volatility
+  (Engineer) and Psi Points (Esper) drain at 10% of their maximum per second
+  once the player has been out of combat (and without gaining any) for 3 s.
+  The Medic's Actuators don't. Basis: the client and NF have no rate; the
+  Warrior stance passive's -1200 Kinetic Energy (Spell4Effects 108420, gated
+  on not having the Stance Dancer AMP 59092) is a stance-switch dump, not a
+  decay. Where: `spell/vital.ex` `@decay_delay_ms`, `@decay_rate`,
+  `@decaying_classes`. Status: designed, to tune.
 - **Pulse Blast casts "Add 15 Volatility" (Spell4 42148)** when its last phase
   executes. The tooltip names it but no table links it. Where:
   `spell/designed_links.ex` `@links`. Status: designed.

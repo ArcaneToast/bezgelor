@@ -1,0 +1,363 @@
+defmodule BezgelorWorld.Spell.Auras do
+  @moduledoc """
+  A unit's auras (lasting spell effects) as pure functions: the one aura
+  container players (zone player info `:auras`) and creatures (`Zone.Creatures`
+  state `:auras`) share. Each function returns the new container and the
+  events the zone turns into packets and side effects
+  (`BezgelorWorld.Spell.AuraPackets`, `Zone.Instance`, `Zone.Creatures`).
+
+  An aura is one Spell4Effects row on one unit, keyed by its effect unique id:
+
+      %{effect_unique_id, effect_id, spell4_id, type, cast_id, caster_guid,
+        duration, expires_at (nil: until removed), stacks, cc_state, modifier,
+        periodic, proc, interrupt_armor, stealth, ...}
+
+  The effects of one cast on one unit form an **application** (same
+  `cast_id` and caster). Stacking works on applications:
+
+    * Spell4.spell4StackGroupId names a Spell4StackGroup (stackCap,
+      stackTypeEnum). Group 2 (cap 0, type 4: 26,699 spells) and the other
+      type 4/5 groups don't group spells: a spell re-applied by the same
+      caster refreshes its earlier application (replaces it).
+    * Other groups: the applications on a unit of spells in the group are
+      counted per caster (stackTypeEnum 0 and 2) or across casters (1 and 3);
+      see `scope/2`. The same spell again replaces its earlier application
+      and, with a cap above 1, carries one more stack (up to the cap; the
+      client shows the count, ServerSpellBuffsUpdate). A different spell of
+      the group, with the group full (cap applications, at least 1), replaces
+      the application with the lowest Spell4.stackPriority (oldest first);
+      when every one there outranks it, the new one is refused.
+
+  The stackTypeEnum meanings are designed (no client or NexusForever source
+  names them): type 1 is what debuffs from different players use (Analyze
+  Weakness' debuff, Mending Probes' HoT, Medic Power Charge cap 2), type 0
+  what self buffs use (Volatile Injection, Phantasmal Armor, Stagger). See
+  docs/design/designed-values.md "Spells: auras and effects".
+  """
+
+  alias BezgelorData.Store
+
+  @type aura :: map()
+  @type t :: %{non_neg_integer() => aura()}
+
+  @typedoc """
+  What changed: an aura `{:added, aura}`, `{:removed, aura, reason}` (reason
+  `:expired`, `:replaced`, `:dispelled`, `:removed`, `:cancelled`,
+  `:consumed`, `:persistence`, `:death`), `{:stacks, aura, count}` (the stack
+  count of the application `aura` belongs to) or `{:refused, aura}`.
+  """
+  @type event ::
+          {:added, aura()}
+          | {:removed, aura(), atom()}
+          | {:stacks, aura(), pos_integer()}
+          | {:refused, aura()}
+
+  @ungrouped_types [4, 5]
+  @default_group 2
+
+  @doc "An empty container."
+  @spec new() :: t()
+  def new, do: %{}
+
+  @doc """
+  Add `aura` (from `Spell.Caster` `{:apply_aura, target, aura}`) at `now`,
+  applying the stacking rules. Sets `expires_at` (nil for a duration of 0,
+  "until removed") and the first periodic tick.
+  """
+  @spec add(t(), aura(), integer()) :: {t(), [event()]}
+  def add(auras, aura, now) do
+    aura =
+      aura
+      |> Map.put_new(:stacks, 1)
+      |> Map.put(:cast_key, {aura.caster_guid, Map.get(aura, :cast_id, 0)})
+      |> Map.put(:applied_at, now)
+      |> Map.put(:expires_at, expires_at(aura, now))
+      |> first_tick(now)
+
+    if part_of_application?(auras, aura) do
+      stacks = auras |> application(aura) |> Enum.map(& &1.stacks) |> Enum.max(fn -> 1 end)
+      aura = %{aura | stacks: stacks}
+      {Map.put(auras, aura.effect_unique_id, aura), [{:added, aura}]}
+    else
+      add_application(auras, aura, now)
+    end
+  end
+
+  defp add_application(auras, aura, _now) do
+    rule = rule(aura.spell4_id)
+    {same, others} = auras |> scope(aura, rule) |> Enum.split_with(&(&1.spell4_id == aura.spell4_id))
+
+    cond do
+      same != [] ->
+        stacks =
+          if rule.cap > 1,
+            do: min((same |> Enum.map(& &1.stacks) |> Enum.max()) + 1, rule.cap),
+            else: 1
+
+        {auras, removed} = drop(auras, same, :replaced)
+        aura = %{aura | stacks: stacks}
+        stack_events = if stacks > 1, do: [{:stacks, aura, stacks}], else: []
+        {Map.put(auras, aura.effect_unique_id, aura), removed ++ [{:added, aura}] ++ stack_events}
+
+      rule.grouped and length(applications(others)) >= max(rule.cap, 1) ->
+        victim =
+          others
+          |> applications()
+          |> Enum.min_by(fn app -> {priority(hd(app)), oldest(app)} end)
+
+        if priority(hd(victim)) <= rule.priority do
+          {auras, removed} = drop(auras, victim, :replaced)
+          {Map.put(auras, aura.effect_unique_id, aura), removed ++ [{:added, aura}]}
+        else
+          {auras, [{:refused, aura}]}
+        end
+
+      true ->
+        {Map.put(auras, aura.effect_unique_id, aura), [{:added, aura}]}
+    end
+  end
+
+  # The applications the new one competes with: grouped spells by stack group
+  # (per caster for types 0 and 2), ungrouped ones by spell and caster.
+  defp scope(auras, aura, rule) do
+    Enum.filter(Map.values(auras), fn a ->
+      a.cast_key != aura.cast_key and
+        if rule.grouped do
+          rule(a.spell4_id).group == rule.group and (rule.shared or a.caster_guid == aura.caster_guid)
+        else
+          a.spell4_id == aura.spell4_id and a.caster_guid == aura.caster_guid
+        end
+    end)
+  end
+
+  @doc """
+  A spell's stacking rule: `%{group, cap, type, priority, grouped, shared}`
+  (Spell4.spell4StackGroupId / stackPriority, Spell4StackGroup).
+  """
+  @spec rule(non_neg_integer()) :: map()
+  def rule(spell4_id) do
+    row = Store.get_spell4_aura(spell4_id)
+    group = Map.get(row, :spell4StackGroupId, @default_group)
+
+    {cap, type} =
+      case Store.get_spell4_stack_group(group) do
+        {:ok, g} -> {Map.get(g, :stackCap, 0) || 0, Map.get(g, :stackTypeEnum, 4) || 4}
+        :error -> {0, 4}
+      end
+
+    %{
+      group: group,
+      cap: cap,
+      type: type,
+      priority: Map.get(row, :stackPriority, 100),
+      grouped: group != @default_group and type not in @ungrouped_types,
+      shared: type in [1, 3]
+    }
+  end
+
+  defp priority(aura), do: rule(aura.spell4_id).priority
+  defp oldest(app), do: app |> Enum.map(&(&1[:applied_at] || 0)) |> Enum.min()
+
+  defp part_of_application?(auras, aura),
+    do: Enum.any?(Map.values(auras), &(&1.cast_key == aura.cast_key and &1.spell4_id == aura.spell4_id))
+
+  defp application(auras, aura),
+    do: Enum.filter(Map.values(auras), &(&1.cast_key == aura.cast_key and &1.spell4_id == aura.spell4_id))
+
+  defp applications(list), do: list |> Enum.group_by(&{&1.cast_key, &1.spell4_id}) |> Map.values()
+
+  defp drop(auras, victims, reason) do
+    {Map.drop(auras, Enum.map(victims, & &1.effect_unique_id)), Enum.map(victims, &{:removed, &1, reason})}
+  end
+
+  @doc """
+  Remove the auras `fun` selects (SpellForceRemove, dispel, cancel, death).
+  With `whole_application: true` (default) every aura of an application one
+  selected aura belongs to goes too, so the client's buff (one per cast)
+  goes away cleanly.
+  """
+  @spec remove(t(), (aura() -> boolean()) | term(), atom(), keyword()) :: {t(), [event()]}
+  def remove(auras, fun, reason, opts \\ []) do
+    selected = auras |> Map.values() |> Enum.filter(selector(fun))
+
+    selected =
+      if Keyword.get(opts, :whole_application, true) do
+        keys = MapSet.new(selected, &{&1.cast_key, &1.spell4_id})
+        auras |> Map.values() |> Enum.filter(&MapSet.member?(keys, {&1.cast_key, &1.spell4_id}))
+      else
+        selected
+      end
+
+    selected =
+      case Keyword.get(opts, :limit) do
+        n when is_integer(n) ->
+          selected |> applications() |> Enum.take(n) |> List.flatten()
+
+        _ ->
+          selected
+      end
+
+    drop(auras, selected, reason)
+  end
+
+  @doc """
+  A predicate for `remove/4` from an effect's selector:
+
+    * `{:spell4, id}`, `{:spell4_base, id}`, `{:spell_group, id}`
+      (SpellForceRemove modes 2, 3 and 1),
+    * `{:spell_class, class}` (SpellDispel: Spell4Base.spellClass),
+    * `{:cc_mask, mask}` (CCStateBreak: the CC states whose bit is set),
+    * `:stealth`, `:all`, `{:cast_id, id}`, `{:effect_unique_id, id}`.
+  """
+  @spec selector((aura() -> boolean()) | term()) :: (aura() -> boolean())
+  def selector(fun) when is_function(fun, 1), do: fun
+  def selector({:spell4, id}), do: &(&1.spell4_id == id)
+  def selector({:spell4_base, id}), do: &(base_spell(&1.spell4_id) == id)
+  def selector({:spell_group, id}), do: &(id in Store.get_spell4_groups(&1.spell4_id))
+  def selector({:spell_class, class}), do: &(spell_class(&1.spell4_id) == class)
+
+  def selector({:cc_mask, mask}),
+    do: &(is_integer(&1[:cc_state]) and Bitwise.band(mask, Bitwise.bsl(1, &1.cc_state)) != 0)
+
+  def selector(:stealth), do: &Map.get(&1, :stealth, false)
+  def selector(:all), do: fn _ -> true end
+  def selector({:cast_id, id}), do: &(Map.get(&1, :cast_id) == id)
+  def selector({:effect_unique_id, id}), do: &(&1.effect_unique_id == id)
+  def selector(_other), do: fn _ -> false end
+
+  @doc "A Spell4's Spell4Base id (nil when unknown)."
+  def base_spell(spell4_id) do
+    case Store.get(:spells, spell4_id) do
+      {:ok, spell4} -> spell4.base_spell_id
+      :error -> nil
+    end
+  end
+
+  # Spell4Base.spellClass: 36 BuffDispellable, 37 BuffNonDispellable, 38
+  # DebuffDispellable, 39 DebuffNonDispellable, 14 BuffNonDispelRightClickOk
+  # (the client's Spell.CodeEnumSpellClass; values from NexusForever SpellClass).
+  @doc "A Spell4's Spell4Base.spellClass (dispel category), or nil."
+  def spell_class(spell4_id) do
+    with base when is_integer(base) <- base_spell(spell4_id),
+         {:ok, entry} <- Store.get_spell4_base(base) do
+      Map.get(entry, :spellClass)
+    else
+      _ -> nil
+    end
+  end
+
+  @doc """
+  May the holder cancel this aura itself (ClientCancelEffect, a right-click
+  on the buff)? Buffs of class BuffDispellable (36) and
+  BuffNonDispelRightClickOk (14), as the class names say.
+  """
+  @spec cancellable?(aura()) :: boolean()
+  def cancellable?(aura), do: spell_class(aura.spell4_id) in [14, 36]
+
+  @doc "Drop the auras that ran out by `now`."
+  @spec expire(t(), integer()) :: {t(), [event()]}
+  def expire(auras, now), do: remove(auras, &expired?(&1, now), :expired, whole_application: false)
+
+  @doc "Has `aura` run out by `now`? (Never, for one without an end.)"
+  @spec expired?(aura(), integer()) :: boolean()
+  def expired?(%{expires_at: nil}, _now), do: false
+  def expired?(%{expires_at: at}, now) when is_integer(at), do: at <= now
+  def expired?(_aura, _now), do: false
+
+  @doc """
+  The periodic auras due a tick by `now` (HoTs, DoTs, periodic proxies), with
+  their next tick scheduled: `{auras, due}`.
+  """
+  @spec advance_ticks(t(), integer()) :: {t(), [aura()]}
+  def advance_ticks(auras, now) do
+    Enum.reduce(auras, {auras, []}, fn
+      {id, %{next_tick_at: at, periodic: %{tick_ms: tick}} = a}, {auras, due}
+      when is_integer(at) and at <= now ->
+        if is_nil(a.expires_at) or at <= a.expires_at,
+          do: {Map.put(auras, id, %{a | next_tick_at: at + tick}), [a | due]},
+          else: {auras, due}
+
+      _, acc ->
+        acc
+    end)
+    |> then(fn {auras, due} -> {auras, Enum.reverse(due)} end)
+  end
+
+  @doc "Schedule a periodic aura's first tick (one tick after it lands)."
+  @spec first_tick(aura(), integer()) :: aura()
+  def first_tick(%{periodic: %{tick_ms: tick}} = aura, now) when is_integer(tick) and tick > 0,
+    do: Map.put(aura, :next_tick_at, now + tick)
+
+  def first_tick(aura, _now), do: aura
+
+  defp expires_at(aura, now) do
+    case Map.get(aura, :duration, 0) do
+      d when is_integer(d) and d > 0 -> now + d
+      _ -> nil
+    end
+  end
+
+  @doc "Spell4 ids of the auras (for UnderSpell prerequisites), without duplicates."
+  @spec spell_ids(t()) :: [non_neg_integer()]
+  def spell_ids(auras), do: auras |> Map.values() |> Enum.map(& &1.spell4_id) |> Enum.uniq()
+
+  @doc "Is the unit stealthed (a Stealth aura)?"
+  @spec stealthed?(t()) :: boolean()
+  def stealthed?(auras), do: Enum.any?(Map.values(auras), &Map.get(&1, :stealth, false))
+
+  @doc "Interrupt armor the auras give (ModifyInterruptArmor), what's left of it."
+  @spec interrupt_armor(t()) :: non_neg_integer()
+  def interrupt_armor(auras),
+    do: auras |> Map.values() |> Enum.map(&(Map.get(&1, :interrupt_armor) || 0)) |> Enum.sum()
+
+  @doc """
+  Spend one point of aura interrupt armor (the oldest aura that has some):
+  `{:ok, auras}`, or `:none` when the auras give none.
+  """
+  @spec spend_interrupt_armor(t()) :: {:ok, t()} | :none
+  def spend_interrupt_armor(auras) do
+    case auras |> Map.values() |> Enum.filter(&((Map.get(&1, :interrupt_armor) || 0) > 0)) do
+      [] ->
+        :none
+
+      holders ->
+        a = Enum.min_by(holders, &(&1[:applied_at] || 0))
+        {:ok, Map.put(auras, a.effect_unique_id, %{a | interrupt_armor: a.interrupt_armor - 1})}
+    end
+  end
+
+  @doc "Crowd-control states the unit is under (CCStateSet auras)."
+  @spec cc_states(t()) :: [non_neg_integer()]
+  def cc_states(auras),
+    do: for(%{cc_state: s} <- Map.values(auras), is_integer(s), uniq: true, do: s)
+
+  @doc "Proc auras listening for `trigger`."
+  @spec procs(t(), non_neg_integer()) :: [aura()]
+  def procs(auras, trigger),
+    do: for(%{proc: %{trigger: ^trigger}} = a <- Map.values(auras), do: a)
+
+  @doc """
+  A proc fired at `now`: start its internal cooldown and use a charge (an
+  aura with charges left 0 goes; `{:removed, aura, :consumed}`).
+  """
+  @spec proc_fired(t(), aura(), integer()) :: {t(), [event()]}
+  def proc_fired(auras, %{effect_unique_id: id, proc: proc} = aura, now) do
+    proc = %{proc | ready_at: now + (proc.cooldown_ms || 0)}
+
+    case proc.charges do
+      n when is_integer(n) and n > 1 ->
+        {Map.put(auras, id, %{aura | proc: %{proc | charges: n - 1}}), []}
+
+      1 ->
+        remove(auras, &(&1.effect_unique_id == id), :consumed, whole_application: false)
+
+      _ ->
+        {Map.put(auras, id, %{aura | proc: proc}), []}
+    end
+  end
+
+  @doc "Can a proc aura fire at `now` (its internal cooldown over)?"
+  @spec proc_ready?(aura(), integer()) :: boolean()
+  def proc_ready?(%{proc: %{ready_at: at}}, now), do: is_nil(at) or at <= now
+  def proc_ready?(_aura, _now), do: false
+end

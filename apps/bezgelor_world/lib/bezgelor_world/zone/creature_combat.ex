@@ -114,6 +114,8 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     candidates =
       for {guid, player} <- players,
           player.alive?,
+          # Stealthed players aren't seen (designed; see Spell.AuraEffects Stealth).
+          not Map.get(player, :stealthed?, false),
           d = distance(position, player.position),
           d <= @aggro_range + player.hit_radius + 2.0,
           do: {d, guid, player}
@@ -147,10 +149,26 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   @doc "The crowd-control states a creature is under now."
   @spec cc_states(map(), integer()) :: MapSet.t(non_neg_integer())
   def cc_states(c, now) do
-    for {_id, %{cc_state: cc, expires_at: until}} <- Map.get(c, :auras, %{}),
-        cc != nil and until > now,
+    for {_id, %{cc_state: cc} = aura} <- Map.get(c, :auras, %{}),
+        cc != nil and not BezgelorWorld.Spell.Auras.expired?(aura, now),
         into: MapSet.new(),
         do: cc
+  end
+
+  # CCState Taunt: the creature attacks the taunter (the aura's caster) while
+  # it lasts, whatever the threat list says (designed: the client's CCState
+  # enum names Taunt; NexusForever has no taunt).
+  @cc_taunt 13
+
+  defp taunter(c, live, now) do
+    Map.get(c, :auras, %{})
+    |> Map.values()
+    |> Enum.filter(&(&1[:cc_state] == @cc_taunt and not BezgelorWorld.Spell.Auras.expired?(&1, now)))
+    |> Enum.max_by(&(&1[:applied_at] || 0), fn -> nil end)
+    |> case do
+      %{caster_guid: guid} -> if MapSet.member?(live, guid), do: guid
+      nil -> nil
+    end
   end
 
   defp under?(states, list), do: Enum.any?(list, &MapSet.member?(states, &1))
@@ -180,7 +198,10 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
 
   defp fight(c, players, now) do
     position = current_position(c, now)
-    live = for {guid, %{alive?: true}} <- players, into: MapSet.new(), do: guid
+    # Stealthed players drop off: the creature loses them (designed; the
+    # Stalker's Tactical Retreat also drops its threat explicitly).
+    live =
+      for {guid, %{alive?: true} = p} <- players, not Map.get(p, :stealthed?, false), into: MapSet.new(), do: guid
 
     threat = Map.filter(c.ai.threat_table, fn {guid, _} -> MapSet.member?(live, guid) end)
     c = put_in(c.ai.threat_table, threat)
@@ -194,7 +215,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
         {start_evade(c, position, now), []}
 
       true ->
-        target_guid = AI.highest_threat_target(c.ai)
+        target_guid = taunter(c, live, now) || AI.highest_threat_target(c.ai)
         target = Map.fetch!(players, target_guid)
         c = retarget(c, target_guid, target)
         profile = profile(c)
@@ -224,6 +245,54 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
             c = stop(c, position, target_guid)
             attack(c, target_guid, profile, now)
         end
+    end
+  end
+
+  # A pet follows its owner to within this distance (m), stopping this far away.
+  @pet_follow_distance 5.0
+  @pet_follow_stop 2.5
+
+  @doc """
+  One tick of a class pet (`BezgelorWorld.Zone.Pets`), designed (NexusForever
+  has no pet AI): with a `target` (`%{guid, position, hit_radius}`, the
+  owner's hostile target) it runs into its auto-attack's reach and attacks
+  on the attack's own pace, as a creature does; without one it follows the
+  owner (`owner_position`). Returns the new state and the casts to run.
+  """
+  @spec pet_tick(map(), {float(), float(), float()}, map() | nil, integer()) :: {map(), [cast()]}
+  def pet_tick(c, owner_position, target, now) do
+    position = current_position(c, now)
+    profile = profile(c)
+    cc = cc_states(c, now)
+
+    cond do
+      under?(cc, @cc_incapacitate) ->
+        {c, []}
+
+      is_map(target) ->
+        reach = profile.range + profile.hit_radius + Map.get(target, :hit_radius, 1.0)
+        {c, velocity} = track_target(c, target.guid, target.position, now)
+
+        cond do
+          distance(position, target.position) > reach ->
+            if under?(cc, @cc_root),
+              do: {c, []},
+              else: {chase(c, position, target, velocity, reach - @reach_margin, profile, now), []}
+
+          under?(cc, @cc_no_attack) or profile.spell4_id == nil ->
+            {stop(c, position, target.guid), []}
+
+          true ->
+            c = stop(c, position, target.guid)
+            attack(c, target.guid, profile, now)
+        end
+
+      distance(position, owner_position) > @pet_follow_distance and not under?(cc, @cc_root) ->
+        {c, velocity} = track_target(c, :owner, owner_position, now)
+        {chase(c, position, %{position: owner_position}, velocity, @pet_follow_stop, profile, now), []}
+
+      true ->
+        {c, []}
     end
   end
 

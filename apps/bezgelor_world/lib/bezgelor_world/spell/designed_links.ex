@@ -12,13 +12,20 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       pulse) can't be cast. Cast on the caster when Pulse Blast's last phase
       (the blast, at 1250 ms) executes.
 
+    * Volatile Injection (Spell4Base 25951, Engineer, level 5): its tooltip
+      says "Generate `$(eff=95324.data01rawint)` Volatility every
+      `$(eff=204468.tickTimeMS)`s for `$(eff=204468.durationMS)`s"; 204468 is
+      the periodic Proxy of "Volatile Injection - Volatility Gain" (Spell4
+      78061: +5 Volatility, Spell4 42145, every 1 s for 10 s), which nothing
+      references. Cast on the caster when Volatile Injection executes.
+
   Found by checking every level 1-6 ability's tooltip references against the
-  spells its effects and thresholds reach (2026-10-10): the only other gap is
-  Volatile Injection's Volatility over time (78061), a periodic aura.
+  spells its effects and thresholds reach (2026-10-10).
   """
 
   @links %{
-    26468 => [42148]
+    26468 => [42148],
+    25951 => [78061]
   }
 
   @doc "Spell4 ids to cast on the caster when a Spell4Base's cast finishes executing."
