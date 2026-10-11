@@ -2033,9 +2033,9 @@ as choices; only what we picked is here.
   `server.set_log_levels` (changing levels); Admin role gets view only** —
   LiveDashboard exposes process and ETS internals — `seeds/permissions.exs`,
   `seeds/roles.exs` — designed.
-## Lore, exploration, tutorials and cinematics
+## Lore, exploration and tutorials
 
-Research: `docs/research/2026-10-11-exploration.md`.
+Research: `docs/research/2026-10-11-exploration.md`. (Cinematics are the scripting layer's: see its section.)
 
 - **A plain activation (ClientActivateUnit) of a datacube sets the whole word
   only for a plain datacube (Datacube type 0); a tale or journal object
@@ -2098,23 +2098,6 @@ Research: `docs/research/2026-10-11-exploration.md`.
 - **Zone completion percent is the mean of the goals' shares, exploration a
   goal of 100.** Only the portal and GM command show it. Where:
   `Lore.ZoneCompletion.percent/2`. Status: designed.
-- **Cinematics: the packets go after ServerPlayerEnteredWorld**
-  (`config :bezgelor_world, cinematic_before_entered_world: true` restores
-  NexusForever's order, where they are queued before the client has finished
-  loading). Where: `WorldEntryHandler`. Status: designed, needs a client check.
-- **The cinematic queue frees a connection `duration + 15 s` after a
-  cinematic starts if the client never reports "ended".** Where:
-  `BezgelorProtocol.CinematicQueue` `@grace_ms`. Status: designed.
-- **A cinematic plays on entering its world only until the zone's first quest
-  is in the log** (NexusForever: `GetQuestState == null` for quests 3480,
-  6296, 6780, 5593); the NPE tutorial cinematic plays on every entry. Where:
-  `Cinematic` `@on_enter`. Status: NF-default.
-- **Everstar Grove's second camera is built with delay 4133 and mode 0**
-  (NexusForever's call passes 4133 as the mode). Where: `Cinematic.Library`.
-  Status: NF deviation.
-- **Cinematic unit and effect ids come from a global counter starting at
-  0x40000000** (NexusForever's `GlobalCinematicManager`), shared by all
-  players. Where: `Cinematic.reserve_ids/1`. Status: NF-default.
 
 ## Logging, testing and tooling
 

@@ -1,9 +1,9 @@
-# Exploration: datacubes, lore, zone completion, tutorials and cinematics (2026-10-11)
+# Exploration: datacubes, lore, zone completion and tutorials (2026-10-11)
 
 Wave B. Built together because they share the progression event feed
 (`BezgelorWorld.Progress`) and the same question, "what does the client know
-about the places the player has been". Replaces the first cinematic port
-(which could stall the loading screen, issue #30) and adds the datacube,
+about the places the player has been". Diagnoses the first cinematic port
+(which stalled the loading screen, issue #30; the fix is the scripting layer's) and adds the datacube,
 Galactic Archive, zone map, zone-completion and tutorial systems NexusForever
 (NF) has in part or not at all. GitHub #30 is addressed in section 6.
 
@@ -17,7 +17,7 @@ Galactic Archive, zone map, zone-completion and tutorial systems NexusForever
 | Zone completion | The client's ZoneCompletion panel fills in from the above plus quests (see 4.4: there is no zone-completion message). |
 | Achievements | Types 15 (a scripted object), 16 (lore journals), 82 (Secret Stash) and 53 (Map Maker) are now driven; 67 achievements had no driver before. |
 | Tutorials | Entering a zone sends its "Welcome to ..." popup (59 zone tutorials) once per character; `Tutorials.send_tutorial/2` shows any other. |
-| Cinematics | NF's six cinematics, rebuilt on the corrected packets: the Novice Tutorial intro on entering the New Player Experience, the starting-zone arrival cinematics (Northern Wilds, Everstar Grove, Levian Bay, Crimson Isle). One at a time per connection. |
+| Cinematics | NF's six, as the scripting layer (F3) ported them (`BezgelorWorld.Cinematic`, `Scripts.*MapScript`). This work found the cause of the #30 stall (section 6) and the F3 rebuild contains the fix. |
 | Admin | Lore, Zones and Tutorials tabs on the admin character page; read-only Lore and Zones tabs on the player's own page; GM chat commands. |
 
 ## 2. Evidence
@@ -109,13 +109,12 @@ and 82 name Creature2 ids (the "Datacubes of Auroria" checklist is creatures
 | ServerTutorial 0x0179 | S->C | zone entry, `Tutorials.send_tutorial/2` | yes |
 | ServerZoneMap 0x01B4 | S->C | login, walking, reveal | yes |
 | ClientActivateUnit 0x00B3 | C->S | `ActivateUnitHandler` (new) | reader test |
-| 35 server cinematic messages 0x0210-0x0232 | S->C | `BezgelorWorld.Cinematic` | yes, each, exact bit count |
-| ClientCinematicState 0x0720, WhiteOutFinished 0x0721, CameraSubject* 0x071D-0x071F | C->S | `CinematicStateHandler`, `CinematicReportHandler` | reader tests |
+| Cinematic messages 0x0210-0x0232, 0x071D-0x0721 | both | F3 (`cinematic_packets.ex`, oracle-tested there) | yes |
 
-`Packets.World.Fields` builds the many fixed-layout messages from a field
-list; each module has `schema/0`, and the cinematic oracle test checks the
-client reads exactly the schema's bit count. The old cinematic packet modules
-(12) are deleted.
+`Packets.World.Fields` builds the fixed-layout lore messages from a field list;
+each module has `schema/0`. (An earlier version of this work also rebuilt the
+cinematic packets with it; the scripting layer's rewrite landed first and is
+the one kept.)
 
 ## 4. Design
 
@@ -186,34 +185,29 @@ which the scripting layer F3 will hold). Other tutorials from the server:
 `Tutorials.send_tutorial(character_id, id)` (F3 and GM). Portal "reset" forgets what the server sent; the player's client keeps
 its own viewed list.
 
-### 4.6 Cinematics (`BezgelorWorld.Cinematic`)
+### 4.6 Cinematics
 
-* `Script` (pure data: actors, effects, cameras, keyframes, texts,
-  transitions) -> `Playback` (the packets in NF's `StartPlayback` order) ->
-  `Library` (NF's six, line for line, with the three deviations listed in its
-  docs) -> `Cinematic.packets/2`, `play/3`, `on_world_entry/3`.
-* `BezgelorProtocol.CinematicQueue`: one at a time per connection; the
-  client's ended report starts the next; an overdue one stops blocking after
-  `duration + 15 s`.
-* Triggers (NF map scripts): world 3460 always; 426 / 990 / 1387 / 870 until
-  quests 3480 / 6296 / 6780 / 5593 are in the log.
-* For F3: `Cinematic.play(connection, name, player)`,
-  `Tutorials.send_tutorial/2`. No scripting system was added.
+Not built here: the scripting layer (F3) ported NF's cinematics, their
+`ClientCinematicState` queue and the intro map scripts
+(`BezgelorWorld.Cinematic`, `Scripts.IntroCinematic`, `Handler.CinematicHandler`),
+with the packet family rewritten from the client's layouts. This work's part is
+the diagnosis of #30 (section 6) and the tutorial hook below. For scripts:
+`BezgelorWorld.Tutorials.send_tutorial/2` shows a tutorial popup; a script
+action plays a cinematic.
 
 ## 5. Architecture, reliability, observability
 
-* Pure rules (`Lore.*`, `Cinematic.Script/Playback/Library`) apart from the
+* Pure rules (`Lore.*`) apart from the
   processes; lore is a sub-state of the per-character progress tracker (one
   failure domain with achievements; a bad event is rescued and the tracker
   carries on), persisted as it happens with idempotent upserts, loaded again
   at login. Zone hooks only publish messages.
 * Teleport / relog: the tracker survives a teleport; `send_initial` re-sends
-  the sets; the cinematic queue is reset on world entry; logout drops it.
-* Logging: `[Lore]`, `[Tutorial]`, `[Cinematic]` tags (info for unlocks and
-  plays, warning for refused or unknown ids, debug for packets).
+  the sets.
+* Logging: `[Lore]`, `[Tutorial]` tags (info for unlocks and
+  sends, warning for refused or unknown ids, debug for packets).
   Telemetry: `[:bezgelor, :lore, :datacube | :archive_entry | :map_revealed |
-  :archive_unlock_refused]`, `[:bezgelor, :tutorial, :sent]`,
-  `[:bezgelor, :cinematic, :played | :client_state | :client_report]`.
+  :archive_unlock_refused]`, `[:bezgelor, :tutorial, :sent]`.
 * Performance: zone movement does one distance check; the tracker's hex lookup
   is nine map reads on a persistent_term index (the whole hex index builds
   in ~40 ms the first time).
@@ -241,18 +235,15 @@ after an actor's and an effect's position (the client reads x, y, z), a 32-bit
 text id (21 + 1 bits), the faction constants swapped (166 / 167) and the race
 ids wrong (4 is Aurin, not Granok; 16 is Mordesh, not Draken).
 
-**Fix:** the 35 server and 5 client cinematic messages are rebuilt and
-oracle-tested field by field; the framework is rebuilt and the six NF
-cinematics are ported and oracle-checked packet by packet; the cinematic is
-sent after ServerPlayerEnteredWorld; ClientCinematicState is handled. New
-characters are started in world 3460 (`BezgelorCore.Zone`), where the
-tutorial cinematic belongs; worlds 1634 / 1537 (the old arkship tutorials,
-which NF has no cinematic for) play none. An end-to-end test enters the NPE,
-the Northern Wilds and both arkship worlds over the wire.
+**Fix:** the first port's packet modules are gone: F3's rewrite sends only
+opcodes in the table with the client's layouts (oracle-tested), plays the
+cinematic after ServerPlayerEnteredWorld, and handles ClientCinematicState.
+New characters start in world 3460 (`BezgelorCore.Zone`), where the tutorial
+cinematic belongs; worlds 1634 / 1537 (the old arkship tutorials, which NF has
+no cinematic for) play none.
 
 **Open (needs the client):** whether the NPE intro now plays without a stall
-(checklist 7). If it does not, `config :bezgelor_world, cinematic_before_entered_world: true`
-restores NF's packet order.
+(checklist 7). The scripting layer's research notes say what to try if it does not.
 
 ## 7. Admin portal
 
@@ -271,22 +262,18 @@ and Zones tabs. 14 LiveView tests.
 
 GM chat commands: `!datacube grant|volume|revoke|revokevolume|list`,
 `!archive unlock|revoke|list`, `!map reveal|hide|info`, `!tutorial
-send|reset|list`, `!zonecompletion`, `!cinematic play <name>`.
+send|reset|list`, `!zonecompletion` (cinematics: `!script cinematic <name>`).
 
 ## 8. Tests
 
-* Oracle: `cinematic_packets_test` (35 messages, exact bit counts, 5 client
-  readers), `lore_packets_test`; every cinematic's packets through the oracle
-  (`cinematic_test`).
-* Pure: datacubes, archive, zone map, events (the engine), cinematic scripts,
-  the connection queue, `BezgelorData.Lore`.
+* Oracle: `lore_packets_test` (datacube, archive, tutorial, zone map, activate).
+* Pure: datacubes, archive, zone map, zone completion, tutorials, events (the
+  engine), the portal view, GM commands, `BezgelorData.Lore`.
 * Flow: zone instance + tracker (`zone_lore_test`, `tracker_lore_test`): a
   pickup counts toward zone completion and achievements; the DB store.
 * End to end (`e2e/lore_session_test`): a journal pickup, a plain datacube,
   the welcome tutorial, the archive and its read echo, the zone map, a relog
-  restoring all of it from the database, the NPE and Northern Wilds
-  cinematics and the client's ended report, and no cinematic in the arkship
-  worlds.
+  restoring all of it from the database.
 * Portal: `character_lore_test`.
 
 ## 9. Open questions and not done
@@ -301,9 +288,8 @@ send|reset|list`, `!zonecompletion`, `!cinematic play <name>`.
 * Datacube voice-over and the "plays a sound" part are client-side.
 * Spawn data: NF's world database lacks some datacube objects (Coldburrow
   Cavern, instance maps); those cannot be collected.
-* Cinematics other than NF's six (the retail game has ~100 in Cinematic.tbl)
-  would be built with `Script`; the starting-zone cinematics of the Dominion
-  and the Exile ship worlds are not in NF.
+* Cinematics other than NF's six (Cinematic.tbl has 104 rows) are the scripting
+  layer's to add.
 
 ## 10. CLIENT TEST CHECKLIST
 
@@ -332,17 +318,11 @@ GM commands are on (`gm_commands_for_all`). `!teleport coordinates x y z`.
 6. **Zone map.** `!map hide` then walk about: the fog-of-war map reveals as you
    go; `!map reveal` reveals the zone; revealing the whole Northern Wilds earns
    "Map Maker: Northern Wilds". `!map info` prints the percent.
-7. **Cinematics (#30).**
-   a. `!cinematic play northern_wilds_on_create` (in the Northern Wilds): the
-      Granok drop pod arrival, subtitles, then you are back in control.
-      Report: a stall, a black screen that never ends, subtitles missing, or
-      being stuck after it.
-   b. A fresh Exile character (new character: it starts in the New Player
-      Experience): the 50 s cryo-bay intro with Dorian Walker's voice and
-      subtitles must play after the loading screen drops, and end.
-   c. The loading screen must drop in every case.
-   If (b) stalls, set `config :bezgelor_world, cinematic_before_entered_world: true`
-   and retry.
+7. **Cinematics (#30; the scripting layer's, listed here because this work found
+   the cause).** `!script cinematic northern_wilds` plays the Granok drop pod
+   arrival; a fresh character in the New Player Experience plays the 50 s cryo
+   bay intro. The loading screen must drop in every case and the cinematic must
+   end (the scripting layer's checklist has the detail).
 8. **Tutorials.** `!tutorial reset`, then `!teleport coordinates` to leave the
    zone and back, or log in again: the "Welcome to the Northern Wilds"
    popup appears once. `!tutorial send 111` shows another popup (the archive
@@ -360,9 +340,10 @@ GM commands are on (`gm_commands_for_all`). `!teleport coordinates x y z`.
     zone's journals (type 16), and check the Achievements window; opening a
     Secret Stash or lockbox that has an achievement completes it.
 
-Files: `apps/bezgelor_world/lib/bezgelor_world/{lore,cinematic}/`,
-`lore/`, `cinematic.ex`, `tutorials.ex`, `zone/lore_hooks.ex`;
-`apps/bezgelor_protocol/lib/bezgelor_protocol/packets/world/{fields,lore_packets,cinematic_packets}.ex`,
-`cinematic_queue.ex`; `apps/bezgelor_data/lib/bezgelor_data/lore.ex`;
+Files: `apps/bezgelor_world/lib/bezgelor_world/lore/` (`datacubes`, `archive`,
+`zone_map`, `zone_completion`, `tutorials`, `events`, `view`, `commands`),
+`tutorials.ex`, `zone/lore_hooks.ex`, `handler/lore_handler.ex`;
+`apps/bezgelor_protocol/lib/bezgelor_protocol/packets/world/{fields,lore_packets}.ex`,
+`handler/activate_unit_handler.ex`; `apps/bezgelor_data/lib/bezgelor_data/lore.ex`;
 `apps/bezgelor_db/lib/bezgelor_db/lore.ex`; migration
 `20261011191500_create_character_lore`.
