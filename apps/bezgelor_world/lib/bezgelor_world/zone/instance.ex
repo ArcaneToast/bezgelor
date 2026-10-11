@@ -55,7 +55,7 @@ defmodule BezgelorWorld.Zone.Instance do
     ServerUnitEnteredCombat
   }
 
-  alias BezgelorWorld.{HarvestNodeManager, WorldManager}
+  alias BezgelorWorld.{HarvestNodeManager, KillExperience, WorldManager}
   alias BezgelorWorld.Zone.PlayerQuests
   alias BezgelorWorld.Spell.{Caster, DefaultAttack, PlayerProperties, Unit, Vital}
   alias BezgelorWorld.Zone.Creatures
@@ -1008,7 +1008,8 @@ defmodule BezgelorWorld.Zone.Instance do
         update_creature_caster(state, guid, &Caster.cast(&1, request, &2, now))
       end)
 
-    {:noreply, update_players_in_combat(state)}
+    state = state |> update_players_in_combat() |> regenerate_players()
+    {:noreply, state}
   end
 
   # A creature's cast time elapsed.
@@ -1160,26 +1161,36 @@ defmodule BezgelorWorld.Zone.Instance do
     case Creatures.damage(state.zone_creatures, target_guid, attacker_guid, amount, now()) do
       {{:ok, :killed, info} = result, zone_creatures} ->
         state = %{state | zone_creatures: zone_creatures}
-        creature_id = get_in(zone_creatures.creatures, [target_guid, :entity]).creature_id
-        {result, credit_kill(state, [attacker_guid | info.participants], creature_id)}
+        creature = get_in(zone_creatures.creatures, [target_guid, :entity])
+        {result, credit_kill(state, [attacker_guid | info.participants], creature)}
 
       {result, zone_creatures} ->
         {result, %{state | zone_creatures: zone_creatures}}
     end
   end
 
-  # Quest kill credit (NexusForever UnitEntity.RewardKiller): every player on
-  # the creature's threat list, and the killer.
-  defp credit_kill(state, _guids, nil), do: state
+  # ExpReason.KillCreature
+  @xp_reason_kill_creature 2
 
-  defp credit_kill(state, guids, creature_id) do
+  # Kill rewards for every player on the creature's threat list, and the
+  # killer: quest kill credit (NexusForever UnitEntity.RewardKiller) and
+  # experience (BezgelorWorld.KillExperience; a TODO in NexusForever).
+  defp credit_kill(state, guids, %Entity{creature_id: creature_id} = creature)
+       when is_integer(creature_id) do
     guids
     |> Enum.uniq()
     |> Enum.filter(&Map.has_key?(state.player_info, &1))
     |> Enum.reduce(state, fn guid, state ->
-      update_quests(state, guid, &PlayerQuests.creature_killed(&1, creature_id))
+      state = update_quests(state, guid, &PlayerQuests.creature_killed(&1, creature_id))
+
+      update_quests(state, guid, fn info, entity ->
+        xp = KillExperience.for_kill(creature_id, creature.level || 1, entity.level || 1)
+        PlayerQuests.grant_xp(info, xp, @xp_reason_kill_creature)
+      end)
     end)
   end
+
+  defp credit_kill(state, _guids, _creature), do: state
 
   # Property 7 (BaseHealth).
   defp player_max_health(properties, entity) do
@@ -1256,6 +1267,28 @@ defmodule BezgelorWorld.Zone.Instance do
       nil ->
         state
     end
+  end
+
+  # NexusForever UnitEntity.HandleStatUpdate: every 0.25 s (this tick) a live
+  # unit below full health heals MaxHealth / 200. Unlike NexusForever, only out
+  # of combat (it heals in combat too, which a level 3 Warrior would out-heal a
+  # same-level creature with); creatures heal fully when they evade instead.
+  defp regenerate_players(state) do
+    Enum.reduce(state.player_info, state, fn {guid, info}, state ->
+      with nil <- info.ghost,
+           false <- MapSet.member?(state.players_in_combat, guid),
+           %Entity{health: health, max_health: max} = entity
+           when is_integer(health) and is_integer(max) and health > 0 and health < max <-
+             state.entities[guid] do
+        health = min(health + max(div(max, 200), 1), max)
+        state = put_in(state.entities[guid], %{entity | health: health})
+        send_packet_to_player(state, guid, %ServerPlayerHealthUpdate{unit_id: guid, health: health})
+        send_packet_to_players(state, %ServerEntityHealthUpdate{unit_id: guid, health: health}, guid)
+        state
+      else
+        _ -> state
+      end
+    end)
   end
 
   # Players are in combat while on a creature's threat list (NexusForever's

@@ -264,8 +264,34 @@ defmodule BezgelorWorld.Zone.CreatureCombatTest do
 
     assert {:server_entity_destroy, _} = List.keyfind(sent, :server_entity_destroy, 0)
     assert {:server_movement_control, <<1::little-32, _::bits>>} = List.last(sent)
-    assert player_health(zone) == 300
+    # (and regenerating from there, out of combat)
+    assert player_health(zone) >= 300
     CreatureViewers.remove(guid, conn)
+  end
+
+  test "killing a creature gives experience", %{zone: zone, world_id: w} do
+    conn = connection()
+    enter(zone, conn)
+    # Out of aggro range, so it's the player who starts the fight.
+    guid = snowstalker(w, {1030.0, 10.0, 1000.0})
+    {:ok, :killed, _} = CreatureManager.damage_creature(w, guid, @player, 1_000_000)
+
+    xp = await(:server_experience_gained)
+    # 24 for a same-level standard creature, plus NexusForever's 50% rest bonus;
+    # ExpReason KillCreature (2).
+    assert <<36::little-32, 12::little-32, 0::little-32, 2::little-32, _::binary>> = xp
+  end
+
+  test "out of combat a hurt player regenerates", %{zone: zone} do
+    conn = connection()
+    enter(zone, conn)
+    await(:server_player_health_update)
+    :ok = Instance.update_entity(zone, @player, &%{&1 | health: 100})
+
+    # MaxHealth / 200 = 3 every 0.25 s.
+    assert eventually(fn -> player_health(zone) >= 112 end, 2_000)
+    assert <<@player::little-32, health::little-32, _::binary>> = await(:server_player_health_update)
+    assert health > 100
   end
 
   describe "aggro_target/3" do

@@ -97,7 +97,11 @@ TABLE_CONFIG = {
     'Creature2Difficulty.tbl': {
         'output': 'Creature2Difficulty.json',
         'key': 'creature2difficulty',
-        'transform': lambda records: [columns(r, 'unitPropertyMultiplier', 'multipliers') for r in records],
+        # clusterContributionValueDifficulty weighs creatures for kill experience
+        'transform': lambda records: [
+            {**columns(r, 'unitPropertyMultiplier', 'multipliers'),
+             'clusterContributionValueDifficulty': r.get('clusterContributionValueDifficulty', 0.0)}
+            for r in records],
         'compact': True
     },
     'Creature2Tier.tbl': {
