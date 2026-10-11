@@ -118,6 +118,8 @@ defmodule BezgelorData.Store do
     # Travel: destination worlds and Rapid Transport nodes (client World, TaxiNode)
     :worlds,
     :taxi_nodes,
+    # Flight-path taxi hops (client TaxiRoute + matched Spline2)
+    :taxi_routes,
     # Prerequisites
     :prerequisites,
     # Loot data
@@ -1830,6 +1832,14 @@ defmodule BezgelorData.Store do
   @spec get_taxi_node(non_neg_integer()) :: {:ok, map()} | :error
   def get_taxi_node(id), do: get(:taxi_nodes, id)
 
+  @doc """
+  TaxiRoute entry (taxiNodeIdSource, taxiNodeIdDestination, price, spline2Id)
+  by id. `spline2Id` is the Spline2 its flight follows (0: none), matched at
+  extraction (tools/tbl_extractor/extract_game_data.py `transform_taxi_routes`).
+  """
+  @spec get_taxi_route(non_neg_integer()) :: {:ok, map()} | :error
+  def get_taxi_route(id), do: get(:taxi_routes, id)
+
   @doc "GameFormula entry (dataint0..04, datafloat0..04) by id."
   @spec get_game_formula(non_neg_integer()) :: {:ok, map()} | :error
   def get_game_formula(id), do: get(:game_formulas, id)
@@ -2393,6 +2403,7 @@ defmodule BezgelorData.Store do
       fn -> load_client_table(:bind_points, "bind_points.json", "bindpoint") end,
       fn -> load_client_table(:worlds, "World.json", "world") end,
       fn -> load_client_table(:taxi_nodes, "TaxiNode.json", "taxinode") end,
+      fn -> load_client_table(:taxi_routes, "TaxiRoute.json", "taxiroute") end,
       # Prerequisites
       fn -> load_client_table(:prerequisites, "prerequisites.json", "prerequisite") end,
       # Loot data

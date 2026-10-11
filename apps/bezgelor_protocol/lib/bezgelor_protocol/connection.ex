@@ -253,6 +253,18 @@ defmodule BezgelorProtocol.Connection do
     {:noreply, state}
   end
 
+  # A taxi flight's timers (hop end, position tick): see BezgelorProtocol.TaxiFlight.
+  def handle_info({:taxi_flight, _ref, _event} = msg, state) do
+    {packets, state} = BezgelorProtocol.TaxiFlight.handle(msg, state)
+
+    state =
+      Enum.reduce(packets, state, fn {opcode, payload}, acc ->
+        do_send_encrypted_world_packet(acc, opcode, payload)
+      end)
+
+    {:noreply, state}
+  end
+
   def handle_info({:teleport_to_bind}, state) do
     Logger.warning("Teleport to bind point requested but not implemented")
     {:noreply, state}
@@ -776,7 +788,8 @@ defmodule BezgelorProtocol.Connection do
     if get_in(state.session_data, [:entity_guid]) != nil do
       # Leave the zone first: the zone instance owns the player's world state, so
       # its final entity is what gets persisted.
-      state = leave_zone(state)
+      # Mid-flight on a taxi: land at the destination first, so that's saved.
+      state = state |> BezgelorProtocol.TaxiFlight.land() |> leave_zone()
       character = get_in(state.session_data, [:character])
 
       if character && character.id do
@@ -798,7 +811,9 @@ defmodule BezgelorProtocol.Connection do
         :world_id,
         :instance_id,
         :visible_creatures,
-        :last_view_sync
+        :last_view_sync,
+        :taxi_flight,
+        :taxi_vendor
       ])
     )
   end

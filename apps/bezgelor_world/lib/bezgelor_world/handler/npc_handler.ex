@@ -8,14 +8,28 @@ defmodule BezgelorWorld.Handler.NpcHandler do
     * TalkTo (0x25) answers `ServerDialogStart`. There is no quest-offer packet:
       the client builds the giver/receiver dialog from Creature2
       questIdGiven/questIdReceive and the quest log it was sent;
-    * other interaction types (vendor, bank, ...) aren't handled yet, as in
-      NexusForever apart from vendors.
+    * Vendor (0x31) opens the vendor (`handle_vendor/2`);
+    * the taxi types (0x2E FlightPathSettler, 0x2F FlightPathNew, 0x30
+      FlightPath) are remembered as the session's `:taxi_vendor`: the client
+      opens the taxi map by itself, and its purchase message
+      (ClientPurchaseFlightPath, `BezgelorWorld.Handler.TaxiHandler`) doesn't
+      name the vendor. The player's unlocked taxi nodes are sent
+      (ServerFlightPathUpdate). Any other interaction (e.g. 0x65, sent with
+      unit 0 when the taxi map is closed) forgets the vendor;
+    * other interaction types (bank, ...) aren't handled yet, as in
+      NexusForever.
   """
 
   @behaviour BezgelorProtocol.Handler
 
   alias BezgelorProtocol.PacketReader
-  alias BezgelorProtocol.Packets.World.{ClientEntityInteract, ServerDialogStart}
+  alias BezgelorProtocol.Packets.World.{
+    ClientEntityInteract,
+    ServerDialogStart,
+    ServerFlightPathUpdate
+  }
+
+  alias BezgelorWorld.Taxi
   alias BezgelorWorld.Zone.Instance, as: ZoneInstance
 
   require Logger
@@ -25,7 +39,7 @@ defmodule BezgelorWorld.Handler.NpcHandler do
     case ClientEntityInteract.read(PacketReader.new(payload)) do
       {:ok, packet, _reader} ->
         handle_interact(self(), packet, state.session_data)
-        {:ok, state}
+        {:ok, remember_taxi_vendor(state, packet)}
 
       {:error, reason} ->
         Logger.warning("Failed to parse ClientEntityInteract: #{inspect(reason)}")
@@ -55,11 +69,24 @@ defmodule BezgelorWorld.Handler.NpcHandler do
       packet.type == ClientEntityInteract.vendor() ->
         handle_vendor(connection_pid, packet.unit_id)
 
+      Taxi.interaction?(packet.type) ->
+        send(
+          connection_pid,
+          {:send_packet, %ServerFlightPathUpdate{nodes: Taxi.unlocked_nodes(session_data)}}
+        )
+
       true ->
         Logger.debug("Unhandled interaction type #{packet.type} with unit #{packet.unit_id}")
     end
 
     :ok
+  end
+
+  # The taxi vendor whose map is open (cleared by any other interaction).
+  defp remember_taxi_vendor(state, %ClientEntityInteract{type: type, unit_id: unit_id}) do
+    if Taxi.interaction?(type) and unit_id != 0,
+      do: put_in(state.session_data[:taxi_vendor], unit_id),
+      else: update_in(state.session_data, &Map.delete(&1, :taxi_vendor))
   end
 
   @doc """

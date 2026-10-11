@@ -4,7 +4,7 @@ defmodule BezgelorProtocol.ClientOracle.TaxiPacketsTest do
 
   @moduletag :client_oracle
 
-  alias BezgelorProtocol.{ClientOracle, PacketReader, PacketWriter}
+  alias BezgelorProtocol.{ClientOracle, PacketReader, PacketWriter, TaxiFlight}
 
   alias BezgelorProtocol.Packets.World.{
     ClientPurchaseFlightPath,
@@ -56,6 +56,36 @@ defmodule BezgelorProtocol.ClientOracle.TaxiPacketsTest do
     assert payload == <<0x42, 0x00, 0x00, 0x01>>
     assert :ok = ClientOracle.accepts?(:server_interaction_change, payload)
     assert {:error, _} = ClientOracle.accepts?(:server_interaction_change, cut(payload))
+  end
+
+  describe "ServerEntityCommand (0x0638) for a taxi flight (BezgelorProtocol.TaxiFlight)" do
+    setup do
+      nodes =
+        for i <- 0..4,
+            do: %{position: {4200.0 + i * 10, -1020.0, -4010.0 - i * 10}, delay: 0.0, frame_time: 0.0}
+
+      {:ok, spline} = BezgelorCore.Spline.new(10458, nodes, 1, 0, 30.0)
+      {:ok, spline: spline}
+    end
+
+    test "a hop: flying state, defaults, SetPositionSpline", %{spline: spline} do
+      payload =
+        BezgelorProtocol.CreatureMovement.encode(0x2000_0001, TaxiFlight.hop_commands(spline))
+
+      assert :ok = ClientOracle.accepts?(:server_entity_command, payload)
+      assert {:error, _} = ClientOracle.accepts?(:server_entity_command, cut(payload))
+    end
+
+    test "the landing: default state, SetPosition" do
+      payload =
+        BezgelorProtocol.CreatureMovement.encode(
+          0x2000_0001,
+          TaxiFlight.landing_commands({3801.665, -998.535, -4550.24})
+        )
+
+      assert :ok = ClientOracle.accepts?(:server_entity_command, payload)
+      assert {:error, _} = ClientOracle.accepts?(:server_entity_command, cut(payload))
+    end
   end
 
   describe "ClientPurchaseFlightPath (0x00FF), as the client's pack function writes it" do

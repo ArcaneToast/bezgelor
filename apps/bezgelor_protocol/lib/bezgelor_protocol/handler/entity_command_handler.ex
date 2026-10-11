@@ -59,6 +59,11 @@ defmodule BezgelorProtocol.Handler.EntityCommandHandler do
   require Logger
 
   @impl true
+  # On a taxi the server moves the player (BezgelorProtocol.TaxiFlight): the
+  # client has no control, and anything it still sends is neither relayed nor
+  # applied.
+  def handle(_payload, %{session_data: %{taxi_flight: _}} = state), do: {:ok, state}
+
   def handle(payload, state) do
     case ClientEntityCommand.read(payload) do
       {:ok, packet} ->

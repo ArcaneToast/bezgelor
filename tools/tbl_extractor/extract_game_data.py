@@ -88,6 +88,14 @@ TABLE_CONFIG = {
         'transform': lambda records: records,
         'compact': True
     },
+    # Flight-path taxis: the hops between taxi nodes, each with the Spline2 its
+    # flight follows (see transform_taxi_routes).
+    'TaxiRoute.tbl': {
+        'output': 'TaxiRoute.json',
+        'key': 'taxiroute',
+        'transform': lambda records: transform_taxi_routes(records),
+        'compact': True
+    },
     'UnitProperty2.tbl': {
         'output': 'UnitProperty2.json',
         'key': 'unitproperty2',
@@ -433,6 +441,69 @@ def transform_creature_auto_attacks(records: list) -> list:
             'spell4Id': match[1] if match else FALLBACK_AUTO_ATTACK,
             'matched': match is not None,
         })
+    return out
+
+
+# A route's spline starts and ends within this distance of its two taxi nodes.
+TAXI_SPLINE_MAX_DISTANCE = 60.0
+
+
+def transform_taxi_routes(records: list) -> list:
+    """
+    TaxiRoute rows (ID, taxiNodeIdSource, taxiNodeIdDestination, price) plus
+    `spline2Id`: the Spline2 a flight along the route follows, 0 when none.
+
+    No table links a route to its spline (the server knew; the client only
+    has GenericError EmbarkNoSplineForTaxi). But every same-world route has a
+    dedicated Catmull-Rom spline in its world whose travelled section
+    (nodes[1] .. nodes[n-2]; nodes[0] and nodes[n-1] are control points)
+    starts within ~25 units of the source node's WorldLocation2 and ends
+    within ~25 of the destination's. The match is the spline minimizing the
+    two distances, each at most TAXI_SPLINE_MAX_DISTANCE. Cross-world routes
+    get 0.
+    """
+    import math
+
+    nodes = {r['ID']: r for r in TblExtractor(str(TBL_DIR / 'TaxiNode.tbl')).extract()}
+    locations = {r['ID']: r for r in TblExtractor(str(TBL_DIR / 'WorldLocation2.tbl')).extract()}
+    splines = {r['ID']: r for r in TblExtractor(str(TBL_DIR / 'Spline2.tbl')).extract()}
+    points = {}
+    for n in TblExtractor(str(TBL_DIR / 'Spline2Node.tbl')).extract():
+        points.setdefault(n['splineId'], []).append(n)
+
+    ends_by_world = {}
+    for spline_id, ns in points.items():
+        if len(ns) < 4 or spline_id not in splines:
+            continue
+        ns.sort(key=lambda n: n['ordinal'])
+        first, last = ns[1], ns[-2]
+        ends_by_world.setdefault(splines[spline_id]['worldId'], []).append((
+            spline_id,
+            (first['position0'], first['position1'], first['position2']),
+            (last['position0'], last['position1'], last['position2'])))
+
+    def location(node_id):
+        node = nodes.get(node_id)
+        loc = node and locations.get(node['worldLocation2Id'])
+        return loc and (loc['worldId'], (loc['position0'], loc['position1'], loc['position2']))
+
+    out = []
+    matched = 0
+    for record in records:
+        spline2_id = 0
+        a, b = location(record['taxiNodeIdSource']), location(record['taxiNodeIdDestination'])
+        if a and b and a[0] == b[0]:
+            best = None
+            for spline_id, start, end in ends_by_world.get(a[0], []):
+                d0, d1 = math.dist(start, a[1]), math.dist(end, b[1])
+                if d0 <= TAXI_SPLINE_MAX_DISTANCE and d1 <= TAXI_SPLINE_MAX_DISTANCE:
+                    if best is None or d0 + d1 < best[0]:
+                        best = (d0 + d1, spline_id)
+            if best:
+                spline2_id = best[1]
+                matched += 1
+        out.append({**record, 'spline2Id': spline2_id})
+    print(f"  Taxi routes with a spline: {matched}/{len(records)}")
     return out
 
 
