@@ -31,7 +31,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT" || exit 2
 
 # Dependency order; the world suite is last because it is by far the slowest.
-ALL_APPS=(core crypto data db protocol realm auth api portal world)
+ALL_APPS=(core crypto data db protocol realm auth api portal dev world)
 
 use_db=auto
 use_oracle=auto

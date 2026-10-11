@@ -27,18 +27,17 @@ defmodule BezgelorWorld.E2E.ClassAbilitiesTest do
   @resources [{6, 100}, {8, 100}, {9, 100}, {15, 1000}]
 
   setup_all do
-    port = 48_000 + rem(System.unique_integer([:positive]), 1_000)
-
     {:ok, _} =
       TcpListener.start_link(
-        port: port,
+        # An ephemeral port: parallel test runs on one machine never collide.
+        port: 0,
         handler: BezgelorProtocol.Connection,
         handler_opts: [connection_type: :world],
         name: :e2e_class_listener
       )
 
     on_exit(fn -> TcpListener.stop(:e2e_class_listener) end)
-    {:ok, port: port}
+    {:ok, port: TcpListener.get_port(:e2e_class_listener)}
   end
 
   setup do

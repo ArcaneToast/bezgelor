@@ -8,9 +8,4 @@ Application.put_env(:bezgelor_world, :path_store, BezgelorWorld.Path.MemoryStore
 Application.put_env(:bezgelor_world, :duel_store, BezgelorWorld.Duel.MemoryStore)
 
 # Spell effects land after their Spell4Effects delayTime (Kick: 166 ms).
-ExUnit.start(exclude: oracle_exclude, assert_receive_timeout: 1_000)
-
-# Every test that touches the database checks out its own connection (use
-# BezgelorDb.DataCase). Manual mode makes a forgotten checkout fail every time with
-# an ownership error, instead of only when an earlier test left the pool in shared mode.
-Ecto.Adapters.SQL.Sandbox.mode(BezgelorDb.Repo, :manual)
+BezgelorDb.DataCase.start_exunit(exclude: oracle_exclude, assert_receive_timeout: 1_000)

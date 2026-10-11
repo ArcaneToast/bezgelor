@@ -2,7 +2,7 @@ defmodule BezgelorWorld.Integration.CreatureAttackTest do
   @moduledoc """
   Integration tests for creature AI attacks on players.
   """
-  use ExUnit.Case, async: false
+  use BezgelorDb.DataCase
 
   alias BezgelorWorld.WorldManager
   alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}

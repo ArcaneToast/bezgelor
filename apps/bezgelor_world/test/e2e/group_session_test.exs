@@ -18,18 +18,17 @@ defmodule BezgelorWorld.E2E.GroupSessionTest do
   @unchecked [:server_entity_create, :server_entity_command, :server_item_add]
 
   setup_all do
-    port = 48_000 + rem(System.unique_integer([:positive]), 1_000)
-
     {:ok, _} =
       TcpListener.start_link(
-        port: port,
+        # An ephemeral port: parallel test runs on one machine never collide.
+        port: 0,
         handler: BezgelorProtocol.Connection,
         handler_opts: [connection_type: :world],
         name: :e2e_group_listener
       )
 
     on_exit(fn -> TcpListener.stop(:e2e_group_listener) end)
-    {:ok, port: port}
+    {:ok, port: TcpListener.get_port(:e2e_group_listener)}
   end
 
   setup do

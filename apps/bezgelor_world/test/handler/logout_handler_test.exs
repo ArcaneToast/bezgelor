@@ -5,7 +5,7 @@ defmodule BezgelorWorld.Handler.LogoutHandlerTest do
   that has unloaded the world ("Unhandled network message ... #1592").
   """
   # Uses the application's zone instances and CreatureViewers.
-  use ExUnit.Case, async: false
+  use BezgelorDb.DataCase
 
   alias BezgelorCore.{Entity, EntityId}
   alias BezgelorProtocol.{Connection, CreatureView, PacketWriter}

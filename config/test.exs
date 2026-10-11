@@ -45,6 +45,9 @@ config :bezgelor_auth, start_server: false
 config :bezgelor_realm, start_server: false
 config :bezgelor_world, start_server: false
 
+# The realm monitor polls the database from its own process; tests own their connections.
+config :bezgelor_world, start_realm_monitor: false
+
 # No listener for the REST API either: the dev server (or another test run) may hold
 # its port, and tests call the router directly through Plug.Test.
 config :bezgelor_api, start_server: false

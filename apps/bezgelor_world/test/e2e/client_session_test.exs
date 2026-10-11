@@ -16,18 +16,17 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
   @position {4150.8, -724.1, -5382.8}
 
   setup_all do
-    port = 47_000 + rem(System.unique_integer([:positive]), 1_000)
-
     {:ok, _} =
       TcpListener.start_link(
-        port: port,
+        # An ephemeral port: parallel test runs on one machine never collide.
+        port: 0,
         handler: BezgelorProtocol.Connection,
         handler_opts: [connection_type: :world],
         name: :e2e_world_listener
       )
 
     on_exit(fn -> TcpListener.stop(:e2e_world_listener) end)
-    {:ok, port: port}
+    {:ok, port: TcpListener.get_port(:e2e_world_listener)}
   end
 
   setup do

@@ -28,8 +28,7 @@ defmodule BezgelorPortalWeb.AdminLiveCase do
   end
 
   setup tags do
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
-    Ecto.Adapters.SQL.Sandbox.mode(Repo, {:shared, self()})
+    :ok = BezgelorDb.DataCase.checkout_sandbox(tags)
 
     permissions = Map.get(tags, :permissions, ["server.view_logs"])
     admin = admin_account(permissions)
