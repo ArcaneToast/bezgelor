@@ -6,15 +6,16 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
   - Overview: Basic info, location, play time statistics
   - Inventory: Equipped items, bags, bank contents
   - Currencies: Gold and other in-game currencies
-  - Guild: Guild membership and rank
-  - Tradeskills: Profession levels and progress
+
+  Guild and tradeskill tabs were removed in the F1 cleanup (backed by invented
+  schemas); they return with the guild and crafting ports.
   """
   use BezgelorPortalWeb, :live_view
 
-  alias BezgelorDb.{Characters, Guilds, Inventory, Tradeskills}
+  alias BezgelorDb.{Characters, Inventory}
   alias BezgelorPortal.GameData
 
-  @tabs ~w(overview inventory currencies guild tradeskills)a
+  @tabs ~w(overview inventory currencies)a
 
   @impl true
   def mount(%{"id" => id}, _session, socket) do
@@ -36,11 +37,8 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
            character: character,
            active_tab: :overview,
            tabs: @tabs,
-           guild: nil,
-           guild_membership: nil,
            inventory_items: [],
            equipped_items: [],
-           tradeskills: [],
            show_delete_modal: false
          )
          |> load_tab_data(:overview)}
@@ -114,15 +112,11 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
   defp tab_label(:overview), do: "Overview"
   defp tab_label(:inventory), do: "Inventory"
   defp tab_label(:currencies), do: "Currencies"
-  defp tab_label(:guild), do: "Guild"
-  defp tab_label(:tradeskills), do: "Tradeskills"
 
   # Render tab content based on active tab
   defp render_tab_content(%{active_tab: :overview} = assigns), do: render_overview(assigns)
   defp render_tab_content(%{active_tab: :inventory} = assigns), do: render_inventory(assigns)
   defp render_tab_content(%{active_tab: :currencies} = assigns), do: render_currencies(assigns)
-  defp render_tab_content(%{active_tab: :guild} = assigns), do: render_guild(assigns)
-  defp render_tab_content(%{active_tab: :tradeskills} = assigns), do: render_tradeskills(assigns)
 
   # Overview Tab
   defp render_overview(assigns) do
@@ -292,77 +286,6 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
         <p class="text-sm text-base-content/50 mt-4">
           Currency tracking coming soon. Data will be available when character logs in.
         </p>
-      </div>
-    </div>
-    """
-  end
-
-  # Guild Tab
-  defp render_guild(assigns) do
-
-    ~H"""
-    <div class="card bg-base-100 shadow-xl">
-      <div class="card-body">
-        <h2 class="card-title">
-          <.icon name="hero-user-group" class="size-5" />
-          Guild
-        </h2>
-        <%= if @guild do %>
-          <div class="grid grid-cols-2 gap-4 mt-4">
-            <.info_row label="Guild Name" value={@guild.name} />
-            <.info_row label="Guild Tag" value={"<#{@guild.tag}>"} />
-            <.info_row label="Rank" value={rank_name(@guild_membership)} />
-            <.info_row label="Joined" value={format_date(@guild_membership.inserted_at)} />
-          </div>
-        <% else %>
-          <div class="text-center py-8 text-base-content/50">
-            <.icon name="hero-user-group" class="size-12 mx-auto mb-2" />
-            <p>Not in a guild</p>
-          </div>
-        <% end %>
-      </div>
-    </div>
-    """
-  end
-
-  # Tradeskills Tab
-  defp render_tradeskills(assigns) do
-
-    ~H"""
-    <div class="card bg-base-100 shadow-xl">
-      <div class="card-body">
-        <h2 class="card-title">
-          <.icon name="hero-wrench-screwdriver" class="size-5" />
-          Tradeskills
-        </h2>
-        <%= if Enum.empty?(@tradeskills) do %>
-          <div class="text-center py-8 text-base-content/50">
-            <.icon name="hero-wrench-screwdriver" class="size-12 mx-auto mb-2" />
-            <p>No tradeskills learned</p>
-          </div>
-        <% else %>
-          <div class="space-y-4 mt-4">
-            <div :for={tradeskill <- @tradeskills} class="flex items-center gap-4">
-              <div class="flex-1">
-                <div class="flex justify-between mb-1">
-                  <span class="font-medium">Profession {tradeskill.profession_id}</span>
-                  <span class="text-sm text-base-content/70">
-                    Level {tradeskill.level}/{tradeskill.max_level}
-                  </span>
-                </div>
-                <progress
-                  class="progress progress-primary w-full"
-                  value={tradeskill.xp}
-                  max={tradeskill.xp_to_level}
-                >
-                </progress>
-              </div>
-              <span class={"badge #{if tradeskill.is_active, do: "badge-success", else: "badge-ghost"}"}>
-                {if tradeskill.is_active, do: "Active", else: "Inactive"}
-              </span>
-            </div>
-          </div>
-        <% end %>
       </div>
     </div>
     """
@@ -539,8 +462,6 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
 
   defp format_number(n), do: to_string(n)
 
-  defp rank_name(nil), do: "Unknown"
-  defp rank_name(membership), do: "Rank #{membership.rank_index}"
 
   # Load data for the active tab
   defp load_tab_data(socket, :overview), do: socket
@@ -556,27 +477,10 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
 
   defp load_tab_data(socket, :currencies), do: socket
 
-  defp load_tab_data(socket, :guild) do
-    character_id = socket.assigns.character.id
-    membership = Guilds.get_membership(character_id)
-
-    if membership do
-      guild = Guilds.get_guild(membership.guild_id)
-      assign(socket, guild: guild, guild_membership: membership)
-    else
-      socket
-    end
-  end
-
-  defp load_tab_data(socket, :tradeskills) do
-    character_id = socket.assigns.character.id
-    tradeskills = Tradeskills.get_professions(character_id)
-    assign(socket, tradeskills: tradeskills)
-  end
-
   # Event handlers
   @impl true
-  def handle_event("switch_tab", %{"tab" => tab}, socket) do
+  def handle_event("switch_tab", %{"tab" => tab}, socket)
+      when tab in ["overview", "inventory", "currencies"] do
     tab = String.to_existing_atom(tab)
 
     socket =

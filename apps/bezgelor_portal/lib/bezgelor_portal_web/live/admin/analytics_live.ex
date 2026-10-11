@@ -5,7 +5,7 @@ defmodule BezgelorPortalWeb.Admin.AnalyticsLive do
   Features:
   - Player statistics (registered, online, by zone)
   - BEAM/OTP metrics (memory, processes, schedulers)
-  - Game metrics (zones, instances, queues)
+  - Game metrics (zone instances, players, creatures)
   - System metrics (CPU, memory, uptime)
   - Auto-refreshing with configurable interval
   """
@@ -86,7 +86,7 @@ defmodule BezgelorPortalWeb.Admin.AnalyticsLive do
           <.stat_card
             title="Online Players"
             value={format_number(@player_stats.online_players)}
-            subtitle="Peak: #{@player_stats.peak_today}"
+            subtitle="in #{@player_stats.active_zones} zones"
             icon="hero-signal"
             color="success"
           />
@@ -169,32 +169,18 @@ defmodule BezgelorPortalWeb.Admin.AnalyticsLive do
         </h2>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <.stat_card
-            title="Dungeon Instances"
-            value={format_number(@game_stats.dungeon_instances)}
-            subtitle="#{@game_stats.dungeon_players} players"
-            icon="hero-building-library"
-            color="error"
-          />
-          <.stat_card
-            title="PvP Matches"
-            value={format_number(@game_stats.pvp_matches)}
-            subtitle="#{@game_stats.pvp_queue} in queue"
-            icon="hero-fire"
-            color="warning"
-          />
-          <.stat_card
-            title="Active Events"
-            value={format_number(@game_stats.active_events)}
-            subtitle="#{@game_stats.event_participants} participants"
-            icon="hero-star"
-            color="success"
-          />
-          <.stat_card
-            title="Mail Queue"
-            value={format_number(@game_stats.mail_queue)}
-            subtitle="Pending delivery"
-            icon="hero-envelope"
+            title="Zone Instances"
+            value={format_number(@game_stats.zone_instances)}
+            subtitle="#{@game_stats.zone_players} players in zones"
+            icon="hero-map"
             color="info"
+          />
+          <.stat_card
+            title="Creatures"
+            value={format_number(@game_stats.creatures)}
+            subtitle="across all zone instances"
+            icon="hero-bug-ant"
+            color="warning"
           />
         </div>
       </section>
@@ -208,7 +194,7 @@ defmodule BezgelorPortalWeb.Admin.AnalyticsLive do
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <.stat_card
             title="CPU Usage"
-            value={"#{@system_stats.cpu_usage}%"}
+            value={@system_stats.cpu_usage}
             subtitle="#{@system_stats.cpu_cores} cores"
             icon="hero-cpu-chip"
             color="error"
@@ -368,7 +354,6 @@ defmodule BezgelorPortalWeb.Admin.AnalyticsLive do
     # Get live stats from world server
     online_players = Portal.online_player_count()
     zone_counts = Portal.zone_player_counts()
-    peak_stats = Portal.peak_players()
 
     %{
       total_accounts: total_accounts,
@@ -376,7 +361,6 @@ defmodule BezgelorPortalWeb.Admin.AnalyticsLive do
       total_characters: total_characters,
       active_characters: total_characters,  # Would filter by last_online
       online_players: online_players,
-      peak_today: peak_stats.daily,
       active_zones: length(zone_counts),
       total_zone_players: Enum.sum(Enum.map(zone_counts, & &1.player_count))
     }
@@ -397,7 +381,7 @@ defmodule BezgelorPortalWeb.Admin.AnalyticsLive do
         |> Enum.with_index(1)
         |> Enum.map(fn {{:normal, _, util, _}, idx} -> {idx, util * 100} end)
       rescue
-        _ -> Enum.map(1..scheduler_count, fn i -> {i, :rand.uniform(30) + 10.0} end)
+        _ -> Enum.map(1..scheduler_count, fn i -> {i, 0.0} end)
       end
 
     %{
@@ -416,41 +400,13 @@ defmodule BezgelorPortalWeb.Admin.AnalyticsLive do
   end
 
   defp load_game_stats do
-    # Get game state from world server via Portal
-    instances = Portal.list_instances()
     zone_instances = Portal.list_zone_instances()
-    active_events = Portal.list_active_events()
-
-    dungeon_instances = length(instances)
-    dungeon_players = Enum.sum(Enum.map(zone_instances, fn z -> z[:player_count] || 0 end))
-    event_participants = Enum.sum(Enum.map(active_events, fn e -> e[:participant_count] || 0 end))
-
-    # Mail queue from database
-    mail_queue = count_pending_mail()
 
     %{
-      dungeon_instances: dungeon_instances,
-      dungeon_players: dungeon_players,
-      pvp_matches: 0,  # Would come from PvP system when implemented
-      pvp_queue: 0,
-      active_events: length(active_events),
-      event_participants: event_participants,
-      mail_queue: mail_queue
+      zone_instances: length(zone_instances),
+      zone_players: Enum.sum(Enum.map(zone_instances, & &1.player_count)),
+      creatures: Enum.sum(Enum.map(zone_instances, & &1.creature_count))
     }
-  end
-
-  defp count_pending_mail do
-    import Ecto.Query
-    alias BezgelorDb.Repo
-
-    try do
-      Ecto.Adapters.SQL.query!(Repo, "SELECT COUNT(*) FROM character_mail WHERE read = false", [])
-      |> Map.get(:rows)
-      |> List.first()
-      |> List.first()
-    rescue
-      _ -> 0
-    end
   end
 
   defp load_system_stats do
@@ -462,7 +418,8 @@ defmodule BezgelorPortalWeb.Admin.AnalyticsLive do
     cpu_cores = :erlang.system_info(:schedulers_online)
 
     %{
-      cpu_usage: :rand.uniform(30) + 10,  # Placeholder
+      # Needs :os_mon's cpu_sup; not started, so not shown as a number.
+      cpu_usage: "n/a",
       cpu_cores: cpu_cores,
       memory_total: get_system_memory_total(),
       memory_used: get_system_memory_used(),

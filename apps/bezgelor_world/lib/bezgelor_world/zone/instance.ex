@@ -56,7 +56,7 @@ defmodule BezgelorWorld.Zone.Instance do
     ServerUnitEnteredCombat
   }
 
-  alias BezgelorWorld.{HarvestNodeManager, KillExperience, KillLoot, WorldManager}
+  alias BezgelorWorld.{KillExperience, KillLoot, WorldManager}
   alias BezgelorWorld.Group.ZoneHooks, as: GroupHooks
   alias BezgelorWorld.Zone.{Mounts, PlayerQuests, PlayerResources}
   alias BezgelorWorld.Zone.PlayerPaths
@@ -639,9 +639,8 @@ defmodule BezgelorWorld.Zone.Instance do
   @impl true
   def handle_continue(:load_spawns, state) do
     # Creatures are this instance's own (a large world takes well under a
-    # second); harvest nodes still load in their manager.
+    # second).
     {_count, zone_creatures} = Creatures.load_spawns(state.zone_creatures)
-    HarvestNodeManager.load_zone_spawns_async(state.zone_id)
     Process.send_after(self(), {:creature_tick, 0}, @creature_tick_ms)
 
     {:noreply, %{state | zone_creatures: zone_creatures}}

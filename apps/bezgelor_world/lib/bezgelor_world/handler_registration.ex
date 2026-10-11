@@ -23,31 +23,15 @@ defmodule BezgelorWorld.HandlerRegistration do
   alias BezgelorProtocol.{Opcode, PacketRegistry}
 
   alias BezgelorWorld.Handler.{
-    AchievementHandler,
-    BattlegroundHandler,
     ClientChatHandler,
-    CombatHandler,
-    CraftingHandler,
-    DuelHandler,
-    EventHandler,
-    GatheringHandler,
-    GroupFinderHandler,
     GroupHandler,
-    GuildHandler,
     ItemDeleteHandler,
     ItemMoveHandler,
     ItemSplitHandler,
-    MailHandler,
     NpcHandler,
-    PetHandler,
     QuestHandler,
     RapidTransportHandler,
     TaxiHandler,
-    ReputationHandler,
-    SocialHandler,
-    StorefrontHandler,
-    TitleHandler,
-    TradeskillHandler,
     VendorBuybackHandler,
     VendorPurchaseHandler,
     VendorSellHandler
@@ -55,29 +39,13 @@ defmodule BezgelorWorld.HandlerRegistration do
 
   require Logger
 
-  # Opcodes whose names now resolve to real NexusForever opcodes, but whose packet
-  # modules were written against an invented layout. Registering them would make the
-  # handlers misparse real client traffic, so they stay off until ported from NF.
-  @pending_port [
-    :client_mail_send,
-    :client_mail_delete,
-    :client_mail_take_attachment,
-    :client_mail_return,
-    :client_tradeskill_learn
-  ]
-
+  # Only handlers for messages the real client sends, with packet readers checked
+  # against the client's layout. Systems still to be ported (mail, friends, guilds,
+  # titles, duels, ...) add their registrations here when they land.
   @registrations [
     # Chat (NexusForever ClientChatHandler: ! commands, local and zone channels;
     # emotes are BezgelorProtocol.Handler.EmoteHandler)
     {:client_chat, ClientChatHandler},
-    # Combat
-    {:client_set_target, CombatHandler},
-    {:client_respawn, CombatHandler},
-    # Social
-    {:client_friend_add, SocialHandler},
-    {:client_friend_remove, SocialHandler},
-    {:client_ignore_add, SocialHandler},
-    {:client_ignore_remove, SocialHandler},
     # Inventory (NexusForever Handler/Item)
     {:client_item_move, ItemMoveHandler},
     {:client_item_split, ItemSplitHandler},
@@ -100,48 +68,8 @@ defmodule BezgelorWorld.HandlerRegistration do
     {:client_quest_share, QuestHandler.Share},
     {:client_quest_share_result, QuestHandler.ShareResult},
     {:client_communicator_action, QuestHandler.CommunicatorAction},
-    # Achievements
-    {:client_achievement_track, AchievementHandler},
-    {:client_achievement_claim, AchievementHandler},
     # Paths: ClientPathChangeRequest / ClientPathUnlockRequest are protocol
     # handlers (PacketRegistry) that call the zone instance.
-    # Guilds
-    {:client_guild_create, GuildHandler},
-    {:client_guild_invite, GuildHandler},
-    {:client_guild_leave, GuildHandler},
-    {:client_guild_kick, GuildHandler},
-    {:client_guild_promote, GuildHandler},
-    {:client_guild_demote, GuildHandler},
-    {:client_guild_message, GuildHandler},
-    {:client_guild_info_request, GuildHandler},
-    # Mail
-    {:client_mail_send, MailHandler},
-    {:client_mail_read, MailHandler},
-    {:client_mail_delete, MailHandler},
-    {:client_mail_take_attachment, MailHandler},
-    {:client_mail_return, MailHandler},
-    # Reputation
-    {:client_reputation_info, ReputationHandler},
-    # Pets
-    {:client_pet_summon, PetHandler},
-    {:client_pet_dismiss, PetHandler},
-    {:client_pet_rename, PetHandler},
-    # Titles
-    {:client_set_active_title, TitleHandler},
-    # Tradeskills
-    {:client_tradeskill_learn, TradeskillHandler},
-    {:client_tradeskill_unlearn, TradeskillHandler},
-    {:client_tradeskill_talent, TradeskillHandler},
-    # Crafting
-    {:client_craft_start, CraftingHandler},
-    {:client_craft_cancel, CraftingHandler},
-    {:client_craft_additive, CraftingHandler},
-    # Gathering
-    {:client_gather_start, GatheringHandler},
-    {:client_gather_complete, GatheringHandler},
-    # Public events
-    {:client_event_join, EventHandler},
-    {:client_event_leave, EventHandler},
     # Groups (NexusForever Handler/Group -> GroupServer; BezgelorWorld.Group.Manager)
     {:client_group_invite, GroupHandler.Invite},
     {:client_group_invite_response, GroupHandler.InviteResponse},
@@ -154,56 +82,34 @@ defmodule BezgelorWorld.HandlerRegistration do
     {:client_group_flags_changed, GroupHandler.FlagsChanged},
     {:client_group_loot_rules_change, GroupHandler.LootRulesChange},
     {:client_group_send_ready_check, GroupHandler.SendReadyCheck},
-    {:client_group_mark_unit, GroupHandler.MarkUnit},
-    # Group finder
-    {:client_group_finder_join, GroupFinderHandler},
-    {:client_group_finder_leave, GroupFinderHandler},
-    {:client_group_finder_ready, GroupFinderHandler},
-    # Duels
-    {:client_duel_request, DuelHandler},
-    {:client_duel_response, DuelHandler},
-    {:client_duel_cancel, DuelHandler},
-    # Battlegrounds
-    {:client_battleground_join, BattlegroundHandler},
-    {:client_battleground_leave, BattlegroundHandler},
-    {:client_battleground_ready, BattlegroundHandler},
-    # Storefront
-    {:client_store_browse, StorefrontHandler},
-    {:client_store_purchase, StorefrontHandler},
-    {:client_store_get_daily_deals, StorefrontHandler}
+    {:client_group_mark_unit, GroupHandler.MarkUnit}
   ]
 
   @doc """
   Register all world handlers with the packet registry.
 
-  Only registrations whose opcode exists in the NexusForever opcode table (and is
-  not pending a port) are installed. Everything else is logged once at startup so
-  unwired handlers are visible instead of silently dead.
+  Every registration must name an opcode the client has (see
+  `BezgelorProtocol.Opcode`); one that doesn't is skipped with a warning, so a
+  typo can't silently leave a handler dead.
 
   This must be called before any packets are dispatched.
   """
   @spec register_all() :: :ok
   def register_all do
-    {live, dead} =
-      Enum.split_with(@registrations, fn {opcode, _} ->
-        Opcode.known?(opcode) and opcode not in @pending_port
-      end)
+    {live, unknown} = Enum.split_with(@registrations, fn {opcode, _} -> Opcode.known?(opcode) end)
 
     :ok = PacketRegistry.register_many(live)
 
-    if dead != [] do
+    if unknown != [] do
       Logger.warning(
-        "#{length(dead)} world handler registrations not wired (unknown opcode or pending NF port): " <>
-          Enum.map_join(dead, ", ", fn {opcode, handler} -> "#{opcode}->#{inspect(handler)}" end)
+        "[Handlers] #{length(unknown)} world handler registrations skipped (unknown opcode): " <>
+          Enum.map_join(unknown, ", ", fn {opcode, handler} -> "#{opcode}->#{inspect(handler)}" end)
       )
     end
 
     :ok
   end
 
-  @doc "All declared `{opcode, handler}` registrations, wired or not."
+  @doc "All declared `{opcode, handler}` registrations."
   def registrations, do: @registrations
-
-  @doc "Opcodes awaiting a NexusForever-accurate packet port."
-  def pending_port, do: @pending_port
 end

@@ -46,6 +46,7 @@ player casting/damage/kill (M3/M4), threshold spells, Kinetic Energy.
 | Groups (#34), quest sharing (#36) | NF (partly in internal servers) | agent in progress |
 | Mounts: unlock (effect, !mount), summon, ride, dismount | NF MountEntity/VehicleEntity; dismount on hit designed | done (docs/research/2026-10-10-mounts.md); mount items need item use |
 | Bank, mail, guilds, crafting, housing | NF ports exist for some | not started |
+| F1: remove invented subsystems (dead handlers, processes, packets, 49 tables); F10 portal audit, real announcements | — | done (docs/research/2026-10-10-portal-audit.md); boot 6.9 s → 5.7 s |
 | Creature attack animations (#62) | needs client evidence | open issue |
 
 ## Key protocol facts gathered

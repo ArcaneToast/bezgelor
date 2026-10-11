@@ -18,7 +18,7 @@ defmodule BezgelorPortalWeb.Plugs.FetchCurrentAccount do
 
   - Fetches the account from session if present
   - Sets `conn.assigns.current_account` (nil if not logged in)
-  - Does NOT redirect - use `RequireAuth` for that
+  - Does NOT redirect - LiveViews use `BezgelorPortalWeb.Live.Hooks` (:require_auth, :require_admin)
   """
 
   import Plug.Conn

@@ -31,62 +31,17 @@ defmodule BezgelorWorld.Application do
     # This breaks the compile-time dependency from protocol to world layer
     BezgelorWorld.HandlerRegistration.register_all()
 
-    # Always start WorldManager, HarvestNodeManager, and Zone infrastructure
-    # (zone instances own their creatures)
+    # Realm-wide processes; each zone instance owns its own players and creatures.
     base_children = [
       # Realm health monitor (marks current realm online, monitors others)
       BezgelorWorld.RealmMonitor,
       BezgelorWorld.WorldManager,
-      # TickScheduler must start before BuffManager (it registers with it)
-      BezgelorWorld.TickScheduler,
-      BezgelorWorld.HarvestNodeManager,
-      BezgelorWorld.BuffManager,
-      # Corpse manager for loot pickup
-      BezgelorWorld.CorpseManager,
       # Registry for zone instance processes
       {Registry, keys: :unique, name: BezgelorWorld.ZoneRegistry},
-      # Registry for instance processes (must start before supervisors)
-      BezgelorWorld.Instance.Registry,
       # Dynamic supervisor for zone instances (5s shutdown)
       Supervisor.child_spec(BezgelorWorld.Zone.InstanceSupervisor, shutdown: 5000),
-      # Dynamic supervisor for dungeon/raid instances (5s shutdown)
-      Supervisor.child_spec(BezgelorWorld.Instance.Supervisor, shutdown: 5000),
       # Groups (parties) across zone instances (NexusForever GroupServer)
-      BezgelorWorld.Group.Manager,
-      # Group finder matchmaking
-      BezgelorWorld.GroupFinder.GroupFinder,
-      # Lockout reset manager
-      BezgelorWorld.Instance.LockoutManager,
-      # Mythic+ keystone and affix manager
-      BezgelorWorld.MythicPlus.MythicManager,
-      # Registry for EventManager processes
-      {Registry, keys: :unique, name: BezgelorWorld.EventRegistry},
-      # Dynamic supervisor for EventManagers (5s shutdown)
-      Supervisor.child_spec(BezgelorWorld.EventManagerSupervisor, shutdown: 5000),
-      # Global event scheduler
-      BezgelorWorld.EventScheduler,
-      # PvP duel manager
-      BezgelorWorld.PvP.DuelManager,
-      # Registry for battleground instances
-      {Registry, keys: :unique, name: BezgelorWorld.PvP.BattlegroundRegistry},
-      # Dynamic supervisor for battleground instances (5s shutdown)
-      Supervisor.child_spec(BezgelorWorld.PvP.BattlegroundSupervisor, shutdown: 5000),
-      # Battleground queue manager
-      BezgelorWorld.PvP.BattlegroundQueue,
-      # Registry for arena instances
-      {Registry, keys: :unique, name: BezgelorWorld.PvP.ArenaRegistry},
-      # Dynamic supervisor for arena instances (5s shutdown)
-      Supervisor.child_spec(BezgelorWorld.PvP.ArenaSupervisor, shutdown: 5000),
-      # Arena queue manager
-      BezgelorWorld.PvP.ArenaQueue,
-      # Registry for warplot instances
-      {Registry, keys: :unique, name: BezgelorWorld.PvP.WarplotRegistry},
-      # Dynamic supervisor for warplot instances (5s shutdown)
-      Supervisor.child_spec(BezgelorWorld.PvP.WarplotSupervisor, shutdown: 5000),
-      # Warplot manager
-      BezgelorWorld.PvP.WarplotManager,
-      # PvP season scheduler (rating decay & season transitions)
-      BezgelorWorld.PvP.SeasonScheduler
+      BezgelorWorld.Group.Manager
     ]
 
     server_children =

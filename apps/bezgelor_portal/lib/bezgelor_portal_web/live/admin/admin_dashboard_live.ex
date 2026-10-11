@@ -110,8 +110,8 @@ defmodule BezgelorPortalWeb.Admin.AdminDashboardLive do
             <.admin_card
               :if={"events.broadcast_message" in @permissions}
               title="Broadcast Message"
-              description="Send server-wide announcements"
-              href="/admin/events/broadcast"
+              description="Send realm-wide announcements"
+              href="/admin/server"
               icon="hero-megaphone"
             />
 
@@ -119,7 +119,7 @@ defmodule BezgelorPortalWeb.Admin.AdminDashboardLive do
               :if={"admin.view_audit_log" in @permissions}
               title="Audit Log"
               description="View admin action history"
-              href="/admin/audit"
+              href="/admin/audit-log"
               icon="hero-document-text"
             />
 
@@ -133,10 +133,10 @@ defmodule BezgelorPortalWeb.Admin.AdminDashboardLive do
 
             <.admin_card
               :if={"server.view_logs" in @permissions}
-              title="Server Logs"
-              description="View server logs and errors"
-              href="/admin/server/logs"
-              icon="hero-command-line"
+              title="Server Operations"
+              description="Status, announcements and connected players"
+              href="/admin/server"
+              icon="hero-server"
             />
           </div>
         </div>
@@ -147,7 +147,7 @@ defmodule BezgelorPortalWeb.Admin.AdminDashboardLive do
             <h2 class="text-xl font-semibold">Recent Activity</h2>
             <.link
               :if={"admin.view_audit_log" in @permissions}
-              href="/admin/audit"
+              href="/admin/audit-log"
               class="text-sm link link-primary"
             >
               View all

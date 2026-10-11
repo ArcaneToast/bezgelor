@@ -163,25 +163,12 @@ defmodule BezgelorProtocol.Connection do
     {:stop, :normal, %{state | state: :disconnected}}
   end
 
-  # Game events (CombatBroadcaster) used to drive the session quest tracker.
-  # Quests now live in the player's zone instance (BezgelorWorld.Zone.PlayerQuests).
-  def handle_info({:game_event, _event_type, _event_data}, state), do: {:noreply, state}
-
   # Handle packets sent as structs (from handlers like AchievementHandler)
   def handle_info({:send_packet, packet}, state) when is_struct(packet) do
-    # Get opcode from packet module
-    opcode = packet.__struct__.opcode()
-
-    # Encode packet
-    writer = PacketWriter.new()
-    {:ok, writer} = packet.__struct__.write(packet, writer)
-    payload = PacketWriter.to_binary(writer)
-
-    {:noreply, deliver(state, opcode, payload)}
+    {:noreply, deliver_packet(state, packet)}
   end
 
-  # Raw packets sent as plain messages (CombatBroadcaster, GossipManager); same
-  # path as the send_packet/3 cast.
+  # Raw packets sent as plain messages; same path as the send_packet/3 cast.
   def handle_info({:send_packet, opcode, payload}, state) when is_binary(payload) do
     handle_cast({:send_packet, opcode, payload}, state)
   end
@@ -194,18 +181,6 @@ defmodule BezgelorProtocol.Connection do
     )
 
     {:stop, :normal, state}
-  end
-
-  # Chat delivery and teleport-to-bind need packets that haven't been ported from
-  # NexusForever yet (ServerChat is still an invented layout); don't send them.
-  def handle_info({tag, _} = msg, state) when tag in [:system_message] do
-    Logger.debug("Not delivered (chat packets not ported): #{inspect(msg)}")
-    {:noreply, state}
-  end
-
-  def handle_info({:send_chat, _sender_guid, _sender_name, _channel, _message} = msg, state) do
-    Logger.debug("Not delivered (chat packets not ported): #{inspect(msg)}")
-    {:noreply, state}
   end
 
   # The zone removed a creature from this player's view (a corpse despawned)
@@ -276,11 +251,6 @@ defmodule BezgelorProtocol.Connection do
         do_send_encrypted_world_packet(acc, opcode, payload)
       end)
 
-    {:noreply, state}
-  end
-
-  def handle_info({:teleport_to_bind}, state) do
-    Logger.warning("Teleport to bind point requested but not implemented")
     {:noreply, state}
   end
 
@@ -374,6 +344,12 @@ defmodule BezgelorProtocol.Connection do
     do: do_send_encrypted_world_packet(state, opcode, payload)
 
   defp deliver(state, opcode, payload), do: do_send_packet(state, opcode, payload)
+
+  # Encode a packet struct and deliver it.
+  defp deliver_packet(state, %module{} = packet) do
+    {:ok, writer} = module.write(packet, PacketWriter.new())
+    deliver(state, module.opcode(), PacketWriter.to_binary(writer))
+  end
 
   # Handler replies asking for ServerAuthEncrypted (the realm server's wrapper).
   # A world connection still only ever uses its own wrapper.

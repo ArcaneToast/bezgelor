@@ -295,6 +295,20 @@ ability charges, class resources and Focus, heals, absorbs, Gate. Steps in
 `!character resource <vital> <amount>` fills a resource (6: Psi Points /
 Volatility / Actuators / Kinetic Energy, 8: Suit Power, 9: Spell Power, 15: Focus).
 
+## N. Admin portal announcements and zone instances (new)
+
+The F1 cleanup removed the invented subsystems. The portal's announcements
+used to be dropped silently. They now go out as ServerRealmBroadcast. Steps
+are in `docs/research/2026-10-10-portal-audit.md` ("Client test
+checklist"):
+
+1. Broadcast at each of the three display tiers.
+2. Broadcast to one zone.
+3. Zone Instances page: player list and kick.
+4. Item grant to an offline character.
+
+Report what each tier shows: window, centre text, chat line.
+
 ## Not in this round
 
 - Loot tables: kills give credits and, half the time, a family junk item

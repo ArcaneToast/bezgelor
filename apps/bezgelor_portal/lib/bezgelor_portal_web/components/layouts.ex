@@ -120,17 +120,10 @@ defmodule BezgelorPortalWeb.Layouts do
 
       <!-- Center: Server Status (if available) -->
       <div :if={@server_status} class="hidden sm:flex items-center gap-2 absolute left-1/2 -translate-x-1/2">
-        <%= if @server_status[:maintenance_mode] do %>
-          <div class="badge badge-warning gap-1.5">
-            <span class="size-2 rounded-full bg-warning-content animate-pulse"></span>
-            <span>Maintenance</span>
-          </div>
-        <% else %>
-          <div class="badge badge-success gap-1.5">
-            <span class="size-2 rounded-full bg-success-content animate-pulse"></span>
-            <span>Online</span>
-          </div>
-        <% end %>
+        <div class="badge badge-success gap-1.5">
+          <span class="size-2 rounded-full bg-success-content animate-pulse"></span>
+          <span>Online</span>
+        </div>
         <div class="badge badge-ghost gap-1.5">
           <.icon name="hero-users-micro" class="size-3" />
           <span>{@server_status[:online_players] || 0}</span>
@@ -195,8 +188,7 @@ defmodule BezgelorPortalWeb.Layouts do
           icon="hero-users"
           permission_set={@permission_set}
           links={[
-            %{href: "/admin/users", label: "User Management", permission: "users.view"},
-            %{href: "/admin/users/bans", label: "Bans & Suspensions", permission: "users.ban"}
+            %{href: "/admin/users", label: "User Management", permission: "users.view"}
           ]}
         />
 
@@ -205,8 +197,7 @@ defmodule BezgelorPortalWeb.Layouts do
           icon="hero-user-group"
           permission_set={@permission_set}
           links={[
-            %{href: "/admin/characters", label: "Character Search", permission: "characters.view"},
-            %{href: "/admin/characters/items", label: "Item Management", permission: "characters.modify_items"}
+            %{href: "/admin/characters", label: "Character Search", permission: "characters.view"}
           ]}
         />
 
@@ -215,18 +206,7 @@ defmodule BezgelorPortalWeb.Layouts do
           icon="hero-currency-dollar"
           permission_set={@permission_set}
           links={[
-            %{href: "/admin/economy", label: "Economy Overview", permission: "economy.view_stats"},
-            %{href: "/admin/economy/transactions", label: "Transactions", permission: "economy.view_transactions"}
-          ]}
-        />
-
-        <.sidebar_section
-          title="Events"
-          icon="hero-calendar"
-          permission_set={@permission_set}
-          links={[
-            %{href: "/admin/events", label: "Event Management", permission: "events.manage"},
-            %{href: "/admin/events/broadcast", label: "Broadcast Message", permission: "events.broadcast_message"}
+            %{href: "/admin/economy", label: "Economy Overview", permission: "economy.view_stats"}
           ]}
         />
 
@@ -235,8 +215,9 @@ defmodule BezgelorPortalWeb.Layouts do
           icon="hero-server"
           permission_set={@permission_set}
           links={[
-            %{href: "/admin/server", label: "Server Status", permission: "server.view_logs"},
-            %{href: "/admin/server/logs", label: "Logs", permission: "server.view_logs"}
+            %{href: "/admin/server", label: "Server Operations", permission: "server.view_logs"},
+            %{href: "/admin/instances", label: "Zone Instances", permission: "server.view_logs"},
+            %{href: "/admin/analytics", label: "Analytics", permission: "server.view_logs"}
           ]}
         />
 
@@ -246,7 +227,7 @@ defmodule BezgelorPortalWeb.Layouts do
           permission_set={@permission_set}
           links={[
             %{href: "/admin/roles", label: "Role Management", permission: "admin.manage_roles"},
-            %{href: "/admin/audit", label: "Audit Log", permission: "admin.view_audit_log"}
+            %{href: "/admin/audit-log", label: "Audit Log", permission: "admin.view_audit_log"}
           ]}
         />
 
