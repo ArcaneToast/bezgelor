@@ -48,4 +48,25 @@ defmodule BezgelorWorld.Quest.ItemRewardsTest do
     assert [%ServerItemDelete{}] = ItemRewards.handle(:take_item, character.id, @stackable, 2)
     assert Inventory.get_items(character.id) == []
   end
+
+  test "a reward that doesn't fit the bags is mailed, not lost", %{character: character} do
+    for _ <- 1..16, do: {:ok, _} = Inventory.add_item(character.id, 1, 1, %{max_stack: 1})
+
+    assert [] = ItemRewards.handle(:item, character.id, @stackable, 2)
+    assert length(Inventory.get_items(character.id)) == 16
+
+    assert [%{subject: "Your quest reward", sender_name: "Quest Rewards", attachments: [att]}] =
+             BezgelorDb.Mail.list_inbox(character.id)
+
+    assert {att.item_id, att.quantity} == {@stackable, 2}
+  end
+
+  test "other items (kill drops) that don't fit still just error", %{character: character} do
+    for _ <- 1..16, do: {:ok, _} = Inventory.add_item(character.id, 1, 1, %{max_stack: 1})
+
+    assert [%BezgelorProtocol.Packets.World.ServerItemError{error_code: :item_inventory_full}] =
+             ItemRewards.handle(:quest_drop, character.id, @stackable, 1)
+
+    assert BezgelorDb.Mail.count(character.id) == 0
+  end
 end

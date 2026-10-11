@@ -595,6 +595,13 @@ defmodule BezgelorWorld.Mail do
     end
   end
 
+  @doc "Check system mail options without sending: `:ok` or `{:error, reason}` (as `send_system/2` would)."
+  @spec validate_system(keyword()) :: :ok | {:error, term()}
+  def validate_system(opts) do
+    with {:ok, _attachments} <- build_attachments(Keyword.get(opts, :items, [])),
+         do: check_system(opts)
+  end
+
   @doc """
   `send_system/2` to each of `character_ids`. `%{sent: n, failed: [{id, reason}]}`.
   """
