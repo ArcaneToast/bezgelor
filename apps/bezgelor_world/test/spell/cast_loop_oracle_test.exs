@@ -21,7 +21,7 @@ defmodule BezgelorWorld.Spell.CastLoopOracleTest do
       Caster.cast(Caster.new(), %{spell4_base_id: 38017, client_cast_id: 3}, @unit, 0)
 
     check(actions)
-    [_, {:schedule, 0, id}] = actions
+    [_, {:schedule, _delay, id}] = actions
 
     {caster, actions} = Caster.execute(caster, id, @unit, 0)
     check(actions)
@@ -62,7 +62,7 @@ defmodule BezgelorWorld.Spell.CastLoopOracleTest do
 
     for base <- [38017, 18309] do
       # Relentless Strikes also opens its threshold window (ThresholdStart).
-      {caster, [_, {:schedule, 0, id} | _] = actions} =
+      {caster, [_, {:schedule, _delay, id} | _] = actions} =
         Caster.cast(Caster.new(), %{spell4_base_id: base}, player, 0)
 
       check(actions)
@@ -70,7 +70,7 @@ defmodule BezgelorWorld.Spell.CastLoopOracleTest do
       check(actions)
 
       # Relentless Strikes: the proxied 70033 cast.
-      for {:schedule, 0, proxied} <- actions do
+      for {:schedule, _delay, proxied} <- actions do
         {_caster, actions} = Caster.execute(caster, proxied, player, 0, world)
         check(actions)
       end

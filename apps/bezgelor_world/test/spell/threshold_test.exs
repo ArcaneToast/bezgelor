@@ -30,7 +30,7 @@ defmodule BezgelorWorld.Spell.ThresholdTest do
     # Run the cast (instant) so it's no longer pending.
     caster =
       Enum.reduce(actions, caster, fn
-        {:schedule, 0, id}, caster -> elem(Caster.execute(caster, id, @unit, now), 0)
+        {:schedule, _delay, id}, caster -> elem(Caster.execute(caster, id, @unit, now), 0)
         _, caster -> caster
       end)
 
@@ -44,7 +44,7 @@ defmodule BezgelorWorld.Spell.ThresholdTest do
 
   defp cast_spell_as(caster, base, now, unit) do
     {caster, actions} = Caster.cast(caster, %{spell4_base_id: base}, unit, now)
-    spell = for({:schedule, 0, id} <- actions, do: caster.pending[id].spell4.id) |> List.first()
+    spell = for({:schedule, _delay, id} <- actions, do: caster.pending[id].spell4.id) |> List.first()
     {caster, actions, spell}
   end
 

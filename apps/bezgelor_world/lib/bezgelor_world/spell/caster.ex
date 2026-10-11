@@ -556,7 +556,23 @@ defmodule BezgelorWorld.Spell.Caster do
       })
 
     {caster,
-     [{:to_all, :server_spell_start, start_packet}, {:schedule, spell4.cast_time, cast_id}]}
+     [
+       {:to_all, :server_spell_start, start_packet},
+       {:schedule, spell4.cast_time + effect_delay(spell4), cast_id}
+     ]}
+  end
+
+  # Spell4Effects delayTime: the effects land that long after the cast goes off
+  # (Kick 166 ms, Relentless Strikes' strike 266 ms), when the animation's blow
+  # connects. NexusForever ignores it, so damage showed at the start of the
+  # swing (2026-10-10 client test). Execution, and with it ServerSpellGo and
+  # the effects, waits for the earliest effect's delay; effects with later
+  # delays aren't staggered further.
+  defp effect_delay(spell4) do
+    spell4.id
+    |> Store.get_spell4_effects()
+    |> Enum.map(&(Map.get(&1, :delayTime) || 0))
+    |> Enum.min(fn -> 0 end)
   end
 
   defp primary_target(%{type: :creature}, %{target_id: target}) when is_integer(target) and target > 0,

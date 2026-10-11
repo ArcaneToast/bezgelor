@@ -41,7 +41,7 @@ defmodule BezgelorWorld.Spell.CasterTest do
   test "an instant cast starts, executes immediately, then goes and starts its cooldown" do
     {caster, actions} = Caster.cast(Caster.new(), %{spell4_base_id: @kick}, @unit, 1_000)
 
-    assert [{:to_all, :server_spell_start, _}, {:schedule, 0, cast_id}] = actions
+    assert [{:to_all, :server_spell_start, _}, {:schedule, _delay, cast_id}] = actions
     assert Caster.casting?(caster)
 
     {caster, actions} = Caster.execute(caster, cast_id, @unit, 1_000)
@@ -56,7 +56,7 @@ defmodule BezgelorWorld.Spell.CasterTest do
   end
 
   test "casting during the spell's cooldown is rejected with SpellCooldown" do
-    {caster, [_, {:schedule, 0, id}]} =
+    {caster, [_, {:schedule, _delay, id}]} =
       Caster.cast(Caster.new(), %{spell4_base_id: @kick, client_cast_id: 9}, @unit, 0)
 
     {caster, _} = Caster.execute(caster, id, @unit, 0)
@@ -92,7 +92,7 @@ defmodule BezgelorWorld.Spell.CasterTest do
 
     assert [
              {:to_all, :server_spell_start, _},
-             {:schedule, 0, _},
+             {:schedule, _delay, _},
              {:to_caster, :server_spell_threshold_update, _}
            ] = actions
 
@@ -164,7 +164,7 @@ defmodule BezgelorWorld.Spell.CasterTest do
   test "works with negative monotonic clocks (the BEAM's usual range)" do
     now = -576_460_000_000
     {caster, actions} = Caster.cast(Caster.new(), %{spell4_base_id: @kick}, @unit, now)
-    assert [{:to_all, :server_spell_start, _}, {:schedule, 0, id}] = actions
+    assert [{:to_all, :server_spell_start, _}, {:schedule, _delay, id}] = actions
 
     {caster, _} = Caster.execute(caster, id, @unit, now)
     {_, actions} = Caster.cast(caster, %{spell4_base_id: @kick}, @unit, now + 1_000)
@@ -172,7 +172,7 @@ defmodule BezgelorWorld.Spell.CasterTest do
   end
 
   test "the spell's telegraphs are placed at the caster on execution" do
-    {caster, [_, {:schedule, 0, id}]} =
+    {caster, [_, {:schedule, _delay, id}]} =
       Caster.cast(Caster.new(), %{spell4_base_id: @kick}, @unit, 0)
 
     {_caster, _actions} = Caster.execute(caster, id, @unit, 0)
@@ -187,5 +187,14 @@ defmodule BezgelorWorld.Spell.CasterTest do
              }
            ] =
              Caster.telegraphs(kick, @unit)
+  end
+
+  test "execution waits for the spell's effect delay (Kick's blow lands 166 ms in)" do
+    {_caster, actions} = Caster.cast(Caster.new(), %{spell4_base_id: @kick}, @unit, 0)
+    assert {:schedule, 166, _} = List.keyfind(actions, :schedule, 0)
+
+    # Relentless Strikes' proxy fires 266 ms in.
+    {_caster, actions} = Caster.cast(Caster.new(), %{spell4_base_id: @relentless_strikes}, @unit, 0)
+    assert {:schedule, 266, _} = List.keyfind(actions, :schedule, 0)
   end
 end

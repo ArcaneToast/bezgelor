@@ -36,7 +36,7 @@ defmodule BezgelorWorld.Spell.DefaultAttackCastTest do
 
   # Cast and execute the auto-attack; return the caster's pending casts after it.
   defp auto_attack(unit) do
-    {caster, [_start, {:schedule, 0, id}]} =
+    {caster, [_start, {:schedule, _delay, id}]} =
       Caster.cast(Caster.new(), %{spell4_id: @sword_strike}, unit, 0)
 
     {caster, actions} = Caster.execute(caster, id, unit, 0, %{})

@@ -86,7 +86,7 @@ defmodule BezgelorWorld.Spell.SpellDamageTest do
   end
 
   defp execute(base_id, units, roll \\ 9_999) do
-    {caster, [_, {:schedule, 0, id} | _threshold]} =
+    {caster, [_, {:schedule, _delay, id} | _threshold]} =
       Caster.cast(Caster.new(), %{spell4_base_id: base_id}, @player, 0)
 
     Caster.execute(caster, id, @player, 0, world(units, roll))
@@ -270,7 +270,7 @@ defmodule BezgelorWorld.Spell.SpellDamageTest do
     {caster, actions} = execute(@relentless_strikes, [])
 
     # The caster casts 70033 (not user-initiated), which executes like any cast.
-    assert [{:to_all, :server_spell_go, _}, {:to_all, :server_spell_start, _}, {:schedule, 0, id}] =
+    assert [{:to_all, :server_spell_go, _}, {:to_all, :server_spell_start, _}, {:schedule, _delay, id}] =
              actions
 
     mob = creature(1, ahead(2.0))
