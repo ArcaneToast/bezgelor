@@ -21,7 +21,7 @@ defmodule Bezgelor.Events.Query do
   import Ecto.Query
 
   alias BezgelorDb.Repo
-  alias Bezgelor.Events.Schema.{DebugEvent, GameEvent, Rollup}
+  alias Bezgelor.Events.Schema.{DebugEvent, GameEvent}
   alias Bezgelor.Events.Taxonomy
 
   @default_limit 50

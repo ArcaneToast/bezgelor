@@ -187,7 +187,7 @@ defmodule BezgelorWorld.Guild.Core do
      effects ++
        [
          {:log, :info, "[Guild] #{name_of(state, cid)} (#{cid}) registered #{Types.name(guild.type)} #{inspect(guild.name)} (#{guild.id})"},
-         {:telemetry, [:bezgelor, :guild, :created], %{count: 1}, %{type: guild.type}},
+         {:telemetry, [:bezgelor, :guild, :created], %{count: 1}, %{type: guild.type, character_id: cid, guild_id: guild.id}},
          {:progress, cid, {:guild_joined, guild.type}}
        ]}
   end
@@ -445,7 +445,7 @@ defmodule BezgelorWorld.Guild.Core do
          [
            {:guild, gid, result(gid, :member_quit, name)},
            {:log, :info, "[Guild] #{name} (#{cid}) left #{guild.name} (#{gid})"},
-           {:telemetry, [:bezgelor, :guild, :left], %{count: 1}, %{reason: :quit, type: guild.type}}
+           {:telemetry, [:bezgelor, :guild, :left], %{count: 1}, %{reason: :quit, type: guild.type, character_id: cid, guild_id: gid}}
          ]}
     else
       {:error, reason, name} -> refuse(state, cid, gid, :quit, reason, name)
@@ -467,7 +467,7 @@ defmodule BezgelorWorld.Guild.Core do
          [
            {:guild, gid, result(gid, :kicked_member, name_of(state, target))},
            {:log, :info, "[Guild] #{name_of(state, actor)} kicked #{name_of(state, target)} from #{guild.name} (#{gid})"},
-           {:telemetry, [:bezgelor, :guild, :left], %{count: 1}, %{reason: :kicked, type: guild.type}}
+           {:telemetry, [:bezgelor, :guild, :left], %{count: 1}, %{reason: :kicked, type: guild.type, character_id: target, guild_id: gid}}
          ]}
     else
       {:error, reason, ref} -> refuse(state, actor, gid, :kick, reason, ref)
@@ -525,7 +525,7 @@ defmodule BezgelorWorld.Guild.Core do
        [
          {:guild, guild.id, result(guild.id, :kicked_member, name_of(state, cid))},
          {:log, :info, "[Guild] #{by} removed #{name_of(state, cid)} (#{cid}) from #{guild.name} (#{guild.id})"},
-         {:telemetry, [:bezgelor, :guild, :left], %{count: 1}, %{reason: :admin, type: guild.type}}
+         {:telemetry, [:bezgelor, :guild, :left], %{count: 1}, %{reason: :admin, type: guild.type, character_id: cid, guild_id: guild.id}}
        ]}
   end
 
@@ -610,7 +610,7 @@ defmodule BezgelorWorld.Guild.Core do
        [
          {:disbanded, guild},
          {:log, :info, "[Guild] #{Types.name(guild.type)} #{inspect(guild.name)} (#{gid}) disbanded by #{by}"},
-         {:telemetry, [:bezgelor, :guild, :disbanded], %{count: 1}, %{type: guild.type}}
+         {:telemetry, [:bezgelor, :guild, :disbanded], %{count: 1}, %{type: guild.type, guild_id: gid, participant_character_ids: members}}
        ]}
   end
 

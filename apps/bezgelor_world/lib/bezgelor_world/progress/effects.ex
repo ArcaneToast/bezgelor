@@ -87,7 +87,9 @@ defmodule BezgelorWorld.Progress.Effects do
     [:bezgelor, :achievement, :completed] => :achievement_completed,
     [:bezgelor, :title, :granted] => :title_granted,
     [:bezgelor, :title, :revoked] => :title_revoked,
-    [:bezgelor, :reputation, :changed] => :reputation_changed
+    [:bezgelor, :reputation, :changed] => :reputation_changed,
+    [:bezgelor, :lore, :datacube] => :datacube_found,
+    [:bezgelor, :zone, :map_completed] => :zone_map_completed
   }
 
   defp effect({:telemetry, name, measurements, metadata}, _ctx) do

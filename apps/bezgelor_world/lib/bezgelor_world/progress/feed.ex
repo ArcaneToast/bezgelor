@@ -26,6 +26,8 @@ defmodule BezgelorWorld.Progress.Feed do
   | `social.emote` | `{:emote, creature_id, emote_id}` | actor |
   | `public_event.finished` (with a tier) | `{:public_event, id, tier}` | actor |
   | `challenge.completed` | `{:challenge, id, tiers, first_gold?}` | actor |
+  | `path.mission_completed` (also) | `{:path_mission_done, path_mission_id}` (Galactic Archive) | actor |
+  | `guild.joined` | `{:guild_joined, type}` | actor |
 
   Rewards that *grant* progression (a quest's title or reputation, a spell's
   title) are commands, not observations, and still go straight to the tracker
@@ -40,7 +42,7 @@ defmodule BezgelorWorld.Progress.Feed do
 
   @events ~w(combat_kill quest_completed character_level_up zone_entered path_mission_completed
              path_level_up path_changed currency_changed item_acquired taxi_flight group_joined
-             social_emote public_event_finished challenge_completed)a
+             social_emote public_event_finished challenge_completed guild_joined)a
 
   # Currency gains that count as "earned" for achievements (never spending, mail or admin grants).
   @earned_sources [:loot, :quest, :reward]
@@ -74,8 +76,11 @@ defmodule BezgelorWorld.Progress.Feed do
     [{cid, {:zone_entered, zones, w}}]
   end
 
-  def translate(:path_mission_completed, %{character_id: cid, path: p, mission_type: t}),
-    do: [{cid, {:path_mission_completed, p, t}}]
+  # (Lore: the Galactic Archive opens Scientist entries for particular missions.)
+  def translate(:path_mission_completed, %{character_id: cid, path: p, mission_type: t} = m),
+    do: [{cid, {:path_mission_completed, p, t}}] ++ if(m[:path_mission_id], do: [{cid, {:path_mission_done, m.path_mission_id}}], else: [])
+
+  def translate(:guild_joined, %{character_id: cid, type: type}), do: [{cid, {:guild_joined, type}}]
 
   def translate(:path_level_up, %{character_id: cid, path: p, level: l}), do: [{cid, {:path_level, p, l}}]
   def translate(:path_changed, %{character_id: cid, path: p}), do: [{cid, {:path_changed, p}}]
