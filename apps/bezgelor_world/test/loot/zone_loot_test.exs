@@ -1,0 +1,436 @@
+defmodule BezgelorWorld.Loot.ZoneLootTest do
+  @moduledoc """
+  Loot through a real zone instance and the database: kill -> pinatas ->
+  pickup and vacuum, credits split, group need/greed, round robin, master
+  loot, hard tags, bag-full overflow to mail, logout mid-roll and pinata
+  expiry. Every loot packet a player is sent is checked against the client's
+  parser.
+  """
+  use ExUnit.Case, async: false
+
+  import BezgelorWorld.MailFixtures, only: [player: 2, give: 4]
+
+  alias BezgelorCore.{Entity, EntityId}
+  alias BezgelorDb.Inventory, as: DbInventory
+  alias BezgelorDb.Repo
+  alias BezgelorProtocol.ClientOracle
+  alias BezgelorWorld.CreatureManager
+  alias BezgelorWorld.Group.Manager, as: Groups
+  alias BezgelorWorld.Loot.{DropLog, Settings}
+  alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
+
+  @moduletag :database
+
+  # Famished Boreal Snowstalker (a Challenger yeti: standard tier, soft kill).
+  @snowstalker 11_441
+  # Stormtalon (group Prime: hard tag).
+  @stormtalon 17_163
+  @position {4125.596, -686.9635, -5246.481}
+
+  @loot_opcodes ~w(server_loot_notify server_loot_grant server_loot_roll server_loot_winner
+                   server_loot_can_loot server_loot_remove server_loot_notification
+                   server_unit_tag_owner server_entity_create server_entity_destroy)a
+
+  setup do
+    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
+    Ecto.Adapters.SQL.Sandbox.mode(Repo, {:shared, self()})
+    Settings.reset()
+    DropLog.clear()
+
+    # Deterministic rates: a standard kill drops credits, one junk item and
+    # one green; a group boss one blue.
+    Application.put_env(:bezgelor_world, :loot, %{
+      tiers: %{
+        standard: %{junk: 1.0, junk_max: 1, material: 0.0, sign: 0.0, gear: [{3, 1.0}], gear_rolls: 1},
+        group_boss: %{junk: 0.0, material: 0.0, sign: 0.0, gear: [], gear_rolls: 0, gear_guaranteed: 1, gear_weights: [{4, 1}]}
+      },
+      roll_time_ms: 1_500,
+      round_robin_ffa_after_ms: 60_000
+    })
+
+    world_id = 960_000 + System.unique_integer([:positive])
+    {:ok, pid} = InstanceSupervisor.start_instance(world_id, 1, %{id: world_id, name: "LootTest"})
+
+    on_exit(fn ->
+      Application.delete_env(:bezgelor_world, :loot)
+      Settings.reset()
+      InstanceSupervisor.stop_instance(world_id, 1)
+    end)
+
+    {:ok, zone: {world_id, 1}, world_id: world_id, pid: pid}
+  end
+
+  # -- helpers ------------------------------------------------------------------
+
+  defp spawn_creature(world_id, creature_id, level \\ 10) do
+    {:ok, guid} = CreatureManager.spawn_creature(1, @position, world_id)
+
+    :ok =
+      Instance.update_creature({world_id, 1}, guid, fn c ->
+        entity =
+          %{c.entity | creature_id: creature_id, health: 30, max_health: 30, level: level, faction: 1208}
+          |> Map.put(:properties, %{33 => 0.0, 101 => 0.0, 58 => 0.0, 164 => 0.0})
+
+        c |> Map.put(:entity, entity) |> Map.put(:spawn_def, %{faction1: 1208, faction2: 1208, entity_type: 0})
+      end)
+
+    guid
+  end
+
+  defp connection(tag) do
+    test = self()
+
+    spawn_link(fn ->
+      loop = fn loop ->
+        receive do
+          {:"$gen_cast", {:send_packet, opcode, data}} -> send(test, {:sent, tag, opcode, data})
+        end
+
+        loop.(loop)
+      end
+
+      loop.(loop)
+    end)
+  end
+
+  defp join(zone, p, tag, position \\ @position) do
+    c = p.character
+    conn = connection(tag)
+
+    entity = %Entity{
+      guid: EntityId.player(c.id),
+      type: :player,
+      name: c.name,
+      level: 10,
+      position: position,
+      rotation: {0.0, 0.0, 0.0},
+      health: 600,
+      max_health: 600
+    }
+
+    character = %{
+      id: c.id,
+      name: c.name,
+      class: c.class,
+      race: 1,
+      level: 10,
+      total_xp: 0,
+      faction_id: 167,
+      active_path: 0,
+      world_id: elem(zone, 0),
+      world_zone_id: 0,
+      title: 0
+    }
+
+    :ok = Instance.enter(zone, entity, character, conn)
+    %{guid: entity.guid, cid: c.id, conn: conn, tag: tag, name: c.name}
+  end
+
+  defp group_up(a, b, rules) do
+    for m <- [a, b] do
+      Groups.player_online(m.cid, %{
+        name: m.name, faction: 167, race: 1, class: 1, sex: 0, level: 10, path: 0,
+        guid: m.guid, connection: m.conn, world_id: 0, world_zone_id: 0, instance_id: 1,
+        position: @position, health: 600, health_max: 600
+      })
+    end
+
+    Groups.request(:invite, [a.cid, b.name, System.monotonic_time(:millisecond)])
+    Groups.sync()
+    Groups.request(:invite_response, [b.cid, Groups.group_id(a.cid), true])
+    Groups.sync()
+    group_id = Groups.group_id(a.cid)
+    assert group_id != nil
+    Groups.request(:set_loot_rules, [a.cid, group_id, rules])
+    Groups.sync()
+
+    on_exit(fn ->
+      Groups.request(:leave, [a.cid, group_id, true])
+      Groups.sync()
+      for m <- [a, b], do: Groups.player_offline(m.cid)
+    end)
+
+    group_id
+  end
+
+  defp drops(pid), do: Instance.loot_list(pid).drops
+
+  defp kill(world_id, creature, by), do: {:ok, :killed, _} = CreatureManager.damage_creature(world_id, creature, by.guid, 100)
+
+  defp flush(tag) do
+    receive do
+      {:sent, ^tag, _, _} -> flush(tag)
+    after
+      50 -> :ok
+    end
+  end
+
+  # The next `opcode` packet sent to `tag` (checked by the client's parser).
+  defp packet(tag, opcode, timeout \\ 1_000) do
+    assert_receive {:sent, ^tag, ^opcode, data}, timeout
+    if ClientOracle.available?() and opcode in @loot_opcodes, do: assert(:ok = ClientOracle.accepts?(opcode, data))
+    data
+  end
+
+  defp refute_packet(tag, opcode, timeout \\ 200), do: refute_receive({:sent, ^tag, ^opcode, _}, timeout)
+
+  defp bag(cid), do: DbInventory.get_items(cid, :bag)
+
+  # -- tests --------------------------------------------------------------------
+
+  test "solo: a kill drops pinatas; clicking takes an item, walking over cash takes credits", ctx do
+    p = player("Looter", level: 10)
+    a = join(ctx.zone, p, :a)
+    creature = spawn_creature(ctx.world_id, @snowstalker)
+    flush(:a)
+    kill(ctx.world_id, creature, a)
+
+    # credits + junk + green, each a PinataLoot unit with one notify
+    for _ <- 1..3, do: packet(:a, :server_entity_create)
+    packet(:a, :server_loot_notify)
+
+    ds = drops(ctx.pid)
+    assert length(ds) == 3
+    assert Enum.all?(ds, &(&1.members == [a.guid] and &1.rule == :ffa and &1.owner == creature))
+    [cash] = Enum.filter(ds, &(&1.drop.kind == :cash))
+    items = Enum.filter(ds, &(&1.drop.kind == :item))
+    assert Enum.sort(Enum.map(items, & &1.drop.source)) == [:gear, :junk]
+
+    credits_before = DbInventory.get_currency(p.character.id, :gold)
+    Instance.loot(ctx.zone, a.guid, {:loot_item, cash.id})
+    packet(:a, :server_channel_update_loot)
+    packet(:a, :server_combat_reward)
+    packet(:a, :server_loot_grant)
+    assert DbInventory.get_currency(p.character.id, :gold) == credits_before + cash.drop.count
+
+    [gear] = Enum.filter(items, &(&1.drop.source == :gear))
+    Instance.loot(ctx.zone, a.guid, {:loot_item, gear.id})
+    packet(:a, :server_item_add)
+    packet(:a, :server_loot_grant)
+    assert Enum.any?(bag(p.character.id), &(&1.item_id == gear.drop.item_id))
+
+    # The same pinata can't be taken twice.
+    Instance.loot(ctx.zone, a.guid, {:loot_item, gear.id})
+    refute_packet(:a, :server_loot_grant)
+    assert length(drops(ctx.pid)) == 1
+
+    log = DropLog.recent(10)
+    assert Enum.any?(log, &(&1.item_id == gear.drop.item_id and &1.how == :pickup))
+    assert Enum.any?(log, &(&1.credits == cash.drop.count))
+  end
+
+  test "vacuum takes everything in range; out of range and strangers get nothing", ctx do
+    p = player("Vacuum", level: 10)
+    q = player("Stranger", level: 10)
+    a = join(ctx.zone, p, :a)
+    far = join(ctx.zone, q, :far, {4125.596 + 200, -686.9635, -5246.481})
+    creature = spawn_creature(ctx.world_id, @snowstalker)
+    flush(:a)
+    kill(ctx.world_id, creature, a)
+    ids = Enum.map(drops(ctx.pid), & &1.id)
+
+    # The stranger (not on the threat list) sees no pinatas and can't loot.
+    refute_packet(:far, :server_loot_notify)
+    for id <- ids, do: Instance.loot(ctx.zone, far.guid, {:loot_item, id})
+    Instance.loot(ctx.zone, far.guid, :vacuum)
+    Process.sleep(100)
+    assert length(drops(ctx.pid)) == 3
+
+    Instance.loot(ctx.zone, a.guid, :vacuum)
+    for _ <- 1..3, do: packet(:a, :server_loot_grant)
+    assert drops(ctx.pid) == []
+  end
+
+  test "group need before greed: both roll, the need wins, everyone hears the rolls", ctx do
+    p1 = player("Needy", level: 10)
+    p2 = player("Greedy", level: 10)
+    a = join(ctx.zone, p1, :a)
+    b = join(ctx.zone, p2, :b)
+    # under green: free for all; green and up: need before greed
+    group_up(a, b, %{loot_rule: 0, loot_rule_threshold: 2, loot_threshold: 3, harvest_rule: 0})
+    creature = spawn_creature(ctx.world_id, @snowstalker)
+    flush(:a)
+    flush(:b)
+    kill(ctx.world_id, creature, a)
+
+    packet(:a, :server_loot_notify)
+    packet(:b, :server_loot_notify)
+    ds = drops(ctx.pid)
+    # one party (the group), one roll of the table
+    assert length(ds) == 3
+    [green] = Enum.filter(ds, &(&1.drop.source == :gear))
+    assert green.state == :rolling
+    assert Enum.all?(ds -- [green], &(&1.state == :open and &1.can_loot == MapSet.new([a.guid, b.guid])))
+
+    # A green can't be picked up while it's being rolled for.
+    Instance.loot(ctx.zone, a.guid, {:loot_item, green.id})
+
+    Instance.loot(ctx.zone, b.guid, {:roll, green.id, :greed})
+    packet(:a, :server_loot_roll)
+    packet(:b, :server_loot_roll)
+    Instance.loot(ctx.zone, a.guid, {:roll, green.id, :need})
+    packet(:a, :server_loot_roll)
+    packet(:a, :server_loot_winner)
+    packet(:b, :server_loot_winner)
+    packet(:a, :server_item_add)
+    packet(:b, :server_loot_grant)
+    assert Enum.any?(bag(p1.character.id), &(&1.item_id == green.drop.item_id))
+    refute Enum.any?(bag(p2.character.id), &(&1.item_id == green.drop.item_id))
+  end
+
+  test "group credits are split between the members near the pinata", ctx do
+    p1 = player("Split", level: 10)
+    p2 = player("Share", level: 10)
+    a = join(ctx.zone, p1, :a)
+    b = join(ctx.zone, p2, :b)
+    group_up(a, b, %{loot_rule: 0, loot_rule_threshold: 0, loot_threshold: 3, harvest_rule: 0})
+    creature = spawn_creature(ctx.world_id, @snowstalker)
+    kill(ctx.world_id, creature, a)
+    [cash] = Enum.filter(drops(ctx.pid), &(&1.drop.kind == :cash))
+    before1 = DbInventory.get_currency(p1.character.id, :gold)
+    before2 = DbInventory.get_currency(p2.character.id, :gold)
+    flush(:b)
+
+    Instance.loot(ctx.zone, b.guid, {:loot_item, cash.id})
+    packet(:a, :server_channel_update_loot)
+    packet(:b, :server_channel_update_loot)
+    half = div(cash.drop.count, 2)
+    assert DbInventory.get_currency(p1.character.id, :gold) == before1 + half
+    assert DbInventory.get_currency(p2.character.id, :gold) == before2 + cash.drop.count - half
+  end
+
+  test "round robin: drops go to the members in turn", ctx do
+    p1 = player("Robin", level: 10)
+    p2 = player("Hood", level: 10)
+    a = join(ctx.zone, p1, :a)
+    b = join(ctx.zone, p2, :b)
+    group_up(a, b, %{loot_rule: 1, loot_rule_threshold: 1, loot_threshold: 3, harvest_rule: 0})
+    kill(ctx.world_id, spawn_creature(ctx.world_id, @snowstalker), a)
+
+    items = drops(ctx.pid) |> Enum.filter(&(&1.drop.kind == :item)) |> Enum.sort_by(& &1.id)
+    owners = Enum.map(items, &MapSet.to_list(&1.can_loot))
+    assert owners == [[a.guid], [b.guid]] or owners == [[b.guid], [a.guid]]
+
+    # The non-owner can't take it.
+    [first | _] = items
+    [owner] = MapSet.to_list(first.can_loot)
+    other = if owner == a.guid, do: b, else: a
+    Instance.loot(ctx.zone, other.guid, {:loot_item, first.id})
+    Process.sleep(100)
+    assert Enum.any?(drops(ctx.pid), &(&1.id == first.id))
+  end
+
+  test "master loot: only the leader assigns, to a member", ctx do
+    p1 = player("Master", level: 10)
+    p2 = player("Member", level: 10)
+    a = join(ctx.zone, p1, :a)
+    b = join(ctx.zone, p2, :b)
+    group_up(a, b, %{loot_rule: 0, loot_rule_threshold: 3, loot_threshold: 3, harvest_rule: 0})
+    kill(ctx.world_id, spawn_creature(ctx.world_id, @snowstalker), a)
+    [green] = Enum.filter(drops(ctx.pid), &(&1.drop.source == :gear))
+    assert green.state == :master and green.master == a.guid
+    flush(:a)
+    flush(:b)
+
+    # A member can't assign.
+    Instance.loot(ctx.zone, b.guid, {:assign, green.id, p2.character.id})
+    refute_packet(:b, :server_loot_winner)
+
+    Instance.loot(ctx.zone, a.guid, {:assign, green.id, p2.character.id})
+    packet(:b, :server_item_add)
+    packet(:a, :server_loot_grant)
+    packet(:a, :server_loot_winner)
+    assert Enum.any?(bag(p2.character.id), &(&1.item_id == green.drop.item_id))
+  end
+
+  test "a hard-tagged creature's loot goes only to the tagger", ctx do
+    p1 = player("Tagger", level: 20)
+    p2 = player("Latecomer", level: 20)
+    a = join(ctx.zone, p1, :a)
+    b = join(ctx.zone, p2, :b)
+    boss = spawn_creature(ctx.world_id, @stormtalon, 20)
+    # b's client has the boss in view (normally CreatureView's sync registers it).
+    BezgelorWorld.CreatureViewers.add(boss, b.conn)
+    flush(:a)
+    flush(:b)
+
+    {:ok, :damaged, _} = CreatureManager.damage_creature(ctx.world_id, boss, a.guid, 1)
+    packet(:b, :server_unit_tag_owner)
+    assert %{^boss => {_, 0}} = Instance.loot_list(ctx.pid).tags
+    {:ok, :killed, _} = CreatureManager.damage_creature(ctx.world_id, boss, b.guid, 100)
+
+    [blue] = drops(ctx.pid) |> Enum.filter(&(&1.drop.kind == :item))
+    assert blue.members == [a.guid]
+    assert blue.drop.quality == 4
+  end
+
+  test "soft-kill creatures give every contributor their own loot", ctx do
+    p1 = player("First", level: 10)
+    p2 = player("Second", level: 10)
+    a = join(ctx.zone, p1, :a)
+    b = join(ctx.zone, p2, :b)
+    creature = spawn_creature(ctx.world_id, @snowstalker)
+    {:ok, :damaged, _} = CreatureManager.damage_creature(ctx.world_id, creature, a.guid, 1)
+    {:ok, :killed, _} = CreatureManager.damage_creature(ctx.world_id, creature, b.guid, 100)
+
+    ds = drops(ctx.pid)
+    assert Enum.count(ds, &(&1.members == [a.guid])) == 3
+    assert Enum.count(ds, &(&1.members == [b.guid])) == 3
+  end
+
+  test "full bags: the item comes by mail", ctx do
+    p = player("Packrat", level: 10)
+    for _ <- 1..16, do: give(p, 1, 1, 1)
+    a = join(ctx.zone, p, :a)
+    kill(ctx.world_id, spawn_creature(ctx.world_id, @snowstalker), a)
+    [gear] = Enum.filter(drops(ctx.pid), &(&1.drop.source == :gear))
+    flush(:a)
+
+    Instance.loot(ctx.zone, a.guid, {:loot_item, gear.id})
+    packet(:a, :server_loot_grant)
+    refute_packet(:a, :server_item_add)
+
+    mails = BezgelorDb.Mail.list_all(p.character.id)
+    assert Enum.any?(mails, fn m -> Enum.any?(m.attachments, &(&1.item_id == gear.drop.item_id)) end)
+    assert Enum.any?(DropLog.recent(5), &match?(%{how: {:mail, :pickup}}, &1))
+  end
+
+  test "logging out mid-roll counts as a pass; time up decides the roll", ctx do
+    p1 = player("Stays", level: 10)
+    p2 = player("Leaves", level: 10)
+    a = join(ctx.zone, p1, :a)
+    b = join(ctx.zone, p2, :b)
+    group_up(a, b, %{loot_rule: 0, loot_rule_threshold: 2, loot_threshold: 3, harvest_rule: 0})
+    kill(ctx.world_id, spawn_creature(ctx.world_id, @snowstalker), a)
+    [green] = Enum.filter(drops(ctx.pid), &(&1.drop.source == :gear))
+
+    Instance.loot(ctx.zone, a.guid, {:roll, green.id, :greed})
+    flush(:a)
+    Instance.remove_entity(ctx.zone, b.guid)
+    packet(:a, :server_loot_winner, 2_000)
+    assert Enum.any?(bag(p1.character.id), &(&1.item_id == green.drop.item_id))
+  end
+
+  test "pinatas nobody takes expire: EntityDestroy, then LootRemove for the corpse", ctx do
+    Application.put_env(:bezgelor_world, :loot, Map.put(Application.get_env(:bezgelor_world, :loot), :pinata_lifetime_ms, 300))
+    p = player("Slow", level: 10)
+    a = join(ctx.zone, p, :a)
+    creature = spawn_creature(ctx.world_id, @snowstalker)
+    kill(ctx.world_id, creature, a)
+    assert length(drops(ctx.pid)) == 3
+
+    for _ <- 1..3, do: packet(:a, :server_entity_destroy, 3_000)
+    packet(:a, :server_loot_remove, 1_000)
+    assert drops(ctx.pid) == []
+  end
+
+  test "a player entering sees its party's pinatas", ctx do
+    p = player("Return", level: 10)
+    a = join(ctx.zone, p, :a)
+    kill(ctx.world_id, spawn_creature(ctx.world_id, @snowstalker), a)
+    flush(:a)
+    _again = join(ctx.zone, p, :again)
+    for _ <- 1..3, do: packet(:again, :server_entity_create)
+    packet(:again, :server_loot_notify)
+  end
+end
