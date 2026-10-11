@@ -235,7 +235,8 @@ defmodule BezgelorWorld.Zone.MountTest do
 
     # The riding spells land as auras after the mount appears (their
     # MountSpeedMultiplier updates); let them arrive first.
-    collect_for(:rider, 300)
+    collect_until(:rider, &mount_speed?/1)
+    collect_until(:rider, &mount_speed?/1)
 
     # ClientVehicleDisembark.
     Instance.dismount(zone, @rider)
