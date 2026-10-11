@@ -42,8 +42,6 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorProtocol.{AbilityPackets, Connection, PacketWriter}
 
   alias BezgelorProtocol.Packets.World.{
-    ServerChannelUpdateLoot,
-    ServerCombatReward,
     ServerEntityCreate,
     ServerEntityDeathState,
     ServerEntityDestroy,
@@ -56,7 +54,8 @@ defmodule BezgelorWorld.Zone.Instance do
     ServerUnitEnteredCombat
   }
 
-  alias BezgelorWorld.{KillExperience, KillLoot, Progress, WorldManager}
+  alias BezgelorWorld.{KillExperience, Progress, WorldManager}
+  alias BezgelorWorld.Zone.Loot
   alias BezgelorWorld.Group.ZoneHooks, as: GroupHooks
   alias BezgelorWorld.Social.ZoneHooks, as: SocialHooks
   alias BezgelorWorld.Zone.{Mounts, Pets, PlayerAuras, PlayerQuests, PlayerResources}
@@ -575,6 +574,13 @@ defmodule BezgelorWorld.Zone.Instance do
   @doc "The instance's duels (`:list`) or a GM ending one (`{:end, duel_id}`), for the portal."
   def duels(instance, request) when is_pid(instance), do: GenServer.call(instance, {:duels, request}, @call_timeout)
 
+  @doc "A loot message from a player (`BezgelorWorld.Zone.Loot.request/3`)."
+  def loot({zone_id, instance_id}, guid, request),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:loot, guid, request})
+
+  @doc "The instance's loot pinatas and corpse tags, for the portal (`BezgelorWorld.Zone.Loot.list/1`)."
+  def loot_list(instance) when is_pid(instance), do: GenServer.call(instance, :loot_list, @call_timeout)
+
   @doc """
   A dead player accepted a resurrection option (ClientResurrectAccept's
   ResurrectionType).
@@ -692,7 +698,8 @@ defmodule BezgelorWorld.Zone.Instance do
       creature_casters: %{},
       players_in_combat: MapSet.new(),
       duels: BezgelorWorld.Zone.Duels.new(),
-      services: ServiceHooks.new()
+      services: ServiceHooks.new(),
+      loot: Loot.new()
     }
 
     Logger.info("Zone instance started: #{zone_data[:name] || zone_id} (instance #{instance_id})")
@@ -817,6 +824,8 @@ defmodule BezgelorWorld.Zone.Instance do
 
   @impl true
   def handle_cast({:duel, guid, request}, state), do: {:noreply, DuelHooks.request(state, guid, request)}
+
+  def handle_cast({:loot, guid, request}, state), do: {:noreply, Loot.request(state, guid, request)}
 
   @impl true
   def handle_cast({:cinematic_state, guid, client_state}, state),
@@ -1206,6 +1215,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
     send_player_stats(entity, character, properties, connection, true)
     DuelHooks.introduce(state, connection)
+    Loot.introduce(state, entity.guid, connection)
     GroupHooks.entered({state.zone_id, state.instance_id}, entity, character, connection)
     SocialHooks.entered({state.zone_id, state.instance_id}, entity, character, connection)
 
@@ -1406,6 +1416,8 @@ defmodule BezgelorWorld.Zone.Instance do
     {:reply, reply, state}
   end
 
+  def handle_call(:loot_list, _from, state), do: {:reply, Loot.list(state), state}
+
   def handle_call({:duels, {:end, id}}, _from, state) do
     {result, state} = DuelHooks.gm_end(state, id)
     {:reply, result, state}
@@ -1534,6 +1546,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
     if rem(n, @idle_ticks) == 0, do: GroupHooks.report(state)
     state = if rem(n, @idle_ticks) == 0, do: regenerate_resources(state), else: state
+    state = if rem(n, @idle_ticks) == 0, do: Loot.tick(state, now), else: state
     {:noreply, state}
   end
 
@@ -1583,6 +1596,7 @@ defmodule BezgelorWorld.Zone.Instance do
     state = Pets.dismiss_all(state, guid)
     state = ScriptHooks.player_removed(state, guid, &script_effect/2)
     state = ServiceHooks.left(state, guid)
+    state = Loot.left(state, guid)
 
     case Map.pop(state.player_info, guid) do
       {nil, _} ->
@@ -1820,9 +1834,13 @@ defmodule BezgelorWorld.Zone.Instance do
     {result, state} =
       case Creatures.damage(state.zone_creatures, target_guid, attacker_guid, amount, now()) do
         {{:ok, :killed, info} = result, zone_creatures} ->
-          state = %{state | zone_creatures: zone_creatures}
-          creature = get_in(zone_creatures.creatures, [target_guid, :entity])
+          # Loot.damaged: the first player to hit a creature tags it.
+          state = Loot.damaged(%{state | zone_creatures: zone_creatures}, target_guid, attacker_guid)
+          creature = get_in(state.zone_creatures.creatures, [target_guid, :entity])
           {result, credit_kill(state, Enum.reject([attacker_guid | info.participants], &is_nil/1), creature)}
+
+        {{:ok, _, _} = result, zone_creatures} ->
+          {result, Loot.damaged(%{state | zone_creatures: zone_creatures}, target_guid, attacker_guid)}
 
         {result, zone_creatures} ->
           {result, %{state | zone_creatures: zone_creatures}}
@@ -1835,12 +1853,13 @@ defmodule BezgelorWorld.Zone.Instance do
   @xp_reason_kill_creature 2
 
   # Kill rewards for every player on the creature's threat list, and the
-  # killer: quest kill credit (NexusForever UnitEntity.RewardKiller) and
-  # experience (BezgelorWorld.KillExperience; a TODO in NexusForever).
+  # killer: loot (BezgelorWorld.Zone.Loot: pinatas for the tagger or every
+  # contributor's party), quest kill credit (NexusForever
+  # UnitEntity.RewardKiller) and experience (BezgelorWorld.KillExperience; a
+  # TODO in NexusForever).
   defp credit_kill(state, [killer | _] = guids, %Entity{creature_id: creature_id} = creature)
        when is_integer(creature_id) do
-    if Map.has_key?(state.player_info, killer),
-      do: give_loot(state, killer, KillLoot.roll(creature_id, creature.level || 1))
+    state = Loot.killed(state, killer, guids, creature)
 
     # Group members near the kill share it (BezgelorWorld.Group.ZoneHooks).
     state
@@ -1867,44 +1886,6 @@ defmodule BezgelorWorld.Zone.Instance do
       %{^guid => %{character: %{id: id}}} -> Progress.publish(id, event)
       _ -> :ok
     end
-  end
-
-  # The killer's loot (BezgelorWorld.KillLoot), straight into its purse and bag:
-  # ServerChannelUpdateLoot + ServerCombatReward for credits (NexusForever
-  # CurrencyManager with isLoot), ServerItemAdd (reason Loot) for items.
-  defp give_loot(state, guid, %{credits: credits, items: items}) do
-    character_id = state.player_info |> Map.get(guid, %{}) |> Map.get(:character, %{}) |> Map.get(:id)
-
-    if is_integer(character_id) do
-      if credits > 0 do
-        case BezgelorDb.Inventory.modify_currency(character_id, :gold, credits) do
-          {:ok, currency} ->
-            Progress.publish(character_id, {:currency, 1, credits})
-            send_packet_to_player(state, guid, %ServerChannelUpdateLoot{currency_id: 1, amount: credits})
-            send_packet_to_player(state, guid, ServerCombatReward.currency(1, currency.gold))
-
-          error ->
-            Logger.debug("Loot credits for #{guid} not added: #{inspect(error)}")
-        end
-      end
-
-      Enum.each(items, fn {item_id, count} ->
-        model = BezgelorWorld.Inventory.load(character_id)
-
-        with {:ok, model} <- BezgelorWorld.Inventory.create(model, item_id, count, :loot),
-             {:ok, packets} <- BezgelorWorld.Inventory.commit(model) do
-          Enum.each(packets, &send_packet_to_player(state, guid, &1))
-        else
-          error -> Logger.debug("Loot item #{item_id} for #{guid} not added: #{inspect(error)}")
-        end
-      end)
-    end
-
-    :ok
-  rescue
-    error ->
-      Logger.warning("Loot for #{guid} failed: #{Exception.message(error)}")
-      :ok
   end
 
   # Property 7 (BaseHealth).

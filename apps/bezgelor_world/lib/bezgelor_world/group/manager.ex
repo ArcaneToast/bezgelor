@@ -22,6 +22,7 @@ defmodule BezgelorWorld.Group.Manager do
 
   @table __MODULE__.Members
   @tick_ms 1_000
+  @loot_fields [:loot_rule, :loot_rule_threshold, :loot_threshold, :leader]
 
   ## Client API
 
@@ -44,6 +45,22 @@ defmodule BezgelorWorld.Group.Manager do
   def group_id(cid) do
     case :ets.lookup(@table, cid) do
       [{^cid, group_id, _members}] -> group_id
+      [] -> nil
+    end
+  rescue
+    ArgumentError -> nil
+  end
+
+  @doc """
+  A group's loot settings (ETS read): `%{loot_rule, loot_rule_threshold,
+  loot_threshold, leader}` (leader is a character id), or nil.
+  """
+  @spec loot_settings(non_neg_integer() | nil) :: map() | nil
+  def loot_settings(nil), do: nil
+
+  def loot_settings(group_id) do
+    case :ets.lookup(@table, {:group, group_id}) do
+      [{_, settings}] -> settings
       [] -> nil
     end
   rescue
@@ -178,6 +195,14 @@ defmodule BezgelorWorld.Group.Manager do
 
     for {cid, group_id} <- new.membership do
       :ets.insert(@table, {cid, group_id, Core.member_ids(new, group_id)})
+    end
+
+    # Each group's loot rules and leader, for the zones' loot (Zone.Loot).
+    for group_id <- Map.keys(old.groups), not Map.has_key?(new.groups, group_id),
+        do: :ets.delete(@table, {:group, group_id})
+
+    for {group_id, group} <- new.groups do
+      :ets.insert(@table, {{:group, group_id}, Map.take(group, @loot_fields)})
     end
 
     :ok

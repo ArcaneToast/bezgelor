@@ -42,6 +42,8 @@ defmodule BezgelorWorld.Application do
       BezgelorWorld.Group.Manager,
       # Mail across characters and zones: pushes, timed delivery, expiry, send rate limit
       BezgelorWorld.Mail.Service,
+      # Recent loot hand-outs for the portal (an ETS window the zones write to)
+      BezgelorWorld.Loot.DropLog,
       # Per-player progression (achievements, titles, reputation): trackers are
       # found by character id and supervised apart from connections and zones
       {Registry, keys: :unique, name: BezgelorWorld.Progress.Registry},

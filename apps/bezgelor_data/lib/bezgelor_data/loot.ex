@@ -1,0 +1,235 @@
+defmodule BezgelorData.Loot do
+  @moduledoc """
+  The generated loot tables (`priv/data/loot/*.json`, written by
+  `tools/loot/generate_loot_tables.py` from the client tables): creature
+  model families and their junk, survivalist material tiers, runecrafting
+  signs, the open-world gear pool (Item2.itemSourceId 77) and the loot pinata
+  creatures (LootPinataInfo).
+
+  Rates are not here: they are config (`BezgelorWorld.Loot.Config`).
+
+  Loaded once into `:persistent_term` on first use (read-mostly, shared by
+  every zone process); `reload/0` re-reads the files.
+  """
+
+  require Logger
+
+  @key {__MODULE__, :tables}
+  @files ~w(families materials gear pinata meta)
+
+  @type item :: %{optional(atom()) => term(), id: pos_integer(), q: pos_integer(), pl: non_neg_integer()}
+
+  # -- families -------------------------------------------------------------------
+
+  @doc "The family key of a Creature2ModelInfo (`\"yeti\"`, `\"humanoid\"`), or nil (objects)."
+  @spec family_for_model(non_neg_integer() | nil) :: String.t() | nil
+  def family_for_model(nil), do: nil
+  def family_for_model(model_id), do: Map.get(tables().models, model_id)
+
+  @doc "A family: `%{display, body, junk}`, or nil."
+  @spec family(String.t() | nil) :: map() | nil
+  def family(nil), do: nil
+  def family(key), do: Map.get(tables().families, key)
+
+  @doc "All families, keyed by family key."
+  @spec families() :: %{String.t() => map()}
+  def families, do: tables().families
+
+  @doc "Grey junk not named after any family, for a body type (`\"beast\"`, `\"humanoid\"`...)."
+  @spec generic_junk(String.t()) :: [item()]
+  def generic_junk(body), do: Map.get(tables().generic_junk, body, [])
+
+  # -- materials ------------------------------------------------------------------
+
+  @doc "Survivalist material tiers of a kind (`\"leather\"`, `\"pelt\"`, `\"bone\"`, `\"meat\"`, ...)."
+  @spec material_tiers(String.t()) :: [item()]
+  def material_tiers(kind), do: Map.get(tables().materials.tiers, kind, [])
+
+  @doc "The material kinds a body type yields (`\"beast\"` -> leather, pelt, bone, meat)."
+  @spec body_materials(String.t()) :: [String.t()]
+  def body_materials(body), do: Map.get(tables().materials.body_materials, body, [])
+
+  @doc "Meats named after a family (`\"girok\"` -> Girrok Chuck ...)."
+  @spec family_meat(String.t()) :: [item()]
+  def family_meat(key), do: Map.get(tables().materials.family_meat, key, [])
+
+  @doc "Runecrafting elemental signs."
+  @spec signs() :: [item()]
+  def signs, do: tables().materials.signs
+
+  # -- gear ------------------------------------------------------------------------
+
+  @doc """
+  World-drop gear of `quality` whose required level is within `min..max`.
+  Each item: `%{id, q, pl, rl, family, category, type, prof, class, name}`
+  (`prof`: the ItemProficiency bit a class needs).
+  """
+  @spec gear(pos_integer(), integer(), integer()) :: [map()]
+  def gear(quality, min, max) do
+    by_level = Map.get(tables().gear.by_quality, quality, %{})
+    Enum.flat_map(max(min, 0)..max(max, 0)//1, &Map.get(by_level, &1, []))
+  end
+
+  @doc "A class's item proficiency mask (Class.startingItemProficiencies), 0 when unknown."
+  @spec class_proficiency(non_neg_integer() | nil) :: non_neg_integer()
+  def class_proficiency(nil), do: 0
+  def class_proficiency(class_id), do: Map.get(tables().gear.class_proficiency, class_id, 0)
+
+  @doc "Can a class use a gear item (no proficiency needed, or one it has)?"
+  @spec usable_by?(map(), non_neg_integer() | nil) :: boolean()
+  def usable_by?(%{prof: 0}, _class), do: true
+  def usable_by?(%{prof: prof}, class), do: Bitwise.band(prof, class_proficiency(class)) != 0
+  def usable_by?(_item, _class), do: true
+
+  @doc "A world-drop gear item by id, or nil."
+  @spec gear_item(non_neg_integer()) :: map() | nil
+  def gear_item(id), do: Map.get(tables().gear.by_id, id)
+
+  # -- pinatas ---------------------------------------------------------------------
+
+  @doc """
+  The Creature2 a dropped item shows as (LootPinataInfo, most specific match
+  first: item, type, category, family; else the generic white item pinata).
+  `item` is `%{id, type_id, category_id, family_id}` (as `BezgelorData` items).
+  """
+  @spec pinata_creature(map()) :: non_neg_integer()
+  def pinata_creature(item) do
+    p = tables().pinata
+
+    Map.get(p.by_item, item[:id]) || Map.get(p.by_type, item[:type_id]) ||
+      Map.get(p.by_category, item[:category_id]) || Map.get(p.by_family, item[:family_id]) ||
+      p.default
+  end
+
+  @doc """
+  The money pinata for an amount of credits (copper): platinum from 100 gold,
+  gold from 1 gold (10 000 copper), silver from 1 silver (100), else copper.
+  """
+  @spec cash_pinata_creature(non_neg_integer()) :: non_neg_integer()
+  def cash_pinata_creature(amount) do
+    cash = tables().pinata.cash
+
+    cond do
+      amount >= 1_000_000 -> cash["platinum"]
+      amount >= 10_000 -> cash["gold"]
+      amount >= 100 -> cash["silver"]
+      true -> cash["copper"]
+    end || tables().pinata.default
+  end
+
+  @doc "The LootPinataInfo rows (for the portal)."
+  @spec pinata_rows() :: [map()]
+  def pinata_rows, do: tables().pinata.rows
+
+  @doc "The generator's meta (version, source checksums, counts)."
+  @spec meta() :: map()
+  def meta, do: tables().meta
+
+  # -- loading -----------------------------------------------------------------------
+
+  @doc "Re-read the loot files."
+  @spec reload() :: :ok
+  def reload do
+    :persistent_term.put(@key, load())
+    :ok
+  end
+
+  defp tables do
+    case :persistent_term.get(@key, nil) do
+      nil ->
+        tables = load()
+        :persistent_term.put(@key, tables)
+        tables
+
+      tables ->
+        tables
+    end
+  end
+
+  defp load do
+    dir = Application.app_dir(:bezgelor_data, "priv/data/loot")
+
+    raw =
+      Map.new(@files, fn name ->
+        path = Path.join(dir, name <> ".json")
+
+        data =
+          case File.read(path) do
+            {:ok, binary} ->
+              Jason.decode!(binary)
+
+            {:error, reason} ->
+              Logger.warning("[Loot] #{path} not loaded: #{inspect(reason)}")
+              %{}
+          end
+
+        {name, data}
+      end)
+
+    families = raw["families"]
+    materials = raw["materials"]
+    gear = raw["gear"]
+    pinata = raw["pinata"]
+
+    gear_items = Enum.map(Map.get(gear, "items", []), &atomize/1)
+
+    %{
+      models: Map.new(Map.get(families, "models", %{}), fn {k, v} -> {String.to_integer(k), v} end),
+      families:
+        Map.new(Map.get(families, "families", %{}), fn {k, f} ->
+          {k, %{display: f["display"], body: f["body"], junk: Enum.map(f["junk"], &atomize/1)}}
+        end),
+      generic_junk:
+        Map.new(Map.get(families, "generic_junk", %{}), fn {k, v} -> {k, Enum.map(v, &atomize/1)} end),
+      materials: %{
+        tiers: Map.new(Map.get(materials, "tiers", %{}), fn {k, v} -> {k, Enum.map(v, &atomize/1)} end),
+        family_meat:
+          Map.new(Map.get(materials, "family_meat", %{}), fn {k, v} -> {k, Enum.map(v, &atomize/1)} end),
+        signs: Enum.map(Map.get(materials, "signs", []), &atomize/1),
+        body_materials: Map.get(materials, "body_materials", %{})
+      },
+      gear: %{
+        class_proficiency:
+          Map.new(Map.get(gear, "class_proficiency", %{}), fn {k, v} -> {String.to_integer(k), v} end),
+        by_quality:
+          gear_items
+          |> Enum.group_by(& &1.q)
+          |> Map.new(fn {q, items} -> {q, Enum.group_by(items, & &1.rl)} end),
+        by_id: Map.new(gear_items, &{&1.id, &1})
+      },
+      pinata: pinata_index(pinata),
+      meta: Map.get(raw, "meta", %{})
+    }
+  end
+
+  defp pinata_index(pinata) do
+    rows = Enum.map(Map.get(pinata, "rows", []), &atomize/1)
+
+    # The lowest row id wins where several rows share a key.
+    index = fn field ->
+      rows
+      |> Enum.filter(&(Map.get(&1, field, 0) > 0 and only?(&1, field)))
+      |> Enum.sort_by(& &1.id, :desc)
+      |> Map.new(&{Map.fetch!(&1, field), &1.creature_id})
+    end
+
+    %{
+      rows: rows,
+      by_item: index.(:item_id),
+      by_type: index.(:type),
+      by_category: index.(:category),
+      by_family: index.(:family),
+      cash: Map.get(pinata, "cash", %{}),
+      default: Map.get(pinata, "default", 0)
+    }
+  end
+
+  # A row keyed by `field` alone, or by `field` plus coarser keys (a type row
+  # that also names its category and family still matches on the type).
+  defp only?(row, :item_id), do: row.item_id > 0
+  defp only?(row, :type), do: row.item_id == 0
+  defp only?(row, :category), do: row.item_id == 0 and row.type == 0
+  defp only?(row, :family), do: row.item_id == 0 and row.type == 0 and row.category == 0
+
+  defp atomize(map) when is_map(map), do: Map.new(map, fn {k, v} -> {String.to_atom(k), v} end)
+end

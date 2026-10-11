@@ -1,0 +1,273 @@
+defmodule BezgelorWorld.Loot.Roller do
+  @moduledoc """
+  Rolls a creature's loot (pure; the random source is a function, so tests and
+  the portal's drop simulator can seed it). Tables come from
+  `BezgelorData.Loot` (generated from the client tables), rates from
+  `BezgelorWorld.Loot.Config` (designed, in `docs/design/designed-values.md`).
+
+  One kill gives, for one looting party (a player, or a group):
+
+    * **credits**, always: factor x level^exponent x difficulty weight, +-spread,
+      times the realm credits multiplier;
+    * **junk** (tier chance, up to `junk_max`): the family's grey and white
+      items ("Gnarled Yeti Claws", "Tuft of Yeti Fur") whose power level is
+      near the creature's level; families with none use generic junk of their
+      body type (humanoids: insignia, keepsakes, fetishes);
+    * **materials** (beasts, birds, bugs, fish): a survivalist material of the
+      body type (leather, pelt, bone, meat; poultry; bug meat; fish), the
+      highest tier at or below the level, or a meat named after the family;
+    * **a sign** (tier chance): a runecrafting elemental sign of the level's tier;
+    * **gear**: open-world drops (Item2.itemSourceId 77) of the rolled quality
+      whose required level is within the band below the creature's level,
+      usable by the looter's class (`:classes`) - armor weight and weapon by
+      ItemProficiency - for the `smart_loot` share of rolls.
+
+  Quest items aren't rolled here: `BezgelorWorld.Zone.PlayerQuests.quest_drops/2`.
+  """
+
+  alias BezgelorData.Loot
+  alias BezgelorWorld.Loot.{Config, Profile}
+
+  @type drop :: %{
+          kind: :cash | :item,
+          item_id: non_neg_integer(),
+          count: pos_integer(),
+          quality: non_neg_integer(),
+          source: :credits | :junk | :material | :sign | :gear
+        }
+
+  @doc """
+  The drops of one kill. Options: `:config` (default `Config.get/0`),
+  `:classes` (class ids of the looters, for smart loot; one is picked per gear
+  roll), `:rand` (a 0-arity function returning a float in [0, 1)).
+  """
+  @spec roll(Profile.t() | nil, keyword()) :: [drop()]
+  def roll(profile, opts \\ [])
+
+  def roll(%Profile{} = profile, opts) do
+    if Profile.lootable?(profile) do
+      config = Keyword.get_lazy(opts, :config, &Config.get/0)
+      rand = Keyword.get(opts, :rand, &:rand.uniform/0)
+      classes = Keyword.get(opts, :classes, [])
+      tier = Config.tier(config, profile.tier)
+      m = Map.get(config, :multipliers, %{})
+
+      List.flatten([
+        credits(profile, config, m, rand),
+        junk(profile, config, tier, m, rand),
+        materials(profile, config, tier, m, rand),
+        sign(profile, tier, m, rand),
+        gear(profile, config, tier, m, classes, rand)
+      ])
+    else
+      []
+    end
+  end
+
+  def roll(_profile, _opts), do: []
+
+  # -- credits ----------------------------------------------------------------------
+
+  @doc "The credits (copper) of a kill before the spread: factor x level^exponent x weight."
+  @spec base_credits(Profile.t(), map()) :: float()
+  def base_credits(%Profile{level: level, weight: weight}, config),
+    do: config.credits_factor * :math.pow(level, config.credits_exponent) * weight
+
+  defp credits(profile, config, m, rand) do
+    base = base_credits(profile, config)
+
+    if base > 0 do
+      spread = config.credits_spread
+      amount = round(base * (1 - spread + 2 * spread * rand.()) * Map.get(m, :credits, 1.0))
+      if amount > 0, do: [%{kind: :cash, item_id: 1, count: max(amount, 1), quality: 0, source: :credits}], else: []
+    else
+      []
+    end
+  end
+
+  # -- junk --------------------------------------------------------------------------
+
+  defp junk(profile, config, tier, m, rand) do
+    if chance?(tier.junk * Map.get(m, :junk, 1.0), rand) do
+      pool = junk_pool(profile, config)
+      count = 1 + pick_int(Map.get(tier, :junk_max, 1), rand)
+
+      if pool == [],
+        do: [],
+        else: for(_ <- 1..count, do: item_drop(pick(pool, rand), 1, :junk))
+    else
+      []
+    end
+  end
+
+  @doc "The junk a profile can drop (family items near its level, or generic ones)."
+  @spec junk_pool(Profile.t(), map()) :: [map()]
+  def junk_pool(%Profile{family: family, body: body, level: level}, config) do
+    family_junk = if family == "humanoid", do: [], else: (Loot.family(family) || %{junk: []}).junk
+    items = if family_junk == [], do: Loot.generic_junk(body || ""), else: family_junk
+    near_level(items, level, config.junk_band_below, config.junk_band_above)
+  end
+
+  # Items whose power level is within the band; else the nearest power level.
+  defp near_level([], _level, _below, _above), do: []
+
+  defp near_level(items, level, below, above) do
+    case Enum.filter(items, &(&1.pl >= level - below and &1.pl <= level + above)) do
+      [] ->
+        nearest = items |> Enum.map(&abs(&1.pl - level)) |> Enum.min()
+        Enum.filter(items, &(abs(&1.pl - level) == nearest))
+
+      within ->
+        within
+    end
+  end
+
+  # -- materials ---------------------------------------------------------------------
+
+  defp materials(%Profile{body: body} = profile, config, tier, m, rand) do
+    kinds = Loot.body_materials(body || "")
+
+    if kinds != [] and chance?(tier.material * Map.get(m, :materials, 1.0), rand) do
+      kind = pick(kinds, rand)
+      count = 1 + pick_int(Map.get(tier, :material_max, 1), rand)
+
+      case material_item(profile, kind, config, rand) do
+        nil -> []
+        item -> [item_drop(item, count, :material)]
+      end
+    else
+      []
+    end
+  end
+
+  @doc "The material of a kind a profile drops (family meat or the level's tier), or nil."
+  @spec material_item(Profile.t(), String.t(), map(), (-> float())) :: map() | nil
+  def material_item(%Profile{family: family, level: level}, kind, config, rand) do
+    family_meat = if kind in ["meat", "poultry", "bug_meat", "fish"], do: Loot.family_meat(family || ""), else: []
+
+    if family_meat != [] and chance?(config.family_meat_chance, rand) do
+      pick(near_level(family_meat, level, 99, 5), rand)
+    else
+      tier_at(Loot.material_tiers(kind), level, rand)
+    end
+  end
+
+  # The highest tier at or below the level (the lowest when the level is below all).
+  defp tier_at([], _level, _rand), do: nil
+
+  defp tier_at(items, level, rand) do
+    below = Enum.filter(items, &(&1.pl <= level))
+    pl = if below == [], do: Enum.min_by(items, & &1.pl).pl, else: Enum.max_by(below, & &1.pl).pl
+    items |> Enum.filter(&(&1.pl == pl)) |> pick(rand)
+  end
+
+  # -- signs -------------------------------------------------------------------------
+
+  defp sign(%Profile{level: level}, tier, m, rand) do
+    if chance?(Map.get(tier, :sign, 0) * Map.get(m, :materials, 1.0), rand) do
+      case tier_at(Loot.signs(), level, rand) do
+        nil -> []
+        item -> [item_drop(item, 1, :sign)]
+      end
+    else
+      []
+    end
+  end
+
+  # -- gear --------------------------------------------------------------------------
+
+  defp gear(profile, config, tier, m, classes, rand) do
+    gm = Map.get(m, :gear, 1.0)
+    rolls = Map.get(tier, :gear_rolls, 0)
+    bands = Map.get(tier, :gear, [])
+
+    rolled =
+      for _ <- List.duplicate(nil, rolls),
+          quality = roll_quality(bands, gm, rand),
+          quality != nil,
+          do: quality
+
+    guaranteed =
+      for _ <- List.duplicate(nil, Map.get(tier, :gear_guaranteed, 0)),
+          do: weighted(Map.get(tier, :gear_weights, []), rand)
+
+    for quality <- rolled ++ guaranteed,
+        quality != nil,
+        item = gear_item(profile, quality, config, classes, rand),
+        item != nil,
+        do: item_drop(item, 1, :gear)
+  end
+
+  @doc """
+  The quality one gear roll gives: `bands` is `[{quality, chance}]` (best
+  first); a single draw falls in one band or none. `nil` = no gear.
+  """
+  @spec roll_quality([{pos_integer(), float()}], float(), (-> float())) :: pos_integer() | nil
+  def roll_quality(bands, multiplier, rand) do
+    r = rand.()
+
+    bands
+    |> Enum.sort_by(fn {q, _} -> -q end)
+    |> Enum.reduce_while(0.0, fn {q, p}, acc ->
+      acc = acc + p * multiplier
+      if r < acc, do: {:halt, {:q, q}}, else: {:cont, acc}
+    end)
+    |> case do
+      {:q, q} -> q
+      _ -> nil
+    end
+  end
+
+  @doc "A gear item of `quality` for a profile and its looters' classes, or nil."
+  @spec gear_item(Profile.t(), pos_integer(), map(), [non_neg_integer()], (-> float())) :: map() | nil
+  def gear_item(%Profile{level: level}, quality, config, classes, rand) do
+    band = config.gear_level_band
+    class = if classes != [] and chance?(config.smart_loot, rand), do: pick(classes, rand)
+    usable = fn items -> if class, do: Enum.filter(items, &Loot.usable_by?(&1, class)), else: items end
+
+    candidates =
+      case usable.(Loot.gear(quality, level - band, level)) do
+        [] -> usable.(Loot.gear(quality, level - band - config.gear_widen, level + config.gear_widen))
+        found -> found
+      end
+
+    if candidates == [], do: nil, else: pick(candidates, rand)
+  end
+
+  # -- helpers -----------------------------------------------------------------------
+
+  defp item_drop(item, count, source) do
+    quality =
+      Map.get(item, :q) ||
+        case BezgelorData.get_item(item.id) do
+          {:ok, i} -> i.quality_id
+          _ -> 1
+        end
+
+    %{kind: :item, item_id: item.id, count: count, quality: quality, source: source}
+  end
+
+  defp chance?(p, rand), do: p >= 1.0 or (p > 0 and rand.() < p)
+
+  defp pick([one], _rand), do: one
+  defp pick(list, rand), do: Enum.at(list, pick_int(length(list), rand))
+
+  # 0..n-1
+  defp pick_int(n, _rand) when n <= 1, do: 0
+  defp pick_int(n, rand), do: min(trunc(rand.() * n), n - 1)
+
+  defp weighted([], _rand), do: nil
+
+  defp weighted(weights, rand) do
+    total = weights |> Enum.map(&elem(&1, 1)) |> Enum.sum()
+    r = rand.() * total
+
+    Enum.reduce_while(weights, 0, fn {q, w}, acc ->
+      if r < acc + w, do: {:halt, {:q, q}}, else: {:cont, acc + w}
+    end)
+    |> case do
+      {:q, q} -> q
+      _ -> weights |> List.last() |> elem(0)
+    end
+  end
+end

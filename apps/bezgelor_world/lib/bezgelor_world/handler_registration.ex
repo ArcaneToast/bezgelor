@@ -31,6 +31,7 @@ defmodule BezgelorWorld.HandlerRegistration do
     ItemDeleteHandler,
     ItemMoveHandler,
     ItemSplitHandler,
+    LootHandler,
     MailHandler,
     NpcHandler,
     PlayerInfoHandler,
@@ -153,7 +154,12 @@ defmodule BezgelorWorld.HandlerRegistration do
     {:client_who_request, SocialHandler.WhoRequest},
     # Cinematics (NexusForever ClientCinematicStateHandler; the queue is the zone's,
     # BezgelorWorld.Zone.ScriptHooks)
-    {:client_cinematic_state, CinematicHandler}
+    {:client_cinematic_state, CinematicHandler},
+    # Loot (not handled in NexusForever; BezgelorWorld.Zone.Loot)
+    {:client_loot_item, LootHandler.LootItem},
+    {:client_loot_vacuum, LootHandler.Vacuum},
+    {:client_loot_roll_action, LootHandler.RollAction},
+    {:client_loot_assign_master, LootHandler.AssignMaster}
   ]
 
   @doc """

@@ -1,0 +1,900 @@
+defmodule BezgelorWorld.Zone.Loot do
+  @moduledoc """
+  Loot inside a zone instance: corpse tags, loot pinatas, pickup, vacuum,
+  group loot rules (need/greed rolls, round robin, master loot), bag-full
+  overflow to mail, and the progression feed. Replaces the old
+  "credits and junk straight into the bag" `KillLoot`.
+
+  The zone calls one function per event: `damaged/3` (a player hit a
+  creature: tagging), `killed/4` (a creature died), `request/3` (the loot
+  messages from `BezgelorWorld.Handler.LootHandler`), `tick/2` (each second:
+  roll and free-for-all timers, pinata expiry, stale tags), `left/2` (logout,
+  teleport) and `introduce/3` (a player entering sees its party's pinatas).
+  Its state lives in `state.loot`. Pure decisions are in
+  `BezgelorWorld.Loot.{Profile, Roller, Rules}`.
+
+  ## What the client expects (decompiled handlers)
+
+    * A drop is a **PinataLoot unit** (EntityType 18; model CreatureId = the
+      LootPinataInfo creature, ItemId, ItemCount, LootType) whose unit id is
+      the drop's LootUnitId. ServerLootNotify (OwnerUnitId = the corpse)
+      registers the drops in the client's loot manager and queues them on the
+      corpse, which "explodes" them when its death animation reaches its loot
+      event (or at once when no such event): the pinata bits fly out.
+    * The client picks up **cash** by itself when the player walks within
+      2 x radius of it (GameFormula 428), and **items** when the player clicks
+      a pinata or presses the Vacuum key (ClientLootVacuum, enabled while a
+      lootable pinata is within 30 units, GameFormula 326). Both send
+      ClientLootItem (or ClientLootVacuum); the server decides.
+    * ServerLootGrant removes the pinata (the client destroys the unit and
+      fires LootTakenBy); the item itself arrives as ServerItemAdd, credits as
+      ServerChannelUpdateLoot + ServerCombatReward.
+    * Rolls: a drop with RequiresRoll is in GameLib.GetLootRolls (the
+      NeedVsGreed popup); ClientLootRollAction answers; ServerLootRoll tells
+      the party each choice; ServerLootWinner ends it (need rolls are sent as
+      value + 100).
+    * Master loot: a drop with a master list is in GameLib.GetMasterLoot;
+      the master's ClientLootAssignMaster picks the member.
+
+  ## Who loots (tagging)
+
+  Solo-rank creatures are "soft kill" (the client's IsSoftKill): every player
+  who fought it (its threat list) gets loot, one roll of the table per party
+  (a player alone, or a group with its members near the corpse). Group and
+  raid creatures are tagged by the first player to hit them
+  (ServerUnitTagOwner 0x093E, which greys the nameplate for everyone else):
+  only that player's party loots. A tag lapses when the creature leaves
+  combat. See `BezgelorWorld.Loot.Profile` and `BezgelorWorld.Loot.Rules`.
+  """
+
+  alias BezgelorCore.{AI, Entity, EntityId}
+  alias BezgelorProtocol.{Connection, PacketWriter}
+
+  alias BezgelorProtocol.Packets.World.{
+    LootItem,
+    ServerChannelUpdateLoot,
+    ServerCombatReward,
+    ServerEntityCreate,
+    ServerEntityDestroy,
+    ServerLootCanLoot,
+    ServerLootGrant,
+    ServerLootNotification,
+    ServerLootNotify,
+    ServerLootRemove,
+    ServerLootRoll,
+    ServerLootWinner,
+    ServerUnitTagOwner
+  }
+
+  alias BezgelorWorld.Group.Manager, as: Groups
+  alias BezgelorWorld.Loot.{Config, DropLog, Profile, Roller, Rules}
+  alias BezgelorWorld.Zone.Creatures
+
+  require Logger
+
+  @realm_id 1
+  @currency_credits 1
+
+  defstruct drops: %{}, tags: %{}, round_robin: %{}
+
+  @type t :: %__MODULE__{}
+
+  @doc "A fresh loot state."
+  def new, do: %__MODULE__{}
+
+  defp loot(state), do: Map.get(state, :loot) || %__MODULE__{}
+  defp put_loot(state, loot), do: Map.put(state, :loot, loot)
+
+  # ---------------------------------------------------------------------------
+  # Tagging
+  # ---------------------------------------------------------------------------
+
+  @doc "A player hit a creature: the first player hit tags it (`{player_guid, group_id}`)."
+  @spec damaged(map(), non_neg_integer(), non_neg_integer()) :: map()
+  def damaged(state, creature_guid, attacker_guid) do
+    l = loot(state)
+
+    with false <- Map.has_key?(l.tags, creature_guid),
+         true <- EntityId.player?(attacker_guid),
+         %{character: %{id: cid}} <- state.player_info[attacker_guid] do
+      group_id = Groups.group_id(cid) || 0
+      tag = {attacker_guid, group_id}
+      state = set_creature_tag(state, creature_guid, tag)
+      :telemetry.execute([:bezgelor, :loot, :tag], %{count: 1}, %{zone_id: state.zone_id})
+      Logger.debug("[Loot] #{creature_guid} tagged by #{attacker_guid} (group #{group_id})")
+      put_loot(state, %{loot(state) | tags: Map.put(l.tags, creature_guid, tag)})
+    else
+      _ -> state
+    end
+  end
+
+  defp set_creature_tag(state, creature_guid, {unit, group}) do
+    packet = %ServerUnitTagOwner{unit_id: creature_guid, tag_owner_unit_id: unit, group_tag_owner: group}
+    data = encode(packet)
+
+    for pid <- BezgelorWorld.CreatureViewers.viewers(creature_guid),
+        do: Connection.send_packet(pid, :server_unit_tag_owner, data)
+
+    tag = if unit == 0 and group == 0, do: nil, else: {unit, group}
+
+    %{
+      state
+      | zone_creatures:
+          Creatures.update(state.zone_creatures, creature_guid, &Map.put(&1, :tag, tag))
+    }
+  end
+
+  defp clear_tag(state, creature_guid) do
+    l = loot(state)
+
+    if Map.has_key?(l.tags, creature_guid) do
+      state
+      |> set_creature_tag(creature_guid, {0, 0})
+      |> put_loot(%{l | tags: Map.delete(l.tags, creature_guid)})
+    else
+      state
+    end
+  end
+
+  # ---------------------------------------------------------------------------
+  # Kills
+  # ---------------------------------------------------------------------------
+
+  @doc """
+  A creature died: roll its loot for each looting party and drop the pinatas.
+  `killer` and `guids` are the killer and the creature's threat list.
+  """
+  @spec killed(map(), non_neg_integer(), [non_neg_integer()], Entity.t()) :: map()
+  def killed(state, killer, guids, %Entity{creature_id: creature_id} = creature) when is_integer(creature_id) do
+    l = loot(state)
+    tag = Map.get(l.tags, creature.guid)
+    state = put_loot(state, %{l | tags: Map.delete(l.tags, creature.guid)})
+    state = %{state | zone_creatures: Creatures.update(state.zone_creatures, creature.guid, &Map.delete(&1, :tag))}
+    config = Config.get()
+    profile = Profile.for_creature(creature_id, creature.level || 1, config)
+
+    if Profile.lootable?(profile) do
+      parties = parties(state, profile, tag, Enum.uniq([killer | guids]), creature.position, config)
+      Enum.reduce(parties, state, &drop_for_party(&2, &1, profile, creature, config))
+    else
+      state
+    end
+  rescue
+    error ->
+      Logger.warning("[Loot] Loot for #{creature.guid} failed: #{Exception.format(:error, error, __STACKTRACE__)}")
+      state
+  end
+
+  def killed(state, _killer, _guids, _creature), do: state
+
+  # The looting parties: `%{members: [guid], group_id, settings}`.
+  defp parties(state, profile, tag, contributors, position, config) do
+    players = Enum.filter(contributors, &Map.has_key?(state.player_info, &1))
+
+    tagged =
+      case {profile.hard_tag, tag} do
+        {true, {tagger, group_id}} -> party_of(state, tagger, group_id, position, config)
+        _ -> nil
+      end
+
+    if tagged do
+      [tagged]
+    else
+      players
+      |> Enum.map(&party_of(state, &1, current_group(state, &1), position, config))
+      |> Enum.reject(&is_nil/1)
+      |> Enum.uniq_by(& &1.key)
+    end
+  end
+
+  defp current_group(state, guid) do
+    case state.player_info[guid] do
+      %{character: %{id: cid}} -> Groups.group_id(cid) || 0
+      _ -> 0
+    end
+  end
+
+  # A player's party: alone, or its group's members in this instance near the corpse.
+  defp party_of(state, guid, group_id, position, config) do
+    settings = if group_id not in [0, nil], do: Groups.loot_settings(group_id)
+
+    cond do
+      settings != nil ->
+        cid = get_in(state.player_info, [guid, :character, :id])
+        member_cids = if cid, do: Groups.members(cid), else: []
+
+        members =
+          for mcid <- member_cids,
+              mguid = EntityId.player(mcid),
+              eligible?(state, mguid, position, config.group_range),
+              do: mguid
+
+        members = if members == [] and Map.has_key?(state.player_info, guid), do: [guid], else: members
+
+        if members == [],
+          do: nil,
+          else: %{
+            key: {:group, group_id},
+            group_id: group_id,
+            members: Enum.sort(members),
+            settings: settings
+          }
+
+      Map.has_key?(state.player_info, guid) ->
+        %{key: {:solo, guid}, group_id: nil, members: [guid], settings: nil}
+
+      true ->
+        nil
+    end
+  end
+
+  defp eligible?(state, guid, position, range) do
+    with %{ghost: nil} <- state.player_info[guid],
+         %Entity{position: p, health: h} when is_integer(h) and h > 0 <- state.entities[guid] do
+      distance(p, position) <= range
+    else
+      _ -> false
+    end
+  end
+
+  defp drop_for_party(state, party, profile, creature, config) do
+    classes = for g <- party.members, c = get_in(state.player_info, [g, :character, :class]), do: c
+    drops = Roller.roll(profile, config: config, classes: classes)
+    now = now()
+
+    {entries, rr} =
+      Enum.map_reduce(drops, Map.get(loot(state).round_robin, party.group_id, 0), fn drop, rr ->
+        rule = Rules.rule_for(if(drop.kind == :cash, do: :cash, else: drop.quality), party.settings)
+        master = leader_guid(party)
+
+        {rule_state, rr} =
+          Rules.open(rule, party.members, %{
+            now: now,
+            round_robin: rr,
+            round_robin_ffa_after_ms: config.round_robin_ffa_after_ms,
+            roll_time_ms: config.roll_time_ms,
+            master_ffa_after_ms: config.master_ffa_after_ms,
+            master: master
+          })
+
+        guid = BezgelorWorld.WorldManager.generate_guid(:object)
+
+        entry =
+          Map.merge(rule_state, %{
+            id: guid,
+            owner: creature.guid,
+            creature_id: creature.creature_id,
+            position: scatter(creature.position, config.pinata_scatter),
+            drop: drop,
+            members: party.members,
+            group_id: party.group_id,
+            pinata_creature: pinata_creature(drop),
+            created_at: now,
+            expires_at: now + config.pinata_lifetime_ms
+          })
+
+        {entry, rr}
+      end)
+
+    l = loot(state)
+
+    l = %{
+      l
+      | drops: Enum.reduce(entries, l.drops, &Map.put(&2, &1.id, &1)),
+        round_robin: if(party.group_id, do: Map.put(l.round_robin, party.group_id, rr), else: l.round_robin)
+    }
+
+    state = put_loot(state, l)
+    show(state, entries, party.members)
+
+    for e <- entries do
+      :telemetry.execute([:bezgelor, :loot, :drop], %{count: e.drop.count}, %{
+        tier: profile.tier,
+        source: e.drop.source,
+        quality: e.drop.quality,
+        creature_id: profile.creature_id,
+        zone_id: state.zone_id
+      })
+    end
+
+    if entries != [] do
+      Logger.info(
+        "[Loot] #{profile.name || profile.creature_id} (#{profile.tier}, level #{profile.level}) dropped " <>
+          Enum.map_join(entries, ", ", &describe(&1.drop)) <> " for #{inspect(party.members)}",
+        zone_id: state.zone_id
+      )
+    end
+
+    state
+  end
+
+  defp leader_guid(%{settings: %{leader: leader}}) when is_integer(leader), do: EntityId.player(leader)
+  defp leader_guid(_party), do: nil
+
+  # The pinatas appear for `viewers`: one EntityCreate per drop (the same for
+  # everyone, encoded once) and one ServerLootNotify per viewer (who may loot
+  # what differs).
+  defp show(_state, [], _viewers), do: :ok
+
+  defp show(state, entries, viewers) do
+    creates = Enum.map(entries, &{:server_entity_create, encode(pinata_create(&1))})
+
+    for guid <- viewers, %{connection: c} <- [state.player_info[guid]] do
+      Enum.each(creates, fn {op, data} -> Connection.send_packet(c, op, data) end)
+
+      entries
+      |> Enum.group_by(& &1.owner)
+      |> Enum.each(fn {owner, es} ->
+        send_packet(c, %ServerLootNotify{
+          owner_unit_id: owner,
+          parent_unit_id: 0,
+          explosion: false,
+          items: Enum.map(es, &loot_item(&1, guid))
+        })
+      end)
+    end
+
+    :ok
+  end
+
+  defp pinata_create(entry) do
+    {item_id, count, type} =
+      case entry.drop do
+        %{kind: :cash, count: amount} -> {@currency_credits, amount, LootItem.type_id(:cash)}
+        %{item_id: id, count: n} -> {id, n, LootItem.type_id(:static_item)}
+      end
+
+    ServerEntityCreate.pinata_loot(entry.id, %{
+      creature_id: entry.pinata_creature,
+      item_id: item_id,
+      item_count: count,
+      loot_type: type,
+      position: entry.position
+    })
+  end
+
+  # The LootItem `viewer` is told about.
+  defp loot_item(entry, viewer) do
+    {type, item_id} =
+      if entry.drop.kind == :cash,
+        do: {LootItem.type_id(:cash), @currency_credits},
+        else: {LootItem.type_id(:static_item), entry.drop.item_id}
+
+    rolling? = entry.state == :rolling
+
+    %LootItem{
+      loot_unit_id: entry.id,
+      type: type,
+      item_id: item_id,
+      amount: entry.drop.count,
+      can_loot: entry.state == :open and MapSet.member?(entry.can_loot, viewer),
+      requires_roll: rolling? and MapSet.member?(Map.get(entry, :rollers, MapSet.new()), viewer),
+      only_master_lootable: entry.state == :master,
+      explosion: false,
+      roll_time: if(rolling?, do: max(entry.roll_deadline - now(), 0), else: 0),
+      master_list: if(entry.state == :master, do: Enum.map(entry.members, &identity/1), else: [])
+    }
+  end
+
+  defp identity(guid), do: {@realm_id, character_id(guid)}
+
+  # A player's unit id is 0x2000_0000 + its character id (BezgelorCore.EntityId).
+  defp character_id(guid), do: if(EntityId.player?(guid), do: guid - EntityId.player(1) + 1, else: 0)
+
+  # ---------------------------------------------------------------------------
+  # Requests
+  # ---------------------------------------------------------------------------
+
+  @doc """
+  A loot message from `guid`'s client: `{:loot_item, loot_unit_id}`,
+  `:vacuum`, `{:roll, loot_unit_id, :need | :greed | :pass}` or
+  `{:assign, loot_unit_id, character_id}`.
+  """
+  @spec request(map(), non_neg_integer(), term()) :: map()
+  def request(state, guid, {:loot_item, loot_id}) do
+    config = Config.get()
+
+    case check_take(state, guid, loot_id, config) do
+      {:ok, entry} -> grant(state, entry, guid, :pickup)
+      {:error, reason} -> refuse(state, guid, :loot_item, reason)
+    end
+  end
+
+  def request(state, guid, :vacuum) do
+    config = Config.get()
+
+    loot(state).drops
+    |> Map.values()
+    |> Enum.filter(&(guid in &1.members))
+    |> Enum.sort_by(& &1.id)
+    |> Enum.reduce(state, fn entry, state ->
+      case check_take(state, guid, entry.id, config) do
+        {:ok, entry} -> grant(state, entry, guid, :vacuum)
+        {:error, _} -> state
+      end
+    end)
+  end
+
+  def request(state, guid, {:roll, loot_id, action}) do
+    with {:ok, entry} <- fetch(state, loot_id),
+         true <- guid in entry.members || {:error, :not_in_party},
+         need_ok = need_allowed?(state, guid, entry),
+         {:ok, entry, taken} <- Rules.choose(entry, guid, action, need_ok, &:rand.uniform/0) do
+      state = put_drop(state, entry)
+      broadcast(state, entry.members, %ServerLootRoll{
+        loot_unit_id: entry.id,
+        realm_id: @realm_id,
+        character_id: character_id(guid),
+        item_id: entry.drop.item_id,
+        action: taken
+      })
+
+      :telemetry.execute([:bezgelor, :loot, :roll], %{count: 1}, %{action: taken, zone_id: state.zone_id})
+      Logger.debug("[Loot] #{guid} rolled #{taken} on #{entry.id}")
+      if Rules.rolls_complete?(entry), do: resolve_roll(state, entry), else: state
+    else
+      {:error, reason} -> refuse(state, guid, :roll, reason)
+      _ -> refuse(state, guid, :roll, :unknown)
+    end
+  end
+
+  def request(state, guid, {:assign, loot_id, target_character_id}) do
+    config = Config.get()
+    target = if is_integer(target_character_id) and target_character_id > 0, do: EntityId.player(target_character_id)
+
+    with {:ok, entry} <- fetch(state, loot_id),
+         true <- (entry.state == :master and entry.master == guid) || {:error, :not_master},
+         true <- target in entry.members || {:error, :not_in_party},
+         true <- eligible?(state, target, entry.position, config.group_range) || {:error, :out_of_range} do
+      state = grant(state, entry, target, :master)
+
+      broadcast(state, entry.members, %ServerLootWinner{
+        loot_unit_id: entry.id,
+        winner: {@realm_id, target_character_id, ServerLootWinner.no_roll()},
+        item_id: entry.drop.item_id,
+        other_rolls: []
+      })
+
+      state
+    else
+      {:error, reason} -> refuse(state, guid, :assign, reason)
+      _ -> refuse(state, guid, :assign, :unknown)
+    end
+  end
+
+  def request(state, _guid, _other), do: state
+
+  defp check_take(state, guid, loot_id, config) do
+    with {:ok, entry} <- fetch(state, loot_id),
+         true <- guid in entry.members || {:error, :not_in_party},
+         %{ghost: nil} <- state.player_info[guid] || {:error, :not_here},
+         %Entity{position: p, health: h} when is_integer(h) and h > 0 <- state.entities[guid] || {:error, :dead},
+         true <- distance(p, entry.position) <= config.loot_range || {:error, :out_of_range},
+         true <- entry.state == :open || {:error, entry.state},
+         true <- MapSet.member?(entry.can_loot, guid) || {:error, :not_yours} do
+      {:ok, entry}
+    else
+      {:error, _} = error -> error
+      %{} -> {:error, :dead}
+      _ -> {:error, :dead}
+    end
+  end
+
+  defp fetch(state, loot_id) do
+    case Map.fetch(loot(state).drops, loot_id) do
+      {:ok, entry} -> {:ok, entry}
+      :error -> {:error, :no_such_loot}
+    end
+  end
+
+  defp need_allowed?(state, guid, %{drop: %{kind: :item, item_id: item_id}}) do
+    class = get_in(state.player_info, [guid, :character, :class])
+
+    case BezgelorData.Loot.gear_item(item_id) do
+      nil -> true
+      item -> BezgelorData.Loot.usable_by?(item, class)
+    end
+  end
+
+  defp need_allowed?(_state, _guid, _entry), do: true
+
+  defp refuse(state, guid, what, reason) do
+    cid = get_in(state.player_info, [guid, :character, :id])
+    Logger.warning("[Loot] #{what} by #{guid} refused: #{inspect(reason)}", character_id: cid, zone_id: state.zone_id)
+    :telemetry.execute([:bezgelor, :loot, :refused], %{count: 1}, %{what: what, reason: reason})
+    state
+  end
+
+  # ---------------------------------------------------------------------------
+  # Granting
+  # ---------------------------------------------------------------------------
+
+  # Give a drop to `recipient` and remove its pinata.
+  defp grant(state, entry, recipient, how) do
+    case deliver(state, entry, recipient, how) do
+      {:ok, state} ->
+        state = remove_drop(state, entry.id)
+
+        broadcast(state, entry.members, %ServerLootGrant{
+          owner_unit_id: entry.owner,
+          looter_unit_id: recipient,
+          item: %{loot_item(entry, recipient) | can_loot: true}
+        })
+
+        notification = %ServerLootNotification{
+          loot_unit_id: entry.id,
+          item_id: if(entry.drop.kind == :cash, do: @currency_credits, else: entry.drop.item_id),
+          amount: entry.drop.count,
+          looter_unit_id: recipient,
+          type: if(entry.drop.kind == :cash, do: LootItem.type_id(:cash), else: LootItem.type_id(:static_item))
+        }
+
+        broadcast(state, entry.members -- [recipient], notification)
+
+        :telemetry.execute([:bezgelor, :loot, :pickup], %{count: entry.drop.count}, %{
+          how: how,
+          quality: entry.drop.quality,
+          kind: entry.drop.kind,
+          zone_id: state.zone_id
+        })
+
+        state
+
+      {:error, reason} ->
+        refuse(state, recipient, how, reason)
+    end
+  end
+
+  # Credits: split between the party members near the pinata.
+  defp deliver(state, %{drop: %{kind: :cash, count: amount}} = entry, recipient, how) do
+    config = Config.get()
+    sharers = Enum.filter(entry.members, &(&1 == recipient or eligible?(state, &1, entry.position, config.group_range)))
+    sharers = if recipient in sharers, do: sharers, else: [recipient | sharers]
+    share = div(amount, length(sharers))
+    remainder = amount - share * length(sharers)
+
+    Enum.each(sharers, fn guid ->
+      give_credits(state, guid, if(guid == recipient, do: share + remainder, else: share), entry, how)
+    end)
+
+    {:ok, state}
+  end
+
+  defp deliver(state, %{drop: %{kind: :item, item_id: item_id, count: count, quality: q}} = entry, recipient, how) do
+    with %{character: %{id: cid} = character, connection: conn} <- state.player_info[recipient] do
+      model = BezgelorWorld.Inventory.load(cid)
+
+      result =
+        with {:ok, model} <- BezgelorWorld.Inventory.create(model, item_id, count, :loot),
+             {:ok, packets} <- BezgelorWorld.Inventory.commit(model) do
+          Enum.each(packets, &send_packet(conn, &1))
+          :bag
+        end
+
+      case result do
+        :bag ->
+          log_item(state, character, entry, how)
+          GenServer.cast(self(), {:quest_event, recipient, {:items_changed, [item_id]}})
+          BezgelorWorld.Progress.publish(cid, {:loot, item_id, count, q})
+          {:ok, state}
+
+        {:error, :item_inventory_full} ->
+          overflow(state, character, entry, how)
+
+        error ->
+          {:error, {:inventory, error}}
+      end
+    else
+      _ -> {:error, :not_here}
+    end
+  end
+
+  # Bags full: the item comes by mail.
+  defp overflow(state, character, %{drop: %{item_id: item_id, count: count, quality: q}} = entry, how) do
+    case BezgelorWorld.Mail.send_system(character.id,
+           sender: {:name, "Loot"},
+           subject: "Loot: your bags were full",
+           message: "This was waiting for you when your bags were full.",
+           items: [{item_id, count}],
+           source: "loot"
+         ) do
+      {:ok, _mail} ->
+        Logger.info("[Loot] #{character.name}'s bags are full: item #{item_id} x#{count} sent by mail",
+          character_id: character.id
+        )
+
+        :telemetry.execute([:bezgelor, :loot, :overflow], %{count: count}, %{item_id: item_id})
+        log_item(state, character, entry, {:mail, how})
+        BezgelorWorld.Progress.publish(character.id, {:loot, item_id, count, q})
+        {:ok, state}
+
+      {:error, reason} ->
+        {:error, {:mail, reason}}
+    end
+  end
+
+  defp give_credits(_state, _guid, 0, _entry, _how), do: :ok
+
+  defp give_credits(state, guid, amount, entry, how) do
+    with %{character: %{id: cid} = character, connection: conn} <- state.player_info[guid] do
+      case BezgelorDb.Inventory.modify_currency(cid, :gold, amount) do
+        {:ok, currency} ->
+          BezgelorWorld.Progress.publish(cid, {:currency, @currency_credits, amount})
+          send_packet(conn, %ServerChannelUpdateLoot{currency_id: @currency_credits, amount: amount})
+          send_packet(conn, ServerCombatReward.currency(@currency_credits, currency.gold))
+
+          DropLog.record(%{
+            character_id: cid,
+            character_name: character[:name],
+            item_id: nil,
+            count: 0,
+            quality: 0,
+            credits: amount,
+            creature_id: entry.creature_id,
+            zone_id: state.zone_id,
+            how: how
+          })
+
+        error ->
+          Logger.warning("[Loot] Credits for #{guid} not added: #{inspect(error)}", character_id: cid)
+      end
+    end
+
+    :ok
+  end
+
+  defp log_item(state, character, entry, how) do
+    Logger.info(
+      "[Loot] #{character[:name]} got #{describe(entry.drop)} (#{inspect(how)})",
+      character_id: character.id,
+      zone_id: state.zone_id
+    )
+
+    DropLog.record(%{
+      character_id: character.id,
+      character_name: character[:name],
+      item_id: entry.drop.item_id,
+      count: entry.drop.count,
+      quality: entry.drop.quality,
+      credits: 0,
+      creature_id: entry.creature_id,
+      zone_id: state.zone_id,
+      how: how
+    })
+  end
+
+  # ---------------------------------------------------------------------------
+  # Rolls
+  # ---------------------------------------------------------------------------
+
+  defp resolve_roll(state, entry) do
+    {winner, rolls} = Rules.decide(entry, &:rand.uniform/0)
+
+    encoded = fn {guid, action, value} ->
+      v = if action == :pass, do: 0, else: ServerLootWinner.roll_value(action, value)
+      {@realm_id, character_id(guid), v}
+    end
+
+    case winner do
+      nil ->
+        # Everyone passed: free for all.
+        broadcast(state, entry.members, %ServerLootWinner{
+          loot_unit_id: entry.id,
+          winner: {0, 0, 0},
+          item_id: entry.drop.item_id,
+          other_rolls: Enum.map(rolls, encoded)
+        })
+
+        :telemetry.execute([:bezgelor, :loot, :winner], %{count: 1}, %{outcome: :all_passed})
+        to_ffa(state, entry)
+
+      guid ->
+        won = Enum.find(rolls, &(elem(&1, 0) == guid))
+
+        broadcast(state, entry.members, %ServerLootWinner{
+          loot_unit_id: entry.id,
+          winner: encoded.(won),
+          item_id: entry.drop.item_id,
+          other_rolls: rolls |> List.delete(won) |> Enum.map(encoded)
+        })
+
+        :telemetry.execute([:bezgelor, :loot, :winner], %{count: 1}, %{outcome: :won})
+        Logger.info("[Loot] #{guid} won #{describe(entry.drop)} (#{elem(won, 1)} #{elem(won, 2)})")
+        entry = %{entry | state: :open, can_loot: MapSet.new([guid])}
+        state = put_drop(state, entry)
+        grant(state, entry, guid, :roll)
+    end
+  end
+
+  # The drop becomes free for all in its party.
+  defp to_ffa(state, entry) do
+    entry = %{entry | state: :open, can_loot: MapSet.new(entry.members), ffa_at: nil, master: nil}
+    state = put_drop(state, entry)
+
+    for guid <- entry.members, %{connection: c} <- [state.player_info[guid]] do
+      # A fresh notify takes it out of the client's master list; CanLoot lets it be taken.
+      send_packet(c, %ServerLootNotify{owner_unit_id: entry.owner, items: [loot_item(entry, guid)]})
+      send_packet(c, %ServerLootCanLoot{loot_unit_id: entry.id})
+    end
+
+    state
+  end
+
+  # ---------------------------------------------------------------------------
+  # Lifecycle
+  # ---------------------------------------------------------------------------
+
+  @doc "Each second: rolls whose time is up, free-for-all timers, expired pinatas, lapsed tags."
+  @spec tick(map(), integer()) :: map()
+  def tick(state, now) do
+    l = loot(state)
+
+    state =
+      if map_size(l.drops) == 0 do
+        state
+      else
+        l.drops
+        |> Map.values()
+        |> Enum.reduce(state, fn entry, state ->
+          case Map.get(loot(state).drops, entry.id) do
+            nil -> state
+            entry -> tick_drop(state, entry, now)
+          end
+        end)
+      end
+
+    expire_tags(state, now)
+  end
+
+  defp tick_drop(state, %{state: :rolling} = entry, now) do
+    if now >= entry.roll_deadline or Rules.rolls_complete?(entry),
+      do: resolve_roll(state, entry),
+      else: state
+  end
+
+  defp tick_drop(state, entry, now) do
+    cond do
+      now >= entry.expires_at -> despawn(state, entry)
+      entry.ffa_at && now >= entry.ffa_at -> to_ffa(state, entry)
+      true -> state
+    end
+  end
+
+  defp despawn(state, entry) do
+    state = remove_drop(state, entry.id)
+    broadcast(state, entry.members, %ServerEntityDestroy{guid: entry.id})
+
+    unless Enum.any?(Map.values(loot(state).drops), &(&1.owner == entry.owner)),
+      do: broadcast(state, entry.members, %ServerLootRemove{owner_unit_id: entry.owner})
+
+    :telemetry.execute([:bezgelor, :loot, :despawn], %{count: 1}, %{zone_id: state.zone_id})
+    Logger.debug("[Loot] Pinata #{entry.id} (#{describe(entry.drop)}) expired")
+    state
+  end
+
+  # A tag lapses when its creature is out of combat (evaded, reset) or gone.
+  defp expire_tags(state, now) do
+    tags = loot(state).tags
+
+    if map_size(tags) == 0 do
+      state
+    else
+      Enum.reduce(Map.keys(tags), state, fn guid, state ->
+        case Creatures.get(state.zone_creatures, guid, now) do
+          %{ai: ai} -> if AI.in_combat?(ai), do: state, else: clear_tag(state, guid)
+          _ -> clear_tag(state, guid)
+        end
+      end)
+    end
+  end
+
+  @doc """
+  `guid` left the zone (logout, teleport): its open rolls are passes, drops
+  it alone could take (round robin) or assign (master) become free for all,
+  and its tags lapse.
+  """
+  @spec left(map(), non_neg_integer()) :: map()
+  def left(state, guid) do
+    state =
+      loot(state).drops
+      |> Map.values()
+      |> Enum.filter(&(guid in &1.members))
+      |> Enum.reduce(state, fn entry, state ->
+        cond do
+          entry.state == :rolling ->
+            entry = Rules.remove_roller(entry, guid)
+            state = put_drop(state, entry)
+            if Rules.rolls_complete?(entry), do: resolve_roll(state, entry), else: state
+
+          entry.state == :master and entry.master == guid ->
+            to_ffa(state, entry)
+
+          entry.state == :open and entry.can_loot == MapSet.new([guid]) and length(entry.members) > 1 ->
+            to_ffa(state, entry)
+
+          true ->
+            state
+        end
+      end)
+
+    tags = for {c, {^guid, _}} <- loot(state).tags, do: c
+    Enum.reduce(tags, state, &clear_tag(&2, &1))
+  end
+
+  @doc "A player entered: it sees its party's pinatas."
+  @spec introduce(map(), non_neg_integer(), pid()) :: :ok
+  def introduce(state, guid, connection) do
+    entries = for {_, e} <- loot(state).drops, guid in e.members, do: e
+
+    for e <- entries do
+      Connection.send_packet(connection, :server_entity_create, encode(pinata_create(e)))
+    end
+
+    entries
+    |> Enum.group_by(& &1.owner)
+    |> Enum.each(fn {owner, es} ->
+      send_packet(connection, %ServerLootNotify{owner_unit_id: owner, items: Enum.map(es, &loot_item(&1, guid))})
+    end)
+
+    :ok
+  end
+
+  @doc "The instance's drops and tags, for the portal."
+  @spec list(map()) :: %{drops: [map()], tags: map()}
+  def list(state) do
+    l = loot(state)
+    %{drops: l.drops |> Map.values() |> Enum.sort_by(& &1.created_at), tags: l.tags}
+  end
+
+  # ---------------------------------------------------------------------------
+  # Helpers
+  # ---------------------------------------------------------------------------
+
+  defp put_drop(state, entry), do: put_loot(state, %{loot(state) | drops: Map.put(loot(state).drops, entry.id, entry)})
+  defp remove_drop(state, id), do: put_loot(state, %{loot(state) | drops: Map.delete(loot(state).drops, id)})
+
+  defp pinata_creature(%{kind: :cash, count: amount}), do: BezgelorData.Loot.cash_pinata_creature(amount)
+
+  defp pinata_creature(%{item_id: item_id}) do
+    case BezgelorData.get_item(item_id) do
+      {:ok, item} -> BezgelorData.Loot.pinata_creature(item)
+      _ -> BezgelorData.Loot.pinata_creature(%{})
+    end
+  end
+
+  defp scatter({x, y, z}, radius) do
+    angle = :rand.uniform() * 2 * :math.pi()
+    r = radius * :math.sqrt(:rand.uniform())
+    {x + r * :math.cos(angle), y, z + r * :math.sin(angle)}
+  end
+
+  defp scatter(position, _radius), do: position
+
+  defp describe(%{kind: :cash, count: n}), do: "#{n} copper"
+  defp describe(%{item_id: id, count: 1, quality: q}), do: "item #{id} (q#{q})"
+  defp describe(%{item_id: id, count: n, quality: q}), do: "item #{id} x#{n} (q#{q})"
+
+  defp broadcast(state, guids, %module{} = packet) do
+    data = encode(packet)
+
+    for guid <- guids, %{connection: c} <- [state.player_info[guid]],
+        do: Connection.send_packet(c, module.opcode(), data)
+
+    :ok
+  end
+
+  defp send_packet(connection, %module{} = packet),
+    do: Connection.send_packet(connection, module.opcode(), encode(packet))
+
+  defp encode(%module{} = packet) do
+    {:ok, writer} = module.write(packet, PacketWriter.new())
+    PacketWriter.to_binary(writer)
+  end
+
+  defp distance({x1, y1, z1}, {x2, y2, z2}),
+    do: :math.sqrt((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2) + (z1 - z2) * (z1 - z2))
+
+  defp distance(_, _), do: :infinity
+
+  defp now, do: System.monotonic_time(:millisecond)
+end
