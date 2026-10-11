@@ -194,6 +194,8 @@ defmodule BezgelorWorld.DayOne.Knowledge do
       type == 15 -> {:kill, if(creature(data), do: [data], else: group_members(data))}
       # ActivateEntity without data or group: a map marker ("Investigate ...").
       type == 5 and data == 0 and tg == 0 -> location_plan(o)
+      # ActivateEntity also counts its TargetGroup (as the client's marker matcher).
+      type == 5 and tg != 0 -> {:activate, Enum.uniq(named ++ group_members(tg))}
       type in @activate_types and named != [] -> {:activate, named}
       type in @activate_group_types -> {:activate, group_members(data)}
       type == 10 -> {:activate, if(creature(data), do: [data], else: group_members(data))}

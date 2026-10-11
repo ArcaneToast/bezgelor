@@ -1931,7 +1931,7 @@ defmodule BezgelorWorld.DayOne.Bot do
               attackers =
                 Enum.uniq(for(w <- Map.get(h, :waves) || [], {cid, _} <- spawns_of_wave(w), do: cid) ++ (Map.get(h, :boss) || []))
 
-              holdout_loop(s, pos, attackers, now_ms() + (Map.get(h, :max_event_time) || 180_000) + 30_000, since)
+              holdout_loop(s, beacon.entity.position, attackers, now_ms() + (Map.get(h, :max_event_time) || 180_000) + 30_000, since)
             end
         end
 
