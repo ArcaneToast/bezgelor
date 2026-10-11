@@ -1,0 +1,288 @@
+defmodule BezgelorWorld.Quest.ZoneQuestTest do
+  @moduledoc """
+  "Reporting for Duty" (3480) end to end in a zone instance, at the real
+  Northern Wilds positions: accept at Commander Durek, kill eight yetis
+  (creature deaths from spell damage give kill credit), free the survivors,
+  turn in at Deadeye Brightland for experience and credits. Every packet the
+  player is sent is checked against the client's parser.
+  """
+  # Uses the application's CreatureManager.
+  use ExUnit.Case, async: false
+
+  alias BezgelorCore.{Entity, EntityId, Telegraph}
+  alias BezgelorProtocol.{ClientOracle, PacketReader}
+  alias BezgelorWorld.CreatureManager
+  alias BezgelorWorld.Quest.MemoryStore
+  alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
+
+  @character_id 4242
+  @quest 3480
+
+  # Northern Wilds spawn positions (creature_spawns.json, world 426).
+  @durek_pos {4125.596, -686.9635, -5246.481}
+  @yeti_pos {4161.42, -717.8542, -5341.663}
+  @brightland_pos {4185.583, -722.6909, -5695.496}
+
+  @durek 11061
+  @brightland 11063
+  @yeti_snowstalker 11945
+  @yeti_frostclaw 11948
+
+  setup do
+    world_id = 940_000 + System.unique_integer([:positive])
+    {:ok, _} = InstanceSupervisor.start_instance(world_id, 1, %{id: world_id, name: "Test"})
+    MemoryStore.reset(@character_id)
+
+    on_exit(fn ->
+      InstanceSupervisor.stop_instance(world_id, 1)
+      MemoryStore.reset(@character_id)
+    end)
+
+    {:ok, zone: {world_id, 1}, world_id: world_id}
+  end
+
+  # Spawn a creature (template 1) and give it a Creature2 id.
+  defp spawn_creature(world_id, creature_id, position, health, overrides \\ %{}) do
+    {:ok, guid} = CreatureManager.spawn_creature(1, position, world_id)
+
+    :sys.replace_state(CreatureManager, fn state ->
+      update_in(state, [:creatures, guid], fn c ->
+        entity =
+          %{c.entity | creature_id: creature_id, health: health}
+          # No deflect or glance rolls.
+          |> Map.put(:properties, %{33 => 0.0, 101 => 0.0, 58 => 0.0, 164 => 0.0})
+
+        c
+        |> Map.put(:entity, entity)
+        |> Map.put(
+          :spawn_def,
+          Map.merge(%{faction1: 1208, faction2: 1208, entity_type: 0}, overrides)
+        )
+      end)
+    end)
+
+    guid
+  end
+
+  # A "connection" forwarding each packet the zone sends.
+  defp fake_connection do
+    test = self()
+
+    spawn_link(fn ->
+      loop = fn loop ->
+        receive do
+          {:"$gen_cast", {:send_packet, opcode, data}} -> send(test, {:sent, opcode, data})
+        end
+
+        loop.(loop)
+      end
+
+      loop.(loop)
+    end)
+  end
+
+  defp enter(zone, conn, character \\ %{}) do
+    player = %Entity{
+      guid: EntityId.player(@character_id),
+      type: :player,
+      name: "Tester",
+      level: 1,
+      position: @durek_pos,
+      rotation: {0.0, 0.0, 0.0},
+      health: 600,
+      max_health: 600
+    }
+
+    character =
+      Map.merge(
+        %{id: @character_id, class: 1, race: 1, level: 1, total_xp: 0, faction_id: 167},
+        character
+      )
+
+    :ok = Instance.enter(zone, player, character, conn)
+    EntityId.player(@character_id)
+  end
+
+  defp move(zone, guid, position) do
+    Instance.player_moved(zone, guid, position, nil)
+  end
+
+  # The next packet with `opcode`, checked by the client oracle and decoded.
+  defp receive_packet(opcode, timeout \\ 1_000) do
+    assert_receive {:sent, ^opcode, data}, timeout
+    if ClientOracle.available?(), do: assert(:ok = ClientOracle.accepts?(opcode, data))
+    decode(opcode, data)
+  end
+
+  defp decode(:server_quest_state_change, data) do
+    {:ok, quest_id, r} = PacketReader.read_bits(PacketReader.new(data), 15)
+    {:ok, state, r} = PacketReader.read_uint32(r)
+    {:ok, objective, _} = PacketReader.read_uint32(r)
+    %{quest_id: quest_id, state: state, objective: objective}
+  end
+
+  defp decode(:server_quest_objective_update, data) do
+    {:ok, quest_id, r} = PacketReader.read_bits(PacketReader.new(data), 15)
+    {:ok, index, r} = PacketReader.read_uint32(r)
+    {:ok, completed, _} = PacketReader.read_uint32(r)
+    %{quest_id: quest_id, index: index, completed: completed}
+  end
+
+  defp decode(:server_experience_gained, data) do
+    <<total::little-32, rest::little-32, signature::little-32, reason::little-32, _::binary>> =
+      data
+
+    %{total: total, rest: rest, signature: signature, reason: reason}
+  end
+
+  defp decode(:server_combat_reward, data) do
+    {:ok, stat, r} = PacketReader.read_bits(PacketReader.new(data), 5)
+    {:ok, value, _} = PacketReader.read_uint64(r)
+    %{stat: stat, value: value}
+  end
+
+  defp decode(:server_entity_stat_update_integer, data) do
+    {:ok, unit, r} = PacketReader.read_uint32(PacketReader.new(data))
+    {:ok, stat, r} = PacketReader.read_bits(r, 5)
+    {:ok, value, _} = PacketReader.read_uint32(r)
+    %{unit_id: unit, stat: stat, value: value}
+  end
+
+  defp decode(_opcode, data), do: data
+
+  # Every packet left in the mailbox must pass the oracle too.
+  defp drain_and_check do
+    receive do
+      {:sent, opcode, data} ->
+        if ClientOracle.available?(), do: assert(:ok = ClientOracle.accepts?(opcode, data))
+        [opcode | drain_and_check()]
+    after
+      200 -> []
+    end
+  end
+
+  test "Reporting for Duty: accept, kill yetis, free survivors, turn in", %{
+    zone: zone,
+    world_id: w
+  } do
+    conn = fake_connection()
+    spawn_creature(w, @durek, @durek_pos, 1000, %{faction1: 171, faction2: 171})
+    spawn_creature(w, @brightland, @brightland_pos, 1000, %{faction1: 171, faction2: 171})
+    guid = enter(zone, conn)
+
+    # Too far from Brightland to turn in, and nothing to turn in: silently refused.
+    Instance.quest_complete(zone, guid, @quest, 0, false)
+
+    # ClientQuestAccept at Commander Durek.
+    Instance.quest_accept(zone, guid, @quest)
+    # (The first quest packet may build the giver lookup: allow it time.)
+    assert %{quest_id: @quest, state: 1, objective: 0} =
+             receive_packet(:server_quest_state_change, 5_000)
+
+    assert %{quests: %{@quest => %{state: 1, flags: 2}}} = MemoryStore.dump(@character_id)
+
+    # Accepting again is refused (already in progress): no packet.
+    Instance.quest_accept(zone, guid, @quest)
+    refute_receive {:sent, :server_quest_state_change, _}, 200
+
+    # Off to the yetis. Seven die from spell damage (the zone's damage path)...
+    move(zone, guid, @yeti_pos)
+
+    for n <- 1..7 do
+      yeti = spawn_creature(w, Enum.random([@yeti_snowstalker, @yeti_frostclaw]), @yeti_pos, 30)
+      CreatureManager.apply_spell_damage_async(yeti, guid, 30)
+
+      assert %{quest_id: @quest, index: 1, completed: completed} =
+               receive_packet(:server_quest_objective_update)
+
+      assert completed == n * 125
+    end
+
+    # ...and the eighth to a Kick cast by the player (spell pipeline end to end).
+    yeti_pos = Telegraph.point_for_telegraph(@yeti_pos, :math.pi() / 2, 4.0)
+    # (A level 1 Warrior's Kick does only a few points of damage.)
+    spawn_creature(w, @yeti_snowstalker, yeti_pos, 1)
+    Instance.cast_spell(zone, guid, %{spell4_base_id: 38017, client_cast_id: 1})
+
+    assert %{quest_id: @quest, index: 1, completed: 1000} =
+             receive_packet(:server_quest_objective_update, 2_000)
+
+    # The Trapped Survivors objective (SucceedCSI) isn't detected yet: the GM path.
+    Instance.quest_objective(zone, guid, 12, 11070, 3)
+    assert %{index: 0, completed: 3} = receive_packet(:server_quest_objective_update)
+    assert %{quest_id: @quest, state: 2} = receive_packet(:server_quest_state_change)
+
+    assert %{quests: %{@quest => %{state: 2, objectives: [3, 1000]}}} =
+             MemoryStore.dump(@character_id)
+
+    # Turn in at Deadeye Brightland: experience, credits, Completed.
+    move(zone, guid, @brightland_pos)
+    Instance.quest_complete(zone, guid, @quest, 0, false)
+
+    assert %{total: 152, rest: 0, signature: 0, reason: 3} =
+             receive_packet(:server_experience_gained)
+
+    assert %{stat: 0, value: 83} = receive_packet(:server_combat_reward)
+    assert %{quest_id: @quest, state: 3} = receive_packet(:server_quest_state_change)
+
+    stored = MemoryStore.dump(@character_id)
+    assert stored.quests[@quest].state == 3
+    assert stored.total_xp == 152 and stored.level == 1
+    assert stored.currency[1] == 83
+
+    drain_and_check()
+  end
+
+  test "abandon and a level up from quest experience", %{zone: zone, world_id: w} do
+    conn = fake_connection()
+    spawn_creature(w, @durek, @durek_pos, 1000, %{faction1: 171, faction2: 171})
+    spawn_creature(w, @brightland, @durek_pos, 1000, %{faction1: 171, faction2: 171})
+    # 600 of the 655 experience level 2 needs.
+    guid = enter(zone, conn, %{total_xp: 600})
+
+    Instance.quest_accept(zone, guid, @quest)
+    assert %{state: 1} = receive_packet(:server_quest_state_change, 5_000)
+
+    Instance.quest_abandon(zone, guid, @quest)
+    assert %{quest_id: @quest, state: 6} = receive_packet(:server_quest_state_change)
+    assert MemoryStore.dump(@character_id).quests == %{}
+
+    Instance.quest_accept(zone, guid, @quest)
+    assert %{state: 1} = receive_packet(:server_quest_state_change)
+    Instance.quest_objective(zone, guid, 8, 1463, 8)
+    Instance.quest_objective(zone, guid, 12, 11070, 3)
+    assert %{state: 2} = receive_packet(:server_quest_state_change)
+
+    Instance.quest_complete(zone, guid, @quest, 0, false)
+    assert %{total: 152} = receive_packet(:server_experience_gained)
+
+    assert %{unit_id: ^guid, stat: 10, value: 2} =
+             receive_packet(:server_entity_stat_update_integer)
+
+    assert %{level: 2, total_xp: 752} = MemoryStore.dump(@character_id)
+    drain_and_check()
+  end
+
+  test "talking to a creature progresses TalkTo objectives", %{zone: zone, world_id: w} do
+    conn = fake_connection()
+    # 3668 "Indigenous Intelligence" starts with TalkTo Scientist Lusk (12484);
+    # it needs 3671, which needs 3486 ... so seed the log as if accepted.
+    MemoryStore.save_quest(@character_id, %{
+      id: 3668,
+      state: 1,
+      flags: 2,
+      objectives: [0, 0, 0],
+      reset: nil
+    })
+
+    lusk = spawn_creature(w, 12484, @durek_pos, 1000, %{faction1: 171, faction2: 171})
+    guid = enter(zone, conn)
+
+    Instance.entity_interact(zone, guid, lusk)
+
+    assert %{quest_id: 3668, index: 0, completed: 1} =
+             receive_packet(:server_quest_objective_update)
+
+    drain_and_check()
+  end
+end
