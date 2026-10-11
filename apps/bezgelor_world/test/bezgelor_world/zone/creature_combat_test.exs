@@ -289,8 +289,8 @@ defmodule BezgelorWorld.Zone.CreatureCombatTest do
 
     assert {:server_entity_destroy, _} = List.keyfind(sent, :server_entity_destroy, 0)
     assert {:server_movement_control, <<1::little-32, _::bits>>} = List.last(sent)
-    # (and regenerating from there, out of combat)
-    assert player_health(zone) >= 300
+    # (No health check after this: the hostile creature 4 units away may
+    # aggro again and land a hit. Regeneration has its own test.)
     CreatureViewers.remove(guid, conn)
   end
 
