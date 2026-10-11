@@ -359,12 +359,11 @@ defmodule BezgelorWorld.Zone.PublicEvents do
     with %PublicEvent{status: :active} = event <- pe.events[id],
          {_, _, _} = anchor <- pe.meta[id][:anchor] do
       r = radius(event.template, event.definition)
-      level_ok = fn guid -> (state.entities[guid].level || 1) >= event.template.min_level end
-
+      # No level gate: NexusForever comments out JoinEvent's MinPlayerLevel
+      # check, and a low-level player near a world boss still sees the event.
       joining =
         for guid <- players_near(state, anchor, r),
             not PublicEvent.member?(event, guid),
-            level_ok.(guid),
             do: guid
 
       leaving =
@@ -737,8 +736,12 @@ defmodule BezgelorWorld.Zone.PublicEvents do
   defp tag_static_units(state, id, effect) do
     pe = get(state)
 
+    # Only while some unit objective has no unit yet: the scan of the zone's
+    # creatures stops once the event has its units.
     with %PublicEvent{status: :active} = event <- pe.events[id],
-         [_ | _] = defs <- Map.get(event.definition, :units, []),
+         defs = Map.get(event.definition, :units, []),
+         tagged = MapSet.new(Map.values(event.units), & &1.objective),
+         [_ | _] = defs <- Enum.reject(defs, &MapSet.member?(tagged, &1.objective)),
          {_, _, _} = anchor <- pe.meta[id][:anchor] do
       r = radius(event.template, event.definition) * 2
 
