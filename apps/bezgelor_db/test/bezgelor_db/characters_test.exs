@@ -1,33 +1,20 @@
 defmodule BezgelorDb.CharactersTest do
-  use ExUnit.Case
+  use BezgelorDb.DataCase
 
-  alias BezgelorDb.{Accounts, Characters, Repo}
+  alias BezgelorDb.{Accounts, Characters}
   alias BezgelorDb.Schema.CharacterAppearance
 
-  @moduletag :database
-
   setup do
-    # Start the repo for testing if not already started
-    case Repo.start_link([]) do
-      {:ok, _pid} -> :ok
-      {:error, {:already_started, _pid}} -> :ok
-    end
-
-    # Use a transaction for each test and roll back at the end
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
-    Ecto.Adapters.SQL.Sandbox.mode(Repo, {:shared, self()})
-
-    email = "char_test#{System.unique_integer([:positive])}@test.com"
-    {:ok, account} = Accounts.create_account(email, "password123")
-    %{account: account}
+    %{account: create_account("char_test")}
   end
 
   describe "create_character/3" do
     test "creates character with valid attributes", %{account: account} do
       attrs = %{
+        realm_id: ensure_realm().id,
         name: "TestHero",
         sex: 0,
-        race: 0,
+        race: 1,
         class: 0,
         faction_id: 166,
         world_id: 1,
@@ -43,7 +30,7 @@ defmodule BezgelorDb.CharactersTest do
       assert {:ok, character} = Characters.create_character(account.id, attrs, appearance_attrs)
       assert character.name == "TestHero"
       assert character.sex == 0
-      assert character.race == 0
+      assert character.race == 1
       assert character.faction_id == 166
       assert character.appearance != nil
       assert character.appearance.hair_style == 5
@@ -52,11 +39,12 @@ defmodule BezgelorDb.CharactersTest do
 
     test "creates character without appearance attrs", %{account: account} do
       attrs = %{
+        realm_id: ensure_realm().id,
         name: "NoAppearance",
         sex: 1,
         race: 4,
         class: 1,
-        faction_id: 166,
+        faction_id: 167,
         world_id: 1,
         world_zone_id: 1
       }
@@ -69,9 +57,10 @@ defmodule BezgelorDb.CharactersTest do
 
     test "rejects duplicate name", %{account: account} do
       attrs = %{
+        realm_id: ensure_realm().id,
         name: "DuplicateName",
         sex: 0,
-        race: 0,
+        race: 1,
         class: 0,
         faction_id: 166,
         world_id: 1,
@@ -84,9 +73,10 @@ defmodule BezgelorDb.CharactersTest do
 
     test "rejects name too short", %{account: account} do
       attrs = %{
+        realm_id: ensure_realm().id,
         name: "AB",
         sex: 0,
-        race: 0,
+        race: 1,
         class: 0,
         faction_id: 166,
         world_id: 1,
@@ -98,9 +88,10 @@ defmodule BezgelorDb.CharactersTest do
 
     test "rejects name too long", %{account: account} do
       attrs = %{
+        realm_id: ensure_realm().id,
         name: String.duplicate("a", 25),
         sex: 0,
-        race: 0,
+        race: 1,
         class: 0,
         faction_id: 166,
         world_id: 1,
@@ -112,9 +103,10 @@ defmodule BezgelorDb.CharactersTest do
 
     test "rejects invalid name characters", %{account: account} do
       attrs = %{
+        realm_id: ensure_realm().id,
         name: "Invalid@Name",
         sex: 0,
-        race: 0,
+        race: 1,
         class: 0,
         faction_id: 166,
         world_id: 1,
@@ -125,10 +117,12 @@ defmodule BezgelorDb.CharactersTest do
     end
 
     test "rejects wrong faction for race", %{account: account} do
+      # Draken (race 5) is Dominion-only
       attrs = %{
+        realm_id: ensure_realm().id,
         name: "WrongFaction",
         sex: 0,
-        race: 0,
+        race: 5,
         class: 0,
         faction_id: 167,
         world_id: 1,
@@ -140,12 +134,12 @@ defmodule BezgelorDb.CharactersTest do
 
     test "allows Cassian (race 1) with dominion faction", %{account: account} do
       attrs = %{
+        realm_id: ensure_realm().id,
         name: "CassianChar",
         sex: 0,
         race: 1,
         class: 1,
         faction_id: 166,
-        realm_id: 1,
         world_id: 1,
         world_zone_id: 1
       }
@@ -155,17 +149,18 @@ defmodule BezgelorDb.CharactersTest do
 
     test "allows dominion race with dominion faction", %{account: account} do
       attrs = %{
+        realm_id: ensure_realm().id,
         name: "DominionChar",
         sex: 0,
         race: 13,
         class: 0,
-        faction_id: 167,
+        faction_id: 166,
         world_id: 1,
         world_zone_id: 1
       }
 
       assert {:ok, character} = Characters.create_character(account.id, attrs)
-      assert character.faction_id == 167
+      assert character.faction_id == 166
     end
   end
 
@@ -177,9 +172,10 @@ defmodule BezgelorDb.CharactersTest do
     test "returns characters for account", %{account: account} do
       {:ok, _} =
         Characters.create_character(account.id, %{
+          realm_id: ensure_realm().id,
           name: "Char1",
           sex: 0,
-          race: 0,
+          race: 1,
           class: 0,
           faction_id: 166,
           world_id: 1,
@@ -188,11 +184,12 @@ defmodule BezgelorDb.CharactersTest do
 
       {:ok, _} =
         Characters.create_character(account.id, %{
+          realm_id: ensure_realm().id,
           name: "Char2",
           sex: 1,
           race: 4,
           class: 1,
-          faction_id: 166,
+          faction_id: 167,
           world_id: 1,
           world_zone_id: 1
         })
@@ -207,9 +204,10 @@ defmodule BezgelorDb.CharactersTest do
     test "excludes deleted characters", %{account: account} do
       {:ok, char} =
         Characters.create_character(account.id, %{
+          realm_id: ensure_realm().id,
           name: "ToDelete",
           sex: 0,
-          race: 0,
+          race: 1,
           class: 0,
           faction_id: 166,
           world_id: 1,
@@ -228,9 +226,10 @@ defmodule BezgelorDb.CharactersTest do
         Characters.create_character(
           account.id,
           %{
+            realm_id: ensure_realm().id,
             name: "WithAppearance",
             sex: 0,
-            race: 0,
+            race: 1,
             class: 0,
             faction_id: 166,
             world_id: 1,
@@ -249,9 +248,10 @@ defmodule BezgelorDb.CharactersTest do
     test "returns character by id", %{account: account} do
       {:ok, created} =
         Characters.create_character(account.id, %{
+          realm_id: ensure_realm().id,
           name: "GetMe",
           sex: 0,
-          race: 0,
+          race: 1,
           class: 0,
           faction_id: 166,
           world_id: 1,
@@ -268,9 +268,10 @@ defmodule BezgelorDb.CharactersTest do
 
       {:ok, created} =
         Characters.create_character(account.id, %{
+          realm_id: ensure_realm().id,
           name: "NotYours",
           sex: 0,
-          race: 0,
+          race: 1,
           class: 0,
           faction_id: 166,
           world_id: 1,
@@ -283,9 +284,10 @@ defmodule BezgelorDb.CharactersTest do
     test "returns nil for deleted character", %{account: account} do
       {:ok, created} =
         Characters.create_character(account.id, %{
+          realm_id: ensure_realm().id,
           name: "Deleted",
           sex: 0,
-          race: 0,
+          race: 1,
           class: 0,
           faction_id: 166,
           world_id: 1,
@@ -302,9 +304,10 @@ defmodule BezgelorDb.CharactersTest do
     test "soft deletes character", %{account: account} do
       {:ok, created} =
         Characters.create_character(account.id, %{
+          realm_id: ensure_realm().id,
           name: "ToDelete",
           sex: 0,
-          race: 0,
+          race: 1,
           class: 0,
           faction_id: 166,
           world_id: 1,
@@ -325,9 +328,10 @@ defmodule BezgelorDb.CharactersTest do
 
       {:ok, created} =
         Characters.create_character(account.id, %{
+          realm_id: ensure_realm().id,
           name: "WrongOwner",
           sex: 0,
-          race: 0,
+          race: 1,
           class: 0,
           faction_id: 166,
           world_id: 1,
@@ -347,9 +351,10 @@ defmodule BezgelorDb.CharactersTest do
       for i <- 1..3 do
         {:ok, _} =
           Characters.create_character(account.id, %{
+            realm_id: ensure_realm().id,
             name: "Char#{i}",
             sex: 0,
-            race: 0,
+            race: 1,
             class: 0,
             faction_id: 166,
             world_id: 1,
@@ -369,9 +374,10 @@ defmodule BezgelorDb.CharactersTest do
     test "returns false for taken name", %{account: account} do
       {:ok, _} =
         Characters.create_character(account.id, %{
+          realm_id: ensure_realm().id,
           name: "TakenName",
           sex: 0,
-          race: 0,
+          race: 1,
           class: 0,
           faction_id: 166,
           world_id: 1,
@@ -384,9 +390,10 @@ defmodule BezgelorDb.CharactersTest do
     test "is case insensitive", %{account: account} do
       {:ok, _} =
         Characters.create_character(account.id, %{
+          realm_id: ensure_realm().id,
           name: "CaseName",
           sex: 0,
-          race: 0,
+          race: 1,
           class: 0,
           faction_id: 166,
           world_id: 1,
@@ -406,28 +413,37 @@ defmodule BezgelorDb.CharactersTest do
   end
 
   describe "valid_race_faction?/2" do
+    # Faction 166 = Dominion, 167 = Exile; race 1 is Human (Exile) / Cassian (Dominion).
     test "exile races with exile faction" do
-      assert Characters.valid_race_faction?(0, 166)
-      assert Characters.valid_race_faction?(1, 166)
-      assert Characters.valid_race_faction?(3, 166)
-      assert Characters.valid_race_faction?(4, 166)
+      assert Characters.valid_race_faction?(1, 167)
+      assert Characters.valid_race_faction?(3, 167)
+      assert Characters.valid_race_faction?(4, 167)
+      assert Characters.valid_race_faction?(16, 167)
     end
 
     test "dominion races with dominion faction" do
-      assert Characters.valid_race_faction?(2, 167)
-      assert Characters.valid_race_faction?(5, 167)
-      assert Characters.valid_race_faction?(12, 167)
-      assert Characters.valid_race_faction?(13, 167)
+      assert Characters.valid_race_faction?(1, 166)
+      assert Characters.valid_race_faction?(5, 166)
+      assert Characters.valid_race_faction?(12, 166)
+      assert Characters.valid_race_faction?(13, 166)
     end
 
     test "exile races with dominion faction invalid" do
-      refute Characters.valid_race_faction?(0, 167)
-      refute Characters.valid_race_faction?(4, 167)
+      refute Characters.valid_race_faction?(3, 166)
+      refute Characters.valid_race_faction?(4, 166)
+      refute Characters.valid_race_faction?(16, 166)
     end
 
     test "dominion races with exile faction invalid" do
-      refute Characters.valid_race_faction?(2, 166)
-      refute Characters.valid_race_faction?(13, 166)
+      refute Characters.valid_race_faction?(5, 167)
+      refute Characters.valid_race_faction?(12, 167)
+      refute Characters.valid_race_faction?(13, 167)
+    end
+
+    test "race ids outside the CharacterCreation table are invalid for both factions" do
+      for race <- [0, 2, 99], faction <- [166, 167] do
+        refute Characters.valid_race_faction?(race, faction)
+      end
     end
   end
 end

@@ -7,6 +7,7 @@ defmodule BezgelorDb.Schema.CharacterTest do
     test "valid changeset with required fields" do
       attrs = %{
         account_id: 1,
+        realm_id: 1,
         name: "TestCharacter",
         sex: 0,
         race: 1,

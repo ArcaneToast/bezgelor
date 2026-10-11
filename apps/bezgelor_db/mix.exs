@@ -10,6 +10,8 @@ defmodule BezgelorDb.MixProject do
       deps_path: "../../deps",
       lockfile: "../../mix.lock",
       elixir: "~> 1.16",
+      elixirc_paths: elixirc_paths(Mix.env()),
+      test_ignore_filters: [~r{^test/support/}],
       start_permanent: Mix.env() == :prod,
       deps: deps(),
       aliases: aliases()
@@ -22,6 +24,11 @@ defmodule BezgelorDb.MixProject do
       mod: {BezgelorDb.Application, []}
     ]
   end
+
+  # test/support (DataCase and fixtures) is compiled in the test environment, so that
+  # the other apps' tests can use it as well.
+  defp elixirc_paths(:test), do: ["lib", "test/support"]
+  defp elixirc_paths(_), do: ["lib"]
 
   defp deps do
     [

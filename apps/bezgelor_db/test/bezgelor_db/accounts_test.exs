@@ -1,25 +1,7 @@
 defmodule BezgelorDb.AccountsTest do
-  use ExUnit.Case
+  use BezgelorDb.DataCase
   alias BezgelorDb.{Accounts, Repo}
   alias BezgelorDb.Schema.Account
-
-  # Note: These tests require a running database with sandbox
-  # They will be skipped if Repo is not available
-  @moduletag :database
-
-  setup do
-    # Start the repo for testing if not already started
-    case Repo.start_link([]) do
-      {:ok, _pid} -> :ok
-      {:error, {:already_started, _pid}} -> :ok
-    end
-
-    # Use a transaction for each test and roll back at the end
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
-    Ecto.Adapters.SQL.Sandbox.mode(Repo, {:shared, self()})
-
-    :ok
-  end
 
   describe "get_by_email/1" do
     test "returns nil when account does not exist" do

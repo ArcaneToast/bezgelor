@@ -1,46 +1,10 @@
 defmodule BezgelorDb.InventoryTest do
-  use ExUnit.Case
+  use BezgelorDb.DataCase
 
-  alias BezgelorDb.{Accounts, Characters, Inventory, Repo}
-
-  @moduletag :database
+  alias BezgelorDb.{Inventory, Repo}
 
   setup do
-    case Repo.start_link([]) do
-      {:ok, _pid} -> :ok
-      {:error, {:already_started, _pid}} -> :ok
-    end
-
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
-    Ecto.Adapters.SQL.Sandbox.mode(Repo, {:shared, self()})
-
-    # Create test account and character
-    email = "inv_test#{System.unique_integer([:positive])}@test.com"
-    {:ok, account} = Accounts.create_account(email, "password123")
-
-    realm =
-      List.first(BezgelorDb.Realms.list_realms()) ||
-        elem(
-          BezgelorDb.Realms.create_realm(%{
-            name: "InvRealm#{System.unique_integer([:positive])}",
-            address: "127.0.0.1",
-            port: 24000,
-            type: :pve
-          }),
-          1
-        )
-
-    {:ok, character} =
-      Characters.create_character(account.id, %{
-        realm_id: realm.id,
-        name: "InvTester#{System.unique_integer([:positive])}",
-        sex: 0,
-        race: 1,
-        class: 1,
-        faction_id: 167,
-        world_id: 1,
-        world_zone_id: 1
-      })
+    {account, character} = account_with_character()
 
     # Initialize bags
     {:ok, _} = Inventory.init_bags(character.id)

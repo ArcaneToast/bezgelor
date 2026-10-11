@@ -10,6 +10,8 @@ defmodule BezgelorProtocol.ClientOracle.PregamePacketsTest do
     ServerAccountCurrencySet,
     ServerAccountEntitlements,
     ServerAccountTier,
+    ServerCharacterCreate,
+    ServerCharacterList,
     ServerGenericUnlockAccountList,
     ServerMaxCharacterLevelAchieved,
     ServerRewardPropertySet,
@@ -45,6 +47,100 @@ defmodule BezgelorProtocol.ClientOracle.PregamePacketsTest do
                  unquote(opcode),
                  ClientOracle.encode(unquote(module), unquote(packet))
                )
+    end
+  end
+
+  defp cut(payload), do: binary_part(payload, 0, byte_size(payload) - 1)
+
+  describe "ServerCharacterCreate" do
+    for {label, packet} <- [
+          {"success", quote(do: ServerCharacterCreate.success(12_345, 870))},
+          {"name taken", quote(do: ServerCharacterCreate.failure(:name_taken))},
+          {"invalid faction", quote(do: ServerCharacterCreate.failure(:invalid_faction))}
+        ] do
+      test "#{label}: accepted whole, rejected when cut short" do
+        payload = ClientOracle.encode(ServerCharacterCreate, unquote(packet))
+        assert :ok = ClientOracle.accepts?(:server_character_create, payload)
+        assert {:error, _} = ClientOracle.accepts?(:server_character_create, cut(payload))
+      end
+    end
+  end
+
+  describe "ServerCharacterList" do
+    alias BezgelorProtocol.Packets.World.ServerCharacterList.{CharacterEntry, ItemVisual}
+
+    defp entry(id, overrides \\ []) do
+      struct!(
+        CharacterEntry,
+        Keyword.merge(
+          [
+            id: id,
+            name: "Tester#{id}",
+            sex: 1,
+            race: 1,
+            class: 1,
+            faction: 167,
+            level: 3,
+            appearance: [%ItemVisual{slot: 0, display_id: 12, colour_set_id: 3, dye_data: -5}],
+            gear: [%ItemVisual{slot: 2, display_id: 1500, colour_set_id: 0, dye_data: 0}],
+            world_id: 426,
+            world_zone_id: 1,
+            position: {1.5, 2.5, -3.5},
+            yaw: 0.5,
+            pitch: 0.25,
+            path: 1,
+            gear_mask: 0xFFFFFFFF,
+            labels: [1, 2],
+            values: [10, 20],
+            bones: [0.5, -0.5, 1.0],
+            last_logged_out_days: -1.5
+          ],
+          overrides
+        )
+      )
+    end
+
+    test "an empty list" do
+      payload = ClientOracle.encode(ServerCharacterList, %ServerCharacterList{server_time: 1})
+      assert :ok = ClientOracle.accepts?(:server_character_list, payload)
+      assert {:error, _} = ClientOracle.accepts?(:server_character_list, cut(payload))
+    end
+
+    test "characters with appearance, gear, customisation labels and bones" do
+      packet = %ServerCharacterList{
+        server_time: 1_700_000_000_000,
+        characters: [entry(1), entry(2, labels: [], values: [], bones: [], gear: [])],
+        enabled_character_creation_ids: [1, 2, 3],
+        disabled_character_creation_ids: [9],
+        max_characters: 12
+      }
+
+      payload = ClientOracle.encode(ServerCharacterList, packet)
+      assert :ok = ClientOracle.accepts?(:server_character_list, payload)
+      assert {:error, _} = ClientOracle.accepts?(:server_character_list, cut(payload))
+    end
+
+    test "the packet built from database characters" do
+      db_character = %{
+        id: 100,
+        name: "DBChar",
+        sex: 0,
+        race: 1,
+        class: 1,
+        active_path: 2,
+        faction_id: 167,
+        level: 30,
+        world_id: 426,
+        world_zone_id: 50,
+        last_online: DateTime.add(DateTime.utc_now(), -86_400, :second),
+        gear_mask: -1,
+        appearance: nil
+      }
+
+      packet = ServerCharacterList.from_characters([db_character])
+      payload = ClientOracle.encode(ServerCharacterList, packet)
+      assert :ok = ClientOracle.accepts?(:server_character_list, payload)
+      assert {:error, _} = ClientOracle.accepts?(:server_character_list, cut(payload))
     end
   end
 end

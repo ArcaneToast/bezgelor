@@ -1,24 +1,10 @@
 defmodule BezgelorDb.CharacterXPTest do
-  use ExUnit.Case
+  use BezgelorDb.DataCase
 
-  alias BezgelorDb.{Accounts, Characters, Repo}
-
-  @moduletag :database
+  alias BezgelorDb.Characters
 
   setup do
-    # Start the repo for testing if not already started
-    case Repo.start_link([]) do
-      {:ok, _pid} -> :ok
-      {:error, {:already_started, _pid}} -> :ok
-    end
-
-    # Use a transaction for each test and roll back at the end
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
-    Ecto.Adapters.SQL.Sandbox.mode(Repo, {:shared, self()})
-
-    email = "xp_test#{System.unique_integer([:positive])}@test.com"
-    {:ok, account} = Accounts.create_account(email, "password123")
-    %{account: account}
+    %{account: create_account("xp_test")}
   end
 
   describe "add_experience/2" do
@@ -127,11 +113,12 @@ defmodule BezgelorDb.CharacterXPTest do
   defp create_test_character(account_id, attrs \\ %{}) do
     name = "XPTest#{System.unique_integer([:positive])}"
     default_attrs = %{
+      realm_id: ensure_realm().id,
       name: name,
       sex: 0,
-      race: 0,
+      race: 1,
       class: 1,
-      faction_id: 166,
+      faction_id: 167,
       world_id: 1,
       world_zone_id: 1,
       level: 1,

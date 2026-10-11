@@ -1,28 +1,10 @@
 defmodule BezgelorDb.CollectionsTest do
-  use ExUnit.Case
+  use BezgelorDb.DataCase
 
-  alias BezgelorDb.{Accounts, Characters, Collections, Repo}
-
-  @moduletag :database
+  alias BezgelorDb.{Collections}
 
   setup do
-    case Repo.start_link([]) do
-      {:ok, _pid} -> :ok
-      {:error, {:already_started, _pid}} -> :ok
-    end
-
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
-    Ecto.Adapters.SQL.Sandbox.mode(Repo, {:shared, self()})
-
-    email = "collection_test#{System.unique_integer([:positive])}@test.com"
-    {:ok, account} = Accounts.create_account(email, "password123")
-
-    {:ok, character} =
-      Characters.create_character(account.id, %{
-        name: "Collector#{System.unique_integer([:positive])}",
-        sex: 0, race: 0, class: 0, faction_id: 166, world_id: 1, world_zone_id: 1
-      })
-
+    {account, character} = account_with_character()
     {:ok, account: account, character: character}
   end
 
