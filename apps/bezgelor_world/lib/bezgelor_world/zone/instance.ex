@@ -1290,9 +1290,13 @@ defmodule BezgelorWorld.Zone.Instance do
       })
     end
 
-    update_in(state.player_info[target_guid], fn info ->
-      Map.update(info, :auras, %{aura.effect_unique_id => aura}, &Map.put(&1, aura.effect_unique_id, aura))
-    end)
+    state =
+      update_in(state.player_info[target_guid], fn info ->
+        Map.update(info, :auras, %{aura.effect_unique_id => aura}, &Map.put(&1, aura.effect_unique_id, aura))
+      end)
+
+    if aura[:modifier], do: send_modified_property(state, target_guid, aura.modifier.property)
+    state
   end
 
   defp apply_state_action(state, _guid, {:apply_aura, target_guid, aura}),
@@ -1514,8 +1518,32 @@ defmodule BezgelorWorld.Zone.Instance do
         })
       end)
 
-      if expired == [], do: state, else: put_in(state.player_info[guid], Map.put(info, :auras, Map.new(kept)))
+      if expired == [] do
+        state
+      else
+        state = put_in(state.player_info[guid], Map.put(info, :auras, Map.new(kept)))
+
+        for {_id, %{modifier: %{property: property}}} <- expired,
+            do: send_modified_property(state, guid, property)
+
+        state
+      end
     end)
+  end
+
+  # A property a modifier aura changed: its base and current value, to the player.
+  defp send_modified_property(state, guid, property) do
+    with %{} = info <- state.player_info[guid],
+         %Entity{} = entity <- state.entities[guid] do
+      unit = player_unit(entity, info)
+      base = Map.get(info.properties, property, BezgelorData.Store.unit_property_default(property))
+      value = Map.get(unit.properties, property, base)
+
+      send_packet_to_player(state, guid, %ServerEntityPropertiesUpdate{
+        unit_id: guid,
+        properties: [{property, base / 1, value / 1}]
+      })
+    end
   end
 
   # NexusForever UnitEntity.HandleStatUpdate: every 0.25 s (this tick) a live
@@ -1686,9 +1714,19 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   defp player_unit(entity, info) do
+    auras = info |> Map.get(:auras, %{}) |> Map.values()
+
+    properties =
+      BezgelorWorld.Spell.PropertyModifiers.apply(
+        info.properties,
+        auras,
+        entity.level || 1,
+        &BezgelorData.Store.unit_property_default/1
+      )
+
     entity
-    |> Unit.from_player(info.character, info.properties, info.spells, info.vitals)
-    |> Map.put(:auras, info |> Map.get(:auras, %{}) |> Map.values() |> Enum.map(& &1.spell4_id))
+    |> Unit.from_player(info.character, properties, info.spells, info.vitals)
+    |> Map.put(:auras, Enum.map(auras, & &1.spell4_id))
   end
 
   # A VitalModifier on a player: store the new value and tell everyone (the

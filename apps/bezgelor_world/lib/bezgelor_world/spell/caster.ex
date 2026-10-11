@@ -732,6 +732,10 @@ defmodule BezgelorWorld.Spell.Caster do
         spell4_id: spell4.id,
         type: type,
         cc_state: if(type == @effect_cc_state_set, do: Map.get(effect, :dataBits00, 0)),
+        modifier:
+          if(type == @effect_unit_property_modifier,
+            do: BezgelorWorld.Spell.PropertyModifiers.from_effect(effect)
+          ),
         caster_guid: caster_unit.guid,
         duration: duration
       }

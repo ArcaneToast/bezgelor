@@ -83,7 +83,14 @@ defmodule BezgelorWorld.Spell.Unit do
       max_health: entity.max_health || entity.health || 0,
       shield: 0,
       max_shield: 0,
-      properties: creature_properties(entity),
+      properties:
+        entity
+        |> creature_properties()
+        |> BezgelorWorld.Spell.PropertyModifiers.apply(
+          creature_state |> Map.get(:auras, %{}) |> Map.values(),
+          entity.level || 1,
+          &Store.unit_property_default/1
+        ),
       creature_difficulty: creature_field(entity.creature_id, :difficulty_id),
       alive?: (entity.health || 0) > 0 and not (ai && ai.state == :dead),
       abilities: [],
