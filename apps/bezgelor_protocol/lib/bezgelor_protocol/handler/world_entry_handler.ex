@@ -1,18 +1,28 @@
 defmodule BezgelorProtocol.Handler.WorldEntryHandler do
   @moduledoc """
-  Handler for ClientEnteredWorld packets.
+  ClientEnteredWorld: the client has loaded the world it was sent by
+  ServerChangeWorld (`BezgelorProtocol.MapEntry`, at login and on every
+  teleport) and the player joins it (NexusForever `Player.OnEnteredWorld`).
 
-  Called when the client finishes loading the world after receiving
-  ServerWorldEnter. Spawns the player entity and sends initial game state.
+  This is the one world-entry path, and it is idempotent: it runs at login, after
+  every teleport (within a world, across worlds, into and out of instances) and
+  if the client sends ClientEnteredWorld twice. Each step either replaces what a
+  previous entry registered or is a no-op when already done:
 
-  ## Flow
-
-  1. Verify character is selected
-  2. Generate unique entity GUID
-  3. Create player entity
-  4. Send ServerEntityCreate to spawn the player
-  5. Load quests and send ServerQuestInit (ServerQuestList)
-  6. Mark session as in-world
+  1. Leave any zone instance this connection is still in (`:zone_key`), unless
+     it is the one being entered (the zone then replaces the registration).
+  2. Sessions, progression, presence: WorldManager's session (replaced), the
+     progression tracker (one per character, kept), achievements re-sent (NF
+     `AchievementManager.SendInitialPackets` on every map add), the inbox (all of
+     it at login, again without the chime on re-entry: NF `MailManager`).
+  3. Join the zone instance chosen at map entry (`session_data[:instance_id]`,
+     picked by `BezgelorWorld.Instances` for instanced worlds); the zone
+     introduces the players to each other and sends the player's stats, quests'
+     path episodes, resources, auras and scripts' hooks.
+  4. Tell `BezgelorWorld.Instances` the player is inside (occupancy, unload).
+  5. Creatures around, the quest log, then ServerPlayerEnteredWorld (dismisses
+     the loading screen). The player's own ServerEntityCreate went out with the
+     map entry (NF `AddVisible(self)` in `OnAddToMap`) and is not repeated.
   """
 
   @behaviour BezgelorProtocol.Handler
@@ -23,17 +33,13 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
               BezgelorWorld.Mail.Service,
               BezgelorWorld.Progress,
               BezgelorWorld.TriggerManager,
-              BezgelorWorld.CreatureManager,
               BezgelorWorld.WorldManager,
+              BezgelorWorld.Instances,
               BezgelorWorld.Zone.Instance,
               BezgelorWorld.Zone.InstanceSupervisor
             ]}
 
-  alias BezgelorProtocol.Packets.World.{
-    ServerEntityCreate,
-    ServerQuestList,
-    ServerPlayerEnteredWorld
-  }
+  alias BezgelorProtocol.Packets.World.ServerPlayerEnteredWorld
 
   alias BezgelorWorld.Quest.QuestLog
   alias BezgelorWorld.Zone.PlayerQuests
@@ -61,20 +67,17 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
   end
 
   defp spawn_player(character, state) do
-    # The zone instance this connection is registered in, if any (see leave_other_zone/4).
-    previous_zone = {state.session_data[:world_id], state.session_data[:instance_id] || 1}
+    session = state.session_data
+    # A login (not a teleport's re-entry): mail chime, zone scripts' on_login
+    # (NF Player.OnLogin when PreviousMap is null).
+    login? = is_nil(session[:pending_teleport])
 
-    # Get spawn location from session or use character's last location
-    # spawn_location comes from Zone.spawn_location/1 which returns:
-    # %{world_id, zone_id, position: {x, y, z}, rotation: {rx, ry, rz}}
-    spawn_location = state.session_data[:spawn_location]
+    # Where the map entry put the player (MapEntry's spawn), or the stored location.
+    spawn_location = session[:spawn_location]
 
     spawn =
       if spawn_location do
-        %{
-          position: spawn_location.position,
-          rotation: spawn_location.rotation
-        }
+        %{position: spawn_location.position, rotation: spawn_location.rotation}
       else
         %{
           position:
@@ -86,119 +89,96 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
         }
       end
 
-    # Build entity spawn packet directly from character (preserves appearance data)
-    entity_packet = ServerEntityCreate.from_character(character, spawn)
+    guid = BezgelorCore.EntityId.player(character.id)
 
-    # The GUID from from_character is character.id + 0x2000_0000
-    guid = entity_packet.guid
+    entity =
+      character
+      |> Entity.from_character(guid)
+      |> Map.merge(%{position: spawn.position, rotation: spawn.rotation})
 
-    # Create entity for internal state tracking
-    entity = Entity.from_character(character, guid)
-    entity = %{entity | position: spawn.position, rotation: spawn.rotation}
+    zone_id = if spawn_location, do: spawn_location.zone_id, else: character.world_zone_id
+    world_id = if spawn_location, do: spawn_location.world_id, else: character.world_id
+    instance_id = session[:instance_id] || 1
+    zone_key = {world_id, instance_id}
 
-    # Encode entity packet
-    writer = PacketWriter.new()
-    {:ok, writer} = ServerEntityCreate.write(entity_packet, writer)
-    entity_packet_data = PacketWriter.to_binary(writer)
+    # 1. Still registered in another zone instance (ClientEnteredWorld without a
+    # teleport having left it): leave it first.
+    leave_other_zone(session[:zone_key], zone_key, guid)
 
     # The quest log (NexusForever QuestManager.SendInitialPackets). The zone
     # instance loads the same log from the quest store when the player enters.
     quest_log = PlayerQuests.load(character)
-    quest_list_packet = QuestLog.init_packet(quest_log)
-    quest_writer = PacketWriter.new()
-    {:ok, quest_writer} = ServerQuestList.write(quest_list_packet, quest_writer)
-    quest_packet_data = PacketWriter.to_binary(quest_writer)
+    quest_packet_data = encode(QuestLog.init_packet(quest_log))
 
-    # Note: Inventory is sent via ServerPlayerCreate in CharacterSelectHandler during loading.
-    # ServerItemAdd packets are only for runtime item additions, not initial load.
+    account_id = session[:account_id]
 
-    account_id = state.session_data[:account_id]
-
-    # The player's progression tracker (achievements, titles, reputation): one
-    # per character, kept across teleports (world entry happens again after
-    # each; NexusForever re-sends AchievementManager's initial packets), and
-    # stopped when the player leaves the world. Handlers run in the Connection
-    # process, so the client is `self()`.
+    # 2. The progression tracker (achievements, titles, reputation): one per
+    # character, kept across teleports and stopped when the player leaves the
+    # world. Handlers run in the Connection process, so the client is `self()`.
     Progress.start_tracker(self(), character)
     Progress.send_initial(character.id)
 
-    # Update session state
-    state = put_in(state.session_data[:entity_guid], guid)
-    state = put_in(state.session_data[:entity], entity)
-    state = put_in(state.session_data[:in_world], true)
-
-    # Load trigger volumes for the zone
-    spawn_location = state.session_data[:spawn_location]
-    zone_id = if spawn_location, do: spawn_location.zone_id, else: character.world_zone_id
-    world_id = if spawn_location, do: spawn_location.world_id, else: character.world_id
-
     # Teleports to coordinates don't know the WorldZone (0): no trigger volumes.
     triggers = if zone_id in [nil, 0], do: [], else: TriggerManager.load_zone_triggers(zone_id)
-    state = put_in(state.session_data[:zone_triggers], triggers)
-    state = put_in(state.session_data[:active_triggers], MapSet.new())
-    state = put_in(state.session_data[:zone_id], zone_id)
-    # Single instance per zone for now
-    state = put_in(state.session_data[:instance_id], 1)
-    state = put_in(state.session_data[:world_id], world_id)
 
-    Logger.debug("Loaded #{length(triggers)} trigger volumes for zone #{zone_id}")
+    state = %{
+      state
+      | session_data:
+          Map.merge(session, %{
+            entity_guid: guid,
+            entity: entity,
+            in_world: true,
+            zone_triggers: triggers,
+            active_triggers: MapSet.new(),
+            zone_id: zone_id,
+            world_id: world_id,
+            instance_id: instance_id,
+            zone_key: zone_key
+          })
+    }
 
     Logger.info(
       "Player '#{character.name}' (GUID: #{guid}, Level: #{character.level}) entered world " <>
-        "zone_id=#{zone_id} world_id=#{world_id} at #{inspect(entity.position)} with #{map_size(quest_log.quests)} quests"
+        "zone_id=#{zone_id} world_id=#{world_id} instance=#{instance_id} at #{inspect(entity.position)} " <>
+        "with #{map_size(quest_log.quests)} quests#{if login?, do: "", else: " (re-entry)"}"
     )
 
-    # Register session with WorldManager for multiplayer visibility
-    # instance_id = 1 for now (single instance per zone)
-    instance_id = 1
+    # WorldManager's session (replaced on re-entry) for chat, whispers and the portal.
     WorldManager.register_session(account_id, character.id, character.name, self())
     WorldManager.set_entity_guid(account_id, guid)
-    # Use world_id (not zone_id) since Zone.Instance is keyed by world_id
     WorldManager.update_session_zone(account_id, world_id, instance_id)
-    Progress.attach_zone(character.id, {world_id, instance_id}, guid)
+    Progress.attach_zone(character.id, zone_key, guid)
 
-    # The inbox, to a fresh connection only (a teleport's re-entry sends nothing).
+    # The inbox: all of it at login, again (no chime) on re-entry.
     BezgelorWorld.Mail.Service.login(character.id, self())
 
-    # The zone instance owns the player's world state from here on. It also
-    # introduces this player and the players already there to each other.
-    # A teleport has already left the old instance (BezgelorProtocol.Teleport).
-    leave_other_zone(previous_zone, world_id, instance_id, guid)
-    # The zone instance needs the WorldZone the player is in (path episodes).
-    # After a teleport to coordinates it is 0 until the client reports it
-    # (ClientZoneChange); the stored one would be the old world's.
+    # 3. The zone instance owns the player's world state from here on. It needs
+    # the WorldZone the player is in (path episodes): after a teleport to
+    # coordinates it is 0 until the client reports it (ClientZoneChange).
     character =
       if is_integer(zone_id) and is_map_key(character, :world_zone_id),
         do: %{character | world_zone_id: zone_id},
         else: character
 
-    # A login (not a teleport's re-entry): zone scripts' on_login (NF
-    # Player.OnLogin when PreviousMap is null).
-    character = Map.put(character, :login, is_nil(state.session_data[:pending_teleport]))
+    character = Map.put(character, :login, login?)
+    enter_zone(zone_key, entity, character, carried_cooldowns(state))
 
-    enter_zone(world_id, instance_id, entity, character, carried_cooldowns(state))
+    # 4. Occupancy of an instanced world (unload timer, group checks, resets).
+    BezgelorWorld.Instances.entered(zone_key, character.id, self())
 
     # A vanity pet summoned before a teleport is summoned again here (NexusForever
     # Player.OnAddToMap with PendingTeleport.VanityPetId).
-    with creature_id when is_integer(creature_id) <- state.session_data[:vanity_pet],
-         true <- state.session_data[:pending_teleport] != nil do
-      ZoneInstance.summon_vanity_pet({world_id, instance_id}, guid, creature_id)
+    with creature_id when is_integer(creature_id) <- session[:vanity_pet],
+         false <- login? do
+      ZoneInstance.summon_vanity_pet(zone_key, guid, creature_id)
     end
 
     # NexusForever Player.OnEnteredWorld: the teleport (if any) is complete.
     state =
       update_in(state.session_data, &Map.drop(&1, [:pending_teleport, :carried_cooldowns]))
 
-    # Build ServerPlayerEnteredWorld packet - this dismisses the loading screen
-    entered_world_writer = PacketWriter.new()
-
-    {:ok, entered_world_writer} =
-      ServerPlayerEnteredWorld.write(%ServerPlayerEnteredWorld{}, entered_world_writer)
-
-    entered_world_data = PacketWriter.to_binary(entered_world_writer)
-
-    # Creatures near the player; registers this connection's visible set so later
-    # movement updates and creature movement stay in sync (see CreatureView).
+    # 5. Creatures near the player; registers this connection's visible set so
+    # later movement updates and creature movement stay in sync (CreatureView).
     {creature_packets, session_data} =
       BezgelorProtocol.CreatureView.enter_world(state.session_data, world_id, spawn.position)
 
@@ -208,30 +188,25 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
       "Sending #{length(creature_packets)} creature entity packets to player at #{inspect(spawn.position)}"
     )
 
-    # Base packets always sent
-    base_packets = [
-      {:server_entity_create, entity_packet_data},
-      {:server_quest_list, quest_packet_data}
-    ]
-
-    # Order: player entity, creatures, quest list, entered_world (dismisses loading).
-    # Zone-entry cinematics (the intro of Northern Wilds, ...) come from the
-    # zone's map scripts (BezgelorWorld.Scripts), sent by the zone right after.
-    # Note: Inventory already sent via ServerPlayerCreate in CharacterSelectHandler
+    # Order: creatures, quest list, entered world (dismisses loading). Zone-entry
+    # cinematics come from the zone's map scripts (BezgelorWorld.Scripts), sent
+    # by the zone right after.
     final_packets =
-      base_packets ++
-        creature_packets ++
-        [{:server_player_entered_world, entered_world_data}]
+      creature_packets ++
+        [
+          {:server_quest_list, quest_packet_data},
+          {:server_player_entered_world, encode(%ServerPlayerEnteredWorld{})}
+        ]
 
     {:reply_multi_world_encrypted, final_packets, state}
   end
 
-  # Still registered in another zone instance (ClientEnteredWorld without a
-  # teleport having left it): leave it first.
-  defp leave_other_zone({nil, _}, _world_id, _instance_id, _guid), do: :ok
-  defp leave_other_zone({world_id, instance_id}, world_id, instance_id, _guid), do: :ok
+  # The connection is still in another zone instance: leave it. Same instance:
+  # the zone replaces the registration itself (Zone.Instance enter/5).
+  defp leave_other_zone(nil, _zone_key, _guid), do: :ok
+  defp leave_other_zone(zone_key, zone_key, _guid), do: :ok
 
-  defp leave_other_zone(previous_zone, _world_id, _instance_id, guid) do
+  defp leave_other_zone(previous_zone, _zone_key, guid) do
     ZoneInstance.leave(previous_zone, guid)
   catch
     :exit, _ -> :ok
@@ -247,15 +222,27 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
         do: {id, deadline - now}
   end
 
-  defp enter_zone(world_id, instance_id, entity, character, cooldowns) do
-    case InstanceSupervisor.get_or_start_instance(world_id, instance_id) do
+  defp enter_zone({world_id, instance_id} = zone_key, entity, character, cooldowns) do
+    # An instanced world's instance was started by BezgelorWorld.Instances (with
+    # its spawns and owner); it starts it again if it stopped meanwhile.
+    started =
+      if instance_id == 1,
+        do: InstanceSupervisor.get_or_start_instance(world_id, instance_id),
+        else: BezgelorWorld.Instances.ensure_running(zone_key)
+
+    case started do
       {:ok, _pid} ->
-        ZoneInstance.enter({world_id, instance_id}, entity, character, self(), cooldowns)
+        ZoneInstance.enter(zone_key, entity, character, self(), cooldowns)
 
       {:error, reason} ->
         Logger.error(
           "Could not enter zone instance #{world_id}/#{instance_id}: #{inspect(reason)}"
         )
     end
+  end
+
+  defp encode(%module{} = packet) do
+    {:ok, writer} = module.write(packet, PacketWriter.new())
+    PacketWriter.to_binary(writer)
   end
 end

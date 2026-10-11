@@ -188,6 +188,21 @@ defmodule BezgelorWorld.Portal do
     Enum.filter(list_online_players(), &(&1.zone_id == zone_id and &1.instance_id == instance_id))
   end
 
+  # Instanced maps (F4, BezgelorWorld.Instances.Admin): instances with their
+  # owners, players and saved characters; lockouts; resets; sending a player in.
+  @doc "Running instances of instanced worlds."
+  defdelegate list_instanced_maps(), to: BezgelorWorld.Instances.Admin, as: :list
+  @doc "A character's lockouts, return location and current instance."
+  defdelegate character_instances(character_id), to: BezgelorWorld.Instances.Admin, as: :character_state
+  @doc "Remove a character's lockout to a world."
+  defdelegate reset_lockout(character_id, world_id, difficulty \\ nil), to: BezgelorWorld.Instances.Admin
+  @doc "Reset a running instance (its players are sent to their return locations)."
+  defdelegate reset_instance(key, opts \\ []), to: BezgelorWorld.Instances.Admin
+  @doc "Send an online character into an instance."
+  defdelegate teleport_into_instance(character_id, world_id, opts \\ %{}),
+    to: BezgelorWorld.Instances.Admin,
+    as: :teleport_into
+
   # ============================================================================
   # Characters
   # ============================================================================

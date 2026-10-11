@@ -48,7 +48,10 @@ defmodule BezgelorWorld.Mail.Service do
 
   @doc """
   A character entered the world on connection `pid`. The first time for a
-  connection: send the whole inbox. Later (a teleport): nothing.
+  connection: send the whole inbox. Later (a teleport's re-entry): the whole
+  inbox again without the new-mail chime, as NexusForever's
+  `MailManager.SendInitialPackets` on every map add (ServerChangeWorld resets
+  the client's player data).
   """
   @spec login(integer(), pid()) :: :ok
   def login(character_id, pid) do
@@ -108,8 +111,9 @@ defmodule BezgelorWorld.Mail.Service do
   @impl true
   def handle_call({:login, cid, pid}, _from, state) do
     case state.known[cid] do
-      %{pid: ^pid, synced: true} ->
-        {:reply, :ok, state}
+      %{pid: ^pid, synced: true} = entry ->
+        state = put_in(state.known[cid], %{entry | ids: MapSet.new()})
+        {:reply, :ok, send_inbox(state, cid, pid, :reentry)}
 
       _entry ->
         state = entry_for(state, cid, pid)
@@ -200,11 +204,11 @@ defmodule BezgelorWorld.Mail.Service do
     entry = state.known[cid]
     mails = Enum.reject(Db.list_inbox(cid, now), &MapSet.member?(entry.ids, &1.id))
 
-    if why == :login or mails != [] do
+    if why in [:login, :reentry] or mails != [] do
       unread? = Enum.any?(mails, &((&1.flags &&& Rules.flag_read()) == 0))
 
       transmit(pid, %ServerMailAvailable{
-        new_mail: unread? and why != :sync,
+        new_mail: unread? and why not in [:sync, :reentry],
         mails: wire(mails, now)
       })
 

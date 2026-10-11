@@ -110,6 +110,18 @@ defmodule BezgelorWorld.Spell.PlayerProperties do
     Map.merge(base, equipment, fn _property, a, b -> a + b end)
   end
 
+  @doc """
+  Maximum health from a character's properties: BaseHealth (property 7), the
+  value NexusForever's MaxHealth reads; `fallback` when it is missing.
+  """
+  @spec max_health(map(), pos_integer()) :: pos_integer()
+  def max_health(properties, fallback \\ 100) do
+    case Map.get(properties, 7) do
+      value when is_number(value) and value >= 1 -> trunc(value)
+      _ -> fallback
+    end
+  end
+
   @doc "A character's equipped inventory items ([] without a database or on error)."
   @spec equipped_items(map()) :: [map()]
   def equipped_items(%{id: id}) when is_integer(id) do

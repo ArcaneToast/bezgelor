@@ -81,6 +81,8 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   @entity_type_simple 10
   @entity_type_mailbox 12
   @entity_type_ai_turret 13
+  # InstancePortal: the way into (or out of) an instanced map (NexusForever InstancePortalEntity)
+  @entity_type_instance_portal 14
   # BindPoint: a Transmat Terminal (NexusForever BindPointEntity)
   @entity_type_bind_point 19
 
@@ -121,6 +123,15 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   NexusForever `BindpointEntityModel`) and no unit stats.
   """
   def bind_point_type, do: @entity_type_bind_point
+
+  @doc """
+  EntityType InstancePortal (14): the way into or out of an instanced map
+  (BezgelorWorld.Instances). Spawned through the creature pipeline like a
+  mailbox; its model is CreatureId 18 and RemainingTimeMs 32 (NexusForever
+  `InstancePortalEntityModel`, client struct 0x140095ed0; the tooltip's
+  `GetInstancePortalRemainingTime`), with no unit stats.
+  """
+  def instance_portal_type, do: @entity_type_instance_portal
 
   @doc """
   EntityType PinataLoot (18): a loot drop on the ground. Its model is
@@ -349,6 +360,14 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   defp write_entity_model(writer, %{entity_type: type} = packet)
        when type in [@entity_type_mailbox, @entity_type_door, @entity_type_bind_point] do
     PacketWriter.write_bits(writer, packet.creature_id, 18)
+  end
+
+  # NexusForever InstancePortalEntityModel: CreatureId 18 bits, RemainingTimeMs 32
+  # (0: a permanent portal).
+  defp write_entity_model(writer, %{entity_type: @entity_type_instance_portal} = packet) do
+    writer
+    |> PacketWriter.write_bits(packet.creature_id, 18)
+    |> PacketWriter.write_bits(Map.get(packet, :remaining_time_ms) || 0, 32)
   end
 
   defp write_entity_model(writer, %{entity_type: @entity_type_player} = packet) do
@@ -652,6 +671,8 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   - world_id: integer
   - position: {x, y, z} tuple
   - rotation: {rx, ry, rz} tuple
+  - max_health, health (optional): the player's vitals (PlayerProperties'
+    BaseHealth); without them a 200 + 50 per level placeholder
   """
   @spec from_character(map(), map()) :: t()
   def from_character(character, spawn) do
@@ -670,15 +691,16 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
         _ -> []
       end
 
-    # Build initial stats for player
-    # Health must be > 0 or player spawns dead
+    # Health must be > 0 or the player spawns dead. The caller gives the
+    # player's real vitals in `spawn` (`:max_health` from PlayerProperties'
+    # BaseHealth, and `:health`, BezgelorProtocol.MapEntry and the zone);
+    # 200 + 50 per level is only a fallback for callers that don't know them.
     level = character.level || 1
-    # Base health calculation - simple formula for now
-    # WildStar base health is roughly 200 + (level * 50)
-    max_health = 200 + level * 50
+    max_health = vital(spawn[:max_health]) || 200 + level * 50
+    health = min(vital(spawn[:health]) || max_health, max_health)
 
     stats = [
-      {@stat_health, @stat_type_integer, max_health},
+      {@stat_health, @stat_type_integer, health},
       {@stat_level, @stat_type_integer, level},
       {@stat_sheathed, @stat_type_integer, 1}
     ]
@@ -718,6 +740,9 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       rotation: spawn.rotation
     }
   end
+
+  defp vital(value) when is_number(value) and value >= 1, do: trunc(value)
+  defp vital(_value), do: nil
 
   @doc """
   The ghost a dead player controls (NexusForever `GhostEntity.Initialise`): the
@@ -993,7 +1018,8 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
     max_health = entity.max_health || template.max_health || health
     level = entity.level || template.level || 1
 
-    mailbox? = spawn_def[:entity_type] in [@entity_type_mailbox, @entity_type_bind_point]
+    mailbox? =
+      spawn_def[:entity_type] in [@entity_type_mailbox, @entity_type_bind_point, @entity_type_instance_portal]
     door? = spawn_def[:entity_type] == @entity_type_door
 
     # A mailbox or a bind point is a plain world entity (NexusForever MailboxEntity,
@@ -1109,6 +1135,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       @entity_type_pet -> @entity_type_pet
       @entity_type_door -> @entity_type_door
       @entity_type_bind_point -> @entity_type_bind_point
+      @entity_type_instance_portal -> @entity_type_instance_portal
       _ -> @entity_type_nonplayer
     end
   end

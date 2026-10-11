@@ -1,0 +1,626 @@
+defmodule BezgelorWorld.Instances do
+  @moduledoc """
+  Instanced maps (foundation F4): which zone instance of an instanced world a
+  player enters, map locks and lockouts, resets, leaving.
+
+  The connection-side API (it runs in the player's connection process, like
+  `BezgelorProtocol.Teleport`); the realm-wide state is kept by
+  `BezgelorWorld.Instances.Manager` and the rules are `Instances.Rules`. Open
+  worlds have one zone instance (instance 1) and need none of this.
+
+  ## Entering
+
+  Every way in goes through `BezgelorProtocol.Teleport.teleport_to/2`, which
+  asks `destination/2` for the zone instance: an instance portal
+  (`portal_interact/2` and the game mode dialog, `set_settings/2`), the GM
+  command `!instance enter`, the admin portal, a script. The Manager picks or
+  creates the instance for the player's group or the player (NF
+  `ContentInstancedMap.GetMapLock`), and the player's open-world position
+  becomes its return location (`characters`' `character_instance_returns`).
+  Logging in inside an instance puts the player back in it while it exists
+  and they may enter it (`login_spawn/2`), else at the return location.
+
+  ## Leaving
+
+  The exit portal, `!instance leave`, a reset by a GM, or the end of a pending
+  removal (no longer in the instance's group) teleport the player to the
+  return location (`exit_instance/2`). Logging out keeps the player's place
+  for `Rules.relog_grace_ms/0`; an empty instance unloads after
+  `Rules.empty_unload_ms/0`.
+  """
+
+  @compile {:no_warn_undefined, [BezgelorProtocol.Teleport]}
+
+  alias BezgelorData.Store
+  alias BezgelorWorld.Instances.{Manager, Rules}
+
+  alias BezgelorProtocol.Packets.World.{
+    ServerGenericError,
+    ServerHideInstanceGameModeDialog,
+    ServerInstanceResetResult,
+    ServerRaidInfoResponse,
+    ServerShowInstanceGameModeDialog
+  }
+
+  require Logger
+
+  @open_world 1
+
+  # InteractionType.InstancePortal (NexusForever InteractionType 0x24).
+  @interaction_instance_portal 0x24
+
+  # InstancePortal.tbl instancePortalTypeEnum: 0 opens the game mode dialog
+  # (dungeons, adventures); 1 transports straight in; 2 and 3 lead out.
+  @portal_dialog 0
+  @portal_exits [2, 3]
+
+  @errors %{
+    instance_not_found: 0x58,
+    limit_exceeded: 0x6E,
+    encounter_in_progress: 0x73,
+    full: 0x74,
+    not_in_group: 0x81,
+    different_saved_instance: 0x82,
+    in_use: 0x83,
+    wrong_level: 0x85
+  }
+
+  @doc "InteractionType.InstancePortal."
+  def interaction_type, do: @interaction_instance_portal
+
+  @doc "Is `world_id` instanced?"
+  defdelegate instanced?(world_id), to: Rules
+
+  @doc "The GenericError code for an entry refusal, or nil."
+  @spec error_code(atom()) :: non_neg_integer() | nil
+  def error_code(reason), do: Map.get(@errors, reason)
+
+  # -- occupancy ---------------------------------------------------------------------
+
+  @doc """
+  The player on `connection` is now in zone instance `zone_key` (world entry).
+  """
+  @spec entered({non_neg_integer(), non_neg_integer()}, non_neg_integer(), pid()) :: :ok
+  def entered({_world_id, @open_world}, _character_id, _connection), do: :ok
+
+  def entered(zone_key, character_id, connection),
+    do: Manager.cast({:entered, zone_key, character_id, connection})
+
+  @doc "The player left zone instance `zone_key` (teleport, logout, disconnect)."
+  @spec left({non_neg_integer(), non_neg_integer()} | nil, non_neg_integer() | nil, atom()) :: :ok
+  def left(nil, _character_id, _reason), do: :ok
+  def left(_zone_key, nil, _reason), do: :ok
+  def left({_world_id, @open_world}, _character_id, _reason), do: :ok
+
+  def left(zone_key, character_id, reason),
+    do: Manager.cast({:left, zone_key, character_id, reason})
+
+  @doc """
+  Make sure the zone process of a known instance runs (world entry): `{:ok,
+  pid}`, or `{:error, :instance_not_found}` when the Manager doesn't know it.
+  """
+  @spec ensure_running({non_neg_integer(), non_neg_integer()}) :: {:ok, pid()} | {:error, atom()}
+  def ensure_running(zone_key) do
+    case BezgelorWorld.ProcessLookup.whereis(BezgelorWorld.ZoneRegistry, zone_key) do
+      pid when is_pid(pid) -> {:ok, pid}
+      nil -> Manager.call({:ensure, zone_key})
+    end
+  end
+
+  @doc """
+  The player logs out (connection process, `Connection.leave_world/1`): inside
+  an instance its place is remembered for a relog.
+  """
+  @spec logged_out(map()) :: :ok
+  def logged_out(session) do
+    with {_world_id, instance_id} = key when instance_id != @open_world <- session[:zone_key],
+         cid when is_integer(cid) <- session[:character_id] do
+      safe_db(fn -> BezgelorDb.Instances.mark_logout(cid, key) end)
+      left(key, cid, :logout)
+    end
+
+    :ok
+  end
+
+  # -- entering ----------------------------------------------------------------------
+
+  @doc """
+  The zone instance a teleport to `location` goes to (in the connection
+  process). `location` may carry `:instance` options: `difficulty`,
+  `prime_level`, `rally`, `instance_id` (a GM's choice), `bypass_limit`, and
+  `position: :entrance` for the instance's start. Returns the location with
+  `:instance_id` and `:instance` (the settings for ServerInstanceSettings),
+  or `{:error, reason}`.
+  """
+  @spec destination(map(), map()) :: {:ok, map()} | {:error, atom()}
+  def destination(session, location) do
+    world_id = location.world_id
+    opts = Map.get(location, :instance) || %{}
+
+    cond do
+      not Rules.instanced?(world_id) ->
+        {:ok, Map.merge(location, %{instance_id: @open_world, instance: nil})}
+
+      # A teleport within the instance the player is in (a spell, a GM
+      # moving them): the same instance.
+      session[:world_id] == world_id and (session[:instance_id] || 1) != @open_world and
+          not Map.has_key?(opts, :instance_id) ->
+        {:ok, Map.merge(location, %{instance_id: session[:instance_id], instance: session[:instance_settings]})}
+
+      true ->
+        enter(session, location, opts)
+    end
+  end
+
+  defp enter(session, location, opts) do
+    cid = session[:character_id]
+    world_id = location.world_id
+    difficulty = Rules.difficulty(Map.get(opts, :difficulty, 0))
+    group_id = BezgelorWorld.Group.Manager.group_id(cid)
+
+    req = %{
+      character_id: cid,
+      group_id: group_id,
+      world_id: world_id,
+      kind: Rules.kind(world_id),
+      difficulty: difficulty,
+      prime_level: Map.get(opts, :prime_level, 0),
+      rally: Map.get(opts, :rally, false),
+      max_players: Rules.max_players(world_id),
+      lockout: Rules.lockout_period(world_id),
+      instance_id: Map.get(opts, :instance_id),
+      bypass_limit: Map.get(opts, :bypass_limit, false),
+      saved: saved(cid, world_id, difficulty)
+    }
+
+    case Manager.call({:resolve, req}) do
+      {:ok, instance} ->
+        {:ok, located(location, instance)}
+
+      {:error, _} = error ->
+        error
+    end
+  end
+
+  defp saved(cid, world_id, difficulty) do
+    case safe_db(fn -> BezgelorDb.Instances.lockout(cid, world_id, difficulty) end) do
+      %{instance_id: id, encounters: encounters} -> %{instance_id: id, encounters: encounters}
+      _ -> nil
+    end
+  end
+
+  # The instance's start position when the caller asked for its entrance.
+  defp located(location, instance) do
+    location =
+      if location[:position] == :entrance do
+        case BezgelorData.Instances.start(BezgelorData.Instances.for_world(instance.world_id)) do
+          %{position: position, yaw: yaw} -> %{location | position: position} |> Map.put(:rotation, {yaw, 0.0, 0.0})
+          nil -> %{location | position: fallback_entrance(instance.world_id)}
+        end
+      else
+        location
+      end
+
+    Map.merge(location, %{instance_id: instance.instance_id, instance: Rules.settings(instance)})
+  end
+
+  # No start in the instance data: the world's first WorldLocation2 (guess).
+  defp fallback_entrance(world_id) do
+    case world_id |> Store.get_world_locations_for_world() |> Enum.sort_by(&Map.get(&1, :ID, Map.get(&1, :id))) do
+      [wl | _] -> {wl.position0 / 1, wl.position1 / 1, wl.position2 / 1}
+      [] -> {0.0, 0.0, 0.0}
+    end
+  rescue
+    _ -> {0.0, 0.0, 0.0}
+  end
+
+  @doc """
+  The session changes a teleport from the player's current place to
+  `destination` makes to the return location: entering an instance from the
+  open world remembers where the player was (`from`, `%{world_id, zone_id,
+  position, rotation}`); going back to the open world forgets it.
+  """
+  @spec track_return(map(), map() | nil, map()) :: map()
+  def track_return(session, from, destination) do
+    cid = session[:character_id]
+    entering? = destination[:instance_id] not in [nil, @open_world]
+    from_open? = (session[:instance_id] || 1) == @open_world
+
+    cond do
+      entering? and from_open? and from != nil ->
+        safe_db(fn -> BezgelorDb.Instances.put_return(cid, from) end)
+        Map.put(session, :instance_return, from)
+
+      # Instance to instance: the return location stays.
+      entering? ->
+        session
+
+      # Open world to open world: nothing to forget.
+      from_open? ->
+        session
+
+      # Back in the open world.
+      true ->
+        safe_db(fn -> BezgelorDb.Instances.clear_return(cid) end)
+        Map.delete(session, :instance_return)
+    end
+  end
+
+  @doc """
+  Where a character logging in appears (connection process, character
+  select): its saved place, unless that is in an instanced world. Then the
+  instance it logged out in, if it still runs, the character may enter it
+  and the relog is within `Rules.relog_grace_ms/0`; otherwise its return
+  location. Returns `{spawn, session_changes}`.
+  """
+  @spec login_spawn(map(), map()) :: {map(), map()}
+  def login_spawn(character, spawn) do
+    if Rules.instanced?(spawn.world_id) do
+      ret = safe_db(fn -> BezgelorDb.Instances.get_return(character.id) end)
+      return_location = return_location(ret)
+
+      case login_instance(character, spawn, ret) do
+        {:ok, instance} ->
+          Logger.info("[Instance] #{character.name} logs back into #{inspect(instance.key)}")
+          {Map.merge(spawn, %{instance_id: instance.instance_id, instance: Rules.settings(instance)}),
+           %{instance_return: return_location}}
+
+        {:error, reason} ->
+          location = return_location || default_return(spawn.world_id, character)
+          Logger.info("[Instance] #{character.name} logs in out of world #{spawn.world_id} (#{reason})")
+          safe_db(fn -> BezgelorDb.Instances.clear_return(character.id) end)
+          {Map.merge(location, %{instance_id: @open_world, instance: nil}), %{}}
+      end
+    else
+      {spawn, %{}}
+    end
+  end
+
+  defp login_instance(character, spawn, ret) do
+    grace? =
+      case ret do
+        %{logged_out_at: %DateTime{} = at} -> DateTime.diff(DateTime.utc_now(), at, :millisecond) <= Rules.relog_grace_ms()
+        _ -> false
+      end
+
+    cond do
+      not match?(%{instance_world_id: w, instance_id: id} when w == spawn.world_id and is_integer(id), ret) ->
+        {:error, :no_instance}
+
+      not grace? ->
+        {:error, :relog_too_late}
+
+      true ->
+        group_id = BezgelorWorld.Group.Manager.group_id(character.id)
+        Manager.call({:login, character.id, group_id, {ret.instance_world_id, ret.instance_id}})
+    end
+  end
+
+  defp return_location(%{world_id: w, position: [x, y, z], rotation: [rx, ry, rz]} = ret),
+    do: %{world_id: w, zone_id: ret.world_zone_id || 0, position: {x, y, z}, rotation: {rx, ry, rz}}
+
+  defp return_location(_), do: nil
+
+  @doc """
+  Where a player leaving an instanced world goes when it has no return
+  location: the instance's open-world entrance (instance data), else its bind
+  point, else its faction's starting location.
+  """
+  @spec default_return(non_neg_integer(), map()) :: map()
+  def default_return(world_id, character) do
+    entrance = BezgelorData.Instances.open_world_entrance(BezgelorData.Instances.for_world(world_id))
+    bind = BezgelorWorld.BindPoint.get(Map.get(character, :bind_point_id) || 0)
+
+    cond do
+      entrance && entrance.world_id ->
+        %{world_id: entrance.world_id, zone_id: 0, position: entrance.position, rotation: {entrance.yaw, 0.0, 0.0}}
+
+      bind ->
+        BezgelorWorld.BindPoint.arrival(bind)
+
+      true ->
+        BezgelorCore.Zone.default_spawn(Map.get(character, :faction_id))
+    end
+  end
+
+  @doc "The return location of the connection's player (session, database, default)."
+  @spec exit_location(map()) :: map()
+  def exit_location(session) do
+    session[:instance_return] ||
+      return_location(safe_db(fn -> BezgelorDb.Instances.get_return(session[:character_id]) end)) ||
+      default_return(session[:world_id], session[:character] || %{})
+  end
+
+  @doc """
+  Teleport the connection's player out of its instance to its return location
+  (exit portal, GM, reset, pending removal). For `Connection`'s `{:run, ...}`
+  and handlers: returns `{result, packets, state}`.
+  """
+  @spec exit_instance(map(), atom()) :: {:ok | {:error, atom()}, list(), map()}
+  def exit_instance(state, reason) do
+    session = state.session_data
+
+    if (session[:instance_id] || 1) == @open_world do
+      {{:error, :not_in_instance}, [], state}
+    else
+      location = Map.take(exit_location(session), [:world_id, :zone_id, :position, :rotation])
+      Logger.info("[Instance] #{session[:character_name]} leaves #{inspect(session[:zone_key])} (#{reason})")
+
+      case BezgelorProtocol.Teleport.teleport_to(state, location) do
+        {:ok, packets, state} -> {:ok, packets, state}
+        {:error, why, packets, state} -> {{:error, why}, packets, state}
+      end
+    end
+  end
+
+  # -- portals and the game mode dialog ----------------------------------------------
+
+  @doc """
+  The player used an instance portal unit (ClientEntityInteract with
+  InteractionType.InstancePortal). An exit portal takes it out; an entrance
+  either opens the game mode dialog (portal type 0: dungeons, adventures,
+  raids) or takes it in. Returns `{packets, state}`.
+  """
+  @spec portal_interact(map(), non_neg_integer()) :: {list(), map()}
+  def portal_interact(state, unit_id) do
+    session = state.session_data
+
+    with {:ok, unit} <- BezgelorWorld.Interaction.unit(session, unit_id),
+         true <- BezgelorWorld.Interaction.in_range?(session, unit.position) || {:error, :too_far},
+         {:ok, portal} <- portal(unit.creature_id) do
+      use_portal(state, unit_id, portal)
+    else
+      {:error, reason} ->
+        Logger.warning("[Instance] #{session[:character_name]} portal #{unit_id} refused: #{reason}")
+        {[error_packet(:instance_not_found)], state}
+
+      _ ->
+        Logger.warning("[Instance] #{session[:character_name]} portal #{unit_id}: no such unit")
+        {[], state}
+    end
+  end
+
+  @doc """
+  The portal a Creature2 is: `%{creature_id, instance_portal_id, type, levels,
+  direction, world_id}` (`world_id` the destination of an entrance, from the
+  instance data), or `{:error, reason}`.
+  """
+  @spec portal(non_neg_integer()) :: {:ok, map()} | {:error, atom()}
+  def portal(creature_id) do
+    portal_id =
+      case Store.get_creature_full(creature_id) do
+        {:ok, %{instancePortalId: id}} when is_integer(id) and id > 0 -> id
+        _ -> nil
+      end
+
+    type =
+      case portal_id && Store.get_instance_portal(portal_id) do
+        {:ok, %{instancePortalTypeEnum: t}} -> t
+        _ -> nil
+      end
+
+    known = BezgelorData.Instances.portals()[creature_id]
+
+    cond do
+      is_nil(portal_id) and is_nil(known) ->
+        {:error, :not_a_portal}
+
+      type in @portal_exits or match?(%{direction: :exit}, known) ->
+        {:ok, %{creature_id: creature_id, instance_portal_id: portal_id, type: type, direction: :exit}}
+
+      known ->
+        {:ok,
+         %{
+           creature_id: creature_id,
+           instance_portal_id: portal_id || known.instance_portal_id,
+           type: type,
+           direction: :enter,
+           world_id: known.world_id,
+           levels: Rules.portal_levels(portal_id || known.instance_portal_id)
+         }}
+
+      true ->
+        {:error, :unknown_destination}
+    end
+  end
+
+  defp use_portal(state, _unit_id, %{direction: :exit}) do
+    {_result, packets, state} = exit_instance(state, :exit_portal)
+    {packets, state}
+  end
+
+  defp use_portal(state, unit_id, portal) do
+    session = state.session_data
+    level = get_in(session, [:character, Access.key(:level)]) || 1
+
+    cond do
+      not Rules.level_ok?(portal.levels, level) ->
+        Logger.warning("[Instance] #{session[:character_name]} (level #{level}) too low for portal #{portal.instance_portal_id}")
+        {[error_packet(:wrong_level)], state}
+
+      portal.type == @portal_dialog ->
+        existing = existing_instance(session, portal.world_id)
+
+        dialog =
+          struct(
+            ServerShowInstanceGameModeDialog,
+            Rules.game_mode_dialog(unit_id, portal.world_id, existing, Rules.scaling_level(portal.world_id))
+          )
+
+        session = Map.put(session, :instance_portal, %{unit_id: unit_id, world_id: portal.world_id})
+        {[encode(dialog)], %{state | session_data: session}}
+
+      true ->
+        teleport_in(state, portal.world_id, %{})
+    end
+  end
+
+  defp existing_instance(session, world_id) do
+    cid = session[:character_id]
+
+    case Manager.call({:existing, cid, BezgelorWorld.Group.Manager.group_id(cid), world_id}) do
+      %{difficulty: _} = instance -> instance
+      _ -> nil
+    end
+  end
+
+  @doc """
+  ClientSetInstanceSettings: the player chose a difficulty (and prime level,
+  rally) in the game mode dialog and pressed Enter.
+  """
+  @spec set_settings(map(), map()) :: {list(), map()}
+  def set_settings(state, %{instance_portal_unit_id: unit_id} = settings) do
+    session = state.session_data
+
+    case session[:instance_portal] do
+      %{unit_id: ^unit_id, world_id: world_id} ->
+        opts = %{
+          difficulty: Rules.difficulty(settings.difficulty),
+          prime_level: min(settings.prime_level, Rules.max_prime_level(world_id)),
+          rally: settings.rally != 0
+        }
+
+        state = %{state | session_data: Map.delete(session, :instance_portal)}
+        teleport_in(state, world_id, opts)
+
+      _ ->
+        Logger.warning("[Instance] #{session[:character_name]} set instance settings for portal #{unit_id} without its dialog")
+        {[encode(%ServerHideInstanceGameModeDialog{})], state}
+    end
+  end
+
+  @doc "ClientClosedInstanceSettings: the dialog was closed."
+  @spec closed_settings(map()) :: map()
+  def closed_settings(state), do: %{state | session_data: Map.delete(state.session_data, :instance_portal)}
+
+  @doc """
+  Teleport the connection's player into an instance of `world_id` at its
+  entrance (portal, GM, admin portal). Returns `{packets, state}`; a refusal
+  is a ServerGenericError (and closes the dialog).
+  """
+  @spec teleport_in(map(), non_neg_integer(), map()) :: {list(), map()}
+  def teleport_in(state, world_id, opts) do
+    location = %{world_id: world_id, position: :entrance, instance: opts}
+
+    case BezgelorProtocol.Teleport.teleport_to(state, location) do
+      {:ok, packets, state} ->
+        {packets, state}
+
+      {:error, reason, packets, state} ->
+        error = if error_code(reason), do: [error_packet(reason)], else: []
+        {packets ++ error ++ [encode(%ServerHideInstanceGameModeDialog{})], state}
+    end
+  end
+
+  # -- resets, raid info, pending removal --------------------------------------------
+
+  @doc """
+  ClientResetInstances (`scope` :all, the group frame's "Reset instances") or
+  ClientResetSingleInstance (the dialog's reset, `scope` the portal's world):
+  reset the player's (or, as leader, the group's) instances nobody is in.
+  Returns the packets: ServerInstanceResetResult (success when every bound
+  instance was reset).
+  """
+  @spec reset(map(), :all | {:portal, non_neg_integer()}) :: list()
+  def reset(state, scope) do
+    session = state.session_data
+    cid = session[:character_id]
+    group_id = BezgelorWorld.Group.Manager.group_id(cid)
+    leader? = group_leader(group_id) in [nil, cid]
+
+    world_scope =
+      case scope do
+        :all -> :all
+        {:portal, unit_id} -> portal_world(session, unit_id)
+      end
+
+    case world_scope && Manager.call({:reset, cid, group_id, leader?, world_scope}) do
+      {:ok, results} ->
+        ok? = Enum.all?(results, &(elem(&1, 1) == :reset))
+        world = if is_integer(world_scope), do: world_scope, else: 0
+        [encode(%ServerInstanceResetResult{world_id: world, success: ok?})]
+
+      {:error, reason} ->
+        Logger.warning("[Instance] #{session[:character_name]} reset refused: #{reason}")
+        [encode(%BezgelorProtocol.Packets.World.ServerInstanceResetFailed{})]
+
+      nil ->
+        [encode(%BezgelorProtocol.Packets.World.ServerInstanceResetFailed{})]
+    end
+  end
+
+  defp portal_world(session, unit_id) do
+    case session[:instance_portal] do
+      %{unit_id: ^unit_id, world_id: world_id} -> world_id
+      _ -> nil
+    end
+  end
+
+  defp group_leader(nil), do: nil
+
+  defp group_leader(group_id) do
+    case BezgelorWorld.Group.Manager.loot_settings(group_id) do
+      %{leader: leader} -> leader
+      _ -> nil
+    end
+  end
+
+  @doc "ClientRaidInfoRequest: the character's lockouts (ServerRaidInfoResponse)."
+  @spec raid_info(non_neg_integer()) :: list()
+  def raid_info(character_id) do
+    now = DateTime.utc_now()
+
+    raids =
+      for l <- safe_db(fn -> BezgelorDb.Instances.lockouts(character_id, now) end) || [] do
+        %{
+          saved_instance_id: l.instance_id,
+          world_id: l.world_id,
+          date_expire_utc: DateTime.to_unix(l.expires_at),
+          days_until_expire: Rules.days_until(l.expires_at, now),
+          prime_level: l.prime_level
+        }
+      end
+
+    [encode(%ServerRaidInfoResponse{raids: raids})]
+  end
+
+  @doc "ClientLeavePendingRemovalInstance: leave now instead of at the end of the countdown."
+  @spec leave_pending(non_neg_integer()) :: :ok | {:error, atom()}
+  def leave_pending(character_id), do: Manager.call({:leave_now, character_id})
+
+  # -- admin -------------------------------------------------------------------------
+
+  @doc "Running instances (portal, GM): the Directory's instance maps."
+  @spec list() :: [map()]
+  def list do
+    case Manager.call(:list) do
+      list when is_list(list) -> list
+      _ -> []
+    end
+  end
+
+  @doc "Reset one instance (GM, portal): its players go to their return locations."
+  @spec force_reset({non_neg_integer(), non_neg_integer()}, keyword()) :: :ok | {:error, atom()}
+  def force_reset(key, opts \\ []), do: Manager.call({:force_reset, key, opts})
+
+  # -- helpers -----------------------------------------------------------------------
+
+  defp error_packet(reason), do: encode(%ServerGenericError{error: error_code(reason)})
+
+  defp encode(%module{} = packet) do
+    {:ok, writer} = module.write(packet, BezgelorProtocol.PacketWriter.new())
+    {module.opcode(), BezgelorProtocol.PacketWriter.to_binary(writer)}
+  end
+
+  defp safe_db(fun) do
+    fun.()
+  rescue
+    error ->
+      Logger.warning("[Instance] database: #{Exception.message(error)}")
+      nil
+  catch
+    :exit, reason ->
+      Logger.warning("[Instance] database: #{inspect(reason, limit: 5)}")
+      nil
+  end
+end

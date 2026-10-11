@@ -16,7 +16,13 @@ defmodule BezgelorProtocol.MapEntry do
   Runs in the connection process.
   """
 
-  @compile {:no_warn_undefined, [BezgelorWorld.Bank, BezgelorWorld.Recall, BezgelorWorld.Account.Login]}
+  @compile {:no_warn_undefined,
+            [
+              BezgelorWorld.Bank,
+              BezgelorWorld.Recall,
+              BezgelorWorld.Account.Login,
+              BezgelorWorld.Spell.PlayerProperties
+            ]}
 
   alias BezgelorProtocol.AbilityPackets
   alias BezgelorProtocol.PacketWriter
@@ -40,7 +46,12 @@ defmodule BezgelorProtocol.MapEntry do
 
   alias BezgelorDb.{Inventory, Reputations, Titles}
 
-  @typedoc "%{world_id, zone_id, position: {x, y, z}, rotation: {yaw, pitch, roll}}"
+  @typedoc """
+  `%{world_id, zone_id, position: {x, y, z}, rotation: {yaw, pitch, roll}}`,
+  optionally with `instance_id` (the zone instance of the world, 1 for the open
+  world; BezgelorWorld.Instances) and `instance` (its settings: `difficulty`,
+  `prime_level`, `flags` for ServerInstanceSettings).
+  """
   @type spawn :: map()
 
   @doc """
@@ -65,11 +76,19 @@ defmodule BezgelorProtocol.MapEntry do
 
     # Stored items are already at NexusForever locations (EquippedItem index /
     # flat Inventory index); the guid is the database id.
-    inventory =
+    items =
       character.id
       |> Inventory.get_items()
       |> Enum.filter(&(&1.container_type in [:equipped, :bag, :bank]))
-      |> Enum.map(&NetworkItem.from_db/1)
+
+    inventory = Enum.map(items, &NetworkItem.from_db/1)
+
+    # The player's own entity carries its real health from the first packet:
+    # BaseHealth from its class, level and equipment (the zone computes the
+    # same properties when the player enters).
+    entity_spawn =
+      entity_spawn(character, spawn, Enum.filter(items, &(&1.container_type == :equipped)))
+    settings = Map.get(spawn, :instance) || %{}
 
     packets =
       [
@@ -78,7 +97,7 @@ defmodule BezgelorProtocol.MapEntry do
         # settings, IgnoreDuelRequests (GameLib.IsIgnoringDuelRequests).
         {:server_character_flags_updated,
          encode(%ServerCharacterFlagsUpdated{flags: Map.get(character, :flags) || 0})},
-        {:server_entity_create, encode(ServerEntityCreate.from_character(character, spawn))},
+        {:server_entity_create, encode(ServerEntityCreate.from_character(character, entity_spawn))},
         {:server_set_unit_path_type,
          encode(%ServerSetUnitPathType{unit_id: player_guid, path: character.active_path || 0})},
         {:server_player_changed, encode(%ServerPlayerChanged{guid: player_guid, unknown1: 1})},
@@ -86,8 +105,15 @@ defmodule BezgelorProtocol.MapEntry do
         {:server_time_of_day, encode(ServerTimeOfDay.now())},
         {:server_path_initialise, encode(PathPackets.initialise(character))},
         {:server_housing_neighbors, encode(%ServerHousingNeighbors{})},
+        # The instance's difficulty, prime level and flags (level scaling);
+        # zeros in the open world (NexusForever always sends zeros).
         {:server_instance_settings,
-         encode(%ServerInstanceSettings{client_entity_send_update_interval: 125})},
+         encode(%ServerInstanceSettings{
+           difficulty: Map.get(settings, :difficulty, 0),
+           prime_level: Map.get(settings, :prime_level, 0),
+           flags: Map.get(settings, :flags, 0),
+           client_entity_send_update_interval: 125
+         })},
         {:server_movement_control,
          encode(%ServerMovementControl{ticket: 1, immediate: true, unit_id: player_guid})}
       ] ++
@@ -129,7 +155,10 @@ defmodule BezgelorProtocol.MapEntry do
         spawn_location: spawn,
         player_guid: player_guid,
         zone_id: spawn.zone_id,
-        instance_id: 1,
+        # The zone instance world entry joins (BezgelorWorld.Instances picked it).
+        instance_id: Map.get(spawn, :instance_id) || 1,
+        # Its settings (difficulty, prime level, flags): a teleport within it keeps them.
+        instance_settings: Map.get(spawn, :instance),
         # Spell cooldowns the zone instance's caster starts with (deadlines):
         # the Recall cooldown survives a logout.
         carried_cooldowns: carried_deadlines(state, cooldowns),
@@ -140,6 +169,27 @@ defmodule BezgelorProtocol.MapEntry do
       })
 
     {packets, %{state | session_data: session_data}}
+  end
+
+  @doc """
+  `spawn` with the player's vitals for its own ServerEntityCreate: full health
+  at its maximum, BaseHealth from PlayerProperties (class, level and the
+  `equipped` items), so the first packet is already right.
+  """
+  @spec entity_spawn(map(), spawn(), [map()]) :: map()
+  def entity_spawn(character, spawn, equipped) do
+    case max_health(character, equipped) do
+      nil -> spawn
+      max_health -> Map.merge(spawn, %{max_health: max_health, health: max_health})
+    end
+  end
+
+  defp max_health(character, equipped) do
+    character
+    |> BezgelorWorld.Spell.PlayerProperties.for_character(equipped)
+    |> BezgelorWorld.Spell.PlayerProperties.max_health()
+  rescue
+    _ -> nil
   end
 
   # The Recall cooldown outlives a logout (`characters.recall_ready_at`):

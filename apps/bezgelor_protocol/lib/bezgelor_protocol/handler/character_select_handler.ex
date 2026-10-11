@@ -20,6 +20,8 @@ defmodule BezgelorProtocol.Handler.CharacterSelectHandler do
   alias BezgelorDb.Characters
   alias BezgelorCore.Zone
 
+  @compile {:no_warn_undefined, [BezgelorWorld.Instances]}
+
   require Logger
 
   @impl true
@@ -71,8 +73,11 @@ defmodule BezgelorProtocol.Handler.CharacterSelectHandler do
           Logger.warning("Character #{character.id} has no appearance data!")
         end
 
-        # Get spawn location
-        spawn = Zone.spawn_location(character)
+        # Get spawn location. In an instanced world: back into the instance it
+        # logged out in (if it still runs and may be entered), else its return
+        # location (BezgelorWorld.Instances).
+        {spawn, session_changes} = BezgelorWorld.Instances.login_spawn(character, Zone.spawn_location(character))
+        state = %{state | session_data: Map.merge(state.session_data, session_changes)}
 
         # NexusForever Player.OnAddToMap (the same packets go out on every
         # teleport): ServerChangeWorld, the player's entity, ServerPlayerCreate, ...

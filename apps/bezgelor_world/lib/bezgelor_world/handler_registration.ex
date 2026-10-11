@@ -91,6 +91,14 @@ defmodule BezgelorWorld.HandlerRegistration do
     {:client_title_set, TitleHandler},
     # Unit interaction (NexusForever ClientEntityInteractionHandler)
     {:client_entity_interact, NpcHandler},
+    # Instanced maps (F4, BezgelorWorld.Instances): the instance settings dialog,
+    # resets, /raidinfo, leaving a pending removal (NF: models, no handlers)
+    {:client_set_instance_settings, BezgelorWorld.Handler.InstanceHandler.SetSettings},
+    {:client_closed_instance_settings, BezgelorWorld.Handler.InstanceHandler.ClosedSettings},
+    {:client_reset_single_instance, BezgelorWorld.Handler.InstanceHandler.ResetSingle},
+    {:client_reset_instances, BezgelorWorld.Handler.InstanceHandler.ResetAll},
+    {:client_raid_info_request, BezgelorWorld.Handler.InstanceHandler.RaidInfo},
+    {:client_leave_pending_removal_instance, BezgelorWorld.Handler.InstanceHandler.LeavePending},
     # Quests (NexusForever Handler/Quest)
     {:client_quest_accept, QuestHandler.Accept},
     {:client_quest_abandon, QuestHandler.Abandon},

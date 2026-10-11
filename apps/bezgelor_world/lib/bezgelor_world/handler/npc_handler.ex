@@ -44,9 +44,17 @@ defmodule BezgelorWorld.Handler.NpcHandler do
   @impl true
   def handle(payload, state) do
     case ClientEntityInteract.read(PacketReader.new(payload)) do
-      {:ok, packet, _reader} ->
-        handle_interact(self(), packet, state.session_data)
-        {:ok, state |> remember_taxi_vendor(packet) |> remember_bank(packet)}
+      # An instance portal (BezgelorWorld.Instances): in, out, or the game mode dialog.
+      {:ok, %{type: type} = packet, _reader} ->
+        if type == BezgelorWorld.Instances.interaction_type() do
+          case BezgelorWorld.Instances.portal_interact(state, packet.unit_id) do
+            {[], state} -> {:ok, state}
+            {packets, state} -> {:reply_multi_world_encrypted, packets, state}
+          end
+        else
+          handle_interact(self(), packet, state.session_data)
+          {:ok, state |> remember_taxi_vendor(packet) |> remember_bank(packet)}
+        end
 
       {:error, reason} ->
         Logger.warning("Failed to parse ClientEntityInteract: #{inspect(reason)}")

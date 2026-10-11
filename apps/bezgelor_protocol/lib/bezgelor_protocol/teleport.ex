@@ -27,10 +27,18 @@ defmodule BezgelorProtocol.Teleport do
   teleporting to a WorldLocation2), `zone_id` nil keeps the current WorldZone
   within the same world and is 0 (unknown) in another one.
 
+  Instanced worlds (dungeons, expeditions, raids: `BezgelorWorld.Instances`)
+  have one zone instance per group or player: `BezgelorWorld.Instances.destination/2`
+  picks it (or refuses with a GenericError: full, saved to another instance,
+  instance limit, ...). A location may carry `instance: %{difficulty,
+  prime_level, rally, instance_id}` and `position: :entrance` (the instance's
+  start). Entering from the open world remembers the return location;
+  teleporting back to the open world forgets it.
+
   Runs in the connection process.
   """
 
-  @compile {:no_warn_undefined, [BezgelorWorld.Zone.Instance]}
+  @compile {:no_warn_undefined, [BezgelorWorld.Zone.Instance, BezgelorWorld.Instances]}
 
   alias BezgelorData.Store
   alias BezgelorDb.Characters
@@ -90,20 +98,39 @@ defmodule BezgelorProtocol.Teleport do
       not valid_world?(location.world_id) ->
         {:error, :invalid_world, [], state}
 
-      not valid_position?(location.position) ->
-        guid = session[:entity_guid] || session[:player_guid]
-
-        {:error, :invalid_destination,
-         [
-           control_remove(),
-           generic_error(ServerGenericError.instance_invalid_destination()),
-           {:server_movement_control,
-            encode(%ServerMovementControl{ticket: 1, immediate: true, unit_id: guid})}
-         ], state}
+      is_tuple(location.position) and not valid_position?(location.position) ->
+        invalid_destination(state)
 
       true ->
-        do_teleport(state, location)
+        case BezgelorWorld.Instances.destination(session, location) do
+          {:ok, %{position: {_, _, _} = position} = location} ->
+            if valid_position?(position), do: do_teleport(state, location), else: invalid_destination(state)
+
+          {:ok, _no_position} ->
+            invalid_destination(state)
+
+          {:error, reason} ->
+            error =
+              case BezgelorWorld.Instances.error_code(reason) do
+                nil -> []
+                code -> [generic_error(code)]
+              end
+
+            {:error, reason, error, state}
+        end
     end
+  end
+
+  defp invalid_destination(state) do
+    session = state.session_data
+    guid = session[:entity_guid] || session[:player_guid]
+
+    {:error, :invalid_destination,
+     [
+       control_remove(),
+       generic_error(ServerGenericError.instance_invalid_destination()),
+       {:server_movement_control, encode(%ServerMovementControl{ticket: 1, immediate: true, unit_id: guid})}
+     ], state}
   end
 
   @doc "Is there a World table entry for `world_id`?"
@@ -158,6 +185,12 @@ defmodule BezgelorProtocol.Teleport do
     session = state.session_data
     {state, entity, cooldowns} = leave_map(state)
 
+    # Where the player is leaving from: its return location when it enters an
+    # instance from the open world (BezgelorWorld.Instances).
+    from =
+      if entity && session[:world_id],
+        do: %{world_id: session[:world_id], zone_id: session[:zone_id] || 0, position: entity.position, rotation: entity.rotation}
+
     rotation =
       location[:rotation] || (entity && entity.rotation) ||
         get_in(session, [:spawn_location, :rotation]) || {0.0, 0.0, 0.0}
@@ -173,8 +206,12 @@ defmodule BezgelorProtocol.Teleport do
       world_id: location.world_id,
       zone_id: zone_id,
       position: location.position,
-      rotation: rotation
+      rotation: rotation,
+      instance_id: location[:instance_id] || 1,
+      instance: location[:instance]
     }
+
+    state = %{state | session_data: BezgelorWorld.Instances.track_return(state.session_data, from, spawn)}
 
     # The character as stored (level, xp, money may have changed since login);
     # the destination is saved first so a disconnect while loading logs in there.
@@ -219,6 +256,9 @@ defmodule BezgelorProtocol.Teleport do
         _ -> {session[:entity], %{}}
       end
 
+    # An instanced world's occupancy (unload timer, group checks).
+    BezgelorWorld.Instances.left(session[:zone_key], session[:character_id], :teleport)
+
     CreatureView.clear(session)
 
     session =
@@ -231,7 +271,8 @@ defmodule BezgelorProtocol.Teleport do
         :visible_creatures,
         :last_view_sync,
         :zone_triggers,
-        :active_triggers
+        :active_triggers,
+        :zone_key
       ])
       |> Map.put(:entity, entity)
 
