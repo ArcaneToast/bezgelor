@@ -29,13 +29,15 @@ Blasterbots, levels 5–6) about 240 units east, around (4380, -717, -5315).
 1. **Right-click pacing.** Hold right-click on a Yeti. Expected: one swing per
    second (the auto-attack has its own 1 s timer), not the earlier ~0.4 s. Key 1
    right after a swing should not be delayed by it.
-2. **Corpses.** Kill a Yeti: the corpse stays until it respawns (about a minute).
+2. **Corpses.** Kill a Yeti: the corpse fades out after 30 s, and the Yeti
+   respawns at its spot after 5 minutes (its NexusForever respawn time).
+   Verified 2026-10-10.
 3. **Kinetic Energy.** After login, Rampage (key 2) is dim. Two Relentless
    Strikes hits (key 1) should light it up (the Kinetic Energy bar fills about
    180 per hit). Pressing Rampage with too little shows "Not enough Kinetic Energy".
 4. **Mobs fight back (new).** Hit a Yeti (they're neutral) and stop. Expected:
-   - it targets you, runs to you if needed and swings about every 1.5 s (the
-     Yeti auto-attack, spell 33251);
+   - it targets you, runs to you if needed and swings about every 2.5 s (the
+     Yeti auto-attack, alternating its two swings);
    - your health bar drops (roughly 50–60 per hit against 600 health);
    - you show as in combat (combat UI / weapon out).
    For aggro, walk toward the Dominion soldiers east of the crash (see Setup):
@@ -154,12 +156,41 @@ Supply Officer Mazzu (creature 24491) is the only vendor with stock data
 categories, 24 items. Buy item 13179 (−525 copper), sell it (+78, appears
 under buyback), buy it back (−78).
 
+## G. Since the first walkthrough (new)
+
+1. **Creature attack animation (#62).** Hit a Yeti. Creatures now take the
+   combat stance (StandState Stand, weapons out) when they enter combat, and
+   drop it when they leave. Do Yeti swings animate now? Try
+   `!creature attack 33251` as well. Does the Yeti look different in combat?
+   Once it has evaded or died, does it look normal again?
+2. **Kick knockdown.** Kick (key 3) a Yeti that's attacking you. It should be
+   knocked down for 3 s (no attacks, no movement), with a debuff icon on its
+   frame, then fight on. Report the icon and whether the knockdown animation
+   plays. The small Kick icon above your own health bar from the last session:
+   is it still there?
+3. **Damage over time.** Any ability whose tooltip mentions damage over time
+   should show a debuff on the target and tick numbers until it expires.
+   (Warrior's low levels may have none; this is mainly for other classes.)
+4. **Chat.** Say, Yell and `/e` emote text reach players within 155 units;
+   Zone chat reaches the whole zone. With one client, check that your own
+   line appears once (not twice) and that nothing errors.
+5. **Emotes.** `/wave`, `/dance`: your character plays them. A second
+   client in the zone should see them too.
+6. **Rested experience.** Log out for at least 75 minutes and log back in:
+   the XP bar shows a rested section, and kills give about 50% bonus XP until
+   the section is used up. Quest XP doesn't use it.
+7. **Level-up benefits.** After a level up, open the character sheet. Health
+   and stats should follow the new level. At level 4 a new Warrior ability
+   appears in the ability book.
+
 ## Not in this round
 
-- Loot drops: no data source (NexusForever has none); not started.
-- Flight-path taxis (not in NexusForever), recall, mounts, groups, bank, mail.
-- Auras/buffs, crowd control (Kick's stun), Kinetic Energy draining out of
-  combat.
+- Loot tables: kills give credits and, half the time, a family junk item
+  (designed; no real loot tables exist).
+- Being merged as they finish (they get their own sections): Paths,
+  flight-path taxis, mounts, groups and quest sharing, more quest objective
+  types, other classes' cast methods and resources.
+- Recall, bank, mail. Kinetic Energy draining out of combat.
 
 ## What I can test without you now
 
