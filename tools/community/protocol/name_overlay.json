@@ -1,0 +1,18 @@
+{
+  "_comment": "Hand-curated names for client structures whose NexusForever model does not line up. Keys are role:function-address of the client (de)serializer. Each entry cites where the names come from.",
+  "unpack:0x14008c0d0": {
+    "name": "Item",
+    "source": "Bezgelor NetworkItem.write_item (oracle-verified against the client)",
+    "fields": {"0": "Guid", "1": "Unknown1", "2": "ItemId", "3": "Location", "4": "StackCount", "5": "Charges",
+               "6": "RandomCircuitData", "7": "RandomGlyphData", "8": "ThresholdData", "9": "Durability",
+               "10": "Unknown10", "11": "Unknown11", "12": "DyeData", "13": "DynamicFlags",
+               "14": "ExpirationTimeLeft", "15": "Unknown15", "16": "Unknown16", "17": "MicrochipCount",
+               "18": "Microchips", "19": "GlyphCount", "20": "Glyphs", "21": "Unknown21Count",
+               "22": "Unknown21", "23": "EffectiveItemLevel"}
+  },
+  "unpack:0x14008da10": {
+    "name": "ItemLocation",
+    "source": "Bezgelor NetworkItem.write_location",
+    "fields": {"0": "Location", "1": "BagIndex"}
+  }
+}
