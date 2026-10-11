@@ -18,8 +18,7 @@ defmodule BezgelorAuth.Sts.Connection do
     :transport,
     :buffer,
     :session,
-    :client_addr,
-    :client_ip
+    :client_addr
   ]
 
   # Ranch protocol callback
@@ -47,8 +46,7 @@ defmodule BezgelorAuth.Sts.Connection do
       transport: transport,
       buffer: <<>>,
       session: %{Session.new() | client_ip: client_ip},
-      client_addr: client_addr,
-      client_ip: client_ip
+      client_addr: client_addr
     }
 
     :gen_server.enter_loop(__MODULE__, [], state)
