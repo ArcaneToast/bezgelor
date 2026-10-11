@@ -9,8 +9,9 @@ defmodule BezgelorWorld.Spell.Caster do
     * `{:to_caster, opcode, payload}` - send to the casting player
     * `{:to_all, opcode, payload}` - send to every player in the zone (including the caster)
     * `{:schedule, delay_ms, cast_id}` - call `execute/5` for `cast_id` after the delay
-    * `{:damage, target_guid, amount}` - take `amount` health from a creature; the
-      zone applies it and tells the creature's viewers (health update, death)
+    * `{:damage, target_guid, amount}` - take `amount` health from a unit (a
+      creature, or a player hit by a creature); the zone applies it and tells
+      whoever sees it (health update, death)
     * `{:schedule_queued, delay_ms, channel}` - call `cast_queued/4` for that
       global cooldown channel after the delay
     * `{:schedule_threshold, delay_ms, spell4_id}` - call `threshold_expired/3` after the delay
@@ -710,10 +711,10 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   # NexusForever HandleEffectDamage: target.CanAttack(caster). Players can't be
-  # attacked by players (no PvP yet).
+  # attacked by players (no PvP yet, as in NexusForever Player.CanAttack).
   defp can_damage?(victim, caster_unit) do
-    Map.get(victim, :type) == :creature and Unit.attackable?(victim) and victim.alive? and
-      victim.health > 0 and
+    Unit.attackable?(victim) and victim.alive? and victim.health > 0 and
+      not (Map.get(victim, :type) == :player and Map.get(caster_unit, :type) == :player) and
       Faction.can_attack?(victim.faction, Map.get(caster_unit, :faction, 166))
   end
 

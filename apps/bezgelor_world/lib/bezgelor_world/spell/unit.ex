@@ -84,6 +84,7 @@ defmodule BezgelorWorld.Spell.Unit do
       shield: 0,
       max_shield: 0,
       properties: creature_properties(entity),
+      creature_difficulty: creature_field(entity.creature_id, :difficulty_id),
       alive?: (entity.health || 0) > 0 and not (ai && ai.state == :dead),
       abilities: [],
       action_set: [],
@@ -108,6 +109,15 @@ defmodule BezgelorWorld.Spell.Unit do
   end
 
   defp creature_properties(entity), do: Map.get(entity, :properties) || %{}
+
+  defp creature_field(nil, _field), do: nil
+
+  defp creature_field(creature_id, field) do
+    case Store.get(:creatures, creature_id) do
+      {:ok, creature} -> Map.get(creature, field)
+      :error -> nil
+    end
+  end
 
   # NexusForever InitialiseHitRadius: Creature2ModelInfo.hitRadius x Creature2.modelScale.
   defp hit_radius(nil), do: @default_hit_radius

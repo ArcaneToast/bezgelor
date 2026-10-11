@@ -20,6 +20,7 @@ defmodule BezgelorWorld.Zone.Creatures do
   alias BezgelorData.Store
   alias BezgelorProtocol.CreatureMovement
   alias BezgelorWorld.{CreatureViewers, WorldManager}
+  alias BezgelorWorld.Zone.CreatureCombat
 
   @type creature_state :: %{
           entity: Entity.t(),
@@ -37,9 +38,6 @@ defmodule BezgelorWorld.Zone.Creatures do
         }
 
   defstruct world_id: nil, creatures: %{}, loaded: false
-
-  # Combat timeout - creatures exit combat after this many ms without activity
-  @combat_timeout_ms 30_000
 
   @doc "No creatures yet, for `world_id`."
   @spec new(non_neg_integer() | nil) :: t()
@@ -147,6 +145,15 @@ defmodule BezgelorWorld.Zone.Creatures do
         do: creature_state
   end
 
+  @doc "Guids on the threat list of a creature in combat (players in combat)."
+  @spec engaged(t()) :: MapSet.t(non_neg_integer())
+  def engaged(%__MODULE__{} = cs) do
+    for {_guid, %{ai: %{state: :combat, threat_table: threat}}} <- cs.creatures,
+        {target, _} <- threat,
+        into: MapSet.new(),
+        do: target
+  end
+
   @doc "Is the creature alive (targetable)?"
   @spec targetable?(t(), non_neg_integer()) :: boolean()
   def targetable?(%__MODULE__{} = cs, guid) do
@@ -245,12 +252,18 @@ defmodule BezgelorWorld.Zone.Creatures do
 
         Logger.debug("Respawned creature #{new_entity.name} (#{guid})")
 
-        put(cs, %{
-          creature_state
-          | entity: new_entity,
-            ai: AI.respawn(creature_state.ai),
-            respawn_timer: nil
-        })
+        put(
+          cs,
+          Map.merge(
+            %{
+              creature_state
+              | entity: new_entity,
+                ai: AI.respawn(creature_state.ai),
+                respawn_timer: nil
+            },
+            %{move: nil, leash_position: nil, announced_target: nil, next_attack_at: nil}
+          )
+        )
     end
   end
 
@@ -268,18 +281,21 @@ defmodule BezgelorWorld.Zone.Creatures do
   # is, ServerEntityDeathState to its viewers, respawn timer.
   defp kill(creature_state, now) do
     guid = creature_state.entity.guid
+    position = CreatureCombat.current_position(creature_state, now)
+
+    if moving?(creature_state, now),
+      do: broadcast_entity_commands(guid, CreatureMovement.stop_commands(position))
 
     creature_state =
-      case AI.current_position(creature_state.ai, now) do
-        nil ->
-          creature_state
-
-        position ->
-          broadcast_entity_commands(guid, CreatureMovement.stop_commands(position))
-          %{creature_state | entity: %{creature_state.entity | position: position}}
-      end
+      creature_state
+      |> then(&%{&1 | entity: %{&1.entity | position: position}})
+      |> Map.merge(%{move: nil, leash_position: nil, announced_target: nil})
 
     broadcast_to_viewers(guid, death_state(guid, true, 0))
+
+    # Its threat list is cleared, so it leaves combat (NexusForever OnDeath).
+    if AI.in_combat?(creature_state.ai),
+      do: broadcast_to_viewers(guid, combat_state(guid, false))
 
     spawn_def = Map.get(creature_state, :spawn_def) || %{}
     respawn_ms = spawn_def[:respawn_time_ms] || creature_state.template.respawn_time
@@ -291,85 +307,98 @@ defmodule BezgelorWorld.Zone.Creatures do
     %{creature_state | ai: AI.set_dead(creature_state.ai), respawn_timer: timer}
   end
 
-  # Entering combat while following a client spline: the client would keep the
-  # creature walking its patrol, so stop it where the server thinks it is. The AI
-  # remembers the spot and resumes the spline from there once it is idle again.
+  # Entering combat while patrolling or wandering: the client would keep the
+  # creature walking, so stop it where the server thinks it is. The AI
+  # remembers a spline patrol's spot and resumes from there once idle again.
   defp enter_combat_state(creature_state, target_guid, now) do
-    stop_at = AI.spline_position(creature_state.ai, now)
-    ai = AI.enter_combat(creature_state.ai, target_guid)
+    position = CreatureCombat.current_position(creature_state, now)
 
-    case stop_at do
-      nil ->
-        %{creature_state | ai: ai}
+    if moving?(creature_state, now),
+      do: broadcast_entity_commands(creature_state.entity.guid, CreatureMovement.stop_commands(position))
 
-      position ->
-        broadcast_entity_commands(
-          creature_state.entity.guid,
-          CreatureMovement.stop_commands(position)
-        )
-
-        %{creature_state | ai: ai, entity: %{creature_state.entity | position: position}}
-    end
+    %{
+      creature_state
+      | ai: AI.enter_combat(creature_state.ai, target_guid),
+        entity: %{creature_state.entity | position: position}
+    }
+    |> CreatureCombat.entered_combat(position)
   end
+
+  defp moving?(creature_state, now),
+    do: Map.get(creature_state, :move) != nil or AI.current_position(creature_state.ai, now) != nil
 
   # -- AI ---------------------------------------------------------------------------
 
   @doc """
-  One AI tick. `players?` is whether the zone has players: without them only
-  creatures in combat or evading are processed.
+  One AI tick. Creatures in combat or evading are processed every tick
+  (`BezgelorWorld.Zone.CreatureCombat`); with `idle: true` the others too
+  (patrols, wandering, and aggro on nearby players). `players` is the zone's
+  players as CreatureCombat sees them. Returns the creatures' casts for the
+  zone to run, as `{creature_guid, request}`.
   """
-  @spec tick(t(), boolean(), integer()) :: t()
-  def tick(%__MODULE__{} = cs, players?, now) do
-    Enum.reduce(cs.creatures, cs, fn {_guid, creature_state}, cs ->
-      if (players? or active?(creature_state.ai)) and needs_ai_processing?(creature_state, now) do
-        case process_creature_ai(creature_state, now) do
-          {:no_change, _} -> cs
-          {:updated, new_creature_state} -> put(cs, new_creature_state)
-        end
-      else
-        cs
+  @spec tick(t(), map(), integer(), keyword()) :: {t(), [{non_neg_integer(), map()}]}
+  def tick(%__MODULE__{} = cs, players, now, opts \\ []) do
+    idle? = Keyword.get(opts, :idle, true)
+    players? = map_size(players) > 0
+
+    Enum.reduce(cs.creatures, {cs, []}, fn {_guid, creature_state}, {cs, casts} ->
+      cond do
+        active?(creature_state.ai) ->
+          {creature_state, new_casts} = CreatureCombat.tick(creature_state, players, now)
+          {put(cs, creature_state), new_casts ++ casts}
+
+        idle? and players? ->
+          {idle_tick(cs, creature_state, players, now), casts}
+
+        true ->
+          {cs, casts}
       end
     end)
   end
 
   defp active?(ai), do: ai.state in [:combat, :evade]
 
-  # Determine if a creature needs AI processing this tick
+  # An idle creature (standing, patrolling or wandering): aggro on a hostile
+  # player in range, else carry on.
+  defp idle_tick(cs, %{ai: ai} = creature_state, players, now) do
+    target =
+      if ai.state in [:idle, :patrol, :wandering],
+        do:
+          CreatureCombat.aggro_target(
+            creature_state,
+            players,
+            CreatureCombat.current_position(creature_state, now)
+          )
+
+    cond do
+      target != nil ->
+        put(cs, enter_combat_state(creature_state, target, now))
+
+      needs_ai_processing?(creature_state, now) ->
+        case process_creature_ai(creature_state, now) do
+          {:no_change, _} -> cs
+          {:updated, new_creature_state} -> put(cs, new_creature_state)
+        end
+
+      true ->
+        cs
+    end
+  end
+
+  # Idle creatures that move (or may start to)
   defp needs_ai_processing?(%{ai: ai}, now) do
-    ai.state == :combat or
-      ai.state == :evade or
-      ai.state == :wandering or
+    ai.state == :wandering or
       ai.state == :patrol or
-      map_size(ai.threat_table) > 0 or
       (ai.state == :idle and ai.patrol_enabled) or
       (ai.state == :idle and AI.can_wander?(ai, now))
   end
 
+  # Patrols and wandering (combat and evade are CreatureCombat's).
   defp process_creature_ai(%{ai: ai, template: template, entity: entity} = creature_state, now) do
-    # Exit combat after a while with nobody on the threat table.
-    ai =
-      if ai.state == :combat and ai.combat_start_time != nil and
-           now - ai.combat_start_time > @combat_timeout_ms and map_size(ai.threat_table) == 0,
-         do: AI.exit_combat(ai),
-         else: ai
-
     context = %{attack_speed: template.attack_speed, position: entity.position}
 
     case AI.tick(ai, context) do
       :none ->
-        if ai.state == :evade and AI.distance(entity.position, ai.spawn_position) < 1.0 do
-          # Reached spawn: complete evade and restore health
-          new_entity = %{entity | health: template.max_health, position: ai.spawn_position}
-          {:updated, %{creature_state | ai: AI.complete_evade(ai), entity: new_entity}}
-        else
-          {:no_change, creature_state}
-        end
-
-      {:attack, _target_guid} ->
-        # Creature attacks are M6 (they go through the spell Caster).
-        {:updated, %{creature_state | ai: AI.record_attack(ai)}}
-
-      {:move_to, _position} ->
         {:no_change, creature_state}
 
       {:start_wander, new_ai} ->
@@ -771,18 +800,22 @@ defmodule BezgelorWorld.Zone.Creatures do
   # A moving creature's entity.position is where its current leg ends (the client
   # animates the leg from one command); spells and other readers want where it
   # is now.
-  defp at_current_position(creature_state, now) do
-    case AI.current_position(creature_state.ai, now) do
-      nil -> creature_state
-      position -> put_in(creature_state.entity.position, position)
-    end
-  end
+  defp at_current_position(creature_state, now),
+    do: put_in(creature_state.entity.position, CreatureCombat.current_position(creature_state, now))
 
   defp health_update(guid, health) do
     {:server_entity_health_update,
      encode_packet(%BezgelorProtocol.Packets.World.ServerEntityHealthUpdate{
        unit_id: guid,
        health: health
+     })}
+  end
+
+  defp combat_state(guid, in_combat) do
+    {:server_unit_entered_combat,
+     encode_packet(%BezgelorProtocol.Packets.World.ServerUnitEnteredCombat{
+       unit_id: guid,
+       in_combat: in_combat
      })}
   end
 

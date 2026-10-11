@@ -27,6 +27,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCommand do
   - `:set_mode` / `:set_mode_default` - Movement mode (0 Walk, 1 Swim, 2 Slide, 3 Free)
   - `:set_velocity_defaults` - Reset velocity
   - `:set_rotation` - Rotation update
+  - `:set_rotation_face_unit` - Keep facing a unit (`unit_id`)
   - `:set_move` - Movement direction
   - `:set_move_defaults` - Reset movement
 
@@ -76,6 +77,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCommand do
   @cmd_set_move 11
   @cmd_set_move_defaults 13
   @cmd_set_rotation 14
+  @cmd_set_rotation_face_unit 18
   @cmd_set_rotation_defaults 21
   @cmd_set_state 24
   @cmd_set_state_default 26
@@ -131,6 +133,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCommand do
           | %{required(:type) => :set_velocity_defaults, optional(:blend) => boolean()}
           | %{type: :set_rotation, rotation: position(), blend: boolean()}
           | %{type: :set_rotation_defaults, blend: boolean()}
+          | %{type: :set_rotation_face_unit, unit_id: non_neg_integer(), blend: boolean()}
           | %{type: :set_move, move: position(), blend: boolean()}
           | %{type: :set_move_defaults, blend: boolean()}
 
@@ -242,6 +245,15 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCommand do
     writer
     |> PacketWriter.write_bits(@cmd_set_rotation, 5)
     |> PacketWriter.write_vector3(Map.get(cmd, :rotation, {0.0, 0.0, 0.0}))
+    |> PacketWriter.write_bits(bool_to_bit(Map.get(cmd, :blend, false)), 1)
+  end
+
+  # NexusForever SetRotationFaceUnitCommand: the client keeps the entity facing
+  # the unit.
+  defp write_command(%{type: :set_rotation_face_unit} = cmd, writer) do
+    writer
+    |> PacketWriter.write_bits(@cmd_set_rotation_face_unit, 5)
+    |> PacketWriter.write_uint32(cmd.unit_id)
     |> PacketWriter.write_bits(bool_to_bit(Map.get(cmd, :blend, false)), 1)
   end
 

@@ -43,8 +43,13 @@ defmodule BezgelorWorld.Zone.Instance do
 
   alias BezgelorProtocol.Packets.World.{
     ServerEntityCreate,
+    ServerEntityDeathState,
     ServerEntityDestroy,
-    ServerEntityStatUpdateFloat
+    ServerEntityHealthUpdate,
+    ServerEntityPropertiesUpdate,
+    ServerEntityStatUpdateFloat,
+    ServerPlayerHealthUpdate,
+    ServerUnitEnteredCombat
   }
 
   alias BezgelorWorld.HarvestNodeManager
@@ -64,7 +69,9 @@ defmodule BezgelorWorld.Zone.Instance do
           players: MapSet.t(non_neg_integer()),
           creatures: MapSet.t(non_neg_integer()),
           player_info: %{non_neg_integer() => player_info()},
-          zone_creatures: Creatures.t()
+          zone_creatures: Creatures.t(),
+          creature_casters: %{non_neg_integer() => Caster.t()},
+          players_in_combat: MapSet.t(non_neg_integer())
         }
 
   # Creature AI tick: combat every tick; idle movement (patrols, wandering)
@@ -415,7 +422,9 @@ defmodule BezgelorWorld.Zone.Instance do
       players: MapSet.new(),
       creatures: MapSet.new(),
       player_info: %{},
-      zone_creatures: Creatures.new(zone_id)
+      zone_creatures: Creatures.new(zone_id),
+      creature_casters: %{},
+      players_in_combat: MapSet.new()
     }
 
     Logger.info("Zone instance started: #{zone_data[:name] || zone_id} (instance #{instance_id})")
@@ -611,6 +620,13 @@ defmodule BezgelorWorld.Zone.Instance do
 
     others = Map.to_list(state.player_info)
     equipped = PlayerProperties.equipped_items(character)
+    properties = PlayerProperties.for_character(character, equipped)
+
+    # Health from the player's properties (BaseHealth), full on entry, as
+    # NexusForever's MaxHealth. The client is sent the properties and health
+    # below; ServerEntityCreate only had a placeholder.
+    max_health = player_max_health(properties, entity)
+    entity = %{entity | health: max_health, max_health: max_health}
 
     info = %{
       connection: connection,
@@ -618,7 +634,7 @@ defmodule BezgelorWorld.Zone.Instance do
       character: character,
       # Base + equipment properties for spell damage, and the default attack
       # (which depends on the equipped weapon); refreshed on re-entry.
-      properties: PlayerProperties.for_character(character, equipped),
+      properties: properties,
       default_attack: DefaultAttack.spell4_id(character, equipped),
       # Known abilities and the Limited Action Set (Spell4Base ids), for spell
       # prerequisites. Action sets aren't persisted: the client has the default.
@@ -663,6 +679,8 @@ defmodule BezgelorWorld.Zone.Instance do
         end
       end)
     end
+
+    send_player_stats(entity, character, properties, connection)
 
     Logger.debug(
       "Player #{entity.guid} entered zone #{state.zone_id} (#{MapSet.size(state.players)} players)"
@@ -851,17 +869,32 @@ defmodule BezgelorWorld.Zone.Instance do
      end)}
   end
 
-  # Creature AI. Skipped (but kept ticking) while nothing needs it.
+  # Creature AI: combat every tick, idle movement and aggro every @idle_ticks.
   def handle_info({:creature_tick, n}, state) do
     Process.send_after(self(), {:creature_tick, n + 1}, @creature_tick_ms)
-    players? = MapSet.size(state.players) > 0
+    now = now()
 
-    zone_creatures =
-      if rem(n, @idle_ticks) == 0,
-        do: Creatures.tick(state.zone_creatures, players?, now()),
-        else: state.zone_creatures
+    {zone_creatures, casts} =
+      Creatures.tick(state.zone_creatures, combat_players(state), now,
+        idle: rem(n, @idle_ticks) == 0
+      )
 
-    {:noreply, %{state | zone_creatures: zone_creatures}}
+    state = %{state | zone_creatures: zone_creatures}
+
+    state =
+      Enum.reduce(casts, state, fn {guid, request}, state ->
+        update_creature_caster(state, guid, &Caster.cast(&1, request, &2, now))
+      end)
+
+    {:noreply, update_players_in_combat(state)}
+  end
+
+  # A creature's cast time elapsed.
+  def handle_info({:creature_spell_execute, guid, cast_id}, state) do
+    now = now()
+
+    {:noreply,
+     update_creature_caster(state, guid, &Caster.execute(&1, cast_id, &2, now, spell_world(state)))}
   end
 
   def handle_info({:respawn_creature, guid}, state) do
@@ -981,6 +1014,10 @@ defmodule BezgelorWorld.Zone.Instance do
   defp apply_state_action(state, _guid, {:modify_vital, target, vital, delta}),
     do: modify_vital(state, target, vital, delta)
 
+  defp apply_state_action(state, _guid, {:damage, target_guid, amount})
+       when is_map_key(state.player_info, target_guid),
+       do: damage_player(state, target_guid, amount)
+
   # Damage to a creature: health, threat, combat and death, told to its viewers.
   defp apply_state_action(state, guid, {:damage, target_guid, amount}) do
     case Creatures.damage(state.zone_creatures, target_guid, guid, amount, now()) do
@@ -991,6 +1028,134 @@ defmodule BezgelorWorld.Zone.Instance do
       {_result, zone_creatures} ->
         %{state | zone_creatures: zone_creatures}
     end
+  end
+
+  # Property 7 (BaseHealth).
+  defp player_max_health(properties, entity) do
+    case Map.get(properties, 7) do
+      value when is_number(value) and value >= 1 -> trunc(value)
+      _ -> entity.max_health || 100
+    end
+  end
+
+  # The player's properties (base: class and level; value: with equipment) and
+  # health, after the zone has computed them.
+  defp send_player_stats(entity, character, properties, connection) do
+    base = PlayerProperties.base(Map.get(character, :class), entity.level || 1)
+
+    values =
+      properties
+      |> Enum.filter(fn {id, value} -> is_integer(id) and id in 0..255 and is_number(value) end)
+      |> Enum.sort()
+      |> Enum.map(fn {id, value} -> {id, Map.get(base, id, value), value} end)
+
+    for packet <- [
+          %ServerEntityPropertiesUpdate{unit_id: entity.guid, properties: values},
+          %ServerPlayerHealthUpdate{unit_id: entity.guid, health: entity.health}
+        ] do
+      {:ok, writer} = packet.__struct__.write(packet, PacketWriter.new())
+      Connection.send_packet(connection, packet.__struct__.opcode(), PacketWriter.to_binary(writer))
+    end
+  end
+
+  # The zone's players as creature combat sees them.
+  defp combat_players(state) do
+    for {guid, info} <- state.player_info,
+        %Entity{} = entity <- [Map.get(state.entities, guid)],
+        into: %{} do
+      {guid,
+       %{
+         position: entity.position,
+         hit_radius: 1.0,
+         faction: Map.get(info.character, :faction_id) || 166,
+         alive?: (entity.health || 0) > 0,
+         connection: info.connection
+       }}
+    end
+  end
+
+  # Run a Caster function for a creature (given its caster and spell unit) and
+  # perform the actions: packets to the zone's players, scheduled execution and
+  # damage. Its own cast results and cooldowns have no one to go to.
+  defp update_creature_caster(state, guid, fun) do
+    case Creatures.get(state.zone_creatures, guid, now()) do
+      %{entity: _} = creature ->
+        caster = Map.get(state.creature_casters, guid) || Caster.new()
+        {caster, actions} = fun.(caster, Unit.from_creature(creature))
+        state = %{state | creature_casters: Map.put(state.creature_casters, guid, caster)}
+
+        Enum.reduce(actions, state, fn
+          {:to_all, opcode, data}, state ->
+            send_to_players(state, opcode, data, nil)
+            state
+
+          {:schedule, delay_ms, cast_id}, state ->
+            Process.send_after(self(), {:creature_spell_execute, guid, cast_id}, max(delay_ms, 0))
+            state
+
+          {:damage, _target, _amount} = action, state ->
+            apply_state_action(state, guid, action)
+
+          _other, state ->
+            state
+        end)
+
+      nil ->
+        state
+    end
+  end
+
+  # Players are in combat while on a creature's threat list (NexusForever's
+  # threat is mutual); everyone is told when that changes.
+  defp update_players_in_combat(state) do
+    engaged = MapSet.intersection(Creatures.engaged(state.zone_creatures), state.players)
+
+    for guid <- MapSet.symmetric_difference(engaged, state.players_in_combat) do
+      send_packet_to_players(state, %ServerUnitEnteredCombat{
+        unit_id: guid,
+        in_combat: MapSet.member?(engaged, guid)
+      })
+    end
+
+    %{state | players_in_combat: engaged}
+  end
+
+  defp send_packet_to_players(state, %module{} = packet, exclude_guid \\ nil) do
+    {:ok, writer} = module.write(packet, PacketWriter.new())
+    send_to_players(state, module.opcode(), PacketWriter.to_binary(writer), exclude_guid)
+  end
+
+  defp send_packet_to_player(state, guid, %module{} = packet) do
+    with %{connection: connection} <- Map.get(state.player_info, guid) do
+      {:ok, writer} = module.write(packet, PacketWriter.new())
+      Connection.send_packet(connection, module.opcode(), PacketWriter.to_binary(writer))
+    end
+  end
+
+  # Damage to a player (from a creature): its health goes down, it is told
+  # (ServerPlayerHealthUpdate) and so is everyone else (ServerEntityHealthUpdate);
+  # at 0 it dies (NexusForever Player.ModifyHealth / OnDeath).
+  defp damage_player(state, guid, amount) do
+    case Map.get(state.entities, guid) do
+      %Entity{health: health} = entity when is_integer(health) and health > 0 ->
+        health = max(health - amount, 0)
+        state = put_in(state.entities[guid], %{entity | health: health})
+        send_packet_to_player(state, guid, %ServerPlayerHealthUpdate{unit_id: guid, health: health})
+        send_packet_to_players(state, %ServerEntityHealthUpdate{unit_id: guid, health: health}, guid)
+
+        if health == 0, do: player_died(state, guid), else: state
+
+      _ ->
+        state
+    end
+  end
+
+  # Dead: everyone sees it (ServerEntityDeathState); creatures drop it from
+  # their threat lists on their next tick.
+  defp player_died(state, guid) do
+    Logger.info("Player #{guid} died in zone #{state.zone_id}")
+    send_packet_to_players(state, %ServerEntityDeathState{unit_id: guid, dead: true, rez_health: 0})
+    state
   end
 
   defp player_unit(entity, info),
@@ -1073,9 +1238,18 @@ defmodule BezgelorWorld.Zone.Instance do
 
     %{
       units_near: fn position, radius ->
-        state.zone_creatures
-        |> Creatures.in_range(position, radius, false, now)
-        |> Enum.map(&Unit.from_creature/1)
+        creatures =
+          state.zone_creatures
+          |> Creatures.in_range(position, radius, false, now)
+          |> Enum.map(&Unit.from_creature/1)
+
+        players =
+          for {guid, info} <- state.player_info,
+              %Entity{} = entity <- [Map.get(state.entities, guid)],
+              distance(entity.position, position) <= radius,
+              do: player_unit(entity, info)
+
+        creatures ++ players
       end,
       unit: fn guid ->
         case Map.get(state.player_info, guid) do
@@ -1093,4 +1267,7 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   defp now, do: System.monotonic_time(:millisecond)
+
+  defp distance({x1, y1, z1}, {x2, y2, z2}),
+    do: :math.sqrt((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2) + (z1 - z2) * (z1 - z2))
 end

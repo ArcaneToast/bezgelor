@@ -22,6 +22,11 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       NexusForever doesn't handle it. Units have no auras yet, so it's never
       Equal and always NotEqual: Relentless Strikes' Kinetic Energy grant is
       gated on "not under 42908".
+    * 179 - the unit's Creature2Difficulty id compared with `objectId`
+      (NexusForever "Unknown179"). Prerequisites of this type test exactly the
+      ids 1-12 of Creature2Difficulty, and they gate creature auto-attack damage
+      (e.g. "[AUTO-ATTACK](ct) Yeti": 0.55 scaling below difficulty 6, 0.8
+      above 7). Players have no difficulty, so it never holds for them.
   """
 
   alias BezgelorData.Store
@@ -33,6 +38,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_vital 73
   @type_spell_base_id 214
   @type_action_set_spell_base 221
+  @type_creature_difficulty 179
 
   @equal 1
   @not_equal 2
@@ -81,6 +87,13 @@ defmodule BezgelorWorld.Spell.Prerequisite do
 
   defp condition_met?({@type_under_spell, comparison, _object_id, spell4_id}, unit),
     do: compare_membership(comparison, spell4_id, Map.get(unit, :auras, []))
+
+  defp condition_met?({@type_creature_difficulty, comparison, difficulty, _value}, unit) do
+    case Map.get(unit, :creature_difficulty) do
+      nil -> false
+      actual -> compare_value(comparison, actual, difficulty)
+    end
+  end
 
   defp condition_met?({type, _comparison, _object_id, _value}, _unit) do
     Logger.debug("Unhandled prerequisite type #{type}")

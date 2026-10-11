@@ -1,0 +1,361 @@
+defmodule BezgelorWorld.Zone.CreatureCombat do
+  @moduledoc """
+  Creatures fighting back: aggro, chase, attack, leash and evade.
+
+  NexusForever has the threat list and the combat-state packets, but its
+  creature combat AI is a TODO (`CombatAI.Update`), so the behaviour here is
+  designed, using NexusForever's packets and semantics where they exist:
+
+    * **Combat state** follows the threat list (NexusForever `InCombat`): a
+      creature enters combat when it gains threat (damage, or aggro) and leaves
+      it when its threat list empties. ServerUnitEnteredCombat goes to its
+      viewers on each change.
+    * **Target**: the top of the threat list (NexusForever `CombatAI`). A new
+      target is announced with ServerEntityTargetUnit to the viewers and
+      ServerEntityAggroSwitch to the targeted player (`CreatureEntity.SetTarget`).
+    * **Aggro**: an idle creature whose faction is hostile to a live player
+      within #{15.0} units (plus both hit radii) attacks it. Neutral creatures
+      only fight back.
+    * **Chase**: out of reach, the creature runs (Creature2ModelInfo runLand)
+      to within reach of its target, re-pathing as the target moves. In reach
+      it stops and faces the target (SetRotationFaceUnit).
+    * **Attack**: its model's auto-attack spell (`Store.get_creature_auto_attack/1`)
+      through the same spell pipeline as players, at the spell's global
+      cooldown (1.5 s for the standard creature attacks).
+    * **Leash and evade**: farther than #{40.0} units from where combat started
+      (NexusForever `LeashPosition`), or with no one left on its threat list,
+      it drops all threat, runs back there and heals to full, then resumes its
+      patrol.
+
+  Reach is the attack spell's range plus both hit radii (edge to edge).
+
+  Functions take a creature's state (as kept by `BezgelorWorld.Zone.Creatures`)
+  and the zone's players as `%{guid => %{position, hit_radius, faction,
+  alive?, connection}}`, send their packets to the creature's viewers, and
+  return the casts for the zone to run as `{creature_guid, request}`.
+  """
+
+  alias BezgelorCore.AI
+  alias BezgelorData.Store
+  alias BezgelorProtocol.{Connection, CreatureMovement, PacketWriter}
+  alias BezgelorWorld.{CreatureViewers, Faction}
+  alias BezgelorWorld.Spell.Unit
+
+  alias BezgelorProtocol.Packets.World.{
+    ServerEntityAggroSwitch,
+    ServerEntityHealthUpdate,
+    ServerEntityTargetUnit,
+    ServerUnitEnteredCombat
+  }
+
+  @leash_range 40.0
+  @aggro_range 15.0
+  # Re-path a chase when its destination would move this far.
+  @repath_distance 1.5
+  # Stop this far inside reach, so small target moves don't restart the chase.
+  @reach_margin 0.75
+  @default_run_speed 7.0
+  @default_attack_interval 2_000
+
+  @type players :: %{non_neg_integer() => map()}
+  @type cast :: {non_neg_integer(), map()}
+
+  # -- entering combat --------------------------------------------------------------
+
+  @doc """
+  A creature just entered combat (its AI state is already :combat): remember
+  where (the leash point) and tell its viewers.
+  """
+  @spec entered_combat(map(), {float(), float(), float()}) :: map()
+  def entered_combat(creature_state, position) do
+    send_to_viewers(creature_state, %ServerUnitEnteredCombat{
+      unit_id: guid(creature_state),
+      in_combat: true
+    })
+
+    creature_state
+    |> Map.put(:leash_position, position)
+    |> Map.put(:announced_target, nil)
+  end
+
+  @doc """
+  The live player an idle creature aggroes on, or nil: the nearest player
+  hostile to it within aggro range.
+  """
+  @spec aggro_target(map(), players(), {float(), float(), float()}) :: non_neg_integer() | nil
+  def aggro_target(creature_state, players, position) do
+    candidates =
+      for {guid, player} <- players,
+          player.alive?,
+          d = distance(position, player.position),
+          d <= @aggro_range + player.hit_radius + 2.0,
+          do: {d, guid, player}
+
+    if candidates == [] do
+      nil
+    else
+      unit = Unit.from_creature(creature_state)
+
+      if Unit.attackable?(unit) and unit.alive? do
+        candidates
+        |> Enum.sort()
+        |> Enum.find_value(fn {d, guid, player} ->
+          if d <= @aggro_range + unit.hit_radius + player.hit_radius and
+               Faction.disposition(unit.faction, player.faction) == :hostile,
+             do: guid
+        end)
+      end
+    end
+  end
+
+  # -- the combat tick --------------------------------------------------------------
+
+  @doc "One combat or evade tick. Returns the new state and the casts to run."
+  @spec tick(map(), players(), integer()) :: {map(), [cast()]}
+  def tick(%{ai: %{state: :combat}} = c, players, now), do: fight(c, players, now)
+  def tick(%{ai: %{state: :evade}} = c, _players, now), do: {evade(c, now), []}
+  def tick(c, _players, _now), do: {c, []}
+
+  defp fight(c, players, now) do
+    position = current_position(c, now)
+    live = for {guid, %{alive?: true}} <- players, into: MapSet.new(), do: guid
+
+    threat = Map.filter(c.ai.threat_table, fn {guid, _} -> MapSet.member?(live, guid) end)
+    c = put_in(c.ai.threat_table, threat)
+    leash = Map.get(c, :leash_position) || position
+
+    cond do
+      threat == %{} ->
+        {start_evade(c, position, now), []}
+
+      distance(position, leash) > @leash_range ->
+        {start_evade(c, position, now), []}
+
+      true ->
+        target_guid = AI.highest_threat_target(c.ai)
+        target = Map.fetch!(players, target_guid)
+        c = retarget(c, target_guid, target)
+        profile = profile(c)
+        reach = profile.range + profile.hit_radius + target.hit_radius
+
+        if distance(position, target.position) > reach do
+          {chase(c, position, target, reach - @reach_margin, profile, now), []}
+        else
+          c = stop(c, position, target_guid)
+          attack(c, target_guid, profile, now)
+        end
+    end
+  end
+
+  defp retarget(c, target_guid, target) do
+    if Map.get(c, :announced_target) == target_guid,
+      do: c,
+      else: announce_target(c, target_guid, target)
+  end
+
+  defp announce_target(c, target_guid, target) do
+    send_to_viewers(c, %ServerEntityTargetUnit{
+      unit_id: guid(c),
+      new_target_id: target_guid,
+      threat_level: Map.get(c.ai.threat_table, target_guid, 0)
+    })
+
+    send_to(target.connection, %ServerEntityAggroSwitch{unit_id: guid(c), target_id: target_guid})
+    c = %{c | ai: %{c.ai | target_guid: target_guid}} |> Map.put(:announced_target, target_guid)
+
+    # Already in reach (not moving): turn to the new target.
+    if Map.get(c, :move) == nil,
+      do: send_commands(c, [%{type: :set_rotation_face_unit, unit_id: target_guid, blend: false}])
+
+    c
+  end
+
+  # Run to `distance` from the target, unless already heading close enough.
+  defp chase(c, position, target, stop_distance, profile, now) do
+    destination = toward(target.position, position, max(stop_distance, 0.5))
+
+    case Map.get(c, :move) do
+      %{to: to} when is_tuple(to) ->
+        if distance(to, destination) < @repath_distance,
+          do: c,
+          else: move(c, position, destination, profile.run_speed, now)
+
+      _ ->
+        move(c, position, destination, profile.run_speed, now)
+    end
+  end
+
+  defp stop(c, position, target_guid) do
+    case Map.get(c, :move) do
+      nil ->
+        c
+
+      _move ->
+        send_commands(
+          c,
+          CreatureMovement.stop_commands(position) ++
+            [%{type: :set_rotation_face_unit, unit_id: target_guid, blend: false}]
+        )
+
+        c |> Map.put(:move, nil) |> then(&%{&1 | entity: %{&1.entity | position: position}})
+    end
+  end
+
+  defp attack(c, target_guid, profile, now) do
+    if now >= (Map.get(c, :next_attack_at) || now) and profile.spell4_id do
+      {Map.put(c, :next_attack_at, now + profile.interval),
+       [{guid(c), %{spell4_id: profile.spell4_id, target_id: target_guid}}]}
+    else
+      {c, []}
+    end
+  end
+
+  # -- evade ------------------------------------------------------------------------
+
+  defp start_evade(c, position, now) do
+    send_to_viewers(c, %ServerEntityTargetUnit{unit_id: guid(c), new_target_id: 0})
+    send_to_viewers(c, %ServerUnitEnteredCombat{unit_id: guid(c), in_combat: false})
+
+    ai = %{AI.start_evade(c.ai) | threat_table: %{}, combat_participants: MapSet.new()}
+    c = %{c | ai: ai} |> Map.put(:announced_target, nil) |> Map.put(:next_attack_at, nil)
+    home = Map.get(c, :leash_position) || c.spawn_position
+
+    if distance(position, home) < 0.5,
+      do: arrive(c, home),
+      else: move(c, position, home, profile(c).run_speed, now)
+  end
+
+  defp evade(c, now) do
+    case Map.get(c, :move) do
+      %{arrives_at: arrives_at} when arrives_at > now -> c
+      %{to: to} -> arrive(c, to)
+      nil -> arrive(c, Map.get(c, :leash_position) || c.spawn_position)
+    end
+  end
+
+  # Home: full health, out of combat, patrol resumes on the next idle tick.
+  defp arrive(c, home) do
+    health = c.entity.max_health || c.entity.health
+
+    send_commands(c, CreatureMovement.stop_commands(home))
+    send_to_viewers(c, %ServerEntityHealthUpdate{unit_id: guid(c), health: health})
+
+    %{c | ai: AI.complete_evade(c.ai), entity: %{c.entity | position: home, health: health}}
+    |> Map.put(:move, nil)
+    |> Map.put(:leash_position, nil)
+  end
+
+  # -- movement ---------------------------------------------------------------------
+
+  defp move(c, from, to, speed, now) do
+    send_commands(c, CreatureMovement.path_commands([from, to], speed))
+    duration = trunc(distance(from, to) / speed * 1000)
+
+    c
+    |> Map.put(:move, %{from: from, to: to, started_at: now, arrives_at: now + duration})
+    # Like patrols, the entity's position is where the leg ends.
+    |> then(&%{&1 | entity: %{&1.entity | position: to}})
+  end
+
+  @doc """
+  Where a creature is now: along its combat movement, else its patrol or
+  wander, else its entity position.
+  """
+  @spec current_position(map(), integer()) :: {float(), float(), float()}
+  def current_position(c, now) do
+    case Map.get(c, :move) do
+      %{from: from, to: to, started_at: started, arrives_at: arrives} ->
+        if now >= arrives or arrives <= started,
+          do: to,
+          else: lerp(from, to, (now - started) / (arrives - started))
+
+      nil ->
+        AI.current_position(c.ai, now) || c.entity.position
+    end
+  end
+
+  # -- the creature's combat profile ------------------------------------------------
+
+  # Auto-attack spell, its reach and pace, run speed and hit radius; cached.
+  defp profile(%{profile: profile}), do: profile
+
+  defp profile(c) do
+    model_info = model_info_id(c.entity.creature_id)
+    spell4_id = model_info && Store.get_creature_auto_attack(model_info)
+
+    {range, interval} =
+      case spell4_id && Store.get(:spells, spell4_id) do
+        {:ok, spell} ->
+          {(spell.max_range || 5.0) / 1,
+           case Store.get_spell_cooldown_time(spell.global_cooldown_id) do
+             ms when is_integer(ms) and ms > 0 -> ms
+             _ -> @default_attack_interval
+           end}
+
+        _ ->
+          {5.0, @default_attack_interval}
+      end
+
+    %{
+      spell4_id: spell4_id,
+      range: range,
+      interval: interval,
+      run_speed: (model_info && Store.get_model_run_speed(model_info)) || @default_run_speed,
+      hit_radius: Unit.from_creature(c).hit_radius
+    }
+  end
+
+  defp model_info_id(nil), do: nil
+
+  defp model_info_id(creature_id) do
+    case Store.get(:creatures, creature_id) do
+      {:ok, %{model_info_id: id}} when is_integer(id) and id > 0 -> id
+      _ -> nil
+    end
+  end
+
+  # -- helpers ----------------------------------------------------------------------
+
+  defp guid(c), do: c.entity.guid
+
+  defp send_to_viewers(c, %module{} = packet) do
+    data = encode(packet)
+    Enum.each(CreatureViewers.viewers(guid(c)), &Connection.send_packet(&1, module.opcode(), data))
+  end
+
+  defp send_to(nil, _packet), do: :ok
+  defp send_to(connection, %module{} = packet),
+    do: Connection.send_packet(connection, module.opcode(), encode(packet))
+
+  defp send_commands(c, commands) do
+    case CreatureViewers.viewers(guid(c)) do
+      [] ->
+        :ok
+
+      viewers ->
+        data = CreatureMovement.encode(guid(c), commands)
+        Enum.each(viewers, &Connection.send_packet(&1, :server_entity_command, data))
+    end
+  end
+
+  defp encode(%module{} = packet) do
+    {:ok, writer} = module.write(packet, PacketWriter.new())
+    PacketWriter.to_binary(writer)
+  end
+
+  defp distance({x1, y1, z1}, {x2, y2, z2}) do
+    :math.sqrt((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2) + (z1 - z2) * (z1 - z2))
+  end
+
+  # The point `d` from `from` toward `to` (or `from` itself if they coincide).
+  defp toward({fx, fy, fz} = from, {tx, ty, tz} = to, d) do
+    length = distance(from, to)
+
+    if length < 0.001,
+      do: from,
+      else: {fx + (tx - fx) / length * d, fy + (ty - fy) / length * d, fz + (tz - fz) / length * d}
+  end
+
+  defp lerp({x1, y1, z1}, {x2, y2, z2}, t),
+    do: {x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, z1 + (z2 - z1) * t}
+end

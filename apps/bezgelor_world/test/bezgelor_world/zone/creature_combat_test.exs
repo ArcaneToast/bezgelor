@@ -1,0 +1,257 @@
+defmodule BezgelorWorld.Zone.CreatureCombatTest do
+  @moduledoc """
+  Creatures fighting back, end to end in a zone instance: a hostile Famished
+  Boreal Snowstalker (Creature2 11441, a level 3 Yeti) aggroes on a player,
+  runs to it, hits it with the Yeti auto-attack, chases it, gives up past its
+  leash and heals; a player at 0 health dies. Every packet sent is checked
+  against the client's parser.
+  """
+  # Shared viewer registry; real zone timers.
+  use ExUnit.Case, async: false
+
+  alias BezgelorCore.{AI, Entity, EntityId}
+  alias BezgelorProtocol.ClientOracle
+  alias BezgelorWorld.{CreatureManager, CreatureViewers}
+  alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
+
+  @snowstalker 11441
+  @player EntityId.player(91)
+  @player_pos {1000.0, 10.0, 1000.0}
+
+  setup do
+    world_id = 940_000 + System.unique_integer([:positive])
+    {:ok, _} = InstanceSupervisor.start_instance(world_id, 1, %{id: world_id, name: "Test"})
+    on_exit(fn -> InstanceSupervisor.stop_instance(world_id, 1) end)
+    {:ok, zone: {world_id, 1}, world_id: world_id}
+  end
+
+  # A Snowstalker at `position`, hostile to the player's faction (171 vs 166),
+  # standing still, without deflect/glance/crit luck.
+  defp snowstalker(world_id, position, opts \\ []) do
+    {:ok, guid} = CreatureManager.spawn_creature(1, position, world_id)
+
+    :ok =
+      Instance.update_creature({world_id, 1}, guid, fn c ->
+        level = Keyword.get(opts, :level, 3)
+
+        %{
+          c
+          | entity: %{c.entity | creature_id: @snowstalker, level: level},
+            ai: AI.new(position, wander_enabled: false)
+        }
+        |> Map.put(:spawn_def, %{faction1: 171, faction2: 171, entity_type: 0})
+      end)
+
+    guid
+  end
+
+  # Records every packet sent to this "connection" and checks it parses in the client.
+  defp connection do
+    test = self()
+
+    spawn_link(fn ->
+      loop = fn loop ->
+        receive do
+          {:"$gen_cast", {:send_packet, opcode, data}} ->
+            send(test, {:sent, opcode, data, ClientOracle.accepts?(opcode, data)})
+        end
+
+        loop.(loop)
+      end
+
+      loop.(loop)
+    end)
+  end
+
+  defp enter(zone, conn, position \\ @player_pos) do
+    player = %Entity{
+      guid: @player,
+      type: :player,
+      name: "Bait",
+      level: 3,
+      position: position,
+      rotation: {0.0, 0.0, 0.0},
+      health: 100,
+      max_health: 100
+    }
+
+    :ok = Instance.enter(zone, player, %{id: 91, class: 1, level: 3, faction_id: 166}, conn)
+  end
+
+  # Wait for a packet, asserting along the way that every packet parses.
+  defp await(opcode, timeout \\ 3_000) do
+    receive do
+      {:sent, ^opcode, data, accepted} ->
+        assert accepted == :ok, "#{opcode} rejected by the client: #{inspect(accepted)}"
+        data
+
+      {:sent, other, _data, accepted} ->
+        assert accepted == :ok, "#{other} rejected by the client: #{inspect(accepted)}"
+        await(opcode, timeout)
+    after
+      timeout -> flunk("no #{opcode} within #{timeout} ms")
+    end
+  end
+
+  # Every packet until (and including) `opcode`, each checked by the client.
+  defp collect_until(opcode, timeout \\ 3_000) do
+    receive do
+      {:sent, op, data, accepted} ->
+        assert accepted == :ok, "#{op} rejected by the client: #{inspect(accepted)}"
+        if op == opcode, do: [{op, data}], else: [{op, data} | collect_until(opcode, timeout)]
+    after
+      timeout -> flunk("no #{opcode} within #{timeout} ms")
+    end
+  end
+
+  defp collect_for(ms) do
+    receive do
+      {:sent, op, data, accepted} ->
+        assert accepted == :ok, "#{op} rejected by the client: #{inspect(accepted)}"
+        [{op, data} | collect_for(ms)]
+    after
+      ms -> []
+    end
+  end
+
+  defp eventually(fun, timeout) do
+    cond do
+      fun.() -> true
+      timeout <= 0 -> false
+      true -> Process.sleep(100) && eventually(fun, timeout - 100)
+    end
+  end
+
+  defp player_health(zone) do
+    {:ok, %Entity{health: health}} = Instance.get_entity(zone, @player)
+    health
+  end
+
+  test "entering the zone sets the player's health from its properties", %{zone: zone} do
+    conn = connection()
+    enter(zone, conn)
+
+    await(:server_entity_properties_update)
+    await(:server_player_health_update)
+    # Warrior level 3: BaseHealth 600 (NexusForever property_base).
+    assert player_health(zone) == 600
+  end
+
+  test "a hostile creature aggroes, runs in, hits the player, and the player is in combat",
+       %{zone: zone, world_id: w} do
+    conn = connection()
+    # 12 units away: inside aggro range (15 + hit radii), outside reach (5 + 2 + 1).
+    guid = snowstalker(w, {1012.0, 10.0, 1000.0})
+    CreatureViewers.add(guid, conn)
+    enter(zone, conn)
+
+    # Everything up to the creature's first attack, in whatever order it came.
+    sent = collect_until(:server_spell_go)
+    ops = Enum.map(sent, &elem(&1, 0))
+
+    # The creature enters combat, targets the player (and tells it), runs over
+    # (a path command) and attacks with the Yeti auto-attack.
+    assert {:server_unit_entered_combat, <<guid::little-32, 1::8>>} in sent
+    assert {:server_entity_aggro_switch, <<guid::little-32, @player::little-32>>} in sent
+    assert :server_entity_target_unit in ops
+    assert :server_entity_command in ops
+
+    assert Enum.any?(sent, fn {op, data} ->
+             op == :server_spell_start and match?(<<_::little-32, 33251::little-32, _::binary>>, data)
+           end)
+
+    # The player is in combat too (on its threat list), and loses health (the
+    # first swing may be deflected).
+    sent = sent ++ collect_for(500)
+    assert {:server_unit_entered_combat, <<@player::little-32, 1::8>>} in sent
+    assert eventually(fn -> player_health(zone) < 600 end, 6_000)
+    CreatureViewers.remove(guid, conn)
+  end
+
+  test "a creature beyond aggro range leaves the player alone", %{zone: zone, world_id: w} do
+    conn = connection()
+    guid = snowstalker(w, {1040.0, 10.0, 1000.0})
+    CreatureViewers.add(guid, conn)
+    enter(zone, conn)
+
+    refute_receive {:sent, :server_unit_entered_combat, _, _}, 1_500
+    refute AI.in_combat?(CreatureManager.get_creature(guid).ai)
+    CreatureViewers.remove(guid, conn)
+  end
+
+  test "past its leash the creature gives up, goes back and heals", %{zone: zone, world_id: w} do
+    conn = connection()
+    guid = snowstalker(w, {1012.0, 10.0, 1000.0})
+    CreatureViewers.add(guid, conn)
+    enter(zone, conn)
+    await(:server_entity_aggro_switch)
+
+    # Hurt it, then run 60 units away: it chases, passes its leash and evades.
+    :ok = Instance.update_creature(zone, guid, &put_in(&1.entity.health, 50))
+    Instance.player_moved(zone, @player, {1060.0, 10.0, 1000.0}, nil)
+
+    assert <<^guid::little-32, 0::little-32, _::binary>> = await(:server_entity_target_unit, 8_000)
+    left = await(:server_unit_entered_combat)
+    assert left == ClientOracle.encode(
+             BezgelorProtocol.Packets.World.ServerUnitEnteredCombat,
+             %BezgelorProtocol.Packets.World.ServerUnitEnteredCombat{unit_id: guid, in_combat: false}
+           )
+
+    # Home again at full health, idle.
+    await(:server_entity_health_update, 8_000)
+    creature = CreatureManager.get_creature(guid)
+    assert creature.entity.health == creature.entity.max_health
+    refute AI.in_combat?(creature.ai)
+    CreatureViewers.remove(guid, conn)
+  end
+
+  test "a player at 0 health dies", %{zone: zone, world_id: w} do
+    conn = connection()
+    enter(zone, conn)
+    await(:server_player_health_update)
+    :ok = Instance.update_entity(zone, @player, &%{&1 | health: 1})
+
+    guid = snowstalker(w, {1004.0, 10.0, 1000.0})
+    CreatureViewers.add(guid, conn)
+
+    death = await(:server_entity_death_state, 5_000)
+    assert <<@player::little-32, _::binary>> = death
+    assert player_health(zone) == 0
+
+    # Dead players aren't attacked: the creature leaves combat.
+    assert <<^guid::little-32, 0::little-32, _::binary>> = await(:server_entity_target_unit, 3_000)
+    CreatureViewers.remove(guid, conn)
+  end
+
+  describe "aggro_target/3" do
+    alias BezgelorWorld.Zone.CreatureCombat
+
+    defp creature(faction) do
+      %{
+        entity: %Entity{guid: 1, type: :creature, creature_id: @snowstalker, level: 3, health: 100, max_health: 100},
+        ai: AI.new({0.0, 0.0, 0.0}),
+        spawn_def: %{faction1: faction, faction2: faction, entity_type: 0}
+      }
+    end
+
+    defp player_at(position, alive? \\ true),
+      do: %{position: position, hit_radius: 1.0, faction: 166, alive?: alive?, connection: nil}
+
+    test "the nearest live hostile player within range" do
+      players = %{
+        10 => player_at({10.0, 0.0, 0.0}),
+        11 => player_at({5.0, 0.0, 0.0}),
+        12 => player_at({2.0, 0.0, 0.0}, false),
+        13 => player_at({40.0, 0.0, 0.0})
+      }
+
+      assert CreatureCombat.aggro_target(creature(171), players, {0.0, 0.0, 0.0}) == 11
+    end
+
+    test "friendly creatures don't aggro" do
+      # Faction 166 is the player's own.
+      assert CreatureCombat.aggro_target(creature(166), %{10 => player_at({3.0, 0.0, 0.0})}, {0.0, 0.0, 0.0}) ==
+               nil
+    end
+  end
+end

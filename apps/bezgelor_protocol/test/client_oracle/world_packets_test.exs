@@ -120,6 +120,25 @@ defmodule BezgelorProtocol.ClientOracle.WorldPacketsTest do
                  ClientOracle.encode(ServerEntityCommand, packet)
                )
     end
+
+    test "a creature in combat facing its target" do
+      packet = %ServerEntityCommand{
+        guid: 0x4000_0001,
+        time: 1,
+        server_controlled: true,
+        commands: [
+          %{type: :set_state_default},
+          %{type: :set_position, position: {29.1, -853.9, -560.2}, blend: true},
+          %{type: :set_rotation_face_unit, unit_id: 0x2000_0001, blend: false}
+        ]
+      }
+
+      payload = ClientOracle.encode(ServerEntityCommand, packet)
+      assert :ok = ClientOracle.accepts?(:server_entity_command, payload)
+
+      assert {:error, _} =
+               ClientOracle.accepts?(:server_entity_command, binary_part(payload, 0, byte_size(payload) - 1))
+    end
   end
 
   test "ServerEntityDestroy (0x0355)" do
