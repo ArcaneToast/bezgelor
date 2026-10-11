@@ -7,7 +7,13 @@ defmodule BezgelorProtocol.ClientOracle.InventoryPacketsTest do
   alias BezgelorProtocol.ClientOracle
 
   alias BezgelorProtocol.Packets.World.{
+    ServerEntityVisualUpdate,
     ServerItemAdd,
+    ServerItemDelete,
+    ServerItemError,
+    ServerItemMove,
+    ServerItemStackCountUpdate,
+    ServerItemSwap,
     ServerPlayerCreate
   }
 
@@ -56,6 +62,54 @@ defmodule BezgelorProtocol.ClientOracle.InventoryPacketsTest do
       assert :ok = ClientOracle.accepts?(:server_player_create, payload)
       assert {:error, _} = ClientOracle.accepts?(:server_player_create, truncated(payload))
     end
+  end
+
+  defp check(opcode, module, packet) do
+    payload = ClientOracle.encode(module, packet)
+    assert :ok = ClientOracle.accepts?(opcode, payload)
+    assert {:error, _} = ClientOracle.accepts?(opcode, truncated(payload))
+  end
+
+  test "ServerItemMove (0x0569)" do
+    check(:server_item_move, ServerItemMove, %ServerItemMove{guid: 5, location: 1, bag_index: 3})
+  end
+
+  test "ServerItemSwap (0x0568)" do
+    check(:server_item_swap, ServerItemSwap, %ServerItemSwap{
+      to: %{guid: 9, location: :equipped, bag_index: 0},
+      from: %{guid: 2, location: :bag, bag_index: 3}
+    })
+  end
+
+  test "ServerItemError (0x056A)" do
+    check(:server_item_error, ServerItemError, %ServerItemError{
+      item_guid: 9,
+      error_code: :item_not_valid_for_slot
+    })
+  end
+
+  test "ServerItemStackCountUpdate (0x017F)" do
+    check(
+      :server_item_stack_count_update,
+      ServerItemStackCountUpdate,
+      %ServerItemStackCountUpdate{
+        guid: 11,
+        stack_count: 12
+      }
+    )
+  end
+
+  test "ServerItemDelete (0x0148)" do
+    check(:server_item_delete, ServerItemDelete, %ServerItemDelete{guid: 10, reason: :loot})
+  end
+
+  test "ServerEntityVisualUpdate (0x0905)" do
+    check(:server_entity_visual_update, ServerEntityVisualUpdate, %ServerEntityVisualUpdate{
+      unit_id: 0x1000_0001,
+      race: 1,
+      sex: 0,
+      item_visuals: [{24, 1234, 0, 0}, {1, 9001, 12, 0xFFFF_FFFF}, {20, 4321, 0, 0}]
+    })
   end
 
   describe "ServerItemAdd (0x0111)" do

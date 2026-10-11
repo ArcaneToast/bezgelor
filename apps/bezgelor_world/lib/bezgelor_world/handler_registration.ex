@@ -34,7 +34,9 @@ defmodule BezgelorWorld.HandlerRegistration do
     GroupFinderHandler,
     GuildHandler,
     HousingHandler,
-    InventoryHandler,
+    ItemDeleteHandler,
+    ItemMoveHandler,
+    ItemSplitHandler,
     LootHandler,
     MailHandler,
     MountHandler,
@@ -77,11 +79,10 @@ defmodule BezgelorWorld.HandlerRegistration do
     {:client_friend_remove, SocialHandler},
     {:client_ignore_add, SocialHandler},
     {:client_ignore_remove, SocialHandler},
-    # Inventory
-    {:client_swap_items, InventoryHandler},
-    {:client_split_stack, InventoryHandler},
-    {:client_delete_item, InventoryHandler},
-    {:client_use_item, InventoryHandler},
+    # Inventory (NexusForever Handler/Item)
+    {:client_item_move, ItemMoveHandler},
+    {:client_item_split, ItemSplitHandler},
+    {:client_item_delete, ItemDeleteHandler},
     # NPC interaction
     {:client_npc_interact, NpcHandler},
     # Quests

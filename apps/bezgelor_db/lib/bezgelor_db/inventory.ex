@@ -411,6 +411,7 @@ defmodule BezgelorDb.Inventory do
   Changes, applied in order:
     * `{:place, item, container_type, slot}` - the item ends at that location
     * `{:quantity, item, n}` - new stack count
+    * `{:max_stack, item, n}` - for an equipped bag, its size (MaxStackCount)
     * `{:delete, item}`
     * `{:insert, attrs}` - a new item (`InventoryItem.changeset/2` attrs)
 
@@ -438,6 +439,12 @@ defmodule BezgelorDb.Inventory do
             {:ok, _} -> acc
             {:error, reason} -> Repo.rollback(reason)
           end
+
+        {:max_stack, item, n}, acc ->
+          {1, _} =
+            InventoryItem |> where([i], i.id == ^item.id) |> Repo.update_all(set: [max_stack: n])
+
+          acc
 
         {:delete, item}, acc ->
           {1, _} = InventoryItem |> where([i], i.id == ^item.id) |> Repo.delete_all()

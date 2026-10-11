@@ -161,6 +161,15 @@ defmodule BezgelorWorld.Zone.Instance do
     GenServer.cast(via_tuple(zone_id, instance_id), {:default_attack, guid})
   end
 
+  @doc """
+  A player's equipped items changed: recompute its properties and default
+  attack and show its new visuals (`BezgelorWorld.EquipmentRefresh`).
+  """
+  @spec refresh_equipment({non_neg_integer(), instance_id()}, non_neg_integer()) :: :ok
+  def refresh_equipment({zone_id, instance_id}, guid) do
+    GenServer.cast(via_tuple(zone_id, instance_id), {:refresh_equipment, guid})
+  end
+
   @doc "A player selected a target (ClientEntitySelect); 0 clears it."
   @spec set_target({non_neg_integer(), instance_id()}, non_neg_integer(), non_neg_integer()) ::
           :ok
@@ -496,6 +505,10 @@ defmodule BezgelorWorld.Zone.Instance do
         {:noreply, put_in(state.player_info[guid], %{info | target: target})}
     end
   end
+
+  @impl true
+  def handle_cast({:refresh_equipment, guid}, state),
+    do: {:noreply, BezgelorWorld.EquipmentRefresh.refresh(state, guid)}
 
   @impl true
   def handle_cast({:stop_cast, guid, cast_id}, state),

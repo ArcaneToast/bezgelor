@@ -561,32 +561,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       {@property_base_health, max_health / 1.0, max_health / 1.0}
     ]
 
-    # Build visible items from appearance visuals (body parts: face, hair, skin, etc.)
-    # Each visual is stored as %{slot: n, display_id: n} or %{"slot" => n, "display_id" => n}
-    appearance_items =
-      case character do
-        %{appearance: %{visuals: visuals}} when is_list(visuals) ->
-          Enum.map(visuals, fn visual ->
-            slot = visual[:slot] || visual["slot"] || 0
-            display_id = visual[:display_id] || visual["display_id"] || 0
-            colour_set_id = visual[:colour_set_id] || visual["colour_set_id"] || 0
-            dye_data = visual[:dye_data] || visual["dye_data"] || 0
-            {slot, display_id, colour_set_id, dye_data}
-          end)
-
-        _ ->
-          []
-      end
-
-    # Get gear visuals (equipped items: armor, weapons)
-    gear_items = get_gear_visuals(character.id, character.class)
-
-    # Combine appearance and gear visuals
-    visible_items = appearance_items ++ gear_items
-
-    Logger.debug(
-      "ServerEntityCreate: #{length(appearance_items)} appearance + #{length(gear_items)} gear = #{length(visible_items)} visible items"
-    )
+    visible_items = player_visuals(character)
 
     %__MODULE__{
       guid: player_guid,
@@ -614,6 +589,32 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       # component, as in NexusForever); pass it through unchanged.
       rotation: spawn.rotation
     }
+  end
+
+  @doc """
+  A player's visible items as `{slot, display_id, colour_set_id, dye_data}`:
+  its appearance (body) visuals followed by its equipped gear visuals (class
+  defaults when nothing visible is equipped).
+  """
+  @spec player_visuals(map()) :: [tuple()]
+  def player_visuals(character) do
+    # Each appearance visual is %{slot: n, display_id: n} or with string keys
+    appearance_items =
+      case character do
+        %{appearance: %{visuals: visuals}} when is_list(visuals) ->
+          Enum.map(visuals, fn visual ->
+            slot = visual[:slot] || visual["slot"] || 0
+            display_id = visual[:display_id] || visual["display_id"] || 0
+            colour_set_id = visual[:colour_set_id] || visual["colour_set_id"] || 0
+            dye_data = visual[:dye_data] || visual["dye_data"] || 0
+            {slot, display_id, colour_set_id, dye_data}
+          end)
+
+        _ ->
+          []
+      end
+
+    appearance_items ++ get_gear_visuals(character.id, character.class)
   end
 
   @doc """
