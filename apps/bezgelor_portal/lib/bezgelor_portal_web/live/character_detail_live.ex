@@ -7,6 +7,8 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
   - Inventory: Equipped items, bags, bank contents
   - Currencies: Gold and other in-game currencies
   - Duels: the character's duel record and recent duels
+  - Mail: the character's mailbox as the game shows it (read-only; mail is
+    read, collected and deleted in game at a mailbox)
 
   Guild and tradeskill tabs were removed in the F1 cleanup (backed by invented
   schemas); they return with the guild and crafting ports.
@@ -17,8 +19,9 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
 
   alias BezgelorDb.{Characters, Inventory}
   alias BezgelorPortal.GameData
+  alias BezgelorPortal.MailView
 
-  @tabs ~w(overview inventory currencies duels)a
+  @tabs ~w(overview inventory currencies duels mail)a
 
   @impl true
   def mount(%{"id" => id}, _session, socket) do
@@ -42,6 +45,8 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
            tabs: @tabs,
            inventory_items: [],
            equipped_items: [],
+           mails: [],
+           mail_now: DateTime.utc_now(),
            show_delete_modal: false
          )
          |> load_tab_data(:overview)}
@@ -116,12 +121,14 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
   defp tab_label(:inventory), do: "Inventory"
   defp tab_label(:currencies), do: "Currencies"
   defp tab_label(:duels), do: "Duels"
+  defp tab_label(:mail), do: "Mail"
 
   # Render tab content based on active tab
   defp render_tab_content(%{active_tab: :overview} = assigns), do: render_overview(assigns)
   defp render_tab_content(%{active_tab: :inventory} = assigns), do: render_inventory(assigns)
   defp render_tab_content(%{active_tab: :currencies} = assigns), do: render_currencies(assigns)
   defp render_tab_content(%{active_tab: :duels} = assigns), do: render_duels(assigns)
+  defp render_tab_content(%{active_tab: :mail} = assigns), do: render_mail(assigns)
 
   # Duels tab (read-only)
   defp render_duels(assigns) do
@@ -304,6 +311,58 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
         <p class="text-sm text-base-content/50 mt-4">
           Currency tracking coming soon. Data will be available when character logs in.
         </p>
+      </div>
+    </div>
+    """
+  end
+
+  # Mail Tab: what the character's inbox holds, read-only
+  defp render_mail(assigns) do
+    ~H"""
+    <div class="card bg-base-100 shadow-xl" id="mail-tab">
+      <div class="card-body">
+        <h2 class="card-title">
+          <.icon name="hero-envelope" class="size-5" />
+          Mailbox
+        </h2>
+        <p class="text-sm text-base-content/70">
+          Mail is read, collected and answered in game at a mailbox. This is a read-only copy.
+        </p>
+        <%= if Enum.empty?(@mails) do %>
+          <div class="text-center py-8 text-base-content/50">
+            <.icon name="hero-inbox" class="size-12 mx-auto mb-2" />
+            <p>No mail</p>
+          </div>
+        <% else %>
+          <div class="space-y-3 mt-2">
+            <details :for={m <- @mails} class="collapse collapse-arrow bg-base-200" id={"mail-#{m.id}"}>
+              <summary class="collapse-title font-medium flex flex-wrap items-center gap-2 pr-10">
+                <span>{m.subject}</span>
+                <span class="text-sm text-base-content/70 font-normal">from {MailView.sender_label(m)}</span>
+                <span :if={Bitwise.band(m.flags, 0x02) == 0} class="badge badge-primary badge-sm">new</span>
+                <span :if={m.is_cash_on_delivery and not m.has_paid_or_collected_currency} class="badge badge-warning badge-sm">COD</span>
+                <span :if={m.attachments != [] or (m.currency_amount > 0 and not m.has_paid_or_collected_currency and not m.is_cash_on_delivery)} class="badge badge-ghost badge-sm">
+                  <.icon name="hero-paper-clip" class="size-3" />
+                </span>
+                <span class="text-xs text-base-content/50 font-normal ml-auto">
+                  expires in {MailView.expires_in(m, @mail_now)}
+                </span>
+              </summary>
+              <div class="collapse-content space-y-2">
+                <p class="whitespace-pre-wrap text-sm">{m.message}</p>
+                <div :if={m.currency_amount > 0 and not m.has_paid_or_collected_currency} class="text-sm">
+                  <span class="text-base-content/70">{if m.is_cash_on_delivery, do: "Cash on delivery:", else: "Credits:"}</span>
+                  {MailView.format_credits(m.currency_amount)}
+                </div>
+                <div :if={m.attachments != []} class="text-sm">
+                  <span class="text-base-content/70">Attachments:</span>
+                  {MailView.attachments_label(m.attachments)}
+                </div>
+                <div class="text-xs text-base-content/50">Received {MailView.format_time(m.deliver_at)}</div>
+              </div>
+            </details>
+          </div>
+        <% end %>
       </div>
     </div>
     """
@@ -500,10 +559,17 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
     assign(socket, duel_record: BezgelorDb.Duels.record_for(id), duels: BezgelorDb.Duels.recent(20, id))
   end
 
+  # Delivered and unexpired mail newest first, as the game shows it.
+  defp load_tab_data(socket, :mail) do
+    now = DateTime.utc_now()
+    mails = socket.assigns.character.id |> BezgelorDb.Mail.list_inbox(now) |> Enum.reverse()
+    assign(socket, mails: mails, mail_now: now)
+  end
+
   # Event handlers
   @impl true
   def handle_event("switch_tab", %{"tab" => tab}, socket)
-      when tab in ["overview", "inventory", "currencies", "duels"] do
+      when tab in ["overview", "inventory", "currencies", "duels", "mail"] do
     tab = String.to_existing_atom(tab)
 
     socket =

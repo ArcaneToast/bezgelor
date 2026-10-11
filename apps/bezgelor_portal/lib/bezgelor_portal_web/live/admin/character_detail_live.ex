@@ -145,6 +145,16 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
               Grant Item
             </button>
 
+            <.link
+              :if={"characters.view_mail" in @permissions}
+              navigate={~p"/admin/characters/#{@character.id}/mail"}
+              class="btn btn-outline btn-sm"
+              id="view-mailbox"
+            >
+              <.icon name="hero-envelope" class="size-4" />
+              Mailbox
+            </.link>
+
             <%= if @character.deleted_at do %>
               <button
                 :if={"characters.restore" in @permissions}

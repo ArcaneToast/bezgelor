@@ -438,6 +438,15 @@ defmodule BezgelorDb.Mail do
     end)
   end
 
+  @doc "`%{account_id => email}` of the admins who appear in the log."
+  @spec admin_emails([integer()]) :: %{integer() => String.t()}
+  def admin_emails([]), do: %{}
+
+  def admin_emails(ids) do
+    Repo.all(from(a in BezgelorDb.Schema.Account, where: a.id in ^ids, select: {a.id, a.email}))
+    |> Map.new()
+  end
+
   # -- templates ----------------------------------------------------------------------
 
   @doc "Saved admin templates, by name."

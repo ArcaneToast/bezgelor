@@ -69,6 +69,11 @@ roles_config = [
       "economy.grant_items",
       "economy.view_stats",
       "economy.view_transactions",
+      # Mail (everyone-at-once broadcasts are Super Admin only)
+      "mail.send_system",
+      "mail.manage_templates",
+      "mail.view_log",
+      "mail.delete",
       # Events
       "events.manage",
       "events.spawn_creatures",

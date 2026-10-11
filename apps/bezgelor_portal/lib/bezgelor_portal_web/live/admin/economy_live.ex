@@ -5,7 +5,7 @@ defmodule BezgelorPortalWeb.Admin.EconomyLive do
   Features:
   - Economy statistics overview
   - Transaction log viewer
-  - Currency grants (item gifts wait for the mail port)
+  - Currency grants (item gifts are system mail: /admin/mail)
 
   Note: Full economy tracking is not yet implemented.
   This provides the UI framework for when the backend is ready.
@@ -201,8 +201,9 @@ defmodule BezgelorPortalWeb.Admin.EconomyLive do
           <h2 class="card-title">Send Gift</h2>
           <p class="text-sm text-base-content/70 mb-4">
             Grant currency to a character (written to the database; an online player sees it
-            after relogging). Item gifts arrive with the mail port. All grants are logged to
-            the audit log.
+            after relogging). To give items (or credits with a message, to one character, a list,
+            or everyone online) send <a href="/admin/mail" class="link link-primary">system mail</a>.
+            All grants are logged to the audit log.
           </p>
 
           <form phx-submit="send_gift" class="space-y-4">

@@ -95,6 +95,10 @@ defmodule BezgelorPortalWeb.Router do
       # Character Management
       live "/characters", CharactersLive, :index
       live "/characters/:id", CharacterDetailLive, :show
+      live "/characters/:id/mail", CharacterMailLive, :show
+
+      # Mail: compose system mail, templates, the mail log
+      live "/mail", MailLive, :index
 
       # Audit Log
       live "/audit-log", AuditLogLive, :index
