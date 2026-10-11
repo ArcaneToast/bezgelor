@@ -904,6 +904,7 @@ defmodule BezgelorProtocol.Opcode.Table do
     {:server_entity_properties_update, 0x093A, "ServerEntityPropertiesUpdate"},
     {:server_unit_update_objective_index, 0x093B, "ServerUnitUpdateObjectiveIndex"},
     {:server_entity_stand_state, 0x093C, "ServerEntityStandState"},
+    {:server_unit_tag_owner, 0x093E, "ServerUnitTagOwner"},
     {:client_item_use, 0x0943, "ClientItemUse"},
     {:client_cast_guild_boss_token, 0x094F, "ClientCastGuildBossToken"},
     {:server_war_party_boss_tokens, 0x0951, "ServerWarPartyBossTokens"},

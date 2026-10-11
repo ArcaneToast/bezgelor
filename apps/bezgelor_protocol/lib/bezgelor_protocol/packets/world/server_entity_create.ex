@@ -83,6 +83,8 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   @entity_type_ai_turret 13
   # BindPoint: a Transmat Terminal (NexusForever BindPointEntity)
   @entity_type_bind_point 19
+
+  @entity_type_pinata_loot 18
   @entity_type_player 20
   @entity_type_pet 24
   @entity_type_ghost 23
@@ -119,6 +121,17 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   NexusForever `BindpointEntityModel`) and no unit stats.
   """
   def bind_point_type, do: @entity_type_bind_point
+
+  @doc """
+  EntityType PinataLoot (18): a loot drop on the ground. Its model is
+  CreatureId 18 (the pinata creature, LootPinataInfo.creature2IdChest),
+  ItemId 32, ItemCount 32, LootType 4 (LootItemType). Its unit id is the
+  LootUnitId of the matching ServerLootNotify item; the client shows a dice
+  attachment while the item awaits a roll or the master looter, picks up cash
+  by walking over it, and offers the rest to the Vacuum key and to a click
+  (ClientLootItem).
+  """
+  def pinata_loot_type, do: @entity_type_pinata_loot
 
   # Stat enum values (from NexusForever)
   @stat_health 0
@@ -196,6 +209,15 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
             passengers: [],
             # Pet entity model (type = 24): the owner (owner_id above) and a name
             pet_name: "",
+            # PinataLoot entity model fields (type = 18); creature_id is the pinata
+            # creature. loot_type is the LootItemType.
+            item_id: 0,
+            item_count: 0,
+            loot_type: 0,
+            # Tagging (Unit:IsTagged / IsTaggedByMe): the tagging player's unit id
+            # and group id (ServerUnitTagOwner updates them later).
+            unit_tag_owner: 0,
+            group_tag_owner: 0,
             # Common entity fields
             create_flags: 0,
             # Stats: list of {stat_id, stat_type, value} tuples
@@ -295,9 +317,9 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       # Faction2 (14 bits)
       |> PacketWriter.write_bits(packet.faction2, 14)
       # UnitTagOwner
-      |> PacketWriter.write_bits(0, 32)
+      |> PacketWriter.write_bits(packet.unit_tag_owner, 32)
       # GroupTagOwner (uint64)
-      |> PacketWriter.write_bits(0, 64)
+      |> PacketWriter.write_bits(packet.group_tag_owner, 64)
       # UnknownA8: type=0, bool=false
       |> PacketWriter.write_bits(0, 2)
       |> PacketWriter.write_bits(0, 1)
@@ -346,6 +368,15 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
     |> PacketWriter.write_bits(packet.owner_id, 32)
     |> PacketWriter.write_bits(0, 15)
     |> PacketWriter.write_wide_string(packet.pet_name || "")
+  end
+
+  # PinataLootEntityModel: CreatureId 18, ItemId 32, ItemCount 32, LootType 4.
+  defp write_entity_model(writer, %{entity_type: @entity_type_pinata_loot} = packet) do
+    writer
+    |> PacketWriter.write_bits(packet.creature_id, 18)
+    |> PacketWriter.write_bits(packet.item_id, 32)
+    |> PacketWriter.write_bits(packet.item_count, 32)
+    |> PacketWriter.write_bits(packet.loot_type, 4)
   end
 
   # NexusForever MountEntityModel: CreatureId 18 bits, UnitVehicleId 14 bits,
@@ -843,6 +874,41 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       outfit_info: 0,
       position: {pos_x, pos_y, pos_z},
       rotation: rotation
+    }
+  end
+
+  @doc """
+  A PinataLoot entity (type 18): a loot drop on the ground whose unit id is
+  the drop's LootUnitId.
+
+  `attrs`: `:creature_id` (the pinata creature, LootPinataInfo.creature2IdChest),
+  `:item_id`, `:item_count`, `:loot_type` (LootItemType id), `:position`, and
+  optionally `:rotation`, `:faction` (default 0: neutral to everyone),
+  `:display_info`. Like a Simple entity it carries health 1 and level 1, and
+  explicit initial commands at its position.
+  """
+  @spec pinata_loot(non_neg_integer(), map()) :: t()
+  def pinata_loot(guid, attrs) do
+    faction = Map.get(attrs, :faction, 0)
+
+    %__MODULE__{
+      guid: guid,
+      entity_type: @entity_type_pinata_loot,
+      creature_id: Map.fetch!(attrs, :creature_id),
+      item_id: Map.get(attrs, :item_id, 0),
+      item_count: Map.get(attrs, :item_count, 1),
+      loot_type: Map.get(attrs, :loot_type, 0),
+      stats: [
+        {@stat_health, @stat_type_integer, 1},
+        {@stat_level, @stat_type_integer, 1}
+      ],
+      time: BezgelorCore.EntityClock.now(),
+      faction1: faction,
+      faction2: faction,
+      display_info: Map.get(attrs, :display_info, 0),
+      position: Map.fetch!(attrs, :position),
+      rotation: Map.get(attrs, :rotation, {0.0, 0.0, 0.0}),
+      initial_commands: :explicit
     }
   end
 

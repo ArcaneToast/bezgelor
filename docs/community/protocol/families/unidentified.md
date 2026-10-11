@@ -3048,6 +3048,8 @@ Fixed size: 101 bits (13 bytes after padding).
 <a id="0x093e"></a>
 ### 0x093e Unknown_0x093e
 
+> **Bezgelor:** identified as **ServerUnitTagOwner** — UnitId 32, TagOwnerUnitId 32, GroupTagOwner 64. The client's handler (FUN_14045bcd0, skipped for the local player's unit) stores the unit's tag owner and group tag owner, the fields `Unit:IsTagged`/`Unit:IsTaggedByMe` read (also sent in ServerEntityCreate). See `BezgelorProtocol.Packets.World.ServerUnitTagOwner` (oracle-tested).
+
 **Direction:** server → client · **Confidence:** emulator-verified · **Name:** none known (NexusForever has no name for this id)
 
 | # | Name | Type | Bits | Notes |
