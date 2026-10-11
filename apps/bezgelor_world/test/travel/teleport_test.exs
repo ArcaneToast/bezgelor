@@ -205,6 +205,29 @@ defmodule BezgelorWorld.Travel.TeleportTest do
              length(BezgelorProtocol.AbilityPackets.abilities(character))
   end
 
+  test "zone changes the client reports after a teleport are the session's WorldZone",
+       %{character: character, state: state} do
+    state = log_in(state, character)
+    {:ok, _, state} = Teleport.teleport_to(state, %{world_id: @world_b, position: {1.0, 2.0, 3.0}})
+    # Another world, no WorldLocation2: the WorldZone isn't known yet.
+    assert state.session_data.zone_id == 0
+    state = enter_world(state)
+    assert state.session_data.zone_triggers == []
+
+    zone_change =
+      PacketWriter.new()
+      |> PacketWriter.write_bits(0, 15)
+      |> PacketWriter.write_bits(647, 15)
+      |> PacketWriter.to_binary()
+
+    {:ok, state} = BezgelorProtocol.Handler.ZoneChangeHandler.handle(zone_change, state)
+    assert state.session_data.zone_id == 647
+    assert state.session_data.zone_triggers != []
+
+    _ = Connection.leave_world(state)
+    assert Characters.get_character(character.id).world_zone_id == 647
+  end
+
   test "refused teleports", %{character: character, state: state} do
     assert {:error, :not_in_world, [], _} =
              Teleport.teleport_to(state, %{world_id: @world_a, position: {0.0, 0.0, 0.0}})
