@@ -53,6 +53,7 @@ roles_config = [
       "users.unban",
       "users.view_login_history",
       "users.reset_password",
+      "users.reset_2fa",
       "characters.view",
       "events.broadcast_message",
       "server.kick_players",

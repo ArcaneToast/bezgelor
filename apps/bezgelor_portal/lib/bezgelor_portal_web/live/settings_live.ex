@@ -4,14 +4,15 @@ defmodule BezgelorPortalWeb.SettingsLive do
 
   Provides a tabbed interface for:
   - Profile: Email management
-  - Security: Password change, TOTP setup
+  - Security: Password change, TOTP setup; with 2FA on, new backup codes and
+    the trusted IPs that skip the game login's code
   - Account: Account deletion
   """
   use BezgelorPortalWeb, :live_view
 
-  alias BezgelorDb.{Accounts, Authorization}
+  alias BezgelorDb.{Accounts, Authorization, TwoFactor}
   alias BezgelorCrypto.Password
-  alias BezgelorPortal.{Notifier, RateLimiter}
+  alias BezgelorPortal.{Notifier, RateLimiter, TOTP}
 
   @min_password_length 8
 
@@ -37,6 +38,11 @@ defmodule BezgelorPortalWeb.SettingsLive do
        password_success: nil,
        password_strength: nil,
        totp_enabled: account.totp_enabled_at != nil,
+       backup_codes_left: TwoFactor.remaining_backup_codes(account),
+       trusted_ips: TwoFactor.list_trusted_ips(account.id),
+       backup_form: to_form(%{"code" => ""}, as: :backup_codes),
+       backup_error: nil,
+       new_backup_codes: nil,
        # Account tab
        roles: roles,
        delete_form: to_form(%{"confirm_email" => ""}, as: :delete_account),
@@ -106,6 +112,11 @@ defmodule BezgelorPortalWeb.SettingsLive do
                 success={@password_success}
                 password_strength={@password_strength}
                 totp_enabled={@totp_enabled}
+                backup_codes_left={@backup_codes_left}
+                trusted_ips={@trusted_ips}
+                backup_form={@backup_form}
+                backup_error={@backup_error}
+                new_backup_codes={@new_backup_codes}
               />
             <% "account" -> %>
               <.account_tab
@@ -196,6 +207,11 @@ defmodule BezgelorPortalWeb.SettingsLive do
   attr :success, :string, default: nil
   attr :password_strength, :atom, default: nil
   attr :totp_enabled, :boolean, required: true
+  attr :backup_codes_left, :integer, default: 0
+  attr :trusted_ips, :list, default: []
+  attr :backup_form, :map, required: true
+  attr :backup_error, :string, default: nil
+  attr :new_backup_codes, :list, default: nil
 
   defp security_tab(assigns) do
     ~H"""
@@ -282,6 +298,74 @@ defmodule BezgelorPortalWeb.SettingsLive do
               Set Up
             </.link>
           <% end %>
+        </div>
+
+        <div :if={@totp_enabled} class="space-y-6" id="two-factor-game">
+          <div>
+            <h3 class="font-semibold">Game login</h3>
+            <p class="text-sm text-base-content/60">
+              After your password, the game shows its 2-Step Verification keypad: click the six digits
+              from your authenticator app, then Submit. Tick "Remember IP Address" to skip the code
+              from this address for {TwoFactor.trusted_ip_days()} days.
+            </p>
+          </div>
+
+          <div>
+            <h3 class="font-semibold">Trusted IPs</h3>
+            <%= if @trusted_ips == [] do %>
+              <p class="text-sm text-base-content/60">No address skips the code.</p>
+            <% else %>
+              <table class="table table-sm mt-2" id="trusted-ips">
+                <thead>
+                  <tr><th>IP address</th><th>Last used</th><th>Expires</th><th></th></tr>
+                </thead>
+                <tbody>
+                  <tr :for={t <- @trusted_ips}>
+                    <td class="font-mono">{t.ip}</td>
+                    <td>{format_time(t.last_used_at)}</td>
+                    <td>{format_time(t.expires_at)}</td>
+                    <td>
+                      <button type="button" class="btn btn-xs btn-ghost" phx-click="forget_trusted_ip" phx-value-id={t.id}>
+                        Forget
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            <% end %>
+          </div>
+
+          <div>
+            <h3 class="font-semibold">Backup codes</h3>
+            <p class="text-sm text-base-content/60">
+              {@backup_codes_left} unused. Backup codes work on this website (login, disabling 2FA), not
+              on the game's digit keypad. New codes replace the old ones.
+            </p>
+            <%= if @new_backup_codes do %>
+              <div class="alert alert-warning my-3">
+                <.icon name="hero-exclamation-triangle" class="size-5" />
+                <span>Save these codes now; they won't be shown again.</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2" id="new-backup-codes">
+                <code :for={code <- @new_backup_codes} class="bg-base-200 p-2 rounded text-center font-mono select-all">
+                  {code}
+                </code>
+              </div>
+            <% else %>
+              <.form for={@backup_form} phx-submit="regenerate_backup_codes" class="flex gap-2 items-start mt-2" id="regenerate-backup-codes">
+                <.input
+                  field={@backup_form[:code]}
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="6"
+                  placeholder="Authenticator code"
+                  autocomplete="one-time-code"
+                />
+                <.button type="submit">New backup codes</.button>
+              </.form>
+              <p :if={@backup_error} class="text-error text-sm">{@backup_error}</p>
+            <% end %>
+          </div>
         </div>
       </div>
     </div>
@@ -458,7 +542,37 @@ defmodule BezgelorPortalWeb.SettingsLive do
     end
   end
 
+  defp format_time(nil), do: "-"
+  defp format_time(dt), do: Calendar.strftime(dt, "%Y-%m-%d %H:%M UTC")
+
   # Event Handlers
+
+  def handle_event("forget_trusted_ip", %{"id" => id}, socket) do
+    account = socket.assigns.current_account
+
+    case Integer.parse(to_string(id)) do
+      {id, ""} -> TwoFactor.forget_trusted_ip(account.id, id)
+      _ -> :ok
+    end
+
+    {:noreply, assign(socket, trusted_ips: TwoFactor.list_trusted_ips(account.id))}
+  end
+
+  def handle_event("regenerate_backup_codes", %{"backup_codes" => %{"code" => code}}, socket) do
+    account = socket.assigns.current_account
+
+    # A TOTP code (not a backup code) proves the authenticator is in hand.
+    case TOTP.verify_login_code(account, code, backup: false) do
+      {:ok, _} ->
+        {:ok, codes} = TwoFactor.regenerate_backup_codes(account)
+
+        {:noreply,
+         assign(socket, new_backup_codes: codes, backup_codes_left: length(codes), backup_error: nil)}
+
+      {:error, reason} ->
+        {:noreply, assign(socket, backup_error: TOTP.error_message(reason))}
+    end
+  end
 
   def handle_event("switch_tab", %{"tab" => tab}, socket) do
     {:noreply, assign(socket, active_tab: tab)}
