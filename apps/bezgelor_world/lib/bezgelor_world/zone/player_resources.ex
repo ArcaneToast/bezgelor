@@ -51,11 +51,21 @@ defmodule BezgelorWorld.Zone.PlayerResources do
     end
   end
 
-  @doc "Regenerate over `ms`; only changed resources are sent."
-  @spec regen(map(), non_neg_integer(), boolean(), non_neg_integer()) :: {map(), outbound()}
-  def regen(info, guid, in_combat?, ms) do
+  @doc """
+  Regenerate over `ms`, and out of combat for `out_of_combat_ms` let builder
+  resources drain (`Vital.decay/5`); only changed resources are sent.
+  """
+  @spec regen(map(), non_neg_integer(), boolean(), non_neg_integer(), non_neg_integer()) :: {map(), outbound()}
+  def regen(info, guid, in_combat?, ms, out_of_combat_ms \\ 0) do
+    decay =
+      if in_combat?,
+        do: [],
+        else:
+          Vital.decay(info.vitals, info.properties, get_in(info, [:character, :class]), out_of_combat_ms, ms)
+
     info.vitals
     |> Vital.regen(info.properties, in_combat?, ms)
+    |> Kernel.++(decay)
     |> Enum.reduce({info, []}, fn {vital, delta}, {info, out} ->
       {info, more} = modify_vital(info, guid, vital, delta, nil)
       {info, out ++ more}

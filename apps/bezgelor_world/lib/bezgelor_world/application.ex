@@ -81,6 +81,7 @@ defmodule BezgelorWorld.Application do
 
     # Created here (application master owns it) so it outlives any single worker.
     BezgelorWorld.CreatureViewers.init_table()
+    BezgelorWorld.Spell.EffectCoverage.init_table()
 
     result = Supervisor.start_link(children, opts)
 

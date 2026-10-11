@@ -157,6 +157,10 @@ defmodule BezgelorData.Store do
     # Spell innate costs / flags (Spell4Casting.json) and multiphase phases (SpellPhase)
     :spell4_casting,
     :spell_phases,
+    # Aura rules (Spell4Aura.json), stack groups and spell group lists
+    :spell4_auras,
+    :spell4_stack_groups,
+    :spell4_group_lists,
     # Damage formulas, unit property defaults, factions, model hit radii
     :game_formulas,
     :unit_properties,
@@ -1796,6 +1800,40 @@ defmodule BezgelorData.Store do
     end
   end
 
+  @doc """
+  A Spell4's aura rules (Spell4Aura.json): `spell4StackGroupId` (default 2),
+  `stackPriority` (default 100), `spellCastStealthChange`,
+  `spell4IdMechanicAlternateSpell`, `spell4IdPetSwitch`, `spell4GroupListId`,
+  `prerequisiteIdCasterPersistence`, `prerequisiteIdTargetPersistence`,
+  `uiFlags`. Defaults are filled in.
+  """
+  @spec get_spell4_aura(non_neg_integer()) :: map()
+  def get_spell4_aura(spell4_id) do
+    row =
+      case get(:spell4_auras, spell4_id) do
+        {:ok, row} -> row
+        :error -> %{}
+      end
+
+    Map.merge(%{spell4StackGroupId: 2, stackPriority: 100}, row)
+  end
+
+  @doc "Spell4StackGroup entry (stackCap, stackTypeEnum) by id."
+  @spec get_spell4_stack_group(non_neg_integer()) :: {:ok, map()} | :error
+  def get_spell4_stack_group(id), do: get(:spell4_stack_groups, id)
+
+  @doc "The spell groups (Spell4GroupList) a Spell4 belongs to."
+  @spec get_spell4_groups(non_neg_integer()) :: [non_neg_integer()]
+  def get_spell4_groups(spell4_id) do
+    with list_id when is_integer(list_id) and list_id > 0 <-
+           Map.get(get_spell4_aura(spell4_id), :spell4GroupListId),
+         {:ok, %{groups: groups}} <- get(:spell4_group_lists, list_id) do
+      groups
+    else
+      _ -> []
+    end
+  end
+
   @doc "SpellPhase rows (phaseDelay, phaseFlags) of a multiphase Spell4, by orderIndex."
   @spec get_spell_phases(non_neg_integer()) :: [map()]
   def get_spell_phases(spell4_id) do
@@ -2414,6 +2452,9 @@ defmodule BezgelorData.Store do
       fn -> load_client_table(:spell4_thresholds, "Spell4Thresholds.json", "spell4thresholds") end,
       fn -> load_client_table(:spell4_casting, "Spell4Casting.json", "spell4casting") end,
       fn -> load_client_table(:spell_phases, "SpellPhase.json", "spellphase") end,
+      fn -> load_client_table(:spell4_auras, "Spell4Aura.json", "spell4aura") end,
+      fn -> load_client_table(:spell4_stack_groups, "Spell4StackGroup.json", "spell4stackgroup") end,
+      fn -> load_client_table(:spell4_group_lists, "Spell4GroupList.json", "spell4grouplist") end,
       fn -> load_client_table(:game_formulas, "GameFormula.json", "gameformula") end,
       fn -> load_client_table(:unit_properties, "UnitProperty2.json", "unitproperty2") end,
       fn -> load_client_table(:factions2, "Faction2.json", "faction2") end,

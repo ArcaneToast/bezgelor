@@ -58,7 +58,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
   alias BezgelorWorld.{KillExperience, KillLoot, Progress, WorldManager}
   alias BezgelorWorld.Group.ZoneHooks, as: GroupHooks
-  alias BezgelorWorld.Zone.{Mounts, PlayerQuests, PlayerResources}
+  alias BezgelorWorld.Zone.{Mounts, Pets, PlayerAuras, PlayerQuests, PlayerResources}
   alias BezgelorWorld.Zone.PlayerPaths
   alias BezgelorWorld.Zone.DuelHooks
   alias BezgelorWorld.Spell.{Caster, DefaultAttack, PlayerProperties, Unit}
@@ -248,6 +248,31 @@ defmodule BezgelorWorld.Zone.Instance do
   @spec stop_cast({non_neg_integer(), instance_id()}, non_neg_integer(), non_neg_integer()) :: :ok
   def stop_cast({zone_id, instance_id}, guid, cast_id) do
     GenServer.cast(via_tuple(zone_id, instance_id), {:stop_cast, guid, cast_id})
+  end
+
+  @doc "The player cancelled one of its buffs (ClientCancelEffect). Non-blocking."
+  @spec cancel_effect({non_neg_integer(), instance_id()}, non_neg_integer(), non_neg_integer()) :: :ok
+  def cancel_effect({zone_id, instance_id}, guid, cast_id) do
+    GenServer.cast(via_tuple(zone_id, instance_id), {:cancel_effect, guid, cast_id})
+  end
+
+  @doc """
+  A player's spell state for the portal: `%{auras, vitals, cooldowns,
+  interrupt_armor, absorb, pets}` (auras as plain maps), or nil.
+  """
+  @spec spell_state({non_neg_integer(), instance_id()}, non_neg_integer()) :: map() | nil
+  def spell_state({zone_id, instance_id}, guid) do
+    GenServer.call(via_tuple(zone_id, instance_id), {:spell_state, guid})
+  catch
+    :exit, _ -> nil
+  end
+
+  @doc "Remove every aura of a player (GM / portal). Returns how many went."
+  @spec clear_auras({non_neg_integer(), instance_id()}, non_neg_integer()) :: {:ok, non_neg_integer()} | :error
+  def clear_auras({zone_id, instance_id}, guid) do
+    GenServer.call(via_tuple(zone_id, instance_id), {:clear_auras, guid})
+  catch
+    :exit, _ -> :error
   end
 
   @doc "A player moved (from its decoded ClientEntityCommand). Non-blocking."
@@ -828,6 +853,18 @@ defmodule BezgelorWorld.Zone.Instance do
     do: {:noreply, modify_vital(state, guid, vital, delta)}
 
   @impl true
+  def handle_cast({:cancel_effect, guid, cast_id}, state) do
+    cancellable = fn a -> Map.get(a, :cast_id) == cast_id and BezgelorWorld.Spell.Auras.cancellable?(a) end
+
+    if Enum.any?(Map.values(get_in(state.player_info, [guid, :auras]) || %{}), cancellable) do
+      Logger.info("[Auras] #{guid} cancelled its buff (cast #{cast_id})")
+      {:noreply, change_player_auras(state, guid, &PlayerAuras.remove(&1, guid, cancellable, :cancelled))}
+    else
+      Logger.warning("[Auras] #{guid}: cancel of cast #{cast_id} refused (no cancellable buff)")
+      {:noreply, state}
+    end
+  end
+
   def handle_cast({:release_spell, guid, base_id}, state) do
     now = System.monotonic_time(:millisecond)
     {:noreply, update_caster(state, guid, fn caster, unit -> Caster.release(caster, base_id, unit, now) end)}
@@ -1097,6 +1134,8 @@ defmodule BezgelorWorld.Zone.Instance do
       # While riding: its mount (BezgelorWorld.Zone.Mounts).
       mount: nil,
       guid: entity.guid,
+      # When it entered (the resource decay clock's start, Vital.decay/5).
+      entered_at: System.monotonic_time(:millisecond),
       # The quest log (NexusForever QuestManager), from the quest store.
       quests: PlayerQuests.load(character),
       # Paths, path XP and path missions (PlayerPaths), from the path store.
@@ -1154,6 +1193,11 @@ defmodule BezgelorWorld.Zone.Instance do
 
     deliver(state, entity.guid, resource_packets)
 
+    # The class's innate passives (stances), right after entry
+    # (Spell.AuraEffects: lasting-until-removed auras).
+    if Application.get_env(:bezgelor_world, :innate_passives, true),
+      do: send(self(), {:innate_passives, entity.guid})
+
     Logger.debug(
       "Player #{entity.guid} entered zone #{state.zone_id} (#{MapSet.size(state.players)} players)"
     )
@@ -1174,6 +1218,46 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   @impl true
+  def handle_call({:spell_state, guid}, _from, state) do
+    reply =
+      with %{} = info <- state.player_info[guid] do
+        now = now()
+
+        %{
+          auras:
+            info
+            |> Map.get(:auras, %{})
+            |> Map.values()
+            |> Enum.map(fn a ->
+              a
+              |> Map.take([:effect_unique_id, :effect_id, :spell4_id, :type, :cast_id, :caster_guid, :stacks, :cc_state,
+                           :stealth, :interrupt_armor, :absorb])
+              |> Map.put(:remaining_ms, if(is_integer(a.expires_at), do: max(a.expires_at - now, 0)))
+              |> Map.put(:periodic, if(a[:periodic], do: a.periodic.kind))
+              |> Map.put(:proc_trigger, if(a[:proc], do: a.proc.trigger))
+            end),
+          vitals: Map.get(info, :vitals, %{}),
+          cooldowns: Caster.remaining_cooldowns(info.caster, now),
+          interrupt_armor: PlayerAuras.interrupt_armor(info),
+          absorb: PlayerResources.absorb_left(info, now),
+          pets: info |> Map.get(:pets, %{}) |> Map.keys()
+        }
+      end
+
+    {:reply, reply, state}
+  end
+
+  def handle_call({:clear_auras, guid}, _from, state) do
+    case state.player_info[guid] do
+      nil ->
+        {:reply, :error, state}
+
+      info ->
+        count = map_size(Map.get(info, :auras) || %{})
+        {:reply, {:ok, count}, clear_player_auras(state, guid)}
+    end
+  end
+
   def handle_call(:get_state, _from, state) do
     {:reply, state, state}
   end
@@ -1356,6 +1440,37 @@ defmodule BezgelorWorld.Zone.Instance do
      end)}
   end
 
+  # The class's innate passive spells (Class spell4IdInnateAbilityPassive00..02
+  # whose prerequisiteIdInnateAbility the player meets), cast by the player:
+  # stance passives such as the Stalker's Nano Skin (stealth procs) and the
+  # Engineer's Eradicate mode. Designed: NexusForever casts none; the client
+  # shows them as passive buffs.
+  def handle_info({:innate_passives, guid}, state) do
+    now = now()
+
+    state =
+      with %{character: character} <- state.player_info[guid],
+           {:ok, class} <- BezgelorData.Store.get_class(Map.get(character, :class)) do
+        for i <- 0..2,
+            spell = Map.get(class, :"spell4IdInnateAbilityPassive0#{i}", 0),
+            spell > 0,
+            reduce: state do
+          state ->
+            prerequisite = Map.get(class, :"prerequisiteIdInnateAbility0#{i}", 0)
+
+            update_caster(state, guid, fn caster, unit ->
+              if i == 0 and BezgelorWorld.Spell.Prerequisite.met?(prerequisite, unit),
+                do: Caster.cast(caster, %{spell4_id: spell, user_initiated: false}, unit, now),
+                else: {caster, []}
+            end)
+        end
+      else
+        _ -> state
+      end
+
+    {:noreply, state}
+  end
+
   # Creature AI: combat every tick, idle movement and aggro every @idle_ticks.
   def handle_info({:creature_tick, n}, state) do
     Process.send_after(self(), {:creature_tick, n + 1}, @creature_tick_ms)
@@ -1368,8 +1483,11 @@ defmodule BezgelorWorld.Zone.Instance do
 
     state = %{state | zone_creatures: zone_creatures}
 
+    # Class pets follow or attack (Zone.Pets).
+    {state, pet_casts} = Pets.tick(state, now)
+
     state =
-      Enum.reduce(casts, state, fn {guid, request}, state ->
+      Enum.reduce(casts ++ pet_casts, state, fn {guid, request}, state ->
         update_creature_caster(state, guid, &Caster.cast(&1, request, &2, now))
       end)
 
@@ -1423,6 +1541,7 @@ defmodule BezgelorWorld.Zone.Instance do
   # Remove a player and tell the remaining players it's gone.
   defp drop_player(state, guid, reason) do
     state = DuelHooks.left(state, guid, if(reason == :reenter, do: :reenter, else: :logout))
+    state = Pets.dismiss_all(state, guid)
 
     case Map.pop(state.player_info, guid) do
       {nil, _} ->
@@ -1520,6 +1639,9 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
+  # Spell.AuraEffects / Spell.Caster actions handled by aura_action/3.
+  @aura_actions [:remove_auras, :interrupt_armor_hit, :threat, :summon_pet, :proxy_tick, :avoided, :cast_started]
+
   # Caster actions that change the zone's state (applied in order after the
   # caster is stored) rather than only sending packets or scheduling.
   defp state_action?({:modify_vital, _, _, _}), do: true
@@ -1534,7 +1656,7 @@ defmodule BezgelorWorld.Zone.Instance do
   defp state_action?({:absorb, _, _, _}), do: true
   defp state_action?({:consume_absorb, _, _}), do: true
   defp state_action?({:forced_move, _, _}), do: true
-  defp state_action?(_action), do: false
+  defp state_action?(action) when is_tuple(action), do: elem(action, 0) in @aura_actions
 
   defp apply_state_action(state, _guid, {:modify_vital, target, vital, delta}),
     do: modify_vital(state, target, vital, delta)
@@ -1570,41 +1692,52 @@ defmodule BezgelorWorld.Zone.Instance do
   defp apply_state_action(state, _guid, {:absorb, target, amount, duration}),
     do: update_player_info(state, target, &PlayerResources.add_absorb(&1, amount, duration, now()))
 
-  defp apply_state_action(state, _guid, {:consume_absorb, target, amount}),
-    do: update_player_info(state, target, &PlayerResources.consume_absorb(&1, amount, now()))
+  defp apply_state_action(state, _guid, {:consume_absorb, target, amount}) do
+    state = update_player_info(state, target, &PlayerResources.consume_absorb(&1, amount, now()))
+
+    # The shield used up: its buff goes (Spell.AuraEffects absorb aura).
+    case state.player_info[target] do
+      %{} = info ->
+        if PlayerResources.absorb_left(info, now()) == 0,
+          do:
+            change_player_auras(state, target, fn info ->
+              PlayerAuras.remove(info, target, &Map.get(&1, :absorb, false), :consumed)
+            end),
+          else: state
+
+      nil ->
+        state
+    end
+  end
 
   defp apply_state_action(state, _guid, {:forced_move, target, position}),
     do: forced_move(state, target, position)
 
   defp apply_state_action(state, guid, {:damage, target_guid, amount})
-       when is_map_key(state.player_info, target_guid),
-       do: damage_player(state, target_guid, amount, guid)
+       when is_map_key(state.player_info, target_guid) do
+    state = damage_player(state, target_guid, amount, guid)
+    if amount > 0, do: damage_procs(state, guid, target_guid), else: state
+  end
 
   # A lasting effect on a player: kept in its info until it expires; crowd
   # control is shown to everyone (ServerEntityCCStateSet).
   defp apply_state_action(state, _guid, {:apply_aura, target_guid, aura})
-       when is_map_key(state.player_info, target_guid) do
-    aura = aura |> Map.put(:expires_at, now() + aura.duration) |> Creatures.first_tick(now())
+       when is_map_key(state.player_info, target_guid),
+       do: change_player_auras(state, target_guid, &PlayerAuras.apply(&1, target_guid, aura, now()))
 
-    if aura.cc_state do
-      send_packet_to_players(state, %BezgelorProtocol.Packets.World.ServerEntityCCStateSet{
-        unit_id: target_guid,
-        cc_type: aura.cc_state,
-        spell_effect_unique_id: aura.effect_unique_id
-      })
-    end
+  defp apply_state_action(state, _guid, {:apply_aura, target_guid, aura}) do
+    state = %{state | zone_creatures: Creatures.apply_aura(state.zone_creatures, target_guid, aura, now())}
 
-    state =
-      update_in(state.player_info[target_guid], fn info ->
-        Map.update(info, :auras, %{aura.effect_unique_id => aura}, &Map.put(&1, aura.effect_unique_id, aura))
-      end)
-
-    if aura[:modifier], do: send_modified_property(state, target_guid, aura.modifier.property)
-    state
+    # An interrupting CC that got through stops the creature's cast.
+    if is_integer(aura[:cc_state]) and BezgelorWorld.Spell.InterruptArmor.interrupt?(aura.cc_state),
+      do: interrupt_creature_cast(state, target_guid),
+      else: state
   end
 
-  defp apply_state_action(state, _guid, {:apply_aura, target_guid, aura}),
-    do: %{state | zone_creatures: Creatures.apply_aura(state.zone_creatures, target_guid, aura, now())}
+  # Spell.AuraEffects actions: aura removal, interrupt armor, threat, pets,
+  # periodic proxies, cast starts and avoided attacks (Zone.AuraHooks).
+  defp apply_state_action(state, guid, action) when elem(action, 0) in @aura_actions,
+    do: aura_action(state, guid, action)
 
   # Damage to a creature: health, threat, combat and death, told to its viewers.
   defp apply_state_action(state, guid, {:damage, target_guid, amount}) do
@@ -1613,8 +1746,17 @@ defmodule BezgelorWorld.Zone.Instance do
         Logger.debug("Spell damage to #{target_guid} not applied: #{inspect(reason)}")
         state
 
+      {{:ok, :killed, info}, state} ->
+        # Its death procs (a player's debuff on it) and the killer's damage procs.
+        state =
+          Enum.reduce(Map.get(info, :procs, []), state, fn {caster, request}, state ->
+            cast_for(state, caster, request, now())
+          end)
+
+        fire_unit_procs(state, guid, :dealt_damage, target_guid)
+
       {_result, state} ->
-        state
+        damage_procs(state, guid, target_guid)
     end
   end
 
@@ -1773,7 +1915,8 @@ defmodule BezgelorWorld.Zone.Instance do
          hit_radius: 1.0,
          faction: Map.get(info.character, :faction_id) || 166,
          alive?: (entity.health || 0) > 0,
-         connection: info.connection
+         connection: info.connection,
+         stealthed?: PlayerAuras.stealthed?(info)
        }}
     end
   end
@@ -1798,12 +1941,16 @@ defmodule BezgelorWorld.Zone.Instance do
             state
 
           {:damage, _target, _amount} = action, state ->
-            apply_state_action(state, guid, action)
+            # A pet's damage is its owner's (threat, kill credit; Zone.Pets).
+            apply_state_action(state, Pets.owner(state, guid) || guid, action)
 
           {:apply_aura, _target, _aura} = action, state ->
             apply_state_action(state, guid, action)
 
           {:consume_absorb, _target, _amount} = action, state ->
+            apply_state_action(state, guid, action)
+
+          action, state when elem(action, 0) in @aura_actions ->
             apply_state_action(state, guid, action)
 
           _other, state ->
@@ -1815,87 +1962,271 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
-  # Damage-over-time ticks due on creatures and players: combat logs to the
-  # zone, damage through the normal paths (threat, death, kill credit).
+  # -- auras (Spell.Auras, Zone.PlayerAuras, Zone.Creatures) -------------------
+
+  # Periodic auras due a tick on creatures and players (DoTs, HoTs, periodic
+  # proxies): combat logs to the zone, damage and heals through the normal
+  # paths (threat, death, kill credit), proxies cast by the aura's caster.
+  # O(units holding auras).
   defp run_periodic_auras(state, now) do
     {zone_creatures, creature_ticks} = Creatures.due_ticks(state.zone_creatures, now)
     state = %{state | zone_creatures: zone_creatures}
 
     {state, player_ticks} =
       Enum.reduce(state.player_info, {state, []}, fn {guid, info}, {state, ticks} ->
-        case Map.get(info, :auras, %{}) do
-          auras when map_size(auras) > 0 ->
-            {auras, due} = Creatures.advance_ticks(auras, now)
-            {put_in(state.player_info[guid], Map.put(info, :auras, auras)), ticks ++ Enum.map(due, &{guid, &1})}
-
-          _ ->
-            {state, ticks}
+        case PlayerAuras.advance_ticks(info, now) do
+          {_info, []} -> {state, ticks}
+          {info, due} -> {put_in(state.player_info[guid], info), ticks ++ Enum.map(due, &{guid, &1})}
         end
       end)
 
     Enum.reduce(creature_ticks ++ player_ticks, state, fn {guid, aura}, state ->
-      victim =
-        case Map.get(state.player_info, guid) do
-          nil ->
-            with %{entity: _} = c <- Creatures.get(state.zone_creatures, guid, now),
-                 do: Unit.from_creature(c)
+      case unit_of(state, guid, now) do
+        nil ->
+          state
 
-          info ->
-            player_unit(state.entities[guid], info)
-        end
+        victim ->
+          Enum.reduce(Caster.periodic_tick(aura, victim), state, fn
+            {:to_all, opcode, data}, state ->
+              send_to_players(state, opcode, data, nil)
+              state
 
-      if is_map(victim) do
-        Enum.reduce(Caster.periodic_tick(aura, victim), state, fn
-          {:to_all, opcode, data}, state ->
-            send_to_players(state, opcode, data, nil)
-            state
+            {:damage, _target, _amount} = damage, state ->
+              apply_state_action(state, aura.caster_guid, damage)
 
-          {:damage, _target, _amount} = damage, state ->
-            apply_state_action(state, aura.caster_guid, damage)
+            {:heal, target, amount}, state ->
+              heal_player(state, target, amount)
 
-          _other, state ->
-            state
-        end)
-      else
-        state
+            {:modify_vital, target, vital, delta}, state ->
+              modify_vital(state, target, vital, delta)
+
+            {:proxy_tick, caster_guid, request}, state ->
+              cast_for(state, caster_guid, request, now)
+
+            _other, state ->
+              state
+          end)
       end
     end)
   end
 
-  # Players' lasting effects that ran out: CC removed and buff removed, to
-  # everyone.
+  # A unit (player or creature) as spells see it, or nil.
+  defp unit_of(state, guid, now) do
+    case Map.get(state.player_info, guid) do
+      nil ->
+        with %{entity: _} = c <- Creatures.get(state.zone_creatures, guid, now), do: Unit.from_creature(c)
+
+      info ->
+        with %Entity{} = entity <- state.entities[guid], do: player_unit(entity, info)
+    end
+  end
+
+  # A cast by a player or a creature that isn't the one acting now (a
+  # periodic proxy, a proc): through its own caster.
+  defp cast_for(state, caster_guid, request, now) do
+    request = Map.put_new(request, :user_initiated, false)
+
+    if Map.has_key?(state.player_info, caster_guid),
+      do: update_caster(state, caster_guid, fn caster, unit -> Caster.cast(caster, request, unit, now) end),
+      else: update_creature_caster(state, caster_guid, &Caster.cast(&1, request, &2, now))
+  end
+
+  # Players' auras that ran out or whose persistence prerequisites no longer
+  # hold (Spell Surge's buff below 25 Spell Power).
   defp expire_player_auras(state, now) do
     Enum.reduce(state.player_info, state, fn {guid, info}, state ->
-      {expired, kept} =
-        info |> Map.get(:auras, %{}) |> Enum.split_with(fn {_id, a} -> a.expires_at <= now end)
-
-      Enum.each(expired, fn {_id, aura} ->
-        if aura.cc_state do
-          send_packet_to_players(state, %BezgelorProtocol.Packets.World.ServerEntityCCStateRemove{
-            unit_id: guid,
-            cc_type: aura.cc_state,
-            spell_cast_unique_id: Map.get(aura, :cast_id, 0),
-            spell_effect_unique_id: aura.effect_unique_id
-          })
-        end
-
-        send_packet_to_players(state, %BezgelorProtocol.Packets.World.ServerSpellBuffRemove{
-          server_unique_id: Map.get(aura, :cast_id, 0),
-          targets: [guid]
-        })
-      end)
-
-      if expired == [] do
+      if map_size(Map.get(info, :auras) || %{}) == 0 do
         state
       else
-        state = put_in(state.player_info[guid], Map.put(info, :auras, Map.new(kept)))
+        state = change_player_auras(state, guid, &PlayerAuras.expire(&1, guid, now))
 
-        for {_id, %{modifier: %{property: property}}} <- expired,
-            do: send_modified_property(state, guid, property)
+        case {state.player_info[guid], state.entities[guid]} do
+          {%{} = info, %Entity{} = entity} ->
+            unit = player_unit(entity, info)
+            change_player_auras(state, guid, &PlayerAuras.check_persistence(&1, guid, unit))
 
-        state
+          _ ->
+            state
+        end
       end
     end)
+  end
+
+  # Run a Zone.PlayerAuras change on a player's info: store it, send its
+  # packets and act on what changed (properties, interrupt armor, stealth,
+  # absorb, crowd control).
+  defp change_player_auras(state, guid, fun) do
+    case Map.get(state.player_info, guid) do
+      nil ->
+        state
+
+      info ->
+        {info, outbound, changes} = fun.(info)
+        state = put_in(state.player_info[guid], info)
+        deliver(state, guid, outbound)
+        player_aura_changes(state, guid, changes)
+    end
+  end
+
+  defp player_aura_changes(state, guid, changes) do
+    Enum.each(Map.get(changes, :properties, []), &send_modified_property(state, guid, &1))
+
+    for {:added, aura} <- Map.get(changes, :events, []) do
+      :telemetry.execute([:bezgelor, :spell, :aura], %{count: 1}, %{spell4_id: aura.spell4_id, type: aura.type})
+    end
+
+    state =
+      if Map.get(changes, :absorb_gone),
+        do: update_player_info(state, guid, &Map.put(&1, :absorb, nil)),
+        else: state
+
+    state =
+      case Map.get(changes, :stealth) do
+        :entered ->
+          Logger.info("[Stealth] #{guid} entered stealth")
+          fire_player_procs(state, guid, :entered_stealth, nil)
+
+        :left ->
+          Logger.info("[Stealth] #{guid} left stealth")
+          fire_player_procs(state, guid, :left_stealth, nil)
+
+        nil ->
+          state
+      end
+
+    # An interrupting CC that got through stops the player's cast.
+    if Enum.any?(Map.get(changes, :cc, []), &BezgelorWorld.Spell.InterruptArmor.interrupt?/1),
+      do: interrupt_player_cast(state, guid),
+      else: state
+  end
+
+  # Fire a player's procs for `trigger` (Spell.Procs) and run their casts.
+  defp fire_player_procs(state, guid, trigger, other) do
+    case Map.get(state.player_info, guid) do
+      nil ->
+        state
+
+      info ->
+        now = now()
+        {info, outbound, changes, casts} = PlayerAuras.fire_procs(info, guid, trigger, other, now)
+        state = put_in(state.player_info[guid], info)
+        deliver(state, guid, outbound)
+        state = if changes == %{}, do: state, else: player_aura_changes(state, guid, changes)
+        Enum.reduce(casts, state, fn {caster, request}, state -> cast_for(state, caster, request, now) end)
+    end
+  end
+
+  defp fire_unit_procs(state, guid, trigger, other) do
+    if Map.has_key?(state.player_info, guid) do
+      fire_player_procs(state, guid, trigger, other)
+    else
+      now = now()
+      {zone_creatures, casts} = Creatures.fire_procs(state.zone_creatures, guid, trigger, other, now)
+      state = %{state | zone_creatures: zone_creatures}
+      Enum.reduce(casts, state, fn {caster, request}, state -> cast_for(state, caster, request, now) end)
+    end
+  end
+
+  # Damage landed (`attacker` hit `victim`): their procs (dealt / took damage).
+  defp damage_procs(state, attacker, victim) do
+    state
+    |> fire_unit_procs(attacker, :dealt_damage, victim)
+    |> fire_unit_procs(victim, :took_damage, attacker)
+  end
+
+  # ServerSpellInterrupted1 (CastResult CCInterrupt 0x101) for every cast a
+  # player has going, to it.
+  @cast_result_cc_interrupt 0x101
+
+  defp interrupt_player_cast(state, guid) do
+    case Map.get(state.player_info, guid) do
+      %{caster: caster} = info ->
+        {caster, actions} = Caster.interrupt(caster, @cast_result_cc_interrupt)
+        Enum.each(actions, &perform_spell_action(state, guid, info, &1))
+        put_in(state.player_info[guid].caster, caster)
+
+      _ ->
+        state
+    end
+  end
+
+  defp interrupt_creature_cast(state, guid) do
+    case Map.get(state.creature_casters, guid) do
+      nil ->
+        state
+
+      caster ->
+        {caster, _actions} = Caster.interrupt(caster, @cast_result_cc_interrupt)
+        %{state | creature_casters: Map.put(state.creature_casters, guid, caster)}
+    end
+  end
+
+  # Spell.AuraEffects actions.
+  defp aura_action(state, _guid, {:remove_auras, target, selector, reason, opts}) do
+    if Map.has_key?(state.player_info, target),
+      do: change_player_auras(state, target, &PlayerAuras.remove(&1, target, selector, reason, opts)),
+      else: %{state | zone_creatures: Creatures.remove_auras(state.zone_creatures, target, selector, reason, opts)}
+  end
+
+  # An interrupting CC met interrupt armor: a point goes, the CC is blocked.
+  defp aura_action(state, _guid, {:interrupt_armor_hit, target, caster, spell4_id, cc}) do
+    Logger.debug("[InterruptArmor] #{target}: CC #{cc} from #{caster} (spell #{spell4_id}) blocked")
+    :telemetry.execute([:bezgelor, :spell, :interrupt_armor], %{count: 1}, %{cc: cc})
+
+    if Map.has_key?(state.player_info, target) do
+      case PlayerAuras.interrupt_armor_hit(state.player_info[target], target) do
+        {_result, info, outbound} ->
+          state = put_in(state.player_info[target], info)
+          deliver(state, target, outbound)
+          state
+      end
+    else
+      {_result, zone_creatures} = Creatures.interrupt_armor_hit(state.zone_creatures, target)
+      %{state | zone_creatures: zone_creatures}
+    end
+  end
+
+  # ThreatModification "drop": the creature forgets the caster.
+  defp aura_action(state, _guid, {:threat, creature, player, :drop}) do
+    Logger.debug("[Threat] #{creature} drops #{player}")
+
+    %{
+      state
+      | zone_creatures:
+          Creatures.update(state.zone_creatures, creature, fn c ->
+            put_in(c.ai.threat_table, Map.delete(c.ai.threat_table, player))
+          end)
+    }
+  end
+
+  defp aura_action(state, _guid, {:summon_pet, owner, spec}), do: Pets.summon(state, owner, spec)
+
+  defp aura_action(state, _guid, {:proxy_tick, caster, request}), do: cast_for(state, caster, request, now())
+
+  # An attack was avoided (deflected): the victim's procs (51).
+  defp aura_action(state, _guid, {:avoided, victim, attacker}), do: fire_unit_procs(state, victim, :avoided, attacker)
+
+  # A player started a cast: stealth breaks unless the spell keeps it
+  # (Spell4.spellCastStealthChange 2; designed reading: 0 and 1 break it).
+  defp aura_action(state, guid, {:cast_started, caster, spell4_id, user_initiated}) do
+    with true <- user_initiated and caster == guid,
+         %{} = info <- state.player_info[caster],
+         true <- PlayerAuras.stealthed?(info),
+         stealth_change when stealth_change != 2 <-
+           Map.get(BezgelorData.Store.get_spell4_aura(spell4_id), :spellCastStealthChange, 0) do
+      change_player_auras(state, caster, &PlayerAuras.remove(&1, caster, :stealth, :removed))
+    else
+      _ -> state
+    end
+  end
+
+  defp aura_action(state, _guid, _action), do: state
+
+  # GM / portal: clear a player's auras (every one, passives included; they
+  # come back on the next zone entry).
+  defp clear_player_auras(state, guid) do
+    Logger.info("[Auras] #{guid}: auras cleared by a GM")
+    change_player_auras(state, guid, &PlayerAuras.remove(&1, guid, :all, :removed))
   end
 
   # A property a modifier aura changed: its base and current value, to the player.
@@ -1951,7 +2282,15 @@ defmodule BezgelorWorld.Zone.Instance do
       })
     end
 
-    %{state | players_in_combat: engaged}
+    left = MapSet.difference(state.players_in_combat, engaged)
+    state = %{state | players_in_combat: engaged}
+
+    # Leaving combat: procs 44 (Spell.Procs) and the resource decay clock.
+    Enum.reduce(left, state, fn guid, state ->
+      state
+      |> update_player_info(guid, &Map.put(&1, :left_combat_at, now()))
+      |> fire_player_procs(guid, :left_combat, nil)
+    end)
   end
 
   defp send_packet_to_players(state, %module{} = packet, exclude_guid \\ nil) do
@@ -2008,6 +2347,14 @@ defmodule BezgelorWorld.Zone.Instance do
     state = DuelHooks.died(state, guid)
     # NexusForever Player.OnDeath: Dismount first.
     state = dismount_player(state, guid)
+
+    # Death ends its timed auras and its pets (designed: lasting-until-removed
+    # auras, stance passives, stay; NexusForever keeps no auras).
+    state =
+      state
+      |> change_player_auras(guid, &PlayerAuras.remove(&1, guid, fn a -> is_integer(a[:expires_at]) end, :death))
+      |> Pets.dismiss_all(guid)
+
     send_packet_to_players(state, %ServerEntityDeathState{unit_id: guid, dead: true, rez_health: 0})
 
     with %{character: character, connection: connection} <- state.player_info[guid],
@@ -2100,7 +2447,10 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   defp player_unit(entity, info) do
-    auras = (info |> Map.get(:auras, %{}) |> Map.values()) ++ Mounts.speed_auras(info[:mount])
+    own = info |> Map.get(:auras, %{}) |> Map.values()
+    held = MapSet.new(own, & &1.spell4_id)
+    # The riding modifiers count once (as auras once their casts landed).
+    auras = own ++ Enum.reject(Mounts.speed_auras(info[:mount]), &MapSet.member?(held, &1.spell4_id))
 
     properties =
       BezgelorWorld.Spell.PropertyModifiers.apply(
@@ -2115,6 +2465,8 @@ defmodule BezgelorWorld.Zone.Instance do
     |> Map.put(:auras, Enum.map(auras, & &1.spell4_id))
     |> Map.put(:absorb, PlayerResources.absorb_left(info, now()))
     |> Map.put(:duel_opponent, info[:duel_opponent])
+    |> Map.put(:interrupt_armor, PlayerAuras.interrupt_armor(info))
+    |> Map.put(:stealthed?, PlayerAuras.stealthed?(info))
   end
 
   # A VitalModifier on a player: store the new value and tell everyone (the
@@ -2126,6 +2478,8 @@ defmodule BezgelorWorld.Zone.Instance do
         class = Map.get(info.character, :class)
         {info, outbound} = PlayerResources.modify_vital(info, guid, vital, delta, class)
         deliver(state, guid, outbound)
+        # A gain restarts the out-of-combat decay clock (Vital.decay/5).
+        info = if delta > 0, do: Map.put(info, :resource_gained_at, now()), else: info
         put_in(state.player_info[guid], info)
 
       nil ->
@@ -2150,14 +2504,22 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
-  # Focus, Suit Power and Spell Power refill (each second).
+  # Focus, Suit Power and Spell Power refill, builder resources drain out of
+  # combat (each second).
   defp regenerate_resources(state) do
+    now = now()
+
     Enum.reduce(state.player_info, state, fn {guid, info}, state ->
       if info.ghost do
         state
       else
         in_combat? = MapSet.member?(state.players_in_combat, guid)
-        {info, outbound} = PlayerResources.regen(info, guid, in_combat?, @creature_tick_ms * @idle_ticks)
+        calm_since = max(Map.get(info, :left_combat_at) || 0, Map.get(info, :resource_gained_at) || 0)
+        calm_since = if calm_since == 0, do: Map.get(info, :entered_at, now), else: calm_since
+
+        {info, outbound} =
+          PlayerResources.regen(info, guid, in_combat?, @creature_tick_ms * @idle_ticks, now - calm_since)
+
         deliver(state, guid, outbound)
         put_in(state.player_info[guid], info)
       end
@@ -2456,6 +2818,14 @@ defmodule BezgelorWorld.Zone.Instance do
         send_mount_outbound(state, guid, Mounts.dismount(mount, opts))
         send(connection, {:control_unit, nil})
         state = put_in(state.player_info[guid].mount, nil)
+
+        # The riding spells' lasting modifiers (Spell.AuraEffects keeps them
+        # as until-removed auras) end with the ride.
+        state =
+          change_player_auras(state, guid, fn info ->
+            PlayerAuras.remove(info, guid, &(&1.spell4_id in Mounts.riding_spells()), :removed)
+          end)
+
         send_pilot_visuals(state, guid, mount, false)
         send_modified_property(state, guid, Mounts.mount_speed_property())
         Logger.info("Player #{guid} dismounted #{mount.guid}")

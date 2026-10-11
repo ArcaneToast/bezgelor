@@ -87,10 +87,12 @@ defmodule BezgelorWorld.Spell.Caster do
   alias BezgelorWorld.Faction
 
   alias BezgelorWorld.Spell.{
+    AuraEffects,
     CastMethod,
     Charges,
     DamageCalculator,
     DesignedLinks,
+    EffectCoverage,
     Prerequisite,
     SupportEffects,
     Unit,
@@ -129,16 +131,10 @@ defmodule BezgelorWorld.Spell.Caster do
   @effect_proxy 0x1A
   @effect_quest_advance_objective 0x2A
   @effect_teleport 0x41
-  @effect_cc_state_set 0x04
-  @effect_unit_property_modifier 0x0B
-  @effect_fluff 0x11
   @effect_rapid_transport 0x8B
   @effect_summon_mount 0x24
   @effect_unlock_mount 0x7D
   @effect_title_grant 0x42
-
-  # Lasting effect types kept as auras on their targets.
-  @aura_types [@effect_cc_state_set, @effect_unit_property_modifier, @effect_fluff]
 
   # CombatResult
   @combat_result_avoid 0
@@ -842,6 +838,16 @@ defmodule BezgelorWorld.Spell.Caster do
     end
   end
 
+  @doc """
+  An interrupting crowd control landed on the caster: every pending cast is
+  cancelled with `cast_result` (CCInterrupt) and ServerSpellInterrupted1.
+  """
+  @spec interrupt(t(), non_neg_integer()) :: {t(), [action()]}
+  def interrupt(%__MODULE__{pending: pending} = caster, cast_result) do
+    actions = Enum.map(pending, fn {id, _cast} -> interrupted(id, cast_result) end)
+    {%{caster | pending: %{}}, actions}
+  end
+
   @doc "Is anything being cast?"
   @spec casting?(t()) :: boolean()
   def casting?(%__MODULE__{pending: pending}), do: map_size(pending) > 0
@@ -974,11 +980,16 @@ defmodule BezgelorWorld.Spell.Caster do
         user_initiated_spell_cast: user_initiated?(request)
       })
 
+    # A stealthed caster's cast may break its stealth (the zone checks
+    # Spell4.spellCastStealthChange): `{:cast_started, guid, spell4_id, user_initiated}`.
+    started =
+      if Map.get(unit, :stealthed?, false),
+        do: [{:cast_started, unit.guid, spell4.id, user_initiated?(request)}],
+        else: []
+
     {caster,
-     [
-       {:to_all, :server_spell_start, start_packet},
-       {:schedule, hd(schedule.steps).at, cast_id}
-     ]}
+     [{:to_all, :server_spell_start, start_packet}] ++
+       started ++ [{:schedule, hd(schedule.steps).at, cast_id}]}
   end
 
   # Spell4Effects delayTime: the effects land that long after the cast goes off
@@ -1085,6 +1096,7 @@ defmodule BezgelorWorld.Spell.Caster do
     |> Enum.reduce({targets, [], []}, fn effect, {targets, actions, proxies} ->
       flags = Map.get(effect, :targetFlags, 0)
       type = Map.get(effect, :effectType, 0)
+      EffectCoverage.record(effect)
 
       cond do
         type in [@effect_teleport, @effect_rapid_transport] ->
@@ -1109,10 +1121,10 @@ defmodule BezgelorWorld.Spell.Caster do
               else: acc
           end)
 
-        # Lasting effects (auras): crowd control, property modifiers and fluff
-        # with a duration land on their targets for that long (see
-        # `{:apply_aura, ...}`).
-        type in @aura_types and (Map.get(effect, :durationTime) || 0) > 0 and
+        # Lasting effects (auras) and the effects that act on them
+        # (Spell.AuraEffects): crowd control, property modifiers, fluff, HoTs,
+        # periodic proxies, procs, interrupt armor, stealth, dispels.
+        AuraEffects.handles?(effect) and
             Prerequisite.met?(Map.get(effect, :prerequisiteIdCasterApply, 0), caster_unit) ->
           effect_id = next_effect_id(world)
 
@@ -1120,7 +1132,7 @@ defmodule BezgelorWorld.Spell.Caster do
           |> Enum.with_index()
           |> Enum.reduce({targets, actions, proxies}, fn {t, index}, acc ->
             if Bitwise.band(t.flags, flags) != 0,
-              do: apply_aura(type, effect, effect_id, t, index, spell4, caster_unit, acc),
+              do: AuraEffects.apply(effect, effect_id, current_target(acc, index), index, spell4, caster_unit, acc),
               else: acc
           end)
 
@@ -1202,42 +1214,6 @@ defmodule BezgelorWorld.Spell.Caster do
           {targets, actions, proxies}
       end
     end)
-  end
-
-  # Lasting effects. Crowd control lands only on units the caster can attack
-  # (Kick's Knockdown hits the creatures in its telegraph, not friends);
-  # property modifiers and fluff on whatever the effect targets. The target's
-  # SpellGo entry carries the duration (TimeRemaining), which the client shows
-  # as a buff or debuff; the zone keeps the aura (`{:apply_aura, target, aura}`)
-  # until it expires. The cast id is filled in by execute/5.
-  defp apply_aura(type, effect, effect_id, t, index, spell4, caster_unit, acc) do
-    {targets, actions, proxies} = acc
-    duration = Map.get(effect, :durationTime) || 0
-
-    # (and nothing from other players lands on a duellist: Zone.Duels.interferes?/2)
-    if (type == @effect_cc_state_set and not can_damage?(t.unit, caster_unit)) or
-         BezgelorWorld.Zone.Duels.interferes?(t.unit, caster_unit) do
-      acc
-    else
-      info = %{entry: effect, effect_unique_id: effect_id, time_remaining: duration}
-      targets = List.replace_at(targets, index, %{t | effects: t.effects ++ [info]})
-
-      aura = %{
-        effect_unique_id: effect_id,
-        effect_id: effect.id,
-        spell4_id: spell4.id,
-        type: type,
-        cc_state: if(type == @effect_cc_state_set, do: Map.get(effect, :dataBits00, 0)),
-        modifier:
-          if(type == @effect_unit_property_modifier,
-            do: BezgelorWorld.Spell.PropertyModifiers.from_effect(effect)
-          ),
-        caster_guid: caster_unit.guid,
-        duration: duration
-      }
-
-      {targets, actions ++ [{:apply_aura, t.unit.guid, aura}], proxies}
-    end
   end
 
   # The target at `index` as the effects so far left it.
@@ -1456,7 +1432,7 @@ defmodule BezgelorWorld.Spell.Caster do
             entry: {:deflect, %{multi_hit: false, cast_data: cast_data.(@combat_result_avoid)}}
           })
 
-        {Map.put(info, :dropped, true), [{:to_all, :server_combat_log, log}]}
+        {Map.put(info, :dropped, true), [{:to_all, :server_combat_log, log}, {:avoided, victim.guid, caster_unit.guid}]}
 
       {:hit, d} ->
         # An absorb shield (SupportEffects' Absorption) takes the damage first.
@@ -1498,12 +1474,46 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   @doc """
-  One tick of a damage-over-time aura on `victim` (a unit map): the combat log
-  and `{:damage, guid, amount}` actions, from the caster as it was when the
-  aura landed.
+  One tick of a periodic aura on `victim` (a unit map), from the caster as it
+  was when the aura landed (`periodic.caster`):
+
+    * damage over time (kind `:damage`, the default): the combat log and
+      `{:damage, guid, amount}`;
+    * heal over time (`:heal`, Mending Probes): the combat log and
+      `{:heal, guid, amount}` (`SupportEffects.heal_target/6`);
+    * periodic proxy (`:proxy`): `{:proxy_tick, caster_guid, request}`, the
+      aura's caster casting `periodic.spell4_id` (at the holder when that is
+      another unit), which the zone runs.
   """
   @spec periodic_tick(map(), map(), keyword()) :: [action()]
-  def periodic_tick(%{periodic: p} = aura, victim, opts \\ []) do
+  def periodic_tick(aura, victim, opts \\ [])
+
+  def periodic_tick(%{periodic: %{kind: :proxy} = p} = aura, victim, _opts) do
+    target = if victim.guid == aura.caster_guid, do: %{}, else: %{target_id: victim.guid}
+
+    if Map.get(victim, :alive?, true),
+      do: [{:proxy_tick, aura.caster_guid, Map.merge(%{spell4_id: p.spell4_id, user_initiated: false}, target)}],
+      else: []
+  end
+
+  def periodic_tick(%{periodic: %{kind: :vital, effect: effect}}, victim, _opts) do
+    if Map.get(victim, :alive?, true),
+      do: [{:modify_vital, victim.guid, Map.get(effect, :dataBits00, 0), Vital.signed(Map.get(effect, :dataBits01, 0))}],
+      else: []
+  end
+
+  def periodic_tick(%{periodic: %{kind: :heal} = p} = aura, victim, opts) do
+    if victim.alive? and victim.health > 0 do
+      {_info, actions} =
+        SupportEffects.heal_target(p.effect, aura.effect_unique_id, victim, p.spell4, p.caster, opts)
+
+      actions
+    else
+      []
+    end
+  end
+
+  def periodic_tick(%{periodic: p} = aura, victim, opts) do
     if victim.alive? and victim.health > 0 do
       info = %{entry: p.effect, effect_unique_id: aura.effect_unique_id}
       {_info, actions} = damage_target(victim, p.caster, p.effect, p.spell4, info, opts)

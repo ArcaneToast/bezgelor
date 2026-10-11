@@ -216,6 +216,35 @@ TABLE_CONFIG = {
             or (r.get('propertyFlags', 0) & 0x40)],
         'compact': True
     },
+    # Aura rules kept apart from spells.json (Spell.Auras, Spell.AuraEffects):
+    # stack group and priority, the stealth change a cast makes, the class
+    # mechanic's alternate spell (Spell Surge), the pet switch spell, the spell
+    # group list (SpellForceRemove by group) and the persistence prerequisites.
+    # Only rows with a value that differs from the default (stack group 2,
+    # priority 100, zero).
+    'Spell4Aura': {
+        'source': 'Spell4.tbl',
+        'output': 'Spell4Aura.json',
+        'key': 'spell4aura',
+        'transform': lambda records: [r for r in (spell4_aura(x) for x in records) if len(r) > 1],
+        'compact': True
+    },
+    # Stack groups: cap and stacking type (Spell.Auras)
+    'Spell4StackGroup.tbl': {
+        'output': 'Spell4StackGroup.json',
+        'key': 'spell4stackgroup',
+        'transform': lambda records: records,
+        'compact': True
+    },
+    # Spell groups a spell belongs to (SpellForceRemove mode 1)
+    'Spell4GroupList.tbl': {
+        'output': 'Spell4GroupList.json',
+        'key': 'spell4grouplist',
+        'transform': lambda records: [
+            {'ID': r['ID'], 'groups': [v for v in columns(r, 'spellGroupId', 'v')['v'] if v]}
+            for r in records],
+        'compact': True
+    },
     # Multiphase spells (castMethod 8): each phase's delay after the previous
     # one and its flags; Spell4Effects.phaseFlags select the phases an effect runs in.
     'SpellPhase.tbl': {
@@ -398,6 +427,22 @@ def columns(record: dict, prefix: str, name: str) -> dict:
 
 def select_fields(record: dict, fields: list) -> dict:
     return {f: record[f] for f in fields if f in record}
+
+
+SPELL4_AURA_FIELDS = ['spell4StackGroupId', 'stackPriority', 'spellCastStealthChange',
+                      'spell4IdMechanicAlternateSpell', 'spell4IdPetSwitch', 'spell4GroupListId',
+                      'prerequisiteIdCasterPersistence', 'prerequisiteIdTargetPersistence', 'uiFlags']
+
+
+def spell4_aura(record: dict) -> dict:
+    """A Spell4's aura rules (Spell4Aura.json): fields that differ from the defaults."""
+    defaults = {'spell4StackGroupId': 2, 'stackPriority': 100}
+    out = {'ID': record['ID']}
+    for f in SPELL4_AURA_FIELDS:
+        v = record.get(f, 0)
+        if v and v != defaults.get(f):
+            out[f] = v
+    return out
 
 
 def should_include_creature(record: dict) -> bool:

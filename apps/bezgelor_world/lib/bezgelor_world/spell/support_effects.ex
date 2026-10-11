@@ -58,6 +58,41 @@ defmodule BezgelorWorld.Spell.SupportEffects do
     ]
 
   @doc """
+  Heal `target` by `effect` from `caster` (an instant Heal or one HoT tick):
+  NexusForever's formula, capped at the missing health. Returns the
+  ServerSpellGo effect info and the actions (CombatLogHeal, `{:heal, guid,
+  amount}`).
+  """
+  @spec heal_target(map(), non_neg_integer(), map(), map(), map(), keyword()) :: {map(), list()}
+  def heal_target(effect, effect_id, target, spell4, caster_unit, opts) do
+    d = DamageCalculator.heal(caster_unit, target, effect, opts)
+    missing = max(Map.get(target, :max_health, 0) - Map.get(target, :health, 0), 0)
+    healed = min(d.adjusted_damage, missing)
+    overheal = d.adjusted_damage - healed
+
+    info = %{
+      entry: effect,
+      effect_unique_id: effect_id,
+      damage: Map.merge(d, %{adjusted_damage: healed, overkill_amount: overheal})
+    }
+
+    log =
+      encode(%ServerCombatLog{
+        entry:
+          {:heal,
+           %{
+             amount: healed,
+             overheal: overheal,
+             effect_type: @effect_heal,
+             cast_data: cast_data(caster_unit, target, spell4, d.combat_result)
+           }}
+      })
+
+    heal = if healed > 0, do: [{:heal, target.guid, healed}], else: []
+    {info, [{:to_all, :server_combat_log, log} | heal]}
+  end
+
+  @doc """
   Run effect `type` on target `t` (at `index` in `targets`). `acc` is
   `{targets, actions, proxies}` as in `Caster`; returns the updated accumulator.
   """
@@ -70,33 +105,10 @@ defmodule BezgelorWorld.Spell.SupportEffects do
     periodic? = (Map.get(effect, :tickTime, 0) || 0) > 0
 
     if not periodic? and healable?(target, caster_unit) do
-      d = DamageCalculator.heal(caster_unit, target, effect, opts)
-      missing = max(Map.get(target, :max_health, 0) - Map.get(target, :health, 0), 0)
-      healed = min(d.adjusted_damage, missing)
-      overheal = d.adjusted_damage - healed
+      {info, new_actions} = heal_target(effect, effect_id, target, spell4, caster_unit, opts)
 
-      info = %{
-        entry: effect,
-        effect_unique_id: effect_id,
-        damage: Map.merge(d, %{adjusted_damage: healed, overkill_amount: overheal})
-      }
-
-      log =
-        encode(%ServerCombatLog{
-          entry:
-            {:heal,
-             %{
-               amount: healed,
-               overheal: overheal,
-               effect_type: @effect_heal,
-               cast_data: cast_data(caster_unit, target, spell4, d.combat_result)
-             }}
-        })
-
-      heal = if healed > 0, do: [{:heal, target.guid, healed}], else: []
-
-      {List.replace_at(targets, index, %{t | effects: t.effects ++ [info]}),
-       actions ++ [{:to_all, :server_combat_log, log} | heal], proxies}
+      {List.replace_at(targets, index, %{t | effects: t.effects ++ [info]}), actions ++ new_actions,
+       proxies}
     else
       acc
     end
@@ -109,7 +121,12 @@ defmodule BezgelorWorld.Spell.SupportEffects do
     if healable?(target, caster_unit) do
       d = DamageCalculator.heal(caster_unit, target, effect, Keyword.put(opts, :crit, false))
       amount = d.adjusted_damage
-      info = %{entry: effect, effect_unique_id: effect_id}
+      duration = Map.get(effect, :durationTime, 0) || 0
+
+      # Listed with its duration so the client shows the shield as a buff;
+      # the aura (`absorb: true`) goes when the shield is used up or expires.
+      info = %{entry: effect, effect_unique_id: effect_id, time_remaining: if(duration > 0, do: duration, else: -1)}
+      aura = BezgelorWorld.Spell.AuraEffects.aura(effect, effect_id, spell4, caster_unit, %{absorb: true})
 
       log =
         encode(%ServerCombatLog{
@@ -118,11 +135,13 @@ defmodule BezgelorWorld.Spell.SupportEffects do
              %{amount: amount, cast_data: cast_data(caster_unit, target, spell4, @combat_result_hit)}}
         })
 
-      duration = Map.get(effect, :durationTime, 0) || 0
-
       {List.replace_at(targets, index, %{t | effects: t.effects ++ [info]}),
-       actions ++ [{:to_all, :server_combat_log, log}, {:absorb, target.guid, amount, duration}],
-       proxies}
+       actions ++
+         [
+           {:to_all, :server_combat_log, log},
+           {:absorb, target.guid, amount, duration},
+           {:apply_aura, target.guid, aura}
+         ], proxies}
     else
       acc
     end
