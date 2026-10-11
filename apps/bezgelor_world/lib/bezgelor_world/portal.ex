@@ -235,10 +235,14 @@ defmodule BezgelorWorld.Portal do
   """
   @spec character_spell_state(non_neg_integer()) :: {:ok, map()} | {:error, :offline}
   def character_spell_state(character_id) do
-    with %{zone_id: zone_id, entity_guid: guid} = session when is_integer(zone_id) and is_integer(guid) <-
+    with %{zone_id: zone_id, entity_guid: guid} = session
+         when is_integer(zone_id) and is_integer(guid) <-
            WorldManager.get_session_by_character(character_id),
          %{} = state <-
-           BezgelorWorld.Zone.Instance.spell_state({zone_id, Map.get(session, :instance_id) || 1}, guid) do
+           BezgelorWorld.Zone.Instance.spell_state(
+             {zone_id, Map.get(session, :instance_id) || 1},
+             guid
+           ) do
       auras = Enum.map(state.auras, &Map.put(&1, :name, spell_name(&1.spell4_id)))
       {:ok, %{state | auras: auras}}
     else
@@ -252,11 +256,20 @@ defmodule BezgelorWorld.Portal do
   """
   @spec clear_character_auras(non_neg_integer()) :: {:ok, non_neg_integer()} | {:error, :offline}
   def clear_character_auras(character_id) do
-    with %{zone_id: zone_id, entity_guid: guid} = session when is_integer(zone_id) and is_integer(guid) <-
+    with %{zone_id: zone_id, entity_guid: guid} = session
+         when is_integer(zone_id) and is_integer(guid) <-
            WorldManager.get_session_by_character(character_id),
-         {:ok, count} <- BezgelorWorld.Zone.Instance.clear_auras({zone_id, Map.get(session, :instance_id) || 1}, guid) do
+         {:ok, count} <-
+           BezgelorWorld.Zone.Instance.clear_auras(
+             {zone_id, Map.get(session, :instance_id) || 1},
+             guid
+           ) do
       Logger.info("[Portal] Cleared #{count} aura(s) of character #{character_id}")
-      :telemetry.execute([:bezgelor, :portal, :clear_auras], %{count: count}, %{character_id: character_id})
+
+      :telemetry.execute([:bezgelor, :portal, :clear_auras], %{count: count}, %{
+        character_id: character_id
+      })
+
       {:ok, count}
     else
       _ -> {:error, :offline}
@@ -271,7 +284,9 @@ defmodule BezgelorWorld.Portal do
   def spell_effect_stats do
     BezgelorWorld.Spell.EffectCoverage.stats()
     |> Enum.group_by(fn {{type, _}, _} -> type end, fn {{_, outcome}, n} -> {outcome, n} end)
-    |> Enum.map(fn {type, counts} -> Map.merge(%{type: type, handled: 0, visual: 0, unhandled: 0}, Map.new(counts)) end)
+    |> Enum.map(fn {type, counts} ->
+      Map.merge(%{type: type, handled: 0, visual: 0, unhandled: 0}, Map.new(counts))
+    end)
     |> Enum.sort_by(&(-(&1.handled + &1.visual + &1.unhandled)))
   end
 
@@ -412,8 +427,6 @@ defmodule BezgelorWorld.Portal do
   # ============================================================================
   # Social: presence, chat moderation, GM whispers
   # (BezgelorWorld.Social.*; docs/research/2026-10-11-social.md)
-  # =====================================================================  end
-
   # ============================================================================
 
   @doc """
@@ -468,7 +481,8 @@ defmodule BezgelorWorld.Portal do
   end
 
   @doc "Lift a mute."
-  @spec lift_mute(non_neg_integer(), non_neg_integer() | nil) :: {:ok, struct()} | {:error, term()}
+  @spec lift_mute(non_neg_integer(), non_neg_integer() | nil) ::
+          {:ok, struct()} | {:error, term()}
   def lift_mute(mute_id, admin_account_id) do
     Logger.info("[Portal] Lifting mute #{mute_id}")
     :telemetry.execute([:bezgelor, :portal, :unmute], %{count: 1}, %{mute_id: mute_id})
@@ -482,7 +496,10 @@ defmodule BezgelorWorld.Portal do
   @spec gm_whisper(String.t(), non_neg_integer(), String.t(), non_neg_integer() | nil) ::
           :ok | {:error, :not_online}
   def gm_whisper(label, character_id, text, admin_account_id) do
-    :telemetry.execute([:bezgelor, :portal, :gm_whisper], %{count: 1}, %{character_id: character_id})
+    :telemetry.execute([:bezgelor, :portal, :gm_whisper], %{count: 1}, %{
+      character_id: character_id
+    })
+
     BezgelorWorld.Social.Moderation.gm_whisper(label, character_id, text, admin_account_id)
   end
 
@@ -495,7 +512,10 @@ defmodule BezgelorWorld.Portal do
 
       Map.merge(channel, %{
         owner_name: Map.get(names, channel.owner),
-        members: Enum.map(channel.members, fn {cid, flags} -> %{id: cid, name: names[cid], flags: flags} end)
+        members:
+          Enum.map(channel.members, fn {cid, flags} ->
+            %{id: cid, name: names[cid], flags: flags}
+          end)
       })
     end)
     |> Enum.sort_by(&String.downcase(&1.name))
@@ -521,13 +541,18 @@ defmodule BezgelorWorld.Portal do
     |> Map.put(:online, BezgelorWorld.Social.Presence.get(character_id))
     |> Map.put(:channels, BezgelorDb.ChatChannels.for_character(character_id))
     |> Map.put(:mutes, BezgelorDb.ChatModeration.mutes_for(character_id))
-    |> Map.put(:account, BezgelorDb.AccountFriends.social(
-      case BezgelorDb.Friendships.character(character_id) do
-        %{account_id: id} -> id
-        _ -> 0
-      end
-    ))
-=======
+    |> Map.put(
+      :account,
+      BezgelorDb.AccountFriends.social(
+        case BezgelorDb.Friendships.character(character_id) do
+          %{account_id: id} -> id
+          _ -> 0
+        end
+      )
+    )
+  end
+
+  # ============================================================================
   # Zone scripts (BezgelorWorld.Script, BezgelorWorld.Zone.ScriptHooks)
   # ============================================================================
 
