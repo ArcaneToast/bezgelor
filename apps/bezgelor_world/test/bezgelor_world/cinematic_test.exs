@@ -19,7 +19,13 @@ defmodule BezgelorWorld.CinematicTest do
     NoviceTutorialOnEnter
   }
 
-  @cinematics [NorthernWildsOnCreate, EverstarGroveOnCreate, CrimsonIsleOnCreate, LevianBayOnCreate, NoviceTutorialOnEnter]
+  @cinematics [
+    NorthernWildsOnCreate,
+    EverstarGroveOnCreate,
+    CrimsonIsleOnCreate,
+    LevianBayOnCreate,
+    NoviceTutorialOnEnter
+  ]
   @exile %{guid: 0x2000_0042, position: {4100.0, -660.0, -5140.0}, faction: 167, race: 1}
   @dominion %{guid: 0x2000_0043, position: {40.0, -852.0, -530.0}, faction: 166, race: 4}
 
@@ -34,7 +40,10 @@ defmodule BezgelorWorld.CinematicTest do
       assert start.delay == cinematic.duration
       assert start.cinematic_id == cinematic.cinematic_id
 
-      assert [%World.ServerCinematicNotify{flags: 0, cancel_mode: 0, cinematic_id: 0} = close, %World.ServerCinematicComplete{}] =
+      assert [
+               %World.ServerCinematicNotify{flags: 0, cancel_mode: 0, cinematic_id: 0} = close,
+               %World.ServerCinematicComplete{}
+             ] =
                Enum.take(packets, -2)
 
       assert close.delay == cinematic.duration
@@ -76,7 +85,10 @@ defmodule BezgelorWorld.CinematicTest do
     assert pod_actor >= 0x4000_0000
 
     # The actor's visual effects play on it; the keyframes on the player.
-    effects = for %World.ServerCinematicVisualEffectAdd{} = e <- packets, do: {e.visual_effect_id, e.unit_id}
+    effects =
+      for %World.ServerCinematicVisualEffectAdd{} = e <- packets,
+          do: {e.visual_effect_id, e.unit_id}
+
     assert {7913, pod_actor} in effects
     assert {8345, @exile.guid} in effects
 
@@ -86,16 +98,28 @@ defmodule BezgelorWorld.CinematicTest do
 
   test "Northern Wilds: the drop pod the player can see gets its visual effect" do
     viewer = Map.put(@exile, :visible_creature, fn 13_649 -> 0x1000_0777 end)
-    effects = for %World.ServerCinematicVisualEffectAdd{} = e <- packets(NorthernWildsOnCreate, viewer), do: {e.visual_effect_id, e.unit_id}
+
+    effects =
+      for %World.ServerCinematicVisualEffectAdd{} = e <- packets(NorthernWildsOnCreate, viewer),
+          do: {e.visual_effect_id, e.unit_id}
+
     assert {7913, 0x1000_0777} in effects
   end
 
   test "Everstar Grove: the player rides the ship (platform, 022B, transition position)" do
     packets = packets(EverstarGroveOnCreate, @exile)
-    [%World.ServerCinematicActorAdd{unit_id: ship}] = for %World.ServerCinematicActorAdd{creature2_id: 48_242} = a <- packets, do: a
-    [%World.ServerCinematicActorAdd{unit_id: player_actor}] = for %World.ServerCinematicActorAdd{creature2_id: 0} = a <- packets, do: a
 
-    assert %World.ServerCinematicPlatformAdd{actor_unit_id: ^player_actor, platform_unit_id: ^ship, attachment_id: 23} =
+    [%World.ServerCinematicActorAdd{unit_id: ship}] =
+      for %World.ServerCinematicActorAdd{creature2_id: 48_242} = a <- packets, do: a
+
+    [%World.ServerCinematicActorAdd{unit_id: player_actor}] =
+      for %World.ServerCinematicActorAdd{creature2_id: 0} = a <- packets, do: a
+
+    assert %World.ServerCinematicPlatformAdd{
+             actor_unit_id: ^player_actor,
+             platform_unit_id: ^ship,
+             attachment_id: 23
+           } =
              Enum.find(packets, &match?(%World.ServerCinematicPlatformAdd{}, &1))
 
     assert %World.ServerCinematicTransitionPosition{position: {4100.0, -660.0, -5140.0}} =
@@ -104,7 +128,10 @@ defmodule BezgelorWorld.CinematicTest do
     assert Enum.any?(packets, &match?(%World.ServerCinematic022B{}, &1))
     # The second camera's spline starts at 4133 ms (see the moduledoc).
     assert %World.ServerCinematicCameraSpline{spline_id: 10_823, delay: 4133, spline_mode: 0} =
-             Enum.find(packets, &match?(%World.ServerCinematicCameraSpline{spline_id: 10_823}, &1))
+             Enum.find(
+               packets,
+               &match?(%World.ServerCinematicCameraSpline{spline_id: 10_823}, &1)
+             )
   end
 
   test "Novice tutorial: Dorian for Exiles, Artemis for the Dominion; seat by race; holo flicker" do
@@ -115,11 +142,23 @@ defmodule BezgelorWorld.CinematicTest do
     assert 73_427 in creatures.(exile) and 73_446 in creatures.(exile)
     assert 73_484 in creatures.(dominion) and 73_584 in creatures.(dominion)
 
-    assert %{attachment_id: 69} = Enum.find(exile, &match?(%World.ServerCinematicPlatformAdd{}, &1))
-    assert %{attachment_id: 24} = Enum.find(dominion, &match?(%World.ServerCinematicPlatformAdd{}, &1))
+    assert %{attachment_id: 69} =
+             Enum.find(exile, &match?(%World.ServerCinematicPlatformAdd{}, &1))
 
-    assert length(for %World.ServerCinematicActorVisibility{hide: _, unit_id: u} <- exile, u != 0, do: u) == 5
-    assert Enum.any?(exile, &match?(%World.ServerCinematicFlags{delay: 32_500, flags: 262_143}, &1))
+    assert %{attachment_id: 24} =
+             Enum.find(dominion, &match?(%World.ServerCinematicPlatformAdd{}, &1))
+
+    assert length(
+             for %World.ServerCinematicActorVisibility{hide: _, unit_id: u} <- exile,
+                 u != 0,
+                 do: u
+           ) == 5
+
+    assert Enum.any?(
+             exile,
+             &match?(%World.ServerCinematicFlags{delay: 32_500, flags: 262_143}, &1)
+           )
+
     assert Enum.any?(exile, &match?(%World.ServerCinematicVisualEffectEnd{delay: 16_100}, &1))
   end
 
@@ -141,10 +180,13 @@ defmodule BezgelorWorld.CinematicTest do
   end
 
   @tag :client_oracle
+  @tag timeout: 600_000
   test "every packet of every cinematic is accepted by the client" do
     for module <- @cinematics, viewer <- [@exile, @dominion], packet <- packets(module, viewer) do
       payload = ClientOracle.encode(packet.__struct__, packet)
-      assert :ok == ClientOracle.accepts?(packet.__struct__.opcode(), payload), "#{inspect(module)}: #{inspect(packet)}"
+
+      assert :ok == ClientOracle.accepts?(packet.__struct__.opcode(), payload),
+             "#{inspect(module)}: #{inspect(packet)}"
     end
   end
 end

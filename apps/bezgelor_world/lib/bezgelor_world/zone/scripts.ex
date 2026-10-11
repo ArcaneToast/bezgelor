@@ -117,6 +117,7 @@ defmodule BezgelorWorld.Zone.Scripts do
     end
   end
 
+  defp name(_module, %{slug: slug}, %{name: name}) when is_binary(slug), do: "#{name}(#{slug})"
   defp name(_module, %{name: name}, _binding) when is_binary(name), do: name
   defp name(_module, _args, %{name: name}), do: name
 
