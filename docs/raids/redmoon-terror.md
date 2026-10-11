@@ -11,7 +11,7 @@ Machine-readable data: `apps/bezgelor_data/priv/data/instances/redmoon-terror.js
 | | | Label |
 |---|---|---|
 | World | **3032** `Map\RedMoonTerror`, "Redmoon Terror", type 9, flags 1, veteranTierScalingType 3. Root zone 4353. Also present: 3102 `Map\RedMoonTerror40man` (public event 650 "Redmoon Terror: Mutiny", zone 4473 "Redmoon Terror 40") and 3524 (a second `Map\RedMoonTerror` row with no events). | derived (World, PublicEvent 650) |
-| Public event | **705 "Redmoon Terror"** (type 22). 56 objectives, including a 100-point Oxygen meter (4653) and a 600-point Engine Heat meter (5269). | derived (PublicEvent 705) |
+| Public event | **705 "Redmoon Terror"** (type 22). 57 objectives, including a 100-point Oxygen meter (4653) and a 600-point Engine Heat meter (5269). | derived (PublicEvent 705) |
 | Released | Phase 1 "Redmoon Rising" (4 bosses) on 17 Aug 2016, patch 1.6.0. Phase 2 "Redmoon Mutiny" (3 bosses, the minibosses, Laveka) on 16 Nov 2016, patch 1.6.3. | reference: https://wildstar.fandom.com/wiki/Redmoon_Rising ; https://wildstar.fandom.com/wiki/Patch_11/16/2016 |
 | Size | 20 players, level 50 | reference: https://wildstar.fandom.com/wiki/Redmoon_Terror |
 | Intro | Episode "Mordechai Returns" from Ish'amel the Bloodied (Illium, Conqueror's Square / Thayd, Spaceport Horizon). Quests: "So, Ye Wanna Be a Pirate", "Walk Like a Pirate Day" (via the Owanee Basin transit terminal to **Palaver Point**), "The Great Parley". It rewards a "Teleport Console (Palaver Point)" decor item. The game called it an intro, not an attunement. | reference: https://wildstar.fandom.com/wiki/So,_Ye_Wanna_Be_a_Pirate ; https://wildstar.fandom.com/wiki/Walk_Like_a_Pirate_Day ; https://wildstar.fandom.com/wiki/The_Great_Parley |
