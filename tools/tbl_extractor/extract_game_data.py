@@ -179,7 +179,15 @@ TABLE_CONFIG = {
     'Creature2ModelInfo.tbl': {
         'output': 'Creature2ModelInfo.json',
         'key': 'creature2modelinfo',
-        'transform': lambda records: [select_fields(r, ['ID', 'hitRadius']) for r in records],
+        'transform': lambda records: [select_fields(r, ['ID', 'hitRadius', 'walkLand', 'runLand']) for r in records],
+        'compact': True
+    },
+    # Each creature model's auto-attack spell (see transform_creature_auto_attacks)
+    'CreatureAutoAttacks': {
+        'source': 'Creature2ModelInfo.tbl',
+        'output': 'creature_auto_attacks.json',
+        'key': 'creature_auto_attacks',
+        'transform': lambda records: transform_creature_auto_attacks(records),
         'compact': True
     },
     'Class.tbl': {
@@ -289,6 +297,73 @@ def transform_zone(record: dict) -> dict:
         'pvp_rules': record.get('zonePvpRulesEnum', 0),
         'reward_rotation_id': record.get('rewardRotationContentId', 0),
     }
+
+
+# Set by main(): transforms that join other tables read them from here.
+TBL_DIR = None
+
+# Creature model families whose folder name is spelled differently in the
+# spell descriptions.
+AUTO_ATTACK_FAMILY_ALIASES = {
+    'skeetch': 'skeech', 'skeetchhag': 'skeech', 'girok': 'girrok', 'snolug': 'snoglug',
+    'skugs': 'skug', 'falkrin': 'falkrinmale', 'eeklu': 'eeklu', 'jellbolli': 'jelibolli',
+    'nerrid': 'nerid', 'harvestingworm': 'harvestworm', 'cragwolf': 'canimid',
+}
+
+# Fallback for models without a family match: the shared humanoid claws.
+FALLBACK_AUTO_ATTACK = 2605
+
+
+def transform_creature_auto_attacks(records: list) -> list:
+    """
+    The auto-attack spell of each Creature2ModelInfo (creature model). Which
+    spells a creature casts is server-side data the client tables don't have
+    (NexusForever has none either). Every creature family has auto-attack
+    spells named after it, e.g. "[AUTO-ATTACK](ct) Yeti - Auto-Attack #1"
+    (33251) or "Yeti Unarmed - Auto-Attack #1" (7935), and a model's family is
+    its asset folder (Art\\Creature\\Yeti\\Yeti.M3). This joins the two:
+    #1 attacks only, deprecated/test/quest spells excluded, the standardized
+    "(ct)" spells preferred, then the lowest id; a family's variants
+    ("Ikthian Claws") count when the family itself has none. Unmatched models
+    get FALLBACK_AUTO_ATTACK.
+    """
+    import re
+
+    def norm(text):
+        return re.sub(r'[^a-z]', '', text.lower())
+
+    excluded = re.compile(r'DEPRECAT|DELETE|DEPR_|\[OLD|TEST|One-Off|No Damage|Quest|\bQ\d', re.I)
+    spells = TblExtractor(str(TBL_DIR / 'Spell4.tbl')).extract()
+    index = {}
+    for spell in spells:
+        description = spell['description']
+        if not re.search(r'auto.?attack\s*#?\s*1\b', description, re.I) or excluded.search(description):
+            continue
+        name = re.sub(r'^\[[^\]]*\](\([^)]*\))?\s*', '', description)
+        head = re.split(r'\s+-\s+|\s+Unarmed|\s+1H|\s+2H|\s+\(', name)[0]
+        key = norm(head.split('_')[0])
+        rank = (0 if '(ct)' in description else 1, spell['ID'])
+        if key and (key not in index or rank < index[key][0]):
+            index[key] = (rank, spell['ID'])
+
+    out = []
+    for record in records:
+        parts = record.get('assetPath', '').replace('/', '\\').split('\\')
+        if len(parts) < 4 or parts[1].lower() != 'creature':
+            continue
+        family = norm(parts[2])
+        family = AUTO_ATTACK_FAMILY_ALIASES.get(family, family)
+        # Exact family, else a family variant ("Ikthian Claws" for Ikthian).
+        match = index.get(family) or min(
+            (v for k, v in index.items() if len(family) >= 4 and k.startswith(family)),
+            default=None)
+        out.append({
+            'ID': record['ID'],
+            'family': parts[2],
+            'spell4Id': match[1] if match else FALLBACK_AUTO_ATTACK,
+            'matched': match is not None,
+        })
+    return out
 
 
 def transform_spell(record: dict) -> dict:
@@ -427,6 +502,8 @@ def main():
     args = parser.parse_args()
 
     tbl_dir = Path(args.tbl_dir)
+    global TBL_DIR
+    TBL_DIR = tbl_dir
     if not tbl_dir.exists():
         print(f"Error: TBL directory not found: {tbl_dir}", file=sys.stderr)
         sys.exit(1)

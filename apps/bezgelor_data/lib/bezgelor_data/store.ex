@@ -151,6 +151,7 @@ defmodule BezgelorData.Store do
     :factions2,
     :faction_relationships,
     :creature_model_infos,
+    :creature_auto_attacks,
     # Creature default properties (CreatureLevel x archetype/difficulty/tier multipliers)
     :creature_levels,
     :creature_archetypes,
@@ -1842,6 +1843,28 @@ defmodule BezgelorData.Store do
     end
   end
 
+  @doc "Creature2ModelInfo land run speed (units/s; nil when the model is unknown)."
+  @spec get_model_run_speed(non_neg_integer()) :: float() | nil
+  def get_model_run_speed(model_info_id) do
+    case get(:creature_model_infos, model_info_id) do
+      {:ok, %{runLand: speed}} when is_number(speed) and speed > 0 -> speed / 1
+      _ -> nil
+    end
+  end
+
+  @doc """
+  The auto-attack Spell4 of a creature model (Creature2ModelInfo id), derived
+  at extraction from the model's family (tools/tbl_extractor
+  transform_creature_auto_attacks). nil when the model has no entry.
+  """
+  @spec get_creature_auto_attack(non_neg_integer()) :: non_neg_integer() | nil
+  def get_creature_auto_attack(model_info_id) do
+    case get(:creature_auto_attacks, model_info_id) do
+      {:ok, %{spell4Id: id}} -> id
+      :error -> nil
+    end
+  end
+
   @doc "List all character creation templates."
   @spec get_all_character_creations() :: [map()]
   def get_all_character_creations, do: list(:character_creations)
@@ -2353,6 +2376,9 @@ defmodule BezgelorData.Store do
         load_client_table(:faction_relationships, "Faction2Relationship.json", "faction2relationship")
       end,
       fn -> load_client_table(:creature_model_infos, "Creature2ModelInfo.json", "creature2modelinfo") end,
+      fn ->
+        load_client_table(:creature_auto_attacks, "creature_auto_attacks.json", "creature_auto_attacks")
+      end,
       fn -> load_client_table(:creature_levels, "CreatureLevel.json", "creaturelevel") end,
       fn -> load_client_table(:creature_archetypes, "Creature2ArcheType.json", "creature2archetype") end,
       fn -> load_client_table(:creature_difficulties, "Creature2Difficulty.json", "creature2difficulty") end,
