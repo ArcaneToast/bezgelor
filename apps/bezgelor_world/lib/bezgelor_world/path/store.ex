@@ -78,12 +78,7 @@ defmodule BezgelorWorld.Path.MemoryStore do
     entries =
       Map.new(0..3, fn path ->
         entry =
-          Map.get(data.entries, path, %{
-            path: path,
-            unlocked: false,
-            total_xp: 0,
-            level_rewarded: 0
-          })
+          Map.get(data.entries, path, %{path: path, unlocked: false, total_xp: 0, level_rewarded: 0})
 
         {path, if(path == active_path, do: %{entry | unlocked: true}, else: entry)}
       end)
