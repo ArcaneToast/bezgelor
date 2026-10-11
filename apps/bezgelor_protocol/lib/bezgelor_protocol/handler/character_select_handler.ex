@@ -15,26 +15,9 @@ defmodule BezgelorProtocol.Handler.CharacterSelectHandler do
   """
 
   @behaviour BezgelorProtocol.Handler
-  @compile {:no_warn_undefined, [BezgelorWorld.Zone.Instance]}
-
-  alias BezgelorProtocol.Packets.World.{
-    ClientCharacterSelect,
-    ServerWorldEnter,
-    ServerCharacterFlagsUpdated,
-    ServerEntityCreate,
-    ServerSetUnitPathType,
-    ServerPlayerChanged,
-    ServerInstanceSettings,
-    ServerHousingNeighbors,
-    NetworkItem,
-    ServerPlayerCreate,
-    ServerMovementControl,
-    ServerTimeOfDay,
-    ServerPathInitialise
-  }
-
-  alias BezgelorProtocol.{PacketReader, PacketWriter}
-  alias BezgelorDb.{Characters, Inventory}
+  alias BezgelorProtocol.Packets.World.ClientCharacterSelect
+  alias BezgelorProtocol.{MapEntry, PacketReader}
+  alias BezgelorDb.Characters
   alias BezgelorCore.Zone
 
   require Logger
@@ -88,81 +71,9 @@ defmodule BezgelorProtocol.Handler.CharacterSelectHandler do
         # Get spawn location
         spawn = Zone.spawn_location(character)
 
-        # Generate a unique entity GUID for this character session
-        # Using character ID + high bit to distinguish player entities
-        # UnitId is 32-bit in ServerMovementControl
-        player_guid = BezgelorCore.EntityId.player(character.id)
-
-        # Build packets
-        world_enter_data =
-          encode_packet(
-            %ServerWorldEnter{}
-            |> struct(ServerWorldEnter.from_spawn(spawn) |> Map.from_struct())
-          )
-
-        character_flags_data = encode_packet(%ServerCharacterFlagsUpdated{flags: 0})
-        entity_struct = ServerEntityCreate.from_character(character, spawn)
-
-        Logger.debug(
-          "ServerEntityCreate struct - visible_items: #{inspect(entity_struct.visible_items)}, bones: #{length(entity_struct.bones)}"
-        )
-
-        entity_create_data = encode_packet(entity_struct)
-        Logger.debug("ServerEntityCreate packet size: #{byte_size(entity_create_data)} bytes")
-        # NexusForever sends these after ServerEntityCreate for player entities
-        path_type_data =
-          encode_packet(%ServerSetUnitPathType{
-            unit_id: player_guid,
-            path: character.active_path || 0
-          })
-
-        player_changed_data = encode_packet(%ServerPlayerChanged{guid: player_guid, unknown1: 1})
-        time_of_day_data = encode_packet(ServerTimeOfDay.now())
-        housing_neighbors_data = encode_packet(%ServerHousingNeighbors{})
-
-        instance_settings_data =
-          encode_packet(%ServerInstanceSettings{client_entity_send_update_interval: 125})
-
-        movement_control_data =
-          encode_packet(%ServerMovementControl{
-            ticket: 1,
-            immediate: true,
-            unit_id: player_guid
-          })
-
-        path_initialise_data = encode_packet(ServerPathInitialise.from_character(character))
-
-        # Stored items are already at NexusForever locations (EquippedItem
-        # index / flat Inventory index); the guid is the database id.
-        inventory_maps =
-          character.id
-          |> Inventory.get_items()
-          |> Enum.filter(&(&1.container_type in [:equipped, :bag, :bank]))
-          |> Enum.map(&NetworkItem.from_db/1)
-
-        player_create_data =
-          encode_packet(
-            ServerPlayerCreate.from_character(
-              character,
-              inventory_maps,
-              Inventory.money(character.id)
-            )
-          )
-
-        # Store character info in session for WorldEntryHandler
-        state = put_in(state.session_data[:character_id], character.id)
-        state = put_in(state.session_data[:character_name], character.name)
-        state = put_in(state.session_data[:character], character)
-        state = put_in(state.session_data[:spawn_location], spawn)
-        state = put_in(state.session_data[:player_guid], player_guid)
-        state = put_in(state.session_data[:zone_id], spawn.world_id)
-        state = put_in(state.session_data[:instance_id], 1)
-        # Ability inventory order: a cast's BagIndex indexes this list.
-        state =
-          put_in(
-            state.session_data[:abilities],
-            BezgelorProtocol.AbilityPackets.abilities(character)
-          )
+        # NexusForever Player.OnAddToMap (the same packets go out on every
+        # teleport): ServerChangeWorld, the player's entity, ServerPlayerCreate, ...
+        {packets, state} = MapEntry.add_to_map(state, character, spawn)
 
         # Set character metadata for log tracing
         Logger.metadata(char: character.name)
@@ -173,102 +84,7 @@ defmodule BezgelorProtocol.Handler.CharacterSelectHandler do
 
         # The player joins its zone instance at world entry (WorldEntryHandler),
         # once the client has loaded the world.
-
-        # Send all initialization packets (order matters!)
-        # Order based on NexusForever Player.OnAddToMap() and Player.AddVisible():
-        # 1. World enter (ServerChangeWorld) tells client to start loading
-        # 2. Character flags - MUST come before entity create (client UI init)
-        # 3. Entity create - creates the player entity
-        # 4. Path type - sets player's path (Soldier/Settler/Scientist/Explorer)
-        # 5. Player changed - indicates this is the player's own entity
-        # 6. Time of day - game time info
-        # 7. Housing neighbors (empty for non-housing zones)
-        # 8. Instance settings (difficulty, etc.)
-        # 9. Movement control - gives player control of their character
-        # 10. Player create - full player state (inventory, currencies, etc.)
-        # 11. Abilities - ability items, ability book, action sets, AMPs, cooldowns
-        #     (NexusForever SpellManager.SendInitialPackets, right after player create)
-        {:reply_multi_world_encrypted,
-         [
-           {:server_world_enter, world_enter_data},
-           {:server_character_flags_updated, character_flags_data},
-           {:server_entity_create, entity_create_data},
-           {:server_set_unit_path_type, path_type_data},
-           {:server_player_changed, player_changed_data},
-           {:server_path_initialise, path_initialise_data},
-           {:server_time_of_day, time_of_day_data},
-           {:server_housing_neighbors, housing_neighbors_data},
-           {:server_instance_settings, instance_settings_data},
-           {:server_movement_control, movement_control_data},
-           {:server_player_create, player_create_data}
-         ] ++ BezgelorProtocol.AbilityPackets.initial_packets(character), state}
+        {:reply_multi_world_encrypted, packets, state}
     end
-  end
-
-
-  defp encode_packet(%ServerWorldEnter{} = packet) do
-    writer = PacketWriter.new()
-    {:ok, writer} = ServerWorldEnter.write(packet, writer)
-    PacketWriter.to_binary(writer)
-  end
-
-  defp encode_packet(%ServerCharacterFlagsUpdated{} = packet) do
-    writer = PacketWriter.new()
-    {:ok, writer} = ServerCharacterFlagsUpdated.write(packet, writer)
-    PacketWriter.to_binary(writer)
-  end
-
-  defp encode_packet(%ServerEntityCreate{} = packet) do
-    writer = PacketWriter.new()
-    {:ok, writer} = ServerEntityCreate.write(packet, writer)
-    PacketWriter.to_binary(writer)
-  end
-
-  defp encode_packet(%ServerSetUnitPathType{} = packet) do
-    writer = PacketWriter.new()
-    {:ok, writer} = ServerSetUnitPathType.write(packet, writer)
-    PacketWriter.to_binary(writer)
-  end
-
-  defp encode_packet(%ServerPlayerChanged{} = packet) do
-    writer = PacketWriter.new()
-    {:ok, writer} = ServerPlayerChanged.write(packet, writer)
-    PacketWriter.to_binary(writer)
-  end
-
-  defp encode_packet(%ServerHousingNeighbors{} = packet) do
-    writer = PacketWriter.new()
-    {:ok, writer} = ServerHousingNeighbors.write(packet, writer)
-    PacketWriter.to_binary(writer)
-  end
-
-  defp encode_packet(%ServerInstanceSettings{} = packet) do
-    writer = PacketWriter.new()
-    {:ok, writer} = ServerInstanceSettings.write(packet, writer)
-    PacketWriter.to_binary(writer)
-  end
-
-  defp encode_packet(%ServerMovementControl{} = packet) do
-    writer = PacketWriter.new()
-    {:ok, writer} = ServerMovementControl.write(packet, writer)
-    PacketWriter.to_binary(writer)
-  end
-
-  defp encode_packet(%ServerPlayerCreate{} = packet) do
-    writer = PacketWriter.new()
-    {:ok, writer} = ServerPlayerCreate.write(packet, writer)
-    PacketWriter.to_binary(writer)
-  end
-
-  defp encode_packet(%ServerTimeOfDay{} = packet) do
-    writer = PacketWriter.new()
-    {:ok, writer} = ServerTimeOfDay.write(packet, writer)
-    PacketWriter.to_binary(writer)
-  end
-
-  defp encode_packet(%ServerPathInitialise{} = packet) do
-    writer = PacketWriter.new()
-    {:ok, writer} = ServerPathInitialise.write(packet, writer)
-    PacketWriter.to_binary(writer)
   end
 end

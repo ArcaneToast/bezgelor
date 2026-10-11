@@ -110,3 +110,7 @@ config :phoenix_live_view,
 config :bezgelor_db, BezgelorDb.Repo,
   show_sensitive_data_on_connection_error: true,
   stacktrace: true
+
+# GM chat commands (!teleport ...) for every account in development; otherwise
+# the account needs the characters.teleport permission (BezgelorWorld.Handler.ClientChatHandler).
+config :bezgelor_world, gm_commands_for_all: true

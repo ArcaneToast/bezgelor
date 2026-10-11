@@ -19,7 +19,7 @@ defmodule BezgelorWorld.TutorialTeleports do
 
       case TutorialTeleports.get_teleport_for_quest(quest_id) do
         {:ok, destination_id} ->
-          Teleport.to_world_location(session, destination_id)
+          Teleport.to_world_location(connection_pid, destination_id)
         :none ->
           # No teleport for this quest
       end
@@ -71,15 +71,18 @@ defmodule BezgelorWorld.TutorialTeleports do
   @doc """
   Execute a teleport reward for a quest that just became completable.
 
-  Returns `{:ok, updated_session}` or `{:error, reason}`.
+  `connection` is the player's connection process (it performs the teleport,
+  see `BezgelorWorld.Teleport`); anything else (e.g. session data) uses the
+  calling process.
   """
-  @spec execute_quest_teleport(map(), non_neg_integer()) ::
-          {:ok, map()} | {:error, atom()} | :no_teleport
-  def execute_quest_teleport(session_data, quest_id) do
+  @spec execute_quest_teleport(pid() | map(), non_neg_integer()) ::
+          :ok | {:error, atom()} | :no_teleport
+  def execute_quest_teleport(connection, quest_id) do
     case get_teleport_for_quest(quest_id) do
       {:ok, destination_id} ->
         Logger.info("Quest #{quest_id} completed - teleporting to #{destination_id}")
-        Teleport.to_world_location(session_data, destination_id)
+        connection = if is_pid(connection), do: connection, else: self()
+        Teleport.to_world_location(connection, destination_id)
 
       :none ->
         :no_teleport

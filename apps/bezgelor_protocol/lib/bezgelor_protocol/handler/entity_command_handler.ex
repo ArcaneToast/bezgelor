@@ -85,6 +85,11 @@ defmodule BezgelorProtocol.Handler.EntityCommandHandler do
 
   # The server owns the player's position: update it from the client's
   # SetPosition/SetRotation so logout saves, trigger volumes and visibility work.
+  # While a teleport is pending the player controls nothing (NexusForever
+  # SetControl(null)): movement the client still sends is ignored, so it can't
+  # overwrite the destination.
+  defp apply_position(_packet, %{session_data: %{pending_teleport: _}} = state), do: state
+
   defp apply_position(packet, state) do
     case ClientEntityCommand.position(packet) do
       nil ->

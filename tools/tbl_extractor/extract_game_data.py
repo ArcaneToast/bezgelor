@@ -74,6 +74,20 @@ TABLE_CONFIG = {
         'transform': lambda records: records,
         'compact': True
     },
+    # Travel (NexusForever Player.TeleportTo, ClientRapidTransportHandler):
+    # valid destination worlds and the Rapid Transport nodes.
+    'World.tbl': {
+        'output': 'World.json',
+        'key': 'world',
+        'transform': lambda records: [select_fields(r, ['ID', 'assetPath', 'flags', 'type', 'localizedTextIdName']) for r in records],
+        'compact': True
+    },
+    'TaxiNode.tbl': {
+        'output': 'TaxiNode.json',
+        'key': 'taxinode',
+        'transform': lambda records: records,
+        'compact': True
+    },
     'UnitProperty2.tbl': {
         'output': 'UnitProperty2.json',
         'key': 'unitproperty2',

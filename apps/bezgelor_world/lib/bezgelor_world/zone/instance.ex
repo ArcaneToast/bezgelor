@@ -162,6 +162,28 @@ defmodule BezgelorWorld.Zone.Instance do
     )
   end
 
+  @doc """
+  Enter after a teleport, carrying spell cooldowns (`%{spell4_id =>
+  remaining_ms}`) from the instance the player left (`transfer_out/2`).
+  """
+  def enter({zone_id, instance_id}, %Entity{type: :player} = entity, character, connection, cooldowns) do
+    GenServer.call(
+      via_tuple(zone_id, instance_id),
+      {:enter, entity, character, connection, cooldowns},
+      @call_timeout
+    )
+  end
+
+  @doc """
+  Remove a player that is teleporting: like `leave/2`, and also returns its
+  running spell cooldowns (`%{spell4_id => remaining_ms}`) for the destination.
+  """
+  @spec transfer_out({non_neg_integer(), instance_id()}, non_neg_integer()) ::
+          {:ok, Entity.t(), map()} | :error
+  def transfer_out({zone_id, instance_id}, guid) do
+    GenServer.call(via_tuple(zone_id, instance_id), {:transfer_out, guid}, @call_timeout)
+  end
+
   @doc "Remove a player; returns its final entity (authoritative state for persistence)."
   @spec leave({non_neg_integer(), instance_id()}, non_neg_integer()) :: {:ok, Entity.t()} | :error
   def leave({zone_id, instance_id}, guid) do
@@ -763,7 +785,21 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   @impl true
-  def handle_call({:enter, entity, character, connection}, _from, state) do
+  def handle_call({:enter, entity, character, connection}, from, state),
+    do: handle_call({:enter, entity, character, connection, %{}}, from, state)
+
+  def handle_call({:transfer_out, guid}, _from, state) do
+    case {Map.get(state.entities, guid), Map.get(state.player_info, guid)} do
+      {%Entity{type: :player} = entity, %{caster: caster}} ->
+        cooldowns = Caster.remaining_cooldowns(caster, System.monotonic_time(:millisecond))
+        {:reply, {:ok, entity, cooldowns}, drop_player(state, guid, :disconnect)}
+
+      _ ->
+        {:reply, :error, state}
+    end
+  end
+
+  def handle_call({:enter, entity, character, connection, cooldowns}, _from, state) do
     # Re-entering (e.g. back to character select and in again on the same
     # connection) replaces the previous registration.
     state = drop_player(state, entity.guid, :reenter)
@@ -796,7 +832,7 @@ defmodule BezgelorWorld.Zone.Instance do
       # Class resources (Kinetic Energy, ...), from 0 on each entry; the client
       # starts at 0 too.
       vitals: %{},
-      caster: Caster.new(),
+      caster: Caster.with_cooldowns(Caster.new(), cooldowns, System.monotonic_time(:millisecond)),
       # While dead: the ghost it controls (%{guid, position, rotation}).
       ghost: nil,
       guid: entity.guid,
@@ -1542,6 +1578,15 @@ defmodule BezgelorWorld.Zone.Instance do
 
   defp perform_spell_action(_state, guid, _info, {:schedule_threshold, delay_ms, spell4_id}),
     do: Process.send_after(self(), {:spell_threshold, guid, spell4_id}, max(delay_ms, 0))
+
+  # Teleport / RapidTransport effects: the target player's connection runs the
+  # teleport (BezgelorProtocol.Teleport), which takes the player out of this zone.
+  defp perform_spell_action(state, _guid, _info, {:teleport, target, location}) do
+    case Map.get(state.player_info, target) do
+      %{connection: connection} -> send(connection, {:teleport_to, location})
+      nil -> :ok
+    end
+  end
 
   # What a cast executing in this zone can hit: its creatures and its players,
   # as they are now.

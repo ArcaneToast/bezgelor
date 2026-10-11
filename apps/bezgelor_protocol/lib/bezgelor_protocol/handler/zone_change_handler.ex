@@ -9,9 +9,21 @@ defmodule BezgelorProtocol.Handler.ZoneChangeHandler do
 
   - PreviousZoneId: 15 bits
   - NewZoneId: 15 bits
+
+  NexusForever ignores this packet: it finds the WorldZone from its map files
+  (`WorldEntity.UpdateZone` -> `Player.OnZoneUpdate`). Without map files the
+  client's report is used for the same bookkeeping: the session's WorldZone
+  (saved at logout, used for trigger volumes; 0 after a teleport to
+  coordinates until the client reports it), the zone's trigger volumes, and
+  `QuestManager.ObjectiveUpdate(EnterZone, zoneId)` in the zone instance.
+  NexusForever's "New Zone" chat line and zone tutorial aren't sent.
   """
 
   @behaviour BezgelorProtocol.Handler
+  @compile {:no_warn_undefined, [BezgelorWorld.TriggerManager, BezgelorWorld.Zone.Instance]}
+
+  # QuestObjectiveType.EnterZone (data = WorldZone id)
+  @objective_enter_zone 17
 
   alias BezgelorProtocol.PacketReader
 
@@ -27,18 +39,46 @@ defmodule BezgelorProtocol.Handler.ZoneChangeHandler do
         "[ZoneChange] Player moved from zone #{previous_zone_id} to zone #{new_zone_id}"
       )
 
-      # Update session data with current zone
-      state = put_in(state.session_data[:zone_id], new_zone_id)
-      state = put_in(state.session_data[:previous_zone_id], previous_zone_id)
-
-      # TODO: Trigger zone-specific events (quests, achievements, etc.)
-      # TODO: Update entity visibility based on new zone
-
-      {:ok, state}
+      {:ok, zone_changed(state, previous_zone_id, new_zone_id)}
     else
       {:error, reason} ->
         Logger.warning("[ZoneChange] Failed to parse: #{inspect(reason)}")
         {:ok, state}
     end
+  end
+
+  defp zone_changed(state, previous_zone_id, new_zone_id) do
+    changed? = new_zone_id != state.session_data[:zone_id]
+
+    state =
+      update_in(state.session_data, fn session ->
+        session
+        |> Map.put(:zone_id, new_zone_id)
+        |> Map.put(:previous_zone_id, previous_zone_id)
+      end)
+
+    if changed? and new_zone_id != 0, do: enter_zone(state, new_zone_id), else: state
+  end
+
+  defp enter_zone(state, zone_id) do
+    session = state.session_data
+
+    with world_id when not is_nil(world_id) <- session[:world_id],
+         guid when not is_nil(guid) <- session[:entity_guid] do
+      BezgelorWorld.Zone.Instance.quest_objective(
+        {world_id, session[:instance_id] || 1},
+        guid,
+        @objective_enter_zone,
+        zone_id
+      )
+    end
+
+    update_in(state.session_data, fn session ->
+      session
+      |> Map.put(:zone_triggers, BezgelorWorld.TriggerManager.load_zone_triggers(zone_id))
+      |> Map.put(:active_triggers, MapSet.new())
+    end)
+  catch
+    :exit, _ -> state
   end
 end

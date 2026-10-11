@@ -1,0 +1,102 @@
+defmodule BezgelorProtocol.MapEntry do
+  @moduledoc """
+  What the client is sent when the player is added to a map: on login (after
+  character select) and again on every teleport.
+
+  NexusForever `Player.OnAddToMap` + `AddVisible(self)` +
+  `SendPacketsAfterAddToMap`: ServerChangeWorld (the client starts loading the
+  world; on the Game screen it reinitialises its player data managers),
+  character flags (before the entity: the client UI initialises the Holomark
+  checkboxes from them), the player's own entity with its path type and
+  ServerPlayerChanged, then path, time of day, housing, instance settings,
+  movement control, ServerPlayerCreate (inventory, currencies, xp) and the
+  spell packets. The client then loads and sends ClientEnteredWorld
+  (`BezgelorProtocol.Handler.WorldEntryHandler`).
+
+  Runs in the connection process.
+  """
+
+  alias BezgelorProtocol.AbilityPackets
+  alias BezgelorProtocol.PacketWriter
+
+  alias BezgelorProtocol.Packets.World.{
+    NetworkItem,
+    ServerCharacterFlagsUpdated,
+    ServerEntityCreate,
+    ServerHousingNeighbors,
+    ServerInstanceSettings,
+    ServerMovementControl,
+    ServerPathInitialise,
+    ServerPlayerChanged,
+    ServerPlayerCreate,
+    ServerSetUnitPathType,
+    ServerTimeOfDay,
+    ServerWorldEnter
+  }
+
+  alias BezgelorDb.Inventory
+
+  @typedoc "%{world_id, zone_id, position: {x, y, z}, rotation: {yaw, pitch, roll}}"
+  @type spawn :: map()
+
+  @doc """
+  The add-to-map packets for `character` at `spawn`, and the session with the
+  character, spawn and ability order recorded for world entry. `cooldowns`
+  (`%{spell4_id => remaining_ms}`) are spell cooldowns still running (carried
+  over by a teleport).
+  """
+  @spec add_to_map(map(), map(), spawn(), map()) :: {[{atom(), binary()}], map()}
+  def add_to_map(state, character, spawn, cooldowns \\ %{}) do
+    player_guid = BezgelorCore.EntityId.player(character.id)
+
+    # Stored items are already at NexusForever locations (EquippedItem index /
+    # flat Inventory index); the guid is the database id.
+    inventory =
+      character.id
+      |> Inventory.get_items()
+      |> Enum.filter(&(&1.container_type in [:equipped, :bag, :bank]))
+      |> Enum.map(&NetworkItem.from_db/1)
+
+    packets =
+      [
+        {:server_world_enter, encode(ServerWorldEnter.from_spawn(spawn))},
+        {:server_character_flags_updated, encode(%ServerCharacterFlagsUpdated{flags: 0})},
+        {:server_entity_create, encode(ServerEntityCreate.from_character(character, spawn))},
+        {:server_set_unit_path_type,
+         encode(%ServerSetUnitPathType{unit_id: player_guid, path: character.active_path || 0})},
+        {:server_player_changed, encode(%ServerPlayerChanged{guid: player_guid, unknown1: 1})},
+        # SendPacketsAfterAddToMap: SendInGameTime, then PathManager.SendInitialPackets.
+        {:server_time_of_day, encode(ServerTimeOfDay.now())},
+        {:server_path_initialise, encode(ServerPathInitialise.from_character(character))},
+        {:server_housing_neighbors, encode(%ServerHousingNeighbors{})},
+        {:server_instance_settings,
+         encode(%ServerInstanceSettings{client_entity_send_update_interval: 125})},
+        {:server_movement_control,
+         encode(%ServerMovementControl{ticket: 1, immediate: true, unit_id: player_guid})},
+        {:server_player_create,
+         encode(
+           ServerPlayerCreate.from_character(character, inventory, Inventory.money(character.id))
+         )}
+      ] ++ AbilityPackets.initial_packets(character, cooldowns)
+
+    session_data =
+      Map.merge(state.session_data, %{
+        character_id: character.id,
+        character_name: character.name,
+        character: character,
+        spawn_location: spawn,
+        player_guid: player_guid,
+        zone_id: spawn.zone_id,
+        instance_id: 1,
+        # Ability inventory order: a cast's BagIndex indexes this list.
+        abilities: AbilityPackets.abilities(character)
+      })
+
+    {packets, %{state | session_data: session_data}}
+  end
+
+  defp encode(%module{} = packet) do
+    {:ok, writer} = module.write(packet, PacketWriter.new())
+    PacketWriter.to_binary(writer)
+  end
+end
