@@ -103,7 +103,14 @@ defmodule BezgelorWorld.Bank do
   """
   @spec slot_price(non_neg_integer()) :: pos_integer() | :none
   def slot_price(bought) when bought >= @max_bought, do: :none
-  def slot_price(bought), do: (bought + 1) * @slot_price_step
+  def slot_price(bought), do: (bought + 1) * slot_price_step()
+
+  @doc """
+  The price step of a bought slot in copper
+  (`config :bezgelor_world, :bank_slot_price_step`, 5 gold by default).
+  """
+  def slot_price_step,
+    do: Application.get_env(:bezgelor_world, :bank_slot_price_step, @slot_price_step)
 
   @doc "Is `index` an EquippedItem bank bag slot (BankBag0-9)?"
   @spec bank_bag_index?(non_neg_integer()) :: boolean()

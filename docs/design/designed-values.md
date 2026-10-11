@@ -638,8 +638,11 @@ stated.
   `!mount unlock` stands in for item use. Status: designed gap.
 ## Inventory and vendors
 
-- **Container sizes:** equipped 30, inventory 16, bank 32; bag slots 17-20,
-  bank bags 21-30. Where: `inventory.ex` `@default_slots`. Status: NF-default.
+- **Container sizes:** equipped **31**, inventory 16, bank 32; bag slots 17-20,
+  bank bags 21-30. NF says 30 equipped slots, which leaves EquippedItem 30
+  (BankBag9) out of range, so the tenth bank bag slot could never be used.
+  Where: `inventory.ex` `@default_slots`. Status: NF deviation (equipped 31),
+  the rest NF-default.
 - **CanMoveItem has no `IsInventoryFull(destination)` check**; an empty
   destination always has room. Status: NF deviation.
 - **The displaced item must fit too** when a swap moves it into an Equipped
@@ -650,6 +653,14 @@ stated.
 - **Sell price is credited once** (NF pays an explicit price twice); **selling
   part of a stack reduces the stack** (NF deletes it all). Where: `vendor.ex`.
   Status: NF deviation.
+- **Sell price follows the client's `Item:GetSellPrice`** (decompiled
+  `0x14041bcc0`): per unit and per sell entry, credits are `trunc(amount x the
+  vendor's sell multiplier)` in single precision minus the item's repair cost,
+  not below 0; other currencies pay their listed amount (no multiplier);
+  the total is the unit price times the quantity. NF credited
+  `amount x multiplier x quantity` for every currency and ignored damage.
+  Where: `vendor.ex` `sale_currency/3`, `durability.ex` `sell_price/4`.
+  Status: client rule (NF deviation).
 - **Buyback list lives with the connection**, 30 minutes (as NF), checked when
   used, not on a tick; a full inventory on buyback sends ItemInventoryFull
   (NF: ServerGenericError). Where: `vendor.ex` `@buyback_lifetime_ms`. Status:
@@ -670,6 +681,125 @@ stated.
   `max_stack`) and send no ServerItemAdd yet. Status: designed gap.
 - **Account currencies (vendor ExtraCost type 3) aren't modelled**; those
   purchases are refused. Status: designed gap.
+
+## Bank, durability, repair, bind points and recall
+
+Basis: `docs/research/2026-10-11-services.md`. The client opens the bank,
+vendor and bind prompts itself; the server supplies the data and the rules.
+
+- **Free bank bag slots: 2; up to 8 more can be bought; 10 in all.** From the
+  tables: RewardPropertyPremiumModifier row 30 (premium system 1, tier 0,
+  property 13 BankSlots = 2) and Entitlement 27 (ExtraBankSlots) `maxCount` 8.
+  The choice of the free tier as the baseline is ours (subscriber tiers give
+  3-9). Where: `bank.ex` `@base_bag_slots`, `@max_bought`. Status: designed
+  (values from client tables).
+- **Price of the n-th bought bank bag slot: 5 gold x n** (5, 10 ... 40 gold,
+  180 gold for all eight), paid in credits. Retail sold the slots through the
+  store (`StorefrontLib.BankSlots` / the ExtraBankSlots entitlement); no price
+  table exists on the client and we have no storefront until Wave D, so this is
+  the stand-in, bought with `!bank buyslot` (any player) and granted from the
+  portal. Where: `bank.ex` `@slot_price_step`, `services.ex`
+  `buy_bank_slot/1`; config key `:bank_slot_price_step` (copper per step).
+  Status: designed, to tune; replaced by the storefront.
+- **Bank access: the player must have opened a banker** (interaction 0x42 on a
+  creature whose Creature2 `activationFlags` has bit 0) **within 20 units**
+  (GameFormula 237, the mailbox range), and every move into or out of the bank,
+  or into a bank bag slot, is checked against that on each message (the
+  banker may have despawned, the player walked away). The client enforces
+  nothing itself. Where: `bank/access.ex`, `interaction.ex`. Status: designed.
+- **A bank bag can only be taken out of its slot if the bank still has room for
+  the items** (the rule NF applies to inventory bags), and a bank bag slot
+  accepts a bag only if the slot is unlocked. Where: `inventory.ex`
+  `can_move_one/4`, `bank.ex` `bag_slot_unlocked?/2`. Status: designed.
+- **Item durability is a percent of the item's maximum (0-100)**, in
+  `inventory_items.durability` (`max_durability` stays 100). The client wants a
+  fraction of its own maximum, which it computes from tables we could not fully
+  decode, so the server never needs that maximum. Where: `durability.ex`.
+  Status: designed.
+- **Only Armor and Weapon items (Item2Family 1 and 2) have durability**, as in
+  the client (`Item:GetMaxDurability` is 0 for other families). Where:
+  `durability.ex` `durable?/1`. Status: client rule.
+- **Dying (to a creature or the world, not in a duel) costs every equipped
+  durable item 10% of its maximum.** The client only says "Your equipped items
+  suffer a minor durability loss" (its combat-log string) and "This will damage
+  the durability of all equipment you are carrying" (the free-suicide stuck
+  option). Where: `durability.ex` `death_loss/0`
+  (`config :bezgelor_world, :durability_death_loss`). Status: designed, to
+  tune.
+- **Wear from use: a weapon loses 1% per 40 hits it lands; an armor piece loses
+  1% per 40 hits its wearer takes, the pieces in turn.** Retail's rate is
+  unknown. Where: `durability/wear.ex` `@hits_per_percent`
+  (`config :bezgelor_world, :wear_hits_per_percent`). Status: designed, to
+  tune.
+- **A broken item (0%) stays equipped but gives no stats.** The client only
+  alerts (HUD "broken" count). Where: `spell/player_properties.ex`. Status:
+  designed.
+- **Repair cost = `trunc(0.25 x missing share x value + 0.5)`** in single
+  precision, per item; the share 0.25 is GameFormula 559 `datafloat03` and the
+  formula is the client's `Item:GetRepairCost` (decompiled `0x1403b54a0`). The
+  client takes `value` from an item-record field we could not identify; we use
+  the item's credits buy price (the explicit price or GameFormula 1078), which
+  fits the shape of the formula. The "missing share" is `(100 - percent) / 100`;
+  the client rounds the item's points first, a difference of a copper or two.
+  Where: `durability.ex` `repair_cost/2`, `vendor.ex` `item_value/1`. Status:
+  client formula with an unverified input (basis unknown for `value`; compare
+  the Repair tab's price with the server's log line).
+- **Repair works at every vendor, for equipped items and items in the bags**
+  (not the bank), one charge for all items, refused with `VendorNotEnoughCash`
+  when short. The client treats every vendor as a repair vendor (`IsRepairVendor`
+  tests a unit field the client sets to 1 for every creature it creates). Where:
+  `repair.ex`. Status: client rule + designed scope.
+- **A repair needs the vendor the connection last opened to be within 20
+  units** (the client closes the window itself when the player leaves, but the
+  server checks); otherwise `VendorTooFar`. Where: `handler/services_handler.ex`
+  `RepairHandler`. Status: designed.
+- **A vendor without published stock opens an empty shop** (nothing to buy; sell,
+  buyback and repair work) instead of refusing to open. NF's world database
+  publishes one vendor only; the client only asks to open real vendors. Where:
+  `vendor.ex` `stock/1`. Status: designed (NF deviation: NF refuses).
+- **Guild-funded repair (a guild id in ClientRepairItems) is ignored**; no
+  guilds yet. Status: designed gap.
+- **The admin repair is free** and restores every damaged durable item.
+  Where: `repair.ex` `repair_free/1`. Status: designed.
+- **A Transmat Terminal is an entity of type BindPoint (19)**, spawned from
+  NexusForever's world database like a mailbox (model: the creature id alone,
+  no unit stats). 44 spawns, 42 bind points; the others have no known place.
+  Where: `zone/creatures.ex`, `bind_point.ex`. Status: NF data.
+- **Binding needs the terminal within 20 units and the player's faction to fit
+  the bind point** (BindPoint.bindPointFactionEnum: 0 any, 1 Exile, 2 Dominion);
+  refusals are System chat lines in our own words ("You are too far from the
+  Transmat Terminal.", "You can't bind to that Transmat Terminal.", ...), and so
+  are the success line ("Your recall point is now <name>.") and the recall
+  refusals: the client has no known message for them. Where: `recall.ex`,
+  `handler/services_handler.ex`. Status: designed.
+- **A recall arrives 3 units in front of the terminal**, facing the way it faces,
+  in the bind point's world and (since object spawns lost their Area) the zone
+  of the nearest creature spawn. Where: `bind_point.ex` `@arrival_distance`,
+  `nearest_zone/3`. Status: designed.
+- **Recall is Spell4 49881 (GameFormula 971): 10 second cast, 20 minute cooldown
+  (SpellCoolDown 168, shared with the hearthstone spell 8568); the cooldown is
+  kept in `characters.recall_ready_at` so a relog doesn't reset it, and applies
+  to both spells.** Cast time, cooldown and spell are from the tables; keeping
+  the cooldown across logout is ours (the world doesn't save spell cooldowns).
+  Where: `recall.ex`. Status: client data; persistence designed.
+- **Recall is not blocked in combat and damage doesn't interrupt the cast**
+  (only movement does). The spell's prerequisites (37806 / 37809, an
+  instance/PvP condition) are not evaluated. Where: `spell/caster.ex`. Status:
+  designed gap.
+- **Recall to house is a hook** (`config :bezgelor_world,
+  :house_destination_fun`); without it the answer is "You don't have a residence
+  to recall to." The free-suicide unstuck (`RecallDeath`) is not supported.
+  Where: `recall.ex`, `handler/services_handler.ex`. Status: designed gap.
+- **Admin actions on an online character run inside its connection process**
+  (`{:run, from, ref, fun}`), serialised with the player's own item messages and
+  with the packets sent at once; an offline character's stored data is edited.
+  New portal permissions: `characters.manage_bank`,
+  `characters.manage_durability`, `characters.manage_bindpoint` (Admin role).
+  Where: `connection.ex`, `services.ex`, `seeds/`. Status: designed.
+- **Chat commands:** `!bank`, `!bank buyslot` (anyone), `!bank slots|give`,
+  `!durability [set|repair]`, `!bindpoint [set|clear]`, `!recall reset` (GM,
+  or everyone with `gm_commands_for_all`). Where: `services/commands.ex`.
+  Status: designed.
 
 ## Chat and GM commands
 

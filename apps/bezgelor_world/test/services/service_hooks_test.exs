@@ -145,4 +145,15 @@ defmodule BezgelorWorld.Zone.ServiceHooksTest do
     assert [{:server_chat, _}] = sent()
     assert CharacterServices.get(ctx.character.id).recall_ready_at == nil
   end
+
+  test "a dead player can't recall and loses no cooldown", ctx do
+    :ok = CharacterServices.set_bind_point(ctx.character.id, 21)
+    info = ctx.state.player_info[ctx.guid]
+    state = put_in(ctx.state, [:player_info, ctx.guid], Map.put(info, :ghost, %{guid: 1}))
+
+    ServiceHooks.recall(state, ctx.guid)
+    refute_received {:teleport_to, _}
+    assert [{:server_chat, _}] = sent()
+    assert CharacterServices.get(ctx.character.id).recall_ready_at == nil
+  end
 end

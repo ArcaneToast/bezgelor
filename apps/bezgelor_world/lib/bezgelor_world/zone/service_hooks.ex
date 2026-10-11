@@ -113,8 +113,8 @@ defmodule BezgelorWorld.Zone.ServiceHooks do
   """
   @spec recall(map(), non_neg_integer()) :: map()
   def recall(state, guid) do
-    with %{character: %{id: character_id}, connection: connection} <- state.player_info[guid] do
-      case Recall.destination(character_id) do
+    with %{character: %{id: character_id}, connection: connection} = info <- state.player_info[guid] do
+      case if(info[:ghost], do: {:error, :dead}, else: Recall.destination(character_id)) do
         {:ok, location} ->
           Logger.info("[Recall] character #{character_id} recalls to #{inspect(location.position)}")
           Recall.cooldown_started(character_id)
@@ -123,12 +123,15 @@ defmodule BezgelorWorld.Zone.ServiceHooks do
 
         {:error, reason} ->
           Logger.warning("[Recall] character #{character_id}: recall refused (#{reason})")
-          send_packets(connection, [ServerChat.system("You have no place to recall to.")])
+          send_packets(connection, [ServerChat.system(recall_refusal(reason))])
       end
     end
 
     state
   end
+
+  defp recall_refusal(:dead), do: "You can't recall while dead."
+  defp recall_refusal(_), do: "You have no place to recall to."
 
   # -- plumbing ---------------------------------------------------------------------
 

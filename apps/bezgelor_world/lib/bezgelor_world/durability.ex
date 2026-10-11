@@ -65,8 +65,12 @@ defmodule BezgelorWorld.Durability do
 
   @death_loss_percent 10
 
-  @doc "Percent of its maximum every equipped item loses when its owner dies."
-  def death_loss, do: @death_loss_percent
+  @doc """
+  Percent of its maximum every equipped item loses when its owner dies
+  (`config :bezgelor_world, :durability_death_loss`, 10 by default).
+  """
+  def death_loss,
+    do: Application.get_env(:bezgelor_world, :durability_death_loss, @death_loss_percent)
 
   @doc "Item2Family of armor."
   def family_armor, do: @family_armor

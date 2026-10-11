@@ -22,7 +22,8 @@ defmodule BezgelorProtocol.ClientOracle.ServicesPacketsTest do
     ServerItemDurabilityUpdate,
     ServerPlayerCreate,
     ServerRepairCompleted,
-    ServerRewardPropertySet
+    ServerRewardPropertySet,
+    ServerVendorItemsUpdated
   }
 
   defp cut(payload), do: binary_part(payload, 0, byte_size(payload) - 1)
@@ -49,6 +50,16 @@ defmodule BezgelorProtocol.ClientOracle.ServicesPacketsTest do
       payload = ClientOracle.encode(ServerRepairCompleted, %ServerRepairCompleted{})
       assert payload == <<>>
       assert :ok = ClientOracle.accepts?(:server_repair_completed, payload)
+    end
+
+    test "ServerVendorItemsUpdated (0x090B) of an empty shop (a vendor without published stock)" do
+      check(:server_vendor_items_updated, ServerVendorItemsUpdated, %ServerVendorItemsUpdated{
+        guid: 0x4000_0010,
+        categories: [],
+        items: [],
+        sell_price_multiplier: 1.0,
+        buy_price_multiplier: 1.0
+      })
     end
 
     test "ServerBindPoint (0x016D): a 16-bit BindPoint id" do

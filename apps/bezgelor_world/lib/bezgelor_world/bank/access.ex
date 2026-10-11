@@ -24,6 +24,12 @@ defmodule BezgelorWorld.Bank.Access do
          true <- Bank.banker?(unit.creature_id) || {:error, :not_a_banker},
          true <- Interaction.in_range?(session, unit.position) || {:error, :too_far} do
       Logger.debug("[Bank] #{session[:character_name]} opened the bank at unit #{unit_id}")
+
+      :telemetry.execute([:bezgelor, :bank, :opened], %{count: 1}, %{
+        character_id: session[:character_id],
+        unit_id: unit_id
+      })
+
       {:ok, Map.put(session, :bank_unit, unit_id)}
     else
       {:error, _} = error -> error
