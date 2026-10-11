@@ -560,9 +560,18 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
     # Get off (ClientVehicleDisembark).
     client = TestClient.send_packet(client, :client_vehicle_disembark, <<>>)
     {client, _} = TestClient.expect(client, :server_vehicle_passenger_remove)
-    {client, destroy} = TestClient.expect(client, :server_entity_destroy)
-    assert <<^mount::little-32, _::bits>> = destroy
+    # (A wandering creature leaving view can be destroyed first: wait for the mount's.)
+    {client, _destroy} = expect_destroy(client, mount)
     TestClient.close(client)
+  end
+
+  defp expect_destroy(client, guid) do
+    {client, destroy} = TestClient.expect(client, :server_entity_destroy)
+
+    case destroy do
+      <<^guid::little-32, _::bits>> -> {client, destroy}
+      _other -> expect_destroy(client, guid)
+    end
   end
 
   defp near?({a, b, c}, {x, y, z}), do: abs(a - x) + abs(b - y) + abs(c - z) < 0.01
