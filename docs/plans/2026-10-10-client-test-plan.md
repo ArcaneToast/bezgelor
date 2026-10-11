@@ -409,6 +409,24 @@ Full checklist, the events of every starting world and their teleports:
 4. Portal `/admin/events`: Start/Advance/End an event, the history; the
    character page's Events & Challenges tab.
 
+## T. Path missions: holdouts, scans, vistas, settler builds (new)
+
+Full checklist per path, GM commands and every starter mission's
+`!teleport location`: `docs/research/2026-10-11-path-missions.md`.
+
+1. Soldier: `!teleport location 8866`, right-click the beacon (or `!path holdout
+   156`): holdout window, four yeti waves (boss last), "complete", mission 156
+   done. `!path holdout 34` (timed, 60 s); leave a holdout: it fails.
+2. Explorer (`!path activate explorer`): `!teleport location 8912`, path action
+   at the overlook: vista 35 complete.
+3. Scientist (`!path activate scientist`): scanbot key, `!teleport location
+   16909`, target a Vitalium Crystal: 20% after ~3 s and a buff; five crystals.
+4. Settler (`!path activate settler`): `!teleport location 17542`, right-click a
+   Salvaged Machine Parts node; at the Settler's Reach depot (`!teleport
+   coordinates 4250 -742 -5658 426`) right-click it, build the Medical Station
+   (5 parts): mission 650 1/4, health buff around the depot.
+5. Portal: character page Paths tab: missions, Complete / Reset (audited).
+
 ## Not in this round
 
 - Loot tables: kills give credits and, half the time, a family junk item
