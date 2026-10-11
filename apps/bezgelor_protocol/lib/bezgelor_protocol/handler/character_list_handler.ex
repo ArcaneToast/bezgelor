@@ -23,6 +23,8 @@ defmodule BezgelorProtocol.Handler.CharacterListHandler do
 
   @behaviour BezgelorProtocol.Handler
 
+  @compile {:no_warn_undefined, [BezgelorWorld.Account.Currencies, BezgelorWorld.Account.Unlocks]}
+
   alias BezgelorProtocol.Packets.World.{
     ClientCharacterList,
     ServerAccountCurrencySet,

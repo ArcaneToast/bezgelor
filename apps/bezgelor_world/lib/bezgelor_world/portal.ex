@@ -427,8 +427,7 @@ defmodule BezgelorWorld.Portal do
   # ============================================================================
   # Social: presence, chat moderation, GM whispers
   # (BezgelorWorld.Social.*; docs/research/2026-10-11-social.md)
-  # ============================================================================
-
+  # =====================================================================
   @doc """
   Online characters as the social services know them: character_id,
   account_id, name, level, class, race, faction, path, world_zone_id,
@@ -647,6 +646,42 @@ defmodule BezgelorWorld.Portal do
   catch
     :exit, _ -> nil
   end
+=======
+  # Account layer, costumes, dyes and pets (BezgelorWorld.Appearance.Admin)
+  # ============================================================================
+  #
+  # Changes go through the game's own rules and reach an online player's client
+  # at once; the LiveViews write the audit log (`account.currency_*`,
+  # `account.entitlement_*`, `account.item_*`, `character.costume_clear`,
+  # `account.dye_*`, `character.pet_*`).
+
+  alias BezgelorWorld.Appearance.Admin, as: AppearanceAdmin
+
+  defdelegate account_currencies(account_id), to: AppearanceAdmin, as: :currencies
+  defdelegate account_currency_log(account_id, limit), to: AppearanceAdmin, as: :currency_log
+  defdelegate change_account_currency(account_id, currency_id, op, amount, actor), to: AppearanceAdmin, as: :change_currency
+  defdelegate account_entitlements(account_id, character_id), to: AppearanceAdmin, as: :entitlements
+  defdelegate entitlement_definitions(), to: AppearanceAdmin
+  defdelegate change_entitlement(account_id, character_id, id, op, n), to: AppearanceAdmin
+  defdelegate account_items(account_id), to: AppearanceAdmin
+  defdelegate account_item_choices(), to: AppearanceAdmin
+  defdelegate grant_account_item(account_id, account_item_id, kind), to: AppearanceAdmin
+  defdelegate remove_account_item(account_id, kind, id), to: AppearanceAdmin
+  defdelegate character_wardrobe(character, cap), to: AppearanceAdmin, as: :wardrobe
+  defdelegate clear_costumes(character_id), to: AppearanceAdmin
+  defdelegate account_dyes(account_id), to: AppearanceAdmin, as: :dyes
+  defdelegate dye_count(), to: AppearanceAdmin
+  defdelegate unlock_dye(account_id, entry_id), to: AppearanceAdmin
+  defdelegate revoke_dye(account_id, entry_id), to: AppearanceAdmin
+  defdelegate character_pets(character), to: AppearanceAdmin, as: :pets
+  defdelegate grant_pet(character, spell4_id), to: AppearanceAdmin
+  defdelegate revoke_pet(character_id, spell4_id), to: AppearanceAdmin
+  defdelegate grant_flair(character, flair_id), to: AppearanceAdmin
+
+  @doc "How many costume slots a character has (the CostumeSlots reward property)."
+  @spec costume_cap(map()) :: non_neg_integer()
+  def costume_cap(character),
+    do: BezgelorWorld.Appearance.Costumes.cap(%{account_id: character.account_id, character: character})
 
   # ============================================================================
   # Loot (BezgelorWorld.Loot, BezgelorWorld.Zone.Loot)

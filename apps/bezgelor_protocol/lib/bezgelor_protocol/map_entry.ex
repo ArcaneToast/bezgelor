@@ -16,7 +16,7 @@ defmodule BezgelorProtocol.MapEntry do
   Runs in the connection process.
   """
 
-  @compile {:no_warn_undefined, [BezgelorWorld.Bank, BezgelorWorld.Recall]}
+  @compile {:no_warn_undefined, [BezgelorWorld.Bank, BezgelorWorld.Recall, BezgelorWorld.Account.Login]}
 
   alias BezgelorProtocol.AbilityPackets
   alias BezgelorProtocol.PacketWriter

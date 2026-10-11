@@ -198,7 +198,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
       <!-- Tabs -->
       <div role="tablist" class="tabs tabs-boxed bg-base-100 p-1 w-fit">
         <button
-          :for={tab <- [:overview, :inventory, :currencies, :duels, :achievements, :titles, :reputation, :spells, :bank, :durability, :bind_point]}
+          :for={tab <- [:overview, :inventory, :currencies, :duels, :achievements, :titles, :reputation, :spells, :bank, :durability, :bind_point, :wardrobe, :pets]}
           type="button"
           role="tab"
           class={"tab #{if @active_tab == tab, do: "tab-active"}"}
@@ -240,6 +240,15 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
               <.live_component
                 module={BezgelorPortalWeb.Admin.CharacterServicesComponent}
                 id={"services-#{section}"}
+                character={@character}
+                admin={@current_account}
+                permissions={@permissions}
+                section={section}
+              />
+            <% section when section in [:wardrobe, :pets] -> %>
+              <.live_component
+                module={BezgelorPortalWeb.Admin.CharacterAppearanceComponent}
+                id={"appearance-#{section}"}
                 character={@character}
                 admin={@current_account}
                 permissions={@permissions}
@@ -1083,6 +1092,8 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
   defp load_tab_data(socket, tab) when tab in [:achievements, :titles, :reputation], do: socket
   # Bank, durability and bind point load themselves (CharacterServicesComponent).
   defp load_tab_data(socket, tab) when tab in [:bank, :durability, :bind_point], do: socket
+  # Costumes, dyes and pets load themselves (CharacterAppearanceComponent).
+  defp load_tab_data(socket, tab) when tab in [:wardrobe, :pets], do: socket
 
   defp load_tab_data(socket, :currencies) do
     character_id = socket.assigns.character.id
@@ -1108,6 +1119,8 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
   defp tab_label(:bank), do: "Bank"
   defp tab_label(:durability), do: "Durability"
   defp tab_label(:bind_point), do: "Bind point"
+  defp tab_label(:wardrobe), do: "Costumes"
+  defp tab_label(:pets), do: "Pets"
 
   defp format_datetime(nil), do: "-"
   defp format_datetime(datetime), do: Calendar.strftime(datetime, "%Y-%m-%d %H:%M")
