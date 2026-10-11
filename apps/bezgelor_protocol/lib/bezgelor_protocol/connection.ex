@@ -209,6 +209,19 @@ defmodule BezgelorProtocol.Connection do
     {:noreply, state}
   end
 
+  # The zone removed a creature from this player's view (a corpse despawned)
+  # or introduced one (a respawn): keep the visible set the creature view
+  # syncs against in step.
+  def handle_info({:forget_creature, guid}, state) do
+    {:noreply,
+     update_in(state.session_data[:visible_creatures], &MapSet.delete(&1 || MapSet.new(), guid))}
+  end
+
+  def handle_info({:remember_creature, guid}, state) do
+    {:noreply,
+     update_in(state.session_data[:visible_creatures], &MapSet.put(&1 || MapSet.new(), guid))}
+  end
+
   # The unit this player's movement controls (a dead player's ghost), or nil
   # for its own; set by the zone instance (NexusForever Player.SetControl).
   def handle_info({:control_unit, guid}, state) do

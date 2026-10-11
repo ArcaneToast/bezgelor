@@ -140,6 +140,7 @@ defmodule BezgelorWorld.Zone.Creatures do
   def in_range(%__MODULE__{} = cs, position, range, include_dead, now) do
     for {_guid, creature_state} <- cs.creatures,
         include_dead or not AI.dead?(creature_state.ai),
+        not Map.get(creature_state, :despawned, false),
         creature_state = at_current_position(creature_state, now),
         AI.distance(creature_state.entity.position, position) <= range,
         do: creature_state
@@ -268,7 +269,13 @@ defmodule BezgelorWorld.Zone.Creatures do
                 ai: AI.respawn(creature_state.ai),
                 respawn_timer: nil
             },
-            %{move: nil, leash_position: nil, announced_target: nil, next_attack_at: nil}
+            %{
+              move: nil,
+              leash_position: nil,
+              announced_target: nil,
+              next_attack_at: nil,
+              despawned: false
+            }
           )
         )
     end
@@ -317,7 +324,47 @@ defmodule BezgelorWorld.Zone.Creatures do
       if is_integer(respawn_ms) and respawn_ms > 0,
         do: Process.send_after(self(), {:respawn_creature, guid}, respawn_ms)
 
+    # The corpse goes well before the respawn, so nobody sees it stand up.
+    Process.send_after(self(), {:despawn_corpse, guid}, corpse_ms(respawn_ms))
+
     %{creature_state | ai: AI.set_dead(creature_state.ai), respawn_timer: timer}
+  end
+
+  # How long a corpse stays: 30 s, or half the respawn time if that's shorter.
+  @corpse_ms 30_000
+  defp corpse_ms(respawn_ms) when is_integer(respawn_ms) and respawn_ms > 0,
+    do: min(@corpse_ms, div(respawn_ms, 2))
+
+  defp corpse_ms(_respawn_ms), do: @corpse_ms
+
+  @doc """
+  A corpse's time is up: it leaves its viewers' clients (ServerEntityDestroy)
+  and their views, and range queries for views stop returning it until it
+  respawns.
+  """
+  @spec despawn_corpse(t(), non_neg_integer()) :: t()
+  def despawn_corpse(%__MODULE__{} = cs, guid) do
+    case Map.get(cs.creatures, guid) do
+      %{ai: %{state: :dead}} = creature_state ->
+        {:ok, writer} =
+          BezgelorProtocol.Packets.World.ServerEntityDestroy.write(
+            %BezgelorProtocol.Packets.World.ServerEntityDestroy{guid: guid},
+            BezgelorProtocol.PacketWriter.new()
+          )
+
+        data = BezgelorProtocol.PacketWriter.to_binary(writer)
+
+        for pid <- CreatureViewers.viewers(guid) do
+          BezgelorProtocol.Connection.send_packet(pid, :server_entity_destroy, data)
+          send(pid, {:forget_creature, guid})
+          CreatureViewers.remove(guid, pid)
+        end
+
+        put(cs, Map.put(creature_state, :despawned, true))
+
+      _ ->
+        cs
+    end
   end
 
   # Entering combat while patrolling or wandering: the client would keep the

@@ -1141,8 +1141,14 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   def handle_info({:respawn_creature, guid}, state) do
-    {:noreply, %{state | zone_creatures: Creatures.respawn(state.zone_creatures, guid)}}
+    state = %{state | zone_creatures: Creatures.respawn(state.zone_creatures, guid)}
+    introduce_creature(state, guid)
+    {:noreply, state}
   end
+
+  # A corpse's time is up (Zone.Creatures.despawn_corpse/2).
+  def handle_info({:despawn_corpse, guid}, state),
+    do: {:noreply, %{state | zone_creatures: Creatures.despawn_corpse(state.zone_creatures, guid)}}
 
   # A player's connection died without calling leave/2.
   def handle_info({:DOWN, ref, :process, _pid, _reason}, state) do
@@ -1383,6 +1389,28 @@ defmodule BezgelorWorld.Zone.Instance do
       {:ok, writer} = packet.__struct__.write(packet, PacketWriter.new())
       Connection.send_packet(connection, packet.__struct__.opcode(), PacketWriter.to_binary(writer))
     end
+  end
+
+  # A creature (re)appeared, e.g. respawned after its corpse despawned: players
+  # in view range that don't know it get its ServerEntityCreate now rather than
+  # at their next view sync (which only runs as they move).
+  @view_range 200.0
+  defp introduce_creature(state, guid) do
+    with %{entity: %{position: position}} = creature <- Creatures.get(state.zone_creatures, guid, now()) do
+      viewers = BezgelorWorld.CreatureViewers.viewers(guid)
+      packets = BezgelorProtocol.CreatureView.packets_for(creature)
+
+      for {player_guid, %{connection: connection}} <- state.player_info,
+          connection not in viewers,
+          %Entity{position: player_position} <- [state.entities[player_guid]],
+          distance(player_position, position) <= @view_range do
+        BezgelorWorld.CreatureViewers.add(guid, connection)
+        send(connection, {:remember_creature, guid})
+        Enum.each(packets, fn {opcode, data} -> Connection.send_packet(connection, opcode, data) end)
+      end
+    end
+
+    :ok
   end
 
   # The zone's players as creature combat sees them.

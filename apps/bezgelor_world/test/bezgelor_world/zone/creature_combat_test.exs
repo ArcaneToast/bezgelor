@@ -67,6 +67,9 @@ defmodule BezgelorWorld.Zone.CreatureCombatTest do
         receive do
           {:"$gen_cast", {:send_packet, opcode, data}} ->
             send(test, {:sent, opcode, data, ClientOracle.accepts?(opcode, data)})
+
+          {tag, guid} when tag in [:forget_creature, :remember_creature] ->
+            send(test, {tag, guid})
         end
 
         loop.(loop)
@@ -285,6 +288,31 @@ defmodule BezgelorWorld.Zone.CreatureCombatTest do
     {:ok, :damaged, _} = CreatureManager.damage_creature(w, guid, @player, 1)
     refute AI.in_combat?(CreatureManager.get_creature(guid).ai)
     CreatureViewers.remove(guid, conn)
+  end
+
+  test "a corpse despawns before the respawn, and the respawn reappears for players nearby", %{
+    zone: zone,
+    world_id: w
+  } do
+    conn = connection()
+    enter(zone, conn)
+    guid = snowstalker(w, {1030.0, 10.0, 1000.0})
+    CreatureViewers.add(guid, conn)
+    {:ok, :killed, _} = CreatureManager.damage_creature(w, guid, @player, 1_000_000)
+    await(:server_entity_death_state)
+
+    # (Timers fire after 30 s / the respawn time; trigger them directly.)
+    {:ok, pid} = BezgelorWorld.ProcessLookup.whereis(BezgelorWorld.ZoneRegistry, zone) |> then(&{:ok, &1})
+    send(pid, {:despawn_corpse, guid})
+    assert <<^guid::little-32, _::binary>> = await(:server_entity_destroy)
+    assert_receive {:forget_creature, ^guid}
+    refute conn in CreatureViewers.viewers(guid)
+    assert CreatureManager.get_creatures_in_range(w, {1030.0, 10.0, 1000.0}, 5.0, include_dead: true) == []
+
+    send(pid, {:respawn_creature, guid})
+    assert_receive {:remember_creature, ^guid}
+    assert <<^guid::little-32, _::binary>> = await(:server_entity_create)
+    assert conn in CreatureViewers.viewers(guid)
   end
 
   test "killing a creature gives experience", %{zone: zone, world_id: w} do
