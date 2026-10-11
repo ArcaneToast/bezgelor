@@ -2061,10 +2061,16 @@ defmodule BezgelorWorld.Zone.Instance do
       else
         state = change_player_auras(state, guid, &PlayerAuras.expire(&1, guid, now))
 
+        # The spell unit (properties, vitals) only for players with an aura
+        # that has a persistence prerequisite.
         case {state.player_info[guid], state.entities[guid]} do
-          {%{} = info, %Entity{} = entity} ->
-            unit = player_unit(entity, info)
-            change_player_auras(state, guid, &PlayerAuras.check_persistence(&1, guid, unit))
+          {%{auras: auras} = info, %Entity{} = entity} when map_size(auras) > 0 ->
+            if Enum.any?(Map.values(auras), &(Map.get(&1, :persistence, []) != [])) do
+              unit = player_unit(entity, info)
+              change_player_auras(state, guid, &PlayerAuras.check_persistence(&1, guid, unit))
+            else
+              state
+            end
 
           _ ->
             state

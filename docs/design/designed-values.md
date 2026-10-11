@@ -214,6 +214,21 @@ Within each area the most gameplay-relevant entries come first.
   duration (Geist 15 s) expires. Where: `zone/pets.ex`,
   `zone/creature_combat.ex` `pet_tick/4` (`@pet_follow_distance`,
   `@pet_follow_stop`). Status: designed, to tune.
+- **Transference heals its caster** by the damage dealt times dataBits05 (a
+  float, 1.0 in the kits), per hit and per DoT tick; only player casters.
+  Where: `spell/caster.ex` `transfer_heal/3`. Status: designed.
+- **ModifyAbilityCharges:** dataBits00 a Spell4Base, dataBits01 the charges
+  added (capped at the maximum). Where: `spell/support_effects.ex`,
+  `spell/charges.ex` `add/3`. Status: designed (from the Onslaught rows).
+- **An instant CCStateSet** (no duration, no flag 0x2: Interrupt, a grab's
+  Pull) interrupts the target's casts when the state interrupts; armor
+  blocks it like any interrupting CC. Where: `spell/aura_effects.ex`.
+  Status: designed.
+- **Innate passives on zone entry:** Class spell4IdInnateAbilityPassive00
+  (when its prerequisiteIdInnateAbility is met) is cast right after entry;
+  Passive01/02 (the second stance) only through their activation spells.
+  Config `:innate_passives` (default true; false in `config/test.exs`).
+  Where: `zone/instance.ex` `{:innate_passives, guid}`. Status: designed.
 - **Player shields:** full on entry; each hit's ShieldMitigationMax share
   comes off the shield first; once ShieldRebootTime has passed since the last
   hit, ShieldRegenPct of the maximum comes back per ShieldTickTime (the

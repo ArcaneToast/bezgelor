@@ -167,7 +167,12 @@ defmodule BezgelorWorld.Zone.PlayerAuras do
     %{events: events, properties: properties}
     |> put_if(stealth != nil, :stealth, stealth)
     |> put_if(armor_before != armor_after, :interrupt_armor, armor_after)
-    |> put_if(Enum.any?(events, &match?({:removed, %{absorb: true}, _}, &1)), :absorb_gone, true)
+    # (A re-cast shield replaces the old aura but keeps its new pool.)
+    |> put_if(
+      Enum.any?(events, &match?({:removed, %{absorb: true}, reason} when reason != :replaced, &1)),
+      :absorb_gone,
+      true
+    )
     |> put_if(true, :cc, for({:added, %{cc_state: cc}} when is_integer(cc) <- events, do: cc))
   end
 

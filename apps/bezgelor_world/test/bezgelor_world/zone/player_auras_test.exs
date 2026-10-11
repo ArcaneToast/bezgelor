@@ -76,6 +76,12 @@ defmodule BezgelorWorld.Zone.PlayerAurasTest do
     assert changes.absorb_gone
   end
 
+  test "a re-cast absorb replaces its aura without saying the shield is gone" do
+    {info, _, _} = PlayerAuras.apply(info(), @guid, aura(32823, 1, %{absorb: true}), 0)
+    {_info, _out, changes} = PlayerAuras.apply(info, @guid, aura(32823, 2, %{absorb: true}), 100)
+    refute Map.get(changes, :absorb_gone)
+  end
+
   test "persistence: Spell Surge's buff goes below 25 Spell Power" do
     {info, _, _} = PlayerAuras.apply(info(7), @guid, aura(47439, 1, %{duration: 0, persistence: [36425]}), 0)
     {kept, [], _} = PlayerAuras.check_persistence(info, @guid, %{vitals: %{9 => 80.0}, class: 7})

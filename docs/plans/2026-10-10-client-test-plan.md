@@ -295,6 +295,15 @@ ability charges, class resources and Focus, heals, absorbs, Gate. Steps in
 `!character resource <vital> <amount>` fills a resource (6: Psi Points /
 Volatility / Actuators / Kinetic Energy, 8: Suit Power, 9: Spell Power, 15: Focus).
 
+## O. Spell effects and auras, level 15 kits (new)
+
+Buffs and debuffs with stacks and timers, absorb icons, interrupt armor
+pips, stealth, Spell Surge, Engineer bots and the Geist, shields, knockback,
+taunt, resource decay out of combat. Per class at level 15
+(`!character level 15`, relog): steps in
+`docs/research/2026-10-10-spell-effects.md` (Client test checklist). The
+admin portal's character page has a Spells tab with the live auras.
+
 ## N. Admin portal announcements and zone instances (new)
 
 The F1 cleanup removed the invented subsystems. The portal's announcements

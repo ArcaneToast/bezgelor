@@ -63,7 +63,7 @@ defmodule BezgelorWorld.Zone.PlayerResources do
       if in_combat?,
         do: [],
         else:
-          Vital.decay(info.vitals, info.properties, get_in(info, [:character, :class]), out_of_combat_ms, ms)
+          Vital.decay(info.vitals, info.properties, info |> Map.get(:character, %{}) |> Map.get(:class), out_of_combat_ms, ms)
 
     info.vitals
     |> Vital.regen(info.properties, in_combat?, ms)
