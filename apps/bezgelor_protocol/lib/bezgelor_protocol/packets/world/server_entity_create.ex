@@ -81,6 +81,8 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   @entity_type_simple 10
   @entity_type_mailbox 12
   @entity_type_ai_turret 13
+  # BindPoint: a Transmat Terminal (NexusForever BindPointEntity)
+  @entity_type_bind_point 19
   @entity_type_player 20
   @entity_type_pet 24
   @entity_type_ghost 23
@@ -108,8 +110,17 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   """
   def mailbox_type, do: @entity_type_mailbox
 
+<<<<<<< HEAD
   @doc "EntityType Door (NexusForever DoorEntity)."
   def door_type, do: @entity_type_door
+=======
+  @doc """
+  EntityType BindPoint (a Transmat Terminal): spawned through the creature
+  pipeline like a mailbox, with the same model (the creature id alone,
+  NexusForever `BindpointEntityModel`) and no unit stats.
+  """
+  def bind_point_type, do: @entity_type_bind_point
+>>>>>>> 2499bac (feat(services): bank access, durability and repair, bind points and recall - rules, packets, handlers)
 
   # Stat enum values (from NexusForever)
   @stat_health 0
@@ -314,9 +325,15 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
     write_nonplayer_entity_model(writer, packet)
   end
 
+<<<<<<< HEAD
   # NexusForever MailboxEntityModel and DoorEntityModel: CreatureId 18 bits.
   defp write_entity_model(writer, %{entity_type: type} = packet)
        when type in [@entity_type_mailbox, @entity_type_door] do
+=======
+  # NexusForever MailboxEntityModel / BindpointEntityModel: CreatureId 18 bits.
+  defp write_entity_model(writer, %{entity_type: type} = packet)
+       when type in [@entity_type_mailbox, @entity_type_bind_point] do
+>>>>>>> 2499bac (feat(services): bank access, durability and repair, bind points and recall - rules, packets, handlers)
     PacketWriter.write_bits(writer, packet.creature_id, 18)
   end
 
@@ -880,6 +897,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
     max_health = entity.max_health || template.max_health || health
     level = entity.level || template.level || 1
 
+<<<<<<< HEAD
     mailbox? = spawn_def[:entity_type] == @entity_type_mailbox
     door? = spawn_def[:entity_type] == @entity_type_door
 
@@ -887,6 +905,13 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
     # stats captured with its spawn, no health, level or properties. A door
     # (NexusForever DoorEntity) has 101 health ("sniffs showed all doors had
     # 101hp") and its StandState: State0 (3) closed, State1 (4) open.
+=======
+    mailbox? = spawn_def[:entity_type] in [@entity_type_mailbox, @entity_type_bind_point]
+
+    # A mailbox or a bind point is a plain world entity (NexusForever
+    # MailboxEntity, BindPointEntity): only the stats captured with its spawn,
+    # no health, level or properties.
+>>>>>>> 2499bac (feat(services): bank access, durability and repair, bind points and recall - rules, packets, handlers)
     stats =
       merge_spawn_stats(
         cond do
@@ -994,7 +1019,11 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       type when type in @unit_model_types -> type
       @entity_type_mailbox -> @entity_type_mailbox
       @entity_type_pet -> @entity_type_pet
+<<<<<<< HEAD
       @entity_type_door -> @entity_type_door
+=======
+      @entity_type_bind_point -> @entity_type_bind_point
+>>>>>>> 2499bac (feat(services): bank access, durability and repair, bind points and recall - rules, packets, handlers)
       _ -> @entity_type_nonplayer
     end
   end

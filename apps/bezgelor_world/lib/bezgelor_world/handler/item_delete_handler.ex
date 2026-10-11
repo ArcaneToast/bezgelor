@@ -8,6 +8,8 @@ defmodule BezgelorWorld.Handler.ItemDeleteHandler do
 
   alias BezgelorProtocol.PacketReader
   alias BezgelorProtocol.Packets.World.ClientItemDelete
+  alias BezgelorProtocol.Packets.World.ServerItemError
+  alias BezgelorWorld.Bank.Access
   alias BezgelorWorld.Handler.InventoryHandler
   alias BezgelorWorld.Inventory
 
@@ -15,10 +17,18 @@ defmodule BezgelorWorld.Handler.ItemDeleteHandler do
   def handle(payload, state) do
     case ClientItemDelete.read(PacketReader.new(payload)) do
       {:ok, %ClientItemDelete{from: from}, _reader} ->
+        gate = Access.check(state.session_data, [from])
+
         InventoryHandler.run(state, "ClientItemDelete", fn model ->
-          case Inventory.delete(model, {from.location, from.bag_index}) do
-            {:ok, model} -> {:ok, model}
-            {:error, reason} -> {:ignore, reason}
+          with :ok <- gate,
+               {:ok, model} <- Inventory.delete(model, {from.location, from.bag_index}) do
+            {:ok, model}
+          else
+            {:error, :item_not_valid_for_slot} ->
+              {:error, %ServerItemError{item_guid: 0, error_code: :item_not_valid_for_slot}}
+
+            {:error, reason} ->
+              {:ignore, reason}
           end
         end)
 

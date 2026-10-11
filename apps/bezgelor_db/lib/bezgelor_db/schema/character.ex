@@ -69,6 +69,9 @@ defmodule BezgelorDb.Schema.Character do
           time_played_level: integer(),
           flags: integer(),
           gear_mask: integer(),
+          bind_point_id: integer(),
+          bank_slots_bought: integer(),
+          recall_ready_at: DateTime.t() | nil,
           last_online: DateTime.t() | nil,
           deleted_at: DateTime.t() | nil,
           original_name: String.t() | nil,
@@ -117,6 +120,13 @@ defmodule BezgelorDb.Schema.Character do
     # Stored as -1 (signed) which equals 0xFFFFFFFF (unsigned) in two's complement
     field :gear_mask, :integer, default: -1
 
+    # Services (BezgelorWorld.Bank, BezgelorWorld.Recall): the BindPoint.tbl row the
+    # character is bound to (0 = none), the ExtraBankSlots entitlement bought, and
+    # when the Recall cooldown ends.
+    field :bind_point_id, :integer, default: 0
+    field :bank_slots_bought, :integer, default: 0
+    field :recall_ready_at, :utc_datetime
+
     # Timestamps
     field :last_online, :utc_datetime
     field :deleted_at, :utc_datetime
@@ -129,7 +139,7 @@ defmodule BezgelorDb.Schema.Character do
   @optional_fields ~w(level location_x location_y location_z rotation_x rotation_y rotation_z
                       title active_path path_activated_at active_costume_index active_spec innate_index
                       total_xp rest_bonus_xp time_played_total time_played_level flags gear_mask
-                      last_online deleted_at original_name)a
+                      bind_point_id bank_slots_bought recall_ready_at last_online deleted_at original_name)a
 
   @doc """
   Build a changeset for creating or updating a character.

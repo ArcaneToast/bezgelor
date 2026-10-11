@@ -8,7 +8,7 @@ defmodule BezgelorWorld.Spell.PlayerProperties do
   are flat. Properties not listed take their UnitProperty2 default.
   `for_character/1` adds the equipped items' properties
   (`BezgelorWorld.ItemProperties`), as NexusForever adds item properties to the
-  base value.
+  base value; broken items (durability 0) add nothing.
   """
 
   require Logger
@@ -101,7 +101,12 @@ defmodule BezgelorWorld.Spell.PlayerProperties do
     items = items || equipped_items(character)
     base = base(Map.get(character, :class), Map.get(character, :level))
 
-    equipment = items |> Enum.map(& &1.item_id) |> BezgelorWorld.ItemProperties.sum()
+    # A broken item (durability 0, BezgelorWorld.Durability) gives no stats.
+    equipment =
+      items
+      |> Enum.reject(&BezgelorWorld.Durability.broken?/1)
+      |> Enum.map(& &1.item_id)
+      |> BezgelorWorld.ItemProperties.sum()
     Map.merge(base, equipment, fn _property, a, b -> a + b end)
   end
 

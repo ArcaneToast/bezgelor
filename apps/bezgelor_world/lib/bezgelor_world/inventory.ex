@@ -11,7 +11,7 @@ defmodule BezgelorWorld.Inventory do
   (`move/3`, `split/4`, `delete/2` on the model), and `commit/2` writes the
   difference in one transaction and returns the packets.
 
-  Locations (InventoryLocation): Equipped 0 (30 slots, bag index =
+  Locations (InventoryLocation): Equipped 0 (31 slots, bag index =
   EquippedItem), Inventory 1 (16 slots plus the size of each bag in
   EquippedItem Bag0-3), PlayerBank 2 (32 plus BankBag0-9).
   """
@@ -34,7 +34,9 @@ defmodule BezgelorWorld.Inventory do
   @bank 2
 
   # InventoryLocation capacities (NexusForever InventoryLocationAttribute)
-  @default_slots %{@equipped => 30, @inventory => 16, @bank => 32}
+  # Equipped has 31 slots: EquippedItem runs 0-30 (BankBag9 is 30). NexusForever
+  # says 30, which makes the tenth bank bag slot unusable.
+  @default_slots %{@equipped => 31, @inventory => 16, @bank => 32}
 
   @bag_slots 17..20
   @bank_bag_slots 21..30
@@ -185,6 +187,10 @@ defmodule BezgelorWorld.Inventory do
     bag.slots - map_size(bag.items)
   end
 
+  @doc "The first free slot index of a location, or nil when it is full."
+  @spec first_free(t(), non_neg_integer()) :: non_neg_integer() | nil
+  def first_free(model, location), do: first_available(model, location)
+
   defp first_available(model, location) do
     bag = model.bags[location]
     Enum.find(0..(bag.slots - 1)//1, &(not Map.has_key?(bag.items, &1)))
@@ -231,6 +237,13 @@ defmodule BezgelorWorld.Inventory do
 
       bag.slots < index + 1 ->
         :item_not_valid_for_slot
+
+      # Taking a bank bag out of its slot shrinks the bank: the items in it must
+      # still fit (the same rule as the bags in the inventory).
+      item.info.bag? and bank_bag_slot?(item.location, item.index) and
+        not bank_bag_slot?(location, index) and
+          slots_remaining(model, @bank) < item.info.max_stack ->
+        :item_bag_must_be_empty
 
       location == @inventory ->
         # Removing bag capacity must leave room for the items in the inventory.
@@ -500,15 +513,20 @@ defmodule BezgelorWorld.Inventory do
   slots (ServerItemAdd). Unlike NexusForever, which creates what fits and then
   sends ItemInventoryFull, nothing changes unless everything fits:
   `{:error, :item_inventory_full}`.
+
+  `location:` (an InventoryLocation, the Inventory by default) puts the item
+  elsewhere, e.g. the PlayerBank for a grant by an admin.
   """
-  @spec create(t(), non_neg_integer(), pos_integer(), atom()) :: {:ok, t()} | {:error, atom()}
-  def create(model, item_id, count, reason \\ :no_reason) do
+  @spec create(t(), non_neg_integer(), pos_integer(), atom(), keyword()) ::
+          {:ok, t()} | {:error, atom()}
+  def create(model, item_id, count, reason \\ :no_reason, opts \\ []) do
+    location = Keyword.get(opts, :location, @inventory)
     info = item_info(item_id)
     max = if info.stackable?, do: info.max_stack, else: 1
 
     partial =
       if info.stackable? do
-        model.bags[@inventory].items
+        model.bags[location].items
         |> Enum.sort_by(fn {index, _} -> index end)
         |> Enum.map(fn {_, item} -> item end)
         |> Enum.filter(&(&1.item_id == item_id and &1.quantity < max))
@@ -519,7 +537,7 @@ defmodule BezgelorWorld.Inventory do
     room = Enum.reduce(partial, 0, &(&2 + max - &1.quantity))
     new_stacks = div(max(count - room, 0) + max - 1, max)
 
-    if new_stacks > slots_remaining(model, @inventory) do
+    if new_stacks > slots_remaining(model, location) do
       {:error, :item_inventory_full}
     else
       {model, count} =
@@ -534,16 +552,19 @@ defmodule BezgelorWorld.Inventory do
           end
         end)
 
-      {:ok, add_stacks(model, item_id, info, count, max, reason)}
+      {:ok, add_stacks(model, item_id, info, count, max, reason, location)}
     end
   end
 
-  defp add_stacks(model, _item_id, _info, 0, _max, _reason), do: model
+  defp add_stacks(model, _item_id, _info, 0, _max, _reason, _location), do: model
 
-  defp add_stacks(model, item_id, info, count, max, reason) do
+  defp add_stacks(model, item_id, info, count, max, reason, location) do
     quantity = min(count, max)
-    model = add_new(model, item_id, info, quantity, first_available(model, @inventory), reason)
-    add_stacks(model, item_id, info, count - quantity, max, reason)
+
+    model =
+      add_new(model, item_id, info, quantity, first_available(model, location), reason, %{}, location)
+
+    add_stacks(model, item_id, info, count - quantity, max, reason, location)
   end
 
   @doc """
@@ -555,18 +576,18 @@ defmodule BezgelorWorld.Inventory do
   def add(model, item_id, quantity, reason \\ :no_reason, attrs \\ %{}) do
     case first_available(model, @inventory) do
       nil -> {:error, :item_inventory_full}
-      index -> {:ok, add_new(model, item_id, item_info(item_id), quantity, index, reason, attrs)}
+      index -> {:ok, add_new(model, item_id, item_info(item_id), quantity, index, reason, attrs, @inventory)}
     end
   end
 
-  defp add_new(model, item_id, info, quantity, index, reason, attrs \\ %{}) do
+  defp add_new(model, item_id, info, quantity, index, reason, attrs, location) do
     ref = model.next_ref
 
     item = %{
       id: {:new, ref},
       item_id: item_id,
       quantity: quantity,
-      location: @inventory,
+      location: location,
       index: index,
       stored: Map.merge(%{durability: 100, bound: false}, attrs),
       info: info
@@ -621,6 +642,22 @@ defmodule BezgelorWorld.Inventory do
       %{location: @inventory} = item -> {:ok, model |> remove_item(item) |> delete_item(item, reason), item}
       _ -> {:error, :not_in_bags}
     end
+  end
+
+  @doc """
+  Set an item's durability (percent of its maximum): the model changes and the
+  client is told (ServerItemDurabilityUpdate).
+  """
+  @spec set_durability(t(), map(), non_neg_integer()) :: t()
+  def set_durability(model, item, percent) do
+    stored = Map.put(item.stored, :durability, percent)
+
+    model
+    |> put(%{item | stored: stored})
+    |> push(%BezgelorProtocol.Packets.World.ServerItemDurabilityUpdate{
+      item_guid: item.id,
+      durability: BezgelorWorld.Durability.fraction(percent)
+    })
   end
 
   @doc "Reduce an item's stack (e.g. part of a stack sold); ServerItemStackCountUpdate."
@@ -693,7 +730,12 @@ defmodule BezgelorWorld.Inventory do
                  do: [{:max_stack, before.stored, now.info.max_stack}],
                  else: []
 
-            place ++ quantity ++ bag_size
+            durability =
+              if Map.get(now.stored, :durability) != Map.get(before.stored, :durability),
+                do: [{:durability, before.stored, now.stored.durability}],
+                else: []
+
+            place ++ quantity ++ bag_size ++ durability
         end
       end)
 

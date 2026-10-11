@@ -1,0 +1,224 @@
+defmodule BezgelorWorld.Handler.RepairHandler do
+  @moduledoc """
+  ClientRepairItems (0x014C): repair one item or everything at the vendor the
+  player has open (`BezgelorWorld.Repair`). The vendor must still be within
+  reach (`BezgelorWorld.Interaction`); otherwise ServerGenericError
+  `VendorTooFar`. Guild-funded repairs (a guild id in the message) aren't
+  supported (no guilds yet) and are ignored with a warning.
+
+  Logs `[Repair]` and emits `[:bezgelor, :repair, :done]` telemetry with the
+  credits paid and the number of items.
+  """
+  @behaviour BezgelorProtocol.Handler
+
+  alias BezgelorProtocol.PacketReader
+  alias BezgelorProtocol.Packets.World.{ClientRepairItems, ServerGenericError}
+  alias BezgelorWorld.Handler.InventoryHandler
+  alias BezgelorWorld.{Interaction, Repair, Vendor}
+
+  require Logger
+
+  @impl true
+  def handle(payload, state) do
+    case ClientRepairItems.read(PacketReader.new(payload)) do
+      {:ok, %ClientRepairItems{guild_id: guild_id} = request, _} when guild_id != 0 ->
+        Logger.warning("[Repair] guild repair not supported: #{inspect(request)}")
+        {:ok, state}
+
+      {:ok, request, _} ->
+        repair(request, state)
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  defp repair(request, state) do
+    session = state.session_data
+    unit = Vendor.selected_unit()
+
+    if unit && Interaction.near?(session, unit) do
+      InventoryHandler.run(state, "ClientRepairItems", fn model, money ->
+        result = Repair.repair(model, money, request.item_guid)
+        report(result, session, request, model)
+        result
+      end)
+    else
+      Logger.warning(
+        "[Repair] #{session[:character_name]} asked for a repair without a vendor in reach " <>
+          "(unit #{inspect(unit)})"
+      )
+
+      InventoryHandler.reply(
+        [%ServerGenericError{error: ServerGenericError.vendor_too_far()}],
+        state
+      )
+    end
+  end
+
+  defp report({:ok, _model, deltas, _packets}, session, request, model) do
+    paid = deltas |> Enum.map(fn {_currency, delta} -> -delta end) |> Enum.sum()
+    items = length(Repair.repairable(model))
+
+    Logger.info(
+      "[Repair] #{session[:character_name]} repaired " <>
+        "#{if request.item_guid == 0, do: "#{items} item(s)", else: "item #{request.item_guid}"} " <>
+        "for #{paid} copper (the client expected #{request.price})"
+    )
+
+    :telemetry.execute(
+      [:bezgelor, :repair, :done],
+      %{copper: paid, items: if(request.item_guid == 0, do: items, else: 1)},
+      %{character_id: session[:character_id]}
+    )
+  end
+
+  defp report({:error, _}, session, request, _model),
+    do:
+      Logger.warning(
+        "[Repair] #{session[:character_name]} can't afford the repair (#{inspect(request)})"
+      )
+
+  defp report({:ignore, reason}, session, _request, _model),
+    do: Logger.info("[Repair] #{session[:character_name]}: nothing repaired (#{inspect(reason)})")
+end
+
+defmodule BezgelorWorld.Handler.BindHandler do
+  @moduledoc """
+  ClientCastBindPointSpell (0x0098): the player confirmed binding to a Transmat
+  Terminal (`BezgelorWorld.Recall.bind/3`). On success ServerBindPoint (which
+  makes `GameLib.HasBindPoint()` true) and a System chat line; a refusal
+  (too far, wrong faction, not a terminal) is a System chat line and changes
+  nothing.
+  """
+  @behaviour BezgelorProtocol.Handler
+
+  alias BezgelorProtocol.PacketReader
+  alias BezgelorProtocol.Packets.World.{ClientCastBindPointSpell, ServerBindPoint}
+  alias BezgelorProtocol.Packets.World.Chat.ServerChat
+  alias BezgelorWorld.Handler.InventoryHandler
+  alias BezgelorWorld.{BindPoint, Recall}
+
+  require Logger
+
+  @impl true
+  def handle(payload, state) do
+    case ClientCastBindPointSpell.read(PacketReader.new(payload)) do
+      {:ok, request, _} -> bind(request, state)
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  defp bind(request, state) do
+    session = state.session_data
+
+    with character_id when not is_nil(character_id) <- session[:character_id],
+         {:ok, bind_point} <- Recall.bind(session, character_id, request.unit_id) do
+      Logger.info(
+        "[Recall] #{session[:character_name]} bound to #{bind_point.name} " <>
+          "(bind point #{bind_point.id}, world #{bind_point.world_id})"
+      )
+
+      :telemetry.execute([:bezgelor, :recall, :bound], %{count: 1}, %{
+        character_id: character_id,
+        bind_point_id: bind_point.id
+      })
+
+      state = update_character(state, bind_point.id)
+
+      InventoryHandler.reply(
+        [
+          %ServerBindPoint{bind_point_id: bind_point.id},
+          ServerChat.system("Your recall point is now #{BindPoint.name(bind_point.id)}.")
+        ],
+        state
+      )
+    else
+      nil ->
+        {:ok, state}
+
+      {:error, reason} ->
+        Logger.warning(
+          "[Recall] #{session[:character_name]} could not bind to unit #{request.unit_id}: #{reason}"
+        )
+
+        InventoryHandler.reply([ServerChat.system(refusal(reason))], state)
+    end
+  end
+
+  defp update_character(state, bind_point_id) do
+    case state.session_data[:character] do
+      %{} = character ->
+        put_in(state.session_data[:character], Map.put(character, :bind_point_id, bind_point_id))
+
+      _ ->
+        state
+    end
+  end
+
+  defp refusal(:too_far), do: "You are too far from the Transmat Terminal."
+  defp refusal(:wrong_faction), do: "You can't bind to that Transmat Terminal."
+  defp refusal(_), do: "You can't bind your recall point there."
+end
+
+defmodule BezgelorWorld.Handler.StuckHandler do
+  @moduledoc """
+  ClientStuck (0x0831): the Recall button and the /stuck window
+  (`BezgelorWorld.Recall.start/3`). `RecallBind` and `RecallHouse` start the
+  recall cast in the zone; the free-suicide unstuck (`RecallDeath`) isn't
+  supported yet and is logged. A recall that can't start (no bind point, no
+  residence) is a System chat line.
+  """
+  @behaviour BezgelorProtocol.Handler
+
+  alias BezgelorProtocol.PacketReader
+  alias BezgelorProtocol.Packets.World.ClientStuck
+  alias BezgelorProtocol.Packets.World.Chat.ServerChat
+  alias BezgelorWorld.Handler.InventoryHandler
+  alias BezgelorWorld.Recall
+
+  require Logger
+
+  @impl true
+  def handle(payload, state) do
+    case ClientStuck.read(PacketReader.new(payload)) do
+      {:ok, %ClientStuck{action: action, cast_id: cast_id}, _} -> stuck(action, cast_id, state)
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  defp stuck(action, cast_id, state) do
+    case action do
+      1 -> recall(:recall_bind, cast_id, state)
+      2 -> recall(:recall_house, cast_id, state)
+      other -> unsupported(other, state)
+    end
+  end
+
+  defp recall(kind, cast_id, state) do
+    session = state.session_data
+
+    case Recall.start(session, kind, cast_id) do
+      :ok ->
+        Logger.info("[Recall] #{session[:character_name]} started #{kind} (cast #{cast_id})")
+        {:ok, state}
+
+      {:error, reason} ->
+        Logger.warning("[Recall] #{session[:character_name]} #{kind} refused: #{reason}")
+        InventoryHandler.reply([ServerChat.system(refusal(reason))], state)
+    end
+  end
+
+  defp unsupported(action, state) do
+    Logger.warning(
+      "[Recall] #{state.session_data[:character_name]}: ClientStuck action #{action} isn't supported"
+    )
+
+    {:ok, state}
+  end
+
+  defp refusal(:no_bind_point), do: "You haven't bound your recall point yet."
+  defp refusal(:unknown_bind_point), do: "Your bind point can't be found."
+  defp refusal(:no_residence), do: "You don't have a residence to recall to."
+  defp refusal(_), do: "You can't recall right now."
+end

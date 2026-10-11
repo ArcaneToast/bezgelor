@@ -689,7 +689,11 @@ defmodule BezgelorWorld.Spell.Caster do
         # queues the map change, which happens after the cast has finished;
         # so does a summoned mount (added to the map at its next update).
         {teleports, effect_actions} =
-          Enum.split_with(effect_actions, &match?({tag, _, _} when tag in [:teleport, :summon_mount], &1))
+          Enum.split_with(effect_actions, fn
+            {tag, _, _} when tag in [:teleport, :summon_mount] -> true
+            {:recall, _} -> true
+            _ -> false
+          end)
 
         # Spells the tables don't link but the ability's tooltip does
         # (Spell.DesignedLinks: Pulse Blast's Volatility), at the last execution.
@@ -1281,9 +1285,17 @@ defmodule BezgelorWorld.Spell.Caster do
 
     location =
       case type do
+        # A Teleport without a WorldLocation is the Recall spell: to the bind
+        # point (the zone resolves it, BezgelorWorld.Zone.ServiceHooks.recall/2).
         @effect_teleport ->
-          with {:ok, location} <- Teleport.world_location(Map.get(effect, :dataBits00, 0)),
-               do: {:ok, %{location | rotation: nil}}
+          case Map.get(effect, :dataBits00, 0) do
+            0 ->
+              {:ok, :recall}
+
+            world_location ->
+              with {:ok, location} <- Teleport.world_location(world_location),
+                   do: {:ok, %{location | rotation: nil}}
+          end
 
         @effect_rapid_transport ->
           with node_id when is_integer(node_id) <- params[:taxi_node],
@@ -1292,6 +1304,11 @@ defmodule BezgelorWorld.Spell.Caster do
       end
 
     case {Map.get(t.unit, :type), location} do
+      {:player, {:ok, :recall}} ->
+        info = %{entry: effect, effect_unique_id: effect_id}
+        targets = List.replace_at(targets, index, %{t | effects: t.effects ++ [info]})
+        {targets, actions ++ [{:recall, t.unit.guid}], proxies}
+
       {:player, {:ok, location}} ->
         info = %{entry: effect, effect_unique_id: effect_id}
         targets = List.replace_at(targets, index, %{t | effects: t.effects ++ [info]})

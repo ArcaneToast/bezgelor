@@ -29,7 +29,9 @@ defmodule BezgelorProtocol.Packets.World.ServerPlayerCreate do
   pets_count          : uint32
   pets[]              : Pet struct
   input_key_set       : uint32
-  unknown_bc          : uint16
+  bind_point_id       : uint16 - BindPoint.tbl id (0 = none): the client keeps it as the
+                        player's bind point (WildStar64 0x1403b5f80 stores struct +0xd4 in
+                        the field GameLib.HasBindPoint() tests)
   active_costume_idx  : int32 (signed)
   unknown_c4          : uint32
   unknown_c8          : uint32
@@ -65,7 +67,11 @@ defmodule BezgelorProtocol.Packets.World.ServerPlayerCreate do
             inventory: [],
             money: %{},
             # [{Faction2 id, reputation amount}] (NexusForever ReputationManager)
-            reputations: []
+            reputations: [],
+            # BindPoint.tbl id the character is bound to (0 = none)
+            bind_point_id: 0,
+            # [{EntitlementType, count}] (NexusForever CharacterEntitlementManager)
+            entitlements: []
 
   @type t :: %__MODULE__{
           xp: non_neg_integer(),
@@ -83,7 +89,9 @@ defmodule BezgelorProtocol.Packets.World.ServerPlayerCreate do
           matching_flags: non_neg_integer(),
           inventory: [map()],
           money: %{pos_integer() => non_neg_integer()},
-          reputations: [{non_neg_integer(), number()}]
+          reputations: [{non_neg_integer(), number()}],
+          bind_point_id: non_neg_integer(),
+          entitlements: [{non_neg_integer(), non_neg_integer()}]
         }
 
   @impl true
@@ -124,8 +132,8 @@ defmodule BezgelorProtocol.Packets.World.ServerPlayerCreate do
       |> PacketWriter.write_bits(0, 32)
       # Input key set
       |> PacketWriter.write_bits(packet.input_key_set, 32)
-      # Unknown BC (uint16)
-      |> PacketWriter.write_bits(0, 16)
+      # Bind point id (uint16): what GameLib.HasBindPoint() tests
+      |> PacketWriter.write_bits(packet.bind_point_id, 16)
       # Active costume index (int32 - signed, -1 = none)
       |> write_signed_int32(packet.active_costume_index)
       # Unknown C4
@@ -142,11 +150,20 @@ defmodule BezgelorProtocol.Packets.World.ServerPlayerCreate do
       |> PacketWriter.write_bits(if(packet.is_pvp_server, do: 1, else: 0), 1)
       # Matching eligibility flags
       |> PacketWriter.write_bits(packet.matching_flags, 32)
-      # Character entitlements count
-      |> PacketWriter.write_bits(0, 32)
+      # Character entitlements: count, then [Entitlement 14 bits, Count 32 bits]
+      |> PacketWriter.write_bits(length(packet.entitlements), 32)
+      |> write_entitlements(packet.entitlements)
       |> PacketWriter.flush_bits()
 
     {:ok, writer}
+  end
+
+  defp write_entitlements(writer, entitlements) do
+    Enum.reduce(entitlements, writer, fn {entitlement, count}, w ->
+      w
+      |> PacketWriter.write_bits(entitlement, 14)
+      |> PacketWriter.write_bits(count, 32)
+    end)
   end
 
   defp write_reputations(writer, reputations) do
@@ -199,8 +216,19 @@ defmodule BezgelorProtocol.Packets.World.ServerPlayerCreate do
       active_costume_index: character.active_costume_index || -1,
       inventory: inventory,
       money: money,
-      reputations: reputations
+      reputations: reputations,
+      bind_point_id: Map.get(character, :bind_point_id) || 0,
+      entitlements: entitlements(character)
     }
+  end
+
+  # The character's entitlements (NexusForever CharacterEntitlementManager):
+  # ExtraBankSlots (27) is the number of bank bag slots bought.
+  defp entitlements(character) do
+    case Map.get(character, :bank_slots_bought) do
+      count when is_integer(count) and count > 0 -> [{27, count}]
+      _ -> []
+    end
   end
 
   # NexusForever Player.GetItemProficiencies: the Class table's

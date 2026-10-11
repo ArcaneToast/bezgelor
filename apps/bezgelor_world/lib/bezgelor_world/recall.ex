@@ -1,0 +1,199 @@
+defmodule BezgelorWorld.Recall do
+  @moduledoc """
+  Binding to a Transmat Terminal and recalling to the bind point. Neither is in
+  NexusForever beyond the message names; the rules are the client's.
+
+  ## Binding
+
+  Right-clicking a Transmat Terminal (an entity of type BindPoint, 19) casts
+  "Bind to Transmat Terminal" (Spell4 8566, range 10) in the client, whose
+  ClientSideInteraction 175 asks "Are you sure you want to bind your recall point
+  to this Transmat Terminal?". On Yes the client sends ClientCastBindPointSpell
+  (cast id, unit id). The server checks the unit is a terminal in the player's
+  zone within reach (`BezgelorWorld.Interaction`), that the player's faction
+  fits the bind point (`BezgelorWorld.BindPoint`), stores the bind point and
+  answers ServerBindPoint (which is what makes `GameLib.HasBindPoint()` true:
+  the Recall button and the Stuck window's Bind button appear).
+
+  ## Recalling
+
+  The Recall button and the Stuck window send ClientStuck (`RecallBind`, cast
+  id). The client already checked it can cast the recall spell; the server
+  starts that cast in the player's zone: Spell4 49881 "Recall - Transmat
+  [10s cast]" (GameFormula 971), a 10 second cast with a 20 minute cooldown
+  (SpellCoolDown 168, shared with the hearthstone spell 8568 "Recall -
+  Transmat"), whose effect 65 (Teleport) without a WorldLocation takes the
+  caster to its bind point. Moving breaks the cast, as for any cast. A cooldown
+  still running refuses the cast (the caster's cooldown check), as does a missing
+  bind point.
+
+  The cooldown outlives a logout (`characters.recall_ready_at`).
+
+  ## Recall to house (hook)
+
+  `RecallHouse` casts Spell4 49882 (GameFormula 972; effect 22). Housing isn't
+  here yet: `house_destination/1` answers `{:error, :no_residence}` unless the
+  housing system sets its hook (`config :bezgelor_world, :house_destination_fun`).
+  """
+
+  alias BezgelorData.Store
+  alias BezgelorDb.CharacterServices
+  alias BezgelorWorld.{BindPoint, Interaction}
+  alias BezgelorWorld.Zone.Instance, as: ZoneInstance
+
+  require Logger
+
+  # GameFormula 971 / 972 dataint0 (the client's own defaults 0xC2D9 / 0xC2DA).
+  @spell_recall_bind 49881
+  @spell_recall_house 49882
+  # Spells sharing SpellCoolDown 168 (the bind recall cooldown group).
+  @bind_cooldown_group 168
+  @bind_cooldown_spells [8568, 49881]
+  @default_cooldown_ms 1_200_000
+
+  @doc "Spell4 id the client casts for a recall to the bind point."
+  def spell_bind, do: @spell_recall_bind
+
+  @doc "Spell4 id of the recall to the residence."
+  def spell_house, do: @spell_recall_house
+
+  @doc "The Recall cooldown in milliseconds (SpellCoolDown 168)."
+  @spec cooldown_ms() :: pos_integer()
+  def cooldown_ms, do: Store.get_spell_cooldown_time(@bind_cooldown_group) || @default_cooldown_ms
+
+  # -- binding ----------------------------------------------------------------------
+
+  @doc """
+  Bind a character to the terminal `unit_id`. `{:ok, bind_point}` or
+  `{:error, reason}`: `:no_unit` (not in the zone), `:not_a_terminal`,
+  `:too_far`, `:unknown_bind_point` (no known place), `:wrong_faction`.
+  """
+  @spec bind(map(), non_neg_integer(), non_neg_integer()) ::
+          {:ok, BindPoint.t()} | {:error, atom()}
+  def bind(session, character_id, unit_id) do
+    with {:ok, unit} <- Interaction.unit(session, unit_id) |> or_else(:no_unit),
+         id when is_integer(id) <- BindPoint.for_creature(unit.creature_id) || {:error, :not_a_terminal},
+         true <- unit.entity_type == BindPoint.entity_type() || {:error, :not_a_terminal},
+         true <- Interaction.in_range?(session, unit.position) || {:error, :too_far},
+         %{} = bind_point <- BindPoint.get(id) || {:error, :unknown_bind_point},
+         true <-
+           BindPoint.faction_allowed?(bind_point, faction(session)) || {:error, :wrong_faction},
+         :ok <- CharacterServices.set_bind_point(character_id, id) do
+      {:ok, bind_point}
+    else
+      {:error, _} = error -> error
+      _ -> {:error, :not_a_terminal}
+    end
+  end
+
+  defp or_else({:ok, _} = ok, _reason), do: ok
+  defp or_else(:error, reason), do: {:error, reason}
+
+  defp faction(session) do
+    case session[:character] do
+      %{faction_id: faction_id} -> faction_id
+      _ -> 0
+    end
+  end
+
+  # -- recalling --------------------------------------------------------------------
+
+  @doc """
+  Start the recall cast for a ClientStuck action (`:recall_bind` or
+  `:recall_house`). `:ok` once the cast is handed to the zone, or
+  `{:error, reason}` (`:no_bind_point`, `:no_residence`).
+  """
+  @spec start(map(), :recall_bind | :recall_house, non_neg_integer()) :: :ok | {:error, atom()}
+  def start(session, :recall_bind, cast_id) do
+    case destination(session[:character_id]) do
+      {:ok, _location} -> cast(session, @spell_recall_bind, cast_id)
+      {:error, _} = error -> error
+    end
+  end
+
+  def start(session, :recall_house, cast_id) do
+    case house_destination(session[:character_id]) do
+      {:ok, _location} -> cast(session, @spell_recall_house, cast_id)
+      {:error, _} = error -> error
+    end
+  end
+
+  defp cast(session, spell4_id, cast_id) do
+    with world_id when not is_nil(world_id) <- session[:world_id],
+         guid when not is_nil(guid) <- session[:entity_guid] do
+      ZoneInstance.cast_spell({world_id, session[:instance_id] || 1}, guid, %{
+        spell4_id: spell4_id,
+        tier: 1,
+        target_id: 0,
+        client_cast_id: cast_id
+      })
+
+      :ok
+    else
+      _ -> {:error, :not_in_world}
+    end
+  end
+
+  @doc """
+  Where a recall takes a character: its bind point, as a Teleport location.
+  `{:error, :no_bind_point}` without one, `{:error, :unknown_bind_point}` when
+  the bind point has no known place.
+  """
+  @spec destination(integer() | nil) :: {:ok, map()} | {:error, atom()}
+  def destination(character_id) when is_integer(character_id) do
+    case CharacterServices.get(character_id) do
+      %{bind_point_id: id} when id > 0 ->
+        case BindPoint.get(id) do
+          nil -> {:error, :unknown_bind_point}
+          bind_point -> {:ok, BindPoint.arrival(bind_point)}
+        end
+
+      _ ->
+        {:error, :no_bind_point}
+    end
+  end
+
+  def destination(_), do: {:error, :no_bind_point}
+
+  @doc """
+  Where a recall to the residence would take a character. Housing isn't built:
+  without a hook it is `{:error, :no_residence}`. The housing system sets
+  `config :bezgelor_world, :house_destination_fun` to a one-argument function
+  (character id) returning `{:ok, location}` or `{:error, reason}`; the Recall
+  House spell's Teleport effect (Spell4 49882 effect 22) is still to be wired
+  to it then.
+  """
+  @spec house_destination(integer() | nil) :: {:ok, map()} | {:error, atom()}
+  def house_destination(character_id) do
+    case Application.get_env(:bezgelor_world, :house_destination_fun) do
+      fun when is_function(fun, 1) -> fun.(character_id)
+      _ -> {:error, :no_residence}
+    end
+  end
+
+  @doc """
+  The recall happened (the cast's Teleport effect ran): start the persisted
+  cooldown. Returns the new `recall_ready_at`.
+  """
+  @spec cooldown_started(integer(), DateTime.t()) :: DateTime.t()
+  def cooldown_started(character_id, now \\ DateTime.utc_now()) do
+    ready_at = DateTime.add(now, cooldown_ms(), :millisecond)
+    _ = CharacterServices.set_recall_ready_at(character_id, ready_at)
+    ready_at
+  end
+
+  @doc """
+  The spell cooldowns a character logs in with because of the Recall cooldown:
+  `%{spell4_id => remaining_ms}` (empty when it is over).
+  """
+  @spec persisted_cooldowns(map(), DateTime.t()) :: %{non_neg_integer() => pos_integer()}
+  def persisted_cooldowns(character, now \\ DateTime.utc_now()) do
+    case CharacterServices.recall_remaining_ms(
+           %{recall_ready_at: Map.get(character, :recall_ready_at)},
+           now
+         ) do
+      0 -> %{}
+      ms -> Map.new(@bind_cooldown_spells, &{&1, ms})
+    end
+  end
+end

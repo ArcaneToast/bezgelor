@@ -261,6 +261,11 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
             ),
           else: denied(state)
 
+      [category | args] when category in ["bank", "durability", "bindpoint", "recall"] ->
+        if allowed?(state) or BezgelorWorld.Services.Commands.public?(category, args),
+          do: BezgelorWorld.Services.Commands.run(category, args, state),
+          else: denied(state)
+
       ["help" | _] ->
         reply(
           state,
@@ -271,7 +276,9 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
             "activate <path> | unlock <path>] | !mount unlock|summon <spell4Id> | !mount dismount | " <>
             "!achievement grant|revoke|progress|info | !title add|revoke|set|clear|all|none|list | " <>
             "!reputation add|set|reset|list | " <>
-            "!script list|errors|reload|signal <name>|cinematic <name>|damage <percent>"
+            "!script list|errors|reload|signal <name>|cinematic <name>|damage <percent> | " <>
+            "!bank [buyslot|slots <n>|give <id> [n]] | " <>
+            "!durability [set <pct>|repair] | !bindpoint [set <id>|clear] | !recall reset"
         )
 
       [] ->

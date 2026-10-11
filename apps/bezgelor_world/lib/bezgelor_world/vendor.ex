@@ -26,7 +26,7 @@ defmodule BezgelorWorld.Vendor do
     ServerVendorItemsUpdated
   }
 
-  alias BezgelorWorld.Inventory
+  alias BezgelorWorld.{Durability, Inventory}
 
   require Logger
 
@@ -70,6 +70,25 @@ defmodule BezgelorWorld.Vendor do
     else
       {:ok, f1026} = Store.get_game_formula(1026)
       [{@credits, floor(vendor_amount(item) * f1026.datafloat0)}, {@credits, 0}]
+    end
+  end
+
+  @doc """
+  The item's base value in copper: its explicit credits buy price, else the
+  calculated one (`ItemInfo.CalculateVendorAmount`, GameFormula 1078). What
+  `BezgelorWorld.Durability` scales a repair cost with.
+  """
+  @spec item_value(non_neg_integer()) :: non_neg_integer()
+  def item_value(item_id) do
+    case Store.get(:items, item_id) do
+      {:ok, item} ->
+        case buy_price(item_id) do
+          [{@credits, amount} | _] when amount > 0 -> amount
+          _ -> max(floor(vendor_amount(item)), 0)
+        end
+
+      :error ->
+        0
     end
   end
 
@@ -126,6 +145,10 @@ defmodule BezgelorWorld.Vendor do
   @doc false
   def session, do: Process.get(@session_key, %{vendor: nil, buyback: [], next_id: 1})
 
+  @doc "The unit guid of the vendor the connection last opened, or nil."
+  @spec selected_unit() :: non_neg_integer() | nil
+  def selected_unit, do: session()[:unit]
+
   defp put_session(session), do: Process.put(@session_key, session)
 
   @doc false
@@ -152,7 +175,7 @@ defmodule BezgelorWorld.Vendor do
   @spec open(non_neg_integer(), non_neg_integer()) :: {:ok, struct()} | :error
   def open(creature_id, guid) do
     with {:ok, vendor} <- Store.get_entity_vendor(creature_id) do
-      put_session(%{session() | vendor: vendor})
+      put_session(session() |> Map.put(:vendor, vendor) |> Map.put(:unit, guid))
 
       {:ok,
        %ServerVendorItemsUpdated{
@@ -259,12 +282,7 @@ defmodule BezgelorWorld.Vendor do
          %{} = item <-
            Inventory.get_item(model, location.location, location.bag_index) || {:ignore, :no_item} do
       quantity = if quantity == 0 or quantity > item.quantity, do: item.quantity, else: quantity
-      multiplier = vendor.sell_price_multiplier * quantity
-
-      currency =
-        for {type, amount} <- sell_price(item.item_id),
-            type != 0 and amount > 0,
-            do: {type, trunc(amount * multiplier)}
+      currency = sale_currency(item, vendor.sell_price_multiplier, quantity)
 
       model =
         if quantity < item.quantity do
@@ -291,6 +309,30 @@ defmodule BezgelorWorld.Vendor do
       {:ignore, _} = ignore -> ignore
     end
   end
+
+  @doc """
+  What selling `quantity` of a stored item to a vendor with `multiplier` pays,
+  `[{currency_type_id, amount}]`, as the client prices it (`Item:GetSellPrice`,
+  WildStar64 `0x14041bcc0`): per unit and per sell entry, credits are
+  `trunc(amount * multiplier)` less the item's repair cost at its current
+  durability, not below 0; other currencies pay their amount as listed. The
+  total is the unit price times the quantity.
+  """
+  @spec sale_currency(map(), number(), pos_integer()) :: [{non_neg_integer(), non_neg_integer()}]
+  def sale_currency(item, multiplier, quantity) do
+    percent = Durability.percent(item.stored)
+
+    for {type, amount} <- sell_price(item.item_id),
+        type != 0 and amount > 0,
+        unit = unit_sale(item.item_id, type, amount, multiplier, percent),
+        unit > 0,
+        do: {type, unit * quantity}
+  end
+
+  defp unit_sale(item_id, @credits, amount, multiplier, percent),
+    do: Durability.sell_price(item_id, amount, multiplier, percent)
+
+  defp unit_sale(_item_id, _type, amount, _multiplier, _percent), do: amount
 
   # -- buyback ---------------------------------------------------------------------
 

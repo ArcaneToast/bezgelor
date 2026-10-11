@@ -269,6 +269,33 @@ defmodule BezgelorProtocol.Connection do
     {:noreply, state}
   end
 
+  # Work that must happen in this player's own process, serialised with the
+  # player's own messages (admin actions on an online character from the
+  # portal: the bank, repairs, the bind point). `fun` gets the connection state
+  # and returns `{result, packets, state}` with `packets` as `{opcode, payload}`
+  # to send; the caller gets `{ref, result}` back. A crash in `fun` is reported
+  # to the caller and never takes the connection down.
+  def handle_info({:run, from, ref, fun}, state) when is_function(fun, 1) do
+    {reply, state} =
+      try do
+        {result, packets, state} = fun.(state)
+
+        state =
+          Enum.reduce(packets, state, fn {opcode, payload}, acc ->
+            do_send_encrypted_world_packet(acc, opcode, payload)
+          end)
+
+        {result, state}
+      rescue
+        error ->
+          Logger.warning("[Connection] run failed: #{Exception.message(error)}")
+          {{:error, Exception.message(error)}, state}
+      end
+
+    send(from, {ref, reply})
+    {:noreply, state}
+  end
+
   # Never let an unexpected message crash the player's connection.
   def handle_info(msg, state) do
     Logger.warning(

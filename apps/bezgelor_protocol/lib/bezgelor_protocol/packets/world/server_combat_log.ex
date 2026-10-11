@@ -17,6 +17,10 @@ defmodule BezgelorProtocol.Packets.World.ServerCombatLog do
       CombatLogHeal (type 12): heal and overheal amounts, absorption (unused
       by the client, NexusForever), effect type (8 bits), cast data.
     * `{:absorption, %{amount, cast_data}}` - CombatLogAbsorption (type 0).
+    * `{:durability_loss, %{unit_id, amount}}` - CombatLogDurabilityLoss (type
+      29): unit id (uint32) and an amount (float). The client's combat log shows
+      "Your equipped items suffer a minor durability loss" when it is the
+      player's own unit.
 
   Cast data (CombatLogCastData): caster id, target id (uint32), spell4 id (18 bits),
   combat result (4 bits).
@@ -30,6 +34,7 @@ defmodule BezgelorProtocol.Packets.World.ServerCombatLog do
   @type_heal 12
   @type_deflect 17
   @type_mount 25
+  @type_durability_loss 29
 
   defstruct [:entry]
 
@@ -80,6 +85,14 @@ defmodule BezgelorProtocol.Packets.World.ServerCombatLog do
      |> PacketWriter.write_uint32(Map.get(h, :absorption, 0))
      |> PacketWriter.write_bits(Map.get(h, :effect_type, 0), 8)
      |> write_cast_data(h.cast_data)}
+  end
+
+  def write(%__MODULE__{entry: {:durability_loss, d}}, writer) do
+    {:ok,
+     writer
+     |> PacketWriter.write_bits(@type_durability_loss, 6)
+     |> PacketWriter.write_uint32(d.unit_id)
+     |> PacketWriter.write_float32(Map.get(d, :amount, 0.0) * 1.0)}
   end
 
   def write(%__MODULE__{entry: {:absorption, a}}, writer) do

@@ -62,7 +62,16 @@ defmodule BezgelorProtocol.Opcode do
     # messages next to ServerFlightPathUpdate (0x0188).
     {:client_purchase_flight_path, 0x00FF, "ClientPurchaseFlightPath"},
     {:server_flight_path_add, 0x0186, "ServerFlightPathAdd"},
-    {:server_flight_path_clear, 0x0187, "ServerFlightPathClear"}
+    {:server_flight_path_clear, 0x0187, "ServerFlightPathClear"},
+    # Services (docs/research/2026-10-11-services.md), from the client's pack and
+    # unpack functions: the repair request (Global RepairItemVendor /
+    # RepairAllItemsVendor, three u64), its confirmation (RepairItemCompleted),
+    # the bind point the player is bound to (sets GameLib.HasBindPoint) and an
+    # item's new durability (ItemDurabilityUpdate).
+    {:client_repair_items, 0x014C, "ClientRepairItems"},
+    {:server_repair_completed, 0x014D, "ServerRepairCompleted"},
+    {:server_bind_point, 0x016D, "ServerBindPoint"},
+    {:server_item_durability_update, 0x01A7, "ServerItemDurabilityUpdate"}
   ]
 
   # NexusForever has two names for 0x07DF; prefer the one our code uses.

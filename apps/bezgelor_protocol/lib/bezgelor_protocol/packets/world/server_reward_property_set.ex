@@ -27,6 +27,9 @@ defmodule BezgelorProtocol.Packets.World.ServerRewardPropertySet do
 
   ## Common RewardPropertyTypes
 
+  - 13: BankSlots - Number of bank bag slots (what `GameLib.GetNumBankBagSlots()`
+    returns: the client looks the property up in the map this packet fills,
+    WildStar64 `0x1403b4d60`)
   - 29: CharacterSlots - Number of character slots available
   """
 
@@ -35,6 +38,7 @@ defmodule BezgelorProtocol.Packets.World.ServerRewardPropertySet do
   alias BezgelorProtocol.PacketWriter
 
   # RewardPropertyType values
+  @bank_slots 13
   @character_slots 29
 
   # RewardPropertyModifierValueType
@@ -132,6 +136,17 @@ defmodule BezgelorProtocol.Packets.World.ServerRewardPropertySet do
           value: slots
         }
       ]
+    }
+  end
+
+  @doc """
+  Create a packet with the bank bag slots property (the client's
+  `GameLib.GetNumBankBagSlots()`).
+  """
+  @spec with_bank_slots(non_neg_integer()) :: t()
+  def with_bank_slots(slots) do
+    %__MODULE__{
+      properties: [%RewardProperty{id: @bank_slots, data: 0, type: @discrete, value: slots}]
     }
   end
 
