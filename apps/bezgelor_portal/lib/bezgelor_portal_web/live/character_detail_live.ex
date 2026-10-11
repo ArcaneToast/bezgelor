@@ -18,7 +18,7 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
   alias BezgelorDb.{Characters, Inventory}
   alias BezgelorPortal.GameData
 
-  @tabs ~w(overview inventory currencies duels)a
+  @tabs ~w(overview inventory currencies duels achievements titles reputation)a
 
   @impl true
   def mount(%{"id" => id}, _session, socket) do
@@ -116,12 +116,16 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
   defp tab_label(:inventory), do: "Inventory"
   defp tab_label(:currencies), do: "Currencies"
   defp tab_label(:duels), do: "Duels"
+  defp tab_label(:achievements), do: "Achievements"
+  defp tab_label(:titles), do: "Titles"
+  defp tab_label(:reputation), do: "Reputation"
 
   # Render tab content based on active tab
   defp render_tab_content(%{active_tab: :overview} = assigns), do: render_overview(assigns)
   defp render_tab_content(%{active_tab: :inventory} = assigns), do: render_inventory(assigns)
   defp render_tab_content(%{active_tab: :currencies} = assigns), do: render_currencies(assigns)
   defp render_tab_content(%{active_tab: :duels} = assigns), do: render_duels(assigns)
+  defp render_tab_content(%{active_tab: _} = assigns), do: render_progress(assigns)
 
   # Duels tab (read-only)
   defp render_duels(assigns) do
@@ -133,6 +137,21 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
         <.duel_history duels={@duels} />
       </div>
     </div>
+    """
+  end
+
+  # Achievements, titles and reputation: the admin page's read-only view.
+  defp render_progress(assigns) do
+    ~H"""
+    <.live_component
+      module={BezgelorPortalWeb.Admin.CharacterProgressComponent}
+      id={"progress-#{@active_tab}"}
+      character={@character}
+      admin={nil}
+      permissions={[]}
+      section={@active_tab}
+      viewer={:player}
+    />
     """
   end
 
@@ -494,6 +513,7 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
   end
 
   defp load_tab_data(socket, :currencies), do: socket
+  defp load_tab_data(socket, tab) when tab in [:achievements, :titles, :reputation], do: socket
 
   defp load_tab_data(socket, :duels) do
     id = socket.assigns.character.id
@@ -503,7 +523,7 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
   # Event handlers
   @impl true
   def handle_event("switch_tab", %{"tab" => tab}, socket)
-      when tab in ["overview", "inventory", "currencies", "duels"] do
+      when tab in ["overview", "inventory", "currencies", "duels", "achievements", "titles", "reputation"] do
     tab = String.to_existing_atom(tab)
 
     socket =

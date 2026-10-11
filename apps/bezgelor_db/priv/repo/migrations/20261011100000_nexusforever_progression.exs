@@ -13,9 +13,9 @@ defmodule BezgelorDb.Repo.Migrations.NexusforeverProgression do
   #   * character_reputations: NexusForever `character_reputation` (FactionId,
   #     Amount).
   #
-  # The invented per-account title list was dropped by the F1 cleanup; its
-  # `accounts.active_title_id` column goes here (the active title is a
-  # character's choice).
+  # (`accounts.active_title_id`, left behind by the invented per-account title
+  # list, stays as the F1 cleanup kept it: dropping it would break any server
+  # still running code that selects it. Nothing reads it.)
   def up do
     alter table(:achievements) do
       add :data0, :bigint, null: false, default: 0
@@ -58,17 +58,9 @@ defmodule BezgelorDb.Repo.Migrations.NexusforeverProgression do
     end
 
     create unique_index(:character_reputations, [:character_id, :faction_id])
-
-    alter table(:accounts) do
-      remove :active_title_id
-    end
   end
 
   def down do
-    alter table(:accounts) do
-      add :active_title_id, :integer
-    end
-
     drop table(:character_reputations)
     drop table(:character_titles)
 

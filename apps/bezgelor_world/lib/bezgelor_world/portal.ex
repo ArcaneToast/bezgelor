@@ -230,7 +230,7 @@ defmodule BezgelorWorld.Portal do
 
   # ============================================================================
   # Duels (BezgelorWorld.Zone.Duels; history in BezgelorDb.Duels)
-  # ============================================================================
+  # =====================================================================
 
   @doc """
   Duels in progress in every zone instance: id, zone_id, instance_id, phase
@@ -310,6 +310,50 @@ defmodule BezgelorWorld.Portal do
       {:ok, flags}
     end
   end
+
+=======
+  # Progression: achievements, titles, reputation (BezgelorWorld.Progress)
+  # ============================================================================
+
+  @doc """
+  A character's progression state for the portal: `{:ok, state, online?}`.
+  An online character's comes from its tracker (what the client sees); an
+  offline one's from the database.
+  """
+  @spec progress_state(non_neg_integer()) ::
+          {:ok, BezgelorWorld.Progress.Engine.t(), boolean()} | {:error, :no_character}
+  def progress_state(character_id) do
+    online? = BezgelorWorld.Progress.whereis(character_id) != nil
+
+    with {:ok, state} <- BezgelorWorld.Progress.state(character_id), do: {:ok, state, online?}
+  end
+
+  @doc """
+  Change a character's progression (see `BezgelorWorld.Progress.Engine.command/3`
+  for the commands). An online player's client is told at once; an offline
+  character's stored data is changed. Logged and counted as
+  `[:bezgelor, :portal, :progress]`; the LiveView writes the audit log.
+  """
+  @spec progress_command(non_neg_integer(), tuple()) :: :ok | {:error, term()}
+  def progress_command(character_id, command) do
+    result = BezgelorWorld.Progress.command(character_id, command)
+
+    Logger.info(
+      "[Portal] Progress #{elem(command, 0)} for character #{character_id}: #{inspect(result)}"
+    )
+
+    :telemetry.execute([:bezgelor, :portal, :progress], %{count: 1}, %{
+      character_id: character_id,
+      command: elem(command, 0),
+      ok: result == :ok
+    })
+
+    result
+  end
+
+  @doc "Who completed each achievement first, oldest first (the realm-first board)."
+  @spec first_completions(pos_integer()) :: [map()]
+  def first_completions(limit \\ 20), do: BezgelorDb.Achievements.first_completions(limit: limit)
 
   # ============================================================================
   # Server status

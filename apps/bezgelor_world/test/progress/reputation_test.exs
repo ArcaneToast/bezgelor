@@ -1,0 +1,132 @@
+defmodule BezgelorWorld.Progress.ReputationTest do
+  @moduledoc """
+  Reputation rules: the client's level ladder (read from the client binary),
+  the stored bounds, what a quest is worth, and what a kill is worth.
+  """
+  use ExUnit.Case, async: true
+
+  alias BezgelorWorld.Progress.Reputation
+  alias BezgelorWorld.Quest.Info
+
+  describe "levels (client function 0x1407a2a00)" do
+    test "the boundaries" do
+      assert Enum.map([-32_000, -31_999, -16_000, -8_000, -4_000, -2_000], &Reputation.level/1) ==
+               [0, 1, 1, 2, 3, 4]
+
+      assert Enum.map([-1_999, 0, 1_999, 2_000], &Reputation.level/1) == [5, 5, 5, 6]
+      assert Enum.map([4_000, 8_000, 16_000, 31_999, 32_000, 100_000], &Reputation.level/1) == [7, 8, 9, 9, 10, 10]
+    end
+
+    test "names are the client's texts 12345-12355" do
+      for {level, name} <- Reputation.levels() do
+        {:ok, text} = BezgelorData.get_text(12345 + level)
+        assert text == name
+      end
+
+      assert Reputation.level_name(10) == "Beloved"
+      assert Reputation.level_name(0) == "Reviled"
+    end
+
+    test "standing: the bar's bounds" do
+      assert %{level: 6, name: "Liked", min: 2000.0, max: 4000.0} = Reputation.standing(2500)
+      assert %{level: 5, name: "Neutral", min: -2000.0, max: 2000.0} = Reputation.standing(0)
+      assert %{level: 10, name: "Beloved", min: 32000.0, max: 42000.0} = Reputation.standing(40_000)
+      assert %{level: 0, name: "Reviled"} = Reputation.standing(-40_000)
+      assert %{level: 4, name: "Wary", min: -4000.0, max: -2000.0} = Reputation.standing(-2500)
+    end
+
+    test "amounts are bounded" do
+      assert Reputation.clamp(1.0e9) == 42_000.0
+      assert Reputation.clamp(-1.0e9) == -42_000.0
+    end
+  end
+
+  describe "apply_delta" do
+    test "a cap cuts a gain and stops further ones, losses are not capped" do
+      assert {%{1 => 90.0}, %{delta: 90.0}} = Reputation.apply_delta(%{}, 1, 100, cap: 90)
+      assert {%{1 => 90.0}, nil} = Reputation.apply_delta(%{1 => 90.0}, 1, 5, cap: 90)
+      assert {%{1 => 85.0}, %{delta: -5.0}} = Reputation.apply_delta(%{1 => 90.0}, 1, -5, cap: 90)
+    end
+
+    test "reports the levels before and after" do
+      assert {_, %{old_level: 5, new_level: 6}} = Reputation.apply_delta(%{260 => 1_900.0}, 260, 200)
+    end
+  end
+
+  describe "factions" do
+    test "tracked: Faction2 flag bit 0 clear and a name" do
+      assert Reputation.tracked?(260)
+      # 1135: flag bit 0 set; 0 and 99999 do not exist
+      refute Reputation.tracked?(1135)
+      refute Reputation.tracked?(99_999)
+    end
+
+    test "window factions sit under a tab and are not headers" do
+      assert Reputation.reputation_faction?(260)
+      # Settlements (974) is a header; Player (165) is a combat root
+      refute Reputation.reputation_faction?(974)
+      refute Reputation.reputation_faction?(165)
+    end
+
+    test "names come from the client text table" do
+      assert Reputation.name(260) == "The Algoroc Accord"
+      assert Reputation.name(99_999) == "Faction 99999"
+    end
+  end
+
+  describe "kills" do
+    test "the enemies of a settlement earn its reputation for a player it does not fight" do
+      # Deadstar Marauders (797) -> The Algoroc Accord (260)
+      assert 260 in Reputation.kill_factions(797, 167)
+      # The Dominion (166) is at war with Algoroc: no reputation for them
+      refute 260 in Reputation.kill_factions(797, 166)
+      assert {5.0, 4000.0} = Reputation.kill_settings()
+    end
+
+    test "creatures nobody opposes earn nothing" do
+      assert Reputation.kill_factions(0, 167) == []
+      # "Friendly To All" (219), the faction of 22,099 creatures
+      assert Reputation.kill_factions(219, 167) == []
+    end
+
+    test "the amount and cap come from config" do
+      Application.put_env(:bezgelor_world, :kill_reputation, amount: 9, cap: 1000)
+      on_exit(fn -> Application.delete_env(:bezgelor_world, :kill_reputation) end)
+      assert {9.0, 1000.0} = Reputation.kill_settings()
+    end
+  end
+
+  describe "quest rewards" do
+    defp rewards(quest_id) do
+      {:ok, info} = Info.get(quest_id)
+      Info.reward_reputations(info)
+    end
+
+    test "a quest column with no override is difficulty x the level's base" do
+      # 4949 Tree Hugger: difficulty 2 (x0.5), conLevel 6 (base 376) -> 188
+      assert rewards(4949) == [{260, 188}]
+    end
+
+    test "a quest column with an override gives the override" do
+      # 6611 Hunter and Shiny Gatherer: 125 with faction 915 (its second column,
+      # faction 927, has no override: difficulty 3 x level 6's 376)
+      assert rewards(6611) == [{915, 125}, {927, 376}]
+    end
+
+    test "Quest2Reward type 2 rows are added, and win over a column for the same faction" do
+      # 1808 has only a row (The Algoroc Accord, 200)
+      assert rewards(1808) == [{260, 200}]
+      # 3890 has a row (Protostar 755, 50) and a column (916: difficulty 2 x level 16's 226)
+      assert Enum.sort(rewards(3890)) == [{755, 50}, {916, 113}]
+      # no faction appears twice
+      for quest_id <- [1808, 3890, 4949, 6611, 8829, 3177] do
+        factions = Enum.map(rewards(quest_id), &elem(&1, 0))
+        assert factions == Enum.uniq(factions)
+      end
+    end
+
+    test "quests without any give none" do
+      assert rewards(3480) == []
+    end
+  end
+end
