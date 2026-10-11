@@ -3,22 +3,26 @@ defmodule BezgelorProtocol.ClientOracle do
   Checks server packet bytes against the real WildStar client's own parser.
 
   Runs the client's unpack function for a message (located by the Ghidra message
-  table) under the Unicorn CPU emulator, via `unicorn_oracle.py` from the local
-  reverse-engineering workspace. Neither the client binary nor the decompiled
+  table) under the Unicorn CPU emulator, via our `tools/community/oracle/oracle.py`
+  in batch mode: a small pool of long-lived Python workers
+  (`BezgelorProtocol.ClientOracle.Pool`, `ORACLE_WORKERS`, default 4), one
+  message per line. A process per packet saturated the machine when several
+  test runs checked hundreds of packets at once. Neither the client binary nor the decompiled
   material is part of this repository, so tests using this are tagged
   `:client_oracle` and skipped when the files aren't present.
 
   Configure with:
     * `WILDSTAR_CLIENT_EXE` (default `$XDG_DATA_HOME/bezgelor/client/Client64/WildStar64.exe`)
     * `WILDSTAR_ORACLE_DIR` (default `$XDG_DATA_HOME/bezgelor/re/ghidra`; must contain
-      `venv/bin/python`, `scripts/unicorn_oracle.py`, `message_table.csv`)
+      `venv/bin/python` (with unicorn) and `message_table.csv`)
+    * `ORACLE_WORKERS` (default 4): batch workers per test run
   """
 
   alias BezgelorProtocol.{Opcode, PacketWriter}
 
   @doc "Are the client binary and oracle available on this machine?"
   def available? do
-    Enum.all?([exe(), python(), script(), Path.join(dir(), "message_table.csv")], &File.exists?/1)
+    Enum.all?([exe(), python(), script(), table()], &File.exists?/1)
   end
 
   @doc """
@@ -30,11 +34,18 @@ defmodule BezgelorProtocol.ClientOracle do
   def unpack(opcode, payload) when is_atom(opcode) and is_binary(payload) do
     id = opcode |> Opcode.to_integer() |> Integer.to_string(16)
 
-    case System.cmd(python(), ["-I", script(), exe(), id, Base.encode16(payload)],
-           stderr_to_stdout: true
-         ) do
-      {out, 0} -> parse(out)
-      {out, _} -> {:error, String.trim(out)}
+    case BezgelorProtocol.ClientOracle.Pool.unpack(id, Base.encode16(payload)) do
+      {:ok, %{"error" => error}} ->
+        {:error, error}
+
+      {:ok, %{"hresult" => 0} = r} ->
+        {:ok, %{consumed_bits: r["consumed_bits"], total_bits: r["total_bits"], struct: r["struct"]}}
+
+      {:ok, %{"hresult" => hr}} ->
+        {:error, "client unpack returned HRESULT 0x#{Integer.to_string(hr, 16)}"}
+
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 
@@ -67,25 +78,6 @@ defmodule BezgelorProtocol.ClientOracle do
     PacketWriter.to_binary(writer)
   end
 
-  defp parse(out) do
-    with [_, hr, c, t] <-
-           Regex.run(~r/HRESULT=0x([0-9a-fA-F]+) consumed_bits=(\d+) of (\d+)/, out) do
-      struct_hex = with [_, h] <- Regex.run(~r/struct\(\d+ bytes\): ([0-9a-f]*)/, out), do: h
-
-      if String.to_integer(hr, 16) == 0,
-        do:
-          {:ok,
-           %{
-             consumed_bits: String.to_integer(c),
-             total_bits: String.to_integer(t),
-             struct: struct_hex
-           }},
-        else: {:error, "client unpack returned HRESULT 0x#{hr}"}
-    else
-      _ -> {:error, String.trim(out)}
-    end
-  end
-
   defp exe,
     do:
       System.get_env(
@@ -94,6 +86,120 @@ defmodule BezgelorProtocol.ClientOracle do
       )
 
   defp dir, do: System.get_env("WILDSTAR_ORACLE_DIR", Path.expand("$XDG_DATA_HOME/bezgelor/re/ghidra"))
-  defp python, do: Path.join(dir(), "venv/bin/python")
-  defp script, do: Path.join(dir(), "scripts/unicorn_oracle.py")
+  @doc false
+  def python, do: Path.join(dir(), "venv/bin/python")
+  @doc false
+  def script, do: Path.expand("../../../../tools/community/oracle/oracle.py", __DIR__)
+  @doc false
+  def table, do: Path.join(dir(), "message_table.csv")
+  @doc false
+  def exe_path, do: exe()
+end
+
+defmodule BezgelorProtocol.ClientOracle.Pool do
+  @moduledoc false
+  # A few long-lived `oracle.py --batch` workers per test run. Started on first
+  # use; requests are spread round-robin; each worker answers one line per
+  # request, in order.
+
+  alias BezgelorProtocol.ClientOracle
+
+  @call_timeout 120_000
+
+  def unpack(id_hex, payload_hex) do
+    workers = workers()
+    n = :atomics.add_get(counter(), 1, 1)
+    worker = elem(workers, rem(n, tuple_size(workers)))
+    GenServer.call(worker, {:unpack, id_hex, payload_hex}, @call_timeout)
+  catch
+    :exit, reason -> {:error, "oracle worker exited: #{inspect(reason)}"}
+  end
+
+  defp workers do
+    case :persistent_term.get({__MODULE__, :workers}, nil) do
+      nil -> start()
+      workers -> workers
+    end
+  end
+
+  defp counter, do: :persistent_term.get({__MODULE__, :counter})
+
+  # Serialised so concurrent first callers start one pool.
+  defp start do
+    :global.trans({__MODULE__, self()}, fn ->
+      case :persistent_term.get({__MODULE__, :workers}, nil) do
+        nil ->
+          size = String.to_integer(System.get_env("ORACLE_WORKERS", "4"))
+
+          workers =
+            for _ <- 1..size do
+              {:ok, pid} = GenServer.start(__MODULE__.Worker, [])
+              pid
+            end
+            |> List.to_tuple()
+
+          :persistent_term.put({__MODULE__, :counter}, :atomics.new(1, []))
+          :persistent_term.put({__MODULE__, :workers}, workers)
+          workers
+
+        workers ->
+          workers
+      end
+    end)
+  end
+
+  defmodule Worker do
+    @moduledoc false
+    use GenServer
+
+    @impl true
+    def init(_) do
+      Process.flag(:trap_exit, true)
+      {:ok, %{port: open()}}
+    end
+
+    @impl true
+    def handle_call({:unpack, id, hex}, _from, %{port: port} = state) do
+      true = Port.command(port, [id, " ", hex, "\n"])
+
+      case read_line(port, []) do
+        {:ok, line} ->
+          {:reply, decode(line), state}
+
+        {:error, reason} ->
+          {:reply, {:error, reason}, %{state | port: open()}}
+      end
+    end
+
+    @impl true
+    def handle_info({:EXIT, _port, _reason}, state), do: {:noreply, state}
+    def handle_info(_msg, state), do: {:noreply, state}
+
+    defp open do
+      Port.open({:spawn_executable, ClientOracle.python()}, [
+        :binary,
+        :exit_status,
+        {:line, 1_048_576},
+        args: ["-I", ClientOracle.script(), ClientOracle.exe_path(), "--batch", "--table", ClientOracle.table()]
+      ])
+    end
+
+    defp read_line(port, acc) do
+      receive do
+        {^port, {:data, {:eol, chunk}}} -> {:ok, IO.iodata_to_binary(Enum.reverse([chunk | acc]))}
+        {^port, {:data, {:noeol, chunk}}} -> read_line(port, [chunk | acc])
+        {^port, {:exit_status, status}} -> {:error, "oracle exited with status #{status}"}
+      after
+        60_000 -> {:error, "oracle timeout"}
+      end
+    end
+
+    # Lines that aren't JSON (a warning on start-up) are skipped by the caller's retry.
+    defp decode(line) do
+      case Jason.decode(line) do
+        {:ok, map} when is_map(map) -> {:ok, map}
+        _ -> {:error, "oracle said: " <> String.slice(line, 0, 300)}
+      end
+    end
+  end
 end
