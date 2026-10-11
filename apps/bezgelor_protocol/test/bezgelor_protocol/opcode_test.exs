@@ -17,7 +17,7 @@ defmodule BezgelorProtocol.OpcodeTest do
     test "resolves legacy aliases" do
       assert Opcode.to_integer(:client_hello_auth_realm) == 0x0592
       assert Opcode.to_integer(:server_world_enter) == 0x00AD
-      assert Opcode.to_integer(:client_npc_interact) == 0x07EA
+      assert Opcode.to_integer(:server_quest_list) == 0x035F
     end
 
     test "raises for invented opcodes" do

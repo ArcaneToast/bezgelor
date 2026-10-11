@@ -43,7 +43,6 @@ defmodule BezgelorWorld.EventDispatcher do
       })
   """
 
-  alias BezgelorWorld.Quest.SessionQuestManager
   alias BezgelorWorld.Path.SessionPathManager
 
   require Logger
@@ -64,22 +63,17 @@ defmodule BezgelorWorld.EventDispatcher do
   """
   @spec dispatch(session_data(), event_type(), event_data()) :: {session_data(), [packet()]}
   def dispatch(session_data, event_type, event_data) do
-    # Process quest objectives
-    {session_after_quests, quest_packets} =
-      SessionQuestManager.process_game_event(session_data, event_type, event_data)
-
-    # Process path missions
+    # Quest objectives are no longer driven from here: quests live in the
+    # player's zone instance (BezgelorWorld.Zone.PlayerQuests, a NexusForever
+    # QuestManager port) and are updated by kills and interactions there.
     {session_after_paths, path_packets} =
-      SessionPathManager.process_game_event(session_after_quests, event_type, event_data)
+      SessionPathManager.process_game_event(session_data, event_type, event_data)
 
-    # Log if any progress was made
-    if quest_packets != [] or path_packets != [] do
-      Logger.debug(
-        "Event #{event_type} generated #{length(quest_packets)} quest + #{length(path_packets)} path packets"
-      )
+    if path_packets != [] do
+      Logger.debug("Event #{event_type} generated #{length(path_packets)} path packets")
     end
 
-    {session_after_paths, quest_packets ++ path_packets}
+    {session_after_paths, path_packets}
   end
 
   @doc """

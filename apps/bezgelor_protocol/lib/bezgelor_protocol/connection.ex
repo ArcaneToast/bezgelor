@@ -1,8 +1,6 @@
 defmodule BezgelorProtocol.Connection do
   @compile {:no_warn_undefined,
             [
-              BezgelorWorld.Quest.SessionQuestManager,
-              BezgelorWorld.Quest.QuestPersistence,
               BezgelorWorld.WorldManager,
               BezgelorWorld.VisibilityBroadcaster,
               BezgelorWorld.Zone.Instance
@@ -43,12 +41,8 @@ defmodule BezgelorProtocol.Connection do
   alias BezgelorProtocol.{Framing, Opcode, PacketWriter}
   alias BezgelorCrypto.PacketCrypt
   alias BezgelorDb.Characters
-  alias BezgelorWorld.Quest.{QuestPersistence, SessionQuestManager}
 
   @behaviour :ranch_protocol
-
-  # Persist dirty quests every 30 seconds
-  @quest_persist_interval 30_000
 
   # ServerHello packet protocol constants (WildStar specific)
   @auth_version 16042
@@ -169,43 +163,9 @@ defmodule BezgelorProtocol.Connection do
     {:stop, :normal, %{state | state: :disconnected}}
   end
 
-  # Handle game events for quest progress tracking
-  def handle_info({:game_event, event_type, event_data}, state) do
-    {session_data, packets} =
-      SessionQuestManager.process_game_event(
-        state.session_data,
-        event_type,
-        event_data
-      )
-
-    # Send any generated packets to client
-    state = %{state | session_data: session_data}
-
-    state =
-      Enum.reduce(packets, state, fn {opcode, packet_data}, acc ->
-        do_send_packet(acc, opcode, packet_data)
-      end)
-
-    {:noreply, state}
-  end
-
-  # Periodic quest persistence timer
-  def handle_info(:persist_quests, state) do
-    state = persist_dirty_quests(state)
-    # Schedule next persistence
-    timer = Process.send_after(self(), :persist_quests, @quest_persist_interval)
-    {:noreply, %{state | quest_persist_timer: timer}}
-  end
-
-  # Schedule persistence timer when entering world (only if not already scheduled)
-  def handle_info(:schedule_quest_persistence, state) do
-    if is_nil(state.quest_persist_timer) do
-      timer = Process.send_after(self(), :persist_quests, @quest_persist_interval)
-      {:noreply, %{state | quest_persist_timer: timer}}
-    else
-      {:noreply, state}
-    end
-  end
+  # Game events (CombatBroadcaster) used to drive the session quest tracker.
+  # Quests now live in the player's zone instance (BezgelorWorld.Zone.PlayerQuests).
+  def handle_info({:game_event, _event_type, _event_data}, state), do: {:noreply, state}
 
   # Handle packets sent as structs (from handlers like AchievementHandler)
   def handle_info({:send_packet, packet}, state) when is_struct(packet) do
@@ -772,7 +732,6 @@ defmodule BezgelorProtocol.Connection do
       character = get_in(state.session_data, [:character])
 
       if character && character.id do
-        QuestPersistence.persist_on_logout(character.id, state.session_data)
         persist_position_on_logout(character, state.session_data)
       end
 
@@ -815,20 +774,6 @@ defmodule BezgelorProtocol.Connection do
   catch
     # Zone instance gone or busy: fall back to the connection's own copy.
     :exit, _ -> state
-  end
-
-  # Persist dirty quests and return updated state
-  defp persist_dirty_quests(state) do
-    character = get_in(state.session_data, [:character])
-
-    if character && character.id do
-      {:ok, _success_count, _failure_count, updated_session_data} =
-        QuestPersistence.persist_dirty_quests(character.id, state.session_data)
-
-      %{state | session_data: updated_session_data}
-    else
-      state
-    end
   end
 
   # Persist character position on logout

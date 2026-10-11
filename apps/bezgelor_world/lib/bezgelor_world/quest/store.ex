@@ -1,0 +1,31 @@
+defmodule BezgelorWorld.Quest.Store do
+  @moduledoc """
+  Persistence for a player's quests, experience and currency, used by the zone
+  instance that owns the player (`BezgelorWorld.Zone.PlayerQuests`). Writes are
+  made as changes happen (NexusForever saves on a timer; writing through keeps
+  a zone change - leave one zone, enter the next - consistent).
+
+  The implementation is `Application.get_env(:bezgelor_world, :quest_store)`,
+  default `BezgelorWorld.Quest.DbStore`. Tests use `BezgelorWorld.Quest.MemoryStore`.
+
+  Quests are `BezgelorWorld.Quest.QuestLog` quest maps
+  (`%{id, state, flags, objectives, reset}`).
+  """
+
+  @callback load(character_id :: integer()) :: [map()]
+  @callback save_quest(character_id :: integer(), quest :: map()) :: :ok
+  @callback delete_quest(character_id :: integer(), quest_id :: integer()) :: :ok
+  @callback complete_quest(character_id :: integer(), quest :: map()) :: :ok
+  @callback save_experience(character_id :: integer(), total_xp :: integer(), level :: integer()) ::
+              :ok
+  @callback add_currency(
+              character_id :: integer(),
+              currency_type :: integer(),
+              amount :: integer()
+            ) ::
+              {:ok, new_total :: non_neg_integer()} | {:error, term()}
+
+  @doc "The configured implementation."
+  @spec impl() :: module()
+  def impl, do: Application.get_env(:bezgelor_world, :quest_store, BezgelorWorld.Quest.DbStore)
+end

@@ -1,0 +1,130 @@
+defmodule BezgelorWorld.Quest.DbStore do
+  @moduledoc """
+  `BezgelorWorld.Quest.Store` on the database (`BezgelorDb.Quests`,
+  `BezgelorDb.Characters`). Database errors are logged, not raised: they
+  must not take down the zone instance that owns the player.
+  """
+  @behaviour BezgelorWorld.Quest.Store
+
+  alias BezgelorDb.{Characters, Quests}
+  alias BezgelorWorld.Quest.QuestLog
+
+  require Logger
+
+  @db_states %{1 => :accepted, 2 => :complete, 4 => :failed}
+  @states Map.new(@db_states, fn {k, v} -> {v, k} end)
+
+  # NexusForever CurrencyType -> CharacterCurrency field
+  @currency_fields %{1 => :gold}
+
+  @impl true
+  def load(character_id) do
+    active =
+      for row <- Quests.get_active_quests(character_id) ++ failed(character_id) do
+        progress = row.progress || %{}
+
+        objectives =
+          (progress["objectives"] || [])
+          |> Enum.sort_by(& &1["index"])
+          |> Enum.map(&(&1["current"] || 0))
+
+        %{
+          id: row.quest_id,
+          state: Map.get(@states, row.state, 1),
+          flags: progress["state_flags"] || 0,
+          objectives: objectives,
+          reset: nil
+        }
+      end
+
+    completed =
+      for history <- Quests.get_history(character_id) do
+        completed_at = history.last_completion || history.completed_at
+
+        reset =
+          case BezgelorWorld.Quest.Info.get(history.quest_id) do
+            {:ok, info} when not is_nil(completed_at) ->
+              QuestLog.next_reset(BezgelorWorld.Quest.Info.repeat_period(info), completed_at)
+
+            _ ->
+              nil
+          end
+
+        %{id: history.quest_id, state: 3, flags: 0, objectives: [], reset: reset}
+      end
+
+    active ++ completed
+  rescue
+    error ->
+      Logger.error(
+        "Could not load quests for character #{character_id}: #{Exception.message(error)}"
+      )
+
+      []
+  end
+
+  defp failed(character_id) do
+    import Ecto.Query
+
+    BezgelorDb.Schema.Quest
+    |> where([q], q.character_id == ^character_id and q.state == :failed)
+    |> BezgelorDb.Repo.all()
+  end
+
+  @impl true
+  def save_quest(character_id, quest) do
+    case Map.fetch(@db_states, quest.state) do
+      {:ok, state} ->
+        safely("save quest #{quest.id}", fn ->
+          Quests.save_quest_state(character_id, quest.id, state, quest.objectives, quest.flags)
+        end)
+
+      :error ->
+        # Mentioned/Ignored aren't stored (communicator messages aren't ported).
+        :ok
+    end
+  end
+
+  @impl true
+  def delete_quest(character_id, quest_id),
+    do: safely("delete quest #{quest_id}", fn -> Quests.delete_quest(character_id, quest_id) end)
+
+  @impl true
+  def complete_quest(character_id, quest),
+    do:
+      safely("complete quest #{quest.id}", fn -> Quests.complete_quest(character_id, quest.id) end)
+
+  @impl true
+  def save_experience(character_id, total_xp, level),
+    do:
+      safely("save experience", fn -> Characters.set_experience(character_id, total_xp, level) end)
+
+  @impl true
+  def add_currency(character_id, currency_type, amount) do
+    case Map.fetch(@currency_fields, currency_type) do
+      {:ok, field} ->
+        case Characters.add_currency(character_id, field, amount) do
+          {:ok, currency} -> {:ok, Map.fetch!(currency, field)}
+          error -> error
+        end
+
+      :error ->
+        {:error, {:unsupported_currency, currency_type}}
+    end
+  rescue
+    error -> {:error, Exception.message(error)}
+  end
+
+  defp safely(what, fun) do
+    case fun.() do
+      {:error, reason} -> Logger.error("Quest store: could not #{what}: #{inspect(reason)}")
+      _ -> :ok
+    end
+
+    :ok
+  rescue
+    error ->
+      Logger.error("Quest store: could not #{what}: #{Exception.message(error)}")
+      :ok
+  end
+end

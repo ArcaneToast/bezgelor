@@ -3,7 +3,7 @@ defmodule BezgelorWorld.Integration.DialogueIntegrationTest do
 
   alias BezgelorWorld.GossipManager
   alias BezgelorWorld.Handler.NpcHandler
-  alias BezgelorProtocol.Packets.World.{ClientNpcInteract, ServerDialogStart, ServerChatNpc}
+  alias BezgelorProtocol.Packets.World.{ClientEntityInteract, ServerDialogStart, ServerChatNpc}
 
   @moduletag :integration
 
@@ -18,11 +18,11 @@ defmodule BezgelorWorld.Integration.DialogueIntegrationTest do
           end
         end)
 
-      # Use a test NPC GUID with dialogue event
-      packet = %ClientNpcInteract{npc_guid: 1000, event: 37}
-      session_data = %{character_id: 1, zone_instance: nil}
+      # TalkTo (0x25) answers ServerDialogStart (NexusForever ClientEntityInteractionHandler)
+      packet = %ClientEntityInteract{unit_id: 1000, type: 0x25}
+      session_data = %{character_id: 1}
 
-      NpcHandler.handle_interact(connection_pid, 1, packet, session_data)
+      NpcHandler.handle_interact(connection_pid, packet, session_data)
 
       assert_receive {:packet_sent, %ServerDialogStart{dialog_unit_id: 1000}}, 1000
     end
@@ -39,11 +39,11 @@ defmodule BezgelorWorld.Integration.DialogueIntegrationTest do
           end
         end)
 
-      # Event 49 = vendor, should not trigger DialogStart
-      packet = %ClientNpcInteract{npc_guid: 2000, event: 49}
-      session_data = %{character_id: 1, zone_instance: nil}
+      # Type 0x31 = vendor, should not trigger DialogStart
+      packet = %ClientEntityInteract{unit_id: 2000, type: 0x31}
+      session_data = %{character_id: 1}
 
-      NpcHandler.handle_interact(connection_pid, 1, packet, session_data)
+      NpcHandler.handle_interact(connection_pid, packet, session_data)
 
       # Should not receive DialogStart for vendor event
       refute_receive {:packet_sent, %ServerDialogStart{}}, 200

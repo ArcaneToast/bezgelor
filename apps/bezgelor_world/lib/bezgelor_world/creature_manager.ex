@@ -33,6 +33,7 @@ defmodule BezgelorWorld.CreatureManager do
   alias BezgelorCore.{AI, CreatureTemplate, Entity, Spline}
   alias BezgelorProtocol.CreatureMovement
   alias BezgelorWorld.{CombatBroadcaster, CreatureDeath, TickScheduler, WorldManager}
+  alias BezgelorWorld.Quest.KillCredit
   alias BezgelorData.Store
   alias BezgelorWorld.Zone.Instance, as: ZoneInstance
   alias BezgelorWorld.Zone.InstanceSupervisor
@@ -310,8 +311,8 @@ defmodule BezgelorWorld.CreatureManager do
   end
 
   @impl true
-  def handle_call({:apply_spell_damage, guid, _attacker_guid, amount}, _from, state) do
-    {result, state} = do_apply_spell_damage(state, guid, amount)
+  def handle_call({:apply_spell_damage, guid, attacker_guid, amount}, _from, state) do
+    {result, state} = do_apply_spell_damage(state, guid, attacker_guid, amount)
     {:reply, result, state}
   end
 
@@ -380,8 +381,8 @@ defmodule BezgelorWorld.CreatureManager do
   end
 
   @impl true
-  def handle_cast({:apply_spell_damage, guid, _attacker_guid, amount}, state) do
-    case do_apply_spell_damage(state, guid, amount) do
+  def handle_cast({:apply_spell_damage, guid, attacker_guid, amount}, state) do
+    case do_apply_spell_damage(state, guid, attacker_guid, amount) do
       {{:ok, _}, state} ->
         {:noreply, state}
 
@@ -476,7 +477,7 @@ defmodule BezgelorWorld.CreatureManager do
 
   ## Private Functions
 
-  defp do_apply_spell_damage(state, guid, amount) do
+  defp do_apply_spell_damage(state, guid, attacker_guid, amount) do
     case Map.get(state.creatures, guid) do
       nil ->
         {{:error, :creature_not_found}, state}
@@ -491,6 +492,10 @@ defmodule BezgelorWorld.CreatureManager do
         broadcast_to_viewers(guid, health_update(guid, health))
 
         creature_state = if health == 0, do: kill(creature_state), else: creature_state
+
+        # Quest kill credit (the single hook; see BezgelorWorld.Quest.KillCredit).
+        if health == 0,
+          do: KillCredit.creature_killed(attacker_guid, entity.creature_id, creature_state[:world_id])
 
         {{:ok, %{health: health, killed: health == 0}},
          %{state | creatures: Map.put(state.creatures, guid, creature_state)}}

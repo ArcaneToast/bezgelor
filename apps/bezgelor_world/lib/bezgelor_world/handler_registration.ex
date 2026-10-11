@@ -57,7 +57,6 @@ defmodule BezgelorWorld.HandlerRegistration do
   @pending_port [
     :client_chat,
     :client_emote,
-    :client_quest_share,
     :client_mail_send,
     :client_mail_delete,
     :client_mail_take_attachment,
@@ -82,13 +81,13 @@ defmodule BezgelorWorld.HandlerRegistration do
     {:client_split_stack, InventoryHandler},
     {:client_delete_item, InventoryHandler},
     {:client_use_item, InventoryHandler},
-    # NPC interaction
-    {:client_npc_interact, NpcHandler},
-    # Quests
-    {:client_accept_quest, QuestHandler},
-    {:client_abandon_quest, QuestHandler},
-    {:client_turn_in_quest, QuestHandler},
-    {:client_quest_share, QuestHandler},
+    # Unit interaction (NexusForever ClientEntityInteractionHandler)
+    {:client_entity_interact, NpcHandler},
+    # Quests (NexusForever Handler/Quest)
+    {:client_quest_accept, QuestHandler.Accept},
+    {:client_quest_abandon, QuestHandler.Abandon},
+    {:client_quest_complete, QuestHandler.Complete},
+    {:client_quest_set_tracked, QuestHandler.SetTracked},
     # Achievements
     {:client_achievement_track, AchievementHandler},
     {:client_achievement_claim, AchievementHandler},

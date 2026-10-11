@@ -44,7 +44,6 @@ defmodule BezgelorProtocol.Opcode do
     server_world_enter: :server_change_world,
     server_housing_neighbors: :server_housing_neighbours,
     server_achievement_list: :server_achievement_init,
-    client_npc_interact: :client_entity_interact,
     server_quest_list: :server_quest_init,
     server_cinematic_actor_attach: :server_cinematic_camera_attach,
     server_cinematic_transition: :server_cinematic_camera,
