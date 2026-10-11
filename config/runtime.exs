@@ -106,4 +106,20 @@ if config_env() == :prod do
   config :bezgelor_db, BezgelorDb.Repo,
     url: database_url,
     pool_size: String.to_integer(System.get_env("POOL_SIZE") || "10")
+  # TOTP secrets (portal and game 2-Step Verification) are encrypted with
+  # CLOAK_KEY: refuse to start with the public dev key or a malformed key.
+  cloak_key =
+    with b64 when is_binary(b64) <- System.get_env("CLOAK_KEY"),
+         {:ok, key} when byte_size(key) == 32 <- Base.decode64(b64) do
+      key
+    else
+      _ ->
+        raise """
+        environment variable CLOAK_KEY is missing or not base64 of 32 bytes.
+        Generate one with: :crypto.strong_rand_bytes(32) |> Base.encode64()
+        """
+    end
+
+  config :bezgelor_db, BezgelorDb.Vault,
+    ciphers: [default: {Cloak.Ciphers.AES.GCM, tag: "AES.GCM.V1", key: cloak_key}]
 end

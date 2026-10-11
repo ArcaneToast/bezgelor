@@ -77,8 +77,8 @@ defmodule BezgelorPortalWeb.TotpVerifyLive do
         type="text"
         inputmode="numeric"
         pattern={if @show_backup, do: "[A-Za-z0-9\\-]*", else: "[0-9]*"}
-        maxlength={if @show_backup, do: "9", else: "6"}
-        placeholder={if @show_backup, do: "XXXX-XXXX", else: "000000"}
+        maxlength={if @show_backup, do: "11", else: "6"}
+        placeholder={if @show_backup, do: "XXXXX-XXXXX", else: "000000"}
         autocomplete="one-time-code"
         class="text-center text-2xl tracking-widest font-mono"
         autofocus
@@ -141,10 +141,10 @@ defmodule BezgelorPortalWeb.TotpVerifyLive do
            socket
            |> push_navigate(to: ~p"/auth/callback?totp_verified=#{account_id}&token=#{generate_login_token(account)}")}
 
-        {:error, :invalid_code} ->
-          {:noreply, assign(socket, error: "Invalid code. Please try again.")}
+        {:error, reason} when reason in [:invalid_code, :locked] ->
+          {:noreply, assign(socket, error: TOTP.error_message(reason))}
 
-        {:error, :totp_not_enabled} ->
+        {:error, :not_enabled} ->
           {:noreply,
            socket
            |> put_flash(:error, "TOTP is not enabled on this account.")

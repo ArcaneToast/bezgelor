@@ -42,6 +42,9 @@ defmodule BezgelorDb.Schema.Account do
           totp_secret_encrypted: binary() | nil,
           totp_enabled_at: DateTime.t() | nil,
           backup_codes_hashed: [String.t()] | nil,
+          totp_last_step: integer() | nil,
+          totp_failed_attempts: non_neg_integer(),
+          totp_locked_until: DateTime.t() | nil,
           discord_id: String.t() | nil,
           discord_username: String.t() | nil,
           discord_linked_at: DateTime.t() | nil,
@@ -63,6 +66,10 @@ defmodule BezgelorDb.Schema.Account do
     field :totp_secret_encrypted, :binary
     field :totp_enabled_at, :utc_datetime
     field :backup_codes_hashed, {:array, :string}
+    # 2-Step Verification state (BezgelorDb.TwoFactor): replay protection and attempt limit
+    field :totp_last_step, :integer
+    field :totp_failed_attempts, :integer, default: 0
+    field :totp_locked_until, :utc_datetime
     field :discord_id, :string
     field :discord_username, :string
     field :discord_linked_at, :utc_datetime

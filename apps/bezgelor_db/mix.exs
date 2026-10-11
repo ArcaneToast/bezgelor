@@ -36,6 +36,9 @@ defmodule BezgelorDb.MixProject do
       {:postgrex, "~> 0.18"},
       # JSON (map) columns, e.g. quest progress
       {:jason, "~> 1.4"},
+      # Encrypted TOTP secrets (BezgelorDb.Vault), shared by the portal and the auth server
+      {:cloak, "~> 1.1"},
+      {:telemetry, "~> 1.0"},
       {:bezgelor_crypto, in_umbrella: true},
       {:bezgelor_core, in_umbrella: true}
     ]
