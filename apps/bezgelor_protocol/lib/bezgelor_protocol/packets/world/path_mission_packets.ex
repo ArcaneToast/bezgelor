@@ -29,11 +29,19 @@ defmodule BezgelorProtocol.Packets.World.PathMissionPacket do
     direction = Keyword.get(opts, :direction, :server)
     doc = Keyword.get(opts, :doc, "")
 
-    quote bind_quoted: [module: module, opcode: opcode, fields: fields, direction: direction, doc: doc] do
+    quote bind_quoted: [
+            module: module,
+            opcode: opcode,
+            fields: fields,
+            direction: direction,
+            doc: doc
+          ] do
       defmodule module do
         @moduledoc doc <>
                      "\n\nLayout (bit-packed): " <>
-                     Enum.map_join(fields, ", ", fn {name, type} -> "`#{name}` #{inspect(type)}" end)
+                     Enum.map_join(fields, ", ", fn {name, type} ->
+                       "`#{name}` #{inspect(type)}"
+                     end)
 
         @fields fields
         defstruct Enum.map(fields, fn {name, type} ->
@@ -46,7 +54,13 @@ defmodule BezgelorProtocol.Packets.World.PathMissionPacket do
           @behaviour BezgelorProtocol.Packet.Writable
           @impl true
           def write(%__MODULE__{} = packet, writer),
-            do: {:ok, BezgelorProtocol.Packets.World.PathMissionPacket.write_fields(writer, @fields, packet)}
+            do:
+              {:ok,
+               BezgelorProtocol.Packets.World.PathMissionPacket.write_fields(
+                 writer,
+                 @fields,
+                 packet
+               )}
         else
           @behaviour BezgelorProtocol.Packet.Readable
           @impl true
@@ -195,7 +209,8 @@ defmodule BezgelorProtocol.Packets.World.PathMissionPackets do
     W.ServerPathSoldierHoldOutNextWave,
     :server_path_soldier_hold_out_next_wave,
     [path_soldier_event_id: 14, wave_index: 32, is_boss: 1],
-    doc: "ServerPathSoldierHoldOutNextWave (0x0679): a wave was released (`SoldierHoldoutNextWave`: screen flash)."
+    doc:
+      "ServerPathSoldierHoldOutNextWave (0x0679): a wave was released (`SoldierHoldoutNextWave`: screen flash)."
   )
 
   defmessage(
@@ -214,7 +229,8 @@ defmodule BezgelorProtocol.Packets.World.PathMissionPackets do
     W.ServerPathSoldierHoldoutDeath,
     :server_path_soldier_holdout_death,
     [path_soldier_event_id: 14],
-    doc: "ServerPathSoldierHoldoutDeath (0x067F): a participant died during the holdout (`SoldierHoldoutDeath`)."
+    doc:
+      "ServerPathSoldierHoldoutDeath (0x067F): a participant died during the holdout (`SoldierHoldoutDeath`)."
   )
 
   # ---- Scientist ----------------------------------------------------------------------
@@ -223,7 +239,8 @@ defmodule BezgelorProtocol.Packets.World.PathMissionPackets do
     W.ServerPathScientistScanbotState,
     :server_path_scientist_scanbot_state,
     [scanbot_unit_id: 32, scanbot_cooldown_ms: 32],
-    doc: "ServerPathScientistScanbotState (0x0669): the player's scanbot unit (0: none) and its scan cooldown."
+    doc:
+      "ServerPathScientistScanbotState (0x0669): the player's scanbot unit (0: none) and its scan cooldown."
   )
 
   defmessage(
@@ -241,21 +258,24 @@ defmodule BezgelorProtocol.Packets.World.PathMissionPackets do
     W.ServerPathScientistAddSpecimenSurveyToCreature,
     :server_path_scientist_add_specimen_survey_to_creature,
     [unit_id: 32, path_scientist_specimen_survey_id: 14, objective_index: 32],
-    doc: "ServerPathScientistAddSpecimenSurveyToCreature (0x08B4): a unit is objective `objective_index` of a specimen survey."
+    doc:
+      "ServerPathScientistAddSpecimenSurveyToCreature (0x08B4): a unit is objective `objective_index` of a specimen survey."
   )
 
   defmessage(
     W.ServerPathScientistAddFieldStudyToCreature,
     :server_path_scientist_add_field_study_to_creature,
     [unit_id: 32, path_scientist_field_study_id: 14],
-    doc: "ServerPathScientistAddFieldStudyToCreature (0x08B5): a unit is the subject of a field study."
+    doc:
+      "ServerPathScientistAddFieldStudyToCreature (0x08B5): a unit is the subject of a field study."
   )
 
   defmessage(
     W.ServerPathScientistExperimentationInvoke,
     :server_path_scientist_experimentation_invoke,
     [unit_id: 32, current_pattern: {:bytes, 16}],
-    doc: "ServerPathScientistExperimentationInvoke (0x0667): opens the experimentation window for a unit."
+    doc:
+      "ServerPathScientistExperimentationInvoke (0x0667): opens the experimentation window for a unit."
   )
 
   # ---- Explorer ------------------------------------------------------------------------
@@ -264,7 +284,8 @@ defmodule BezgelorProtocol.Packets.World.PathMissionPackets do
     W.ServerPathExplorerScavengerHuntClueAddWorldLocation,
     :server_path_explorer_scavenger_hunt_clue_add_world_location,
     [world_location2_id: 17, path_explorer_scavenger_clue_id: 14],
-    doc: "ServerPathExplorerScavengerHuntClueAddWorldLocation (0x06B8): a clue's place (a dig site) on the map."
+    doc:
+      "ServerPathExplorerScavengerHuntClueAddWorldLocation (0x06B8): a clue's place (a dig site) on the map."
   )
 
   defmessage(
@@ -278,7 +299,8 @@ defmodule BezgelorProtocol.Packets.World.PathMissionPackets do
     W.ServerPathExplorerScavengerHuntClueRemoveByClueId,
     :server_path_explorer_scavenger_hunt_clue_remove_by_clue_id,
     [path_explorer_scavenger_clue_id: 14],
-    doc: "ServerPathExplorerScavengerHuntClueRemoveByClueId (0x06B7): a clue is solved (its markers go)."
+    doc:
+      "ServerPathExplorerScavengerHuntClueRemoveByClueId (0x06B7): a clue is solved (its markers go)."
   )
 
   defmessage(
@@ -299,27 +321,35 @@ defmodule BezgelorProtocol.Packets.World.PathMissionPackets do
 
   # ---- Settler -------------------------------------------------------------------------
 
-  @group_status [path_settler_improvement_group_id: 14, tier: 32, remaining_time_ms: 32, bundle_count: 32]
+  @group_status [
+    path_settler_improvement_group_id: 14,
+    tier: 32,
+    remaining_time_ms: 32,
+    bundle_count: 32
+  ]
 
   defmessage(
     W.ServerPathSettlerBuildInvoke,
     :server_path_settler_build_invoke,
     [settler_hub_unit_id: 32, path_settler_improvement_group_ids: :u32_list],
-    doc: "ServerPathSettlerBuildInvoke (0x066D): opens the build window of a depot for its improvement groups."
+    doc:
+      "ServerPathSettlerBuildInvoke (0x066D): opens the build window of a depot for its improvement groups."
   )
 
   defmessage(
     W.ServerPathSettlerBuildResult,
     :server_path_settler_build_result,
     [result: 32, unknown: 15, path_settler_improvement_group_id: 14],
-    doc: "ServerPathSettlerBuildResult (0x066C): the answer to ClientPathSettlerImprovementBuildTier (0: built)."
+    doc:
+      "ServerPathSettlerBuildResult (0x066C): the answer to ClientPathSettlerImprovementBuildTier (0: built)."
   )
 
   defmessage(
     W.ServerPathSettlerBuildStatus,
     :server_path_settler_build_status,
     [path_settler_hub_id: 14] ++ @group_status,
-    doc: "ServerPathSettlerBuildStatus (0x0671): one improvement group's tier, time left and bundles."
+    doc:
+      "ServerPathSettlerBuildStatus (0x0671): one improvement group's tier, time left and bundles."
   )
 
   defmessage(
@@ -333,7 +363,8 @@ defmodule BezgelorProtocol.Packets.World.PathMissionPackets do
     W.ServerPathSettlerHubReward,
     :server_path_settler_hub_reward,
     [path_settler_hub_id: 14],
-    doc: "ServerPathSettlerHubReward (0x066F): the hub's reward notice (PathSettlerHub localizedTextIdRewardNotify)."
+    doc:
+      "ServerPathSettlerHubReward (0x066F): the hub's reward notice (PathSettlerHub localizedTextIdRewardNotify)."
   )
 
   defmessage(
@@ -346,7 +377,8 @@ defmodule BezgelorProtocol.Packets.World.PathMissionPackets do
       owners: {:list, 32, [owner: :wstring]},
       improvements: {:list, 32, [name: :wstring, tier: 32]}
     ],
-    doc: "ServerPathSettlerAddImprovementInfoToUnit (0x08B6): who built a depot's improvement and its time left."
+    doc:
+      "ServerPathSettlerAddImprovementInfoToUnit (0x08B6): who built a depot's improvement and its time left."
   )
 
   defmessage(
@@ -360,8 +392,10 @@ defmodule BezgelorProtocol.Packets.World.PathMissionPackets do
   )
 
   for {name, opcode, what} <- [
-        {W.ServerPathSettlerInfrastructureStarted, :server_path_settler_infrastructure_started, "started"},
-        {W.ServerPathSettlerInfrastructureComplete, :server_path_settler_infrastructure_complete, "complete"}
+        {W.ServerPathSettlerInfrastructureStarted, :server_path_settler_infrastructure_started,
+         "started"},
+        {W.ServerPathSettlerInfrastructureComplete, :server_path_settler_infrastructure_complete,
+         "complete"}
       ] do
     defmessage(name, opcode, [unused: 32], doc: "A settler project #{what}.")
   end
@@ -373,7 +407,8 @@ defmodule BezgelorProtocol.Packets.World.PathMissionPackets do
     :client_path_explorer_progress_report,
     [path_mission_id: 15, explorer_node_index: 32],
     direction: :client,
-    doc: "ClientPathExplorerProgressReport (0x00F3): the player reached a node of an explorer mission (pack `0x14007b050`)."
+    doc:
+      "ClientPathExplorerProgressReport (0x00F3): the player reached a node of an explorer mission (pack `0x14007b050`)."
   )
 
   defmessage(
@@ -381,7 +416,8 @@ defmodule BezgelorProtocol.Packets.World.PathMissionPackets do
     :client_cast_path_explorer_searching,
     [client_spell_cast_unique_id: 32, search_radius_band: 2, path_explorer_scavenger_clue_id: 14],
     direction: :client,
-    doc: "ClientCastPathExplorerSearching (0x0099): the player searches (digs) for a scavenger hunt clue."
+    doc:
+      "ClientCastPathExplorerSearching (0x0099): the player searches (digs) for a scavenger hunt clue."
   )
 
   defmessage(
@@ -397,7 +433,8 @@ defmodule BezgelorProtocol.Packets.World.PathMissionPackets do
     :client_path_scientist_request_scanbot,
     [scanbot_profile: 32, is_game_command: 1],
     direction: :client,
-    doc: "ClientPathScientistRequestScanbot (0x0180): summon the scanbot (PlayerPathLib.ScientistToggleScanBot / PathAction)."
+    doc:
+      "ClientPathScientistRequestScanbot (0x0180): summon the scanbot (PlayerPathLib.ScientistToggleScanBot / PathAction)."
   )
 
   defmessage(
@@ -413,7 +450,8 @@ defmodule BezgelorProtocol.Packets.World.PathMissionPackets do
     :client_path_scientist_dismiss_scanbot_path_action,
     [],
     direction: :client,
-    doc: "ClientPathScientistDismissScanbotPathAction (0x015F): dismiss the scanbot with the path action key."
+    doc:
+      "ClientPathScientistDismissScanbotPathAction (0x015F): dismiss the scanbot with the path action key."
   )
 
   defmessage(
@@ -421,7 +459,8 @@ defmodule BezgelorProtocol.Packets.World.PathMissionPackets do
     :client_path_mission_attempt_scientist_experimentation,
     [choices: {:bytes, 16}],
     direction: :client,
-    doc: "ClientPathMissionAttemptScientistExperimentation (0x066A): the player's experimentation choices."
+    doc:
+      "ClientPathMissionAttemptScientistExperimentation (0x066A): the player's experimentation choices."
   )
 
   defmessage(
@@ -429,6 +468,7 @@ defmodule BezgelorProtocol.Packets.World.PathMissionPackets do
     :client_path_settler_improvement_build_tier,
     [path_settler_improvement_group_id: 14, build_tier: 32],
     direction: :client,
-    doc: "ClientPathSettlerImprovementBuildTier (0x0670): build (or extend) a tier of an improvement group."
+    doc:
+      "ClientPathSettlerImprovementBuildTier (0x0670): build (or extend) a tier of an improvement group."
   )
 end

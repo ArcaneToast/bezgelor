@@ -20,7 +20,11 @@ defmodule BezgelorProtocol.ClientOracle.PathMissionPacketsTest do
     assert :ok = ClientOracle.accepts?(module.opcode(), payload), inspect(module)
 
     if byte_size(payload) > 0,
-      do: assert({:error, _} = ClientOracle.accepts?(module.opcode(), cut(payload)), inspect(module))
+      do:
+        assert(
+          {:error, _} = ClientOracle.accepts?(module.opcode(), cut(payload)),
+          inspect(module)
+        )
 
     payload
   end
@@ -48,9 +52,10 @@ defmodule BezgelorProtocol.ClientOracle.PathMissionPacketsTest do
 
       # struct: event 14 bits at +0, count +4, (list ptr +8), unit +0x10, boss
       # +0x14, mode +0x18, delay +0x1c, wave +0x20, floats +0x24/+0x28, offset +0x2c
-      <<event::little-32, count::little-32, _ptr::binary-size(8), unit::little-32, boss::little-32,
-        mode::little-32, delay::little-32, wave::little-32, defend::little-float-32,
-        _aux::little-float-32, offset::little-32, _::binary>> = struct_bytes(W.ServerPathSoldierHoldoutStatus, payload)
+      <<event::little-32, count::little-32, _ptr::binary-size(8), unit::little-32,
+        boss::little-32, mode::little-32, delay::little-32, wave::little-32,
+        defend::little-float-32, _aux::little-float-32, offset::little-32, _::binary>> =
+        struct_bytes(W.ServerPathSoldierHoldoutStatus, payload)
 
       assert {event, count, unit, boss, mode, delay, wave, defend, offset} ==
                {12, 2, 0x0200_0001, 1, 3, 45_000, 2, 300.0, 12_345}
@@ -77,12 +82,18 @@ defmodule BezgelorProtocol.ClientOracle.PathMissionPacketsTest do
 
       for reason <- [0, 1, 2, 5, 6, 9] do
         payload =
-          check(W.ServerPathSoldierHoldoutEnd, %W.ServerPathSoldierHoldoutEnd{path_soldier_event_id: 2, reason: reason})
+          check(W.ServerPathSoldierHoldoutEnd, %W.ServerPathSoldierHoldoutEnd{
+            path_soldier_event_id: 2,
+            reason: reason
+          })
 
-        assert <<2::little-32, ^reason::little-32, _::binary>> = struct_bytes(W.ServerPathSoldierHoldoutEnd, payload)
+        assert <<2::little-32, ^reason::little-32, _::binary>> =
+                 struct_bytes(W.ServerPathSoldierHoldoutEnd, payload)
       end
 
-      check(W.ServerPathSoldierHoldoutDeath, %W.ServerPathSoldierHoldoutDeath{path_soldier_event_id: 183})
+      check(W.ServerPathSoldierHoldoutDeath, %W.ServerPathSoldierHoldoutDeath{
+        path_soldier_event_id: 183
+      })
     end
   end
 
@@ -96,29 +107,41 @@ defmodule BezgelorProtocol.ClientOracle.PathMissionPacketsTest do
       check(W.ServerPathScientistScanbotState, %W.ServerPathScientistScanbotState{})
 
       payload =
-        check(W.ServerPathScientistAddCreatureInfoToCreature, %W.ServerPathScientistAddCreatureInfoToCreature{
-          unit_id: 0x0200_0042,
-          path_scientist_creature_info_id: 130
-        })
+        check(
+          W.ServerPathScientistAddCreatureInfoToCreature,
+          %W.ServerPathScientistAddCreatureInfoToCreature{
+            unit_id: 0x0200_0042,
+            path_scientist_creature_info_id: 130
+          }
+        )
 
       assert <<0x0200_0042::little-32, 130::little-32, _::binary>> =
                struct_bytes(W.ServerPathScientistAddCreatureInfoToCreature, payload)
 
-      check(W.ServerPathScientistAddSpecimenSurveyToCreature, %W.ServerPathScientistAddSpecimenSurveyToCreature{
-        unit_id: 0x0200_0042,
-        path_scientist_specimen_survey_id: 9,
-        objective_index: 3
-      })
+      check(
+        W.ServerPathScientistAddSpecimenSurveyToCreature,
+        %W.ServerPathScientistAddSpecimenSurveyToCreature{
+          unit_id: 0x0200_0042,
+          path_scientist_specimen_survey_id: 9,
+          objective_index: 3
+        }
+      )
 
-      check(W.ServerPathScientistAddFieldStudyToCreature, %W.ServerPathScientistAddFieldStudyToCreature{
-        unit_id: 0x0200_0042,
-        path_scientist_field_study_id: 4
-      })
+      check(
+        W.ServerPathScientistAddFieldStudyToCreature,
+        %W.ServerPathScientistAddFieldStudyToCreature{
+          unit_id: 0x0200_0042,
+          path_scientist_field_study_id: 4
+        }
+      )
 
-      check(W.ServerPathScientistExperimentationInvoke, %W.ServerPathScientistExperimentationInvoke{
-        unit_id: 0x0200_0042,
-        current_pattern: <<1, 2, 3, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0>>
-      })
+      check(
+        W.ServerPathScientistExperimentationInvoke,
+        %W.ServerPathScientistExperimentationInvoke{
+          unit_id: 0x0200_0042,
+          current_pattern: <<1, 2, 3, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0>>
+        }
+      )
     end
   end
 
@@ -127,24 +150,36 @@ defmodule BezgelorProtocol.ClientOracle.PathMissionPacketsTest do
       payload =
         check(
           W.ServerPathExplorerScavengerHuntClueAddWorldLocation,
-          %W.ServerPathExplorerScavengerHuntClueAddWorldLocation{world_location2_id: 0x1_2345, path_explorer_scavenger_clue_id: 77}
+          %W.ServerPathExplorerScavengerHuntClueAddWorldLocation{
+            world_location2_id: 0x1_2345,
+            path_explorer_scavenger_clue_id: 77
+          }
         )
 
       assert <<0x1_2345::little-32, 77::little-32, _::binary>> =
                struct_bytes(W.ServerPathExplorerScavengerHuntClueAddWorldLocation, payload)
 
-      check(W.ServerPathExplorerScavengerHuntClueAddUnitList, %W.ServerPathExplorerScavengerHuntClueAddUnitList{
-        path_explorer_scavenger_clue_id: 77,
-        unit_ids: [0x0200_0001, 0x0200_0002, 0x0200_0003]
-      })
+      check(
+        W.ServerPathExplorerScavengerHuntClueAddUnitList,
+        %W.ServerPathExplorerScavengerHuntClueAddUnitList{
+          path_explorer_scavenger_clue_id: 77,
+          unit_ids: [0x0200_0001, 0x0200_0002, 0x0200_0003]
+        }
+      )
 
-      check(W.ServerPathExplorerScavengerHuntClueAddUnitList, %W.ServerPathExplorerScavengerHuntClueAddUnitList{
-        path_explorer_scavenger_clue_id: 1
-      })
+      check(
+        W.ServerPathExplorerScavengerHuntClueAddUnitList,
+        %W.ServerPathExplorerScavengerHuntClueAddUnitList{
+          path_explorer_scavenger_clue_id: 1
+        }
+      )
 
-      check(W.ServerPathExplorerScavengerHuntClueRemoveByClueId, %W.ServerPathExplorerScavengerHuntClueRemoveByClueId{
-        path_explorer_scavenger_clue_id: 77
-      })
+      check(
+        W.ServerPathExplorerScavengerHuntClueRemoveByClueId,
+        %W.ServerPathExplorerScavengerHuntClueRemoveByClueId{
+          path_explorer_scavenger_clue_id: 77
+        }
+      )
 
       check(W.ServerPathExplorerPowerMapStarted, %W.ServerPathExplorerPowerMapStarted{
         path_mission_id: 1234,
@@ -162,7 +197,12 @@ defmodule BezgelorProtocol.ClientOracle.PathMissionPacketsTest do
   end
 
   describe "Settler" do
-    @status %{path_settler_improvement_group_id: 11, tier: 0, remaining_time_ms: 300_000, bundle_count: 1}
+    @status %{
+      path_settler_improvement_group_id: 11,
+      tier: 0,
+      remaining_time_ms: 300_000,
+      bundle_count: 1
+    }
 
     test "build window, result, status and list" do
       check(W.ServerPathSettlerBuildInvoke, %W.ServerPathSettlerBuildInvoke{
@@ -180,9 +220,13 @@ defmodule BezgelorProtocol.ClientOracle.PathMissionPacketsTest do
                struct_bytes(W.ServerPathSettlerBuildResult, payload)
 
       payload =
-        check(W.ServerPathSettlerBuildStatus, struct(W.ServerPathSettlerBuildStatus, Map.put(@status, :path_settler_hub_id, 46)))
+        check(
+          W.ServerPathSettlerBuildStatus,
+          struct(W.ServerPathSettlerBuildStatus, Map.put(@status, :path_settler_hub_id, 46))
+        )
 
-      assert <<46::little-32, 11::little-32, 0::little-32, 300_000::little-32, 1::little-32, _::binary>> =
+      assert <<46::little-32, 11::little-32, 0::little-32, 300_000::little-32, 1::little-32,
+               _::binary>> =
                struct_bytes(W.ServerPathSettlerBuildStatus, payload)
 
       check(W.ServerPathSettlerBuildStatusList, %W.ServerPathSettlerBuildStatusList{
@@ -194,15 +238,21 @@ defmodule BezgelorProtocol.ClientOracle.PathMissionPacketsTest do
     end
 
     test "improvement info on a depot, with owners and improvement names" do
-      check(W.ServerPathSettlerAddImprovementInfoToUnit, %W.ServerPathSettlerAddImprovementInfoToUnit{
-        unit_id: 0x0200_0007,
-        path_settler_improvement_group_id: 11,
-        remaining_time: 299_000,
-        owners: [%{owner: "Tester"}, %{owner: "Ünïcode Pioneer"}],
-        improvements: [%{name: "Medical Station Health Booster", tier: 0}]
-      })
+      check(
+        W.ServerPathSettlerAddImprovementInfoToUnit,
+        %W.ServerPathSettlerAddImprovementInfoToUnit{
+          unit_id: 0x0200_0007,
+          path_settler_improvement_group_id: 11,
+          remaining_time: 299_000,
+          owners: [%{owner: "Tester"}, %{owner: "Ünïcode Pioneer"}],
+          improvements: [%{name: "Medical Station Health Booster", tier: 0}]
+        }
+      )
 
-      check(W.ServerPathSettlerAddImprovementInfoToUnit, %W.ServerPathSettlerAddImprovementInfoToUnit{unit_id: 1})
+      check(
+        W.ServerPathSettlerAddImprovementInfoToUnit,
+        %W.ServerPathSettlerAddImprovementInfoToUnit{unit_id: 1}
+      )
     end
 
     test "infrastructure started, updated, complete" do
@@ -219,7 +269,11 @@ defmodule BezgelorProtocol.ClientOracle.PathMissionPacketsTest do
                struct_bytes(W.ServerPathSettlerInfrastructureUpdated, payload)
 
       assert f == 0.5
-      check(W.ServerPathSettlerInfrastructureComplete, %W.ServerPathSettlerInfrastructureComplete{})
+
+      check(
+        W.ServerPathSettlerInfrastructureComplete,
+        %W.ServerPathSettlerInfrastructureComplete{}
+      )
     end
   end
 
@@ -232,13 +286,23 @@ defmodule BezgelorProtocol.ClientOracle.PathMissionPacketsTest do
 
     test "ClientPathExplorerProgressReport: mission 15 bits, node index 32" do
       data = bits([{1264, 15}, {0, 32}])
-      assert {:ok, %W.ClientPathExplorerProgressReport{path_mission_id: 1264, explorer_node_index: 0}, _} =
+
+      assert {:ok,
+              %W.ClientPathExplorerProgressReport{path_mission_id: 1264, explorer_node_index: 0},
+              _} =
                W.ClientPathExplorerProgressReport.read(PacketReader.new(data))
     end
 
     test "ClientCastPathExplorerSearching, PowerMapProgress, RequestScanbot, BuildTier" do
-      assert {:ok, %{client_spell_cast_unique_id: 7, search_radius_band: 2, path_explorer_scavenger_clue_id: 33}, _} =
-               W.ClientCastPathExplorerSearching.read(PacketReader.new(bits([{7, 32}, {2, 2}, {33, 14}])))
+      assert {:ok,
+              %{
+                client_spell_cast_unique_id: 7,
+                search_radius_band: 2,
+                path_explorer_scavenger_clue_id: 33
+              }, _} =
+               W.ClientCastPathExplorerSearching.read(
+                 PacketReader.new(bits([{7, 32}, {2, 2}, {33, 14}]))
+               )
 
       assert {:ok, %{path_mission_id: 99}, _} =
                W.ClientPathExplorerPowerMapProgress.read(PacketReader.new(bits([{99, 14}])))
@@ -247,7 +311,9 @@ defmodule BezgelorProtocol.ClientOracle.PathMissionPacketsTest do
                W.ClientPathScientistRequestScanbot.read(PacketReader.new(bits([{1, 32}, {1, 1}])))
 
       assert {:ok, %{path_settler_improvement_group_id: 2618, build_tier: 0}, _} =
-               W.ClientPathSettlerImprovementBuildTier.read(PacketReader.new(bits([{2618, 14}, {0, 32}])))
+               W.ClientPathSettlerImprovementBuildTier.read(
+                 PacketReader.new(bits([{2618, 14}, {0, 32}]))
+               )
 
       assert {:ok, %{choices: <<1, 2, _::binary-size(14)>>}, _} =
                W.ClientPathMissionAttemptScientistExperimentation.read(

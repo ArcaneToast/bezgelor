@@ -122,13 +122,14 @@ defmodule BezgelorData.Paths do
   def episode_for_zone(_path, zone_id) when zone_id in [nil, 0], do: nil
 
   def episode_for_zone(path, zone_id) do
-    by_zone = cached({:episodes_by_zone, path}, fn ->
-      :path_episodes
-      |> Store.list()
-      |> Enum.filter(&(&1.pathTypeEnum == path))
-      |> Enum.sort_by(& &1.id)
-      |> Enum.reduce(%{}, fn ep, acc -> Map.put_new(acc, ep.worldZoneId, ep) end)
-    end)
+    by_zone =
+      cached({:episodes_by_zone, path}, fn ->
+        :path_episodes
+        |> Store.list()
+        |> Enum.filter(&(&1.pathTypeEnum == path))
+        |> Enum.sort_by(& &1.id)
+        |> Enum.reduce(%{}, fn ep, acc -> Map.put_new(acc, ep.worldZoneId, ep) end)
+      end)
 
     find_up(by_zone, zone_id, 0)
   end
@@ -273,7 +274,8 @@ defmodule BezgelorData.Paths do
 
   @doc "All rows of a mission table by kind."
   @spec rows(atom()) :: [map()]
-  def rows(kind), do: kind |> then(&Map.fetch!(@tables, &1)) |> Store.list() |> Enum.sort_by(& &1.id)
+  def rows(kind),
+    do: kind |> then(&Map.fetch!(@tables, &1)) |> Store.list() |> Enum.sort_by(& &1.id)
 
   @doc """
   PathExplorerNode rows of a PathExplorerArea, by id: the places a Vista,
@@ -294,7 +296,8 @@ defmodule BezgelorData.Paths do
 
   @doc "PathSettlerImprovementGroup rows of a settler hub, by id."
   @spec improvement_groups(non_neg_integer()) :: [map()]
-  def improvement_groups(hub_id), do: Map.get(grouped(:improvement_group, :pathSettlerHubId), hub_id, [])
+  def improvement_groups(hub_id),
+    do: Map.get(grouped(:improvement_group, :pathSettlerHubId), hub_id, [])
 
   @doc "PathSettlerImprovementGroup rows whose depot is this creature."
   @spec improvement_groups_for_depot(non_neg_integer()) :: [map()]
@@ -333,6 +336,10 @@ defmodule BezgelorData.Paths do
   @spec datacube_for_creature(non_neg_integer()) :: non_neg_integer() | nil
   def datacube_for_creature(creature_id), do: Map.get(targets().datacubes, creature_id)
 
+  @doc "Every `{creature_id, datacube_id}` (Creature2.datacubeId)."
+  @spec datacube_creatures() :: [{non_neg_integer(), non_neg_integer()}]
+  def datacube_creatures, do: Map.to_list(targets().datacubes)
+
   @doc "The PathScientistExperimentation id of a creature, or nil."
   @spec experimentation_for_creature(non_neg_integer()) :: non_neg_integer() | nil
   def experimentation_for_creature(creature_id), do: Map.get(targets().experiments, creature_id)
@@ -343,7 +350,9 @@ defmodule BezgelorData.Paths do
 
       with {:ok, json} <- File.read(path),
            {:ok, data} <- Jason.decode(json) do
-        holdouts = Map.new(data["holdouts"], fn {k, v} -> {String.to_integer(k), holdout_entry(v)} end)
+        holdouts =
+          Map.new(data["holdouts"], fn {k, v} -> {String.to_integer(k), holdout_entry(v)} end)
+
         nodes = int_map(data["settler_resource_nodes"])
 
         %{
@@ -351,7 +360,13 @@ defmodule BezgelorData.Paths do
           beacons: for({mid, h} <- holdouts, b <- h.beacons, into: %{}, do: {b, mid}),
           scans:
             Map.new(data["scans"], fn {k, v} ->
-              {String.to_integer(k), %{type: v["type"], object: v["object"], creatures: v["creatures"], basis: v["basis"]}}
+              {String.to_integer(k),
+               %{
+                 type: v["type"],
+                 object: v["object"],
+                 creatures: v["creatures"],
+                 basis: v["basis"]
+               }}
             end),
           resource_nodes: nodes,
           resource_items: Map.new(nodes, fn {item, creature} -> {creature, item} end),
@@ -359,7 +374,16 @@ defmodule BezgelorData.Paths do
           experiments: int_map(data["experimentation_creatures"])
         }
       else
-        _ -> %{holdouts: %{}, beacons: %{}, scans: %{}, resource_nodes: %{}, resource_items: %{}, datacubes: %{}, experiments: %{}}
+        _ ->
+          %{
+            holdouts: %{},
+            beacons: %{},
+            scans: %{},
+            resource_nodes: %{},
+            resource_items: %{},
+            datacubes: %{},
+            experiments: %{}
+          }
       end
     end)
   end
@@ -390,7 +414,11 @@ defmodule BezgelorData.Paths do
       boss: v["boss"],
       waves:
         Enum.map(v["waves"], fn w ->
-          %{wave: w["wave"], boss: w["boss"], spawns: Enum.map(w["spawns"], fn [c, n] -> {c, n} end)}
+          %{
+            wave: w["wave"],
+            boss: w["boss"],
+            spawns: Enum.map(w["spawns"], fn [c, n] -> {c, n} end)
+          }
         end)
     }
   end

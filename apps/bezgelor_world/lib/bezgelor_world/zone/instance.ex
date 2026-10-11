@@ -60,6 +60,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.Social.ZoneHooks, as: SocialHooks
   alias BezgelorWorld.Zone.{Mounts, Pets, PlayerAuras, PlayerQuests, PlayerResources}
   alias BezgelorWorld.Zone.PlayerPaths
+  alias BezgelorWorld.Zone.PathHooks
   alias BezgelorWorld.Zone.DuelHooks
   alias BezgelorWorld.Zone.ScriptHooks
   alias BezgelorWorld.Zone.ActivityHooks
@@ -473,6 +474,19 @@ defmodule BezgelorWorld.Zone.Instance do
   @spec path({non_neg_integer(), instance_id()}, non_neg_integer(), tuple()) :: :ok
   def path({zone_id, instance_id}, guid, request),
     do: GenServer.cast(via_tuple(zone_id, instance_id), {:path, guid, request})
+
+  @doc "A path mission request (`BezgelorWorld.Zone.PathHooks.client/4`): client messages and GM commands."
+  @spec path_mission({non_neg_integer(), instance_id()}, non_neg_integer(), term()) :: :ok
+  def path_mission({zone_id, instance_id}, guid, request),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:path_mission, guid, request})
+
+  @doc "Zone-wide path state for the portal (`PathHooks.summary/1`)."
+  def path_summary({zone_id, instance_id}),
+    do: GenServer.call(via_tuple(zone_id, instance_id), :path_summary)
+
+  @doc "Admin path request for an online character in this zone (`:state`, `{:complete_mission, id}`, `{:reset_mission, id}`)."
+  def path_admin({zone_id, instance_id}, character_id, request),
+    do: GenServer.call(via_tuple(zone_id, instance_id), {:path_admin, character_id, request})
 
   @doc """
   Get an entity by GUID.
@@ -1036,7 +1050,8 @@ defmodule BezgelorWorld.Zone.Instance do
               state
               |> update_caster(guid, fn caster -> Caster.moved(caster) end)
               |> quest_event(guid, {:moved, position})
-              |> DuelHooks.moved(guid, position),
+              |> DuelHooks.moved(guid, position)
+              |> PathHooks.moved(guid, position, &script_effect/2),
             else: state
 
         {:noreply, state}
@@ -1103,7 +1118,8 @@ defmodule BezgelorWorld.Zone.Instance do
          creature_id -> PlayerQuests.interacted(info, creature_id)
        end
      end)
-     |> ActivityHooks.used(guid, :interact, unit_id, &script_effect/2)}
+     |> ActivityHooks.used(guid, :interact, unit_id, &script_effect/2)
+     |> path_unit(guid, unit_id)}
   end
 
   @impl true
@@ -1201,12 +1217,19 @@ defmodule BezgelorWorld.Zone.Instance do
      state
      |> update_quests(guid, activated.(PlayerQuests))
      |> update_quests(guid, activated.(PlayerPaths))
-     |> ActivityHooks.used(guid, :activate, unit_id, &script_effect/2)}
+     |> ActivityHooks.used(guid, :activate, unit_id, &script_effect/2)
+     |> path_unit(guid, unit_id)}
   end
 
   @impl true
-  def handle_cast({:path, guid, request}, state),
-    do: {:noreply, update_quests(state, guid, &PlayerPaths.request(&1, request))}
+  def handle_cast({:path, guid, request}, state) do
+    state = update_quests(state, guid, &PlayerPaths.request(&1, request))
+    state = if match?({:zone, _}, request), do: PathHooks.entered(state, guid, &script_effect/2), else: state
+    {:noreply, state}
+  end
+
+  def handle_cast({:path_mission, guid, request}, state),
+    do: {:noreply, PathHooks.client(state, guid, request, &script_effect/2)}
 
   @impl true
   def handle_call({:spec_admin, guid, action}, _from, state) do
@@ -1331,6 +1354,8 @@ defmodule BezgelorWorld.Zone.Instance do
     # cleared the client's).
     state =
       update_quests(state, entity.guid, &PlayerPaths.entered(&1, Map.get(character, :world_zone_id)))
+
+    state = PathHooks.entered(state, entity.guid, &script_effect/2)
 
     deliver(state, entity.guid, resource_packets)
     state = ScriptHooks.player_entered(state, entity.guid, Map.get(character, :login, true), &script_effect/2)
@@ -1531,6 +1556,25 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   def handle_call(:loot_list, _from, state), do: {:reply, Loot.list(state), state}
+  def handle_call(:path_summary, _from, state), do: {:reply, PathHooks.summary(state), state}
+
+  # A player's path state for the portal, and admin mission changes (online characters).
+  def handle_call({:path_admin, character_id, request}, _from, state) do
+    case Enum.find(state.player_info, fn {_g, i} -> Map.get(i.character, :id) == character_id end) do
+      nil ->
+        {:reply, {:error, :not_here}, state}
+
+      {guid, info} ->
+        case request do
+          :state ->
+            {:reply, {:ok, info.path}, state}
+
+          other ->
+            state = update_quests(state, guid, &PlayerPaths.request(&1, other))
+            {:reply, {:ok, get_in(state.player_info, [guid, :path])}, state}
+        end
+    end
+  end
 
   def handle_call({:duels, {:end, id}}, _from, state) do
     {result, state} = DuelHooks.gm_end(state, id)
@@ -1628,6 +1672,7 @@ defmodule BezgelorWorld.Zone.Instance do
       end)
 
     state = ScriptHooks.creatures_ticked(state, @creature_tick_ms, now, &script_effect/2)
+    state = PathHooks.tick(state, now, &script_effect/2)
 
     state =
       state
@@ -1694,6 +1739,7 @@ defmodule BezgelorWorld.Zone.Instance do
     state = ScriptHooks.player_removed(state, guid, &script_effect/2)
     state = ActivityHooks.removed(state, guid, reason, &script_effect/2)
     state = ServiceHooks.left(state, guid)
+    state = PathHooks.left(state, guid)
     state = Loot.left(state, guid)
 
     case Map.pop(state.player_info, guid) do
@@ -1981,6 +2027,7 @@ defmodule BezgelorWorld.Zone.Instance do
     |> Enum.reduce(state, fn guid, state ->
       state = update_quests(state, guid, &PlayerQuests.creature_killed(&1, creature_id))
       state = update_quests(state, guid, &PlayerPaths.creature_killed(&1, creature_id))
+      state = PathHooks.killed(state, guid, creature.guid, creature_id, &script_effect/2)
       publish_progress(state, guid, {:kill, creature_id, creature.faction})
 
       update_quests(state, guid, fn info, entity ->
@@ -2941,6 +2988,7 @@ defmodule BezgelorWorld.Zone.Instance do
       end)
 
       state = ScriptHooks.quests_changed(state, guid, old_quests, info[:quests], &script_effect/2)
+      state = PathHooks.quests_changed(state, guid, old_quests, info[:quests], &script_effect/2)
 
       if level > (entity.level || level), do: leveled_up(state, guid, entity.level), else: state
     else
@@ -2989,6 +3037,7 @@ defmodule BezgelorWorld.Zone.Instance do
     |> DuelHooks.zone_entered(guid, world_zone_id)
     |> ScriptHooks.zone_entered(guid, world_zone_id, &script_effect/2)
     |> ActivityHooks.zone_entered(guid, world_zone_id, &script_effect/2)
+    |> PathHooks.zone_entered(guid, world_zone_id, &script_effect/2)
     |> update_quests(guid, fn info, entity ->
       PlayerQuests.zone_entered(info, state.zone_id, world_zone_id, %{unit: player_unit(entity, info)})
     end)
@@ -3013,6 +3062,16 @@ defmodule BezgelorWorld.Zone.Instance do
       |> Enum.reject(&is_nil/1)
 
     %{visible_creatures: visible, unit: player_unit(entity, info)}
+  end
+
+  # A unit activated or interacted with, for the path mission systems (PathHooks).
+  defp path_unit(state, guid, unit_id) do
+    with %Entity{} = entity <- state.entities[guid],
+         creature_id when is_integer(creature_id) <- visible_creature_id(state, entity, unit_id) do
+      PathHooks.activated(state, guid, unit_id, creature_id, &script_effect/2)
+    else
+      _ -> state
+    end
   end
 
   # The Creature2 id of a creature unit the player can see, or nil.
@@ -3055,6 +3114,11 @@ defmodule BezgelorWorld.Zone.Instance do
 
   defp script_effect(state, {:reward, player, actions}),
     do: update_quests(state, player, &PlayerQuests.reward(&1, actions))
+
+  defp script_effect(state, {:path_mission, player, mission_id, step}),
+    do: update_quests(state, player, &PlayerPaths.advance(&1, mission_id, step))
+
+  defp script_effect(state, {:path_update, player, fun}), do: update_quests(state, player, fun)
 
   defp script_effect(state, {:damage, target, amount, source}) do
     if Map.has_key?(state.player_info, target),

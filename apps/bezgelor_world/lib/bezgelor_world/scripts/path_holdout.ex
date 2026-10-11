@@ -1,0 +1,306 @@
+defmodule BezgelorWorld.Scripts.PathHoldout do
+  @moduledoc """
+  A Soldier holdout run (PathMission type 0) as a zone script, loaded on demand
+  by `BezgelorWorld.Zone.PathHooks` when a Soldier activates the holdout's
+  beacon (or by `!path holdout <mission>`), under the key
+  `{:path_holdout, mission_id}`, owned by the beacon unit. The rules are in
+  `BezgelorWorld.Path.Holdout`; this module runs them on the scripting layer:
+  waves are `:spawn` actions (tag `:wave`), the clock is script timers, the
+  holdout window is ServerPathSoldierHoldoutStatus / NextWave / Death / End
+  `:packet`s to the participants, and a win completes the mission for each
+  participant (`{:path_mission, guid, mission_id, :complete}`).
+
+  Args: `%{mission_id, plan, participants: [guid], position, beacon}`.
+  Signals: `{:join, guid}` (another Soldier activated the beacon),
+  `:cancel` (GM / portal).
+  """
+  use BezgelorWorld.Script, name: "PathHoldout"
+
+  require Logger
+
+  alias BezgelorProtocol.Packets.World.{
+    ServerPathSoldierHoldoutDeath,
+    ServerPathSoldierHoldoutEnd,
+    ServerPathSoldierHoldOutNextWave,
+    ServerPathSoldierHoldoutStatus
+  }
+
+  alias BezgelorWorld.Path.Holdout
+  alias BezgelorWorld.Script.Context
+
+  @area_check_ms 2_000
+
+  @impl true
+  def on_load(ctx) do
+    %{mission_id: mission, plan: plan, participants: participants, position: position} = args(ctx)
+    now = now(ctx)
+
+    state = %{
+      mission: mission,
+      plan: plan,
+      position: position,
+      participants: MapSet.new(participants),
+      wave: 0,
+      killed: MapSet.new(),
+      defend_dead: MapSet.new(),
+      started_at: now,
+      next_wave_at: now + Holdout.initial_delay_ms(plan),
+      mode: :initial_delay,
+      done: false
+    }
+
+    Logger.info(
+      "[PathHoldout] Mission #{mission} (#{plan.type_name}) started with #{length(participants)} Soldier(s)"
+    )
+
+    :telemetry.execute([:bezgelor, :path, :holdout, :started], %{count: 1}, %{mission_id: mission})
+
+    defend =
+      if Holdout.defend?(plan),
+        do: for(c <- plan.defend, do: {:spawn, c, offset(position, 4.0), %{tag: :defend}}),
+        else: []
+
+    limit =
+      case Holdout.max_time_ms(plan) do
+        nil -> []
+        ms -> [{:timer, :time_up, ms}]
+      end
+
+    actions =
+      defend ++
+        [{:timer, :wave, Holdout.initial_delay_ms(plan)}, {:timer, :area, @area_check_ms}] ++
+        limit ++ status(state, ctx)
+
+    {actions, state}
+  end
+
+  @impl true
+  def on_timer(:wave, _data, ctx), do: release_wave(state(ctx), ctx)
+
+  def on_timer(:time_up, _data, ctx) do
+    s = state(ctx)
+    if Holdout.timed?(s.plan), do: finish(s, :success, ctx), else: finish(s, :fail_timeout, ctx)
+  end
+
+  def on_timer(:area, _data, ctx) do
+    s = state(ctx)
+
+    {stay, left} =
+      Enum.split_with(s.participants, fn guid ->
+        case Context.player(ctx, guid) do
+          %{position: p} -> Context.distance(p, s.position) <= Holdout.leave_range()
+          nil -> false
+        end
+      end)
+
+    leave_packets =
+      for guid <- left,
+          Context.player(ctx, guid) != nil,
+          do: {:packet, guid, ending(s, :fail_leave_area)}
+
+    s = %{s | participants: MapSet.new(stay)}
+
+    if MapSet.size(s.participants) == 0 do
+      {actions, s} = finish(s, :fail_leave_area, ctx, notify: false)
+      {leave_packets ++ actions, s}
+    else
+      {leave_packets ++ [{:timer, :area, @area_check_ms}], s}
+    end
+  end
+
+  def on_timer(_name, _data, _ctx), do: :ok
+
+  @impl true
+  def on_signal({:join, guid}, _data, ctx) do
+    s = state(ctx)
+
+    if s.done or MapSet.member?(s.participants, guid) do
+      :ok
+    else
+      s = %{s | participants: MapSet.put(s.participants, guid)}
+      {[{:packet, guid, status_packet(s, ctx)}], s}
+    end
+  end
+
+  def on_signal(:cancel, _data, ctx), do: finish(state(ctx), :script_cancel, ctx)
+  def on_signal(_name, _data, _ctx), do: :ok
+
+  @impl true
+  def on_unit_death(%{type: :player, guid: guid}, _killer, ctx) do
+    s = state(ctx)
+
+    if MapSet.member?(s.participants, guid) and not s.done do
+      death =
+        for p <- s.participants,
+            do: {:packet, p, %ServerPathSoldierHoldoutDeath{path_soldier_event_id: s.plan.event}}
+
+      alive =
+        Enum.any?(s.participants, fn p ->
+          match?(%{alive?: true}, Context.player(ctx, p)) and p != guid
+        end)
+
+      if alive do
+        death
+      else
+        {actions, s} = finish(s, :fail_death, ctx)
+        {death ++ actions, s}
+      end
+    else
+      :ok
+    end
+  end
+
+  def on_unit_death(%{guid: guid}, _killer, ctx) do
+    s = state(ctx)
+
+    cond do
+      s.done ->
+        :ok
+
+      guid in Context.spawned(ctx, :defend) ->
+        s = %{s | defend_dead: MapSet.put(s.defend_dead, guid)}
+
+        if MapSet.size(s.defend_dead) >= length(Context.spawned(ctx, :defend)),
+          do: finish(s, :fail_defence_death, ctx),
+          else: {[], s}
+
+      guid in Context.spawned(ctx, :wave) ->
+        s = %{s | killed: MapSet.put(s.killed, guid)}
+        cleared? = Enum.all?(Context.spawned(ctx, :wave), &MapSet.member?(s.killed, &1))
+        last? = s.wave >= Holdout.wave_count(s.plan)
+
+        cond do
+          not cleared? or Holdout.timed?(s.plan) ->
+            {[], s}
+
+          last? ->
+            finish(s, :success, ctx)
+
+          true ->
+            {[{:timer, :wave, Holdout.clear_pause_ms()}],
+             %{s | next_wave_at: now(ctx) + Holdout.clear_pause_ms()}}
+        end
+
+      true ->
+        :ok
+    end
+  end
+
+  @impl true
+  def on_remove_from_map(%{type: :player, guid: guid}, ctx) do
+    s = state(ctx)
+
+    if MapSet.member?(s.participants, guid) and not s.done do
+      s = %{s | participants: MapSet.delete(s.participants, guid)}
+
+      if MapSet.size(s.participants) == 0,
+        do: finish(s, :fail_no_participants, ctx, notify: false),
+        else: {[], s}
+    else
+      :ok
+    end
+  end
+
+  def on_remove_from_map(_entity, _ctx), do: :ok
+
+  # -- running -----------------------------------------------------------------------
+
+  defp release_wave(%{done: true}, _ctx), do: :ok
+
+  defp release_wave(s, ctx) do
+    count = Holdout.wave_count(s.plan)
+
+    if s.wave >= count do
+      # Timed kinds keep the last wave's pressure until the time is up.
+      :ok
+    else
+      now = now(ctx)
+      creatures = Holdout.wave_creatures(s.plan, s.wave)
+      positions = Holdout.positions(s.position, s.wave, max(length(creatures), 1))
+
+      spawns =
+        for {creature, pos} <- Enum.zip(creatures, positions),
+            do: {:spawn, creature, pos, %{tag: :wave, aggro: true}}
+
+      boss = Holdout.boss_wave?(s.plan, s.wave)
+      s = %{s | wave: s.wave + 1, mode: :active}
+      more? = s.wave < count
+      between = Holdout.between_waves_ms(s.plan)
+      s = %{s | next_wave_at: if(more?, do: now + between, else: 0)}
+
+      Logger.debug(
+        "[PathHoldout] Mission #{s.mission} wave #{s.wave}/#{count} (#{length(creatures)} creatures)"
+      )
+
+      next =
+        for p <- s.participants,
+            do:
+              {:packet, p,
+               %ServerPathSoldierHoldOutNextWave{
+                 path_soldier_event_id: s.plan.event,
+                 wave_index: s.wave,
+                 is_boss: if(boss, do: 1, else: 0)
+               }}
+
+      timer = if more?, do: [{:timer, :wave, between}], else: []
+      {spawns ++ next ++ status(%{s | wave: s.wave}, ctx) ++ timer, s}
+    end
+  end
+
+  defp finish(s, reason, ctx, opts \\ [])
+
+  defp finish(%{done: true}, _reason, _ctx, _opts), do: :ok
+
+  defp finish(s, reason, _ctx, opts) do
+    Logger.info("[PathHoldout] Mission #{s.mission} ended: #{reason} (wave #{s.wave})")
+
+    :telemetry.execute([:bezgelor, :path, :holdout, :ended], %{count: 1, waves: s.wave}, %{
+      mission_id: s.mission,
+      result: reason
+    })
+
+    notify = if Keyword.get(opts, :notify, true), do: s.participants, else: []
+    ends = for p <- notify, do: {:packet, p, ending(s, reason)}
+
+    rewards =
+      if reason == :success,
+        do: for(p <- s.participants, do: {:path_mission, p, s.mission, :complete}),
+        else: []
+
+    {ends ++
+       rewards ++
+       [
+         {:despawn, {:spawned, :wave}},
+         {:despawn, {:spawned, :defend}},
+         {:cancel_timers},
+         {:finish}
+       ], %{s | done: true, mode: :inactive}}
+  end
+
+  defp ending(s, reason),
+    do: %ServerPathSoldierHoldoutEnd{
+      path_soldier_event_id: s.plan.event,
+      reason: Holdout.result(reason)
+    }
+
+  defp status(s, ctx), do: for(p <- s.participants, do: {:packet, p, status_packet(s, ctx)})
+
+  defp status_packet(s, ctx) do
+    now = now(ctx)
+
+    %ServerPathSoldierHoldoutStatus{
+      path_soldier_event_id: s.plan.event,
+      units: for(g <- Context.spawned(ctx, :defend), do: %{unit_id: g, value: 0}),
+      unit_id: Map.get(args(ctx), :beacon) || 0,
+      is_boss: if(Holdout.boss_wave?(s.plan, max(s.wave - 1, 0)) and s.wave > 0, do: 1, else: 0),
+      mode: Holdout.mode(s.mode),
+      delay_time: max(s.next_wave_at - now, 0),
+      wave_index: s.wave,
+      max_defend_health: 0.0,
+      max_auxiliary_health: 0.0,
+      start_time_offset: max(now - s.started_at, 0)
+    }
+  end
+
+  defp offset({x, y, z}, d), do: {x + d, y, z}
+end

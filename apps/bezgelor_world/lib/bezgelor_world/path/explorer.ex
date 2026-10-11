@@ -1,0 +1,215 @@
+defmodule BezgelorWorld.Path.Explorer do
+  @moduledoc """
+  Explorer missions (and the Settler's Scout caches, which share them), the
+  rules (pure). NexusForever has none of it.
+
+  From the client: a Vista / Surveillance / Area / Scout mission's places are
+  the PathExplorerNode rows of its PathExplorerArea (objectId), each a
+  WorldLocation2 with a radius; the objective bit is the node's index (the
+  client's GetNumNeeded is the node count). The client reports a reached node
+  with ClientPathExplorerProgressReport (mission, node index) after the path
+  action there. A scavenger hunt (PathExplorerScavengerHunt) is a list of
+  clues (PathExplorerScavengerClue: ActivateCreature 0, CreatureDrop 1, Dig 2,
+  with a creature / target group or a minimap place and an active radius);
+  bit = clue index. A power map (PathExplorerPowerMap) collects
+  collectQuantity orbs. A door (PathExplorerDoor) is an entrance creature
+  to activate and targets inside.
+
+  Designed (docs/design/designed-values.md, "Paths"):
+
+    * a node counts when the player is within the place's radius plus #{10}
+      units (horizontal; #{25} vertical), checked on the client's report and
+      also as the player moves (in case the report never comes);
+    * Cartography (ExploreZone 16): the client computes its percent from its
+      own map; the server completes it on the client's report or when the
+      player has entered #{75}% of the episode zone's subzones (one bit per
+      subzone kept in the flags, which the client doesn't read for this type);
+    * a scavenger hunt starts when its start creature is activated; an
+      ActivateCreature clue is solved by activating one of its units, a
+      CreatureDrop clue by killing one, a Dig clue by searching within its
+      radius (at least #{20}) of its place;
+    * a power map counts each ClientPathExplorerPowerMapProgress;
+    * a door completes when one of its targets is activated or killed, or its
+      surface entrance is activated.
+  """
+
+  import Bitwise
+
+  alias BezgelorData.Paths, as: PathData
+  alias BezgelorData.Store
+
+  @area 3
+  @door 12
+  @hunt 13
+  @vista 15
+  @explore_zone 16
+  @power_map 18
+  @scout 27
+
+  @slack 10.0
+  @vertical 25.0
+  @subzone_share 0.75
+  @dig_radius 20.0
+
+  def node_types, do: [@area, @vista, @scout]
+  def hunt_type, do: @hunt
+  def explore_zone_type, do: @explore_zone
+  def power_map_type, do: @power_map
+  def door_type, do: @door
+
+  @doc "The nodes of a node mission, `[{index, %{position, radius, world}}]` (those with a place)."
+  @spec nodes(map()) :: [{non_neg_integer(), map()}]
+  def nodes(%{objectId: area}) do
+    area
+    |> PathData.area_nodes()
+    |> Enum.with_index()
+    |> Enum.flat_map(fn {node, index} ->
+      case Store.get(:world_locations, node.worldLocation2Id) do
+        {:ok, wl} ->
+          [
+            {index,
+             %{
+               position: {wl.position0, wl.position1, wl.position2},
+               radius: wl.radius,
+               world: wl.worldId
+             }}
+          ]
+
+        _ ->
+          []
+      end
+    end)
+  end
+
+  @doc "Is `position` at node `node`?"
+  def at_node?(%{position: {nx, ny, nz}, radius: r}, {x, y, z}) do
+    reach = max(r, 3.0) + @slack
+    dx = x - nx
+    dz = z - nz
+    dx * dx + dz * dz <= reach * reach and abs(y - ny) <= max(r, 3.0) + @vertical
+  end
+
+  @doc "Indexes of the not-yet-reached nodes of a mission that `position` is at."
+  @spec reached(map(), map(), {number(), number(), number()}) :: [non_neg_integer()]
+  def reached(row, progress, position) do
+    for {index, node} <- nodes(row),
+        band(progress.objective_flags, bsl(1, index)) == 0,
+        at_node?(node, position),
+        do: index
+  end
+
+  # -- Cartography -------------------------------------------------------------------
+
+  @doc "The subzones of an ExploreZone mission's episode zone, sorted (at most 32)."
+  @spec subzones(map()) :: [non_neg_integer()]
+  def subzones(%{pathEpisodeId: episode_id}) do
+    with %{worldZoneId: zone} <- PathData.episode(episode_id) do
+      Store.list(:zones)
+      |> Enum.filter(&(Map.get(&1, :parent_zone_id) == zone))
+      |> Enum.map(& &1.id)
+      |> Enum.sort()
+      |> Enum.take(32)
+    else
+      _ -> []
+    end
+  end
+
+  @doc """
+  The step entering subzone `zone_id` makes on an ExploreZone mission: a bit
+  for the subzone, `:complete` once #{round(@subzone_share * 100)}% are visited.
+  """
+  @spec explore_step(map(), map(), non_neg_integer()) ::
+          {:flags, non_neg_integer()} | :complete | nil
+  def explore_step(row, progress, zone_id) do
+    subzones = subzones(row)
+
+    case Enum.find_index(subzones, &(&1 == zone_id)) do
+      nil ->
+        nil
+
+      index ->
+        flags = bor(progress.objective_flags, bsl(1, index))
+        visited = flags |> Integer.digits(2) |> Enum.sum()
+
+        cond do
+          visited >= Float.ceil(length(subzones) * @subzone_share) -> :complete
+          flags != progress.objective_flags -> {:flags, flags}
+          true -> nil
+        end
+    end
+  end
+
+  # -- Scavenger hunts ------------------------------------------------------------------
+
+  @doc "The hunt row of a mission."
+  def hunt(%{objectId: id}), do: PathData.row(:scavenger_hunt, id)
+
+  @doc "The clues of a hunt mission, `[{index, clue_row}]`."
+  def clues(row) do
+    row.objectId
+    |> BezgelorWorld.Path.Missions.clues()
+    |> Enum.with_index()
+    |> Enum.flat_map(fn {id, index} ->
+      case PathData.row(:scavenger_clue, id),
+        do: (
+          nil -> []
+          clue -> [{index, clue}]
+        )
+    end)
+  end
+
+  @doc "Creature2 ids that solve a clue."
+  def clue_creatures(clue) do
+    [
+      Map.get(clue, :creature2Id, 0)
+      | PathData.target_group_creatures(Map.get(clue, :targetGroupId, 0))
+    ]
+    |> Enum.reject(&(&1 == 0))
+    |> Enum.uniq()
+  end
+
+  @doc "Clue kinds (ExplorerScavengerClueType)."
+  def clue_kind(%{explorerScavengerClueTypeEnum: 0}), do: :activate
+  def clue_kind(%{explorerScavengerClueTypeEnum: 1}), do: :kill
+  def clue_kind(%{explorerScavengerClueTypeEnum: 2}), do: :dig
+  def clue_kind(_), do: :activate
+
+  @doc "The place of a Dig clue `%{position, radius}` (its minimap location), or nil."
+  def dig_site(clue) do
+    case Store.get(:world_locations, Map.get(clue, :worldLocation2IdMiniMap, 0)) do
+      {:ok, wl} ->
+        %{
+          position: {wl.position0, wl.position1, wl.position2},
+          radius: max(Map.get(clue, :activeRadius, 0) / 1, @dig_radius)
+        }
+
+      _ ->
+        nil
+    end
+  end
+
+  @doc "Is `position` at a dig site?"
+  def at_dig?(%{position: {nx, ny, nz}, radius: r}, {x, y, z}),
+    do: (x - nx) * (x - nx) + (z - nz) * (z - nz) <= r * r and abs(y - ny) <= r + @vertical
+
+  # -- Doors ----------------------------------------------------------------------------
+
+  @doc "Creature2 ids that complete a door mission (its targets and surface entrances)."
+  def door_creatures(%{objectId: id}) do
+    case PathData.row(:explorer_door, id) do
+      nil ->
+        []
+
+      door ->
+        entrances =
+          for e <- PathData.rows(:explorer_door_entrance),
+              e.pathExplorerDoorId == id,
+              do: e.creature2IdSurface
+
+        (PathData.target_group_creatures(door.targetGroupIdActivate) ++
+           PathData.target_group_creatures(door.targetGroupIdKill) ++ entrances)
+        |> Enum.reject(&(&1 == 0))
+        |> Enum.uniq()
+    end
+  end
+end
