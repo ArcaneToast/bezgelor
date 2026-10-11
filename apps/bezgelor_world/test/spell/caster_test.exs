@@ -130,8 +130,41 @@ defmodule BezgelorWorld.Spell.CasterTest do
     refute Caster.casting?(caster)
   end
 
+  describe "ClientSideInteraction casts (castMethod 5)" do
+    # Spell4 34680 "Depart ... Arkship to Northern Wilds - Yes/No CSI".
+    @csi %{spell4_id: 34_680, target_id: 77, user_initiated: false, csi_unit: 77}
+
+    test "the cast waits for the client's answer; yes executes it and the activation counts" do
+      {caster, actions} = Caster.cast(Caster.new(), @csi, @unit, 0)
+      assert [{:to_all, :server_spell_start, _}, {:schedule, 120_000, id}] = actions
+      assert Caster.casting?(caster)
+
+      {caster, actions} = Caster.client_side_interaction(caster, id, true, @unit, 10)
+      assert Enum.any?(actions, &match?({:to_all, :server_spell_go, _}, &1))
+      assert {:csi_succeeded, 77, 34_680} in actions
+      refute Caster.casting?(caster)
+      # The timeout coming later changes nothing.
+      assert {_, []} = Caster.execute(caster, id, @unit, 120_000)
+    end
+
+    test "no fails it (ClientSideInteractionFail); so does no answer at all" do
+      {caster, [_, {:schedule, _, id}]} = Caster.cast(Caster.new(), @csi, @unit, 0)
+      {caster, actions} = Caster.client_side_interaction(caster, id, false, @unit, 10)
+      assert actions == [{:to_caster, :server_spell_interrupted1, encode_interrupted(id, 0x92)}]
+      refute Caster.casting?(caster)
+
+      {caster, [_, {:schedule, _, id}]} = Caster.cast(caster, @csi, @unit, 0)
+      {caster, actions} = Caster.execute(caster, id, @unit, 120_000)
+      assert actions == [{:to_caster, :server_spell_interrupted1, encode_interrupted(id, 0x92)}]
+      refute Caster.casting?(caster)
+    end
+  end
+
   test "moving cancels a cast with a cast time" do
-    spell = Store.list(:spells) |> Enum.find(&(&1.cast_time > 0 and &1.tier_index == 1))
+    # (A normal cast: ClientSideInteraction spells, castMethod 5, wait for the client instead.)
+    spell =
+      Store.list(:spells)
+      |> Enum.find(&(&1.cast_time > 0 and &1.tier_index == 1 and BezgelorWorld.Spell.CastMethod.of(&1) == 0))
 
     {caster, [_, {:schedule, delay, id}]} =
       Caster.cast(Caster.new(), %{spell4_base_id: spell.base_spell_id}, @unit, 0)
@@ -146,7 +179,10 @@ defmodule BezgelorWorld.Spell.CasterTest do
   end
 
   test "the player can cancel a pending cast (SpellCancelled); unknown casts are ignored" do
-    spell = Store.list(:spells) |> Enum.find(&(&1.cast_time > 0 and &1.tier_index == 1))
+    # (A normal cast: ClientSideInteraction spells, castMethod 5, wait for the client instead.)
+    spell =
+      Store.list(:spells)
+      |> Enum.find(&(&1.cast_time > 0 and &1.tier_index == 1 and BezgelorWorld.Spell.CastMethod.of(&1) == 0))
 
     {caster, [_, {:schedule, _, id}]} =
       Caster.cast(Caster.new(), %{spell4_base_id: spell.base_spell_id}, @unit, 0)
