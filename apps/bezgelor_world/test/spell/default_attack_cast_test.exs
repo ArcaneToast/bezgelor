@@ -62,6 +62,70 @@ defmodule BezgelorWorld.Spell.DefaultAttackCastTest do
     assert [:server_spell_go] = for({:to_all, op, _} <- actions, do: op)
   end
 
+  describe "the swing lands (Relentless Strikes' cone is placed at the caster's facing)" do
+    # Yaw 0 faces -z (Telegraph.angle_to); the Yeti-faction creatures are hostile.
+    defp creature(n, position) do
+      %{
+        guid: 0x4000_0000 + n,
+        type: :creature,
+        entity_type: 0,
+        position: position,
+        rotation: {0.0, 0.0, 0.0},
+        hit_radius: 1.0,
+        faction: 171,
+        level: 3,
+        health: 250,
+        max_health: 250,
+        shield: 0,
+        max_shield: 0,
+        properties: %{},
+        alive?: true
+      }
+    end
+
+    defp world(units) do
+      %{
+        units_near: fn _position, _radius -> units end,
+        unit: fn guid -> Enum.find(units, &(&1.guid == guid)) end,
+        random: fn
+          95, 103 -> 100
+          1, 10_000 -> 9_999
+        end
+      }
+    end
+
+    # Swing at `target` with Relentless Strikes on the action set; the guids the
+    # proxied Relentless Strikes (32078) reaches.
+    defp swing(target, units) do
+      unit = %{player([@relentless_base]) | properties: %{35 => 1_000.0}}
+      world = world(units)
+
+      {caster, [_start, {:schedule, _delay, id}]} =
+        Caster.cast(Caster.new(), %{spell4_id: @sword_strike, target_id: target.guid}, unit, 0)
+
+      {caster, _go} = Caster.execute(caster, id, unit, 0, world)
+      [proxied_id] = Map.keys(caster.pending)
+      {_caster, actions} = Caster.execute(caster, proxied_id, unit, 0, world)
+
+      Enum.flat_map(actions, fn
+        {:spell_success, @relentless, hit} -> hit
+        _ -> []
+      end)
+    end
+
+    test "the target in front of the player is reached" do
+      mob = creature(1, {100.0, 0.0, 98.0})
+      assert swing(mob, [mob]) == [mob.guid]
+    end
+
+    # The 2026-10-11 services e2e put its Yeti two units to the player's side
+    # and waited 60 s for it to hit back: the sword's auto-attack never reached it.
+    test "a selected target to the side of the player is outside the cone and isn't reached" do
+      mob = creature(1, {102.0, 0.0, 100.0})
+      assert swing(mob, [mob]) == []
+    end
+  end
+
   describe "pacing (GlobalCooldownEnum 2: a global cooldown channel of its own)" do
     defp press(caster, request, now) do
       {caster, actions} = Caster.cast(caster, request, player([]), now)

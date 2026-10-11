@@ -286,12 +286,19 @@ defmodule BezgelorWorld.E2E.ServicesSessionTest do
       BezgelorWorld.CreatureManager.get_creatures_in_range(426, @nw_position, 150.0)
       |> Enum.find(&(&1.entity.creature_id in @yetis))
 
+    # With a sword equipped the default attack is Sword Strike, which proxies
+    # Relentless Strikes: a melee cone (Spell4Telegraph) placed at the player's
+    # position and facing, so the yeti has to be in front of the player. A
+    # fresh player's yaw is 0, which faces -z (Telegraph.angle_to); two units
+    # to the side would be outside the cone and never hit.
+    in_front = {x, y, z - 2.0}
+
     :ok =
       BezgelorWorld.Zone.Instance.update_creature(zone, yeti.entity.guid, fn c ->
         %{
           c
-          | entity: %{c.entity | position: {x + 2.0, y, z}},
-            ai: BezgelorCore.AI.new({x + 2.0, y, z}, wander_enabled: false)
+          | entity: %{c.entity | position: in_front},
+            ai: BezgelorCore.AI.new(in_front, wander_enabled: false)
         }
       end)
 
