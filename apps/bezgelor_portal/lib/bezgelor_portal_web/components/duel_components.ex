@@ -6,7 +6,7 @@ defmodule BezgelorPortalWeb.DuelComponents do
   use Phoenix.Component
 
   @doc "A character's record: wins, losses, cancelled."
-  attr(:record, :map, required: true)
+  attr :record, :map, required: true
 
   def duel_record(assigns) do
     ~H"""
@@ -31,9 +31,9 @@ defmodule BezgelorPortalWeb.DuelComponents do
   Finished duels, newest first. `link_base` (e.g. "/admin/characters") links
   the names; nil shows plain names.
   """
-  attr(:duels, :list, required: true)
-  attr(:link_base, :string, default: nil)
-  attr(:id, :string, default: "duel-history")
+  attr :duels, :list, required: true
+  attr :link_base, :string, default: nil
+  attr :id, :string, default: "duel-history"
 
   def duel_history(assigns) do
     ~H"""
@@ -70,9 +70,9 @@ defmodule BezgelorPortalWeb.DuelComponents do
     """
   end
 
-  attr(:id, :integer, default: nil)
-  attr(:name, :string, required: true)
-  attr(:link_base, :string, default: nil)
+  attr :id, :integer, default: nil
+  attr :name, :string, required: true
+  attr :link_base, :string, default: nil
 
   defp name(assigns) do
     ~H"""
