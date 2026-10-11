@@ -344,7 +344,9 @@ defmodule BezgelorWorld.Travel.TeleportTest do
 
     test "plain chat isn't a command", %{character: character, state: state} do
       state = log_in(state, character)
-      assert {:ok, ^state} = ClientChatHandler.handle(chat("hello"), state)
+      # Said in the zone (ServerChatAccept), not answered with a System line.
+      assert {:reply_multi_world_encrypted, [server_chat_accept: _], ^state} =
+               ClientChatHandler.handle(chat("hello"), state)
     end
   end
 end
