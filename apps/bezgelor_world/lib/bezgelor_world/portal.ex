@@ -649,6 +649,91 @@ defmodule BezgelorWorld.Portal do
   end
 
   # ============================================================================
+  # Loot (BezgelorWorld.Loot, BezgelorWorld.Zone.Loot)
+  # ============================================================================
+
+  @doc "A creature's resolved loot table at a level (`BezgelorWorld.Loot.Inspect.creature_table/3`)."
+  defdelegate loot_table(creature_id, level, class_id \\ nil), to: BezgelorWorld.Loot.Inspect, as: :creature_table
+
+  @doc "Where an item drops from (`BezgelorWorld.Loot.Inspect.item_sources/1`)."
+  defdelegate loot_item_sources(item_id), to: BezgelorWorld.Loot.Inspect, as: :item_sources
+
+  @doc "Kill a creature N times and count the drops (`BezgelorWorld.Loot.Inspect.simulate/4`)."
+  defdelegate simulate_loot(creature_id, level, n, opts \\ []), to: BezgelorWorld.Loot.Inspect, as: :simulate
+
+  @doc "The most recent loot handed out, newest first (`BezgelorWorld.Loot.DropLog`)."
+  defdelegate recent_drops(limit \\ 100), to: BezgelorWorld.Loot.DropLog, as: :recent
+
+  @doc "The realm loot multipliers (credits, gear, junk, materials)."
+  defdelegate loot_multipliers(), to: BezgelorWorld.Loot.Settings, as: :multipliers
+
+  @doc """
+  An admin sets a realm loot multiplier (0..10). Stored, applied to the next
+  kill in every zone, and written to the admin audit log (`loot.set_multiplier`)
+  with the old and new values.
+  """
+  @spec set_loot_multiplier(map(), String.t(), number()) :: {:ok, float()} | {:error, term()}
+  def set_loot_multiplier(admin, name, value) do
+    old = Map.get(BezgelorWorld.Loot.Settings.multipliers(), safe_atom(name))
+
+    with {:ok, new} <- BezgelorWorld.Loot.Settings.set(name, value, admin && admin.id) do
+      if admin do
+        BezgelorDb.Authorization.log_action(admin, "loot.set_multiplier", "realm", nil, %{
+          name: name,
+          old: old,
+          new: new
+        })
+      end
+
+      Logger.info("[Portal] Loot #{name} multiplier #{inspect(old)} -> #{new}")
+      {:ok, new}
+    end
+  end
+
+  defp safe_atom(name) when is_atom(name), do: name
+
+  defp safe_atom(name) do
+    String.to_existing_atom(name)
+  rescue
+    ArgumentError -> nil
+  end
+
+  @doc """
+  Loot pinatas on the ground in every zone instance: `%{zone_id, instance_id,
+  id, creature_id, item_id, count, quality, kind, rule, state, members, age_s}`.
+  """
+  @spec active_loot() :: [map()]
+  def active_loot do
+    now = System.monotonic_time(:millisecond)
+
+    InstanceSupervisor.list_instances()
+    |> Enum.flat_map(fn {zone_id, instance_id, pid} ->
+      try do
+        %{drops: drops} = BezgelorWorld.Zone.Instance.loot_list(pid)
+
+        for d <- drops do
+          %{
+            zone_id: zone_id,
+            instance_id: instance_id,
+            id: d.id,
+            creature_id: d.creature_id,
+            item_id: if(d.drop.kind == :item, do: d.drop.item_id),
+            count: d.drop.count,
+            quality: d.drop.quality,
+            kind: d.drop.kind,
+            rule: d.rule,
+            state: d.state,
+            members: d.members,
+            age_s: div(now - d.created_at, 1000)
+          }
+        end
+      catch
+        :exit, _ -> []
+      end
+    end)
+  end
+
+  # ============================================================================
   # Server status
   # ============================================================================
 

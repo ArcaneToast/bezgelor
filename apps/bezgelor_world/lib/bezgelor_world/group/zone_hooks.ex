@@ -13,7 +13,8 @@ defmodule BezgelorWorld.Group.ZoneHooks do
   creature. Every credited player gets quest kill credit and the full kill
   experience - there is no split, so grouping is never worse than fighting the
   same creature ungrouped (which already credits every attacker in full).
-  Loot still goes to the killer only (group loot rules aren't applied).
+  Loot is shared by the group's own rules (`BezgelorWorld.Zone.Loot`, which
+  reads each group's loot rules and leader from `Group.Manager.loot_settings/1`).
   """
 
   alias BezgelorCore.{Entity, EntityId}

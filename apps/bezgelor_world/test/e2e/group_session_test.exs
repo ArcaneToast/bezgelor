@@ -227,4 +227,123 @@ defmodule BezgelorWorld.E2E.GroupSessionTest do
     TestClient.close(a)
     TestClient.close(b)
   end
+
+  # Alpha invites Beta and Beta accepts; returns the clients and the group id.
+  defp group_up(a, b, ctx) do
+    a = invite(a, ctx.beta.character.name)
+    {a, _} = TestClient.expect(a, :server_group_join)
+    {b, received} = TestClient.expect(b, :server_group_invite_received)
+    group = group_id(received)
+
+    response =
+      PacketWriter.new()
+      |> PacketWriter.write_uint64(group)
+      |> PacketWriter.write_bits(1, 1)
+      |> PacketWriter.write_uint32(0)
+      |> PacketWriter.to_binary()
+
+    b = TestClient.send_packet(b, :client_group_invite_response, response)
+    {b, _} = TestClient.expect(b, :server_group_join)
+    {a, _} = TestClient.expect(a, :server_group_member_add)
+    {a, b, group}
+  end
+
+  # The LootItems of a ServerLootNotify (see ClientSessionTest).
+  defp loot_items(data) do
+    alias BezgelorProtocol.PacketReader
+    r = PacketReader.new(data)
+    {:ok, _owner, r} = PacketReader.read_bits(r, 32 + 32 + 1)
+    {:ok, count, r} = PacketReader.read_bits(r, 32)
+
+    {items, _} =
+      Enum.map_reduce(1..count//1, r, fn _, r ->
+        {:ok, id, r} = PacketReader.read_bits(r, 32)
+        {:ok, type, r} = PacketReader.read_bits(r, 32)
+        {:ok, item_id, r} = PacketReader.read_bits(r, 32)
+        {:ok, _amount, r} = PacketReader.read_bits(r, 32)
+        {:ok, can_loot, r} = PacketReader.read_bits(r, 1)
+        {:ok, requires_roll, r} = PacketReader.read_bits(r, 1)
+        {:ok, _, r} = PacketReader.read_bits(r, 2 + 32 + 64 + 32 + 32)
+        {:ok, masters, r} = PacketReader.read_bits(r, 32)
+        r = if masters > 0, do: elem(PacketReader.read_bits(r, 78 * masters), 2), else: r
+        {%{id: id, type: type, item_id: item_id, can_loot: can_loot == 1, requires_roll: requires_roll == 1}, r}
+      end)
+
+    items
+  end
+
+  test "two players roll need and greed on a green, over the wire", ctx do
+    # Every standard kill drops one green and credits (rates are config).
+    Application.put_env(:bezgelor_world, :loot, %{
+      tiers: %{standard: %{junk: 0.0, material: 0.0, sign: 0.0, gear: [{3, 1.0}], gear_rolls: 1}}
+    })
+
+    on_exit(fn -> Application.delete_env(:bezgelor_world, :loot) end)
+
+    a = enter(ctx.port, ctx.alpha)
+    b = enter(ctx.port, ctx.beta)
+    {a, b, group} = group_up(a, b, ctx)
+
+    # Alpha (leader) sets the rules: free for all below green, need before greed from green.
+    rules =
+      PacketWriter.new()
+      |> PacketWriter.write_uint64(group)
+      |> PacketWriter.write_bits(0, 3)
+      |> PacketWriter.write_bits(2, 3)
+      |> PacketWriter.write_bits(3, 4)
+      |> PacketWriter.write_bits(0, 2)
+      |> PacketWriter.to_binary()
+
+    a = TestClient.send_packet(a, :client_group_loot_rules_change, rules)
+    {b, _} = TestClient.expect(b, :server_group_loot_rules_change)
+    BezgelorWorld.Group.Manager.sync()
+
+    alpha_guid = BezgelorCore.EntityId.player(ctx.alpha.character.id)
+
+    yeti =
+      BezgelorWorld.CreatureManager.get_creatures_in_range(426, @position, 90.0)
+      |> Enum.find(&(&1.entity.creature_id in @yetis and &1.entity.health > 0))
+
+    assert yeti, "no yeti near the test position"
+    a = TestClient.clear(a)
+    b = TestClient.clear(b)
+    {:ok, :killed, _} = BezgelorWorld.CreatureManager.damage_creature(426, yeti.entity.guid, alpha_guid, 1_000_000)
+
+    {a, notify_a} = TestClient.expect(a, :server_loot_notify)
+    {b, notify_b} = TestClient.expect(b, :server_loot_notify)
+    [green] = Enum.filter(loot_items(notify_a), & &1.requires_roll)
+    assert [%{requires_roll: true}] = Enum.filter(loot_items(notify_b), &(&1.id == green.id))
+    # The credits are free for all: both may take them.
+    assert Enum.all?(loot_items(notify_b) -- [green], & &1.can_loot)
+
+    roll = fn client, action ->
+      payload =
+        PacketWriter.new()
+        |> PacketWriter.write_uint32(yeti.entity.guid)
+        |> PacketWriter.write_uint32(green.id)
+        |> PacketWriter.write_bits(action, 2)
+        |> PacketWriter.to_binary()
+
+      TestClient.send_packet(client, :client_loot_roll_action, payload)
+    end
+
+    # Beta greeds, Alpha needs: everyone hears both choices, then Alpha wins.
+    b = roll.(b, 1)
+    {a, _} = TestClient.expect(a, :server_loot_roll)
+    {b, _} = TestClient.expect(b, :server_loot_roll)
+    a = roll.(a, 0)
+    {a, winner} = TestClient.expect(a, :server_loot_winner)
+    {b, _} = TestClient.expect(b, :server_loot_winner)
+    # LootUnitId, then the winner's RealmId 14 / Id 64 / Value 32 (need = roll + 100).
+    <<loot_id::little-32, _::bits>> = winner
+    assert loot_id == green.id
+    {b, _} = TestClient.expect(b, :server_loot_grant)
+    {a, _} = TestClient.expect(a, :server_loot_grant)
+
+    assert Enum.any?(BezgelorDb.Inventory.get_items(ctx.alpha.character.id, :bag), &(&1.item_id == green.item_id))
+    refute Enum.any?(BezgelorDb.Inventory.get_items(ctx.beta.character.id, :bag), &(&1.item_id == green.item_id))
+
+    TestClient.close(a)
+    TestClient.close(b)
+  end
 end

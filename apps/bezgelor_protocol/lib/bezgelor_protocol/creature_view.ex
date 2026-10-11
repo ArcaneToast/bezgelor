@@ -75,6 +75,14 @@ defmodule BezgelorProtocol.CreatureView do
   @spec packets_for(map()) :: [{atom(), binary()}]
   def packets_for(creature_state) do
     create = ServerEntityCreate.from_creature(creature_state)
+
+    # Tagged by a player (BezgelorWorld.Zone.Loot): late viewers see the tag too.
+    create =
+      case Map.get(creature_state, :tag) do
+        {unit, group} -> %{create | unit_tag_owner: unit, group_tag_owner: group}
+        _ -> create
+      end
+
     {:ok, writer} = ServerEntityCreate.write(create, PacketWriter.new())
     create_packet = {:server_entity_create, PacketWriter.to_binary(writer)}
 

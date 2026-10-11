@@ -210,9 +210,92 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
     {client, _} = TestClient.expect(client, :server_quest_objective_update)
     {client, _} = TestClient.expect(client, :server_experience_gained)
 
-    # And its loot: credits (loot channel, then the new total).
-    {client, _} = TestClient.expect(client, :server_channel_update_loot)
-    {client, _} = TestClient.expect(client, :server_combat_reward)
+    # And its loot: pinatas (BezgelorWorld.Zone.Loot), taken below.
+    {client, _} = TestClient.expect(client, :server_loot_notify)
+    TestClient.close(client)
+  end
+
+  # ServerLootNotify: OwnerUnitId 32, ParentUnitId 32, Explosion 1, count 32,
+  # then LootItems (LootUnitId 32, Type 32, ItemId 32, Amount 32, 4 flags,
+  # RollTime 32, RandomCircuitData 64, RandomGlyphData 32, ItemQuality2Id 32,
+  # MasterList count 32 + 78 bits each).
+  defp loot_notify(data) do
+    alias BezgelorProtocol.PacketReader
+    r = PacketReader.new(data)
+    {:ok, owner, r} = PacketReader.read_bits(r, 32)
+    {:ok, _parent, r} = PacketReader.read_bits(r, 32)
+    {:ok, _explosion, r} = PacketReader.read_bits(r, 1)
+    {:ok, count, r} = PacketReader.read_bits(r, 32)
+
+    {items, _} =
+      Enum.map_reduce(1..count//1, r, fn _, r ->
+        {:ok, id, r} = PacketReader.read_bits(r, 32)
+        {:ok, type, r} = PacketReader.read_bits(r, 32)
+        {:ok, item_id, r} = PacketReader.read_bits(r, 32)
+        {:ok, amount, r} = PacketReader.read_bits(r, 32)
+        {:ok, can_loot, r} = PacketReader.read_bits(r, 1)
+        {:ok, requires_roll, r} = PacketReader.read_bits(r, 1)
+        {:ok, _flags, r} = PacketReader.read_bits(r, 2)
+        {:ok, _rest, r} = PacketReader.read_bits(r, 32 + 64 + 32 + 32)
+        {:ok, masters, r} = PacketReader.read_bits(r, 32)
+        r = if masters > 0, do: elem(PacketReader.read_bits(r, 78 * masters), 2), else: r
+
+        {%{id: id, type: type, item_id: item_id, amount: amount, can_loot: can_loot == 1,
+           requires_roll: requires_roll == 1}, r}
+      end)
+
+    {owner, items}
+  end
+
+  test "kill a yeti, see its loot pinatas and vacuum them up, over the wire", ctx do
+    # The yeti is hit from afar here; let the vacuum reach it.
+    Application.put_env(:bezgelor_world, :loot, %{loot_range: 500.0})
+    on_exit(fn -> Application.delete_env(:bezgelor_world, :loot) end)
+
+    client = ctx |> log_in() |> enter_world(ctx.character)
+    {client, _} = TestClient.collect(client, 500)
+    client = TestClient.clear(client)
+    player = BezgelorCore.EntityId.player(ctx.character.id)
+    credits = BezgelorDb.Inventory.get_currency(ctx.character.id, :gold)
+
+    yeti =
+      BezgelorWorld.CreatureManager.get_creatures_in_range(426, @position, 150.0)
+      |> Enum.find(&(&1.entity.creature_id in @yetis and &1.entity.health > 0))
+
+    {:ok, :killed, _} = BezgelorWorld.CreatureManager.damage_creature(426, yeti.entity.guid, player, 1_000_000)
+
+    # A PinataLoot unit per drop (oracle-checked), then the notify naming them.
+    {client, notify} = TestClient.expect(client, :server_loot_notify)
+    {owner, items} = loot_notify(notify)
+    assert owner == yeti.entity.guid
+    assert [_ | _] = items
+    assert Enum.all?(items, & &1.can_loot)
+
+    # Guid 32, Type 6 = 18 (PinataLoot), the guid being the LootUnitId.
+    pinatas =
+      for {:server_entity_create, <<guid::little-32, type_bits, _::bits>>} <- client.inbox,
+          Bitwise.band(type_bits, 0x3F) == 18,
+          do: guid
+
+    assert Enum.sort(pinatas) == Enum.sort(Enum.map(items, & &1.id))
+    cash = Enum.find(items, &(&1.type == 2))
+    assert cash && cash.item_id == 1
+
+    # Vacuum (no payload): every pinata is granted.
+    client = TestClient.send_packet(client, :client_loot_vacuum, <<>>)
+
+    client =
+      Enum.reduce(items, client, fn _item, client ->
+        {client, _} = TestClient.expect(client, :server_loot_grant)
+        client
+      end)
+
+    assert BezgelorDb.Inventory.get_currency(ctx.character.id, :gold) == credits + cash.amount
+
+    for item <- items, item.type == 0 do
+      assert Enum.any?(BezgelorDb.Inventory.get_items(ctx.character.id, :bag), &(&1.item_id == item.item_id))
+    end
+
     TestClient.close(client)
   end
 
