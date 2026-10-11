@@ -150,6 +150,41 @@ The per-instance choices live in `docs/dungeons/`, `docs/raids/` and
 `docs/world-bosses/`, where every fact is labelled reference, derived or
 guess. Cross-cutting choices are listed here.
 
+- **Bosses and objective objects spawn on their objective's WorldLocation2
+  anchor** (the `worldLocation2Id` of the PublicEventObjective that kills or
+  uses them), facing the anchor's yaw. Basis: the anchors sit where the
+  objective marker shows; the client has no spawn list. Where:
+  `docs/dungeons/*.md`, `priv/data/instances/*.json` (spawns with
+  `source: guess`). Status: to tune in the client.
+- **Trash pack layout: members evenly spaced on a circle of radius 3-4 units
+  (0 for a single mob) around a guessed pack centre**, all facing yaw 0. Basis:
+  placeholder until each pack is placed from video. Where: `PACKS` in the
+  instance JSON (spawns with a `pack` field). Status: to tune.
+- **Instance start position** when no `map_entrance` row exists: a pair of
+  coincident, otherwise unreferenced WorldLocation2 rows (NF's two-team
+  pattern), else a quest-receiver or "gather" anchor at the start of the map.
+  Basis: NF `map_entrance` rows for expeditions point at such anchors. Where:
+  `entrances` in the instance JSON. Status: to tune.
+- **Yaw convention: WorldLocation2 yaw 180 faces +z.** Basis: the four
+  Thundercall Channeler anchors around Blade-Wind (WL28625-28628) all face him
+  under this reading. Where: `docs/dungeons/stormtalons-lair.md`; the JSON keeps
+  the raw quaternion yaw. Status: to confirm in the client.
+- **Interrupt armor: the client's InterruptArmorThreshold value is the number of
+  interrupts needed, i.e. the guides' "IA" plus 1** (Stormtalon's Static Wave:
+  client 3 normal / 5 veteran, guides 2 / 4). Basis: the one case where both
+  are known. Where: encounter `interrupt_armor` notes. Status: to confirm with
+  F2 interrupt armor.
+- **Source precedence when sources disagree: client tables, then the 2015
+  Reloaded patch notes, then the 2014 guides; for thresholds, the normal-mode
+  wiki for normal and Dulfy for veteran.** Basis: the client is the last live
+  build; Reloaded retuned most dungeons. Where: every dungeon doc. Status:
+  designed.
+- **Boss ability cadence where no source gives one** (the Spell4 rows have no
+  cooldown; the AI schedules them): filler abilities every ~8 s, signature
+  abilities every ~20 s, phase abilities only on their trigger. Basis:
+  placeholder in line with guide videos' feel. Where: encounter `phases`
+  rotations marked guess. Status: to tune per boss.
+
 ## Logging, testing and tooling
 
 - **The headless client oracle-checks each received batch in parallel**
