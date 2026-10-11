@@ -395,6 +395,86 @@ Within each area the most gameplay-relevant entries come first.
 - **`ServerGroupMemberFlagsChanged.MemberIndex` is 0**, as in NF ("not sure").
   Status: NF-default, open question.
 
+## Duels
+
+NF has the messages but no duel logic; everything below is designed from the
+client (docs/research/2026-10-11-duels.md). Where: `zone/duels.ex` unless
+stated.
+
+- **The countdown is 5 s and the out-of-area warning 10 s:** client values
+  (GameFormula 896 and 953 dataint0; the client's DuelAccepted and DuelLeftArea
+  read the same rows), listed because the server must match them. Where:
+  `countdown_ms/0`, `left_area_ms/0`. Status: client table.
+- **A challenge expires after 30 s** and is cancelled (result reason 5,
+  "Duel canceled."), which closes the prompt: the client's prompt has no
+  timeout of its own. Where: `@request_timeout_ms`. Status: designed.
+- **Challenge range 40 units** (failure 8, "too far away"), horizontal.
+  Where: `@initiate_range`. Status: designed, to tune.
+- **The duel area is 50 units (horizontal) around the flag**, planted halfway
+  between the two when the challenge is accepted; it applies once the duel
+  starts (not during the countdown). Where: `@boundary_radius`. Status:
+  designed, to tune.
+- **The duel flag** (Creature2 47128 Exile / 47130 Dominion "Duel Flag",
+  CreationType 10) is shown as a Simple entity at the area's centre from the
+  accept until the end, by the challenger's faction; display info from the
+  creature's display group, as other creatures. Where: `zone/duel_hooks.ex`
+  `flag_create/3`. Status: designed (retail had a flag; its exact use is
+  unknown).
+- **1 HP rule:** a blow from the duel opponent that would kill leaves 1 HP
+  and wins the duel (reason 0). Any player-on-player hit that lands outside
+  an active duel between the two (computed before the duel ended) is dropped.
+  Where: `zone/duel_hooks.ex` `health_after_hit/4`. Status: designed (retail
+  behaviour, public knowledge).
+- **After a duel nothing is restored but the opponent's lasting effects:**
+  auras and damage over time the opponent applied are ended at once; health
+  is left as it is (the loser at 1 HP) and regenerates out of combat. Where:
+  `{:release, ...}` effect. Status: designed.
+- **Duellists count as in combat** while the duel is active (no
+  out-of-combat regeneration; ServerUnitEnteredCombat to everyone). Where:
+  `zone/instance.ex` `update_players_in_combat/1`. Status: designed.
+- **Interference:** while duelling, a player is affected only by itself, its
+  opponent (and their pets, when pets exist) and creatures. Heals, shields
+  and buffs from other players are refused, and a duellist can't heal its
+  opponent. Creatures can still attack duellists. Where: `hostile?/2`,
+  `interferes?/2`, used by `spell/caster.ex` `can_damage?`/`apply_aura` and
+  `spell/support_effects.ex` `healable?/2`. Status: designed.
+- **Mount rule:** both duellists are dismounted when the challenge is
+  accepted; summoning a mount during the countdown cancels the duel and
+  during the duel forfeits it (reason 3). Where: `left/4` cause `:mount`.
+  Status: designed.
+- **Death from anything but the opponent forfeits** (reason 3: the dead
+  player loses). Logging out, teleporting or re-entering during a duel
+  forfeits too; before the start, any of these cancels it. Where: `left/4`.
+  Status: designed.
+- **Sanctuary:** no challenges in a WorldZone whose pvpRules (first non-zero
+  up the parent chain, as the client's GetCurrentZonePvpRules) is 3
+  (failures 13/14); walking into one forfeits the duel or declines a pending
+  challenge, which the client explains with its "...area where dueling isn't
+  allowed" lines. Where: `zone/duel_hooks.ex` `sanctuary?/1`. Status:
+  designed on client evidence.
+- **Same faction only** (failure 9), grouped or not: there are no
+  cross-faction groups. Status: designed (the client's menu offers Duel for
+  same-faction or grouped targets).
+- **Result reasons:** 1 for leaving the area, 2 for ClientDuelForfeit, 3 for
+  every other forfeit (logout, teleport, death, mount, sanctuary); the client
+  shows 1-3 the same. Status: NF-default (NF's DuelFinishReason comments).
+- **Who is told:** challenges and results 0-3 also go to players within 155
+  units of either duellist (the local chat range; the client prints "X has
+  challenged/defeated Y"); countdown, start, declines (4) and cancels (5) go
+  to the duellists only, because the client resets *any* receiver's duel
+  state on a cancel. Where: `zone/duel_hooks.ex` `@onlooker_range`. Status:
+  designed.
+- **Refusal order** (one reason per attempt): dead, invalid target,
+  duelling/pending (self, then target), target dead, sanctuary (self, then
+  target), faction, in combat (self, then target; creature threat lists),
+  range, ignore list, ignoring duels. Status: designed.
+- **History:** only duels that reached the countdown are recorded
+  (`duel_results`); declined and expired challenges are logged and counted
+  in telemetry only. Status: designed.
+- **Not wired yet:** failure 11 (ignore list) until the friends and ignore
+  port lands; 10 (phases) and 18 (cross-faction groups) have no system.
+  Status: designed gap.
+
 ## Mounts
 
 - **Dismount when hit by a creature** (stands in for retail's Daze CC; creature

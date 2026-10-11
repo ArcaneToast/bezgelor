@@ -197,7 +197,8 @@ defmodule BezgelorPortalWeb.Layouts do
           icon="hero-user-group"
           permission_set={@permission_set}
           links={[
-            %{href: "/admin/characters", label: "Character Search", permission: "characters.view"}
+            %{href: "/admin/characters", label: "Character Search", permission: "characters.view"},
+            %{href: "/admin/duels", label: "Duels", permission: "characters.view"}
           ]}
         />
 

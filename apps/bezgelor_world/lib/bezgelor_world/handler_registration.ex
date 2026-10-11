@@ -24,6 +24,7 @@ defmodule BezgelorWorld.HandlerRegistration do
 
   alias BezgelorWorld.Handler.{
     ClientChatHandler,
+    DuelHandler,
     GroupHandler,
     ItemDeleteHandler,
     ItemMoveHandler,
@@ -41,7 +42,7 @@ defmodule BezgelorWorld.HandlerRegistration do
 
   # Only handlers for messages the real client sends, with packet readers checked
   # against the client's layout. Systems still to be ported (mail, friends, guilds,
-  # titles, duels, ...) add their registrations here when they land.
+  # titles, ...) add their registrations here when they land.
   @registrations [
     # Chat (NexusForever ClientChatHandler: ! commands, local and zone channels;
     # emotes are BezgelorProtocol.Handler.EmoteHandler)
@@ -82,7 +83,13 @@ defmodule BezgelorWorld.HandlerRegistration do
     {:client_group_flags_changed, GroupHandler.FlagsChanged},
     {:client_group_loot_rules_change, GroupHandler.LootRulesChange},
     {:client_group_send_ready_check, GroupHandler.SendReadyCheck},
-    {:client_group_mark_unit, GroupHandler.MarkUnit}
+    {:client_group_mark_unit, GroupHandler.MarkUnit},
+    # Duels (not in NexusForever; BezgelorWorld.Zone.Duels)
+    {:client_duel_initate, DuelHandler.Initiate},
+    {:client_duel_accept, DuelHandler.Accept},
+    {:client_duel_decline, DuelHandler.Decline},
+    {:client_duel_forfeit, DuelHandler.Forfeit},
+    {:client_set_ignore_duel_requests, DuelHandler.SetIgnore}
   ]
 
   @doc """

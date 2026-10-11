@@ -238,6 +238,24 @@ defmodule BezgelorDb.Characters do
   end
 
   @doc """
+  Set or clear a CharacterFlag bit (NexusForever `CharacterFlag`, e.g.
+  IgnoreDuelRequests 0x8) in one atomic update (safe to repeat). Returns the
+  new flags.
+  """
+  @spec set_flag(integer(), non_neg_integer(), boolean()) :: {:ok, integer()} | {:error, :not_found}
+  def set_flag(character_id, bit, on?) when is_integer(bit) and bit > 0 do
+    query =
+      if on?,
+        do: from(c in Character, where: c.id == ^character_id, update: [set: [flags: fragment("coalesce(?, 0) | ?::integer", c.flags, ^bit)]], select: c.flags),
+        else: from(c in Character, where: c.id == ^character_id, update: [set: [flags: fragment("coalesce(?, 0) & ~(?::integer)", c.flags, ^bit)]], select: c.flags)
+
+    case Repo.update_all(query, []) do
+      {1, [flags]} -> {:ok, flags}
+      _ -> {:error, :not_found}
+    end
+  end
+
+  @doc """
   Update character position.
   """
   @spec update_position(Character.t(), map()) ::

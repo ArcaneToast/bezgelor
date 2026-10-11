@@ -109,6 +109,9 @@ defmodule BezgelorPortalWeb.Router do
       # Zone instances
       live "/instances", InstancesLive, :index
 
+      # Duels
+      live "/duels", DuelsLive, :index
+
       # Server Operations
       live "/server", ServerLive, :index
 

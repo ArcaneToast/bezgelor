@@ -60,7 +60,10 @@ defmodule BezgelorProtocol.MapEntry do
     packets =
       [
         {:server_world_enter, encode(ServerWorldEnter.from_spawn(spawn))},
-        {:server_character_flags_updated, encode(%ServerCharacterFlagsUpdated{flags: 0})},
+        # The character's flags (NexusForever sends Player.Flags): holomark
+        # settings, IgnoreDuelRequests (GameLib.IsIgnoringDuelRequests).
+        {:server_character_flags_updated,
+         encode(%ServerCharacterFlagsUpdated{flags: Map.get(character, :flags) || 0})},
         {:server_entity_create, encode(ServerEntityCreate.from_character(character, spawn))},
         {:server_set_unit_path_type,
          encode(%ServerSetUnitPathType{unit_id: player_guid, path: character.active_path || 0})},

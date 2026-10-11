@@ -103,7 +103,12 @@ defmodule BezgelorWorld.Portal do
     sessions = WorldManager.list_sessions() |> Enum.map(fn {_account_id, s} -> s end)
     count = announce(sessions, message, tier)
     Logger.info("[Portal] Realm broadcast (#{tier}) to #{count} players: #{message}")
-    :telemetry.execute([:bezgelor, :portal, :broadcast], %{count: count}, %{scope: :realm, tier: tier})
+
+    :telemetry.execute([:bezgelor, :portal, :broadcast], %{count: count}, %{
+      scope: :realm,
+      tier: tier
+    })
+
     count
   end
 
@@ -125,7 +130,9 @@ defmodule BezgelorWorld.Portal do
 
   # Encoded once; each connection only encrypts and frames it.
   defp announce(sessions, message, tier) do
-    {:ok, writer} = ServerRealmBroadcast.write(ServerRealmBroadcast.new(tier, message), PacketWriter.new())
+    {:ok, writer} =
+      ServerRealmBroadcast.write(ServerRealmBroadcast.new(tier, message), PacketWriter.new())
+
     payload = PacketWriter.to_binary(writer)
 
     Enum.reduce(sessions, 0, fn session, n ->
@@ -158,7 +165,9 @@ defmodule BezgelorWorld.Portal do
   end
 
   @doc "Players per zone, with the zone's name, busiest first."
-  @spec zone_player_counts() :: [%{zone_id: integer(), zone_name: String.t(), player_count: integer()}]
+  @spec zone_player_counts() :: [
+          %{zone_id: integer(), zone_name: String.t(), player_count: integer()}
+        ]
   def zone_player_counts do
     names = Map.new(list_zone_instances(), &{&1.zone_id, &1.zone_name})
 
@@ -197,7 +206,8 @@ defmodule BezgelorWorld.Portal do
     else
       model = BezgelorWorld.Inventory.load(character_id)
 
-      with {:ok, model} <- BezgelorWorld.Inventory.create(model, item_id, count, :player_requested),
+      with {:ok, model} <-
+             BezgelorWorld.Inventory.create(model, item_id, count, :player_requested),
            {:ok, _packets} <- BezgelorWorld.Inventory.commit(model) do
         Logger.info("[Portal] Granted item #{item_id} x#{count} to character #{character_id}")
 
@@ -211,8 +221,94 @@ defmodule BezgelorWorld.Portal do
     end
   rescue
     error ->
-      Logger.warning("[Portal] Item grant #{item_id} to #{character_id} failed: #{Exception.message(error)}")
+      Logger.warning(
+        "[Portal] Item grant #{item_id} to #{character_id} failed: #{Exception.message(error)}"
+      )
+
       {:error, :invalid_item}
+  end
+
+  # ============================================================================
+  # Duels (BezgelorWorld.Zone.Duels; history in BezgelorDb.Duels)
+  # ============================================================================
+
+  @doc """
+  Duels in progress in every zone instance: id, zone_id, instance_id, phase
+  (:requested | :countdown | :active), challenger, opponent (names),
+  challenger_id, opponent_id, seconds (in the current phase). An instance too
+  busy to answer within a second is left out.
+  """
+  @spec list_active_duels() :: [map()]
+  def list_active_duels do
+    InstanceSupervisor.list_instances()
+    |> Enum.flat_map(fn {_zone_id, _instance_id, pid} ->
+      try do
+        BezgelorWorld.Zone.Instance.duels(pid, :list)
+      catch
+        :exit, _ -> []
+      end
+    end)
+    |> Enum.sort_by(&{&1.zone_id, &1.instance_id, &1.id})
+  end
+
+  @doc "A GM ends a duel: cancelled for both (ServerDuelResult reason 5), recorded with cause gm."
+  @spec end_duel(non_neg_integer(), non_neg_integer(), pos_integer()) ::
+          :ok | {:error, :not_found}
+  def end_duel(zone_id, instance_id, duel_id) do
+    with {_, _, pid} <-
+           Enum.find(InstanceSupervisor.list_instances(), fn {z, i, _} ->
+             z == zone_id and i == instance_id
+           end),
+         :ok <- BezgelorWorld.Zone.Instance.duels(pid, {:end, duel_id}) do
+      Logger.info("[Portal] Ended duel #{duel_id} in zone #{zone_id}/#{instance_id}")
+
+      :telemetry.execute([:bezgelor, :portal, :end_duel], %{count: 1}, %{
+        zone_id: zone_id,
+        duel_id: duel_id
+      })
+
+      :ok
+    else
+      _ -> {:error, :not_found}
+    end
+  catch
+    :exit, _ -> {:error, :not_found}
+  end
+
+  @doc """
+  Set a character's "ignore duel requests" (CharacterFlag 0x8). Saved at once;
+  an online character's zone applies it at once too (its client's own
+  checkbox shows the change from its next login).
+  """
+  @spec set_ignore_duels(non_neg_integer(), boolean()) :: {:ok, integer()} | {:error, term()}
+  def set_ignore_duels(character_id, ignore?) do
+    with {:ok, flags} <-
+           BezgelorDb.Characters.set_flag(
+             character_id,
+             BezgelorWorld.Zone.DuelHooks.ignore_flag(),
+             ignore?
+           ) do
+      case WorldManager.get_session_by_character(character_id) do
+        %{zone_id: zone_id, entity_guid: guid} = session
+        when is_integer(zone_id) and is_integer(guid) ->
+          BezgelorWorld.Zone.Instance.duel(
+            {zone_id, session[:instance_id] || 1},
+            guid,
+            {:ignore, ignore?}
+          )
+
+        _ ->
+          :ok
+      end
+
+      Logger.info("[Portal] Character #{character_id} ignore duel requests: #{ignore?}")
+
+      :telemetry.execute([:bezgelor, :portal, :ignore_duels], %{count: 1}, %{
+        character_id: character_id
+      })
+
+      {:ok, flags}
+    end
   end
 
   # ============================================================================

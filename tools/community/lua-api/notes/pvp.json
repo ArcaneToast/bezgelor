@@ -385,7 +385,7 @@
         "Leaving the area: traced 0x114 ServerDuelLeftArea -> DuelLeftArea(fTimeRemaining). A DuelWarning window counts down locally once a second.",
         "Returning to the area: traced 0x0c1 ServerDuelCancelWarning -> DuelCancelWarning, which destroys the warning.",
         "Forfeit: the context menu calls GameLib.ForfeitDuel(unitTarget) (traced: ClientDuelForfeit).",
-        "End: 0x894 ServerDuelResult -> DuelStateChanged (traced, depth 2); 0x0eb ServerDuelFailure has no traced Lua event. The Duel addon only reacts to DuelStateChanged, so the result should carry the state back to None (inferred)."
+        "End: 0x894 ServerDuelResult -> DuelStateChanged (traced, depth 2). The client's handler itself sets the duellists' state back to None (any receiver's on Reason 5) and prints the result line to chat (decompiled: Reason 0 defeated, 4 declined, 5 'Duel canceled.', other values the forfeit lines; onlookers get a line too, except for 4). 0x0eb ServerDuelFailure fires no Lua event: its handler prints one of 18 refusal lines (Reason 1-18, NexusForever DuelFailureReason)."
       ],
       "events_waited_for": [
         "DuelStateChanged(eNewState, unitOpponent): WaitingToAccept opens the accept prompt. Any other state closes it and clears the area warning. The Lua argument order is (eNewState, unitOpponent). data.xml lists (unitDueling, eDuelState).",
@@ -406,7 +406,7 @@
         "The accept prompt has no client timeout. It closes only on a button press or a DuelStateChanged to another state. The server must change the state on expiry or cancel, or the prompt stays open.",
         "The countdown and the area warning are both local 1-second timers seeded from the server's value. The server should enforce the real timing and forfeit.",
         "The client hides the Duel menu entry in Sanctuary zones and offers it only for targets of the same faction or in the player's group. The server must still validate.",
-        "Duel results are not shown by Duel.lua: ServerDuelResult fires only DuelStateChanged (traced, depth 2), so any result text has to come from other channels (for example chat)."
+        "Duel.lua shows no result, but the client's ServerDuelChallenge, ServerDuelResult and ServerDuelFailure handlers print their lines to chat themselves (decompiled), so the server only sends the message. ServerDuelCountdown fires DuelAccepted for every receiver, so send it to the duellists only; ServerDuelResult with Reason 5 clears any receiver's duel state, so send cancels to the duellists only. The state values are None 0, WaitingToAccept 1, Pending 2, Dueling 3 (GameLib.DuelStateDuelState order). The countdown and the out-of-area time come from GameFormula 896 and 953 (dataint0, ms)."
       ]
     },
     "pvp": {
