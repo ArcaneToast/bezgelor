@@ -5,7 +5,13 @@ defmodule BezgelorAuth.Sts.Session do
   Tracks session state through the authentication flow:
   1. None -> Connected (after /Sts/Connect)
   2. Connected -> LoginStart (after /Auth/LoginStart)
-  3. LoginStart -> Authenticated (after /Auth/KeyData + /Auth/LoginFinish)
+  3. LoginStart -> KeyExchanged (after /Auth/KeyData proved the password)
+  4. KeyExchanged -> Authenticated (after /Auth/LoginFinish, and the
+     2-Step Verification code when the account has 2FA:
+     `BezgelorAuth.Sts.TwoStep`)
+
+  Only an Authenticated session gets a game token. LoginFinish is refused
+  before the SRP6 proof (KeyExchanged), so knowing an email isn't enough.
   """
 
   alias BezgelorCrypto.{SRP6, RC4}
@@ -18,10 +24,17 @@ defmodule BezgelorAuth.Sts.Session do
     :game_token,
     :game_token_raw,
     :client_encryption,
-    :server_encryption
+    :server_encryption,
+    # The client's address (trusted IPs for 2-Step Verification, logs, events).
+    :client_ip,
+    # 2-Step Verification for this login (BezgelorAuth.Sts.TwoStep): nil when
+    # not needed, :pending until the code is accepted, :passed after.
+    :two_step,
+    # When the keypad was shown (monotonic seconds)
+    :two_step_at
   ]
 
-  @type session_state :: :none | :connected | :login_start | :authenticated
+  @type session_state :: :none | :connected | :login_start | :key_exchanged | :authenticated
   @type t :: %__MODULE__{
           state: session_state(),
           account: map() | nil,
@@ -71,10 +84,15 @@ defmodule BezgelorAuth.Sts.Session do
       {:ok, server} ->
         {:ok, public_b, server} = SRP6.server_credentials(server)
 
+        # A restarted login (back at the login form after a refused code)
+        # starts from scratch: no proof, no second factor.
         session = %{session |
           state: :login_start,
           account: account,
-          srp6_server: server
+          srp6_server: server,
+          session_key: nil,
+          two_step: nil,
+          two_step_at: nil
         }
 
         {:ok, session, salt, public_b}
@@ -97,6 +115,7 @@ defmodule BezgelorAuth.Sts.Session do
             {:ok, server_proof_m2} = SRP6.server_evidence(server)
 
             session = %{session |
+              state: :key_exchanged,
               srp6_server: server,
               session_key: session_key
             }
