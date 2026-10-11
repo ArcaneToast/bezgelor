@@ -8,7 +8,7 @@ defmodule BezgelorProtocol.Packets.World.Chat.ServerChat do
     * `from_name`, `from_realm` wide strings
     * `presence_state` 3 bits
     * `text` wide string
-    * format count 5 bits (always 0 here)
+    * format count 5 bits, then the `formats` (`Chat.Formats`)
     * `cross_faction` 1 bit
     * `chat_message_id` 16 bits (always 0)
     * `unit_id` 32 bits
@@ -23,6 +23,7 @@ defmodule BezgelorProtocol.Packets.World.Chat.ServerChat do
   @behaviour BezgelorProtocol.Packet.Writable
 
   alias BezgelorProtocol.PacketWriter
+  alias BezgelorProtocol.Packets.World.Chat.Formats
 
   # ChatChannelType.System
   @channel_system 2
@@ -38,6 +39,7 @@ defmodule BezgelorProtocol.Packets.World.Chat.ServerChat do
             from_realm: "",
             presence_state: 0,
             text: "",
+            formats: [],
             cross_faction: false,
             chat_message_id: 0,
             unit_id: 0,
@@ -64,7 +66,8 @@ defmodule BezgelorProtocol.Packets.World.Chat.ServerChat do
      |> PacketWriter.write_wide_string(p.from_realm)
      |> PacketWriter.write_bits(p.presence_state, 3)
      |> PacketWriter.write_wide_string(p.text)
-     |> PacketWriter.write_bits(0, 5)
+     |> PacketWriter.write_bits(length(p.formats), 5)
+     |> Formats.write_list(p.formats)
      |> bit(p.cross_faction)
      |> PacketWriter.write_bits(p.chat_message_id, 16)
      |> PacketWriter.write_bits(p.unit_id, 32)
