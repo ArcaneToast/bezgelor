@@ -113,6 +113,16 @@ From `docs/research/2026-10-10-inventory.md`.
    weapon slot is refused. Destroy an item. Relog: everything where you left it.
 4. If hair or skin disappears after an equip change, report it.
 
+## GM commands (new)
+
+Typed in Say, open to everyone on the dev server. `!help` lists them.
+
+- `!character level <n>` / `!character xp <amount>`: level up the normal way
+  (stats, new abilities), e.g. `!character level 3` for Rapid Transport.
+- `!item add <itemId> [quantity]`: into your bag.
+- `!currency character add credits <amount>`.
+- `!teleport ...`: see E.
+
 ## E. Travel (new)
 
 GM chat commands are open to everyone on the dev server (`gm_commands_for_all`

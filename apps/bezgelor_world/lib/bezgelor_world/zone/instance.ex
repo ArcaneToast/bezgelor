@@ -281,6 +281,18 @@ defmodule BezgelorWorld.Zone.Instance do
   def entity_interact({zone_id, instance_id}, guid, unit_id),
     do: GenServer.cast(via_tuple(zone_id, instance_id), {:entity_interact, guid, unit_id})
 
+  @doc "Grant a player experience (GM command; ExpReason `reason`)."
+  @spec grant_xp({non_neg_integer(), instance_id()}, non_neg_integer(), pos_integer(), non_neg_integer()) ::
+          :ok
+  def grant_xp({zone_id, instance_id}, guid, amount, reason),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:grant_xp, guid, amount, reason, :add})
+
+  @doc "Grant a player whatever experience brings its total to `total` (GM command)."
+  @spec grant_xp_to({non_neg_integer(), instance_id()}, non_neg_integer(), non_neg_integer(), non_neg_integer()) ::
+          :ok
+  def grant_xp_to({zone_id, instance_id}, guid, total, reason),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:grant_xp, guid, total, reason, :to})
+
   @doc "A player's active Limited Action Set changed (Spell4Base ids on it)."
   @spec set_action_set({non_neg_integer(), instance_id()}, non_neg_integer(), [non_neg_integer()]) ::
           :ok
@@ -762,6 +774,20 @@ defmodule BezgelorWorld.Zone.Instance do
          nil -> {info, []}
          creature_id -> PlayerQuests.interacted(info, creature_id)
        end
+     end)}
+  end
+
+  @impl true
+  def handle_cast({:grant_xp, guid, amount, reason, mode}, state) do
+    {:noreply,
+     update_quests(state, guid, fn info ->
+       amount =
+         case mode do
+           :add -> amount
+           :to -> max(amount - (Map.get(info.character, :total_xp) || 0), 0)
+         end
+
+       PlayerQuests.grant_xp(info, amount, reason)
      end)}
   end
 

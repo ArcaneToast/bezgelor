@@ -249,4 +249,29 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
     assert [%{container_type: :bag, slot: 0}] = BezgelorDb.Inventory.get_items(ctx.character.id)
     TestClient.close(client)
   end
+
+  test "GM commands: level, item, credits", ctx do
+    Application.put_env(:bezgelor_world, :gm_commands_for_all, true)
+    on_exit(fn -> Application.delete_env(:bezgelor_world, :gm_commands_for_all) end)
+
+    client = ctx |> log_in() |> enter_world(ctx.character)
+    {client, _} = TestClient.collect(client, 500)
+    client = TestClient.clear(client)
+
+    # Level 3 -> 4: experience, the Level stat and the new ability.
+    client = chat(client, "!character level 4")
+    {client, _} = TestClient.expect(client, :server_experience_gained)
+    {client, _} = TestClient.expect(client, :server_entity_stat_update_integer)
+    {client, _} = TestClient.expect(client, :server_spell_update)
+
+    # (The level up sent ability items too: start from a clean inbox.)
+    {client, _} = TestClient.collect(client, 500)
+    client = chat(TestClient.clear(client), "!item add 987 2")
+    {client, _} = TestClient.expect(client, :server_item_add)
+    assert [%{item_id: 987, quantity: 2}] = BezgelorDb.Inventory.get_items(ctx.character.id)
+
+    client = chat(client, "!currency character add credits 500")
+    {client, _} = TestClient.expect(client, :server_combat_reward)
+    TestClient.close(client)
+  end
 end

@@ -24,6 +24,8 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
   alias BezgelorDb.Authorization
   alias BezgelorProtocol.{PacketReader, PacketWriter, Teleport}
   alias BezgelorProtocol.Packets.World.Chat.{ClientChat, ServerChat, ServerChatAccept}
+  alias BezgelorProtocol.Packets.World.ServerCombatReward
+  alias BezgelorWorld.Zone.Instance
 
   require Logger
 
@@ -69,7 +71,24 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
   def command(line, state) do
     case String.split(line) do
       [category | args] when category in ["teleport", "port", "tele"] ->
-        if allowed?(state), do: teleport(args, state), else: reply(state, "You don't have permission to use this command.")
+        if allowed?(state), do: teleport(args, state), else: denied(state)
+
+      ["character" | args] ->
+        if allowed?(state), do: character(args, state), else: denied(state)
+
+      ["item" | args] ->
+        if allowed?(state), do: item(args, state), else: denied(state)
+
+      ["currency" | args] ->
+        if allowed?(state), do: currency(args, state), else: denied(state)
+
+      ["help" | _] ->
+        reply(
+          state,
+          "Commands: !teleport coordinates <x> <y> <z> [world] | !teleport location <id> | " <>
+            "!character xp <amount> | !character level <level> | !item add <id> [quantity] | " <>
+            "!currency character add credits <amount>"
+        )
 
       [] ->
         {[], state}
@@ -78,6 +97,79 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
         reply(state, "Unknown command: #{name}")
     end
   end
+
+  # -- character, item, currency (NexusForever Character/Item/CurrencyCommandCategory)
+
+  # ExpReason.Cheat
+  @xp_reason_cheat 1
+
+  defp character(["xp", amount], state) do
+    case Integer.parse(amount) do
+      {n, ""} when n > 0 ->
+        zone_cast(state, &Instance.grant_xp(&1, &2, n, @xp_reason_cheat))
+        reply(state, "Granted #{n} experience.")
+
+      _ ->
+        reply(state, "Usage: !character xp <amount>")
+    end
+  end
+
+  # NexusForever sets the level directly; here it grants the experience the
+  # level needs, so the level-up path (stats, abilities) runs.
+  defp character(["level", level], state) do
+    with {n, ""} <- Integer.parse(level),
+         min when is_integer(min) <- BezgelorWorld.Quest.Experience.min_xp_for_level(n) do
+      zone_cast(state, &Instance.grant_xp_to(&1, &2, min, @xp_reason_cheat))
+      reply(state, "Raising your level to #{n}.")
+    else
+      _ -> reply(state, "Usage: !character level <level> (2-50)")
+    end
+  end
+
+  defp character(_args, state),
+    do: reply(state, "Usage: !character xp <amount> | !character level <level>")
+
+  defp item(["add", id | rest], state) do
+    with {item_id, ""} <- Integer.parse(id),
+         {count, ""} <- Integer.parse(List.first(rest) || "1"),
+         true <- count > 0,
+         character_id when is_integer(character_id) <- state.session_data[:character_id],
+         model = BezgelorWorld.Inventory.load(character_id),
+         {:ok, model} <- BezgelorWorld.Inventory.create(model, item_id, count, :player_requested),
+         {:ok, packets} <- BezgelorWorld.Inventory.commit(model) do
+      {Enum.map(packets, &{&1.__struct__.opcode(), encode(&1)}) ++ system("Added item #{item_id} x#{count}."),
+       state}
+    else
+      {:error, :item_inventory_full} -> reply(state, "Your inventory is full.")
+      _ -> reply(state, "Usage: !item add <itemId> [quantity]")
+    end
+  rescue
+    _ -> reply(state, "Unknown item.")
+  end
+
+  defp item(_args, state), do: reply(state, "Usage: !item add <itemId> [quantity]")
+
+  defp currency(["character", "add", type, amount], state) when type in ["credits", "1"] do
+    with {n, ""} when n > 0 <- Integer.parse(amount),
+         character_id when is_integer(character_id) <- state.session_data[:character_id],
+         {:ok, currency} <- BezgelorDb.Inventory.modify_currency(character_id, :gold, n) do
+      update = ServerCombatReward.currency(1, currency.gold)
+      {[{:server_combat_reward, encode(update)}] ++ system("Added #{n} credits."), state}
+    else
+      _ -> reply(state, "Usage: !currency character add credits <amount>")
+    end
+  end
+
+  defp currency(_args, state), do: reply(state, "Usage: !currency character add credits <amount>")
+
+  defp zone_cast(state, fun) do
+    with world_id when not is_nil(world_id) <- state.session_data[:world_id],
+         guid when not is_nil(guid) <- state.session_data[:entity_guid] do
+      fun.({world_id, state.session_data[:instance_id] || 1}, guid)
+    end
+  end
+
+  defp denied(state), do: reply(state, "You don't have permission to use this command.")
 
   # -- teleport -----------------------------------------------------------------
 
