@@ -49,7 +49,10 @@ defmodule BezgelorWorld.Guild.Core do
   import Bitwise
 
   alias BezgelorProtocol.Packets.World.Guild.Messages, as: P
+  alias BezgelorProtocol.Packets.World.ServerAchievementUpdate
   alias BezgelorWorld.Guild.{Permissions, Result, Rules, Types, View}
+  alias BezgelorWorld.Progress.Achievements
+  alias BezgelorWorld.Spell.Prerequisite
 
   @invite_seconds 120
   @vote_seconds 86_400
@@ -259,7 +262,14 @@ defmodule BezgelorWorld.Guild.Core do
         ]
       end)
 
-    {state, init ++ tell}
+    # The guild's own achievements (their progress is the guild's, not the player's).
+    achievements =
+      for g <- guilds, g.achievements != %{} do
+        entries = for {id, row} <- Enum.sort(g.achievements), do: Achievements.client_entry(id, row)
+        {:send, cid, %ServerAchievementUpdate{achievements: entries}}
+      end
+
+    {state, init ++ tell ++ achievements}
   end
 
   @doc "A member left the world: the others are told (and see the logout time)."
@@ -1174,6 +1184,36 @@ defmodule BezgelorWorld.Guild.Core do
     end
   end
 
+  @doc "Unlock a perk without its influence cost or prerequisites (a game master)."
+  @spec admin_unlock_perk(state(), map(), integer(), String.t(), DateTime.t()) :: {state(), effects()}
+  def admin_unlock_perk(state, guild, perk_id, by, now) do
+    gid = guild.id
+
+    if guild.type == 1 and BezgelorData.Store.get_guild_perk(perk_id) != :error and
+         not Map.has_key?(guild.perks, perk_id) do
+      guild = %{guild | perks: Map.put(guild.perks, perk_id, nil)}
+      state = %{state | guilds: Map.put(state.guilds, gid, guild)}
+      tab? = Enum.any?(Rules.tab_perks(), fn {_, id} -> id == perk_id end)
+
+      {state,
+       [
+         {:persist, {:perk, gid, perk_id, %{unlocked_at: now, active_until: nil}}},
+         {:guild, gid, %P.PerkUnlocked{id: gid, perk: perk_id}},
+         {:event, gid, %{type: 1, character_id: perk_id, at: now}},
+         {:log, :info, "[Guild] #{by} unlocked perk #{perk_id} for #{guild.name} (#{gid})"}
+       ] ++
+         if(tab?,
+           do: [
+             {:guild, gid, %P.BankTabCount{id: gid, count: Rules.bank_tab_count(guild.perks)}},
+             {:guild, gid, %P.BankTabRename{id: gid, names: guild.bank_tab_names}}
+           ],
+           else: []
+         )}
+    else
+      {state, []}
+    end
+  end
+
   defp perk_guild(%{type: 1}), do: :ok
   defp perk_guild(_), do: {:error, :not_a_guild, ""}
 
@@ -1291,12 +1331,14 @@ defmodule BezgelorWorld.Guild.Core do
         guild = %{guild | influence: influence, bonus_influence: bonus - extra}
         state = %{state | guilds: Map.put(state.guilds, gid, guild)}
 
+        {state, achievement_effects} = member_probes(state, gid, [{:influence, 1, 0, gained}], now)
+
         {state,
          [
            {:persist, {:add_influence, gid, gained, Types.influence_cap()}},
            {:persist, {:data, gid, %{bonus_influence: guild.bonus_influence, bonus_day: bonus_day}}},
            {:guild, gid, influence_packet(guild)}
-         ]}
+         ] ++ achievement_effects}
 
       _ ->
         {state, []}
@@ -1309,6 +1351,71 @@ defmodule BezgelorWorld.Guild.Core do
       ^today -> {guild.bonus_influence, today}
       _ -> {Types.daily_bonus(), today}
     end
+  end
+
+  @doc """
+  What members do advances the guild's own achievements (Achievement.tbl flag
+  4): `probes` are the achievement probes of a member's event
+  (`BezgelorWorld.Progress.Engine.probes/1`); only guilds (type 1) have them.
+  Progress is saved, told to the guild as `ServerAchievementUpdate`, and a
+  completion is news in the event log. Prerequisites (the faction) are judged
+  with the leader's facts.
+  """
+  @spec member_probes(state(), integer(), [tuple()], DateTime.t()) :: {state(), effects()}
+  def member_probes(state, gid, probes, now) do
+    case state.guilds[gid] do
+      %{type: 1} = guild ->
+        facts = Map.get(state.chars, guild.leader_id, %{})
+
+        unit = %{
+          level: Map.get(facts, :level, 1),
+          race: nil,
+          class: Map.get(facts, :class),
+          faction: Map.get(facts, :faction),
+          path: Map.get(facts, :path),
+          world_id: nil,
+          achievements: MapSet.new(for({id, %{completed_at: %DateTime{}}} <- guild.achievements, do: id)),
+          titles: MapSet.new()
+        }
+
+        meets? = fn prerequisite_id -> Prerequisite.met?(prerequisite_id, unit) end
+
+        {ach, changes} = Achievements.apply_probes(%{rows: guild.achievements}, probes, meets?, now, :guild)
+        guild_achieved(state, guild, ach.rows, changes)
+
+      _ ->
+        {state, []}
+    end
+  end
+
+  defp guild_achieved(state, _guild, _rows, []), do: {state, []}
+
+  defp guild_achieved(state, guild, rows, changes) do
+    guild = %{guild | achievements: rows}
+    gid = guild.id
+
+    effects =
+      Enum.flat_map(changes, fn change ->
+        [
+          {:persist,
+           {:achievement, gid, change.id,
+            %{data0: change.row.data0, data1: change.row.data1, completed_at: change.row.completed_at}}}
+        ] ++
+          if change.completed? do
+            [
+              {:event, gid, %{type: 0, character_id: change.id, at: change.row.completed_at}},
+              {:log, :info, "[Guild] #{guild.name} (#{gid}) completed guild achievement #{change.id}"},
+              {:telemetry, [:bezgelor, :guild, :achievement], %{points: change.def.points}, %{achievement: change.id}}
+            ]
+          else
+            []
+          end
+      end)
+
+    entries = for change <- changes, do: Achievements.client_entry(change.id, change.row)
+    effects = effects ++ [{:guild, gid, %ServerAchievementUpdate{achievements: entries}}]
+
+    {%{state | guilds: Map.put(state.guilds, gid, guild)}, effects}
   end
 
   @doc "The bank's money or a member's withdrawals changed (a bank operation ran): refresh the cache and tell the guild."

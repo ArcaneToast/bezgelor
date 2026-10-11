@@ -682,6 +682,62 @@ defmodule BezgelorWorld.Guild.CoreTest do
     end
   end
 
+  describe "guild achievements" do
+    # Achievement 3972, "Guild: Band of Bandit Bashers": 2500 kills of target group 7806.
+    # Achievement 2970, "Guild: The Quest for Greatness": 10000 quests by members.
+    test "a member's kill counts for the guild, and the guild is told" do
+      {s, e} = Core.member_probes(setup_state(), 7, [{:kill_group, 7806, 0, 1}], now())
+      assert %{data0: 1, completed_at: nil} = guild_in(s).achievements[3972]
+      # the tiers of the achievement (3972-3974) all count the same kills
+      ops = for {:persist, {:achievement, _, id, %{data0: 1}}} <- e, do: id
+      assert 3972 in ops
+      assert [%BezgelorProtocol.Packets.World.ServerAchievementUpdate{achievements: entries}] = broadcast(e)
+      assert 3972 in Enum.map(entries, & &1.achievement_id)
+      assert events(e) == []
+    end
+
+    test "completing it is news in the event log" do
+      s = setup_state(achievements: %{3972 => %{data0: 2499, data1: 0, completed_at: nil}})
+      {s, e} = Core.member_probes(s, 7, [{:kill_group, 7806, 0, 1}], now())
+
+      assert %{data0: 2500, completed_at: %DateTime{}} = guild_in(s).achievements[3972]
+      assert [%{type: 0, character_id: 3972}] = events(e)
+
+      # a completed achievement does not move again
+      {s2, _} = Core.member_probes(s, 7, [{:kill_group, 7806, 0, 1}], now())
+      assert guild_in(s2).achievements[3972] == guild_in(s).achievements[3972]
+    end
+
+    test "quests by any member advance the quest achievement" do
+      {s, _} = Core.member_probes(setup_state(), 7, [{:quest_any, 0, 0, 1}], now())
+      assert guild_in(s).achievements[2970].data0 == 1
+    end
+
+    test "earned influence counts towards the influence achievements" do
+      {s, _} = Core.add_influence(setup_state(), 7, 1000, now())
+      # 2000 gained (doubled by the daily bonus): "The Influential" (2,500,000)
+      assert guild_in(s).achievements[2955].data0 == 2000
+    end
+
+    test "a circle has none" do
+      s = Core.new() |> Core.put_chars(chars()) |> Core.add_guild(guild(7, type: 2, members: %{1 => 0}))
+      assert {^s, []} = Core.member_probes(s, 7, [{:kill_group, 7806, 0, 1}], now())
+    end
+
+    test "login sends the guild's achievements to the member" do
+      s = setup_state(achievements: %{3972 => %{data0: 5, data1: 0, completed_at: nil}})
+      {_, e} = Core.login(s, 3, now())
+      assert Enum.any?(sent(e, 3), &match?(%BezgelorProtocol.Packets.World.ServerAchievementUpdate{}, &1))
+    end
+
+    test "joining counts as the personal achievement for that guild type" do
+      alias BezgelorWorld.Progress.Engine
+      assert Engine.probes({:guild_joined, 1}) == [{:guild_joined, 1, 0, 1}]
+      assert BezgelorData.AchievementIndex.lookup(:guild_joined, 1) |> Enum.map(& &1.def.id) == [4883]
+      assert BezgelorData.AchievementIndex.lookup(:guild_joined, 2) |> Enum.map(& &1.def.id) == [4884]
+    end
+  end
+
   describe "bank changes seen by the guild" do
     test "money and a member's withdrawals are cached and announced" do
       s = setup_state()

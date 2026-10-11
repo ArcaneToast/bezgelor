@@ -58,6 +58,7 @@ defmodule BezgelorWorld.GuildFixtures do
       war_coins: 0,
       bank_tab_names: [],
       perks: Keyword.get(opts, :perks, %{}),
+      achievements: Keyword.get(opts, :achievements, %{}),
       classification: 0,
       recruit_description: "",
       recruit_min_level: 0,

@@ -244,7 +244,8 @@ defmodule BezgelorWorld.Progress.Engine do
       for group <- Targets.groups(creature_id), do: {:kill_group, group, 0, 1}
   end
 
-  def probes({:quest_complete, quest_id}), do: [{:quest, quest_id, 0, 1}]
+  def probes({:quest_complete, quest_id}), do: [{:quest, quest_id, 0, 1}, {:quest_any, 0, 0, 1}]
+  def probes({:guild_joined, type}), do: [{:guild_joined, type, 0, 1}]
   def probes({:level, level}), do: [{:level, 0, 0, level}]
   def probes({:public_event, event_id, tier}), do: [{:public_event, event_id, tier, 1}]
 

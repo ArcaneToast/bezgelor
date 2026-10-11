@@ -3,8 +3,10 @@ defmodule BezgelorWorld.Handler.RepairHandler do
   ClientRepairItems (0x014C): repair one item or everything at the vendor the
   player has open (`BezgelorWorld.Repair`). The vendor must still be within
   reach (`BezgelorWorld.Interaction`); otherwise ServerGenericError
-  `VendorTooFar`. Guild-funded repairs (a guild id in the message) aren't
-  supported (no guilds yet) and are ignored with a warning.
+  `VendorTooFar`. A repair with a guild id in the message is paid from that
+  guild's credits (`BezgelorWorld.Guild.Bank.pay_repair/3`): the member's rank
+  needs a repair limit (copper a day) and the bank the credits; the payment and
+  the repair are one transaction. A refusal is a `ServerGuildResult`.
 
   Logs `[Repair]` and emits `[:bezgelor, :repair, :done]` telemetry with the
   credits paid and the number of items.
@@ -22,8 +24,7 @@ defmodule BezgelorWorld.Handler.RepairHandler do
   def handle(payload, state) do
     case ClientRepairItems.read(PacketReader.new(payload)) do
       {:ok, %ClientRepairItems{guild_id: guild_id} = request, _} when guild_id != 0 ->
-        Logger.warning("[Repair] guild repair not supported: #{inspect(request)}")
-        {:ok, state}
+        guild_repair(request, state)
 
       {:ok, request, _} ->
         repair(request, state)
@@ -53,6 +54,49 @@ defmodule BezgelorWorld.Handler.RepairHandler do
         [%ServerGenericError{error: ServerGenericError.vendor_too_far()}],
         state
       )
+    end
+  end
+
+  # Repair paid by a guild: price the repair as if the player had the credits,
+  # check the guild would pay, then repair with the payment as one transaction.
+  defp guild_repair(request, state) do
+    session = state.session_data
+    unit = Vendor.selected_unit()
+    gid = request.guild_id
+    ctx = %{character_id: session[:character_id], character_name: session[:character_name]}
+
+    cond do
+      not (unit && Interaction.near?(session, unit)) ->
+        InventoryHandler.reply(
+          [%ServerGenericError{error: ServerGenericError.vendor_too_far()}],
+          state
+        )
+
+      true ->
+        InventoryHandler.run(state, "ClientRepairItems", fn model, _money ->
+          case Repair.repair(model, %{1 => 1_000_000_000_000}, request.item_guid) do
+            {:ok, repaired, deltas, packets} ->
+              price = deltas |> Enum.map(fn {_currency, delta} -> -delta end) |> Enum.sum()
+
+              case BezgelorWorld.Guild.Bank.check_repair(ctx, gid, price) do
+                :ok ->
+                  report({:ok, repaired, [{1, -price}], packets}, session, request, model)
+                  {:ok, repaired, [{:guild, ctx, gid, price}], packets}
+
+                {:error, reason} ->
+                  Logger.warning("[Repair] #{ctx.character_name}: guild #{gid} won't pay #{price}: #{reason}")
+
+                  {:error,
+                   %BezgelorProtocol.Packets.World.Guild.Messages.Result{
+                     id: gid,
+                     result: BezgelorWorld.Guild.Result.code(reason)
+                   }}
+              end
+
+            other ->
+              other
+          end
+        end)
     end
   end
 

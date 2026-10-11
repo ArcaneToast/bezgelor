@@ -37,6 +37,10 @@ defmodule BezgelorWorld.Guild.Store do
       war_coins: data.war_coins,
       bank_tab_names: data.bank_tab_names,
       perks: Map.new(row.perks, fn p -> {p.perk_id, p.active_until} end),
+      achievements:
+        Map.new(row.achievements, fn a ->
+          {a.achievement_id, %{data0: a.data0, data1: a.data1, completed_at: a.completed_at}}
+        end),
       classification: data.classification,
       recruit_description: data.recruit_description,
       recruit_min_level: data.recruit_min_level,

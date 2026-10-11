@@ -68,6 +68,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   """
 
   @behaviour BezgelorProtocol.Packet.Writable
+  @compile {:no_warn_undefined, [BezgelorWorld.Guild.Manager]}
 
   alias BezgelorProtocol.PacketWriter
   alias BezgelorDb.Inventory
@@ -199,6 +200,11 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
             group_id: 0,
             bones: [],
             title: 0,
+            # The guild shown on the nameplate and the ids of all the player's
+            # guilds (BezgelorWorld.Guild.Manager)
+            guild_name: "",
+            guild_type: 0,
+            guild_ids: [],
             # NonPlayer entity model fields (type = 0)
             creature_id: 0,
             quest_checklist_idx: 0,
@@ -433,12 +439,10 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
     |> PacketWriter.write_bits(packet.group_id, 64)
     # PetIdList count (8 bits) - empty
     |> PacketWriter.write_bits(0, 8)
-    # GuildName (wide string) - empty
-    |> PacketWriter.write_wide_string("")
-    # GuildType (4 bits) - None = 0
-    |> PacketWriter.write_bits(0, 4)
-    # GuildIds count (5 bits) - empty
-    |> PacketWriter.write_bits(0, 5)
+    # GuildName (wide string), GuildType (4 bits) and GuildIds (5 bit count, uint64 each)
+    |> PacketWriter.write_wide_string(packet.guild_name)
+    |> PacketWriter.write_bits(packet.guild_type, 4)
+    |> write_guild_ids(packet.guild_ids)
     # Bones count (6 bits)
     |> PacketWriter.write_bits(length(packet.bones), 6)
     |> write_bones(packet.bones)
@@ -461,13 +465,18 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
     |> PacketWriter.write_bits(packet.class, 5)
     |> PacketWriter.write_bits(packet.sex, 2)
     |> PacketWriter.write_bits(packet.group_id, 64)
-    # GuildName, GuildType None, no GuildIds
-    |> PacketWriter.write_wide_string("")
-    |> PacketWriter.write_bits(0, 4)
-    |> PacketWriter.write_bits(0, 5)
+    # GuildName, GuildType, GuildIds
+    |> PacketWriter.write_wide_string(packet.guild_name)
+    |> PacketWriter.write_bits(packet.guild_type, 4)
+    |> write_guild_ids(packet.guild_ids)
     |> PacketWriter.write_bits(length(packet.bones), 6)
     |> write_bones(packet.bones)
     |> PacketWriter.write_bits(packet.title, 14)
+  end
+
+  defp write_guild_ids(writer, ids) do
+    ids = Enum.take(ids, 31)
+    Enum.reduce(ids, PacketWriter.write_bits(writer, length(ids), 5), &PacketWriter.write_uint64(&2, &1))
   end
 
   defp write_bones(writer, []), do: writer
@@ -690,6 +699,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
     ]
 
     visible_items = player_visuals(character)
+    {guild_name, guild_type, guild_ids} = guild_fields(character.id)
 
     %__MODULE__{
       guid: player_guid,
@@ -703,6 +713,9 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       group_id: 0,
       bones: bones,
       title: Map.get(character, :title) || 0,
+      guild_name: guild_name,
+      guild_type: guild_type,
+      guild_ids: guild_ids,
       create_flags: 0,
       stats: stats,
       properties: properties,
@@ -717,6 +730,15 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       # component, as in NexusForever); pass it through unchanged.
       rotation: spawn.rotation
     }
+  end
+
+  # The nameplate guild and the guilds of a character (BezgelorWorld.Guild.Manager,
+  # an ETS read; none when the world application isn't running).
+  defp guild_fields(character_id) do
+    {name, type} = BezgelorWorld.Guild.Manager.nameplate_info(character_id)
+    {name, type, BezgelorWorld.Guild.Manager.guild_ids(character_id)}
+  rescue
+    _ -> {"", 0, []}
   end
 
   @doc """

@@ -380,6 +380,30 @@ defmodule BezgelorWorld.Guild.Bank do
   def money(_ctx, _gid, 0), do: []
 
   @doc """
+  Would a repair costing `price` be paid from the guild's credits? The same
+  checks as `pay_repair/3` without changing anything, so the player can be told
+  why before the repair runs. `:ok` or `{:error, result_atom}`.
+  """
+  @spec check_repair(ctx(), integer(), non_neg_integer()) :: :ok | {:error, atom()}
+  def check_repair(ctx, gid, price) do
+    with {:ok, access} <- access(gid, ctx.character_id),
+         data when not is_nil(data) <- Guilds.get(gid) && Guilds.get(gid).data do
+      used = withdrawals_today(access.member, DateTime.utc_now())
+      limit = access.rank.repair_limit
+
+      cond do
+        limit == 0 -> {:error, :exceeded_money_withdraw_limit_today}
+        limit > 0 and used.repair + price > limit -> {:error, :exceeded_money_withdraw_limit_today}
+        data.money < price -> {:error, :insufficient_money_in_guild}
+        true -> :ok
+      end
+    else
+      {:error, reason} -> {:error, reason}
+      _ -> {:error, :not_a_guild}
+    end
+  end
+
+  @doc """
   Pay a repair from the guild's credits (`ClientRepairItems` with a guild id):
   the rank's repair limit for the day (copper; -1 unlimited) and the bank's
   credits decide. Returns `:ok` or `{:error, result_atom}`; the caller repairs

@@ -64,6 +64,8 @@ defmodule BezgelorData.AchievementTypes do
     101 => %{kind: :taxi, style: :checklist, zero: :skip, alt: :equal},
     # "You joined a group"
     107 => %{kind: :group_joined, style: :count, zero: :any, alt: :equal},
+    # "You joined a guild" (objectId 1) / "a circle" (objectId 2): the guild type
+    106 => %{kind: :guild_joined, style: :count, zero: :skip, alt: :equal},
     # "found X and flexed at him": checklist rows hold Creature2 id + emote id (alt)
     104 => %{kind: :emote, style: :checklist, zero: :skip, alt: :equal},
     # public event medals: objectId = PublicEvent id, objectIdAlt = reward tier
@@ -126,7 +128,6 @@ defmodule BezgelorData.AchievementTypes do
     92 => {:guild, "guild path levels"},
     103 => {:guild, "guild class levels"},
     105 => {:guild, "guild critical hits"},
-    106 => {:guild, "joined a guild or circle"},
     108 => {:social, "added a friend (friends are not on main yet)"},
     109 => {:housing, "set a neighbour"},
     111 => {:housing, "placed plugs"},
@@ -147,6 +148,34 @@ defmodule BezgelorData.AchievementTypes do
     152 => {:misc, "primal essences collected"},
     156 => {:misc, "primal matrix spending"}
   }
+
+  # Guild achievements (Achievement.tbl flag 4) that members' actions advance, by
+  # type. The counters belong to the guild: every member's kill, quest or medal
+  # counts. The other guild types are PvP, tradeskills, class levels and
+  # scripted counters, which have no event yet.
+  @guild_implemented %{
+    # objectId = Creature2 id / TargetGroup id: kills by any member
+    1 => %{kind: :kill_creature, style: :count, zero: :skip, alt: :equal},
+    2 => %{kind: :kill_group, style: :count, zero: :skip, alt: :equal},
+    # boss kills (checklist rows hold Creature2 ids)
+    5 => %{kind: :kill_creature, style: :checklist, zero: :skip, alt: :equal},
+    # quests completed by members ("The Quest for Greatness")
+    3 => %{kind: :quest_any, style: :count, zero: :any, alt: :equal},
+    # public event medals, as for players
+    57 => %{kind: :public_event, style: :count, zero: :skip, alt: :at_least},
+    # objectId = CurrencyType id: credits and renown earned by members
+    75 => %{kind: :currency, style: :count, zero: :skip, alt: :equal},
+    # influence the guild earned in all (objectId 1)
+    89 => %{kind: :influence, style: :count, zero: :skip, alt: :equal}
+  }
+
+  @doc "The implementation of a guild achievement type (members' events advance it), or nil."
+  @spec guild_info(integer()) :: map() | nil
+  def guild_info(type_id), do: Map.get(@guild_implemented, type_id)
+
+  @doc "The guild achievement types with an implementation."
+  @spec guild_implemented() :: [integer()]
+  def guild_implemented, do: @guild_implemented |> Map.keys() |> Enum.sort()
 
   @doc "The implementation of a type, or nil when it is unreachable."
   @spec info(integer()) :: map() | nil

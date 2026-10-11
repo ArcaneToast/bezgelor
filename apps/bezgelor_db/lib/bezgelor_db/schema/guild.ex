@@ -11,7 +11,7 @@ defmodule BezgelorDb.Schema.Guild do
   use Ecto.Schema
   import Ecto.Changeset
 
-  alias BezgelorDb.Schema.{GuildData, GuildMember, GuildPerk, GuildRank}
+  alias BezgelorDb.Schema.{GuildAchievement, GuildData, GuildMember, GuildPerk, GuildRank}
 
   @type t :: %__MODULE__{}
 
@@ -28,6 +28,7 @@ defmodule BezgelorDb.Schema.Guild do
     has_many :ranks, GuildRank, foreign_key: :guild_id
     has_many :members, GuildMember, foreign_key: :guild_id
     has_many :perks, GuildPerk, foreign_key: :guild_id
+    has_many :achievements, GuildAchievement, foreign_key: :guild_id
 
     timestamps(type: :utc_datetime_usec)
   end

@@ -302,5 +302,33 @@ defmodule BezgelorProtocol.ClientOracle.WorldPacketsTest do
                  ClientOracle.encode(ServerEntityCreate, packet)
                )
     end
+
+    test "a player in a guild and two circles carries the nameplate and the guild ids" do
+      packet = %ServerEntityCreate{
+        guid: 0x2000_0001,
+        entity_type: 20,
+        character_id: 1,
+        realm_id: 1,
+        name: "Tester",
+        bones: [],
+        guild_name: "Tank Commanders",
+        guild_type: 1,
+        guild_ids: [7, 8, 9],
+        stats: [{0, 0, 500}, {10, 0, 3}, {15, 0, 1}],
+        properties: [{7, 500.0, 500.0}],
+        time: 1234,
+        faction1: 167,
+        faction2: 167,
+        position: {61.8, -848.5, -500.3},
+        rotation: {-2.75, 0.0, 0.0}
+      }
+
+      payload = ClientOracle.encode(ServerEntityCreate, packet)
+      assert :ok = ClientOracle.accepts?(:server_entity_create, payload)
+      # one more guild id is 64 more bits
+      longer = ClientOracle.encode(ServerEntityCreate, %{packet | guild_ids: [7, 8, 9, 10]})
+      assert byte_size(longer) >= byte_size(payload) + 7
+      assert :ok = ClientOracle.accepts?(:server_entity_create, longer)
+    end
   end
 end

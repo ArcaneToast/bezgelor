@@ -45,7 +45,7 @@ defmodule BezgelorDb.Guilds do
   def load_all do
     from(g in Guild, where: is_nil(g.deleted_at), order_by: g.id)
     |> Repo.all()
-    |> Repo.preload([:data, :ranks, :members, :perks])
+    |> Repo.preload([:data, :ranks, :members, :perks, :achievements])
   end
 
   @doc "A guild (living or disbanded) with everything preloaded."
@@ -53,7 +53,7 @@ defmodule BezgelorDb.Guilds do
   def get(id) do
     case Repo.get(Guild, id) do
       nil -> nil
-      guild -> Repo.preload(guild, [:data, :ranks, :members, :perks])
+      guild -> Repo.preload(guild, [:data, :ranks, :members, :perks, :achievements])
     end
   end
 

@@ -79,6 +79,14 @@ defmodule BezgelorWorld.Guild.Manager do
   @doc "The bank changed (`BezgelorWorld.Guild.Bank`): `%{money: n, member: {cid, withdrawal}}`."
   def bank_changed(gid, change), do: cast({:bank_changed, gid, change})
 
+  @doc """
+  A member's progression event (`BezgelorWorld.Progress`): it advances the guild
+  achievements of the member's guild. Does nothing for a player in no guild.
+  """
+  def member_event(cid, event) do
+    if guild_of_type(cid, 1), do: cast({:member_event, cid, event}), else: :ok
+  end
+
   @doc "A member opened a bank tab (so the manager sends it later changes)."
   def tab_opened(cid, gid, tab), do: cast({:tab_opened, cid, gid, tab})
 
@@ -119,6 +127,9 @@ defmodule BezgelorWorld.Guild.Manager do
 
   @doc "Remove a member as a game master."
   def admin_kick(gid, cid, by), do: GenServer.call(__MODULE__, {:admin, :kick, gid, cid, by}, 30_000)
+
+  @doc "Unlock a perk as a game master (no cost, no prerequisites)."
+  def admin_perk(gid, perk_id, by), do: GenServer.call(__MODULE__, {:admin, :perk, gid, perk_id, by}, 30_000)
 
   @doc "Flag a guild for a forced rename (the leader is asked for a new name)."
   def admin_force_rename(gid, by), do: GenServer.call(__MODULE__, {:admin, :force_rename, gid, by}, 30_000)
@@ -235,7 +246,7 @@ defmodule BezgelorWorld.Guild.Manager do
     {:reply, Core.guild(state.core, gid) && admin_view(state.core, gid), state}
   end
 
-  def handle_call({:admin, what, gid, a, b}, from, state) when what in [:rename, :leader, :kick, :influence],
+  def handle_call({:admin, what, gid, a, b}, from, state) when what in [:rename, :leader, :kick, :influence, :perk],
     do: admin(state, from, what, gid, {a, b})
 
   def handle_call({:admin, what, gid, by}, from, state) when what in [:disband, :force_rename],
@@ -298,6 +309,19 @@ defmodule BezgelorWorld.Guild.Manager do
 
   def handle_cast({:set_standard, cid, gid, standard}, state),
     do: {:noreply, run(ensure_loaded(state), cid, &Core.set_standard(&1, cid, gid, standard, &2))}
+
+  def handle_cast({:member_event, cid, event}, state) do
+    state = ensure_loaded(state)
+
+    case Core.guild_of_type(state.core, cid, 1) do
+      nil ->
+        {:noreply, state}
+
+      guild ->
+        probes = BezgelorWorld.Progress.Engine.probes(event)
+        {:noreply, if(probes == [], do: state, else: run(state, nil, &Core.member_probes(&1, guild.id, probes, &2)))}
+    end
+  end
 
   def handle_cast({:tab_opened, cid, gid, tab}, state) do
     views = Map.update(state.views, cid, MapSet.new([{gid, tab}]), &MapSet.put(&1, {gid, tab}))
@@ -573,6 +597,10 @@ defmodule BezgelorWorld.Guild.Manager do
       guild.leader_id == cid -> {state, {:error, :is_leader}}
       true -> run_checked(state, fn core, now -> Core.remove_by_admin(core, guild, cid, by, now) end)
     end
+  end
+
+  defp admin_action(state, guild, :perk, {perk_id, by}) do
+    run_checked(state, fn core, now -> Core.admin_unlock_perk(core, guild, perk_id, by, now) end)
   end
 
   defp admin_action(state, guild, :force_rename, by) do

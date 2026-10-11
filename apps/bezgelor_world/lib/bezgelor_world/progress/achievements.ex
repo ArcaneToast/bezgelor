@@ -101,12 +101,17 @@ defmodule BezgelorWorld.Progress.Achievements do
   the new state and a change per achievement whose row changed, in achievement
   id order.
   """
-  @spec apply_probes(t(), [probe()], (non_neg_integer() -> boolean()), DateTime.t()) ::
+  @spec apply_probes(t(), [probe()], (non_neg_integer() -> boolean()), DateTime.t(), :player | :guild) ::
           {t(), [change()]}
-  def apply_probes(state, probes, meets?, now) do
+  def apply_probes(state, probes, meets?, now, scope \\ :player) do
     probes
     |> Enum.flat_map(fn {kind, object_id, alt, amount} ->
-      for entry <- AchievementIndex.lookup(kind, object_id), do: {entry, alt, amount}
+      entries =
+        if scope == :guild,
+          do: AchievementIndex.guild_lookup(kind, object_id),
+          else: AchievementIndex.lookup(kind, object_id)
+
+      for entry <- entries, do: {entry, alt, amount}
     end)
     |> Enum.reduce({state, %{}}, fn {entry, alt, amount}, {state, changed} ->
       case advance(state, entry, alt, amount, meets?, now) do

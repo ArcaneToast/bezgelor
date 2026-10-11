@@ -276,6 +276,11 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
             ),
           else: denied(state)
 
+      ["guild" | args] ->
+        if allowed?(state),
+          do: reply(state, BezgelorWorld.Guild.Commands.run(args, state.session_data[:character_id])),
+          else: denied(state)
+
       [category | args] when category in ["bank", "durability", "bindpoint", "recall"] ->
         if allowed?(state) or BezgelorWorld.Services.Commands.public?(category, args),
           do: BezgelorWorld.Services.Commands.run(category, args, state),
@@ -299,6 +304,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
             "!script list|errors|reload|signal <name>|cinematic <name>|damage <percent> | " <>
             "!event list|start <id>|stop <id>|advance <id> <obj> [n]|activate <id> <obj> | " <>
             "!challenge list|unlock|start|abandon|cooldown <id>|advance <id> [n] | " <>
+            "!guild [create <name>|circle <name>|influence <n>|money <n>|give <tab> <item> [n]|perk <id>|disband|leader <name>] | " <>
             "!bank [buyslot|slots <n>|give <id> [n]] | " <>
             "!durability [set <pct>|repair] | !bindpoint [set <id>|clear] | !recall reset"
         )

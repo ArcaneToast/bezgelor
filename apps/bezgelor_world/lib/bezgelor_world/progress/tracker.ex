@@ -88,6 +88,8 @@ defmodule BezgelorWorld.Progress.Tracker do
     try do
       {engine, effects} = Engine.handle(state.engine, event, DateTime.utc_now() |> DateTime.truncate(:second))
       run(effects, state)
+      # What a member does advances the guild's achievements too.
+      BezgelorWorld.Guild.Manager.member_event(state.engine.character_id, event)
 
       :telemetry.execute(
         [:bezgelor, :progress, :event],
