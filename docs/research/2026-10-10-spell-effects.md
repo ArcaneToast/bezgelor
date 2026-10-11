@@ -8,6 +8,17 @@ character of every class and casts its whole level 1-15 kit at a yeti, with
 every packet checked by the client's parser. What only the real client can
 settle is listed under "Open questions" and in the checklist at the end.
 
+**Over the wire** (2026-10-11, `kit_auras_test.exs`): all six classes at
+level 15 (Warrior 19 + 2 innate, Engineer 19 + 2, Esper 19 + 1, Medic 19 +
+1, Stalker 19 + 2, Spellslinger 19 + 1 abilities) start every ability, and
+every packet the server sent passed the client's parser: the Artillerybot
+and Bruiserbot pet entities and ServerPetSpawned, Phantasmal Armor's
+interrupt armor Stat 21, CC set/remove, buff removes and stack updates,
+shields, Spell Surge followed by a surged Quick Draw (76002). The run found
+one runaway, fixed: Nullifier's field (an Aura cast method spell) flags its
+periodic proxy "until removed"; such effects now last the spell's own
+duration (6 s).
+
 ## Coverage, before and after
 
 Kit = every class's SpellLevel abilities up to level 15 (no prerequisite),
@@ -180,9 +191,14 @@ glue section.
 * **Auras across relog / zone change**: not kept. No Spell4 or effect field
   marks an aura as saved, and NexusForever keeps none; passives come back on
   entry. Timed buffs are lost on a teleport (open question 7).
-* **Castmethod Aura (10)** spells (Defense Grid, Unsteady Miasma's aura)
-  cast like normal spells: the client's aura handling (0x140718af0) wasn't
-  followed up.
+* **Castmethod Aura (10)** spells (Defense Grid, Unsteady Miasma's aura,
+  Nullifier's field) cast like normal spells whose effects land once on the
+  units in their telegraphs and last the spell's duration; a field that
+  follows its caster and picks up units entering it later isn't modelled
+  (the client's aura handling, 0x140718af0, wasn't followed up).
+* **Duels** (merged meanwhile): aura effects follow `Zone.Duels` (no buffs
+  from outsiders on a duellist; duel opponents are hostile to CC); class
+  pets carry their owner for it.
 * **Creature CC immunities** (Creature2.ccStateImmunitiesFlags) aren't
   extracted yet, and creature shields (spawn stat 20) aren't modelled.
 * **Dispel limits by caster/target hostility** follow the effect's target
@@ -213,6 +229,8 @@ effects" (and "Classes and resources" for decay):
     (Warrior, Engineer, Esper).
 17. Transference heal ratio (dataBits05) and ModifyAbilityCharges fields.
 18. Instant CC (no duration) interrupts casts.
+19. Until-removed effects of a spell with a duration last that duration.
+20. Innate passives (stance auras) cast on every zone entry.
 
 ## Admin portal
 

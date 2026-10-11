@@ -133,6 +133,11 @@ Within each area the most gameplay-relevant entries come first.
   (8,694 UnitPropertyModifier, 3,390 Fluff, 2,637 Proc rows: stance
   passives, Spell Surge's buff). Where: `spell/aura_effects.ex` `lasting?/1`.
   Status: designed (from the tables).
+- **An until-removed effect of a spell that has a duration lasts the
+  spell's duration** (Spell4.spellDuration: Aura cast method fields such as
+  Nullifier's 6 s field, whose periodic proxy is flagged 0x2). Read
+  literally, every field kept damaging forever (found by the level 15 e2e
+  run). Where: `spell/aura_effects.ex` `bounded/2`. Status: designed.
 - **A periodic Proxy casts dataBits01 each tick** (dataBits00, when set, once
   on landing): Volatile Injection's gain (78061) and the Juggernaut stance's
   5 s proxy only fill dataBits01. Where: `spell/aura_effects.ex`. Status:
