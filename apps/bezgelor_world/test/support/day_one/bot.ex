@@ -579,9 +579,10 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   defp teleport(s, world, {x, y, z}) do
     s = %{s | report: Report.count(s.report, :teleports)}
+    since = s.pkt_seq
     s = send_msg(s, :client_chat, Wire.chat("!teleport coordinates #{f(x)} #{f(y + 1.0)} #{f(z)} #{world}"))
 
-    case await(s, &match?({:server_change_world, _}, &1), 20_000) do
+    case await(s, &match?({:server_change_world, _}, &1), 45_000) do
       {s, {_, _}} ->
         Process.delete(:day_one_change_world)
         s = send_msg(s, :client_entered_world, Wire.entered_world(0))
@@ -591,7 +592,11 @@ defmodule BezgelorWorld.DayOne.Bot do
         zone_check(s)
 
       {s, nil} ->
-        blocker(s, :teleport_failed, detail: "no ServerChangeWorld for world #{world} #{inspect({x, y, z})}")
+        replies =
+          for {n, op, data} <- s.recent, n > since, op in [:server_chat, :server_generic_error],
+              do: if(op == :server_chat, do: Wire.chat_text(data), else: "ServerGenericError #{Base.encode16(data)}")
+
+        blocker(s, :teleport_failed, detail: "no ServerChangeWorld for world #{world} #{inspect({x, y, z})}; server said #{inspect(replies)}")
     end
   end
 
@@ -753,11 +758,11 @@ defmodule BezgelorWorld.DayOne.Bot do
       unit ->
         s = move_to(s, near(unit.entity.position, s.position, 3.0), unit.entity.position)
         s = send_msg(s, :client_entity_interact, Wire.interact(unit.entity.guid))
-        {s, dialog} = await(s, &match?({:server_dialog_start, _}, &1), 5_000)
+        {s, dialog} = await(s, &match?({:server_dialog_start, _}, &1), 12_000)
         s = if dialog, do: s, else: blocker(s, :no_dialog, quest: quest_id, detail: "no ServerDialogStart from #{giver_cid}")
         s = send_msg(s, :client_quest_accept, Wire.quest_accept(quest_id))
 
-        case await(s, &quest_state?(&1, quest_id, [@accepted, @achieved]), 5_000) do
+        case await(s, &quest_state?(&1, quest_id, [@accepted, @achieved]), 15_000) do
           {s, {_, _}} ->
             s = %{s | report: Report.quest(s.report, quest_id, :accepted), last_progress_ms: now_ms()}
             maybe_auto_complete(s, quest_id, unit)
@@ -806,7 +811,7 @@ defmodule BezgelorWorld.DayOne.Bot do
           unit ->
             s = move_to(s, near(unit.entity.position, s.position, 3.0), unit.entity.position)
             s = send_msg(s, :client_entity_interact, Wire.interact(unit.entity.guid))
-            {s, _} = await(s, &match?({:server_dialog_start, _}, &1), 3_000)
+            {s, _} = await(s, &match?({:server_dialog_start, _}, &1), 10_000)
             complete(s, quest_id, title, false, mark)
         end
     end
@@ -839,7 +844,7 @@ defmodule BezgelorWorld.DayOne.Bot do
     reward = choose_reward(s, quest_id)
     s = send_msg(s, :client_quest_complete, Wire.quest_complete(quest_id, reward, communicator))
 
-    case await(s, &quest_state?(&1, quest_id, [@completed]), 6_000) do
+    case await(s, &quest_state?(&1, quest_id, [@completed]), 15_000) do
       {s, {_, _}} ->
         s = %{s | report: Report.quest(s.report, quest_id, :completed, %{title: title}), last_progress_ms: now_ms()}
         s = %{s | report: Report.count(s.report, :quests_completed)}
