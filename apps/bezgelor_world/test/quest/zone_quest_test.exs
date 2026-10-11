@@ -268,6 +268,11 @@ defmodule BezgelorWorld.Quest.ZoneQuestTest do
     assert %{unit_id: ^guid, stat: 10, value: 2} =
              receive_packet(:server_entity_stat_update_integer)
 
+    # Level 2 properties and health (BaseHealth for a level 2 Warrior).
+    {:ok, entity} = Instance.get_entity(zone, guid)
+    assert entity.level == 2
+    assert entity.max_health == trunc(BezgelorWorld.Spell.PlayerProperties.base(1, 2)[7])
+
     assert %{level: 2, total_xp: 752} = MemoryStore.dump(@character_id)
     drain_and_check()
   end

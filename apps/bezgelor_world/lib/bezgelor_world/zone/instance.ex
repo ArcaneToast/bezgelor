@@ -821,7 +821,7 @@ defmodule BezgelorWorld.Zone.Instance do
       end)
     end
 
-    send_player_stats(entity, character, properties, connection)
+    send_player_stats(entity, character, properties, connection, true)
 
     Logger.debug(
       "Player #{entity.guid} entered zone #{state.zone_id} (#{MapSet.size(state.players)} players)"
@@ -1219,7 +1219,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
   # The player's properties (base: class and level; value: with equipment) and
   # health, after the zone has computed them.
-  defp send_player_stats(entity, character, properties, connection) do
+  defp send_player_stats(entity, character, properties, connection, entering? \\ false) do
     base = PlayerProperties.base(Map.get(character, :class), entity.level || 1)
 
     values =
@@ -1228,12 +1228,15 @@ defmodule BezgelorWorld.Zone.Instance do
       |> Enum.sort()
       |> Enum.map(fn {id, value} -> {id, Map.get(base, id, value), value} end)
 
-    for packet <- [
-          %ServerEntityPropertiesUpdate{unit_id: entity.guid, properties: values},
-          %ServerPlayerHealthUpdate{unit_id: entity.guid, health: entity.health},
-          # May resurrect others (NexusForever ResurrectionManager.SendInitialPackets).
-          %ServerResurrectionState{rez_type: @rez_spell_caster_location}
-        ] do
+    # On entry also: may resurrect others (NexusForever
+    # ResurrectionManager.SendInitialPackets).
+    initial = if entering?, do: [%ServerResurrectionState{rez_type: @rez_spell_caster_location}], else: []
+
+    for packet <-
+          [
+            %ServerEntityPropertiesUpdate{unit_id: entity.guid, properties: values},
+            %ServerPlayerHealthUpdate{unit_id: entity.guid, health: entity.health}
+          ] ++ initial do
       {:ok, writer} = packet.__struct__.write(packet, PacketWriter.new())
       Connection.send_packet(connection, packet.__struct__.opcode(), PacketWriter.to_binary(writer))
     end
@@ -1587,6 +1590,31 @@ defmodule BezgelorWorld.Zone.Instance do
         {:all, opcode, data} -> send_to_players(state, opcode, data, nil)
       end)
 
+      if level > (entity.level || level), do: leveled_up(state, guid), else: state
+    else
+      _ -> state
+    end
+  end
+
+  # NexusForever Player.Level: properties recalculated for the new level (with
+  # equipment), sent to the player; health keeps its fraction of the new
+  # maximum. (GrantSpells, new abilities for the level, isn't ported yet.)
+  defp leveled_up(state, guid) do
+    with %{character: character, connection: connection} = info <- state.player_info[guid],
+         %Entity{} = entity <- state.entities[guid] do
+      properties = PlayerProperties.for_character(character)
+      max_health = player_max_health(properties, entity)
+      health = div((entity.health || 0) * max_health, max(entity.max_health || max_health, 1))
+      entity = %{entity | max_health: max_health, health: min(max(health, 1), max_health)}
+
+      state = %{
+        state
+        | entities: Map.put(state.entities, guid, entity),
+          player_info: Map.put(state.player_info, guid, %{info | properties: properties})
+      }
+
+      send_player_stats(entity, character, properties, connection)
+      send_packet_to_players(state, %ServerEntityHealthUpdate{unit_id: guid, health: entity.health}, guid)
       state
     else
       _ -> state
