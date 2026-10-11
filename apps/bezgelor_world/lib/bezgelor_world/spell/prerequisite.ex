@@ -34,6 +34,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
 
   require Logger
 
+  @type_quest_state 6
   @type_under_spell 15
   @type_vital 73
   @type_spell_base_id 214
@@ -93,6 +94,15 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       nil -> false
       actual -> compare_value(comparison, actual, difficulty)
     end
+  end
+
+  # NexusForever PrerequisiteCheckQuestState: the quest's state (nil when the
+  # player doesn't have it) equal / not equal to the value. Needs the player's
+  # quest log on the unit (`:quests`, a `BezgelorWorld.Quest.QuestLog`).
+  defp condition_met?({@type_quest_state, comparison, quest_id, value}, %{quests: log})
+       when comparison in [@equal, @not_equal] do
+    state = BezgelorWorld.Quest.QuestLog.quest_state(log, quest_id)
+    if comparison == @equal, do: state == value, else: state != value
   end
 
   defp condition_met?({type, _comparison, _object_id, _value}, _unit) do

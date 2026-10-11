@@ -174,6 +174,43 @@ defmodule BezgelorWorld.Quest.ObjectiveTypesTest do
     drain_and_check()
   end
 
+  test "The Tower (3667): quest-state prerequisite 3560, then the Master Control Panel", %{
+    zone: zone,
+    world_id: w
+  } do
+    # After Reporting for Duty; Prerequisite 3560 = "3486 isn't Completed"
+    # (PrerequisiteType QuestState), which the server now evaluates too.
+    seed(3480, 3, [])
+    spawn_creature(w, 11063, @control_panel_pos)
+    panel = spawn_creature(w, 11194, @control_panel_pos, 1000, %{faction1: 219, faction2: 219})
+    guid = enter(zone, @control_panel_pos)
+
+    Instance.quest_accept(zone, guid, 3667)
+    assert %{quest_id: 3667, state: 1} = receive_packet(:server_quest_state_change, 5_000)
+
+    Instance.activate_unit(zone, guid, panel)
+    assert %{quest_id: 3667, index: 0, completed: 1} = receive_packet(:server_quest_objective_update)
+    assert %{quest_id: 3667, state: 2} = receive_packet(:server_quest_state_change)
+
+    # Turned in at the panel itself.
+    Instance.quest_complete(zone, guid, 3667, 0, false)
+    assert %{quest_id: 3667, state: 3} = receive_packet(:server_quest_state_change)
+    drain_and_check()
+  end
+
+  test "The Tower is refused once Empowered Tower is completed (Prerequisite 3560)", %{
+    zone: zone,
+    world_id: w
+  } do
+    seed(3480, 3, [])
+    seed(3486, 3, [])
+    spawn_creature(w, 11063, @control_panel_pos)
+    guid = enter(zone, @control_panel_pos)
+
+    Instance.quest_accept(zone, guid, 3667)
+    refute_receive {:sent, :server_quest_state_change, _}, 500
+  end
+
   @tag :northern_wilds
   test "Empowered Tower (3486): a map-marker objective, then VirtualCollect from kills", %{
     zone: zone,

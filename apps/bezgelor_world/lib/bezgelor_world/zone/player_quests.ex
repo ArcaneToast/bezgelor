@@ -434,7 +434,8 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
 
   defp check_ctx(info, ctx) do
     character = info.character
-    unit = Map.get(ctx, :unit, %{})
+    # (Quest-state prerequisites, e.g. 3560 on "The Tower", read the log.)
+    unit = ctx |> Map.get(:unit, %{}) |> Map.put(:quests, log(info))
 
     %{
       visible_creatures: MapSet.new(Map.get(ctx, :visible_creatures, [])),
@@ -457,6 +458,7 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   defp communicator_player(info, unit) do
     character = info.character
     log = log(info)
+    unit = Map.put(unit, :quests, log)
 
     player = %{
       level: Map.get(character, :level) || 1,

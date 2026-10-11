@@ -82,7 +82,8 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
 
     # ClientEnteredWorld: the client finished loading.
     client = TestClient.send_packet(client, :client_entered_world, <<647::little-16>>)
-    {client, _} = TestClient.expect(client, :server_player_entered_world, 60_000)
+    # (Every packet on the way is oracle-checked: allow for a busy spot.)
+    {client, _} = TestClient.expect(client, :server_player_entered_world, 90_000)
     client
   end
 
@@ -389,5 +390,114 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
     assert stored.missions[33].completed
     assert stored.entries[0].total_xp > 300
     TestClient.close(client)
+  end
+
+  # Commander Durek's camp at the edge of Northern Wilds' supply drop.
+  @supply_camp {4400.0, -742.0, -5560.0}
+
+  @tag timeout: 300_000
+  test "Scattered Supplies over the wire: communicator call, crates, turn in at Durek", ctx do
+    {x, y, z} = @supply_camp
+
+    character =
+      ctx.character
+      |> Ecto.Changeset.change(location_x: x, location_y: y, location_z: z)
+      |> Repo.update!()
+
+    client = ctx |> log_in() |> enter_world(character)
+    {client, _} = TestClient.collect(client, 1_000)
+    client = TestClient.clear(client)
+
+    # ClientZoneChange (previous 15 bits, new 15 bits) into another Northern
+    # Wilds zone: the server-started call 7057 offers Reporting for Duty.
+    zone_change =
+      PacketWriter.new()
+      |> PacketWriter.write_bits(647, 15)
+      |> PacketWriter.write_bits(729, 15)
+      |> PacketWriter.to_binary()
+
+    client = TestClient.send_packet(client, :client_zone_change, zone_change)
+    {client, packets} = TestClient.collect(client, 2_000)
+
+    calls =
+      for {:server_communicator_message, data} <- packets do
+        {:ok, id, r} = BezgelorProtocol.PacketReader.read_bits(BezgelorProtocol.PacketReader.new(data), 15)
+        {:ok, check, _} = BezgelorProtocol.PacketReader.read_bit(r)
+        {id, check}
+      end
+
+    # (Call 5020, Scientist Pristan's, may come too.)
+    assert {7057, 1} in calls
+    client = TestClient.clear(client)
+
+    # The client shows the call and marks the quest Mentioned (ClientCommunicatorAction).
+    action = PacketWriter.new() |> PacketWriter.write_bits(3480, 15) |> PacketWriter.write_bits(1, 1) |> PacketWriter.to_binary()
+    client = TestClient.send_packet(client, :client_communicator_action, action)
+    {client, mentioned} = TestClient.expect(client, :server_quest_state_change)
+    assert {3480, 5} = quest_state(mentioned)
+
+    # Scattered Supplies (3741) from Commander Durek (11066), nearby.
+    accept =
+      PacketWriter.new()
+      |> PacketWriter.write_bits(300, 9)
+      |> PacketWriter.write_uint32(0)
+      |> PacketWriter.write_bits(3741, 15)
+      |> PacketWriter.to_binary()
+
+    client = TestClient.send_packet(client, :client_quest_accept, accept)
+    {client, accepted} = TestClient.expect(client, :server_quest_state_change)
+    assert {3741, 1} = quest_state(accepted)
+
+    # Six Exile Supply Crates (CollectableUnit objects spawned with the world):
+    # ClientActivateUnitCast (cast id u32, unit id u32) on each.
+    crates =
+      BezgelorWorld.CreatureManager.get_creatures_in_range(426, @supply_camp, 190.0)
+      |> Enum.filter(&(&1.entity.creature_id == 12919))
+      |> Enum.take(6)
+
+    assert length(crates) == 6
+
+    client =
+      crates
+      |> Enum.with_index(1)
+      |> Enum.reduce(client, fn {crate, n}, client ->
+        cast = <<n::little-32, crate.entity.guid::little-32>>
+        client = TestClient.send_packet(client, :client_activate_unit_cast, cast)
+        {client, update} = TestClient.expect(client, :server_quest_objective_update)
+        assert {3741, 0, ^n} = objective_update(update)
+        client
+      end)
+
+    {client, achieved} = TestClient.expect(client, :server_quest_state_change)
+    assert {3741, 2} = quest_state(achieved)
+
+    # ClientQuestComplete: QuestId 15, RewardSelection 15, IsCommunicatorMsg 1.
+    complete =
+      PacketWriter.new()
+      |> PacketWriter.write_bits(3741, 15)
+      |> PacketWriter.write_bits(0, 15)
+      |> PacketWriter.write_bits(0, 1)
+      |> PacketWriter.to_binary()
+
+    client = TestClient.send_packet(client, :client_quest_complete, complete)
+    {client, _} = TestClient.expect(client, :server_experience_gained)
+    {client, done} = TestClient.expect(client, :server_quest_state_change)
+    assert {3741, 3} = quest_state(done)
+    TestClient.close(client)
+  end
+
+  # ServerQuestStateChange: QuestId 15 bits, State u32.
+  defp quest_state(data) do
+    {:ok, quest, r} = BezgelorProtocol.PacketReader.read_bits(BezgelorProtocol.PacketReader.new(data), 15)
+    {:ok, state, _} = BezgelorProtocol.PacketReader.read_uint32(r)
+    {quest, state}
+  end
+
+  # ServerQuestObjectiveUpdate: QuestId 15 bits, ObjectiveIndex u32, Completed u32.
+  defp objective_update(data) do
+    {:ok, quest, r} = BezgelorProtocol.PacketReader.read_bits(BezgelorProtocol.PacketReader.new(data), 15)
+    {:ok, index, r} = BezgelorProtocol.PacketReader.read_uint32(r)
+    {:ok, completed, _} = BezgelorProtocol.PacketReader.read_uint32(r)
+    {quest, index, completed}
   end
 end
