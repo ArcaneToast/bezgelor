@@ -228,6 +228,60 @@ defmodule BezgelorWorld.Portal do
       {:error, :invalid_item}
   end
 
+  @doc """
+  An online character's spell state from its zone (`Zone.Instance.spell_state/2`):
+  `%{auras, vitals, cooldowns, interrupt_armor, absorb, pets}`, auras with
+  their spell names; `{:error, :offline}` when it isn't online.
+  """
+  @spec character_spell_state(non_neg_integer()) :: {:ok, map()} | {:error, :offline}
+  def character_spell_state(character_id) do
+    with %{zone_id: zone_id, entity_guid: guid} = session when is_integer(zone_id) and is_integer(guid) <-
+           WorldManager.get_session_by_character(character_id),
+         %{} = state <-
+           BezgelorWorld.Zone.Instance.spell_state({zone_id, Map.get(session, :instance_id) || 1}, guid) do
+      auras = Enum.map(state.auras, &Map.put(&1, :name, spell_name(&1.spell4_id)))
+      {:ok, %{state | auras: auras}}
+    else
+      _ -> {:error, :offline}
+    end
+  end
+
+  @doc """
+  GM action: remove every aura of an online character (passives come back on
+  its next zone entry). Returns how many went.
+  """
+  @spec clear_character_auras(non_neg_integer()) :: {:ok, non_neg_integer()} | {:error, :offline}
+  def clear_character_auras(character_id) do
+    with %{zone_id: zone_id, entity_guid: guid} = session when is_integer(zone_id) and is_integer(guid) <-
+           WorldManager.get_session_by_character(character_id),
+         {:ok, count} <- BezgelorWorld.Zone.Instance.clear_auras({zone_id, Map.get(session, :instance_id) || 1}, guid) do
+      Logger.info("[Portal] Cleared #{count} aura(s) of character #{character_id}")
+      :telemetry.execute([:bezgelor, :portal, :clear_auras], %{count: count}, %{character_id: character_id})
+      {:ok, count}
+    else
+      _ -> {:error, :offline}
+    end
+  end
+
+  @doc """
+  Spell effect telemetry since start: rows run by effect type and outcome
+  (`Spell.EffectCoverage.stats/0`), as `[%{type, handled, visual, unhandled}]`.
+  """
+  @spec spell_effect_stats() :: [map()]
+  def spell_effect_stats do
+    BezgelorWorld.Spell.EffectCoverage.stats()
+    |> Enum.group_by(fn {{type, _}, _} -> type end, fn {{_, outcome}, n} -> {outcome, n} end)
+    |> Enum.map(fn {type, counts} -> Map.merge(%{type: type, handled: 0, visual: 0, unhandled: 0}, Map.new(counts)) end)
+    |> Enum.sort_by(&(-(&1.handled + &1.visual + &1.unhandled)))
+  end
+
+  defp spell_name(spell4_id) do
+    case BezgelorData.Store.get(:spells, spell4_id) do
+      {:ok, %{description: d}} when is_binary(d) -> d
+      _ -> "Spell4 #{spell4_id}"
+    end
+  end
+
   # ============================================================================
   # Duels (BezgelorWorld.Zone.Duels; history in BezgelorDb.Duels)
   # ============================================================================

@@ -13,6 +13,10 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
   - Currency grant
   - Duels: record, recent duels, the "ignore duel requests" setting
   - Achievements, titles and reputation (`CharacterProgressComponent`)
+  - Spells (online characters): active auras, class resources, cooldowns,
+    interrupt armor, absorb, pets, and the effect telemetry since start; GM
+    action "Clear auras" (`characters.modify_spells`, audit log
+    `character.clear_auras`)
   """
   use BezgelorPortalWeb, :live_view
 
@@ -186,7 +190,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
       <!-- Tabs -->
       <div role="tablist" class="tabs tabs-boxed bg-base-100 p-1 w-fit">
         <button
-          :for={tab <- [:overview, :inventory, :currencies, :duels, :achievements, :titles, :reputation]}
+          :for={tab <- [:overview, :inventory, :currencies, :duels, :achievements, :titles, :reputation, :spells]}
           type="button"
           role="tab"
           class={"tab #{if @active_tab == tab, do: "tab-active"}"}
@@ -217,6 +221,12 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
                 admin={@current_account}
                 permissions={@permissions}
                 section={section}
+              />
+            <% :spells -> %>
+              <.spells_tab
+                spell_state={@spell_state}
+                effect_stats={@effect_stats}
+                can_modify={"characters.modify_spells" in @permissions}
               />
           <% end %>
         </div>
@@ -442,6 +452,93 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
       <% end %>
     </div>
     """
+  end
+
+  attr :spell_state, :any, required: true
+  attr :effect_stats, :list, required: true
+  attr :can_modify, :boolean, required: true
+
+  defp spells_tab(assigns) do
+    ~H"""
+    <div class="space-y-6">
+      <%= case @spell_state do %>
+        <% {:error, :offline} -> %>
+          <p class="text-base-content/50">Offline: auras, resources and cooldowns live in the zone while the character plays.</p>
+        <% {:ok, state} -> %>
+          <div class="flex items-center justify-between">
+            <h3 class="font-semibold">Active auras ({length(state.auras)})</h3>
+            <button
+              :if={@can_modify}
+              type="button"
+              class="btn btn-sm btn-warning"
+              phx-click="clear_auras"
+              data-confirm="Remove every aura of this character?"
+            >
+              Clear auras
+            </button>
+          </div>
+          <table :if={state.auras != []} class="table table-sm" id="auras">
+            <thead>
+              <tr><th>Spell</th><th>Effect</th><th>Kind</th><th>Stacks</th><th>Remaining</th><th>Caster</th></tr>
+            </thead>
+            <tbody>
+              <tr :for={a <- state.auras}>
+                <td>{a.name} ({a.spell4_id})</td>
+                <td>{a.effect_id} (type {a.type})</td>
+                <td>{aura_kind(a)}</td>
+                <td>{a.stacks}</td>
+                <td>{if a.remaining_ms, do: "#{div(a.remaining_ms, 1000)} s", else: "until removed"}</td>
+                <td>{a.caster_guid}</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="stat bg-base-200 rounded-lg">
+              <div class="stat-title">Interrupt armor</div>
+              <div class="stat-value text-lg">{state.interrupt_armor}</div>
+            </div>
+            <div class="stat bg-base-200 rounded-lg">
+              <div class="stat-title">Absorb</div>
+              <div class="stat-value text-lg">{state.absorb}</div>
+            </div>
+            <div :for={{vital, value} <- Enum.sort(state.vitals)} class="stat bg-base-200 rounded-lg">
+              <div class="stat-title">Vital {vital}</div>
+              <div class="stat-value text-lg">{round(value)}</div>
+            </div>
+            <div class="stat bg-base-200 rounded-lg">
+              <div class="stat-title">Pets</div>
+              <div class="stat-value text-lg">{length(state.pets)}</div>
+            </div>
+          </div>
+          <h3 class="font-semibold">Cooldowns</h3>
+          <p :if={state.cooldowns == %{}} class="text-base-content/50">None running</p>
+          <ul :if={state.cooldowns != %{}} class="text-sm">
+            <li :for={{spell4, ms} <- Enum.sort(state.cooldowns)}>Spell4 {spell4}: {Float.round(ms / 1000, 1)} s</li>
+          </ul>
+      <% end %>
+      <h3 class="font-semibold">Spell effects run since start (all players and creatures)</h3>
+      <table class="table table-sm" id="effect-stats">
+        <thead><tr><th>Effect type</th><th>Handled</th><th>Visual</th><th>Unhandled</th></tr></thead>
+        <tbody>
+          <tr :for={row <- @effect_stats}>
+            <td>{row.type}</td><td>{row.handled}</td><td>{row.visual}</td><td>{row.unhandled}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    """
+  end
+
+  defp aura_kind(a) do
+    cond do
+      a[:cc_state] -> "CC #{a.cc_state}"
+      a[:periodic] -> "periodic #{a.periodic}"
+      a[:proc_trigger] -> "proc on #{a.proc_trigger}"
+      a[:stealth] -> "stealth"
+      a[:absorb] -> "absorb"
+      (a[:interrupt_armor] || 0) > 0 -> "interrupt armor #{a.interrupt_armor}"
+      true -> "-"
+    end
   end
 
   # Modal components
@@ -862,6 +959,25 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
     end
   end
 
+  def handle_event("clear_auras", _, socket) do
+    admin = socket.assigns.current_account
+    character = socket.assigns.character
+
+    if "characters.modify_spells" in socket.assigns.permissions do
+      case BezgelorWorld.Portal.clear_character_auras(character.id) do
+        {:ok, count} ->
+          Authorization.log_action(admin, "character.clear_auras", "character", character.id, %{count: count})
+          {:noreply, socket |> put_flash(:info, "Cleared #{count} aura(s)") |> load_tab_data(:spells)}
+
+        {:error, :offline} ->
+          {:noreply, put_flash(socket, :error, "Character is offline")}
+      end
+    else
+      {:noreply, put_flash(socket, :error, "Not allowed")}
+    end
+  end
+
+  @impl true
   def handle_event("delete_character", _, socket) do
     admin = socket.assigns.current_account
     character = socket.assigns.character
@@ -955,6 +1071,14 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
     assign(socket, currencies: currencies)
   end
 
+  defp load_tab_data(socket, :spells) do
+    assign(socket,
+      spell_state: BezgelorWorld.Portal.character_spell_state(socket.assigns.character.id),
+      effect_stats: BezgelorWorld.Portal.spell_effect_stats()
+    )
+  end
+
+  defp tab_label(:spells), do: "Spells"
   defp tab_label(:overview), do: "Overview"
   defp tab_label(:inventory), do: "Inventory"
   defp tab_label(:currencies), do: "Currencies"
