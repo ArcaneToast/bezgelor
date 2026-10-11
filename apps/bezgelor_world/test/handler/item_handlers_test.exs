@@ -158,6 +158,13 @@ defmodule BezgelorWorld.Handler.ItemHandlersTest do
     assert %{container_type: :bag, slot: 9} = Inventory.get_item(character.id, items.weapon.id)
     assert_receive {:sent, :server_entity_visual_update}
     assert default_attack(ctx.zone, ctx.guid) == 26434
+
+    # the visual update shows the weapon gone (no class default gear stand-in)
+    slots =
+      BezgelorWorld.EquipmentRefresh.visual_update(ctx.guid, Map.put(character, :appearance, nil)).item_visuals
+      |> Enum.map(&elem(&1, 0))
+
+    refute 20 in slots
   end
 
   test "an invalid move answers ServerItemError and changes nothing", ctx do

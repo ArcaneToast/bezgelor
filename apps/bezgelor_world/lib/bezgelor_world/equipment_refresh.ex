@@ -50,7 +50,7 @@ defmodule BezgelorWorld.EquipmentRefresh do
       unit_id: guid,
       race: character.race || 0,
       sex: character.sex || 0,
-      item_visuals: ServerEntityCreate.player_visuals(character)
+      item_visuals: ServerEntityCreate.player_visuals(character, default_gear: false)
     }
   end
 

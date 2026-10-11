@@ -593,11 +593,12 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
 
   @doc """
   A player's visible items as `{slot, display_id, colour_set_id, dye_data}`:
-  its appearance (body) visuals followed by its equipped gear visuals (class
-  defaults when nothing visible is equipped).
+  its appearance (body) visuals followed by its equipped gear visuals. With
+  `default_gear: true` (entity creation), class default gear stands in when
+  nothing visible is equipped; a visual update after unequipping must not.
   """
-  @spec player_visuals(map()) :: [tuple()]
-  def player_visuals(character) do
+  @spec player_visuals(map(), keyword()) :: [tuple()]
+  def player_visuals(character, opts \\ [default_gear: true]) do
     # Each appearance visual is %{slot: n, display_id: n} or with string keys
     appearance_items =
       case character do
@@ -614,7 +615,17 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
           []
       end
 
-    appearance_items ++ get_gear_visuals(character.id, character.class)
+    gear =
+      if Keyword.get(opts, :default_gear, true) do
+        get_gear_visuals(character.id, character.class)
+      else
+        character.id
+        |> Inventory.get_items(:equipped)
+        |> BezgelorProtocol.EquippedSlot.visuals()
+        |> Enum.map(fn {slot, display_id} -> {slot, display_id, 0, 0} end)
+      end
+
+    appearance_items ++ gear
   end
 
   @doc """
