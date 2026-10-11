@@ -177,6 +177,19 @@ defmodule BezgelorWorld.Quest.QuestLogTest do
       assert {:error, :already_completed} = QuestLog.accept(log, @quest, ctx())
     end
 
+    test "an auto-complete quest is completed straight from the giver" do
+      # 8961 "Wreckage Refuge": auto-complete (flag 0x01), no objectives, given
+      # and received by Nooks Barkbiter (50974).
+      nooks = ctx(%{visible_creatures: MapSet.new([50974])})
+      {:ok, log, events} = QuestLog.complete(QuestLog.new(), 8961, 0, false, nooks)
+
+      assert [1, 2, 3] = for(%ServerQuestStateChange{state: s} <- sent(events), do: s)
+      # Quest2Difficulty 2 (x0.5) * 152; 3 ^ 1.93 * 2.5
+      assert {:xp, 76, 3} in events
+      assert {:currency, 1, 20} in events
+      assert QuestLog.quest_state(log, 8961) == 3
+    end
+
     test "rejects an unknown reward choice" do
       receiver = ctx(%{visible_creatures: MapSet.new([@brightland])})
       assert {:error, :invalid_reward} = QuestLog.complete(achieved(), @quest, 1, false, receiver)

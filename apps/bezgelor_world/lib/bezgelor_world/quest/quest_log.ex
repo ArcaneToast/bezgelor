@@ -473,8 +473,15 @@ defmodule BezgelorWorld.Quest.QuestLog do
         # Auto-complete quests can be completed without being accepted first.
         if Info.auto_complete?(info) do
           with {:ok, log, events} <- accept(log, info.id, ctx) do
-            quest = %{Map.fetch!(log.quests, info.id) | state: @achieved}
-            {:ok, put_quest(log, quest), quest, events ++ [state_change(quest)]}
+            case Map.fetch!(log.quests, info.id) do
+              # (Quests without objectives are already Achieved on accept.)
+              %{state: @achieved} = quest ->
+                {:ok, log, quest, events}
+
+              quest ->
+                quest = %{quest | state: @achieved}
+                {:ok, put_quest(log, quest), quest, events ++ [state_change(quest)]}
+            end
           end
         else
           {:error, :not_found}
