@@ -180,12 +180,23 @@ defmodule BezgelorProtocol.Packets.World.ServerPlayerCreate do
     %__MODULE__{
       xp: character.total_xp || 0,
       rest_bonus_xp: character.rest_bonus_xp || 0,
+      item_proficiencies: item_proficiencies(Map.get(character, :class)),
       spec_index: character.active_spec || 0,
       faction_id: character.faction_id || 166,
       active_costume_index: character.active_costume_index || -1,
       inventory: inventory,
       money: money
     }
+  end
+
+  # NexusForever Player.GetItemProficiencies: the Class table's
+  # StartingItemProficiencies (Warrior 18: heavy armor and swords). Without it
+  # the client marks the character's gear as unusable.
+  defp item_proficiencies(class_id) do
+    case BezgelorData.Store.get_class(class_id) do
+      {:ok, class} -> Map.get(class, :startingItemProficiencies) || 0
+      _ -> 0
+    end
   end
 
   # NexusForever sends every stored item (except the Ability location) with
