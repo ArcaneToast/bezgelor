@@ -435,7 +435,7 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   defp check_ctx(info, ctx) do
     character = info.character
     # (Quest-state prerequisites, e.g. 3560 on "The Tower", read the log.)
-    unit = ctx |> Map.get(:unit, %{}) |> Map.put(:quests, log(info))
+    unit = quest_unit(info, Map.get(ctx, :unit, %{}))
 
     %{
       visible_creatures: MapSet.new(Map.get(ctx, :visible_creatures, [])),
@@ -452,13 +452,23 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     }
   end
 
+  # The player's spell unit with what quest prerequisites (Prerequisite.tbl)
+  # also read: race, class and the quest log.
+  defp quest_unit(info, unit) do
+    Map.merge(unit, %{
+      race: Map.get(info.character, :race),
+      class: Map.get(info.character, :class),
+      quests: log(info)
+    })
+  end
+
   # The player as `BezgelorWorld.Quest.Communicator` checks it. A delivered
   # quest is deliverable when the player doesn't have it and meets its
   # prerequisites (faction, race, class, level, prerequisite quests).
   defp communicator_player(info, unit) do
     character = info.character
     log = log(info)
-    unit = Map.put(unit, :quests, log)
+    unit = quest_unit(info, unit)
 
     player = %{
       level: Map.get(character, :level) || 1,

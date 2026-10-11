@@ -8,6 +8,10 @@ defmodule BezgelorWorld.Spell.Prerequisite do
 
   Conditions are checked against a `BezgelorWorld.Spell.Unit` map. Handled types:
 
+    * 1 Level, 2 Race, 3 Class, 11 OtherPrerequisite, 6 QuestState
+      (NexusForever's checks; race, class and the quest log (`:quests`) are on
+      the units quest checks build).
+
     * 214 SpellBaseId - the unit knows the Spell4Base `objectId` (`:abilities`).
     * 221 - the Spell4Base `objectId` is on the unit's Limited Action Set
       (`:action_set`). NexusForever doesn't handle it ("Spell221 ... could be
@@ -34,7 +38,11 @@ defmodule BezgelorWorld.Spell.Prerequisite do
 
   require Logger
 
+  @type_level 1
+  @type_race 2
+  @type_class 3
   @type_quest_state 6
+  @type_other_prerequisite 11
   @type_under_spell 15
   @type_vital 73
   @type_spell_base_id 214
@@ -95,6 +103,24 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       actual -> compare_value(comparison, actual, difficulty)
     end
   end
+
+  # NexusForever PrerequisiteCheckLevel / Race / Class (race and class are on
+  # the units quest checks build, see Zone.PlayerQuests).
+  defp condition_met?({@type_level, comparison, _object_id, value}, %{level: level})
+       when is_integer(level),
+       do: compare_value(comparison, level, value)
+
+  defp condition_met?({@type_race, comparison, _object_id, value}, %{race: race})
+       when comparison in [@equal, @not_equal] and is_integer(race),
+       do: compare_value(comparison, race, value)
+
+  defp condition_met?({@type_class, comparison, _object_id, value}, %{class: class})
+       when comparison in [@equal, @not_equal] and is_integer(class),
+       do: compare_value(comparison, class, value)
+
+  # NexusForever PrerequisiteCheckOtherPrerequisite: another entry (not) met.
+  defp condition_met?({@type_other_prerequisite, @equal, id, _value}, unit), do: met?(id, unit)
+  defp condition_met?({@type_other_prerequisite, @not_equal, id, _value}, unit), do: not met?(id, unit)
 
   # NexusForever PrerequisiteCheckQuestState: the quest's state (nil when the
   # player doesn't have it) equal / not equal to the value. Needs the player's

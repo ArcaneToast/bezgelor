@@ -9,7 +9,6 @@ defmodule BezgelorWorld.Quest.ObjectiveTypesTest do
 
   alias BezgelorCore.{Entity, EntityId}
   alias BezgelorProtocol.{ClientOracle, PacketReader}
-  alias BezgelorWorld.CreatureManager
   alias BezgelorWorld.Quest.{MemoryStore, QuestLog, Relations}
   alias BezgelorWorld.Zone.{Instance, InstanceSupervisor, PlayerQuests}
 
