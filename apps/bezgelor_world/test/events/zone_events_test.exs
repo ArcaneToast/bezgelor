@@ -22,11 +22,12 @@ defmodule BezgelorWorld.Events.ZoneEventsTest do
   @position {4125.596, -686.9635, -5246.481}
 
   setup do
+    Events.flush()
+    Memory.clear()
     world_id = 960_000 + System.unique_integer([:positive])
     {:ok, _} = InstanceSupervisor.start_instance(world_id, 1, %{id: world_id, name: "Test"})
     MemoryStore.reset(@character_id)
     MemoryStore.reset(@other_character_id)
-    Events.flush()
 
     on_exit(fn ->
       Progress.stop(@character_id)
