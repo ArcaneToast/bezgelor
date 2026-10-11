@@ -198,11 +198,18 @@ defmodule BezgelorWorld.Mail do
   defp sell_credits(%{item: nil}), do: 0
 
   defp sell_credits(%{item: item}) do
-    item.item_id
-    |> Vendor.sell_price()
-    |> Enum.filter(fn {type, _} -> type == @credits end)
-    |> Enum.map(fn {_, amount} -> amount * item.quantity end)
-    |> Enum.sum()
+    # An item the client tables don't know has no price.
+    case Store.get(:items, item.item_id) do
+      {:ok, _} ->
+        item.item_id
+        |> Vendor.sell_price()
+        |> Enum.filter(fn {type, _} -> type == @credits end)
+        |> Enum.map(fn {_, amount} -> amount * item.quantity end)
+        |> Enum.sum()
+
+      :error ->
+        0
+    end
   end
 
   # Extension point for the ignore list (friends port): "recipient ignores sender".
