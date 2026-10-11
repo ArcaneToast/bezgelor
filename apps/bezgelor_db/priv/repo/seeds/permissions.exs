@@ -52,6 +52,10 @@ permissions = [
   %{key: "economy.view_transactions", category: "economy", description: "View gold transfers, sales"},
   %{key: "economy.rollback_transactions", category: "economy", description: "Reverse specific transactions"},
 
+  # Loot (see docs/research/2026-10-11-loot.md)
+  %{key: "loot.view", category: "loot", description: "View loot tables, run the drop simulator, see recent drops"},
+  %{key: "loot.manage", category: "loot", description: "Set the realm loot multipliers (credits, gear, junk, materials)"},
+
   # Events & Content
   %{key: "events.manage", category: "events", description: "Start/stop public events"},
   %{key: "events.spawn_creatures", category: "events", description: "Spawn creatures at location"},

@@ -35,7 +35,9 @@ roles_config = [
       # Chat moderation
       "chat.view_logs",
       "chat.mute",
-      "chat.whisper"
+      "chat.whisper",
+      # Loot
+      "loot.view"
     ]
   },
   %{
@@ -78,6 +80,9 @@ roles_config = [
       "economy.grant_items",
       "economy.view_stats",
       "economy.view_transactions",
+      # Loot
+      "loot.view",
+      "loot.manage",
       # Mail (everyone-at-once broadcasts are Super Admin only)
       "mail.send_system",
       "mail.manage_templates",
