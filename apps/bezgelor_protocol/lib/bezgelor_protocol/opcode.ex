@@ -56,7 +56,13 @@ defmodule BezgelorProtocol.Opcode do
 
   # Opcodes observed from the client that NexusForever doesn't name: {atom, value, name}.
   @extra [
-    {:client_unknown_0x00FB, 0x00FB, "ClientUnknown0x00FB"}
+    {:client_unknown_0x00FB, 0x00FB, "ClientUnknown0x00FB"},
+    # Flight-path taxis, from the client (docs/research/2026-10-10-taxis.md):
+    # Unit:PurchaseFlightPath's message and the unlocked-node add/clear
+    # messages next to ServerFlightPathUpdate (0x0188).
+    {:client_purchase_flight_path, 0x00FF, "ClientPurchaseFlightPath"},
+    {:server_flight_path_add, 0x0186, "ServerFlightPathAdd"},
+    {:server_flight_path_clear, 0x0187, "ServerFlightPathClear"}
   ]
 
   # NexusForever has two names for 0x07DF; prefer the one our code uses.
