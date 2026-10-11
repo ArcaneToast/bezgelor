@@ -19,7 +19,7 @@ defmodule BezgelorProtocol.AbilityPacketsTest do
     assert AbilityPackets.default_action_set(@warrior) == %{0 => 18309, 1 => 37968, 2 => 38017}
   end
 
-  test "initial packets: one item per ability, then book, points, 4 action sets, 4 amp lists, cooldowns" do
+  test "initial packets: one item per ability, then book, points, 4 action sets, 4 amp lists, AMP power, cooldowns, stance" do
     packets = AbilityPackets.initial_packets(@warrior)
     opcodes = Enum.map(packets, &elem(&1, 0))
     item_count = length(AbilityPackets.abilities(@warrior))
@@ -29,6 +29,81 @@ defmodule BezgelorProtocol.AbilityPacketsTest do
     assert Enum.drop(opcodes, item_count) ==
              [:server_ability_book, :server_ability_points] ++
                List.duplicate(:server_action_set, 4) ++
-               List.duplicate(:server_amp_list, 4) ++ [:server_cooldown_list]
+               List.duplicate(:server_amp_list, 4) ++
+               [:server_amp_power_update, :server_cooldown_list, :server_stance_changed]
+  end
+
+  describe "built from a saved state" do
+    alias BezgelorDb.ActionSets
+
+    @relentless 18309
+
+    defp state do
+      %{
+        ActionSets.new_state()
+        | active: 1,
+          innate: 1,
+          unlocked_specs: [0, 2],
+          bonus_power: 3,
+          bonus_tier_points: 1,
+          unlocked_amps: [20],
+          sets: %{
+            0 => %{ActionSets.empty_set() | slots: %{0 => @relentless}, tiers: %{@relentless => 4}, amps: [23, 24]},
+            1 => %{ActionSets.empty_set() | slots: %{0 => 37968}, shortcuts: %{12 => {3, 26}}}
+          }
+      }
+    end
+
+    test "the ability book gives each class ability the tier its set holds it at" do
+      book = AbilityPackets.ability_book([@relentless, 37968], state())
+      tier_in = fn base, spec -> Enum.find(book.spells, &(&1.spell4_base_id == base and &1.spec_index == spec)).tier end
+
+      assert tier_in.(@relentless, 0) == 4
+      assert tier_in.(@relentless, 1) == 1
+      assert tier_in.(37968, 0) == 1
+    end
+
+    test "ability points are the active set's: total from the level and bonus, less what its tiers hold" do
+      # level 20: 11 points + 1 bonus; the active set 1 holds no tier
+      assert %{ability_points: 12, total_ability_points: 12} = AbilityPackets.ability_points_packet(state(), 20)
+      st = %{state() | active: 0}
+      # tier index 4 of Relentless Strikes costs 3
+      assert %{ability_points: 9, total_ability_points: 12} = AbilityPackets.ability_points_packet(st, 20)
+    end
+
+    test "action sets carry their abilities, shortcuts and unlocked flag; the result is Ok (1)" do
+      set0 = AbilityPackets.action_set_packet(state(), 0, 15)
+      assert %{spec_index: 0, unlocked: 1, result: 1, spells: %{0 => @relentless}} = set0
+      assert %{unlocked: 1, shortcuts: %{12 => {3, 26}}} = AbilityPackets.action_set_packet(state(), 1, 15)
+      assert %{unlocked: 1} = AbilityPackets.action_set_packet(state(), 2, 15)
+      assert %{unlocked: 0} = AbilityPackets.action_set_packet(state(), 3, 15)
+      # set 1 opens at level 10 without a grant
+      assert %{unlocked: 0} = AbilityPackets.action_set_packet(%{state() | unlocked_specs: [0]}, 1, 9)
+    end
+
+    test "initial packets send the AMP power, the unlocked AMPs and the stance" do
+      packets = AbilityPackets.initial_packets(%{id: 1, class: 1, level: 20}, %{}, state())
+      opcodes = Enum.map(packets, &elem(&1, 0))
+      assert :server_unlocked_amps in opcodes
+      assert List.last(opcodes) == :server_stance_changed
+
+      {_, stance} = List.last(packets)
+      assert stance == <<1>>
+
+      {_, power} = Enum.find(packets, &(elem(&1, 0) == :server_amp_power_update))
+      assert power == <<3, 0>>
+    end
+
+    test "with_defaults fills set 0 and drops unknown abilities" do
+      character = %{id: 1, class: 1, level: 1}
+      st = AbilityPackets.with_defaults(ActionSets.new_state(), character)
+      assert st.sets[0].slots == %{0 => 18309, 1 => 37968, 2 => 38017}
+      assert st.sets[1].slots == %{}
+
+      saved = %{ActionSets.new_state() | sets: %{0 => %{ActionSets.empty_set() | slots: %{0 => 999_999, 1 => 38017}, tiers: %{999_999 => 3}}}}
+      st = AbilityPackets.with_defaults(saved, character)
+      assert st.sets[0].slots == %{1 => 38017}
+      assert st.sets[0].tiers == %{}
+    end
   end
 end

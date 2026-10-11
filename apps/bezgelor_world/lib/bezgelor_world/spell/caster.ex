@@ -25,6 +25,9 @@ defmodule BezgelorWorld.Spell.Caster do
       summons the player's mount (`BezgelorWorld.Zone.Mounts`), after ServerSpellGo
     * `{:unlock_mount, player_guid, spell4_id}` - an UnlockMount effect: the
       mount spell joins the player's spells
+    * `{:spec_grant, player_guid, grant}` - an UnlockActionBar (0x14),
+      GiveAbilityPointsToPlayer (0x4E) or UnlockInlaidAugment (0x7F) effect:
+      `grant` is `{:unlock_spec, n}`, `{:tier_points, n}` or `{:unlock_amp, id}`.
     * `{:title_grant, player_guid, title_id}` - a TitleGrant effect (0x42,
       dataBits00 the CharacterTitle): the title joins the player's titles
     * `{:schedule_recharge, delay_ms, spell4_id}` - call `recharge/3` after the delay
@@ -136,6 +139,12 @@ defmodule BezgelorWorld.Spell.Caster do
   @effect_summon_mount 0x24
   @effect_unlock_mount 0x7D
   @effect_title_grant 0x42
+  # Limited Action Set progress: UnlockActionBar (dataBits00 the action set; the
+  # "Class - Action Set N Unlock" spells), GiveAbilityPointsToPlayer (dataBits00
+  # tier points), UnlockInlaidAugment (dataBits00 the AMP).
+  @effect_unlock_action_bar 0x14
+  @effect_give_ability_points 0x4E
+  @effect_unlock_inlaid_augment 0x7F
 
   # CombatResult
   @combat_result_avoid 0
@@ -1213,6 +1222,26 @@ defmodule BezgelorWorld.Spell.Caster do
             for t <- targets,
                 Bitwise.band(t.flags, flags) != 0 and title_id != 0 and Map.get(t.unit, :type) == :player,
                 do: {:title_grant, t.unit.guid, title_id}
+
+          {targets, actions ++ grants, proxies}
+
+        # Action set progress (BezgelorWorld.Zone.SpecHooks.grant/3), for each
+        # player the effect hits.
+        type in [@effect_unlock_action_bar, @effect_give_ability_points, @effect_unlock_inlaid_augment] and
+            Prerequisite.met?(Map.get(effect, :prerequisiteIdCasterApply, 0), caster_unit) ->
+          value = Map.get(effect, :dataBits00, 0)
+
+          grant =
+            case type do
+              @effect_unlock_action_bar -> {:unlock_spec, value}
+              @effect_give_ability_points -> {:tier_points, value}
+              @effect_unlock_inlaid_augment -> {:unlock_amp, value}
+            end
+
+          grants =
+            for t <- targets,
+                Bitwise.band(t.flags, flags) != 0 and Map.get(t.unit, :type) == :player,
+                do: {:spec_grant, t.unit.guid, grant}
 
           {targets, actions ++ grants, proxies}
 

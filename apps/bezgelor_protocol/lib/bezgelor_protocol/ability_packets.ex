@@ -28,11 +28,15 @@ defmodule BezgelorProtocol.AbilityPackets do
   on level up keep the slots after the class's.
 
   Action sets are saved when the player edits them (`BezgelorDb.ActionSets`,
-  ClientRequestActionSetChanges); unsaved specs get the default (spec 0) or
-  nothing.
+  `BezgelorWorld.Zone.SpecHooks`): the abilities in LAS slots 0 to 11, the
+  tier each placed ability is held at, the AMPs taken and the item / macro /
+  game command shortcuts of slots 12 to 47. Unsaved sets are empty, except
+  set 0, which gets the default. `spec_state/1` is that state; the packets
+  below are built from it (`BezgelorData.Abilities` has the arithmetic).
   """
 
-  alias BezgelorData.Store
+  alias BezgelorData.{Abilities, Store}
+  alias BezgelorDb.ActionSets
   alias BezgelorProtocol.PacketWriter
 
   alias BezgelorProtocol.Packets.World.{
@@ -40,12 +44,14 @@ defmodule BezgelorProtocol.AbilityPackets do
     ServerAbilityPoints,
     ServerActionSet,
     ServerAmpList,
+    ServerAmpPowerUpdate,
     ServerCooldownList,
-    ServerItemAdd
+    ServerItemAdd,
+    ServerStanceChanged,
+    ServerUnlockedAmps
   }
 
   @max_action_sets 4
-  @max_tier_points 42
   # Spell4SpellTypes id for class abilities (one ability-book entry per spec).
   @spell_type_class_ability 5
   # Ability items are client-side spellbook entries, not database items; keep their
@@ -180,28 +186,88 @@ defmodule BezgelorProtocol.AbilityPackets do
   end
 
   @doc """
-  The character's action set for a spec: saved, else the default for spec 0
-  (empty for the others). Only known abilities are kept.
+  The character's saved Limited Action Set state (`BezgelorDb.ActionSets`) with
+  the defaults filled in: set 0 gets the class's level-1 abilities when it was
+  never saved, and abilities the character doesn't know are dropped from every
+  set (with their tiers). An unreachable database gives the default state.
   """
-  @spec action_set(map(), non_neg_integer()) :: %{non_neg_integer() => non_neg_integer()}
-  def action_set(character, spec) do
-    case Map.get(saved_action_sets(character), spec) do
-      nil -> if spec == 0, do: default_action_set(character), else: %{}
-      slots ->
-        known = abilities(character)
-        Map.filter(slots, fn {_slot, base} -> base in known end)
-    end
+  @spec spec_state(map()) :: ActionSets.state()
+  def spec_state(character), do: character |> load_state() |> with_defaults(character)
+
+  @doc "`spec_state/1` for a state already loaded (the zone's)."
+  @spec with_defaults(ActionSets.state(), map()) :: ActionSets.state()
+  def with_defaults(state, character) do
+    known = abilities(character)
+
+    sets =
+      Map.new(0..(@max_action_sets - 1), fn spec ->
+        set =
+          case Map.get(state.sets, spec) do
+            nil when spec == 0 -> %{ActionSets.empty_set() | slots: default_action_set(character)}
+            nil -> ActionSets.empty_set()
+            saved -> saved
+          end
+
+        slots = Map.filter(set.slots, fn {_slot, base} -> base in known end)
+        placed = Map.values(slots)
+        {spec, %{set | slots: slots, tiers: Map.filter(set.tiers, fn {base, _} -> base in placed end)}}
+      end)
+
+    %{state | sets: sets}
   end
 
-  defp saved_action_sets(%{id: id}) when is_integer(id) do
-    BezgelorDb.ActionSets.get(id)
+  defp load_state(%{id: id}) when is_integer(id) do
+    ActionSets.load(id)
   rescue
-    _ -> %{}
+    _ -> ActionSets.new_state()
   catch
-    :exit, _ -> %{}
+    :exit, _ -> ActionSets.new_state()
   end
 
-  defp saved_action_sets(_character), do: %{}
+  defp load_state(_character), do: ActionSets.new_state()
+
+  @doc """
+  The character's action set for a spec: the abilities in its slots
+  (`%{slot => spell4_base_id}`). `state` is `spec_state/1`'s.
+  """
+  @spec action_set(map(), non_neg_integer(), ActionSets.state() | nil) ::
+          %{non_neg_integer() => non_neg_integer()}
+  def action_set(character, spec, state \\ nil) do
+    state = state || spec_state(character)
+    get_in(state, [:sets, spec, :slots]) || %{}
+  end
+
+  @doc "The ServerActionSet packet struct for one set of a state."
+  @spec action_set_packet(ActionSets.state(), non_neg_integer(), pos_integer(), non_neg_integer()) ::
+          %ServerActionSet{}
+  def action_set_packet(state, spec, level, result \\ 1) do
+    set = Map.get(state.sets, spec) || ActionSets.empty_set()
+
+    %ServerActionSet{
+      spec_index: spec,
+      unlocked: if(Abilities.spec_unlocked?(spec, level, state.unlocked_specs), do: 1, else: 0),
+      result: result,
+      spells: set.slots,
+      shortcuts: set.shortcuts
+    }
+  end
+
+  @doc "The ServerAmpList packet struct for one set of a state."
+  @spec amp_list_packet(ActionSets.state(), non_neg_integer()) :: %ServerAmpList{}
+  def amp_list_packet(state, spec) do
+    %ServerAmpList{spec_index: spec, amps: get_in(state, [:sets, spec, :amps]) || []}
+  end
+
+  @doc "ServerAbilityPoints for the active set: points left and the total."
+  @spec ability_points_packet(ActionSets.state(), pos_integer()) :: %ServerAbilityPoints{}
+  def ability_points_packet(state, level) do
+    tiers = get_in(state, [:sets, state.active, :tiers]) || %{}
+
+    %ServerAbilityPoints{
+      ability_points: max(Abilities.available_tier_points(level, state.bonus_tier_points, tiers), 0),
+      total_ability_points: Abilities.tier_points(level) + state.bonus_tier_points
+    }
+  end
 
   @doc """
   Encoded `{opcode, payload}` packets to send after ServerPlayerCreate.
@@ -209,9 +275,11 @@ defmodule BezgelorProtocol.AbilityPackets do
   (NexusForever SpellManager.SendInitialPackets; after a teleport, the
   cooldowns carried over).
   """
-  @spec initial_packets(map(), map()) :: [{atom(), binary()}]
-  def initial_packets(character, cooldowns \\ %{}) do
+  @spec initial_packets(map(), map(), ActionSets.state() | nil) :: [{atom(), binary()}]
+  def initial_packets(character, cooldowns \\ %{}, state \\ nil) do
     abilities = abilities(character)
+    state = state || spec_state(character)
+    level = Map.get(character, :level) || 1
 
     item_packets =
       abilities
@@ -234,24 +302,18 @@ defmodule BezgelorProtocol.AbilityPackets do
       |> Enum.with_index()
       |> Enum.map(fn {base, index} -> encode(mount_item(character, base, index)) end)
 
-    book = encode(%ServerAbilityBook{spells: Enum.flat_map(abilities ++ mounts, &book_entries/1)})
+    book = encode(ability_book(abilities ++ mounts, state))
+    points = encode(ability_points_packet(state, level))
 
-    points =
-      encode(%ServerAbilityPoints{
-        ability_points: @max_tier_points,
-        total_ability_points: @max_tier_points
-      })
+    action_sets = for spec <- 0..(@max_action_sets - 1), do: encode(action_set_packet(state, spec, level))
+    amps = for spec <- 0..(@max_action_sets - 1), do: encode(amp_list_packet(state, spec))
 
-    action_sets =
-      for spec <- 0..(@max_action_sets - 1) do
-        encode(%ServerActionSet{
-          spec_index: spec,
-          unlocked: 1,
-          spells: action_set(character, spec)
-        })
-      end
-
-    amps = for spec <- 0..(@max_action_sets - 1), do: encode(%ServerAmpList{spec_index: spec})
+    # AMP power beyond the level's, and the inlaid AMPs unlocked: the AMP window needs both
+    amp_state =
+      [encode(%ServerAmpPowerUpdate{bonus_power: state.bonus_power})] ++
+        if state.unlocked_amps == [],
+          do: [],
+          else: [encode(%ServerUnlockedAmps{amps: Enum.take(state.unlocked_amps, 54)})]
 
     running =
       for {spell4_id, ms} <- Enum.sort(cooldowns),
@@ -261,7 +323,21 @@ defmodule BezgelorProtocol.AbilityPackets do
     cooldown_list = %ServerCooldownList{cooldowns: running}
 
     item_packets ++
-      mount_items ++ [book, points] ++ action_sets ++ amps ++ [encode(cooldown_list)]
+      mount_items ++
+      [book, points] ++
+      action_sets ++
+      amps ++
+      amp_state ++
+      [encode(cooldown_list), encode(%ServerStanceChanged{innate_index: state.innate})]
+  end
+
+  @doc """
+  The ServerAbilityBook of a state: every ability once, class abilities once
+  per action set at the tier that set holds them at.
+  """
+  @spec ability_book([non_neg_integer()], ActionSets.state()) :: %ServerAbilityBook{}
+  def ability_book(bases, state) do
+    %ServerAbilityBook{spells: Enum.flat_map(bases, &book_entries(&1, state))}
   end
 
   @doc """
@@ -312,7 +388,7 @@ defmodule BezgelorProtocol.AbilityPackets do
   def spell4_base(spell4_id), do: spell4_base_id(spell4_id)
 
   # Class abilities appear once per spec, everything else once.
-  defp book_entries(base) do
+  defp book_entries(base, state) do
     specs =
       case Store.get_spell4_base(base) do
         {:ok, %{spell4SpellTypesIdSpellType: @spell_type_class_ability}} ->
@@ -322,7 +398,10 @@ defmodule BezgelorProtocol.AbilityPackets do
           0..0
       end
 
-    for spec <- specs, do: %{spell4_base_id: base, tier: 1, spec_index: spec}
+    for spec <- specs do
+      tier = get_in(state, [:sets, spec, :tiers, base]) || 1
+      %{spell4_base_id: base, tier: tier, spec_index: spec}
+    end
   end
 
   defp spell4_base_id(spell4_id) do
@@ -332,7 +411,9 @@ defmodule BezgelorProtocol.AbilityPackets do
     end
   end
 
-  defp encode(%module{} = packet) do
+  @doc "Encode a packet struct: `{opcode, payload}`."
+  @spec encode(struct()) :: {atom(), binary()}
+  def encode(%module{} = packet) do
     {:ok, writer} = module.write(packet, PacketWriter.new())
     {module.opcode(), PacketWriter.to_binary(writer)}
   end

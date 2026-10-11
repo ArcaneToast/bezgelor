@@ -58,6 +58,11 @@ defmodule BezgelorProtocol.MapEntry do
     # the stored one is what the entity shows.
     character = Map.put(character, :title, Titles.active(character.id))
 
+    # The action sets are saved as they change in the zone; the session's copy of
+    # the character may be older (a teleport re-enters with it).
+    spec = AbilityPackets.spec_state(character)
+    character = Map.merge(character, %{active_spec: spec.active, innate_index: spec.innate})
+
     # Stored items are already at NexusForever locations (EquippedItem index /
     # flat Inventory index); the guid is the database id.
     inventory =
@@ -103,7 +108,7 @@ defmodule BezgelorProtocol.MapEntry do
              BezgelorWorld.Bank.bag_slots(Map.get(character, :bank_slots_bought) || 0)
            )
          )}
-      ] ++ AbilityPackets.initial_packets(character, cooldowns)
+      ] ++ AbilityPackets.initial_packets(character, cooldowns, spec)
 
     session_data =
       Map.merge(state.session_data, %{

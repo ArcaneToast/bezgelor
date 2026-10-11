@@ -1417,6 +1417,98 @@ progress system is `BezgelorWorld.Progress` (event feed, engine, tracker).
 - **Reputation does not yet change what creatures do** (dispositions, vendor
   discounts). `BezgelorWorld.Faction` still ignores it. Status: open.
 
+## Abilities: action sets, tiers, AMPs, stance
+
+Evidence and checklist: `docs/research/2026-10-11-amps.md`. The numbers the
+client computes itself (tier points per level, tier costs and levels, AMP power,
+the respec price, LAS slot levels) are read from its tables and decompiled code
+and are *not* listed here.
+
+- **The second action set opens at level 10; the third and fourth open only
+  through an UnlockActionBar effect (the "Class - Action Set N Unlock"
+  spells) or the portal.** The client has no level for action sets (the
+  count comes from the `Unlocked` flag the server sends in each ServerActionSet);
+  10 is the level the client's level-up notices open Ability Tiering and the
+  AMP system at. NexusForever sends all four open. Where:
+  `BezgelorData.Abilities` `@spec_levels`. Status: designed, to tune (NF
+  deviation).
+- **Switching action sets has a 5 s cooldown** (`:spec_switch_cooldown_ms`),
+  reported to the client as `SpecError.InCombat` (the nearest text it has;
+  the log says `:cooldown`). The client's own gate is a spell ("Class - Update
+  Action Set", Spell4 63684, applied while changes are applied) that we do not
+  cast. Where: `Ability.Loadout.switch_spec/3`. Status: designed, to tune.
+- **Edits, switches and respecs are refused while dead or in combat** (the
+  client's builder refuses them itself with the same results: dead 0x1B, in
+  combat 0x1E). Status: client rule.
+- **Tier requests the rules refuse for level or points answer
+  `SpellActionSetPrereqFalse` (0x0E); a tier for an ability not on the set or
+  past its last tier answers `BadSpellInActionSet` (0x12).** The client has no
+  code for "not enough tier points" (it checks the points before it sends).
+  Where: `Ability.Loadout.tiers/5`. Status: designed.
+- **LAS slot prerequisites of type 177 with comparison 4 read as "level at
+  least N"** (NexusForever's enum would make 4 "greater than"; the client's
+  level-up notices list the 4th slot at level 4 and the prerequisite says 4).
+  Slots 8 (gadget) and 9 (path) are treated as open; 10 and 11 (level 100)
+  never. Where: `BezgelorData.Abilities.slot_unlocks/0`. Status: client data,
+  interpretation designed.
+- **Stances open by `Class.prerequisiteIdInnateAbility0N`** evaluated by the
+  existing prerequisite code (Warrior, Engineer, Stalker: level above 6 for the
+  second stance, above 10 for the Stalker's third). The client's level-up
+  notices say 10 and 15; the two disagree and the prerequisite is kept. A
+  chosen stance the character can't use falls back to the first for its
+  passive. Where: `Ability.Loadout.stances/2`. Status: designed, check in client.
+- **The stance passive (`spell4IdInnateAbilityPassive0N`) is the lasting spell
+  of the chosen stance**; the "Activate" button spells are not touched.
+  Switching removes the old passive's aura and casts the new one. NexusForever
+  casts none. Where: `Zone.SpecHooks.aura_spells/3`. Status: designed.
+- **AMPs are applied as the player's own lasting passives**: each AMP's
+  `spell4IdAugment` is cast by the player (not user initiated) on entry and
+  whenever the active set's AMPs or the active set change; unallocation and
+  switching remove the aura. AMPs with no augment spell (129) have no server
+  effect. Where: `Zone.SpecHooks.reconcile/7`, `Zone.Instance.apply_spec_auras/4`.
+  Status: designed.
+- **A ClientCommitAmpSpec list replaces the active set's AMPs; AMPs left out
+  are respecced at the Full price for the power removed** (the level factor
+  times that power). The client sends it only for the ability vendor's "Respec
+  AMPs" (an empty list) and shows no price there. The vendor's level 6 minimum
+  is the client's and is not enforced. Where: `Ability.Loadout.commit_amps/3`.
+  Status: designed, to tune.
+- **ClientRequestActionSetChanges adds AMPs; it never removes them** (as NF).
+  AMPs removed any other way go through ClientRespecAmps with its price.
+  Status: NF-default.
+- **Inlaid AMPs (those with an unlock item, 19 rows) must be unlocked first**
+  (UnlockInlaidAugment effects, `ServerUnlockedAmps`); the client's Lua names
+  the same state "Unavailable". Other AMPs need no unlock. The 12 "Tim test
+  aug" rows (class 16) belong to no class. Where: `BezgelorData.Amps`. Status:
+  designed from the Lua.
+- **A category's second tier needs 3 power on its first-tier AMPs, the third
+  11 on the first two** (EldanAugmentationCategory `tier2CostAmount00` /
+  `tier3CostAmount00`, read as the addon does); the three mixed categories
+  (4 to 6) use their own power, as their table rows say, although the addon's
+  comment suggests otherwise. Where: `BezgelorData.Amps.highest_tier_unlocked/2`.
+  Status: client data, interpretation designed, check in client.
+- **Bonus ability tier points and AMP power** (on top of the level's) are stored
+  per character and default to 0; GiveAbilityPointsToPlayer effects add tier
+  points, the portal sets both. NexusForever fixes the total at 42; the table
+  gives 1 per level from 10 (41 at level 50) and Spell4 67478 gives the
+  42nd. Where: `character_ability_state`. Status: designed.
+- **Item, macro and game-command shortcuts** (ClientNonSpellActionSetChanges)
+  are kept per action set in slots 12 to 47. Items must exist, game commands be
+  one of the client's GameCommandType values (the unused 7, 0x16, 0x18, 0x19
+  excluded), macros pass, spellbook shortcuts and every other type are refused
+  with a log line. NexusForever throws NotImplemented on the unknown types.
+  Where: `Ability.Loadout.set_shortcut/5`. Status: NF deviation.
+- **ServerActionSet's result is 1 for Ok** (it was written as 0, which made the
+  client fire ActionSetError at every login); item shortcuts are sent with the
+  Ability location as NexusForever does (its TODO doubts it). Status: NF
+  deviation (client rule), check in client.
+- **Every change is saved at once** (an idempotent upsert of the whole state
+  in one transaction), so the login packets, which read the database, always
+  match the zone. A failed save is logged and the zone keeps its state. Where:
+  `Ability.Persistence`. Status: designed.
+- **The portal's ability tools need `characters.modify_abilities`**; admin
+  resets and grants are audited as `character.ability_*`. Status: designed.
+
 ## Logging, testing and tooling
 
 - **The headless client oracle-checks each received batch in parallel**

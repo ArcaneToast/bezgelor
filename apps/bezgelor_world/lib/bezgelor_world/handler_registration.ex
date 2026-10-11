@@ -40,6 +40,7 @@ defmodule BezgelorWorld.HandlerRegistration do
     RepairHandler,
     SocialHandler,
     StuckHandler,
+    SpecHandler,
     TaxiHandler,
     TitleHandler,
     VendorBuybackHandler,
@@ -73,6 +74,14 @@ defmodule BezgelorWorld.HandlerRegistration do
     {:client_rapid_transport, RapidTransportHandler},
     # Flight-path taxis (from the client; not in NexusForever)
     {:client_purchase_flight_path, TaxiHandler},
+    # Limited Action Sets: abilities, tiers, AMPs, specs, stance (NexusForever
+    # Handler/Spell, with the rules it lacks; BezgelorWorld.Zone.SpecHooks)
+    {:client_request_action_set_changes, SpecHandler.Changes},
+    {:client_set_spec, SpecHandler.SetSpec},
+    {:client_set_stance, SpecHandler.SetStance},
+    {:client_respec_amps, SpecHandler.Respec},
+    {:client_commit_amp_spec, SpecHandler.CommitAmps},
+    {:client_non_spell_action_set_changes, SpecHandler.NonSpell},
     # Titles (NexusForever ClientTitleSetHandler)
     {:client_title_set, TitleHandler},
     # Unit interaction (NexusForever ClientEntityInteractionHandler)

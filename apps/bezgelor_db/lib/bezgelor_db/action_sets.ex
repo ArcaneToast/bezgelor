@@ -1,35 +1,177 @@
 defmodule BezgelorDb.ActionSets do
-  @moduledoc "A character's saved Limited Action Sets (see `BezgelorDb.Schema.ActionSet`)."
+  @moduledoc """
+  A character's Limited Action Sets and ability progression, stored as plain
+  data. The shape every other layer uses (the zone, the packets, the portal):
+
+      %{
+        active: 0..3,                       # the active action set (characters.active_spec)
+        innate: 0..2,                       # the chosen stance / innate ability (characters.innate_index)
+        unlocked_specs: [0..3],             # action sets open to the character
+        sets: %{0..3 => set},               # saved sets only (an unsaved one is empty / the default)
+        unlocked_amps: [integer],           # inlaid AMPs unlocked
+        bonus_power: integer,               # AMP power on top of the level's
+        bonus_tier_points: integer,         # ability tier points on top of the level's
+        last_switch_at: DateTime | nil      # when the action set was last switched
+      }
+
+      set = %{
+        slots: %{slot => spell4_base_id},   # abilities, slots 0..11
+        tiers: %{spell4_base_id => tier},   # tier held by each placed ability (tier 1 omitted)
+        amps: [eldan_augmentation_id],
+        shortcuts: %{slot => {type, object_id}}  # item / macro / game command shortcuts, slots 12..47
+      }
+
+  `load/1` and `save/2` are the whole interface; `save/2` writes everything
+  idempotently in one transaction.
+  """
 
   import Ecto.Query
 
   alias BezgelorDb.Repo
-  alias BezgelorDb.Schema.ActionSet
+  alias BezgelorDb.Schema.{ActionSet, Character, CharacterAbilityState}
 
-  @doc "Saved specs: `%{spec_index => %{slot => spell4_base_id}}` (unsaved specs absent)."
-  @spec get(integer()) :: %{non_neg_integer() => %{non_neg_integer() => non_neg_integer()}}
-  def get(character_id) do
-    from(a in ActionSet, where: a.character_id == ^character_id)
-    |> Repo.all()
-    |> Map.new(fn set ->
-      {set.spec_index, Map.new(set.slots, fn {slot, base} -> {to_int(slot), base} end)}
+  @type set :: %{
+          slots: %{non_neg_integer() => non_neg_integer()},
+          tiers: %{non_neg_integer() => pos_integer()},
+          amps: [non_neg_integer()],
+          shortcuts: %{non_neg_integer() => {non_neg_integer(), non_neg_integer()}}
+        }
+  @type state :: %{
+          active: non_neg_integer(),
+          innate: non_neg_integer(),
+          unlocked_specs: [non_neg_integer()],
+          sets: %{non_neg_integer() => set()},
+          unlocked_amps: [non_neg_integer()],
+          bonus_power: non_neg_integer(),
+          bonus_tier_points: non_neg_integer(),
+          last_switch_at: DateTime.t() | nil
+        }
+
+  @max_specs 4
+
+  @doc "A state with nothing saved."
+  @spec new_state() :: state()
+  def new_state do
+    %{
+      active: 0,
+      innate: 0,
+      unlocked_specs: [0],
+      sets: %{},
+      unlocked_amps: [],
+      bonus_power: 0,
+      bonus_tier_points: 0,
+      last_switch_at: nil
+    }
+  end
+
+  @doc "An empty action set."
+  @spec empty_set() :: set()
+  def empty_set, do: %{slots: %{}, tiers: %{}, amps: [], shortcuts: %{}}
+
+  @doc "The character's saved state (`new_state/0` for one with nothing saved)."
+  @spec load(integer()) :: state()
+  def load(character_id) do
+    sets =
+      from(a in ActionSet, where: a.character_id == ^character_id)
+      |> Repo.all()
+      |> Map.new(fn set ->
+        {set.spec_index,
+         %{
+           slots: int_keys(set.slots),
+           tiers: int_keys(set.tiers),
+           amps: set.amps,
+           shortcuts: Map.new(set.shortcuts, fn {slot, [type, id]} -> {to_int(slot), {type, id}} end)
+         }}
+      end)
+
+    {active, innate} =
+      case Repo.one(from(c in Character, where: c.id == ^character_id, select: {c.active_spec, c.innate_index})) do
+        nil -> {0, 0}
+        pair -> pair
+      end
+
+    base = %{new_state() | sets: sets, active: active, innate: innate}
+
+    case Repo.get_by(CharacterAbilityState, character_id: character_id) do
+      nil ->
+        base
+
+      row ->
+        %{
+          base
+          | unlocked_specs: specs_from_mask(row.unlocked_specs),
+            unlocked_amps: row.unlocked_amps,
+            bonus_power: row.bonus_amp_power,
+            bonus_tier_points: row.bonus_tier_points,
+            last_switch_at: row.last_spec_change_at
+        }
+    end
+  end
+
+  @doc """
+  Save the state: every set in it, the active set and stance, and the
+  progression row. Sets that aren't in `state.sets` are left as they are.
+  """
+  @spec save(integer(), state()) :: :ok | {:error, term()}
+  def save(character_id, state) do
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
+
+    Repo.transaction(fn ->
+      for {spec, set} <- state.sets, spec in 0..(@max_specs - 1) do
+        attrs = %{
+          slots: Map.new(set.slots, fn {slot, base} -> {Integer.to_string(slot), base} end),
+          tiers: Map.new(set.tiers, fn {base, tier} -> {Integer.to_string(base), tier} end),
+          amps: set.amps,
+          shortcuts:
+            Map.new(set.shortcuts, fn {slot, {type, id}} -> {Integer.to_string(slot), [type, id]} end)
+        }
+
+        %ActionSet{}
+        |> ActionSet.changeset(Map.merge(attrs, %{character_id: character_id, spec_index: spec}))
+        |> Repo.insert!(
+          on_conflict: [set: Keyword.new(attrs) ++ [updated_at: now]],
+          conflict_target: [:character_id, :spec_index]
+        )
+      end
+
+      from(c in Character, where: c.id == ^character_id)
+      |> Repo.update_all(set: [active_spec: state.active, innate_index: state.innate])
+
+      progression = %{
+        unlocked_specs: mask_from_specs(state.unlocked_specs),
+        unlocked_amps: state.unlocked_amps,
+        bonus_amp_power: state.bonus_power,
+        bonus_tier_points: state.bonus_tier_points,
+        last_spec_change_at: state.last_switch_at
+      }
+
+      %CharacterAbilityState{}
+      |> CharacterAbilityState.changeset(Map.put(progression, :character_id, character_id))
+      |> Repo.insert!(
+        on_conflict: [set: Keyword.new(progression) ++ [updated_at: now]],
+        conflict_target: [:character_id]
+      )
     end)
+    |> case do
+      {:ok, _} -> :ok
+      {:error, reason} -> {:error, reason}
+    end
+  rescue
+    error -> {:error, error}
   end
 
-  @doc "Save one spec's slots (`%{slot => spell4_base_id}`)."
-  @spec put(integer(), non_neg_integer(), %{non_neg_integer() => non_neg_integer()}) ::
-          {:ok, ActionSet.t()} | {:error, Ecto.Changeset.t()}
-  def put(character_id, spec_index, slots) do
-    slots = Map.new(slots, fn {slot, base} -> {Integer.to_string(slot), base} end)
+  @doc "The bitmask of unlocked action sets for a list of set indexes."
+  @spec mask_from_specs([non_neg_integer()]) :: non_neg_integer()
+  def mask_from_specs(specs), do: Enum.reduce(specs, 1, &Bitwise.bor(&2, Bitwise.bsl(1, &1)))
 
-    %ActionSet{}
-    |> ActionSet.changeset(%{character_id: character_id, spec_index: spec_index, slots: slots})
-    |> Repo.insert(
-      on_conflict: [set: [slots: slots, updated_at: DateTime.utc_now() |> DateTime.truncate(:second)]],
-      conflict_target: [:character_id, :spec_index]
-    )
+  @doc "The action set indexes in a bitmask (set 0 is always open)."
+  @spec specs_from_mask(non_neg_integer()) :: [non_neg_integer()]
+  def specs_from_mask(mask) do
+    for spec <- 0..(@max_specs - 1), spec == 0 or Bitwise.band(mask, Bitwise.bsl(1, spec)) != 0, do: spec
   end
 
-  defp to_int(slot) when is_integer(slot), do: slot
-  defp to_int(slot) when is_binary(slot), do: String.to_integer(slot)
+  defp int_keys(map), do: Map.new(map, fn {k, v} -> {to_int(k), v} end)
+
+  defp to_int(key) when is_integer(key), do: key
+  defp to_int(key) when is_binary(key), do: String.to_integer(key)
 end

@@ -1,0 +1,403 @@
+defmodule BezgelorWorld.Zone.SpecHooksTest do
+  @moduledoc """
+  A player's action sets in a zone instance (Zone.SpecHooks): ability tiers
+  choosing the Spell4 that is cast, AMPs as lasting auras that change what the
+  character is, switching sets and stances, respec prices, level-ups and
+  spell-effect grants. The client's messages are fed in as the handlers do.
+  """
+  use ExUnit.Case, async: false
+
+  alias BezgelorCore.{Entity, EntityId}
+  alias BezgelorData.Abilities
+  alias BezgelorDb.ActionSets
+  alias BezgelorProtocol.Packets.World.{ClientCommitAmpSpec, ClientNonSpellActionSetChanges}
+  alias BezgelorProtocol.Packets.World.{ClientRequestActionSetChanges, ClientRespecAmps}
+  alias BezgelorWorld.Ability.{Loadout, Persistence, Wallet}
+  alias BezgelorWorld.Spell.PropertyModifiers
+  alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
+
+  # Warrior abilities: Emergency Reserves (self cast, 9 tiers), Relentless Strikes, Kick
+  @reserves 18585
+  @relentless 18309
+  @guid EntityId.player(9_001)
+  @id 9_001
+  @pos {1000.0, 10.0, 1000.0}
+  # Critical Hit I (AMP 23): Spell4 56845, a UnitPropertyModifier until removed
+  @crit_amp 23
+  @crit_spell 56845
+
+  setup do
+    Application.put_env(:bezgelor_world, :ability_store, :memory)
+    Application.put_env(:bezgelor_world, :innate_passives, true)
+    Persistence.reset(@id)
+    Wallet.set_memory(@id, 0)
+    world_id = 960_000 + System.unique_integer([:positive])
+    {:ok, pid} = InstanceSupervisor.start_instance(world_id, 1, %{id: world_id, name: "Test"})
+
+    on_exit(fn ->
+      Application.put_env(:bezgelor_world, :innate_passives, false)
+      InstanceSupervisor.stop_instance(world_id, 1)
+      Persistence.reset(@id)
+    end)
+
+    {:ok, zone: {world_id, 1}, pid: pid}
+  end
+
+  # A fake connection reporting every packet sent to it as {:sent, opcode, data}.
+  defp connection do
+    test = self()
+
+    spawn_link(fn ->
+      loop = fn loop ->
+        receive do
+          {:"$gen_cast", {:send_packet, opcode, data}} -> send(test, {:sent, opcode, data})
+          _ -> :ok
+        end
+
+        loop.(loop)
+      end
+
+      loop.(loop)
+    end)
+  end
+
+  defp enter(zone, level \\ 15) do
+    conn = connection()
+
+    player = %Entity{
+      guid: @guid,
+      type: :player,
+      name: "Spec",
+      level: level,
+      position: @pos,
+      rotation: {0.0, 0.0, 0.0},
+      health: 1000,
+      max_health: 1000
+    }
+
+    character = %{id: @id, name: "Spec", race: 1, sex: 0, class: 1, level: level, faction_id: 167}
+    :ok = Instance.enter(zone, player, character, conn)
+    conn
+  end
+
+  defp info(pid), do: Map.put_new(:sys.get_state(pid).player_info[@guid], :auras, %{})
+
+  defp request(zone, actions, opts \\ []) do
+    Instance.spec_request(
+      zone,
+      @guid,
+      {:changes,
+       %ClientRequestActionSetChanges{
+         actions: actions,
+         action_set_index: Keyword.get(opts, :spec, 0),
+         action_tiers: Keyword.get(opts, :tiers, []),
+         amps: Keyword.get(opts, :amps, [])
+       }}
+    )
+  end
+
+  defp flush(pid), do: :sys.get_state(pid)
+
+  # Let the zone finish what a request set going (the casts of spells run on timers).
+  defp settle(pid) do
+    flush(pid)
+    Process.sleep(60)
+    flush(pid)
+  end
+
+  defp aura_spells(pid), do: info(pid).auras |> Map.values() |> Enum.map(& &1.spell4_id)
+
+  # Packets received so far, oldest first.
+  defp sent(ms \\ 50) do
+    receive do
+      {:sent, opcode, data} -> [{opcode, data} | sent(ms)]
+    after
+      ms -> []
+    end
+  end
+
+  defp opcodes(packets), do: Enum.map(packets, &elem(&1, 0))
+
+  defp spell_start_id(data) do
+    <<_unique::binary-4, a, b, c, _::binary>> = data
+    a + b * 256 + Bitwise.band(c, 3) * 65_536
+  end
+
+  describe "ability tiers" do
+    test "a tier 3 ability casts its tier 3 Spell4; tier 1 casts the base one", %{zone: zone, pid: pid} do
+      _conn = enter(zone)
+      request(zone, [@reserves])
+      flush(pid)
+      _ = sent()
+
+      Instance.cast_spell(zone, @guid, %{spell4_base_id: @reserves, tier: 1, target_id: 0})
+      flush(pid)
+      assert [id | _] = for({:server_spell_start, d} <- sent(), do: spell_start_id(d))
+      assert id == Abilities.tier_spell4(@reserves, 1)
+      assert id == 32358
+
+      request(zone, [@reserves], tiers: [{@reserves, 3}])
+      flush(pid)
+      packets = sent()
+      assert :server_spell_update in opcodes(packets)
+      assert :server_ability_points in opcodes(packets)
+      assert info(pid).spec.sets[0].tiers == %{@reserves => 3}
+
+      # the cooldown of the first cast would refuse a second; use a fresh zone state
+      :sys.replace_state(pid, fn st ->
+        update_in(st.player_info[@guid].caster, fn _ -> BezgelorWorld.Spell.Caster.new() end)
+      end)
+
+      Instance.cast_spell(zone, @guid, %{spell4_base_id: @reserves, tier: 1, target_id: 0})
+      flush(pid)
+      assert [id | _] = for({:server_spell_start, d} <- sent(), do: spell_start_id(d))
+      assert id == Abilities.tier_spell4(@reserves, 3)
+      assert id != 32358
+    end
+
+    test "tiers are limited by points: level 15 has 6, tier index 5 needs level 25", %{zone: zone, pid: pid} do
+      enter(zone)
+      request(zone, [@reserves], tiers: [{@reserves, 5}])
+      flush(pid)
+      packets = sent()
+      # refused: the client is told the saved set again with the error result
+      assert [{:server_action_set, data} | _] = Enum.filter(packets, &(elem(&1, 0) == :server_action_set))
+      assert {0, 1, 0x0E} = action_set_fields(data)
+      assert info(pid).spec.sets[0].tiers == %{}
+    end
+  end
+
+  describe "AMPs" do
+    test "an AMP aura is applied and alters the character's property; unallocating removes it", %{zone: zone, pid: pid} do
+      Wallet.set_memory(@id, 1_000_000)
+      enter(zone)
+      request(zone, [@reserves], amps: [@crit_amp])
+      settle(pid)
+
+      info = info(pid)
+      assert info.spec.sets[0].amps == [@crit_amp]
+      assert info.spells.amps == [@crit_spell]
+      aura = info.auras |> Map.values() |> Enum.find(&(&1.spell4_id == @crit_spell))
+      assert aura, "the AMP's augment spell is not on the player: #{inspect(Map.keys(info.auras))}"
+      assert %{property: property} = aura.modifier
+
+      base = info.properties[property] || BezgelorData.Store.unit_property_default(property)
+
+      modified =
+        PropertyModifiers.apply(
+          info.properties,
+          Map.values(info.auras),
+          15,
+          &BezgelorData.Store.unit_property_default/1
+        )
+
+      assert modified[property] != base
+
+      # respec it out: the aura goes and the price is charged
+      Instance.spec_request(zone, @guid, {:respec, %ClientRespecAmps{spec_index: 0, respec_type: 2, value: @crit_amp}})
+      settle(pid)
+      info = info(pid)
+      assert info.spec.sets[0].amps == []
+      refute Enum.any?(Map.values(info.auras), &(&1.spell4_id == @crit_spell))
+      assert info.spells.amps == []
+      # 137 (level 15 factor) * 1.1 * 1 power
+      assert Wallet.credits(@id) == 1_000_000 - trunc(137 * 1.1 * 1)
+    end
+
+    test "a respec the character can't pay changes nothing", %{zone: zone, pid: pid} do
+      enter(zone)
+      request(zone, [], amps: [@crit_amp])
+      flush(pid)
+      _ = sent()
+
+      Instance.spec_request(zone, @guid, {:respec, %ClientRespecAmps{spec_index: 0, respec_type: 0, value: 0}})
+      flush(pid)
+      packets = sent()
+      assert info(pid).spec.sets[0].amps == [@crit_amp]
+      assert :server_generic_error in opcodes(packets)
+      assert :server_amp_respec_result not in opcodes(packets)
+    end
+
+    test "AMPs saved earlier are on the player when it enters", %{zone: zone, pid: pid} do
+      character = %{id: @id, name: "Spec", race: 1, sex: 0, class: 1, level: 15}
+      state = Persistence.load(character)
+      set = %{Loadout.set(state, 0) | amps: [@crit_amp]}
+      :ok = Persistence.save(@id, put_in(state.sets[0], set))
+
+      enter(zone)
+      settle(pid)
+      assert @crit_spell in aura_spells(pid)
+    end
+
+    test "a commit with fewer AMPs respecs the rest out for the Full price on the power removed", %{zone: zone, pid: pid} do
+      Wallet.set_memory(@id, 10_000)
+      enter(zone)
+      request(zone, [], amps: [@crit_amp])
+      flush(pid)
+      _ = sent()
+
+      Instance.spec_request(zone, @guid, {:commit_amps, %ClientCommitAmpSpec{amps: []}})
+      settle(pid)
+      assert info(pid).spec.sets[0].amps == []
+      assert Wallet.credits(@id) == 10_000 - 137
+    end
+  end
+
+  describe "switching action sets" do
+    test "out of combat, to an open set and back; AMP auras follow the active set", %{zone: zone, pid: pid} do
+      enter(zone)
+      request(zone, [@reserves], amps: [@crit_amp])
+      request(zone, [@relentless], spec: 1)
+      settle(pid)
+      assert @crit_spell in aura_spells(pid)
+      _ = sent()
+
+      Instance.spec_request(zone, @guid, {:set_spec, 1})
+      settle(pid)
+      packets = sent()
+      assert :server_spec_changed in opcodes(packets)
+      info = info(pid)
+      assert info.spec.active == 1
+      assert info.spells.action_set == [@relentless]
+      refute @crit_spell in aura_spells(pid)
+
+      # the switch cooldown (designed) holds it; the answer keeps the old set
+      Instance.spec_request(zone, @guid, {:set_spec, 0})
+      flush(pid)
+      assert info(pid).spec.active == 1
+    end
+
+    test "not in combat only", %{zone: zone, pid: pid} do
+      enter(zone)
+      :sys.replace_state(pid, fn st -> %{st | players_in_combat: MapSet.put(st.players_in_combat, @guid)} end)
+      _ = sent()
+
+      Instance.spec_request(zone, @guid, {:set_spec, 1})
+      flush(pid)
+      packets = sent()
+      assert info(pid).spec.active == 0
+      assert [{:server_spec_changed, data}] = Enum.filter(packets, &(elem(&1, 0) == :server_spec_changed))
+      # still set 0, SpecError.InCombat (3)
+      assert {0, 3} = spec_changed_fields(data)
+    end
+
+    test "the second set is locked below level 10", %{zone: zone, pid: pid} do
+      enter(zone, 9)
+      Instance.spec_request(zone, @guid, {:set_spec, 1})
+      flush(pid)
+      assert info(pid).spec.active == 0
+    end
+  end
+
+  describe "stance" do
+    test "the stance passive is on at entry; choosing another swaps it", %{zone: zone, pid: pid} do
+      enter(zone)
+      settle(pid)
+      spells = fn -> aura_spells(pid) end
+      assert 44926 in spells.()
+      refute 44932 in spells.()
+
+      Instance.spec_request(zone, @guid, {:set_stance, 1})
+      settle(pid)
+      assert info(pid).spec.innate == 1
+      assert 44932 in spells.()
+      refute 44926 in spells.()
+      assert :server_stance_changed in opcodes(sent())
+      assert Persistence.load(%{id: @id, class: 1, level: 15}).innate == 1
+    end
+
+    test "a stance the class doesn't have is refused and the client is told the current one", %{zone: zone, pid: pid} do
+      enter(zone)
+      flush(pid)
+      _ = sent()
+      Instance.spec_request(zone, @guid, {:set_stance, 2})
+      flush(pid)
+      assert info(pid).spec.innate == 0
+      assert [{:server_stance_changed, <<0>>}] = Enum.filter(sent(), &(elem(&1, 0) == :server_stance_changed))
+    end
+  end
+
+  describe "levels and grants" do
+    test "a level up tells the client its new tier points and AMP power; level 10 opens the second set", %{zone: zone, pid: pid} do
+      enter(zone, 9)
+      flush(pid)
+      _ = sent()
+
+      Instance.grant_xp_to(zone, @guid, 23_860, 0)
+      flush(pid)
+      flush(pid)
+      packets = sent(200)
+      assert :server_ability_points in opcodes(packets)
+      assert :server_amp_power_update in opcodes(packets)
+      # the second set's ServerActionSet, now unlocked
+      assert Enum.any?(packets, fn
+               {:server_action_set, data} -> match?({1, 1, 1}, action_set_fields(data))
+               _ -> false
+             end)
+    end
+
+    test "spell effects grant sets, inlaid AMPs and tier points", %{zone: zone, pid: pid} do
+      enter(zone)
+      flush(pid)
+      _ = sent()
+
+      Instance.spec_grant(zone, @guid, {:unlock_spec, 2})
+      Instance.spec_grant(zone, @guid, {:unlock_amp, 20})
+      Instance.spec_grant(zone, @guid, {:tier_points, 1})
+      flush(pid)
+
+      spec = info(pid).spec
+      assert 2 in spec.unlocked_specs
+      assert spec.unlocked_amps == [20]
+      assert spec.bonus_tier_points == 1
+      packets = opcodes(sent())
+      assert :server_unlocked_amps in packets
+      assert :server_ability_points in packets
+      assert :server_action_set in packets
+    end
+  end
+
+  describe "action bar shortcuts" do
+    test "a game command is kept in the active set", %{zone: zone, pid: pid} do
+      enter(zone)
+
+      Instance.spec_request(
+        zone,
+        @guid,
+        {:shortcut, %ClientNonSpellActionSetChanges{action_bar_index: 12, shortcut_type: 3, object_id: 26, spec_index: 0}}
+      )
+
+      flush(pid)
+      assert info(pid).spec.sets[0].shortcuts == %{12 => {3, 26}}
+      assert Persistence.load(%{id: @id, class: 1, level: 15}).sets[0].shortcuts == %{12 => {3, 26}}
+    end
+  end
+
+  describe "the state survives re-entry" do
+    test "tiers, AMPs, set and stance are what they were", %{zone: zone, pid: pid} do
+      Wallet.set_memory(@id, 1_000_000)
+      enter(zone)
+      request(zone, [@reserves], tiers: [{@reserves, 2}], amps: [@crit_amp])
+      Instance.spec_request(zone, @guid, {:set_stance, 1})
+      flush(pid)
+      before = info(pid).spec
+
+      Instance.leave(zone, @guid)
+      flush(pid)
+      enter(zone)
+      assert info(pid).spec == before
+    end
+  end
+
+  # ServerActionSet's first bits, LSB first: spec 3, unlocked 2, result 6.
+  defp action_set_fields(<<b0, b1, _::binary>>) do
+    {Bitwise.band(b0, 7), Bitwise.band(Bitwise.bsr(b0, 3), 3), Bitwise.bsr(b0, 5) + Bitwise.bsl(Bitwise.band(b1, 7), 3)}
+  end
+
+  # ServerSpecChanged: index 3 bits, error 32 bits.
+  defp spec_changed_fields(<<b0, b1, b2, b3, b4>>) do
+    {Bitwise.band(b0, 7),
+     Bitwise.bsr(b0, 3) + Bitwise.bsl(b1, 5) + Bitwise.bsl(b2, 13) + Bitwise.bsl(b3, 21) +
+       Bitwise.bsl(Bitwise.band(b4, 7), 29)}
+  end
+end
