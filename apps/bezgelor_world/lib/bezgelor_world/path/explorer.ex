@@ -57,28 +57,27 @@ defmodule BezgelorWorld.Path.Explorer do
   def power_map_type, do: @power_map
   def door_type, do: @door
 
-  @doc "The nodes of a node mission, `[{index, %{position, radius, world}}]` (those with a place)."
+  @doc """
+  The nodes of a node mission, `[{index, %{position, radius, world}}]`: the
+  PathExplorerNode rows of its area whose WorldLocation2 exists and has a
+  radius, indexed in that order - as the client's area cache builds them
+  (nodes without a usable place aren't counted there either).
+  """
   @spec nodes(map()) :: [{non_neg_integer(), map()}]
   def nodes(%{objectId: area}) do
     area
     |> PathData.area_nodes()
-    |> Enum.with_index()
-    |> Enum.flat_map(fn {node, index} ->
+    |> Enum.flat_map(fn node ->
       case Store.get(:world_locations, node.worldLocation2Id) do
-        {:ok, wl} ->
-          [
-            {index,
-             %{
-               position: {wl.position0, wl.position1, wl.position2},
-               radius: wl.radius,
-               world: wl.worldId
-             }}
-          ]
+        {:ok, %{radius: r} = wl} when r > 1.0e-5 ->
+          [%{position: {wl.position0, wl.position1, wl.position2}, radius: r, world: wl.worldId}]
 
         _ ->
           []
       end
     end)
+    |> Enum.with_index()
+    |> Enum.map(fn {node, index} -> {index, node} end)
   end
 
   @doc "Is `position` at node `node`?"

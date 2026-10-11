@@ -29,7 +29,12 @@ defmodule BezgelorWorld.Progress.EngineTest do
         active_path: Keyword.get(opts, :path, 0),
         world_id: 426
       },
-      %{achievements: [], titles: [], active_title: 0, reputations: Keyword.get(opts, :reputations, %{})}
+      %{
+        achievements: [],
+        titles: [],
+        active_title: 0,
+        reputations: Keyword.get(opts, :reputations, %{})
+      }
     )
   end
 
@@ -47,7 +52,10 @@ defmodule BezgelorWorld.Progress.EngineTest do
 
       assert Achievements.completed?(state.achievements, 1724)
       assert 1724 in saved_ids(effects)
-      assert [%ServerAchievementUpdate{achievements: updated}] = sent(effects, ServerAchievementUpdate)
+
+      assert [%ServerAchievementUpdate{achievements: updated}] =
+               sent(effects, ServerAchievementUpdate)
+
       assert Enum.any?(updated, &(&1.achievement_id == 1724 and &1.date_completed == @now))
       assert Achievements.points(state.achievements) >= 10
 
@@ -55,7 +63,11 @@ defmodule BezgelorWorld.Progress.EngineTest do
       refute Achievements.completed?(state.achievements, 1724)
 
       assert Enum.all?(
-               for(%{achievements: a} <- sent(effects, ServerAchievementUpdate), e <- a, do: e.achievement_id),
+               for(
+                 %{achievements: a} <- sent(effects, ServerAchievementUpdate),
+                 e <- a,
+                 do: e.achievement_id
+               ),
                &(&1 != 1724)
              )
     end
@@ -65,7 +77,10 @@ defmodule BezgelorWorld.Progress.EngineTest do
 
       assert Achievements.completed?(state.achievements, 4127)
       assert Titles.owned?(state.titles, 159)
-      assert [%ServerTitleUpdate{title_id: 159, already_owned: false, revoked: false}] = sent(effects, ServerTitleUpdate)
+
+      assert [%ServerTitleUpdate{title_id: 159, already_owned: false, revoked: false}] =
+               sent(effects, ServerTitleUpdate)
+
       assert Enum.any?(effects, &match?({:save_titles, [%{title_id: 159}]}, &1))
     end
 
@@ -101,10 +116,17 @@ defmodule BezgelorWorld.Progress.EngineTest do
       {first14, [fifteenth | _]} = Enum.split(rows, 14)
 
       state =
-        Enum.reduce(first14, state(), fn r, s -> elem(handle(s, {:quest_complete, r.objectId}), 0) end)
+        Enum.reduce(first14, state(), fn r, s ->
+          elem(handle(s, {:quest_complete, r.objectId}), 0)
+        end)
 
       refute Achievements.completed?(state.achievements, 3529)
-      assert {14, 15} = Achievements.progress_of(state.achievements.rows[3529], BezgelorData.AchievementIndex.definition(3529))
+
+      assert {14, 15} =
+               Achievements.progress_of(
+                 state.achievements.rows[3529],
+                 BezgelorData.AchievementIndex.definition(3529)
+               )
 
       {state, effects} = handle(state, {:quest_complete, fifteenth.objectId})
       assert Achievements.completed?(state.achievements, 3529)
@@ -151,12 +173,33 @@ defmodule BezgelorWorld.Progress.EngineTest do
 
     test "path missions count for the active path only (prerequisite 52)" do
       # 4618 Earning Your Stripes: 25 Soldier missions
-      state = Enum.reduce(1..25, state(path: 0), fn _, s -> elem(handle(s, {:path_mission_completed, 0}), 0) end)
+      state =
+        Enum.reduce(1..25, state(path: 0), fn _, s ->
+          elem(handle(s, {:path_mission_completed, 0}), 0)
+        end)
+
       assert Achievements.completed?(state.achievements, 4618)
 
-      state = Enum.reduce(1..25, state(path: 2), fn _, s -> elem(handle(s, {:path_mission_completed, 2}), 0) end)
+      state =
+        Enum.reduce(1..25, state(path: 2), fn _, s ->
+          elem(handle(s, {:path_mission_completed, 2}), 0)
+        end)
+
       refute Achievements.completed?(state.achievements, 4618)
       assert Achievements.completed?(state.achievements, 4624)
+    end
+
+    test "missions by type (type 63: objectId = PathMissionType, 0 = Holdout)" do
+      # 4385 Hold the Line: 10 holdout missions; 4388 Silent Assassin: 10 assassinations
+      state =
+        Enum.reduce(1..10, state(path: 0), fn _, s ->
+          elem(handle(s, {:path_mission_completed, 0, 0}), 0)
+        end)
+
+      assert Achievements.completed?(state.achievements, 4385)
+      refute Achievements.completed?(state.achievements, 4388)
+      # the type-less event still counts the path total
+      assert state.achievements.rows[4618].data0 == 10
     end
 
     test "credits earned add up (4260: 10 platinum = 10,000,000 copper)" do
@@ -179,7 +222,12 @@ defmodule BezgelorWorld.Progress.EngineTest do
       rows = BezgelorData.Store.get_achievement_checklists(4714)
       assert length(rows) == 16
       {all_but_one, [last]} = Enum.split(rows, 15)
-      state = Enum.reduce(all_but_one, state(), fn r, s -> elem(handle(s, {:taxi_node, r.objectId}), 0) end)
+
+      state =
+        Enum.reduce(all_but_one, state(), fn r, s ->
+          elem(handle(s, {:taxi_node, r.objectId}), 0)
+        end)
+
       refute Achievements.completed?(state.achievements, 4714)
       {state, _} = handle(state, {:taxi_node, last.objectId})
       assert Achievements.completed?(state.achievements, 4714)
@@ -197,7 +245,10 @@ defmodule BezgelorWorld.Progress.EngineTest do
     test "granting twice tells the client it is already owned" do
       {state, _} = handle(state(), {:title_grant, 71})
       {state, effects} = handle(state, {:title_grant, 71})
-      assert [%ServerTitleUpdate{title_id: 71, already_owned: true}] = sent(effects, ServerTitleUpdate)
+
+      assert [%ServerTitleUpdate{title_id: 71, already_owned: true}] =
+               sent(effects, ServerTitleUpdate)
+
       assert Titles.owned_count(state.titles) == 1
     end
 
@@ -217,7 +268,9 @@ defmodule BezgelorWorld.Progress.EngineTest do
     test "choose, clear and refuse an active title" do
       {state, _} = handle(state(), {:title_grant, 71})
 
-      assert {state, {:error, :not_owned}, _} = Engine.command(state, {:set_active_title, 72}, @now)
+      assert {state, {:error, :not_owned}, _} =
+               Engine.command(state, {:set_active_title, 72}, @now)
+
       assert {state, :ok, effects} = Engine.command(state, {:set_active_title, 71}, @now)
       assert state.titles.active == 71
       assert {:save_active_title, 71} in effects
@@ -265,7 +318,10 @@ defmodule BezgelorWorld.Progress.EngineTest do
       # 260 The Algoroc Accord
       {state, effects} = handle(state(), {:reputation_gain, 260, 150.0, :quest})
       assert state.reputation[260] == 150.0
-      assert [%ServerReputationUpdate{faction_id: 260, value: 150.0}] = sent(effects, ServerReputationUpdate)
+
+      assert [%ServerReputationUpdate{faction_id: 260, value: 150.0}] =
+               sent(effects, ServerReputationUpdate)
+
       assert {:save_reputation, 260, 150.0} in effects
 
       {state, effects} = handle(state, {:reputation_gain, 260, 50.0, :quest})
@@ -274,7 +330,9 @@ defmodule BezgelorWorld.Progress.EngineTest do
     end
 
     test "crossing into Beloved completes 'Popularity Contest' (3536)" do
-      {state, _} = handle(state(reputations: %{260 => 31_900.0}), {:reputation_gain, 260, 50.0, :quest})
+      {state, _} =
+        handle(state(reputations: %{260 => 31_900.0}), {:reputation_gain, 260, 50.0, :quest})
+
       refute Achievements.completed?(state.achievements, 3536)
       {state, _} = handle(state, {:reputation_gain, 260, 100.0, :quest})
       assert state.reputation[260] == 32_050.0
@@ -294,7 +352,9 @@ defmodule BezgelorWorld.Progress.EngineTest do
       # Deadstar Marauders (797) are hostile to The Algoroc Accord (260)
       {state, effects} = handle(state(), {:kill, 1, 797})
       assert state.reputation[260] == 5.0
-      assert [%ServerReputationUpdate{faction_id: 260, value: 5.0}] = sent(effects, ServerReputationUpdate)
+
+      assert [%ServerReputationUpdate{faction_id: 260, value: 5.0}] =
+               sent(effects, ServerReputationUpdate)
 
       {state, _} = handle(state(reputations: %{260 => 3_998.0}), {:kill, 1, 797})
       assert state.reputation[260] == 4_000.0
@@ -324,14 +384,18 @@ defmodule BezgelorWorld.Progress.EngineTest do
       assert Titles.owned?(state.titles, 159)
       assert 4127 in saved_ids(effects)
 
-      assert {_, {:error, :already_complete}, []} = Engine.command(state, {:grant_achievement, 4127}, @now)
+      assert {_, {:error, :already_complete}, []} =
+               Engine.command(state, {:grant_achievement, 4127}, @now)
+
       assert {_, {:error, :unknown}, []} = Engine.command(state(), {:grant_achievement, 1}, @now)
 
       assert {state, :ok, effects} = Engine.command(state, {:revoke_achievement, 4127}, @now)
       refute Map.has_key?(state.achievements.rows, 4127)
       assert {:delete_achievement, 4127} in effects
       assert [%ServerAchievementUpdate{deleted: true}] = sent(effects, ServerAchievementUpdate)
-      assert {_, {:error, :not_found}, []} = Engine.command(state, {:revoke_achievement, 4127}, @now)
+
+      assert {_, {:error, :not_found}, []} =
+               Engine.command(state, {:revoke_achievement, 4127}, @now)
     end
 
     test "grant fills every checklist bit; progress edits complete at the target" do

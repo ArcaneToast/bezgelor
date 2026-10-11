@@ -235,7 +235,7 @@ defmodule BezgelorWorld.Path.Missions do
           field(PathData.row(:scientist_creature_info, object), :checklistCount)
 
         type in [@explorer_area, @vista, @scout] ->
-          length(PathData.area_nodes(object))
+          length(BezgelorWorld.Path.Explorer.nodes(row))
 
         type == @scavenger_hunt ->
           length(clues(object))
