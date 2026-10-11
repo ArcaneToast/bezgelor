@@ -472,6 +472,30 @@ are in `docs/research/2026-10-11-guilds.md`. The short version:
 6. Portal `/admin/guilds`: list, detail, GM kick, rename, bank edits,
    influence, perks, disband; the character page tabs; the audit log.
 
+## V. Combat audit: retail rules (new)
+
+The full audit and its 11-item checklist (C1-C11) are in
+`docs/research/2026-10-11-combat-audit.md`. The short version, as Tester:
+
+1. **Evade:** pull a yeti and run more than 40 m from where the fight began.
+   Hits on it while it runs home show as immune; it gets home at full health.
+2. **Moment of Opportunity:** `!character level 10`, target a yeti,
+   `!creature attack 3943` (a 3 s charged attack). Kick it mid-cast. Check:
+   - the cast bar stops;
+   - its health bar turns purple;
+   - it stands still about 4 s;
+   - your hits deal about 1.5x.
+3. **Interrupt armor:** a creature with pips loses one to Kick and regains it
+   about 5 s later.
+4. **Aggro by level:** at `!character level 8`, level 3-4 hostiles leave you
+   alone.
+5. **Respawn:** a normal creature comes back after 45-75 s (it was 5 minutes).
+6. **Engineer bots:** both the Artillerybot and the Bruiser Bot fight your
+   target.
+7. **Taunts:** at `!character level 14`, use Atomic Surge (a 4 s taunt) and
+   then, within 10 s, Plasma Blast (5 s) on the same creature. The second
+   taunt lasts 75% (about 3.75 s).
+
 ## Not in this round
 
 - Loot tables: kills give credits and, half the time, a family junk item
