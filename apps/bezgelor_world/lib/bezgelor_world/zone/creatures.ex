@@ -314,8 +314,10 @@ defmodule BezgelorWorld.Zone.Creatures do
     broadcast_to_viewers(guid, death_state(guid, true, 0))
 
     # Its threat list is cleared, so it leaves combat (NexusForever OnDeath).
-    if AI.in_combat?(creature_state.ai),
-      do: broadcast_to_viewers(guid, combat_state(guid, false))
+    if AI.in_combat?(creature_state.ai) do
+      broadcast_to_viewers(guid, combat_state(guid, false))
+      CreatureCombat.combat_stance(creature_state, false)
+    end
 
     spawn_def = Map.get(creature_state, :spawn_def) || %{}
     respawn_ms = spawn_def[:respawn_time_ms] || creature_state.template.respawn_time

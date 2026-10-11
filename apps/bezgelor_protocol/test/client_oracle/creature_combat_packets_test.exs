@@ -13,6 +13,8 @@ defmodule BezgelorProtocol.ClientOracle.CreatureCombatPacketsTest do
   alias BezgelorProtocol.Packets.World.{
     ServerEntityAggroSwitch,
     ServerEntityPropertiesUpdate,
+    ServerEntityStandState,
+    ServerEntityStatUpdateInteger,
     ServerEntityTargetUnit,
     ServerPlayerHealthUpdate,
     ServerUnitEnteredCombat
@@ -37,6 +39,27 @@ defmodule BezgelorProtocol.ClientOracle.CreatureCombatPacketsTest do
         })
 
       assert byte_size(payload) == 5
+    end
+  end
+
+  test "combat stance: ServerEntityStandState and Sheathed" do
+    for stand_state <- [ServerEntityStandState.stand(), ServerEntityStandState.state0()] do
+      payload =
+        check(:server_entity_stand_state, ServerEntityStandState, %ServerEntityStandState{
+          unit_id: @mob,
+          stand_state: stand_state
+        })
+
+      # 32 + 4 + 14 bits
+      assert payload == <<@mob::little-32, stand_state::little-24>>
+    end
+
+    for sheathed <- [0, 1] do
+      check(:server_entity_stat_update_integer, ServerEntityStatUpdateInteger, %ServerEntityStatUpdateInteger{
+        unit_id: @mob,
+        stat: ServerEntityStatUpdateInteger.stat_sheathed(),
+        value: sheathed
+      })
     end
   end
 

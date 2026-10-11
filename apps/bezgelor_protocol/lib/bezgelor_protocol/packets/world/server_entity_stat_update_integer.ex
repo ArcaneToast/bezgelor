@@ -14,8 +14,13 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityStatUpdateInteger do
 
   @stat_level 10
 
+  @stat_sheathed 15
+
   @doc "Stat Level."
   def stat_level, do: @stat_level
+
+  @doc "Stat Sheathed: 0 weapons out, 1 sheathed."
+  def stat_sheathed, do: @stat_sheathed
 
   @impl true
   def opcode, do: :server_entity_stat_update_integer

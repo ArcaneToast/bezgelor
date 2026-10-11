@@ -9,7 +9,9 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     * **Combat state** follows the threat list (NexusForever `InCombat`): a
       creature enters combat when it gains threat (damage, or aggro) and leaves
       it when its threat list empties. ServerUnitEnteredCombat goes to its
-      viewers on each change.
+      viewers on each change, with NexusForever's combat stance
+      (`UnitEntity.UpdateCombatState`): StandState Stand (the combat pose) and
+      weapons out in combat, StandState State0 and sheathed out of it.
     * **Target**: the top of the threat list (NexusForever `CombatAI`). A new
       target is announced with ServerEntityTargetUnit to the viewers and
       ServerEntityAggroSwitch to the targeted player (`CreatureEntity.SetTarget`).
@@ -44,6 +46,8 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   alias BezgelorProtocol.Packets.World.{
     ServerEntityAggroSwitch,
     ServerEntityHealthUpdate,
+    ServerEntityStandState,
+    ServerEntityStatUpdateInteger,
     ServerEntityTargetUnit,
     ServerUnitEnteredCombat
   }
@@ -76,6 +80,8 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
       unit_id: guid(creature_state),
       in_combat: true
     })
+
+    combat_stance(creature_state, true)
 
     creature_state
     |> Map.put(:leash_position, position)
@@ -275,11 +281,31 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     end
   end
 
+  @doc """
+  NexusForever `UnitEntity.UpdateCombatState`'s stance for a unit entering or
+  leaving combat: StandState (Stand in combat, State0 out of it) and Stat
+  Sheathed (weapons out in combat), to the unit's viewers.
+  """
+  @spec combat_stance(map(), boolean()) :: :ok
+  def combat_stance(c, in_combat) do
+    send_to_viewers(c, %ServerEntityStandState{
+      unit_id: guid(c),
+      stand_state: if(in_combat, do: ServerEntityStandState.stand(), else: ServerEntityStandState.state0())
+    })
+
+    send_to_viewers(c, %ServerEntityStatUpdateInteger{
+      unit_id: guid(c),
+      stat: ServerEntityStatUpdateInteger.stat_sheathed(),
+      value: if(in_combat, do: 0, else: 1)
+    })
+  end
+
   # -- evade ------------------------------------------------------------------------
 
   defp start_evade(c, position, now) do
     send_to_viewers(c, %ServerEntityTargetUnit{unit_id: guid(c), new_target_id: 0})
     send_to_viewers(c, %ServerUnitEnteredCombat{unit_id: guid(c), in_combat: false})
+    combat_stance(c, false)
 
     ai = %{AI.start_evade(c.ai) | threat_table: %{}, combat_participants: MapSet.new()}
     c = %{c | ai: ai} |> Map.put(:announced_target, nil) |> Map.put(:next_attack_at, nil)

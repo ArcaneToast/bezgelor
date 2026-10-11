@@ -144,6 +144,16 @@ defmodule BezgelorWorld.Zone.CreatureCombatTest do
     end
   end
 
+  defp sheathed(guid, value) do
+    alias BezgelorProtocol.Packets.World.ServerEntityStatUpdateInteger
+
+    ClientOracle.encode(ServerEntityStatUpdateInteger, %ServerEntityStatUpdateInteger{
+      unit_id: guid,
+      stat: ServerEntityStatUpdateInteger.stat_sheathed(),
+      value: value
+    })
+  end
+
   defp player_health(zone) do
     {:ok, %Entity{health: health}} = Instance.get_entity(zone, @player)
     health
@@ -174,6 +184,9 @@ defmodule BezgelorWorld.Zone.CreatureCombatTest do
     # The creature enters combat, targets the player (and tells it), runs over
     # (a path command) and attacks with the Yeti auto-attack.
     assert {:server_unit_entered_combat, <<guid::little-32, 1::8>>} in sent
+    # In the combat pose (StandState Stand), weapons out (Stat Sheathed 0).
+    assert {:server_entity_stand_state, <<guid::little-32, 0::little-24>>} in sent
+    assert {:server_entity_stat_update_integer, sheathed(guid, 0)} in sent
     assert {:server_entity_aggro_switch, <<guid::little-32, @player::little-32>>} in sent
     assert :server_entity_target_unit in ops
     assert :server_entity_command in ops
@@ -218,6 +231,10 @@ defmodule BezgelorWorld.Zone.CreatureCombatTest do
              BezgelorProtocol.Packets.World.ServerUnitEnteredCombat,
              %BezgelorProtocol.Packets.World.ServerUnitEnteredCombat{unit_id: guid, in_combat: false}
            )
+
+    # Out of the combat pose (StandState State0), weapons sheathed.
+    assert await(:server_entity_stand_state) == <<guid::little-32, 3::little-24>>
+    assert await(:server_entity_stat_update_integer) == sheathed(guid, 1)
 
     # Home again at full health, idle.
     await(:server_entity_health_update, 8_000)
