@@ -638,8 +638,17 @@ defmodule BezgelorWorld.Spell.Caster do
   def execute(%__MODULE__{} = caster, cast_id, unit, now, world \\ %{}) do
     case Map.get(caster.pending, cast_id) do
       # Cancelled or already executed.
-      nil -> {caster, []}
-      cast -> execute_step(caster, cast_id, cast, unit, now, world)
+      nil ->
+        {caster, []}
+
+      # A creature that died or gave up the fight (evading) while casting:
+      # the cast goes with it, rather than landing from a corpse or on a
+      # player it has leashed away from.
+      cast ->
+        if Map.get(unit, :type) == :creature and
+             (Map.get(unit, :alive?) == false or Map.get(unit, :evading?) == true),
+           do: {%{caster | pending: Map.delete(caster.pending, cast_id)}, []},
+           else: execute_step(caster, cast_id, cast, unit, now, world)
     end
   end
 
@@ -1124,6 +1133,16 @@ defmodule BezgelorWorld.Spell.Caster do
           candidate.guid != unit.guid,
           Telegraph.inside?(t, candidate.position, Map.get(candidate, :hit_radius, 1.0)),
           do: target(@target_telegraph, candidate)
+
+    # A creature's spell with no telegraph at all whose effects aim at
+    # "telegraph" targets (the Bruiser Bot's Crush: a channel proxying its hit,
+    # targetFlags 4, no Spell4Telegraph row) hits its primary target: with no
+    # shape there is nothing else it could mean. Designed (NexusForever would
+    # hit nothing); players' spells keep the strict reading.
+    primary =
+      if telegraphs == [] and Map.get(unit, :type) == :creature,
+        do: Enum.map(primary, &%{&1 | flags: Bitwise.bor(@target_primary, @target_telegraph)}),
+        else: primary
 
     # Spells for "yourself or an ally" (Spell4TargetMechanic 4: Mind Over Body,
     # Phantasmal Armor) land on the caster unless an ally is targeted.

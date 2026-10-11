@@ -214,6 +214,13 @@ Within each area the most gameplay-relevant entries come first.
 - **An interrupting CC that lands cancels the unit's casts** (CastResult
   CCInterrupt 0x101). Where: `zone/instance.ex` `interrupt_player_cast/2`.
   Status: designed.
+- **Taunt and Pacify (Detaunt) diminish:** at most 3 applications on a unit
+  in any rolling 10 s, each 25% shorter (100%, 75%, 50%); a 4th is refused.
+  The only published DR rule (patch notes 07/31/2014, reference); the other
+  CC categories have no DR (their curve was never published). Creatures
+  only (taunts target creatures). Where: `spell/diminishing_returns.ex`,
+  `zone/creatures.ex` `apply_aura/4`. Status: reference (rule), designed
+  (scope).
 - **Taunt (CCState 13):** the creature attacks the taunter while the taunt
   lasts. Where: `zone/creature_combat.ex` `taunter/3`. Status: designed.
 - **Stealth:** creatures don't aggro on stealthed players and drop them from
@@ -257,6 +264,16 @@ Within each area the most gameplay-relevant entries come first.
   ServerSpellGo with its duration and kept as an aura that goes when the
   shield is used up. Where: `spell/support_effects.ex`, `zone/instance.ex`
   `{:consume_absorb, ...}`. Status: designed.
+- **Engineer bots attack with their own pet spells:** a bot has no
+  Creature2ModelInfo, so no model auto-attack; the summoning spell's bot name
+  ("Pet Summon - Artillery Bot - ...") finds "Engineer - Pet - Artillery Bot -
+  Auto Attack - Tier 1" (34521) or the Bruiser Bot's Crush (35503). Before,
+  Engineer bots never attacked. Where: `zone/pets.ex` `bot_attack/1`,
+  `zone/creature_combat.ex` `profile/1` (`:pet_attack`). Status: designed (link).
+- **A creature's spell with no telegraph whose effects target "telegraph"
+  hits its primary target** (the Bruiser Bot's Crush channel, targetFlags 4,
+  no Spell4Telegraph row). NF would hit nothing; players keep the strict
+  reading. Where: `spell/caster.ex` `select_targets/4`. Status: designed.
 - **Class pets:** the pet appears 2 m behind its owner, on the owner's
   faction and level; it attacks the owner's hostile creature target with its
   model's auto-attack and otherwise follows within 5 m (stops 2.5 m short);
@@ -310,6 +327,19 @@ Within each area the most gameplay-relevant entries come first.
   patrolling creature stop at every waypoint. Where: `BezgelorCore.AI`
   `waypoint_run/3`, `Zone.Creatures.tick` `move_tick`. Status: designed.
 
+- **Aggro range shrinks with the player's level advantage:** 80/60/40% at
+  1/2/3 levels above the creature, none at 4+ (grey, the client's trivial
+  con). Retail: "Creatures will now aggro less often if you are of a much
+  higher level" (Closed Beta 3), "run through lvl 10 mobs on your level 50"
+  (player). Steps designed. Where: `zone/creature_combat.ex` `level_factor/2`.
+  Status: designed, to tune.
+- **Creatures stand still while casting a spell with a cast time** (a GM's
+  `!creature attack` or a script's): `casting_until` for the cast time; the
+  next swing waits for it. Cleared on interrupt and evade. Where:
+  `zone/creature_combat.ex` `attack/4`. Status: designed (NF: NPCs stand to cast).
+- **A creature's pending cast is dropped when it dies or evades** (it used to
+  land from a corpse, or on a player it had leashed away from). Where:
+  `spell/caster.ex` `execute/5`. Status: designed.
 - **Aggro range: 15 units** (plus both hit radii), for hostile factions only;
   neutral creatures only fight back. Basis: period feel; no table. Where:
   `zone/creature_combat.ex` `@aggro_range`. Status: to tune.
@@ -373,10 +403,22 @@ Within each area the most gameplay-relevant entries come first.
   designed placeholders.
 ## Death, corpses, respawn
 
+- **Respawn by rank when the spawn has the importer's 300 s placeholder**
+  (every NF-imported spawn): solo Fodder-Challenger 45-75 s, Superior
+  90-150 s, Prime 3-6 min, group ranks 4-6 min, raid ranks 4 h, uniformly
+  random. Retail timers were randomised ranges ("4-6 minutes to 30-60
+  seconds", "1-2 minutes"; normal mobs about every minute; raid trash 4 h;
+  reference, docs/research/2026-10-11-combat-audit.md). Where:
+  `zone/respawn.ex`. Status: designed from reference, to tune.
 - **Corpse despawn:** min(30 s, respawn / 2), so a corpse never visibly stands
   up. Where: `zone/creatures.ex` `@corpse_ms`, `corpse_ms/1`. Status: designed.
 - **Respawn re-introduction:** the creature is shown again to players within
   200 units. Where: `zone/instance.ex` `@view_range`. Status: designed.
+- **Death cancels the player's casts** (ServerSpellInterrupted1 with
+  CastResult CasterCannotBeDead 0x39) and drops queued ones. Before, the
+  pending cast stayed in the caster and a queued cast could fire after the
+  wake-up. Where: `zone/instance.ex` `cancel_casts_on_death/2`. Status:
+  designed.
 - **Resurrection: Wake Here at 50% health**, in place, free (NF). No
   graveyard, no resurrection sickness, no durability loss. Where:
   `zone/instance.ex` `resurrect_player/3`. Status: NF-default.

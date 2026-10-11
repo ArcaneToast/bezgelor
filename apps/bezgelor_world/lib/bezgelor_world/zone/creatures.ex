@@ -455,7 +455,12 @@ defmodule BezgelorWorld.Zone.Creatures do
     end
 
     spawn_def = Map.get(creature_state, :spawn_def) || %{}
-    respawn_ms = spawn_def[:respawn_time_ms] || creature_state.template.respawn_time
+    # The importer's 300 s placeholder becomes a random time by rank (Zone.Respawn).
+    respawn_ms =
+      BezgelorWorld.Zone.Respawn.delay(
+        spawn_def[:respawn_time_ms] || creature_state.template.respawn_time,
+        creature_difficulty(creature_state)
+      )
 
     timer =
       if is_integer(respawn_ms) and respawn_ms > 0,
@@ -466,6 +471,15 @@ defmodule BezgelorWorld.Zone.Creatures do
 
     %{creature_state | ai: AI.set_dead(creature_state.ai), respawn_timer: timer}
   end
+
+  defp creature_difficulty(%{entity: %{creature_id: id}}) when is_integer(id) do
+    case BezgelorData.Store.get(:creatures, id) do
+      {:ok, creature} -> Map.get(creature, :difficulty_id)
+      :error -> nil
+    end
+  end
+
+  defp creature_difficulty(_creature_state), do: nil
 
   # -- auras (lasting effects) ---------------------------------------------------
 
@@ -480,19 +494,31 @@ defmodule BezgelorWorld.Zone.Creatures do
   def apply_aura(%__MODULE__{} = cs, guid, aura, now) do
     case Map.get(cs.creatures, guid) do
       %{ai: %{state: state}} = c when state not in [:dead, :evade] ->
-        {auras, events} = Auras.add(Map.get(c, :auras, %{}), aura, now)
-        announce(guid, events, auras)
+        # Taunt and Pacify diminish (Spell.DiminishingReturns).
+        case BezgelorWorld.Spell.DiminishingReturns.apply(Map.get(c, :cc_dr, %{}), aura[:cc_state], now) do
+          {:immune, dr} ->
+            put(cs, Map.put(c, :cc_dr, dr))
 
-        c =
-          if Enum.any?(events, &match?({:added, %{cc_state: cc}} when is_integer(cc), &1)),
-            do: CreatureCombat.held(c, now),
-            else: c
-
-        %{put(cs, Map.put(c, :auras, auras)) | aura_holders: MapSet.put(cs.aura_holders, guid)}
+          {:ok, factor, dr} ->
+            aura = if factor < 1.0, do: Map.update(aura, :duration, 0, &trunc(&1 * factor)), else: aura
+            add_aura(cs, Map.put(c, :cc_dr, dr), guid, aura, now)
+        end
 
       _ ->
         cs
     end
+  end
+
+  defp add_aura(cs, c, guid, aura, now) do
+    {auras, events} = Auras.add(Map.get(c, :auras, %{}), aura, now)
+    announce(guid, events, auras)
+
+    c =
+      if Enum.any?(events, &match?({:added, %{cc_state: cc}} when is_integer(cc), &1)),
+        do: CreatureCombat.held(c, now),
+        else: c
+
+    %{put(cs, Map.put(c, :auras, auras)) | aura_holders: MapSet.put(cs.aura_holders, guid)}
   end
 
   @doc """

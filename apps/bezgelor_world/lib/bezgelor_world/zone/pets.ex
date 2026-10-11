@@ -55,6 +55,13 @@ defmodule BezgelorWorld.Zone.Pets do
 
       case Creatures.spawn_pet(state.zone_creatures, creature_id, position, entity.level || 1, faction, pet) do
         {{:ok, guid}, zone_creatures} ->
+          # A bot without a model auto-attack attacks with its own pet spell.
+          zone_creatures =
+            case bot_attack(spell4_id) do
+              nil -> zone_creatures
+              attack -> Creatures.update(zone_creatures, guid, &Map.put(&1, :pet_attack, attack))
+            end
+
           state = %{state | zone_creatures: zone_creatures}
           introduce(state, guid)
           send_to(info, %ServerPetSpawned{pet_unit_id: guid, summoning_spell4_id: spell4_id})
@@ -69,6 +76,46 @@ defmodule BezgelorWorld.Zone.Pets do
       end
     else
       _ -> state
+    end
+  end
+
+  @doc """
+  The auto-attack of the pet a summoning spell makes, when its creature has
+  none of its own: the Engineer's bots have no Creature2ModelInfo (so no
+  model auto-attack), but the tables have "Engineer - Pet - <Bot> - ... Auto
+  Attack - Tier 1" spells (Artillery Bot 34521: 30 m, 0.5 s cast; Bruiser Bot
+  35503: 4 m melee), matched by the bot's name in the summoning spell's
+  description ("Engineer - Pet Summon - Artillery Bot - Summon"). Designed
+  link (no table joins them). Cached.
+  """
+  @spec bot_attack(non_neg_integer()) :: non_neg_integer() | nil
+  def bot_attack(summon_spell4_id) do
+    key = {__MODULE__, :bot_attack, summon_spell4_id}
+
+    case :persistent_term.get(key, :unset) do
+      :unset ->
+        attack = find_bot_attack(summon_spell4_id)
+        :persistent_term.put(key, attack)
+        attack
+
+      attack ->
+        attack
+    end
+  end
+
+  defp find_bot_attack(summon_spell4_id) do
+    with {:ok, %{description: description}} when is_binary(description) <-
+           BezgelorData.Store.get(:spells, summon_spell4_id),
+         [_, name] <- Regex.run(~r/Pet Summon - (.+?) - /, description) do
+      prefix = "Engineer - Pet - #{name} - "
+
+      BezgelorData.Store.list(:spells)
+      |> Enum.find_value(fn spell ->
+        d = Map.get(spell, :description) || ""
+        if String.starts_with?(d, prefix) and String.ends_with?(d, "Auto Attack - Tier 1"), do: spell.id
+      end)
+    else
+      _ -> nil
     end
   end
 

@@ -2131,6 +2131,7 @@ defmodule BezgelorWorld.Zone.Instance do
          hit_radius: 1.0,
          faction: Map.get(info.character, :faction_id) || 166,
          alive?: (entity.health || 0) > 0,
+         level: entity.level || 1,
          connection: info.connection,
          stealthed?: PlayerAuras.stealthed?(info)
        }}
@@ -2402,6 +2403,23 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
+  # Dead: pending casts are cancelled (the client is told) and queued ones
+  # dropped, so nothing fires from a corpse or after the wake-up. Before, the
+  # pending cast stayed in the caster forever (its execute was dropped while
+  # dead) and a queued one could fire after resurrection.
+  @cast_result_caster_dead 0x39
+  defp cancel_casts_on_death(state, guid) do
+    case Map.get(state.player_info, guid) do
+      %{caster: caster} = info ->
+        {caster, actions} = Caster.interrupt(caster, @cast_result_caster_dead)
+        Enum.each(actions, &perform_spell_action(state, guid, info, &1))
+        put_in(state.player_info[guid].caster, %{caster | queued: %{}})
+
+      _ ->
+        state
+    end
+  end
+
   defp interrupt_creature_cast(state, guid) do
     case Map.get(state.creature_casters, guid) do
       nil ->
@@ -2410,7 +2428,12 @@ defmodule BezgelorWorld.Zone.Instance do
       caster ->
         pending = caster.pending
         {caster, _actions} = Caster.interrupt(caster, @cast_result_cc_interrupt)
-        state = %{state | creature_casters: Map.put(state.creature_casters, guid, caster)}
+
+        state = %{
+          state
+          | creature_casters: Map.put(state.creature_casters, guid, caster),
+            zone_creatures: Creatures.update(state.zone_creatures, guid, &Map.put(&1, :casting_until, nil))
+        }
 
         # The cast bar stops; a Moment of Opportunity (Zone.CombatHooks).
         case BezgelorWorld.Zone.CombatHooks.creature_interrupted(guid, pending, &send_to_players(state, &1, &2, nil)) do
@@ -2643,6 +2666,8 @@ defmodule BezgelorWorld.Zone.Instance do
     state = ServiceHooks.died(state, guid)
     # NexusForever Player.OnDeath: Dismount first.
     state = dismount_player(state, guid)
+    # A cast in progress dies with its caster (CastResult CasterCannotBeDead).
+    state = cancel_casts_on_death(state, guid)
 
     # Death ends its timed auras and its pets (designed: lasting-until-removed
     # auras, stance passives, stay; NexusForever keeps no auras).
