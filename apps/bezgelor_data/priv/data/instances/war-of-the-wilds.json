@@ -1,0 +1,4175 @@
+{
+ "schema": "bezgelor.instance.v1",
+ "generated_by": "docs/dungeons research pass 2026-10-10 (not wired into code)",
+ "slug": "war-of-the-wilds",
+ "name": "War of the Wilds",
+ "kind": "adventure",
+ "level": {
+  "creature_level": 25,
+  "queue_min": 25,
+  "veteran_creature_level": 50
+ },
+ "difficulties": {
+  "normal": {
+   "matching_game_map_id": 55
+  },
+  "veteran": {
+   "matching_game_map_id": 56,
+   "creature_tier": 3
+  }
+ },
+ "world_id": 1393,
+ "world_asset": "Map/AdventureNorthernWilds",
+ "zone_ids": [
+  35,
+  362,
+  595,
+  597,
+  604,
+  4354,
+  4355,
+  4356,
+  4357,
+  4360,
+  4361
+ ],
+ "public_event_ids": [
+  158,
+  165,
+  170,
+  171,
+  175,
+  176
+ ],
+ "matching_game_map_ids": [
+  55,
+  56
+ ],
+ "coordinate_note": "position = [x, y, z] with y up (WorldLocation2 position0..2); yaw in degrees about +y from the WorldLocation2 facing quaternion",
+ "labels": {
+  "derived": "from client tables (table and row cited in basis)",
+  "reference": "from a public guide or video (URL in basis)",
+  "guess": "extrapolated (reasoning in basis)"
+ },
+ "entrances": [
+  {
+   "label": "Sim Core entrance (Northern Wilds Adventure Hub)",
+   "position": [
+    3313.88,
+    -1017.57,
+    -907.37
+   ],
+   "yaw": 180,
+   "source": "derived",
+   "basis": "NF world DB capture nf-worlddb/repo/Alizar/Whitevale.sql line 51037: creature 52541 \"Simulation Entrance\" (InstancePortal 94), world 51, rotation -3.1416 rad."
+  }
+ ],
+ "objectives": [
+  {
+   "event_id": 158,
+   "objective_id": 408,
+   "type": 21,
+   "count": 100,
+   "target_group_id": 2812,
+   "creature_ids": [],
+   "world_location_id": 19299,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    3928.69,
+    -695.27,
+    -5313.55
+   ]
+  },
+  {
+   "event_id": 158,
+   "objective_id": 462,
+   "type": 5,
+   "count": 1,
+   "target_group_id": 2812,
+   "creature_ids": [
+    25952
+   ],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 158,
+   "objective_id": 1658,
+   "type": 21,
+   "count": 100,
+   "target_group_id": 2812,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 158,
+   "objective_id": 1659,
+   "type": 21,
+   "count": 100,
+   "target_group_id": 2812,
+   "creature_ids": [],
+   "world_location_id": 19299,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    3928.69,
+    -695.27,
+    -5313.55
+   ]
+  },
+  {
+   "event_id": 158,
+   "objective_id": 5185,
+   "type": 5,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 3,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 158,
+   "objective_id": 5228,
+   "type": 5,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 158,
+   "objective_id": 5229,
+   "type": 5,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 158,
+   "objective_id": 5230,
+   "type": 5,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 165,
+   "objective_id": 443,
+   "type": 5,
+   "count": 1,
+   "target_group_id": 2812,
+   "creature_ids": [
+    25952
+   ],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 25000,
+   "source": "derived"
+  },
+  {
+   "event_id": 170,
+   "objective_id": 508,
+   "type": 17,
+   "count": 0,
+   "target_group_id": 6410,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 170,
+   "objective_id": 509,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 170,
+   "objective_id": 510,
+   "type": 3,
+   "count": 1,
+   "target_group_id": 2983,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 170,
+   "objective_id": 511,
+   "type": 17,
+   "count": 0,
+   "target_group_id": 6410,
+   "creature_ids": [],
+   "world_location_id": 20285,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    4781.55,
+    -719.72,
+    -5664.22
+   ]
+  },
+  {
+   "event_id": 170,
+   "objective_id": 512,
+   "type": 0,
+   "count": 2,
+   "target_group_id": 2991,
+   "creature_ids": [
+    26046,
+    52470
+   ],
+   "world_location_id": 20285,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    4781.55,
+    -719.72,
+    -5664.22
+   ]
+  },
+  {
+   "event_id": 170,
+   "objective_id": 513,
+   "type": 5,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": 20285,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    4781.55,
+    -719.72,
+    -5664.22
+   ]
+  },
+  {
+   "event_id": 170,
+   "objective_id": 514,
+   "type": 3,
+   "count": 1,
+   "target_group_id": 2983,
+   "creature_ids": [],
+   "world_location_id": 20336,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    4689.72,
+    -731.53,
+    -5644.19
+   ]
+  },
+  {
+   "event_id": 170,
+   "objective_id": 515,
+   "type": 5,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": 20341,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    4692.14,
+    -732.36,
+    -5650.66
+   ]
+  },
+  {
+   "event_id": 170,
+   "objective_id": 516,
+   "type": 17,
+   "count": 1,
+   "target_group_id": 6411,
+   "creature_ids": [],
+   "world_location_id": 20344,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    4717.87,
+    -735.93,
+    -5668.45
+   ]
+  },
+  {
+   "event_id": 170,
+   "objective_id": 2473,
+   "type": 13,
+   "count": 1,
+   "target_group_id": 6411,
+   "creature_ids": [],
+   "world_location_id": 20344,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 41000,
+   "source": "derived",
+   "position": [
+    4717.87,
+    -735.93,
+    -5668.45
+   ]
+  },
+  {
+   "event_id": 171,
+   "objective_id": 542,
+   "type": 17,
+   "count": 0,
+   "target_group_id": 6410,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 171,
+   "objective_id": 543,
+   "type": 20,
+   "count": 0,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 171,
+   "objective_id": 544,
+   "type": 3,
+   "count": 1,
+   "target_group_id": 2983,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived"
+  },
+  {
+   "event_id": 171,
+   "objective_id": 545,
+   "type": 17,
+   "count": 0,
+   "target_group_id": 6410,
+   "creature_ids": [],
+   "world_location_id": 20285,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    4781.55,
+    -719.72,
+    -5664.22
+   ]
+  },
+  {
+   "event_id": 171,
+   "objective_id": 546,
+   "type": 0,
+   "count": 2,
+   "target_group_id": 2991,
+   "creature_ids": [
+    26046,
+    52470
+   ],
+   "world_location_id": 20336,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    4689.72,
+    -731.53,
+    -5644.19
+   ]
+  },
+  {
+   "event_id": 171,
+   "objective_id": 547,
+   "type": 5,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": 20285,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    4781.55,
+    -719.72,
+    -5664.22
+   ]
+  },
+  {
+   "event_id": 171,
+   "objective_id": 549,
+   "type": 3,
+   "count": 1,
+   "target_group_id": 2983,
+   "creature_ids": [],
+   "world_location_id": 20336,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    4689.72,
+    -731.53,
+    -5644.19
+   ]
+  },
+  {
+   "event_id": 171,
+   "objective_id": 550,
+   "type": 5,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": 20341,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    4692.14,
+    -732.36,
+    -5650.66
+   ]
+  },
+  {
+   "event_id": 171,
+   "objective_id": 551,
+   "type": 17,
+   "count": 1,
+   "target_group_id": 6411,
+   "creature_ids": [],
+   "world_location_id": 20344,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": null,
+   "source": "derived",
+   "position": [
+    4717.87,
+    -735.93,
+    -5668.45
+   ]
+  },
+  {
+   "event_id": 171,
+   "objective_id": 2474,
+   "type": 13,
+   "count": 1,
+   "target_group_id": 6411,
+   "creature_ids": [],
+   "world_location_id": 20344,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 41000,
+   "source": "derived",
+   "position": [
+    4717.87,
+    -735.93,
+    -5668.45
+   ]
+  },
+  {
+   "event_id": 175,
+   "objective_id": 566,
+   "type": 3,
+   "count": 5,
+   "target_group_id": 2727,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 180000,
+   "source": "derived"
+  },
+  {
+   "event_id": 175,
+   "objective_id": 567,
+   "type": 5,
+   "count": 4,
+   "target_group_id": 7951,
+   "creature_ids": [
+    52428,
+    52429,
+    52431,
+    52432,
+    52433,
+    52434,
+    52435,
+    52436,
+    52437,
+    52438,
+    25703,
+    25704,
+    25705,
+    25706,
+    25707,
+    25708,
+    25709,
+    25710,
+    25711,
+    25714
+   ],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 240000,
+   "source": "derived"
+  },
+  {
+   "event_id": 175,
+   "objective_id": 568,
+   "type": 0,
+   "count": 20,
+   "target_group_id": 2778,
+   "creature_ids": [
+    26046,
+    52470
+   ],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 240000,
+   "source": "derived"
+  },
+  {
+   "event_id": 175,
+   "objective_id": 569,
+   "type": 3,
+   "count": 1,
+   "target_group_id": 2895,
+   "creature_ids": [],
+   "world_location_id": 37995,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 255000,
+   "source": "derived",
+   "position": [
+    4349.39,
+    -746.32,
+    -5608.4
+   ]
+  },
+  {
+   "event_id": 175,
+   "objective_id": 570,
+   "type": 13,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 120000,
+   "source": "derived"
+  },
+  {
+   "event_id": 175,
+   "objective_id": 571,
+   "type": 5,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 105000,
+   "source": "derived"
+  },
+  {
+   "event_id": 175,
+   "objective_id": 2219,
+   "type": 3,
+   "count": 3,
+   "target_group_id": 2727,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 300000,
+   "source": "derived"
+  },
+  {
+   "event_id": 176,
+   "objective_id": 572,
+   "type": 3,
+   "count": 5,
+   "target_group_id": 2727,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 180000,
+   "source": "derived"
+  },
+  {
+   "event_id": 176,
+   "objective_id": 573,
+   "type": 5,
+   "count": 4,
+   "target_group_id": 7951,
+   "creature_ids": [
+    52428,
+    52429,
+    52431,
+    52432,
+    52433,
+    52434,
+    52435,
+    52436,
+    52437,
+    52438,
+    25703,
+    25704,
+    25705,
+    25706,
+    25707,
+    25708,
+    25709,
+    25710,
+    25711,
+    25714
+   ],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 240000,
+   "source": "derived"
+  },
+  {
+   "event_id": 176,
+   "objective_id": 574,
+   "type": 0,
+   "count": 20,
+   "target_group_id": 2778,
+   "creature_ids": [
+    26046,
+    52470
+   ],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 240000,
+   "source": "derived"
+  },
+  {
+   "event_id": 176,
+   "objective_id": 575,
+   "type": 3,
+   "count": 1,
+   "target_group_id": 2895,
+   "creature_ids": [],
+   "world_location_id": 37995,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 255000,
+   "source": "derived",
+   "position": [
+    4349.39,
+    -746.32,
+    -5608.4
+   ]
+  },
+  {
+   "event_id": 176,
+   "objective_id": 576,
+   "type": 13,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 120000,
+   "source": "derived"
+  },
+  {
+   "event_id": 176,
+   "objective_id": 577,
+   "type": 5,
+   "count": 1,
+   "target_group_id": null,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 105000,
+   "source": "derived"
+  },
+  {
+   "event_id": 176,
+   "objective_id": 2220,
+   "type": 3,
+   "count": 3,
+   "target_group_id": 2727,
+   "creature_ids": [],
+   "world_location_id": null,
+   "medal_points": 0,
+   "category": 0,
+   "fail_ms": 300000,
+   "source": "derived"
+  }
+ ],
+ "anchors": [
+  {
+   "world_location_id": 19180,
+   "position": [
+    5016.37,
+    -719.03,
+    -5731.85
+   ],
+   "yaw": -64.6,
+   "radius": 1.0,
+   "zone_id": 4361,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 19288,
+   "position": [
+    4838.37,
+    -706.52,
+    -5677.17
+   ],
+   "yaw": 111.9,
+   "radius": 1.0,
+   "zone_id": 4360,
+   "referenced_by": "Spell45279.effTeleport.db0",
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 19299,
+   "position": [
+    3928.69,
+    -695.27,
+    -5313.55
+   ],
+   "yaw": -28.4,
+   "radius": 10.0,
+   "zone_id": 4355,
+   "referenced_by": "PublicEvent158.worldLocation2Id'War of the Wilds';PublicEventObjective408.worldLocation2Id'Lead your Skeech allies to victory against the Moodies';PublicEventObjective1659.worldLocation2Id'Moodie Totem Health'",
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 20262,
+   "position": [
+    5071.52,
+    -712.42,
+    -5760.74
+   ],
+   "yaw": 107.2,
+   "radius": 4.0,
+   "zone_id": 362,
+   "referenced_by": "QuestDirectionEntry1416.worldLocation2Id''",
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 20275,
+   "position": [
+    5075.2,
+    -712.77,
+    -5702.68
+   ],
+   "yaw": 0.0,
+   "radius": 7.0,
+   "zone_id": 597,
+   "referenced_by": "QuestDirectionEntry1417.worldLocation2Id''",
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 20285,
+   "position": [
+    4781.55,
+    -719.72,
+    -5664.22
+   ],
+   "yaw": 180.0,
+   "radius": 4.0,
+   "zone_id": 4354,
+   "referenced_by": "PublicEventObjective511.worldLocation2Id'Observe the Skeech outside the cave';PublicEventObjective512.worldLocation2Id'Kill Moodies guarding the nearby control point';PublicEventObjective513.worldLocation2Id'Follow Professor Darven outside the cave';PublicEventObjective545.worldLocation2Id'Observe Skeech outside the cave';PublicEventObjective547.worldLocation2Id'Follow Director Gigasta outside the cave'",
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 20288,
+   "position": [
+    4665.16,
+    -727.8,
+    -5695.96
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4354,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 20296,
+   "position": [
+    4805.09,
+    -710.78,
+    -5651.13
+   ],
+   "yaw": 52.1,
+   "radius": 1.0,
+   "zone_id": 4354,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 20297,
+   "position": [
+    4802.51,
+    -710.27,
+    -5643.39
+   ],
+   "yaw": 15.2,
+   "radius": 1.0,
+   "zone_id": 4354,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 20298,
+   "position": [
+    4778.17,
+    -717.2,
+    -5642.95
+   ],
+   "yaw": 42.2,
+   "radius": 1.0,
+   "zone_id": 4354,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 20336,
+   "position": [
+    4689.72,
+    -731.53,
+    -5644.19
+   ],
+   "yaw": 0.0,
+   "radius": 10.0,
+   "zone_id": 4354,
+   "referenced_by": "PublicEventObjective514.worldLocation2Id'Retake the captured Control Point';PublicEventObjective546.worldLocation2Id'Kill Moodies guarding the nearby control point';PublicEventObjective549.worldLocation2Id'Retake the captured Control Point'",
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 20341,
+   "position": [
+    4692.14,
+    -732.36,
+    -5650.66
+   ],
+   "yaw": -82.4,
+   "radius": 1.0,
+   "zone_id": 4354,
+   "referenced_by": "PublicEventObjective515.worldLocation2Id'Kill the Dominion Warrior';PublicEventObjective550.worldLocation2Id'Kill the Exile Warrior'",
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 20344,
+   "position": [
+    4717.87,
+    -735.93,
+    -5668.45
+   ],
+   "yaw": 131.3,
+   "radius": 1.0,
+   "zone_id": 4354,
+   "referenced_by": "PublicEventObjective516.worldLocation2Id'Meet with $(creature=26868) near the cave entrance';PublicEventObjective551.worldLocation2Id'Meet with $(creature=27057) near the cave entrance';PublicEventObjective2473.worldLocation2Id'Receive the Mission Briefing';PublicEventObjective2474.worldLocation2Id'Receive the Mission Briefing'",
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 20378,
+   "position": [
+    4720.5,
+    -733.19,
+    -5678.66
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4354,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 20527,
+   "position": [
+    4841.63,
+    -707.31,
+    -5678.74
+   ],
+   "yaw": 117.7,
+   "radius": 1.0,
+   "zone_id": 604,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 22765,
+   "position": [
+    4710.41,
+    -735.01,
+    -5654.73
+   ],
+   "yaw": 41.1,
+   "radius": 1.0,
+   "zone_id": 4354,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 36217,
+   "position": [
+    4723.45,
+    -732.27,
+    -5712.81
+   ],
+   "yaw": 102.4,
+   "radius": 1.0,
+   "zone_id": 4354,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 36218,
+   "position": [
+    4722.52,
+    -731.93,
+    -5702.04
+   ],
+   "yaw": 89.9,
+   "radius": 1.0,
+   "zone_id": 4354,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 36219,
+   "position": [
+    4722.58,
+    -731.74,
+    -5694.43
+   ],
+   "yaw": 89.5,
+   "radius": 1.0,
+   "zone_id": 4354,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 36220,
+   "position": [
+    4716.62,
+    -733.56,
+    -5686.27
+   ],
+   "yaw": 93.6,
+   "radius": 1.0,
+   "zone_id": 4354,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 36221,
+   "position": [
+    4708.96,
+    -736.08,
+    -5679.98
+   ],
+   "yaw": 92.2,
+   "radius": 1.0,
+   "zone_id": 4354,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 36236,
+   "position": [
+    3907.55,
+    -694.0,
+    -5308.39
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4355,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 36237,
+   "position": [
+    3902.94,
+    -695.06,
+    -5313.75
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4355,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 36238,
+   "position": [
+    3899.35,
+    -695.14,
+    -5319.62
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4355,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 36239,
+   "position": [
+    3899.37,
+    -693.45,
+    -5307.94
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4355,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 36240,
+   "position": [
+    3894.94,
+    -693.53,
+    -5313.8
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4355,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 37805,
+   "position": [
+    4796.85,
+    -711.76,
+    -5653.21
+   ],
+   "yaw": 40.9,
+   "radius": 1.0,
+   "zone_id": 4354,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 37806,
+   "position": [
+    3949.41,
+    -694.57,
+    -5301.39
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4355,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 37874,
+   "position": [
+    3893.39,
+    -693.92,
+    -5319.27
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4355,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 37995,
+   "position": [
+    4349.39,
+    -746.32,
+    -5608.4
+   ],
+   "yaw": 191.9,
+   "radius": 1.0,
+   "zone_id": 595,
+   "referenced_by": "PublicEventObjective569.worldLocation2Id'Capture one of the three Ancient Shrines';PublicEventObjective575.worldLocation2Id'Capture one of the three Ancient Shrines'",
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 37996,
+   "position": [
+    4120.8,
+    -701.77,
+    -5852.94
+   ],
+   "yaw": 149.6,
+   "radius": 1.0,
+   "zone_id": 4357,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 37997,
+   "position": [
+    4561.97,
+    -724.62,
+    -5318.52
+   ],
+   "yaw": 131.5,
+   "radius": 1.0,
+   "zone_id": 4356,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 38046,
+   "position": [
+    5023.22,
+    -718.18,
+    -5742.44
+   ],
+   "yaw": -64.6,
+   "radius": 1.0,
+   "zone_id": 4361,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 38047,
+   "position": [
+    5023.89,
+    -718.91,
+    -5737.9
+   ],
+   "yaw": -64.6,
+   "radius": 1.0,
+   "zone_id": 4361,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 38048,
+   "position": [
+    5024.46,
+    -719.15,
+    -5733.3
+   ],
+   "yaw": -64.6,
+   "radius": 1.0,
+   "zone_id": 4361,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 38049,
+   "position": [
+    5027.71,
+    -718.64,
+    -5731.16
+   ],
+   "yaw": -64.6,
+   "radius": 1.0,
+   "zone_id": 4361,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 38050,
+   "position": [
+    5030.36,
+    -718.06,
+    -5729.12
+   ],
+   "yaw": -64.6,
+   "radius": 1.0,
+   "zone_id": 4361,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 41568,
+   "position": [
+    3957.21,
+    -697.27,
+    -5305.52
+   ],
+   "yaw": 111.0,
+   "radius": 1.0,
+   "zone_id": 4355,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 41569,
+   "position": [
+    3954.81,
+    -698.04,
+    -5308.01
+   ],
+   "yaw": 142.3,
+   "radius": 1.0,
+   "zone_id": 4355,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 41570,
+   "position": [
+    3951.63,
+    -697.99,
+    -5309.24
+   ],
+   "yaw": 166.9,
+   "radius": 1.0,
+   "zone_id": 4355,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 41571,
+   "position": [
+    3947.9,
+    -697.6,
+    -5309.62
+   ],
+   "yaw": 193.2,
+   "radius": 1.0,
+   "zone_id": 4355,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 41572,
+   "position": [
+    3944.41,
+    -696.94,
+    -5308.56
+   ],
+   "yaw": 215.8,
+   "radius": 1.0,
+   "zone_id": 4355,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 41578,
+   "position": [
+    4797.76,
+    -712.64,
+    -5661.31
+   ],
+   "yaw": 172.2,
+   "radius": 1.0,
+   "zone_id": 4354,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 41579,
+   "position": [
+    4794.47,
+    -713.72,
+    -5661.32
+   ],
+   "yaw": 192.6,
+   "radius": 1.0,
+   "zone_id": 4354,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 41580,
+   "position": [
+    4791.29,
+    -714.56,
+    -5659.81
+   ],
+   "yaw": 220.9,
+   "radius": 1.0,
+   "zone_id": 4354,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 41581,
+   "position": [
+    4789.1,
+    -714.94,
+    -5657.49
+   ],
+   "yaw": -117.9,
+   "radius": 1.0,
+   "zone_id": 4354,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 41582,
+   "position": [
+    4788.12,
+    -714.61,
+    -5654.64
+   ],
+   "yaw": -98.0,
+   "radius": 1.0,
+   "zone_id": 4354,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 45903,
+   "position": [
+    4814.59,
+    -710.34,
+    -5669.0
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4354,
+   "referenced_by": "WorldZone4359.worldLocation2IdExit'Coldburrow Cavern';WorldZone4360.worldLocation2IdExit'Coldburrow Cavern'",
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 45904,
+   "position": [
+    4938.68,
+    -709.08,
+    -5675.76
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4360,
+   "referenced_by": "WorldZone4361.worldLocation2IdExit'Coldburrow Cavern'",
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 45905,
+   "position": [
+    4955.95,
+    -707.2,
+    -5677.66
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4361,
+   "referenced_by": "QuestDirectionEntry3363.worldLocation2Id''",
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 45906,
+   "position": [
+    4841.25,
+    -706.93,
+    -5676.96
+   ],
+   "yaw": 0.0,
+   "radius": 1.0,
+   "zone_id": 4360,
+   "referenced_by": "QuestDirectionEntry3364.worldLocation2Id''",
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 48736,
+   "position": [
+    4999.3,
+    -709.04,
+    -5775.77
+   ],
+   "yaw": 0.0,
+   "radius": 8.0,
+   "zone_id": 4361,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 48739,
+   "position": [
+    4814.6,
+    -709.43,
+    -5659.6
+   ],
+   "yaw": 0.0,
+   "radius": 8.0,
+   "zone_id": 4354,
+   "referenced_by": "QuestDirectionEntry3692.worldLocation2Id''",
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 48740,
+   "position": [
+    3941.88,
+    -693.95,
+    -5297.86
+   ],
+   "yaw": 0.0,
+   "radius": 8.0,
+   "zone_id": 4355,
+   "referenced_by": "QuestDirectionEntry3693.worldLocation2Id''",
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 48741,
+   "position": [
+    4994.01,
+    -709.15,
+    -5773.02
+   ],
+   "yaw": 0.0,
+   "radius": 8.0,
+   "zone_id": 4361,
+   "referenced_by": "QuestDirectionEntry3694.worldLocation2Id''",
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 49196,
+   "position": [
+    4017.36,
+    -726.13,
+    -5442.02
+   ],
+   "yaw": -59.6,
+   "radius": 1.0,
+   "zone_id": 4355,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 49763,
+   "position": [
+    5029.52,
+    -717.26,
+    -5745.92
+   ],
+   "yaw": -63.3,
+   "radius": 1.0,
+   "zone_id": 4361,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 49764,
+   "position": [
+    5023.22,
+    -718.18,
+    -5742.44
+   ],
+   "yaw": -64.6,
+   "radius": 1.0,
+   "zone_id": 4361,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 49765,
+   "position": [
+    5035.54,
+    -716.1,
+    -5749.22
+   ],
+   "yaw": 115.4,
+   "radius": 1.0,
+   "zone_id": 4361,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 49771,
+   "position": [
+    5031.2,
+    -713.5,
+    -5743.57
+   ],
+   "yaw": 93.6,
+   "radius": 1.0,
+   "zone_id": 4361,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 49772,
+   "position": [
+    5032.22,
+    -713.5,
+    -5740.7
+   ],
+   "yaw": 93.6,
+   "radius": 1.0,
+   "zone_id": 4361,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 49776,
+   "position": [
+    5025.58,
+    -712.25,
+    -5745.45
+   ],
+   "yaw": 152.2,
+   "radius": 1.0,
+   "zone_id": 4361,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  },
+  {
+   "world_location_id": 51091,
+   "position": [
+    3944.06,
+    -694.83,
+    -5302.0
+   ],
+   "yaw": -30.8,
+   "radius": 1.0,
+   "zone_id": 4355,
+   "referenced_by": null,
+   "use": null,
+   "source": "derived"
+  }
+ ],
+ "doors": [],
+ "spawns": [
+  {
+   "id": "war-of-the-wilds-o512",
+   "label": "Kill Moodies",
+   "creature_id": {
+    "normal": 26046
+   },
+   "name": "Samu-Samu Minion",
+   "position": [
+    4781.55,
+    -719.72,
+    -5664.22
+   ],
+   "yaw": 180.0,
+   "source": "guess",
+   "basis": "First creature of objective 512's target group, placed on the objective anchor WorldLocation2 20285 (derived anchor; placement guess)."
+  }
+ ],
+ "encounters": [
+  {
+   "id": "hoarfrost",
+   "name": "Lord Hoarfrost (neutral shrine boss)",
+   "creature_id": {
+    "normal": 25967,
+    "veteran": 52497
+   },
+   "notes": "Rock Throw; Unearthing Smash (frontal knock-up plus 6 rocks on a hexagon); Devastation (interrupt or he gets a snaring aura) (reference https://web.archive.org/web/20230428191319/https://wildstaronline-archive.fandom.com/wiki/War_of_the_Wilds).",
+   "abilities": [
+    {
+     "name": "Frost Orb",
+     "spell4_id": 31610,
+     "spell4_base_id": 17942,
+     "client_description": "Frost Orb - NWADV - Skeech - Basic Magic Attack [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      15.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Frost Ball",
+     "spell4_id": 31626,
+     "spell4_base_id": 17958,
+     "client_description": "Frost Ball - Skeech -  NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 4000,
+     "range": [
+      3.0,
+      70.0
+     ],
+     "proxies_spell4_ids": [
+      31627
+     ],
+     "summons_creature_ids": [
+      13145
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Frost Ball - Proxy",
+     "spell4_id": 31627,
+     "spell4_base_id": 17959,
+     "client_description": "Frost Ball - Proxy - Skeech - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "proxies_spell4_ids": [
+      31628
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Frost Ball - Damage",
+     "spell4_id": 31628,
+     "spell4_base_id": 17960,
+     "client_description": "Frost Ball - Damage - Skeech - NWADV [O] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 3000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Frost Orb",
+     "spell4_id": 31640,
+     "spell4_base_id": 17972,
+     "client_description": "Frost Orb - NWADV - Moodie - Basic Magic Attack [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      15.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Frost Ball",
+     "spell4_id": 31654,
+     "spell4_base_id": 17986,
+     "client_description": "Frost Ball - Moodie -  NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 4000,
+     "range": [
+      3.0,
+      70.0
+     ],
+     "proxies_spell4_ids": [
+      31655
+     ],
+     "summons_creature_ids": [
+      13145
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Frost Ball - Proxy",
+     "spell4_id": 31655,
+     "spell4_base_id": 17987,
+     "client_description": "Frost Ball - Proxy - Moodie - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "proxies_spell4_ids": [
+      31656
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Frost Ball - Damage",
+     "spell4_id": 31656,
+     "spell4_base_id": 17988,
+     "client_description": "Frost Ball - Damage - Moodie - NWADV [O] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 3000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Giant Frost Ball",
+     "spell4_id": 31710,
+     "spell4_base_id": 18041,
+     "client_description": "Giant Frost Ball - NWADV - Skeech Queen [S] - Tier 1",
+     "cast_ms": 3000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      50.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Ice Wave",
+     "spell4_id": 45098,
+     "spell4_base_id": 29168,
+     "client_description": "Ice Wave - NWADV - Ice Trail - Moodie -  GTAE Projectile - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      32.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1724,
+       "shape": "circle",
+       "params": [
+        3.5,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      38478
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Ice Wave",
+     "spell4_id": 45099,
+     "spell4_base_id": 29169,
+     "client_description": "Ice Wave - NWADV - Moodie - Ice Trail -  AE Proxy [M] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1725,
+       "shape": "circle",
+       "params": [
+        3.5,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Ice Wave",
+     "spell4_id": 45101,
+     "spell4_base_id": 29171,
+     "client_description": "Ice Wave - NWADV - Ice Trail - Skeech -  GTAE Projectile - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      32.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 4265,
+       "shape": "circle",
+       "params": [
+        3.5,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      38478
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Ice Wave",
+     "spell4_id": 45102,
+     "spell4_base_id": 29172,
+     "client_description": "Ice Wave - NWADV - Skeech - Ice Trail -  AE Proxy [M] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 4266,
+       "shape": "circle",
+       "params": [
+        3.5,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Unearthing Smash",
+     "spell4_id": 45387,
+     "spell4_base_id": 29432,
+     "client_description": "[TELEGRAPH] Witch Giant - Unearthing Smash - NWADV [M] - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 3000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      50.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1737,
+       "shape": "circle",
+       "params": [
+        7.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        6.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      38493,
+      38494,
+      38495,
+      38496,
+      38497,
+      38499
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Devastation",
+     "spell4_id": 45389,
+     "spell4_base_id": 29434,
+     "client_description": "[TELEGRAPH] Witch Giant - Devastation - NWADV [O] - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      20.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1674,
+       "shape": "circle",
+       "params": [
+        17.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      38440
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Ice Wave",
+     "spell4_id": 66220,
+     "spell4_base_id": 44006,
+     "client_description": "Ice Wave - NWADV - Ice Trail - Moodie -  GTAE Projectile - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      32.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1724,
+       "shape": "circle",
+       "params": [
+        3.5,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      69194
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Ice Wave",
+     "spell4_id": 66221,
+     "spell4_base_id": 44007,
+     "client_description": "Ice Wave - NWADV - Ice Trail - Skeech -  GTAE Projectile - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      32.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 4265,
+       "shape": "circle",
+       "params": [
+        3.5,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      69194
+     ],
+     "source": "derived"
+    }
+   ],
+   "sources": []
+  },
+  {
+   "id": "corrupter",
+   "name": "The Frozen Corrupter",
+   "creature_id": {
+    "normal": 25970,
+    "veteran": 52499
+   },
+   "notes": "Frontal double smash; Strain Overgrowth (telegraph follows each player, then 5 s stun roots); Call of Darkness (adds; interrupt) (reference https://web.archive.org/web/20230428191319/https://wildstaronline-archive.fandom.com/wiki/War_of_the_Wilds).",
+   "abilities": [
+    {
+     "name": "Dark Energy",
+     "spell4_id": 31711,
+     "spell4_base_id": 18042,
+     "client_description": "Dark Energy - NWADV - Moodie Shaman [O] - Tier 1",
+     "cast_ms": 3000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 1000,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Xenosurge",
+     "spell4_id": 31821,
+     "spell4_base_id": 18152,
+     "client_description": "Shadow Ravager - Summoned - NWADV - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 5000,
+     "range": [
+      0.0,
+      30.0
+     ],
+     "proxies_spell4_ids": [
+      26926,
+      26927,
+      26928,
+      26929,
+      26930,
+      26931,
+      26932,
+      26933,
+      26934,
+      26935,
+      26936,
+      26937
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Call of Darkness",
+     "spell4_id": 45390,
+     "spell4_base_id": 29435,
+     "client_description": "[NWADV]Strain Ravager - Call of Darkness - Base n - Tier 1",
+     "cast_ms": 7000,
+     "channel_max_ms": 7000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      30.0
+     ],
+     "summons_creature_ids": [
+      46709
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Strain Overgrowth",
+     "spell4_id": 45500,
+     "spell4_base_id": 29535,
+     "client_description": "[NWADV]Wilds Ravager - Strain Overgrowth - Base n - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      40.0
+     ],
+     "proxies_spell4_ids": [
+      62882
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Power Surge",
+     "spell4_id": 45501,
+     "spell4_base_id": 29536,
+     "client_description": "[NWADV]Wilds Ravager - Power Surge - Proxy [M] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      40.0
+     ],
+     "proxies_spell4_ids": [
+      43862
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Strain Overgrowth",
+     "spell4_id": 62882,
+     "spell4_base_id": 41053,
+     "client_description": "NWADV - Strain Overgrowth - Single Target - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      40.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2519,
+       "shape": "circle",
+       "params": [
+        2.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      62883
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Strain Overgrowth",
+     "spell4_id": 62883,
+     "spell4_base_id": 41054,
+     "client_description": "NWADV - Strain Overgrowth - Proxy [M] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      40.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2518,
+       "shape": "circle",
+       "params": [
+        2.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 1500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      62884
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Strain Overgrowth",
+     "spell4_id": 62884,
+     "spell4_base_id": 41055,
+     "client_description": "NWADV - Strain Overgrowth - Stun Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Strain Overgrowth",
+     "spell4_id": 62885,
+     "spell4_base_id": 41056,
+     "client_description": "Strain Overgrowth - NWADV - Power Surge - Base n - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      40.0
+     ],
+     "proxies_spell4_ids": [
+      62886
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Strain Overgrowth",
+     "spell4_id": 62886,
+     "spell4_base_id": 41057,
+     "client_description": "Strain Overgrowth - NWADV - Power Surge - Single Target - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      40.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2519,
+       "shape": "circle",
+       "params": [
+        2.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      62887
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Strain Overgrowth",
+     "spell4_id": 62887,
+     "spell4_base_id": 41058,
+     "client_description": "Strain Overgrowth - NWADV - Power Surge - Proxy [M] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      40.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2518,
+       "shape": "circle",
+       "params": [
+        2.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 1500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      62888
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Strain Overgrowth",
+     "spell4_id": 62888,
+     "spell4_base_id": 41059,
+     "client_description": "Strain Overgrowth - NWADV - Power Surge - Stun Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Ravage",
+     "spell4_id": 66180,
+     "spell4_base_id": 43966,
+     "client_description": "(at) NWADV Ravager - Ravage [S] - Tier 1",
+     "cast_ms": 3600,
+     "channel_max_ms": 3000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      6.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 3617,
+       "shape": "circle",
+       "params": [
+        5.0,
+        15.0,
+        70.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 601,
+       "offset_xz": [
+        -2.5,
+        10.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 3618,
+       "shape": "circle",
+       "params": [
+        5.0,
+        15.0,
+        70.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 601,
+       "offset_xz": [
+        2.5,
+        9.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 3619,
+       "shape": "circle",
+       "params": [
+        5.0,
+        15.0,
+        70.0,
+        0.0
+       ],
+       "start_ms": 1000,
+       "end_ms": 1601,
+       "offset_xz": [
+        -2.5,
+        10.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 3620,
+       "shape": "circle",
+       "params": [
+        5.0,
+        15.0,
+        70.0,
+        0.0
+       ],
+       "start_ms": 1000,
+       "end_ms": 1601,
+       "offset_xz": [
+        2.5,
+        9.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 3621,
+       "shape": "circle",
+       "params": [
+        5.0,
+        15.0,
+        70.0,
+        0.0
+       ],
+       "start_ms": 2000,
+       "end_ms": 2601,
+       "offset_xz": [
+        -2.5,
+        10.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 3622,
+       "shape": "circle",
+       "params": [
+        5.0,
+        15.0,
+        70.0,
+        0.0
+       ],
+       "start_ms": 2000,
+       "end_ms": 2601,
+       "offset_xz": [
+        2.5,
+        9.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Swipe",
+     "spell4_id": 66181,
+     "spell4_base_id": 43967,
+     "client_description": "(at) NWADV - Ravager - Auto-Attack #1 [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 3664,
+       "shape": "cone",
+       "params": [
+        7.0,
+        17.5,
+        120.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 500,
+       "offset_xz": [
+        0.0,
+        -4.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Swipe",
+     "spell4_id": 66182,
+     "spell4_base_id": 43968,
+     "client_description": "(at) NWADV - Ravager - Auto-Attack #2 [AA] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      5.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 3664,
+       "shape": "cone",
+       "params": [
+        7.0,
+        17.5,
+        120.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 500,
+       "offset_xz": [
+        0.0,
+        -4.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Call of Darkness",
+     "spell4_id": 66240,
+     "spell4_base_id": 44026,
+     "client_description": "[NWADV]Strain Ravager - Call of Darkness - Base n - Tier 1",
+     "cast_ms": 7000,
+     "channel_max_ms": 7000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      30.0
+     ],
+     "summons_creature_ids": [
+      46709
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Strain Overgrowth",
+     "spell4_id": 66403,
+     "spell4_base_id": 44189,
+     "client_description": "Strain Overgrowth - NWADV - Power Surge - Base n - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      40.0
+     ],
+     "proxies_spell4_ids": [
+      69339
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Strain Overgrowth",
+     "spell4_id": 69339,
+     "spell4_base_id": 46513,
+     "client_description": "Strain Overgrowth - NWADV - Power Surge - Single Target - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      40.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2519,
+       "shape": "circle",
+       "params": [
+        2.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 2500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      69340
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Strain Overgrowth",
+     "spell4_id": 69340,
+     "spell4_base_id": 46514,
+     "client_description": "[M]Strain Overgrowth - NWADV - Power Surge - Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      40.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2518,
+       "shape": "circle",
+       "params": [
+        2.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 1500,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      69341
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Strain Overgrowth",
+     "spell4_id": 69341,
+     "spell4_base_id": 46515,
+     "client_description": "Strain Overgrowth - NWADV - Power Surge - Stun Proxy - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Dark Energy",
+     "spell4_id": 70999,
+     "spell4_base_id": 47822,
+     "client_description": "Dark Energy - NWADV - Skeech Queen [O] - Tier 1",
+     "cast_ms": 3000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 1000,
+     "range": [
+      0.0,
+      60.0
+     ],
+     "source": "derived"
+    }
+   ],
+   "sources": []
+  },
+  {
+   "id": "glaciax",
+   "name": "Glaciax",
+   "creature_id": {
+    "normal": 25968,
+    "veteran": 52498
+   },
+   "notes": "Ground Slam; Heavy Rain (leap, telegraph grows twice); Maelstrom (interrupt) (reference https://web.archive.org/web/20230428191319/https://wildstaronline-archive.fandom.com/wiki/War_of_the_Wilds).",
+   "abilities": [],
+   "sources": []
+  },
+  {
+   "id": "giant_totem",
+   "name": "Giant Moodie Totem and Samu-Samu Chieftain",
+   "creature_id": {
+    "normal": 25952
+   },
+   "notes": "Destroying the Giant Moodie Totem (objective 408, a 100-point bar) wins; holding totems weakens the shaman on top (reference https://web.archive.org/web/20230428191319/https://wildstaronline-archive.fandom.com/wiki/War_of_the_Wilds, https://web.archive.org/web/20250816051647/http://www.tentonhammer.com/guides/wildstar-adventures-war-of-the-wilds-guide).",
+   "abilities": [
+    {
+     "name": "Building Moodie Totem",
+     "spell4_id": 31432,
+     "spell4_base_id": 17799,
+     "client_description": "Building Moodie Totem - NWAdv (Control Points) - Tier 1",
+     "cast_ms": 1000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      3.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Building Skeech Totem",
+     "spell4_id": 31568,
+     "spell4_base_id": 17900,
+     "client_description": "Building Skeech Totem - NWAdv (Control Points) - Tier 1",
+     "cast_ms": 3000,
+     "channel_max_ms": 3000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      3.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Building Skeech Totem",
+     "spell4_id": 32230,
+     "spell4_base_id": 18461,
+     "client_description": "Building Skeech Totem - NWAdv (Control Points) - Intro - Tier 1",
+     "cast_ms": 3000,
+     "channel_max_ms": 3000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      3.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Building Skeech Totem",
+     "spell4_id": 54657,
+     "spell4_base_id": 35647,
+     "client_description": "Building Skeech Totem - NWAdv (Control Points) - Veteran - Tier 1",
+     "cast_ms": 9000,
+     "channel_max_ms": 3000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      3.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Building Skeech Totem",
+     "spell4_id": 55248,
+     "spell4_base_id": 35843,
+     "client_description": "Building Skeech Totem - NWAdv (Control Points) - Intro - Veteran - Tier 1",
+     "cast_ms": 9000,
+     "channel_max_ms": 3000,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      3.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Giant Moodie Totem Explosion",
+     "spell4_id": 62931,
+     "spell4_base_id": 41101,
+     "client_description": "Giant Moodie Totem Explosion - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    }
+   ],
+   "sources": []
+  },
+  {
+   "id": "champions",
+   "name": "Enemy champions",
+   "creature_id": {
+    "normal": 25710,
+    "veteran": 52436
+   },
+   "notes": "Five AI champions (25703-25714 normal, 52428-52438 veteran); Request Assistance teleports allies and must be interrupted (reference https://web.archive.org/web/20230428191319/https://wildstaronline-archive.fandom.com/wiki/War_of_the_Wilds).",
+   "abilities": [
+    {
+     "name": "Exile Disguise - Healer Spellslinger",
+     "spell4_id": 31349,
+     "spell4_base_id": 17730,
+     "client_description": "Exile Disguise - Healer Spellslinger -  NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      16.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Exile Disguise - Medic",
+     "spell4_id": 31350,
+     "spell4_base_id": 17731,
+     "client_description": "Exile Disguise - Medic -  NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      16.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Exile Disguise - DPS Spellslinger",
+     "spell4_id": 31351,
+     "spell4_base_id": 17732,
+     "client_description": "Exile Disguise - DPS Spellslinger -  NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      16.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Exile Disguise - CC Esper",
+     "spell4_id": 31352,
+     "spell4_base_id": 17733,
+     "client_description": "Exile Disguise - CC Esper -  NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      16.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Exile Disguise - Bot Engineer",
+     "spell4_id": 31353,
+     "spell4_base_id": 17734,
+     "client_description": "Exile Disguise - Bot Engineer -  NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      16.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Exile Disguise - Pet DPS Esper",
+     "spell4_id": 31354,
+     "spell4_base_id": 17735,
+     "client_description": "Exile Disguise - Pet DPS Esper -  NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      16.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Exile Disguise - Pyro Engineer",
+     "spell4_id": 31355,
+     "spell4_base_id": 17736,
+     "client_description": "Exile Disguise - Pyro Engineer -  NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      16.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Exile Disguise - Tank Warrior",
+     "spell4_id": 31356,
+     "spell4_base_id": 17737,
+     "client_description": "Exile Disguise - Tank Warrior -  NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      16.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Exile Disguise - Berserker Stalker",
+     "spell4_id": 31357,
+     "spell4_base_id": 17738,
+     "client_description": "Exile Disguise - Berserker Stalker -  NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      16.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Exile Disguise - Ganker Stalker",
+     "spell4_id": 31358,
+     "spell4_base_id": 17739,
+     "client_description": "Exile Disguise - Ganker Stalker -  NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      16.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Skeech Warrior",
+     "spell4_id": 31670,
+     "spell4_base_id": 18002,
+     "client_description": "Skeech Warrior - NWADV - Disguise 1 - Tier 1",
+     "cast_ms": 1000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Moodie Warrior",
+     "spell4_id": 31680,
+     "spell4_base_id": 18012,
+     "client_description": "Moodie Warrior - NWADV - Disguise 1 - Tier 1",
+     "cast_ms": 1000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Promote to Warrior",
+     "spell4_id": 31725,
+     "spell4_base_id": 18056,
+     "client_description": "Promote to Warrior - NWADV - Tier 1",
+     "cast_ms": 1000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      15.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Establish Rally Point",
+     "spell4_id": 32149,
+     "spell4_base_id": 18380,
+     "client_description": "Tank Warrior - Establish Rally Point - Northern Wilds Adventure - Tier 1",
+     "cast_ms": 2000,
+     "channel_max_ms": 0,
+     "cooldown_ms": 90000,
+     "range": [
+      0.0,
+      6.0
+     ],
+     "summons_creature_ids": [
+      26719
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Battle Prowess",
+     "spell4_id": 42984,
+     "spell4_base_id": 27169,
+     "client_description": "PC Engineer - Battle Prowess - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Battle Prowess",
+     "spell4_id": 43007,
+     "spell4_base_id": 27192,
+     "client_description": "PC Esper - Battle Prowess - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Battle Prowess",
+     "spell4_id": 43008,
+     "spell4_base_id": 27193,
+     "client_description": "PC Medic - Battle Prowess - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Battle Prowess",
+     "spell4_id": 43009,
+     "spell4_base_id": 27194,
+     "client_description": "PC Spellslinger - Battle Prowess - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Battle Prowess",
+     "spell4_id": 43010,
+     "spell4_base_id": 27195,
+     "client_description": "PC Stalker - Battle Prowess - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Battle Prowess",
+     "spell4_id": 43013,
+     "spell4_base_id": 27198,
+     "client_description": "PC Warrior - Battle Prowess - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Battle Prowess",
+     "spell4_id": 43511,
+     "spell4_base_id": 27681,
+     "client_description": "NPC Pyro Engineer - Battle Prowess - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "proxies_spell4_ids": [
+      43524,
+      43525,
+      43526
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Battle Prowess",
+     "spell4_id": 43512,
+     "spell4_base_id": 27682,
+     "client_description": "NPC Bot Engineer - Battle Prowess - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "proxies_spell4_ids": [
+      43629,
+      43630,
+      43631
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Battle Prowess",
+     "spell4_id": 43513,
+     "spell4_base_id": 27683,
+     "client_description": "NPC CC Esper - Battle Prowess - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "proxies_spell4_ids": [
+      43632,
+      43633,
+      43634
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Battle Prowess",
+     "spell4_id": 43515,
+     "spell4_base_id": 27685,
+     "client_description": "NPC Pet DPS Esper - Battle Prowess - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "proxies_spell4_ids": [
+      43635,
+      43636,
+      43637
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Battle Prowess",
+     "spell4_id": 43516,
+     "spell4_base_id": 27686,
+     "client_description": "NPC Healer Medic - Battle Prowess - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "proxies_spell4_ids": [
+      43638,
+      43639,
+      43640
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Battle Prowess",
+     "spell4_id": 43518,
+     "spell4_base_id": 27688,
+     "client_description": "NPC DPS Spellslinger - Battle Prowess - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "proxies_spell4_ids": [
+      43641,
+      43642,
+      43643
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Battle Prowess",
+     "spell4_id": 43519,
+     "spell4_base_id": 27689,
+     "client_description": "NPC Healer Spellslinger - Battle Prowess - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "proxies_spell4_ids": [
+      43644,
+      43645,
+      43646
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Battle Prowess",
+     "spell4_id": 43520,
+     "spell4_base_id": 27690,
+     "client_description": "NPC Ganker Stalker - Battle Prowess - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "proxies_spell4_ids": [
+      43647,
+      43648,
+      43649
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Battle Prowess",
+     "spell4_id": 43521,
+     "spell4_base_id": 27691,
+     "client_description": "NPC Berserker Stalker - Battle Prowess - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "proxies_spell4_ids": [
+      43651,
+      43652,
+      43653
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Battle Prowess",
+     "spell4_id": 43522,
+     "spell4_base_id": 27692,
+     "client_description": "NPC Tank Warrior - Battle Prowess - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "proxies_spell4_ids": [
+      43654,
+      43655,
+      43656
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Controlled Burn",
+     "spell4_id": 43524,
+     "spell4_base_id": 27694,
+     "client_description": "Pyro Engineer - Milestone 1 - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Trail Blazer",
+     "spell4_id": 43525,
+     "spell4_base_id": 27695,
+     "client_description": "Pyro Engineer - Milestone 2 - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Fire Catcher",
+     "spell4_id": 43526,
+     "spell4_base_id": 27696,
+     "client_description": "Pyro Engineer - Milestone 3 - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Tech Support",
+     "spell4_id": 43629,
+     "spell4_base_id": 27794,
+     "client_description": "Bot Engineer - Milestone 1 - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Expansion Pack",
+     "spell4_id": 43630,
+     "spell4_base_id": 27795,
+     "client_description": "Bot Engineer - Milestone 2 - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Outsourcing",
+     "spell4_id": 43631,
+     "spell4_base_id": 27796,
+     "client_description": "Bot Engineer - Milestone 3 - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Slowing Strikes",
+     "spell4_id": 43632,
+     "spell4_base_id": 27797,
+     "client_description": "CC Esper - Milestone 1 - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Lethal Force",
+     "spell4_id": 43633,
+     "spell4_base_id": 27798,
+     "client_description": "CC Esper - Milestone 2 - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Guardian Angel",
+     "spell4_id": 43634,
+     "spell4_base_id": 27799,
+     "client_description": "CC Esper - Milestone 3 - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Paranoia",
+     "spell4_id": 43635,
+     "spell4_base_id": 27800,
+     "client_description": "Pet DPS Esper - Milestone 1 - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Wild Imagination",
+     "spell4_id": 43636,
+     "spell4_base_id": 27801,
+     "client_description": "Pet DPS Esper - Milestone 2 - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Delusional Ego",
+     "spell4_id": 43637,
+     "spell4_base_id": 27802,
+     "client_description": "Pet DPS Esper - Milestone 3 - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Restorative Healing",
+     "spell4_id": 43638,
+     "spell4_base_id": 27803,
+     "client_description": "Healer Medic - Milestone 1 - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Radiant Light",
+     "spell4_id": 43639,
+     "spell4_base_id": 27804,
+     "client_description": "Healer Medic - Milestone 2 - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "proxies_spell4_ids": [
+      43907
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Quarantine",
+     "spell4_id": 43640,
+     "spell4_base_id": 27805,
+     "client_description": "Healer Medic - Milestone 3 - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Sure Footed",
+     "spell4_id": 43641,
+     "spell4_base_id": 27806,
+     "client_description": "DPS Spellslinger - Milestone 1 - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Turn Up the Heat",
+     "spell4_id": 43642,
+     "spell4_base_id": 27807,
+     "client_description": "DPS Spellslinger - Milestone 2 - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Hitman",
+     "spell4_id": 43643,
+     "spell4_base_id": 27808,
+     "client_description": "DPS Spellslinger - Milestone 3 - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Cautious Combatant",
+     "spell4_id": 43644,
+     "spell4_base_id": 27809,
+     "client_description": "Healer Spellslinger - Milestone 1 - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Purify",
+     "spell4_id": 43645,
+     "spell4_base_id": 27810,
+     "client_description": "Healer Spellslinger - Milestone 2 - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Healing Surge",
+     "spell4_id": 43646,
+     "spell4_base_id": 27811,
+     "client_description": "Healer Spellslinger - Milestone 3 - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Open Wounds",
+     "spell4_id": 43647,
+     "spell4_base_id": 27812,
+     "client_description": "Ganker Stalker - Milestone 1 - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Smoke Screen",
+     "spell4_id": 43648,
+     "spell4_base_id": 27813,
+     "client_description": "Ganker Stalker - Milestone 2 - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Precision Strikes",
+     "spell4_id": 43649,
+     "spell4_base_id": 27814,
+     "client_description": "Ganker Stalker - Milestone 3 - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Bloodthirst",
+     "spell4_id": 43651,
+     "spell4_base_id": 27816,
+     "client_description": "Berserker Stalker - Milestone 1 - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "No Escape",
+     "spell4_id": 43652,
+     "spell4_base_id": 27817,
+     "client_description": "Berserker Stalker - Milestone 2 - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Unstoppable Force",
+     "spell4_id": 43653,
+     "spell4_base_id": 27818,
+     "client_description": "Berserker Stalker - Milestone 3 - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Reverberating Armor",
+     "spell4_id": 43654,
+     "spell4_base_id": 27819,
+     "client_description": "Tank Warrior - Milestone 1 - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Solid Footing",
+     "spell4_id": 43655,
+     "spell4_base_id": 27820,
+     "client_description": "Tank Warrior - Milestone 2 - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Magnetic Personality",
+     "spell4_id": 43656,
+     "spell4_base_id": 27821,
+     "client_description": "Tank Warrior - Milestone 3 - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Call for Gank",
+     "spell4_id": 45173,
+     "spell4_base_id": 29241,
+     "client_description": "Call for Gank - NWADV - Champion Behaviors - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Quick Slash",
+     "spell4_id": 45174,
+     "spell4_base_id": 29242,
+     "client_description": "Ganker Stalker - [AA] - Quick Slash (Base) - NWAdv - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      6.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 4305,
+       "shape": "cone",
+       "params": [
+        1.5,
+        6.0,
+        120.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 11116,
+       "shape": "cone",
+       "params": [
+        1.5,
+        6.0,
+        120.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 11117,
+       "shape": "cone",
+       "params": [
+        1.5,
+        6.0,
+        120.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Whiplash",
+     "spell4_id": 45190,
+     "spell4_base_id": 29258,
+     "client_description": "Berserker Stalker - AA - Whiplash (Base) - NWAdv - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      8.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 4308,
+       "shape": "cone",
+       "params": [
+        1.0,
+        8.0,
+        120.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 400,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      45191,
+      45192
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Whiplash",
+     "spell4_id": 45191,
+     "spell4_base_id": 29259,
+     "client_description": "Berserker Stalker - AA - Whiplash (Proxy 1) - NWAdv [O] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      10.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2077,
+       "shape": "cone",
+       "params": [
+        1.0,
+        6.5,
+        90.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2078,
+       "shape": "cone",
+       "params": [
+        0.0,
+        6.0,
+        40.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2079,
+       "shape": "cone",
+       "params": [
+        0.0,
+        6.0,
+        40.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": -40.0
+      }
+     ],
+     "proxies_spell4_ids": [
+      45193
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Whiplash",
+     "spell4_id": 45192,
+     "spell4_base_id": 29260,
+     "client_description": "Berserker Stalker - AA - Whiplash (Proxy 2) - NWAdv [O] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      10.0
+     ],
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2080,
+       "shape": "cone",
+       "params": [
+        1.0,
+        6.5,
+        90.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2081,
+       "shape": "cone",
+       "params": [
+        0.0,
+        6.0,
+        40.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 0.0
+      },
+      {
+       "telegraph_damage_id": 2082,
+       "shape": "cone",
+       "params": [
+        0.0,
+        6.0,
+        40.0,
+        0.0
+       ],
+       "start_ms": 0,
+       "end_ms": 0,
+       "offset_xz": [
+        0.0,
+        0.0
+       ],
+       "rotation": 40.0
+      }
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Esper Health Evaluation Signal",
+     "spell4_id": 45199,
+     "spell4_base_id": 29267,
+     "client_description": "Esper Health Evaluation Signal - NWADV - Individual AI Behavior - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Guarded Strikes",
+     "spell4_id": 45203,
+     "spell4_base_id": 29271,
+     "client_description": "Tank Warrior - Guarded Strikes (Base) - NWAdv - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      8.0
+     ],
+     "proxies_spell4_ids": [
+      45204,
+      45206
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Guarded Strikes",
+     "spell4_id": 45204,
+     "spell4_base_id": 29272,
+     "client_description": "Tank Warrior - Guarded Strikes (Proxy) - NWAdv - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      8.0
+     ],
+     "proxies_spell4_ids": [
+      45206
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Guarded Strikes",
+     "spell4_id": 45205,
+     "spell4_base_id": 29273,
+     "client_description": "Tank Warrior - Guarded Strikes (Buff) - NWAdv - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Guarded Strikes",
+     "spell4_id": 45206,
+     "spell4_base_id": 29274,
+     "client_description": "Tank Warrior - Guarded Strikes (Damage) - NWAdv [M] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      8.0
+     ],
+     "proxies_spell4_ids": [
+      45205
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Gain Healer Facility",
+     "spell4_id": 45280,
+     "spell4_base_id": 29345,
+     "client_description": "Gain Healer Facility - NWADV - Team Fight - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Veteran Bloodlust",
+     "spell4_id": 54816,
+     "spell4_base_id": 35733,
+     "client_description": "Veteran Bloodlust - Berserker Stalker - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Wounded",
+     "spell4_id": 54818,
+     "spell4_base_id": 35735,
+     "client_description": "Wounded - Veteran Bloodlust - Berserker Stalker - NWADV [O] - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      100.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Slipstream",
+     "spell4_id": 54821,
+     "spell4_base_id": 35738,
+     "client_description": "Slipstream - DPS Spellslinger - VETERAN - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Healing Bolt",
+     "spell4_id": 55107,
+     "spell4_base_id": 35800,
+     "client_description": "Healing Bolt - Medic Bot - NWADV - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      45.0
+     ],
+     "source": "derived"
+    },
+    {
+     "name": "Dodge Deflection",
+     "spell4_id": 60447,
+     "spell4_base_id": 38931,
+     "client_description": "Dodge Deflection - DPS Spellslinger - Northern Wilds Adventure - Tier 1",
+     "cast_ms": 0,
+     "channel_max_ms": 0,
+     "cooldown_ms": 0,
+     "range": [
+      0.0,
+      0.0
+     ],
+     "source": "derived"
+    }
+   ],
+   "sources": []
+  }
+ ],
+ "sources": [
+  "https://web.archive.org/web/20230428191319/https://wildstaronline-archive.fandom.com/wiki/War_of_the_Wilds",
+  "https://web.archive.org/web/20250816051647/http://www.tentonhammer.com/guides/wildstar-adventures-war-of-the-wilds-guide",
+  "https://web.archive.org/web/20230430113511/https://www.ownedcore.com/forums/mmo/wildstar/wildstar-guides/480220-guide-veteran-war-of-wilds.html",
+  "https://web.archive.org/web/20250719204507/https://www.jabbithole.com/public-events/war-of-the-wilds-158"
+ ]
+}
