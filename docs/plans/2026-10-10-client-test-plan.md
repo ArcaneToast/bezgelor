@@ -183,13 +183,71 @@ under buyback), buy it back (−78).
    and stats should follow the new level. At level 4 a new Warrior ability
    appears in the ability book.
 
+## H. Flight-path taxis (new)
+
+Details and the RE behind them: `docs/research/2026-10-10-taxis.md`. The
+flight flies your own unit along the route's spline at 30 u/s (no table says
+which taxi vehicle retail used).
+
+1. `!tele location 4552` (Gallow, next to Flight Master Markus), then
+   `!currency character add credits 2000`.
+2. Right-click Markus: does the Taxi Vendor map open? Gallow should show as
+   the origin, and Tremor Ridge, Prosperity and the Celestion nodes as
+   unlocked. Prices: Tremor Ridge 531, Prosperity 132, Sylvan Glade 663 (via
+   Prosperity).
+3. Pick Tremor Ridge: the map closes, 531 credits are charged, and you fly
+   for about 25 s and land at (3802, -999, -4550) with control back.
+   **Report how the flight looks**: movement, height, animation, client
+   errors.
+4. During the flight, moving, jumping and `!tele` do nothing. Log out
+   mid-flight: you log back in at the destination.
+5. Not enough credits gives an error. Walking more than 30 m from Markus
+   before picking a node gives "too far".
+6. If the flight is broken: set `taxi_flight: :teleport` in `config/dev.exs`
+   and restart. Taxis then teleport you to the destination.
+
+## I. Groups, party chat, quest sharing (new)
+
+Needs a second Exile character on a second account in a second client.
+The full checklist is in `docs/research/2026-10-10-groups.md`.
+
+1. `/invite Second`: Tester sees a one-member group frame, Second an invite.
+   Decline, expiry (30 s) and accept all work. After accepting, both see a
+   two-member frame with names, levels, health and the crown on the leader.
+2. Health, level and map position of the other member update on your frame.
+3. `/p hello` reaches the other member's Party channel.
+4. A kill with the other member within 100 m gives both players full XP and
+   quest kill credit.
+5. Share Reporting for Duty from the quest log: the other member gets a share
+   dialog and can accept it.
+6. Promote, kick, leave, and logout/login (shown offline, then rejoined).
+7. With one client: `/invite Nobody` gives "not found", `/invite Tester`
+   gives "can't invite yourself".
+
+## J. Paths (new)
+
+Tester is a Soldier. Full checklist: `docs/research/2026-10-10-paths.md`.
+
+1. Open the path log: Soldier, level 1, with the Northern Wilds episode.
+2. `!path` lists the episode's missions with teleport ids.
+3. `!path xp 300`: the path XP bar fills and level-up toasts appear, item 12886
+   arrives at path level 3, and "Back into the Fray" appears in the ability book
+   and path slot at level 4.
+4. `!path mission complete 33` completes the mission (with sound) and adds
+   path XP.
+5. `!path unlock explorer`, `!path activate explorer`: the Explorer episode
+   shows. `!path activate soldier` switches back.
+6. `!character level 6`, `!teleport location 14686` (Algoroc). Kill creatures
+   20931/20932: SWAT mission 716 counts to 5/5 and completes.
+7. Relog: path XP, level, missions and abilities are kept.
+
 ## Not in this round
 
 - Loot tables: kills give credits and, half the time, a family junk item
   (designed; no real loot tables exist).
-- Being merged as they finish (they get their own sections): Paths,
-  flight-path taxis, mounts, groups and quest sharing, more quest objective
-  types, other classes' cast methods and resources.
+- Being merged as they finish (they get their own sections): mounts, more
+  quest objective types, other classes' cast methods and resources.
+- Paths: holdouts, scans, vistas, datacubes and settler builds.
 - Recall, bank, mail. Kinetic Energy draining out of combat.
 
 ## What I can test without you now
