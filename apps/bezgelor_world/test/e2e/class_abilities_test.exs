@@ -182,11 +182,37 @@ defmodule BezgelorWorld.E2E.ClassAbilitiesTest do
   defp charge_release?(spell4), do: BezgelorWorld.Spell.CastMethod.of(spell4) == 7
 
   # Cast every ability; returns [{base, spell4_id, description, outcome, ops}].
+  # A class that dies mid-run becomes a ghost, and a ghost's casts get no answer
+  # (Zone.Instance.update_caster/3), so every later ability would time out after
+  # 180 s (as in kit_auras_test). Before each cast the player wakes up if dead
+  # and is back at full health.
+  defp keep_alive(player) do
+    zone = {426, 1}
+
+    case BezgelorWorld.Zone.Instance.get_entity(zone, player) do
+      {:ok, %{health: 0}} ->
+        # ClientResurrectAccept 0x01: Wake Here.
+        BezgelorWorld.Zone.Instance.resurrect(zone, player, 0x01)
+
+        BezgelorWorld.TestHelpers.wait_until(
+          fn -> match?({:ok, %{health: h}} when h > 0, BezgelorWorld.Zone.Instance.get_entity(zone, player)) end,
+          5_000
+        )
+
+      _ ->
+        :ok
+    end
+
+    :ok = BezgelorWorld.Zone.Instance.update_entity(zone, player, &%{&1 | health: &1.max_health})
+  end
+
   defp cast_all(client, character, target) do
     character
     |> class_abilities()
     |> Enum.with_index(1)
     |> Enum.map_reduce(client, fn {{base, spell4, index}, n}, client ->
+      keep_alive(BezgelorCore.EntityId.player(character.id))
+
       client =
         Enum.reduce(@resources, client, fn {vital, amount}, client ->
           chat(client, "!character resource #{vital} #{amount}")
