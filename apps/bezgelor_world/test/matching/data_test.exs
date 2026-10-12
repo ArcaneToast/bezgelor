@@ -18,7 +18,7 @@ defmodule BezgelorWorld.Matching.DataTest do
       assert Data.available?(Data.map(107))
       assert Data.available?(Data.map(73))
       assert Data.available?(Data.map(10))
-      # Fragment Zero has no instance data; the Slaughterdome is PvP
+      # Fragment Zero has no instance data; map 2 is the rated Slaughterdome (rated arenas need arena teams)
       refute Data.available?(Data.map(72))
       refute Data.available?(Data.map(2))
     end

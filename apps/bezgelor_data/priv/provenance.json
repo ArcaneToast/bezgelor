@@ -139,11 +139,6 @@
    "provenance": "guess",
    "basis": "Plug list, costs and settings are hand-written; only the plug idea comes from the game."
   },
-  "arenas.json": {
-   "area": "PvP: Warplots and arenas",
-   "provenance": "guess",
-   "basis": "Arena list, brackets and rating rewards are hand-written, not from the client tables."
-  },
   "mythic_affixes.json": {
    "area": "Instances and bosses: Dungeons",
    "provenance": "guess",

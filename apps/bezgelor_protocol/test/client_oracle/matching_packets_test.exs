@@ -194,7 +194,7 @@ defmodule BezgelorProtocol.ClientOracle.MatchingPacketsTest do
 
   describe "PvP (battlegrounds: pvp_packets_test.exs checks the values a match sends)" do
     test "pool, inactivity alert, rating, state" do
-      check(%W.ServerMatchingMatchPvpPoolUpdated{pool: 0x0000_0005_0000_0003})
+      check(%W.ServerMatchingMatchPvpPoolUpdated{lives_team1: 3, lives_team2: 5})
       {_, struct} = check(%W.ServerMatchingPvpInactivityAlert{remaining_time_ms: 30_000})
       assert String.contains?(struct, hex32(30_000))
       check(%W.ServerMatchingPvpRatingUpdated{rating: 1500, wins: 3, losses: 2, draws: 1, type: 2})

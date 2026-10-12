@@ -61,6 +61,10 @@ defmodule BezgelorWorld.Matching.Pvp do
       prep_ms: opt(match, :prep_ms) || PvpRules.prep_ms(map),
       match_ms: opt(match, :match_ms) || PvpRules.match_ms(map),
       wave_ms: opt(match, :wave_ms) || PvpRules.wave_ms(map),
+      # DeathmatchPool (arenas): the respawns each team has and the delay before a dead player is brought back.
+      rules: if(Map.get(map, :rules) == 2, do: :pool, else: :wave),
+      pool: if(Map.get(map, :rules) == 2, do: opt(match, :pool) || Application.get_env(:bezgelor_world, :pvp_arena_pool) || Map.get(map, :pool)),
+      respawn_ms: opt(match, :respawn_ms) || PvpRules.respawn_ms(map),
       started_at: nil,
       expiring_at: nil,
       winner: nil,
@@ -85,7 +89,11 @@ defmodule BezgelorWorld.Matching.Pvp do
       state: match.pvp.state,
       prep_ms: match.pvp.prep_ms,
       match_ms: match.pvp.match_ms,
-      wave_ms: match.pvp.wave_ms
+      wave_ms: match.pvp.wave_ms,
+      rules: match.pvp.rules,
+      pool: match.pvp.pool,
+      respawn_ms: match.pvp.respawn_ms,
+      team_size: match.team_size
     }
   end
 
@@ -101,12 +109,14 @@ defmodule BezgelorWorld.Matching.Pvp do
        Messages.pvp_state_initial(match.members[cid].team, PvpRules.state_code(match.pvp.state), elapsed(match, now))}
 
     all_in? = Enum.all?(match.members, fn {_c, m} -> m.in_instance end)
+    # An arena's HUD shows each team's respawns: the zone sends the current figures after the state.
+    initial = if match.pvp.rules == :pool, do: [initial, zone(match, {:send_pool, cid})], else: [initial]
 
     if match.pvp.state == :initialized and all_in? do
       {state, more} = advance(state, match, :preparation, now)
-      {state, [initial | more]}
+      {state, initial ++ more}
     else
-      {state, [initial]}
+      {state, initial}
     end
   end
 
@@ -213,14 +223,15 @@ defmodule BezgelorWorld.Matching.Pvp do
             _ -> :loss
           end
 
-        reward =
-          PvpRules.rewards(%{
-            result: result,
-            kills: Map.get(s, :kills, 0),
-            assists: Map.get(s, :assists, 0),
-            objectives: Map.get(s, :objectives, 0),
-            participation: 1.0
-          })
+        figures = %{
+          result: result,
+          kills: Map.get(s, :kills, 0),
+          assists: Map.get(s, :assists, 0),
+          objectives: Map.get(s, :objectives, 0),
+          participation: 1.0
+        }
+
+        reward = if Rules.arena?(match.match_type), do: PvpRules.arena_rewards(figures), else: PvpRules.rewards(figures)
 
         {:pvp_reward, match.id, cid, Map.put(reward, :result, result)}
       end
@@ -336,7 +347,10 @@ defmodule BezgelorWorld.Matching.Pvp do
         {state, []}
       end
 
-    {state, penalty ++ forfeit}
+    # An arena counts its living players: the zone is told who is gone for good.
+    gone = if match.pvp.rules == :pool and under_way?, do: [zone(match, {:left, cid})], else: []
+
+    {state, gone ++ penalty ++ forfeit}
   end
 
   # -- helpers ----------------------------------------------------------------------------

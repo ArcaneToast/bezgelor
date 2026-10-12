@@ -17,8 +17,10 @@ defmodule BezgelorWorld.Matching.Commands do
     * `!matching force <mapId> [fast] [name ...]` - start a match for you, your group and the
       named online characters in a map now. For a battleground the players take the
       two sides in turn (you first, Red), whatever their faction, so
-      `!matching force 27 fast Tester2` starts a 1v1 in Walatiki Temple; `fast` shortens
+      `!matching force 27 fast Tester2` starts a 1v1 in Walatiki Temple (and
+      `!matching force 46 fast Tester2` a 1v1 in the Slaughterdome); `fast` shortens
       the preparation to 10 seconds, the match to 10 minutes and the respawn wave to 10 s
+      (an arena: each team gets 2 respawns, 3 seconds apart)
     * `!matching close` - close your match: everyone leaves
 
   Run in the player's connection; return `{packets, state}`.
@@ -128,9 +130,16 @@ defmodule BezgelorWorld.Matching.Commands do
   def run(["force", map | args], state) do
     cid = state.session_data[:character_id]
     {fast, names} = Enum.split_with(args, &(&1 == "fast"))
-    opts = if fast == [], do: [], else: [prep_ms: 10_000, match_ms: 600_000, wave_ms: 10_000]
-
     with {map_id, ""} <- Integer.parse(map) do
+      arena? = match?(%{rules: 2}, Data.map(map_id))
+
+      opts =
+        cond do
+          fast == [] -> []
+          arena? -> [prep_ms: 10_000, match_ms: 600_000, pool: 2, respawn_ms: 3_000]
+          true -> [prep_ms: 10_000, match_ms: 600_000, wave_ms: 10_000]
+        end
+
       named = for name <- names, {_account, %{character_id: id}} <- [BezgelorWorld.WorldManager.find_session_by_name(name)], do: id
 
       cids =

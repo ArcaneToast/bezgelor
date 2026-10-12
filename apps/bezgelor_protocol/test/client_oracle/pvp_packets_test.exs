@@ -49,6 +49,16 @@ defmodule BezgelorProtocol.ClientOracle.PvpPacketsTest do
       end
     end
 
+    test "PoolUpdated (an arena's respawns): the lives of Team 1 and Team 2, two u32, 64 bits" do
+      for {red, blue} <- [{4, 4}, {0, 10}, {6, 1}] do
+        {payload, struct} = check(%W.ServerMatchingMatchPvpPoolUpdated{lives_team1: red, lives_team2: blue})
+        assert byte_size(payload) == 8
+        assert payload == <<red::little-32, blue::little-32>>
+        # The client copies the 8 bytes whole: both figures are in the struct it unpacked.
+        assert String.contains?(struct, hex32(red)) and String.contains?(struct, hex32(blue))
+      end
+    end
+
     test "the kill notice between two players: ids, class (5 bits), the victim's team and the reason" do
       {payload, _} =
         check(%W.ServerMatchingPvpKillNotification{killer: {:player, 1, 17, 1}, victim: {:player, 1, 18, 5}, victim_team: 1, death_reason: 0})

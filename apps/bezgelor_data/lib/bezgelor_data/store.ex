@@ -111,7 +111,6 @@ defmodule BezgelorData.Store do
     :virtual_items,
     :mythic_affixes,
     # PvP data
-    :arenas,
     :warplot_plugs,
     # Spawn data
     :creature_spawns,
@@ -590,50 +589,6 @@ defmodule BezgelorData.Store do
   def get_weekly_affix_rotation(_week), do: nil
 
   # PvP queries
-
-  @doc """
-  Get an arena definition by ID.
-  """
-  @spec get_arena(non_neg_integer()) :: {:ok, map()} | :error
-  def get_arena(id), do: get(:arenas, id)
-
-  @doc """
-  Get all arenas.
-  """
-  @spec get_all_arenas() :: [map()]
-  def get_all_arenas, do: list(:arenas)
-
-  @doc """
-  Get arenas that support a specific bracket.
-  """
-  @spec get_arenas_for_bracket(String.t()) :: [map()]
-  def get_arenas_for_bracket(bracket) do
-    list(:arenas)
-    |> Enum.filter(fn arena -> bracket in arena.brackets end)
-  end
-
-  @doc """
-  Get arena bracket configuration.
-  Returns nil if bracket data not loaded or bracket not found.
-  """
-  @spec get_arena_bracket(String.t()) :: map() | nil
-  def get_arena_bracket(bracket) do
-    case :ets.lookup(table_name(:arenas), :brackets) do
-      [{:brackets, brackets}] -> Map.get(brackets, String.to_atom(bracket))
-      [] -> nil
-    end
-  end
-
-  @doc """
-  Get arena rating rewards configuration.
-  """
-  @spec get_arena_rating_rewards() :: map() | nil
-  def get_arena_rating_rewards do
-    case :ets.lookup(table_name(:arenas), :rating_rewards) do
-      [{:rating_rewards, rewards}] -> rewards
-      [] -> nil
-    end
-  end
 
   @doc """
   Get a warplot plug definition by ID.
@@ -2298,7 +2253,6 @@ defmodule BezgelorData.Store do
       # Instance/dungeon data
       fn -> load_mythic_affixes() end,
       # PvP data
-      fn -> load_arenas() end,
       fn -> load_warplot_plugs() end,
       # Spawn data
       fn -> load_creature_spawns() end,
@@ -2726,40 +2680,6 @@ defmodule BezgelorData.Store do
     File.write(etf_path, etf_content)
   rescue
     _ -> :ok  # Silently ignore cache write failures
-  end
-
-  defp load_arenas do
-    table_name = table_name(:arenas)
-
-    # Clear existing data
-    :ets.delete_all_objects(table_name)
-
-    json_path = Path.join(data_directory(), "arenas.json")
-
-    case load_json_raw(json_path) do
-      {:ok, data} ->
-        # Load arena definitions
-        arenas = Map.get(data, :arenas, [])
-
-        for arena <- arenas do
-          :ets.insert(table_name, {arena.id, arena})
-        end
-
-        # Store bracket configuration as metadata
-        if brackets = Map.get(data, :brackets) do
-          :ets.insert(table_name, {:brackets, brackets})
-        end
-
-        # Store rating rewards as metadata
-        if rating_rewards = Map.get(data, :rating_rewards) do
-          :ets.insert(table_name, {:rating_rewards, rating_rewards})
-        end
-
-        Logger.debug("Loaded #{length(arenas)} arenas")
-
-      {:error, reason} ->
-        Logger.warning("Failed to load arenas: #{inspect(reason)}")
-    end
   end
 
   defp load_warplot_plugs do

@@ -405,6 +405,10 @@ defmodule BezgelorPortalWeb.Admin.MatchingLive do
                         <span :if={m.pvp.winner != nil} class="badge badge-sm badge-success">
                           winner: {winner_label(m.pvp.winner)} ({m.pvp.reason})
                         </span>
+                        <span :if={m.pvp[:rules] == :pool} class="badge badge-sm badge-outline">arena: {m.pvp[:pool]} respawns each</span>
+                        <div :if={m.live && m.live[:pool]} id={"arena-pool-#{m.id}"} class="text-xs text-base-content/70">
+                          respawns left: Red {m.live.pool[0]}, Blue {m.live.pool[1]}; {length(m.live.dead)} dead
+                        </div>
                         <div :if={m.live} class="text-xs text-base-content/70">
                           <span :for={text <- Enum.reject(Enum.map(m.live.objectives, &objective_text/1), &is_nil/1)} class="mr-2">{text}</span>
                           <span class="mr-2">kills {total(m.live.stats, :kills)}</span>

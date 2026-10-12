@@ -994,8 +994,13 @@ defmodule BezgelorWorld.Zone.Instance do
   def handle_cast({:pvp, message}, state), do: {:noreply, PvpHooks.message(state, message, &script_effect/2)}
 
   @impl true
-  def handle_cast({:resurrect, guid, rez_type}, state),
-    do: {:noreply, resurrect_player(state, guid, rez_type)}
+  def handle_cast({:resurrect, guid, rez_type}, state) do
+    # An arena's Wake Here is its respawn (Zone.PvpHooks).
+    case PvpHooks.resurrect(state, guid, rez_type, &script_effect/2) do
+      {:handled, state} -> {:noreply, state}
+      :pass -> {:noreply, resurrect_player(state, guid, rez_type)}
+    end
+  end
 
   @impl true
   def handle_cast({:creature_enter_combat, guid, target_guid}, state) do
@@ -1856,6 +1861,7 @@ defmodule BezgelorWorld.Zone.Instance do
     do: {:noreply, duel_hook(state, &DuelHooks.timer(&1, id, kind))}
 
   def handle_info({:pvp, :wave}, state), do: {:noreply, PvpHooks.wave(state, &script_effect/2)}
+  def handle_info({:pvp, {:respawn, cid}}, state), do: {:noreply, PvpHooks.respawn_timer(state, cid, &script_effect/2)}
 
   def handle_info({:script_timer, key, name, token, data}, state),
     do: {:noreply, ScriptHooks.timer(state, key, name, token, data, &script_effect/2)}
@@ -3413,6 +3419,9 @@ defmodule BezgelorWorld.Zone.Instance do
 
     state
   end
+
+  # The end of a battleground: the dead are brought back where they fell, with no teleport (Zone.PvpHooks).
+  defp script_effect(state, {:pvp_revive, guid}), do: resurrect_player(state, guid, :pvp_wave)
 
   # A script's push (Halls of the Bloodsworn's ejector panels): the same SetPosition as a ForcedMove.
   defp script_effect(state, {:forced_move, guid, position}), do: forced_move(state, guid, position)
