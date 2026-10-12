@@ -12,6 +12,11 @@ defmodule BezgelorWorld.E2E.BattlegroundSessionTest do
   scoreboard: PublicEventEnd) and then the finder announces the result
   (MatchPvpFinished: Red, completed; MatchFinished), the winner is paid Prestige,
   both players leave with the Leave button and the match closes.
+
+  A second test fights: nobody can be hurt in the preparation; in the match a
+  default attack hurts the other team's player; a kill sends the death notice
+  to the match, counts in the stats and the dead player comes back with the
+  respawn wave at the Blue start.
   """
   use BezgelorDb.DataCase
 
@@ -177,7 +182,9 @@ defmodule BezgelorWorld.E2E.BattlegroundSessionTest do
     state.mask.score
   end
 
-  test "a GM 1v1: queue-free match, teams, preparation, five captures, the result and the reward", ctx do
+  # Alpha (Red) and Beta (Blue) are in a GM match of Walatiki Temple: joined, loaded, entered, teams told.
+  # `state` is the PvP state to wait for ("preparation" (1) or "in progress" (2)).
+  defp start_match(ctx, wait_for) do
     [pa, pb] = ctx.players
     a = enter(ctx.port, pa)
     b = enter(ctx.port, pb)
@@ -207,12 +214,26 @@ defmodule BezgelorWorld.E2E.BattlegroundSessionTest do
     # The preparation, then the match (PvpStateUpdated: 3 bits).
     {a, <<s1, _::binary>>} = TestClient.expect(a, :server_matching_match_pvp_state_updated, 30_000)
     assert Bitwise.band(s1, 7) == 1
-    {a, <<s2, _::binary>>} = TestClient.expect(a, :server_matching_match_pvp_state_updated, 30_000)
-    assert Bitwise.band(s2, 7) == 2
     {b, _} = TestClient.expect(b, :server_matching_match_pvp_state_updated, 30_000)
 
-    # The server's view: one instance owned by the match, two members on their teams.
+    {a, b} =
+      if wait_for == :in_progress do
+        {a, <<s2, _::binary>>} = TestClient.expect(a, :server_matching_match_pvp_state_updated, 30_000)
+        assert Bitwise.band(s2, 7) == 2
+        {b, _} = TestClient.expect(b, :server_matching_match_pvp_state_updated, 30_000)
+        {a, b}
+      else
+        {a, b}
+      end
+
     [instance] = Enum.filter(Instances.list(), &(&1.world_id == @walatiki))
+    {a, b, instance, pa, pb, cid_a, cid_b}
+  end
+
+  test "a GM 1v1: queue-free match, teams, preparation, five captures, the result and the reward", ctx do
+    {a, b, instance, _pa, _pb, cid_a, cid_b} = start_match(ctx, :in_progress)
+
+    # The server's view: one instance owned by the match, two members on their teams.
     key = instance.key
     assert {:match, _} = instance.owner
     assert Enum.sort(Map.keys(instance.occupants)) == Enum.sort([cid_a, cid_b])
@@ -279,5 +300,62 @@ defmodule BezgelorWorld.E2E.BattlegroundSessionTest do
     assert Manager.snapshot().matches == []
 
     Enum.each([a, b], &TestClient.close/1)
+  end
+
+  test "a fight: nobody is hurt in the preparation; in the match a default attack hurts, a kill is noticed and the dead return with the wave", ctx do
+    # A long preparation so the first hit lands inside it.
+    Application.put_env(:bezgelor_world, :pvp_prep_ms, 8_000)
+    {a, b, instance, _pa, _pb, cid_a, cid_b} = start_match(ctx, :preparation)
+    key = instance.key
+    guid_a = BezgelorCore.EntityId.player(cid_a)
+    guid_b = BezgelorCore.EntityId.player(cid_b)
+
+    # Alpha stands next to Beta (the server places them) and punches: in the preparation nothing happens.
+    {x, y, z} = @blue_totem_pos
+    Instance.player_moved(key, guid_a, {x + 1.0, y, z + 1.0}, {0.0, 0.0, 0.0})
+    Instance.player_moved(key, guid_b, {x, y, z}, {0.0, 0.0, 0.0})
+    {:ok, before} = Instance.get_entity(key, guid_b)
+
+    a = TestClient.send_packet(a, :client_entity_select, <<guid_b::little-32>>)
+    a = TestClient.send_packet(a, :client_cast_default_attack, <<1>>)
+    Process.sleep(700)
+    assert {:ok, %{health: health}} = Instance.get_entity(key, guid_b)
+    assert health == before.health, "no damage in the preparation"
+
+    # The match begins: the same punch hurts.
+    {a, <<s2, _::binary>>} = TestClient.expect(a, :server_matching_match_pvp_state_updated, 30_000)
+    assert Bitwise.band(s2, 7) == 2
+    a = TestClient.send_packet(a, :client_cast_default_attack, <<1>>)
+    assert eventually(fn -> match?({:ok, %{health: h}} when h < before.health, Instance.get_entity(key, guid_b)) end, 15_000)
+    assert Instance.pvp_info(key).stats[cid_a].damage > 0
+
+    # A killing blow: the match is told (kill notice), the stats move, Beta is dead.
+    # (Beta regenerates fast and the punch has a cooldown: keep Beta at 3 HP and swing until it lands)
+    a =
+      Enum.reduce_while(1..80, a, fn i, a ->
+        if Instance.pvp_info(key).stats[cid_b].deaths == 1 do
+          {:halt, a}
+        else
+          Instance.update_entity(key, guid_b, fn e -> if e.health > 0, do: %{e | health: 3}, else: e end)
+          Process.sleep(100)
+          {:cont, if(rem(i, 6) == 0, do: TestClient.send_packet(a, :client_cast_default_attack, <<1>>), else: a)}
+        end
+      end)
+
+    {a, _} = TestClient.expect(a, :server_matching_pvp_kill_notification, 15_000)
+    {b, _} = TestClient.expect(b, :server_matching_pvp_kill_notification, 15_000)
+    stats = Instance.pvp_info(key).stats
+    assert stats[cid_a].kills == 1
+    assert stats[cid_b].deaths == 1
+
+    # The wave (700 ms) brings Beta back, healed, and moves it to the Blue start: the client is sent to
+    # the map again (a teleport within an instance reloads it) and enters.
+    {b, 797} = change_world(b)
+    _ = loaded(b)
+    assert eventually(fn -> match?({:ok, %{health: h}} when h > 3, Instance.get_entity(key, guid_b)) end, 15_000)
+    {:ok, back} = Instance.get_entity(key, guid_b)
+    assert elem(back.position, 2) > 250, "back at the Blue start: #{inspect(back.position)}"
+
+    TestClient.close(a)
   end
 end
