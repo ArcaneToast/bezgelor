@@ -47,6 +47,9 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
   @npc_whisper 22
   # Stat InterruptArmour; StandState State0 (closed) / State1 (open)
   @stat_interrupt_armor 21
+  # Property BaseHealth; the damage-dealt multipliers DamageCalculator reads (140 + damageType: Physical 1, Tech 2, Magic 3)
+  @property_base_health 7
+  @damage_dealt_properties [141, 142, 143]
   @door_closed 3
   @door_open 4
   # ClientCinematicState: Ended
@@ -617,6 +620,57 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
     end
   end
 
+  @doc """
+  A creature's spell executed (`{:spell_success, spell4_id, hit}` from its
+  caster, proxies included): telemetry `[:bezgelor, :script, :creature_spell]`
+  (`%{hits: n}`; zone, caster, creature id, spell and the units hit: the
+  encounter simulator counts which mechanics hit whom from it), then the
+  caster's scripts' `on_spell_hit(spell4_id, hit, ctx)` and the map scripts'
+  `on_creature_spell(caster, spell4_id, hit, ctx)` (challenges such as
+  "nobody hit by Lightning Strike").
+  """
+  def creature_spell(state, guid, spell4_id, hit, effect) do
+    creature = state.zone_creatures.creatures[guid]
+
+    :telemetry.execute([:bezgelor, :script, :creature_spell], %{hits: length(hit)}, %{
+      zone_id: state.zone_id,
+      instance_id: Map.get(state, :instance_id),
+      caster: guid,
+      creature_id: creature && creature.entity.creature_id,
+      spell4_id: spell4_id,
+      hit: hit
+    })
+
+    s = scripts(state)
+    keys = Scripts.creature_keys(s, guid)
+    map_keys = Scripts.keys(s, :map)
+
+    if keys == [] and map_keys == [] do
+      state
+    else
+      state = Enum.reduce(keys, state, &fire(&2, &1, :on_spell_hit, [spell4_id, hit], effect))
+
+      case creature do
+        %{entity: _} = c -> fire_type(state, :map, :on_creature_spell, [Context.creature_view(c), spell4_id, hit], effect)
+        _ -> state
+      end
+    end
+  end
+
+  @doc """
+  A creature's cast was interrupted (crowd control got through its interrupt
+  armor): its scripts' `on_interrupted(spell4_ids, ctx)` with the Spell4 ids of
+  the casts that stopped (a Static Wave or a Tempest that will not complete).
+  """
+  def creature_interrupted(state, _guid, [], _effect), do: state
+
+  def creature_interrupted(state, guid, spell4_ids, effect) do
+    case Scripts.creature_keys(scripts(state), guid) do
+      [] -> state
+      keys -> Enum.reduce(keys, state, &fire(&2, &1, :on_interrupted, [spell4_ids], effect))
+    end
+  end
+
   @doc "A player's cast of `spell4_id` executed: the spell's scripts' `on_cast`."
   def spell_cast(state, caster, spell4_id, hit, effect) do
     s = scripts(state)
@@ -1012,6 +1066,30 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
     end)
   end
 
+  # Encounter tuning: a creature's maximum health, at full health. Its viewers
+  # are told the new BaseHealth (property 7, ServerEntityPropertiesUpdate: the
+  # client derives the bar's maximum from it) and the health.
+  defp apply_action(state, key, {:set_max_health, who, value}, _e) when is_integer(value) and value > 0 do
+    guids = units(state, key, who)
+
+    for guid <- guids do
+      to_viewers(guid, %World.ServerEntityPropertiesUpdate{unit_id: guid, properties: [{@property_base_health, value / 1, value / 1}]})
+      to_viewers(guid, %World.ServerEntityHealthUpdate{unit_id: guid, health: value})
+    end
+
+    update_creatures(state, guids, fn c -> %{c | entity: %{c.entity | max_health: value, health: value}} end)
+  end
+
+  # Encounter tuning: scale a creature's damage (its damage-dealt multipliers,
+  # properties 141-143: physical, tech, magic; Spell.DamageCalculator).
+  defp apply_action(state, key, {:set_damage_scale, who, scale}, _e) when is_number(scale) and scale > 0 do
+    update_creatures(state, units(state, key, who), fn c ->
+      base = BezgelorWorld.CreatureProperties.properties(c.entity.creature_id || 0, c.entity.level || 1)
+      scaled = Map.new(@damage_dealt_properties, fn p -> {p, (base[p] || 1.0) * scale} end)
+      %{c | entity: Map.put(c.entity, :properties, Map.merge(Map.get(c.entity, :properties) || %{}, scaled))}
+    end)
+  end
+
   defp apply_action(state, key, {:fixate, who, target, ms}, _e) do
     case one(state, key, target) do
       nil ->
@@ -1390,7 +1468,7 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
           position: [x, y, z],
           rotation: {Map.get(opts, :yaw, 0.0) / 1, 0.0, 0.0}
         }
-        |> then(&if(f = opts[:faction], do: Map.merge(&1, %{faction1: f, faction2: f}), else: &1))
+        |> then(&if(f = opts[:faction] || table_faction(creature_id, opts), do: Map.merge(&1, %{faction1: f, faction2: f}), else: &1))
         |> then(
           &if(opts[:door],
             do: Map.put(&1, :entity_type, World.ServerEntityCreate.door_type()),
@@ -1434,6 +1512,12 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
           state
       end
     end)
+  end
+
+  # A creature spawned without a faction takes its Creature2 factionId (a
+  # boss's adds are hostile Pell, 586); doors and portals keep the default.
+  defp table_faction(creature_id, opts) do
+    if opts[:door] || opts[:entity_type] not in [nil, 0], do: nil, else: BezgelorWorld.CreatureProperties.faction(creature_id)
   end
 
   defp tag_spawn(instance, nil, _guid), do: instance
@@ -1553,11 +1637,14 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
             |> Map.put(:casting_until, now + busy)
           end)
 
-        effect.(
-          state,
-          {:creature_cast, guid,
-           %{spell4_id: spell4_id, target_id: target_guid || 0, user_initiated: false}}
-        )
+        # The target's position: telegraphs that land on the target are placed there.
+        target_position = if target_guid && target_guid != guid, do: unit_position(state, target_guid)
+
+        request =
+          %{spell4_id: spell4_id, target_id: target_guid || 0, user_initiated: false}
+          |> then(&if(target_position, do: Map.put(&1, :target_position, target_position), else: &1))
+
+        effect.(state, {:creature_cast, guid, request})
 
       _ ->
         state

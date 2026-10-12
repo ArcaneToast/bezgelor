@@ -119,7 +119,7 @@ defmodule BezgelorWorld.Spell.Unit do
 
   defp spawn_stat(spawn_def, stat) do
     Enum.find_value(spawn_def[:stat_overrides] || [], 0, fn
-      %{stat_id: ^stat, value: v} when is_number(v) and v > 0 -> trunc(v)
+      %{stat_id: ^stat, value: v} when is_number(v) and v != 0 -> trunc(v)
       _ -> nil
     end)
   end

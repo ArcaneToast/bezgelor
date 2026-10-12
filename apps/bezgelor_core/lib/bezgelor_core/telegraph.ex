@@ -8,15 +8,21 @@ defmodule BezgelorCore.Telegraph do
   unit (position + hit radius) is inside the shape. Distances and angles are 2D
   in the X/Z plane, as in NexusForever; yaw is the first rotation component.
 
-  Shapes (TelegraphDamage.damageShapeEnum): Circle 0, Ring 1 (unhandled), Square 2,
-  Cone 4, Pie 5, Rectangle 7, LongCone 8. Shapes 3 and 6 are unknown; like
-  NexusForever, unhandled shapes hit nothing.
+  Shapes (TelegraphDamage.damageShapeEnum): Circle 0, Ring 1, Square 2, Cross 3,
+  Cone 4, Pie 5, Rectangle 7, LongCone 8. Shape 6 is unknown; like NexusForever,
+  unhandled shapes hit nothing. Ring and Cross are designed readings (NF hits
+  nothing with them): a ring is the band between param00 and param01 around its
+  centre (Static Wave's 63-70 m to 0-70 m, Lightning Rod's 14-100 m); a cross is
+  two centred arms param00 wide and param02 long at right angles (Thunder
+  Cross's X, 10 wide and 34 / 103 long; full sizes, see `inside_cross?/3`).
   """
 
   @pi :math.pi()
 
   @circle 0
+  @ring 1
   @square 2
+  @cross 3
   @cone 4
   @pie 5
   @rectangle 7
@@ -54,6 +60,8 @@ defmodule BezgelorCore.Telegraph do
   def search_radius(%__MODULE__{telegraph_damage: td}) do
     case shape(td) do
       @circle -> param(td, :param00)
+      @ring -> param(td, :param01)
+      @cross -> param(td, :param02) / 2 + param(td, :param00)
       s when s in [@cone, @long_cone, @square, @rectangle] -> param(td, :param01)
       # Pie: NexusForever returns 0; use its radius so candidates are found.
       @pie -> param(td, :param01)
@@ -78,6 +86,13 @@ defmodule BezgelorCore.Telegraph do
 
       s when s in [@square, @rectangle] ->
         inside_box?(t, s, position, hit_radius)
+
+      @ring ->
+        d = distance(t.position, position)
+        d + hit_radius >= param(td, :param00) and d - hit_radius <= param(td, :param01)
+
+      @cross ->
+        inside_cross?(t, position, hit_radius)
 
       @pie ->
         radius = param(td, :param01)
@@ -128,6 +143,23 @@ defmodule BezgelorCore.Telegraph do
   end
 
   # -- shapes ------------------------------------------------------------------
+
+  # Two arms param00 wide and param02 long, centred, at right angles. Thunder
+  # Cross 38786: the 34 m cross (phase 2) is continued by 10 m tiles centred
+  # at 23, 35 and 47 m (phases 4, 8, 16), so the sizes are full sizes.
+  defp inside_cross?(t, {px, _, pz}, hit_radius) do
+    td = t.telegraph_damage
+    half_width = param(td, :param00) / 2 + hit_radius
+    half_length = param(td, :param02) / 2 + hit_radius
+    {cx, _, cz} = t.position
+    a = t.yaw + @pi / 2
+    {fx, fz} = {:math.cos(a), -:math.sin(a)}
+    {dx, dz} = {px - cx, pz - cz}
+    along = abs(dx * fx + dz * fz)
+    across = abs(-dx * fz + dz * fx)
+
+    (along <= half_length and across <= half_width) or (across <= half_length and along <= half_width)
+  end
 
   defp inside_box?(t, shape, {_px, py, _pz} = position, hit_radius) do
     td = t.telegraph_damage

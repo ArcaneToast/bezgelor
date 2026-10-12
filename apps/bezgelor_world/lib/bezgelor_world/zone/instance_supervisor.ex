@@ -44,7 +44,7 @@ defmodule BezgelorWorld.Zone.InstanceSupervisor do
   @spec start_instance(non_neg_integer(), non_neg_integer(), map()) ::
           {:ok, pid()} | {:error, term()}
   def start_instance(zone_id, instance_id, zone_data \\ %{}),
-    do: start_instance(zone_id, instance_id, zone_data, 2)
+    do: start_instance(zone_id, instance_id, zone_data, 5)
 
   defp start_instance(zone_id, instance_id, zone_data, attempts) do
     child_spec = {
@@ -72,6 +72,8 @@ defmodule BezgelorWorld.Zone.InstanceSupervisor do
     # the lookup and the start: start it again.
     :exit, reason when attempts > 1 ->
       Logger.debug("World supervisor #{zone_id} went away (#{inspect(reason)}); retrying")
+      # Its registry entry may outlive it for a moment.
+      Process.sleep(20)
       start_instance(zone_id, instance_id, zone_data, attempts - 1)
   end
 

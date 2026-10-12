@@ -731,7 +731,8 @@ defmodule BezgelorWorld.Zone.Creatures do
     |> Map.get(:stat_overrides, [])
     |> Kernel.||([])
     |> Enum.find_value(0, fn
-      %{stat_id: @stat_interrupt_armor, value: v} when is_number(v) and v > 0 -> trunc(v)
+      # -1: infinite (a boss outside its interrupt windows).
+      %{stat_id: @stat_interrupt_armor, value: v} when is_number(v) and v != 0 -> trunc(v)
       _ -> nil
     end)
   end

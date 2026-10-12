@@ -645,6 +645,45 @@ rest.
   veteran challenges Stormchaser, Swift Sweeper, Lightning Reflexes and Pell
   Lightning Rod. Achievement category 166 (derived, MatchingGameMap 10).
 
+## Build status (2026-10-12): Level 3
+
+Built from this doc (`docs/research/2026-10-12-stormtalons-lair.md`):
+`Scripts.StormtalonsLair` (map 382) and the encounter modules
+`StormtalonsLair.BladeWind / Aethros / Stormtalon` with the `script` blocks in
+`stormtalons-lair.json`; tuned with the encounter simulator
+(`docs/community/test-reports/stormtalons-lair-sim-2026-10-12.md`).
+
+| Encounter | Level | Built | Not built (issues) |
+|---|---|---|---|
+| Blade-Wind the Invoker | 3 | Lightning Strike on a player, Thunder Cross (IA 2), barrier at 60%, strikes breaking Channeler barriers, Static Wisp rings, phase 3 with Electrostatic Pulse, Stormchaser | veteran Channeler Shockwave 63233 |
+| Aethros | 3 | Thunderbolt, Torrent, Air Shift at 75/25% with 3 Gusts, Tempest (IA 2 / 3) with the pull, wipe on completion, Twisters, teleports, Swift Sweeper, Tornado Chasing | the bolts walking out during Tempest; his move to the back of the room |
+| Stormtalon | 3 | summoning in the arena, Swipe/Chomp, Lightning Strike, Static Charge and Lightning Storm, two Static Waves (IA 2 / 4) with the explosion, Eye of the Storm with Lightning Rod, Lightning Reflexes | the veteran rotating wave 63124; the egg drop |
+| Breeze-Binder, Drift-Catcher | 2 (data only) | kits on timers, one per run, IA 1, tuning | Gust Convergence adds (summon effect), Drift-Catcher's patrol and Storm Shield |
+| Trash | 1 | research packs, hostile, no respawn | the intro rush's AI (the zealots are neutral, 587), patrols |
+
+**Chosen values** (labels as in the rest of this doc):
+
+| Value | Chosen | Label |
+|---|---|---|
+| Blade-Wind phase 2 | 60% | reference ([BW]) |
+| Thunder Cross / Lightning Strike / Electrostatic Pulse cadence | 30 s (first 15 s) / 8 s / 18 s | guess (simulator) |
+| Channeler barrier down after a strike | 8.5 s, strike radius 5 m + 1 | derived (63171, TD1829) + guess |
+| Static Wisp rings | 2 at 24 m, 5 at 32 m, 1 at 6 m, 1 at 14 m | reference counts, guess radii |
+| Aethros Gusts / Tempest | 3 / 30 s normal, 15 s veteran, IA 2 / 3 | reference / derived / reference |
+| Thunderbolt / Torrent cadence | 12 s / 16 s | guess |
+| Stormtalon Static Wave / Eye thresholds | 87%, 61% / 50% | reference ([DU] veteran) used for normal: guess |
+| Static Wave interrupt armor | 2 normal, 4 veteran (client 3 / 5 read as interrupts needed) | reference |
+| Lightning Strike / Static Charge / Lightning Rod cadence | 10 s / 12 s / 22 s | guess |
+| Boss health (normal) | 117,600 / 137,300 / 170,500; minibosses 128,375 | reference |
+| Boss damage scale (normal) | 0.08 | designed (simulator) |
+| Channeler health (normal) | 30,000 | designed (simulator) |
+| Medal thresholds | bronze 1500, silver 6000, gold 7600 points | guess |
+
+**Timings**: no guide gives ability cooldowns; normal-mode videos (Sources)
+show kills of about 1.5-4 minutes per boss and a 25-35 minute run (the
+portal's expected completion is 35 minutes, derived). The simulator's times are
+in its report; a check against the videos in the client is open.
+
 ## Open questions
 
 1. Phase thresholds: Blade-Wind phase 2 (60/55/50%), Stormtalon's Static Wave

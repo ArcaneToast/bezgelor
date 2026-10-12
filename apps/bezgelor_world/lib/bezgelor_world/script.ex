@@ -57,7 +57,9 @@ defmodule BezgelorWorld.Script do
   `on_remove_from_map(entity, ctx)`, `on_enter_zone(player, world_zone_id, ctx)`
   (NF IWorldEntityScript.OnEnterZone), `on_unit_death(unit, killer_guid, ctx)`,
   `on_public_event_finish(event_id, result, ctx)`, `on_match_finish(ctx)`,
-  `on_pvp_match_state(state, ctx)`, `on_pvp_match_finish(winner, reason, ctx)`.
+  `on_pvp_match_state(state, ctx)`, `on_pvp_match_finish(winner, reason, ctx)`,
+  `on_creature_spell(caster, spell4_id, hit_guids, ctx)` (any creature's spell
+  executed: dungeon challenges such as "nobody hit by Lightning Strike").
 
   Creature (NF INonPlayerScript / IUnitScript / IGridEntityScript, and the hook
   points of NF's `CombatAI`): `on_add_to_map(ctx)` (spawned),
@@ -65,7 +67,10 @@ defmodule BezgelorWorld.Script do
   `on_threat_remove(guid, ctx)`, `on_damaged(attacker_guid, amount, ctx)`,
   `on_evade(ctx)` (it lost its targets or was leashed: a wipe or a reset
   starts), `on_reset(ctx)` (back home at full health), `on_death(killer_guid, ctx)`,
-  `on_enter_range(player, ctx)` / `on_exit_range(player, ctx)` (with `range:`).
+  `on_enter_range(player, ctx)` / `on_exit_range(player, ctx)` (with `range:`),
+  `on_spell_hit(spell4_id, hit_guids, ctx)` (one of its spells executed, with
+  the units it hit), `on_interrupted(spell4_ids, ctx)` (its cast was
+  interrupted through its interrupt armor).
 
   Player (NF IPlayerScript): `on_login(player, ctx)`, `on_logout(player, ctx)`,
   `on_enter_zone(player, world_zone_id, ctx)`, `on_death(player, killer_guid, ctx)`.
@@ -121,6 +126,9 @@ defmodule BezgelorWorld.Script do
   @callback on_death(non_neg_integer() | nil, Context.t()) :: result()
   @callback on_enter_range(entity(), Context.t()) :: result()
   @callback on_exit_range(entity(), Context.t()) :: result()
+  @callback on_spell_hit(non_neg_integer(), [non_neg_integer()], Context.t()) :: result()
+  @callback on_interrupted([non_neg_integer()], Context.t()) :: result()
+  @callback on_creature_spell(entity(), non_neg_integer(), [non_neg_integer()], Context.t()) :: result()
 
   @callback on_login(entity(), Context.t()) :: result()
   @callback on_logout(entity(), Context.t()) :: result()
@@ -177,6 +185,9 @@ defmodule BezgelorWorld.Script do
                       on_death: 2,
                       on_enter_range: 2,
                       on_exit_range: 2,
+                      on_spell_hit: 3,
+                      on_interrupted: 2,
+                      on_creature_spell: 4,
                       on_login: 2,
                       on_logout: 2,
                       on_death: 3,

@@ -2323,6 +2323,10 @@ defmodule BezgelorWorld.Zone.Instance do
           {:consume_absorb, _target, _amount} = action, state ->
             apply_state_action(state, guid, action)
 
+          # Encounter scripts and the simulator: which units a creature's spell hit.
+          {:spell_success, spell4_id, hit}, state ->
+            ScriptHooks.creature_spell(state, guid, spell4_id, hit, &script_effect/2)
+
           action, state when elem(action, 0) in @aura_actions ->
             apply_state_action(state, guid, action)
 
@@ -2595,10 +2599,13 @@ defmodule BezgelorWorld.Zone.Instance do
         }
 
         # The cast bar stops; a Moment of Opportunity (Zone.CombatHooks).
-        case BezgelorWorld.Zone.CombatHooks.creature_interrupted(guid, pending, &send_to_players(state, &1, &2, nil)) do
-          nil -> state
-          moo -> cast_for(state, guid, moo, now())
-        end
+        state =
+          case BezgelorWorld.Zone.CombatHooks.creature_interrupted(guid, pending, &send_to_players(state, &1, &2, nil)) do
+            nil -> state
+            moo -> cast_for(state, guid, moo, now())
+          end
+
+        ScriptHooks.creature_interrupted(state, guid, for({_id, %{spell4: s}} <- pending, do: s.id), &script_effect/2)
     end
   end
 

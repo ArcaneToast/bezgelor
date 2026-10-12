@@ -639,20 +639,38 @@ defmodule BezgelorWorld.PublicEvent do
   for finishing, silver for at least half of the bonus objectives, gold for
   all of them (designed: the client's "dungeon medals" window lists the
   Optional and Challenge objectives as passed or failed; the tier itself is
-  the server's).
+  the server's). For a dungeon (`medal: :points`) the group's medal points
+  (`medal_points/1`) against the definition's thresholds.
   """
   def medal_tier(%__MODULE__{} = e, contribution) do
-    if Map.get(e.definition, :medal) == :bonus do
-      bonus = Enum.filter(Map.values(e.objectives), &(&1.def.category in [:optional, :challenge] and &1.status != :inactive))
-      passed = Enum.count(bonus, &(&1.status == :succeeded))
+    case Map.get(e.definition, :medal) do
+      :points -> tier(e, medal_points(e))
+      :bonus -> bonus_tier(e)
+      _ -> tier(e, contribution)
+    end
+  end
 
-      cond do
-        bonus != [] and passed == length(bonus) -> 3
-        bonus != [] and passed * 2 >= length(bonus) -> 2
-        true -> 1
-      end
-    else
-      tier(e, contribution)
+  @doc """
+  The group's medal points: the `medalPointValue` of every objective that
+  succeeded (a dungeon's medal, `medal: :points`; the 2014-17 client tables
+  score every objective, the bronze/silver/gold thresholds are designed).
+  """
+  def medal_points(%__MODULE__{objectives: objectives}) do
+    objectives
+    |> Map.values()
+    |> Enum.filter(&(&1.status == :succeeded))
+    |> Enum.map(&(&1.def.medal_points || 0))
+    |> Enum.sum()
+  end
+
+  defp bonus_tier(e) do
+    bonus = Enum.filter(Map.values(e.objectives), &(&1.def.category in [:optional, :challenge] and &1.status != :inactive))
+    passed = Enum.count(bonus, &(&1.status == :succeeded))
+
+    cond do
+      bonus != [] and passed == length(bonus) -> 3
+      bonus != [] and passed * 2 >= length(bonus) -> 2
+      true -> 1
     end
   end
 
@@ -935,9 +953,9 @@ defmodule BezgelorWorld.PublicEvent do
               o.def.failure_ms > 0 and o.count == 0 ->
               bonus_succeeded(acc, o.id, now)
 
-            # An expedition's "don't ..." / "defend ..." medals hold unless they were failed.
-            Map.get(e.definition, :medal) == :bonus and o.status == :active and o.def.category == :optional and
-              o.id in Map.get(e.definition, :hold_unless_failed, []) ->
+            # "Don't ..." / "defend ..." medals (an expedition's optionals, a
+            # dungeon's challenges) hold unless a script failed them.
+            o.status == :active and o.id in Map.get(e.definition, :hold_unless_failed, []) ->
               bonus_succeeded(acc, o.id, now)
 
             true ->

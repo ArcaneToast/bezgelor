@@ -78,6 +78,22 @@ defmodule BezgelorCore.TelegraphTest do
     refute Telegraph.inside?(t, ahead(5.0), 1.0)
   end
 
+  test "a ring hits the band between its radii (Static Wave's 42-70 m step, TelegraphDamage 2288)" do
+    t = Telegraph.new(%{damageShapeEnum: 1, param00: 42.0, param01: 70.0}, @origin, 0.0)
+    assert Telegraph.inside?(t, ahead(50.0), 1.0)
+    refute Telegraph.inside?(t, ahead(20.0), 1.0)
+    refute Telegraph.inside?(t, ahead(80.0), 1.0)
+  end
+
+  test "a cross hits both arms of its X and not the diagonals (Thunder Cross, TelegraphDamage 1854)" do
+    t = Telegraph.new(%{damageShapeEnum: 3, param00: 10.0, param01: 10.0, param02: 34.0}, @origin, 0.0)
+    assert Telegraph.inside?(t, ahead(15.0), 1.0)
+    assert Telegraph.inside?(t, {15.0, 0.0, 0.0}, 1.0)
+    assert Telegraph.inside?(t, {3.0, 0.0, 14.0}, 1.0)
+    refute Telegraph.inside?(t, {8.0, 0.0, 8.0}, 1.0)
+    refute Telegraph.inside?(t, ahead(20.0), 1.0)
+  end
+
   test "unhandled shapes hit nothing" do
     t = Telegraph.new(%{damageShapeEnum: 6, param00: 100.0}, @origin, 0.0)
     refute Telegraph.inside?(t, ahead(1.0), 1.0)

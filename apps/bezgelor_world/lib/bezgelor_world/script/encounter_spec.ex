@@ -24,6 +24,8 @@ defmodule BezgelorWorld.Script.EncounterSpec do
           "abilities": [                   // in every phase unless "phases" lists some
             {"name": "Pulverize", "spell4_id": 64925, "first_ms": 8000, "every_ms": 20000,
              "jitter_ms": 2000, "target": "target", "phases": [1, 2], "label": "guess"}
+            // "veteran_spell4_id": the veteran row of a spell that has one
+            // (Thunder Cross 38786 normal, 63231 veteran)
           ],
           "phases": [                      // entered when health drops to health_below percent
             {"id": 1, "health_below": 100},
@@ -35,7 +37,22 @@ defmodule BezgelorWorld.Script.EncounterSpec do
       }
 
   Targets: `target` (its current target), `self`, `random_player` (a live
-  player within 40 units), `nearest`, `farthest`.
+  player within 40 units), `random_other` (one that isn't its target, when
+  there is one), `nearest`, `farthest`.
+
+  Dungeon encounters also take (`stormtalons-lair.json` is the example):
+
+    * `"module"` on the `script` block: the module (under
+      `BezgelorWorld.Scripts`) that runs the encounter instead of the generic
+      runner, for bespoke mechanics; it `use`s `BezgelorWorld.Script.Encounter`
+      and gets the parsed spec as its args;
+    * `"tuning"`: per difficulty, `health` (maximum health) and `damage_scale`
+      (its damage multiplier), applied when it spawns;
+    * `"interrupt_armor": -1`: it can't be interrupted (outside the windows
+      its module opens).
+
+  The encounter binds every difficulty's creature (`creature_id` normal and
+  veteran).
 
   `creature_id` may be one id or a map by difficulty (`{"normal": 71287,
   "veteran": 71288}`): the script binds to each id.
@@ -150,10 +167,16 @@ defmodule BezgelorWorld.Script.EncounterSpec do
   def load_instance_encounters do
     for %{"kind" => kind} = instance <- BezgelorData.Instances.all(),
         kind != "world_boss",
-        %{"script" => %{"encounter" => %{} = enc}} = encounter <- List.wrap(instance["encounters"]),
+        %{"script" => %{"encounter" => %{} = enc} = script} = encounter <- List.wrap(instance["encounters"]),
         creature_id <- encounter_creatures(encounter),
         is_integer(creature_id),
-        spec = enc |> Map.put("creature_id", creature_id) |> Map.put_new("name", encounter["name"]) do
+        spec =
+          enc
+          |> Map.put("creature_id", creature_id)
+          |> Map.put_new("creature_ids", encounter_creatures(encounter))
+          |> Map.put_new("name", encounter["name"])
+          |> Map.put_new("module", script["module"])
+          |> Map.put_new("encounter_id", encounter["id"]) do
       file = BezgelorData.Instances.source_file(instance["slug"]) || "#{instance["slug"]}.json"
       {"#{file}##{encounter["id"] || encounter["name"]}", parse_encounter(spec)}
     end
@@ -212,8 +235,29 @@ defmodule BezgelorWorld.Script.EncounterSpec do
       phases: phases,
       abilities: enc |> get(:abilities, []) |> Enum.with_index() |> Enum.map(&ability/1),
       enrage: enrage(get(enc, :enrage)),
-      label: get(enc, :label)
+      label: get(enc, :label),
+      creature_ids: Enum.uniq(List.wrap(get(enc, :creature_ids, [])) ++ List.wrap(get(enc, :creature_id))),
+      encounter_id: get(enc, :encounter_id),
+      module: module(get(enc, :module)),
+      tuning: tuning(get(enc, :tuning)),
+      extra: get(enc, :extra, %{})
     }
+  end
+
+  # `script.module`: the module that runs the encounter instead of the generic
+  # `Script.Encounter` (a boss with bespoke mechanics), under BezgelorWorld.Scripts.
+  defp module(nil), do: nil
+  defp module(m) when is_atom(m), do: m
+  defp module(name) when is_binary(name), do: Module.concat(BezgelorWorld.Scripts, name)
+
+  # `tuning`: per difficulty ("normal", "veteran"), `health` (maximum health)
+  # and `damage_scale` (multiplies its damage).
+  defp tuning(nil), do: %{}
+
+  defp tuning(t) do
+    Map.new(t, fn {difficulty, v} ->
+      {to_string(difficulty), %{health: get(v, :health), damage_scale: get(v, :damage_scale)}}
+    end)
   end
 
   defp ability({a, index}) do
@@ -221,6 +265,7 @@ defmodule BezgelorWorld.Script.EncounterSpec do
       index: index,
       name: get(a, :name, "ability #{index}"),
       spell4_id: get(a, :spell4_id),
+      veteran_spell4_id: get(a, :veteran_spell4_id),
       first_ms: get(a, :first_ms, get(a, :every_ms, 10_000)),
       every_ms: get(a, :every_ms),
       jitter_ms: get(a, :jitter_ms, 0),
@@ -298,7 +343,8 @@ defmodule BezgelorWorld.Script.EncounterSpec do
 
   defp public_event_action(%{"public_event" => "start"} = a), do: {:public_event, :start, a["event"]}
 
-  defp target(t) when t in [:target, :self, :random_player, :nearest, :farthest], do: t
+  defp target(t) when t in [:target, :self, :random_player, :random_other, :nearest, :farthest], do: t
+  defp target("random_other"), do: :random_other
   defp target("target"), do: :target
   defp target("self"), do: :self
   defp target("random_player"), do: :random_player

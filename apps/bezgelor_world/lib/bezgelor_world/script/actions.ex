@@ -69,6 +69,11 @@ defmodule BezgelorWorld.Script.Actions do
     * `{:evade, who}` - drop all threat: it resets
     * `{:set_health, who, value | {:pct, p}}`, `{:kill, who}` (the kill path:
       credit to whoever is on its threat list)
+    * `{:set_max_health, who, n}` - maximum health (at full health): BaseHealth
+      in ServerEntityPropertiesUpdate and ServerEntityHealthUpdate to viewers
+      (an encounter's `tuning`)
+    * `{:set_damage_scale, who, x}` - its damage-dealt multipliers (properties
+      141-143) times `x` (an encounter's `tuning`)
     * `{:hurt, who, amount, source}` - damage a creature or a player directly
       (`source`: the attacker's unit id or nil; a hazard, or a battleground's
       scripted kill)
@@ -156,7 +161,8 @@ defmodule BezgelorWorld.Script.Actions do
             set_faction set_flags set_leash auto_attack set_interrupt_armor fixate threat_reset
             evade set_health kill door advance_objective quest_objective teleport cinematic
             public_event set_phase world_phase timer cancel_timer cancel_timers signal packet log
-            path_mission finish quest_push quest_finish tutorial match lua_event remove_aura pvp hurt push)a
+            path_mission finish quest_push quest_finish tutorial match lua_event remove_aura pvp hurt push
+            set_max_health set_damage_scale)a
 
   @doc "Every action verb."
   def verbs, do: @verbs

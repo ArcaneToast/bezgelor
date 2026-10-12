@@ -41,6 +41,15 @@ defmodule BezgelorWorld.CreatureProperties do
     value(property, row, row, multipliers)
   end
 
+  @doc "A Creature2's factionId (nil when unknown or 0)."
+  @spec faction(non_neg_integer()) :: non_neg_integer() | nil
+  def faction(creature_id) do
+    case Store.get_creature_full(creature_id) do
+      {:ok, %{factionId: f}} when is_integer(f) and f > 0 -> f
+      _ -> nil
+    end
+  end
+
   @doc "Max health (BaseHealth) of a Creature2 id at a level, as an integer."
   @spec max_health(non_neg_integer(), non_neg_integer()) :: non_neg_integer()
   def max_health(creature_id, level), do: trunc(property(creature_id, level, @base_health))

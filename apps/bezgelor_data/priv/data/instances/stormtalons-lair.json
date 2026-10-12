@@ -3014,7 +3014,8 @@
    "encounter": "stormtalon",
    "role": "boss",
    "source": "guess",
-   "basis": "WorldLocation2 12730 sits 8 units above the arena volume WL12736 (r25, objective 314); a summoned flyer arriving on a perch fits. Guess.; Stormtalon (final boss)"
+   "basis": "WorldLocation2 12730 sits 8 units above the arena volume WL12736 (r25, objective 314); a summoned flyer arriving on a perch fits. Guess.; Stormtalon (final boss)",
+   "phase": 1
   },
   {
    "id": "stl-stormtalon-facility",
@@ -3406,7 +3407,8 @@
    "yaw": 53.7,
    "role": "portal",
    "source": "guess",
-   "basis": "Creature2 40770 (InstancePortal 41, type 3); WL50168 is the unassigned anchor just past the arena.; Leave Stormtalon's Lair (portal)"
+   "basis": "Creature2 40770 (InstancePortal 41, type 3); WL50168 is the unassigned anchor just past the arena.; Leave Stormtalon's Lair (portal)",
+   "phase": 1
   },
   {
    "id": "stl-intro-high-priest",
@@ -5418,7 +5420,113 @@
      "source": "derived"
     }
    ],
-   "sources": []
+   "sources": [],
+   "script": {
+    "label": "guess",
+    "basis": "Spells, telegraphs and cast times are the client's Spell4 rows (derived). Phases and the Channeler mechanic: reference (https://wildstaronline-archive.fandom.com/wiki/Blade_Wind_the_Invoker; phase 2 at 60% per [BW], 55% per Dulfy, 50% per GameSkinny: [BW] chosen for normal). Interrupt armor 2 outside the barrier phase (reference [BW]). Health: normal 117,600 (https://wildstar.fandom.com/wiki/Blade-Wind_the_Invoker), veteran 1M ([BW], https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/); cadences are guesses (no guide gives cooldowns; the client spells have none); tuned with the encounter simulator (docs/community/test-reports/stormtalons-lair-sim-2026-10-12.md).",
+    "module": "StormtalonsLair.BladeWind",
+    "encounter": {
+     "stationary": true,
+     "leash_range": 60.0,
+     "aggro_range": 30.0,
+     "auto_attack": [
+      38818
+     ],
+     "interrupt_armor": 2,
+     "tuning": {
+      "normal": {
+       "health": 117600,
+       "damage_scale": 0.08
+      },
+      "veteran": {
+       "health": 1000000
+      }
+     },
+     "abilities": [
+      {
+       "name": "Lightning Strike",
+       "spell4_id": 38751,
+       "target": "random_player",
+       "first_ms": 6000,
+       "every_ms": 8000,
+       "jitter_ms": 1000,
+       "phases": [
+        1,
+        2,
+        3
+       ],
+       "label": "guess",
+       "basis": "[WF]: the circle follows a player about 2 s; cadence guess"
+      },
+      {
+       "name": "Thunder Cross",
+       "spell4_id": 38786,
+       "veteran_spell4_id": 63231,
+       "target": "target",
+       "first_ms": 15000,
+       "every_ms": 30000,
+       "jitter_ms": 2000,
+       "phases": [
+        1,
+        2
+       ],
+       "label": "guess",
+       "basis": "[BW] rotation: 2 Lightning Strikes then 1 Thunder Cross in phase 2; cadence guess"
+      },
+      {
+       "name": "Electrostatic Pulse",
+       "spell4_id": 39074,
+       "target": "target",
+       "first_ms": 6000,
+       "every_ms": 18000,
+       "jitter_ms": 2000,
+       "phases": [
+        3
+       ],
+       "label": "guess",
+       "basis": "[BW]: replaces Thunder Cross after the last Channeler; cadence guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100
+      },
+      {
+       "id": 2,
+       "health_below": 60,
+       "on_enter": [
+        {
+         "cast": 26633,
+         "target": "self"
+        },
+        {
+         "flags": {
+          "invulnerable": true
+         }
+        },
+        {
+         "interrupt_armor": -1
+        },
+        {
+         "cast": 36601,
+         "target": "self"
+        }
+       ]
+      },
+      {
+       "id": 3,
+       "health_below": -1,
+       "on_enter": [
+        {
+         "interrupt_armor": 2
+        }
+       ]
+      }
+     ]
+    },
+    "tuning_basis": "Damage scale 0.08 on normal (designed, the encounter simulator 2026-10-12: at 1.0 the client's CreatureLevel x Group Prime damage killed a level-20 group in quest gear within 20-90 s whatever it did; at 0.08 the simulated group clears with few deaths). Health is the reference value; the Channelers' is 30,000 (designed, StormtalonsLair.Channeler). Veteran is not tuned. Report: docs/community/test-reports/stormtalons-lair-sim-2026-10-12.md"
+   }
   },
   {
    "id": "aethros",
@@ -6025,7 +6133,107 @@
      "source": "derived"
     }
    ],
-   "sources": []
+   "sources": [],
+   "script": {
+    "label": "guess",
+    "basis": "Spells, Tempest cast times (30 s normal, 15 s veteran) and the pull target WorldLocation2 28443 are derived. Air Shift at 75% and 25%, 3 Gusts, Tempest interrupt armor 2 / 3, the twisters after the second Tempest: reference (https://wildstaronline-archive.fandom.com/wiki/Aethros, https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/). Health: normal 137,300 (https://wildstar.fandom.com/wiki/Aethros), veteran 1M ([AE]). Cadences guess; tuned with the encounter simulator.",
+    "module": "StormtalonsLair.Aethros",
+    "encounter": {
+     "leash_range": 140.0,
+     "auto_attack": [
+      70404,
+      70405
+     ],
+     "interrupt_armor": -1,
+     "tuning": {
+      "normal": {
+       "health": 137300,
+       "damage_scale": 0.08
+      },
+      "veteran": {
+       "health": 1000000
+      }
+     },
+     "abilities": [
+      {
+       "name": "Thunderbolt",
+       "spell4_id": 39730,
+       "target": "random_player",
+       "first_ms": 5000,
+       "every_ms": 12000,
+       "jitter_ms": 2000,
+       "phases": [
+        1,
+        3,
+        5
+       ],
+       "label": "guess"
+      },
+      {
+       "name": "Torrent",
+       "spell4_id": 36028,
+       "target": "target",
+       "first_ms": 9000,
+       "every_ms": 16000,
+       "jitter_ms": 2000,
+       "phases": [
+        1,
+        3,
+        5
+       ],
+       "label": "guess",
+       "basis": "[DU]: a 6.5 m circle under every player, one dodge clears it"
+      },
+      {
+       "name": "Air Shift - Teleport Random",
+       "spell4_id": 70570,
+       "target": "self",
+       "first_ms": 8000,
+       "every_ms": 15000,
+       "phases": [
+        5
+       ],
+       "label": "guess",
+       "basis": "[AE]/[DU]: after the second Tempest he teleports around the room"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100
+      },
+      {
+       "id": 2,
+       "health_below": 75,
+       "on_enter": [
+        {
+         "signal": "self",
+         "name": "air_shift"
+        }
+       ]
+      },
+      {
+       "id": 3,
+       "health_below": -1
+      },
+      {
+       "id": 4,
+       "health_below": 25,
+       "on_enter": [
+        {
+         "signal": "self",
+         "name": "air_shift"
+        }
+       ]
+      },
+      {
+       "id": 5,
+       "health_below": -1
+      }
+     ]
+    },
+    "tuning_basis": "Damage scale 0.08 on normal (designed, the encounter simulator 2026-10-12: at 1.0 the client's CreatureLevel x Group Prime damage killed a level-20 group in quest gear within 20-90 s whatever it did; at 0.08 the simulated group clears with few deaths). Health is the reference value; the Channelers' is 30,000 (designed, StormtalonsLair.Channeler). Veteran is not tuned. Report: docs/community/test-reports/stormtalons-lair-sim-2026-10-12.md"
+   }
   },
   {
    "id": "stormtalon",
@@ -6895,7 +7103,112 @@
      "source": "derived"
     }
    ],
-   "sources": []
+   "sources": [],
+   "script": {
+    "label": "guess",
+    "basis": "Spells, Static Wave's 10 s cast and closing ring, interrupt armor 3 / 5 (Spell4 40016) and Static Charge's removal by Lightning Storm are derived. Static Wave at 87% and 61% and the Eye of the Storm at 50% (veteran 55/30/5%): reference (https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/, https://wildstaronline-archive.fandom.com/wiki/Stormtalon); the normal-mode thresholds are taken from the veteran guide (guess). Health: normal 170,500 (https://wildstar.fandom.com/wiki/Stormtalon; 225,000 per Jabbithole), veteran 1.1M ([ST]). Cadences guess; tuned with the encounter simulator.",
+    "module": "StormtalonsLair.Stormtalon",
+    "encounter": {
+     "leash_range": 60.0,
+     "auto_attack": [
+      39579,
+      39580
+     ],
+     "interrupt_armor": -1,
+     "tuning": {
+      "normal": {
+       "health": 170500,
+       "damage_scale": 0.08
+      },
+      "veteran": {
+       "health": 1100000
+      }
+     },
+     "abilities": [
+      {
+       "name": "Lightning Strike",
+       "spell4_id": 40647,
+       "target": "random_other",
+       "first_ms": 7000,
+       "every_ms": 10000,
+       "jitter_ms": 2000,
+       "phases": [
+        1,
+        2,
+        3
+       ],
+       "label": "guess",
+       "basis": "[ST]: on random players"
+      },
+      {
+       "name": "Static Charge",
+       "spell4_id": 39613,
+       "veteran_spell4_id": 63127,
+       "target": "self",
+       "first_ms": 10000,
+       "every_ms": 12000,
+       "jitter_ms": 1000,
+       "phases": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "label": "guess",
+       "basis": "[ST]: stacks to 5, then Lightning Storm"
+      },
+      {
+       "name": "Lightning Rod",
+       "spell4_id": 39793,
+       "target": "random_other",
+       "first_ms": 4000,
+       "every_ms": 22000,
+       "phases": [
+        4
+       ],
+       "label": "guess",
+       "basis": "[ST] Eye of the Storm; the rod lasts 15 s (Spell4 39796, derived)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100
+      },
+      {
+       "id": 2,
+       "health_below": 87,
+       "on_enter": [
+        {
+         "signal": "self",
+         "name": "static_wave"
+        }
+       ]
+      },
+      {
+       "id": 3,
+       "health_below": 61,
+       "on_enter": [
+        {
+         "signal": "self",
+         "name": "static_wave"
+        }
+       ]
+      },
+      {
+       "id": 4,
+       "health_below": 50,
+       "on_enter": [
+        {
+         "signal": "self",
+         "name": "eye_of_the_storm"
+        }
+       ]
+      }
+     ]
+    },
+    "tuning_basis": "Damage scale 0.08 on normal (designed, the encounter simulator 2026-10-12: at 1.0 the client's CreatureLevel x Group Prime damage killed a level-20 group in quest gear within 20-90 s whatever it did; at 0.08 the simulated group clears with few deaths). Health is the reference value; the Channelers' is 30,000 (designed, StormtalonsLair.Channeler). Veteran is not tuned. Report: docs/community/test-reports/stormtalons-lair-sim-2026-10-12.md"
+   }
   },
   {
    "id": "breeze_binder",
@@ -7203,7 +7516,54 @@
      "source": "derived"
     }
    ],
-   "sources": []
+   "sources": [],
+   "script": {
+    "label": "guess",
+    "basis": "Spells derived; kit and interrupt armor 1 (Reloaded normal) reference (https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair, https://wildstar.fandom.com/wiki/Patch_09/29/2015); 128,375 HP (Jabbithole); Gust Convergence 20 s cooldown (Reloaded); other cadences guess.",
+    "encounter": {
+     "leash_range": 50.0,
+     "auto_attack": [
+      74649,
+      74650
+     ],
+     "interrupt_armor": 1,
+     "tuning": {
+      "normal": {
+       "health": 128375,
+       "damage_scale": 0.08
+      }
+     },
+     "abilities": [
+      {
+       "name": "Manifest Cyclone",
+       "spell4_id": 63477,
+       "veteran_spell4_id": 63493,
+       "target": "random_other",
+       "first_ms": 6000,
+       "every_ms": 15000,
+       "jitter_ms": 2000,
+       "label": "guess"
+      },
+      {
+       "name": "Gust Convergence",
+       "spell4_id": 39979,
+       "target": "target",
+       "first_ms": 12000,
+       "every_ms": 20000,
+       "jitter_ms": 1000,
+       "label": "reference",
+       "basis": "Reloaded: 20 s cooldown"
+      }
+     ],
+     "on_death": [
+      {
+       "cast": 44555,
+       "target": "self"
+      }
+     ]
+    },
+    "tuning_basis": "Damage scale 0.08 on normal (designed, the encounter simulator 2026-10-12: at 1.0 the client's CreatureLevel x Group Prime damage killed a level-20 group in quest gear within 20-90 s whatever it did; at 0.08 the simulated group clears with few deaths). Health is the reference value; the Channelers' is 30,000 (designed, StormtalonsLair.Channeler). Veteran is not tuned. Report: docs/community/test-reports/stormtalons-lair-sim-2026-10-12.md"
+   }
   },
   {
    "id": "drift_catcher",
@@ -7425,7 +7785,56 @@
      "source": "derived"
     }
    ],
-   "sources": []
+   "sources": [],
+   "script": {
+    "label": "guess",
+    "basis": "Spells derived; kit and interrupt armor 1 (Reloaded normal) reference (https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair, https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/, https://wildstar.fandom.com/wiki/Patch_09/29/2015); 128,375 HP (Jabbithole); cadences guess. His patrol on the ledge is not built.",
+    "encounter": {
+     "leash_range": 60.0,
+     "aggro_range": 40.0,
+     "auto_attack": [
+      74651
+     ],
+     "interrupt_armor": 1,
+     "tuning": {
+      "normal": {
+       "health": 128375,
+       "damage_scale": 0.08
+      }
+     },
+     "abilities": [
+      {
+       "name": "Electro Storm",
+       "spell4_id": 39966,
+       "veteran_spell4_id": 63622,
+       "target": "self",
+       "first_ms": 10000,
+       "every_ms": 22000,
+       "jitter_ms": 2000,
+       "label": "guess"
+      },
+      {
+       "name": "Gust Convergence",
+       "spell4_id": 39979,
+       "target": "target",
+       "first_ms": 16000,
+       "every_ms": 22000,
+       "jitter_ms": 2000,
+       "label": "guess"
+      },
+      {
+       "name": "Static Paroxysm",
+       "spell4_id": 39955,
+       "target": "target",
+       "first_ms": 5000,
+       "every_ms": 14000,
+       "jitter_ms": 2000,
+       "label": "guess"
+      }
+     ]
+    },
+    "tuning_basis": "Damage scale 0.08 on normal (designed, the encounter simulator 2026-10-12: at 1.0 the client's CreatureLevel x Group Prime damage killed a level-20 group in quest gear within 20-90 s whatever it did; at 0.08 the simulated group clears with few deaths). Health is the reference value; the Channelers' is 30,000 (designed, StormtalonsLair.Channeler). Veteran is not tuned. Report: docs/community/test-reports/stormtalons-lair-sim-2026-10-12.md"
+   }
   }
  ],
  "sources": [

@@ -157,7 +157,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
       not hostile?(t.unit, caster) and not self_cc?(t.unit, caster) ->
         acc
 
-      InterruptArmor.interrupt?(cc) and InterruptArmor.value(t.unit) > 0 ->
+      InterruptArmor.interrupt?(cc) and InterruptArmor.blocks?(t.unit) ->
         # Blocked: a point of interrupt armor goes instead (the target's
         # SpellGo entry is left out, so the client shows no CC).
         {targets, actions, proxies} = acc

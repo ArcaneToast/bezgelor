@@ -16,4 +16,5 @@ Application.put_env(:bezgelor_world, :ability_store, :memory)
 # The combat soak test (50 players, 500 creatures for minutes) runs on demand:
 # `mix test test/combat/soak_test.exs --include soak` (SOAK_SECONDS sets its length).
 # Spell effects land after their Spell4Effects delayTime (Kick: 166 ms).
-BezgelorDb.DataCase.start_exunit(exclude: oracle_exclude ++ [:soak], assert_receive_timeout: 1_000)
+# The encounter simulator's published runs (real-time boss fights): `--include encounter_sim`.
+BezgelorDb.DataCase.start_exunit(exclude: oracle_exclude ++ [:soak, :encounter_sim], assert_receive_timeout: 1_000)

@@ -124,6 +124,10 @@ defmodule BezgelorWorld.Spell.PlayerProperties do
 
   @doc "A character's equipped inventory items ([] without a database or on error)."
   @spec equipped_items(map()) :: [map()]
+  # A character carrying its equipment (`%{item_id, slot}` maps): the
+  # encounter simulator's bots, which have no database rows.
+  def equipped_items(%{equipped: items}) when is_list(items), do: items
+
   def equipped_items(%{id: id}) when is_integer(id) do
     BezgelorDb.Inventory.get_items(id, :equipped)
   rescue

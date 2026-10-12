@@ -1645,6 +1645,39 @@ guess. Cross-cutting choices are listed here.
   placeholder in line with guide videos' feel. Where: encounter `phases`
   rotations marked guess. Status: to tune per boss.
 
+### Dungeons as built (Stormtalon's Lair first, 2026-10-12)
+
+Research doc `docs/research/2026-10-12-stormtalons-lair.md`; per-boss values
+are in `stormtalons-lair.json` (`script` blocks, labelled) and
+`docs/dungeons/stormtalons-lair.md`.
+
+- `Instanced content does not respawn: research spawns get respawn_time_ms 0` — retail dungeon trash stayed dead for the run; the template's 300 s placeholder would refill a cleared dungeon — `Zone.InstanceHooks.spawn_def/2` — designed
+- `A research spawn without a captured faction takes its Creature2 factionId (and so does a script spawn without one, except doors and portals)` — the research JSON has no capture; without it every dungeon creature fell back to faction 219 (friendly) and could not be attacked — `Zone.InstanceHooks.spawn_def/2`, `Zone.ScriptHooks` spawn, `CreatureProperties.faction/1` — derived (Creature2.factionId)
+- `Interrupt armor -1 means it can't be interrupted: every interrupting CC is blocked and no point is spent` — the client's own value for that (Spell4 63627 Storm Shield sets InterruptArmor -1); bosses outside their interrupt windows (Aethros, Stormtalon, Blade-Wind's barrier phase) — `Spell.InterruptArmor.blocks?/1, hit/2` — designed reading of a client value
+- `A creature's telegraph whose TelegraphDamage.targetTypeFlags has 0x2 is placed on the spell's target (the target's position when the cast starts; a proxy's at its hit target)` — the flag is 1 on every cone and ring around a boss and 2 on every circle that lands under a player in Stormtalon's Lair (Lightning Strike, Torrent, Lightning Rod); placing them on the caster made those abilities hit the boss's feet — `Spell.Caster.telegraphs/3`, `Zone.ScriptHooks` creature_cast — designed reading (client test)
+- `Dungeon medal by the group's medal points (every succeeded objective's medalPointValue): bronze 1500, silver 6000, gold 7600 for Stormtalon's Lair` — the client scores every objective but the thresholds are not in the tables read; bronze = the three bosses, silver adds the 40-minute timer bonus and the base kills, gold adds four optionals or challenges — `public_event_dungeons.json` (145 `thresholds`), `PublicEvent.medal_tier/2` (`medal: :points`) — guess
+- `A dungeon's challenges (no deaths, no tornado, ...) succeed at the end unless the map script failed them` (hold_unless_failed, now for any event, not only `medal: bonus`) — they are "don't" objectives with no count — `PublicEvent.finish_out` — designed
+- `Optionals revealed progressively at launch are active from the start: the Pell kills (557, 843), the prisoner cages (464), the launch pads (559), the base kills (5343) and every challenge; the miniboss objective opens when Blade-Wind dies` — the order of reveal is not recorded; the walkthrough says the miniboss is revealed after Blade-Wind — `public_event_dungeons.json` (145 `bonus`), `Scripts.StormtalonsLair` — guess
+- `Each boss's objective is completed when it dies even if the event's order was skipped (activated, then advanced)` — the event opens bosses in order; without collision a group can reach a later boss first — `Scripts.StormtalonsLair.ensure/2` — designed
+- `Stormtalon is not spawned until a player enters the arena volume (WorldLocation2 12736, r25) after Aethros is dead; he appears on the arena floor, not on the perch 8 m above` — reference: he drops from an egg when the summoning starts (objective 540); no terrain on the server for a drop — `Scripts.StormtalonsLair`, `StormtalonsLair.ArenaTrigger` — guess
+- `One miniboss per run, picked at random on load; the other and its treasure are despawned` — reference ([SL]) — `Scripts.StormtalonsLair.pick_miniboss/1` — reference (random pick designed)
+- `Doors: each boss's door opens when it dies; Aethros's entrance closes while he fights and opens on a wipe or his death` — the door creatures and their objectives are derived, the behaviour a guess — `Scripts.StormtalonsLair` — guess
+- `A completed Tempest (Aethros) or Static Wave (Stormtalon) kills every player in range (70-200 m)` — reference: both wipe the group; the spells' own coefficients (2.0 and 4.0) would not at our numbers — `StormtalonsLair.Aethros`, `StormtalonsLair.Stormtalon` (`{:hurt, ..., 10_000_000}`) — reference behaviour, designed means
+- `Blade-Wind's Lightning Strike breaks a Channeler's barrier when it lands within 6 m of it (the 5 m circle plus a 1 m margin), 2 s after the cast starts; only phase-2 strikes count for Stormchaser` — derived circle and cast time (TelegraphDamage 1829, Spell4 38751); the margin and the phase rule are guesses — `StormtalonsLair.BladeWind` — guess
+- `Static Wisp rings per Channeler death: 2 at 24 m, 5 at 32 m, 1 at 6 m, 1 at 14 m, patrolling at 4/5/2/3 m/s; a touch (3.5 m) casts Jolt 39916 at most every 3 s per player` — counts reference ([BW], [DU]); radii, speeds and the touch cooldown guesses — `StormtalonsLair.BladeWind`, `StormtalonsLair.StaticWisp` — guess
+- `Gusts of Aethros: 3, spawned 15 m around him; the group is pushed (no loading screen) to WorldLocation2 28443 when they die, and he channels Tempest where he stands` — count reference ([AE]); the pull target derived (Spell4 45341); his move to the back of the room is not built — `StormtalonsLair.Aethros` — guess
+- `Aethros Twisters after the second Tempest: 2, sweeping the rows z 183 and z 246 at 5 m/s; a catch (4 m) casts Twister 39648 at most every 2 s per player` — reference: tornadoes sweep both side walls; lanes, speed and cooldown guesses — `StormtalonsLair.Aethros`, `StormtalonsLair.Twister` — guess
+- `Static Wave and Eye of the Storm thresholds on normal: 87% / 61% / 50% (the veteran guide's 87/61 and the wiki's 50%)` — no normal-mode numbers in any source — `stormtalons-lair.json` (stormtalon `phases`) — guess
+- `Static Charge: Lightning Storm at the 5th stack, then the stacks reset` — reference ([ST]); counted from the casts' executions — `StormtalonsLair.Stormtalon` — reference
+- `Intro rush zealots keep their Creature2 faction 587 (neutral): they don't rush the group on their own` — derived faction; the rush AI is not built (enhancement issue) — `stormtalons-lair.json` — derived (open question)
+- `Telegraph shapes Ring (1) and Cross (3) hit: a ring is the band between param00 and param01; a cross is two centred arms param00 wide and param02 long at right angles (full sizes)` — NF hits nothing with them, so Static Wave, Lightning Rod and Thunder Cross hit nobody; Thunder Cross's 34 m cross continued by 10 m tiles centred at 23, 35 and 47 m fits full sizes (a square of NF's reading, ±param00 by ±param02, would be twice that: client check) — `BezgelorCore.Telegraph.inside?/3` — designed reading (client test)
+- `A creature keeps pace with its target only while the target moves away; one closing in no longer drags it backwards` — the keep-pace rule (2026-10-11 client test) followed the target's velocity whatever its direction: a tank running in pushed a boss across the room (found with the encounter simulator) — `Zone.CreatureCombat` (`moving_away?/3`) — designed (fix)
+- `A multiphase spell's telegraphs belong to phases like its effects (TelegraphDamage.phaseFlags bit = the execution's phase; 0xFFFFFFFF all)` — Static Wave's ten rings close in one per second and Thunder Cross's X grows outwards; without it every ring hit at every step — `Spell.Caster` (execution, `CastMethod.in_phase?/2`) — designed reading of the client table
+- `Static Wave starts when Thunder Call executes (39633 proxies 39681); its interrupt window (armor 2 normal / 4 veteran) and its 10.3 s fuse start then; if Thunder Call didn't execute within 2.6 s the wave is cast directly` — derived proxy; the fallback is designed — `StormtalonsLair.Stormtalon` — derived / designed
+- `Boss damage scale 0.08 on normal for Blade-Wind, Aethros, Stormtalon and both minibosses; health the reference values; veteran untuned` — the encounter simulator: at 1.0 the client's CreatureLevel x Group Prime damage killed a level-20 group in quest gear within 20-90 s whatever it did (a finding about the creature damage formula, GitHub enhancement); at 0.08 the simulated group clears every boss — `stormtalons-lair.json` (`tuning`) — designed (sim-tuned, client test)
+- `Thunder Cross every 30 s (first at 15 s), not 20` — with the X growing to 52 m it lands on the group every time it is not interrupted; 30 s leaves the barrier phase readable — `stormtalons-lair.json` (blade_wind) — guess
+- `Thundercall Channeler health 30,000 on normal (client formula 59,493, Jabbithole 70,956)` — at full health the barrier phase alone took 3.5 minutes in the simulator — `StormtalonsLair.Channeler` — designed (sim-tuned)
+
 ## Instanced maps (F4) and world entry (F7)
 
 The instance machinery (`BezgelorWorld.Instances`, `Instances.Rules`,
@@ -1807,6 +1840,9 @@ The scripting layer's own choices (`BezgelorWorld.Script`, `Zone.Scripts`,
 - `World boss natural respawn: uniformly 24-48 h after the zone instance starts or after the last kill` — "1-2 days" (official 2015 post); the zone keeps no persistent timer, so a restart starts a new wait — `Scripts.WorldBoss` (`natural_respawn_hours` in world-bosses.json) — designed (reference-based)
 - `World boss arrival: the public event starts, then the countdown objective's timer (Kraggar 120 s) before the boss spawns` — PublicEventObjective type 13 "... is reforming!" / "is coming" — `Scripts.WorldBoss` — derived timer, designed sequence
 - `A wiped world boss despawns and reforms after the same countdown, at full health` — objective 507 "$(creature) is reforming!" suggests it; retail behaviour unconfirmed — `Script.Encounter` (`despawn_on_reset`), `Scripts.WorldBoss` (`boss_reset`) — guess
+- `A wipe (evade) puts an encounter boss back as it spawned: flags (invulnerable, passive off), leash, auto-attacks, interrupt armor, no hold` — an encounter module's shield or Air Shift phase must not survive a wipe — `Script.Encounter.on_evade/1` — designed
+- `Encounter tuning applies when the boss spawns: maximum health (BaseHealth sent in ServerEntityPropertiesUpdate) and a damage scale on its damage-dealt multipliers (properties 141-143, read as 140 + damageType)` — the client's CreatureLevel x difficulty health (217,381 for every level-20 Group Prime) is far from the documented boss health; per-difficulty values in the JSON — `Script.Encounter` (`tuning`), `Zone.ScriptHooks` (`set_max_health`, `set_damage_scale`) — designed
+- `World supervisor race: starting an instance retries up to 5 times, 20 ms apart, when the world's supervisor stopped between lookup and start` — its registry entry can outlive it briefly; seen when one instance of a world stops and another starts at once — `Zone.InstanceSupervisor.start_instance/3` — designed
 - `World boss announcements ("is coming", "has arrived", "has been defeated") are System chat lines to the zone` — the public event UI comes with the public events feature — `Scripts.WorldBoss.announce/1` — designed, placeholder
 - `Kraggar's thresholds (75/50/25%), its phase openers (Tectonic Fracture) and ability cadences` — no published cadence; see the script block's basis — `world-bosses.json` (`kraggar.script`) — guess
 - `Portal reload and trigger hook need server.reload_data` — both change live zone behaviour; viewing needs server.view_logs — `Admin.ScriptsLive` — designed
@@ -3857,6 +3893,17 @@ the values are `Pvp.Rules.hold/0` (config `:pvp_hold` overrides each).
   online characters (the caller first); `fast` shortens the preparation to 10 s,
   the match to 10 minutes and the wave to 10 s.** Basis: designed for testing
   with few players. Where: `Matching.Commands`. Status: designed.
+
+## Encounter simulator
+
+`BezgelorWorld.EncounterSim` (Wave E Level 3 tooling); research doc
+`docs/research/2026-10-12-stormtalons-lair.md`.
+
+- `The group: Warrior tank, Medic healer, Stalker, Spellslinger and Engineer damage dealers at the instance's creature level` — one of each kind of role and range; the group finder's 1/1/3 — `EncounterSim.default_group/0` — designed
+- `Bots wear one level (level-2..level) green (else blue) item per armor slot of the class's armor type (light 1-6, medium 8-13, heavy 15-20) and a weapon of its type, lowest item id` — the quest gear a level-appropriate player wears — `EncounterSim.Kit.gear/2` — designed
+- `Bots have unlimited resources, act every 400 ms, run at 7 m/s, wait 2 s after the tank engages, step out of a telegraph with chance 0.7 when its cast gives 0.5 s or more, heal below 95%, interrupt whatever they attack when its interrupt armor isn't infinite` — a competent pick-up group's habits; resources unlimited so output is paced by cooldowns and cast times — `EncounterSim.Bot` — designed
+- `A wipe: the boss resets (up to 20 s), the bots wake at full health at their start; up to 3 pulls of 10 minutes` — `EncounterSim.run/1` — designed
+- `Kill targets for the published Stormtalon's Lair run: Blade-Wind 5 min, Aethros and Stormtalon 6 min, minibosses 4 min` — retail normal kills took 1.5-4 minutes; the bots are not players — `test/encounter_sim/stormtalons_lair_sim_test.exs` — designed
 
 ## Logging, testing and tooling
 

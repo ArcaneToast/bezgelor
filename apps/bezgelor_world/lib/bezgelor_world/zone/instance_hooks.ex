@@ -106,9 +106,19 @@ defmodule BezgelorWorld.Zone.InstanceHooks do
       display_info: s.display_info || 0,
       outfit_info: s.outfit_info || 0,
       instance_spawn: s.id,
+      # Instanced content doesn't come back once cleared (designed: retail
+      # dungeon trash stayed dead for the run; docs/design/designed-values.md).
+      respawn_time_ms: 0,
       stat_overrides: if(lvl = Map.get(s, :level) || level, do: [%{stat_id: 10, value: lvl}], else: [])
     }
-    |> then(&if(s.faction1, do: Map.merge(&1, %{faction1: s.faction1, faction2: s.faction2 || s.faction1}), else: &1))
+    |> then(fn d ->
+      # The research spawns carry no capture: the creature's own Creature2
+      # factionId (586 for the Pell of Stormtalon's Lair: hostile), unless given.
+      case s.faction1 || (s.entity_type in [nil, 0] && BezgelorWorld.CreatureProperties.faction(s.creature_id)) do
+        f when is_integer(f) -> Map.merge(d, %{faction1: f, faction2: s.faction2 || f})
+        _ -> d
+      end
+    end)
   end
 
   defp creature_level(doc, :veteran), do: get_in(doc, ["level", "veteran_creature_level"]) || creature_level(doc, :normal)
