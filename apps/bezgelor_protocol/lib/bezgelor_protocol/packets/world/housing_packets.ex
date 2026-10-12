@@ -291,6 +291,29 @@ defmodule BezgelorProtocol.Packets.World.Housing do
     |> PacketWriter.write_bits(p.state, 3)
   end
 
+  # 0x04FE: shown to a neighbour who harvested on the owner's plot: these items
+  # (the owner's share of the split) were sent to the owner. Count, then the
+  # item ids, then the counts (NexusForever order).
+  packet ServerHousingHarvestItemsSentToOwner, :server_housing_harvest_items_sent_to_owner,
+    items: [] do
+    w = Housing.u32(w, length(p.items))
+    w = Enum.reduce(p.items, w, fn {item_id, _count}, w -> Housing.u32(w, item_id) end)
+    Enum.reduce(p.items, w, fn {_item_id, count}, w -> Housing.u32(w, count) end)
+  end
+
+  # 0x053A: the unit (a u32 unit id; NexusForever writes 64 bits, the client reads 32)
+  # a usable decor (HousingDecorInfo.creature2IdActiveProp)
+  # spawned is attached to the decor item.
+  packet ServerHousingAttachUnitToDecorItem, :server_housing_attach_unit_to_decor_item,
+    residence_id: 0,
+    decor_id: 0,
+    unit_id: 0 do
+    w
+    |> Housing.identity(p.residence_id)
+    |> PacketWriter.write_bits(p.decor_id, 64)
+    |> Housing.u32(p.unit_id)
+  end
+
   # 0x0533: what the player may do on this residence (0 cannot edit, 1 can
   # edit, 2 it is theirs; NexusForever OwnershipType).
   packet ServerHousingOwnership, :server_housing_ownership, residence_id: 0, ownership: 0 do

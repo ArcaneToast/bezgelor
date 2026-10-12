@@ -1,0 +1,420 @@
+defmodule BezgelorWorld.Housing.PlugFlowTest do
+  @moduledoc """
+  Plugs through the real residence zone instance and the database: a harvest
+  plug is paid for (credits from its HousingContributionInfo), built, and its
+  nodes stand on the plot; the owner and neighbours harvest them with the
+  ordinary harvest flow (a visitor may not), a neighbour's yield is split with
+  the owner by mail and told with ServerHousingHarvestItemsSentToOwner; upkeep
+  runs out (the nodes go), the client's Repair pays and starts again; decor
+  buffs and the rested bonus work inside the house; usable decor spawns its
+  prop and tells the client with ServerHousingAttachUnitToDecorItem.
+  """
+  use BezgelorDb.DataCase
+
+  import BezgelorWorld.TestHelpers
+
+  alias BezgelorCore.{Entity, EntityId}
+  alias BezgelorDb.{Accounts, Characters, Realms}
+  alias BezgelorDb.Housing, as: Db
+  alias BezgelorProtocol.ClientOracle
+  alias BezgelorProtocol.Connection
+  alias BezgelorProtocol.Handler.{CharacterSelectHandler, WorldEntryHandler}
+  alias BezgelorWorld.{Housing, Instances, Tradeskills}
+  alias BezgelorWorld.Housing.{Commands, Plugs}
+  alias BezgelorWorld.Instances.Manager
+  alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
+
+  @open 625
+  @house 1229
+  @mining_plot_info 167
+  @mining_plot 2
+  @mining_plug 25
+
+  setup do
+    {:ok, account} = Accounts.create_account("plug#{System.unique_integer([:positive])}@test.com", "password123")
+
+    realm =
+      List.first(Realms.list_realms()) ||
+        elem(Realms.create_realm(%{name: "PlugRealm", address: "127.0.0.1", port: 24000, type: :pve}), 1)
+
+    make = fn prefix ->
+      {:ok, c} =
+        Characters.create_character(account.id, %{
+          realm_id: realm.id,
+          name: "#{prefix}#{System.unique_integer([:positive])}",
+          sex: 0,
+          race: 1,
+          class: 1,
+          faction_id: 166,
+          level: 14,
+          world_id: @open,
+          world_zone_id: 0,
+          location_x: 10.0,
+          location_y: 20.0,
+          location_z: 30.0
+        })
+
+      c
+    end
+
+    owner = make.("Owner")
+    visitor = make.("Visitor")
+
+    # Fast builds and a short upkeep for the test, a quick interior tick, a rest tick worth an hour.
+    env = [housing_build_ms: 40, housing_buff_tick_ms: 40, housing_rest_seconds_per_tick: 3600]
+    old = for {k, _} <- env, do: {k, Application.get_env(:bezgelor_world, k)}
+    Enum.each(env, fn {k, v} -> Application.put_env(:bezgelor_world, k, v) end)
+
+    on_exit(fn ->
+      for {k, v} <- old, do: if(v == nil, do: Application.delete_env(:bezgelor_world, k), else: Application.put_env(:bezgelor_world, k, v))
+      Application.delete_env(:bezgelor_world, :housing_upkeep_seconds)
+
+      for {world, id} <- [{@open, 1}] ++ Enum.map(Instances.list(), & &1.key) do
+        Instances.force_reset({world, id})
+        InstanceSupervisor.stop_instance(world, id)
+      end
+    end)
+
+    state = %Connection{connection_type: :world, state: :authenticated, buffer: <<>>, session_data: %{account_id: account.id}}
+    {:ok, owner: owner, visitor: visitor, state: state}
+  end
+
+  defp log_in(state, character) do
+    {:reply_multi_world_encrypted, [{:server_world_enter, _} | _], state} = CharacterSelectHandler.handle(<<character.id::little-64>>, state)
+    enter_world(state)
+  end
+
+  defp enter_world(state) do
+    {:reply_multi_world_encrypted, _packets, state} = WorldEntryHandler.handle(<<>>, state)
+    _ = Manager.call(:list)
+    state
+  end
+
+  # The owner at home: logged in, in the residence, with some credits.
+  defp at_home(state, owner, credits \\ 0) do
+    state = log_in(state, owner)
+    {_packets, state} = Commands.run(["home"], state)
+    state = enter_world(state)
+    if credits > 0, do: {:ok, _} = BezgelorDb.Inventory.modify_currency(owner.id, :gold, credits)
+    key = state.session_data.zone_key
+    {state, key, GenServer.whereis(Instance.via_tuple(elem(key, 0), elem(key, 1)))}
+  end
+
+  # A second player in the zone: forwards the packets it is sent, checked by the oracle.
+  defp forwarder(tag) do
+    test = self()
+
+    spawn_link(fn ->
+      loop = fn loop ->
+        receive do
+          {:"$gen_cast", {:send_packet, opcode, data}} -> send(test, {tag, opcode, data})
+          {:run, _from, _ref, _fun} -> :ok
+          _ -> :ok
+        end
+
+        loop.(loop)
+      end
+
+      loop.(loop)
+    end)
+  end
+
+  defp join(key, character, conn, position) do
+    character = Characters.get_character(character.id)
+
+    entity = %Entity{
+      guid: EntityId.player(character.id),
+      type: :player,
+      name: character.name,
+      level: character.level,
+      position: position,
+      rotation: {0.0, 0.0, 0.0},
+      health: 600,
+      max_health: 600
+    }
+
+    :ok = Instance.enter(key, entity, character, conn)
+    entity.guid
+  end
+
+  defp call(key, request), do: GenServer.call(Instance.via_tuple(elem(key, 0), elem(key, 1)), {:housing, request})
+  defp nodes(key, index \\ @mining_plot), do: elem(call(key, {:plug_nodes, index}), 1)
+  defp summary(key), do: call(key, :summary)
+
+  defp plug_request(state, rid, plug, operation, contributions \\ nil) do
+    Housing.zone_request(state.session_data, {
+      :plug,
+      %{
+        residence: {1, rid},
+        plot_info_id: @mining_plot_info,
+        plug_item_id: plug,
+        plug_facing: 2,
+        operation: operation,
+        contributions: contributions || List.duplicate([0, 0, 0, 0, 0], 5)
+      }
+    })
+  end
+
+  defp plot(rid), do: BezgelorDb.Repo.get_by(BezgelorDb.Schema.ResidencePlot, residence_id: rid, index: @mining_plot)
+  defp credits(character), do: BezgelorDb.Inventory.money(character.id)[1] || 0
+
+  defp oracle(opcode, data) do
+    if ClientOracle.available?(), do: assert(:ok = ClientOracle.accepts?(opcode, data), "#{opcode} rejected")
+    data
+  end
+
+  test "a mining plug: charged its price, built, its nodes stand; decay takes them, Repair brings them back; removing clears them",
+       %{owner: owner, state: state} do
+    Bezgelor.Events.TestHelpers.subscribe([:housing_plug_paid, :housing_plug_repaired, :housing_plug_decayed, :housing_plug_removed, :housing_refused])
+    {state, key, _pid} = at_home(state, owner)
+    rid = Housing.residence_of(owner.id).id
+    owner_id = owner.id
+
+    # Short of the 10,000 credits (Plug_CannotAfford 34): nothing is built.
+    plug_request(state, rid, @mining_plug, 1)
+    _ = summary(key)
+    assert_receive {:event, :housing_refused, %{residence_id: ^rid, result: 34}}
+    assert plot(rid).plug_item_id != @mining_plug
+    assert nodes(key) == []
+
+    {:ok, _} = BezgelorDb.Inventory.modify_currency(owner.id, :gold, 30_000)
+    Application.put_env(:bezgelor_world, :housing_upkeep_seconds, 2)
+    plug_request(state, rid, @mining_plug, 1)
+    _ = summary(key)
+
+    assert_receive {:event, :housing_plug_paid, %{character_id: ^owner_id, plug_item_id: @mining_plug, what: :place, credits: 10_000, items: []}}
+    assert credits(owner) == 20_000
+    assert %{plug_item_id: @mining_plug, build_state: 4} = plot(rid)
+
+    # The build finishes; the four nodes stand on the plot and the upkeep clock starts.
+    wait_until(fn -> length(nodes(key)) == 4 end, 3_000)
+    assert %{build_state: 1, upkeep_expires_at: %DateTime{}} = plot(rid)
+    assert Enum.all?(nodes(key), &(&1.kind == :mining and &1.plug_item_id == @mining_plug))
+
+    # Upkeep runs out: the nodes go, the client is told the plot has no time left.
+    assert_receive {:event, :housing_plug_decayed, %{residence_id: ^rid, plug_item_id: @mining_plug, plot: @mining_plot}}, 5_000
+    assert nodes(key) == []
+
+    # Repair while it still runs is refused (35); once decayed it costs the upkeep cost (10,000 credits).
+    Application.put_env(:bezgelor_world, :housing_upkeep_seconds, 600)
+    plug_request(state, rid, @mining_plug, 4)
+    _ = summary(key)
+    assert_receive {:event, :housing_plug_repaired, %{residence_id: ^rid, plot: @mining_plot}}
+    assert_receive {:event, :housing_plug_paid, %{what: :repair, credits: 10_000}}
+    assert credits(owner) == 10_000
+    wait_until(fn -> length(nodes(key)) == 4 end, 2_000)
+
+    plug_request(state, rid, @mining_plug, 4)
+    _ = summary(key)
+    assert_receive {:event, :housing_refused, %{residence_id: ^rid, result: 35}}
+    assert credits(owner) == 10_000
+
+    # Removing the plug removes the nodes.
+    plug_request(state, rid, 0, 2)
+    _ = summary(key)
+    assert_receive {:event, :housing_plug_removed, %{residence_id: ^rid, plug_item_id: @mining_plug}}
+    assert nodes(key) == []
+    assert plot(rid).upkeep_expires_at == nil
+  end
+
+  test "the owner gathers a node; a visitor may not; a neighbour does and the owner is mailed its share", %{owner: owner, visitor: visitor, state: state} do
+    Bezgelor.Events.TestHelpers.subscribe([:housing_harvest_shared, :harvest_gathered, :harvest_refused])
+    {state, key, pid} = at_home(state, owner)
+    rid = Housing.residence_of(owner.id).id
+
+    # The GM path places the plug free.
+    {_, state} = Commands.run(["plug", "#{@mining_plot}", "#{@mining_plug}"], state)
+    wait_until(fn -> length(nodes(key)) == 4 end, 3_000)
+    [first, second | _] = nodes(key)
+
+    # The harvest split: 50% to the owner. (Owner flags update through the zone.)
+    Housing.zone_request(state.session_data, {:flags, %{residence: {1, rid}, flags: 0, harvest_split: 2, garden_split: 0}})
+    _ = summary(key)
+
+    {:ok, _} = Tradeskills.learn(%{id: owner.id, name: owner.name}, 13, 0)
+    {:ok, _} = Tradeskills.learn(%{id: visitor.id, name: visitor.name}, 13, 0)
+
+    # A plain visitor: refused, the node stays.
+    vconn = forwarder(:visitor)
+    vguid = join(key, visitor, vconn, first.position)
+    Instance.activate_unit(key, vguid, first.guid, :plain)
+    Instance.loot_list(pid)
+    assert Enum.any?(nodes(key), &(&1.guid == first.guid))
+    assert_receive {:event, :harvest_refused, %{reason: :not_neighbour}}
+
+    # A neighbour: gathers it, the owner's half is mailed, the harvester is told.
+    {_, visitor_residence} = Housing.ensure_residence(visitor)
+    :ok = Db.link(rid, owner.id, visitor_residence.id, visitor.id)
+    call(key, :neighbours_changed)
+    mail_before = BezgelorDb.Mail.count(owner.id)
+
+    Instance.activate_unit(key, vguid, first.guid, :plain)
+    Instance.loot_list(pid)
+    refute Enum.any?(nodes(key), &(&1.guid == first.guid))
+
+    assert_receive {:event, :housing_harvest_shared, %{residence_id: ^rid, percent: 50, items: [[item, count] | _]}}
+    assert item > 0 and count > 0
+    assert BezgelorDb.Mail.count(owner.id) == mail_before + 1
+    assert_receive {:visitor, :server_housing_harvest_items_sent_to_owner, data}, 2_000
+    oracle(:server_housing_harvest_items_sent_to_owner, data)
+
+    # The harvester keeps the other half as pinatas.
+    assert %{drops: drops} = Instance.loot_list(pid)
+    assert Enum.any?(drops, &(&1.members == [vguid]))
+
+    # The owner's own harvest is not split (no mail, no message).
+    oguid = EntityId.player(owner.id)
+    Instance.update_entity_position(key, oguid, second.position)
+    mail_before = BezgelorDb.Mail.count(owner.id)
+    Instance.activate_unit(key, oguid, second.guid, :plain)
+    Instance.loot_list(pid)
+    refute Enum.any?(nodes(key), &(&1.guid == second.guid))
+    assert BezgelorDb.Mail.count(owner.id) == mail_before
+  end
+
+  test "a garden set to owner only shuts neighbours out", %{owner: owner, visitor: visitor, state: state} do
+    Bezgelor.Events.TestHelpers.subscribe([:harvest_refused])
+    {state, key, pid} = at_home(state, owner)
+    rid = Housing.residence_of(owner.id).id
+    {_, visitor_residence} = Housing.ensure_residence(visitor)
+    :ok = Db.link(rid, owner.id, visitor_residence.id, visitor.id)
+
+    {_, state} = Commands.run(["plug", "#{@mining_plot}", "8"], state)
+    wait_until(fn -> length(nodes(key)) == 6 end, 3_000)
+    call(key, :neighbours_changed)
+    Housing.zone_request(state.session_data, {:flags, %{residence: {1, rid}, flags: 0, harvest_split: 0, garden_split: 5}})
+    _ = summary(key)
+
+    [node | _] = nodes(key)
+    vguid = join(key, visitor, forwarder(:visitor), node.position)
+    Instance.activate_unit(key, vguid, node.guid, :plain)
+    Instance.loot_list(pid)
+    assert Enum.any?(nodes(key), &(&1.guid == node.guid))
+    assert_receive {:event, :harvest_refused, %{reason: :owner_only}}
+  end
+
+  test "inside the house the decor buffs go on and the rested pool grows; outside it doesn't", %{owner: owner, state: state} do
+    Bezgelor.Events.TestHelpers.subscribe([:housing_interior_buffs])
+    # (The pool is saved through the quest store: the database one, to read it back.)
+    old_store = Application.get_env(:bezgelor_world, :quest_store)
+    Application.put_env(:bezgelor_world, :quest_store, BezgelorWorld.Quest.DbStore)
+    on_exit(fn -> Application.put_env(:bezgelor_world, :quest_store, old_store) end)
+    {state, key, _pid} = at_home(state, owner)
+    rid = Housing.residence_of(owner.id).id
+
+    # A free-place decor with an interior buff, placed.
+    {info, spell} =
+      Enum.find(
+        for(d <- BezgelorData.Housing.decor_list(), d.housingDecorTypeId == 4, s = d.spell4IdInteriorBuff, s > 0 and s < 0xFFFF_FFFF, do: {d.id, s}),
+        fn _ -> true end
+      )
+
+    {_, state} = Commands.run(["decor", "add", "#{info}", "1"], state)
+    [%{id: decor_id}] = Db.load(rid).decor
+
+    Housing.zone_request(state.session_data, {
+      :decor_update,
+      1,
+      [
+        %{
+          residence: {1, rid},
+          id: decor_id,
+          decor_type: 4,
+          mannequin: 0,
+          flags: 0,
+          hook_index: 0,
+          plot_index: 0x7FFF_FFFF,
+          scale: 1.0,
+          position: {50.0, -700.0, -100.0},
+          rotation: {0.0, 0.0, 0.0, 1.0},
+          decor_info_id: info,
+          active_prop_unit_id: 0,
+          parent_id: 0,
+          colour_shift: 0,
+          use_service_token: false
+        }
+      ]
+    })
+
+    assert {:ok, %{placed: 1}} = summary(key)
+
+    # The owner stands on the plots at first (outside): no buffs, no rest.
+    oguid = EntityId.player(owner.id)
+    pool = fn -> Characters.get_character(owner.id).rest_bonus_xp || 0 end
+    before = pool.()
+    Process.sleep(150)
+    assert {:ok, buffs} = call(key, :interior)
+    assert Map.get(buffs, oguid) == nil
+    assert pool.() == before
+
+    # Into the house: the decor's spell goes on, the pool grows; the event says so.
+    Instance.update_entity_position(key, oguid, {-30_465.0, -1221.0, -30_464.0})
+    wait_until(fn -> match?({:ok, %{^oguid => %{spells: [^spell]}}}, call(key, :interior)) end, 3_000)
+    assert_receive {:event, :housing_interior_buffs, %{residence_id: ^rid, spells: [^spell], entered: true, rested_bonus: bonus}}
+    assert bonus > 0.19
+    wait_until(fn -> pool.() > before end, 3_000)
+    assert pool.() > before
+
+    # Out again: the buffs come off.
+    Instance.update_entity_position(key, oguid, {1573.0, -707.0, 1322.0})
+    wait_until(fn -> match?({:ok, buffs} when not is_map_key(buffs, oguid), call(key, :interior)) end, 3_000)
+    assert_receive {:event, :housing_interior_buffs, %{residence_id: ^rid, spells: [], entered: false}}
+  end
+
+  test "usable decor spawns its prop, tells the client, and crating it removes the prop", %{owner: owner, state: state} do
+    {state, key, pid} = at_home(state, owner)
+    rid = Housing.residence_of(owner.id).id
+    conn = forwarder(:visitor)
+    {:ok, other} = Characters.create_character(owner.account_id, %{realm_id: owner.realm_id, name: "Looker#{System.unique_integer([:positive])}", sex: 0, race: 1, class: 1, faction_id: 166, level: 14, world_id: @open, world_zone_id: 0, location_x: 1.0, location_y: 1.0, location_z: 1.0})
+    join(key, other, conn, {1573.0, -707.0, 1322.0})
+
+    {info, creature} =
+      Enum.find(
+        for(d <- BezgelorData.Housing.decor_list(), d.housingDecorTypeId == 4, d.creature2IdActiveProp > 0, BezgelorWorld.Housing.Props.display_info(d.creature2IdActiveProp), do: {d.id, d.creature2IdActiveProp}),
+        fn _ -> true end
+      )
+
+    {_, state} = Commands.run(["decor", "add", "#{info}", "1"], state)
+    [%{id: decor_id}] = Db.load(rid).decor
+
+    entry = fn type ->
+      %{
+        residence: {1, rid},
+        id: decor_id,
+        decor_type: type,
+        mannequin: 0,
+        flags: 0,
+        hook_index: 0,
+        plot_index: 0x7FFF_FFFF,
+        scale: 1.0,
+        position: {50.0, -700.0, -100.0},
+        rotation: {0.0, 0.0, 0.0, 1.0},
+        decor_info_id: info,
+        active_prop_unit_id: 0,
+        parent_id: 0,
+        colour_shift: 0,
+        use_service_token: false
+      }
+    end
+
+    Housing.zone_request(state.session_data, {:decor_update, 1, [entry.(4)]})
+    _ = summary(key)
+    assert {:ok, %{^decor_id => unit}} = call(key, :props)
+
+    # The prop stands at the decor's world position and the players are told.
+    assert %{entity: %{creature_id: ^creature, position: {x, _y, z}}} = Instance.get_creature(key, unit)
+    assert_in_delta x, 1472.0 + 50.0, 0.01
+    assert_in_delta z, 1440.0 - 100.0, 0.01
+    assert_receive {:visitor, :server_housing_attach_unit_to_decor_item, data}, 2_000
+    oracle(:server_housing_attach_unit_to_decor_item, data)
+    Instance.loot_list(pid)
+
+    # Back in the crate: the prop goes.
+    Housing.zone_request(state.session_data, {:decor_update, 1, [entry.(0)]})
+    _ = summary(key)
+    assert {:ok, props} = call(key, :props)
+    assert props == %{}
+    assert Instance.get_creature(key, unit) == nil
+  end
+
+end

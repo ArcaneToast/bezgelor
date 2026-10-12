@@ -47,7 +47,8 @@ defmodule BezgelorWorld.Housing.Residence do
 
     plots =
       Map.new(loaded(row.plots), fn p ->
-        {p.index, Map.take(p, [:index, :plot_info_id, :plug_item_id, :plug_facing, :build_state])}
+        {p.index,
+         Map.take(p, [:index, :plot_info_id, :plug_item_id, :plug_facing, :build_state, :upkeep_expires_at])}
       end)
 
     neighbours =
@@ -168,12 +169,26 @@ defmodule BezgelorWorld.Housing.Residence do
   end
 
   @doc "ServerHousingPlots' entries."
-  def packet_plots(r) do
+  def packet_plots(r, now \\ DateTime.utc_now()) do
     r.plots
     |> Map.values()
     |> Enum.sort_by(& &1.index)
-    |> Enum.map(&Map.take(&1, [:index, :plug_item_id, :plug_facing, :plot_info_id, :build_state]))
+    |> Enum.map(fn plot ->
+      plot
+      |> Map.take([:index, :plug_item_id, :plug_facing, :plot_info_id, :build_state])
+      |> Map.put(:upkeep_time, upkeep_seconds(plot, now))
+    end)
   end
+
+  @doc """
+  Seconds until a plot's plug decays (the Lua's `GetTimeRemaining`; 0.0 once it
+  has, when the plot needs repair), 0.0 for a plug without upkeep.
+  """
+  @spec upkeep_seconds(map(), DateTime.t()) :: float()
+  def upkeep_seconds(%{upkeep_expires_at: %DateTime{} = at}, now),
+    do: max(DateTime.diff(at, now, :second), 0) / 1
+
+  def upkeep_seconds(_plot, _now), do: 0.0
 
   @doc "ServerHousingResidenceDecor's entry for one decor."
   def packet_decor(r, d) do

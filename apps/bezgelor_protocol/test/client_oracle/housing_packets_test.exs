@@ -165,6 +165,26 @@ defmodule BezgelorProtocol.ClientOracle.HousingPacketsTest do
       check(%P.ServerHousingCrateAllDecorOnPlot{residence_id: 42, plot_index: 3})
     end
 
+    test "ServerHousingHarvestItemsSentToOwner (0x04FE): count, item ids, counts" do
+      payload = check(%P.ServerHousingHarvestItemsSentToOwner{items: [{81_821, 2}, {81_822, 1}]})
+      # u32 count, two u32 item ids, two u32 counts
+      assert byte_size(payload) == 20
+      check(%P.ServerHousingHarvestItemsSentToOwner{items: [{14_700, 5}]})
+    end
+
+    test "ServerHousingAttachUnitToDecorItem (0x053A): residence identity, decor id, unit id" do
+      check(%P.ServerHousingAttachUnitToDecorItem{residence_id: 42, decor_id: 1001, unit_id: 0x2000_0007})
+    end
+
+    test "ServerHousingPlots (0x04E1) with upkeep: a plug that ran out and one with time left" do
+      plots = [
+        %{index: 0, plug_item_id: 25, plug_facing: 2, plot_info_id: 165, build_state: 1, upkeep_time: 0.0},
+        %{index: 1, plug_item_id: 28, plug_facing: 0, plot_info_id: 166, build_state: 1, upkeep_time: 2_592_000.0}
+      ]
+
+      check(%P.ServerHousingPlots{residence_id: 42, plots: plots})
+    end
+
     test "ServerShowActionBar (0x016C): the housing bar" do
       payload =
         check(%P.ServerShowActionBar{

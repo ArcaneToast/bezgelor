@@ -104,6 +104,7 @@ defmodule BezgelorWorld.HandlerRegistration do
     {:client_housing_visit, BezgelorWorld.Handler.HousingHandler.Visit},
     {:client_housing_edit_mode, BezgelorWorld.Handler.HousingHandler.EditMode},
     {:client_housing_door_interaction, BezgelorWorld.Handler.HousingHandler.DoorInteraction},
+    {:client_housing_place_decor, BezgelorWorld.Handler.HousingHandler.PlaceDecor},
     # Travel (NexusForever ClientRapidTransportHandler)
     {:client_rapid_transport, RapidTransportHandler},
     # Flight-path taxis (from the client; not in NexusForever)

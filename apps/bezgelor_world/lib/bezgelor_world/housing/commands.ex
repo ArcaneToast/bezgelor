@@ -143,7 +143,8 @@ defmodule BezgelorWorld.Housing.Commands do
           plot_info_id: plot_info_id,
           plug_item_id: plug_id,
           plug_facing: facing,
-          operation: 1
+          operation: 1,
+          free: true
         }
       })
 
@@ -166,7 +167,8 @@ defmodule BezgelorWorld.Housing.Commands do
           plot_info_id: plot_info_id,
           plug_item_id: 0,
           plug_facing: 4,
-          operation: 2
+          operation: 2,
+          free: true
         }
       })
 

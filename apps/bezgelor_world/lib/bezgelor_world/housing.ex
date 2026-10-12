@@ -25,7 +25,7 @@ defmodule BezgelorWorld.Housing do
   alias BezgelorDb.Housing, as: Db
   alias BezgelorProtocol.PacketWriter
   alias BezgelorProtocol.Packets.World.Housing, as: P
-  alias BezgelorWorld.Housing.{Residence, Rules}
+  alias BezgelorWorld.Housing.{Plugs, Residence, Rules}
   alias BezgelorWorld.Instances.Manager
 
   require Logger
@@ -413,15 +413,15 @@ defmodule BezgelorWorld.Housing do
 
   @doc """
   ClientHousingVendorList: the plugs (FABkits and houses) the plug vendor
-  offers: every HousingPlugItem not flagged internal (0x2), free (designed:
-  plug prices aren't in the tables; NexusForever sends every row).
+  offers: every HousingPlugItem not flagged internal (0x2), with its credit
+  price (the Money rows of its HousingContributionInfo; `Housing.Plugs.cost/1`).
   """
   @spec vendor_list() :: list()
   def vendor_list do
     plugs =
       for plug <- Data.plugs(),
           Rules.vendor_plug?(plug),
-          do: %{plug_item_id: plug.id, cost: 0, flags: 0}
+          do: %{plug_item_id: plug.id, cost: Plugs.list_price(plug), flags: 0}
 
     [%P.ServerHousingVendorList{plugs: Enum.sort_by(plugs, & &1.plug_item_id), list_type: 0}]
   end

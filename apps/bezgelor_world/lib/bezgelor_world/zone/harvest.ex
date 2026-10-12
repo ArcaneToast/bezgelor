@@ -22,6 +22,11 @@ defmodule BezgelorWorld.Zone.Harvest do
   harvester's gathering tradeskill gets its tier's XP
   (`BezgelorWorld.Tradeskills.award_xp/4`).
 
+  Nodes of a residence's harvest plugs (`Zone.HousingPlugs`) go through the same
+  flow, with two additions: only the owner, roommates and neighbours may gather
+  them, and a neighbour's yield is split with the owner by the residence's
+  harvest or garden split.
+
   The zone calls `used/4` from its activation hooks and `respawn/2` from the
   `{:harvest_respawn, spawn_def}` timer, which dies with the zone.
   """
@@ -33,7 +38,7 @@ defmodule BezgelorWorld.Zone.Harvest do
   alias BezgelorWorld.Harvest.Yields
   alias BezgelorWorld.Spell.Prerequisite
   alias BezgelorWorld.Tradeskills.Rules
-  alias BezgelorWorld.Zone.{Creatures, Loot}
+  alias BezgelorWorld.Zone.{Creatures, HousingPlugs, Loot}
   alias Bezgelor.Events
 
   require Logger
@@ -72,13 +77,15 @@ defmodule BezgelorWorld.Zone.Harvest do
          true <- (state.player_info[guid][:ghost] == nil) || {:error, :dead},
          true <- Interaction.distance(position, node.position) <= Interaction.range() || {:error, :out_of_range},
          tiers = Tradeskills.tiers(cid),
-         true <- can_harvest?(info, character, tiers) || {:error, :tradeskill_tier} do
+         true <- can_harvest?(info, character, tiers) || {:error, :tradeskill_tier},
+         :ok <- HousingPlugs.permit(state, guid, spawn_def) do
       state = credit.(state, guid, node.guid)
       zone_creatures = Creatures.remove(state.zone_creatures, node.guid)
       state = %{state | zone_creatures: zone_creatures}
       schedule_respawn(spawn_def)
 
-      drops = Yields.roll(info)
+      # A node on a residence's plot: a neighbour's yield is split with the owner.
+      drops = state |> HousingPlugs.harvested(guid, spawn_def, Yields.roll(info))
       state = Loot.harvested(state, guid, node, drops)
 
       {ts, tier} = if info, do: {info.tradeskill_id, info.tier}, else: {nil, nil}
@@ -107,7 +114,8 @@ defmodule BezgelorWorld.Zone.Harvest do
       state
     else
       {:error, reason} ->
-        cid = get_in(state.player_info, [guid, :character, :id])
+        # (The character is an Ecto struct in the real game: no Access.)
+        cid = state.player_info |> Map.get(guid, %{}) |> Map.get(:character) |> then(&(&1 && Map.get(&1, :id)))
         Logger.warning("[Harvest] #{cid || guid} can't gather #{node.creature_id} (#{node.guid}): #{reason}", zone_id: state.zone_id)
         Events.emit(:harvest_refused, %{character_id: cid, creature_id: node.creature_id, reason: reason})
         state
@@ -131,6 +139,8 @@ defmodule BezgelorWorld.Zone.Harvest do
 
   @doc "A gathered node comes back (the `{:harvest_respawn, spawn_def}` timer)."
   @spec respawn(map(), map()) :: map()
+  def respawn(state, %{housing: _} = spawn_def), do: HousingPlugs.respawn(state, spawn_def)
+
   def respawn(state, spawn_def) do
     {_, zone_creatures} = Creatures.spawn_dynamic(state.zone_creatures, spawn_def)
     %{state | zone_creatures: zone_creatures}
