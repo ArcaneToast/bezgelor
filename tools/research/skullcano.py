@@ -797,7 +797,11 @@ def main():
     keep_ids = {'sk-tugga', 'sk-tugga-pot', 'sk-thunderfoot', 'sk-octog', 'sk-hauling-platform', 'sk-gruhar', 'sk-stash',
                 'sk-mordechai', 'sk-terraformer', 'sk-exit'}
     keep = [s for s in doc['spawns'] if s['id'] in keep_ids]
-    spawns = keep + trash_spawns() + object_spawns() + path_spawns()
+    boat = spawn_entry('sk-exit-boat', {N: 32419}, 'Leave Skullcano', [637.22, -997.55, -219.49], 167.7,
+                       'Creature2 32419 "Leave Skullcano - Exit Unit Boat" (InstancePortal 27): the boat at the landing, 5 m from the start WL17870, so that a group can leave before the first pull (guess). '
+                       'Entity type 14 (portal) with the display of the entrance portal of the Ruins of Kel Voreth (guess).',
+                       role='portal', entity_type=14, display_info=22237)
+    spawns = keep + [boat] + trash_spawns() + object_spawns() + path_spawns()
     for s in spawns:
         ids = s['creature_id']
         first = (ids.get(N) or ids.get(V)) if isinstance(ids, dict) else ids

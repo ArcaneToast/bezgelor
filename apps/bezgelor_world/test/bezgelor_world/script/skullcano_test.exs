@@ -184,6 +184,10 @@ defmodule BezgelorWorld.Script.SkullcanoTest do
       assert {:ok, %{direction: :exit}} = BezgelorWorld.Instances.portal(40_772)
       assert {:ok, %{direction: :exit}} = BezgelorWorld.Instances.portal(32_419)
 
+      for id <- ["sk-exit", "sk-exit-boat"] do
+        assert %{entity_type: 14} = Enum.find(Instances.spawns(doc(), :normal), &(&1.id == id)), "exit portal unit #{id}"
+      end
+
       for id <- [24_493, 24_475, 24_486, 24_489] do
         assert %{tier: :group_boss} = BezgelorWorld.Loot.Profile.for_creature(id, 35), "creature #{id}"
       end

@@ -2951,7 +2951,7 @@
     -550.41
    ],
    "yaw": 0,
-   "basis": "Objective 339 (Script, TG2616 \"e340 Path Selector\" -> Creature2 24695 Chasm Branch Door) anchored at WorldLocation2 18143. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path.",
+   "basis": "Objective 339 (Script, TG2616 \"e340 Path Selector\" -> Creature2 24695 Chasm Branch Door) anchored at WorldLocation2 18143. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path.",
    "provenance": "derived"
   },
   {
@@ -2964,7 +2964,7 @@
     -533.77
    ],
    "yaw": 0,
-   "basis": "Objective 340 (TG2617 -> Creature2 24694 Cave Branch Door) anchored at WorldLocation2 18153. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path.",
+   "basis": "Objective 340 (TG2617 -> Creature2 24694 Cave Branch Door) anchored at WorldLocation2 18153. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path.",
    "provenance": "derived"
   },
   {
@@ -2997,7 +2997,7 @@
    "yaw": 0.0,
    "encounter": "tugga",
    "role": "boss",
-   "basis": "Objective 321 anchor (derived).; Stew-Shaman Tugga (optional boss) Tugga always spawns (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Tugga always spawns (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Tugga always spawns (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Tugga always spawns (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Tugga always spawns (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano).",
+   "basis": "Objective 321 anchor (derived).; Stew-Shaman Tugga (optional boss) Tugga always spawns (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Tugga always spawns (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Tugga always spawns (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Tugga always spawns (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Tugga always spawns (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Tugga always spawns (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano).",
    "provenance": "guess",
    "faction1": 868,
    "faction2": 868
@@ -3175,6 +3175,26 @@
    "faction2": 219,
    "entity_type": 14,
    "display_info": 22237
+  },
+  {
+   "id": "sk-exit-boat",
+   "creature_id": {
+    "normal": 32419
+   },
+   "name": "Leave Skullcano",
+   "position": [
+    637.22,
+    -997.55,
+    -219.49
+   ],
+   "yaw": 167.7,
+   "basis": "Creature2 32419 \"Leave Skullcano - Exit Unit Boat\" (InstancePortal 27): the boat at the landing, 5 m from the start WL17870, so that a group can leave before the first pull (guess). Entity type 14 (portal) with the display of the entrance portal of the Ruins of Kel Voreth (guess).",
+   "role": "portal",
+   "entity_type": 14,
+   "display_info": 22237,
+   "faction1": 219,
+   "faction2": 219,
+   "provenance": "guess"
   },
   {
    "id": "sk-a1-1",
