@@ -148,6 +148,10 @@ defmodule BezgelorWorld.Zone.PvpHooks do
     state = state |> Map.put(:pvp, pvp) |> set_active(false)
     state = ScriptHooks.pvp_finish(state, winner, reason, effect)
 
+    # Nobody stays dead for the rest of the close timer: the dead come back at their start.
+    state =
+      Enum.reduce(dead_members(state), state, fn {guid, team}, s -> effect.(s, {:pvp_respawn, guid, team}) end)
+
     # The scoreboard's numbers go to the Matching.Manager for the rewards.
     BezgelorWorld.Matching.Manager.pvp_report({state.zone_id, state.instance_id}, report(state))
     state
@@ -341,10 +345,7 @@ defmodule BezgelorWorld.Zone.PvpHooks do
   def wave(%{pvp: %{state: :in_progress} = pvp} = state, effect) do
     state = Map.put(state, :pvp, schedule_wave(%{pvp | wave_ref: nil}))
 
-    dead =
-      for {guid, %{pvp_team: team, ghost: ghost}} <- state.player_info,
-          team != nil and ghost != nil,
-          do: {guid, team}
+    dead = dead_members(state)
 
     if dead != [], do: Logger.info("[Pvp] match #{pvp.match_id}: respawn wave for #{length(dead)}", zone_id: state.zone_id)
     :telemetry.execute([:bezgelor, :pvp, :wave], %{count: length(dead)}, %{match_id: pvp.match_id})
@@ -353,6 +354,11 @@ defmodule BezgelorWorld.Zone.PvpHooks do
   end
 
   def wave(state, _effect), do: state
+
+  # Members of a team who are dead (ghosts), as `{guid, team}`.
+  defp dead_members(state) do
+    for {guid, %{pvp_team: team, ghost: ghost}} <- state.player_info, team != nil and ghost != nil, do: {guid, team}
+  end
 
   # -- stats -------------------------------------------------------------------------------------
 

@@ -2867,7 +2867,8 @@ role checks, proposals and leaving; everything below is ours unless it says NF.
   NF-default.
 - **Teams are single-faction for all matched content** (NF: adventures and
   open arenas only). Basis: the server has no temporary faction, so Exiles
-  and Dominion in one team could not heal each other. Where:
+  and Dominion in one team could not heal each other (battlegrounds are two
+  faction teams of their own, see "Battlegrounds"). Where:
   `Rules.single_faction?/1` (`:matching_cross_faction` lifts it). Status: NF
   deviation.
 - **Roles (one tank, one healer, three damage dealers) are enforced for
@@ -2978,6 +2979,174 @@ Expeditions (`Scripts.Expedition`, `public_event_expeditions.json`,
   Plunderer, 30 hive creatures stand along the mine between two anchors, the
   mining-charge medal (4696) is not offered (no objects).** Status: designed
   (guess labels in the data).
+
+## Battlegrounds (Walatiki Temple)
+
+Rated and unrated battlegrounds in the group finder (`Matching.Pvp`,
+`BezgelorWorld.Pvp.*`, `Zone.PvpHooks`, `Scripts.WalatikiTemple`;
+docs/research/2026-10-12-battlegrounds.md). Each entry names its source:
+**derived** (a client table or the client's Lua says it), **reference** (the
+public record, a 2014 guide) or **guess**. NF means NexusForever.
+
+### Teams and the queue
+
+- **Teams are the two factions: Dominion is Red, Exile is Blue; a GM match puts
+  its players on the teams in turn, whatever their faction.** Basis: derived
+  from the stolen-mask carrier spells (the thief of the Red totem's mask carries
+  "Exile Moodie Mask Carrier" 1490, of the Blue totem's "Dominion..." 1488);
+  NF assigns colours at random. Where: `Pvp.Rules.faction_team_for_player/1`,
+  `Core.force_match/5`. Status: designed.
+- **Members get the temporary faction of their team (Faction2 391 Red, 392
+  Blue; mutually Reviled in `Faction2Relationship`) on entering the map, sent
+  to everyone with ServerEntityFaction.** Basis: derived; same as NF
+  (`Match.MatchEnter`). Where: `Zone.PvpHooks.entered/3`. Status: NF-default.
+- **A battleground needs a full team of each faction (10 for Walatiki); after
+  the oldest request has waited 3 minutes it starts with at least 5 per side,
+  the larger side trimmed (newest requests first) to the smaller.** Basis:
+  guess; the retail rule is not on record; a small server needs a way to start.
+  Where: `Pvp.Rules.fill_timeout_ms/0` (`:pvp_fill_timeout_ms`), `min_per_side/0`
+  (`:pvp_min_per_side`), `Matching.Matcher.try_pvp/4`. Status: to tune.
+- **"Don't find others" does nothing in a battleground; there is no group, the
+  match's instance belongs to the match (`{:match, id}`) and players keep their
+  own groups.** Basis: designed (NF forms a team group). Where:
+  `Matching.Manager.make_instance/2`. Status: designed.
+- **Rated battlegrounds (match type 5), arenas and warplots are not offered**
+  (UnableToQueue). Basis: no ratings or maps yet. Where: `Rules.pvp_built?/1`.
+  Status: designed (leftover issue).
+
+### The match
+
+- **Preparation: nobody can hurt anybody (no gate; the players can walk where
+  they like). Its length, the match length and the respawn wave come from the
+  game type** (Walatiki 90 s, 30 min, 30 s; the Halls 60 s, 10 min, 20 s).
+  Basis: derived (`MatchingGameType` `preparationTimeMS`, `matchTimeMS`,
+  `matchingRulesData00` of rules WaveRespawn). Where: `Pvp.Rules.prep_ms/1`,
+  `match_ms/1`, `wave_ms/1` (config `:pvp_prep_ms`, `:pvp_match_ms`,
+  `:pvp_wave_ms` override), `Zone.PvpHooks.hit_allowed?/3`. Status: derived;
+  the missing gate is a guess.
+- **The match waits 10 s for everyone to arrive before the preparation
+  (earlier if all are in).** Basis: NF `PvpMatch.SetState`. Where:
+  `Pvp.Rules.entry_wait_ms/0`. Status: NF-default.
+- **At the time limit the map script names the winner (more masks wins, equal
+  is a draw); if it does not answer within 10 s the match is a draw.** Basis:
+  NF always declares a draw at the time limit; a team ahead should win. Where:
+  `Scripts.WalatikiTemple.on_pvp_match_state/2`, `Matching.Pvp.tick/3`. Status:
+  NF deviation.
+- **A side with nobody left in the match loses at once; a side with nobody
+  inside for 60 s (all disconnected) forfeits.** Basis: designed; NF has
+  neither. Where: `Matching.Pvp.left/5`, `forfeit_check/3`,
+  `Pvp.Rules.forfeit_grace_ms/0`. Status: to tune.
+- **Deserters: a player who leaves a match under way (Leave button, exit,
+  leaving the group) cannot queue for battlegrounds for 15 minutes and is shown
+  the time (ServerMatchingPenaltyUpdated). A logout or crash is not desertion
+  (the place is kept).** Basis: guess (nothing on record for WildStar; WoW's
+  Deserter debuff is the usual shape). Where: `Pvp.Rules.deserter_ms/0`
+  (`:pvp_deserter_ms`), `Matching.Pvp.left/5`. Status: to tune.
+- **No vote to kick, replacements or surrender in a battleground.** Basis: the
+  client's scoreboard Lua shows a Surrender button only for warplots; kicks and
+  backfill would unbalance a faction match. Where: `Matching.Match`. Status:
+  designed.
+- **The result is announced after the scoreboard: the zone ends the map's
+  public event (PublicEventEnd), reports the stats, then the finder sends
+  MatchPvpFinished and MatchFinished and pays.** Basis: derived from
+  `PublicEventStats.lua` (`OnPVPMatchFinished` returns when the scoreboard is
+  closed). NF sends the result first. If the zone does not report within 10 s
+  the result is announced anyway. Where: `Matching.Pvp.finish/5`, `report/4`,
+  `tick/3`. Status: NF deviation.
+- **Preparation `TimeElapsed` in PvpStateInitial / PvpStateUpdated is the time
+  since the state began.** Basis: guess (NF sends a value derived from its timer
+  that reads as the remaining time). Where: `Matching.Pvp.elapsed/2`. Status:
+  to tune (client test).
+
+### Deaths and respawn
+
+- **The dead wait for the next wave (every 30 s in Walatiki) and come back at
+  their team's start with full health; the client's Death window closes itself
+  for wave respawn matches. Anyone still dead when the match ends is revived
+  at once.** Basis: derived (`Death.lua` closes the dialog for `WaveRespawn`;
+  the interval is the table's); the full health and the start are guesses.
+  Where: `Zone.PvpHooks.wave/2`, `Zone.Instance` (`revive/4`). Status: derived,
+  guess for health.
+- **Assists: the players of the killer's team who damaged the victim in the 10
+  seconds before its death.** Basis: guess. Where: `Pvp.Rules.assist_window_ms/0`.
+  Status: to tune.
+- **The death notice (kill board) goes to the members of the match only; the
+  reason is "killed by a player" or "other".** Basis: derived layout
+  (ServerMatchingPvpKillNotification); the audience is a guess. Where:
+  `Zone.PvpHooks.died/4`. Status: designed.
+
+### Walatiki Temple: capture the mask
+
+- **First to 5 masks wins.** Basis: derived (objectives 775 and 776, "Collect
+  Five Moodie Masks", event 217). Where: `Pvp.Rules.mask/0` (`:pvp_mask`).
+  Status: derived.
+- **Activating a mask or totem is instant on the server (the client plays the 3
+  second cast and the 5 unit range; the server allows 5 plus 3 units of drift);
+  it is not interrupted by damage.** Basis: derived (Creature2
+  `activateSpellCastTime` 3000, range 5; the public record says a telegraph
+  interrupts it, not built). Where: `Scripts.WalatikiTemple.on_activate/4`.
+  Status: designed (leftover issue).
+- **Neutral Moodie Masks: one at a time (the tracker has one neutral icon), the
+  first when the gates open, the next 120 s after one is placed, at the four
+  WorldLocation2 circles around the centre in turn; a dropped neutral mask goes
+  back to a spawn point after 60 s.** Basis: reference ("one of four locations
+  around the bridge and bowl", "every couple of minutes"); the return timer and
+  one-at-a-time are guesses. Where: `Pvp.Rules.mask/0`, `Pvp.Mask`. Status: to tune.
+- **Stealing: an enemy player activates the totem of the other team while its
+  mask is at home. A dropped stolen mask goes back to its totem after 30 s; its
+  owner's team sends it home at once by activating it; the thief's team can take
+  it up again.** Basis: reference (steal at the mask stand; the carrier drops
+  the mask on death) and the tracker's events (`FlagRecovered`,
+  `FlagStolenDroppedCollected`); the 30 s is a guess. Where: `Pvp.Mask`.
+  Status: to tune.
+- **A mask can be placed (neutral or stolen) at the team's own totem whether or
+  not the team's own mask is at home.** Basis: guess (retail unknown). Where:
+  `Pvp.Mask.socket/4`. Status: to tune.
+- **A carrier gets the carrier spell (39857 neutral, 1488 or 1490 stolen: Sprint
+  and Dash disabled) and loses it on placing, dying, leaving the zone.** Basis:
+  derived (`PublicEventObjectiveGatherResource` 6 and 7). The public record also
+  says carriers move slower; the spell tables do not show it. Where:
+  `Scripts.WalatikiTemple`. Status: derived.
+- **Totem and mask positions: the base centres (WorldLocation2 25090 at z=-40 and
+  25091 at z=294 for the totems), team starts behind them (7190, 7191); Red
+  at the south base, Blue at the north.** Basis: guess (the map is symmetric
+  about z=127; the table does not label its WorldLocation2 rows). Where:
+  `priv/data/instances/walatiki-temple.json`. Status: guess (client test).
+- **Totems and masks are invulnerable, passive and stationary objects.** Basis:
+  designed. Where: `Scripts.WalatikiTemple`. Status: designed.
+- **Stats: Masks Placed (custom stat 0) and Masks Stolen (custom stat 1) for
+  the scoreboard; the kill streak stat is the best streak of the match.** Basis:
+  derived (`PublicEventCustomStat` texts); the streak rule is a guess. Where:
+  `Zone.PvpHooks`. Status: designed.
+- **The map's public event 217 starts when the match is set up, every player of
+  the instance joins the team of their temporary faction (391 to team 6, 392 to
+  team 7), it pays no public event reward and does not idle out for an hour.**
+  Basis: derived teams; the rest designed. Where: `public_event_pvp.json`,
+  `Zone.PublicEvents`. Status: designed.
+
+### Rewards, PvP Power and Defense
+
+- **Reward: Prestige 100 for a win, 60 for a draw, 40 for a loss, plus 2 per
+  kill, 1 per assist and 10 per mask placed; experience and credits as a quest
+  of difficulty 4 (win) or 3 at the player's level.** Basis: guess; the tables
+  name the reward rotation content (38 to 40) but give no figures, and retail
+  values are not on record. Prestige is currency 5 (cap 12000 in `CurrencyType`).
+  Where: `Pvp.Rules.rewards/1`, `Pvp.Rewards`. Status: to tune.
+- **PvP Power (UnitProperty2 48) multiplies damage and healing between players
+  of a running match and PvP Defense (49) divides damage: each 1000 rating is
+  +10% at level 50 (scaled by 50/level), capped at 50%; healing gets Power only.**
+  Basis: guess (the client has no formula; the public record says Power later
+  affected healing). Where: `Pvp.Rules.power_factor/3`, `Pvp.Combat`. Status:
+  to tune.
+- **The reward goes to whoever is in the match at the end; a deserter gets none.**
+  Basis: designed. Where: `Matching.Pvp.announce/4`. Status: designed.
+
+### Testing
+
+- **`!matching force <mapId> [fast] [name ...]`: starts a match with the named
+  online characters (the caller first); `fast` shortens the preparation to 10 s,
+  the match to 10 minutes and the wave to 10 s.** Basis: designed for testing
+  with few players. Where: `Matching.Commands`. Status: designed.
 
 ## Logging, testing and tooling
 

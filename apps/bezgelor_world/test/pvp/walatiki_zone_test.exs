@@ -83,6 +83,13 @@ defmodule BezgelorWorld.Pvp.WalatikiZoneTest do
 
   defp carried(zone, guid), do: Map.get(mask_state(zone).carrying, guid)
 
+  defp has_aura?(zone, guid, spell4_id) do
+    case Instance.spell_state(zone, guid) do
+      %{auras: auras} -> Enum.any?(auras, fn a -> (a[:spell4_id] || a["spell4_id"]) == spell4_id end)
+      _ -> false
+    end
+  end
+
   defp move(zone, player, position), do: Instance.player_moved(zone, player, position, {0.0, 0.0, 0.0})
 
   defp hurt(zone, who, amount, source), do: trigger(zone, "Helper", :on_signal, [:hurt, {who, amount, source}])
@@ -164,6 +171,8 @@ defmodule BezgelorWorld.Pvp.WalatikiZoneTest do
       activate(zone, red, @neutral, @mask_pos)
       assert eventually(fn -> carried(zone, red) end, 3_000)
       assert creatures_of(zone, @neutral, @mask_pos, 50.0) == []
+      # the carrier spell (Sprint and Dash disabled) is on the player
+      assert eventually(fn -> has_aura?(zone, red, 39_857) end, 3_000)
 
       move(zone, red, @red_totem_pos)
       activate(zone, red, @red_totem, @red_totem_pos)
@@ -171,6 +180,8 @@ defmodule BezgelorWorld.Pvp.WalatikiZoneTest do
       assert eventually(fn -> objective_count(zone, 775) == 1 end, 3_000)
       assert objective_count(zone, 776) == 0
       assert carried(zone, red) == nil
+      # scoring takes the carrier spell off
+      assert eventually(fn -> not has_aura?(zone, red, 39_857) end, 3_000)
 
       # collected (55) and socketed (56) reached the match
       assert [55, 56] -- lua_ids(collect_packets(500)) == []
@@ -307,6 +318,15 @@ defmodule BezgelorWorld.Pvp.WalatikiZoneTest do
       assert eventually(fn -> Instance.pvp_info(zone).stats[@red_cid].kills == 1 end, 3_000)
       assert Instance.pvp_info(zone).stats[@red_cid].kill_streak == 1
       assert Instance.pvp_info(zone).stats[@blue_cid].deaths == 1
+    end
+
+    test "the dead come back when the match ends, not stuck for the close timer", %{zone: zone, red: red, blue: blue} do
+      begin_match(zone, %{wave_ms: 100_000})
+      hurt(zone, blue, 5_000, red)
+      assert eventually(fn -> Instance.pvp_info(zone).stats[@blue_cid].deaths == 1 end, 3_000)
+      assert match?({:ok, %{health: 0}}, Instance.get_entity(zone, blue))
+      Instance.pvp(zone, {:finish, 0, :completed})
+      assert eventually(fn -> match?({:ok, %{health: h}} when h > 0, Instance.get_entity(zone, blue)) end, 3_000)
     end
 
     test "deaths in the preparation count for nothing", %{zone: zone, red: red, blue: blue} do
