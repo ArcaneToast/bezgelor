@@ -61,3 +61,10 @@ Moving to a maintained renderer (MDEx or similar) would remove the need.
 ## Retired packages
 
 `mix hex.audit` lists one: `earmark 1.4.49` (deprecated, see above).
+
+## Confirmed not applicable (checked 2026-10-12)
+
+- **cloak EEF-CVE-2026-95105 (HIGH):** affects `Cloak.Ciphers.AES.CTR` (no MAC). Our vault (`BezgelorDb.Vault`, `config/config.exs`) uses only `Cloak.Ciphers.AES.GCM`, which authenticates its ciphertext.
+- **cloak_ecto EEF-CVE-2026-94206 (MEDIUM):** affects the `Cloak.Ecto.PBKDF2` field type, which ignores its iteration count. We don't use it: `grep` finds no `Cloak.Ecto.PBKDF2` or `Cloak.Fields` in the code. Our TOTP backup-code hashes use our own PBKDF2-HMAC-SHA256 with the configured iteration count (`BezgelorCrypto.Totp`).
+
+Re-check both if a field type or cipher changes.
