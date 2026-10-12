@@ -152,7 +152,9 @@ defmodule BezgelorWorld.Spell.AuraEffects do
     cc = Map.get(effect, :dataBits00, 0)
 
     cond do
-      not hostile?(t.unit, caster) ->
+      # A creature's crowd control on itself (its Moment of Opportunity,
+      # Vulnerability, Zone.CombatHooks) lands; otherwise CC needs a hostile target.
+      not hostile?(t.unit, caster) and not self_cc?(t.unit, caster) ->
         acc
 
       InterruptArmor.interrupt?(cc) and InterruptArmor.value(t.unit) > 0 ->
@@ -377,6 +379,8 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   end
 
   defp add_action({targets, actions, proxies}, action), do: {targets, actions ++ [action], proxies}
+
+  defp self_cc?(target, caster), do: target.guid == caster.guid and Map.get(caster, :type) == :creature
 
   # As Caster's damage check (NexusForever target.CanAttack(caster)).
   defp hostile?(target, caster) do

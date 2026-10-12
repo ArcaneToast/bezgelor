@@ -51,7 +51,8 @@ defmodule BezgelorWorld.Spell.DamageCalculatorTest do
              adjusted_damage: 12,
              shield_absorb_amount: 0,
              absorbed_amount: 0,
-             glance_amount: 0
+             glance_amount: 0,
+             target_vulnerable: false
            }
   end
 
@@ -108,5 +109,98 @@ defmodule BezgelorWorld.Spell.DamageCalculatorTest do
   test "effects without a damage multiplier deal only their stat damage" do
     effect = %{effectType: 4, damageType: 1}
     assert DamageCalculator.base_damage(@player, @mob, effect) == 0
+  end
+
+  # -- the client's rating routine (0x140453b60) ------------------------------------
+
+  describe "rating values (the client's formula)" do
+    test "crit: 0.0025 x 50 / level percent per point, linear to the 30% soft cap" do
+      # Level 50: 1500 rating is 3.75 percentage points (NexusForever: 375%).
+      assert_in_delta DamageCalculator.rating_value(1231, 50, 1_500, 0.0), 0.0375, 1.0e-9
+      # The soft cap is reached at 12000 rating (30%).
+      assert_in_delta DamageCalculator.rating_value(1231, 50, 12_000, 0.0), 0.30, 1.0e-9
+      # Lower levels get more per point.
+      assert_in_delta DamageCalculator.rating_value(1231, 10, 100, 0.05), 0.05 + 0.0125, 1.0e-9
+    end
+
+    test "above the soft cap returns diminish and level off" do
+      at_cap = DamageCalculator.rating_value(1231, 50, 12_000, 0.0)
+      above = DamageCalculator.rating_value(1231, 50, 20_000, 0.0)
+      far = DamageCalculator.rating_value(1231, 50, 1_000_000, 0.0)
+      assert above > at_cap
+      # Linear would be 50%; the curve gives less.
+      assert above < 0.50
+      # It levels off at 30 + k x pi x 7000 / 2 percent = 57.49%.
+      assert_in_delta far, (30 + 0.0025 * :math.pi() * 7000 / 2) / 100, 0.005
+    end
+
+    test "armor is on the curve from the first point (soft cap 0), capped at 75%" do
+      # The values the client's character sheet shows at level 50.
+      assert_in_delta DamageCalculator.rating_value(1234, 50, 1_500, 0.0), 0.116, 0.001
+      assert_in_delta DamageCalculator.rating_value(1234, 50, 6_000, 0.0), 0.364, 0.001
+      assert_in_delta DamageCalculator.rating_value(1234, 50, 12_000, 0.0), 0.535, 0.001
+      assert DamageCalculator.rating_value(1234, 1, 1_000_000, 0.0) == 0.75
+    end
+
+    test "a value never goes below 0 or above its hard cap" do
+      assert DamageCalculator.rating_value(1235, 10, -50_000, 0.0) == 0.0
+      assert DamageCalculator.rating_value(1235, 1, 50_000_000, 0.9) == 1.0
+    end
+  end
+
+  describe "strikethrough, armor pierce, crit deflect and mitigation, vulnerability" do
+    defp only_rolls(chance_roll), do: fn
+      95, 103 -> 100
+      1, 10_000 -> chance_roll
+    end
+
+    test "strikethrough takes from the victim's deflect" do
+      dodgy = %{@mob | properties: %{101 => 0.10}}
+      # Roll 900 of 10000: under 10% deflect, deflected.
+      assert :deflect == DamageCalculator.calculate(@player, dodgy, @kick_damage, random: only_rolls(900))
+      # 6% strikethrough leaves 4%: the same roll hits.
+      striker = %{@player | properties: %{104 => 0.06}}
+      assert {:hit, _} = DamageCalculator.calculate(striker, dodgy, @kick_damage, random: only_rolls(900))
+    end
+
+    test "strikethrough beyond the victim's deflect pierces armor" do
+      armored = %{@mob | properties: %{42 => 300.0, 101 => 0.0}}
+      attacker = %{@player | properties: %{35 => 10_000.0, 102 => 0.0}}
+      {:hit, plain} = DamageCalculator.calculate(attacker, armored, @kick_damage, random: only_rolls(9_999))
+
+      piercer = put_in(attacker.properties[104], 0.5)
+      {:hit, pierced} = DamageCalculator.calculate(piercer, armored, @kick_damage, random: only_rolls(9_999))
+
+      base = DamageCalculator.base_damage(attacker, armored, @kick_damage)
+      mitigation = DamageCalculator.mitigation(armored, 1)
+      assert plain.adjusted_damage == round(base * (1 - mitigation))
+      assert pierced.adjusted_damage == round(base * (1 - mitigation * 0.5))
+    end
+
+    test "critical mitigation shrinks the crit bonus; crit deflect takes from crit chance" do
+      critter = %{@player | properties: %{102 => 0.5, 35 => 10_000.0}}
+      base = DamageCalculator.base_damage(critter, @mob, @kick_damage)
+      tough = %{@mob | properties: %{157 => 0.5}}
+
+      {:hit, d} = DamageCalculator.calculate(critter, tough, @kick_damage, random: only_rolls(1))
+      assert d.combat_result == 1
+      assert d.adjusted_damage == round(base * 1.25)
+
+      # 50% crit chance less 50% crit deflect: never crits.
+      deflector = %{@mob | properties: %{105 => 0.5}}
+      {:hit, d} = DamageCalculator.calculate(critter, deflector, @kick_damage, random: only_rolls(1))
+      assert d.combat_result == 2
+    end
+
+    test "a vulnerable victim (Moment of Opportunity) takes 50% more, and the log says so" do
+      attacker = %{@player | properties: %{35 => 10_000.0, 102 => 0.0}}
+      {:hit, plain} = DamageCalculator.calculate(attacker, @mob, @kick_damage, random: only_rolls(9_999))
+      vulnerable = Map.put(@mob, :cc_states, [9])
+      {:hit, d} = DamageCalculator.calculate(attacker, vulnerable, @kick_damage, random: only_rolls(9_999))
+
+      assert d.target_vulnerable
+      refute plain.target_vulnerable
+      assert d.adjusted_damage == round(plain.adjusted_damage * 1.5)
+    end
   end
 end

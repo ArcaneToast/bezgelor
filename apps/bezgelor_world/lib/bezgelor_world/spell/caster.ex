@@ -651,8 +651,14 @@ defmodule BezgelorWorld.Spell.Caster do
       %{csi: :waiting} ->
         {%{caster | pending: Map.delete(caster.pending, cast_id)}, [interrupted(cast_id, @cast_result_csi_fail)]}
 
+      # A creature that died or gave up the fight (evading) while casting:
+      # the cast goes with it, rather than landing from a corpse or on a
+      # player it has leashed away from.
       cast ->
-        execute_step(caster, cast_id, cast, unit, now, world)
+        if Map.get(unit, :type) == :creature and
+             (Map.get(unit, :alive?) == false or Map.get(unit, :evading?) == true),
+           do: {%{caster | pending: Map.delete(caster.pending, cast_id)}, []},
+           else: execute_step(caster, cast_id, cast, unit, now, world)
     end
   end
 
@@ -1168,6 +1174,16 @@ defmodule BezgelorWorld.Spell.Caster do
           Telegraph.inside?(t, candidate.position, Map.get(candidate, :hit_radius, 1.0)),
           do: target(@target_telegraph, candidate)
 
+    # A creature's spell with no telegraph at all whose effects aim at
+    # "telegraph" targets (the Bruiser Bot's Crush: a channel proxying its hit,
+    # targetFlags 4, no Spell4Telegraph row) hits its primary target: with no
+    # shape there is nothing else it could mean. Designed (NexusForever would
+    # hit nothing); players' spells keep the strict reading.
+    primary =
+      if telegraphs == [] and Map.get(unit, :type) == :creature,
+        do: Enum.map(primary, &%{&1 | flags: Bitwise.bor(@target_primary, @target_telegraph)}),
+        else: primary
+
     # Spells for "yourself or an ally" (Spell4TargetMechanic 4: Mind Over Body,
     # Phantasmal Armor) land on the caster unless an ally is targeted.
     {caster_flags, primary} =
@@ -1555,10 +1571,31 @@ defmodule BezgelorWorld.Spell.Caster do
     info = %{entry: effect, effect_unique_id: effect_id}
 
     {info, new_actions} =
-      if can_damage?(victim, caster_unit) do
-        damage_target(victim, caster_unit, effect, spell4, info, opts)
-      else
-        {info, []}
+      cond do
+        can_damage?(victim, caster_unit) ->
+          damage_target(victim, caster_unit, effect, spell4, info, opts)
+
+        # An evading creature (leashed, running home) is immune: the client
+        # shows it (CombatLogImmune) and nothing lands.
+        Map.get(victim, :evading?, false) and victim.alive? ->
+          log =
+            encode(%ServerCombatLog{
+              entry:
+                {:immune,
+                 %{
+                   cast_data: %{
+                     caster_id: caster_unit.guid,
+                     target_id: victim.guid,
+                     spell4_id: spell4.id,
+                     combat_result: @combat_result_avoid
+                   }
+                 }}
+            })
+
+          {Map.put(info, :dropped, true), [{:to_all, :server_combat_log, log}]}
+
+        true ->
+          {info, []}
       end
 
     targets = List.replace_at(targets, index, %{t | effects: t.effects ++ [info]})
@@ -1589,6 +1626,7 @@ defmodule BezgelorWorld.Spell.Caster do
   # factions.
   defp can_damage?(victim, caster_unit) do
     Unit.attackable?(victim) and victim.alive? and victim.health > 0 and
+      not Map.get(victim, :evading?, false) and
       (BezgelorWorld.Zone.Duels.hostile?(victim, caster_unit) or
          (not (Map.get(victim, :type) == :player and Map.get(caster_unit, :type) == :player) and
             Faction.can_attack?(victim.faction, Map.get(caster_unit, :faction, 166))))
@@ -1614,18 +1652,11 @@ defmodule BezgelorWorld.Spell.Caster do
         {Map.put(info, :dropped, true), [{:to_all, :server_combat_log, log}, {:avoided, victim.guid, caster_unit.guid}]}
 
       {:hit, d} ->
-        # An absorb shield (SupportEffects' Absorption) takes the damage first.
-        absorbed = min(Map.get(victim, :absorb, 0) || 0, d.adjusted_damage)
-        d = %{d | adjusted_damage: d.adjusted_damage - absorbed, absorbed_amount: absorbed}
-
-        dealt = min(d.adjusted_damage, victim.health)
-        killed = d.adjusted_damage >= victim.health
-
-        d =
-          Map.merge(d, %{
-            overkill_amount: d.adjusted_damage - dealt,
-            killed_target: killed
-          })
+        # An absorb shield (SupportEffects' Absorption) takes the damage
+        # first, then health (DamageCalculator.land/2).
+        {d, dealt} = DamageCalculator.land(victim, d)
+        absorbed = d.absorbed_amount
+        killed = d.killed_target
 
         log =
           encode(%ServerCombatLog{
@@ -1638,6 +1669,7 @@ defmodule BezgelorWorld.Spell.Caster do
                  absorption: d.absorbed_amount,
                  overkill: d.overkill_amount,
                  glance: d.glance_amount,
+                 target_vulnerable: Map.get(d, :target_vulnerable, false),
                  killed: killed,
                  damage_type: d.damage_type,
                  effect_type: @effect_damage,

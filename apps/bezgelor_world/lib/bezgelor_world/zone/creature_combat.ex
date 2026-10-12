@@ -133,7 +133,9 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
         candidates
         |> Enum.sort()
         |> Enum.find_value(fn {d, guid, player} ->
-          if d <= aggro_range + unit.hit_radius + player.hit_radius and
+          range = aggro_range * level_factor(unit.level, Map.get(player, :level))
+
+          if d <= range + unit.hit_radius + player.hit_radius and
                Faction.disposition(unit.faction, player.faction) == :hostile,
              do: guid
         end)
@@ -141,12 +143,35 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     end
   end
 
+  @doc """
+  How much of its aggro range a creature of `creature_level` uses against a
+  player of `player_level`: all of it against equal or higher players; less
+  for each level the player is above it (80%, 60%, 40%); none once it is
+  trivial to the player (4+ levels below, the client's grey con, "No XP").
+  Retail: "Creatures will now aggro less often if you are of a much higher
+  level than the creature" (Closed Beta 3); "you can run through lvl 10 mobs
+  on your level 50 and they will not aggro" (player, 2017). The steps are
+  designed (docs/research/2026-10-11-combat-audit.md).
+  """
+  @spec level_factor(integer() | nil, integer() | nil) :: float()
+  def level_factor(creature_level, player_level)
+      when is_integer(creature_level) and is_integer(player_level) do
+    case player_level - creature_level do
+      gap when gap >= 4 -> 0.0
+      gap when gap > 0 -> 1.0 - 0.2 * gap
+      _ -> 1.0
+    end
+  end
+
+  def level_factor(_creature_level, _player_level), do: 1.0
+
   # -- the combat tick --------------------------------------------------------------
 
   # CCState values that stop a creature acting (Stun, Sleep, Polymorph, Fear,
-  # Hold, Knockdown, Disable, Subdue), that stop it moving (Root) and that stop
-  # it attacking (Disarm, Silence).
-  @cc_incapacitate [0, 1, 5, 6, 7, 8, 12, 24]
+  # Hold, Knockdown, Vulnerability (a Moment of Opportunity: "the NPC is dazed
+  # and doesn't cast"), Disable, Subdue), that stop it moving (Root) and that
+  # stop it attacking (Disarm, Silence).
+  @cc_incapacitate [0, 1, 5, 6, 7, 8, 9, 12, 24]
   @cc_root [2]
   @cc_no_attack [3, 4]
 
@@ -468,10 +493,26 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
       swing = Map.get(c, :swing, 0)
       spell4_id = Enum.at(attacks, rem(swing, length(attacks)))
 
-      {c |> Map.put(:next_attack_at, now + profile.interval) |> Map.put(:swing, swing + 1),
+      # An attack with a cast time (a GM's or a script's) is cast standing
+      # still, facing the target, as NPCs cast (NexusForever: "non-player
+      # entities will be stood still to cast"): no chase until it's done.
+      c =
+        case cast_time(spell4_id) do
+          ms when ms > 0 -> Map.put(c, :casting_until, now + ms)
+          _ -> c
+        end
+
+      {c |> Map.put(:next_attack_at, now + max(profile.interval, cast_time(spell4_id))) |> Map.put(:swing, swing + 1),
        [{guid(c), %{spell4_id: spell4_id, target_id: target_guid, user_initiated: false}}]}
     else
       {c, []}
+    end
+  end
+
+  defp cast_time(spell4_id) do
+    case Store.get(:spells, spell4_id) do
+      {:ok, %{cast_time: ms}} when is_integer(ms) -> ms
+      _ -> 0
     end
   end
 
@@ -502,7 +543,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     combat_stance(c, false)
 
     ai = %{AI.start_evade(c.ai) | threat_table: %{}, combat_participants: MapSet.new()}
-    c = %{c | ai: ai} |> Map.put(:announced_target, nil) |> Map.put(:next_attack_at, nil)
+    c = %{c | ai: ai} |> Map.put(:announced_target, nil) |> Map.put(:next_attack_at, nil) |> Map.put(:casting_until, nil)
     home = Map.get(c, :leash_position) || c.spawn_position
 
     if distance(position, home) < 0.5,
@@ -580,8 +621,9 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   defp profile(c) do
     model_info = model_info_id(c.entity.creature_id)
 
-    # 0: an object, which never fights.
-    auto_attack = model_info && Store.get_creature_auto_attack(model_info)
+    # 0: an object, which never fights. An Engineer bot has its own attack
+    # (Zone.Pets.bot_attack/1).
+    auto_attack = Map.get(c, :pet_attack) || (model_info && Store.get_creature_auto_attack(model_info))
     spell4_id = if is_integer(auto_attack) and auto_attack > 0, do: auto_attack
 
     {range, interval} =

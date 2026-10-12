@@ -85,6 +85,26 @@ defmodule BezgelorProtocol.ClientOracle.CombatPacketsTest do
     end
   end
 
+  test "ServerCombatLog immune entry (an evading creature): accepted whole, rejected when cut short" do
+    payload =
+      ClientOracle.encode(ServerCombatLog, %ServerCombatLog{
+        entry: {:immune, %{cast_data: %{@cast_data | combat_result: 0}}}
+      })
+
+    # Type (6 bits) + cast data (86 bits) = 92 bits.
+    assert byte_size(payload) == 12
+    assert :ok = ClientOracle.accepts?(:server_combat_log, payload)
+    assert {:error, _} = ClientOracle.accepts?(:server_combat_log, binary_part(payload, 0, 8))
+  end
+
+  test "ServerCombatLog damage on a vulnerable target (Moment of Opportunity)" do
+    entry =
+      {:damage,
+       %{mitigated_damage: 15, raw_damage: 10, target_vulnerable: true, damage_type: 1, effect_type: 8, cast_data: @cast_data}}
+
+    assert :ok = accepts(:server_combat_log, ServerCombatLog, %ServerCombatLog{entry: entry})
+  end
+
   test "ServerSpellGo with hit targets and effect results" do
     targets = [
       %{

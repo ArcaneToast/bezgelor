@@ -228,11 +228,18 @@ defmodule BezgelorWorld.Zone.CreatureCombatTest do
     enter(zone, conn)
     await(:server_entity_aggro_switch)
 
-    # Walk steadily away (+1.25 units per 250 ms, 5 units/s) for 3 s, sampling
-    # every 50 ms whether the creature is moving.
+    # Walk steadily away at 5 units/s for 3 s (a position update about every
+    # 250 ms, as the client sends), sampling every 50 ms whether the creature
+    # is moving. The position follows the clock, not the step count: on a
+    # loaded machine the test process wakes late, and a player that moved
+    # 1.25 units per (late) step walked slower than 5 units/s, so the
+    # creature rightly caught up and stopped (the test's old flakiness).
+    started = System.monotonic_time(:millisecond)
+
     samples =
-      Enum.flat_map(1..12, fn step ->
-        Instance.player_moved(zone, @player, {1000.0 - step * 1.25, 10.0, 1000.0}, nil)
+      Enum.flat_map(1..12, fn _step ->
+        elapsed = System.monotonic_time(:millisecond) - started
+        Instance.player_moved(zone, @player, {1000.0 - 5.0 * (elapsed + 250) / 1000, 10.0, 1000.0}, nil)
 
         for _ <- 1..5 do
           Process.sleep(50)

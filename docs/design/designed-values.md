@@ -64,6 +64,34 @@ Within each area the most gameplay-relevant entries come first.
   no mitigation of any kind; only friendly living players, capped at missing
   health. NF has no heal handler. Where: `spell/damage_calculator.ex` `heal/4`,
   `spell/support_effects.ex`. Status: designed.
+- **Ratings become chances with the client's own formula** (decompiled
+  rating routine 0x140453b60): `k = datafloat0 / level x datafloat01` percent
+  per point, linear to the soft cap `datafloat02`, then
+  `datafloat02 + k e cos(e / (e + datafloat03) x pi/2)`, plus the base
+  property, capped at `dataint01` percent. NF read the percent as a fraction
+  (100x: 1500 crit rating at level 50 gave 375%) and had no soft cap; armor is
+  on the curve from 0 with the school's resist added. Where:
+  `spell/damage_calculator.ex` `rating_value/4`, `mitigation/2`. Status:
+  NF deviation (from the client).
+- **Strikethrough takes from deflect; the excess becomes armor pierce;
+  pierce cuts mitigation as `1 - resist x (1 - pierce)`.** Basis: Reloaded
+  "Deep Dive: Combat Stat Revamp" (reference) and a 2017 player damage model
+  (greenyneko, reference, medium). Where: `calculate/4`. Status: reference.
+- **Deflect critical hit (1236) takes from the attacker's crit chance;
+  critical mitigation (1242, as the client maps it) shrinks the crit bonus
+  as `bonus x (1 - mitigation)`.** The multiplicative reading is ours (the
+  Deep Dive says it "counters crit severity"). Where: `crit/4`. Status:
+  designed (formula), client (rows).
+- **Vulnerability (CCState 9, a Moment of Opportunity): +50% damage taken**,
+  flagged `target_vulnerable` in the combat log. Basis: the MoO spells'
+  tooltip "takes 50% extra damage" (client strings 473960/1). Where:
+  `calculate/4`. Status: from the client.
+- **Rating percentages are kept within 0 and their formula's cap**; crit
+  severity is at least 100%; ShieldMitigationMax is used within 0-100%.
+  NF caps only the top, so a debuffed (negative) glance amount or shield
+  share added damage and a shield could absorb a negative amount (found by
+  `test/combat/damage_properties_test.exs`). Where: `spell/damage_calculator.ex`
+  `rating_percent/2`, `crit/3`, `calculate/4`. Status: NF deviation.
 - **Absorption:** same formula without crit; one pool per player (the largest
   unexpired grant), `durationTime` ms, taken before health. Where:
   `spell/support_effects.ex`. Status: designed.
@@ -159,6 +187,24 @@ Within each area the most gameplay-relevant entries come first.
   PositionSwitch, Interrupt, Subdue) uses a point of interrupt armor and is
   blocked while any is left; the rest never uses armor. Where:
   `spell/interrupt_armor.ex` `@interrupts`. Status: designed.
+- **Interrupt armor recharges a point every InterruptArmor_RechargeTime
+  (property 45) after the last point was taken, RechargeCount (46) points
+  at a time; 5000 ms when the creature has no value** (CreatureLevel leaves
+  45 at 0; Creature2OverrideProperties, not extracted, most often sets 5000).
+  Retail: "IA regenerates very quickly; dump your CC all at once" (fan wiki,
+  Carbine loading tip). Evade restores it to full. Where: `zone/creatures.ex`
+  `recharge_armor/2`, `@default_recharge_ms`. Status: designed, to tune.
+- **Moment of Opportunity:** a creature whose cast with a cast bar is
+  interrupted by CC casts "MoO - 4s" (Spell4 30334: Vulnerability on itself
+  for 4 s, 2.5 s for difficulty 6 by its own prerequisites); the cast's
+  viewers get ServerSpellFinish. Vulnerability stops the creature acting.
+  Basis: retail MoO (stunned, purple bar, +50% damage; reference); the spell
+  choice (the data's only non-dungeon MoO) and the Finish packet are ours.
+  Where: `zone/combat_hooks.ex`, `zone/creature_combat.ex` `@cc_incapacitate`.
+  Status: designed.
+- **A creature's crowd control on itself lands** (otherwise CC needs a hostile
+  target). Players' self-targeted CC rows are still skipped. Where:
+  `spell/aura_effects.ex` `self_cc?/2`. Status: designed.
 - **Interrupt armor:** a creature's base is its spawn stat 21 (NF capture);
   players have none of their own. Base armor comes back to full when the last
   crowd control on the creature ends; aura armor goes first. The client's
@@ -168,6 +214,13 @@ Within each area the most gameplay-relevant entries come first.
 - **An interrupting CC that lands cancels the unit's casts** (CastResult
   CCInterrupt 0x101). Where: `zone/instance.ex` `interrupt_player_cast/2`.
   Status: designed.
+- **Taunt and Pacify (Detaunt) diminish:** at most 3 applications on a unit
+  in any rolling 10 s, each 25% shorter (100%, 75%, 50%); a 4th is refused.
+  The only published DR rule (patch notes 07/31/2014, reference); the other
+  CC categories have no DR (their curve was never published). Creatures
+  only (taunts target creatures). Where: `spell/diminishing_returns.ex`,
+  `zone/creatures.ex` `apply_aura/4`. Status: reference (rule), designed
+  (scope).
 - **Taunt (CCState 13):** the creature attacks the taunter while the taunt
   lasts. Where: `zone/creature_combat.ex` `taunter/3`. Status: designed.
 - **Stealth:** creatures don't aggro on stealthed players and drop them from
@@ -211,6 +264,16 @@ Within each area the most gameplay-relevant entries come first.
   ServerSpellGo with its duration and kept as an aura that goes when the
   shield is used up. Where: `spell/support_effects.ex`, `zone/instance.ex`
   `{:consume_absorb, ...}`. Status: designed.
+- **Engineer bots attack with their own pet spells:** a bot has no
+  Creature2ModelInfo, so no model auto-attack; the summoning spell's bot name
+  ("Pet Summon - Artillery Bot - ...") finds "Engineer - Pet - Artillery Bot -
+  Auto Attack - Tier 1" (34521) or the Bruiser Bot's Crush (35503). Before,
+  Engineer bots never attacked. Where: `zone/pets.ex` `bot_attack/1`,
+  `zone/creature_combat.ex` `profile/1` (`:pet_attack`). Status: designed (link).
+- **A creature's spell with no telegraph whose effects target "telegraph"
+  hits its primary target** (the Bruiser Bot's Crush channel, targetFlags 4,
+  no Spell4Telegraph row). NF would hit nothing; players keep the strict
+  reading. Where: `spell/caster.ex` `select_targets/4`. Status: designed.
 - **Class pets:** the pet appears 2 m behind its owner, on the owner's
   faction and level; it attacks the owner's hostile creature target with its
   model's auto-attack and otherwise follows within 5 m (stops 2.5 m short);
@@ -264,9 +327,32 @@ Within each area the most gameplay-relevant entries come first.
   patrolling creature stop at every waypoint. Where: `BezgelorCore.AI`
   `waypoint_run/3`, `Zone.Creatures.tick` `move_tick`. Status: designed.
 
+- **Aggro range shrinks with the player's level advantage:** 80/60/40% at
+  1/2/3 levels above the creature, none at 4+ (grey, the client's trivial
+  con). Retail: "Creatures will now aggro less often if you are of a much
+  higher level" (Closed Beta 3), "run through lvl 10 mobs on your level 50"
+  (player). Steps designed. Where: `zone/creature_combat.ex` `level_factor/2`.
+  Status: designed, to tune.
+- **Creatures stand still while casting a spell with a cast time** (a GM's
+  `!creature attack` or a script's): `casting_until` for the cast time; the
+  next swing waits for it. Cleared on interrupt and evade. Where:
+  `zone/creature_combat.ex` `attack/4`. Status: designed (NF: NPCs stand to cast).
+- **A creature's pending cast is dropped when it dies or evades** (it used to
+  land from a corpse, or on a player it had leashed away from). Where:
+  `spell/caster.ex` `execute/5`. Status: designed.
 - **Aggro range: 15 units** (plus both hit radii), for hostile factions only;
   neutral creatures only fight back. Basis: period feel; no table. Where:
   `zone/creature_combat.ex` `@aggro_range`. Status: to tune.
+- **An evading creature is immune** (every hit: CombatLogImmune, no damage,
+  threat or aura; damage can't pull it back into combat), loses the fight's
+  auras and gets its interrupt armor back when it starts to evade, and heals
+  to full at home. Retail: "It's based on distance from their starting point,
+  you can't keep them on you with damage"; evade clears cooldowns and resets
+  health (reference, docs/research/2026-10-11-combat-audit.md). Before, a
+  player could re-hit an evading creature and drag it anywhere (its leash
+  point moved to wherever combat restarted). Where: `zone/creatures.ex`
+  `damage/5`, `evaded/2`; `spell/caster.ex`. Status: reference (behaviour),
+  designed (packet).
 - **Leash: 40 units** from where combat started; on leash the creature drops
   threat, runs home and heals to full. Where: `@leash_range`. Status: to tune.
 - **Minimum attack interval: 2500 ms**, alternating attacks #1 and #2 (the
@@ -317,10 +403,22 @@ Within each area the most gameplay-relevant entries come first.
   designed placeholders.
 ## Death, corpses, respawn
 
+- **Respawn by rank when the spawn has the importer's 300 s placeholder**
+  (every NF-imported spawn): solo Fodder-Challenger 45-75 s, Superior
+  90-150 s, Prime 3-6 min, group ranks 4-6 min, raid ranks 4 h, uniformly
+  random. Retail timers were randomised ranges ("4-6 minutes to 30-60
+  seconds", "1-2 minutes"; normal mobs about every minute; raid trash 4 h;
+  reference, docs/research/2026-10-11-combat-audit.md). Where:
+  `zone/respawn.ex`. Status: designed from reference, to tune.
 - **Corpse despawn:** min(30 s, respawn / 2), so a corpse never visibly stands
   up. Where: `zone/creatures.ex` `@corpse_ms`, `corpse_ms/1`. Status: designed.
 - **Respawn re-introduction:** the creature is shown again to players within
   200 units. Where: `zone/instance.ex` `@view_range`. Status: designed.
+- **Death cancels the player's casts** (ServerSpellInterrupted1 with
+  CastResult CasterCannotBeDead 0x39) and drops queued ones. Before, the
+  pending cast stayed in the caster and a queued cast could fire after the
+  wake-up. Where: `zone/instance.ex` `cancel_casts_on_death/2`. Status:
+  designed.
 - **Resurrection: Wake Here at 50% health**, in place, free (NF). No
   graveyard, no resurrection sickness, no durability loss. Where:
   `zone/instance.ex` `resurrect_player/3`. Status: NF-default.

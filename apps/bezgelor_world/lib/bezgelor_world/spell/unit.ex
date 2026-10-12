@@ -98,11 +98,15 @@ defmodule BezgelorWorld.Spell.Unit do
         ),
       creature_difficulty: creature_field(entity.creature_id, :difficulty_id),
       alive?: (entity.health || 0) > 0 and not (ai && ai.state == :dead),
+      # Leashed and running home: immune to everything (Spell.Caster).
+      evading?: (ai && ai.state == :evade) || false,
       abilities: [],
       action_set: [],
       vitals: %{},
       # Spell4 ids of the lasting effects on it (UnderSpell prerequisites).
       auras: creature_state |> Map.get(:auras, %{}) |> Map.values() |> Enum.map(& &1.spell4_id),
+      # Crowd-control states it is under (Vulnerability: DamageCalculator).
+      cc_states: creature_state |> Map.get(:auras, %{}) |> BezgelorWorld.Spell.Auras.cc_states(),
       # A class pet's owner (Zone.Pets; Zone.Duels counts pets for their owners).
       owner_guid: get_in(spawn_def, [:pet, :owner]),
       # Base interrupt armor (spawn stat 21, see Zone.Creatures) plus auras'.
