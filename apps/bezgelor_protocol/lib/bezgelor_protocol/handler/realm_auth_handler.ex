@@ -9,7 +9,7 @@ defmodule BezgelorProtocol.Handler.RealmAuthHandler do
 
   1. Parse ClientHelloAuth (realm variant) with game token
   2. Validate build version (must be 16042)
-  3. Look up account by email + game token
+  3. Redeem the game token (single use; expires after `:game_token_ttl_seconds`, issue #105)
   4. Check account suspension status
   5. Select an online realm
   6. Generate session key for world server
@@ -107,15 +107,10 @@ defmodule BezgelorProtocol.Handler.RealmAuthHandler do
     end
   end
 
+  # Redeeming spends the token in the same UPDATE that checks it (issue #105): a token is
+  # single-use and expires after :game_token_ttl_seconds.
   defp lookup_account(email, game_token) do
-    case Accounts.get_by_token(email, game_token) do
-      nil ->
-        Logger.debug("Account not found or invalid token for email: #{email}")
-        {:error, :invalid_token}
-
-      account ->
-        {:ok, account}
-    end
+    Accounts.consume_game_token(email, game_token)
   end
 
   defp check_suspension(account) do
@@ -188,6 +183,7 @@ defmodule BezgelorProtocol.Handler.RealmAuthHandler do
   end
 
   defp denial_from_reason(:invalid_token), do: {:invalid_token, 0.0}
+  defp denial_from_reason(:token_expired), do: {:invalid_token, 0.0}
   defp denial_from_reason(:version_mismatch), do: {:version_mismatch, 0.0}
   defp denial_from_reason(:account_banned), do: {:account_banned, 0.0}
   defp denial_from_reason({:account_suspended, days}), do: {:account_suspended, days / 1.0}

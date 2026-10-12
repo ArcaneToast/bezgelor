@@ -1294,6 +1294,20 @@ decompiled client, the values below are ours.
 - **Production refuses to start without a 32-byte `CLOAK_KEY`**; dev/test
   fall back to a public key. Where: `config/runtime.exs`, `config/config.exs`.
   Status: designed.
+- **Realm game token: single use, 120 s lifetime** (issue #105). The realm
+  server redeems the token with one conditional UPDATE
+  (`email AND game_token AND game_token_issued_at > now - ttl`, clearing
+  both columns), so a captured token cannot be replayed, and two connections
+  cannot both win. An expired token is cleared as well (`token_expired`); a
+  wrong token clears nothing, so a stranger cannot log the real player's
+  token out. The client sees `invalid_token` in both cases. Why: retail's STS
+  has a `ConsumeGameToken` request next to `RequestGameToken` (decompiled
+  STS client strings), i.e. tokens were consumed; NexusForever keeps the token
+  until the next login. 120 s covers the client's STS-to-realm hop with room
+  for a slow connection; the client asks for a fresh token on each connect.
+  Where: `BezgelorDb.Accounts.consume_game_token/3`,
+  `config :bezgelor_db, :game_token_ttl_seconds`, migration
+  `game_token_issued_at`. Status: designed, to check in the client (reconnects).
 ## Economy
 
 - **Storefront mode toggle**, defaulting to **paid**, with currency granted

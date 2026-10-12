@@ -35,6 +35,7 @@ defmodule BezgelorDb.Schema.Account do
           salt: String.t() | nil,
           verifier: String.t() | nil,
           game_token: String.t() | nil,
+          game_token_issued_at: DateTime.t() | nil,
           session_key: String.t() | nil,
           session_key_created_at: DateTime.t() | nil,
           # Portal fields
@@ -58,6 +59,7 @@ defmodule BezgelorDb.Schema.Account do
     field :salt, :string
     field :verifier, :string
     field :game_token, :string
+    field :game_token_issued_at, :utc_datetime_usec
     field :session_key, :string
     field :session_key_created_at, :utc_datetime
 
@@ -107,7 +109,7 @@ defmodule BezgelorDb.Schema.Account do
   @spec session_changeset(t(), map()) :: Ecto.Changeset.t()
   def session_changeset(account, attrs) do
     account
-    |> cast(attrs, [:game_token, :session_key, :session_key_created_at])
+    |> cast(attrs, [:game_token, :game_token_issued_at, :session_key, :session_key_created_at])
   end
 
   @doc """

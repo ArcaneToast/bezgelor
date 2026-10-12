@@ -103,8 +103,63 @@ defmodule BezgelorDb.Accounts do
   @spec update_game_token(Account.t(), String.t()) :: {:ok, Account.t()} | {:error, Ecto.Changeset.t()}
   def update_game_token(account, token) do
     account
-    |> Account.session_changeset(%{game_token: token})
+    |> Account.session_changeset(%{
+      game_token: token,
+      game_token_issued_at: if(token, do: DateTime.utc_now(), else: nil)
+    })
     |> Repo.update()
+  end
+
+  @doc """
+  Lifetime of a game token in seconds (`config :bezgelor_db, :game_token_ttl_seconds`).
+
+  The client asks the STS for a token and presents it to the realm server straight away
+  (designed value, docs/design/designed-values.md: 120 s).
+  """
+  @spec game_token_ttl_seconds() :: pos_integer()
+  def game_token_ttl_seconds, do: Application.get_env(:bezgelor_db, :game_token_ttl_seconds, 120)
+
+  @doc """
+  Redeem a game token: the realm server's check, which also spends the token (issue #105).
+
+  One conditional `UPDATE ... WHERE email = ? AND game_token = ? AND game_token_issued_at > ?
+  RETURNING`, so two connections presenting the same token cannot both win. A token past
+  its lifetime is cleared as well and reported as `:token_expired`; an unknown token or one
+  already used is `:invalid_token` (and clears nothing, so a stranger who guesses an email
+  cannot invalidate the real player's token).
+
+  Returns the account (with the token already cleared) on success.
+
+  Options: `:ttl_seconds`, `:now` (for tests).
+  """
+  @spec consume_game_token(String.t(), String.t(), keyword()) ::
+          {:ok, Account.t()} | {:error, :invalid_token | :token_expired}
+  def consume_game_token(email, game_token, opts \\ [])
+      when is_binary(email) and is_binary(game_token) do
+    ttl = Keyword.get(opts, :ttl_seconds, game_token_ttl_seconds())
+    now = Keyword.get(opts, :now, DateTime.utc_now())
+    cutoff = DateTime.add(now, -ttl, :second)
+    email = String.downcase(email)
+
+    fresh =
+      from(a in Account,
+        where: a.email == ^email and a.game_token == ^game_token and a.game_token_issued_at > ^cutoff,
+        select: a
+      )
+
+    case Repo.update_all(fresh, set: [game_token: nil, game_token_issued_at: nil]) do
+      {1, [account]} ->
+        {:ok, account}
+
+      {0, _} ->
+        # Past its lifetime (or issued without a timestamp): spend it too, so it cannot be tried again.
+        stale = from(a in Account, where: a.email == ^email and a.game_token == ^game_token)
+
+        case Repo.update_all(stale, set: [game_token: nil, game_token_issued_at: nil]) do
+          {n, _} when n > 0 -> {:error, :token_expired}
+          _ -> {:error, :invalid_token}
+        end
+    end
   end
 
   @doc """

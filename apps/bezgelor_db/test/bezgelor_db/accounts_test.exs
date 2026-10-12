@@ -54,6 +54,81 @@ defmodule BezgelorDb.AccountsTest do
     end
   end
 
+  describe "consume_game_token/3 (issue #105)" do
+    setup do
+      email = "consume#{System.unique_integer([:positive])}@example.com"
+      {:ok, account} = create_test_account(email)
+      token = "TOKEN#{System.unique_integer([:positive])}"
+      {:ok, account} = Accounts.update_game_token(account, token)
+      %{email: email, token: token, account: account}
+    end
+
+    test "update_game_token stamps the issue time", %{account: account} do
+      assert %DateTime{} = account.game_token_issued_at
+      assert DateTime.diff(DateTime.utc_now(), account.game_token_issued_at) < 5
+    end
+
+    test "accepts a fresh token once and clears it", %{email: email, token: token, account: account} do
+      assert {:ok, redeemed} = Accounts.consume_game_token(email, token)
+      assert redeemed.id == account.id
+
+      reloaded = Repo.get!(Account, account.id)
+      assert reloaded.game_token == nil
+      assert reloaded.game_token_issued_at == nil
+
+      assert {:error, :invalid_token} = Accounts.consume_game_token(email, token)
+    end
+
+    test "the email is case-insensitive", %{email: email, token: token} do
+      assert {:ok, _} = Accounts.consume_game_token(String.upcase(email), token)
+    end
+
+    test "a token past its lifetime is refused and spent", %{email: email, token: token, account: account} do
+      later = DateTime.add(DateTime.utc_now(), 121, :second)
+      assert {:error, :token_expired} = Accounts.consume_game_token(email, token, now: later)
+      assert Repo.get!(Account, account.id).game_token == nil
+      # not retried successfully afterwards, even with the clock back
+      assert {:error, :invalid_token} = Accounts.consume_game_token(email, token)
+    end
+
+    test "the lifetime is configurable per call and just inside it is accepted", %{email: email, token: token} do
+      almost = DateTime.add(DateTime.utc_now(), 119, :second)
+      assert {:ok, _} = Accounts.consume_game_token(email, token, now: almost)
+    end
+
+    test "a wrong token is refused and leaves the real one alone", %{email: email, token: token, account: account} do
+      assert {:error, :invalid_token} = Accounts.consume_game_token(email, "WRONG")
+      assert Repo.get!(Account, account.id).game_token == token
+      assert {:ok, _} = Accounts.consume_game_token(email, token)
+    end
+
+    test "a token without an issue time (issued before the migration) is refused", %{email: email, token: token, account: account} do
+      account |> Ecto.Changeset.change(game_token_issued_at: nil) |> Repo.update!()
+      assert {:error, :token_expired} = Accounts.consume_game_token(email, token)
+    end
+
+    test "two concurrent redemptions: exactly one wins", %{email: email, token: token} do
+      parent = self()
+
+      results =
+        for _ <- 1..8 do
+          Task.async(fn ->
+            Process.put(:"$callers", [parent])
+            Accounts.consume_game_token(email, token)
+          end)
+        end
+        |> Task.await_many()
+
+      assert Enum.count(results, &match?({:ok, _}, &1)) == 1
+    end
+
+    test "a new token replaces the old one", %{email: email, token: token, account: account} do
+      {:ok, _} = Accounts.update_game_token(account, "NEWER")
+      assert {:error, :invalid_token} = Accounts.consume_game_token(email, token)
+      assert {:ok, _} = Accounts.consume_game_token(email, "NEWER")
+    end
+  end
+
   describe "update_session_key/2" do
     test "updates account session key" do
       email = "session_test#{System.unique_integer([:positive])}@example.com"

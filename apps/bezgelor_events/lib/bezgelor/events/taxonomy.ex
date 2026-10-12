@@ -56,7 +56,7 @@ defmodule Bezgelor.Events.Taxonomy do
     {:session_login, "session.login", :session, :event,
      doc: "An account logged in with its password at the auth server (STS). `server`, `ip`. (The realm and world token hand-overs are not separate logins; their failures are `session.login_failed`.)"},
     {:session_login_failed, "session.login_failed", :session, :event,
-     visibility: :admin, doc: "A login was refused. `server`, `reason`, `email_hash` when the account is unknown, `ip`."},
+     visibility: :admin, doc: "A login was refused. `server`, `reason` (invalid_token, token_expired, account_banned, ...), `email_hash` when the account is unknown, `ip`."},
     # 2-Step Verification (BezgelorDb.TwoFactor; `channel`: game or portal)
     {:login_2fa_required, "login.2fa_required", :session, :event,
      visibility: :admin, doc: "A login needs an authenticator code (the game keypad or the portal form). `channel`, `ip`."},
