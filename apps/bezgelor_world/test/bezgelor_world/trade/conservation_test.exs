@@ -220,12 +220,16 @@ defmodule BezgelorWorld.TradeConservationTest do
     setup do
       # Real connections that commit: the sandbox would put every task on one connection.
       :ok = Sandbox.checkout(Repo, sandbox: false)
+      realms_before = Enum.map(Realms.list_realms(), & &1.id)
       accounts_and_characters = for _ <- 1..3, do: character()
       characters = Enum.map(accounts_and_characters, &elem(&1, 1))
 
       on_exit(fn ->
         :ok = Sandbox.checkout(Repo, sandbox: false)
         for {account, _} <- accounts_and_characters, do: Repo.delete(account)
+        # A realm the fixture created outside the sandbox would outlive the
+        # test and break suites that expect an empty realms table.
+        for r <- Realms.list_realms(), r.id not in realms_before, do: Repo.delete(r)
       end)
 
       {:ok, characters: characters}
