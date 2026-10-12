@@ -91,7 +91,7 @@ defmodule BezgelorWorld.Housing.Commands do
          count = rest |> List.first() |> int() || 1,
          true <- count in 1..100 || {:error, "Count must be 1-100."},
          {:ok, r} <- Housing.ensure_residence(character),
-         {:ok, n} <- Housing.add_decor(r.id, decor_id, count) do
+         {:ok, n} <- Housing.add_decor(r.id, decor_id, count, :gm, character.id) do
       log(state, "decor add #{decor_id} x#{count}")
       reply(state, "#{n} x #{Data.name(Data.decor(decor_id))} (#{decor_id}) added to your crate.")
     else

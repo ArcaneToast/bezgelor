@@ -107,7 +107,6 @@ defmodule BezgelorWorld.Housing.Neighbours do
           ])
 
           Logger.info("[Housing] #{inviter.name} invited #{target.name} to be neighbours")
-          :telemetry.execute([:bezgelor, :housing, :neighbour], %{count: 1}, %{action: :invite})
           []
 
         {:error, :pending} ->
@@ -194,7 +193,14 @@ defmodule BezgelorWorld.Housing.Neighbours do
            safe(fn -> Db.link(invite.residence_id, invite.inviter_id, my_rid, me.id) end) ||
              :error do
       Logger.info("[Housing] #{me.name} and #{invite.inviter_name} are now neighbours")
-      :telemetry.execute([:bezgelor, :housing, :neighbour], %{count: 1}, %{action: :accept})
+
+      Bezgelor.Events.emit(:housing_neighbour_added, %{
+        character_id: me.id,
+        residence_id: my_rid,
+        neighbour_character_id: invite.inviter_id,
+        participant_character_ids: [invite.inviter_id]
+      })
+
       changed([invite.residence_id, my_rid])
 
       send_to(invite.inviter_id, [
@@ -252,7 +258,14 @@ defmodule BezgelorWorld.Housing.Neighbours do
       their = Housing.residence_of(target.id)
       Db.unlink(own.id, me.id, their && their.id, target.id)
       Logger.info("[Housing] #{me.name} evicted neighbour #{target.name}")
-      :telemetry.execute([:bezgelor, :housing, :neighbour], %{count: 1}, %{action: :evict})
+
+      Bezgelor.Events.emit(:housing_neighbour_removed, %{
+        character_id: me.id,
+        residence_id: own.id,
+        neighbour_character_id: target.id,
+        participant_character_ids: [target.id]
+      })
+
       changed(Enum.reject([own.id, their && their.id], &is_nil/1))
 
       send_to(target.id, [
@@ -294,9 +307,12 @@ defmodule BezgelorWorld.Housing.Neighbours do
         "[Housing] #{me.name} set #{target.name}'s permission on residence #{own.id} to #{permission}"
       )
 
-      :telemetry.execute([:bezgelor, :housing, :neighbour], %{count: 1}, %{
-        action: :permission,
-        permission: permission
+      Bezgelor.Events.emit(:housing_permission_changed, %{
+        character_id: me.id,
+        residence_id: own.id,
+        permission: permission,
+        neighbour_character_id: target.id,
+        participant_character_ids: [target.id]
       })
 
       changed([own.id])
@@ -335,7 +351,7 @@ defmodule BezgelorWorld.Housing.Neighbours do
 
   defp refuse(character, residence_id, name, code, what) do
     Logger.warning("[Housing] #{character.name} neighbour #{what} refused (result #{code})")
-    :telemetry.execute([:bezgelor, :housing, :refused], %{count: 1}, %{result: code})
+    Bezgelor.Events.emit(:housing_refused, %{character_id: character.id, result: code})
     [Housing.result_packet(residence_id, name, code)]
   end
 

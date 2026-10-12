@@ -127,7 +127,7 @@ defmodule BezgelorWorld.Housing.Admin do
   @spec grant_decor(integer(), integer(), pos_integer()) ::
           {:ok, non_neg_integer()} | {:error, term()}
   def grant_decor(residence_id, decor_info_id, count) do
-    result = Housing.add_decor(residence_id, decor_info_id, count)
+    result = Housing.add_decor(residence_id, decor_info_id, count, :admin)
 
     Logger.info(
       "[Housing] admin granted #{count} x decor #{decor_info_id} to residence #{residence_id}: #{inspect(result)}"

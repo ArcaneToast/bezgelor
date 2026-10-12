@@ -163,6 +163,21 @@ in a player's own view and export; "staff" types never do.
 | `challenge.completed` | content | 1 | challenge | player | A challenge was completed. `tier` (medal), `first_gold`. |
 | `loot.roll` | content | 1 | item | player | A need/greed roll resolved. The actor is the winner (none if all passed); participants are every roller. `rolls`, `mode`. |
 | `instance.lockout` | content | 1 |  | player | A character got an instance lockout. `encounter`, `expires_at`. |
+| `housing.claimed` | content | 1 | residence | player | A character got its residence (its plot). `property_info_id`, `reason` (level, command, admin, visit). |
+| `housing.entered` | content | 1 | residence | player | A character entered a residence: a visit or going home. `relation` (owner, roommate, neighbour, visitor); the owner is a participant. |
+| `housing.decor_placed` | content | 1 | residence | player | Decor went into the world (from the crate or bought straight into it). `decor_info_id`, `count`, `bought`. |
+| `housing.decor_removed` | content | 1 | residence | player | Placed decor went back to the crate, or decor was destroyed. `how` (crated, destroyed, crate_all, plug_removed, admin), `count`. |
+| `housing.decor_acquired` | content | 1 | residence | player | Decor entered a residence's crate. `decor_info_id`, `count`, `source` (vendor, item, admin, gm); the price is a `currency.changed` (sink `housing`). |
+| `housing.decor_moved` | content | 2 |  | player | Placed decor moved, rotated or scaled (counted per minute). |
+| `housing.remodelled` | content | 1 | residence | player | A residence was remodelled. `fields`. |
+| `housing.plug_placed` | content | 1 | residence | player | A plug (house or FABkit) was placed on a plot. `plug_item_id`, `plot`, `facing`. |
+| `housing.plug_removed` | content | 1 | residence | player | A plug was removed from a plot. `plug_item_id`, `plot`. |
+| `housing.privacy_changed` | content | 1 | residence | player | A residence's privacy changed. `level` (0 public .. 3 private). |
+| `housing.renamed` | content | 1 | residence | player | A residence was renamed. |
+| `housing.neighbour_added` | social | 1 | residence | player | Two residences became neighbours. The other character is a participant. |
+| `housing.neighbour_removed` | social | 1 | residence | player | A neighbour was evicted (both ways). The other character is a participant. |
+| `housing.permission_changed` | social | 1 | residence | player | A neighbour's permission changed. `permission` (0 neighbour, 1 roommate, 2 account); the neighbour is a participant. |
+| `housing.refused` | content | 2 |  | staff | A housing request was refused (counted per minute). Debug rows carry `result`. |
 | `mount.unlocked` | collection | 1 | spell4 | player | A mount was unlocked. |
 | `mount.summoned` | collection | 1 | spell4 | player | A mount was summoned. |
 | `pet.unlocked` | collection | 1 | spell4 | player | A vanity pet was unlocked. |

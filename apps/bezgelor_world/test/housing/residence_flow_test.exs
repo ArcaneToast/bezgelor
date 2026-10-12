@@ -178,6 +178,19 @@ defmodule BezgelorWorld.Housing.ResidenceFlowTest do
 
   test "level 14 owns a residence; home is its instance; decorate, buy, remodel; a visitor sees it; privacy",
        %{owner: owner, visitor: visitor, stranger: stranger, state: state} do
+    Bezgelor.Events.TestHelpers.subscribe([
+      :housing_claimed,
+      :housing_entered,
+      :housing_decor_acquired,
+      :housing_decor_placed,
+      :housing_decor_moved,
+      :housing_decor_removed,
+      :housing_remodelled,
+      :housing_renamed,
+      :housing_privacy_changed,
+      :housing_refused
+    ])
+
     {packets, state} = log_in(state, owner)
 
     # ServerHousingBasics carries the residence created at level 14 (IsResidenceOwner).
@@ -187,6 +200,10 @@ defmodule BezgelorWorld.Housing.ResidenceFlowTest do
     assert %{id: ^rid, name: name} = Housing.residence_of(owner.id)
     assert name == "#{owner.name}'s House"
     assert List.keyfind(packets, :server_housing_neighbours, 0)
+    owner_id = owner.id
+
+    assert_receive {:event, :housing_claimed,
+                    %{character_id: ^owner_id, residence_id: ^rid, reason: :level}}
 
     # Home: the residence world, keyed to the residence; its state comes with the map entry.
     {packets, state} = Commands.run(["home"], state)
@@ -205,6 +222,10 @@ defmodule BezgelorWorld.Housing.ResidenceFlowTest do
     # The Construction Yard plug entity.
     assert_receive {:"$gen_cast", {:send_packet, :server_entity_create, _}}, 2_000
 
+    assert_receive {:event, :housing_entered,
+                    %{character_id: ^owner_id, residence_id: ^rid, relation: :owner}},
+                   2_000
+
     # A visitor in the residence.
     join(key, visitor, forwarder(:visitor))
     flush_packets()
@@ -213,6 +234,7 @@ defmodule BezgelorWorld.Housing.ResidenceFlowTest do
     {_, state} = Commands.run(["decor", "add", "4", "2"], state)
     assert_receive {:visitor, :server_housing_residence_decor}, 2_000
     [d1, d2] = Db.load(rid).decor
+    assert_receive {:event, :housing_decor_acquired, %{residence_id: ^rid, count: 2, source: :gm}}
     assert d1.decor_type == 0 and d2.decor_type == 0
 
     # Place one from the crate (ClientHousingDecorUpdate Change).
@@ -224,6 +246,9 @@ defmodule BezgelorWorld.Housing.ResidenceFlowTest do
 
     assert_receive {:visitor, :server_housing_residence_decor}, 2_000
 
+    assert_receive {:event, :housing_decor_placed,
+                    %{character_id: ^owner_id, decor_info_id: 4, bought: false}}
+
     # Move it.
     Housing.zone_request(
       state.session_data,
@@ -232,6 +257,7 @@ defmodule BezgelorWorld.Housing.ResidenceFlowTest do
 
     _ = summary(key)
     assert %{x: 60.0} = BezgelorDb.Repo.get(BezgelorDb.Schema.ResidenceDecor, d1.id)
+    assert_receive {:event, :housing_decor_moved, %{residence_id: ^rid}}
 
     # Out of bounds: refused, the client is told where it really is.
     flush_packets()
@@ -268,18 +294,35 @@ defmodule BezgelorWorld.Housing.ResidenceFlowTest do
     assert {:ok, %{crated: 2}} = summary(key)
     assert BezgelorDb.Inventory.money(owner.id)[1] == 7_500
     assert_receive {:"$gen_cast", {:send_packet, :server_combat_reward, _}}, 2_000
+    assert_receive {:event, :housing_decor_acquired, %{residence_id: ^rid, source: :vendor}}
+    assert_receive {:event, :housing_refused, %{result: 21}}
 
     # A decor item from the bags into the crate (Item2 15083 -> Barrel, decor 29): the item is used up.
     model = BezgelorWorld.Inventory.load(owner.id)
     {:ok, model} = BezgelorWorld.Inventory.add(model, 15_083, 1)
     {:ok, _} = BezgelorWorld.Inventory.commit(model)
-    [item] = Enum.filter(BezgelorWorld.Inventory.items(BezgelorWorld.Inventory.load(owner.id)), &(&1.item_id == 15_083))
+
+    [item] =
+      Enum.filter(
+        BezgelorWorld.Inventory.items(BezgelorWorld.Inventory.load(owner.id)),
+        &(&1.item_id == 15_083)
+      )
+
     assert {:ok, [_ | _]} = Housing.add_item_to_crate(state.session_data, item.id)
     assert {:ok, %{crated: 3}} = summary(key)
-    assert Enum.filter(BezgelorWorld.Inventory.items(BezgelorWorld.Inventory.load(owner.id)), &(&1.item_id == 15_083)) == []
+
+    assert Enum.filter(
+             BezgelorWorld.Inventory.items(BezgelorWorld.Inventory.load(owner.id)),
+             &(&1.item_id == 15_083)
+           ) == []
+
     assert {:error, _} = Housing.add_item_to_crate(state.session_data, item.id)
     [barrel] = for d <- Db.load(rid).decor, d.decor_info_id == 29, do: d
-    Housing.zone_request(state.session_data, {:decor_update, 2, [decor_entry(rid, barrel.id, decor_type: 0, decor_info_id: 29)]})
+
+    Housing.zone_request(
+      state.session_data,
+      {:decor_update, 2, [decor_entry(rid, barrel.id, decor_type: 0, decor_info_id: 29)]}
+    )
 
     # Destroy the crated one; crate all.
     Housing.zone_request(
@@ -290,6 +333,8 @@ defmodule BezgelorWorld.Housing.ResidenceFlowTest do
     assert {:ok, %{crated: 1, placed: 1}} = summary(key)
     Housing.zone_request(state.session_data, {:crate_all, {1, rid}})
     assert {:ok, %{crated: 2, placed: 0}} = summary(key)
+    assert_receive {:event, :housing_decor_removed, %{how: :destroyed}}
+    assert_receive {:event, :housing_decor_removed, %{how: :crate_all, count: 1}}
 
     # Remodel (roof, door; their HousingDecorInfo costs, 25007 + 50 credits):
     # refused short of the credits, then paid; everyone in the residence is told.
@@ -319,6 +364,8 @@ defmodule BezgelorWorld.Housing.ResidenceFlowTest do
     _ = summary(key)
     assert %{roof_decor_info_id: 13, door_decor_info_id: 26} = Db.get(rid)
     assert BezgelorDb.Inventory.money(owner.id)[1] == 37_500 - 25_057
+    assert_receive {:event, :housing_remodelled, %{residence_id: ^rid, fields: fields}}
+    assert :roof_decor_info_id in fields
     assert_receive {:visitor, :server_housing_residences}, 2_000
 
     # Rename (through the zone).
@@ -332,6 +379,8 @@ defmodule BezgelorWorld.Housing.ResidenceFlowTest do
     assert [] = Housing.set_privacy(state.session_data, 1)
     assert_receive {:visitor, :run}, 2_000
     assert %{privacy_level: 1} = Db.get(rid)
+    assert_receive {:event, :housing_renamed, %{residence_id: ^rid}}
+    assert_receive {:event, :housing_privacy_changed, %{residence_id: ^rid, level: 1}}
 
     # A stranger can't visit; a neighbour can.
     stranger_state = %{state | session_data: %{character: stranger, character_id: stranger.id}}

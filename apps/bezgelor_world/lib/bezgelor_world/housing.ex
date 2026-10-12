@@ -53,7 +53,7 @@ defmodule BezgelorWorld.Housing do
   `{:error, reason}`. `character` needs `id` and `name`.
   """
   @spec ensure_residence(map()) :: {:ok, struct()} | {:error, term()}
-  def ensure_residence(%{id: cid, name: name}) do
+  def ensure_residence(%{id: cid, name: name}, reason \\ :command) do
     case residence_of(cid) do
       %{} = residence ->
         {:ok, residence}
@@ -71,7 +71,14 @@ defmodule BezgelorWorld.Housing do
         case safe(fn -> Db.create(cid, attrs, Rules.default_plots(property)) end) do
           {:ok, residence} ->
             Logger.info("[Housing] created residence #{residence.id} for #{name} (#{cid})")
-            :telemetry.execute([:bezgelor, :housing, :created], %{count: 1}, %{character_id: cid})
+
+            Bezgelor.Events.emit(:housing_claimed, %{
+              character_id: cid,
+              residence_id: residence.id,
+              property_info_id: property,
+              reason: reason
+            })
+
             {:ok, residence}
 
           other ->
@@ -93,7 +100,7 @@ defmodule BezgelorWorld.Housing do
     case residence_of(character.id) do
       nil ->
         if (Map.get(character, :level) || 1) >= min_level() do
-          case ensure_residence(character) do
+          case ensure_residence(character, :level) do
             {:ok, r} -> r
             _ -> nil
           end
@@ -330,11 +337,6 @@ defmodule BezgelorWorld.Housing do
 
         case BezgelorProtocol.Teleport.teleport_to(state, entrance(r)) do
           {:ok, packets, state} ->
-            :telemetry.execute([:bezgelor, :housing, :visit], %{count: 1}, %{
-              residence_id: rid,
-              reason: reason
-            })
-
             {packets, state}
 
           {:error, why, packets, state} ->
@@ -444,7 +446,8 @@ defmodule BezgelorWorld.Housing do
           safe(fn -> Db.update(rid, %{privacy_level: level}) end)
           Logger.info("[Housing] #{character.name} set residence #{rid} privacy to #{level}")
 
-          :telemetry.execute([:bezgelor, :housing, :privacy], %{count: 1}, %{
+          Bezgelor.Events.emit(:housing_privacy_changed, %{
+            character_id: character.id,
             residence_id: rid,
             level: level
           })
@@ -477,13 +480,12 @@ defmodule BezgelorWorld.Housing do
          true <- target in [0, rid] || {:error, 14} do
       case call_zone(rid, {:rename, name, character.name}) do
         :ok ->
-          :telemetry.execute([:bezgelor, :housing, :rename], %{count: 1}, %{residence_id: rid})
           []
 
         {:error, :not_running} ->
           safe(fn -> Db.update(rid, %{name: name}) end)
           Logger.info("[Housing] #{character.name} renamed residence #{rid} to #{inspect(name)}")
-          :telemetry.execute([:bezgelor, :housing, :rename], %{count: 1}, %{residence_id: rid})
+          Bezgelor.Events.emit(:housing_renamed, %{character_id: character.id, residence_id: rid})
           []
 
         other ->
@@ -519,7 +521,7 @@ defmodule BezgelorWorld.Housing do
          {:ok, residence} <- ensure_residence(character),
          {:ok, model} <- consume_one(model, item),
          {:ok, packets} <- BezgelorWorld.Inventory.commit(model) do
-      case add_decor(residence.id, decor_info_id, 1) do
+      case add_decor(residence.id, decor_info_id, 1, :item, character.id) do
         {:ok, _} ->
           Logger.info(
             "[Housing] #{character.name} put item #{item.item_id} in the crate (decor #{decor_info_id})"
@@ -532,8 +534,13 @@ defmodule BezgelorWorld.Housing do
           model = BezgelorWorld.Inventory.load(character.id)
 
           case BezgelorWorld.Inventory.add(model, item.item_id, 1, :housing) do
-            {:ok, model} -> _ = BezgelorWorld.Inventory.commit(model)
-            refund -> Logger.error("[Housing] could not give #{character.name} item #{item.item_id} back: #{inspect(refund)}")
+            {:ok, model} ->
+              _ = BezgelorWorld.Inventory.commit(model)
+
+            refund ->
+              Logger.error(
+                "[Housing] could not give #{character.name} item #{item.item_id} back: #{inspect(refund)}"
+              )
           end
 
           error
@@ -548,10 +555,30 @@ defmodule BezgelorWorld.Housing do
   defp consume_one(model, item),
     do: BezgelorWorld.Inventory.delete(model, {item.location, item.index}, :housing)
 
-  @doc "Add crated decor to a residence (GM, admin, items): through its zone, or in the database."
-  @spec add_decor(integer(), non_neg_integer(), pos_integer()) ::
+  @doc """
+  Add crated decor to a residence (GM, admin, items): through its zone, or in
+  the database. `source` (`:admin`, `:gm`, `:item`) and the acting character
+  (if any) go into the `housing.decor_acquired` stream event.
+  """
+  @spec add_decor(integer(), non_neg_integer(), pos_integer(), atom(), integer() | nil) ::
           {:ok, non_neg_integer()} | {:error, term()}
-  def add_decor(residence_id, decor_info_id, count) do
+  def add_decor(residence_id, decor_info_id, count, source \\ :admin, character_id \\ nil) do
+    result = insert_decor(residence_id, decor_info_id, count)
+
+    with {:ok, n} <- result do
+      Bezgelor.Events.emit(:housing_decor_acquired, %{
+        character_id: character_id,
+        residence_id: residence_id,
+        decor_info_id: decor_info_id,
+        count: n,
+        source: source
+      })
+    end
+
+    result
+  end
+
+  defp insert_decor(residence_id, decor_info_id, count) do
     case call_zone(residence_id, {:grant_decor, decor_info_id, count}) do
       {:error, :not_running} ->
         cond do
