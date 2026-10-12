@@ -1657,7 +1657,7 @@
    ],
    "yaw": 0,
    "source": "guess",
-   "basis": "Creature2 32777 \"e444 - Blood Pit Gate - Door\"; closes behind the group as they drop in."
+   "basis": "Creature2 32777 \"e444 - Blood Pit Gate - Door\"; closes behind the group as they drop in. Not spawned: the geometry of the entry is unknown, the group drops into the pit (reference) and there is nothing to close."
   },
   {
    "creature_id": 32779,
@@ -1675,7 +1675,7 @@
   {
    "creature_id": 34155,
    "name": "Drokk Door",
-   "opens_on_objective": 446,
+   "opens_on_objective": null,
    "position": [
     483.71,
     -872.74,
@@ -1683,7 +1683,7 @@
    ],
    "yaw": 0,
    "source": "guess",
-   "basis": "Creature2 34155 \"[KV] e446 - Drokk - Door\"."
+   "basis": "Creature2 34155 \"[KV] e446 - Drokk - Door\"; open until the fight: it closes behind the group when Drokk is engaged (no retreat) and opens when he is down or the fight resets (guess)"
   },
   {
    "creature_id": 54221,
@@ -1696,7 +1696,7 @@
    ],
    "yaw": 0,
    "source": "guess",
-   "basis": "Creature2 54221 \"e446 - Drokk - Post Drokk Forcefield\"."
+   "basis": "Creature2 54221 \"e446 - Drokk - Post Drokk Forcefield\": closed until Drokk is down (guess); it stands between his room and the forges"
   }
  ],
  "spawns": [
@@ -2424,6 +2424,424 @@
    "pack": "kv-forge-4",
    "source": "guess",
    "basis": "See kv-forge-3. Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Battlesworn",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-battle-1",
+   "creature_id": {
+    "normal": 32555,
+    "veteran": 32556
+   },
+   "name": "Voreth Battlesworn",
+   "position": [
+    182.08,
+    -799.5,
+    835.29
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 447 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-battle-1",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-battle-2",
+   "creature_id": {
+    "normal": 32555,
+    "veteran": 32556
+   },
+   "name": "Voreth Battlesworn",
+   "position": [
+    202.92,
+    -799.5,
+    717.11
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 447 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-battle-2",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-witch-1",
+   "creature_id": {
+    "normal": 32618,
+    "veteran": 32619
+   },
+   "name": "Voreth Darkwitch",
+   "position": [
+    122.02,
+    -799.5,
+    750.55
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 447 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-witch-1",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-slaver-1",
+   "creature_id": {
+    "normal": 32547,
+    "veteran": 32549
+   },
+   "name": "Voreth Mechano Slaver",
+   "position": [
+    656.62,
+    -862.5,
+    692.31
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 448 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-slaver-1",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-slaver-2",
+   "creature_id": {
+    "normal": 32547,
+    "veteran": 32549
+   },
+   "name": "Voreth Mechano Slaver",
+   "position": [
+    604.49,
+    -862.5,
+    728.82
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 448 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-slaver-2",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-slaver-3",
+   "creature_id": {
+    "normal": 32547,
+    "veteran": 32549
+   },
+   "name": "Voreth Mechano Slaver",
+   "position": [
+    567.98,
+    -862.5,
+    676.69
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 448 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-slaver-3",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-slaver-4",
+   "creature_id": {
+    "normal": 32547,
+    "veteran": 32549
+   },
+   "name": "Voreth Mechano Slaver",
+   "position": [
+    620.11,
+    -862.5,
+    640.18
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 448 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-slaver-4",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-augment-1",
+   "creature_id": {
+    "normal": 37113,
+    "veteran": 37114
+   },
+   "name": "Enslaved Augmentor",
+   "position": [
+    642.13,
+    -862.5,
+    727.1
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 448 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-augment-1",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-augment-2",
+   "creature_id": {
+    "normal": 37113,
+    "veteran": 37114
+   },
+   "name": "Enslaved Augmentor",
+   "position": [
+    569.7,
+    -862.5,
+    714.33
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 448 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-augment-2",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-augment-3",
+   "creature_id": {
+    "normal": 37113,
+    "veteran": 37114
+   },
+   "name": "Enslaved Augmentor",
+   "position": [
+    582.47,
+    -862.5,
+    641.9
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 448 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-augment-3",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-augment-4",
+   "creature_id": {
+    "normal": 37113,
+    "veteran": 37114
+   },
+   "name": "Enslaved Augmentor",
+   "position": [
+    654.9,
+    -862.5,
+    654.67
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 448 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-augment-4",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-protect-1",
+   "creature_id": {
+    "normal": 37110,
+    "veteran": 37111
+   },
+   "name": "Enslaved Protector",
+   "position": [
+    624.11,
+    -862.5,
+    751.47
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 448 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-protect-1",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-slave-1",
+   "creature_id": {
+    "normal": 32621,
+    "veteran": 32622
+   },
+   "name": "Kel Voreth Slave",
+   "position": [
+    732.3,
+    -862.5,
+    684.5
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 450 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-slave-1",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-slave-2",
+   "creature_id": {
+    "normal": 32621,
+    "veteran": 32622
+   },
+   "name": "Kel Voreth Slave",
+   "position": [
+    709.38,
+    -862.5,
+    755.03
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 450 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-slave-2",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-slave-3",
+   "creature_id": {
+    "normal": 32621,
+    "veteran": 32622
+   },
+   "name": "Kel Voreth Slave",
+   "position": [
+    649.38,
+    -862.5,
+    798.63
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 450 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-slave-3",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-slave-4",
+   "creature_id": {
+    "normal": 32621,
+    "veteran": 32622
+   },
+   "name": "Kel Voreth Slave",
+   "position": [
+    575.22,
+    -862.5,
+    798.63
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 450 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-slave-4",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-slave-5",
+   "creature_id": {
+    "normal": 32621,
+    "veteran": 32622
+   },
+   "name": "Kel Voreth Slave",
+   "position": [
+    515.22,
+    -862.5,
+    755.03
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 450 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-slave-5",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-slave-6",
+   "creature_id": {
+    "normal": 32621,
+    "veteran": 32622
+   },
+   "name": "Kel Voreth Slave",
+   "position": [
+    492.3,
+    -862.5,
+    684.5
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 450 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-slave-6",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-slave-7",
+   "creature_id": {
+    "normal": 32621,
+    "veteran": 32622
+   },
+   "name": "Kel Voreth Slave",
+   "position": [
+    515.22,
+    -862.5,
+    613.97
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 450 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-slave-7",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-slave-8",
+   "creature_id": {
+    "normal": 32621,
+    "veteran": 32622
+   },
+   "name": "Kel Voreth Slave",
+   "position": [
+    575.22,
+    -862.5,
+    570.37
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 450 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-slave-8",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-slave-9",
+   "creature_id": {
+    "normal": 32621,
+    "veteran": 32622
+   },
+   "name": "Kel Voreth Slave",
+   "position": [
+    649.38,
+    -862.5,
+    570.37
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 450 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-slave-9",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-slave-10",
+   "creature_id": {
+    "normal": 32621,
+    "veteran": 32622
+   },
+   "name": "Kel Voreth Slave",
+   "position": [
+    709.38,
+    -862.5,
+    613.97
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 450 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-slave-10",
    "faction1": 691,
    "faction2": 691
   },
@@ -4672,7 +5090,8 @@
         "level": {
          "normal": 25,
          "veteran": 50
-        }
+        },
+        "faction": 691
        },
        "burst": {
         "count": 5,
@@ -5612,7 +6031,7 @@
       },
       {
        "id": "3",
-       "health_below": 0.5,
+       "health_below": 0.0,
        "label": "reference",
        "basis": "80-40%: Enslave about 10 s in, Suppression Wave for the rest (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth); entered when the interlude ends",
        "on_enter": [
@@ -5684,7 +6103,7 @@
       },
       {
        "id": "5",
-       "health_below": 0.4,
+       "health_below": 0.0,
        "label": "reference",
        "basis": "40-0%: Deplete Silo, Suppression Wave and 3 Bombshells at intervals (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth)",
        "on_enter": [
@@ -5754,7 +6173,7 @@
       },
       {
        "id": "v3",
-       "health_below": 0.8,
+       "health_below": 0.0,
        "label": "reference",
        "basis": "83-63%: Deplete Silo and Suppression Wave (https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)",
        "on_enter": [
@@ -5826,7 +6245,7 @@
       },
       {
        "id": "v5",
-       "health_below": 0.7,
+       "health_below": 0.0,
        "label": "reference",
        "basis": "63-43%: Lockdown tethers (63143) (https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)",
        "on_enter": [
@@ -5934,7 +6353,7 @@
       },
       {
        "id": "v8",
-       "health_below": 0.6,
+       "health_below": 0.0,
        "label": "reference",
        "basis": "Below 25%: Suppression Wave spam (https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)",
        "on_enter": [
@@ -5972,7 +6391,8 @@
         "level": {
          "normal": 25,
          "veteran": 50
-        }
+        },
+        "faction": 691
        },
        "burst": {
         "count": 4,
@@ -7868,6 +8288,7 @@
     "encounter": {
      "leash_range": 45.0,
      "auto_attack": true,
+     "events": false,
      "abilities": [
       {
        "name": "Mighty Swing",
@@ -7918,6 +8339,7 @@
     "encounter": {
      "leash_range": 45.0,
      "auto_attack": true,
+     "events": false,
      "abilities": [
       {
        "name": "Mighty Swing",
@@ -7968,6 +8390,7 @@
     "encounter": {
      "leash_range": 45.0,
      "auto_attack": true,
+     "events": false,
      "abilities": [
       {
        "name": "Raise Dead",
@@ -8032,6 +8455,7 @@
     "encounter": {
      "leash_range": 45.0,
      "auto_attack": true,
+     "events": false,
      "abilities": [
       {
        "name": "Raise Dead",
@@ -8085,6 +8509,7 @@
     "encounter": {
      "leash_range": 45.0,
      "auto_attack": true,
+     "events": false,
      "abilities": [
       {
        "name": "Mighty Swing",
@@ -8134,6 +8559,7 @@
     "encounter": {
      "leash_range": 45.0,
      "auto_attack": true,
+     "events": false,
      "abilities": [
       {
        "name": "Rejuvenate",
@@ -8174,6 +8600,7 @@
     "encounter": {
      "leash_range": 45.0,
      "auto_attack": true,
+     "events": false,
      "abilities": [
       {
        "name": "Exterminate",
@@ -8241,6 +8668,7 @@
     "encounter": {
      "leash_range": 45.0,
      "auto_attack": true,
+     "events": false,
      "abilities": [
       {
        "name": "Release the Hounds",
@@ -8291,6 +8719,7 @@
     "encounter": {
      "leash_range": 45.0,
      "auto_attack": true,
+     "events": false,
      "abilities": [
       {
        "name": "Maul",
@@ -8330,6 +8759,7 @@
     "encounter": {
      "leash_range": 45.0,
      "auto_attack": true,
+     "events": false,
      "abilities": [
       {
        "name": "Motivation",
@@ -8390,6 +8820,7 @@
     "encounter": {
      "leash_range": 45.0,
      "auto_attack": true,
+     "events": false,
      "abilities": [
       {
        "name": "Impending Doom",
@@ -8450,6 +8881,7 @@
     "encounter": {
      "leash_range": 45.0,
      "auto_attack": true,
+     "events": false,
      "abilities": [
       {
        "name": "Seismic Trample",
@@ -8499,6 +8931,7 @@
     "encounter": {
      "leash_range": 45.0,
      "auto_attack": true,
+     "events": false,
      "abilities": [
       {
        "name": "Break the Chains",
@@ -8538,6 +8971,7 @@
     "encounter": {
      "leash_range": 45.0,
      "auto_attack": true,
+     "events": false,
      "abilities": [
       {
        "name": "Break the Chains",
@@ -8577,6 +9011,7 @@
     "encounter": {
      "leash_range": 45.0,
      "auto_attack": true,
+     "events": false,
      "abilities": [
       {
        "name": "Break the Chains",
@@ -8616,6 +9051,7 @@
     "encounter": {
      "leash_range": 45.0,
      "auto_attack": true,
+     "events": false,
      "abilities": [
       {
        "name": "Break the Chains",
@@ -8655,6 +9091,7 @@
     "encounter": {
      "leash_range": 45.0,
      "auto_attack": true,
+     "events": false,
      "abilities": [
       {
        "name": "Break the Chains",

@@ -196,7 +196,7 @@ def gurka_script():
                 ab('Deadly Defilement', nv(44304, 63510), 7000, 32000, 'all_players',
                    'derived (spells 44305 -> 44304 circle 2.5 m / 63507 -> 63510 circle 4 m, 1.5 s / 1 s cast) / reference (a circle under each player every 2 s, 5 per player) / guess (cadence, the puddle creature)',
                    'The circle of a spell is placed where its caster stands, so each circle is cast by a puddle creature put under each player (Creature2 56572 "Suppression Field Invis Unit", an invisible unit: a guess), every 2 s, five times',
-                   hazard={'creature': 56572, 'linger_ms': nv(1700, 1200), 'level': LEVEL}, burst={'count': 5, 'every_ms': 2000}, jitter=1000),
+                   hazard={'creature': 56572, 'linger_ms': nv(1700, 1200), 'level': LEVEL, 'faction': 691}, burst={'count': 5, 'every_ms': 2000}, jitter=1000),
                 ab('Afflicted Soil', nv(44303, 63506), 18000, 36000, 'self',
                    'derived (spell: 17 circles of 4 m in four lines, 1.5 s cast + 2.5 s channel, snare) / reference (4 lines of pools radiating from her) / guess (that these are the guides\' "Afflicted Ground", cadence)',
                    'Spell4 44303 "Trash - Osun F - Afflicted Soil" and 63506 "(V) Darkwitch Gurka - Afflicted Soil": no spell is named "Afflicted Ground"; the Afflicted Soil telegraph (17 circles) matches the four lines (docs/dungeons: open question 3)',
@@ -235,34 +235,34 @@ def drokk_script():
                 ph('2', 80, 'reference (80%) / guess (that he is untargetable)',
                    '"He vanishes and Bombshell Constructs pour out of the green portal" (' + KVW + '); modelled as invulnerable for 14 s',
                    on_enter=[interlude_flags] + bombs('bombs_1', DROKK_BOMB_POINTS[:3]) + [{'set_phase_after': 14000, 'phase': '3'}], difficulty=N),
-                ph('3', 0.5, 'reference', '80-40%: Enslave about 10 s in, Suppression Wave for the rest (' + KVW + '); entered when the interlude ends',
+                ph('3', 0.0, 'reference', '80-40%: Enslave about 10 s in, Suppression Wave for the rest (' + KVW + '); entered when the interlude ends',
                    on_enter=[open_flags], difficulty=N),
                 ph('4', 40, 'reference (40%) / guess (that he is untargetable, 50 s)',
                    'Destructo Constructs follow the Tracking Beacon holder, Reorient re-targets every ~15 s, 2-3 times (' + KVW + ')',
                    on_enter=[interlude_flags, {'cast': 63237, 'target': 'random_player'}] + chasers('chasers') +
                             [{'fixate': 'chasers', 'target': 'random_player', 'ms': 15000}, {'set_phase_after': 50000, 'phase': '5'}], difficulty=N),
-                ph('5', 0.4, 'reference', '40-0%: Deplete Silo, Suppression Wave and 3 Bombshells at intervals (' + KVW + ')', on_enter=[open_flags], difficulty=N),
+                ph('5', 0.0, 'reference', '40-0%: Deplete Silo, Suppression Wave and 3 Bombshells at intervals (' + KVW + ')', on_enter=[open_flags], difficulty=N),
                 # ---- veteran: 8 phases
                 ph('v1', 100, 'reference', '100-83%: Deplete Silo (' + DU + ')', difficulty=vet),
                 ph('v2', 83, 'reference (83%) / guess (14 s)', 'Bombshells (' + DU + ')',
                    on_enter=[interlude_flags] + bombs('bombs_1', DROKK_BOMB_POINTS[:3]) + [{'set_phase_after': 14000, 'phase': 'v3'}], difficulty=vet),
-                ph('v3', 0.8, 'reference', '83-63%: Deplete Silo and Suppression Wave (' + DU + ')', on_enter=[open_flags], difficulty=vet),
+                ph('v3', 0.0, 'reference', '83-63%: Deplete Silo and Suppression Wave (' + DU + ')', on_enter=[open_flags], difficulty=vet),
                 ph('v4', 63, 'reference (63%) / guess (50 s)', 'The chase with the 3-beacon damage over time (' + DU + ')',
                    on_enter=[interlude_flags, {'cast': 63237, 'target': 'random_player'}] + chasers('chasers') +
                             [{'fixate': 'chasers', 'target': 'random_player', 'ms': 15000}, {'set_phase_after': 50000, 'phase': 'v5'}], difficulty=vet),
-                ph('v5', 0.7, 'reference', '63-43%: Lockdown tethers (63143) (' + DU + ')', on_enter=[open_flags], difficulty=vet),
+                ph('v5', 0.0, 'reference', '63-43%: Lockdown tethers (63143) (' + DU + ')', on_enter=[open_flags], difficulty=vet),
                 ph('v6', 43, 'reference', '43-25%: tethered, room-wide shockwave (no spell known), then Suppression Wave (' + DU + ')', difficulty=vet),
                 ph('v7', 25, 'reference (25%) / guess (50 s)', 'The chase with Bombshells (' + DU + ')',
                    on_enter=[interlude_flags, {'cast': 63237, 'target': 'random_player'}] + chasers('chasers') + bombs('bombs_2', DROKK_BOMB_POINTS[3:]) +
                             [{'fixate': 'chasers', 'target': 'random_player', 'ms': 15000}, {'set_phase_after': 50000, 'phase': 'v8'}], difficulty=vet),
-                ph('v8', 0.6, 'reference', 'Below 25%: Suppression Wave spam (' + DU + ')', on_enter=[open_flags], difficulty=vet),
+                ph('v8', 0.0, 'reference', 'Below 25%: Suppression Wave spam (' + DU + ')', on_enter=[open_flags], difficulty=vet),
             ],
             'abilities': [
                 # Deplete Silo: the missiles are cast by units on the players (a spell's telegraph is placed where its caster stands)
                 ab('Homing Barrage', 39342, 8000, 26000, 'random_player', 'derived (Deplete Silo 39156 -> Homing Barrage 39342, 3 m circle) / reference (small circle on a player, then the missile) / guess (cadence, 4 missiles)',
                    'Spell4 39156 "Deplete Silo" channels 6 s into 39342; the missiles are cast by invisible units on random players (56572, guess) because a telegraph is placed at the caster. Challenge 976 is lost when one hits',
                    phases=['1', '3', '5', 'v1', 'v3', 'v5', 'v6', 'v8'], jitter=2000,
-                   hazard={'creature': 56572, 'linger_ms': 1500, 'level': LEVEL}, burst={'count': 4, 'every_ms': 1500}),
+                   hazard={'creature': 56572, 'linger_ms': 1500, 'level': LEVEL, 'faction': 691}, burst={'count': 4, 'every_ms': 1500}),
                 ab('Enslave', 39201, 10000, 70000, 'self', 'derived (spell: 2 s cast, tether 45 s via 39274) / reference (everyone to the edge and tethered to Enslavement Units about 10 s in) / guess (the edge point, 3 units, cadence)',
                    'Spell4 39201 + proxy 39274; units 35418/35535 (' + KVW + '). The tether (hold at the unit for 45 s) is the spell\'s own aura; killing a unit frees the players (script)',
                    phases=['3'], jitter=0,
@@ -342,7 +342,7 @@ def trash(tid, name, ids, spells, armor=None, note=None, actions_for=None):
         extra = s[5] if len(s) > 5 else {}
         abilities.append(ab(nm, spell, first, every, target, 'derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat)',
                             'Spell4 %d; the mob\'s kit is in the guides (' % spell + KVW + ', ' + DU + ')', jitter=1500, **extra))
-    enc = {'leash_range': 45.0, 'auto_attack': True, 'abilities': abilities,
+    enc = {'leash_range': 45.0, 'auto_attack': True, 'events': False, 'abilities': abilities,
            'phases': [ph(1, 100, 'derived', 'one phase: trash has no thresholds')]}
     if armor is not None:
         enc['interrupt_armor'] = armor
@@ -432,8 +432,32 @@ def spawn_entry(sid, creature, name, pos, yaw, basis, source='guess', **extra):
     return s
 
 
-def new_spawns():
+# More packs, so that the optional kill objectives can be completed: the client's counts are
+# 447: 5 Battlesworn/Darkwitch, 448: 11 Mechano Slavers and constructs, 450: 18 slaves
+# (the first pass of the research spawned 2, 3 and 8). Positions: rings in the objective areas (guess).
+EXTRA = [
+    # (kind, creature normal/veteran, name, center, radius, start angle, objective, count)
+    ('battle', nv(32555, 32556), 'Voreth Battlesworn', FORGES, 60.0, 100.0, 447, 2),
+    ('witch', nv(32618, 32619), 'Voreth Darkwitch', FORGES, 75.0, 200.0, 447, 1),
+    ('slaver', nv(32547, 32549), 'Voreth Mechano Slaver', ELDAN, 45.0, 10.0, 448, 4),
+    ('augment', nv(37113, 37114), 'Enslaved Augmentor', ELDAN, 52.0, 55.0, 448, 4),
+    ('protect', nv(37110, 37111), 'Enslaved Protector', ELDAN, 68.0, 80.0, 448, 1),
+    ('slave', nv(32621, 32622), 'Kel Voreth Slave', ELDAN, 120.0, 0.0, 450, 10),
+]
+
+
+def extra_spawns():
     out = []
+    for kind, creature, name, center, radius, start, objective, n in EXTRA:
+        for i, p in enumerate(ring(center, radius, n, start)):
+            out.append(spawn_entry('kv-extra-%s-%d' % (kind, i + 1), creature, name, p, 0,
+                                   'Added so that objective %d can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)' % objective,
+                                   pack='kv-extra-%s-%d' % (kind, i + 1)))
+    return out
+
+
+def new_spawns():
+    out = extra_spawns()
     for kind, creature, n, center, radius, start, objective, name, what in OBJECTS:
         for i, p in enumerate(ring(center, radius, n, start)):
             out.append(spawn_entry('kv-obj-%s-%d' % (kind, i + 1), {N: creature}, name, p, 0,
@@ -478,8 +502,8 @@ EVENT_161 = {
     'timer_bonus': [3202],
     'hold_unless_failed': [845, 847, 975, 976, 977],
     'may_fail': [3202],
-    'counts': {'1695': 1},
-    'sequence': [[1695], [445], [444], [446], [449]],
+    'counts': {'1695': 1, '449': 1},
+    'sequence': [[445], [444], [446], [449]],
     'credit': {
         '445': {'kill': [51068, 51069, 50991, 50992]},
         '444': {'kill': [32534, 32535]},
@@ -518,7 +542,7 @@ def main():
     doc['trash'] = TRASH
 
     # spawns: Creature2 factions, Grond arrives after the Blood Pit (phase 1), objects, the exit portal
-    spawns = [s for s in doc['spawns'] if not s['id'].startswith(('kv-obj-', 'kv-blaster-'))]
+    spawns = [s for s in doc['spawns'] if not s['id'].startswith(('kv-obj-', 'kv-blaster-', 'kv-extra-'))]
     spawns += new_spawns()
     for s in spawns:
         ids = s['creature_id']
@@ -536,6 +560,15 @@ def main():
             s['basis'] += ' Entity type 14 (portal) with the display of the entrance portal 33528 (guess).'
     doc['spawns'] = spawns
 
+    for d in doc['doors']:
+        if d['creature_id'] == 34155:
+            d['opens_on_objective'] = None
+            d['name'] = 'Drokk Door'
+            d['basis'] = 'Creature2 34155 "[KV] e446 - Drokk - Door"; open until the fight: it closes behind the group when Drokk is engaged (no retreat) and opens when he is down or the fight resets (guess)'
+        if d['creature_id'] == 54221:
+            d['basis'] = 'Creature2 54221 "e446 - Drokk - Post Drokk Forcefield": closed until Drokk is down (guess); it stands between his room and the forges'
+        if d['creature_id'] == 32777 and 'Not spawned' not in d['basis']:
+            d['basis'] += ' Not spawned: the geometry of the entry is unknown, the group drops into the pit (reference) and there is nothing to close.'
     doc['entrances'] = [e for e in doc['entrances'] if e.get('kind') == 'start'] + ENTRANCES
     doc['lockout'] = {
         'period': 'none', 'source': 'reference',
