@@ -78,8 +78,8 @@ defmodule BezgelorWorld.Zone.Harvest do
          true <- Interaction.distance(position, node.position) <= Interaction.range() || {:error, :out_of_range},
          tiers = Tradeskills.tiers(cid),
          true <- can_harvest?(info, character, tiers) || {:error, :tradeskill_tier},
-         :ok <- tool_check(cid, info),
-         :ok <- HousingPlugs.permit(state, guid, spawn_def) do
+         :ok <- HousingPlugs.permit(state, guid, spawn_def),
+         :ok <- tool_check(cid, info) do
       state = credit.(state, guid, node.guid)
       zone_creatures = Creatures.remove(state.zone_creatures, node.guid)
       state = %{state | zone_creatures: zone_creatures}

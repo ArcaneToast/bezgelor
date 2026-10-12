@@ -258,6 +258,12 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
     {:ok, _} = Tradeskills.learn(%{id: owner.id, name: owner.name}, 13, 0)
     {:ok, _} = Tradeskills.learn(%{id: visitor.id, name: visitor.name}, 13, 0)
 
+    # Mining needs a Laser Pickaxe in the tool slot (Novice's, EquippedItem 6)
+    for c <- [owner, visitor] do
+      {:ok, [item | _]} = BezgelorDb.Inventory.add_item(c.id, 12_631, 1)
+      {:ok, _} = BezgelorDb.Inventory.move_item(item, :equipped, 0, 6)
+    end
+
     # A plain visitor: refused, the node stays.
     vconn = forwarder(:visitor)
     vguid = join(key, visitor, vconn, first.position)
