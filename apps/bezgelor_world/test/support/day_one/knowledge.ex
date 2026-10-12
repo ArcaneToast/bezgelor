@@ -102,8 +102,7 @@ defmodule BezgelorWorld.DayOne.Knowledge do
                   Map.put(
                     sp,
                     :live,
-                    Map.get(sp, :entity_type) in [8, 12, 19] or
-                      (Map.get(sp, :entity_type) == 5 and BezgelorWorld.Quest.Relations.quest_object?(sp.creature_id))
+                    Map.get(sp, :entity_type) in [8, 12, 19, 5]
                   )
 
           # Designed spawns (BezgelorWorld.DesignedSpawns) for quest creatures the capture lacks.

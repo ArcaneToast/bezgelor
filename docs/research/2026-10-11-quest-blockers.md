@@ -2,7 +2,7 @@
 
 The day-one test (`docs/research/2026-10-11-day-one.md`) found that no class
 reaches level 15 mainly because quest content could not be completed. This
-doc covers the seven issues fixed from it (#91, #92, #94, #95, #96, #102, #103):
+doc covers the issues fixed from it (#92, #94, #95, #96, #102, #103; #91 landed on main meanwhile):
 what the evidence says, what was built, what is designed rather than known,
 and what to check in the client. Every chosen value is in
 `docs/design/designed-values.md` (Quests, Designed spawns, Combat Training
@@ -14,7 +14,7 @@ Room).
 | #102 no spawn | 61 (the issue counted 53) | `tools/designed_spawns/generate.py` places 132 creatures from receiver locations and objective markers |
 | #95 public events | 7 | a successful event credits CompleteEvent; events the server doesn't run are stood in for by their marker |
 | #103 Combat Training Room | 4 | World 3406 as a micro instance, the teleporters, designed M.A.C. and Holo-Assailants |
-| #91 HarvestUnit | 1+ | the quest-relevant HarvestUnits are spawned (entity type 5) |
+| #91 HarvestUnit | 1+ | done on main (crafting branch); not part of this branch |
 | #94 reputation | 3 (1 in range) | a reputation threshold follows the standing |
 | #96 type 28 | 1 | activating a TargetGroup member counts |
 
@@ -129,11 +129,10 @@ teleporter, so it still stops at these four quests.
 
 ## #91, #94, #96
 
-* **#91** The Fallen Trees (30796, 30798, 30799) are HarvestUnit objects
-  (entity type 5, model = creature id). `Zone.Creatures` spawns HarvestUnits
-  that a quest objective is about (`Relations.quest_object?/1`: 293 of Algoroc's
-  1,898) and `ServerEntityCreate` writes them (oracle-tested). Activating one
-  credits GatherResource.
+* **#91** Fixed on main by the crafting branch (the HarvestUnit entity, harvest
+  node spawns, Fallen Trees counting for "A Fiery Escape"); this branch's own
+  version was dropped in the rebase and only the day-one static check follows
+  main (HarvestUnits count as spawned).
 * **#94** An ActivateEntity objective with no data or group, count 1000 or
   more and flag 0x400 is a reputation threshold for the quest's reward faction
   (`Info.put_reputation_faction`): its progress is the standing, pushed by the
