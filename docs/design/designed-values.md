@@ -752,6 +752,53 @@ table or NF data has drop rates) and **to tune**.
   Where: `quest/objective_rules.ex` (`@csi_objective`). Status: designed,
   client check pending (does the cage show a CSI window?).
 
+## Designed spawns (#102)
+
+Quest creatures that the NexusForever world data (retail captures) doesn't
+have: 61 quests of Northern Wilds (426) and Algoroc (51), levels up to 15, name
+creatures with no spawn (quest NPCs, objects to use, monsters to kill,
+receivers). `tools/designed_spawns/generate.py` places them from the client
+tables into `apps/bezgelor_data/priv/data/designed_spawns.json` (checked in so
+each position can be read and edited; `BezgelorWorld.DesignedSpawns` loads it
+and `Zone.Creatures` spawns the entries with the captured ones). Re-run the
+tool after changing a rule below. Every entry's `label` says which rule gave
+its position.
+
+- **Receivers stand at the quest's receiver location** (Quest2
+  `WorldLocation2IdReceiver`, else an alternate receiver location in the same
+  world); with none, **4 units beside the quest giver's spawn**. Basis: the
+  client's own pointer to where the turn-in is; the fallback is a guess
+  (labelled). Status: designed.
+- **Objective targets stand at the objective's map markers** (QuestObjective
+  `worldLocationsIdIndicator00-03`, WorldLocation2) in the world of the quest:
+  one creature per marker in turn, the objective's count of them (at most
+  **12**), or one per creature when it names several; talk targets only one of
+  each. Several on one marker stand on a ring of radius **half the marker's
+  radius, between 3 and 12 units**. An objective without a marker places its
+  creatures **around the quest giver** (ring of 20 units; labelled guess), only
+  if the markered objectives of the quest haven't placed them already. Basis:
+  the markers are where the quest log draws the objective; nothing says
+  exactly where the creatures stood. Status: designed.
+- **Kill targets and objects to use respawn after 60 s; NPCs don't.** The
+  same creature is not placed twice within **40 units** (a creature that is
+  both a receiver and a talk target). Status: designed.
+- **Faction and level come from Creature2** (`factionId` for both factions;
+  the level stat is `maxLevel`, else `minLevel`, else the quest level); display
+  id is the first entry of the creature's display group; no outfit. Entity type
+  is NonPlayer (0) for all, also for objects. Status: designed; client check
+  pending for the objects (Signal Flares, Radar Dishes: do they look right and
+  can they be used?).
+- **Placed givers offer their quests**, so the tool repeats until nothing new
+  is placed (a placed Safety Avatar offers "A Taste of Augmentation", whose
+  receiver is placed in turn). Status: designed.
+- **The Combat Training Room's creatures (M.A.C. 70967, Holo-Assailants 70975
+  and 71386) are not placed in the open world**: they belong to the instance
+  (see "Combat Training Room (#103)"). Status: designed.
+- **Still blocked after this:** 14 of 301 quests in the static check, none for
+  want of a spawn: the Support Training quests until #103, six objectives of
+  types 10/14 that name no creature, four location objectives without a map
+  marker, and "Primal Extraction" (CompleteEvent without a marker).
+
 ## Paths
 
 - **Mission reward:** one fifth of the XP from the current path level to the

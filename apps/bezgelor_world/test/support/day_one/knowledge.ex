@@ -98,9 +98,18 @@ defmodule BezgelorWorld.DayOne.Knowledge do
           # 10, doors, ...) aren't spawned.
           objects =
             for sp <- Map.get(data, :object_spawns, []),
-                do: Map.put(sp, :live, Map.get(sp, :entity_type) in [8, 12, 19])
+                do:
+                  Map.put(
+                    sp,
+                    :live,
+                    Map.get(sp, :entity_type) in [8, 12, 19] or
+                      (Map.get(sp, :entity_type) == 5 and BezgelorWorld.Quest.Relations.quest_object?(sp.creature_id))
+                  )
 
-          (creatures ++ objects)
+          # Designed spawns (BezgelorWorld.DesignedSpawns) for quest creatures the capture lacks.
+          designed = for sp <- BezgelorWorld.DesignedSpawns.for_world(world_id), do: Map.put(sp, :live, true)
+
+          (creatures ++ objects ++ designed)
           |> Enum.filter(&is_integer(Map.get(&1, :creature_id)))
           |> Enum.group_by(& &1.creature_id, fn s ->
             %{

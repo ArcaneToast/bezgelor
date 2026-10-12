@@ -76,9 +76,10 @@ defmodule BezgelorWorld.Zone.Creatures do
   defp load_world_spawns(%__MODULE__{world_id: world_id} = cs, exclude) do
     case Store.get_creature_spawns(world_id) do
       {:ok, zone_data} ->
-        spawns = excluding(zone_data.creature_spawns ++ collectables(zone_data), exclude)
+        designed = BezgelorWorld.DesignedSpawns.for_world(world_id)
+        spawns = excluding(zone_data.creature_spawns ++ collectables(zone_data) ++ designed, exclude)
         {count, cs} = spawn_from_definitions(cs, spawns)
-        Logger.info("Loaded #{count} creature spawns for world #{world_id}")
+        Logger.info("Loaded #{count} creature spawns for world #{world_id} (#{length(designed)} designed)")
         {count, %{cs | loaded: true}}
 
       :error ->

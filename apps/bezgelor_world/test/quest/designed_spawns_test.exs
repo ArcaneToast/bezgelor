@@ -1,0 +1,58 @@
+defmodule BezgelorWorld.DesignedSpawnsTest do
+  @moduledoc """
+  Designed spawns for quest creatures the world data lacks (#102), from
+  `apps/bezgelor_data/priv/data/designed_spawns.json`
+  (`tools/designed_spawns/generate.py`).
+  """
+  use ExUnit.Case, async: true
+
+  alias BezgelorWorld.DesignedSpawns
+  alias BezgelorWorld.Quest.{Info, Relations}
+  alias BezgelorWorld.Zone.Creatures
+
+  test "Northern Wilds gets Scientist Lusk (12484), Bartol Sunward (12737) and the Signal Flares" do
+    ids = DesignedSpawns.creature_ids(426)
+    for id <- [12_484, 12_737, 12_521, 13_150, 13_151], do: assert(id in ids, "creature #{id}")
+  end
+
+  test "every designed spawn says where its position comes from and names a real creature" do
+    for {world, spawns} <- DesignedSpawns.all(), s <- spawns do
+      assert world in [426, 51]
+      assert is_binary(s.label) and s.label != ""
+      assert {:ok, _} = BezgelorData.Store.get_creature_full(s.creature_id)
+      assert [_, _, _] = s.position
+      assert s.display_info > 0, "creature #{s.creature_id} has no display info"
+      assert s.designed
+    end
+  end
+
+  test "a designed spawn is never one the capture already has" do
+    for {world, spawns} <- DesignedSpawns.all(), s <- spawns do
+      {:ok, data} = BezgelorData.Store.get_creature_spawns(world)
+      captured = MapSet.new(data.creature_spawns, & &1.creature_id)
+      refute s.creature_id in captured, "creature #{s.creature_id} is captured in world #{world}"
+    end
+  end
+
+  test "the zone spawns them with the captured creatures" do
+    {_count, cs} = Creatures.load_spawns(Creatures.new(426), [])
+
+    lusk = for {_g, c} <- cs.creatures, c.entity.creature_id == 12_484, do: c
+    assert [%{spawn_def: %{designed: true, quest_id: 3668}} = lusk] = lusk
+    assert lusk.entity.level == 6 or lusk.entity.level > 0
+    assert lusk.entity.display_info > 0
+  end
+
+  test "Indigenous Intelligence (3668): its receiver and its talk target are placed" do
+    {:ok, info} = Info.get(3668)
+    receivers = Relations.receivers(3668)
+    placed = DesignedSpawns.creature_ids(426)
+    assert Enum.any?(receivers, &(&1 in placed))
+    assert Enum.any?(info.objectives, &(&1.data in placed))
+  end
+
+  test "the Combat Training Room's creatures are not in the open world (#103)" do
+    placed = DesignedSpawns.creature_ids(51)
+    for id <- [70_967, 70_975, 71_386], do: refute(id in placed)
+  end
+end
