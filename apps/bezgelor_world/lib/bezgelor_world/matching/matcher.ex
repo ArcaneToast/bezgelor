@@ -28,6 +28,9 @@ defmodule BezgelorWorld.Matching.Matcher do
       entry)`; the default accepts everyone. PvE has no rating; PvP queues
       plug a matchmaking-rating spread in here.
 
+  A battleground is two teams, one per faction (`try_pvp`); an arena is two teams
+  of whole requests, each of one faction (`try_arena`: the Slaughterdome).
+
   A request is a map: `id, match_type, faction, map_ids, members:
   [%{cid, roles}], queued_at, solo_match?`.
   """

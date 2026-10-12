@@ -20,6 +20,11 @@ defmodule BezgelorWorld.Matching.Pvp do
       MatchFinished), the rewards are paid, the instance stays open for the
       close timer.
 
+  An arena (the Slaughterdome, `rules: :pool`) runs the same states; its respawn pool,
+  deaths and winner are the zone's (`Pvp.Deathmatch`, `Zone.PvpHooks`), which tells the
+  finder the winner; the setup carries the pool, the respawn delay and the game size, and
+  a member who leaves the match under way is reported to the zone (`{:left, cid}`).
+
   ## What the client is sent
 
   On entering: `ServerMatchingMatchPvpStateInitial` (team, state, how long the

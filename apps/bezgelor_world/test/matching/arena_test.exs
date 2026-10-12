@@ -206,7 +206,7 @@ defmodule BezgelorWorld.Matching.ArenaTest do
     end
 
     test "an arriving member is told its team and the zone is asked to send it the pool" do
-      {state, id, _} = started()
+      {state, _id, _} = started()
       {_state, ef} = Match.member_entered(state, 1, @key, 4_000)
       assert [%W.ServerMatchingMatchPvpStateInitial{team: 0}] = of_type(ef, 1, W.ServerMatchingMatchPvpStateInitial)
       assert {:zone_pvp, @key, {:send_pool, 1}} in ef
