@@ -1,0 +1,998 @@
+{
+  "schema": "bezgelor.day_one.v1",
+  "date": "2026-10-12",
+  "commit": "fc3f10b",
+  "class": "esper",
+  "faction": "Exile",
+  "mode": "fast",
+  "start": "veteran",
+  "target_level": 15,
+  "time_budget_s": 2400,
+  "oracle": true,
+  "runtime_s": 2430.9,
+  "result": "stopped",
+  "final_level": 7,
+  "deaths": 21,
+  "quests_completed": 46,
+  "quests_attempted": 55,
+  "levels": [
+    {
+      "at_s": 2.6,
+      "level": 3
+    },
+    {
+      "at_s": 90.9,
+      "level": 4
+    },
+    {
+      "at_s": 235.2,
+      "level": 5
+    },
+    {
+      "at_s": 627.6,
+      "level": 6
+    },
+    {
+      "at_s": 1309.2,
+      "level": 7
+    }
+  ],
+  "worlds": [
+    {
+      "at_s": 2.6,
+      "level": 3,
+      "world_id": 426
+    },
+    {
+      "at_s": 4.4,
+      "level": 3,
+      "world_id": 426
+    },
+    {
+      "at_s": 623.2,
+      "level": 5,
+      "world_id": 51
+    },
+    {
+      "at_s": 661.2,
+      "level": 6,
+      "world_id": 22
+    },
+    {
+      "at_s": 666.9,
+      "level": 6,
+      "world_id": 51
+    }
+  ],
+  "quests": [
+    {
+      "id": 3480,
+      "title": "Reporting for Duty",
+      "level": 3,
+      "state": "completed",
+      "accepted_at_s": 5.2,
+      "completed_at_s": 54.7,
+      "duration_s": 49.5
+    },
+    {
+      "id": 3667,
+      "title": "The Tower",
+      "level": 3,
+      "state": "completed",
+      "accepted_at_s": 55.3,
+      "completed_at_s": 57.2,
+      "duration_s": 2.0
+    },
+    {
+      "id": 3486,
+      "title": "Empowered Tower",
+      "level": 3,
+      "state": "completed",
+      "accepted_at_s": 57.8,
+      "completed_at_s": 85.7,
+      "duration_s": 28.0
+    },
+    {
+      "id": 8961,
+      "title": "Wreckage Refuge",
+      "level": 3,
+      "state": "completed",
+      "accepted_at_s": 86.6,
+      "completed_at_s": 87.1,
+      "duration_s": 0.6
+    },
+    {
+      "id": 10138,
+      "title": "Stormy Weather",
+      "level": 3,
+      "state": "completed",
+      "accepted_at_s": 87.9,
+      "completed_at_s": 88.5,
+      "duration_s": 0.6
+    },
+    {
+      "id": 3689,
+      "title": "Body in the Snow",
+      "level": 3,
+      "state": "completed",
+      "accepted_at_s": 89.4,
+      "completed_at_s": 91.6,
+      "duration_s": 2.2
+    },
+    {
+      "id": 3671,
+      "title": "Setting Up Camp",
+      "level": 4,
+      "state": "completed",
+      "accepted_at_s": 92.5,
+      "completed_at_s": 93.0,
+      "duration_s": 0.6
+    },
+    {
+      "id": 3668,
+      "title": "Indigenous Intelligence",
+      "level": 4,
+      "state": "completed",
+      "accepted_at_s": 93.6,
+      "completed_at_s": 149.3,
+      "duration_s": 55.7
+    },
+    {
+      "id": 3741,
+      "title": "Scattered Supplies",
+      "level": 4,
+      "state": "completed",
+      "accepted_at_s": 149.9,
+      "completed_at_s": 170.5,
+      "duration_s": 20.6
+    },
+    {
+      "id": 3797,
+      "title": "Securing the Area",
+      "level": 4,
+      "state": "completed",
+      "accepted_at_s": 171.0,
+      "completed_at_s": 206.5,
+      "duration_s": 35.5
+    },
+    {
+      "id": 3886,
+      "title": "Fiery Distraction",
+      "level": 4,
+      "state": "completed",
+      "accepted_at_s": 207.2,
+      "completed_at_s": 221.5,
+      "duration_s": 14.3
+    },
+    {
+      "id": 4526,
+      "title": "Spatial Anomaly",
+      "level": 4,
+      "state": "completed",
+      "accepted_at_s": 222.0,
+      "completed_at_s": 224.9,
+      "duration_s": 2.9
+    },
+    {
+      "id": 3673,
+      "title": "Contact with Thayd",
+      "level": 4,
+      "state": "completed",
+      "accepted_at_s": 225.7,
+      "completed_at_s": 235.2,
+      "duration_s": 9.5
+    },
+    {
+      "id": 8960,
+      "title": "Finding the Primal Disruptor",
+      "level": 4,
+      "state": "completed",
+      "accepted_at_s": 236.2,
+      "completed_at_s": 236.8,
+      "duration_s": 0.6
+    },
+    {
+      "id": 3712,
+      "title": "Final Farewell",
+      "level": 4,
+      "state": "completed",
+      "accepted_at_s": 237.8,
+      "completed_at_s": 238.3,
+      "duration_s": 0.6
+    },
+    {
+      "id": 3670,
+      "title": "Calm Before the Storm",
+      "level": 5,
+      "state": "completed",
+      "accepted_at_s": 239.2,
+      "completed_at_s": 624.8,
+      "duration_s": 385.6
+    },
+    {
+      "id": 3781,
+      "title": "Captives of the Dominion",
+      "level": 5,
+      "state": "completed",
+      "accepted_at_s": 240.2,
+      "completed_at_s": 245.8,
+      "duration_s": 5.6
+    },
+    {
+      "id": 8962,
+      "title": "A Banner Day",
+      "level": 5,
+      "state": "completed",
+      "accepted_at_s": 246.4,
+      "completed_at_s": 247.0,
+      "duration_s": 0.6
+    },
+    {
+      "id": 9153,
+      "title": "A Widow's Closure",
+      "level": 4,
+      "state": "completed",
+      "accepted_at_s": 626.1,
+      "completed_at_s": 628.2,
+      "duration_s": 2.1
+    },
+    {
+      "id": 4949,
+      "title": "Tree Hugger",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 629.6,
+      "completed_at_s": 636.1,
+      "duration_s": 6.6
+    },
+    {
+      "id": 4948,
+      "title": "Release the Hounds ",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 637.1,
+      "completed_at_s": 647.9,
+      "duration_s": 10.7
+    },
+    {
+      "id": 4544,
+      "title": "Sweep and Clear",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 648.5,
+      "completed_at_s": 658.7,
+      "duration_s": 10.3
+    },
+    {
+      "id": 10126,
+      "title": "Expedition: They Came from Fragment Zero!",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 659.4,
+      "completed_at_s": 663.0,
+      "duration_s": 3.6
+    },
+    {
+      "id": 10073,
+      "title": "Support Training: Healing",
+      "level": 6,
+      "state": "accepted",
+      "accepted_at_s": 663.6,
+      "completed_at_s": null,
+      "duration_s": null
+    },
+    {
+      "id": 10074,
+      "title": "Support Training: Healing",
+      "level": 6,
+      "state": "accepted",
+      "accepted_at_s": 665.0,
+      "completed_at_s": null,
+      "duration_s": null
+    },
+    {
+      "id": 6680,
+      "title": "Nature's Nightlight",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 667.7,
+      "completed_at_s": 672.2,
+      "duration_s": 4.5
+    },
+    {
+      "id": 9087,
+      "title": "Touring Woodhaven",
+      "level": 6,
+      "state": "accepted",
+      "accepted_at_s": 673.2,
+      "completed_at_s": null,
+      "duration_s": null
+    },
+    {
+      "id": 8860,
+      "title": "The Protectors of Celestion",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 859.5,
+      "completed_at_s": 1913.7,
+      "duration_s": 1054.2
+    },
+    {
+      "id": 6679,
+      "title": "Flower Brigade",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 863.2,
+      "completed_at_s": 899.7,
+      "duration_s": 36.5
+    },
+    {
+      "id": 6674,
+      "title": "Catch and Release",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 900.7,
+      "completed_at_s": 923.4,
+      "duration_s": 22.7
+    },
+    {
+      "id": 6675,
+      "title": "From the Ashes of Greenbough",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 924.0,
+      "completed_at_s": 940.8,
+      "duration_s": 16.8
+    },
+    {
+      "id": 6671,
+      "title": "A Fiery Escape",
+      "level": 6,
+      "state": "accepted",
+      "accepted_at_s": 941.4,
+      "completed_at_s": null,
+      "duration_s": null
+    },
+    {
+      "id": 6678,
+      "title": "Dear to My Heart",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 1258.3,
+      "completed_at_s": 1261.1,
+      "duration_s": 2.9
+    },
+    {
+      "id": 6670,
+      "title": "Reclaiming Greenbough",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 1262.2,
+      "completed_at_s": 1309.2,
+      "duration_s": 47.1
+    },
+    {
+      "id": 10072,
+      "title": "Support Training: Healing",
+      "level": 6,
+      "state": "accepted",
+      "accepted_at_s": 1310.0,
+      "completed_at_s": null,
+      "duration_s": null
+    },
+    {
+      "id": 6677,
+      "title": "Restoring the Balance",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 1310.8,
+      "completed_at_s": 1333.7,
+      "duration_s": 22.8
+    },
+    {
+      "id": 9452,
+      "title": "Venture into Algoroc!",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 1335.0,
+      "completed_at_s": 1336.4,
+      "duration_s": 1.3
+    },
+    {
+      "id": 9164,
+      "title": "Touring Tremor Ridge",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 1337.0,
+      "completed_at_s": 1342.2,
+      "duration_s": 5.1
+    },
+    {
+      "id": 3780,
+      "title": "Deadstar Annihilation",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 1342.9,
+      "completed_at_s": 1365.6,
+      "duration_s": 22.7
+    },
+    {
+      "id": 4520,
+      "title": "Tremor Ridge Kidnappings",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 1366.2,
+      "completed_at_s": 1402.9,
+      "duration_s": 36.8
+    },
+    {
+      "id": 4609,
+      "title": "The Loftite Hunt Begins",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 1403.5,
+      "completed_at_s": 1404.2,
+      "duration_s": 0.7
+    },
+    {
+      "id": 4541,
+      "title": "Troublesome Tremors",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 1404.8,
+      "completed_at_s": 1415.9,
+      "duration_s": 11.1
+    },
+    {
+      "id": 3777,
+      "title": "By Leaps and Bounds",
+      "level": 6,
+      "state": "accepted",
+      "accepted_at_s": 1416.5,
+      "completed_at_s": null,
+      "duration_s": null
+    },
+    {
+      "id": 10043,
+      "title": "Support Training: Healing",
+      "level": 6,
+      "state": "accepted",
+      "accepted_at_s": 1788.2,
+      "completed_at_s": null,
+      "duration_s": null
+    },
+    {
+      "id": 8953,
+      "title": "The Algoroc Accord",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 1789.0,
+      "completed_at_s": 1789.6,
+      "duration_s": 0.6
+    },
+    {
+      "id": 4523,
+      "title": "Local Loftite Discoveries",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 1790.3,
+      "completed_at_s": 1794.6,
+      "duration_s": 4.3
+    },
+    {
+      "id": 5317,
+      "title": "An Eye for the Color",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 1795.4,
+      "completed_at_s": 1796.3,
+      "duration_s": 0.9
+    },
+    {
+      "id": 9422,
+      "title": "Venture into Celestion",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 1797.7,
+      "completed_at_s": 1799.0,
+      "duration_s": 1.4
+    },
+    {
+      "id": 6619,
+      "title": "The Watcher's Way",
+      "level": 7,
+      "state": "completed",
+      "accepted_at_s": 1800.4,
+      "completed_at_s": 1804.0,
+      "duration_s": 3.6
+    },
+    {
+      "id": 6618,
+      "title": "Sanctuary Enshrined",
+      "level": 7,
+      "state": "completed",
+      "accepted_at_s": 1804.6,
+      "completed_at_s": 1817.2,
+      "duration_s": 12.6
+    },
+    {
+      "id": 6620,
+      "title": "Predators and Prey",
+      "level": 7,
+      "state": "completed",
+      "accepted_at_s": 1817.8,
+      "completed_at_s": 1913.1,
+      "duration_s": 95.3
+    },
+    {
+      "id": 6621,
+      "title": "Tools of the Trade",
+      "level": 7,
+      "state": "completed",
+      "accepted_at_s": 1914.3,
+      "completed_at_s": 1929.6,
+      "duration_s": 15.3
+    },
+    {
+      "id": 6623,
+      "title": "Stitched Together",
+      "level": 7,
+      "state": "accepted",
+      "accepted_at_s": 1930.5,
+      "completed_at_s": null,
+      "duration_s": null
+    },
+    {
+      "id": 6628,
+      "title": "A Heralded Horn",
+      "level": 7,
+      "state": "completed",
+      "accepted_at_s": 2300.4,
+      "completed_at_s": 2330.1,
+      "duration_s": 29.7
+    },
+    {
+      "id": 6629,
+      "title": "Watcher's Warning",
+      "level": 7,
+      "state": "achieved",
+      "accepted_at_s": 2330.7,
+      "completed_at_s": null,
+      "duration_s": null
+    }
+  ],
+  "blockers": [
+    {
+      "kind": "path_mission_stuck",
+      "count": 1,
+      "quest": null,
+      "quest_title": null,
+      "objective": null,
+      "level": 5,
+      "world": 426,
+      "at_s": 338.0,
+      "cause": "a path mission wasn't completed",
+      "detail": "path mission 33 (type 0, object 12) not completed",
+      "issue": null
+    },
+    {
+      "kind": "path_mission_stuck",
+      "count": 1,
+      "quest": null,
+      "quest_title": null,
+      "objective": null,
+      "level": 5,
+      "world": 426,
+      "at_s": 621.4,
+      "cause": "a path mission wasn't completed",
+      "detail": "path mission 156 (type 0, object 2) not completed",
+      "issue": null
+    },
+    {
+      "kind": "no_place",
+      "count": 3,
+      "quest": 10073,
+      "quest_title": null,
+      "objective": null,
+      "level": 6,
+      "world": 22,
+      "at_s": 663.6,
+      "cause": "no map marker or spawn in the WorldZone to enter",
+      "detail": "no marker or spawn in WorldZone 4822 of world 22",
+      "issue": 102
+    },
+    {
+      "kind": "objective_stuck",
+      "count": 1,
+      "quest": 10073,
+      "quest_title": "Support Training: Healing",
+      "objective": 19175,
+      "level": 6,
+      "world": 22,
+      "at_s": 663.6,
+      "cause": "the objective didn't advance in three tries",
+      "detail": "{:zone, 4822}; objective text: \"Use the teleporter to enter the Combat Training Room\"; progress 0/1 after 3 attempts (0 s last)",
+      "issue": 102
+    },
+    {
+      "kind": "no_spawn",
+      "count": 3,
+      "quest": 10073,
+      "quest_title": null,
+      "objective": 19176,
+      "level": 6,
+      "world": 22,
+      "at_s": 663.6,
+      "cause": "a creature the quest needs has no spawn in the world data",
+      "detail": "no spawn of [70966] (\"M.A.C.\") in world 22",
+      "issue": 102
+    },
+    {
+      "kind": "objective_stuck",
+      "count": 1,
+      "quest": 10073,
+      "quest_title": "Support Training: Healing",
+      "objective": 19176,
+      "level": 6,
+      "world": 22,
+      "at_s": 663.6,
+      "cause": "the objective didn't advance in three tries",
+      "detail": "activate [70966]; objective text: \"Heal $m(creature=70967) to full health\"; progress 0/4 after 3 attempts (0 s last)",
+      "issue": 102
+    },
+    {
+      "kind": "no_place",
+      "count": 3,
+      "quest": 10074,
+      "quest_title": null,
+      "objective": null,
+      "level": 6,
+      "world": 22,
+      "at_s": 665.0,
+      "cause": "no map marker or spawn in the WorldZone to enter",
+      "detail": "no marker or spawn in WorldZone 4822 of world 22",
+      "issue": 102
+    },
+    {
+      "kind": "objective_stuck",
+      "count": 1,
+      "quest": 10074,
+      "quest_title": "Support Training: Healing",
+      "objective": 19177,
+      "level": 6,
+      "world": 22,
+      "at_s": 665.0,
+      "cause": "the objective didn't advance in three tries",
+      "detail": "{:zone, 4822}; objective text: \"Use the teleporter to enter the Combat Training Room\"; progress 0/1 after 3 attempts (0 s last)",
+      "issue": 102
+    },
+    {
+      "kind": "no_spawn",
+      "count": 3,
+      "quest": 10074,
+      "quest_title": null,
+      "objective": 19178,
+      "level": 6,
+      "world": 22,
+      "at_s": 665.0,
+      "cause": "a creature the quest needs has no spawn in the world data",
+      "detail": "no spawn of [70966] (\"M.A.C.\") in world 22",
+      "issue": 102
+    },
+    {
+      "kind": "objective_stuck",
+      "count": 1,
+      "quest": 10074,
+      "quest_title": "Support Training: Healing",
+      "objective": 19178,
+      "level": 6,
+      "world": 22,
+      "at_s": 665.0,
+      "cause": "the objective didn't advance in three tries",
+      "detail": "activate [70966]; objective text: \"Heal $m(creature=70967) to full health\"; progress 0/4 after 3 attempts (0 s last)",
+      "issue": 102
+    },
+    {
+      "kind": "objective_stuck",
+      "count": 1,
+      "quest": 9087,
+      "quest_title": "Touring Woodhaven",
+      "objective": 16434,
+      "level": 6,
+      "world": 51,
+      "at_s": 858.6,
+      "cause": "the objective didn't advance in three tries",
+      "detail": "activate [34676]; objective text: \"Use the Woodhaven Taxi Stand\"; progress 0/1 after 3 attempts (61 s last)",
+      "issue": null
+    },
+    {
+      "kind": "objective_stuck",
+      "count": 1,
+      "quest": 8860,
+      "quest_title": "The Protectors of Celestion",
+      "objective": 15915,
+      "level": 6,
+      "world": 51,
+      "at_s": 862.5,
+      "cause": "the objective didn't advance in three tries",
+      "detail": "{:reputation, 533}; objective text: \"Earn Celestion Reputation\"; progress 940/3500 after 3 attempts (0 s last)",
+      "issue": null
+    },
+    {
+      "kind": "quest_not_achieved",
+      "count": 1,
+      "quest": 8860,
+      "quest_title": "The Protectors of Celestion",
+      "objective": null,
+      "level": 6,
+      "world": 51,
+      "at_s": 862.5,
+      "cause": "only blocked or optional objectives were left",
+      "detail": "objectives left: #1 15915 (type 5)",
+      "issue": null
+    },
+    {
+      "kind": "no_spawn",
+      "count": 3,
+      "quest": 6671,
+      "quest_title": null,
+      "objective": 11515,
+      "level": 6,
+      "world": 51,
+      "at_s": 941.4,
+      "cause": "a creature the quest needs has no spawn in the world data",
+      "detail": "no spawn of [30923] (\"Frazzle\") in world 51",
+      "issue": 102
+    },
+    {
+      "kind": "objective_stuck",
+      "count": 1,
+      "quest": 6671,
+      "quest_title": "A Fiery Escape",
+      "objective": 11515,
+      "level": 6,
+      "world": 51,
+      "at_s": 941.5,
+      "cause": "the objective didn't advance in three tries",
+      "detail": "talk [30923]; objective text: \"Rescue Trapped Aurin\"; progress 0/1 after 3 attempts (0 s last)",
+      "issue": 102
+    },
+    {
+      "kind": "no_spawn",
+      "count": 3,
+      "quest": 6671,
+      "quest_title": null,
+      "objective": 11516,
+      "level": 6,
+      "world": 51,
+      "at_s": 941.5,
+      "cause": "a creature the quest needs has no spawn in the world data",
+      "detail": "no spawn of [30924] (\"Frizz\") in world 51",
+      "issue": 102
+    },
+    {
+      "kind": "objective_stuck",
+      "count": 1,
+      "quest": 6671,
+      "quest_title": "A Fiery Escape",
+      "objective": 11516,
+      "level": 6,
+      "world": 51,
+      "at_s": 941.6,
+      "cause": "the objective didn't advance in three tries",
+      "detail": "talk [30924]; objective text: \"Rescue Trapped Aurin\"; progress 0/1 after 3 attempts (0 s last)",
+      "issue": 102
+    },
+    {
+      "kind": "objective_stuck",
+      "count": 1,
+      "quest": 6671,
+      "quest_title": "A Fiery Escape",
+      "objective": 10361,
+      "level": 6,
+      "world": 51,
+      "at_s": 1257.7,
+      "cause": "the objective didn't advance in three tries",
+      "detail": "activate [30799]; objective text: \"Destroy the Fallen Tree blocking the Northeastern Embertree\"; progress 0/1 after 3 attempts (100 s last)",
+      "issue": 102
+    },
+    {
+      "kind": "no_place",
+      "count": 3,
+      "quest": 10072,
+      "quest_title": null,
+      "objective": null,
+      "level": 7,
+      "world": 51,
+      "at_s": 1310.1,
+      "cause": "no map marker or spawn in the WorldZone to enter",
+      "detail": "no marker or spawn in WorldZone 4821 of world 51",
+      "issue": 103
+    },
+    {
+      "kind": "objective_stuck",
+      "count": 1,
+      "quest": 10072,
+      "quest_title": "Support Training: Healing",
+      "objective": 19173,
+      "level": 7,
+      "world": 51,
+      "at_s": 1310.1,
+      "cause": "the objective didn't advance in three tries",
+      "detail": "{:zone, 4821}; objective text: \"Use the teleporter to enter the Combat Training Room\"; progress 0/1 after 3 attempts (0 s last)",
+      "issue": 103
+    },
+    {
+      "kind": "no_spawn",
+      "count": 3,
+      "quest": 10072,
+      "quest_title": null,
+      "objective": 19174,
+      "level": 7,
+      "world": 51,
+      "at_s": 1310.2,
+      "cause": "a creature the quest needs has no spawn in the world data",
+      "detail": "no spawn of [70967] (\"M.A.C.\") in world 51",
+      "issue": 103
+    },
+    {
+      "kind": "objective_stuck",
+      "count": 1,
+      "quest": 10072,
+      "quest_title": "Support Training: Healing",
+      "objective": 19174,
+      "level": 7,
+      "world": 51,
+      "at_s": 1310.2,
+      "cause": "the objective didn't advance in three tries",
+      "detail": "activate [70967]; objective text: \"Heal $m(creature=70967) to full health\"; progress 0/4 after 3 attempts (0 s last)",
+      "issue": 103
+    },
+    {
+      "kind": "objective_stuck",
+      "count": 1,
+      "quest": 3777,
+      "quest_title": "By Leaps and Bounds",
+      "objective": 4859,
+      "level": 7,
+      "world": 51,
+      "at_s": 1787.3,
+      "cause": "the objective didn't advance in three tries",
+      "detail": "activate [13120]; objective text: \"Collect $m(item=6998)\"; progress 0/8 after 3 attempts (122 s last)",
+      "issue": null
+    },
+    {
+      "kind": "no_place",
+      "count": 3,
+      "quest": 10043,
+      "quest_title": null,
+      "objective": null,
+      "level": 7,
+      "world": 51,
+      "at_s": 1788.2,
+      "cause": "no map marker or spawn in the WorldZone to enter",
+      "detail": "no marker or spawn in WorldZone 4821 of world 51",
+      "issue": 103
+    },
+    {
+      "kind": "objective_stuck",
+      "count": 1,
+      "quest": 10043,
+      "quest_title": "Support Training: Healing",
+      "objective": 19142,
+      "level": 7,
+      "world": 51,
+      "at_s": 1788.3,
+      "cause": "the objective didn't advance in three tries",
+      "detail": "{:zone, 4821}; objective text: \"Use the teleporter to enter the Combat Training Room\"; progress 0/1 after 3 attempts (0 s last)",
+      "issue": 103
+    },
+    {
+      "kind": "no_spawn",
+      "count": 3,
+      "quest": 10043,
+      "quest_title": null,
+      "objective": 19143,
+      "level": 7,
+      "world": 51,
+      "at_s": 1788.3,
+      "cause": "a creature the quest needs has no spawn in the world data",
+      "detail": "no spawn of [70967] (\"M.A.C.\") in world 51",
+      "issue": 103
+    },
+    {
+      "kind": "objective_stuck",
+      "count": 1,
+      "quest": 10043,
+      "quest_title": "Support Training: Healing",
+      "objective": 19143,
+      "level": 7,
+      "world": 51,
+      "at_s": 1788.4,
+      "cause": "the objective didn't advance in three tries",
+      "detail": "activate [70967]; objective text: \"Heal $m(creature=70967) to full health\"; progress 0/4 after 3 attempts (0 s last)",
+      "issue": 103
+    },
+    {
+      "kind": "objective_stuck",
+      "count": 1,
+      "quest": 6623,
+      "quest_title": "Stitched Together",
+      "objective": 10298,
+      "level": 7,
+      "world": 51,
+      "at_s": 2277.0,
+      "cause": "the objective didn't advance in three tries",
+      "detail": "kill [31009, 31010]; objective text: \"Collect $m(vitem=152)\"; progress 0/4 after 3 attempts (120 s last)",
+      "issue": null
+    },
+    {
+      "kind": "objective_stuck",
+      "count": 1,
+      "quest": 6623,
+      "quest_title": "Stitched Together",
+      "objective": 11524,
+      "level": 7,
+      "world": 51,
+      "at_s": 2299.6,
+      "cause": "the objective didn't advance in three tries",
+      "detail": "location [{51, {1290.304199, -948.771729, -2337.799072}}]; objective text: \"Return to Woodhaven\"; progress 0/1 after 3 attempts (0 s last)",
+      "issue": null
+    }
+  ],
+  "counters": {
+    "loot_granted": 136,
+    "equipped_upgrades": 3,
+    "client_packets_received": 47243,
+    "quest_abilities_granted": 1,
+    "quest_ability_casts": 5,
+    "cast_refused_0xB6": 76,
+    "quest_abilities_removed": 1,
+    "deaths": 21,
+    "combat_log_entries": 1091,
+    "quests_completed": 46,
+    "objective_attempts": 123,
+    "amps_taken": 0,
+    "server_warnings_by_tag": {
+      "Challenge": 3,
+      "Harvest": 18
+    },
+    "cast_refused_0x33": 83,
+    "casts": 1452,
+    "events_finished": 1,
+    "teleports": 22,
+    "path_missions_completed": 1,
+    "activations": 99,
+    "fight_seconds": 1743,
+    "bags_full": 51,
+    "junk_deleted": 8,
+    "kills": 66,
+    "events_joined": 1,
+    "loot_offered": 136,
+    "holdouts_ended": 3,
+    "action_set_updates": 3,
+    "gm_commands": 2,
+    "vacuums": 64,
+    "fights_unfinished": 29,
+    "zone_changes": 80,
+    "path_missions_tried": 3,
+    "spells_started": 4054
+  },
+  "notes": [
+    "created Day2962 (character 58) from CharacterCreation 341; ServerCharacterCreate world 426",
+    "[91 s, level 3] fast: !character level 4 (the world's next quests are level 4)",
+    "[91 s, level 4] action set: [19102, 19019, 19022, 28756], tiers %{}, AMPs []",
+    "[235 s, level 5] action set: [19102, 19019, 19022, 28756, 19136], tiers %{}, AMPs []",
+    "[239 s, level 5] 3670 \"Calm Before the Storm\" is turned in in world 51",
+    "[263 s, level 5] public event 154 (Dominion Ultrabot (Northern Wilds, Camp Icefury)): finished after 8 s",
+    "[338 s, level 5] holdout at {4643, -728, -5725} ended: PlayerPathSoldierResult 6 after 2 waves, 1 participant deaths",
+    "[420 s, level 5] holdout at {4565, -724, -5305} ended: PlayerPathSoldierResult 9 after 3 waves, 0 participant deaths",
+    "[621 s, level 5] holdout at {4157, -744, -5536} ended: PlayerPathSoldierResult 1 after 4 waves, 0 participant deaths",
+    "[621 s, level 5] moving on to world 51 at level 5",
+    "[628 s, level 5] fast: !character level 6 (the world's next quests are level 6)",
+    "[665 s, level 6] back to world 51 (the run was taken to world 22)",
+    "[1309 s, level 7] action set: [19102, 19019, 19022, 28756, 19136, 19030], tiers %{}, AMPs []",
+    "[2431 s, level 7] time budget (2400 s) spent at level 7"
+  ],
+  "command": "DAY_ONE_CLASSES=esper DAY_ONE_MODES=fast LIMIT_HEAVY=1 scripts/limited.sh mix test test/e2e/day_one_test.exs --include day_one (apps/bezgelor_world, default 40-minute budget)"
+}

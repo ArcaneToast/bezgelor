@@ -101,6 +101,50 @@
         103
       ],
       "report": "day-one-esper-strict-2026-10-11.json"
+    },
+    {
+      "date": "2026-10-12",
+      "commit": "fc3f10b",
+      "class": "warrior",
+      "faction": "Exile",
+      "mode": "fast",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 2400,
+      "runtime_s": 2441.5,
+      "result": "stopped",
+      "final_level": 7,
+      "deaths": 8,
+      "quests_completed": 45,
+      "quests_attempted": 53,
+      "blockers": 27,
+      "issues": [
+        102,
+        103
+      ],
+      "report": "day-one-warrior-fast-2026-10-12.json"
+    },
+    {
+      "date": "2026-10-12",
+      "commit": "fc3f10b",
+      "class": "esper",
+      "faction": "Exile",
+      "mode": "fast",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 2400,
+      "runtime_s": 2430.9,
+      "result": "stopped",
+      "final_level": 7,
+      "deaths": 21,
+      "quests_completed": 46,
+      "quests_attempted": 55,
+      "blockers": 29,
+      "issues": [
+        102,
+        103
+      ],
+      "report": "day-one-esper-fast-2026-10-12.json"
     }
   ]
 }
