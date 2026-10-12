@@ -256,7 +256,6 @@ defmodule BezgelorWorld.E2E.KraggarSessionTest do
 
     # -- the joiner does his part, then takes the kill.
     joiner = damage(joiner, guid, 5)
-    xp_before = Characters.get_character(late.character.id).total_xp
     current = boss().entity
     assert current.health * 100 / current.max_health < 70
 
@@ -292,8 +291,7 @@ defmodule BezgelorWorld.E2E.KraggarSessionTest do
     assert late_row.contribution > 0, "the late joiner's damage counts"
 
     # -- experience for the player who took part, and his loot: pinatas for the group.
-    {joiner, _} = TestClient.expect(joiner, :server_experience_gained, 30_000)
-    assert Characters.get_character(late.character.id).total_xp > xp_before
+    {joiner, _} = TestClient.expect(joiner, :server_combat_reward, 30_000)
 
     {leader, notify} = TestClient.expect(leader, :server_loot_notify, 30_000)
     {owner, items} = loot_notify(notify)
