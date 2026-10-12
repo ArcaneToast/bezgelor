@@ -28,6 +28,22 @@ defmodule BezgelorWorld.EncounterSim do
     * `:boss_health`, `:boss_damage_scale` - what-if tuning on top of the
       encounter's own (and short tests).
 
+  **Open world and raid groups** (Level 3 of a world boss):
+
+    * `:world_boss` - the slug of a world boss (`world-bosses.json`, e.g.
+      `"kraggar"`) in place of `:world_id` and `:encounter`: the boss is
+      summoned in a zone of its own, outside any instance, through its map
+      script (`WorldBoss`, the arrival countdown shortened to `:arrival_ms`,
+      default 3 s) and fights at level 50 (`:level`);
+    * `:group_size` - a group of that many (`EncounterSim.Raid.composition/1`:
+      1-2 tanks, one healer per 8, the rest damage), or `:group` as before;
+    * `:joins` - `[%{at_s: 90, count: 4}]`: players who enter the zone that
+      many seconds into the fight (`Raid.joiners/1`), through the same
+      `Zone.Instance.enter/4` a login uses; they leave again on a wipe and
+      join again on the next pull;
+    * `:gear` - the bots' gear tier, `:quest`, `:dungeon` or `:raid`
+      (`EncounterSim.Kit`; default `:quest`, `:dungeon` for a world boss).
+
   The bots have unlimited resources (their output is paced by the global
   cooldown, ability cooldowns and cast times) and wear level-appropriate quest
   gear (`EncounterSim.Kit`). Everything they do goes through the zone's public
@@ -44,7 +60,7 @@ defmodule BezgelorWorld.EncounterSim do
 
   alias BezgelorCore.{Entity, EntityId}
   alias BezgelorData.Instances
-  alias BezgelorWorld.EncounterSim.{Bot, Kit}
+  alias BezgelorWorld.EncounterSim.{Bot, Kit, Raid}
   alias BezgelorWorld.Script.Registry
   alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
 
@@ -80,31 +96,39 @@ defmodule BezgelorWorld.EncounterSim do
   @spec run(keyword() | map()) :: map()
   def run(opts) do
     opts = Map.new(opts)
-    world_id = Map.fetch!(opts, :world_id)
-    encounter_id = Map.fetch!(opts, :encounter)
-    doc = Instances.for_world(world_id) || raise ArgumentError, "no instance data for world #{world_id}"
-    encounter = Enum.find(doc["encounters"] || [], &(&1["id"] == encounter_id)) || raise ArgumentError, "no encounter #{encounter_id}"
-    difficulty = Map.get(opts, :difficulty, :normal)
-    level = Map.get(opts, :level) || level_of(doc, difficulty)
-    strategy = Map.get(opts, :strategy) || default_strategy(world_id)
 
-    sim = %{
-      world_id: world_id,
-      encounter_id: encounter_id,
-      encounter: encounter,
-      boss_ids: boss_ids(encounter),
-      boss_id: boss_id(encounter, difficulty),
-      difficulty: difficulty,
-      level: level,
-      strategy: strategy,
-      tick_ms: Map.get(opts, :tick_ms, 400),
-      dodge: Map.get(opts, :dodge, 0.7),
-      seed: Map.get(opts, :seed, 1),
-      attempts: Map.get(opts, :attempts, 3),
-      time_limit_ms: Map.get(opts, :time_limit_ms, 600_000),
-      engage_delay_ms: Map.get(opts, :engage_delay_ms, 2_000),
-      anchor: anchor(doc, encounter_id)
-    }
+    base =
+      case Map.get(opts, :world_boss) do
+        nil -> instance_base(opts)
+        slug -> world_boss_base(slug, opts)
+      end
+
+    strategy = Map.get(opts, :strategy) || default_strategy(base.world_id)
+    gear = Map.get(opts, :gear) || if(base.world_boss, do: :dungeon, else: :quest)
+
+    group =
+      cond do
+        g = Map.get(opts, :group) -> g
+        n = Map.get(opts, :group_size) -> Raid.composition(n)
+        true -> default_group()
+      end
+
+    joiners = Raid.joiners(Map.get(opts, :joins, []))
+
+    sim =
+      Map.merge(base, %{
+        strategy: strategy,
+        gear: gear,
+        group_spec: group,
+        joiner_specs: joiners,
+        tick_ms: Map.get(opts, :tick_ms, 400),
+        dodge: Map.get(opts, :dodge, 0.7),
+        seed: Map.get(opts, :seed, 1),
+        attempts: Map.get(opts, :attempts, 3),
+        time_limit_ms: Map.get(opts, :time_limit_ms, 600_000),
+        engage_delay_ms: Map.get(opts, :engage_delay_ms, 2_000),
+        overrides: Map.take(opts, [:boss_health, :boss_damage_scale])
+      })
 
     zone = start_zone(sim, Map.get(opts, :map_args))
     handler = "encounter-sim-#{System.unique_integer([:positive])}"
@@ -114,17 +138,86 @@ defmodule BezgelorWorld.EncounterSim do
     :telemetry.attach_many(handler, @telemetry, &__MODULE__.handle_telemetry/4, %{pid: me, instance_id: instance_id})
 
     try do
-      bots = enter_bots(zone, sim, Map.get(opts, :group, default_group()))
-      sim = Map.merge(sim, %{zone: zone, bots: bots, starts: starts(sim.anchor, bots)})
-      strategy.prepare(zone, encounter_id, bots)
+      bots = enter_bots(zone, sim, group, 0)
+      sim = Map.merge(sim, %{zone: zone, bots: bots, waiting: [], starts: starts(sim.anchor, bots)})
+      sim = Map.put(sim, :waiting, build_waiting(sim, length(bots)))
+      strategy.prepare(zone, sim.encounter_id, bots)
       Process.sleep(300)
-      override_boss(sim, opts)
-      attempts = attempt_loop(sim, 1, [])
+      summon(sim)
+      override_boss(sim)
+      {sim, attempts} = attempt_loop(sim, 1, [])
       report(sim, attempts)
     after
       :telemetry.detach(handler)
       {world, instance} = zone
       InstanceSupervisor.stop_instance(world, instance)
+    end
+  end
+
+  # An instance's encounter (a dungeon boss).
+  defp instance_base(opts) do
+    world_id = Map.fetch!(opts, :world_id)
+    encounter_id = Map.fetch!(opts, :encounter)
+    doc = Instances.for_world(world_id) || raise ArgumentError, "no instance data for world #{world_id}"
+    encounter = Enum.find(doc["encounters"] || [], &(&1["id"] == encounter_id)) || raise ArgumentError, "no encounter #{encounter_id}"
+    difficulty = Map.get(opts, :difficulty, :normal)
+
+    %{
+      world_id: world_id,
+      world_boss: nil,
+      encounter_id: encounter_id,
+      encounter: encounter,
+      boss_ids: boss_ids(encounter),
+      boss_id: boss_id(encounter, difficulty),
+      difficulty: difficulty,
+      level: Map.get(opts, :level) || level_of(doc, difficulty),
+      anchor: anchor(doc, encounter_id)
+    }
+  end
+
+  # An open-world boss (`world-bosses.json`): summoned through its map script.
+  defp world_boss_base(slug, opts) do
+    boss = Registry.world_bosses()[slug] || raise ArgumentError, "no world boss #{slug}"
+    boss = %{boss | arrival_ms: Map.get(opts, :arrival_ms, 3_000)}
+
+    %{
+      world_id: boss.world_id,
+      world_boss: boss,
+      encounter_id: slug,
+      encounter: %{"name" => boss.name},
+      boss_ids: [boss.creature_id],
+      boss_id: boss.creature_id,
+      difficulty: :normal,
+      level: Map.get(opts, :level, 50),
+      anchor: boss.position
+    }
+  end
+
+  # Late joiners, not yet in the zone: bots with their index after the group's.
+  defp build_waiting(sim, offset) do
+    sim.joiner_specs
+    |> Enum.with_index(offset)
+    |> Enum.map(fn {spec, index} -> {index, spec} end)
+  end
+
+  # A world boss is called up by its map script's `summon` signal (the arrival countdown, then the spawn).
+  defp summon(%{world_boss: nil}), do: :ok
+
+  defp summon(sim) do
+    %{id: id} = Enum.find(Instance.scripts(sim.zone, :list), &(&1.module == BezgelorWorld.Scripts.WorldBoss))
+    Instance.scripts(sim.zone, {:trigger, id, :on_signal, [:summon, nil]})
+    wait_boss(sim, 100)
+  end
+
+  # Until the boss stands in the zone (the arrival countdown has run).
+  defp wait_boss(_sim, 0), do: :timeout
+
+  defp wait_boss(sim, n) do
+    if Enum.any?(zone_state(sim.zone).zone_creatures.creatures, fn {_, c} -> c.entity.creature_id in sim.boss_ids and c.ai.state != :dead end) do
+      :ok
+    else
+      Process.sleep(250)
+      wait_boss(sim, n - 1)
     end
   end
 
@@ -164,7 +257,23 @@ defmodule BezgelorWorld.EncounterSim do
   # -- the zone -------------------------------------------------------------------------
 
   # A real instance of the world, with the registry's scripts (the map script
-  # may take `map_args`, e.g. which miniboss spawns).
+  # may take `map_args`, e.g. which miniboss spawns). A world boss gets a zone
+  # of its own (a synthetic world id, no instance data: it is the open world),
+  # with its map script and its fight bound.
+  defp start_zone(%{world_boss: boss}, _map_args) when boss != nil do
+    zone_world = 970_000_000 + System.unique_integer([:positive])
+
+    scripts = [
+      {:map, :all, BezgelorWorld.Scripts.WorldBoss, boss},
+      {:creature, [boss.creature_id], boss.encounter.module || BezgelorWorld.Script.Encounter, boss.encounter}
+    ]
+
+    {:ok, _pid} = InstanceSupervisor.start_instance(zone_world, 1, %{id: zone_world, name: "Encounter simulator (open world)", scripts: scripts})
+    zone = {zone_world, 1}
+    _ = Instance.info(zone)
+    zone
+  end
+
   defp start_zone(sim, map_args) do
     instance_id = 800_000 + System.unique_integer([:positive])
 
@@ -187,53 +296,58 @@ defmodule BezgelorWorld.EncounterSim do
     zone
   end
 
-  defp enter_bots(zone, sim, group) do
+  # Enter `group` (`[%{role, class}]`, optionally with a `join_at_s`), numbering
+  # the bots from `offset` (their index picks their start spot).
+  defp enter_bots(zone, sim, group, offset) do
     group
-    |> Enum.with_index()
-    |> Enum.map(fn {%{role: role, class: class}, index} ->
-      id = 9_400_000 + System.unique_integer([:positive])
-      guid = EntityId.player(id)
-      start = start_for(sim.anchor, index)
+    |> Enum.with_index(offset)
+    |> Enum.map(fn {spec, index} -> enter_bot(zone, sim, spec, index) end)
+  end
 
-      entity = %Entity{
-        guid: guid,
-        type: :player,
-        name: "Sim#{index}",
-        level: sim.level,
-        position: start,
-        rotation: {0.0, 0.0, 0.0},
-        health: 1,
-        max_health: 1
-      }
+  defp enter_bot(zone, sim, %{role: role, class: class} = spec, index) do
+    id = 9_400_000 + System.unique_integer([:positive])
+    guid = EntityId.player(id)
+    start = start_for(sim.anchor, index)
 
-      character = %{
-        id: id,
-        name: "Sim#{role}#{index}",
-        race: 1,
-        sex: 0,
-        flags: 0,
-        class: class,
-        level: sim.level,
-        faction_id: 167,
-        login: false,
-        equipped: Kit.gear(class, sim.level)
-      }
+    entity = %Entity{
+      guid: guid,
+      type: :player,
+      name: "Sim#{index}",
+      level: sim.level,
+      position: start,
+      rotation: {0.0, 0.0, 0.0},
+      health: 1,
+      max_health: 1
+    }
 
-      me = self()
-      conn = spawn(fn -> sink(me, guid) end)
-      :ok = Instance.enter(zone, entity, character, conn)
+    character = %{
+      id: id,
+      name: "Sim#{role}#{index}",
+      race: 1,
+      sex: 0,
+      flags: 0,
+      class: class,
+      level: sim.level,
+      faction_id: 167,
+      login: false,
+      equipped: Kit.gear(class, sim.level, sim.gear)
+    }
 
-      %{
-        guid: guid,
-        character_id: id,
-        role: role,
-        class: class,
-        index: index,
-        kit: Kit.abilities(class, sim.level),
-        range: Map.get(@ranges, class, 15.0),
-        connection: conn
-      }
-    end)
+    me = self()
+    conn = spawn(fn -> sink(me, guid) end)
+    :ok = Instance.enter(zone, entity, character, conn)
+
+    %{
+      guid: guid,
+      character_id: id,
+      role: role,
+      class: class,
+      index: index,
+      join_at_s: Map.get(spec, :join_at_s),
+      kit: Kit.abilities(class, sim.level),
+      range: Map.get(@ranges, class, 15.0),
+      connection: conn
+    }
   end
 
   # A connection that drops what the zone sends (the sim reads the zone's
@@ -259,15 +373,16 @@ defmodule BezgelorWorld.EncounterSim do
     end
   end
 
-  defp start_for({x, y, z}, index), do: {x + 28.0, y, z + (index - 2) * 2.0}
+  # Ten to a column, 2 m apart, columns 3 m apart: 28 m from the boss.
+  defp start_for({x, y, z}, index), do: {x + 28.0 + div(index, 10) * 3.0, y, z + (rem(index, 10) - 2) * 2.0}
 
   defp starts(anchor, bots), do: Map.new(bots, &{&1.guid, start_for(anchor, &1.index)})
 
   # What-if tuning (and short tests): `boss_health`, `boss_damage_scale` on the
   # boss as it stands, through the same actions its encounter's `tuning` uses.
-  defp override_boss(sim, opts) do
-    health = Map.get(opts, :boss_health)
-    scale = Map.get(opts, :boss_damage_scale)
+  defp override_boss(sim) do
+    health = Map.get(sim.overrides, :boss_health)
+    scale = Map.get(sim.overrides, :boss_damage_scale)
 
     if health || scale do
       state = zone_state(sim.zone)
@@ -292,20 +407,21 @@ defmodule BezgelorWorld.EncounterSim do
 
   # -- pulls ---------------------------------------------------------------------------
 
-  defp attempt_loop(sim, n, acc) when n > sim.attempts, do: Enum.reverse(acc)
+  defp attempt_loop(sim, n, acc) when n > sim.attempts, do: {sim, Enum.reverse(acc)}
 
   defp attempt_loop(sim, n, acc) do
     Logger.info("[EncounterSim] #{sim.encounter_id} attempt #{n}")
     flush_telemetry()
     attempt = run_attempt(sim, n)
-    acc = [attempt | acc]
+    sim = attempt.sim
+    acc = [Map.delete(attempt, :sim) | acc]
 
     case attempt.result do
       :killed ->
-        Enum.reverse(acc)
+        {sim, Enum.reverse(acc)}
 
       _ ->
-        recover(sim)
+        sim = recover(sim)
         attempt_loop(sim, n + 1, acc)
     end
   end
@@ -313,8 +429,8 @@ defmodule BezgelorWorld.EncounterSim do
   defp run_attempt(sim, n) do
     started = now()
     stats = %{engaged_at: nil, mechanics: %{}, casts: %{}, events: [], phases: [], damage_taken: %{}, damage_dealt: %{}, healing: %{}, deaths: %{}, moo: 0, by_source: %{},
-              cast_failures: %{}, actions: %{}, boss_min: 100.0}
-    {result, stats, snap} = tick(sim, stats, 0, started)
+              cast_failures: %{}, actions: %{}, boss_min: 100.0, boss_max_health: nil, timeline: [], next_sample_s: 0}
+    {result, stats, _snap, sim} = tick(sim, stats, 0, started)
     duration = (now() - (stats.engaged_at || started)) / 1000
 
     %{
@@ -323,32 +439,99 @@ defmodule BezgelorWorld.EncounterSim do
       duration_s: Float.round(duration, 1),
       # The lowest it got (after a wipe it is back at full health).
       boss_health_pct: if(result == :killed, do: 0.0, else: Float.round(stats.boss_min / 1, 1)),
-      boss_max_health: snap && snap.boss && snap.boss.max_health,
-      stats: stats
+      boss_max_health: stats.boss_max_health,
+      bots: sim.bots,
+      event: public_event(sim),
+      stats: stats,
+      sim: sim
     }
+  end
+
+  # The world boss's public event after the pull: its status, objective counts and units.
+  defp public_event(%{world_boss: nil}), do: nil
+
+  defp public_event(sim) do
+    Process.sleep(600)
+
+    case Instance.scripts(sim.zone, :public_events) do
+      %{} = events ->
+        case events[sim.world_boss.public_event_id] do
+          nil -> nil
+          e -> %{status: e.status, objectives: Map.get(e, :objectives), units: Map.get(e, :units)}
+        end
+
+      _ ->
+        nil
+    end
+  end
+
+  # Players whose time has come enter the zone (a login mid-fight).
+  defp maybe_join(%{waiting: []} = sim, _stats), do: sim
+  defp maybe_join(sim, %{engaged_at: nil}), do: sim
+
+  defp maybe_join(sim, stats) do
+    elapsed = (now() - stats.engaged_at) / 1000
+
+    case Enum.split_with(sim.waiting, fn {_index, spec} -> spec.join_at_s <= elapsed end) do
+      {[], _} ->
+        sim
+
+      {due, rest} ->
+        new = for {index, spec} <- due, do: enter_bot(sim.zone, sim, spec, index)
+        Logger.info("[EncounterSim] #{length(new)} players join #{Float.round(elapsed, 1)} s into the fight")
+        %{sim | bots: sim.bots ++ new, waiting: rest}
+    end
+  end
+
+  # One sample every 30 s of the fight: players alive and the boss's health.
+  defp sample(stats, snap) do
+    case stats.engaged_at do
+      nil ->
+        stats
+
+      at ->
+        elapsed = (now() - at) / 1000
+
+        if elapsed >= stats.next_sample_s do
+          alive = Enum.count(Map.values(snap.players), & &1.alive?)
+          row = %{
+            t_s: round(elapsed),
+            alive: alive,
+            players: map_size(snap.players),
+            boss_health_pct: snap.boss && Float.round(snap.boss.health_pct / 1, 1),
+            # How far the boss has been drawn from where it spawned (its leash is measured from the pull).
+            boss_from_anchor_m: snap.boss && Float.round(BezgelorCore.Telegraph.distance(snap.boss.position, snap.anchor) / 1, 1)
+          }
+          %{stats | timeline: stats.timeline ++ [row], next_sample_s: stats.next_sample_s + 30}
+        else
+          stats
+        end
+    end
   end
 
   defp tick(sim, stats, tick, started) do
     stats = drain(sim, stats)
+    sim = maybe_join(sim, stats)
     snap = snapshot(sim, stats, tick)
 
     stats =
       if stats.engaged_at == nil and snap.boss && snap.boss.in_combat?, do: %{stats | engaged_at: now()}, else: stats
 
-    stats = if snap.boss, do: %{stats | boss_min: min(stats.boss_min, snap.boss.health_pct)}, else: stats
+    stats = if snap.boss, do: %{stats | boss_min: min(stats.boss_min, snap.boss.health_pct), boss_max_health: stats.boss_max_health || snap.boss.max_health}, else: stats
+    stats = sample(stats, snap)
 
     alive = Enum.count(Map.values(snap.players), & &1.alive?)
 
     cond do
       snap.boss != nil and not snap.boss.alive? and stats.engaged_at != nil ->
-        {:killed, drain(sim, stats), snap}
+        {:killed, drain(sim, stats), snap, sim}
 
       alive == 0 ->
         Process.sleep(500)
-        {:wiped, drain(sim, stats), snap}
+        {:wiped, drain(sim, stats), snap, sim}
 
       now() - started > sim.time_limit_ms ->
-        {:timeout, drain(sim, stats), snap}
+        {:timeout, drain(sim, stats), snap, sim}
 
       true ->
         opts = %{dodge: sim.dodge, seed: sim.seed, tick_ms: sim.tick_ms, engage_delay_ms: sim.engage_delay_ms}
@@ -403,22 +586,39 @@ defmodule BezgelorWorld.EncounterSim do
     end
   end
 
-  # After a wipe: wait for the boss to reset, bring the group back, full health, at the start.
+  # After a wipe: wait for the boss to reset (a world boss reforms: its arrival
+  # countdown runs again), the late joiners leave (they join again on the next
+  # pull), the group comes back at full health at the start.
   defp recover(sim) do
     wait_reset(sim, 40)
+    if sim.world_boss, do: wait_boss(sim, 160)
 
-    for bot <- sim.bots do
+    {late, early} = Enum.split_with(sim.bots, & &1.join_at_s)
+
+    for bot <- late do
+      Instance.leave(sim.zone, bot.guid)
+      send(bot.connection, :stop)
+    end
+
+    waiting =
+      (sim.waiting ++ for(b <- late, do: {b.index, %{role: b.role, class: b.class, join_at_s: b.join_at_s}}))
+      |> Enum.sort_by(&elem(&1, 0))
+
+    for bot <- early do
       Instance.resurrect(sim.zone, bot.guid, 1)
     end
 
     Process.sleep(500)
 
-    for bot <- sim.bots do
+    for bot <- early do
       Instance.update_entity(sim.zone, bot.guid, fn e -> %{e | health: e.max_health} end)
       Instance.player_moved(sim.zone, bot.guid, start_for(sim.anchor, bot.index), {0.0, 0.0, 0.0})
     end
 
+    sim = %{sim | bots: early, waiting: waiting}
+    override_boss(sim)
     Process.sleep(1_000)
+    sim
   end
 
   defp wait_reset(_sim, 0), do: :ok
@@ -497,6 +697,8 @@ defmodule BezgelorWorld.EncounterSim do
           t <- ts,
           do: %{cast_id: {guid, cast_id}, spell4_id: cast.spell4.id, cast_time: cast.spell4.cast_time || 0, caster: guid, telegraph: t}
 
+    telegraphs = telegraphs ++ ground_hazards(boss)
+
     %{
       now: now,
       tick: tick,
@@ -507,9 +709,23 @@ defmodule BezgelorWorld.EncounterSim do
       boss: boss,
       players: players,
       enemies: enemies,
-      telegraphs: telegraphs
+      telegraphs: telegraphs,
+      group_size: map_size(players)
     }
   end
+
+  # Persistent ground zones of the boss (its script state's `hazards`: Kraggar's Seized Earth
+  # fields, `%{position, radius, ends_at}` once formed): red circles the group steps out of
+  # and keeps out of, like any telegraph (the client draws them for their whole life).
+  defp ground_hazards(%{guid: guid, script_state: %{hazards: hazards}}) when is_map(hazards) do
+    for {_id, %{ends_at: _, position: position, radius: radius, tag: tag}} <- hazards do
+      td = %{id: 0, damageShapeEnum: 0, param00: radius, param01: 0.0, param02: 0.0, xPositionOffset: 0.0, yPositionOffset: 0.0, zPositionOffset: 0.0, rotationDegrees: 0.0}
+
+      %{cast_id: {:hazard, tag}, spell4_id: 0, cast_time: 60_000, caster: guid, telegraph: BezgelorCore.Telegraph.new(td, position, 0.0)}
+    end
+  end
+
+  defp ground_hazards(_boss), do: []
 
   defp script_states(state) do
     case Map.get(state, :scripts) do
@@ -628,7 +844,6 @@ defmodule BezgelorWorld.EncounterSim do
 
   defp report(sim, attempts) do
     last = List.last(attempts)
-    by_character = Map.new(sim.bots, &{&1.character_id, &1})
 
     attempt_reports =
       for a <- attempts do
@@ -642,17 +857,26 @@ defmodule BezgelorWorld.EncounterSim do
           deaths: s.deaths |> Map.values() |> Enum.sum(),
           phases: s.phases,
           mechanic_events: s.events |> Enum.filter(&(&1.event == :mechanic)) |> Enum.map(&Map.take(&1, [:mechanic, :outcome, :at_s])),
+          # The encounter's own lifecycle: engaged, reset (a wipe or the leash), defeated.
+          encounter_events: s.events |> Enum.filter(&(&1.event in [:engaged, :reset, :defeated, :enrage])) |> Enum.map(&Map.take(&1, [:event, :at_s])),
           moments_of_opportunity: s.moo,
+          group_size: length(a.bots),
+          late_joiners: Enum.count(a.bots, & &1.join_at_s),
+          event: a.event,
+          timeline: s.timeline,
           group:
-            for bot <- sim.bots do
+            for bot <- a.bots do
               cid = bot.character_id
               dealt = Map.get(s.damage_dealt, cid, 0)
+              # A late joiner fought for the rest of the pull only.
+              present_s = max(a.duration_s - (bot.join_at_s || 0), 1.0)
 
               %{
                 role: bot.role,
                 class: Map.get(@class_names, bot.class, bot.class),
+                join_at_s: bot.join_at_s,
                 damage_dealt: dealt,
-                dps: if(a.duration_s > 0, do: round(dealt / a.duration_s), else: 0),
+                dps: if(a.duration_s > 0, do: round(dealt / present_s), else: 0),
                 damage_taken: Map.get(s.damage_taken, cid, 0),
                 healing_received: Map.get(s.healing, cid, 0),
                 deaths: Map.get(s.deaths, cid, 0)
@@ -685,16 +909,24 @@ defmodule BezgelorWorld.EncounterSim do
       time_to_kill_s: if(last.result == :killed, do: last.duration_s),
       wipes: Enum.count(attempts, &(&1.result == :wiped)),
       attempts: attempt_reports,
+      open_world: sim.world_boss != nil,
+      group_size: length(sim.group_spec),
+      joiners: length(sim.joiner_specs),
+      roles: Raid.roles(sim.group_spec),
+      event: last.event,
       group:
-        for bot <- sim.bots do
-          %{role: bot.role, class: Map.get(@class_names, bot.class, bot.class), level: sim.level, gear: Enum.map(Kit.gear(bot.class, sim.level), & &1.item_id),
+        for bot <- last.bots do
+          props = BezgelorWorld.Spell.PlayerProperties.for_character(%{class: bot.class, level: sim.level}, Kit.gear(bot.class, sim.level, sim.gear))
+
+          %{role: bot.role, class: Map.get(@class_names, bot.class, bot.class), level: sim.level, gear_tier: sim.gear,
+            max_health: trunc(Map.get(props, 7, 0)), assault_rating: round(Map.get(props, 35, 0)), armor: round(Map.get(props, 42, 0)),
+            gear: Enum.map(Kit.gear(bot.class, sim.level, sim.gear), & &1.item_id),
             abilities: %{damage: length(bot.kit.damage), heal: length(bot.kit.heal), interrupt: length(bot.kit.interrupt)}}
         end,
       settings: %{dodge: sim.dodge, tick_ms: sim.tick_ms, engage_delay_ms: sim.engage_delay_ms, seed: sim.seed, attempts: sim.attempts,
-                  time_limit_s: div(sim.time_limit_ms, 1000), resources: "unlimited", strategy: inspect(sim.strategy)},
-      _characters: Map.keys(by_character)
+                  time_limit_s: div(sim.time_limit_ms, 1000), resources: "unlimited", gear: sim.gear, strategy: inspect(sim.strategy),
+                  overrides: sim.overrides}
     }
-    |> Map.delete(:_characters)
   end
 
   defp spell_name(id) do

@@ -1479,7 +1479,7 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
         # its entity type, display and outfit.
         |> then(&Map.merge(&1, Map.take(opts, [:entity_type, :display_info, :outfit_info])))
         |> then(
-          &if(l = opts[:level],
+          &if(l = opts[:level] || owner_level(state, key),
             do: Map.put(&1, :stat_overrides, [%{stat_id: 10, value: l}]),
             else: &1
           )
@@ -1815,6 +1815,18 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
 
   defp owner_of(state, key),
     do: with(%{owner: owner} <- Scripts.get(scripts(state), key), do: owner)
+
+  # A creature script's adds fight at its level unless the spawn says otherwise (a scripted
+  # spawn has no captured Level stat; the template's placeholder is a random level for
+  # tiers above 4: a boss's Gusts and Twisters were level 1-50). Map scripts name theirs.
+  defp owner_level(state, key) do
+    with guid when is_integer(guid) <- owner_of(state, key),
+         %{entity: %{level: level}} when is_integer(level) and level > 0 <- creature(state, guid) do
+      level
+    else
+      _ -> nil
+    end
+  end
 
   # Every unit id a reference names.
   defp units(state, key, who) do

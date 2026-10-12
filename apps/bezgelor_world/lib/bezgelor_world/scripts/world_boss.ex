@@ -137,7 +137,7 @@ defmodule BezgelorWorld.Scripts.WorldBoss do
     {extra ++
        kill ++
        [
-         {:spawn, boss.creature_id, boss.position, tag: :boss, yaw: boss.yaw},
+         {:spawn, boss.creature_id, boss.position, [tag: :boss, yaw: boss.yaw] ++ if(boss.level, do: [level: boss.level], else: [])},
          announce("#{boss.name} has arrived!")
        ], %{state(ctx) | phase: :active, since: now(ctx)}}
   end

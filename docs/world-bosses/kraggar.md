@@ -85,8 +85,33 @@ Fracture, each with its own quake; Pulverize, Rock Toss, Earth Surge,
 Boulderdash and Boulder Collapse on timers). Cadences and thresholds are
 labelled guesses there. See `docs/research/2026-10-11-scripting.md`.
 
+## Level 2 and 3 (2026-10-12)
+
+`BezgelorWorld.Scripts.Kraggar` (an encounter module, `script.module` in
+`world-bosses.json`) adds what the Spell4 rows imply and the generic runner
+could not do; the simulator (`EncounterSim`, `world_boss: "kraggar"`) tuned him
+for 20. Full account: `docs/research/2026-10-12-kraggar.md`; the run:
+`docs/community/test-reports/kraggar-sim-2026-10-12.md`.
+
+| Mechanic | Spell4 | How | Label |
+|---|---|---|---|
+| Interrupt armor on the earthquakes and Boulder Collapse | 66694 / 83056 / 83057 / 83058, 83021 | infinite normally; 3 for a quake and 5 for the Collapse while cast | derived (they have their own MoO spells), guess (the numbers) |
+| Moment of Opportunity on an interrupt | 83016 (5 s, Earthquake), 83048 (4 s, Collapse) | cast on himself | derived |
+| Earthquake pulses | the quakes: 1.2 x assault power, range 30, channel 7-10 s | dealt by the script, armor applied (#182) | derived values, designed delivery |
+| Rending Tremor | 83030: 3.5 x assault power, range 200 | on a completed Collapse | derived values, designed delivery |
+| Seized Earth | 83070: circle 4 m, 45 s, 2.0 x assault power per 0.5 s, snare | under each Rock Toss; invisible cloud 26762 casts it, the script ticks | derived values, designed delivery |
+| Level 50 on spawn, health 14,264,587 | Creature2 26732, CreatureLevel 50 x Raid Prime x tier 6 | scripted spawns had a random level (he was level 11) | derived |
+| Damage scale 0.4, leash 100 | | simulator (20 bots: 6:32 kill, 6 deaths) | guess |
+
+Not built: Seismic Wave (66691, 83033), Landslide adds (72079), the Seized Earth
+unit (72117) (#180); the Data Cache summon and a respawn timer that survives a
+restart (#181); engine support for telegraph-less self-cast AoE spells and
+long ground telegraphs (#182).
+
 ## Open questions
 
-- Ability cooldowns and phase thresholds.
+- Ability cooldowns and phase thresholds (every cadence is a guess; no guide gives one).
 - Exact natural respawn distribution.
 - Loot tables (not in client data).
+- Retail kill time and deaths for a 20-player group (none published; the simulator's 6:32 is a target, not a measurement).
+- What Seismic Wave's "Movement Targeting Spell" selects, and when Landslides appear (#180).

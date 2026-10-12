@@ -10,9 +10,15 @@ defmodule BezgelorWorld.EncounterSim.Kit do
       a state `BezgelorWorld.Spell.InterruptArmor.interrupt?/1` accepts).
 
   Gear (designed, docs/design/designed-values.md "Encounter simulator"): one
-  level `level-2..level` item of quality green (else blue) per armor slot of
-  the class's armor type, and a weapon of its weapon type, the lowest item id
-  of each: the quest gear a level-appropriate player would wear.
+  level `level-2..level` item per armor slot of the class's armor type, and a
+  weapon of its weapon type, by tier:
+
+    * `:quest` (default) - quality green (else blue), the lowest item id of
+      each: the quest gear a level-appropriate player would wear;
+    * `:dungeon` - quality purple, the highest item power of each: what a
+      level-50 group brings to a world boss after the veteran dungeons (a
+      Warrior: about 46,000 health, 10,000 armor);
+    * `:raid` - quality orange, the highest item power of each.
   """
 
   alias BezgelorData.Store
@@ -99,13 +105,13 @@ defmodule BezgelorWorld.EncounterSim.Kit do
   end
 
   @doc "The bot's equipment: `[%{item_id, slot}]` (see the moduledoc)."
-  @spec gear(non_neg_integer(), non_neg_integer()) :: [map()]
-  def gear(class, level) do
-    key = {__MODULE__, :gear, class, level}
+  @spec gear(non_neg_integer(), non_neg_integer(), :quest | :dungeon | :raid) :: [map()]
+  def gear(class, level, tier \\ :quest) do
+    key = {__MODULE__, :gear, class, level, tier}
 
     case :persistent_term.get(key, nil) do
       nil ->
-        g = build_gear(class, level)
+        g = build_gear(class, level, tier)
         :persistent_term.put(key, g)
         g
 
@@ -114,16 +120,23 @@ defmodule BezgelorWorld.EncounterSim.Kit do
     end
   end
 
-  defp build_gear(class, level) do
+  # Item2 quality ids by tier (ItemQuality: 2 Average/green, 3 Good/blue, 4 Excellent/purple, 5 Superb/orange).
+  @tier_quality %{quest: [2, 3], dungeon: [4], raid: [5]}
+
+  defp build_gear(class, level, tier) do
+    qualities = Map.fetch!(@tier_quality, tier)
+
     candidates =
       Store.list(:items)
-      |> Enum.filter(&(&1.required_level in (level - 2)..level and &1.quality_id in [2, 3] and &1.class_required in [0, class]))
+      |> Enum.filter(&(&1.required_level in (level - 2)..level and &1.quality_id in qualities and &1.class_required in [0, class]))
 
     pick = fn type ->
-      candidates
-      |> Enum.filter(&(&1.type_id == type))
-      |> Enum.sort_by(&{&1.quality_id, &1.id})
-      |> List.first()
+      of_type = Enum.filter(candidates, &(&1.type_id == type))
+
+      case tier do
+        :quest -> of_type |> Enum.sort_by(&{&1.quality_id, &1.id}) |> List.first()
+        _ -> Enum.max_by(of_type, &{&1.power_level || 0, -&1.id}, fn -> nil end)
+      end
     end
 
     armor =

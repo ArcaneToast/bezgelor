@@ -3642,7 +3642,7 @@
       "encounter": {
        "creature_id": 26732,
        "name": "Kraggar the Earth-Render",
-       "leash_range": 60.0,
+       "leash_range": 100.0,
        "despawn_on_reset": true,
        "auto_attack": true,
        "on_reset": [
@@ -3805,9 +3805,19 @@
          "provenance": "guess",
          "basis": "no published value, extrapolated (name=Boulder Collapse, spell4_id=83021, first_ms=20000, every_ms=40000, target=self)"
         }
-       ]
+       ],
+       "tuning": {
+        "normal": {
+         "damage_scale": 0.4,
+         "provenance": "guess",
+         "basis": "Encounter simulator, 2026-10-12 (docs/community/test-reports/kraggar-sim-2026-10-12.md): 20 level-50 bots in purple dungeon gear kill him in 6:32 with 6 deaths at 0.4 (5:38 with 7 joining mid-fight, 3:21 with 30; 10 bots do not kill him in 10 minutes). At 1.0 the 20 die in under 3 minutes, at 0.25 nobody dies. The bots lack shields, tiered abilities and defensive cooldowns, so 0.4 stands in for them; no retail kill time or death count is published. Health is not tuned: the client formula's 14,264,587 (CreatureLevel 50 x Raid Prime x tier 6, derived) gives the 5-7 minute kill."
+        }
+       },
+       "provenance": "guess",
+       "basis": "Level 3 tuning by the encounter simulator (see tuning); leash 100: a group dodging fields and telegraphs draws him 50-80 m from his spawn and the generic 60 reset him at 12% health; interrupt armor 3 (earthquakes) and 5 (Boulder Collapse) in Scripts.Kraggar are guesses, derived only in that these casts have their own Moment of Opportunity spells."
       },
-      "provenance": "guess"
+      "provenance": "guess",
+      "module": "Kraggar"
      }
     }
    ],
