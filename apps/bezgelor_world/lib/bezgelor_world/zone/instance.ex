@@ -358,6 +358,18 @@ defmodule BezgelorWorld.Zone.Instance do
         {:quest_complete, guid, quest_id, reward, communicator}
       )
 
+  @doc """
+  Pay `actions` (`PlayerQuests.reward/2` format: `{:xp, n, reason}`, `{:currency,
+  type, n}`, `{:item, id, n}`) to character `character_id` if it is in this
+  zone instance (the group finder's completion reward).
+  """
+  def grant_reward({zone_id, instance_id}, character_id, actions),
+    do:
+      GenServer.cast(
+        via_tuple(zone_id, instance_id),
+        {:grant_reward, BezgelorCore.EntityId.player(character_id), actions}
+      )
+
   @doc "ClientQuestSetTracked."
   def quest_track({zone_id, instance_id}, guid, quest_id, tracked),
     do: GenServer.cast(via_tuple(zone_id, instance_id), {:quest_track, guid, quest_id, tracked})
@@ -1115,6 +1127,9 @@ defmodule BezgelorWorld.Zone.Instance do
        PlayerQuests.complete(info, quest_id, reward, communicator, quest_ctx(state, entity, info))
      end)}
   end
+
+  def handle_cast({:grant_reward, guid, actions}, state),
+    do: {:noreply, script_effect(state, {:reward, guid, actions})}
 
   def handle_cast({:quest_track, guid, quest_id, tracked}, state),
     do: {:noreply, update_quests(state, guid, &PlayerQuests.track(&1, quest_id, tracked))}

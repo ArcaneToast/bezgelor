@@ -1,0 +1,230 @@
+defmodule BezgelorPortalWeb.Admin.MatchingLiveTest do
+  use BezgelorPortalWeb.AdminLiveCase, async: false
+
+  alias BezgelorDb.Authorization
+  alias BezgelorWorld.Matching.{Core, Manager, Match, Roles, Rules}
+  alias BezgelorWorld.Portal
+
+  @moduletag permissions: ["server.view_logs", "instances.close"]
+
+  setup do
+    maps = Portal.matching_maps()
+
+    # An available map every team size can use (no role composition to satisfy).
+    map = Enum.find(maps, &(&1.available? and &1.team_size >= 2 and not Rules.composition_enforced?(&1.match_type)))
+    assert map, "the game data has a runnable group finder map"
+
+    on_exit(fn -> :sys.replace_state(Manager, fn s -> %{s | core: Core.new([])} end) end)
+
+    {:ok, map: map, maps: maps}
+  end
+
+  defp player(cid, class, name, level),
+    do: %{cid: cid, name: name, level: level, class: class, faction: 166, online: true}
+
+  defp req(map, player, opts) do
+    %{
+      kind: :maps,
+      party?: false,
+      player: player,
+      members: [player],
+      match_type: map.match_type,
+      map_ids: [map.id],
+      game_type_id: 0,
+      flags: Keyword.get(opts, :flags, 0),
+      roles: Keyword.fetch!(opts, :roles),
+      prime_level: 0
+    }
+  end
+
+  # Two solo requests waiting (queued 12 s ago), a proposal for a third player
+  # who asked not to find others, and a running match of two more.
+  defp seed(map) do
+    :sys.replace_state(Manager, fn state ->
+      now = System.monotonic_time(:millisecond)
+      level = max(map.min_level, 1)
+      core = Core.new(map: fn id -> if id == map.id, do: map end, available?: fn _ -> true end, shuffle: & &1)
+
+      {core, _} = Core.queue(core, req(map, player(1, 1, "Tankard", level), roles: Roles.tank()), now - 12_000)
+      {core, _} = Core.queue(core, req(map, player(2, 3, "Mender", level), roles: Roles.healer()), now - 12_000)
+      {core, _} = Core.queue(core, req(map, player(3, 5, "Lonewolf", level), flags: 0x80, roles: Roles.dps()), now - 2_000)
+
+      [proposal] = Map.values(core.proposals)
+      proposal = %{proposal | responses: Map.merge(proposal.responses, %{98 => true, 99 => false})}
+      core = %{core | proposals: Map.put(core.proposals, proposal.id, proposal)}
+
+      {core, effects} = Core.force_match(core, [player(10, 1, "Bruiser", level), player(11, 3, "Sparkle", level)], map.id, now)
+      [{:form_match, match_id}] = Enum.filter(effects, &match?({:form_match, _}, &1))
+      {core, _} = Match.ready(core, match_id, 77, {map.world_id, 4242}, now)
+
+      %{state | core: core}
+    end)
+
+    Manager.sync()
+  end
+
+  test "lists the queued players with their roles, match type, map and wait", %{conn: conn, map: map} do
+    seed(map)
+    {:ok, view, html} = live(conn, ~p"/admin/matching")
+
+    assert html =~ "Group Finder"
+    assert has_element?(view, "#queue", "Tankard")
+    assert has_element?(view, "#queue", "Mender")
+    assert has_element?(view, "#queue", "tank")
+    assert has_element?(view, "#queue", "healer")
+    assert has_element?(view, "#queue", map.name)
+    assert has_element?(view, "#queue", map.match_type |> Rules.match_type_name() |> to_string() |> String.replace("_", " "))
+    assert has_element?(view, "#queue", "solo")
+
+    # waited at least 12 s: "12 s" .. "19 s"
+    assert render(view) =~ ~r/\b1[2-9] s\b/
+    assert has_element?(view, "#average-waits")
+  end
+
+  test "shows the totals", %{conn: conn, map: map} do
+    seed(map)
+    {:ok, view, _html} = live(conn, ~p"/admin/matching")
+
+    # queued: 1, 2 waiting + 3 in a proposal; 10 and 11 are in the match (their forced request is gone)
+    assert has_element?(view, "#stat-players", "3")
+    assert has_element?(view, "#stat-entries", "3")
+    assert has_element?(view, "#stat-proposals", "1")
+    assert has_element?(view, "#stat-matches", "1")
+    assert has_element?(view, "#stat-role-checks", "0")
+  end
+
+  test "shows a proposal's answers", %{conn: conn, map: map} do
+    seed(map)
+    {:ok, view, _html} = live(conn, ~p"/admin/matching")
+
+    assert has_element?(view, "[id^=proposal-]", "Lonewolf: waiting")
+    assert has_element?(view, "[id^=proposal-]", "98: accepted")
+    assert has_element?(view, "[id^=proposal-]", "99: declined")
+    assert has_element?(view, "[id^=proposal-]", "left")
+  end
+
+  test "shows a match: members with roles, instance, group, closing", %{conn: conn, map: map} do
+    seed(map)
+    [match] = Map.values(Manager.state().matches)
+
+    {:ok, view, _html} = live(conn, ~p"/admin/matching")
+
+    assert has_element?(view, "#match-#{match.id}", "Bruiser")
+    assert has_element?(view, "#match-#{match.id}", "Sparkle")
+    assert has_element?(view, "#match-#{match.id}", "#{map.world_id}/4242")
+    assert has_element?(view, "#match-#{match.id}", "77")
+    assert has_element?(view, "#match-#{match.id}", "in_progress")
+  end
+
+  test "an admin with the permission removes a player; the queue shrinks and it is audited", %{conn: conn, admin: admin, map: map} do
+    seed(map)
+    {:ok, view, _html} = live(conn, ~p"/admin/matching")
+    assert has_element?(view, "#queue", "Tankard")
+
+    view |> element("#queue button[phx-value-cid='1']", "Remove from queue") |> render_click()
+
+    refute has_element?(view, "#queue", "Tankard")
+    assert has_element?(view, "#queue", "Mender")
+    assert has_element?(view, "#matching-notice", "Character 1 removed")
+    assert Core.queued_types(Manager.state(), 1) == []
+
+    entry = Enum.find(Authorization.list_audit_log(admin_id: admin.id), &(&1.action == "matching.remove_player"))
+    assert entry
+    assert entry.target_id == 1
+  end
+
+  test "an admin closes a match; it is gone and audited", %{conn: conn, admin: admin, map: map} do
+    seed(map)
+    [match] = Map.values(Manager.state().matches)
+    {:ok, view, _html} = live(conn, ~p"/admin/matching")
+
+    view |> element("#match-#{match.id} button", "Close match") |> render_click()
+
+    refute has_element?(view, "#match-#{match.id}")
+    assert Manager.state().matches == %{}
+    assert has_element?(view, "#matching-notice", "closed")
+    assert "matching.close_match" in Enum.map(Authorization.list_audit_log(admin_id: admin.id), & &1.action)
+  end
+
+  test "force match refuses cleanly when none of the characters is online", %{conn: conn, admin: admin, map: map} do
+    {:ok, view, _html} = live(conn, ~p"/admin/matching")
+
+    html =
+      view
+      |> form("#force-match", %{map_id: to_string(map.id), extra_ids: "999991, 999992"})
+      |> render_submit()
+
+    assert html =~ "none of those characters is online"
+    assert Manager.state().matches == %{}
+    refute "matching.force_match" in Enum.map(Authorization.list_audit_log(admin_id: admin.id), & &1.action)
+
+    # nothing at all picked
+    html = view |> form("#force-match", %{map_id: to_string(map.id)}) |> render_submit()
+    assert html =~ "none of those characters is online"
+  end
+
+  @tag permissions: ["server.view_logs"]
+  test "without the action permission there are no buttons and the events are refused", %{conn: conn, map: map} do
+    seed(map)
+    {:ok, view, _html} = live(conn, ~p"/admin/matching")
+
+    # the data is visible
+    assert has_element?(view, "#queue", "Tankard")
+    assert has_element?(view, "#matches")
+
+    refute has_element?(view, "button[phx-click='remove_player']")
+    refute has_element?(view, "button[phx-click='close_match']")
+    refute has_element?(view, "#force-match")
+
+    html = render_hook(view, "remove_player", %{"cid" => "1"})
+    assert html =~ "Needs instances.close"
+    assert Core.queued_types(Manager.state(), 1) == [map.match_type]
+  end
+
+  test "an empty finder says so", %{conn: conn} do
+    {:ok, view, html} = live(conn, ~p"/admin/matching")
+    assert html =~ "Nobody is queued"
+    assert has_element?(view, "#stat-players", "0")
+    assert html =~ "No matches running"
+  end
+
+  test "the map list marks which maps the server can run, and filters by match type", %{conn: conn, maps: maps, map: map} do
+    unavailable = Enum.find(maps, &(not &1.available?))
+    assert unavailable, "the client has maps this server cannot run"
+
+    {:ok, view, _html} = live(conn, ~p"/admin/matching")
+    html = view |> element("#tab-maps") |> render_click()
+
+    assert html =~ "#{length(maps)} maps"
+    assert has_element?(view, "#map-#{map.id} .badge-success", "available")
+    assert has_element?(view, "#map-#{unavailable.id} .badge-ghost", "not available")
+
+    view |> form("#map-filter", %{type: to_string(map.match_type)}) |> render_change()
+
+    expected = Enum.count(maps, &(&1.match_type == map.match_type))
+    assert has_element?(view, "#map-#{map.id}")
+    assert length(Regex.scan(~r/id="map-\d+"/, render(view))) == expected
+    refute has_element?(view, "#map-#{other_type_map(maps, map).id}")
+  end
+
+  defp other_type_map(maps, map), do: Enum.find(maps, &(&1.match_type != map.match_type))
+
+  test "the nav links to the page", %{conn: conn} do
+    {:ok, _view, html} = live(conn, ~p"/admin/matching")
+    assert html =~ "/admin/matching"
+    assert html =~ "Group Finder"
+  end
+
+  describe "Portal" do
+    test "matching_snapshot has the stats and matching_maps flags every map", %{map: map} do
+      assert %{stats: %{entries: 0, matches: 0}} = Portal.matching_snapshot()
+      assert Enum.all?(Portal.matching_maps(), &(is_boolean(&1.available?) and is_atom(&1.match_type_name)))
+      assert Enum.find(Portal.matching_maps(), &(&1.id == map.id)).available?
+    end
+
+    test "close and force match report unknown matches and absent players" do
+      assert {:error, :not_found} = Portal.matching_close_match(123_456)
+      assert {:error, :no_players} = Portal.matching_force_match([999_999], 1)
+    end
+  end
+end

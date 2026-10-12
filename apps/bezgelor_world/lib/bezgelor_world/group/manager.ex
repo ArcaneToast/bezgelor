@@ -78,6 +78,21 @@ defmodule BezgelorWorld.Group.Manager do
     ArgumentError -> []
   end
 
+  @doc "A character's group for the group finder (see `Core.group_info_of/2`), or nil."
+  def group_info(cid), do: GenServer.call(__MODULE__, {:group_info, cid})
+
+  @doc """
+  Put matched players into one group (`Core.form_group/3`): `{:ok, group_id}`.
+  Synchronous, because the instance for the group is made next.
+  """
+  def form_group(cids, leader), do: GenServer.call(__MODULE__, {:form_group, cids, leader})
+
+  @doc "Add a player to an existing group (a found replacement). Synchronous."
+  def add_to_group(group_id, cid), do: GenServer.call(__MODULE__, {:add_to_group, group_id, cid})
+
+  @doc "A player leaves the group they are in (a kick from a match). Asynchronous."
+  def leave_group(cid, group_id), do: request(:leave, [cid, group_id, false])
+
   @doc "The current state (tests and diagnostics)."
   def state, do: GenServer.call(__MODULE__, :state)
 
@@ -123,6 +138,21 @@ defmodule BezgelorWorld.Group.Manager do
   end
 
   @impl true
+  def handle_call({:group_info, cid}, _from, state),
+    do: {:reply, Core.group_info_of(state.core, cid), state}
+
+  def handle_call({:form_group, cids, leader}, _from, state) do
+    {core, group_id, out} = Core.form_group(state.core, cids, leader)
+    state = finish_run(state, core, out)
+    {:reply, {:ok, group_id}, state}
+  end
+
+  def handle_call({:add_to_group, group_id, cid}, _from, state) do
+    {core, out} = Core.add_to_group(state.core, group_id, cid)
+    state = finish_run(state, core, out)
+    {:reply, :ok, state}
+  end
+
   def handle_call(:state, _from, state), do: {:reply, state.core, state}
   def handle_call(:sync, _from, state), do: {:reply, :ok, state}
 
@@ -162,6 +192,10 @@ defmodule BezgelorWorld.Group.Manager do
 
   defp run(state, fun) do
     {core, out} = fun.(state.core)
+    finish_run(state, core, out)
+  end
+
+  defp finish_run(state, core, out) do
     Enum.each(out, &deliver(core, &1))
     sync_table(state.core, core)
 

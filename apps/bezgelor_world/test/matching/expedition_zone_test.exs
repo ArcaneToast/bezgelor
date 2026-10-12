@@ -1,0 +1,311 @@
+defmodule BezgelorWorld.Matching.ExpeditionZoneTest do
+  @moduledoc """
+  The two expeditions in a real zone instance (ScriptCase): their public
+  events run from the first objective to the last, each room's creatures
+  appear as their phase begins, the teleports happen, the medal objectives
+  decide the medal, and the end is reported to the group finder.
+
+  The player is moved by the test (the fake connection forwards a
+  teleport request but does not move anyone) and objectives that a click or a
+  kill would advance are advanced through the GM interface, which is the same
+  code path as the credit from the zone.
+  """
+  use BezgelorWorld.ScriptCase, async: false
+
+  alias BezgelorWorld.Scripts.{EvilFromTheEther, Expedition, OutpostM13}
+
+  defp wl(id) do
+    {:ok, w} = BezgelorData.get_world_location(id)
+    {w.position0 / 1, w.position1 / 1, w.position2 / 1}
+  end
+
+  defp efte_zone,
+    do: start_zone(scripts: [{:map, :all, EvilFromTheEther, nil}, {:public_event, [781], EvilFromTheEther.Event, nil}])
+
+  defp m13_zone,
+    do: start_zone(scripts: [{:map, :all, OutpostM13, nil}, {:public_event, [108], OutpostM13.Event, nil}])
+
+  # A hook of the expedition's map script (found by module).
+  defp map_trigger(zone, hook, args) do
+    %{id: id} = Enum.find(script_list(zone), &(&1.module == EvilFromTheEther))
+    Instance.scripts(zone, {:trigger, id, hook, args})
+  end
+
+  defp event(zone, id), do: public_events(zone)[id]
+
+  defp objective(zone, id, objective) do
+    case event(zone, id) do
+      nil -> nil
+      e -> Enum.find(e.objective_states, &(&1.id == objective))
+    end
+  end
+
+  defp await_status(zone, id, objective, status, timeout \\ 30_000) do
+    eventually(fn -> match?(%{status: ^status}, objective(zone, id, objective)) end, timeout) ||
+      flunk(
+        "objective #{objective} is #{inspect(objective(zone, id, objective))}, not #{status}; " <>
+          "player at #{inspect(Instance.get_entity(zone, player_guid()) |> then(fn {:ok, e} -> {e.position, e.health}; o -> o end))}, " <>
+          "members #{inspect(event(zone, id) && event(zone, id).members)}"
+      )
+  end
+
+  defp advance(zone, id, objective, n \\ 1) do
+    assert :ok = activity(zone, {:advance, id, objective, n})
+  end
+
+  defp move(zone, player, position), do: Instance.player_moved(zone, player, position, {0.0, 0.0, 0.0})
+
+# The ship's hostile crew (faction 218) would kill the test player while the walk
+  # checks the next room; every look at the zone first puts down the ones that
+  # are not the creature being looked for (a kill is credit like any other, and
+  # advancing an objective that is already done changes nothing).
+  @hostile [71_025, 71_037, 71_040, 71_042, 71_066, 71_068, 71_074, 71_287, 71_466, 71_467, 71_468, 71_469, 71_621, 71_628, 71_630]
+
+  defp count_of(zone, creature_id) do
+    if Process.get(:pacify, false) do
+      for id <- @hostile, id != creature_id, c <- creatures_of(zone, id, {0.0, 0.0, 0.0}, 100_000.0) do
+        damage(zone, c.entity.guid, player_guid(), 100_000_000)
+      end
+    end
+
+    length(creatures_of(zone, creature_id, {0.0, 0.0, 0.0}, 100_000.0))
+  end
+
+  # The fake connection forwards the teleport a script asked for.
+  defp await_teleport(zone) do
+    receive do
+      {:teleport_to, %{world_id: _} = location} -> location
+    after
+      4_000 -> flunk("no teleport; script errors: #{inspect(script_errors(zone), limit: 5)}")
+    end
+  end
+
+  defp flush do
+    receive do
+      {:sent, _, _, _} -> flush()
+      {:connection_message, _} -> flush()
+    after
+      30 -> :ok
+    end
+  end
+
+  describe "phase spawns" do
+    test "every phase of Evil from the Ether is spawned from the instance data; doors come with an open command" do
+      doc = BezgelorData.Instances.for_world(3404)
+      counts = doc["phases"]["counts"]
+
+      for {phase, n} <- counts, phase != "0" do
+        actions = Expedition.phase_actions(3404, String.to_integer(phase))
+        spawns = Enum.count(actions, &match?({:spawn, _, _, _}, &1))
+        assert spawns == n, "phase #{phase}: #{spawns} spawns, data has #{n}"
+      end
+
+      doors = Expedition.phase_actions(3404, 8)
+      assert {:door, {:spawned, :doors}, :open} in doors
+      assert Expedition.phase_actions(3404, 99) == []
+    end
+
+    test "the platform the server cannot show is left out, the exit portal is kept" do
+      all = for p <- 0..30, a <- Expedition.phase_actions(3404, p), match?({:spawn, _, _, _}, a), do: elem(a, 1)
+      refute 71_265 in all
+      assert 70_992 in (BezgelorData.Instances.spawns(BezgelorData.Instances.for_world(3404), :normal) |> Enum.map(& &1.creature_id))
+    end
+
+    test "the instance data of both expeditions is valid and every definition names known objectives" do
+      for world <- [3404, 1319] do
+        doc = BezgelorData.Instances.for_world(world)
+        assert BezgelorData.Instances.validate(doc) == []
+        [event_id] = doc["public_event_ids"]
+        definition = BezgelorWorld.PublicEvent.Definitions.get(event_id)
+        template = BezgelorData.PublicEvents.template(event_id)
+        ids = Enum.map(template.objectives, & &1.id)
+
+        for step <- definition.sequence, id <- step, do: assert(id in ids, "objective #{id} of event #{event_id}")
+        for id <- definition.bonus, do: assert(id in ids)
+        for {id, _} <- definition.credit, do: assert(id in ids)
+        # (phases 23 and 25 of Evil from the Ether are script actions: schematics and the way back)
+        for %{phase: p} <- definition.phase_on, p not in [23, 25], do: assert(p in BezgelorData.Instances.phases(doc), "phase #{p} has spawns")
+      end
+    end
+  end
+
+  describe "Evil from the Ether" do
+    test "from the first talk to the last: rooms appear as their phase begins, a gold medal for all bonus objectives" do
+      Process.put(:pacify, true)
+      zone = efte_zone()
+      conn = connection()
+      player = enter(zone, conn, position: wl(50_210), id: 7_701, health: 100_000_000)
+      flush()
+
+      assert eventually(fn -> event(zone, 781) end, 3_000)
+      assert %{status: :active} = objective(zone, 781, 4895)
+      # the medal objectives run from the start
+      for id <- [4944, 4947, 4942], do: assert(%{status: :active} = objective(zone, 781, id))
+      assert %{status: :inactive} = objective(zone, 781, 4908)
+
+      # Talk to Captain Weir -> the airlock's gather ring appears (phase 1).
+      advance(zone, 781, 4895)
+      await_status(zone, 781, 4908, :active)
+      assert eventually(fn -> count_of(zone, 71_003) == 1 end, 10_000)
+
+      # Gather at the airlock: every member must be in the area.
+      move(zone, player, wl(50_278))
+      await_status(zone, 781, 4908, :succeeded)
+
+      # The decontamination bay (phase 2): refugees, corpses, the door control.
+      assert eventually(fn -> count_of(zone, 71_283) == 1 end, 10_000)
+      assert length(creatures_of(zone, 71_040, {0.0, 0.0, 0.0}, 100_000.0)) + length(creatures_of(zone, 71_042, {0.0, 0.0, 0.0}, 100_000.0)) == 9
+      advance(zone, 781, 4937)
+      assert eventually(fn -> count_of(zone, 71_322) == 3 end, 10_000), "the spare parts crates (phase 3)"
+      advance(zone, 781, 4956, 3)
+      await_status(zone, 781, 4957, :active)
+      assert eventually(fn -> count_of(zone, 71_323) == 1 end, 10_000), "the repaired control (phase 4)"
+      advance(zone, 781, 4957)
+
+      # The medbay (5, 6), then Kondovich (7).
+      assert eventually(fn -> count_of(zone, 71_371) == 1 end, 10_000)
+      assert count_of(zone, 71_287) == 0
+      advance(zone, 781, 4938)
+      assert eventually(fn -> count_of(zone, 71_287) == 1 end, 10_000)
+      advance(zone, 781, 4939)
+
+      # The corridor of lasers (8); gather at the power plant; the plant (9).
+      assert eventually(fn -> count_of(zone, 71_311) == 22 end, 10_000)
+      move(zone, player, wl(50_631))
+      await_status(zone, 781, 4940, :succeeded)
+      assert eventually(fn -> count_of(zone, 71_374) == 1 end, 10_000)
+      advance(zone, 781, 4941, 2)
+
+      # The crew quarters: entering completes 4974 (by being there), the organism (10).
+      await_status(zone, 781, 4974, :active)
+      move(zone, player, wl(50_622))
+      await_status(zone, 781, 4974, :succeeded)
+      assert eventually(fn -> count_of(zone, 71_621) == 1 end, 10_000)
+      advance(zone, 781, 4975)
+      move(zone, player, wl(50_623))
+      await_status(zone, 781, 4976, :succeeded)
+      assert eventually(fn -> count_of(zone, 71_628) == 2 end, 10_000), "the waves (phase 14)"
+      advance(zone, 781, 4977, 2)
+      assert eventually(fn -> count_of(zone, 71_631) == 1 end, 10_000), "the teleport controls (phase 12)"
+      advance(zone, 781, 4978)
+      move(zone, player, wl(50_632))
+      await_status(zone, 781, 4979, :succeeded)
+
+      # Phase 16: the group is taken up to the upper deck.
+      up = await_teleport(zone)
+      assert_in_delta elem(up.position, 2), elem(wl(50_343), 2), 1.0
+      move(zone, player, wl(50_348))
+      await_status(zone, 781, 4920, :succeeded)
+
+      # The bridge access hall, the bridge, the drive, Katja.
+      assert eventually(fn -> count_of(zone, 71_132) == 1 end, 10_000)
+      advance(zone, 781, 4921)
+      await_status(zone, 781, 4922, :active)
+      move(zone, player, wl(50_349))
+      await_status(zone, 781, 4922, :succeeded)
+      assert eventually(fn -> count_of(zone, 71_221) == 3 end, 10_000)
+      advance(zone, 781, 4923, 3)
+      assert eventually(fn -> count_of(zone, 71_228) == 1 end, 10_000)
+      advance(zone, 781, 4924)
+      assert eventually(fn -> count_of(zone, 71_037) == 1 end, 10_000), "Katja (phase 22)"
+      advance(zone, 781, 4925)
+      assert eventually(fn -> count_of(zone, 71_821) == 1 end, 10_000), "the drive schematics drop where Katja stood"
+      advance(zone, 781, 5013)
+
+      # The escape: standing at the teleporter completes 4927; the group goes back to Weir's ship.
+      await_status(zone, 781, 4927, :active)
+      move(zone, player, wl(50_343))
+      await_status(zone, 781, 4927, :succeeded)
+      back = await_teleport(zone)
+      assert_in_delta elem(back.position, 0), elem(wl(50_210), 0), 1.0
+      await_status(zone, 781, 4948, :active)
+
+      # All the crew logs (the third medal), then the final talk.
+      advance(zone, 781, 4947, 7)
+      advance(zone, 781, 4948)
+      assert %{status: :success} = event(zone, 781)
+      assert %{4944 => :succeeded, 4942 => :succeeded, 4947 => :succeeded} = event(zone, 781).bonus
+      assert event(zone, 781).medals == %{7_701 => 3}
+      await_packet(:server_public_event_end)
+    end
+
+    test "missing the crew logs and getting hit on the bridge leaves a bronze medal" do
+      zone = efte_zone()
+      player = enter(zone, connection(), position: wl(50_210), id: 7_701, health: 100_000_000)
+      flush()
+      assert eventually(fn -> event(zone, 781) end, 3_000)
+
+      # The bridge phase arms the "don't get hit" medal; a death there loses it.
+      :ok = map_trigger(zone, :on_signal, [:bridge, nil])
+      :ok = map_trigger(zone, :on_unit_death, [%{type: :player, guid: player}, nil])
+      await_status(zone, 781, 4942, :failed)
+
+      assert :ok = activity(zone, {:stop, 781, :success})
+      assert %{4942 => :failed, 4947 => :active} = event(zone, 781)[:bonus] || Map.get(hd(Map.values(activity(zone, :public_events).finished |> Map.new(&{&1.id, &1}))), :bonus)
+    end
+
+    test "when the event finishes the map script reports the match as over" do
+      zone = efte_zone()
+      enter(zone, connection(), position: wl(50_210))
+      assert eventually(fn -> event(zone, 781) end, 3_000)
+      assert :ok = activity(zone, {:stop, 781, :success})
+      assert_action(zone, {:match, :finish, :success})
+    end
+  end
+
+  describe "Outpost M-13" do
+    test "from Captain Milo to the shuttle: the airlock moves the group, the mine fills as objectives open" do
+      zone = m13_zone()
+      conn = connection()
+      player = enter(zone, conn, position: wl(16_970), id: 7_701, health: 100_000_000)
+      flush()
+
+      assert eventually(fn -> event(zone, 108) end, 3_000)
+      assert %{status: :active} = objective(zone, 108, 1441)
+      for id <- [4702, 252], do: assert(%{status: :active} = objective(zone, 108, id))
+
+      advance(zone, 108, 1441)
+      await_status(zone, 108, 1442, :active)
+      move(zone, player, wl(33_115))
+      await_status(zone, 108, 1442, :succeeded)
+
+      # The raiders aboard and their captain (phase 1).
+      assert eventually(fn -> count_of(zone, 23_453) + count_of(zone, 23_454) == 12 and count_of(zone, 23_455) == 1 end, 10_000)
+      advance(zone, 108, 253, 12)
+      advance(zone, 108, 254)
+      await_status(zone, 108, 262, :active)
+
+      # The Exit Panel: through the airlock to the outpost (phase 2).
+      advance(zone, 108, 262)
+      outpost = await_teleport(zone)
+      assert_in_delta elem(outpost.position, 0), elem(wl(33_042), 0), 1.0
+      assert eventually(fn -> count_of(zone, 29_468) == 1 end, 10_000)
+      advance(zone, 108, 1440)
+      advance(zone, 108, 656, 10)
+
+      # Gather outside the mine, the second set of raiders (phase 3).
+      move(zone, player, wl(49_538))
+      await_status(zone, 108, 4701, :succeeded)
+      await_status(zone, 108, 4697, :active)
+      assert eventually(fn -> count_of(zone, 23_453) >= 8 end, 10_000)
+      advance(zone, 108, 4697, 8)
+      advance(zone, 108, 4700)
+
+      # Search the mine by standing in it; the hive (phase 4) and its queen (5).
+      move(zone, player, wl(17_282))
+      await_status(zone, 108, 1439, :succeeded)
+      assert eventually(fn -> count_of(zone, 23_500) + count_of(zone, 23_514) + count_of(zone, 23_536) == 30 end, 10_000)
+      advance(zone, 108, 256, 30)
+      assert eventually(fn -> count_of(zone, 23_513) == 1 end, 10_000)
+      advance(zone, 108, 257)
+
+      # Back to Milo's shuttle.
+      move(zone, player, wl(51_261))
+      await_status(zone, 108, 5134, :succeeded)
+      assert %{status: :success} = event(zone, 108)
+      # both bonus objectives held: gold
+      assert event(zone, 108).medals == %{7_701 => 3}
+      assert_action(zone, {:match, :finish, :success})
+    end
+  end
+end

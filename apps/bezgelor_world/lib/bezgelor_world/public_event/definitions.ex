@@ -32,6 +32,20 @@ defmodule BezgelorWorld.PublicEvent.Definitions do
     * `credit` - `%{objective_id => %{kill: [ids], activate: [ids],
       interact: [ids], collect: [item ids]}}`: what else counts.
     * `may_fail` - Main objectives whose failure doesn't fail the event.
+    * `scope` - `"instance"`: every player in the zone instance is a member
+      (an expedition's event), not only those near the anchor;
+    * `bonus` - objectives active from the start whatever the sequence (medal
+      objectives: the timer, the crew logs);
+    * `medal` - `"bonus"`: the medal is earned from the bonus objectives
+      (see `PublicEvent.medal_tier/2`); `hold_unless_failed` - optional
+      objectives that succeed at the end unless a script failed them;
+    * `counts` - `%{objective_id => n}`: how many a count-less objective needs
+      (its dynamic maximum: "kill the marauders" with the number we spawn);
+    * `enter` - script objectives completed by a member being in their
+      WorldLocation2 area (\"Enter the Crew Quarters\");
+    * `phase_on` - `[%{"phase" => n, "on" => "start" | "active:<objective>" |
+      "succeeded:<objective>"}]`: phases that begin at those moments (the
+      script of the event spawns that phase's creatures);
     * `thresholds` - bronze, silver, gold contribution (default 25, 50, 100).
     * `cooldown_ms` - before a proximity or zone event can start again
       (default #{60_000}).
@@ -42,6 +56,8 @@ defmodule BezgelorWorld.PublicEvent.Definitions do
   require Logger
 
   @file_name "public_event_definitions.json"
+  # The expeditions' events (instanced, group finder): written by tools/research/expedition_definitions.py.
+  @expeditions_file "public_event_expeditions.json"
   @default_radius 100.0
 
   @doc "Every definition, by event id."
@@ -88,16 +104,18 @@ defmodule BezgelorWorld.PublicEvent.Definitions do
   def parse(%{"events" => events}), do: Map.new(events, &{&1["id"], parse_event(&1)})
 
   defp load do
-    path = Path.join(:code.priv_dir(:bezgelor_data), "data/" <> @file_name)
+    Enum.reduce([@file_name, @expeditions_file], %{}, fn file, acc ->
+      path = Path.join(:code.priv_dir(:bezgelor_data), "data/" <> file)
 
-    with {:ok, body} <- File.read(path),
-         {:ok, json} <- Jason.decode(body) do
-      parse(json)
-    else
-      error ->
-        Logger.warning("[PublicEvent] No event definitions (#{path}): #{inspect(error)}")
-        %{}
-    end
+      with {:ok, body} <- File.read(path),
+           {:ok, json} <- Jason.decode(body) do
+        Map.merge(acc, parse(json))
+      else
+        error ->
+          Logger.warning("[PublicEvent] No event definitions (#{path}): #{inspect(error)}")
+          acc
+      end
+    end)
   end
 
   defp parse_event(e) do
@@ -124,12 +142,31 @@ defmodule BezgelorWorld.PublicEvent.Definitions do
           }
         end),
       may_fail: e["may_fail"] || [],
+      scope: if(e["scope"] == "instance", do: :instance, else: :area),
+      medal: if(e["medal"] == "bonus", do: :bonus, else: :contribution),
+      bonus: e["bonus"] || [],
+      hold_unless_failed: e["hold_unless_failed"] || [],
+      enter: e["enter"] || [],
+      counts: int_map(e["counts"], & &1),
+      phase_on: Enum.map(e["phase_on"] || [], &phase_on/1),
       thresholds: e["thresholds"] || [25, 50, 100],
       cooldown_ms: e["cooldown_ms"] || 60_000,
       idle_reset_ms: e["idle_reset_ms"] || 180_000
     }
     |> Enum.reject(fn {_k, v} -> is_nil(v) end)
     |> Map.new()
+  end
+
+  # %{"phase" => 2, "on" => "start" | "active:4908" | "succeeded:4908"}
+  defp phase_on(%{"phase" => phase, "on" => on}) do
+    trigger =
+      case String.split(to_string(on), ":") do
+        ["start"] -> :start
+        ["active", id] -> {:active, String.to_integer(id)}
+        ["succeeded", id] -> {:succeeded, String.to_integer(id)}
+      end
+
+    %{phase: phase, on: trigger}
   end
 
   defp parse_start(s) do

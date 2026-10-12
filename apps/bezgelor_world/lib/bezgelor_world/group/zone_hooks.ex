@@ -29,6 +29,8 @@ defmodule BezgelorWorld.Group.ZoneHooks do
   def entered(zone, %Entity{} = entity, character, connection) do
     with %{id: cid} when is_integer(cid) <- character do
       Manager.player_online(cid, player_info(zone, entity, character, connection))
+      # The group finder follows players into and out of its instances.
+      BezgelorWorld.Matching.Manager.zone_entered(cid, zone, connection)
     end
 
     :ok
@@ -36,7 +38,11 @@ defmodule BezgelorWorld.Group.ZoneHooks do
 
   @doc "A player left the world (logout or disconnect; not a teleport)."
   def left(character) do
-    with %{id: cid} when is_integer(cid) <- character, do: Manager.player_offline(cid)
+    with %{id: cid} when is_integer(cid) <- character do
+      Manager.player_offline(cid)
+      BezgelorWorld.Matching.Manager.player_left(cid)
+    end
+
     :ok
   end
 

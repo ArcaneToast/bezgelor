@@ -42,15 +42,29 @@ defmodule BezgelorData.InstancesTest do
     assert Instances.encounter_creatures(stl)[33_405] == "blade_wind"
   end
 
-  test "Evil from the Ether: world spawns, entrance, portals" do
+  test "Evil from the Ether: phased spawns, entrance, portals" do
     efte = Instances.get("evil-from-the-ether")
-    assert Instances.world_spawns?(efte)
+    refute Instances.world_spawns?(efte)
+    assert length(Instances.spawns(efte, :normal)) == 236
+    assert length(Instances.phase_spawns(efte, :normal, 0)) == 5
+    assert 24 in Instances.phases(efte)
+    assert [%{creature_id: 71_287, phase: 7, entity_type: 0}] = Enum.filter(Instances.spawns(efte, :normal), &(&1.creature_id == 71_287))
+    assert Instances.validate(efte) == []
     assert Instances.for_world(3404) == efte
     assert %{world_location_id: 50_210} = Instances.start(efte)
     assert %{world_id: 51} = Instances.open_world_entrance(efte)
     assert %{slug: "evil-from-the-ether", world_id: 3404, direction: :enter} = Instances.portals()[70_993]
     assert %{direction: :exit} = Instances.portals()[70_992]
     assert Instances.encounter_creatures(efte) == %{71_287 => "kondovich", 71_037 => "katja"}
+  end
+
+  test "Outpost M-13: designed spawns by phase, entrance, boss encounters" do
+    m13 = Instances.get("outpost-m-13")
+    assert Instances.for_world(1319) == m13
+    assert Instances.validate(m13) == []
+    assert %{world_location_id: 16_970} = Instances.start(m13)
+    assert Instances.phases(m13) == [0, 1, 2, 3, 4, 5, 6]
+    assert Instances.encounter_creatures(m13) == %{23_455 => "rorgh", 23_513 => "hive_queen"}
   end
 
   test "validation names what is missing" do

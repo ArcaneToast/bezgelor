@@ -99,8 +99,11 @@ defmodule BezgelorWorld.Instances.Directory do
     # `{:match, id}`: housing and matching, later); content by group or player.
     owner = req[:owner] || owner(req.character_id, req[:group_id])
     binding = {owner, req.world_id, req.difficulty}
-    bound = dir.bindings[binding]
-    saved = req[:saved]
+    # `fresh` (the group finder): a new instance for this run even if the owner
+    # still has one of the world running; the binding moves to the new one.
+    fresh? = Map.get(req, :fresh, false)
+    bound = if fresh?, do: nil, else: dir.bindings[binding]
+    saved = if fresh?, do: nil, else: req[:saved]
 
     cond do
       # Saved to one instance but the group is in another (NF

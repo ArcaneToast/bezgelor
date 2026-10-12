@@ -340,4 +340,58 @@ defmodule BezgelorWorld.Group.CoreTest do
     assert sent(out, @a, BezgelorProtocol.Packets.World.Chat.ServerChat) == []
     assert {_, []} = Core.party_chat(world(), @a, "Alice", 1005, "alone")
   end
+
+  describe "groups formed by the group finder" do
+    test "solo players are put in one new group led by the first; it is not an open-world group" do
+      s = world([{@a, "Alice"}, {@b, "Bob"}, {@c, "Cara"}, {@d, "Dave"}])
+      {s, group_id, out} = Core.form_group(s, [@a, @b, @c], @a)
+
+      assert Core.member_ids(s, group_id) == [@a, @b, @c]
+      assert s.groups[group_id].leader == @a
+      assert Bitwise.band(s.groups[group_id].flags, Core.flag(:open_world)) == 0
+      assert Core.group_of(s, @d) == nil
+      for cid <- [@a, @b, @c], do: assert([_] = sent(out, cid, ServerGroupJoin))
+    end
+
+    test "a party that queued together keeps its group and the others join it" do
+      s = group_of_two()
+      group_id = Core.group_of(s, @a)
+      s = online(s, @c, "Cara")
+      {s, formed, _out} = Core.form_group(s, [@a, @b, @c], @a)
+      assert formed == group_id
+      assert Core.member_ids(s, group_id) == [@a, @b, @c]
+    end
+
+    test "a player in a bigger group leaves it for the match's group; the group keeps its other members" do
+      s = group_of_two()
+      old = Core.group_of(s, @a)
+      s = s |> online(@c, "Cara") |> online(@d, "Dave")
+      # Dave and Cara are matched with Alice, who is in a group with Bob, who is not in the match.
+      {s, formed, out} = Core.form_group(s, [@a, @c, @d], @c)
+      refute formed == old
+      assert Core.member_ids(s, formed) |> Enum.sort() == [@a, @c, @d]
+      assert Core.group_of(s, @b) == nil or Core.group_of(s, @b) == old
+      assert [_] = sent(out, @a, ServerGroupLeave) |> Enum.take(1)
+    end
+
+    test "a replacement is added to the group; one who is in another group leaves it first" do
+      s = group_of_two()
+      group_id = Core.group_of(s, @a)
+      s = online(s, @c, "Cara")
+      {s, out} = Core.add_to_group(s, group_id, @c)
+      assert Core.member_ids(s, group_id) == [@a, @b, @c]
+      assert [%ServerGroupJoin{}] = sent(out, @c, ServerGroupJoin)
+      assert {_, []} = Core.add_to_group(s, group_id, @c)
+      assert {_, []} = Core.add_to_group(s, 999, @c)
+    end
+
+    test "group_info_of tells the finder who is in a group and who leads" do
+      s = group_of_two()
+      info = Core.group_info_of(s, @b)
+      assert info.leader == @a
+      assert Enum.map(info.members, & &1.cid) == [@a, @b]
+      assert Enum.all?(info.members, & &1.online)
+      assert Core.group_info_of(s, @c) == nil
+    end
+  end
 end

@@ -175,6 +175,9 @@ defmodule BezgelorWorld.Zone.PublicEvents do
   def script_op(state, :phase, id, phase, effect),
     do: with_event(state, id, effect, fn e, _now -> PublicEvent.set_phase(e, phase) end)
 
+  def script_op(state, :fail, id, objective_id, effect),
+    do: with_event(state, id, effect, &PublicEvent.fail(&1, objective_id, &2))
+
   def script_op(state, :complete, id, result, effect),
     do: with_event(state, id, effect, &PublicEvent.finish(&1, if(result == :failure, do: :failure, else: :success), &2))
 
@@ -305,7 +308,10 @@ defmodule BezgelorWorld.Zone.PublicEvents do
 
   # Members within an objective's WorldLocation2 radius (ParticipantsInTriggerVolume).
   defp presence(state, event) do
-    for {oid, %{status: :active, def: %{type: :participants_in_trigger_volume, location: loc}}} <- event.objectives,
+    enter = Map.get(event.definition, :enter, [])
+
+    for {oid, %{status: :active, def: %{type: type, location: loc}}} <- event.objectives,
+        type == :participants_in_trigger_volume or oid in enter,
         loc > 0,
         {:ok, wl} <- [BezgelorData.get_world_location(loc)],
         into: %{} do
@@ -354,6 +360,23 @@ defmodule BezgelorWorld.Zone.PublicEvents do
   # Players in the event's area join (ServerPublicEventStart); members who
   # moved well out of it leave (ServerPublicEventLeave, LeftArea).
   defp update_members(state, id, effect) do
+    pe = get(state)
+
+    case pe.events[id] do
+      %PublicEvent{status: :active, definition: %{scope: :instance}} = event ->
+        # An expedition's event: every player of the instance takes part
+        # (NexusForever EventBaseContentMapScript joins on add-to-map).
+        joining = for {guid, _} <- state.player_info, not PublicEvent.member?(event, guid), do: guid
+        gone = for {guid, _} <- event.members, not Map.has_key?(state.player_info, guid), do: guid
+        state = Enum.reduce(joining, state, &join(&2, id, &1, effect))
+        Enum.reduce(gone, state, &leave(&2, id, &1, :logout, effect))
+
+      _ ->
+        update_area_members(state, id, effect)
+    end
+  end
+
+  defp update_area_members(state, id, effect) do
     pe = get(state)
 
     with %PublicEvent{status: :active} = event <- pe.events[id],
@@ -651,6 +674,12 @@ defmodule BezgelorWorld.Zone.PublicEvents do
       {:objective, oid, status, count} when status in [:succeeded, :failed, :active] ->
         Logger.debug("[PublicEvent] #{id} objective #{oid} #{status} (#{count})")
         :telemetry.execute([:bezgelor, :public_event, :objective], %{count: 1}, %{event_id: id, objective_id: oid, status: status})
+
+      {:phase, phase} ->
+        # An expedition's next room (event stream: expedition.phase).
+        if match?(%{scope: :instance}, get(state).events[id] && get(state).events[id].definition) do
+          Bezgelor.Events.emit(:expedition_phase, %{event_id: id, phase: phase, world_id: state.zone_id, instance_id: state.instance_id})
+        end
 
       _ ->
         :ok

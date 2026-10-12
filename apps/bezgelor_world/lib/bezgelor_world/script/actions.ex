@@ -35,8 +35,9 @@ defmodule BezgelorWorld.Script.Actions do
       (the owner's position) or `{:around, who, radius}` (spread on a circle);
       opts: `tag:` (for `{:spawned, tag}`), `count:`, `yaw:`, `faction:`,
       `level:`, `aggro: true` (attacks the owner's target or the nearest
-      player), `door: true` (spawned as a Door entity, closed). The creature's
-      own scripts load.
+      player), `door: true` (spawned as a Door entity, closed), `entity_type:`,
+      `display_info:`, `outfit_info:` (as a world capture has them). The
+      creature's own scripts load.
     * `{:despawn, who}` - removed for everyone (ServerEntityDestroy); its
       scripts unload
     * `{:cast, who, spell4_id, target}` - the creature casts a spell through
@@ -113,6 +114,13 @@ defmodule BezgelorWorld.Script.Actions do
       zone's map scripts), `:self`, `{:creature, guid}`, `{:creature_id, id}`
       or `{:public_event, id}`
 
+  ## The group finder
+
+    * `{:match, :finish, :success | :failure}` - the instance's match is over
+      (an expedition's map script, on its public event finishing): members get
+      MatchFinished, the instance closes after the close timer
+      (`BezgelorWorld.Matching.Match.finished/4`)
+
   ## Other
 
     * `{:packet, who, struct}` - send a server packet to players
@@ -123,7 +131,7 @@ defmodule BezgelorWorld.Script.Actions do
             set_faction set_flags set_leash auto_attack set_interrupt_armor fixate threat_reset
             evade set_health kill door advance_objective quest_objective teleport cinematic
             public_event set_phase world_phase timer cancel_timer cancel_timers signal packet log
-            path_mission finish quest_push quest_finish tutorial)a
+            path_mission finish quest_push quest_finish tutorial match)a
 
   @doc "Every action verb."
   def verbs, do: @verbs

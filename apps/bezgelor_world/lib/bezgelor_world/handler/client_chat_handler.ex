@@ -265,6 +265,10 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
       ["instance" | args] ->
         if allowed?(state), do: BezgelorWorld.Instances.Commands.run(args, state), else: denied(state)
 
+      # The group finder: queue, accept, force, close (BezgelorWorld.Matching.Commands)
+      ["matching" | args] ->
+        if allowed?(state), do: BezgelorWorld.Matching.Commands.run(args, state), else: denied(state)
+
       ["creature", "attack", id] ->
         if allowed?(state), do: creature_attack(id, state), else: denied(state)
 

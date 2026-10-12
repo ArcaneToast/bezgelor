@@ -47,6 +47,8 @@ defmodule BezgelorWorld.Application do
       BezgelorWorld.Instances.Manager,
       # Groups (parties) across zone instances (NexusForever GroupServer)
       BezgelorWorld.Group.Manager,
+      # The group finder: queues, role checks, proposals and matches (NexusForever Matching)
+      BezgelorWorld.Matching.Manager,
       # Guilds, circles, communities, war parties and arena teams across zones
       # (NexusForever GlobalGuildManager), persisted
       BezgelorWorld.Guild.Manager,

@@ -6,25 +6,4644 @@
  "kind": "expedition",
  "world_id": 3404,
  "world_asset": "Map/ShiphandHungerFromtheVoid",
- "zone_ids": [4836],
- "public_event_ids": [781],
- "matching_game_map_ids": [107, 106, 130],
- "level": {"normal_creature_level": 23, "portal_level_range": [20, 26], "source": "derived", "basis": "Creature2 levels of the W3404 creatures (23); InstancePortal 228 minLevel 20 / maxLevel 26"},
- "group_size": {"max": 5, "source": "reference", "basis": "Shiphands/expeditions scaled from 1 to 5 players."},
- "lockout": {"period": "none", "source": "reference", "basis": "Expeditions had no lockout."},
- "spawn_source": "world_spawns",
- "spawn_basis": "The spawns are the NF world database capture of this map (tools/spawn_importer/nexusforever_sql/Instance/Expedition/Evil from the Ether.sql, imported into creature_spawns.json as world 3404): 222 creature and 172 object spawns, all labelled derived. The entity_event phases (event 781 phases 0-24) were not imported, so every phase's creatures spawn at once.",
+ "zone_ids": [
+  4836
+ ],
+ "public_event_ids": [
+  781
+ ],
+ "matching_game_map_ids": [
+  107,
+  106,
+  130
+ ],
+ "level": {
+  "normal_creature_level": 23,
+  "portal_level_range": [
+   20,
+   26
+  ],
+  "source": "derived",
+  "basis": "Creature2 levels of the W3404 creatures (23); InstancePortal 228 minLevel 20 / maxLevel 26"
+ },
+ "group_size": {
+  "max": 5,
+  "source": "reference",
+  "basis": "Shiphands/expeditions scaled from 1 to 5 players."
+ },
+ "lockout": {
+  "period": "none",
+  "source": "reference",
+  "basis": "Expeditions had no lockout."
+ },
+ "spawn_source": "instance",
  "coordinate_note": "position = [x, y, z] with y up; yaw in degrees about +y",
- "labels": {"derived": "from client tables or the NF world database (table and row cited in basis)", "reference": "from a public guide or video (URL in basis)", "guess": "extrapolated (reasoning in basis)"},
+ "labels": {
+  "derived": "from client tables or the NF world database (table and row cited in basis)",
+  "reference": "from a public guide or video (URL in basis)",
+  "guess": "extrapolated (reasoning in basis)"
+ },
  "entrances": [
-  {"kind": "start", "label": "expedition start (players appear here)", "world_id": 3404, "world_location_id": 50210, "position": [-438.36, -845.09, 118.85], "yaw": -89.5, "source": "derived", "basis": "NF world DB map_entrance (mapId 3404, team 0, WorldLocation2 50210)"},
-  {"kind": "open_world_portal", "label": "Expedition: HftV transport to Shade (Whitevale)", "world_id": 51, "creature_id": 70993, "instance_portal_id": 228, "position": [4616.82, -952.04, -578.71], "yaw": -25.7, "source": "derived", "basis": "creature_spawns.json world 51: creature 70993 (entity type 14, InstancePortal 228 'Transport to Shade', levels 20-26)"},
-  {"kind": "exit_portal", "label": "Return to Nexus", "world_id": 3404, "creature_id": 70992, "instance_portal_id": 229, "position": [-453.29, -844.29, 119.42], "yaw": -90.3, "source": "derived", "basis": "creature_spawns.json world 3404: creature 70992 (entity type 14, InstancePortal 229, portal type 3 = exit)"}
+  {
+   "kind": "start",
+   "label": "expedition start (players appear here)",
+   "world_id": 3404,
+   "world_location_id": 50210,
+   "position": [
+    -438.36,
+    -845.09,
+    118.85
+   ],
+   "yaw": -89.5,
+   "source": "derived",
+   "basis": "NF world DB map_entrance (mapId 3404, team 0, WorldLocation2 50210)"
+  },
+  {
+   "kind": "open_world_portal",
+   "label": "Expedition: HftV transport to Shade (Whitevale)",
+   "world_id": 51,
+   "creature_id": 70993,
+   "instance_portal_id": 228,
+   "position": [
+    4616.82,
+    -952.04,
+    -578.71
+   ],
+   "yaw": -25.7,
+   "source": "derived",
+   "basis": "creature_spawns.json world 51: creature 70993 (entity type 14, InstancePortal 228 'Transport to Shade', levels 20-26)"
+  },
+  {
+   "kind": "exit_portal",
+   "label": "Return to Nexus",
+   "world_id": 3404,
+   "creature_id": 70992,
+   "instance_portal_id": 229,
+   "position": [
+    -453.29,
+    -844.29,
+    119.42
+   ],
+   "yaw": -90.3,
+   "source": "derived",
+   "basis": "creature_spawns.json world 3404: creature 70992 (entity type 14, InstancePortal 229, portal type 3 = exit)"
+  }
  ],
- "spawns": [],
+ "spawns": [
+  {
+   "id": "p0-1",
+   "creature_id": 70992,
+   "name": "Expedition: Hunger from the Void - w3404 - Return to Nexus - DWS",
+   "position": [
+    -453.292,
+    -844.285,
+    119.419
+   ],
+   "yaw": -90.31,
+   "phase": 0,
+   "entity_type": 14,
+   "display_info": 23953,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Expedition: Hunger from the Void - w3404 - Return to Nexus - DWS\" (entity_event phase 0)"
+  },
+  {
+   "id": "p0-2",
+   "creature_id": 70999,
+   "name": "Captain Weir- Expedition: HftV!- w3404 - DWS",
+   "position": [
+    -422.137,
+    -844.95,
+    122.077
+   ],
+   "yaw": 42.71,
+   "phase": 0,
+   "entity_type": 0,
+   "display_info": 28578,
+   "outfit_info": 0,
+   "faction1": 843,
+   "faction2": 843,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Captain Weir- Expedition: HftV!- w3404 - DWS\" (entity_event phase 0)"
+  },
+  {
+   "id": "p0-3",
+   "creature_id": 71789,
+   "name": "First Officer Jolo - Shiphand: EftE - W3404 - DWS",
+   "position": [
+    -433.589,
+    -845.096,
+    126.948
+   ],
+   "yaw": 84.04,
+   "phase": 0,
+   "entity_type": 0,
+   "display_info": 28577,
+   "outfit_info": 0,
+   "faction1": 843,
+   "faction2": 843,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"First Officer Jolo - Shiphand: EftE - W3404 - DWS\" (entity_event phase 0)"
+  },
+  {
+   "id": "p0-4",
+   "creature_id": 71790,
+   "name": "Skyrunner Comm Officer - W3404 - Flavor NPC",
+   "position": [
+    -436.208,
+    -845.032,
+    126.738
+   ],
+   "yaw": 141.69,
+   "phase": 0,
+   "entity_type": 0,
+   "display_info": 21349,
+   "outfit_info": 0,
+   "faction1": 466,
+   "faction2": 466,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Skyrunner Comm Officer - W3404 - Flavor NPC\" (entity_event phase 0)"
+  },
+  {
+   "id": "p0-5",
+   "creature_id": 71792,
+   "name": "Skyrunner Science Officer - Female - W3404 - Flavor NPC",
+   "position": [
+    -436.996,
+    -845.027,
+    112.645
+   ],
+   "yaw": 42.73,
+   "phase": 0,
+   "entity_type": 0,
+   "display_info": 25802,
+   "outfit_info": 9220,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Skyrunner Science Officer - Female - W3404 - Flavor NPC\" (entity_event phase 0)"
+  },
+  {
+   "id": "p1-1",
+   "creature_id": 71003,
+   "name": "Gather Ring (.5 scale) - w3404 - Expedition: HftV - DWS",
+   "position": [
+    -396.436,
+    -840.719,
+    119.741
+   ],
+   "yaw": -180.0,
+   "phase": 1,
+   "entity_type": 10,
+   "display_info": 30327,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Gather Ring (.5 scale) - w3404 - Expedition: HftV - DWS\" (entity_event phase 1)"
+  },
+  {
+   "id": "p2-1",
+   "creature_id": 71283,
+   "name": "w3404 - Medbay Door Control - DWS",
+   "position": [
+    54.22,
+    -848.04,
+    -160.0
+   ],
+   "yaw": -180.0,
+   "phase": 2,
+   "entity_type": 10,
+   "display_info": 23952,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"w3404 - Medbay Door Control - DWS\" (entity_event phase 2)"
+  },
+  {
+   "id": "p3-1",
+   "creature_id": 71322,
+   "name": "Spare Parts Crate - w3404 - pe781 - dws",
+   "position": [
+    92.723,
+    -852.927,
+    -110.271
+   ],
+   "yaw": 34.63,
+   "phase": 3,
+   "entity_type": 8,
+   "display_info": 23434,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Spare Parts Crate - w3404 - pe781 - dws\" (entity_event phase 3)"
+  },
+  {
+   "id": "p3-2",
+   "creature_id": 71322,
+   "name": "Spare Parts Crate - w3404 - pe781 - dws",
+   "position": [
+    93.248,
+    -852.93,
+    -74.363
+   ],
+   "yaw": -114.13,
+   "phase": 3,
+   "entity_type": 8,
+   "display_info": 23434,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Spare Parts Crate - w3404 - pe781 - dws\" (entity_event phase 3)"
+  },
+  {
+   "id": "p3-3",
+   "creature_id": 71322,
+   "name": "Spare Parts Crate - w3404 - pe781 - dws",
+   "position": [
+    65.685,
+    -852.923,
+    -140.384
+   ],
+   "yaw": -129.95,
+   "phase": 3,
+   "entity_type": 8,
+   "display_info": 23434,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Spare Parts Crate - w3404 - pe781 - dws\" (entity_event phase 3)"
+  },
+  {
+   "id": "p4-1",
+   "creature_id": 71323,
+   "name": "w3404 - Medbay Door Control - Repaired - DWS",
+   "position": [
+    54.22,
+    -848.035,
+    -159.999
+   ],
+   "yaw": -180.0,
+   "phase": 4,
+   "entity_type": 10,
+   "display_info": 23952,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"w3404 - Medbay Door Control - Repaired - DWS\" (entity_event phase 4)"
+  },
+  {
+   "id": "p4-2",
+   "creature_id": 71266,
+   "name": "Door - W3404 PE781 - DWS",
+   "position": [
+    45.857,
+    -849.874,
+    -163.976
+   ],
+   "yaw": -180.0,
+   "phase": 4,
+   "entity_type": 4,
+   "display_info": 24764,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Door - W3404 PE781 - DWS\" (entity_event phase 4)"
+  },
+  {
+   "id": "p6-1",
+   "creature_id": 71266,
+   "name": "Door - W3404 PE781 - DWS",
+   "position": [
+    -29.387,
+    -844.864,
+    -127.012
+   ],
+   "yaw": -90.0,
+   "phase": 6,
+   "entity_type": 4,
+   "display_info": 24764,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Door - W3404 PE781 - DWS\" (entity_event phase 6)"
+  },
+  {
+   "id": "p8-1",
+   "creature_id": 71266,
+   "name": "Door - W3404 PE781 - DWS",
+   "position": [
+    -53.361,
+    -844.795,
+    -84.694
+   ],
+   "yaw": -180.0,
+   "phase": 8,
+   "entity_type": 4,
+   "display_info": 24764,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Door - W3404 PE781 - DWS\" (entity_event phase 8)"
+  },
+  {
+   "id": "p8-2",
+   "creature_id": 71266,
+   "name": "Door - W3404 PE781 - DWS",
+   "position": [
+    -53.379,
+    -845.007,
+    -84.786
+   ],
+   "yaw": -0.0,
+   "phase": 8,
+   "entity_type": 4,
+   "display_info": 24764,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Door - W3404 PE781 - DWS\" (entity_event phase 8)"
+  },
+  {
+   "id": "p8-3",
+   "creature_id": 71266,
+   "name": "Door - W3404 PE781 - DWS",
+   "position": [
+    -53.28,
+    -844.796,
+    -11.384
+   ],
+   "yaw": -180.0,
+   "phase": 8,
+   "entity_type": 4,
+   "display_info": 24764,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Door - W3404 PE781 - DWS\" (entity_event phase 8)"
+  },
+  {
+   "id": "p10-1",
+   "creature_id": 71266,
+   "name": "Door - W3404 PE781 - DWS",
+   "position": [
+    -53.398,
+    -844.355,
+    76.677
+   ],
+   "yaw": -180.0,
+   "phase": 10,
+   "entity_type": 4,
+   "display_info": 24764,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Door - W3404 PE781 - DWS\" (entity_event phase 10)"
+  },
+  {
+   "id": "p11-1",
+   "creature_id": 71266,
+   "name": "Door - W3404 PE781 - DWS",
+   "position": [
+    0.153,
+    -844.864,
+    119.025
+   ],
+   "yaw": -90.0,
+   "phase": 11,
+   "entity_type": 4,
+   "display_info": 24764,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Door - W3404 PE781 - DWS\" (entity_event phase 11)"
+  },
+  {
+   "id": "p5-1",
+   "creature_id": 71371,
+   "name": "Medbay Generator Controls - W3404 PE781 - DWS",
+   "position": [
+    75.684,
+    -848.779,
+    -178.453
+   ],
+   "yaw": 90.0,
+   "phase": 5,
+   "entity_type": 10,
+   "display_info": 23952,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Medbay Generator Controls - W3404 PE781 - DWS\" (entity_event phase 5)"
+  },
+  {
+   "id": "p5-2",
+   "creature_id": 71328,
+   "name": "Medbay Generator - W3404 PE781 - Active prop - DWS",
+   "position": [
+    77.654,
+    -851.625,
+    -178.721
+   ],
+   "yaw": -90.0,
+   "phase": 5,
+   "entity_type": 10,
+   "display_info": 26172,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Medbay Generator - W3404 PE781 - Active prop - DWS\" (entity_event phase 5)"
+  },
+  {
+   "id": "p5-3",
+   "creature_id": 71074,
+   "name": "Ravenous Reaper - w3404 - D4 - female - normal - dws",
+   "position": [
+    45.681,
+    -850.071,
+    -167.294
+   ],
+   "yaw": -180.0,
+   "phase": 5,
+   "entity_type": 0,
+   "display_info": 29278,
+   "outfit_info": 9903,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Ravenous Reaper - w3404 - D4 - female - normal - dws\" (entity_event phase 5)",
+   "npc_script": "RavenousReaperEntityScript"
+  },
+  {
+   "id": "p5-4",
+   "creature_id": 71066,
+   "name": "Ravenous Crewman - w3404 - D3 - male - normal - dws",
+   "position": [
+    1.365,
+    -845.195,
+    -168.21
+   ],
+   "yaw": -45.62,
+   "phase": 5,
+   "entity_type": 0,
+   "display_info": 23518,
+   "outfit_info": 9975,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Ravenous Crewman - w3404 - D3 - male - normal - dws\" (entity_event phase 5)"
+  },
+  {
+   "id": "p5-5",
+   "creature_id": 71066,
+   "name": "Ravenous Crewman - w3404 - D3 - male - normal - dws",
+   "position": [
+    -18.694,
+    -845.174,
+    -121.007
+   ],
+   "yaw": 48.24,
+   "phase": 5,
+   "entity_type": 0,
+   "display_info": 23518,
+   "outfit_info": 9975,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Ravenous Crewman - w3404 - D3 - male - normal - dws\" (entity_event phase 5)"
+  },
+  {
+   "id": "p5-6",
+   "creature_id": 71066,
+   "name": "Ravenous Crewman - w3404 - D3 - male - normal - dws",
+   "position": [
+    18.267,
+    -842.469,
+    -129.117
+   ],
+   "yaw": 112.54,
+   "phase": 5,
+   "entity_type": 0,
+   "display_info": 23518,
+   "outfit_info": 8073,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Ravenous Crewman - w3404 - D3 - male - normal - dws\" (entity_event phase 5)"
+  },
+  {
+   "id": "p5-7",
+   "creature_id": 71068,
+   "name": "Ravenous Crewman - w3404 - D3 - female - normal - dws",
+   "position": [
+    20.711,
+    -847.526,
+    -173.053
+   ],
+   "yaw": -96.41,
+   "phase": 5,
+   "entity_type": 0,
+   "display_info": 29278,
+   "outfit_info": 9990,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Ravenous Crewman - w3404 - D3 - female - normal - dws\" (entity_event phase 5)"
+  },
+  {
+   "id": "p5-8",
+   "creature_id": 71068,
+   "name": "Ravenous Crewman - w3404 - D3 - female - normal - dws",
+   "position": [
+    6.066,
+    -845.192,
+    -184.573
+   ],
+   "yaw": 167.84,
+   "phase": 5,
+   "entity_type": 0,
+   "display_info": 29278,
+   "outfit_info": 10006,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Ravenous Crewman - w3404 - D3 - female - normal - dws\" (entity_event phase 5)"
+  },
+  {
+   "id": "p5-9",
+   "creature_id": 71068,
+   "name": "Ravenous Crewman - w3404 - D3 - female - normal - dws",
+   "position": [
+    -19.824,
+    -845.1,
+    -127.229
+   ],
+   "yaw": 50.1,
+   "phase": 5,
+   "entity_type": 0,
+   "display_info": 29278,
+   "outfit_info": 10006,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Ravenous Crewman - w3404 - D3 - female - normal - dws\" (entity_event phase 5)"
+  },
+  {
+   "id": "p5-10",
+   "creature_id": 71068,
+   "name": "Ravenous Crewman - w3404 - D3 - female - normal - dws",
+   "position": [
+    66.719,
+    -850.223,
+    -174.843
+   ],
+   "yaw": -34.12,
+   "phase": 5,
+   "entity_type": 0,
+   "display_info": 29278,
+   "outfit_info": 9893,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Ravenous Crewman - w3404 - D3 - female - normal - dws\" (entity_event phase 5)"
+  },
+  {
+   "id": "p5-11",
+   "creature_id": 71068,
+   "name": "Ravenous Crewman - w3404 - D3 - female - normal - dws",
+   "position": [
+    18.849,
+    -842.468,
+    -126.084
+   ],
+   "yaw": 92.81,
+   "phase": 5,
+   "entity_type": 0,
+   "display_info": 29278,
+   "outfit_info": 9990,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Ravenous Crewman - w3404 - D3 - female - normal - dws\" (entity_event phase 5)"
+  },
+  {
+   "id": "p2-2",
+   "creature_id": 71040,
+   "name": "Ravenous Refugee - male - w3404 - horde - normal - dws",
+   "position": [
+    59.106,
+    -852.925,
+    -111.881
+   ],
+   "yaw": -89.72,
+   "phase": 2,
+   "entity_type": 0,
+   "display_info": 23518,
+   "outfit_info": 9591,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Ravenous Refugee - male - w3404 - horde - normal - dws\" (entity_event phase 2)",
+   "npc_script": "RavenousRefugeeEntityScript"
+  },
+  {
+   "id": "p2-3",
+   "creature_id": 71040,
+   "name": "Ravenous Refugee - male - w3404 - horde - normal - dws",
+   "position": [
+    87.681,
+    -852.927,
+    -99.729
+   ],
+   "yaw": -180.0,
+   "phase": 2,
+   "entity_type": 0,
+   "display_info": 23518,
+   "outfit_info": 9591,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Ravenous Refugee - male - w3404 - horde - normal - dws\" (entity_event phase 2)",
+   "npc_script": "RavenousRefugeeEntityScript"
+  },
+  {
+   "id": "p2-4",
+   "creature_id": 71040,
+   "name": "Ravenous Refugee - male - w3404 - horde - normal - dws",
+   "position": [
+    35.712,
+    -850.152,
+    -149.415
+   ],
+   "yaw": -180.0,
+   "phase": 2,
+   "entity_type": 0,
+   "display_info": 23518,
+   "outfit_info": 9593,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Ravenous Refugee - male - w3404 - horde - normal - dws\" (entity_event phase 2)",
+   "npc_script": "RavenousRefugeeEntityScript"
+  },
+  {
+   "id": "p5-12",
+   "creature_id": 71040,
+   "name": "Ravenous Refugee - male - w3404 - horde - normal - dws",
+   "position": [
+    23.353,
+    -848.28,
+    -185.522
+   ],
+   "yaw": -104.17,
+   "phase": 5,
+   "entity_type": 0,
+   "display_info": 23518,
+   "outfit_info": 9591,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Ravenous Refugee - male - w3404 - horde - normal - dws\" (entity_event phase 5)"
+  },
+  {
+   "id": "p5-13",
+   "creature_id": 71040,
+   "name": "Ravenous Refugee - male - w3404 - horde - normal - dws",
+   "position": [
+    64.53,
+    -850.217,
+    -185.621
+   ],
+   "yaw": -131.02,
+   "phase": 5,
+   "entity_type": 0,
+   "display_info": 23518,
+   "outfit_info": 9593,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Ravenous Refugee - male - w3404 - horde - normal - dws\" (entity_event phase 5)"
+  },
+  {
+   "id": "p2-5",
+   "creature_id": 71042,
+   "name": "Ravenous Refugee - female - w3404 - horde - normal - dws",
+   "position": [
+    54.088,
+    -852.926,
+    -116.547
+   ],
+   "yaw": -180.0,
+   "phase": 2,
+   "entity_type": 0,
+   "display_info": 23519,
+   "outfit_info": 9593,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Ravenous Refugee - female - w3404 - horde - normal - dws\" (entity_event phase 2)",
+   "npc_script": "RavenousRefugeeEntityScript"
+  },
+  {
+   "id": "p2-6",
+   "creature_id": 71042,
+   "name": "Ravenous Refugee - female - w3404 - horde - normal - dws",
+   "position": [
+    53.106,
+    -852.926,
+    -107.895
+   ],
+   "yaw": -180.0,
+   "phase": 2,
+   "entity_type": 0,
+   "display_info": 23519,
+   "outfit_info": 9591,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Ravenous Refugee - female - w3404 - horde - normal - dws\" (entity_event phase 2)",
+   "npc_script": "RavenousRefugeeEntityScript"
+  },
+  {
+   "id": "p2-7",
+   "creature_id": 71042,
+   "name": "Ravenous Refugee - female - w3404 - horde - normal - dws",
+   "position": [
+    86.83,
+    -852.857,
+    -93.573
+   ],
+   "yaw": 51.45,
+   "phase": 2,
+   "entity_type": 0,
+   "display_info": 23519,
+   "outfit_info": 9593,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Ravenous Refugee - female - w3404 - horde - normal - dws\" (entity_event phase 2)",
+   "npc_script": "RavenousRefugeeEntityScript"
+  },
+  {
+   "id": "p2-8",
+   "creature_id": 71042,
+   "name": "Ravenous Refugee - female - w3404 - horde - normal - dws",
+   "position": [
+    82.813,
+    -852.927,
+    -104.027
+   ],
+   "yaw": -180.0,
+   "phase": 2,
+   "entity_type": 0,
+   "display_info": 23519,
+   "outfit_info": 9593,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Ravenous Refugee - female - w3404 - horde - normal - dws\" (entity_event phase 2)",
+   "npc_script": "RavenousRefugeeEntityScript"
+  },
+  {
+   "id": "p2-9",
+   "creature_id": 71042,
+   "name": "Ravenous Refugee - female - w3404 - horde - normal - dws",
+   "position": [
+    32.582,
+    -850.102,
+    -155.578
+   ],
+   "yaw": -180.0,
+   "phase": 2,
+   "entity_type": 0,
+   "display_info": 23519,
+   "outfit_info": 9593,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Ravenous Refugee - female - w3404 - horde - normal - dws\" (entity_event phase 2)",
+   "npc_script": "RavenousRefugeeEntityScript"
+  },
+  {
+   "id": "p2-10",
+   "creature_id": 71042,
+   "name": "Ravenous Refugee - female - w3404 - horde - normal - dws",
+   "position": [
+    37.364,
+    -850.111,
+    -156.861
+   ],
+   "yaw": -180.0,
+   "phase": 2,
+   "entity_type": 0,
+   "display_info": 23519,
+   "outfit_info": 9593,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Ravenous Refugee - female - w3404 - horde - normal - dws\" (entity_event phase 2)",
+   "npc_script": "RavenousRefugeeEntityScript"
+  },
+  {
+   "id": "p5-14",
+   "creature_id": 71042,
+   "name": "Ravenous Refugee - female - w3404 - horde - normal - dws",
+   "position": [
+    26.827,
+    -849.158,
+    -180.346
+   ],
+   "yaw": -113.11,
+   "phase": 5,
+   "entity_type": 0,
+   "display_info": 23519,
+   "outfit_info": 9593,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Ravenous Refugee - female - w3404 - horde - normal - dws\" (entity_event phase 5)"
+  },
+  {
+   "id": "p5-15",
+   "creature_id": 71042,
+   "name": "Ravenous Refugee - female - w3404 - horde - normal - dws",
+   "position": [
+    71.67,
+    -850.232,
+    -178.204
+   ],
+   "yaw": -180.0,
+   "phase": 5,
+   "entity_type": 0,
+   "display_info": 23519,
+   "outfit_info": 9593,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Ravenous Refugee - female - w3404 - horde - normal - dws\" (entity_event phase 5)"
+  },
+  {
+   "id": "p5-16",
+   "creature_id": 72158,
+   "name": "Containment Controls - Ravenous Mordesh Flavor - W3404 PE781 - KLW",
+   "position": [
+    22.996,
+    -841.112,
+    -136.849
+   ],
+   "yaw": -179.74,
+   "phase": 5,
+   "entity_type": 10,
+   "display_info": 28014,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Containment Controls - Ravenous Mordesh Flavor - W3404 PE781 - KLW\" (entity_event phase 5)"
+  },
+  {
+   "id": "p5-17",
+   "creature_id": 72084,
+   "name": "Ravenous Mordesh - W3404 PE781 - In Glass Cage Flavor - KLW",
+   "position": [
+    23.027,
+    -842.212,
+    -141.149
+   ],
+   "yaw": -180.0,
+   "phase": 5,
+   "entity_type": 0,
+   "display_info": 28656,
+   "outfit_info": 9591,
+   "faction1": 167,
+   "faction2": 167,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Ravenous Mordesh - W3404 PE781 - In Glass Cage Flavor - KLW\" (entity_event phase 5)"
+  },
+  {
+   "id": "p7-1",
+   "creature_id": 71287,
+   "name": "Security Chief Kondovich - w3404 - D5 - male - Normal - dws",
+   "position": [
+    -60.695,
+    -845.0,
+    -127.217
+   ],
+   "yaw": -141.11,
+   "phase": 7,
+   "entity_type": 0,
+   "display_info": 37686,
+   "outfit_info": 10548,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Security Chief Kondovich - w3404 - D5 - male - Normal - dws\" (entity_event phase 7)",
+   "npc_script": "SecurityChiefKondovichEntityScript"
+  },
+  {
+   "id": "p2-11",
+   "creature_id": 71285,
+   "name": "Dead Refugee(corpse) - male - w3404 - Flavor - dws",
+   "position": [
+    78.72,
+    -852.768,
+    -92.426
+   ],
+   "yaw": -180.0,
+   "phase": 2,
+   "entity_type": 10,
+   "display_info": 30796,
+   "outfit_info": 8983,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - male - w3404 - Flavor - dws\" (entity_event phase 2)"
+  },
+  {
+   "id": "p2-12",
+   "creature_id": 71285,
+   "name": "Dead Refugee(corpse) - male - w3404 - Flavor - dws",
+   "position": [
+    61.591,
+    -849.522,
+    -143.436
+   ],
+   "yaw": -180.0,
+   "phase": 2,
+   "entity_type": 10,
+   "display_info": 30749,
+   "outfit_info": 9631,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - male - w3404 - Flavor - dws\" (entity_event phase 2)"
+  },
+  {
+   "id": "p2-13",
+   "creature_id": 71285,
+   "name": "Dead Refugee(corpse) - male - w3404 - Flavor - dws",
+   "position": [
+    44.618,
+    -852.852,
+    -111.107
+   ],
+   "yaw": -107.85,
+   "phase": 2,
+   "entity_type": 10,
+   "display_info": 30749,
+   "outfit_info": 9630,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - male - w3404 - Flavor - dws\" (entity_event phase 2)"
+  },
+  {
+   "id": "p2-14",
+   "creature_id": 71285,
+   "name": "Dead Refugee(corpse) - male - w3404 - Flavor - dws",
+   "position": [
+    55.587,
+    -852.927,
+    -103.921
+   ],
+   "yaw": -106.94,
+   "phase": 2,
+   "entity_type": 10,
+   "display_info": 30648,
+   "outfit_info": 9610,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - male - w3404 - Flavor - dws\" (entity_event phase 2)"
+  },
+  {
+   "id": "p2-15",
+   "creature_id": 71285,
+   "name": "Dead Refugee(corpse) - male - w3404 - Flavor - dws",
+   "position": [
+    46.771,
+    -850.067,
+    -150.571
+   ],
+   "yaw": -133.7,
+   "phase": 2,
+   "entity_type": 10,
+   "display_info": 30749,
+   "outfit_info": 9481,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - male - w3404 - Flavor - dws\" (entity_event phase 2)"
+  },
+  {
+   "id": "p2-16",
+   "creature_id": 71285,
+   "name": "Dead Refugee(corpse) - male - w3404 - Flavor - dws",
+   "position": [
+    40.804,
+    -852.312,
+    -122.509
+   ],
+   "yaw": -180.0,
+   "phase": 2,
+   "entity_type": 10,
+   "display_info": 30675,
+   "outfit_info": 9613,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - male - w3404 - Flavor - dws\" (entity_event phase 2)"
+  },
+  {
+   "id": "p2-17",
+   "creature_id": 71285,
+   "name": "Dead Refugee(corpse) - male - w3404 - Flavor - dws",
+   "position": [
+    65.421,
+    -852.925,
+    -114.714
+   ],
+   "yaw": 156.32,
+   "phase": 2,
+   "entity_type": 10,
+   "display_info": 30802,
+   "outfit_info": 9481,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - male - w3404 - Flavor - dws\" (entity_event phase 2)"
+  },
+  {
+   "id": "p2-18",
+   "creature_id": 71285,
+   "name": "Dead Refugee(corpse) - male - w3404 - Flavor - dws",
+   "position": [
+    57.169,
+    -850.165,
+    -154.008
+   ],
+   "yaw": -180.0,
+   "phase": 2,
+   "entity_type": 10,
+   "display_info": 30692,
+   "outfit_info": 9630,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - male - w3404 - Flavor - dws\" (entity_event phase 2)"
+  },
+  {
+   "id": "p2-19",
+   "creature_id": 71285,
+   "name": "Dead Refugee(corpse) - male - w3404 - Flavor - dws",
+   "position": [
+    71.303,
+    -849.618,
+    -181.865
+   ],
+   "yaw": -180.0,
+   "phase": 2,
+   "entity_type": 10,
+   "display_info": 30793,
+   "outfit_info": 8983,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - male - w3404 - Flavor - dws\" (entity_event phase 2)"
+  },
+  {
+   "id": "p2-20",
+   "creature_id": 71285,
+   "name": "Dead Refugee(corpse) - male - w3404 - Flavor - dws",
+   "position": [
+    56.841,
+    -852.838,
+    -128.29
+   ],
+   "yaw": -99.2,
+   "phase": 2,
+   "entity_type": 10,
+   "display_info": 30733,
+   "outfit_info": 9630,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - male - w3404 - Flavor - dws\" (entity_event phase 2)"
+  },
+  {
+   "id": "p5-18",
+   "creature_id": 71285,
+   "name": "Dead Refugee(corpse) - male - w3404 - Flavor - dws",
+   "position": [
+    -1.167,
+    -845.191,
+    -133.532
+   ],
+   "yaw": -145.73,
+   "phase": 5,
+   "entity_type": 10,
+   "display_info": 30722,
+   "outfit_info": 8983,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - male - w3404 - Flavor - dws\" (entity_event phase 5)"
+  },
+  {
+   "id": "p7-2",
+   "creature_id": 71285,
+   "name": "Dead Refugee(corpse) - male - w3404 - Flavor - dws",
+   "position": [
+    -62.506,
+    -845.103,
+    -135.97
+   ],
+   "yaw": -180.0,
+   "phase": 7,
+   "entity_type": 10,
+   "display_info": 30725,
+   "outfit_info": 9481,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - male - w3404 - Flavor - dws\" (entity_event phase 7)"
+  },
+  {
+   "id": "p7-3",
+   "creature_id": 71285,
+   "name": "Dead Refugee(corpse) - male - w3404 - Flavor - dws",
+   "position": [
+    -55.463,
+    -845.007,
+    -149.423
+   ],
+   "yaw": 49.73,
+   "phase": 7,
+   "entity_type": 10,
+   "display_info": 30798,
+   "outfit_info": 8983,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - male - w3404 - Flavor - dws\" (entity_event phase 7)"
+  },
+  {
+   "id": "p7-4",
+   "creature_id": 71285,
+   "name": "Dead Refugee(corpse) - male - w3404 - Flavor - dws",
+   "position": [
+    -58.376,
+    -845.103,
+    -133.294
+   ],
+   "yaw": -139.19,
+   "phase": 7,
+   "entity_type": 10,
+   "display_info": 30798,
+   "outfit_info": 9636,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - male - w3404 - Flavor - dws\" (entity_event phase 7)"
+  },
+  {
+   "id": "p7-5",
+   "creature_id": 71285,
+   "name": "Dead Refugee(corpse) - male - w3404 - Flavor - dws",
+   "position": [
+    -16.5,
+    -845.119,
+    -128.834
+   ],
+   "yaw": -180.0,
+   "phase": 7,
+   "entity_type": 10,
+   "display_info": 30733,
+   "outfit_info": 9631,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - male - w3404 - Flavor - dws\" (entity_event phase 7)"
+  },
+  {
+   "id": "p2-21",
+   "creature_id": 71286,
+   "name": "Dead Refugee(corpse) - female - w3404 - Flavor - dws",
+   "position": [
+    92.916,
+    -852.927,
+    -117.815
+   ],
+   "yaw": -180.0,
+   "phase": 2,
+   "entity_type": 10,
+   "display_info": 30889,
+   "outfit_info": 9631,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - female - w3404 - Flavor - dws\" (entity_event phase 2)"
+  },
+  {
+   "id": "p2-22",
+   "creature_id": 71286,
+   "name": "Dead Refugee(corpse) - female - w3404 - Flavor - dws",
+   "position": [
+    60.976,
+    -852.752,
+    -105.565
+   ],
+   "yaw": -98.3,
+   "phase": 2,
+   "entity_type": 10,
+   "display_info": 27780,
+   "outfit_info": 9636,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - female - w3404 - Flavor - dws\" (entity_event phase 2)"
+  },
+  {
+   "id": "p2-23",
+   "creature_id": 71286,
+   "name": "Dead Refugee(corpse) - female - w3404 - Flavor - dws",
+   "position": [
+    43.749,
+    -852.712,
+    -100.16
+   ],
+   "yaw": 142.78,
+   "phase": 2,
+   "entity_type": 10,
+   "display_info": 30884,
+   "outfit_info": 8983,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - female - w3404 - Flavor - dws\" (entity_event phase 2)"
+  },
+  {
+   "id": "p2-24",
+   "creature_id": 71286,
+   "name": "Dead Refugee(corpse) - female - w3404 - Flavor - dws",
+   "position": [
+    62.844,
+    -852.927,
+    -96.135
+   ],
+   "yaw": -180.0,
+   "phase": 2,
+   "entity_type": 10,
+   "display_info": 30890,
+   "outfit_info": 9630,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - female - w3404 - Flavor - dws\" (entity_event phase 2)"
+  },
+  {
+   "id": "p2-25",
+   "creature_id": 71286,
+   "name": "Dead Refugee(corpse) - female - w3404 - Flavor - dws",
+   "position": [
+    67.199,
+    -852.924,
+    -125.377
+   ],
+   "yaw": -180.0,
+   "phase": 2,
+   "entity_type": 10,
+   "display_info": 30866,
+   "outfit_info": 9481,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - female - w3404 - Flavor - dws\" (entity_event phase 2)"
+  },
+  {
+   "id": "p2-26",
+   "creature_id": 71286,
+   "name": "Dead Refugee(corpse) - female - w3404 - Flavor - dws",
+   "position": [
+    61.512,
+    -852.898,
+    -101.88
+   ],
+   "yaw": -151.18,
+   "phase": 2,
+   "entity_type": 10,
+   "display_info": 30834,
+   "outfit_info": 9630,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - female - w3404 - Flavor - dws\" (entity_event phase 2)"
+  },
+  {
+   "id": "p2-27",
+   "creature_id": 71286,
+   "name": "Dead Refugee(corpse) - female - w3404 - Flavor - dws",
+   "position": [
+    50.976,
+    -852.926,
+    -127.521
+   ],
+   "yaw": 138.03,
+   "phase": 2,
+   "entity_type": 10,
+   "display_info": 30877,
+   "outfit_info": 9638,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - female - w3404 - Flavor - dws\" (entity_event phase 2)"
+  },
+  {
+   "id": "p2-28",
+   "creature_id": 71286,
+   "name": "Dead Refugee(corpse) - female - w3404 - Flavor - dws",
+   "position": [
+    42.659,
+    -852.927,
+    -130.111
+   ],
+   "yaw": -138.03,
+   "phase": 2,
+   "entity_type": 10,
+   "display_info": 27780,
+   "outfit_info": 9636,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - female - w3404 - Flavor - dws\" (entity_event phase 2)"
+  },
+  {
+   "id": "p2-29",
+   "creature_id": 71286,
+   "name": "Dead Refugee(corpse) - female - w3404 - Flavor - dws",
+   "position": [
+    61.962,
+    -852.712,
+    -117.873
+   ],
+   "yaw": 126.11,
+   "phase": 2,
+   "entity_type": 10,
+   "display_info": 30874,
+   "outfit_info": 9638,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - female - w3404 - Flavor - dws\" (entity_event phase 2)"
+  },
+  {
+   "id": "p2-30",
+   "creature_id": 71286,
+   "name": "Dead Refugee(corpse) - female - w3404 - Flavor - dws",
+   "position": [
+    39.519,
+    -852.317,
+    -126.103
+   ],
+   "yaw": -180.0,
+   "phase": 2,
+   "entity_type": 10,
+   "display_info": 30877,
+   "outfit_info": 9631,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - female - w3404 - Flavor - dws\" (entity_event phase 2)"
+  },
+  {
+   "id": "p2-31",
+   "creature_id": 71286,
+   "name": "Dead Refugee(corpse) - female - w3404 - Flavor - dws",
+   "position": [
+    81.794,
+    -852.926,
+    -119.566
+   ],
+   "yaw": -180.0,
+   "phase": 2,
+   "entity_type": 10,
+   "display_info": 30890,
+   "outfit_info": 9610,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - female - w3404 - Flavor - dws\" (entity_event phase 2)"
+  },
+  {
+   "id": "p2-32",
+   "creature_id": 71286,
+   "name": "Dead Refugee(corpse) - female - w3404 - Flavor - dws",
+   "position": [
+    56.999,
+    -852.928,
+    -82.977
+   ],
+   "yaw": -180.0,
+   "phase": 2,
+   "entity_type": 10,
+   "display_info": 30878,
+   "outfit_info": 9610,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - female - w3404 - Flavor - dws\" (entity_event phase 2)"
+  },
+  {
+   "id": "p2-33",
+   "creature_id": 71286,
+   "name": "Dead Refugee(corpse) - female - w3404 - Flavor - dws",
+   "position": [
+    45.736,
+    -852.928,
+    -91.989
+   ],
+   "yaw": -180.0,
+   "phase": 2,
+   "entity_type": 10,
+   "display_info": 30872,
+   "outfit_info": 8983,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - female - w3404 - Flavor - dws\" (entity_event phase 2)"
+  },
+  {
+   "id": "p2-34",
+   "creature_id": 71286,
+   "name": "Dead Refugee(corpse) - female - w3404 - Flavor - dws",
+   "position": [
+    61.259,
+    -852.929,
+    -77.342
+   ],
+   "yaw": -180.0,
+   "phase": 2,
+   "entity_type": 10,
+   "display_info": 30862,
+   "outfit_info": 9638,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - female - w3404 - Flavor - dws\" (entity_event phase 2)"
+  },
+  {
+   "id": "p2-35",
+   "creature_id": 71286,
+   "name": "Dead Refugee(corpse) - female - w3404 - Flavor - dws",
+   "position": [
+    73.717,
+    -852.926,
+    -112.376
+   ],
+   "yaw": -180.0,
+   "phase": 2,
+   "entity_type": 10,
+   "display_info": 30866,
+   "outfit_info": 9638,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - female - w3404 - Flavor - dws\" (entity_event phase 2)"
+  },
+  {
+   "id": "p5-19",
+   "creature_id": 71286,
+   "name": "Dead Refugee(corpse) - female - w3404 - Flavor - dws",
+   "position": [
+    43.896,
+    -850.071,
+    -191.767
+   ],
+   "yaw": -180.0,
+   "phase": 5,
+   "entity_type": 10,
+   "display_info": 30880,
+   "outfit_info": 9610,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - female - w3404 - Flavor - dws\" (entity_event phase 5)"
+  },
+  {
+   "id": "p5-20",
+   "creature_id": 71286,
+   "name": "Dead Refugee(corpse) - female - w3404 - Flavor - dws",
+   "position": [
+    -4.797,
+    -830.675,
+    -152.67
+   ],
+   "yaw": -180.0,
+   "phase": 5,
+   "entity_type": 10,
+   "display_info": 30880,
+   "outfit_info": 9631,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - female - w3404 - Flavor - dws\" (entity_event phase 5)"
+  },
+  {
+   "id": "p5-21",
+   "creature_id": 71286,
+   "name": "Dead Refugee(corpse) - female - w3404 - Flavor - dws",
+   "position": [
+    -11.397,
+    -845.192,
+    -167.872
+   ],
+   "yaw": 144.76,
+   "phase": 5,
+   "entity_type": 10,
+   "display_info": 30889,
+   "outfit_info": 9482,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - female - w3404 - Flavor - dws\" (entity_event phase 5)"
+  },
+  {
+   "id": "p5-22",
+   "creature_id": 71286,
+   "name": "Dead Refugee(corpse) - female - w3404 - Flavor - dws",
+   "position": [
+    48.279,
+    -850.071,
+    -187.489
+   ],
+   "yaw": -43.06,
+   "phase": 5,
+   "entity_type": 10,
+   "display_info": 30885,
+   "outfit_info": 9631,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - female - w3404 - Flavor - dws\" (entity_event phase 5)"
+  },
+  {
+   "id": "p5-23",
+   "creature_id": 71286,
+   "name": "Dead Refugee(corpse) - female - w3404 - Flavor - dws",
+   "position": [
+    50.027,
+    -849.086,
+    -167.756
+   ],
+   "yaw": -42.78,
+   "phase": 5,
+   "entity_type": 10,
+   "display_info": 30872,
+   "outfit_info": 9631,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - female - w3404 - Flavor - dws\" (entity_event phase 5)"
+  },
+  {
+   "id": "p5-24",
+   "creature_id": 71286,
+   "name": "Dead Refugee(corpse) - female - w3404 - Flavor - dws",
+   "position": [
+    6.25,
+    -845.195,
+    -172.054
+   ],
+   "yaw": 130.68,
+   "phase": 5,
+   "entity_type": 10,
+   "display_info": 30829,
+   "outfit_info": 9636,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - female - w3404 - Flavor - dws\" (entity_event phase 5)"
+  },
+  {
+   "id": "p7-6",
+   "creature_id": 71286,
+   "name": "Dead Refugee(corpse) - female - w3404 - Flavor - dws",
+   "position": [
+    -58.481,
+    -845.103,
+    -114.805
+   ],
+   "yaw": 158.16,
+   "phase": 7,
+   "entity_type": 10,
+   "display_info": 30888,
+   "outfit_info": 9481,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - female - w3404 - Flavor - dws\" (entity_event phase 7)"
+  },
+  {
+   "id": "p7-7",
+   "creature_id": 71286,
+   "name": "Dead Refugee(corpse) - female - w3404 - Flavor - dws",
+   "position": [
+    -51.095,
+    -845.007,
+    -134.2
+   ],
+   "yaw": -142.62,
+   "phase": 7,
+   "entity_type": 10,
+   "display_info": 30866,
+   "outfit_info": 9610,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - female - w3404 - Flavor - dws\" (entity_event phase 7)"
+  },
+  {
+   "id": "p7-8",
+   "creature_id": 71286,
+   "name": "Dead Refugee(corpse) - female - w3404 - Flavor - dws",
+   "position": [
+    -49.288,
+    -845.103,
+    -115.467
+   ],
+   "yaw": -124.87,
+   "phase": 7,
+   "entity_type": 10,
+   "display_info": 30834,
+   "outfit_info": 8983,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - female - w3404 - Flavor - dws\" (entity_event phase 7)"
+  },
+  {
+   "id": "p7-9",
+   "creature_id": 71286,
+   "name": "Dead Refugee(corpse) - female - w3404 - Flavor - dws",
+   "position": [
+    -43.997,
+    -845.103,
+    -138.769
+   ],
+   "yaw": 65.0,
+   "phase": 7,
+   "entity_type": 10,
+   "display_info": 30871,
+   "outfit_info": 9613,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - female - w3404 - Flavor - dws\" (entity_event phase 7)"
+  },
+  {
+   "id": "p7-10",
+   "creature_id": 71286,
+   "name": "Dead Refugee(corpse) - female - w3404 - Flavor - dws",
+   "position": [
+    -43.242,
+    -845.0,
+    -124.652
+   ],
+   "yaw": 147.66,
+   "phase": 7,
+   "entity_type": 10,
+   "display_info": 30887,
+   "outfit_info": 9482,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - female - w3404 - Flavor - dws\" (entity_event phase 7)"
+  },
+  {
+   "id": "p7-11",
+   "creature_id": 71286,
+   "name": "Dead Refugee(corpse) - female - w3404 - Flavor - dws",
+   "position": [
+    -58.301,
+    -845.103,
+    -104.077
+   ],
+   "yaw": -180.0,
+   "phase": 7,
+   "entity_type": 10,
+   "display_info": 30888,
+   "outfit_info": 9610,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - female - w3404 - Flavor - dws\" (entity_event phase 7)"
+  },
+  {
+   "id": "p7-12",
+   "creature_id": 71286,
+   "name": "Dead Refugee(corpse) - female - w3404 - Flavor - dws",
+   "position": [
+    -46.871,
+    -845.103,
+    -150.027
+   ],
+   "yaw": -102.49,
+   "phase": 7,
+   "entity_type": 10,
+   "display_info": 30888,
+   "outfit_info": 9630,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - female - w3404 - Flavor - dws\" (entity_event phase 7)"
+  },
+  {
+   "id": "p7-13",
+   "creature_id": 71286,
+   "name": "Dead Refugee(corpse) - female - w3404 - Flavor - dws",
+   "position": [
+    -56.876,
+    -844.939,
+    -123.799
+   ],
+   "yaw": 132.65,
+   "phase": 7,
+   "entity_type": 10,
+   "display_info": 30883,
+   "outfit_info": 9638,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Dead Refugee(corpse) - female - w3404 - Flavor - dws\" (entity_event phase 7)"
+  },
+  {
+   "id": "p8-4",
+   "creature_id": 71311,
+   "name": "w3404 - Security Laser - Hazard",
+   "position": [
+    -49.46,
+    -844.79,
+    -25.82
+   ],
+   "yaw": -180.0,
+   "phase": 8,
+   "entity_type": 10,
+   "display_info": 23939,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"w3404 - Security Laser - Hazard\" (entity_event phase 8)"
+  },
+  {
+   "id": "p8-5",
+   "creature_id": 71311,
+   "name": "w3404 - Security Laser - Hazard",
+   "position": [
+    -54.66,
+    -844.79,
+    -65.69
+   ],
+   "yaw": -180.0,
+   "phase": 8,
+   "entity_type": 10,
+   "display_info": 23939,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"w3404 - Security Laser - Hazard\" (entity_event phase 8)"
+  },
+  {
+   "id": "p8-6",
+   "creature_id": 71311,
+   "name": "w3404 - Security Laser - Hazard",
+   "position": [
+    -61.82,
+    -843.24,
+    -22.67
+   ],
+   "yaw": 90.0,
+   "phase": 8,
+   "entity_type": 10,
+   "display_info": 23939,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"w3404 - Security Laser - Hazard\" (entity_event phase 8)"
+  },
+  {
+   "id": "p8-7",
+   "creature_id": 71311,
+   "name": "w3404 - Security Laser - Hazard",
+   "position": [
+    -50.923,
+    -845.007,
+    -31.53
+   ],
+   "yaw": -180.0,
+   "phase": 8,
+   "entity_type": 10,
+   "display_info": 23939,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"w3404 - Security Laser - Hazard\" (entity_event phase 8)"
+  },
+  {
+   "id": "p8-8",
+   "creature_id": 71311,
+   "name": "w3404 - Security Laser - Hazard",
+   "position": [
+    -55.77,
+    -845.01,
+    -35.36
+   ],
+   "yaw": -180.0,
+   "phase": 8,
+   "entity_type": 10,
+   "display_info": 23939,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"w3404 - Security Laser - Hazard\" (entity_event phase 8)"
+  },
+  {
+   "id": "p8-9",
+   "creature_id": 71311,
+   "name": "w3404 - Security Laser - Hazard",
+   "position": [
+    -53.49,
+    -844.79,
+    -27.95
+   ],
+   "yaw": -180.0,
+   "phase": 8,
+   "entity_type": 10,
+   "display_info": 23939,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"w3404 - Security Laser - Hazard\" (entity_event phase 8)"
+  },
+  {
+   "id": "p8-10",
+   "creature_id": 71311,
+   "name": "w3404 - Security Laser - Hazard",
+   "position": [
+    -55.76,
+    -844.99,
+    -58.04
+   ],
+   "yaw": -180.0,
+   "phase": 8,
+   "entity_type": 10,
+   "display_info": 23939,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"w3404 - Security Laser - Hazard\" (entity_event phase 8)"
+  },
+  {
+   "id": "p8-11",
+   "creature_id": 71311,
+   "name": "w3404 - Security Laser - Hazard",
+   "position": [
+    -51.78,
+    -844.79,
+    -61.91
+   ],
+   "yaw": -180.0,
+   "phase": 8,
+   "entity_type": 10,
+   "display_info": 23939,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"w3404 - Security Laser - Hazard\" (entity_event phase 8)"
+  },
+  {
+   "id": "p8-12",
+   "creature_id": 71311,
+   "name": "w3404 - Security Laser - Hazard",
+   "position": [
+    -61.0,
+    -844.16,
+    -74.86
+   ],
+   "yaw": 90.0,
+   "phase": 8,
+   "entity_type": 10,
+   "display_info": 23939,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"w3404 - Security Laser - Hazard\" (entity_event phase 8)"
+  },
+  {
+   "id": "p8-13",
+   "creature_id": 71311,
+   "name": "w3404 - Security Laser - Hazard",
+   "position": [
+    -61.77,
+    -843.25,
+    -38.02
+   ],
+   "yaw": 90.0,
+   "phase": 8,
+   "entity_type": 10,
+   "display_info": 23939,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"w3404 - Security Laser - Hazard\" (entity_event phase 8)"
+  },
+  {
+   "id": "p8-14",
+   "creature_id": 71311,
+   "name": "w3404 - Security Laser - Hazard",
+   "position": [
+    -50.98,
+    -845.07,
+    -40.58
+   ],
+   "yaw": -180.0,
+   "phase": 8,
+   "entity_type": 10,
+   "display_info": 23939,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"w3404 - Security Laser - Hazard\" (entity_event phase 8)"
+  },
+  {
+   "id": "p8-15",
+   "creature_id": 71311,
+   "name": "w3404 - Security Laser - Hazard",
+   "position": [
+    -46.96,
+    -843.67,
+    -17.3
+   ],
+   "yaw": -90.0,
+   "phase": 8,
+   "entity_type": 10,
+   "display_info": 23939,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"w3404 - Security Laser - Hazard\" (entity_event phase 8)"
+  },
+  {
+   "id": "p8-16",
+   "creature_id": 71311,
+   "name": "w3404 - Security Laser - Hazard",
+   "position": [
+    -60.88,
+    -844.19,
+    -59.41
+   ],
+   "yaw": 90.0,
+   "phase": 8,
+   "entity_type": 10,
+   "display_info": 23939,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"w3404 - Security Laser - Hazard\" (entity_event phase 8)"
+  },
+  {
+   "id": "p8-17",
+   "creature_id": 71311,
+   "name": "w3404 - Security Laser - Hazard",
+   "position": [
+    -44.74,
+    -843.078,
+    -67.56
+   ],
+   "yaw": 0.0,
+   "phase": 8,
+   "entity_type": 10,
+   "display_info": 23939,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"w3404 - Security Laser - Hazard\" (entity_event phase 8)"
+  },
+  {
+   "id": "p8-18",
+   "creature_id": 71311,
+   "name": "w3404 - Security Laser - Hazard",
+   "position": [
+    -57.45,
+    -845.07,
+    -42.58
+   ],
+   "yaw": -180.0,
+   "phase": 8,
+   "entity_type": 10,
+   "display_info": 23939,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"w3404 - Security Laser - Hazard\" (entity_event phase 8)"
+  },
+  {
+   "id": "p8-19",
+   "creature_id": 71311,
+   "name": "w3404 - Security Laser - Hazard",
+   "position": [
+    -52.21,
+    -844.79,
+    -70.38
+   ],
+   "yaw": -180.0,
+   "phase": 8,
+   "entity_type": 10,
+   "display_info": 23939,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"w3404 - Security Laser - Hazard\" (entity_event phase 8)"
+  },
+  {
+   "id": "p8-20",
+   "creature_id": 71311,
+   "name": "w3404 - Security Laser - Hazard",
+   "position": [
+    -55.77,
+    -845.0,
+    -77.84
+   ],
+   "yaw": -180.0,
+   "phase": 8,
+   "entity_type": 10,
+   "display_info": 23939,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"w3404 - Security Laser - Hazard\" (entity_event phase 8)"
+  },
+  {
+   "id": "p8-21",
+   "creature_id": 71311,
+   "name": "w3404 - Security Laser - Hazard",
+   "position": [
+    -57.46,
+    -845.09,
+    -19.67
+   ],
+   "yaw": -180.0,
+   "phase": 8,
+   "entity_type": 10,
+   "display_info": 23939,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"w3404 - Security Laser - Hazard\" (entity_event phase 8)"
+  },
+  {
+   "id": "p8-22",
+   "creature_id": 71311,
+   "name": "w3404 - Security Laser - Hazard",
+   "position": [
+    -57.49,
+    -845.03,
+    -73.1
+   ],
+   "yaw": -180.0,
+   "phase": 8,
+   "entity_type": 10,
+   "display_info": 23939,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"w3404 - Security Laser - Hazard\" (entity_event phase 8)"
+  },
+  {
+   "id": "p8-23",
+   "creature_id": 71311,
+   "name": "w3404 - Security Laser - Hazard",
+   "position": [
+    -53.32,
+    -845.007,
+    -55.14
+   ],
+   "yaw": -180.0,
+   "phase": 8,
+   "entity_type": 10,
+   "display_info": 23939,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"w3404 - Security Laser - Hazard\" (entity_event phase 8)"
+  },
+  {
+   "id": "p8-24",
+   "creature_id": 71311,
+   "name": "w3404 - Security Laser - Hazard",
+   "position": [
+    -51.23,
+    -845.07,
+    -15.85
+   ],
+   "yaw": -180.0,
+   "phase": 8,
+   "entity_type": 10,
+   "display_info": 23939,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"w3404 - Security Laser - Hazard\" (entity_event phase 8)"
+  },
+  {
+   "id": "p8-25",
+   "creature_id": 71311,
+   "name": "w3404 - Security Laser - Hazard",
+   "position": [
+    -51.0,
+    -845.01,
+    -77.52
+   ],
+   "yaw": -180.0,
+   "phase": 8,
+   "entity_type": 10,
+   "display_info": 23939,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"w3404 - Security Laser - Hazard\" (entity_event phase 8)"
+  },
+  {
+   "id": "p9-1",
+   "creature_id": 71374,
+   "name": "Generator Alpha Controls 1 - W3404 PE781 - DWS",
+   "position": [
+    -40.561,
+    -844.378,
+    32.169
+   ],
+   "yaw": 89.02,
+   "phase": 9,
+   "entity_type": 10,
+   "display_info": 23951,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Generator Alpha Controls 1 - W3404 PE781 - DWS\" (entity_event phase 9)"
+  },
+  {
+   "id": "p9-2",
+   "creature_id": 71375,
+   "name": "Generator Beta Controls 2 - W3404 PE781 - DWS",
+   "position": [
+    -66.267,
+    -844.378,
+    33.172
+   ],
+   "yaw": -89.74,
+   "phase": 9,
+   "entity_type": 10,
+   "display_info": 23951,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Generator Beta Controls 2 - W3404 PE781 - DWS\" (entity_event phase 9)"
+  },
+  {
+   "id": "p9-3",
+   "creature_id": 71331,
+   "name": "Main Engineering Generator - W3404 PE781 - Active Prop 1 - DWS",
+   "position": [
+    -38.387,
+    -847.055,
+    32.682
+   ],
+   "yaw": 89.97,
+   "phase": 9,
+   "entity_type": 10,
+   "display_info": 26172,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Main Engineering Generator - W3404 PE781 - Active Prop 1 - DWS\" (entity_event phase 9)"
+  },
+  {
+   "id": "p9-4",
+   "creature_id": 71332,
+   "name": "Main Engineering Generator - W3404 PE781 - Active Prop 2 - DWS",
+   "position": [
+    -68.518,
+    -847.055,
+    32.694
+   ],
+   "yaw": -90.0,
+   "phase": 9,
+   "entity_type": 10,
+   "display_info": 26172,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Main Engineering Generator - W3404 PE781 - Active Prop 2 - DWS\" (entity_event phase 9)"
+  },
+  {
+   "id": "p9-5",
+   "creature_id": 71468,
+   "name": "Zarkhov Reaper - w3404 pe781-  D3 Stalker(Normal) - Dws",
+   "position": [
+    -47.11,
+    -845.031,
+    1.916
+   ],
+   "yaw": 42.84,
+   "phase": 9,
+   "entity_type": 0,
+   "display_info": 26658,
+   "outfit_info": 9903,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Zarkhov Reaper - w3404 pe781-  D3 Stalker(Normal) - Dws\" (entity_event phase 9)"
+  },
+  {
+   "id": "p9-6",
+   "creature_id": 71468,
+   "name": "Zarkhov Reaper - w3404 pe781-  D3 Stalker(Normal) - Dws",
+   "position": [
+    -60.059,
+    -845.03,
+    2.218
+   ],
+   "yaw": -35.14,
+   "phase": 9,
+   "entity_type": 0,
+   "display_info": 26658,
+   "outfit_info": 9903,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Zarkhov Reaper - w3404 pe781-  D3 Stalker(Normal) - Dws\" (entity_event phase 9)"
+  },
+  {
+   "id": "p9-7",
+   "creature_id": 71468,
+   "name": "Zarkhov Reaper - w3404 pe781-  D3 Stalker(Normal) - Dws",
+   "position": [
+    -72.81,
+    -844.8,
+    7.843
+   ],
+   "yaw": 0.0,
+   "phase": 9,
+   "entity_type": 0,
+   "display_info": 26658,
+   "outfit_info": 9903,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Zarkhov Reaper - w3404 pe781-  D3 Stalker(Normal) - Dws\" (entity_event phase 9)"
+  },
+  {
+   "id": "p9-8",
+   "creature_id": 71468,
+   "name": "Zarkhov Reaper - w3404 pe781-  D3 Stalker(Normal) - Dws",
+   "position": [
+    -72.81,
+    -844.8,
+    7.843
+   ],
+   "yaw": 0.0,
+   "phase": 9,
+   "entity_type": 0,
+   "display_info": 26658,
+   "outfit_info": 9903,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Zarkhov Reaper - w3404 pe781-  D3 Stalker(Normal) - Dws\" (entity_event phase 9)"
+  },
+  {
+   "id": "p9-9",
+   "creature_id": 71469,
+   "name": "Zarkhov Engineer - w3404 pe781 - D4 Warrior (Normal) - DWS",
+   "position": [
+    -63.117,
+    -846.652,
+    36.227
+   ],
+   "yaw": 179.03,
+   "phase": 9,
+   "entity_type": 0,
+   "display_info": 29219,
+   "outfit_info": 9529,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Zarkhov Engineer - w3404 pe781 - D4 Warrior (Normal) - DWS\" (entity_event phase 9)"
+  },
+  {
+   "id": "p9-10",
+   "creature_id": 71466,
+   "name": "Zarkhov Medic - w3404 pe781 - D2 Medic (Normal) - DWS",
+   "position": [
+    -64.434,
+    -846.651,
+    34.689
+   ],
+   "yaw": 63.82,
+   "phase": 9,
+   "entity_type": 0,
+   "display_info": 27179,
+   "outfit_info": 8984,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Zarkhov Medic - w3404 pe781 - D2 Medic (Normal) - DWS\" (entity_event phase 9)"
+  },
+  {
+   "id": "p9-11",
+   "creature_id": 71467,
+   "name": "Zarkhov Crew Chief - w3404 pe781 - D5 Engineer(Normal) - DWS",
+   "position": [
+    -53.481,
+    -844.931,
+    50.785
+   ],
+   "yaw": 0.0,
+   "phase": 9,
+   "entity_type": 0,
+   "display_info": 39826,
+   "outfit_info": 9544,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Zarkhov Crew Chief - w3404 pe781 - D5 Engineer(Normal) - DWS\" (entity_event phase 9)"
+  },
+  {
+   "id": "p9-12",
+   "creature_id": 71025,
+   "name": "Zarkhov Security Turret - w3404 - Normal - DWS",
+   "position": [
+    -53.319,
+    -844.86,
+    59.441
+   ],
+   "yaw": -180.0,
+   "phase": 9,
+   "entity_type": 13,
+   "display_info": 37593,
+   "outfit_info": 0,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Zarkhov Security Turret - w3404 - Normal - DWS\" (entity_event phase 9)"
+  },
+  {
+   "id": "p9-13",
+   "creature_id": 71025,
+   "name": "Zarkhov Security Turret - w3404 - Normal - DWS",
+   "position": [
+    -22.611,
+    -844.86,
+    32.766
+   ],
+   "yaw": 0.3,
+   "phase": 9,
+   "entity_type": 13,
+   "display_info": 37593,
+   "outfit_info": 0,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Zarkhov Security Turret - w3404 - Normal - DWS\" (entity_event phase 9)"
+  },
+  {
+   "id": "p9-14",
+   "creature_id": 71025,
+   "name": "Zarkhov Security Turret - w3404 - Normal - DWS",
+   "position": [
+    -83.99,
+    -844.86,
+    32.694
+   ],
+   "yaw": 1.42,
+   "phase": 9,
+   "entity_type": 13,
+   "display_info": 37593,
+   "outfit_info": 0,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Zarkhov Security Turret - w3404 - Normal - DWS\" (entity_event phase 9)"
+  },
+  {
+   "id": "p10-2",
+   "creature_id": 71621,
+   "name": "Etheric Organism/Being/Void Creature - (PO4975) W3404 PE781 - D3 Normal - KLW",
+   "position": [
+    -52.67,
+    -845.479,
+    118.806
+   ],
+   "yaw": 90.0,
+   "phase": 10,
+   "entity_type": 0,
+   "display_info": 37656,
+   "outfit_info": 0,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Organism/Being/Void Creature - (PO4975) W3404 PE781 - D3 Normal - KLW\" (entity_event phase 10)"
+  },
+  {
+   "id": "p11-2",
+   "creature_id": 71630,
+   "name": "Zarkhov Shiphand - W3404 PE781 - PO4978 - D3 Veteran - KLW",
+   "position": [
+    -6.429,
+    -845.18,
+    111.736
+   ],
+   "yaw": -176.29,
+   "phase": 11,
+   "entity_type": 0,
+   "display_info": 29777,
+   "outfit_info": 9759,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Zarkhov Shiphand - W3404 PE781 - PO4978 - D3 Veteran - KLW\" (entity_event phase 11)"
+  },
+  {
+   "id": "p11-3",
+   "creature_id": 71630,
+   "name": "Zarkhov Shiphand - W3404 PE781 - PO4978 - D3 Veteran - KLW",
+   "position": [
+    -8.558,
+    -845.182,
+    126.71
+   ],
+   "yaw": -160.47,
+   "phase": 11,
+   "entity_type": 0,
+   "display_info": 29154,
+   "outfit_info": 9346,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Zarkhov Shiphand - W3404 PE781 - PO4978 - D3 Veteran - KLW\" (entity_event phase 11)"
+  },
+  {
+   "id": "p11-4",
+   "creature_id": 71630,
+   "name": "Zarkhov Shiphand - W3404 PE781 - PO4978 - D3 Veteran - KLW",
+   "position": [
+    -12.524,
+    -845.033,
+    118.883
+   ],
+   "yaw": -169.69,
+   "phase": 11,
+   "entity_type": 0,
+   "display_info": 29775,
+   "outfit_info": 10094,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Zarkhov Shiphand - W3404 PE781 - PO4978 - D3 Veteran - KLW\" (entity_event phase 11)"
+  },
+  {
+   "id": "p12-1",
+   "creature_id": 71631,
+   "name": "Teleport Controls - PO4921 - W3404 PE781 - KLW",
+   "position": [
+    10.282,
+    -845.175,
+    111.182
+   ],
+   "yaw": -134.73,
+   "phase": 12,
+   "entity_type": 0,
+   "display_info": 23860,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Teleport Controls - PO4921 - W3404 PE781 - KLW\" (entity_event phase 12)"
+  },
+  {
+   "id": "p10-3",
+   "creature_id": 71224,
+   "name": "W3404 PE781 - PO4979/PO4919 - Teleporter to Upper Deck - KLW",
+   "position": [
+    37.271,
+    -840.065,
+    173.363
+   ],
+   "yaw": 90.0,
+   "phase": 10,
+   "entity_type": 32,
+   "display_info": 27559,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"W3404 PE781 - PO4979/PO4919 - Teleporter to Upper Deck - KLW\" (entity_event phase 10)"
+  },
+  {
+   "id": "p14-1",
+   "creature_id": 71628,
+   "name": "Etheric Organism/Being/Void Creature - (PO4977) W3404 PE781 - D2 Normal - KLW",
+   "position": [
+    37.271,
+    -840.065,
+    173.363
+   ],
+   "yaw": 90.0,
+   "phase": 14,
+   "entity_type": 0,
+   "display_info": 37656,
+   "outfit_info": 0,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Organism/Being/Void Creature - (PO4977) W3404 PE781 - D2 Normal - KLW\" (entity_event phase 14)"
+  },
+  {
+   "id": "p14-2",
+   "creature_id": 71628,
+   "name": "Etheric Organism/Being/Void Creature - (PO4977) W3404 PE781 - D2 Normal - KLW",
+   "position": [
+    37.271,
+    -840.065,
+    173.363
+   ],
+   "yaw": 90.0,
+   "phase": 14,
+   "entity_type": 0,
+   "display_info": 37656,
+   "outfit_info": 0,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Organism/Being/Void Creature - (PO4977) W3404 PE781 - D2 Normal - KLW\" (entity_event phase 14)"
+  },
+  {
+   "id": "p15-1",
+   "creature_id": 71148,
+   "name": "Upper Deck Teleporter - W3404 PE781 - Flavor - KLW",
+   "position": [
+    -53.354,
+    -845.007,
+    164.511
+   ],
+   "yaw": -180.0,
+   "phase": 15,
+   "entity_type": 32,
+   "display_info": 27559,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Upper Deck Teleporter - W3404 PE781 - Flavor - KLW\" (entity_event phase 15)"
+  },
+  {
+   "id": "p15-2",
+   "creature_id": 71152,
+   "name": "Upper Deck Door 1 - W3404 PE781 - KLW",
+   "position": [
+    -53.312,
+    -844.795,
+    197.887
+   ],
+   "yaw": -180.0,
+   "phase": 15,
+   "entity_type": 4,
+   "display_info": 24764,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Upper Deck Door 1 - W3404 PE781 - KLW\" (entity_event phase 15)"
+  },
+  {
+   "id": "p16-1",
+   "creature_id": 71158,
+   "name": "Gather Marker - W3404 PE781 - PO4920 - KLW",
+   "position": [
+    -53.337,
+    -845.091,
+    215.584
+   ],
+   "yaw": 0.0,
+   "phase": 16,
+   "entity_type": 10,
+   "display_info": 30327,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Gather Marker - W3404 PE781 - PO4920 - KLW\" (entity_event phase 16)"
+  },
+  {
+   "id": "p17-1",
+   "creature_id": 71132,
+   "name": "Etheric Portal/Void Portal - Small PO4921 - W3404 PE781 - Normal/Veteran - KLW",
+   "position": [
+    -53.291,
+    -843.413,
+    229.367
+   ],
+   "yaw": 0.0,
+   "phase": 17,
+   "entity_type": 0,
+   "display_info": 36894,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Portal/Void Portal - Small PO4921 - W3404 PE781 - Normal/Veteran - KLW\" (entity_event phase 17)"
+  },
+  {
+   "id": "p17-2",
+   "creature_id": 71153,
+   "name": "Upper Deck Door 2 - W3404 PE781 - KLW",
+   "position": [
+    -53.349,
+    -842.183,
+    233.267
+   ],
+   "yaw": -180.0,
+   "phase": 17,
+   "entity_type": 4,
+   "display_info": 24764,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Upper Deck Door 2 - W3404 PE781 - KLW\" (entity_event phase 17)"
+  },
+  {
+   "id": "p17-3",
+   "creature_id": 71154,
+   "name": "Upper Deck Door 3 - W3404 PE781 - KLW",
+   "position": [
+    -53.324,
+    -842.182,
+    270.13
+   ],
+   "yaw": -180.0,
+   "phase": 17,
+   "entity_type": 4,
+   "display_info": 24764,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Upper Deck Door 3 - W3404 PE781 - KLW\" (entity_event phase 17)"
+  },
+  {
+   "id": "p18-1",
+   "creature_id": 71159,
+   "name": "Gather Marker - W3404 PE781 - PO4922 - KLW",
+   "position": [
+    -53.373,
+    -842.341,
+    282.618
+   ],
+   "yaw": 0.0,
+   "phase": 18,
+   "entity_type": 10,
+   "display_info": 30327,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Gather Marker - W3404 PE781 - PO4922 - KLW\" (entity_event phase 18)"
+  },
+  {
+   "id": "p18-2",
+   "creature_id": 71014,
+   "name": "W3404 - PE781 - Etheric Energy Rod - PO4926 - DWS/KLW",
+   "position": [
+    -64.313,
+    -838.83,
+    318.764
+   ],
+   "yaw": -90.0,
+   "phase": 18,
+   "entity_type": 0,
+   "display_info": 36612,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"W3404 - PE781 - Etheric Energy Rod - PO4926 - DWS/KLW\" (entity_event phase 18)"
+  },
+  {
+   "id": "p18-3",
+   "creature_id": 71014,
+   "name": "W3404 - PE781 - Etheric Energy Rod - PO4926 - DWS/KLW",
+   "position": [
+    -42.377,
+    -838.83,
+    318.773
+   ],
+   "yaw": 90.0,
+   "phase": 18,
+   "entity_type": 0,
+   "display_info": 36612,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"W3404 - PE781 - Etheric Energy Rod - PO4926 - DWS/KLW\" (entity_event phase 18)"
+  },
+  {
+   "id": "p18-4",
+   "creature_id": 71014,
+   "name": "W3404 - PE781 - Etheric Energy Rod - PO4926 - DWS/KLW",
+   "position": [
+    -64.313,
+    -838.83,
+    306.026
+   ],
+   "yaw": -90.0,
+   "phase": 18,
+   "entity_type": 0,
+   "display_info": 36612,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"W3404 - PE781 - Etheric Energy Rod - PO4926 - DWS/KLW\" (entity_event phase 18)"
+  },
+  {
+   "id": "p18-5",
+   "creature_id": 71014,
+   "name": "W3404 - PE781 - Etheric Energy Rod - PO4926 - DWS/KLW",
+   "position": [
+    -42.377,
+    -838.83,
+    305.991
+   ],
+   "yaw": 90.0,
+   "phase": 18,
+   "entity_type": 0,
+   "display_info": 36612,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"W3404 - PE781 - Etheric Energy Rod - PO4926 - DWS/KLW\" (entity_event phase 18)"
+  },
+  {
+   "id": "p18-6",
+   "creature_id": 71014,
+   "name": "W3404 - PE781 - Etheric Energy Rod - PO4926 - DWS/KLW",
+   "position": [
+    -64.313,
+    -838.83,
+    324.67
+   ],
+   "yaw": -90.0,
+   "phase": 18,
+   "entity_type": 0,
+   "display_info": 36612,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"W3404 - PE781 - Etheric Energy Rod - PO4926 - DWS/KLW\" (entity_event phase 18)"
+  },
+  {
+   "id": "p18-7",
+   "creature_id": 71014,
+   "name": "W3404 - PE781 - Etheric Energy Rod - PO4926 - DWS/KLW",
+   "position": [
+    -42.377,
+    -838.83,
+    324.633
+   ],
+   "yaw": 90.0,
+   "phase": 18,
+   "entity_type": 0,
+   "display_info": 36612,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"W3404 - PE781 - Etheric Energy Rod - PO4926 - DWS/KLW\" (entity_event phase 18)"
+  },
+  {
+   "id": "p18-8",
+   "creature_id": 71014,
+   "name": "W3404 - PE781 - Etheric Energy Rod - PO4926 - DWS/KLW",
+   "position": [
+    -64.313,
+    -838.83,
+    312.084
+   ],
+   "yaw": -90.0,
+   "phase": 18,
+   "entity_type": 0,
+   "display_info": 36612,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"W3404 - PE781 - Etheric Energy Rod - PO4926 - DWS/KLW\" (entity_event phase 18)"
+  },
+  {
+   "id": "p18-9",
+   "creature_id": 71014,
+   "name": "W3404 - PE781 - Etheric Energy Rod - PO4926 - DWS/KLW",
+   "position": [
+    -42.377,
+    -838.83,
+    312.08
+   ],
+   "yaw": 90.0,
+   "phase": 18,
+   "entity_type": 0,
+   "display_info": 36612,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"W3404 - PE781 - Etheric Energy Rod - PO4926 - DWS/KLW\" (entity_event phase 18)"
+  },
+  {
+   "id": "p18-10",
+   "creature_id": 71014,
+   "name": "W3404 - PE781 - Etheric Energy Rod - PO4926 - DWS/KLW",
+   "position": [
+    -64.313,
+    -838.83,
+    298.663
+   ],
+   "yaw": -90.0,
+   "phase": 18,
+   "entity_type": 0,
+   "display_info": 36612,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"W3404 - PE781 - Etheric Energy Rod - PO4926 - DWS/KLW\" (entity_event phase 18)"
+  },
+  {
+   "id": "p18-11",
+   "creature_id": 71014,
+   "name": "W3404 - PE781 - Etheric Energy Rod - PO4926 - DWS/KLW",
+   "position": [
+    -42.377,
+    -838.83,
+    331.291
+   ],
+   "yaw": 90.0,
+   "phase": 18,
+   "entity_type": 0,
+   "display_info": 36612,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"W3404 - PE781 - Etheric Energy Rod - PO4926 - DWS/KLW\" (entity_event phase 18)"
+  },
+  {
+   "id": "p18-12",
+   "creature_id": 71014,
+   "name": "W3404 - PE781 - Etheric Energy Rod - PO4926 - DWS/KLW",
+   "position": [
+    -42.377,
+    -838.83,
+    298.687
+   ],
+   "yaw": 90.0,
+   "phase": 18,
+   "entity_type": 0,
+   "display_info": 36612,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"W3404 - PE781 - Etheric Energy Rod - PO4926 - DWS/KLW\" (entity_event phase 18)"
+  },
+  {
+   "id": "p18-13",
+   "creature_id": 71014,
+   "name": "W3404 - PE781 - Etheric Energy Rod - PO4926 - DWS/KLW",
+   "position": [
+    -64.313,
+    -838.83,
+    331.299
+   ],
+   "yaw": -90.0,
+   "phase": 18,
+   "entity_type": 0,
+   "display_info": 36612,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"W3404 - PE781 - Etheric Energy Rod - PO4926 - DWS/KLW\" (entity_event phase 18)"
+  },
+  {
+   "id": "p18-14",
+   "creature_id": 71014,
+   "name": "W3404 - PE781 - Etheric Energy Rod - PO4926 - DWS/KLW",
+   "position": [
+    -42.377,
+    -838.83,
+    338.104
+   ],
+   "yaw": 90.0,
+   "phase": 18,
+   "entity_type": 0,
+   "display_info": 36612,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"W3404 - PE781 - Etheric Energy Rod - PO4926 - DWS/KLW\" (entity_event phase 18)"
+  },
+  {
+   "id": "p18-15",
+   "creature_id": 71014,
+   "name": "W3404 - PE781 - Etheric Energy Rod - PO4926 - DWS/KLW",
+   "position": [
+    -70.41,
+    -838.83,
+    292.354
+   ],
+   "yaw": -90.0,
+   "phase": 18,
+   "entity_type": 0,
+   "display_info": 36612,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"W3404 - PE781 - Etheric Energy Rod - PO4926 - DWS/KLW\" (entity_event phase 18)"
+  },
+  {
+   "id": "p18-16",
+   "creature_id": 71014,
+   "name": "W3404 - PE781 - Etheric Energy Rod - PO4926 - DWS/KLW",
+   "position": [
+    -64.313,
+    -838.83,
+    338.005
+   ],
+   "yaw": -90.0,
+   "phase": 18,
+   "entity_type": 0,
+   "display_info": 36612,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"W3404 - PE781 - Etheric Energy Rod - PO4926 - DWS/KLW\" (entity_event phase 18)"
+  },
+  {
+   "id": "p18-17",
+   "creature_id": 71014,
+   "name": "W3404 - PE781 - Etheric Energy Rod - PO4926 - DWS/KLW",
+   "position": [
+    -36.317,
+    -838.83,
+    292.434
+   ],
+   "yaw": 90.0,
+   "phase": 18,
+   "entity_type": 0,
+   "display_info": 36612,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"W3404 - PE781 - Etheric Energy Rod - PO4926 - DWS/KLW\" (entity_event phase 18)"
+  },
+  {
+   "id": "p18-18",
+   "creature_id": 71329,
+   "name": "Etheric Drive Engine - (Top) W3404 PE781 - KLW",
+   "position": [
+    -52.972,
+    -809.088,
+    313.984
+   ],
+   "yaw": -169.54,
+   "phase": 18,
+   "entity_type": 10,
+   "display_info": 30144,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Drive Engine - (Top) W3404 PE781 - KLW\" (entity_event phase 18)"
+  },
+  {
+   "id": "p18-19",
+   "creature_id": 71849,
+   "name": "Etheric Drive Engine - (Inside) W3404 PE781 - Flavor - KLW",
+   "position": [
+    -49.574,
+    -818.689,
+    316.657
+   ],
+   "yaw": -36.03,
+   "phase": 18,
+   "entity_type": 10,
+   "display_info": 27450,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Drive Engine - (Inside) W3404 PE781 - Flavor - KLW\" (entity_event phase 18)"
+  },
+  {
+   "id": "p18-20",
+   "creature_id": 71849,
+   "name": "Etheric Drive Engine - (Inside) W3404 PE781 - Flavor - KLW",
+   "position": [
+    -55.306,
+    -818.689,
+    317.669
+   ],
+   "yaw": -125.6,
+   "phase": 18,
+   "entity_type": 10,
+   "display_info": 27450,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Drive Engine - (Inside) W3404 PE781 - Flavor - KLW\" (entity_event phase 18)"
+  },
+  {
+   "id": "p18-21",
+   "creature_id": 71849,
+   "name": "Etheric Drive Engine - (Inside) W3404 PE781 - Flavor - KLW",
+   "position": [
+    -57.019,
+    -818.689,
+    314.985
+   ],
+   "yaw": 20.87,
+   "phase": 18,
+   "entity_type": 10,
+   "display_info": 27450,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Drive Engine - (Inside) W3404 PE781 - Flavor - KLW\" (entity_event phase 18)"
+  },
+  {
+   "id": "p18-22",
+   "creature_id": 71849,
+   "name": "Etheric Drive Engine - (Inside) W3404 PE781 - Flavor - KLW",
+   "position": [
+    -48.881,
+    -818.689,
+    313.569
+   ],
+   "yaw": 9.05,
+   "phase": 18,
+   "entity_type": 10,
+   "display_info": 27450,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Drive Engine - (Inside) W3404 PE781 - Flavor - KLW\" (entity_event phase 18)"
+  },
+  {
+   "id": "p18-23",
+   "creature_id": 71849,
+   "name": "Etheric Drive Engine - (Inside) W3404 PE781 - Flavor - KLW",
+   "position": [
+    -50.595,
+    -818.689,
+    310.885
+   ],
+   "yaw": -113.77,
+   "phase": 18,
+   "entity_type": 10,
+   "display_info": 27450,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Drive Engine - (Inside) W3404 PE781 - Flavor - KLW\" (entity_event phase 18)"
+  },
+  {
+   "id": "p18-24",
+   "creature_id": 71849,
+   "name": "Etheric Drive Engine - (Inside) W3404 PE781 - Flavor - KLW",
+   "position": [
+    -56.325,
+    -818.689,
+    311.895
+   ],
+   "yaw": -24.2,
+   "phase": 18,
+   "entity_type": 10,
+   "display_info": 27450,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Drive Engine - (Inside) W3404 PE781 - Flavor - KLW\" (entity_event phase 18)"
+  },
+  {
+   "id": "p18-25",
+   "creature_id": 71849,
+   "name": "Etheric Drive Engine - (Inside) W3404 PE781 - Flavor - KLW",
+   "position": [
+    -53.689,
+    -818.689,
+    310.213
+   ],
+   "yaw": -68.7,
+   "phase": 18,
+   "entity_type": 10,
+   "display_info": 27450,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Drive Engine - (Inside) W3404 PE781 - Flavor - KLW\" (entity_event phase 18)"
+  },
+  {
+   "id": "p18-26",
+   "creature_id": 71849,
+   "name": "Etheric Drive Engine - (Inside) W3404 PE781 - Flavor - KLW",
+   "position": [
+    -52.212,
+    -818.689,
+    318.34
+   ],
+   "yaw": -80.53,
+   "phase": 18,
+   "entity_type": 10,
+   "display_info": 27450,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Drive Engine - (Inside) W3404 PE781 - Flavor - KLW\" (entity_event phase 18)"
+  },
+  {
+   "id": "p18-27",
+   "creature_id": 71881,
+   "name": "Etheric Portal/Void Portal - W3404 PE781 - PO4925 - Floating Ceiling Portals Flavor - KLW",
+   "position": [
+    -19.679,
+    -825.638,
+    281.44
+   ],
+   "yaw": 146.2,
+   "phase": 18,
+   "entity_type": 10,
+   "display_info": 36894,
+   "outfit_info": 0,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Portal/Void Portal - W3404 PE781 - PO4925 - Floating Ceiling Portals Flavor - KLW\" (entity_event phase 18)"
+  },
+  {
+   "id": "p18-28",
+   "creature_id": 71881,
+   "name": "Etheric Portal/Void Portal - W3404 PE781 - PO4925 - Floating Ceiling Portals Flavor - KLW",
+   "position": [
+    -73.981,
+    -810.333,
+    360.337
+   ],
+   "yaw": -54.01,
+   "phase": 18,
+   "entity_type": 10,
+   "display_info": 36894,
+   "outfit_info": 0,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Portal/Void Portal - W3404 PE781 - PO4925 - Floating Ceiling Portals Flavor - KLW\" (entity_event phase 18)"
+  },
+  {
+   "id": "p18-29",
+   "creature_id": 71881,
+   "name": "Etheric Portal/Void Portal - W3404 PE781 - PO4925 - Floating Ceiling Portals Flavor - KLW",
+   "position": [
+    -53.594,
+    -810.605,
+    329.745
+   ],
+   "yaw": 60.55,
+   "phase": 18,
+   "entity_type": 10,
+   "display_info": 36894,
+   "outfit_info": 0,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Portal/Void Portal - W3404 PE781 - PO4925 - Floating Ceiling Portals Flavor - KLW\" (entity_event phase 18)"
+  },
+  {
+   "id": "p18-30",
+   "creature_id": 71881,
+   "name": "Etheric Portal/Void Portal - W3404 PE781 - PO4925 - Floating Ceiling Portals Flavor - KLW",
+   "position": [
+    -71.535,
+    -825.709,
+    290.161
+   ],
+   "yaw": 27.62,
+   "phase": 18,
+   "entity_type": 10,
+   "display_info": 36894,
+   "outfit_info": 0,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Portal/Void Portal - W3404 PE781 - PO4925 - Floating Ceiling Portals Flavor - KLW\" (entity_event phase 18)"
+  },
+  {
+   "id": "p18-31",
+   "creature_id": 71881,
+   "name": "Etheric Portal/Void Portal - W3404 PE781 - PO4925 - Floating Ceiling Portals Flavor - KLW",
+   "position": [
+    -25.776,
+    -807.694,
+    344.195
+   ],
+   "yaw": 113.51,
+   "phase": 18,
+   "entity_type": 10,
+   "display_info": 36894,
+   "outfit_info": 0,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Portal/Void Portal - W3404 PE781 - PO4925 - Floating Ceiling Portals Flavor - KLW\" (entity_event phase 18)"
+  },
+  {
+   "id": "p18-32",
+   "creature_id": 71881,
+   "name": "Etheric Portal/Void Portal - W3404 PE781 - PO4925 - Floating Ceiling Portals Flavor - KLW",
+   "position": [
+    -45.82,
+    -811.4,
+    309.761
+   ],
+   "yaw": 68.0,
+   "phase": 18,
+   "entity_type": 10,
+   "display_info": 36894,
+   "outfit_info": 0,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Portal/Void Portal - W3404 PE781 - PO4925 - Floating Ceiling Portals Flavor - KLW\" (entity_event phase 18)"
+  },
+  {
+   "id": "p18-33",
+   "creature_id": 71881,
+   "name": "Etheric Portal/Void Portal - W3404 PE781 - PO4925 - Floating Ceiling Portals Flavor - KLW",
+   "position": [
+    -83.579,
+    -814.346,
+    324.269
+   ],
+   "yaw": -87.67,
+   "phase": 18,
+   "entity_type": 10,
+   "display_info": 36894,
+   "outfit_info": 0,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Portal/Void Portal - W3404 PE781 - PO4925 - Floating Ceiling Portals Flavor - KLW\" (entity_event phase 18)"
+  },
+  {
+   "id": "p18-34",
+   "creature_id": 71881,
+   "name": "Etheric Portal/Void Portal - W3404 PE781 - PO4925 - Floating Ceiling Portals Flavor - KLW",
+   "position": [
+    -40.577,
+    -809.859,
+    336.429
+   ],
+   "yaw": 139.16,
+   "phase": 18,
+   "entity_type": 10,
+   "display_info": 36894,
+   "outfit_info": 0,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Portal/Void Portal - W3404 PE781 - PO4925 - Floating Ceiling Portals Flavor - KLW\" (entity_event phase 18)"
+  },
+  {
+   "id": "p18-35",
+   "creature_id": 71881,
+   "name": "Etheric Portal/Void Portal - W3404 PE781 - PO4925 - Floating Ceiling Portals Flavor - KLW",
+   "position": [
+    -58.861,
+    -811.29,
+    281.054
+   ],
+   "yaw": -179.44,
+   "phase": 18,
+   "entity_type": 10,
+   "display_info": 36894,
+   "outfit_info": 0,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Portal/Void Portal - W3404 PE781 - PO4925 - Floating Ceiling Portals Flavor - KLW\" (entity_event phase 18)"
+  },
+  {
+   "id": "p18-36",
+   "creature_id": 72086,
+   "name": "Etheric Drive Engine - (Bottom Ring) W3404 PE781 - KLW",
+   "position": [
+    -52.875,
+    -826.742,
+    314.287
+   ],
+   "yaw": -180.0,
+   "phase": 18,
+   "entity_type": 10,
+   "display_info": 37978,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Drive Engine - (Bottom Ring) W3404 PE781 - KLW\" (entity_event phase 18)"
+  },
+  {
+   "id": "p18-37",
+   "creature_id": 72096,
+   "name": "Etheric Drive Core - W3404 PE781 - KLW",
+   "position": [
+    -52.889,
+    -827.594,
+    314.218
+   ],
+   "yaw": -180.0,
+   "phase": 18,
+   "entity_type": 10,
+   "display_info": 24322,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Drive Core - W3404 PE781 - KLW\" (entity_event phase 18)"
+  },
+  {
+   "id": "p19-1",
+   "creature_id": 71221,
+   "name": "Etheric Portal/Void Portal - Large PO4923 - W3404 PE781 - Normal/Veteran - KLW",
+   "position": [
+    -43.344,
+    -842.475,
+    276.283
+   ],
+   "yaw": 149.78,
+   "phase": 19,
+   "entity_type": 0,
+   "display_info": 36894,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Portal/Void Portal - Large PO4923 - W3404 PE781 - Normal/Veteran - KLW\" (entity_event phase 19)"
+  },
+  {
+   "id": "p19-2",
+   "creature_id": 71221,
+   "name": "Etheric Portal/Void Portal - Large PO4923 - W3404 PE781 - Normal/Veteran - KLW",
+   "position": [
+    -81.763,
+    -839.264,
+    314.239
+   ],
+   "yaw": -40.29,
+   "phase": 19,
+   "entity_type": 0,
+   "display_info": 36894,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Portal/Void Portal - Large PO4923 - W3404 PE781 - Normal/Veteran - KLW\" (entity_event phase 19)"
+  },
+  {
+   "id": "p19-3",
+   "creature_id": 71221,
+   "name": "Etheric Portal/Void Portal - Large PO4923 - W3404 PE781 - Normal/Veteran - KLW",
+   "position": [
+    -54.998,
+    -842.473,
+    347.617
+   ],
+   "yaw": -26.66,
+   "phase": 19,
+   "entity_type": 0,
+   "display_info": 36894,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Portal/Void Portal - Large PO4923 - W3404 PE781 - Normal/Veteran - KLW\" (entity_event phase 19)"
+  },
+  {
+   "id": "p20-1",
+   "creature_id": 71228,
+   "name": "Etheric Drive Controls - W3404 PE781 - PO4924 - KLW",
+   "position": [
+    -53.442,
+    -834.426,
+    379.836
+   ],
+   "yaw": 0.0,
+   "phase": 20,
+   "entity_type": 32,
+   "display_info": 23860,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Drive Controls - W3404 PE781 - PO4924 - KLW\" (entity_event phase 20)"
+  },
+  {
+   "id": "p18-38",
+   "creature_id": 71134,
+   "name": "Etheric Portal/Void Portal - W3404 PE781 - PO4925 - Floating Katja Portal Flavor - KLW",
+   "position": [
+    -53.4,
+    -832.349,
+    378.288
+   ],
+   "yaw": 0.0,
+   "phase": 18,
+   "entity_type": 0,
+   "display_info": 36894,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Portal/Void Portal - W3404 PE781 - PO4925 - Floating Katja Portal Flavor - KLW\" (entity_event phase 18)"
+  },
+  {
+   "id": "p18-39",
+   "creature_id": 71832,
+   "name": "Katja Zarkhov - W3404 PE781 - PO4925 - Floating Portal Flavor - Normal - DWS/KLW",
+   "position": [
+    -53.692,
+    -830.04,
+    345.535
+   ],
+   "yaw": -180.0,
+   "phase": 18,
+   "entity_type": 0,
+   "display_info": 37671,
+   "outfit_info": 10588,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Katja Zarkhov - W3404 PE781 - PO4925 - Floating Portal Flavor - Normal - DWS/KLW\" (entity_event phase 18)"
+  },
+  {
+   "id": "p22-1",
+   "creature_id": 71037,
+   "name": "Katja Zarkhov - W3404 PE781 - PO4925 - Final Boss - Normal - DWS/KLW",
+   "position": [
+    -53.629,
+    -836.142,
+    362.948
+   ],
+   "yaw": -180.0,
+   "phase": 22,
+   "entity_type": 0,
+   "display_info": 37671,
+   "outfit_info": 10588,
+   "faction1": 218,
+   "faction2": 218,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Katja Zarkhov - W3404 PE781 - PO4925 - Final Boss - Normal - DWS/KLW\" (entity_event phase 22)",
+   "npc_script": "KatjaZarkhovEntityScript"
+  },
+  {
+   "id": "p24-1",
+   "creature_id": 72104,
+   "name": "Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW",
+   "position": [
+    -42.619,
+    -832.715,
+    207.587
+   ],
+   "yaw": -172.74,
+   "phase": 24,
+   "entity_type": 10,
+   "display_info": 28700,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW\" (entity_event phase 24)"
+  },
+  {
+   "id": "p24-2",
+   "creature_id": 72104,
+   "name": "Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW",
+   "position": [
+    -46.904,
+    -840.715,
+    192.17
+   ],
+   "yaw": 33.89,
+   "phase": 24,
+   "entity_type": 10,
+   "display_info": 28700,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW\" (entity_event phase 24)"
+  },
+  {
+   "id": "p24-3",
+   "creature_id": 72104,
+   "name": "Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW",
+   "position": [
+    -26.765,
+    -822.817,
+    345.337
+   ],
+   "yaw": -27.66,
+   "phase": 24,
+   "entity_type": 10,
+   "display_info": 28700,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW\" (entity_event phase 24)"
+  },
+  {
+   "id": "p24-4",
+   "creature_id": 72104,
+   "name": "Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW",
+   "position": [
+    -46.762,
+    -839.241,
+    172.548
+   ],
+   "yaw": 165.22,
+   "phase": 24,
+   "entity_type": 10,
+   "display_info": 28700,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW\" (entity_event phase 24)"
+  },
+  {
+   "id": "p24-5",
+   "creature_id": 72104,
+   "name": "Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW",
+   "position": [
+    -43.818,
+    -814.137,
+    292.228
+   ],
+   "yaw": 151.88,
+   "phase": 24,
+   "entity_type": 10,
+   "display_info": 28700,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW\" (entity_event phase 24)"
+  },
+  {
+   "id": "p24-6",
+   "creature_id": 72104,
+   "name": "Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW",
+   "position": [
+    -81.875,
+    -817.75,
+    368.061
+   ],
+   "yaw": 57.75,
+   "phase": 24,
+   "entity_type": 10,
+   "display_info": 28700,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW\" (entity_event phase 24)"
+  },
+  {
+   "id": "p24-7",
+   "creature_id": 72104,
+   "name": "Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW",
+   "position": [
+    -10.041,
+    -832.21,
+    275.612
+   ],
+   "yaw": -89.6,
+   "phase": 24,
+   "entity_type": 10,
+   "display_info": 28700,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW\" (entity_event phase 24)"
+  },
+  {
+   "id": "p24-8",
+   "creature_id": 72104,
+   "name": "Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW",
+   "position": [
+    -41.45,
+    -817.185,
+    378.321
+   ],
+   "yaw": 174.98,
+   "phase": 24,
+   "entity_type": 10,
+   "display_info": 28700,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW\" (entity_event phase 24)"
+  },
+  {
+   "id": "p24-9",
+   "creature_id": 72104,
+   "name": "Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW",
+   "position": [
+    -22.301,
+    -822.034,
+    365.754
+   ],
+   "yaw": 60.66,
+   "phase": 24,
+   "entity_type": 10,
+   "display_info": 28700,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW\" (entity_event phase 24)"
+  },
+  {
+   "id": "p24-10",
+   "creature_id": 72104,
+   "name": "Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW",
+   "position": [
+    -59.403,
+    -836.977,
+    241.32
+   ],
+   "yaw": 53.5,
+   "phase": 24,
+   "entity_type": 10,
+   "display_info": 28700,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW\" (entity_event phase 24)"
+  },
+  {
+   "id": "p24-11",
+   "creature_id": 72104,
+   "name": "Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW",
+   "position": [
+    -66.215,
+    -820.972,
+    377.879
+   ],
+   "yaw": 125.13,
+   "phase": 24,
+   "entity_type": 10,
+   "display_info": 28700,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW\" (entity_event phase 24)"
+  },
+  {
+   "id": "p24-12",
+   "creature_id": 72104,
+   "name": "Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW",
+   "position": [
+    27.098,
+    -831.552,
+    291.155
+   ],
+   "yaw": -57.75,
+   "phase": 24,
+   "entity_type": 10,
+   "display_info": 28700,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW\" (entity_event phase 24)"
+  },
+  {
+   "id": "p24-13",
+   "creature_id": 72104,
+   "name": "Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW",
+   "position": [
+    -66.128,
+    -838.513,
+    206.741
+   ],
+   "yaw": -17.68,
+   "phase": 24,
+   "entity_type": 10,
+   "display_info": 28700,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW\" (entity_event phase 24)"
+  },
+  {
+   "id": "p24-14",
+   "creature_id": 72104,
+   "name": "Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW",
+   "position": [
+    -82.922,
+    -823.821,
+    326.844
+   ],
+   "yaw": 152.29,
+   "phase": 24,
+   "entity_type": 10,
+   "display_info": 28700,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW\" (entity_event phase 24)"
+  },
+  {
+   "id": "p24-15",
+   "creature_id": 72104,
+   "name": "Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW",
+   "position": [
+    -58.787,
+    -840.347,
+    186.044
+   ],
+   "yaw": -76.18,
+   "phase": 24,
+   "entity_type": 10,
+   "display_info": 28700,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW\" (entity_event phase 24)"
+  },
+  {
+   "id": "p24-16",
+   "creature_id": 72104,
+   "name": "Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW",
+   "position": [
+    -108.039,
+    -834.293,
+    287.058
+   ],
+   "yaw": -179.81,
+   "phase": 24,
+   "entity_type": 10,
+   "display_info": 28700,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW\" (entity_event phase 24)"
+  },
+  {
+   "id": "p24-17",
+   "creature_id": 72104,
+   "name": "Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW",
+   "position": [
+    -119.041,
+    -835.263,
+    302.698
+   ],
+   "yaw": 151.42,
+   "phase": 24,
+   "entity_type": 10,
+   "display_info": 28700,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW\" (entity_event phase 24)"
+  },
+  {
+   "id": "p24-18",
+   "creature_id": 72104,
+   "name": "Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW",
+   "position": [
+    -134.241,
+    -831.035,
+    290.961
+   ],
+   "yaw": -70.22,
+   "phase": 24,
+   "entity_type": 10,
+   "display_info": 28700,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW\" (entity_event phase 24)"
+  },
+  {
+   "id": "p24-19",
+   "creature_id": 72104,
+   "name": "Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW",
+   "position": [
+    -13.027,
+    -832.422,
+    310.935
+   ],
+   "yaw": -171.17,
+   "phase": 24,
+   "entity_type": 10,
+   "display_info": 28700,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW\" (entity_event phase 24)"
+  },
+  {
+   "id": "p24-20",
+   "creature_id": 72104,
+   "name": "Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW",
+   "position": [
+    1.54,
+    -834.242,
+    286.285
+   ],
+   "yaw": -24.8,
+   "phase": 24,
+   "entity_type": 10,
+   "display_info": 28700,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW\" (entity_event phase 24)"
+  },
+  {
+   "id": "p24-21",
+   "creature_id": 72104,
+   "name": "Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW",
+   "position": [
+    -90.034,
+    -830.809,
+    312.941
+   ],
+   "yaw": -49.43,
+   "phase": 24,
+   "entity_type": 10,
+   "display_info": 28700,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW\" (entity_event phase 24)"
+  },
+  {
+   "id": "p24-22",
+   "creature_id": 72104,
+   "name": "Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW",
+   "position": [
+    -27.602,
+    -834.711,
+    276.493
+   ],
+   "yaw": 162.61,
+   "phase": 24,
+   "entity_type": 10,
+   "display_info": 28700,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW\" (entity_event phase 24)"
+  },
+  {
+   "id": "p24-23",
+   "creature_id": 72104,
+   "name": "Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW",
+   "position": [
+    -81.463,
+    -827.918,
+    346.541
+   ],
+   "yaw": -61.48,
+   "phase": 24,
+   "entity_type": 10,
+   "display_info": 28700,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW\" (entity_event phase 24)"
+  },
+  {
+   "id": "p24-24",
+   "creature_id": 72104,
+   "name": "Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW",
+   "position": [
+    -101.635,
+    -830.654,
+    296.417
+   ],
+   "yaw": -165.24,
+   "phase": 24,
+   "entity_type": 10,
+   "display_info": 28700,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW\" (entity_event phase 24)"
+  },
+  {
+   "id": "p24-25",
+   "creature_id": 72104,
+   "name": "Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW",
+   "position": [
+    -53.576,
+    -832.454,
+    215.375
+   ],
+   "yaw": 148.02,
+   "phase": 24,
+   "entity_type": 10,
+   "display_info": 28700,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW\" (entity_event phase 24)"
+  },
+  {
+   "id": "p24-26",
+   "creature_id": 72104,
+   "name": "Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW",
+   "position": [
+    -63.282,
+    -811.864,
+    340.009
+   ],
+   "yaw": -132.0,
+   "phase": 24,
+   "entity_type": 10,
+   "display_info": 28700,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW\" (entity_event phase 24)"
+  },
+  {
+   "id": "p24-27",
+   "creature_id": 72104,
+   "name": "Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW",
+   "position": [
+    -47.087,
+    -810.274,
+    348.977
+   ],
+   "yaw": 36.96,
+   "phase": 24,
+   "entity_type": 10,
+   "display_info": 28700,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW\" (entity_event phase 24)"
+  },
+  {
+   "id": "p24-28",
+   "creature_id": 72104,
+   "name": "Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW",
+   "position": [
+    -47.461,
+    -836.187,
+    250.726
+   ],
+   "yaw": -111.24,
+   "phase": 24,
+   "entity_type": 10,
+   "display_info": 28700,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW\" (entity_event phase 24)"
+  },
+  {
+   "id": "p24-29",
+   "creature_id": 72104,
+   "name": "Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW",
+   "position": [
+    -64.068,
+    -843.876,
+    220.049
+   ],
+   "yaw": 81.44,
+   "phase": 24,
+   "entity_type": 10,
+   "display_info": 28700,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW\" (entity_event phase 24)"
+  },
+  {
+   "id": "p24-30",
+   "creature_id": 72104,
+   "name": "Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW",
+   "position": [
+    -23.724,
+    -828.627,
+    328.305
+   ],
+   "yaw": 71.92,
+   "phase": 24,
+   "entity_type": 10,
+   "display_info": 28700,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW\" (entity_event phase 24)"
+  },
+  {
+   "id": "p24-31",
+   "creature_id": 72104,
+   "name": "Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW",
+   "position": [
+    -44.526,
+    -831.256,
+    273.714
+   ],
+   "yaw": 89.83,
+   "phase": 24,
+   "entity_type": 10,
+   "display_info": 28700,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW\" (entity_event phase 24)"
+  },
+  {
+   "id": "p24-32",
+   "creature_id": 72104,
+   "name": "Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW",
+   "position": [
+    -64.276,
+    -814.459,
+    285.493
+   ],
+   "yaw": 140.63,
+   "phase": 24,
+   "entity_type": 10,
+   "display_info": 28700,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW\" (entity_event phase 24)"
+  },
+  {
+   "id": "p24-33",
+   "creature_id": 72104,
+   "name": "Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW",
+   "position": [
+    21.787,
+    -834.574,
+    301.661
+   ],
+   "yaw": 142.34,
+   "phase": 24,
+   "entity_type": 10,
+   "display_info": 28700,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW\" (entity_event phase 24)"
+  },
+  {
+   "id": "p24-34",
+   "creature_id": 72104,
+   "name": "Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW",
+   "position": [
+    -98.547,
+    -834.408,
+    275.536
+   ],
+   "yaw": -134.73,
+   "phase": 24,
+   "entity_type": 10,
+   "display_info": 28700,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW\" (entity_event phase 24)"
+  },
+  {
+   "id": "p24-35",
+   "creature_id": 72104,
+   "name": "Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW",
+   "position": [
+    -60.25,
+    -836.19,
+    257.536
+   ],
+   "yaw": 19.67,
+   "phase": 24,
+   "entity_type": 10,
+   "display_info": 28700,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW\" (entity_event phase 24)"
+  },
+  {
+   "id": "p24-36",
+   "creature_id": 72104,
+   "name": "Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW",
+   "position": [
+    -67.382,
+    -832.067,
+    273.754
+   ],
+   "yaw": -85.16,
+   "phase": 24,
+   "entity_type": 10,
+   "display_info": 28700,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW\" (entity_event phase 24)"
+  },
+  {
+   "id": "p24-37",
+   "creature_id": 72104,
+   "name": "Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW",
+   "position": [
+    -45.581,
+    -837.608,
+    225.807
+   ],
+   "yaw": 154.88,
+   "phase": 24,
+   "entity_type": 10,
+   "display_info": 28700,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Etheric Ship Exposions - Random Flavor - W3404 PE781 - KLW\" (entity_event phase 24)"
+  },
+  {
+   "id": "p2-36",
+   "creature_id": 71234,
+   "name": "Crew Log - w3404 pe781 - DWS",
+   "position": [
+    31.471,
+    -849.118,
+    -152.49
+   ],
+   "yaw": -180.0,
+   "phase": 2,
+   "entity_type": 10,
+   "display_info": 27128,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Crew Log - w3404 pe781 - DWS\" (entity_event phase 2)"
+  },
+  {
+   "id": "p5-25",
+   "creature_id": 71234,
+   "name": "Crew Log - w3404 pe781 - DWS",
+   "position": [
+    68.89,
+    -849.185,
+    -182.181
+   ],
+   "yaw": 23.89,
+   "phase": 5,
+   "entity_type": 10,
+   "display_info": 27128,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Crew Log - w3404 pe781 - DWS\" (entity_event phase 5)"
+  },
+  {
+   "id": "p5-26",
+   "creature_id": 71234,
+   "name": "Crew Log - w3404 pe781 - DWS",
+   "position": [
+    18.839,
+    -840.56,
+    -113.37
+   ],
+   "yaw": -132.53,
+   "phase": 5,
+   "entity_type": 10,
+   "display_info": 27128,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Crew Log - w3404 pe781 - DWS\" (entity_event phase 5)"
+  },
+  {
+   "id": "p7-14",
+   "creature_id": 71234,
+   "name": "Crew Log - w3404 pe781 - DWS",
+   "position": [
+    -65.339,
+    -844.147,
+    -150.088
+   ],
+   "yaw": -180.0,
+   "phase": 7,
+   "entity_type": 10,
+   "display_info": 27128,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Crew Log - w3404 pe781 - DWS\" (entity_event phase 7)"
+  },
+  {
+   "id": "p9-15",
+   "creature_id": 71234,
+   "name": "Crew Log - w3404 pe781 - DWS",
+   "position": [
+    -17.037,
+    -843.891,
+    46.109
+   ],
+   "yaw": -180.0,
+   "phase": 9,
+   "entity_type": 10,
+   "display_info": 27128,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Crew Log - w3404 pe781 - DWS\" (entity_event phase 9)"
+  },
+  {
+   "id": "p11-5",
+   "creature_id": 71234,
+   "name": "Crew Log - w3404 pe781 - DWS",
+   "position": [
+    44.648,
+    -840.16,
+    184.907
+   ],
+   "yaw": -180.0,
+   "phase": 11,
+   "entity_type": 10,
+   "display_info": 27128,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Crew Log - w3404 pe781 - DWS\" (entity_event phase 11)"
+  },
+  {
+   "id": "p11-6",
+   "creature_id": 71234,
+   "name": "Crew Log - w3404 pe781 - DWS",
+   "position": [
+    -32.941,
+    -843.975,
+    143.433
+   ],
+   "yaw": -180.0,
+   "phase": 11,
+   "entity_type": 10,
+   "display_info": 27128,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"Crew Log - w3404 pe781 - DWS\" (entity_event phase 11)"
+  },
+  {
+   "id": "p2-37",
+   "creature_id": 71997,
+   "name": "JRNL - W3404 - Physician's Log - GLA",
+   "position": [
+    36.566,
+    -851.848,
+    -75.579
+   ],
+   "yaw": -49.12,
+   "phase": 2,
+   "entity_type": 10,
+   "display_info": 26389,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"JRNL - W3404 - Physician's Log - GLA\" (entity_event phase 2)"
+  },
+  {
+   "id": "p11-7",
+   "creature_id": 71998,
+   "name": "JRNL - W3404 - Goodbye Letter - GLA",
+   "position": [
+    -3.41,
+    -837.145,
+    153.254
+   ],
+   "yaw": 90.0,
+   "phase": 11,
+   "entity_type": 10,
+   "display_info": 27906,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"JRNL - W3404 - Goodbye Letter - GLA\" (entity_event phase 11)"
+  },
+  {
+   "id": "p7-15",
+   "creature_id": 71999,
+   "name": "JRNL - W3404 - Supply Log - GLA",
+   "position": [
+    -61.788,
+    -843.851,
+    -96.528
+   ],
+   "yaw": -114.98,
+   "phase": 7,
+   "entity_type": 10,
+   "display_info": 26847,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"JRNL - W3404 - Supply Log - GLA\" (entity_event phase 7)"
+  },
+  {
+   "id": "p9-16",
+   "creature_id": 72000,
+   "name": "JRNL - W3404 - Reaper's Recollection - GLA",
+   "position": [
+    -44.7,
+    -844.465,
+    16.353
+   ],
+   "yaw": -139.75,
+   "phase": 9,
+   "entity_type": 10,
+   "display_info": 26389,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"JRNL - W3404 - Reaper's Recollection - GLA\" (entity_event phase 9)"
+  },
+  {
+   "id": "p2-38",
+   "creature_id": 75328,
+   "name": "W3404 - Captain's Verbal Codifier - Audio Log #1 - GLA",
+   "position": [
+    73.153,
+    -852.26,
+    -105.496
+   ],
+   "yaw": -126.25,
+   "phase": 2,
+   "entity_type": 10,
+   "display_info": 24353,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"W3404 - Captain's Verbal Codifier - Audio Log #1 - GLA\" (entity_event phase 2)"
+  },
+  {
+   "id": "p5-27",
+   "creature_id": 75329,
+   "name": "W3404 - Captain's Verbal Codifier - Audio Log #2 - GLA",
+   "position": [
+    -22.117,
+    -843.909,
+    -160.46
+   ],
+   "yaw": 90.0,
+   "phase": 5,
+   "entity_type": 10,
+   "display_info": 24353,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"W3404 - Captain's Verbal Codifier - Audio Log #2 - GLA\" (entity_event phase 5)"
+  },
+  {
+   "id": "p7-16",
+   "creature_id": 75330,
+   "name": "W3404 - Captain's Verbal Codifier - Audio Log #3 - GLA",
+   "position": [
+    -44.742,
+    -842.835,
+    -100.345
+   ],
+   "yaw": 41.59,
+   "phase": 7,
+   "entity_type": 10,
+   "display_info": 24353,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"W3404 - Captain's Verbal Codifier - Audio Log #3 - GLA\" (entity_event phase 7)"
+  },
+  {
+   "id": "p11-8",
+   "creature_id": 75331,
+   "name": "W3404 - Captain's Verbal Codifier - Audio Log #4 - GLA",
+   "position": [
+    -14.274,
+    -845.111,
+    90.168
+   ],
+   "yaw": -151.94,
+   "phase": 11,
+   "entity_type": 10,
+   "display_info": 24353,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"W3404 - Captain's Verbal Codifier - Audio Log #4 - GLA\" (entity_event phase 11)"
+  },
+  {
+   "id": "p24-38",
+   "creature_id": 75332,
+   "name": "W3404 - Captain's Verbal Codifier - Audio Log #5 - GLA",
+   "position": [
+    -46.71,
+    -843.834,
+    204.634
+   ],
+   "yaw": 121.53,
+   "phase": 24,
+   "entity_type": 10,
+   "display_info": 24353,
+   "outfit_info": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "source": "derived",
+   "basis": "NF world DB Evil from the Ether.sql: \"W3404 - Captain's Verbal Codifier - Audio Log #5 - GLA\" (entity_event phase 24)"
+  }
+ ],
  "encounters": [
-  {"id": "kondovich", "name": "Security Chief Kondovich", "creature_id": {"normal": 71287}, "role": "boss", "source": "derived", "basis": "Creature2 71287 'Security Chief Kondovich - w3404 - D5' (difficulty 5 = boss tier), one spawn in the NF capture", "abilities": []},
-  {"id": "katja", "name": "Katja Zarkhov", "objective_id": 4925, "creature_id": {"normal": 71037}, "role": "boss", "source": "derived", "basis": "Creature2 71037 'Katja Zarkhov - W3404 PE781 - PO4925 - Final Boss'; PublicEventObjective 4925", "abilities": []}
+  {
+   "id": "kondovich",
+   "name": "Security Chief Kondovich",
+   "creature_id": {
+    "normal": 71287
+   },
+   "role": "boss",
+   "source": "derived",
+   "basis": "Creature2 71287 'Security Chief Kondovich - w3404 - D5' (difficulty 5 = boss tier), one spawn in the NF capture",
+   "abilities": []
+  },
+  {
+   "id": "katja",
+   "name": "Katja Zarkhov",
+   "objective_id": 4925,
+   "creature_id": {
+    "normal": 71037
+   },
+   "role": "boss",
+   "source": "derived",
+   "basis": "Creature2 71037 'Katja Zarkhov - W3404 PE781 - PO4925 - Final Boss'; PublicEventObjective 4925",
+   "abilities": []
+  }
  ],
- "sources": ["docs/raids/expeditions-and-shiphands.md"]
+ "sources": [
+  "docs/raids/expeditions-and-shiphands.md"
+ ],
+ "phases": {
+  "event_id": 781,
+  "basis": "NexusForever world DB entity_event.phase: PublicEventEntityFactory.SpawnEntities(phase) spawns that phase's entities. Phase 0 stands from the start; the event definition (public_event_definitions.json, phase_on) says when each begins.",
+  "counts": {
+   "0": 5,
+   "1": 1,
+   "2": 38,
+   "3": 3,
+   "4": 2,
+   "5": 27,
+   "6": 1,
+   "7": 16,
+   "8": 25,
+   "9": 16,
+   "10": 3,
+   "11": 8,
+   "12": 1,
+   "14": 2,
+   "15": 2,
+   "16": 1,
+   "17": 3,
+   "18": 39,
+   "19": 3,
+   "20": 1,
+   "22": 1,
+   "24": 38
+  }
+ },
+ "notes": [
+  "left out (entity types the server cannot show): 71265 x1 (type 11)"
+ ]
 }

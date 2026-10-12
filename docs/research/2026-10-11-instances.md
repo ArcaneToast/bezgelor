@@ -247,8 +247,8 @@ telemetry `[:bezgelor, :instance, :created | :entered | :left | :unloaded |
 4. **Portal destinations** for portals outside the research data (ships between
    zones, quest micro-instances) are unknown: they're refused with
    InstanceNotFound.
-5. **Event phases** of Evil from the Ether (which creatures exist when) aren't
-   imported, so the whole ship is populated at once.
+5. ~~Event phases of Evil from the Ether aren't imported~~ Done with the group
+   finder (docs/research/2026-10-11-matching.md): the ship fills phase by phase.
 6. **Level scaling** (rally, veteran) is flagged to the client but not applied
    to stats yet.
 
@@ -265,7 +265,8 @@ Tester (Exile Warrior, level 3, Northern Wilds). GM commands are on in dev.
 3. **Enter an expedition by command**: `!character level 23`, then
    `!instance enter 3404`. Loading screen into Evil from the Ether's ship;
    you stand at the entrance near the "Return to Nexus" portal; creatures are
-   on board (the whole ship populated). `!instance info` says "In instance
+   on board (only the entrance crew at first: the rest of the ship appears as the
+   event's objectives open, see the matching research doc). `!instance info` says "In instance
    3404/N (expedition)". The admin portal's Zone Instances page shows the
    instance with you as owner.
 4. **Fight**: kill a Ravenous Crewman; find Security Chief Kondovich, target

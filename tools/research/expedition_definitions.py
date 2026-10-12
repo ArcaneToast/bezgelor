@@ -1,0 +1,287 @@
+#!/usr/bin/env python3
+"""Write the public event definitions of the expeditions (Evil from the Ether,
+Outpost M-13) into apps/bezgelor_data/priv/data/public_event_expeditions.json
+and the Outpost M-13 instance document.
+
+The client tables give each event's objectives; what starts each, in which
+order, which creature completes which objective and which room appears when
+is designed here (docs/research/2026-10-11-matching.md). The text of each
+entry says what it is derived from and what is a guess. Re-running replaces
+the two entries and the M-13 document.
+
+    python3 tools/research/expedition_definitions.py
+"""
+import json
+import math
+import os
+import re
+
+ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
+DATA = os.path.join(ROOT, 'apps', 'bezgelor_data', 'priv', 'data')
+
+WL = None
+
+
+def wl(i):
+    global WL
+    if WL is None:
+        d = json.load(open(os.path.join(DATA, 'world_locations.json')))
+        key = [k for k in d if k != '_comment'][0]
+        WL = {r.get('ID', r.get('id')): r for r in d[key]}
+    r = WL[i]
+    return [r['position0'], r['position1'], r['position2']]
+
+
+def deg_facing(frm, to):
+    """Yaw in degrees for a creature at `frm` facing `to` (x, z plane)."""
+    return round(math.degrees(math.atan2(to[0] - frm[0], to[2] - frm[2])), 1)
+
+
+def ring(center, radius, count, start=0.0):
+    out = []
+    for i in range(count):
+        a = start + 2 * math.pi * i / count
+        out.append([round(center[0] + radius * math.cos(a), 2), center[1], round(center[2] + radius * math.sin(a), 2)])
+    return out
+
+
+# --------------------------------------------------------------------------------------
+# Evil from the Ether (event 781, world 3404)
+# --------------------------------------------------------------------------------------
+
+EFTE = {
+    "id": 781,
+    "name": "Evil from the Ether (expedition, world 3404)",
+    "label": "designed. Objectives and their texts, WorldLocation2 areas and target groups are the client tables (derived); the order is read from them and from the NF world DB entity_event phases (which creature stands when, derived); the trigger of each phase, the creature that completes each activation or kill objective (from the target groups) and the medal rules are designs (guess)",
+    "start": {"kind": "script"},
+    "scope": "instance",
+    "medal": "bonus",
+    "bonus": [4944, 4947, 4942],
+    "hold_unless_failed": [4942],
+    "enter": [4974, 4976, 4927],
+    "counts": {"4895": 1},
+    "sequence": [[4895], [4908], [4937], [4956], [4957], [4938], [4939], [4940], [4941], [4974], [4975], [4976],
+                 [4977], [4978], [4979], [4920], [4921], [4922], [4923], [4924], [4925], [5013], [4927], [4948]],
+    "credit": {
+        "4895": {"interact": [70999]},
+        "4948": {"interact": [70999]},
+        "4937": {"activate": [71283]},
+        "4956": {"activate": [71322]},
+        "4957": {"activate": [71323]},
+        "4938": {"activate": [71371]},
+        "4939": {"kill": [71287]},
+        "4941": {"activate": [71374, 71375]},
+        "4947": {"activate": [71234]},
+        "4975": {"kill": [71621, 71633]},
+        "4977": {"kill": [71628, 71634]},
+        "4978": {"activate": [71631]},
+        "4921": {"kill": [71132]},
+        "4923": {"kill": [71221]},
+        "4924": {"activate": [71228]},
+        "4925": {"kill": [71037, 71039]},
+        "5013": {"activate": [71821]}
+    },
+    "phase_on": [
+        {"phase": 1, "on": "active:4908"},
+        {"phase": 2, "on": "active:4937"},
+        {"phase": 3, "on": "active:4956"},
+        {"phase": 4, "on": "active:4957"},
+        {"phase": 5, "on": "succeeded:4957"},
+        {"phase": 6, "on": "succeeded:4957"},
+        {"phase": 7, "on": "active:4939"},
+        {"phase": 8, "on": "succeeded:4939"},
+        {"phase": 9, "on": "active:4940"},
+        {"phase": 10, "on": "active:4974"},
+        {"phase": 14, "on": "active:4977"},
+        {"phase": 11, "on": "active:4978"},
+        {"phase": 12, "on": "active:4978"},
+        {"phase": 15, "on": "active:4979"},
+        {"phase": 16, "on": "succeeded:4979"},
+        {"phase": 17, "on": "active:4921"},
+        {"phase": 18, "on": "active:4922"},
+        {"phase": 19, "on": "active:4923"},
+        {"phase": 20, "on": "active:4924"},
+        {"phase": 22, "on": "active:4925"},
+        {"phase": 23, "on": "succeeded:4925"},
+        {"phase": 24, "on": "active:4927"},
+        {"phase": 25, "on": "succeeded:4927"}
+    ]
+}
+
+# --------------------------------------------------------------------------------------
+# Outpost M-13 (event 108, world 1319)
+# --------------------------------------------------------------------------------------
+
+M13 = {
+    "id": 108,
+    "name": "Outpost M-13 (expedition, world 1319)",
+    "label": "designed. The 19 objectives with their texts, flags and WorldLocation2 areas are the client tables (derived); NexusForever has no spawns for this map (only its entrance), so the creatures (Creature2 ids from the objective texts and target groups: Novaburn Corsair/Plunderer, Rorgh, Foreman Krause, Captain Milo, Exit Panel, dead miners, Hive Pod/Infected Miner/Infector/Hive Queen) are placed around the objectives' WorldLocation2 anchors (guess); the order follows the story and the anchors' coordinates (guess)",
+    "start": {"kind": "script"},
+    "scope": "instance",
+    "medal": "bonus",
+    "bonus": [4702, 252],
+    "hold_unless_failed": [252],
+    "enter": [1439],
+    "counts": {"1441": 1, "1440": 1, "4697": 8},
+    "sequence": [[1441], [1442], [253, 254], [262], [1440], [656], [4701], [4697, 4700], [1439], [256, 257], [5134]],
+    "credit": {
+        "1441": {"interact": [41201, 23532]},
+        "253": {"kill": [23453, 23454]},
+        "254": {"kill": [23455]},
+        "262": {"activate": [23470]},
+        "1440": {"interact": [29468]},
+        "656": {"activate": [29512, 29578, 29579, 29581, 29582, 29583, 29585, 29586, 29587]},
+        "4697": {"kill": [23453]},
+        "4700": {"kill": [23454]},
+        "256": {"kill": [23536, 23514, 23500]},
+        "257": {"kill": [23513, 69078]}
+    },
+    "phase_on": [
+        {"phase": 1, "on": "active:253"},
+        {"phase": 2, "on": "succeeded:262"},
+        {"phase": 3, "on": "active:4697"},
+        {"phase": 4, "on": "active:256"},
+        {"phase": 5, "on": "active:257"},
+        {"phase": 6, "on": "active:5134"}
+    ]
+}
+
+
+def m13_spawns():
+    spawns = []
+    n = {}
+
+    def add(phase, creature, name, pos, yaw, basis, source='guess', role=None, encounter=None):
+        n[phase] = n.get(phase, 0) + 1
+        s = {
+            'id': 'p%d-%d' % (phase, n[phase]), 'creature_id': creature, 'name': name,
+            'position': [round(pos[0], 2), round(pos[1], 2), round(pos[2], 2)], 'yaw': yaw, 'phase': phase,
+            'source': source, 'basis': basis,
+        }
+        if role:
+            s['role'] = role
+        if encounter:
+            s['encounter'] = encounter
+        spawns.append(s)
+
+    bridge = wl(22152)
+    start = wl(16970)
+    add(0, 41201, 'Captain Milo', bridge, deg_facing(bridge, start),
+        'Objective 1441 "Talk to Captain Milo onboard the Steady Traveler\'s Bridge" at WorldLocation2 22152 (derived); TargetGroup 5308 = Creature2 41201 (derived); standing on the anchor is a guess', 'derived')
+    for i, (cid, nm, off) in enumerate([(29428, 'Steady Traveler Mate', (-4, 3)), (29432, 'Steady Traveler Bosun', (4, 3)),
+                                        (29447, 'Steady Traveler Engineer', (-3, -4))]):
+        pos = [bridge[0] + off[0], bridge[1], bridge[2] + off[1]]
+        add(0, cid, nm, pos, deg_facing(pos, start), 'Crew of the Steady Traveler (Creature2 %d) on the bridge: flavor, a guess' % cid)
+
+    hold = wl(23113)
+    marauders = ring(hold, 7.0, 12)
+    for i, p in enumerate(marauders):
+        cid, nm = (23453, 'Novaburn Corsair') if i % 2 == 0 else (23454, 'Novaburn Plunderer')
+        add(1, cid, nm, p, deg_facing(p, hold),
+            'Objective 253 "Kill Novaburn Marauders aboard the Steady Traveler" (12) at WorldLocation2 23113 (derived); the creatures are the only Novaburn Creature2 rows (23453 Corsair, 23454 Plunderer); a ring of 12 around the anchor is a guess', 'guess')
+    add(1, 23455, '"Ransacker" Rorgh', [hold[0], hold[1], hold[2] - 14.0], 0.0,
+        'Objective 254 "Kill $(creature=23455)" (derived, boss: Creature2 difficulty 5); behind his marauders at the anchor of 253 (guess)', 'guess', role='boss', encounter='rorgh')
+
+    krause = wl(33042)
+    add(2, 29468, 'Foreman Krause', krause, 0.0,
+        'Objective 1440 "Find $(creature=29468) on Outpost M-13" at WorldLocation2 33042 (derived); TargetGroup 5295 = Creature2 29468 (derived)', 'derived')
+    miners = [29512, 29578, 29579, 29581, 29582, 29583, 29585, 29586, 29587, 29512]
+    center = wl(33132)
+    for i, (cid, p) in enumerate(zip(miners, ring(center, 45.0, 10, start=0.3))):
+        add(2, cid, 'Dead Miner', p, round((i * 36.0) % 360, 1),
+            'Objective 656 "Collect Datachrons from the dead miners on M-13" (10) in WorldLocation2 33132 (radius 100, derived); TargetGroup 10832/10833/10834 = Creature2 29512..29587 (derived); a ring of ten around the area centre is a guess')
+
+    camp = wl(49536)
+    for i, p in enumerate(ring(camp, 6.0, 8)):
+        add(3, 23453, 'Novaburn Corsair', p, deg_facing(p, camp),
+            'Objective 4697 "Kill the Novaburn Marauders on M13" at WorldLocation2 49536 (derived); eight around the anchor is a guess')
+    leader = wl(49537)
+    add(3, 23454, 'Novaburn Leader (Plunderer)', leader, deg_facing(leader, wl(49538)),
+        'Objective 4700 "Kill the Novaburn Leader" at WorldLocation2 49537 (derived); there is no leader creature, a Plunderer stands in (guess)', 'guess', role='elite', encounter='novaburn_leader')
+
+    a, b = wl(17282), wl(17235)
+    kinds = [(23500, 'Infected Miner')] * 12 + [(23514, 'Hive Pod')] * 10 + [(23536, 'Hive Infector')] * 8
+    for i, (cid, nm) in enumerate(kinds):
+        t = (i + 1) / (len(kinds) + 1)
+        side = 3.0 if i % 2 == 0 else -3.0
+        pos = [a[0] + (b[0] - a[0]) * t + side, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
+        add(4, cid, nm, pos, deg_facing(pos, a),
+            'Objective 256 "Defeat Hive Pods, Infected Miners and Hive Infectors in the Abandoned Space Mine" (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)')
+    add(5, 23513, 'Hive Queen', [b[0], b[1], b[2] - 4.0], 180.0,
+        'Objective 257 "Kill the $(creature=23513) in the Abandoned Space Mine" at WorldLocation2 17235 (derived); TargetGroup 5318 = Creature2 23455/23513/69078 (derived); at the end of the mine (guess)', 'guess', role='boss', encounter='hive_queen')
+
+    shuttle = wl(51261)
+    add(6, 23532, 'Captain Milo', shuttle, 0.0,
+        'Objective 5134 "Head to Captain Milo\'s shuttle outside the mine" at WorldLocation2 51261 (derived, completes the event: flag 0x10)', 'derived')
+    add(6, 11470, 'Shiphand Shuttle', [shuttle[0] + 6, shuttle[1], shuttle[2]], 270.0,
+        'Creature2 11470 "Shiphand Shuttle"; next to Milo (guess)')
+    return spawns
+
+
+def m13_doc():
+    start = wl(16970)
+    return {
+        "schema": "bezgelor.instance.v2",
+        "generated_by": "tools/research/expedition_definitions.py (docs/research/2026-10-11-matching.md) from docs/raids/expeditions-and-shiphands.md, PublicEventObjective rows of event 108, WorldLocation2, Creature2 and TargetGroup",
+        "slug": "outpost-m-13",
+        "name": "Outpost M-13",
+        "kind": "expedition",
+        "world_id": 1319,
+        "world_asset": "Map/ShiphandAsteroidMining",
+        "zone_ids": [1540, 1541, 1183, 1184, 1185, 1186],
+        "public_event_ids": [108],
+        "matching_game_map_ids": [73, 80, 116],
+        "level": {"normal_creature_level": 14, "portal_level_range": [12, 50], "source": "guess",
+                  "basis": "MatchingGameType 59 'Expeditions - 12+' (derived); the creatures' level is a guess one above the entry level"},
+        "group_size": {"max": 5, "source": "derived", "basis": "MatchingGameType 59 teamSize 5"},
+        "lockout": {"period": "none", "source": "reference", "basis": "Expeditions had no lockout."},
+        "spawn_source": "instance",
+        "coordinate_note": "position = [x, y, z] with y up; yaw in degrees about +y",
+        "labels": {"derived": "from client tables or the NF world database (table and row cited in basis)",
+                   "reference": "from a public guide or video (URL in basis)", "guess": "extrapolated (reasoning in basis)"},
+        "entrances": [
+            {"kind": "start", "label": "expedition start (players appear here, aboard the Steady Traveler)", "world_id": 1319,
+             "world_location_id": 16970, "position": [round(c, 2) for c in start], "yaw": 0.0, "source": "derived",
+             "basis": "NF world DB Instance/Expedition/Outpost M13.sql: map_entrance (mapId 1319, team 0, WorldLocation2 16970)"},
+            {"kind": "outpost", "label": "arrival on Outpost M-13 (the Steady Traveler's airlock leads here)", "world_id": 1319,
+             "world_location_id": 33042, "position": [round(c, 2) for c in wl(33042)], "yaw": 0.0, "source": "guess",
+             "basis": "WorldLocation2 33042 is where objective 1440 sends the players first (derived); using it as the airlock's far side is a guess"}
+        ],
+        "objectives": [],
+        "spawns": m13_spawns(),
+        "encounters": [
+            {"id": "rorgh", "name": "\"Ransacker\" Rorgh", "objective_id": 254, "creature_id": {"normal": 23455}, "role": "boss",
+             "source": "derived", "basis": "Creature2 23455, objective 254 (difficulty 5 = boss tier)", "abilities": []},
+            {"id": "hive_queen", "name": "Hive Queen", "objective_id": 257, "creature_id": {"normal": 23513}, "role": "boss",
+             "source": "derived", "basis": "Creature2 23513, objective 257 (difficulty 5)", "abilities": []}
+        ],
+        "phases": {"event_id": 108, "basis": "Designed rooms (expedition_definitions.py): see public_event_definitions.json phase_on", "counts": {}},
+        "notes": [
+            "No open-world portal unit exists in the client data for Outpost M-13 (only Evil from the Ether's has one): it is entered through the group finder, !instance enter 1319 or the admin portal.",
+            "No exit portal either: players leave with the group finder's Leave button (ClientMatchingMatchLeave), !instance leave or the end of the match."
+        ],
+        "sources": ["docs/raids/expeditions-and-shiphands.md"]
+    }
+
+
+def write_definitions():
+    doc = {
+        "_comment": "How the expeditions' public events run (BezgelorWorld.PublicEvent.Definitions): written by tools/research/expedition_definitions.py. Designed; each entry's label says what is derived and what is a guess. See docs/research/2026-10-11-matching.md.",
+        "events": [EFTE, M13],
+    }
+    json.dump(doc, open(os.path.join(DATA, 'public_event_expeditions.json'), 'w'), indent=2)
+
+
+def main():
+    doc = m13_doc()
+    counts = {}
+    for s in doc['spawns']:
+        counts[str(s['phase'])] = counts.get(str(s['phase']), 0) + 1
+    doc['phases']['counts'] = counts
+    json.dump(doc, open(os.path.join(DATA, 'instances', 'outpost-m-13.json'), 'w'), indent=1)
+    write_definitions()
+    print('wrote outpost-m-13.json (%d spawns) and the definitions of 781 and 108' % len(doc['spawns']))
+
+
+if __name__ == '__main__':
+    main()

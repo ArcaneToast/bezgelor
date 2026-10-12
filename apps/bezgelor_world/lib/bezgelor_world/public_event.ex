@@ -136,7 +136,7 @@ defmodule BezgelorWorld.PublicEvent do
     initial =
       for o <- template.objectives, o.initial?, do: o.id
 
-    initial = initial ++ List.first(Map.get(event.definition, :sequence, []), [])
+    initial = initial ++ List.first(Map.get(event.definition, :sequence, []), []) ++ Map.get(event.definition, :bonus, [])
 
     event_spawns = for spec <- Map.get(event.definition, :spawns, []), do: {:spawn, nil, spec}
 
@@ -145,7 +145,22 @@ defmodule BezgelorWorld.PublicEvent do
         then_activate(acc, id, now)
       end)
 
-    {event, out}
+    # Phases that begin with the event (the expeditions' first rooms).
+    event_phases(event, out, :start)
+  end
+
+  # The definition's `phase_on` list: a phase begins when the event starts,
+  # when an objective becomes active or when it succeeds (the instanced
+  # expeditions spawn their rooms this way; NexusForever's retail scripts
+  # called SetPhase from the same moments).
+  defp event_phases(e, out, trigger) do
+    phases =
+      for %{phase: phase, on: on} <- Map.get(e.definition, :phase_on, []), on == trigger, do: phase
+
+    Enum.reduce(phases, {e, out}, fn phase, {e, out} ->
+      {e, more} = set_phase(e, phase)
+      {e, out ++ more}
+    end)
   end
 
   @doc """
@@ -479,6 +494,17 @@ defmodule BezgelorWorld.PublicEvent do
 
   def activate(e, _objective_id, _now, _max), do: {e, []}
 
+  @doc "A script fails an objective (\"don't get hit\": an optional medal lost)."
+  @spec fail(t(), non_neg_integer(), integer()) :: {t(), out()}
+  def fail(%__MODULE__{status: :active} = e, objective_id, now) do
+    case e.objectives[objective_id] do
+      %{status: status} when status in [:active, :inactive] -> then_status({e, []}, objective_id, :failed, now)
+      _ -> {e, []}
+    end
+  end
+
+  def fail(e, _objective_id, _now), do: {e, []}
+
   @doc "Set the event's phase (NF `SetPhase`): the definition's phase spawns."
   def set_phase(%__MODULE__{} = e, phase) do
     spawns = for spec <- e.definition |> Map.get(:phase_spawns, %{}) |> Map.get(phase, []), do: {:spawn, nil, spec}
@@ -560,6 +586,29 @@ defmodule BezgelorWorld.PublicEvent do
     end
   end
 
+  @doc """
+  The medal a member earns on success. By default their contribution; for an
+  expedition (`medal: :bonus` in the definition) the medal objectives: bronze
+  for finishing, silver for at least half of the bonus objectives, gold for
+  all of them (designed: the client's "dungeon medals" window lists the
+  Optional and Challenge objectives as passed or failed; the tier itself is
+  the server's).
+  """
+  def medal_tier(%__MODULE__{} = e, contribution) do
+    if Map.get(e.definition, :medal) == :bonus do
+      bonus = Enum.filter(Map.values(e.objectives), &(&1.def.category in [:optional, :challenge] and &1.status != :inactive))
+      passed = Enum.count(bonus, &(&1.status == :succeeded))
+
+      cond do
+        bonus != [] and passed == length(bonus) -> 3
+        bonus != [] and passed * 2 >= length(bonus) -> 2
+        true -> 1
+      end
+    else
+      tier(e, contribution)
+    end
+  end
+
   @doc "The reward tier for a contribution: 0 none, 1 bronze, 2 silver, 3 gold."
   def tier(%__MODULE__{thresholds: [b, s, g]}, contribution) do
     cond do
@@ -597,15 +646,29 @@ defmodule BezgelorWorld.PublicEvent do
 
           o.def.type == :participants_in_trigger_volume ->
             n = Map.get(presence, o.id, 0)
+            # A gather objective without a count wants every member in its area
+            # (the client shows it as a percent bar: flag 0x80, dynamic max).
+            need = gather_required(e, o)
 
-            if n != o.count do
-              {e, out} = {update_objective(e, o.id, &%{&1 | count: n}) |> mark(o.id), out}
-              if n >= required(e.objectives[o.id]) and required(e.objectives[o.id]) > 0,
+            e =
+              if o.dynamic_max != need,
+                do: update_objective(e, o.id, &%{&1 | dynamic_max: need}) |> mark(o.id),
+                else: e
+
+            if n != o.count or o.dynamic_max != need do
+              e = update_objective(e, o.id, &%{&1 | count: n, ratio: if(need > 0, do: min(n / need, 1.0), else: 0.0)}) |> mark(o.id)
+
+              if need > 0 and n >= need,
                 do: then_status({e, out}, o.id, :succeeded, now),
                 else: {e, out}
             else
               {e, out}
             end
+
+          # A script objective completed by being somewhere (`enter` in the
+          # definition: "Enter the Crew Quarters"): any member in its area counts.
+          o.id in Map.get(e.definition, :enter, []) and Map.get(presence, o.id, 0) > 0 ->
+            then_progress({e, out}, o.id, max(required(o) - o.count, 1), nil, now)
 
           true ->
             {e, out}
@@ -621,6 +684,14 @@ defmodule BezgelorWorld.PublicEvent do
   end
 
   def tick(e, _now, _presence), do: {e, []}
+
+  defp gather_required(e, o) do
+    cond do
+      o.def.count > 0 -> o.def.count
+      map_size(e.members) > 0 -> map_size(e.members)
+      true -> 0
+    end
+  end
 
   # Changed objectives (counts, health bars): one ServerPublicEventObjectiveUpdate each.
   defp flush({e, out}) do
@@ -652,6 +723,10 @@ defmodule BezgelorWorld.PublicEvent do
       %{status: :inactive} = o ->
         o = %{o | status: :active, activated_at: now}
         o = %{o | dynamic_max: if(o.dynamic_max == 0, do: dynamic_units(e, id, o), else: o.dynamic_max)}
+        o = case Map.get(Map.get(e.definition, :counts, %{}), id) do
+          n when is_integer(n) -> %{o | dynamic_max: n}
+          _ -> o
+        end
         e = %{e | objectives: Map.put(e.objectives, id, o)}
 
         spawns =
@@ -663,12 +738,15 @@ defmodule BezgelorWorld.PublicEvent do
             do: [{:members, %World.ServerPublicEventObjectiveStart{objective_id: id}}],
             else: []
 
-        {e,
-         out ++
-           [
-             {:members, %World.ServerPublicEventObjectiveUpdate{objective: objective_view(e, o, now)}}
-             | start
-           ] ++ spawns ++ [{:transition, {:objective, id, :active, o.count}}]}
+        event_phases(
+          e,
+          out ++
+            [
+              {:members, %World.ServerPublicEventObjectiveUpdate{objective: objective_view(e, o, now)}}
+              | start
+            ] ++ spawns ++ [{:transition, {:objective, id, :active, o.count}}],
+          {:active, id}
+        )
 
       _ ->
         {e, out}
@@ -723,6 +801,8 @@ defmodule BezgelorWorld.PublicEvent do
   end
 
   defp after_status({e, out}, o, :succeeded, now) do
+    {e, out} = event_phases(e, out, {:succeeded, o.id})
+
     cond do
       e.status != :active ->
         {e, out}
@@ -801,10 +881,21 @@ defmodule BezgelorWorld.PublicEvent do
     {e, out} =
       if result == :success do
         Enum.reduce(Map.values(e.objectives), {e, out}, fn o, acc ->
-          if o.status == :active and o.def.category != :main and o.def.type in [:script, :script_without_count] and
-               o.def.failure_ms > 0 and o.count == 0,
-             do: bonus_succeeded(acc, o.id, now),
-             else: acc
+          cond do
+            # (timed bonus: "complete within N minutes")
+            o.status == :active and o.def.category != :main and
+              o.def.type in [:script, :script_without_count, :script_without_max] and
+              o.def.failure_ms > 0 and o.count == 0 ->
+              bonus_succeeded(acc, o.id, now)
+
+            # An expedition's "don't ..." / "defend ..." medals hold unless they were failed.
+            Map.get(e.definition, :medal) == :bonus and o.status == :active and o.def.category == :optional and
+              o.id in Map.get(e.definition, :hold_unless_failed, []) ->
+              bonus_succeeded(acc, o.id, now)
+
+            true ->
+              acc
+          end
         end)
       else
         {e, out}
@@ -820,7 +911,7 @@ defmodule BezgelorWorld.PublicEvent do
       for {guid, cid} <- e.members do
         p = e.participants[cid]
         contribution = trunc(Map.get(p.stats, :contributions, 0))
-        tier = if result == :success, do: tier(e, contribution), else: 0
+        tier = if result == :success, do: medal_tier(e, contribution), else: 0
 
         end_packet = %World.ServerPublicEventEnd{
           event_id: e.id,
@@ -1044,6 +1135,12 @@ defmodule BezgelorWorld.PublicEvent do
         |> Enum.sort_by(&{&1.def.display_order, &1.id})
         |> Enum.map(&%{id: &1.id, status: &1.status, count: &1.count, required: required(&1), type: &1.def.type, category: &1.def.category}),
       contributions: Map.new(e.participants, fn {cid, p} -> {cid, trunc(Map.get(p.stats, :contributions, 0))} end),
+      medals: if(e.status == :success, do: Map.new(e.participants, fn {cid, p} -> {cid, medal_tier(e, trunc(Map.get(p.stats, :contributions, 0)))} end), else: %{}),
+      bonus:
+        e.objectives
+        |> Map.values()
+        |> Enum.filter(&(&1.def.category in [:optional, :challenge]))
+        |> Map.new(&{&1.id, &1.status}),
       vote: e.vote && %{id: e.vote.id, votes: map_size(e.vote.choices)}
     }
   end

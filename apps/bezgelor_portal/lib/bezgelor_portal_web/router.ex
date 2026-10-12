@@ -117,6 +117,9 @@ defmodule BezgelorPortalWeb.Router do
       # Zone instances
       live "/instances", InstancesLive, :index
 
+      # Group finder: queues, role checks, proposals, matches, the map list
+      live "/matching", MatchingLive, :index
+
       # Duels
       live "/duels", DuelsLive, :index
 
