@@ -33,8 +33,8 @@ defmodule BezgelorWorld.PublicEventTest do
     test "every starting-zone event with a definition has a template in its world" do
       for {id, d} <- Definitions.all() do
         assert %{world_id: w} = Data.template(id), "event #{id}"
-        # (the expeditions: 3404 Evil from the Ether, 1319 Outpost M-13; the battleground 797 Walatiki Temple)
-        assert w in [22, 51, 426, 870, 990, 1387, 3404, 1319, 797], "event #{id} in world #{w}"
+        # (the expeditions: 3404 Evil from the Ether, 1319 Outpost M-13; the battlegrounds 797 Walatiki Temple and 3449 Halls of the Bloodsworn)
+        assert w in [22, 51, 426, 870, 990, 1387, 3404, 1319, 797, 3449], "event #{id} in world #{w}"
         assert d.start.kind in [:proximity, :timer, :zone, :script]
       end
     end
@@ -211,6 +211,76 @@ defmodule BezgelorWorld.PublicEventTest do
       assert {_, []} = PublicEvent.vote_tick(e, 29_999)
       {_e, out} = PublicEvent.vote_tick(e, 30_000)
       assert [{:members, %World.ServerPublicEventVoteEnd{winner: 1}}, {:vote_finished, 3, 1}] = out
+    end
+  end
+
+  describe "Halls of the Bloodsworn (877 and its sub event 876)" do
+    test "the templates: the team points are victory pools of 1000, the rounds capture points owned by a team" do
+      t = Data.template(877)
+      assert t.world_id == 3449 and t.teams == [6, 7]
+      assert %{type: :victory_pool, count: 1000, team: 6} = Enum.find(t.objectives, &(&1.id == 5170))
+      assert %{type: :victory_pool, count: 1000, team: 7} = Enum.find(t.objectives, &(&1.id == 5171))
+      assert Enum.map(Enum.filter(t.objectives, &(&1.type == :script_without_max)), & &1.id) |> Enum.sort() == [5162, 5163, 5164, 5172]
+
+      sub = Data.template(876)
+      assert sub.type == 11 and sub.parent == 877
+      assert Enum.filter(sub.objectives, &(&1.type == :capture_point)) |> Enum.map(& &1.id) |> Enum.sort() == [5173, 5174, 5203]
+      assert %{type: :timed_win, count: 60_000, failure_ms: 60_000, initial?: true} = Enum.find(sub.objectives, &(&1.id == 5157))
+      assert %{count: 30_000, failure_ms: 20_000} = Enum.find(sub.objectives, &(&1.id == 5159))
+    end
+
+    test "set_count sets the victory points, up and down, and stays active at the pool" do
+      {e, _} = PublicEvent.new(Data.template(877), definition(877), 0)
+      assert e.objectives[5170].status == :active
+
+      {e, []} = PublicEvent.set_count(e, 5170, 400, 10)
+      assert e.objectives[5170].count == 400 and e.objectives[5170].ratio == 0.4
+      assert MapSet.member?(e.dirty, 5170)
+
+      {e, []} = PublicEvent.set_count(e, 5170, 1_000, 20)
+      assert e.objectives[5170].status == :active and e.objectives[5170].count == 1_000
+
+      {e, []} = PublicEvent.set_count(e, 5170, 0, 30)
+      assert e.objectives[5170].count == 0
+
+      # the next tick sends the changes as an objective update
+      {_e, out} = PublicEvent.tick(e, 1_000)
+      assert [%World.ServerPublicEventObjectiveUpdate{objective: %{id: 5170}}] = packets(out, World.ServerPublicEventObjectiveUpdate)
+    end
+
+    test "set_count and set_owner do nothing to an objective that is not active or an event that is over" do
+      {e, _} = PublicEvent.new(Data.template(877), definition(877), 0)
+      assert {^e, []} = PublicEvent.set_count(e, 5161, 5, 0)
+      assert {^e, []} = PublicEvent.set_owner(e, 5161, 6, 0)
+      {done, _} = PublicEvent.finish(e, :success, 5)
+      assert {^done, []} = PublicEvent.set_count(done, 5170, 5, 6)
+    end
+
+    test "a round's winner is the owning team of its objective, sent as capture point status data (type 2)" do
+      {e, _} = PublicEvent.new(Data.template(876), definition(876), 0)
+      assert e.objectives[5173].status == :active
+
+      view = PublicEvent.objective_view(e, e.objectives[5173], 0)
+      assert %{data_type: 2, team: 0} = view.status
+
+      {e, []} = PublicEvent.set_owner(e, 5173, 7, 10)
+      assert %{data_type: 2, team: 7} = PublicEvent.objective_view(e, e.objectives[5173], 10).status
+      # the other rounds are not owned
+      assert %{data_type: 2, team: 0} = PublicEvent.objective_view(e, e.objectives[5174], 10).status
+      assert PublicEvent.summary(e, 10).objective_states |> Enum.find(&(&1.id == 5173)) |> Map.fetch!(:owner) == 7
+
+      # and the packet the client reads
+      {_e, out} = PublicEvent.tick(e, 1_000)
+      assert [%{objective: %{id: 5173, status: %{data_type: 2, team: 7}}}] = packets(out, World.ServerPublicEventObjectiveUpdate)
+    end
+
+    test "the preparation timer succeeds after its 60 seconds; the event does not end with it" do
+      {e, _} = PublicEvent.new(Data.template(876), definition(876), 0)
+      {e, _} = PublicEvent.tick(e, 59_000)
+      assert e.objectives[5157].status == :active
+      {e, _} = PublicEvent.tick(e, 60_000)
+      assert e.objectives[5157].status == :succeeded
+      assert e.status == :active
     end
   end
 

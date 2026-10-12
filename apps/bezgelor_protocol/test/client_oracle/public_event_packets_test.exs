@@ -142,6 +142,27 @@ defmodule BezgelorProtocol.ClientOracle.PublicEventPacketsTest do
     assert struct =~ hex32(774) <> "00000000" <> hex32(1) <> hex32(5)
   end
 
+  test "ServerPublicEventObjectiveUpdate of a capture point objective: the owning team as status data (Halls of the Bloodsworn's round winners)" do
+    # Objective 5173 "Rounds 1" owned by Blue (public event team 7), 5174 owned by nobody (0): data type 2, a team u32.
+    for team <- [0, 6, 7] do
+      struct =
+        check(%World.ServerPublicEventObjectiveUpdate{
+          objective: objective(5173, %{status: %{status: :active, count: 100, ratio: 1.0, data_type: 2, team: team}})
+        })
+
+      assert struct =~ hex32(5173)
+    end
+
+    check(%World.ServerPublicEventObjectiveStatusUpdate{
+      objective_id: 5174,
+      status: %{status: :succeeded, count: 100, data_type: 2, team: 6}
+    })
+
+    # the victory points of 5170 "Red Team Points": a count of 1000, set from 0
+    struct = check(%World.ServerPublicEventObjectiveUpdate{objective: objective(5170, %{status: %{status: :active, count: 640}})})
+    assert struct =~ hex32(5170) <> "00000000" <> hex32(1) <> hex32(640)
+  end
+
   test "ServerPublicEventObjectiveNotificationMode" do
     check(%World.ServerPublicEventObjectiveNotificationMode{objective_id: 773, mode: 1})
   end

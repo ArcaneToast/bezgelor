@@ -146,10 +146,17 @@ defmodule BezgelorPortalWeb.Admin.MatchingLive do
   defp team_class(_), do: "badge-ghost"
   defp winner_label(:draw), do: "draw"
   defp winner_label(team), do: team_label(team)
-  # PublicEventObjective 775 and 776 (Walatiki Temple's masks).
-  defp objective_label(775), do: "Red masks"
-  defp objective_label(776), do: "Blue masks"
-  defp objective_label(id), do: "objective #{id}"
+  # The scoreboard's objectives as one line each, or nil to leave one out:
+  # PublicEventObjective 775 and 776 (Walatiki Temple's masks), 5170 and 5171 (Halls of the Bloodsworn's
+  # victory points), 5173, 5174 and 5203 (its rounds, shown once a team has won one: owner 6 Red, 7 Blue).
+  defp objective_text(%{id: 775} = o), do: "Red masks #{o.count}/#{o.required}"
+  defp objective_text(%{id: 776} = o), do: "Blue masks #{o.count}/#{o.required}"
+  defp objective_text(%{id: 5170} = o), do: "Red points #{o.count}/#{o.required}"
+  defp objective_text(%{id: 5171} = o), do: "Blue points #{o.count}/#{o.required}"
+  defp objective_text(%{id: id, owner: owner}) when id in [5173, 5174, 5203] and owner in [6, 7],
+    do: "round #{Enum.find_index([5173, 5174, 5203], &(&1 == id)) + 1}: #{if owner == 6, do: "Red", else: "Blue"}"
+
+  defp objective_text(_), do: nil
   defp total(stats, key), do: stats |> Map.values() |> Enum.map(&Map.get(&1, key, 0)) |> Enum.sum()
   defp now_ms, do: System.monotonic_time(:millisecond)
 
@@ -368,7 +375,7 @@ defmodule BezgelorPortalWeb.Admin.MatchingLive do
                           winner: {winner_label(m.pvp.winner)} ({m.pvp.reason})
                         </span>
                         <div :if={m.live} class="text-xs text-base-content/70">
-                          <span :for={o <- m.live.objectives} class="mr-2">{objective_label(o.id)} {o.count}/{o.required}</span>
+                          <span :for={text <- Enum.reject(Enum.map(m.live.objectives, &objective_text/1), &is_nil/1)} class="mr-2">{text}</span>
                           <span class="mr-2">kills {total(m.live.stats, :kills)}</span>
                           <span>deaths {total(m.live.stats, :deaths)}</span>
                         </div>
