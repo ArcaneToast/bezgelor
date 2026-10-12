@@ -304,7 +304,7 @@ defmodule BezgelorWorld.Scripts.HallsOfTheBloodsworn do
   defp translate({:regroup, round, _swapped?}, _hold, _ctx, _extra) do
     starts =
       for team <- [0, 1] do
-        {:pvp, :start, team, BezgelorData.Instances.start(instance(), Hold.side(round, team))}
+        {:pvp, :start, team, BezgelorData.Instances.team_start(instance(), Hold.side(round, team))}
       end
 
     starts ++

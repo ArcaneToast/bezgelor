@@ -68,8 +68,8 @@ defmodule BezgelorWorld.Pvp.RulesTest do
       assert BezgelorData.Instances.validate(doc) == []
       assert BezgelorData.Instances.kind(doc) == :pvp
       assert BezgelorData.Instances.max_players(doc) == 20
-      a = BezgelorData.Instances.start(doc, 0)
-      b = BezgelorData.Instances.start(doc, 1)
+      a = BezgelorData.Instances.team_start(doc, 0)
+      b = BezgelorData.Instances.team_start(doc, 1)
       assert elem(a.position, 2) > 1_250 and elem(b.position, 2) < 650
       assert doc["public_event_ids"] == [877, 876]
 
