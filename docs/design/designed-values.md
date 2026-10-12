@@ -1954,6 +1954,83 @@ are not listed.
   screen until each plot's internal state allows it; NF's values are known to
   load. Status: designed; client check (loading screen).
 
+## Tradeskills, gathering and crafting
+
+Research: `docs/research/2026-10-11-crafting.md`. Values the client gives
+(TradeskillTier XP, relearn costs, the two-primary limit of the trainer UI,
+schematic materials and outputs, the grid's variant rule, harvest node
+prerequisites, the satchel stack limit 250 of RewardPropertyPremiumModifier
+85) are not listed.
+
+- **Relearn cooldown 24 hours after a swap; a character's first swap has
+  none.** The client reads the cooldown (seconds) and shows days; no table
+  holds its length. Basis: retail accounts (one swap a day; the first switch
+  free). Where: `Tradeskills.Rules:@relearn_cooldown_s`. Status: designed; to tune.
+- **Dropping a primary tradeskill keeps its XP**; relearning brings it back
+  (at its tier's TradeskillTier.relearnCost in a swap). Basis: the relearn
+  cost being per tier implies retained progress; retail accounts. Where:
+  `Tradeskills.Rules.learn/4`. Status: designed.
+- **Every character knows Cooking, Farmer and Runecrafting** (hobby or
+  auto-learn flags), granted at world entry; Fishing (hobby, no schematics or
+  XP, never released) is not. Where: `Tradeskills.Rules:@granted`. Status:
+  designed.
+- **XP is capped at the top tier's requiredXp.** Where:
+  `Tradeskills.Rules.max_xp/1`. Status: designed.
+- **Craft XP is the craftXp of the schematic's own tier** (lower tiers give
+  their smaller XP; tier-0 schematics give tier 1's); **harvest XP is the
+  node tier's craftXp** (equal to its learn, first-craft and quest XP). No
+  decay or first-craft bonus. Where: `Tradeskills.Rules.craft_xp/2`,
+  `harvest_xp/2`. Status: designed.
+- **Harvest yields** (no client loot data): primary material of the node's
+  tradeskill and tier 2-4 always, secondary 25% (1), rare 5% (1); Mining:
+  chunk / crystal / gem; Relic Hunter: Omni-Plasm / Eldan part / reclaimed
+  relic (tiers 2-5); Survivalist: wood; Farmer: the plant named like the node
+  ("Overgrown" nodes 3-6). Basis: TradeskillMaterial categories and order.
+  Where: `Harvest.Yields`. Status: designed; to tune.
+- **A gathered node is gone for everyone and returns after 3-5 minutes**
+  (random). Where: `Zone.Harvest:@respawn_ms`. Status: designed; to tune.
+- **The gatherer alone owns the yield** (the group HarvestLootRule is not
+  applied). Where: `Zone.Loot.harvested/4`. Status: designed.
+- **Harvest reach is the service reach** (GameFormula 237, 20 units); no
+  harvesting cast or tool (Laser Pickaxe, Relic Blaster, Chainsaw) is
+  required. Where: `Zone.Harvest`, `Interaction.range/0`. Status: designed;
+  client check (the client may cast its own gather spell).
+- **Looted and harvested materials go to the supply satchel first** while
+  their slot has room; crafting takes from the satchel first, then the bags.
+  Basis: retail behaviour (the satchel fills from gathering). Where:
+  `Zone.Loot.to_satchel/4`, `Crafting.Materials.plan/4`. Status: designed.
+- **A grid additive lands at a uniformly random point of its radius around
+  the estimate.** The client draws the circle; the server owns the cursor.
+  Where: `Crafting.Grid.apply_additive/3`. Status: designed; client check.
+- **Discoverable variant coordinates**: per character, chosen when the parent
+  is first crafted, at a random distance in the `vectorX`..`vectorY` band
+  and within 22.5 degrees of `discoverableAngle` (counter-clockwise from +X).
+  Where: `Crafting.Grid.discovery_point/2`. Status: designed (angle convention
+  and spread are a guess; client check).
+- **Hot/cold thresholds**: Hot within 1.0 of the nearest undiscovered
+  variant's circle, Warm within 2.5, else Cold; direction 8-way with north
+  +Y. Where: `Crafting.Grid:@hot/@warm`. Status: designed; to tune.
+- **A grid miss crafts the base schematic** (pass, base output); failXp is
+  not used for grid crafts. Where: `Crafting.outcome/4`. Status: designed.
+- **Materials and additives are taken when the craft completes**, not when it
+  starts; abandoning takes nothing; additives cost no credits (the client's
+  AdditiveCost modifier is not sent). Where: `Crafting`. Status: designed.
+- **A refused completion ends the client's craft with a fail (no item, no
+  XP)**, so its window doesn't wait. Where: `Handler.TradeskillHandler`.
+  Status: designed.
+- **Circuit (gear) crafts make the base item**: the circuit's stat choices,
+  microchips and overcharge failure are not modelled; a power core is taken
+  if the player has one. Where: `Crafting.complete/3`. Status: designed
+  (remaining work).
+- **Runecrafting and universal (Master Craftsman) schematics take any
+  crafting station** (no engraving station or Master Craftsman is spawned).
+  Where: `Crafting.station_ok?/3`. Status: designed.
+- **At most 100 crafts per auto-craft message.** Where:
+  `Crafting:@max_count`. Status: designed.
+- **Harvest nodes, mailboxes, bind points, portals and crafting stations
+  skip the creature AI tick** (no aggro scan). Where:
+  `Zone.Creatures.plain_object?/1`. Status: designed (performance).
+
 ## Admin portal
 
 - **Loot page permissions:** `loot.view` (tables, simulator, recent drops;
