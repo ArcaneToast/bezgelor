@@ -481,7 +481,11 @@ defmodule BezgelorWorld.Crafting do
         Events.emit(:craft_failed, Map.merge(event_fields, %{kind: order.kind, fail_chance: Map.get(circuit, :fail_chance)}))
     end
 
-    :telemetry.execute([:bezgelor, :craft, if(result == :pass, do: :completed, else: :failed)], %{count: order.count, xp: xp}, %{kind: order.kind, tradeskill_id: ts})
+    if result == :pass do
+      :telemetry.execute([:bezgelor, :craft, :completed], %{count: order.count, xp: xp}, %{kind: order.kind, tradeskill_id: ts})
+    else
+      :telemetry.execute([:bezgelor, :craft, :failed], %{count: order.count, xp: xp}, %{kind: order.kind, tradeskill_id: ts})
+    end
 
     Logger.info(
       "[Crafting] #{ctx.character[:name] || cid} #{if result == :pass, do: "crafted", else: "FAILED a craft, got"} #{output_count} x item #{output_item} " <>

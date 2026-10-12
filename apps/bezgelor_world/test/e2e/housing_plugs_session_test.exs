@@ -183,6 +183,12 @@ defmodule BezgelorWorld.E2E.HousingPlugsSessionTest do
     {:ok, _} = BezgelorDb.Inventory.modify_currency(cid, :gold, 50_000)
     {:ok, _} = Tradeskills.learn(%{id: cid, name: who.character.name}, 13, 0)
 
+    # Mining needs a Laser Pickaxe in the tool slot (Novice's, EquippedItem 6)
+    {:ok, model} = cid |> BezgelorWorld.Inventory.load() |> BezgelorWorld.Inventory.create(12_631, 1, :admin)
+    {:ok, _} = BezgelorWorld.Inventory.commit(model)
+    pickaxe = cid |> BezgelorDb.Inventory.get_items() |> Enum.find(&(&1.item_id == 12_631))
+    {:ok, _} = BezgelorDb.Inventory.move_item(pickaxe, :equipped, 0, 6)
+
     {client, rid} = enter(port, who)
     client = chat(client, "!house")
     {client, <<low, high, _::binary>>} = TestClient.expect(client, :server_change_world, 30_000)
