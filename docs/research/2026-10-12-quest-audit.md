@@ -74,6 +74,11 @@ evidence, what bezgelor did before, a verdict and the action taken.
    drop additional quest items", PN-02/03/2015). (B19)
 10. **A heal reaches a friendly creature** (M.A.C., #103): heals landed on
     players only, so "heal M.A.C. to full" could not be done by a player. (C16)
+12. **Creatures a script spawns without a faction can be hurt.** The Soldier
+    holdouts' waves and the public events' units were given faction 219 (friendly
+    to everyone) and took no damage from players: 20 to 30 fights per day-one
+    run lasted the full 60 seconds. They take their Creature2 faction now (the
+    biggest single cause of the slow day one, see the last section). (B23)
 11. **The Combat Training Room's dummies are credited by their script only**:
     talking to M.A.C. completed "heal M.A.C."; the Holo-Assailants (level 50)
     killed the level 8 player who hit them; they don't hit back now. (C17)
@@ -106,7 +111,7 @@ reaches 15.
 |---|---|---|---|---|---|
 | B1 | Kill objectives credit the killer and everyone on the threat list | NF `RewardKiller`; "Quests throughout Nexus have been re-evaluated to allow for group credit while achieving objectives in a party" (PN-02/03/2015). | The killing blow, the creature's participants, and group members near the kill (`Group.ZoneHooks`). | matches | Zone tests |
 | B2 | Dynamic (per mille) kill objectives; the last kill completes | NF per mille (`1/count x 1000`, never reaches 1000 for some counts). | `floor(kills x 1000 / count)`, 1000 on the last. | matches (NF deviation, fixed earlier) | Property test |
-| B3 | Progress never exceeds the objective's count | Invariant. | Capped. | matches | Property: 400 random sequences over 1,100 real quests |
+| B3 | Progress never exceeds the objective's count | Invariant. | Capped. | matches | Property: 400 random sequences over about 1,700 real quests |
 | B4 | Achieved exactly when every objective is complete | Invariant. | Same. | matches | same |
 | B5 | ActivateEntity credited by activation, interaction or a TargetGroup | NF `ClientEntityInteractionHandler`; the client's marker matcher ignores `data` and matches the TargetGroup (derived, earlier work). | Same. | matches | Zone tests |
 | B6 | EnterArea / marker objectives by position | The trigger volumes are in map files we don't have. | Inside a WorldLocation2 marker (radius at least 15, height 20). | unknown | Designed; client check Q1 |
@@ -126,6 +131,7 @@ reaches 15.
 | B20 | Timed quests and objectives | T:Quest2 `maxTimeAllowedMS` (10 quests up to level 16), T:QuestObjective (15). | Not ported. | differs, filed (#156) | none yet |
 | B21 | Training Room objectives | T:QuestObjective (types 17 and 5 with TargetGroups of M.A.C. and the Holo-Assailants). | Pressing F or talking credited them. | **fixed** | `@scripted_dummies` |
 | B22 | CompleteEvent objectives | T:QuestObjective type 25; the events live in PublicEvent.tbl rows 336-338 on housing maps. | Marker stand-ins for 6 of 7 quests; "Primal Extraction" had none (#95). | **fixed** (designed stand-in) | A CompleteEvent with no event and no marker completes with the step before it. Zone test. |
+| B23 | Creatures a script spawns (holdout waves, event units) | `Creatures.spawn_dynamic/2` gave them faction 0; `ServerEntityCreate.creature_factions/1` reads 0 as "none" and uses 219, friendly to every faction. | A player's hits did nothing (the damage rule is `can_attack?(victim, caster)`): 20 to 30 fights a run ended by the 60 s timeout, and holdouts were only ever won by the defenders. | **fixed** | The Creature2 row's `factionId` when the spawn names none. Unit test. |
 
 ## C. Turn-in and rewards
 
@@ -247,7 +253,7 @@ dungeons, adventures, path missions and the other zones come in.
 
 | Kind | File | Count |
 |---|---|---|
-| Property (progress bounds, Achieved, idempotent turn-in, abandon, limit) | `test/quest/quest_invariants_test.exs` | 5 properties, 1 test |
+| Property (progress bounds, Achieved, idempotent turn-in, abandon, limit), over about 1,700 real quests | `test/quest/quest_invariants_test.exs` | 5 properties, 1 test |
 | Unit (exclusive alternatives) | same | 1 |
 | DB: atomic turn-in, relog, failure injection at the experience, the credits and the record | `test/quest/turn_in_atomic_test.exs` | 5 |
 | Zone: plain activation, no prompt, optional objective, Primal Extraction | `test/quest/audit_fixes_test.exs` | 5 |

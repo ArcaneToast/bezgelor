@@ -67,6 +67,8 @@ defmodule BezgelorWorld.DayOne.Bot do
             # Quest abilities on the tracker (ServerQuestSpellShortcut): %{{spell4_id, objective_id} => true}.
             quest_spells: MapSet.new(),
             deaths: 0,
+            # Creatures (Creature2 ids) that took no damage for a whole futile fight: not fought again.
+            futile: MapSet.new(),
             visited_worlds: [],
             last_progress_ms: 0,
             # Every packet received, numbered (newest first, the last 4000), so
@@ -1159,7 +1161,12 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   # A live creature of `ids`: near the objective's markers, else the nearest spawn.
   defp target_for(s, quest, objective, ids) do
-    ids = Enum.uniq(ids)
+    ids = ids |> Enum.uniq() |> Enum.reject(&MapSet.member?(s.futile, &1))
+
+    if ids == [], do: {:error, s}, else: target_for_ids(s, quest, objective, ids)
+  end
+
+  defp target_for_ids(s, quest, objective, ids) do
 
     case nearest_live(s, ids, 150.0) do
       nil ->
@@ -1283,7 +1290,16 @@ defmodule BezgelorWorld.DayOne.Bot do
   @max_hops 4
 
   defp usable_target(s, quest, objective, ids, used, hops \\ 0) do
-    set = MapSet.new(ids)
+    set = MapSet.new(Enum.reject(ids, &MapSet.member?(s.futile, &1)))
+
+    if MapSet.size(set) == 0 do
+      {:error, s}
+    else
+      usable_target_in(s, quest, objective, ids, used, hops, set)
+    end
+  end
+
+  defp usable_target_in(s, quest, objective, ids, used, hops, set) do
 
     near =
       s
@@ -1548,6 +1564,14 @@ defmodule BezgelorWorld.DayOne.Bot do
       end
 
     s = %{s | report: s.report |> Report.count(:"fights_#{outcome}") |> Report.count(:"fight_secs_#{outcome}", secs)}
+
+    # Not hurt at all in the whole fight: a target that can't be (an object's crystal,
+    # an unattackable quest target). The first runs fought the same crystal 40 times.
+    s =
+      if outcome == :futile and c0 != nil and c1 != nil and c0.entity.health == c1.entity.health and
+           c0.entity.creature_id not in BezgelorWorld.Scripts.CombatTrainingRoom.dummies(),
+        do: %{s | futile: MapSet.put(s.futile, c0.entity.creature_id)},
+        else: s
 
     if outcome in [:timeout, :died, :futile] and Map.get(s.report.counters, :fight_notes, 0) < 40 and c0 != nil do
       hp = fn c -> if c, do: "#{c.entity.health}/#{c.entity.max_health}", else: "gone" end
