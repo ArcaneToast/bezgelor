@@ -153,6 +153,61 @@ defmodule BezgelorWorld.Pvp.Rules do
     Map.merge(base, Map.new(Application.get_env(:bezgelor_world, :pvp_mask, [])))
   end
 
+  # -- Halls of the Bloodsworn ----------------------------------------------------------------
+
+  @doc """
+  Hold the Line's rules (docs/research/2026-10-12-battlegrounds.md, "Halls of the
+  Bloodsworn"). Each value says where it comes from:
+
+    * `rounds_to_win` 2 and `max_rounds` 3 (derived: the map's description "The
+      first team to win two rounds wins the match!"; the round objectives 5173,
+      5174, 5203);
+    * `pool` 1000 (derived: the victory pool objectives 5170 and 5171);
+    * the first round follows the game type's preparation (60 s, objective 5157);
+      between rounds there are `between_rounds_ms` 30 000 (derived: objectives
+      5159 and 5175, count 30 000), of which the last `between_prep_ms` 20 000
+      are the preparation (derived: their `failureTimeMs`) and the first
+      `round_end_ms` (guess: the difference, 10 s) the round-over pause, in which
+      the winner is shown and nobody can be hurt;
+    * `point_rate` 3 victory points per second for each control point a team
+      owns (guess: sized so that a team holding all three wins a round in
+      about 111 s and the best of three fits the game type's 10 minutes);
+    * `capture_radius` 10 (guess), `owner_needs` the strict majority of living
+      players on the point (derived: text 742164, "The team with more people on
+      the Control Point owns it");
+    * `ejector_range` 5 and `ejector_cast_ms` 3 000 (derived: Creature2 73162);
+      `ejector_push` 30 m (derived: Spell4 84056, ForcedMove away), but a player
+      is put just outside the point (`ejector_clearance` 4 m beyond its radius;
+      guess: the hall's walls are not known to the server);
+      `ejector_burst` 20 victory points for each enemy blasted off the point
+      (guess: the description says "a burst of Victory Points");
+      `ejector_initial_ms` 30 000 until a panel first "initializes" in a round and
+      `ejector_cooldown_ms` 60 000 until it can be used again (guess).
+
+  Config `:pvp_hold` (a keyword list) overrides any of them, for tests and operators.
+  """
+  def hold do
+    base = %{
+      rounds_to_win: 2,
+      max_rounds: 3,
+      pool: 1_000,
+      between_rounds_ms: 30_000,
+      between_prep_ms: 20_000,
+      round_end_ms: 10_000,
+      point_rate: 3,
+      capture_radius: 10.0,
+      ejector_range: 5.0,
+      ejector_cast_ms: 3_000,
+      ejector_push: 30.0,
+      ejector_clearance: 4.0,
+      ejector_burst: 20,
+      ejector_initial_ms: 30_000,
+      ejector_cooldown_ms: 60_000
+    }
+
+    Map.merge(base, Map.new(Application.get_env(:bezgelor_world, :pvp_hold, [])))
+  end
+
   # -- rewards --------------------------------------------------------------------------------
 
   @prestige 5

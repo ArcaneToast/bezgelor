@@ -217,10 +217,10 @@ defmodule BezgelorPortalWeb.Admin.MatchingLiveTest do
 
   describe "battlegrounds" do
     # A running Walatiki Temple match of two players (Red and Blue), in preparation.
-    defp seed_battleground do
+    defp seed_battleground(map_id \\ 27) do
       :sys.replace_state(Manager, fn state ->
         now = System.monotonic_time(:millisecond)
-        map = BezgelorWorld.Matching.Data.map(27)
+        map = BezgelorWorld.Matching.Data.map(map_id)
         core = Core.new(map: fn id -> if id == map.id, do: map end, available?: fn _ -> true end, shuffle: & &1)
 
         {core, effects} = Core.force_match(core, [player(20, 1, "Redfang", 10), player(21, 1, "Bluebolt", 10)], map.id, now)
@@ -252,6 +252,16 @@ defmodule BezgelorPortalWeb.Admin.MatchingLiveTest do
       send(view.pid, :refresh)
       assert render(view) =~ "winner: Blue (completed)"
       assert has_element?(view, "#match-#{id}")
+    end
+
+    test "Halls of the Bloodsworn is listed as a battleground like Walatiki Temple", %{conn: conn} do
+      seed_battleground(99)
+      {:ok, view, _html} = live(conn, ~p"/admin/matching")
+
+      assert has_element?(view, "#matches", "Halls of the Bloodsworn")
+      assert has_element?(view, "#matches .badge-error", "Red")
+      assert has_element?(view, "#matches .badge-info", "Blue")
+      assert has_element?(view, "[id^=battleground-]", "preparation")
     end
 
     test "close match works for a battleground", %{conn: conn} do

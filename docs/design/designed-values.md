@@ -3387,10 +3387,11 @@ Expeditions (`Scripts.Expedition`, `public_event_expeditions.json`,
   mining-charge medal (4696) is not offered (no objects).** Status: designed
   (guess labels in the data).
 
-## Battlegrounds (Walatiki Temple)
+## Battlegrounds (Walatiki Temple, Halls of the Bloodsworn)
 
 Rated and unrated battlegrounds in the group finder (`Matching.Pvp`,
-`BezgelorWorld.Pvp.*`, `Zone.PvpHooks`, `Scripts.WalatikiTemple`;
+`BezgelorWorld.Pvp.*`, `Zone.PvpHooks`, `Scripts.WalatikiTemple`,
+`Scripts.HallsOfTheBloodsworn`;
 docs/research/2026-10-12-battlegrounds.md). Each entry names its source:
 **derived** (a client table or the client's Lua says it), **reference** (the
 public record, a 2014 guide) or **guess**. NF means NexusForever.
@@ -3531,10 +3532,120 @@ public record, a 2014 guide) or **guess**. NF means NexusForever.
   Basis: derived teams; the rest designed. Where: `public_event_pvp.json`,
   `Zone.PublicEvents`. Status: designed.
 
+### Halls of the Bloodsworn: Hold the Line
+
+`Pvp.Hold` (pure rules), `Scripts.HallsOfTheBloodsworn`, instance data
+`halls-of-the-bloodsworn.json`, events 877 and 876 (`public_event_pvp.json`);
+the values are `Pvp.Rules.hold/0` (config `:pvp_hold` overrides each).
+
+- **Which game: the Reloaded Hold the Line (three control points that give
+  victory points to the team with more players on them, ejector panels, best of
+  three rounds), not the older attack-and-defend (three phases of three
+  points; the attackers must take them, the team that does it quickest wins).**
+  Basis: derived. The client's own description of the map (text 742596,
+  "Occupy the Control Points to gain Victory Points. Activate the Ejector Panels
+  to blast your enemies off the Control Point and gain a burst of Victory Points.
+  The first team to win two rounds wins the match!"), the objectives 5161-5164 and
+  5170-5172 (Center, East, West Control Point; Red and Blue Team Points), the
+  creatures 73161 "Control Point" and 73162 "Ejector Panel" and the ejector spells
+  84055 and 84056 describe it. The older rules survive only as deprecated
+  strings (text 98884, "The blue team must capture 3 control points while the red
+  team must defend for 10 minutes") and in unused Lua (`PvP_HTL_TimeToBeat`).
+  Where: `Pvp.Hold`. Status: derived (the old version is a leftover issue).
+- **Rounds: the first team with two rounds wins; at most three are played; a drawn
+  round counts for nobody.** Basis: derived (the description above; the round
+  objectives 5173, 5174, 5203 "Rounds 1, 2, 3"). Where: `Pvp.Rules.hold/0`
+  (`rounds_to_win`, `max_rounds`). Status: derived.
+- **A round is won by the first team to 1000 victory points.** Basis: derived
+  (objectives 5170 and 5171, victory pool, count 1000). Level on the same tick: the
+  team with more points, then more control points, else the round is drawn. Where:
+  `Pvp.Hold.round_leader/1`. Status: derived; the tie-break is a guess.
+- **Every control point a team owns gives it 3 victory points a second.** Basis:
+  guess (the tables give none): a team holding all three wins a round in about
+  111 s, one holding two against one in about 250 s, so a best of three fits the
+  game type's 10 minutes. Where: `Rules.hold/0` (`point_rate`). Status: to tune.
+- **Owning a point: the team with strictly more living players on it (within 10
+  units in the plane and 8 above or below its floor); a tie, or nobody, changes
+  nothing; it is decided once a second.** Basis: the rule is derived (text 742164,
+  "The team with more people on the Control Point owns it"); the radius, living
+  players only, the tie and the one second step are guesses. A point is neutral
+  until captured; every round starts with all three neutral. Where:
+  `Pvp.Hold.tick/3`, `Scripts.HallsOfTheBloodsworn.presence/3`. Status: guess for
+  the details.
+- **Time: the first round follows the game type's preparation (60 s, objective
+  5157). Between rounds there are 30 s (objectives 5159 and 5175, count 30000):
+  10 s in which the winner is shown and nobody can be hurt (a truce), then the
+  sides swap and everybody is sent to their start for a 20 s preparation (the
+  objectives' `failureTimeMs` 20000); the next round starts after it.** Basis: the
+  30 s and the 20 s are derived, the split into 10 s and 20 s is the difference
+  (guess). Where: `Rules.hold/0` (`round_end_ms`, `between_prep_ms`). Status:
+  derived, guess for the split.
+- **The sides swap every round: the first team starts at the north end of the hall
+  (Start A) in rounds 1 and 3, at the south end in round 2.** Basis: guess; the
+  tables only say "Rounds 1/2/3" and the old rules had the teams swap roles.
+  Everybody is sent to the new start (a teleport within the instance: the client
+  reloads the map, as for a respawn wave), the dead come back with full health, and
+  later respawn waves use the new starts. Where: `Pvp.Hold.side/2`,
+  `Zone.PvpHooks.set_start/3`, `regroup/2`. Status: guess (client test).
+- **Ejector panels: one next to each point, used by a player with the 3 second
+  cast at range 5; the enemy players on the point are thrown just outside it (4
+  units beyond its radius, directly away from its centre) and the team gets 20
+  victory points for each; the panel is ready 30 s into a round and again 60 s
+  after each use, and says so ("The Central Ejector Panel has initialized!"). Using
+  one with no enemy on the point gets nothing and uses it up. Any player may use
+  any panel.** Basis: the cast and the range are derived (Creature2 73162); the
+  spell throws enemies 30 m away from the caster (Spell4 84056, ForcedMove away) but
+  the server does not know the hall's walls, so it puts them just off the point;
+  the burst per enemy, the two timers and the open use are guesses. Where:
+  `Pvp.Hold.fire_panel/5`, `Scripts.HallsOfTheBloodsworn.fire/5`. Status: to tune.
+- **At the time limit (the game type's 10 minutes, which also cover the breaks) the
+  team with more rounds wins, then the one with more victory points over the whole
+  match, else it is a draw.** Basis: guess (NF always declares a draw). Where:
+  `Pvp.Hold.expire/1`. Status: NF deviation.
+- **Scoreboard and rewards: every player on a point when their team captures it
+  gets one "Secondary Control Points Captured" (the event's custom stat 0, the
+  `objectives` stat), which pays 10 Prestige like a mask. The kill, death, damage and
+  healing columns are the shared ones.** Basis: the stat's name is derived; that it
+  counts every capture (the name says "secondary") and the credit to everyone present
+  are guesses. Where: `Scripts.HallsOfTheBloodsworn`. Status: to tune.
+- **The tracker: LuaEvents `PvP_HTL_PrepPhase` (75, true when a preparation begins,
+  false when a round does) and `PVP_BG_HALLS_ROUND_WINNER` (106, the round and the
+  winning team 6 or 7, 0 for a draw); the victory points are the counts of objectives
+  5170 and 5171, set (not added) and reset every round; a round's winner is the
+  owning team of 5173, 5174 or 5203 (status data type 2, the team), which is what
+  the tracker's round dots read.** Basis: derived from `MatchTracker.lua` and
+  `LuaEvent.tbl`; the meaning of 106's arguments is a guess (the Lua reads the
+  objectives instead). Not sent: `PvP_HTL_TimeToBeat` (62; the Lua registers a handler
+  it does not define), `PvP_HTL_Respawn` (63; its hint arrow is never set),
+  `PvP_HTL_CaptureModifier` (74; only stored) and `PVP_BG_HALLS_R2_WINNER`/`R3_WINNER`
+  (107, 108; no handler). Where: `Scripts.HallsOfTheBloodsworn`,
+  `PublicEvent.set_count/4`, `set_owner/4`. Status: derived, guess for 106.
+- **Chat lines: "The Red Team has won the round!" and "The Red Team has activated
+  the Central Ejector Panel!" (the client's texts 744598/9, 750611-21) and "The
+  Central Ejector Panel has initialized!" (744600-2) go to everyone in the match as
+  system chat.** Basis: guess; the table has the texts and nothing says how retail
+  delivered them. Where: `Scripts.HallsOfTheBloodsworn`. Status: designed.
+- **Public events 877 (Hold the Line) and 876 (its sub event) start with the
+  preparation and take every player of the instance; 877's players join the team of
+  their temporary faction; neither pays a public event reward.** Basis: derived
+  teams, designed otherwise. Where: `public_event_pvp.json`. Status: designed.
+- **Nobody can be hurt between rounds (a truce) and all rounds' objects are
+  invulnerable.** Basis: guess. Where: `Zone.PvpHooks.set_truce/2`. Status: designed.
+- **Positions: the starts at the two ends of the hall (WorldLocation2 51426 at
+  z=1305 and 51431 at z=600, facing the middle), the control points in the middle
+  of the hall (the centre on its axis, East and West 79 units either side, the
+  offset of WorldLocation2 52751 and 52752), radius 10, the ejector panels 10 units
+  from each point.** Basis: guess; the table does not label its WorldLocation2 rows
+  (the rows 52751 and 52752 themselves are not symmetric between the two ends, so
+  they are not used as they are). Where:
+  `priv/data/instances/halls-of-the-bloodsworn.json`. Status: guess (the first thing
+  to check in the client).
+
 ### Rewards, PvP Power and Defense
 
 - **Reward: Prestige 100 for a win, 60 for a draw, 40 for a loss, plus 2 per
-  kill, 1 per assist and 10 per mask placed; experience and credits as a quest
+  kill, 1 per assist and 10 per objective (a mask placed, a control point
+  captured); experience and credits as a quest
   of difficulty 4 (win) or 3 at the player's level.** Basis: guess; the tables
   name the reward rotation content (38 to 40) but give no figures, and retail
   values are not on record. Prestige is currency 5 (cap 12000 in `CurrencyType`).

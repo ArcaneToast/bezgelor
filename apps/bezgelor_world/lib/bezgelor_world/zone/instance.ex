@@ -3386,6 +3386,9 @@ defmodule BezgelorWorld.Zone.Instance do
     state
   end
 
+  # A script's push (Halls of the Bloodsworn's ejector panels): the same SetPosition as a ForcedMove.
+  defp script_effect(state, {:forced_move, guid, position}), do: forced_move(state, guid, position)
+
   # Take an aura off a player (a mask carrier who scored or died).
   defp script_effect(state, {:remove_aura, guid, spell4_id}),
     do: change_player_auras(state, guid, &PlayerAuras.remove(&1, guid, {:spell4, spell4_id}, :script))

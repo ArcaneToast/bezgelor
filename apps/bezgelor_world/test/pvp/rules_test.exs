@@ -56,6 +56,30 @@ defmodule BezgelorWorld.Pvp.RulesTest do
       refute data.available?(data.map(1))
     end
 
+    test "Halls of the Bloodsworn is available to the queue (maps 99 and 104); the rated map 105 is not" do
+      data = BezgelorWorld.Matching.Data
+      assert data.available?(data.map(99))
+      assert data.available?(data.map(104))
+      refute data.available?(data.map(105))
+    end
+
+    test "the Halls' instance data is valid, with a start at each end of the hall and the control points between" do
+      doc = BezgelorData.Instances.for_world(3449)
+      assert BezgelorData.Instances.validate(doc) == []
+      assert BezgelorData.Instances.kind(doc) == :pvp
+      assert BezgelorData.Instances.max_players(doc) == 20
+      a = BezgelorData.Instances.team_start(doc, 0)
+      b = BezgelorData.Instances.team_start(doc, 1)
+      assert elem(a.position, 2) > 1_250 and elem(b.position, 2) < 650
+      assert doc["public_event_ids"] == [877, 876]
+
+      points = doc["pvp"]["control_points"]
+      assert Enum.map(points, & &1["id"]) == ["center", "east", "west"]
+      assert Enum.map(points, & &1["objective_id"]) == [5162, 5163, 5164]
+      assert Enum.all?(points, fn p -> [_, _, z] = p["position"]; z < 1_305 and z > 600 end)
+      assert Enum.map(doc["pvp"]["ejector_panels"], & &1["point"]) == ["center", "east", "west"]
+    end
+
     test "the instance data is valid, with a start for each team" do
       doc = BezgelorData.Instances.for_world(797)
       assert BezgelorData.Instances.validate(doc) == []

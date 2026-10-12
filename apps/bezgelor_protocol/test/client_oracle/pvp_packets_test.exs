@@ -85,6 +85,22 @@ defmodule BezgelorProtocol.ClientOracle.PvpPacketsTest do
       assert String.starts_with?(struct, hex32(62) <> hex32(2))
     end
 
+    test "Halls of the Bloodsworn's PvP_HTL_PrepPhase (75, a bool) and PVP_BG_HALLS_ROUND_WINNER (106, the round and the winning team)" do
+      for flag <- [true, false] do
+        {payload, struct} = check(%W.ServerQuestLuaEvent{event_id: 75, args: [flag]})
+        # 14 + 32 + (32 + 1) = 79 bits
+        assert byte_size(payload) == 10
+        assert String.starts_with?(struct, hex32(75) <> hex32(1))
+      end
+
+      for {round, winner} <- [{1, 6}, {2, 7}, {3, 0}] do
+        {payload, struct} = check(%W.ServerQuestLuaEvent{event_id: 106, args: [round, winner]})
+        # 14 + 32 + 2 * (32 + 32) = 174 bits
+        assert byte_size(payload) == 22
+        assert String.starts_with?(struct, hex32(106) <> hex32(2))
+      end
+    end
+
     test "no arguments" do
       {payload, struct} = check(%W.ServerQuestLuaEvent{event_id: 63, args: []})
       # 14 + 32 bits

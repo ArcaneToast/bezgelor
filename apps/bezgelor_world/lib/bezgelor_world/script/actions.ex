@@ -98,6 +98,9 @@ defmodule BezgelorWorld.Script.Actions do
       `{:public_event, :advance, event_id, objective_id, amount}`,
       `{:public_event, :activate, event_id, objective_id}` (or `{objective_id, max}`),
       `{:public_event, :phase, event_id, phase}`,
+      `{:public_event, :set, event_id, {objective_id, count}}` (a count set, not added:
+      a battleground's victory points), `{:public_event, :owner, event_id,
+      {objective_id, team}}` (the owning team, 6 Red, 7 Blue: a round's winner),
       `{:public_event, :vote, event_id, {vote_id, default_choice}}`,
       `{:public_event, :complete, event_id, :success | :failure}` - the zone's
       public events (`BezgelorWorld.Zone.PublicEvents`): members in the
@@ -137,6 +140,11 @@ defmodule BezgelorWorld.Script.Actions do
       or a stat of `PublicEventData`)
     * `{:pvp, :objective, who, kind, team, score}` - an objective event for the
       event stream (`pvp.objective`)
+    * `{:pvp, :truce, on?}` - nobody can be hurt while a truce lasts (between rounds)
+    * `{:pvp, :start, team, %{position, yaw}}` - move a team's start (respawn waves
+      use it); `{:pvp, :regroup}` - everybody goes to their start, the dead come back
+    * `{:push, who, {x, y, z}}` - put players at a position in the zone without a
+      world change (an ejector panel's blast); everybody sees it as a SetPosition
 
   ## Other
 
@@ -148,7 +156,7 @@ defmodule BezgelorWorld.Script.Actions do
             set_faction set_flags set_leash auto_attack set_interrupt_armor fixate threat_reset
             evade set_health kill door advance_objective quest_objective teleport cinematic
             public_event set_phase world_phase timer cancel_timer cancel_timers signal packet log
-            path_mission finish quest_push quest_finish tutorial match lua_event remove_aura pvp hurt)a
+            path_mission finish quest_push quest_finish tutorial match lua_event remove_aura pvp hurt push)a
 
   @doc "Every action verb."
   def verbs, do: @verbs

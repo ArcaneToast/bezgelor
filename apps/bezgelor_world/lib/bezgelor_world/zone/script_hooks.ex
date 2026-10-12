@@ -1251,12 +1251,33 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
     Enum.reduce(units(state, key, who), state, &BezgelorWorld.Zone.PvpHooks.add_stat(&2, &1, stat, amount))
   end
 
+  # An objective event of the whole match (no player): `{:pvp, :objective, :match, kind, team, score}`.
+  defp apply_action(state, _key, {:pvp, :objective, :match, kind, team, score}, _e) do
+    pvp = BezgelorWorld.Zone.PvpHooks.get(state)
+
+    Logger.info("[Pvp] match #{pvp && pvp.match_id}: #{kind} (team #{inspect(team)}, #{inspect(score)})", zone_id: state.zone_id)
+    :telemetry.execute([:bezgelor, :pvp, :objective], %{count: 1}, %{match_id: pvp && pvp.match_id, objective: kind, team: team, score: score})
+
+    Bezgelor.Events.emit(:pvp_objective, %{
+      character_id: nil,
+      match_id: pvp && pvp.match_id,
+      objective: kind,
+      team: team,
+      score: score,
+      world_id: state.zone_id,
+      instance_id: state.instance_id
+    })
+
+    state
+  end
+
   # An objective event for the stream: `{:pvp, :objective, player, kind, team, score}`.
   defp apply_action(state, key, {:pvp, :objective, who, kind, team, score}, _e) do
     pvp = BezgelorWorld.Zone.PvpHooks.get(state)
 
     for guid <- units(state, key, who) do
       cid = get_in(state, [:player_info, guid, :character, Access.key(:id)])
+      :telemetry.execute([:bezgelor, :pvp, :objective], %{count: 1}, %{match_id: pvp && pvp.match_id, objective: kind, team: team, score: score})
 
       Bezgelor.Events.emit(:pvp_objective, %{
         character_id: cid,
@@ -1270,6 +1291,23 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
     end
 
     state
+  end
+
+  # Between rounds of a battleground (Halls of the Bloodsworn): a truce (nobody can
+  # be hurt), a team's start moved, everybody sent to their start.
+  defp apply_action(state, _key, {:pvp, :truce, on?}, _e), do: BezgelorWorld.Zone.PvpHooks.set_truce(state, on?)
+
+  defp apply_action(state, _key, {:pvp, :start, team, start}, _e),
+    do: BezgelorWorld.Zone.PvpHooks.set_start(state, team, start)
+
+  defp apply_action(state, _key, {:pvp, :regroup}, effect), do: BezgelorWorld.Zone.PvpHooks.regroup(state, effect)
+
+  # Move players to a position without a world change (an ejector panel throws
+  # enemies off their point): `{:push, who, {x, y, z}}`.
+  defp apply_action(state, key, {:push, who, position}, effect) do
+    Enum.reduce(units(state, key, who), state, fn guid, state ->
+      if Map.has_key?(state.player_info, guid), do: effect.(state, {:forced_move, guid, position}), else: state
+    end)
   end
 
   # A path mission step for a player (BezgelorWorld.Zone.PlayerPaths.advance/3).

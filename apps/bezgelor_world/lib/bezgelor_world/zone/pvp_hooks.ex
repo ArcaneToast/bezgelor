@@ -52,8 +52,13 @@ defmodule BezgelorWorld.Zone.PvpHooks do
   @doc "Is this zone instance a battleground?"
   def pvp?(state), do: get(state) != nil
 
-  @doc "The match is in progress (the only time members can hurt each other)."
-  def active?(state), do: match?(%{state: :in_progress}, get(state))
+  @doc "The match is in progress and not in a truce (the only time members can hurt each other)."
+  def active?(state) do
+    case get(state) do
+      %{state: :in_progress} = pvp -> not Map.get(pvp, :truce, false)
+      _ -> false
+    end
+  end
 
   @doc "A player's team, or nil."
   def team_of(state, guid), do: get_in(state, [:player_info, guid, :pvp_team])
@@ -94,11 +99,63 @@ defmodule BezgelorWorld.Zone.PvpHooks do
        end)
   end
 
-  @doc "The team start for `team`: `%{position, yaw}` from the map's instance data."
+  @doc """
+  The team start for `team`: `%{position, yaw}`, the map script's override
+  (`set_start/3`: Halls of the Bloodsworn swaps the ends every round) or else
+  the map's instance data.
+  """
   def start_of(state, team) do
-    world = get(state)[:world_id] || state.zone_id
-    BezgelorData.Instances.team_start(BezgelorData.Instances.for_world(world), team)
+    case get_in(state, [:pvp, :starts, team]) do
+      %{} = start ->
+        start
+
+      _ ->
+        world = get(state)[:world_id] || state.zone_id
+        BezgelorData.Instances.team_start(BezgelorData.Instances.for_world(world), team)
+    end
   end
+
+  @doc "The map script moves a team's start (respawn waves and `regroup/2` use it): `%{position: {x, y, z}, yaw: radians}`."
+  def set_start(%{pvp: %{} = pvp} = state, team, %{position: _} = start),
+    do: Map.put(state, :pvp, Map.update(pvp, :starts, %{team => start}, &Map.put(&1, team, start)))
+
+  def set_start(state, _team, _start), do: state
+
+  @doc """
+  A truce between rounds (the map script): nobody can hurt anybody while it
+  lasts, as in the preparation. `false` ends it.
+  """
+  def set_truce(%{pvp: %{state: pvp_state} = pvp} = state, on?) do
+    state = Map.put(state, :pvp, Map.put(pvp, :truce, on?))
+    Logger.info("[Pvp] match #{pvp.match_id}: truce #{if on?, do: "on", else: "off"}", zone_id: state.zone_id)
+    set_active(state, pvp_state == :in_progress and not on?)
+  end
+
+  def set_truce(state, _on?), do: state
+
+  @doc """
+  Everybody on a team goes to its start (the sides have swapped): the dead come back
+  with full health, the living are moved. Both teleport within the instance, so the
+  client reloads the map, as it does for a respawn wave.
+  """
+  def regroup(%{pvp: %{}} = state, effect) do
+    Enum.reduce(members(state), state, fn {guid, team, ghost?}, s ->
+      if ghost? do
+        effect.(s, {:pvp_respawn, guid, team})
+      else
+        with %{connection: connection} <- s.player_info[guid],
+             %{position: position, yaw: yaw} <- start_of(s, team) do
+          send(connection, {:teleport_to, %{world_id: s.zone_id, position: position, rotation: {yaw, 0.0, 0.0}, source: :pvp}})
+        end
+
+        s
+      end
+    end)
+  end
+
+  def regroup(state, _effect), do: state
+
+  defp members(state), do: for({guid, %{pvp_team: team} = info} <- state.player_info, team != nil, do: {guid, team, Map.get(info, :ghost) != nil})
 
   # -- messages from the Matching.Manager -------------------------------------------------------
 
@@ -123,7 +180,9 @@ defmodule BezgelorWorld.Zone.PvpHooks do
       started_at: nil,
       event_id: event_id(setup.world_id),
       stats: Map.new(setup.teams, fn {cid, _} -> {cid, @stat_defaults} end),
-      damaged_by: %{}
+      damaged_by: %{},
+      truce: false,
+      starts: %{}
     }
 
     state = Map.put(state, :pvp, pvp)
@@ -136,7 +195,7 @@ defmodule BezgelorWorld.Zone.PvpHooks do
     Logger.info("[Pvp] match #{pvp.match_id}: #{new_state}", zone_id: state.zone_id)
     pvp = %{pvp | state: new_state}
     pvp = if new_state == :in_progress, do: schedule_wave(%{pvp | started_at: now()}), else: pvp
-    state = state |> Map.put(:pvp, pvp) |> set_active(new_state == :in_progress)
+    state = state |> Map.put(:pvp, pvp) |> set_active(new_state == :in_progress and not Map.get(pvp, :truce, false))
     ScriptHooks.pvp_state(state, new_state, effect)
   end
 
@@ -418,6 +477,7 @@ defmodule BezgelorWorld.Zone.PvpHooks do
         %{
           match_id: pvp.match_id,
           state: pvp.state,
+          truce: Map.get(pvp, :truce, false),
           finished: pvp.finished,
           teams: pvp.teams,
           members: for({guid, %{pvp_team: t, character: c}} <- state.player_info, t != nil, do: %{guid: guid, character_id: c.id, name: c.name, team: t}),
@@ -430,7 +490,7 @@ defmodule BezgelorWorld.Zone.PvpHooks do
 
   defp objectives(state, %{event_id: id}) when is_integer(id) do
     case PublicEvents.summaries(state)[id] do
-      %{objective_states: states} -> for o <- states, do: %{id: o.id, count: o.count, required: o.required}
+      %{objective_states: states} -> for o <- states, do: %{id: o.id, count: o.count, required: o.required, owner: Map.get(o, :owner)}
       _ -> []
     end
   end
