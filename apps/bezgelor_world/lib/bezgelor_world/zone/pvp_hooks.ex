@@ -28,6 +28,12 @@ defmodule BezgelorWorld.Zone.PvpHooks do
     * Death: the dead wait for the next wave (`Pvp.Rules.wave_ms/1`, 30 s in
       Walatiki), then come back at their team's start with full health. The
       client's Death window closes itself for wave respawn matches.
+    * **Arenas** (the Slaughterdome, `rules: :pool`, `Pvp.Deathmatch`): each team has a
+      pool of respawns instead of waves. A dead player is brought back after
+      `respawn_ms` (or at once with Wake Here) at its team's start, taking one from
+      the pool; with an empty pool it stays dead. The team that is out of respawns
+      and out of living players loses; at the time limit the one with more of both
+      wins. Each change is sent to the members (`ServerMatchingMatchPvpPoolUpdated`).
     * Stats (kills, deaths, assists, damage, healing, kill streak) are kept per
       character and mirrored into the map's public event for the scoreboard.
     * Everything is logged with `[Pvp]` and emitted on the event stream
@@ -37,7 +43,7 @@ defmodule BezgelorWorld.Zone.PvpHooks do
   alias BezgelorProtocol.Connection
   alias BezgelorProtocol.PacketWriter
   alias BezgelorProtocol.Packets.World, as: W
-  alias BezgelorWorld.Pvp.Rules
+  alias BezgelorWorld.Pvp.{Deathmatch, Rules}
   alias BezgelorWorld.Zone.{PublicEvents, ScriptHooks}
 
   require Logger
@@ -182,7 +188,15 @@ defmodule BezgelorWorld.Zone.PvpHooks do
       stats: Map.new(setup.teams, fn {cid, _} -> {cid, @stat_defaults} end),
       damaged_by: %{},
       truce: false,
-      starts: %{}
+      starts: %{},
+      # An arena (rules :pool) keeps the respawn pool and the dead (`Pvp.Deathmatch`).
+      rules: Map.get(setup, :rules, :wave),
+      dm: if(Map.get(setup, :rules) == :pool, do: Deathmatch.new(setup.pool || 0, setup.teams)),
+      respawn_ms: Map.get(setup, :respawn_ms) || 5_000,
+      team_size: Map.get(setup, :team_size),
+      respawns: %{},
+      # The result an arena reported to the group finder, `{winner, reason}` (once).
+      ending: nil
     }
 
     state = Map.put(state, :pvp, pvp)
@@ -194,22 +208,60 @@ defmodule BezgelorWorld.Zone.PvpHooks do
   def message(%{pvp: %{} = pvp} = state, {:state, new_state}, effect) do
     Logger.info("[Pvp] match #{pvp.match_id}: #{new_state}", zone_id: state.zone_id)
     pvp = %{pvp | state: new_state}
-    pvp = if new_state == :in_progress, do: schedule_wave(%{pvp | started_at: now()}), else: pvp
+    pvp =
+      cond do
+        new_state != :in_progress -> pvp
+        pvp.rules == :pool -> %{pvp | started_at: now()}
+        true -> schedule_wave(%{pvp | started_at: now()})
+      end
+
     state = state |> Map.put(:pvp, pvp) |> set_active(new_state == :in_progress and not Map.get(pvp, :truce, false))
     ScriptHooks.pvp_state(state, new_state, effect)
   end
 
+  # Time is up. An arena decides itself (more respawns and living players left wins); a battleground's
+  # map script names the winner.
+  def message(%{pvp: %{rules: :pool, dm: dm} = pvp} = state, {:time_expired}, effect) do
+    {winner, why} =
+      case Deathmatch.expire(dm) do
+        {:win, team} -> {team, "team #{team} has more respawns and players left"}
+        :draw -> {:draw, "level"}
+      end
+
+    Logger.info("[Pvp] match #{pvp.match_id}: time expired, #{why}", zone_id: state.zone_id)
+    state = end_match(state, winner, :time_expired)
+    ScriptHooks.pvp_state(state, :time_expired, effect)
+  end
+
   def message(%{pvp: %{}} = state, {:time_expired}, effect), do: ScriptHooks.pvp_state(state, :time_expired, effect)
+
+  # The pool figures to one member (right after its state message, or on entering).
+  def message(%{pvp: %{rules: :pool}} = state, {:send_pool, cid}, _effect) do
+    case guid_of(state, cid) do
+      nil -> state
+      guid -> send_pool(state, guid)
+    end
+  end
+
+  # A member left the match for good (the group finder says so): not counted any more.
+  def message(%{pvp: %{rules: :pool, dm: dm, state: :in_progress} = pvp} = state, {:left, cid}, _effect) do
+    team = Map.get(dm.teams, cid)
+    state = Map.put(state, :pvp, %{pvp | dm: Deathmatch.left(dm, cid)})
+    if team == nil, do: state, else: check_elimination(state)
+  end
 
   def message(%{pvp: %{} = pvp} = state, {:finish, winner, reason}, effect) do
     cancel_wave(pvp)
-    pvp = %{pvp | state: :finished, finished: {winner, reason}, wave_ref: nil}
+    cancel_respawns(pvp)
+    pvp = %{pvp | state: :finished, finished: {winner, reason}, wave_ref: nil, respawns: %{}}
     state = state |> Map.put(:pvp, pvp) |> set_active(false)
     state = ScriptHooks.pvp_finish(state, winner, reason, effect)
 
-    # Nobody stays dead for the rest of the close timer: the dead come back at their start.
+    # Nobody stays dead for the rest of the close timer: the dead come back where they fell. (Not at their
+    # start: the teleport reloads the map and the rewards the finder pays a moment later would find the player
+    # in transit.)
     state =
-      Enum.reduce(dead_members(state), state, fn {guid, team}, s -> effect.(s, {:pvp_respawn, guid, team}) end)
+      Enum.reduce(dead_members(state), state, fn {guid, _team}, s -> effect.(s, {:pvp_revive, guid}) end)
 
     # The scoreboard's numbers go to the Matching.Manager for the rewards.
     BezgelorWorld.Matching.Manager.pvp_report({state.zone_id, state.instance_id}, report(state))
@@ -245,6 +297,10 @@ defmodule BezgelorWorld.Zone.PvpHooks do
       state = put_in(state.player_info[guid][:pvp_active], active?(state))
       Logger.debug("[Pvp] #{inspect(guid)} joined team #{team}", zone_id: state.zone_id, character_id: cid)
       announce_factions(state)
+      # An arena: coming in (or back in) means alive; a dead member who logged out and in takes a respawn
+      # if the pool has one (a free comeback when it has not, logged as a warning).
+      state = arena_entered(state, cid)
+      if pool_rules?(state), do: send_pool(state, guid)
       state
     else
       _ -> state
@@ -334,7 +390,8 @@ defmodule BezgelorWorld.Zone.PvpHooks do
       notify_kill(state, guid, if(killer_ok?, do: attacker), victim_team)
       emit_kill(state, guid, attacker, killer_ok?, assists)
       pvp = get(state)
-      Map.put(state, :pvp, %{pvp | damaged_by: Map.delete(pvp.damaged_by, guid)})
+      state = Map.put(state, :pvp, %{pvp | damaged_by: Map.delete(pvp.damaged_by, guid)})
+      pool_died(state, guid, victim_team)
     else
       _ -> state
     end
@@ -419,6 +476,182 @@ defmodule BezgelorWorld.Zone.PvpHooks do
     for {guid, %{pvp_team: team, ghost: ghost}} <- state.player_info, team != nil and ghost != nil, do: {guid, team}
   end
 
+  # -- the respawn pool (arenas) -----------------------------------------------------------------
+
+  defp pool_rules?(state), do: match?(%{rules: :pool}, get(state))
+
+  # A player died in an arena: it is dead until a respawn. The team that has respawns left schedules
+  # the automatic one; the team with none stays dead, and the match may be over.
+  defp pool_died(state, guid, team) do
+    with %{rules: :pool, dm: dm} = pvp <- get(state), cid when is_integer(cid) <- cid(state, guid) do
+      dm = Deathmatch.died(dm, cid)
+      state = Map.put(state, :pvp, %{pvp | dm: dm})
+
+      Logger.info(
+        "[Pvp] match #{pvp.match_id}: #{name(state, guid)} died; team #{team} has #{Deathmatch.lives(dm, team)} respawns and #{length(Deathmatch.alive(dm, team))} alive",
+        zone_id: state.zone_id,
+        character_id: cid
+      )
+
+      cond do
+        Deathmatch.winner(dm) != :none -> check_elimination(state)
+        Deathmatch.lives(dm, team) > 0 -> schedule_respawn(state, cid)
+        true -> state
+      end
+    else
+      _ -> state
+    end
+  end
+
+  # The match ends when a team is out of respawns and out of living players.
+  defp check_elimination(%{pvp: %{dm: dm}} = state) do
+    case Deathmatch.winner(dm) do
+      {:win, team} -> end_match(state, team, :completed)
+      :draw -> end_match(state, :draw, :completed)
+      :none -> state
+    end
+  end
+
+  defp check_elimination(state), do: state
+
+  # Tell the group finder once; it tells us back (`{:finish, ...}`) and the map script closes the events.
+  defp end_match(%{pvp: %{ending: {_, _}}} = state, _winner, _reason), do: state
+
+  defp end_match(%{pvp: pvp} = state, winner, reason) do
+    Logger.info("[Pvp] match #{pvp.match_id}: over, #{inspect(winner)} (#{reason})", zone_id: state.zone_id)
+    BezgelorWorld.Matching.Manager.pvp_finished({state.zone_id, state.instance_id}, winner, reason)
+    Map.put(state, :pvp, %{pvp | ending: {winner, reason}})
+  end
+
+  defp schedule_respawn(%{pvp: pvp} = state, cid) do
+    cancel_respawns(%{respawns: Map.take(pvp.respawns, [cid])})
+    ref = Process.send_after(self(), {:pvp, {:respawn, cid}}, pvp.respawn_ms)
+    Map.put(state, :pvp, %{pvp | respawns: Map.put(pvp.respawns, cid, ref)})
+  end
+
+  defp cancel_respawns(%{respawns: respawns}) when is_map(respawns),
+    do: for({_cid, ref} <- respawns, is_reference(ref), do: Process.cancel_timer(ref))
+
+  defp cancel_respawns(_), do: :ok
+
+  @doc "The automatic respawn of a dead arena player fired (`{:pvp, {:respawn, cid}}`)."
+  def respawn_timer(state, cid, effect), do: respawn(state, cid, effect, :timer)
+
+  # Bring a dead player back at its team's start, taking one respawn from the team's pool.
+  defp respawn(%{pvp: %{rules: :pool, state: :in_progress, dm: dm} = pvp} = state, cid, effect, how) do
+    guid = guid_of(state, cid)
+    team = Map.get(dm.teams, cid)
+    ghost? = guid != nil and get_in(state, [:player_info, guid, :ghost]) != nil
+    cancel_respawns(%{respawns: Map.take(pvp.respawns, [cid])})
+    pvp = %{pvp | respawns: Map.delete(pvp.respawns, cid)}
+    state = Map.put(state, :pvp, pvp)
+
+    with true <- ghost?,
+         {:ok, dm} <- Deathmatch.respawn(dm, cid) do
+      state = Map.put(state, :pvp, %{pvp | dm: dm})
+      broadcast_pool(state)
+
+      Logger.info(
+        "[Pvp] match #{pvp.match_id}: #{name(state, guid)} respawns (#{how}); team #{team} has #{Deathmatch.lives(dm, team)} left",
+        zone_id: state.zone_id,
+        character_id: cid
+      )
+
+      Bezgelor.Events.emit(:pvp_respawn, %{
+        character_id: cid,
+        match_id: pvp.match_id,
+        team: team,
+        lives: Deathmatch.lives(dm, team),
+        how: how,
+        world_id: state.zone_id,
+        instance_id: state.instance_id
+      })
+
+      :telemetry.execute([:bezgelor, :pvp, :respawn], %{count: 1}, %{match_id: pvp.match_id, team: team, how: how})
+      effect.(state, {:pvp_respawn, guid, team})
+    else
+      {:error, :no_lives} ->
+        Logger.warning("[Pvp] match #{pvp.match_id}: #{name(state, guid)} cannot respawn: team #{team} has no respawns left",
+          zone_id: state.zone_id,
+          character_id: cid
+        )
+
+        state
+
+      _ ->
+        state
+    end
+  end
+
+  defp respawn(state, _cid, _effect, _how), do: state
+
+  @doc """
+  The client asked to resurrect (Wake Here). In an arena under way it is the respawn
+  (immediately, and only with a respawn left): `{:handled, state}`. Elsewhere `:pass`.
+  """
+  def resurrect(%{pvp: %{rules: :pool, state: :in_progress}} = state, guid, _rez_type, effect) do
+    case cid(state, guid) do
+      nil -> :pass
+      cid -> {:handled, respawn(state, cid, effect, :wake_here)}
+    end
+  end
+
+  def resurrect(_state, _guid, _rez_type, _effect), do: :pass
+
+  # An arena member came into the zone (first time, after a respawn teleport, after a relog): alive.
+  defp arena_entered(%{pvp: %{rules: :pool, dm: dm} = pvp} = state, cid) do
+    if MapSet.member?(dm.dead, cid) and pvp.state == :in_progress do
+      cancel_respawns(%{respawns: Map.take(pvp.respawns, [cid])})
+      pvp = %{pvp | respawns: Map.delete(pvp.respawns, cid)}
+
+      dm =
+        case Deathmatch.respawn(dm, cid) do
+          {:ok, dm} ->
+            dm
+
+          {:error, :no_lives} ->
+            Logger.warning("[Pvp] match #{pvp.match_id}: a dead member (character #{cid}) came back in with no respawns left; alive again", zone_id: state.zone_id)
+            %{dm | dead: MapSet.delete(dm.dead, cid)}
+
+          _ ->
+            dm
+        end
+
+      Map.put(state, :pvp, %{pvp | dm: dm})
+    else
+      state
+    end
+  end
+
+  defp arena_entered(state, _cid), do: state
+
+  defp send_pool(%{pvp: %{dm: dm}} = state, guid) do
+    case get_in(state, [:player_info, guid, :connection]) do
+      nil ->
+        state
+
+      conn ->
+        {a, b} = Deathmatch.figures(dm)
+        packet = %W.ServerMatchingMatchPvpPoolUpdated{lives_team1: a, lives_team2: b}
+        Connection.send_packet(conn, packet.__struct__.opcode(), encode(packet))
+        state
+    end
+  end
+
+  defp broadcast_pool(%{pvp: %{dm: dm}} = state) do
+    {a, b} = Deathmatch.figures(dm)
+    broadcast_members(state, %W.ServerMatchingMatchPvpPoolUpdated{lives_team1: a, lives_team2: b})
+  end
+
+  defp guid_of(state, cid) do
+    Enum.find_value(state.player_info, fn
+      {guid, %{character: %{id: ^cid}}} -> guid
+      _ -> nil
+    end)
+  end
+
+  defp name(state, guid), do: get_in(state, [:player_info, guid, :character, Access.key(:name)]) || inspect(guid)
+
   # -- stats -------------------------------------------------------------------------------------
 
   @doc "Add `amount` to a stat of the player (and mirror it into the public event)."
@@ -483,7 +716,12 @@ defmodule BezgelorWorld.Zone.PvpHooks do
           members: for({guid, %{pvp_team: t, character: c}} <- state.player_info, t != nil, do: %{guid: guid, character_id: c.id, name: c.name, team: t}),
           stats: pvp.stats,
           # The scoreboard's objectives (Walatiki: the masks each team has placed).
-          objectives: objectives(state, pvp)
+          objectives: objectives(state, pvp),
+          # An arena: the respawns left of each team and the dead (nil elsewhere).
+          rules: Map.get(pvp, :rules),
+          ending: Map.get(pvp, :ending),
+          pool: if(Map.get(pvp, :dm), do: %{0 => pvp.dm.pool[0], 1 => pvp.dm.pool[1]}),
+          dead: if(Map.get(pvp, :dm), do: MapSet.to_list(pvp.dm.dead))
         }
     end
   end

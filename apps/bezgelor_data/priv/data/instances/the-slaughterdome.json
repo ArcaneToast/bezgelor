@@ -1,0 +1,277 @@
+{
+  "schema": "bezgelor.instance.v2",
+  "generated_by": "hand-written for docs/research/2026-10-12-slaughterdome.md",
+  "slug": "the-slaughterdome",
+  "name": "The Slaughterdome",
+  "kind": "pvp",
+  "world_id": 1535,
+  "world_asset": "Map/PvPArena",
+  "zone_ids": [
+    140,
+    1887
+  ],
+  "public_event_ids": [
+    205,
+    209,
+    210,
+    211
+  ],
+  "matching_game_map_ids": [
+    2,
+    5,
+    6,
+    46,
+    47,
+    48,
+    61,
+    62,
+    63
+  ],
+  "level": {
+    "portal_level_range": [
+      30,
+      50
+    ],
+    "provenance": "derived",
+    "basis": "MatchingGameType 39, 40, 41 (open arena, levels 30-49) and 49, 50, 51 (open arena, level 50); the rated types 3, 4, 5 (level 50) need arena teams and are not built"
+  },
+  "group_size": {
+    "max": 10,
+    "provenance": "derived",
+    "basis": "MatchingGameType 41 and 51: teamSize 5, two teams"
+  },
+  "lockout": {
+    "period": "none",
+    "provenance": "guess",
+    "basis": "No lockout rows exist for the arena maps; the group finder's deserter penalty (15 minutes out of the queue for leaving a match under way) is the only rule, as for the battlegrounds"
+  },
+  "spawn_source": "instance",
+  "labels": "source is derived (a client table gives it), reference (public record or a retail capture) or guess",
+  "entrances": [
+    {
+      "kind": "start",
+      "team": 0,
+      "label": "Team 1 (Red) start, the south end of the arena (z = -52)",
+      "world_id": 1535,
+      "world_location_id": 23498,
+      "position": [
+        0.051191,
+        -894.521423,
+        -52.293037
+      ],
+      "yaw": 0.0,
+      "provenance": "derived",
+      "basis": "WorldLocation2 23498 is the team 0 map_entrance of world 1535 in NexusForever's world database (a retail capture: map_entrance (1535, 0, 23498)). The facing is a guess: the row's own facing points away from the arena (130 degrees), so the start is turned to face the middle (yaw 0 looks along +z)."
+    },
+    {
+      "kind": "start",
+      "team": 1,
+      "label": "Team 2 (Blue) start, the north end of the arena (z = +50)",
+      "world_id": 1535,
+      "world_location_id": 23499,
+      "position": [
+        -0.468506,
+        -894.498474,
+        50.431892
+      ],
+      "yaw": 180.0,
+      "provenance": "derived",
+      "basis": "WorldLocation2 23499 is the team 1 map_entrance of world 1535 in NexusForever's world database (map_entrance (1535, 1, 23499)). The facing is a guess, as for the other start."
+    }
+  ],
+  "objectives": [],
+  "spawns": [],
+  "encounters": [],
+  "doors": [
+    {
+      "creature_id": 35296,
+      "name": "PvP Forcefield Door (team 0 side)",
+      "team": 0,
+      "position": [
+        -1.0238295,
+        -903.2668,
+        -49.4867
+      ],
+      "yaw": 180.0,
+      "opens_on": "in_progress",
+      "provenance": "reference",
+      "basis": "Creature2 35296 'PvP Forcefield Door', entity 4 (door) at this place in NexusForever's world database (retail capture, Instance/Arena/The Slaughterdome.sql), event 205 phase 0. That it is team 0's (it stands 2.8 m from the team 0 start) and that it opens when the preparation ends are guesses."
+    },
+    {
+      "creature_id": 35295,
+      "name": "PvP Forcefield Door (team 1 side)",
+      "team": 1,
+      "position": [
+        -1.2555943,
+        -903.2668,
+        47.603226
+      ],
+      "yaw": 180.0,
+      "opens_on": "in_progress",
+      "provenance": "reference",
+      "basis": "Creature2 35295 'PvP Forcefield Door', entity 4 (door) at this place in the same capture, event 205 phase 0. That it is team 1's and that it opens when the preparation ends are guesses."
+    }
+  ],
+  "anchors": [
+    {
+      "world_location_id": 23375,
+      "position": [
+        -3.303435,
+        -905.410461,
+        8.192232
+      ],
+      "label": "unassigned, mid-arena",
+      "provenance": "guess",
+      "basis": "WorldLocation2 23375 of world 1535 (zone 1887, The Slaughterdome). What it marks is not known; kept for the first in-client check (floor spots, camera marks or power-up places)."
+    },
+    {
+      "world_location_id": 23500,
+      "position": [
+        0.053591,
+        -894.51178,
+        -52.277508
+      ],
+      "label": "a second row beside the team 0 start",
+      "provenance": "guess",
+      "basis": "WorldLocation2 23500 of world 1535 (zone 1887, The Slaughterdome). What it marks is not known; kept for the first in-client check (floor spots, camera marks or power-up places)."
+    },
+    {
+      "world_location_id": 23501,
+      "position": [
+        -0.473472,
+        -894.497742,
+        50.445599
+      ],
+      "label": "a second row beside the team 1 start",
+      "provenance": "guess",
+      "basis": "WorldLocation2 23501 of world 1535 (zone 1887, The Slaughterdome). What it marks is not known; kept for the first in-client check (floor spots, camera marks or power-up places)."
+    },
+    {
+      "world_location_id": 23664,
+      "position": [
+        -0.05,
+        -889.049866,
+        -59.732365
+      ],
+      "label": "behind the team 0 start",
+      "provenance": "guess",
+      "basis": "WorldLocation2 23664 of world 1535 (zone 1887, The Slaughterdome). What it marks is not known; kept for the first in-client check (floor spots, camera marks or power-up places)."
+    },
+    {
+      "world_location_id": 23665,
+      "position": [
+        -1.0,
+        -889.202698,
+        57.912647
+      ],
+      "label": "behind the team 1 start",
+      "provenance": "guess",
+      "basis": "WorldLocation2 23665 of world 1535 (zone 1887, The Slaughterdome). What it marks is not known; kept for the first in-client check (floor spots, camera marks or power-up places)."
+    },
+    {
+      "world_location_id": 26600,
+      "position": [
+        -2.38,
+        -914.340454,
+        36.051712
+      ],
+      "label": "on the floor, team 1 side",
+      "provenance": "guess",
+      "basis": "WorldLocation2 26600 of world 1535 (zone 1887, The Slaughterdome). What it marks is not known; kept for the first in-client check (floor spots, camera marks or power-up places)."
+    },
+    {
+      "world_location_id": 26601,
+      "position": [
+        -0.7,
+        -914.340454,
+        -39.049999
+      ],
+      "label": "on the floor, team 0 side",
+      "provenance": "guess",
+      "basis": "WorldLocation2 26601 of world 1535 (zone 1887, The Slaughterdome). What it marks is not known; kept for the first in-client check (floor spots, camera marks or power-up places)."
+    },
+    {
+      "world_location_id": 51163,
+      "position": [
+        0.074556,
+        -914.278015,
+        9.87501
+      ],
+      "label": "on the floor, middle",
+      "provenance": "guess",
+      "basis": "WorldLocation2 51163 of world 1535 (zone 1887, The Slaughterdome). What it marks is not known; kept for the first in-client check (floor spots, camera marks or power-up places)."
+    }
+  ],
+  "pvp": {
+    "kind": "deathmatch_pool",
+    "rules": {
+      "match_rules": 2,
+      "provenance": "derived",
+      "basis": "MatchingGameType 3, 4, 5, 39-41, 49-51: matchingRulesEnum 2 (DeathmatchPool). MatchingGameMap text 291766: 'Deathmatch Pool: Each Arena team has 4 respawns. Win the match by reducing the enemy team's respawns to zero and defeating any living opponents.'"
+    },
+    "sizes": [
+      {
+        "team_size": 2,
+        "pool": 4,
+        "public_event": 209,
+        "map_ids": [
+          2,
+          46,
+          61
+        ],
+        "provenance": "derived",
+        "basis": "MatchingGameType 3/39/49: teamSize 2, matchingRulesData01 4; public event 209 'Complete the Arena' with objectives 766 'Prepare for Battle' and 767 'Participate in the Arena'"
+      },
+      {
+        "team_size": 3,
+        "pool": 6,
+        "public_event": 210,
+        "map_ids": [
+          5,
+          47,
+          62
+        ],
+        "provenance": "derived",
+        "basis": "MatchingGameType 4/40/50: teamSize 3, matchingRulesData01 6; public event 210 with objectives 768 and 769 'Participate in the 3v3 Arena'"
+      },
+      {
+        "team_size": 5,
+        "pool": 10,
+        "public_event": 211,
+        "map_ids": [
+          6,
+          48,
+          63
+        ],
+        "provenance": "derived",
+        "basis": "MatchingGameType 5/41/51: teamSize 5, matchingRulesData01 10; public event 211 with objectives 770 and 771 'Participate in the 5v5 Arena'"
+      }
+    ],
+    "main_event": {
+      "id": 205,
+      "provenance": "derived",
+      "basis": "PublicEvent 205 'Arena' (type 10, PVP_Arena; objectives 739 and 740 'Defeat the Enemy Team' for the teams 6 and 7) is the event of world 1535; NexusForever's TheSlaughterdomeMapScript is bound to it and to its sub event 209"
+    },
+    "timing": {
+      "prep_ms": 30000,
+      "match_ms": 1800000,
+      "respawn_ms": 5000,
+      "provenance": "derived",
+      "basis": "MatchingGameType: preparationTimeMS 30000 and matchTimeMS 1800000 for every arena type; matchingRulesData00 5000 is the respawn delay by analogy with the wave interval in the same column (a guess)"
+    },
+    "doors": {
+      "creatures": [
+        35295,
+        35296
+      ],
+      "provenance": "derived",
+      "basis": "Creature2 35295 and 35296 'PvP Forcefield Door'; NexusForever's script collects them and opens them when the public event enters its Fight phase (PublicEventPhase.Fight, set when the match is in progress)"
+    }
+  },
+  "notes": "The Slaughterdome is world 1535 (asset Map/PvPArena), the first of the client's two arenas (the Cryo-Plex is world 3022, Map/PvPArena2). It is not a PvE event: the client's tables, Lua and NexusForever's script all describe a team deathmatch. Mechanics: BezgelorWorld.Scripts.TheSlaughterdome (doors, public events) and BezgelorWorld.Pvp.Deathmatch (the respawn pool); the values chosen are in docs/design/designed-values.md under Arenas.",
+  "sources": [
+    "Client tables: MatchingGameMap, MatchingGameType, PublicEvent, PublicEventObjective, Creature2, WorldLocation2, WorldZone, World, the text table",
+    "Client Lua: MatchTracker.lua, death.lua, MatchMaker.lua, ContextMenuPlayer.lua",
+    "NexusForever: PvpMatch, TheSlaughterdome scripts, world database Instance/Arena/The Slaughterdome.sql"
+  ]
+}

@@ -32,6 +32,62 @@
       "no_reward": true,
       "idle_reset_ms": 3600000,
       "cooldown_ms": 1000
+    },
+    {
+      "id": 205,
+      "name": "Arena (the Slaughterdome, world 1535)",
+      "provenance": "guess",
+      "basis": "designed. The event (type 10, PVP_Arena) and its objectives 739 and 740 'Defeat the Enemy Team' (teams 6 and 7) are the client tables (derived); that every member of the instance takes part, joins the team of its temporary faction (Faction2 391 Red, 392 Blue; derived from NexusForever's Match.MatchEnter) and that the event pays no public event reward (the group finder pays Prestige) are designs. The objectives have no count: the scoreboard is the point of the event, the respawn pool is shown by the match tracker.",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "faction_teams": {
+        "391": 6,
+        "392": 7
+      },
+      "no_reward": true,
+      "idle_reset_ms": 3600000,
+      "cooldown_ms": 1000
+    },
+    {
+      "id": 209,
+      "name": "Complete the Arena (2v2, the sub event of 205)",
+      "provenance": "guess",
+      "basis": "designed. The objectives 766 and 767 ('Prepare for Battle' and 'Participate in the Arena') are the client tables (derived); the map script (BezgelorWorld.Scripts.TheSlaughterdome) starts the event with the preparation and moves it to the fight when the match is in progress, as NexusForever's sub event script does.",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "no_reward": true,
+      "idle_reset_ms": 3600000,
+      "cooldown_ms": 1000
+    },
+    {
+      "id": 210,
+      "name": "Complete the Arena (3v3, the sub event of 205)",
+      "provenance": "guess",
+      "basis": "designed. The objectives 768 and 769 ('Prepare for Battle' and 'Participate in the Arena') are the client tables (derived); the map script (BezgelorWorld.Scripts.TheSlaughterdome) starts the event with the preparation and moves it to the fight when the match is in progress, as NexusForever's sub event script does.",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "no_reward": true,
+      "idle_reset_ms": 3600000,
+      "cooldown_ms": 1000
+    },
+    {
+      "id": 211,
+      "name": "Complete the Arena (5v5, the sub event of 205)",
+      "provenance": "guess",
+      "basis": "designed. The objectives 770 and 771 ('Prepare for Battle' and 'Participate in the Arena') are the client tables (derived); the map script (BezgelorWorld.Scripts.TheSlaughterdome) starts the event with the preparation and moves it to the fight when the match is in progress, as NexusForever's sub event script does.",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "no_reward": true,
+      "idle_reset_ms": 3600000,
+      "cooldown_ms": 1000
     }
   ]
 }

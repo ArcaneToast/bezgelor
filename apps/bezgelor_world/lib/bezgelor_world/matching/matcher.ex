@@ -28,6 +28,9 @@ defmodule BezgelorWorld.Matching.Matcher do
       entry)`; the default accepts everyone. PvE has no rating; PvP queues
       plug a matchmaking-rating spread in here.
 
+  A battleground is two teams, one per faction (`try_pvp`); an arena is two teams
+  of whole requests, each of one faction (`try_arena`: the Slaughterdome).
+
   A request is a map: `id, match_type, faction, map_ids, members:
   [%{cid, roles}], queued_at, solo_match?`.
   """
@@ -66,9 +69,11 @@ defmodule BezgelorWorld.Matching.Matcher do
   defp try_anchor(anchor, sorted, opts) do
     maps = map_order(anchor, opts)
 
-    if maps != [] and Rules.pvp?(hd(maps).match_type),
-      do: try_pvp(anchor, sorted, maps, opts),
-      else: try_pve(anchor, sorted, opts)
+    cond do
+      maps != [] and Rules.arena?(hd(maps).match_type) -> try_arena(anchor, sorted, maps, opts)
+      maps != [] and Rules.pvp?(hd(maps).match_type) -> try_pvp(anchor, sorted, maps, opts)
+      true -> try_pve(anchor, sorted, opts)
+    end
   end
 
   defp try_pve(%{solo_match?: true} = anchor, _sorted, opts) do
@@ -127,6 +132,69 @@ defmodule BezgelorWorld.Matching.Matcher do
       end
     end)
   end
+
+  # -- arenas ------------------------------------------------------------------------------------
+
+  # Two teams of whole requests (a solo player or a group), not one per faction: the
+  # client lets a solo player queue for an open arena (MatchMaker.lua) and the teams of a
+  # match may be of either faction. The anchor builds the first team (the oldest requests
+  # that fit, of one faction: `single_faction?`), the oldest remaining request seeds the
+  # second. Both full: a match. After the fill timeout both teams with at least
+  # `Pvp.Rules.arena_min_per_side/1` start, the larger trimmed to the smaller. The entries
+  # come back marked with their side (`:arena_team`, 0 or 1).
+  defp try_arena(anchor, sorted, maps, opts) do
+    Enum.find_value(maps, fn map ->
+      if fits?(map, anchor.members) do
+        candidates = Enum.filter(sorted, &(map.id in &1.map_ids))
+        others = Enum.reject(candidates, &(&1.id == anchor.id))
+        {first, first_n} = build(map, anchor, others, opts)
+
+        remaining = Enum.reject(candidates, fn e -> Enum.any?(first, &(&1.id == e.id)) end)
+        {second, second_n} = arena_second(map, remaining, opts)
+
+        timeout = BezgelorWorld.Pvp.Rules.fill_timeout_ms()
+        minimum = BezgelorWorld.Pvp.Rules.arena_min_per_side(map.team_size)
+
+        cond do
+          first_n == map.team_size and second_n == map.team_size ->
+            {:ok, map, mark(first, 0) ++ mark(second, 1), :full}
+
+          opts.now - anchor.queued_at >= timeout ->
+            # Short: the requests are shared out between the sides first (two solo players of one
+            # faction both fit the first team: one goes over), then the larger side is trimmed.
+            {first, first_n, second, second_n} = balance(map, first, first_n, second, second_n, opts)
+
+            if first_n >= minimum and second_n >= minimum do
+              n = min(first_n, second_n)
+              {:ok, map, mark(trim(first, first_n, n), 0) ++ mark(trim(second, second_n, n), 1), :short}
+            end
+
+          true ->
+            nil
+        end
+      end
+    end)
+  end
+
+  # Move the newest request of the first side to the second while that evens the sides out and the
+  # second side (one faction) takes it.
+  defp balance(map, first, first_n, second, second_n, opts) do
+    with [_, _ | _] <- first,
+         last = List.last(first),
+         size = length(last.members),
+         true <- abs(first_n - second_n - 2 * size) < abs(first_n - second_n),
+         true <- second_n + size <= map.team_size,
+         true <- second == [] or compatible?(map, second, last, opts) do
+      balance(map, Enum.drop(first, -1), first_n - size, second ++ [last], second_n + size, opts)
+    else
+      _ -> {first, first_n, second, second_n}
+    end
+  end
+
+  defp arena_second(_map, [], _opts), do: {[], 0}
+  defp arena_second(map, [seed | rest], opts), do: if(fits?(map, seed.members), do: build(map, seed, rest, opts), else: {[], 0})
+
+  defp mark(team, side), do: Enum.map(team, &Map.put(&1, :arena_team, side))
 
   defp pvp_side(entry), do: BezgelorWorld.Pvp.Rules.faction_team_for_player(entry.faction)
 

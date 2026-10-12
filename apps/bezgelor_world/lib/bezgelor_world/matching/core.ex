@@ -682,10 +682,11 @@ defmodule BezgelorWorld.Matching.Core do
     id = state.seq + 1
     cids = Enum.flat_map(entries, fn e -> Enum.map(e.members, & &1.cid) end)
 
-    # A battleground: who is on whose side (allies and enemies in the popup).
+    # A PvP match: who is on whose side (allies and enemies in the popup). A battleground
+    # by faction, an arena by the team the matcher built (`:arena_team`).
     sides =
       if Rules.pvp?(map.match_type),
-        do: for(e <- entries, m <- e.members, into: %{}, do: {m.cid, BezgelorWorld.Matching.Pvp.team_of_faction(m.faction)}),
+        do: for(e <- entries, m <- e.members, into: %{}, do: {m.cid, Map.get(e, :arena_team) || BezgelorWorld.Matching.Pvp.team_of_faction(m.faction)}),
         else: %{}
 
     proposal = %{

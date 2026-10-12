@@ -66,14 +66,23 @@ defmodule BezgelorWorld.Matching.Rules do
   def flag(:veteran), do: @flag_veteran
   def flag(:type_veteran), do: @type_flag_veteran
 
-  @doc "Is the match type PvP (battlegrounds, arenas, warplots)? Only the battlegrounds are built."
+  @doc "Is the match type PvP (battlegrounds, arenas, warplots)? Battlegrounds and open arenas are built."
   def pvp?(match_type), do: match_type in @pvp
 
   @doc """
-  Can the server run the PvP match type? Unrated battlegrounds (0). Rated
-  battlegrounds (5) need ratings, arenas (3, 6) and warplots (4) their own maps.
+  Is the match type an arena (3 rated, 6 open)? An arena is a team deathmatch:
+  its teams are built from whole queue requests, not by faction like a
+  battleground's (`Matcher.try_arena`), and its respawns come from a pool
+  (`Pvp.Deathmatch`).
   """
-  def pvp_built?(match_type), do: match_type == 0
+  def arena?(match_type), do: match_type in [3, 6]
+
+  @doc """
+  Can the server run the PvP match type? Unrated battlegrounds (0) and open
+  arenas (6: the Slaughterdome). Rated battlegrounds (5) and rated arenas (3)
+  need ratings and arena teams (guilds of type ArenaTeam), warplots (4) their own maps.
+  """
+  def pvp_built?(match_type), do: match_type in [0, 6]
 
   @doc """
   Are roles enforced (one tank, one healer, three damage dealers) for the

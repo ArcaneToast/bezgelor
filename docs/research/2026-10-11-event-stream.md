@@ -208,6 +208,7 @@ in a player's own view and export; "staff" types never do.
 | `pvp.kill` | combat | 1 | match | player | A player killed another in a battleground. The actor is the killer; `victim_character_id`, `match_id`, `killer_team`, `assists` (character ids). |
 | `pvp.objective` | content | 1 | match | player | An objective event in a battleground. `match_id`, `objective` (mask_picked_up, mask_stolen, mask_dropped, mask_recovered, mask_placed), `team`, `score` (the team's after it). |
 | `pvp.reward` | economy | 1 | match | player | A battleground reward was paid. `match_id`, `result` (win, loss, draw), `prestige`. |
+| `pvp.respawn` | content | 1 | match | player | A dead arena player was brought back at its team's start, taking one of the team's respawns. `match_id`, `team`, `lives` (the team's left), `how` (timer, wake_here). |
 | `pvp.deserter` | social | 1 | match | player | A player left a battleground under way and was closed out of the queue. `match_id`. |
 | `expedition.phase` | content | 1 |  | player | An expedition's public event began a phase (a new room). `event_id`, `phase`, `instance_id`. |
 | `housing.claimed` | content | 1 | residence | player | A character got its residence (its plot). `property_info_id`, `reason` (level, command, admin, visit). |

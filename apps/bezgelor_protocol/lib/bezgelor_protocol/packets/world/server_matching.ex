@@ -583,18 +583,24 @@ end
 # -- PvP (not sent by anything yet; the layouts are the client's) -------------------
 
 defmodule BezgelorProtocol.Packets.World.ServerMatchingMatchPvpPoolUpdated do
-  @moduledoc "ServerMatchingMatchPvpPoolUpdated (0x05E5): 8 bytes (two u32 pools; the client layout, NexusForever's differs). `pool` is a u64."
+  @moduledoc """
+  ServerMatchingMatchPvpPoolUpdated (0x05E5): the respawns each team has left
+  in a DeathmatchPool match (an arena): two u32, Team 1 (Red) then Team 2
+  (Blue), 64 bits. The client's unpack copies the 8 bytes into the match state
+  it reads as `tLivesRemaining[Team1]` / `[Team2]` (MatchTracker.lua,
+  death.lua); NexusForever's model has the same two fields.
+  """
   @behaviour BezgelorProtocol.Packet.Writable
   alias BezgelorProtocol.PacketWriter
 
-  defstruct pool: 0
+  defstruct lives_team1: 0, lives_team2: 0
 
   @impl true
   def opcode, do: :server_matching_match_pvp_pool_updated
 
   @impl true
-  def write(%__MODULE__{pool: v}, writer),
-    do: {:ok, writer |> PacketWriter.write_uint64_bits(v) |> PacketWriter.flush_bits()}
+  def write(%__MODULE__{lives_team1: a, lives_team2: b}, writer),
+    do: {:ok, writer |> PacketWriter.write_bits(a, 32) |> PacketWriter.write_bits(b, 32) |> PacketWriter.flush_bits()}
 end
 
 defmodule BezgelorProtocol.Packets.World.ServerMatchingPvpInactivityAlert do

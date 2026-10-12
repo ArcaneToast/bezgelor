@@ -236,6 +236,43 @@ defmodule BezgelorWorld.Pvp.Rules do
     %{prestige: prestige, xp_difficulty: if(result == :win, do: 4, else: 3)}
   end
 
+  # -- Arenas (the Slaughterdome) -------------------------------------------------------------------
+
+  @doc """
+  The fewest players per team a short arena match may start with, once the
+  fill timeout has passed (designed: half the team size, rounded up: 1 of 2, 2
+  of 3, 3 of 5; the larger team is trimmed to the smaller, so the sides are
+  equal). Retail arenas started only with whole registered teams as far as the
+  public record goes.
+  """
+  def arena_min_per_side(team_size), do: Application.get_env(:bezgelor_world, :pvp_arena_min_per_side, div(team_size + 1, 2))
+
+  @doc """
+  The delay before a dead arena player is brought back at its start, when the
+  team still has a respawn (the game type's `matchingRulesData00`, 5 000 ms:
+  **derived** only by analogy with the wave interval in the same column;
+  config `:pvp_respawn_ms` overrides it). Pressing Wake Here in the Death
+  window brings the player back at once.
+  """
+  def respawn_ms(%{respawn_ms: ms}) when is_integer(ms) and ms > 0, do: Application.get_env(:bezgelor_world, :pvp_respawn_ms) || ms
+  def respawn_ms(_map), do: Application.get_env(:bezgelor_world, :pvp_respawn_ms, 5_000)
+
+  @doc """
+  An arena player's reward (designed; the client's MatchingRandomReward rows for
+  the arena match types are all zero, so the pay is Prestige only, with the
+  battleground experience formula): 60 for a win, 40 for a draw, 20 for a loss,
+  +3 per kill, +1 per assist; halved for a player present for less than half of
+  the match. Shorter than a battleground (a few minutes, not twenty), so lower.
+  """
+  @spec arena_rewards(%{result: :win | :loss | :draw, kills: integer(), assists: integer(), participation: float()}) ::
+          %{prestige: non_neg_integer(), xp_difficulty: 3 | 4}
+  def arena_rewards(%{result: result} = p) do
+    base = Map.fetch!(%{win: 60, loss: 20, draw: 40}, result)
+    gross = base + 3 * Map.get(p, :kills, 0) + Map.get(p, :assists, 0)
+    prestige = if Map.get(p, :participation, 1.0) < 0.5, do: div(gross, 2), else: gross
+    %{prestige: prestige, xp_difficulty: if(result == :win, do: 4, else: 3)}
+  end
+
   # -- PvP power and defense ------------------------------------------------------------------
 
   @doc """

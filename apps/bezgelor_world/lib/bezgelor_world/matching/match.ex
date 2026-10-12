@@ -62,11 +62,14 @@ defmodule BezgelorWorld.Matching.Match do
 
     first = hd(entries)
 
-    # A PvP match puts each member on a team: the one given (a GM match), else
-    # by faction (Dominion Red, Exile Blue; Pvp.Rules).
+    # A PvP match puts each member on a team: the one given (a GM match), the one the
+    # proposal recorded (an arena's teams are built by the matcher), else by faction
+    # (Dominion Red, Exile Blue; Pvp.Rules).
+    sides = Map.get(p, :sides, %{})
+
     members =
       if Rules.pvp?(map.match_type),
-        do: Enum.map(members, fn m -> Map.put(m, :team, Map.get(m, :team) || Pvp.team_of_faction(m.faction)) end),
+        do: Enum.map(members, fn m -> Map.put(m, :team, Map.get(m, :team) || Map.get(sides, m.cid) || Pvp.team_of_faction(m.faction)) end),
         else: members
 
     %{

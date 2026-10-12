@@ -7,9 +7,10 @@ defmodule BezgelorWorld.Matching.Data do
 
   A map is **available** when this server can put a team into it: an
   instanced world with instance data and a start position (the F4b instance
-  documents). PvP maps are available when they are unrated battlegrounds whose
-  instance data has a `pvp` block and a start for each team (Walatiki Temple);
-  rated battlegrounds, arenas and warplots are not built.
+  documents). PvP maps are available when they are unrated battlegrounds or open
+  arenas whose instance data has a `pvp` block and a start for each team
+  (Walatiki Temple, the Slaughterdome); rated battlegrounds, rated arenas and
+  warplots are not built.
   NexusForever's `MatchingQueueValidator` refuses the same way, with
   UnableToQueue, for a world without a map entrance. The portal lists the
   unavailable ones so it is clear what is missing.
@@ -139,9 +140,13 @@ defmodule BezgelorWorld.Matching.Data do
         prerequisite_id: Map.get(row, :prerequisiteId, 0),
         prep_ms: Map.get(type, :preparationTimeMS, 0),
         match_ms: Map.get(type, :matchTimeMS, 0),
-        # MatchRules (1 WaveRespawn, 2 DeathmatchPool); WaveRespawn's data0 is the wave interval.
+        # MatchRules (1 WaveRespawn, 2 DeathmatchPool); WaveRespawn's data0 is the wave interval,
+        # DeathmatchPool's data1 the respawns of each team (4, 6 or 10 for the arena sizes 2, 3 and 5)
+        # and its data0 (5000) the respawn delay (a guess: the same column as the wave interval).
         rules: Map.get(type, :matchingRulesEnum, 0),
-        wave_ms: if(Map.get(type, :matchingRulesEnum, 0) == 1, do: Map.get(type, :matchingRulesData00, 0), else: nil)
+        wave_ms: if(Map.get(type, :matchingRulesEnum, 0) == 1, do: Map.get(type, :matchingRulesData00, 0), else: nil),
+        pool: if(Map.get(type, :matchingRulesEnum, 0) == 2, do: Map.get(type, :matchingRulesData01, 0), else: nil),
+        respawn_ms: if(Map.get(type, :matchingRulesEnum, 0) == 2, do: Map.get(type, :matchingRulesData00, 0), else: nil)
       }
     end
     |> Enum.sort_by(& &1.id)

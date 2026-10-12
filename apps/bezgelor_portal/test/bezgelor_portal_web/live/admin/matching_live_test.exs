@@ -284,6 +284,16 @@ defmodule BezgelorPortalWeb.Admin.MatchingLiveTest do
       assert has_element?(view, "[id^=battleground-]", "preparation")
     end
 
+    test "the Slaughterdome is listed as an arena with its respawn pool", %{conn: conn} do
+      seed_battleground(46)
+      {:ok, view, _html} = live(conn, ~p"/admin/matching")
+
+      assert has_element?(view, "#matches", "Slaughterdome")
+      assert has_element?(view, "#matches .badge-error", "Red")
+      assert has_element?(view, "[id^=battleground-]", "preparation")
+      assert has_element?(view, "[id^=battleground-]", "arena: 4 respawns each")
+    end
+
     test "close match works for a battleground", %{conn: conn} do
       seed_battleground()
       {:ok, view, _html} = live(conn, ~p"/admin/matching")

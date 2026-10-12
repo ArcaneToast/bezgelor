@@ -4410,6 +4410,84 @@ the values are `Pvp.Rules.hold/0` (config `:pvp_hold` overrides each).
   (for example 4-bit versus 64-bit enums); those are differences from NF's models, not designed
   values, and are not repeated here.
 
+## Arenas (the Slaughterdome)
+
+The client's first arena, an open team deathmatch with a respawn pool
+(`Matching.Matcher.try_arena`, `Pvp.Deathmatch`, `Zone.PvpHooks`,
+`Scripts.TheSlaughterdome`; docs/research/2026-10-12-slaughterdome.md). It runs on
+the battleground machinery above. Sources are labelled **derived**,
+**reference** or **guess** as there.
+
+- **The arena is a team deathmatch, not a PvE event.** Basis: derived. The
+  client's tables (MatchingGameMap 46-48 and 61-63 are world 1535 in the open
+  arena match type 6, rules DeathmatchPool), its Lua (MatchTracker.lua and
+  death.lua read each team's lives) and NF's script all say so. Where: the
+  instance data `the-slaughterdome.json`. Status: confirmed by the client tables.
+- **Pool figures: 4, 6 and 10 respawns for 2v2, 3v3 and 5v5.** Basis: derived
+  (`matchingRulesData01`; the map text says "Each Arena team has 4 respawns").
+  Where: `Matching.Data` (`pool`). Status: derived.
+- **A respawn takes one from the team's pool when the player comes back, not when it
+  dies.** Basis: reference ("each time a team member respawns the shared pool
+  decreases by one"); NF subtracts but never calls it. Where:
+  `Pvp.Deathmatch.respawn/2`. Status: designed.
+- **A dead player is brought back after 5 s (the delay), or at once with Wake Here;
+  with an empty pool it stays dead.** Basis: the delay is `matchingRulesData00`
+  (5 000) by analogy with the wave interval in the same column (guess); Wake Here
+  is what the client's Death window offers while the team has lives
+  (death.lua), and it shows "No respawns left" with none; the 5 s is
+  the unknown of the three. Where: `Pvp.Rules.respawn_ms/1`, `PvpHooks.respawn/4`.
+  Status: to tune (confirm in the client how long the Death window waits).
+- **The team out of respawns and out of living players loses at once; two teams
+  never lose together (deaths are one at a time).** Basis: the map text ("reducing
+  the enemy team's respawns to zero and defeating any living opponents"). A member
+  who left the match, or is away (logged out, mid-teleport), counts as alive
+  unless the finder reports the member gone for good. Where:
+  `Pvp.Deathmatch.eliminated?/2`, `Matching.Pvp.left/5`. Status: designed.
+- **At the time limit the team with more respawns plus living players wins; level
+  is a draw.** Basis: guess (NF always draws; the tables give no rule). Where:
+  `Pvp.Deathmatch.expire/1`. Status: guess.
+- **A dead member who logs out and in is alive again, taking a respawn if there is
+  one (a free comeback if not, logged as a warning).** Basis: guess; the server
+  cannot restore the ghost state of a character that reconnects. Where:
+  `PvpHooks.arena_entered/2`. Status: to tune (#190).
+- **Teams are built from whole queue requests (solo players and groups) of one
+  faction each; the two teams may be of either faction.** Basis: the client lets a
+  solo player queue for an open arena (MatchMaker.lua, only rated arenas need an
+  arena team); one faction per team is the finder's rule for all content
+  (`Rules.single_faction?/1`, NF has it for open arenas); NF picks the sides
+  at random. Where: `Matcher.try_arena/4`. Status: designed.
+- **A short arena match starts after the PvP fill timeout (3 minutes) with at least
+  half the team size on each side (1 of 2, 2 of 3, 3 of 5), the larger side
+  trimmed to the smaller.** Basis: guess; small servers stay playable. Where:
+  `Pvp.Rules.arena_min_per_side/1`. Status: to tune.
+- **Rated arenas (match type 3) are not built.** Basis: they need arena teams
+  (guilds of type ArenaTeam) and ratings (issue #123 covers the ratings). Where:
+  `Matching.Rules.pvp_built?/1`. Status: designed.
+- **Arena reward: Prestige 60 for a win, 40 for a draw, 20 for a loss, +3 per kill,
+  +1 per assist; halved below half the match; experience as a battleground's.**
+  Basis: guess; MatchingRandomReward has all-zero rows for the arena match types.
+  Where: `Pvp.Rules.arena_rewards/1`. Status: to tune.
+- **The forcefield doors close in front of the team starts and open when the fight
+  begins; door 35296 is team 0's and 35295 team 1's.** Basis: the doors and their
+  places are reference (NF's retail capture); which belongs to which team and
+  that they open with the fight are guesses (NF's script opens them in its Fight
+  phase). Where: `Scripts.TheSlaughterdome`, the instance data `doors`. Status:
+  guess (confirm in the client).
+- **The starts face the middle (yaw 0 and 180).** Basis: guess; the table rows
+  (WorldLocation2 23498 and 23499) face away from the arena. Where: the instance
+  data `entrances`. Status: guess.
+- **Using `fast` in `!matching force` on an arena gives each team 2 respawns, 3 s
+  apart, a 10 s preparation and a 10 minute match.** Basis: a test aid. Where:
+  `Matching.Commands`. Status: designed.
+- **Event 205's two objectives ("Defeat the Enemy Team") are done for the winner
+  at the end; the sub event's "Prepare for Battle" is done when the fight begins.**
+  Basis: guess from the objective names and NF's sub event script. Where:
+  `Scripts.TheSlaughterdome`. Status: guess.
+- **A battleground's dead are brought back where they fell at the end (they used to be
+  teleported to their start).** Basis: the teleport reloads the map; the rewards paid
+  a moment later found a dead loser in transit and were lost. Where:
+  `PvpHooks.message/3` (`{:finish, ...}`), `{:pvp_revive, guid}`. Status: designed.
+
 ## Provenance and the WildStar delta
 
 Convention in `docs/design/provenance.md`; report `docs/community/wildstar-delta.md`.
@@ -4426,8 +4504,8 @@ Convention in `docs/design/provenance.md`; report `docs/community/wildstar-delta
   designed.
 - **Whole-file classifications in `priv/provenance.json`**: the loot pools, vendor
   stock and `npc_vendors.json` are guess (retail lists are not in the client);
-  `dungeon_waypoints.json`, `patrol_paths.json`, `warplot_plugs.json`,
-  `arenas.json` and `mythic_affixes.json` are guess (hand-written, no source);
+  `dungeon_waypoints.json`, `patrol_paths.json`, `warplot_plugs.json`
+  and `mythic_affixes.json` are guess (hand-written, no source);
   the NexusForever imports are reference; `housing_props.json` is derived.
   Basis: read from the generators and the data. Where:
   `apps/bezgelor_data/priv/provenance.json`. Status: designed, correct any
