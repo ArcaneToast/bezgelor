@@ -29,11 +29,12 @@ defmodule BezgelorWorld.Scripts.Expedition do
   open: designed, so no door can lock a group in; the capture says nothing
   about how the retail doors worked).
   """
-  @spec phase_actions(non_neg_integer(), non_neg_integer()) :: [tuple()]
-  def phase_actions(world_id, phase) do
+  @spec phase_actions(non_neg_integer(), non_neg_integer(), :normal | :veteran) :: [tuple()]
+  def phase_actions(world_id, phase, difficulty \\ :normal) do
     doc = Instances.for_world(world_id)
-    level = get_in(doc || %{}, ["level", "normal_creature_level"])
-    spawns = Instances.phase_spawns(doc, :normal, phase)
+    level_key = if difficulty == :veteran, do: "veteran_creature_level", else: "normal_creature_level"
+    level = get_in(doc || %{}, ["level", level_key]) || get_in(doc || %{}, ["level", "normal_creature_level"])
+    spawns = Instances.phase_spawns(doc, difficulty, phase)
 
     spawn_actions =
       for s <- spawns do
