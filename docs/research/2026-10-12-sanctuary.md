@@ -73,7 +73,7 @@ existing `instance.entered` / `instance.left`.
 
 ## Tests
 
-* `apps/bezgelor_world/test/bezgelor_world/script/sanctuary_test.exs` (42): the data
+* `apps/bezgelor_world/test/bezgelor_world/script/sanctuary_test.exs` (41): the data
   (labels, spells belong to their encounter, creatures exist, difficulty
   resolution, tuning, every optional objective reachable, Level 1 facts incl. loot),
   the medal rule, and zone tests with the client oracle on every packet: Shallaos
