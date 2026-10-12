@@ -121,6 +121,13 @@ GROND_CAGES = ring(ARENA, 38.0, 8, 22.5)
 BLOOD_PIT_FLEA = nv(33837, 56485)
 
 
+# Maximum health: veteran = the guide's numbers ([DU]: Grond 1M, Gurka 626k, Drokk 1.2M, Trogun 1.2M);
+# normal = 15% of it (guess: the normal run of Stormtalon's Lair has 12-17% of its veteran health).
+# Damage scale on normal 0.08: the same finding as Stormtalon's Lair (GitHub #169: the client's
+# CreatureLevel x Group Prime damage kills a level-appropriate group within seconds), veteran untuned.
+DAMAGE_SCALE_NORMAL = 0.08
+
+
 def grond_script():
     fleas = [{'yell': 302425}]
     for i in range(1, 5):
@@ -137,6 +144,7 @@ def grond_script():
         'basis': ('Grond is the first boss of the Blood Pit. Spell4 rows "[KV] e444 - Grond - ..." are his kit (derived); how they combine is the guides: '
                   + KVW + ' (normal) and ' + DU + ' (veteran). Bone Cages are placed by the map script (Scripts.RuinsOfKelVoreth), the fleas by his Scratch Itch'),
         'encounter': {
+            'tuning': {'normal': {'health': 150000, 'damage_scale': DAMAGE_SCALE_NORMAL}, 'veteran': {'health': 1000000}},
             'leash_range': 90.0,
             'auto_attack': [37281, 37282],
             'interrupt_armor': {V: 4},
@@ -181,6 +189,7 @@ def gurka_script():
         'label': 'derived (spells, telegraphs, interrupt armor of the guides) / reference (rotation) / guess (cadence, thresholds)',
         'basis': 'Optional miniboss. Spell4 "Miniboss - e453 - Darkwitch Gurka - ..." (normal) and "(V) ..." (veteran) rows; the rotation is ' + KVW + ' and ' + DU,
         'encounter': {
+            'tuning': {'normal': {'health': 94000, 'damage_scale': DAMAGE_SCALE_NORMAL}, 'veteran': {'health': 626000}},
             'leash_range': 60.0,
             'auto_attack': nv(True, [63505]),
             'interrupt_armor': nv(2, 4),
@@ -222,6 +231,7 @@ def drokk_script():
         'basis': ('Spell4 "e446 - Drokk - ..." rows. Phases: ' + KVW + ' (normal: Deplete Silo, Bombshells at 80%, Enslave, a chase at 40%) and ' + DU
                   + ' (veteran: 8 phases). "He vanishes" at the interludes is modelled as invulnerable for a while (guess); the room anchors are the derived positions of the 30 unassigned WorldLocation2 rows'),
         'encounter': {
+            'tuning': {'normal': {'health': 180000, 'damage_scale': DAMAGE_SCALE_NORMAL}, 'veteran': {'health': 1200000}},
             'leash_range': 100.0,
             'auto_attack': [39183, 39184],
             'interrupt_armor': 2,
@@ -295,6 +305,7 @@ def trogun_script():
         'basis': ('Spell4 "e449 - Forgemaster Trogun - ..." rows (the "[DEPRECATE]" ones are not used). Phases: ' + KVW + ' (forge phase at 60%) and ' + DU
                   + ' (50%): the veteran has the 50%. The sphere lanes are the derived positions of unassigned anchors of his floor (guess)'),
         'encounter': {
+            'tuning': {'normal': {'health': 180000, 'damage_scale': DAMAGE_SCALE_NORMAL}, 'veteran': {'health': 1200000}},
             'leash_range': 100.0,
             'auto_attack': [38793, 38794],
             'interrupt_armor': nv(2, 4),
@@ -489,21 +500,20 @@ EVENT_161 = {
     'id': 161,
     'name': 'Forging an Armageddon (Ruins of Kel Voreth, world 1336)',
     'label': ('designed. Objectives, their texts, categories, counts, medal points and target groups are the client tables (derived); the order '
-              '(briefing, Blood Pit, Grond, Drokk, Trogun) follows ' + KVW + ' and the anchors; which creature credits which objective comes from the '
-              'target groups (derived); the medal rule is the launch rule of ' + DU + ' and ' + KVW + ' (reference): bronze = all optional objectives, silver = '
-              'the same within the timer bonus, gold = silver plus every challenge; objectives 846 (Osun elimination), 457, 869, 5178 and 5344 are not '
-              'part of the medals (no evidence what they asked: guess)'),
+              '(Blood Pit, Grond, Drokk, Trogun) follows ' + KVW + ' and the anchors; which creature credits which objective comes from the '
+              'target groups (derived). Medals by points like the other dungeons (medal "points"): the bosses are 3 x 500 = 1500, the optional '
+              'objectives 6 x 375 + Gurka 500 = 2750, the timer bonus 2500, the four challenges that can be built 4 x 400 = 1600 (845 has no points '
+              'in the table; 846 and 5344, 400 and 2000, are not built). Thresholds (guess, from the launch rule of ' + DU + ': bronze = optionals, '
+              'silver = in time, gold = challenges): bronze 4250 = every boss and every optional; silver 6750 = bronze + the timer bonus (40 min); '
+              'gold 8350 = silver + the four challenges. The briefing (1695) completes on entry (guess: the hologram NPCs are not spawned).'),
     'start': {'kind': 'script'},
     'scope': 'instance',
-    'medal': 'dungeon',
-    'bonus': [447, 448, 450, 451, 453, 456, 459, 461, 869, 845, 847, 975, 976, 977, 3202],
-    'medal_optional': [447, 448, 450, 451, 453, 456, 459, 461],
-    'medal_challenges': [845, 847, 975, 976, 977],
-    'timer_bonus': [3202],
-    'hold_unless_failed': [845, 847, 975, 976, 977],
-    'may_fail': [3202],
-    'counts': {'1695': 1, '449': 1},
+    'medal': 'points',
+    'thresholds': [4250, 6750, 8350],
     'sequence': [[445], [444], [446], [449]],
+    'bonus': [447, 448, 450, 451, 453, 456, 459, 461, 869, 845, 847, 975, 976, 977, 3202, 1695],
+    'hold_unless_failed': [845, 847, 975, 976, 977],
+    'counts': {'1695': 1, '449': 1, '3202': 1},
     'credit': {
         '445': {'kill': [51068, 51069, 50991, 50992]},
         '444': {'kill': [32534, 32535]},
@@ -523,14 +533,12 @@ EVENT_161 = {
 
 
 def write_definitions():
-    doc = {
-        '_comment': 'How the dungeons\' public events run (BezgelorWorld.PublicEvent.Definitions): written by tools/research/kel_voreth.py. Designed; each entry\'s label says what is derived and what is a guess. See docs/research/2026-10-12-kel-voreth.md.',
-        'events': [EVENT_161],
-    }
-    json.dump(doc, open(os.path.join(DATA, 'public_event_dungeons.json'), 'w'), indent=2)
+    """Event 161 into the dungeons' definitions (other dungeons' entries stay)."""
+    path = os.path.join(DATA, 'public_event_dungeons.json')
+    doc = json.load(open(path))
+    doc['events'] = [e for e in doc['events'] if e['id'] != 161] + [EVENT_161]
+    json.dump(doc, open(path, 'w'), indent=2)
 
-
-# --------------------------------------------------------------------------------------
 
 def main():
     doc = json.load(open(DOC_PATH))

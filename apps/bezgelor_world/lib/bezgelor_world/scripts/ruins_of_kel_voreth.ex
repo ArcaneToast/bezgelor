@@ -17,15 +17,18 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     * the exo-lab **Phase Blast** (Eldan ruins): every 25 s, while the Eldan
       Phase Monitors are not all disabled (objective 459), a blast is aimed at a
       player near a blaster; being hit fails challenge 847;
-    * the **challenges** and the **timer bonus** of the event: a death fails
-      845, Homing Barrage hits fail 976, a Sphere of Primal Fire reaching
-      Trogun fails 977 (signal `trogun_stack`), 40 minutes fail the timer
-      bonus 3202; every loss is an `instance.challenge` game event;
-    * `instance.completed` when the event ends, and the group finder is told.
+    * the **challenges** of the event: a death fails 845, a Phase Blast that hit a
+      player 847, a Homing Barrage hit while Drokk is engaged 976, a Sphere of Primal
+      Fire reaching Trogun 977 (signal `trogun_stack`); each loss is an
+      `encounter.mechanic` game event;
+    * **Trogun's death** (signal `boss_down`) completes his objective, earns the
+      timer bonus 3202 when within 40 minutes of the zone loading and completes the
+      event; `instance.completed` is emitted per player when the event ends (medal
+      by points, `Definitions`: event 161).
   """
   use BezgelorWorld.Script, map: 1336
 
-  alias BezgelorWorld.Script.Context
+  alias BezgelorWorld.Script.{Context, Encounter}
   alias BezgelorData.Instances
 
   require Logger
@@ -59,7 +62,10 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   @hazard 56_572
   @hostile 691
 
-  @homing_barrage_creature @hazard
+  @homing_barrage 39_342
+  @phase_blast 36_864
+  @trogun_objective 449
+  @challenges [845, 847, 975, 976, 977]
 
   @doc "The dungeon's public event."
   def public_event, do: @event
@@ -73,6 +79,8 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
       difficulty: difficulty,
       started_at: Context.now(ctx),
       lost: MapSet.new(),
+      deaths: 0,
+      complete: false,
       cages_up: false,
       enraged: false,
       spent: MapSet.new(),
@@ -87,7 +95,6 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
        {:public_event, :start, @event},
        # (designed) the briefing objective is a Comm Call talk-to in the client; it completes on entry
        {:public_event, :advance, @event, @briefing, 1},
-       {:timer, :timer_bonus, @bonus_minutes * 60_000},
        {:timer, :blast, @blast_every_ms},
        {:log, :info, "Ruins of Kel Voreth started (difficulty #{difficulty}, #{inspect(instance && instance.owner)})"}
      ] ++ doors ++ [door(34_155, :open)], state}
@@ -130,15 +137,15 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   defp signal("boss_down", "drokk", state, _ctx),
     do: {[door(34_155, :open), door(54_221, :open)], %{state | drokk: false}}
 
-  defp signal("trogun_stack", _boss, state, ctx), do: lose(state, @trogun_man, "primal fire reached Trogun", ctx)
+  defp signal("trogun_stack", _boss, state, ctx), do: fail(state, @trogun_man, "primal fire reached Trogun", ctx)
+
+  defp signal("boss_down", "trogun", state, ctx), do: finish(state, ctx)
   defp signal("defenses_down", _boss, state, _ctx), do: {[{:despawn, {:spawned, :blast}}], %{state | defenses_down: true}}
   defp signal(_name, _boss, _state, _ctx), do: :ok
 
   # -- timers --------------------------------------------------------------------------------
 
   @impl true
-  def on_timer(:timer_bonus, _data, ctx), do: lose(state(ctx), @timer_bonus, "#{@bonus_minutes} minutes passed", ctx)
-
   def on_timer(:cage_poll, _data, ctx) do
     state = state(ctx)
 
@@ -169,60 +176,106 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   # -- challenges ----------------------------------------------------------------------------
 
   @impl true
-  def on_unit_death(%{type: :player}, _killer, ctx), do: lose(state(ctx), @deathless, "a player died", ctx)
+  def on_unit_death(%{type: :player}, _killer, ctx) do
+    state = %{state(ctx) | deaths: state(ctx).deaths + 1}
+    {actions, state} = fail(state, @deathless, "a player died", ctx)
+    {actions, state}
+  end
+
   def on_unit_death(_unit, _killer, _ctx), do: :ok
 
+  # Challenges from the spells creatures cast (the zone's `on_creature_spell`): a Homing
+  # Barrage that hit a player while Drokk is engaged, a Phase Blast that hit one.
   @impl true
-  def on_player_damaged(_player, attacker, _amount, ctx) do
+  def on_creature_spell(_caster, spell4_id, hit, ctx) do
     state = state(ctx)
-    blast = attacker in Context.spawned(ctx, :blast)
-    creature = Context.creature(ctx, attacker)
-    creature_id = creature && creature.creature_id
+    players = Enum.filter(hit, &(Context.player(ctx, &1) != nil))
 
     cond do
-      blast -> lose(state, @dodging, "hit by the exo-lab defenses", ctx)
-      creature_id == @homing_barrage_creature and state.drokk -> lose(state, @sky_falling, "hit by Homing Barrage", ctx)
+      players == [] -> :ok
+      spell4_id == @phase_blast -> fail(state, @dodging, "hit by the exo-lab defenses", ctx)
+      spell4_id == @homing_barrage and state.drokk -> fail(state, @sky_falling, "hit by Homing Barrage", ctx)
       true -> :ok
     end
   end
 
+  # -- the end: Trogun down ------------------------------------------------------------------------
+
+  defp finish(state, ctx) do
+    elapsed = now(ctx) - state.started_at
+    in_time? = elapsed <= @bonus_minutes * 60_000
+
+    Logger.info(
+      "[Dungeon] Ruins of Kel Voreth cleared in #{div(elapsed, 1000)} s (timer bonus #{in_time?}, #{state.deaths} deaths)",
+      zone_id: elem(Context.zone(ctx), 0)
+    )
+
+    actions =
+      ensure(ctx, @trogun_objective) ++
+        if(in_time?, do: [{:public_event, :advance, @event, @timer_bonus, 1}], else: []) ++
+        [{:public_event, :complete, @event, :success}, {:cancel_timers}]
+
+    {actions, %{state | complete: true}}
+  end
+
+  # A main objective done whatever the order the group took: activated if it wasn't, then completed.
+  defp ensure(ctx, objective) do
+    case objective_status(ctx, objective) do
+      :succeeded -> []
+      :active -> [{:public_event, :advance, @event, objective, 1}]
+      _ -> [{:public_event, :activate, @event, objective}, {:public_event, :advance, @event, objective, 1}]
+    end
+  end
+
+  defp objective_status(ctx, objective) do
+    with %{} = event <- BezgelorWorld.Zone.PublicEvents.get(ctx.z).events[@event],
+         %{status: status} <- event.objectives[objective],
+         do: status,
+         else: (_ -> nil)
+  end
+
   @impl true
   def on_public_event_finish(@event, result, ctx) do
-    instance = Context.instance(ctx)
-    {world, instance_id} = Context.zone(ctx)
-    state = state(ctx)
+    s = state(ctx)
+    {world, _} = Context.zone(ctx)
+    event = BezgelorWorld.Zone.PublicEvents.get(ctx.z).events[@event]
+    points = if event, do: BezgelorWorld.PublicEvent.medal_points(event), else: 0
+    medal = if event && result == :success, do: BezgelorWorld.PublicEvent.medal_tier(event, 0), else: 0
+    won = MapSet.difference(MapSet.new(@challenges), s.lost) |> MapSet.size()
 
-    Bezgelor.Events.emit(:instance_completed, %{
-      event_id: @event,
-      result: result,
-      elapsed_ms: Context.now(ctx) - state.started_at,
-      world_id: world,
-      instance_id: instance_id,
-      difficulty: instance && instance[:difficulty],
-      players: length(Context.players(ctx)),
-      character_id: nil
-    })
+    for p <- Context.players(ctx) do
+      Bezgelor.Events.emit(:instance_completed, %{
+        character_id: p.character_id,
+        world_id: world,
+        difficulty: Encounter.difficulty(ctx),
+        duration_s: div(now(ctx) - s.started_at, 1000),
+        medal: medal,
+        medal_points: points,
+        deaths: s.deaths,
+        challenges: won,
+        outcome: to_string(result)
+      })
+    end
 
-    [{:cancel_timers}, {:match, :finish, if(result == :success, do: :success, else: :failure)}]
+    Logger.info("[Dungeon] Ruins of Kel Voreth event finished: #{result}, medal #{medal} (#{points} points), #{s.deaths} deaths", zone_id: world)
+    [{:cancel_timers}]
   end
 
   def on_public_event_finish(_event, _result, _ctx), do: :ok
 
   # A medal objective lost (once): the event fails the objective, the stream hears of it.
-  defp lose(state, objective, reason, ctx) do
-    if MapSet.member?(state.lost, objective) do
-      :ok
+  defp fail(state, objective, reason, ctx) do
+    if MapSet.member?(state.lost, objective) or state.complete do
+      {[], state}
     else
-      {world, instance_id} = Context.zone(ctx)
-      Logger.info("[Instance] Kel Voreth: objective #{objective} lost: #{reason}", zone_id: world)
+      {world, _} = Context.zone(ctx)
+      Logger.info("[Dungeon] Ruins of Kel Voreth: challenge #{objective} lost: #{reason}", zone_id: world)
 
-      Bezgelor.Events.emit(:instance_challenge, %{
-        event_id: @event,
-        objective_id: objective,
-        reason: reason,
-        world_id: world,
-        instance_id: instance_id,
-        character_id: nil
+      Bezgelor.Events.emit(:encounter_mechanic, %{
+        character_id: nil,
+        name: "Ruins of Kel Voreth",
+        mechanic: "challenge #{objective}",
+        outcome: "failed"
       })
 
       {[{:public_event, :fail, @event, objective}], %{state | lost: MapSet.put(state.lost, objective)}}
@@ -230,15 +283,8 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
   end
 
   defp mechanic(ctx, mechanic, boss) do
-    {world, instance_id} = Context.zone(ctx)
-
-    Bezgelor.Events.emit(:encounter_mechanic, %{
-      mechanic: mechanic,
-      boss: boss,
-      world_id: world,
-      instance_id: instance_id,
-      character_id: nil
-    })
+    Bezgelor.Events.emit(:encounter_mechanic, %{character_id: nil, name: boss, mechanic: mechanic, outcome: "fired"})
+    ctx
   end
 
   # -- Grond's Bone Cages ----------------------------------------------------------------------
@@ -279,10 +325,8 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
 
       case kind do
         :player ->
-          case lose(state, @bone_dancing, "a player was trapped in a bone cage", ctx) do
-            {lost, state} -> {actions ++ clamp ++ lost ++ respawn, state}
-            :ok -> {actions ++ clamp ++ respawn, state}
-          end
+          {lost, state} = fail(state, @bone_dancing, "a player was trapped in a bone cage", ctx)
+          {actions ++ clamp ++ lost ++ respawn, state}
 
         :flea ->
           {actions ++ clamp ++ respawn, state}
@@ -352,7 +396,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.Event do
   """
   use BezgelorWorld.Script, public_event: 161
 
-  alias BezgelorWorld.Script.Context
+  alias BezgelorWorld.Script.{Context, Encounter}
   alias BezgelorWorld.Scripts.Expedition
 
   @impl true
@@ -387,7 +431,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.DestructoConstruct do
   @moduledoc "Drokk's Destructo Constructs (35424, veteran 56496): chase their fixated player and Self-Destruct (Spell4 39202, 7 m) when they reach one."
   use BezgelorWorld.Script, creature: [35_424, 56_496]
 
-  alias BezgelorWorld.Script.Context
+  alias BezgelorWorld.Script.{Context, Encounter}
 
   @self_destruct 39_202
   @reach 5.0
@@ -434,7 +478,7 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth.SphereOfPrimalFire do
   """
   use BezgelorWorld.Script, creature: 53_854
 
-  alias BezgelorWorld.Script.Context
+  alias BezgelorWorld.Script.{Context, Encounter}
 
   @essence 58_770
   @trogun [32_531, 32_533]

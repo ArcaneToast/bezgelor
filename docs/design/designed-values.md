@@ -1821,7 +1821,6 @@ The scripting layer's own choices (`BezgelorWorld.Script`, `Zone.Scripts`,
 - `Actions that cause hooks nest at most 8 deep; deeper hooks are skipped with a warning` — guards against two scripts signalling each other forever — `Zone.ScriptHooks:@max_depth` — designed
 - `25 recent errors and 100 recent actions kept per zone instance` — enough for the portal and tests, bounded memory — `Zone.Scripts:@max_errors, @max_log` — designed
 - `The encounter format grew for dungeons (all additive): a value written as {"normal": a, "veteran": b} is resolved when the spec is parsed for a creature's difficulty; abilities and phases may be limited to a difficulty; an ability may repeat (burst), only run actions, or put a hazard under every player (all_players); a phase's actions may schedule the next phase (set_phase_after); a boss may name its own Moment of Opportunity spell (moo_spell); trash may silence encounter.* events (events: false)` — dungeon bosses differ by difficulty in spell ids, thresholds, interrupt armor and phase lists, and their fights have timed interludes — `Script.EncounterSpec`, `Script.Encounter` — designed
-- `Map scripts hear on_player_damaged(player, attacker, amount) when a creature hurts a player` — dungeon challenges ("don't get hit by X") need to know who hit — `Zone.ScriptHooks.player_damaged/5` — designed
 - `Map scripts' on_add_to_map fires for players and for creatures scripts spawn, not for the zone's static spawns` — a large world has 20,000+ static spawns; creature scripts have their own on_load/on_add_to_map. NF fires it for every grid entity — `Zone.ScriptHooks.zone_loaded/2` — designed (NF deviation)
 - `Creature range checks (on_enter_range / on_exit_range) run every creature tick (250 ms), only for scripts that declare range:` — NF checks on grid updates; 250 ms is the zone's AI granularity — `Zone.ScriptHooks.creatures_ticked/4` — designed
 - `Combat transitions are seen by comparing a scripted creature's AI state between ticks; combat -> idle within one tick counts as evade then reset` — CreatureCombat evades and arrives home in the same tick when combat ended where it started — `Zone.ScriptHooks.sync_creature/4` — designed
@@ -3629,27 +3628,38 @@ rotation and phases; **the cadence, first casts, geometry and the way a
 mechanic is built are ours.** Every phase, ability and spawn in the JSON carries
 its own label and basis.
 
-- **Dungeon medals: bronze = every optional objective (447, 448, 450, 451, 453,
-  456, 459, 461), silver = bronze plus the 40-minute timer bonus (3202), gold =
-  silver plus the five challenges (845, 847, 975, 976, 977); a clear without
-  every optional earns no medal.** Basis: reference (the launch rule in [DU]
-  and [KVW]); the "no medal" tier is a design (the client's window shows only
-  passed or failed). Where: `PublicEvent.medal_tier/2` (`medal: "dungeon"`),
-  `public_event_dungeons.json`. Status: designed.
+- **Medals by points, like the other dungeons (`medal: "points"`): thresholds
+  bronze 4250, silver 6750, gold 8350.** Basis: derived points (the objectives'
+  medalPointValue: bosses 3 x 500, optionals 6 x 375 + Gurka 500, timer bonus
+  2500, challenges 4 x 400 that can be built); the thresholds are the 2014 launch
+  rule in points (guess; [DU], [KVW]): bronze = every boss and optional, silver =
+  bronze + the 40-minute timer bonus, gold = silver + the four challenges. The
+  late clear with every challenge is only bronze. Where:
+  `public_event_dungeons.json` (event 161), `PublicEvent.medal_tier/2`. Status:
+  designed (to tune with the client's medal window).
 - **Challenges hold unless a script fails them; failing one is final and an
-  `instance.challenge` event.** Basis: designed (the retail scripts are server
-  side). 845: any player death; 847: hit by an exo-lab blast (a blast hazard
-  the map script aimed); 975: a player clamped by a Bone Cage; 976: a Homing
-  Barrage hit while Drokk is engaged (the hazard creature 56572 is the only
-  one that casts it); 977: a Sphere of Primal Fire reaches Trogun. Where:
-  `Scripts.RuinsOfKelVoreth`. Status: designed.
-- **Objectives 846 (Osun elimination), 457, 869 and 5344 are not part of the
-  medals; the Comm Call briefing (1695) completes on entry.** Basis: guess (no
-  evidence what the medal window asked of them; the hologram NPCs 47082/47083
-  are not spawned). Status: designed.
-- **The timer bonus is lost 40 minutes after the zone loads.** Basis: derived
-  (objective 3202 text, "within 40 minutes"); the clock starts at the load of the
-  instance, not at the first pull (designed). Where: map script timer.
+  `encounter.mechanic` event (`challenge N`, failed).** Basis: designed (the
+  retail scripts are server side). 845: any player death (no points in the
+  table, kept for the "deathless" achievement); 847: a Phase Blast (36864) hit a
+  player; 975: a player clamped by a Bone Cage; 976: a Homing Barrage (39342) hit
+  a player while Drokk is engaged; 977: a Sphere of Primal Fire reaches Trogun.
+  Where: `Scripts.RuinsOfKelVoreth` (`on_creature_spell`). Status: designed.
+- **Objectives 846 (Osun elimination), 457, 869 (no points) and 5344 are not
+  part of the medals; the Comm Call briefing (1695) completes on entry.** Basis:
+  guess (no evidence what the medal window asked of them; the hologram NPCs
+  47082/47083 are not spawned). Status: designed.
+- **The timer bonus (3202) is earned when Trogun falls within 40 minutes of the
+  zone loading; the end of the run completes his objective and the event.**
+  Basis: derived (objective 3202 text, "within 40 minutes"); the clock starts at
+  the load of the instance, not at the first pull (designed, as in Stormtalon's
+  Lair). The map script emits `instance.completed` per player.
+- **Tuning (`tuning` of each boss): veteran health the guide's numbers (Grond 1M,
+  Gurka 626k, Drokk 1.2M, Trogun 1.2M), normal 15% of it (150k, 94k, 180k,
+  180k); damage scale 0.08 on normal, veteran untuned.** Basis: reference
+  (health, [DU]); guess (the 15%: the normal run of Stormtalon's Lair has 12-17%
+  of its veteran health); the 0.08 is the same finding as Stormtalon's Lair (GitHub
+  #169: creature damage at group bosses is far too high). Where: JSON `tuning`.
+  Status: designed (Level 3 would tune it with the simulator).
 - **Optional kill objectives can reach their counts: the research's packs were
   fewer than the objective counts (447: 5, 448: 11, 450: 18), so the instance
   has more of them (ring points in each objective's area).** Basis: derived

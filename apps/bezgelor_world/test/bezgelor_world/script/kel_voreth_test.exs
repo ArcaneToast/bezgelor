@@ -132,6 +132,14 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       assert Enum.find(spec_for(@trogun_vet).abilities, &(&1.name == "Volcanic Strike")).spell4_id == 63_106
     end
 
+    test "tuning: reference health on veteran, 15% and a 0.08 damage scale on normal (the same finding as Stormtalon's Lair, #169)" do
+      for {normal, veteran, vet_health, n_health} <- [{@grond, @grond_vet, 1_000_000, 150_000}, {@drokk, @drokk_vet, 1_200_000, 180_000},
+                                                      {@trogun, @trogun_vet, 1_200_000, 180_000}, {@gurka, 33_050, 626_000, 94_000}] do
+        assert %{"normal" => %{health: ^n_health, damage_scale: 0.08}, "veteran" => %{health: ^vet_health}} = spec_for(normal).tuning
+        assert spec_for(veteran).tuning == spec_for(normal).tuning
+      end
+    end
+
     test "every optional objective of the event can reach its count with the creatures the instance spawns" do
       spawns = Instances.spawns(doc(), :normal)
       count = fn ids -> Enum.count(spawns, &(&1.creature_id in ids)) end
@@ -186,7 +194,7 @@ defmodule BezgelorWorld.Script.KelVorethTest do
 
   # -- the medals --------------------------------------------------------------------------------
 
-  describe "the event's medals (the launch rule)" do
+  describe "the event's medals (points, like the other dungeons)" do
     defp event(statuses) do
       {e, _} = PublicEvent.new(BezgelorData.PublicEvents.template(161), Definitions.get(161), 0)
 
@@ -196,29 +204,36 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       %{e | objectives: objectives}
     end
 
+    @bosses [444, 446, 449]
     @optional [447, 448, 450, 451, 453, 456, 459, 461]
-    @challenges [845, 847, 975, 976, 977]
+    @challenges [847, 975, 976, 977]
 
-    test "no medal without every optional objective; bronze with them; silver with the timer bonus; gold with every challenge" do
-      all_opt = for id <- @optional, do: {id, :succeeded}
-      all_chal = for id <- @challenges, do: {id, :succeeded}
+    defp done(ids), do: for(id <- ids, do: {id, :succeeded})
 
-      assert PublicEvent.medal_tier(event([]), 0) == 0
-      assert PublicEvent.medal_tier(event(Enum.drop(all_opt, 1)), 0) == 0
-      assert PublicEvent.medal_tier(event(all_opt), 0) == 1
-      assert PublicEvent.medal_tier(event(all_opt ++ [{3202, :succeeded}]), 0) == 2
-      assert PublicEvent.medal_tier(event(all_opt ++ [{3202, :succeeded}] ++ Enum.drop(all_chal, 1)), 0) == 2
-      assert PublicEvent.medal_tier(event(all_opt ++ [{3202, :succeeded}] ++ all_chal), 0) == 3
-      # a late clear (timer bonus failed) with every challenge is still bronze
-      assert PublicEvent.medal_tier(event(all_opt ++ [{3202, :failed}] ++ all_chal), 0) == 1
+    test "the thresholds follow the launch rule: bronze bosses + optionals, silver + the 40-minute bonus, gold + the challenges" do
+      assert Definitions.get(161).thresholds == [4250, 6750, 8350]
+      assert PublicEvent.medal_points(event(done(@bosses))) == 1500
+      assert PublicEvent.medal_points(event(done(@bosses ++ @optional))) == 4250
+      assert PublicEvent.medal_points(event(done(@bosses ++ @optional ++ [3202]))) == 6750
+      assert PublicEvent.medal_points(event(done(@bosses ++ @optional ++ [3202] ++ @challenges))) == 8350
+
+      assert PublicEvent.medal_tier(event(done(@bosses)), 0) == 0
+      assert PublicEvent.medal_tier(event(done(@bosses ++ @optional)), 0) == 1
+      assert PublicEvent.medal_tier(event(done(@bosses ++ @optional ++ [3202])), 0) == 2
+      assert PublicEvent.medal_tier(event(done(@bosses ++ @optional ++ [3202] ++ Enum.drop(@challenges, 1))), 0) == 2
+      assert PublicEvent.medal_tier(event(done(@bosses ++ @optional ++ [3202] ++ @challenges)), 0) == 3
+      # a late clear with every challenge is only bronze: the timer bonus is 2500 of the points
+      assert PublicEvent.medal_tier(event(done(@bosses ++ @optional ++ @challenges)), 0) == 1
     end
 
-    test "the definition holds the challenges unless a script fails them; the briefing and the first step" do
+    test "the definition holds the challenges unless a script fails them; the sequence and the phase" do
       d = Definitions.get(161)
-      assert d.medal == :dungeon and d.timer_bonus == [3202]
+      assert d.medal == :points
       assert d.hold_unless_failed == [845, 847, 975, 976, 977]
       assert d.sequence == [[445], [444], [446], [449]]
       assert d.phase_on == [%{phase: 1, on: {:succeeded, 445}}]
+      # the other dungeons' events are still there
+      assert Definitions.get(145).medal == :points
     end
   end
 
@@ -502,6 +517,13 @@ defmodule BezgelorWorld.Script.KelVorethTest do
     end
   end
 
+  defp status_of(zone, objective) do
+    case public_events(zone)[161] do
+      %{objective_states: states} -> Enum.find_value(states, &if(&1.id == objective, do: &1.status))
+      _ -> nil
+    end
+  end
+
   defp lost?(zone, objective) do
     case public_events(zone)[161] do
       %{objective_states: states} -> Enum.any?(states, &(&1.id == objective and &1.status == :failed))
@@ -551,7 +573,7 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       Instance.player_moved(zone, player, {x, y, z}, {0.0, 0.0, 0.0})
       assert_action(zone, {:apply_aura, ^player, 40_784, _}, 4_000)
       assert eventually(fn -> lost?(zone, 975) end, 3_000), "975 Bone-Dancing lost"
-      assert_receive {:encounter_event, :mechanic, %{mechanic: "bone_cage_player", boss: "grond"}}, 2_000
+      assert_receive {:encounter_event, :mechanic, %{mechanic: "bone_cage_player", name: "grond"}}, 2_000
       assert Enum.count(actions(zone), &match?({_, {:apply_aura, ^player, 40_784, _}}, &1)) == 1, "a spent cage does not clamp twice"
 
       # the fight ends: the cages go
@@ -559,17 +581,26 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       assert eventually(fn -> creatures_of(zone, 54_294, {195.4, -899.4, 225.7}, 80.0) == [] end, 3_000)
     end
 
-    test "a player's death loses Deathless in the Dungeon (845), once; the timer bonus (3202) is lost after 40 minutes" do
+    test "a player's death loses Deathless in the Dungeon (845), once" do
       zone = dungeon_zone()
       _player = join(zone, position: {0.0, 0.0, 0.0}, health: 50)
-      assert eventually(fn -> public_events(zone)[161] end, 3_000)
       refute lost?(zone, 845)
       Instance.scripts(zone, {:signal_maps, :hurt, {5_000, nil}})
       assert eventually(fn -> lost?(zone, 845) end, 3_000), "845 lost"
+      assert eventually(fn -> script_state(zone, "RuinsOfKelVoreth").deaths == 1 end, 2_000)
+    end
 
-      refute lost?(zone, 3_202)
-      trigger(zone, "RuinsOfKelVoreth", :on_timer, [:timer_bonus, nil])
-      assert eventually(fn -> lost?(zone, 3_202) end, 3_000), "3202 lost"
+    test "Trogun down: the event completes, the timer bonus holds in time, the medal and instance.completed carry the points" do
+      Bezgelor.Events.TestHelpers.subscribe([:instance_completed])
+      zone = dungeon_zone()
+      _player = join(zone, position: {0.0, 0.0, 0.0})
+      Instance.scripts(zone, {:signal_maps, "boss_down", %{"boss" => "trogun"}})
+
+      assert eventually(fn -> public_events(zone)[161].status == :success end, 5_000), "the event did not complete"
+      assert eventually(fn -> status_of(zone, 3_202) == :succeeded end, 2_000), "timer bonus"
+      assert eventually(fn -> status_of(zone, 449) == :succeeded end, 2_000), "Trogun's objective"
+      assert_receive {:event, :instance_completed, %{world_id: _, medal: medal, medal_points: points, deaths: 0, outcome: "success"}}, 5_000
+      assert points >= 1500 + 2500 and medal in 0..3
     end
 
     test "Trogun's essence on the boss, a hit by the exo-lab defenses and by Homing Barrage lose their challenges" do
@@ -586,7 +617,7 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       Instance.scripts(zone, {:signal_maps, :spawn, {56_572, {5.0, 0.0, 0.0}, 25}})
       hazard = eventually(fn -> with [c | _] <- creatures_of(zone, 56_572, {5.0, 0.0, 0.0}, 3.0), do: c.entity.guid end, 3_000)
       refute lost?(zone, 976)
-      trigger(zone, "RuinsOfKelVoreth", :on_player_damaged, [%{guid: player}, hazard, 10])
+      trigger(zone, "RuinsOfKelVoreth", :on_creature_spell, [%{guid: hazard}, 39_342, [player]])
       assert eventually(fn -> lost?(zone, 976) end, 3_000), "976 lost"
       refute lost?(zone, 847)
 
@@ -596,7 +627,7 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       trigger(zone, "RuinsOfKelVoreth", :on_timer, [:blast, nil])
       blast = eventually(fn -> Enum.find(creatures_of(zone, 56_572, {0.0, 0.0, 0.0}, 3.0), &(&1.entity.guid != hazard)) end, 3_000)
       assert blast, "a blast was aimed at the player"
-      trigger(zone, "RuinsOfKelVoreth", :on_player_damaged, [%{guid: player}, blast.entity.guid, 10])
+      trigger(zone, "RuinsOfKelVoreth", :on_creature_spell, [%{guid: blast.entity.guid}, 36_864, [player]])
       assert eventually(fn -> lost?(zone, 847) end, 3_000), "847 lost"
 
       # Drokk down: the forcefield opens

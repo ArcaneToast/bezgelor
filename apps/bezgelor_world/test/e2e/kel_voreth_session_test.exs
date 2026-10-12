@@ -199,6 +199,10 @@ defmodule BezgelorWorld.E2E.KelVorethSessionTest do
     boss_guid = boss.entity.guid
     assert Instance.get_creature(key, boss_guid).spawn_def.faction1 == 691
 
+    # The group walks into the pit to him (the instance starts 180 m away).
+    {gx, gy, gz} = boss.entity.position
+    Instance.player_moved(key, guid, {gx + 8.0, gy, gz}, {0.0, 0.0, 0.0})
+
     # Pulled: his script wakes, the cages stand, his casts go through the spell pipeline.
     client = TestClient.send_packet(client, :client_entity_select, <<boss_guid::little-32>>)
     client = chat(client, "!script damage 5")

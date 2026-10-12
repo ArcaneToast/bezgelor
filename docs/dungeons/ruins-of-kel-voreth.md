@@ -543,7 +543,7 @@ choices: `docs/design/designed-values.md`, "Ruins of Kel Voreth").
 | Part | Built as |
 |---|---|
 | Entry and exit | portal 33528 (Auroria) and `!instance enter 1336 [veteran]`; exit portal 40771 beside Trogun; no lockout (reference) |
-| Event 161 | `public_event_dungeons.json`: sequence 445 -> 444 -> 446 -> 449, optional objectives credited by kills and activations, medal rule "dungeon" (bronze all optionals, silver 40-minute timer bonus, gold all challenges) |
+| Event 161 | `public_event_dungeons.json`: sequence 445 -> 444 -> 446 -> 449, optional objectives credited by kills and activations, medals by points (thresholds 4250 / 6750 / 8350, guess: bronze bosses + optionals, silver + the 40-minute timer bonus, gold + the challenges) |
 | Grond | encounter script (normal 2 phases, veteran 1; veteran 4 interrupt armor, Bellow, four fleas, soft enrage 7 min = guess); Bone Cages by the map script (clamp 40784 on players and fleas, spent 25 s, challenge 975) |
 | Gurka | hazard circles under each player x5, Afflicted Soil lines, Blinding Dark (veteran below 30%); interrupt armor 2 / 4 |
 | Drokk | interrupt armor 2 and his own Moment of Opportunity 39290; Homing Barrage circles; 80% / 83% Bombshell interlude; Enslave with units; Suppression Wave; the 40% / 63% / 25% chases with Destructo Constructs and Reorient; veteran Lockdown |

@@ -18,7 +18,7 @@ Kel Voreth").
 | Slavemaster Drokk | 2 | the veteran's room-wide shockwave (phase 6) has no spell in the tables; Enslave's edge and unit places are guesses |
 | Forgemaster Trogun | 2 | the sphere lanes and the blades' geometry are guesses; the outward blades of phase 3 are Exanite Shards on the boss |
 | Loot (F5, Group Prime / Superior tiers) | 1 | no dungeon tables exist in the client |
-| Medals (bronze / silver / gold, challenges, timer bonus) | 2 | 846, 5178 and 5344 are not part of the medals (no evidence) |
+| Medals (points: bronze / silver / gold, challenges, timer bonus) | 2 | thresholds are a guess; 846, 5178 and 5344 are not part of the medals (no evidence) |
 | Adventure branches | n/a | the dungeon has none (the guides and the tables show no vote) |
 
 ## What the tables gave, and what they did not
@@ -42,11 +42,11 @@ a murderous frenzy!" and "The air becomes charged with exanite!" are used.
 limited to a difficulty); `burst` (a spell cast several times); abilities with
 only actions; hazards on every player (`all_players`); `set_phase_after`;
 `fixate`, `hurt`, `push` actions and spawn lists (`at`); `moo_spell` (the boss's
-own Moment of Opportunity); `events: false` for trash. `ScriptHooks.player_damaged`
-(`on_player_damaged` on map scripts). `PublicEvent`: the medal rule `dungeon`
-(`medal_optional`, `timer_bonus`, `medal_challenges`). `Scripts.Expedition.phase_actions/3`
-takes a difficulty. Event types `instance.challenge`, `instance.completed` and
-`encounter.mechanic`. Nothing in Stormtalon's files was touched.
+own Moment of Opportunity); `events: false` for trash. `Scripts.Expedition.phase_actions/3`
+takes a difficulty. Built on what Stormtalon's Lair brought to main: `tuning`, the
+`points` medal rule, `on_creature_spell`, `Encounter.difficulty/1`, the
+`instance.completed` and `encounter.mechanic` events (the same fields). Nothing
+in Stormtalon's files was touched.
 
 ## The scripts
 
@@ -61,7 +61,7 @@ adds' behaviour. The bosses and trash are data: `encounters[].script` and
 
 Telemetry and game events: `encounter.phase`, `encounter.defeated`,
 `encounter.reset`, `encounter.enrage` (bosses, not trash), `encounter.mechanic`
-(cage and door), `instance.challenge`, `instance.completed`, and the existing
+(cages, doors, lost challenges), `instance.completed`, and the existing
 `instance.entered` / `instance.left`.
 
 ## Tests
