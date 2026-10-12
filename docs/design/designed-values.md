@@ -810,6 +810,21 @@ table or NF data has drop rates) and **to tune**.
   Combat Training Room); before, heals landed on players only. Where:
   `spell/support_effects.ex` `healable?/2`. Status: designed (#103).
 
+- **A quest is refused while one of its exclusive alternatives is active or
+  done** (Quest2 `questIdExclusionPreq0-2`; Accepted, Achieved or Completed
+  count, Abandoned does not). Basis: the columns pair alternate versions of one
+  chain ("From the Wreckage" 3479 / "Reporting for Duty" 3480), crafting
+  trainers by city and daily variants; 136 of the 427 quests the Exile 1-15 path
+  offers have one; neither the client Lua nor NexusForever spells the rule, so
+  this is the reading that fits the pairs. Where: `quest/quest_log.ex`
+  `excluded?/2`. Status: designed (client check: is the alternative offered
+  while the first is in the log?).
+- **Quest items drop in the creature's XpMultiplier, rounded** (a Superior 2, a
+  Prime 3, ordinary ranks 1), never more than the objective still needs. Basis:
+  "Tougher enemies now drop additional quest items for faster quest
+  progression" (PN-02/03/2015); no drop table exists. Where: `zone/player_quests.ex`
+  `drop_count/1`. Status: designed.
+
 ## Designed spawns (#102)
 
 Quest creatures that the NexusForever world data (retail captures) doesn't
@@ -910,6 +925,19 @@ script.
   as well as ClientZoneChange does. Status: designed.
 - **Not driven:** the headless day-one bot has no support actions, so it
   stops at these objectives; the quests are playable by hand.
+
+- **The Holo-Assailants never hit back** (`{:auto_attack, :self, false}`): a
+  level 50 target killed level 8 players who hit it in the first headless
+  scenario run. They keep the passive and stationary flags. Basis: none for
+  retail (the scripts are server side); the quest asks only to taunt and draw
+  attention. Where: `scripts/combat_training_room.ex` `Tanking`. Status: designed,
+  client check (should they hurt a little?).
+- **The headless bot's support actions** (test support only): the Tanking room
+  is done by hitting the dummies until the objective moves (a hit is a taunt
+  for the script); the Healing room only by classes whose slotted abilities
+  have a Heal effect (Esper, Medic, Spellslinger at level 6). The Celestion
+  rooms (WorldZones 4820, 4822) are left alone (#158).
+
 
 ## Paths
 

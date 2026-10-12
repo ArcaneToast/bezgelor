@@ -35,7 +35,7 @@ REPO_ISSUES = "https://github.com/jrimmer/bezgelor/issues/"
 QUEST_ISSUES = {
     8953: 94,  # reputation objective
     4520: 96,  # objective type 28, cages
-    10043: 103, 10070: 103, 10071: 103, 10072: 103,  # Combat Training Room
+    10037: 158, 10069: 158, 10073: 158, 10074: 158,  # Combat Training Room, Celestion rooms
     3668: 102, 3673: 102, 4536: 102, 4949: 102,  # creatures with no spawn
     6674: 92,  # quest ability
 }
