@@ -235,11 +235,20 @@ defmodule BezgelorWorld.Zone.HousingHooks do
         relation: Residence.relation(r, cid)
       }
 
-      state |> handle(r, ctx, request) |> HousingProps.reconcile()
+      state |> handle(r, ctx, request) |> reconcile_props(r.decor)
     else
       _ ->
         Logger.warning("[Housing] #{inspect(elem(request, 0))} from #{guid} outside a residence")
         state
+    end
+  end
+
+  # The usable decor's props follow the decor, when the decor changed (a term compare that is
+  # instant while the map is the same one).
+  defp reconcile_props(state, decor_before) do
+    case residence(state) do
+      %{decor: ^decor_before} -> state
+      _ -> HousingProps.reconcile(state)
     end
   end
 
@@ -1064,7 +1073,7 @@ defmodule BezgelorWorld.Zone.HousingHooks do
   def call(state, request) do
     case residence(state) do
       nil -> {{:error, :not_a_residence}, state}
-      r -> with {reply, state} <- do_call(state, r, request), do: {reply, HousingProps.reconcile(state)}
+      r -> with {reply, state} <- do_call(state, r, request), do: {reply, reconcile_props(state, r.decor)}
     end
   end
 

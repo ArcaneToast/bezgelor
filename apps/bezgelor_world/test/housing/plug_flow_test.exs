@@ -20,12 +20,11 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
   alias BezgelorProtocol.Connection
   alias BezgelorProtocol.Handler.{CharacterSelectHandler, WorldEntryHandler}
   alias BezgelorWorld.{Housing, Instances, Tradeskills}
-  alias BezgelorWorld.Housing.{Commands, Plugs}
+  alias BezgelorWorld.Housing.Commands
   alias BezgelorWorld.Instances.Manager
   alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
 
   @open 625
-  @house 1229
   @mining_plot_info 167
   @mining_plot 2
   @mining_plug 25
