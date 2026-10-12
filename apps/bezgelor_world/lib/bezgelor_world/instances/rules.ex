@@ -90,7 +90,7 @@ defmodule BezgelorWorld.Instances.Rules do
 
   def kind(world_id) do
     case Instances.kind(Instances.for_world(world_id)) do
-      kind when kind in [:dungeon, :adventure, :expedition, :raid, :micro, :tutorial] -> kind
+      kind when kind in [:dungeon, :adventure, :expedition, :raid, :micro, :tutorial, :pvp] -> kind
       _ -> world_type_kind(world_id)
     end
   end

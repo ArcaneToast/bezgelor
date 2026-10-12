@@ -1661,8 +1661,17 @@ defmodule BezgelorWorld.Spell.Caster do
     Unit.attackable?(victim) and victim.alive? and victim.health > 0 and
       not Map.get(victim, :evading?, false) and
       (BezgelorWorld.Zone.Duels.hostile?(victim, caster_unit) or
+         BezgelorWorld.Pvp.Combat.hostile?(victim, caster_unit) or
          (not (Map.get(victim, :type) == :player and Map.get(caster_unit, :type) == :player) and
             Faction.can_attack?(victim.faction, Map.get(caster_unit, :faction, 166))))
+  end
+
+  # A hit between players of a running battleground: PvP Power / Defense.
+  defp pvp_scale(d, caster_unit, victim) do
+    case BezgelorWorld.Pvp.Combat.damage_factor(caster_unit, victim) do
+      factor when factor == 1.0 -> d
+      factor -> %{d | adjusted_damage: max(round(d.adjusted_damage * factor), 0)}
+    end
   end
 
   defp damage_target(victim, caster_unit, effect, spell4, info, opts) do
@@ -1685,6 +1694,8 @@ defmodule BezgelorWorld.Spell.Caster do
         {Map.put(info, :dropped, true), [{:to_all, :server_combat_log, log}, {:avoided, victim.guid, caster_unit.guid}]}
 
       {:hit, d} ->
+        # PvP Power and Defense between players of a battleground (Pvp.Combat).
+        d = pvp_scale(d, caster_unit, victim)
         # An absorb shield (SupportEffects' Absorption) takes the damage
         # first, then health (DamageCalculator.land/2).
         {d, dealt} = DamageCalculator.land(victim, d)

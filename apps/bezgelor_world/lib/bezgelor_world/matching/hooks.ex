@@ -17,14 +17,15 @@ defmodule BezgelorWorld.Matching.Hooks do
   taxi, not in the world) come back as `{:error, reason}` and are retried by
   the Manager.
   """
-  @spec teleport_in(map(), {non_neg_integer(), non_neg_integer()}) :: {:ok | {:error, atom()}, list(), map()}
-  def teleport_in(state, {world_id, instance_id} = key) do
+  @spec teleport_in(map(), {non_neg_integer(), non_neg_integer()}, 0 | 1 | nil) :: {:ok | {:error, atom()}, list(), map()}
+  def teleport_in(state, {world_id, instance_id} = key, team \\ nil) do
     session = state.session_data
 
     if session[:zone_key] == key and not Map.get(session, :pending_teleport, false) do
       {:ok, [], state}
     else
-      location = %{world_id: world_id, position: :entrance, instance: %{instance_id: instance_id}}
+      # `team`: a battleground has a start per team (0 Red, 1 Blue).
+      location = %{world_id: world_id, position: :entrance, instance: %{instance_id: instance_id, team: team}}
 
       case BezgelorProtocol.Teleport.teleport_to(state, location) do
         {:ok, packets, state} ->

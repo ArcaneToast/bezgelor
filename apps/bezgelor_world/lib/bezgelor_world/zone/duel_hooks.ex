@@ -199,6 +199,8 @@ defmodule BezgelorWorld.Zone.DuelHooks do
     cond do
       attacker == nil or attacker == victim -> {:ok, health}
       not EntityId.player?(attacker) -> {:ok, health}
+      # Members of opposite teams of a running battleground (Zone.PvpHooks).
+      BezgelorWorld.Zone.PvpHooks.hit_allowed?(state, victim, attacker) -> {:ok, health}
       Duels.opponent(ds, victim) != attacker -> :drop
       health <= 0 and Duels.lethal_duel_blow?(ds, victim, attacker) -> {:defeated, 1}
       true -> {:ok, health}

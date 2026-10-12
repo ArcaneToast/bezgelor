@@ -551,6 +551,9 @@ defmodule BezgelorWorld.PublicEvent do
   @doc "A member healed: the healed stat."
   def healed(%__MODULE__{} = e, guid, amount), do: add_stat(e, guid, :healed, amount)
 
+  @doc "Add `amount` to a member's stat (a battleground's kills, assists, masks placed)."
+  def stat(%__MODULE__{} = e, guid, stat, amount), do: add_stat(e, guid, stat, amount)
+
   defp add_stat(e, guid, stat, amount) when is_integer(guid) do
     case Map.get(e.members, guid) do
       nil ->

@@ -71,6 +71,13 @@ defmodule BezgelorWorld.Spell.SupportEffects do
   @spec heal_target(map(), non_neg_integer(), map(), map(), map(), keyword()) :: {map(), list()}
   def heal_target(effect, effect_id, target, spell4, caster_unit, opts) do
     d = DamageCalculator.heal(caster_unit, target, effect, opts)
+    # PvP Power adds to healing between members of a battleground team (Pvp.Combat).
+    d =
+      case BezgelorWorld.Pvp.Combat.heal_factor(caster_unit, target) do
+        factor when factor == 1.0 -> d
+        factor -> %{d | adjusted_damage: round(d.adjusted_damage * factor)}
+      end
+
     missing = max(Map.get(target, :max_health, 0) - Map.get(target, :health, 0), 0)
     healed = min(d.adjusted_damage, missing)
     overheal = d.adjusted_damage - healed
@@ -329,6 +336,7 @@ defmodule BezgelorWorld.Spell.SupportEffects do
     # Not a duel opponent, and a duellist only by itself (Zone.Duels).
     not BezgelorWorld.Zone.Duels.hostile?(target, caster) and
       not BezgelorWorld.Zone.Duels.interferes?(target, caster) and
+      not BezgelorWorld.Pvp.Combat.opposed?(target, caster) and
       Map.get(target, :alive?, true) and (Map.get(target, :health, 1) || 0) > 0 and
       (target.guid == caster.guid or
          (Map.get(target, :type) == :player and

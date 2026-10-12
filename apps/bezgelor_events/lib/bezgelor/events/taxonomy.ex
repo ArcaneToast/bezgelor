@@ -245,6 +245,22 @@ defmodule Bezgelor.Events.Taxonomy do
     {:matching_match_closed, "matching.match_closed", :content, :event, subject: :match, doc: "A match closed and its instance was reset. `match_id`, `reason` (closed, empty, idle, disbanded, gm)."},
     {:matching_backfilled, "matching.backfilled", :content, :event, subject: :match, doc: "Replacement players joined a running match. `match_id`."},
     {:matching_vote_kick, "matching.vote_kick", :content, :event, subject: :match, doc: "A vote to kick a match member started, passed or failed. `match_id`, `result` (started, kicked, failed); the participants are initiator and target."},
+    # ---- battlegrounds (pvp.*) -------------------------------------------------------------
+    {:pvp_state, "pvp.state", :content, :event,
+     subject: :match, doc: "A battleground changed state. `match_id`, `map_id`, `state` (initialized, preparation, in_progress, finished)."},
+    {:pvp_finished, "pvp.finished", :content, :event,
+     subject: :match,
+     doc: "A battleground ended. `match_id`, `map_id`, `winner` (0 Red, 1 Blue, draw), `reason` (completed, forfeit, time_expired, cancelled), `duration_ms`."},
+    {:pvp_kill, "pvp.kill", :combat, :event,
+     subject: :match,
+     doc: "A player killed another in a battleground. The actor is the killer; `victim_character_id`, `match_id`, `killer_team`, `assists` (character ids)."},
+    {:pvp_objective, "pvp.objective", :content, :event,
+     subject: :match,
+     doc: "An objective event in a battleground. `match_id`, `objective` (mask_picked_up, mask_stolen, mask_dropped, mask_recovered, mask_placed), `team`, `score` (the team's after it)."},
+    {:pvp_reward, "pvp.reward", :economy, :event,
+     subject: :match, doc: "A battleground reward was paid. `match_id`, `result` (win, loss, draw), `prestige`."},
+    {:pvp_deserter, "pvp.deserter", :social, :event,
+     subject: :match, doc: "A player left a battleground under way and was closed out of the queue. `match_id`."},
     {:expedition_phase, "expedition.phase", :content, :event, doc: "An expedition's public event began a phase (a new room). `event_id`, `phase`, `instance_id`."},
 
     # ---- housing (BezgelorWorld.Housing; docs/research/2026-10-11-housing.md) -------------

@@ -461,7 +461,8 @@ defmodule BezgelorWorld.Zone.PublicEvents do
         class: Map.get(c, :class) || 0,
         path: Map.get(c, :active_path) || 0,
         level: e.level || Map.get(c, :level) || 1,
-        faction: Map.get(c, :faction_id)
+        # In a battleground the temporary team faction (the event's teams are by faction).
+        faction: BezgelorWorld.Zone.PvpHooks.faction_of(state, guid) || Map.get(c, :faction_id)
       }
     else
       _ -> nil
@@ -574,6 +575,16 @@ defmodule BezgelorWorld.Zone.PublicEvents do
   def vote(state, guid, %{event_id: id, vote_id: vote_id, choice: choice}, effect),
     do: with_event(state, id, effect, &PublicEvent.vote(&1, guid, vote_id, choice, &2))
 
+  @doc "Add `amount` to a member's stat of event `id` (a battleground's scoreboard); nothing when the event isn't running."
+  def stat(state, nil, _guid, _stat, _amount), do: state
+
+  def stat(state, id, guid, stat, amount) do
+    case get(state).events[id] do
+      nil -> state
+      event -> put_event(state, id, PublicEvent.stat(event, guid, stat, amount))
+    end
+  end
+
   @doc "ClientPublicEventRequestScoreboard: the event's stats to the asking member (ServerPublicEventStatsUpdate)."
   def scoreboard(state, guid, %{event_id: id}) do
     case get(state).events[id] do
@@ -638,6 +649,20 @@ defmodule BezgelorWorld.Zone.PublicEvents do
   end
 
   defp apply_item(state, id, {:reward, guid, character_id, tier, contribution}, ts, effect) do
+    if match?(%{no_reward: true}, get(state).events[id] && get(state).events[id].definition),
+      do: {state, ts},
+      else: pay_reward(state, id, guid, character_id, tier, contribution, ts, effect)
+  end
+
+  defp apply_item(state, _id, {:vote_finished, vote_id, winner}, ts, _effect),
+    do: {state, [{:vote, vote_id, winner} | ts]}
+
+  defp apply_item(state, _id, other, ts, _effect) do
+    Logger.warning("[PublicEvent] Unknown output #{inspect(other, limit: 5)}")
+    {state, ts}
+  end
+
+  defp pay_reward(state, id, guid, character_id, tier, contribution, ts, effect) do
     level = (state.entities[guid] && state.entities[guid].level) || 1
     class = state.player_info |> Map.get(guid, %{}) |> Map.get(:character, %{}) |> Map.get(:class)
     actions = Rewards.for_event(tier, level) ++ Rewards.loot(:event, tier, level, class)
@@ -659,14 +684,6 @@ defmodule BezgelorWorld.Zone.PublicEvents do
     })
 
     {effect.(state, {:reward, guid, actions}), ts}
-  end
-
-  defp apply_item(state, _id, {:vote_finished, vote_id, winner}, ts, _effect),
-    do: {state, [{:vote, vote_id, winner} | ts]}
-
-  defp apply_item(state, _id, other, ts, _effect) do
-    Logger.warning("[PublicEvent] Unknown output #{inspect(other, limit: 5)}")
-    {state, ts}
   end
 
   defp log_transitions(state, id, transitions) do

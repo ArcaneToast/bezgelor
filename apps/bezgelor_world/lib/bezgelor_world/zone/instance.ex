@@ -64,6 +64,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.Zone.PathHooks
   alias BezgelorWorld.Zone.DuelHooks
   alias BezgelorWorld.Zone.TradeHooks
+  alias BezgelorWorld.Zone.PvpHooks
   alias BezgelorWorld.Zone.ScriptHooks
   alias BezgelorWorld.Zone.ActivityHooks
   alias BezgelorWorld.Zone.ServiceHooks
@@ -703,6 +704,16 @@ defmodule BezgelorWorld.Zone.Instance do
     GenServer.cast(via_tuple(zone_id, instance_id), {:resurrect, guid, rez_type})
   end
 
+  @doc """
+  The group finder's message about a battleground running in this instance
+  (`BezgelorWorld.Zone.PvpHooks.message/3`): `{:setup, setup}`, `{:state, s}`,
+  `{:time_expired}`, `{:finish, winner, reason}`.
+  """
+  @spec pvp({non_neg_integer(), instance_id()}, term()) :: :ok
+  def pvp({zone_id, instance_id}, message) do
+    GenServer.cast(via_tuple(zone_id, instance_id), {:pvp, message})
+  end
+
   @doc "ClientVehicleDisembark: the player leaves its mount (ignored when not mounted)."
   @spec dismount({non_neg_integer(), instance_id()}, non_neg_integer()) :: :ok
   def dismount({zone_id, instance_id}, guid),
@@ -957,6 +968,9 @@ defmodule BezgelorWorld.Zone.Instance do
   @impl true
   def handle_cast({:cinematic_state, guid, client_state}, state),
     do: {:noreply, ScriptHooks.cinematic_state(state, guid, client_state, &script_effect/2)}
+
+  @impl true
+  def handle_cast({:pvp, message}, state), do: {:noreply, PvpHooks.message(state, message, &script_effect/2)}
 
   @impl true
   def handle_cast({:resurrect, guid, rez_type}, state),
@@ -1417,6 +1431,7 @@ defmodule BezgelorWorld.Zone.Instance do
     state = PathHooks.entered(state, entity.guid, &script_effect/2)
 
     deliver(state, entity.guid, resource_packets)
+    state = PvpHooks.entered(state, entity.guid, &script_effect/2)
     state = ScriptHooks.player_entered(state, entity.guid, Map.get(character, :login, true), &script_effect/2)
     state = ActivityHooks.entered(state, entity.guid, &script_effect/2)
 
@@ -1790,6 +1805,7 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   def handle_info({:duel_timer, id, kind}, state), do: {:noreply, DuelHooks.timer(state, id, kind)}
+  def handle_info({:pvp, :wave}, state), do: {:noreply, PvpHooks.wave(state, &script_effect/2)}
 
   def handle_info({:script_timer, key, name, token, data}, state),
     do: {:noreply, ScriptHooks.timer(state, key, name, token, data, &script_effect/2)}
@@ -1805,6 +1821,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
   # Remove a player and tell the remaining players it's gone.
   defp drop_player(state, guid, reason) do
+    state = PvpHooks.left(state, guid)
     state = DuelHooks.left(state, guid, if(reason == :reenter, do: :reenter, else: :logout))
     state = Pets.dismiss_all(state, guid)
     state = ScriptHooks.player_removed(state, guid, &script_effect/2)
@@ -1997,7 +2014,7 @@ defmodule BezgelorWorld.Zone.Instance do
     state
   end
 
-  defp apply_state_action(state, _guid, {:heal, target, amount}), do: heal_player(state, target, amount)
+  defp apply_state_action(state, guid, {:heal, target, amount}), do: heal_player(state, target, amount, guid)
 
   # Threat from a heal or absorb, split among the creatures that list the target (Zone.HealThreat).
   defp apply_state_action(state, _guid, {:heal_threat, healer, target, threat}),
@@ -2294,7 +2311,7 @@ defmodule BezgelorWorld.Zone.Instance do
               apply_state_action(state, aura.caster_guid, damage)
 
             {:heal, target, amount}, state ->
-              heal_player(state, target, amount)
+              heal_player(state, target, amount, aura.caster_guid)
 
             {:heal_threat, healer, target, threat}, state ->
               HealThreat.apply(state, healer, target, threat)
@@ -2721,6 +2738,7 @@ defmodule BezgelorWorld.Zone.Instance do
             state = put_in(state.entities[guid], %{entity | health: health})
             state = ServiceHooks.took_hit(state, guid)
             BezgelorWorld.Zone.EventHooks.player_damaged(state, guid, attacker, entity.health - health)
+            state = PvpHooks.damaged(state, guid, attacker, entity.health - health)
             send_packet_to_player(state, guid, %ServerPlayerHealthUpdate{unit_id: guid, health: health})
             send_packet_to_players(state, %ServerEntityHealthUpdate{unit_id: guid, health: health}, guid)
 
@@ -2747,7 +2765,8 @@ defmodule BezgelorWorld.Zone.Instance do
     Logger.info("Player #{guid} died in zone #{state.zone_id}")
     BezgelorWorld.Zone.EventHooks.died(state, guid, attacker)
     state = DuelHooks.died(state, guid)
-    state = ScriptHooks.player_died(state, guid, nil, &script_effect/2)
+    state = PvpHooks.died(state, guid, attacker, &script_effect/2)
+    state = ScriptHooks.player_died(state, guid, attacker, &script_effect/2)
     state = ActivityHooks.died(state, guid)
     # Equipment durability loss (BezgelorWorld.Zone.ServiceHooks).
     state = ServiceHooks.died(state, guid)
@@ -2797,13 +2816,25 @@ defmodule BezgelorWorld.Zone.Instance do
 
   # NexusForever ResurrectionManager.Resurrect: Wake Here brings the player back
   # where it died with half its health; the ghost goes and control returns.
-  defp resurrect_player(state, guid, @rez_wake_here) do
+  defp resurrect_player(state, guid, @rez_wake_here),
+    do: revive(state, guid, :wake_here, fn entity -> max(div(entity.max_health || 2, 2), 1) end)
+
+  # A battleground's respawn wave: back with full health (Zone.PvpHooks).
+  defp resurrect_player(state, guid, :pvp_wave),
+    do: revive(state, guid, :pvp_wave, fn entity -> max(entity.max_health || 1, 1) end)
+
+  defp resurrect_player(state, guid, rez_type) do
+    Logger.debug("Player #{guid}: resurrection type #{rez_type} not supported")
+    state
+  end
+
+  defp revive(state, guid, method, health_fun) do
     with %{ghost: %{guid: ghost_guid}, connection: connection} <- state.player_info[guid],
          %Entity{health: 0} = entity <- state.entities[guid] do
-      health = max(div(entity.max_health || 2, 2), 1)
+      health = health_fun.(entity)
       state = put_in(state.entities[guid], %{entity | health: health})
-      Logger.info("Player #{guid} woke up in zone #{state.zone_id}")
-      BezgelorWorld.Zone.EventHooks.resurrected(state, guid, :wake_here)
+      Logger.info("Player #{guid} woke up in zone #{state.zone_id} (#{method})")
+      BezgelorWorld.Zone.EventHooks.resurrected(state, guid, method)
 
       send_packet_to_player(state, guid, %ServerPlayerHealthUpdate{unit_id: guid, health: health})
       send_packet_to_players(state, %ServerEntityHealthUpdate{unit_id: guid, health: health}, guid)
@@ -2823,11 +2854,6 @@ defmodule BezgelorWorld.Zone.Instance do
     else
       _ -> state
     end
-  end
-
-  defp resurrect_player(state, guid, rez_type) do
-    Logger.debug("Player #{guid}: resurrection type #{rez_type} not supported")
-    state
   end
 
   # The unit the player's movement controls (NexusForever Player.SetControl).
@@ -2875,6 +2901,7 @@ defmodule BezgelorWorld.Zone.Instance do
     |> Map.put(:cc_states, BezgelorWorld.Spell.Auras.cc_states(Map.get(info, :auras, %{})))
     |> Map.put(:absorb, PlayerResources.absorb_left(info, now()))
     |> Map.put(:duel_opponent, info[:duel_opponent])
+    |> Map.merge(PvpHooks.unit_fields_of(info))
     |> Map.put(:interrupt_armor, PlayerAuras.interrupt_armor(info))
     |> Map.merge(%{shield: PlayerResources.shield(info), max_shield: PlayerResources.shield_max(info)})
     |> Map.put(:stealthed?, PlayerAuras.stealthed?(info))
@@ -2960,11 +2987,12 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   # A heal on a player: its health goes up and everyone is told (as damage_player).
-  defp heal_player(state, guid, amount) do
+  defp heal_player(state, guid, amount, healer) do
     case Map.get(state.entities, guid) do
       %Entity{health: health, max_health: max} = entity
       when is_integer(health) and health > 0 and is_integer(max) ->
         BezgelorWorld.Zone.EventHooks.player_healed(state, guid, min(health + amount, max) - health)
+        state = PvpHooks.healed(state, healer, guid, min(health + amount, max) - health)
         health = min(health + amount, max)
         state = put_in(state.entities[guid], %{entity | health: health})
         send_packet_to_player(state, guid, %ServerPlayerHealthUpdate{unit_id: guid, health: health})
@@ -3270,6 +3298,24 @@ defmodule BezgelorWorld.Zone.Instance do
 
   defp script_effect(state, {:player_cast, guid, request}),
     do: update_caster(state, guid, fn caster, unit -> Caster.cast(caster, request, unit, now()) end)
+
+  # A battleground: the dead come back at their team's start with the wave
+  # (Zone.PvpHooks.wave/2); the player is resurrected where it died, then
+  # teleported (in the same instance) by its connection.
+  defp script_effect(state, {:pvp_respawn, guid, team}) do
+    state = resurrect_player(state, guid, :pvp_wave)
+
+    with %{connection: connection} <- state.player_info[guid],
+         %{position: position, yaw: yaw} <- PvpHooks.start_of(state, team) do
+      send(connection, {:teleport_to, %{world_id: state.zone_id, position: position, rotation: {yaw, 0.0, 0.0}, source: :pvp}})
+    end
+
+    state
+  end
+
+  # Take an aura off a player (a mask carrier who scored or died).
+  defp script_effect(state, {:remove_aura, guid, spell4_id}),
+    do: change_player_auras(state, guid, &PlayerAuras.remove(&1, guid, {:spell4, spell4_id}, :script))
 
   defp script_effect(state, {:introduce_creature, guid}) do
     introduce_creature(state, guid)

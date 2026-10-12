@@ -62,13 +62,22 @@ defmodule BezgelorWorld.Matching.Matcher do
     end)
   end
 
-  defp try_anchor(%{solo_match?: true} = anchor, _sorted, opts) do
+  # A battleground is two teams, one per faction: handled apart.
+  defp try_anchor(anchor, sorted, opts) do
+    maps = map_order(anchor, opts)
+
+    if maps != [] and Rules.pvp?(hd(maps).match_type),
+      do: try_pvp(anchor, sorted, maps, opts),
+      else: try_pve(anchor, sorted, opts)
+  end
+
+  defp try_pve(%{solo_match?: true} = anchor, _sorted, opts) do
     Enum.find_value(map_order(anchor, opts), fn map ->
       if fits?(map, anchor.members), do: {:ok, map, [anchor], :solo}
     end)
   end
 
-  defp try_anchor(anchor, sorted, opts) do
+  defp try_pve(anchor, sorted, opts) do
     others = Enum.reject(sorted, &(&1.id == anchor.id or &1[:solo_match?] == true))
 
     Enum.find_value(map_order(anchor, opts), fn map ->
@@ -83,6 +92,66 @@ defmodule BezgelorWorld.Matching.Matcher do
       end
     end)
   end
+
+  # -- battlegrounds -----------------------------------------------------------------------------
+
+  # Two teams: every request goes to the side of its faction (Dominion Red,
+  # Exile Blue; Pvp.Rules), each side filled oldest first up to the team size
+  # (the anchor first on its side). A match with both sides full starts; after
+  # the PvP fill timeout one with at least `Pvp.Rules.min_per_side/0` on each
+  # side starts, the larger side trimmed (newest requests first) to the
+  # smaller. A "solo match" request means nothing here.
+  defp try_pvp(anchor, sorted, maps, opts) do
+    Enum.find_value(maps, fn map ->
+      if fits?(map, anchor.members) do
+        candidates = Enum.filter(sorted, &(map.id in &1.map_ids))
+        anchor_side = pvp_side(anchor)
+
+        {red, red_n} = pvp_fill(map, side(candidates, 0, anchor, anchor_side), opts)
+        {blue, blue_n} = pvp_fill(map, side(candidates, 1, anchor, anchor_side), opts)
+
+        timeout = BezgelorWorld.Pvp.Rules.fill_timeout_ms()
+        minimum = min(BezgelorWorld.Pvp.Rules.min_per_side(), map.team_size)
+
+        cond do
+          red_n == map.team_size and blue_n == map.team_size ->
+            {:ok, map, red ++ blue, :full}
+
+          opts.now - anchor.queued_at >= timeout and red_n >= minimum and blue_n >= minimum ->
+            n = min(red_n, blue_n)
+            {:ok, map, trim(red, red_n, n) ++ trim(blue, blue_n, n), :short}
+
+          true ->
+            nil
+        end
+      end
+    end)
+  end
+
+  defp pvp_side(entry), do: BezgelorWorld.Pvp.Rules.faction_team_for_player(entry.faction)
+
+  # The candidates of one side, the anchor first when it is on that side.
+  defp side(candidates, team, anchor, anchor_side) do
+    mine = Enum.filter(candidates, &(pvp_side(&1) == team))
+    if team == anchor_side, do: [anchor | Enum.reject(mine, &(&1.id == anchor.id))], else: mine
+  end
+
+  defp pvp_fill(_map, [], _opts), do: {[], 0}
+  defp pvp_fill(map, [first | rest], opts), do: build(map, first, rest, opts)
+
+  # Drop the newest entries while the side stays at least `n` players.
+  defp trim(team, size, n) when size > n do
+    case List.last(team) do
+      nil ->
+        team
+
+      last ->
+        left = size - length(last.members)
+        if left >= n and length(team) > 1, do: trim(Enum.drop(team, -1), left, n), else: team
+    end
+  end
+
+  defp trim(team, _size, _n), do: team
 
   defp map_order(anchor, opts) do
     maps = for id <- anchor.map_ids, m = opts.map.(id), do: m

@@ -69,7 +69,13 @@ defmodule BezgelorWorld.Matching.Data do
   """
   @spec available?(map_info()) :: boolean()
   def available?(%{match_type: mt, world_id: world_id}) do
-    not Rules.pvp?(mt) and Instances.start(Instances.for_world(world_id)) != nil
+    instance = Instances.for_world(world_id)
+
+    if Rules.pvp?(mt),
+      # A battleground: its instance data has a start for each team and a PvP
+      # block the map script reads; rated play, arenas and warplots are not built.
+      do: Rules.pvp_built?(mt) and Instances.kind(instance) == :pvp and is_map(instance["pvp"]) and Instances.start(instance, 0) != nil,
+      else: Instances.start(instance) != nil
   end
 
   @doc """
@@ -129,7 +135,10 @@ defmodule BezgelorWorld.Matching.Data do
         veteran?: Bitwise.band(flags, Rules.flag(:type_veteran)) != 0,
         prerequisite_id: Map.get(row, :prerequisiteId, 0),
         prep_ms: Map.get(type, :preparationTimeMS, 0),
-        match_ms: Map.get(type, :matchTimeMS, 0)
+        match_ms: Map.get(type, :matchTimeMS, 0),
+        # MatchRules (1 WaveRespawn, 2 DeathmatchPool); WaveRespawn's data0 is the wave interval.
+        rules: Map.get(type, :matchingRulesEnum, 0),
+        wave_ms: if(Map.get(type, :matchingRulesEnum, 0) == 1, do: Map.get(type, :matchingRulesData00, 0), else: nil)
       }
     end
     |> Enum.sort_by(& &1.id)

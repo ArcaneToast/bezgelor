@@ -1,0 +1,16 @@
+{
+  "_comment": "How the battlegrounds' public events run (BezgelorWorld.PublicEvent.Definitions). Designed; see docs/research/2026-10-12-battlegrounds.md. The event is started and driven by the map script (BezgelorWorld.Scripts.WalatikiTemple), not by the open-world machinery.",
+  "events": [
+    {
+      "id": 217,
+      "name": "Collect Five Moodie Masks (Walatiki Temple, world 797)",
+      "label": "designed. Objectives 775 (Red) and 776 (Blue) with their texts, count 5 and teams 6 and 7 are the client tables (derived); that every member of the instance takes part, joins the team of its temporary faction (Faction2 391 Red, 392 Blue; derived from NexusForever's Match.MatchEnter) and that the event pays no public event reward (the group finder pays Prestige) are designs.",
+      "start": {"kind": "script"},
+      "scope": "instance",
+      "faction_teams": {"391": 6, "392": 7},
+      "no_reward": true,
+      "idle_reset_ms": 3600000,
+      "cooldown_ms": 1000
+    }
+  ]
+}

@@ -15,7 +15,8 @@ defmodule BezgelorWorld.Quest.DbStore do
   @states Map.new(@db_states, fn {k, v} -> {v, k} end)
 
   # NexusForever CurrencyType -> CharacterCurrency field
-  @currency_fields %{1 => :gold}
+  # CurrencyType ids: 1 Credits, 5 Prestige (PvP matches), 7 Glory
+  @currency_fields %{1 => :gold, 5 => :prestige, 7 => :glory}
 
   @impl true
   def load(character_id) do

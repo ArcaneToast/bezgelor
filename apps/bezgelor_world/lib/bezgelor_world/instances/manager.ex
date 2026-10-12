@@ -148,7 +148,9 @@ defmodule BezgelorWorld.Instances.Manager do
       %{owner: owner} = instance ->
         eligible? =
           owner == {:solo, character_id} or owner == {:group, group_id} or
-            Map.has_key?(instance.occupants, character_id)
+            Map.has_key?(instance.occupants, character_id) or
+            # A match's instance (a battleground): the match keeps the member's place.
+            match?({:match, _}, owner)
 
         if eligible? do
           instance = %{instance | reserved: Map.put(instance.reserved, character_id, now), empty_since: nil}
