@@ -41,6 +41,15 @@ if [ "${1:-}" = "--status" ]; then
         echo "  $state  pid $pid  up $(ps -o etime= -p "$pid" | tr -d ' ')  $(readlink "/proc/$pid/cwd" 2>/dev/null)"
       done
   done
+  for f in "${HOME}"/.heavy.waiting/*; do
+    [ -e "$f" ] || continue
+    pid="${f##*/}"
+    if kill -0 "$pid" 2>/dev/null; then
+      echo "polling for a slot: pid $pid  up $(ps -o etime= -p "$pid" | tr -d ' ')  $(readlink "/proc/$pid/cwd" 2>/dev/null)"
+    else
+      rm -f "$f"
+    fi
+  done
   echo "memory available: $(awk '/MemAvailable/ {printf "%d GB", $2/1048576}' /proc/meminfo); load: $(cut -d' ' -f1 /proc/loadavg)"
   exit 0
 fi
@@ -55,6 +64,11 @@ room() {
 }
 
 if [ "${LIMIT_HEAVY:-0}" = "1" ] && [ -z "${LIMIT_SLOT_HELD:-}" ]; then
+  # Mark this job as waiting (slot pollers hold no lock, so lslocks can't see them).
+  mkdir -p "${HOME}/.heavy.waiting"
+  waiting_mark="${HOME}/.heavy.waiting/$$"
+  : > "$waiting_mark"
+  trap 'rm -f "$waiting_mark"' EXIT
   waited=0
   while :; do
     # The extra slots first: other sessions on this host flock slot 1 directly,
@@ -65,6 +79,7 @@ if [ "${LIMIT_HEAVY:-0}" = "1" ] && [ -z "${LIMIT_SLOT_HELD:-}" ]; then
       if flock -n "$slot_fd"; then
         # The lock stays held by this fd, inherited through exec by the job.
         export LIMIT_SLOT_HELD="$n"
+        rm -f "$waiting_mark"
         echo "[limited.sh] heavy slot $n taken after ${waited}s" >&2
         exec timeout --kill-after=60s "${LIMIT_TIMEOUT:-60m}" "$0" "$@"
       fi
