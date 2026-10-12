@@ -235,7 +235,10 @@ defmodule BezgelorWorld.Quest.QuestInvariantsTest do
           assert quest(log, id) == nil or quest(log, id).state not in [1, @achieved]
 
           case QuestLog.accept(log, id, ctx(info)) do
-            {:ok, log, _} -> assert Enum.all?(quest(log, id).objectives, &(&1 == 0))
+            # (As a first accept: a quest of optional objectives only is done on accept.)
+            {:ok, log, _} ->
+              {:ok, fresh, _} = QuestLog.accept(QuestLog.new(), id, ctx(info))
+              assert quest(log, id).objectives == quest(fresh, id).objectives
             {:error, _} -> :ok
           end
 
