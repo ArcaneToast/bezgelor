@@ -51,7 +51,9 @@ defmodule BezgelorWorld.Tradeskills.FlowTest do
     end
 
     test "learn two, swap with a cost and cooldown, relearn keeps progress", %{character: c, cid: cid} do
-      assert {:ok, [%P.ServerProfessionUpdate{profession: %{tradeskill_id: @mining, active: true}}]} = Tradeskills.learn(c, @mining, 0)
+      # (Mining also hands out its Novice Laser Pickaxe: a ServerItemAdd, see starter_tools_test)
+      assert {:ok, [%P.ServerProfessionUpdate{profession: %{tradeskill_id: @mining, active: true}}, %BezgelorProtocol.Packets.World.ServerItemAdd{item_id: 12_631}]} =
+               Tradeskills.learn(c, @mining, 0)
       assert {:ok, _} = Tradeskills.learn(c, @weaponsmith, 0)
       assert {:error, :max_tradeskills} = Tradeskills.learn(c, @relic_hunter, 0)
 
