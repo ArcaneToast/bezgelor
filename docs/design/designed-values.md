@@ -524,6 +524,12 @@ merged per tier), times the realm multipliers set from the portal. Research:
 `docs/research/2026-10-11-loot.md`. Every rate below is **designed** (no client
 table or NF data has drop rates) and **to tune**.
 
+- **A ranked creature whose Creature2 row names no model (model_info_id 0) is a
+  "humanoid" for loot; unranked objects still drop nothing.** Basis: the
+  Sanctuary of the Swordmaiden's bosses (Shallaos, Rayna, Selene), Torian, Moldjaw
+  and the swordmaiden trash have model_info_id 0, so the family-keyed loot tables
+  gave them nothing; the Torine sisters are humanoid. Where: `Loot.Profile`
+  (`fallback_family/2`). Status: guess.
 - **Credits per kill:** 1.25 x level^2 x Creature2Difficulty
   `clusterContributionValueDifficulty`, +-25%, at least 1 copper (about 9 copper
   for a level 3 Challenger, 1 silver at 10, 25 silver at 50; a level 20 dungeon
@@ -4087,6 +4093,116 @@ its own label and basis.
 - **Loot: bosses are Group Prime (`group_boss` tier), Gurka Group Superior
   (`group_elite`); no dungeon-specific tables exist in the client.** Basis:
   F5's designed rates (see Loot). Status: designed.
+
+## Sanctuary of the Swordmaiden (dungeon, Level 1 and 2)
+
+Data and scripts: `sanctuary-of-the-swordmaiden.json` (written by
+`tools/research/sanctuary.py`), `public_event_dungeons.json` (events 166 and
+202), `Scripts.SanctuaryOfTheSwordmaiden` (+ `..._bosses.ex`), `Script.Encounter`.
+Research: `docs/research/2026-10-12-sanctuary.md`,
+`docs/dungeons/sanctuary-of-the-swordmaiden.md`. The same rule as Kel Voreth: the
+client tables name a boss's spells and their casts, cooldowns, telegraphs and
+coefficients; the guides ([W] wildstaronline-archive, [RL] Reloaded patch notes) give
+the rotation and phases; **the cadence, first casts, health, geometry and the way a
+mechanic is built are ours.** Every phase, ability and spawn carries its own
+`provenance` and `basis`.
+
+- **Boss health: veteran 1.4 M (Shallaos, Ondu, Skash, Rayna), 1.6 M (Selene),
+  minibosses 600-700 k, the Ravager 916 k; normal is 15% of it.** Basis: guess.
+  Only the Ravager's 916 k is a figure from the guides ([JH]); Rayna's two Molten
+  Waves at "about 900k and 520k" [W] say the pool is more than 1 M; Kel Voreth's
+  guide numbers are 1.0-1.2 M. The 15% is the ratio of Stormtalon's Lair and Kel
+  Voreth. Where: the `tuning` of each encounter. Status: guess, to tune (Level 3).
+- **Normal damage scale 0.08 on bosses, minibosses and trash.** Basis: GitHub #169,
+  as in Stormtalon's Lair and Kel Voreth (the client's CreatureLevel x Group Prime
+  damage kills a level-appropriate group in seconds); trash gets it too (Kel Voreth
+  left trash untuned). Status: guess, until #169 has a root fix.
+- **Soft enrage after 15 minutes (normal) / 10 (veteran): +50% over the tuned
+  damage (0.12 / 1.5 as an absolute scale).** Basis: guess (no guide names an
+  enrage here; the soft one keeps no fight endless). Where: `enrage` of each
+  boss, the `damage_scale` action of `EncounterSpec`. Status: guess.
+- **Medals by points: bronze 7400, silver 9600, gold 12000.** Basis: derived
+  points (bosses 5 x 400, 18 optionals x 300, timer bonus 2200 for 60 minutes,
+  eight challenges x 300; 1506 Deathless has no points); the thresholds are the
+  launch rule in points (guess; [W]): bronze = every boss and optional, silver =
+  bronze + the timer bonus, gold = silver + the eight challenges with points. The
+  eight challenges (2400) outweigh the timer bonus (2200), so a late clear with
+  every challenge is silver. Not built: 1503 (the Totem of Flame spell is unknown),
+  5346 (Kill Enemies, 2000), 628 and 5180 (no points). Status: designed.
+- **The flow is the launch layout: Shallaos, then the three wings in any order,
+  the relics, the Spiritual Revival, Selene.** Basis: [W]; [RL] left one wing out
+  of a run (not built, GitHub issue). The four relics (Blood from Shallaos, Body
+  from Ondu, Spirit from Skash, Mind from Rayna) drop where their boss falls and are
+  collected by activating them; three are needed (derived, objective 481 count 3),
+  so one is spare. The holder takes three activations (482). Which relic goes
+  with which wing is a guess (open question 3 of the dungeon doc). Status: designed.
+- **Teleporter pads (71112 Skash, 71113 Ondu, 71114 Rayna) appear 6 m from a wing
+  boss's relic and take the player to WL32019 in the hub.** Basis: [RL] (a
+  teleporter spawns next to the Echo after each wing boss); the creatures and the
+  hub anchor are derived, the wing-to-pad mapping and the direction are guesses.
+- **Spiritual Revival: four waves, one every 50 s, each with a totem that
+  charges when the next begins; a wave still alive when its totem finishes hurts
+  the Echo by 8% of her health per enemy (she cannot die, she is left with 1);
+  each cleared wave buffs the group (Prowess, Luck, Benevolence, Tenacity); with
+  four totems charged and wave 4 down the ritual ends and Selene arrives.**
+  Basis: waves and buffs [W] and derived (Spell4 54578..54583 / 81636..81639);
+  the 50 s, the damage, the no-death rule and that normal uses the smaller
+  81636..81639 rows (veteran 54578..) are guesses. The spawn places are the unassigned
+  anchors WL22786..22789. Challenge 2212 is lost by any damage to the Echo.
+- **Shallaos: the shrine phases (75/50/25%) last 31 s; Sonic Barrier at 2 s, three
+  Reverberation waves from the shrines at 7, 14, 21 s, an Echo at 25 s; an Echo
+  not interrupted detonates every chime with Dissonant Chord 2.7 s later.**
+  Basis: spells derived, the sequence [W]; the times and the shrine places
+  (WL32398..32410) are guesses. Chimes roam a ring of 16 m around the arena,
+  Resonance has a 6 s cooldown per chime, and 25 stacks lose challenge 2383.
+- **Ondu's root phases at 66% and 33%: Creeping Blight (25 s) roots every player
+  but one random one (the "Radiating" player with Blight Shield 42656); six Blight
+  Bombs walk in from WL34247, one every 4 s, and explode on the first player within
+  3 m or when they reach him.** Basis: spells derived, the phase [W]; the bomb
+  behaviour, the count and the entrance are ours. Veteran totems stand at three
+  anchors by the pedestals; killing a totem stops its ability.
+- **Rayna's Molten Waves at 64%, 37% (and 30% veteran): she is immune, casts the
+  32 s wave; the geysers then take everyone to 10% health (a script, the spell's
+  own damage is small); then three wall variants of 20 s each (four on the
+  veteran finale) sweep.** Basis: spells derived, "unavoidable, about 10%" and
+  the walls [W]; the percentages stand for "900k / 520k" of a guessed pool, the
+  order of the variants is a guess, the safe-spot markers (80442..80446) are not
+  cast. Lava pools: one player on normal, three on veteran (reference).
+- **Selene's phases: Ripple (100), Shadow Meld at 80 and 40 (30 s, immune, dark),
+  the Effigy phase after each (28 s, uninterruptible Ripple, two Effigies on normal,
+  three on veteran), Shade Prison from 55, Blackout from 20.** Basis: the five
+  phases [W], [RL]; the thresholds, durations and her interrupt armor (2 / 3) are
+  guesses. In the dark two light zones (6 m, moving every 10 s; one in the Blackout
+  phase) are safe and a player outside loses 2% of their health every 2 s (the
+  Creeping Shadows spell has no damage of its own); the Blackout is cast around
+  her (ring 8-160 m: the safe zone is next to her) instead of around a light.
+- **Skash: the rotation Wrath, Heartseeker, Swarm, Siphon repeats every 80 s
+  (8, 22, 42, 62 s); eggs hatch a Gaze of the Moldwood after 12 s; the veteran
+  Corrupting Revolver is used below 30% every 40 s.** Basis: the rotation [W]; the
+  times, four Swarmlings, three eggs and the Revolver's use are guesses. His
+  prisoner (52539) stands at WL32477 while he is engaged; challenge 1504 is
+  activated by his engagement (its 1200 s limit is the objective's own).
+- **Soul Spores (objective 497): activating one destroys the nearest Moldwood
+  Gorger within 60 m.** Basis: the objective text (derived); the spells (pick up,
+  throw 80450, explosion 80475) are not modelled. Maulers (627) count by their
+  kill alone: the decoy splorg is not required (GitHub issue).
+- **Kill credit of the cluster objectives (501, 502, 503, 505, 630, 641) names its
+  creatures; 505 "Free the Spirits" also counts the Torine sisters (bosses and
+  minibosses) and the Revival's holdout copies.** Basis: the cluster target
+  groups (types 9 and 11) hold no creature ids we can read; the lists are
+  derived from the objective texts and the creature names. Status: designed.
+- **A fall from the hub (y below -815 within 140 m of WL32019) loses 2211; a
+  "Lights Out!" that ends with no Darkness Effigy killed or interrupted loses
+  2387; the first pulse of Plague Splatter (42424 / 63324) hitting loses 2385, a
+  Heartseeker hit (42149 / 42151) 2386, a Molten Wave hit 2384.** Basis: the
+  challenge texts (derived); the way each is detected is ours. Status: designed.
+- **Entrance and exit.** Entrance portal 52411 in Wilderrun (derived, NF world
+  capture); the exit portal 41148 stands next to Selene's spot WL22128 (guess);
+  the start is 60 units south of the Approach's anchor (guess, as in the first
+  research pass). The Torine Route Door (39856) is not spawned: its place is unknown.
+- **Approach, wing and hub trash placement: clusters on the line from the start
+  to Shallaos and rings in each objective's area.** Basis: guess; the counts are
+  derived (each optional objective's count is reachable).
 
 ## Battlegrounds (Walatiki Temple, Halls of the Bloodsworn)
 

@@ -185,8 +185,14 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       assert {:ok, %{direction: :exit}} = BezgelorWorld.Instances.portal(41_148)
 
       for id <- [28_600, 28_721, 28_727, 28_733, 28_735] do
-        assert %{tier: :group_boss} = BezgelorWorld.Loot.Profile.for_creature(id, 40), "creature #{id}"
+        profile = BezgelorWorld.Loot.Profile.for_creature(id, 40)
+        assert %{tier: :group_boss} = profile, "creature #{id}"
+        # (their Creature2 rows name no model: a ranked creature is a humanoid for loot, designed)
+        assert BezgelorWorld.Loot.Profile.lootable?(profile), "creature #{id} drops nothing"
       end
+
+      assert BezgelorWorld.Loot.Profile.lootable?(BezgelorWorld.Loot.Profile.for_creature(29_266, 40))
+      refute BezgelorWorld.Loot.Profile.lootable?(BezgelorWorld.Loot.Profile.for_creature(28_459, 40)), "an object drops nothing"
 
       assert Enum.find(doc()["spawns"], &(&1["id"] == "ssm-selene"))["phase"] == 1
       assert Instances.phase_spawns(doc(), :normal, 1) |> Enum.map(& &1.creature_id) == [@selene]

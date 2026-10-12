@@ -12332,7 +12332,7 @@
    },
    "objective_id": 1366,
    "provenance": "derived",
-   "basis": "Creature2 {\"normal\": 41219, \"veteran\": 41220} (derived); kit from the Spell4 rows named for it; Moldjaw: objective 1366 (https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)",
+   "basis": "Creature2 {\"normal\": 41219, \"veteran\": 41220} (derived); kit from the Spell4 rows named for it; Moldjaw: objective 1366 (https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden); his Moment of Opportunity is Splorged! (54408: Vulnerability 10 s, \"Strain Mauler MoO - 8s\", derived)",
    "script": {
     "provenance": "guess",
     "basis": "Spell4 \"Miniboss - ...\" rows (derived); the kit is https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); cadence and health are guesses",
@@ -12419,7 +12419,8 @@
        "provenance": "guess",
        "basis": "Spell4 43440 \"Foul Scourge\": cast, telegraph and effects are the spell's own (derived); that the creature uses it, and the order: https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); first cast, repeat and target are guesses. five 3 m circles in a row (1 s casts)"
       }
-     ]
+     ],
+     "moo_spell": 54408
     }
    }
   },

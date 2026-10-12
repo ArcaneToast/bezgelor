@@ -100,6 +100,7 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Chime do
   @cooldown_ms 6_000
   @poll_ms 500
   @arena {4259.54, -799.45, -3886.19}
+  @shallaos [28_600, 28_599]
   @roam 16.0
   @points 6
 
@@ -107,8 +108,13 @@ defmodule BezgelorWorld.Scripts.SanctuaryOfTheSwordmaiden.Chime do
   def on_load(ctx), do: BezgelorWorld.Script.Encounter.chain(super(ctx), ctx, fn ctx -> {[], Map.put(state(ctx), :ready_at, nil)} end)
 
   @impl true
-  def on_add_to_map(_ctx) do
-    {cx, cy, cz} = @arena
+  def on_add_to_map(ctx) do
+    # the ring is around Shallaos (the chimes are spawned around him); the arena's anchor when he is not there
+    {cx, cy, cz} =
+      case Enum.find_value(@shallaos, &List.first(Context.creatures(ctx, &1))) do
+        %{position: position} -> position
+        nil -> @arena
+      end
 
     points =
       for i <- 0..(@points - 1) do
