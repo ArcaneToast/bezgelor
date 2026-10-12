@@ -12,6 +12,10 @@ the two entries and the M-13 document.
     python3 tools/research/expedition_definitions.py
 """
 import json
+import os as _os
+import sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'provenance'))
+from canon import canonicalise  # noqa: E402  (provenance + basis, docs/design/provenance.md)
 import math
 import os
 import re
@@ -322,7 +326,7 @@ def write_definitions():
         "_comment": "How the expeditions' public events run (BezgelorWorld.PublicEvent.Definitions): written by tools/research/expedition_definitions.py. Designed; each entry's label says what is derived and what is a guess. See docs/research/2026-10-11-matching.md.",
         "events": [EFTE, M13],
     }
-    json.dump(doc, open(os.path.join(DATA, 'public_event_expeditions.json'), 'w'), indent=2)
+    json.dump(canonicalise(doc), open(os.path.join(DATA, 'public_event_expeditions.json'), 'w'), indent=2)
 
 
 def main():
@@ -331,7 +335,7 @@ def main():
     for s in doc['spawns']:
         counts[str(s['phase'])] = counts.get(str(s['phase']), 0) + 1
     doc['phases']['counts'] = counts
-    json.dump(doc, open(os.path.join(DATA, 'instances', 'outpost-m-13.json'), 'w'), indent=1)
+    json.dump(canonicalise(doc), open(os.path.join(DATA, 'instances', 'outpost-m-13.json'), 'w'), indent=1)
     write_definitions()
     print('wrote outpost-m-13.json (%d spawns) and the definitions of 781 and 108' % len(doc['spawns']))
 

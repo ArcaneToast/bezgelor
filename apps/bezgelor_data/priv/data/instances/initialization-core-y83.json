@@ -16,12 +16,12 @@
   "flags": 65,
   "type": 9,
   "veteran_tier_scaling_type": 6,
-  "source": "derived"
+  "provenance": "derived"
  },
  "group_size": {
   "max": 20,
-  "source": "reference",
-  "basis": "raid size from the raid research (docs/raids/README.md)"
+  "basis": "raid size from the raid research (docs/raids/README.md)",
+  "provenance": "reference"
  },
  "meta": {
   "description": "Initialization Core Y-83: client-derived encounter data. Labels: derived = client tables (row ids given); reference = public record (see docs/raids/initialization-core-y83.md); guess = extrapolation. Not wired into code.",
@@ -35,7 +35,7 @@
   "public_event_id": 595,
   "name": "Corrupted WiFi",
   "type": 1,
-  "source": "derived"
+  "provenance": "derived"
  },
  "entrances": [
   {
@@ -50,15 +50,15 @@
    ],
    "world_location_id": 49911,
    "zone": "Promenade of Ruin (The Defile)",
-   "source": "guess",
-   "basis": "derived: Spell4 79904 Teleport effect target (housing decor portal Q9960); the open-world teleporter is near this point - guess; derived: Spell4 79904 Teleport effect target (housing decor portal Q9960); the open-world teleporter is near this point - guess"
+   "basis": "derived: Spell4 79904 Teleport effect target (housing decor portal Q9960); the open-world teleporter is near this point - guess; derived: Spell4 79904 Teleport effect target (housing decor portal Q9960); the open-world teleporter is near this point - guess",
+   "provenance": "guess"
   },
   {
    "kind": "exit_portal",
    "creature_id": 70392,
    "world_id": 3040,
-   "source": "guess",
-   "basis": "Creature2 70392 (raid exit portal, docs/raids); exit portal inside the raid"
+   "basis": "Creature2 70392 (raid exit portal, docs/raids); exit portal inside the raid",
+   "provenance": "guess"
   }
  ],
  "spawns": [
@@ -76,8 +76,8 @@
    "role": "boss",
    "encounter": "prime_evolutionary_operants",
    "world_location_id": 45913,
-   "source": "guess",
-   "basis": "objective location WorldLocation2 45913 (derived); Prime Evolutionary Operants (boss 1)"
+   "basis": "objective location WorldLocation2 45913 (derived); Prime Evolutionary Operants (boss 1)",
+   "provenance": "guess"
   }
  ],
  "encounters": [
@@ -105,7 +105,7 @@
      "archetype_id": 17,
      "est_max_health": 17301911,
      "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "creature_id": 50423,
@@ -122,7 +122,7 @@
      "archetype_id": 17,
      "est_max_health": 17301911,
      "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "creature_id": 50979,
@@ -137,7 +137,7 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 9,
      "archetype_id": 29,
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "adds": [
@@ -156,7 +156,7 @@
      "archetype_id": 1,
      "est_max_health": 566638,
      "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "creature_id": 50428,
@@ -173,7 +173,7 @@
      "archetype_id": 10,
      "est_max_health": 16609834,
      "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "creature_id": 50746,
@@ -188,7 +188,7 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 9,
      "archetype_id": 29,
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "creature_id": 61597,
@@ -203,7 +203,7 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 9,
      "archetype_id": 29,
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "creature_id": 65780,
@@ -220,7 +220,7 @@
      "archetype_id": 29,
      "est_max_health": 24309184,
      "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "creature_id": 65932,
@@ -235,7 +235,7 @@
      "difficulty": null,
      "tier_id": 9,
      "archetype_id": 29,
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "creature_id": 70784,
@@ -252,7 +252,7 @@
      "archetype_id": 29,
      "est_max_health": 24309184,
      "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "creature_id": 66047,
@@ -267,7 +267,7 @@
      "difficulty": null,
      "tier_id": 9,
      "archetype_id": 29,
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "abilities": [
@@ -285,7 +285,7 @@
      "proxies": [
       71280
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 48608,
@@ -300,7 +300,7 @@
      "damage_type": [
       "physical"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 48699,
@@ -341,7 +341,7 @@
      "damage_type": [
       "tech"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 48735,
@@ -356,7 +356,7 @@
       "Fluff",
       "UnitPropertyModifier"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 49303,
@@ -372,7 +372,7 @@
       0,
       48608
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 49889,
@@ -382,7 +382,7 @@
      "effects": [
       "RavelSignal"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 50075,
@@ -393,7 +393,7 @@
       "RavelSignal",
       "UnitPropertyModifier"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 50077,
@@ -407,7 +407,7 @@
      "damage_type": [
       "tech"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 71164,
@@ -463,7 +463,7 @@
      "proxies": [
       71188
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 71165,
@@ -481,7 +481,7 @@
      "damage_type": [
       "tech"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 71188,
@@ -539,7 +539,7 @@
      "proxies": [
       48608
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 71262,
@@ -554,7 +554,7 @@
       "Fluff",
       "RavelSignal"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 71279,
@@ -578,7 +578,7 @@
      "effects": [
       "RavelSignal"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 71280,
@@ -607,7 +607,7 @@
      "damage_type": [
       "tech"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 71281,
@@ -620,7 +620,7 @@
      "effects": [
       "RavelSignal"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 71282,
@@ -678,7 +678,7 @@
      "damage_type": [
       "tech"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 71283,
@@ -728,7 +728,7 @@
      "effects": [
       "RavelSignal"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 71335,
@@ -761,7 +761,7 @@
      "damage_type": [
       "tech"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 71339,
@@ -809,7 +809,7 @@
      "damage_type": [
       "tech"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 71340,
@@ -857,7 +857,7 @@
      "damage_type": [
       "tech"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 71341,
@@ -905,7 +905,7 @@
      "damage_type": [
       "tech"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 71349,
@@ -953,7 +953,7 @@
      "damage_type": [
       "tech"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 71355,
@@ -977,7 +977,7 @@
      "damage_type": [
       "tech"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 71356,
@@ -1064,7 +1064,7 @@
       75194,
       75195
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 71423,
@@ -1079,7 +1079,7 @@
      "proxies": [
       0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 71446,
@@ -1095,7 +1095,7 @@
      "proxies": [
       71280
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 71468,
@@ -1109,7 +1109,7 @@
      "cc": [
       "Pull"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 71470,
@@ -1120,7 +1120,7 @@
      "effects": [
       "ForcedMove"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 75143,
@@ -1135,7 +1135,7 @@
      "proxies": [
       71280
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 75182,
@@ -1183,7 +1183,7 @@
      "damage_type": [
       "tech"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 75183,
@@ -1208,7 +1208,7 @@
      "damage_type": [
       "tech"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 75184,
@@ -1259,7 +1259,7 @@
      "damage_type": [
       "tech"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 75185,
@@ -1310,7 +1310,7 @@
      "damage_type": [
       "tech"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 75186,
@@ -1361,7 +1361,7 @@
      "damage_type": [
       "tech"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 75187,
@@ -1412,7 +1412,7 @@
      "damage_type": [
       "tech"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 75188,
@@ -1463,7 +1463,7 @@
      "damage_type": [
       "tech"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 75189,
@@ -1475,7 +1475,7 @@
       "Fluff",
       "ForcedMove"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 75190,
@@ -1487,7 +1487,7 @@
       "Fluff",
       "ForcedMove"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 75191,
@@ -1499,7 +1499,7 @@
       "Fluff",
       "ForcedMove"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 75192,
@@ -1511,7 +1511,7 @@
       "Fluff",
       "ForcedMove"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 75193,
@@ -1523,7 +1523,7 @@
       "Fluff",
       "ForcedMove"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 75194,
@@ -1601,7 +1601,7 @@
      "effects": [
       "Fluff"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 75195,
@@ -1767,7 +1767,7 @@
      "effects": [
       "Fluff"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 75198,
@@ -1778,7 +1778,7 @@
      "effects": [
       "E51"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 75256,
@@ -1794,7 +1794,7 @@
       75258,
       75291
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 75258,
@@ -1832,7 +1832,7 @@
       75259,
       80501
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 75259,
@@ -1866,7 +1866,7 @@
      "damage_type": [
       "tech"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 75291,
@@ -1877,7 +1877,7 @@
       "Fluff",
       "ForcedMove"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 75326,
@@ -1892,7 +1892,7 @@
      "proxies": [
       75346
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 75346,
@@ -1918,7 +1918,7 @@
      "proxies": [
       75347
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 75347,
@@ -1934,7 +1934,7 @@
      "proxies": [
       75351
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 75350,
@@ -1945,7 +1945,7 @@
      "effects": [
       "RavelSignal"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 75351,
@@ -1976,7 +1976,7 @@
       75347,
       71423
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 75352,
@@ -1994,7 +1994,7 @@
      "cc": [
       "Stun"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 75417,
@@ -2007,7 +2007,7 @@
      "effects": [
       "RavelSignal"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 75418,
@@ -2020,7 +2020,7 @@
      "effects": [
       "RavelSignal"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 75561,
@@ -2034,7 +2034,7 @@
       "RavelSignal",
       "SetBusy"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 75594,
@@ -2047,7 +2047,7 @@
      "effects": [
       "RavelSignal"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 75598,
@@ -2058,7 +2058,7 @@
      "effects": [
       "RavelSignal"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 75606,
@@ -2080,7 +2080,7 @@
      "effects": [
       "RavelSignal"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 75607,
@@ -2106,7 +2106,7 @@
      "effects": [
       "RavelSignal"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 77630,
@@ -2120,7 +2120,7 @@
      "damage_type": [
       "physical"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 77674,
@@ -2134,7 +2134,7 @@
      "damage_type": [
       "physical"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 79892,
@@ -2153,7 +2153,7 @@
      "damage_type": [
       "tech"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 79895,
@@ -2164,7 +2164,7 @@
       "Heal",
       "UnitPropertyModifier"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 80412,
@@ -2176,7 +2176,7 @@
       "E71",
       "RavelSignal"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 80483,
@@ -2187,7 +2187,7 @@
       "RavelSignal",
       "UnitPropertyModifier"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 80501,
@@ -2209,7 +2209,7 @@
       "Fluff",
       "RavelSignal"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 81628,
@@ -2222,7 +2222,7 @@
      "proxies": [
       75195
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 81771,
@@ -2235,7 +2235,7 @@
      "proxies": [
       75195
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 81783,
@@ -2254,7 +2254,7 @@
      "damage_type": [
       "tech"
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 82844,
@@ -2269,7 +2269,7 @@
       75184,
       75186
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "spell4_id": 82845,
@@ -2287,7 +2287,7 @@
       75187,
       75188
      ],
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "reference": {
@@ -2312,8 +2312,8 @@
       -800,
       876
      ],
-     "source": "reference",
-     "basis": "reference (https://github.com/laserloui/LUI-BossMods/blob/master/Encounters/Y83/Augmentors.lua)"
+     "basis": "reference (https://github.com/laserloui/LUI-BossMods/blob/master/Encounters/Y83/Augmentors.lua)",
+     "provenance": "reference"
     },
     "phases": [
      {
@@ -2322,8 +2322,8 @@
        60,
        20
       ],
-      "source": "reference",
-      "basis": "reference (https://github.com/Immemor/RaidCore/blob/master/Encounters/Y83/PrimeEvolutionaryOperant.lua)"
+      "basis": "reference (https://github.com/Immemor/RaidCore/blob/master/Encounters/Y83/PrimeEvolutionaryOperant.lua)",
+      "provenance": "reference"
      }
     ],
     "timers": [
@@ -2333,21 +2333,22 @@
       "first_s": 27,
       "repeat_s": 26,
       "after_transmission_s": 40,
-      "source": "reference",
-      "basis": "reference (https://github.com/Immemor/RaidCore/blob/master/Encounters/Y83/PrimeEvolutionaryOperant.lua)"
+      "basis": "reference (https://github.com/Immemor/RaidCore/blob/master/Encounters/Y83/PrimeEvolutionaryOperant.lua)",
+      "provenance": "reference"
      }
     ],
     "hard_mode": {
      "activator_creature": 65932,
      "buff_spell4_id": 79895,
      "text": "+60% HP, Disintegrate beam",
-     "source": "reference",
-     "basis": "reference + derived"
+     "basis": "reference + derived",
+     "provenance": "reference"
     },
     "enrage": {
      "type": "unknown",
      "guess_s": 600,
-     "source": "guess"
+     "provenance": "guess",
+     "basis": "no published value, extrapolated (type=unknown, guess_s=600)"
     }
    },
    "creature_id": {
@@ -2370,7 +2371,7 @@
      0.0,
      1.0
     ],
-    "source": "derived"
+    "provenance": "derived"
    }
   }
  ],
@@ -2392,7 +2393,7 @@
    "archetype_id": 2,
    "est_max_health": 25109,
    "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "creature_id": 68825,
@@ -2409,7 +2410,7 @@
    "archetype_id": 1,
    "est_max_health": 33479,
    "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "creature_id": 68859,
@@ -2426,7 +2427,7 @@
    "archetype_id": 1,
    "est_max_health": 8521191,
    "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "creature_id": 69130,
@@ -2443,7 +2444,7 @@
    "archetype_id": 1,
    "est_max_health": 8521191,
    "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-   "source": "derived"
+   "provenance": "derived"
   }
  ],
  "trash_abilities": [
@@ -2458,7 +2459,7 @@
     "RavelSignal",
     "SetBusy"
    ],
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "spell4_id": 77928,
@@ -2472,7 +2473,7 @@
    "damage_type": [
     "physical"
    ],
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "spell4_id": 77929,
@@ -2486,7 +2487,7 @@
    "damage_type": [
     "physical"
    ],
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "spell4_id": 77937,
@@ -2576,7 +2577,7 @@
    "damage_type": [
     "tech"
    ],
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "spell4_id": 77961,
@@ -2589,7 +2590,7 @@
    "effects": [
     "UnitPropertyModifier"
    ],
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "spell4_id": 77970,
@@ -2623,7 +2624,7 @@
    "proxies": [
     77937
    ],
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "spell4_id": 78169,
@@ -2693,7 +2694,7 @@
    "damage_type": [
     "tech"
    ],
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "spell4_id": 78204,
@@ -2721,7 +2722,7 @@
    "proxies": [
     78205
    ],
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "spell4_id": 78205,
@@ -2745,7 +2746,7 @@
    "damage_type": [
     "physical"
    ],
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "spell4_id": 78206,
@@ -2755,7 +2756,7 @@
    "effects": [
     "Fluff"
    ],
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "spell4_id": 78265,
@@ -2814,7 +2815,7 @@
    "damage_type": [
     "tech"
    ],
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "spell4_id": 78268,
@@ -2840,7 +2841,7 @@
    "damage_type": [
     "tech"
    ],
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "spell4_id": 78286,
@@ -2866,7 +2867,7 @@
    "proxies": [
     78287
    ],
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "spell4_id": 78287,
@@ -2897,7 +2898,7 @@
    "damage_type": [
     "tech"
    ],
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "spell4_id": 78288,
@@ -2912,7 +2913,7 @@
    "damage_type": [
     "tech"
    ],
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "spell4_id": 78293,
@@ -2926,7 +2927,7 @@
    "damage_type": [
     "physical"
    ],
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "spell4_id": 78294,
@@ -2940,7 +2941,7 @@
    "damage_type": [
     "physical"
    ],
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "spell4_id": 78311,
@@ -2971,7 +2972,7 @@
    "damage_type": [
     "magic"
    ],
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "spell4_id": 78632,
@@ -2985,7 +2986,7 @@
    "proxies": [
     78634
    ],
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "spell4_id": 78633,
@@ -3010,7 +3011,7 @@
    "damage_type": [
     "tech"
    ],
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "spell4_id": 78634,
@@ -3030,7 +3031,7 @@
    "effects": [
     "Fluff"
    ],
-   "source": "derived"
+   "provenance": "derived"
   }
  ],
  "objectives": [
@@ -3060,9 +3061,9 @@
      0.0,
      1.0
     ],
-    "source": "derived"
+    "provenance": "derived"
    },
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "objective_id": 2682,
@@ -3090,9 +3091,9 @@
      0.0,
      1.0
     ],
-    "source": "derived"
+    "provenance": "derived"
    },
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "objective_id": 2683,
@@ -3116,16 +3117,16 @@
      0.0,
      1.0
     ],
-    "source": "derived"
+    "provenance": "derived"
    },
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "objective_id": 2684,
    "type": 5,
    "count": 0,
    "flags": 4,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "objective_id": 4633,
@@ -3150,39 +3151,40 @@
      0.0,
      1.0
     ],
-    "source": "derived"
+    "provenance": "derived"
    },
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "objective_id": 4636,
    "type": 5,
    "count": 1,
    "flags": 33554436,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "objective_id": 4637,
    "type": 5,
    "count": 1,
    "flags": 4,
-   "source": "derived"
+   "provenance": "derived"
   }
  ],
  "reference": {
   "released": {
    "text": "Invasion: Nexus, 2015-05-05",
-   "source": "reference",
-   "basis": "reference (https://wildstar.fandom.com/wiki/Patch_05/05/2015)"
+   "basis": "reference (https://wildstar.fandom.com/wiki/Patch_05/05/2015)",
+   "provenance": "reference"
   },
   "attunement": {
    "text": "none (optional Defile prologue)",
-   "source": "reference"
+   "provenance": "reference",
+   "basis": "none (optional Defile prologue)"
   }
  },
  "lockout": {
   "period": "weekly",
-  "source": "reference",
-  "basis": "Raids saved progress weekly (https://wildstar.fandom.com/wiki/Raid)."
+  "basis": "Raids saved progress weekly (https://wildstar.fandom.com/wiki/Raid).",
+  "provenance": "reference"
  }
 }

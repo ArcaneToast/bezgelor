@@ -60,7 +60,7 @@ defmodule BezgelorWorld.Script.ExpeditionEncountersTest do
       for {slug, e} <- bosses() do
         assert is_map(script_of(e)), "#{slug}/#{e["id"]} has no script"
         assert e["role"] in ["boss", "miniboss"]
-        assert labelled?(e["script"]["label"]), "#{e["id"]} script label"
+        assert labelled?(e["script"]["provenance"]), "#{e["id"]} script label"
         assert is_binary(e["script"]["basis"]) and e["script"]["basis"] != ""
       end
 
@@ -76,10 +76,10 @@ defmodule BezgelorWorld.Script.ExpeditionEncountersTest do
         assert hd(phases)["health_below"] == 100, "#{e["id"]} starts at 100%"
         assert Enum.map(phases, & &1["health_below"]) == Enum.sort(Enum.map(phases, & &1["health_below"]), :desc)
 
-        for p <- phases, do: assert(labelled?(p["label"]) and is_binary(p["basis"]), "#{e["id"]} phase #{p["id"]}")
+        for p <- phases, do: assert(labelled?(p["provenance"]) and is_binary(p["basis"]), "#{e["id"]} phase #{p["id"]}")
 
         for a <- enc["abilities"] do
-          assert labelled?(a["label"]) and is_binary(a["basis"]), "#{e["id"]} ability #{a["name"]}"
+          assert labelled?(a["provenance"]) and is_binary(a["basis"]), "#{e["id"]} ability #{a["name"]}"
           assert is_integer(a["first_ms"]) and is_integer(a["every_ms"])
           assert a["target"] in ["target", "self", "random_player", "nearest", "farthest"]
 

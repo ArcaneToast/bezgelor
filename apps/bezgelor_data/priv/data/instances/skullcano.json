@@ -68,10 +68,10 @@
    ],
    "yaw": 167.7,
    "world_location_id": 17870,
-   "source": "guess",
    "basis": "WorldLocation2 17870 is the quest location \"Skullcano Island\" (Quest2 7598, 9738) at the south-east shore; the entrance is a hover boat (derived, InstancePortal 28 \"Travel to Skullcano\", creature 32444).; instance start (boat landing)",
    "kind": "start",
-   "world_id": 1263
+   "world_id": 1263,
+   "provenance": "guess"
   },
   {
    "position": [
@@ -80,11 +80,11 @@
     -390.75
    ],
    "yaw": -62.0,
-   "source": "guess",
    "basis": "NF world DB capture nf-worlddb/repo/Alizar/Whitevale.sql line 42258: creature 32444, area 227, rotation -1.0823 rad.; open-world entrance boat in Whitevale (world 51)",
    "kind": "open_world_portal",
    "world_id": 51,
-   "creature_id": 32444
+   "creature_id": 32444,
+   "provenance": "guess"
   }
  ],
  "objectives": [
@@ -102,12 +102,12 @@
    "medal_points": 500,
    "category": 1,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     508.51,
     -978.86,
     -367.9
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 148,
@@ -123,12 +123,12 @@
    "medal_points": 500,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     153.87,
     -922.26,
     -519.82
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 148,
@@ -144,12 +144,12 @@
    "medal_points": 500,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -670.81,
     -877.17,
     -1003.24
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 148,
@@ -162,12 +162,12 @@
    "medal_points": 500,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -787.34,
     -692.7,
     -457.93
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 148,
@@ -182,12 +182,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -224.69,
     -869.49,
     -517.86
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 148,
@@ -200,12 +200,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     35.0,
     -841.85,
     -920.73
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 148,
@@ -220,12 +220,12 @@
    "medal_points": 300,
    "category": 1,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -1133.03,
     -693.56,
     -350.63
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 148,
@@ -265,12 +265,12 @@
    "medal_points": 300,
    "category": 1,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -1242.84,
     -705.97,
     -522.52
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 148,
@@ -285,7 +285,7 @@
    "medal_points": 300,
    "category": 1,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 148,
@@ -298,12 +298,12 @@
    "medal_points": 300,
    "category": 1,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -418.93,
     -845.37,
     -960.33
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 148,
@@ -318,12 +318,12 @@
    "medal_points": 300,
    "category": 1,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     63.57,
     -890.23,
     -890.8
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 148,
@@ -339,12 +339,12 @@
    "medal_points": 300,
    "category": 1,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -229.06,
     -869.53,
     -518.49
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 148,
@@ -359,12 +359,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     106.22,
     -921.66,
     -550.41
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 148,
@@ -379,12 +379,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     76.74,
     -920.73,
     -533.77
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 148,
@@ -397,12 +397,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -42.0,
     -904.22,
     -460.54
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 148,
@@ -415,7 +415,7 @@
    "medal_points": 0,
    "category": 2,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 148,
@@ -430,12 +430,12 @@
    "medal_points": 300,
    "category": 1,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -1274.13,
     -707.2,
     -649.62
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 148,
@@ -448,12 +448,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -712.02,
     -879.71,
     -1000.97
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 148,
@@ -474,12 +474,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -787.34,
     -692.7,
     -457.93
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 148,
@@ -495,12 +495,12 @@
    "medal_points": 500,
    "category": 1,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -1187.18,
     -692.03,
     -360.55
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 148,
@@ -513,12 +513,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -42.0,
     -904.22,
     -460.54
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 148,
@@ -531,12 +531,12 @@
    "medal_points": 300,
    "category": 3,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -224.69,
     -869.49,
     -517.86
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 148,
@@ -549,12 +549,12 @@
    "medal_points": 300,
    "category": 3,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     35.0,
     -841.85,
     -920.73
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 148,
@@ -567,7 +567,7 @@
    "medal_points": 0,
    "category": 3,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 148,
@@ -580,12 +580,12 @@
    "medal_points": 300,
    "category": 3,
    "fail_ms": 600000,
-   "source": "derived",
    "position": [
     -787.34,
     -692.7,
     -457.93
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 148,
@@ -598,7 +598,7 @@
    "medal_points": 300,
    "category": 3,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 148,
@@ -611,7 +611,7 @@
    "medal_points": 300,
    "category": 3,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 148,
@@ -624,7 +624,7 @@
    "medal_points": 300,
    "category": 3,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 148,
@@ -637,7 +637,7 @@
    "medal_points": 300,
    "category": 3,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 148,
@@ -650,7 +650,7 @@
    "medal_points": 0,
    "category": 1,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 148,
@@ -663,7 +663,7 @@
    "medal_points": 2500,
    "category": 0,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 148,
@@ -676,7 +676,7 @@
    "medal_points": 0,
    "category": 3,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 148,
@@ -691,7 +691,7 @@
    "medal_points": 2000,
    "category": 1,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   }
  ],
  "anchors": [
@@ -707,7 +707,7 @@
    "zone_id": 1220,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 17870,
@@ -721,7 +721,7 @@
    "zone_id": 1220,
    "referenced_by": "Quest27598.WorldLocation2IdReceiver'Inspecting Skullcano Island'",
    "use": "instance start (guess)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 18090,
@@ -735,7 +735,7 @@
    "zone_id": 1220,
    "referenced_by": "PublicEventObjective321.worldLocation2Id'Defeat Stew-Shaman Tugga before he destroys the Lopp'",
    "use": "objective 321 Stew-Shaman Tugga",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 18091,
@@ -749,7 +749,7 @@
    "zone_id": 4793,
    "referenced_by": "PublicEventObjective322.worldLocation2Id'Defeat Thunderfoot to open the way up to the volcano'",
    "use": "objective 322 Thunderfoot",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 18092,
@@ -763,7 +763,7 @@
    "zone_id": 4794,
    "referenced_by": "PublicEventObjective323.worldLocation2Id'Defeat Bosun Octog to reach the volcano's summit'",
    "use": "objective 323 Bosun Octog",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 18093,
@@ -777,7 +777,7 @@
    "zone_id": 1912,
    "referenced_by": "PublicEventObjective324.worldLocation2Id'Defeat Mordechai Redmoon';PublicEventObjective376.worldLocation2Id'Fight your way through the cave that leads to the Eldan Terr';PublicEventObjective841.worldLocation2Id'Stop Mordechai Redmoon before he activates the Terraformer'",
    "use": "objective 324/376/841 Mordechai Redmoon",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 18109,
@@ -791,7 +791,7 @@
    "zone_id": 1267,
    "referenced_by": "PublicEventObjective329.worldLocation2Id'Make your way across the Lava-Flooded Chasm';PublicEventObjective839.worldLocation2Id'Make your way across the Molten Chasm without any in the par'",
    "use": "objective 329/839 Molten Chasm (r250)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 18110,
@@ -805,7 +805,7 @@
    "zone_id": 1220,
    "referenced_by": "PublicEventObjective328.worldLocation2Id'Escort Chief Kaskalak through the Molten Cavern';PublicEventObjective838.worldLocation2Id'Make your way through the Molten Cavern without anyone in th'",
    "use": "objective 328/838 Molten Cavern (r160)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 18113,
@@ -819,7 +819,7 @@
    "zone_id": 1692,
    "referenced_by": "PublicEventObjective441.worldLocation2Id'Find and loot Quartermaster Gruh'ar's secret stash'",
    "use": "objective 441 secret stash (r120)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 18120,
@@ -833,7 +833,7 @@
    "zone_id": 1272,
    "referenced_by": "PublicEventObjective334.worldLocation2Id'Rid Skullcano Island of the space pirate scourge, the Redmoo'",
    "use": "objective 334 Redmoon Entrenchment (r160)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 18124,
@@ -847,7 +847,7 @@
    "zone_id": 1220,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 18127,
@@ -861,7 +861,7 @@
    "zone_id": 1271,
    "referenced_by": "PublicEventObjective336.worldLocation2Id'Defeat Redmoon Jailors to free the Redmoon Prisoners'",
    "use": "objective 336 Redmoon prisoners (r160)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 18128,
@@ -875,7 +875,7 @@
    "zone_id": 1267,
    "referenced_by": "PublicEventObjective337.worldLocation2Id'Gather the Primal Fire Essences by jumping through them'",
    "use": "objective 337 Primal Fire Essences (r160)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 18129,
@@ -889,7 +889,7 @@
    "zone_id": 1220,
    "referenced_by": "PublicEventObjective338.worldLocation2Id'Mine Gold-Infused Lava Cores in the Molten Cavern'",
    "use": "objective 338 lava cores (r160)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 18143,
@@ -903,7 +903,7 @@
    "zone_id": 4793,
    "referenced_by": "PublicEventObjective339.worldLocation2Id'Scriptee'",
    "use": "objective 339 Chasm Branch Door",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 18153,
@@ -917,7 +917,7 @@
    "zone_id": 4793,
    "referenced_by": "PublicEventObjective340.worldLocation2Id'Scriptee'",
    "use": "objective 340 Cave Branch Door",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 18273,
@@ -931,7 +931,7 @@
    "zone_id": 1270,
    "referenced_by": "PublicEventObjective362.worldLocation2Id'Find Chief Kaskalak at the entrance to the Molten Cavern';PublicEventObjective820.worldLocation2Id'Speak to Chief Kaskalak to escort him through the Molten Cav'",
    "use": "objective 362/820 Chief Kaskalak",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 18553,
@@ -945,7 +945,7 @@
    "zone_id": 1267,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 18554,
@@ -959,7 +959,7 @@
    "zone_id": 1267,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 18669,
@@ -973,7 +973,7 @@
    "zone_id": 1220,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 18692,
@@ -987,7 +987,7 @@
    "zone_id": 1220,
    "referenced_by": "PublicEventObjective382.worldLocation2Id''",
    "use": "objective 382 health station",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 18693,
@@ -1001,7 +1001,7 @@
    "zone_id": 1271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 18694,
@@ -1015,7 +1015,7 @@
    "zone_id": 1272,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 18728,
@@ -1029,7 +1029,7 @@
    "zone_id": 1272,
    "referenced_by": "PublicEventObjective365.worldLocation2Id'Hack the Redmoon's Cluster Missile Consoles to launch the Cl'",
    "use": "objective 365 missile consoles (r160)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 18854,
@@ -1043,7 +1043,7 @@
    "zone_id": 1270,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 18855,
@@ -1057,7 +1057,7 @@
    "zone_id": 1270,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 18856,
@@ -1071,7 +1071,7 @@
    "zone_id": 1220,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 18857,
@@ -1085,7 +1085,7 @@
    "zone_id": 1220,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 18879,
@@ -1099,7 +1099,7 @@
    "zone_id": 4794,
    "referenced_by": "PublicEventObjective372.worldLocation2Id'Gather your party on the Redmoon Hauling Platform'",
    "use": "objective 372 Redmoon Hauling Platform",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 19071,
@@ -1113,7 +1113,7 @@
    "zone_id": 1271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 19150,
@@ -1127,7 +1127,7 @@
    "zone_id": 1271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 19562,
@@ -1141,7 +1141,7 @@
    "zone_id": 1270,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 19563,
@@ -1155,7 +1155,7 @@
    "zone_id": 1270,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 19564,
@@ -1169,7 +1169,7 @@
    "zone_id": 1270,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 19565,
@@ -1183,7 +1183,7 @@
    "zone_id": 1270,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 19566,
@@ -1197,7 +1197,7 @@
    "zone_id": 1270,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 19567,
@@ -1211,7 +1211,7 @@
    "zone_id": 1270,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 19568,
@@ -1225,7 +1225,7 @@
    "zone_id": 1270,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 19569,
@@ -1239,7 +1239,7 @@
    "zone_id": 1270,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 19570,
@@ -1253,7 +1253,7 @@
    "zone_id": 1270,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 19571,
@@ -1267,7 +1267,7 @@
    "zone_id": 1270,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 19572,
@@ -1281,7 +1281,7 @@
    "zone_id": 1270,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 19573,
@@ -1295,7 +1295,7 @@
    "zone_id": 1270,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 19574,
@@ -1309,7 +1309,7 @@
    "zone_id": 1270,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 19575,
@@ -1323,7 +1323,7 @@
    "zone_id": 1270,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 19576,
@@ -1337,7 +1337,7 @@
    "zone_id": 1270,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 19577,
@@ -1351,7 +1351,7 @@
    "zone_id": 1270,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 19578,
@@ -1365,7 +1365,7 @@
    "zone_id": 1270,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 19579,
@@ -1379,7 +1379,7 @@
    "zone_id": 1270,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 19580,
@@ -1393,7 +1393,7 @@
    "zone_id": 1270,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 19581,
@@ -1407,7 +1407,7 @@
    "zone_id": 1270,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 19582,
@@ -1421,7 +1421,7 @@
    "zone_id": 1270,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 19583,
@@ -1435,7 +1435,7 @@
    "zone_id": 1270,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 19584,
@@ -1449,7 +1449,7 @@
    "zone_id": 1270,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 19718,
@@ -1463,7 +1463,7 @@
    "zone_id": 1272,
    "referenced_by": "PublicEventObjective440.worldLocation2Id'Find Quartermaster Gruh'ar and relieve him of his stash'",
    "use": "objective 440 Quartermaster Gruh'ar",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 25271,
@@ -1477,7 +1477,7 @@
    "zone_id": 1272,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 25273,
@@ -1491,7 +1491,7 @@
    "zone_id": 1272,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 25713,
@@ -1505,7 +1505,7 @@
    "zone_id": 1912,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 25837,
@@ -1519,7 +1519,7 @@
    "zone_id": 4794,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 25949,
@@ -1533,7 +1533,7 @@
    "zone_id": 4794,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 26951,
@@ -1547,7 +1547,7 @@
    "zone_id": 1912,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 26952,
@@ -1561,7 +1561,7 @@
    "zone_id": 1912,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28063,
@@ -1575,7 +1575,7 @@
    "zone_id": 1912,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 30190,
@@ -1589,7 +1589,7 @@
    "zone_id": 4793,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 30191,
@@ -1603,7 +1603,7 @@
    "zone_id": 4793,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 30192,
@@ -1617,7 +1617,7 @@
    "zone_id": 4793,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 30193,
@@ -1631,7 +1631,7 @@
    "zone_id": 4793,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 30202,
@@ -1645,7 +1645,7 @@
    "zone_id": 4793,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 30203,
@@ -1659,7 +1659,7 @@
    "zone_id": 4793,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 30210,
@@ -1673,7 +1673,7 @@
    "zone_id": 4793,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 30211,
@@ -1687,7 +1687,7 @@
    "zone_id": 4793,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 30212,
@@ -1701,7 +1701,7 @@
    "zone_id": 4793,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 30213,
@@ -1715,7 +1715,7 @@
    "zone_id": 4793,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 30214,
@@ -1729,7 +1729,7 @@
    "zone_id": 4793,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 30219,
@@ -1743,7 +1743,7 @@
    "zone_id": 4793,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 30220,
@@ -1757,7 +1757,7 @@
    "zone_id": 4793,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 30221,
@@ -1771,7 +1771,7 @@
    "zone_id": 4793,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 30222,
@@ -1785,7 +1785,7 @@
    "zone_id": 4793,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 30223,
@@ -1799,7 +1799,7 @@
    "zone_id": 4793,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 30224,
@@ -1813,7 +1813,7 @@
    "zone_id": 4793,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 30227,
@@ -1827,7 +1827,7 @@
    "zone_id": 4793,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 30228,
@@ -1841,7 +1841,7 @@
    "zone_id": 4793,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 30229,
@@ -1855,7 +1855,7 @@
    "zone_id": 4793,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 30231,
@@ -1869,7 +1869,7 @@
    "zone_id": 4793,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 30232,
@@ -1883,7 +1883,7 @@
    "zone_id": 4793,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 30326,
@@ -1897,7 +1897,7 @@
    "zone_id": 4793,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 30327,
@@ -1911,7 +1911,7 @@
    "zone_id": 4793,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 30328,
@@ -1925,7 +1925,7 @@
    "zone_id": 4793,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 30329,
@@ -1939,7 +1939,7 @@
    "zone_id": 4793,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 30330,
@@ -1953,7 +1953,7 @@
    "zone_id": 4793,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 30365,
@@ -1967,7 +1967,7 @@
    "zone_id": 4793,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 30428,
@@ -1981,7 +1981,7 @@
    "zone_id": 4793,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 30429,
@@ -1995,7 +1995,7 @@
    "zone_id": 4793,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 30430,
@@ -2009,7 +2009,7 @@
    "zone_id": 4793,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 30431,
@@ -2023,7 +2023,7 @@
    "zone_id": 4793,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 30432,
@@ -2037,7 +2037,7 @@
    "zone_id": 4793,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 31914,
@@ -2051,7 +2051,7 @@
    "zone_id": 4794,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32287,
@@ -2065,7 +2065,7 @@
    "zone_id": 1220,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40469,
@@ -2079,7 +2079,7 @@
    "zone_id": 1220,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40815,
@@ -2093,7 +2093,7 @@
    "zone_id": 1267,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40816,
@@ -2107,7 +2107,7 @@
    "zone_id": 1267,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40817,
@@ -2121,7 +2121,7 @@
    "zone_id": 1267,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40818,
@@ -2135,7 +2135,7 @@
    "zone_id": 1267,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40819,
@@ -2149,7 +2149,7 @@
    "zone_id": 1267,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40820,
@@ -2163,7 +2163,7 @@
    "zone_id": 1267,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40821,
@@ -2177,7 +2177,7 @@
    "zone_id": 1267,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40822,
@@ -2191,7 +2191,7 @@
    "zone_id": 1267,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40873,
@@ -2205,7 +2205,7 @@
    "zone_id": 1267,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40874,
@@ -2219,7 +2219,7 @@
    "zone_id": 1267,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40875,
@@ -2233,7 +2233,7 @@
    "zone_id": 1267,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40876,
@@ -2247,7 +2247,7 @@
    "zone_id": 1267,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40877,
@@ -2261,7 +2261,7 @@
    "zone_id": 1267,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40878,
@@ -2275,7 +2275,7 @@
    "zone_id": 1267,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40883,
@@ -2289,7 +2289,7 @@
    "zone_id": 1267,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40884,
@@ -2303,7 +2303,7 @@
    "zone_id": 1267,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40963,
@@ -2317,7 +2317,7 @@
    "zone_id": 1267,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40969,
@@ -2331,7 +2331,7 @@
    "zone_id": 1267,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40971,
@@ -2345,7 +2345,7 @@
    "zone_id": 1267,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40972,
@@ -2359,7 +2359,7 @@
    "zone_id": 1267,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40973,
@@ -2373,7 +2373,7 @@
    "zone_id": 1267,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40974,
@@ -2387,7 +2387,7 @@
    "zone_id": 1267,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40979,
@@ -2401,7 +2401,7 @@
    "zone_id": 1267,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40984,
@@ -2415,7 +2415,7 @@
    "zone_id": 1267,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40985,
@@ -2429,7 +2429,7 @@
    "zone_id": 1267,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 41033,
@@ -2443,7 +2443,7 @@
    "zone_id": 1267,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 41084,
@@ -2457,7 +2457,7 @@
    "zone_id": 1267,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 41179,
@@ -2471,7 +2471,7 @@
    "zone_id": 1267,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 41180,
@@ -2485,7 +2485,7 @@
    "zone_id": 1267,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 41181,
@@ -2499,7 +2499,7 @@
    "zone_id": 1267,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 41182,
@@ -2513,7 +2513,7 @@
    "zone_id": 1267,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 41183,
@@ -2527,7 +2527,7 @@
    "zone_id": 1267,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 41184,
@@ -2541,7 +2541,7 @@
    "zone_id": 1267,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 41414,
@@ -2555,7 +2555,7 @@
    "zone_id": 1220,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 43950,
@@ -2569,7 +2569,7 @@
    "zone_id": 4794,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 43953,
@@ -2583,7 +2583,7 @@
    "zone_id": 1912,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 46807,
@@ -2597,7 +2597,7 @@
    "zone_id": 1267,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 47207,
@@ -2611,7 +2611,7 @@
    "zone_id": 1220,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 47208,
@@ -2625,7 +2625,7 @@
    "zone_id": 1220,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 47209,
@@ -2639,7 +2639,7 @@
    "zone_id": 1220,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 48013,
@@ -2653,7 +2653,7 @@
    "zone_id": 1220,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 48014,
@@ -2667,7 +2667,7 @@
    "zone_id": 1220,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 48015,
@@ -2681,7 +2681,7 @@
    "zone_id": 1267,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 48016,
@@ -2695,7 +2695,7 @@
    "zone_id": 1270,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 48017,
@@ -2709,7 +2709,7 @@
    "zone_id": 1692,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 48261,
@@ -2723,7 +2723,7 @@
    "zone_id": 1220,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 50130,
@@ -2737,7 +2737,7 @@
    "zone_id": 1220,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 50138,
@@ -2751,7 +2751,7 @@
    "zone_id": 4794,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 50952,
@@ -2765,7 +2765,7 @@
    "zone_id": 1271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 50953,
@@ -2779,7 +2779,7 @@
    "zone_id": 1272,
    "referenced_by": "QuestDirectionEntry3963.worldLocation2Id''",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 50954,
@@ -2793,7 +2793,7 @@
    "zone_id": 1272,
    "referenced_by": "QuestDirectionEntry3964.worldLocation2Id''",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 50955,
@@ -2807,7 +2807,7 @@
    "zone_id": 1272,
    "referenced_by": "QuestDirectionEntry3965.worldLocation2Id''",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 50956,
@@ -2821,7 +2821,7 @@
    "zone_id": 1692,
    "referenced_by": "QuestDirectionEntry3958.worldLocation2Id''",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 50957,
@@ -2835,7 +2835,7 @@
    "zone_id": 1692,
    "referenced_by": "QuestDirectionEntry3959.worldLocation2Id''",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 50958,
@@ -2849,7 +2849,7 @@
    "zone_id": 1692,
    "referenced_by": "QuestDirectionEntry3960.worldLocation2Id''",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 50959,
@@ -2863,7 +2863,7 @@
    "zone_id": 1692,
    "referenced_by": "QuestDirectionEntry3961.worldLocation2Id''",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 50960,
@@ -2877,7 +2877,7 @@
    "zone_id": 1692,
    "referenced_by": "QuestDirectionEntry3962.worldLocation2Id''",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 50961,
@@ -2891,7 +2891,7 @@
    "zone_id": 1692,
    "referenced_by": "PublicEventObjective333.worldLocation2Id'Gather Shiny Objects of pure gold for the Lopp in the golden'",
    "use": "objective 333 golden cavern treasures",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 51101,
@@ -2905,7 +2905,7 @@
    "zone_id": 1912,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   }
  ],
  "doors": [
@@ -2919,8 +2919,8 @@
     -550.41
    ],
    "yaw": 0,
-   "source": "derived",
-   "basis": "Objective 339 (Script, TG2616 \"e340 Path Selector\" -> Creature2 24695 Chasm Branch Door) anchored at WorldLocation2 18143."
+   "basis": "Objective 339 (Script, TG2616 \"e340 Path Selector\" -> Creature2 24695 Chasm Branch Door) anchored at WorldLocation2 18143.",
+   "provenance": "derived"
   },
   {
    "creature_id": 24694,
@@ -2932,8 +2932,8 @@
     -533.77
    ],
    "yaw": 0,
-   "source": "derived",
-   "basis": "Objective 340 (TG2617 -> Creature2 24694 Cave Branch Door) anchored at WorldLocation2 18153."
+   "basis": "Objective 340 (TG2617 -> Creature2 24694 Cave Branch Door) anchored at WorldLocation2 18153.",
+   "provenance": "derived"
   },
   {
    "creature_id": 32943,
@@ -2945,8 +2945,8 @@
     -457.93
    ],
    "yaw": 0,
-   "source": "guess",
-   "basis": "Creature2 32943 \"[SK] e324 - Mordechai Redmoon - Door\"; position guessed at the arena entrance."
+   "basis": "Creature2 32943 \"[SK] e324 - Mordechai Redmoon - Door\"; position guessed at the arena entrance.",
+   "provenance": "guess"
   }
  ],
  "spawns": [
@@ -2965,8 +2965,8 @@
    "yaw": 0.0,
    "encounter": "tugga",
    "role": "boss",
-   "source": "guess",
-   "basis": "Objective 321 anchor (derived).; Stew-Shaman Tugga (optional boss)"
+   "basis": "Objective 321 anchor (derived).; Stew-Shaman Tugga (optional boss)",
+   "provenance": "guess"
   },
   {
    "id": "sk-tugga-pot",
@@ -2982,8 +2982,8 @@
    "yaw": 0.0,
    "encounter": "tugga",
    "role": "helper",
-   "source": "guess",
-   "basis": "Creature2 32751 \"e321 - Tugga - Stew Pot - Invis Unit\"; next to the boss.; Stew Pot"
+   "basis": "Creature2 32751 \"e321 - Tugga - Stew Pot - Invis Unit\"; next to the boss.; Stew Pot",
+   "provenance": "guess"
   },
   {
    "id": "sk-thunderfoot",
@@ -3000,8 +3000,8 @@
    "yaw": 0.0,
    "encounter": "thunderfoot",
    "role": "boss",
-   "source": "guess",
-   "basis": "Objective 322 anchor (derived).; Thunderfoot (boss 1)"
+   "basis": "Objective 322 anchor (derived).; Thunderfoot (boss 1)",
+   "provenance": "guess"
   },
   {
    "id": "sk-kaskalak",
@@ -3016,8 +3016,8 @@
    ],
    "yaw": -0.0,
    "role": "npc",
-   "source": "guess",
-   "basis": "Objectives 362/820 anchored at WorldLocation2 18273; Creature2 33452 \"e328 - Lava Tube - Chief Kaskalak\".; Chief Kaskalak (escort)"
+   "basis": "Objectives 362/820 anchored at WorldLocation2 18273; Creature2 33452 \"e328 - Lava Tube - Chief Kaskalak\".; Chief Kaskalak (escort)",
+   "provenance": "guess"
   },
   {
    "id": "sk-laveka",
@@ -3033,8 +3033,8 @@
    ],
    "yaw": 0.0,
    "role": "hazard",
-   "source": "guess",
-   "basis": "Creature2 24488 \"e329 - Laveka - Flavor\"; objective 839 (struck by Laveka) is anchored on the chasm (WL18109 r250); height offset is a guess (she attacks from above).; Laveka the Dark-Hearted (Molten Chasm hazard caster)"
+   "basis": "Creature2 24488 \"e329 - Laveka - Flavor\"; objective 839 (struck by Laveka) is anchored on the chasm (WL18109 r250); height offset is a guess (she attacks from above).; Laveka the Dark-Hearted (Molten Chasm hazard caster)",
+   "provenance": "guess"
   },
   {
    "id": "sk-octog",
@@ -3051,8 +3051,8 @@
    "yaw": 0.0,
    "encounter": "octog",
    "role": "boss",
-   "source": "guess",
-   "basis": "Objective 323 anchor (derived).; Bosun Octog (boss 2)"
+   "basis": "Objective 323 anchor (derived).; Bosun Octog (boss 2)",
+   "provenance": "guess"
   },
   {
    "id": "sk-hauling-platform",
@@ -3067,8 +3067,8 @@
    ],
    "yaw": 77.8,
    "role": "object",
-   "source": "guess",
-   "basis": "Objective 372 anchored at WorldLocation2 18879; Creature2 25365 \"e372 - Redmoon Hauling Platform\".; Redmoon Hauling Platform"
+   "basis": "Objective 372 anchored at WorldLocation2 18879; Creature2 25365 \"e372 - Redmoon Hauling Platform\".; Redmoon Hauling Platform",
+   "provenance": "guess"
   },
   {
    "id": "sk-gruhar",
@@ -3085,8 +3085,8 @@
    "yaw": -41.3,
    "encounter": "gruhar",
    "role": "miniboss",
-   "source": "guess",
-   "basis": "Objective 440 anchor (derived).; Quartermaster Gruh'ar (optional)"
+   "basis": "Objective 440 anchor (derived).; Quartermaster Gruh'ar (optional)",
+   "provenance": "guess"
   },
   {
    "id": "sk-stash",
@@ -3101,8 +3101,8 @@
    ],
    "yaw": 0.0,
    "role": "object",
-   "source": "guess",
-   "basis": "Objective 441 area WorldLocation2 18113 r120 (derived); exact spot unknown.; Secret Redmoon Stash"
+   "basis": "Objective 441 area WorldLocation2 18113 r120 (derived); exact spot unknown.; Secret Redmoon Stash",
+   "provenance": "guess"
   },
   {
    "id": "sk-mordechai",
@@ -3119,8 +3119,8 @@
    "yaw": 67.7,
    "encounter": "mordechai",
    "role": "boss",
-   "source": "guess",
-   "basis": "Objective 324 anchor (derived).; Mordechai Redmoon (final boss)"
+   "basis": "Objective 324 anchor (derived).; Mordechai Redmoon (final boss)",
+   "provenance": "guess"
   },
   {
    "id": "sk-terraformer",
@@ -3136,8 +3136,8 @@
    "yaw": 67.7,
    "encounter": "mordechai",
    "role": "helper",
-   "source": "guess",
-   "basis": "Creature2 34647; \"the central Terraformer\" (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano); offset guessed.; Skullcano Terraformer"
+   "basis": "Creature2 34647; \"the central Terraformer\" (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano); offset guessed.; Skullcano Terraformer",
+   "provenance": "guess"
   },
   {
    "id": "sk-exit",
@@ -3152,8 +3152,8 @@
    ],
    "yaw": 67.7,
    "role": "portal",
-   "source": "guess",
-   "basis": "Creature2 40772 (InstancePortal 43).; Leave Skullcano"
+   "basis": "Creature2 40772 (InstancePortal 43).; Leave Skullcano",
+   "provenance": "guess"
   },
   {
    "id": "sk-grim-1-1",
@@ -3168,8 +3168,8 @@
    ],
    "yaw": 0,
    "pack": "sk-grim-1",
-   "source": "guess",
-   "basis": "Pairing (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano); first area is Grim-Grim territory before Tugga (guess). Members are spread evenly on a circle around the pack centre (layout guess).; Grim-Grim Blightmask + Curseblade"
+   "basis": "Pairing (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano); first area is Grim-Grim territory before Tugga (guess). Members are spread evenly on a circle around the pack centre (layout guess).; Grim-Grim Blightmask + Curseblade",
+   "provenance": "guess"
   },
   {
    "id": "sk-grim-1-2",
@@ -3184,8 +3184,8 @@
    ],
    "yaw": 0,
    "pack": "sk-grim-1",
-   "source": "guess",
-   "basis": "Pairing (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano); first area is Grim-Grim territory before Tugga (guess). Members are spread evenly on a circle around the pack centre (layout guess).; Grim-Grim Blightmask + Curseblade"
+   "basis": "Pairing (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano); first area is Grim-Grim territory before Tugga (guess). Members are spread evenly on a circle around the pack centre (layout guess).; Grim-Grim Blightmask + Curseblade",
+   "provenance": "guess"
   },
   {
    "id": "sk-grim-2-1",
@@ -3200,8 +3200,8 @@
    ],
    "yaw": 0,
    "pack": "sk-grim-2",
-   "source": "guess",
-   "basis": "Pairing (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Ravenous Razorbeak + Grim-Grim Hexweaver"
+   "basis": "Pairing (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Ravenous Razorbeak + Grim-Grim Hexweaver",
+   "provenance": "guess"
   },
   {
    "id": "sk-grim-2-2",
@@ -3216,8 +3216,8 @@
    ],
    "yaw": 0,
    "pack": "sk-grim-2",
-   "source": "guess",
-   "basis": "Pairing (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Ravenous Razorbeak + Grim-Grim Hexweaver"
+   "basis": "Pairing (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Ravenous Razorbeak + Grim-Grim Hexweaver",
+   "provenance": "guess"
   },
   {
    "id": "sk-grim-3-1",
@@ -3232,8 +3232,8 @@
    ],
    "yaw": 0,
    "pack": "sk-grim-3",
-   "source": "guess",
-   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Skullcano. Members are spread evenly on a circle around the pack centre (layout guess).; Grim-Grim Doomcaller"
+   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Skullcano. Members are spread evenly on a circle around the pack centre (layout guess).; Grim-Grim Doomcaller",
+   "provenance": "guess"
   },
   {
    "id": "sk-jailor-1",
@@ -3248,8 +3248,8 @@
    ],
    "yaw": 0,
    "pack": "sk-jailor",
-   "source": "guess",
-   "basis": "Objective 336 frees prisoners by killing Jailors inside WL18127 r160 (derived); Jailor + 3 prisoners (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Jailor + 3 Redmoon Prisoners"
+   "basis": "Objective 336 frees prisoners by killing Jailors inside WL18127 r160 (derived); Jailor + 3 prisoners (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Jailor + 3 Redmoon Prisoners",
+   "provenance": "guess"
   },
   {
    "id": "sk-jailor-2",
@@ -3264,8 +3264,8 @@
    ],
    "yaw": 0,
    "pack": "sk-jailor",
-   "source": "guess",
-   "basis": "Objective 336 frees prisoners by killing Jailors inside WL18127 r160 (derived); Jailor + 3 prisoners (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Jailor + 3 Redmoon Prisoners"
+   "basis": "Objective 336 frees prisoners by killing Jailors inside WL18127 r160 (derived); Jailor + 3 prisoners (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Jailor + 3 Redmoon Prisoners",
+   "provenance": "guess"
   },
   {
    "id": "sk-jailor-3",
@@ -3280,8 +3280,8 @@
    ],
    "yaw": 0,
    "pack": "sk-jailor",
-   "source": "guess",
-   "basis": "Objective 336 frees prisoners by killing Jailors inside WL18127 r160 (derived); Jailor + 3 prisoners (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Jailor + 3 Redmoon Prisoners"
+   "basis": "Objective 336 frees prisoners by killing Jailors inside WL18127 r160 (derived); Jailor + 3 prisoners (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Jailor + 3 Redmoon Prisoners",
+   "provenance": "guess"
   },
   {
    "id": "sk-jailor-4",
@@ -3296,8 +3296,8 @@
    ],
    "yaw": 0,
    "pack": "sk-jailor",
-   "source": "guess",
-   "basis": "Objective 336 frees prisoners by killing Jailors inside WL18127 r160 (derived); Jailor + 3 prisoners (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Jailor + 3 Redmoon Prisoners"
+   "basis": "Objective 336 frees prisoners by killing Jailors inside WL18127 r160 (derived); Jailor + 3 prisoners (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Jailor + 3 Redmoon Prisoners",
+   "provenance": "guess"
   },
   {
    "id": "sk-gold-1-1",
@@ -3312,8 +3312,8 @@
    ],
    "yaw": 0,
    "pack": "sk-gold-1",
-   "source": "guess",
-   "basis": "Golden cavern (objective 333 anchor, derived); composition (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Gold Guardian + Gold Hoarder"
+   "basis": "Golden cavern (objective 333 anchor, derived); composition (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Gold Guardian + Gold Hoarder",
+   "provenance": "guess"
   },
   {
    "id": "sk-gold-1-2",
@@ -3328,8 +3328,8 @@
    ],
    "yaw": 0,
    "pack": "sk-gold-1",
-   "source": "guess",
-   "basis": "Golden cavern (objective 333 anchor, derived); composition (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Gold Guardian + Gold Hoarder"
+   "basis": "Golden cavern (objective 333 anchor, derived); composition (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Gold Guardian + Gold Hoarder",
+   "provenance": "guess"
   },
   {
    "id": "sk-redmoon-1-1",
@@ -3344,8 +3344,8 @@
    ],
    "yaw": 0,
    "pack": "sk-redmoon-1",
-   "source": "guess",
-   "basis": "Objective 334 counts 35 Redmoon in WL18120 r160 (derived); composition (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Cannoneer + 2 Razortails"
+   "basis": "Objective 334 counts 35 Redmoon in WL18120 r160 (derived); composition (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Cannoneer + 2 Razortails",
+   "provenance": "guess"
   },
   {
    "id": "sk-redmoon-1-2",
@@ -3360,8 +3360,8 @@
    ],
    "yaw": 0,
    "pack": "sk-redmoon-1",
-   "source": "guess",
-   "basis": "Objective 334 counts 35 Redmoon in WL18120 r160 (derived); composition (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Cannoneer + 2 Razortails"
+   "basis": "Objective 334 counts 35 Redmoon in WL18120 r160 (derived); composition (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Cannoneer + 2 Razortails",
+   "provenance": "guess"
   },
   {
    "id": "sk-redmoon-1-3",
@@ -3376,8 +3376,8 @@
    ],
    "yaw": 0,
    "pack": "sk-redmoon-1",
-   "source": "guess",
-   "basis": "Objective 334 counts 35 Redmoon in WL18120 r160 (derived); composition (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Cannoneer + 2 Razortails"
+   "basis": "Objective 334 counts 35 Redmoon in WL18120 r160 (derived); composition (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Cannoneer + 2 Razortails",
+   "provenance": "guess"
   },
   {
    "id": "sk-redmoon-2-1",
@@ -3393,8 +3393,8 @@
    ],
    "yaw": 0,
    "pack": "sk-redmoon-2",
-   "source": "guess",
-   "basis": "See sk-redmoon-1. Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Wrestler, Crusher, Furyspitter"
+   "basis": "See sk-redmoon-1. Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Wrestler, Crusher, Furyspitter",
+   "provenance": "guess"
   },
   {
    "id": "sk-redmoon-2-2",
@@ -3409,8 +3409,8 @@
    ],
    "yaw": 0,
    "pack": "sk-redmoon-2",
-   "source": "guess",
-   "basis": "See sk-redmoon-1. Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Wrestler, Crusher, Furyspitter"
+   "basis": "See sk-redmoon-1. Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Wrestler, Crusher, Furyspitter",
+   "provenance": "guess"
   },
   {
    "id": "sk-redmoon-2-3",
@@ -3425,8 +3425,8 @@
    ],
    "yaw": 0,
    "pack": "sk-redmoon-2",
-   "source": "guess",
-   "basis": "See sk-redmoon-1. Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Wrestler, Crusher, Furyspitter"
+   "basis": "See sk-redmoon-1. Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Wrestler, Crusher, Furyspitter",
+   "provenance": "guess"
   },
   {
    "id": "sk-redmoon-3-1",
@@ -3441,8 +3441,8 @@
    ],
    "yaw": 0,
    "pack": "sk-redmoon-3",
-   "source": "guess",
-   "basis": "See sk-redmoon-1. Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Necromancer + Sniper"
+   "basis": "See sk-redmoon-1. Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Necromancer + Sniper",
+   "provenance": "guess"
   },
   {
    "id": "sk-redmoon-3-2",
@@ -3457,8 +3457,8 @@
    ],
    "yaw": 0,
    "pack": "sk-redmoon-3",
-   "source": "guess",
-   "basis": "See sk-redmoon-1. Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Necromancer + Sniper"
+   "basis": "See sk-redmoon-1. Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Necromancer + Sniper",
+   "provenance": "guess"
   }
  ],
  "encounters": [
@@ -3493,8 +3493,8 @@
    ],
    "interrupt_armor": {
     "normal": "1, removed during Feeding Frenzy and +1 per interrupt",
-    "source": "derived",
-    "basis": "Spell4 43557 Reset IA = 1, 43556 Remove IA = 0, 74841 Increase IA +1 on interrupt; reference https://wildstaronline-archive.fandom.com/wiki/Skullcano says 2 IA in the caster phase"
+    "basis": "Spell4 43557 Reset IA = 1, 43556 Remove IA = 0, 74841 Increase IA +1 on interrupt; reference https://wildstaronline-archive.fandom.com/wiki/Skullcano says 2 IA in the caster phase",
+    "provenance": "derived"
    },
    "notes": "Phases from https://wildstaronline-archive.fandom.com/wiki/Skullcano and https://wildstar.fandom.com/wiki/Stew-Shaman_Tugga",
    "abilities": [
@@ -3753,7 +3753,7 @@
      "proxies_spell4_ids": [
       63270
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Magma Totem",
@@ -3770,7 +3770,7 @@
      "proxies_spell4_ids": [
       36005
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Eating... Something",
@@ -3787,7 +3787,7 @@
      "proxies_spell4_ids": [
       80371
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Magma Totem",
@@ -3804,7 +3804,7 @@
      "summons_creature_ids": [
       32664
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Summon Magma Totems",
@@ -3821,7 +3821,7 @@
      "summons_creature_ids": [
       32664
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Meat Cast",
@@ -3835,7 +3835,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Meat Summon (One)",
@@ -3852,7 +3852,7 @@
      "summons_creature_ids": [
       32616
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Fiery Bolt",
@@ -3866,7 +3866,7 @@
       0.0,
       12.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Summon Magma Totem",
@@ -3884,7 +3884,7 @@
       32664,
       38592
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Blast Force",
@@ -3898,7 +3898,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Eating Signal - Busy",
@@ -3912,7 +3912,7 @@
       0.0,
       60.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Meat Wave",
@@ -3929,7 +3929,7 @@
      "summons_creature_ids": [
       32616
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Magma Totem Pair",
@@ -3946,7 +3946,7 @@
      "summons_creature_ids": [
       32664
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Magma Totem Trio",
@@ -3963,7 +3963,7 @@
      "summons_creature_ids": [
       32664
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Devour Flesh",
@@ -3977,7 +3977,7 @@
       0.0,
       2.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Molten Rain",
@@ -4218,7 +4218,7 @@
       39283,
       63270
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Feeding Frenzy Buff",
@@ -4232,7 +4232,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Remove Tugga's IA",
@@ -4246,7 +4246,7 @@
       0.0,
       5.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Reset Tugga's IA",
@@ -4260,7 +4260,7 @@
       0.0,
       5.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Granok Stew",
@@ -4274,7 +4274,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Burning",
@@ -4288,7 +4288,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Into the Stew",
@@ -4302,7 +4302,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Into the Stew",
@@ -4319,7 +4319,7 @@
      "proxies_spell4_ids": [
       70841
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Into the Stew",
@@ -4333,7 +4333,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Into the Stew",
@@ -4347,7 +4347,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Into the Stew",
@@ -4361,7 +4361,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Into the Stew",
@@ -4375,7 +4375,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Magma Totem",
@@ -4389,7 +4389,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Into the Stew",
@@ -4403,7 +4403,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[HIDDEN] OnInterrupt Proc",
@@ -4417,7 +4417,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[HIDDEN] Increase Interrupt Armor",
@@ -4431,7 +4431,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[HIDDEN] Remove Increased Interrupt Armor",
@@ -4448,7 +4448,7 @@
      "proxies_spell4_ids": [
       43557
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[HIDDEN] Skip LoS Fluff Ranged Auto-Attack",
@@ -4462,7 +4462,7 @@
       0.0,
       12.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Feeling... full?",
@@ -4476,7 +4476,7 @@
       0.0,
       5.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "sources": []
@@ -4503,12 +4503,12 @@
    ],
    "interrupt_armor": {
     "normal": "not interruptible; Colossal Mushroom destruction stuns him (MoO 31147, 5 s)",
-    "source": "reference",
-    "basis": "https://wildstaronline-archive.fandom.com/wiki/Skullcano"
+    "basis": "https://wildstaronline-archive.fandom.com/wiki/Skullcano",
+    "provenance": "reference"
    },
    "enrage": {
-    "source": "reference",
-    "basis": "Enraging Fury (36324): stacking +20% damage; veteran spawns no new mushrooms (https://wildstaronline-archive.fandom.com/wiki/Skullcano)"
+    "basis": "Enraging Fury (36324): stacking +20% damage; veteran spawns no new mushrooms (https://wildstaronline-archive.fandom.com/wiki/Skullcano)",
+    "provenance": "reference"
    },
    "notes": "Reference https://wildstaronline-archive.fandom.com/wiki/Skullcano, https://wildstar.fandom.com/wiki/Thunderfoot",
    "abilities": [
@@ -4524,7 +4524,7 @@
       0.0,
       60.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Pulverize",
@@ -4560,7 +4560,7 @@
      "proxies_spell4_ids": [
       36437
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Swipe",
@@ -4593,7 +4593,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Swipe",
@@ -4626,7 +4626,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Spore Cloud",
@@ -4676,7 +4676,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Enraging Fury",
@@ -4690,7 +4690,7 @@
       0.0,
       5.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Summon Spore",
@@ -4708,7 +4708,7 @@
       33079,
       59974
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Fire Storm",
@@ -4758,7 +4758,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Thunder Pound",
@@ -4811,7 +4811,7 @@
      "proxies_spell4_ids": [
       36437
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Summon Mushroom",
@@ -4828,7 +4828,7 @@
      "summons_creature_ids": [
       33071
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Antigen Rupture",
@@ -4861,7 +4861,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Summon Moodie",
@@ -4878,7 +4878,7 @@
      "summons_creature_ids": [
       33172
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Seismic Tremor",
@@ -4911,7 +4911,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Scale Mushroom",
@@ -4925,7 +4925,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Thunder Pound",
@@ -4978,7 +4978,7 @@
      "proxies_spell4_ids": [
       36437
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[SK] Thunderfoot - Challenge - Failure Signal",
@@ -4992,7 +4992,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[SK] Thunderfoot - Challenge - Failure Signal",
@@ -5006,7 +5006,7 @@
       0.0,
       60.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Momentum",
@@ -5020,7 +5020,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Momentum",
@@ -5034,7 +5034,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Momentum",
@@ -5048,7 +5048,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Momentum",
@@ -5066,7 +5066,7 @@
       69748,
       69750
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Player Spores - DNT",
@@ -5083,7 +5083,7 @@
      "summons_creature_ids": [
       33079
      ],
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "sources": []
@@ -5172,7 +5172,7 @@
      "proxies_spell4_ids": [
       63298
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[DEPRECATE] Hookshot",
@@ -5290,7 +5290,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Ink Bomb",
@@ -5326,7 +5326,7 @@
      "proxies_spell4_ids": [
       36614
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Noxious Ink",
@@ -5359,7 +5359,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Swipe",
@@ -5373,7 +5373,7 @@
       0.0,
       5.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Swipe",
@@ -5387,7 +5387,7 @@
       0.0,
       5.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Scab Stab",
@@ -5420,7 +5420,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Radio Dispatch",
@@ -5437,7 +5437,7 @@
      "proxies_spell4_ids": [
       41455
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Monkey Drop Pod",
@@ -5474,7 +5474,7 @@
       39419,
       56779
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[DEPRECATE] Ink Shield",
@@ -5492,7 +5492,7 @@
       36613,
       41503
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Expel Squirg",
@@ -5506,7 +5506,7 @@
       0.0,
       30.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Ink Shield",
@@ -5520,7 +5520,7 @@
       0.0,
       30.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[DEPRECATE] Squirg Blind",
@@ -5534,7 +5534,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Squirg Summon",
@@ -5548,7 +5548,7 @@
       0.0,
       30.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Squirg Phase",
@@ -5562,7 +5562,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Shred",
@@ -5612,7 +5612,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Razooki Slash",
@@ -5629,7 +5629,7 @@
      "proxies_spell4_ids": [
       41854
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Razooki Slash",
@@ -5662,7 +5662,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Ink Shield",
@@ -5679,7 +5679,7 @@
      "proxies_spell4_ids": [
       36613
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[DEPRECATE] Squirgsplosion",
@@ -5712,7 +5712,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Get Scab Stab Target",
@@ -5729,7 +5729,7 @@
      "proxies_spell4_ids": [
       41443
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Squirgsplosion",
@@ -5762,7 +5762,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Squirgsplosion",
@@ -5780,7 +5780,7 @@
       44380,
       44403
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Slow Grow",
@@ -5794,7 +5794,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Scab Stab Proxy",
@@ -5811,7 +5811,7 @@
      "proxies_spell4_ids": [
       44357
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Scab Stab Fast Proxy",
@@ -5828,7 +5828,7 @@
      "proxies_spell4_ids": [
       44357
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Wipe Threat",
@@ -5842,7 +5842,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[Dungeon Boss] Bosun Octog - Ink - Two Targets",
@@ -5859,7 +5859,7 @@
      "proxies_spell4_ids": [
       36613
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Aerial Bombardment",
@@ -5876,7 +5876,7 @@
      "proxies_spell4_ids": [
       74914
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Proximity Explosion",
@@ -5909,7 +5909,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Broken Armor",
@@ -5923,7 +5923,7 @@
       0.0,
       999.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Hookshot Stun",
@@ -5937,7 +5937,7 @@
       0.0,
       999.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Monkey Mine Throw",
@@ -5954,7 +5954,7 @@
      "proxies_spell4_ids": [
       74586
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Monkey Mine Throw",
@@ -5971,7 +5971,7 @@
      "summons_creature_ids": [
       33556
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Hookshot",
@@ -5985,7 +5985,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Aerial Bombardment",
@@ -6018,7 +6018,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Aerial Bombardment",
@@ -6054,7 +6054,7 @@
      "proxies_spell4_ids": [
       74913
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Moment of Opportunity",
@@ -6068,7 +6068,7 @@
       0.0,
       5.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "$(spell=41872)",
@@ -6082,7 +6082,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "sources": []
@@ -6108,8 +6108,8 @@
    ],
    "interrupt_armor": {
     "normal": 3,
-    "source": "reference",
-    "basis": "https://wildstaronline-archive.fandom.com/wiki/Skullcano"
+    "basis": "https://wildstaronline-archive.fandom.com/wiki/Skullcano",
+    "provenance": "reference"
    },
    "abilities": [
     {
@@ -6143,7 +6143,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Fatal Shot",
@@ -6157,7 +6157,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Fatal Shot",
@@ -6171,7 +6171,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Shot",
@@ -6185,7 +6185,7 @@
       0.0,
       15.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Blast",
@@ -6199,7 +6199,7 @@
       0.0,
       15.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Debilitating Barrage",
@@ -6235,7 +6235,7 @@
      "proxies_spell4_ids": [
       41853
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Kneecap",
@@ -6249,7 +6249,7 @@
       0.0,
       40.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "sources": []
@@ -6285,12 +6285,12 @@
    ],
    "interrupt_armor": {
     "normal": 2,
-    "source": "reference",
-    "basis": "https://wildstaronline-archive.fandom.com/wiki/Skullcano"
+    "basis": "https://wildstaronline-archive.fandom.com/wiki/Skullcano",
+    "provenance": "reference"
    },
    "enrage": {
-    "source": "derived",
-    "basis": "Challenge 841: stop him before he activates the Terraformer, 600 s limit (PublicEventObjective 841)"
+    "basis": "Challenge 841: stop him before he activates the Terraformer, 600 s limit (PublicEventObjective 841)",
+    "provenance": "derived"
    },
    "notes": "Reference https://wildstaronline-archive.fandom.com/wiki/Skullcano, https://wildstar.fandom.com/wiki/Mordechai_Redmoon_(Skullcano)",
    "abilities": [
@@ -6325,7 +6325,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Cross Shot",
@@ -6358,7 +6358,7 @@
        "rotation": 90.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Vicious Barrage",
@@ -6442,7 +6442,7 @@
        "rotation": 270.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Vicious Barrage",
@@ -6529,7 +6529,7 @@
      "proxies_spell4_ids": [
       38461
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Cross Shot",
@@ -6546,7 +6546,7 @@
      "proxies_spell4_ids": [
       38458
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Cross Shot",
@@ -6563,7 +6563,7 @@
      "proxies_spell4_ids": [
       38459
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Molten Gold",
@@ -6599,7 +6599,7 @@
      "proxies_spell4_ids": [
       38567
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Molten Gold",
@@ -6635,7 +6635,7 @@
      "proxies_spell4_ids": [
       42228
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Self-Destruct",
@@ -6649,7 +6649,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Molten Gold",
@@ -6666,7 +6666,7 @@
      "proxies_spell4_ids": [
       38560
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Molten Torrent",
@@ -6702,7 +6702,7 @@
      "proxies_spell4_ids": [
       39394
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Molten Torrent",
@@ -6716,7 +6716,7 @@
       0.0,
       150.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Disperse Grenades",
@@ -6733,7 +6733,7 @@
      "proxies_spell4_ids": [
       39478
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Turret Grenade",
@@ -6769,7 +6769,7 @@
      "proxies_spell4_ids": [
       39493
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Pin",
@@ -6786,7 +6786,7 @@
      "proxies_spell4_ids": [
       39491
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Big Bang",
@@ -6819,7 +6819,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Turret Grenade",
@@ -6855,7 +6855,7 @@
      "proxies_spell4_ids": [
       39493
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Turret Grenade",
@@ -6888,7 +6888,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Combustion",
@@ -6924,7 +6924,7 @@
      "proxies_spell4_ids": [
       63397
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Evasive Maneuver",
@@ -6941,7 +6941,7 @@
      "proxies_spell4_ids": [
       52881
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Blast",
@@ -6955,7 +6955,7 @@
       0.0,
       20.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Camera Shake",
@@ -6969,7 +6969,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Molten Gold",
@@ -6983,7 +6983,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Evasive Maneuver - Check for players",
@@ -6997,7 +6997,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Evasive Maneuver - Signal Self",
@@ -7011,7 +7011,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Evasive Maneuver",
@@ -7028,7 +7028,7 @@
      "proxies_spell4_ids": [
       52954
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Evasive Maneuver",
@@ -7045,7 +7045,7 @@
      "proxies_spell4_ids": [
       52954
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Evasive Maneuver",
@@ -7059,7 +7059,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Evasive Maneuver",
@@ -7076,7 +7076,7 @@
      "proxies_spell4_ids": [
       52954
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Plasma Ball",
@@ -7112,7 +7112,7 @@
      "summons_creature_ids": [
       56890
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Plasma Ball",
@@ -7145,7 +7145,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Plasma Ball",
@@ -7178,7 +7178,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Molten Slag",
@@ -7192,7 +7192,7 @@
       0.0,
       150.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Seared Eyes",
@@ -7206,7 +7206,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "sources": []
@@ -7224,12 +7224,12 @@
  ],
  "group_size": {
   "max": 5,
-  "source": "reference",
-  "basis": "WildStar dungeons were five-player content (group finder role check: 1 tank, 1 healer, 3 DPS)."
+  "basis": "WildStar dungeons were five-player content (group finder role check: 1 tank, 1 healer, 3 DPS).",
+  "provenance": "reference"
  },
  "lockout": {
   "period": "none",
-  "source": "reference",
-  "basis": "Dungeons had no lockout: they could be run repeatedly (rewards were gated by medals and daily queue bonuses, not saves)."
+  "basis": "Dungeons had no lockout: they could be run repeatedly (rewards were gated by medals and daily queue bonuses, not saves).",
+  "provenance": "reference"
  }
 }

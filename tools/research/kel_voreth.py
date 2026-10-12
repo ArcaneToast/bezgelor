@@ -24,6 +24,10 @@ Needs the research cache (tools/research/q.py; RESEARCH_CACHE=...) only for the
 Creature2 factions of new spawns; without it the factions already in the file stay.
 """
 import json
+import os as _os
+import sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'provenance'))
+from canon import canonicalise  # noqa: E402  (provenance + basis, docs/design/provenance.md)
 import math
 import os
 import sys
@@ -537,7 +541,7 @@ def write_definitions():
     path = os.path.join(DATA, 'public_event_dungeons.json')
     doc = json.load(open(path))
     doc['events'] = [e for e in doc['events'] if e['id'] != 161] + [EVENT_161]
-    json.dump(doc, open(path, 'w'), indent=2)
+    json.dump(canonicalise(doc), open(path, 'w'), indent=2)
 
 
 def main():
@@ -589,7 +593,7 @@ def main():
     notes = [n for n in doc.get('notes', []) if not n.startswith('Level 2')]
     notes.append('Level 2 (docs/research/2026-10-12-kel-voreth.md): encounter scripts, trash kits, objects, event 161 definition: tools/research/kel_voreth.py')
     doc['notes'] = notes
-    json.dump(doc, open(DOC_PATH, 'w'), indent=1, ensure_ascii=False)
+    json.dump(canonicalise(doc), open(DOC_PATH, 'w'), indent=1, ensure_ascii=False)
     write_definitions()
     print('patched ruins-of-kel-voreth.json: %d spawns, %d trash kits, %d bosses; wrote public_event_dungeons.json'
           % (len(doc['spawns']), len(doc['trash']), len(doc['encounters'])))

@@ -48,7 +48,7 @@
     "min_player_level": 47,
     "flags": 256,
     "reward_rotation_content_id": 26,
-    "source": "derived"
+    "provenance": "derived"
    },
    "encounters": [
     {
@@ -73,7 +73,7 @@
        "archetype_id": 17,
        "est_max_health": 14264587,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       }
      ],
      "adds": [
@@ -92,7 +92,7 @@
        "archetype_id": 20,
        "est_max_health": 1335165,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "creature_id": 72230,
@@ -107,7 +107,7 @@
        "difficulty": null,
        "tier_id": 1,
        "archetype_id": 29,
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "creature_id": 26537,
@@ -122,7 +122,7 @@
        "difficulty": null,
        "tier_id": 1,
        "archetype_id": 29,
-       "source": "derived"
+       "provenance": "derived"
       }
      ],
      "abilities": [
@@ -155,7 +155,7 @@
        "damage_type": [
         "tech"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 40793,
@@ -169,7 +169,7 @@
        "damage_type": [
         "tech"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 40797,
@@ -203,7 +203,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 40813,
@@ -248,7 +248,7 @@
        "proxies": [
         0
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 40815,
@@ -261,7 +261,7 @@
         "Fluff",
         "ForcedMove"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 40907,
@@ -279,7 +279,7 @@
         40991,
         41024
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 40910,
@@ -295,7 +295,7 @@
        "proxies": [
         40911
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 40911,
@@ -326,7 +326,7 @@
        "damage_type": [
         "tech"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 40991,
@@ -342,7 +342,7 @@
        "proxies": [
         40992
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 40992,
@@ -374,7 +374,7 @@
        "damage_type": [
         "tech"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 41024,
@@ -417,7 +417,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 41304,
@@ -453,7 +453,7 @@
         80138,
         40813
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 63363,
@@ -486,7 +486,7 @@
        "damage_type": [
         "tech"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 63374,
@@ -635,7 +635,7 @@
        "damage_type": [
         "tech"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 63560,
@@ -661,7 +661,7 @@
         "ModifyCreatureFlags",
         "UnitStateSet"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 80137,
@@ -693,7 +693,7 @@
        "proxies": [
         0
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 80138,
@@ -725,7 +725,7 @@
        "proxies": [
         0
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 80139,
@@ -757,7 +757,7 @@
        "proxies": [
         0
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 80140,
@@ -789,7 +789,7 @@
        "proxies": [
         0
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 80142,
@@ -814,7 +814,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 80143,
@@ -845,7 +845,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 80144,
@@ -874,7 +874,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 80145,
@@ -887,7 +887,7 @@
        "proxies": [
         80146
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 80146,
@@ -912,7 +912,7 @@
        "proxies": [
         80156
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 80156,
@@ -940,7 +940,7 @@
        "damage_type": [
         "tech"
        ],
-       "source": "derived"
+       "provenance": "derived"
       }
      ],
      "location": {
@@ -960,7 +960,7 @@
        0.0,
        0.7071
       ],
-      "source": "derived"
+      "provenance": "derived"
      }
     }
    ],
@@ -978,7 +978,7 @@
     "difficulty": null,
     "tier_id": 1,
     "archetype_id": 29,
-    "source": "derived"
+    "provenance": "derived"
    },
    "data_cache": {
     "creature_id": 71753,
@@ -999,13 +999,13 @@
       0.0,
       1.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     "summon_item_id": 81325,
     "summon_item": "Progenitor Access Particle",
     "summon_count": 75,
     "reset_timer_ms": 3600000,
-    "source": "derived"
+    "provenance": "derived"
    },
    "arrival_countdown_ms": 120000,
    "objectives": [
@@ -1031,10 +1031,10 @@
        0.0,
        0.7071
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
      "timer_ms": 120000,
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "objective_id": 327,
@@ -1062,9 +1062,9 @@
        0.0,
        0.7071
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "objective_id": 4992,
@@ -1088,10 +1088,10 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
      "timer_ms": 3600000,
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "objective_id": 4993,
@@ -1116,39 +1116,39 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "reference": {
     "natural_respawn_hours": {
      "min": 24,
      "max": 48,
-     "source": "reference",
-     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))"
+     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))",
+     "provenance": "reference"
     },
     "group": {
      "text": "balanced for 20: 1-2 tanks, 2-3 healers, rest DPS; no hard limit",
-     "source": "reference",
-     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))"
+     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))",
+     "provenance": "reference"
     },
     "tagging": {
      "text": "open tagging; reward bags for all participants",
-     "source": "reference",
-     "basis": "reference (https://wildstar.fandom.com/wiki/Patch_10/21/2015)"
+     "basis": "reference (https://wildstar.fandom.com/wiki/Patch_10/21/2015)",
+     "provenance": "reference"
     },
     "in_official_2015_list": true,
     "contract": {
      "name": "Olyssia Obliteration",
-     "source": "reference",
-     "basis": "reference (https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html)"
+     "basis": "reference (https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html)",
+     "provenance": "reference"
     }
    },
    "lockout": {
     "period": "none",
-    "source": "reference",
-    "basis": "World bosses are open-world public events, not instances; their reward is per kill."
+    "basis": "World bosses are open-world public events, not instances; their reward is per kill.",
+    "provenance": "reference"
    },
    "entrances": []
   },
@@ -1192,7 +1192,7 @@
     "min_player_level": 47,
     "flags": 256,
     "reward_rotation_content_id": 32,
-    "source": "derived"
+    "provenance": "derived"
    },
    "encounters": [
     {
@@ -1217,7 +1217,7 @@
        "archetype_id": 17,
        "est_max_health": 14264587,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       }
      ],
      "adds": [
@@ -1236,7 +1236,7 @@
        "archetype_id": 14,
        "est_max_health": 1206784,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "creature_id": 58686,
@@ -1253,7 +1253,7 @@
        "archetype_id": 20,
        "est_max_health": 1335165,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "creature_id": 58695,
@@ -1270,7 +1270,7 @@
        "archetype_id": 8,
        "est_max_health": 1258137,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "creature_id": 58621,
@@ -1287,7 +1287,7 @@
        "archetype_id": 29,
        "est_max_health": 20041744,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "creature_id": 58634,
@@ -1304,7 +1304,7 @@
        "archetype_id": 29,
        "est_max_health": 20041744,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "creature_id": 27292,
@@ -1319,7 +1319,7 @@
        "difficulty": null,
        "tier_id": 1,
        "archetype_id": 29,
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "creature_id": 27293,
@@ -1334,7 +1334,7 @@
        "difficulty": null,
        "tier_id": 1,
        "archetype_id": 29,
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "creature_id": 34819,
@@ -1349,7 +1349,7 @@
        "difficulty": null,
        "tier_id": 1,
        "archetype_id": 29,
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "creature_id": 58298,
@@ -1364,7 +1364,7 @@
        "difficulty": null,
        "tier_id": 1,
        "archetype_id": 29,
-       "source": "derived"
+       "provenance": "derived"
       }
      ],
      "abilities": [
@@ -1384,7 +1384,7 @@
        "proxies": [
         31071
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 32440,
@@ -1398,7 +1398,7 @@
         "RavelSignal",
         "SetBusy"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 66458,
@@ -1414,7 +1414,7 @@
        "proxies": [
         66459
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 66459,
@@ -2033,7 +2033,7 @@
        "damage_type": [
         "tech"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 66460,
@@ -2046,7 +2046,7 @@
         "Fluff",
         "ForcedMove"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 66467,
@@ -2059,7 +2059,7 @@
         "Fluff",
         "ForcedMove"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 66468,
@@ -2072,7 +2072,7 @@
         "Fluff",
         "ForcedMove"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 66604,
@@ -2151,7 +2151,7 @@
         "physical",
         "tech"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 66606,
@@ -2170,7 +2170,7 @@
         66609,
         66611
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 66607,
@@ -2186,7 +2186,7 @@
        "proxies": [
         66608
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 66608,
@@ -2210,7 +2210,7 @@
        "effects": [
         "Fluff"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 66609,
@@ -2226,7 +2226,7 @@
        "proxies": [
         66610
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 66610,
@@ -2237,7 +2237,7 @@
        "effects": [
         "Fluff"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 66611,
@@ -2267,7 +2267,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 66651,
@@ -2293,7 +2293,7 @@
        "proxies": [
         66652
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 66652,
@@ -2319,7 +2319,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 66653,
@@ -2332,7 +2332,7 @@
         "ModifyCreatureFlags",
         "UnitStateSet"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 66703,
@@ -2347,7 +2347,7 @@
        "summons": [
         58695
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 66704,
@@ -2362,7 +2362,7 @@
        "summons": [
         58695
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 66705,
@@ -2377,7 +2377,7 @@
        "summons": [
         58695
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 68529,
@@ -2393,7 +2393,7 @@
         66704,
         66705
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 69615,
@@ -2423,7 +2423,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82983,
@@ -2450,7 +2450,7 @@
        "damage_type": [
         "tech"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82984,
@@ -2461,7 +2461,7 @@
        "effects": [
         "UnitPropertyModifier"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82985,
@@ -2472,7 +2472,7 @@
        "effects": [
         "UnitPropertyModifier"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82997,
@@ -2487,7 +2487,7 @@
         0,
         83002
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82998,
@@ -2500,7 +2500,7 @@
        "damage_type": [
         "tech"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 83002,
@@ -2521,7 +2521,7 @@
        "effects": [
         "ForcedMove"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 83006,
@@ -2533,7 +2533,7 @@
         "Scale",
         "UnitPropertyModifier"
        ],
-       "source": "derived"
+       "provenance": "derived"
       }
      ],
      "location": {
@@ -2553,7 +2553,7 @@
        0.0,
        -0.3617
       ],
-      "source": "derived"
+      "provenance": "derived"
      }
     }
    ],
@@ -2571,7 +2571,7 @@
     "difficulty": null,
     "tier_id": 1,
     "archetype_id": 29,
-    "source": "derived"
+    "provenance": "derived"
    },
    "data_cache": {
     "creature_id": 71753,
@@ -2592,13 +2592,13 @@
       0.0,
       -0.3402
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     "summon_item_id": 81325,
     "summon_item": "Progenitor Access Particle",
     "summon_count": 75,
     "reset_timer_ms": 3600000,
-    "source": "derived"
+    "provenance": "derived"
    },
    "arrival_countdown_ms": 120000,
    "objectives": [
@@ -2628,9 +2628,9 @@
        0.0,
        -0.3617
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "objective_id": 2685,
@@ -2654,10 +2654,10 @@
        0.0,
        -0.3617
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
      "timer_ms": 120000,
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "objective_id": 5004,
@@ -2681,10 +2681,10 @@
        0.0,
        -0.3402
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
      "timer_ms": 3600000,
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "objective_id": 5005,
@@ -2709,39 +2709,39 @@
        0.0,
        -0.3402
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "reference": {
     "natural_respawn_hours": {
      "min": 24,
      "max": 48,
-     "source": "reference",
-     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))"
+     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))",
+     "provenance": "reference"
     },
     "group": {
      "text": "balanced for 20: 1-2 tanks, 2-3 healers, rest DPS; no hard limit",
-     "source": "reference",
-     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))"
+     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))",
+     "provenance": "reference"
     },
     "tagging": {
      "text": "open tagging; reward bags for all participants",
-     "source": "reference",
-     "basis": "reference (https://wildstar.fandom.com/wiki/Patch_10/21/2015)"
+     "basis": "reference (https://wildstar.fandom.com/wiki/Patch_10/21/2015)",
+     "provenance": "reference"
     },
     "in_official_2015_list": true,
     "contract": {
      "name": "Alizar Annihilations",
-     "source": "reference",
-     "basis": "reference (https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html)"
+     "basis": "reference (https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html)",
+     "provenance": "reference"
     }
    },
    "lockout": {
     "period": "none",
-    "source": "reference",
-    "basis": "World bosses are open-world public events, not instances; their reward is per kill."
+    "basis": "World bosses are open-world public events, not instances; their reward is per kill.",
+    "provenance": "reference"
    },
    "entrances": []
   },
@@ -2780,7 +2780,7 @@
     "min_player_level": 47,
     "flags": 256,
     "reward_rotation_content_id": 31,
-    "source": "derived"
+    "provenance": "derived"
    },
    "encounters": [
     {
@@ -2805,7 +2805,7 @@
        "archetype_id": 17,
        "est_max_health": 14264587,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       }
      ],
      "adds": [
@@ -2824,7 +2824,7 @@
        "archetype_id": 1,
        "est_max_health": 945007,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "creature_id": 72117,
@@ -2841,7 +2841,7 @@
        "archetype_id": 17,
        "est_max_health": 14264587,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "creature_id": 26762,
@@ -2856,7 +2856,7 @@
        "difficulty": "Grunt",
        "tier_id": 1,
        "archetype_id": 29,
-       "source": "derived"
+       "provenance": "derived"
       }
      ],
      "abilities": [
@@ -2902,7 +2902,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 64967,
@@ -2934,7 +2934,7 @@
        "proxies": [
         64993
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 64993,
@@ -2989,7 +2989,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 66675,
@@ -3084,7 +3084,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 66691,
@@ -3122,7 +3122,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 66694,
@@ -3141,7 +3141,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 66702,
@@ -3184,7 +3184,7 @@
        "proxies": [
         66706
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 66706,
@@ -3235,7 +3235,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 83016,
@@ -3250,7 +3250,7 @@
        "cc": [
         "Vulnerability"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 83021,
@@ -3374,7 +3374,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 83030,
@@ -3388,7 +3388,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 83033,
@@ -3408,7 +3408,7 @@
        "effects": [
         "RavelSignal"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 83048,
@@ -3423,7 +3423,7 @@
        "cc": [
         "Vulnerability"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 83052,
@@ -3455,7 +3455,7 @@
        "proxies": [
         64993
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 83056,
@@ -3474,7 +3474,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 83057,
@@ -3493,7 +3493,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 83058,
@@ -3512,7 +3512,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 83070,
@@ -3545,7 +3545,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 83073,
@@ -3577,7 +3577,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 83075,
@@ -3589,7 +3589,7 @@
         "RavelSignal",
         "UnitPropertyModifier"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 83076,
@@ -3606,7 +3606,7 @@
         83057,
         83058
        ],
-       "source": "derived"
+       "provenance": "derived"
       }
      ],
      "location": {
@@ -3626,10 +3626,9 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
      "script": {
-      "label": "guess",
       "basis": "No published ability cadence or phase thresholds exist (docs/world-bosses/kraggar.md, open questions). Abilities and their spells are derived (Spell4 rows tagged [WB] Algoroc - Kraggar); the four earthquake spells' descriptions name 'Earthquake Phase 1-4', so each health phase uses its own quake; thresholds 75/50/25% are the doc's guess; Tectonic Fracture's description says 'Phase Change Spell', so it opens phases 2-4; cooldowns follow the doc's 15-30 s single-target / 45-60 s raid-wide guess. Written for the F3 scripting layer (docs/research/2026-10-11-scripting.md).",
       "world_boss": {
        "natural_respawn_hours": [
@@ -3637,7 +3636,8 @@
         48
        ],
        "arrival_countdown_ms": 120000,
-       "label": "reference (respawn, official 2015 post) / derived (countdown, PublicEventObjective 507)"
+       "provenance": "reference",
+       "basis": "reference (respawn, official 2015 post) / derived (countdown, PublicEventObjective 507)"
       },
       "encounter": {
        "creature_id": 26732,
@@ -3655,7 +3655,8 @@
         {
          "id": 1,
          "health_below": 100,
-         "label": "guess"
+         "provenance": "guess",
+         "basis": "no published value, extrapolated (id=1, health_below=100)"
         },
         {
          "id": 2,
@@ -3666,7 +3667,8 @@
            "target": "target"
           }
          ],
-         "label": "guess"
+         "provenance": "guess",
+         "basis": "no published value, extrapolated (id=2, health_below=75)"
         },
         {
          "id": 3,
@@ -3677,7 +3679,8 @@
            "target": "target"
           }
          ],
-         "label": "guess"
+         "provenance": "guess",
+         "basis": "no published value, extrapolated (id=3, health_below=50)"
         },
         {
          "id": 4,
@@ -3688,7 +3691,8 @@
            "target": "target"
           }
          ],
-         "label": "guess"
+         "provenance": "guess",
+         "basis": "no published value, extrapolated (id=4, health_below=25)"
         }
        ],
        "abilities": [
@@ -3699,7 +3703,8 @@
          "every_ms": 20000,
          "jitter_ms": 2000,
          "target": "target",
-         "label": "guess"
+         "provenance": "guess",
+         "basis": "no published value, extrapolated (name=Pulverize, spell4_id=64925, first_ms=10000, every_ms=20000, jitter_ms=2000, target=target)"
         },
         {
          "name": "Rock Toss",
@@ -3708,7 +3713,8 @@
          "every_ms": 25000,
          "jitter_ms": 3000,
          "target": "random_player",
-         "label": "guess"
+         "provenance": "guess",
+         "basis": "no published value, extrapolated (name=Rock Toss, spell4_id=64967, first_ms=15000, every_ms=25000, jitter_ms=3000, target=random_player)"
         },
         {
          "name": "Micro Quake",
@@ -3719,7 +3725,8 @@
          "phases": [
           1
          ],
-         "label": "guess"
+         "provenance": "guess",
+         "basis": "no published value, extrapolated (name=Micro Quake, spell4_id=66694, first_ms=30000, every_ms=50000, target=self)"
         },
         {
          "name": "Earth Surge",
@@ -3733,7 +3740,8 @@
           3,
           4
          ],
-         "label": "guess"
+         "provenance": "guess",
+         "basis": "no published value, extrapolated (name=Earth Surge, spell4_id=66675, first_ms=8000, every_ms=18000, jitter_ms=2000, target=random_player)"
         },
         {
          "name": "Earthquake",
@@ -3744,7 +3752,8 @@
          "phases": [
           2
          ],
-         "label": "guess"
+         "provenance": "guess",
+         "basis": "no published value, extrapolated (name=Earthquake, spell4_id=83056, first_ms=6000, every_ms=50000, target=self)"
         },
         {
          "name": "Boulderdash",
@@ -3757,7 +3766,8 @@
           3,
           4
          ],
-         "label": "guess"
+         "provenance": "guess",
+         "basis": "no published value, extrapolated (name=Boulderdash, spell4_id=66702, first_ms=12000, every_ms=30000, jitter_ms=3000, target=random_player)"
         },
         {
          "name": "Mega Quake",
@@ -3768,7 +3778,8 @@
          "phases": [
           3
          ],
-         "label": "guess"
+         "provenance": "guess",
+         "basis": "no published value, extrapolated (name=Mega Quake, spell4_id=83057, first_ms=6000, every_ms=50000, target=self)"
         },
         {
          "name": "Giga Quake",
@@ -3779,7 +3790,8 @@
          "phases": [
           4
          ],
-         "label": "guess"
+         "provenance": "guess",
+         "basis": "no published value, extrapolated (name=Giga Quake, spell4_id=83058, first_ms=6000, every_ms=45000, target=self)"
         },
         {
          "name": "Boulder Collapse",
@@ -3790,10 +3802,12 @@
          "phases": [
           4
          ],
-         "label": "guess"
+         "provenance": "guess",
+         "basis": "no published value, extrapolated (name=Boulder Collapse, spell4_id=83021, first_ms=20000, every_ms=40000, target=self)"
         }
        ]
-      }
+      },
+      "provenance": "guess"
      }
     }
    ],
@@ -3818,13 +3832,13 @@
       0.0,
       1.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     "summon_item_id": 81325,
     "summon_item": "Progenitor Access Particle",
     "summon_count": 75,
     "reset_timer_ms": 3600000,
-    "source": "derived"
+    "provenance": "derived"
    },
    "arrival_countdown_ms": 120000,
    "objectives": [
@@ -3854,9 +3868,9 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "objective_id": 507,
@@ -3880,10 +3894,10 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
      "timer_ms": 120000,
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "objective_id": 4997,
@@ -3907,10 +3921,10 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
      "timer_ms": 3600000,
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "objective_id": 4998,
@@ -3935,39 +3949,39 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "reference": {
     "natural_respawn_hours": {
      "min": 24,
      "max": 48,
-     "source": "reference",
-     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))"
+     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))",
+     "provenance": "reference"
     },
     "group": {
      "text": "balanced for 20: 1-2 tanks, 2-3 healers, rest DPS; no hard limit",
-     "source": "reference",
-     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))"
+     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))",
+     "provenance": "reference"
     },
     "tagging": {
      "text": "open tagging; reward bags for all participants",
-     "source": "reference",
-     "basis": "reference (https://wildstar.fandom.com/wiki/Patch_10/21/2015)"
+     "basis": "reference (https://wildstar.fandom.com/wiki/Patch_10/21/2015)",
+     "provenance": "reference"
     },
     "in_official_2015_list": true,
     "contract": {
      "name": "Alizar Annihilations",
-     "source": "reference",
-     "basis": "reference (https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html)"
+     "basis": "reference (https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html)",
+     "provenance": "reference"
     }
    },
    "lockout": {
     "period": "none",
-    "source": "reference",
-    "basis": "World bosses are open-world public events, not instances; their reward is per kill."
+    "basis": "World bosses are open-world public events, not instances; their reward is per kill.",
+    "provenance": "reference"
    },
    "entrances": []
   },
@@ -4016,7 +4030,7 @@
     "min_player_level": 47,
     "flags": 256,
     "reward_rotation_content_id": 27,
-    "source": "derived"
+    "provenance": "derived"
    },
    "encounters": [
     {
@@ -4041,7 +4055,7 @@
        "archetype_id": 17,
        "est_max_health": 14264587,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       }
      ],
      "adds": [
@@ -4060,7 +4074,7 @@
        "archetype_id": 17,
        "est_max_health": 1997042,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "creature_id": 39458,
@@ -4077,7 +4091,7 @@
        "archetype_id": 20,
        "est_max_health": 1156244,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "creature_id": 50313,
@@ -4094,7 +4108,7 @@
        "archetype_id": 29,
        "est_max_health": 21590,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "creature_id": 72182,
@@ -4111,7 +4125,7 @@
        "archetype_id": 1,
        "est_max_health": 714711,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       }
      ],
      "abilities": [
@@ -4148,7 +4162,7 @@
         41449,
         41449
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 41449,
@@ -4176,7 +4190,7 @@
        "proxies": [
         42305
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 41467,
@@ -4195,7 +4209,7 @@
        "proxies": [
         41482
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 41468,
@@ -4207,7 +4221,7 @@
        "effects": [
         "RavelSignal"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 41482,
@@ -4243,7 +4257,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 41520,
@@ -4256,7 +4270,7 @@
        "damage_type": [
         "magic"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 41521,
@@ -4280,7 +4294,7 @@
        "proxies": [
         0
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 41732,
@@ -4292,7 +4306,7 @@
        "effects": [
         "RavelSignal"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 42305,
@@ -4323,7 +4337,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 64829,
@@ -4339,7 +4353,7 @@
         64830,
         64831
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 64830,
@@ -4368,7 +4382,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 64831,
@@ -4401,7 +4415,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 65454,
@@ -4419,7 +4433,7 @@
        "summons": [
         72182
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82856,
@@ -4433,7 +4447,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82866,
@@ -4443,7 +4457,7 @@
        "effects": [
         "UnitPropertyModifier"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82905,
@@ -4455,7 +4469,7 @@
        "effects": [
         "RavelSignal"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 83186,
@@ -4490,7 +4504,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 83335,
@@ -4566,7 +4580,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 83337,
@@ -4576,7 +4590,7 @@
        "effects": [
         "ForcedMove"
        ],
-       "source": "derived"
+       "provenance": "derived"
       }
      ],
      "location": {
@@ -4596,7 +4610,7 @@
        0.0,
        0.902
       ],
-      "source": "derived"
+      "provenance": "derived"
      }
     }
    ],
@@ -4616,7 +4630,7 @@
     "archetype_id": 29,
     "est_max_health": 21590,
     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-    "source": "derived"
+    "provenance": "derived"
    },
    "data_cache": {
     "creature_id": 71753,
@@ -4637,13 +4651,13 @@
       0.0,
       1.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     "summon_item_id": 81325,
     "summon_item": "Progenitor Access Particle",
     "summon_count": 75,
     "reset_timer_ms": 3600000,
-    "source": "derived"
+    "provenance": "derived"
    },
    "arrival_countdown_ms": 120000,
    "objectives": [
@@ -4673,9 +4687,9 @@
        0.0,
        0.902
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "objective_id": 5006,
@@ -4699,10 +4713,10 @@
        0.0,
        0.902
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
      "timer_ms": 120000,
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "objective_id": 5007,
@@ -4726,10 +4740,10 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
      "timer_ms": 3600000,
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "objective_id": 5008,
@@ -4754,39 +4768,39 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "reference": {
     "natural_respawn_hours": {
      "min": 24,
      "max": 48,
-     "source": "reference",
-     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))"
+     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))",
+     "provenance": "reference"
     },
     "group": {
      "text": "balanced for 20: 1-2 tanks, 2-3 healers, rest DPS; no hard limit",
-     "source": "reference",
-     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))"
+     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))",
+     "provenance": "reference"
     },
     "tagging": {
      "text": "open tagging; reward bags for all participants",
-     "source": "reference",
-     "basis": "reference (https://wildstar.fandom.com/wiki/Patch_10/21/2015)"
+     "basis": "reference (https://wildstar.fandom.com/wiki/Patch_10/21/2015)",
+     "provenance": "reference"
     },
     "in_official_2015_list": true,
     "contract": {
      "name": "Olyssia Obliteration",
-     "source": "reference",
-     "basis": "reference (https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html)"
+     "basis": "reference (https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html)",
+     "provenance": "reference"
     }
    },
    "lockout": {
     "period": "none",
-    "source": "reference",
-    "basis": "World bosses are open-world public events, not instances; their reward is per kill."
+    "basis": "World bosses are open-world public events, not instances; their reward is per kill.",
+    "provenance": "reference"
    },
    "entrances": []
   },
@@ -4830,7 +4844,7 @@
     "min_player_level": 47,
     "flags": 256,
     "reward_rotation_content_id": 28,
-    "source": "derived"
+    "provenance": "derived"
    },
    "encounters": [
     {
@@ -4855,7 +4869,7 @@
        "archetype_id": 17,
        "est_max_health": 14264587,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       }
      ],
      "adds": [
@@ -4874,7 +4888,7 @@
        "archetype_id": 17,
        "est_max_health": 1283813,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "creature_id": 57055,
@@ -4891,7 +4905,7 @@
        "archetype_id": 1,
        "est_max_health": 260075,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       }
      ],
      "abilities": [
@@ -4938,7 +4952,7 @@
        "damage_type": [
         "magic"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 63399,
@@ -4976,7 +4990,7 @@
         "Heal",
         "UnitPropertyModifier"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 63400,
@@ -4989,7 +5003,7 @@
        "proxies": [
         63398
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 63401,
@@ -5100,7 +5114,7 @@
        "damage_type": [
         "magic"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 63554,
@@ -5117,7 +5131,7 @@
        "proxies": [
         63401
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 63652,
@@ -5133,7 +5147,7 @@
        "proxies": [
         63653
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 63653,
@@ -5165,7 +5179,7 @@
        "damage_type": [
         "magic"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 63705,
@@ -5366,7 +5380,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 63816,
@@ -5377,7 +5391,7 @@
        "effects": [
         "UnitPropertyModifier"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 64814,
@@ -5404,7 +5418,7 @@
        "proxies": [
         0
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 64815,
@@ -5437,7 +5451,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 80065,
@@ -5496,7 +5510,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 80083,
@@ -5591,7 +5605,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 80088,
@@ -5619,7 +5633,7 @@
        "proxies": [
         0
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 80089,
@@ -5638,7 +5652,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       }
      ],
      "location": {
@@ -5658,7 +5672,7 @@
        0.0,
        -0.298
       ],
-      "source": "derived"
+      "provenance": "derived"
      }
     }
    ],
@@ -5678,7 +5692,7 @@
     "archetype_id": 29,
     "est_max_health": 21590,
     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-    "source": "derived"
+    "provenance": "derived"
    },
    "data_cache": {
     "creature_id": 71753,
@@ -5699,13 +5713,13 @@
       0.0,
       1.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     "summon_item_id": 81325,
     "summon_item": "Progenitor Access Particle",
     "summon_count": 75,
     "reset_timer_ms": 3600000,
-    "source": "derived"
+    "provenance": "derived"
    },
    "arrival_countdown_ms": 120000,
    "objectives": [
@@ -5735,9 +5749,9 @@
        0.0,
        -0.298
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "objective_id": 5020,
@@ -5761,10 +5775,10 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
      "timer_ms": 3600000,
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "objective_id": 5021,
@@ -5789,9 +5803,9 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "objective_id": 5022,
@@ -5815,40 +5829,40 @@
        0.0,
        -0.298
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
      "timer_ms": 120000,
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "reference": {
     "natural_respawn_hours": {
      "min": 24,
      "max": 48,
-     "source": "reference",
-     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))"
+     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))",
+     "provenance": "reference"
     },
     "group": {
      "text": "balanced for 20: 1-2 tanks, 2-3 healers, rest DPS; no hard limit",
-     "source": "reference",
-     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))"
+     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))",
+     "provenance": "reference"
     },
     "tagging": {
      "text": "open tagging; reward bags for all participants",
-     "source": "reference",
-     "basis": "reference (https://wildstar.fandom.com/wiki/Patch_10/21/2015)"
+     "basis": "reference (https://wildstar.fandom.com/wiki/Patch_10/21/2015)",
+     "provenance": "reference"
     },
     "in_official_2015_list": true,
     "contract": {
      "name": "Olyssia Obliteration",
-     "source": "reference",
-     "basis": "reference (https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html)"
+     "basis": "reference (https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html)",
+     "provenance": "reference"
     }
    },
    "lockout": {
     "period": "none",
-    "source": "reference",
-    "basis": "World bosses are open-world public events, not instances; their reward is per kill."
+    "basis": "World bosses are open-world public events, not instances; their reward is per kill.",
+    "provenance": "reference"
    },
    "entrances": []
   },
@@ -5897,7 +5911,7 @@
     "min_player_level": 47,
     "flags": 256,
     "reward_rotation_content_id": 30,
-    "source": "derived"
+    "provenance": "derived"
    },
    "encounters": [
     {
@@ -5922,7 +5936,7 @@
        "archetype_id": 17,
        "est_max_health": 14264587,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       }
      ],
      "adds": [
@@ -5941,7 +5955,7 @@
        "archetype_id": 14,
        "est_max_health": 14444,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "creature_id": 56993,
@@ -5958,7 +5972,7 @@
        "archetype_id": 13,
        "est_max_health": 1222190,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "creature_id": 57006,
@@ -5975,7 +5989,7 @@
        "archetype_id": 17,
        "est_max_health": 14264587,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "creature_id": 57042,
@@ -5992,7 +6006,7 @@
        "archetype_id": 17,
        "est_max_health": 14264587,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "creature_id": 57144,
@@ -6007,7 +6021,7 @@
        "difficulty": null,
        "tier_id": 1,
        "archetype_id": 29,
-       "source": "derived"
+       "provenance": "derived"
       }
      ],
      "abilities": [
@@ -6042,7 +6056,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 63220,
@@ -6068,7 +6082,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 63364,
@@ -6099,7 +6113,7 @@
        "proxies": [
         63450
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 63431,
@@ -6117,7 +6131,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 63450,
@@ -6146,7 +6160,7 @@
        "damage_type": [
         "tech"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 63464,
@@ -6441,7 +6455,7 @@
        "damage_type": [
         "tech"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 63478,
@@ -6466,7 +6480,7 @@
        "damage_type": [
         "tech"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 63484,
@@ -6483,7 +6497,7 @@
         56993,
         56993
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 63556,
@@ -6498,7 +6512,7 @@
        "proxies": [
         66514
        ],
-       "source": "derived"
+       "provenance": "derived"
       }
      ],
      "location": {
@@ -6518,7 +6532,7 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      }
     }
    ],
@@ -6538,7 +6552,7 @@
     "archetype_id": 29,
     "est_max_health": 21590,
     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-    "source": "derived"
+    "provenance": "derived"
    },
    "data_cache": {
     "creature_id": 71753,
@@ -6559,13 +6573,13 @@
       0.0,
       1.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     "summon_item_id": 81325,
     "summon_item": "Progenitor Access Particle",
     "summon_count": 75,
     "reset_timer_ms": 3600000,
-    "source": "derived"
+    "provenance": "derived"
    },
    "arrival_countdown_ms": 120000,
    "objectives": [
@@ -6595,9 +6609,9 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "objective_id": 5026,
@@ -6621,10 +6635,10 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
      "timer_ms": 3600000,
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "objective_id": 5027,
@@ -6649,9 +6663,9 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "objective_id": 5028,
@@ -6675,40 +6689,40 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
      "timer_ms": 120000,
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "reference": {
     "natural_respawn_hours": {
      "min": 24,
      "max": 48,
-     "source": "reference",
-     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))"
+     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))",
+     "provenance": "reference"
     },
     "group": {
      "text": "balanced for 20: 1-2 tanks, 2-3 healers, rest DPS; no hard limit",
-     "source": "reference",
-     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))"
+     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))",
+     "provenance": "reference"
     },
     "tagging": {
      "text": "open tagging; reward bags for all participants",
-     "source": "reference",
-     "basis": "reference (https://wildstar.fandom.com/wiki/Patch_10/21/2015)"
+     "basis": "reference (https://wildstar.fandom.com/wiki/Patch_10/21/2015)",
+     "provenance": "reference"
     },
     "in_official_2015_list": true,
     "contract": {
      "name": "Alizar Annihilations",
-     "source": "reference",
-     "basis": "reference (https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html)"
+     "basis": "reference (https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html)",
+     "provenance": "reference"
     }
    },
    "lockout": {
     "period": "none",
-    "source": "reference",
-    "basis": "World bosses are open-world public events, not instances; their reward is per kill."
+    "basis": "World bosses are open-world public events, not instances; their reward is per kill.",
+    "provenance": "reference"
    },
    "entrances": []
   },
@@ -6747,7 +6761,7 @@
     "min_player_level": 47,
     "flags": 256,
     "reward_rotation_content_id": 29,
-    "source": "derived"
+    "provenance": "derived"
    },
    "encounters": [
     {
@@ -6772,7 +6786,7 @@
        "archetype_id": 17,
        "est_max_health": 14264587,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       }
      ],
      "adds": [
@@ -6789,7 +6803,7 @@
        "difficulty": null,
        "tier_id": 1,
        "archetype_id": 29,
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "creature_id": 51091,
@@ -6806,7 +6820,7 @@
        "archetype_id": 1,
        "est_max_health": 834624,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "creature_id": 51100,
@@ -6821,7 +6835,7 @@
        "difficulty": null,
        "tier_id": 1,
        "archetype_id": 29,
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "creature_id": 58944,
@@ -6838,7 +6852,7 @@
        "archetype_id": 10,
        "est_max_health": 13694003,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "creature_id": 59000,
@@ -6855,7 +6869,7 @@
        "archetype_id": 10,
        "est_max_health": 13694003,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "creature_id": 59029,
@@ -6872,7 +6886,7 @@
        "archetype_id": 1,
        "est_max_health": 1283813,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "creature_id": 59100,
@@ -6889,7 +6903,7 @@
        "archetype_id": 27,
        "est_max_health": 361326,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "creature_id": 59268,
@@ -6906,7 +6920,7 @@
        "archetype_id": 27,
        "est_max_health": 330752,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "creature_id": 59376,
@@ -6921,7 +6935,7 @@
        "difficulty": null,
        "tier_id": 1,
        "archetype_id": 10,
-       "source": "derived"
+       "provenance": "derived"
       }
      ],
      "abilities": [
@@ -6966,7 +6980,7 @@
        "damage_type": [
         "tech"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 48124,
@@ -7010,7 +7024,7 @@
        "damage_type": [
         "tech"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 48125,
@@ -7054,7 +7068,7 @@
        "damage_type": [
         "tech"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 48128,
@@ -7098,7 +7112,7 @@
         82567,
         82555
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 48133,
@@ -7142,7 +7156,7 @@
        "damage_type": [
         "tech"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 48137,
@@ -7186,7 +7200,7 @@
        "damage_type": [
         "tech"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 48138,
@@ -7230,7 +7244,7 @@
        "damage_type": [
         "tech"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 48317,
@@ -7238,7 +7252,7 @@
        "name": "Tornado",
        "internal": "[DEP][WB] Wilderrun - Zoetic - Tornado",
        "range": 35.0,
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 69490,
@@ -7253,7 +7267,7 @@
        "effects": [
         "UnitPropertyModifier"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 69608,
@@ -7266,7 +7280,7 @@
        "effects": [
         "Fluff"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 69713,
@@ -7298,7 +7312,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 69740,
@@ -7311,7 +7325,7 @@
        "effects": [
         "Fluff"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82429,
@@ -7326,7 +7340,7 @@
        "proxies": [
         82551
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82430,
@@ -7341,7 +7355,7 @@
        "proxies": [
         82684
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82468,
@@ -7352,7 +7366,7 @@
        "effects": [
         "Fluff"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82470,
@@ -7363,7 +7377,7 @@
        "effects": [
         "Fluff"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82471,
@@ -7374,7 +7388,7 @@
        "effects": [
         "Fluff"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82472,
@@ -7385,7 +7399,7 @@
        "effects": [
         "Fluff"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82473,
@@ -7396,7 +7410,7 @@
        "effects": [
         "Fluff"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82474,
@@ -7407,7 +7421,7 @@
        "effects": [
         "Fluff"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82476,
@@ -7451,7 +7465,7 @@
        "damage_type": [
         "tech"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82477,
@@ -7495,7 +7509,7 @@
        "damage_type": [
         "tech"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82478,
@@ -7539,7 +7553,7 @@
        "damage_type": [
         "tech"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82484,
@@ -7550,7 +7564,7 @@
        "effects": [
         "Fluff"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82486,
@@ -7561,7 +7575,7 @@
        "effects": [
         "Fluff"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82487,
@@ -7572,7 +7586,7 @@
        "effects": [
         "Fluff"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82496,
@@ -7592,7 +7606,7 @@
         "Fluff",
         "ForcedMove"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82497,
@@ -7613,7 +7627,7 @@
         "Fluff",
         "ForcedMove"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82518,
@@ -7628,7 +7642,7 @@
        "damage_type": [
         "magic"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82551,
@@ -7659,7 +7673,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82552,
@@ -7671,7 +7685,7 @@
        "effects": [
         "Fluff"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82555,
@@ -7691,7 +7705,7 @@
         "ForcedMove",
         "UnitStateSet"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82567,
@@ -7709,7 +7723,7 @@
        "damage_type": [
         "magic"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82583,
@@ -7758,7 +7772,7 @@
        "damage_type": [
         "magic"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82684,
@@ -7806,7 +7820,7 @@
         82698,
         82765
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82697,
@@ -7820,7 +7834,7 @@
        "damage_type": [
         "magic"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82698,
@@ -7873,7 +7887,7 @@
        "damage_type": [
         "magic"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82700,
@@ -7904,7 +7918,7 @@
        "damage_type": [
         "magic"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82739,
@@ -7930,7 +7944,7 @@
        "damage_type": [
         "magic"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82741,
@@ -7943,7 +7957,7 @@
        "proxies": [
         82742
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82742,
@@ -7953,7 +7967,7 @@
        "effects": [
         "RavelSignal"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82749,
@@ -7968,7 +7982,7 @@
        "proxies": [
         0
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82750,
@@ -7981,7 +7995,7 @@
        "effects": [
         "Fluff"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82753,
@@ -7996,7 +8010,7 @@
        "cc": [
         "Vulnerability"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82755,
@@ -8009,7 +8023,7 @@
        "proxies": [
         0
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82765,
@@ -8020,7 +8034,7 @@
        "effects": [
         "Fluff"
        ],
-       "source": "derived"
+       "provenance": "derived"
       }
      ],
      "location": {
@@ -8040,7 +8054,7 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      }
     }
    ],
@@ -8058,7 +8072,7 @@
     "difficulty": null,
     "tier_id": 1,
     "archetype_id": 29,
-    "source": "derived"
+    "provenance": "derived"
    },
    "data_cache": {
     "creature_id": 71753,
@@ -8079,13 +8093,13 @@
       0.0,
       1.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     "summon_item_id": 81325,
     "summon_item": "Progenitor Access Particle",
     "summon_count": 75,
     "reset_timer_ms": 3600000,
-    "source": "derived"
+    "provenance": "derived"
    },
    "arrival_countdown_ms": 120000,
    "objectives": [
@@ -8112,9 +8126,9 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "objective_id": 2175,
@@ -8138,10 +8152,10 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
      "timer_ms": 3600000,
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "objective_id": 2176,
@@ -8169,9 +8183,9 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "objective_id": 5036,
@@ -8195,40 +8209,40 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
      "timer_ms": 120000,
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "reference": {
     "natural_respawn_hours": {
      "min": 24,
      "max": 48,
-     "source": "reference",
-     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))"
+     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))",
+     "provenance": "reference"
     },
     "group": {
      "text": "balanced for 20: 1-2 tanks, 2-3 healers, rest DPS; no hard limit",
-     "source": "reference",
-     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))"
+     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))",
+     "provenance": "reference"
     },
     "tagging": {
      "text": "open tagging; reward bags for all participants",
-     "source": "reference",
-     "basis": "reference (https://wildstar.fandom.com/wiki/Patch_10/21/2015)"
+     "basis": "reference (https://wildstar.fandom.com/wiki/Patch_10/21/2015)",
+     "provenance": "reference"
     },
     "in_official_2015_list": true,
     "contract": {
      "name": "Olyssia Obliteration",
-     "source": "reference",
-     "basis": "reference (https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html)"
+     "basis": "reference (https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html)",
+     "provenance": "reference"
     }
    },
    "lockout": {
     "period": "none",
-    "source": "reference",
-    "basis": "World bosses are open-world public events, not instances; their reward is per kill."
+    "basis": "World bosses are open-world public events, not instances; their reward is per kill.",
+    "provenance": "reference"
    },
    "entrances": []
   },
@@ -8277,7 +8291,7 @@
     "min_player_level": 47,
     "flags": 256,
     "reward_rotation_content_id": 34,
-    "source": "derived"
+    "provenance": "derived"
    },
    "encounters": [
     {
@@ -8302,7 +8316,7 @@
        "archetype_id": 17,
        "est_max_health": 14264587,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       }
      ],
      "adds": [
@@ -8319,7 +8333,7 @@
        "difficulty": null,
        "tier_id": 1,
        "archetype_id": 29,
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "creature_id": 44412,
@@ -8334,7 +8348,7 @@
        "difficulty": null,
        "tier_id": 1,
        "archetype_id": 29,
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "creature_id": 54017,
@@ -8351,7 +8365,7 @@
        "archetype_id": 21,
        "est_max_health": 856065,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "creature_id": 58574,
@@ -8368,7 +8382,7 @@
        "archetype_id": 11,
        "est_max_health": 521739,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "creature_id": 72018,
@@ -8383,7 +8397,7 @@
        "difficulty": null,
        "tier_id": 1,
        "archetype_id": 29,
-       "source": "derived"
+       "provenance": "derived"
       }
      ],
      "abilities": [
@@ -8418,7 +8432,7 @@
        "proxies": [
         0
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 65457,
@@ -8448,7 +8462,7 @@
        "damage_type": [
         "tech"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 66443,
@@ -8474,7 +8488,7 @@
        "proxies": [
         83112
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 66446,
@@ -8484,7 +8498,7 @@
        "effects": [
         "UnitPropertyModifier"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 66485,
@@ -8495,7 +8509,7 @@
        "effects": [
         "ForcedMove"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 66640,
@@ -8512,7 +8526,7 @@
        "summons": [
         58574
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 66645,
@@ -8540,7 +8554,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 66731,
@@ -8565,7 +8579,7 @@
        "damage_type": [
         "tech"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 66733,
@@ -8589,7 +8603,7 @@
        "damage_type": [
         "tech"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 68798,
@@ -8621,7 +8635,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 69066,
@@ -8635,7 +8649,7 @@
        "proxies": [
         68798
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82951,
@@ -8649,7 +8663,7 @@
        "proxies": [
         59225
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82962,
@@ -8677,7 +8691,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 83112,
@@ -8727,7 +8741,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       }
      ],
      "location": {
@@ -8747,7 +8761,7 @@
        0.0,
        0.8793
       ],
-      "source": "derived"
+      "provenance": "derived"
      }
     }
    ],
@@ -8772,13 +8786,13 @@
       0.0,
       1.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     "summon_item_id": 81325,
     "summon_item": "Progenitor Access Particle",
     "summon_count": 75,
     "reset_timer_ms": 3600000,
-    "source": "derived"
+    "provenance": "derived"
    },
    "arrival_countdown_ms": null,
    "objectives": [
@@ -8804,9 +8818,9 @@
        0.0,
        0.8793
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "objective_id": 2655,
@@ -8834,9 +8848,9 @@
        0.0,
        0.8793
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "objective_id": 5014,
@@ -8860,10 +8874,10 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
      "timer_ms": 3600000,
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "objective_id": 5015,
@@ -8888,39 +8902,39 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "reference": {
     "natural_respawn_hours": {
      "min": 24,
      "max": 48,
-     "source": "reference",
-     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))"
+     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))",
+     "provenance": "reference"
     },
     "group": {
      "text": "balanced for 20: 1-2 tanks, 2-3 healers, rest DPS; no hard limit",
-     "source": "reference",
-     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))"
+     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))",
+     "provenance": "reference"
     },
     "tagging": {
      "text": "open tagging; reward bags for all participants",
-     "source": "reference",
-     "basis": "reference (https://wildstar.fandom.com/wiki/Patch_10/21/2015)"
+     "basis": "reference (https://wildstar.fandom.com/wiki/Patch_10/21/2015)",
+     "provenance": "reference"
     },
     "in_official_2015_list": true,
     "contract": {
      "name": "Lunar Liquidation",
-     "source": "reference",
-     "basis": "reference (https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html)"
+     "basis": "reference (https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html)",
+     "provenance": "reference"
     }
    },
    "lockout": {
     "period": "none",
-    "source": "reference",
-    "basis": "World bosses are open-world public events, not instances; their reward is per kill."
+    "basis": "World bosses are open-world public events, not instances; their reward is per kill.",
+    "provenance": "reference"
    },
    "entrances": []
   },
@@ -8959,7 +8973,7 @@
     "min_player_level": 47,
     "flags": 256,
     "reward_rotation_content_id": 33,
-    "source": "derived"
+    "provenance": "derived"
    },
    "encounters": [
     {
@@ -8984,7 +8998,7 @@
        "archetype_id": 17,
        "est_max_health": 14264587,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       }
      ],
      "adds": [],
@@ -9025,7 +9039,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82456,
@@ -9054,7 +9068,7 @@
        "damage_type": [
         "magic"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82462,
@@ -9068,7 +9082,7 @@
        "proxies": [
         0
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82467,
@@ -9096,7 +9110,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82475,
@@ -9127,7 +9141,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82485,
@@ -9145,7 +9159,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82488,
@@ -9162,7 +9176,7 @@
        "proxies": [
         82475
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82499,
@@ -9177,7 +9191,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82568,
@@ -9191,7 +9205,7 @@
        "proxies": [
         82453
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82770,
@@ -9202,7 +9216,7 @@
        "effects": [
         "UnitPropertyModifier"
        ],
-       "source": "derived"
+       "provenance": "derived"
       }
      ],
      "location": {
@@ -9222,7 +9236,7 @@
        0.0,
        0.9264
       ],
-      "source": "derived"
+      "provenance": "derived"
      }
     }
    ],
@@ -9240,7 +9254,7 @@
     "difficulty": null,
     "tier_id": 1,
     "archetype_id": 29,
-    "source": "derived"
+    "provenance": "derived"
    },
    "data_cache": {
     "creature_id": 71753,
@@ -9261,13 +9275,13 @@
       0.0,
       1.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     "summon_item_id": 81325,
     "summon_item": "Progenitor Access Particle",
     "summon_count": 75,
     "reset_timer_ms": 3600000,
-    "source": "derived"
+    "provenance": "derived"
    },
    "arrival_countdown_ms": 120000,
    "objectives": [
@@ -9293,10 +9307,10 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
      "timer_ms": 3600000,
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "objective_id": 4990,
@@ -9321,9 +9335,9 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "objective_id": 4991,
@@ -9351,9 +9365,9 @@
        0.0,
        0.9264
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "objective_id": 5029,
@@ -9377,40 +9391,40 @@
        0.0,
        0.9264
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
      "timer_ms": 120000,
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "reference": {
     "natural_respawn_hours": {
      "min": 24,
      "max": 48,
-     "source": "reference",
-     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))"
+     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))",
+     "provenance": "reference"
     },
     "group": {
      "text": "balanced for 20: 1-2 tanks, 2-3 healers, rest DPS; no hard limit",
-     "source": "reference",
-     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))"
+     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))",
+     "provenance": "reference"
     },
     "tagging": {
      "text": "open tagging; reward bags for all participants",
-     "source": "reference",
-     "basis": "reference (https://wildstar.fandom.com/wiki/Patch_10/21/2015)"
+     "basis": "reference (https://wildstar.fandom.com/wiki/Patch_10/21/2015)",
+     "provenance": "reference"
     },
     "in_official_2015_list": true,
     "contract": {
      "name": "Alizar Annihilations",
-     "source": "reference",
-     "basis": "reference (https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html)"
+     "basis": "reference (https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html)",
+     "provenance": "reference"
     }
    },
    "lockout": {
     "period": "none",
-    "source": "reference",
-    "basis": "World bosses are open-world public events, not instances; their reward is per kill."
+    "basis": "World bosses are open-world public events, not instances; their reward is per kill.",
+    "provenance": "reference"
    },
    "entrances": []
   },
@@ -9454,7 +9468,7 @@
     "min_player_level": 50,
     "flags": 256,
     "reward_rotation_content_id": 35,
-    "source": "derived"
+    "provenance": "derived"
    },
    "encounters": [
     {
@@ -9479,7 +9493,7 @@
        "archetype_id": 17,
        "est_max_health": 14264587,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       }
      ],
      "adds": [
@@ -9498,7 +9512,7 @@
        "archetype_id": 20,
        "est_max_health": 14835170,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "creature_id": 71978,
@@ -9513,7 +9527,7 @@
        "difficulty": null,
        "tier_id": 1,
        "archetype_id": 20,
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "creature_id": 71981,
@@ -9528,7 +9542,7 @@
        "difficulty": null,
        "tier_id": 1,
        "archetype_id": 20,
-       "source": "derived"
+       "provenance": "derived"
       }
      ],
      "abilities": [
@@ -9557,7 +9571,7 @@
        "proxies": [
         82938
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82917,
@@ -9588,7 +9602,7 @@
        "damage_type": [
         "magic"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82920,
@@ -9612,7 +9626,7 @@
         82921,
         82976
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82921,
@@ -9645,7 +9659,7 @@
        "damage_type": [
         "magic"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82929,
@@ -9661,7 +9675,7 @@
        "cc": [
         "Snare"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82938,
@@ -9686,7 +9700,7 @@
        "damage_type": [
         "magic"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82939,
@@ -9701,7 +9715,7 @@
         82940,
         82944
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82940,
@@ -9725,7 +9739,7 @@
        "proxies": [
         82941
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82941,
@@ -9751,7 +9765,7 @@
         0,
         86781
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82944,
@@ -9768,7 +9782,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82950,
@@ -9826,7 +9840,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82964,
@@ -9837,7 +9851,7 @@
        "effects": [
         "Proc"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82965,
@@ -9847,7 +9861,7 @@
        "effects": [
         "SpellForceRemove"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82967,
@@ -9878,7 +9892,7 @@
        "damage_type": [
         "magic"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82974,
@@ -9901,7 +9915,7 @@
        "proxies": [
         0
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82976,
@@ -9912,7 +9926,7 @@
        "effects": [
         "Fluff"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82977,
@@ -9927,7 +9941,7 @@
         82921,
         82976
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82979,
@@ -9950,7 +9964,7 @@
         "Fluff",
         "RavelSignal"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 82980,
@@ -9976,7 +9990,7 @@
         82917,
         82979
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 86781,
@@ -9996,7 +10010,7 @@
        "effects": [
         "E92"
        ],
-       "source": "derived"
+       "provenance": "derived"
       }
      ],
      "location": {
@@ -10016,7 +10030,7 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      }
     }
    ],
@@ -10041,13 +10055,13 @@
       0.0,
       1.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     "summon_item_id": 81325,
     "summon_item": "Progenitor Access Particle",
     "summon_count": 75,
     "reset_timer_ms": 3600000,
-    "source": "derived"
+    "provenance": "derived"
    },
    "arrival_countdown_ms": 120000,
    "objectives": [
@@ -10073,10 +10087,10 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
      "timer_ms": 3600000,
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "objective_id": 5038,
@@ -10101,9 +10115,9 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "objective_id": 5039,
@@ -10127,10 +10141,10 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
      "timer_ms": 120000,
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "objective_id": 5040,
@@ -10158,39 +10172,39 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "reference": {
     "natural_respawn_hours": {
      "min": 24,
      "max": 48,
-     "source": "reference",
-     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))"
+     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))",
+     "provenance": "reference"
     },
     "group": {
      "text": "balanced for 20: 1-2 tanks, 2-3 healers, rest DPS; no hard limit",
-     "source": "reference",
-     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))"
+     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))",
+     "provenance": "reference"
     },
     "tagging": {
      "text": "open tagging; reward bags for all participants",
-     "source": "reference",
-     "basis": "reference (https://wildstar.fandom.com/wiki/Patch_10/21/2015)"
+     "basis": "reference (https://wildstar.fandom.com/wiki/Patch_10/21/2015)",
+     "provenance": "reference"
     },
     "in_official_2015_list": true,
     "contract": {
      "name": "Lunar Liquidation",
-     "source": "reference",
-     "basis": "reference (https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html)"
+     "basis": "reference (https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html)",
+     "provenance": "reference"
     }
    },
    "lockout": {
     "period": "none",
-    "source": "reference",
-    "basis": "World bosses are open-world public events, not instances; their reward is per kill."
+    "basis": "World bosses are open-world public events, not instances; their reward is per kill.",
+    "provenance": "reference"
    },
    "entrances": []
   },
@@ -10234,7 +10248,7 @@
     "min_player_level": 50,
     "flags": 256,
     "reward_rotation_content_id": 36,
-    "source": "derived"
+    "provenance": "derived"
    },
    "encounters": [
     {
@@ -10259,7 +10273,7 @@
        "archetype_id": 17,
        "est_max_health": 13288688,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       }
      ],
      "adds": [],
@@ -10289,7 +10303,7 @@
        "proxies": [
         69875
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 69875,
@@ -10314,7 +10328,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 69880,
@@ -10339,7 +10353,7 @@
        "proxies": [
         69871
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 69922,
@@ -10374,7 +10388,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 69942,
@@ -10405,7 +10419,7 @@
        "proxies": [
         69956
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 69956,
@@ -10456,7 +10470,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 69980,
@@ -10540,7 +10554,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 69993,
@@ -10573,7 +10587,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 70067,
@@ -10605,7 +10619,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 70073,
@@ -10632,7 +10646,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 70074,
@@ -10649,7 +10663,7 @@
         70096,
         70116
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 70096,
@@ -10664,7 +10678,7 @@
         59738,
         59744
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 70097,
@@ -10689,7 +10703,7 @@
         "Fluff",
         "Heal"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 70098,
@@ -10718,7 +10732,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 70110,
@@ -10747,7 +10761,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 70113,
@@ -10764,7 +10778,7 @@
         59746,
         59746
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 70116,
@@ -10779,7 +10793,7 @@
        "proxies": [
         70126
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 70126,
@@ -10794,7 +10808,7 @@
        "proxies": [
         76671
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 76059,
@@ -10806,7 +10820,7 @@
         "Fluff",
         "Heal"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 76671,
@@ -10821,7 +10835,7 @@
        "proxies": [
         70074
        ],
-       "source": "derived"
+       "provenance": "derived"
       }
      ],
      "location": {
@@ -10841,7 +10855,7 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      }
     }
    ],
@@ -10859,7 +10873,7 @@
     "difficulty": null,
     "tier_id": 1,
     "archetype_id": 29,
-    "source": "derived"
+    "provenance": "derived"
    },
    "data_cache": {
     "creature_id": 71753,
@@ -10880,13 +10894,13 @@
       0.0,
       1.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     "summon_item_id": 81325,
     "summon_item": "Progenitor Access Particle",
     "summon_count": 75,
     "reset_timer_ms": 3600000,
-    "source": "derived"
+    "provenance": "derived"
    },
    "arrival_countdown_ms": 120000,
    "objectives": [
@@ -10912,10 +10926,10 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
      "timer_ms": 3600000,
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "objective_id": 5047,
@@ -10940,9 +10954,9 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "objective_id": 5052,
@@ -10966,10 +10980,10 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
      "timer_ms": 120000,
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "objective_id": 5053,
@@ -10997,39 +11011,39 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "reference": {
     "natural_respawn_hours": {
      "min": 24,
      "max": 48,
-     "source": "reference",
-     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))"
+     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))",
+     "provenance": "reference"
     },
     "group": {
      "text": "balanced for 20: 1-2 tanks, 2-3 healers, rest DPS; no hard limit",
-     "source": "reference",
-     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))"
+     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))",
+     "provenance": "reference"
     },
     "tagging": {
      "text": "open tagging; reward bags for all participants",
-     "source": "reference",
-     "basis": "reference (https://wildstar.fandom.com/wiki/Patch_10/21/2015)"
+     "basis": "reference (https://wildstar.fandom.com/wiki/Patch_10/21/2015)",
+     "provenance": "reference"
     },
     "in_official_2015_list": true,
     "contract": {
      "name": "Lunar Liquidation",
-     "source": "reference",
-     "basis": "reference (https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html)"
+     "basis": "reference (https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html)",
+     "provenance": "reference"
     }
    },
    "lockout": {
     "period": "none",
-    "source": "reference",
-    "basis": "World bosses are open-world public events, not instances; their reward is per kill."
+    "basis": "World bosses are open-world public events, not instances; their reward is per kill.",
+    "provenance": "reference"
    },
    "entrances": []
   },
@@ -11063,7 +11077,7 @@
     "min_player_level": 50,
     "flags": 256,
     "reward_rotation_content_id": 37,
-    "source": "derived"
+    "provenance": "derived"
    },
    "encounters": [
     {
@@ -11088,7 +11102,7 @@
        "archetype_id": 22,
        "est_max_health": 10698440,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       }
      ],
      "adds": [],
@@ -11110,7 +11124,7 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      }
     }
    ],
@@ -11128,7 +11142,7 @@
     "difficulty": null,
     "tier_id": 4,
     "archetype_id": 22,
-    "source": "derived"
+    "provenance": "derived"
    },
    "data_cache": {
     "creature_id": 71753,
@@ -11149,13 +11163,13 @@
       0.0,
       1.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     "summon_item_id": 81325,
     "summon_item": "Progenitor Access Particle",
     "summon_count": 75,
     "reset_timer_ms": 3600000,
-    "source": "derived"
+    "provenance": "derived"
    },
    "arrival_countdown_ms": 300000,
    "objectives": [
@@ -11181,9 +11195,9 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "objective_id": 5142,
@@ -11207,10 +11221,10 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
      "timer_ms": 3600000,
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "objective_id": 5143,
@@ -11235,9 +11249,9 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "objective_id": 5144,
@@ -11261,35 +11275,35 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
      "timer_ms": 300000,
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "reference": {
     "natural_respawn_hours": {
      "min": 24,
      "max": 48,
-     "source": "guess",
-     "basis": "guess (applies the official rule) (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))"
+     "basis": "guess (applies the official rule) (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))",
+     "provenance": "guess"
     },
     "group": {
      "text": "balanced for 20: 1-2 tanks, 2-3 healers, rest DPS; no hard limit",
-     "source": "reference",
-     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))"
+     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))",
+     "provenance": "reference"
     },
     "tagging": {
      "text": "open tagging; reward bags for all participants",
-     "source": "reference",
-     "basis": "reference (https://wildstar.fandom.com/wiki/Patch_10/21/2015)"
+     "basis": "reference (https://wildstar.fandom.com/wiki/Patch_10/21/2015)",
+     "provenance": "reference"
     },
     "in_official_2015_list": false
    },
    "lockout": {
     "period": "none",
-    "source": "reference",
-    "basis": "World bosses are open-world public events, not instances; their reward is per kill."
+    "basis": "World bosses are open-world public events, not instances; their reward is per kill.",
+    "provenance": "reference"
    },
    "entrances": []
   },
@@ -11328,7 +11342,7 @@
     "min_player_level": 50,
     "flags": 256,
     "reward_rotation_content_id": 0,
-    "source": "derived"
+    "provenance": "derived"
    },
    "encounters": [
     {
@@ -11353,7 +11367,7 @@
        "archetype_id": 20,
        "est_max_health": 8258885,
        "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-       "source": "derived"
+       "provenance": "derived"
       }
      ],
      "adds": [],
@@ -11393,7 +11407,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 84102,
@@ -11416,7 +11430,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 84155,
@@ -11441,7 +11455,7 @@
        "damage_type": [
         "magic"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 84156,
@@ -11466,7 +11480,7 @@
        "proxies": [
         0
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 84157,
@@ -11493,7 +11507,7 @@
        "damage_type": [
         "tech"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 84164,
@@ -11524,7 +11538,7 @@
        "effects": [
         "Transference"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 84172,
@@ -11537,7 +11551,7 @@
         "NpcExecutionDelay",
         "RavelSignal"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 84173,
@@ -11550,7 +11564,7 @@
        "effects": [
         "ThreatModification"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 84184,
@@ -11567,7 +11581,7 @@
         84173,
         84190
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 84190,
@@ -11580,7 +11594,7 @@
        "effects": [
         "ThreatModification"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 84193,
@@ -11593,7 +11607,7 @@
        "effects": [
         "E71"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 84291,
@@ -11620,7 +11634,7 @@
        "proxies": [
         0
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 84333,
@@ -11638,7 +11652,7 @@
        "cc": [
         "Stun"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 84334,
@@ -11678,7 +11692,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 84335,
@@ -11695,7 +11709,7 @@
         65461,
         65461
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 84347,
@@ -11710,7 +11724,7 @@
        "proxies": [
         0
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 84348,
@@ -11745,7 +11759,7 @@
        "damage_type": [
         "physical"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 84349,
@@ -11765,7 +11779,7 @@
        "effects": [
         "Fluff"
        ],
-       "source": "derived"
+       "provenance": "derived"
       },
       {
        "spell4_id": 84393,
@@ -11780,7 +11794,7 @@
         "E83",
         "Teleport"
        ],
-       "source": "derived"
+       "provenance": "derived"
       }
      ],
      "location": {
@@ -11800,7 +11814,7 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      }
     }
    ],
@@ -11820,7 +11834,7 @@
     "archetype_id": 29,
     "est_max_health": 21590,
     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-    "source": "derived"
+    "provenance": "derived"
    },
    "data_cache": {
     "creature_id": 71753,
@@ -11841,13 +11855,13 @@
       0.0,
       1.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     "summon_item_id": 81325,
     "summon_item": "Progenitor Access Particle",
     "summon_count": 75,
     "reset_timer_ms": 3600000,
-    "source": "derived"
+    "provenance": "derived"
    },
    "arrival_countdown_ms": 120000,
    "objectives": [
@@ -11877,9 +11891,9 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "objective_id": 5255,
@@ -11903,10 +11917,10 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
      "timer_ms": 3600000,
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "objective_id": 5256,
@@ -11931,9 +11945,9 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "objective_id": 5257,
@@ -11957,35 +11971,35 @@
        0.0,
        1.0
       ],
-      "source": "derived"
+      "provenance": "derived"
      },
      "timer_ms": 120000,
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "reference": {
     "natural_respawn_hours": {
      "min": 24,
      "max": 48,
-     "source": "guess",
-     "basis": "guess (applies the official rule) (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))"
+     "basis": "guess (applies the official rule) (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))",
+     "provenance": "guess"
     },
     "group": {
      "text": "balanced for 20: 1-2 tanks, 2-3 healers, rest DPS; no hard limit",
-     "source": "reference",
-     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))"
+     "basis": "reference (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))",
+     "provenance": "reference"
     },
     "tagging": {
      "text": "open tagging; reward bags for all participants",
-     "source": "reference",
-     "basis": "reference (https://wildstar.fandom.com/wiki/Patch_10/21/2015)"
+     "basis": "reference (https://wildstar.fandom.com/wiki/Patch_10/21/2015)",
+     "provenance": "reference"
     },
     "in_official_2015_list": false
    },
    "lockout": {
     "period": "none",
-    "source": "reference",
-    "basis": "World bosses are open-world public events, not instances; their reward is per kill."
+    "basis": "World bosses are open-world public events, not instances; their reward is per kill.",
+    "provenance": "reference"
    },
    "entrances": []
   }

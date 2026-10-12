@@ -9,6 +9,10 @@ and guess otherwise. docs/dungeons/exile-arkship.md explains the joins.
     RESEARCH_CACHE=<dir with tbl.pkl> python3 tools/research/npe/gen_arkship.py
 """
 import json, math, os, sys
+import os as _os
+import sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..', 'provenance'))
+from canon import canonicalise  # noqa: E402  (provenance + basis, docs/design/provenance.md)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -168,6 +172,6 @@ DOC = {
 
 if __name__ == '__main__':
     with open(OUT, 'w') as f:
-        json.dump(DOC, f, indent=1)
+        json.dump(canonicalise(DOC), f, indent=1)
         f.write('\n')
     print('wrote', OUT, len(SPAWNS), 'spawns')

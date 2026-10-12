@@ -33,6 +33,9 @@ import re
 import sys
 from pathlib import Path
 
+HOLDOUT_BASIS = ("Beacons and wave count are reference, the creatures are derived from the client tables; "
+                 "the composition of each wave is a guess (field_provenance).")
+
 sys.path.insert(0, str(Path(__file__).parent))
 from tbl_extractor import TblExtractor  # noqa: E402
 
@@ -117,8 +120,10 @@ def main():
                 "initial_spawn_time": e["initialSpawnTime"], "location": loc(m),
                 "beacons": beacons[mid], "defend": defend, "objects": objects, "boss": boss,
                 "waves": plan,
-                "basis": {"beacons": "reference", "creatures": "derived", "wave_count": "reference",
-                          "wave_composition": "guess"},
+                "field_provenance": {"beacons": "reference", "creatures": "derived", "wave_count": "reference",
+                                     "wave_composition": "guess"},
+                "provenance": "guess",
+                "basis": HOLDOUT_BASIS,
             }
         elif ty in (2, 14, 20, 23):
             ep = episodes.get(m["pathEpisodeId"])
@@ -141,6 +146,7 @@ def main():
                         basis = f"guess (name holds '{word}')"
                         break
             scans[mid] = {"type": ty, "object": m["objectId"], "creatures": sorted(set(targets)), "basis": basis,
+                          "provenance": "guess" if basis.startswith("guess") else "derived",
                           "location": l}
 
     resources = {}

@@ -1,0 +1,32 @@
+defmodule BezgelorData.ProvenanceTest do
+  use ExUnit.Case, async: true
+
+  alias BezgelorData.Provenance
+
+  # docs/design/provenance.md: every record of a generated data file carries
+  # `provenance` (reference | derived | guess) and, for reference and guess, a
+  # `basis`. Raw client-table extracts are excluded (priv/provenance.json,
+  # "excluded"); any new JSON file under priv/data must be classified there.
+
+  test "every generated data file is classified and every record carries a valid provenance" do
+    assert Provenance.problems() == []
+  end
+
+  test "records exist for every class" do
+    counts = Provenance.counts()
+    assert counts["guess"] > 0 and counts["derived"] > 0 and counts["reference"] > 0
+  end
+
+  test "the committed delta document states the same totals" do
+    doc = Path.expand("../../../docs/community/wildstar-delta.md", __DIR__)
+    counts = Provenance.counts()
+
+    if File.exists?(doc) do
+      expected =
+        "<!-- provenance-counts: reference=#{counts["reference"]} derived=#{counts["derived"]} guess=#{counts["guess"]} -->"
+
+      assert File.read!(doc) =~ expected,
+             "docs/community/wildstar-delta.md is stale: run `python -I tools/provenance/report.py`"
+    end
+  end
+end

@@ -66,7 +66,7 @@ defmodule BezgelorWorld.DesignedSpawns do
       stat_overrides: [%{stat_id: 10, value: (e["level"] || 1) * 1.0}],
       designed: true,
       quest_id: e["quest_id"],
-      label: e["label"]
+      label: e["basis"]
     }
   end
 

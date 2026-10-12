@@ -21,6 +21,10 @@ Usage (idempotent; v2 files pass through):
     python3 tools/research/instance_v2.py apps/bezgelor_data/priv/data/instances/*.json
 """
 import json
+import os as _os
+import sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'provenance'))
+from canon import canonicalise  # noqa: E402  (provenance + basis, docs/design/provenance.md)
 import math
 import re
 import sys
@@ -301,7 +305,7 @@ def convert(d, existing=None):
 
 def write(path, d):
     with open(path, 'w') as f:
-        json.dump(d, f, indent=1)
+        json.dump(canonicalise(d), f, indent=1)
         f.write('\n')
 
 

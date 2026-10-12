@@ -94,12 +94,12 @@
     -2127.17
    ],
    "yaw": 0,
-   "source": "guess",
    "basis": "NF world DB capture nf-worlddb/repo/Alizar/Galeras.sql line 33290: creature 53117 \"Simulation Entrance\" (InstancePortal 96 \"The Hycrest Insurrection\"), world 51.; Sim Core entrance (Hycrest Adventure Hub)",
    "kind": "open_world_portal",
    "world_id": 51,
    "creature_id": 53117,
-   "instance_portal_id": 96
+   "instance_portal_id": 96,
+   "provenance": "guess"
   },
   {
    "position": [
@@ -109,10 +109,10 @@
    ],
    "yaw": 0.0,
    "world_location_id": 13091,
-   "source": "guess",
    "basis": "Objectives 189 (meet Vesna Taranoft), 2171 and 1956 (return to the safehouse) share WorldLocation2 13091; the run starts and regroups there.; start: the abandoned barn (Exile safehouse)",
    "kind": "start",
-   "world_id": 1149
+   "world_id": 1149,
+   "provenance": "guess"
   }
  ],
  "objectives": [
@@ -135,7 +135,7 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 418,
@@ -148,12 +148,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2526.8,
     -925.82,
     -1190.93
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 418,
@@ -166,7 +166,7 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 418,
@@ -179,7 +179,7 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": 20000,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 419,
@@ -192,7 +192,7 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 419,
@@ -205,7 +205,7 @@
    "medal_points": 0,
    "category": 3,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 419,
@@ -218,7 +218,7 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 419,
@@ -231,7 +231,7 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 419,
@@ -244,7 +244,7 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 420,
@@ -257,7 +257,7 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 420,
@@ -270,7 +270,7 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 421,
@@ -283,7 +283,7 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 421,
@@ -296,12 +296,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2380.87,
     -923.84,
     -1465.5
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 422,
@@ -314,7 +314,7 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 422,
@@ -327,7 +327,7 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 423,
@@ -340,7 +340,7 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 423,
@@ -353,12 +353,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2526.8,
     -925.82,
     -1190.93
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 424,
@@ -371,12 +371,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2400.72,
     -868.02,
     -1991.02
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 424,
@@ -399,12 +399,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2478.88,
     -877.79,
     -1976.28
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 425,
@@ -417,12 +417,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2671.03,
     -880.84,
     -1769.21
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 425,
@@ -437,12 +437,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2645.79,
     -880.96,
     -1766.18
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 425,
@@ -458,12 +458,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2639.12,
     -852.28,
     -1744.27
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 425,
@@ -476,12 +476,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": 11000,
-   "source": "derived",
    "position": [
     -2639.12,
     -852.28,
     -1744.27
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 425,
@@ -498,12 +498,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2506.74,
     -918.34,
     -1683.46
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 426,
@@ -516,12 +516,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2399.26,
     -904.26,
     -1779.57
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 426,
@@ -534,12 +534,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2399.26,
     -904.26,
     -1779.57
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 427,
@@ -552,7 +552,7 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 427,
@@ -565,7 +565,7 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 427,
@@ -590,7 +590,7 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 427,
@@ -603,12 +603,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2482.44,
     -927.13,
     -1800.05
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 428,
@@ -623,12 +623,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2388.87,
     -926.28,
     -1517.54
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 428,
@@ -641,7 +641,7 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 428,
@@ -654,7 +654,7 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 428,
@@ -667,12 +667,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2495.79,
     -929.08,
     -1258.44
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 428,
@@ -685,12 +685,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2526.8,
     -925.82,
     -1190.93
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 429,
@@ -703,12 +703,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2368.0,
     -923.67,
     -1292.27
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 429,
@@ -721,12 +721,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2333.41,
     -923.84,
     -1222.34
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 429,
@@ -743,12 +743,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2261.7,
     -924.81,
     -1330.15
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 430,
@@ -761,12 +761,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": 18000,
-   "source": "derived",
    "position": [
     -2526.45,
     -925.82,
     -1194.5
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 430,
@@ -779,12 +779,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2268.89,
     -925.68,
     -1379.01
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 430,
@@ -797,12 +797,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2479.32,
     -925.29,
     -1437.85
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 430,
@@ -815,12 +815,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2289.88,
     -922.21,
     -1266.41
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 430,
@@ -833,12 +833,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": 18000,
-   "source": "derived",
    "position": [
     -2526.45,
     -925.82,
     -1194.5
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 430,
@@ -851,12 +851,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": 18000,
-   "source": "derived",
    "position": [
     -2526.45,
     -925.82,
     -1194.5
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 430,
@@ -869,12 +869,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": 18000,
-   "source": "derived",
    "position": [
     -2526.45,
     -925.82,
     -1194.5
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 430,
@@ -887,12 +887,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2279.16,
     -926.0,
     -1360.18
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 430,
@@ -905,12 +905,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2503.16,
     -928.96,
     -1427.4
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 430,
@@ -923,12 +923,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2298.33,
     -926.14,
     -1284.76
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 430,
@@ -945,12 +945,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2504.48,
     -918.54,
     -1682.05
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 431,
@@ -963,12 +963,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2374.01,
     -930.09,
     -1542.97
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 431,
@@ -981,7 +981,7 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 431,
@@ -998,12 +998,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2504.48,
     -918.54,
     -1682.05
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 432,
@@ -1016,7 +1016,7 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": 180000,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 432,
@@ -1031,7 +1031,7 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 432,
@@ -1044,12 +1044,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": 180000,
-   "source": "derived",
    "position": [
     -2315.42,
     -926.04,
     -1452.89
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 432,
@@ -1062,12 +1062,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2261.7,
     -924.81,
     -1330.15
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 432,
@@ -1082,12 +1082,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2320.22,
     -924.02,
     -1436.04
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 432,
@@ -1102,7 +1102,7 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 432,
@@ -1115,7 +1115,7 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 433,
@@ -1128,12 +1128,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2273.33,
     -868.42,
     -1867.36
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 433,
@@ -1146,12 +1146,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2273.33,
     -868.42,
     -1867.36
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 433,
@@ -1164,12 +1164,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2270.55,
     -870.79,
     -1936.19
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 433,
@@ -1182,7 +1182,7 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 433,
@@ -1195,12 +1195,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": 21999,
-   "source": "derived",
    "position": [
     -2273.33,
     -868.42,
     -1867.36
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 434,
@@ -1213,12 +1213,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2599.92,
     -879.56,
     -1783.61
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 434,
@@ -1233,12 +1233,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2599.92,
     -879.56,
     -1783.61
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 434,
@@ -1253,12 +1253,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2483.57,
     -878.97,
     -1838.1
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 434,
@@ -1271,12 +1271,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2483.57,
     -878.97,
     -1838.1
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 434,
@@ -1289,12 +1289,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2383.39,
     -874.47,
     -1921.68
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 434,
@@ -1309,12 +1309,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2320.05,
     -869.77,
     -1950.51
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 434,
@@ -1327,12 +1327,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2504.48,
     -918.54,
     -1682.05
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 445,
@@ -1349,12 +1349,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2526.81,
     -925.52,
     -1193.9
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 445,
@@ -1377,12 +1377,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2478.88,
     -877.79,
     -1976.28
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 445,
@@ -1399,12 +1399,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2263.46,
     -924.84,
     -1332.54
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 445,
@@ -1419,12 +1419,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2384.51,
     -926.19,
     -1526.09
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 445,
@@ -1441,12 +1441,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -2506.82,
     -918.47,
     -1683.24
-   ]
+   ],
+   "provenance": "derived"
   }
  ],
  "anchors": [
@@ -1462,7 +1462,7 @@
    "zone_id": 4148,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13032,
@@ -1476,7 +1476,7 @@
    "zone_id": 4140,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13039,
@@ -1490,7 +1490,7 @@
    "zone_id": 4149,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13041,
@@ -1504,7 +1504,7 @@
    "zone_id": 4149,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13091,
@@ -1518,7 +1518,7 @@
    "zone_id": 855,
    "referenced_by": "PublicEventObjective189.worldLocation2Id'Meet with $(creature=17778), the Exiles' agent in Auroria';PublicEventObjective1956.worldLocation2Id'Return to the Exile safehouse as fast as you can. And don't ';PublicEventObjective2171.worldLocation2Id'Return to the Barn'",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13099,
@@ -1532,7 +1532,7 @@
    "zone_id": 1278,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13100,
@@ -1546,7 +1546,7 @@
    "zone_id": 1281,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13101,
@@ -1560,7 +1560,7 @@
    "zone_id": 4145,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13104,
@@ -1574,7 +1574,7 @@
    "zone_id": 1292,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13106,
@@ -1588,7 +1588,7 @@
    "zone_id": 38,
    "referenced_by": "PublicEventObjective209.worldLocation2Id'Steal Dominion encryption codes from Hycrest City'",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13107,
@@ -1602,7 +1602,7 @@
    "zone_id": 4140,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13108,
@@ -1616,7 +1616,7 @@
    "zone_id": 4141,
    "referenced_by": "PublicEventObjective208.worldLocation2Id'Free imprisoned farmers from the Detention Center'",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13109,
@@ -1630,7 +1630,7 @@
    "zone_id": 4142,
    "referenced_by": "PublicEventObjective207.worldLocation2Id'Meet with $(creature=48032) outside the city';PublicEventObjective1767.worldLocation2Id'Survive the Ambush'",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13111,
@@ -1644,7 +1644,7 @@
    "zone_id": 384,
    "referenced_by": "PublicEventObjective1815.worldLocation2Id'Disarm the tracking device embedded in the $(creature=50449)'",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13112,
@@ -1658,7 +1658,7 @@
    "zone_id": 1374,
    "referenced_by": "QuestDirectionEntry1228.worldLocation2Id''",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13114,
@@ -1672,7 +1672,7 @@
    "zone_id": 4148,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13115,
@@ -1686,7 +1686,7 @@
    "zone_id": 4148,
    "referenced_by": "PublicEvent422.worldLocation2Id'Leveling the Field'",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13126,
@@ -1700,7 +1700,7 @@
    "zone_id": 1292,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13130,
@@ -1714,7 +1714,7 @@
    "zone_id": 4148,
    "referenced_by": "PublicEventObjective1814.worldLocation2Id'Disarm the tracking device embedded in the $(creature=50448)'",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13133,
@@ -1728,7 +1728,7 @@
    "zone_id": 0,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13142,
@@ -1742,7 +1742,7 @@
    "zone_id": 4148,
    "referenced_by": "PublicEventObjective1976.worldLocation2Id'Get to the Farmers'",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13143,
@@ -1756,7 +1756,7 @@
    "zone_id": 4145,
    "referenced_by": "PublicEventObjective1887.worldLocation2Id'Wait for $(creature=48032) to spring the trap at the checkpo'",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13144,
@@ -1770,7 +1770,7 @@
    "zone_id": 4144,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13145,
@@ -1784,7 +1784,7 @@
    "zone_id": 4142,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13151,
@@ -1798,7 +1798,7 @@
    "zone_id": 4148,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13152,
@@ -1812,7 +1812,7 @@
    "zone_id": 4148,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13186,
@@ -1826,7 +1826,7 @@
    "zone_id": 1277,
    "referenced_by": "PublicEventObjective192.worldLocation2Id'Get to Sinnatus's barn in the fields'",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13192,
@@ -1840,7 +1840,7 @@
    "zone_id": 38,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13200,
@@ -1854,7 +1854,7 @@
    "zone_id": 4145,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13228,
@@ -1868,7 +1868,7 @@
    "zone_id": 4145,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13349,
@@ -1882,7 +1882,7 @@
    "zone_id": 855,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13390,
@@ -1896,7 +1896,7 @@
    "zone_id": 4149,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13401,
@@ -1910,7 +1910,7 @@
    "zone_id": 4145,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13414,
@@ -1924,7 +1924,7 @@
    "zone_id": 0,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13415,
@@ -1938,7 +1938,7 @@
    "zone_id": 4141,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13418,
@@ -1952,7 +1952,7 @@
    "zone_id": 4145,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13438,
@@ -1966,7 +1966,7 @@
    "zone_id": 1277,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13457,
@@ -1980,7 +1980,7 @@
    "zone_id": 1277,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13589,
@@ -1994,7 +1994,7 @@
    "zone_id": 855,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13889,
@@ -2008,7 +2008,7 @@
    "zone_id": 4140,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 15952,
@@ -2022,7 +2022,7 @@
    "zone_id": 4149,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 15953,
@@ -2036,7 +2036,7 @@
    "zone_id": 4148,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 15955,
@@ -2050,7 +2050,7 @@
    "zone_id": 4146,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 15956,
@@ -2064,7 +2064,7 @@
    "zone_id": 4148,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 15957,
@@ -2078,7 +2078,7 @@
    "zone_id": 4145,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 15958,
@@ -2092,7 +2092,7 @@
    "zone_id": 4144,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 15959,
@@ -2106,7 +2106,7 @@
    "zone_id": 4143,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 15960,
@@ -2120,7 +2120,7 @@
    "zone_id": 4143,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 15961,
@@ -2134,7 +2134,7 @@
    "zone_id": 4142,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 20673,
@@ -2148,7 +2148,7 @@
    "zone_id": 4140,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 24668,
@@ -2162,7 +2162,7 @@
    "zone_id": 4140,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 24712,
@@ -2176,7 +2176,7 @@
    "zone_id": 4140,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 24713,
@@ -2190,7 +2190,7 @@
    "zone_id": 4140,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 24714,
@@ -2204,7 +2204,7 @@
    "zone_id": 4140,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 24715,
@@ -2218,7 +2218,7 @@
    "zone_id": 4140,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 24803,
@@ -2232,7 +2232,7 @@
    "zone_id": 4149,
    "referenced_by": "PublicEventObjective1772.worldLocation2Id'Regroup at the Abandoned Barn'",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 24804,
@@ -2246,7 +2246,7 @@
    "zone_id": 4140,
    "referenced_by": "PublicEventObjective1773.worldLocation2Id'Regroup at Ayita's Tavern';PublicEventObjective1971.worldLocation2Id'Hide out in Ayita's Tavern in Hycrest'",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 24806,
@@ -2260,7 +2260,7 @@
    "zone_id": 4148,
    "referenced_by": "PublicEventObjective1774.worldLocation2Id'Regroup at the Bell Farmhouse'",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 24808,
@@ -2274,7 +2274,7 @@
    "zone_id": 4145,
    "referenced_by": "PublicEventObjective1775.worldLocation2Id'Regroup at Sinnatus's Barn'",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 24811,
@@ -2288,7 +2288,7 @@
    "zone_id": 4153,
    "referenced_by": "PublicEventObjective1776.worldLocation2Id'Regroup at Arcwulff Farm'",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 24880,
@@ -2302,7 +2302,7 @@
    "zone_id": 4148,
    "referenced_by": "PublicEventObjective541.worldLocation2Id'Hack the $m(creature=48438) near the checkpoint'",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38650,
@@ -2316,7 +2316,7 @@
    "zone_id": 4146,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38651,
@@ -2330,7 +2330,7 @@
    "zone_id": 4143,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38652,
@@ -2344,7 +2344,7 @@
    "zone_id": 4143,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38681,
@@ -2358,7 +2358,7 @@
    "zone_id": 4150,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38682,
@@ -2372,7 +2372,7 @@
    "zone_id": 4149,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38683,
@@ -2386,7 +2386,7 @@
    "zone_id": 4148,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38739,
@@ -2400,7 +2400,7 @@
    "zone_id": 4141,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38740,
@@ -2414,7 +2414,7 @@
    "zone_id": 4141,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38741,
@@ -2428,7 +2428,7 @@
    "zone_id": 4141,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38784,
@@ -2442,7 +2442,7 @@
    "zone_id": 4142,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38785,
@@ -2456,7 +2456,7 @@
    "zone_id": 1374,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38787,
@@ -2470,7 +2470,7 @@
    "zone_id": 4140,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38788,
@@ -2484,7 +2484,7 @@
    "zone_id": 4140,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38789,
@@ -2498,7 +2498,7 @@
    "zone_id": 4140,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38790,
@@ -2512,7 +2512,7 @@
    "zone_id": 4140,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38791,
@@ -2526,7 +2526,7 @@
    "zone_id": 4140,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38792,
@@ -2540,7 +2540,7 @@
    "zone_id": 4140,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38793,
@@ -2554,7 +2554,7 @@
    "zone_id": 1796,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38797,
@@ -2568,7 +2568,7 @@
    "zone_id": 1796,
    "referenced_by": "PublicEventObjective2173.worldLocation2Id'Investigate the $(creature=48399) in the basement'",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38816,
@@ -2582,7 +2582,7 @@
    "zone_id": 4145,
    "referenced_by": "PublicEventObjective204.worldLocation2Id'Recover the $(creature=48457) from the tunnels beneath the r'",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38835,
@@ -2596,7 +2596,7 @@
    "zone_id": 1374,
    "referenced_by": "QuestDirectionEntry1226.worldLocation2Id'';WorldZone2607.worldLocation2IdExit'Sinnatus's Armory'",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38836,
@@ -2610,7 +2610,7 @@
    "zone_id": 1326,
    "referenced_by": "QuestDirectionEntry1227.worldLocation2Id'';WorldZone2824.worldLocation2IdExit'Sinnatus' Armory'",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38848,
@@ -2624,7 +2624,7 @@
    "zone_id": 72,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38849,
@@ -2638,7 +2638,7 @@
    "zone_id": 72,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38850,
@@ -2652,7 +2652,7 @@
    "zone_id": 72,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38851,
@@ -2666,7 +2666,7 @@
    "zone_id": 1374,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38852,
@@ -2680,7 +2680,7 @@
    "zone_id": 1374,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38853,
@@ -2694,7 +2694,7 @@
    "zone_id": 1326,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38854,
@@ -2708,7 +2708,7 @@
    "zone_id": 1326,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38855,
@@ -2722,7 +2722,7 @@
    "zone_id": 1326,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38856,
@@ -2736,7 +2736,7 @@
    "zone_id": 1374,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38857,
@@ -2750,7 +2750,7 @@
    "zone_id": 1374,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38858,
@@ -2764,7 +2764,7 @@
    "zone_id": 1326,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38859,
@@ -2778,7 +2778,7 @@
    "zone_id": 1374,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38860,
@@ -2792,7 +2792,7 @@
    "zone_id": 1374,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38861,
@@ -2806,7 +2806,7 @@
    "zone_id": 1326,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38862,
@@ -2820,7 +2820,7 @@
    "zone_id": 1326,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38863,
@@ -2834,7 +2834,7 @@
    "zone_id": 1326,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38864,
@@ -2848,7 +2848,7 @@
    "zone_id": 1374,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38865,
@@ -2862,7 +2862,7 @@
    "zone_id": 1326,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38866,
@@ -2876,7 +2876,7 @@
    "zone_id": 1326,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38867,
@@ -2890,7 +2890,7 @@
    "zone_id": 1326,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38868,
@@ -2904,7 +2904,7 @@
    "zone_id": 1326,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38869,
@@ -2918,7 +2918,7 @@
    "zone_id": 1326,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38870,
@@ -2932,7 +2932,7 @@
    "zone_id": 1374,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38871,
@@ -2946,7 +2946,7 @@
    "zone_id": 1374,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38872,
@@ -2960,7 +2960,7 @@
    "zone_id": 1374,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38873,
@@ -2974,7 +2974,7 @@
    "zone_id": 1326,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38874,
@@ -2988,7 +2988,7 @@
    "zone_id": 1326,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38875,
@@ -3002,7 +3002,7 @@
    "zone_id": 72,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38876,
@@ -3016,7 +3016,7 @@
    "zone_id": 1326,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38877,
@@ -3030,7 +3030,7 @@
    "zone_id": 72,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38878,
@@ -3044,7 +3044,7 @@
    "zone_id": 72,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38879,
@@ -3058,7 +3058,7 @@
    "zone_id": 1374,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38880,
@@ -3072,7 +3072,7 @@
    "zone_id": 1374,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38881,
@@ -3086,7 +3086,7 @@
    "zone_id": 72,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38882,
@@ -3100,7 +3100,7 @@
    "zone_id": 72,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38883,
@@ -3114,7 +3114,7 @@
    "zone_id": 72,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38884,
@@ -3128,7 +3128,7 @@
    "zone_id": 1374,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38885,
@@ -3142,7 +3142,7 @@
    "zone_id": 72,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38886,
@@ -3156,7 +3156,7 @@
    "zone_id": 72,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38887,
@@ -3170,7 +3170,7 @@
    "zone_id": 72,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38888,
@@ -3184,7 +3184,7 @@
    "zone_id": 1374,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38889,
@@ -3198,7 +3198,7 @@
    "zone_id": 72,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38890,
@@ -3212,7 +3212,7 @@
    "zone_id": 1374,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38891,
@@ -3226,7 +3226,7 @@
    "zone_id": 1374,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38892,
@@ -3240,7 +3240,7 @@
    "zone_id": 72,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38895,
@@ -3254,7 +3254,7 @@
    "zone_id": 4150,
    "referenced_by": "PublicEventObjective1816.worldLocation2Id'Disarm the tracking device embedded in the $(creature=50450)'",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38898,
@@ -3268,7 +3268,7 @@
    "zone_id": 4149,
    "referenced_by": "PublicEventObjective205.worldLocation2Id'Wait for $(creature=17778) to inspect the $(creature=48534) ';PublicEventObjective2148.worldLocation2Id'Wait for $(creature=17778) to inspect the $(creature=48534) ';PublicEventObjective2149.worldLocation2Id'Wait for $(creature=17778) to inspect the $(creature=48534) ';PublicEventObjective2150.worldLocation2Id'Wait for $(creature=17778) to inspect the $(creature=48534) '",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38945,
@@ -3282,7 +3282,7 @@
    "zone_id": 4141,
    "referenced_by": "PublicEventObjective1823.worldLocation2Id'Help $(creature=21647) hack the Warblimp controls near the D';PublicEventObjective1824.worldLocation2Id'Protect $(creature=21647) while he disables the Chua Warblim'",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38946,
@@ -3296,7 +3296,7 @@
    "zone_id": 4140,
    "referenced_by": "PublicEventObjective1826.worldLocation2Id'Incite the Farmers and other Citizens to rebel against their';PublicEventObjective1827.worldLocation2Id'Kill $(creature=48613) in the Town Square'",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38947,
@@ -3310,7 +3310,7 @@
    "zone_id": 4140,
    "referenced_by": "PublicEventObjective1828.worldLocation2Id'Find $(creature=17928) in Hycrest'",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38970,
@@ -3324,7 +3324,7 @@
    "zone_id": 4141,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38971,
@@ -3338,7 +3338,7 @@
    "zone_id": 4141,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 39000,
@@ -3352,7 +3352,7 @@
    "zone_id": 1233,
    "referenced_by": "PublicEventObjective1841.worldLocation2Id'Escort $(creature=17777) to the Warblimp controls in Hycrest';PublicEventObjective2168.worldLocation2Id'Meet with $(creature=17777) at the farmhouse near Hycrest';PublicEventObjective2169.worldLocation2Id'Report to $(creature=17778) at the Arcwulff Farmhouse'",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 39184,
@@ -3366,7 +3366,7 @@
    "zone_id": 4150,
    "referenced_by": "PublicEventObjective1923.worldLocation2Id'Scan $m(creature=48434) to approve them for travel beyond Hy'",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 39382,
@@ -3380,7 +3380,7 @@
    "zone_id": 4148,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 39383,
@@ -3394,7 +3394,7 @@
    "zone_id": 4143,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 39384,
@@ -3408,7 +3408,7 @@
    "zone_id": 4145,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 39415,
@@ -3422,7 +3422,7 @@
    "zone_id": 4145,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 39416,
@@ -3436,7 +3436,7 @@
    "zone_id": 4145,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 39417,
@@ -3450,7 +3450,7 @@
    "zone_id": 4148,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 39418,
@@ -3464,7 +3464,7 @@
    "zone_id": 4148,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 39419,
@@ -3478,7 +3478,7 @@
    "zone_id": 4148,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 39420,
@@ -3492,7 +3492,7 @@
    "zone_id": 38,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 39421,
@@ -3506,7 +3506,7 @@
    "zone_id": 4141,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 39422,
@@ -3520,7 +3520,7 @@
    "zone_id": 4142,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 39423,
@@ -3534,7 +3534,7 @@
    "zone_id": 4140,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 39424,
@@ -3548,7 +3548,7 @@
    "zone_id": 4140,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 39425,
@@ -3562,7 +3562,7 @@
    "zone_id": 4146,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 39426,
@@ -3576,7 +3576,7 @@
    "zone_id": 4149,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 39427,
@@ -3590,7 +3590,7 @@
    "zone_id": 4148,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 39428,
@@ -3604,7 +3604,7 @@
    "zone_id": 4150,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 39429,
@@ -3618,7 +3618,7 @@
    "zone_id": 4145,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 39430,
@@ -3632,7 +3632,7 @@
    "zone_id": 4145,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 39431,
@@ -3646,7 +3646,7 @@
    "zone_id": 1374,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 39432,
@@ -3660,7 +3660,7 @@
    "zone_id": 4145,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 39433,
@@ -3674,7 +3674,7 @@
    "zone_id": 4148,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 39434,
@@ -3688,7 +3688,7 @@
    "zone_id": 4140,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 39435,
@@ -3702,7 +3702,7 @@
    "zone_id": 1292,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 39436,
@@ -3716,7 +3716,7 @@
    "zone_id": 4140,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 39437,
@@ -3730,7 +3730,7 @@
    "zone_id": 4140,
    "referenced_by": "PublicEventObjective1829.worldLocation2Id'Kill $(creature=48617)'",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 39441,
@@ -3744,7 +3744,7 @@
    "zone_id": 1277,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 39450,
@@ -3758,7 +3758,7 @@
    "zone_id": 1281,
    "referenced_by": "PublicEventObjective1975.worldLocation2Id'Meet $(creature=48032) in the safe house';PublicEventObjective2167.worldLocation2Id'Meet with $(creature=48032) in the nearby farmhouse'",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 39459,
@@ -3772,7 +3772,7 @@
    "zone_id": 4148,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 39460,
@@ -3786,7 +3786,7 @@
    "zone_id": 4148,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 39461,
@@ -3800,7 +3800,7 @@
    "zone_id": 4148,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 39462,
@@ -3814,7 +3814,7 @@
    "zone_id": 4148,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 39463,
@@ -3828,7 +3828,7 @@
    "zone_id": 4148,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40013,
@@ -3842,7 +3842,7 @@
    "zone_id": 1292,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40014,
@@ -3856,7 +3856,7 @@
    "zone_id": 1292,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40015,
@@ -3870,7 +3870,7 @@
    "zone_id": 1292,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40016,
@@ -3884,7 +3884,7 @@
    "zone_id": 1292,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40017,
@@ -3898,7 +3898,7 @@
    "zone_id": 1292,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40018,
@@ -3912,7 +3912,7 @@
    "zone_id": 1292,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40039,
@@ -3926,7 +3926,7 @@
    "zone_id": 4149,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40040,
@@ -3940,7 +3940,7 @@
    "zone_id": 4146,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40041,
@@ -3954,7 +3954,7 @@
    "zone_id": 4148,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40042,
@@ -3968,7 +3968,7 @@
    "zone_id": 4148,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40043,
@@ -3982,7 +3982,7 @@
    "zone_id": 4148,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40044,
@@ -3996,7 +3996,7 @@
    "zone_id": 4149,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40045,
@@ -4010,7 +4010,7 @@
    "zone_id": 4148,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40046,
@@ -4024,7 +4024,7 @@
    "zone_id": 4148,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40047,
@@ -4038,7 +4038,7 @@
    "zone_id": 4148,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40048,
@@ -4052,7 +4052,7 @@
    "zone_id": 4145,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40049,
@@ -4066,7 +4066,7 @@
    "zone_id": 4145,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40050,
@@ -4080,7 +4080,7 @@
    "zone_id": 4143,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40051,
@@ -4094,7 +4094,7 @@
    "zone_id": 4143,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40052,
@@ -4108,7 +4108,7 @@
    "zone_id": 4143,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40053,
@@ -4122,7 +4122,7 @@
    "zone_id": 4142,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40054,
@@ -4136,7 +4136,7 @@
    "zone_id": 4146,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40055,
@@ -4150,7 +4150,7 @@
    "zone_id": 4146,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40056,
@@ -4164,7 +4164,7 @@
    "zone_id": 4146,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40057,
@@ -4178,7 +4178,7 @@
    "zone_id": 4146,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40058,
@@ -4192,7 +4192,7 @@
    "zone_id": 4145,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40077,
@@ -4206,7 +4206,7 @@
    "zone_id": 1289,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40078,
@@ -4220,7 +4220,7 @@
    "zone_id": 1289,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40079,
@@ -4234,7 +4234,7 @@
    "zone_id": 1291,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40149,
@@ -4248,7 +4248,7 @@
    "zone_id": 4140,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40150,
@@ -4262,7 +4262,7 @@
    "zone_id": 4148,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40152,
@@ -4276,7 +4276,7 @@
    "zone_id": 4145,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40153,
@@ -4290,7 +4290,7 @@
    "zone_id": 4145,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40154,
@@ -4304,7 +4304,7 @@
    "zone_id": 4145,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40155,
@@ -4318,7 +4318,7 @@
    "zone_id": 4145,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40156,
@@ -4332,7 +4332,7 @@
    "zone_id": 4145,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40157,
@@ -4346,7 +4346,7 @@
    "zone_id": 4144,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40202,
@@ -4360,7 +4360,7 @@
    "zone_id": 4146,
    "referenced_by": "PublicEventObjective1950.worldLocation2Id'Give $(creature=21647) the ammo you've collected'",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40215,
@@ -4374,7 +4374,7 @@
    "zone_id": 4148,
    "referenced_by": "PublicEventObjective2161.worldLocation2Id'Eliminate Dominion attackers at the Sunripe Fields Farmhouse'",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40216,
@@ -4388,7 +4388,7 @@
    "zone_id": 4148,
    "referenced_by": "PublicEventObjective2162.worldLocation2Id'Eliminate Dominion attackers at the Sunripe Fields Silo'",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40217,
@@ -4402,7 +4402,7 @@
    "zone_id": 4150,
    "referenced_by": "PublicEventObjective2163.worldLocation2Id'Eliminate Dominion attackers at the silo near Checkpoint Gam'",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40354,
@@ -4416,7 +4416,7 @@
    "zone_id": 4149,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40357,
@@ -4430,7 +4430,7 @@
    "zone_id": 4141,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40358,
@@ -4444,7 +4444,7 @@
    "zone_id": 4141,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40365,
@@ -4458,7 +4458,7 @@
    "zone_id": 4148,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40368,
@@ -4472,7 +4472,7 @@
    "zone_id": 4145,
    "referenced_by": "PublicEventObjective1947.worldLocation2Id'Kill $(creature=23503) near Sinnatus's Barn'",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40399,
@@ -4486,7 +4486,7 @@
    "zone_id": 4144,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40543,
@@ -4500,7 +4500,7 @@
    "zone_id": 1374,
    "referenced_by": "QuestDirectionEntry1520.worldLocation2Id''",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40632,
@@ -4514,7 +4514,7 @@
    "zone_id": 4153,
    "referenced_by": "PublicEventObjective2170.worldLocation2Id'Hide in the nearby Farmhouse outside the city'",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40634,
@@ -4528,7 +4528,7 @@
    "zone_id": 4145,
    "referenced_by": "QuestDirectionEntry1225.worldLocation2Id''",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40635,
@@ -4542,7 +4542,7 @@
    "zone_id": 1374,
    "referenced_by": "WorldZone2605.worldLocation2IdExit'Sinnatus's Armory';WorldZone2606.worldLocation2IdExit'Sinnatus's Armory'",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40637,
@@ -4556,7 +4556,7 @@
    "zone_id": 1796,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40638,
@@ -4570,7 +4570,7 @@
    "zone_id": 38,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40669,
@@ -4584,7 +4584,7 @@
    "zone_id": 4140,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40670,
@@ -4598,7 +4598,7 @@
    "zone_id": 4140,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40671,
@@ -4612,7 +4612,7 @@
    "zone_id": 4140,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 40672,
@@ -4626,7 +4626,7 @@
    "zone_id": 4140,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 43701,
@@ -4640,7 +4640,7 @@
    "zone_id": 4149,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 43702,
@@ -4654,7 +4654,7 @@
    "zone_id": 4149,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 43703,
@@ -4668,7 +4668,7 @@
    "zone_id": 4149,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 43704,
@@ -4682,7 +4682,7 @@
    "zone_id": 4149,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 43836,
@@ -4696,7 +4696,7 @@
    "zone_id": 4149,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 45046,
@@ -4710,7 +4710,7 @@
    "zone_id": 1292,
    "referenced_by": "PublicEventObjective195.worldLocation2Id'Confront Arsenax Severus inside the Hycrest Church';PublicEventObjective196.worldLocation2Id'Assassinate $(creature=17928) in the Church';PublicEventObjective2177.worldLocation2Id'Listen to Arsenax Severus'",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 45850,
@@ -4724,7 +4724,7 @@
    "zone_id": 4148,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 45851,
@@ -4738,7 +4738,7 @@
    "zone_id": 4149,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 45852,
@@ -4752,7 +4752,7 @@
    "zone_id": 4145,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 45894,
@@ -4766,7 +4766,7 @@
    "zone_id": 4140,
    "referenced_by": "PublicEventObjective780.worldLocation2Id'Gather outside the church in Hycrest'",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 45919,
@@ -4780,7 +4780,7 @@
    "zone_id": 4150,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 45920,
@@ -4794,7 +4794,7 @@
    "zone_id": 4150,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 45921,
@@ -4808,7 +4808,7 @@
    "zone_id": 4145,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 45923,
@@ -4822,7 +4822,7 @@
    "zone_id": 4149,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 45924,
@@ -4836,7 +4836,7 @@
    "zone_id": 4140,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 46911,
@@ -4850,7 +4850,7 @@
    "zone_id": 4149,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 46912,
@@ -4864,7 +4864,7 @@
    "zone_id": 3000,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 46913,
@@ -4878,7 +4878,7 @@
    "zone_id": 4153,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 46914,
@@ -4892,7 +4892,7 @@
    "zone_id": 4148,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 46915,
@@ -4906,7 +4906,7 @@
    "zone_id": 4145,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 49629,
@@ -4920,7 +4920,7 @@
    "zone_id": 4141,
    "referenced_by": "PublicEventObjective1736.worldLocation2Id'Get the Farmers past the guards'",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 49634,
@@ -4934,7 +4934,7 @@
    "zone_id": 4141,
    "referenced_by": "PublicEventObjective1737.worldLocation2Id'Destroy the Chua War Blimp by rocketing up to it';PublicEventObjective1758.worldLocation2Id'Overload the Chua Warblimp's $m(creature=18235)'",
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 49984,
@@ -4948,7 +4948,7 @@
    "zone_id": 4151,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 50008,
@@ -4962,7 +4962,7 @@
    "zone_id": 4151,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 50009,
@@ -4976,7 +4976,7 @@
    "zone_id": 4151,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 50011,
@@ -4990,7 +4990,7 @@
    "zone_id": 4149,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 50021,
@@ -5004,7 +5004,7 @@
    "zone_id": 4151,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 50022,
@@ -5018,7 +5018,7 @@
    "zone_id": 4151,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   }
  ],
  "doors": [],
@@ -5037,8 +5037,8 @@
    "yaw": 0.0,
    "encounter": "arsenax",
    "role": "boss",
-   "source": "guess",
-   "basis": "Objectives 195/196 anchored at WorldLocation2 45046 (derived).; Arsenax Severus (Priority Target final boss)"
+   "basis": "Objectives 195/196 anchored at WorldLocation2 45046 (derived).; Arsenax Severus (Priority Target final boss)",
+   "provenance": "guess"
   },
   {
    "id": "hyc-rhadman",
@@ -5054,8 +5054,8 @@
    "yaw": 0.0,
    "encounter": "coup_de_grace",
    "role": "boss",
-   "source": "guess",
-   "basis": "Objectives 1826/1827 anchored at WorldLocation2 38946 (derived).; Major Rhadman (Coup de Grace)"
+   "basis": "Objectives 1826/1827 anchored at WorldLocation2 38946 (derived).; Major Rhadman (Coup de Grace)",
+   "provenance": "guess"
   },
   {
    "id": "hyc-feraakh",
@@ -5071,8 +5071,8 @@
    "yaw": 0.0,
    "encounter": "coup_de_grace",
    "role": "boss",
-   "source": "guess",
-   "basis": "Objective 1829 anchored at WorldLocation2 39437 (derived).; Lieutenant Feraakh (Coup de Grace final boss)"
+   "basis": "Objective 1829 anchored at WorldLocation2 39437 (derived).; Lieutenant Feraakh (Coup de Grace final boss)",
+   "provenance": "guess"
   },
   {
    "id": "hyc-groo",
@@ -5088,8 +5088,8 @@
    "yaw": 181.3,
    "encounter": "groo",
    "role": "miniboss",
-   "source": "guess",
-   "basis": "Objective 1947 anchored at WorldLocation2 40368 (derived).; \"Twitchy\" Groo"
+   "basis": "Objective 1947 anchored at WorldLocation2 40368 (derived).; \"Twitchy\" Groo",
+   "provenance": "guess"
   },
   {
    "id": "hyc-suppressionbot",
@@ -5105,8 +5105,8 @@
    "yaw": 49.7,
    "encounter": "all_aboard",
    "role": "boss",
-   "source": "guess",
-   "basis": "All Aboard objectives 1887 (checkpoint, WorldLocation2 13143); the bot is the last of three waves (reference https://web.archive.org/web/20260411085314/http://wildstar.mmorpg-life.com/guides/wildstar-hycrest-insurrection-adventure-guide/).; Suppressionbot Mk. II (All Aboard final boss)"
+   "basis": "All Aboard objectives 1887 (checkpoint, WorldLocation2 13143); the bot is the last of three waves (reference https://web.archive.org/web/20260411085314/http://wildstar.mmorpg-life.com/guides/wildstar-hycrest-insurrection-adventure-guide/).; Suppressionbot Mk. II (All Aboard final boss)",
+   "provenance": "guess"
   },
   {
    "id": "hycrest-insurrection-o1737",
@@ -5120,8 +5120,8 @@
     -1744.27
    ],
    "yaw": 0.0,
-   "source": "guess",
-   "basis": "First creature of objective 1737's target group, placed on the objective anchor WorldLocation2 49634 (derived anchor; placement guess).; Destroy the Chua War Blimp"
+   "basis": "First creature of objective 1737's target group, placed on the objective anchor WorldLocation2 49634 (derived anchor; placement guess).; Destroy the Chua War Blimp",
+   "provenance": "guess"
   }
  ],
  "encounters": [
@@ -5148,7 +5148,7 @@
      "summons_creature_ids": [
       17964
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Severus Mine Explosion",
@@ -5181,7 +5181,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Severus Special",
@@ -5198,7 +5198,7 @@
      "summons_creature_ids": [
       17964
      ],
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "sources": []
@@ -5223,7 +5223,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "sources": []
@@ -5301,7 +5301,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Suppressing Flames",
@@ -5334,7 +5334,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Interrupt Suppression Flames",
@@ -5348,7 +5348,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Punch",
@@ -5381,7 +5381,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Punch",
@@ -5414,7 +5414,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Drop-Off",
@@ -5447,7 +5447,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Pulling Lever",
@@ -5464,7 +5464,7 @@
      "proxies_spell4_ids": [
       58498
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Pulling Lever",
@@ -5478,7 +5478,7 @@
       0.0,
       3.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Pulling Lever",
@@ -5492,7 +5492,7 @@
       0.0,
       4096.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Drop-Off",
@@ -5525,7 +5525,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "sources": []
@@ -5538,7 +5538,9 @@
    },
    "notes": "Superior 60,383 HP: Mortar Barrage, Plasma Shot, Shell Storm, Electric Flechettes, Longshot (reference https://web.archive.org/web/20170901194626/http://www.jabbithole.com/npcs/twitchy-groo-33).",
    "abilities": [],
-   "sources": []
+   "sources": [],
+   "provenance": "reference",
+   "basis": "Superior 60,383 HP: Mortar Barrage, Plasma Shot, Shell Storm, Electric Flechettes, Longshot (reference https://web.archive.org/web/20170901194626/http://www.jabbithole.com/npcs/twitchy-groo-33)."
   }
  ],
  "sources": [
@@ -5549,12 +5551,12 @@
  ],
  "group_size": {
   "max": 5,
-  "source": "reference",
-  "basis": "Adventures were five-player group content."
+  "basis": "Adventures were five-player group content.",
+  "provenance": "reference"
  },
  "lockout": {
   "period": "none",
-  "source": "reference",
-  "basis": "Adventures had no lockout."
+  "basis": "Adventures had no lockout.",
+  "provenance": "reference"
  }
 }
