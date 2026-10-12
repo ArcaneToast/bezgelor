@@ -24,6 +24,8 @@
 #                  only its ceiling)
 #   LIMIT_MAX_LOAD extra slots open only below this load (default 12)
 #   LIMIT_POLL     seconds between attempts while waiting (default 15)
+#   LIMIT_LIGHT_WAIT a light job waits at most this long (default 1800 s) for
+#                  LIMIT_RESERVE + 2 GB to be available before it starts
 #   LIMIT_TIMEOUT  heavy jobs are killed after this long (default 60m), so an
 #                  orphaned run (its agent gone) can't hold a slot forever
 #
@@ -89,6 +91,22 @@ if [ "${LIMIT_HEAVY:-0}" = "1" ] && [ -z "${LIMIT_SLOT_HELD:-}" ]; then
     sleep "${LIMIT_POLL:-15}"
     waited=$((waited + ${LIMIT_POLL:-15}))
   done
+fi
+
+# A light job (not LIMIT_HEAVY) takes no slot, but with the client oracle it still
+# uses 2-3 GB (beam plus an oracle worker). While the machine is short of memory
+# it waits, up to LIMIT_LIGHT_WAIT seconds (default 1800), until LIMIT_RESERVE
+# plus 2 GB is available, so several light runs can't push the host under the reserve.
+if [ "${LIMIT_HEAVY:-0}" != "1" ] && [ -z "${LIMIT_SLOT_HELD:-}" ] && [ -z "${LIMIT_LIGHT_ADMITTED:-}" ]; then
+  export LIMIT_LIGHT_ADMITTED=1
+  need_kb=$(( (${LIMIT_RESERVE:-8} + 2) * 1048576 ))
+  light_waited=0
+  while [ "$(awk '/MemAvailable/ {print $2}' /proc/meminfo)" -lt "$need_kb" ] && [ "$light_waited" -lt "${LIMIT_LIGHT_WAIT:-1800}" ]; do
+    [ "$light_waited" = 0 ] && echo "[limited.sh] memory is short; this light job waits (scripts/limited.sh --status)" >&2
+    sleep 15
+    light_waited=$((light_waited + 15))
+  done
+  [ "$light_waited" -gt 0 ] && echo "[limited.sh] light job starting after ${light_waited}s" >&2
 fi
 
 mem="${LIMIT_MEM:-6G}"
