@@ -1255,6 +1255,9 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
   defp apply_action(state, _key, {:pvp, :objective, :match, kind, team, score}, _e) do
     pvp = BezgelorWorld.Zone.PvpHooks.get(state)
 
+    Logger.info("[Pvp] match #{pvp && pvp.match_id}: #{kind} (team #{inspect(team)}, #{inspect(score)})", zone_id: state.zone_id)
+    :telemetry.execute([:bezgelor, :pvp, :objective], %{count: 1}, %{match_id: pvp && pvp.match_id, objective: kind, team: team, score: score})
+
     Bezgelor.Events.emit(:pvp_objective, %{
       character_id: nil,
       match_id: pvp && pvp.match_id,
@@ -1274,6 +1277,7 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
 
     for guid <- units(state, key, who) do
       cid = get_in(state, [:player_info, guid, :character, Access.key(:id)])
+      :telemetry.execute([:bezgelor, :pvp, :objective], %{count: 1}, %{match_id: pvp && pvp.match_id, objective: kind, team: team, score: score})
 
       Bezgelor.Events.emit(:pvp_objective, %{
         character_id: cid,

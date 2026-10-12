@@ -51,10 +51,17 @@ defmodule BezgelorWorld.E2E.HallsSessionTest do
     Application.put_env(:bezgelor_world, :gm_commands_for_all, true)
     Application.put_env(:bezgelor_world, :pvp_prep_ms, 600)
     Application.put_env(:bezgelor_world, :pvp_wave_ms, 700)
-    Application.put_env(:bezgelor_world, :pvp_hold, point_rate: 600, round_end_ms: 800, between_prep_ms: 1_500)
+
+    Application.put_env(:bezgelor_world, :pvp_hold,
+      point_rate: 600,
+      round_end_ms: 800,
+      between_prep_ms: 1_500
+    )
 
     on_exit(fn ->
-      for k <- [:gm_commands_for_all, :pvp_prep_ms, :pvp_wave_ms, :pvp_hold], do: Application.delete_env(:bezgelor_world, k)
+      for k <- [:gm_commands_for_all, :pvp_prep_ms, :pvp_wave_ms, :pvp_hold],
+          do: Application.delete_env(:bezgelor_world, k)
+
       :sys.replace_state(Manager, fn s -> %{s | core: BezgelorWorld.Matching.Core.new()} end)
       for i <- Instances.list(), do: Instances.force_reset(i.key)
     end)
@@ -70,10 +77,17 @@ defmodule BezgelorWorld.E2E.HallsSessionTest do
 
     realm =
       List.first(Realms.list_realms()) ||
-        elem(Realms.create_realm(%{name: "E2E", address: "127.0.0.1", port: 24000, type: :pve}), 1)
+        elem(
+          Realms.create_realm(%{name: "E2E", address: "127.0.0.1", port: 24000, type: :pve}),
+          1
+        )
 
     suffix =
-      System.unique_integer([:positive]) |> Integer.to_string() |> String.to_charlist() |> Enum.map(&(&1 + 49)) |> to_string()
+      System.unique_integer([:positive])
+      |> Integer.to_string()
+      |> String.to_charlist()
+      |> Enum.map(&(&1 + 49))
+      |> to_string()
 
     {x, y, z} = @position
 
@@ -106,7 +120,9 @@ defmodule BezgelorWorld.E2E.HallsSessionTest do
       |> TestClient.expect(:server_character_list)
       |> elem(0)
 
-    select = PacketWriter.new() |> PacketWriter.write_uint64(p.character.id) |> PacketWriter.to_binary()
+    select =
+      PacketWriter.new() |> PacketWriter.write_uint64(p.character.id) |> PacketWriter.to_binary()
+
     client = TestClient.send_packet(client, :client_character_select, select)
     {client, _} = TestClient.expect(client, :server_player_create, 30_000)
     client = loaded(client)
@@ -187,15 +203,24 @@ defmodule BezgelorWorld.E2E.HallsSessionTest do
     {a, _} = TestClient.expect(a, :server_matching_match_entered, 30_000)
     {b, _} = TestClient.expect(b, :server_matching_match_entered, 30_000)
 
-    {a, <<ta, _::binary>>} = TestClient.expect(a, :server_matching_match_pvp_state_initial, 30_000)
-    {b, <<tb, _::binary>>} = TestClient.expect(b, :server_matching_match_pvp_state_initial, 30_000)
+    {a, <<ta, _::binary>>} =
+      TestClient.expect(a, :server_matching_match_pvp_state_initial, 30_000)
+
+    {b, <<tb, _::binary>>} =
+      TestClient.expect(b, :server_matching_match_pvp_state_initial, 30_000)
+
     assert Bitwise.band(ta, 3) == 0, "Alpha is Red"
     assert Bitwise.band(tb, 3) == 1, "Beta is Blue"
 
-    {a, <<s1, _::binary>>} = TestClient.expect(a, :server_matching_match_pvp_state_updated, 30_000)
+    {a, <<s1, _::binary>>} =
+      TestClient.expect(a, :server_matching_match_pvp_state_updated, 30_000)
+
     assert Bitwise.band(s1, 7) == 1
     {b, _} = TestClient.expect(b, :server_matching_match_pvp_state_updated, 30_000)
-    {a, <<s2, _::binary>>} = TestClient.expect(a, :server_matching_match_pvp_state_updated, 30_000)
+
+    {a, <<s2, _::binary>>} =
+      TestClient.expect(a, :server_matching_match_pvp_state_updated, 30_000)
+
     assert Bitwise.band(s2, 7) == 2
     {b, _} = TestClient.expect(b, :server_matching_match_pvp_state_updated, 30_000)
 
@@ -203,7 +228,8 @@ defmodule BezgelorWorld.E2E.HallsSessionTest do
     {a, b, instance, cid_a, cid_b}
   end
 
-  test "a GM 1v1: the two public events, round 1 for Red, the sides swap, round 2 for Red, the result and the reward", ctx do
+  test "a GM 1v1: the two public events, round 1 for Red, the sides swap, round 2 for Red, the result and the reward",
+       ctx do
     {a, b, instance, cid_a, cid_b} = start_match(ctx)
     key = instance.key
     guid_a = BezgelorCore.EntityId.player(cid_a)
@@ -228,21 +254,32 @@ defmodule BezgelorWorld.E2E.HallsSessionTest do
 
     # Round 1: Alpha takes the Center Control Point and holds it.
     Instance.player_moved(key, guid_a, @center, {0.0, 0.0, 0.0})
-    assert eventually(fn -> Enum.any?(hold(key).rounds, &match?({1, 0}, &1)) end), "round 1 not won"
+
+    assert eventually(fn -> Enum.any?(hold(key).rounds, &match?({1, 0}, &1)) end),
+           "round 1 not won"
 
     # Both clients hear it: PVP_BG_HALLS_ROUND_WINNER (106) and the system line "The Red Team has won the round!".
     {a, _} = TestClient.collect(a, 1_000)
     {b, _} = TestClient.collect(b, 300)
     assert 106 in lua_ids(a) and 106 in lua_ids(b)
     assert :server_chat in Enum.map(a.inbox, &elem(&1, 0))
-    assert eventually(fn -> Enum.find(Instance.scripts(key, :public_events)[876].objective_states, &(&1.id == 5173)).owner == 6 end)
+
+    assert eventually(fn ->
+             Enum.find(
+               Instance.scripts(key, :public_events)[876].objective_states,
+               &(&1.id == 5173)
+             ).owner == 6
+           end)
 
     # The sides swap: both are sent to the map again (a teleport within an instance reloads it).
     {a, @halls} = change_world(a)
     {b, @halls} = change_world(b)
     a = loaded(a)
     b = loaded(b)
-    assert eventually(fn -> hold(key).round == 2 and hold(key).phase == :fight end), "round 2 did not begin"
+
+    assert eventually(fn -> hold(key).round == 2 and hold(key).phase == :fight end),
+           "round 2 did not begin"
+
     {:ok, ea} = Instance.get_entity(key, guid_a)
     {:ok, eb} = Instance.get_entity(key, guid_b)
     assert elem(ea.position, 2) < 650, "Red is now at the south end: #{inspect(ea.position)}"
@@ -257,7 +294,9 @@ defmodule BezgelorWorld.E2E.HallsSessionTest do
     # The scoreboard comes first, then the result.
     {a, _} = TestClient.expect(a, :server_matching_match_finished, 30_000)
     ops = Enum.map(a.inbox, &elem(&1, 0))
-    assert Enum.find_index(ops, &(&1 == :server_public_event_end)) < Enum.find_index(ops, &(&1 == :server_matching_match_pvp_finished))
+
+    assert Enum.find_index(ops, &(&1 == :server_public_event_end)) <
+             Enum.find_index(ops, &(&1 == :server_matching_match_pvp_finished))
 
     {a, <<w, _::binary>>} = TestClient.expect(a, :server_matching_match_pvp_finished, 30_000)
     assert Bitwise.band(w, 3) == 0
