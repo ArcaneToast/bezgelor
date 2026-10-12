@@ -32,6 +32,8 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
               BezgelorWorld.Quest.QuestLog,
               BezgelorWorld.Mail.Service,
               BezgelorWorld.Guild.Manager,
+              BezgelorWorld.Marketplace,
+              BezgelorWorld.Marketplace.Notifier,
               BezgelorWorld.Progress,
               BezgelorWorld.TriggerManager,
               BezgelorWorld.WorldManager,
@@ -166,6 +168,8 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
     BezgelorWorld.Mail.Service.login(character.id, self())
     # The player's guilds, circles and bank access (a re-entry on the same connection sends nothing).
     BezgelorWorld.Guild.Manager.login(character, self())
+    # An exchange switched off by staff stays off for whoever logs in after it.
+    for packet <- BezgelorWorld.Marketplace.login_packets(), do: BezgelorWorld.Marketplace.Notifier.transmit(self(), packet)
 
     # 3. The zone instance owns the player's world state from here on. It needs
     # the WorldZone the player is in (path episodes): after a teleport to

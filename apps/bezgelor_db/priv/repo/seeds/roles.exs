@@ -43,7 +43,9 @@ roles_config = [
       # Housing
       "housing.view",
       # Tradeskills
-      "tradeskills.view"
+      "tradeskills.view",
+      # Marketplace
+      "market.view"
     ]
   },
   %{
@@ -132,7 +134,10 @@ roles_config = [
       "housing.manage",
       # Tradeskills
       "tradeskills.view",
-      "characters.manage_tradeskills"
+      "characters.manage_tradeskills",
+      # Marketplace
+      "market.view",
+      "market.manage"
     ]
   },
   %{

@@ -2186,6 +2186,125 @@ prerequisites, the satchel stack limit 250 of RewardPropertyPremiumModifier
   skip the creature AI tick** (no aggro scan). Where:
   `Zone.Creatures.plain_object?/1`. Status: designed (performance).
 
+## Marketplace: commodity exchange (CX) and auction house (AH)
+
+Research: `docs/research/2026-10-12-marketplace.md` (every rule labelled
+reference / derived / guess). NexusForever has the packet models only. Values
+the client's tables give are *not* repeated here except where we round or apply
+them our own way: the 12% cut (GameFormula 1075), the 2% buy tax with a 500
+copper minimum (1130), 7-day orders and auctions (1074), the 200-unit order
+limit (1081), the search page size 30 (a client literal) and the three limits
+that are the account's reward properties (RewardPropertyPremiumModifier).
+"Rules" is `BezgelorWorld.Marketplace.Rules`, "Db" is `BezgelorDb.Marketplace`,
+"Ops" is `BezgelorWorld.Marketplace`.
+
+- **CX orders match by price, then time, and trade at the resting order's
+  price.** An incoming buy takes the cheapest sells up to its limit, an
+  incoming sell the highest buys down to its limit; the rest rests. Basis:
+  the usual order-book rule; the client only shows the best 1/10/50 prices.
+  Where: `Db.Matching`. Status: designed.
+- **Buy Now / Sell Now (`ForceImmediate`) fill whole or are refused**
+  (`CannotFillOrder` when nothing fills, `NotEnoughToFillQuantity` when only
+  part does); the order's price is a limit. Basis: the Lua result strings
+  "no orders found" / "not enough to fill the quantity". Where: `Db.place_order`.
+  Status: designed.
+- **The buy tax is charged once, when the order is posted, on
+  `price x quantity` (on what was actually spent for a Buy Now), and is never
+  refunded** (a cancel returns the held credits only). Basis: the UI adds
+  `max(total x 2%, 500)` to the cost it shows; nothing says it is returned.
+  Where: `Db.place_order`, `Settings.buy_tax/2`. Status: designed.
+- **The seller's cut (12%) is rounded down and taken from every sale on both
+  exchanges**; it is a sink (`market.fee`, `kind` commodity_cut / auction_cut).
+  Where: `Settings.cut/2`. Status: designed (rounding).
+- **A player may trade with themselves** on the CX (they pay the cut), so the
+  book never holds crossing orders. Basis: simplest rule that keeps the book
+  consistent. Where: `Db.place_order`. Status: designed.
+- **CX order limits are counted per side** (open buy orders and open sell
+  orders each up to the `CommodityOrders` reward property: 3 on a free
+  account, more with the entitlements). Basis: the Lua computes
+  `nMaxSlots - nBuy` and `nMaxSlots - nSell` separately. Where:
+  `Rules.order_limit/2`, `Db.place_order(:order_limit)`. Status: designed
+  (reading of the Lua).
+- **A CX order is for stackable, non-bag, non-retired items; an AH listing for
+  any non-retired item that is not bound** (a bound stack of a commodity is
+  skipped when selling). The client lists commodity categories from its own
+  tables (`GetCommodityFamilies`), whose predicate we did not decode; this is
+  the server's check that an item could be one. Where:
+  `Rules.commodity_item?/1`, `Rules.auctionable?/1`. Status: designed.
+- **The commodity price statistics are unit-weighted averages of the best 1,
+  10 and 50 units per side, rounded to the nearest copper; 0 when the side is
+  empty or has fewer units than asked** (it averages what there is). The
+  "count" fields are units, not orders. Basis: the tooltip is titled "Top 1 /
+  10 / 50" and the Buy Now window labels the third price "Average buy price".
+  Where: `Db.Matching.average_best/3`. Status: designed.
+- **`ServerCommodityInfoResults.Orders` lists the best 10 price levels per
+  side** (one entry per price, summed quantity, order id 0), never individual
+  orders (privacy). The shipped addon does not read it. Where: `Db.price_levels`.
+  Status: guess.
+- **The AH listing fee is 25% of the stack's vendor value, at least 100
+  copper, taken at listing and never refunded**, also when the item sells.
+  The client's `GetItemAuctionCost` runs GameFormula 1049 (minimum 100,
+  factor 0.25) over the item's value; we take it as the fee and charge
+  `max(100, 25% x value x quantity)`. Where: `Rules.listing_fee/3`. Status:
+  designed (derived from the client's formula; retail's refund rule unknown).
+- **A bid must be at least the minimum bid and above the leading bid; there is
+  no minimum increment and no anti-sniping extension.** The client lets the
+  default bid equal the current bid; the server refuses it (`BidTooLow`).
+  Where: `Db.bid`. Status: designed.
+- **A bid's credits are taken at once and held by the auction; an outbid
+  leader is refunded by mail immediately**; the leader may buy out and then
+  pays only the difference. An amount equal to the buyout is a buyout
+  (NexusForever's note on `AmountOffered`). Where: `Db.bid`. Status: designed.
+- **A listing with a bid cannot be cancelled by its seller** (`AlreadyHasBid`,
+  which the Listings window has a message for); staff can, and the leader gets
+  the bid back. Where: `Db.cancel_auction`. Status: reference (Lua) for the
+  seller rule, designed for staff.
+- **An auction that ends with a bid is won by the leader at that bid; one with
+  none returns the item to the seller by mail.** Where: `Db.expire_auctions`.
+  Status: designed (retail convention).
+- **A leading bidder whose character was deleted forfeits**: the item goes
+  back to the seller and the bid is destroyed with the character. Where:
+  `Db.expire_auctions`. Status: designed.
+- **Every payout and refund is mail from the "Commodities Exchange" or
+  "Auction House" system sender** (a GM-type mail from a named system sender,
+  the existing mail machinery), not returnable, expiring after the mail
+  system's 30 days, at most 10 attachments per mail (more items, more mails).
+  The client has sender types 4 (CommodityAuction) and 5 (ItemAuction); we use
+  type 2 because its sender name already resolves. Where:
+  `Db.Marketplace.Mailer`, `Settings:mail_sender_*`. Status: designed; to test
+  in the client (does type 4/5 name itself?).
+- **Orders and auctions end in the database, by one sweeper process every 30
+  s** (at most 100 of each kind per round, 10 rounds per tick); each end is its
+  own transaction. Where: `Marketplace.Sweeper` (`:marketplace_sweep_ms`).
+  Status: designed, to tune.
+- **Search: page size 30 (client literal), results sorted by the current price
+  (`MinBid`), buyout (no buyout last), time left, or an item property (the
+  item's base properties from `ItemProperties`).** Property and equippable-by
+  filters run on up to 2,000 candidates; a rune-slot filter matches nothing
+  (our items have no rune slots). The total is uncapped. Where:
+  `Rules.search_opts/1`, `Db.search_auctions/1`. Status: designed.
+- **`ExpirationTime` of an auction is the seconds left; of a commodity order a
+  FILETIME.** The client compares an auction's with GameFormula 1056
+  (300 / 1800 / 7200 / 43200 s) for the "Expiring / Short / Long" labels.
+  Status: reference (decompile).
+- **Every account has the `EconomyParticipation` entitlement (15)** when it
+  has no stored count: the CX, AH and CREDD windows refuse guest accounts
+  without it, and every account here is a full one. Where:
+  `CharacterListHandler`. Status: designed.
+- **The exchanges can be switched off at run time** (portal or
+  `Marketplace.set_disabled/1`): clients are told (`ServerMarketplaceStatus`),
+  new orders, listings and bids are refused, open ones keep expiring; the
+  switch is in memory and resets at a restart. Status: designed.
+- **A price, minimum bid, buyout or bid above 10^15 copper (a billion
+  platinum) is refused** (`OrderTooBig` / `BidTooHigh`), and an order or
+  auction id beyond a signed 64-bit integer is "not found": the client sends
+  unsigned 64-bit numbers and a column cannot hold them. Where:
+  `Db:@max_amount`, `Db:@max_id`. Status: designed.
+- **Marketplace events**: credits paid in are `currency.changed` with `sink:
+  market`, what comes back by mail is collected as `source: market`; items sold
+  or listed are `item.removed` with `sink: market`; fees are `market.fee`.
+  Status: designed.
+
 ## Admin portal
 
 - **Loot page permissions:** `loot.view` (tables, simulator, recent drops;

@@ -97,6 +97,9 @@ defmodule BezgelorProtocol.Handler.CharacterListHandler do
         entitlements:
           stored
           |> Map.put_new(12, entitlement_slots)
+          # EconomyParticipation (15): the commodity exchange, auction house and CREDD refuse a
+          # guest account without it (Lua `MarketplaceCommodity`); every account here is a full one.
+          |> Map.put_new(15, 1)
           |> Enum.sort()
           |> Enum.map(fn {id, count} -> %ServerAccountEntitlements.Entitlement{type: id, count: count} end)
       }

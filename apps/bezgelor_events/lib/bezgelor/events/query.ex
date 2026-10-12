@@ -217,6 +217,80 @@ defmodule Bezgelor.Events.Query do
     Repo.all(q)
   end
 
+  @doc """
+  Commodity exchange trades (`market.trade`) per `bucket` (`"minute"`, `"hour"`,
+  `"day"`): `[%{at, trades, units, volume, avg_price, low, high}]`, oldest
+  first. `item_id` limits it to one commodity. The marketplace page's volume
+  and price charts.
+  """
+  @spec market_trades(DateTime.t(), DateTime.t(), String.t(), integer() | nil) :: [map()]
+  def market_trades(from, to, bucket \\ "hour", item_id \\ nil) do
+    b = bucket!(bucket)
+
+    sql(
+      """
+      SELECT date_trunc('#{b}', occurred_at) AS at, count(*) AS trades,
+             sum((data->>'quantity')::bigint) AS units, sum(amount) AS volume,
+             sum(amount)::float8 / nullif(sum((data->>'quantity')::bigint), 0) AS avg_price,
+             min((data->>'unit_price')::bigint) AS low, max((data->>'unit_price')::bigint) AS high
+      FROM game_events
+      WHERE type = 'market.trade' AND occurred_at >= $1 AND occurred_at < $2
+        AND ($3::bigint IS NULL OR subject_id = $3)
+      GROUP BY 1 ORDER BY 1
+      """,
+      [from, to, item_id]
+    )
+  end
+
+  @doc """
+  The commodities traded most in a range: `[%{item_id, trades, units, volume}]`,
+  by volume (credits), at most `limit`.
+  """
+  @spec market_top_items(DateTime.t(), DateTime.t(), pos_integer()) :: [map()]
+  def market_top_items(from, to, limit \\ 10) do
+    sql(
+      """
+      SELECT subject_id AS item_id, count(*) AS trades, sum((data->>'quantity')::bigint) AS units, sum(amount) AS volume
+      FROM game_events
+      WHERE type = 'market.trade' AND occurred_at >= $1 AND occurred_at < $2 AND subject_id IS NOT NULL
+      GROUP BY 1 ORDER BY sum(amount) DESC NULLS LAST LIMIT $3
+      """,
+      [from, to, limit]
+    )
+  end
+
+  @doc """
+  Marketplace activity in a range: the count and the credits of each `market.*`
+  type that moved credits, and the fees destroyed by `kind`:
+  `%{types: [%{type, count, amount}], fees: [%{kind, count, amount}]}`.
+  """
+  @spec market_activity(DateTime.t(), DateTime.t()) :: map()
+  def market_activity(from, to) do
+    types =
+      sql(
+        """
+        SELECT type, count(*) AS count, coalesce(sum(amount), 0) AS amount
+        FROM game_events
+        WHERE type LIKE 'market.%' AND occurred_at >= $1 AND occurred_at < $2
+        GROUP BY type ORDER BY type
+        """,
+        [from, to]
+      )
+
+    fees =
+      sql(
+        """
+        SELECT data->>'kind' AS kind, count(*) AS count, coalesce(sum(amount), 0) AS amount
+        FROM game_events
+        WHERE type = 'market.fee' AND occurred_at >= $1 AND occurred_at < $2
+        GROUP BY 1 ORDER BY 3 DESC
+        """,
+        [from, to]
+      )
+
+    %{types: types, fees: fees}
+  end
+
   @doc "Zone activity: events and distinct characters per world (activity, not position)."
   @spec zone_activity(DateTime.t(), DateTime.t(), pos_integer()) :: [map()]
   def zone_activity(from, to, limit \\ 25) do

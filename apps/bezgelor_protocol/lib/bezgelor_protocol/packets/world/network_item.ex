@@ -34,6 +34,8 @@ defmodule BezgelorProtocol.Packets.World.NetworkItem do
     # ResourceConversion: out of the supply satchel; MaterialBagConversion: into it
     satchel: 0x0E,
     satchel_out: 0x0C,
+    # Auction: items listed on the auction house or sold to the commodity exchange
+    auction: 0x0D,
     loot: 0x0F,
     # Crafting: a craft's materials taken and its output made
     craft: 0x11,

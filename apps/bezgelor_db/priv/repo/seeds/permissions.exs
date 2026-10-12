@@ -107,6 +107,9 @@ permissions = [
   # Housing (docs/research/2026-10-11-housing.md)
   %{key: "housing.view", category: "housing", description: "View residences, their decor, plugs and neighbours"},
   %{key: "housing.manage", category: "housing", description: "Reset residences, set their privacy, add or remove decor"},
+  # Marketplace (docs/research/2026-10-12-marketplace.md)
+  %{key: "market.view", category: "market", description: "View the commodity exchange and auction house: open orders and listings, volumes, prices, fees"},
+  %{key: "market.manage", category: "market", description: "Cancel orders and listings with a refund, switch the commodity exchange and the auction house off and on"},
   # Tradeskills (docs/research/2026-10-11-crafting.md)
   %{key: "tradeskills.view", category: "tradeskills", description: "Browse schematics and gathering node spawns"},
   %{key: "characters.manage_tradeskills", category: "character_management", description: "Set a character's tradeskill XP, teach schematics, set its supply satchel, clear its relearn cooldown"},

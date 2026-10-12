@@ -29,6 +29,10 @@ defmodule BezgelorWorld.Handler.NpcHandler do
       messages need. Any other interaction closes it. The guild registrar (0x46)
       needs nothing from the server: the client opens its window and the
       registration message names the registrar;
+    * CommodityMarketplace (0x4B, a commodities broker) and ItemAuctionhouse (0x4C, an
+      auctioneer) open the client's exchange windows by themselves; the server records
+      the unit as the session's `:market_unit` once it is a broker of that kind within
+      reach (`BezgelorWorld.Marketplace.Access`), which listing, buying and selling need;
     * other interaction types aren't handled yet, as in NexusForever.
   """
 
@@ -58,7 +62,7 @@ defmodule BezgelorWorld.Handler.NpcHandler do
           end
         else
           handle_interact(self(), packet, state.session_data)
-          {:ok, state |> remember_taxi_vendor(packet) |> remember_bank(packet) |> remember_guild_bank(packet)}
+          {:ok, state |> remember_taxi_vendor(packet) |> remember_bank(packet) |> remember_guild_bank(packet) |> remember_market(packet)}
         end
 
       {:error, reason} ->
@@ -117,6 +121,24 @@ defmodule BezgelorWorld.Handler.NpcHandler do
        do: put_in(state.session_data[:guild_bank_unit], unit_id)
 
   defp remember_guild_bank(state, _packet), do: update_in(state.session_data, &Map.delete(&1, :guild_bank_unit))
+
+  # The broker or auctioneer whose window is open (cleared by any other interaction).
+  defp remember_market(state, %ClientEntityInteract{type: type, unit_id: unit_id}) do
+    alias BezgelorWorld.Marketplace.Access
+
+    with kind when kind != nil <- Access.kind(type),
+         true <- unit_id != 0,
+         {:ok, session} <- Access.open(state.session_data, kind, unit_id) do
+      %{state | session_data: session}
+    else
+      {:error, reason} ->
+        Logger.warning("[Marketplace] #{state.session_data[:character_name]} can't open unit #{unit_id}: #{reason}")
+        %{state | session_data: Access.close(state.session_data)}
+
+      _ ->
+        %{state | session_data: Access.close(state.session_data)}
+    end
+  end
 
   # The banker whose window is open (cleared by any other interaction).
   defp remember_bank(state, %ClientEntityInteract{type: type, unit_id: unit_id}) do

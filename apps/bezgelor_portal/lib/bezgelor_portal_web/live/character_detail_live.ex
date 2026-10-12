@@ -28,7 +28,7 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
   alias BezgelorPortal.GameData
   alias BezgelorPortal.MailView
 
-  @tabs ~w(overview inventory currencies duels guild events mail services instances housing tradeskills paths achievements titles reputation lore zones npe abilities social wardrobe pets account)a
+  @tabs ~w(overview inventory currencies duels guild events mail market services instances housing tradeskills paths achievements titles reputation lore zones npe abilities social wardrobe pets account)a
 
   @impl true
   def mount(%{"id" => id}, _session, socket) do
@@ -54,6 +54,7 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
            equipped_items: [],
            mails: [],
            mail_now: DateTime.utc_now(),
+           market: %{orders: [], auctions: [], trades: []},
            social: %{friends: [], rivals: [], ignores: [], invites: []},
            guilds: [],
            show_delete_modal: false
@@ -133,6 +134,7 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
   defp tab_label(:guild), do: "Guild"
   defp tab_label(:events), do: "Events & Challenges"
   defp tab_label(:mail), do: "Mail"
+  defp tab_label(:market), do: "Marketplace"
   defp tab_label(:services), do: "Services"
   defp tab_label(:paths), do: "Paths"
   defp tab_label(:instances), do: "Instances"
@@ -169,6 +171,7 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
   end
   defp render_tab_content(%{active_tab: :social} = assigns), do: render_social(assigns)
   defp render_tab_content(%{active_tab: :mail} = assigns), do: render_mail(assigns)
+  defp render_tab_content(%{active_tab: :market} = assigns), do: render_market(assigns)
   defp render_tab_content(%{active_tab: :services} = assigns), do: render_services(assigns)
   defp render_tab_content(%{active_tab: :paths} = assigns), do: render_paths(assigns)
 
@@ -630,6 +633,67 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
     """
   end
 
+  # Marketplace Tab: the character's orders, auctions and recent trades, read-only
+  defp render_market(assigns) do
+    ~H"""
+    <div class="card bg-base-100 shadow-xl" id="market-tab">
+      <div class="card-body space-y-4">
+        <h2 class="card-title">Marketplace</h2>
+        <p class="text-sm text-base-content/70">
+          Orders and listings are made, bid on and cancelled in game at a commodities broker or an auctioneer.
+          Proceeds, refunds and goods arrive by mail. This is a read-only copy.
+        </p>
+
+        <h3 class="font-semibold">Commodity orders</h3>
+        <p :if={@market.orders == []} class="text-base-content/50" id="market-no-orders">No open orders</p>
+        <table :if={@market.orders != []} class="table table-sm" id="market-orders">
+          <thead><tr><th>Item</th><th>Side</th><th>Left</th><th>Per unit</th><th>Expires</th></tr></thead>
+          <tbody>
+            <tr :for={o <- @market.orders}>
+              <td>{BezgelorWorld.Marketplace.Rules.item_name(o.item_id)}</td>
+              <td>{o.side}</td>
+              <td>{o.remaining} / {o.quantity}</td>
+              <td>{o.unit_price} c</td>
+              <td>{Calendar.strftime(o.expires_at, "%d %b %H:%M")}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="font-semibold">Auctions</h3>
+        <p :if={@market.auctions == []} class="text-base-content/50" id="market-no-auctions">No open auctions</p>
+        <table :if={@market.auctions != []} class="table table-sm" id="market-auctions">
+          <thead><tr><th>Item</th><th>Role</th><th>Min bid</th><th>Buyout</th><th>Leading bid</th><th>Expires</th></tr></thead>
+          <tbody>
+            <tr :for={a <- @market.auctions}>
+              <td>{a.quantity} x {BezgelorWorld.Marketplace.Rules.item_name(a.item_id)}</td>
+              <td>{if a.seller_id == @character.id, do: "seller", else: "leading bidder"}</td>
+              <td>{a.min_bid} c</td>
+              <td>{if a.buyout > 0, do: "#{a.buyout} c", else: "-"}</td>
+              <td>{if a.current_bid > 0, do: "#{a.current_bid} c", else: "-"}</td>
+              <td>{Calendar.strftime(a.expires_at, "%d %b %H:%M")}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="font-semibold">Recent commodity trades</h3>
+        <p :if={@market.trades == []} class="text-base-content/50" id="market-no-trades">No trades yet</p>
+        <table :if={@market.trades != []} class="table table-sm" id="market-trades">
+          <thead><tr><th>When</th><th>Item</th><th></th><th>Units</th><th>Per unit</th></tr></thead>
+          <tbody>
+            <tr :for={t <- @market.trades}>
+              <td>{Calendar.strftime(t.at, "%d %b %H:%M")}</td>
+              <td>{BezgelorWorld.Marketplace.Rules.item_name(t.item_id)}</td>
+              <td>{if t.buyer_id == @character.id, do: "bought", else: "sold"}</td>
+              <td>{t.quantity}</td>
+              <td>{t.unit_price} c</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    """
+  end
+
   # Mail Tab: what the character's inbox holds, read-only
   defp render_mail(assigns) do
     ~H"""
@@ -886,6 +950,21 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
     assign(socket, mails: mails, mail_now: now)
   end
 
+  # Open commodity orders, the auctions listed or led, and the last trades (read-only; the game's windows are the way to act).
+  defp load_tab_data(socket, :market) do
+    id = socket.assigns.character.id
+    now = DateTime.utc_now()
+
+    assign(socket,
+      market: %{
+        now: now,
+        orders: BezgelorDb.Marketplace.owned_orders(id, now),
+        auctions: BezgelorDb.Marketplace.owned_auctions(id, now),
+        trades: BezgelorDb.Marketplace.character_trades(id, 20)
+      }
+    )
+  end
+
   defp load_tab_data(socket, :guild),
     do: assign(socket, guilds: BezgelorWorld.Portal.player_guilds(socket.assigns.character.id))
 
@@ -921,7 +1000,7 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
   # Event handlers
   @impl true
   def handle_event("switch_tab", %{"tab" => tab}, socket)
-      when tab in ["overview", "inventory", "currencies", "duels", "guild", "events", "mail", "services", "instances", "housing", "tradeskills", "paths", "achievements", "titles", "reputation", "lore", "zones", "npe", "abilities", "social", "wardrobe", "pets", "account"] do
+      when tab in ["overview", "inventory", "currencies", "duels", "guild", "events", "mail", "market", "services", "instances", "housing", "tradeskills", "paths", "achievements", "titles", "reputation", "lore", "zones", "npe", "abilities", "social", "wardrobe", "pets", "account"] do
     tab = String.to_existing_atom(tab)
 
     socket =

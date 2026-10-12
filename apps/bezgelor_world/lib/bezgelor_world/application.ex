@@ -56,6 +56,8 @@ defmodule BezgelorWorld.Application do
       BezgelorWorld.Housing.Invites,
       # Mail across characters and zones: pushes, timed delivery, expiry, send rate limit
       BezgelorWorld.Mail.Service,
+      # Ends commodity orders and auctions whose time is up (everything it ends is in the database)
+      BezgelorWorld.Marketplace.Sweeper,
       # Recent loot hand-outs for the portal (an ETS window the zones write to)
       BezgelorWorld.Loot.DropLog,
       # Per-player progression (achievements, titles, reputation): trackers are
