@@ -34,7 +34,7 @@ defmodule BezgelorWorld.Handler.TradeskillHandler do
   import BezgelorWorld.Handler.TradeskillHandler.Macros
 
   alias BezgelorProtocol.Packets.World.ClientTradeskills
-  alias BezgelorWorld.{Crafting, Housing, Tradeskills}
+  alias BezgelorWorld.{Crafting, Housing, Runecrafting, Tradeskills}
   alias BezgelorWorld.SupplySatchel.Moves
 
   require Logger
@@ -48,6 +48,10 @@ defmodule BezgelorWorld.Handler.TradeskillHandler do
   message(SimpleCraft, :client_crafting_simple_craft)
   message(ComplexCraft, :client_crafting_complex_craft)
   message(Abandon, :client_crafting_abandon)
+  message(RuneInstall, :client_crafting_rune_install)
+  message(RuneSlotClear, :client_crafting_rune_slot_clear)
+  message(RuneSlotAdd, :client_crafting_rune_slot_add)
+  message(RuneSlotReroll, :client_crafting_rune_slot_reroll)
   message(MoveToSatchel, :client_item_move_to_supply_satchel)
   message(MoveFromSatchel, :client_item_move_from_supply_satchel)
 
@@ -63,6 +67,10 @@ defmodule BezgelorWorld.Handler.TradeskillHandler do
       {:client_crafting_simple_craft, SimpleCraft},
       {:client_crafting_complex_craft, ComplexCraft},
       {:client_crafting_abandon, Abandon},
+      {:client_crafting_rune_install, RuneInstall},
+      {:client_crafting_rune_slot_clear, RuneSlotClear},
+      {:client_crafting_rune_slot_add, RuneSlotAdd},
+      {:client_crafting_rune_slot_reroll, RuneSlotReroll},
       {:client_item_move_to_supply_satchel, MoveToSatchel},
       {:client_item_move_from_supply_satchel, MoveFromSatchel}
     ]
@@ -106,6 +114,10 @@ defmodule BezgelorWorld.Handler.TradeskillHandler do
   def run(ctx, :client_crafting_simple_craft, message), do: ctx |> Crafting.complete(:grid, station(message)) |> or_fail(ctx, message)
   def run(ctx, :client_crafting_complex_craft, message), do: ctx |> Crafting.complete(:circuit, station(message)) |> or_fail(ctx, message)
   def run(ctx, :client_crafting_abandon, _message), do: Crafting.abandon(ctx)
+  def run(ctx, :client_crafting_rune_install, message), do: ctx |> Runecrafting.install(message) |> rune_reply(ctx)
+  def run(ctx, :client_crafting_rune_slot_clear, message), do: ctx |> Runecrafting.clear(message) |> rune_reply(ctx)
+  def run(ctx, :client_crafting_rune_slot_add, message), do: ctx |> Runecrafting.add_slot(message) |> rune_reply(ctx)
+  def run(ctx, :client_crafting_rune_slot_reroll, message), do: ctx |> Runecrafting.reroll(message) |> rune_reply(ctx)
   def run(ctx, :client_item_move_to_supply_satchel, message), do: Moves.to_satchel(ctx.character, message)
   def run(ctx, :client_item_move_from_supply_satchel, message), do: Moves.from_satchel(ctx.character, message)
 
@@ -116,6 +128,22 @@ defmodule BezgelorWorld.Handler.TradeskillHandler do
   defp or_fail({:error, _reason}, ctx, message) do
     BezgelorDb.Tradeskills.put_current_craft(ctx.character.id, nil)
     {:ok, [%BezgelorProtocol.Packets.World.Tradeskills.ServerCraftingFinish{pass: false, schematic_id: message.schematic_id}]}
+  end
+
+  # Rune messages answer with ServerTradeskillSigilResult (the refusal's reason, or Success after the
+  # item's new state); a changed equipped item changes the character's properties.
+  defp rune_reply({:ok, packets, equipped?}, ctx) do
+    if equipped?, do: refresh_equipment(ctx.session)
+    {:ok, packets}
+  end
+
+  defp rune_reply({:error, reason}, _ctx), do: {:ok, [Runecrafting.result_packet(reason)]}
+
+  defp refresh_equipment(session) do
+    with world_id when not is_nil(world_id) <- session[:world_id],
+         guid when not is_nil(guid) <- session[:entity_guid] do
+      BezgelorWorld.Zone.Instance.refresh_equipment({world_id, session[:instance_id] || 1}, guid)
+    end
   end
 
   # A station unit id of 0 means "the one the craft started at".

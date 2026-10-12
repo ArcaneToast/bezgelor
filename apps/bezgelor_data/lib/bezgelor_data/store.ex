@@ -255,6 +255,7 @@ defmodule BezgelorData.Store do
     :salvage_exceptions,
     :item_qualities,
     :item_rune_instances,
+    :item_rune_links,
     # Vendor prices (Item2 currency costs) and NexusForever world-DB vendors
     # (entity_vendor*, keyed by creature id)
     :item_vendor_prices,
@@ -2425,6 +2426,7 @@ defmodule BezgelorData.Store do
       fn -> load_client_table(:salvage_exceptions, "SalvageException.json", "salvageexception") end,
       fn -> load_client_table(:item_qualities, "ItemQuality.json", "itemquality") end,
       fn -> load_client_table(:item_rune_instances, "ItemRuneInstance.json", "itemruneinstance") end,
+      fn -> load_client_table(:item_rune_links, "Item2RuneInstance.json", "item2runeinstance") end,
       fn -> load_client_table(:item_vendor_prices, "Item2VendorPrice.json", "item2vendorprice") end,
       fn -> load_client_table(:entity_vendors, "entity_vendors.json", "entity_vendors") end,
       fn -> load_client_table(:account_currency_types, "AccountCurrencyType.json", "accountcurrencytype") end,

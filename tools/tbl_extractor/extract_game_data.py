@@ -410,6 +410,16 @@ TABLE_CONFIG = {
                         'compact': True},
     'ItemRuneInstance.tbl': {'output': 'ItemRuneInstance.json', 'key': 'itemruneinstance',
                              'transform': lambda records: records, 'compact': True},
+    # The items with fixed rune sockets (Item2.itemRuneInstanceId -> ItemRuneInstance).
+    'Item2RuneInstance': {
+        'source': 'Item2.tbl',
+        'output': 'Item2RuneInstance.json',
+        'key': 'item2runeinstance',
+        'transform': lambda records: [
+            select_fields(r, ['ID', 'itemRuneInstanceId'])
+            for r in records if r.get('itemRuneInstanceId')],
+        'compact': True
+    },
     # The creatures tradeskills use: harvest nodes (tradeskillHarvestingInfoId),
     # crafting stations (tradeSkillIdStation) and tradeskill trainers
     # (tradeSkillIdTrainer).

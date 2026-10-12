@@ -413,6 +413,7 @@ defmodule BezgelorDb.Inventory do
     * `{:quantity, item, n}` - new stack count
     * `{:max_stack, item, n}` - for an equipped bag, its size (MaxStackCount)
     * `{:durability, item, n}` - new durability (percent of the item's maximum)
+    * `{:attrs, item, attrs}` - new `circuit` / `runes` state
     * `{:delete, item}`
     * `{:insert, attrs}` - a new item (`InventoryItem.changeset/2` attrs)
 
@@ -451,6 +452,10 @@ defmodule BezgelorDb.Inventory do
           {1, _} =
             InventoryItem |> where([i], i.id == ^item.id) |> Repo.update_all(set: [durability: n])
 
+          acc
+
+        {:attrs, item, attrs}, acc ->
+          {1, _} = InventoryItem |> where([i], i.id == ^item.id) |> Repo.update_all(set: Map.to_list(attrs))
           acc
 
         {:delete, item}, acc ->

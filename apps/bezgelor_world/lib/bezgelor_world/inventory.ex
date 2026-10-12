@@ -667,6 +667,38 @@ defmodule BezgelorWorld.Inventory do
   def set_stack_count(model, item, count, reason \\ :no_reason),
     do: stack_count_update(model, item, count, reason)
 
+  @doc """
+  Change an item's stored state (`circuit`, `runes`): the model keeps it, the
+  database is updated on commit and the client gets the item again (a
+  ServerItemAdd for its guid replaces it, `ItemModified`).
+  """
+  @spec set_attrs(t(), map(), map()) :: t()
+  def set_attrs(model, item, attrs) do
+    item = %{item | stored: Map.merge(item.stored, attrs)}
+    model |> put(item) |> push({:item_resend, item.id})
+  end
+
+  # ServerItemAdd for an item as it is now in the model.
+  defp resend(model, guid) do
+    item = get_item_by_guid(model, guid)
+    stored = item.stored
+
+    ServerItemAdd.from_db(
+      %{
+        id: item.id,
+        item_id: item.item_id,
+        container_type: Enum.find_value(@containers, fn {loc, type} -> if loc == item.location, do: type end),
+        slot: item.index,
+        quantity: item.quantity,
+        charges: Map.get(stored, :charges) || 0,
+        durability: Map.get(stored, :durability) || 100,
+        circuit: Map.get(stored, :circuit),
+        runes: Map.get(stored, :runes)
+      },
+      :no_reason
+    )
+  end
+
   @doc "Slots free in a location."
   def free_slots(model, location), do: slots_remaining(model, location)
 
@@ -738,7 +770,14 @@ defmodule BezgelorWorld.Inventory do
                 do: [{:durability, before.stored, now.stored.durability}],
                 else: []
 
-            place ++ quantity ++ bag_size ++ durability
+            attrs =
+              for key <- [:circuit, :runes], Map.get(now.stored, key) != Map.get(before.stored, key), into: %{} do
+                {key, Map.get(now.stored, key)}
+              end
+
+            attrs = if attrs == %{}, do: [], else: [{:attrs, before.stored, attrs}]
+
+            place ++ quantity ++ bag_size ++ durability ++ attrs
         end
       end)
 
@@ -796,6 +835,7 @@ defmodule BezgelorWorld.Inventory do
       packets =
         Enum.map(model.packets, fn
           {:item_add, ref, reason} -> ServerItemAdd.from_db(Map.fetch!(ids, ref), reason)
+          {:item_resend, guid} -> resend(model, guid)
           packet -> packet
         end)
 

@@ -51,10 +51,10 @@ defmodule BezgelorDb.Schema.InventoryItem do
     # Charges for consumables
     field :charges, :integer
 
-    # Crafted gear: the circuit choices (BezgelorWorld.Crafting.Circuit) and the
-    # rune installed in each rune slot (0 = empty; BezgelorWorld.Runecrafting)
+    # Crafted gear: the circuit choices (BezgelorWorld.Crafting.Circuit); engraved
+    # gear: %{"slots" => [type], "installed" => [rune item id or 0]} (BezgelorWorld.Runecrafting)
     field :circuit, :map
-    field :runes, {:array, :integer}
+    field :runes, :map
 
     timestamps(type: :utc_datetime)
   end

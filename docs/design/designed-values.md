@@ -2531,6 +2531,43 @@ salvaged (Salvage and SalvageException) and the crit chance
   "salvage all" are native confirm-button actions); salvage is run by
   `!tradeskill salvage <itemId>` until it is found. Status: open.
 
+### Runecrafting (#115)
+
+Research: `docs/research/2026-10-11-crafting.md`, section 11. The messages,
+the result codes, the slot encoding in the item message (three bits per slot
+from bit 7 of RandomGlyphData, the runes in Glyphs), the rune elements (by
+Item2Type) and the slots per quality (ItemQuality `defaultRunes`/`maxRunes`)
+are the client's. Making a rune is an ordinary auto-craft of the Runecrafting
+schematics (their cost in credits is not charged).
+
+- **A drop's default rune slots are drawn at random, once, from the item's
+  database id** (never Fusion); fixed-socket items (ItemRuneInstance) keep
+  theirs. The client's ItemRuneSlotRandomization table is empty. Where:
+  `BezgelorData.Runes.default_slots/2`. Status: designed.
+- **Only gear of Good quality and better (armour, weapons) carries rune
+  slots** (the table gives 0 maxRunes below). Where: `Runes.gear?/1`. Status:
+  derived.
+- **Credits: recovering a rune costs power level x the quality's
+  runeCostMultiplier x 20 copper, adding a slot x 100 x (slots + 1), rerolling
+  an empty slot x 60.** The client computes its own prices natively
+  (`GetEngravingInfo`) and shows them; these differ. Destroying a rune and
+  installing are free. Where: `Runecrafting.cost/3`. Status: designed; to
+  tune; client check.
+- **Choosing an element (add slot, reroll) and recovering with the group
+  currency cost Service Tokens in the client, which this server does not
+  grant: they answer InsufficientFund**; the random choices are served. Where:
+  `Runecrafting`. Status: designed.
+- **A rune of the same item twice on one item is refused (DuplicateRune);**
+  an occupied slot must be cleared first (RuneExists). Basis: the result
+  codes exist. Where: `Runecrafting.plan_install/3`. Status: derived.
+- **The messages name no station: any crafting or engraving station within
+  reach counts.** Where: `Runecrafting.near_station?/1`. Status: designed.
+- **A slot index in Clear and Reroll is read as 0-based (1-based when that
+  names no valid slot).** The Lua passes 1-based numbers; the native
+  conversion is not known. Status: open; client check.
+- **Set bonuses of set runes are not modelled** (ItemSetBonus); installed runes
+  give their own properties while the item is equipped. Status: open.
+
 ## Marketplace: commodity exchange (CX) and auction house (AH)
 
 Research: `docs/research/2026-10-12-marketplace.md` (every rule labelled

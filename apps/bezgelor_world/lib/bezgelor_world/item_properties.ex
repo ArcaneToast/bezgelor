@@ -55,11 +55,20 @@ defmodule BezgelorWorld.ItemProperties do
   def sum(items) do
     items
     |> Enum.map(fn
-      %{item_id: id} = item -> properties(id, Map.get(item, :circuit))
+      %{item_id: id} = item -> merge(properties(id, Map.get(item, :circuit)), rune_properties(Map.get(item, :runes)))
       id -> properties(id)
     end)
     |> Enum.reduce(%{}, fn props, acc -> Map.merge(acc, props, fn _k, a, b -> a + b end) end)
   end
+
+  defp merge(a, b), do: Map.merge(a, b, fn _k, x, y -> x + y end)
+
+  # The properties of the runes installed in an item (set bonuses are not modelled).
+  defp rune_properties(%{"installed" => installed}) do
+    installed |> Enum.reject(&(&1 == 0)) |> Enum.map(&properties/1) |> Enum.reduce(%{}, &merge/2)
+  end
+
+  defp rune_properties(_), do: %{}
 
   @doc """
   Properties (`%{property_id => value}`) an Item2 id gives when equipped.

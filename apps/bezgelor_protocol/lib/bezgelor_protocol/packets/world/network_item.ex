@@ -162,7 +162,48 @@ defmodule BezgelorProtocol.Packets.World.NetworkItem do
       durability: item.durability
     }
     |> Map.merge(circuit_fields(Map.get(item, :circuit)))
+    |> Map.merge(rune_fields(item))
   end
+
+  @doc """
+  The item message fields of an item's rune slots (`BezgelorData.Runes`):
+
+    * `RandomGlyphData`: the slot types, three bits each from bit 7 (the
+      client reads eight, `FUN_14056a430`); 0 for an item whose sockets are
+      fixed by its ItemRuneInstance (the client knows those);
+    * `Glyphs`: the rune item in each slot (0 for empty), one entry per slot.
+
+  The slots are the stored ones (`item.runes`, once the item was engraved) or
+  the item's default ones, drawn from its database id. Items that cannot carry
+  runes send nothing.
+  """
+  @spec rune_fields(map()) :: map()
+  def rune_fields(%{item_id: item_id} = item) do
+    with {:ok, row} <- BezgelorData.Store.get(:items, item_id),
+         row = Map.put(row, :id, item_id),
+         true <- BezgelorData.Runes.max_for(row) > 0 do
+      fixed? = BezgelorData.Runes.fixed_sockets(item_id) != nil
+
+      {slots, installed} =
+        case Map.get(item, :runes) do
+          %{"slots" => slots, "installed" => installed} -> {slots, installed}
+          _ -> slots = BezgelorData.Runes.default_slots(row, Map.get(item, :id, 0)); {slots, List.duplicate(0, length(slots))}
+        end
+
+      glyph_data =
+        if fixed? do
+          0
+        else
+          slots |> Enum.take(8) |> Enum.with_index() |> Enum.reduce(0, fn {t, i}, acc -> Bitwise.bor(acc, Bitwise.bsl(Bitwise.band(t, 7), 7 + 3 * i)) end)
+        end
+
+      %{random_glyph_data: glyph_data, glyphs: Enum.take(installed, 8)}
+    else
+      _ -> %{}
+    end
+  end
+
+  def rune_fields(_), do: %{}
 
   @doc """
   The item message fields of a crafted item's circuit data

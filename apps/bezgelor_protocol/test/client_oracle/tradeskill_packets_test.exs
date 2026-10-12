@@ -233,6 +233,45 @@ defmodule BezgelorProtocol.ClientOracle.TradeskillPacketsTest do
       assert {:ok, %{tradeskill_id: 2}} = ClientTradeskills.read(:client_tradeskill_reset_talents, bin([{2, 32}]))
     end
 
+    test "runes: ClientCraftingRuneInstall (0x085B), RuneSlotClear (0x085A), RuneSlotAdd (0x0859), RuneSlotReroll (0x085C)" do
+      assert {:ok, %{item_guid: 77, rune_item_ids: [78_240, 0, 78_242]}} =
+               ClientTradeskills.read(:client_crafting_rune_install, bin([{77, 64}, {3, 32}, {78_240, 32}, {0, 32}, {78_242, 32}]))
+
+      assert {:ok, %{item_guid: 77, slot_index: 2, recover: true, use_group_currency: false}} =
+               ClientTradeskills.read(:client_crafting_rune_slot_clear, bin([{77, 64}, {2, 32}, {1, 1}, {0, 1}]))
+
+      assert {:ok, %{item_guid: 77, not_fusion: true, rune_type: 9}} =
+               ClientTradeskills.read(:client_crafting_rune_slot_add, bin([{77, 64}, {1, 1}, {9, 5}]))
+
+      assert {:ok, %{item_guid: 77, slot_index: 1, rune_type: 0}} =
+               ClientTradeskills.read(:client_crafting_rune_slot_reroll, bin([{77, 64}, {1, 32}, {0, 5}]))
+
+      # more runes than any item has slots is refused
+      assert {:error, _} = ClientTradeskills.read(:client_crafting_rune_install, bin([{77, 64}, {99, 32}]))
+    end
+
+    test "ServerItemAdd (0x0111) of engraved gear: slot types in RandomGlyphData, the runes in Glyphs" do
+      alias BezgelorProtocol.Packets.World.ServerItemAdd
+
+      stored = %{
+        id: 92,
+        item_id: 1219,
+        container_type: :equipped,
+        slot: 1,
+        quantity: 1,
+        charges: 0,
+        durability: 100,
+        runes: %{"slots" => [4, 2, 7], "installed" => [78_240, 0, 0]}
+      }
+
+      packet = ServerItemAdd.from_db(stored)
+      assert packet.glyphs == [78_240, 0, 0]
+      assert packet.random_glyph_data == Bitwise.bsl(4, 7) + Bitwise.bsl(2, 10) + Bitwise.bsl(7, 13)
+      payload = ClientOracle.encode(ServerItemAdd, packet)
+      assert :ok = ClientOracle.accepts?(:server_item_add, payload)
+      assert {:error, _} = ClientOracle.accepts?(:server_item_add, cut(payload))
+    end
+
     test "supply satchel: ClientItemMoveToSupplySatchel (0x012A), ClientItemMoveFromSupplySatchel (0x0184)" do
       assert {:ok, %{item_guid: 99, amount: 20}} =
                ClientTradeskills.read(:client_item_move_to_supply_satchel, bin([{99, 64}, {20, 32}]))
