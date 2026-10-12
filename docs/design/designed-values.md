@@ -4252,6 +4252,22 @@ the values are `Pvp.Rules.hold/0` (config `:pvp_hold` overrides each).
   the match to 10 minutes and the wave to 10 s.** Basis: designed for testing
   with few players. Where: `Matching.Commands`. Status: designed.
 
+## World bosses: Kraggar (Level 3)
+
+`BezgelorWorld.Scripts.Kraggar` and the `kraggar` block of `world-bosses.json`; research doc
+`docs/research/2026-10-12-kraggar.md`.
+
+- `Damage scale 0.4 on every hit (properties 141-143 times 0.4, and the raid-wide pulses the script deals)` — the 20-bot simulated group (level 50, purple gear) kills him in about 7 minutes with 5 deaths; at 1.0 it dies in under 3 minutes, at 0.25 nobody dies; the real client formula matches retail at level 50 (Torrent about 20k), so this stands in for what the bots lack (shields, tiered abilities, defensive cooldowns, call-outs) — `world-bosses.json` (`kraggar.script.encounter.tuning`) — guess, to tune in the client
+- `Health: the client formula's 14,264,587, no tuning` — 20 bots deal about 40,000 damage a second together, so the formula gives a 5-7 minute kill; retail health is unpublished — `world-bosses.json` — derived, guess for the target
+- `Leash 100 (the generic encounter default is 60)` — a group dodging fields and telegraphs drew him 50-80 m from his spawn and the generic 60 reset him at 12% health; the event area is 44.2 m — `world-bosses.json` — guess
+- `Interrupt armor: infinite normally, 3 while an earthquake is cast, 5 while Boulder Collapse is cast` — the client gave these two casts their own Moment of Opportunity spells (83016, 83048), so they are interruptible; the numbers are not published — `Scripts.Kraggar:@quake_armor, @collapse_armor` — guess
+- `An interrupted earthquake or Collapse gives his Moment of Opportunity spell (83016 for 5 s, 83048 for 4 s), on top of the combat rules' generic one` — the client's spells name them "MoO - Earthquake" and "MoO - Collapse" — `Scripts.Kraggar.moment/3` — derived
+- `An earthquake that completes shakes every player within 30 m once a second for its channel (7, 8, 9 or 10 s), 1.2 x assault power a pulse, armor applied` — the pipeline would hit nobody for a telegraph-less spell cast on himself (#182); coefficient, range and channel are the spell's — `Scripts.Kraggar.quake_pulse/2` — designed delivery, derived values
+- `A completed Boulder Collapse hits every player in the zone with Rending Tremor, 3.5 x assault power, armor applied` — the Collapse proxies the spell (range 200) with no telegraph (#182) — `Scripts.Kraggar.completed/3` — designed delivery, derived values
+- `Seized Earth: a field of 4 m for 45 s where each Rock Toss lands, ticking 2.0 x assault power every 0.5 s on players inside, armor applied; an invisible creature (26762, "Kraggar Cloud", level 50) casts the spell once for the telegraph and the first hit` — the spell's Damage row has a tick time but the pipeline evaluates telegraphs once (#182); the snare after the first cast is not applied — `Scripts.Kraggar.field_start/2, field_tick/2` — designed delivery, derived values
+- `Scripted spawns take a level: a world boss the level in its `creatures` row (Kraggar 50), an add its owner's level, unless the spawn names one` — without a captured Level stat the template placeholder gave a random level 1-50 for tiers above 4 (Kraggar spawned at level 11) — `Script.EncounterSpec.world_boss/3`, `Zone.ScriptHooks.owner_level/2` — designed (bug fix)
+- `A world boss's `script.module` runs the fight instead of the generic runner` — as for dungeon encounters — `Script.Registry.boss_binding/2` — designed
+
 ## Encounter simulator
 
 `BezgelorWorld.EncounterSim` (Wave E Level 3 tooling); research doc
@@ -4262,6 +4278,14 @@ the values are `Pvp.Rules.hold/0` (config `:pvp_hold` overrides each).
 - `Bots have unlimited resources, act every 400 ms, run at 7 m/s, wait 2 s after the tank engages, step out of a telegraph with chance 0.7 when its cast gives 0.5 s or more, heal below 95%, interrupt whatever they attack when its interrupt armor isn't infinite` — a competent pick-up group's habits; resources unlimited so output is paced by cooldowns and cast times — `EncounterSim.Bot` — designed
 - `A wipe: the boss resets (up to 20 s), the bots wake at full health at their start; up to 3 pulls of 10 minutes` — `EncounterSim.run/1` — designed
 - `Kill targets for the published Stormtalon's Lair run: Blade-Wind 5 min, Aethros and Stormtalon 6 min, minibosses 4 min` — retail normal kills took 1.5-4 minutes; the bots are not players — `test/encounter_sim/stormtalons_lair_sim_test.exs` — designed
+- `Raid groups (EncounterSim.Raid): 1 tank, 2 from 15 players; one healer per 8 players (at least 1); the rest damage; classes rotate (tanks Warrior and Stalker, healers Medic, Esper and Spellslinger, damage Stalker, Spellslinger, Engineer, Esper, Warrior); a group of 5 is the dungeon group` — scales the official "balanced for 20: 1-2 tanks, 2-3 healers, the rest damage" (reference: the 2015 world boss post) to any size — `EncounterSim.Raid.composition/1` — designed (reference-based)
+- `Late joiners: bots entering the zone N seconds after the pull, every fifth a healer, the rest damage; they leave on a wipe and enter again on the next pull` — a world boss is joined mid-fight; the zone's `enter/4` is the same call a login makes — `EncounterSim.Raid.joiners/1`, `EncounterSim.maybe_join/2` — designed
+- `Gear tiers: quest (green/blue, lowest id; the dungeon default), dungeon (purple, highest item power per slot; a Warrior at 50 has 46,000 health and 10,000 armor), raid (orange). A world boss run uses dungeon` — world bosses were done with veteran-dungeon gear at 50; quality ids 4 and 5 are Excellent and Superb — `EncounterSim.Kit.gear/3` — designed
+- `Raid start spots: columns of ten, 2 m apart, 3 m between columns, 28 m from the boss; in the fight a raid of more than 8 takes nine arc slots 0.3 rad apart on the boss's back half and a further ring (1.5 m melee, 2 m ranged) for every nine` — keeps twenty bots off one spot and out of his front cone — `EncounterSim.start_for/2`, `Strategy.default_position/2` — designed
+- `A boss's persistent ground zones (its script state's hazards) are red circles for the bots: they step out of them (the same 0.7 chance per zone) and keep out` — the client draws them for their whole life; players avoid them — `EncounterSim.ground_hazards/1` — designed
+- `A world boss is summoned through its map script (`summon` signal) in a zone of its own with no instance data; the arrival countdown is shortened to 3 s` — the 120 s wait is not the fight; the synthetic world id keeps runs apart from the real zone's spawns — `EncounterSim.run/1` (`:world_boss`, `:arrival_ms`) — designed
+- `The published Kraggar run: sizes 10, 20 and 30, the 20 with 7 late joiners (4 at 90 s, 3 at 200 s), one pull of up to 585 s each, purple dungeon gear` — a run is one invocation of at most 10 minutes; the sizes show how the boss scales with the group — `test/encounter_sim/kraggar_sim_test.exs` — designed
+- `Kill target for Kraggar: 20 bots kill him within 10 minutes with most of the group alive; 5-15 minutes is the range guessed for a world boss balanced for 20` — no published kill time — `test/encounter_sim/kraggar_sim_test.exs` — guess
 
 ## Logging, testing and tooling
 

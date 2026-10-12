@@ -26,6 +26,7 @@ defmodule BezgelorWorld.Script.RuntimeTest.MapScript do
   def on_signal(:crash, _data, _ctx), do: raise("boom")
   def on_signal(:bad_action, _data, _ctx), do: [{:no_such_action, 1}]
   def on_signal(:spawn, creature_id, _ctx), do: [{:spawn, creature_id, {5.0, 0.0, 5.0}, tag: :adds, count: 2}]
+  def on_signal(:spawn_level, {id, level}, _ctx), do: [{:spawn, id, {5.0, 0.0, 5.0}, tag: :adds, level: level}]
   def on_signal(:yell, text, _ctx), do: [{:yell, {:spawned, :adds}, text}]
   def on_signal(:say_text_id, id, _ctx), do: [{:say, {:spawned, :adds}, {:text_id, id}}]
   def on_signal(:despawn, _data, _ctx), do: [{:despawn, {:spawned, :adds}}]
@@ -57,6 +58,10 @@ defmodule BezgelorWorld.Script.RuntimeTest.CreatureScript do
 
   @impl true
   def on_add_to_map(ctx), do: note(ctx, :spawned)
+
+  @impl true
+  def on_signal(:spawn_kid, id, _ctx), do: [{:spawn, id, :self, tag: :kids}]
+  def on_signal(_name, _data, _ctx), do: :ok
 
   @impl true
   def on_enter_combat(target, ctx), do: {[{:say, :self, "Intruder!"}], push(ctx, {:combat, target})}
@@ -234,6 +239,19 @@ defmodule BezgelorWorld.Script.RuntimeTest do
     assert_action(zone, {:log, :info, ^expected})
     # It doesn't respawn, so its script unloaded.
     refute Enum.any?(script_list(zone), &(&1.owner == guid))
+  end
+
+  test "an add spawned by a creature script fights at its owner's level unless the spawn says otherwise" do
+    zone = zone([{:creature, [@yeti], CreatureScript, nil}])
+    signal(zone, :spawn_level, {@yeti, 17})
+    [parent | _] = creatures_of(zone, @yeti, {5.0, 0.0, 5.0})
+    assert parent.entity.level == 17
+
+    assert eventually(fn -> Enum.any?(script_list(zone), &(&1.name == "CreatureScript" and &1.owner == parent.entity.guid)) end, 1_000)
+    :ok = trigger(zone, "CreatureScript", :on_signal, [:spawn_kid, @yeti])
+
+    kids = eventually(fn -> (list = creatures_of(zone, @yeti, {5.0, 0.0, 5.0})) |> length() > 1 && list end, 2_000)
+    assert Enum.all?(kids, &(&1.entity.level == 17))
   end
 
   test "creature scripts: a creature that loses its target evades, then resets at home" do

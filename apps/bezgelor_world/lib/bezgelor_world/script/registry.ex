@@ -168,7 +168,8 @@ defmodule BezgelorWorld.Script.Registry do
       %{
         type: :creature,
         id: boss.encounter.creature_id,
-        module: BezgelorWorld.Script.Encounter,
+        # A `script.module` runs the fight instead of the generic runner (Kraggar).
+        module: boss.encounter.module || BezgelorWorld.Script.Encounter,
         args: boss.encounter,
         source: "world-bosses.json##{slug}",
         name: boss.encounter.name,

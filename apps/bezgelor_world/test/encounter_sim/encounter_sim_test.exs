@@ -121,4 +121,81 @@ defmodule BezgelorWorld.EncounterSimTest do
     assert %{"schema" => "bezgelor.encounter_sim.v1"} = Jason.decode!(Report.to_json(doc))
     assert Report.markdown(doc) =~ "Arcanist Breeze-Binder"
   end
+
+  describe "raids and the open world" do
+    alias BezgelorWorld.EncounterSim.Raid
+
+    test "a group of n: 1 tank (2 from 15), one healer per 8, the rest damage; 5 is the dungeon group" do
+      assert Raid.composition(5) == EncounterSim.default_group()
+      assert %{tank: 1, healer: 1, dps: 8} = Raid.roles(Raid.composition(10))
+      assert %{tank: 2, healer: 3, dps: 15} = Raid.roles(Raid.composition(20))
+      assert %{tank: 2, healer: 4, dps: 24} = Raid.roles(Raid.composition(30))
+      assert %{tank: 2, healer: 5, dps: 33} = Raid.roles(Raid.composition(40))
+      assert length(Raid.composition(20)) == 20
+      # Every class is brought to a 20-player group.
+      assert Raid.composition(20) |> Enum.map(& &1.class) |> Enum.uniq() |> Enum.sort() == [1, 2, 3, 4, 5, 7]
+    end
+
+    test "late joiners: bots with their join time, a healer in five" do
+      joiners = Raid.joiners([%{at_s: 90, count: 5}, %{at_s: 200, count: 2}])
+      assert length(joiners) == 7
+      assert Enum.map(joiners, & &1.join_at_s) == [90, 90, 90, 90, 90, 200, 200]
+      assert Enum.count(joiners, &(&1.role == :healer)) == 1
+    end
+
+    test "gear tiers: a level-50 dungeon set is far above quest gear" do
+      for class <- [1, 2, 3, 4, 5, 7] do
+        quest = BezgelorWorld.ItemProperties.sum(Enum.map(Kit.gear(class, 50, :quest), & &1.item_id))
+        dungeon = Kit.gear(class, 50, :dungeon)
+        assert length(dungeon) == 7, "class #{class}: #{length(dungeon)} pieces"
+        props = BezgelorWorld.ItemProperties.sum(Enum.map(dungeon, & &1.item_id))
+        assert props[7] > quest[7], "class #{class}: health #{props[7]} vs quest #{quest[7]}"
+      end
+    end
+
+    test "a raid spreads over the boss's back half: twenty bots on twenty different spots" do
+      players =
+        for i <- 0..19, into: %{} do
+          {i + 1, %{guid: i + 1, position: {0.0, 0.0, 0.0}, health: 1, max_health: 1, alive?: true, cooldowns: %{}, role: if(i < 2, do: :tank, else: :dps), index: i}}
+        end
+
+      boss = %{guid: 100, position: {0.0, 0.0, 0.0}, alive?: true}
+      snap = %{boss: boss, players: players, group_size: 20, anchor: {0.0, 0.0, 0.0}}
+
+      spots =
+        for i <- 2..19 do
+          bot = %{guid: i + 1, role: :dps, class: if(rem(i, 2) == 0, do: 1, else: 7), index: i, range: if(rem(i, 2) == 0, do: 3.5, else: 20.0)}
+          Default.position(bot, snap)
+        end
+
+      assert length(Enum.uniq(spots)) == length(spots)
+    end
+
+    test "a short open-world fight: eight bots summon Kraggar, two join mid-fight, he dies and the event ends" do
+      report =
+        EncounterSim.run(
+          world_boss: "kraggar",
+          group_size: 8,
+          joins: [%{at_s: 3, count: 2}],
+          boss_health: 60_000,
+          boss_damage_scale: 0.001,
+          arrival_ms: 300,
+          attempts: 1,
+          time_limit_ms: 90_000
+        )
+
+      assert report.kill, "no kill: #{inspect(report.attempts |> hd() |> Map.drop([:group]), limit: 50)}"
+      assert report.open_world
+      assert report.group_size == 8 and report.joiners == 2
+      [attempt] = report.attempts
+      assert attempt.group_size == 10
+      assert attempt.late_joiners == 2
+      assert Enum.count(attempt.group, & &1.join_at_s) == 2
+      assert %{status: :success} = attempt.event
+      assert Enum.all?(report.group, &(&1.max_health > 30_000)), "level-50 dungeon gear"
+
+      doc = Report.document([report], %{instance: "Kraggar", command: "mix test", commit: "test"})
+      assert Report.markdown(doc) =~ "Kraggar the Earth-Render"
+    end
+  end
 end

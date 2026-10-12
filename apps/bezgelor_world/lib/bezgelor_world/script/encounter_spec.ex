@@ -159,6 +159,7 @@ defmodule BezgelorWorld.Script.EncounterSpec do
       |> Map.fetch!("encounter")
       |> Map.put_new("creature_id", creature_id)
       |> Map.put_new("name", boss["name"])
+      |> Map.put_new("module", script["module"])
       |> parse_encounter()
 
     %{
@@ -169,6 +170,8 @@ defmodule BezgelorWorld.Script.EncounterSpec do
       creature_id: creature_id,
       position: {x / 1, y / 1, z / 1},
       yaw: (lifecycle["yaw"] || 0.0) / 1,
+      # Scripted spawns have no captured Level stat: the boss must say it (the template placeholder is level 11).
+      level: creature_level(encounter, creature_id),
       kill_objective_id: kill && kill["objective_id"],
       countdown_objective_id: countdown && countdown["objective_id"],
       arrival_ms: lifecycle["arrival_countdown_ms"] || boss["arrival_countdown_ms"] || 120_000,
@@ -207,6 +210,16 @@ defmodule BezgelorWorld.Script.EncounterSpec do
     error ->
       Logger.warning("[Script] instance encounter scripts not loaded: #{Exception.message(error)}")
       []
+  end
+
+  # The boss's level from its `creatures` row (`level: [min, max]`, derived).
+  defp creature_level(encounter, creature_id) do
+    encounter
+    |> Map.get("creatures", [])
+    |> Enum.find_value(fn
+      %{"creature_id" => ^creature_id, "level" => [level | _]} when is_integer(level) -> level
+      _ -> nil
+    end)
   end
 
   defp encounter_creature(%{"creature_id" => %{"normal" => id}}), do: id

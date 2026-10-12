@@ -11,11 +11,15 @@ defmodule BezgelorWorld.Script.KraggarTest do
   """
   use BezgelorWorld.ScriptCase, async: false
 
-  alias BezgelorWorld.Script.{Encounter, Registry}
-  alias BezgelorWorld.Scripts.WorldBoss
+  import BezgelorWorld.CombatCase, only: [cast: 4]
+
+  alias BezgelorWorld.Script.Registry
+  alias BezgelorWorld.Scripts.{Kraggar, WorldBoss}
 
   @kraggar 26_732
   @tectonic_fracture 83_073
+  @kick 38_017
+  @cloud 26_762
 
   setup do
     boss = Map.fetch!(Registry.world_bosses(), "kraggar")
@@ -25,7 +29,7 @@ defmodule BezgelorWorld.Script.KraggarTest do
     encounter = %{boss.encounter | abilities: abilities}
     boss = %{boss | arrival_ms: 200, encounter: encounter}
 
-    zone = start_zone(scripts: [{:map, :all, WorldBoss, boss}, {:creature, [@kraggar], Encounter, encounter}])
+    zone = start_zone(scripts: [{:map, :all, WorldBoss, boss}, {:creature, [@kraggar], Kraggar, encounter}])
     {:ok, zone: zone, boss: boss}
   end
 
@@ -33,6 +37,8 @@ defmodule BezgelorWorld.Script.KraggarTest do
     assert boss.public_event_id == 169
     assert boss.creature_id == @kraggar
     assert boss.kill_objective_id == 506
+    # Scripted spawns have no captured level: the boss says it (the template placeholder is level 11).
+    assert boss.level == 50
     assert {x, _, _} = boss.position
     assert_in_delta x, 3536.93, 0.01
     assert Enum.map(boss.encounter.phases, & &1.health_below) == [100.0, 75.0, 50.0, 25.0]
@@ -42,12 +48,12 @@ defmodule BezgelorWorld.Script.KraggarTest do
 
     # The registry binds both scripts from the JSON.
     assert {WorldBoss, %{slug: "kraggar"}} = Enum.find(Registry.lookup(:map, 51), &(elem(&1, 0) == WorldBoss))
-    assert [{Encounter, %{creature_id: @kraggar}}] = Registry.lookup(:creature, @kraggar)
+    assert [{Kraggar, %{creature_id: @kraggar}}] = Registry.lookup(:creature, @kraggar)
   end
 
   defp summon(zone, boss, opts \\ []) do
     {x, y, z} = boss.position
-    player = enter(zone, connection(), Keyword.merge([position: {x + 6.0, y, z}, health: 50_000_000], opts))
+    player = enter(zone, connection(), Keyword.merge([position: {x + 6.0, y, z}, health: 50_000_000], opts)) |> tough(zone)
     :ok = trigger(zone, "WorldBoss(kraggar)", :on_signal, [:summon, nil])
 
     assert %{169 => %{status: :active}} = public_events(zone)
@@ -61,7 +67,7 @@ defmodule BezgelorWorld.Script.KraggarTest do
   defp match_list(_), do: nil
 
   defp encounter_state(zone, guid) do
-    id = Enum.find(script_list(zone), &(&1.owner == guid and &1.module == Encounter)).id
+    id = Enum.find(script_list(zone), &(&1.owner == guid and &1.module == Kraggar)).id
     {:ok, state} = Instance.scripts(zone, {:state, id})
     state
   end
@@ -75,6 +81,7 @@ defmodule BezgelorWorld.Script.KraggarTest do
   test "summon, spawn, abilities on timers, phases at 75/50/25%, kill credit and the event completes", %{zone: zone, boss: boss} do
     {player, guid} = summon(zone, boss)
     assert script_state(zone, "WorldBoss(kraggar)").phase == :active
+    assert Instance.get_creature(zone, guid).entity.level == 50
 
     # The public event's tracker (BezgelorWorld.Zone.PublicEvents): the player
     # in the area joined when the event started (before the boss appeared);
@@ -134,6 +141,160 @@ defmodule BezgelorWorld.Script.KraggarTest do
     assert again.entity.guid != guid
     assert again.entity.health == again.entity.max_health
     assert %{169 => %{status: :active}} = public_events(zone)
+  end
+
+  # (A level-3 default entity: a raid boss's health pool for the player.)
+  defp tough(player, zone) do
+    :ok = Instance.update_entity(zone, player, &%{&1 | health: 50_000_000, max_health: 50_000_000})
+    player
+  end
+
+  # A boss whose rotation never fires on its own (the tests call the timers).
+  defp start_quiet do
+    boss = Map.fetch!(Registry.world_bosses(), "kraggar")
+    abilities = Enum.map(boss.encounter.abilities, &%{&1 | first_ms: 3_600_000, every_ms: 3_600_000, jitter_ms: 0})
+    encounter = %{boss.encounter | abilities: abilities}
+    boss = %{boss | arrival_ms: 200, encounter: encounter}
+    zone = start_zone(scripts: [{:map, :all, WorldBoss, boss}, {:creature, [@kraggar], Kraggar, encounter}])
+    {zone, boss}
+  end
+
+  defp warriors(zone, boss, n) do
+    {x, y, z} = boss.position
+
+    for i <- 1..n do
+      enter(zone, connection(), id: 7_900 + i, position: {x + 5.0 + i * 0.2, y, z}, login: false, health: 50_000_000, character: [level: 50, class: 1])
+      |> tough(zone)
+    end
+  end
+
+  defp ability_index(boss, spell4_id), do: Enum.find_index(boss.encounter.abilities, &(&1.spell4_id == spell4_id))
+
+  defp fire(zone, guid, name) do
+    id = Enum.find(script_list(zone), &(&1.owner == guid and &1.module == Kraggar)).id
+    Instance.scripts(zone, {:trigger, id, :on_timer, [name, nil]})
+  end
+
+  test "an earthquake can be interrupted (armor 3 while he casts it) and gives his own Moment of Opportunity" do
+    {zone, boss} = start_quiet()
+    [p1 | _] = players = warriors(zone, boss, 5)
+    :ok = trigger(zone, "WorldBoss(kraggar)", :on_signal, [:summon, nil])
+    [kraggar] = eventually(fn -> match_list(creatures_of(zone, @kraggar, boss.position)) end, 2_000)
+    guid = kraggar.entity.guid
+
+    # Out of a quake his armor is infinite: nothing to break.
+    {:ok, :damaged, _} = damage(zone, guid, p1, 1)
+    assert Instance.get_creature(zone, guid).interrupt_armor == -1
+
+    fire(zone, guid, {:ability, ability_index(boss, 66_694)})
+    assert eventually(fn -> Instance.get_creature(zone, guid).interrupt_armor == Kraggar.armor(:quake) end, 1_000)
+    assert encounter_state(zone, guid).casting == :quake
+
+    # Four Kicks: three take his armor, the fourth interrupts (Kick has a cooldown: one each).
+    {bx, by, bz} = Instance.get_creature(zone, guid).entity.position
+
+    for p <- Enum.take(players, 4), do: Instance.player_moved(zone, p, {bx + 2.5, by, bz}, {0.0, 0.0, 0.0})
+    Process.sleep(100)
+    for p <- Enum.take(players, 4), do: cast(zone, p, @kick, guid)
+
+    assert_action(zone, {:cast, :self, 83_016, _})
+    assert eventually(fn -> encounter_state(zone, guid).casting == nil end, 2_000)
+    assert Instance.get_creature(zone, guid).interrupt_armor == -1
+    # The Moment of Opportunity: he takes 50% more (CCState 9 Vulnerability).
+    assert eventually(fn -> 9 in (BezgelorWorld.Spell.Unit.from_creature(Instance.get_creature(zone, guid)).cc_states || []) end, 2_000)
+  end
+
+  test "an earthquake nobody interrupts completes: the armor goes back to infinite" do
+    {zone, boss} = start_quiet()
+    [p1 | _] = warriors(zone, boss, 1)
+    :ok = trigger(zone, "WorldBoss(kraggar)", :on_signal, [:summon, nil])
+    [kraggar] = eventually(fn -> match_list(creatures_of(zone, @kraggar, boss.position)) end, 2_000)
+    guid = kraggar.entity.guid
+    {:ok, :damaged, _} = damage(zone, guid, p1, 1)
+    # Boulder Collapse belongs to the last phase (25%).
+    health_to(zone, guid, p1, 20)
+    assert eventually(fn -> encounter_state(zone, guid).phase == 4 end, 2_000)
+
+    # (He is busy with the phase change's Tectonic Fracture for a moment: the timer tries again.)
+    assert eventually(
+             fn ->
+               fire(zone, guid, {:ability, ability_index(boss, 83_021)})
+               Process.sleep(200)
+               Instance.get_creature(zone, guid).interrupt_armor == Kraggar.armor(:collapse)
+             end,
+             5_000
+           )
+
+    assert encounter_state(zone, guid).casting == :collapse
+    # (The 8.1 s bar, shortened by calling the timer that ends it.)
+    fire(zone, guid, :armor_off)
+    assert eventually(fn -> Instance.get_creature(zone, guid).interrupt_armor == -1 end, 1_000)
+    assert encounter_state(zone, guid).casting == nil
+  end
+
+  defp health(zone, player), do: elem(Instance.get_entity(zone, player), 1).health
+
+  test "an earthquake that completes shakes everyone within 30 m once a second; a Collapse that completes hits the whole zone" do
+    {zone, boss} = start_quiet()
+    [near | _] = warriors(zone, boss, 1)
+    {x, y, z} = boss.position
+    far = enter(zone, connection(), id: 7_990, position: {x + 80.0, y, z}, login: false, character: [level: 50, class: 1]) |> tough(zone)
+    :ok = trigger(zone, "WorldBoss(kraggar)", :on_signal, [:summon, nil])
+    [kraggar] = eventually(fn -> match_list(creatures_of(zone, @kraggar, boss.position)) end, 2_000)
+    guid = kraggar.entity.guid
+    {:ok, :damaged, _} = damage(zone, guid, near, 1)
+
+    near_before = health(zone, near)
+    fire(zone, guid, {:ability, ability_index(boss, 66_694)})
+    assert eventually(fn -> encounter_state(zone, guid).casting == :quake end, 1_000)
+    # (The 3 s bar, shortened.) Then seven pulses, a second apart.
+    fire(zone, guid, :armor_off)
+    assert eventually(fn -> health(zone, near) < near_before - 2_000 end, 3_000)
+    assert eventually(fn -> health(zone, near) < near_before - 8_000 end, 5_000)
+    assert health(zone, far) == 50_000_000, "80 m away is out of the quake's 30 m"
+
+    # The Collapse (last phase): the Tremor reaches the far player too.
+    health_to(zone, guid, near, 20)
+    assert eventually(fn -> encounter_state(zone, guid).phase == 4 end, 2_000)
+    Process.sleep(2_000)
+
+    assert eventually(
+             fn ->
+               fire(zone, guid, {:ability, ability_index(boss, 83_021)})
+               Process.sleep(200)
+               encounter_state(zone, guid).casting == :collapse
+             end,
+             5_000
+           )
+
+    fire(zone, guid, :armor_off)
+    assert eventually(fn -> health(zone, far) < 50_000_000 - 1_000 end, 2_000)
+  end
+
+  test "Rock Toss leaves a Seized Earth field: a cloud casts its spell, players standing in it are hurt every tick, it goes with the boss" do
+    {zone, boss} = start_quiet()
+    [p1 | _] = warriors(zone, boss, 1)
+    :ok = trigger(zone, "WorldBoss(kraggar)", :on_signal, [:summon, nil])
+    [kraggar] = eventually(fn -> match_list(creatures_of(zone, @kraggar, boss.position)) end, 2_000)
+    guid = kraggar.entity.guid
+    {:ok, :damaged, _} = damage(zone, guid, p1, 1)
+
+    {:ok, %{position: spot}} = Instance.get_entity(zone, p1)
+    before = elem(Instance.get_entity(zone, p1), 1).health
+
+    fire(zone, guid, {:ability, ability_index(boss, 64_967)})
+    assert_action(zone, {:cast, :self, 64_967, _})
+    # 1.3 s after the cast the rock has landed: the cloud stands where the player was.
+    assert eventually(fn -> match_list(creatures_of(zone, @cloud, spot, 3.0)) end, 4_000)
+    assert_action(zone, {:cast, {:spawned, _}, 83_070, _})
+    assert map_size(encounter_state(zone, guid).hazards) == 1
+
+    # Standing in it: damage every tick (the player has not moved).
+    assert eventually(fn -> elem(Instance.get_entity(zone, p1), 1).health < before - 5_000 end, 4_000)
+
+    # The boss dies: the field goes with him.
+    {:ok, :killed, _} = damage(zone, guid, p1, 1_000_000_000)
+    assert eventually(fn -> creatures_of(zone, @cloud, spot, 3.0) == [] end, 3_000)
   end
 
   test "the GM despawn signal removes the boss and goes back to idle", %{zone: zone, boss: boss} do

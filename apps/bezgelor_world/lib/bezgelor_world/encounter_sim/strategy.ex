@@ -60,17 +60,24 @@ defmodule BezgelorWorld.EncounterSim.Strategy do
       %{alive?: true, position: bp} ->
         tank = Enum.find(Map.values(snap.players), &(&1.role == :tank and &1.alive?))
         dir = if tank, do: direction(bp, tank.position), else: {1.0, 0.0}
+        {melee_angle, ranged_angle, ring} = spread(bot, Map.get(snap, :group_size, 5))
 
         cond do
-          role == :tank -> offset(bp, dir, 3.0, 0.0)
-          bot.range < 6.0 -> offset(bp, dir, -3.0, (bot.index - 2) * 0.35)
-          true -> offset(bp, dir, -min(bot.range - 2.0, 18.0), (bot.index - 2) * 0.45)
+          role == :tank -> offset(bp, dir, 3.0 + 1.5 * min(bot.index, 1), if(bot.index > 0, do: 0.35, else: 0.0))
+          bot.range < 6.0 -> offset(bp, dir, -3.0 - 1.5 * ring, melee_angle)
+          true -> offset(bp, dir, -min(bot.range - 2.0 - 2.0 * ring, 18.0), ranged_angle)
         end
 
       _ ->
         nil
     end
   end
+
+  # {melee angle, ranged angle, ring}: a group of up to 8 spreads by index as it
+  # always did; a raid (more than 8) takes nine arc slots, 0.3 rad apart, and a
+  # further ring for every nine (the raid's back half, 1.2 rad each way).
+  defp spread(bot, n) when n <= 8, do: {(bot.index - 2) * 0.35, (bot.index - 2) * 0.45, 0}
+  defp spread(bot, _n), do: {(rem(bot.index, 9) - 4) * 0.3, (rem(bot.index, 9) - 4) * 0.3, div(bot.index, 9)}
 
   @doc "The boss when it can be hurt, else the nearest add that can."
   def default_target(_bot, snap) do
