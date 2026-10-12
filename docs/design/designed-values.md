@@ -741,6 +741,16 @@ table or NF data has drop rates) and **to tune**.
   the event id) of every participant who gets the reward (NF has no event
   system feeding quests). Where: `zone/public_events.ex` (the `:reward` item).
   Status: designed.
+- **ClientSideInteraction objectives (type 28, #96)** advance when the player
+  activates a unit of the objective's TargetGroup (like ActivateEntity). Basis:
+  `data` is a ClientSideInteraction id (217: interactionType 5, 5 taps in 3 s;
+  218: hold 8 s; "Rescue Kidnapped Rustics from the cages": TargetGroups 4578
+  and 7243 = Marauder Cage 13677 / 20263), but the cage's own activate spell is
+  the generic instant activation (Spell4 1817, no CSI), and nothing in the
+  client tables says what starts the interaction on the client; counting the
+  activation is the simplest reading and is what the objective text asks for.
+  Where: `quest/objective_rules.ex` (`@csi_objective`). Status: designed,
+  client check pending (does the cage show a CSI window?).
 
 ## Paths
 

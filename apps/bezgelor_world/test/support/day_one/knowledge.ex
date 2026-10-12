@@ -202,6 +202,7 @@ defmodule BezgelorWorld.DayOne.Knowledge do
       type in @activate_group_types -> {:activate, group_members(data)}
       type == 10 -> {:activate, if(creature(data), do: [data], else: group_members(data))}
       type == 21 -> {:activate, [data]}
+      type == 28 and tg != 0 -> {:activate, group_members(tg)}
       type == 32 and tg != 0 -> virtual_collect(tg)
       type == 3 -> {:talk, named}
       type == 18 -> {:talk, group_members(data)}

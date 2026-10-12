@@ -8,7 +8,7 @@ defmodule BezgelorWorld.Quest.EventAndReputationTest do
   alias BezgelorWorld.Quest.{Info, ObjectiveRules, QuestLog}
   alias BezgelorWorld.Zone.PlayerQuests
 
-  defp info(quests \\ []),
+  defp info(quests),
     do: %{character: %{id: nil, level: 8, race: 1, class: 1, faction_id: 167}, quests: QuestLog.new(quests)}
 
   defp quest(id, objectives), do: %{id: id, state: 1, flags: 2, objectives: objectives, reset: nil}
@@ -98,6 +98,28 @@ defmodule BezgelorWorld.Quest.EventAndReputationTest do
       info = info([quest(5655, [0, 0, 0, 0, 0])])
       {info, _} = PlayerQuests.objective(info, 25, 163, 1)
       assert [0, 1, 0, 0, 0] = progress(info, 5655)
+    end
+  end
+
+  describe "ClientSideInteraction objectives (#96)" do
+    test "activating a Marauder Cage of the TargetGroup counts for objective 6181 (type 28)" do
+      # "Tremor Ridge Kidnappings" (4520): 6181 = type 28, data 217, TargetGroup 4578 = Marauder Cage 13677;
+      # the objectives before it (the marker, the cage key) are done.
+      info = info([quest(4520, [1, 1, 0, 0])])
+
+      # A creature outside the group, a kill, and a talk don't count.
+      {info, _} = PlayerQuests.activated(info, 11063)
+      {info, _} = PlayerQuests.creature_killed(info, 13677)
+      {info, _} = PlayerQuests.interacted(info, 13677)
+      assert progress(info, 4520) == [1, 1, 0, 0]
+
+      {info, out} = PlayerQuests.activated(info, 13677)
+      assert progress(info, 4520) == [1, 1, 1, 0]
+      assert Enum.any?(out, &match?({:player, :server_quest_objective_update, _}, &1))
+
+      # The second cage (TargetGroup 7243 = Marauder Cage 20263) is objective 7381, in its own group.
+      {info, _} = PlayerQuests.activated(info, 20263)
+      assert progress(info, 4520) == [1, 1, 1, 1]
     end
   end
 end
