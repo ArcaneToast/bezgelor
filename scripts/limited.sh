@@ -73,9 +73,11 @@ if [ "${LIMIT_HEAVY:-0}" = "1" ] && [ -z "${LIMIT_SLOT_HELD:-}" ]; then
   trap 'rm -f "$waiting_mark"' EXIT
   waited=0
   while :; do
-    # The extra slots first: other sessions on this host flock slot 1 directly,
-    # so ours take slot 1 only when no extra slot has room.
-    for n in $(seq 2 "${LIMIT_SLOTS:-3}") 1; do
+    # Order: slot 2 first; then slot 1, which other sessions flock directly;
+    # then slot 3, which do2-3f's builds use exclusively, so it is ours only as
+    # a last resort.
+    for n in 2 $(seq 4 "${LIMIT_SLOTS:-3}") 1 3; do
+      [ "$n" -le "${LIMIT_SLOTS:-3}" ] || continue
       [ "$n" = 1 ] || room || continue
       exec {slot_fd}>>"$(slot_file "$n")"
       if flock -n "$slot_fd"; then
