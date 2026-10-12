@@ -1,0 +1,271 @@
+# How we build, test and tune instances and bosses
+
+Dungeons, expeditions, raids and world bosses are the part of WildStar the client files tell us least about. The client has the creatures, the spells and the telegraphs; it does not have the spawn lists, the order bosses use their abilities in, how long a fight lasted, or what anything dropped. This page says how we fill that gap, how we test the result without a person at the keyboard, and, boss by boss, how far each fight has got and how sure we are of it. It is written for players who want to know what to expect, for contributors who want to improve a fight, and for anyone curious about how an emulator gets tested.
+
+It builds on the work of the [NexusForever](https://github.com/NexusForever/NexusForever) project, whose message models and captured world data are the foundation under all of it. For where our data differs from retail and how sure we are, see [Bezgelor and WildStar: where we differ](wildstar-delta.md).
+
+## What we build, and how sure we are
+
+Every instance and world boss is built in three levels (master plan, section 11):
+
+1. **Level 1, playable.** Spawns and trash, bosses using their real abilities, phases, an enrage where there is one, loot, entry and exit, lockouts.
+2. **Level 2, faithful.** Every documented mechanic: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides.
+3. **Level 3, tuned.** Timings checked against video, positions refined, health and damage balanced by simulating a group, and headless-group tests end to end.
+
+Every instance and world boss is aimed at Level 2. Level 3 is only for the flagships (Stormtalon's Lair, Genetic Archives and one world boss), because they build the tooling the rest reuse. The **stopping rule** keeps this honest: we stop on a detail when the only evidence left is guesswork, or when it needs a check in the real client. That detail stays labelled **guess**. There is also a time box of about two hours of agent time per instance beyond Level 1, so Level 2 means "everything we could document", not "everything".
+
+### Where the data comes from
+
+* **The client's own tables.** Creature, spell, telegraph, public event and objective rows. A boss's ability list is read from the spell rows whose developer text names the encounter (for example `e444 - Grond - ...`). Creatures link to no spells in the client, so which spells a boss uses is itself something we derive.
+* **NexusForever captures.** Their world database was built from retail captures. It has spawns for some open-world zones and for Evil from the Ether, and nothing for dungeons or raids.
+* **Guides and wikis.** Archived wiki pages, guild guides (Dulfy's veteran guides are the best), patch notes, boss-mod addon source, Jabbithole's archived NPC pages. They give phases, thresholds, interrupt armor and some health values.
+* **Video.** Normal and veteran runs on video show what a fight looks like. See "How we compare with retail" for exactly how little we use them for timing.
+
+### The labels
+
+Every generated record carries one of three labels and a note on its basis ([provenance convention](../design/provenance.md)):
+
+* **reference**: taken straight from a retail source (a client table row used as it is, the NexusForever world database, a cited guide or patch note).
+* **derived**: computed from client data by a rule we wrote. The inputs are retail; the combination is ours.
+* **guess**: extrapolated or designed, with the reasoning in the basis. A boss cadence nobody published is a guess.
+
+Values we chose in code rather than in data are listed in [designed-values.md](../design/designed-values.md). The labelled guesses of every instance are collected in [wildstar-delta.md](wildstar-delta.md).
+
+## How an encounter is tested
+
+Four layers, from cheap to slow. None of them needs a person.
+
+### 1. Zone tests with the client's own parser
+
+Each instance has tests that start a real zone process: the instance's spawns, its map script and its encounter scripts, then drive the boss through its phases and check what happens (a barrier going down, an interrupt breaking a cast, a door opening, a medal being awarded). The packets such a test makes the server send are checked by the **client oracle**: the WildStar client's own message parser, run on our bytes. A packet the real client would reject fails the test. See [the oracle](oracle/README.md).
+
+### 2. Headless end-to-end runs
+
+A headless client logs in through the real protocol (the same login, realm and world servers a player uses), forms a group, enters the instance and fights, with the oracle checking what it receives. Four dungeons (Stormtalon's Lair, Ruins of Kel Voreth, Skullcano, Sanctuary of the Swordmaiden), the expeditions, the battlegrounds and Slaughterdome, and Kraggar have one (`apps/bezgelor_world/test/e2e/`).
+
+What these runs do and do not prove: they prove a group can get in, see the right things, trigger the mechanics and finish the content over the wire. In the Stormtalon's Lair run, for example, the bosses are brought down with a GM damage command and the mechanics that need a strike or an interrupt are triggered on the zone's scripts. The real fights, with every ability on both sides, are the simulator's.
+
+### 3. The encounter simulator
+
+The simulator (`BezgelorWorld.EncounterSim`, `apps/bezgelor_world/lib/bezgelor_world/encounter_sim*`) fights a boss for real, with scripted bots, and measures what happens.
+
+**What it does.**
+
+* Starts a **real zone instance**: the instance's own spawns, map script and encounter scripts, the real spell pipeline for every ability on both sides, the real AI, threat, interrupt armor and Moments of Opportunity. Nothing is faked on the zone's side; the bots use the same public calls a player's connection does (`cast_spell`, `player_moved`).
+* Fields a **bot group** with roles: a tank, a healer and damage dealers, from a Warrior, Medic, Stalker, Spellslinger and Engineer for a dungeon group, and mixed classes for raids.
+* Gives the bots **level-appropriate gear** from the item tables (green and blue quest gear at level 20; purple dungeon gear at level 50, where a Warrior has about 46,000 health and 10,000 armor).
+* Has them **dodge telegraphs and ground zones**: each bot steps out of a telegraph whose cast gives it half a second or more with a chance of 0.7, and keeps out of a boss's persistent ground zones. It has them **interrupt** a cast when the boss's interrupt armor is finite, and **heal** below 95%.
+* Handles **raid sizes** (10, 20, 30 players or any other number; one or two tanks, one healer per eight players, the rest damage) and **mid-fight joiners** (players who enter the zone partway through, as a world boss's crowd does).
+* Runs in real time: a pull lasts as long as it would in the game.
+
+**What it measures.** Time to kill, deaths, wipes (and the reset), the phases reached, which mechanics hit whom and how often, damage dealt and taken per bot, and the Moments of Opportunity created. Each run is written to a dated JSON file (schema `bezgelor.encounter_sim.v1`) and a Markdown report with the command that reproduced it, in [test-reports](test-reports/).
+
+**Known limits** (tracked in [#171](https://github.com/jrimmer/bezgelor/issues/171)):
+
+* The bots have **unlimited resources**. Their damage is paced only by global cooldown, ability cooldowns and cast times, so it is higher than a real player's. Fights end faster than they should.
+* The **healer logic is simple.** The Medic bot spends most of its global cooldowns attacking, because its heals are telegraphs around itself and the bot does not yet choose where to stand to cover the group.
+* Bots **do not use** tier-upgraded abilities, AMPs, defensive cooldowns, call-outs or positional play. Players do.
+* **Damage per mechanic** is not measured yet: the report counts hits per spell, not damage per spell.
+* Runs are slow (a full Stormtalon's Lair report of five encounters, twice each, takes about 25 minutes of real time).
+* The bots are not real characters, so a few database rows (for example public event history) are refused. That is logged and harmless.
+
+Because of those limits, a simulated time is a relative measure that tells us whether a fight is wildly off, not a prediction of what a group of players will do.
+
+### 4. People in the real client
+
+The last layer is the only one that can say whether a fight feels right: whether a telegraph looks like the footage, whether a mechanic is readable, whether a boss is fun. Each instance has a `client-test` issue with the exact steps. See "How to help".
+
+## How tuning is done
+
+Each encounter in an instance's data file has a `tuning` block, per difficulty:
+
+```json
+"tuning": {"normal": {"health": 117600, "damage_scale": 0.08}, "veteran": {"health": 1000000}}
+```
+
+* **Health.** Where a guide, wiki or archived NPC page gives a boss's health, we use it (label reference). Where it does not, the client's creature formula (creature level times the difficulty and tier rows) gives a number, or we set one and label it guess. Stormtalon's Lair uses published numbers (117,600 for Blade-Wind, 137,300 for Aethros, 170,500 for Stormtalon).
+* **Damage scale.** A multiplier on everything the boss deals. Normal-difficulty dungeon bosses use **0.08**.
+
+**Why 0.08.** Found by the simulator ([#169](https://github.com/jrimmer/bezgelor/issues/169)): five level 20 bots in level 18 to 20 green gear (about 11,500 health each) wiped against every Stormtalon's Lair boss within 20 to 90 seconds at the damage the client's creature formula gives, whatever they did. A scale of 0.08 is the value at which the simulated group clears the bosses with few deaths. It is a designed value, labelled as such, not a retail one.
+
+**Was the formula wrong?** We checked, and found no formula bug. With the damage calculator on the real spell rows, the inputs match the client's shape and NexusForever's; one of Aethros's veteran Torrent rows comes out at 20,500 to 28,200 after a level 50 player's armor, against the guide's "about 20k"; and the ratio of a hit to a player's health is the same at level 20 and level 50. What the bots lack that players have is what probably caused the wipes: shields, upgraded abilities and AMPs, defensive cooldowns, call-outs for interrupts and positions, and a healer that heals. So **the damage scale is a tuning knob for what the bots cannot do, not a fix for a formula**, and the per-encounter values stay in `tuning`. We expect them to move toward 1.0 as the simulator learns to play better; #169 stays open for that. One real bug turned up on the way and is fixed: scripted spawns without a captured level took a random level from 1 to 50, so Kraggar spawned at level 11.
+
+**Target kill times.** The Stormtalon's Lair test asserts a kill within 5 minutes for Blade-Wind, 6 for Aethros and Stormtalon, and 4 for the minibosses; these are designed upper bounds, because retail times are only roughly known (next section). For Kraggar the target is a kill by 20 bots within 10 minutes with most of the group alive, inside a 5 to 15 minute range that is a guess. Within those bounds, health stays at the reference value until the simulator models resources; then we retune from a new run.
+
+## How we compare with retail
+
+This is the part to read carefully, because it is easy to overstate.
+
+**Agents cannot watch video.** The work is done by AI agents. They can read a video's title, length and description, and the text of guides, but they cannot see or time footage. So:
+
+* The "retail" kill times in our reports are **estimates**, made from the lengths and descriptions of normal-mode videos and from guide text. They are not measured from footage and not timed against any particular run.
+* Every one is a **guess** in our labelling. The only exception would be a source that states a kill time outright, and for these encounters we have found none.
+* The comparison is a **coarse sanity check**: is the simulated kill within a factor of two or three of "a few minutes", or is it ten seconds or an hour? It is not a timing match.
+
+Exactly what was used:
+
+* **Stormtalon's Lair.** The dungeon doc says normal-mode videos show kills of about 1.5 to 4 minutes per boss and a 25 to 35 minute run, and that no guide gives ability cooldowns. The report's per-boss figures (Blade-Wind 2 to 3 minutes, Aethros 2.5 to 3.5, Stormtalon 3 to 4, minibosses about 1.5) sit inside that span; they are not individually sourced. Only Blade-Wind's carries the words "guess from their length" in the report.
+* **Kraggar.** No retail kill time is published at all. The only retail fact is an official 2015 post saying he was balanced for 20 players. The 5 to 15 minute range is a guess for a boss of that size, and the simulated 6:32 is, in the research doc's words, "a target, not a measurement".
+* **Level 2 dungeons and expeditions.** No retail time is recorded, and none is simulated.
+
+The Stormtalon's Lair report also says that Blade-Wind and Aethros "fall in or near the retail range" and that Stormtalon and the minibosses die "2 to 4 times faster than in the normal-mode videos". Read those as "against our estimate": Aethros at about 2:00 is below his 2.5 to 3.5 minute estimate, not in it, and "the videos" were not timed.
+
+A timed comparison needs a person (or footage with a timestamp). If you have one, see the next section.
+
+<!-- results:begin (generated by tools/community/instance_results.py) -->
+
+## Results
+
+This section is generated. The rows come from the instance data files and from the newest simulator report of each instance in [test-reports](test-reports/); if you rerun a simulation or build more of an instance, regenerate it with `python3 -I tools/community/instance_results.py`.
+
+How to read the columns:
+
+* **Level**: the fidelity level reached (1 playable, 2 faithful, 3 tuned; see above).
+* **Health (data)** and **Damage scale**: the `tuning` of the encounter in the data file, normal difficulty. "client formula" means the health the client's creature tables give, with no override. A damage scale of 0.08 means a boss deals 8% of the damage the client formula gives (see how tuning is done).
+* **Simulated kill**: median and range over the simulator runs of the newest report, and how many of the runs killed the boss. The bots are not players: read it as a relative measure, not a prediction.
+* **Wipes / deaths**: totals over all runs.
+* At Level 2 (not simulated), health is the published figure where a guide gives one and an estimate otherwise (Sanctuary of the Swordmaiden: only the Ravager's veteran health is published), and the damage scale is the 0.08 of Stormtalon's Lair; no simulation has tuned either for these dungeons.
+* **Retail reference (label)**: what the report compares against. Always **guess**: see "How we compare with retail".
+
+## Dungeons
+
+### Stormtalon's Lair (dungeon, level 20)
+
+Fidelity level 3. Simulated with report [stormtalons-lair-sim-2026-10-12.md](test-reports/stormtalons-lair-sim-2026-10-12.md) (commit `09616f24`), 2026-10-12.
+
+| Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
+|---|---:|---:|---:|---|---|---|---|
+| Blade-Wind the Invoker | 3 | 117,600 | 0.08 | 2:47 (2:16 to 3:18), 2 of 2 killed | 0 / 0 | 2-3 min (normal-mode videos, guess from their length); label: guess | #179, #169, #170, #171, #168 |
+| Aethros | 3 | 137,300 | 0.08 | 1:58 (1:57 to 2:00), 2 of 2 killed | 0 / 2 | 2.5-3.5 min, two Tempests; label: guess | #179, #169, #170, #171, #168 |
+| Stormtalon | 3 | 170,500 | 0.08 | 0:51 (0:43 to 0:59), 2 of 2 killed | 0 / 0 | 3-4 min, two Static Waves; label: guess | #179, #169, #170, #171, #168 |
+| Arcanist Breeze-Binder (optional, random) | 2 | 128,375 | 0.08 | 0:42 (0:39 to 0:46), 2 of 2 killed | 0 / 0 | about 1.5 min; label: guess | #179, #169, #170, #171, #168 |
+| Overseer Drift-Catcher (optional, random) | 2 | 128,375 | 0.08 | 0:35 (0:34 to 0:36), 2 of 2 killed | 0 / 0 | about 1.5 min; label: guess | #179, #169, #170, #171, #168 |
+
+Issues: [#179](https://github.com/jrimmer/bezgelor/issues/179) (client test); #169 damage scale, #170 telegraph sizes, #171 simulator limits, #168 leftovers.
+
+What the retail reference rests on: The dungeon doc (`docs/dungeons/stormtalons-lair.md`, "Timings") says: no guide gives ability cooldowns, and normal-mode videos show kills of about 1.5 to 4 minutes per boss and a 25 to 35 minute run. Those are read from the videos' lengths and descriptions, not from timed footage. The per-boss figures in the table are the simulator test's own estimates inside that span; none is cited individually.
+
+### Ruins of Kel Voreth (dungeon, level 25)
+
+Fidelity level 2. **Not simulated yet.**
+
+| Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
+|---|---:|---:|---:|---|---|---|---|
+| Grond the Corpsemaker | 2 | 150,000 | 0.08 | not simulated yet |  | none recorded | #177, #176, #172, #173, #174, #175 |
+| Darkwitch Gurka (optional) | 2 | 94,000 | 0.08 | not simulated yet |  | none recorded | #177, #176, #172, #173, #174, #175 |
+| Slavemaster Drokk | 2 | 180,000 | 0.08 | not simulated yet |  | none recorded | #177, #176, #172, #173, #174, #175 |
+| Forgemaster Trogun | 2 | 180,000 | 0.08 | not simulated yet |  | none recorded | #177, #176, #172, #173, #174, #175 |
+
+Issues: [#177](https://github.com/jrimmer/bezgelor/issues/177) (client test); #176 Level 3, #172 veteran, #173 veteran, #174 Gurka, #175 challenge 846.
+
+### Skullcano (dungeon, level 35)
+
+Fidelity level 2. **Not simulated yet.**
+
+| Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
+|---|---:|---:|---:|---|---|---|---|
+| Stew-Shaman Tugga (optional) | 2 | 349,600 | 0.08 | not simulated yet |  | none recorded | #202, #207, #203, #204, #205, #206 |
+| Thunderfoot | 2 | 355,700 | 0.08 | not simulated yet |  | none recorded | #202, #207, #203, #204, #205, #206 |
+| Bosun Octog | 2 | 327,000 | 0.08 | not simulated yet |  | none recorded | #202, #207, #203, #204, #205, #206 |
+| Quartermaster Gruh'ar (optional) | 2 | 120,000 | 0.08 | not simulated yet |  | none recorded | #202, #207, #203, #204, #205, #206 |
+| Mordechai Redmoon | 2 | 354,700 | 0.08 | not simulated yet |  | none recorded | #202, #207, #203, #204, #205, #206 |
+
+Issues: [#202](https://github.com/jrimmer/bezgelor/issues/202) (client test); #207 Level 3, #203 jump-aware tremor, #204 Mordechai, #205 veteran, #206 environment.
+
+### Sanctuary of the Swordmaiden (dungeon, level 40)
+
+Fidelity level 2. **Not simulated yet.**
+
+| Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
+|---|---:|---:|---:|---|---|---|---|
+| Deadringer Shallaos | 2 | 210,000 | 0.08 | not simulated yet |  | none recorded | #201, #199, #195, #198, #194 |
+| Ondu Lifeweaver | 2 | 210,000 | 0.08 | not simulated yet |  | none recorded | #201, #199, #195, #198, #194 |
+| Moldwood Overlord Skash | 2 | 210,000 | 0.08 | not simulated yet |  | none recorded | #201, #199, #195, #198, #194 |
+| Rayna Darkspeaker | 2 | 210,000 | 0.08 | not simulated yet |  | none recorded | #201, #199, #195, #198, #194 |
+| Spiritmother Selene the Corrupted | 2 | 240,000 | 0.08 | not simulated yet |  | none recorded | #201, #199, #195, #198, #194 |
+| Corrupted Edgesmith Torian (miniboss) | 2 | 105,000 | 0.08 | not simulated yet |  | none recorded | #201, #199, #195, #198, #194 |
+| Corrupted Lifecaller Khalee (miniboss) | 2 | 90,000 | 0.08 | not simulated yet |  | none recorded | #201, #199, #195, #198, #194 |
+| Corrupted Deathbringer Dareia (miniboss) | 2 | 90,000 | 0.08 | not simulated yet |  | none recorded | #201, #199, #195, #198, #194 |
+| Hammerfist Moldjaw (miniboss) | 2 | 97,500 | 0.08 | not simulated yet |  | none recorded | #201, #199, #195, #198, #194 |
+| Lifeweaver Guardian (miniboss) | 2 | 97,500 | 0.08 | not simulated yet |  | none recorded | #201, #199, #195, #198, #194 |
+| Flame-Crazed Demon (miniboss) | 2 | 97,500 | 0.08 | not simulated yet |  | none recorded | #201, #199, #195, #198, #194 |
+| Elder Moldwood Ravager (miniboss) | 2 | 137,400 | 0.08 | not simulated yet |  | none recorded | #201, #199, #195, #198, #194 |
+
+Issues: [#201](https://github.com/jrimmer/bezgelor/issues/201) (client test); #199 Level 3, #195 Shallaos, #198 unmodelled spells, #194 Rayna challenge.
+
+## Expeditions
+
+### Evil from the Ether (expedition, level 20 to 26)
+
+Fidelity level 1-2. **Not simulated yet.**
+
+| Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
+|---|---:|---:|---:|---|---|---|---|
+| Security Chief Kondovich | 1-2 | client formula | 1.0 (default) | not simulated yet |  | none recorded | #167, #146 |
+| Insane Crew Chief (miniboss) | 1-2 | client formula | 1.0 (default) | not simulated yet |  | none recorded | #167, #146 |
+| Katja Zarkhov | 1-2 | client formula | 1.0 (default) | not simulated yet |  | none recorded | #167, #146 |
+
+Issues: [#167](https://github.com/jrimmer/bezgelor/issues/167) (client test); #146 kits are guesses.
+
+### Outpost M-13 (expedition, level 12 and up)
+
+Fidelity level 1-2. **Not simulated yet.**
+
+| Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
+|---|---:|---:|---:|---|---|---|---|
+| "Ransacker" Rorgh | 1-2 | client formula | 1.0 (default) | not simulated yet |  | none recorded | #167, #146 |
+| Hive Queen | 1-2 | client formula | 1.0 (default) | not simulated yet |  | none recorded | #167, #146 |
+
+Issues: [#167](https://github.com/jrimmer/bezgelor/issues/167) (client test); #146 kits are guesses.
+
+## World bosses
+
+### Kraggar the Earth-Render (world boss, level 50)
+
+Fidelity level 3. Simulated with report [kraggar-sim-2026-10-12.md](test-reports/kraggar-sim-2026-10-12.md) (commit `c498196d`), 2026-10-12. Health is the client formula for a level 50 raid boss; the damage scale is 0.4.
+
+| Group | Level | Health | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
+|---|---:|---:|---:|---|---|---|---|
+| Kraggar, 10 players | 3 | 14,264,586 | 0.4 | no kill in 1 run | 0 / 5 | none published; balanced for 20 (official 2015 post); 5-15 min is the guess; label: guess | #184, #180, #181, #182, #171 |
+| Kraggar, 20 players | 3 | 14,264,586 | 0.4 | 6:32 (6:32 to 6:32), 1 of 1 killed | 0 / 6 | none published; balanced for 20 (official 2015 post); 5-15 min is the guess; label: guess | #184, #180, #181, #182, #171 |
+| Kraggar, 20 players, 7 more joining mid-fight | 3 | 14,264,586 | 0.4 | 5:38 (5:38 to 5:38), 1 of 1 killed | 0 / 10 | none published; balanced for 20 (official 2015 post); 5-15 min is the guess; label: guess | #184, #180, #181, #182, #171 |
+| Kraggar, 30 players | 3 | 14,264,586 | 0.4 | 3:21 (3:21 to 3:21), 1 of 1 killed | 0 / 3 | none published; balanced for 20 (official 2015 post); 5-15 min is the guess; label: guess | #184, #180, #181, #182, #171 |
+
+Deaths are totals over the runs; nobody is resurrected during a pull. Issues: [#184](https://github.com/jrimmer/bezgelor/issues/184) (client test); #180 Seismic Wave, Landslides, #181 Data Cache, respawn, #182 ground telegraphs, #171 simulator limits.
+
+What the retail reference rests on: No retail kill time is published. The 5 to 15 minute range is a guess for a world boss that an official 2015 post says was balanced for 20 players (1 to 2 tanks, 2 to 3 healers, the rest damage).
+
+## Everything else
+
+### Researched, not built to Level 2
+
+These have client data and a research doc (labelled reference, derived or guess) and no encounter script yet, so they have no tuning and no simulation. They have not been built beyond that.
+
+| Instance | Kind | Bosses in the data |
+|---|---|---:|
+| Bay of Betrayal | adventure | 4 |
+| Crimelords of Whitevale | adventure | 4 |
+| Datascape | raid | 7 |
+| Genetic Archives | raid | 6 |
+| The Hycrest Insurrection | adventure | 4 |
+| Initialization Core Y-83 | raid | 1 |
+| The Malgrave Trail | adventure | 3 |
+| Protogames Academy | dungeon | 7 |
+| Redmoon Terror | raid | 7 |
+| The Siege of Tempest Refuge | adventure | 2 |
+| Ultimate Protogames | dungeon | 10 |
+| War of the Wilds | adventure | 5 |
+
+World bosses with the same status: Metal Maw, Metal Maw Prime, King Honeygrave, Dreamspore, Grendelus the Guardian, Zoetic, Mechathorn, King Plush, Gargantua, Scorchwing, Tower-Engineer Renhakul, Sulak the Xenophage.
+
+<!-- results:end -->
+
+## How to help
+
+* **Run a client checklist.** Every instance and world boss with a client test has an issue with exact steps (linked under each results table). You need the WildStar client and a test account; the checklists say which GM commands to use to get there. Report what you saw: did a telegraph match the footage you remember, was a mechanic readable, did a fight feel too short or too deadly, did anything look wrong?
+* **Report feel and timing.** For a fight you have done, tell us how long it took, how many deaths, what the group looked like, and what killed people. Say which version or era (launch, Reloaded, veteran, normal).
+* **Contribute footage-based timings.** A video link with timestamps for the pull and the kill of a boss, or a cooldown you timed yourself, is the best way to turn a guess into a reference. It beats a guess in a report; please say if you can be cited. We label it reference with your citation in the basis.
+* **Fix a fight.** Everything under "Issues" in the results is open. Many are small. Each fight's design doc (`docs/dungeons/`, `docs/world-bosses/`, `docs/raids/`) lists what is built and what is not.
+* **Improve the simulator.** The healer logic and the resource model ([#171](https://github.com/jrimmer/bezgelor/issues/171)) are the two changes that would make the simulated numbers most trustworthy.
+
+Reruns and new work: any change to a sim report, a `tuning` block, or an instance's level must regenerate this page with `python3 -I tools/community/instance_results.py` (check with `--check`).
