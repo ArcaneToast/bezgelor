@@ -21,7 +21,7 @@ defmodule BezgelorWorld.Zone.Creatures do
   alias BezgelorProtocol.CreatureMovement
   alias BezgelorWorld.{CreatureViewers, WorldManager}
   alias BezgelorWorld.Spell.{AuraPackets, Auras, InterruptArmor}
-  alias BezgelorWorld.Zone.CreatureCombat
+  alias BezgelorWorld.Zone.{CreatureActivity, CreatureCombat}
 
   @type creature_state :: %{
           entity: Entity.t(),
@@ -866,6 +866,9 @@ defmodule BezgelorWorld.Zone.Creatures do
     idle? = Keyword.get(opts, :idle, true)
     players? = map_size(players) > 0
 
+    range = Keyword.get(opts, :activity_range, CreatureActivity.default_range())
+    cells = if players?, do: CreatureActivity.awake_cells(players, range), else: MapSet.new()
+
     Enum.reduce(cs.creatures, {cs, []}, fn {_guid, creature_state}, {cs, casts} ->
       cond do
         # Plain world objects (mailboxes, bind points, harvest nodes, portals)
@@ -886,13 +889,20 @@ defmodule BezgelorWorld.Zone.Creatures do
 
           {cs, new_casts ++ casts}
 
-        idle? and players? ->
-          {idle_tick(cs, creature_state, players, now), casts}
+        not players? ->
+          {cs, casts}
+
+        # Creatures far from every player sleep (Zone.CreatureActivity, #93).
+        idle? ->
+          if CreatureActivity.awake?(cells, creature_state.entity.position, range),
+            do: {idle_tick(cs, creature_state, players, now), casts},
+            else: {cs, casts}
 
         # Between idle ticks, creatures already patrolling or wandering still
         # get their next leg as soon as one ends (aggro scans stay on idle
         # ticks); waiting up to a second made them stop and start.
-        players? and creature_state.ai.state in [:patrol, :wandering] ->
+        creature_state.ai.state in [:patrol, :wandering] and
+            CreatureActivity.awake?(cells, creature_state.entity.position, range) ->
           {move_tick(cs, creature_state, now), casts}
 
         true ->

@@ -315,11 +315,27 @@ defmodule BezgelorWorld.Combat.ScenariosTest do
     assert c.ai.target_guid == a
 
     # B taunts (Plasma Blast: Taunt, 5 s): the creature turns on B despite A's threat.
+    # The blast itself damages the creature, so B gains the threat of that damage; how
+    # that compares with A's lead depends on the damage rolls and on timing under load.
+    # What a taunt must not do is move the threat values, so give A a lead no blast can
+    # close and check that A's value is untouched and B's grew only by the blast's damage.
+    :ok =
+      Instance.update_creature(ctx.zone, creature, fn c ->
+        put_in(c.ai.threat_table[a], c.ai.threat_table[a] + 1_000_000)
+      end)
+
+    before = creature(ctx.zone, creature)
     Process.sleep(1_100)
     cast(ctx.zone, b, @plasma_blast, creature, 2)
     eventually(fn -> creature(ctx.zone, creature).ai.target_guid == b end, 3_000, "the taunt didn't take")
     c = creature(ctx.zone, creature)
-    assert c.ai.threat_table[a] > c.ai.threat_table[b], "a taunt shouldn't change threat"
+    assert c.ai.threat_table[a] == before.ai.threat_table[a], "a taunt shouldn't change A's threat"
+    assert c.ai.threat_table[a] > c.ai.threat_table[b], "a taunt shouldn't change threat order"
+
+    b_gain = c.ai.threat_table[b] - before.ai.threat_table[b]
+    damage = before.entity.health - c.entity.health
+    assert b_gain >= 0
+    assert b_gain <= damage * 3, "B gained #{b_gain} threat from #{damage} damage: the taunt added threat"
 
     # After it, back to the top of the list.
     eventually(fn -> creature(ctx.zone, creature).ai.target_guid == a end, 8_000, "never went back to A")

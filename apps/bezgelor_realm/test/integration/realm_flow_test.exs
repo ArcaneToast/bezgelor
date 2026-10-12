@@ -85,6 +85,32 @@ defmodule BezgelorRealm.Integration.RealmFlowTest do
       assert byte_size(info) > 0
     end
 
+    test "a game token works once: presenting it again is denied (issue #105)", %{socket: socket, port: port} do
+      {email, token} = account_with_token()
+
+      send_auth(socket, email: email, game_token: token)
+      assert {:server_auth_accepted, _} = recv_encrypted(socket)
+      assert {:server_realm_messages, _} = recv_encrypted(socket)
+      assert {:server_realm_info, _} = recv_encrypted(socket)
+
+      {:ok, second} = :gen_tcp.connect(~c"localhost", port, [:binary, active: false])
+      on_exit(fn -> :gen_tcp.close(second) end)
+      assert {:ok, :server_hello} = recv_plain(second)
+      send_auth(second, email: email, game_token: token)
+      assert {:server_auth_denied, <<16::little-32, _::binary>>} = recv_encrypted(second)
+    end
+
+    test "an expired game token is denied (issue #105)", %{socket: socket} do
+      {email, token} = account_with_token()
+      account = Accounts.get_by_email(email)
+      old = DateTime.add(DateTime.utc_now(), -(Accounts.game_token_ttl_seconds() + 5), :second)
+      account |> Ecto.Changeset.change(game_token_issued_at: old) |> BezgelorDb.Repo.update!()
+
+      send_auth(socket, email: email, game_token: token)
+      assert {:server_auth_denied, <<16::little-32, _::binary>>} = recv_encrypted(socket)
+      assert BezgelorDb.Repo.get!(BezgelorDb.Schema.Account, account.id).game_token == nil
+    end
+
     test "a wrong game token is denied", %{socket: socket} do
       {email, _token} = account_with_token()
       send_auth(socket, email: email, game_token: :crypto.strong_rand_bytes(16))

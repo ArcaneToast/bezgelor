@@ -92,6 +92,40 @@ defmodule BezgelorWorld.Zone.EventHooks do
 
   def player_healed(_state, _guid, _healed), do: :ok
 
+  @doc """
+  A heal or absorb generated `threat` on creatures that list `target`
+  (`combat.heal_threat` rollup); `new_lists` are the creature ids whose threat
+  list the healer joined through healing (`combat.heal_aggro`).
+  """
+  @spec heal_threat(map(), integer(), integer(), non_neg_integer(), [integer() | nil]) :: :ok
+  def heal_threat(state, healer_guid, target_guid, threat, new_lists) do
+    case character_id(state, healer_guid) do
+      nil ->
+        :ok
+
+      cid ->
+        Events.emit(:combat_heal_threat, %{
+          character_id: cid,
+          amount: threat,
+          target_character_id: character_id(state, target_guid),
+          world_id: state.zone_id,
+          instance_id: state.instance_id
+        })
+
+        for creature_id <- new_lists do
+          Events.emit(:combat_heal_aggro, %{
+            character_id: cid,
+            creature_id: creature_id,
+            target_character_id: character_id(state, target_guid),
+            world_id: state.zone_id,
+            instance_id: state.instance_id
+          })
+        end
+
+        :ok
+    end
+  end
+
   @doc "A player died; `attacker` is the guid of the last hit, if any."
   @spec died(map(), integer(), integer() | nil) :: :ok
   def died(state, guid, attacker_guid) do

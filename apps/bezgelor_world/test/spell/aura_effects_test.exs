@@ -122,9 +122,42 @@ defmodule BezgelorWorld.Spell.AuraEffectsTest do
     assert guid == medic.guid
 
     hurt = %{medic | health: 100}
-    [{:to_all, :server_combat_log, log}, {:heal, ^guid, amount}] = Caster.periodic_tick(aura, hurt)
+    [{:to_all, :server_combat_log, log}, {:heal, ^guid, amount}, {:heal_threat, ^guid, ^guid, threat}] =
+      Caster.periodic_tick(aura, hurt)
+
     assert amount > 0
     assert :ok = ClientOracle.accepts?(:server_combat_log, log)
+    # Heal threat (issue #111, audit #37): the effective health restored times the multipliers.
+    assert threat > 0 and threat <= amount * 4
+  end
+
+  test "a heal makes threat only for the health it restored, not the overheal" do
+    medic = player(4, vitals: %{15 => 1000.0, 6 => 4.0})
+    [{_, aura}] = auras(run(%{spell4_id: 41334}, medic))
+    full = %{medic | health: medic.max_health}
+
+    assert [{:to_all, :server_combat_log, _}] = Caster.periodic_tick(aura, full)
+
+    nearly = %{medic | health: medic.max_health - 1}
+    ticks = Caster.periodic_tick(aura, nearly)
+    assert [{:heal, _, 1}, {:heal_threat, _, _, threat}] = Enum.drop(ticks, 1)
+    assert threat <= 4
+  end
+
+  test "an absorb makes half the threat of a heal of the same size" do
+    esper = player(3)
+    actions = run(%{spell4_id: 32823}, esper)
+    assert [{:absorb, guid, amount, _}] = Enum.filter(actions, &match?({:absorb, _, _, _}, &1))
+    assert [{:heal_threat, ^guid, ^guid, threat}] = Enum.filter(actions, &match?({:heal_threat, _, _, _}, &1))
+
+    effect = %{threatMultiplier: 1.0}
+    assert BezgelorWorld.Zone.HealThreat.amount(esper, effect, amount, :absorb) * 2 in (amount - 1)..(amount + 1)
+    assert threat <= amount
+  end
+
+  test "creatures do not make heal threat" do
+    boss = Map.put(creature(1), :type, :creature)
+    assert BezgelorWorld.Zone.HealThreat.action(boss, creature(2), %{}, 500, :heal) == []
   end
 
   test "Volatile Injection's Volatility gain ticks a proxy of +5 Volatility (dataBits01)" do

@@ -1,0 +1,61 @@
+{
+  "creatures": 24873,
+  "world": 51,
+  "no_player": {
+    "label": "no player",
+    "ticks": 240,
+    "max_ms": 93.095,
+    "all_p50_ms": 4.661,
+    "all_p95_ms": 9.207,
+    "idle_p50_ms": 4.57,
+    "idle_p95_ms": 10.678,
+    "other_p50_ms": 4.718,
+    "other_p95_ms": 8.761
+  },
+  "runs": [
+    {
+      "label": "one player, all awake",
+      "ticks": 240,
+      "max_ms": 453.339,
+      "all_p50_ms": 6.105,
+      "all_p95_ms": 49.064,
+      "idle_p50_ms": 43.603,
+      "idle_p95_ms": 78.696,
+      "other_p50_ms": 5.815,
+      "other_p95_ms": 8.67
+    },
+    {
+      "label": "one player, range 200",
+      "ticks": 240,
+      "max_ms": 40.518,
+      "all_p50_ms": 4.931,
+      "all_p95_ms": 10.738,
+      "idle_p50_ms": 8.774,
+      "idle_p95_ms": 13.278,
+      "other_p50_ms": 4.49,
+      "other_p95_ms": 7.524
+    },
+    {
+      "label": "one player, range 200",
+      "ticks": 240,
+      "max_ms": 22.037,
+      "all_p50_ms": 4.335,
+      "all_p95_ms": 9.001,
+      "idle_p50_ms": 7.955,
+      "idle_p95_ms": 10.3,
+      "other_p50_ms": 3.885,
+      "other_p95_ms": 5.734
+    },
+    {
+      "label": "one player, all awake",
+      "ticks": 240,
+      "max_ms": 195.806,
+      "all_p50_ms": 5.665,
+      "all_p95_ms": 42.336,
+      "idle_p50_ms": 38.334,
+      "idle_p95_ms": 80.414,
+      "other_p50_ms": 5.237,
+      "other_p95_ms": 7.744
+    }
+  ]
+}
