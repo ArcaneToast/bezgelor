@@ -26,7 +26,8 @@ defmodule BezgelorProtocol.MapEntry do
               BezgelorWorld.SupplySatchel,
               BezgelorWorld.Tradeskills,
               BezgelorWorld.Crafting,
-              BezgelorWorld.Account.TwoStepReward
+              BezgelorWorld.Account.TwoStepReward,
+              BezgelorWorld.Harvest.StarterTools
             ]}
 
   alias BezgelorProtocol.AbilityPackets
