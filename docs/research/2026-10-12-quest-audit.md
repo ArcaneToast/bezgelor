@@ -34,11 +34,11 @@ evidence, what bezgelor did before, a verdict and the action taken.
 
 | Verdict | Count |
 |---|---|
-| Matches retail (or NexusForever where retail is silent) | 31 |
-| Differed, now fixed | 14 |
-| Differs, filed | 6 |
+| Matches retail (or NexusForever where retail is silent) | 38 |
+| Differed, now fixed | 18 |
+| Differs, filed (#156, #157, #159; the Celestion rooms #158; stuck quests #178) | 8 |
 | Unknown (no retail evidence; designed value kept) | 11 |
-| **Behaviours audited** | **62** |
+| **Behaviours audited** | **75** |
 
 ### Fixes from this audit
 
