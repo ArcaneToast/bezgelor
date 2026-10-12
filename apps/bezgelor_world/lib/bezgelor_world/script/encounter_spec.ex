@@ -218,11 +218,12 @@ defmodule BezgelorWorld.Script.EncounterSpec do
   defp encounter_creature_list(%{"creature_id" => %{} = ids}),
     do: Enum.sort_by(ids, fn {difficulty, _} -> if difficulty == "normal", do: 0, else: 1 end)
 
+  defp encounter_creature_list(encounter),
+    do: for(id <- List.wrap(encounter_creature(encounter)), do: {"normal", id})
+
   # Every Creature2 id of an encounter (normal first, then veteran).
   defp encounter_creatures(encounter), do: encounter |> encounter_creature_list() |> Enum.map(&elem(&1, 1))
 
-  defp encounter_creature_list(encounter),
-    do: for(id <- List.wrap(encounter_creature(encounter)), do: {"normal", id})
 
   # -- parsing --------------------------------------------------------------------------
 
