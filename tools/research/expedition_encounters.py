@@ -25,6 +25,10 @@ first cast and the health thresholds are not in any table (guess).
 expedition_definitions.py imports ENCOUNTERS_M13 for outpost-m-13.json.
 """
 import json
+import os as _os
+import sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'provenance'))
+from canon import canonicalise  # noqa: E402  (provenance + basis, docs/design/provenance.md)
 import os
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
@@ -285,7 +289,7 @@ def patch_efte():
     notes = [n for n in doc.get('notes', []) if not n.startswith('Encounter scripts')]
     notes.append('Encounter scripts (script blocks of the encounters): tools/research/expedition_encounters.py, docs/research/2026-10-11-matching.md "Boss encounters".')
     doc['notes'] = notes
-    json.dump(doc, open(path, 'w'), indent=1, ensure_ascii=False)
+    json.dump(canonicalise(doc), open(path, 'w'), indent=1, ensure_ascii=False)
     print('patched evil-from-the-ether.json: %d encounters' % len(doc['encounters']))
 
 

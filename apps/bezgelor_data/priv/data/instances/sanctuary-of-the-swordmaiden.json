@@ -72,10 +72,10 @@
    ],
    "yaw": 0.0,
    "world_location_id": 22131,
-   "source": "guess",
    "basis": "Sanctuary's Approach (zone 1553) is the southern area with Shallaos (WL22123) and the zealot objective (WL22131 r160); start placed 60 units further south. No start anchor was identified.; instance start (Sanctuary's Approach, south)",
    "kind": "start",
-   "world_id": 1271
+   "world_id": 1271,
+   "provenance": "guess"
   },
   {
    "position": [
@@ -84,12 +84,12 @@
     -3800.95
    ],
    "yaw": -99.8,
-   "source": "guess",
    "basis": "NF world DB capture nf-worlddb/repo/Olyssia/Wilderrun.sql line 30814: creature 52411 (InstancePortal 52), area 2818, rotation -1.7424 rad.; open-world entrance portal in Wilderrun (world 22)",
    "kind": "open_world_portal",
    "world_id": 22,
    "creature_id": 52411,
-   "instance_portal_id": 52
+   "instance_portal_id": 52,
+   "provenance": "guess"
   }
  ],
  "objectives": [
@@ -108,12 +108,12 @@
    "medal_points": 400,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     4259.54,
     -799.45,
     -3886.19
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -130,12 +130,12 @@
    "medal_points": 400,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     4033.02,
     -773.21,
     -2560.41
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -153,7 +153,7 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -168,12 +168,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     4164.19,
     -786.95,
     -3433.33
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -189,12 +189,12 @@
    "medal_points": 400,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     3607.26,
     -728.58,
     -3484.01
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -210,12 +210,12 @@
    "medal_points": 400,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     5040.48,
     -758.07,
     -3319.17
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -231,12 +231,12 @@
    "medal_points": 400,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     4241.08,
     -793.92,
     -3316.56
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -252,12 +252,12 @@
    "medal_points": 300,
    "category": 1,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     3946.46,
     -776.34,
     -3602.4
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -273,12 +273,12 @@
    "medal_points": 300,
    "category": 1,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     3866.43,
     -793.31,
     -2944.83
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -300,12 +300,12 @@
    "medal_points": 300,
    "category": 1,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     4294.5,
     -794.32,
     -3940.11
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -320,12 +320,12 @@
    "medal_points": 300,
    "category": 1,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     4278.82,
     -794.34,
     -2668.5
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -338,12 +338,12 @@
    "medal_points": 300,
    "category": 1,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     3591.68,
     -806.24,
     -3247.98
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -358,12 +358,12 @@
    "medal_points": 300,
    "category": 1,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     4863.72,
     -797.96,
     -3319.85
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -379,12 +379,12 @@
    "medal_points": 300,
    "category": 1,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     4603.38,
     -807.4,
     -2955.37
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -397,12 +397,12 @@
    "medal_points": 300,
    "category": 1,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     4278.82,
     -794.34,
     -2668.5
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -415,12 +415,12 @@
    "medal_points": 300,
    "category": 1,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     3578.02,
     -786.39,
     -3269.51
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -433,12 +433,12 @@
    "medal_points": 300,
    "category": 1,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     4863.72,
     -797.96,
     -3319.85
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -451,12 +451,12 @@
    "medal_points": 300,
    "category": 1,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     4877.32,
     -797.69,
     -3318.37
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -492,7 +492,7 @@
    "medal_points": 300,
    "category": 1,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -505,12 +505,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     4229.31,
     -810.59,
     -2882.75
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -523,12 +523,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     3820.89,
     -808.64,
     -3322.52
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -541,12 +541,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     4666.13,
     -812.46,
     -3318.43
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -564,12 +564,12 @@
    "medal_points": 300,
    "category": 1,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     4247.57,
     -772.85,
     -3302.3
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -582,12 +582,12 @@
    "medal_points": 0,
    "category": 1,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     4247.57,
     -772.85,
     -3302.3
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -600,12 +600,12 @@
    "medal_points": 300,
    "category": 1,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     4278.82,
     -794.34,
     -2668.5
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -618,12 +618,12 @@
    "medal_points": 300,
    "category": 1,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     4278.82,
     -794.34,
     -2668.5
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -636,12 +636,12 @@
    "medal_points": 300,
    "category": 1,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     3614.76,
     -807.47,
     -3067.82
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -654,12 +654,12 @@
    "medal_points": 300,
    "category": 1,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     3578.02,
     -786.39,
     -3269.51
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -672,12 +672,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     4165.49,
     -786.62,
     -3427.74
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -693,7 +693,7 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -709,7 +709,7 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -725,12 +725,12 @@
    "medal_points": 300,
    "category": 1,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     4594.5,
     -809.46,
     -3686.56
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -743,7 +743,7 @@
    "medal_points": 0,
    "category": 1,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -756,7 +756,7 @@
    "medal_points": 0,
    "category": 1,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -769,7 +769,7 @@
    "medal_points": 0,
    "category": 1,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -782,12 +782,12 @@
    "medal_points": 300,
    "category": 3,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     4863.72,
     -797.96,
     -3319.85
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -803,12 +803,12 @@
    "medal_points": 300,
    "category": 3,
    "fail_ms": 1200000,
-   "source": "derived",
    "position": [
     3583.98,
     -728.58,
     -3458.7
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -821,7 +821,7 @@
    "medal_points": 0,
    "category": 3,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -834,7 +834,7 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -847,12 +847,12 @@
    "medal_points": 300,
    "category": 3,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     4165.49,
     -786.62,
     -3427.74
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -865,12 +865,12 @@
    "medal_points": 300,
    "category": 3,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     4165.49,
     -786.62,
     -3427.74
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -883,7 +883,7 @@
    "medal_points": 300,
    "category": 3,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -896,7 +896,7 @@
    "medal_points": 300,
    "category": 3,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -909,7 +909,7 @@
    "medal_points": 300,
    "category": 3,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -922,7 +922,7 @@
    "medal_points": 300,
    "category": 3,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -935,7 +935,7 @@
    "medal_points": 300,
    "category": 3,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -948,7 +948,7 @@
    "medal_points": 2200,
    "category": 0,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -961,7 +961,7 @@
    "medal_points": 0,
    "category": 3,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 166,
@@ -976,7 +976,7 @@
    "medal_points": 2000,
    "category": 1,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 202,
@@ -989,12 +989,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     4165.49,
     -786.62,
     -3427.74
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 202,
@@ -1007,7 +1007,7 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 202,
@@ -1020,12 +1020,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     4165.49,
     -786.62,
     -3427.74
-   ]
+   ],
+   "provenance": "derived"
   }
  ],
  "anchors": [
@@ -1041,7 +1041,7 @@
    "zone_id": 1553,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 22066,
@@ -1055,7 +1055,7 @@
    "zone_id": 2260,
    "referenced_by": "PublicEventObjective482.worldLocation2Id'Place the Spirit-Relics near the center of the Sanctuary'",
    "use": "objective 482 relic holder (inner sanctum)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 22069,
@@ -1069,7 +1069,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 22070,
@@ -1083,7 +1083,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 22071,
@@ -1097,7 +1097,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 22113,
@@ -1111,7 +1111,7 @@
    "zone_id": 4805,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 22114,
@@ -1125,7 +1125,7 @@
    "zone_id": 2180,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 22115,
@@ -1139,7 +1139,7 @@
    "zone_id": 4804,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 22116,
@@ -1153,7 +1153,7 @@
    "zone_id": 4802,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 22123,
@@ -1167,7 +1167,7 @@
    "zone_id": 4802,
    "referenced_by": "PublicEventObjective479.worldLocation2Id'Defeat Deadringer Shallaos'",
    "use": "objective 479 Shallaos",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 22124,
@@ -1181,7 +1181,7 @@
    "zone_id": 4805,
    "referenced_by": "PublicEventObjective480.worldLocation2Id'Defeat Ondu Lifeweaver'",
    "use": "objective 480 Ondu Lifeweaver",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 22125,
@@ -1195,7 +1195,7 @@
    "zone_id": 2180,
    "referenced_by": "PublicEventObjective483.worldLocation2Id'Defeat Moldwood Overlord Skash'",
    "use": "objective 483 Skash",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 22126,
@@ -1209,7 +1209,7 @@
    "zone_id": 4804,
    "referenced_by": "PublicEventObjective486.worldLocation2Id'Defeat Rayna Darkspeaker'",
    "use": "objective 486 Rayna Darkspeaker",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 22127,
@@ -1223,7 +1223,7 @@
    "zone_id": 2260,
    "referenced_by": "PublicEvent202.worldLocation2Id'Spiritual Revival';PublicEventObjective489.worldLocation2Id'Defend Spiritmother Selene as she attempts to re-manifest in';PublicEventObjective655.worldLocation2Id'[HIDDEN] Complete Selene Ritual';PublicEventObjective678.worldLocation2Id'Speak to Spiritmother Selene's Echo to begin her reincarnati';PublicEventObjective2211.worldLocation2Id'Place the Spirit-Relics at the inner sanctum without anyone ';PublicEventObjective2212.worldLocation2Id'Complete the Spiritual Revival ritual with Selene at 100% he'",
    "use": "Spiritual Revival event / objective 655",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 22128,
@@ -1237,7 +1237,7 @@
    "zone_id": 2260,
    "referenced_by": "PublicEventObjective492.worldLocation2Id'Defeat Spiritmother Selene the Corrupted'",
    "use": "objective 492 Spiritmother Selene",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 22129,
@@ -1251,7 +1251,7 @@
    "zone_id": 1348,
    "referenced_by": "PublicEventObjective493.worldLocation2Id'Defeat Corrupted Edgesmith Torian'",
    "use": "objective 493 Edgesmith Torian",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 22130,
@@ -1265,7 +1265,7 @@
    "zone_id": 2895,
    "referenced_by": "PublicEventObjective494.worldLocation2Id'Kill Corrupted Lifecaller Khalee'",
    "use": "objective 494 Lifecaller Khalee",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 22131,
@@ -1279,7 +1279,7 @@
    "zone_id": 1553,
    "referenced_by": "PublicEventObjective495.worldLocation2Id'Eliminate the Zealous Torine in Sanctuary's Approach'",
    "use": "objective 495 zealous Torine (r160)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 22133,
@@ -1293,7 +1293,7 @@
    "zone_id": 1555,
    "referenced_by": "PublicEventObjective497.worldLocation2Id'Use the $(creature= 70947) to destroy the Moldwood Gorgers b'",
    "use": "objective 497 Moldwood Gorgers (r160)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 22135,
@@ -1307,7 +1307,7 @@
    "zone_id": 2896,
    "referenced_by": "PublicEventObjective500.worldLocation2Id'Kill Corrupted Deathbringer Dareia'",
    "use": "objective 500 Deathbringer Dareia",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 22136,
@@ -1321,7 +1321,7 @@
    "zone_id": 1554,
    "referenced_by": "PublicEventObjective496.worldLocation2Id'Sabotage Lifeweaver Tech Clusters';PublicEventObjective501.worldLocation2Id'Defeat corrupted Lifeweaver Pell';PublicEventObjective629.worldLocation2Id'Kill the Lifeweaver Guardian';PublicEventObjective630.worldLocation2Id'Kill the corrupted Terrorantulas'",
    "use": "Lifeweaver Terrace objectives (r160)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 22137,
@@ -1335,7 +1335,7 @@
    "zone_id": 1555,
    "referenced_by": "PublicEventObjective502.worldLocation2Id'Destroy Moldwood Skurge and Crawlers';PublicEventObjective641.worldLocation2Id'Destroy the Moldwood Corruptors';PublicEventObjective1505.worldLocation2Id'Kill as many Blighted Moldwood Crawlers as you can before ti'",
    "use": "Moldwood objectives (r160)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 22138,
@@ -1349,7 +1349,7 @@
    "zone_id": 1556,
    "referenced_by": "PublicEventObjective499.worldLocation2Id'Destroy Torine Totems of Flame';PublicEventObjective503.worldLocation2Id'Destroy the swarms of corrupted Deathstings';PublicEventObjective1503.worldLocation2Id'Defeat $(creature=28732) without being burned by the $m(crea'",
    "use": "Temple objectives (r160)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 22139,
@@ -1363,7 +1363,7 @@
    "zone_id": 1554,
    "referenced_by": "PublicEventObjective613.worldLocation2Id'Enter Lifeweaver Terrace'",
    "use": "objective 613 enter Lifeweaver Terrace",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 22140,
@@ -1377,7 +1377,7 @@
    "zone_id": 1555,
    "referenced_by": "PublicEventObjective614.worldLocation2Id'Reach the Moldwood Corruption'",
    "use": "objective 614 reach Moldwood Corruption",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 22141,
@@ -1391,7 +1391,7 @@
    "zone_id": 1556,
    "referenced_by": "PublicEventObjective615.worldLocation2Id'Enter the Temple of the Life-Speaker'",
    "use": "objective 615 enter Temple of the Life-Speaker",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 22786,
@@ -1405,7 +1405,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 22787,
@@ -1419,7 +1419,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 22788,
@@ -1433,7 +1433,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 22789,
@@ -1447,7 +1447,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 23186,
@@ -1461,7 +1461,7 @@
    "zone_id": 2260,
    "referenced_by": "PublicEventObjective627.worldLocation2Id'Kill Moldwood Maulers after distracting them with the decoy ';PublicEventObjective628.worldLocation2Id'Kill Corrupted Veteran Swordmaidens near the Inner Sanctum'",
    "use": "objective 627 Maulers (r240)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 23251,
@@ -1475,7 +1475,7 @@
    "zone_id": 1554,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 23254,
@@ -1489,7 +1489,7 @@
    "zone_id": 1555,
    "referenced_by": "PublicEventObjective639.worldLocation2Id'Destroy the Elder Moldwood Ravager'",
    "use": "objective 639 Elder Moldwood Ravager",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 23256,
@@ -1503,7 +1503,7 @@
    "zone_id": 1556,
    "referenced_by": "PublicEventObjective504.worldLocation2Id'Destroy the Flame-Crazed Demon'",
    "use": "objective 504 Flame-Crazed Demon",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 23358,
@@ -1517,7 +1517,7 @@
    "zone_id": 4802,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 23360,
@@ -1531,7 +1531,7 @@
    "zone_id": 4805,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 23361,
@@ -1545,7 +1545,7 @@
    "zone_id": 2180,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 23362,
@@ -1559,7 +1559,7 @@
    "zone_id": 4804,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32019,
@@ -1573,7 +1573,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32024,
@@ -1587,7 +1587,7 @@
    "zone_id": 1348,
    "referenced_by": "PublicEventObjective1366.worldLocation2Id'Defeat Hammerfist Moldjaw'",
    "use": "objective 1366 Hammerfist Moldjaw",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32342,
@@ -1601,7 +1601,7 @@
    "zone_id": 4802,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32398,
@@ -1615,7 +1615,7 @@
    "zone_id": 4802,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32399,
@@ -1629,7 +1629,7 @@
    "zone_id": 4802,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32400,
@@ -1643,7 +1643,7 @@
    "zone_id": 4802,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32401,
@@ -1657,7 +1657,7 @@
    "zone_id": 4802,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32402,
@@ -1671,7 +1671,7 @@
    "zone_id": 4802,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32403,
@@ -1685,7 +1685,7 @@
    "zone_id": 4802,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32405,
@@ -1699,7 +1699,7 @@
    "zone_id": 4802,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32406,
@@ -1713,7 +1713,7 @@
    "zone_id": 4802,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32407,
@@ -1727,7 +1727,7 @@
    "zone_id": 4802,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32408,
@@ -1741,7 +1741,7 @@
    "zone_id": 4802,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32409,
@@ -1755,7 +1755,7 @@
    "zone_id": 4802,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32410,
@@ -1769,7 +1769,7 @@
    "zone_id": 4802,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32413,
@@ -1783,7 +1783,7 @@
    "zone_id": 4802,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32477,
@@ -1797,7 +1797,7 @@
    "zone_id": 2180,
    "referenced_by": "PublicEventObjective1504.worldLocation2Id'Defeat Moldwood Overlord Skash before he corrupts his prison'",
    "use": "objective 1504 Skash prisoner",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32478,
@@ -1811,7 +1811,7 @@
    "zone_id": 2180,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32549,
@@ -1825,7 +1825,7 @@
    "zone_id": 4802,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32550,
@@ -1839,7 +1839,7 @@
    "zone_id": 4802,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32940,
@@ -1853,7 +1853,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32941,
@@ -1867,7 +1867,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32942,
@@ -1881,7 +1881,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32943,
@@ -1895,7 +1895,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32956,
@@ -1909,7 +1909,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32957,
@@ -1923,7 +1923,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32958,
@@ -1937,7 +1937,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32959,
@@ -1951,7 +1951,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32960,
@@ -1965,7 +1965,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32961,
@@ -1979,7 +1979,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32962,
@@ -1993,7 +1993,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32963,
@@ -2007,7 +2007,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32964,
@@ -2021,7 +2021,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32965,
@@ -2035,7 +2035,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32967,
@@ -2049,7 +2049,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32968,
@@ -2063,7 +2063,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32969,
@@ -2077,7 +2077,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32970,
@@ -2091,7 +2091,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32971,
@@ -2105,7 +2105,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32982,
@@ -2119,7 +2119,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32983,
@@ -2133,7 +2133,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32984,
@@ -2147,7 +2147,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32985,
@@ -2161,7 +2161,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 32986,
@@ -2175,7 +2175,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 33020,
@@ -2189,7 +2189,7 @@
    "zone_id": 4805,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 33148,
@@ -2203,7 +2203,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 33192,
@@ -2217,7 +2217,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 33193,
@@ -2231,7 +2231,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 33194,
@@ -2245,7 +2245,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 33195,
@@ -2259,7 +2259,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 33284,
@@ -2273,7 +2273,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 33285,
@@ -2287,7 +2287,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 33454,
@@ -2301,7 +2301,7 @@
    "zone_id": 2260,
    "referenced_by": "Spell42791.effTeleport.db0",
    "use": "teleport target (Spell4 42791)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 33719,
@@ -2315,7 +2315,7 @@
    "zone_id": 4805,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 33721,
@@ -2329,7 +2329,7 @@
    "zone_id": 4805,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 34247,
@@ -2343,7 +2343,7 @@
    "zone_id": 4805,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 34428,
@@ -2357,7 +2357,7 @@
    "zone_id": 1553,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 34429,
@@ -2371,7 +2371,7 @@
    "zone_id": 1555,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 34430,
@@ -2385,7 +2385,7 @@
    "zone_id": 1554,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 34431,
@@ -2399,7 +2399,7 @@
    "zone_id": 1556,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 35397,
@@ -2413,7 +2413,7 @@
    "zone_id": 4805,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 35398,
@@ -2427,7 +2427,7 @@
    "zone_id": 4805,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 35399,
@@ -2441,7 +2441,7 @@
    "zone_id": 4805,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 35400,
@@ -2455,7 +2455,7 @@
    "zone_id": 4805,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 35401,
@@ -2469,7 +2469,7 @@
    "zone_id": 4805,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 35467,
@@ -2483,7 +2483,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38134,
@@ -2497,7 +2497,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 41202,
@@ -2511,7 +2511,7 @@
    "zone_id": 4805,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 43969,
@@ -2525,7 +2525,7 @@
    "zone_id": 2260,
    "referenced_by": "QuestObjective17768.worldLocationsIdIndicator00'';QuestObjective18654.worldLocationsIdIndicator00'';QuestObjective18656.worldLocationsIdIndicator00'';QuestObjective18830.worldLocationsIdIndicator00'';QuestObjective18842.worldLocationsIdIndicator00''",
    "use": "inner sanctum quest indicator (r50)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 44018,
@@ -2539,7 +2539,7 @@
    "zone_id": 2180,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 44246,
@@ -2553,7 +2553,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 44247,
@@ -2567,7 +2567,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 44250,
@@ -2581,7 +2581,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 44251,
@@ -2595,7 +2595,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 44252,
@@ -2609,7 +2609,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 44253,
@@ -2623,7 +2623,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 44254,
@@ -2637,7 +2637,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 44255,
@@ -2651,7 +2651,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 44256,
@@ -2665,7 +2665,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 44257,
@@ -2679,7 +2679,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 44258,
@@ -2693,7 +2693,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 44259,
@@ -2707,7 +2707,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 44304,
@@ -2721,7 +2721,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 44305,
@@ -2735,7 +2735,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 44306,
@@ -2749,7 +2749,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 44307,
@@ -2763,7 +2763,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 44308,
@@ -2777,7 +2777,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 44309,
@@ -2791,7 +2791,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 44310,
@@ -2805,7 +2805,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 44311,
@@ -2819,7 +2819,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 44312,
@@ -2833,7 +2833,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 44313,
@@ -2847,7 +2847,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 44362,
@@ -2861,7 +2861,7 @@
    "zone_id": 1348,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 44407,
@@ -2875,7 +2875,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 44408,
@@ -2889,7 +2889,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 44541,
@@ -2903,7 +2903,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 45190,
@@ -2917,7 +2917,7 @@
    "zone_id": 1553,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 45191,
@@ -2931,7 +2931,7 @@
    "zone_id": 1553,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 45417,
@@ -2945,7 +2945,7 @@
    "zone_id": 4802,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 46298,
@@ -2959,7 +2959,7 @@
    "zone_id": 4802,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 46299,
@@ -2973,7 +2973,7 @@
    "zone_id": 4802,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 48157,
@@ -2987,7 +2987,7 @@
    "zone_id": 1553,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 48158,
@@ -3001,7 +3001,7 @@
    "zone_id": 1556,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 48159,
@@ -3015,7 +3015,7 @@
    "zone_id": 2180,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 48160,
@@ -3029,7 +3029,7 @@
    "zone_id": 1554,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 48161,
@@ -3043,7 +3043,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 49809,
@@ -3057,7 +3057,7 @@
    "zone_id": 4802,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 50200,
@@ -3071,7 +3071,7 @@
    "zone_id": 4802,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 50201,
@@ -3085,7 +3085,7 @@
    "zone_id": 4804,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 50206,
@@ -3099,7 +3099,7 @@
    "zone_id": 4805,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 50207,
@@ -3113,7 +3113,7 @@
    "zone_id": 2180,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 50284,
@@ -3127,7 +3127,7 @@
    "zone_id": 1555,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 50285,
@@ -3141,7 +3141,7 @@
    "zone_id": 1555,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 50286,
@@ -3155,7 +3155,7 @@
    "zone_id": 1555,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 51100,
@@ -3169,7 +3169,7 @@
    "zone_id": 2260,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   }
  ],
  "doors": [
@@ -3183,8 +3183,8 @@
     -3387.74
    ],
    "yaw": 0,
-   "source": "guess",
-   "basis": "Creature2 39856 \"[TS] e166 - Torine Route Door\"; placement unknown."
+   "basis": "Creature2 39856 \"[TS] e166 - Torine Route Door\"; placement unknown.",
+   "provenance": "guess"
   }
  ],
  "spawns": [
@@ -3203,8 +3203,8 @@
    "yaw": 178.6,
    "encounter": "shallaos",
    "role": "boss",
-   "source": "guess",
-   "basis": "At the objective anchor WorldLocation2 22123 (derived).; Deadringer Shallaos"
+   "basis": "At the objective anchor WorldLocation2 22123 (derived).; Deadringer Shallaos",
+   "provenance": "guess"
   },
   {
    "id": "ssm-ondu",
@@ -3221,8 +3221,8 @@
    "yaw": -78.5,
    "encounter": "ondu",
    "role": "boss",
-   "source": "guess",
-   "basis": "At the objective anchor WorldLocation2 22124 (derived).; Ondu Lifeweaver"
+   "basis": "At the objective anchor WorldLocation2 22124 (derived).; Ondu Lifeweaver",
+   "provenance": "guess"
   },
   {
    "id": "ssm-skash",
@@ -3239,8 +3239,8 @@
    "yaw": 74.9,
    "encounter": "skash",
    "role": "boss",
-   "source": "guess",
-   "basis": "At the objective anchor WorldLocation2 22125 (derived).; Moldwood Overlord Skash"
+   "basis": "At the objective anchor WorldLocation2 22125 (derived).; Moldwood Overlord Skash",
+   "provenance": "guess"
   },
   {
    "id": "ssm-rayna",
@@ -3257,8 +3257,8 @@
    "yaw": 91.9,
    "encounter": "rayna",
    "role": "boss",
-   "source": "guess",
-   "basis": "At the objective anchor WorldLocation2 22126 (derived).; Rayna Darkspeaker"
+   "basis": "At the objective anchor WorldLocation2 22126 (derived).; Rayna Darkspeaker",
+   "provenance": "guess"
   },
   {
    "id": "ssm-selene",
@@ -3275,8 +3275,8 @@
    "yaw": 0.0,
    "encounter": "selene",
    "role": "boss",
-   "source": "guess",
-   "basis": "At the objective anchor WorldLocation2 22128 (derived).; Spiritmother Selene the Corrupted"
+   "basis": "At the objective anchor WorldLocation2 22128 (derived).; Spiritmother Selene the Corrupted",
+   "provenance": "guess"
   },
   {
    "id": "ssm-torian",
@@ -3293,8 +3293,8 @@
    "yaw": 45.5,
    "encounter": "minibosses",
    "role": "miniboss",
-   "source": "guess",
-   "basis": "At the objective anchor WorldLocation2 22129 (derived).; Corrupted Edgesmith Torian (miniboss)"
+   "basis": "At the objective anchor WorldLocation2 22129 (derived).; Corrupted Edgesmith Torian (miniboss)",
+   "provenance": "guess"
   },
   {
    "id": "ssm-khalee",
@@ -3311,8 +3311,8 @@
    "yaw": 131.6,
    "encounter": "minibosses",
    "role": "miniboss",
-   "source": "guess",
-   "basis": "At the objective anchor WorldLocation2 22130 (derived).; Corrupted Lifecaller Khalee (miniboss)"
+   "basis": "At the objective anchor WorldLocation2 22130 (derived).; Corrupted Lifecaller Khalee (miniboss)",
+   "provenance": "guess"
   },
   {
    "id": "ssm-dareia",
@@ -3329,8 +3329,8 @@
    "yaw": 112.4,
    "encounter": "minibosses",
    "role": "miniboss",
-   "source": "guess",
-   "basis": "At the objective anchor WorldLocation2 22135 (derived).; Corrupted Deathbringer Dareia (miniboss)"
+   "basis": "At the objective anchor WorldLocation2 22135 (derived).; Corrupted Deathbringer Dareia (miniboss)",
+   "provenance": "guess"
   },
   {
    "id": "ssm-moldjaw",
@@ -3347,8 +3347,8 @@
    "yaw": 116.4,
    "encounter": "minibosses",
    "role": "miniboss",
-   "source": "guess",
-   "basis": "At the objective anchor WorldLocation2 32024 (derived).; Hammerfist Moldjaw (miniboss)"
+   "basis": "At the objective anchor WorldLocation2 32024 (derived).; Hammerfist Moldjaw (miniboss)",
+   "provenance": "guess"
   },
   {
    "id": "ssm-ravager",
@@ -3365,8 +3365,8 @@
    "yaw": 180.0,
    "encounter": "minibosses",
    "role": "miniboss",
-   "source": "guess",
-   "basis": "At the objective anchor WorldLocation2 23254 (derived).; Elder Moldwood Ravager (miniboss)"
+   "basis": "At the objective anchor WorldLocation2 23254 (derived).; Elder Moldwood Ravager (miniboss)",
+   "provenance": "guess"
   },
   {
    "id": "ssm-demon",
@@ -3382,8 +3382,8 @@
    "yaw": 91.6,
    "encounter": "minibosses",
    "role": "miniboss",
-   "source": "guess",
-   "basis": "Objective 504 anchor WorldLocation2 23256 (derived).; Flame-Crazed Demon (miniboss)"
+   "basis": "Objective 504 anchor WorldLocation2 23256 (derived).; Flame-Crazed Demon (miniboss)",
+   "provenance": "guess"
   },
   {
    "id": "ssm-guardian",
@@ -3399,8 +3399,8 @@
    "yaw": 0.0,
    "encounter": "minibosses",
    "role": "miniboss",
-   "source": "guess",
-   "basis": "Objective 629 is anchored on the Lifeweaver Terrace area WL22136 (derived); exact spot unknown.; Lifeweaver Guardian (miniboss)"
+   "basis": "Objective 629 is anchored on the Lifeweaver Terrace area WL22136 (derived); exact spot unknown.; Lifeweaver Guardian (miniboss)",
+   "provenance": "guess"
   },
   {
    "id": "ssm-selene-echo",
@@ -3415,8 +3415,8 @@
    ],
    "yaw": 0.0,
    "role": "npc",
-   "source": "guess",
-   "basis": "Objective 678 (TalkTo) anchored at WorldLocation2 22127; Creature2 29562 \"e489 - Spiritmother Selene's Echo - Holdout\".; Spiritmother Selene's Echo (event NPC)"
+   "basis": "Objective 678 (TalkTo) anchored at WorldLocation2 22127; Creature2 29562 \"e489 - Spiritmother Selene's Echo - Holdout\".; Spiritmother Selene's Echo (event NPC)",
+   "provenance": "guess"
   },
   {
    "id": "ssm-relic-holder",
@@ -3431,8 +3431,8 @@
    ],
    "yaw": 121.0,
    "role": "object",
-   "source": "guess",
-   "basis": "Objective 482 (TG3164 -> 28459) anchored at WorldLocation2 22066.; Torine Spirit-Relic Holder"
+   "basis": "Objective 482 (TG3164 -> 28459) anchored at WorldLocation2 22066.; Torine Spirit-Relic Holder",
+   "provenance": "guess"
   },
   {
    "id": "ssm-exit",
@@ -3447,8 +3447,8 @@
    ],
    "yaw": 0.0,
    "role": "portal",
-   "source": "guess",
-   "basis": "Creature2 41148 (InstancePortal 53); placed by the final boss.; Leave the Sanctuary of the Swordmaiden"
+   "basis": "Creature2 41148 (InstancePortal 53); placed by the final boss.; Leave the Sanctuary of the Swordmaiden",
+   "provenance": "guess"
   },
   {
    "id": "ssm-approach-1-1",
@@ -3464,8 +3464,8 @@
    ],
    "yaw": 0,
    "pack": "ssm-approach-1",
-   "source": "guess",
-   "basis": "Objective 495 kills 8 zealous Torine in WL22131 r160 (derived); pairing (reference https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Members are spread evenly on a circle around the pack centre (layout guess).; Zealous Battlemaiden + Lifesinger"
+   "basis": "Objective 495 kills 8 zealous Torine in WL22131 r160 (derived); pairing (reference https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Members are spread evenly on a circle around the pack centre (layout guess).; Zealous Battlemaiden + Lifesinger",
+   "provenance": "guess"
   },
   {
    "id": "ssm-approach-1-2",
@@ -3480,8 +3480,8 @@
    ],
    "yaw": 0,
    "pack": "ssm-approach-1",
-   "source": "guess",
-   "basis": "Objective 495 kills 8 zealous Torine in WL22131 r160 (derived); pairing (reference https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Members are spread evenly on a circle around the pack centre (layout guess).; Zealous Battlemaiden + Lifesinger"
+   "basis": "Objective 495 kills 8 zealous Torine in WL22131 r160 (derived); pairing (reference https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Members are spread evenly on a circle around the pack centre (layout guess).; Zealous Battlemaiden + Lifesinger",
+   "provenance": "guess"
   },
   {
    "id": "ssm-approach-2-1",
@@ -3497,8 +3497,8 @@
    ],
    "yaw": 0,
    "pack": "ssm-approach-2",
-   "source": "guess",
-   "basis": "See ssm-approach-1. Members are spread evenly on a circle around the pack centre (layout guess).; Zealous Clawsister"
+   "basis": "See ssm-approach-1. Members are spread evenly on a circle around the pack centre (layout guess).; Zealous Clawsister",
+   "provenance": "guess"
   },
   {
    "id": "ssm-moldwood-1-1",
@@ -3514,8 +3514,8 @@
    ],
    "yaw": 0,
    "pack": "ssm-moldwood-1",
-   "source": "guess",
-   "basis": "Objective 502 (Skurge and Crawlers) in WL22137 r160 (derived). Members are spread evenly on a circle around the pack centre (layout guess).; Moldwood Skurge Tactician + Slasher"
+   "basis": "Objective 502 (Skurge and Crawlers) in WL22137 r160 (derived). Members are spread evenly on a circle around the pack centre (layout guess).; Moldwood Skurge Tactician + Slasher",
+   "provenance": "guess"
   },
   {
    "id": "ssm-moldwood-1-2",
@@ -3531,8 +3531,8 @@
    ],
    "yaw": 0,
    "pack": "ssm-moldwood-1",
-   "source": "guess",
-   "basis": "Objective 502 (Skurge and Crawlers) in WL22137 r160 (derived). Members are spread evenly on a circle around the pack centre (layout guess).; Moldwood Skurge Tactician + Slasher"
+   "basis": "Objective 502 (Skurge and Crawlers) in WL22137 r160 (derived). Members are spread evenly on a circle around the pack centre (layout guess).; Moldwood Skurge Tactician + Slasher",
+   "provenance": "guess"
   },
   {
    "id": "ssm-moldwood-2-1",
@@ -3548,8 +3548,8 @@
    ],
    "yaw": 0,
    "pack": "ssm-moldwood-2",
-   "source": "guess",
-   "basis": "Objective 641 counts 4 Corruptors in WL22137 (derived). Members are spread evenly on a circle around the pack centre (layout guess).; Moldwood Corruptors"
+   "basis": "Objective 641 counts 4 Corruptors in WL22137 (derived). Members are spread evenly on a circle around the pack centre (layout guess).; Moldwood Corruptors",
+   "provenance": "guess"
   },
   {
    "id": "ssm-moldwood-2-2",
@@ -3565,8 +3565,8 @@
    ],
    "yaw": 0,
    "pack": "ssm-moldwood-2",
-   "source": "guess",
-   "basis": "Objective 641 counts 4 Corruptors in WL22137 (derived). Members are spread evenly on a circle around the pack centre (layout guess).; Moldwood Corruptors"
+   "basis": "Objective 641 counts 4 Corruptors in WL22137 (derived). Members are spread evenly on a circle around the pack centre (layout guess).; Moldwood Corruptors",
+   "provenance": "guess"
   },
   {
    "id": "ssm-moldwood-3-1",
@@ -3582,8 +3582,8 @@
    ],
    "yaw": 0,
    "pack": "ssm-moldwood-3",
-   "source": "guess",
-   "basis": "Objective 627 counts 5 Maulers in WL23186 r240 (derived). Members are spread evenly on a circle around the pack centre (layout guess).; Moldwood Maulers"
+   "basis": "Objective 627 counts 5 Maulers in WL23186 r240 (derived). Members are spread evenly on a circle around the pack centre (layout guess).; Moldwood Maulers",
+   "provenance": "guess"
   },
   {
    "id": "ssm-moldwood-3-2",
@@ -3599,8 +3599,8 @@
    ],
    "yaw": 0,
    "pack": "ssm-moldwood-3",
-   "source": "guess",
-   "basis": "Objective 627 counts 5 Maulers in WL23186 r240 (derived). Members are spread evenly on a circle around the pack centre (layout guess).; Moldwood Maulers"
+   "basis": "Objective 627 counts 5 Maulers in WL23186 r240 (derived). Members are spread evenly on a circle around the pack centre (layout guess).; Moldwood Maulers",
+   "provenance": "guess"
   }
  ],
  "encounters": [
@@ -3640,8 +3640,8 @@
    ],
    "interrupt_armor": {
     "normal": 3,
-    "source": "reference",
-    "basis": "https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden"
+    "basis": "https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden",
+    "provenance": "reference"
    },
    "notes": "Targets the player with the most Resonance (launch); Reloaded removed the Acoustic Beacon and she uses threat on normal (https://wildstar.fandom.com/wiki/Patch_09/29/2015).",
    "abilities": [
@@ -3676,7 +3676,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Phonic Concordance",
@@ -3693,7 +3693,7 @@
      "proxies_spell4_ids": [
       42104
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Resonance",
@@ -3707,7 +3707,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Acoustic Beacon",
@@ -3721,7 +3721,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Echo",
@@ -3788,7 +3788,7 @@
        "rotation": 20.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Percussion",
@@ -3802,7 +3802,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Percussion Chime",
@@ -3816,7 +3816,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Reverberation",
@@ -3852,7 +3852,7 @@
      "proxies_spell4_ids": [
       42043
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Reverberation",
@@ -3885,7 +3885,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Dissonant Chord",
@@ -3918,7 +3918,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Dissonant Chord",
@@ -3935,7 +3935,7 @@
      "proxies_spell4_ids": [
       42095
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Phonic Concordance",
@@ -3968,7 +3968,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Retreat",
@@ -3982,7 +3982,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Chime Speed",
@@ -3996,7 +3996,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Echo",
@@ -4032,7 +4032,7 @@
      "proxies_spell4_ids": [
       42263
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Echo",
@@ -4065,7 +4065,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Sonic Barrier",
@@ -4101,7 +4101,7 @@
      "proxies_spell4_ids": [
       42345
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Sonic Barrier",
@@ -4134,7 +4134,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Resonance Buffer",
@@ -4148,7 +4148,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Echo Target Selector",
@@ -4165,7 +4165,7 @@
      "proxies_spell4_ids": [
       42027
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Strain Peep Leap",
@@ -4179,7 +4179,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Resonance - Signal",
@@ -4193,7 +4193,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Harmonic Call",
@@ -4210,7 +4210,7 @@
      "proxies_spell4_ids": [
       63567
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Harmonic Call",
@@ -4224,7 +4224,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Reverb Speed Adjustment",
@@ -4238,7 +4238,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "sources": []
@@ -4264,8 +4264,8 @@
    ],
    "interrupt_armor": {
     "normal": 2,
-    "source": "reference",
-    "basis": "https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden"
+    "basis": "https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden",
+    "provenance": "reference"
    },
    "notes": "Reference https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden; Reloaded: normal no longer needs the totems killed (https://wildstar.fandom.com/wiki/Patch_09/29/2015).",
    "abilities": [
@@ -4281,7 +4281,7 @@
       0.0,
       5.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Swipe",
@@ -4295,7 +4295,7 @@
       0.0,
       5.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Plague Smash",
@@ -4328,7 +4328,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Plague Splatter",
@@ -4433,7 +4433,7 @@
       43316,
       63321
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Blight Grasp",
@@ -4447,7 +4447,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Blight Bomb",
@@ -4480,7 +4480,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Blight Bomb",
@@ -4516,7 +4516,7 @@
      "proxies_spell4_ids": [
       42442
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Blight Shield",
@@ -4530,7 +4530,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "IA Test (Infinite)",
@@ -4544,7 +4544,7 @@
       0.0,
       5.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "IA Test (14)",
@@ -4558,7 +4558,7 @@
       0.0,
       5.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Blight Fury",
@@ -4575,7 +4575,7 @@
      "proxies_spell4_ids": [
       45690
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Life Weave",
@@ -4589,7 +4589,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Vitara's Resilience",
@@ -4603,7 +4603,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Life Weaver",
@@ -4617,7 +4617,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Furious",
@@ -4631,7 +4631,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Resilient",
@@ -4645,7 +4645,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Plague Splatter",
@@ -4662,7 +4662,7 @@
      "summons_creature_ids": [
       43233
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Interrupt Armor",
@@ -4676,7 +4676,7 @@
       0.0,
       5.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Broadcast Signal",
@@ -4690,7 +4690,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Plague Splatter",
@@ -4791,7 +4791,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Corrupting Shout",
@@ -4805,7 +4805,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Creeping Blight",
@@ -4825,7 +4825,7 @@
       43254,
       43372
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Corrupting Shout",
@@ -4839,7 +4839,7 @@
       0.0,
       60.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Blight Fury",
@@ -4853,7 +4853,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Cultivate",
@@ -4870,7 +4870,7 @@
      "proxies_spell4_ids": [
       53983
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Desiccate",
@@ -4884,7 +4884,7 @@
       0.0,
       10.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Plague Splatter",
@@ -4989,7 +4989,7 @@
       43316,
       63321
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Ensnaring Rile",
@@ -5003,7 +5003,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Plague Splatter",
@@ -5020,7 +5020,7 @@
      "summons_creature_ids": [
       56862
      ],
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "sources": []
@@ -5046,8 +5046,8 @@
    ],
    "interrupt_armor": {
     "normal": 2,
-    "source": "reference",
-    "basis": "https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden ; Tentacle Wrath infinite IA after https://wildstar.fandom.com/wiki/Patch_09/29/2015"
+    "basis": "https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden ; Tentacle Wrath infinite IA after https://wildstar.fandom.com/wiki/Patch_09/29/2015",
+    "provenance": "reference"
    },
    "notes": "Rotation Wrath -> Heartseeker -> Swarm -> Siphon (reference https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Challenge 1504: kill him within 1200 s before he corrupts his prisoner (derived).",
    "abilities": [
@@ -5063,7 +5063,7 @@
       0.0,
       5.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Corrupting Claws",
@@ -5077,7 +5077,7 @@
       0.0,
       5.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Death Gaze",
@@ -5110,7 +5110,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Summon the Swarm",
@@ -5124,7 +5124,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Corruption Heartseeker",
@@ -5142,7 +5142,7 @@
       42151,
       63561
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Smash",
@@ -5156,7 +5156,7 @@
       0.0,
       8.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Crush",
@@ -5170,7 +5170,7 @@
       0.0,
       8.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Corruption Siphon",
@@ -5184,7 +5184,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Tentacle Wrath",
@@ -5761,7 +5761,7 @@
        "rotation": 45.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Moldwood Essence Siphon",
@@ -5775,7 +5775,7 @@
       0.0,
       256.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Swarmling Bounce",
@@ -5789,7 +5789,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Spawn Signal",
@@ -5803,7 +5803,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Corruption Heartseeker",
@@ -5836,7 +5836,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Corruption Heartseeker",
@@ -5886,7 +5886,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Tremor Telegraph",
@@ -5919,7 +5919,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Corrupting Spike Limiter",
@@ -5933,7 +5933,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Disgorge Swarmlings",
@@ -5947,7 +5947,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Corruption Heartseeker",
@@ -5961,7 +5961,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Corruption Heartseeker",
@@ -5978,7 +5978,7 @@
      "proxies_spell4_ids": [
       42149
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Corruption Pustule",
@@ -6011,7 +6011,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Corruption Heartseeker",
@@ -6028,7 +6028,7 @@
      "summons_creature_ids": [
       40396
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Death Gaze",
@@ -6064,7 +6064,7 @@
      "proxies_spell4_ids": [
       63467
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Death Gaze",
@@ -6078,7 +6078,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Corrupting Revolver",
@@ -6128,7 +6128,7 @@
        "rotation": 180.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Corrupting Revolver",
@@ -6148,7 +6148,7 @@
       63475,
       63476
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Corruption Heartseeker",
@@ -6162,7 +6162,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Corruption Heartseeker",
@@ -6176,7 +6176,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[HIDDEN] Boundary Controller",
@@ -6190,7 +6190,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[HIDDEN] Skips LoS Fluff Melee Auto-Attack",
@@ -6204,7 +6204,7 @@
       0.0,
       0.25
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Moldwood Essence Siphon",
@@ -6221,7 +6221,7 @@
      "proxies_spell4_ids": [
       42080
      ],
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "sources": []
@@ -6258,8 +6258,8 @@
    ],
    "interrupt_armor": {
     "normal": 2,
-    "source": "reference",
-    "basis": "https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden"
+    "basis": "https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden",
+    "provenance": "reference"
    },
    "abilities": [
     {
@@ -6274,7 +6274,7 @@
       0.0,
       12.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Raging Lava",
@@ -6324,7 +6324,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Flame Leash",
@@ -6338,7 +6338,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Flame Leash",
@@ -6371,7 +6371,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Flame Geyser",
@@ -6385,7 +6385,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Molten Wave",
@@ -6399,7 +6399,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Molten Wave",
@@ -6418,7 +6418,7 @@
       42257,
       42349
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Molten Wave",
@@ -6438,7 +6438,7 @@
       42349,
       42350
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Fire Shield",
@@ -6452,7 +6452,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Molten Wave",
@@ -6469,7 +6469,7 @@
      "proxies_spell4_ids": [
       42155
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Smoldering",
@@ -6502,7 +6502,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Smoldering",
@@ -6538,7 +6538,7 @@
      "proxies_spell4_ids": [
       75935
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[DEPRECATE] Smolder",
@@ -6571,7 +6571,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Flame Geyser",
@@ -6588,7 +6588,7 @@
      "proxies_spell4_ids": [
       42125
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[DEPRECATE] Inferno",
@@ -6602,7 +6602,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Scalding Signal",
@@ -6616,7 +6616,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Molten Wave",
@@ -6683,7 +6683,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Molten Wave - Proxy Wave",
@@ -6700,7 +6700,7 @@
      "proxies_spell4_ids": [
       54401
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Molten Wave",
@@ -6784,7 +6784,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Molten Wave",
@@ -6868,7 +6868,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Molten Wave",
@@ -6952,7 +6952,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Molten Wave",
@@ -7019,7 +7019,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[DEPRECATE] Molten Wave",
@@ -7086,7 +7086,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Molten Wave - Proxy Random Var 1 or 6",
@@ -7103,7 +7103,7 @@
      "proxies_spell4_ids": [
       54394
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Flame Geyser - Intro - Flavor",
@@ -7120,7 +7120,7 @@
      "proxies_spell4_ids": [
       54633
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Flame Geyser - Proxy",
@@ -7134,7 +7134,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Raging Lava",
@@ -7148,7 +7148,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Smoldering",
@@ -7165,7 +7165,7 @@
      "proxies_spell4_ids": [
       63319
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Molten Wave",
@@ -7182,7 +7182,7 @@
      "proxies_spell4_ids": [
       42155
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Smoldering",
@@ -7196,7 +7196,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Molten Wave",
@@ -7229,7 +7229,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Molten Wave",
@@ -7262,7 +7262,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Molten Wave",
@@ -7295,7 +7295,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Molten Wave",
@@ -7328,7 +7328,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Molten Wave",
@@ -7361,7 +7361,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "sources": []
@@ -7424,7 +7424,7 @@
       0.0,
       20.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Shade Prison",
@@ -7438,7 +7438,7 @@
       0.0,
       60.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Malevolent Slash",
@@ -7452,7 +7452,7 @@
       0.0,
       5.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Vicious Rend",
@@ -7466,7 +7466,7 @@
       0.0,
       5.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Luminous Guardian",
@@ -7502,7 +7502,7 @@
      "proxies_spell4_ids": [
       42432
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Luminous Guardian",
@@ -7516,7 +7516,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Creeping Shadows",
@@ -7533,7 +7533,7 @@
      "proxies_spell4_ids": [
       42434
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Creeping Shadows",
@@ -7547,7 +7547,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Hack and Slash",
@@ -7597,7 +7597,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Whirlwind",
@@ -7698,7 +7698,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Moment of Opportunity",
@@ -7712,7 +7712,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Engulfing Shadows",
@@ -7745,7 +7745,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Nightmare Ripple",
@@ -7795,7 +7795,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Blackout",
@@ -7828,7 +7828,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Converging Shadows",
@@ -7842,7 +7842,7 @@
       0.0,
       150.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Spotlight Speed",
@@ -7856,7 +7856,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Lights Out!",
@@ -7870,7 +7870,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "e492 - Test Sky",
@@ -7884,7 +7884,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Shadow Whip",
@@ -7898,7 +7898,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Nightmare Ripple",
@@ -7912,7 +7912,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Shadow Meld",
@@ -7926,7 +7926,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Blademother's Prowess",
@@ -7962,7 +7962,7 @@
      "proxies_spell4_ids": [
       81632
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Blademother's Luck",
@@ -7998,7 +7998,7 @@
      "proxies_spell4_ids": [
       81632
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Vitara's Benevolence",
@@ -8034,7 +8034,7 @@
      "proxies_spell4_ids": [
       81632
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Selene's Tenacity",
@@ -8070,7 +8070,7 @@
      "proxies_spell4_ids": [
       81632
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Luminous Sanctuary",
@@ -8120,7 +8120,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Nightmare Ripple",
@@ -8157,7 +8157,7 @@
       63526,
       81585
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Nightmare Ripple",
@@ -8171,7 +8171,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Shadow Whip",
@@ -8204,7 +8204,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Shadow Whip",
@@ -8240,7 +8240,7 @@
      "proxies_spell4_ids": [
       63598
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Shadow Whip",
@@ -8254,7 +8254,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Purify",
@@ -8268,7 +8268,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Intro Knockdown",
@@ -8282,7 +8282,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[HIDDEN] Defender's Protection",
@@ -8318,7 +8318,7 @@
      "proxies_spell4_ids": [
       75491
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[HIDDEN[ Defender's Protection",
@@ -8332,7 +8332,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[HIDDEN] Defender's Protection",
@@ -8346,7 +8346,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[HIDDEN] Defender's Protection",
@@ -8360,7 +8360,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Nightmare Ripple",
@@ -8374,7 +8374,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Revitalize",
@@ -8407,7 +8407,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "sources": []
@@ -8454,7 +8454,7 @@
      "proxies_spell4_ids": [
       63483
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Ravage",
@@ -8572,7 +8572,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Strain Overgrowth",
@@ -8589,7 +8589,7 @@
      "proxies_spell4_ids": [
       43089
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Strain Overgrowth",
@@ -8625,7 +8625,7 @@
      "proxies_spell4_ids": [
       43090
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Strain Overgrowth",
@@ -8661,7 +8661,7 @@
      "proxies_spell4_ids": [
       43862
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Encore",
@@ -8717,7 +8717,7 @@
       63793,
       63795
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Immoral Collusion",
@@ -8735,7 +8735,7 @@
       43372,
       57067
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Desecrating Eruptions",
@@ -8752,7 +8752,7 @@
      "proxies_spell4_ids": [
       43700
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Call of Darkness",
@@ -8770,7 +8770,7 @@
       43493,
       57007
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Swipe",
@@ -8803,7 +8803,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Swipe",
@@ -8836,7 +8836,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Mesmerize",
@@ -8872,7 +8872,7 @@
      "proxies_spell4_ids": [
       43432
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Mesmerize",
@@ -8886,7 +8886,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Foul Scourge",
@@ -8903,7 +8903,7 @@
      "proxies_spell4_ids": [
       43444
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Foul Scourge",
@@ -8936,7 +8936,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Foul Scourge",
@@ -8969,7 +8969,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Foul Scourge",
@@ -9002,7 +9002,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Foul Scourge",
@@ -9035,7 +9035,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Foul Scourge",
@@ -9068,7 +9068,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Restoration",
@@ -9085,7 +9085,7 @@
      "proxies_spell4_ids": [
       43567
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Withering Shout",
@@ -9122,7 +9122,7 @@
       43485,
       63457
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Withered",
@@ -9136,7 +9136,7 @@
       0.0,
       35.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Life Tap",
@@ -9150,7 +9150,7 @@
       0.0,
       10.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Life Tap",
@@ -9164,7 +9164,7 @@
       0.0,
       10.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Taste of Death",
@@ -9217,7 +9217,7 @@
      "proxies_spell4_ids": [
       43541
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Nature's Fury",
@@ -9254,7 +9254,7 @@
       43549,
       53953
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Burning Rage",
@@ -9271,7 +9271,7 @@
      "proxies_spell4_ids": [
       43491
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Burning Rage",
@@ -9307,7 +9307,7 @@
      "proxies_spell4_ids": [
       43492
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Burning Rage",
@@ -9343,7 +9343,7 @@
      "proxies_spell4_ids": [
       63483
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Eruption",
@@ -9380,7 +9380,7 @@
       63483,
       63492
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Conjure Flames",
@@ -9397,7 +9397,7 @@
      "summons_creature_ids": [
       32199
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Encage",
@@ -9411,7 +9411,7 @@
       0.0,
       50.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Taste of Death",
@@ -9425,7 +9425,7 @@
       0.0,
       30.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Nature's Fury",
@@ -9442,7 +9442,7 @@
      "summons_creature_ids": [
       43822
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Restoration",
@@ -9456,7 +9456,7 @@
       0.0,
       30.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Desecrating Eruption",
@@ -9489,7 +9489,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Desecrating Eruption",
@@ -9522,7 +9522,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Desecrating Eruption",
@@ -9555,7 +9555,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Desecrating Eruption",
@@ -9588,7 +9588,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Desecrating Eruption",
@@ -9621,7 +9621,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Strain Overgrowth",
@@ -9635,7 +9635,7 @@
       0.0,
       60.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Deathbinding Bolt",
@@ -9649,7 +9649,7 @@
       0.0,
       12.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Nature's Fury",
@@ -9663,7 +9663,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Splorged!",
@@ -9677,7 +9677,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Ravage",
@@ -9795,7 +9795,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Immobilizing Corruption",
@@ -9809,7 +9809,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Strain Overgrowth",
@@ -9842,7 +9842,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Exposed Flesh",
@@ -9856,7 +9856,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Consuming Flames",
@@ -9870,7 +9870,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Exposed Flesh",
@@ -9884,7 +9884,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Eruption",
@@ -9920,7 +9920,7 @@
      "summons_creature_ids": [
       32199
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Void Blast",
@@ -9934,7 +9934,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Well of Life",
@@ -9971,7 +9971,7 @@
       63588,
       63747
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Tainted Radiance",
@@ -10004,7 +10004,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[TS] e493 - Edgesmith - Blades - Move Angle 0",
@@ -10018,7 +10018,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[TS] e493 - Edgesmith - Blades - Aura 0",
@@ -10054,7 +10054,7 @@
      "proxies_spell4_ids": [
       63616
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Blades",
@@ -10074,7 +10074,7 @@
       63620,
       63624
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[TS] e493 - Edgesmith - Blades - Move Angle 45",
@@ -10088,7 +10088,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[TS] e493 - Edgesmith - Blades - Move Angle 90",
@@ -10102,7 +10102,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[TS] e493 - Edgesmith - Blades - Move Angle 135",
@@ -10116,7 +10116,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[TS] e493 - Edgesmith - Blades - Move Angle 180",
@@ -10130,7 +10130,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[TS] e493 - Edgesmith - Blades - Move Angle 225",
@@ -10144,7 +10144,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[TS] e493 - Edgesmith - Blades - Move Angle 270",
@@ -10158,7 +10158,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[TS] e493 - Edgesmith - Blades - Move Angle 315",
@@ -10172,7 +10172,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Blade Dance",
@@ -10186,7 +10186,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[TS] e493 - Edgesmith - Blades - Aura 45",
@@ -10222,7 +10222,7 @@
      "proxies_spell4_ids": [
       63616
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[TS] e493 - Edgesmith - Blades - Aura 90",
@@ -10258,7 +10258,7 @@
      "proxies_spell4_ids": [
       63616
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[TS] e493 - Edgesmith - Blades - Aura 135",
@@ -10294,7 +10294,7 @@
      "proxies_spell4_ids": [
       63616
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[TS] e493 - Edgesmith - Blades - Aura 180",
@@ -10330,7 +10330,7 @@
      "proxies_spell4_ids": [
       63616
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[TS] e493 - Edgesmith - Blades - Aura 225",
@@ -10366,7 +10366,7 @@
      "proxies_spell4_ids": [
       63616
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[TS] e493 - Edgesmith - Blades - Aura 270",
@@ -10402,7 +10402,7 @@
      "proxies_spell4_ids": [
       63616
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[TS] e493 - Edgesmith - Blades - Aura 315",
@@ -10438,7 +10438,7 @@
      "proxies_spell4_ids": [
       63616
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[TS] e493 - Edgesmith - Blades - Move Angle 22",
@@ -10452,7 +10452,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[TS] e493 - Edgesmith - Blades - Move Angle 67",
@@ -10466,7 +10466,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[TS] e493 - Edgesmith - Blades - Move Angle 112",
@@ -10480,7 +10480,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[TS] e493 - Edgesmith - Blades - Move Angle 157",
@@ -10494,7 +10494,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[TS] e493 - Edgesmith - Blades - Move Angle 202",
@@ -10508,7 +10508,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[TS] e493 - Edgesmith - Blades - Move Angle 247",
@@ -10522,7 +10522,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[TS] e493 - Edgesmith - Blades - Move Angle 292",
@@ -10536,7 +10536,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[TS] e493 - Edgesmith - Blades - Move Angle 337",
@@ -10550,7 +10550,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[TS] e493 - Edgesmith - Blades - Aura 22",
@@ -10586,7 +10586,7 @@
      "proxies_spell4_ids": [
       63616
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[TS] e493 - Edgesmith - Blades - Aura 67",
@@ -10622,7 +10622,7 @@
      "proxies_spell4_ids": [
       63616
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[TS] e493 - Edgesmith - Blades - Aura 112",
@@ -10658,7 +10658,7 @@
      "proxies_spell4_ids": [
       63616
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[TS] e493 - Edgesmith - Blades - Aura 157",
@@ -10694,7 +10694,7 @@
      "proxies_spell4_ids": [
       63616
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[TS] e493 - Edgesmith - Blades - Aura 202",
@@ -10730,7 +10730,7 @@
      "proxies_spell4_ids": [
       63616
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[TS] e493 - Edgesmith - Blades - Aura 247",
@@ -10766,7 +10766,7 @@
      "proxies_spell4_ids": [
       63616
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[TS] e493 - Edgesmith - Blades - Aura 292",
@@ -10802,7 +10802,7 @@
      "proxies_spell4_ids": [
       63616
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[TS] e493 - Edgesmith - Blades - Aura 337",
@@ -10838,7 +10838,7 @@
      "proxies_spell4_ids": [
       63616
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[TS] e493 - Edgesmith - Blades - Proxy Variant 2",
@@ -10858,7 +10858,7 @@
       63621,
       63625
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Blade Dance",
@@ -10875,7 +10875,7 @@
      "proxies_spell4_ids": [
       63602
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[TS] e493 - Edgesmith - Blades - Proxy Variant 3",
@@ -10895,7 +10895,7 @@
       63644,
       63646
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[TS] e493 - Edgesmith - Blades - Proxy Variant 4",
@@ -10915,7 +10915,7 @@
       63645,
       63647
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[TS] e493 - Edgesmith - Blades - IA",
@@ -10929,7 +10929,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[TS] e493 - Edgesmith - Blades - IA",
@@ -10943,7 +10943,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Well of Life",
@@ -10979,7 +10979,7 @@
      "proxies_spell4_ids": [
       63748
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Well of Life",
@@ -10993,7 +10993,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Datastream",
@@ -11007,7 +11007,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Elemental Bolt",
@@ -11021,7 +11021,7 @@
       6.0,
       15.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Elemental Missile",
@@ -11035,7 +11035,7 @@
       0.0,
       12.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Swing",
@@ -11049,7 +11049,7 @@
       0.0,
       10.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Swipe",
@@ -11063,7 +11063,7 @@
       0.0,
       10.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Well of Life",
@@ -11080,7 +11080,7 @@
      "proxies_spell4_ids": [
       43244
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Slice",
@@ -11094,7 +11094,7 @@
       0.0,
       5.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Slash",
@@ -11108,7 +11108,7 @@
       0.0,
       5.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Desecrating Eruptions",
@@ -11125,7 +11125,7 @@
      "proxies_spell4_ids": [
       43700
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Void Destruction",
@@ -11139,7 +11139,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "sources": []
@@ -11155,12 +11155,12 @@
  ],
  "group_size": {
   "max": 5,
-  "source": "reference",
-  "basis": "WildStar dungeons were five-player content (group finder role check: 1 tank, 1 healer, 3 DPS)."
+  "basis": "WildStar dungeons were five-player content (group finder role check: 1 tank, 1 healer, 3 DPS).",
+  "provenance": "reference"
  },
  "lockout": {
   "period": "none",
-  "source": "reference",
-  "basis": "Dungeons had no lockout: they could be run repeatedly (rewards were gated by medals and daily queue bonuses, not saves)."
+  "basis": "Dungeons had no lockout: they could be run repeatedly (rewards were gated by medals and daily queue bonuses, not saves).",
+  "provenance": "reference"
  }
 }

@@ -17,6 +17,10 @@ Entities that the server cannot show are left out and listed in `notes`
 """
 import collections
 import json
+import os as _os
+import sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'provenance'))
+from canon import canonicalise  # noqa: E402  (provenance + basis, docs/design/provenance.md)
 import math
 import re
 import sys
@@ -100,7 +104,7 @@ def main(sql_path, doc_path):
         doc['notes'] = doc.get('notes', []) + [
             'left out (entity types the server cannot show): ' + ', '.join('%s x%d (type %d)' % (c, n, t) for (t, c), n in sorted(skipped.items()))
         ]
-    json.dump(doc, open(doc_path, 'w'), indent=1)
+    json.dump(canonicalise(doc), open(doc_path, 'w'), indent=1)
     print('wrote %d spawns in %d phases, skipped %s' % (len(spawns), len(counter), dict(skipped)))
 
 

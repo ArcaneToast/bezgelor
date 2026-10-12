@@ -59,10 +59,10 @@
    ],
    "yaw": 228.3,
    "world_location_id": 48842,
-   "source": "guess",
    "basis": "Objective 4490 anchors at WorldLocation2 48842 r15.; instance start (Basic Confrontation Zone gather point)",
    "kind": "start",
-   "world_id": 3173
+   "world_id": 3173,
+   "provenance": "guess"
   },
   {
    "position": [
@@ -71,12 +71,12 @@
     -4066.24
    ],
    "yaw": 98.0,
-   "source": "guess",
    "basis": "NF world DB captures: creature 67845 (InstancePortal 170) in Algoroc (nf-worlddb/repo/Alizar/Algoroc.sql line 29989, world 51), Celestion (line 40599), Ellevar (Olyssia/Ellevar.sql line 31020, world 22) and Deradune (line 31890). Position given is the Algoroc one.; open-world entrance portals (capital-adjacent zones)",
    "kind": "open_world_portal",
    "world_id": 51,
    "creature_id": 67845,
-   "instance_portal_id": 170
+   "instance_portal_id": 170,
+   "provenance": "guess"
   }
  ],
  "objectives": [
@@ -91,7 +91,7 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 667,
@@ -107,12 +107,12 @@
    "medal_points": 500,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -24330.6,
     -974.09,
     -28917.8
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 667,
@@ -127,12 +127,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -19804.34,
     -945.54,
     -29483.94
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 667,
@@ -147,12 +147,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -15760.69,
     -904.84,
     -29638.53
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 667,
@@ -165,12 +165,12 @@
    "medal_points": 500,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -15808.7,
     -900.04,
     -29596.8
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 667,
@@ -183,7 +183,7 @@
    "medal_points": 3500,
    "category": 3,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 667,
@@ -196,7 +196,7 @@
    "medal_points": 0,
    "category": 3,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 667,
@@ -209,7 +209,7 @@
    "medal_points": 0,
    "category": 3,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 667,
@@ -222,7 +222,7 @@
    "medal_points": 0,
    "category": 3,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 667,
@@ -235,7 +235,7 @@
    "medal_points": 0,
    "category": 3,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 667,
@@ -250,12 +250,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -24400.12,
     -974.67,
     -28977.07
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 667,
@@ -270,12 +270,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -19804.34,
     -945.54,
     -29483.94
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 667,
@@ -290,12 +290,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -24400.12,
     -974.67,
     -28977.07
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 667,
@@ -310,12 +310,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -24504.89,
     -974.75,
     -28857.48
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 667,
@@ -330,12 +330,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -19804.34,
     -945.54,
     -29483.94
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 667,
@@ -351,12 +351,12 @@
    "medal_points": 750,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -24360.97,
     -972.7,
     -28943.9
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 667,
@@ -372,12 +372,12 @@
    "medal_points": 500,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -24424.6,
     -974.09,
     -28788.1
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 667,
@@ -393,12 +393,12 @@
    "medal_points": 500,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -19777.14,
     -946.84,
     -29457.42
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 667,
@@ -414,12 +414,12 @@
    "medal_points": 500,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -19777.14,
     -946.84,
     -29457.42
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 667,
@@ -435,12 +435,12 @@
    "medal_points": 750,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -19777.14,
     -946.84,
     -29457.42
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 667,
@@ -453,12 +453,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -19804.34,
     -945.54,
     -29483.94
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 667,
@@ -471,12 +471,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -24400.12,
     -974.67,
     -28977.07
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 667,
@@ -489,7 +489,7 @@
    "medal_points": 0,
    "category": 3,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 667,
@@ -502,7 +502,7 @@
    "medal_points": 0,
    "category": 3,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 667,
@@ -515,7 +515,7 @@
    "medal_points": 0,
    "category": 3,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 667,
@@ -528,7 +528,7 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 667,
@@ -541,7 +541,7 @@
    "medal_points": 500,
    "category": 3,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 667,
@@ -554,7 +554,7 @@
    "medal_points": 500,
    "category": 3,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 667,
@@ -567,7 +567,7 @@
    "medal_points": 500,
    "category": 3,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 667,
@@ -580,7 +580,7 @@
    "medal_points": 500,
    "category": 3,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 667,
@@ -593,7 +593,7 @@
    "medal_points": 500,
    "category": 3,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 667,
@@ -606,7 +606,7 @@
    "medal_points": 500,
    "category": 3,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 667,
@@ -619,7 +619,7 @@
    "medal_points": 500,
    "category": 3,
    "fail_ms": 10000,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 667,
@@ -632,7 +632,7 @@
    "medal_points": 2500,
    "category": 3,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 667,
@@ -645,7 +645,7 @@
    "medal_points": 0,
    "category": 3,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 667,
@@ -658,7 +658,7 @@
    "medal_points": 0,
    "category": 3,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   }
  ],
  "anchors": [
@@ -674,7 +674,7 @@
    "zone_id": 4509,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 48285,
@@ -688,7 +688,7 @@
    "zone_id": 4651,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 48292,
@@ -702,7 +702,7 @@
    "zone_id": 4507,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 48294,
@@ -716,7 +716,7 @@
    "zone_id": 4508,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 48346,
@@ -730,7 +730,7 @@
    "zone_id": 4651,
    "referenced_by": "QuestDirectionEntry3797.worldLocation2Id'';PublicEventObjective4495.worldLocation2Id'Defeat $(creature=67663) by interrupting him and running to '",
    "use": "objective 4495 Iruki",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 48347,
@@ -744,7 +744,7 @@
    "zone_id": 4652,
    "referenced_by": "QuestDirectionEntry3799.worldLocation2Id''",
    "use": "Iruki room, quest direction",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 48385,
@@ -758,7 +758,7 @@
    "zone_id": 4652,
    "referenced_by": "Spell76206.effTeleport.db0",
    "use": "Gromka teleport target (Spell4 76206)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 48386,
@@ -772,7 +772,7 @@
    "zone_id": 4652,
    "referenced_by": "PublicEventObjective4496.worldLocation2Id'Defeat $(creature=67594) by avoiding telegraphs and interrup';Spell76207.effTeleport.db0",
    "use": "objective 4496 Gromka",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 48842,
@@ -786,7 +786,7 @@
    "zone_id": 4651,
    "referenced_by": "QuestDirectionEntry3798.worldLocation2Id'';PublicEventObjective4490.worldLocation2Id'Gather in the Basic Confrontation Zone to begin your first a';PublicEventObjective4492.worldLocation2Id'Gather to begin the next assessment';PublicEventObjective4501.worldLocation2Id'Make your way to the teleporter to go to the next event!'",
    "use": "Basic Confrontation Zone gather point (r15)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 48843,
@@ -800,7 +800,7 @@
    "zone_id": 4652,
    "referenced_by": "QuestDirectionEntry3796.worldLocation2Id'';PublicEventObjective4493.worldLocation2Id'Gather to begin the next assessment'",
    "use": "second Basic Confrontation room gather point (r15)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 48846,
@@ -814,7 +814,7 @@
    "zone_id": 4507,
    "referenced_by": "PublicEventObjective4343.worldLocation2Id'Gather to begin the next assessment';PublicEventObjective4491.worldLocation2Id'Gather to begin the next assessment';PublicEventObjective4494.worldLocation2Id'Gather to begin the next assessment';PublicEventObjective4500.worldLocation2Id'Make your way to the teleporter to go to the next event!'",
    "use": "Intermediate Survival Seminar gather point (r15)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 48850,
@@ -828,7 +828,7 @@
    "zone_id": 4508,
    "referenced_by": "PublicEventObjective4345.worldLocation2Id'Meet with $(creature=67504)'",
    "use": "Mandatory Review Zone meeting point (r15)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 49006,
@@ -842,7 +842,7 @@
    "zone_id": 4651,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 49007,
@@ -856,7 +856,7 @@
    "zone_id": 4507,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 49008,
@@ -870,7 +870,7 @@
    "zone_id": 4508,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 49038,
@@ -884,7 +884,7 @@
    "zone_id": 4651,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 49039,
@@ -898,7 +898,7 @@
    "zone_id": 4652,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 49040,
@@ -912,7 +912,7 @@
    "zone_id": 4507,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 49041,
@@ -926,7 +926,7 @@
    "zone_id": 4508,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 49626,
@@ -940,7 +940,7 @@
    "zone_id": 4509,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 50164,
@@ -954,7 +954,7 @@
    "zone_id": 4651,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 50165,
@@ -968,7 +968,7 @@
    "zone_id": 4652,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 50166,
@@ -982,7 +982,7 @@
    "zone_id": 4507,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 50167,
@@ -996,7 +996,7 @@
    "zone_id": 4508,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 50173,
@@ -1010,7 +1010,7 @@
    "zone_id": 4651,
    "referenced_by": "PublicEventObjective4342.worldLocation2Id'Defeat $(creature=67475) by interrupting its abilities'",
    "use": "objective 4342 Invulnotron",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 50174,
@@ -1024,7 +1024,7 @@
    "zone_id": 4507,
    "referenced_by": "PublicEventObjective4497.worldLocation2Id'Defeat $(creature=67668) and destroy $m(creature=67724)';PublicEventObjective4498.worldLocation2Id'Defeat the $(creature=67757)';PublicEventObjective4499.worldLocation2Id'Defeat the $(creature=68096)'",
    "use": "Seek-N-Slaughter / Icebox / Super-Invulnotron arena (r49)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 50175,
@@ -1038,7 +1038,7 @@
    "zone_id": 4508,
    "referenced_by": "PublicEventObjective4346.worldLocation2Id'Defeat $(creature=67944)'",
    "use": "objective 4346 Wrathbone (r37)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 50305,
@@ -1052,7 +1052,7 @@
    "zone_id": 4651,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 50312,
@@ -1066,7 +1066,7 @@
    "zone_id": 4651,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 50541,
@@ -1080,7 +1080,7 @@
    "zone_id": 4651,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 50542,
@@ -1094,7 +1094,7 @@
    "zone_id": 4651,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 50581,
@@ -1108,7 +1108,7 @@
    "zone_id": 4652,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 51103,
@@ -1122,7 +1122,7 @@
    "zone_id": 4508,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   }
  ],
  "doors": [],
@@ -1142,8 +1142,8 @@
    "yaw": 50.4,
    "encounter": "invulnotron",
    "role": "boss",
-   "source": "guess",
-   "basis": "Objective 4342 anchor (derived).; Invulnotron (boss 1)"
+   "basis": "Objective 4342 anchor (derived).; Invulnotron (boss 1)",
+   "provenance": "guess"
   },
   {
    "id": "pa-gromka",
@@ -1160,8 +1160,8 @@
    "yaw": 47.6,
    "encounter": "gromka",
    "role": "boss",
-   "source": "guess",
-   "basis": "Objective 4496 anchor (derived).; Gromka the Flamewitch (boss 2)"
+   "basis": "Objective 4496 anchor (derived).; Gromka the Flamewitch (boss 2)",
+   "provenance": "guess"
   },
   {
    "id": "pa-iruki",
@@ -1178,8 +1178,8 @@
    "yaw": 141.3,
    "encounter": "iruki",
    "role": "boss",
-   "source": "guess",
-   "basis": "Objective 4495 anchor (derived).; Iruki Boldbeard (boss 3)"
+   "basis": "Objective 4495 anchor (derived).; Iruki Boldbeard (boss 3)",
+   "provenance": "guess"
   },
   {
    "id": "pa-seek-n-slaughter",
@@ -1196,8 +1196,8 @@
    "yaw": 0.0,
    "encounter": "seek_n_slaughter",
    "role": "boss",
-   "source": "guess",
-   "basis": "Objective 4497 arena anchor WL50174 r49 (derived); the three Seminar bosses share it, one after another (guess).; Seek-N-Slaughter (boss 4)"
+   "basis": "Objective 4497 arena anchor WL50174 r49 (derived); the three Seminar bosses share it, one after another (guess).; Seek-N-Slaughter (boss 4)",
+   "provenance": "guess"
   },
   {
    "id": "pa-icebox",
@@ -1214,8 +1214,8 @@
    "yaw": 0.0,
    "encounter": "icebox",
    "role": "boss",
-   "source": "guess",
-   "basis": "Objective 4498, same arena (derived).; Icebox Mk. 2 (boss 5)"
+   "basis": "Objective 4498, same arena (derived).; Icebox Mk. 2 (boss 5)",
+   "provenance": "guess"
   },
   {
    "id": "pa-super-invulnotron",
@@ -1232,8 +1232,8 @@
    "yaw": 0.0,
    "encounter": "super_invulnotron",
    "role": "boss",
-   "source": "guess",
-   "basis": "Objective 4499, same arena (derived).; Super-Invulnotron (boss 6)"
+   "basis": "Objective 4499, same arena (derived).; Super-Invulnotron (boss 6)",
+   "provenance": "guess"
   },
   {
    "id": "pa-wrathbone",
@@ -1250,8 +1250,8 @@
    "yaw": 31.9,
    "encounter": "wrathbone",
    "role": "boss",
-   "source": "guess",
-   "basis": "Objective 4346 anchor WL50175 r37 (derived).; Wrathbone (final boss)"
+   "basis": "Objective 4346 anchor WL50175 r37 (derived).; Wrathbone (final boss)",
+   "provenance": "guess"
   },
   {
    "id": "pa-exit",
@@ -1266,8 +1266,8 @@
    ],
    "yaw": 136.7,
    "role": "portal",
-   "source": "guess",
-   "basis": "Creature2 69790 (InstancePortal 188).; Exit Protogames Academy"
+   "basis": "Creature2 69790 (InstancePortal 188).; Exit Protogames Academy",
+   "provenance": "guess"
   }
  ],
  "encounters": [
@@ -1298,7 +1298,7 @@
       76103,
       76329
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Knockdown",
@@ -1312,7 +1312,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Shielded",
@@ -1326,7 +1326,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Dispel Interrupt Armor",
@@ -1340,7 +1340,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Moment of Opportunity",
@@ -1357,7 +1357,7 @@
      "proxies_spell4_ids": [
       78066
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Shield and Destroy",
@@ -1376,7 +1376,7 @@
       76110,
       76329
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Tether",
@@ -1390,7 +1390,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Shield and Destroy",
@@ -1409,7 +1409,7 @@
       76112,
       76329
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Subdue",
@@ -1423,7 +1423,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Shield and Destroy",
@@ -1442,7 +1442,7 @@
       76329,
       78069
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Successful Interrupt",
@@ -1456,7 +1456,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[UPJ] Room 1 - Boss 1 - IA Cycle - Dispel Buff [DNT]",
@@ -1470,7 +1470,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[UPJ] Room 1 - Boss 1 - IA Cycle - Proc [DNT]",
@@ -1484,7 +1484,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Disintegrate",
@@ -1520,7 +1520,7 @@
      "proxies_spell4_ids": [
       81694
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Smash",
@@ -1534,7 +1534,7 @@
       0.0,
       8.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Bash",
@@ -1548,7 +1548,7 @@
       0.0,
       8.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Unstable Energy",
@@ -1581,7 +1581,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Unstable Energy",
@@ -1614,7 +1614,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Impenetrable Shield",
@@ -1628,7 +1628,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Shield and Destroy",
@@ -1645,7 +1645,7 @@
      "proxies_spell4_ids": [
       81672
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Interrupt Armor",
@@ -1659,7 +1659,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Disintegrate",
@@ -1695,7 +1695,7 @@
      "proxies_spell4_ids": [
       81711
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Strip Shield",
@@ -1709,7 +1709,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Build Up",
@@ -1723,7 +1723,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Discharge",
@@ -1737,7 +1737,7 @@
       0.0,
       60.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Disintegrate",
@@ -1751,7 +1751,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Build Up",
@@ -1768,7 +1768,7 @@
      "proxies_spell4_ids": [
       81700
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Corroded Armor",
@@ -1782,7 +1782,7 @@
       0.0,
       300.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Shield and Destroy",
@@ -1801,7 +1801,7 @@
       76329,
       78069
      ],
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "sources": []
@@ -1828,7 +1828,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Firebolt",
@@ -1842,7 +1842,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Shield and Destroy",
@@ -1860,7 +1860,7 @@
       76202,
       76329
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Shielded",
@@ -1874,7 +1874,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Dispel",
@@ -1888,7 +1888,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Moment of Opportunity",
@@ -1902,7 +1902,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Teleport",
@@ -1916,7 +1916,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Teleport",
@@ -1930,7 +1930,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Flamethrower",
@@ -1966,7 +1966,7 @@
      "proxies_spell4_ids": [
       76210
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Random Spin",
@@ -1983,7 +1983,7 @@
      "proxies_spell4_ids": [
       76212
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Spin Left",
@@ -1997,7 +1997,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Spin Right",
@@ -2011,7 +2011,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Flame Wave",
@@ -2044,7 +2044,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Flame Wave",
@@ -2058,7 +2058,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Shield and Destroy",
@@ -2075,7 +2075,7 @@
      "proxies_spell4_ids": [
       76202
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Demon's Step",
@@ -2112,7 +2112,7 @@
       82187,
       83224
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Inferno",
@@ -2126,7 +2126,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Inferno",
@@ -2143,7 +2143,7 @@
      "proxies_spell4_ids": [
       82099
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Inferno",
@@ -2176,7 +2176,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Hellfire Rift",
@@ -2209,7 +2209,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Demon's Step",
@@ -2245,7 +2245,7 @@
      "proxies_spell4_ids": [
       82189
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Demon's Step",
@@ -2259,7 +2259,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Eruption",
@@ -2295,7 +2295,7 @@
      "proxies_spell4_ids": [
       82202
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Concussion",
@@ -2309,7 +2309,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Inferno",
@@ -2326,7 +2326,7 @@
      "proxies_spell4_ids": [
       82850
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Inferno",
@@ -2359,7 +2359,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Inferno",
@@ -2392,7 +2392,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Inferno",
@@ -2425,7 +2425,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Concentrated Heat",
@@ -2439,7 +2439,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "sources": []
@@ -2466,7 +2466,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Meteor Fire",
@@ -2483,7 +2483,7 @@
      "proxies_spell4_ids": [
       76269
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Meteor Fire",
@@ -2519,7 +2519,7 @@
      "proxies_spell4_ids": [
       76271
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Meteor Fire",
@@ -2555,7 +2555,7 @@
      "proxies_spell4_ids": [
       76278
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Meteor Fire",
@@ -2591,7 +2591,7 @@
      "proxies_spell4_ids": [
       76532
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Annihilate",
@@ -2605,7 +2605,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Annihilate",
@@ -2658,7 +2658,7 @@
      "summons_creature_ids": [
       68957
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Shield and Destroy",
@@ -2676,7 +2676,7 @@
       76301,
       76329
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Shielded",
@@ -2690,7 +2690,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Shield and Destroy",
@@ -2704,7 +2704,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Moment of Opportunity",
@@ -2718,7 +2718,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Annihilate",
@@ -2732,7 +2732,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Annihilate",
@@ -2785,7 +2785,7 @@
      "summons_creature_ids": [
       68957
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Annihilate",
@@ -2799,7 +2799,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Annihilate",
@@ -2852,7 +2852,7 @@
      "summons_creature_ids": [
       68957
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Annihilate",
@@ -2866,7 +2866,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Annihilate",
@@ -2919,7 +2919,7 @@
      "summons_creature_ids": [
       68957
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Meteor Fire",
@@ -2933,7 +2933,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Annihilate",
@@ -2966,7 +2966,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Annihilate",
@@ -2986,7 +2986,7 @@
       82265,
       83392
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Annihilate",
@@ -3000,7 +3000,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Impenetrable Shield",
@@ -3033,7 +3033,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Annihilate",
@@ -3083,7 +3083,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Impenetrable Shield",
@@ -3116,7 +3116,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Anti-Matter Field",
@@ -3152,7 +3152,7 @@
      "proxies_spell4_ids": [
       82906
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Initializing",
@@ -3188,7 +3188,7 @@
      "proxies_spell4_ids": [
       82238
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Static Instability",
@@ -3206,7 +3206,7 @@
       82266,
       83386
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Static Anomaly",
@@ -3242,7 +3242,7 @@
      "proxies_spell4_ids": [
       82267
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Static Anomaly",
@@ -3278,7 +3278,7 @@
      "proxies_spell4_ids": [
       82268
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Static Anomaly",
@@ -3311,7 +3311,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Shield and Destroy",
@@ -3328,7 +3328,7 @@
      "proxies_spell4_ids": [
       76301
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Energy Bolt",
@@ -3342,7 +3342,7 @@
       0.0,
       10.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Meteor Fire",
@@ -3359,7 +3359,7 @@
      "proxies_spell4_ids": [
       82275
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Meteor Fire",
@@ -3395,7 +3395,7 @@
      "proxies_spell4_ids": [
       82277
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Meteor Fire",
@@ -3431,7 +3431,7 @@
      "proxies_spell4_ids": [
       82277
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Meteor Fire",
@@ -3467,7 +3467,7 @@
      "proxies_spell4_ids": [
       82906
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Matter Distortion",
@@ -3481,7 +3481,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Static Emission",
@@ -3517,7 +3517,7 @@
      "proxies_spell4_ids": [
       82912
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Anti-Matter",
@@ -3553,7 +3553,7 @@
      "proxies_spell4_ids": [
       82260
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Static Emission",
@@ -3589,7 +3589,7 @@
      "proxies_spell4_ids": [
       82911
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Vortex",
@@ -3603,7 +3603,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "sources": []
@@ -3630,7 +3630,7 @@
       0.0,
       5.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Bash",
@@ -3644,7 +3644,7 @@
       0.0,
       5.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Barrage",
@@ -3658,7 +3658,7 @@
       0.0,
       80.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Homing Missile",
@@ -3694,7 +3694,7 @@
      "proxies_spell4_ids": [
       76287
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Homing Missile",
@@ -3730,7 +3730,7 @@
      "proxies_spell4_ids": [
       76304
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Homing Missile",
@@ -3763,7 +3763,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Explosion",
@@ -3796,7 +3796,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Wallop",
@@ -3810,7 +3810,7 @@
       0.0,
       5.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Bonk",
@@ -3824,7 +3824,7 @@
       0.0,
       5.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Spawn Battlebot",
@@ -3841,7 +3841,7 @@
      "summons_creature_ids": [
       67724
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Spawn Explosive",
@@ -3855,7 +3855,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Shredding Barrage",
@@ -3891,7 +3891,7 @@
      "proxies_spell4_ids": [
       82333
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Short Fuse",
@@ -3905,7 +3905,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Explosion",
@@ -3938,7 +3938,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Homing Missile",
@@ -3974,7 +3974,7 @@
      "proxies_spell4_ids": [
       81703
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Homing Missile",
@@ -4010,7 +4010,7 @@
      "proxies_spell4_ids": [
       81704
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Homing Missile",
@@ -4043,7 +4043,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Shredding Barrage",
@@ -4057,7 +4057,7 @@
       0.0,
       50.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Invulnerability Shield",
@@ -4071,7 +4071,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "sources": []
@@ -4117,7 +4117,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Mash",
@@ -4131,7 +4131,7 @@
       0.0,
       5.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Punch",
@@ -4145,7 +4145,7 @@
       0.0,
       5.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Ice Shards",
@@ -4159,7 +4159,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Frost Blast",
@@ -4209,7 +4209,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Frost Blast",
@@ -4276,7 +4276,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[DNT] Tower - 0",
@@ -4290,7 +4290,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Zap",
@@ -4304,7 +4304,7 @@
       0.0,
       4.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Frost Blast",
@@ -4357,7 +4357,7 @@
      "proxies_spell4_ids": [
       76576
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Frost Blast",
@@ -4429,7 +4429,7 @@
       81722,
       81737
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Ice Spikes",
@@ -4513,7 +4513,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Frost Blast",
@@ -4527,7 +4527,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Frost Blast",
@@ -4541,7 +4541,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Hypercooled Plasma Blast",
@@ -4574,7 +4574,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Detonate",
@@ -4607,7 +4607,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Detonate Probes",
@@ -4621,7 +4621,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "sources": []
@@ -4648,7 +4648,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Super ProtoShield",
@@ -4662,7 +4662,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Moment of Opportunity",
@@ -4676,7 +4676,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Smash",
@@ -4709,7 +4709,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Swipe",
@@ -4742,7 +4742,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Blast",
@@ -4775,7 +4775,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Smash and Pound",
@@ -4789,7 +4789,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Smashy",
@@ -4842,7 +4842,7 @@
      "proxies_spell4_ids": [
       81965
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[DNT] Forced Move",
@@ -4859,7 +4859,7 @@
      "proxies_spell4_ids": [
       77081
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[DNT] Bots",
@@ -4873,7 +4873,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[DNT] Bots",
@@ -4887,7 +4887,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Explosion",
@@ -4904,7 +4904,7 @@
      "proxies_spell4_ids": [
       77002
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Shielded",
@@ -4918,7 +4918,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Electrical Field",
@@ -4954,7 +4954,7 @@
      "proxies_spell4_ids": [
       76981
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[DNT] Bots",
@@ -4968,7 +4968,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Kinetic Lance",
@@ -5004,7 +5004,7 @@
      "proxies_spell4_ids": [
       82212
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Bothersome Blade",
@@ -5018,7 +5018,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Kinetic Lance",
@@ -5051,7 +5051,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "sources": []
@@ -5078,7 +5078,7 @@
       0.0,
       7.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Smack",
@@ -5092,7 +5092,7 @@
       0.0,
       7.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Ground and Pound",
@@ -5110,7 +5110,7 @@
       77040,
       77041
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Flame Breath",
@@ -5194,7 +5194,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Burn",
@@ -5208,7 +5208,7 @@
       0.0,
       7.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Burn",
@@ -5222,7 +5222,7 @@
       0.0,
       7.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Instability",
@@ -5236,7 +5236,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Detonate",
@@ -5250,7 +5250,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[UPJ] Room 3 - Boss - Leap [DNT]",
@@ -5264,7 +5264,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Shielded",
@@ -5278,7 +5278,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Meteor Strike",
@@ -5311,7 +5311,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[UPJ] Room 3 - Boss - Adds (Summon) [DNT]",
@@ -5328,7 +5328,7 @@
      "summons_creature_ids": [
       67977
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[UPJ] Room 3 - Boss - Transition Signal (Dance) [DNT]",
@@ -5342,7 +5342,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[UPJ] Room 3 - Boss - Transition Signal (Adds) [DNT]",
@@ -5356,7 +5356,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Meteor Storm",
@@ -5374,7 +5374,7 @@
       76112,
       76815
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Elemental Swarm",
@@ -5394,7 +5394,7 @@
       76848,
       82106
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[UPJ] Room 3 - Boss - Transition (Adds - Dispel) [DNT]",
@@ -5408,7 +5408,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Inevitable Destruction",
@@ -5427,7 +5427,7 @@
       76995,
       83872
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[UPJ] Room 3 - Boss - Burn Down (Summon) [DNT]",
@@ -5444,7 +5444,7 @@
      "summons_creature_ids": [
       68079
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Detonate",
@@ -5458,7 +5458,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[UPJ] Room 3 - Boss - Burn Down (Detonate - Targets) [DNT]",
@@ -5475,7 +5475,7 @@
      "proxies_spell4_ids": [
       76994
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[UPJ] Room 3 - Boss - Rock (Target Selection) [DNT]",
@@ -5489,7 +5489,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Magma Rock",
@@ -5525,7 +5525,7 @@
      "proxies_spell4_ids": [
       77000
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[UPJ] Room 3 - Boss - Rock (GTAE Cast) [DNT]",
@@ -5561,7 +5561,7 @@
      "proxies_spell4_ids": [
       77003
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Magma Rock",
@@ -5604,7 +5604,7 @@
       77028,
       77030
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[UPJ] Room 3 - Boss - Rock (Sharpnel 0) [DNT]",
@@ -5640,7 +5640,7 @@
      "proxies_spell4_ids": [
       77006
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[UPJ] Room 3 - Boss - Rock (Shrapnel 0 - Move Angle 0) [DNT]",
@@ -5654,7 +5654,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Magma Shard",
@@ -5668,7 +5668,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[UPJ] Room 3 - Boss - Rock (Sharpnel 45) [DNT]",
@@ -5704,7 +5704,7 @@
      "proxies_spell4_ids": [
       77006
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[UPJ] Room 3 - Boss - Rock (Shrapnel 45 - Move Angle 45) [DNT]",
@@ -5718,7 +5718,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[UPJ] Room 3 - Boss - Rock (Sharpnel 90) [DNT]",
@@ -5754,7 +5754,7 @@
      "proxies_spell4_ids": [
       77006
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[UPJ] Room 3 - Boss - Rock (Shrapnel 90 - Move Angle 90) [DNT]",
@@ -5768,7 +5768,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[UPJ] Room 3 - Boss - Rock (Sharpnel 135) [DNT]",
@@ -5804,7 +5804,7 @@
      "proxies_spell4_ids": [
       77006
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[UPJ] Room 3 - Boss - Rock (Shrapnel 135 - Move Angle 135) [DNT]",
@@ -5818,7 +5818,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[UPJ] Room 3 - Boss - Rock (Sharpnel 180) [DNT]",
@@ -5854,7 +5854,7 @@
      "proxies_spell4_ids": [
       77006
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[UPJ] Room 3 - Boss - Rock (Shrapnel 180 - Move Angle 180) [DNT]",
@@ -5868,7 +5868,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[UPJ] Room 3 - Boss - Rock (Sharpnel 225) [DNT]",
@@ -5904,7 +5904,7 @@
      "proxies_spell4_ids": [
       77006
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[UPJ] Room 3 - Boss - Rock (Shrapnel 225 - Move Angle 225) [DNT]",
@@ -5918,7 +5918,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[UPJ] Room 3 - Boss - Rock (Sharpnel 270) [DNT]",
@@ -5954,7 +5954,7 @@
      "proxies_spell4_ids": [
       77006
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[UPJ] Room 3 - Boss - Rock (Shrapnel 270 - Move Angle 270) [DNT]",
@@ -5968,7 +5968,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[UPJ] Room 3 - Boss - Rock (Sharpnel 315) [DNT]",
@@ -6004,7 +6004,7 @@
      "proxies_spell4_ids": [
       77006
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[UPJ] Room 3 - Boss - Rock (Shrapnel 315 - Move Angle 315) [DNT]",
@@ -6018,7 +6018,7 @@
       0.0,
       200.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[UPJ] Room 3 - Boss - Channel (Right Hand FX) [DNT]",
@@ -6032,7 +6032,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[UPJ] Room 3 - Boss - Channel (Left Hand FX) [DNT]",
@@ -6046,7 +6046,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[DNT] Phineas Room 3 Intro",
@@ -6060,7 +6060,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[DNT] Leash ",
@@ -6074,7 +6074,7 @@
       0.0,
       300.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Flare Pulse",
@@ -6088,7 +6088,7 @@
       0.0,
       120.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Flare Pulse",
@@ -6105,7 +6105,7 @@
      "proxies_spell4_ids": [
       81716
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Meteor Storm",
@@ -6123,7 +6123,7 @@
       76815,
       81726
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Meteor Strike",
@@ -6156,7 +6156,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[UPJ] Room 3 - Boss - Adds (Summon) [DNT]",
@@ -6173,7 +6173,7 @@
      "summons_creature_ids": [
       71229
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Ground and Pound IA [DNT]",
@@ -6187,7 +6187,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Ground and Pound IA Remove [DNT]",
@@ -6201,7 +6201,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Flame Breath",
@@ -6215,7 +6215,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Elemental Swarm",
@@ -6234,7 +6234,7 @@
       82106,
       82246
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Elemental Storm",
@@ -6254,7 +6254,7 @@
       82227,
       82246
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Magma Rock",
@@ -6290,7 +6290,7 @@
      "proxies_spell4_ids": [
       77000
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Ground and Pound",
@@ -6308,7 +6308,7 @@
       77040,
       77041
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Growing Weary",
@@ -6322,7 +6322,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "sources": []
@@ -6337,12 +6337,12 @@
  ],
  "group_size": {
   "max": 5,
-  "source": "reference",
-  "basis": "WildStar dungeons were five-player content (group finder role check: 1 tank, 1 healer, 3 DPS)."
+  "basis": "WildStar dungeons were five-player content (group finder role check: 1 tank, 1 healer, 3 DPS).",
+  "provenance": "reference"
  },
  "lockout": {
   "period": "none",
-  "source": "reference",
-  "basis": "Dungeons had no lockout: they could be run repeatedly (rewards were gated by medals and daily queue bonuses, not saves)."
+  "basis": "Dungeons had no lockout: they could be run repeatedly (rewards were gated by medals and daily queue bonuses, not saves).",
+  "provenance": "reference"
  }
 }

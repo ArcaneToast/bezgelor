@@ -7,11 +7,11 @@ defmodule BezgelorWorld.Script.EncounterSpec do
   A `script` block sits on an encounter of the instance data
   (`BezgelorData.Instances`, format `bezgelor.instance.v2`): a world boss's
   (`world-bosses.json`, `instances[].encounters[0].script`) or a dungeon/raid
-  encounter's (`<instance>.json`, `encounters[].script`). Every block carries a `label`
+  encounter's (`<instance>.json`, `encounters[].script`). Every block carries a `provenance`
   (derived / reference / guess) and a `basis`, like the rest of the research.
 
       "script": {
-        "label": "guess",
+        "provenance": "guess",
         "basis": "why these timings",
         "encounter": {
           "creature_id": 26732,
@@ -23,7 +23,7 @@ defmodule BezgelorWorld.Script.EncounterSpec do
           "on_aggro": [actions], "on_reset": [actions], "on_death": [actions],
           "abilities": [                   // in every phase unless "phases" lists some
             {"name": "Pulverize", "spell4_id": 64925, "first_ms": 8000, "every_ms": 20000,
-             "jitter_ms": 2000, "target": "target", "phases": [1, 2], "label": "guess"}
+             "jitter_ms": 2000, "target": "target", "phases": [1, 2], "provenance": "guess"}
             // "veteran_spell4_id": the veteran row of a spell that has one
             // (Thunder Cross 38786 normal, 63231 veteran)
           ],
@@ -174,7 +174,7 @@ defmodule BezgelorWorld.Script.EncounterSpec do
       arrival_ms: lifecycle["arrival_countdown_ms"] || boss["arrival_countdown_ms"] || 120_000,
       respawn_hours: {min_h, max_h},
       data_cache: boss["data_cache"] && get_in(boss, ["data_cache", "creature_id"]),
-      label: script["label"],
+      label: script["provenance"],
       encounter: spec
     }
   end
@@ -274,7 +274,7 @@ defmodule BezgelorWorld.Script.EncounterSpec do
         |> Enum.with_index()
         |> Enum.map(&ability/1),
       enrage: enrage(get(enc, :enrage)),
-      label: get(enc, :label),
+      label: get(enc, :provenance),
       creature_ids: Enum.uniq(List.wrap(get(enc, :creature_ids, [])) ++ List.wrap(get(enc, :creature_id))),
       encounter_id: get(enc, :encounter_id),
       module: module(get(enc, :module)),
@@ -345,7 +345,7 @@ defmodule BezgelorWorld.Script.EncounterSpec do
       hazard: hazard(get(a, :hazard)),
       burst: burst(get(a, :burst)),
       actions: actions(get(a, :actions, [])),
-      label: get(a, :label)
+      label: get(a, :provenance)
     }
   end
 

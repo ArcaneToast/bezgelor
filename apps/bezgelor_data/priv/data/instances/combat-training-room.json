@@ -21,13 +21,13 @@
  "public_event_ids": [],
  "group_size": {
   "max": 5,
-  "source": "guess",
-  "basis": "a micro instance's default (Instances.Rules); the quests are individual, the room fits a group"
+  "basis": "a micro instance's default (Instances.Rules); the quests are individual, the room fits a group",
+  "provenance": "guess"
  },
  "lockout": {
   "period": "none",
-  "source": "guess",
-  "basis": "a training room: no lockout"
+  "basis": "a training room: no lockout",
+  "provenance": "guess"
  },
  "entrances": [
   {
@@ -42,8 +42,8 @@
     -4639.043
    ],
    "dialog": false,
-   "source": "derived",
-   "basis": "Creature2 71123 'Combat Training Room Teleporter - Exile Healing' (instancePortalId 230, type 0), object spawns at (3718, -1022, -4639) Tremor Ridge and (983, -899, -3053) Glenview's Bulwark in the NexusForever world database; no game mode dialog (guess: the room has no difficulties)"
+   "basis": "Creature2 71123 'Combat Training Room Teleporter - Exile Healing' (instancePortalId 230, type 0), object spawns at (3718, -1022, -4639) Tremor Ridge and (983, -899, -3053) Glenview's Bulwark in the NexusForever world database; no game mode dialog (guess: the room has no difficulties)",
+   "provenance": "derived"
   },
   {
    "kind": "open_world_portal",
@@ -57,8 +57,8 @@
     -4638.762
    ],
    "dialog": false,
-   "source": "derived",
-   "basis": "Creature2 71124 'Combat Training Room Teleporter - Exile Tanking' (instancePortalId 231, type 0), object spawns at (3728, -1022, -4639) and (986, -899, -3062) in the NexusForever world database; no game mode dialog (guess)"
+   "basis": "Creature2 71124 'Combat Training Room Teleporter - Exile Tanking' (instancePortalId 231, type 0), object spawns at (3728, -1022, -4639) and (986, -899, -3062) in the NexusForever world database; no game mode dialog (guess)",
+   "provenance": "derived"
   },
   {
    "kind": "start",
@@ -71,8 +71,8 @@
    ],
    "yaw": 0,
    "world_location_id": 50337,
-   "source": "derived",
-   "basis": "WorldZone 4821's exit location WorldLocation2 50337 (the room's teleporter)"
+   "basis": "WorldZone 4821's exit location WorldLocation2 50337 (the room's teleporter)",
+   "provenance": "derived"
   },
   {
    "kind": "start",
@@ -85,8 +85,8 @@
    ],
    "yaw": 0,
    "world_location_id": 50336,
-   "source": "derived",
-   "basis": "WorldZone 4819's exit location WorldLocation2 50336 (the room's teleporter)"
+   "basis": "WorldZone 4819's exit location WorldLocation2 50336 (the room's teleporter)",
+   "provenance": "derived"
   },
   {
    "kind": "exit_portal",
@@ -98,8 +98,8 @@
     -118.071,
     -238.872
    ],
-   "source": "guess",
-   "basis": "Creature2 70970 is the other 'Teleporter to Combat Training Room' (InstancePortal creation type, no portal row); WorldZone 4821's exit location 50337, four units to the side so that arrivals do not stand on it"
+   "basis": "Creature2 70970 is the other 'Teleporter to Combat Training Room' (InstancePortal creation type, no portal row); WorldZone 4821's exit location 50337, four units to the side so that arrivals do not stand on it",
+   "provenance": "guess"
   },
   {
    "kind": "exit_portal",
@@ -111,8 +111,8 @@
     -118.071,
     -238.814
    ],
-   "source": "guess",
-   "basis": "as above, WorldZone 4819's exit location 50336"
+   "basis": "as above, WorldZone 4819's exit location 50336",
+   "provenance": "guess"
   }
  ],
  "spawns": [
@@ -128,10 +128,10 @@
    "yaw": 90,
    "role": "helper",
    "display_info": 37571,
-   "source": "guess",
    "basis": "Creature2 70967 'M.A.C. - Healing Training - Exile', the healing quests' TargetGroup 14053; WorldLocation2 50254 (the objective's place, centre 199.7/-242.9, radius 57) is the whole room, so it stands 15 units from the arrival",
    "faction1": 171,
-   "faction2": 171
+   "faction2": 171,
+   "provenance": "guess"
   },
   {
    "id": "holo-blue-1",
@@ -145,11 +145,11 @@
    "yaw": 90,
    "role": "helper",
    "level": 50,
-   "source": "guess",
    "basis": "Creature2 70975, the tanking quests' TargetGroup 14054; WorldLocation2 50571 (centre -256.3/-243.5, radius 34) is the objective's place; level 50 so that it outlasts a level 6 player's hits",
    "display_info": 25687,
    "faction1": 170,
-   "faction2": 170
+   "faction2": 170,
+   "provenance": "guess"
   },
   {
    "id": "holo-blue-2",
@@ -163,11 +163,11 @@
    "yaw": 90,
    "role": "helper",
    "level": 50,
-   "source": "guess",
    "basis": "as above",
    "display_info": 25687,
    "faction1": 170,
-   "faction2": 170
+   "faction2": 170,
+   "provenance": "guess"
   },
   {
    "id": "holo-red-1",
@@ -181,11 +181,11 @@
    "yaw": 270,
    "role": "helper",
    "level": 50,
-   "source": "guess",
    "basis": "Creature2 71386, the tanking quests' TargetGroup 14085; WorldLocation2 50572 (centre -308.7/-243.0, radius 37)",
    "display_info": 30639,
    "faction1": 170,
-   "faction2": 170
+   "faction2": 170,
+   "provenance": "guess"
   },
   {
    "id": "holo-red-2",
@@ -199,11 +199,11 @@
    "yaw": 270,
    "role": "helper",
    "level": 50,
-   "source": "guess",
    "basis": "as above",
    "display_info": 30639,
    "faction1": 170,
-   "faction2": 170
+   "faction2": 170,
+   "provenance": "guess"
   },
   {
    "id": "exit-healing",
@@ -216,11 +216,11 @@
    ],
    "yaw": 0,
    "role": "portal",
-   "source": "guess",
    "basis": "see the exit_portal entrance",
    "display_info": 30081,
    "faction1": 219,
-   "faction2": 219
+   "faction2": 219,
+   "provenance": "guess"
   },
   {
    "id": "exit-tanking",
@@ -233,11 +233,11 @@
    ],
    "yaw": 0,
    "role": "portal",
-   "source": "guess",
    "basis": "see the exit_portal entrance",
    "display_info": 30081,
    "faction1": 219,
-   "faction2": 219
+   "faction2": 219,
+   "provenance": "guess"
   }
  ],
  "encounters": []

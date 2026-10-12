@@ -4270,3 +4270,30 @@ the values are `Pvp.Rules.hold/0` (config `:pvp_hold` overrides each).
 - **`docs/protocol_deviations.md`** lists where we differ from NF on the wire
   (for example 4-bit versus 64-bit enums); those are differences from NF's models, not designed
   values, and are not repeated here.
+
+## Provenance and the WildStar delta
+
+Convention in `docs/design/provenance.md`; report `docs/community/wildstar-delta.md`.
+
+- **A record that mixes classes is a guess if any part is a guess, else the
+  first class named; a behaviour with a stated reason but no retail source
+  ("designed") is a guess.** Basis: the report measures distance from retail,
+  not the quality of the reasoning. Where: `tools/provenance/canon.py`
+  `classify`. Status: designed.
+- **Only a guess must carry a `basis`; a phase or ability inherits the
+  enclosing record's basis or `source` citation.** Basis: reference records
+  cite their source in many places already; a guess without reasoning is the
+  one thing the check must refuse. Where: `BezgelorData.Provenance`. Status:
+  designed.
+- **Whole-file classifications in `priv/provenance.json`**: the loot pools, vendor
+  stock and `npc_vendors.json` are guess (retail lists are not in the client);
+  `dungeon_waypoints.json`, `patrol_paths.json`, `warplot_plugs.json`,
+  `arenas.json` and `mythic_affixes.json` are guess (hand-written, no source);
+  the NexusForever imports are reference; `housing_props.json` is derived.
+  Basis: read from the generators and the data. Where:
+  `apps/bezgelor_data/priv/provenance.json`. Status: designed, correct any
+  that retail evidence settles.
+- **Entries of this register with status guess, basis unknown or to tune are
+  listed in the delta document as "chosen in code".** Basis: those statuses say
+  nothing retail supports the value. Where: `tools/provenance/report.py`.
+  Status: designed.

@@ -179,3 +179,5 @@ When making intentional changes that deviate from original WildStar behavior, pl
 2. Bezgelor behavior description
 3. Rationale for the change
 4. Files changed
+
+See also [wildstar-delta.md](community/wildstar-delta.md) for what Bezgelor generates or guesses where retail data is incomplete.

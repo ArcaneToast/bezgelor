@@ -32,18 +32,18 @@
  "level": {
   "min": 1,
   "max": 3,
-  "source": "derived",
-  "basis": "Quest2 conLevel 1-3; 327+328 xp reach level 2, +527+528 level 3 (XpPerLevel)"
+  "basis": "Quest2 conLevel 1-3; 327+328 xp reach level 2, +527+528 level 3 (XpPerLevel)",
+  "provenance": "derived"
  },
  "group_size": {
   "max": 1,
-  "source": "guess",
-  "basis": "World 1537 flags 0x5 (0x1 like the instanced shiphand maps); the steps are scripted per player"
+  "basis": "World 1537 flags 0x5 (0x1 like the instanced shiphand maps); the steps are scripted per player",
+  "provenance": "guess"
  },
  "lockout": {
   "period": "none",
-  "source": "guess",
-  "basis": "A tutorial"
+  "basis": "A tutorial",
+  "provenance": "guess"
  },
  "coordinate_note": "position = [x, y, z] with y up; yaw in degrees about +y",
  "labels": {
@@ -63,9 +63,9 @@
     495.0
    ],
    "yaw": 0.0,
-   "source": "guess",
    "basis": "WorldLocation2 50230 (with 50580/50582 on the same spot) at the far end of zone 4813: the zone's anchors line up from it to Noelia (50246) and the final platform (50570)",
-   "kind": "start"
+   "kind": "start",
+   "provenance": "guess"
   }
  ],
  "spawns": [
@@ -84,8 +84,8 @@
    "role": "helper",
    "faction": "both",
    "group": "always",
-   "source": "derived",
-   "basis": "Cryo Awakening Protocol 10045 receiver location (WorldLocation2 50246)"
+   "basis": "Cryo Awakening Protocol 10045 receiver location (WorldLocation2 50246)",
+   "provenance": "derived"
   },
   {
    "id": "holobot_w_1",
@@ -102,8 +102,8 @@
    "role": "add",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Objective 19141 area (radius 15) of TargetGroup 13001 \"Pre-Tutorial - Combat Kill Targets\"; on a 8-unit circle around WorldLocation2 50247"
+   "basis": "Objective 19141 area (radius 15) of TargetGroup 13001 \"Pre-Tutorial - Combat Kill Targets\"; on a 8-unit circle around WorldLocation2 50247",
+   "provenance": "guess"
   },
   {
    "id": "holobot_w_2",
@@ -120,8 +120,8 @@
    "role": "add",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Objective 19141 area (radius 15) of TargetGroup 13001 \"Pre-Tutorial - Combat Kill Targets\"; on a 8-unit circle around WorldLocation2 50247"
+   "basis": "Objective 19141 area (radius 15) of TargetGroup 13001 \"Pre-Tutorial - Combat Kill Targets\"; on a 8-unit circle around WorldLocation2 50247",
+   "provenance": "guess"
   },
   {
    "id": "holobot_w_3",
@@ -138,8 +138,8 @@
    "role": "add",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Objective 19141 area (radius 15) of TargetGroup 13001 \"Pre-Tutorial - Combat Kill Targets\"; on a 8-unit circle around WorldLocation2 50247"
+   "basis": "Objective 19141 area (radius 15) of TargetGroup 13001 \"Pre-Tutorial - Combat Kill Targets\"; on a 8-unit circle around WorldLocation2 50247",
+   "provenance": "guess"
   },
   {
    "id": "holobot_w_4",
@@ -156,8 +156,8 @@
    "role": "add",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Objective 19141 area (radius 15) of TargetGroup 13001 \"Pre-Tutorial - Combat Kill Targets\"; on a 8-unit circle around WorldLocation2 50247"
+   "basis": "Objective 19141 area (radius 15) of TargetGroup 13001 \"Pre-Tutorial - Combat Kill Targets\"; on a 8-unit circle around WorldLocation2 50247",
+   "provenance": "guess"
   },
   {
    "id": "holobot_w_5",
@@ -174,8 +174,8 @@
    "role": "add",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Objective 19141 area (radius 15) of TargetGroup 13001 \"Pre-Tutorial - Combat Kill Targets\"; on a 8-unit circle around WorldLocation2 50247"
+   "basis": "Objective 19141 area (radius 15) of TargetGroup 13001 \"Pre-Tutorial - Combat Kill Targets\"; on a 8-unit circle around WorldLocation2 50247",
+   "provenance": "guess"
   },
   {
    "id": "holobot_e_1",
@@ -192,8 +192,8 @@
    "role": "add",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Objective 19141 area (radius 15); on a 8-unit circle around WorldLocation2 50248"
+   "basis": "Objective 19141 area (radius 15); on a 8-unit circle around WorldLocation2 50248",
+   "provenance": "guess"
   },
   {
    "id": "holobot_e_2",
@@ -210,8 +210,8 @@
    "role": "add",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Objective 19141 area (radius 15); on a 8-unit circle around WorldLocation2 50248"
+   "basis": "Objective 19141 area (radius 15); on a 8-unit circle around WorldLocation2 50248",
+   "provenance": "guess"
   },
   {
    "id": "holobot_e_3",
@@ -228,8 +228,8 @@
    "role": "add",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Objective 19141 area (radius 15); on a 8-unit circle around WorldLocation2 50248"
+   "basis": "Objective 19141 area (radius 15); on a 8-unit circle around WorldLocation2 50248",
+   "provenance": "guess"
   },
   {
    "id": "holobot_e_4",
@@ -246,8 +246,8 @@
    "role": "add",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Objective 19141 area (radius 15); on a 8-unit circle around WorldLocation2 50248"
+   "basis": "Objective 19141 area (radius 15); on a 8-unit circle around WorldLocation2 50248",
+   "provenance": "guess"
   },
   {
    "id": "holobot_e_5",
@@ -264,8 +264,8 @@
    "role": "add",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Objective 19141 area (radius 15); on a 8-unit circle around WorldLocation2 50248"
+   "basis": "Objective 19141 area (radius 15); on a 8-unit circle around WorldLocation2 50248",
+   "provenance": "guess"
   },
   {
    "id": "deadeye",
@@ -282,8 +282,8 @@
    "role": "helper",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Cryo Crisis giver; the cryopod anchor nearest the Cryo Controls, facing them (WorldLocation2 41548)"
+   "basis": "Cryo Crisis giver; the cryopod anchor nearest the Cryo Controls, facing them (WorldLocation2 41548)",
+   "provenance": "guess"
   },
   {
    "id": "sadie",
@@ -300,8 +300,8 @@
    "role": "helper",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "freed from her pod by the Cryo Controls (objective 15736) (WorldLocation2 38698)"
+   "basis": "freed from her pod by the Cryo Controls (objective 15736) (WorldLocation2 38698)",
+   "provenance": "guess"
   },
   {
    "id": "cryo_controls",
@@ -318,8 +318,8 @@
    "role": "object",
    "faction": "both",
    "group": "always",
-   "source": "derived",
-   "basis": "Objective 15736 marker (WorldLocation2 37488)"
+   "basis": "Objective 15736 marker (WorldLocation2 37488)",
+   "provenance": "derived"
   },
   {
    "id": "sabotage_bot_a_1",
@@ -336,8 +336,8 @@
    "role": "add",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Objective 15739 area 1 (radius 47); on a 14-unit circle around WorldLocation2 50235"
+   "basis": "Objective 15739 area 1 (radius 47); on a 14-unit circle around WorldLocation2 50235",
+   "provenance": "guess"
   },
   {
    "id": "sabotage_bot_a_2",
@@ -354,8 +354,8 @@
    "role": "add",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Objective 15739 area 1 (radius 47); on a 14-unit circle around WorldLocation2 50235"
+   "basis": "Objective 15739 area 1 (radius 47); on a 14-unit circle around WorldLocation2 50235",
+   "provenance": "guess"
   },
   {
    "id": "sabotage_bot_a_3",
@@ -372,8 +372,8 @@
    "role": "add",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Objective 15739 area 1 (radius 47); on a 14-unit circle around WorldLocation2 50235"
+   "basis": "Objective 15739 area 1 (radius 47); on a 14-unit circle around WorldLocation2 50235",
+   "provenance": "guess"
   },
   {
    "id": "sabotage_bot_b_1",
@@ -390,8 +390,8 @@
    "role": "add",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Objective 15739 area 2 (radius 33); on a 10-unit circle around WorldLocation2 50236"
+   "basis": "Objective 15739 area 2 (radius 33); on a 10-unit circle around WorldLocation2 50236",
+   "provenance": "guess"
   },
   {
    "id": "sabotage_bot_b_2",
@@ -408,8 +408,8 @@
    "role": "add",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Objective 15739 area 2 (radius 33); on a 10-unit circle around WorldLocation2 50236"
+   "basis": "Objective 15739 area 2 (radius 33); on a 10-unit circle around WorldLocation2 50236",
+   "provenance": "guess"
   },
   {
    "id": "sabotage_bot_b_3",
@@ -426,8 +426,8 @@
    "role": "add",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Objective 15739 area 2 (radius 33); on a 10-unit circle around WorldLocation2 50236"
+   "basis": "Objective 15739 area 2 (radius 33); on a 10-unit circle around WorldLocation2 50236",
+   "provenance": "guess"
   },
   {
    "id": "victor",
@@ -444,8 +444,8 @@
    "role": "helper",
    "faction": "both",
    "group": "always",
-   "source": "derived",
-   "basis": "Cryo Crisis 6735 receiver location (WorldLocation2 37456)"
+   "basis": "Cryo Crisis 6735 receiver location (WorldLocation2 37456)",
+   "provenance": "derived"
   },
   {
    "id": "saboteur_1",
@@ -462,8 +462,8 @@
    "role": "add",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Objective 16086 area (radius 51), TargetGroup 14067; on a 18-unit circle around WorldLocation2 23734"
+   "basis": "Objective 16086 area (radius 51), TargetGroup 14067; on a 18-unit circle around WorldLocation2 23734",
+   "provenance": "guess"
   },
   {
    "id": "saboteur_2",
@@ -480,8 +480,8 @@
    "role": "add",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Objective 16086 area (radius 51), TargetGroup 14067; on a 18-unit circle around WorldLocation2 23734"
+   "basis": "Objective 16086 area (radius 51), TargetGroup 14067; on a 18-unit circle around WorldLocation2 23734",
+   "provenance": "guess"
   },
   {
    "id": "saboteur_3",
@@ -498,8 +498,8 @@
    "role": "add",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Objective 16086 area (radius 51), TargetGroup 14067; on a 18-unit circle around WorldLocation2 23734"
+   "basis": "Objective 16086 area (radius 51), TargetGroup 14067; on a 18-unit circle around WorldLocation2 23734",
+   "provenance": "guess"
   },
   {
    "id": "medbot_1",
@@ -516,8 +516,8 @@
    "role": "add",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Objective 16086 area, TargetGroup 14067; on a 10-unit circle around WorldLocation2 23734"
+   "basis": "Objective 16086 area, TargetGroup 14067; on a 10-unit circle around WorldLocation2 23734",
+   "provenance": "guess"
   },
   {
    "id": "medbot_2",
@@ -534,8 +534,8 @@
    "role": "add",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Objective 16086 area, TargetGroup 14067; on a 10-unit circle around WorldLocation2 23734"
+   "basis": "Objective 16086 area, TargetGroup 14067; on a 10-unit circle around WorldLocation2 23734",
+   "provenance": "guess"
   },
   {
    "id": "medbot_3",
@@ -552,8 +552,8 @@
    "role": "add",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Objective 16086 area, TargetGroup 14067; on a 10-unit circle around WorldLocation2 23734"
+   "basis": "Objective 16086 area, TargetGroup 14067; on a 10-unit circle around WorldLocation2 23734",
+   "provenance": "guess"
   },
   {
    "id": "durek",
@@ -570,8 +570,8 @@
    "role": "helper",
    "faction": "both",
    "group": "always",
-   "source": "derived",
-   "basis": "Medbay Mayhem 6832 receiver location (WorldLocation2 23437)"
+   "basis": "Medbay Mayhem 6832 receiver location (WorldLocation2 23437)",
+   "provenance": "derived"
   },
   {
    "id": "draken_1",
@@ -588,8 +588,8 @@
    "role": "flavour",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Unreferenced deck-floor anchor inside objective 15759's area (39156, radius 122); TargetGroup 6376 (WorldLocation2 40767)"
+   "basis": "Unreferenced deck-floor anchor inside objective 15759's area (39156, radius 122); TargetGroup 6376 (WorldLocation2 40767)",
+   "provenance": "guess"
   },
   {
    "id": "draken_2",
@@ -606,8 +606,8 @@
    "role": "flavour",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Unreferenced deck-floor anchor inside objective 15759's area (39156, radius 122); TargetGroup 6376 (WorldLocation2 40768)"
+   "basis": "Unreferenced deck-floor anchor inside objective 15759's area (39156, radius 122); TargetGroup 6376 (WorldLocation2 40768)",
+   "provenance": "guess"
   },
   {
    "id": "draken_3",
@@ -624,8 +624,8 @@
    "role": "flavour",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Unreferenced deck-floor anchor inside objective 15759's area (39156, radius 122); TargetGroup 6376 (WorldLocation2 40769)"
+   "basis": "Unreferenced deck-floor anchor inside objective 15759's area (39156, radius 122); TargetGroup 6376 (WorldLocation2 40769)",
+   "provenance": "guess"
   },
   {
    "id": "mechari_1",
@@ -642,8 +642,8 @@
    "role": "flavour",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Unreferenced deck-floor anchor inside objective 15759's area (WorldLocation2 40770)"
+   "basis": "Unreferenced deck-floor anchor inside objective 15759's area (WorldLocation2 40770)",
+   "provenance": "guess"
   },
   {
    "id": "mechari_2",
@@ -660,8 +660,8 @@
    "role": "flavour",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Unreferenced deck-floor anchor inside objective 15759's area (WorldLocation2 40771)"
+   "basis": "Unreferenced deck-floor anchor inside objective 15759's area (WorldLocation2 40771)",
+   "provenance": "guess"
   },
   {
    "id": "mechari_3",
@@ -678,8 +678,8 @@
    "role": "flavour",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Unreferenced deck-floor anchor inside objective 15759's area (WorldLocation2 40772)"
+   "basis": "Unreferenced deck-floor anchor inside objective 15759's area (WorldLocation2 40772)",
+   "provenance": "guess"
   },
   {
    "id": "myala_greenhouse",
@@ -696,8 +696,8 @@
    "role": "helper",
    "faction": "both",
    "group": "always",
-   "source": "derived",
-   "basis": "Deck Sweeper 6758 / Green Thumb 6742 receiver location (WorldLocation2 23626)"
+   "basis": "Deck Sweeper 6758 / Green Thumb 6742 receiver location (WorldLocation2 23626)",
+   "provenance": "derived"
   },
   {
    "id": "durek_greenhouse",
@@ -714,8 +714,8 @@
    "role": "helper",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Warbot Worries giver in the Greenhouse; the Greenhouse receiver anchor of quest 8796 / objective 16035 (WorldLocation2 23627)"
+   "basis": "Warbot Worries giver in the Greenhouse; the Greenhouse receiver anchor of quest 8796 / objective 16035 (WorldLocation2 23627)",
+   "provenance": "guess"
   },
   {
    "id": "taproot_1",
@@ -732,8 +732,8 @@
    "role": "object",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Objective 15784 area 1 (radius 28), TargetGroup 6912; on a 6-unit circle around WorldLocation2 39317"
+   "basis": "Objective 15784 area 1 (radius 28), TargetGroup 6912; on a 6-unit circle around WorldLocation2 39317",
+   "provenance": "guess"
   },
   {
    "id": "taproot_2",
@@ -750,8 +750,8 @@
    "role": "object",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Objective 15784 area 1 (radius 28), TargetGroup 6912; on a 6-unit circle around WorldLocation2 39317"
+   "basis": "Objective 15784 area 1 (radius 28), TargetGroup 6912; on a 6-unit circle around WorldLocation2 39317",
+   "provenance": "guess"
   },
   {
    "id": "celery_1",
@@ -768,8 +768,8 @@
    "role": "object",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Objective 15784 area 2 (radius 29), TargetGroup 6912; on a 6-unit circle around WorldLocation2 39318"
+   "basis": "Objective 15784 area 2 (radius 29), TargetGroup 6912; on a 6-unit circle around WorldLocation2 39318",
+   "provenance": "guess"
   },
   {
    "id": "celery_2",
@@ -786,8 +786,8 @@
    "role": "object",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Objective 15784 area 2 (radius 29), TargetGroup 6912; on a 6-unit circle around WorldLocation2 39318"
+   "basis": "Objective 15784 area 2 (radius 29), TargetGroup 6912; on a 6-unit circle around WorldLocation2 39318",
+   "provenance": "guess"
   },
   {
    "id": "radish_1",
@@ -804,8 +804,8 @@
    "role": "object",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Objective 15784 area 1, TargetGroup 6912; on a 12-unit circle around WorldLocation2 39317"
+   "basis": "Objective 15784 area 1, TargetGroup 6912; on a 12-unit circle around WorldLocation2 39317",
+   "provenance": "guess"
   },
   {
    "id": "radish_2",
@@ -822,8 +822,8 @@
    "role": "object",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Objective 15784 area 1, TargetGroup 6912; on a 12-unit circle around WorldLocation2 39317"
+   "basis": "Objective 15784 area 1, TargetGroup 6912; on a 12-unit circle around WorldLocation2 39317",
+   "provenance": "guess"
   },
   {
    "id": "chua_inc_1",
@@ -840,8 +840,8 @@
    "role": "add",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Objective 19139 area 1 (radius 137), TargetGroup 12995; on a 25-unit circle around WorldLocation2 50267"
+   "basis": "Objective 19139 area 1 (radius 137), TargetGroup 12995; on a 25-unit circle around WorldLocation2 50267",
+   "provenance": "guess"
   },
   {
    "id": "chua_inc_2",
@@ -858,8 +858,8 @@
    "role": "add",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Objective 19139 area 1 (radius 137), TargetGroup 12995; on a 25-unit circle around WorldLocation2 50267"
+   "basis": "Objective 19139 area 1 (radius 137), TargetGroup 12995; on a 25-unit circle around WorldLocation2 50267",
+   "provenance": "guess"
   },
   {
    "id": "chua_sab_1",
@@ -876,8 +876,8 @@
    "role": "add",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Objective 19139 area 2 (radius 127), TargetGroup 12995; on a 25-unit circle around WorldLocation2 50268"
+   "basis": "Objective 19139 area 2 (radius 127), TargetGroup 12995; on a 25-unit circle around WorldLocation2 50268",
+   "provenance": "guess"
   },
   {
    "id": "chua_sab_2",
@@ -894,8 +894,8 @@
    "role": "add",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Objective 19139 area 2 (radius 127), TargetGroup 12995; on a 25-unit circle around WorldLocation2 50268"
+   "basis": "Objective 19139 area 2 (radius 127), TargetGroup 12995; on a 25-unit circle around WorldLocation2 50268",
+   "provenance": "guess"
   },
   {
    "id": "cassian_soldier_1",
@@ -912,8 +912,8 @@
    "role": "add",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Objective 19139 area 1; on a 40-unit circle around WorldLocation2 50267"
+   "basis": "Objective 19139 area 1; on a 40-unit circle around WorldLocation2 50267",
+   "provenance": "guess"
   },
   {
    "id": "cassian_soldier_2",
@@ -930,8 +930,8 @@
    "role": "add",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Objective 19139 area 1; on a 40-unit circle around WorldLocation2 50267"
+   "basis": "Objective 19139 area 1; on a 40-unit circle around WorldLocation2 50267",
+   "provenance": "guess"
   },
   {
    "id": "cassian_medic_1",
@@ -948,8 +948,8 @@
    "role": "add",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Objective 19139 area 2; on a 40-unit circle around WorldLocation2 50268"
+   "basis": "Objective 19139 area 2; on a 40-unit circle around WorldLocation2 50268",
+   "provenance": "guess"
   },
   {
    "id": "cassian_medic_2",
@@ -966,8 +966,8 @@
    "role": "add",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Objective 19139 area 2; on a 40-unit circle around WorldLocation2 50268"
+   "basis": "Objective 19139 area 2; on a 40-unit circle around WorldLocation2 50268",
+   "provenance": "guess"
   },
   {
    "id": "cassian_commander",
@@ -984,8 +984,8 @@
    "role": "flavour",
    "faction": "both",
    "group": "always",
-   "source": "guess",
-   "basis": "Centre of objective 15962's area (radius 96); TargetGroup 12995 (WorldLocation2 37799)"
+   "basis": "Centre of objective 15962's area (radius 96); TargetGroup 12995 (WorldLocation2 37799)",
+   "provenance": "guess"
   },
   {
    "id": "warbot",
@@ -1002,8 +1002,8 @@
    "role": "boss",
    "faction": "both",
    "group": "always",
-   "source": "derived",
-   "basis": "Objective 16009 marker \"Destroy the Eradicator Warbot\" (WorldLocation2 37751)"
+   "basis": "Objective 16009 marker \"Destroy the Eradicator Warbot\" (WorldLocation2 37751)",
+   "provenance": "derived"
   },
   {
    "id": "myala_docking",
@@ -1020,8 +1020,8 @@
    "role": "helper",
    "faction": "both",
    "group": "always",
-   "source": "derived",
-   "basis": "Warbot Worries 8913 receiver location (WorldLocation2 38534)"
+   "basis": "Warbot Worries 8913 receiver location (WorldLocation2 38534)",
+   "provenance": "derived"
   },
   {
    "id": "rhoda",
@@ -1038,8 +1038,8 @@
    "role": "helper",
    "faction": "both",
    "group": "always",
-   "source": "derived",
-   "basis": "Nexus, Ho! objective 15901 marker (WorldLocation2 50283)"
+   "basis": "Nexus, Ho! objective 15901 marker (WorldLocation2 50283)",
+   "provenance": "derived"
   },
   {
    "id": "terminal_nw",
@@ -1056,8 +1056,8 @@
    "role": "object",
    "faction": "both",
    "group": "always",
-   "source": "derived",
-   "basis": "Objective 19333 marker (WorldLocation2 50686)"
+   "basis": "Objective 19333 marker (WorldLocation2 50686)",
+   "provenance": "derived"
   },
   {
    "id": "terminal_eg",
@@ -1074,8 +1074,8 @@
    "role": "object",
    "faction": "both",
    "group": "always",
-   "source": "derived",
-   "basis": "Objective 19334 marker (WorldLocation2 50687)"
+   "basis": "Objective 19334 marker (WorldLocation2 50687)",
+   "provenance": "derived"
   },
   {
    "id": "avra",
@@ -1092,15 +1092,14 @@
    "role": "helper",
    "faction": "both",
    "group": "always",
-   "source": "derived",
-   "basis": "Mysteries of the Eldan 9552/9555 receiver location (WorldLocation2 25030)"
+   "basis": "Mysteries of the Eldan 9552/9555 receiver location (WorldLocation2 25030)",
+   "provenance": "derived"
   }
  ],
  "encounters": [],
  "tutorial": {
   "variant": "arkship",
   "faction": "exile",
-  "label": "guess",
   "basis": "The 2015 Reloaded Gambler's Ruin as the client's tables hold it (Quest2 zone 799 tree: Cryo Awakening Protocol, Cryo Crisis, Medbay Mayhem, Deck Sweeper, Green Thumb, Warbot Worries, Nexus, Ho!), its order from the quests' prerequisites and the public record (wildstar.fandom.com The_Gambler's_Ruin). The tram and the teleporters are server-side: no Spell4 Teleport effect points into world 1537, so each \"Ride the tram\" / \"Take the teleporter\" step moves the player when its EnterArea objective completes.",
   "first_quest_giver": 47431,
   "quest_teleports": [
@@ -1166,8 +1165,8 @@
      495.0
     ],
     "yaw": 0.0,
-    "source": "guess",
-    "basis": "WorldLocation2 50230 (with 50580/50582 on the same spot) at the far end of zone 4813: the zone's anchors line up from it to Noelia (50246) and the final platform (50570)"
+    "basis": "WorldLocation2 50230 (with 50580/50582 on the same spot) at the far end of zone 4813: the zone's anchors line up from it to Noelia (50246) and the final platform (50570)",
+    "provenance": "guess"
    },
    "cryo_bay": {
     "label": "Cryogenics Bay, the cryopods (awake)",
@@ -1180,8 +1179,8 @@
      742.03
     ],
     "yaw": 0.0,
-    "source": "guess",
-    "basis": "WorldLocation2 52949 among the cryopod anchors (50238, 41353/41354, 41548) beside the Cryo Controls (Cryo Crisis objective 15736, WorldLocation2 37488)"
+    "basis": "WorldLocation2 52949 among the cryopod anchors (50238, 41353/41354, 41548) beside the Cryo Controls (Cryo Crisis objective 15736, WorldLocation2 37488)",
+    "provenance": "guess"
    },
    "medbay": {
     "label": "Medbay, the tram stop",
@@ -1194,8 +1193,8 @@
      -121.62
     ],
     "yaw": 0.0,
-    "source": "guess",
-    "basis": "WorldLocation2 23805 at the Medbay's east end, the end facing the Cryogenics Bay tram (objective 15728)"
+    "basis": "WorldLocation2 23805 at the Medbay's east end, the end facing the Cryogenics Bay tram (objective 15728)",
+    "provenance": "guess"
    },
    "command_deck": {
     "label": "Command Deck, the teleporter from the Medbay",
@@ -1208,8 +1207,8 @@
      -68.6
     ],
     "yaw": 0.0,
-    "source": "guess",
-    "basis": "WorldLocation2 24608 (duplicated as 37313) on the deck's upper floor, 54 units from Commander Durek (23437)"
+    "basis": "WorldLocation2 24608 (duplicated as 37313) on the deck's upper floor, 54 units from Commander Durek (23437)",
+    "provenance": "guess"
    },
    "greenhouse": {
     "label": "Greenhouse, the teleporter from the Command Deck",
@@ -1222,8 +1221,8 @@
      -1259.34
     ],
     "yaw": 0.0,
-    "source": "guess",
-    "basis": "WorldLocation2 23506 at the Greenhouse entrance (an older version's objective 10489 marker), 42 units from Queen Myala (23626)"
+    "basis": "WorldLocation2 23506 at the Greenhouse entrance (an older version's objective 10489 marker), 42 units from Queen Myala (23626)",
+    "provenance": "guess"
    },
    "docking": {
     "label": "Docking Bay, the teleporter from the Greenhouse",
@@ -1236,8 +1235,8 @@
      699.47
     ],
     "yaw": 90.0,
-    "source": "guess",
-    "basis": "WorldLocation2 23882 (an older version's objective 10541/17999 marker) in Docking Bay zone 2991"
+    "basis": "WorldLocation2 23882 (an older version's objective 10541/17999 marker) in Docking Bay zone 2991",
+    "provenance": "guess"
    }
   },
   "destinations": {
@@ -1251,8 +1250,8 @@
      -5145.48
     ],
     "yaw": 18.2,
-    "source": "derived",
-    "basis": "NF character_create Exile Human/Granok Veteran; Scout Frostfield 53532 (Bon Voyage 10528 receiver, WorldLocation2 42074) stands 22 units away"
+    "basis": "NF character_create Exile Human/Granok Veteran; Scout Frostfield 53532 (Bon Voyage 10528 receiver, WorldLocation2 42074) stands 22 units away",
+    "provenance": "derived"
    },
    "everstar_grove": {
     "label": "Everstar Grove landing (Scout Frostfield)",
@@ -1264,8 +1263,8 @@
      -2269.56
     ],
     "yaw": -64.3,
-    "source": "derived",
-    "basis": "NF character_create Exile Aurin/Mordesh Veteran; Scout Frostfield 53533 (Bon Voyage 10528 receiver) stands 6 units away"
+    "basis": "NF character_create Exile Aurin/Mordesh Veteran; Scout Frostfield 53533 (Bon Voyage 10528 receiver) stands 6 units away",
+    "provenance": "derived"
    }
   },
   "prompts": [
@@ -1336,7 +1335,8 @@
     ],
     "basis": "Tutorial 157 Map (the departure choice)"
    }
-  ]
+  ],
+  "provenance": "guess"
  },
  "sources": [
   "https://wildstar.fandom.com/wiki/The_Gambler%27s_Ruin",

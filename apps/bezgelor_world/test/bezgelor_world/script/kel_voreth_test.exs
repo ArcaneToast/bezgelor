@@ -47,7 +47,7 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       assert Enum.map(doc()["encounters"], & &1["id"]) == ["grond", "gurka", "drokk", "trogun"]
 
       for e <- doc()["encounters"] ++ doc()["trash"] do
-        assert labelled?(e["script"]["label"]), "#{e["id"]} label"
+        assert labelled?(e["script"]["provenance"]), "#{e["id"]} label"
         assert is_binary(e["script"]["basis"]) and e["script"]["basis"] != ""
         assert is_map(script_of(e)), "#{e["id"]} has no script"
 
@@ -61,10 +61,10 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       for e <- doc()["encounters"] ++ doc()["trash"], enc = script_of(e) do
         ids = Enum.map(enc["phases"], & &1["id"])
 
-        for p <- enc["phases"], do: assert(labelled?(p["label"]) and is_binary(p["basis"]), "#{e["id"]} phase #{p["id"]}")
+        for p <- enc["phases"], do: assert(labelled?(p["provenance"]) and is_binary(p["basis"]), "#{e["id"]} phase #{p["id"]}")
 
         for a <- enc["abilities"] do
-          assert labelled?(a["label"]) and is_binary(a["basis"]), "#{e["id"]} ability #{a["name"]}"
+          assert labelled?(a["provenance"]) and is_binary(a["basis"]), "#{e["id"]} ability #{a["name"]}"
           assert a["target"] in ["target", "self", "random_player", "nearest", "farthest", "all_players"]
           for ph <- a["phases"] || [], do: assert(ph in ids, "#{e["id"]} #{a["name"]} names phase #{inspect(ph)}")
         end

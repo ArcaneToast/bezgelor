@@ -4,7 +4,6 @@
     {
       "id": 145,
       "name": "The Birth of a Corrupted God (Stormtalon's Lair, world 382)",
-      "label": "designed. Objectives, counts, failure timers (843: 900 s, 2487: 15 s) and medal points are PublicEventObjective rows (derived). The boss order is the dungeon's linear layout (reference, wildstaronline-archive Stormtalon's Lair walkthrough). Active from the start: the timer bonus 3201, the base-population kills 5343, the Pell kill objectives 557/843, the prisoner cages 464, the launch pads 559 and the five challenges (guess: the walkthrough says optionals were revealed progressively; the order is not recorded). Challenges hold unless the map script fails them. Medal thresholds (guess): bronze 1500 = every boss; silver 6000 = bosses + timer bonus (40 min) + base kills; gold 7600 = silver + 1600 points of optionals and challenges (the 2014 rule was bronze = optionals, silver = under 30 min, gold = all challenges and no deaths; the later points rule's thresholds are not in the client).",
       "start": {
         "kind": "script"
       },
@@ -73,12 +72,13 @@
             24314
           ]
         }
-      }
+      },
+      "provenance": "guess",
+      "basis": "designed. Objectives, counts, failure timers (843: 900 s, 2487: 15 s) and medal points are PublicEventObjective rows (derived). The boss order is the dungeon's linear layout (reference, wildstaronline-archive Stormtalon's Lair walkthrough). Active from the start: the timer bonus 3201, the base-population kills 5343, the Pell kill objectives 557/843, the prisoner cages 464, the launch pads 559 and the five challenges (guess: the walkthrough says optionals were revealed progressively; the order is not recorded). Challenges hold unless the map script fails them. Medal thresholds (guess): bronze 1500 = every boss; silver 6000 = bosses + timer bonus (40 min) + base kills; gold 7600 = silver + 1600 points of optionals and challenges (the 2014 rule was bronze = optionals, silver = under 30 min, gold = all challenges and no deaths; the later points rule's thresholds are not in the client)."
     },
     {
       "id": 161,
       "name": "Forging an Armageddon (Ruins of Kel Voreth, world 1336)",
-      "label": "designed. Objectives, their texts, categories, counts, medal points and target groups are the client tables (derived); the order (Blood Pit, Grond, Drokk, Trogun) follows https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth and the anchors; which creature credits which objective comes from the target groups (derived). Medals by points like the other dungeons (medal \"points\"): the bosses are 3 x 500 = 1500, the optional objectives 6 x 375 + Gurka 500 = 2750, the timer bonus 2500, the four challenges that can be built 4 x 400 = 1600 (845 has no points in the table; 846 and 5344, 400 and 2000, are not built). Thresholds (guess, from the launch rule of https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/: bronze = optionals, silver = in time, gold = challenges): bronze 4250 = every boss and every optional; silver 6750 = bronze + the timer bonus (40 min); gold 8350 = silver + the four challenges. The briefing (1695) completes on entry (guess: the hologram NPCs are not spawned).",
       "start": {
         "kind": "script"
       },
@@ -223,7 +223,9 @@
           "phase": 1,
           "on": "succeeded:445"
         }
-      ]
+      ],
+      "provenance": "guess",
+      "basis": "designed. Objectives, their texts, categories, counts, medal points and target groups are the client tables (derived); the order (Blood Pit, Grond, Drokk, Trogun) follows https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth and the anchors; which creature credits which objective comes from the target groups (derived). Medals by points like the other dungeons (medal \"points\"): the bosses are 3 x 500 = 1500, the optional objectives 6 x 375 + Gurka 500 = 2750, the timer bonus 2500, the four challenges that can be built 4 x 400 = 1600 (845 has no points in the table; 846 and 5344, 400 and 2000, are not built). Thresholds (guess, from the launch rule of https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/: bronze = optionals, silver = in time, gold = challenges): bronze 4250 = every boss and every optional; silver 6750 = bronze + the timer bonus (40 min); gold 8350 = silver + the four challenges. The briefing (1695) completes on entry (guess: the hologram NPCs are not spawned)."
     }
   ]
 }

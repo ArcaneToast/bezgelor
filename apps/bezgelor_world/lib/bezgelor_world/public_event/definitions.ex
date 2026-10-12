@@ -133,7 +133,7 @@ defmodule BezgelorWorld.PublicEvent.Definitions do
     %{
       id: e["id"],
       name: e["name"],
-      label: e["label"],
+      label: e["basis"],
       start: parse_start(e["start"] || %{"kind" => "script"}),
       anchor: vec(e["anchor"]),
       radius: num(e["radius"]),

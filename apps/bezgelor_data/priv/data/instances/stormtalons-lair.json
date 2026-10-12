@@ -61,10 +61,10 @@
    ],
    "yaw": 160.9,
    "world_location_id": 17697,
-   "source": "guess",
    "basis": "WorldLocation2 17697 and 1275 share one position (15.8, 8.9, -5.3) at the south end of the map, the pattern NF uses for two-team map_entrance rows; nothing else references them. The progression runs north from here.; instance start (players appear here)",
    "kind": "start",
-   "world_id": 382
+   "world_id": 382,
+   "provenance": "guess"
   },
   {
    "position": [
@@ -73,12 +73,12 @@
     -1787.27
    ],
    "yaw": -33.3,
-   "source": "guess",
    "basis": "NF world DB retail capture, nf-worlddb/repo/Alizar/Galeras.sql line 26870: creature 23700 (InstancePortal 13 \"Enter Stormtalon's Lair\"), world 51 area 937, rotation -0.5809 rad.; open-world entrance portal in Galeras (world 51)",
    "kind": "open_world_portal",
    "world_id": 51,
    "creature_id": 23700,
-   "instance_portal_id": 13
+   "instance_portal_id": 13,
+   "provenance": "guess"
   }
  ],
  "objectives": [
@@ -96,12 +96,12 @@
    "medal_points": 500,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -88.5,
     -11.51,
     123.56
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 145,
@@ -117,12 +117,12 @@
    "medal_points": 500,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -52.71,
     -48.69,
     220.79
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 145,
@@ -135,12 +135,12 @@
    "medal_points": 500,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     54.27,
     -11.57,
     257.23
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 145,
@@ -155,12 +155,12 @@
    "medal_points": 375,
    "category": 1,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -191.59,
     -32.25,
     153.13
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 145,
@@ -173,12 +173,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -1.92,
     10.17,
     63.67
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 145,
@@ -193,12 +193,12 @@
    "medal_points": 0,
    "category": 0,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     54.27,
     -11.57,
     257.23
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 145,
@@ -213,7 +213,7 @@
    "medal_points": 375,
    "category": 1,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 145,
@@ -228,12 +228,12 @@
    "medal_points": 0,
    "category": 1,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -95.88,
     -9.16,
     157.33
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 145,
@@ -249,12 +249,12 @@
    "medal_points": 500,
    "category": 1,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     202.41,
     -29.89,
     224.3
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 145,
@@ -282,7 +282,7 @@
    "medal_points": 375,
    "category": 1,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 145,
@@ -295,12 +295,12 @@
    "medal_points": 0,
    "category": 1,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -298.78,
     9.42,
     232.86
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 145,
@@ -315,12 +315,12 @@
    "medal_points": 0,
    "category": 1,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -259.47,
     0.31,
     137.18
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 145,
@@ -333,7 +333,7 @@
    "medal_points": 375,
    "category": 1,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 145,
@@ -348,7 +348,7 @@
    "medal_points": 375,
    "category": 1,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 145,
@@ -364,12 +364,12 @@
    "medal_points": 500,
    "category": 1,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -337.2,
     -3.67,
     90.12
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 145,
@@ -382,7 +382,7 @@
    "medal_points": 0,
    "category": 3,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 145,
@@ -410,7 +410,7 @@
    "medal_points": 400,
    "category": 3,
    "fail_ms": 900000,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 145,
@@ -423,12 +423,12 @@
    "medal_points": 400,
    "category": 3,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -52.71,
     -48.69,
     220.79
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 145,
@@ -441,7 +441,7 @@
    "medal_points": 0,
    "category": 1,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 145,
@@ -457,7 +457,7 @@
    "medal_points": 400,
    "category": 3,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 145,
@@ -470,7 +470,7 @@
    "medal_points": 400,
    "category": 3,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 145,
@@ -483,7 +483,7 @@
    "medal_points": 400,
    "category": 3,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 145,
@@ -496,7 +496,7 @@
    "medal_points": 0,
    "category": 3,
    "fail_ms": 15000,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 145,
@@ -509,7 +509,7 @@
    "medal_points": 2500,
    "category": 0,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 145,
@@ -522,12 +522,12 @@
    "medal_points": 0,
    "category": 1,
    "fail_ms": null,
-   "source": "derived",
    "position": [
     -298.78,
     9.42,
     232.86
-   ]
+   ],
+   "provenance": "derived"
   },
   {
    "event_id": 145,
@@ -540,7 +540,7 @@
    "medal_points": 0,
    "category": 3,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "event_id": 145,
@@ -555,7 +555,7 @@
    "medal_points": 2000,
    "category": 1,
    "fail_ms": null,
-   "source": "derived"
+   "provenance": "derived"
   }
  ],
  "anchors": [
@@ -571,7 +571,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "instance start, second team (guess)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 1286,
@@ -585,7 +585,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "start area, unknown",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12638,
@@ -599,7 +599,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12639,
@@ -613,7 +613,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12640,
@@ -627,7 +627,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12644,
@@ -641,7 +641,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12645,
@@ -655,7 +655,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12646,
@@ -669,7 +669,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12657,
@@ -683,7 +683,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "intro: zealot rush centre (guess)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12681,
@@ -697,7 +697,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "prisoner cage (guess)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12682,
@@ -711,7 +711,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "prisoner cage (guess)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12683,
@@ -725,7 +725,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "prisoner cage (guess)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12729,
@@ -739,7 +739,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "Thundercall High Priest, summoning (guess)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12730,
@@ -753,7 +753,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "Stormtalon perch (guess)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12733,
@@ -767,7 +767,7 @@
    "zone_id": 271,
    "referenced_by": "PublicEventObjective312.worldLocation2Id'Defeat Blade-Wind the Invoker to stop him from channeling pr'",
    "use": "objective 312 Blade-Wind the Invoker",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12734,
@@ -781,7 +781,7 @@
    "zone_id": 271,
    "referenced_by": "PublicEventObjective313.worldLocation2Id'Eliminate Aethros to gain access to the summoning area';PublicEventObjective844.worldLocation2Id'Defeat Aethros without anyone being caught by a tornado'",
    "use": "objective 313 Aethros",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12736,
@@ -795,7 +795,7 @@
    "zone_id": 271,
    "referenced_by": "PublicEventObjective314.worldLocation2Id'Destroy Stormtalon before he is unleashed upon Nexus';PublicEventObjective540.worldLocation2Id'Battle your way through Stormtalon's Lair to put a stop to t'",
    "use": "objective 314/540 Stormtalon arena (r25)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12761,
@@ -809,7 +809,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12762,
@@ -823,7 +823,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12763,
@@ -837,7 +837,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12764,
@@ -851,7 +851,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12765,
@@ -865,7 +865,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12766,
@@ -879,7 +879,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12767,
@@ -893,7 +893,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12768,
@@ -907,7 +907,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12769,
@@ -921,7 +921,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12770,
@@ -935,7 +935,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12771,
@@ -949,7 +949,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12772,
@@ -963,7 +963,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12785,
@@ -977,7 +977,7 @@
    "zone_id": 271,
    "referenced_by": "Quest25497.WorldLocation2IdReceiver'[Dungeon] The Eye of the Storm'",
    "use": "quest location link \"Stormtalon's Lair\" (Quest2 5497 receiver)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12819,
@@ -991,7 +991,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "east approach to Blade-Wind, unknown (guess: sentinel posts)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12820,
@@ -1005,7 +1005,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "east approach to Blade-Wind, unknown",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12821,
@@ -1019,7 +1019,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "east approach to Blade-Wind, unknown",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12825,
@@ -1033,7 +1033,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12826,
@@ -1047,7 +1047,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12827,
@@ -1061,7 +1061,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12828,
@@ -1075,7 +1075,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12829,
@@ -1089,7 +1089,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12830,
@@ -1103,7 +1103,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12831,
@@ -1117,7 +1117,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12832,
@@ -1131,7 +1131,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12849,
@@ -1145,7 +1145,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12850,
@@ -1159,7 +1159,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12851,
@@ -1173,7 +1173,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12852,
@@ -1187,7 +1187,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12853,
@@ -1201,7 +1201,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12854,
@@ -1215,7 +1215,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12855,
@@ -1229,7 +1229,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12856,
@@ -1243,7 +1243,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12857,
@@ -1257,7 +1257,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 12957,
@@ -1271,7 +1271,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "prisoner area, unknown",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 13127,
@@ -1285,7 +1285,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "deep below the Aethros arena (y -86): fall volume or respawn (guess)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 17697,
@@ -1299,7 +1299,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "instance start (guess)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 17903,
@@ -1313,7 +1313,7 @@
    "zone_id": 271,
    "referenced_by": "PublicEventObjective556.worldLocation2Id'Defeat Arcanist Breeze-Binder to acquire the encryption key '",
    "use": "objective 556 Arcanist Breeze-Binder",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 17904,
@@ -1327,7 +1327,7 @@
    "zone_id": 271,
    "referenced_by": "PublicEventObjective555.worldLocation2Id'Obtain the data stored in the Thundercall Data Altar'",
    "use": "objective 555 Thundercall Data Altar",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 17908,
@@ -1341,7 +1341,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 17911,
@@ -1355,7 +1355,7 @@
    "zone_id": 271,
    "referenced_by": "PublicEventObjective464.worldLocation2Id'Rescue the Thundercall Sacrificial Prisoners trapped in cage'",
    "use": "objective 464 prisoner cages area (r80)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 20524,
@@ -1369,7 +1369,7 @@
    "zone_id": 271,
    "referenced_by": "PublicEventObjective539.worldLocation2Id'Survive the rush of Thundercall Pell Zealots!'",
    "use": "objective 539 Survive the Thundercall Pell Zealots",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 20740,
@@ -1383,7 +1383,7 @@
    "zone_id": 271,
    "referenced_by": "PublicEventObjective558.worldLocation2Id'Activate the Improvement Construction Platform to install an';PublicEventObjective4867.worldLocation2Id'Enable the Invoker's Holocrypt'",
    "use": "objective 558/4867 Improvement Construction Platform (Holo-Crypt)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 20741,
@@ -1397,7 +1397,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "Holo-Crypt (guess)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 20747,
@@ -1411,7 +1411,7 @@
    "zone_id": 271,
    "referenced_by": "PublicEventObjective559.worldLocation2Id'Activate the Launch Pads to reach hidden areas!'",
    "use": "objective 559 launch pads area (r80)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 24441,
@@ -1425,7 +1425,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "Drift-Catcher's Treasure (guess)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 25667,
@@ -1439,7 +1439,7 @@
    "zone_id": 271,
    "referenced_by": "PublicEventObjective828.worldLocation2Id'Find and kill Overseer Drift-Catcher'",
    "use": "objective 828 Overseer Drift-Catcher",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 25668,
@@ -1453,7 +1453,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "Breeze-Binder area, unknown",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 27478,
@@ -1467,7 +1467,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "Stormtalon arena volume (r25)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28343,
@@ -1481,7 +1481,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28344,
@@ -1495,7 +1495,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28345,
@@ -1509,7 +1509,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28346,
@@ -1523,7 +1523,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28347,
@@ -1537,7 +1537,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28348,
@@ -1551,7 +1551,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28364,
@@ -1565,7 +1565,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28365,
@@ -1579,7 +1579,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28366,
@@ -1593,7 +1593,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28367,
@@ -1607,7 +1607,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28368,
@@ -1621,7 +1621,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28369,
@@ -1635,7 +1635,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28370,
@@ -1649,7 +1649,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28371,
@@ -1663,7 +1663,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28372,
@@ -1677,7 +1677,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28373,
@@ -1691,7 +1691,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28374,
@@ -1705,7 +1705,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28375,
@@ -1719,7 +1719,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28376,
@@ -1733,7 +1733,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28377,
@@ -1747,7 +1747,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28378,
@@ -1761,7 +1761,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28379,
@@ -1775,7 +1775,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28386,
@@ -1789,7 +1789,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28387,
@@ -1803,7 +1803,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28388,
@@ -1817,7 +1817,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28389,
@@ -1831,7 +1831,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28390,
@@ -1845,7 +1845,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28391,
@@ -1859,7 +1859,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28400,
@@ -1873,7 +1873,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28401,
@@ -1887,7 +1887,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28402,
@@ -1901,7 +1901,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28403,
@@ -1915,7 +1915,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28404,
@@ -1929,7 +1929,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28405,
@@ -1943,7 +1943,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28406,
@@ -1957,7 +1957,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28407,
@@ -1971,7 +1971,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28412,
@@ -1985,7 +1985,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28413,
@@ -1999,7 +1999,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28414,
@@ -2013,7 +2013,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28415,
@@ -2027,7 +2027,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28416,
@@ -2041,7 +2041,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28417,
@@ -2055,7 +2055,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28430,
@@ -2069,7 +2069,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "far south (z -143), unknown",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28433,
@@ -2083,7 +2083,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28443,
@@ -2097,7 +2097,7 @@
    "zone_id": 271,
    "referenced_by": "Spell45341.effTeleport.db0",
    "use": "Aethros pull-in teleport target (Spell4 45341)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28478,
@@ -2111,7 +2111,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28625,
@@ -2125,7 +2125,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "Thundercall Channeler ring (guess: faces the boss)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28626,
@@ -2139,7 +2139,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "Thundercall Channeler ring (guess)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28627,
@@ -2153,7 +2153,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "Thundercall Channeler ring (guess)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28628,
@@ -2167,7 +2167,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "Thundercall Channeler ring (guess)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 28732,
@@ -2181,7 +2181,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "Stormtalon arena centre, unknown",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 29164,
@@ -2195,7 +2195,7 @@
    "zone_id": 271,
    "referenced_by": "Spell83319.effTeleport.db0",
    "use": "Aethros pull-in teleport target",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 29165,
@@ -2209,7 +2209,7 @@
    "zone_id": 271,
    "referenced_by": "Spell83320.effTeleport.db0",
    "use": "Aethros pull-in teleport target",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 29166,
@@ -2223,7 +2223,7 @@
    "zone_id": 271,
    "referenced_by": "Spell83321.effTeleport.db0",
    "use": "Aethros pull-in teleport target",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 29167,
@@ -2237,7 +2237,7 @@
    "zone_id": 271,
    "referenced_by": "Spell83322.effTeleport.db0",
    "use": "Aethros pull-in teleport target",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 29559,
@@ -2251,7 +2251,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 29560,
@@ -2265,7 +2265,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 29561,
@@ -2279,7 +2279,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 29562,
@@ -2293,7 +2293,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 29563,
@@ -2307,7 +2307,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 29564,
@@ -2321,7 +2321,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 29565,
@@ -2335,7 +2335,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 29566,
@@ -2349,7 +2349,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 29568,
@@ -2363,7 +2363,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 29569,
@@ -2377,7 +2377,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 29570,
@@ -2391,7 +2391,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 29571,
@@ -2405,7 +2405,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 29572,
@@ -2419,7 +2419,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 29573,
@@ -2433,7 +2433,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 29574,
@@ -2447,7 +2447,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 29575,
@@ -2461,7 +2461,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 29663,
@@ -2475,7 +2475,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38051,
@@ -2489,7 +2489,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "intro: Thundercall High Priest vignette (guess)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38053,
@@ -2503,7 +2503,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "intro: zealot rush spawn (guess)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38054,
@@ -2517,7 +2517,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "intro: zealot rush spawn (guess)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38055,
@@ -2531,7 +2531,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "intro: zealot rush spawn (guess)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 38056,
@@ -2545,7 +2545,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "intro: High Priest on the ledge (guess)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 45700,
@@ -2559,7 +2559,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "Aethros arena east exit (guess: door 36078)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 45701,
@@ -2573,7 +2573,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "Aethros arena south-east, unknown",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 47413,
@@ -2587,7 +2587,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 47414,
@@ -2601,7 +2601,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 47415,
@@ -2615,7 +2615,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 47416,
@@ -2629,7 +2629,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 47417,
@@ -2643,7 +2643,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 48039,
@@ -2657,7 +2657,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "datacube Power Conduit (guess)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 48040,
@@ -2671,7 +2671,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "datacube Elemental Stabilization (guess)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 48041,
@@ -2685,7 +2685,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "datacube Divine Incubation (guess)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 48768,
@@ -2699,7 +2699,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "prisoner cage (guess)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 48770,
@@ -2713,7 +2713,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "prisoner (guess, pairs with cage 12682)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 48771,
@@ -2727,7 +2727,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "prisoner (guess, pairs with cage 12681)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 48772,
@@ -2741,7 +2741,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "prisoner cage (guess)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 50145,
@@ -2755,7 +2755,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "beyond the arena, unknown",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 50168,
@@ -2769,7 +2769,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "exit portal after Stormtalon (guess)",
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 50172,
@@ -2783,7 +2783,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": null,
-   "source": "derived"
+   "provenance": "derived"
   },
   {
    "world_location_id": 51099,
@@ -2797,7 +2797,7 @@
    "zone_id": 271,
    "referenced_by": null,
    "use": "arena approach, unknown",
-   "source": "derived"
+   "provenance": "derived"
   }
  ],
  "doors": [
@@ -2811,8 +2811,8 @@
     128.0
    ],
    "yaw": 0,
-   "source": "guess",
-   "basis": "Creature2 35180 \"e312 - Stone wall - Blade-Wind Door\"; tied to objective 312 by its eNNN tag. Placement guessed on the east approach (WL12819-12821 line up north-south there)."
+   "basis": "Creature2 35180 \"e312 - Stone wall - Blade-Wind Door\"; tied to objective 312 by its eNNN tag. Placement guessed on the east approach (WL12819-12821 line up north-south there).",
+   "provenance": "guess"
   },
   {
    "creature_id": 40735,
@@ -2824,8 +2824,8 @@
     224.48
    ],
    "yaw": 0,
-   "source": "guess",
-   "basis": "Creature2 40735 \"e313 - Stone Wall Entrance - Aethros Door\": closes the arena entrance during the fight. Placed just west of the pull-in teleport target WL28443, which is where players are pulled back to."
+   "basis": "Creature2 40735 \"e313 - Stone Wall Entrance - Aethros Door\": closes the arena entrance during the fight. Placed just west of the pull-in teleport target WL28443, which is where players are pulled back to.",
+   "provenance": "guess"
   },
   {
    "creature_id": 36078,
@@ -2837,8 +2837,8 @@
     211.51
    ],
    "yaw": 0,
-   "source": "guess",
-   "basis": "Creature2 36078 \"e313 - Stone Wall - Aethros Door\" opens when objective 313 completes; placed at the east edge of the arena (WL45700), the side that faces Stormtalon."
+   "basis": "Creature2 36078 \"e313 - Stone Wall - Aethros Door\" opens when objective 313 completes; placed at the east edge of the arena (WL45700), the side that faces Stormtalon.",
+   "provenance": "guess"
   },
   {
    "creature_id": 36079,
@@ -2850,8 +2850,8 @@
     299.7
    ],
    "yaw": 0,
-   "source": "guess",
-   "basis": "Creature2 36079 \"e314 - Stone Wall - Stormtalon Door\"; guessed between the arena and the exit portal."
+   "basis": "Creature2 36079 \"e314 - Stone Wall - Stormtalon Door\"; guessed between the arena and the exit portal.",
+   "provenance": "guess"
   }
  ],
  "spawns": [
@@ -2870,8 +2870,8 @@
    "yaw": 202.8,
    "encounter": "blade_wind",
    "role": "boss",
-   "source": "guess",
-   "basis": "At the objective 312 anchor WorldLocation2 12733 (derived); that the boss stands on the anchor is a guess.; Blade-Wind the Invoker (boss 1)"
+   "basis": "At the objective 312 anchor WorldLocation2 12733 (derived); that the boss stands on the anchor is a guess.; Blade-Wind the Invoker (boss 1)",
+   "provenance": "guess"
   },
   {
    "id": "stl-channeler-1",
@@ -2888,8 +2888,8 @@
    "yaw": 119.0,
    "encounter": "blade_wind",
    "role": "add",
-   "source": "guess",
-   "basis": "Four WorldLocation2 rows (28625-28628) ring the boss at 16-20 units, each facing it; Spell4 26613/63331 show channelers holding his Sonic Barrier.; Thundercall Channeler"
+   "basis": "Four WorldLocation2 rows (28625-28628) ring the boss at 16-20 units, each facing it; Spell4 26613/63331 show channelers holding his Sonic Barrier.; Thundercall Channeler",
+   "provenance": "guess"
   },
   {
    "id": "stl-channeler-2",
@@ -2906,8 +2906,8 @@
    "yaw": 29.7,
    "encounter": "blade_wind",
    "role": "add",
-   "source": "guess",
-   "basis": "See stl-channeler-1.; Thundercall Channeler"
+   "basis": "See stl-channeler-1.; Thundercall Channeler",
+   "provenance": "guess"
   },
   {
    "id": "stl-channeler-3",
@@ -2924,8 +2924,8 @@
    "yaw": -72.6,
    "encounter": "blade_wind",
    "role": "add",
-   "source": "guess",
-   "basis": "See stl-channeler-1.; Thundercall Channeler"
+   "basis": "See stl-channeler-1.; Thundercall Channeler",
+   "provenance": "guess"
   },
   {
    "id": "stl-channeler-4",
@@ -2942,8 +2942,8 @@
    "yaw": 216.8,
    "encounter": "blade_wind",
    "role": "add",
-   "source": "guess",
-   "basis": "See stl-channeler-1.; Thundercall Channeler"
+   "basis": "See stl-channeler-1.; Thundercall Channeler",
+   "provenance": "guess"
   },
   {
    "id": "stl-aethros",
@@ -2960,8 +2960,8 @@
    "yaw": 90.0,
    "encounter": "aethros",
    "role": "boss",
-   "source": "guess",
-   "basis": "At the objective 313 anchor WorldLocation2 12734 (derived).; Aethros (boss 2)"
+   "basis": "At the objective 313 anchor WorldLocation2 12734 (derived).; Aethros (boss 2)",
+   "provenance": "guess"
   },
   {
    "id": "stl-aethros-pull-unit",
@@ -2977,8 +2977,8 @@
    "yaw": 90.0,
    "encounter": "aethros",
    "role": "helper",
-   "source": "guess",
-   "basis": "Creature2 46689 casts Spell4 45341 (teleport to WorldLocation2 28443); placed with the boss.; Aethros Invisible Pull Unit"
+   "basis": "Creature2 46689 casts Spell4 45341 (teleport to WorldLocation2 28443); placed with the boss.; Aethros Invisible Pull Unit",
+   "provenance": "guess"
   },
   {
    "id": "stl-aethros-noncombat",
@@ -2995,8 +2995,8 @@
    "yaw": 90.0,
    "encounter": "aethros",
    "role": "helper",
-   "source": "guess",
-   "basis": "Creature2 32937/34034 \"Invisible Unit for Aethros Non-Combat\": present before the pull; same anchor as the boss.; Aethros (non-combat stand-in)"
+   "basis": "Creature2 32937/34034 \"Invisible Unit for Aethros Non-Combat\": present before the pull; same anchor as the boss.; Aethros (non-combat stand-in)",
+   "provenance": "guess"
   },
   {
    "id": "stl-stormtalon",
@@ -3013,9 +3013,9 @@
    "yaw": 210.0,
    "encounter": "stormtalon",
    "role": "boss",
-   "source": "guess",
    "basis": "WorldLocation2 12730 sits 8 units above the arena volume WL12736 (r25, objective 314); a summoned flyer arriving on a perch fits. Guess.; Stormtalon (final boss)",
-   "phase": 1
+   "phase": 1,
+   "provenance": "guess"
   },
   {
    "id": "stl-stormtalon-facility",
@@ -3031,8 +3031,8 @@
    "yaw": 210.0,
    "encounter": "stormtalon",
    "role": "helper",
-   "source": "guess",
-   "basis": "Creature2 36707 \"e314 - Invis Unit for Facility - Boss\"; arena centre.; Invis Unit for Facility (Stormtalon)"
+   "basis": "Creature2 36707 \"e314 - Invis Unit for Facility - Boss\"; arena centre.; Invis Unit for Facility (Stormtalon)",
+   "provenance": "guess"
   },
   {
    "id": "stl-high-priest-summon",
@@ -3049,8 +3049,8 @@
    "yaw": 33.0,
    "encounter": "stormtalon",
    "role": "flavour",
-   "source": "guess",
-   "basis": "Creature2 17196 \"e540 - Thundercall High-Priest - Flavor\" belongs to objective 540 (enter the arena volume). WL12729 is the unassigned anchor at the arena edge.; Thundercall High Priest (summoning ritual, flavour)"
+   "basis": "Creature2 17196 \"e540 - Thundercall High-Priest - Flavor\" belongs to objective 540 (enter the arena volume). WL12729 is the unassigned anchor at the arena edge.; Thundercall High Priest (summoning ritual, flavour)",
+   "provenance": "guess"
   },
   {
    "id": "stl-incubator",
@@ -3066,8 +3066,8 @@
    "yaw": 0.0,
    "encounter": "stormtalon",
    "role": "flavour",
-   "source": "guess",
-   "basis": "Creature2 17209 \"e540 - Stormtalon's Thunder-Incubator\"; placed at the unassigned arena anchor WL28732.; Stormtalon's Thunder-Incubator"
+   "basis": "Creature2 17209 \"e540 - Stormtalon's Thunder-Incubator\"; placed at the unassigned arena anchor WL28732.; Stormtalon's Thunder-Incubator",
+   "provenance": "guess"
   },
   {
    "id": "stl-breeze-binder",
@@ -3084,8 +3084,8 @@
    "yaw": 180.0,
    "encounter": "breeze_binder",
    "role": "miniboss",
-   "source": "guess",
-   "basis": "At the objective 556 anchor WorldLocation2 17903 (derived).; Arcanist Breeze-Binder (optional miniboss)"
+   "basis": "At the objective 556 anchor WorldLocation2 17903 (derived).; Arcanist Breeze-Binder (optional miniboss)",
+   "provenance": "guess"
   },
   {
    "id": "stl-drift-catcher",
@@ -3102,8 +3102,8 @@
    "yaw": 0.0,
    "encounter": "drift_catcher",
    "role": "miniboss",
-   "source": "guess",
-   "basis": "At the objective 828 anchor WorldLocation2 25667 (derived).; Overseer Drift-Catcher (optional miniboss)"
+   "basis": "At the objective 828 anchor WorldLocation2 25667 (derived).; Overseer Drift-Catcher (optional miniboss)",
+   "provenance": "guess"
   },
   {
    "id": "stl-drift-catcher-treasure",
@@ -3118,8 +3118,8 @@
    ],
    "yaw": 0.0,
    "role": "object",
-   "source": "guess",
-   "basis": "Creature2 33364 \"e829 - Drift-Catcher's Treasure\"; WL24441 is the only unassigned anchor near the miniboss.; Drift-Catcher's Treasure"
+   "basis": "Creature2 33364 \"e829 - Drift-Catcher's Treasure\"; WL24441 is the only unassigned anchor near the miniboss.; Drift-Catcher's Treasure",
+   "provenance": "guess"
   },
   {
    "id": "stl-data-altar",
@@ -3134,8 +3134,8 @@
    ],
    "yaw": 0.0,
    "role": "object",
-   "source": "guess",
-   "basis": "Objective 555 (ActivateTargetGroupChecklist, TG2978 -> Creature2 24314) anchored at WorldLocation2 17904.; Thundercall Data Altar"
+   "basis": "Objective 555 (ActivateTargetGroupChecklist, TG2978 -> Creature2 24314) anchored at WorldLocation2 17904.; Thundercall Data Altar",
+   "provenance": "guess"
   },
   {
    "id": "stl-construction-platform",
@@ -3150,8 +3150,8 @@
    ],
    "yaw": -39.4,
    "role": "object",
-   "source": "guess",
-   "basis": "Objectives 558 and 4867 anchored at WorldLocation2 20740; Creature2 27244 \"e558 - Improvement Construction Platform\".; Improvement Construction Platform"
+   "basis": "Objectives 558 and 4867 anchored at WorldLocation2 20740; Creature2 27244 \"e558 - Improvement Construction Platform\".; Improvement Construction Platform",
+   "provenance": "guess"
   },
   {
    "id": "stl-cage-1",
@@ -3166,8 +3166,8 @@
    ],
    "yaw": -97.4,
    "role": "object",
-   "source": "guess",
-   "basis": "Objective 464 needs 5 cages (TG1661 -> 17191) inside WL17911 r80; eight unassigned anchors sit in that circle, two pairs coincide (cage + prisoner).; Thundercall Cage (prisoner)"
+   "basis": "Objective 464 needs 5 cages (TG1661 -> 17191) inside WL17911 r80; eight unassigned anchors sit in that circle, two pairs coincide (cage + prisoner).; Thundercall Cage (prisoner)",
+   "provenance": "guess"
   },
   {
    "id": "stl-cage-2",
@@ -3182,8 +3182,8 @@
    ],
    "yaw": 223.4,
    "role": "object",
-   "source": "guess",
-   "basis": "See stl-cage-1.; Thundercall Cage (prisoner)"
+   "basis": "See stl-cage-1.; Thundercall Cage (prisoner)",
+   "provenance": "guess"
   },
   {
    "id": "stl-cage-3",
@@ -3198,8 +3198,8 @@
    ],
    "yaw": 0.0,
    "role": "object",
-   "source": "guess",
-   "basis": "See stl-cage-1.; Thundercall Cage (prisoner)"
+   "basis": "See stl-cage-1.; Thundercall Cage (prisoner)",
+   "provenance": "guess"
   },
   {
    "id": "stl-cage-4",
@@ -3214,8 +3214,8 @@
    ],
    "yaw": 16.2,
    "role": "object",
-   "source": "guess",
-   "basis": "See stl-cage-1.; Thundercall Cage (prisoner)"
+   "basis": "See stl-cage-1.; Thundercall Cage (prisoner)",
+   "provenance": "guess"
   },
   {
    "id": "stl-cage-5",
@@ -3230,8 +3230,8 @@
    ],
    "yaw": -98.2,
    "role": "object",
-   "source": "guess",
-   "basis": "See stl-cage-1.; Thundercall Cage (prisoner)"
+   "basis": "See stl-cage-1.; Thundercall Cage (prisoner)",
+   "provenance": "guess"
   },
   {
    "id": "stl-prisoner-1",
@@ -3246,8 +3246,8 @@
    ],
    "yaw": -97.4,
    "role": "flavour",
-   "source": "guess",
-   "basis": "One prisoner per cage (Creature2 17046 \"e464 - ... Prisoner\").; Thundercall Sacrificial Prisoner"
+   "basis": "One prisoner per cage (Creature2 17046 \"e464 - ... Prisoner\").; Thundercall Sacrificial Prisoner",
+   "provenance": "guess"
   },
   {
    "id": "stl-prisoner-2",
@@ -3262,8 +3262,8 @@
    ],
    "yaw": 223.4,
    "role": "flavour",
-   "source": "guess",
-   "basis": "See stl-prisoner-1.; Thundercall Sacrificial Prisoner"
+   "basis": "See stl-prisoner-1.; Thundercall Sacrificial Prisoner",
+   "provenance": "guess"
   },
   {
    "id": "stl-prisoner-3",
@@ -3278,8 +3278,8 @@
    ],
    "yaw": 0.0,
    "role": "flavour",
-   "source": "guess",
-   "basis": "See stl-prisoner-1.; Thundercall Sacrificial Prisoner"
+   "basis": "See stl-prisoner-1.; Thundercall Sacrificial Prisoner",
+   "provenance": "guess"
   },
   {
    "id": "stl-prisoner-4",
@@ -3294,8 +3294,8 @@
    ],
    "yaw": 16.2,
    "role": "flavour",
-   "source": "guess",
-   "basis": "See stl-prisoner-1.; Thundercall Sacrificial Prisoner"
+   "basis": "See stl-prisoner-1.; Thundercall Sacrificial Prisoner",
+   "provenance": "guess"
   },
   {
    "id": "stl-prisoner-5",
@@ -3310,8 +3310,8 @@
    ],
    "yaw": -98.2,
    "role": "flavour",
-   "source": "guess",
-   "basis": "See stl-prisoner-1.; Thundercall Sacrificial Prisoner"
+   "basis": "See stl-prisoner-1.; Thundercall Sacrificial Prisoner",
+   "provenance": "guess"
   },
   {
    "id": "stl-launch-pad-1",
@@ -3326,8 +3326,8 @@
    ],
    "yaw": 0.0,
    "role": "object",
-   "source": "guess",
-   "basis": "Objective 559 needs 2 Launch Pads (TG3679 -> 31587) inside WL20747 r80; exact spots unknown.; Launch Pad"
+   "basis": "Objective 559 needs 2 Launch Pads (TG3679 -> 31587) inside WL20747 r80; exact spots unknown.; Launch Pad",
+   "provenance": "guess"
   },
   {
    "id": "stl-launch-pad-2",
@@ -3342,8 +3342,8 @@
    ],
    "yaw": 0.0,
    "role": "object",
-   "source": "guess",
-   "basis": "See stl-launch-pad-1.; Launch Pad"
+   "basis": "See stl-launch-pad-1.; Launch Pad",
+   "provenance": "guess"
   },
   {
    "id": "stl-datacube-1",
@@ -3358,8 +3358,8 @@
    ],
    "yaw": 0.0,
    "role": "object",
-   "source": "guess",
-   "basis": "Three consecutive unassigned anchors (48039-48041) sit one per boss area; the three datacubes are named for the conduit, Aethros and the incubator.; DATACUBE: Power Conduit"
+   "basis": "Three consecutive unassigned anchors (48039-48041) sit one per boss area; the three datacubes are named for the conduit, Aethros and the incubator.; DATACUBE: Power Conduit",
+   "provenance": "guess"
   },
   {
    "id": "stl-datacube-2",
@@ -3374,8 +3374,8 @@
    ],
    "yaw": 0.0,
    "role": "object",
-   "source": "guess",
-   "basis": "See stl-datacube-1.; DATACUBE: Elemental Stabilization"
+   "basis": "See stl-datacube-1.; DATACUBE: Elemental Stabilization",
+   "provenance": "guess"
   },
   {
    "id": "stl-datacube-3",
@@ -3390,8 +3390,8 @@
    ],
    "yaw": 0.0,
    "role": "object",
-   "source": "guess",
-   "basis": "See stl-datacube-1.; DATACUBE: Divine Incubation"
+   "basis": "See stl-datacube-1.; DATACUBE: Divine Incubation",
+   "provenance": "guess"
   },
   {
    "id": "stl-exit-portal",
@@ -3406,9 +3406,9 @@
    ],
    "yaw": 53.7,
    "role": "portal",
-   "source": "guess",
    "basis": "Creature2 40770 (InstancePortal 41, type 3); WL50168 is the unassigned anchor just past the arena.; Leave Stormtalon's Lair (portal)",
-   "phase": 1
+   "phase": 1,
+   "provenance": "guess"
   },
   {
    "id": "stl-intro-high-priest",
@@ -3423,8 +3423,8 @@
    ],
    "yaw": 183.5,
    "role": "flavour",
-   "source": "guess",
-   "basis": "Creature2 24315 \"e539 - Thundercall High-Priest - Flavor\" belongs to the intro objective 539; WL38056 is the highest point (y 17) of the intro anchor cluster. Spell4 72198 \"[STL] Intro Vignette - Teleport\" despawns him.; Thundercall High Priest (intro vignette)"
+   "basis": "Creature2 24315 \"e539 - Thundercall High-Priest - Flavor\" belongs to the intro objective 539; WL38056 is the highest point (y 17) of the intro anchor cluster. Spell4 72198 \"[STL] Intro Vignette - Teleport\" despawns him.; Thundercall High Priest (intro vignette)",
+   "provenance": "guess"
   },
   {
    "id": "stl-intro-candidate",
@@ -3439,8 +3439,8 @@
    ],
    "yaw": 162.6,
    "role": "flavour",
-   "source": "guess",
-   "basis": "Creature2 47441 \"e540 - Sacrificial Candidate\"; placed at the remaining intro anchor.; Sacrificial Candidate (intro flavour)"
+   "basis": "Creature2 47441 \"e540 - Sacrificial Candidate\"; placed at the remaining intro anchor.; Sacrificial Candidate (intro flavour)",
+   "provenance": "guess"
   },
   {
    "id": "stl-intro-zealots-1",
@@ -3456,8 +3456,8 @@
    ],
    "yaw": 0,
    "pack": "stl-intro-zealots",
-   "source": "guess",
-   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)"
+   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
+   "provenance": "guess"
   },
   {
    "id": "stl-intro-zealots-2",
@@ -3473,8 +3473,8 @@
    ],
    "yaw": 0,
    "pack": "stl-intro-zealots",
-   "source": "guess",
-   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)"
+   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
+   "provenance": "guess"
   },
   {
    "id": "stl-intro-zealots-3",
@@ -3490,8 +3490,8 @@
    ],
    "yaw": 0,
    "pack": "stl-intro-zealots",
-   "source": "guess",
-   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)"
+   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
+   "provenance": "guess"
   },
   {
    "id": "stl-intro-zealots-4",
@@ -3507,8 +3507,8 @@
    ],
    "yaw": 0,
    "pack": "stl-intro-zealots",
-   "source": "guess",
-   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)"
+   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
+   "provenance": "guess"
   },
   {
    "id": "stl-intro-zealots-5",
@@ -3524,8 +3524,8 @@
    ],
    "yaw": 0,
    "pack": "stl-intro-zealots",
-   "source": "guess",
-   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)"
+   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
+   "provenance": "guess"
   },
   {
    "id": "stl-intro-zealots-6",
@@ -3541,8 +3541,8 @@
    ],
    "yaw": 0,
    "pack": "stl-intro-zealots",
-   "source": "guess",
-   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)"
+   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
+   "provenance": "guess"
   },
   {
    "id": "stl-intro-zealots-7",
@@ -3558,8 +3558,8 @@
    ],
    "yaw": 0,
    "pack": "stl-intro-zealots",
-   "source": "guess",
-   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)"
+   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
+   "provenance": "guess"
   },
   {
    "id": "stl-intro-zealots-8",
@@ -3575,8 +3575,8 @@
    ],
    "yaw": 0,
    "pack": "stl-intro-zealots",
-   "source": "guess",
-   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)"
+   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
+   "provenance": "guess"
   },
   {
    "id": "stl-intro-zealots-9",
@@ -3592,8 +3592,8 @@
    ],
    "yaw": 0,
    "pack": "stl-intro-zealots",
-   "source": "guess",
-   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)"
+   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
+   "provenance": "guess"
   },
   {
    "id": "stl-intro-zealots-10",
@@ -3609,8 +3609,8 @@
    ],
    "yaw": 0,
    "pack": "stl-intro-zealots",
-   "source": "guess",
-   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)"
+   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
+   "provenance": "guess"
   },
   {
    "id": "stl-intro-zealots-11",
@@ -3626,8 +3626,8 @@
    ],
    "yaw": 0,
    "pack": "stl-intro-zealots",
-   "source": "guess",
-   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)"
+   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
+   "provenance": "guess"
   },
   {
    "id": "stl-intro-zealots-12",
@@ -3643,8 +3643,8 @@
    ],
    "yaw": 0,
    "pack": "stl-intro-zealots",
-   "source": "guess",
-   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)"
+   "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
+   "provenance": "guess"
   },
   {
    "id": "stl-pre-invoker-sentinels-1",
@@ -3660,8 +3660,8 @@
    ],
    "yaw": 0,
    "pack": "stl-pre-invoker-sentinels",
-   "source": "guess",
-   "basis": "Sentinel and Shaman are always paired (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair); the front of the Invoker chamber must be cleared first (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair). Position: 25 units east of the east-approach anchors. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Sentinel + Shaman pair (front of the Invoker chamber)"
+   "basis": "Sentinel and Shaman are always paired (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair); the front of the Invoker chamber must be cleared first (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair). Position: 25 units east of the east-approach anchors. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Sentinel + Shaman pair (front of the Invoker chamber)",
+   "provenance": "guess"
   },
   {
    "id": "stl-pre-invoker-sentinels-2",
@@ -3677,8 +3677,8 @@
    ],
    "yaw": 0,
    "pack": "stl-pre-invoker-sentinels",
-   "source": "guess",
-   "basis": "Sentinel and Shaman are always paired (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair); the front of the Invoker chamber must be cleared first (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair). Position: 25 units east of the east-approach anchors. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Sentinel + Shaman pair (front of the Invoker chamber)"
+   "basis": "Sentinel and Shaman are always paired (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair); the front of the Invoker chamber must be cleared first (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair). Position: 25 units east of the east-approach anchors. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Sentinel + Shaman pair (front of the Invoker chamber)",
+   "provenance": "guess"
   },
   {
    "id": "stl-pre-invoker-stormwatcher-1",
@@ -3694,8 +3694,8 @@
    ],
    "yaw": 0,
    "pack": "stl-pre-invoker-stormwatcher",
-   "source": "guess",
-   "basis": "A Storm-Watcher cluster stood before the Invoker until Reloaded replaced it with a patrolling Storm-Weaver (reference https://wildstar.fandom.com/wiki/Patch_09/29/2015). Position is a guess on the approach. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Storm-Watcher + 2 Thunderbeak Fleshrippers"
+   "basis": "A Storm-Watcher cluster stood before the Invoker until Reloaded replaced it with a patrolling Storm-Weaver (reference https://wildstar.fandom.com/wiki/Patch_09/29/2015). Position is a guess on the approach. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Storm-Watcher + 2 Thunderbeak Fleshrippers",
+   "provenance": "guess"
   },
   {
    "id": "stl-pre-invoker-stormwatcher-2",
@@ -3711,8 +3711,8 @@
    ],
    "yaw": 0,
    "pack": "stl-pre-invoker-stormwatcher",
-   "source": "guess",
-   "basis": "A Storm-Watcher cluster stood before the Invoker until Reloaded replaced it with a patrolling Storm-Weaver (reference https://wildstar.fandom.com/wiki/Patch_09/29/2015). Position is a guess on the approach. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Storm-Watcher + 2 Thunderbeak Fleshrippers"
+   "basis": "A Storm-Watcher cluster stood before the Invoker until Reloaded replaced it with a patrolling Storm-Weaver (reference https://wildstar.fandom.com/wiki/Patch_09/29/2015). Position is a guess on the approach. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Storm-Watcher + 2 Thunderbeak Fleshrippers",
+   "provenance": "guess"
   },
   {
    "id": "stl-pre-invoker-stormwatcher-3",
@@ -3728,8 +3728,8 @@
    ],
    "yaw": 0,
    "pack": "stl-pre-invoker-stormwatcher",
-   "source": "guess",
-   "basis": "A Storm-Watcher cluster stood before the Invoker until Reloaded replaced it with a patrolling Storm-Weaver (reference https://wildstar.fandom.com/wiki/Patch_09/29/2015). Position is a guess on the approach. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Storm-Watcher + 2 Thunderbeak Fleshrippers"
+   "basis": "A Storm-Watcher cluster stood before the Invoker until Reloaded replaced it with a patrolling Storm-Weaver (reference https://wildstar.fandom.com/wiki/Patch_09/29/2015). Position is a guess on the approach. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Storm-Watcher + 2 Thunderbeak Fleshrippers",
+   "provenance": "guess"
   },
   {
    "id": "stl-ledge-tempest-1",
@@ -3745,8 +3745,8 @@
    ],
    "yaw": 0,
    "pack": "stl-ledge-tempest",
-   "source": "guess",
-   "basis": "A Tempest and a Pell + Vulcarrion cluster were on the holocrypt ledge before Reloaded (reference https://wildstar.fandom.com/wiki/Patch_09/29/2015); the ledge is reached by a bouncy pad (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair) and the launch pads objective is anchored at WL20747. Members are spread evenly on a circle around the pack centre (layout guess).; Skyborn Tempest (holocrypt ledge, launch pads)"
+   "basis": "A Tempest and a Pell + Vulcarrion cluster were on the holocrypt ledge before Reloaded (reference https://wildstar.fandom.com/wiki/Patch_09/29/2015); the ledge is reached by a bouncy pad (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair) and the launch pads objective is anchored at WL20747. Members are spread evenly on a circle around the pack centre (layout guess).; Skyborn Tempest (holocrypt ledge, launch pads)",
+   "provenance": "guess"
   },
   {
    "id": "stl-prisoner-tempests-1",
@@ -3762,8 +3762,8 @@
    ],
    "yaw": 0,
    "pack": "stl-prisoner-tempests",
-   "source": "guess",
-   "basis": "Aethros follows \"the room where the prisoners and the first Skyborn Tempests are found\" (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair). Members are spread evenly on a circle around the pack centre (layout guess).; Skyborn Tempests in the prisoner room"
+   "basis": "Aethros follows \"the room where the prisoners and the first Skyborn Tempests are found\" (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair). Members are spread evenly on a circle around the pack centre (layout guess).; Skyborn Tempests in the prisoner room",
+   "provenance": "guess"
   },
   {
    "id": "stl-prisoner-tempests-2",
@@ -3779,8 +3779,8 @@
    ],
    "yaw": 0,
    "pack": "stl-prisoner-tempests",
-   "source": "guess",
-   "basis": "Aethros follows \"the room where the prisoners and the first Skyborn Tempests are found\" (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair). Members are spread evenly on a circle around the pack centre (layout guess).; Skyborn Tempests in the prisoner room"
+   "basis": "Aethros follows \"the room where the prisoners and the first Skyborn Tempests are found\" (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair). Members are spread evenly on a circle around the pack centre (layout guess).; Skyborn Tempests in the prisoner room",
+   "provenance": "guess"
   },
   {
    "id": "stl-caged-stormweaver-1",
@@ -3796,8 +3796,8 @@
    ],
    "yaw": 0,
    "pack": "stl-caged-stormweaver",
-   "source": "guess",
-   "basis": "A caged Storm-Weaver stood before Aethros until Reloaded (reference https://wildstar.fandom.com/wiki/Patch_09/29/2015); placed outside the arena entrance (WL28443 is the pull-in target at the entrance). Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Storm-Weaver (caged, before Aethros; removed in Reloaded)"
+   "basis": "A caged Storm-Weaver stood before Aethros until Reloaded (reference https://wildstar.fandom.com/wiki/Patch_09/29/2015); placed outside the arena entrance (WL28443 is the pull-in target at the entrance). Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Storm-Weaver (caged, before Aethros; removed in Reloaded)",
+   "provenance": "guess"
   },
   {
    "id": "stl-ramp-sentinels-1",
@@ -3813,8 +3813,8 @@
    ],
    "yaw": 0,
    "pack": "stl-ramp-sentinels",
-   "source": "guess",
-   "basis": "Stormtalon is reached by a large circular ramp after Aethros (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair); trash composition is a guess. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Sentinel + Shaman pair (ramp to Stormtalon)"
+   "basis": "Stormtalon is reached by a large circular ramp after Aethros (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair); trash composition is a guess. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Sentinel + Shaman pair (ramp to Stormtalon)",
+   "provenance": "guess"
   },
   {
    "id": "stl-ramp-sentinels-2",
@@ -3830,8 +3830,8 @@
    ],
    "yaw": 0,
    "pack": "stl-ramp-sentinels",
-   "source": "guess",
-   "basis": "Stormtalon is reached by a large circular ramp after Aethros (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair); trash composition is a guess. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Sentinel + Shaman pair (ramp to Stormtalon)"
+   "basis": "Stormtalon is reached by a large circular ramp after Aethros (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair); trash composition is a guess. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Sentinel + Shaman pair (ramp to Stormtalon)",
+   "provenance": "guess"
   }
  ],
  "encounters": [
@@ -3854,8 +3854,8 @@
       "Thunder Cross (38786 N / 63231 V) every ~20 s, interruptible (MoO)"
      ],
      "notes": "4 Thundercall Channelers are invulnerable and channel into him (Sonic Barrier 26613 on them).",
-     "source": "reference",
-     "basis": "https://wildstaronline-archive.fandom.com/wiki/Blade_Wind_the_Invoker ; timings are guesses"
+     "basis": "https://wildstaronline-archive.fandom.com/wiki/Blade_Wind_the_Invoker ; timings are guesses",
+     "provenance": "reference"
     },
     {
      "phase": 2,
@@ -3868,8 +3868,8 @@
       "2 x Lightning Strike then 1 x Thunder Cross (uninterruptible in this phase)"
      ],
      "notes": "Lead Lightning Strikes onto the Channelers; on the NPC the strike (63331) removes their barrier (SpellForceRemove 26613) and applies Vulnerability (63171). Each Channeler death spawns Static Wisps (36598) in fixed rings: 2, then 5, then 1, then 1.",
-     "source": "reference",
-     "basis": "https://wildstaronline-archive.fandom.com/wiki/Blade_Wind_the_Invoker ; https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/"
+     "basis": "https://wildstaronline-archive.fandom.com/wiki/Blade_Wind_the_Invoker ; https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/",
+     "provenance": "reference"
     },
     {
      "phase": 3,
@@ -3879,19 +3879,19 @@
       "Lightning Strike",
       "Electrostatic Pulse (39074) replaces Thunder Cross; veteran casts it 3 times in a row"
      ],
-     "source": "reference",
-     "basis": "https://wildstaronline-archive.fandom.com/wiki/Blade_Wind_the_Invoker ; https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/"
+     "basis": "https://wildstaronline-archive.fandom.com/wiki/Blade_Wind_the_Invoker ; https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/",
+     "provenance": "reference"
     }
    ],
    "interrupt_armor": {
     "normal": 2,
     "veteran": 2,
-    "source": "reference",
-    "basis": "https://wildstaronline-archive.fandom.com/wiki/Blade_Wind_the_Invoker"
+    "basis": "https://wildstaronline-archive.fandom.com/wiki/Blade_Wind_the_Invoker",
+    "provenance": "reference"
    },
    "enrage": {
-    "source": "reference",
-    "basis": "no enrage timer documented (https://wildstaronline-archive.fandom.com/wiki/Blade_Wind_the_Invoker, https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/)"
+    "basis": "no enrage timer documented (https://wildstaronline-archive.fandom.com/wiki/Blade_Wind_the_Invoker, https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/)",
+    "provenance": "reference"
    },
    "adds": [
     {
@@ -3925,7 +3925,7 @@
       0.0,
       60.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Static Discharge",
@@ -3939,7 +3939,7 @@
       0.0,
       30.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Sonic Barrier",
@@ -3953,7 +3953,7 @@
       0.0,
       30.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Lightning Strike",
@@ -3990,7 +3990,7 @@
       39935,
       63331
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Thunder Cross",
@@ -4261,7 +4261,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Arcane Bolt",
@@ -4275,7 +4275,7 @@
       0.0,
       60.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Electrostatic Pulse",
@@ -4495,7 +4495,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Jolt",
@@ -4582,7 +4582,7 @@
      "proxies_spell4_ids": [
       39916
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Jolt",
@@ -4669,7 +4669,7 @@
      "proxies_spell4_ids": [
       39946
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Lightning Strike",
@@ -4702,7 +4702,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Grounded",
@@ -4716,7 +4716,7 @@
       0.0,
       60.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Static Field",
@@ -4733,7 +4733,7 @@
      "proxies_spell4_ids": [
       40599
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Shock",
@@ -4747,7 +4747,7 @@
       0.0,
       150.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Sonic Barrier",
@@ -4761,7 +4761,7 @@
       0.0,
       30.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[STL] e312 - Invoker - Static Barrier - MOO",
@@ -4775,7 +4775,7 @@
       0.0,
       60.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "[STL] e312 - Invoker - Static Barrier - Absorb Proxy",
@@ -4792,7 +4792,7 @@
      "proxies_spell4_ids": [
       26613
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Thunder Cross",
@@ -5063,7 +5063,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Shockwave",
@@ -5096,7 +5096,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Lightning Strike",
@@ -5132,7 +5132,7 @@
      "proxies_spell4_ids": [
       63171
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Invoking",
@@ -5146,7 +5146,7 @@
       0.0,
       60.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Thunder Cross",
@@ -5417,12 +5417,11 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "sources": [],
    "script": {
-    "label": "guess",
     "basis": "Spells, telegraphs and cast times are the client's Spell4 rows (derived). Phases and the Channeler mechanic: reference (https://wildstaronline-archive.fandom.com/wiki/Blade_Wind_the_Invoker; phase 2 at 60% per [BW], 55% per Dulfy, 50% per GameSkinny: [BW] chosen for normal). Interrupt armor 2 outside the barrier phase (reference [BW]). Health: normal 117,600 (https://wildstar.fandom.com/wiki/Blade-Wind_the_Invoker), veteran 1M ([BW], https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/); cadences are guesses (no guide gives cooldowns; the client spells have none); tuned with the encounter simulator (docs/community/test-reports/stormtalons-lair-sim-2026-10-12.md).",
     "module": "StormtalonsLair.BladeWind",
     "encounter": {
@@ -5455,8 +5454,8 @@
         2,
         3
        ],
-       "label": "guess",
-       "basis": "[WF]: the circle follows a player about 2 s; cadence guess"
+       "basis": "[WF]: the circle follows a player about 2 s; cadence guess",
+       "provenance": "guess"
       },
       {
        "name": "Thunder Cross",
@@ -5470,8 +5469,8 @@
         1,
         2
        ],
-       "label": "guess",
-       "basis": "[BW] rotation: 2 Lightning Strikes then 1 Thunder Cross in phase 2; cadence guess"
+       "basis": "[BW] rotation: 2 Lightning Strikes then 1 Thunder Cross in phase 2; cadence guess",
+       "provenance": "guess"
       },
       {
        "name": "Electrostatic Pulse",
@@ -5483,8 +5482,8 @@
        "phases": [
         3
        ],
-       "label": "guess",
-       "basis": "[BW]: replaces Thunder Cross after the last Channeler; cadence guess"
+       "basis": "[BW]: replaces Thunder Cross after the last Channeler; cadence guess",
+       "provenance": "guess"
       }
      ],
      "phases": [
@@ -5525,7 +5524,8 @@
       }
      ]
     },
-    "tuning_basis": "Damage scale 0.08 on normal (designed, the encounter simulator 2026-10-12: at 1.0 the client's CreatureLevel x Group Prime damage killed a level-20 group in quest gear within 20-90 s whatever it did; at 0.08 the simulated group clears with few deaths). Health is the reference value; the Channelers' is 30,000 (designed, StormtalonsLair.Channeler). Veteran is not tuned. Report: docs/community/test-reports/stormtalons-lair-sim-2026-10-12.md"
+    "tuning_basis": "Damage scale 0.08 on normal (designed, the encounter simulator 2026-10-12: at 1.0 the client's CreatureLevel x Group Prime damage killed a level-20 group in quest gear within 20-90 s whatever it did; at 0.08 the simulated group clears with few deaths). Health is the reference value; the Channelers' is 30,000 (designed, StormtalonsLair.Channeler). Veteran is not tuned. Report: docs/community/test-reports/stormtalons-lair-sim-2026-10-12.md",
+    "provenance": "guess"
    }
   },
   {
@@ -5546,8 +5546,8 @@
       "Thunderbolt (39730) on a random player",
       "Torrent (36028 -> 36042, 6.5 m circle under every player)"
      ],
-     "source": "reference",
-     "basis": "https://wildstaronline-archive.fandom.com/wiki/Aethros"
+     "basis": "https://wildstaronline-archive.fandom.com/wiki/Aethros",
+     "provenance": "reference"
     },
     {
      "phase": "gusts",
@@ -5556,8 +5556,8 @@
       "Air Shift (26621, 2 s): he vanishes",
       "3 Gusts of Aethros (17316 N / 34707 V); veteran Gusts cast Static Shock (63141) and drop Static Field pools (63142, summons 56577)"
      ],
-     "source": "reference",
-     "basis": "https://wildstaronline-archive.fandom.com/wiki/Aethros (3 gusts; 4 per https://www.gameskinny.com/tips/wildstar-dungeon-guide-stormtalons-lair/)"
+     "basis": "https://wildstaronline-archive.fandom.com/wiki/Aethros (3 gusts; 4 per https://www.gameskinny.com/tips/wildstar-dungeon-guide-stormtalons-lair/)",
+     "provenance": "reference"
     },
     {
      "phase": "tempest",
@@ -5569,8 +5569,8 @@
       "Thunderbolt (Gauntlet) 39662 bolts walk out along set paths",
       "interrupt -> Moment of Opportunity (39683, Vulnerability 5 s), then Torrent"
      ],
-     "source": "reference",
-     "basis": "https://wildstaronline-archive.fandom.com/wiki/Aethros ; https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/"
+     "basis": "https://wildstaronline-archive.fandom.com/wiki/Aethros ; https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/",
+     "provenance": "reference"
     },
     {
      "phase": "final",
@@ -5578,19 +5578,19 @@
      "rotation": [
       "phase 1 kit; tornadoes keep sweeping until he dies; he teleports around (Air Shift - Teleport Random 70570)"
      ],
-     "source": "reference",
-     "basis": "https://wildstaronline-archive.fandom.com/wiki/Aethros ; https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/"
+     "basis": "https://wildstaronline-archive.fandom.com/wiki/Aethros ; https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/",
+     "provenance": "reference"
     }
    ],
    "interrupt_armor": {
     "normal": "infinite except during Tempest (2)",
     "veteran": "infinite except during Tempest (3)",
-    "source": "reference",
-    "basis": "https://wildstaronline-archive.fandom.com/wiki/Aethros ; https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/"
+    "basis": "https://wildstaronline-archive.fandom.com/wiki/Aethros ; https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/",
+    "provenance": "reference"
    },
    "enrage": {
-    "source": "reference",
-    "basis": "Tempest wipes the group if the 30 s (normal, Spell4 39682) / 15 s (veteran, Spell4 63114) cast completes (https://wildstaronline-archive.fandom.com/wiki/Aethros)"
+    "basis": "Tempest wipes the group if the 30 s (normal, Spell4 39682) / 15 s (veteran, Spell4 63114) cast completes (https://wildstaronline-archive.fandom.com/wiki/Aethros)",
+    "provenance": "reference"
    },
    "adds": [
     {
@@ -5624,7 +5624,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Roaring Winds",
@@ -5657,7 +5657,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Torrent",
@@ -5674,7 +5674,7 @@
      "proxies_spell4_ids": [
       36042
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Torrent",
@@ -5707,7 +5707,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Twister",
@@ -5721,7 +5721,7 @@
       0.0,
       60.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Twister",
@@ -5757,7 +5757,7 @@
      "proxies_spell4_ids": [
       39648
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Thunderbolt",
@@ -5824,7 +5824,7 @@
        "rotation": 240.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Tempest",
@@ -5838,7 +5838,7 @@
       0.0,
       300.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Moment of Opportunity",
@@ -5852,7 +5852,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Zephyr",
@@ -5866,7 +5866,7 @@
       0.0,
       300.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Thunderbolt",
@@ -5933,7 +5933,7 @@
        "rotation": 240.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Pull to Location",
@@ -5947,7 +5947,7 @@
       0.0,
       500.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Static Shock",
@@ -5983,7 +5983,7 @@
      "proxies_spell4_ids": [
       63251
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Static Field",
@@ -6016,7 +6016,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Static Shock",
@@ -6052,7 +6052,7 @@
      "proxies_spell4_ids": [
       63260
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Static Shock",
@@ -6088,7 +6088,7 @@
      "summons_creature_ids": [
       56577
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Swing",
@@ -6102,7 +6102,7 @@
       0.0,
       10.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Swipe",
@@ -6116,7 +6116,7 @@
       0.0,
       10.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Air Shift",
@@ -6130,12 +6130,11 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "sources": [],
    "script": {
-    "label": "guess",
     "basis": "Spells, Tempest cast times (30 s normal, 15 s veteran) and the pull target WorldLocation2 28443 are derived. Air Shift at 75% and 25%, 3 Gusts, Tempest interrupt armor 2 / 3, the twisters after the second Tempest: reference (https://wildstaronline-archive.fandom.com/wiki/Aethros, https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/). Health: normal 137,300 (https://wildstar.fandom.com/wiki/Aethros), veteran 1M ([AE]). Cadences guess; tuned with the encounter simulator.",
     "module": "StormtalonsLair.Aethros",
     "encounter": {
@@ -6167,7 +6166,8 @@
         3,
         5
        ],
-       "label": "guess"
+       "provenance": "guess",
+       "basis": "no published value, extrapolated (name=Thunderbolt, spell4_id=39730, target=random_player, first_ms=5000, every_ms=12000, jitter_ms=2000)"
       },
       {
        "name": "Torrent",
@@ -6181,8 +6181,8 @@
         3,
         5
        ],
-       "label": "guess",
-       "basis": "[DU]: a 6.5 m circle under every player, one dodge clears it"
+       "basis": "[DU]: a 6.5 m circle under every player, one dodge clears it",
+       "provenance": "guess"
       },
       {
        "name": "Air Shift - Teleport Random",
@@ -6193,8 +6193,8 @@
        "phases": [
         5
        ],
-       "label": "guess",
-       "basis": "[AE]/[DU]: after the second Tempest he teleports around the room"
+       "basis": "[AE]/[DU]: after the second Tempest he teleports around the room",
+       "provenance": "guess"
       }
      ],
      "phases": [
@@ -6232,7 +6232,8 @@
       }
      ]
     },
-    "tuning_basis": "Damage scale 0.08 on normal (designed, the encounter simulator 2026-10-12: at 1.0 the client's CreatureLevel x Group Prime damage killed a level-20 group in quest gear within 20-90 s whatever it did; at 0.08 the simulated group clears with few deaths). Health is the reference value; the Channelers' is 30,000 (designed, StormtalonsLair.Channeler). Veteran is not tuned. Report: docs/community/test-reports/stormtalons-lair-sim-2026-10-12.md"
+    "tuning_basis": "Damage scale 0.08 on normal (designed, the encounter simulator 2026-10-12: at 1.0 the client's CreatureLevel x Group Prime damage killed a level-20 group in quest gear within 20-90 s whatever it did; at 0.08 the simulated group clears with few deaths). Health is the reference value; the Channelers' is 30,000 (designed, StormtalonsLair.Channeler). Veteran is not tuned. Report: docs/community/test-reports/stormtalons-lair-sim-2026-10-12.md",
+    "provenance": "guess"
    }
   },
   {
@@ -6250,8 +6251,8 @@
      "rotation": [
       "he drops from an egg on the ceiling"
      ],
-     "source": "reference",
-     "basis": "https://wildstaronline-archive.fandom.com/wiki/Stormtalon"
+     "basis": "https://wildstaronline-archive.fandom.com/wiki/Stormtalon",
+     "provenance": "reference"
     },
     {
      "phase": 1,
@@ -6262,8 +6263,8 @@
       "Lightning Strike (39596 via 40647; veteran target selector 63157)",
       "Static Charge (39613 N / 63127 V, 2 s cast) stacks; at 5 stacks Lightning Storm (39825 -> 39826 pools) which removes the stacks (SpellForceRemove 39613)"
      ],
-     "source": "reference",
-     "basis": "https://wildstaronline-archive.fandom.com/wiki/Stormtalon ; https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/"
+     "basis": "https://wildstaronline-archive.fandom.com/wiki/Stormtalon ; https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/",
+     "provenance": "reference"
     },
     {
      "phase": "static_wave",
@@ -6276,8 +6277,8 @@
       "not interrupted -> PBAE explosion (40014, 70 m)",
       "interrupted -> stunned for the rest of the channel (MoO)"
      ],
-     "source": "reference",
-     "basis": "https://wildstaronline-archive.fandom.com/wiki/Stormtalon ; https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/ ; ring sizes derived from TelegraphDamage 2285-2567"
+     "basis": "https://wildstaronline-archive.fandom.com/wiki/Stormtalon ; https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/ ; ring sizes derived from TelegraphDamage 2285-2567",
+     "provenance": "reference"
     },
     {
      "phase": "eye_of_the_storm",
@@ -6288,19 +6289,19 @@
       "Thunder Call 2 (39891): a lightning strike on the target every second from 6 s to 13 s, i.e. the storm chases them",
       "veteran: the target is disoriented (63801)"
      ],
-     "source": "reference",
-     "basis": "https://wildstaronline-archive.fandom.com/wiki/Stormtalon (mechanic) ; the mapping of Eye of the Storm to the Lightning Rod spells is a guess from their shapes and durations"
+     "basis": "https://wildstaronline-archive.fandom.com/wiki/Stormtalon (mechanic) ; the mapping of Eye of the Storm to the Lightning Rod spells is a guess from their shapes and durations",
+     "provenance": "reference"
     }
    ],
    "interrupt_armor": {
     "normal": "infinite except Static Wave: Spell4 40016 sets it to 3 for 16 s",
     "veteran": "Spell4 40016 sets 5 for 16 s",
-    "source": "derived",
-    "basis": "Spell4 40016 \"Sets Interrupt Armor to 3 for 16 seconds\" (UnitPropertyModifier InterruptArmorThreshold 3.0 normal / 5.0 veteran). Guides say 2 IA (3 interrupts) normal and 4 IA (5 interrupts) veteran (https://wildstaronline-archive.fandom.com/wiki/Stormtalon, https://www.gameskinny.com/tips/wildstar-dungeon-guide-stormtalons-lair/, https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/); the client value matches the number of interrupts needed (guess)."
+    "basis": "Spell4 40016 \"Sets Interrupt Armor to 3 for 16 seconds\" (UnitPropertyModifier InterruptArmorThreshold 3.0 normal / 5.0 veteran). Guides say 2 IA (3 interrupts) normal and 4 IA (5 interrupts) veteran (https://wildstaronline-archive.fandom.com/wiki/Stormtalon, https://www.gameskinny.com/tips/wildstar-dungeon-guide-stormtalons-lair/, https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/); the client value matches the number of interrupts needed (guess).",
+    "provenance": "derived"
    },
    "enrage": {
-    "source": "reference",
-    "basis": "Static Charge stacks are permanent on veteran: a soft enrage (https://wildstaronline-archive.fandom.com/wiki/Stormtalon); +5% damage per stack after Reloaded (https://wildstar.fandom.com/wiki/Patch_09/29/2015), Spell4 63127 DmgDealtPhys +0.05 (derived)."
+    "basis": "Static Charge stacks are permanent on veteran: a soft enrage (https://wildstaronline-archive.fandom.com/wiki/Stormtalon); +5% damage per stack after Reloaded (https://wildstar.fandom.com/wiki/Patch_09/29/2015), Spell4 63127 DmgDealtPhys +0.05 (derived).",
+    "provenance": "reference"
    },
    "adds": [],
    "implementation": "Creature script on 17163: on aggro start the Static Charge cycle (5 stacks -> Lightning Storm); health triggers for the two Static Waves and the Eye of the Storm. During Static Wave apply 40016 and listen for the interrupt (break the channel when interrupt armor reaches 0, apply the MoO). The arena volume (WorldLocation2 12736, r25) completes objective 540 and starts the summoning.",
@@ -6339,7 +6340,7 @@
      "proxies_spell4_ids": [
       70501
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Chomp",
@@ -6375,7 +6376,7 @@
      "proxies_spell4_ids": [
       70501
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Lightning Strike",
@@ -6408,7 +6409,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Static Charge",
@@ -6422,7 +6423,7 @@
       0.0,
       5.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Thunder Call",
@@ -6441,7 +6442,7 @@
       77339,
       77340
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Thunder Call",
@@ -6474,7 +6475,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Thunder Call",
@@ -6492,7 +6493,7 @@
       39639,
       39641
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Thunder Call",
@@ -6525,7 +6526,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Static Wave",
@@ -6711,7 +6712,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Lightning Rod",
@@ -6730,7 +6731,7 @@
       39891,
       63110
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Lightning Rod",
@@ -6763,7 +6764,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Thunder Call",
@@ -6777,7 +6778,7 @@
       0.0,
       60.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Lightning Storm",
@@ -6794,7 +6795,7 @@
      "proxies_spell4_ids": [
       39826
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Lightning Storm",
@@ -6844,7 +6845,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Thunder Call",
@@ -6861,7 +6862,7 @@
      "proxies_spell4_ids": [
       39641
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Static Wave",
@@ -6894,7 +6895,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Interrupt Armor",
@@ -6908,7 +6909,7 @@
       0.0,
       5.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Lightning Strike",
@@ -6925,7 +6926,7 @@
      "proxies_spell4_ids": [
       39596
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Static Wave",
@@ -6942,7 +6943,7 @@
      "proxies_spell4_ids": [
       63125
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Static Wave",
@@ -6975,7 +6976,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Lightning Strike",
@@ -6992,7 +6993,7 @@
      "proxies_spell4_ids": [
       39596
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Lightning Strike",
@@ -7013,7 +7014,7 @@
       63258,
       63259
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Lightning Rod",
@@ -7027,7 +7028,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Electric Charge",
@@ -7044,7 +7045,7 @@
      "proxies_spell4_ids": [
       70504
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Electric Charge",
@@ -7058,7 +7059,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Lightning Rod",
@@ -7072,7 +7073,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "$(spell=39633)",
@@ -7086,7 +7087,7 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "$(spell=39633)",
@@ -7100,12 +7101,11 @@
       0.0,
       100.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "sources": [],
    "script": {
-    "label": "guess",
     "basis": "Spells, Static Wave's 10 s cast and closing ring, interrupt armor 3 / 5 (Spell4 40016) and Static Charge's removal by Lightning Storm are derived. Static Wave at 87% and 61% and the Eye of the Storm at 50% (veteran 55/30/5%): reference (https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/, https://wildstaronline-archive.fandom.com/wiki/Stormtalon); the normal-mode thresholds are taken from the veteran guide (guess). Health: normal 170,500 (https://wildstar.fandom.com/wiki/Stormtalon; 225,000 per Jabbithole), veteran 1.1M ([ST]). Cadences guess; tuned with the encounter simulator.",
     "module": "StormtalonsLair.Stormtalon",
     "encounter": {
@@ -7137,8 +7137,8 @@
         2,
         3
        ],
-       "label": "guess",
-       "basis": "[ST]: on random players"
+       "basis": "[ST]: on random players",
+       "provenance": "guess"
       },
       {
        "name": "Static Charge",
@@ -7154,8 +7154,8 @@
         3,
         4
        ],
-       "label": "guess",
-       "basis": "[ST]: stacks to 5, then Lightning Storm"
+       "basis": "[ST]: stacks to 5, then Lightning Storm",
+       "provenance": "guess"
       },
       {
        "name": "Lightning Rod",
@@ -7166,8 +7166,8 @@
        "phases": [
         4
        ],
-       "label": "guess",
-       "basis": "[ST] Eye of the Storm; the rod lasts 15 s (Spell4 39796, derived)"
+       "basis": "[ST] Eye of the Storm; the rod lasts 15 s (Spell4 39796, derived)",
+       "provenance": "guess"
       }
      ],
      "phases": [
@@ -7207,7 +7207,8 @@
       }
      ]
     },
-    "tuning_basis": "Damage scale 0.08 on normal (designed, the encounter simulator 2026-10-12: at 1.0 the client's CreatureLevel x Group Prime damage killed a level-20 group in quest gear within 20-90 s whatever it did; at 0.08 the simulated group clears with few deaths). Health is the reference value; the Channelers' is 30,000 (designed, StormtalonsLair.Channeler). Veteran is not tuned. Report: docs/community/test-reports/stormtalons-lair-sim-2026-10-12.md"
+    "tuning_basis": "Damage scale 0.08 on normal (designed, the encounter simulator 2026-10-12: at 1.0 the client's CreatureLevel x Group Prime damage killed a level-20 group in quest gear within 20-90 s whatever it did; at 0.08 the simulated group clears with few deaths). Health is the reference value; the Channelers' is 30,000 (designed, StormtalonsLair.Channeler). Veteran is not tuned. Report: docs/community/test-reports/stormtalons-lair-sim-2026-10-12.md",
+    "provenance": "guess"
    }
   },
   {
@@ -7226,15 +7227,15 @@
       "Manifest Cyclone (63477 N / 63493 V) on 2 players, 2 IA",
       "Gust Convergence (39979): stun + 3 Skyborn Gusts (36854), 20 s cooldown after Reloaded"
      ],
-     "source": "reference",
-     "basis": "https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair ; https://wildstar.fandom.com/wiki/Patch_09/29/2015"
+     "basis": "https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair ; https://wildstar.fandom.com/wiki/Patch_09/29/2015",
+     "provenance": "reference"
     }
    ],
    "interrupt_armor": {
     "normal": 2,
     "veteran": 2,
-    "source": "reference",
-    "basis": "https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair ; Reloaded set normal to 1 (https://wildstar.fandom.com/wiki/Patch_09/29/2015)"
+    "basis": "https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair ; Reloaded set normal to 1 (https://wildstar.fandom.com/wiki/Patch_09/29/2015)",
+    "provenance": "reference"
    },
    "notes": "Only one of the two minibosses spawns per run (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair). Killing him gives the encryption key for the Data Altar (objective 555).",
    "implementation": "Random choice between objectives 556 and 828 at instance creation; spawn the other miniboss slot as a regular mob.",
@@ -7254,7 +7255,7 @@
      "summons_creature_ids": [
       36854
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Gust Convergence",
@@ -7268,7 +7269,7 @@
       0.0,
       40.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Manifest Cyclone",
@@ -7301,7 +7302,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Cyclone",
@@ -7334,7 +7335,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Cyclone",
@@ -7367,7 +7368,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Manifest Cyclone",
@@ -7403,7 +7404,7 @@
      "proxies_spell4_ids": [
       39984
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Manifest Cyclone",
@@ -7420,7 +7421,7 @@
      "proxies_spell4_ids": [
       63500
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Cyclone",
@@ -7438,7 +7439,7 @@
       39985,
       63498
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Cyclone",
@@ -7471,7 +7472,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Slice",
@@ -7485,7 +7486,7 @@
       0.0,
       5.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Slash",
@@ -7499,7 +7500,7 @@
       0.0,
       5.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Arcane Bolt",
@@ -7513,12 +7514,11 @@
       0.0,
       15.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "sources": [],
    "script": {
-    "label": "guess",
     "basis": "Spells derived; kit and interrupt armor 1 (Reloaded normal) reference (https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair, https://wildstar.fandom.com/wiki/Patch_09/29/2015); 128,375 HP (Jabbithole); Gust Convergence 20 s cooldown (Reloaded); other cadences guess.",
     "encounter": {
      "leash_range": 50.0,
@@ -7542,7 +7542,8 @@
        "first_ms": 6000,
        "every_ms": 15000,
        "jitter_ms": 2000,
-       "label": "guess"
+       "provenance": "guess",
+       "basis": "no published value, extrapolated (name=Manifest Cyclone, spell4_id=63477, veteran_spell4_id=63493, target=random_other, first_ms=6000, every_ms=15000, jitter_ms=2000)"
       },
       {
        "name": "Gust Convergence",
@@ -7551,8 +7552,8 @@
        "first_ms": 12000,
        "every_ms": 20000,
        "jitter_ms": 1000,
-       "label": "reference",
-       "basis": "Reloaded: 20 s cooldown"
+       "basis": "Reloaded: 20 s cooldown",
+       "provenance": "reference"
       }
      ],
      "on_death": [
@@ -7562,7 +7563,8 @@
       }
      ]
     },
-    "tuning_basis": "Damage scale 0.08 on normal (designed, the encounter simulator 2026-10-12: at 1.0 the client's CreatureLevel x Group Prime damage killed a level-20 group in quest gear within 20-90 s whatever it did; at 0.08 the simulated group clears with few deaths). Health is the reference value; the Channelers' is 30,000 (designed, StormtalonsLair.Channeler). Veteran is not tuned. Report: docs/community/test-reports/stormtalons-lair-sim-2026-10-12.md"
+    "tuning_basis": "Damage scale 0.08 on normal (designed, the encounter simulator 2026-10-12: at 1.0 the client's CreatureLevel x Group Prime damage killed a level-20 group in quest gear within 20-90 s whatever it did; at 0.08 the simulated group clears with few deaths). Health is the reference value; the Channelers' is 30,000 (designed, StormtalonsLair.Channeler). Veteran is not tuned. Report: docs/community/test-reports/stormtalons-lair-sim-2026-10-12.md",
+    "provenance": "guess"
    }
   },
   {
@@ -7581,15 +7583,15 @@
       "Electro Storm (39966 -> 39969 rectangles, knockback via Electro Pulse 39967); veteran Storm Shield absorb (63627) must break before he can be interrupted",
       "Static Paroxysm"
      ],
-     "source": "reference",
-     "basis": "https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair ; https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/"
+     "basis": "https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair ; https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/",
+     "provenance": "reference"
     }
    ],
    "interrupt_armor": {
     "normal": "2 (3 per https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair)",
     "veteran": 2,
-    "source": "reference",
-    "basis": "https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/ ; Reloaded set normal to 1 (https://wildstar.fandom.com/wiki/Patch_09/29/2015)"
+    "basis": "https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/ ; Reloaded set normal to 1 (https://wildstar.fandom.com/wiki/Patch_09/29/2015)",
+    "provenance": "reference"
    },
    "notes": "Patrols a large circle on the ledge reached by the bouncy pad (reference https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair).",
    "abilities": [
@@ -7608,7 +7610,7 @@
      "proxies_spell4_ids": [
       39969
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Electro Pulse",
@@ -7622,7 +7624,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Electro Storm",
@@ -7740,7 +7742,7 @@
        "rotation": 0.0
       }
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Storm Shield",
@@ -7754,7 +7756,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Storm Shield Buffer Proxy",
@@ -7768,7 +7770,7 @@
       0.0,
       0.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     },
     {
      "name": "Arcane Bolt",
@@ -7782,12 +7784,11 @@
       0.0,
       25.0
      ],
-     "source": "derived"
+     "provenance": "derived"
     }
    ],
    "sources": [],
    "script": {
-    "label": "guess",
     "basis": "Spells derived; kit and interrupt armor 1 (Reloaded normal) reference (https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair, https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/, https://wildstar.fandom.com/wiki/Patch_09/29/2015); 128,375 HP (Jabbithole); cadences guess. His patrol on the ledge is not built.",
     "encounter": {
      "leash_range": 60.0,
@@ -7811,7 +7812,8 @@
        "first_ms": 10000,
        "every_ms": 22000,
        "jitter_ms": 2000,
-       "label": "guess"
+       "provenance": "guess",
+       "basis": "no published value, extrapolated (name=Electro Storm, spell4_id=39966, veteran_spell4_id=63622, target=self, first_ms=10000, every_ms=22000, jitter_ms=2000)"
       },
       {
        "name": "Gust Convergence",
@@ -7820,7 +7822,8 @@
        "first_ms": 16000,
        "every_ms": 22000,
        "jitter_ms": 2000,
-       "label": "guess"
+       "provenance": "guess",
+       "basis": "no published value, extrapolated (name=Gust Convergence, spell4_id=39979, target=target, first_ms=16000, every_ms=22000, jitter_ms=2000)"
       },
       {
        "name": "Static Paroxysm",
@@ -7829,11 +7832,13 @@
        "first_ms": 5000,
        "every_ms": 14000,
        "jitter_ms": 2000,
-       "label": "guess"
+       "provenance": "guess",
+       "basis": "no published value, extrapolated (name=Static Paroxysm, spell4_id=39955, target=target, first_ms=5000, every_ms=14000, jitter_ms=2000)"
       }
      ]
     },
-    "tuning_basis": "Damage scale 0.08 on normal (designed, the encounter simulator 2026-10-12: at 1.0 the client's CreatureLevel x Group Prime damage killed a level-20 group in quest gear within 20-90 s whatever it did; at 0.08 the simulated group clears with few deaths). Health is the reference value; the Channelers' is 30,000 (designed, StormtalonsLair.Channeler). Veteran is not tuned. Report: docs/community/test-reports/stormtalons-lair-sim-2026-10-12.md"
+    "tuning_basis": "Damage scale 0.08 on normal (designed, the encounter simulator 2026-10-12: at 1.0 the client's CreatureLevel x Group Prime damage killed a level-20 group in quest gear within 20-90 s whatever it did; at 0.08 the simulated group clears with few deaths). Health is the reference value; the Channelers' is 30,000 (designed, StormtalonsLair.Channeler). Veteran is not tuned. Report: docs/community/test-reports/stormtalons-lair-sim-2026-10-12.md",
+    "provenance": "guess"
    }
   }
  ],
@@ -7851,12 +7856,12 @@
  ],
  "group_size": {
   "max": 5,
-  "source": "reference",
-  "basis": "WildStar dungeons were five-player content (group finder role check: 1 tank, 1 healer, 3 DPS)."
+  "basis": "WildStar dungeons were five-player content (group finder role check: 1 tank, 1 healer, 3 DPS).",
+  "provenance": "reference"
  },
  "lockout": {
   "period": "none",
-  "source": "reference",
-  "basis": "Dungeons had no lockout: they could be run repeatedly (rewards were gated by medals and daily queue bonuses, not saves)."
+  "basis": "Dungeons had no lockout: they could be run repeatedly (rewards were gated by medals and daily queue bonuses, not saves).",
+  "provenance": "reference"
  }
 }

@@ -131,7 +131,7 @@ defmodule BezgelorData.Instances do
       position: {x / 1, y / 1, z / 1},
       yaw: (e["yaw"] || 0) * :math.pi() / 180,
       world_location_id: e["world_location_id"],
-      source: e["source"]
+      source: e["provenance"]
     }
   end
 
@@ -246,7 +246,7 @@ defmodule BezgelorData.Instances do
     required ++ schema ++ labels
   end
 
-  defp label_error(_slug, _what, %{"source" => source}) when source in @labels, do: []
+  defp label_error(_slug, _what, %{"provenance" => source}) when source in @labels, do: []
   defp label_error(slug, what, _), do: ["#{slug}: #{what} has no derived/reference/guess source"]
 
   # -- loading ----------------------------------------------------------------------

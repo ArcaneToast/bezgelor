@@ -4,7 +4,7 @@
     {
       "id": 217,
       "name": "Collect Five Moodie Masks (Walatiki Temple, world 797)",
-      "label": "designed. Objectives 775 (Red) and 776 (Blue) with their texts, count 5 and teams 6 and 7 are the client tables (derived); that every member of the instance takes part, joins the team of its temporary faction (Faction2 391 Red, 392 Blue; derived from NexusForever's Match.MatchEnter) and that the event pays no public event reward (the group finder pays Prestige) are designs.",
+      "provenance": "guess", "basis": "designed. Objectives 775 (Red) and 776 (Blue) with their texts, count 5 and teams 6 and 7 are the client tables (derived); that every member of the instance takes part, joins the team of its temporary faction (Faction2 391 Red, 392 Blue; derived from NexusForever's Match.MatchEnter) and that the event pays no public event reward (the group finder pays Prestige) are designs.",
       "start": {"kind": "script"},
       "scope": "instance",
       "faction_teams": {"391": 6, "392": 7},
@@ -15,7 +15,7 @@
     {
       "id": 877,
       "name": "Halls of the Bloodsworn (Hold the Line, world 3449)",
-      "label": "designed. The objectives (Red and Blue Team Points 5170 and 5171, count 1000, teams 6 and 7; the three control points; Round) are the client tables (derived); that every member of the instance takes part, joins the team of its temporary faction (Faction2 391 Red, 392 Blue) and that the event pays no public event reward (the group finder pays Prestige) are designs; the map script (BezgelorWorld.Scripts.HallsOfTheBloodsworn) drives it.",
+      "provenance": "guess", "basis": "designed. The objectives (Red and Blue Team Points 5170 and 5171, count 1000, teams 6 and 7; the three control points; Round) are the client tables (derived); that every member of the instance takes part, joins the team of its temporary faction (Faction2 391 Red, 392 Blue) and that the event pays no public event reward (the group finder pays Prestige) are designs; the map script (BezgelorWorld.Scripts.HallsOfTheBloodsworn) drives it.",
       "start": {"kind": "script"},
       "scope": "instance",
       "faction_teams": {"391": 6, "392": 7},
@@ -26,7 +26,7 @@
     {
       "id": 876,
       "name": "Complete the Battleground (Halls of the Bloodsworn, the sub event of 877)",
-      "label": "designed. The objectives (three 'Prepare for Battle' timers, three 'Fight for control!' markers and the round winners 5173, 5174 and 5203) are the client tables (derived); the script drives them. The client reads a round's winner as the owning team of 5173, 5174 or 5203 (MatchTracker.lua).",
+      "provenance": "guess", "basis": "designed. The objectives (three 'Prepare for Battle' timers, three 'Fight for control!' markers and the round winners 5173, 5174 and 5203) are the client tables (derived); the script drives them. The client reads a round's winner as the owning team of 5173, 5174 or 5203 (MatchTracker.lua).",
       "start": {"kind": "script"},
       "scope": "instance",
       "no_reward": true,

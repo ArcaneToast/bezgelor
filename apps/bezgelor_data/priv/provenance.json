@@ -1,0 +1,201 @@
+{
+ "_comment": "Provenance registry (docs/design/provenance.md). Read by BezgelorData.Provenance (the data-app test) and tools/provenance/report.py. `records`: files whose records carry `provenance` + `basis` themselves (`sections` name the top-level lists or maps that hold the records; instances/*.json are handled by their `kind`). `files`: generated files classified as a whole. `excluded`: raw client-table extracts and imports of retail data, reference by definition. Every JSON file under priv/data must appear in exactly one of these.",
+ "classes": [
+  "reference",
+  "derived",
+  "guess"
+ ],
+ "instance_areas": {
+  "dungeon": "Instances and bosses: Dungeons",
+  "raid": "Instances and bosses: Raids",
+  "adventure": "Instances and bosses: Adventures",
+  "expedition": "Instances and bosses: Expeditions",
+  "micro": "Instances and bosses: Micro instances",
+  "tutorial": "New player experience",
+  "pvp": "PvP: Battlegrounds",
+  "world_boss": "Instances and bosses: World bosses"
+ },
+ "instance_default_area": "Instances and bosses: World bosses",
+ "instance_sections": [
+  "entrances",
+  "objectives",
+  "anchors",
+  "spawns",
+  "doors",
+  "trash",
+  "trash_abilities",
+  "encounters",
+  "minibosses",
+  "events",
+  "instances"
+ ],
+ "records": {
+  "designed_spawns.json": {
+   "area": "Open world and spawns: Quest spawns",
+   "sections": [
+    "spawns"
+   ]
+  },
+  "public_event_definitions.json": {
+   "area": "Open world and spawns: Public events",
+   "sections": [
+    "events"
+   ]
+  },
+  "public_event_dungeons.json": {
+   "area": "Instances and bosses: Dungeons",
+   "sections": [
+    "events"
+   ]
+  },
+  "public_event_expeditions.json": {
+   "area": "Instances and bosses: Expeditions",
+   "sections": [
+    "events"
+   ]
+  },
+  "public_event_pvp.json": {
+   "area": "PvP: Battlegrounds",
+   "sections": [
+    "events"
+   ]
+  },
+  "path_mission_targets.json": {
+   "area": "Quests and paths: Path missions",
+   "sections": [
+    "holdouts",
+    "scans"
+   ]
+  }
+ },
+ "files": {
+  "loot/families.json": {
+   "area": "Economy: Loot",
+   "provenance": "guess",
+   "basis": "Drop pools per creature family are built by rule from Item2, Creature2 and Quest2Reward rows; which creature drops which pool, and the rates, are designed (docs/design/designed-values.md, Loot)."
+  },
+  "loot/gear.json": {
+   "area": "Economy: Loot",
+   "provenance": "guess",
+   "basis": "The gear pool is every Item2 row of qualities 3 to 6 with proficiency data; its use as a drop pool and the quality weights are designed."
+  },
+  "loot/materials.json": {
+   "area": "Economy: Loot",
+   "provenance": "guess",
+   "basis": "Material tiers per creature family are designed from item names; retail drop tables are not in the client."
+  },
+  "loot/pinata.json": {
+   "area": "Economy: Loot",
+   "provenance": "derived",
+   "basis": "LootPinataInfo rows from the client tables."
+  },
+  "loot/meta.json": {
+   "area": "Economy: Loot",
+   "provenance": "derived",
+   "basis": "Generator metadata: table hashes and counts (tools/loot/generate_loot_tables.py)."
+  },
+  "housing_props.json": {
+   "area": "Housing",
+   "provenance": "derived",
+   "basis": "Creature2 and Creature2DisplayGroupEntry client tables (tools/housing/generate_props.py)."
+  },
+  "entity_vendors.json": {
+   "area": "Economy: Vendors",
+   "provenance": "reference",
+   "basis": "NexusForever world database (retail captures), imported by tools/spawn_importer/nf_vendor_import.py."
+  },
+  "creature_spawns.json": {
+   "area": "Open world and spawns: Creature spawns",
+   "provenance": "reference",
+   "basis": "NexusForever world database (retail captures), converted by tools/spawn_importer/nexusforever_converter.py."
+  },
+  "entity_splines.json": {
+   "area": "Open world and spawns: Creature spawns",
+   "provenance": "reference",
+   "basis": "NexusForever world database spline assignments (tools/import_entity_splines.py)."
+  },
+  "npc_vendors.json": {
+   "area": "Economy: Vendors",
+   "provenance": "guess",
+   "basis": "Vendor type and price multipliers are assigned from creature affiliation names (tools/vendor_inventory_generator.py); the retail vendor list is not in the client."
+  },
+  "vendor_inventories.json": {
+   "area": "Economy: Vendors",
+   "provenance": "guess",
+   "basis": "What each vendor sells is chosen by vendor type and item family (tools/vendor_inventory_generator.py); retail stock lists are not in the client."
+  },
+  "dungeon_waypoints.json": {
+   "area": "Instances and bosses: Dungeons",
+   "provenance": "guess",
+   "basis": "Hand-written placeholder navigation points with no source in the client tables."
+  },
+  "patrol_paths.json": {
+   "area": "Open world and spawns: Creature spawns",
+   "provenance": "guess",
+   "basis": "Hand-written placeholder patrol routes with no source in the client tables."
+  },
+  "warplot_plugs.json": {
+   "area": "PvP: Warplots and arenas",
+   "provenance": "guess",
+   "basis": "Plug list, costs and settings are hand-written; only the plug idea comes from the game."
+  },
+  "arenas.json": {
+   "area": "PvP: Warplots and arenas",
+   "provenance": "guess",
+   "basis": "Arena list, brackets and rating rewards are hand-written, not from the client tables."
+  },
+  "mythic_affixes.json": {
+   "area": "Instances and bosses: Dungeons",
+   "provenance": "guess",
+   "basis": "Mythic affixes are a Bezgelor design (WildStar had no keystone system); every number is chosen."
+  }
+ },
+ "excluded": {
+  "pattern_pascal_case": "Files whose name starts with an upper-case letter are TblExtractor output of one client .tbl table (tools/tbl_extractor/extract_game_data.py): reference by definition.",
+  "files": {
+   "achievement_categories.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "achievement_checklists.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "achievements.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "bind_points.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "challenge_tiers.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "challenges.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "creature_affiliations.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "creature_auto_attacks.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "creature_datacubes.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "creatures.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "creatures_part1.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "creatures_part2.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "creatures_part3.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "creatures_part4.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "gossip_entries.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "gossip_sets.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "items.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "mount_creatures.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "path_episodes.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "path_missions.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "path_rewards.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "prerequisites.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "public_event_bomb_deployments.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "public_event_custom_stats.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "public_event_depots.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "public_event_gather_resources.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "public_event_objectives.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "public_event_teams.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "public_event_virtual_item_depots.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "public_event_votes.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "public_events.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "quest_categories.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "quest_hubs.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "quest_objectives.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "quest_rewards.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "quests.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "spells.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "texts.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "vanity_pet_creatures.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "virtual_items.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "world_locations.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "zone_tutorials.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "zones.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)"
+  }
+ }
+}

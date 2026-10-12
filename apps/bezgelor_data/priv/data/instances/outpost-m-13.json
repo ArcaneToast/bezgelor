@@ -28,18 +28,18 @@
    12,
    50
   ],
-  "source": "guess",
-  "basis": "MatchingGameType 59 'Expeditions - 12+' (derived); the creatures' level is a guess one above the entry level"
+  "basis": "MatchingGameType 59 'Expeditions - 12+' (derived); the creatures' level is a guess one above the entry level",
+  "provenance": "guess"
  },
  "group_size": {
   "max": 5,
-  "source": "derived",
-  "basis": "MatchingGameType 59 teamSize 5"
+  "basis": "MatchingGameType 59 teamSize 5",
+  "provenance": "derived"
  },
  "lockout": {
   "period": "none",
-  "source": "reference",
-  "basis": "Expeditions had no lockout."
+  "basis": "Expeditions had no lockout.",
+  "provenance": "reference"
  },
  "spawn_source": "instance",
  "coordinate_note": "position = [x, y, z] with y up; yaw in degrees about +y",
@@ -60,8 +60,8 @@
     5269.56
    ],
    "yaw": 0.0,
-   "source": "derived",
-   "basis": "NF world DB Instance/Expedition/Outpost M13.sql: map_entrance (mapId 1319, team 0, WorldLocation2 16970)"
+   "basis": "NF world DB Instance/Expedition/Outpost M13.sql: map_entrance (mapId 1319, team 0, WorldLocation2 16970)",
+   "provenance": "derived"
   },
   {
    "kind": "outpost",
@@ -74,8 +74,8 @@
     17.35
    ],
    "yaw": 0.0,
-   "source": "guess",
-   "basis": "WorldLocation2 33042 is where objective 1440 sends the players first (derived); using it as the airlock's far side is a guess"
+   "basis": "WorldLocation2 33042 is where objective 1440 sends the players first (derived); using it as the airlock's far side is a guess",
+   "provenance": "guess"
   },
   {
    "kind": "open_world_portal",
@@ -89,8 +89,8 @@
     -3978.62
    ],
    "yaw": -40.2,
-   "source": "derived",
-   "basis": "creature_spawns.json world 51 (object spawns): Creature2 36642 'W1319 - Transport to Steady Traveler (Exile)', entity type 14, InstancePortal 29 'Steady Traveler' levels 12-16"
+   "basis": "creature_spawns.json world 51 (object spawns): Creature2 36642 'W1319 - Transport to Steady Traveler (Exile)', entity type 14, InstancePortal 29 'Steady Traveler' levels 12-16",
+   "provenance": "derived"
   },
   {
    "kind": "open_world_portal",
@@ -104,8 +104,8 @@
     -2943.56
    ],
    "yaw": -78.4,
-   "source": "derived",
-   "basis": "creature_spawns.json world 51 (object spawns): Creature2 51805 'Exile Transport to Steady Traveler - W1319 - Quest Object - CM1', entity type 14, InstancePortal 29"
+   "basis": "creature_spawns.json world 51 (object spawns): Creature2 51805 'Exile Transport to Steady Traveler - W1319 - Quest Object - CM1', entity type 14, InstancePortal 29",
+   "provenance": "derived"
   },
   {
    "kind": "open_world_portal",
@@ -119,8 +119,8 @@
     -95.77
    ],
    "yaw": 9.6,
-   "source": "derived",
-   "basis": "creature_spawns.json world 22 (object spawns): Creature2 23765 'W1319 - Transport to Steady Traveler (Dominion)', entity type 14, InstancePortal 15 'Steady Traveler' levels 12-16"
+   "basis": "creature_spawns.json world 22 (object spawns): Creature2 23765 'W1319 - Transport to Steady Traveler (Dominion)', entity type 14, InstancePortal 15 'Steady Traveler' levels 12-16",
+   "provenance": "derived"
   },
   {
    "kind": "open_world_portal",
@@ -134,8 +134,8 @@
     -3383.74
    ],
    "yaw": 11.5,
-   "source": "derived",
-   "basis": "creature_spawns.json world 22 (object spawns): Creature2 51752 'Transport to Steady Traveler - Ellevar - CM1', entity type 14, InstancePortal 15"
+   "basis": "creature_spawns.json world 22 (object spawns): Creature2 51752 'Transport to Steady Traveler - Ellevar - CM1', entity type 14, InstancePortal 15",
+   "provenance": "derived"
   }
  ],
  "objectives": [],
@@ -151,10 +151,10 @@
    ],
    "yaw": -59.0,
    "phase": 0,
-   "source": "derived",
    "basis": "Objective 1441 at WorldLocation2 22152 (derived); TargetGroup 5308 = Creature2 41201 (derived); standing on the anchor is a guess",
    "faction1": 466,
-   "faction2": 466
+   "faction2": 466,
+   "provenance": "derived"
   },
   {
    "id": "p0-2",
@@ -167,10 +167,10 @@
    ],
    "yaw": -64.6,
    "phase": 0,
-   "source": "guess",
    "basis": "Crew of the Steady Traveler (Creature2 29428) on the bridge: flavor, a guess",
    "faction1": 466,
-   "faction2": 466
+   "faction2": 466,
+   "provenance": "guess"
   },
   {
    "id": "p0-3",
@@ -183,10 +183,10 @@
    ],
    "yaw": -79.9,
    "phase": 0,
-   "source": "guess",
    "basis": "Crew of the Steady Traveler (Creature2 29432) on the bridge: flavor, a guess",
    "faction1": 466,
-   "faction2": 466
+   "faction2": 466,
+   "provenance": "guess"
   },
   {
    "id": "p0-4",
@@ -199,10 +199,10 @@
    ],
    "yaw": -32.0,
    "phase": 0,
-   "source": "guess",
    "basis": "Crew of the Steady Traveler (Creature2 29447) on the bridge: flavor, a guess",
    "faction1": 466,
-   "faction2": 466
+   "faction2": 466,
+   "provenance": "guess"
   },
   {
    "id": "p1-1",
@@ -215,10 +215,10 @@
    ],
    "yaw": -90.0,
    "phase": 1,
-   "source": "guess",
    "basis": "Objective 253 (12) at WorldLocation2 23113 (derived); the creatures are the only Novaburn Creature2 rows (23453 Corsair, 23454 Plunderer); a ring of 12 around the anchor is a guess",
    "faction1": 448,
-   "faction2": 448
+   "faction2": 448,
+   "provenance": "guess"
   },
   {
    "id": "p1-2",
@@ -231,10 +231,10 @@
    ],
    "yaw": -120.0,
    "phase": 1,
-   "source": "guess",
    "basis": "Objective 253 (12) at WorldLocation2 23113 (derived); the creatures are the only Novaburn Creature2 rows (23453 Corsair, 23454 Plunderer); a ring of 12 around the anchor is a guess",
    "faction1": 395,
-   "faction2": 395
+   "faction2": 395,
+   "provenance": "guess"
   },
   {
    "id": "p1-3",
@@ -247,10 +247,10 @@
    ],
    "yaw": -150.0,
    "phase": 1,
-   "source": "guess",
    "basis": "Objective 253 (12) at WorldLocation2 23113 (derived); the creatures are the only Novaburn Creature2 rows (23453 Corsair, 23454 Plunderer); a ring of 12 around the anchor is a guess",
    "faction1": 448,
-   "faction2": 448
+   "faction2": 448,
+   "provenance": "guess"
   },
   {
    "id": "p1-4",
@@ -263,10 +263,10 @@
    ],
    "yaw": 180.0,
    "phase": 1,
-   "source": "guess",
    "basis": "Objective 253 (12) at WorldLocation2 23113 (derived); the creatures are the only Novaburn Creature2 rows (23453 Corsair, 23454 Plunderer); a ring of 12 around the anchor is a guess",
    "faction1": 395,
-   "faction2": 395
+   "faction2": 395,
+   "provenance": "guess"
   },
   {
    "id": "p1-5",
@@ -279,10 +279,10 @@
    ],
    "yaw": 150.0,
    "phase": 1,
-   "source": "guess",
    "basis": "Objective 253 (12) at WorldLocation2 23113 (derived); the creatures are the only Novaburn Creature2 rows (23453 Corsair, 23454 Plunderer); a ring of 12 around the anchor is a guess",
    "faction1": 448,
-   "faction2": 448
+   "faction2": 448,
+   "provenance": "guess"
   },
   {
    "id": "p1-6",
@@ -295,10 +295,10 @@
    ],
    "yaw": 120.0,
    "phase": 1,
-   "source": "guess",
    "basis": "Objective 253 (12) at WorldLocation2 23113 (derived); the creatures are the only Novaburn Creature2 rows (23453 Corsair, 23454 Plunderer); a ring of 12 around the anchor is a guess",
    "faction1": 395,
-   "faction2": 395
+   "faction2": 395,
+   "provenance": "guess"
   },
   {
    "id": "p1-7",
@@ -311,10 +311,10 @@
    ],
    "yaw": 90.0,
    "phase": 1,
-   "source": "guess",
    "basis": "Objective 253 (12) at WorldLocation2 23113 (derived); the creatures are the only Novaburn Creature2 rows (23453 Corsair, 23454 Plunderer); a ring of 12 around the anchor is a guess",
    "faction1": 448,
-   "faction2": 448
+   "faction2": 448,
+   "provenance": "guess"
   },
   {
    "id": "p1-8",
@@ -327,10 +327,10 @@
    ],
    "yaw": 60.0,
    "phase": 1,
-   "source": "guess",
    "basis": "Objective 253 (12) at WorldLocation2 23113 (derived); the creatures are the only Novaburn Creature2 rows (23453 Corsair, 23454 Plunderer); a ring of 12 around the anchor is a guess",
    "faction1": 395,
-   "faction2": 395
+   "faction2": 395,
+   "provenance": "guess"
   },
   {
    "id": "p1-9",
@@ -343,10 +343,10 @@
    ],
    "yaw": 30.0,
    "phase": 1,
-   "source": "guess",
    "basis": "Objective 253 (12) at WorldLocation2 23113 (derived); the creatures are the only Novaburn Creature2 rows (23453 Corsair, 23454 Plunderer); a ring of 12 around the anchor is a guess",
    "faction1": 448,
-   "faction2": 448
+   "faction2": 448,
+   "provenance": "guess"
   },
   {
    "id": "p1-10",
@@ -359,10 +359,10 @@
    ],
    "yaw": 0.0,
    "phase": 1,
-   "source": "guess",
    "basis": "Objective 253 (12) at WorldLocation2 23113 (derived); the creatures are the only Novaburn Creature2 rows (23453 Corsair, 23454 Plunderer); a ring of 12 around the anchor is a guess",
    "faction1": 395,
-   "faction2": 395
+   "faction2": 395,
+   "provenance": "guess"
   },
   {
    "id": "p1-11",
@@ -375,10 +375,10 @@
    ],
    "yaw": -30.0,
    "phase": 1,
-   "source": "guess",
    "basis": "Objective 253 (12) at WorldLocation2 23113 (derived); the creatures are the only Novaburn Creature2 rows (23453 Corsair, 23454 Plunderer); a ring of 12 around the anchor is a guess",
    "faction1": 448,
-   "faction2": 448
+   "faction2": 448,
+   "provenance": "guess"
   },
   {
    "id": "p1-12",
@@ -391,10 +391,10 @@
    ],
    "yaw": -60.0,
    "phase": 1,
-   "source": "guess",
    "basis": "Objective 253 (12) at WorldLocation2 23113 (derived); the creatures are the only Novaburn Creature2 rows (23453 Corsair, 23454 Plunderer); a ring of 12 around the anchor is a guess",
    "faction1": 395,
-   "faction2": 395
+   "faction2": 395,
+   "provenance": "guess"
   },
   {
    "id": "p1-13",
@@ -407,12 +407,12 @@
    ],
    "yaw": 0.0,
    "phase": 1,
-   "source": "guess",
    "basis": "Objective 254 (derived, boss: Creature2 difficulty 5); behind his marauders at the anchor of 253 (guess)",
    "faction1": 383,
    "faction2": 383,
    "role": "boss",
-   "encounter": "rorgh"
+   "encounter": "rorgh",
+   "provenance": "guess"
   },
   {
    "id": "p2-1",
@@ -425,10 +425,10 @@
    ],
    "yaw": 0.0,
    "phase": 2,
-   "source": "derived",
    "basis": "Objective 1440 at WorldLocation2 33042 (derived); TargetGroup 5295 = Creature2 29468 (derived)",
    "faction1": 466,
-   "faction2": 466
+   "faction2": 466,
+   "provenance": "derived"
   },
   {
    "id": "p2-2",
@@ -441,10 +441,10 @@
    ],
    "yaw": 0.0,
    "phase": 2,
-   "source": "guess",
    "basis": "Objective 656 (10); TargetGroup 10832/10833/10834 = Creature2 29512..29587 (derived). Ten WorldLocation2 rows of world 1319 that no objective uses sit in two groups on the surface (4 at -200 -499 -27 and 6 at -140 -520 -150); ten is the number of miners, their facings vary like corpses lying in different poses. Standing a miner on each is a guess about what the rows are (position derived, assignment guess)",
    "faction1": 466,
-   "faction2": 466
+   "faction2": 466,
+   "provenance": "guess"
   },
   {
    "id": "p2-3",
@@ -457,10 +457,10 @@
    ],
    "yaw": 36.0,
    "phase": 2,
-   "source": "guess",
    "basis": "Objective 656 (10); TargetGroup 10832/10833/10834 = Creature2 29512..29587 (derived). Ten WorldLocation2 rows of world 1319 that no objective uses sit in two groups on the surface (4 at -200 -499 -27 and 6 at -140 -520 -150); ten is the number of miners, their facings vary like corpses lying in different poses. Standing a miner on each is a guess about what the rows are (position derived, assignment guess)",
    "faction1": 466,
-   "faction2": 466
+   "faction2": 466,
+   "provenance": "guess"
   },
   {
    "id": "p2-4",
@@ -473,10 +473,10 @@
    ],
    "yaw": 72.0,
    "phase": 2,
-   "source": "guess",
    "basis": "Objective 656 (10); TargetGroup 10832/10833/10834 = Creature2 29512..29587 (derived). Ten WorldLocation2 rows of world 1319 that no objective uses sit in two groups on the surface (4 at -200 -499 -27 and 6 at -140 -520 -150); ten is the number of miners, their facings vary like corpses lying in different poses. Standing a miner on each is a guess about what the rows are (position derived, assignment guess)",
    "faction1": 466,
-   "faction2": 466
+   "faction2": 466,
+   "provenance": "guess"
   },
   {
    "id": "p2-5",
@@ -489,10 +489,10 @@
    ],
    "yaw": 108.0,
    "phase": 2,
-   "source": "guess",
    "basis": "Objective 656 (10); TargetGroup 10832/10833/10834 = Creature2 29512..29587 (derived). Ten WorldLocation2 rows of world 1319 that no objective uses sit in two groups on the surface (4 at -200 -499 -27 and 6 at -140 -520 -150); ten is the number of miners, their facings vary like corpses lying in different poses. Standing a miner on each is a guess about what the rows are (position derived, assignment guess)",
    "faction1": 466,
-   "faction2": 466
+   "faction2": 466,
+   "provenance": "guess"
   },
   {
    "id": "p2-6",
@@ -505,10 +505,10 @@
    ],
    "yaw": 71.1,
    "phase": 2,
-   "source": "guess",
    "basis": "Objective 656 (10); TargetGroup 10832/10833/10834 = Creature2 29512..29587 (derived). Ten WorldLocation2 rows of world 1319 that no objective uses sit in two groups on the surface (4 at -200 -499 -27 and 6 at -140 -520 -150); ten is the number of miners, their facings vary like corpses lying in different poses. Standing a miner on each is a guess about what the rows are (position derived, assignment guess)",
    "faction1": 466,
-   "faction2": 466
+   "faction2": 466,
+   "provenance": "guess"
   },
   {
    "id": "p2-7",
@@ -521,10 +521,10 @@
    ],
    "yaw": 126.2,
    "phase": 2,
-   "source": "guess",
    "basis": "Objective 656 (10); TargetGroup 10832/10833/10834 = Creature2 29512..29587 (derived). Ten WorldLocation2 rows of world 1319 that no objective uses sit in two groups on the surface (4 at -200 -499 -27 and 6 at -140 -520 -150); ten is the number of miners, their facings vary like corpses lying in different poses. Standing a miner on each is a guess about what the rows are (position derived, assignment guess)",
    "faction1": 466,
-   "faction2": 466
+   "faction2": 466,
+   "provenance": "guess"
   },
   {
    "id": "p2-8",
@@ -537,10 +537,10 @@
    ],
    "yaw": 51.9,
    "phase": 2,
-   "source": "guess",
    "basis": "Objective 656 (10); TargetGroup 10832/10833/10834 = Creature2 29512..29587 (derived). Ten WorldLocation2 rows of world 1319 that no objective uses sit in two groups on the surface (4 at -200 -499 -27 and 6 at -140 -520 -150); ten is the number of miners, their facings vary like corpses lying in different poses. Standing a miner on each is a guess about what the rows are (position derived, assignment guess)",
    "faction1": 466,
-   "faction2": 466
+   "faction2": 466,
+   "provenance": "guess"
   },
   {
    "id": "p2-9",
@@ -553,10 +553,10 @@
    ],
    "yaw": 80.0,
    "phase": 2,
-   "source": "guess",
    "basis": "Objective 656 (10); TargetGroup 10832/10833/10834 = Creature2 29512..29587 (derived). Ten WorldLocation2 rows of world 1319 that no objective uses sit in two groups on the surface (4 at -200 -499 -27 and 6 at -140 -520 -150); ten is the number of miners, their facings vary like corpses lying in different poses. Standing a miner on each is a guess about what the rows are (position derived, assignment guess)",
    "faction1": 466,
-   "faction2": 466
+   "faction2": 466,
+   "provenance": "guess"
   },
   {
    "id": "p2-10",
@@ -569,10 +569,10 @@
    ],
    "yaw": 101.7,
    "phase": 2,
-   "source": "guess",
    "basis": "Objective 656 (10); TargetGroup 10832/10833/10834 = Creature2 29512..29587 (derived). Ten WorldLocation2 rows of world 1319 that no objective uses sit in two groups on the surface (4 at -200 -499 -27 and 6 at -140 -520 -150); ten is the number of miners, their facings vary like corpses lying in different poses. Standing a miner on each is a guess about what the rows are (position derived, assignment guess)",
    "faction1": 466,
-   "faction2": 466
+   "faction2": 466,
+   "provenance": "guess"
   },
   {
    "id": "p2-11",
@@ -585,10 +585,10 @@
    ],
    "yaw": 324.0,
    "phase": 2,
-   "source": "guess",
    "basis": "Objective 656 (10); TargetGroup 10832/10833/10834 = Creature2 29512..29587 (derived). Ten WorldLocation2 rows of world 1319 that no objective uses sit in two groups on the surface (4 at -200 -499 -27 and 6 at -140 -520 -150); ten is the number of miners, their facings vary like corpses lying in different poses. Standing a miner on each is a guess about what the rows are (position derived, assignment guess)",
    "faction1": 466,
-   "faction2": 466
+   "faction2": 466,
+   "provenance": "guess"
   },
   {
    "id": "p3-1",
@@ -601,10 +601,10 @@
    ],
    "yaw": -62.8,
    "phase": 3,
-   "source": "guess",
    "basis": "Objective 4697 (8) at WorldLocation2 49536 and \"Marauder Wave 1/2\" (4733, 4734, same anchor) (derived). Eight WorldLocation2 rows of world 1319 that no objective uses lie within 30 m of that anchor (17257-17260, 17313-17316): two waves of four. A raider on each is a guess about what the rows are (position derived, assignment guess)",
    "faction1": 448,
-   "faction2": 448
+   "faction2": 448,
+   "provenance": "guess"
   },
   {
    "id": "p3-2",
@@ -617,10 +617,10 @@
    ],
    "yaw": -4.9,
    "phase": 3,
-   "source": "guess",
    "basis": "Objective 4697 (8) at WorldLocation2 49536 and \"Marauder Wave 1/2\" (4733, 4734, same anchor) (derived). Eight WorldLocation2 rows of world 1319 that no objective uses lie within 30 m of that anchor (17257-17260, 17313-17316): two waves of four. A raider on each is a guess about what the rows are (position derived, assignment guess)",
    "faction1": 448,
-   "faction2": 448
+   "faction2": 448,
+   "provenance": "guess"
   },
   {
    "id": "p3-3",
@@ -633,10 +633,10 @@
    ],
    "yaw": 120.2,
    "phase": 3,
-   "source": "guess",
    "basis": "Objective 4697 (8) at WorldLocation2 49536 and \"Marauder Wave 1/2\" (4733, 4734, same anchor) (derived). Eight WorldLocation2 rows of world 1319 that no objective uses lie within 30 m of that anchor (17257-17260, 17313-17316): two waves of four. A raider on each is a guess about what the rows are (position derived, assignment guess)",
    "faction1": 448,
-   "faction2": 448
+   "faction2": 448,
+   "provenance": "guess"
   },
   {
    "id": "p3-4",
@@ -649,10 +649,10 @@
    ],
    "yaw": 190.2,
    "phase": 3,
-   "source": "guess",
    "basis": "Objective 4697 (8) at WorldLocation2 49536 and \"Marauder Wave 1/2\" (4733, 4734, same anchor) (derived). Eight WorldLocation2 rows of world 1319 that no objective uses lie within 30 m of that anchor (17257-17260, 17313-17316): two waves of four. A raider on each is a guess about what the rows are (position derived, assignment guess)",
    "faction1": 448,
-   "faction2": 448
+   "faction2": 448,
+   "provenance": "guess"
   },
   {
    "id": "p3-5",
@@ -665,10 +665,10 @@
    ],
    "yaw": 13.0,
    "phase": 3,
-   "source": "guess",
    "basis": "Objective 4697 (8) at WorldLocation2 49536 and \"Marauder Wave 1/2\" (4733, 4734, same anchor) (derived). Eight WorldLocation2 rows of world 1319 that no objective uses lie within 30 m of that anchor (17257-17260, 17313-17316): two waves of four. A raider on each is a guess about what the rows are (position derived, assignment guess)",
    "faction1": 448,
-   "faction2": 448
+   "faction2": 448,
+   "provenance": "guess"
   },
   {
    "id": "p3-6",
@@ -681,10 +681,10 @@
    ],
    "yaw": -154.1,
    "phase": 3,
-   "source": "guess",
    "basis": "Objective 4697 (8) at WorldLocation2 49536 and \"Marauder Wave 1/2\" (4733, 4734, same anchor) (derived). Eight WorldLocation2 rows of world 1319 that no objective uses lie within 30 m of that anchor (17257-17260, 17313-17316): two waves of four. A raider on each is a guess about what the rows are (position derived, assignment guess)",
    "faction1": 448,
-   "faction2": 448
+   "faction2": 448,
+   "provenance": "guess"
   },
   {
    "id": "p3-7",
@@ -697,10 +697,10 @@
    ],
    "yaw": 22.9,
    "phase": 3,
-   "source": "guess",
    "basis": "Objective 4697 (8) at WorldLocation2 49536 and \"Marauder Wave 1/2\" (4733, 4734, same anchor) (derived). Eight WorldLocation2 rows of world 1319 that no objective uses lie within 30 m of that anchor (17257-17260, 17313-17316): two waves of four. A raider on each is a guess about what the rows are (position derived, assignment guess)",
    "faction1": 448,
-   "faction2": 448
+   "faction2": 448,
+   "provenance": "guess"
   },
   {
    "id": "p3-8",
@@ -713,10 +713,10 @@
    ],
    "yaw": 228.4,
    "phase": 3,
-   "source": "guess",
    "basis": "Objective 4697 (8) at WorldLocation2 49536 and \"Marauder Wave 1/2\" (4733, 4734, same anchor) (derived). Eight WorldLocation2 rows of world 1319 that no objective uses lie within 30 m of that anchor (17257-17260, 17313-17316): two waves of four. A raider on each is a guess about what the rows are (position derived, assignment guess)",
    "faction1": 448,
-   "faction2": 448
+   "faction2": 448,
+   "provenance": "guess"
   },
   {
    "id": "p3-9",
@@ -729,12 +729,12 @@
    ],
    "yaw": 141.2,
    "phase": 3,
-   "source": "guess",
    "basis": "Objective 4700 at WorldLocation2 49537 (derived); there is no leader creature, a Plunderer stands in (guess)",
    "faction1": 395,
    "faction2": 395,
    "role": "elite",
-   "encounter": "novaburn_leader"
+   "encounter": "novaburn_leader",
+   "provenance": "guess"
   },
   {
    "id": "p4-1",
@@ -747,10 +747,10 @@
    ],
    "yaw": -136.4,
    "phase": 4,
-   "source": "guess",
    "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)",
    "faction1": 513,
-   "faction2": 513
+   "faction2": 513,
+   "provenance": "guess"
   },
   {
    "id": "p4-2",
@@ -763,10 +763,10 @@
    ],
    "yaw": 164.9,
    "phase": 4,
-   "source": "guess",
    "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)",
    "faction1": 513,
-   "faction2": 513
+   "faction2": 513,
+   "provenance": "guess"
   },
   {
    "id": "p4-3",
@@ -779,10 +779,10 @@
    ],
    "yaw": -157.7,
    "phase": 4,
-   "source": "guess",
    "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)",
    "faction1": 513,
-   "faction2": 513
+   "faction2": 513,
+   "provenance": "guess"
   },
   {
    "id": "p4-4",
@@ -795,10 +795,10 @@
    ],
    "yaw": 176.2,
    "phase": 4,
-   "source": "guess",
    "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)",
    "faction1": 513,
-   "faction2": 513
+   "faction2": 513,
+   "provenance": "guess"
   },
   {
    "id": "p4-5",
@@ -811,10 +811,10 @@
    ],
    "yaw": -163.3,
    "phase": 4,
-   "source": "guess",
    "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)",
    "faction1": 513,
-   "faction2": 513
+   "faction2": 513,
+   "provenance": "guess"
   },
   {
    "id": "p4-6",
@@ -827,10 +827,10 @@
    ],
    "yaw": -179.9,
    "phase": 4,
-   "source": "guess",
    "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)",
    "faction1": 513,
-   "faction2": 513
+   "faction2": 513,
+   "provenance": "guess"
   },
   {
    "id": "p4-7",
@@ -843,10 +843,10 @@
    ],
    "yaw": -165.8,
    "phase": 4,
-   "source": "guess",
    "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)",
    "faction1": 513,
-   "faction2": 513
+   "faction2": 513,
+   "provenance": "guess"
   },
   {
    "id": "p4-8",
@@ -859,10 +859,10 @@
    ],
    "yaw": -178.0,
    "phase": 4,
-   "source": "guess",
    "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)",
    "faction1": 513,
-   "faction2": 513
+   "faction2": 513,
+   "provenance": "guess"
   },
   {
    "id": "p4-9",
@@ -875,10 +875,10 @@
    ],
    "yaw": -167.2,
    "phase": 4,
-   "source": "guess",
    "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)",
    "faction1": 513,
-   "faction2": 513
+   "faction2": 513,
+   "provenance": "guess"
   },
   {
    "id": "p4-10",
@@ -891,10 +891,10 @@
    ],
    "yaw": -176.8,
    "phase": 4,
-   "source": "guess",
    "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)",
    "faction1": 513,
-   "faction2": 513
+   "faction2": 513,
+   "provenance": "guess"
   },
   {
    "id": "p4-11",
@@ -907,10 +907,10 @@
    ],
    "yaw": -168.1,
    "phase": 4,
-   "source": "guess",
    "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)",
    "faction1": 513,
-   "faction2": 513
+   "faction2": 513,
+   "provenance": "guess"
   },
   {
    "id": "p4-12",
@@ -923,10 +923,10 @@
    ],
    "yaw": -176.0,
    "phase": 4,
-   "source": "guess",
    "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)",
    "faction1": 513,
-   "faction2": 513
+   "faction2": 513,
+   "provenance": "guess"
   },
   {
    "id": "p4-13",
@@ -939,10 +939,10 @@
    ],
    "yaw": -168.7,
    "phase": 4,
-   "source": "guess",
    "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)",
    "faction1": 514,
-   "faction2": 514
+   "faction2": 514,
+   "provenance": "guess"
   },
   {
    "id": "p4-14",
@@ -955,10 +955,10 @@
    ],
    "yaw": -175.5,
    "phase": 4,
-   "source": "guess",
    "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)",
    "faction1": 514,
-   "faction2": 514
+   "faction2": 514,
+   "provenance": "guess"
   },
   {
    "id": "p4-15",
@@ -971,10 +971,10 @@
    ],
    "yaw": -169.1,
    "phase": 4,
-   "source": "guess",
    "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)",
    "faction1": 514,
-   "faction2": 514
+   "faction2": 514,
+   "provenance": "guess"
   },
   {
    "id": "p4-16",
@@ -987,10 +987,10 @@
    ],
    "yaw": -175.1,
    "phase": 4,
-   "source": "guess",
    "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)",
    "faction1": 514,
-   "faction2": 514
+   "faction2": 514,
+   "provenance": "guess"
   },
   {
    "id": "p4-17",
@@ -1003,10 +1003,10 @@
    ],
    "yaw": -169.5,
    "phase": 4,
-   "source": "guess",
    "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)",
    "faction1": 514,
-   "faction2": 514
+   "faction2": 514,
+   "provenance": "guess"
   },
   {
    "id": "p4-18",
@@ -1019,10 +1019,10 @@
    ],
    "yaw": -174.7,
    "phase": 4,
-   "source": "guess",
    "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)",
    "faction1": 514,
-   "faction2": 514
+   "faction2": 514,
+   "provenance": "guess"
   },
   {
    "id": "p4-19",
@@ -1035,10 +1035,10 @@
    ],
    "yaw": -169.8,
    "phase": 4,
-   "source": "guess",
    "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)",
    "faction1": 514,
-   "faction2": 514
+   "faction2": 514,
+   "provenance": "guess"
   },
   {
    "id": "p4-20",
@@ -1051,10 +1051,10 @@
    ],
    "yaw": -174.5,
    "phase": 4,
-   "source": "guess",
    "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)",
    "faction1": 514,
-   "faction2": 514
+   "faction2": 514,
+   "provenance": "guess"
   },
   {
    "id": "p4-21",
@@ -1067,10 +1067,10 @@
    ],
    "yaw": -170.0,
    "phase": 4,
-   "source": "guess",
    "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)",
    "faction1": 514,
-   "faction2": 514
+   "faction2": 514,
+   "provenance": "guess"
   },
   {
    "id": "p4-22",
@@ -1083,10 +1083,10 @@
    ],
    "yaw": -174.3,
    "phase": 4,
-   "source": "guess",
    "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)",
    "faction1": 514,
-   "faction2": 514
+   "faction2": 514,
+   "provenance": "guess"
   },
   {
    "id": "p4-23",
@@ -1099,10 +1099,10 @@
    ],
    "yaw": -170.2,
    "phase": 4,
-   "source": "guess",
    "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)",
    "faction1": 513,
-   "faction2": 513
+   "faction2": 513,
+   "provenance": "guess"
   },
   {
    "id": "p4-24",
@@ -1115,10 +1115,10 @@
    ],
    "yaw": -174.1,
    "phase": 4,
-   "source": "guess",
    "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)",
    "faction1": 513,
-   "faction2": 513
+   "faction2": 513,
+   "provenance": "guess"
   },
   {
    "id": "p4-25",
@@ -1131,10 +1131,10 @@
    ],
    "yaw": -170.4,
    "phase": 4,
-   "source": "guess",
    "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)",
    "faction1": 513,
-   "faction2": 513
+   "faction2": 513,
+   "provenance": "guess"
   },
   {
    "id": "p4-26",
@@ -1147,10 +1147,10 @@
    ],
    "yaw": -174.0,
    "phase": 4,
-   "source": "guess",
    "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)",
    "faction1": 513,
-   "faction2": 513
+   "faction2": 513,
+   "provenance": "guess"
   },
   {
    "id": "p4-27",
@@ -1163,10 +1163,10 @@
    ],
    "yaw": -170.5,
    "phase": 4,
-   "source": "guess",
    "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)",
    "faction1": 513,
-   "faction2": 513
+   "faction2": 513,
+   "provenance": "guess"
   },
   {
    "id": "p4-28",
@@ -1179,10 +1179,10 @@
    ],
    "yaw": -173.8,
    "phase": 4,
-   "source": "guess",
    "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)",
    "faction1": 513,
-   "faction2": 513
+   "faction2": 513,
+   "provenance": "guess"
   },
   {
    "id": "p4-29",
@@ -1195,10 +1195,10 @@
    ],
    "yaw": -170.6,
    "phase": 4,
-   "source": "guess",
    "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)",
    "faction1": 513,
-   "faction2": 513
+   "faction2": 513,
+   "provenance": "guess"
   },
   {
    "id": "p4-30",
@@ -1211,10 +1211,10 @@
    ],
    "yaw": -173.7,
    "phase": 4,
-   "source": "guess",
    "basis": "Objective 256 (30) between WorldLocation2 17282 and 17235 (derived); TargetGroup 10835 = Creature2 23536/23514/23500 (derived); spaced along the line between the two anchors (guess)",
    "faction1": 513,
-   "faction2": 513
+   "faction2": 513,
+   "provenance": "guess"
   },
   {
    "id": "p5-1",
@@ -1227,12 +1227,12 @@
    ],
    "yaw": 180.0,
    "phase": 5,
-   "source": "guess",
    "basis": "Objective 257 at WorldLocation2 17235 (derived); TargetGroup 5318 = Creature2 23455/23513/69078 (derived); at the end of the mine (guess)",
    "faction1": 245,
    "faction2": 245,
    "role": "boss",
-   "encounter": "hive_queen"
+   "encounter": "hive_queen",
+   "provenance": "guess"
   },
   {
    "id": "p6-1",
@@ -1245,10 +1245,10 @@
    ],
    "yaw": 0.0,
    "phase": 6,
-   "source": "derived",
    "basis": "Objective 5134 at WorldLocation2 51261 (derived, completes the event: flag 0x10)",
    "faction1": 466,
-   "faction2": 466
+   "faction2": 466,
+   "provenance": "derived"
   },
   {
    "id": "p6-2",
@@ -1261,10 +1261,10 @@
    ],
    "yaw": 270.0,
    "phase": 6,
-   "source": "guess",
    "basis": "Creature2 11470 \"Shiphand Shuttle\"; next to Milo (guess)",
    "faction1": 219,
-   "faction2": 219
+   "faction2": 219,
+   "provenance": "guess"
   }
  ],
  "encounters": [
@@ -1276,43 +1276,41 @@
     "normal": 23455
    },
    "role": "boss",
-   "source": "derived",
    "basis": "Creature2 23455 '\"Ransacker\" Rorgh - Boss - 2H Sword - W1319' (difficulty 5, race 119 Grund, archetype 11), objective 254",
    "abilities": [
     {
      "name": "Crushing Blow",
      "spell4_id": 24775,
      "basis": "Spell4 24775 \"[Juggernaut] Grund - Melee Charge Up\" D4-7: 3 s cast, damage x3.0, cooldown 30 s",
-     "source": "guess"
+     "provenance": "guess"
     },
     {
      "name": "Bash",
      "spell4_id": 24778,
      "basis": "Spell4 24778 \"[Juggernaut] Grund - Stun\" D4-7: damage x3.0, stun (CCState 0) 4 s, cooldown 30 s",
-     "source": "guess"
+     "provenance": "guess"
     },
     {
      "name": "Sunder Armor",
      "spell4_id": 24776,
      "basis": "Spell4 24776 \"[Juggernaut] Grund - Debuff\" D4-7: UnitProperty 159 x1.2 for 12 s, cooldown 15 s",
-     "source": "guess"
+     "provenance": "guess"
     },
     {
      "name": "Grab",
      "spell4_id": 24777,
      "basis": "Spell4 24777 \"[Juggernaut] Grund - Pull to Me\": ForcedMove pull, range 30, cooldown 30 s",
-     "source": "guess"
+     "provenance": "guess"
     },
     {
      "name": "Sweeping Strike",
      "spell4_id": 25713,
      "basis": "Spell4 25713 \"[Juggernaut] Grund - Special Telegraph\": 3 s cast, damage x4.5, knockback 7 m and knockdown 3 s",
-     "source": "guess"
+     "provenance": "guess"
     }
    ],
    "script": {
-    "label": "derived (spells, texts) / guess (which kit, thresholds, cadence)",
-    "basis": "No Spell4 row names Rorgh. He is a Grund with a two-handed sword (\"Boss - 2H Sword\"), and the old Grund kit for that weapon is \"[Juggernaut] Grund\" (D4-7 variants for a difficulty 5 creature): that he used it is a guess. Texts are his Creature2ActionText 44 (derived). The Spell4 \"W1319 - Encounter Scaling Buff\" 34359 (health x2.25, assault and support power x4, applied by the retail map script to the bosses?) is not applied: what it was applied to is not in the tables",
+    "basis": "derived (spells, texts) / guess (which kit, thresholds, cadence); No Spell4 row names Rorgh. He is a Grund with a two-handed sword (\"Boss - 2H Sword\"), and the old Grund kit for that weapon is \"[Juggernaut] Grund\" (D4-7 variants for a difficulty 5 creature): that he used it is a guess. Texts are his Creature2ActionText 44 (derived). The Spell4 \"W1319 - Encounter Scaling Buff\" 34359 (health x2.25, assault and support power x4, applied by the retail map script to the bosses?) is not applied: what it was applied to is not in the tables",
     "encounter": {
      "leash_range": 50.0,
      "auto_attack": true,
@@ -1340,19 +1338,19 @@
       {
        "id": 1,
        "health_below": 100,
-       "label": "guess",
-       "basis": "the opening: Crushing Blow, Sunder Armor, Bash"
+       "basis": "the opening: Crushing Blow, Sunder Armor, Bash",
+       "provenance": "guess"
       },
       {
        "id": 2,
        "health_below": 50,
-       "label": "guess",
        "basis": "a second kit half (Grab, Sweeping Strike) joins at half health; no table gives thresholds",
        "on_enter": [
         {
          "yell": 253291
         }
-       ]
+       ],
+       "provenance": "guess"
       }
      ],
      "abilities": [
@@ -1363,8 +1361,8 @@
        "every_ms": 15000,
        "jitter_ms": 1000,
        "target": "target",
-       "label": "derived (spell, cooldown 15 s) / guess (first cast)",
-       "basis": "cooldown 15000 ms of Spell4 24776"
+       "basis": "derived (spell, cooldown 15 s) / guess (first cast); cooldown 15000 ms of Spell4 24776",
+       "provenance": "guess"
       },
       {
        "name": "Crushing Blow",
@@ -1373,8 +1371,8 @@
        "every_ms": 30000,
        "jitter_ms": 2000,
        "target": "target",
-       "label": "derived (spell, cooldown 30 s) / guess (first cast)",
-       "basis": "cooldown 30000 ms of Spell4 24775"
+       "basis": "derived (spell, cooldown 30 s) / guess (first cast); cooldown 30000 ms of Spell4 24775",
+       "provenance": "guess"
       },
       {
        "name": "Bash",
@@ -1383,8 +1381,8 @@
        "every_ms": 30000,
        "jitter_ms": 2000,
        "target": "target",
-       "label": "derived (spell, cooldown 30 s) / guess (first cast)",
-       "basis": "cooldown 30000 ms of Spell4 24778"
+       "basis": "derived (spell, cooldown 30 s) / guess (first cast); cooldown 30000 ms of Spell4 24778",
+       "provenance": "guess"
       },
       {
        "name": "Grab",
@@ -1396,8 +1394,8 @@
        "phases": [
         2
        ],
-       "label": "derived (spell, cooldown 30 s, range 30) / guess (first cast, target)",
-       "basis": "pulls the player furthest away (within 40 m) to him"
+       "basis": "derived (spell, cooldown 30 s, range 30) / guess (first cast, target); pulls the player furthest away (within 40 m) to him",
+       "provenance": "guess"
       },
       {
        "name": "Sweeping Strike",
@@ -1409,13 +1407,15 @@
        "phases": [
         2
        ],
-       "label": "derived (spell) / guess (cadence)",
-       "basis": "Spell4 25713 has no cooldown; 25 s is a guess"
+       "basis": "derived (spell) / guess (cadence); Spell4 25713 has no cooldown; 25 s is a guess",
+       "provenance": "guess"
       }
      ],
      "text_basis": "Creature2ActionText 44 (derived): 100% chance per line in the table, so he always speaks"
-    }
-   }
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
   },
   {
    "id": "hive_queen",
@@ -1426,37 +1426,35 @@
     "veteran": 69078
    },
    "role": "boss",
-   "source": "derived",
    "basis": "Creature2 23513 'Hive Queen - Standard - W1319 Shiphand' (difficulty 5, race 203 = the Skug Queen model, archetype 31), objective 257; the veteran row 69078",
    "abilities": [
     {
      "name": "Belly Flop",
      "spell4_id": 24543,
      "basis": "Spell4 24543 \"[Brawler] Skug Queen - PBAE Melee\" D4-7: damage x1.5, cooldown 20 s",
-     "source": "guess"
+     "provenance": "guess"
     },
     {
      "name": "Toxic Spew",
      "spell4_id": 24544,
      "basis": "Spell4 24544 \"[Brawler] Skug Queen - Cone Damage\" D4-7: 3 s cast, damage x3.0, cooldown 30 s",
-     "source": "guess"
+     "provenance": "guess"
     },
     {
      "name": "Toxic Sludge",
      "spell4_id": 24545,
      "basis": "Spell4 24545 \"[Brawler] Skug Queen - Stacking DOT Cone\" D4-7: 3 s cast, damage x0.75 per 2 s for 4 s, cooldown 45 s",
-     "source": "guess"
+     "provenance": "guess"
     },
     {
      "name": "Royal Flop",
      "spell4_id": 24551,
      "basis": "Spell4 24551 \"[Brawler] Skug Queen - PBAE Knockback\" D4-7: damage x1.75, knockback 5-10 m, cc 4 s, cooldown 40 s",
-     "source": "guess"
+     "provenance": "guess"
     }
    ],
    "script": {
-    "label": "derived (spells, adds) / guess (which kit, thresholds, cadence)",
-    "basis": "No Spell4 row names the Hive Queen. Her model is the Skug Queen and the old Skug Queen kit that matches a difficulty 5 boss is \"[Brawler] Skug Queen\" (D4-7): that she used it is a guess. The adds are derived: the mine's Hive Pods grow into Infected Miners (Spell4 30225 \"Growing - Hive Pods - Scale - W1319 - Cast\" summons Creature2 23500), so each phase after the first calls three more",
+    "basis": "derived (spells, adds) / guess (which kit, thresholds, cadence); No Spell4 row names the Hive Queen. Her model is the Skug Queen and the old Skug Queen kit that matches a difficulty 5 boss is \"[Brawler] Skug Queen\" (D4-7): that she used it is a guess. The adds are derived: the mine's Hive Pods grow into Infected Miners (Spell4 30225 \"Growing - Hive Pods - Scale - W1319 - Cast\" summons Creature2 23500), so each phase after the first calls three more",
     "encounter": {
      "leash_range": 60.0,
      "auto_attack": true,
@@ -1474,13 +1472,12 @@
       {
        "id": 1,
        "health_below": 100,
-       "label": "guess",
-       "basis": "melee phase: Belly Flop and Toxic Spew"
+       "basis": "melee phase: Belly Flop and Toxic Spew",
+       "provenance": "guess"
       },
       {
        "id": 2,
        "health_below": 66,
-       "label": "guess",
        "basis": "thirds are a guess; three Infected Miners (Spell4 30225) and Toxic Sludge join",
        "on_enter": [
         {
@@ -1492,12 +1489,12 @@
          "faction": 513,
          "level": 14
         }
-       ]
+       ],
+       "provenance": "guess"
       },
       {
        "id": 3,
        "health_below": 33,
-       "label": "guess",
        "basis": "three more Infected Miners and Royal Flop join",
        "on_enter": [
         {
@@ -1509,7 +1506,8 @@
          "faction": 513,
          "level": 14
         }
-       ]
+       ],
+       "provenance": "guess"
       }
      ],
      "abilities": [
@@ -1520,8 +1518,8 @@
        "every_ms": 20000,
        "jitter_ms": 2000,
        "target": "target",
-       "label": "derived (spell, cooldown 20 s) / guess (first cast)",
-       "basis": "cooldown 20000 ms of Spell4 24543"
+       "basis": "derived (spell, cooldown 20 s) / guess (first cast); cooldown 20000 ms of Spell4 24543",
+       "provenance": "guess"
       },
       {
        "name": "Toxic Spew",
@@ -1530,8 +1528,8 @@
        "every_ms": 30000,
        "jitter_ms": 3000,
        "target": "target",
-       "label": "derived (spell, cooldown 30 s) / guess (first cast)",
-       "basis": "cooldown 30000 ms of Spell4 24544"
+       "basis": "derived (spell, cooldown 30 s) / guess (first cast); cooldown 30000 ms of Spell4 24544",
+       "provenance": "guess"
       },
       {
        "name": "Toxic Sludge",
@@ -1544,8 +1542,8 @@
         2,
         3
        ],
-       "label": "derived (spell, cooldown 45 s) / guess (first cast)",
-       "basis": "cooldown 45000 ms of Spell4 24545"
+       "basis": "derived (spell, cooldown 45 s) / guess (first cast); cooldown 45000 ms of Spell4 24545",
+       "provenance": "guess"
       },
       {
        "name": "Royal Flop",
@@ -1557,12 +1555,14 @@
        "phases": [
         3
        ],
-       "label": "derived (spell, cooldown 40 s) / guess (first cast)",
-       "basis": "cooldown 40000 ms of Spell4 24551"
+       "basis": "derived (spell, cooldown 40 s) / guess (first cast); cooldown 40000 ms of Spell4 24551",
+       "provenance": "guess"
       }
      ]
-    }
-   }
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
   }
  ],
  "phases": {
