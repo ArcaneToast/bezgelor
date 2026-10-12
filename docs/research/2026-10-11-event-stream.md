@@ -362,9 +362,15 @@ built here; the schema keeps a per-day export cheap:
 - `session.login` is the STS login; a player who stays logged in to the
   launcher and re-enters the world from character select produces
   `session.world_entered` without a new `session.login` (as intended).
-- Two e2e tests timed out on the overloaded machine (also on main); the event
-  stream's e2e test passed its steps in an earlier run (rows for world entry,
-  quest acceptance, kill, achievement, logout, disconnect, damage rollups).
+- Quest turn-in is checked in the zone test, not over the wire (the e2e test
+  accepts the quest and kills for it).
+
+## Verification
+
+World 1454 tests, 0 failures; portal 213, 0; protocol 718, 0 (with the two
+known-broken files set aside); events 38, 0; auth 15, 0; the event stream's
+e2e test (`client_session_test.exs`, "the event stream records...") passes.
+The migration rolls back and forward cleanly; `bezgelor_dev` is migrated.
 
 ## Client and portal test checklist
 
