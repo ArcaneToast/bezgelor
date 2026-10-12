@@ -2027,7 +2027,15 @@ defmodule BezgelorWorld.Zone.Instance do
     state
   end
 
-  defp apply_state_action(state, _guid, {:heal, target, amount}), do: heal_player(state, target, amount)
+  defp apply_state_action(state, _guid, {:heal, target, amount}) do
+    if Map.has_key?(state.player_info, target) do
+      heal_player(state, target, amount)
+    else
+      # A friendly creature (the Combat Training Room's M.A.C.).
+      {_health, creatures} = Creatures.heal(state.zone_creatures, target, amount)
+      %{state | zone_creatures: creatures}
+    end
+  end
 
   # Threat from a heal or absorb, split among the creatures that list the target (Zone.HealThreat).
   defp apply_state_action(state, _guid, {:heal_threat, healer, target, threat}),

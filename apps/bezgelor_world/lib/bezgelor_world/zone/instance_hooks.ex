@@ -106,7 +106,7 @@ defmodule BezgelorWorld.Zone.InstanceHooks do
       display_info: s.display_info || 0,
       outfit_info: s.outfit_info || 0,
       instance_spawn: s.id,
-      stat_overrides: if(level, do: [%{stat_id: 10, value: level}], else: [])
+      stat_overrides: if(lvl = Map.get(s, :level) || level, do: [%{stat_id: 10, value: lvl}], else: [])
     }
     |> then(&if(s.faction1, do: Map.merge(&1, %{faction1: s.faction1, faction2: s.faction2 || s.faction1}), else: &1))
   end

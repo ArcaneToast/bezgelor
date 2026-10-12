@@ -1,0 +1,138 @@
+defmodule BezgelorWorld.E2E.TrainingRoomSessionTest do
+  @moduledoc """
+  The Combat Training Room end to end with a headless client (#103): a level 8
+  Exile at the Tremor Ridge teleporters uses the Tanking teleporter (Creature2
+  71124, an InstancePortal object of the world data) and arrives in world 3406
+  (a micro instance) by the Tanking room's exit marker without a game mode
+  dialog; the room's own teleporter (70970) takes it back to Algoroc. Every
+  packet the client receives (apart from the creature flood) is checked by the
+  real client's parser.
+  """
+  use BezgelorDb.DataCase
+
+  alias BezgelorDb.{Accounts, Characters, Realms}
+  alias BezgelorProtocol.{PacketWriter, TcpListener}
+  alias BezgelorWorld.DayOne.Wire
+  alias BezgelorWorld.Zone.Instance
+  alias BezgelorWorld.{Instances, TestClient}
+
+  @moduletag timeout: 400_000
+
+  # Tremor Ridge: beside the two teleporters (3718, -1022, -4639) and (3728, -1022, -4639).
+  @position {3722.0, -1022.0, -4636.0}
+  @unchecked [:server_entity_create, :server_entity_command, :server_item_add]
+  @interaction_instance_portal 0x24
+
+  setup_all do
+    {:ok, _} =
+      TcpListener.start_link(
+        port: 0,
+        handler: BezgelorProtocol.Connection,
+        handler_opts: [connection_type: :world],
+        name: :e2e_training_listener
+      )
+
+    on_exit(fn -> TcpListener.stop(:e2e_training_listener) end)
+    {:ok, port: TcpListener.get_port(:e2e_training_listener)}
+  end
+
+  setup do
+    on_exit(fn -> for i <- Instances.list(), do: Instances.force_reset(i.key) end)
+    :ok
+  end
+
+  defp player do
+    email = "e2e#{System.unique_integer([:positive])}@test.com"
+    {:ok, account} = Accounts.create_account(email, "password123")
+    session_key = :crypto.strong_rand_bytes(16)
+    {:ok, account} = Accounts.update_session_key(account, Base.encode16(session_key))
+
+    realm =
+      List.first(Realms.list_realms()) ||
+        elem(Realms.create_realm(%{name: "E2E", address: "127.0.0.1", port: 24000, type: :pve}), 1)
+
+    suffix = System.unique_integer([:positive]) |> Integer.to_string() |> String.to_charlist() |> Enum.map(&(&1 + 49)) |> to_string()
+    {x, y, z} = @position
+
+    {:ok, character} =
+      Characters.create_character(account.id, %{
+        realm_id: realm.id,
+        name: "Tester" <> suffix,
+        sex: 0,
+        race: 1,
+        class: 1,
+        level: 8,
+        faction_id: 167,
+        world_id: 51,
+        world_zone_id: 23,
+        location_x: x,
+        location_y: y,
+        location_z: z
+      })
+
+    %{account: account, email: email, session_key: session_key, character: character}
+  end
+
+  defp enter(port, p) do
+    client =
+      port
+      |> TestClient.connect()
+      |> TestClient.skip_oracle(@unchecked)
+      |> TestClient.hello_realm(p.account.id, p.session_key, p.email)
+      |> TestClient.send_packet(:client_character_list, <<>>)
+      |> TestClient.expect(:server_character_list)
+      |> elem(0)
+
+    select = PacketWriter.new() |> PacketWriter.write_uint64(p.character.id) |> PacketWriter.to_binary()
+    client = TestClient.send_packet(client, :client_character_select, select)
+    {client, _} = TestClient.expect(client, :server_player_create, 30_000)
+    loaded(client)
+  end
+
+  defp loaded(client) do
+    client = TestClient.send_packet(client, :client_entered_world, <<0::little-16>>)
+    {client, _} = TestClient.expect(client, :server_player_entered_world, 60_000)
+    {client, _} = TestClient.collect(client, 300)
+    TestClient.clear(client)
+  end
+
+  defp change_world(client) do
+    {client, <<low, high, _::binary>>} = TestClient.expect(client, :server_change_world, 30_000)
+    {client, Bitwise.band(low + high * 256, 0x7FFF)}
+  end
+
+  defp unit_near(zone, creature_id, position) do
+    zone
+    |> Instance.creatures_in_range(position, 30.0, true)
+    |> Enum.find(&(&1.entity.creature_id == creature_id))
+  end
+
+  test "the Tanking teleporter takes a player into the room, the room's teleporter out", %{port: port} do
+    p = player()
+    client = enter(port, p)
+    guid = BezgelorCore.EntityId.player(p.character.id)
+
+    # The world data's teleporter is a spawned portal object.
+    teleporter = unit_near({51, 1}, 71_124, @position)
+    assert teleporter, "Teleporter to Combat Training Room (Tanking) is not spawned at Tremor Ridge"
+
+    client = TestClient.send_packet(client, :client_entity_interact, Wire.interact(teleporter.entity.guid, @interaction_instance_portal))
+    {client, 3406} = change_world(client)
+    client = loaded(client)
+
+    [%{key: {3406, instance_id}}] = Instances.list() |> Enum.filter(&Map.has_key?(&1.occupants, p.character.id))
+    assert {:ok, %{position: {x, _y, z}}} = Instance.get_entity({3406, instance_id}, guid)
+    assert_in_delta x, -282.047, 1.0
+    assert_in_delta z, -242.814, 1.0
+
+    # The room's teleporter (4 units from the arrival) is the way out.
+    exit_portal = unit_near({3406, instance_id}, 70_970, {-282.047, -118.071, -242.814})
+    assert exit_portal, "the room has no exit teleporter"
+    client = TestClient.send_packet(client, :client_entity_interact, Wire.interact(exit_portal.entity.guid, @interaction_instance_portal))
+    {client, 51} = change_world(client)
+    client = loaded(client)
+
+    assert {:ok, _} = Instance.get_entity({51, 1}, guid)
+    TestClient.close(client)
+  end
+end

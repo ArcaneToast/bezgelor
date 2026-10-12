@@ -197,7 +197,9 @@ defmodule BezgelorWorld.Instances do
   defp located(location, instance) do
     location =
       if location[:position] == :entrance do
-        case BezgelorData.Instances.start(BezgelorData.Instances.for_world(instance.world_id)) do
+        entry_portal = get_in(location, [:instance, :entry_portal])
+
+        case BezgelorData.Instances.start(BezgelorData.Instances.for_world(instance.world_id), entry_portal) do
           %{position: position, yaw: yaw} -> %{location | position: position} |> Map.put(:rotation, {yaw, 0.0, 0.0})
           nil -> %{location | position: fallback_entrance(instance.world_id)}
         end
@@ -446,6 +448,7 @@ defmodule BezgelorWorld.Instances do
            creature_id: creature_id,
            instance_portal_id: portal_id || known.instance_portal_id,
            type: type,
+           dialog: Map.get(known, :dialog, true),
            direction: :enter,
            world_id: known.world_id,
            levels: Rules.portal_levels(portal_id || known.instance_portal_id)
@@ -470,7 +473,7 @@ defmodule BezgelorWorld.Instances do
         Logger.warning("[Instance] #{session[:character_name]} (level #{level}) too low for portal #{portal.instance_portal_id}")
         {[error_packet(:wrong_level)], state}
 
-      portal.type == @portal_dialog ->
+      portal.type == @portal_dialog and Map.get(portal, :dialog, true) ->
         existing = existing_instance(session, portal.world_id)
 
         dialog =
@@ -483,7 +486,8 @@ defmodule BezgelorWorld.Instances do
         {[encode(dialog)], %{state | session_data: session}}
 
       true ->
-        teleport_in(state, portal.world_id, %{})
+        # `entry_portal`: which of the instance's starts to arrive at.
+        teleport_in(state, portal.world_id, %{entry_portal: portal.creature_id})
     end
   end
 

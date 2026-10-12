@@ -120,8 +120,19 @@ defmodule BezgelorWorld.DayOne.Knowledge do
             }
           end)
 
+        # An instanced world: the spawns of its instance data (Combat Training Room).
         :error ->
-          %{}
+          case BezgelorData.Instances.for_world(world_id) do
+            nil ->
+              %{}
+
+            instance ->
+              instance
+              |> BezgelorData.Instances.spawns(:normal)
+              |> Enum.group_by(& &1.creature_id, fn s ->
+                %{position: s.position, area_id: 0, entity_type: 0, live: true}
+              end)
+          end
       end
     end)
   end
@@ -311,7 +322,9 @@ defmodule BezgelorWorld.DayOne.Knowledge do
   """
   def readiness(worlds, max_level, faction) do
     enum = if faction == 167, do: 0, else: 1
-    all_worlds = Enum.map(BezgelorData.Store.get_all_spawn_zones(), & &1.world_id)
+    all_worlds =
+      Enum.map(BezgelorData.Store.get_all_spawn_zones(), & &1.world_id) ++
+        Enum.map(BezgelorData.Instances.all(), & &1["world_id"])
 
     worlds
     |> Enum.flat_map(&Map.keys(quests_offered(&1)))

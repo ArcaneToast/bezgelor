@@ -799,6 +799,54 @@ its position.
   types 10/14 that name no creature, four location objectives without a map
   marker, and "Primal Extraction" (CompleteEvent without a marker).
 
+## Combat Training Room (#103)
+
+The four level 6 "Support Training" quests (Healing 10043/10072, Tanking
+10070/10071) send the player through a teleporter at Tremor Ridge or
+Glenview's Bulwark into World 3406 (`Map/CombatRolesTraining`), one room per
+role. The map, its WorldZones (4819 Tanking, 4821 Healing), the teleporter
+objects (Creature2 71123 Healing, 71124 Tanking; InstancePortal objects in the
+world data, next to the M.A.C. quest givers 70962 and 71109) and the training
+targets' Creature2 rows are in the client tables and the world database; the
+room's contents and behaviour are not (retail ran them in server scripts).
+`apps/bezgelor_data/priv/data/instances/combat-training-room.json` is the
+instance (kind micro, F4), `BezgelorWorld.Scripts.CombatTrainingRoom` its
+script.
+
+- **The teleporters take the player straight in, with no game mode dialog,**
+  into a micro instance of the group (or the player alone). Basis: the room
+  has no difficulties; the portal rows are type 0 (which opens the dialog for
+  dungeons), so the entrance says `"dialog": false`. Arrival is at the room's
+  exit marker (WorldLocation2 50337 Healing, 50336 Tanking, from WorldZone
+  `worldLocation2IdExit`), chosen by the teleporter used (`for_portal`). Where:
+  `instances.ex` (`use_portal`, `located`), `BezgelorData.Instances.start/2`.
+  Status: designed (the dialog and the group rule are guesses).
+- **Group size 5, no lockout.** Basis: a micro instance's default. Status:
+  designed.
+- **The way out is Creature2 70970 ("Teleporter to Combat Training Room",
+  no portal row), standing 4 units from the arrival marker** in each room.
+  Basis: it is the only other teleporter creature of the room; the position is
+  a guess. Status: designed, client check pending (is it usable as an exit?).
+- **M.A.C. (70967) stands 15 units from the Healing arrival, hurt to 25% of
+  his health; healed to full (checked each second), everybody within 80 units
+  gets the healing objectives (19143, 19174) and he is hurt again.** Basis: the
+  objective says "heal M.A.C. to full health" 4 times; nothing says how often
+  or how he is hurt. Healing a friendly creature is new (`Creatures.heal/3`,
+  the Heal effect on a creature target). Where: `scripts/combat_training_room.ex`
+  `Healing`. Status: designed.
+- **Holo-Assailants (70975 blue, 71386 red; two of each, level 50 so that
+  they outlast the player, passive and stationary) credit the taunt objectives
+  (19170/19172, 19307/19308) on a player's first hit or threat, and forget
+  their attackers 2.5 s later.** Basis: "Taunt blue Holo-Assailant" 3 times,
+  "generate threat on red" 3 times; the credit on any threat (not only a
+  Taunt) is a simplification. Positions are the objectives' markers
+  (WorldLocation2 50571 and 50572) with two assailants a few units apart.
+  Status: designed.
+- **Arrival credits EnterZone** (4821 Healing, 4819 Tanking, by the sign of x)
+  as well as ClientZoneChange does. Status: designed.
+- **Not driven:** the headless day-one bot has no support actions, so it
+  stops at these objectives; the quests are playable by hand.
+
 ## Paths
 
 - **Mission reward:** one fifth of the XP from the current path level to the
