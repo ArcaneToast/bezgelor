@@ -269,6 +269,18 @@ defmodule BezgelorWorld.Housing.ResidenceFlowTest do
     assert BezgelorDb.Inventory.money(owner.id)[1] == 7_500
     assert_receive {:"$gen_cast", {:send_packet, :server_combat_reward, _}}, 2_000
 
+    # A decor item from the bags into the crate (Item2 15083 -> Barrel, decor 29): the item is used up.
+    model = BezgelorWorld.Inventory.load(owner.id)
+    {:ok, model} = BezgelorWorld.Inventory.add(model, 15_083, 1)
+    {:ok, _} = BezgelorWorld.Inventory.commit(model)
+    [item] = Enum.filter(BezgelorWorld.Inventory.items(BezgelorWorld.Inventory.load(owner.id)), &(&1.item_id == 15_083))
+    assert {:ok, [_ | _]} = Housing.add_item_to_crate(state.session_data, item.id)
+    assert {:ok, %{crated: 3}} = summary(key)
+    assert Enum.filter(BezgelorWorld.Inventory.items(BezgelorWorld.Inventory.load(owner.id)), &(&1.item_id == 15_083)) == []
+    assert {:error, _} = Housing.add_item_to_crate(state.session_data, item.id)
+    [barrel] = for d <- Db.load(rid).decor, d.decor_info_id == 29, do: d
+    Housing.zone_request(state.session_data, {:decor_update, 2, [decor_entry(rid, barrel.id, decor_type: 0, decor_info_id: 29)]})
+
     # Destroy the crated one; crate all.
     Housing.zone_request(
       state.session_data,

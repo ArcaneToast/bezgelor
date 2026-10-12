@@ -530,8 +530,12 @@ defmodule BezgelorWorld.Housing do
         error ->
           # Give the item back.
           model = BezgelorWorld.Inventory.load(character.id)
-          {:ok, model} = BezgelorWorld.Inventory.add(model, item.item_id, 1, :housing)
-          _ = BezgelorWorld.Inventory.commit(model)
+
+          case BezgelorWorld.Inventory.add(model, item.item_id, 1, :housing) do
+            {:ok, model} -> _ = BezgelorWorld.Inventory.commit(model)
+            refund -> Logger.error("[Housing] could not give #{character.name} item #{item.item_id} back: #{inspect(refund)}")
+          end
+
           error
       end
     end
