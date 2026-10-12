@@ -533,6 +533,25 @@ checklist"). In short:
 6. Relog mid-craft (resume); portal tabs; the Fallen Trees of "A Fiery
    Escape" (#91).
 
+## Y. Marketplace: commodity exchange and auction house (new)
+
+Full steps in `docs/research/2026-10-12-marketplace.md` ("Client test
+checklist"). In short (two accounts help):
+
+1. `!teleport coordinates 4030 -842.4 -1831 51` (Thayd market square),
+   `!currency character add credits 200000`, `!item add 15891 40`,
+   `!item add 13176 3`.
+2. Auctioneer Jazper: list the weapon (min bid, buyout; the cost shown equals
+   the credits taken), search it, sort and page; a second account bids (too
+   low is refused), outbids, buys out. Sales proceeds less 12%, bought items,
+   refunds and returned items all arrive by mail from "Auction House".
+3. Commodities Broker Dusa: sell 20 materials at 1 silver, a Buy Now, a buy
+   order that partly fills (the seller is told), cancel (credits back by mail,
+   the tax is not), the three-orders-per-side limit, "no orders found".
+4. Portal `/admin/marketplace`: orders, auctions, charts, switches (windows
+   close), GM cancels with refunds, audit log; the character Marketplace tab.
+5. Restart with orders open: nothing lost, still matching.
+
 ## Not in this round
 
 - Loot tables: kills give credits and, half the time, a family junk item
