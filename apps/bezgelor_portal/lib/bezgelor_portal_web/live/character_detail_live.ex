@@ -28,7 +28,7 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
   alias BezgelorPortal.GameData
   alias BezgelorPortal.MailView
 
-  @tabs ~w(overview inventory currencies duels guild events mail services instances housing paths achievements titles reputation lore zones npe abilities social wardrobe pets account)a
+  @tabs ~w(overview inventory currencies duels guild events mail services instances housing tradeskills paths achievements titles reputation lore zones npe abilities social wardrobe pets account)a
 
   @impl true
   def mount(%{"id" => id}, _session, socket) do
@@ -138,6 +138,7 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
   defp tab_label(:instances), do: "Instances"
   defp tab_label(:npe), do: "Tutorial"
   defp tab_label(:housing), do: "Housing"
+  defp tab_label(:tradeskills), do: "Tradeskills"
   defp tab_label(:achievements), do: "Achievements"
   defp tab_label(:titles), do: "Titles"
   defp tab_label(:reputation), do: "Reputation"
@@ -224,6 +225,23 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
     </div>
     """
   end
+  # Tradeskills, schematics and the supply satchel: read only.
+  defp render_tab_content(%{active_tab: :tradeskills} = assigns) do
+    ~H"""
+    <div class="card bg-base-100 shadow">
+      <div class="card-body">
+        <h2 class="card-title">Tradeskills</h2>
+        <.live_component
+          module={BezgelorPortalWeb.Admin.CharacterTradeskillsComponent}
+          id="tradeskills-tab"
+          character={@character}
+          viewer={:player}
+        />
+      </div>
+    </div>
+    """
+  end
+
   defp render_tab_content(%{active_tab: :abilities} = assigns), do: render_abilities(assigns)
 
   # Costumes, dyes, pets and the account's currencies and items: read-only views.
@@ -850,7 +868,7 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
 
   defp load_tab_data(socket, :currencies), do: socket
   defp load_tab_data(socket, tab)
-       when tab in [:achievements, :titles, :reputation, :lore, :zones, :npe, :services, :instances, :housing, :abilities, :paths, :wardrobe, :pets, :account],
+       when tab in [:achievements, :titles, :reputation, :lore, :zones, :npe, :services, :instances, :housing, :tradeskills, :abilities, :paths, :wardrobe, :pets, :account],
        do: socket
 
   defp load_tab_data(socket, :events),
@@ -903,7 +921,7 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
   # Event handlers
   @impl true
   def handle_event("switch_tab", %{"tab" => tab}, socket)
-      when tab in ["overview", "inventory", "currencies", "duels", "guild", "events", "mail", "services", "instances", "housing", "paths", "achievements", "titles", "reputation", "lore", "zones", "npe", "abilities", "social", "wardrobe", "pets", "account"] do
+      when tab in ["overview", "inventory", "currencies", "duels", "guild", "events", "mail", "services", "instances", "housing", "tradeskills", "paths", "achievements", "titles", "reputation", "lore", "zones", "npe", "abilities", "social", "wardrobe", "pets", "account"] do
     tab = String.to_existing_atom(tab)
 
     socket =

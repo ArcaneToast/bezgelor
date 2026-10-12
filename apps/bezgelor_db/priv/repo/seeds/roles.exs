@@ -41,7 +41,9 @@ roles_config = [
       # Guilds
       "guilds.view",
       # Housing
-      "housing.view"
+      "housing.view",
+      # Tradeskills
+      "tradeskills.view"
     ]
   },
   %{
@@ -122,7 +124,10 @@ roles_config = [
       "guilds.manage_bank",
       # Housing
       "housing.view",
-      "housing.manage"
+      "housing.manage",
+      # Tradeskills
+      "tradeskills.view",
+      "characters.manage_tradeskills"
     ]
   },
   %{

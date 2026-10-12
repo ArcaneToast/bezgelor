@@ -100,6 +100,9 @@ permissions = [
   # Housing (docs/research/2026-10-11-housing.md)
   %{key: "housing.view", category: "housing", description: "View residences, their decor, plugs and neighbours"},
   %{key: "housing.manage", category: "housing", description: "Reset residences, set their privacy, add or remove decor"},
+  # Tradeskills (docs/research/2026-10-11-crafting.md)
+  %{key: "tradeskills.view", category: "tradeskills", description: "Browse schematics and gathering node spawns"},
+  %{key: "characters.manage_tradeskills", category: "character_management", description: "Set a character's tradeskill XP, teach schematics, set its supply satchel, clear its relearn cooldown"},
   # Guilds (docs/research/2026-10-11-guilds.md)
   %{key: "guilds.view", category: "guilds", description: "View guilds, rosters, banks and logs"},
   %{key: "guilds.manage", category: "guilds", description: "Disband, rename, transfer leadership and kick members of a guild"},
