@@ -26,4 +26,6 @@ have not opened issues or pull requests anywhere ourselves.
   `tools/community/instance_results.py`.
 - [wildstar-delta.md](wildstar-delta.md): where Bezgelor differs from retail
   WildStar and how sure we are.
+- [on-fidelity.md](on-fidelity.md): our view of a community essay on AI and
+  MMO emulation, where it applies to us, and what we are doing about fidelity.
 - [test-reports/](test-reports/README.md): published, reproducible test runs.

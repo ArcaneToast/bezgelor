@@ -21,7 +21,9 @@ defmodule BezgelorPortalWeb.CommunityDocs do
     {"instance-testing", "instance-testing.md",
      "How instances and bosses are built, tested headless, tuned and compared with retail, and the results for every boss."},
     {"wildstar-delta", "wildstar-delta.md",
-     "Where Bezgelor differs from retail WildStar, and how sure we are of each piece of data."}
+     "Where Bezgelor differs from retail WildStar, and how sure we are of each piece of data."},
+    {"on-fidelity", "on-fidelity.md",
+     "Our view of a community essay on AI and MMO emulation, where it applies to us, and what we are doing about fidelity."}
   ]
 
   @report_files @root
