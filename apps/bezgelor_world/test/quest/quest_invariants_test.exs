@@ -284,4 +284,25 @@ defmodule BezgelorWorld.Quest.QuestInvariantsTest do
     assert QuestLog.counted_active(log) <= limit
     assert QuestLog.counted_active(log) == limit or refused != []
   end
+
+  describe "exclusive alternatives (questIdExclusionPreq)" do
+    # "From the Wreckage" (3479) and "Reporting for Duty" (3480) shut each other out.
+    test "taking one refuses the other, while it is active or done" do
+      {:ok, a} = Info.get(3479)
+      {:ok, b} = Info.get(3480)
+      {:ok, log, _} = QuestLog.accept(QuestLog.new(), 3480, ctx(b))
+
+      assert {:error, :prerequisites} = QuestLog.accept(log, 3479, ctx(a))
+
+      # Achieved and completed quests exclude as well ...
+      {:ok, achieved, _} = QuestLog.objective_set(log, fn _q, _o -> true end, 100_000)
+      assert {:error, :prerequisites} = QuestLog.accept(achieved, 3479, ctx(a))
+      {:ok, done, _} = QuestLog.complete(achieved, 3480, 0, false, receiver_ctx(b))
+      assert {:error, :prerequisites} = QuestLog.accept(done, 3479, ctx(a))
+
+      # ... an abandoned one doesn't.
+      {:ok, abandoned, _} = QuestLog.abandon(log, 3480)
+      assert {:ok, _, _} = QuestLog.accept(abandoned, 3479, ctx(a))
+    end
+  end
 end

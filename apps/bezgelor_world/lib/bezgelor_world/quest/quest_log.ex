@@ -231,10 +231,26 @@ defmodule BezgelorWorld.Quest.QuestLog do
       class != 0 and Map.get(ctx, :class) != class -> false
       Map.get(ctx, :level, 1) < Info.field(info, :preq_level) -> false
       not prerequisite_quests_met?(log, info) -> false
+      excluded?(log, info) -> false
       not prerequisite_met?(info, ctx) -> false
       not Info.contract?(info) and counted_active(log) >= max_active_quests() -> false
       true -> true
     end
+  end
+
+  # Quest2 questIdExclusionPreq0-2: alternatives that shut each other out ("From
+  # the Wreckage" 3479 and "Reporting for Duty" 3480: the two ways into the same
+  # chain). A quest is refused while one of its exclusions is in the log, in
+  # progress or completed; an abandoned one doesn't exclude. NexusForever and
+  # the earlier port ignored the columns (136 of the 427 quests the Exile
+  # 1-15 path offers have one), so both alternatives could be taken and paid.
+  defp excluded?(log, info) do
+    Enum.any?(~w(questIdExclusionPreq0 questIdExclusionPreq1 questIdExclusionPreq2)a, fn key ->
+      case Info.field(info, key) do
+        0 -> false
+        other -> quest_state(log, other) in [@accepted, @achieved, @completed]
+      end
+    end)
   end
 
   defp prerequisite_quests_met?(_log, %Info{prerequisite_quests: []}), do: true

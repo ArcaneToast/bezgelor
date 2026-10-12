@@ -1487,8 +1487,13 @@ defmodule BezgelorWorld.DayOne.Bot do
     s = approach(s, c)
     s = send_msg(s, :client_entity_select, Wire.entity_select(guid))
     started = now_ms()
+    c0 = creature(s, guid)
+    casts0 = Map.get(s.report.counters, :casts, 0)
+    Process.put(:day_one_fight_hp, {c0 && c0.entity.health, now_ms()})
     s = fight_loop(s, guid, started + fight_budget(s), 0, until)
-    s = %{s | report: Report.count(s.report, :fight_seconds, div(now_ms() - started, 1000))}
+    secs = div(now_ms() - started, 1000)
+    s = %{s | report: Report.count(s.report, :fight_seconds, secs)}
+    s = fight_diagnosis(s, c0, creature(s, guid), secs, Map.get(s.report.counters, :casts, 0) - casts0, until)
 
     if alive?(creature(s, guid)) do
       %{s | report: Report.count(s.report, :fights_unfinished)}
@@ -1502,6 +1507,54 @@ defmodule BezgelorWorld.DayOne.Bot do
         {s, _} = Clock.within(:loot, fn -> await(s, &loot_of?(&1, guid), 1_500) end)
         vacuum(s)
       end
+    end
+  end
+
+  # A fight that does no damage is given up after this long: the target can't
+  # be hurt (an object's crystal, a training dummy that heals back), so more
+  # casts won't change it. The first runs spent 60 s on each (#129).
+  @futile_ms 10_000
+
+  defp futile?(nil), do: false
+
+  defp futile?(c) do
+    health = c.entity.health
+
+    case Process.get(:day_one_fight_hp) do
+      {^health, since} -> now_ms() - since > @futile_ms
+      _ ->
+        Process.put(:day_one_fight_hp, {health, now_ms()})
+        false
+    end
+  end
+
+  # Why fights end as they do (#129): counted by outcome with their seconds, and the
+  # first unfinished ones described (creature, its health, ours, casts, seconds).
+  defp fight_diagnosis(s, c0, c1, secs, casts, until) do
+    outcome =
+      cond do
+        not alive?(c1) -> :killed
+        dead?(s) -> :died
+        is_function(until, 1) and until.(s) -> :goal
+        futile?(c1) -> :futile
+        true -> :timeout
+      end
+
+    s = %{s | report: s.report |> Report.count(:"fights_#{outcome}") |> Report.count(:"fight_secs_#{outcome}", secs)}
+
+    if outcome in [:timeout, :died, :futile] and Map.get(s.report.counters, :fight_notes, 0) < 40 and c0 != nil do
+      hp = fn c -> if c, do: "#{c.entity.health}/#{c.entity.max_health}", else: "gone" end
+      me = me(s)
+
+      s = %{s | report: Report.count(s.report, :fight_notes)}
+
+      note(
+        s,
+        "fight #{outcome}: creature #{c0.entity.creature_id} #{inspect(Knowledge.creature_name(c0.entity.creature_id))} L#{c0.entity.level} hp #{hp.(c0)} -> #{hp.(c1)} " <>
+          "after #{secs} s, #{casts} casts; we #{(me && "#{me.health}/#{me.max_health}") || "?"}; distance #{round(Knowledge.distance(s.position, c0.entity.position))}"
+      )
+    else
+      s
     end
   end
 
@@ -1519,6 +1572,7 @@ defmodule BezgelorWorld.DayOne.Bot do
       now_ms() > deadline -> s
       dead?(s) -> s
       is_function(until, 1) and until.(s) -> s
+      futile?(c) -> s
       true ->
         target = c.entity.position
         # Only move when the target got away (moving cancels a cast).
