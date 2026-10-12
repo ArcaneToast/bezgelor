@@ -1,0 +1,1480 @@
+{
+  "schema": "bezgelor.day_one.v1",
+  "date": "2026-10-12",
+  "commit": "4875267b",
+  "class": "esper",
+  "faction": "Exile",
+  "mode": "fast",
+  "start": "veteran",
+  "target_level": 15,
+  "time_budget_s": 2400,
+  "oracle": true,
+  "runtime_s": 2460.2,
+  "result": "stopped",
+  "final_level": 10,
+  "deaths": 15,
+  "quests_completed": 86,
+  "quests_attempted": 99,
+  "levels": [
+    {
+      "at_s": 2.7,
+      "level": 3
+    },
+    {
+      "at_s": 94.2,
+      "level": 4
+    },
+    {
+      "at_s": 234.2,
+      "level": 5
+    },
+    {
+      "at_s": 340.4,
+      "level": 6
+    },
+    {
+      "at_s": 671.7,
+      "level": 7
+    },
+    {
+      "at_s": 1057.0,
+      "level": 8
+    },
+    {
+      "at_s": 1485.2,
+      "level": 9
+    },
+    {
+      "at_s": 1936.3,
+      "level": 10
+    }
+  ],
+  "worlds": [
+    {
+      "at_s": 2.7,
+      "level": 3,
+      "world_id": 426
+    },
+    {
+      "at_s": 4.4,
+      "level": 3,
+      "world_id": 426
+    },
+    {
+      "at_s": 506.8,
+      "level": 6,
+      "world_id": 51
+    },
+    {
+      "at_s": 542.9,
+      "level": 6,
+      "world_id": 22
+    },
+    {
+      "at_s": 546.7,
+      "level": 6,
+      "world_id": 51
+    },
+    {
+      "at_s": 675.0,
+      "level": 7,
+      "world_id": 3406
+    },
+    {
+      "at_s": 734.4,
+      "level": 7,
+      "world_id": 51
+    }
+  ],
+  "quests": [
+    {
+      "id": 3480,
+      "title": "Reporting for Duty",
+      "level": 3,
+      "state": "completed",
+      "accepted_at_s": 5.0,
+      "completed_at_s": 57.9,
+      "duration_s": 52.8
+    },
+    {
+      "id": 3667,
+      "title": "The Tower",
+      "level": 3,
+      "state": "completed",
+      "accepted_at_s": 58.4,
+      "completed_at_s": 60.4,
+      "duration_s": 2.0
+    },
+    {
+      "id": 3486,
+      "title": "Empowered Tower",
+      "level": 3,
+      "state": "completed",
+      "accepted_at_s": 60.9,
+      "completed_at_s": 89.0,
+      "duration_s": 28.1
+    },
+    {
+      "id": 8961,
+      "title": "Wreckage Refuge",
+      "level": 3,
+      "state": "completed",
+      "accepted_at_s": 89.8,
+      "completed_at_s": 90.4,
+      "duration_s": 0.6
+    },
+    {
+      "id": 10138,
+      "title": "Stormy Weather",
+      "level": 3,
+      "state": "completed",
+      "accepted_at_s": 91.2,
+      "completed_at_s": 91.8,
+      "duration_s": 0.6
+    },
+    {
+      "id": 3689,
+      "title": "Body in the Snow",
+      "level": 3,
+      "state": "completed",
+      "accepted_at_s": 92.7,
+      "completed_at_s": 94.9,
+      "duration_s": 2.2
+    },
+    {
+      "id": 3671,
+      "title": "Setting Up Camp",
+      "level": 4,
+      "state": "completed",
+      "accepted_at_s": 95.7,
+      "completed_at_s": 96.3,
+      "duration_s": 0.6
+    },
+    {
+      "id": 3668,
+      "title": "Indigenous Intelligence",
+      "level": 4,
+      "state": "completed",
+      "accepted_at_s": 96.9,
+      "completed_at_s": 153.9,
+      "duration_s": 57.1
+    },
+    {
+      "id": 3741,
+      "title": "Scattered Supplies",
+      "level": 4,
+      "state": "completed",
+      "accepted_at_s": 154.5,
+      "completed_at_s": 175.1,
+      "duration_s": 20.6
+    },
+    {
+      "id": 3886,
+      "title": "Fiery Distraction",
+      "level": 4,
+      "state": "completed",
+      "accepted_at_s": 175.7,
+      "completed_at_s": 189.9,
+      "duration_s": 14.3
+    },
+    {
+      "id": 3797,
+      "title": "Securing the Area",
+      "level": 4,
+      "state": "completed",
+      "accepted_at_s": 190.5,
+      "completed_at_s": 220.4,
+      "duration_s": 29.8
+    },
+    {
+      "id": 4526,
+      "title": "Spatial Anomaly",
+      "level": 4,
+      "state": "completed",
+      "accepted_at_s": 221.1,
+      "completed_at_s": 223.9,
+      "duration_s": 2.9
+    },
+    {
+      "id": 3673,
+      "title": "Contact with Thayd",
+      "level": 4,
+      "state": "completed",
+      "accepted_at_s": 224.7,
+      "completed_at_s": 234.2,
+      "duration_s": 9.5
+    },
+    {
+      "id": 8960,
+      "title": "Finding the Primal Disruptor",
+      "level": 4,
+      "state": "completed",
+      "accepted_at_s": 235.3,
+      "completed_at_s": 235.8,
+      "duration_s": 0.6
+    },
+    {
+      "id": 3712,
+      "title": "Final Farewell",
+      "level": 4,
+      "state": "completed",
+      "accepted_at_s": 236.8,
+      "completed_at_s": 237.3,
+      "duration_s": 0.6
+    },
+    {
+      "id": 3487,
+      "title": "Shellshock!",
+      "level": 5,
+      "state": "accepted",
+      "accepted_at_s": 238.1,
+      "completed_at_s": null,
+      "duration_s": null
+    },
+    {
+      "id": 8962,
+      "title": "A Banner Day",
+      "level": 5,
+      "state": "completed",
+      "accepted_at_s": 330.5,
+      "completed_at_s": 331.0,
+      "duration_s": 0.6
+    },
+    {
+      "id": 3781,
+      "title": "Captives of the Dominion",
+      "level": 5,
+      "state": "completed",
+      "accepted_at_s": 331.7,
+      "completed_at_s": 337.9,
+      "duration_s": 6.2
+    },
+    {
+      "id": 3670,
+      "title": "Calm Before the Storm",
+      "level": 5,
+      "state": "completed",
+      "accepted_at_s": 338.9,
+      "completed_at_s": 341.3,
+      "duration_s": 2.5
+    },
+    {
+      "id": 3780,
+      "title": "Deadstar Annihilation",
+      "level": 6,
+      "state": "accepted",
+      "accepted_at_s": 341.9,
+      "completed_at_s": null,
+      "duration_s": null
+    },
+    {
+      "id": 9153,
+      "title": "A Widow's Closure",
+      "level": 4,
+      "state": "completed",
+      "accepted_at_s": 507.6,
+      "completed_at_s": 508.2,
+      "duration_s": 0.6
+    },
+    {
+      "id": 4949,
+      "title": "Tree Hugger",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 509.6,
+      "completed_at_s": 517.6,
+      "duration_s": 8.0
+    },
+    {
+      "id": 4948,
+      "title": "Release the Hounds ",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 518.6,
+      "completed_at_s": 529.3,
+      "duration_s": 10.7
+    },
+    {
+      "id": 4544,
+      "title": "Sweep and Clear",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 529.9,
+      "completed_at_s": 540.2,
+      "duration_s": 10.3
+    },
+    {
+      "id": 10126,
+      "title": "Expedition: They Came from Fragment Zero!",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 540.8,
+      "completed_at_s": 544.8,
+      "duration_s": 4.0
+    },
+    {
+      "id": 6680,
+      "title": "Nature's Nightlight",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 547.5,
+      "completed_at_s": 551.9,
+      "duration_s": 4.4
+    },
+    {
+      "id": 9087,
+      "title": "Touring Woodhaven",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 552.9,
+      "completed_at_s": 558.8,
+      "duration_s": 5.8
+    },
+    {
+      "id": 8860,
+      "title": "The Protectors of Celestion",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 559.6,
+      "completed_at_s": 1041.1,
+      "duration_s": 481.4
+    },
+    {
+      "id": 6679,
+      "title": "Flower Brigade",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 563.3,
+      "completed_at_s": 595.5,
+      "duration_s": 32.2
+    },
+    {
+      "id": 6674,
+      "title": "Catch and Release",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 596.5,
+      "completed_at_s": 619.2,
+      "duration_s": 22.7
+    },
+    {
+      "id": 6675,
+      "title": "From the Ashes of Greenbough",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 619.8,
+      "completed_at_s": 636.6,
+      "duration_s": 16.8
+    },
+    {
+      "id": 6671,
+      "title": "A Fiery Escape",
+      "level": 6,
+      "state": "accepted",
+      "accepted_at_s": 637.2,
+      "completed_at_s": null,
+      "duration_s": null
+    },
+    {
+      "id": 6678,
+      "title": "Dear to My Heart",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 641.9,
+      "completed_at_s": 644.7,
+      "duration_s": 2.8
+    },
+    {
+      "id": 6670,
+      "title": "Reclaiming Greenbough",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 645.7,
+      "completed_at_s": 671.7,
+      "duration_s": 25.9
+    },
+    {
+      "id": 10072,
+      "title": "Support Training: Healing",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 672.4,
+      "completed_at_s": 735.1,
+      "duration_s": 62.7
+    },
+    {
+      "id": 6677,
+      "title": "Restoring the Balance",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 735.8,
+      "completed_at_s": 758.6,
+      "duration_s": 22.8
+    },
+    {
+      "id": 9452,
+      "title": "Venture into Algoroc!",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 759.9,
+      "completed_at_s": 761.3,
+      "duration_s": 1.4
+    },
+    {
+      "id": 9164,
+      "title": "Touring Tremor Ridge",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 761.9,
+      "completed_at_s": 767.0,
+      "duration_s": 5.1
+    },
+    {
+      "id": 4520,
+      "title": "Tremor Ridge Kidnappings",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 767.7,
+      "completed_at_s": 804.4,
+      "duration_s": 36.7
+    },
+    {
+      "id": 4609,
+      "title": "The Loftite Hunt Begins",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 805.0,
+      "completed_at_s": 805.7,
+      "duration_s": 0.7
+    },
+    {
+      "id": 4541,
+      "title": "Troublesome Tremors",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 806.3,
+      "completed_at_s": 817.4,
+      "duration_s": 11.1
+    },
+    {
+      "id": 3777,
+      "title": "By Leaps and Bounds",
+      "level": 6,
+      "state": "accepted",
+      "accepted_at_s": 818.0,
+      "completed_at_s": null,
+      "duration_s": null
+    },
+    {
+      "id": 8953,
+      "title": "The Algoroc Accord",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 832.9,
+      "completed_at_s": 833.5,
+      "duration_s": 0.6
+    },
+    {
+      "id": 4523,
+      "title": "Local Loftite Discoveries",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 834.2,
+      "completed_at_s": 838.5,
+      "duration_s": 4.3
+    },
+    {
+      "id": 5317,
+      "title": "An Eye for the Color",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 839.3,
+      "completed_at_s": 840.2,
+      "duration_s": 0.9
+    },
+    {
+      "id": 4519,
+      "title": "Protostar SOS",
+      "level": 7,
+      "state": "completed",
+      "accepted_at_s": 840.8,
+      "completed_at_s": 841.9,
+      "duration_s": 1.1
+    },
+    {
+      "id": 4525,
+      "title": "Repairing the Core",
+      "level": 7,
+      "state": "completed",
+      "accepted_at_s": 842.5,
+      "completed_at_s": 853.7,
+      "duration_s": 11.2
+    },
+    {
+      "id": 4528,
+      "title": "Bots Can't Swim",
+      "level": 7,
+      "state": "completed",
+      "accepted_at_s": 854.3,
+      "completed_at_s": 861.8,
+      "duration_s": 7.5
+    },
+    {
+      "id": 4527,
+      "title": "Irradiated Creatures",
+      "level": 7,
+      "state": "completed",
+      "accepted_at_s": 862.4,
+      "completed_at_s": 882.7,
+      "duration_s": 20.3
+    },
+    {
+      "id": 4530,
+      "title": "Protostar Pure Loftite Survey",
+      "level": 7,
+      "state": "completed",
+      "accepted_at_s": 883.5,
+      "completed_at_s": 898.2,
+      "duration_s": 14.7
+    },
+    {
+      "id": 4536,
+      "title": "Yeti Extermination",
+      "level": 7,
+      "state": "accepted",
+      "accepted_at_s": 898.8,
+      "completed_at_s": null,
+      "duration_s": null
+    },
+    {
+      "id": 4946,
+      "title": "Dragged Off....",
+      "level": 7,
+      "state": "completed",
+      "accepted_at_s": 931.8,
+      "completed_at_s": 945.7,
+      "duration_s": 13.9
+    },
+    {
+      "id": 4951,
+      "title": "Weapons of War",
+      "level": 7,
+      "state": "completed",
+      "accepted_at_s": 947.1,
+      "completed_at_s": 955.3,
+      "duration_s": 8.2
+    },
+    {
+      "id": 6619,
+      "title": "The Watcher's Way",
+      "level": 7,
+      "state": "completed",
+      "accepted_at_s": 956.6,
+      "completed_at_s": 960.3,
+      "duration_s": 3.7
+    },
+    {
+      "id": 6618,
+      "title": "Sanctuary Enshrined",
+      "level": 7,
+      "state": "completed",
+      "accepted_at_s": 960.9,
+      "completed_at_s": 973.5,
+      "duration_s": 12.6
+    },
+    {
+      "id": 6620,
+      "title": "Predators and Prey",
+      "level": 7,
+      "state": "completed",
+      "accepted_at_s": 974.1,
+      "completed_at_s": 1040.4,
+      "duration_s": 66.3
+    },
+    {
+      "id": 6621,
+      "title": "Tools of the Trade",
+      "level": 7,
+      "state": "completed",
+      "accepted_at_s": 1041.7,
+      "completed_at_s": 1057.0,
+      "duration_s": 15.3
+    },
+    {
+      "id": 6623,
+      "title": "Stitched Together",
+      "level": 7,
+      "state": "completed",
+      "accepted_at_s": 1057.9,
+      "completed_at_s": 1070.6,
+      "duration_s": 12.7
+    },
+    {
+      "id": 6628,
+      "title": "A Heralded Horn",
+      "level": 7,
+      "state": "completed",
+      "accepted_at_s": 1071.5,
+      "completed_at_s": 1099.7,
+      "duration_s": 28.2
+    },
+    {
+      "id": 6629,
+      "title": "Watcher's Warning",
+      "level": 7,
+      "state": "completed",
+      "accepted_at_s": 1100.3,
+      "completed_at_s": 1139.7,
+      "duration_s": 39.4
+    },
+    {
+      "id": 9025,
+      "title": "An Explorer's Delicacy",
+      "level": 7,
+      "state": "completed",
+      "accepted_at_s": 1140.7,
+      "completed_at_s": 1141.3,
+      "duration_s": 0.6
+    },
+    {
+      "id": 6797,
+      "title": "Tampered Signals",
+      "level": 8,
+      "state": "completed",
+      "accepted_at_s": 1142.6,
+      "completed_at_s": 1155.5,
+      "duration_s": 12.9
+    },
+    {
+      "id": 6626,
+      "title": "End of the Elders",
+      "level": 8,
+      "state": "completed",
+      "accepted_at_s": 1156.2,
+      "completed_at_s": 1168.1,
+      "duration_s": 12.0
+    },
+    {
+      "id": 6622,
+      "title": "Preyfinder's Demise",
+      "level": 8,
+      "state": "completed",
+      "accepted_at_s": 1168.8,
+      "completed_at_s": 1178.1,
+      "duration_s": 9.3
+    },
+    {
+      "id": 7613,
+      "title": "WANTED: Grevitch the Gruesome [GROUP 2+]",
+      "level": 8,
+      "state": "completed",
+      "accepted_at_s": 1179.0,
+      "completed_at_s": 1232.7,
+      "duration_s": 53.6
+    },
+    {
+      "id": 6659,
+      "title": "A Visit to the Doctor",
+      "level": 8,
+      "state": "completed",
+      "accepted_at_s": 1233.5,
+      "completed_at_s": 1234.9,
+      "duration_s": 1.4
+    },
+    {
+      "id": 6660,
+      "title": "Information Extraction",
+      "level": 8,
+      "state": "completed",
+      "accepted_at_s": 1235.6,
+      "completed_at_s": 1247.0,
+      "duration_s": 11.4
+    },
+    {
+      "id": 6661,
+      "title": "Moodie Necropsy",
+      "level": 8,
+      "state": "completed",
+      "accepted_at_s": 1247.6,
+      "completed_at_s": 1257.7,
+      "duration_s": 10.1
+    },
+    {
+      "id": 6662,
+      "title": "Grave Robbery",
+      "level": 8,
+      "state": "accepted",
+      "accepted_at_s": 1258.4,
+      "completed_at_s": null,
+      "duration_s": null
+    },
+    {
+      "id": 6667,
+      "title": "Moodoo Voodoo",
+      "level": 8,
+      "state": "accepted",
+      "accepted_at_s": 1312.1,
+      "completed_at_s": null,
+      "duration_s": null
+    },
+    {
+      "id": 6666,
+      "title": "Bad Vibes",
+      "level": 8,
+      "state": "completed",
+      "accepted_at_s": 1449.1,
+      "completed_at_s": 1456.3,
+      "duration_s": 7.2
+    },
+    {
+      "id": 6668,
+      "title": "Science Lesson",
+      "level": 8,
+      "state": "completed",
+      "accepted_at_s": 1456.9,
+      "completed_at_s": 1462.6,
+      "duration_s": 5.7
+    },
+    {
+      "id": 4971,
+      "title": "Marooned",
+      "level": 8,
+      "state": "completed",
+      "accepted_at_s": 1464.0,
+      "completed_at_s": 1468.8,
+      "duration_s": 4.9
+    },
+    {
+      "id": 3786,
+      "title": "Technical Difficulties",
+      "level": 8,
+      "state": "completed",
+      "accepted_at_s": 1470.2,
+      "completed_at_s": 1485.2,
+      "duration_s": 15.0
+    },
+    {
+      "id": 4952,
+      "title": "DRED Reckoning",
+      "level": 8,
+      "state": "accepted",
+      "accepted_at_s": 1486.0,
+      "completed_at_s": null,
+      "duration_s": null
+    },
+    {
+      "id": 3771,
+      "title": "Disturbing Data",
+      "level": 8,
+      "state": "completed",
+      "accepted_at_s": 1519.6,
+      "completed_at_s": 1533.9,
+      "duration_s": 14.3
+    },
+    {
+      "id": 3785,
+      "title": "Unwelcome Guests",
+      "level": 8,
+      "state": "completed",
+      "accepted_at_s": 1534.5,
+      "completed_at_s": 1551.6,
+      "duration_s": 17.1
+    },
+    {
+      "id": 3765,
+      "title": "He's the Brains",
+      "level": 8,
+      "state": "accepted",
+      "accepted_at_s": 1552.2,
+      "completed_at_s": null,
+      "duration_s": null
+    },
+    {
+      "id": 3889,
+      "title": "WANTED: Demonclaw [GROUP 2+]",
+      "level": 8,
+      "state": "completed",
+      "accepted_at_s": 1641.0,
+      "completed_at_s": 1678.8,
+      "duration_s": 37.9
+    },
+    {
+      "id": 4538,
+      "title": "Expensive Diet",
+      "level": 8,
+      "state": "completed",
+      "accepted_at_s": 1679.8,
+      "completed_at_s": 1717.4,
+      "duration_s": 37.6
+    },
+    {
+      "id": 4714,
+      "title": "Miner Savior",
+      "level": 9,
+      "state": "completed",
+      "accepted_at_s": 1718.4,
+      "completed_at_s": 1746.5,
+      "duration_s": 28.0
+    },
+    {
+      "id": 5024,
+      "title": "Rotten Roan",
+      "level": 9,
+      "state": "completed",
+      "accepted_at_s": 1747.1,
+      "completed_at_s": 1758.1,
+      "duration_s": 10.9
+    },
+    {
+      "id": 3912,
+      "title": "Roan Killers",
+      "level": 9,
+      "state": "completed",
+      "accepted_at_s": 1758.7,
+      "completed_at_s": 1840.0,
+      "duration_s": 81.3
+    },
+    {
+      "id": 4764,
+      "title": "A Noble Deed",
+      "level": 9,
+      "state": "completed",
+      "accepted_at_s": 1840.6,
+      "completed_at_s": 1844.5,
+      "duration_s": 3.9
+    },
+    {
+      "id": 4780,
+      "title": "Sizing Up the Situation",
+      "level": 9,
+      "state": "completed",
+      "accepted_at_s": 1845.1,
+      "completed_at_s": 1845.7,
+      "duration_s": 0.6
+    },
+    {
+      "id": 5234,
+      "title": "Alerting the Judge",
+      "level": 9,
+      "state": "completed",
+      "accepted_at_s": 1846.4,
+      "completed_at_s": 1847.0,
+      "duration_s": 0.6
+    },
+    {
+      "id": 4109,
+      "title": "Stop the Drilling",
+      "level": 9,
+      "state": "completed",
+      "accepted_at_s": 1848.1,
+      "completed_at_s": 1861.9,
+      "duration_s": 13.9
+    },
+    {
+      "id": 7001,
+      "title": "WANTED: Gormash the Lopp-Crusher [GROUP 2+]",
+      "level": 9,
+      "state": "completed",
+      "accepted_at_s": 1863.4,
+      "completed_at_s": 1932.4,
+      "duration_s": 69.0
+    },
+    {
+      "id": 6998,
+      "title": "Gargantuan Tale",
+      "level": 9,
+      "state": "completed",
+      "accepted_at_s": 1933.0,
+      "completed_at_s": 1936.3,
+      "duration_s": 3.3
+    },
+    {
+      "id": 6999,
+      "title": "Hijunga Defenses",
+      "level": 9,
+      "state": "accepted",
+      "accepted_at_s": 1937.1,
+      "completed_at_s": null,
+      "duration_s": null
+    },
+    {
+      "id": 7000,
+      "title": "Rowsdower at Stake",
+      "level": 9,
+      "state": "completed",
+      "accepted_at_s": 2056.6,
+      "completed_at_s": 2066.7,
+      "duration_s": 10.1
+    },
+    {
+      "id": 7022,
+      "title": "Herbal Remedy",
+      "level": 9,
+      "state": "accepted",
+      "accepted_at_s": 2068.2,
+      "completed_at_s": null,
+      "duration_s": null
+    },
+    {
+      "id": 9763,
+      "title": "[Dungeon] Protogames Preparations",
+      "level": 10,
+      "state": "completed",
+      "accepted_at_s": 2162.5,
+      "completed_at_s": 2163.2,
+      "duration_s": 0.6
+    },
+    {
+      "id": 6968,
+      "title": "Gather the Crew",
+      "level": 10,
+      "state": "accepted",
+      "accepted_at_s": 2163.9,
+      "completed_at_s": null,
+      "duration_s": null
+    },
+    {
+      "id": 5034,
+      "title": "The Lurking Terror",
+      "level": 10,
+      "state": "completed",
+      "accepted_at_s": 2186.4,
+      "completed_at_s": 2221.0,
+      "duration_s": 34.6
+    },
+    {
+      "id": 4723,
+      "title": "Thieving Skeech",
+      "level": 10,
+      "state": "completed",
+      "accepted_at_s": 2221.6,
+      "completed_at_s": 2235.3,
+      "duration_s": 13.6
+    },
+    {
+      "id": 3915,
+      "title": "A Freebot Puzzle",
+      "level": 10,
+      "state": "completed",
+      "accepted_at_s": 2236.2,
+      "completed_at_s": 2307.3,
+      "duration_s": 71.1
+    },
+    {
+      "id": 4711,
+      "title": "Prohibition",
+      "level": 10,
+      "state": "completed",
+      "accepted_at_s": 2326.9,
+      "completed_at_s": 2378.7,
+      "duration_s": 51.8
+    },
+    {
+      "id": 3927,
+      "title": "The War On Slush",
+      "level": 10,
+      "state": "accepted",
+      "accepted_at_s": 2398.4,
+      "completed_at_s": null,
+      "duration_s": null
+    }
+  ],
+  "blockers": [
+    {
+      "kind": "objective_stuck",
+      "count": 1,
+      "quest": 3487,
+      "quest_title": "Shellshock!",
+      "objective": 4489,
+      "level": 5,
+      "world": 426,
+      "at_s": 257.4,
+      "cause": "the objective didn't advance in three tries",
+      "detail": "activate [11251]; objective text: \"Overload $m(creature=11251)\"; progress 0/4 after 3 attempts (6 s last)",
+      "issue": 178
+    },
+    {
+      "kind": "no_live_target",
+      "count": 3,
+      "quest": 3487,
+      "quest_title": null,
+      "objective": 4535,
+      "level": 5,
+      "world": 426,
+      "at_s": 319.4,
+      "cause": "no live creature of the objective near its spawns (dead, despawned or never spawned)",
+      "detail": "no live [12526] near their spawns in world 426",
+      "issue": 178
+    },
+    {
+      "kind": "objective_stuck",
+      "count": 1,
+      "quest": 3487,
+      "quest_title": "Shellshock!",
+      "objective": 4535,
+      "level": 5,
+      "world": 426,
+      "at_s": 329.9,
+      "cause": "the objective didn't advance in three tries",
+      "detail": "kill [12526]; objective text: \"Destroy the $(creature=12526)\"; progress 0/1 after 3 attempts (5 s last)",
+      "issue": 178
+    },
+    {
+      "kind": "no_spawn",
+      "count": 3,
+      "quest": 3780,
+      "quest_title": null,
+      "objective": 7589,
+      "level": 6,
+      "world": 426,
+      "at_s": 341.9,
+      "cause": "a creature the quest needs has no spawn in the world data",
+      "detail": "no spawn of [20811, 20792, 20793, 20806, 61523, 61551, 13669] (\"Deadstar Trained Dagun{p:Deadstar Trained Dagun}\", \"Deadstar Brawler\", \"Deadstar Rifleman{p:Deadstar Riflemen}\") in world 426",
+      "issue": 102
+    },
+    {
+      "kind": "objective_stuck",
+      "count": 1,
+      "quest": 3780,
+      "quest_title": "Deadstar Annihilation",
+      "objective": 7589,
+      "level": 6,
+      "world": 426,
+      "at_s": 341.9,
+      "cause": "the objective didn't advance in three tries",
+      "detail": "kill [20811, 20792, 20793, 20806, 61523, 61551, 13669]; objective text: \"INVISIBLE\"; progress 0/1 after 3 attempts (0 s last)",
+      "issue": 102
+    },
+    {
+      "kind": "no_spawn",
+      "count": 3,
+      "quest": 3780,
+      "quest_title": null,
+      "objective": 5072,
+      "level": 6,
+      "world": 426,
+      "at_s": 341.9,
+      "cause": "a creature the quest needs has no spawn in the world data",
+      "detail": "no spawn of [13669] (\"Lieutenant Pragg\") in world 426",
+      "issue": 102
+    },
+    {
+      "kind": "objective_stuck",
+      "count": 1,
+      "quest": 3780,
+      "quest_title": "Deadstar Annihilation",
+      "objective": 5072,
+      "level": 6,
+      "world": 426,
+      "at_s": 341.9,
+      "cause": "the objective didn't advance in three tries",
+      "detail": "kill [13669]; objective text: \"Kill $(creature=13669)\"; progress 0/1 after 3 attempts (0 s last)",
+      "issue": 102
+    },
+    {
+      "kind": "path_mission_stuck",
+      "count": 1,
+      "quest": null,
+      "quest_title": null,
+      "objective": null,
+      "level": 6,
+      "world": 426,
+      "at_s": 417.8,
+      "cause": "a path mission wasn't completed",
+      "detail": "path mission 33 (type 0, object 12) not completed",
+      "issue": null
+    },
+    {
+      "kind": "path_mission_stuck",
+      "count": 1,
+      "quest": null,
+      "quest_title": null,
+      "objective": null,
+      "level": 6,
+      "world": 426,
+      "at_s": 460.2,
+      "cause": "a path mission wasn't completed",
+      "detail": "path mission 34 (type 0, object 13) not completed",
+      "issue": null
+    },
+    {
+      "kind": "path_mission_stuck",
+      "count": 1,
+      "quest": null,
+      "quest_title": null,
+      "objective": null,
+      "level": 6,
+      "world": 426,
+      "at_s": 504.5,
+      "cause": "a path mission wasn't completed",
+      "detail": "path mission 156 (type 0, object 2) not completed",
+      "issue": null
+    },
+    {
+      "kind": "objective_stuck",
+      "count": 1,
+      "quest": 8860,
+      "quest_title": "The Protectors of Celestion",
+      "objective": 15915,
+      "level": 6,
+      "world": 51,
+      "at_s": 562.6,
+      "cause": "the objective didn't advance in three tries",
+      "detail": "{:reputation, 533}; objective text: \"Earn Celestion Reputation\"; progress 940/3500 after 3 attempts (0 s last)",
+      "issue": null
+    },
+    {
+      "kind": "quest_not_achieved",
+      "count": 1,
+      "quest": 8860,
+      "quest_title": "The Protectors of Celestion",
+      "objective": null,
+      "level": 6,
+      "world": 51,
+      "at_s": 562.6,
+      "cause": "only blocked or optional objectives were left",
+      "detail": "objectives left: #1 15915 (type 5)",
+      "issue": null
+    },
+    {
+      "kind": "objective_stuck",
+      "count": 1,
+      "quest": 6671,
+      "quest_title": "A Fiery Escape",
+      "objective": 10361,
+      "level": 6,
+      "world": 51,
+      "at_s": 641.1,
+      "cause": "the objective didn't advance in three tries",
+      "detail": "activate [30799]; objective text: \"Destroy the Fallen Tree blocking the Northeastern Embertree\"; progress 0/1 after 3 attempts (0 s last)",
+      "issue": null
+    },
+    {
+      "kind": "objective_stuck",
+      "count": 1,
+      "quest": 3777,
+      "quest_title": "By Leaps and Bounds",
+      "objective": 4859,
+      "level": 7,
+      "world": 51,
+      "at_s": 832.0,
+      "cause": "the objective didn't advance in three tries",
+      "detail": "activate [13120]; objective text: \"Collect $m(item=6998)\"; progress 0/8 after 3 attempts (0 s last)",
+      "issue": null
+    },
+    {
+      "kind": "objective_stuck",
+      "count": 1,
+      "quest": 4536,
+      "quest_title": "Yeti Extermination",
+      "objective": 6176,
+      "level": 7,
+      "world": 51,
+      "at_s": 930.9,
+      "cause": "the objective didn't advance in three tries",
+      "detail": "kill [16040, 16041, 16042]; objective text: \"Kill Yeti in Icemaw Cavern\"; progress 0/1000 after 3 attempts (0 s last)",
+      "issue": 178
+    },
+    {
+      "kind": "quest_not_achieved",
+      "count": 1,
+      "quest": 4536,
+      "quest_title": "Yeti Extermination",
+      "objective": null,
+      "level": 7,
+      "world": 51,
+      "at_s": 930.9,
+      "cause": "only blocked or optional objectives were left",
+      "detail": "objectives left: #0 6176 (type 8)",
+      "issue": 178
+    },
+    {
+      "kind": "objective_stuck",
+      "count": 1,
+      "quest": 6662,
+      "quest_title": "Grave Robbery",
+      "objective": 10428,
+      "level": 8,
+      "world": 51,
+      "at_s": 1311.2,
+      "cause": "the objective didn't advance in three tries",
+      "detail": "activate [30871]; objective text: \"Dig up Darkloam Graves to steal Moodie Ritual Relics\"; progress 0/5 after 3 attempts (16 s last)",
+      "issue": 178
+    },
+    {
+      "kind": "objective_stuck",
+      "count": 1,
+      "quest": 6667,
+      "quest_title": "Moodoo Voodoo",
+      "objective": 10487,
+      "level": 8,
+      "world": 51,
+      "at_s": 1448.2,
+      "cause": "the objective didn't advance in three tries",
+      "detail": "{:spell, 34608, []}; objective text: \"Construct the Moodie Fear Fetish\"; progress 0/1 after 3 attempts (2 s last)",
+      "issue": 178
+    },
+    {
+      "kind": "no_live_target",
+      "count": 3,
+      "quest": 4952,
+      "quest_title": null,
+      "objective": 7010,
+      "level": 9,
+      "world": 51,
+      "at_s": 1491.8,
+      "cause": "no live creature of the objective near its spawns (dead, despawned or never spawned)",
+      "detail": "no live [18957] near their spawns in world 51",
+      "issue": 178
+    },
+    {
+      "kind": "objective_stuck",
+      "count": 1,
+      "quest": 4952,
+      "quest_title": "DRED Reckoning",
+      "objective": 7010,
+      "level": 9,
+      "world": 51,
+      "at_s": 1502.7,
+      "cause": "the objective didn't advance in three tries",
+      "detail": "kill [18957]; objective text: \"Kill $(creature=18957)\"; progress 0/1 after 3 attempts (5 s last)",
+      "issue": 178
+    },
+    {
+      "kind": "no_live_target",
+      "count": 3,
+      "quest": 4952,
+      "quest_title": null,
+      "objective": 7011,
+      "level": 9,
+      "world": 51,
+      "at_s": 1508.0,
+      "cause": "no live creature of the objective near its spawns (dead, despawned or never spawned)",
+      "detail": "no live [18958] near their spawns in world 51",
+      "issue": 178
+    },
+    {
+      "kind": "objective_stuck",
+      "count": 1,
+      "quest": 4952,
+      "quest_title": "DRED Reckoning",
+      "objective": 7011,
+      "level": 9,
+      "world": 51,
+      "at_s": 1518.6,
+      "cause": "the objective didn't advance in three tries",
+      "detail": "kill [18958]; objective text: \"Kill $(creature=18958)\"; progress 0/1 after 3 attempts (5 s last)",
+      "issue": 178
+    },
+    {
+      "kind": "quest_not_achieved",
+      "count": 1,
+      "quest": 4952,
+      "quest_title": "DRED Reckoning",
+      "objective": null,
+      "level": 9,
+      "world": 51,
+      "at_s": 1518.7,
+      "cause": "only blocked or optional objectives were left",
+      "detail": "objectives left: #0 7010 (type 2), #1 7011 (type 2)",
+      "issue": 178
+    },
+    {
+      "kind": "no_live_target",
+      "count": 3,
+      "quest": 3765,
+      "quest_title": null,
+      "objective": 4848,
+      "level": 9,
+      "world": 51,
+      "at_s": 1557.9,
+      "cause": "no live creature of the objective near its spawns (dead, despawned or never spawned)",
+      "detail": "no live [13081] near their spawns in world 51",
+      "issue": 178
+    },
+    {
+      "kind": "objective_stuck",
+      "count": 1,
+      "quest": 3765,
+      "quest_title": "He's the Brains",
+      "objective": 4848,
+      "level": 9,
+      "world": 51,
+      "at_s": 1587.6,
+      "cause": "the objective didn't advance in three tries",
+      "detail": "kill [13081]; objective text: \"Kill $(creature=13081)\"; progress 0/1 after 3 attempts (5 s last)",
+      "issue": 178
+    },
+    {
+      "kind": "quest_not_achieved",
+      "count": 1,
+      "quest": 3765,
+      "quest_title": "He's the Brains",
+      "objective": null,
+      "level": 9,
+      "world": 51,
+      "at_s": 1639.9,
+      "cause": "only blocked or optional objectives were left",
+      "detail": "objectives left: #0 4848 (type 2)",
+      "issue": 178
+    },
+    {
+      "kind": "objective_stuck",
+      "count": 1,
+      "quest": 6999,
+      "quest_title": "Hijunga Defenses",
+      "objective": 12750,
+      "level": 10,
+      "world": 51,
+      "at_s": 1985.0,
+      "cause": "the objective didn't advance in three tries",
+      "detail": "activate [33024]; objective text: \"Arm $m(creature=33024)\"; progress 0/5 after 3 attempts (16 s last)",
+      "issue": 178
+    },
+    {
+      "kind": "quest_not_achieved",
+      "count": 1,
+      "quest": 6999,
+      "quest_title": "Hijunga Defenses",
+      "objective": null,
+      "level": 10,
+      "world": 51,
+      "at_s": 2055.6,
+      "cause": "only blocked or optional objectives were left",
+      "detail": "objectives left: #0 12750 (type 14)",
+      "issue": 178
+    },
+    {
+      "kind": "objective_stuck",
+      "count": 1,
+      "quest": 7022,
+      "quest_title": "Herbal Remedy",
+      "objective": 12823,
+      "level": 10,
+      "world": 51,
+      "at_s": 2161.7,
+      "cause": "the objective didn't advance in three tries",
+      "detail": "activate [33207]; objective text: \"Collect $m(vitem=232)\"; progress 0/5 after 3 attempts (31 s last)",
+      "issue": 178
+    },
+    {
+      "kind": "quest_not_achieved",
+      "count": 1,
+      "quest": 7022,
+      "quest_title": "Herbal Remedy",
+      "objective": null,
+      "level": 10,
+      "world": 51,
+      "at_s": 2161.8,
+      "cause": "only blocked or optional objectives were left",
+      "detail": "objectives left: #0 12823 (type 32)",
+      "issue": 178
+    },
+    {
+      "kind": "objective_stuck",
+      "count": 1,
+      "quest": 6968,
+      "quest_title": "Gather the Crew",
+      "objective": 12683,
+      "level": 10,
+      "world": 51,
+      "at_s": 2185.0,
+      "cause": "the objective didn't advance in three tries",
+      "detail": "activate [32907]; objective text: \"Set travel coordinates on $m(creature=32907) to 7319\"; progress 0/3 after 3 attempts (3 s last)",
+      "issue": 178
+    }
+  ],
+  "counters": {
+    "fight_secs_died": 3,
+    "time_travel_s": 160,
+    "fight_secs_timeout": 60,
+    "loot_granted": 317,
+    "time_stuck_s": 352,
+    "equipped_upgrades": 3,
+    "client_packets_received": 87536,
+    "quest_abilities_granted": 15,
+    "time_overhead_s": 142,
+    "action_set_in_combat": 2,
+    "fight_notes": 9,
+    "quest_ability_casts": 13,
+    "time_pump_s": 2421,
+    "time_using_s": 702,
+    "cast_refused_0xB6": 25,
+    "quest_abilities_removed": 6,
+    "deaths": 15,
+    "combat_log_entries": 2380,
+    "quests_completed": 86,
+    "objective_attempts": 197,
+    "amps_taken": 7,
+    "xp_kill_events": 162,
+    "server_warnings_by_tag": {
+      "Ability": 2,
+      "Challenge": 4
+    },
+    "events_not_started": 1,
+    "time_loot_s": 134,
+    "cast_refused_0x33": 32,
+    "casts": 758,
+    "time_side_s": 41,
+    "teleports": 36,
+    "activations": 358,
+    "fight_seconds": 817,
+    "xp_rest_bonus": 0,
+    "bags_full": 82,
+    "fight_secs_futile": 71,
+    "time_dialog_s": 57,
+    "fights_died": 1,
+    "fight_secs_killed": 683,
+    "xp_kill": 5804,
+    "junk_deleted": 11,
+    "fights_futile": 7,
+    "kills": 145,
+    "fights_timeout": 1,
+    "time_combat_s": 957,
+    "loot_offered": 317,
+    "holdouts_ended": 3,
+    "xp_gm": 1228,
+    "action_set_updates": 5,
+    "time_recover_s": 264,
+    "gm_commands": 2,
+    "xp_quest": 18646,
+    "vacuums": 145,
+    "time_housekeeping_s": 4,
+    "fights_killed": 145,
+    "fights_unfinished": 9,
+    "zone_changes": 149,
+    "path_missions_tried": 3,
+    "spells_started": 2413,
+    "training_room_entries": 1,
+    "xp_other": 578
+  },
+  "notes": [
+    "created Day2499 (character 758) from CharacterCreation 341; ServerCharacterCreate world 426",
+    "[94 s, level 3] fast: !character level 4 (the world's next quests are level 4)",
+    "[94 s, level 4] action set: [19102, 19019, 19022, 28756], tiers %{}, AMPs []",
+    "[131 s, level 4] fight died: creature 11912 \"Skeech Shaman\" L5 hp 545/545 -> 144/545 after 3 s, 2 casts; we 0/1475; distance 3; ai :combat, faction 700, flags nil, shield nil",
+    "[234 s, level 5] action set: [19102, 19019, 19022, 28756, 19136], tiers %{}, AMPs []",
+    "[340 s, level 5] fast: !character level 6 (the world's next quests are level 6)",
+    "[351 s, level 6] public event 154 (Dominion Ultrabot (Northern Wilds, Camp Icefury)) didn't start on arrival: its units alive within the radius [] (of [12526]); events in the zone %{154 => %{id: 154, status: :success, phase: 0, objectives: %{371 => 1}, members: 1, vote: nil, finished_at: ~U[2026-10-12 13:39:35.232575Z], units: 0, contributions: %{758 => 116}, bonus: %{}, participants: 1, objective_states: [%{count: 1, id: 371, status: :succeeded, type: :kill_event_objective_u",
+    "[418 s, level 6] holdout at {4643, -728, -5725} ended: PlayerPathSoldierResult 6 after 4 waves, 1 participant deaths",
+    "[460 s, level 6] holdout at {4565, -724, -5305} ended: PlayerPathSoldierResult 6 after 2 waves, 1 participant deaths",
+    "[505 s, level 6] holdout at {4157, -744, -5536} ended: PlayerPathSoldierResult 6 after 2 waves, 1 participant deaths",
+    "[505 s, level 6] moving on to world 51 at level 6",
+    "[545 s, level 6] back to world 51 (the run was taken to world 22)",
+    "[672 s, level 7] action set: [19102, 19019, 19022, 28756, 19136, 19030], tiers %{}, AMPs []",
+    "[733 s, level 7] 10072 \"Support Training: Healing\" is turned in in world 51",
+    "[733 s, level 7] back to world 51 to hand in quests",
+    "[832 s, level 7] fight futile: creature 13120 \"Loftite Crystal\" L6 hp 667/667 -> 667/667 after 10 s, 7 casts; we 2165/2165; distance 2; ai :idle, faction 219, flags nil, shield nil",
+    "[910 s, level 7] fight futile: creature 16040 \"Cave Entrance\" L1 hp 147/147 -> 147/147 after 10 s, 7 casts; we 1172/2165; distance 3; ai :idle, faction 219, flags nil, shield nil",
+    "[921 s, level 7] fight futile: creature 16041 \"Cave Entrance\" L1 hp 147/147 -> 147/147 after 10 s, 7 casts; we 1602/2165; distance 2; ai :idle, faction 219, flags nil, shield nil",
+    "[931 s, level 7] fight futile: creature 16042 \"Cave Entrance\" L1 hp 147/147 -> 147/147 after 10 s, 10 casts; we 2012/2165; distance 2; ai :idle, faction 219, flags nil, shield nil",
+    "[1492 s, level 9] action set: [19102, 19019, 19022, 28756, 19136, 19030, 19033], tiers %{}, AMPs []",
+    "[1785 s, level 9] fight futile: creature 20970 \"Swiftpaw Stalker\" L9 hp 1700/1700 -> 1700/1700 after 10 s, 10 casts; we 2565/2565; distance 25; ai :patrol, faction 328, flags nil, shield nil",
+    "[1925 s, level 9] fight timeout: creature 32894 \"Gormash the Lopp-Crusher\" L10 hp 10110/10110 -> 1037/10110 after 60 s, 56 casts; we 2565/2565; distance 0; ai :combat, faction 242, flags nil, shield nil",
+    "[1936 s, level 10] action set: [19102, 19019, 19022, 28756, 19136, 19030, 19033, 19218], tiers %{19102 => 2}, AMPs [208, 209, 210, 211, 212, 233, 234]",
+    "[2033 s, level 10] fight futile: creature 33921 \"Tangleclaw Slasher\" L9 hp 1700/1700 -> 1700/1700 after 10 s, 7 casts; we 2324/2765; distance 20; ai :patrol, faction 193, flags nil, shield nil",
+    "[2433 s, level 10] fight futile: creature 20955 \"Crowe Blademaster\" L10 hp 1350/1350 -> 908/1350 after 11 s, 8 casts; we 2765/2765; distance 2; ai :combat, faction 1228, flags nil, shield nil",
+    "[2460 s, level 10] time budget (2400 s) spent during a step at level 10: stopped"
+  ],
+  "command": "cd apps/bezgelor_world && DAY_ONE_CLASSES=esper DAY_ONE_MODES=fast DAY_ONE_TIME_BUDGET=2400 LIMIT_HEAVY=1 ../../scripts/limited.sh mix test test/e2e/day_one_test.exs --include day_one"
+}

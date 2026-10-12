@@ -300,4 +300,147 @@ See `docs/design/designed-values.md`:
 
 ## The pace of day one (#129)
 
-*(filled in below from the runs)*
+The question: with 14 of 301 quests statically blocked, Warrior and Esper still
+reached only level 7 in 40 minutes, with levels 6 and 7 taking about 12 minutes
+each. Is the server under-rewarding (a bug), or is the bot slow?
+
+**Short answer: a server bug and the bot, not the XP tables.** The reward
+tables are right (rows C3, D1, D2: quest XP matches the client tables, which
+match the launch wiki times 1.15; the level curve is the client's). One real
+server bug cost the bot about a quarter of its time (creatures it could not
+hurt) and is fixed; a second, kill XP on the wrong scale, is fixed too but
+moves little. What is left is the bot, and the bot is now within the retail
+range. The 40-minute
+budget, not the server, is why no class reaches 15.
+
+### Where the time went (the 2026-10-12 morning run, Warrior, 40 min, level 7)
+
+Measured by the bot's own clock (`DayOne.Clock`; every second of a run is
+charged to what the bot was doing), and by `fight_diagnosis` (every fight is
+counted by how it ended, with its seconds):
+
+| Where | Warrior before | Warrior now | Esper now |
+|---|---|---|---|
+| Fighting (to a kill, a death or a timeout) | 1,721 s of fights, 22 unfinished | 1,055 s | 957 s |
+| of which fights that did no damage for 10 s or more | about 600 s (59 fights) | 83 s (7 fights) | 71 s (7 fights) |
+| Using or talking to units (casts of 1 to 4 s each plus pauses) | n/a | 477 s (211 uses) | 702 s (358 uses) |
+| Recovering (waiting for health, resurrecting) | n/a | 398 s | 264 s |
+| Loot | n/a | 100 s | 134 s |
+| Travel (hops of 60 units, GM teleports) | n/a | 128 s | 160 s |
+| Everything else (deciding, dialogs, bags, side content) | n/a | 244 s | 243 s |
+| Of the above, attempts at objectives that made no progress | 655 s | 203 s | 352 s |
+
+The two bugs:
+
+1. **Creatures a script spawns could not be hurt.** The Soldier holdouts' waves
+   and the public events' units took faction 219, "friendly to everyone", so a
+   player's hits did nothing and each fight ran to its 60 s limit. They now take
+   their Creature2 faction (B23). This alone had cost 20 to 30 fights a run.
+2. **Kill XP was on the wrong scale** (rows D4, D7): 0.55% of the level per
+   same-level kill at level 15 where players measured about 1%, and twice what
+   that scale gives at level 3 (24 against 12). It is now one scale, 1% of the
+   level, times the creature's rank. Kills are 20% of the XP, so this moves the
+   pace by a few percent.
+
+The bot's own slack, fixed here: it fought a Loftite Crystal (an object that
+cannot be hurt) 40 times for 10 minutes; it walked back and forth between two
+spawn clusters for 2,000 s on one quest; a dead bot started fights it could not
+fight (30 in a second).
+
+### Compared with retail
+
+XP the character needs from level 3 to level 15: **99,820** (XpPerLevel). That
+is 182 quests of the level's own quest XP (7 to 29 per level, see the curve
+table).
+
+| Run (fast mode, 40 minutes, commit) | Level | Quests | Quest XP | Kill XP | Other | XP per minute |
+|---|---|---|---|---|---|---|
+| Warrior, earlier today (`fc3f10b`) | 7 | 45 | n/a | n/a | n/a | about 180 |
+| Warrior, now | 9 | 69 | 11,508 (69%) | 3,309 (20%) | 1,834 | 416 |
+| Esper, now | 10 | 86 | 18,646 (71%) | 5,804 (22%) | 1,806 | 640 |
+
+At the current rates the XP of levels 3 to 15 takes 4 hours for the Warrior and
+2.6 for the Esper. Both rates **rise** with the level (quest XP doubles at 6, 9
+and 12; the bot's kills per quest don't), so the true time is shorter, and the
+Esper's figure sits at the start of retail's "about 15 in 2 to 3 hours of
+normal play" (the user's figure; it is not in the archived sources, which only
+say that questing is the fastest way to level and give no hours for 15).
+Retail players also did not fight one creature at a time, stopped to read, and
+grouped; the bot teleports in 60-unit hops (about 240 units a second against a
+run speed under 10), which makes its travel time (6 to 7% of a run) about
+twenty times shorter than a person's. The bot's real pace is therefore **no
+better than a person's**.
+
+Split of XP: **70% from quests, 20% from kills, 10% other** (paths, events,
+GM top-ups). Retail's own statements (BEEPZ; players: "questing is the fastest
+way to level, bar none", "grinding is a non-starter") put quests at the bulk;
+70/20 fits.
+
+### What would reach 15 in 40 minutes
+
+Nothing reasonable: it needs 2.5 to 3 times the current rate. The remaining
+inefficiencies of the bot are, in order:
+
+1. Fighting one creature at a time with a round robin of abilities (kills take
+   4.7 s for the Esper, 7.1 s for the Warrior; the Warrior's recovery is
+   398 s against 264 s).
+2. A 1.2 s pause after every activation and a 0.3 s one after each interaction
+   (about 250 to 430 s over a run).
+3. Nine quests that still stop it (#178), and the Celestion Support Training
+   rooms (#158).
+
+None is a server problem. A longer run is the test: see below.
+
+### The 90-minute run
+
+One Esper, fast mode, a 90-minute budget (`day-one-esper-fast-2026-10-12-90min`).
+**It reached level 15 after 73.7 minutes (4,419 s)**, with 140 quests
+completed, 217 kills and 42 deaths.
+
+| Level | At (min) | | Level | At (min) |
+|---|---|---|---|---|
+| 4 | 1.7 | | 10 | 32.7 |
+| 5 | 4.1 | | 11 | 43.2 |
+| 6 | 5.9 | | 12 | 52.0 |
+| 7 | 11.5 | | 13 | 56.3 |
+| 8 | 17.7 | | 14 | 65.2 |
+| 9 | 25.2 | | 15 | 73.6 |
+
+**Not all of it is earned.** Fast mode raises the level by GM command when the
+bot has no quest left at its level (7 times in this run; from level 10 on, five
+times, each when the bot had run out of quests it could do). Those top-ups are
+31,190 XP of the 99,810 the run gained: 31%. The honest account:
+
+| XP source | XP | Share of the earned XP |
+|---|---|---|
+| Quests | 49,609 | 72% |
+| Kills | 16,454 | 24% |
+| Other (path, events) | 2,567 | 4% |
+| GM top-ups (not earned) | 31,190 | |
+
+The earned XP, 68,630, plus the 1,710 the character starts with, is level 13
+(58,570 to 77,520). The run earned them at **931 XP a minute** after level 10,
+so the last 31,190 would have taken about 33 minutes: level 15 without any GM
+help at about **107 minutes**. That is inside retail's "2 to 3 hours".
+
+The time went like the 40-minute runs': 1,881 s fighting (43% of the run; 281 s
+of it on fights that did no damage), 1,036 s using units, 568 s recovering,
+300 s overhead, 275 s travelling. The quests that gave out at each level are
+the ones the bot cannot do (#178, #158) plus the 22 it gave up on.
+
+### Verdict
+
+- **The server is not under-rewarding.** Quest XP is the client table's (and
+  retail's); the level curve is the client's; kill XP is now anchored on
+  retail measurements. Quest XP is 72% of what the bot earns, kills 24%.
+- **A server bug did cost time, and is fixed:** creatures a script spawns could
+  not be hurt (about a quarter of the Warrior's time).
+- **The bot is slow in the ways above** (one target at a time, fixed pauses,
+  recovering to 80% health), but not slower than a person: its Esper takes
+  about 107 minutes for the 99,820 XP from level 3 to 15, and retail players
+  took "2 to 3 hours" for 1 to 15.
+- **So the 40-minute budget is the wrong yardstick.** With it, no class
+  reaches 15 (Esper 10, Warrior 9 now, from 7 this morning). The day-one test
+  keeps 40 minutes as its default for the shared host; a longer budget is a
+  parameter (`DAY_ONE_TIME_BUDGET`), and the 90-minute Esper run is published.
+
