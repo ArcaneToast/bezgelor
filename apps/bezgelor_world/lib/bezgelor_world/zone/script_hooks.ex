@@ -1064,6 +1064,12 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
     end)
   end
 
+  defp apply_action(state, key, {:hurt, who, amount, source}, effect) when is_integer(amount) do
+    Enum.reduce(units(state, key, who), state, fn guid, state ->
+      effect.(state, {:damage, guid, amount, if(source, do: one(state, key, source))})
+    end)
+  end
+
   defp apply_action(state, key, {:kill, who}, effect) do
     Enum.reduce(units(state, key, who), state, fn guid, state ->
       case creature(state, guid) do

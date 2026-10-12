@@ -69,6 +69,9 @@ defmodule BezgelorWorld.Script.Actions do
     * `{:evade, who}` - drop all threat: it resets
     * `{:set_health, who, value | {:pct, p}}`, `{:kill, who}` (the kill path:
       credit to whoever is on its threat list)
+    * `{:hurt, who, amount, source}` - damage a creature or a player directly
+      (`source`: the attacker's unit id or nil; a hazard, or a battleground's
+      scripted kill)
     * `{:door, who, :open | :close}` - a door's StandState (State1 open, State0
       closed; NF `DoorEntity`)
 
@@ -145,7 +148,7 @@ defmodule BezgelorWorld.Script.Actions do
             set_faction set_flags set_leash auto_attack set_interrupt_armor fixate threat_reset
             evade set_health kill door advance_objective quest_objective teleport cinematic
             public_event set_phase world_phase timer cancel_timer cancel_timers signal packet log
-            path_mission finish quest_push quest_finish tutorial match lua_event remove_aura pvp)a
+            path_mission finish quest_push quest_finish tutorial match lua_event remove_aura pvp hurt)a
 
   @doc "Every action verb."
   def verbs, do: @verbs

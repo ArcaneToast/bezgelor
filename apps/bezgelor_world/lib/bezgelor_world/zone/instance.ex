@@ -714,6 +714,10 @@ defmodule BezgelorWorld.Zone.Instance do
     GenServer.cast(via_tuple(zone_id, instance_id), {:pvp, message})
   end
 
+  @doc "The battleground running here (teams, state, stats; `Zone.PvpHooks.info/1`), or nil."
+  @spec pvp_info({non_neg_integer(), instance_id()}) :: map() | nil
+  def pvp_info({zone_id, instance_id}), do: GenServer.call(via_tuple(zone_id, instance_id), {:pvp, :info}, @call_timeout)
+
   @doc "ClientVehicleDisembark: the player leaves its mount (ignored when not mounted)."
   @spec dismount({non_neg_integer(), instance_id()}, non_neg_integer()) :: :ok
   def dismount({zone_id, instance_id}, guid),
@@ -1618,6 +1622,7 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   def handle_call({:duels, :list}, _from, state), do: {:reply, DuelHooks.list(state), state}
+  def handle_call({:pvp, :info}, _from, state), do: {:reply, PvpHooks.info(state), state}
 
   def handle_call({:trade_probe, guids}, _from, state), do: {:reply, TradeHooks.probe(state, guids), state}
 
