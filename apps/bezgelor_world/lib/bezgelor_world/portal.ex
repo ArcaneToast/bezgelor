@@ -1241,6 +1241,21 @@ defmodule BezgelorWorld.Portal do
     BezgelorWorld.Matching.Manager.force_close(match_id)
   end
 
+  @doc """
+  Before a restart: take every queued player out of the group finder and tell
+  them (and the players in matches) to queue again when the server is back.
+  Queues are in memory and a restart empties them
+  (`BezgelorWorld.Matching.Manager.announce_restart/0`; the same runs when the
+  world application is asked to stop). `%{queued: n, in_matches: m}`, or
+  `{:error, :unavailable}`.
+  """
+  @spec matching_announce_restart() :: %{queued: non_neg_integer(), in_matches: non_neg_integer()} | {:error, atom()}
+  def matching_announce_restart do
+    Logger.info("[Portal] [Matching] restart announced to the group finder")
+    :telemetry.execute([:bezgelor, :portal, :matching_announce_restart], %{count: 1}, %{})
+    BezgelorWorld.Matching.Manager.announce_restart()
+  end
+
   # ============================================================================
   # Server status
   # ============================================================================

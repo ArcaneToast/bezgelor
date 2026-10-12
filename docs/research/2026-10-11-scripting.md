@@ -141,9 +141,12 @@ steers it through creature state the AI honours:
 3. A boss whose fight is phases and timed abilities needs no module: add a
    `script` block to its encounter in the instance JSON
    (`BezgelorWorld.Script.EncounterSpec` documents the format; Kraggar's in
-   `world-bosses.json` is the example) and label it like the rest of the
-   research. Bespoke mechanics go in a module that listens to the encounter's
-   signals or replaces it.
+   `world-bosses.json` is the example; the five expedition bosses' in
+   `evil-from-the-ether.json` and `outpost-m-13.json` are the second, see
+   `2026-10-11-matching.md` "Boss encounters": text ids and lists, adds with a
+   faction and level, hazards cast from a spawned creature, difficulty maps of
+   creature ids) and label it like the rest of the research. Bespoke mechanics go
+   in a module that listens to the encounter's signals or replaces it.
 4. Test it with `BezgelorWorld.ScriptCase` (`apps/bezgelor_world/test/support/script_case.ex`):
    `start_zone(scripts: [{:creature, [id], Module, args}])`, `connection/0`,
    `enter/3`, `trigger/4`, `assert_action/2`, `await_packet/1` (every packet

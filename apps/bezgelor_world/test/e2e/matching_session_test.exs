@@ -277,6 +277,34 @@ defmodule BezgelorWorld.E2E.MatchingSessionTest do
     Enum.each([a, b, c, d], &TestClient.close/1)
   end
 
+  test "a restart is announced to a queued player: taken out of the queue, told to queue again", ctx do
+    [_, _, pc, _] = ctx.players
+    # (nobody else queues: the short fill timeout would match a lone player at once)
+    Application.put_env(:bezgelor_world, :matching_fill_timeout_ms, :never)
+    c = enter(ctx.port, pc)
+
+    c = TestClient.send_packet(c, :client_matching_queue, queue_payload(@efte_map, 0, 5))
+    {c, _} = TestClient.expect(c, :server_matching_queue_join)
+    assert Core.queued_types(Manager.state(), pc.character.id) == [8]
+
+    # What the world application does when it is asked to stop (prep_stop/1).
+    assert %{queued: 1, in_matches: 0} = Manager.announce_restart()
+
+    # The client's own "removed by the server" result and the notice, each accepted by the client.
+    {c, <<result::little-16>>} = TestClient.expect(c, :server_matching_queue_result_announce, 15_000)
+    assert Bitwise.band(result, 0x3F) == BezgelorWorld.Matching.Result.code(:removed_by_server)
+    {c, notice} = TestClient.expect(c, :server_realm_broadcast, 15_000)
+    assert byte_size(notice) > 40
+
+    _ = Manager.sync()
+    assert Manager.snapshot().entries == []
+    assert Core.queued_types(Manager.state(), pc.character.id) == []
+    # Nothing is left to announce.
+    assert %{queued: 0, in_matches: 0} = Manager.announce_restart()
+
+    TestClient.close(c)
+  end
+
   test "a declined proposal cancels for both; the player who accepted stays queued and can leave the queue", ctx do
     [_, _, pc, pd] = ctx.players
     c = enter(ctx.port, pc)

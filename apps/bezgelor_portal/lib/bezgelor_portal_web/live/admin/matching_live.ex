@@ -14,8 +14,9 @@ defmodule BezgelorPortalWeb.Admin.MatchingLive do
 
   Everything goes through `BezgelorWorld.Portal`. The GM actions need
   `instances.close` and are written to the audit log as `matching.remove_player`,
-  `matching.force_match` and `matching.close_match`. The page needs
-  `server.view_logs` (like the zone instances page).
+  `matching.force_match`, `matching.close_match` and `matching.announce_restart`
+  (before a restart: queued players are told to queue again, because the queue
+  is not kept). The page needs `server.view_logs` (like the zone instances page).
   """
   use BezgelorPortalWeb, :live_view
 
@@ -91,6 +92,21 @@ defmodule BezgelorPortalWeb.Admin.MatchingLive do
       {:error, :forbidden} -> {:noreply, assign(socket, notice: {:error, "Needs #{@action_permission}"})}
       {:error, reason} -> {:noreply, socket |> assign(notice: {:error, "Close failed: #{inspect(reason)}"}) |> refresh()}
       _ -> {:noreply, socket}
+    end
+  end
+
+  def handle_event("announce_restart", _params, socket) do
+    with :ok <- allowed(socket),
+         %{queued: queued, in_matches: in_matches} = counts <- Portal.matching_announce_restart() do
+      Authorization.log_action(socket.assigns.current_account, "matching.announce_restart", "group_finder", 0, counts)
+
+      {:noreply,
+       socket
+       |> assign(notice: {:ok, "Restart announced: #{queued} queued player(s) and #{in_matches} player(s) in matches told"})
+       |> refresh()}
+    else
+      {:error, :forbidden} -> {:noreply, assign(socket, notice: {:error, "Needs #{@action_permission}"})}
+      {:error, reason} -> {:noreply, assign(socket, notice: {:error, "Announcement failed: #{inspect(reason)}"})}
     end
   end
 
@@ -200,6 +216,21 @@ defmodule BezgelorPortalWeb.Admin.MatchingLive do
           The realm's matching queues: requests wait for a team, the team confirms in a proposal,
           then it is sent into a fresh instance as a match.
         </p>
+      </div>
+
+      <div :if={@can_act?} class="flex items-center gap-3">
+        <button
+          type="button"
+          id="announce-restart"
+          class="btn btn-sm btn-outline btn-warning"
+          phx-click="announce_restart"
+          data-confirm="Take every queued player out of the group finder and tell them the server is restarting?"
+        >
+          Announce restart to the queue
+        </button>
+        <span class="text-sm text-base-content/60">
+          The queue is not kept across a restart; this empties it and tells the players (it also runs when the world server stops).
+        </span>
       </div>
 
       <div :if={@notice} id="matching-notice" class={"alert #{if elem(@notice, 0) == :ok, do: "alert-success", else: "alert-error"} py-2"}>

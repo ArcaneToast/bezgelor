@@ -15,6 +15,10 @@ import json
 import math
 import os
 import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from expedition_encounters import ENCOUNTERS_M13  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
 DATA = os.path.join(ROOT, 'apps', 'bezgelor_data', 'priv', 'data')
@@ -30,6 +34,18 @@ def wl(i):
         WL = {r.get('ID', r.get('id')): r for r in d[key]}
     r = WL[i]
     return [r['position0'], r['position1'], r['position2']]
+
+
+def wl_yaw(i):
+    """Yaw in degrees of a WorldLocation2's facing quaternion (about +y), or None when it faces nowhere in particular."""
+    r = WL[i] if WL else None
+    if r is None:
+        wl(i)
+        r = WL[i]
+    y, w = r['facing1'], r['facing3']
+    if abs(y) < 1e-6:
+        return None
+    return round(math.degrees(2 * math.atan2(y, w)), 1)
 
 
 def deg_facing(frm, to):
@@ -147,6 +163,17 @@ M13 = {
 }
 
 
+# WorldLocation2 rows of world 1319 that no PublicEventObjective names (found by listing every
+# row of the world): the raiders' camp outside the mine (two waves of four around the anchor
+# 49536) and ten points that match the ten dead miners.
+# Creature2.factionId of the creatures placed here (derived): the pirates and the hive are hostile to
+# both factions, the Steady Traveler's crew and the miners friendly.
+M13_FACTIONS = {41201: 466, 23532: 466, 29428: 466, 29432: 466, 29447: 466, 29468: 466,
+                23453: 448, 23454: 395, 23455: 383, 23500: 513, 23514: 514, 23536: 513, 23513: 245, 11470: 219}
+CAMP_POINTS = [17257, 17258, 17259, 17260, 17313, 17314, 17315, 17316]
+MINER_POINTS = [17261, 17262, 17263, 17264, 17265, 17266, 17267, 17268, 17129, 49828]
+
+
 def m13_spawns():
     spawns = []
     n = {}
@@ -158,6 +185,12 @@ def m13_spawns():
             'position': [round(pos[0], 2), round(pos[1], 2), round(pos[2], 2)], 'yaw': yaw, 'phase': phase,
             'source': source, 'basis': basis,
         }
+        # A spawned creature has no faction unless the capture gives one (the NF world DB has none for
+        # this map): the Creature2 row's own, or the creature would stand there neutral (faction 219).
+        f = M13_FACTIONS.get(creature, 466 if name.startswith(('Dead', 'Steady', 'Captain', 'Foreman')) else None)
+        if f:
+            s['faction1'] = f
+            s['faction2'] = f
         if role:
             s['role'] = role
         if encounter:
@@ -186,15 +219,16 @@ def m13_spawns():
     add(2, 29468, 'Foreman Krause', krause, 0.0,
         'Objective 1440 "Find $(creature=29468) on Outpost M-13" at WorldLocation2 33042 (derived); TargetGroup 5295 = Creature2 29468 (derived)', 'derived')
     miners = [29512, 29578, 29579, 29581, 29582, 29583, 29585, 29586, 29587, 29512]
-    center = wl(33132)
-    for i, (cid, p) in enumerate(zip(miners, ring(center, 45.0, 10, start=0.3))):
-        add(2, cid, 'Dead Miner', p, round((i * 36.0) % 360, 1),
-            'Objective 656 "Collect Datachrons from the dead miners on M-13" (10) in WorldLocation2 33132 (radius 100, derived); TargetGroup 10832/10833/10834 = Creature2 29512..29587 (derived); a ring of ten around the area centre is a guess')
+    for i, (cid, loc) in enumerate(zip(miners, MINER_POINTS)):
+        p = wl(loc)
+        add(2, cid, 'Dead Miner', p, wl_yaw(loc) if wl_yaw(loc) is not None else round((i * 36.0) % 360, 1),
+            'Objective 656 "Collect Datachrons from the dead miners on M-13" (10); TargetGroup 10832/10833/10834 = Creature2 29512..29587 (derived). Ten WorldLocation2 rows of world 1319 that no objective uses sit in two groups on the surface (4 at -200 -499 -27 and 6 at -140 -520 -150); ten is the number of miners, their facings vary like corpses lying in different poses. Standing a miner on each is a guess about what the rows are (position derived, assignment guess)')
 
     camp = wl(49536)
-    for i, p in enumerate(ring(camp, 6.0, 8)):
-        add(3, 23453, 'Novaburn Corsair', p, deg_facing(p, camp),
-            'Objective 4697 "Kill the Novaburn Marauders on M13" at WorldLocation2 49536 (derived); eight around the anchor is a guess')
+    for i, loc in enumerate(CAMP_POINTS):
+        p = wl(loc)
+        add(3, 23453, 'Novaburn Corsair', p, wl_yaw(loc) if wl_yaw(loc) is not None else deg_facing(p, camp),
+            'Objective 4697 "Kill the Novaburn Marauders on M13" (8) at WorldLocation2 49536 and "Marauder Wave 1/2" (4733, 4734, same anchor) (derived). Eight WorldLocation2 rows of world 1319 that no objective uses lie within 30 m of that anchor (17257-17260, 17313-17316): two waves of four. A raider on each is a guess about what the rows are (position derived, assignment guess)')
     leader = wl(49537)
     add(3, 23454, 'Novaburn Leader (Plunderer)', leader, deg_facing(leader, wl(49538)),
         'Objective 4700 "Kill the Novaburn Leader" at WorldLocation2 49537 (derived); there is no leader creature, a Plunderer stands in (guess)', 'guess', role='elite', encounter='novaburn_leader')
@@ -216,6 +250,29 @@ def m13_spawns():
     add(6, 11470, 'Shiphand Shuttle', [shuttle[0] + 6, shuttle[1], shuttle[2]], 270.0,
         'Creature2 11470 "Shiphand Shuttle"; next to Milo (guess)')
     return spawns
+
+
+# The open-world doors to the expedition: Creature2 rows "W1319 - Transport to Steady Traveler" (entity
+# type 14, InstancePortal 15 Dominion / 29 Exile, levels 12-16), spawned in the static spawn data of
+# Algoroc (world 51) and Auroria (world 22). Found by listing the Creature2 rows that name W1319.
+M13_PORTALS = [
+    {"kind": "open_world_portal", "label": "W1319 - Transport to Steady Traveler (Exile), Algoroc", "world_id": 51,
+     "creature_id": 36642, "instance_portal_id": 29, "position": [4367.97, -1057.19, -3978.62], "yaw": -40.2,
+     "source": "derived",
+     "basis": "creature_spawns.json world 51 (object spawns): Creature2 36642 'W1319 - Transport to Steady Traveler (Exile)', entity type 14, InstancePortal 29 'Steady Traveler' levels 12-16"},
+    {"kind": "open_world_portal", "label": "Exile Transport to Steady Traveler - W1319 - Quest Object, Algoroc", "world_id": 51,
+     "creature_id": 51805, "instance_portal_id": 29, "position": [3023.4, -932.8, -2943.56], "yaw": -78.4,
+     "source": "derived",
+     "basis": "creature_spawns.json world 51 (object spawns): Creature2 51805 'Exile Transport to Steady Traveler - W1319 - Quest Object - CM1', entity type 14, InstancePortal 29"},
+    {"kind": "open_world_portal", "label": "W1319 - Transport to Steady Traveler (Dominion), Auroria", "world_id": 22,
+     "creature_id": 23765, "instance_portal_id": 15, "position": [-4881.05, -930.88, -95.77], "yaw": 9.6,
+     "source": "derived",
+     "basis": "creature_spawns.json world 22 (object spawns): Creature2 23765 'W1319 - Transport to Steady Traveler (Dominion)', entity type 14, InstancePortal 15 'Steady Traveler' levels 12-16"},
+    {"kind": "open_world_portal", "label": "Transport to Steady Traveler - Ellevar - CM1 (Dominion), Auroria", "world_id": 22,
+     "creature_id": 51752, "instance_portal_id": 15, "position": [-2375.09, -770.31, -3383.74], "yaw": 11.5,
+     "source": "derived",
+     "basis": "creature_spawns.json world 22 (object spawns): Creature2 51752 'Transport to Steady Traveler - Ellevar - CM1', entity type 14, InstancePortal 15"},
+]
 
 
 def m13_doc():
@@ -246,19 +303,15 @@ def m13_doc():
             {"kind": "outpost", "label": "arrival on Outpost M-13 (the Steady Traveler's airlock leads here)", "world_id": 1319,
              "world_location_id": 33042, "position": [round(c, 2) for c in wl(33042)], "yaw": 0.0, "source": "guess",
              "basis": "WorldLocation2 33042 is where objective 1440 sends the players first (derived); using it as the airlock's far side is a guess"}
-        ],
+        ] + M13_PORTALS,
         "objectives": [],
         "spawns": m13_spawns(),
-        "encounters": [
-            {"id": "rorgh", "name": "\"Ransacker\" Rorgh", "objective_id": 254, "creature_id": {"normal": 23455}, "role": "boss",
-             "source": "derived", "basis": "Creature2 23455, objective 254 (difficulty 5 = boss tier)", "abilities": []},
-            {"id": "hive_queen", "name": "Hive Queen", "objective_id": 257, "creature_id": {"normal": 23513}, "role": "boss",
-             "source": "derived", "basis": "Creature2 23513, objective 257 (difficulty 5)", "abilities": []}
-        ],
+        "encounters": ENCOUNTERS_M13,
         "phases": {"event_id": 108, "basis": "Designed rooms (expedition_definitions.py): see public_event_definitions.json phase_on", "counts": {}},
         "notes": [
-            "No open-world portal unit exists in the client data for Outpost M-13 (only Evil from the Ether's has one): it is entered through the group finder, !instance enter 1319 or the admin portal.",
-            "No exit portal either: players leave with the group finder's Leave button (ClientMatchingMatchLeave), !instance leave or the end of the match."
+            "Open-world doors: four Creature2 'Transport to Steady Traveler' portals (entity type 14) stand in the static spawn data of Algoroc (Exile) and Auroria (Dominion), InstancePortal 29 and 15, levels 12-16; the expedition is also entered through the group finder, !instance enter 1319 or the admin portal.",
+            "Exit portals exist as Creature2 rows (23596 'Return to Nexus', 23611 'Taxi to Deradune', 36660 'Taxi to Algoroc', InstancePortal 16) but no capture places them in the map: players leave with the group finder's Leave button (ClientMatchingMatchLeave), !instance leave or the end of the match.",
+            "Encounter scripts (script blocks of the encounters): tools/research/expedition_encounters.py."
         ],
         "sources": ["docs/raids/expeditions-and-shiphands.md"]
     }

@@ -142,9 +142,28 @@ defmodule BezgelorWorld.Application do
 
   @impl true
   def prep_stop(state) do
-    if Application.get_env(:bezgelor_world, :start_server, true),
-      do: Bezgelor.Events.emit(:server_stopped, %{server: :world, reason: :shutdown})
+    if Application.get_env(:bezgelor_world, :start_server, true) do
+      Bezgelor.Events.emit(:server_stopped, %{server: :world, reason: :shutdown})
+      announce_restart_to_queues()
+    end
 
     state
+  end
+
+  # The group finder's queues are in memory and a restart empties them: tell the
+  # players waiting in them, while their connections are still up (designed-values.md,
+  # "Matching (group finder) and expeditions").
+  defp announce_restart_to_queues do
+    case BezgelorWorld.Matching.Manager.announce_restart() do
+      %{queued: queued, in_matches: in_matches} when queued + in_matches > 0 ->
+        Logger.info("[Matching] restart: told #{queued} queued players and #{in_matches} players in matches")
+        # The notices are casts to the connections; let them go out before the sockets close.
+        Process.sleep(500)
+
+      _ ->
+        :ok
+    end
+  catch
+    kind, reason -> Logger.warning("[Matching] restart notice failed: #{inspect({kind, reason}, limit: 5)}")
   end
 end

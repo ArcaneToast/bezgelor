@@ -132,5 +132,25 @@ defmodule BezgelorWorld.Matching.Messages do
   @doc "ServerMatchingPvpInactivityAlert: the player is idle and will be removed in `ms`."
   def pvp_inactivity(ms), do: %W.ServerMatchingPvpInactivityAlert{remaining_time_ms: ms}
 
+  @doc """
+  The notice a restart sends (ServerRealmBroadcast, the centre-screen tier): the
+  queue is not kept across a restart (`Matching.Core.restart_notice/2`), so a
+  queued player is told to queue again, and a player in a match that it ends
+  with the server.
+  """
+  def restart_notice(:queue),
+    do:
+      W.ServerRealmBroadcast.new(
+        :medium,
+        "The server is restarting. Your place in the group finder queue is not kept: queue again when it is back."
+      )
+
+  def restart_notice(:match),
+    do:
+      W.ServerRealmBroadcast.new(
+        :medium,
+        "The server is restarting. Your group finder match ends with it: queue again when it is back."
+      )
+
   def none, do: @none
 end

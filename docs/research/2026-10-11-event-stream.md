@@ -132,10 +132,10 @@ in a player's own view and export; "staff" types never do.
 | `combat.resurrected` | combat | 1 |  | player | A dead player came back. `method` (here, holocrypt, spell, gm). |
 | `duel.started` | combat | 1 | duel | player | A duel started. Participants are both duellists. |
 | `duel.finished` | combat | 1 | duel | player | A duel ended. The actor is the winner (none on a draw); `loser_id`, `reason`, `duration_ms`. |
-| `encounter.phase` | combat | 1 |  | player | A scripted encounter changed phase. `name`, `phase` (the location columns: where). |
-| `encounter.defeated` | combat | 1 |  | player | A scripted encounter (boss) was defeated. `name`. |
-| `encounter.reset` | combat | 1 |  | player | A scripted encounter reset (a wipe or leash). `name`. |
-| `encounter.enrage` | combat | 1 |  | player | A scripted encounter enraged. `name`. |
+| `encounter.phase` | combat | 1 |  | player | A scripted encounter changed phase. `name`, `creature_id` (the boss), `world_id` and `instance_id` (where), `phase`, `health_pct`, `fight_ms`, `players` (in the zone); `from_phase`. |
+| `encounter.defeated` | combat | 1 |  | player | A scripted encounter (boss) was defeated. `name`, `creature_id` (the boss), `world_id` and `instance_id` (where), `phase`, `health_pct`, `fight_ms`, `players` (in the zone). |
+| `encounter.reset` | combat | 1 |  | player | A scripted encounter reset (a wipe or leash). `name`, `creature_id` (the boss), `world_id` and `instance_id` (where), `phase`, `health_pct`, `fight_ms`, `players` (in the zone). |
+| `encounter.enrage` | combat | 1 |  | player | A scripted encounter enraged. `name`, `creature_id` (the boss), `world_id` and `instance_id` (where), `phase`, `health_pct`, `fight_ms`, `players` (in the zone). |
 | `combat.cast` | combat | 2 | spell4 | player | A player cast a spell (client request accepted). Debug rows carry `spell4_id`, `target`. |
 | `combat.damage_dealt` | combat | 2 |  | player | Damage a player dealt (overkill excluded). Debug rows carry `target_type`, `target_id`, `spell4_id`. |
 | `combat.damage_taken` | combat | 2 |  | player | Damage a player took. Debug rows carry `source_type`, `source_id`. |

@@ -34,6 +34,17 @@ defmodule BezgelorWorld.Script.Encounter do
 
   Timers are named `{:ability, index}` and `:enrage`; an ability whose timer
   fires while the boss is casting tries again after `@busy_retry_ms`.
+
+  An ability with a `hazard` (see `EncounterSpec`) is cast by a creature
+  spawned on the chosen player's position (timer `{:hazard, tag}` despawns it),
+  because a spell's telegraph is placed where its caster stands.
+
+  ## Game events (F12)
+
+  `encounter.phase`, `encounter.enrage`, `encounter.reset` and
+  `encounter.defeated` go through `Bezgelor.Events.emit/2`, each with the
+  boss (`name`, `creature_id`), where (`world_id`, `instance_id`) and, for the
+  fight, `phase`, `health_pct`, `fight_ms` and `players` (those in the zone).
   """
 
   use BezgelorWorld.Script
@@ -73,7 +84,7 @@ defmodule BezgelorWorld.Script.Encounter do
     state = %{state(ctx) | engaged_at: now(ctx), entered: MapSet.new()}
     first = hd(spec.phases)
 
-    {phase_actions, state} = enter_phase(first, spec, state)
+    {phase_actions, state} = enter_phase(first, spec, state, ctx)
 
     enrage =
       case spec.enrage do
@@ -100,7 +111,7 @@ defmodule BezgelorWorld.Script.Encounter do
           |> Enum.filter(&(pct <= &1.health_below and not MapSet.member?(state.entered, &1.id)))
           |> List.last()
 
-        if next, do: enter_phase(next, spec, state), else: :ok
+        if next, do: enter_phase(next, spec, state, ctx), else: :ok
 
       _ ->
         :ok
@@ -121,19 +132,21 @@ defmodule BezgelorWorld.Script.Encounter do
         [{:timer, {:ability, index}, @busy_retry_ms}]
 
       true ->
-        cast = {:cast, :self, ability.spell4_id, resolve_target(ability.target, ctx)}
         again = if ability.every_ms, do: [{:timer, {:ability, index}, delay(ability.every_ms, ability.jitter_ms)}], else: []
-        [cast | again]
+        cast_actions(ability, ctx) ++ again
     end
   end
 
   def on_timer(:enrage, _data, ctx) do
     if state(ctx).phase do
       Logger.info("[Script] #{args(ctx).name} enrages", zone_id: ctx.world_id)
-      Bezgelor.Events.emit(:encounter_enrage, %{character_id: nil, name: args(ctx).name, world_id: ctx.world_id})
+      emit(:encounter_enrage, ctx)
       args(ctx).enrage.actions
     end
   end
+
+  # The hazard creature has had its cast: it goes.
+  def on_timer({:hazard, tag}, _data, _ctx), do: [{:despawn, {:spawned, tag}}]
 
   def on_timer(_name, _data, _ctx), do: :ok
 
@@ -143,10 +156,10 @@ defmodule BezgelorWorld.Script.Encounter do
 
     if state(ctx).phase do
       Logger.info("[Script] #{spec.name} reset (wipe or leash)", zone_id: ctx.world_id)
-      Bezgelor.Events.emit(:encounter_reset, %{character_id: nil, name: spec.name, world_id: ctx.world_id})
+      emit(:encounter_reset, ctx)
 
       despawn = if spec.despawn_on_reset, do: [{:despawn, :self}], else: []
-      {[{:cancel_timers}] ++ spec.on_reset ++ despawn, reset_state(state(ctx))}
+      {[{:cancel_timers}] ++ hazards_gone(spec) ++ spec.on_reset ++ despawn, reset_state(state(ctx))}
     end
   end
 
@@ -154,8 +167,8 @@ defmodule BezgelorWorld.Script.Encounter do
   def on_death(_killer, ctx) do
     spec = args(ctx)
     Logger.info("[Script] #{spec.name} defeated", zone_id: ctx.world_id)
-    Bezgelor.Events.emit(:encounter_defeated, %{character_id: nil, name: spec.name, world_id: ctx.world_id})
-    {[{:cancel_timers}] ++ spec.on_death, reset_state(state(ctx))}
+    emit(:encounter_defeated, ctx)
+    {[{:cancel_timers}] ++ hazards_gone(spec) ++ spec.on_death, reset_state(state(ctx))}
   end
 
   @impl true
@@ -164,7 +177,7 @@ defmodule BezgelorWorld.Script.Encounter do
 
     case Enum.find(spec.phases, &(&1.id == id)) do
       nil -> :ok
-      phase -> enter_phase(phase, spec, state(ctx))
+      phase -> enter_phase(phase, spec, state(ctx), ctx)
     end
   end
 
@@ -173,7 +186,7 @@ defmodule BezgelorWorld.Script.Encounter do
   defp reset_state(state), do: %{state | phase: nil, engaged_at: nil, entered: MapSet.new()}
 
   # Leave the current phase (its abilities' timers stop) and enter `phase`.
-  defp enter_phase(phase, spec, state) do
+  defp enter_phase(phase, spec, state, ctx) do
     stop =
       for a <- spec.abilities, state.phase != nil, active_in?(a, state.phase), not active_in?(a, phase.id),
           do: {:cancel_timer, {:ability, a.index}}
@@ -186,7 +199,7 @@ defmodule BezgelorWorld.Script.Encounter do
 
     if state.phase != nil do
       Logger.info("[Script] #{spec.name} enters phase #{phase.id} (from #{state.phase})")
-      Bezgelor.Events.emit(:encounter_phase, %{character_id: nil, name: spec.name, phase: phase.id})
+      emit(:encounter_phase, ctx, %{phase: phase.id, from_phase: state.phase})
     end
 
     {stop ++ start ++ phase.on_enter, %{state | phase: phase.id, entered: MapSet.put(state.entered, phase.id)}}
@@ -194,6 +207,63 @@ defmodule BezgelorWorld.Script.Encounter do
 
   defp active_in?(%{phases: nil}, _phase), do: true
   defp active_in?(%{phases: phases}, phase), do: phase in phases
+
+  # What an ability does when its timer fires.
+  defp cast_actions(%{hazard: nil} = ability, ctx),
+    do: [{:cast, :self, ability.spell4_id, resolve_target(ability.target, ctx)}]
+
+  defp cast_actions(%{hazard: hazard} = ability, ctx) do
+    with guid when is_integer(guid) <- resolve_target(ability.target, ctx),
+         %{position: position} <- Context.player(ctx, guid) do
+      tag = hazard_tag(ability)
+      opts =
+        [tag: tag, count: 1] ++
+          if(hazard.level, do: [level: hazard.level], else: []) ++
+          if(hazard.faction, do: [faction: hazard.faction], else: [])
+
+      [
+        {:spawn, hazard.creature, position, opts},
+        # A portal explodes; it does not fight (no aggro, no swings, nothing to kill).
+        {:set_flags, {:spawned, tag}, %{passive: true, stationary: true, invulnerable: true}},
+        {:auto_attack, {:spawned, tag}, false},
+        {:cast, {:spawned, tag}, ability.spell4_id, {:spawned, tag}},
+        {:timer, {:hazard, tag}, hazard.linger_ms}
+      ]
+    else
+      # Nobody to aim at: nothing explodes.
+      _ -> []
+    end
+  end
+
+  defp hazard_tag(ability), do: :"hazard_#{ability.index}"
+
+  defp hazards_gone(spec) do
+    for a <- spec.abilities, a.hazard != nil, do: {:despawn, {:spawned, hazard_tag(a)}}
+  end
+
+  # F12: the fight's events. The fields are the same for every type.
+  defp emit(type, ctx, extra \\ %{}) do
+    spec = args(ctx)
+    state = state(ctx)
+    {_, instance_id} = Context.zone(ctx)
+    owner = Context.owner(ctx)
+
+    attrs =
+      %{
+        character_id: nil,
+        name: spec.name,
+        creature_id: spec.creature_id,
+        world_id: ctx.world_id,
+        instance_id: instance_id,
+        phase: state.phase,
+        health_pct: owner && owner.health_pct,
+        fight_ms: state.engaged_at && max(now(ctx) - state.engaged_at, 0),
+        players: length(Context.players(ctx))
+      }
+      |> Map.merge(extra)
+
+    Bezgelor.Events.emit(type, attrs)
+  end
 
   defp busy?(ctx) do
     case ctx.owner && ctx.z.zone_creatures.creatures[ctx.owner] do
