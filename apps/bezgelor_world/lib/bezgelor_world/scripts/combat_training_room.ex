@@ -130,7 +130,7 @@ defmodule BezgelorWorld.Scripts.CombatTrainingRoom.Tanking do
 
   @impl true
   def on_add_to_map(_ctx),
-    do: {[{:set_flags, :self, %{passive: true, stationary: true}}], %{engaged?: false}}
+    do: {[{:set_flags, :self, %{passive: true, stationary: true}}, {:auto_attack, :self, false}], %{engaged?: false}}
 
   @impl true
   def on_threat_add(guid, ctx), do: engaged(guid, ctx)
