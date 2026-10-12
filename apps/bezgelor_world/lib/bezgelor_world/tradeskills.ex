@@ -206,7 +206,10 @@ defmodule BezgelorWorld.Tradeskills do
       # "You became a Weaponsmith" and the tiers it already has (achievement type 37)
       publish_tiers(cid, learn_id, 1, Rules.tier(learn_id, result.learned.xp))
 
-      {:ok, currency_packets ++ updates ++ cooldown_packets}
+      # The Novice tool of a gathering tradeskill (BezgelorWorld.Harvest.StarterTools)
+      tool_packets = BezgelorWorld.Harvest.StarterTools.grant(cid, learn_id)
+
+      {:ok, currency_packets ++ updates ++ cooldown_packets ++ tool_packets}
     else
       {:error, reason} = error ->
         Logger.warning("[Tradeskill] #{character[:name] || cid} can't learn #{learn_id} (drop #{drop_id}): #{reason}", character_id: cid)
