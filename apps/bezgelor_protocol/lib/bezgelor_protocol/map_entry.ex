@@ -25,7 +25,8 @@ defmodule BezgelorProtocol.MapEntry do
               BezgelorWorld.Spell.PlayerProperties,
               BezgelorWorld.SupplySatchel,
               BezgelorWorld.Tradeskills,
-              BezgelorWorld.Crafting
+              BezgelorWorld.Crafting,
+              BezgelorWorld.Account.TwoStepReward
             ]}
 
   alias BezgelorProtocol.AbilityPackets
