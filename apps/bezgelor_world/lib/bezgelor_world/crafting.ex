@@ -291,6 +291,9 @@ defmodule BezgelorWorld.Crafting do
     satchel_deltas = for {material, n} <- plan.satchel, do: {material_item(material), -n}
     EconomyEvents.items(cid, merge_deltas(Inventory.item_deltas(model) ++ satchel_deltas), :craft)
 
+    # Crafted items count for the tradeskill achievements (type 35)
+    if output_item != 0, do: BezgelorWorld.Progress.publish(cid, {:craft, output_item, output_count})
+
     finish = Map.get(order, :finish)
     discovery_packets = discover(cid, finish)
     ts = order.base.tradeSkillId

@@ -30,6 +30,8 @@ defmodule BezgelorWorld.Progress do
       {:reputation_gain, faction_id, amount, source}
       {:public_event, event_id, reward_tier}  a public event completed (tier 0-3)
       {:challenge, challenge_id, tiers, first_gold?}  a challenge completed
+      {:craft, item_id, count}                items crafted (BezgelorWorld.Crafting)
+      {:tradeskill_tier, tier_id}             a TradeskillTier reached (learning is tier 1)
 
   `achievement criteria` that no event feeds yet are listed in
   `BezgelorData.AchievementTypes` and the research doc.

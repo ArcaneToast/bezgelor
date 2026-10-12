@@ -95,6 +95,7 @@ defmodule BezgelorData.Store do
     :tradeskill_materials,
     :tradeskill_material_categories,
     :tradeskill_proficiencies,
+    :tradeskill_achievement_rewards,
     :item_tradeskill,
     :tradeskill_creatures,
     # Public events (client tables)
@@ -2274,6 +2275,9 @@ defmodule BezgelorData.Store do
       end,
       fn -> load_client_table(:tradeskill_proficiencies, "TradeskillProficiency.json", "tradeskillproficiency") end,
       fn -> load_client_table(:item_tradeskill, "Item2Tradeskill.json", "item2tradeskill") end,
+      fn ->
+        load_client_table(:tradeskill_achievement_rewards, "TradeskillAchievementReward.json", "tradeskillachievementreward")
+      end,
       fn -> load_client_table(:tradeskill_creatures, "TradeskillCreatures.json", "tradeskillcreatures") end,
       # Public events data (client tables)
       fn -> load_client_table(:public_events, "public_events.json", "publicevent") end,

@@ -343,6 +343,10 @@ TABLE_CONFIG = {
     'TradeskillMaterialCategory.tbl': {'output': 'TradeskillMaterialCategory.json',
                                        'key': 'tradeskillmaterialcategory',
                                        'transform': lambda records: records, 'compact': True},
+    # Tradeskill achievement rewards: talent points and schematics
+    'TradeskillAchievementReward.tbl': {'output': 'TradeskillAchievementReward.json',
+                                        'key': 'tradeskillachievementreward',
+                                        'transform': lambda records: records, 'compact': True},
     'TradeskillProficiency.tbl': {'output': 'TradeskillProficiency.json', 'key': 'tradeskillproficiency',
                                   'transform': lambda records: records, 'compact': True},
     # The items that are crafting additives or catalysts (Item2.tradeskillAdditiveId,

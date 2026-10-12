@@ -33,7 +33,11 @@ defmodule BezgelorWorld.Tradeskills.FlowTest do
 
   # Every packet must encode (item reasons, widths) as the handler would send it.
   defp encodes!(packets) do
-    for p <- packets, do: assert({_op, bin} = BezgelorWorld.Housing.encode(p)) && is_binary(bin)
+    for p <- packets do
+      {op, bin} = BezgelorWorld.Housing.encode(p)
+      assert is_atom(op) and is_binary(bin)
+    end
+
     packets
   end
 
@@ -221,6 +225,35 @@ defmodule BezgelorWorld.Tradeskills.FlowTest do
       assert count(cid, 81_821) == 15
       assert SupplySatchel.load(cid) == %{165 => 15}
       assert {:error, :not_enough} = Moves.from_satchel(c, %{material_id: 165, amount: 99, location: 1, bag_index: 0})
+    end
+  end
+
+  describe "talents and tradeskill achievements" do
+    test "crafting feeds achievement type 35; its reward gives a talent point and a schematic", %{character: c, cid: cid} do
+      assert BezgelorWorld.Progress.Engine.probes({:craft, 14_838, 4}) == [{:craft_item, 14_838, 0, 4}]
+      assert BezgelorWorld.Progress.Engine.probes({:tradeskill_tier, 34}) == [{:tradeskill_tier, 34, 0, 1}]
+      assert %{kind: :craft_item} = BezgelorData.AchievementTypes.info(35)
+
+      {:ok, _} = Tradeskills.learn(c, @technologist, 0)
+      # 1471: "craft 3 x 14838" (Technologist): 1 talent point, schematic 2954
+      packets = Tradeskills.achievement_reward(cid, 1471)
+      assert Enum.any?(packets, &match?(%P.ServerProfessionUpdate{profession: %{tradeskill_id: @technologist, talent_points: 1}}, &1))
+      assert Enum.any?(packets, &match?(%P.ServerSchematicAddLearned{schematic_id: 2954}, &1))
+      assert Tradeskills.achievement_reward(cid, 1) == []
+    end
+
+    test "pick and reset talents through the database", %{character: c, cid: cid} do
+      {:ok, _} = Tradeskills.learn(c, @weaponsmith, 0)
+      assert {:error, :not_enough_points} = Tradeskills.pick_talent(c, @weaponsmith, 360)
+      Db.put_tradeskill(cid, @weaponsmith, %{talent_points: 3})
+      assert {:ok, [%P.ServerProfessionUpdate{profession: %{talents: [360 | _]}} = u]} = Tradeskills.pick_talent(c, @weaponsmith, 360)
+      encodes!([u])
+      assert {:error, :insufficient_funds} = Tradeskills.reset_talents(c, @weaponsmith)
+      {:ok, _} = BezgelorDb.Inventory.modify_currency(cid, :gold, 150)
+      assert {:ok, packets} = Tradeskills.reset_talents(c, @weaponsmith)
+      encodes!(packets)
+      assert BezgelorDb.Inventory.get_currency(cid, :gold) == 50
+      assert %{talents: []} = Enum.find(Tradeskills.list(cid), &(&1.tradeskill_id == @weaponsmith))
     end
   end
 end

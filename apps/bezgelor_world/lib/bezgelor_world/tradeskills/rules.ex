@@ -207,6 +207,62 @@ defmodule BezgelorWorld.Tradeskills.Rules do
     end
   end
 
+  # -- talents (the tech tree) ----------------------------------------------------
+
+  @doc """
+  ClientTradeskillPickTalent: pick TradeskillBonus `bonus_id` in its talent
+  tier (the tier is found from the bonus, so the message's tier number is
+  only checked when it disagrees). A tier unlocks when the tradeskill's
+  talent points reach its `pointsToUnlock` (points are not spent, as the
+  client's TradeskillTalents.lua compares them); one pick per tier, changed
+  only by a reset. Returns `{:ok, entry}` or `{:error, reason}`.
+  """
+  @spec pick_talent(tradeskill(), non_neg_integer()) :: {:ok, tradeskill()} | {:error, atom()}
+  def pick_talent(%{tradeskill_id: ts} = entry, bonus_id) do
+    tiers = Data.talent_tiers(ts)
+
+    case Enum.find_index(tiers, &(bonus_id in Data.tier_bonuses(&1))) do
+      nil ->
+        {:error, :unknown_talent}
+
+      index ->
+        tier = Enum.at(tiers, index)
+        talents = pad(Map.get(entry, :talents, []), max(length(tiers), index + 1))
+
+        cond do
+          not entry.active -> {:error, :not_active}
+          Map.get(entry, :talent_points, 0) < tier.pointsToUnlock -> {:error, :not_enough_points}
+          Enum.at(talents, index) != 0 -> {:error, :tier_already_picked}
+          true -> {:ok, %{entry | talents: List.replace_at(talents, index, bonus_id)}}
+        end
+    end
+  end
+
+  @doc """
+  ClientTradeskillResetTalents: clear every pick. Costs the `respecCost` of the
+  highest talent tier picked (designed reading of
+  `CraftingLib.GetTradeskillTalentRespecCost`); nothing to reset is refused.
+  `{:ok, entry, cost}` or `{:error, reason}`.
+  """
+  @spec reset_talents(tradeskill(), non_neg_integer()) :: {:ok, tradeskill(), non_neg_integer()} | {:error, atom()}
+  def reset_talents(%{tradeskill_id: ts} = entry, credits) do
+    talents = Map.get(entry, :talents, [])
+    tiers = Data.talent_tiers(ts)
+
+    picked =
+      for {bonus, i} <- Enum.with_index(talents), bonus != 0, tier = Enum.at(tiers, i), tier != nil, do: tier
+
+    cost = picked |> Enum.map(& &1.respecCost) |> Enum.max(fn -> 0 end)
+
+    cond do
+      picked == [] -> {:error, :nothing_to_reset}
+      cost > credits -> {:error, :insufficient_funds}
+      true -> {:ok, %{entry | talents: []}, cost}
+    end
+  end
+
+  defp pad(list, n), do: list |> Enum.concat(List.duplicate(0, n)) |> Enum.take(max(n, length(list)))
+
   # -- packets -------------------------------------------------------------------
 
   @doc "The profession map ServerProfessionsLoad / ServerProfessionUpdate carry for an entry."

@@ -176,6 +176,9 @@ defmodule BezgelorWorld.Tradeskills do
         for t <- result.tradeskills, t.tradeskill_id in [learn_id, drop_id],
             do: %P.ServerProfessionUpdate{profession: Rules.profession(t)}
 
+      # "You became a Weaponsmith" and the tiers it already has (achievement type 37)
+      publish_tiers(cid, learn_id, 1, Rules.tier(learn_id, result.learned.xp))
+
       {:ok, currency_packets ++ updates ++ cooldown_packets}
     else
       {:error, reason} = error ->
@@ -185,12 +188,13 @@ defmodule BezgelorWorld.Tradeskills do
     end
   end
 
-  defp pay(_cid, 0), do: {:ok, []}
+  defp pay(cid, cost, reason \\ :tradeskill_relearn)
+  defp pay(_cid, 0, _reason), do: {:ok, []}
 
-  defp pay(cid, cost) do
+  defp pay(cid, cost, reason) do
     case BezgelorDb.Inventory.modify_currency(cid, :gold, -cost) do
       {:ok, currency} ->
-        BezgelorWorld.EconomyEvents.currency(cid, @currency_credits, -cost, currency.gold, :tradeskill_relearn)
+        BezgelorWorld.EconomyEvents.currency(cid, @currency_credits, -cost, currency.gold, reason)
         {:ok, [ServerCombatReward.currency(@currency_credits, currency.gold)]}
 
       {:error, :insufficient_funds} ->
@@ -225,6 +229,7 @@ defmodule BezgelorWorld.Tradeskills do
           :telemetry.execute([:bezgelor, :tradeskill, :xp], %{amount: gained}, %{tradeskill_id: tradeskill_id, source: source})
 
           if new_tier > old_tier do
+            publish_tiers(cid, tradeskill_id, old_tier + 1, new_tier)
             Events.emit(:tradeskill_tier_reached, %{character_id: cid, tradeskill_id: tradeskill_id, tier: new_tier, xp: entry.xp})
             Logger.info("[Tradeskill] Character #{cid} reached #{Data.name(tradeskill_id)} tier #{new_tier}", character_id: cid)
           end
@@ -234,6 +239,90 @@ defmodule BezgelorWorld.Tradeskills do
           {0, []}
         end
     end
+  end
+
+  # Tiers reached go to the progression feed (TradeskillTier ids).
+  defp publish_tiers(cid, tradeskill_id, from, to) do
+    for tier <- Data.tiers(tradeskill_id), tier.tier >= from and tier.tier <= to,
+        do: BezgelorWorld.Progress.publish(cid, {:tradeskill_tier, tier.id})
+
+    :ok
+  end
+
+  # -- talents ---------------------------------------------------------------------
+
+  @doc "ClientTradeskillPickTalent: `{:ok, packets}` (ServerProfessionUpdate) or `{:error, reason}`."
+  @spec pick_talent(map(), non_neg_integer(), non_neg_integer()) :: {:ok, [struct()]} | {:error, atom()}
+  def pick_talent(%{id: cid}, tradeskill_id, bonus_id) do
+    with %{} = entry <- Enum.find(list(cid), &(&1.tradeskill_id == tradeskill_id)) || {:error, :not_known},
+         {:ok, entry} <- Rules.pick_talent(entry, bonus_id) do
+      Db.put_tradeskill(cid, tradeskill_id, %{talents: entry.talents})
+      Logger.info("[Tradeskill] Character #{cid} picked talent #{bonus_id} in #{Data.name(tradeskill_id)}", character_id: cid)
+      :telemetry.execute([:bezgelor, :tradeskill, :talent], %{count: 1}, %{tradeskill_id: tradeskill_id})
+      {:ok, [%P.ServerProfessionUpdate{profession: Rules.profession(entry)}]}
+    else
+      {:error, reason} = error ->
+        Logger.warning("[Tradeskill] Character #{cid} talent #{bonus_id} in #{tradeskill_id} refused: #{reason}", character_id: cid)
+        Events.emit(:tradeskill_refused, %{character_id: cid, reason: reason, tradeskill_id: tradeskill_id})
+        error
+    end
+  end
+
+  @doc "ClientTradeskillResetTalents: `{:ok, packets}` or `{:error, reason}`."
+  @spec reset_talents(map(), non_neg_integer()) :: {:ok, [struct()]} | {:error, atom()}
+  def reset_talents(%{id: cid}, tradeskill_id) do
+    with %{} = entry <- Enum.find(list(cid), &(&1.tradeskill_id == tradeskill_id)) || {:error, :not_known},
+         {:ok, entry, cost} <- Rules.reset_talents(entry, BezgelorDb.Inventory.get_currency(cid, :gold)),
+         {:ok, currency_packets} <- pay(cid, cost, :tradeskill_respec) do
+      Db.put_tradeskill(cid, tradeskill_id, %{talents: []})
+      Logger.info("[Tradeskill] Character #{cid} reset #{Data.name(tradeskill_id)} talents (#{cost})", character_id: cid)
+      {:ok, currency_packets ++ [%P.ServerProfessionUpdate{profession: Rules.profession(entry)}]}
+    else
+      {:error, reason} = error ->
+        Logger.warning("[Tradeskill] Character #{cid} talent reset in #{tradeskill_id} refused: #{reason}", character_id: cid)
+        Events.emit(:tradeskill_refused, %{character_id: cid, reason: reason, tradeskill_id: tradeskill_id})
+        error
+    end
+  end
+
+  @doc """
+  A tradeskill achievement completed (the progression feed's effect): its
+  TradeskillAchievementReward talent points go to its tradeskill and its
+  schematics are taught. Returns the packets for the client.
+  """
+  @spec achievement_reward(integer(), non_neg_integer()) :: [struct()]
+  def achievement_reward(cid, achievement_id) do
+    case Data.achievement_reward(achievement_id) do
+      nil ->
+        []
+
+      reward ->
+        points_packets =
+          with ts when is_integer(ts) <- reward.tradeskill_id,
+               true <- reward.talent_points > 0,
+               %{} = entry <- Enum.find(list(cid), &(&1.tradeskill_id == ts)) do
+            entry = %{entry | talent_points: entry.talent_points + reward.talent_points}
+            Db.put_tradeskill(cid, ts, %{talent_points: entry.talent_points})
+            Logger.info("[Tradeskill] Character #{cid} earned #{reward.talent_points} #{Data.name(ts)} talent point(s)", character_id: cid)
+            [%P.ServerProfessionUpdate{profession: Rules.profession(entry)}]
+          else
+            _ -> []
+          end
+
+        schematic_packets =
+          Enum.flat_map(reward.schematics, fn s ->
+            case teach_schematic(cid, s, :achievement) do
+              {:ok, packets} -> packets
+              _ -> []
+            end
+          end)
+
+        points_packets ++ schematic_packets
+    end
+  rescue
+    error ->
+      Logger.error("[Tradeskill] Achievement #{achievement_id} reward for #{cid} failed: #{Exception.message(error)}")
+      []
   end
 
   # -- schematics ------------------------------------------------------------------

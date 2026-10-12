@@ -9,6 +9,7 @@ defmodule BezgelorWorld.Tradeskills.Commands do
     * `!tradeskill xp <id> <xp>` - set a tradeskill's XP (makes it known and active)
     * `!tradeskill schematic <id>` - teach a schematic
     * `!tradeskill satchel <itemId> <count>` - put a material in the supply satchel
+    * `!tradeskill points <id> <n>` - set a tradeskill's talent points
     * `!tradeskill cooldown` - clear the relearn cooldown
 
   Changes that the client must see (XP, learning) are followed by a fresh
@@ -23,7 +24,7 @@ defmodule BezgelorWorld.Tradeskills.Commands do
 
   require Logger
 
-  @usage "Usage: !tradeskill [info] | learn <id> [dropId] | xp <id> <xp> | schematic <id> | satchel <itemId> <count> | cooldown"
+  @usage "Usage: !tradeskill [info] | learn <id> [dropId] | xp <id> <xp> | schematic <id> | satchel <itemId> <count> | points <id> <n> | cooldown"
 
   @doc "Run `!tradeskill <args>`."
   @spec run([String.t()], map()) :: {list(), map()}
@@ -83,6 +84,11 @@ defmodule BezgelorWorld.Tradeskills.Commands do
         BezgelorWorld.EconomyEvents.items(cid, [{int(item), added}], :gm)
         {encode_all(packets) ++ system("#{added} x #{item} in the satchel."), state}
     end
+  end
+
+  defp do_run(["points", id, n], character, state) do
+    BezgelorDb.Tradeskills.put_tradeskill(character.id, int(id), %{talent_points: max(int(n), 0)})
+    {encode_all([Tradeskills.professions_load(character.id)]) ++ system("#{Data.name(int(id))} talent points set."), state}
   end
 
   defp do_run(["cooldown"], character, state) do

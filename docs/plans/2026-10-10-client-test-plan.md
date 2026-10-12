@@ -529,7 +529,8 @@ checklist"). In short:
    satchel, XP; refused without the tradeskill; respawn in 3-5 minutes.
 4. Craft Yellowbell Serum (Technologist) at the station; a cooking grid craft
    (cursor, additives, hot/cold, discovery); a Weaponsmith circuit craft.
-5. Relog mid-craft (resume); portal tabs; the Fallen Trees of "A Fiery
+5. Talents (`!tradeskill points 1 6`): pick, refuse a second pick, reset.
+6. Relog mid-craft (resume); portal tabs; the Fallen Trees of "A Fiery
    Escape" (#91).
 
 ## Not in this round

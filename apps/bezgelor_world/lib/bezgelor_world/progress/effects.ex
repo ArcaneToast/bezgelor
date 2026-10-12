@@ -81,6 +81,13 @@ defmodule BezgelorWorld.Progress.Effects do
 
   defp effect({:log, level, message}, _ctx), do: Logger.log(level, message)
 
+  defp effect({:tradeskill_reward, achievement_id}, ctx) do
+    for packet <- BezgelorWorld.Tradeskills.achievement_reward(ctx.character_id, achievement_id),
+        do: effect({:send, packet}, ctx)
+
+    :ok
+  end
+
   # Achievements, titles and reputation changes go on the event stream (which fires the
   # same telemetry events); other engine telemetry (title.set) stays telemetry only.
   @stream_events %{

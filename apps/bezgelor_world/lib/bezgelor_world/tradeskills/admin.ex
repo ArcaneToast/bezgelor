@@ -38,7 +38,9 @@ defmodule BezgelorWorld.Tradeskills.Admin do
             xp: t.xp,
             next_tier_xp: next && next.requiredXp,
             active: t.active,
-            kind: kind(t.tradeskill_id)
+            kind: kind(t.tradeskill_id),
+            talent_points: t.talent_points,
+            talents: Enum.reject(t.talents || [], &(&1 == 0))
           }
         end,
       schematics:

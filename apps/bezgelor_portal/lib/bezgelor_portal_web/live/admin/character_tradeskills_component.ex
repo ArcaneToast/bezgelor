@@ -43,7 +43,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterTradeskillsComponent do
 
       <table class="table table-sm" id="tradeskill-list">
         <thead>
-          <tr><th>Tradeskill</th><th>Kind</th><th>Tier</th><th>XP</th><th>State</th></tr>
+          <tr><th>Tradeskill</th><th>Kind</th><th>Tier</th><th>XP</th><th>Talents</th><th>State</th></tr>
         </thead>
         <tbody>
           <tr :for={t <- @data.tradeskills} id={"tradeskill-#{t.id}"}>
@@ -51,6 +51,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterTradeskillsComponent do
             <td>{t.kind}</td>
             <td>{t.tier}</td>
             <td>{t.xp}{if t.next_tier_xp, do: " / #{t.next_tier_xp}"}</td>
+            <td>{t.talent_points} points{if t.talents != [], do: ", picks #{Enum.join(t.talents, ", ")}"}</td>
             <td>{if t.active, do: "active", else: "dropped (progress kept)"}</td>
           </tr>
         </tbody>

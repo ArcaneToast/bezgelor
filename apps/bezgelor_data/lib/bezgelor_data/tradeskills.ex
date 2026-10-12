@@ -316,6 +316,36 @@ defmodule BezgelorData.Tradeskills do
     end
   end
 
+  # -- achievements ----------------------------------------------------------------
+
+  @doc """
+  The reward of a tradeskill achievement (TradeskillAchievementReward):
+  `%{talent_points, schematics, tradeskill_id}` or nil. The tradeskill is the
+  one whose Tradeskill or TradeskillTier row has the achievement's category.
+  """
+  @spec achievement_reward(non_neg_integer()) :: map() | nil
+  def achievement_reward(achievement_id) do
+    with %{} = r <- Enum.find(Store.list(:tradeskill_achievement_rewards), &(&1.achievementId == achievement_id)),
+         {:ok, %{achievementCategoryId: category}} <- Store.get(:achievements, achievement_id) do
+      %{
+        talent_points: r.talentPoints,
+        schematics: for(i <- 0..7, s = Map.get(r, :"tradeSkillSchematicId0#{i}", 0), s != 0, do: s),
+        tradeskill_id: category_tradeskill(category)
+      }
+    else
+      _ -> nil
+    end
+  end
+
+  defp category_tradeskill(0), do: nil
+
+  defp category_tradeskill(category) do
+    case Enum.find(Store.list(:tradeskill_tiers), &(&1.achievementCategoryId == category)) do
+      %{tradeSkillId: ts} -> ts
+      nil -> Enum.find_value(tradeskills(), &(&1.achievementCategoryId == category && &1.id))
+    end
+  end
+
   # -- talents ---------------------------------------------------------------------
 
   @doc "The TradeskillTalentTier rows of a tradeskill, in tree order (by points to unlock, then id)."

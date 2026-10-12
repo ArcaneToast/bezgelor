@@ -89,4 +89,25 @@ defmodule BezgelorWorld.Tradeskills.RulesTest do
       assert Rules.harvest_xp(nil, nil) == 0
     end
   end
+
+  describe "talents" do
+    # Weaponsmith talent tiers: 1074 (3 points: bonuses 359, 360, 361), 1075 (6 points: 306, 308, 303)
+    test "a pick needs the tier's points, one per tier" do
+      w = %{t(@weaponsmith) | talent_points: 3}
+      assert {:ok, %{talents: [360 | _]} = w} = Rules.pick_talent(w, 360)
+      assert {:error, :tier_already_picked} = Rules.pick_talent(w, 359)
+      assert {:error, :not_enough_points} = Rules.pick_talent(w, 306)
+      assert {:error, :unknown_talent} = Rules.pick_talent(w, 1)
+      assert {:ok, %{talents: [360, 306 | _]}} = Rules.pick_talent(%{w | talent_points: 6}, 306)
+      assert {:error, :not_active} = Rules.pick_talent(%{t(@weaponsmith, 0, false) | talent_points: 9}, 360)
+    end
+
+    test "a reset costs the highest picked tier's respecCost" do
+      {:ok, w} = Rules.pick_talent(%{t(@weaponsmith) | talent_points: 6}, 360)
+      {:ok, w} = Rules.pick_talent(w, 306)
+      assert {:error, :insufficient_funds} = Rules.reset_talents(w, 199)
+      assert {:ok, %{talents: []}, 200} = Rules.reset_talents(w, 200)
+      assert {:error, :nothing_to_reset} = Rules.reset_talents(t(@weaponsmith), 1000)
+    end
+  end
 end

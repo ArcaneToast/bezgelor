@@ -27,8 +27,8 @@ defmodule BezgelorWorld.Handler.TradeskillHandler do
   - crafting: `BezgelorWorld.Crafting` (auto-craft, start, additive,
     complete, abandon);
   - the supply satchel: `BezgelorWorld.SupplySatchel.Moves`;
-  - talents (ClientTradeskillPickTalent / ResetTalents): refused and logged,
-    the talent tree is not built yet.
+  - talents (ClientTradeskillPickTalent / ResetTalents):
+    `BezgelorWorld.Tradeskills.pick_talent/3`, `reset_talents/2`.
   """
 
   import BezgelorWorld.Handler.TradeskillHandler.Macros
@@ -94,11 +94,11 @@ defmodule BezgelorWorld.Handler.TradeskillHandler do
   def run(ctx, :client_tradeskill_learn, %{learn: learn, drop: drop}),
     do: Tradeskills.learn(ctx.character, learn, drop)
 
-  def run(ctx, opcode, message) when opcode in [:client_tradeskill_pick_talent, :client_tradeskill_reset_talents] do
-    Logger.warning("[Tradeskill] #{ctx.character[:name]} #{opcode} #{inspect(message)}: refused, the talent tree is not built yet")
-    Bezgelor.Events.emit(:tradeskill_refused, %{character_id: ctx.character.id, reason: :talents_not_built})
-    {:error, :talents_not_built}
-  end
+  def run(ctx, :client_tradeskill_pick_talent, %{tradeskill_id: ts, bonus_id: bonus}),
+    do: Tradeskills.pick_talent(ctx.character, ts, bonus)
+
+  def run(ctx, :client_tradeskill_reset_talents, %{tradeskill_id: ts}),
+    do: Tradeskills.reset_talents(ctx.character, ts)
 
   def run(ctx, :client_crafting_craft_item_auto_craft, message), do: Crafting.auto_craft(ctx, message)
   def run(ctx, :client_crafting_craft_item, message), do: Crafting.start(ctx, message)

@@ -2025,6 +2025,15 @@ prerequisites, the satchel stack limit 250 of RewardPropertyPremiumModifier
 - **Runecrafting and universal (Master Craftsman) schematics take any
   crafting station** (no engraving station or Master Craftsman is spawned).
   Where: `Crafting.station_ok?/3`. Status: designed.
+- **A talent reset costs the respecCost of the highest talent tier picked**
+  (the client asks the server for the cost; the table gives one per tier).
+  Where: `Tradeskills.Rules.reset_talents/2`. Status: designed.
+- **A talent pick's tier is the one holding the picked bonus**; the
+  message's tier number is not trusted. Where:
+  `Tradeskills.Rules.pick_talent/2`. Status: designed.
+- **Tradeskill achievement rewards go to the tradeskill whose TradeskillTier
+  (or Tradeskill) row has the achievement's category.** Where:
+  `BezgelorData.Tradeskills.achievement_reward/1`. Status: derived.
 - **At most 100 crafts per auto-craft message.** Where:
   `Crafting:@max_count`. Status: designed.
 - **Harvest nodes, mailboxes, bind points, portals and crafting stations
