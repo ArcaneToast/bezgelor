@@ -22,7 +22,7 @@ defmodule BezgelorWorld.Spell.Vital do
     * Focus (15) is Stat Focus (1), capped by property BaseFocusPool (5): the
       client's `GetMaxFocus` reads that property's value (unit property array
       at +0x5c0, 8 bytes each: 5 * 8 + 4 = +0x5ec, WildStar64.exe 0x14064a810).
-    * Spells and prerequisites test them (Rampage: Kinetic Energy >= 250;
+    * Spells and prerequisites test them (Rampage: Kinetic Energy > 250;
       Spell4 casterInnateRequirement) and spend them (Spell4 innateCostType /
       innateCost, see `costs/1`).
 
@@ -99,8 +99,9 @@ defmodule BezgelorWorld.Spell.Vital do
   end
 
   # casterInnateRequirementEval: 2 is "at least" (Rampage needs Kinetic Energy
-  # 2/250, and its prerequisite 19411 says the same with GreaterThanOrEqual,
-  # failing with "Not enough Kinetic Energy"). The other evals (0, 1, 3-9) mix
+  # 2/250; its prerequisite 19411 fails with "Not enough Kinetic Energy" and
+  # uses comparison 3, which the client's evaluator reads as "more than", so
+  # the two differ at exactly 250: see the semantic registry, prerequisites.json). The other evals (0, 1, 3-9) mix
   # with value ranges that aren't decoded yet; the client still checks them.
   @eval_at_least 2
 
