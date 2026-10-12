@@ -27,12 +27,12 @@ Data records: **reference 231, derived 9952, guess 944** (11127 records).
 | New player experience | 0 | 43 | 94 | 5 / 23 |
 | PvP | 2 | 12 | 18 | 24 / 63 |
 | Housing | 0 | 1 | 0 | 1 / 27 |
-| Crafting | 0 | 0 | 0 | 12 / 68 |
+| Crafting | 0 | 0 | 0 | 12 / 70 |
 | Economy and items | 1 | 2 | 5 | 17 / 156 |
 | Combat and classes | 0 | 0 | 0 | 16 / 113 |
 | Social | 0 | 0 | 0 | 12 / 93 |
 | Server and tooling | 0 | 0 | 0 | 4 / 71 |
-| **All** | 231 | 9952 | 944 | 132 / 936 |
+| **All** | 231 | 9952 | 944 | 132 / 938 |
 
 ## Instances and bosses
 
@@ -1316,9 +1316,9 @@ None.
 
 ### Chosen in code
 
-68 entries in the designed-values register: 12 guess or to tune, 36 designed with a stated basis, 0 deviations from NexusForever, 20 taken from the client.
+70 entries in the designed-values register: 12 guess or to tune, 37 designed with a stated basis, 0 deviations from NexusForever, 21 taken from the client.
 
-**Tradeskills, gathering and crafting**: 68 entries, 12 guess or to tune.
+**Tradeskills, gathering and crafting**: 70 entries, 12 guess or to tune.
 
 * Relearn cooldown 24 hours after a swap; a character's first swap has none. (designed; to tune)
 * Harvest yields (designed; to tune)
