@@ -179,6 +179,10 @@ time until the sweeper runs.
   auctions, each in its own transaction with `SKIP LOCKED`; a sweep killed
   in the middle, or failing inside one transaction, leaves the books
   balanced and the next sweep finds the rest.
+* The client sends 64-bit numbers, a column holds 63 bits: an id or an amount
+  beyond the database's range (or above 10^15 copper) is refused
+  (`NotFound`, `OrderTooBig`, `BidTooHigh`) before a query sees it, and the
+  reply still encodes.
 * Logout, teleport and death mid-action need nothing: no state lives on the
   connection except which window is open, which every request re-checks.
 * A deleted character's open orders and listings go with them (foreign key);
@@ -221,8 +225,8 @@ by the seeds; view to the Moderator role).
 |---|---|
 | `client_oracle/marketplace_packets_test.exs` (15) | every server message through the client's parser, truncation, decoded values |
 | `client_marketplace_test.exs` (11) | the nine client messages, every filter kind, hostile counts |
-| `bezgelor_db` `marketplace_matching_test.exs`, `marketplace_test.exs` (59) | price-time priority, partial fills, fees, Buy/Sell Now, cancel, expiry, interrupted sweeps, bids, outbids, buyouts, search and paging, conservation |
-| `bezgelor_world` `marketplace/marketplace_test.exs` (25) | the player's operations: bags, purse, results, notices to the other player, events, limits, access, the switches, the sweeper |
+| `bezgelor_db` `marketplace_matching_test.exs`, `marketplace_test.exs` (60) | price-time priority, partial fills, fees, Buy/Sell Now, cancel, expiry, interrupted sweeps, bids, outbids, buyouts, search and paging, conservation |
+| `bezgelor_world` `marketplace/marketplace_test.exs` (26) | the player's operations: bags, purse, results, notices to the other player, events, limits, access, the switches, the sweeper |
 | `marketplace_properties_test.exs` | **conservation** over random sequences (orders, matches, partial fills, cancels, listings, bids, buyouts, time jumps, sweeps killed after N ends) and over a failure inside a transaction; price-time and no-overfill properties |
 | `marketplace_concurrency_test.exs` | **real concurrency** on separate connections: two buyers of one listing (15 rounds), eight bidders at once, eight buyers on one book, a cancel racing a fill |
 | `e2e/marketplace_session_test.exs` | two headless clients (oracle on) in Thayd: list, search, bid, buy out, mail pushes; sell order, partial fill, fill, cancel |

@@ -2295,6 +2295,11 @@ that are the account's reward properties (RewardPropertyPremiumModifier).
   `Marketplace.set_disabled/1`): clients are told (`ServerMarketplaceStatus`),
   new orders, listings and bids are refused, open ones keep expiring; the
   switch is in memory and resets at a restart. Status: designed.
+- **A price, minimum bid, buyout or bid above 10^15 copper (a billion
+  platinum) is refused** (`OrderTooBig` / `BidTooHigh`), and an order or
+  auction id beyond a signed 64-bit integer is "not found": the client sends
+  unsigned 64-bit numbers and a column cannot hold them. Where:
+  `Db:@max_amount`, `Db:@max_id`. Status: designed.
 - **Marketplace events**: credits paid in are `currency.changed` with `sink:
   market`, what comes back by mail is collected as `source: market`; items sold
   or listed are `item.removed` with `sink: market`; fees are `market.fee`.
