@@ -152,7 +152,8 @@ defmodule BezgelorWorld.Script.Encounter do
       {:set_leash, :self, spec.leash_range},
       {:auto_attack, :self, spec.auto_attack}
     ] ++
-      if(spec.interrupt_armor, do: [{:set_interrupt_armor, :self, spec.interrupt_armor}], else: [])
+      if(spec.interrupt_armor, do: [{:set_interrupt_armor, :self, spec.interrupt_armor}], else: []) ++
+      if(spec.moo_spell, do: [{:set_flags, :self, %{moo_spell: spec.moo_spell}}], else: [])
   end
 
   @impl true
@@ -212,8 +213,20 @@ defmodule BezgelorWorld.Script.Encounter do
 
       true ->
         again = if ability.every_ms, do: [{:timer, {:ability, index}, delay(ability.every_ms, ability.jitter_ms)}], else: []
-        cast_actions(ability, ctx) ++ again
+        burst = burst_timers(ability)
+        cast_actions(ability, ctx) ++ again ++ burst
     end
+  end
+
+  # The rest of a burst (a spell cast again `count - 1` times, `every_ms` apart).
+  def on_timer({:burst, index, _n}, _data, ctx) do
+    spec = args(ctx)
+    state = state(ctx)
+    ability = Enum.at(spec.abilities, index)
+
+    if state.phase != nil and ability != nil and active_in?(ability, state.phase),
+      do: cast_actions(ability, ctx),
+      else: :ok
   end
 
   def on_timer(:enrage, _data, ctx) do
@@ -221,6 +234,19 @@ defmodule BezgelorWorld.Script.Encounter do
       Logger.info("[Script] #{args(ctx).name} enrages", zone_id: ctx.world_id)
       emit(:encounter_enrage, ctx)
       args(ctx).enrage.actions
+    end
+  end
+
+  # A timed phase (`set_phase_after` in a phase's actions: an interlude that ends by itself).
+  def on_timer({:enter_phase, id}, _data, ctx) do
+    spec = args(ctx)
+    state = state(ctx)
+
+    with phase when phase != nil <- Enum.find(spec.phases, &(&1.id == id)),
+         true <- state.phase != nil and not MapSet.member?(state.entered, id) do
+      enter_phase(phase, spec, state, ctx)
+    else
+      _ -> :ok
     end
   end
 
@@ -290,35 +316,66 @@ defmodule BezgelorWorld.Script.Encounter do
   defp active_in?(%{phases: nil}, _phase), do: true
   defp active_in?(%{phases: phases}, phase), do: phase in phases
 
-  # What an ability does when its timer fires.
+  defp burst_timers(%{burst: %{count: count, every_ms: every}, index: index}) when count > 1,
+    do: for(n <- 1..(count - 1), do: {:timer, {:burst, index, n}, n * every})
+
+  defp burst_timers(_ability), do: []
+
+  # What an ability does when its timer fires: the cast, then its own actions (adds that
+  # come with it, a fixate on the player it was aimed at).
+  # (an ability with no spell only does its actions: cages that come back, a wave of adds)
+  defp cast_actions(%{hazard: nil, spell4_id: nil} = ability, ctx),
+    do: extra(ability, resolve_target(ability.target, ctx), ctx)
+
   defp cast_actions(%{hazard: nil} = ability, ctx) do
+    target = resolve_target(ability.target, ctx)
     # A spell with a veteran row of its own (Thunder Cross 38786 / 63231).
     spell = if ability[:veteran_spell4_id] && difficulty(ctx) == "veteran", do: ability.veteran_spell4_id, else: ability.spell4_id
-    [{:cast, :self, spell, resolve_target(ability.target, ctx)}]
+    [{:cast, :self, spell, if(is_list(target), do: :target, else: target)}] ++ extra(ability, target, ctx)
   end
 
   defp cast_actions(%{hazard: hazard} = ability, ctx) do
-    with guid when is_integer(guid) <- resolve_target(ability.target, ctx),
-         %{position: position} <- Context.player(ctx, guid) do
+    targets = ability.target |> resolve_target(ctx) |> List.wrap()
+
+    positions =
+      for guid <- targets, is_integer(guid), %{position: position} <- [Context.player(ctx, guid)], do: position
+
+    if positions == [] do
+      # Nobody to aim at: nothing explodes.
+      []
+    else
       tag = hazard_tag(ability)
+
       opts =
         [tag: tag, count: 1] ++
           if(hazard.level, do: [level: hazard.level], else: []) ++
           if(hazard.faction, do: [faction: hazard.faction], else: [])
 
-      [
-        {:spawn, hazard.creature, position, opts},
-        # A portal explodes; it does not fight (no aggro, no swings, nothing to kill).
-        {:set_flags, {:spawned, tag}, %{passive: true, stationary: true, invulnerable: true}},
-        {:auto_attack, {:spawned, tag}, false},
-        {:cast, {:spawned, tag}, ability.spell4_id, {:spawned, tag}},
-        {:timer, {:hazard, tag}, hazard.linger_ms}
-      ]
-    else
-      # Nobody to aim at: nothing explodes.
-      _ -> []
+      spawns = for position <- positions, do: {:spawn, hazard.creature, position, opts}
+
+      spawns ++
+        [
+          # A portal explodes; it does not fight (no aggro, no swings, nothing to kill).
+          {:set_flags, {:spawned, tag}, %{passive: true, stationary: true, invulnerable: true}},
+          {:auto_attack, {:spawned, tag}, false},
+          {:cast, {:spawned, tag}, ability.spell4_id, {:spawned, tag}},
+          {:timer, {:hazard, tag}, hazard.linger_ms}
+        ] ++ extra(ability, List.first(targets), ctx)
     end
   end
+
+  # An ability's own actions; `:ability_target` / `:random_player` in a fixate are the player it was aimed at / any.
+  defp extra(%{actions: actions}, target, ctx) do
+    Enum.map(actions, fn
+      {:fixate, who, :ability_target, ms} -> {:fixate, who, aimed(target, ctx), ms}
+      {:fixate, who, :random_player, ms} -> {:fixate, who, aimed(resolve_target(:random_player, ctx), ctx), ms}
+      other -> other
+    end)
+  end
+
+  defp aimed(guid, _ctx) when is_integer(guid), do: guid
+  defp aimed([guid | _], _ctx) when is_integer(guid), do: guid
+  defp aimed(_other, _ctx), do: :target
 
   defp hazard_tag(ability), do: :"hazard_#{ability.index}"
 
@@ -347,7 +404,7 @@ defmodule BezgelorWorld.Script.Encounter do
       }
       |> Map.merge(extra)
 
-    Bezgelor.Events.emit(type, attrs)
+    if spec.events, do: Bezgelor.Events.emit(type, attrs)
   end
 
   defp busy?(ctx) do
@@ -363,6 +420,16 @@ defmodule BezgelorWorld.Script.Encounter do
 
   def resolve_target(:self, _ctx), do: :self
   def resolve_target(:target, _ctx), do: :target
+
+  def resolve_target(:all_players, ctx) do
+    case owner(ctx) do
+      %{position: position} ->
+        for p <- Context.players_in_range(ctx, position, EncounterSpec.random_player_range()), do: p.guid
+
+      nil ->
+        []
+    end
+  end
 
   def resolve_target(kind, ctx) when kind in [:random_player, :random_other, :nearest, :farthest] do
     case owner(ctx) do

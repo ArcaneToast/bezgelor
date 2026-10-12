@@ -2599,8 +2599,10 @@ defmodule BezgelorWorld.Zone.Instance do
         }
 
         # The cast bar stops; a Moment of Opportunity (Zone.CombatHooks).
+        moo_spell = get_in(state.zone_creatures.creatures, [guid, Access.key(:script_flags, %{}), :moo_spell])
+
         state =
-          case BezgelorWorld.Zone.CombatHooks.creature_interrupted(guid, pending, &send_to_players(state, &1, &2, nil)) do
+          case BezgelorWorld.Zone.CombatHooks.creature_interrupted(guid, pending, &send_to_players(state, &1, &2, nil), moo_spell) do
             nil -> state
             moo -> cast_for(state, guid, moo, now())
           end

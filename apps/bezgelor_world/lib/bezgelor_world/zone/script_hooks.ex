@@ -1549,6 +1549,11 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
        when is_number(x) and is_number(y) and is_number(z),
        do: List.duplicate(position, count)
 
+  # A list of positions: one creature on each (a boss's cages, an event's sphere lanes).
+  defp spawn_positions(_state, _key, [{x, y, z} | _] = positions, _count)
+       when is_number(x) and is_number(y) and is_number(z),
+       do: positions
+
   defp spawn_positions(state, key, :self, count),
     do: spawn_positions(state, key, {:around, :self, 0.0}, count)
 

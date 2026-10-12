@@ -70,6 +70,36 @@
    "basis": "WorldLocation2 40297 (yaw 182, i.e. facing into the dungeon) sits next to the quest receiver anchor 45073 and the public event anchor 18557 at the south end; players drop into the Blood Pit from here (reference: \"players drop in, so there is no retreat\", https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth).; instance start",
    "kind": "start",
    "world_id": 1336
+  },
+  {
+   "kind": "open_world_portal",
+   "label": "Enter the Ruins of Kel Voreth (Auroria)",
+   "world_id": 22,
+   "creature_id": 33528,
+   "instance_portal_id": 26,
+   "position": [
+    -756.65,
+    -794.98,
+    -435.66
+   ],
+   "yaw": 58.5,
+   "source": "derived",
+   "basis": "creature_spawns.json world 22: creature 33528 (entity type 14, InstancePortal 26 \"Enter the Ruins of Kel Voreth\", levels 22-25), rotation 1.021 rad; NF world DB Olyssia/Auroria.sql line 34443"
+  },
+  {
+   "kind": "exit_portal",
+   "label": "Leave the Ruins of Kel Voreth",
+   "world_id": 1336,
+   "creature_id": 40771,
+   "instance_portal_id": 42,
+   "position": [
+    -33.6,
+    -732.9,
+    1009.73
+   ],
+   "yaw": 137.2,
+   "source": "derived",
+   "basis": "Creature2 40771 \"e161 - Leave the Ruins of Kel Voreth - Portal\" (InstancePortal 42, portal type 3 = exit); placed at the unassigned anchor WL48146 beside Trogun (guess)"
   }
  ],
  "objectives": [
@@ -1627,7 +1657,7 @@
    ],
    "yaw": 0,
    "source": "guess",
-   "basis": "Creature2 32777 \"e444 - Blood Pit Gate - Door\"; closes behind the group as they drop in."
+   "basis": "Creature2 32777 \"e444 - Blood Pit Gate - Door\"; closes behind the group as they drop in. Not spawned: the geometry of the entry is unknown, the group drops into the pit (reference) and there is nothing to close."
   },
   {
    "creature_id": 32779,
@@ -1645,7 +1675,7 @@
   {
    "creature_id": 34155,
    "name": "Drokk Door",
-   "opens_on_objective": 446,
+   "opens_on_objective": null,
    "position": [
     483.71,
     -872.74,
@@ -1653,7 +1683,7 @@
    ],
    "yaw": 0,
    "source": "guess",
-   "basis": "Creature2 34155 \"[KV] e446 - Drokk - Door\"."
+   "basis": "Creature2 34155 \"[KV] e446 - Drokk - Door\"; open until the fight: it closes behind the group when Drokk is engaged (no retreat) and opens when he is down or the fight resets (guess)"
   },
   {
    "creature_id": 54221,
@@ -1666,7 +1696,7 @@
    ],
    "yaw": 0,
    "source": "guess",
-   "basis": "Creature2 54221 \"e446 - Drokk - Post Drokk Forcefield\"."
+   "basis": "Creature2 54221 \"e446 - Drokk - Post Drokk Forcefield\": closed until Drokk is down (guess); it stands between his room and the forges"
   }
  ],
  "spawns": [
@@ -1686,7 +1716,10 @@
    "encounter": "grond",
    "role": "boss",
    "source": "guess",
-   "basis": "Objective 444 anchor WorldLocation2 25145 (derived); Grond enters after 3 packs (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth).; Grond the Corpsemaker (boss 1)"
+   "basis": "Objective 444 anchor WorldLocation2 25145 (derived); Grond enters after 3 packs (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth).; Grond the Corpsemaker (boss 1) Grond enters after the three packs of the Blood Pit are down (objective 445): the event's phase 1 spawns him.",
+   "faction1": 691,
+   "faction2": 691,
+   "phase": 1
   },
   {
    "id": "kv-blood-pit-announcer",
@@ -1702,7 +1735,9 @@
    "yaw": 45.8,
    "role": "flavour",
    "source": "guess",
-   "basis": "Creature2 39945 \"e444 - Grond - Blood Pit Announcer\".; Blood Pit Announcer"
+   "basis": "Creature2 39945 \"e444 - Grond - Blood Pit Announcer\".; Blood Pit Announcer",
+   "faction1": 691,
+   "faction2": 691
   },
   {
    "id": "kv-gurka",
@@ -1720,7 +1755,9 @@
    "encounter": "gurka",
    "role": "miniboss",
    "source": "guess",
-   "basis": "Objective 453 anchor WorldLocation2 25403 r39 (derived); \"might not spawn on every run\" (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth).; Darkwitch Gurka (optional)"
+   "basis": "Objective 453 anchor WorldLocation2 25403 r39 (derived); \"might not spawn on every run\" (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth).; Darkwitch Gurka (optional)",
+   "faction1": 691,
+   "faction2": 691
   },
   {
    "id": "kv-drokk",
@@ -1738,7 +1775,9 @@
    "encounter": "drokk",
    "role": "boss",
    "source": "guess",
-   "basis": "Objective 446 anchor WorldLocation2 25324 (derived).; Slavemaster Drokk (boss 2)"
+   "basis": "Objective 446 anchor WorldLocation2 25324 (derived).; Slavemaster Drokk (boss 2)",
+   "faction1": 691,
+   "faction2": 691
   },
   {
    "id": "kv-drokk-console",
@@ -1755,7 +1794,9 @@
    "encounter": "drokk",
    "role": "object",
    "source": "guess",
-   "basis": "Creature2 51058 \"e446 - Drokk - Eldan Console\"; WL27869 is the room anchor furthest from the entrance (the green portal side, guess).; Eldan Console"
+   "basis": "Creature2 51058 \"e446 - Drokk - Eldan Console\"; WL27869 is the room anchor furthest from the entrance (the green portal side, guess).; Eldan Console",
+   "faction1": 219,
+   "faction2": 219
   },
   {
    "id": "kv-trogun",
@@ -1773,7 +1814,9 @@
    "encounter": "trogun",
    "role": "boss",
    "source": "guess",
-   "basis": "Objective 449 anchor WorldLocation2 25325 (derived); he starts at the forge (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth).; Forgemaster Trogun (final boss)"
+   "basis": "Objective 449 anchor WorldLocation2 25325 (derived); he starts at the forge (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth).; Forgemaster Trogun (final boss)",
+   "faction1": 691,
+   "faction2": 691
   },
   {
    "id": "kv-exit",
@@ -1789,7 +1832,11 @@
    "yaw": 137.2,
    "role": "portal",
    "source": "guess",
-   "basis": "Creature2 40771 (InstancePortal 42, type 3); placed at an unassigned forge anchor.; Leave the Ruins of Kel Voreth"
+   "basis": "Creature2 40771 (InstancePortal 42, type 3); placed at an unassigned forge anchor.; Leave the Ruins of Kel Voreth Entity type 14 (portal) with the display of the entrance portal 33528 (guess).",
+   "faction1": 219,
+   "faction2": 219,
+   "entity_type": 14,
+   "display_info": 22237
   },
   {
    "id": "kv-pit-1-1",
@@ -1806,7 +1853,9 @@
    "yaw": 0,
    "pack": "kv-pit-1",
    "source": "guess",
-   "basis": "Gladiator linked to 4 slaves; 3 packs before Grond (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Blood Pit Gladiator + 4 Blood Pit Slaves"
+   "basis": "Gladiator linked to 4 slaves; 3 packs before Grond (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Blood Pit Gladiator + 4 Blood Pit Slaves",
+   "faction1": 691,
+   "faction2": 691
   },
   {
    "id": "kv-pit-1-2",
@@ -1823,7 +1872,9 @@
    "yaw": 0,
    "pack": "kv-pit-1",
    "source": "guess",
-   "basis": "Gladiator linked to 4 slaves; 3 packs before Grond (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Blood Pit Gladiator + 4 Blood Pit Slaves"
+   "basis": "Gladiator linked to 4 slaves; 3 packs before Grond (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Blood Pit Gladiator + 4 Blood Pit Slaves",
+   "faction1": 691,
+   "faction2": 691
   },
   {
    "id": "kv-pit-1-3",
@@ -1840,7 +1891,9 @@
    "yaw": 0,
    "pack": "kv-pit-1",
    "source": "guess",
-   "basis": "Gladiator linked to 4 slaves; 3 packs before Grond (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Blood Pit Gladiator + 4 Blood Pit Slaves"
+   "basis": "Gladiator linked to 4 slaves; 3 packs before Grond (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Blood Pit Gladiator + 4 Blood Pit Slaves",
+   "faction1": 691,
+   "faction2": 691
   },
   {
    "id": "kv-pit-1-4",
@@ -1857,7 +1910,9 @@
    "yaw": 0,
    "pack": "kv-pit-1",
    "source": "guess",
-   "basis": "Gladiator linked to 4 slaves; 3 packs before Grond (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Blood Pit Gladiator + 4 Blood Pit Slaves"
+   "basis": "Gladiator linked to 4 slaves; 3 packs before Grond (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Blood Pit Gladiator + 4 Blood Pit Slaves",
+   "faction1": 691,
+   "faction2": 691
   },
   {
    "id": "kv-pit-1-5",
@@ -1874,7 +1929,9 @@
    "yaw": 0,
    "pack": "kv-pit-1",
    "source": "guess",
-   "basis": "Gladiator linked to 4 slaves; 3 packs before Grond (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Blood Pit Gladiator + 4 Blood Pit Slaves"
+   "basis": "Gladiator linked to 4 slaves; 3 packs before Grond (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Blood Pit Gladiator + 4 Blood Pit Slaves",
+   "faction1": 691,
+   "faction2": 691
   },
   {
    "id": "kv-pit-2-1",
@@ -1891,7 +1948,9 @@
    "yaw": 0,
    "pack": "kv-pit-2",
    "source": "guess",
-   "basis": "Necromancer with Raise the Dead (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Blood Pit Necromancer (+ skeletons she raises)"
+   "basis": "Necromancer with Raise the Dead (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Blood Pit Necromancer (+ skeletons she raises)",
+   "faction1": 691,
+   "faction2": 691
   },
   {
    "id": "kv-pit-3-1",
@@ -1908,7 +1967,9 @@
    "yaw": 0,
    "pack": "kv-pit-3",
    "source": "guess",
-   "basis": "Third arena pack (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Blood Pit Gladiator + 4 Blood Pit Slaves"
+   "basis": "Third arena pack (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Blood Pit Gladiator + 4 Blood Pit Slaves",
+   "faction1": 691,
+   "faction2": 691
   },
   {
    "id": "kv-pit-3-2",
@@ -1925,7 +1986,9 @@
    "yaw": 0,
    "pack": "kv-pit-3",
    "source": "guess",
-   "basis": "Third arena pack (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Blood Pit Gladiator + 4 Blood Pit Slaves"
+   "basis": "Third arena pack (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Blood Pit Gladiator + 4 Blood Pit Slaves",
+   "faction1": 691,
+   "faction2": 691
   },
   {
    "id": "kv-pit-3-3",
@@ -1942,7 +2005,9 @@
    "yaw": 0,
    "pack": "kv-pit-3",
    "source": "guess",
-   "basis": "Third arena pack (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Blood Pit Gladiator + 4 Blood Pit Slaves"
+   "basis": "Third arena pack (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Blood Pit Gladiator + 4 Blood Pit Slaves",
+   "faction1": 691,
+   "faction2": 691
   },
   {
    "id": "kv-pit-3-4",
@@ -1959,7 +2024,9 @@
    "yaw": 0,
    "pack": "kv-pit-3",
    "source": "guess",
-   "basis": "Third arena pack (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Blood Pit Gladiator + 4 Blood Pit Slaves"
+   "basis": "Third arena pack (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Blood Pit Gladiator + 4 Blood Pit Slaves",
+   "faction1": 691,
+   "faction2": 691
   },
   {
    "id": "kv-pit-3-5",
@@ -1976,7 +2043,9 @@
    "yaw": 0,
    "pack": "kv-pit-3",
    "source": "guess",
-   "basis": "Third arena pack (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Blood Pit Gladiator + 4 Blood Pit Slaves"
+   "basis": "Third arena pack (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Blood Pit Gladiator + 4 Blood Pit Slaves",
+   "faction1": 691,
+   "faction2": 691
   },
   {
    "id": "kv-ruins-1-1",
@@ -1993,7 +2062,9 @@
    "yaw": 0,
    "pack": "kv-ruins-1",
    "source": "guess",
-   "basis": "Objective 448 kills Mechano Slavers and their constructs inside WL25607 r160 (derived); pairing (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Enslaved Augmentor + Voreth Mechano Slaver"
+   "basis": "Objective 448 kills Mechano Slavers and their constructs inside WL25607 r160 (derived); pairing (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Enslaved Augmentor + Voreth Mechano Slaver",
+   "faction1": 691,
+   "faction2": 691
   },
   {
    "id": "kv-ruins-1-2",
@@ -2010,7 +2081,9 @@
    "yaw": 0,
    "pack": "kv-ruins-1",
    "source": "guess",
-   "basis": "Objective 448 kills Mechano Slavers and their constructs inside WL25607 r160 (derived); pairing (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Enslaved Augmentor + Voreth Mechano Slaver"
+   "basis": "Objective 448 kills Mechano Slavers and their constructs inside WL25607 r160 (derived); pairing (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Enslaved Augmentor + Voreth Mechano Slaver",
+   "faction1": 691,
+   "faction2": 691
   },
   {
    "id": "kv-ruins-2-1",
@@ -2027,7 +2100,9 @@
    "yaw": 0,
    "pack": "kv-ruins-2",
    "source": "guess",
-   "basis": "Protector with 2 probes (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/). Members are spread evenly on a circle around the pack centre (layout guess).; Enslaved Protector + 2 Enslaved Probes"
+   "basis": "Protector with 2 probes (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/). Members are spread evenly on a circle around the pack centre (layout guess).; Enslaved Protector + 2 Enslaved Probes",
+   "faction1": 691,
+   "faction2": 691
   },
   {
    "id": "kv-ruins-2-2",
@@ -2044,7 +2119,9 @@
    "yaw": 0,
    "pack": "kv-ruins-2",
    "source": "guess",
-   "basis": "Protector with 2 probes (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/). Members are spread evenly on a circle around the pack centre (layout guess).; Enslaved Protector + 2 Enslaved Probes"
+   "basis": "Protector with 2 probes (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/). Members are spread evenly on a circle around the pack centre (layout guess).; Enslaved Protector + 2 Enslaved Probes",
+   "faction1": 691,
+   "faction2": 691
   },
   {
    "id": "kv-ruins-2-3",
@@ -2061,7 +2138,9 @@
    "yaw": 0,
    "pack": "kv-ruins-2",
    "source": "guess",
-   "basis": "Protector with 2 probes (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/). Members are spread evenly on a circle around the pack centre (layout guess).; Enslaved Protector + 2 Enslaved Probes"
+   "basis": "Protector with 2 probes (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/). Members are spread evenly on a circle around the pack centre (layout guess).; Enslaved Protector + 2 Enslaved Probes",
+   "faction1": 691,
+   "faction2": 691
   },
   {
    "id": "kv-ruins-3-1",
@@ -2078,7 +2157,9 @@
    "yaw": 0,
    "pack": "kv-ruins-3",
    "source": "guess",
-   "basis": "Gladiator with 4 slaves (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth); objective 450 counts 18 slaves (derived). Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Gladiator + 4 Kel Voreth Slaves"
+   "basis": "Gladiator with 4 slaves (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth); objective 450 counts 18 slaves (derived). Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Gladiator + 4 Kel Voreth Slaves",
+   "faction1": 691,
+   "faction2": 691
   },
   {
    "id": "kv-ruins-3-2",
@@ -2095,7 +2176,9 @@
    "yaw": 0,
    "pack": "kv-ruins-3",
    "source": "guess",
-   "basis": "Gladiator with 4 slaves (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth); objective 450 counts 18 slaves (derived). Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Gladiator + 4 Kel Voreth Slaves"
+   "basis": "Gladiator with 4 slaves (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth); objective 450 counts 18 slaves (derived). Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Gladiator + 4 Kel Voreth Slaves",
+   "faction1": 691,
+   "faction2": 691
   },
   {
    "id": "kv-ruins-3-3",
@@ -2112,7 +2195,9 @@
    "yaw": 0,
    "pack": "kv-ruins-3",
    "source": "guess",
-   "basis": "Gladiator with 4 slaves (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth); objective 450 counts 18 slaves (derived). Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Gladiator + 4 Kel Voreth Slaves"
+   "basis": "Gladiator with 4 slaves (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth); objective 450 counts 18 slaves (derived). Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Gladiator + 4 Kel Voreth Slaves",
+   "faction1": 691,
+   "faction2": 691
   },
   {
    "id": "kv-ruins-3-4",
@@ -2129,7 +2214,9 @@
    "yaw": 0,
    "pack": "kv-ruins-3",
    "source": "guess",
-   "basis": "Gladiator with 4 slaves (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth); objective 450 counts 18 slaves (derived). Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Gladiator + 4 Kel Voreth Slaves"
+   "basis": "Gladiator with 4 slaves (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth); objective 450 counts 18 slaves (derived). Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Gladiator + 4 Kel Voreth Slaves",
+   "faction1": 691,
+   "faction2": 691
   },
   {
    "id": "kv-ruins-3-5",
@@ -2146,7 +2233,9 @@
    "yaw": 0,
    "pack": "kv-ruins-3",
    "source": "guess",
-   "basis": "Gladiator with 4 slaves (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth); objective 450 counts 18 slaves (derived). Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Gladiator + 4 Kel Voreth Slaves"
+   "basis": "Gladiator with 4 slaves (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth); objective 450 counts 18 slaves (derived). Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Gladiator + 4 Kel Voreth Slaves",
+   "faction1": 691,
+   "faction2": 691
   },
   {
    "id": "kv-forge-1-1",
@@ -2163,7 +2252,9 @@
    "yaw": 0,
    "pack": "kv-forge-1",
    "source": "guess",
-   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Beastmaster + 2 Warhounds"
+   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Beastmaster + 2 Warhounds",
+   "faction1": 691,
+   "faction2": 691
   },
   {
    "id": "kv-forge-1-2",
@@ -2180,7 +2271,9 @@
    "yaw": 0,
    "pack": "kv-forge-1",
    "source": "guess",
-   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Beastmaster + 2 Warhounds"
+   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Beastmaster + 2 Warhounds",
+   "faction1": 691,
+   "faction2": 691
   },
   {
    "id": "kv-forge-1-3",
@@ -2197,7 +2290,9 @@
    "yaw": 0,
    "pack": "kv-forge-1",
    "source": "guess",
-   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Beastmaster + 2 Warhounds"
+   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Beastmaster + 2 Warhounds",
+   "faction1": 691,
+   "faction2": 691
   },
   {
    "id": "kv-forge-2-1",
@@ -2214,7 +2309,9 @@
    "yaw": 0,
    "pack": "kv-forge-2",
    "source": "guess",
-   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Blinded Slaver + 4 Slaves"
+   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Blinded Slaver + 4 Slaves",
+   "faction1": 691,
+   "faction2": 691
   },
   {
    "id": "kv-forge-2-2",
@@ -2231,7 +2328,9 @@
    "yaw": 0,
    "pack": "kv-forge-2",
    "source": "guess",
-   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Blinded Slaver + 4 Slaves"
+   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Blinded Slaver + 4 Slaves",
+   "faction1": 691,
+   "faction2": 691
   },
   {
    "id": "kv-forge-2-3",
@@ -2248,7 +2347,9 @@
    "yaw": 0,
    "pack": "kv-forge-2",
    "source": "guess",
-   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Blinded Slaver + 4 Slaves"
+   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Blinded Slaver + 4 Slaves",
+   "faction1": 691,
+   "faction2": 691
   },
   {
    "id": "kv-forge-2-4",
@@ -2265,7 +2366,9 @@
    "yaw": 0,
    "pack": "kv-forge-2",
    "source": "guess",
-   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Blinded Slaver + 4 Slaves"
+   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Blinded Slaver + 4 Slaves",
+   "faction1": 691,
+   "faction2": 691
   },
   {
    "id": "kv-forge-2-5",
@@ -2282,7 +2385,9 @@
    "yaw": 0,
    "pack": "kv-forge-2",
    "source": "guess",
-   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Blinded Slaver + 4 Slaves"
+   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth. Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Blinded Slaver + 4 Slaves",
+   "faction1": 691,
+   "faction2": 691
   },
   {
    "id": "kv-forge-3-1",
@@ -2299,7 +2404,9 @@
    "yaw": 0,
    "pack": "kv-forge-3",
    "source": "guess",
-   "basis": "Objective 447 counts 5 Battlesworn/Darkwitch in WL25603 r160 (derived); abilities (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Darkwitch"
+   "basis": "Objective 447 counts 5 Battlesworn/Darkwitch in WL25603 r160 (derived); abilities (reference https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Darkwitch",
+   "faction1": 691,
+   "faction2": 691
   },
   {
    "id": "kv-forge-4-1",
@@ -2316,7 +2423,1111 @@
    "yaw": 0,
    "pack": "kv-forge-4",
    "source": "guess",
-   "basis": "See kv-forge-3. Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Battlesworn"
+   "basis": "See kv-forge-3. Members are spread evenly on a circle around the pack centre (layout guess).; Voreth Battlesworn",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-battle-1",
+   "creature_id": {
+    "normal": 32555,
+    "veteran": 32556
+   },
+   "name": "Voreth Battlesworn",
+   "position": [
+    182.08,
+    -799.5,
+    835.29
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 447 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-battle-1",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-battle-2",
+   "creature_id": {
+    "normal": 32555,
+    "veteran": 32556
+   },
+   "name": "Voreth Battlesworn",
+   "position": [
+    202.92,
+    -799.5,
+    717.11
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 447 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-battle-2",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-witch-1",
+   "creature_id": {
+    "normal": 32618,
+    "veteran": 32619
+   },
+   "name": "Voreth Darkwitch",
+   "position": [
+    122.02,
+    -799.5,
+    750.55
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 447 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-witch-1",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-slaver-1",
+   "creature_id": {
+    "normal": 32547,
+    "veteran": 32549
+   },
+   "name": "Voreth Mechano Slaver",
+   "position": [
+    656.62,
+    -862.5,
+    692.31
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 448 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-slaver-1",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-slaver-2",
+   "creature_id": {
+    "normal": 32547,
+    "veteran": 32549
+   },
+   "name": "Voreth Mechano Slaver",
+   "position": [
+    604.49,
+    -862.5,
+    728.82
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 448 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-slaver-2",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-slaver-3",
+   "creature_id": {
+    "normal": 32547,
+    "veteran": 32549
+   },
+   "name": "Voreth Mechano Slaver",
+   "position": [
+    567.98,
+    -862.5,
+    676.69
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 448 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-slaver-3",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-slaver-4",
+   "creature_id": {
+    "normal": 32547,
+    "veteran": 32549
+   },
+   "name": "Voreth Mechano Slaver",
+   "position": [
+    620.11,
+    -862.5,
+    640.18
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 448 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-slaver-4",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-augment-1",
+   "creature_id": {
+    "normal": 37113,
+    "veteran": 37114
+   },
+   "name": "Enslaved Augmentor",
+   "position": [
+    642.13,
+    -862.5,
+    727.1
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 448 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-augment-1",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-augment-2",
+   "creature_id": {
+    "normal": 37113,
+    "veteran": 37114
+   },
+   "name": "Enslaved Augmentor",
+   "position": [
+    569.7,
+    -862.5,
+    714.33
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 448 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-augment-2",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-augment-3",
+   "creature_id": {
+    "normal": 37113,
+    "veteran": 37114
+   },
+   "name": "Enslaved Augmentor",
+   "position": [
+    582.47,
+    -862.5,
+    641.9
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 448 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-augment-3",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-augment-4",
+   "creature_id": {
+    "normal": 37113,
+    "veteran": 37114
+   },
+   "name": "Enslaved Augmentor",
+   "position": [
+    654.9,
+    -862.5,
+    654.67
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 448 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-augment-4",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-protect-1",
+   "creature_id": {
+    "normal": 37110,
+    "veteran": 37111
+   },
+   "name": "Enslaved Protector",
+   "position": [
+    624.11,
+    -862.5,
+    751.47
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 448 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-protect-1",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-slave-1",
+   "creature_id": {
+    "normal": 32621,
+    "veteran": 32622
+   },
+   "name": "Kel Voreth Slave",
+   "position": [
+    732.3,
+    -862.5,
+    684.5
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 450 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-slave-1",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-slave-2",
+   "creature_id": {
+    "normal": 32621,
+    "veteran": 32622
+   },
+   "name": "Kel Voreth Slave",
+   "position": [
+    709.38,
+    -862.5,
+    755.03
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 450 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-slave-2",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-slave-3",
+   "creature_id": {
+    "normal": 32621,
+    "veteran": 32622
+   },
+   "name": "Kel Voreth Slave",
+   "position": [
+    649.38,
+    -862.5,
+    798.63
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 450 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-slave-3",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-slave-4",
+   "creature_id": {
+    "normal": 32621,
+    "veteran": 32622
+   },
+   "name": "Kel Voreth Slave",
+   "position": [
+    575.22,
+    -862.5,
+    798.63
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 450 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-slave-4",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-slave-5",
+   "creature_id": {
+    "normal": 32621,
+    "veteran": 32622
+   },
+   "name": "Kel Voreth Slave",
+   "position": [
+    515.22,
+    -862.5,
+    755.03
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 450 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-slave-5",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-slave-6",
+   "creature_id": {
+    "normal": 32621,
+    "veteran": 32622
+   },
+   "name": "Kel Voreth Slave",
+   "position": [
+    492.3,
+    -862.5,
+    684.5
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 450 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-slave-6",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-slave-7",
+   "creature_id": {
+    "normal": 32621,
+    "veteran": 32622
+   },
+   "name": "Kel Voreth Slave",
+   "position": [
+    515.22,
+    -862.5,
+    613.97
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 450 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-slave-7",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-slave-8",
+   "creature_id": {
+    "normal": 32621,
+    "veteran": 32622
+   },
+   "name": "Kel Voreth Slave",
+   "position": [
+    575.22,
+    -862.5,
+    570.37
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 450 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-slave-8",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-slave-9",
+   "creature_id": {
+    "normal": 32621,
+    "veteran": 32622
+   },
+   "name": "Kel Voreth Slave",
+   "position": [
+    649.38,
+    -862.5,
+    570.37
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 450 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-slave-9",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-extra-slave-10",
+   "creature_id": {
+    "normal": 32621,
+    "veteran": 32622
+   },
+   "name": "Kel Voreth Slave",
+   "position": [
+    709.38,
+    -862.5,
+    613.97
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Added so that objective 450 can reach its count (derived, PublicEventObjective): the research placed fewer than the objective counts. Ring point in the objective area (guess)",
+   "pack": "kv-extra-slave-10",
+   "faction1": 691,
+   "faction2": 691
+  },
+  {
+   "id": "kv-obj-forge-1",
+   "creature_id": {
+    "normal": 33302
+   },
+   "name": "Kel Voreth Forge",
+   "position": [
+    284.5,
+    -799.5,
+    776.2
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 33302, objective 461 e461 \"Destroy Kel Voreth forges\" (TG3903): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "role": "object",
+   "objective": 461,
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "kv-obj-forge-2",
+   "creature_id": {
+    "normal": 33302
+   },
+   "name": "Kel Voreth Forge",
+   "position": [
+    238.5,
+    -799.5,
+    855.87
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 33302, objective 461 e461 \"Destroy Kel Voreth forges\" (TG3903): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "role": "object",
+   "objective": 461,
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "kv-obj-forge-3",
+   "creature_id": {
+    "normal": 33302
+   },
+   "name": "Kel Voreth Forge",
+   "position": [
+    146.5,
+    -799.5,
+    855.87
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 33302, objective 461 e461 \"Destroy Kel Voreth forges\" (TG3903): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "role": "object",
+   "objective": 461,
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "kv-obj-forge-4",
+   "creature_id": {
+    "normal": 33302
+   },
+   "name": "Kel Voreth Forge",
+   "position": [
+    100.5,
+    -799.5,
+    776.2
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 33302, objective 461 e461 \"Destroy Kel Voreth forges\" (TG3903): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "role": "object",
+   "objective": 461,
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "kv-obj-forge-5",
+   "creature_id": {
+    "normal": 33302
+   },
+   "name": "Kel Voreth Forge",
+   "position": [
+    146.5,
+    -799.5,
+    696.53
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 33302, objective 461 e461 \"Destroy Kel Voreth forges\" (TG3903): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "role": "object",
+   "objective": 461,
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "kv-obj-forge-6",
+   "creature_id": {
+    "normal": 33302
+   },
+   "name": "Kel Voreth Forge",
+   "position": [
+    238.5,
+    -799.5,
+    696.53
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 33302, objective 461 e461 \"Destroy Kel Voreth forges\" (TG3903): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "role": "object",
+   "objective": 461,
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "kv-obj-supplies-1",
+   "creature_id": {
+    "normal": 33334
+   },
+   "name": "Kel Voreth War Supplies",
+   "position": [
+    259.07,
+    -799.5,
+    797.83
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 33334, objective 451 e451 \"Burn War Supplies\" (TG3916): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "role": "object",
+   "objective": 451,
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "kv-obj-supplies-2",
+   "creature_id": {
+    "normal": 33334
+   },
+   "name": "Kel Voreth War Supplies",
+   "position": [
+    233.64,
+    -799.5,
+    832.83
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 33334, objective 451 e451 \"Burn War Supplies\" (TG3916): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "role": "object",
+   "objective": 451,
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "kv-obj-supplies-3",
+   "creature_id": {
+    "normal": 33334
+   },
+   "name": "Kel Voreth War Supplies",
+   "position": [
+    192.5,
+    -799.5,
+    846.2
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 33334, objective 451 e451 \"Burn War Supplies\" (TG3916): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "role": "object",
+   "objective": 451,
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "kv-obj-supplies-4",
+   "creature_id": {
+    "normal": 33334
+   },
+   "name": "Kel Voreth War Supplies",
+   "position": [
+    151.36,
+    -799.5,
+    832.83
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 33334, objective 451 e451 \"Burn War Supplies\" (TG3916): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "role": "object",
+   "objective": 451,
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "kv-obj-supplies-5",
+   "creature_id": {
+    "normal": 33334
+   },
+   "name": "Kel Voreth War Supplies",
+   "position": [
+    125.93,
+    -799.5,
+    797.83
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 33334, objective 451 e451 \"Burn War Supplies\" (TG3916): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "role": "object",
+   "objective": 451,
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "kv-obj-supplies-6",
+   "creature_id": {
+    "normal": 33334
+   },
+   "name": "Kel Voreth War Supplies",
+   "position": [
+    125.93,
+    -799.5,
+    754.57
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 33334, objective 451 e451 \"Burn War Supplies\" (TG3916): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "role": "object",
+   "objective": 451,
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "kv-obj-supplies-7",
+   "creature_id": {
+    "normal": 33334
+   },
+   "name": "Kel Voreth War Supplies",
+   "position": [
+    151.36,
+    -799.5,
+    719.57
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 33334, objective 451 e451 \"Burn War Supplies\" (TG3916): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "role": "object",
+   "objective": 451,
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "kv-obj-supplies-8",
+   "creature_id": {
+    "normal": 33334
+   },
+   "name": "Kel Voreth War Supplies",
+   "position": [
+    192.5,
+    -799.5,
+    706.2
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 33334, objective 451 e451 \"Burn War Supplies\" (TG3916): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "role": "object",
+   "objective": 451,
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "kv-obj-supplies-9",
+   "creature_id": {
+    "normal": 33334
+   },
+   "name": "Kel Voreth War Supplies",
+   "position": [
+    233.64,
+    -799.5,
+    719.57
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 33334, objective 451 e451 \"Burn War Supplies\" (TG3916): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "role": "object",
+   "objective": 451,
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "kv-obj-supplies-10",
+   "creature_id": {
+    "normal": 33334
+   },
+   "name": "Kel Voreth War Supplies",
+   "position": [
+    259.07,
+    -799.5,
+    754.57
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 33334, objective 451 e451 \"Burn War Supplies\" (TG3916): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "role": "object",
+   "objective": 451,
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "kv-obj-data-1",
+   "creature_id": {
+    "normal": 33155
+   },
+   "name": "Eldan Schematic Data Storage",
+   "position": [
+    683.31,
+    -862.5,
+    725.5
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 33155, objective 456 e456 \"Access hidden Eldan Data Storage\" (TG4422): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "role": "object",
+   "objective": 456,
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "kv-obj-data-2",
+   "creature_id": {
+    "normal": 33155
+   },
+   "name": "Eldan Schematic Data Storage",
+   "position": [
+    612.3,
+    -862.5,
+    766.5
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 33155, objective 456 e456 \"Access hidden Eldan Data Storage\" (TG4422): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "role": "object",
+   "objective": 456,
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "kv-obj-data-3",
+   "creature_id": {
+    "normal": 33155
+   },
+   "name": "Eldan Schematic Data Storage",
+   "position": [
+    541.29,
+    -862.5,
+    725.5
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 33155, objective 456 e456 \"Access hidden Eldan Data Storage\" (TG4422): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "role": "object",
+   "objective": 456,
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "kv-obj-data-4",
+   "creature_id": {
+    "normal": 33155
+   },
+   "name": "Eldan Schematic Data Storage",
+   "position": [
+    541.29,
+    -862.5,
+    643.5
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 33155, objective 456 e456 \"Access hidden Eldan Data Storage\" (TG4422): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "role": "object",
+   "objective": 456,
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "kv-obj-data-5",
+   "creature_id": {
+    "normal": 33155
+   },
+   "name": "Eldan Schematic Data Storage",
+   "position": [
+    612.3,
+    -862.5,
+    602.5
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 33155, objective 456 e456 \"Access hidden Eldan Data Storage\" (TG4422): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "role": "object",
+   "objective": 456,
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "kv-obj-data-6",
+   "creature_id": {
+    "normal": 33155
+   },
+   "name": "Eldan Schematic Data Storage",
+   "position": [
+    683.31,
+    -862.5,
+    643.5
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 33155, objective 456 e456 \"Access hidden Eldan Data Storage\" (TG4422): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "role": "object",
+   "objective": 456,
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "kv-obj-monitor-1",
+   "creature_id": {
+    "normal": 33768
+   },
+   "name": "Eldan Phase Monitor",
+   "position": [
+    708.3,
+    -862.5,
+    684.5
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 33768, objective 459 e459 \"Disable the Exo-Lab defenses\" (TG4022): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "role": "object",
+   "objective": 459,
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "kv-obj-monitor-2",
+   "creature_id": {
+    "normal": 33768
+   },
+   "name": "Eldan Phase Monitor",
+   "position": [
+    641.97,
+    -862.5,
+    775.8
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 33768, objective 459 e459 \"Disable the Exo-Lab defenses\" (TG4022): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "role": "object",
+   "objective": 459,
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "kv-obj-monitor-3",
+   "creature_id": {
+    "normal": 33768
+   },
+   "name": "Eldan Phase Monitor",
+   "position": [
+    534.63,
+    -862.5,
+    740.93
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 33768, objective 459 e459 \"Disable the Exo-Lab defenses\" (TG4022): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "role": "object",
+   "objective": 459,
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "kv-obj-monitor-4",
+   "creature_id": {
+    "normal": 33768
+   },
+   "name": "Eldan Phase Monitor",
+   "position": [
+    534.63,
+    -862.5,
+    628.07
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 33768, objective 459 e459 \"Disable the Exo-Lab defenses\" (TG4022): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "role": "object",
+   "objective": 459,
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "kv-obj-monitor-5",
+   "creature_id": {
+    "normal": 33768
+   },
+   "name": "Eldan Phase Monitor",
+   "position": [
+    641.97,
+    -862.5,
+    593.2
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 33768, objective 459 e459 \"Disable the Exo-Lab defenses\" (TG4022): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "role": "object",
+   "objective": 459,
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "kv-obj-station-1",
+   "creature_id": {
+    "normal": 33764
+   },
+   "name": "Kel Voreth Monitoring Station",
+   "position": [
+    687.25,
+    -862.5,
+    759.45
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 33764, objective 869 hidden e459 monitoring stations (TG4028): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "role": "object",
+   "objective": 869,
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "kv-obj-station-2",
+   "creature_id": {
+    "normal": 33764
+   },
+   "name": "Kel Voreth Monitoring Station",
+   "position": [
+    537.35,
+    -862.5,
+    759.45
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 33764, objective 869 hidden e459 monitoring stations (TG4028): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "role": "object",
+   "objective": 869,
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "kv-obj-station-3",
+   "creature_id": {
+    "normal": 33764
+   },
+   "name": "Kel Voreth Monitoring Station",
+   "position": [
+    537.35,
+    -862.5,
+    609.55
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 33764, objective 869 hidden e459 monitoring stations (TG4028): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "role": "object",
+   "objective": 869,
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "kv-obj-station-4",
+   "creature_id": {
+    "normal": 33764
+   },
+   "name": "Kel Voreth Monitoring Station",
+   "position": [
+    687.25,
+    -862.5,
+    609.55
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 33764, objective 869 hidden e459 monitoring stations (TG4028): the area of the objective is derived (WorldLocation2 r160); the place in it is a ring point (guess)",
+   "role": "object",
+   "objective": 869,
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "kv-blaster-1",
+   "creature_id": {
+    "normal": 33090,
+    "veteran": 33091
+   },
+   "name": "Eldan Phase Blaster",
+   "position": [
+    668.68,
+    -862.5,
+    705.02
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 33090 (normal) / 33091 (veteran) \"Eldan Phase Blaster - Hazard - Act 2\": the exo-lab defense of the Eldan ruins; Phase Blast 36864 (4 m circle, 20 s cast). Ring in the Eldan area (guess)",
+   "role": "hazard",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "kv-blaster-2",
+   "creature_id": {
+    "normal": 33090,
+    "veteran": 33091
+   },
+   "name": "Eldan Phase Blaster",
+   "position": [
+    610.21,
+    -862.5,
+    744.46
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 33090 (normal) / 33091 (veteran) \"Eldan Phase Blaster - Hazard - Act 2\": the exo-lab defense of the Eldan ruins; Phase Blast 36864 (4 m circle, 20 s cast). Ring in the Eldan area (guess)",
+   "role": "hazard",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "kv-blaster-3",
+   "creature_id": {
+    "normal": 33090,
+    "veteran": 33091
+   },
+   "name": "Eldan Phase Blaster",
+   "position": [
+    554.62,
+    -862.5,
+    701.04
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 33090 (normal) / 33091 (veteran) \"Eldan Phase Blaster - Hazard - Act 2\": the exo-lab defense of the Eldan ruins; Phase Blast 36864 (4 m circle, 20 s cast). Ring in the Eldan area (guess)",
+   "role": "hazard",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "kv-blaster-4",
+   "creature_id": {
+    "normal": 33090,
+    "veteran": 33091
+   },
+   "name": "Eldan Phase Blaster",
+   "position": [
+    578.75,
+    -862.5,
+    634.76
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 33090 (normal) / 33091 (veteran) \"Eldan Phase Blaster - Hazard - Act 2\": the exo-lab defense of the Eldan ruins; Phase Blast 36864 (4 m circle, 20 s cast). Ring in the Eldan area (guess)",
+   "role": "hazard",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "kv-blaster-5",
+   "creature_id": {
+    "normal": 33090,
+    "veteran": 33091
+   },
+   "name": "Eldan Phase Blaster",
+   "position": [
+    649.24,
+    -862.5,
+    637.22
+   ],
+   "yaw": 0,
+   "source": "guess",
+   "basis": "Creature2 33090 (normal) / 33091 (veteran) \"Eldan Phase Blaster - Hazard - Act 2\": the exo-lab defense of the Eldan ruins; Phase Blast 36864 (4 m circle, 20 s cast). Ring in the Eldan area (guess)",
+   "role": "hazard",
+   "faction1": 219,
+   "faction2": 219
   }
  ],
  "encounters": [
@@ -2951,7 +4162,304 @@
      "source": "derived"
     }
    ],
-   "sources": []
+   "sources": [],
+   "script": {
+    "label": "derived (abilities, spells, telegraphs, texts) / reference (rotation, adds, interrupt armor, enrage) / guess (cadence, thresholds, geometry)",
+    "basis": "Grond is the first boss of the Blood Pit. Spell4 rows \"[KV] e444 - Grond - ...\" are his kit (derived); how they combine is the guides: https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth (normal) and https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/ (veteran). Bone Cages are placed by the map script (Scripts.RuinsOfKelVoreth), the fleas by his Scratch Itch",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 150000,
+       "damage_scale": 0.08
+      },
+      "veteran": {
+       "health": 1000000
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": [
+      37281,
+      37282
+     ],
+     "interrupt_armor": {
+      "veteran": 4
+     },
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "grond"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "grond"
+       }
+      },
+      {
+       "despawn": "flea_1"
+      },
+      {
+       "despawn": "flea_2"
+      },
+      {
+       "despawn": "flea_3"
+      },
+      {
+       "despawn": "flea_4"
+      }
+     ],
+     "on_death": [
+      {
+       "signal": "map",
+       "name": "boss_down",
+       "data": {
+        "boss": "grond"
+       }
+      },
+      {
+       "despawn": "flea_1"
+      },
+      {
+       "despawn": "flea_2"
+      },
+      {
+       "despawn": "flea_3"
+      },
+      {
+       "despawn": "flea_4"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "label": "reference",
+       "basis": "The arena rotation: Bite/Chomp, Thrash behind Buck, Scratch Itch and its fleas (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)"
+      },
+      {
+       "id": 2,
+       "health_below": 40,
+       "label": "reference (normal) / guess (the 40%)",
+       "basis": "\"Grond goes into a murderous frenzy!\": Mutilate below about 40% on normal (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). The veteran has no fixed percentage (https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/) so the phase is normal only",
+       "on_enter": [
+        {
+         "yell": 344233
+        }
+       ],
+       "difficulty": "normal"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Buck",
+       "spell4_id": 40118,
+       "first_ms": 9000,
+       "every_ms": 22000,
+       "jitter_ms": 1500,
+       "target": "self",
+       "label": "derived (spell, telegraph: cone 18 m 55 degrees behind him, 0.4 s cast) / guess (first cast, repeat)",
+       "basis": "Spell4 40118 \"e444 - Grond - Buck - Base\", telegraph TD2455; https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth says the Thrash line appears behind him each time he bucks"
+      },
+      {
+       "name": "Thrash",
+       "spell4_id": 37315,
+       "first_ms": 12000,
+       "every_ms": 26000,
+       "jitter_ms": 2000,
+       "target": "target",
+       "phases": [
+        1
+       ],
+       "label": "derived (spell, proxies 40109 and Sand Blast 48829: an 8 m x 45 m line) / reference (rotation) / guess (cadence)",
+       "basis": "Spell4 37315 cast 2 s then a 3.5 s channel into 40109 (5.5 s cast, 10 m circle); veteran: a 5.5 s channel that needs 5 interrupts (https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/: 4 interrupt armor + 1)"
+      },
+      {
+       "name": "Headbutt",
+       "spell4_id": 40117,
+       "first_ms": 21000,
+       "every_ms": 34000,
+       "jitter_ms": 3000,
+       "target": "target",
+       "phases": [
+        1,
+        2
+       ],
+       "label": "derived (spell: 0.667 s cast, knockback) / guess (that he uses it in the pit, cadence)",
+       "basis": "Spell4 40117 \"e444 - Grond - Headbutt - Base\"; no guide names it, so it is a rare filler"
+      },
+      {
+       "name": "Bellow",
+       "spell4_id": 37585,
+       "first_ms": 17000,
+       "every_ms": 52000,
+       "jitter_ms": 2000,
+       "target": "self",
+       "phases": [
+        1
+       ],
+       "difficulty": "veteran",
+       "label": "derived (spell: 20 m circle, subdue 8 s and knockback by proxy 50232) / reference (veteran only, before the fleas)",
+       "basis": "Spell4 37585; https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/ has the veteran knockback and disarm before the fleas"
+      },
+      {
+       "name": "Scratch Itch",
+       "spell4_id": 58769,
+       "first_ms": 24000,
+       "every_ms": 56000,
+       "jitter_ms": 2000,
+       "target": "self",
+       "phases": [
+        1
+       ],
+       "actions": [
+        {
+         "yell": 302425
+        },
+        {
+         "spawn": {
+          "normal": 33837,
+          "veteran": 56485
+         },
+         "count": 1,
+         "radius": 6.0,
+         "tag": "flea_1",
+         "attack": true,
+         "faction": 691,
+         "level": {
+          "normal": 25,
+          "veteran": 50
+         }
+        },
+        {
+         "fixate": "flea_1",
+         "target": "random_player",
+         "ms": 30000
+        },
+        {
+         "spawn": {
+          "normal": 33837,
+          "veteran": 56485
+         },
+         "count": 1,
+         "radius": 6.0,
+         "tag": "flea_2",
+         "attack": true,
+         "faction": 691,
+         "level": {
+          "normal": 25,
+          "veteran": 50
+         }
+        },
+        {
+         "fixate": "flea_2",
+         "target": "random_player",
+         "ms": 30000
+        },
+        {
+         "spawn": {
+          "normal": 33837,
+          "veteran": 56485
+         },
+         "count": 1,
+         "radius": 6.0,
+         "tag": "flea_3",
+         "attack": true,
+         "faction": 691,
+         "level": {
+          "normal": 25,
+          "veteran": 50
+         }
+        },
+        {
+         "fixate": "flea_3",
+         "target": "random_player",
+         "ms": 30000
+        },
+        {
+         "normal": null,
+         "veteran": {
+          "spawn": {
+           "normal": 33837,
+           "veteran": 56485
+          },
+          "count": 1,
+          "radius": 6.0,
+          "tag": "flea_4",
+          "attack": true,
+          "faction": 691,
+          "level": {
+           "normal": 25,
+           "veteran": 50
+          }
+         }
+        },
+        {
+         "normal": null,
+         "veteran": {
+          "fixate": "flea_4",
+          "target": "random_player",
+          "ms": 30000
+         }
+        }
+       ],
+       "label": "derived (spell, summon c33837) / reference (3 fleas normal, 4 veteran, fixate random players, text) / guess (cadence)",
+       "basis": "Spell4 58769 \"Scratch Itch\": 10.1 s cast; https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth and https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/ for the fleas. A flea that touches a Bone Cage is trapped, one that lives to the end of its 20 s Bloodburst splits (veteran)"
+      },
+      {
+       "name": "Mutilate",
+       "spell4_id": 37223,
+       "first_ms": 4000,
+       "every_ms": 14000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "phases": [
+        2
+       ],
+       "difficulty": "normal",
+       "label": "derived (spell: 10 m circle, then 45 and 90 degree cones, 4.25 s cast, knockdown) / reference (random player, below 40%) / guess (cadence)",
+       "basis": "Spell4 37223 via 63209 \"Find Random Target\"; https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth"
+      },
+      {
+       "name": "Mutilate",
+       "spell4_id": 37223,
+       "first_ms": 38000,
+       "every_ms": 60000,
+       "jitter_ms": 3000,
+       "target": "random_player",
+       "phases": [
+        1
+       ],
+       "difficulty": "veteran",
+       "label": "derived (spell) / reference (veteran: it replaces Thrash at times) / guess (cadence)",
+       "basis": "Spell4 37223; https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/ has no fixed percentage for it"
+      }
+     ],
+     "enrage": {
+      "normal": null,
+      "veteran": {
+       "after_ms": 420000,
+       "actions": [
+        {
+         "cast": 38051,
+         "target": "self"
+        },
+        {
+         "signal": "map",
+         "name": "grond_enrage"
+        }
+       ]
+      }
+     },
+     "enrage_basis": "Veteran soft enrage: the cages stop respawning (reference, https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth); the time (7 minutes) is a guess; Blood Frenzy 38051 (+15% damage) is the derived buff he plausibly gets"
+    }
+   },
+   "role": "boss"
   },
   {
    "id": "gurka",
@@ -3514,7 +5022,148 @@
      "source": "derived"
     }
    ],
-   "sources": []
+   "sources": [],
+   "script": {
+    "label": "derived (spells, telegraphs, interrupt armor of the guides) / reference (rotation) / guess (cadence, thresholds)",
+    "basis": "Optional miniboss. Spell4 \"Miniboss - e453 - Darkwitch Gurka - ...\" (normal) and \"(V) ...\" (veteran) rows; the rotation is https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth and https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 94000,
+       "damage_scale": 0.08
+      },
+      "veteran": {
+       "health": 626000
+      }
+     },
+     "leash_range": 60.0,
+     "auto_attack": {
+      "normal": true,
+      "veteran": [
+       63505
+      ]
+     },
+     "interrupt_armor": {
+      "normal": 2,
+      "veteran": 4
+     },
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "gurka"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "gurka"
+       }
+      }
+     ],
+     "on_death": [
+      {
+       "signal": "map",
+       "name": "boss_down",
+       "data": {
+        "boss": "gurka"
+       }
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "label": "reference",
+       "basis": "Deadly Defilement and Afflicted Soil first (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth)"
+      },
+      {
+       "id": 2,
+       "health_below": 30,
+       "label": "reference (veteran: Blinding Dark below about 30%) / guess (normal uses it throughout)",
+       "basis": "https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth and https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/: Blinding Dark below about 30%"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Deadly Defilement",
+       "spell4_id": {
+        "normal": 44304,
+        "veteran": 63510
+       },
+       "first_ms": 7000,
+       "every_ms": 32000,
+       "jitter_ms": 1000,
+       "target": "all_players",
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": {
+         "normal": 1700,
+         "veteran": 1200
+        },
+        "level": {
+         "normal": 25,
+         "veteran": 50
+        },
+        "faction": 691
+       },
+       "burst": {
+        "count": 5,
+        "every_ms": 2000
+       },
+       "label": "derived (spells 44305 -> 44304 circle 2.5 m / 63507 -> 63510 circle 4 m, 1.5 s / 1 s cast) / reference (a circle under each player every 2 s, 5 per player) / guess (cadence, the puddle creature)",
+       "basis": "The circle of a spell is placed where its caster stands, so each circle is cast by a puddle creature put under each player (Creature2 56572 \"Suppression Field Invis Unit\", an invisible unit: a guess), every 2 s, five times"
+      },
+      {
+       "name": "Afflicted Soil",
+       "spell4_id": {
+        "normal": 44303,
+        "veteran": 63506
+       },
+       "first_ms": 18000,
+       "every_ms": 36000,
+       "jitter_ms": 2000,
+       "target": "self",
+       "label": "derived (spell: 17 circles of 4 m in four lines, 1.5 s cast + 2.5 s channel, snare) / reference (4 lines of pools radiating from her) / guess (that these are the guides' \"Afflicted Ground\", cadence)",
+       "basis": "Spell4 44303 \"Trash - Osun F - Afflicted Soil\" and 63506 \"(V) Darkwitch Gurka - Afflicted Soil\": no spell is named \"Afflicted Ground\"; the Afflicted Soil telegraph (17 circles) matches the four lines (docs/dungeons: open question 3)"
+      },
+      {
+       "name": "Blinding Dark",
+       "spell4_id": 44315,
+       "first_ms": 15000,
+       "every_ms": 40000,
+       "jitter_ms": 3000,
+       "target": "self",
+       "phases": [
+        1,
+        2
+       ],
+       "difficulty": "normal",
+       "label": "derived (spell: 60 m circle, 4 s cast, Blind 5 s) / reference (interrupt or face away) / guess (cadence)",
+       "basis": "Spell4 44315 + proxy 51974; https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth"
+      },
+      {
+       "name": "Blinding Dark",
+       "spell4_id": 63508,
+       "first_ms": 2000,
+       "every_ms": 40000,
+       "jitter_ms": 3000,
+       "target": "self",
+       "phases": [
+        2
+       ],
+       "difficulty": "veteran",
+       "label": "derived (spell: 60 m circle, 4 s cast, Blind 5 s and Subdue 10 s) / reference (veteran, below about 30%) / guess (cadence)",
+       "basis": "Spell4 63508 + proxy 63511; https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/"
+      }
+     ]
+    }
+   },
+   "role": "miniboss"
   },
   {
    "id": "drokk",
@@ -4271,7 +5920,687 @@
      "source": "derived"
     }
    ],
-   "sources": []
+   "sources": [],
+   "script": {
+    "label": "derived (spells, telegraphs, interrupt armor, Moment of Opportunity) / reference (phases) / guess (cadence, interludes, geometry)",
+    "basis": "Spell4 \"e446 - Drokk - ...\" rows. Phases: https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth (normal: Deplete Silo, Bombshells at 80%, Enslave, a chase at 40%) and https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/ (veteran: 8 phases). \"He vanishes\" at the interludes is modelled as invulnerable for a while (guess); the room anchors are the derived positions of the 30 unassigned WorldLocation2 rows",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 180000,
+       "damage_scale": 0.08
+      },
+      "veteran": {
+       "health": 1200000
+      }
+     },
+     "leash_range": 100.0,
+     "auto_attack": [
+      39183,
+      39184
+     ],
+     "interrupt_armor": 2,
+     "moo_spell": 39290,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "drokk"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "drokk"
+       }
+      },
+      {
+       "despawn": "bombs_1"
+      },
+      {
+       "despawn": "bombs_2"
+      },
+      {
+       "despawn": "chasers"
+      },
+      {
+       "despawn": "tethers"
+      }
+     ],
+     "on_death": [
+      {
+       "signal": "map",
+       "name": "boss_down",
+       "data": {
+        "boss": "drokk"
+       }
+      },
+      {
+       "yell": [
+        441334,
+        562505,
+        562506,
+        562507
+       ]
+      },
+      {
+       "despawn": "bombs_1"
+      },
+      {
+       "despawn": "bombs_2"
+      },
+      {
+       "despawn": "chasers"
+      },
+      {
+       "despawn": "tethers"
+      }
+     ],
+     "phases": [
+      {
+       "id": "1",
+       "health_below": 100,
+       "label": "reference",
+       "basis": "Deplete Silo: small circle on a player, then the missile (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth)",
+       "difficulty": "normal"
+      },
+      {
+       "id": "2",
+       "health_below": 80,
+       "label": "reference (80%) / guess (that he is untargetable)",
+       "basis": " (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth); modelled as invulnerable for 14 s",
+       "on_enter": [
+        {
+         "flags": {
+          "invulnerable": true,
+          "stationary": true
+         }
+        },
+        {
+         "spawn": {
+          "normal": 35538,
+          "veteran": 56497
+         },
+         "at": [
+          [
+           601.6,
+           -882.8,
+           943.4
+          ],
+          [
+           628.8,
+           -882.8,
+           943.9
+          ],
+          [
+           578.4,
+           -882.8,
+           946.0
+          ]
+         ],
+         "tag": "bombs_1",
+         "faction": 691,
+         "level": {
+          "normal": 25,
+          "veteran": 50
+         }
+        },
+        {
+         "set_phase_after": 14000,
+         "phase": "3"
+        }
+       ],
+       "difficulty": "normal"
+      },
+      {
+       "id": "3",
+       "health_below": 0.0,
+       "label": "reference",
+       "basis": "80-40%: Enslave about 10 s in, Suppression Wave for the rest (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth); entered when the interlude ends",
+       "on_enter": [
+        {
+         "flags": {
+          "invulnerable": false,
+          "stationary": false
+         }
+        }
+       ],
+       "difficulty": "normal"
+      },
+      {
+       "id": "4",
+       "health_below": 40,
+       "label": "reference (40%) / guess (that he is untargetable, 50 s)",
+       "basis": "Destructo Constructs follow the Tracking Beacon holder, Reorient re-targets every ~15 s, 2-3 times (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth)",
+       "on_enter": [
+        {
+         "flags": {
+          "invulnerable": true,
+          "stationary": true
+         }
+        },
+        {
+         "cast": 63237,
+         "target": "random_player"
+        },
+        {
+         "spawn": {
+          "normal": 35424,
+          "veteran": 56496
+         },
+         "at": [
+          [
+           538.4,
+           -882.3,
+           932.1
+          ],
+          [
+           657.4,
+           -882.8,
+           930.2
+          ],
+          [
+           544.3,
+           -876.9,
+           906.5
+          ]
+         ],
+         "tag": "chasers",
+         "faction": 691,
+         "level": {
+          "normal": 25,
+          "veteran": 50
+         }
+        },
+        {
+         "fixate": "chasers",
+         "target": "random_player",
+         "ms": 15000
+        },
+        {
+         "set_phase_after": 50000,
+         "phase": "5"
+        }
+       ],
+       "difficulty": "normal"
+      },
+      {
+       "id": "5",
+       "health_below": 0.0,
+       "label": "reference",
+       "basis": "40-0%: Deplete Silo, Suppression Wave and 3 Bombshells at intervals (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth)",
+       "on_enter": [
+        {
+         "flags": {
+          "invulnerable": false,
+          "stationary": false
+         }
+        }
+       ],
+       "difficulty": "normal"
+      },
+      {
+       "id": "v1",
+       "health_below": 100,
+       "label": "reference",
+       "basis": "100-83%: Deplete Silo (https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)",
+       "difficulty": "veteran"
+      },
+      {
+       "id": "v2",
+       "health_below": 83,
+       "label": "reference (83%) / guess (14 s)",
+       "basis": "Bombshells (https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)",
+       "on_enter": [
+        {
+         "flags": {
+          "invulnerable": true,
+          "stationary": true
+         }
+        },
+        {
+         "spawn": {
+          "normal": 35538,
+          "veteran": 56497
+         },
+         "at": [
+          [
+           601.6,
+           -882.8,
+           943.4
+          ],
+          [
+           628.8,
+           -882.8,
+           943.9
+          ],
+          [
+           578.4,
+           -882.8,
+           946.0
+          ]
+         ],
+         "tag": "bombs_1",
+         "faction": 691,
+         "level": {
+          "normal": 25,
+          "veteran": 50
+         }
+        },
+        {
+         "set_phase_after": 14000,
+         "phase": "v3"
+        }
+       ],
+       "difficulty": "veteran"
+      },
+      {
+       "id": "v3",
+       "health_below": 0.0,
+       "label": "reference",
+       "basis": "83-63%: Deplete Silo and Suppression Wave (https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)",
+       "on_enter": [
+        {
+         "flags": {
+          "invulnerable": false,
+          "stationary": false
+         }
+        }
+       ],
+       "difficulty": "veteran"
+      },
+      {
+       "id": "v4",
+       "health_below": 63,
+       "label": "reference (63%) / guess (50 s)",
+       "basis": "The chase with the 3-beacon damage over time (https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)",
+       "on_enter": [
+        {
+         "flags": {
+          "invulnerable": true,
+          "stationary": true
+         }
+        },
+        {
+         "cast": 63237,
+         "target": "random_player"
+        },
+        {
+         "spawn": {
+          "normal": 35424,
+          "veteran": 56496
+         },
+         "at": [
+          [
+           538.4,
+           -882.3,
+           932.1
+          ],
+          [
+           657.4,
+           -882.8,
+           930.2
+          ],
+          [
+           544.3,
+           -876.9,
+           906.5
+          ]
+         ],
+         "tag": "chasers",
+         "faction": 691,
+         "level": {
+          "normal": 25,
+          "veteran": 50
+         }
+        },
+        {
+         "fixate": "chasers",
+         "target": "random_player",
+         "ms": 15000
+        },
+        {
+         "set_phase_after": 50000,
+         "phase": "v5"
+        }
+       ],
+       "difficulty": "veteran"
+      },
+      {
+       "id": "v5",
+       "health_below": 0.0,
+       "label": "reference",
+       "basis": "63-43%: Lockdown tethers (63143) (https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)",
+       "on_enter": [
+        {
+         "flags": {
+          "invulnerable": false,
+          "stationary": false
+         }
+        }
+       ],
+       "difficulty": "veteran"
+      },
+      {
+       "id": "v6",
+       "health_below": 43,
+       "label": "reference",
+       "basis": "43-25%: tethered, room-wide shockwave (no spell known), then Suppression Wave (https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)",
+       "difficulty": "veteran"
+      },
+      {
+       "id": "v7",
+       "health_below": 25,
+       "label": "reference (25%) / guess (50 s)",
+       "basis": "The chase with Bombshells (https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)",
+       "on_enter": [
+        {
+         "flags": {
+          "invulnerable": true,
+          "stationary": true
+         }
+        },
+        {
+         "cast": 63237,
+         "target": "random_player"
+        },
+        {
+         "spawn": {
+          "normal": 35424,
+          "veteran": 56496
+         },
+         "at": [
+          [
+           538.4,
+           -882.3,
+           932.1
+          ],
+          [
+           657.4,
+           -882.8,
+           930.2
+          ],
+          [
+           544.3,
+           -876.9,
+           906.5
+          ]
+         ],
+         "tag": "chasers",
+         "faction": 691,
+         "level": {
+          "normal": 25,
+          "veteran": 50
+         }
+        },
+        {
+         "spawn": {
+          "normal": 35538,
+          "veteran": 56497
+         },
+         "at": [
+          [
+           612.2,
+           -882.8,
+           917.7
+          ],
+          [
+           586.3,
+           -882.8,
+           917.3
+          ],
+          [
+           637.0,
+           -882.8,
+           918.3
+          ]
+         ],
+         "tag": "bombs_2",
+         "faction": 691,
+         "level": {
+          "normal": 25,
+          "veteran": 50
+         }
+        },
+        {
+         "fixate": "chasers",
+         "target": "random_player",
+         "ms": 15000
+        },
+        {
+         "set_phase_after": 50000,
+         "phase": "v8"
+        }
+       ],
+       "difficulty": "veteran"
+      },
+      {
+       "id": "v8",
+       "health_below": 0.0,
+       "label": "reference",
+       "basis": "Below 25%: Suppression Wave spam (https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)",
+       "on_enter": [
+        {
+         "flags": {
+          "invulnerable": false,
+          "stationary": false
+         }
+        }
+       ],
+       "difficulty": "veteran"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Homing Barrage",
+       "spell4_id": 39342,
+       "first_ms": 8000,
+       "every_ms": 26000,
+       "jitter_ms": 2000,
+       "target": "random_player",
+       "phases": [
+        "1",
+        "3",
+        "5",
+        "v1",
+        "v3",
+        "v5",
+        "v6",
+        "v8"
+       ],
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 1500,
+        "level": {
+         "normal": 25,
+         "veteran": 50
+        },
+        "faction": 691
+       },
+       "burst": {
+        "count": 4,
+        "every_ms": 1500
+       },
+       "label": "derived (Deplete Silo 39156 -> Homing Barrage 39342, 3 m circle) / reference (small circle on a player, then the missile) / guess (cadence, 4 missiles)",
+       "basis": "Spell4 39156 \"Deplete Silo\" channels 6 s into 39342; the missiles are cast by invisible units on random players (56572, guess) because a telegraph is placed at the caster. Challenge 976 is lost when one hits"
+      },
+      {
+       "name": "Enslave",
+       "spell4_id": 39201,
+       "first_ms": 10000,
+       "every_ms": 70000,
+       "jitter_ms": 0,
+       "target": "self",
+       "phases": [
+        "3"
+       ],
+       "actions": [
+        {
+         "push": "players",
+         "to": [
+          648.3,
+          -882.5,
+          901.3
+         ]
+        },
+        {
+         "spawn": {
+          "normal": 35418,
+          "veteran": 35419
+         },
+         "at": [
+          [
+           651.0,
+           -882.8,
+           954.7
+          ],
+          [
+           648.3,
+           -882.5,
+           901.3
+          ],
+          [
+           657.4,
+           -882.8,
+           930.2
+          ]
+         ],
+         "tag": "tethers",
+         "faction": 691,
+         "level": {
+          "normal": 25,
+          "veteran": 50
+         }
+        }
+       ],
+       "label": "derived (spell: 2 s cast, tether 45 s via 39274) / reference (everyone to the edge and tethered to Enslavement Units about 10 s in) / guess (the edge point, 3 units, cadence)",
+       "basis": "Spell4 39201 + proxy 39274; units 35418/35535 (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth). The tether (hold at the unit for 45 s) is the spell's own aura; killing a unit frees the players (script)"
+      },
+      {
+       "name": "Suppression Wave",
+       "spell4_id": 59041,
+       "first_ms": 22000,
+       "every_ms": 28000,
+       "jitter_ms": 2000,
+       "target": "self",
+       "phases": [
+        "3",
+        "5",
+        "v3",
+        "v6",
+        "v8"
+       ],
+       "label": "derived (spell 59041 -> 51563: 3 s cast, rings from 10 m to 45 m; interrupt armor 2) / reference (for the rest of the fight) / guess (cadence)",
+       "basis": "Spell4 59041; interrupting it (CC through the 2 interrupt armor) gives the Moment of Opportunity 39290 (Vulnerability 7 s)"
+      },
+      {
+       "name": "Suppression Wave",
+       "spell4_id": 59041,
+       "first_ms": 12000,
+       "every_ms": 14000,
+       "jitter_ms": 1000,
+       "target": "self",
+       "phases": [
+        "v8"
+       ],
+       "difficulty": "veteran",
+       "label": "derived (spell) / reference (spam below 25%) / guess (cadence)",
+       "basis": "veteran spam phase (https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)"
+      },
+      {
+       "name": "Reorient",
+       "spell4_id": 74965,
+       "first_ms": 15000,
+       "every_ms": 15000,
+       "jitter_ms": 0,
+       "target": "self",
+       "phases": [
+        "4",
+        "v4",
+        "v7"
+       ],
+       "actions": [
+        {
+         "cast": 63237,
+         "target": "random_player"
+        },
+        {
+         "fixate": "chasers",
+         "target": "random_player",
+         "ms": 15000
+        }
+       ],
+       "label": "derived (spell: 3 s cast) / reference (the beacon re-targets about every 15 s) / guess (that Drokk casts it)",
+       "basis": "Spell4 74965 \"Destructobot - Reorient\"; the constructs fixate a new random player each time and the beacon moves with them"
+      },
+      {
+       "name": "Bombshells",
+       "spell4_id": null,
+       "first_ms": 15000,
+       "every_ms": 42000,
+       "jitter_ms": 2000,
+       "target": "self",
+       "phases": [
+        "5"
+       ],
+       "actions": [
+        {
+         "spawn": {
+          "normal": 35538,
+          "veteran": 56497
+         },
+         "at": [
+          [
+           612.2,
+           -882.8,
+           917.7
+          ],
+          [
+           586.3,
+           -882.8,
+           917.3
+          ],
+          [
+           637.0,
+           -882.8,
+           918.3
+          ]
+         ],
+         "tag": "bombs_2",
+         "faction": 691,
+         "level": {
+          "normal": 25,
+          "veteran": 50
+         }
+        }
+       ],
+       "label": "reference (3 Bombshells at intervals) / guess (cadence)",
+       "basis": "https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth; each Bombshell Construct casts Detonate 39303 (16 m, 6 s) on itself (map script of the add)"
+      },
+      {
+       "name": "Lockdown",
+       "spell4_id": 63143,
+       "first_ms": 9000,
+       "every_ms": 22000,
+       "jitter_ms": 2000,
+       "target": "random_player",
+       "phases": [
+        "v5",
+        "v6"
+       ],
+       "difficulty": "veteran",
+       "label": "derived (spell: tether 15 s, damage over time) / reference (veteran Lockdown tethers) / guess (cadence)",
+       "basis": "Spell4 63143 via 70858 \"Find Random Target\"; https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/"
+      }
+     ],
+     "text_basis": "Creature2ActionText 736 (derived): the death lines; the table says 100%"
+    }
+   },
+   "role": "boss"
   },
   {
    "id": "trogun",
@@ -5681,7 +8010,285 @@
      "source": "derived"
     }
    ],
-   "sources": []
+   "sources": [],
+   "script": {
+    "label": "derived (spells, telegraphs, texts, Moment of Opportunity) / reference (phases) / guess (cadence, interrupt armor of the normal, geometry)",
+    "basis": "Spell4 \"e449 - Forgemaster Trogun - ...\" rows (the \"[DEPRECATE]\" ones are not used). Phases: https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth (forge phase at 60%) and https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/ (50%): the veteran has the 50%. The sphere lanes are the derived positions of unassigned anchors of his floor (guess)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 180000,
+       "damage_scale": 0.08
+      },
+      "veteran": {
+       "health": 1200000
+      }
+     },
+     "leash_range": 100.0,
+     "auto_attack": [
+      38793,
+      38794
+     ],
+     "interrupt_armor": {
+      "normal": 2,
+      "veteran": 4
+     },
+     "moo_spell": 51596,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "trogun"
+       }
+      },
+      {
+       "yell": [
+        441396,
+        441397,
+        441398,
+        441399
+       ]
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "trogun"
+       }
+      },
+      {
+       "despawn": "spheres"
+      }
+     ],
+     "on_death": [
+      {
+       "signal": "map",
+       "name": "boss_down",
+       "data": {
+        "boss": "trogun"
+       }
+      },
+      {
+       "yell": [
+        441340,
+        441400,
+        441401,
+        441402
+       ]
+      },
+      {
+       "despawn": "spheres"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "label": "reference",
+       "basis": "The opening: invulnerable at the forge for about 17 s channeling Exanite Weapon (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)",
+       "on_enter": [
+        {
+         "flags": {
+          "invulnerable": true,
+          "stationary": true
+         }
+        },
+        {
+         "yell": 470862
+        },
+        {
+         "cast": 38802,
+         "target": "self"
+        },
+        {
+         "set_phase_after": 17600,
+         "phase": 2
+        }
+       ]
+      },
+      {
+       "id": 2,
+       "health_below": 99.9,
+       "label": "reference",
+       "basis": "Phase 1: Volcanic Strike, Forgemaster's Call (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth)",
+       "on_enter": [
+        {
+         "flags": {
+          "invulnerable": false,
+          "stationary": false
+         }
+        }
+       ]
+      },
+      {
+       "id": 3,
+       "health_below": {
+        "normal": 60,
+        "veteran": 50
+       },
+       "label": "reference",
+       "basis": "Phase 2: back at the forge, invulnerable; Exanite Weapon throws blades down the stairs (60% https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, 50% https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)",
+       "on_enter": [
+        {
+         "flags": {
+          "invulnerable": true,
+          "stationary": true
+         }
+        },
+        {
+         "cast": 38802,
+         "target": "self"
+        },
+        {
+         "set_phase_after": 20000,
+         "phase": 4
+        }
+       ]
+      },
+      {
+       "id": 4,
+       "health_below": 1,
+       "label": "reference",
+       "basis": "Phase 3: phase 1 plus outward blades on Forgemaster's Call (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)",
+       "on_enter": [
+        {
+         "flags": {
+          "invulnerable": false,
+          "stationary": false
+         }
+        }
+       ]
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Volcanic Strike",
+       "spell4_id": {
+        "normal": 51970,
+        "veteran": 63106
+       },
+       "first_ms": 8000,
+       "every_ms": {
+        "normal": 16000,
+        "veteran": 11000
+       },
+       "jitter_ms": 2000,
+       "target": "target",
+       "phases": [
+        2,
+        4
+       ],
+       "label": "derived (spell: 5 m circle, 2 s cast, knockdown 2 s; veteran 63106) / reference (veteran more often and longer-lasting) / guess (cadence)",
+       "basis": "Spell4 51970 and 63106; the lingering fire is Inferno 51991 -> 52014"
+      },
+      {
+       "name": "Inferno",
+       "spell4_id": 51991,
+       "first_ms": 14000,
+       "every_ms": 22000,
+       "jitter_ms": 2000,
+       "target": "random_player",
+       "phases": [
+        2,
+        4
+       ],
+       "label": "derived (spell: 5 m circle, 1.5 s cast, then a damage-over-time channel 52014) / reference (lingering rocks and fire) / guess (cadence, target)",
+       "basis": "Spell4 51991; https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth"
+      },
+      {
+       "name": "Forgemaster's Call",
+       "spell4_id": 52512,
+       "first_ms": 20000,
+       "every_ms": 46000,
+       "jitter_ms": 2000,
+       "target": "self",
+       "phases": [
+        2,
+        4
+       ],
+       "actions": [
+        {
+         "spawn": {
+          "normal": 53854,
+          "veteran": 53854
+         },
+         "at": [
+          [
+           -1.5,
+           -741.5,
+           921.5
+          ],
+          [
+           49.0,
+           -741.5,
+           973.6
+          ],
+          [
+           33.3,
+           -741.5,
+           940.2
+          ],
+          [
+           57.6,
+           -738.8,
+           1007.8
+          ],
+          [
+           -46.7,
+           -740.7,
+           967.4
+          ],
+          [
+           -19.8,
+           -743.8,
+           892.3
+          ]
+         ],
+         "tag": "spheres",
+         "faction": 691,
+         "level": {
+          "normal": 25,
+          "veteran": 50
+         }
+        }
+       ],
+       "label": "derived (spell: 8 m circle, 7 s cast, summons the spheres 58751) / reference (orbs roll in from all sides) / guess (cadence, 6 orbs from six lanes)",
+       "basis": "Spell4 52512 -> 58751; the spheres (Creature2 53854) roll to him from the lanes; the script of the sphere gives the catcher Essence of Primal Fire (58770) and puts a stack on Trogun when one reaches him (challenge 977)"
+      },
+      {
+       "name": "Exanite Shards",
+       "spell4_id": 51860,
+       "first_ms": 12000,
+       "every_ms": 24000,
+       "jitter_ms": 2000,
+       "target": "self",
+       "phases": [
+        4
+       ],
+       "label": "derived (spell: four 1 m x 2.5 m squares and a 2 m x 14 m line, damage over time) / reference (outward blades on Forgemaster's Call in phase 3) / guess (cadence)",
+       "basis": "Spell4 51860 \"Exanite Shards - Damage\"; https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth"
+      },
+      {
+       "name": "Molten Breath",
+       "spell4_id": 53077,
+       "first_ms": 3000,
+       "every_ms": 40000,
+       "jitter_ms": 0,
+       "target": "self",
+       "phases": [
+        3
+       ],
+       "label": "derived (spell: 24 m cone of 30 degrees, 2 s cast + 17.6 s channel) / reference (blades down the stairs at the forge) / guess (cadence)",
+       "basis": "Spell4 53077 \"Rock Show - Molten Breath\"; https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth"
+      }
+     ],
+     "text_basis": "Creature2ActionText 737 (derived); the opening line is client text 470862 \"The air becomes charged with exanite!\" (derived)"
+    }
+   },
+   "role": "boss"
   }
  ],
  "sources": [
@@ -5698,6 +8305,860 @@
  "lockout": {
   "period": "none",
   "source": "reference",
-  "basis": "Dungeons had no lockout: they could be run repeatedly (rewards were gated by medals and daily queue bonuses, not saves)."
- }
+  "basis": "Dungeons had no lockout: they could be run repeatedly (rewards were gated by medals and the daily queue bonus, not saves). Killing a boss saves nothing; an instance is bound to the group while it runs and closes empty after 10 minutes (Instances.Rules)."
+ },
+ "trash": [
+  {
+   "id": "blood-pit-gladiator",
+   "name": "Blood Pit Gladiator",
+   "role": "trash",
+   "creature_id": {
+    "normal": 51068,
+    "veteran": 51069
+   },
+   "source": "derived",
+   "basis": "Creature2 {\"normal\": 51068, \"veteran\": 51069}; kit from the Spell4 \"Trash - ...\" rows named for it (derived), assigned by https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth",
+   "script": {
+    "label": "derived (spells) / reference (kit, interrupt armor) / guess (cadence)",
+    "basis": "Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": true,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Mighty Swing",
+       "spell4_id": 49913,
+       "first_ms": 5000,
+       "every_ms": 14000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "label": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat)",
+       "basis": "Spell4 49913; the mob's kit is in the guides (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)"
+      },
+      {
+       "name": "Gladiator Rampage",
+       "spell4_id": 50318,
+       "first_ms": 11000,
+       "every_ms": 24000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "label": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat)",
+       "basis": "Spell4 50318; the mob's kit is in the guides (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "label": "derived",
+       "basis": "one phase: trash has no thresholds"
+      }
+     ],
+     "interrupt_armor": 2
+    }
+   }
+  },
+  {
+   "id": "voreth-gladiator",
+   "name": "Voreth Gladiator",
+   "role": "trash",
+   "creature_id": {
+    "normal": 51453,
+    "veteran": 51454
+   },
+   "source": "derived",
+   "basis": "Creature2 {\"normal\": 51453, \"veteran\": 51454}; kit from the Spell4 \"Trash - ...\" rows named for it (derived), assigned by https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth",
+   "script": {
+    "label": "derived (spells) / reference (kit, interrupt armor) / guess (cadence)",
+    "basis": "Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": true,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Mighty Swing",
+       "spell4_id": 49913,
+       "first_ms": 5000,
+       "every_ms": 14000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "label": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat)",
+       "basis": "Spell4 49913; the mob's kit is in the guides (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)"
+      },
+      {
+       "name": "Gladiator Rampage",
+       "spell4_id": 50318,
+       "first_ms": 11000,
+       "every_ms": 24000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "label": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat)",
+       "basis": "Spell4 50318; the mob's kit is in the guides (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "label": "derived",
+       "basis": "one phase: trash has no thresholds"
+      }
+     ],
+     "interrupt_armor": 2
+    }
+   }
+  },
+  {
+   "id": "blood-pit-necromancer",
+   "name": "Blood Pit Necromancer",
+   "role": "trash",
+   "creature_id": {
+    "normal": 50991,
+    "veteran": 50992
+   },
+   "source": "derived",
+   "basis": "Creature2 {\"normal\": 50991, \"veteran\": 50992}; kit from the Spell4 \"Trash - ...\" rows named for it (derived), assigned by https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth",
+   "script": {
+    "label": "derived (spells) / reference (kit, interrupt armor) / guess (cadence)",
+    "basis": "Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": true,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Raise Dead",
+       "spell4_id": 50253,
+       "first_ms": 4000,
+       "every_ms": 15000,
+       "jitter_ms": 1500,
+       "target": "self",
+       "actions": [
+        {
+         "spawn": 50998,
+         "count": 3,
+         "radius": 3.0,
+         "tag": "skeletons",
+         "attack": true,
+         "faction": 691,
+         "level": {
+          "normal": 25,
+          "veteran": 50
+         }
+        }
+       ],
+       "label": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat)",
+       "basis": "Spell4 50253; the mob's kit is in the guides (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)"
+      },
+      {
+       "name": "Wail of the Darkwitch",
+       "spell4_id": 50304,
+       "first_ms": 12000,
+       "every_ms": 26000,
+       "jitter_ms": 1500,
+       "target": "self",
+       "label": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat)",
+       "basis": "Spell4 50304; the mob's kit is in the guides (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "label": "derived",
+       "basis": "one phase: trash has no thresholds"
+      }
+     ],
+     "interrupt_armor": 3
+    }
+   }
+  },
+  {
+   "id": "voreth-necromancer",
+   "name": "Voreth Necromancer",
+   "role": "trash",
+   "creature_id": {
+    "normal": 51432,
+    "veteran": 51433
+   },
+   "source": "derived",
+   "basis": "Creature2 {\"normal\": 51432, \"veteran\": 51433}; kit from the Spell4 \"Trash - ...\" rows named for it (derived), assigned by https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth",
+   "script": {
+    "label": "derived (spells) / reference (kit, interrupt armor) / guess (cadence)",
+    "basis": "Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": true,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Raise Dead",
+       "spell4_id": 51975,
+       "first_ms": 4000,
+       "every_ms": 15000,
+       "jitter_ms": 1500,
+       "target": "self",
+       "actions": [
+        {
+         "spawn": 51478,
+         "count": 3,
+         "radius": 3.0,
+         "tag": "skeletons",
+         "attack": true,
+         "faction": 691,
+         "level": {
+          "normal": 25,
+          "veteran": 50
+         }
+        }
+       ],
+       "label": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat)",
+       "basis": "Spell4 51975; the mob's kit is in the guides (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "label": "derived",
+       "basis": "one phase: trash has no thresholds"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "mechano-slaver",
+   "name": "Voreth Mechano Slaver",
+   "role": "trash",
+   "creature_id": {
+    "normal": 32547,
+    "veteran": 32549
+   },
+   "source": "derived",
+   "basis": "Creature2 {\"normal\": 32547, \"veteran\": 32549}; kit from the Spell4 \"Trash - ...\" rows named for it (derived), assigned by https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth",
+   "script": {
+    "label": "derived (spells) / reference (kit, interrupt armor) / guess (cadence)",
+    "basis": "Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": true,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Mighty Swing",
+       "spell4_id": 49913,
+       "first_ms": 5000,
+       "every_ms": 14000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "label": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat)",
+       "basis": "Spell4 49913; the mob's kit is in the guides (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)"
+      },
+      {
+       "name": "Hammer Down",
+       "spell4_id": 49915,
+       "first_ms": 10000,
+       "every_ms": 20000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "label": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat)",
+       "basis": "Spell4 49915; the mob's kit is in the guides (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "label": "derived",
+       "basis": "one phase: trash has no thresholds"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "enslaved-augmentor",
+   "name": "Enslaved Augmentor",
+   "role": "trash",
+   "creature_id": {
+    "normal": 37113,
+    "veteran": 37114
+   },
+   "source": "derived",
+   "basis": "Creature2 37113/37114; Rejuvenate heals \"the Slaver\" in the guides (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth); the heal target is a guess (herself). Dual Saw has no Spell4 row we could name",
+   "script": {
+    "label": "derived (spells) / reference (kit, interrupt armor) / guess (cadence)",
+    "basis": "Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": true,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Rejuvenate",
+       "spell4_id": 40740,
+       "first_ms": 6000,
+       "every_ms": 22000,
+       "jitter_ms": 1500,
+       "target": "self",
+       "label": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat)",
+       "basis": "Spell4 40740; the mob's kit is in the guides (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "label": "derived",
+       "basis": "one phase: trash has no thresholds"
+      }
+     ],
+     "interrupt_armor": 2
+    }
+   }
+  },
+  {
+   "id": "enslaved-protector",
+   "name": "Enslaved Protector",
+   "role": "trash",
+   "creature_id": {
+    "normal": 37110,
+    "veteran": 37111
+   },
+   "source": "derived",
+   "basis": "Creature2 {\"normal\": 37110, \"veteran\": 37111}; kit from the Spell4 \"Trash - ...\" rows named for it (derived), assigned by https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth",
+   "script": {
+    "label": "derived (spells) / reference (kit, interrupt armor) / guess (cadence)",
+    "basis": "Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": true,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Exterminate",
+       "spell4_id": 40727,
+       "first_ms": 8000,
+       "every_ms": 24000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "label": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat)",
+       "basis": "Spell4 40727; the mob's kit is in the guides (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)"
+      },
+      {
+       "name": "Resupply",
+       "spell4_id": 40713,
+       "first_ms": 14000,
+       "every_ms": 42000,
+       "jitter_ms": 1500,
+       "target": "self",
+       "actions": [
+        {
+         "spawn": {
+          "normal": 37791,
+          "veteran": 37792
+         },
+         "count": 2,
+         "radius": 3.0,
+         "tag": "probes",
+         "attack": true,
+         "faction": 691,
+         "level": {
+          "normal": 25,
+          "veteran": 50
+         }
+        }
+       ],
+       "label": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat)",
+       "basis": "Spell4 40713; the mob's kit is in the guides (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "label": "derived",
+       "basis": "one phase: trash has no thresholds"
+      }
+     ],
+     "interrupt_armor": 4
+    }
+   }
+  },
+  {
+   "id": "voreth-beastmaster",
+   "name": "Voreth Beastmaster",
+   "role": "trash",
+   "creature_id": {
+    "normal": 32606,
+    "veteran": 32607
+   },
+   "source": "derived",
+   "basis": "Creature2 {\"normal\": 32606, \"veteran\": 32607}; kit from the Spell4 \"Trash - ...\" rows named for it (derived), assigned by https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth",
+   "script": {
+    "label": "derived (spells) / reference (kit, interrupt armor) / guess (cadence)",
+    "basis": "Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": true,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Release the Hounds",
+       "spell4_id": 40689,
+       "first_ms": 2000,
+       "every_ms": null,
+       "jitter_ms": 1500,
+       "target": "self",
+       "label": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat)",
+       "basis": "Spell4 40689; the mob's kit is in the guides (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)"
+      },
+      {
+       "name": "Pulverize",
+       "spell4_id": 51338,
+       "first_ms": 7000,
+       "every_ms": 18000,
+       "jitter_ms": 1500,
+       "target": "self",
+       "label": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat)",
+       "basis": "Spell4 51338; the mob's kit is in the guides (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "label": "derived",
+       "basis": "one phase: trash has no thresholds"
+      }
+     ],
+     "interrupt_armor": 2
+    }
+   }
+  },
+  {
+   "id": "voreth-warhound",
+   "name": "Voreth Warhound",
+   "role": "trash",
+   "creature_id": {
+    "normal": 32727,
+    "veteran": 32726
+   },
+   "source": "derived",
+   "basis": "Creature2 {\"normal\": 32727, \"veteran\": 32726}; kit from the Spell4 \"Trash - ...\" rows named for it (derived), assigned by https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth",
+   "script": {
+    "label": "derived (spells) / reference (kit, interrupt armor) / guess (cadence)",
+    "basis": "Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": true,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Maul",
+       "spell4_id": 40691,
+       "first_ms": 5000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "label": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat)",
+       "basis": "Spell4 40691; the mob's kit is in the guides (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "label": "derived",
+       "basis": "one phase: trash has no thresholds"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "voreth-blinded-slaver",
+   "name": "Voreth Blinded Slaver",
+   "role": "trash",
+   "creature_id": {
+    "normal": 32614,
+    "veteran": 32613
+   },
+   "source": "derived",
+   "basis": "Creature2 {\"normal\": 32614, \"veteran\": 32613}; kit from the Spell4 \"Trash - ...\" rows named for it (derived), assigned by https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth",
+   "script": {
+    "label": "derived (spells) / reference (kit, interrupt armor) / guess (cadence)",
+    "basis": "Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": true,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Motivation",
+       "spell4_id": 40629,
+       "first_ms": 8000,
+       "every_ms": 22000,
+       "jitter_ms": 1500,
+       "target": "self",
+       "label": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat)",
+       "basis": "Spell4 40629; the mob's kit is in the guides (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)"
+      },
+      {
+       "name": "Magma Plume",
+       "spell4_id": 51968,
+       "first_ms": 5000,
+       "every_ms": 14000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "label": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat)",
+       "basis": "Spell4 51968; the mob's kit is in the guides (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)"
+      },
+      {
+       "name": "Conflagrate",
+       "spell4_id": 45606,
+       "first_ms": 12000,
+       "every_ms": 26000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "label": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat)",
+       "basis": "Spell4 45606; the mob's kit is in the guides (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "label": "derived",
+       "basis": "one phase: trash has no thresholds"
+      }
+     ],
+     "interrupt_armor": 2
+    }
+   }
+  },
+  {
+   "id": "voreth-darkwitch",
+   "name": "Voreth Darkwitch",
+   "role": "trash",
+   "creature_id": {
+    "normal": 32618,
+    "veteran": 32619
+   },
+   "source": "derived",
+   "basis": "Creature2 {\"normal\": 32618, \"veteran\": 32619}; kit from the Spell4 \"Trash - ...\" rows named for it (derived), assigned by https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth",
+   "script": {
+    "label": "derived (spells) / reference (kit, interrupt armor) / guess (cadence)",
+    "basis": "Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": true,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Impending Doom",
+       "spell4_id": 40702,
+       "first_ms": 6000,
+       "every_ms": 24000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "label": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat)",
+       "basis": "Spell4 40702; the mob's kit is in the guides (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)"
+      },
+      {
+       "name": "Rupture",
+       "spell4_id": 50281,
+       "first_ms": 14000,
+       "every_ms": 26000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "label": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat)",
+       "basis": "Spell4 50281; the mob's kit is in the guides (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)"
+      },
+      {
+       "name": "Dread",
+       "spell4_id": 40708,
+       "first_ms": 4000,
+       "every_ms": 15000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "label": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat)",
+       "basis": "Spell4 40708; the mob's kit is in the guides (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "label": "derived",
+       "basis": "one phase: trash has no thresholds"
+      }
+     ],
+     "interrupt_armor": 3
+    }
+   }
+  },
+  {
+   "id": "voreth-battlesworn",
+   "name": "Voreth Battlesworn",
+   "role": "trash",
+   "creature_id": {
+    "normal": 32555,
+    "veteran": 32556
+   },
+   "source": "derived",
+   "basis": "Creature2 32555/32556; Hammer of Wrath is not interruptible (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth)",
+   "script": {
+    "label": "derived (spells) / reference (kit, interrupt armor) / guess (cadence)",
+    "basis": "Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": true,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Seismic Trample",
+       "spell4_id": 40693,
+       "first_ms": 7000,
+       "every_ms": 20000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "label": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat)",
+       "basis": "Spell4 40693; the mob's kit is in the guides (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)"
+      },
+      {
+       "name": "Hammer of Wrath",
+       "spell4_id": 40692,
+       "first_ms": 12000,
+       "every_ms": 28000,
+       "jitter_ms": 1500,
+       "target": "self",
+       "label": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat)",
+       "basis": "Spell4 40692; the mob's kit is in the guides (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "label": "derived",
+       "basis": "one phase: trash has no thresholds"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "kel-voreth-slave-chua",
+   "name": "Kel Voreth Slave (Chua)",
+   "role": "trash",
+   "creature_id": {
+    "normal": 32621,
+    "veteran": 32622
+   },
+   "source": "derived",
+   "basis": "Creature2 32621/32622; Break the Chains (AoE snare) is the slaves' ability in the guides (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth)",
+   "script": {
+    "label": "derived (spells) / reference (kit, interrupt armor) / guess (cadence)",
+    "basis": "Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": true,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Break the Chains",
+       "spell4_id": 44220,
+       "first_ms": 5000,
+       "every_ms": 16000,
+       "jitter_ms": 1500,
+       "target": "self",
+       "label": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat)",
+       "basis": "Spell4 44220; the mob's kit is in the guides (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "label": "derived",
+       "basis": "one phase: trash has no thresholds"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "kel-voreth-slave-draken-f",
+   "name": "Kel Voreth Slave (Draken (female))",
+   "role": "trash",
+   "creature_id": {
+    "normal": 32623,
+    "veteran": 32624
+   },
+   "source": "derived",
+   "basis": "Creature2 32623/32624; Break the Chains (AoE snare) is the slaves' ability in the guides (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth)",
+   "script": {
+    "label": "derived (spells) / reference (kit, interrupt armor) / guess (cadence)",
+    "basis": "Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": true,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Break the Chains",
+       "spell4_id": 44220,
+       "first_ms": 5000,
+       "every_ms": 16000,
+       "jitter_ms": 1500,
+       "target": "self",
+       "label": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat)",
+       "basis": "Spell4 44220; the mob's kit is in the guides (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "label": "derived",
+       "basis": "one phase: trash has no thresholds"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "kel-voreth-slave-draken-m",
+   "name": "Kel Voreth Slave (Draken (male))",
+   "role": "trash",
+   "creature_id": {
+    "normal": 32626,
+    "veteran": 32627
+   },
+   "source": "derived",
+   "basis": "Creature2 32626/32627; Break the Chains (AoE snare) is the slaves' ability in the guides (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth)",
+   "script": {
+    "label": "derived (spells) / reference (kit, interrupt armor) / guess (cadence)",
+    "basis": "Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": true,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Break the Chains",
+       "spell4_id": 44220,
+       "first_ms": 5000,
+       "every_ms": 16000,
+       "jitter_ms": 1500,
+       "target": "self",
+       "label": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat)",
+       "basis": "Spell4 44220; the mob's kit is in the guides (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "label": "derived",
+       "basis": "one phase: trash has no thresholds"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "kel-voreth-slave-human-m",
+   "name": "Kel Voreth Slave (Human (male))",
+   "role": "trash",
+   "creature_id": {
+    "normal": 32628,
+    "veteran": 32629
+   },
+   "source": "derived",
+   "basis": "Creature2 32628/32629; Break the Chains (AoE snare) is the slaves' ability in the guides (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth)",
+   "script": {
+    "label": "derived (spells) / reference (kit, interrupt armor) / guess (cadence)",
+    "basis": "Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": true,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Break the Chains",
+       "spell4_id": 44220,
+       "first_ms": 5000,
+       "every_ms": 16000,
+       "jitter_ms": 1500,
+       "target": "self",
+       "label": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat)",
+       "basis": "Spell4 44220; the mob's kit is in the guides (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "label": "derived",
+       "basis": "one phase: trash has no thresholds"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "kel-voreth-slave-human-f",
+   "name": "Kel Voreth Slave (Human (female))",
+   "role": "trash",
+   "creature_id": {
+    "normal": 32714,
+    "veteran": 32715
+   },
+   "source": "derived",
+   "basis": "Creature2 32714/32715; Break the Chains (AoE snare) is the slaves' ability in the guides (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth)",
+   "script": {
+    "label": "derived (spells) / reference (kit, interrupt armor) / guess (cadence)",
+    "basis": "Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": true,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Break the Chains",
+       "spell4_id": 44220,
+       "first_ms": 5000,
+       "every_ms": 16000,
+       "jitter_ms": 1500,
+       "target": "self",
+       "label": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat)",
+       "basis": "Spell4 44220; the mob's kit is in the guides (https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth, https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "label": "derived",
+       "basis": "one phase: trash has no thresholds"
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "medals": {
+  "event_id": 161,
+  "source": "reference",
+  "timer_minutes": 40,
+  "basis": "Launch medals (https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/, https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth): bronze = clear plus all optional objectives; silver = the same within 40 minutes; gold = silver plus all challenges and no deaths. Implemented as medal \"dungeon\" in public_event_dungeons.json."
+ },
+ "notes": [
+  "Level 2 (docs/research/2026-10-12-kel-voreth.md): encounter scripts, trash kits, objects, event 161 definition: tools/research/kel_voreth.py"
+ ]
 }

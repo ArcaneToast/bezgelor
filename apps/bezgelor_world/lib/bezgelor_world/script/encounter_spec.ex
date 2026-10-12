@@ -83,6 +83,28 @@ defmodule BezgelorWorld.Script.EncounterSpec do
     * `{"public_event": "advance", "event": id, "objective": id, "amount": 1}`,
       `{"public_event": "complete", "event": id, "result": "success"}`
 
+  Dungeon encounters (Ruins of Kel Voreth) added, all optional:
+
+    * `difficulty`: a spec is parsed for the difficulty of the creature it binds
+      to (`"normal"`, `"veteran"`; `load_instance_encounters/0` sets it from the
+      key of the `creature_id` map). A value that is an object with `normal` /
+      `veteran` keys is resolved to that difficulty: an ability's `spell4_id`,
+      `first_ms`, `every_ms`, a phase's `health_below`, `interrupt_armor` and
+      `moo_spell`. An ability or a phase with `"difficulty": "veteran"` (or a
+      list) exists only there.
+    * `moo_spell`: the Spell4 the boss casts on itself when an interrupt gets
+      through its armor (a Moment of Opportunity); the zone's `MoO - 4s` otherwise.
+    * ability `actions`: JSON actions run when the ability fires, with the cast
+      (adds that come with it, a yell); ability `burst` (`{"count": 5, "every_ms":
+      2000}`): the ability repeats that many times, that far apart, each time
+      aimed again; target `all_players` (hazards only): one hazard on each player
+      within range.
+    * actions: `{"fixate": "<tag>", "target": "ability_target" | "random_player",
+      "ms": 15000}` (the spawned creatures of the tag attack that player),
+      `{"hurt": "players", "amount": n}`, `{"push": "players", "to": [x, y, z]}`
+      and `spawn` options `at` (a position, or a list of positions: one creature
+      on each) and `cast` (a Spell4 it casts on itself when it appears).
+
   `parse_encounter/1` turns a JSON block (string keys) into the spec map the
   runner uses; it also accepts the same shape with atom keys, so an encounter
   can be written as Elixir data.
@@ -167,12 +189,13 @@ defmodule BezgelorWorld.Script.EncounterSpec do
   def load_instance_encounters do
     for %{"kind" => kind} = instance <- BezgelorData.Instances.all(),
         kind != "world_boss",
-        %{"script" => %{"encounter" => %{} = enc} = script} = encounter <- List.wrap(instance["encounters"]),
-        creature_id <- encounter_creatures(encounter),
+        %{"script" => %{"encounter" => %{} = enc} = script} = encounter <- List.wrap(instance["encounters"]) ++ List.wrap(instance["trash"]),
+        {difficulty, creature_id} <- encounter_creature_list(encounter),
         is_integer(creature_id),
         spec =
           enc
           |> Map.put("creature_id", creature_id)
+          |> Map.put("difficulty", difficulty)
           |> Map.put_new("creature_ids", encounter_creatures(encounter))
           |> Map.put_new("name", encounter["name"])
           |> Map.put_new("module", script["module"])
@@ -190,24 +213,31 @@ defmodule BezgelorWorld.Script.EncounterSpec do
   defp encounter_creature(%{"creature_id" => id}) when is_integer(id), do: id
   defp encounter_creature(_), do: nil
 
-  # Every Creature2 id of an encounter (normal first, then veteran): the same
+  # `{difficulty, Creature2 id}` of an encounter (normal first, then veteran): the same
   # script binds to each.
-  defp encounter_creatures(%{"creature_id" => %{} = ids}) do
-    ids
-    |> Enum.sort_by(fn {difficulty, _} -> if difficulty == "normal", do: 0, else: 1 end)
-    |> Enum.map(&elem(&1, 1))
-  end
+  defp encounter_creature_list(%{"creature_id" => %{} = ids}),
+    do: Enum.sort_by(ids, fn {difficulty, _} -> if difficulty == "normal", do: 0, else: 1 end)
 
-  defp encounter_creatures(encounter), do: List.wrap(encounter_creature(encounter))
+  # Every Creature2 id of an encounter (normal first, then veteran).
+  defp encounter_creatures(encounter), do: encounter |> encounter_creature_list() |> Enum.map(&elem(&1, 1))
+
+  defp encounter_creature_list(encounter),
+    do: for(id <- List.wrap(encounter_creature(encounter)), do: {"normal", id})
 
   # -- parsing --------------------------------------------------------------------------
 
   @doc "A spec map from a JSON encounter block (string keys) or Elixir data (atom keys)."
   @spec parse_encounter(map()) :: map()
   def parse_encounter(enc) do
+    difficulty = to_string(get(enc, :difficulty, "normal") || "normal")
+    # (`tuning` is already keyed by difficulty and is read as it is)
+    tuning_raw = get(enc, :tuning)
+    enc = enc |> Map.drop([:tuning, "tuning"]) |> resolve(difficulty) |> Map.put(:tuning, tuning_raw)
+
     phases =
       enc
       |> get(:phases, [])
+      |> Enum.filter(&for_difficulty?(&1, difficulty))
       |> Enum.map(fn p ->
         %{
           id: get(p, :id),
@@ -222,18 +252,26 @@ defmodule BezgelorWorld.Script.EncounterSpec do
     %{
       name: get(enc, :name, "Encounter"),
       creature_id: get(enc, :creature_id),
+      difficulty: difficulty,
       leash_range: (get(enc, :leash_range, @default_leash) || @default_leash) / 1,
       aggro_range: get(enc, :aggro_range),
       despawn_on_reset: get(enc, :despawn_on_reset, false),
       auto_attack: get(enc, :auto_attack, true),
       stationary: get(enc, :stationary, false),
       interrupt_armor: get(enc, :interrupt_armor),
+      moo_spell: get(enc, :moo_spell),
+      events: get(enc, :events, true) != false,
       on_spawn: actions(get(enc, :on_spawn, [])),
       on_aggro: actions(get(enc, :on_aggro, [])),
       on_reset: actions(get(enc, :on_reset, [])),
       on_death: actions(get(enc, :on_death, [])),
       phases: phases,
-      abilities: enc |> get(:abilities, []) |> Enum.with_index() |> Enum.map(&ability/1),
+      abilities:
+        enc
+        |> get(:abilities, [])
+        |> Enum.filter(&for_difficulty?(&1, difficulty))
+        |> Enum.with_index()
+        |> Enum.map(&ability/1),
       enrage: enrage(get(enc, :enrage)),
       label: get(enc, :label),
       creature_ids: Enum.uniq(List.wrap(get(enc, :creature_ids, [])) ++ List.wrap(get(enc, :creature_id))),
@@ -260,6 +298,38 @@ defmodule BezgelorWorld.Script.EncounterSpec do
     end)
   end
 
+  # Every object whose keys are only "normal" / "veteran" is a value that differs by
+  # difficulty: replaced by the one for this difficulty (anywhere in the block: spell ids,
+  # times, thresholds, creature ids and levels of adds, interrupt armor).
+  defp resolve(%{} = map, difficulty) when not is_struct(map) do
+    keys = map |> Map.keys() |> Enum.map(&to_string/1)
+
+    if keys != [] and Enum.all?(keys, &(&1 in ["normal", "veteran"])) do
+      value =
+        Enum.find_value([difficulty, "normal"], fn d ->
+          Enum.find_value(map, fn {k, v} -> if to_string(k) == d, do: {:ok, v} end)
+        end)
+
+      case value do
+        {:ok, v} -> resolve(v, difficulty)
+        nil -> nil
+      end
+    else
+      Map.new(map, fn {k, v} -> {k, resolve(v, difficulty)} end)
+    end
+  end
+
+  defp resolve(list, difficulty) when is_list(list), do: Enum.map(list, &resolve(&1, difficulty))
+  defp resolve(value, _difficulty), do: value
+
+  defp for_difficulty?(item, difficulty) do
+    case get(item, :difficulty) do
+      nil -> true
+      d when is_list(d) -> difficulty in Enum.map(d, &to_string/1)
+      d -> to_string(d) == difficulty
+    end
+  end
+
   defp ability({a, index}) do
     %{
       index: index,
@@ -272,9 +342,14 @@ defmodule BezgelorWorld.Script.EncounterSpec do
       target: target(get(a, :target, "target")),
       phases: get(a, :phases),
       hazard: hazard(get(a, :hazard)),
+      burst: burst(get(a, :burst)),
+      actions: actions(get(a, :actions, [])),
       label: get(a, :label)
     }
   end
+
+  defp burst(nil), do: nil
+  defp burst(b), do: %{count: get(b, :count, 1), every_ms: get(b, :every_ms, 1_000)}
 
   defp hazard(nil), do: nil
 
@@ -291,7 +366,7 @@ defmodule BezgelorWorld.Script.EncounterSpec do
   defp enrage(e), do: %{after_ms: get(e, :after_ms), actions: actions(get(e, :actions, []))}
 
   @doc "JSON actions (see the moduledoc) to action tuples; Elixir tuples pass through."
-  def actions(list), do: list |> List.wrap() |> Enum.flat_map(&action/1)
+  def actions(list), do: list |> List.wrap() |> Enum.reject(&is_nil/1) |> Enum.flat_map(&action/1)
 
   defp action(tuple) when is_tuple(tuple), do: [tuple]
 
@@ -305,11 +380,21 @@ defmodule BezgelorWorld.Script.EncounterSpec do
       Map.has_key?(a, "emote") -> [{:emote, :self, a["emote"]}]
       Map.has_key?(a, "spawn") -> [spawn_action(a)]
       Map.has_key?(a, "despawn") -> [{:despawn, despawn_target(a["despawn"])}]
+      Map.has_key?(a, "signal") and is_integer(a["signal"]) ->
+        [{:signal, {:creature_id, a["signal"]}, a["name"], Map.get(a, "data", %{})}]
+
       Map.has_key?(a, "signal") -> [{:signal, String.to_atom(a["signal"]), a["name"], Map.get(a, "data", %{})}]
+      Map.has_key?(a, "set_phase_after") -> [{:timer, {:enter_phase, a["phase"]}, a["set_phase_after"]}]
       Map.has_key?(a, "flags") -> [{:set_flags, :self, Map.new(a["flags"], fn {k, v} -> {String.to_atom(k), v} end)}]
       Map.has_key?(a, "interrupt_armor") -> [{:set_interrupt_armor, :self, a["interrupt_armor"]}]
       Map.has_key?(a, "threat_reset") -> [{:threat_reset, :self}]
       Map.has_key?(a, "public_event") -> [public_event_action(a)]
+      # (the target is resolved by the encounter when the ability fires)
+      Map.has_key?(a, "fixate") ->
+        [{:fixate, {:spawned, String.to_atom(a["fixate"])}, fixate_target(a["target"]), a["ms"] || 15_000}]
+
+      Map.has_key?(a, "hurt") -> [{:hurt, players_ref(a["hurt"]), a["amount"], nil}]
+      Map.has_key?(a, "push") -> [{:push, players_ref(a["push"]), List.to_tuple(a["to"])}]
       true -> raise ArgumentError, "unknown encounter action #{inspect(a)}"
     end
   end
@@ -329,8 +414,21 @@ defmodule BezgelorWorld.Script.EncounterSpec do
       ]
       |> Enum.reject(fn {_, v} -> is_nil(v) end)
 
-    {:spawn, a["spawn"], {:around, :self, (a["radius"] || 5.0) / 1}, opts}
+    where =
+      case a["at"] do
+        nil -> {:around, :self, (a["radius"] || 5.0) / 1}
+        [x, _, _] = point when is_number(x) -> List.to_tuple(point)
+        points when is_list(points) -> Enum.map(points, &List.to_tuple/1)
+      end
+
+    {:spawn, a["spawn"], where, opts}
   end
+
+  defp fixate_target("random_player"), do: :random_player
+  defp fixate_target(_), do: :ability_target
+
+  defp players_ref("players"), do: :players
+  defp players_ref("target"), do: :target
 
   defp despawn_target("self"), do: :self
   defp despawn_target(tag), do: {:spawned, tag}
@@ -343,8 +441,9 @@ defmodule BezgelorWorld.Script.EncounterSpec do
 
   defp public_event_action(%{"public_event" => "start"} = a), do: {:public_event, :start, a["event"]}
 
-  defp target(t) when t in [:target, :self, :random_player, :random_other, :nearest, :farthest], do: t
+  defp target(t) when t in [:target, :self, :random_player, :random_other, :nearest, :farthest, :all_players], do: t
   defp target("random_other"), do: :random_other
+  defp target("all_players"), do: :all_players
   defp target("target"), do: :target
   defp target("self"), do: :self
   defp target("random_player"), do: :random_player

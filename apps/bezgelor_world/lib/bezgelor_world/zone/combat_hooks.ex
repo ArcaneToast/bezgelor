@@ -32,8 +32,9 @@ defmodule BezgelorWorld.Zone.CombatHooks do
   real cast stopped and returns the Moment of Opportunity request for the
   creature to cast, or nil.
   """
-  @spec creature_interrupted(non_neg_integer(), map(), (atom(), binary() -> any())) :: map() | nil
-  def creature_interrupted(guid, pending, broadcast) do
+  @spec creature_interrupted(non_neg_integer(), map(), (atom(), binary() -> any()), non_neg_integer() | nil) ::
+          map() | nil
+  def creature_interrupted(guid, pending, broadcast, moo_spell \\ nil) do
     casts =
       for {id, %{spell4: spell4}} <- pending, (Map.get(spell4, :cast_time) || 0) > 0, do: {id, spell4.id}
 
@@ -49,7 +50,8 @@ defmodule BezgelorWorld.Zone.CombatHooks do
       [{_id, spell4_id} | _] ->
         Logger.debug("[Combat] creature #{guid} interrupted casting #{spell4_id}: Moment of Opportunity")
         Bezgelor.Events.emit(:combat_moment_of_opportunity, %{spell4_id: spell4_id})
-        %{spell4_id: @moo_spell, user_initiated: false, ignore_global_cooldown: true}
+        # (a boss's script can name its own: `moo_spell` in its encounter)
+        %{spell4_id: moo_spell || @moo_spell, user_initiated: false, ignore_global_cooldown: true}
     end
   end
 end

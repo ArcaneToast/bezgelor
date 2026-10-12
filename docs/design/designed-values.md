@@ -1820,6 +1820,7 @@ The scripting layer's own choices (`BezgelorWorld.Script`, `Zone.Scripts`,
 - `A script that fails 5 times within 60 s is disabled (timers cancelled) until the scripts are reloaded` — keeps a broken script from flooding the log or retrying every tick; NF only logs each exception — `Zone.Scripts:@quarantine_errors, @quarantine_window_ms` — designed (NF deviation)
 - `Actions that cause hooks nest at most 8 deep; deeper hooks are skipped with a warning` — guards against two scripts signalling each other forever — `Zone.ScriptHooks:@max_depth` — designed
 - `25 recent errors and 100 recent actions kept per zone instance` — enough for the portal and tests, bounded memory — `Zone.Scripts:@max_errors, @max_log` — designed
+- `The encounter format grew for dungeons (all additive): a value written as {"normal": a, "veteran": b} is resolved when the spec is parsed for a creature's difficulty; abilities and phases may be limited to a difficulty; an ability may repeat (burst), only run actions, or put a hazard under every player (all_players); a phase's actions may schedule the next phase (set_phase_after); a boss may name its own Moment of Opportunity spell (moo_spell); trash may silence encounter.* events (events: false)` — dungeon bosses differ by difficulty in spell ids, thresholds, interrupt armor and phase lists, and their fights have timed interludes — `Script.EncounterSpec`, `Script.Encounter` — designed
 - `Map scripts' on_add_to_map fires for players and for creatures scripts spawn, not for the zone's static spawns` — a large world has 20,000+ static spawns; creature scripts have their own on_load/on_add_to_map. NF fires it for every grid entity — `Zone.ScriptHooks.zone_loaded/2` — designed (NF deviation)
 - `Creature range checks (on_enter_range / on_exit_range) run every creature tick (250 ms), only for scripts that declare range:` — NF checks on grid updates; 250 ms is the zone's AI granularity — `Zone.ScriptHooks.creatures_ticked/4` — designed
 - `Combat transitions are seen by comparing a scripted creature's AI state between ticks; combat -> idle within one tick counts as evade then reset` — CreatureCombat evades and arrives home in the same tick when combat ended where it started — `Zone.ScriptHooks.sync_creature/4` — designed
@@ -3614,6 +3615,127 @@ transformation of Katja. What they do not: Creature2 links to no spell, so
   the units stand in the static spawn data. No exit portal is placed: its
   Creature2 rows (23596, 23611, 36660) are in no capture. Where:
   `outpost-m-13.json` entrances. Status: designed (derived from the tables).
+
+## Ruins of Kel Voreth (dungeon, Level 1 and 2)
+
+Data and scripts: `ruins-of-kel-voreth.json` (written by
+`tools/research/kel_voreth.py`), `public_event_dungeons.json`,
+`Scripts.RuinsOfKelVoreth`, `Script.Encounter`. Research:
+`docs/research/2026-10-12-kel-voreth.md`. The same rule as the expeditions
+holds: the client tables name a boss's spells ("e444 - Grond - ..."), their
+casts, cooldowns, telegraphs and coefficients; the guides ([KVW], [DU]) give the
+rotation and phases; **the cadence, first casts, geometry and the way a
+mechanic is built are ours.** Every phase, ability and spawn in the JSON carries
+its own label and basis.
+
+- **Medals by points, like the other dungeons (`medal: "points"`): thresholds
+  bronze 4250, silver 6750, gold 8350.** Basis: derived points (the objectives'
+  medalPointValue: bosses 3 x 500, optionals 6 x 375 + Gurka 500, timer bonus
+  2500, challenges 4 x 400 that can be built); the thresholds are the 2014 launch
+  rule in points (guess; [DU], [KVW]): bronze = every boss and optional, silver =
+  bronze + the 40-minute timer bonus, gold = silver + the four challenges. The
+  late clear with every challenge is only bronze. Where:
+  `public_event_dungeons.json` (event 161), `PublicEvent.medal_tier/2`. Status:
+  designed (to tune with the client's medal window).
+- **Challenges hold unless a script fails them; failing one is final and an
+  `encounter.mechanic` event (`challenge N`, failed).** Basis: designed (the
+  retail scripts are server side). 845: any player death (no points in the
+  table, kept for the "deathless" achievement); 847: a Phase Blast (36864) hit a
+  player; 975: a player clamped by a Bone Cage; 976: a Homing Barrage (39342) hit
+  a player while Drokk is engaged; 977: a Sphere of Primal Fire reaches Trogun.
+  Where: `Scripts.RuinsOfKelVoreth` (`on_creature_spell`). Status: designed.
+- **Objectives 846 (Osun elimination), 457, 869 (no points) and 5344 are not
+  part of the medals; the Comm Call briefing (1695) completes on entry.** Basis:
+  guess (no evidence what the medal window asked of them; the hologram NPCs
+  47082/47083 are not spawned). Status: designed.
+- **The timer bonus (3202) is earned when Trogun falls within 40 minutes of the
+  zone loading; the end of the run completes his objective and the event.**
+  Basis: derived (objective 3202 text, "within 40 minutes"); the clock starts at
+  the load of the instance, not at the first pull (designed, as in Stormtalon's
+  Lair). The map script emits `instance.completed` per player.
+- **Tuning (`tuning` of each boss): veteran health the guide's numbers (Grond 1M,
+  Gurka 626k, Drokk 1.2M, Trogun 1.2M), normal 15% of it (150k, 94k, 180k,
+  180k); damage scale 0.08 on normal, veteran untuned.** Basis: reference
+  (health, [DU]); guess (the 15%: the normal run of Stormtalon's Lair has 12-17%
+  of its veteran health); the 0.08 is the same finding as Stormtalon's Lair (GitHub
+  #169: creature damage at group bosses is far too high). Where: JSON `tuning`.
+  Status: designed (Level 3 would tune it with the simulator).
+- **Optional kill objectives can reach their counts: the research's packs were
+  fewer than the objective counts (447: 5, 448: 11, 450: 18), so the instance
+  has more of them (ring points in each objective's area).** Basis: derived
+  counts (PublicEventObjective), guess places. Where: `kv-extra-*` spawns.
+- **Objects of the optional objectives (6 forges, 10 supplies, 6 data
+  storages, 5 phase monitors, 4 monitoring stations) stand on rings in their
+  objectives' areas.** Basis: derived creatures and areas (TargetGroup,
+  WorldLocation2 r160), guess places. Where: `kv-obj-*` spawns.
+- **Grond is spawned by the event's phase 1, when objective 445 (the three
+  Blood Pit packs: two Gladiators and a Necromancer) succeeds.** Basis:
+  reference ("kill 3 packs, then Grond enters", [KVW]); derived (445 counts 3).
+- **Bone Cages: eight, on a 38 m ring in the arena, while Grond is engaged; a
+  player or Bloodsucker Flea within 2.5 m is clamped (Bone Clamp 40784, Stun
+  3.5 s) and the cage is spent for 25 s; after the veteran enrage they stay
+  spent.** Basis: reference (cages root players and fleas, respawn over time,
+  stop respawning at the soft enrage: [KVW]); derived spells (60618 -> 40784);
+  guess ring, reach, respawn and the 7 minute enrage. The 2 s telegraphed cast of
+  60618 is not used (the clamp is applied at contact). Where: map script.
+- **Grond (derived spells, reference rotation, guess cadence):** Buck every
+  22 s, Thrash every 26 s, Headbutt 34 s; Scratch Itch every 56 s with three
+  fleas (four on veteran) that each fixate a random player for 30 s; veteran
+  Bellow every 52 s; normal Mutilate (random player, 14 s) below 40% with his
+  "murderous frenzy" cry; veteran Mutilate every 60 s with no phase; veteran
+  4 interrupt armor; the enrage casts Blood Frenzy (38051). Bloodburst (the
+  veteran fleas that are not caged split) is not built (issue).
+- **Gurka (optional): Deadly Defilement is a hazard creature (56572, an
+  invisible unit) put under each player, five times 2 s apart, every 32 s; the
+  guides' "Afflicted Ground" is Afflicted Soil (44303 / 63506: 17 circles) -
+  the spell is not named "Afflicted Ground" in the tables; Blinding Dark every
+  40 s (veteran only below 30%); interrupt armor 2 / 4.** Basis: derived spells,
+  reference rotation, guess the mapping and cadence. Where: JSON gurka.
+- **Drokk: interrupt armor 2 (derived: spell 39292); his Moment of
+  Opportunity is his own spell 39290 (Vulnerability 7 s) through `moo_spell`.
+  "He vanishes" at 80% / 83% is modelled as 14 s invulnerable and standing
+  still while three Bombshell Constructs detonate (Detonate 39303, 16 m); the
+  chase phases at 40% / 63% / 25% are 50 s interludes (invulnerable) with three
+  Destructo Constructs fixating a random player, re-targeted every 15 s by
+  Reorient; Enslave drops everyone at the room's edge (WL27958) with three
+  Enslavement Units, killing one frees the group.** Basis: reference phases,
+  derived spells, guess durations, points (unassigned anchors of his room) and
+  the interludes. The veteran's room-wide shockwave (phase 6) has no spell in
+  the tables and is not built. Where: JSON drokk, `RuinsOfKelVoreth.*Construct`.
+- **Homing Barrage (Deplete Silo's missile): four circles on random players,
+  1.5 s apart, every 26 s, cast by a hazard creature on the player.** Basis:
+  derived spell 39342 (3 m circle), guess count and cadence; the telegraph is
+  placed at the caster, so the caster stands where the missile falls.
+- **Trogun: invulnerable and standing for the 17.6 s Exanite Weapon cast at
+  the start and in the forge phase (20 s) at 60% (normal) / 50% (veteran);
+  Volcanic Strike every 16 s (veteran 11 s, spell 63106); Inferno every 22 s;
+  Forgemaster's Call every 46 s sends six Spheres of Primal Fire from six floor
+  anchors; a player within 2.5 m catches one (Essence of Primal Fire 58770), one
+  that reaches Trogun stacks it on him (challenge 977).** Basis: reference
+  phases ([KVW] 60%, [DU] 50%), derived spells, guess cadence, lanes (unassigned
+  anchors of his floor), sphere speed (7 m/s) and the forge interlude's length.
+  The spheres appear when the cast starts, not at its end.
+- **Trash: each kit's abilities are the "Trash - ..." spells named in the
+  guides, cast on a guessed cadence; interrupt armor from the guides (2 for
+  Gladiators, Augmentor, Beastmaster and Blinded Slaver; 3 Necromancer and
+  Darkwitch; 4 Protector).** Basis: derived spells, reference armor, guess
+  cadence. A trash script emits no `encounter.*` events (`events: false`).
+- **Doors: the Act 2 gate (32779) is closed until Grond is down; the Drokk door
+  (34155) stands open and closes behind the group while Drokk is engaged; the
+  forcefield (54221) opens when he is down. The Blood Pit gate (32777) is not
+  spawned.** Basis: guess (the geometry is unknown; the group drops into the
+  pit). Where: map script, `doors`.
+- **Phase Blast (the exo-lab defenses): every 25 s a blast is aimed at a
+  random player within 60 m of a blaster until the five Eldan Phase Monitors
+  (459) are disabled; it is the 20 s Phase Blast 36864 cast by a hazard
+  creature on the player.** Basis: derived spell (4 m circle, 20 s), reference
+  ("slow sweeping lasers" disabled at monitors, [KVW]), guess cadence, range,
+  and the five blasters on a ring.
+- **No lockout, no saved progress.** Basis: reference (dungeons had none).
+  A group's instance closes 10 minutes after it empties (`Instances.Rules`).
+- **Loot: bosses are Group Prime (`group_boss` tier), Gurka Group Superior
+  (`group_elite`); no dungeon-specific tables exist in the client.** Basis:
+  F5's designed rates (see Loot). Status: designed.
 
 ## Battlegrounds (Walatiki Temple, Halls of the Bloodsworn)
 
