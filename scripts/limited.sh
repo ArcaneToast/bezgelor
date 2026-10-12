@@ -24,6 +24,8 @@
 #                  only its ceiling)
 #   LIMIT_MAX_LOAD extra slots open only below this load (default 12)
 #   LIMIT_POLL     seconds between attempts while waiting (default 15)
+#   LIMIT_OURS_MAX at most this many slots held by this repo's jobs at once
+#                  (default LIMIT_SLOTS - 1), so other sessions always have one
 #   LIMIT_LIGHT_WAIT a light job waits at most this long (default 1800 s) for
 #                  LIMIT_RESERVE + 2 GB to be available before it starts
 #   LIMIT_TIMEOUT  heavy jobs are killed after this long (default 60m), so an
@@ -72,7 +74,18 @@ if [ "${LIMIT_HEAVY:-0}" = "1" ] && [ -z "${LIMIT_SLOT_HELD:-}" ]; then
   : > "$waiting_mark"
   trap 'rm -f "$waiting_mark"' EXIT
   waited=0
+  # How many slots our own jobs (this repo and its worktrees) hold right now.
+  ours_holding() {
+    lslocks -n -o PID,BLOCKER,PATH 2>/dev/null | awk 'NF == 2 && $2 ~ /heavy/ {print $1}' | sort -u |
+      while read -r pid; do readlink "/proc/$pid/cwd" 2>/dev/null; done | grep -c "^${LIMIT_OURS_PREFIX:-<repo>}" || true
+  }
   while :; do
+    # Leave at least one slot to the other sessions on this host: ours hold at
+    # most LIMIT_OURS_MAX (default: slots - 1) at a time.
+    if [ "$(ours_holding)" -ge "${LIMIT_OURS_MAX:-$(( ${LIMIT_SLOTS:-3} - 1 ))}" ]; then
+      [ "$waited" = 0 ] && echo "[limited.sh] our jobs already hold their share of slots; waiting" >&2
+      sleep "${LIMIT_POLL:-15}"; waited=$((waited + ${LIMIT_POLL:-15})); continue
+    fi
     # Order: slot 2 first; then slot 1, which other sessions flock directly;
     # then slot 3, which do2-3f's builds use exclusively, so it is ours only as
     # a last resort.
