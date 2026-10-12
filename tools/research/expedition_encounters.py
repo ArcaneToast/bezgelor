@@ -84,7 +84,6 @@ KONDOVICH = {
 CREW_CHIEF = {
     'id': 'crew_chief',
     'name': 'Insane Crew Chief',
-    'objective_id': 4941,
     'creature_id': {'normal': 71467, 'veteran': 71472},
     'role': 'miniboss',
     'source': 'derived',
