@@ -22,7 +22,14 @@ defmodule BezgelorWorld.Matching.Manager do
   (`{:match, :finish, result}`), connections what the client asked for.
 
   The queue lives in memory: a restart empties queues and matches (the
-  instances they ran in are gone as well).
+  instances they ran in are gone as well). A queue is not persisted on purpose
+  (a restart disconnects every player, and a request holds the live
+  connection, roles and group of a player who has to be online to be matched),
+  so a restart is **announced** instead: `announce_restart/0`, called when the
+  world application is asked to stop (`BezgelorWorld.Application.prep_stop/1`)
+  and from the admin portal, takes every queued player out of the queue and
+  tells them (and the players in matches) to queue again when the server is
+  back.
   """
 
   use GenServer
@@ -92,6 +99,13 @@ defmodule BezgelorWorld.Matching.Manager do
 
   @doc "GM and portal: close a match (everyone leaves, the instance resets)."
   def force_close(match_id), do: call({:force_close, match_id})
+
+  @doc """
+  The server is going to restart: tell every queued player (and every player in
+  a match) and empty the queues (`Core.restart_notice/2`). Returns the counts.
+  Never raises (a missing manager is a restart with nothing queued).
+  """
+  def announce_restart, do: call(:announce_restart, 5_000)
 
   @doc "Wait until every earlier cast has been handled (tests)."
   def sync, do: call(:sync)
@@ -176,6 +190,15 @@ defmodule BezgelorWorld.Matching.Manager do
   def handle_call(:state, _from, state), do: {:reply, state.core, state}
 
   def handle_call({:tick, now}, _from, state), do: {:reply, :ok, run_at(state, now, &Core.tick(&1, &2))}
+
+  def handle_call(:announce_restart, _from, state) do
+    {queued, in_match} = Core.restart_audience(state.core)
+    state = run(state, &Core.restart_notice(&1, &2))
+    counts = %{queued: length(queued), in_matches: length(in_match)}
+
+    :telemetry.execute([:bezgelor, :matching, :restart_notice], counts, %{})
+    {:reply, counts, state}
+  end
 
   def handle_call({:force_match, cids, map_id, opts}, _from, state) do
     players = for cid <- cids, p = player_facts(cid), do: p

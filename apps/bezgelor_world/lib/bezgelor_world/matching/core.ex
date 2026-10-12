@@ -517,6 +517,46 @@ defmodule BezgelorWorld.Matching.Core do
     {state, effects ++ rc ++ pr}
   end
 
+  @doc """
+  The server is about to restart. Queues, role checks, proposals and matches
+  live in memory and a restart empties them (a persisted queue would hold
+  players who are no longer connected: designed-values.md, "Matching"), so
+  every player who is queued, in a role check or a proposal is taken out of it
+  the normal way (the client's own "removed by the server" result) and told to
+  queue again, and every member of a match is told the match ends with the
+  server. Returns the effects; the counts are in the log effect.
+  """
+  def restart_notice(state, now) do
+    {queued, in_match} = restart_audience(state)
+
+    {state, removed} =
+      Enum.reduce(queued, {state, []}, fn cid, {s, effects} ->
+        {s, more} = force_remove(s, cid, now)
+        {s, effects ++ more}
+      end)
+
+    notices =
+      for(cid <- queued, do: {:send, cid, Messages.restart_notice(:queue)}) ++
+        for(cid <- in_match, do: {:send, cid, Messages.restart_notice(:match)})
+
+    log = {:log, :info, "restart notice: #{length(queued)} queued players told, #{length(in_match)} players in matches told"}
+    {state, removed ++ notices ++ [log]}
+  end
+
+  @doc """
+  Who a restart notice goes to: `{queued, in_match}` character ids (queued, in a
+  role check or a proposal; members of a match).
+  """
+  def restart_audience(state) do
+    queued =
+      Enum.uniq(
+        (for {cid, types} <- state.char_entries, map_size(types) > 0, do: cid) ++
+          Map.keys(state.char_role_check) ++ Map.keys(state.char_proposal)
+      )
+
+    {queued, Map.keys(state.char_match) -- queued}
+  end
+
   @doc "Refuse a request before it reaches the queue (a Result to the player)."
   def refuse(state, cid, code, _now), do: {state, [{:send, cid, Messages.result(Result.code(code), 0)}]}
 

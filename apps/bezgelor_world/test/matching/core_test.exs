@@ -10,7 +10,7 @@ defmodule BezgelorWorld.Matching.CoreTest do
   import Bitwise, only: [|||: 2]
 
   alias BezgelorProtocol.Packets.World, as: W
-  alias BezgelorWorld.Matching.{Core, Match, Result, Roles}
+  alias BezgelorWorld.Matching.{Core, Match, Messages, Result, Roles}
 
   @tank Roles.tank()
   @healer Roles.healer()
@@ -670,6 +670,66 @@ defmodule BezgelorWorld.Matching.CoreTest do
       {state, ef} = Core.player_offline(state, 2, 5)
       assert result_codes(ef, 1) == [:offline_group_member]
       assert Core.stats(state).entries == 0
+    end
+  end
+
+  describe "a server restart (the queue is not kept: it is announced)" do
+    defp restart_text(effects, cid, kind) do
+      [%W.ServerRealmBroadcast{message: text}] =
+        for {:send, ^cid, %W.ServerRealmBroadcast{} = p} <- effects, p == Messages.restart_notice(kind), do: p
+
+      text
+    end
+
+    test "queued players are taken out of the queue and told to queue again" do
+      {state, _} = queue(core(), req(player(1), 107))
+      {state, _} = queue(state, req(player(2), 73))
+      assert {[1, 2], []} = Core.restart_audience(state) |> then(fn {q, m} -> {Enum.sort(q), m} end)
+
+      {state, ef} = Core.restart_notice(state, 5_000)
+
+      assert Core.stats(state).entries == 0
+      assert Core.queued_types(state, 1) == []
+      # the client's own "removed by the server" result, then the notice
+      assert :removed_by_server in result_codes(ef, 1)
+      assert restart_text(ef, 1, :queue) =~ "queue again when it is back"
+      assert restart_text(ef, 2, :queue) =~ "restarting"
+      assert Enum.any?(ef, &match?({:log, :info, "restart notice: 2 queued players told, 0" <> _}, &1))
+    end
+
+    test "a role check and a proposal are cancelled too; the players are told" do
+      members = [player(1), player(2)]
+      {state, _} = queue(core(), party_req(hd(members), members, 107))
+      assert {[_, _], []} = Core.restart_audience(state)
+
+      {state, ef} = Core.restart_notice(state, 100)
+      assert Core.stats(state).role_checks == 0
+      for cid <- [1, 2], do: assert(restart_text(ef, cid, :queue))
+
+      # a proposal waiting for answers
+      state = proposal_state_for(core())
+      {state, ef} = Core.restart_notice(state, 100)
+      assert Core.stats(state).proposals == 0
+      assert Core.stats(state).entries == 0
+      for cid <- 1..5, do: assert(restart_text(ef, cid, :queue))
+    end
+
+    test "the members of a running match are told that it ends with the server, and are not queued twice" do
+      {state, _} = running_match()
+      {state, _} = queue(state, req(player(9), 107))
+      assert {[9], match_members} = Core.restart_audience(state)
+      assert Enum.sort(match_members) == [1, 2, 3, 4, 5]
+
+      {_state, ef} = Core.restart_notice(state, 1_000)
+      assert restart_text(ef, 9, :queue) =~ "queue"
+      for cid <- 1..5, do: assert(restart_text(ef, cid, :match) =~ "match ends with it")
+      assert Enum.count(ef, &match?({:send, 3, %W.ServerRealmBroadcast{}}, &1)) == 1
+    end
+
+    test "nothing queued: nothing is sent" do
+      {state, ef} = Core.restart_notice(core(), 0)
+      assert Core.stats(state).entries == 0
+      assert [{:log, :info, "restart notice: 0 queued players told, 0" <> _}] = ef
     end
   end
 

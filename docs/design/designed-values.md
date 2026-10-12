@@ -3423,8 +3423,29 @@ role checks, proposals and leaving; everything below is ours unless it says NF.
 - **Maps the server can't run are refused with UnableToQueue: no instance data
   with a start position, or PvP.** Basis: NF refuses worlds without a map
   entrance. Where: `Data.available?/1`. Status: NF-default.
-- **Queues and matches live in memory (a restart empties them).** Status:
-  designed.
+- **Queues, role checks, proposals and matches live in memory and are not
+  persisted; a restart is announced to the queued players instead.** The choice
+  between the two (issue #117): a persisted queue is wrong for a queue. A restart
+  disconnects every player, a request holds the live connection, roles and group
+  of a player who has to be online to be matched, a persisted entry would offer
+  a proposal to nobody (30 s of waiting for the others), and the instances of
+  running matches are gone anyway. Retail also dropped a queue on logout. So
+  when the world application is asked to stop (`prep_stop/1`, before the
+  connections close) or an operator presses "Announce restart to the queue" in
+  the admin portal, every queued player (also in a role check or a proposal) is
+  taken out of the queue the usual way (the client's "removed by the server"
+  result) and sent a centre-screen notice (ServerRealmBroadcast) to queue again;
+  the members of a running match are told it ends with the server. A crash or a
+  kill gives no notice: the players are disconnected and the queue is gone. Where:
+  `Matching.Manager.announce_restart/0`, `Matching.Core.restart_notice/2`,
+  `Application.prep_stop/1`, `Portal.matching_announce_restart/0`
+  (`matching.announce_restart` in the audit log). Status: designed.
+- **The restart notice is the realm broadcast's medium tier and its texts are
+  ours ("The server is restarting. Your place in the group finder queue is not
+  kept: queue again when it is back."); the world server waits 500 ms after
+  announcing so the packets leave before the sockets close.** Where:
+  `Matching.Messages.restart_notice/1`, `Application.announce_restart_to_queues/0`.
+  Status: designed.
 - **Before a group's role check the client is sent QueueStatus 3 (the asker) or 4
   (the others) with the match type as ReadyMatchType, because
   ClientMatchingRoleCheckResponse echoes it.** Status: designed (check in the client).

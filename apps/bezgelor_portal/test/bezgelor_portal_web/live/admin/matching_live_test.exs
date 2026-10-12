@@ -146,6 +146,22 @@ defmodule BezgelorPortalWeb.Admin.MatchingLiveTest do
     assert "matching.close_match" in Enum.map(Authorization.list_audit_log(admin_id: admin.id), & &1.action)
   end
 
+  test "an admin announces a restart: the queue is emptied, nobody is left to tell, and it is audited", %{conn: conn, admin: admin, map: map} do
+    seed(map)
+    {:ok, view, _html} = live(conn, ~p"/admin/matching")
+    assert has_element?(view, "#queue", "Tankard")
+
+    view |> element("#announce-restart") |> render_click()
+
+    assert has_element?(view, "#matching-notice", "Restart announced")
+    refute has_element?(view, "#queue", "Tankard")
+    assert Core.queued_types(Manager.state(), 1) == []
+
+    entry = Enum.find(Authorization.list_audit_log(admin_id: admin.id), &(&1.action == "matching.announce_restart"))
+    assert entry
+    assert entry.details["queued"] >= 1
+  end
+
   test "force match refuses cleanly when none of the characters is online", %{conn: conn, admin: admin, map: map} do
     {:ok, view, _html} = live(conn, ~p"/admin/matching")
 
@@ -175,6 +191,10 @@ defmodule BezgelorPortalWeb.Admin.MatchingLiveTest do
     refute has_element?(view, "button[phx-click='remove_player']")
     refute has_element?(view, "button[phx-click='close_match']")
     refute has_element?(view, "#force-match")
+    refute has_element?(view, "#announce-restart")
+
+    html = render_hook(view, "announce_restart", %{})
+    assert html =~ "Needs instances.close"
 
     html = render_hook(view, "remove_player", %{"cid" => "1"})
     assert html =~ "Needs instances.close"
