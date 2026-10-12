@@ -117,6 +117,11 @@ defmodule BezgelorWorld.Progress.Engine do
 
   defp core_event(state, {:title_grant, title_id}, _now), do: grant_title(state, title_id)
 
+  # The zone asks for the standing with a faction (a quest with a reputation
+  # objective was accepted).
+  defp core_event(state, {:reputation_sync, faction}, _now),
+    do: {state, [{:zone_reputation, faction, Map.get(state.reputation, faction, 0.0)}], []}
+
   defp core_event(state, {:reputation_gain, faction, amount, source}, now),
     do: core_event(state, {:reputation_gain, faction, amount, source, []}, now)
 
@@ -231,6 +236,7 @@ defmodule BezgelorWorld.Progress.Engine do
   defp apply_reputation_change(state, change, source) do
     effects = [
       {:save_reputation, change.faction_id, change.new},
+      {:zone_reputation, change.faction_id, change.new},
       {:send, %ServerReputationUpdate{faction_id: change.faction_id, value: change.delta}},
       # (kill reputation arrives with every kill: debug; quests and admin changes: info)
       {:log, if(source_kind(source) == :kill, do: :debug, else: :info),

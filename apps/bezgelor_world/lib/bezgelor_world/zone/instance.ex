@@ -449,6 +449,14 @@ defmodule BezgelorWorld.Zone.Instance do
     do: GenServer.cast(via_tuple(zone_id, instance_id), {:title_changed, guid, title_id})
 
   @doc """
+  The player's standing with `faction` is `amount` (a reputation change or the
+  answer to a `{:reputation_sync, faction}`): reputation objectives of its
+  quests follow it (`BezgelorWorld.Zone.PlayerQuests.reputation_standing/3`).
+  """
+  def reputation_standing({zone_id, instance_id}, guid, faction, amount),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:reputation_standing, guid, faction, amount})
+
+  @doc """
   A player said something on a local channel (Say, Yell, Emote: players within
   155 units, NexusForever GlobalChatManager) or the Zone channel (everyone in
   the zone). The speaker isn't sent its own line (it gets ServerChatAccept).
@@ -1227,6 +1235,9 @@ defmodule BezgelorWorld.Zone.Instance do
     send_packet_to_players(state, packet, exclude_guid)
     {:noreply, state}
   end
+
+  def handle_cast({:reputation_standing, guid, faction, amount}, state),
+    do: {:noreply, update_quests(state, guid, &PlayerQuests.reputation_standing(&1, faction, amount))}
 
   def handle_cast({:title_changed, guid, title_id}, state) do
     case state.player_info do

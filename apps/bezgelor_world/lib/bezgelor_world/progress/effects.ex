@@ -51,6 +51,15 @@ defmodule BezgelorWorld.Progress.Effects do
   defp effect({:save_tutorial, id}, ctx), do: Store.impl().save_tutorial(ctx.character_id, id)
   defp effect({:delete_tutorials, which}, ctx), do: Store.impl().delete_tutorials(ctx.character_id, which)
 
+  # The zone moves reputation objectives of quests (Quest.PlayerQuests.reputation_standing/3).
+  defp effect({:zone_reputation, faction, amount}, %{zone: zone, guid: guid}) when not is_nil(zone) and is_integer(guid) do
+    Instance.reputation_standing(zone, guid, faction, amount)
+  catch
+    :exit, _ -> :ok
+  end
+
+  defp effect({:zone_reputation, _faction, _amount}, _ctx), do: :ok
+
   # The zone broadcasts the title to everyone who sees the player (ServerTitleSet).
   defp effect({:zone_title, title_id}, %{zone: zone, guid: guid}) when not is_nil(zone) and is_integer(guid) do
     Instance.title_changed(zone, guid, title_id)

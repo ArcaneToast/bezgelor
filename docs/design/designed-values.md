@@ -713,6 +713,34 @@ table or NF data has drop rates) and **to tune**.
   (`sync_quest_abilities`), `handler/quest_handler.ex` `CastObjectiveAbility`.
   Status: designed, client check pending (is the button drawn, does the key
   cast?).
+- **Reputation objectives (#94):** an ActivateEntity objective with no data, no
+  TargetGroup, count **1000 or more** and flag **0x400** is a reputation
+  threshold for the faction the quest rewards reputation with
+  (`faction2IdRewardReputation00`); its progress is the character's standing
+  with that faction (capped at the count), set when the quest is accepted and
+  on every reputation change, and it is no longer a "be at the marker"
+  objective. Basis: the three such objectives in the client data (8260 "Gain
+  1000 reputation with the Deradune Watch", 15915 "Earn a positive reputation
+  in Celestion", 16083 "Raise your Reputation with the Algoroc Accord") have
+  those counts and flags and a reward faction that matches their text; the
+  count and flag are our reading of the shape. Where: `quest/info.ex`
+  `put_reputation_faction`, `zone/player_quests.ex` `reputation_standing/3`,
+  `progress/engine.ex` (`:zone_reputation`). Status: designed.
+- **CompleteEvent objectives for events the server doesn't run (#95)** are
+  stood in for by their map marker: being inside the marker completes the
+  objective, as for an area objective. Applies when the PublicEvent has no
+  definition in `public_event_definitions.json` and the objective has a
+  WorldLocation2 marker (6 of the 7 quests of #95; "Primal Extraction" 6995
+  has none and stays blocked). Basis: the events they name are missing from
+  PublicEvent.tbl (92, 316), have no objectives (99) or belong to
+  housing-dungeon maps (314, 319, 334, 336), while their markers are in
+  Algoroc; no data says what happens there. Where:
+  `quest/objective_rules.ex` `event_stand_in?/1`. Status: designed stand-in
+  until the events exist.
+- **A successful public event credits CompleteEvent (25) objectives** (data =
+  the event id) of every participant who gets the reward (NF has no event
+  system feeding quests). Where: `zone/public_events.ex` (the `:reward` item).
+  Status: designed.
 
 ## Paths
 

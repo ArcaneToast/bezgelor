@@ -192,6 +192,8 @@ defmodule BezgelorWorld.DayOne.Knowledge do
       type in @kill_types -> {:kill, [data]}
       type in @kill_group_types -> {:kill, group_members(data)}
       type == 15 -> {:kill, if(creature(data), do: [data], else: group_members(data))}
+      # A reputation threshold ("Raise your Reputation with ...") is the standing itself.
+      BezgelorWorld.Quest.ObjectiveRules.reputation_objective?(o) -> {:reputation, o.reputation_faction}
       # ActivateEntity without data or group: a map marker ("Investigate ...").
       type == 5 and data == 0 and tg == 0 -> location_plan(o)
       # ActivateEntity also counts its TargetGroup (as the client's marker matcher).
@@ -211,6 +213,8 @@ defmodule BezgelorWorld.DayOne.Knowledge do
       # isn't used is fought, see Bot.use_loop).
       type == 4 and tg != 0 -> {:activate, group_members(tg)}
       type == 4 -> {:unsupported, "CollectItem #{data} without a TargetGroup (gathering, salvage or crafting)"}
+      # CompleteEvent: an event the server doesn't run is stood in for by its map marker.
+      type == 25 and o[:locations] not in [nil, []] and BezgelorWorld.Quest.ObjectiveRules.event_stand_in?(o) -> location_plan(o)
       type == 25 -> {:event, data}
       type in [33, 38] -> {:unsupported, "tradeskill objective (type #{type})"}
       true -> {:unsupported, "objective type #{type}, data #{data}, TargetGroup #{tg}"}
@@ -341,7 +345,9 @@ defmodule BezgelorWorld.DayOne.Knowledge do
         nil
 
       {:event, data} ->
-        "objective #{o.id}: CompleteEvent #{data}"
+        if Map.has_key?(BezgelorWorld.PublicEvent.Definitions.all(), data),
+          do: nil,
+          else: "objective #{o.id}: CompleteEvent #{data} (no public event, no map marker)"
 
       {:unsupported, reason} ->
         if hidden?, do: nil, else: "objective #{o.id}: #{reason}"

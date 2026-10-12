@@ -340,6 +340,21 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   end
 
   @doc """
+  The player's standing with `faction` is `amount` (BezgelorWorld.Progress):
+  reputation objectives ("Raise your Reputation with the Algoroc Accord", 1000)
+  are the standing itself, capped at their count; see
+  `BezgelorWorld.Quest.ObjectiveRules.reputation_objective?/1`.
+  """
+  @spec reputation_standing(map(), non_neg_integer(), number()) :: {map(), outbound()}
+  def reputation_standing(info, faction, amount) do
+    match? = fn _q, o -> ObjectiveRules.reputation_objective?(o) and o.reputation_faction == faction end
+
+    if Enum.any?(accepted_quests(log(info)), fn {_q, info_q} -> Enum.any?(info_q.objectives, &match?.(nil, &1)) end),
+      do: run(info, :reputation, faction, QuestLog.objective_set(log(info), match?, max(trunc(amount), 0))),
+      else: {info, []}
+  end
+
+  @doc """
   A QuestAdvanceObjective spell effect (SpellEffectType 0x2A: dataBits00 the
   QuestObjective id, dataBits02 the amount) hit the player (NexusForever
   `QuestManager.ObjectiveUpdate(id, progress)`).
@@ -387,6 +402,11 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
       {:ok, info_q} ->
         items = for o <- info_q.objectives, o.type == @collect_item, do: o.data
         {info, out} = if items == [], do: {info, []}, else: items_changed(info, items)
+
+        # Reputation objectives start at the standing the player already has:
+        # BezgelorWorld.Progress answers with the zone's reputation_standing.
+        for o <- info_q.objectives, ObjectiveRules.reputation_objective?(o),
+            do: publish(info, {:reputation_sync, o.reputation_faction})
 
         done =
           for o <- info_q.objectives,

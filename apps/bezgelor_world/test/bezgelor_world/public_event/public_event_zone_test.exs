@@ -88,6 +88,31 @@ defmodule BezgelorWorld.PublicEventZoneTest do
     assert cd > 500_000
   end
 
+  test "a successful event credits the CompleteEvent objective of the player's quest (#95)" do
+    # "Here They Come" (5655), objective 8449 = CompleteEvent 163, The Iron Sentry.
+    alias BezgelorProtocol.PacketReader
+    alias BezgelorWorld.Quest.MemoryStore
+
+    MemoryStore.reset(7701)
+    MemoryStore.save_quest(7701, %{id: 5655, state: 1, flags: 0, objectives: [0, 0, 0, 0, 0], reset: nil})
+    on_exit(fn -> MemoryStore.reset(7701) end)
+
+    warbot = 25_992
+    unit = %{"objective" => 417, "creature_ids" => [warbot]}
+    zone = zone(public_events: defs([ultrabot_def(%{"id" => 163, "units" => [unit]})]))
+    [bot] = spawn_units(zone, warbot, {5.0, 0.0, 5.0})
+    player = enter(zone, connection(), position: {3.0, 0.0, 3.0})
+    await_packet(:server_public_event_start, 3_000)
+
+    damage(zone, bot, player, 10_000_000)
+    await_packet(:server_public_event_end)
+
+    assert_receive {:sent, :server_quest_objective_update, data, _}, 3_000
+    {:ok, 5655, r} = PacketReader.read_bits(PacketReader.new(data), 15)
+    {:ok, 1, r} = PacketReader.read_uint32(r)
+    assert {:ok, 1, _} = PacketReader.read_uint32(r)
+  end
+
   test "leaving the area: ServerPublicEventLeave; the GM can advance and stop" do
     zone = zone(public_events: defs([ultrabot_def(%{"start" => %{"kind" => "script"}})]))
     player = enter(zone, connection(), position: {1.0, 0.0, 1.0})

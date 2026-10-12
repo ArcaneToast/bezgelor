@@ -96,6 +96,7 @@ defmodule BezgelorWorld.Quest.Info do
             locations:
               for(k <- @indicator_keys, l = Map.get(o, k, 0), l != 0, do: l)
           }
+          |> put_reputation_faction(entry)
         end
 
       rewards =
@@ -114,6 +115,24 @@ defmodule BezgelorWorld.Quest.Info do
        }}
     end
   end
+
+  # A reputation threshold objective ("Raise your Reputation with the Algoroc
+  # Accord": ActivateEntity, no data, no TargetGroup, count 1000 or more, flag
+  # 0x400) is about the faction the quest rewards reputation with
+  # (faction2IdRewardReputation00; 260, 533 and 609 for the three the client
+  # data has: counts 1000, 3500 and 1000). `reputation_faction` is that faction.
+  @reputation_flag 0x0400
+  @reputation_min_count 1000
+
+  defp put_reputation_faction(%{type: 5, data: 0, target_group: 0, count: count, flags: flags} = o, entry)
+       when count >= @reputation_min_count and (flags &&& @reputation_flag) != 0 do
+    case Map.get(entry, :faction2IdRewardReputation00, 0) do
+      0 -> o
+      faction -> Map.put(o, :reputation_faction, faction)
+    end
+  end
+
+  defp put_reputation_faction(o, _entry), do: o
 
   @doc "A Quest2 column (0 when absent)."
   def field(%__MODULE__{entry: entry}, key), do: Map.get(entry, key, 0)

@@ -47,6 +47,9 @@ defmodule BezgelorWorld.Zone.PublicEvents do
 
   # -- state ----------------------------------------------------------------------
 
+  # QuestObjectiveType CompleteEvent.
+  @complete_event_objective 25
+
   @doc "The zone's public events."
   def get(state), do: Map.get(state, :public_events) || %__MODULE__{}
 
@@ -658,7 +661,11 @@ defmodule BezgelorWorld.Zone.PublicEvents do
       instance_id: state.instance_id
     })
 
-    {effect.(state, {:reward, guid, actions}), ts}
+    state = effect.(state, {:reward, guid, actions})
+
+    # A success is "completing the event" for the quest objective that names
+    # it (QuestObjectiveType 25 CompleteEvent, data = the PublicEvent id).
+    {effect.(state, {:quest_objective, guid, @complete_event_objective, id, 1}), ts}
   end
 
   defp apply_item(state, _id, {:vote_finished, vote_id, winner}, ts, _effect),

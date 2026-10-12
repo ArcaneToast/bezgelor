@@ -1043,6 +1043,9 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   defp do_objective(s, _quest, _objective, _index, {:quest, _quest_id}), do: s
 
+  # Reputation thresholds follow the standing (quests and kills raise it); nothing to do here.
+  defp do_objective(s, _quest, _objective, _index, {:reputation, _faction}), do: s
+
   defp do_objective(s, quest, objective, _index, {:event, data}),
     do: blocker(s, :event_objective, quest: quest.id, objective: objective.id, detail: "CompleteEvent #{data}: public event objective")
 
