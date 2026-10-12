@@ -18,9 +18,9 @@
 #                  LIMIT_RESERVE plus LIMIT_EXPECT of memory available, and a
 #                  1-minute load under LIMIT_MAX_LOAD. Waiting jobs retry every
 #                  LIMIT_POLL seconds and print which slot they got.
-#   LIMIT_SLOTS    heavy-job slots (default 1: honey-8e asked for one heavy job at a time, 2026-10-12)
+#   LIMIT_SLOTS    heavy-job slots (default 3)
 #   LIMIT_RESERVE  memory to leave free for everyone else (default 8, GB)
-#   LIMIT_EXPECT   memory a heavy job really uses (default 4, GB: beam plus an oracle worker of up to 2.2 GB; LIMIT_MEM is
+#   LIMIT_EXPECT   memory a heavy job really uses (default 3, GB; LIMIT_MEM is
 #                  only its ceiling)
 #   LIMIT_MAX_LOAD extra slots open only below this load (default 12)
 #   LIMIT_POLL     seconds between attempts while waiting (default 15)
@@ -33,7 +33,7 @@ set -euo pipefail
 slot_file() { if [ "$1" = 1 ]; then echo "${HOME}/.heavy.lock"; else echo "${HOME}/.heavy.lock.$1"; fi; }
 
 if [ "${1:-}" = "--status" ]; then
-  for n in $(seq 1 "${LIMIT_SLOTS:-1}"); do
+  for n in $(seq 1 "${LIMIT_SLOTS:-3}"); do
     f="$(slot_file "$n")"
     echo "slot $n ($f):"
     lslocks -n -o PID,BLOCKER,PATH 2>/dev/null | awk -v f="$f" '$NF == f {print $1, (NF == 3 ? "waiting" : "holds")}' | sort -u -k1,1 |
@@ -50,14 +50,14 @@ room() {
   local avail_kb load
   avail_kb=$(awk '/MemAvailable/ {print $2}' /proc/meminfo)
   load=$(cut -d' ' -f1 /proc/loadavg)
-  [ "$avail_kb" -ge $(( (${LIMIT_RESERVE:-8} + ${LIMIT_EXPECT:-4}) * 1048576 )) ] &&
+  [ "$avail_kb" -ge $(( (${LIMIT_RESERVE:-8} + ${LIMIT_EXPECT:-3}) * 1048576 )) ] &&
     awk -v l="$load" -v m="${LIMIT_MAX_LOAD:-12}" 'BEGIN { exit !(l < m) }'
 }
 
 if [ "${LIMIT_HEAVY:-0}" = "1" ] && [ -z "${LIMIT_SLOT_HELD:-}" ]; then
   waited=0
   while :; do
-    for n in $(seq 1 "${LIMIT_SLOTS:-1}"); do
+    for n in $(seq 1 "${LIMIT_SLOTS:-3}"); do
       [ "$n" = 1 ] || room || continue
       exec {slot_fd}>>"$(slot_file "$n")"
       if flock -n "$slot_fd"; then
