@@ -222,6 +222,8 @@ defmodule BezgelorWorld.Portal do
   defdelegate grant_residence_decor(residence_id, decor_info_id, count), to: BezgelorWorld.Housing.Admin, as: :grant_decor
   @doc "Remove a decor from a residence."
   defdelegate remove_residence_decor(residence_id, decor_id), to: BezgelorWorld.Housing.Admin, as: :remove_decor
+  @doc "Repair a residence plot's plug (its upkeep starts over, free)."
+  defdelegate repair_residence_plug(residence_id, plot_index), to: BezgelorWorld.Housing.Admin, as: :repair_plug
   @doc "Reset a residence."
   defdelegate reset_residence(residence_id, opts \\ []), to: BezgelorWorld.Housing.Admin, as: :reset
   @doc "Set a residence's privacy."

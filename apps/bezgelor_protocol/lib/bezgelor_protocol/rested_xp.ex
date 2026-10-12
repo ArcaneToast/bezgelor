@@ -5,8 +5,9 @@ defmodule BezgelorProtocol.RestedXp do
   so this is designed: every hour offline (after the first 15 minutes) adds
   5% of the current level's experience span (a full level in 20 hours), up
   to 1.5 levels' worth. Kills spend it (`BezgelorWorld.Quest.Experience`:
-  the 50% kill bonus comes out of the pool). Rest areas (cities, housing)
-  aren't distinguished.
+  the 50% kill bonus comes out of the pool). Rest areas (cities) aren't
+  distinguished offline; a residence's interior builds the pool while the
+  character is online, faster with good decor (`online_gain/3`).
   """
 
   alias BezgelorData.Store
@@ -24,6 +25,19 @@ defmodule BezgelorProtocol.RestedXp do
   end
 
   def accrue(pool, _level, _offline_seconds), do: pool
+
+  @doc """
+  Rested experience earned in `seconds` spent resting online (inside a
+  residence's interior, `BezgelorWorld.Housing.Buffs`): the offline rate times
+  `1 + bonus`, as a float so short ticks add up. No grace period.
+  """
+  @spec online_gain(pos_integer(), number(), number()) :: float()
+  def online_gain(level, seconds, bonus \\ 0.0),
+    do: level_span(level) * @per_hour * (seconds / 3600) * (1 + bonus)
+
+  @doc "The largest rested pool at `level` (1.5 levels' worth)."
+  @spec cap(pos_integer()) :: non_neg_integer()
+  def cap(level), do: trunc(level_span(level) * @cap_levels)
 
   @doc "Seconds since the character was last saved (its logout), or 0."
   @spec offline_seconds(map(), DateTime.t()) :: non_neg_integer()

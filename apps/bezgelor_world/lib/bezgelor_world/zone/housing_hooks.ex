@@ -30,7 +30,8 @@ defmodule BezgelorWorld.Zone.HousingHooks do
   alias BezgelorProtocol.Packets.World.{ServerEntityCreate, ServerEntityDestroy}
   alias BezgelorProtocol.Packets.World.Housing, as: P
   alias BezgelorData.Housing, as: Data
-  alias BezgelorWorld.Housing.{Residence, Rules}
+  alias BezgelorWorld.Housing.{PlugPayment, Plugs, Residence, Rules}
+  alias BezgelorWorld.Zone.{HousingBuffs, HousingPlugs, HousingProps}
 
   require Logger
 
@@ -42,6 +43,7 @@ defmodule BezgelorWorld.Zone.HousingHooks do
   # ClientHousingPlugUpdate operations (HousingPlugOperation).
   @plug_place 1
   @plug_remove 2
+  @plug_repair 4
 
   # Unit ids of plug entities: object ids above any other object counter.
   @plug_guid_base 0x0F00_0000
@@ -80,11 +82,17 @@ defmodule BezgelorWorld.Zone.HousingHooks do
                 "#{length(Residence.placed(residence))} placed, #{length(Residence.crated(residence))} crated"
             )
 
-            Map.put(state, :housing, %{
+            state
+            |> Map.put(:housing, %{
               residence: residence,
               edit_mode: MapSet.new(),
-              builds: builds
+              builds: builds,
+              nodes: %{},
+              decays: %{},
+              props: %{}
             })
+            |> HousingPlugs.loaded()
+            |> HousingProps.reconcile()
         end
     end
   end
@@ -153,7 +161,8 @@ defmodule BezgelorWorld.Zone.HousingHooks do
           participant_character_ids: List.wrap(r.owner_id)
         })
 
-        state
+        HousingProps.introduce(state, connection)
+        HousingBuffs.entered(state)
 
       _ ->
         state
@@ -165,7 +174,7 @@ defmodule BezgelorWorld.Zone.HousingHooks do
   def left(state, guid) do
     case state[:housing] do
       nil -> state
-      h -> %{state | housing: %{h | edit_mode: MapSet.delete(h.edit_mode, guid)}}
+      h -> HousingBuffs.left(%{state | housing: %{h | edit_mode: MapSet.delete(h.edit_mode, guid)}}, guid)
     end
   end
 
@@ -226,11 +235,20 @@ defmodule BezgelorWorld.Zone.HousingHooks do
         relation: Residence.relation(r, cid)
       }
 
-      handle(state, r, ctx, request)
+      state |> handle(r, ctx, request) |> reconcile_props(r.decor)
     else
       _ ->
         Logger.warning("[Housing] #{inspect(elem(request, 0))} from #{guid} outside a residence")
         state
+    end
+  end
+
+  # The usable decor's props follow the decor, when the decor changed (a term compare that is
+  # instant while the map is the same one).
+  defp reconcile_props(state, decor_before) do
+    case residence(state) do
+      %{decor: ^decor_before} -> state
+      _ -> HousingProps.reconcile(state)
     end
   end
 
@@ -431,6 +449,24 @@ defmodule BezgelorWorld.Zone.HousingHooks do
         else: MapSet.delete(h.edit_mode, ctx.guid)
 
     %{state | housing: %{h | edit_mode: edit}}
+  end
+
+  # A GM sets a plug's remaining upkeep (`!house decay`): the plot decays in `seconds`.
+  defp handle(state, r, ctx, {:admin_upkeep, index, seconds}) do
+    # (Only the GM chat command sends this: the client's messages can't.)
+    with %{plug_item_id: plug} when plug > 0 <- r.plots[index],
+         true <- Plugs.upkeep(Data.plug(plug)) != nil || {:error, 35} do
+      at = DateTime.utc_now() |> DateTime.add(max(seconds, 0), :second) |> DateTime.truncate(:second)
+      set_plot(state, r, index, %{upkeep_expires_at: at}, ctx.character.name)
+    else
+      {:error, code} ->
+        refuse(ctx, r, code, "upkeep of plot #{index}")
+        state
+
+      _ ->
+        refuse(ctx, r, 35, "upkeep of plot #{index}: no plug with upkeep")
+        state
+    end
   end
 
   defp handle(state, _r, _ctx, request) do
@@ -719,18 +755,28 @@ defmodule BezgelorWorld.Zone.HousingHooks do
 
   defp plug_request(state, r, ctx, plot, %{operation: @plug_place} = request) do
     with %{} = plug <- Data.plug(request.plug_item_id) || {:error, 33},
-         :ok <- Rules.plug_fits?(plot, plug) do
+         :ok <- Rules.plug_fits?(plot, plug),
+         {:ok, charges} <- plug_charges(request, Plugs.cost(plug)) do
       build_ms = Rules.build_ms(plug)
       build_state = if build_ms > 0, do: Rules.build_in_progress(), else: Rules.build_complete()
 
       attrs = %{
         plug_item_id: plug.id,
         plug_facing: Rules.facing(request.plug_facing),
-        build_state: build_state
+        build_state: build_state,
+        upkeep_expires_at: if(build_ms > 0, do: nil, else: HousingPlugs.new_expiry(plug, DateTime.utc_now()))
       }
 
-      state = set_plot(state, r, plot.index, attrs, ctx.character.name)
-      if build_ms > 0, do: schedule_build(state, plot.index, build_ms), else: state
+      pay = {ctx, charges, :place}
+
+      case set_plot(state, r, plot.index, attrs, ctx.character.name, pay) do
+        {:ok, state} ->
+          if build_ms > 0, do: schedule_build(state, plot.index, build_ms), else: state
+
+        {:error, code, state} ->
+          refuse(ctx, r, code, "plug #{request.plug_item_id} on plot #{plot.index}")
+          state
+      end
     else
       {:error, code} ->
         refuse(ctx, r, code, "plug #{request.plug_item_id} on plot #{plot.index}")
@@ -754,9 +800,45 @@ defmodule BezgelorWorld.Zone.HousingHooks do
       state,
       r,
       plot.index,
-      %{plug_item_id: plug, build_state: build_state},
+      %{plug_item_id: plug, build_state: build_state, upkeep_expires_at: nil},
       ctx.character.name
     )
+  end
+
+  # Repair (the client's Repair button on a plug that ran out of upkeep): pay its
+  # upkeep cost and start a new period.
+  defp plug_request(state, r, ctx, plot, %{operation: @plug_repair} = request) do
+    now = DateTime.utc_now()
+
+    with %{} = plug <- (plot.plug_item_id > 0 && Data.plug(plot.plug_item_id)) || {:error, 33},
+         true <- Plugs.upkeep(plug) != nil || {:error, 35},
+         true <- HousingPlugs.decayed?(plot, now) || {:error, 35},
+         {:ok, charges} <- plug_charges(request, Plugs.upkeep_cost(plug)) do
+      attrs = %{upkeep_expires_at: HousingPlugs.new_expiry(plug, now)}
+
+      case set_plot(state, r, plot.index, attrs, ctx.character.name, {ctx, charges, :repair}) do
+        {:ok, state} ->
+          Logger.info("[Housing] #{ctx.character.name} repaired plug #{plug.id} on plot #{plot.index} of residence #{r.id}")
+
+          Bezgelor.Events.emit(:housing_plug_repaired, %{
+            residence_id: r.id,
+            character_id: ctx.character.id,
+            plug_item_id: plug.id,
+            plot: plot.index
+          })
+
+          :telemetry.execute([:bezgelor, :housing, :plug], %{count: 1}, %{action: :repair})
+          state
+
+        {:error, code, state} ->
+          refuse(ctx, r, code, "repair of plug #{plug.id} on plot #{plot.index}")
+          state
+      end
+    else
+      {:error, code} ->
+        refuse(ctx, r, code, "repair of the plug on plot #{plot.index}")
+        state
+    end
   end
 
   defp plug_request(state, r, ctx, plot, request) do
@@ -772,10 +854,25 @@ defmodule BezgelorWorld.Zone.HousingHooks do
     state
   end
 
-  defp set_plot(state, r, index, attrs, by) do
+  # What a plug costs, from the client's contributions (or, for the GM commands
+  # and scripts, `free: true`).
+  defp plug_charges(%{free: true}, _slots), do: {:ok, %{money: %{}, items: %{}}}
+
+  defp plug_charges(request, slots) do
+    case Plugs.charges(slots, Map.get(request, :contributions)) do
+      {:ok, charges} -> {:ok, charges}
+      {:error, :war_coins} -> {:error, 32}
+      {:error, :short} -> {:error, 34}
+    end
+  end
+
+  # `pay`: `{ctx, charges, :place | :repair}` takes the plug's price in the same
+  # transaction as the write and returns `{:ok, state}` or `{:error, code,
+  # state}`; without it the state comes back alone.
+  defp set_plot(state, r, index, attrs, by, pay \\ nil) do
     old = r.plots[index]
 
-    case safe_db(fn -> Db.put_plot(r.id, index, attrs) end) do
+    case write_plot(r, index, attrs, pay) do
       :ok ->
         r = Residence.put_plot(r, index, attrs)
         plot = r.plots[index]
@@ -819,10 +916,49 @@ defmodule BezgelorWorld.Zone.HousingHooks do
             :ok
         end
 
-        put_residence(state, r)
+        state = state |> put_residence(r) |> HousingPlugs.plot_changed(index)
+        if pay, do: {:ok, state}, else: state
 
-      _ ->
-        state
+      {:error, code} ->
+        if pay, do: {:error, code, state}, else: state
+    end
+  end
+
+  defp write_plot(r, index, attrs, nil) do
+    case safe_db(fn -> Db.put_plot(r.id, index, attrs) end) do
+      :ok -> :ok
+      _ -> {:error, 1}
+    end
+  end
+
+  defp write_plot(r, index, attrs, {ctx, charges, what}) do
+    write = fn -> Db.put_plot(r.id, index, attrs) end
+
+    case PlugPayment.charge(ctx.character.id, charges, write) do
+      {:ok, _value, packets} ->
+        send_to(ctx.connection, packets)
+        plug_id = Map.get(attrs, :plug_item_id) || r.plots[index].plug_item_id
+
+        Bezgelor.Events.emit(:housing_plug_paid, %{
+          character_id: ctx.character.id,
+          residence_id: r.id,
+          plug_item_id: plug_id,
+          plot: index,
+          what: what,
+          credits: Map.get(charges.money, 1, 0),
+          renown: Map.get(charges.money, 2, 0),
+          items: Enum.map(charges.items, &Tuple.to_list/1)
+        })
+
+        :telemetry.execute([:bezgelor, :housing, :plug], %{count: 1}, %{action: what})
+        :ok
+
+      {:error, :cannot_afford} ->
+        {:error, 34}
+
+      {:error, reason} ->
+        Logger.warning("[Housing] plug write failed: #{inspect(reason, limit: 5)}")
+        {:error, 1}
     end
   end
 
@@ -843,12 +979,35 @@ defmodule BezgelorWorld.Zone.HousingHooks do
         | housing: %{state.housing | builds: Map.delete(state.housing.builds, index)}
       }
 
-      set_plot(state, r, index, %{build_state: Rules.build_complete()}, "build")
+      attrs = %{
+        build_state: Rules.build_complete(),
+        upkeep_expires_at: HousingPlugs.new_expiry(Data.plug(r.plots[index].plug_item_id), DateTime.utc_now())
+      }
+
+      set_plot(state, r, index, attrs, "build")
     else
       _ -> state
     end
   end
 
+  # A plug's upkeep may have run out (Zone.HousingPlugs).
+  def info(state, {:decay, index, plug}) do
+    case HousingPlugs.decay_due(state, index, plug) do
+      {:decayed, state} ->
+        r = residence(state)
+
+        broadcast(state, [%P.ServerHousingPlots{residence_id: r.id, plots: Residence.packet_plots(r)}])
+
+        Bezgelor.Events.emit(:housing_plug_decayed, %{residence_id: r.id, plug_item_id: plug, plot: index})
+        :telemetry.execute([:bezgelor, :housing, :plug], %{count: 1}, %{action: :decay})
+        state
+
+      {_, state} ->
+        state
+    end
+  end
+
+  def info(state, :interior_tick), do: HousingBuffs.tick(state)
   def info(state, _msg), do: state
 
   # -- recall to house --------------------------------------------------------------------
@@ -914,11 +1073,40 @@ defmodule BezgelorWorld.Zone.HousingHooks do
   def call(state, request) do
     case residence(state) do
       nil -> {{:error, :not_a_residence}, state}
-      r -> do_call(state, r, request)
+      r -> with {reply, state} <- do_call(state, r, request), do: {reply, reconcile_props(state, r.decor)}
     end
   end
 
   defp do_call(state, _r, :snapshot), do: {{:ok, snapshot(state)}, state}
+
+  # The harvest nodes the zone holds for a plot, the interior buffs of the players inside
+  # and the usable-decor units (the portal's inspector and the tests).
+  defp do_call(state, _r, {:plug_nodes, index}) do
+    nodes =
+      for %{entity: e, spawn_def: %{housing: h} = spawn_def} <- HousingPlugs.nodes(state, index),
+          do: %{guid: e.guid, creature_id: e.creature_id, position: e.position, plug_item_id: h.plug_id, kind: h.kind, spawn_def: spawn_def}
+
+    {{:ok, nodes}, state}
+  end
+
+  # A GM repair: the plug's upkeep starts over without its cost (Housing.Admin.repair_plug/2).
+  defp do_call(state, r, {:admin_repair, index}) do
+    with %{plug_item_id: plug} when plug > 0 <- r.plots[index],
+         %{} = row <- Data.plug(plug),
+         at when not is_nil(at) <- HousingPlugs.new_expiry(row, DateTime.utc_now()) do
+      state = set_plot(state, r, index, %{upkeep_expires_at: at}, "admin")
+      Bezgelor.Events.emit(:housing_plug_repaired, %{residence_id: r.id, plug_item_id: plug, plot: index, admin: true})
+      {:ok, state}
+    else
+      _ -> {{:error, :no_upkeep}, state}
+    end
+  end
+
+  defp do_call(state, _r, :interior), do: {{:ok, Map.get(state.housing, :buffs, %{})}, state}
+
+  defp do_call(state, _r, :props) do
+    {{:ok, Map.new(Map.get(state.housing, :props, %{}), fn {decor, p} -> {decor, p.guid} end)}, state}
+  end
 
   defp do_call(state, r, :summary) do
     summary = %{

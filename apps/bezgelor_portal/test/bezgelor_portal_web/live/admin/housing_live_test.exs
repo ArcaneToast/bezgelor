@@ -128,6 +128,25 @@ defmodule BezgelorPortalWeb.Admin.HousingLiveTest do
       assert html =~ "offline"
     end
 
+    @tag permissions: @all
+    test "a decayed plug shows Needs repair and the GM repairs it (audited)", %{conn: conn, admin: admin} do
+      r = residence(character())
+      past = DateTime.utc_now() |> DateTime.add(-3600, :second) |> DateTime.truncate(:second)
+      # Mineral Deposit Tier 1 on a small plot, built, its upkeep ran out an hour ago.
+      :ok = Db.put_plot(r.id, 2, %{plug_item_id: 25, build_state: 1, upkeep_expires_at: past})
+
+      {:ok, view, html} = live(conn, ~p"/admin/housing/#{r.id}")
+      assert html =~ "Mineral Deposit Tier 1"
+      assert view |> element("#plot-2") |> render() =~ "Needs repair"
+
+      html = view |> element("#plot-repair-2") |> render_click()
+      assert html =~ "Plot 2 repaired"
+      assert audited?(admin, "housing.plug_repair")
+      assert %DateTime{} = at = BezgelorDb.Repo.get_by(BezgelorDb.Schema.ResidencePlot, residence_id: r.id, index: 2).upkeep_expires_at
+      assert DateTime.compare(at, DateTime.utc_now()) == :gt
+      assert view |> element("#plot-2") |> render() =~ "d left"
+    end
+
     @tag permissions: ["housing.view", "characters.view"]
     test "read only without housing.manage; forged events are refused", %{conn: conn} do
       r = residence(character())

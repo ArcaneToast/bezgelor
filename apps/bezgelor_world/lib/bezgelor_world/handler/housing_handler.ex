@@ -59,6 +59,7 @@ defmodule BezgelorWorld.Handler.HousingHandler do
   message(Visit, :client_housing_visit)
   message(EditMode, :client_housing_edit_mode)
   message(DoorInteraction, :client_housing_door_interaction)
+  message(PlaceDecor, :client_housing_place_decor)
 
   @doc false
   def handle(opcode, payload, state) do
@@ -145,6 +146,18 @@ defmodule BezgelorWorld.Handler.HousingHandler do
   defp run(:client_housing_visit, request, state) do
     {packets, state} = Housing.visit(state, request)
     reply(packets, state)
+  end
+
+  # ClientHousingPlaceDecor (0x04E6): decor id, decor info, operation, a position and
+  # a rotation. NexusForever reads it and never acts on it, and the decompiled
+  # client's use of it isn't known; decor is placed with ClientHousingDecorUpdate.
+  # Logged (the first one seen tells what the client sends it for).
+  defp run(:client_housing_place_decor, request, state) do
+    Logger.info(
+      "[Housing] #{state.session_data[:character_name]} sent ClientHousingPlaceDecor (not acted on): #{inspect(request, limit: 12)}"
+    )
+
+    {:ok, state}
   end
 
   defp run(:client_housing_door_interaction, %{residence: residence}, state) do

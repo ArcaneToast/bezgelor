@@ -457,7 +457,14 @@ defmodule BezgelorWorld.Housing.Rules do
   build times), in ms; 0 for a plug without a build.
   """
   @spec build_ms(map()) :: non_neg_integer()
-  def build_ms(%{housingBuildId: id}) when is_integer(id) and id > 0 do
+  def build_ms(plug) do
+    case {computed_build_ms(plug), Application.get_env(:bezgelor_world, :housing_build_ms)} do
+      {ms, override} when ms > 0 and is_integer(override) -> override
+      {ms, _} -> ms
+    end
+  end
+
+  defp computed_build_ms(%{housingBuildId: id}) when is_integer(id) and id > 0 do
     case Data.build(id) do
       nil ->
         0
@@ -472,7 +479,7 @@ defmodule BezgelorWorld.Housing.Rules do
     end
   end
 
-  def build_ms(_), do: 0
+  defp computed_build_ms(_), do: 0
 
   @doc "Is the plug offered on the plug vendor? (HousingPlugItem flag 0x2 marks internal plugs: not offered.)"
   def vendor_plug?(%{flags: flags, housingPlotTypeId: type}),

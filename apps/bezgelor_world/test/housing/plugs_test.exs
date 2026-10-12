@@ -1,0 +1,217 @@
+defmodule BezgelorWorld.Housing.PlugsTest do
+  @moduledoc """
+  Plugs beyond placement (pure): which plugs are harvest plugs and what their
+  nodes are, prices from HousingContributionInfo (money, renown, items by
+  tier), upkeep, the neighbour harvest split, the interior test, and the
+  decor buffs and the rested bonus.
+  """
+  use ExUnit.Case, async: true
+
+  alias BezgelorData.Housing, as: Data
+  alias BezgelorWorld.Housing.{Buffs, Plugs}
+
+  describe "harvest plugs" do
+    test "every harvest plug id is a plug of the table named for its kind and tier" do
+      names = %{mining: "Mineral Deposit", relic: "Relic Excavation", survivalist: "Thicket", garden: "Garden"}
+
+      for id <- Plugs.harvest_plug_ids() do
+        {kind, tier} = Plugs.harvest(id)
+        name = Data.name(Data.plug(id))
+        assert String.contains?(name, names[kind]), "plug #{id} is #{name}, not #{kind}"
+
+        if tier < 5,
+          do: assert(String.contains?(name, "Tier #{tier}"), "plug #{id} (#{name}) is not tier #{tier}"),
+          else: assert(String.contains?(name, "Elite"), "plug #{id} (#{name}) is not the elite one")
+      end
+    end
+
+    test "a plug that is not a harvest plug has no kind" do
+      assert Plugs.harvest(4) == nil
+      assert Plugs.harvest(531) == nil
+      assert Plugs.harvest(25) == {:mining, 1}
+      assert Plugs.harvest(%{id: 519}) == {:garden, 5}
+    end
+
+    test "the nodes are harvest creatures of the plug's tradeskill and tier" do
+      for id <- Plugs.harvest_plug_ids() do
+        {kind, tier} = Plugs.harvest(id)
+        spawns = Plugs.node_spawns(7, 2, id, {1500.0, -700.0, 1300.0})
+        assert length(spawns) == if(kind == :garden, do: 6, else: 4)
+
+        for s <- spawns do
+          assert s.entity_type == 5
+          assert s.housing == %{residence_id: 7, plot: 2, plug_id: id, kind: kind, tier: tier}
+          assert s.display_info > 0
+
+          node = BezgelorData.Tradeskills.harvest_node(s.creature_id)
+          assert node, "creature #{s.creature_id} is no harvest node"
+
+          expected = %{mining: 13, relic: 18, survivalist: 15, garden: 20}[kind]
+          assert node.tradeskill_id == expected
+          if kind != :garden, do: assert(node.tier == tier)
+        end
+      end
+    end
+
+    test "the nodes form a ring of 6 m around the anchor" do
+      spawns = Plugs.node_spawns(1, 0, 25, {1000.0, -700.0, 2000.0})
+
+      for %{position: [x, y, z]} <- spawns do
+        assert y == -700.0
+        assert_in_delta :math.sqrt((x - 1000) * (x - 1000) + (z - 2000) * (z - 2000)), 6.0, 0.001
+      end
+
+      assert length(Enum.uniq_by(spawns, & &1.position)) == length(spawns)
+    end
+
+    test "anchors sit on an arc in front of the entrance, one per plot, and can be overridden" do
+      entrance = %{position: {100.0, -50.0, 200.0}, rotation: {0.0, 0.0, 0.0}}
+      anchors = for i <- 0..6, do: Plugs.anchor(35, i, entrance)
+      assert length(Enum.uniq(anchors)) == 7
+
+      for {x, y, z} <- anchors do
+        assert y == -50.0
+        assert_in_delta :math.sqrt((x - 100) * (x - 100) + (z - 200) * (z - 200)), 14.0, 0.001
+      end
+
+      Application.put_env(:bezgelor_world, :housing_plot_anchors, %{{35, 2} => {1.0, 2.0, 3.0}})
+      on_exit(fn -> Application.delete_env(:bezgelor_world, :housing_plot_anchors) end)
+      assert Plugs.anchor(35, 2, entrance) == {1.0, 2.0, 3.0}
+      assert Plugs.anchor(35, 3, entrance) != {1.0, 2.0, 3.0}
+    end
+
+    test "the interior is far from the plots" do
+      assert Plugs.interior?({-30_465.4, -1221.7, -30_464.8})
+      assert Plugs.interior?({-20_736.0, -1021.0, -22_783.0})
+      refute Plugs.interior?({1573.5, -707.9, 1322.7})
+      refute Plugs.interior?({-30_000.0, 0.0, 100.0})
+    end
+  end
+
+  describe "prices" do
+    test "a mineral deposit costs one Money row of 10,000 copper; the vendor lists it" do
+      plug = Data.plug(25)
+      assert [%{kind: :money, requirement: 10_000, slot: 0}] = Plugs.cost(plug)
+      assert Plugs.money(plug) == [{1, 10_000}]
+      assert Plugs.list_price(plug) == 10_000
+      assert {:ok, %{money: %{1 => 10_000}, items: %{}}} = Plugs.charges(Plugs.cost(plug), nil)
+    end
+
+    test "the upgrade tiers and house plugs are priced from the table too" do
+      assert [%{kind: :item}] = Plugs.cost(Data.plug(26))
+      # Water Well: one item of the first tier
+      assert [%{kind: :item, requirement: 1, items: [{20_747, 1}]}] = Plugs.cost(Data.plug(4))
+      assert Plugs.list_price(Data.plug(4)) == 0
+
+      houses = for id <- [80, 530], do: Plugs.list_price(Data.plug(id))
+      assert Enum.all?(houses, &(&1 > 0))
+    end
+
+    test "an item slot is paid with the tier counts the client sent, by points" do
+      # contribution 2: requirement 100, tiers 14700..14704 worth 1..5 points
+      slot = %{slot: 0, contribution_id: 2, kind: :item, requirement: 100, items: [{14_700, 1}, {14_701, 2}, {14_702, 3}, {14_703, 4}, {14_704, 5}]}
+
+      assert {:ok, %{items: %{14_704 => 20}}} = Plugs.charges([slot], [[0, 0, 0, 0, 20]])
+      assert {:ok, %{items: %{14_700 => 40, 14_703 => 15}}} = Plugs.charges([slot], [[40, 0, 0, 15, 0]])
+      assert {:error, :short} = Plugs.charges([slot], [[10, 0, 0, 0, 0]])
+      # nothing sent: the first tier, enough of it
+      assert {:ok, %{items: %{14_700 => 100}}} = Plugs.charges([slot], nil)
+      assert {:ok, %{items: %{14_700 => 100}}} = Plugs.charges([slot], [[0, 0, 0, 0, 0]])
+    end
+
+    test "renown rows are paid in renown, war coins refuse" do
+      assert {:ok, %{money: %{2 => 100}}} = Plugs.charges([%{slot: 0, contribution_id: 1, kind: :renown, requirement: 100, items: []}], nil)
+      assert {:error, :war_coins} = Plugs.charges([%{slot: 0, contribution_id: 1, kind: :war_coins, requirement: 5, items: []}], nil)
+    end
+
+    test "money rows of several slots add up" do
+      slots = [
+        %{slot: 0, contribution_id: 1, kind: :money, requirement: 100, items: []},
+        %{slot: 1, contribution_id: 2, kind: :money, requirement: 50, items: []}
+      ]
+
+      assert {:ok, %{money: %{1 => 150}}} = Plugs.charges(slots, nil)
+    end
+  end
+
+  describe "upkeep" do
+    test "mining, relic and thicket plugs decay after their upkeep time; gardens and houses never" do
+      for id <- [25, 28, 100, 517] do
+        assert %{seconds: 2_592_000} = Plugs.upkeep(Data.plug(id)), "plug #{id}"
+        assert [_ | _] = Plugs.upkeep_cost(Data.plug(id))
+      end
+
+      for id <- [8, 4, 80, 531], do: assert(Plugs.upkeep(Data.plug(id)) == nil, "plug #{id}")
+    end
+
+    test "the period can be overridden" do
+      Application.put_env(:bezgelor_world, :housing_upkeep_seconds, 5)
+      on_exit(fn -> Application.delete_env(:bezgelor_world, :housing_upkeep_seconds) end)
+      assert %{seconds: 5} = Plugs.upkeep(Data.plug(25))
+    end
+  end
+
+  describe "the neighbour split" do
+    test "the owner's share per setting" do
+      assert Enum.map(0..4, &Plugs.owner_share(:harvest, &1)) == [100, 75, 50, 25, 0]
+      assert Plugs.owner_share(:garden, 5) == :forbidden
+      assert Plugs.owner_share(:harvest, 5) == 100
+      assert Plugs.owner_share(:garden, 2) == 50
+    end
+
+    test "the owner's part is rounded down per item; the harvester keeps the rest" do
+      drops = [
+        %{kind: :item, item_id: 81_821, count: 3, quality: 1, source: :harvest},
+        %{kind: :item, item_id: 81_822, count: 1, quality: 1, source: :harvest}
+      ]
+
+      assert {[%{item_id: 81_821, count: 2}, %{item_id: 81_822, count: 1}], [{81_821, 1}]} = Plugs.split(drops, 50)
+      assert {^drops, []} = Plugs.split(drops, 0)
+      assert {[], [{81_821, 3}, {81_822, 1}]} = Plugs.split(drops, 100)
+      assert {[%{item_id: 81_821, count: 1}, %{item_id: 81_822, count: 1}], [{81_821, 2}]} = Plugs.split(drops, 75)
+    end
+  end
+
+  describe "decor buffs and the rested bonus" do
+    defp residence(decor_infos) do
+      %{decor: Map.new(Enum.with_index(decor_infos, 1), fn {{info, type}, i} -> {i, %{decor_info_id: info, decor_type: type}} end)}
+    end
+
+    defp buff_decor do
+      # decor with an interior buff spell, by spell: {decor info id, spell}
+      for d <- Data.decor_list(), s = d.spell4IdInteriorBuff, s > 0 and s < 0xFFFF_FFFF, do: {d.id, s}
+    end
+
+    test "the buff spells are 15 housing decor spells of one RestedXpDecorBonus effect: 0.2, 0.4 or 0.6" do
+      spells = buff_decor() |> Enum.map(&elem(&1, 1)) |> Enum.uniq() |> Enum.sort()
+      assert length(spells) == 15
+
+      for s <- spells do
+        assert Enum.any?([0.2, 0.4, 0.6], &(abs(Buffs.value(s) - &1) < 0.001))
+        assert Buffs.category(s) in ~w(Comfort Lighting Aroma Ambience Pride)
+      end
+    end
+
+    test "placed decor gives its spell, crated decor does not, equal spells count once" do
+      {d1, s1} = Enum.find(buff_decor(), fn {_, s} -> Buffs.category(s) == "Comfort" end)
+      {d2, s2} = Enum.find(buff_decor(), fn {_, s} -> Buffs.category(s) == "Lighting" end)
+
+      assert Buffs.interior_spells(residence([{d1, 4}, {d1, 4}, {d2, 0}])) == [s1]
+      assert Buffs.interior_spells(residence([{d1, 4}, {d2, 4}])) == Enum.sort([s1, s2])
+      assert Buffs.interior_spells(residence([])) == []
+    end
+
+    test "per category only the best counts; categories add up" do
+      by_cat = Enum.group_by(buff_decor(), fn {_, s} -> Buffs.category(s) end, &elem(&1, 1))
+      comfort = by_cat |> Map.fetch!("Comfort") |> Enum.uniq() |> Enum.sort_by(&Buffs.value/1)
+      [small | _] = comfort
+      large = List.last(comfort)
+      [lighting | _] = by_cat |> Map.fetch!("Lighting") |> Enum.uniq()
+
+      assert_in_delta Buffs.rested_bonus([small]), Buffs.value(small), 0.0001
+      assert_in_delta Buffs.rested_bonus([small, large]), Buffs.value(large), 0.0001
+      assert_in_delta Buffs.rested_bonus([large, lighting]), Buffs.value(large) + Buffs.value(lighting), 0.0001
+      assert Buffs.rested_bonus([]) == 0.0
+    end
+  end
+end
