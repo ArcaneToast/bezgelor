@@ -257,6 +257,23 @@ Within each area the most gameplay-relevant entries come first.
 - **Threat:** damage threat is the damage times the effect's
   threatMultiplier and the caster's ThreatMultiplier property (132). NF counts
   the damage only. Where: `spell/caster.ex` `threat/4`. Status: NF deviation.
+- **Threat from healing and absorbs (#37, #111):** a heal makes threat equal
+  to the **effective** health restored (no threat for overheal) times the
+  effect's threatMultiplier times the healer's ThreatMultiplier property (the
+  tank stances' +275% applies); an absorb makes the same on the shield's size
+  times **0.5**; HealShields counts as a heal. The threat is **split evenly**
+  among the creatures in combat that have the healed unit on their threat list
+  and goes onto each list for the healer (a healer not yet listed is added, so
+  the creature may turn on them), at least 1 per creature. The healer does not
+  become a combat participant (no kill credit from healing alone). Only
+  players' heals make threat. Basis: the Heal/Absorption/HealShields effect
+  rows carry a threatMultiplier (retail scaled heal threat per effect); PN
+  07/31/2014 "absorbs generate 50% less threat"; the heal rate of 1.0 per
+  point (the same as damage) and the even split are the genre's usual rule
+  (WoW: split among enemies, effective healing only), not found in a
+  WildStar source. NF has none. Where: `zone/heal_threat.ex` `@heal_rate`,
+  `@absorb_factor`; events `combat.heal_threat` (rollup), `combat.heal_aggro`.
+  Status: designed, to tune with group play (client check C12).
 - **ThreatModification dataBits00 2 drops the caster** from the target's
   threat list (Tactical Retreat); other modes do nothing. Where:
   `spell/aura_effects.ex`. Status: designed.
@@ -438,13 +455,16 @@ Within each area the most gameplay-relevant entries come first.
 
 - **Kill XP** = BaseQuestXpPerLevel (of the creature's level) x 0.2 x
   Creature2Difficulty `clusterContributionValueDifficulty` x level modifier,
-  where the modifier is +10% per level the creature is above the player, -10%
-  per level below, clamped to 50-150%, and **creatures 6 or more levels below
-  give nothing** ("grey"). A standard level 3 creature gives 24 XP to a level
-  3 player. Basis: no kill-XP data exists (NF TODO). Where:
-  `kill_experience.ex` `@kill_fraction`, `@grey_levels`, `level_modifier/1`.
-  Status: designed, to tune. *Corrected from the seed: it omitted the level
-  modifier and grey cut-off.*
+  where the modifier follows the client's level-differential bands (creature
+  level minus player level): **+10% per level above, up to +4 (140%); -20% per
+  level below (-1 80%, -2 60%, -3 40%); nothing at -4 or lower** (the client's
+  "Trivial" con, "No XP"). A standard level 3 creature gives 24 XP to a level
+  3 player. Basis: the band edges are the client's (TargetFrame.lua
+  `karConInfo`, LevelDifferentialAttribute.tbl's nine bands -4..+4; #111
+  confirmed them, replacing the earlier "6 levels below" cut-off); the
+  percentages and the kill fraction are ours (no kill-XP data exists; NF TODO).
+  Where: `kill_experience.ex` `@kill_fraction`, `@grey_diff`, `@max_diff`,
+  `level_modifier/1`. Status: edges client, percentages designed, to tune.
 - **Rested XP:** 5% of the current level's span per hour offline, after the
   first 15 minutes, capped at 1.5 levels' worth. Kills take NF's 50% bonus out
   of the pool (NF gives the bonus unconditionally); quest XP doesn't use it.

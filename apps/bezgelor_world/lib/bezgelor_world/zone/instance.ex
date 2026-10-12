@@ -56,6 +56,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
   alias BezgelorWorld.{KillExperience, Progress, WorldManager}
   alias BezgelorWorld.Zone.Loot
+  alias BezgelorWorld.Zone.HealThreat
   alias BezgelorWorld.Group.ZoneHooks, as: GroupHooks
   alias BezgelorWorld.Social.ZoneHooks, as: SocialHooks
   alias BezgelorWorld.Zone.{Mounts, Pets, PlayerAuras, PlayerQuests, PlayerResources}
@@ -1940,6 +1941,7 @@ defmodule BezgelorWorld.Zone.Instance do
   defp state_action?({:title_grant, _, _}), do: true
   defp state_action?({:appearance_effect, _, _, _}), do: true
   defp state_action?({:heal, _, _}), do: true
+  defp state_action?({:heal_threat, _, _, _}), do: true
   defp state_action?({:absorb, _, _, _}), do: true
   defp state_action?({:consume_absorb, _, _}), do: true
   defp state_action?({:forced_move, _, _}), do: true
@@ -1989,6 +1991,10 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   defp apply_state_action(state, _guid, {:heal, target, amount}), do: heal_player(state, target, amount)
+
+  # Threat from a heal or absorb, split among the creatures that list the target (Zone.HealThreat).
+  defp apply_state_action(state, _guid, {:heal_threat, healer, target, threat}),
+    do: HealThreat.apply(state, healer, target, threat)
 
   defp apply_state_action(state, _guid, {:absorb, target, amount, duration}),
     do: update_player_info(state, target, &PlayerResources.add_absorb(&1, amount, duration, now()))
@@ -2282,6 +2288,9 @@ defmodule BezgelorWorld.Zone.Instance do
 
             {:heal, target, amount}, state ->
               heal_player(state, target, amount)
+
+            {:heal_threat, healer, target, threat}, state ->
+              HealThreat.apply(state, healer, target, threat)
 
             {:modify_vital, target, vital, delta}, state ->
               modify_vital(state, target, vital, delta)

@@ -130,6 +130,9 @@ defmodule Bezgelor.Events.Taxonomy do
      doc: "A player died. `killer_type` (creature, player, environment, script), `killer_id`."},
     {:combat_resurrected, "combat.resurrected", :combat, :event,
      doc: "A dead player came back. `method` (here, holocrypt, spell, gm)."},
+    {:combat_heal_aggro, "combat.heal_aggro", :combat, :event,
+     visibility: :admin,
+     doc: "A creature put a healer on its threat list because of their healing (not their damage). `creature_id`, `target_character_id`."},
     {:duel_started, "duel.started", :combat, :event,
      subject: :duel, doc: "A duel started. Participants are both duellists."},
     {:duel_finished, "duel.finished", :combat, :event,
@@ -159,6 +162,9 @@ defmodule Bezgelor.Events.Taxonomy do
     {:combat_healing, "combat.healing", :combat, :rollup,
      rollup: [kind: :counter, scopes: [:character, :zone, :global], fields: [:amount]],
      doc: "Healing a player received (effective)."},
+    {:combat_heal_threat, "combat.heal_threat", :combat, :rollup,
+     rollup: [kind: :counter, scopes: [:character, :zone, :global], fields: [:amount]],
+     doc: "Threat a player's heal or absorb generated on creatures that list the target (the amount is the threat, summed over the creatures). Debug rows carry `target_character_id`."},
 
     # ---- economy -------------------------------------------------------------------------
     {:currency_changed, "currency.changed", :economy, :event,

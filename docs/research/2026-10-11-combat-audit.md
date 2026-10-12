@@ -35,9 +35,9 @@ session's research. The key URLs are given inline below.
 | Verdict | Count |
 |---|---|
 | Matches retail | 26 |
-| Differed, now fixed (including 6 bugs the new tests found) | 20 |
+| Differed, now fixed (including 6 bugs the new tests found; #37 and #61 since #111) | 22 |
 | Differs, filed (#97-#101) or left out of scope | 9 |
-| Unknown (no retail evidence; designed value kept) | 13 |
+| Unknown (no retail evidence; designed value kept) | 11 |
 | **Behaviours audited** | **68** |
 
 ### Fixes from this audit
@@ -63,6 +63,11 @@ session's research. The key URLs are given inline below.
 8. **Aggro range shrinks with the player's level advantage.** Creatures that
    are grey to the player (4 or more levels below) don't aggro.
 9. **Creatures stand still to cast** spells that have a cast time.
+
+From the follow-up (#111): 16. **Heals and absorbs generate threat** (absorbs at
+half), split among the creatures that list the healed unit. 17. **Kill XP is
+none at a level difference of -4 or lower**, the client's grey con (it was
+-6), and follows the client's nine bands.
 
 Bugs found by the new tests, all fixed:
 
@@ -121,7 +126,7 @@ Bugs found by the new tests, all fixed:
 | 34 | Casting while moving interrupts cast-time spells | Not documented. The client has `Spell:IsMovingInterrupted` (Spell4 flag 0x40). | Single casts with a cast time are interrupted; channels and multiphase casts follow the flag. | unknown | Zone test. Client check C3. |
 | 35 | Threat: tank stance +275% | "Tank stances now generate 275% additional threat" (PN-11/21/2014). | ThreatMultiplier property from the stance's data. | matches (the data gives it) | none |
 | 36 | Taunt forces the target without changing threat | "will not push your threat to the top but simply forces the computer target to attack you" (`tankingnexus.wordpress.com`); fan wiki. | Same. | matches | Zone test |
-| 37 | Absorbs generate 50% less threat | PN-07/31/2014. | Heals and absorbs make no threat. | unknown (no heal threat yet) | none |
+| 37 | Heals generate threat; absorbs generate 50% less | PN-07/31/2014 ("absorbs generate 50% less threat"). The Heal (0x0A, 3,098 rows), Absorption (0x1D, 581) and HealShields (0x76, 262) rows of Spell4Effects each carry a `threatMultiplier` (derived): 2,689 heals at 1.0, 62 at 0.5, 45 at 0.25, 36 at 0.35; 409 absorbs at 1.0, 119 at 0.35. Retail scaled heal threat per effect. The client's creature AI editor has an "On Heal Other ... Decrease Threat" trigger (en-US 97602). Split among enemies and no threat for overheal are the genre's rule (WoW; no WildStar source found). | Heals and absorbs made no threat. | **fixed** (#111). Rate and split are designed. | `Zone.HealThreat`. Unit tests, a zone test, a caster test. Client check C12. |
 | 38 | Falling damage | Exists (DamageType_Fall, CombatLogFallingDamage, UI). | Not modelled server-side. | differs | Out of combat scope; noted. |
 
 ## Creature combat
@@ -150,7 +155,7 @@ Bugs found by the new tests, all fixed:
 | 58 | Loot pinatas and vacuum | PinataLoot, Vacuum Loot (UI, CB3 notes). | Same. | matches | e2e test |
 | 59 | Out-of-combat creature regeneration | CreatureLevel HealthRegenMultiplier 0.2 (derived). | Full heal on evade only. | differs (minor) | #101 |
 | 60 | Ranks and multipliers | Creature2Difficulty (derived); CRB_Beepz's XP figures match. | CreatureProperties from the tables. | matches | none |
-| 61 | Grey (≤ −4) kills give no XP | TargetFrame.lua `karConInfo` "No XP"; LevelDifferentialAttribute −4..+4 (derived). How a level gap maps to a step isn't confirmed. | No XP from 6 levels below. | unknown | Client check C6 |
+| 61 | Grey (≤ −4) kills give no XP | TargetFrame.lua `karConInfo`: a level differential (`GetLevelDifferential`, creature minus player) of −4 or lower is "Trivial", "No XP"; −3 "very reduced", −2 "reduced", −1 "slightly reduced", 0 "standard", +1 "slightly more", +2 "increased", +3 "highly increased", +4 and up "greatly increased". LevelDifferentialAttribute.tbl has the same nine bands −4..+4 (en-US 295458-295469: "XP Award: None, Minimal, Minor, Low, Normal, Improved, High, Major, Superior"). Confirmed against the client's data. | No XP from 6 levels below; −10% per level below; capped at +5 above. | **fixed** (#111). The band edges are the client's; the percentages are designed. | `KillExperience`: none at −4 or lower, −20% per level below, +10% per level above to +4. Unit tests. Client check C6. |
 | 62 | Target dies: the next on the threat list, else reset | PN-08/27/2014; TargetThreatListUpdated (UI). | Same. | matches | Zone tests |
 | 63 | No fleeing at low health | No evidence of fleeing. | None. | matches | none |
 | 64 | A creature's cast ends with it (death, evade) | Implied by evade "reset" and death. | The cast landed from a corpse or after the leash. | **fixed** (bug) | `Caster.execute/5` |
@@ -238,8 +243,18 @@ Test as Exile Warrior "Tester" (level 3, Northern Wilds). GM commands:
 - **C5 Aggro by level.** At level 3, walk near level 1-2 hostile creatures:
   they should notice you closer than equal-level ones. `!character level 8`:
   level 3-4 hostiles shouldn't aggro at all.
-- **C6 Grey XP.** At level 8, kill a level 4 creature. What colour is its name
-  (grey = trivial)? Experience should be 0 only if it is grey.
+- **C6 Grey XP.** At level 8, kill a level 4 creature (−4): its level number is
+  grey and the tooltip says "No XP"; you get 0 XP. A level 5 creature (−3,
+  "Very reduced XP") gives a little. Check that the tooltip's wording
+  ("Very reduced", "Reduced", "Slightly reduced", "Standard", ...) rises with
+  the XP you actually get, and that nothing above +4 pays more than +4.
+- **C12 Heal threat.** Group with a second character (or use a duel dummy), pull
+  a creature with the tank, then heal the tank (any Medic heal or Esper
+  absorb): the healer appears on the creature's threat list (the target frame's
+  threat bar) without having done damage, with about half as much per point
+  for an absorb as for a heal. Pull two creatures: the healing is split
+  between them. Heal a lot while the tank does little: does the creature
+  turn on the healer? Heal with no one in combat: nothing happens.
 - **C7 Respawn.** Kill a normal creature and time its return. It should be
   45-75 s; the corpse goes first, at about half that.
 - **C8 Interrupt armor.** On a creature with interrupt armor pips, use one CC.
@@ -264,3 +279,6 @@ See `docs/design/designed-values.md`:
 - Combat: creatures: evade immunity, level-scaled aggro, standing still to
   cast, the Engineer bot attacks, telegraph-less creature spells.
 - Death, corpses, respawn: respawn ranges by rank.
+- Spells: threat from healing and absorbs (#37, #111).
+- Experience and progression: kill XP now follows the client's level
+  differential bands (#61, #111).

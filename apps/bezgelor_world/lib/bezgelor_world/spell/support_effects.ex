@@ -36,6 +36,7 @@ defmodule BezgelorWorld.Spell.SupportEffects do
   alias BezgelorProtocol.Packets.World.ServerCombatLog
   alias BezgelorWorld.Faction
   alias BezgelorWorld.Spell.DamageCalculator
+  alias BezgelorWorld.Zone.HealThreat
 
   @effect_forced_move 0x03
   @effect_heal 0x0A
@@ -93,7 +94,8 @@ defmodule BezgelorWorld.Spell.SupportEffects do
       })
 
     heal = if healed > 0, do: [{:heal, target.guid, healed}], else: []
-    {info, [{:to_all, :server_combat_log, log} | heal]}
+    threat = HealThreat.action(caster_unit, target, effect, healed, :heal)
+    {info, [{:to_all, :server_combat_log, log} | heal] ++ threat}
   end
 
   @doc """
@@ -120,7 +122,10 @@ defmodule BezgelorWorld.Spell.SupportEffects do
       })
 
     info = %{entry: effect, effect_unique_id: effect_id}
-    {info, [{:to_all, :server_combat_log, log}] ++ if(restored > 0, do: [{:heal_shield, target.guid, restored}], else: [])}
+    {info,
+     [{:to_all, :server_combat_log, log}] ++
+       if(restored > 0, do: [{:heal_shield, target.guid, restored}], else: []) ++
+       HealThreat.action(caster_unit, target, effect, restored, :heal)}
   end
 
   @doc """
@@ -172,7 +177,7 @@ defmodule BezgelorWorld.Spell.SupportEffects do
            {:to_all, :server_combat_log, log},
            {:absorb, target.guid, amount, duration},
            {:apply_aura, target.guid, aura}
-         ], proxies}
+         ] ++ HealThreat.action(caster_unit, target, effect, amount, :absorb), proxies}
     else
       acc
     end
