@@ -68,7 +68,7 @@ are only listed).
 
 | Instance | Doc | World | Kind, level | Completeness | Best public source |
 |---|---|---|---|---|---|
-| Stormtalon's Lair | [stormtalons-lair.md](stormtalons-lair.md) | 382 | dungeon 20 / vet 50 | **A** | Dulfy veteran guide, archive wiki, Reloaded notes |
+| Stormtalon's Lair | [stormtalons-lair.md](stormtalons-lair.md) | 382 | dungeon 20 / vet 50 | **A**, built to Level 3 (2026-10-12) | Dulfy veteran guide, archive wiki, Reloaded notes |
 | Ruins of Kel Voreth | [ruins-of-kel-voreth.md](ruins-of-kel-voreth.md) | 1336 | dungeon 25 / vet 50 | **A** | Dulfy veteran guide, archive wiki |
 | Skullcano | [skullcano.md](skullcano.md) | 1263 | dungeon 35 / vet 50 | **B** | archive wiki (no veteran numbers anywhere) |
 | Sanctuary of the Swordmaiden | [sanctuary-of-the-swordmaiden.md](sanctuary-of-the-swordmaiden.md) | 1271 | dungeon 40 / vet 50 | **B** | archive wiki, Reloaded notes |

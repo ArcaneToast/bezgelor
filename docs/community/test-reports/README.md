@@ -60,3 +60,21 @@ breaks that gets a new schema version.
 `blockers` (count), `issues` (the issue numbers its blockers point to),
 `report` (the run's file). A run with the same date, class, mode and commit
 replaces its earlier entry.
+
+## Encounter simulator
+
+The encounter simulator (`BezgelorWorld.EncounterSim`, method in
+`docs/research/2026-10-12-stormtalons-lair.md`) runs five bot players (tank,
+healer, three damage dealers) against one boss in a real zone instance: the
+instance's spawns and scripts, every ability through the spell pipeline. Its
+reports tune bosses (Level 3 of the master plan's dungeon fidelity).
+
+Files: `<instance>-sim-<date>.json` (schema `bezgelor.encounter_sim.v1`,
+documented in `BezgelorWorld.EncounterSim.Report`) and `.md`. To reproduce,
+use the command in the report, for example:
+
+```bash
+cd apps/bezgelor_world
+SIM_RUNS=2 SIM_REPORT=../../docs/community/test-reports/stormtalons-lair-sim-2026-10-12 \
+  LIMIT_HEAVY=1 ../../scripts/limited.sh mix test test/encounter_sim/stormtalons_lair_sim_test.exs --include encounter_sim
+```
