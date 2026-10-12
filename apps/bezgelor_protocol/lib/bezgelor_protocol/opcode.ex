@@ -78,7 +78,15 @@ defmodule BezgelorProtocol.Opcode do
     # NeighborInviteAccept/Decline (1 bit). NexusForever's 0x0511 for the
     # response isn't a client message.
     {:client_housing_neighbour_invite, 0x0512, "ClientHousingNeighbourInvite"},
-    {:client_housing_neighbour_invite_response, 0x0513, "ClientHousingNeighbourInviteResponse"}
+    {:client_housing_neighbour_invite_response, 0x0513, "ClientHousingNeighbourInviteResponse"},
+    # Storefront (docs/research/2026-10-12-storefront.md), named from the shape of
+    # the client's functions and the Lua events it raises: the history request
+    # (StorefrontLib.RequestHistory), and the store error, purchase result and
+    # purchase history messages.
+    {:client_storefront_request_history, 0x082E, "ClientStorefrontRequestHistory"},
+    {:server_store_error, 0x098A, "ServerStoreError"},
+    {:server_store_purchase_offer_result, 0x098C, "ServerStorePurchaseOfferResult"},
+    {:server_store_purchase_history, 0x098E, "ServerStorePurchaseHistory"}
   ]
 
   # NexusForever has two names for 0x07DF; prefer the one our code uses.
