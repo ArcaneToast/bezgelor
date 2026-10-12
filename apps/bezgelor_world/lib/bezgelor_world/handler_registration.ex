@@ -49,6 +49,7 @@ defmodule BezgelorWorld.HandlerRegistration do
     StuckHandler,
     SpecHandler,
     TaxiHandler,
+    TradeHandler,
     TitleHandler,
     VendorBuybackHandler,
     VendorPurchaseHandler,
@@ -113,6 +114,15 @@ defmodule BezgelorWorld.HandlerRegistration do
     {:client_respec_amps, SpecHandler.Respec},
     {:client_commit_amp_spec, SpecHandler.CommitAmps},
     {:client_non_spell_action_set_changes, SpecHandler.NonSpell},
+    # Player-to-player trade (the client's messages; NexusForever has the models but no trade; BezgelorWorld.Trade)
+    {:client_p2p_trading_initiate_trade, TradeHandler.Initiate},
+    {:client_p2p_trading_accept_invite, TradeHandler.Accept},
+    {:client_p2p_trading_decline_invite, TradeHandler.Decline},
+    {:client_p2p_trading_add_item, TradeHandler.AddItem},
+    {:client_p2p_trading_remove_item, TradeHandler.RemoveItem},
+    {:client_p2p_trading_set_money, TradeHandler.SetMoney},
+    {:client_p2p_trading_commit, TradeHandler.Commit},
+    {:client_p2p_trading_cancel_trade, TradeHandler.Cancel},
     # Titles (NexusForever ClientTitleSetHandler)
     {:client_title_set, TitleHandler},
     # Galactic Archive (not handled by NexusForever; BezgelorWorld.Lore.Archive)

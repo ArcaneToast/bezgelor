@@ -212,7 +212,8 @@ defmodule BezgelorPortalWeb.Layouts do
           permission_set={@permission_set}
           links={[
             %{href: "/admin/economy", label: "Economy Overview", permission: "economy.view_stats"},
-            %{href: "/admin/loot", label: "Loot", permission: "loot.view"}
+            %{href: "/admin/loot", label: "Loot", permission: "loot.view"},
+            %{href: "/admin/trades", label: "Trades", permission: "trades.view"}
           ]}
         />
 

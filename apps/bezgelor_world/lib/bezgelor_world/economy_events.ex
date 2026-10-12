@@ -25,6 +25,7 @@ defmodule BezgelorWorld.EconomyEvents do
   | `:bank_slot` | bank bag slots |
   | `:costume`, `:dye` | costume unlocks and dyes |
   | `:mail_postage`, `:mail_send`, `:mail`, `:cod` | mail postage, attached credits sent, taken, cash on delivery |
+  | `:trade` | player-to-player trade (items and credits, both directions; `trade_id`, `counterparty_character_id`) |
   | `:admin`, `:gm` | portal grants, GM chat commands |
   | `:destroy`, `:path_reward`, `:account_item` | items |
   """

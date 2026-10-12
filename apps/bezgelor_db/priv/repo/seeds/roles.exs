@@ -114,6 +114,8 @@ roles_config = [
       "server.view_metrics",
       # Event stream (F12)
       "stream.view",
+      # Player-to-player trade log
+      "trades.view",
       # Chat moderation
       "chat.view_logs",
       "chat.mute",

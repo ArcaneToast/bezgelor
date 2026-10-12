@@ -39,6 +39,7 @@ defmodule BezgelorProtocol.Packets.World.NetworkItem do
     craft: 0x11,
     buyback: 0x10,
     mail: 0x14,
+    trade: 0x17,
     player_requested: 0x15,
     no_reason: 0x31
   }

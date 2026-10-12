@@ -92,6 +92,9 @@ permissions = [
   %{key: "stream.export", category: "stream", description: "Export event stream rows as CSV (audited)"},
   %{key: "stream.debug", category: "stream", description: "Switch debug recording on or off for a character or everyone (audited)"},
 
+  # Player-to-player trade (docs/research/2026-10-11-trade.md)
+  %{key: "trades.view", category: "trades", description: "View the trade log (completed, cancelled and refused trades) and the trades in progress"},
+
   # Chat moderation (docs/research/2026-10-11-social.md)
   %{key: "chat.view_logs", category: "chat", description: "Search the chat log (whispers included); searches are audited"},
   %{key: "chat.mute", category: "chat", description: "Silence and unsilence characters, close custom chat channels"},

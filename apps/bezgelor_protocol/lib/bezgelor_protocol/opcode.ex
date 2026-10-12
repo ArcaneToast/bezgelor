@@ -40,7 +40,6 @@ defmodule BezgelorProtocol.Opcode do
     client_unknown_0x07CC: :client_reward_rotations_request_update,
     client_unknown_0x00D5: :client_combat_options,
     client_unknown_0x0635: :server0635,
-    client_p2p_trading_cancel: :client_p2p_trading_cancel_trade,
     server_world_enter: :server_change_world,
     server_housing_neighbors: :server_housing_neighbours,
     server_achievement_list: :server_achievement_init,
