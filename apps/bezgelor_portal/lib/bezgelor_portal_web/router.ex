@@ -38,6 +38,9 @@ defmodule BezgelorPortalWeb.Router do
     get "/privacy", ContentController, :privacy
     get "/download", ContentController, :download
     get "/community", ContentController, :community
+    get "/community/docs", DocsController, :index
+    get "/community/docs/reports/:name", DocsController, :report
+    get "/community/docs/:slug", DocsController, :show
     get "/news", ContentController, :news
 
     # Auth callback (not LiveView)

@@ -92,7 +92,10 @@ defmodule BezgelorPortal.MixProject do
       {:hammer, "~> 6.2"},
 
       # Observability
-      {:orion, "~> 1.0"}
+      {:orion, "~> 1.0"},
+
+      # Public docs pages: docs/community/*.md rendered to HTML at compile time
+      {:earmark, "~> 1.4"}
     ]
   end
 
