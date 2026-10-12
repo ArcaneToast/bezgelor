@@ -42,3 +42,4 @@ __pycache__/
 # Day-one run reports (apps/bezgelor_world/test/e2e/day_one_test.exs)
 /tmp/day_one/
 /tmp/
+/_build_verify/
