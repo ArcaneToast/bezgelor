@@ -124,7 +124,11 @@ did. The simulator set:
 | Thunder Cross | every 30 s (first 15 s) | guess, simulator |
 | Veteran | untuned (1M-1.1M health, scale 1) | no veteran run (the veteran group is level 50) |
 
-Results and retail comparison are in the published report. Retail evidence for
+Results (2 runs each, published report): every boss killed on the first
+pull, no wipes, 2 deaths in all; Blade-Wind 2:16-3:18, Aethros about 2:00
+(retail range); Stormtalon 0:43-0:59 and the minibosses 0:35-0:46, 2-4 times
+faster than the videos because the bots have unlimited resources (#171).
+Health stays at the reference values until that is modelled. Retail evidence for
 timings is thin (no guide gives cooldowns; normal-mode videos show 1.5-4
 minute kills); every cadence stays labelled guess.
 
