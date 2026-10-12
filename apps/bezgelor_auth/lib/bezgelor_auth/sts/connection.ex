@@ -57,8 +57,11 @@ defmodule BezgelorAuth.Sts.Connection do
   def handle_info({:tcp, socket, data}, %{socket: socket, buffer: buffer} = state) do
     state.transport.setopts(socket, [{:active, :once}])
 
-    new_buffer = buffer <> data
-    state = %{state | buffer: new_buffer}
+    # RC4 is a stream cipher: decrypt each chunk once, on arrival, so the
+    # buffer always holds plaintext (a request split across reads, or two in
+    # one read, then parses correctly).
+    {data, session} = Session.decrypt(state.session, data)
+    state = %{state | buffer: buffer <> data, session: session}
 
     case process_buffer(state) do
       {:ok, state} ->
@@ -82,10 +85,7 @@ defmodule BezgelorAuth.Sts.Connection do
 
   # Process buffer for complete packets
   defp process_buffer(state) do
-    # Decrypt buffer if encryption is enabled
-    {buffer_to_parse, state} = maybe_decrypt_buffer(state)
-
-    case Packet.parse_request(buffer_to_parse) do
+    case Packet.parse_request(state.buffer) do
       {:ok, packet, remaining} ->
         Logger.debug("[STS] Recv: #{packet.method} #{packet.uri} (#{byte_size(packet.body)} bytes)")
 
@@ -124,8 +124,6 @@ defmodule BezgelorAuth.Sts.Connection do
                 new_session
               end
 
-            # Store remaining as undecrypted - we'll decrypt on next process_buffer call
-            # Actually, remaining should be stored encrypted if it arrived encrypted
             state = %{state | buffer: remaining, session: new_session}
 
             # Continue processing if there's more data
@@ -140,22 +138,10 @@ defmodule BezgelorAuth.Sts.Connection do
         end
 
       {:incomplete, _} ->
-        # Put the buffer back (it may have been decrypted)
-        {:ok, %{state | buffer: buffer_to_parse}}
+        {:ok, state}
 
       {:error, reason} ->
         {:error, reason}
-    end
-  end
-
-  # Decrypt buffer if encryption is enabled
-  defp maybe_decrypt_buffer(%{session: session, buffer: buffer} = state) do
-    if Session.encryption_enabled?(session) && byte_size(buffer) > 0 do
-      {decrypted, new_session} = Session.decrypt(session, buffer)
-      Logger.debug("[STS] Decrypted #{byte_size(buffer)} bytes")
-      {decrypted, %{state | session: new_session, buffer: <<>>}}
-    else
-      {buffer, state}
     end
   end
 end

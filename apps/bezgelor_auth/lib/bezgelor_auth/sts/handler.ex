@@ -9,6 +9,7 @@ defmodule BezgelorAuth.Sts.Handler do
 
   alias BezgelorAuth.Sts.{Packet, Session}
   alias BezgelorAuth.Sts.Handler.{AuthHandler, StsHandler, GameAccountHandler}
+  alias BezgelorAuth.Sts.TwoStep
 
   @doc """
   Handle an STS request and return {response_binary | nil, new_session, init_encryption?}.
@@ -30,6 +31,9 @@ defmodule BezgelorAuth.Sts.Handler do
 
       {:error, status_code, message, new_session} ->
         {Packet.error_response(sequence, status_code, message), new_session, false}
+
+      {:error, status_code, message, error_code, new_session} ->
+        {Packet.error_response(sequence, status_code, message, error_code), new_session, false}
 
       {:no_response, new_session} ->
         {nil, new_session, false}
@@ -65,10 +69,18 @@ defmodule BezgelorAuth.Sts.Handler do
     GameAccountHandler.handle_list_accounts(packet, session)
   end
 
-  defp route("/Auth/PageVerifiedIps", _packet, session) do
-    # Client requests list of verified IPs for account security
-    # Return empty list (feature not implemented)
-    {:ok, "<Reply><Page><TotalItemCount>0</TotalItemCount></Page></Reply>", session}
+  # 2-Step Verification: the client's keypad code (BezgelorAuth.Sts.TwoStep).
+  defp route("/Auth/VerifySecondaryAuth", packet, session) do
+    TwoStep.handle_verify(packet, session)
+  end
+
+  # Character select > Account Services > trusted IPs (AccountItemLib.RequestTrustedIPList / RevokeTrustedIP).
+  defp route("/Auth/PageVerifiedIps", packet, session) do
+    TwoStep.handle_page_verified_ips(packet, session)
+  end
+
+  defp route("/Auth/UnregisterVerifiedIp", packet, session) do
+    TwoStep.handle_unregister_verified_ip(packet, session)
   end
 
   defp route(uri, _packet, session) do

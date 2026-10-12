@@ -45,10 +45,8 @@ defmodule BezgelorPortalWeb.AdminLiveCase do
     email = "admin#{System.unique_integer([:positive])}@test.local"
     {:ok, account} = Accounts.create_account(email, "password")
 
-    account =
-      account
-      |> Ecto.Changeset.change(totp_enabled_at: DateTime.utc_now() |> DateTime.truncate(:second))
-      |> Repo.update!()
+    # A real (random) TOTP secret: BezgelorDb.TwoFactor.enabled?/1 needs one.
+    {:ok, account} = BezgelorDb.TwoFactor.enable(account, BezgelorCrypto.Totp.new_secret(), [])
 
     {:ok, role} =
       Authorization.create_role(%{name: "Test admin #{System.unique_integer([:positive])}"})

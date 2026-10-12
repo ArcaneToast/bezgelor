@@ -117,11 +117,11 @@ defmodule BezgelorPortalWeb.TotpDisableLive do
               {:noreply, assign(socket, error: "Failed to disable two-factor authentication.")}
           end
 
-        {:error, :invalid_code} ->
-          {:noreply, assign(socket, error: "Invalid authenticator code.")}
-
-        {:error, :totp_not_enabled} ->
+        {:error, :not_enabled} ->
           {:noreply, push_navigate(socket, to: ~p"/settings")}
+
+        {:error, reason} ->
+          {:noreply, assign(socket, error: TOTP.error_message(reason))}
       end
     else
       {:noreply, assign(socket, error: "Invalid password.")}

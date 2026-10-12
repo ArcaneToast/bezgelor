@@ -1,0 +1,160 @@
+defmodule BezgelorPortalWeb.TwoFactorLiveTest do
+  @moduledoc """
+  Two-factor authentication pages (issue #21): enrolment, web-login
+  verification with the shared attempt limit, the player's game-login section
+  (trusted IPs, new backup codes) and the admin's status view and audited
+  reset.
+  """
+  use BezgelorPortalWeb.AdminLiveCase, async: false
+
+  @moduletag permissions: ["users.view", "users.reset_2fa"]
+
+  import Ecto.Query
+
+  alias BezgelorCrypto.Totp
+  alias BezgelorDb.{Accounts, Repo, TwoFactor}
+  alias BezgelorDb.Schema.{Account, AdminAuditLog}
+
+  defp player(opts \\ []) do
+    {:ok, account} = Accounts.create_account("p#{System.unique_integer([:positive])}@test.local", "password")
+
+    if Keyword.get(opts, :two_factor, false) do
+      secret = Totp.new_secret()
+      {codes, hashes} = Totp.generate_backup_codes()
+      {:ok, account} = TwoFactor.enable(account, secret, hashes)
+      {Repo.get!(Account, account.id), secret, codes}
+    else
+      {account, nil, nil}
+    end
+  end
+
+  defp login_as(account), do: Phoenix.ConnTest.build_conn() |> init_test_session(%{current_account_id: account.id})
+
+  describe "enrolment" do
+    test "scan, enter a code, see backup codes; the account has 2FA" do
+      {account, _, _} = player()
+      {:ok, view, _} = live(login_as(account), ~p"/settings/totp/setup")
+
+      html = render_click(view, "toggle_secret", %{})
+      [_, b32] = Regex.run(~r/select-all">([A-Z2-7]+)</, html)
+      secret = Base.decode32!(b32, padding: false)
+
+      html = render_submit(view, "verify_code", %{"verify" => %{"code" => Totp.code(secret, System.os_time(:second))}})
+      assert html =~ "Save Your Backup Codes"
+      assert Regex.scan(~r/[A-Z2-9]{5}-[A-Z2-9]{5}/, html) |> length() == Totp.backup_code_count()
+
+      account = Repo.get!(Account, account.id)
+      assert TwoFactor.enabled?(account)
+      # The enrolment code can't be replayed
+      assert account.totp_last_step
+    end
+
+    test "a wrong code doesn't enable it" do
+      {account, _, _} = player()
+      {:ok, view, _} = live(login_as(account), ~p"/settings/totp/setup")
+      assert render_submit(view, "verify_code", %{"verify" => %{"code" => "000000"}}) =~ "Invalid code"
+      refute TwoFactor.enabled?(Repo.get!(Account, account.id))
+    end
+  end
+
+  describe "web login verification" do
+    test "five wrong codes lock it; the right code is then refused" do
+      {account, secret, _} = player(two_factor: true)
+      token = Phoenix.Token.sign(BezgelorPortalWeb.Endpoint, "totp_pending", {account.id, System.system_time(:second)})
+      {:ok, view, _} = live(Phoenix.ConnTest.build_conn(), ~p"/auth/totp-verify?pending=#{token}")
+
+      for _ <- 1..(TwoFactor.max_failures() - 1) do
+        assert render_submit(view, "verify", %{"totp" => %{"code" => "000000"}}) =~ "Invalid code"
+      end
+
+      assert render_submit(view, "verify", %{"totp" => %{"code" => "000000"}}) =~ "Too many wrong codes"
+
+      assert render_submit(view, "verify", %{"totp" => %{"code" => Totp.code(secret, System.os_time(:second))}}) =~
+               "Too many wrong codes"
+    end
+
+    test "a backup code logs in once" do
+      {account, _secret, [code | _]} = player(two_factor: true)
+      token = Phoenix.Token.sign(BezgelorPortalWeb.Endpoint, "totp_pending", {account.id, System.system_time(:second)})
+      {:ok, view, _} = live(Phoenix.ConnTest.build_conn(), ~p"/auth/totp-verify?pending=#{token}")
+
+      assert {:error, {:live_redirect, %{to: "/auth/callback" <> _}}} =
+               render_submit(view, "verify", %{"totp" => %{"code" => code}})
+
+      assert TwoFactor.remaining_backup_codes(Repo.get!(Account, account.id)) == Totp.backup_code_count() - 1
+    end
+  end
+
+  describe "player settings: game login" do
+    test "shows and forgets trusted IPs" do
+      {account, _, _} = player(two_factor: true)
+      {:ok, _} = TwoFactor.trust_ip(account.id, "198.51.100.7")
+      {:ok, view, _} = live(login_as(account), ~p"/settings")
+      html = render_click(view, "switch_tab", %{"tab" => "security"})
+      assert html =~ "Game login"
+      assert html =~ "198.51.100.7"
+
+      [t] = TwoFactor.list_trusted_ips(account.id)
+      refute render_click(view, "forget_trusted_ip", %{"id" => to_string(t.id)}) =~ "198.51.100.7"
+      assert TwoFactor.list_trusted_ips(account.id) == []
+    end
+
+    test "new backup codes need an authenticator code" do
+      {account, secret, _} = player(two_factor: true)
+      {:ok, view, _} = live(login_as(account), ~p"/settings")
+      render_click(view, "switch_tab", %{"tab" => "security"})
+
+      assert render_submit(view, "regenerate_backup_codes", %{"backup_codes" => %{"code" => "000000"}}) =~
+               "Invalid code"
+
+      html =
+        render_submit(view, "regenerate_backup_codes", %{
+          "backup_codes" => %{"code" => Totp.code(secret, System.os_time(:second))}
+        })
+
+      assert html =~ "won&#39;t be shown again"
+      assert Regex.scan(~r/[A-Z2-9]{5}-[A-Z2-9]{5}/, html) |> length() == Totp.backup_code_count()
+    end
+
+    test "no game-login section without 2FA" do
+      {account, _, _} = player()
+      {:ok, view, _} = live(login_as(account), ~p"/settings")
+      refute render_click(view, "switch_tab", %{"tab" => "security"}) =~ "Trusted IPs"
+    end
+  end
+
+  describe "admin user page" do
+    test "shows 2FA details and resets it with an audit entry", %{conn: conn, admin: admin} do
+      {user, _, _} = player(two_factor: true)
+      {:ok, _} = TwoFactor.trust_ip(user.id, "203.0.113.9")
+      {:ok, view, html} = live(conn, ~p"/admin/users/#{user.id}")
+
+      assert html =~ "Backup codes left: #{Totp.backup_code_count()}"
+      assert html =~ "203.0.113.9"
+      assert has_element?(view, "#reset-2fa")
+
+      html = render_click(view, "reset_2fa", %{})
+      assert html =~ "Two-factor authentication reset"
+      refute has_element?(view, "#reset-2fa")
+      refute TwoFactor.enabled?(Repo.get!(Account, user.id))
+      assert TwoFactor.list_trusted_ips(user.id) == []
+
+      assert [log] =
+               Repo.all(
+                 from l in AdminAuditLog,
+                   where: l.action == "user.reset_2fa" and l.target_id == ^user.id and l.admin_account_id == ^admin.id
+               )
+
+      assert log.details["trusted_ips_forgotten"] == 1
+    end
+
+    @tag permissions: ["users.view"]
+    test "no reset without users.reset_2fa", %{conn: conn} do
+      {user, _, _} = player(two_factor: true)
+      {:ok, view, _} = live(conn, ~p"/admin/users/#{user.id}")
+      refute has_element?(view, "#reset-2fa")
+      assert render_click(view, "reset_2fa", %{}) =~ "permission"
+      assert TwoFactor.enabled?(Repo.get!(Account, user.id))
+    end
+  end
+end

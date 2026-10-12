@@ -18,14 +18,18 @@ config :bezgelor_portal, BezgelorPortal.Mailer,
 config :hammer,
   backend: {Hammer.Backend.ETS, [expiry_ms: 60_000 * 60, cleanup_interval_ms: 60_000 * 10]}
 
-# Cloak vault for encrypting sensitive data (TOTP secrets)
-# Generate a key with: :crypto.strong_rand_bytes(32) |> Base.encode64()
-config :bezgelor_portal, BezgelorPortal.Vault,
+# Cloak vault for encrypting sensitive data (TOTP secrets). It lives in
+# bezgelor_db so the portal and the auth server (game 2-Step Verification)
+# share it. Generate a key with: :crypto.strong_rand_bytes(32) |> Base.encode64()
+config :bezgelor_db, BezgelorDb.Vault,
   ciphers: [
     default: {
       Cloak.Ciphers.AES.GCM,
       tag: "AES.GCM.V1",
-      key: Base.decode64!(System.get_env("CLOAK_KEY", "dGVzdF9rZXlfMzJfYnl0ZXNfbG9uZ19mb3JfYWVzXw=="))
+      # The fallback is a public dev/test key (32 bytes; the earlier fallback was
+      # 31 bytes, which AES-256-GCM refuses). Production must set CLOAK_KEY
+      # (config/runtime.exs refuses to start without it).
+      key: Base.decode64!(System.get_env("CLOAK_KEY", "YmV6Z2Vsb3ItZGV2LWFuZC10ZXN0LW9ubHkta2V5ISE="))
     }
   ]
 

@@ -223,13 +223,13 @@ defmodule BezgelorPortalWeb.TotpSetupLive do
   def handle_event("verify_code", %{"verify" => %{"code" => code}}, socket) do
     setup = socket.assigns.setup
 
-    case TOTP.validate_code(setup.secret, code) do
-      :ok ->
-        # Enable TOTP on the account
+    case TOTP.validate_setup_code(setup.secret, code) do
+      {:ok, step} ->
+        # Enable TOTP on the account (the enrolment code's step can't be replayed)
         account = socket.assigns.current_account
         hashed_codes = socket.assigns.hashed_codes
 
-        case TOTP.enable_totp(account, setup.secret, hashed_codes) do
+        case TOTP.enable_totp(account, setup.secret, hashed_codes, step) do
           {:ok, _updated_account} ->
             {:noreply, assign(socket, step: :backup_codes)}
 

@@ -11,8 +11,6 @@ defmodule BezgelorPortal.Application do
       BezgelorPortalWeb.Telemetry,
       {DNSCluster, query: Application.get_env(:bezgelor_portal, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: BezgelorPortal.PubSub},
-      # Encryption vault for TOTP secrets
-      BezgelorPortal.Vault,
       # Start to serve requests, typically the last entry
       BezgelorPortalWeb.Endpoint
     ]

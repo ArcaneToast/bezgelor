@@ -10,10 +10,12 @@ defmodule BezgelorPortalWeb.Admin.UserDetailLive do
   - Password reset
   - Ban/suspend/unban
   - Role management
+  - Two-factor authentication: status (backup codes left, lockout, trusted
+    IPs for game login) and an audited reset (`users.reset_2fa`)
   """
   use BezgelorPortalWeb, :live_view
 
-  alias BezgelorDb.{Accounts, Authorization, Characters}
+  alias BezgelorDb.{Accounts, Authorization, Characters, TwoFactor}
   alias BezgelorPortal.GameData
 
   @impl true
@@ -32,6 +34,7 @@ defmodule BezgelorPortalWeb.Admin.UserDetailLive do
            roles: Authorization.list_roles(),
            user_roles: Authorization.get_account_roles(user),
            active_suspension: Accounts.get_active_suspension(user),
+           trusted_ips: TwoFactor.list_trusted_ips(user.id),
            permissions: permission_keys,
            show_ban_modal: false,
            show_role_modal: false,
@@ -91,11 +94,21 @@ defmodule BezgelorPortalWeb.Admin.UserDetailLive do
                 <span class="text-sm text-base-content/50">Two-Factor Auth</span>
                 <p class="font-medium">
                   <%= if @user.totp_enabled_at do %>
-                    <span class="text-success">Enabled {format_datetime(@user.totp_enabled_at)}</span>
+                    <span class="text-success" id="two-factor-status">Enabled {format_datetime(@user.totp_enabled_at)}</span>
                   <% else %>
-                    <span class="text-base-content/70">Not enabled</span>
+                    <span class="text-base-content/70" id="two-factor-status">Not enabled</span>
                   <% end %>
                 </p>
+                <div :if={@user.totp_enabled_at} class="text-xs text-base-content/60 mt-1 space-y-0.5" id="two-factor-details">
+                  <p>Backup codes left: {TwoFactor.remaining_backup_codes(@user)}</p>
+                  <p :if={TwoFactor.locked_until(@user)} class="text-warning">
+                    Code entry locked until {format_datetime(TwoFactor.locked_until(@user))} (too many wrong codes)
+                  </p>
+                  <p>
+                    Trusted IPs (game login skips the code):
+                    {if @trusted_ips == [], do: "none", else: Enum.map_join(@trusted_ips, ", ", & &1.ip)}
+                  </p>
+                </div>
               </div>
               <div>
                 <span class="text-sm text-base-content/50">Discord Link</span>
@@ -125,6 +138,18 @@ defmodule BezgelorPortalWeb.Admin.UserDetailLive do
               >
                 <.icon name="hero-key" class="size-4" />
                 Reset Password
+              </button>
+
+              <button
+                :if={"users.reset_2fa" in @permissions and @user.totp_enabled_at != nil}
+                type="button"
+                class="btn btn-outline btn-warning btn-sm"
+                phx-click="reset_2fa"
+                id="reset-2fa"
+                data-confirm="Turn off two-factor authentication for this account and forget its trusted IPs? Only do this after verifying the owner's identity."
+              >
+                <.icon name="hero-shield-exclamation" class="size-4" />
+                Reset 2FA
               </button>
 
               <%= if @active_suspension do %>
@@ -489,6 +514,38 @@ defmodule BezgelorPortalWeb.Admin.UserDetailLive do
 
       {:error, reason} ->
         {:noreply, put_flash(socket, :error, "Failed to send password reset email: #{inspect(reason)}")}
+    end
+  end
+
+  @impl true
+  def handle_event("reset_2fa", _, socket) do
+    admin = socket.assigns.current_account
+    user = socket.assigns.user
+
+    cond do
+      "users.reset_2fa" not in socket.assigns.permissions ->
+        {:noreply, put_flash(socket, :error, "You don't have permission to reset two-factor authentication.")}
+
+      is_nil(user.totp_enabled_at) ->
+        {:noreply, put_flash(socket, :info, "Two-factor authentication is not enabled on this account.")}
+
+      true ->
+        case TwoFactor.admin_reset(user, admin.id) do
+          {:ok, _} ->
+            Authorization.log_action(admin, "user.reset_2fa", "account", user.id, %{
+              trusted_ips_forgotten: length(socket.assigns.trusted_ips)
+            })
+
+            {:ok, user} = load_user(Integer.to_string(user.id))
+
+            {:noreply,
+             socket
+             |> assign(user: user, trusted_ips: [])
+             |> put_flash(:info, "Two-factor authentication reset for #{user.email}.")}
+
+          {:error, _} ->
+            {:noreply, put_flash(socket, :error, "Failed to reset two-factor authentication.")}
+        end
     end
   end
 

@@ -26,7 +26,9 @@ defmodule BezgelorCrypto.MixProject do
   defp deps do
     [
       # Secure comparison for password verification
-      {:plug_crypto, "~> 2.0"}
+      {:plug_crypto, "~> 2.0"},
+      # RFC 6238 TOTP codes for the second factor (BezgelorCrypto.Totp)
+      {:nimble_totp, "~> 1.0"}
     ]
   end
 end

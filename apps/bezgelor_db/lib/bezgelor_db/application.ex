@@ -6,7 +6,9 @@ defmodule BezgelorDb.Application do
   @impl true
   def start(_type, _args) do
     children = [
-      BezgelorDb.Repo
+      BezgelorDb.Repo,
+      # Encrypted TOTP secrets, used by the portal and the auth server
+      BezgelorDb.Vault
     ]
 
     opts = [strategy: :one_for_one, name: BezgelorDb.Supervisor]

@@ -10,6 +10,7 @@ permissions = [
   # User Management
   %{key: "users.view", category: "user_management", description: "Search and view account details"},
   %{key: "users.reset_password", category: "user_management", description: "Generate password reset or force new password"},
+  %{key: "users.reset_2fa", category: "user_management", description: "Turn off an account's two-factor authentication and forget its trusted IPs (lost authenticator)"},
   %{key: "users.ban", category: "user_management", description: "Ban or suspend accounts"},
   %{key: "users.unban", category: "user_management", description: "Lift bans and suspensions"},
   %{key: "users.view_login_history", category: "user_management", description: "View IP addresses and login timestamps"},

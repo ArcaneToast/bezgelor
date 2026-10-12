@@ -5,13 +5,15 @@ defmodule BezgelorAuth.Sts.Handler.AuthHandler do
   Implements SRP6 authentication flow:
   1. LoginStart - Client sends email, server returns salt and B
   2. KeyData - Client sends A and M1, server verifies and returns M2
-  3. LoginFinish - Complete login
+  3. LoginFinish - Complete login; with 2FA the reply may ask for the
+     2-Step Verification code first (`BezgelorAuth.Sts.TwoStep`), and the
+     client sends LoginFinish again after `/Auth/VerifySecondaryAuth`
   4. RequestGameToken - Get token to pass to realm server
   """
 
   require Logger
 
-  alias BezgelorAuth.Sts.{Packet, Session}
+  alias BezgelorAuth.Sts.{Packet, Session, TwoStep}
   alias BezgelorDb.Accounts
 
   @doc """
@@ -22,7 +24,9 @@ defmodule BezgelorAuth.Sts.Handler.AuthHandler do
   """
   @spec handle_login_start(Packet.t(), Session.t()) :: {:ok, binary(), Session.t()} | {:error, integer(), String.t(), Session.t()}
   def handle_login_start(packet, session) do
-    if session.state != :connected do
+    # :login_start / :key_exchanged: the client restarting the login on the
+    # same connection (back at its login form after a refused code).
+    if session.state not in [:connected, :login_start, :key_exchanged] do
       {:error, 400, "Bad Request", session}
     else
       # Parse the request body to get email
@@ -110,18 +114,32 @@ defmodule BezgelorAuth.Sts.Handler.AuthHandler do
   Complete the login process.
   """
   @spec handle_login_finish(Packet.t(), Session.t()) :: {:ok, binary(), Session.t()} | {:error, integer(), String.t(), Session.t()}
-  def handle_login_finish(_packet, session) do
-    case Session.finish_login(session) do
-      {:ok, new_session} ->
-        Bezgelor.Events.emit(:session_login, %{
-          server: :auth,
-          account_id: new_session.account.id,
-          ip: new_session.client_ip
-        })
+  def handle_login_finish(packet, session) do
+    if session.state != :key_exchanged do
+      # Only after the SRP6 proof: LoginStart alone (an email) must never
+      # lead to a game token.
+      Logger.warning("[STS] LoginFinish before the password proof (state #{session.state})")
+      {:error, 401, "Unauthorized", session}
+    else
+      case TwoStep.login_finish(session, packet.body) do
+        {:finish, session} ->
+          {:ok, new_session} = Session.finish_login(session)
+          Logger.info("[STS] login complete", account_id: new_session.account.id)
 
-        # Return location and user info
-        response = build_login_finish_response(new_session.account)
-        {:ok, response, new_session}
+          Bezgelor.Events.emit(:session_login, %{
+            server: :auth,
+            account_id: new_session.account.id,
+            ip: new_session.client_ip
+          })
+
+          {:ok, build_login_finish_response(new_session.account), new_session}
+
+        {:challenge, body, session} ->
+          {:ok, body, session}
+
+        {:refuse, code, _reason, session} ->
+          {:error, 403, "Forbidden", code, session}
+      end
     end
   end
 

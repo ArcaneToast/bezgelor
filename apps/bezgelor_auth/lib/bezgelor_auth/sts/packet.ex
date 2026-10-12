@@ -125,9 +125,18 @@ defmodule BezgelorAuth.Sts.Packet do
   @spec error_response(String.t(), non_neg_integer(), String.t()) :: binary()
   def error_response(sequence, status_code, message) do
     # Map HTTP status to STS error codes that the client understands
-    error_code = sts_error_code(status_code, message)
-    body = error_body(error_code)
-    build_response(status_code, message, %{"s" => "#{sequence}R"}, body)
+    error_response(sequence, status_code, message, sts_error_code(status_code, message))
+  end
+
+  @doc """
+  An error response with an explicit STS error code. The client turns the
+  code into one of its own texts (it ignores the `text` attribute), e.g. at
+  LoginFinish 3023 shows "This account is currently suspended" (text 588395);
+  see `docs/research/2026-10-11-game-2fa.md` for the table.
+  """
+  @spec error_response(String.t(), non_neg_integer(), String.t(), non_neg_integer()) :: binary()
+  def error_response(sequence, status_code, message, error_code) do
+    build_response(status_code, message, %{"s" => "#{sequence}R"}, error_body(error_code))
   end
 
   # STS Error codes (from NexusForever ErrorCode.cs)
