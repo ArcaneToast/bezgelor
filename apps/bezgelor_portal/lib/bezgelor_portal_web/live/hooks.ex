@@ -153,7 +153,8 @@ defmodule BezgelorPortalWeb.Live.Hooks do
     "mail.view_log",
     "loot.view",
     "guilds.view",
-    "stream.view"
+    "stream.view",
+    "trades.view"
   ]
 
   defp has_admin_access?(account) do

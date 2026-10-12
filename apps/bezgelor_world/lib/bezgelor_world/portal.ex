@@ -412,6 +412,21 @@ defmodule BezgelorWorld.Portal do
   end
 
   # ============================================================================
+  # Player-to-player trades (BezgelorWorld.Trade; the log is the event stream)
+  # ============================================================================
+
+  @doc """
+  Trades in progress: `trade_id`, `phase` (:invited | :open), `a` and `b` (the
+  initiator and the target: `character_id`, `name`, `items` as
+  `%{guid, item_id, quantity}`, `credits`, `committed?`), `started_ms`
+  (monotonic) and `world` (`{world_id, instance_id}`).
+  """
+  @spec list_active_trades() :: [map()]
+  def list_active_trades do
+    BezgelorWorld.Trade.list() |> Enum.reject(&(&1.phase == :starting))
+  end
+
+  # ============================================================================
   # Duels (BezgelorWorld.Zone.Duels; history in BezgelorDb.Duels)
   # ============================================================================
 
