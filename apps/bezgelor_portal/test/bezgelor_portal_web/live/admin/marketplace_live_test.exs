@@ -161,6 +161,26 @@ defmodule BezgelorPortalWeb.Admin.MarketplaceLiveTest do
     end
 
     @tag permissions: @all
+    test "the player's own page has a read-only Marketplace tab", %{conn: conn, admin: admin} do
+      mine = BezgelorDb.DataCase.create_character!(admin.id)
+      {:ok, _} = BezgelorDb.Inventory.modify_currency(mine.id, :gold, 10_000)
+      other = MarketLedger.player()
+      {:ok, _} = Db.place_order(%{character_id: mine.id, item_id: @item, side: :buy, quantity: 3, unit_price: 100})
+      {:ok, _} = Db.place_order(%{character_id: other.id, item_id: @item, side: :sell, quantity: 1, unit_price: 100}, escrow: fn -> :ok end)
+      auction = list(other, 500)
+      {:ok, _} = Db.bid(auction.id, mine.id, 600)
+
+      {:ok, view, _html} = live(conn, ~p"/characters/#{mine.id}")
+      html = view |> element("button[phx-value-tab='market']") |> render_click()
+
+      assert has_element?(view, "#market-orders")
+      assert has_element?(view, "#market-auctions", "leading bidder")
+      assert has_element?(view, "#market-trades", "bought")
+      assert html =~ "read-only"
+      refute html =~ "phx-click=\"cancel"
+    end
+
+    @tag permissions: @all
     test "the switches turn an exchange off and on, audited", %{conn: conn} do
       {:ok, view, _} = live(conn, ~p"/admin/marketplace")
       view |> element("#switch-auctions button") |> render_click()

@@ -531,6 +531,13 @@ defmodule BezgelorDb.Marketplace do
     Repo.all(q)
   end
 
+  @doc "A character's most recent commodity trades (as buyer or seller), newest first."
+  @spec character_trades(integer(), pos_integer()) :: [MarketTrade.t()]
+  def character_trades(character_id, limit \\ 20) do
+    from(t in MarketTrade, where: t.buyer_id == ^character_id or t.seller_id == ^character_id, order_by: [desc: t.id], limit: ^limit)
+    |> Repo.all()
+  end
+
   @doc "Open commodity orders for the portal, newest first. Options: `:item_id`, `:character_id`, `:side`, `:limit`, `:offset`."
   @spec list_orders(keyword()) :: [MarketOrder.t()]
   def list_orders(opts \\ []) do
