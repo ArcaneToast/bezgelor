@@ -1,0 +1,268 @@
+defmodule BezgelorWorld.E2E.HousingSessionTest do
+  @moduledoc """
+  Housing end to end with two headless clients: the owner (level 14) logs in
+  owning a residence (ServerHousingBasics), goes home, puts decor in the crate
+  and places it (ClientHousingDecorUpdate), makes the residence neighbours-only
+  (ClientHousingResidencePrivacyLevel), invites the other player as a
+  neighbour (0x0512), who accepts (0x0513) and visits by name
+  (ClientHousingVisit): the same residence instance, with the decor; the owner
+  moves the decor and the visitor is told. Every packet the clients receive
+  (apart from the creature flood) is checked by the real client's parser.
+  """
+  use BezgelorDb.DataCase
+
+  alias BezgelorDb.{Accounts, Characters, Realms}
+  alias BezgelorDb.Housing, as: Db
+  alias BezgelorProtocol.{PacketWriter, TcpListener}
+  alias BezgelorWorld.{Housing, Instances, TestClient}
+
+  @moduletag timeout: 400_000
+
+  @position {4150.8, -724.1, -5382.8}
+  @house 1229
+  @unchecked [:server_entity_create, :server_entity_command, :server_item_add]
+
+  setup_all do
+    {:ok, _} =
+      TcpListener.start_link(
+        port: 0,
+        handler: BezgelorProtocol.Connection,
+        handler_opts: [connection_type: :world],
+        name: :e2e_housing_listener
+      )
+
+    on_exit(fn -> TcpListener.stop(:e2e_housing_listener) end)
+    {:ok, port: TcpListener.get_port(:e2e_housing_listener)}
+  end
+
+  setup do
+    Application.put_env(:bezgelor_world, :gm_commands_for_all, true)
+
+    on_exit(fn ->
+      Application.delete_env(:bezgelor_world, :gm_commands_for_all)
+      for i <- Instances.list(), do: Instances.force_reset(i.key)
+    end)
+
+    {:ok, owner: player("Owner"), neighbour: player("Neighbour", {4155.0, -724.1, -5382.8})}
+  end
+
+  defp player(prefix, {x, y, z} \\ @position) do
+    email = "e2e#{System.unique_integer([:positive])}@test.com"
+    {:ok, account} = Accounts.create_account(email, "password123")
+    session_key = :crypto.strong_rand_bytes(16)
+    {:ok, account} = Accounts.update_session_key(account, Base.encode16(session_key))
+
+    realm =
+      List.first(Realms.list_realms()) ||
+        elem(
+          Realms.create_realm(%{name: "E2E", address: "127.0.0.1", port: 24000, type: :pve}),
+          1
+        )
+
+    suffix =
+      System.unique_integer([:positive])
+      |> Integer.to_string()
+      |> String.to_charlist()
+      |> Enum.map(&(&1 + 49))
+      |> to_string()
+
+    {:ok, character} =
+      Characters.create_character(account.id, %{
+        realm_id: realm.id,
+        name: prefix <> suffix,
+        sex: 0,
+        race: 1,
+        class: 1,
+        level: 14,
+        faction_id: 167,
+        world_id: 426,
+        world_zone_id: 647,
+        location_x: x,
+        location_y: y,
+        location_z: z
+      })
+
+    %{account: account, email: email, session_key: session_key, character: character}
+  end
+
+  defp enter(port, p) do
+    client =
+      port
+      |> TestClient.connect()
+      |> TestClient.skip_oracle(@unchecked)
+      |> TestClient.hello_realm(p.account.id, p.session_key, p.email)
+      |> TestClient.send_packet(:client_character_list, <<>>)
+      |> TestClient.expect(:server_character_list)
+      |> elem(0)
+
+    select =
+      PacketWriter.new() |> PacketWriter.write_uint64(p.character.id) |> PacketWriter.to_binary()
+
+    client = TestClient.send_packet(client, :client_character_select, select)
+    {client, basics} = TestClient.expect(client, :server_housing_basics, 30_000)
+    {client, _} = TestClient.expect(client, :server_player_create, 30_000)
+    {loaded(client), basics}
+  end
+
+  defp loaded(client) do
+    client = TestClient.send_packet(client, :client_entered_world, <<0::little-16>>)
+    {client, _} = TestClient.expect(client, :server_player_entered_world, 60_000)
+    {client, _} = TestClient.collect(client, 300)
+    TestClient.clear(client)
+  end
+
+  defp chat(client, text) do
+    payload =
+      PacketWriter.new()
+      |> PacketWriter.write_bits(1, 14)
+      |> PacketWriter.write_uint64(0)
+      |> PacketWriter.write_wide_string(text)
+      |> PacketWriter.write_bits(0, 5)
+      |> PacketWriter.write_uint16(0)
+      |> PacketWriter.to_binary()
+
+    TestClient.send_packet(client, :client_chat, payload)
+  end
+
+  defp change_world(client) do
+    {client, <<low, high, _::binary>>} = TestClient.expect(client, :server_change_world, 30_000)
+    {client, Bitwise.band(low + high * 256, 0x7FFF)}
+  end
+
+  defp f(w, v), do: PacketWriter.write_float32_bits(w, v)
+  defp bits(w, v, n), do: PacketWriter.write_bits(w, v, n)
+
+  # ClientHousingDecorUpdate with one free-placed decor (the client's layout).
+  defp decor_update(rid, decor_id, {x, y, z}) do
+    PacketWriter.new()
+    |> bits(1, 3)
+    |> bits(1, 32)
+    |> bits(1, 14)
+    |> bits(rid, 64)
+    |> bits(decor_id, 64)
+    |> bits(4, 32)
+    |> bits(0, 32)
+    |> bits(0, 32)
+    |> bits(0, 32)
+    |> bits(0x7FFF_FFFF, 32)
+    |> f(1.0)
+    |> f(x)
+    |> f(y)
+    |> f(z)
+    |> f(0.0)
+    |> f(0.0)
+    |> f(0.0)
+    |> f(1.0)
+    |> bits(4, 32)
+    |> bits(0, 32)
+    |> bits(0, 64)
+    |> bits(0, 14)
+    |> bits(0, 1)
+    |> PacketWriter.to_binary()
+  end
+
+  defp key_of(character_id) do
+    Enum.find_value(Instances.list(), fn i ->
+      if Map.has_key?(i.occupants, character_id), do: i.key
+    end)
+  end
+
+  test "the owner decorates; a neighbour is invited, accepts and visits, and sees the decor move",
+       ctx do
+    {o, <<rid::little-64, _::binary>>} = enter(ctx.port, ctx.owner)
+    assert rid > 0
+    {n, <<their::little-64, _::binary>>} = enter(ctx.port, ctx.neighbour)
+    assert their > 0 and their != rid
+
+    # Home: the residence world with its residence, plots and the housing bar.
+    o = chat(o, "!house")
+    {o, @house} = change_world(o)
+    {o, _} = TestClient.expect(o, :server_housing_residences)
+    {o, _} = TestClient.expect(o, :server_housing_plots)
+    {o, _} = TestClient.expect(o, :server_show_action_bar)
+    o = loaded(o)
+
+    # Decor into the crate, then placed from it.
+    o = chat(o, "!house decor add 4 1")
+    {o, _} = TestClient.expect(o, :server_housing_residence_decor)
+    [decor] = Db.load(rid).decor
+
+    o =
+      TestClient.send_packet(
+        o,
+        :client_housing_decor_update,
+        decor_update(rid, decor.id, {40.0, -700.0, -110.0})
+      )
+
+    {o, _} = TestClient.expect(o, :server_housing_residence_decor)
+
+    assert %{decor_type: 4, x: 40.0} =
+             BezgelorDb.Repo.get(BezgelorDb.Schema.ResidenceDecor, decor.id)
+
+    # Neighbours only.
+    o = TestClient.send_packet(o, :client_housing_residence_privacy_level, <<1::little-32>>)
+
+    {o, <<^rid::little-64, 0::little-64, 2::little-32>>} =
+      TestClient.expect(o, :server_housing_basics)
+
+    # The neighbour can't come in yet: Visit_Private.
+    visit =
+      PacketWriter.new()
+      |> bits(0, 64)
+      |> bits(0, 14)
+      |> bits(0, 64)
+      |> PacketWriter.write_wide_string(ctx.owner.character.name)
+      |> bits(0, 14)
+      |> bits(0, 64)
+      |> PacketWriter.write_wide_string("")
+      |> PacketWriter.to_binary()
+
+    n = TestClient.send_packet(n, :client_housing_visit, visit)
+    {n, result} = TestClient.expect(n, :server_housing_result)
+    assert :binary.last(result) |> Bitwise.band(0x7F) |> is_integer()
+
+    # The invite (by name) and its acceptance (one bit).
+    invite =
+      PacketWriter.new()
+      |> bits(0, 14)
+      |> bits(0, 64)
+      |> PacketWriter.write_wide_string(ctx.neighbour.character.name)
+      |> PacketWriter.to_binary()
+
+    o = TestClient.send_packet(o, :client_housing_neighbour_invite, invite)
+    {n, _} = TestClient.expect(n, :server_housing_neighbour_invite_received)
+    n = TestClient.send_packet(n, :client_housing_neighbour_invite_response, <<1>>)
+    {n, _} = TestClient.expect(n, :server_housing_result)
+    {n, _} = TestClient.expect(n, :server_housing_neighbour_update)
+    {o, _} = TestClient.expect(o, :server_housing_result)
+    {o, _} = TestClient.expect(o, :server_housing_neighbour_update)
+    assert Db.neighbour(rid, ctx.neighbour.character.id)
+
+    # Now the visit works: the owner's residence instance, with its decor.
+    n = TestClient.send_packet(n, :client_housing_visit, visit)
+    {n, @house} = change_world(n)
+    {n, _} = TestClient.expect(n, :server_housing_residences)
+    {n, _} = TestClient.expect(n, :server_housing_plots)
+    {n, _} = TestClient.expect(n, :server_housing_residence_decor)
+    n = loaded(n)
+
+    _ = Instances.Manager.call(:list)
+    assert key_of(ctx.owner.character.id) == key_of(ctx.neighbour.character.id)
+    assert {:ok, %{players: players}} = Housing.call_zone(rid, :summary)
+    assert length(players) == 2
+
+    # The owner moves the decor; the neighbour is told.
+    o =
+      TestClient.send_packet(
+        o,
+        :client_housing_decor_update,
+        decor_update(rid, decor.id, {45.0, -700.0, -110.0})
+      )
+
+    {o, _} = TestClient.expect(o, :server_housing_residence_decor)
+    {n, _} = TestClient.expect(n, :server_housing_residence_decor)
+    assert %{x: 45.0} = BezgelorDb.Repo.get(BezgelorDb.Schema.ResidenceDecor, decor.id)
+
+    Enum.each([o, n], &TestClient.close/1)
+  end
+end

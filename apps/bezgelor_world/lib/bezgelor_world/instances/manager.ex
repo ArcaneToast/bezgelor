@@ -230,6 +230,10 @@ defmodule BezgelorWorld.Instances.Manager do
     {:reply, Directory.bound_instance(state.dir, Directory.owner(character_id, group_id), world_id), state}
   end
 
+  # A residence's (or match's) instance by its owner (BezgelorWorld.Housing.zone/1).
+  def handle_call({:bound, owner, world_id}, _from, state),
+    do: {:reply, Directory.bound_instance(state.dir, owner, world_id), state}
+
   def handle_call({:instance_of, character_id}, _from, state),
     do: {:reply, Directory.instance_of(state.dir, character_id), state}
 

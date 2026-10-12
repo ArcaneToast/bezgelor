@@ -174,6 +174,9 @@ defmodule BezgelorWorld.Instances do
       saved: saved(cid, world_id, difficulty)
     }
 
+    # A residence's instance is keyed by the residence (BezgelorWorld.Housing).
+    req = BezgelorWorld.Housing.instance_request(req, opts)
+
     case Manager.call({:resolve, req}) do
       {:ok, instance} ->
         {:ok, located(location, instance)}
@@ -256,6 +259,15 @@ defmodule BezgelorWorld.Instances do
   """
   @spec login_spawn(map(), map()) :: {map(), map()}
   def login_spawn(character, spawn) do
+    cond do
+      # A residence: back into it, or the character's own (BezgelorWorld.Housing).
+      Rules.kind(spawn.world_id) == :residence -> BezgelorWorld.Housing.login_spawn(character, spawn)
+      Rules.instanced?(spawn.world_id) -> content_login_spawn(character, spawn)
+      true -> {spawn, %{}}
+    end
+  end
+
+  defp content_login_spawn(character, spawn) do
     if Rules.instanced?(spawn.world_id) do
       ret = safe_db(fn -> BezgelorDb.Instances.get_return(character.id) end)
       return_location = return_location(ret)

@@ -1,0 +1,486 @@
+defmodule BezgelorWorld.Housing.Rules do
+  @moduledoc """
+  Housing's rules, pure: privacy, who may visit and who may decorate, decor
+  placement validation and limits, remodel options, plug placement, and the
+  defaults of a new residence.
+
+  Sources: the client's tables (`BezgelorData.Housing`), NexusForever
+  (`Residence`, `Decor`, `Plot`, `ResidenceMapInstance`, the static enums) and
+  designed values (docs/design/designed-values.md, "Housing").
+  """
+
+  import Bitwise, only: [band: 2]
+
+  alias BezgelorData.Housing, as: Data
+
+  # ResidencePrivacyLevel (NexusForever): the value stored and the value of
+  # ClientHousingResidencePrivacyLevel.
+  @public 0
+  @neighbours_only 1
+  @roommates_only 2
+  @private 3
+
+  # HousingLib.NeighborPermissionLevel / NeighbourPermissionLevel.
+  @neighbour 0
+  @roommate 1
+
+  # DecorType (NexusForever; "related to but completely different values from
+  # HousingLib_CodeEnumDecorHookType").
+  @crate 0
+  @placed_types [2, 3, 4, 6, 7, 8]
+
+  # Decor not on a plot (NexusForever Decor.Crate: int.MaxValue).
+  @no_plot 0x7FFF_FFFF
+
+  # HousingPlugFacing (NexusForever): North, South, East, West, Default.
+  @facing_east 2
+
+  # BuildState (NexusForever).
+  @build_complete 1
+  @build_in_progress 4
+
+  # The plot every house plug goes on is HousingPlotType 42; house plugs are
+  # HousingPlotType 43 (Cozy, 300 decor), 44 (Spacious, 400) and 45 (Large, 500).
+  @house_plot_type 42
+  @house_plug_types [42, 43, 44, 45]
+
+  # NexusForever Residence.Initialise(IPlayer): plot 0 gets the "Construction
+  # Yard" plug (531) until a house is placed.
+  @construction_yard 531
+
+  @doc "ResidencePrivacyLevel values."
+  def privacy_levels,
+    do: %{
+      public: @public,
+      neighbours: @neighbours_only,
+      roommates: @roommates_only,
+      private: @private
+    }
+
+  @doc "DecorType.Crate (0)."
+  def crate, do: @crate
+
+  @doc "The plot index of decor not on a plot (0x7FFFFFFF)."
+  def no_plot, do: @no_plot
+
+  @doc "NeighbourPermissionLevel.Roommate (1)."
+  def roommate, do: @roommate
+
+  @doc "NeighbourPermissionLevel.Normal (0)."
+  def neighbour, do: @neighbour
+
+  @doc "The Construction Yard plug (531) every new residence's plot 0 has."
+  def construction_yard, do: @construction_yard
+
+  @doc "BuildState.Complete / InProgress."
+  def build_complete, do: @build_complete
+  def build_in_progress, do: @build_in_progress
+
+  @doc """
+  ServerHousingBasics' privacy flags for a privacy level (NexusForever
+  `ResidenceManager.SendHousingBasics`: the client converts the level to and
+  from flags, see the Lua `Residence.GetResidencePrivacyLevel`).
+  """
+  @spec privacy_flags(0..3) :: non_neg_integer()
+  def privacy_flags(@public), do: 0x00
+  def privacy_flags(@private), do: 0x01
+  def privacy_flags(@neighbours_only), do: 0x02
+  def privacy_flags(@roommates_only), do: 0x04
+  def privacy_flags(_), do: 0x00
+
+  @doc "Is `level` a ResidencePrivacyLevel?"
+  def privacy_level?(level), do: level in [@public, @neighbours_only, @roommates_only, @private]
+
+  @doc """
+  The relation of a character to a residence: `:owner`, `:roommate`,
+  `:neighbour` or `:visitor`, from the residence's owner id and its
+  neighbours (`%{character_id => %{permission: n}}`).
+  """
+  @spec relation(map(), non_neg_integer()) :: :owner | :roommate | :neighbour | :visitor
+  def relation(%{owner_id: owner_id}, character_id) when owner_id == character_id, do: :owner
+
+  def relation(residence, character_id) do
+    case Map.get(Map.get(residence, :neighbours, %{}), character_id) do
+      %{permission: @roommate} -> :roommate
+      %{} -> :neighbour
+      nil -> :visitor
+    end
+  end
+
+  @doc """
+  May a character with `relation` enter a residence with `privacy_level`?
+  The owner always; public: everyone; neighbours only: neighbours and
+  roommates; roommates only: roommates; private: the owner alone. (NexusForever
+  refuses Private and has TODOs for the other two.)
+  """
+  @spec may_visit?(0..3, atom()) :: boolean()
+  def may_visit?(_level, :owner), do: true
+  def may_visit?(@public, _), do: true
+  def may_visit?(@neighbours_only, relation), do: relation in [:neighbour, :roommate]
+  def may_visit?(@roommates_only, relation), do: relation == :roommate
+  def may_visit?(_, _), do: false
+
+  @doc """
+  The ServerHousingResult code for a visit refused by privacy: Visit_Private
+  (26).
+  """
+  def visit_refusal, do: 26
+
+  @doc """
+  May a character with `relation` place, move and crate decor? The owner and
+  roommates (the Lua's housing datachron: "Roommates can only modify interior &
+  exterior decor"; NexusForever's `CanModifyResidence` has the roommate TODO).
+  """
+  def may_decorate?(relation), do: relation in [:owner, :roommate]
+
+  @doc "May a character with `relation` remodel, rename, set privacy and plugs? The owner only."
+  def may_manage?(relation), do: relation == :owner
+
+  @doc """
+  ServerHousingOwnership for a relation: 2 IsMine, 1 CanEdit (roommates),
+  0 CannotEdit.
+  """
+  def ownership(:owner), do: 2
+  def ownership(:roommate), do: 1
+  def ownership(_), do: 0
+
+  # -- a new residence ----------------------------------------------------------------
+
+  @doc "A new residence's name (NexusForever: \"<name>'s House\")."
+  def default_name(character_name), do: "#{character_name}'s House"
+
+  @doc """
+  The plots of a new residence on `property_id` (HousingPlotInfo): plot 0 with
+  the Construction Yard in BuildState InProgress (NexusForever hardcodes both,
+  `Residence.Initialise` / `Plot.SetPlug`; what its client loads), the others
+  empty facing east (NexusForever `Plot.Initialise`).
+  """
+  @spec default_plots(non_neg_integer()) :: [map()]
+  def default_plots(property_id) do
+    for plot <- Data.plots_for_property(property_id) do
+      index = plot.housingPropertyPlotIndex
+
+      plug =
+        cond do
+          index == 0 -> @construction_yard
+          (plot.housingPlugItemIdDefault || 0) > 0 -> plot.housingPlugItemIdDefault
+          true -> 0
+        end
+
+      %{
+        index: index,
+        plot_info_id: plot.id,
+        plug_item_id: plug,
+        plug_facing: @facing_east,
+        build_state: if(plug > 0, do: @build_in_progress, else: 0)
+      }
+    end
+  end
+
+  @doc "The remodel columns of a new residence (NexusForever leaves them 0: the client's defaults)."
+  def default_remodel do
+    %{
+      wallpaper_id: 0,
+      roof_decor_info_id: 0,
+      entryway_decor_info_id: 0,
+      door_decor_info_id: 0,
+      ground_wallpaper_id: 0,
+      music_id: 0,
+      sky_wallpaper_id: 0,
+      flags: 0,
+      resource_sharing: 0,
+      garden_sharing: 0
+    }
+  end
+
+  # -- decor --------------------------------------------------------------------------
+
+  @doc """
+  How many decor a residence may have placed: GameFormula 1178 dataint0 (500,
+  the client's `GetMaxPlacedDecorInterior` base; ExtraDecorSlots, a premium
+  reward property, isn't granted here). `config :bezgelor_world,
+  :housing_placed_decor_limit` overrides it.
+  """
+  @spec placed_limit(map()) :: pos_integer()
+  def placed_limit(_residence) do
+    Application.get_env(:bezgelor_world, :housing_placed_decor_limit) ||
+      formula(1178, :dataint0, 500)
+  end
+
+  @doc """
+  How many decor a residence may own in all (crate and placed): GameFormula
+  1035 dataint0 (1000; the client's `GetMaxOwnedDecor`, checked before it buys
+  or places). `config :bezgelor_world, :housing_owned_decor_limit` overrides it.
+  """
+  @spec owned_limit() :: pos_integer()
+  def owned_limit,
+    do:
+      Application.get_env(:bezgelor_world, :housing_owned_decor_limit) ||
+        formula(1035, :dataint0, 1000)
+
+  defp formula(id, field, default) do
+    case BezgelorData.Store.get_game_formula(id) do
+      {:ok, row} -> Map.get(row, field) || default
+      _ -> default
+    end
+  rescue
+    _ -> default
+  end
+
+  @doc """
+  Can decor with `info` be placed in a residence that has `placed` (a list of
+  decor infos already placed)? `:ok`, or the ServerHousingResult:
+  Decor_ExceedsDecorLimit (22) over the residence's limit, Decor_MustBeUnique
+  (42) / Decor_ExceedsDecorLimit over its HousingDecorLimitCategory's limit.
+  """
+  @spec placement_limits(map(), map(), [map()]) :: :ok | {:error, non_neg_integer()}
+  def placement_limits(residence, info, placed) do
+    category = Map.get(info, :housingDecorLimitCategoryId, 0) || 0
+    category_limit = Data.category_limit(category)
+
+    cond do
+      length(placed) >= placed_limit(residence) ->
+        {:error, 22}
+
+      category_limit != nil and
+          Enum.count(placed, &((Map.get(&1, :housingDecorLimitCategoryId, 0) || 0) == category)) >=
+            category_limit ->
+        {:error, if(category_limit == 1, do: 42, else: 22)}
+
+      true ->
+        :ok
+    end
+  end
+
+  # Designed bounds for a placed decor's position (the client sends positions
+  # relative to the property's origin horizontally, NexusForever's commented
+  # IsValidPlotForPosition: world = (1472 + x, y, 1440 + z)).
+  @bounds %{x: 1024.0, z: 1024.0, y_min: -4096.0, y_max: 4096.0}
+
+  @doc "The designed position bounds of placed decor."
+  def bounds, do: @bounds
+
+  # The client sends a position and rotation only for FreePlace (4),
+  # WarplotFreePlace (7), Landscape (6) and Mannequin (8), and a scale only for
+  # FreePlace and Landscape; other types carry zeros (filler 0x1404b89a0).
+  @positioned_types [4, 6, 7, 8]
+  @scaled_types [4, 6]
+
+  @doc """
+  Check a decor update that places (or moves) decor in the world: a placed
+  DecorType; for the types that carry a position (free place, landscape,
+  warplot, mannequin), a finite position inside the bounds and a non-zero
+  rotation (normalized); for the scaled types (free place, landscape), a scale
+  within the decor's HousingDecorInfo minScale..maxScale (0 in the table means
+  no bound; a scale of 0 becomes 1.0); a plot of the residence (or none); a
+  parent that is another decor of the residence. Hook and wallpaper decor (2,
+  3) carry zeros and are kept as sent. Returns `{:ok, normalized}` or
+  `{:error, result}` (Decor_InvalidPosition 20, Decor_CouldNotValidate 24).
+  """
+  @spec validate_placement(map(), map(), map()) :: {:ok, map()} | {:error, non_neg_integer()}
+  def validate_placement(residence, info, update) do
+    type = update.decor_type
+    positioned? = type in @positioned_types
+
+    with true <- type in @placed_types || {:error, 24},
+         {:ok, update} <- check_position(update, positioned?),
+         {:ok, update} <- check_scale(update, info, type in @scaled_types),
+         true <- plot_ok?(residence, update.plot_index) || {:error, 20},
+         true <- parent_ok?(residence, update) || {:error, 24} do
+      {:ok, update}
+    end
+  end
+
+  defp check_position(update, false) do
+    if Enum.all?(Tuple.to_list(update.position) ++ Tuple.to_list(update.rotation), &finite?/1),
+      do: {:ok, update},
+      else: {:error, 20}
+  end
+
+  defp check_position(update, true) do
+    {x, y, z} = update.position
+
+    cond do
+      not Enum.all?([x, y, z], &finite?/1) ->
+        {:error, 20}
+
+      abs(x) > @bounds.x or abs(z) > @bounds.z or y < @bounds.y_min or y > @bounds.y_max ->
+        {:error, 20}
+
+      normalize_quaternion(update.rotation) == :invalid ->
+        {:error, 24}
+
+      true ->
+        {:ok, %{update | rotation: normalize_quaternion(update.rotation)}}
+    end
+  end
+
+  defp check_scale(update, _info, false) do
+    if finite?(update.scale), do: {:ok, %{update | scale: update.scale / 1}}, else: {:error, 24}
+  end
+
+  defp check_scale(update, info, true) do
+    scale = if update.scale == 0, do: 1.0, else: update.scale / 1
+    min_scale = Map.get(info, :minScale) || 0.0
+    max_scale = Map.get(info, :maxScale) || 0.0
+
+    cond do
+      not finite?(scale) or scale <= 0 -> {:error, 24}
+      min_scale > 0 and scale < min_scale - 0.001 -> {:error, 24}
+      max_scale > 0 and scale > max_scale + 0.001 -> {:error, 24}
+      true -> {:ok, %{update | scale: scale}}
+    end
+  end
+
+  defp finite?(v) when is_float(v), do: v == v and abs(v) < 1.0e30
+  defp finite?(v) when is_integer(v), do: true
+  defp finite?(_), do: false
+
+  defp plot_ok?(_residence, index) when index >= @no_plot, do: true
+  defp plot_ok?(residence, index), do: Map.has_key?(residence.plots, index)
+
+  defp parent_ok?(residence, update) do
+    parent = Map.get(update, :parent_id, 0)
+    parent == 0 or (parent != update.id and Map.has_key?(residence.decor, parent))
+  end
+
+  @doc "A unit quaternion from `{x, y, z, w}`, or `:invalid` (not finite or zero length)."
+  def normalize_quaternion({x, y, z, w} = q) do
+    if Enum.all?([x, y, z, w], &finite?/1) do
+      len = :math.sqrt(x * x + y * y + z * z + w * w)
+
+      if len < 1.0e-6,
+        do: :invalid,
+        else: if(abs(len - 1.0) < 1.0e-4, do: q, else: {x / len, y / len, z / len, w / len})
+    else
+      :invalid
+    end
+  end
+
+  @doc """
+  The price of decor (HousingDecorInfo `cost` in `costCurrencyTypeId`):
+  `{currency_type_id, amount}`, or nil when free.
+  """
+  @spec decor_price(map()) :: {pos_integer(), pos_integer()} | nil
+  def decor_price(%{cost: cost, costCurrencyTypeId: currency}) when cost > 0 and currency > 0,
+    do: {currency, cost}
+
+  def decor_price(_), do: nil
+
+  # -- remodel ------------------------------------------------------------------------
+
+  @remodel_fields [
+    {:wallpaper, :wallpaper_id, :wallpaper},
+    {:roof, :roof_decor_info_id, :decor},
+    {:entryway, :entryway_decor_info_id, :decor},
+    {:door, :door_decor_info_id, :decor},
+    {:sky, :sky_wallpaper_id, :sky},
+    {:music, :music_id, :music},
+    {:ground, :ground_wallpaper_id, :ground}
+  ]
+
+  @doc """
+  The residence columns a ClientHousingRemodel changes: each non-zero field,
+  checked as NexusForever's setters do (roof, entryway and door are
+  HousingDecorInfo rows; wallpaper, sky, music and ground HousingWallpaperInfo
+  rows, the last three with their flag 0x40 / 0x100 / 0x200), and the price of
+  the options that changed (`[{currency, amount}]`, from the rows' cost).
+  `{:ok, attrs, prices}` or `{:error, :invalid_option}`.
+  """
+  @spec remodel(map(), map()) ::
+          {:ok, map(), [{pos_integer(), pos_integer()}]} | {:error, :invalid_option}
+  def remodel(residence, request) do
+    Enum.reduce_while(@remodel_fields, {:ok, %{}, []}, fn {key, column, kind},
+                                                          {:ok, attrs, prices} ->
+      case Map.get(request, key, 0) do
+        0 ->
+          {:cont, {:ok, attrs, prices}}
+
+        id when id == :erlang.map_get(column, residence) ->
+          {:cont, {:ok, attrs, prices}}
+
+        id ->
+          case remodel_row(kind, id) do
+            nil -> {:halt, {:error, :invalid_option}}
+            row -> {:cont, {:ok, Map.put(attrs, column, id), price(row, prices)}}
+          end
+      end
+    end)
+  end
+
+  defp remodel_row(:decor, id), do: Data.decor(id)
+  defp remodel_row(kind, id), do: if(Data.wallpaper_kind?(id, kind), do: Data.wallpaper(id))
+
+  defp price(%{cost: cost, costCurrencyTypeId: currency}, prices) when cost > 0 and currency > 0,
+    do: [{currency, cost} | prices]
+
+  defp price(_row, prices), do: prices
+
+  @doc "The neighbour harvest / garden split values (3 bits each)."
+  def split_ok?(value), do: value in 0..7
+
+  # -- plugs --------------------------------------------------------------------------
+
+  @doc """
+  Can `plug` (a HousingPlugItem row) go on `plot` (`%{plot_info_id}`)? A house
+  plug (plot types 42-45) only on the house plot (HousingPlotType 42); any
+  other plug on a plot of its own HousingPlotType. `:ok` or `{:error, result}`
+  (Plug_InvalidPlug 33).
+  """
+  @spec plug_fits?(map(), map()) :: :ok | {:error, non_neg_integer()}
+  def plug_fits?(plot, plug) do
+    plot_type =
+      case Data.plot_info(plot.plot_info_id) do
+        %{plotType: type} -> type
+        _ -> nil
+      end
+
+    plug_type = plug.housingPlotTypeId
+
+    cond do
+      plot_type == nil ->
+        {:error, 33}
+
+      plot_type == @house_plot_type ->
+        if plug_type in @house_plug_types, do: :ok, else: {:error, 33}
+
+      plug_type == plot_type ->
+        :ok
+
+      true ->
+        {:error, 33}
+    end
+  end
+
+  @doc """
+  How long a plug takes to build (HousingBuild.buildPreDelayTimeMS + the
+  build times), in ms; 0 for a plug without a build.
+  """
+  @spec build_ms(map()) :: non_neg_integer()
+  def build_ms(%{housingBuildId: id}) when is_integer(id) and id > 0 do
+    case Data.build(id) do
+      nil ->
+        0
+
+      build ->
+        times = for i <- 0..7, do: Map.get(build, String.to_atom("buildTime0#{i}"), 0.0) || 0.0
+
+        trunc(
+          (build.buildPreDelayTimeMS || 0.0) + Enum.sum(times) +
+            (build.buildPostDelayTimeMS || 0.0)
+        )
+    end
+  end
+
+  def build_ms(_), do: 0
+
+  @doc "Is the plug offered on the plug vendor? (HousingPlugItem flag 0x2 marks internal plugs: not offered.)"
+  def vendor_plug?(%{flags: flags, housingPlotTypeId: type}),
+    do: band(flags || 0, 0x2) == 0 and type > 0
+
+  def vendor_plug?(_), do: false
+
+  @doc "A HousingPlugFacing value (0..3; 4 Default becomes east)."
+  def facing(f) when f in 0..3, do: f
+  def facing(_), do: @facing_east
+end

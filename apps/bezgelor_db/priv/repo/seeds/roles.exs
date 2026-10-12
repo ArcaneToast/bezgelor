@@ -39,7 +39,9 @@ roles_config = [
       # Loot
       "loot.view",
       # Guilds
-      "guilds.view"
+      "guilds.view",
+      # Housing
+      "housing.view"
     ]
   },
   %{
@@ -117,7 +119,10 @@ roles_config = [
       # Guilds
       "guilds.view",
       "guilds.manage",
-      "guilds.manage_bank"
+      "guilds.manage_bank",
+      # Housing
+      "housing.view",
+      "housing.manage"
     ]
   },
   %{

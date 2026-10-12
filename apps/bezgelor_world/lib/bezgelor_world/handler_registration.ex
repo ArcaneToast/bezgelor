@@ -77,6 +77,30 @@ defmodule BezgelorWorld.HandlerRegistration do
     # Bind points and recall (from the client; not in NexusForever)
     {:client_cast_bind_point_spell, BindHandler},
     {:client_stuck, StuckHandler},
+    # GameCommand buttons: the recall menu (bind point, house), the housing
+    # bar's Escape (from the client; NexusForever: model only)
+    {:client_game_command, BezgelorWorld.Handler.GameCommandHandler},
+    # Housing (NexusForever Handler/Housing, completed; BezgelorWorld.Housing,
+    # Zone.HousingHooks, Housing.Neighbours)
+    {:client_housing_residence_privacy_level, BezgelorWorld.Handler.HousingHandler.Privacy},
+    {:client_housing_decor_update, BezgelorWorld.Handler.HousingHandler.DecorUpdate},
+    {:client_housing_add_item_to_crate, BezgelorWorld.Handler.HousingHandler.AddItemToCrate},
+    {:client_housing_crate_all_decor, BezgelorWorld.Handler.HousingHandler.CrateAll},
+    {:client_housing_remodel, BezgelorWorld.Handler.HousingHandler.Remodel},
+    {:client_housing_change_interior_wallpaper, BezgelorWorld.Handler.HousingHandler.InteriorWallpaper},
+    {:client_housing_flags_update, BezgelorWorld.Handler.HousingHandler.FlagsUpdate},
+    {:client_housing_plug_update, BezgelorWorld.Handler.HousingHandler.PlugUpdate},
+    {:client_housing_neighbour_invite, BezgelorWorld.Handler.HousingHandler.NeighbourInvite},
+    {:client_housing_neighbour_invite_response, BezgelorWorld.Handler.HousingHandler.NeighbourInviteResponse},
+    {:client_housing_neighbour_evict, BezgelorWorld.Handler.HousingHandler.NeighbourEvict},
+    {:client_housing_neighbour_set_permission, BezgelorWorld.Handler.HousingHandler.NeighbourSetPermission},
+    {:client_housing_vendor_list, BezgelorWorld.Handler.HousingHandler.VendorList},
+    {:client_housing_rename_property, BezgelorWorld.Handler.HousingHandler.Rename},
+    {:client_housing_request_random_residence_list, BezgelorWorld.Handler.HousingHandler.RandomList},
+    {:client_housing_take_me_home, BezgelorWorld.Handler.HousingHandler.TakeMeHome},
+    {:client_housing_visit, BezgelorWorld.Handler.HousingHandler.Visit},
+    {:client_housing_edit_mode, BezgelorWorld.Handler.HousingHandler.EditMode},
+    {:client_housing_door_interaction, BezgelorWorld.Handler.HousingHandler.DoorInteraction},
     # Travel (NexusForever ClientRapidTransportHandler)
     {:client_rapid_transport, RapidTransportHandler},
     # Flight-path taxis (from the client; not in NexusForever)

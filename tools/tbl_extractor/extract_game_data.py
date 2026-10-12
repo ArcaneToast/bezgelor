@@ -309,6 +309,64 @@ TABLE_CONFIG = {
         'transform': lambda records: records,
         'compact': True
     },
+    # Housing (NexusForever Game/Housing, BezgelorWorld.Housing): decor, plots,
+    # plugs (FABkits), properties, residences, remodel options, contributions,
+    # neighbourhoods, housing maps, decor limits and plug build timings.
+    'HousingDecorInfo.tbl': {
+        'output': 'HousingDecorInfo.json',
+        'key': 'housingdecorinfo',
+        'transform': lambda records: [
+            select_fields(r, ['ID', 'housingDecorTypeId', 'hookTypeId', 'localizedTextIdName', 'flags',
+                              'hookAssetId', 'cost', 'costCurrencyTypeId', 'creature2IdActiveProp',
+                              'prerequisiteIdUnlock', 'spell4IdInteriorBuff', 'housingDecorLimitCategoryId',
+                              'minScale', 'maxScale'])
+            for r in records],
+        'compact': True
+    },
+    'HousingPlotInfo.tbl': {'output': 'HousingPlotInfo.json', 'key': 'housingplotinfo',
+                            'transform': lambda records: records, 'compact': True},
+    'HousingPlotType.tbl': {'output': 'HousingPlotType.json', 'key': 'housingplottype',
+                            'transform': lambda records: records, 'compact': True},
+    'HousingPlugItem.tbl': {
+        'output': 'HousingPlugItem.json',
+        'key': 'housingplugitem',
+        # The screenshot sprites are UI only.
+        'transform': lambda records: [
+            {k: v for k, v in r.items() if not k.startswith('screenshotSprite')} for r in records],
+        'compact': True
+    },
+    'HousingPropertyInfo.tbl': {'output': 'HousingPropertyInfo.json', 'key': 'housingpropertyinfo',
+                                'transform': lambda records: records, 'compact': True},
+    'HousingResidenceInfo.tbl': {'output': 'HousingResidenceInfo.json', 'key': 'housingresidenceinfo',
+                                 'transform': lambda records: records, 'compact': True},
+    'HousingWallpaperInfo.tbl': {'output': 'HousingWallpaperInfo.json', 'key': 'housingwallpaperinfo',
+                                 'transform': lambda records: records, 'compact': True},
+    'HousingContributionInfo.tbl': {'output': 'HousingContributionInfo.json', 'key': 'housingcontributioninfo',
+                                    'transform': lambda records: records, 'compact': True},
+    'HousingNeighborhoodInfo.tbl': {'output': 'HousingNeighborhoodInfo.json', 'key': 'housingneighborhoodinfo',
+                                    'transform': lambda records: records, 'compact': True},
+    'HousingMapInfo.tbl': {'output': 'HousingMapInfo.json', 'key': 'housingmapinfo',
+                           'transform': lambda records: records, 'compact': True},
+    'HousingDecorLimitCategory.tbl': {'output': 'HousingDecorLimitCategory.json', 'key': 'housingdecorlimitcategory',
+                                      'transform': lambda records: records, 'compact': True},
+    'HousingDecorType.tbl': {'output': 'HousingDecorType.json', 'key': 'housingdecortype',
+                             'transform': lambda records: records, 'compact': True},
+    'HousingBuild.tbl': {
+        'output': 'HousingBuild.json',
+        'key': 'housingbuild',
+        'transform': lambda records: [{k: v for k, v in r.items() if k != 'assetPath'} for r in records],
+        'compact': True
+    },
+    # Items that are decor (ClientHousingAddItemToCrate: the item becomes crated decor)
+    'Item2HousingDecor': {
+        'source': 'Item2.tbl',
+        'output': 'Item2HousingDecor.json',
+        'key': 'item2housingdecor',
+        'transform': lambda records: [
+            {'ID': r['ID'], 'housingDecorInfoId': r['housingDecorInfoId']}
+            for r in records if r.get('housingDecorInfoId')],
+        'compact': True
+    },
     # Guilds (NexusForever GuildManager): perks (influence costs, prerequisites),
     # rank permission bits (row id = bit index) and holomark parts
     'GuildPerk.tbl': {

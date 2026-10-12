@@ -97,6 +97,9 @@ permissions = [
   %{key: "chat.mute", category: "chat", description: "Silence and unsilence characters, close custom chat channels"},
   %{key: "chat.whisper", category: "chat", description: "Whisper to a player as a GM"},
 
+  # Housing (docs/research/2026-10-11-housing.md)
+  %{key: "housing.view", category: "housing", description: "View residences, their decor, plugs and neighbours"},
+  %{key: "housing.manage", category: "housing", description: "Reset residences, set their privacy, add or remove decor"},
   # Guilds (docs/research/2026-10-11-guilds.md)
   %{key: "guilds.view", category: "guilds", description: "View guilds, rosters, banks and logs"},
   %{key: "guilds.manage", category: "guilds", description: "Disband, rename, transfer leadership and kick members of a guild"},
