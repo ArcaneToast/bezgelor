@@ -172,6 +172,23 @@ defmodule Bezgelor.Events.Taxonomy do
     {:repair_done, "repair.done", :economy, :event, doc: "Items repaired at a vendor. `amount` (copper), `items`."},
     {:bank_slot_bought, "bank.slot_bought", :economy, :event, doc: "A bank bag slot bought. `amount` (copper), `slot`."},
     {:durability_lost, "durability.lost", :economy, :event, doc: "Equipped items lost durability on death. `percent`, `items`."},
+    # Player-to-player trade (BezgelorWorld.Trade). The initiator is the actor and the
+    # target a participant; the item and credit moves also come as item.* and currency.*
+    # events with source/sink `trade` and the same `trade_id`.
+    {:trade_started, "trade.started", :economy, :event,
+     subject: :trade, doc: "The target accepted a trade invite and the window opened. `trade_id`, `target_character_id`."},
+    {:trade_declined, "trade.declined", :economy, :event,
+     subject: :trade,
+     doc: "An invite did not become a trade. `trade_id`, `reason` (declined, busy, range, combat, dead, ignoring, ...), `target_character_id`."},
+    {:trade_cancelled, "trade.cancelled", :economy, :event,
+     subject: :trade,
+     doc: "An open trade ended without an exchange. `trade_id`, `reason` (cancelled, range, death, combat, logout, zone_change, timeout, error), `by_character_id` when a player did it, `phase`, `target_character_id`."},
+    {:trade_refused, "trade.refused", :economy, :event,
+     subject: :trade,
+     doc: "Both players accepted but the exchange was refused and nothing moved. `trade_id`, `reason` (inventory_full, insufficient_funds, item_missing, item_refused, conflict, ...), `blame_character_id`, `target_character_id`."},
+    {:trade_completed, "trade.completed", :economy, :event,
+     subject: :trade,
+     doc: "A trade exchanged items and credits. `trade_id`, `target_character_id`, `items_out` and `items_in` (`[[item_id, quantity]]` for the actor), `credits_out`, `credits_in`, `duration_s`. `amount` is the credits that changed hands."},
 
     # ---- social --------------------------------------------------------------------------
     {:friend_added, "friend.added", :social, :event, doc: "A friendship was made. The other character is a participant."},

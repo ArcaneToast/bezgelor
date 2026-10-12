@@ -1,0 +1,111 @@
+defmodule BezgelorWorld.Trade.Rules do
+  @moduledoc """
+  What a player-to-player trade allows. The client fixes two limits in its
+  trade window (`Trading.lua`: `knMaxTradeItems` 8 and `knMaxCopperTrade`
+  2147483648); everything else here is designed and recorded in
+  `docs/design/designed-values.md` (area "Trade"), tunable under
+  `config :bezgelor_world, :trade`.
+
+  Items that can't be traded:
+
+    * **soulbound** - the item row is `bound`, or its Item2 `bind_flags` has a
+      bit of the bind-on-pickup mask (default `0x08`: the PvP and boss gear
+      carries it, the bind-on-equip gear `0x10` doesn't). Bind-on-equip items
+      trade until they are equipped; nothing sets `bound` yet, so they trade
+      for good until equipping binds them.
+    * **quest items** - the item is pushed by a quest or collected by a
+      CollectItem objective (Quest2 `pushed_itemId*`, QuestObjective type 4):
+      the quest needs them from this character.
+    * an item the client tables don't know.
+  """
+
+  alias BezgelorData.Store
+
+  # QuestObjectiveType CollectItem.
+  @collect_item 4
+  @pushed_item_keys ~w(pushed_itemId0 pushed_itemId01 pushed_itemId02 pushed_itemId03 pushed_itemId04 pushed_itemId05)a
+
+  @defaults [
+    max_items: 8,
+    max_credits: 2_147_483_648,
+    invite_range: 15.0,
+    cancel_range: 25.0,
+    invite_timeout_ms: 30_000,
+    idle_timeout_ms: 600_000,
+    probe_ms: 1_000,
+    bop_mask: 0x08
+  ]
+
+  @doc "A trade setting (`config :bezgelor_world, :trade, key: value`)."
+  @spec setting(atom()) :: term()
+  def setting(key) do
+    config = Application.get_env(:bezgelor_world, :trade, [])
+    Keyword.get(config, key, Keyword.fetch!(@defaults, key))
+  end
+
+  @doc "Items per player in a trade (the client window has 8 slots)."
+  def max_items, do: setting(:max_items)
+
+  @doc "Credits per player in a trade (the client's `knMaxCopperTrade`)."
+  def max_credits, do: setting(:max_credits)
+
+  @doc """
+  May this stored item be traded? `:ok`, or `{:error, reason}` with `reason`
+  one of `:soulbound`, `:quest_item`, `:unknown_item`.
+  """
+  @spec tradable(map()) :: :ok | {:error, :soulbound | :quest_item | :unknown_item}
+  def tradable(%{item_id: item_id} = row) do
+    case Store.get(:items, item_id) do
+      {:ok, item} ->
+        cond do
+          Map.get(row, :bound) == true -> {:error, :soulbound}
+          Bitwise.band(Map.get(item, :bind_flags) || 0, setting(:bop_mask)) != 0 -> {:error, :soulbound}
+          quest_item?(item_id) -> {:error, :quest_item}
+          true -> :ok
+        end
+
+      :error ->
+        {:error, :unknown_item}
+    end
+  end
+
+  @doc "Is `item_id` an item some quest pushes or collects?"
+  @spec quest_item?(non_neg_integer()) :: boolean()
+  def quest_item?(item_id), do: MapSet.member?(quest_items(), item_id)
+
+  @doc "Every quest item id (computed once from the quest tables)."
+  @spec quest_items() :: MapSet.t()
+  def quest_items do
+    case :persistent_term.get({__MODULE__, :quest_items}, nil) do
+      nil ->
+        set = build_quest_items()
+        :persistent_term.put({__MODULE__, :quest_items}, set)
+        set
+
+      set ->
+        set
+    end
+  end
+
+  defp build_quest_items do
+    pushed =
+      for quest <- Store.list(:quests), key <- @pushed_item_keys, id = Map.get(quest, key, 0), id != 0, do: id
+
+    collected =
+      for objective <- Store.list(:quest_objectives),
+          Map.get(objective, :type) == @collect_item,
+          id = Map.get(objective, :data, 0),
+          id != 0,
+          do: id
+
+    MapSet.new(pushed ++ collected)
+  end
+
+  @doc "Horizontal-and-vertical distance between two positions, or nil when one is unknown."
+  @spec distance({number(), number(), number()} | nil, {number(), number(), number()} | nil) :: float() | nil
+  def distance({x1, y1, z1}, {x2, y2, z2}) do
+    :math.sqrt(:math.pow(x1 - x2, 2) + :math.pow(y1 - y2, 2) + :math.pow(z1 - z2, 2))
+  end
+
+  def distance(_, _), do: nil
+end

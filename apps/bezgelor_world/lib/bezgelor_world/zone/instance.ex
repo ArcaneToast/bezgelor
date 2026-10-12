@@ -62,6 +62,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.Zone.PlayerPaths
   alias BezgelorWorld.Zone.PathHooks
   alias BezgelorWorld.Zone.DuelHooks
+  alias BezgelorWorld.Zone.TradeHooks
   alias BezgelorWorld.Zone.ScriptHooks
   alias BezgelorWorld.Zone.ActivityHooks
   alias BezgelorWorld.Zone.ServiceHooks
@@ -677,6 +678,10 @@ defmodule BezgelorWorld.Zone.Instance do
   @doc "ClientCinematicState from a player's client (the cinematic queue, `Zone.ScriptHooks`)."
   def cinematic_state({zone_id, instance_id}, guid, client_state),
     do: GenServer.cast(via_tuple(zone_id, instance_id), {:cinematic_state, guid, client_state})
+
+  @doc "How the given players are doing, for a trade between them (`BezgelorWorld.Zone.TradeHooks`)."
+  def trade_probe({zone_id, instance_id}, guids),
+    do: GenServer.call(via_tuple(zone_id, instance_id), {:trade_probe, guids}, @call_timeout)
 
   @doc "The instance's duels (`:list`) or a GM ending one (`{:end, duel_id}`), for the portal."
   def duels(instance, request) when is_pid(instance), do: GenServer.call(instance, {:duels, request}, @call_timeout)
@@ -1595,6 +1600,8 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   def handle_call({:duels, :list}, _from, state), do: {:reply, DuelHooks.list(state), state}
+
+  def handle_call({:trade_probe, guids}, _from, state), do: {:reply, TradeHooks.probe(state, guids), state}
 
   def handle_call({:activity, request}, _from, state) do
     {reply, state} = ActivityHooks.call(state, request, &script_effect/2)

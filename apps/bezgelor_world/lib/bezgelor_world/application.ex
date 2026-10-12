@@ -67,6 +67,10 @@ defmodule BezgelorWorld.Application do
       BezgelorWorld.Social.Supervisor
     ]
 
+    # Player-to-player trades: a registry by character id and a supervisor for the
+    # per-pair trade processes (BezgelorWorld.Trade).
+    base_children = base_children ++ BezgelorWorld.Trade.children()
+
     server_children =
       if Application.get_env(:bezgelor_world, :start_server, true) do
         host = Application.get_env(:bezgelor_world, :host, "0.0.0.0")
