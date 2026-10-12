@@ -11,7 +11,7 @@ defmodule BezgelorWorld.Tradeskills.ZoneHarvestTest do
 
   alias BezgelorCore.{Entity, EntityId}
   alias BezgelorProtocol.ClientOracle
-  alias BezgelorWorld.{CreatureManager, SupplySatchel, Tradeskills}
+  alias BezgelorWorld.{CreatureManager, Inventory, SupplySatchel, Tradeskills}
   alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
 
   @moduletag :database
@@ -90,6 +90,14 @@ defmodule BezgelorWorld.Tradeskills.ZoneHarvestTest do
 
   defp sync(pid), do: Instance.loot_list(pid)
 
+  # A gathering tool in the Tool slot (EquippedItem 6): 12631 Novice's Laser Pickaxe, 19026 Expert's.
+  defp equip_tool(cid, item_id) do
+    {:ok, model} = cid |> Inventory.load() |> Inventory.create(item_id, 1, :admin)
+    {:ok, _} = Inventory.commit(model)
+    item = cid |> BezgelorDb.Inventory.get_items() |> Enum.find(&(&1.item_id == item_id))
+    {:ok, _} = BezgelorDb.Inventory.move_item(item, :equipped, 0, 6)
+  end
+
   test "without Mining the iron node stays; with it, it is gathered into pinatas, the satchel and XP", ctx do
     p = player("Miner", level: 10)
     a = join(ctx.zone, p, :a)
@@ -101,6 +109,14 @@ defmodule BezgelorWorld.Tradeskills.ZoneHarvestTest do
     assert Instance.loot_list(ctx.pid).drops == []
 
     {:ok, _} = Tradeskills.learn(%{id: a.cid, name: a.name}, 13, 0)
+
+    # Mining is not enough: the node needs a Laser Pickaxe in the tool slot (the player is told)
+    Instance.activate_unit(ctx.zone, a.guid, guid, :plain)
+    sync(ctx.pid)
+    assert Instance.get_creature(ctx.zone, guid) != nil
+    assert_receive {:sent, :a, :server_chat, _}, 2_000
+
+    equip_tool(a.cid, 12_631)
     Instance.activate_unit(ctx.zone, a.guid, guid, :plain)
     sync(ctx.pid)
 
@@ -134,10 +150,80 @@ defmodule BezgelorWorld.Tradeskills.ZoneHarvestTest do
     assert Instance.loot_list(ctx.pid).drops == []
   end
 
+  describe "group harvest rules" do
+    alias BezgelorWorld.Group.Manager, as: Groups
+
+    defp group_up(a, b, rules) do
+      for m <- [a, b] do
+        Groups.player_online(m.cid, %{
+          name: m.name, faction: 167, race: 1, class: 1, sex: 0, level: 10, path: 0,
+          guid: m.guid, connection: m.conn, world_id: 0, world_zone_id: 0, instance_id: 1,
+          position: @position, health: 600, health_max: 600
+        })
+      end
+
+      Groups.request(:invite, [a.cid, b.name, System.monotonic_time(:millisecond)])
+      Groups.sync()
+      Groups.request(:invite_response, [b.cid, Groups.group_id(a.cid), true])
+      Groups.sync()
+      group_id = Groups.group_id(a.cid)
+      assert group_id != nil
+      Groups.request(:set_loot_rules, [a.cid, group_id, rules])
+      Groups.sync()
+
+      on_exit(fn ->
+        Groups.request(:leave, [a.cid, group_id, true])
+        Groups.sync()
+        for m <- [a, b], do: Groups.player_offline(m.cid)
+      end)
+
+      group_id
+    end
+
+    defp gather_three(ctx, a) do
+      for _ <- 1..3 do
+        {guid, _} = node(ctx.world_id, @iron_node)
+        Instance.activate_unit(ctx.zone, a.guid, guid, :plain)
+        sync(ctx.pid)
+      end
+
+      Instance.loot_list(ctx.pid).drops
+    end
+
+    test "FirstTagger (the default): the harvester alone takes the yield", ctx do
+      a = join(ctx.zone, player("Tagger", level: 10), :a)
+      b = join(ctx.zone, player("Partner", level: 10), :b)
+      {:ok, _} = Tradeskills.learn(%{id: a.cid, name: a.name}, 13, 0)
+      equip_tool(a.cid, 12_631)
+      group_up(a, b, %{loot_rule: 0, loot_rule_threshold: 0, loot_threshold: 3, harvest_rule: 1})
+
+      drops = gather_three(ctx, a)
+      assert length(drops) >= 3
+      assert Enum.all?(drops, &(&1.members == [a.guid] and &1.can_loot == MapSet.new([a.guid])))
+    end
+
+    test "RoundRobin: the group's members near the node take the drops in turn", ctx do
+      a = join(ctx.zone, player("Rotator", level: 10), :a)
+      b = join(ctx.zone, player("Partner", level: 10), :b)
+      {:ok, _} = Tradeskills.learn(%{id: a.cid, name: a.name}, 13, 0)
+      equip_tool(a.cid, 12_631)
+      group_up(a, b, %{loot_rule: 0, loot_rule_threshold: 0, loot_threshold: 3, harvest_rule: 0})
+
+      drops = gather_three(ctx, a)
+      assert length(drops) >= 3
+      assert Enum.all?(drops, &(Enum.sort(&1.members) == Enum.sort([a.guid, b.guid]) and MapSet.size(&1.can_loot) == 1))
+      owners = drops |> Enum.sort_by(& &1.created_at) |> Enum.map(&(&1.can_loot |> MapSet.to_list() |> hd()))
+      # the turns alternate between the two members
+      assert owners |> Enum.chunk_every(2, 1, :discard) |> Enum.all?(fn [x, y] -> x != y end)
+      assert MapSet.new(owners) == MapSet.new([a.guid, b.guid])
+    end
+  end
+
   test "a node out of reach is refused", ctx do
     p = player("Faraway", level: 10)
     a = join(ctx.zone, p, :a)
     {:ok, _} = Tradeskills.learn(%{id: a.cid, name: a.name}, 13, 0)
+    equip_tool(a.cid, 12_631)
     {guid, _} = node(ctx.world_id, @iron_node)
     :ok = Instance.update_creature(ctx.zone, guid, fn c -> put_in(c.entity.position, {0.0, 0.0, 0.0}) end)
     Instance.activate_unit(ctx.zone, a.guid, guid, :plain)

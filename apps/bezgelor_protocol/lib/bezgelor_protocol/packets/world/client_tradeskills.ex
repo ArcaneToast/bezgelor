@@ -17,6 +17,10 @@ defmodule BezgelorProtocol.Packets.World.ClientTradeskills do
   | 0x0851 | ClientCraftingCraftItem | spellcast u32, station unit u32, schematic u32, count u32, catalyst item 18 |
   | 0x0852 | ClientCraftingCraftItemAutoCraft | spellcast u32, station unit u32, schematic u32, count u32 |
   | 0x0857 | ClientTradeskillLearn | tradeskill to learn u32, tradeskill to drop u32 |
+  | 0x0859 | ClientCraftingRuneSlotAdd | item guid u64, not-fusion 1, rune type 5 |
+  | 0x085A | ClientCraftingRuneSlotClear | item guid u64, slot index u32, recover rune 1, use group currency 1 |
+  | 0x085B | ClientCraftingRuneInstall | item guid u64, count u32, count x rune item u32 (0 = leave the slot) |
+  | 0x085C | ClientCraftingRuneSlotReroll | item guid u64, slot index u32, rune type 5 |
   | 0x0858 | ClientTradeskillResetTalents | tradeskill u32 |
 
   `read(opcode, payload)` returns `{:ok, map}` or `{:error, reason}`.
@@ -89,6 +93,36 @@ defmodule BezgelorProtocol.Packets.World.ClientTradeskills do
 
   defp do_read(:client_tradeskill_reset_talents, r) do
     with {:ok, [tradeskill], _} <- uints(r, 1), do: {:ok, %{tradeskill_id: tradeskill}}
+  end
+
+  defp do_read(:client_crafting_rune_slot_add, r) do
+    with {:ok, guid, r} <- PacketReader.read_bits(r, 64),
+         {:ok, chosen, r} <- PacketReader.read_bits(r, 1),
+         {:ok, type, _} <- PacketReader.read_bits(r, 5),
+         do: {:ok, %{item_guid: guid, not_fusion: chosen == 1, rune_type: type}}
+  end
+
+  defp do_read(:client_crafting_rune_slot_clear, r) do
+    with {:ok, guid, r} <- PacketReader.read_bits(r, 64),
+         {:ok, slot, r} <- PacketReader.read_bits(r, 32),
+         {:ok, recover, r} <- PacketReader.read_bits(r, 1),
+         {:ok, group, _} <- PacketReader.read_bits(r, 1),
+         do: {:ok, %{item_guid: guid, slot_index: slot, recover: recover == 1, use_group_currency: group == 1}}
+  end
+
+  defp do_read(:client_crafting_rune_install, r) do
+    with {:ok, guid, r} <- PacketReader.read_bits(r, 64),
+         {:ok, count, r} <- PacketReader.read_bits(r, 32),
+         true <- count <= 16 or {:error, :too_many_runes},
+         {:ok, runes, _} <- uints(r, count),
+         do: {:ok, %{item_guid: guid, rune_item_ids: runes}}
+  end
+
+  defp do_read(:client_crafting_rune_slot_reroll, r) do
+    with {:ok, guid, r} <- PacketReader.read_bits(r, 64),
+         {:ok, slot, r} <- PacketReader.read_bits(r, 32),
+         {:ok, type, _} <- PacketReader.read_bits(r, 5),
+         do: {:ok, %{item_guid: guid, slot_index: slot, rune_type: type}}
   end
 
   defp do_read(opcode, _r), do: {:error, {:unknown_opcode, opcode}}

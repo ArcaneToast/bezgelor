@@ -104,6 +104,9 @@ defmodule BezgelorWorld.Progress.Engine do
 
   defp core_event(state, {:path_changed, path}, _now), do: {put_character(state, :active_path, path), [], []}
 
+  # the tradeskill tiers (`%{tradeskill_id => tier}`) Prerequisite type 19 reads
+  defp core_event(state, {:tradeskill_tiers, tiers}, _now), do: {put_character(state, :tradeskills, tiers), [], []}
+
   defp core_event(state, {:kill, creature_id, creature_faction} = event, now) do
     {state, effects, follow_ups} = count(state, event, now)
 
@@ -292,6 +295,23 @@ defmodule BezgelorWorld.Progress.Engine do
   # tradeskills: items crafted (objectId = Item2), a TradeskillTier reached
   def probes({:craft, item_id, count}), do: [{:craft_item, item_id, 0, count}]
   def probes({:tradeskill_tier, tier_id}), do: [{:tradeskill_tier, tier_id, 0, 1}]
+  def probes({:schematic_learned, schematic_id}), do: [{:schematic_learned, schematic_id, 0, 1}]
+
+  # an item salvaged: counted by its own id (77) and under every objective
+  # prerequisite (item family, category, level) it meets (33)
+  def probes({:salvage, item_id, count}) do
+    matches =
+      case BezgelorData.Store.get(:items, item_id) do
+        {:ok, item} ->
+          for id <- BezgelorData.AchievementIndex.object_ids(:salvage_match), Prerequisite.met?(id, %{item: item}), do: {:salvage_match, id, 0, count}
+
+        _ ->
+          []
+      end
+
+    [{:salvage, item_id, 0, count} | matches]
+  end
+
   def probes(_event), do: []
 
   # The unit Prerequisite.tbl entries are checked against.
@@ -305,6 +325,7 @@ defmodule BezgelorWorld.Progress.Engine do
       faction: character[:faction_id],
       path: character[:active_path],
       world_id: character[:world_id],
+      tradeskills: character[:tradeskills] || %{},
       achievements: MapSet.new(Achievements.completed_ids(state.achievements)),
       titles: MapSet.new(Titles.owned_ids(state.titles))
     }

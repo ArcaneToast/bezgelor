@@ -110,6 +110,12 @@ defmodule BezgelorWorld.E2E.CraftingSessionTest do
     {client, _} = TestClient.expect(client, :server_profession_update)
     assert %{18 => 1, 16 => 1} = Map.take(Tradeskills.tiers(cid), [16, 18])
 
+    # Relic hunting needs a Relic Blaster in the tool slot (Novice's, EquippedItem 6); farming needs no tool
+    {:ok, model} = cid |> Inventory.load() |> Inventory.create(17_978, 1, :admin)
+    {:ok, _} = Inventory.commit(model)
+    blaster = cid |> BezgelorDb.Inventory.get_items() |> Enum.find(&(&1.item_id == 17_978))
+    {:ok, _} = BezgelorDb.Inventory.move_item(blaster, :equipped, 0, 6)
+
     nodes = Instance.creatures_in_range({51, 1}, @station, 400.0)
     by_distance = fn list -> Enum.sort_by(list, &BezgelorWorld.Interaction.distance(&1.entity.position, @station)) end
 

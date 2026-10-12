@@ -25,6 +25,12 @@ defmodule BezgelorData.AchievementTypes do
           `Data1`, set when an event matches the row's `objectId`;
         * `:reach`: `Data0` follows a level the event reports (level, path
           level, titles owned) and completes when it reaches `value`
+        * `:checklist_count`: a counter (`Data0 += count`, completing at
+          `value`) over a set of objects: only events about an object in the
+          achievement's checklist rows count (crafting counts, salvage counts)
+    * `object` - `:objective_prerequisite` when the object an event is matched
+      against is the achievement's `prerequisiteIdObjective` (a Prerequisite
+      about an item), not its `objectId`
     * `zero` - what `objectId == 0` means: `:any` (every event of the kind),
       `:exact` (the id 0 itself: path 0 is Soldier) or `:skip` (nothing to
       match: the achievement is script-driven)
@@ -68,6 +74,17 @@ defmodule BezgelorData.AchievementTypes do
     # "You became a Weaponsmith" / "You reached Journeyman Armorer": objectId =
     # the TradeskillTier reached (value 1)
     37 => %{kind: :tradeskill_tier, style: :count, zero: :skip, alt: :equal},
+    # "You crafted N of ...": a count over the checklist items (value = N)
+    76 => %{kind: :craft_item, style: :checklist_count, zero: :skip, alt: :equal},
+    # "You crafted every piece of the set": checklist rows hold the Item2 crafted
+    40 => %{kind: :craft_item, style: :checklist, zero: :skip, alt: :equal},
+    # "You learned every schematic of ...": checklist rows hold TradeskillSchematic2 ids
+    44 => %{kind: :schematic_learned, style: :checklist, zero: :skip, alt: :equal},
+    # "You salvaged N of ...": a count over the checklist items
+    77 => %{kind: :salvage, style: :checklist_count, zero: :skip, alt: :equal},
+    # "You salvaged N <weapons above level 10>": the items counted are those that meet
+    # the achievement's prerequisiteIdObjective (item family 133, category 134, level 137)
+    33 => %{kind: :salvage_match, style: :count, zero: :skip, alt: :equal, object: :objective_prerequisite},
     # "You joined a group"
     107 => %{kind: :group_joined, style: :count, zero: :any, alt: :equal},
     # "You joined a guild" (objectId 1) / "a circle" (objectId 2): the guild type
@@ -106,13 +123,8 @@ defmodule BezgelorData.AchievementTypes do
     79 => {:script, "no description; objectId is a script id"},
     9 => {:script, "mixed quest/creature checklists with scripted conditions"},
     38 => {:script, "pre-order and edition unlocks (entitlements)"},
-    # Tradeskills: crafted items (35) and tiers (37) are implemented; salvage,
-    # sets and the mixed checklists are not.
-    33 => {:tradeskill, "salvaged items"},
-    40 => {:tradeskill, "crafted every piece of a set"},
-    44 => {:tradeskill, "learned schematics (mixed checklist)"},
-    76 => {:tradeskill, "crafting counts"},
-    77 => {:tradeskill, "salvage counts"},
+    # Tradeskills: crafted items (35, 76, 40), tiers (37), schematics (44) and
+    # salvage (33, 77) are implemented; the mixed checklist is not.
     7 => {:tradeskill, "schematics plus quests (mixed checklist: ids are ambiguous)"},
     80 => {:items, "ItemConsume: no consumable use yet"},
     46 => {:items, "items collected and turned in to a quest giver (objectId = item)"},

@@ -11,6 +11,8 @@ defmodule BezgelorWorld.Tradeskills.Commands do
     * `!tradeskill satchel <itemId> <count>` - put a material in the supply satchel
     * `!tradeskill points <id> <n>` - set a tradeskill's talent points
     * `!tradeskill cooldown` - clear the relearn cooldown
+    * `!tradeskill vouchers <n>` - give crafting vouchers (talent resets cost them)
+    * `!tradeskill salvage <itemId>` - salvage one of that item from your bags
 
   Changes that the client must see (XP, learning) are followed by a fresh
   ServerProfessionsLoad. Run in the player's connection; return `{packets, state}`.
@@ -24,7 +26,7 @@ defmodule BezgelorWorld.Tradeskills.Commands do
 
   require Logger
 
-  @usage "Usage: !tradeskill [info] | learn <id> [dropId] | xp <id> <xp> | schematic <id> | satchel <itemId> <count> | points <id> <n> | cooldown"
+  @usage "Usage: !tradeskill [info] | learn <id> [dropId] | xp <id> <xp> | schematic <id> | satchel <itemId> <count> | points <id> <n> | cooldown | vouchers <n> | salvage <itemId>"
 
   @doc "Run `!tradeskill <args>`."
   @spec run([String.t()], map()) :: {list(), map()}
@@ -94,6 +96,40 @@ defmodule BezgelorWorld.Tradeskills.Commands do
   defp do_run(["cooldown"], character, state) do
     Tradeskills.admin_clear_cooldown(character.id)
     {encode_all([Tradeskills.professions_load(character.id)]) ++ system("Relearn cooldown cleared."), state}
+  end
+
+  defp do_run(["vouchers", n], character, state) do
+    n = int(n)
+
+    case BezgelorDb.Inventory.modify_currency(character.id, :crafting_vouchers, n) do
+      {:ok, currency} ->
+        packet = BezgelorProtocol.Packets.World.ServerCombatReward.currency(4, currency.crafting_vouchers)
+        BezgelorWorld.EconomyEvents.currency(character.id, 4, n, currency.crafting_vouchers, :gm)
+        {encode_all([packet]) ++ system("#{n} crafting vouchers (now #{currency.crafting_vouchers})."), state}
+
+      {:error, reason} ->
+        reply(state, "Can't: #{reason}.")
+    end
+  end
+
+  defp do_run(["salvage", item_id], character, state) do
+    item_id = int(item_id)
+    model = BezgelorWorld.Inventory.load(character.id)
+
+    case model |> BezgelorWorld.Inventory.items() |> Enum.find(&(&1.item_id == item_id and &1.location == 1)) do
+      nil ->
+        reply(state, "You have no item #{item_id} in your bags.")
+
+      item ->
+        case BezgelorWorld.Crafting.Salvage.salvage(character, item.id) do
+          {:ok, packets, yield} ->
+            text = Enum.map_join(yield, ", ", fn {id, n} -> "#{n} x #{id}" end)
+            {encode_all(packets) ++ system("Salvaged item #{item_id}: #{text}."), state}
+
+          {:error, reason} ->
+            reply(state, "Can't salvage: #{reason}.")
+        end
+    end
   end
 
   defp do_run(_args, _character, state), do: reply(state, @usage)

@@ -108,6 +108,15 @@ defmodule BezgelorData.AchievementIndex do
     Map.get(index, {kind, object_id}, []) ++ Map.get(index, {kind, :any}, [])
   end
 
+  @doc """
+  The object ids achievements of `kind` are keyed by (the objective
+  prerequisites the salvage achievements count items for, say).
+  """
+  @spec object_ids(atom()) :: [non_neg_integer()]
+  def object_ids(kind) do
+    for {{^kind, id}, _} <- index(), is_integer(id), do: id
+  end
+
   @doc "The definition of an indexed (implemented, player) achievement."
   @spec definition(non_neg_integer()) :: definition() | nil
   def definition(achievement_id), do: Map.get(defs(), achievement_id)
@@ -139,10 +148,10 @@ defmodule BezgelorData.AchievementIndex do
       id: a.id,
       type_id: a.achievementTypeId,
       kind: type.kind,
-      style: if(checklist != [] and type.style != :reach, do: :checklist, else: type.style),
+      style: if(checklist != [] and type.style not in [:reach, :checklist_count], do: :checklist, else: type.style),
       alt: type.alt,
       zero: type.zero,
-      object_id: a.objectId,
+      object_id: if(Map.get(type, :object) == :objective_prerequisite, do: a.prerequisiteIdObjective, else: a.objectId),
       object_id_alt: a.objectIdAlt,
       value: a.value,
       points: AchievementTypes.points_for_enum(a.achievementPointEnum),
@@ -166,7 +175,7 @@ defmodule BezgelorData.AchievementIndex do
   defp prerequisites(ids), do: ids |> Enum.reject(&(&1 in [0, nil])) |> Enum.uniq()
 
   # {key, entry} pairs for one definition
-  defp entries(%{style: :checklist, kind: kind, checklist: rows} = definition) do
+  defp entries(%{style: style, kind: kind, checklist: rows} = definition) when style in [:checklist, :checklist_count] do
     for row <- rows, row.object_id != 0 or row.object_id_alt != 0 do
       key = if row.object_id == 0, do: {kind, :any}, else: {kind, row.object_id}
       {key, %{def: definition, row: row}}

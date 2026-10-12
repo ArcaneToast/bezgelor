@@ -41,6 +41,10 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       ids 1-12 of Creature2Difficulty, and they gate creature auto-attack damage
       (e.g. "[AUTO-ATTACK](ct) Yeti": 0.55 scaling below difficulty 6, 0.8
       above 7). Players have no difficulty, so it never holds for them.
+    * 133 Item2Family, 134 Item2Category and 137 item level (the item's power level)
+      on a unit that carries an `:item` - the achievements for salvaging items of
+      some family, category and level hold such a prerequisite as their objective.
+      NexusForever names none of them.
   """
 
   alias BezgelorData.Store
@@ -70,6 +74,9 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_spell_base_id 214
   @type_action_set_spell_base 221
   @type_creature_difficulty 179
+  @type_item_family 133
+  @type_item_category 134
+  @type_item_level 137
 
   @equal 1
   @not_equal 2
@@ -157,6 +164,17 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       _ -> false
     end
   end
+
+  # Prerequisites about an item (the salvage achievements' objectives): the item is
+  # on the unit as `:item`, a row of the items table
+  defp condition_met?({@type_item_family, comparison, family, _value}, %{item: item}),
+    do: compare_value(comparison, item.family_id, family)
+
+  defp condition_met?({@type_item_category, comparison, category, _value}, %{item: item}),
+    do: compare_value(comparison, item.category_id, category)
+
+  defp condition_met?({@type_item_level, comparison, _object_id, value}, %{item: item}),
+    do: compare_value(comparison, item.power_level || 0, value)
 
   defp condition_met?({@type_creature_difficulty, comparison, difficulty, _value}, unit) do
     case Map.get(unit, :creature_difficulty) do

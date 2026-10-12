@@ -81,6 +81,55 @@ defmodule BezgelorProtocol.ClientOracle.TradeskillPacketsTest do
       })
     end
 
+    test "ServerCraftingCurrentCraft (0x0854) of a circuit craft: the sockets' groups in GlyphData" do
+      # low byte 1, then 3 bits per socket: Fire, Air, Life
+      glyph = 1 + Bitwise.bsl(4, 8) + Bitwise.bsl(1, 11) + Bitwise.bsl(6, 14)
+
+      payload =
+        check(%P.ServerCraftingCurrentCraft{schematic_id: 5599, schematic_count: 1, glyph_data: glyph})
+
+      # schematic 15 bits, CraftStats 64, then GlyphData 32 (bit-packed, not byte aligned)
+      assert byte_size(payload) == 69
+    end
+
+    test "ServerItemAdd (0x0111) of crafted gear: circuit data, five stat multipliers, the power core" do
+      alias BezgelorProtocol.Packets.World.{NetworkItem, ServerItemAdd}
+
+      stored = %{
+        id: 91,
+        item_id: 81_281,
+        container_type: :bag,
+        slot: 0,
+        quantity: 1,
+        charges: 0,
+        durability: 100,
+        circuit: %{"props" => [34, 32, 0, 0, 0], "mults" => [1.0625, 0.875], "apsp" => 1, "apsp_max" => 2, "core" => 13_940}
+      }
+
+      packet = ServerItemAdd.from_db(stored, :craft)
+      <<charged::little-32>> = <<1.0625::float-little-32>>
+      assert hd(packet.microchips) == charged
+      assert length(packet.microchips) == 5
+      assert packet.core_item_id == 13_940
+      assert Bitwise.band(packet.random_circuit_data, 0xFFFF) == 34 + Bitwise.bsl(32, 8)
+
+      payload = ClientOracle.encode(ServerItemAdd, packet)
+      assert :ok = ClientOracle.accepts?(:server_item_add, payload)
+      assert {:error, _} = ClientOracle.accepts?(:server_item_add, cut(payload))
+      assert NetworkItem.circuit_fields(nil) == %{}
+    end
+
+    test "ServerItemDelete (0x0148) with the Salvage reason, and the materials' ServerItemAdd" do
+      alias BezgelorProtocol.Packets.World.{ServerItemAdd, ServerItemDelete}
+      payload = ClientOracle.encode(ServerItemDelete, %ServerItemDelete{guid: 77, reason: :salvage})
+      assert :ok = ClientOracle.accepts?(:server_item_delete, payload)
+      assert {:error, _} = ClientOracle.accepts?(:server_item_delete, cut(payload))
+
+      add = ServerItemAdd.from_db(%{id: 78, item_id: 81_821, container_type: :bag, slot: 2, quantity: 2, charges: 0, durability: 100}, :salvage)
+      payload = ClientOracle.encode(ServerItemAdd, add)
+      assert :ok = ClientOracle.accepts?(:server_item_add, payload)
+    end
+
     test "ServerCraftingFinish (0x0853): a pass with returned materials, and a fail" do
       check(%P.ServerCraftingFinish{
         pass: true,
@@ -182,6 +231,45 @@ defmodule BezgelorProtocol.ClientOracle.TradeskillPacketsTest do
                ClientTradeskills.read(:client_tradeskill_pick_talent, bin([{2, 32}, {43, 32}, {155, 32}]))
 
       assert {:ok, %{tradeskill_id: 2}} = ClientTradeskills.read(:client_tradeskill_reset_talents, bin([{2, 32}]))
+    end
+
+    test "runes: ClientCraftingRuneInstall (0x085B), RuneSlotClear (0x085A), RuneSlotAdd (0x0859), RuneSlotReroll (0x085C)" do
+      assert {:ok, %{item_guid: 77, rune_item_ids: [78_240, 0, 78_242]}} =
+               ClientTradeskills.read(:client_crafting_rune_install, bin([{77, 64}, {3, 32}, {78_240, 32}, {0, 32}, {78_242, 32}]))
+
+      assert {:ok, %{item_guid: 77, slot_index: 2, recover: true, use_group_currency: false}} =
+               ClientTradeskills.read(:client_crafting_rune_slot_clear, bin([{77, 64}, {2, 32}, {1, 1}, {0, 1}]))
+
+      assert {:ok, %{item_guid: 77, not_fusion: true, rune_type: 9}} =
+               ClientTradeskills.read(:client_crafting_rune_slot_add, bin([{77, 64}, {1, 1}, {9, 5}]))
+
+      assert {:ok, %{item_guid: 77, slot_index: 1, rune_type: 0}} =
+               ClientTradeskills.read(:client_crafting_rune_slot_reroll, bin([{77, 64}, {1, 32}, {0, 5}]))
+
+      # more runes than any item has slots is refused
+      assert {:error, _} = ClientTradeskills.read(:client_crafting_rune_install, bin([{77, 64}, {99, 32}]))
+    end
+
+    test "ServerItemAdd (0x0111) of engraved gear: slot types in RandomGlyphData, the runes in Glyphs" do
+      alias BezgelorProtocol.Packets.World.ServerItemAdd
+
+      stored = %{
+        id: 92,
+        item_id: 1219,
+        container_type: :equipped,
+        slot: 1,
+        quantity: 1,
+        charges: 0,
+        durability: 100,
+        runes: %{"slots" => [4, 2, 7], "installed" => [78_240, 0, 0]}
+      }
+
+      packet = ServerItemAdd.from_db(stored)
+      assert packet.glyphs == [78_240, 0, 0]
+      assert packet.random_glyph_data == Bitwise.bsl(4, 7) + Bitwise.bsl(2, 10) + Bitwise.bsl(7, 13)
+      payload = ClientOracle.encode(ServerItemAdd, packet)
+      assert :ok = ClientOracle.accepts?(:server_item_add, payload)
+      assert {:error, _} = ClientOracle.accepts?(:server_item_add, cut(payload))
     end
 
     test "supply satchel: ClientItemMoveToSupplySatchel (0x012A), ClientItemMoveFromSupplySatchel (0x0184)" do

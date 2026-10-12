@@ -28,6 +28,8 @@ defmodule BezgelorProtocol.Packets.World.NetworkItem do
   @reasons %{
     stack_split: 0x00,
     consume_charge: 0x01,
+    # Salvage: the item broken down and the materials it gave
+    salvage: 0x05,
     vendor: 0x07,
     quest: 0x08,
     path_reward: 0x0B,
@@ -76,8 +78,8 @@ defmodule BezgelorProtocol.Packets.World.NetworkItem do
   Write an `Item`. Keys: `:guid`, `:item_id`, `:location`, `:bag_index`,
   `:stack_count`, `:charges`, `:durability` (0.0-1.0, or 0-100), and optional
   `:random_circuit_data`, `:random_glyph_data`, `:threshold_data`, `:dye_data`,
-  `:dynamic_flags`, `:expiration_time_left`, `:microchips`, `:glyphs`,
-  `:effective_item_level`.
+  `:dynamic_flags`, `:expiration_time_left`, `:core_item_id`, `:microchips`,
+  `:glyphs`, `:effective_item_level`.
   """
   @spec write_item(PacketWriter.t(), map()) :: PacketWriter.t()
   def write_item(writer, item) do
@@ -102,7 +104,7 @@ defmodule BezgelorProtocol.Packets.World.NetworkItem do
     |> PacketWriter.write_uint32(item[:expiration_time_left] || 0)
     |> write_unknown58()
     |> write_unknown58()
-    |> PacketWriter.write_bits(0, 18)
+    |> PacketWriter.write_bits(item[:core_item_id] || 0, 18)
     |> PacketWriter.write_bits(length(microchips), 3)
     |> then(fn w -> Enum.reduce(microchips, w, &PacketWriter.write_uint32(&2, &1)) end)
     |> PacketWriter.write_bits(length(glyphs), 4)
@@ -159,7 +161,94 @@ defmodule BezgelorProtocol.Packets.World.NetworkItem do
       charges: item.charges || 0,
       durability: item.durability
     }
+    |> Map.merge(circuit_fields(Map.get(item, :circuit)))
+    |> Map.merge(rune_fields(item))
   end
+
+  @doc """
+  The item message fields of an item's rune slots (`BezgelorData.Runes`):
+
+    * `RandomGlyphData`: the slot types, three bits each from bit 7 (the
+      client reads eight, `FUN_14056a430`); 0 for an item whose sockets are
+      fixed by its ItemRuneInstance (the client knows those);
+    * `Glyphs`: the rune item in each slot (0 for empty), one entry per slot.
+
+  The slots are the stored ones (`item.runes`, once the item was engraved) or
+  the item's default ones, drawn from its database id. Items that cannot carry
+  runes send nothing.
+  """
+  @spec rune_fields(map()) :: map()
+  def rune_fields(%{item_id: item_id} = item) do
+    with {:ok, row} <- BezgelorData.Store.get(:items, item_id),
+         row = Map.put(row, :id, item_id),
+         true <- BezgelorData.Runes.max_for(row) > 0 do
+      fixed? = BezgelorData.Runes.fixed_sockets(item_id) != nil
+
+      {slots, installed} =
+        case Map.get(item, :runes) do
+          %{"slots" => slots, "installed" => installed} -> {slots, installed}
+          _ -> slots = BezgelorData.Runes.default_slots(row, Map.get(item, :id, 0)); {slots, List.duplicate(0, length(slots))}
+        end
+
+      glyph_data =
+        if fixed? do
+          0
+        else
+          slots |> Enum.take(8) |> Enum.with_index() |> Enum.reduce(0, fn {t, i}, acc -> Bitwise.bor(acc, Bitwise.bsl(Bitwise.band(t, 7), 7 + 3 * i)) end)
+        end
+
+      %{random_glyph_data: glyph_data, glyphs: Enum.take(installed, 8)}
+    else
+      _ -> %{}
+    end
+  end
+
+  def rune_fields(_), do: %{}
+
+  @doc """
+  The item message fields of a crafted item's circuit data
+  (`inventory_items.circuit`, built by `BezgelorWorld.Crafting.Circuit`):
+
+    * `RandomCircuitData`: the property chosen for each socket in bytes 0-4 and
+      the Assault/Support position (0-255) in byte 6 (the client's
+      `FUN_1405924b0` copies exactly these from the craft's stats);
+    * `Microchips`: five float32 multipliers, one per stat slot (1.0 for a slot
+      that is not a socket): the client hands this array, as is, to the same
+      stat calculation its circuit window uses (decompiled `FUN_14056aa20`,
+      `FUN_14056a430`, `FUN_1405918a0`; missing entries default to 1.0);
+    * the 18-bit field after the expiry data (`core_item_id`): the power core
+      the item was made with, which sets its power.
+
+  Basis: reference (decompiled item construction); the exact on-screen result
+  is a client check.
+  """
+  @spec circuit_fields(map() | nil) :: map()
+  def circuit_fields(nil), do: %{}
+
+  def circuit_fields(%{"props" => props} = data) do
+    props_bits =
+      props |> Enum.with_index() |> Enum.reduce(0, fn {p, i}, acc -> Bitwise.bor(acc, Bitwise.bsl(Bitwise.band(p, 0xFF), 8 * i)) end)
+
+    max = max(Map.get(data, "apsp_max", 1), 1)
+    apsp_byte = round(Map.get(data, "apsp", 0) / max * 255)
+
+    mults =
+      (Map.get(data, "mults") || [])
+      |> Enum.take(5)
+      |> then(&(&1 ++ List.duplicate(1.0, 5 - length(&1))))
+      |> Enum.map(fn m ->
+        <<bits::unsigned-little-32>> = <<m * 1.0::float-little-32>>
+        bits
+      end)
+
+    %{
+      random_circuit_data: Bitwise.bor(props_bits, Bitwise.bsl(Bitwise.band(apsp_byte, 0xFF), 48)),
+      microchips: mults,
+      core_item_id: Map.get(data, "core", 0)
+    }
+  end
+
+  def circuit_fields(_), do: %{}
 
   defp write_unknown58(writer) do
     writer

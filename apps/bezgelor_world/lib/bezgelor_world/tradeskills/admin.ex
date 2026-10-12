@@ -61,11 +61,32 @@ defmodule BezgelorWorld.Tradeskills.Admin do
           item_id = (Data.material(material_id) || %{}) |> Map.get(:item2IdStatRevolution, 0)
           %{material_id: material_id, item_id: item_id, name: item_name(item_id), amount: amount}
         end,
+      bonuses: bonuses(cid),
       cooldown_s: Tradeskills.cooldown_remaining(cid),
       swaps: state.relearn_count,
       current_craft: state.current_craft
     }
   end
+
+  # The bonuses in effect (talents and achievement grants) with the client's text.
+  defp bonuses(cid) do
+    cid
+    |> Tradeskills.modifiers()
+    |> Enum.group_by(& &1.bonus_id)
+    |> Enum.map(fn {id, effects} ->
+      text =
+        case Data.bonus(id) do
+          %{localizedTextIdTooltip: t} when t != 0 -> BezgelorData.get_text(t)
+          _ -> :error
+        end
+
+      %{id: id, text: with({:ok, t} <- text, do: t) |> bonus_text(), types: Enum.map(effects, & &1.type)}
+    end)
+    |> Enum.sort_by(& &1.id)
+  end
+
+  defp bonus_text(text) when is_binary(text), do: text
+  defp bonus_text(_), do: ""
 
   defp kind(id) do
     cond do

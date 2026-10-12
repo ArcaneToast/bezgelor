@@ -130,7 +130,7 @@ TABLE_CONFIG = {
     'UnitProperty2.tbl': {
         'output': 'UnitProperty2.json',
         'key': 'unitproperty2',
-        'transform': lambda records: [select_fields(r, ['ID', 'enumName', 'defaultValue', 'flags', 'valuePerPoint']) for r in records],
+        'transform': lambda records: [select_fields(r, ['ID', 'enumName', 'defaultValue', 'flags', 'valuePerPoint', 'localizedTextId', 'itemCraftingGroupFlagBitMask', 'equippedSlotFlags']) for r in records],
         'compact': True
     },
     # Creature default properties: CreatureLevel values x archetype, difficulty
@@ -394,6 +394,30 @@ TABLE_CONFIG = {
             select_fields(r, ['ID', 'tradeskillAdditiveId', 'tradeskillCatalystId', 'item2CategoryId',
                               'powerLevel', 'itemQualityId'])
             for r in records if r.get('tradeskillAdditiveId') or r.get('tradeskillCatalystId')],
+        'compact': True
+    },
+    # Salvage (items that can be broken into materials: an item type at a power
+    # level, or one named item), item qualities (salvage crit chance, rune slots
+    # per quality, rune cost) and the fixed rune sockets of items.
+    'Salvage.tbl': {'output': 'Salvage.json', 'key': 'salvage',
+                    'transform': lambda records: records, 'compact': True},
+    'SalvageException.tbl': {'output': 'SalvageException.json', 'key': 'salvageexception',
+                             'transform': lambda records: records, 'compact': True},
+    'ItemQuality.tbl': {'output': 'ItemQuality.json', 'key': 'itemquality',
+                        'transform': lambda records: [
+                            select_fields(r, ['ID', 'salvageCritChance', 'runeCostMultiplier', 'defaultRunes', 'maxRunes'])
+                            for r in records],
+                        'compact': True},
+    'ItemRuneInstance.tbl': {'output': 'ItemRuneInstance.json', 'key': 'itemruneinstance',
+                             'transform': lambda records: records, 'compact': True},
+    # The items with fixed rune sockets (Item2.itemRuneInstanceId -> ItemRuneInstance).
+    'Item2RuneInstance': {
+        'source': 'Item2.tbl',
+        'output': 'Item2RuneInstance.json',
+        'key': 'item2runeinstance',
+        'transform': lambda records: [
+            select_fields(r, ['ID', 'itemRuneInstanceId'])
+            for r in records if r.get('itemRuneInstanceId')],
         'compact': True
     },
     # The creatures tradeskills use: harvest nodes (tradeskillHarvestingInfoId),

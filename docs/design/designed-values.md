@@ -2436,16 +2436,13 @@ prerequisites, the satchel stack limit 250 of RewardPropertyPremiumModifier
 - **A refused completion ends the client's craft with a fail (no item, no
   XP)**, so its window doesn't wait. Where: `Handler.TradeskillHandler`.
   Status: designed.
-- **Circuit (gear) crafts make the base item**: the circuit's stat choices,
-  microchips and overcharge failure are not modelled; a power core is taken
-  if the player has one. Where: `Crafting.complete/3`. Status: designed
-  (remaining work).
 - **Runecrafting and universal (Master Craftsman) schematics take any
   crafting station** (no engraving station or Master Craftsman is spawned).
   Where: `Crafting.station_ok?/3`. Status: designed.
 - **A talent reset costs the respecCost of the highest talent tier picked**
-  (the client asks the server for the cost; the table gives one per tier).
-  Where: `Tradeskills.Rules.reset_talents/2`. Status: designed.
+  (the client asks the server for the cost; the table gives one per tier), in
+  Crafting Vouchers (see "Work orders"). Where: `Tradeskills.Rules.reset_talents/2`.
+  Status: derived.
 - **A talent pick's tier is the one holding the picked bonus**; the
   message's tier number is not trusted. Where:
   `Tradeskills.Rules.pick_talent/2`. Status: designed.
@@ -2457,6 +2454,245 @@ prerequisites, the satchel stack limit 250 of RewardPropertyPremiumModifier
 - **Harvest nodes, mailboxes, bind points, portals and crafting stations
   skip the creature AI tick** (no aggro scan). Where:
   `Zone.Creatures.plain_object?/1`. Status: designed (performance).
+
+### Tradeskill bonuses (#115): talents take effect
+
+Research: `docs/research/2026-10-11-crafting.md`, section 8. The bonus rows
+(TradeskillBonus) are the client's; what each type does is read from their
+tooltips and the client's property use (labelled in
+`BezgelorWorld.Tradeskills.Modifiers`). Only the 7 crafting tradeskills have
+talents; the tables have none for harvesting (so no harvest talent exists to
+apply).
+
+- **Bonuses come from picked talents (active tradeskills only) and the bonus
+  rows an achievement grants** (`TradeskillBonus.achievementId`); the 100
+  other rows (specialisations of the pre-revamp circuit system) are granted
+  by nothing we have. Where: `Modifiers.bonus_ids/2`. Status: derived.
+- **Material reductions (type 6) never take a material below 1 per craft.**
+  Basis: "reduces requirements by up to 2". Where: `Modifiers.reduce_materials/5`.
+  Status: guess.
+- **Output multipliers (type 10) round to the nearest whole item and never
+  go below the base.** Where: `Modifiers.output_count/4`. Status: guess.
+- **Return/free chances (type 11) are one roll per craft and entry; a hit
+  frees every material of the entry's type (0: all)**, and the freed items
+  are listed in ServerCraftingFinish.materials_returned. Basis: tooltips
+  "chance to return ingredients", "reduce omni-plasm costs to zero". Where:
+  `Modifiers.free_materials/6`. Status: derived.
+- **Additive cost multipliers (type 14, below 1) are applied as the chance
+  an additive is kept** (cost 0.9: kept 10% of the time). Basis: additives
+  cost no credits here (the client's own cost is a money amount we do not
+  charge), so the expected saving is paid in items. Where:
+  `Crafting.used_additives/3`. Status: guess.
+- **Type 16 reads two ways**: below 1 it narrows the spread of additives on
+  the axis (cooking), above 1 it widens the targets on that axis
+  (Architect). The rows' tooltips disagree on the direction; the sign of
+  value - 1 decides. Where: `Modifiers.additive_spread/3`,
+  `target_radius/4`. Status: guess; client check.
+- **Grid axes of an additive are its vector's dominant direction** (east 1,
+  north 2, west 3, south 4, the client's hit-zone ids). Where:
+  `Modifiers.axis/1`. Status: derived.
+- **Experience multipliers scale and round to the nearest point.** Where:
+  `Modifiers.scale_xp/2`. Status: guess.
+- **Maker's marks (type 13), personal stations (4), extra catalysts and
+  ingredient access (27, 28) are not applied.** Where: `Modifiers` moduledoc.
+  Status: open.
+
+### Circuit crafting (#115)
+
+Research: `docs/research/2026-10-11-crafting.md`, section 9. The arithmetic is
+the client's (GameFormula 1229, 1246, 1247, 1253 and the decompiled circuit
+code); only the choices below are designed.
+
+- **The server chooses each socket's crafting group at the start of a
+  craft**, uniformly among the groups its ItemStat slot allows, without the
+  groups the character's talents removed (bonus type 12; kept if that would
+  leave none). The client has the field (GlyphData) but no table says how
+  they are picked. Where: `Crafting.Circuit.pick_groups/4`. Status: designed.
+- **A power core is consumed on every circuit craft, pass or fail**, and a
+  failed craft also consumes the materials and gives the schematic's fail
+  output and failXp. Basis: the fail output and failXp columns exist; retail
+  accounts (a failed circuit craft loses everything). Where:
+  `Crafting.circuit_completion/6`. Status: designed.
+- **A crafted item takes the power level of its core**: the item message
+  carries the core's item id (the client hands it to its stat calculation), and
+  the server's stats formulas use the core's power level instead of the item
+  row's. Basis: the item message field and the circuit window's core
+  selection (reference); the server-side use of the level is derived. Where:
+  `ItemProperties.properties/2`, `NetworkItem.circuit_fields/1`. Status:
+  derived; client check.
+- **A failure is rolled once, against the chance the client displays.**
+  Where: `Circuit.fails?/2`. Status: designed.
+- **The expected budget the failure ratio divides by is the sum of the slots'
+  budget shares (1).** The client's own denominator is a computed field we
+  could not trace; the craft logs the ratio, chance and cap so the numbers
+  can be compared with the window. Where: `Circuit.evaluate/1`. Status:
+  derived; client check.
+- **A universal schematic (one-use, tier 0) needs no core and accepts no
+  failure chance.** Basis: the client skips the core for `bIsUniversal`
+  and clears `bIsValidCraft` for any chance on a one-use schematic. Where:
+  `Circuit.evaluate/1`. Status: derived.
+- **Microchips do not exist in this client** (CraftingLib marks them
+  deprecated); the item message's Microchips array carries the five stat
+  multipliers as float32 (the client's item construction defaults missing
+  entries to 1.0 and passes the array to its stat calculation). Where:
+  `Packets.World.NetworkItem.circuit_fields/1`. Status: derived from the
+  decompiled item code; client check (the crafted item's tooltip).
+- **No credits are charged for a circuit craft** (the client shows a cost
+  field when one exists; no table gives an amount). Where: `Crafting`.
+  Status: designed.
+- **Maker's marks** (bonus type 13) are stored in the item's circuit data
+  (`maker`); no known wire field shows them. Status: open.
+
+### Salvage (#115)
+
+Research: `docs/research/2026-10-11-crafting.md`, section 10. What can be
+salvaged (Salvage and SalvageException) and the crit chance
+(ItemQuality.salvageCritChance) are the client's; the yield is not.
+
+- **The yield is a material family by item type and a tier by power level**:
+  heavy armour, weapons, shields and attachments give ore; medium armour
+  leather; light armour cloth; support systems and implants Omni-Plasm; decor
+  wood; exceptions follow their type (ore when it has none). Basis: the
+  satchel's material categories and the crafting tradeskills that use them
+  (Armorer and Weaponsmith ore, Outfitter leather, Tailor cloth). Where:
+  `Crafting.Salvage.family/1`. Status: designed.
+- **The tier starts at the Weaponsmith's `itemLevelMin` of each tier** (20,
+  30, 40, 50), capped at 5 (no sixth-tier materials). Where:
+  `Crafting.Salvage.tier_for_level/1`. Status: derived.
+- **Counts: primary 1 or 2 (+1 for excellent items and better), secondary
+  30% (1), rare 5% (1); a crit doubles every count.** Where:
+  `Crafting.Salvage.roll/2`. Status: designed; to tune.
+- **Salvaging a stack takes one item; materials go to the satchel while it
+  has room, the rest to the bags, and a full bag cancels the whole order.**
+  Where: `Crafting.Salvage.salvage/3`. Status: designed.
+- **The client's salvage message is unidentified** (the Salvage button and
+  "salvage all" are native confirm-button actions); salvage is run by
+  `!tradeskill salvage <itemId>` until it is found. Status: open.
+
+### Runecrafting (#115)
+
+Research: `docs/research/2026-10-11-crafting.md`, section 11. The messages,
+the result codes, the slot encoding in the item message (three bits per slot
+from bit 7 of RandomGlyphData, the runes in Glyphs), the rune elements (by
+Item2Type) and the slots per quality (ItemQuality `defaultRunes`/`maxRunes`)
+are the client's. Making a rune is an ordinary auto-craft of the Runecrafting
+schematics (their cost in credits is not charged).
+
+- **A drop's default rune slots are drawn at random, once, from the item's
+  database id** (never Fusion); fixed-socket items (ItemRuneInstance) keep
+  theirs. The client's ItemRuneSlotRandomization table is empty. Where:
+  `BezgelorData.Runes.default_slots/2`. Status: designed.
+- **Only gear of Good quality and better (armour, weapons) carries rune
+  slots** (the table gives 0 maxRunes below). Where: `Runes.gear?/1`. Status:
+  derived.
+- **Credits: recovering a rune costs power level x the quality's
+  runeCostMultiplier x 20 copper, adding a slot x 100 x (slots + 1), rerolling
+  an empty slot x 60.** The client computes its own prices natively
+  (`GetEngravingInfo`) and shows them; these differ. Destroying a rune and
+  installing are free. Where: `Runecrafting.cost/3`. Status: designed; to
+  tune; client check.
+- **Choosing an element (add slot, reroll) and recovering with the group
+  currency cost Service Tokens in the client, which this server does not
+  grant: they answer InsufficientFund**; the random choices are served. Where:
+  `Runecrafting`. Status: designed.
+- **A rune of the same item twice on one item is refused (DuplicateRune);**
+  an occupied slot must be cleared first (RuneExists). Basis: the result
+  codes exist. Where: `Runecrafting.plan_install/3`. Status: derived.
+- **The messages name no station: any crafting or engraving station within
+  reach counts.** Where: `Runecrafting.near_station?/1`. Status: designed.
+- **A slot index in Clear and Reroll is read as 0-based (1-based when that
+  names no valid slot).** The Lua passes 1-based numbers; the native
+  conversion is not known. Status: open; client check.
+- **Set bonuses of set runes are not modelled** (ItemSetBonus); installed runes
+  give their own properties while the item is equipped. Status: open.
+
+### Work orders: tradeskill quests (#115)
+
+Research: `docs/research/2026-10-11-crafting.md`, section 12. Work orders are
+the 681 Quest2 rows of category 53 (type 5), 567 of them daily; the quest
+system already offers (Creature2 givers: the Work Order Boards and officers),
+repeats and rewards them. Added: the objective and reward types they need.
+
+- **Reward type 4 is tradeskill XP**: objectId a TradeskillTier (its
+  tradeskill gets the XP), objectAmount the XP; reward type 3 with currency 4
+  is Crafting Vouchers. Basis: the rows (objectId 34 is Technologist tier 1,
+  amounts 100 to 316) and the client text "fill work orders to gain
+  experience and crafting vouchers". An inactive tradeskill gets nothing.
+  Where: `Quest.QuestLog.reward_entry/1`, `Zone.PlayerQuests`. Status:
+  derived.
+- **ObtainSchematic (38) counts the schematic's output item in the bags,
+  like CollectItem, and the turn-in takes the items.** Basis: the objective
+  text "Obtain (schematic) for (NPC)"; the CollectItem rule. Where:
+  `Quest.Info.collect_item/1`. Status: derived.
+- **CraftSchematic (33) advances on each craft of the schematic (or the
+  variant made); LearnTradeskill (37) on learning one.** Where:
+  `Tradeskills.QuestHooks`. Status: derived.
+- **Objective type 31 (257 objectives, 150 quests, no text) is not driven**:
+  those quests cannot progress. Status: open; client check.
+- **Resetting talents costs Crafting Vouchers, the tier's respecCost**
+  (100 to 12,800), not credits. Basis: the work order text "crafting
+  vouchers are used to reset tradeskill talents"; the client takes the
+  money type from the cost it computes. Where: `Tradeskills.reset_talents/2`.
+  Status: derived; client check (that the reset window shows vouchers).
+
+### Gathering tools and group harvest (#115)
+
+Research: `docs/research/2026-10-11-crafting.md`, section 13. The tools are
+the client's items (Item2Types 201, 272, 273, 538; five tiers of power level
+10 to 50; the Tool slot, EquippedItem 6) with a gathering spell per tier
+(15% damage a pulse to the node for the Novice tool, 25% for the Expert one).
+
+- **Mining, Survivalist and Relic Hunter nodes can be gathered only with a
+  matching tool in the Tool slot** (the Multi-Tool matches all three);
+  farming needs none. Basis: each tool's activate spell is the "Harvesting"
+  spell of its tier, so nothing can be gathered without one; the client has no
+  separate rule. Where: `Harvest.Tools.check/2`. Status: derived; client
+  check (does the gather work for the user's Tester with a pickaxe, and is
+  there a cast bar). Off with `config :bezgelor_world, :require_gathering_tool, false`.
+- **A tool gathers nodes up to its tier (power level / 10).** Basis: the five
+  tool tiers match the five node tiers (Iron to Galactium); the spells are
+  per tier. Where: `Harvest.Tools.tier/1`. Status: designed.
+- **Gathering stays instant**: the tools' channel (up to 10 s, a pulse a
+  second damaging the node) is not modelled; the node goes at once. Status:
+  open (the first client check in the research doc).
+- **The tools' own Prerequisites are not enforced when equipping**: they are
+  chains of tradeskill rows with Equal comparisons whose meaning is unclear.
+  Status: open.
+- **A refused gather tells the player why in chat** ("You need a Laser
+  Pickaxe equipped...", "...too weak for this node"). Where: `Zone.Harvest`.
+  Status: designed.
+- **The group harvest rule is applied**: FirstTagger (1, the default) leaves
+  the yield to the harvester; RoundRobin (0) shares the drops among the group
+  members near the node in turn (the loot round-robin: a drop belongs to its
+  turn's member for `round_robin_ffa_after_ms`, then anyone in the party).
+  Basis: GroupLib.HarvestLootRule and the loot rules' own definitions. Where:
+  `Zone.Loot.harvest_party/4`. Status: designed.
+
+### Tradeskill achievements (#115)
+
+Research: `docs/research/2026-10-11-crafting.md`, section 14. The client has no
+table for what an achievement type counts; these are read from the data
+(`BezgelorData.AchievementTypes`).
+
+- **76 (crafting counts) and 77 (salvage counts) are counters over the
+  checklist's items**: every craft (or salvage) of an item in the checklist
+  adds to one counter that completes at `value`; the checklist rows are a
+  filter, not bits (rows 2 with value 4 would be impossible as bits). Basis:
+  the data (`value` is larger than the number of checklist rows in 23 of the 73
+  type 76 achievements and in all 33 of type 77). Where: style
+  `:checklist_count`. Status: derived.
+- **40 (crafted every piece) is a bit checklist over the Item2 crafted** and
+  **44 (learned every schematic) over the schematic ids**, both completing
+  with the last bit. Only schematics learned from now on count; ones already
+  known do not. Status: derived (44's retroactive count: designed).
+- **33 (salvaged N items) counts the items that meet the achievement's
+  `prerequisiteIdObjective`**, for the Prerequisite types 133 (Item2Family),
+  134 (Item2Category) and 137 (item level = the item's power level, compared
+  with the Prerequisite's comparison, 4 = greater). The 23 objective
+  prerequisites that use other types (136, 146, 11, 19) never match, so their
+  achievements do not advance. Status: derived; the types 136 and 146 are open.
+- **Type 7 (a mixed checklist of schematics and quests) stays unreachable**:
+  its ids cannot be told apart. Status: open.
 
 ## Marketplace: commodity exchange (CX) and auction house (AH)
 

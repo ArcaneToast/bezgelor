@@ -51,6 +51,11 @@ defmodule BezgelorDb.Schema.InventoryItem do
     # Charges for consumables
     field :charges, :integer
 
+    # Crafted gear: the circuit choices (BezgelorWorld.Crafting.Circuit); engraved
+    # gear: %{"slots" => [type], "installed" => [rune item id or 0]} (BezgelorWorld.Runecrafting)
+    field :circuit, :map
+    field :runes, :map
+
     timestamps(type: :utc_datetime)
   end
 
@@ -59,7 +64,7 @@ defmodule BezgelorDb.Schema.InventoryItem do
     |> cast(attrs, [
       :character_id, :item_id, :container_type, :bag_index, :slot,
       :quantity, :max_stack, :durability, :max_durability, :bound,
-      :random_seed, :enchant_id, :gem_ids, :charges
+      :random_seed, :enchant_id, :gem_ids, :charges, :circuit, :runes
     ])
     |> validate_required([:character_id, :item_id, :slot])
     |> validate_number(:quantity, greater_than: 0)

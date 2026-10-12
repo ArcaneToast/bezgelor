@@ -1,0 +1,190 @@
+defmodule BezgelorWorld.Crafting.SalvageTest do
+  @moduledoc """
+  Salvage: what the client's tables allow (pure), the yield rules and their
+  properties, and the order through the database, with a conservation check:
+  what leaves the bags and what arrives in the satchel and bags is exactly the
+  item and the rolled yield.
+  """
+  use BezgelorDb.DataCase
+  use ExUnitProperties
+
+  alias BezgelorData.Tradeskills, as: Data
+  alias BezgelorWorld.Crafting.Salvage
+  alias BezgelorWorld.{Inventory, SupplySatchel}
+
+  # Items: light armour 1463 (type 1, level 12), medium 8896 (8, 22, excellent), heavy 14111 (15, 32),
+  # greatsword 5465 (51, 10), support system 13498 (299, 42), decor 15354 (155, 12, stacks of 99)
+  @light 1463
+  @medium 8896
+  @heavy 14_111
+  @sword 5465
+  @support 13_498
+  @decor 15_354
+  @junk 14_426
+
+  defp row(item_id), do: BezgelorData.Store.get(:items, item_id) |> elem(1)
+
+  defp info(item_id) do
+    r = row(item_id)
+    %{type_id: r.type_id, power_level: r.power_level, quality_id: r.quality_id}
+  end
+
+  # A random source that replays a list (repeating)
+  defp seq(values) do
+    {:ok, pid} = Agent.start_link(fn -> values end)
+    fn -> Agent.get_and_update(pid, fn [h | t] -> {h, t ++ [h]} end) end
+  end
+
+  describe "pure rules" do
+    test "what can be salvaged: a type at a level, or a named exception" do
+      for id <- [@light, @medium, @heavy, @sword, @support, @decor], do: assert(Salvage.salvageable?(row(id)), "item #{id}")
+      refute Salvage.salvageable?(row(@junk))
+      refute Salvage.salvageable?(nil)
+      # exceptions: Broken Standard-Issue Greatsword (a junk type), by id
+      assert Data.salvage_exception(12_843)
+      assert Salvage.salvageable?(%{id: 12_843, type_id: 199, power_level: 10})
+      # the right type at an uncovered level
+      refute Data.salvageable?(@sword, 51, 4)
+      assert Data.salvageable?(@sword, 51, 120)
+    end
+
+    test "families by item type" do
+      assert Salvage.family(3) == :cloth
+      assert Salvage.family(10) == :leather
+      assert Salvage.family(17) == :ore
+      assert Salvage.family(51) == :ore
+      assert Salvage.family(299) == :omni
+      assert Salvage.family(301) == :omni
+      assert Salvage.family(155) == :wood
+      assert Salvage.family(199) == :ore
+    end
+
+    test "the material tier follows the Weaponsmith's item level minimums" do
+      assert Enum.map([5, 19, 20, 29, 30, 39, 40, 49, 50, 120], &Salvage.tier_for_level/1) == [1, 1, 2, 2, 3, 3, 4, 4, 5, 5]
+    end
+
+    test "materials of each family are satchel materials of the right tier" do
+      assert {81_821, 81_822, 81_823} = Salvage.materials(:ore, 1)
+      assert {81_824, 81_825, 81_826} = Salvage.materials(:leather, 1)
+      assert {81_863, 81_864, 81_865} = Salvage.materials(:cloth, 5)
+      assert {14_781, 14_774, nil} = Salvage.materials(:omni, 1)
+      assert {14_700, nil, nil} = Salvage.materials(:wood, 1)
+
+      for family <- [:ore, :leather, :cloth, :omni, :wood], tier <- 1..5, item <- Tuple.to_list(Salvage.materials(family, tier)), item != nil do
+        assert SupplySatchel.material_id(item), "#{family} #{tier}: item #{item} is not a satchel material"
+      end
+    end
+
+    test "a roll: primary 1-2 (+1 for excellent), secondary 30%, rare 5%, a crit doubles" do
+      # no crit (0.9 >= 0.05), count 1 + trunc(0.0 x 2) = 1, no secondary, no rare
+      assert [{81_821, 1}] = Salvage.roll(info(@sword), seq([0.9, 0.0, 0.9, 0.9]))
+      # an excellent item adds 1
+      assert [{81_833, 3}] = Salvage.roll(info(@medium), seq([0.9, 0.99, 0.9, 0.9]))
+      # everything: crit (0.01), count 2, secondary (0.1 < 0.3), rare (0.01 < 0.05): all doubled
+      assert [{81_821, 4}, {81_822, 2}, {81_823, 2}] = Salvage.roll(info(@sword), seq([0.01, 0.99, 0.1, 0.01]))
+    end
+
+    test "the crit chance is the quality's" do
+      assert Salvage.crit_chance(1) == 0.0
+      assert Salvage.crit_chance(2) == 0.0
+      assert Salvage.crit_chance(3) == 0.05
+      assert Salvage.crit_chance(99) == 0.0
+    end
+
+    property "every roll gives positive counts of materials of the item's family and tier" do
+      check all id <- member_of([@light, @medium, @heavy, @sword, @support, @decor]),
+                seed <- list_of(float(min: 0.0, max: 0.999), min_length: 1, max_length: 6) do
+        i = info(id)
+        yield = Salvage.roll(i, seq(seed))
+        {p, s, r} = i.type_id |> Salvage.family() |> Salvage.materials(Salvage.tier_for_level(i.power_level))
+        assert [{^p, count} | rest] = yield
+        assert count >= 1 and count <= 4 * 2
+        assert Enum.all?(rest, fn {item, n} -> item in [s, r] and n in [1, 2] end)
+        assert yield |> Enum.map(&elem(&1, 0)) |> Enum.uniq() |> length() == length(yield)
+      end
+    end
+  end
+
+  describe "the order" do
+    setup do
+      {_account, character} = account_with_character()
+      %{c: %{id: character.id, name: character.name}, cid: character.id}
+    end
+
+    defp give(cid, item_id, count \\ 1) do
+      {:ok, model} = cid |> Inventory.load() |> Inventory.create(item_id, count, :admin)
+      {:ok, _} = Inventory.commit(model)
+    end
+
+    defp count(cid, item_id), do: cid |> Inventory.load() |> Inventory.item_count(item_id)
+    defp guid(cid, item_id), do: cid |> Inventory.load() |> Inventory.items() |> Enum.find(&(&1.item_id == item_id)) |> Map.fetch!(:id)
+
+    defp total(cid, item_id), do: count(cid, item_id) + SupplySatchel.count(SupplySatchel.load(cid), item_id)
+
+    test "the item goes and its materials arrive in the satchel", %{c: c, cid: cid} do
+      give(cid, @sword)
+      assert {:ok, packets, [{81_821, n} | _] = yield} = Salvage.salvage(c, guid(cid, @sword), rand: seq([0.9, 0.5, 0.9, 0.9]))
+      assert n == 2
+      assert count(cid, @sword) == 0
+      assert SupplySatchel.count(SupplySatchel.load(cid), 81_821) == 2
+      assert Enum.any?(packets, &match?(%BezgelorProtocol.Packets.World.ServerItemDelete{reason: :salvage}, &1))
+      assert Enum.any?(packets, &match?(%BezgelorProtocol.Packets.World.Tradeskills.ServerSupplySatchelUpdate{stack_count: 2}, &1))
+      for p <- packets do
+        {op, bin} = BezgelorWorld.Housing.encode(p)
+        assert is_atom(op) and is_binary(bin)
+      end
+
+      assert yield == [{81_821, 2}]
+    end
+
+    test "a stack loses one item; a full satchel slot spills into the bags", %{c: c, cid: cid} do
+      give(cid, @decor, 5)
+      limit = SupplySatchel.limit()
+      {satchel, _, 0} = SupplySatchel.add(%{}, 14_700, limit - 1)
+      BezgelorDb.Tradeskills.put_satchel(cid, satchel)
+
+      assert {:ok, _, [{14_700, 2}]} = Salvage.salvage(c, guid(cid, @decor), rand: seq([0.9, 0.99, 0.9, 0.9]))
+      assert count(cid, @decor) == 4
+      # one went into the satchel (to 250), one into the bags
+      assert SupplySatchel.count(SupplySatchel.load(cid), 14_700) == limit
+      assert count(cid, 14_700) == 1
+    end
+
+    test "refusals change nothing", %{c: c, cid: cid} do
+      give(cid, @junk, 3)
+      assert {:error, :not_salvageable} = Salvage.salvage(c, guid(cid, @junk))
+      assert {:error, :no_item} = Salvage.salvage(c, 999_999_999)
+      assert count(cid, @junk) == 3
+
+      # bags with no room for the materials of a stack that stays: nothing changes
+      give(cid, @decor, 2)
+      for _ <- 1..14, do: give(cid, 1, 1)
+      {satchel, _, 0} = SupplySatchel.add(%{}, 14_700, SupplySatchel.limit())
+      BezgelorDb.Tradeskills.put_satchel(cid, satchel)
+      assert {:error, :item_inventory_full} = Salvage.salvage(c, guid(cid, @decor), rand: seq([0.9, 0.5, 0.9, 0.9]))
+      assert count(cid, @decor) == 2
+      assert count(cid, 14_700) == 0
+    end
+
+    test "conservation: the items that leave and arrive are exactly the item and the rolled yield", %{c: c, cid: cid} do
+      before = for id <- [@light, @medium, @heavy, @sword, @support, @decor], into: %{}, do: {id, 0}
+
+      Enum.reduce(1..24, before, fn i, _acc ->
+        item = Enum.at([@light, @medium, @heavy, @sword, @support, @decor], rem(i, 6))
+        rand_values = [rem(i * 37, 100) / 100, rem(i * 53, 100) / 100, rem(i * 11, 100) / 100, rem(i * 29, 100) / 100]
+        expected = Salvage.roll(info(item), seq(rand_values))
+
+        give(cid, item)
+        held = for {m, _} <- expected, into: %{}, do: {m, total(cid, m)}
+        items_before = count(cid, item)
+
+        assert {:ok, _, ^expected} = Salvage.salvage(c, guid(cid, item), rand: seq(rand_values))
+        assert count(cid, item) == items_before - 1
+
+        for {m, n} <- expected, do: assert(total(cid, m) == held[m] + n)
+        # nothing else appeared
+        before
+      end)
+    end
+  end
+end

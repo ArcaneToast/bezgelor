@@ -11,7 +11,7 @@ defmodule BezgelorWorld.Crafting do
   | | ClientCraftingAdditive per additive | moves the cursor, ServerCraftingCurrentCraft (`add_additive/2`) |
   | | ClientCraftingSimpleCraft (CompleteCraft) | crafts what the cursor landed on: ServerCraftingFinish (`complete/3`) |
   | circuit tradeskill (gear, flag 0x4) | ClientCraftingCraftItemAutoCraft with spellcast id 0 | starts a circuit craft (`start/2`) |
-  | | ClientCraftingComplexCraft (CompleteCraft with the power core and charges) | crafts the base item (`complete/3`); the circuit's stat choices are not modelled yet |
+  | | ClientCraftingComplexCraft (CompleteCraft with the power core and charges) | evaluates the circuit (`Crafting.Circuit`), rolls the failure chance and crafts the item with the chosen properties or its fail output (`complete/3`) |
   | any | ClientCraftingAbandon | forgets the craft in progress |
 
   Every craft is one **work order**, atomic in Postgres: in one transaction
@@ -29,9 +29,9 @@ defmodule BezgelorWorld.Crafting do
   alias BezgelorDb.Repo
   alias BezgelorDb.Tradeskills, as: Db
   alias BezgelorProtocol.Packets.World.Tradeskills, as: P
-  alias BezgelorWorld.Crafting.{Grid, Materials}
+  alias BezgelorWorld.Crafting.{Circuit, Grid, Materials}
   alias BezgelorWorld.{EconomyEvents, Interaction, Inventory, SupplySatchel, Tradeskills}
-  alias BezgelorWorld.Tradeskills.Rules
+  alias BezgelorWorld.Tradeskills.{Modifiers, Rules}
   alias Bezgelor.Events
 
   require Logger
@@ -99,12 +99,26 @@ defmodule BezgelorWorld.Crafting do
         "catalyst_item_id" => Map.get(request, :catalyst_item_id, 0)
       }
 
+      craft = if kind == :circuit, do: put_groups(ctx, schematic, craft), else: craft
       Db.put_current_craft(cid, craft)
       Logger.info("[Crafting] #{ctx.character[:name] || cid} started a #{kind} craft of schematic #{schematic_id}", character_id: cid)
       :telemetry.execute([:bezgelor, :craft, :started], %{count: 1}, %{kind: kind, tradeskill_id: schematic.tradeSkillId})
       {:ok, [current_packet(craft)]}
     else
       {:error, reason} -> refuse(ctx, schematic_id, reason)
+    end
+  end
+
+  # A circuit craft: the server picks each socket's crafting group (stored with
+  # the craft, sent in GlyphData).
+  defp put_groups(ctx, schematic, craft) do
+    case Circuit.item(schematic.item2IdOutput) do
+      nil ->
+        craft
+
+      info ->
+        groups = Circuit.pick_groups(info, modifiers(ctx), schematic.tradeSkillId, rand01(ctx))
+        Map.put(craft, "groups", groups)
     end
   end
 
@@ -122,9 +136,10 @@ defmodule BezgelorWorld.Crafting do
     with %{"kind" => "grid"} = craft <- Db.crafting_state(cid).current_craft || {:error, :no_craft},
          schematic = Data.schematic(craft["schematic_id"]),
          %{} = additive <- Data.additive_for_item(item_id) || {:error, :not_an_additive},
-         :ok <- additive_allowed(schematic, additive, craft),
+         mods = modifiers(ctx),
+         :ok <- additive_allowed(schematic, additive, craft, Modifiers.extra_additives(mods, schematic.tradeSkillId)),
          :ok <- materials_available(cid, Materials.needs([{item_id, 1} | Enum.map(craft["additives"], &{&1, 1})], 1)) do
-      {x, y} = Grid.apply_additive({craft["x"], craft["y"]}, additive)
+      {x, y} = Grid.apply_additive({craft["x"], craft["y"]}, talent_additive(additive, mods, schematic.tradeSkillId), rand(ctx))
       craft = %{craft | "x" => x, "y" => y, "additives" => craft["additives"] ++ [item_id]}
       Db.put_current_craft(cid, craft)
       Logger.debug("[Crafting] Character #{cid} added additive #{item_id}: cursor (#{Float.round(x, 2)}, #{Float.round(y, 2)})")
@@ -135,12 +150,24 @@ defmodule BezgelorWorld.Crafting do
     end
   end
 
-  defp additive_allowed(schematic, additive, craft) do
+  # The additive as the character's talents change it: its vector x potency
+  # (type 15), its spread x the spread bonuses (type 16 below 1), both for the
+  # grid axis it lies on.
+  defp talent_additive(additive, mods, tradeskill_id) do
+    axis = Modifiers.axis({additive.vectorX, additive.vectorY})
+    potency = Modifiers.additive_potency(mods, tradeskill_id, axis)
+    spread = Modifiers.additive_spread(mods, tradeskill_id, axis)
+
+    %{additive | vectorX: additive.vectorX * potency, vectorY: additive.vectorY * potency, radius: additive.radius * spread}
+  end
+
+  defp additive_allowed(schematic, additive, craft, extra_slots) do
     max_additives =
-      case schematic.maxAdditives do
-        0 -> (Data.tradeskill(schematic.tradeSkillId) || %{}) |> Map.get(:maxAdditives, 0)
-        n -> n
-      end
+      extra_slots +
+        case schematic.maxAdditives do
+          0 -> (Data.tradeskill(schematic.tradeSkillId) || %{}) |> Map.get(:maxAdditives, 0)
+          n -> n
+        end
 
     cond do
       additive.tradeSkillId != schematic.tradeSkillId -> {:error, :wrong_tradeskill}
@@ -167,30 +194,133 @@ defmodule BezgelorWorld.Crafting do
          true <- request.schematic_id in [0, schematic_id] || {:error, :schematic_mismatch},
          base = Data.schematic(schematic_id),
          :ok <- check(ctx, base, request.station_unit_id || craft["station_unit_id"]) do
-      {crafted, finish} = outcome(cid, base, craft, kind)
+      with {:ok, plan} <- plan_completion(ctx, kind, base, craft, request) do
+        order = Map.merge(%{base: base, count: 1, kind: kind}, plan)
 
-      extras =
-        Enum.map(craft["additives"], &{&1, 1}) ++
-          catalyst_extra(craft["catalyst_item_id"]) ++
-          power_core_extra(cid, Map.get(request, :power_core_item_id, 0))
+        case work_order(ctx, order) do
+          {:ok, packets} ->
+            Db.put_current_craft(cid, nil)
+            {:ok, packets}
 
-      case work_order(ctx, %{schematic: crafted, base: base, count: 1, extras: extras, kind: kind, finish: finish}) do
-        {:ok, packets} ->
-          Db.put_current_craft(cid, nil)
-          {:ok, packets}
-
-        error ->
-          error
+          error ->
+            error
+        end
+      else
+        {:error, reason} -> refuse(ctx, schematic_id, reason)
       end
     else
       {:error, reason} -> refuse(ctx, Map.get(request, :schematic_id, 0), reason)
     end
   end
 
-  # What a grid craft lands on (and the discovery it makes); circuit crafts the base.
-  defp outcome(_cid, base, _craft, :circuit), do: {base, %{hot_or_cold: Grid.success(), direction: 0, discovered: nil}}
+  # What a completion makes: the schematic crafted (a grid variant, the fail
+  # output of a failed circuit), the extras taken (additives, catalyst, power
+  # core), the item state (circuit choices) and how it ended.
+  defp plan_completion(ctx, :grid, base, craft, _request) do
+    {crafted, finish} = outcome(ctx.character.id, base, craft, :grid, modifiers(ctx))
 
-  defp outcome(cid, base, craft, :grid) do
+    extras = used_additives(ctx, base, craft["additives"]) ++ catalyst_extra(craft["catalyst_item_id"])
+    {:ok, %{schematic: crafted, extras: extras, finish: finish, result: :pass, attrs: %{}}}
+  end
+
+  defp plan_completion(ctx, :circuit, base, craft, request) do
+    finish = %{hot_or_cold: Grid.success(), direction: 0, discovered: nil}
+    core_id = Map.get(request, :power_core_item_id, 0)
+
+    case Circuit.item(base.item2IdOutput) do
+      nil ->
+        # An output without sockets: the base item (a power core is taken if offered)
+        {:ok, %{schematic: base, extras: power_core_extra(ctx.character.id, core_id), finish: finish, result: :pass, attrs: %{}}}
+
+      info ->
+        circuit_completion(ctx, base, info, craft, request, finish)
+    end
+  end
+
+  defp circuit_completion(ctx, base, info, craft, request, finish) do
+    cid = ctx.character.id
+    mods = modifiers(ctx)
+    ts = base.tradeSkillId
+    universal? = Data.one_use?(base) and base.tier == 0
+
+    with {:ok, core_id} <- check_core(cid, core_item(request), universal?) do
+      {quality, level} = if core_id == 0, do: {0, 0}, else: Circuit.core_stats(core_id)
+
+      spec = %{
+        info: info,
+        mods: mods,
+        tradeskill_id: ts,
+        groups: craft["groups"] || [],
+        props: props_from_stats(request.temp),
+        charges: Enum.map(request.charge_counts, &signed32/1),
+        apsp: request.ap_sp_split_delta,
+        core_quality: quality,
+        universal?: universal?
+      }
+
+      with {:ok, result} <- Circuit.evaluate(spec) do
+        failed? = Circuit.fails?(result.fail_chance, rand(ctx))
+
+        Logger.info(
+          "[Crafting] circuit craft of schematic #{base.id} by #{ctx.character[:name] || cid}: " <>
+            "crafted/budget #{Float.round(result.crafted / result.budget, 3)}, " <>
+            "fail chance #{Float.round(result.fail_chance * 100, 1)}% (cap #{Float.round(result.fail_cap * 100, 1)}%), " <>
+            "#{if failed?, do: "FAILED", else: "ok"}, core #{core_id} (quality #{quality}, level #{level})",
+          character_id: cid
+        )
+
+        extras = if core_id == 0, do: [], else: [{core_id, 1}]
+
+        if failed? do
+          fail_item = %{base | item2IdOutput: base.item2IdOutputFail, outputCount: 1}
+          {:ok, %{schematic: fail_item, extras: extras, finish: finish, result: :fail, attrs: %{}, circuit: result}}
+        else
+          maker = if Modifiers.any?(mods, 13, ts), do: ctx.character[:name]
+          data = Circuit.crafted_data(spec, result, core: core_id, level: level, maker: maker)
+          {:ok, %{schematic: base, extras: extras, finish: finish, result: :pass, attrs: %{circuit: data}, circuit: result}}
+        end
+      end
+    end
+  end
+
+  defp core_item(request), do: Map.get(request, :power_core_item_id, 0)
+
+  # A power core is needed except for universal schematics; it must be one the
+  # character owns.
+  defp check_core(_cid, 0, true), do: {:ok, 0}
+  defp check_core(_cid, 0, false), do: {:error, :no_power_core}
+
+  defp check_core(cid, core_id, _universal?) do
+    cond do
+      not Circuit.power_core?(core_id) -> {:error, :not_a_power_core}
+      materials_available(cid, [{core_id, 1}]) != :ok -> {:error, :missing_power_core}
+      true -> {:ok, core_id}
+    end
+  end
+
+  # CraftStats (the client's 64-bit "temp"): the property chosen for each
+  # socket in bytes 0-4.
+  defp props_from_stats(stats), do: for(i <- 0..4, do: Bitwise.band(Bitwise.bsr(stats, 8 * i), 0xFF))
+
+  defp signed32(n) when n >= 0x80000000, do: n - 0x100000000
+  defp signed32(n), do: n
+
+  # The additives a grid craft uses up: all of them, except that a talent that
+  # lowers an additive's cost (type 14, a multiplier below 1) keeps it with the
+  # complementary chance (designed reading: the cost is the expected use).
+  defp used_additives(ctx, base, additives) do
+    mods = modifiers(ctx)
+    rand = rand(ctx)
+
+    for item <- additives,
+        additive = Data.additive_for_item(item),
+        keep = 1.0 - Modifiers.additive_cost(mods, base.tradeSkillId, Modifiers.axis({additive.vectorX, additive.vectorY})),
+        keep <= 0.0 or rand.() > keep,
+        do: {item, 1}
+  end
+
+  # What a grid craft lands on (and the discovery it makes).
+  defp outcome(cid, base, craft, :grid, mods) do
     tradeskills = Tradeskills.list(cid)
     stored = Db.list_schematics(cid)
     children = Data.variants(base.id)
@@ -209,6 +339,13 @@ defmodule BezgelorWorld.Crafting do
 
     known? = &Tradeskills.knows?(tradeskills, stored, &1)
     cursor = {craft["x"], craft["y"]}
+
+    # Talents change the targets' size (types 16, 17, 20)
+    children =
+      Enum.map(children, fn child ->
+        axis = if c = centre.(child), do: Modifiers.axis(c), else: 0
+        %{child | radius: child.radius * Modifiers.target_radius(mods, base.tradeSkillId, axis, Data.discoverable?(child))}
+      end)
 
     case Grid.result(cursor, children, known?, centre) do
       {:known, child} ->
@@ -255,8 +392,23 @@ defmodule BezgelorWorld.Crafting do
   # count, extras ([{item_id, n}] taken once), kind, finish (grid result info).
   defp work_order(%{character: %{id: cid}} = ctx, order) do
     output_item = order.schematic.item2IdOutput
-    output_count = max(order.schematic.outputCount, 1) * order.count
-    needs = Materials.needs(Data.materials(order.base), order.count)
+    ts = order.base.tradeSkillId
+    mods = modifiers(ctx)
+    item_type = Data.item_type(output_item)
+
+    # Talents: cheaper materials (type 6), a chance a craft costs nothing of
+    # a type (11), more output (10); decided per craft, once.
+    per_craft = Modifiers.reduce_materials(Data.materials(order.base), mods, ts, item_type, &Data.item_type/1)
+
+    {needs, returned} =
+      Enum.reduce(1..order.count, {[], []}, fn _, {needs, returned} ->
+        free = Modifiers.free_materials(per_craft, mods, ts, item_type, &Data.item_type/1, rand(ctx))
+        {needs ++ Enum.reject(per_craft, fn {item, _} -> item in free end), returned ++ free}
+      end)
+
+    needs = Materials.needs(needs, 1)
+    order = Map.put(order, :returned, returned)
+    output_count = Modifiers.output_count(mods, ts, item_type, max(order.schematic.outputCount, 1)) * order.count
     all_needs = merge_needs(needs, order.extras)
 
     result =
@@ -269,7 +421,7 @@ defmodule BezgelorWorld.Crafting do
         with {:ok, plan} <- Materials.plan(all_needs, bags, satchel, &SupplySatchel.material_id/1),
              {:ok, satchel2} <- take_satchel(satchel, plan.satchel),
              model = Enum.reduce(plan.bags, model, fn {item, n}, m -> Inventory.remove_count(m, item, n, :craft) end),
-             {:ok, model} <- create_output(model, output_item, output_count),
+             {:ok, model} <- create_output(model, output_item, output_count, Map.get(order, :attrs, %{})),
              {:ok, packets} <- Inventory.commit(model, emit: false) do
           satchel_packets = SupplySatchel.save(cid, satchel, satchel2)
           %{model: model, plan: plan, packets: packets ++ satchel_packets}
@@ -291,15 +443,24 @@ defmodule BezgelorWorld.Crafting do
     satchel_deltas = for {material, n} <- plan.satchel, do: {material_item(material), -n}
     EconomyEvents.items(cid, merge_deltas(Inventory.item_deltas(model) ++ satchel_deltas), :craft)
 
-    # Crafted items count for the tradeskill achievements (type 35)
-    if output_item != 0, do: BezgelorWorld.Progress.publish(cid, {:craft, output_item, output_count})
+    result = Map.get(order, :result, :pass)
+
+    # Crafted items count for the tradeskill achievements (type 35); a failed craft's scrap does not
+    if output_item != 0 and result == :pass do
+      BezgelorWorld.Progress.publish(cid, {:craft, output_item, output_count})
+      # Tradeskill quests (CraftSchematic, ObtainSchematic, CollectItem objectives)
+      BezgelorWorld.Tradeskills.QuestHooks.crafted(Map.get(ctx, :session, %{}), order.base.id, order.schematic.id, order.count)
+    end
 
     finish = Map.get(order, :finish)
     discovery_packets = discover(cid, finish)
     ts = order.base.tradeSkillId
-    {xp, xp_packets} = Tradeskills.award_xp(cid, ts, Rules.craft_xp(order.base, :pass) * order.count, :craft)
+    mods = modifiers(ctx)
+    xp_mult = Modifiers.xp_multiplier(mods, ts, Data.item_type(order.base.item2IdOutput), result)
+    base_xp = Rules.craft_xp(order.base, result) * order.count
+    {xp, xp_packets} = Tradeskills.award_xp(cid, ts, Modifiers.scale_xp(base_xp, xp_mult), if(result == :fail, do: :fail, else: :craft))
 
-    Events.emit(:craft_completed, %{
+    event_fields = %{
       character_id: cid,
       schematic_id: order.base.id,
       tradeskill_id: ts,
@@ -307,45 +468,45 @@ defmodule BezgelorWorld.Crafting do
       count: output_count,
       materials: Enum.map(needs, fn {item, n} -> [item, n] end),
       xp: xp,
-      variant_schematic_id: if(order.schematic.id != order.base.id, do: order.schematic.id),
-      additives: Enum.flat_map(order.extras, fn {item, _} -> [item] end)
-    })
+      additives: Enum.flat_map(order.extras, fn {item, _} -> [item] end),
+      returned: Map.get(order, :returned, [])
+    }
 
-    :telemetry.execute([:bezgelor, :craft, :completed], %{count: order.count, xp: xp}, %{kind: order.kind, tradeskill_id: ts})
+    case result do
+      :pass ->
+        Events.emit(:craft_completed, Map.put(event_fields, :variant_schematic_id, if(order.schematic.id != order.base.id, do: order.schematic.id)))
+
+      :fail ->
+        circuit = Map.get(order, :circuit, %{})
+        Events.emit(:craft_failed, Map.merge(event_fields, %{kind: order.kind, fail_chance: Map.get(circuit, :fail_chance)}))
+    end
+
+    if result == :pass do
+      :telemetry.execute([:bezgelor, :craft, :completed], %{count: order.count, xp: xp}, %{kind: order.kind, tradeskill_id: ts})
+    else
+      :telemetry.execute([:bezgelor, :craft, :failed], %{count: order.count, xp: xp}, %{kind: order.kind, tradeskill_id: ts})
+    end
 
     Logger.info(
-      "[Crafting] #{ctx.character[:name] || cid} crafted #{output_count} x item #{output_item} " <>
+      "[Crafting] #{ctx.character[:name] || cid} #{if result == :pass, do: "crafted", else: "FAILED a craft, got"} #{output_count} x item #{output_item} " <>
         "(schematic #{order.schematic.id}, #{order.kind}), #{xp} XP",
       character_id: cid
     )
 
-    finish_packets =
-      if order.kind in [:grid, :circuit] do
-        [
-          %P.ServerCraftingFinish{
-            pass: true,
-            schematic_id: order.schematic.id,
-            item_id: output_item,
-            hot_or_cold: finish.hot_or_cold,
-            direction: finish.direction,
-            earned_xp: xp,
-            materials_returned: []
-          }
-        ]
-      else
-        [
-          %P.ServerCraftingFinish{
-            pass: true,
-            schematic_id: order.schematic.id,
-            item_id: output_item,
-            hot_or_cold: Grid.success(),
-            direction: 0,
-            earned_xp: xp
-          }
-        ]
-      end
+    {hot_or_cold, direction} =
+      if order.kind in [:grid, :circuit], do: {finish.hot_or_cold, finish.direction}, else: {Grid.success(), 0}
 
-    {:ok, packets ++ discovery_packets ++ xp_packets ++ finish_packets}
+    finish_packet = %P.ServerCraftingFinish{
+      pass: result == :pass,
+      schematic_id: order.schematic.id,
+      item_id: output_item,
+      hot_or_cold: hot_or_cold,
+      direction: direction,
+      earned_xp: xp,
+      materials_returned: Enum.uniq(Map.get(order, :returned, []))
+    }
+
+    {:ok, packets ++ discovery_packets ++ xp_packets ++ [finish_packet]}
   end
 
   defp discover(_cid, nil), do: []
@@ -434,6 +595,14 @@ defmodule BezgelorWorld.Crafting do
 
   # -- helpers ---------------------------------------------------------------------
 
+  # The character's tradeskill bonuses (tests put `modifiers:` in the ctx) and the
+  # random source for the rolls (`rand:` in the ctx, a float in (0, 1]).
+  defp modifiers(%{modifiers: mods}), do: mods
+  defp modifiers(%{character: %{id: cid}}), do: Tradeskills.modifiers(cid)
+  defp rand(ctx), do: Map.get(ctx, :rand, &:rand.uniform/0)
+  # A float in [0, 1) for picks.
+  defp rand01(ctx), do: Map.get(ctx, :rand01, &:rand.uniform/0)
+
   defp catalyst_extra(id) when is_integer(id) and id > 0, do: [{id, 1}]
   defp catalyst_extra(_), do: []
 
@@ -462,8 +631,8 @@ defmodule BezgelorWorld.Crafting do
     end)
   end
 
-  defp create_output(model, 0, _count), do: {:ok, model}
-  defp create_output(model, item_id, count), do: Inventory.create(model, item_id, count, :craft)
+  defp create_output(model, 0, _count, _attrs), do: {:ok, model}
+  defp create_output(model, item_id, count, attrs), do: Inventory.create(model, item_id, count, :craft, attrs: attrs)
 
   defp material_item(material_id) do
     case Data.material(material_id) do
@@ -483,6 +652,7 @@ defmodule BezgelorWorld.Crafting do
       schematic_count: 1,
       additive_count: length(craft["additives"]),
       item_id: craft["catalyst_item_id"] || 0,
+      glyph_data: if(craft["groups"], do: Circuit.glyph_data(craft["groups"]), else: 0),
       discovery_x: craft["x"] * 1.0,
       discovery_y: craft["y"] * 1.0
     }

@@ -53,4 +53,23 @@ defmodule BezgelorData.TradeskillsTest do
     additive_item = Enum.find(BezgelorData.Store.list(:item_tradeskill), &(&1.tradeskillAdditiveId != 0))
     assert %{vectorX: _, vectorY: _} = Tradeskills.additive_for_item(additive_item.id)
   end
+
+  test "bonus rows give effects with their objects; achievements grant some" do
+    assert [%{type: 8, tradeskill_id: 1, value: 10.0}, %{type: 13}] = Tradeskills.bonus_entries(359)
+    assert [] = Tradeskills.bonus_entries(0)
+    # Technologist's extra catalyst is granted by achievement 1470
+    assert 283 in Tradeskills.achievement_bonuses(1470)
+    assert Tradeskills.achievement_bonus_rows() != []
+    assert Tradeskills.item_type(81_821) == 197
+  end
+
+  test "salvage: an item type at a power level, or a named exception; qualities and rune sockets" do
+    assert Tradeskills.salvageable?(5465, 51, 10)
+    refute Tradeskills.salvageable?(5465, 51, 4)
+    refute Tradeskills.salvageable?(14_426, 221, 1)
+    assert Tradeskills.salvageable?(12_843, 199, 10)
+    assert %{flags: 0} = Tradeskills.salvage_exception(12_843)
+    assert %{salvageCritChance: 0.05, defaultRunes: 1, maxRunes: 2} = Tradeskills.item_quality(3)
+    assert %{definedSocketCount: 2, definedSocketType00: 7} = Tradeskills.rune_instance(2)
+  end
 end

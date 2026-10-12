@@ -62,11 +62,11 @@ defmodule BezgelorWorld.Quest.QuestLog do
   @currency_credits 1
   @reward_item 1
   @reward_money 3
+  # Tradeskill experience: objectId = a TradeskillTier (its tradeskill gets the XP), objectAmount = the XP
+  # (the 681 tradeskill quests, "work orders", carry it)
+  @reward_tradeskill_xp 4
   # Reputation rewards (type 2) are folded into Info.reward_reputations/1 with the Quest2 columns
   @reward_reputation 2
-
-  # QuestObjectiveType CollectItem
-  @collect_item 4
 
   @active_states [@accepted, @achieved]
   @inactive_states [@botched, @mentioned, @ignored]
@@ -585,7 +585,7 @@ defmodule BezgelorWorld.Quest.QuestLog do
       # Pushed items, and the items CollectItem objectives gathered for the
       # receiver (a design: NexusForever doesn't take them; quests ask for them
       # to be brought, and they're quest items).
-      collected = for o <- info.objectives, o.type == @collect_item, do: {o.data, o.count}
+      collected = for o <- info.objectives, item = Info.collect_item(o), item != nil, do: {item, o.count}
 
       reclaim =
         for {item_id, count} <- Info.pushed_items(info) ++ collected,
@@ -675,6 +675,7 @@ defmodule BezgelorWorld.Quest.QuestLog do
     case Map.get(entry, :quest2RewardTypeId) do
       @reward_item -> [{:item, entry.objectId, entry.objectAmount}]
       @reward_money -> [{:currency, entry.objectId, entry.objectAmount}]
+      @reward_tradeskill_xp -> [{:tradeskill_xp, entry.objectId, entry.objectAmount}]
       @reward_reputation -> []
       other -> [{:unhandled_reward, other, entry.id}]
     end

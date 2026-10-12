@@ -43,10 +43,10 @@ defmodule BezgelorWorld.Tradeskills.FlowTest do
 
   describe "learning" do
     test "world entry grants the hobbies and sends ProfessionsLoad", %{cid: cid} do
-      assert [%P.ServerProfessionsLoad{professions: profs, relearn_cooldown: 0}] = Tradeskills.enter_world(cid)
+      assert [%P.ServerProfessionsLoad{professions: profs, relearn_cooldown: 0}, %P.ServerProfessionModifiers{}] = Tradeskills.enter_world(cid)
       assert Enum.map(profs, & &1.tradeskill_id) == [2, 20, 22]
       # idempotent
-      [%P.ServerProfessionsLoad{professions: again}] = Tradeskills.enter_world(cid)
+      [%P.ServerProfessionsLoad{professions: again}, _] = Tradeskills.enter_world(cid)
       assert length(again) == 3
     end
 
@@ -135,6 +135,87 @@ defmodule BezgelorWorld.Tradeskills.FlowTest do
     end
   end
 
+  describe "talent bonuses" do
+    # Technologist 2958: 2 Standard Omni-Plasm (satchel) + 5 Yellowbell -> 5 Yellowbell Serum (14_978), 10 XP per craft
+    setup %{character: c, cid: cid} do
+      {:ok, _} = Tradeskills.learn(c, @technologist, 0)
+      Tradeskills.enter_world(cid)
+      :ok
+    end
+
+    defp entry(type, attrs \\ %{}) do
+      Map.merge(%{bonus_id: 0, type: type, tradeskill_id: @technologist, item_type_id: 0, material_type_id: 0, value: 1.0, int: 0}, attrs)
+    end
+
+    test "cheaper materials, more output and more XP, conserving what is consumed", %{character: c, cid: cid} do
+      {satchel, _, 0} = SupplySatchel.add(%{}, 14_781, 10)
+      Db.put_satchel(cid, satchel)
+      give(cid, 14_426, 12)
+      yellowbell_type = BezgelorData.Tradeskills.item_type(14_426)
+
+      mods = [
+        # Yellowbell costs 2 less per craft (5 -> 3), output x2, XP x1.5
+        entry(6, %{value: 2.0, material_type_id: yellowbell_type}),
+        entry(10, %{value: 2.0}),
+        entry(5, %{value: 1.5})
+      ]
+
+      assert {:ok, packets} = Crafting.auto_craft(Map.put(ctx(c), :modifiers, mods), %{schematic_id: 2958, station_unit_id: 1, count: 2})
+      encodes!(packets)
+      assert count(cid, 14_426) == 12 - 2 * 3
+      assert SupplySatchel.count(SupplySatchel.load(cid), 14_781) == 6
+      assert count(cid, 14_978) == 2 * 10
+      # 2 crafts x 10 XP x 1.5
+      assert %{xp: 30} = Enum.find(Tradeskills.list(cid), &(&1.tradeskill_id == @technologist))
+    end
+
+    test "a free roll costs nothing of its type and reports the material returned", %{character: c, cid: cid} do
+      {satchel, _, 0} = SupplySatchel.add(%{}, 14_781, 10)
+      Db.put_satchel(cid, satchel)
+      give(cid, 14_426, 5)
+      omni_type = BezgelorData.Tradeskills.item_type(14_781)
+      mods = [entry(11, %{value: 0.5, material_type_id: omni_type})]
+
+      always = ctx(c) |> Map.put(:modifiers, mods) |> Map.put(:rand, fn -> 0.1 end)
+      assert {:ok, packets} = Crafting.auto_craft(always, %{schematic_id: 2958, station_unit_id: 1, count: 1})
+      assert SupplySatchel.count(SupplySatchel.load(cid), 14_781) == 10
+      assert count(cid, 14_426) == 0
+      assert Enum.any?(packets, &match?(%P.ServerCraftingFinish{materials_returned: [14_781]}, &1))
+
+      # never: the omni-plasm is taken
+      give(cid, 14_426, 5)
+      never = ctx(c) |> Map.put(:modifiers, mods) |> Map.put(:rand, fn -> 0.9 end)
+      assert {:ok, _} = Crafting.auto_craft(never, %{schematic_id: 2958, station_unit_id: 1, count: 1})
+      assert SupplySatchel.count(SupplySatchel.load(cid), 14_781) == 8
+    end
+
+    test "talents come from the picks and reach the client as ServerProfessionModifiers", %{character: c, cid: cid} do
+      # Weaponsmith talent tier 1 (3 points): 359 failure rate, 360 charge range, 361 maximum overcharge
+      {:ok, _} = Tradeskills.learn(c, @weaponsmith, 0)
+      assert Tradeskills.modifiers(cid) == []
+
+      Db.put_tradeskill(cid, @weaponsmith, %{talent_points: 3})
+      assert {:ok, packets} = Tradeskills.pick_talent(c, @weaponsmith, 359)
+      assert %P.ServerProfessionModifiers{modifiers: mods} = Enum.find(packets, &match?(%P.ServerProfessionModifiers{}, &1))
+      assert Enum.sort(Enum.map(mods, & &1.type)) == [8, 13]
+      assert Enum.all?(Tradeskills.modifiers(cid), &(&1.bonus_id == 359))
+      encodes!(packets)
+
+      Db.put_tradeskill(cid, @weaponsmith, %{active: false})
+      assert Tradeskills.modifiers(cid) == []
+      Db.put_tradeskill(cid, @weaponsmith, %{active: true})
+
+      {:ok, _} = BezgelorDb.Inventory.modify_currency(cid, :crafting_vouchers, 1_000)
+      assert {:ok, packets} = Tradeskills.reset_talents(c, @weaponsmith)
+      assert %P.ServerProfessionModifiers{modifiers: []} = Enum.find(packets, &match?(%P.ServerProfessionModifiers{}, &1))
+      assert Tradeskills.modifiers(cid) == []
+    end
+
+    test "world entry sends the modifiers after the professions", %{cid: cid} do
+      assert [%P.ServerProfessionsLoad{}, %P.ServerProfessionModifiers{modifiers: []}] = Tradeskills.enter_world(cid)
+    end
+  end
+
   describe "grid crafts (cooking)" do
     # Cooking 1098 (taught): 2 Shellark Meat + 2 Stoutroot -> 3 x 18520; variant 1099 is discoverable.
     setup %{cid: cid} do
@@ -195,22 +276,6 @@ defmodule BezgelorWorld.Tradeskills.FlowTest do
     end
   end
 
-  describe "circuit crafts (weaponsmith)" do
-    test "start and complete crafts the base item", %{character: c, cid: cid} do
-      {:ok, _} = Tradeskills.learn(c, @weaponsmith, 0)
-      # 5599: 4 Iron Chunk + 2 Iron Wiring -> 81281
-      give(cid, 81_821, 4)
-      give(cid, 81_866, 2)
-      assert {:ok, [%P.ServerCraftingCurrentCraft{schematic_id: 5599}]} =
-               Crafting.auto_craft(ctx(c), %{spellcast_id: 0, schematic_id: 5599, station_unit_id: 1, count: 1})
-
-      assert {:ok, packets} = Crafting.complete(ctx(c), :circuit, %{schematic_id: 5599, station_unit_id: 1, power_core_item_id: 0})
-      assert %P.ServerCraftingFinish{pass: true, item_id: 81_281, earned_xp: 10} = List.last(packets)
-      assert count(cid, 81_281) == 1
-      assert count(cid, 81_821) == 0
-    end
-  end
-
   describe "supply satchel moves" do
     test "to the satchel and back", %{character: c, cid: cid} do
       give(cid, 81_821, 30)
@@ -246,13 +311,18 @@ defmodule BezgelorWorld.Tradeskills.FlowTest do
       {:ok, _} = Tradeskills.learn(c, @weaponsmith, 0)
       assert {:error, :not_enough_points} = Tradeskills.pick_talent(c, @weaponsmith, 360)
       Db.put_tradeskill(cid, @weaponsmith, %{talent_points: 3})
-      assert {:ok, [%P.ServerProfessionUpdate{profession: %{talents: [360 | _]}} = u]} = Tradeskills.pick_talent(c, @weaponsmith, 360)
+      assert {:ok, [%P.ServerProfessionUpdate{profession: %{talents: [360 | _]}} = u, %P.ServerProfessionModifiers{}]} = Tradeskills.pick_talent(c, @weaponsmith, 360)
       encodes!([u])
       assert {:error, :insufficient_funds} = Tradeskills.reset_talents(c, @weaponsmith)
-      {:ok, _} = BezgelorDb.Inventory.modify_currency(cid, :gold, 150)
+      # Resetting costs crafting vouchers (the tier's respecCost: 100 for the Weaponsmith's first tier)
+      {:ok, _} = BezgelorDb.Inventory.modify_currency(cid, :gold, 10_000)
+      assert {:error, :insufficient_funds} = Tradeskills.reset_talents(c, @weaponsmith)
+      {:ok, _} = BezgelorDb.Inventory.modify_currency(cid, :crafting_vouchers, 150)
       assert {:ok, packets} = Tradeskills.reset_talents(c, @weaponsmith)
       encodes!(packets)
-      assert BezgelorDb.Inventory.get_currency(cid, :gold) == 50
+      assert Enum.any?(packets, &match?(%BezgelorProtocol.Packets.World.ServerCombatReward{stat: 3, new_value: 50}, &1))
+      assert BezgelorDb.Inventory.get_currency(cid, :crafting_vouchers) == 50
+      assert BezgelorDb.Inventory.get_currency(cid, :gold) == 10_000
       assert %{talents: []} = Enum.find(Tradeskills.list(cid), &(&1.tradeskill_id == @weaponsmith))
     end
   end
