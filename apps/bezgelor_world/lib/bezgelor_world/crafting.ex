@@ -31,7 +31,7 @@ defmodule BezgelorWorld.Crafting do
   alias BezgelorProtocol.Packets.World.Tradeskills, as: P
   alias BezgelorWorld.Crafting.{Grid, Materials}
   alias BezgelorWorld.{EconomyEvents, Interaction, Inventory, SupplySatchel, Tradeskills}
-  alias BezgelorWorld.Tradeskills.Rules
+  alias BezgelorWorld.Tradeskills.{Modifiers, Rules}
   alias Bezgelor.Events
 
   require Logger
@@ -122,9 +122,10 @@ defmodule BezgelorWorld.Crafting do
     with %{"kind" => "grid"} = craft <- Db.crafting_state(cid).current_craft || {:error, :no_craft},
          schematic = Data.schematic(craft["schematic_id"]),
          %{} = additive <- Data.additive_for_item(item_id) || {:error, :not_an_additive},
-         :ok <- additive_allowed(schematic, additive, craft),
+         mods = modifiers(ctx),
+         :ok <- additive_allowed(schematic, additive, craft, Modifiers.extra_additives(mods, schematic.tradeSkillId)),
          :ok <- materials_available(cid, Materials.needs([{item_id, 1} | Enum.map(craft["additives"], &{&1, 1})], 1)) do
-      {x, y} = Grid.apply_additive({craft["x"], craft["y"]}, additive)
+      {x, y} = Grid.apply_additive({craft["x"], craft["y"]}, talent_additive(additive, mods, schematic.tradeSkillId), rand(ctx))
       craft = %{craft | "x" => x, "y" => y, "additives" => craft["additives"] ++ [item_id]}
       Db.put_current_craft(cid, craft)
       Logger.debug("[Crafting] Character #{cid} added additive #{item_id}: cursor (#{Float.round(x, 2)}, #{Float.round(y, 2)})")
@@ -135,12 +136,24 @@ defmodule BezgelorWorld.Crafting do
     end
   end
 
-  defp additive_allowed(schematic, additive, craft) do
+  # The additive as the character's talents change it: its vector x potency
+  # (type 15), its spread x the spread bonuses (type 16 below 1), both for the
+  # grid axis it lies on.
+  defp talent_additive(additive, mods, tradeskill_id) do
+    axis = Modifiers.axis({additive.vectorX, additive.vectorY})
+    potency = Modifiers.additive_potency(mods, tradeskill_id, axis)
+    spread = Modifiers.additive_spread(mods, tradeskill_id, axis)
+
+    %{additive | vectorX: additive.vectorX * potency, vectorY: additive.vectorY * potency, radius: additive.radius * spread}
+  end
+
+  defp additive_allowed(schematic, additive, craft, extra_slots) do
     max_additives =
-      case schematic.maxAdditives do
-        0 -> (Data.tradeskill(schematic.tradeSkillId) || %{}) |> Map.get(:maxAdditives, 0)
-        n -> n
-      end
+      extra_slots +
+        case schematic.maxAdditives do
+          0 -> (Data.tradeskill(schematic.tradeSkillId) || %{}) |> Map.get(:maxAdditives, 0)
+          n -> n
+        end
 
     cond do
       additive.tradeSkillId != schematic.tradeSkillId -> {:error, :wrong_tradeskill}
@@ -167,10 +180,10 @@ defmodule BezgelorWorld.Crafting do
          true <- request.schematic_id in [0, schematic_id] || {:error, :schematic_mismatch},
          base = Data.schematic(schematic_id),
          :ok <- check(ctx, base, request.station_unit_id || craft["station_unit_id"]) do
-      {crafted, finish} = outcome(cid, base, craft, kind)
+      {crafted, finish} = outcome(cid, base, craft, kind, modifiers(ctx))
 
       extras =
-        Enum.map(craft["additives"], &{&1, 1}) ++
+        used_additives(ctx, base, craft["additives"]) ++
           catalyst_extra(craft["catalyst_item_id"]) ++
           power_core_extra(cid, Map.get(request, :power_core_item_id, 0))
 
@@ -187,10 +200,24 @@ defmodule BezgelorWorld.Crafting do
     end
   end
 
-  # What a grid craft lands on (and the discovery it makes); circuit crafts the base.
-  defp outcome(_cid, base, _craft, :circuit), do: {base, %{hot_or_cold: Grid.success(), direction: 0, discovered: nil}}
+  # The additives a grid craft uses up: all of them, except that a talent that
+  # lowers an additive's cost (type 14, a multiplier below 1) keeps it with the
+  # complementary chance (designed reading: the cost is the expected use).
+  defp used_additives(ctx, base, additives) do
+    mods = modifiers(ctx)
+    rand = rand(ctx)
 
-  defp outcome(cid, base, craft, :grid) do
+    for item <- additives,
+        additive = Data.additive_for_item(item),
+        keep = 1.0 - Modifiers.additive_cost(mods, base.tradeSkillId, Modifiers.axis({additive.vectorX, additive.vectorY})),
+        keep <= 0.0 or rand.() > keep,
+        do: {item, 1}
+  end
+
+  # What a grid craft lands on (and the discovery it makes); circuit crafts the base.
+  defp outcome(_cid, base, _craft, :circuit, _mods), do: {base, %{hot_or_cold: Grid.success(), direction: 0, discovered: nil}}
+
+  defp outcome(cid, base, craft, :grid, mods) do
     tradeskills = Tradeskills.list(cid)
     stored = Db.list_schematics(cid)
     children = Data.variants(base.id)
@@ -209,6 +236,13 @@ defmodule BezgelorWorld.Crafting do
 
     known? = &Tradeskills.knows?(tradeskills, stored, &1)
     cursor = {craft["x"], craft["y"]}
+
+    # Talents change the targets' size (types 16, 17, 20)
+    children =
+      Enum.map(children, fn child ->
+        axis = if c = centre.(child), do: Modifiers.axis(c), else: 0
+        %{child | radius: child.radius * Modifiers.target_radius(mods, base.tradeSkillId, axis, Data.discoverable?(child))}
+      end)
 
     case Grid.result(cursor, children, known?, centre) do
       {:known, child} ->
@@ -255,8 +289,23 @@ defmodule BezgelorWorld.Crafting do
   # count, extras ([{item_id, n}] taken once), kind, finish (grid result info).
   defp work_order(%{character: %{id: cid}} = ctx, order) do
     output_item = order.schematic.item2IdOutput
-    output_count = max(order.schematic.outputCount, 1) * order.count
-    needs = Materials.needs(Data.materials(order.base), order.count)
+    ts = order.base.tradeSkillId
+    mods = modifiers(ctx)
+    item_type = Data.item_type(output_item)
+
+    # Talents: cheaper materials (type 6), a chance a craft costs nothing of
+    # a type (11), more output (10); decided per craft, once.
+    per_craft = Modifiers.reduce_materials(Data.materials(order.base), mods, ts, item_type, &Data.item_type/1)
+
+    {needs, returned} =
+      Enum.reduce(1..order.count, {[], []}, fn _, {needs, returned} ->
+        free = Modifiers.free_materials(per_craft, mods, ts, item_type, &Data.item_type/1, rand(ctx))
+        {needs ++ Enum.reject(per_craft, fn {item, _} -> item in free end), returned ++ free}
+      end)
+
+    needs = Materials.needs(needs, 1)
+    order = Map.put(order, :returned, returned)
+    output_count = Modifiers.output_count(mods, ts, item_type, max(order.schematic.outputCount, 1)) * order.count
     all_needs = merge_needs(needs, order.extras)
 
     result =
@@ -297,7 +346,9 @@ defmodule BezgelorWorld.Crafting do
     finish = Map.get(order, :finish)
     discovery_packets = discover(cid, finish)
     ts = order.base.tradeSkillId
-    {xp, xp_packets} = Tradeskills.award_xp(cid, ts, Rules.craft_xp(order.base, :pass) * order.count, :craft)
+    mods = modifiers(ctx)
+    xp_mult = Modifiers.xp_multiplier(mods, ts, Data.item_type(output_item), :pass)
+    {xp, xp_packets} = Tradeskills.award_xp(cid, ts, Modifiers.scale_xp(Rules.craft_xp(order.base, :pass) * order.count, xp_mult), :craft)
 
     Events.emit(:craft_completed, %{
       character_id: cid,
@@ -308,7 +359,8 @@ defmodule BezgelorWorld.Crafting do
       materials: Enum.map(needs, fn {item, n} -> [item, n] end),
       xp: xp,
       variant_schematic_id: if(order.schematic.id != order.base.id, do: order.schematic.id),
-      additives: Enum.flat_map(order.extras, fn {item, _} -> [item] end)
+      additives: Enum.flat_map(order.extras, fn {item, _} -> [item] end),
+      returned: Map.get(order, :returned, [])
     })
 
     :telemetry.execute([:bezgelor, :craft, :completed], %{count: order.count, xp: xp}, %{kind: order.kind, tradeskill_id: ts})
@@ -329,7 +381,7 @@ defmodule BezgelorWorld.Crafting do
             hot_or_cold: finish.hot_or_cold,
             direction: finish.direction,
             earned_xp: xp,
-            materials_returned: []
+            materials_returned: Enum.uniq(Map.get(order, :returned, []))
           }
         ]
       else
@@ -340,7 +392,8 @@ defmodule BezgelorWorld.Crafting do
             item_id: output_item,
             hot_or_cold: Grid.success(),
             direction: 0,
-            earned_xp: xp
+            earned_xp: xp,
+            materials_returned: Enum.uniq(Map.get(order, :returned, []))
           }
         ]
       end
@@ -433,6 +486,12 @@ defmodule BezgelorWorld.Crafting do
   end
 
   # -- helpers ---------------------------------------------------------------------
+
+  # The character's tradeskill bonuses (tests put `modifiers:` in the ctx) and the
+  # random source for the rolls (`rand:` in the ctx, a float in (0, 1]).
+  defp modifiers(%{modifiers: mods}), do: mods
+  defp modifiers(%{character: %{id: cid}}), do: Tradeskills.modifiers(cid)
+  defp rand(ctx), do: Map.get(ctx, :rand, &:rand.uniform/0)
 
   defp catalyst_extra(id) when is_integer(id) and id > 0, do: [{id, 1}]
   defp catalyst_extra(_), do: []

@@ -2421,6 +2421,48 @@ prerequisites, the satchel stack limit 250 of RewardPropertyPremiumModifier
   skip the creature AI tick** (no aggro scan). Where:
   `Zone.Creatures.plain_object?/1`. Status: designed (performance).
 
+### Tradeskill bonuses (#115): talents take effect
+
+Research: `docs/research/2026-10-11-crafting.md`, section 8. The bonus rows
+(TradeskillBonus) are the client's; what each type does is read from their
+tooltips and the client's property use (labelled in
+`BezgelorWorld.Tradeskills.Modifiers`). Only the 7 crafting tradeskills have
+talents; the tables have none for harvesting (so no harvest talent exists to
+apply).
+
+- **Bonuses come from picked talents (active tradeskills only) and the bonus
+  rows an achievement grants** (`TradeskillBonus.achievementId`); the 100
+  other rows (specialisations of the pre-revamp circuit system) are granted
+  by nothing we have. Where: `Modifiers.bonus_ids/2`. Status: derived.
+- **Material reductions (type 6) never take a material below 1 per craft.**
+  Basis: "reduces requirements by up to 2". Where: `Modifiers.reduce_materials/5`.
+  Status: guess.
+- **Output multipliers (type 10) round to the nearest whole item and never
+  go below the base.** Where: `Modifiers.output_count/4`. Status: guess.
+- **Return/free chances (type 11) are one roll per craft and entry; a hit
+  frees every material of the entry's type (0: all)**, and the freed items
+  are listed in ServerCraftingFinish.materials_returned. Basis: tooltips
+  "chance to return ingredients", "reduce omni-plasm costs to zero". Where:
+  `Modifiers.free_materials/6`. Status: derived.
+- **Additive cost multipliers (type 14, below 1) are applied as the chance
+  an additive is kept** (cost 0.9: kept 10% of the time). Basis: additives
+  cost no credits here (the client's own cost is a money amount we do not
+  charge), so the expected saving is paid in items. Where:
+  `Crafting.used_additives/3`. Status: guess.
+- **Type 16 reads two ways**: below 1 it narrows the spread of additives on
+  the axis (cooking), above 1 it widens the targets on that axis
+  (Architect). The rows' tooltips disagree on the direction; the sign of
+  value - 1 decides. Where: `Modifiers.additive_spread/3`,
+  `target_radius/4`. Status: guess; client check.
+- **Grid axes of an additive are its vector's dominant direction** (east 1,
+  north 2, west 3, south 4, the client's hit-zone ids). Where:
+  `Modifiers.axis/1`. Status: derived.
+- **Experience multipliers scale and round to the nearest point.** Where:
+  `Modifiers.scale_xp/2`. Status: guess.
+- **Maker's marks (type 13), personal stations (4), extra catalysts and
+  ingredient access (27, 28) are not applied.** Where: `Modifiers` moduledoc.
+  Status: open.
+
 ## Marketplace: commodity exchange (CX) and auction house (AH)
 
 Research: `docs/research/2026-10-12-marketplace.md` (every rule labelled

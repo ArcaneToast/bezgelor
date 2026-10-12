@@ -239,6 +239,15 @@ defmodule BezgelorData.Tradeskills do
   @doc "TradeskillAdditive row."
   def additive(id), do: row(:tradeskill_additives, id)
 
+  @doc "The Item2Type id of an item (0 when unknown): what the bonuses' secondary and tertiary objects name."
+  @spec item_type(non_neg_integer()) :: non_neg_integer()
+  def item_type(item_id) do
+    case row(:items, item_id) do
+      %{type_id: type} -> type
+      _ -> 0
+    end
+  end
+
   @doc """
   The supply satchel material (TradeskillMaterial row) that holds an item, or
   nil. The satchel takes the item named in `item2IdStatRevolution` (NexusForever
@@ -365,6 +374,46 @@ defmodule BezgelorData.Tradeskills do
 
   @doc "The bonus ids a talent tier offers."
   def tier_bonuses(%{} = tier), do: for(i <- 0..4, b = Map.get(tier, :"tradeSkillBonusId0#{i}", 0), b != 0, do: b)
+
+  @doc """
+  The effects of a TradeskillBonus row, one per used slot (up to three):
+  `%{bonus_id, type, tradeskill_id, item_type_id, material_type_id, value, int}`.
+  `type` is the row's `tradeskillBonusEnumNN`, which is also the index of the
+  client's tradeskill property (ServerProfessionModifiers); the object ids are
+  the primary (tradeskill), secondary (Item2Type of the output, or a socket
+  group for type 12) and tertiary (Item2Type of a material, or a grid axis for
+  types 14 to 16) of the same slot; `value` and `int` its `valueNN`/`valueIntNN`.
+  """
+  @spec bonus_entries(non_neg_integer()) :: [map()]
+  def bonus_entries(bonus_id) do
+    case bonus(bonus_id) do
+      nil ->
+        []
+
+      row ->
+        for i <- 0..2, type = Map.get(row, :"tradeskillBonusEnum0#{i}", 0), type != 0 do
+          %{
+            bonus_id: bonus_id,
+            type: type,
+            tradeskill_id: Map.get(row, :"objectIdPrimary0#{i}", 0),
+            item_type_id: Map.get(row, :"objectIdSecondary0#{i}", 0),
+            material_type_id: Map.get(row, :"objectIdTertiary0#{i}", 0),
+            value: Map.get(row, :"value0#{i}", 0.0) / 1,
+            int: Map.get(row, :"valueInt0#{i}", 0)
+          }
+        end
+    end
+  end
+
+  @doc "The TradeskillBonus ids granted by completing an achievement (rows with `achievementId`)."
+  @spec achievement_bonuses(non_neg_integer()) :: [non_neg_integer()]
+  def achievement_bonuses(achievement_id) do
+    for b <- Store.list(:tradeskill_bonuses), b.achievementId == achievement_id, do: b.id
+  end
+
+  @doc "All TradeskillBonus rows that are granted by an achievement."
+  @spec achievement_bonus_rows() :: [map()]
+  def achievement_bonus_rows, do: Enum.filter(Store.list(:tradeskill_bonuses), &(&1.achievementId != 0))
 
   defp row(table, id) do
     case Store.get(table, id) do

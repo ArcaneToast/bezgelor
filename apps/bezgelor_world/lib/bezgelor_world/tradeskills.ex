@@ -28,7 +28,7 @@ defmodule BezgelorWorld.Tradeskills do
   alias BezgelorDb.Tradeskills, as: Db
   alias BezgelorProtocol.Packets.World.ServerCombatReward
   alias BezgelorProtocol.Packets.World.Tradeskills, as: P
-  alias BezgelorWorld.Tradeskills.Rules
+  alias BezgelorWorld.Tradeskills.{Modifiers, Rules}
   alias Bezgelor.Events
 
   require Logger
@@ -88,7 +88,7 @@ defmodule BezgelorWorld.Tradeskills do
       Db.put_tradeskill(character_id, t.tradeskill_id, Map.take(t, [:xp, :active]))
     end
 
-    [professions_load(character_id)]
+    [professions_load(character_id), modifiers_packet(character_id)]
   rescue
     error ->
       Logger.error("[Tradeskill] ProfessionsLoad for character #{character_id} failed: #{Exception.message(error)}")
@@ -122,6 +122,32 @@ defmodule BezgelorWorld.Tradeskills do
       discovered_flags: for(w <- 0..(words - 1)//1, do: Map.get(flags, w, 0)),
       relearn_cooldown: cooldown_remaining(character_id)
     }
+  end
+
+  # -- bonuses ---------------------------------------------------------------------
+
+  @doc """
+  The effects of a character's tradeskill bonuses (`Modifiers.entry()`): the
+  talents picked in its active tradeskills and the bonuses its completed
+  achievements grant.
+  """
+  @spec modifiers(integer()) :: [Modifiers.entry()]
+  def modifiers(character_id) do
+    granting = MapSet.new(Data.achievement_bonus_rows(), & &1.achievementId)
+
+    completed =
+      for a <- BezgelorDb.Achievements.list(character_id),
+          a.date_completed != nil,
+          MapSet.member?(granting, a.achievement_id),
+          do: a.achievement_id
+
+    character_id |> list() |> Modifiers.for_tradeskills(completed)
+  end
+
+  @doc "ServerProfessionModifiers for a character's bonuses."
+  @spec modifiers_packet(integer()) :: struct()
+  def modifiers_packet(character_id) do
+    %P.ServerProfessionModifiers{modifiers: character_id |> modifiers() |> Modifiers.wire()}
   end
 
   # -- learning ----------------------------------------------------------------------
@@ -259,7 +285,8 @@ defmodule BezgelorWorld.Tradeskills do
       Db.put_tradeskill(cid, tradeskill_id, %{talents: entry.talents})
       Logger.info("[Tradeskill] Character #{cid} picked talent #{bonus_id} in #{Data.name(tradeskill_id)}", character_id: cid)
       :telemetry.execute([:bezgelor, :tradeskill, :talent], %{count: 1}, %{tradeskill_id: tradeskill_id})
-      {:ok, [%P.ServerProfessionUpdate{profession: Rules.profession(entry)}]}
+      Events.emit(:tradeskill_talent_picked, %{character_id: cid, tradeskill_id: tradeskill_id, bonus_id: bonus_id})
+      {:ok, [%P.ServerProfessionUpdate{profession: Rules.profession(entry)}, modifiers_packet(cid)]}
     else
       {:error, reason} = error ->
         Logger.warning("[Tradeskill] Character #{cid} talent #{bonus_id} in #{tradeskill_id} refused: #{reason}", character_id: cid)
@@ -276,7 +303,8 @@ defmodule BezgelorWorld.Tradeskills do
          {:ok, currency_packets} <- pay(cid, cost, :tradeskill_respec) do
       Db.put_tradeskill(cid, tradeskill_id, %{talents: []})
       Logger.info("[Tradeskill] Character #{cid} reset #{Data.name(tradeskill_id)} talents (#{cost})", character_id: cid)
-      {:ok, currency_packets ++ [%P.ServerProfessionUpdate{profession: Rules.profession(entry)}]}
+      Events.emit(:tradeskill_talents_reset, %{character_id: cid, tradeskill_id: tradeskill_id, cost: cost})
+      {:ok, currency_packets ++ [%P.ServerProfessionUpdate{profession: Rules.profession(entry)}, modifiers_packet(cid)]}
     else
       {:error, reason} = error ->
         Logger.warning("[Tradeskill] Character #{cid} talent reset in #{tradeskill_id} refused: #{reason}", character_id: cid)

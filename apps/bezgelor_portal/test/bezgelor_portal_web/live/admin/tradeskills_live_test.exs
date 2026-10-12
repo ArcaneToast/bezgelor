@@ -60,6 +60,17 @@ defmodule BezgelorPortalWeb.Admin.TradeskillsLiveTest do
 
   describe "character pages" do
     @tag permissions: @all
+    test "the Tradeskills tab lists the bonuses a character's talents give", %{conn: conn} do
+      c = character()
+      {:ok, _} = Tradeskills.learn(%{id: c.id, name: c.name}, 1, 0)
+      BezgelorDb.Tradeskills.put_tradeskill(c.id, 1, %{talent_points: 3, talents: [359]})
+      {:ok, view, _html} = live(conn, ~p"/admin/characters/#{c.id}")
+      html = view |> element("button[role=tab]", "Tradeskills") |> render_click()
+      assert has_element?(view, "#bonus-359")
+      assert html =~ "Decreases failure rate by 10%"
+    end
+
+    @tag permissions: @all
     test "the admin Tradeskills tab: list, set XP, teach, satchel, cooldown (audited)", %{conn: conn, admin: admin} do
       c = character()
       {:ok, _} = Tradeskills.learn(%{id: c.id, name: c.name}, 13, 0)

@@ -58,6 +58,13 @@ defmodule BezgelorPortalWeb.Admin.CharacterTradeskillsComponent do
       </table>
       <p :if={@data.tradeskills == []} class="text-base-content/50">No tradeskills yet.</p>
 
+      <div :if={@data.bonuses != []}>
+        <h3 class="font-semibold">Active bonuses</h3>
+        <ul class="text-sm" id="tradeskill-bonuses">
+          <li :for={b <- @data.bonuses} id={"bonus-#{b.id}"}>{b.id}: {b.text}</li>
+        </ul>
+      </div>
+
       <p class="text-sm" id="tradeskill-cooldown">
         Relearn cooldown: {if @data.cooldown_s > 0, do: "#{div(@data.cooldown_s, 3600)}h #{rem(div(@data.cooldown_s, 60), 60)}m", else: "none"}
         · swaps made: {@data.swaps}
