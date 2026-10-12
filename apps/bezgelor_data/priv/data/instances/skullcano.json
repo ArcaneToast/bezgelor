@@ -74,16 +74,48 @@
    "provenance": "guess"
   },
   {
+   "kind": "open_world_portal",
+   "label": "Travel to Skullcano (Whitevale)",
+   "world_id": 51,
+   "creature_id": 32444,
+   "instance_portal_id": 28,
    "position": [
     3383.78,
     -949.58,
     -390.75
    ],
    "yaw": -62.0,
-   "basis": "NF world DB capture nf-worlddb/repo/Alizar/Whitevale.sql line 42258: creature 32444, area 227, rotation -1.0823 rad.; open-world entrance boat in Whitevale (world 51)",
-   "kind": "open_world_portal",
-   "world_id": 51,
-   "creature_id": 32444,
+   "basis": "NF world DB capture Whitevale.sql line 42258: creature 32444 \"Travel to Skullcano - Entrance Unit Boat\" (InstancePortal 28, levels 32-35, 45 minutes), area 227, rotation -1.0823 rad",
+   "provenance": "derived"
+  },
+  {
+   "kind": "exit_portal",
+   "label": "Leave Skullcano (portal)",
+   "world_id": 1263,
+   "creature_id": 40772,
+   "instance_portal_id": 43,
+   "position": [
+    -807.34,
+    -692.7,
+    -457.93
+   ],
+   "yaw": 0.0,
+   "basis": "Creature2 40772 \"e148 - Leave Skullcano - Portal\" (InstancePortal 43, portal type 3 = exit); behind Mordechai, 20 m west of his anchor WL18093 (guess)",
+   "provenance": "guess"
+  },
+  {
+   "kind": "exit_portal",
+   "label": "Leave Skullcano (boat)",
+   "world_id": 1263,
+   "creature_id": 32419,
+   "instance_portal_id": 27,
+   "position": [
+    637.22,
+    -997.55,
+    -219.49
+   ],
+   "yaw": 167.7,
+   "basis": "Creature2 32419 \"Leave Skullcano - Exit Unit Boat\" (InstancePortal 27): the boat at the landing, 5 m from the start WL17870 (guess)",
    "provenance": "guess"
   }
  ],
@@ -2919,7 +2951,7 @@
     -550.41
    ],
    "yaw": 0,
-   "basis": "Objective 339 (Script, TG2616 \"e340 Path Selector\" -> Creature2 24695 Chasm Branch Door) anchored at WorldLocation2 18143.",
+   "basis": "Objective 339 (Script, TG2616 \"e340 Path Selector\" -> Creature2 24695 Chasm Branch Door) anchored at WorldLocation2 18143. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path.",
    "provenance": "derived"
   },
   {
@@ -2932,7 +2964,7 @@
     -533.77
    ],
    "yaw": 0,
-   "basis": "Objective 340 (TG2617 -> Creature2 24694 Cave Branch Door) anchored at WorldLocation2 18153.",
+   "basis": "Objective 340 (TG2617 -> Creature2 24694 Cave Branch Door) anchored at WorldLocation2 18153. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path.",
    "provenance": "derived"
   },
   {
@@ -2945,7 +2977,7 @@
     -457.93
    ],
    "yaw": 0,
-   "basis": "Creature2 32943 \"[SK] e324 - Mordechai Redmoon - Door\"; position guessed at the arena entrance.",
+   "basis": "Creature2 32943 \"e324 - Mordechai Redmoon - Door\": closed until Bosun Octog is down (guess: the door stands at the arena entrance, 20 m east of WL18093)",
    "provenance": "guess"
   }
  ],
@@ -2965,8 +2997,10 @@
    "yaw": 0.0,
    "encounter": "tugga",
    "role": "boss",
-   "basis": "Objective 321 anchor (derived).; Stew-Shaman Tugga (optional boss)",
-   "provenance": "guess"
+   "basis": "Objective 321 anchor (derived).; Stew-Shaman Tugga (optional boss) Tugga always spawns (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Tugga always spawns (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Tugga always spawns (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Tugga always spawns (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Tugga always spawns (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano).",
+   "provenance": "guess",
+   "faction1": 868,
+   "faction2": 868
   },
   {
    "id": "sk-tugga-pot",
@@ -2983,7 +3017,9 @@
    "encounter": "tugga",
    "role": "helper",
    "basis": "Creature2 32751 \"e321 - Tugga - Stew Pot - Invis Unit\"; next to the boss.; Stew Pot",
-   "provenance": "guess"
+   "provenance": "guess",
+   "faction1": 868,
+   "faction2": 868
   },
   {
    "id": "sk-thunderfoot",
@@ -3001,40 +3037,9 @@
    "encounter": "thunderfoot",
    "role": "boss",
    "basis": "Objective 322 anchor (derived).; Thunderfoot (boss 1)",
-   "provenance": "guess"
-  },
-  {
-   "id": "sk-kaskalak",
-   "creature_id": {
-    "normal": 33452
-   },
-   "name": "Chief Kaskalak",
-   "position": [
-    -42.0,
-    -904.22,
-    -460.54
-   ],
-   "yaw": -0.0,
-   "role": "npc",
-   "basis": "Objectives 362/820 anchored at WorldLocation2 18273; Creature2 33452 \"e328 - Lava Tube - Chief Kaskalak\".; Chief Kaskalak (escort)",
-   "provenance": "guess"
-  },
-  {
-   "id": "sk-laveka",
-   "creature_id": {
-    "normal": 24488,
-    "veteran": 34551
-   },
-   "name": "Laveka the Dark-Hearted",
-   "position": [
-    35.0,
-    -811.85,
-    -920.73
-   ],
-   "yaw": 0.0,
-   "role": "hazard",
-   "basis": "Creature2 24488 \"e329 - Laveka - Flavor\"; objective 839 (struck by Laveka) is anchored on the chasm (WL18109 r250); height offset is a guess (she attacks from above).; Laveka the Dark-Hearted (Molten Chasm hazard caster)",
-   "provenance": "guess"
+   "provenance": "guess",
+   "faction1": 242,
+   "faction2": 242
   },
   {
    "id": "sk-octog",
@@ -3052,7 +3057,9 @@
    "encounter": "octog",
    "role": "boss",
    "basis": "Objective 323 anchor (derived).; Bosun Octog (boss 2)",
-   "provenance": "guess"
+   "provenance": "guess",
+   "faction1": 390,
+   "faction2": 390
   },
   {
    "id": "sk-hauling-platform",
@@ -3068,7 +3075,9 @@
    "yaw": 77.8,
    "role": "object",
    "basis": "Objective 372 anchored at WorldLocation2 18879; Creature2 25365 \"e372 - Redmoon Hauling Platform\".; Redmoon Hauling Platform",
-   "provenance": "guess"
+   "provenance": "guess",
+   "faction1": 219,
+   "faction2": 219
   },
   {
    "id": "sk-gruhar",
@@ -3086,7 +3095,9 @@
    "encounter": "gruhar",
    "role": "miniboss",
    "basis": "Objective 440 anchor (derived).; Quartermaster Gruh'ar (optional)",
-   "provenance": "guess"
+   "provenance": "guess",
+   "faction1": 390,
+   "faction2": 390
   },
   {
    "id": "sk-stash",
@@ -3102,7 +3113,9 @@
    "yaw": 0.0,
    "role": "object",
    "basis": "Objective 441 area WorldLocation2 18113 r120 (derived); exact spot unknown.; Secret Redmoon Stash",
-   "provenance": "guess"
+   "provenance": "guess",
+   "faction1": 219,
+   "faction2": 219
   },
   {
    "id": "sk-mordechai",
@@ -3120,7 +3133,9 @@
    "encounter": "mordechai",
    "role": "boss",
    "basis": "Objective 324 anchor (derived).; Mordechai Redmoon (final boss)",
-   "provenance": "guess"
+   "provenance": "guess",
+   "faction1": 390,
+   "faction2": 390
   },
   {
    "id": "sk-terraformer",
@@ -3129,15 +3144,17 @@
    },
    "name": "Skullcano Terraformer",
    "position": [
-    -787.34,
-    -692.7,
-    -427.93
+    -722.71,
+    -682.5,
+    -444.62
    ],
    "yaw": 67.7,
    "encounter": "mordechai",
    "role": "helper",
-   "basis": "Creature2 34647; \"the central Terraformer\" (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano); offset guessed.; Skullcano Terraformer",
-   "provenance": "guess"
+   "basis": "Creature2 34647 \"e324 - Skullcano Terraformer\": the centre of the arena, the unassigned anchor WL26951 of 128 m radius (derived position; that it is the Terraformer's is a guess). The lasers fire from here (Scripts.Skullcano.Mordechai)",
+   "provenance": "guess",
+   "faction1": 219,
+   "faction2": 219
   },
   {
    "id": "sk-exit",
@@ -3152,312 +3169,2900 @@
    ],
    "yaw": 67.7,
    "role": "portal",
-   "basis": "Creature2 40772 (InstancePortal 43).; Leave Skullcano",
-   "provenance": "guess"
+   "basis": "Creature2 40772 (InstancePortal 43).; Leave Skullcano Entity type 14 (portal) with the display of the entrance portal of the Ruins of Kel Voreth (guess).",
+   "provenance": "guess",
+   "faction1": 219,
+   "faction2": 219,
+   "entity_type": 14,
+   "display_info": 22237
   },
   {
-   "id": "sk-grim-1-1",
+   "id": "sk-a1-1",
    "creature_id": {
-    "normal": 24499
+    "normal": 24499,
+    "veteran": 24902
    },
    "name": "Grim-Grim Blightmask",
    "position": [
-    451.51,
-    -978.86,
-    -407.9
+    591.92,
+    -991.01,
+    -271.43
    ],
    "yaw": 0,
-   "pack": "sk-grim-1",
-   "basis": "Pairing (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano); first area is Grim-Grim territory before Tugga (guess). Members are spread evenly on a circle around the pack centre (layout guess).; Grim-Grim Blightmask + Curseblade",
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). between the landing (WL17870) and Tugga (WL18090)",
+   "pack": "sk-a1",
+   "faction1": 868,
+   "faction2": 868,
    "provenance": "guess"
   },
   {
-   "id": "sk-grim-1-2",
+   "id": "sk-a1-2",
    "creature_id": {
-    "normal": 24498
+    "normal": 24498,
+    "veteran": 24901
    },
    "name": "Grim-Grim Curseblade",
    "position": [
-    445.51,
-    -978.86,
-    -407.9
+    585.92,
+    -991.01,
+    -271.43
    ],
    "yaw": 0,
-   "pack": "sk-grim-1",
-   "basis": "Pairing (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano); first area is Grim-Grim territory before Tugga (guess). Members are spread evenly on a circle around the pack centre (layout guess).; Grim-Grim Blightmask + Curseblade",
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). between the landing (WL17870) and Tugga (WL18090)",
+   "pack": "sk-a1",
+   "faction1": 868,
+   "faction2": 868,
    "provenance": "guess"
   },
   {
-   "id": "sk-grim-2-1",
+   "id": "sk-a2-1",
    "creature_id": {
-    "normal": 25564
+    "normal": 25564,
+    "veteran": 25565
    },
    "name": "Ravenous Razorbeak",
    "position": [
-    391.51,
-    -978.86,
-    -447.9
+    554.11,
+    -985.4,
+    -314.03
    ],
    "yaw": 0,
-   "pack": "sk-grim-2",
-   "basis": "Pairing (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Ravenous Razorbeak + Grim-Grim Hexweaver",
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). between the landing (WL17870) and Tugga (WL18090)",
+   "pack": "sk-a2",
+   "faction1": 868,
+   "faction2": 868,
    "provenance": "guess"
   },
   {
-   "id": "sk-grim-2-2",
+   "id": "sk-a2-2",
    "creature_id": {
-    "normal": 24495
+    "normal": 24495,
+    "veteran": 24900
    },
    "name": "Grim-Grim Hexweaver",
    "position": [
-    385.51,
-    -978.86,
-    -447.9
+    549.51,
+    -985.4,
+    -317.89
    ],
    "yaw": 0,
-   "pack": "sk-grim-2",
-   "basis": "Pairing (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Ravenous Razorbeak + Grim-Grim Hexweaver",
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). between the landing (WL17870) and Tugga (WL18090)",
+   "pack": "sk-a2",
+   "faction1": 868,
+   "faction2": 868,
    "provenance": "guess"
   },
   {
-   "id": "sk-grim-3-1",
+   "id": "sk-b1-1",
    "creature_id": {
-    "normal": 24494
+    "normal": 24494,
+    "veteran": 24899
    },
    "name": "Grim-Grim Doomcaller",
    "position": [
-    233.87,
-    -922.26,
-    -459.82
+    469.18,
+    -971.02,
+    -385.43
    ],
    "yaw": 0,
-   "pack": "sk-grim-3",
-   "basis": "Reference https://wildstaronline-archive.fandom.com/wiki/Skullcano. Members are spread evenly on a circle around the pack centre (layout guess).; Grim-Grim Doomcaller",
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). between Tugga (WL18090) and the Foe Sack camp (WL18124)",
+   "pack": "sk-b1",
+   "faction1": 868,
+   "faction2": 868,
    "provenance": "guess"
   },
   {
-   "id": "sk-jailor-1",
+   "id": "sk-b2-1",
    "creature_id": {
-    "normal": 24510
+    "normal": 24499,
+    "veteran": 24902
+   },
+   "name": "Grim-Grim Blightmask",
+   "position": [
+    439.0,
+    -964.48,
+    -398.53
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). between Tugga (WL18090) and the Foe Sack camp (WL18124)",
+   "pack": "sk-b2",
+   "faction1": 868,
+   "faction2": 868,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-b2-2",
+   "creature_id": {
+    "normal": 24498,
+    "veteran": 24901
+   },
+   "name": "Grim-Grim Curseblade",
+   "position": [
+    433.8,
+    -964.48,
+    -401.53
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). between Tugga (WL18090) and the Foe Sack camp (WL18124)",
+   "pack": "sk-b2",
+   "faction1": 868,
+   "faction2": 868,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-b3-1",
+   "creature_id": {
+    "normal": 25564,
+    "veteran": 25565
+   },
+   "name": "Ravenous Razorbeak",
+   "position": [
+    405.12,
+    -957.95,
+    -412.04
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). between Tugga (WL18090) and the Foe Sack camp (WL18124)",
+   "pack": "sk-b3",
+   "faction1": 868,
+   "faction2": 868,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-b3-2",
+   "creature_id": {
+    "normal": 24495,
+    "veteran": 24900
+   },
+   "name": "Grim-Grim Hexweaver",
+   "position": [
+    402.12,
+    -957.95,
+    -417.24
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). between Tugga (WL18090) and the Foe Sack camp (WL18124)",
+   "pack": "sk-b3",
+   "faction1": 868,
+   "faction2": 868,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-c1-1",
+   "creature_id": {
+    "normal": 24494,
+    "veteran": 24899
+   },
+   "name": "Grim-Grim Doomcaller",
+   "position": [
+    299.16,
+    -942.06,
+    -459.05
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). between the camp (WL18124) and Thunderfoot (WL18091)",
+   "pack": "sk-c1",
+   "faction1": 868,
+   "faction2": 868,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-c2-1",
+   "creature_id": {
+    "normal": 24499,
+    "veteran": 24902
+   },
+   "name": "Grim-Grim Blightmask",
+   "position": [
+    234.71,
+    -932.92,
+    -485.6
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). between the camp (WL18124) and Thunderfoot (WL18091)",
+   "pack": "sk-c2",
+   "faction1": 868,
+   "faction2": 868,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-c2-2",
+   "creature_id": {
+    "normal": 24498,
+    "veteran": 24901
+   },
+   "name": "Grim-Grim Curseblade",
+   "position": [
+    229.51,
+    -932.92,
+    -488.6
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). between the camp (WL18124) and Thunderfoot (WL18091)",
+   "pack": "sk-c2",
+   "faction1": 868,
+   "faction2": 868,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-c3-1",
+   "creature_id": {
+    "normal": 25564,
+    "veteran": 25565
+   },
+   "name": "Ravenous Razorbeak",
+   "position": [
+    177.72,
+    -925.31,
+    -507.87
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). between the camp (WL18124) and Thunderfoot (WL18091)",
+   "pack": "sk-c3",
+   "faction1": 868,
+   "faction2": 868,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-c3-2",
+   "creature_id": {
+    "normal": 24495,
+    "veteran": 24900
+   },
+   "name": "Grim-Grim Hexweaver",
+   "position": [
+    174.72,
+    -925.31,
+    -513.07
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). between the camp (WL18124) and Thunderfoot (WL18091)",
+   "pack": "sk-c3",
+   "faction1": 868,
+   "faction2": 868,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-j1-1",
+   "creature_id": {
+    "normal": 24510,
+    "veteran": 24908
    },
    "name": "Redmoon Jailor",
    "position": [
-    -414.93,
+    -323.17,
     -845.37,
-    -960.33
+    -935.74
    ],
    "yaw": 0,
-   "pack": "sk-jailor",
-   "basis": "Objective 336 frees prisoners by killing Jailors inside WL18127 r160 (derived); Jailor + 3 prisoners (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Jailor + 3 Redmoon Prisoners",
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Central Shipping area (WL18127 r160, objective 336)",
+   "pack": "sk-j1",
+   "faction1": 390,
+   "faction2": 390,
    "provenance": "guess"
   },
   {
-   "id": "sk-jailor-2",
+   "id": "sk-j1-2",
    "creature_id": {
-    "normal": 24507
+    "normal": 24507,
+    "veteran": 24905
    },
    "name": "Redmoon Prisoner",
    "position": [
-    -418.93,
+    -327.17,
     -845.37,
-    -956.33
+    -931.74
    ],
    "yaw": 0,
-   "pack": "sk-jailor",
-   "basis": "Objective 336 frees prisoners by killing Jailors inside WL18127 r160 (derived); Jailor + 3 prisoners (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Jailor + 3 Redmoon Prisoners",
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Central Shipping area (WL18127 r160, objective 336)",
+   "pack": "sk-j1",
+   "faction1": 987,
+   "faction2": 987,
    "provenance": "guess"
   },
   {
-   "id": "sk-jailor-3",
+   "id": "sk-j1-3",
    "creature_id": {
-    "normal": 24508
+    "normal": 24508,
+    "veteran": 24906
    },
    "name": "Redmoon Prisoner",
    "position": [
-    -422.93,
+    -331.17,
     -845.37,
-    -960.33
+    -935.74
    ],
    "yaw": 0,
-   "pack": "sk-jailor",
-   "basis": "Objective 336 frees prisoners by killing Jailors inside WL18127 r160 (derived); Jailor + 3 prisoners (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Jailor + 3 Redmoon Prisoners",
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Central Shipping area (WL18127 r160, objective 336)",
+   "pack": "sk-j1",
+   "faction1": 987,
+   "faction2": 987,
    "provenance": "guess"
   },
   {
-   "id": "sk-jailor-4",
+   "id": "sk-j1-4",
    "creature_id": {
-    "normal": 24509
+    "normal": 24509,
+    "veteran": 24907
    },
    "name": "Redmoon Prisoner",
    "position": [
-    -418.93,
+    -327.17,
     -845.37,
-    -964.33
+    -939.74
    ],
    "yaw": 0,
-   "pack": "sk-jailor",
-   "basis": "Objective 336 frees prisoners by killing Jailors inside WL18127 r160 (derived); Jailor + 3 prisoners (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Jailor + 3 Redmoon Prisoners",
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Central Shipping area (WL18127 r160, objective 336)",
+   "pack": "sk-j1",
+   "faction1": 987,
+   "faction2": 987,
    "provenance": "guess"
   },
   {
-   "id": "sk-gold-1-1",
+   "id": "sk-j2-1",
    "creature_id": {
-    "normal": 24512
+    "normal": 24510,
+    "veteran": 24908
    },
-   "name": "Redmoon Gold Guardian",
+   "name": "Redmoon Jailor",
    "position": [
-    -1130.03,
-    -693.56,
-    -350.63
+    -412.72,
+    -845.37,
+    -861.66
    ],
    "yaw": 0,
-   "pack": "sk-gold-1",
-   "basis": "Golden cavern (objective 333 anchor, derived); composition (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Gold Guardian + Gold Hoarder",
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Central Shipping area (WL18127 r160, objective 336)",
+   "pack": "sk-j2",
+   "faction1": 390,
+   "faction2": 390,
    "provenance": "guess"
   },
   {
-   "id": "sk-gold-1-2",
+   "id": "sk-j2-2",
    "creature_id": {
-    "normal": 24514
+    "normal": 24507,
+    "veteran": 24905
    },
-   "name": "Redmoon Gold Hoarder",
+   "name": "Redmoon Prisoner",
    "position": [
-    -1136.03,
-    -693.56,
-    -350.63
+    -417.76,
+    -845.37,
+    -864.22
    ],
    "yaw": 0,
-   "pack": "sk-gold-1",
-   "basis": "Golden cavern (objective 333 anchor, derived); composition (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Gold Guardian + Gold Hoarder",
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Central Shipping area (WL18127 r160, objective 336)",
+   "pack": "sk-j2",
+   "faction1": 987,
+   "faction2": 987,
    "provenance": "guess"
   },
   {
-   "id": "sk-redmoon-1-1",
+   "id": "sk-j2-3",
    "creature_id": {
-    "normal": 24578
+    "normal": 24508,
+    "veteran": 24906
+   },
+   "name": "Redmoon Prisoner",
+   "position": [
+    -415.2,
+    -845.37,
+    -869.26
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Central Shipping area (WL18127 r160, objective 336)",
+   "pack": "sk-j2",
+   "faction1": 987,
+   "faction2": 987,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-j2-4",
+   "creature_id": {
+    "normal": 24509,
+    "veteran": 24907
+   },
+   "name": "Redmoon Prisoner",
+   "position": [
+    -410.16,
+    -845.37,
+    -866.7
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Central Shipping area (WL18127 r160, objective 336)",
+   "pack": "sk-j2",
+   "faction1": 987,
+   "faction2": 987,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-j3-1",
+   "creature_id": {
+    "normal": 24510,
+    "veteran": 24908
+   },
+   "name": "Redmoon Jailor",
+   "position": [
+    -510.86,
+    -845.37,
+    -923.94
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Central Shipping area (WL18127 r160, objective 336)",
+   "pack": "sk-j3",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-j3-2",
+   "creature_id": {
+    "normal": 24507,
+    "veteran": 24905
+   },
+   "name": "Redmoon Prisoner",
+   "position": [
+    -509.97,
+    -845.37,
+    -929.53
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Central Shipping area (WL18127 r160, objective 336)",
+   "pack": "sk-j3",
+   "faction1": 987,
+   "faction2": 987,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-j3-3",
+   "creature_id": {
+    "normal": 24508,
+    "veteran": 24906
+   },
+   "name": "Redmoon Prisoner",
+   "position": [
+    -504.38,
+    -845.37,
+    -928.64
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Central Shipping area (WL18127 r160, objective 336)",
+   "pack": "sk-j3",
+   "faction1": 987,
+   "faction2": 987,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-j3-4",
+   "creature_id": {
+    "normal": 24509,
+    "veteran": 24907
+   },
+   "name": "Redmoon Prisoner",
+   "position": [
+    -505.27,
+    -845.37,
+    -923.05
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Central Shipping area (WL18127 r160, objective 336)",
+   "pack": "sk-j3",
+   "faction1": 987,
+   "faction2": 987,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-j4-1",
+   "creature_id": {
+    "normal": 24510,
+    "veteran": 24908
+   },
+   "name": "Redmoon Jailor",
+   "position": [
+    -481.96,
+    -845.37,
+    -1036.51
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Central Shipping area (WL18127 r160, objective 336)",
+   "pack": "sk-j4",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-j4-2",
+   "creature_id": {
+    "normal": 24507,
+    "veteran": 24905
+   },
+   "name": "Redmoon Prisoner",
+   "position": [
+    -476.37,
+    -845.37,
+    -1037.4
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Central Shipping area (WL18127 r160, objective 336)",
+   "pack": "sk-j4",
+   "faction1": 987,
+   "faction2": 987,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-j4-3",
+   "creature_id": {
+    "normal": 24508,
+    "veteran": 24906
+   },
+   "name": "Redmoon Prisoner",
+   "position": [
+    -475.48,
+    -845.37,
+    -1031.81
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Central Shipping area (WL18127 r160, objective 336)",
+   "pack": "sk-j4",
+   "faction1": 987,
+   "faction2": 987,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-j4-4",
+   "creature_id": {
+    "normal": 24509,
+    "veteran": 24907
+   },
+   "name": "Redmoon Prisoner",
+   "position": [
+    -481.07,
+    -845.37,
+    -1030.92
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Central Shipping area (WL18127 r160, objective 336)",
+   "pack": "sk-j4",
+   "faction1": 987,
+   "faction2": 987,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-j5-1",
+   "creature_id": {
+    "normal": 24510,
+    "veteran": 24908
+   },
+   "name": "Redmoon Jailor",
+   "position": [
+    -365.95,
+    -845.37,
+    -1043.8
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Central Shipping area (WL18127 r160, objective 336)",
+   "pack": "sk-j5",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-j5-2",
+   "creature_id": {
+    "normal": 24507,
+    "veteran": 24905
+   },
+   "name": "Redmoon Prisoner",
+   "position": [
+    -363.39,
+    -845.37,
+    -1038.76
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Central Shipping area (WL18127 r160, objective 336)",
+   "pack": "sk-j5",
+   "faction1": 987,
+   "faction2": 987,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-j5-3",
+   "creature_id": {
+    "normal": 24508,
+    "veteran": 24906
+   },
+   "name": "Redmoon Prisoner",
+   "position": [
+    -368.43,
+    -845.37,
+    -1036.2
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Central Shipping area (WL18127 r160, objective 336)",
+   "pack": "sk-j5",
+   "faction1": 987,
+   "faction2": 987,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-j5-4",
+   "creature_id": {
+    "normal": 24509,
+    "veteran": 24907
+   },
+   "name": "Redmoon Prisoner",
+   "position": [
+    -370.99,
+    -845.37,
+    -1041.24
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Central Shipping area (WL18127 r160, objective 336)",
+   "pack": "sk-j5",
+   "faction1": 987,
+   "faction2": 987,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-s1-1",
+   "creature_id": {
+    "normal": 24578,
+    "veteran": 24913
    },
    "name": "Redmoon Cannoneer",
    "position": [
-    -1279.84,
-    -705.97,
-    -522.52
+    -490.49,
+    -854.91,
+    -973.2
    ],
    "yaw": 0,
-   "pack": "sk-redmoon-1",
-   "basis": "Objective 334 counts 35 Redmoon in WL18120 r160 (derived); composition (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Cannoneer + 2 Razortails",
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). between the shipping area (WL18127) and Octog (WL18092)",
+   "pack": "sk-s1",
+   "faction1": 390,
+   "faction2": 390,
    "provenance": "guess"
   },
   {
-   "id": "sk-redmoon-1-2",
+   "id": "sk-s1-2",
    "creature_id": {
-    "normal": 25561
+    "normal": 25561,
+    "veteran": 25562
    },
    "name": "Redmoon Razortail",
    "position": [
-    -1284.34,
-    -705.97,
-    -519.92
+    -496.49,
+    -854.91,
+    -969.74
    ],
    "yaw": 0,
-   "pack": "sk-redmoon-1",
-   "basis": "Objective 334 counts 35 Redmoon in WL18120 r160 (derived); composition (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Cannoneer + 2 Razortails",
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). between the shipping area (WL18127) and Octog (WL18092)",
+   "pack": "sk-s1",
+   "faction1": 390,
+   "faction2": 390,
    "provenance": "guess"
   },
   {
-   "id": "sk-redmoon-1-3",
+   "id": "sk-s1-3",
    "creature_id": {
-    "normal": 25561
+    "normal": 25561,
+    "veteran": 25562
    },
    "name": "Redmoon Razortail",
    "position": [
-    -1284.34,
-    -705.97,
-    -525.12
+    -496.49,
+    -854.91,
+    -976.66
    ],
    "yaw": 0,
-   "pack": "sk-redmoon-1",
-   "basis": "Objective 334 counts 35 Redmoon in WL18120 r160 (derived); composition (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Cannoneer + 2 Razortails",
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). between the shipping area (WL18127) and Octog (WL18092)",
+   "pack": "sk-s1",
+   "faction1": 390,
+   "faction2": 390,
    "provenance": "guess"
   },
   {
-   "id": "sk-redmoon-2-1",
+   "id": "sk-s2-1",
    "creature_id": {
     "normal": 37751,
     "veteran": 37752
    },
    "name": "Redmoon Wrestler",
    "position": [
-    -1198.84,
-    -705.97,
-    -482.52
+    -541.11,
+    -861.27,
+    -980.42
    ],
    "yaw": 0,
-   "pack": "sk-redmoon-2",
-   "basis": "See sk-redmoon-1. Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Wrestler, Crusher, Furyspitter",
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). between the shipping area (WL18127) and Octog (WL18092)",
+   "pack": "sk-s2",
+   "faction1": 390,
+   "faction2": 390,
    "provenance": "guess"
   },
   {
-   "id": "sk-redmoon-2-2",
+   "id": "sk-s2-2",
    "creature_id": {
-    "normal": 24618
+    "normal": 24618,
+    "veteran": 24920
    },
    "name": "Redmoon Crusher",
    "position": [
-    -1204.84,
-    -705.97,
-    -479.06
+    -547.93,
+    -861.27,
+    -979.22
    ],
    "yaw": 0,
-   "pack": "sk-redmoon-2",
-   "basis": "See sk-redmoon-1. Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Wrestler, Crusher, Furyspitter",
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). between the shipping area (WL18127) and Octog (WL18092)",
+   "pack": "sk-s2",
+   "faction1": 390,
+   "faction2": 390,
    "provenance": "guess"
   },
   {
-   "id": "sk-redmoon-2-3",
+   "id": "sk-s2-3",
    "creature_id": {
-    "normal": 24580
+    "normal": 24580,
+    "veteran": 24916
    },
    "name": "Redmoon Furyspitter",
    "position": [
-    -1204.84,
-    -705.97,
-    -485.98
+    -545.56,
+    -861.27,
+    -985.73
    ],
    "yaw": 0,
-   "pack": "sk-redmoon-2",
-   "basis": "See sk-redmoon-1. Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Wrestler, Crusher, Furyspitter",
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). between the shipping area (WL18127) and Octog (WL18092)",
+   "pack": "sk-s2",
+   "faction1": 390,
+   "faction2": 390,
    "provenance": "guess"
   },
   {
-   "id": "sk-redmoon-3-1",
+   "id": "sk-e1-1",
    "creature_id": {
-    "normal": 24581
+    "normal": 24578,
+    "veteran": 24913
+   },
+   "name": "Redmoon Cannoneer",
+   "position": [
+    -1169.11,
+    -705.97,
+    -516.42
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Entrenchment (WL18120 r160, objective 334 counts 35 Redmoon)",
+   "pack": "sk-e1",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-e1-2",
+   "creature_id": {
+    "normal": 25561,
+    "veteran": 25562
+   },
+   "name": "Redmoon Razortail",
+   "position": [
+    -1175.11,
+    -705.97,
+    -512.96
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Entrenchment (WL18120 r160, objective 334 counts 35 Redmoon)",
+   "pack": "sk-e1",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-e1-3",
+   "creature_id": {
+    "normal": 25561,
+    "veteran": 25562
+   },
+   "name": "Redmoon Razortail",
+   "position": [
+    -1175.11,
+    -705.97,
+    -519.88
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Entrenchment (WL18120 r160, objective 334 counts 35 Redmoon)",
+   "pack": "sk-e1",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-e2-1",
+   "creature_id": {
+    "normal": 24578,
+    "veteran": 24913
+   },
+   "name": "Redmoon Cannoneer",
+   "position": [
+    -1211.26,
+    -705.97,
+    -455.62
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Entrenchment (WL18120 r160, objective 334 counts 35 Redmoon)",
+   "pack": "sk-e2",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-e2-2",
+   "creature_id": {
+    "normal": 25561,
+    "veteran": 25562
+   },
+   "name": "Redmoon Razortail",
+   "position": [
+    -1217.26,
+    -705.97,
+    -459.08
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Entrenchment (WL18120 r160, objective 334 counts 35 Redmoon)",
+   "pack": "sk-e2",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-e2-3",
+   "creature_id": {
+    "normal": 25561,
+    "veteran": 25562
+   },
+   "name": "Redmoon Razortail",
+   "position": [
+    -1211.26,
+    -705.97,
+    -462.54
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Entrenchment (WL18120 r160, objective 334 counts 35 Redmoon)",
+   "pack": "sk-e2",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-e3-1",
+   "creature_id": {
+    "normal": 24578,
+    "veteran": 24913
+   },
+   "name": "Redmoon Cannoneer",
+   "position": [
+    -1284.99,
+    -705.97,
+    -461.72
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Entrenchment (WL18120 r160, objective 334 counts 35 Redmoon)",
+   "pack": "sk-e3",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-e3-2",
+   "creature_id": {
+    "normal": 25561,
+    "veteran": 25562
+   },
+   "name": "Redmoon Razortail",
+   "position": [
+    -1284.99,
+    -705.97,
+    -468.64
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Entrenchment (WL18120 r160, objective 334 counts 35 Redmoon)",
+   "pack": "sk-e3",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-e3-3",
+   "creature_id": {
+    "normal": 25561,
+    "veteran": 25562
+   },
+   "name": "Redmoon Razortail",
+   "position": [
+    -1278.99,
+    -705.97,
+    -465.18
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Entrenchment (WL18120 r160, objective 334 counts 35 Redmoon)",
+   "pack": "sk-e3",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-e4-1",
+   "creature_id": {
+    "normal": 24578,
+    "veteran": 24913
+   },
+   "name": "Redmoon Cannoneer",
+   "position": [
+    -1316.57,
+    -705.97,
+    -528.62
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Entrenchment (WL18120 r160, objective 334 counts 35 Redmoon)",
+   "pack": "sk-e4",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-e4-2",
+   "creature_id": {
+    "normal": 25561,
+    "veteran": 25562
+   },
+   "name": "Redmoon Razortail",
+   "position": [
+    -1310.57,
+    -705.97,
+    -532.08
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Entrenchment (WL18120 r160, objective 334 counts 35 Redmoon)",
+   "pack": "sk-e4",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-e4-3",
+   "creature_id": {
+    "normal": 25561,
+    "veteran": 25562
+   },
+   "name": "Redmoon Razortail",
+   "position": [
+    -1310.57,
+    -705.97,
+    -525.16
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Entrenchment (WL18120 r160, objective 334 counts 35 Redmoon)",
+   "pack": "sk-e4",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-e5-1",
+   "creature_id": {
+    "normal": 24578,
+    "veteran": 24913
+   },
+   "name": "Redmoon Cannoneer",
+   "position": [
+    -1274.42,
+    -705.97,
+    -589.42
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Entrenchment (WL18120 r160, objective 334 counts 35 Redmoon)",
+   "pack": "sk-e5",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-e5-2",
+   "creature_id": {
+    "normal": 25561,
+    "veteran": 25562
+   },
+   "name": "Redmoon Razortail",
+   "position": [
+    -1268.42,
+    -705.97,
+    -585.96
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Entrenchment (WL18120 r160, objective 334 counts 35 Redmoon)",
+   "pack": "sk-e5",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-e5-3",
+   "creature_id": {
+    "normal": 25561,
+    "veteran": 25562
+   },
+   "name": "Redmoon Razortail",
+   "position": [
+    -1274.42,
+    -705.97,
+    -582.5
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Entrenchment (WL18120 r160, objective 334 counts 35 Redmoon)",
+   "pack": "sk-e5",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-e6-1",
+   "creature_id": {
+    "normal": 24578,
+    "veteran": 24913
+   },
+   "name": "Redmoon Cannoneer",
+   "position": [
+    -1200.69,
+    -705.97,
+    -583.32
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Entrenchment (WL18120 r160, objective 334 counts 35 Redmoon)",
+   "pack": "sk-e6",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-e6-2",
+   "creature_id": {
+    "normal": 25561,
+    "veteran": 25562
+   },
+   "name": "Redmoon Razortail",
+   "position": [
+    -1200.69,
+    -705.97,
+    -576.4
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Entrenchment (WL18120 r160, objective 334 counts 35 Redmoon)",
+   "pack": "sk-e6",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-e6-3",
+   "creature_id": {
+    "normal": 25561,
+    "veteran": 25562
+   },
+   "name": "Redmoon Razortail",
+   "position": [
+    -1206.69,
+    -705.97,
+    -579.86
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Entrenchment (WL18120 r160, objective 334 counts 35 Redmoon)",
+   "pack": "sk-e6",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-f1-1",
+   "creature_id": {
+    "normal": 37751,
+    "veteran": 37752
+   },
+   "name": "Redmoon Wrestler",
+   "position": [
+    -1146.91,
+    -705.97,
+    -445.39
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Entrenchment (WL18120 r160)",
+   "pack": "sk-f1",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-f1-2",
+   "creature_id": {
+    "normal": 24618,
+    "veteran": 24920
+   },
+   "name": "Redmoon Crusher",
+   "position": [
+    -1152.91,
+    -705.97,
+    -441.93
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Entrenchment (WL18120 r160)",
+   "pack": "sk-f1",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-f1-3",
+   "creature_id": {
+    "normal": 24580,
+    "veteran": 24916
+   },
+   "name": "Redmoon Furyspitter",
+   "position": [
+    -1152.91,
+    -705.97,
+    -448.85
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Entrenchment (WL18120 r160)",
+   "pack": "sk-f1",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-f2-1",
+   "creature_id": {
+    "normal": 37751,
+    "veteran": 37752
+   },
+   "name": "Redmoon Wrestler",
+   "position": [
+    -1319.97,
+    -705.97,
+    -426.59
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Entrenchment (WL18120 r160)",
+   "pack": "sk-f2",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-f2-2",
+   "creature_id": {
+    "normal": 24618,
+    "veteran": 24920
+   },
+   "name": "Redmoon Crusher",
+   "position": [
+    -1323.43,
+    -705.97,
+    -432.59
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Entrenchment (WL18120 r160)",
+   "pack": "sk-f2",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-f2-3",
+   "creature_id": {
+    "normal": 24580,
+    "veteran": 24916
+   },
+   "name": "Redmoon Furyspitter",
+   "position": [
+    -1316.51,
+    -705.97,
+    -432.59
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Entrenchment (WL18120 r160)",
+   "pack": "sk-f2",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-f3-1",
+   "creature_id": {
+    "normal": 37751,
+    "veteran": 37752
+   },
+   "name": "Redmoon Wrestler",
+   "position": [
+    -1338.77,
+    -705.97,
+    -599.65
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Entrenchment (WL18120 r160)",
+   "pack": "sk-f3",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-f3-2",
+   "creature_id": {
+    "normal": 24618,
+    "veteran": 24920
+   },
+   "name": "Redmoon Crusher",
+   "position": [
+    -1332.77,
+    -705.97,
+    -603.11
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Entrenchment (WL18120 r160)",
+   "pack": "sk-f3",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-f3-3",
+   "creature_id": {
+    "normal": 24580,
+    "veteran": 24916
+   },
+   "name": "Redmoon Furyspitter",
+   "position": [
+    -1332.77,
+    -705.97,
+    -596.19
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Entrenchment (WL18120 r160)",
+   "pack": "sk-f3",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-f4-1",
+   "creature_id": {
+    "normal": 37751,
+    "veteran": 37752
+   },
+   "name": "Redmoon Wrestler",
+   "position": [
+    -1165.71,
+    -705.97,
+    -618.45
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Entrenchment (WL18120 r160)",
+   "pack": "sk-f4",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-f4-2",
+   "creature_id": {
+    "normal": 24618,
+    "veteran": 24920
+   },
+   "name": "Redmoon Crusher",
+   "position": [
+    -1162.25,
+    -705.97,
+    -612.45
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Entrenchment (WL18120 r160)",
+   "pack": "sk-f4",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-f4-3",
+   "creature_id": {
+    "normal": 24580,
+    "veteran": 24916
+   },
+   "name": "Redmoon Furyspitter",
+   "position": [
+    -1169.17,
+    -705.97,
+    -612.45
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Entrenchment (WL18120 r160)",
+   "pack": "sk-f4",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-g1-1",
+   "creature_id": {
+    "normal": 24581,
+    "veteran": 24919
    },
    "name": "Redmoon Necromancer",
    "position": [
-    -1270.13,
-    -707.2,
-    -649.62
+    -1196.55,
+    -705.97,
+    -507.13
    ],
    "yaw": 0,
-   "pack": "sk-redmoon-3",
-   "basis": "See sk-redmoon-1. Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Necromancer + Sniper",
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Entrenchment (WL18120 r160)",
+   "pack": "sk-g1",
+   "faction1": 390,
+   "faction2": 390,
    "provenance": "guess"
   },
   {
-   "id": "sk-redmoon-3-2",
+   "id": "sk-g1-2",
    "creature_id": {
-    "normal": 24579
+    "normal": 24579,
+    "veteran": 24914
    },
    "name": "Redmoon Sniper",
    "position": [
-    -1278.13,
+    -1204.55,
+    -705.97,
+    -507.13
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Entrenchment (WL18120 r160)",
+   "pack": "sk-g1",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-g2-1",
+   "creature_id": {
+    "normal": 24581,
+    "veteran": 24919
+   },
+   "name": "Redmoon Necromancer",
+   "position": [
+    -1279.31,
+    -705.97,
+    -490.13
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Entrenchment (WL18120 r160)",
+   "pack": "sk-g2",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-g2-2",
+   "creature_id": {
+    "normal": 24579,
+    "veteran": 24914
+   },
+   "name": "Redmoon Sniper",
+   "position": [
+    -1275.31,
+    -705.97,
+    -497.05
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Entrenchment (WL18120 r160)",
+   "pack": "sk-g2",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-g3-1",
+   "creature_id": {
+    "normal": 24581,
+    "veteran": 24919
+   },
+   "name": "Redmoon Necromancer",
+   "position": [
+    -1252.65,
+    -705.97,
+    -570.3
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Entrenchment (WL18120 r160)",
+   "pack": "sk-g3",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-g3-2",
+   "creature_id": {
+    "normal": 24579,
+    "veteran": 24914
+   },
+   "name": "Redmoon Sniper",
+   "position": [
+    -1248.65,
+    -705.97,
+    -563.38
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the Redmoon Entrenchment (WL18120 r160)",
+   "pack": "sk-g3",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-h1-1",
+   "creature_id": {
+    "normal": 24512,
+    "veteran": 24910
+   },
+   "name": "Redmoon Gold Guardian",
+   "position": [
+    -1102.03,
+    -693.56,
+    -350.63
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the golden cavern (WL50961, objective 333)",
+   "pack": "sk-h1",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-h1-2",
+   "creature_id": {
+    "normal": 24514,
+    "veteran": 24911
+   },
+   "name": "Redmoon Gold Hoarder",
+   "position": [
+    -1108.03,
+    -693.56,
+    -350.63
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the golden cavern (WL50961, objective 333)",
+   "pack": "sk-h1",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-h2-1",
+   "creature_id": {
+    "normal": 24512,
+    "veteran": 24910
+   },
+   "name": "Redmoon Gold Guardian",
+   "position": [
+    -1164.03,
+    -693.56,
+    -350.63
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the golden cavern (WL50961, objective 333)",
+   "pack": "sk-h2",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-h2-2",
+   "creature_id": {
+    "normal": 24514,
+    "veteran": 24911
+   },
+   "name": "Redmoon Gold Hoarder",
+   "position": [
+    -1158.03,
+    -693.56,
+    -350.63
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). in the golden cavern (WL50961, objective 333)",
+   "pack": "sk-h2",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-t1-1",
+   "creature_id": {
+    "normal": 24581,
+    "veteran": 24919
+   },
+   "name": "Redmoon Necromancer",
+   "position": [
+    -1018.7,
+    -690.33,
+    -384.81
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). on the path to the Terraformer (WL50957, QuestDirectionEntry 3958-3965)",
+   "pack": "sk-t1",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-t1-2",
+   "creature_id": {
+    "normal": 24579,
+    "veteran": 24914
+   },
+   "name": "Redmoon Sniper",
+   "position": [
+    -1026.7,
+    -690.33,
+    -384.81
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). on the path to the Terraformer (WL50957, QuestDirectionEntry 3958-3965)",
+   "pack": "sk-t1",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-t2-1",
+   "creature_id": {
+    "normal": 37751,
+    "veteran": 37752
+   },
+   "name": "Redmoon Wrestler",
+   "position": [
+    -893.16,
+    -692.23,
+    -450.48
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). on the path to the Terraformer (WL50959, QuestDirectionEntry 3958-3965)",
+   "pack": "sk-t2",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-t2-2",
+   "creature_id": {
+    "normal": 24618,
+    "veteran": 24920
+   },
+   "name": "Redmoon Crusher",
+   "position": [
+    -899.98,
+    -692.23,
+    -451.68
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). on the path to the Terraformer (WL50959, QuestDirectionEntry 3958-3965)",
+   "pack": "sk-t2",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-t2-3",
+   "creature_id": {
+    "normal": 24580,
+    "veteran": 24916
+   },
+   "name": "Redmoon Furyspitter",
+   "position": [
+    -895.53,
+    -692.23,
+    -456.99
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). on the path to the Terraformer (WL50959, QuestDirectionEntry 3958-3965)",
+   "pack": "sk-t2",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-t3-1",
+   "creature_id": {
+    "normal": 24578,
+    "veteran": 24913
+   },
+   "name": "Redmoon Cannoneer",
+   "position": [
+    -867.77,
+    -690.09,
+    -474.82
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). on the path to the Terraformer (WL50960, QuestDirectionEntry 3958-3965)",
+   "pack": "sk-t3",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-t3-2",
+   "creature_id": {
+    "normal": 25561,
+    "veteran": 25562
+   },
+   "name": "Redmoon Razortail",
+   "position": [
+    -872.22,
+    -690.09,
+    -480.13
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). on the path to the Terraformer (WL50960, QuestDirectionEntry 3958-3965)",
+   "pack": "sk-t3",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-t3-3",
+   "creature_id": {
+    "normal": 25561,
+    "veteran": 25562
+   },
+   "name": "Redmoon Razortail",
+   "position": [
+    -865.4,
+    -690.09,
+    -481.33
+   ],
+   "yaw": 0,
+   "basis": "Composition: https://wildstaronline-archive.fandom.com/wiki/Skullcano (the trash table of docs/dungeons/skullcano.md); the place is a point on the route between the derived anchors named, members spread on a circle around it (layout guess). on the path to the Terraformer (WL50960, QuestDirectionEntry 3958-3965)",
+   "pack": "sk-t3",
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-obj-sack-1",
+   "creature_id": {
+    "normal": 24679,
+    "veteran": 24679
+   },
+   "name": "Grim-Grim Foe Sack",
+   "position": [
+    451.26,
+    -952.72,
+    -413.3
+   ],
+   "yaw": 0,
+   "basis": "Creature2 24679, objective 335 e335 \"Free captured Lopp\" (TG2627): the area is derived (WorldLocation2), the place in it is a derived anchor or a ring point (guess)",
+   "role": "object",
+   "objective": 335,
+   "faction1": 219,
+   "faction2": 219,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-obj-sack-2",
+   "creature_id": {
+    "normal": 24679,
+    "veteran": 24679
+   },
+   "name": "Grim-Grim Foe Sack",
+   "position": [
+    420.42,
+    -952.72,
+    -364.88
+   ],
+   "yaw": 0,
+   "basis": "Creature2 24679, objective 335 e335 \"Free captured Lopp\" (TG2627): the area is derived (WorldLocation2), the place in it is a derived anchor or a ring point (guess)",
+   "role": "object",
+   "objective": 335,
+   "faction1": 219,
+   "faction2": 219,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-obj-sack-3",
+   "creature_id": {
+    "normal": 24679,
+    "veteran": 24679
+   },
+   "name": "Grim-Grim Foe Sack",
+   "position": [
+    364.38,
+    -952.72,
+    -352.46
+   ],
+   "yaw": 0,
+   "basis": "Creature2 24679, objective 335 e335 \"Free captured Lopp\" (TG2627): the area is derived (WorldLocation2), the place in it is a derived anchor or a ring point (guess)",
+   "role": "object",
+   "objective": 335,
+   "faction1": 219,
+   "faction2": 219,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-obj-sack-4",
+   "creature_id": {
+    "normal": 24679,
+    "veteran": 24679
+   },
+   "name": "Grim-Grim Foe Sack",
+   "position": [
+    315.96,
+    -952.72,
+    -383.3
+   ],
+   "yaw": 0,
+   "basis": "Creature2 24679, objective 335 e335 \"Free captured Lopp\" (TG2627): the area is derived (WorldLocation2), the place in it is a derived anchor or a ring point (guess)",
+   "role": "object",
+   "objective": 335,
+   "faction1": 219,
+   "faction2": 219,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-obj-sack-5",
+   "creature_id": {
+    "normal": 24679,
+    "veteran": 24679
+   },
+   "name": "Grim-Grim Foe Sack",
+   "position": [
+    303.54,
+    -952.72,
+    -439.34
+   ],
+   "yaw": 0,
+   "basis": "Creature2 24679, objective 335 e335 \"Free captured Lopp\" (TG2627): the area is derived (WorldLocation2), the place in it is a derived anchor or a ring point (guess)",
+   "role": "object",
+   "objective": 335,
+   "faction1": 219,
+   "faction2": 219,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-obj-sack-6",
+   "creature_id": {
+    "normal": 24679,
+    "veteran": 24679
+   },
+   "name": "Grim-Grim Foe Sack",
+   "position": [
+    334.38,
+    -952.72,
+    -487.76
+   ],
+   "yaw": 0,
+   "basis": "Creature2 24679, objective 335 e335 \"Free captured Lopp\" (TG2627): the area is derived (WorldLocation2), the place in it is a derived anchor or a ring point (guess)",
+   "role": "object",
+   "objective": 335,
+   "faction1": 219,
+   "faction2": 219,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-obj-sack-7",
+   "creature_id": {
+    "normal": 24679,
+    "veteran": 24679
+   },
+   "name": "Grim-Grim Foe Sack",
+   "position": [
+    390.42,
+    -952.72,
+    -500.18
+   ],
+   "yaw": 0,
+   "basis": "Creature2 24679, objective 335 e335 \"Free captured Lopp\" (TG2627): the area is derived (WorldLocation2), the place in it is a derived anchor or a ring point (guess)",
+   "role": "object",
+   "objective": 335,
+   "faction1": 219,
+   "faction2": 219,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-obj-sack-8",
+   "creature_id": {
+    "normal": 24679,
+    "veteran": 24679
+   },
+   "name": "Grim-Grim Foe Sack",
+   "position": [
+    438.84,
+    -952.72,
+    -469.34
+   ],
+   "yaw": 0,
+   "basis": "Creature2 24679, objective 335 e335 \"Free captured Lopp\" (TG2627): the area is derived (WorldLocation2), the place in it is a derived anchor or a ring point (guess)",
+   "role": "object",
+   "objective": 335,
+   "faction1": 219,
+   "faction2": 219,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-obj-treasure-1",
+   "creature_id": {
+    "normal": 24675,
+    "veteran": 24675
+   },
+   "name": "Gold-Covered Treasure",
+   "position": [
+    -1323.93,
+    -726.4,
+    -797.61
+   ],
+   "yaw": 0,
+   "basis": "Creature2 24675, objective 333 e333 \"Gather Shiny Objects of pure gold\" (TG2610): the area is derived (WorldLocation2), the place in it is a derived anchor or a ring point (guess)",
+   "role": "object",
+   "objective": 333,
+   "faction1": 219,
+   "faction2": 219,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-obj-treasure-2",
+   "creature_id": {
+    "normal": 24675,
+    "veteran": 24675
+   },
+   "name": "Gold-Covered Treasure",
+   "position": [
+    -1244.41,
+    -704.16,
+    -459.49
+   ],
+   "yaw": 0,
+   "basis": "Creature2 24675, objective 333 e333 \"Gather Shiny Objects of pure gold\" (TG2610): the area is derived (WorldLocation2), the place in it is a derived anchor or a ring point (guess)",
+   "role": "object",
+   "objective": 333,
+   "faction1": 219,
+   "faction2": 219,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-obj-treasure-3",
+   "creature_id": {
+    "normal": 24675,
+    "veteran": 24675
+   },
+   "name": "Gold-Covered Treasure",
+   "position": [
+    -1273.53,
+    -689.78,
+    -375.16
+   ],
+   "yaw": 0,
+   "basis": "Creature2 24675, objective 333 e333 \"Gather Shiny Objects of pure gold\" (TG2610): the area is derived (WorldLocation2), the place in it is a derived anchor or a ring point (guess)",
+   "role": "object",
+   "objective": 333,
+   "faction1": 219,
+   "faction2": 219,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-obj-treasure-4",
+   "creature_id": {
+    "normal": 24675,
+    "veteran": 24675
+   },
+   "name": "Gold-Covered Treasure",
+   "position": [
+    -1105.26,
+    -690.58,
+    -425.68
+   ],
+   "yaw": 0,
+   "basis": "Creature2 24675, objective 333 e333 \"Gather Shiny Objects of pure gold\" (TG2610): the area is derived (WorldLocation2), the place in it is a derived anchor or a ring point (guess)",
+   "role": "object",
+   "objective": 333,
+   "faction1": 219,
+   "faction2": 219,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-obj-treasure-5",
+   "creature_id": {
+    "normal": 24675,
+    "veteran": 24675
+   },
+   "name": "Gold-Covered Treasure",
+   "position": [
+    -1022.7,
+    -690.33,
+    -384.81
+   ],
+   "yaw": 0,
+   "basis": "Creature2 24675, objective 333 e333 \"Gather Shiny Objects of pure gold\" (TG2610): the area is derived (WorldLocation2), the place in it is a derived anchor or a ring point (guess)",
+   "role": "object",
+   "objective": 333,
+   "faction1": 219,
+   "faction2": 219,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-obj-console-1",
+   "creature_id": {
+    "normal": 25230,
+    "veteran": 25230
+   },
+   "name": "Redmoon Cluster Missile Launch Panel",
+   "position": [
+    -1274.13,
     -707.2,
     -649.62
    ],
    "yaw": 0,
-   "pack": "sk-redmoon-3",
-   "basis": "See sk-redmoon-1. Members are spread evenly on a circle around the pack centre (layout guess).; Redmoon Necromancer + Sniper",
+   "basis": "Creature2 25230, objective 365 e365 \"Hack the Cluster Missile Consoles\" (TG2674): the area is derived (WorldLocation2), the place in it is a derived anchor or a ring point (guess)",
+   "role": "object",
+   "objective": 365,
+   "faction1": 219,
+   "faction2": 219,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-obj-console-2",
+   "creature_id": {
+    "normal": 25230,
+    "veteran": 25230
+   },
+   "name": "Redmoon Cluster Missile Launch Panel",
+   "position": [
+    -1304.13,
+    -707.2,
+    -597.66
+   ],
+   "yaw": 0,
+   "basis": "Creature2 25230, objective 365 e365 \"Hack the Cluster Missile Consoles\" (TG2674): the area is derived (WorldLocation2), the place in it is a derived anchor or a ring point (guess)",
+   "role": "object",
+   "objective": 365,
+   "faction1": 219,
+   "faction2": 219,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-obj-console-3",
+   "creature_id": {
+    "normal": 25230,
+    "veteran": 25230
+   },
+   "name": "Redmoon Cluster Missile Launch Panel",
+   "position": [
+    -1304.13,
+    -707.2,
+    -701.58
+   ],
+   "yaw": 0,
+   "basis": "Creature2 25230, objective 365 e365 \"Hack the Cluster Missile Consoles\" (TG2674): the area is derived (WorldLocation2), the place in it is a derived anchor or a ring point (guess)",
+   "role": "object",
+   "objective": 365,
+   "faction1": 219,
+   "faction2": 219,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-chasm-laveka",
+   "creature_id": {
+    "normal": 24488,
+    "veteran": 34551
+   },
+   "name": "Laveka the Dark-Hearted",
+   "position": [
+    133.21,
+    -897.33,
+    -797.83
+   ],
+   "yaw": 0,
+   "basis": "Creature2 24488 / 34551 \"e329 - Laveka the Dark-Hearted - Flavor\"; she stands on the platform above the field (Creature2 37525 \"Laveka Platform\"): the place is a derived anchor (WL41179, guess)",
+   "role": "hazard",
+   "phase": 1,
+   "faction1": 390,
+   "faction2": 390,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-chasm-wall-1",
+   "creature_id": {
+    "normal": 39137,
+    "veteran": 39191
+   },
+   "name": "Flame Wall",
+   "position": [
+    131.03,
+    -893.93,
+    -816.03
+   ],
+   "yaw": 0,
+   "basis": "Creature2 39137 / 39191 \"e329 - Flame Wall - Hazard\"; Flame Wall 41285 (30 m x 6 m, channel 60 s); it sweeps along the field (script)",
+   "role": "hazard",
+   "phase": 1,
+   "faction1": 219,
+   "faction2": 219,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-chasm-wall-2",
+   "creature_id": {
+    "normal": 39137,
+    "veteran": 39191
+   },
+   "name": "Flame Wall",
+   "position": [
+    124.78,
+    -890.86,
+    -839.8
+   ],
+   "yaw": 0,
+   "basis": "Creature2 39137 / 39191 \"e329 - Flame Wall - Hazard\"; Flame Wall 41285 (30 m x 6 m, channel 60 s); it sweeps along the field (script)",
+   "role": "hazard",
+   "phase": 1,
+   "faction1": 219,
+   "faction2": 219,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-chasm-fissure-1",
+   "creature_id": {
+    "normal": 51943,
+    "veteran": 57189
+   },
+   "name": "Volcanic Fissure",
+   "position": [
+    -78.99,
+    -849.49,
+    -954.73
+   ],
+   "yaw": 0,
+   "basis": "Creature2 51943 / 57189 \"e329 - Molten Chasm - Fissure\"; Lava Spike 41332",
+   "role": "hazard",
+   "phase": 1,
+   "faction1": 691,
+   "faction2": 691,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-chasm-fissure-2",
+   "creature_id": {
+    "normal": 51943,
+    "veteran": 57189
+   },
+   "name": "Volcanic Fissure",
+   "position": [
+    -104.84,
+    -849.17,
+    -904.12
+   ],
+   "yaw": 0,
+   "basis": "Creature2 51943 / 57189 \"e329 - Molten Chasm - Fissure\"; Lava Spike 41332",
+   "role": "hazard",
+   "phase": 1,
+   "faction1": 691,
+   "faction2": 691,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-chasm-fissure-3",
+   "creature_id": {
+    "normal": 51943,
+    "veteran": 57189
+   },
+   "name": "Volcanic Fissure",
+   "position": [
+    -127.76,
+    -848.76,
+    -899.25
+   ],
+   "yaw": 0,
+   "basis": "Creature2 51943 / 57189 \"e329 - Molten Chasm - Fissure\"; Lava Spike 41332",
+   "role": "hazard",
+   "phase": 1,
+   "faction1": 691,
+   "faction2": 691,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-chasm-wave-1",
+   "creature_id": {
+    "normal": 51470,
+    "veteran": 57188
+   },
+   "name": "Magma Wave",
+   "position": [
+    141.71,
+    -891.44,
+    -835.19
+   ],
+   "yaw": 0,
+   "basis": "Creature2 51470 / 57188 \"e329 - Molten Chasm - Magma Wave\"; Molten Wave 52347",
+   "role": "hazard",
+   "phase": 1,
+   "faction1": 868,
+   "faction2": 868,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-chasm-wave-2",
+   "creature_id": {
+    "normal": 51470,
+    "veteran": 57188
+   },
+   "name": "Magma Wave",
+   "position": [
+    152.25,
+    -892.14,
+    -819.6
+   ],
+   "yaw": 0,
+   "basis": "Creature2 51470 / 57188 \"e329 - Molten Chasm - Magma Wave\"; Molten Wave 52347",
+   "role": "hazard",
+   "phase": 1,
+   "faction1": 868,
+   "faction2": 868,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-chasm-totem-1",
+   "creature_id": {
+    "normal": 51380,
+    "veteran": 51382
+   },
+   "name": "Magma Totem",
+   "position": [
+    -53.36,
+    -847.76,
+    -933.72
+   ],
+   "yaw": 0,
+   "basis": "Creature2 51380 / 51382 \"e329 - Magma Totem - Chasm\"; Magma Plume 51946",
+   "role": "hazard",
+   "phase": 1,
+   "faction1": 868,
+   "faction2": 868,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-chasm-totem-2",
+   "creature_id": {
+    "normal": 51380,
+    "veteran": 51382
+   },
+   "name": "Magma Totem",
+   "position": [
+    -52.45,
+    -847.7,
+    -935.6
+   ],
+   "yaw": 0,
+   "basis": "Creature2 51380 / 51382 \"e329 - Magma Totem - Chasm\"; Magma Plume 51946",
+   "role": "hazard",
+   "phase": 1,
+   "faction1": 868,
+   "faction2": 868,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-chasm-totem-3",
+   "creature_id": {
+    "normal": 51380,
+    "veteran": 51382
+   },
+   "name": "Magma Totem",
+   "position": [
+    -114.94,
+    -849.03,
+    -923.25
+   ],
+   "yaw": 0,
+   "basis": "Creature2 51380 / 51382 \"e329 - Magma Totem - Chasm\"; Magma Plume 51946",
+   "role": "hazard",
+   "phase": 1,
+   "faction1": 868,
+   "faction2": 868,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-chasm-totem-4",
+   "creature_id": {
+    "normal": 51380,
+    "veteran": 51382
+   },
+   "name": "Magma Totem",
+   "position": [
+    -139.03,
+    -847.98,
+    -918.68
+   ],
+   "yaw": 0,
+   "basis": "Creature2 51380 / 51382 \"e329 - Magma Totem - Chasm\"; Magma Plume 51946",
+   "role": "hazard",
+   "phase": 1,
+   "faction1": 868,
+   "faction2": 868,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-chasm-essence-1",
+   "creature_id": {
+    "normal": 51861,
+    "veteran": 51861
+   },
+   "name": "Primal Fire Essence",
+   "position": [
+    58.67,
+    -905.32,
+    -752.35
+   ],
+   "yaw": 0,
+   "basis": "Creature2 51861 \"e337 - Hearts of Fire\": objective 337 counts 7; the seven unassigned anchors WL40815-40821 stand together south of the branch (derived positions, use a guess); a player jumps through one to gather it (a player within 4 m counts: the jump itself is not read)",
+   "role": "object",
+   "objective": 337,
+   "phase": 1,
+   "faction1": 219,
+   "faction2": 219,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-chasm-essence-2",
+   "creature_id": {
+    "normal": 51861,
+    "veteran": 51861
+   },
+   "name": "Primal Fire Essence",
+   "position": [
+    57.97,
+    -904.44,
+    -777.85
+   ],
+   "yaw": 0,
+   "basis": "Creature2 51861 \"e337 - Hearts of Fire\": objective 337 counts 7; the seven unassigned anchors WL40815-40821 stand together south of the branch (derived positions, use a guess); a player jumps through one to gather it (a player within 4 m counts: the jump itself is not read)",
+   "role": "object",
+   "objective": 337,
+   "phase": 1,
+   "faction1": 219,
+   "faction2": 219,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-chasm-essence-3",
+   "creature_id": {
+    "normal": 51861,
+    "veteran": 51861
+   },
+   "name": "Primal Fire Essence",
+   "position": [
+    85.11,
+    -902.74,
+    -772.83
+   ],
+   "yaw": 0,
+   "basis": "Creature2 51861 \"e337 - Hearts of Fire\": objective 337 counts 7; the seven unassigned anchors WL40815-40821 stand together south of the branch (derived positions, use a guess); a player jumps through one to gather it (a player within 4 m counts: the jump itself is not read)",
+   "role": "object",
+   "objective": 337,
+   "phase": 1,
+   "faction1": 219,
+   "faction2": 219,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-chasm-essence-4",
+   "creature_id": {
+    "normal": 51861,
+    "veteran": 51861
+   },
+   "name": "Primal Fire Essence",
+   "position": [
+    81.35,
+    -908.16,
+    -790.74
+   ],
+   "yaw": 0,
+   "basis": "Creature2 51861 \"e337 - Hearts of Fire\": objective 337 counts 7; the seven unassigned anchors WL40815-40821 stand together south of the branch (derived positions, use a guess); a player jumps through one to gather it (a player within 4 m counts: the jump itself is not read)",
+   "role": "object",
+   "objective": 337,
+   "phase": 1,
+   "faction1": 219,
+   "faction2": 219,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-chasm-essence-5",
+   "creature_id": {
+    "normal": 51861,
+    "veteran": 51861
+   },
+   "name": "Primal Fire Essence",
+   "position": [
+    95.23,
+    -903.91,
+    -800.86
+   ],
+   "yaw": 0,
+   "basis": "Creature2 51861 \"e337 - Hearts of Fire\": objective 337 counts 7; the seven unassigned anchors WL40815-40821 stand together south of the branch (derived positions, use a guess); a player jumps through one to gather it (a player within 4 m counts: the jump itself is not read)",
+   "role": "object",
+   "objective": 337,
+   "phase": 1,
+   "faction1": 219,
+   "faction2": 219,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-chasm-essence-6",
+   "creature_id": {
+    "normal": 51861,
+    "veteran": 51861
+   },
+   "name": "Primal Fire Essence",
+   "position": [
+    91.07,
+    -903.58,
+    -820.83
+   ],
+   "yaw": 0,
+   "basis": "Creature2 51861 \"e337 - Hearts of Fire\": objective 337 counts 7; the seven unassigned anchors WL40815-40821 stand together south of the branch (derived positions, use a guess); a player jumps through one to gather it (a player within 4 m counts: the jump itself is not read)",
+   "role": "object",
+   "objective": 337,
+   "phase": 1,
+   "faction1": 219,
+   "faction2": 219,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-chasm-essence-7",
+   "creature_id": {
+    "normal": 51861,
+    "veteran": 51861
+   },
+   "name": "Primal Fire Essence",
+   "position": [
+    64.01,
+    -913.56,
+    -821.34
+   ],
+   "yaw": 0,
+   "basis": "Creature2 51861 \"e337 - Hearts of Fire\": objective 337 counts 7; the seven unassigned anchors WL40815-40821 stand together south of the branch (derived positions, use a guess); a player jumps through one to gather it (a player within 4 m counts: the jump itself is not read)",
+   "role": "object",
+   "objective": 337,
+   "phase": 1,
+   "faction1": 219,
+   "faction2": 219,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-cavern-kaskalak",
+   "creature_id": {
+    "normal": 33452,
+    "veteran": 24788
+   },
+   "name": "Chief Kaskalak",
+   "position": [
+    -42.0,
+    -904.22,
+    -460.54
+   ],
+   "yaw": 0,
+   "basis": "Creature2 33452 / 24788 \"e328 - Lava Tube - Chief Kaskalak\"; objectives 362 / 820 are anchored at WL18273",
+   "role": "npc",
+   "phase": 2,
+   "faction1": 885,
+   "faction2": 885,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-cavern-vent-1",
+   "creature_id": {
+    "normal": 39161,
+    "veteran": 39161
+   },
+   "name": "Heat Vent",
+   "position": [
+    -268.02,
+    -869.84,
+    -413.39
+   ],
+   "yaw": 0,
+   "basis": "Creature2 39161 \"e328 - Heat Vent - Lava Tube\"; Heat Vent 41293",
+   "role": "hazard",
+   "phase": 2,
+   "faction1": 868,
+   "faction2": 868,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-cavern-vent-2",
+   "creature_id": {
+    "normal": 39161,
+    "veteran": 39161
+   },
+   "name": "Heat Vent",
+   "position": [
+    -245.2,
+    -872.03,
+    -412.63
+   ],
+   "yaw": 0,
+   "basis": "Creature2 39161 \"e328 - Heat Vent - Lava Tube\"; Heat Vent 41293",
+   "role": "hazard",
+   "phase": 2,
+   "faction1": 868,
+   "faction2": 868,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-cavern-vent-3",
+   "creature_id": {
+    "normal": 39161,
+    "veteran": 39161
+   },
+   "name": "Heat Vent",
+   "position": [
+    -312.67,
+    -856.46,
+    -468.26
+   ],
+   "yaw": 0,
+   "basis": "Creature2 39161 \"e328 - Heat Vent - Lava Tube\"; Heat Vent 41293",
+   "role": "hazard",
+   "phase": 2,
+   "faction1": 868,
+   "faction2": 868,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-cavern-vent-4",
+   "creature_id": {
+    "normal": 39161,
+    "veteran": 39161
+   },
+   "name": "Heat Vent",
+   "position": [
+    -231.23,
+    -850.14,
+    -569.6
+   ],
+   "yaw": 0,
+   "basis": "Creature2 39161 \"e328 - Heat Vent - Lava Tube\"; Heat Vent 41293",
+   "role": "hazard",
+   "phase": 2,
+   "faction1": 868,
+   "faction2": 868,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-cavern-cavein-1",
+   "creature_id": {
+    "normal": 39211,
+    "veteran": 39211
+   },
+   "name": "Cave In",
+   "position": [
+    -170.96,
+    -867.32,
+    -511.94
+   ],
+   "yaw": 0,
+   "basis": "Creature2 39211 \"e328 - Cave In - Lava Tube\"; Collapse 41339",
+   "role": "hazard",
+   "phase": 2,
+   "faction1": 868,
+   "faction2": 868,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-cavern-cavein-2",
+   "creature_id": {
+    "normal": 39211,
+    "veteran": 39211
+   },
+   "name": "Cave In",
+   "position": [
+    -296.21,
+    -850.69,
+    -538.48
+   ],
+   "yaw": 0,
+   "basis": "Creature2 39211 \"e328 - Cave In - Lava Tube\"; Collapse 41339",
+   "role": "hazard",
+   "phase": 2,
+   "faction1": 868,
+   "faction2": 868,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-cavern-cavein-3",
+   "creature_id": {
+    "normal": 39211,
+    "veteran": 39211
+   },
+   "name": "Cave In",
+   "position": [
+    -223.24,
+    -849.98,
+    -613.97
+   ],
+   "yaw": 0,
+   "basis": "Creature2 39211 \"e328 - Cave In - Lava Tube\"; Collapse 41339",
+   "role": "hazard",
+   "phase": 2,
+   "faction1": 868,
+   "faction2": 868,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-cavern-cavein-4",
+   "creature_id": {
+    "normal": 39211,
+    "veteran": 39211
+   },
+   "name": "Cave In",
+   "position": [
+    -250.21,
+    -830.24,
+    -686.97
+   ],
+   "yaw": 0,
+   "basis": "Creature2 39211 \"e328 - Cave In - Lava Tube\"; Collapse 41339",
+   "role": "hazard",
+   "phase": 2,
+   "faction1": 868,
+   "faction2": 868,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-cavern-crazed-1",
+   "creature_id": {
+    "normal": 39336,
+    "veteran": 57126
+   },
+   "name": "Flame-Crazed Grim-Grim",
+   "position": [
+    -258.84,
+    -869.54,
+    -537.53
+   ],
+   "yaw": 0,
+   "basis": "Creature2 39336 / 57126 \"e328 - Lava Tube - Flame-Crazed Grim-Grim\"",
+   "pack": "sk-cavern-crazed-1",
+   "phase": 2,
+   "faction1": 868,
+   "faction2": 868,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-cavern-crazed-2",
+   "creature_id": {
+    "normal": 39336,
+    "veteran": 57126
+   },
+   "name": "Flame-Crazed Grim-Grim",
+   "position": [
+    -197.46,
+    -872.38,
+    -413.24
+   ],
+   "yaw": 0,
+   "basis": "Creature2 39336 / 57126 \"e328 - Lava Tube - Flame-Crazed Grim-Grim\"",
+   "pack": "sk-cavern-crazed-2",
+   "phase": 2,
+   "faction1": 868,
+   "faction2": 868,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-cavern-crazed-3",
+   "creature_id": {
+    "normal": 39336,
+    "veteran": 57126
+   },
+   "name": "Flame-Crazed Grim-Grim",
+   "position": [
+    -341.17,
+    -850.53,
+    -612.51
+   ],
+   "yaw": 0,
+   "basis": "Creature2 39336 / 57126 \"e328 - Lava Tube - Flame-Crazed Grim-Grim\"",
+   "pack": "sk-cavern-crazed-3",
+   "phase": 2,
+   "faction1": 868,
+   "faction2": 868,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-cavern-crazed-4",
+   "creature_id": {
+    "normal": 39336,
+    "veteran": 57126
+   },
+   "name": "Flame-Crazed Grim-Grim",
+   "position": [
+    -197.51,
+    -849.82,
+    -588.03
+   ],
+   "yaw": 0,
+   "basis": "Creature2 39336 / 57126 \"e328 - Lava Tube - Flame-Crazed Grim-Grim\"",
+   "pack": "sk-cavern-crazed-4",
+   "phase": 2,
+   "faction1": 868,
+   "faction2": 868,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-cavern-crazed-5",
+   "creature_id": {
+    "normal": 39336,
+    "veteran": 57126
+   },
+   "name": "Flame-Crazed Grim-Grim",
+   "position": [
+    -260.33,
+    -830.15,
+    -668.92
+   ],
+   "yaw": 0,
+   "basis": "Creature2 39336 / 57126 \"e328 - Lava Tube - Flame-Crazed Grim-Grim\"",
+   "pack": "sk-cavern-crazed-5",
+   "phase": 2,
+   "faction1": 868,
+   "faction2": 868,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-cavern-crazed-6",
+   "creature_id": {
+    "normal": 39336,
+    "veteran": 57126
+   },
+   "name": "Flame-Crazed Grim-Grim",
+   "position": [
+    -253.05,
+    -831.65,
+    -735.48
+   ],
+   "yaw": 0,
+   "basis": "Creature2 39336 / 57126 \"e328 - Lava Tube - Flame-Crazed Grim-Grim\"",
+   "pack": "sk-cavern-crazed-6",
+   "phase": 2,
+   "faction1": 868,
+   "faction2": 868,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-cavern-node-1",
+   "creature_id": {
+    "normal": 24680,
+    "veteran": 24921
+   },
+   "name": "Gold-Infused Lava Node",
+   "position": [
+    -255.72,
+    -869.57,
+    -534.15
+   ],
+   "yaw": 0,
+   "basis": "Creature2 24680 / 24921 \"e338 - Gold-infused Lava Node\"; objective 338 counts 10; ten of the lava tube's unassigned anchors (derived positions, use a guess)",
+   "role": "object",
+   "objective": 338,
+   "phase": 2,
+   "faction1": 546,
+   "faction2": 546,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-cavern-node-2",
+   "creature_id": {
+    "normal": 24680,
+    "veteran": 24921
+   },
+   "name": "Gold-Infused Lava Node",
+   "position": [
+    -170.96,
+    -867.32,
+    -511.94
+   ],
+   "yaw": 0,
+   "basis": "Creature2 24680 / 24921 \"e338 - Gold-infused Lava Node\"; objective 338 counts 10; ten of the lava tube's unassigned anchors (derived positions, use a guess)",
+   "role": "object",
+   "objective": 338,
+   "phase": 2,
+   "faction1": 546,
+   "faction2": 546,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-cavern-node-3",
+   "creature_id": {
+    "normal": 24680,
+    "veteran": 24921
+   },
+   "name": "Gold-Infused Lava Node",
+   "position": [
+    -254.25,
+    -869.1,
+    -410.75
+   ],
+   "yaw": 0,
+   "basis": "Creature2 24680 / 24921 \"e338 - Gold-infused Lava Node\"; objective 338 counts 10; ten of the lava tube's unassigned anchors (derived positions, use a guess)",
+   "role": "object",
+   "objective": 338,
+   "phase": 2,
+   "faction1": 546,
+   "faction2": 546,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-cavern-node-4",
+   "creature_id": {
+    "normal": 24680,
+    "veteran": 24921
+   },
+   "name": "Gold-Infused Lava Node",
+   "position": [
+    -324.68,
+    -849.5,
+    -511.62
+   ],
+   "yaw": 0,
+   "basis": "Creature2 24680 / 24921 \"e338 - Gold-infused Lava Node\"; objective 338 counts 10; ten of the lava tube's unassigned anchors (derived positions, use a guess)",
+   "role": "object",
+   "objective": 338,
+   "phase": 2,
+   "faction1": 546,
+   "faction2": 546,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-cavern-node-5",
+   "creature_id": {
+    "normal": 24680,
+    "veteran": 24921
+   },
+   "name": "Gold-Infused Lava Node",
+   "position": [
+    -296.21,
+    -850.69,
+    -538.48
+   ],
+   "yaw": 0,
+   "basis": "Creature2 24680 / 24921 \"e338 - Gold-infused Lava Node\"; objective 338 counts 10; ten of the lava tube's unassigned anchors (derived positions, use a guess)",
+   "role": "object",
+   "objective": 338,
+   "phase": 2,
+   "faction1": 546,
+   "faction2": 546,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-cavern-node-6",
+   "creature_id": {
+    "normal": 24680,
+    "veteran": 24921
+   },
+   "name": "Gold-Infused Lava Node",
+   "position": [
+    -309.91,
+    -850.3,
+    -620.87
+   ],
+   "yaw": 0,
+   "basis": "Creature2 24680 / 24921 \"e338 - Gold-infused Lava Node\"; objective 338 counts 10; ten of the lava tube's unassigned anchors (derived positions, use a guess)",
+   "role": "object",
+   "objective": 338,
+   "phase": 2,
+   "faction1": 546,
+   "faction2": 546,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-cavern-node-7",
+   "creature_id": {
+    "normal": 24680,
+    "veteran": 24921
+   },
+   "name": "Gold-Infused Lava Node",
+   "position": [
+    -231.23,
+    -850.14,
+    -569.6
+   ],
+   "yaw": 0,
+   "basis": "Creature2 24680 / 24921 \"e338 - Gold-infused Lava Node\"; objective 338 counts 10; ten of the lava tube's unassigned anchors (derived positions, use a guess)",
+   "role": "object",
+   "objective": 338,
+   "phase": 2,
+   "faction1": 546,
+   "faction2": 546,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-cavern-node-8",
+   "creature_id": {
+    "normal": 24680,
+    "veteran": 24921
+   },
+   "name": "Gold-Infused Lava Node",
+   "position": [
+    -223.24,
+    -849.98,
+    -613.97
+   ],
+   "yaw": 0,
+   "basis": "Creature2 24680 / 24921 \"e338 - Gold-infused Lava Node\"; objective 338 counts 10; ten of the lava tube's unassigned anchors (derived positions, use a guess)",
+   "role": "object",
+   "objective": 338,
+   "phase": 2,
+   "faction1": 546,
+   "faction2": 546,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-cavern-node-9",
+   "creature_id": {
+    "normal": 24680,
+    "veteran": 24921
+   },
+   "name": "Gold-Infused Lava Node",
+   "position": [
+    -298.67,
+    -831.12,
+    -672.47
+   ],
+   "yaw": 0,
+   "basis": "Creature2 24680 / 24921 \"e338 - Gold-infused Lava Node\"; objective 338 counts 10; ten of the lava tube's unassigned anchors (derived positions, use a guess)",
+   "role": "object",
+   "objective": 338,
+   "phase": 2,
+   "faction1": 546,
+   "faction2": 546,
+   "provenance": "guess"
+  },
+  {
+   "id": "sk-cavern-node-10",
+   "creature_id": {
+    "normal": 24680,
+    "veteran": 24921
+   },
+   "name": "Gold-Infused Lava Node",
+   "position": [
+    -205.32,
+    -832.24,
+    -765.1
+   ],
+   "yaw": 0,
+   "basis": "Creature2 24680 / 24921 \"e338 - Gold-infused Lava Node\"; objective 338 counts 10; ten of the lava tube's unassigned anchors (derived positions, use a guess)",
+   "role": "object",
+   "objective": 338,
+   "phase": 2,
+   "faction1": 546,
+   "faction2": 546,
    "provenance": "guess"
   }
  ],
@@ -4479,7 +7084,254 @@
      "provenance": "derived"
     }
    ],
-   "sources": []
+   "sources": [],
+   "script": {
+    "module": "Skullcano.Tugga",
+    "basis": "derived (spells, telegraphs, interrupt armor spells, texts) / reference (phases, Into the Stew, meat) / guess (cadence, health, how the quick-time break ends); Optional boss, always spawns. Spell4 \"e321 - Tugga - ...\" rows are his kit (derived); how they combine is https://wildstaronline-archive.fandom.com/wiki/Skullcano and https://wildstar.fandom.com/wiki/Stew-Shaman_Tugga. Feeding Frenzy at 75% (\"Stew-Shaman Tugga enters a feeding frenzy!\", client text 291636). health: normal https://wildstar.fandom.com/wiki/ boss page (reference) except Gruh'ar (guess, a third of a boss: no figure exists); veteran three times normal (guess: no veteran figure found); damage scale 0.08 on normal (GitHub #169), veteran untuned",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 349600,
+       "damage_scale": 0.08
+      },
+      "veteran": {
+       "health": 1048800
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": true,
+     "interrupt_armor": 1,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "tugga"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "tugga"
+       }
+      },
+      {
+       "despawn": "totems"
+      },
+      {
+       "despawn": "meat"
+      }
+     ],
+     "on_death": [
+      {
+       "signal": "map",
+       "name": "boss_down",
+       "data": {
+        "boss": "tugga"
+       }
+      },
+      {
+       "despawn": "totems"
+      },
+      {
+       "despawn": "meat"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Caster phase: Fiery Bolt, Molten Rain, Magma Totems and Into the Stew (https://wildstaronline-archive.fandom.com/wiki/Skullcano)",
+       "provenance": "reference"
+      },
+      {
+       "id": 2,
+       "health_below": 75,
+       "basis": "derived (client text 291636, Remove IA 43556 = 0) / reference (the 75%); \"Stew-Shaman Tugga enters a feeding frenzy!\": his interrupt armor goes to 0 and gains 1 per interrupt (Spell4 43556, 74841), knockdown and meat appear (https://wildstaronline-archive.fandom.com/wiki/Skullcano)",
+       "on_enter": [
+        {
+         "yell": 291636
+        },
+        {
+         "interrupt_armor": 0
+        },
+        {
+         "cast": 41531,
+         "target": "self"
+        }
+       ],
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Fiery Bolt",
+       "spell4_id": 36097,
+       "first_ms": 3000,
+       "every_ms": 4500,
+       "jitter_ms": 500,
+       "target": "target",
+       "phases": [
+        1
+       ],
+       "basis": "derived (spell: 0.333 s cast) / guess (cadence); Spell4 36097 \"e321 - Tugga - Fire Bolt - Skullcano\": his ranged filler in the caster phase",
+       "provenance": "guess"
+      },
+      {
+       "name": "Molten Rain",
+       "spell4_id": {
+        "normal": 41016,
+        "veteran": 63344
+       },
+       "first_ms": 9000,
+       "every_ms": 26000,
+       "jitter_ms": 2000,
+       "target": "self",
+       "phases": [
+        1,
+        2
+       ],
+       "basis": "derived (spell: thirteen 3 m circles around him, 2 s cast + 2.5 s channel; veteran 63344: 4.5 m) / guess (cadence); Spell4 41016 and 63344 \"e321 - Tugga - Molten Rain - Base\"; https://wildstaronline-archive.fandom.com/wiki/Skullcano",
+       "provenance": "guess"
+      },
+      {
+       "name": "Magma Totem Pair",
+       "spell4_id": {
+        "normal": 40988,
+        "veteran": 63294
+       },
+       "first_ms": 15000,
+       "every_ms": 42000,
+       "jitter_ms": 2000,
+       "target": "self",
+       "phases": [
+        1
+       ],
+       "actions": [
+        {
+         "spawn": {
+          "normal": 32664,
+          "veteran": 38592
+         },
+         "count": 2,
+         "radius": 13.0,
+         "tag": "totems",
+         "faction": 868,
+         "level": {
+          "normal": 35,
+          "veteran": 50
+         }
+        }
+       ],
+       "basis": "derived (spell: summon c32664) / reference (totems cast X-shaped Magma Plumes) / guess (two totems, cadence); Spell4 40988 and 63294; the totems are spawned by the script (a summon effect of a creature cast does not spawn): Creature2 32664 / 38592",
+       "provenance": "guess"
+      },
+      {
+       "name": "Magma Totem Trio",
+       "spell4_id": {
+        "normal": 40989,
+        "veteran": 63295
+       },
+       "first_ms": 14000,
+       "every_ms": 38000,
+       "jitter_ms": 2000,
+       "target": "self",
+       "phases": [
+        2
+       ],
+       "actions": [
+        {
+         "spawn": {
+          "normal": 32664,
+          "veteran": 38592
+         },
+         "count": 3,
+         "radius": 13.0,
+         "tag": "totems",
+         "faction": 868,
+         "level": {
+          "normal": 35,
+          "veteran": 50
+         }
+        }
+       ],
+       "basis": "derived (spell: summon c32664) / guess (three totems in the frenzy, cadence); Spell4 40989 and 63295",
+       "provenance": "guess"
+      },
+      {
+       "name": "Into the Stew",
+       "spell4_id": 63303,
+       "first_ms": 24000,
+       "every_ms": 48000,
+       "jitter_ms": 3000,
+       "target": "random_player",
+       "phases": [
+        1,
+        2
+       ],
+       "basis": "derived (spell: 1.5 s cast; 63304 roots and restricts abilities 20 s) / reference (interrupt it or be rooted in the pot) / guess (cadence; the quick-time break is not built: the root runs its 20 s); Spell4 63303 / 63304 \"e321 - Tugga - Into the Stew\"; https://wildstaronline-archive.fandom.com/wiki/Skullcano. The module applies 63304 when the cast completes and not when it is interrupted",
+       "provenance": "guess"
+      },
+      {
+       "name": "Blast Force",
+       "spell4_id": 36172,
+       "first_ms": 7000,
+       "every_ms": 24000,
+       "jitter_ms": 2000,
+       "target": "self",
+       "phases": [
+        2
+       ],
+       "basis": "derived (spell: 2 s cast + 2.5 s channel, knockdown, subdue 7.5 s on veteran) / reference (frenzy) / guess (cadence); Spell4 36172 \"e321 - Tugga - Blast Force - Base\"; https://wildstaronline-archive.fandom.com/wiki/Skullcano",
+       "provenance": "guess"
+      },
+      {
+       "name": "Meat Wave",
+       "spell4_id": 40981,
+       "first_ms": 5000,
+       "every_ms": 32000,
+       "jitter_ms": 2000,
+       "target": "self",
+       "phases": [
+        2
+       ],
+       "actions": [
+        {
+         "spawn": 32616,
+         "count": 4,
+         "radius": 12.0,
+         "tag": "meat",
+         "faction": 219,
+         "level": {
+          "normal": 35,
+          "veteran": 50
+         }
+        }
+       ],
+       "basis": "derived (spell: summon c32616) / reference (meat spills in the frenzy) / guess (four pieces, cadence); Spell4 40981 \"e321 - Tugga - Meat Wave - Base\"; the pieces are spawned by the script (Creature2 32616 \"Flesh of the Fallen\"); a player who uses one eats it (80371)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Devour Flesh",
+       "spell4_id": 41010,
+       "first_ms": 13000,
+       "every_ms": 18000,
+       "jitter_ms": 1500,
+       "target": "self",
+       "phases": [
+        2
+       ],
+       "basis": "derived (spell: heals, +10% damage dealt per piece) / reference (he eats meat unless the players do) / guess (cadence); Spell4 41010 \"e321 - Tugga - Devour Flesh - Base\"; the module casts it only when a piece of meat is on the floor, removes the piece and tells the map script (challenge 941)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   },
+   "role": "miniboss"
   },
   {
    "id": "thunderfoot",
@@ -5086,7 +7938,313 @@
      "provenance": "derived"
     }
    ],
-   "sources": []
+   "sources": [],
+   "script": {
+    "module": "Skullcano.Thunderfoot",
+    "basis": "derived (spells, telegraphs, Moment of Opportunity) / reference (mushrooms, tremors, Enraging Fury) / guess (cadence, health, how a jump is read); Spell4 \"e322 - Thunderfoot - ...\" rows. https://wildstaronline-archive.fandom.com/wiki/Skullcano: he cannot be interrupted; a Thunder Pound or Pulverize that destroys a Colossal Mushroom stuns him into a Moment of Opportunity (31147, 5 s); both are followed by Seismic Tremor (a 100 m circle) that is dodged by jumping; Enraging Fury stacks. Veteran: no new mushrooms after the first, Moodies join. health: normal https://wildstar.fandom.com/wiki/ boss page (reference) except Gruh'ar (guess, a third of a boss: no figure exists); veteran three times normal (guess: no veteran figure found); damage scale 0.08 on normal (GitHub #169), veteran untuned",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 355700,
+       "damage_scale": 0.08
+      },
+      "veteran": {
+       "health": 1067100
+      }
+     },
+     "leash_range": 110.0,
+     "auto_attack": [
+      36309,
+      36310
+     ],
+     "interrupt_armor": -1,
+     "moo_spell": 31147,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "thunderfoot"
+       }
+      },
+      {
+       "spawn": {
+        "normal": 33084,
+        "veteran": 33140
+       },
+       "at": [
+        [
+         96.19,
+         -919.99,
+         -479.6
+        ],
+        [
+         107.4,
+         -921.93,
+         -474.69
+        ]
+       ],
+       "tag": "doomcallers",
+       "faction": 868,
+       "level": {
+        "normal": 35,
+        "veteran": 50
+       }
+      },
+      {
+       "spawn": 33071,
+       "at": [
+        [
+         140.2,
+         -923.77,
+         -467.07
+        ],
+        [
+         127.69,
+         -921.9,
+         -463.8
+        ]
+       ],
+       "tag": "mushrooms",
+       "faction": 856,
+       "level": {
+        "normal": 35,
+        "veteran": 50
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "thunderfoot"
+       }
+      },
+      {
+       "despawn": "mushrooms"
+      },
+      {
+       "despawn": "spores"
+      },
+      {
+       "despawn": "moodies"
+      },
+      {
+       "despawn": "doomcallers"
+      }
+     ],
+     "on_death": [
+      {
+       "signal": "map",
+       "name": "boss_down",
+       "data": {
+        "boss": "thunderfoot"
+       }
+      },
+      {
+       "despawn": "mushrooms"
+      },
+      {
+       "despawn": "spores"
+      },
+      {
+       "despawn": "moodies"
+      },
+      {
+       "despawn": "doomcallers"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Swipes, Thunder Pound, Pulverize and the mushrooms (https://wildstaronline-archive.fandom.com/wiki/Skullcano)",
+       "provenance": "reference"
+      },
+      {
+       "id": 2,
+       "health_below": 50,
+       "basis": "Below half he enrages faster: a shorter Enraging Fury cadence and the spores (the guides give no health thresholds for him)",
+       "on_enter": [
+        {
+         "yell": 363719
+        }
+       ],
+       "provenance": "guess"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Thunder Pound",
+       "spell4_id": 36341,
+       "first_ms": 8000,
+       "every_ms": 17000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "phases": [
+        1,
+        2
+       ],
+       "basis": "derived (spell: two 8 m circles in front, 1.5 s cast, phys 3 / 4, then Seismic Tremor 36437) / reference (dodge it, then jump) / guess (cadence); Spell4 36341 \"Primary Grow Shroom\"; the module reads a destroyed mushroom when it lands",
+       "provenance": "guess"
+      },
+      {
+       "name": "Pulverize",
+       "spell4_id": 36283,
+       "first_ms": 17000,
+       "every_ms": 30000,
+       "jitter_ms": 2000,
+       "target": "random_player",
+       "phases": [
+        1,
+        2
+       ],
+       "basis": "derived (spell: 15 m circle he leaps into, 1.5 s cast, then Seismic Tremor 36437) / reference (get out and jump) / guess (cadence); Spell4 36283 \"e322 - Thunderfoot - Pulverize - Base N\"; https://wildstaronline-archive.fandom.com/wiki/Skullcano",
+       "provenance": "guess"
+      },
+      {
+       "name": "Enraging Fury",
+       "spell4_id": {
+        "normal": 36324,
+        "veteran": 70631
+       },
+       "first_ms": 30000,
+       "every_ms": 44000,
+       "jitter_ms": 2000,
+       "target": "self",
+       "phases": [
+        1
+       ],
+       "actions": [
+        {
+         "yell": 363719
+        }
+       ],
+       "basis": "derived (spell: +20% damage dealt per cast, veteran 70631: +35%) / reference (stacking soft enrage) / guess (cadence); Spell4 36324 and 70631 \"e322 - Thunderfoot - Enraging Fury (N/V)\"; https://wildstaronline-archive.fandom.com/wiki/Skullcano",
+       "provenance": "guess"
+      },
+      {
+       "name": "Enraging Fury",
+       "spell4_id": {
+        "normal": 36324,
+        "veteran": 70631
+       },
+       "first_ms": 18000,
+       "every_ms": 28000,
+       "jitter_ms": 1500,
+       "target": "self",
+       "phases": [
+        2
+       ],
+       "basis": "derived (spell) / guess (the second half is twice as fast); as above",
+       "provenance": "guess"
+      },
+      {
+       "name": "Summon Mushroom",
+       "spell4_id": 36380,
+       "first_ms": 30000,
+       "every_ms": 40000,
+       "jitter_ms": 1500,
+       "target": "self",
+       "phases": [
+        1,
+        2
+       ],
+       "actions": [
+        {
+         "spawn": 33071,
+         "count": 1,
+         "radius": 18.0,
+         "tag": "mushrooms",
+         "faction": 856,
+         "level": {
+          "normal": 35,
+          "veteran": 50
+         }
+        }
+       ],
+       "difficulty": "normal",
+       "basis": "derived (spell: summon c33071, 1 s cast) / reference (two stand in the arena at the pull; a new one keeps coming on normal, none on veteran) / guess (cadence); Spell4 36380 \"e322 - Thunderfoot - Summon Mushroom\"; https://wildstaronline-archive.fandom.com/wiki/Skullcano",
+       "provenance": "guess"
+      },
+      {
+       "name": "Summon Spore",
+       "spell4_id": 36332,
+       "first_ms": 12000,
+       "every_ms": 36000,
+       "jitter_ms": 2000,
+       "target": "self",
+       "phases": [
+        2
+       ],
+       "actions": [
+        {
+         "spawn": {
+          "normal": 33079,
+          "veteran": 59974
+         },
+         "count": 2,
+         "radius": 14.0,
+         "tag": "spores",
+         "faction": 242,
+         "level": {
+          "normal": 35,
+          "veteran": 50
+         }
+        }
+       ],
+       "basis": "derived (spell: summon c33079 / c59974 spore clouds, 1 s cast) / reference (Spore Clouds) / guess (second phase, cadence); Spell4 36332 \"e322 - Thunderfoot - Summon Spore Cloud\"",
+       "provenance": "guess"
+      },
+      {
+       "name": "Summon Moodie",
+       "spell4_id": 36387,
+       "first_ms": 25000,
+       "every_ms": 55000,
+       "jitter_ms": 2000,
+       "target": "self",
+       "phases": [
+        1,
+        2
+       ],
+       "actions": [
+        {
+         "spawn": 33172,
+         "at": [
+          [
+           150.03,
+           -926.01,
+           -450.85
+          ],
+          [
+           153.38,
+           -925.49,
+           -462.35
+          ],
+          [
+           147.29,
+           -925.14,
+           -477.34
+          ]
+         ],
+         "tag": "moodies",
+         "faction": 868,
+         "level": {
+          "normal": 35,
+          "veteran": 50
+         }
+        }
+       ],
+       "difficulty": "veteran",
+       "basis": "derived (spell: summon c33172, veteran) / reference (Grim-Grim Sacrificers on veteran) / guess (three, cadence); Spell4 36387 \"e322 - Thunderfoot - Summons Moodies (Veteran)\"",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   },
+   "role": "boss"
   },
   {
    "id": "octog",
@@ -6085,7 +9243,274 @@
      "provenance": "derived"
     }
    ],
-   "sources": []
+   "sources": [],
+   "script": {
+    "module": "Skullcano.Octog",
+    "basis": "derived (spells, telegraphs, Moment of Opportunity, Broken Armor) / reference (phases, Hookshot then Shred, mines, challenge) / guess (cadence, health, ink shield timing); Spell4 \"e323 - Bosun Octog - ...\" rows. https://wildstaronline-archive.fandom.com/wiki/Skullcano: phase 1 Hookshot (always followed by an interruptible Shred), Scab Stab lines, Razooki dropping in a pod; below 70% the Ink Shield with Squirgs and ink trails; Monkey Mines give Octog Broken Armor, and https://wildstar.fandom.com/wiki/Bury_the_Bosun (challenge 943) wants ten stacks at his death. health: normal https://wildstar.fandom.com/wiki/ boss page (reference) except Gruh'ar (guess, a third of a boss: no figure exists); veteran three times normal (guess: no veteran figure found); damage scale 0.08 on normal (GitHub #169), veteran untuned",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 327000,
+       "damage_scale": 0.08
+      },
+      "veteran": {
+       "health": 981000
+      }
+     },
+     "leash_range": 100.0,
+     "auto_attack": [
+      36628,
+      36650
+     ],
+     "interrupt_armor": -1,
+     "moo_spell": 83306,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "octog"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "octog"
+       }
+      },
+      {
+       "despawn": "mines"
+      },
+      {
+       "despawn": "squirgs"
+      },
+      {
+       "despawn": "razooki"
+      }
+     ],
+     "on_death": [
+      {
+       "signal": "map",
+       "name": "boss_down",
+       "data": {
+        "boss": "octog"
+       }
+      },
+      {
+       "despawn": "mines"
+      },
+      {
+       "despawn": "squirgs"
+      },
+      {
+       "despawn": "razooki"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Hookshot and Shred, Scab Stab, Razooki's pod, veteran Monkey Mines (https://wildstaronline-archive.fandom.com/wiki/Skullcano)",
+       "provenance": "reference"
+      },
+      {
+       "id": 2,
+       "health_below": 70,
+       "basis": "reference (https://wildstar.fandom.com/wiki/Bosun_Octog: Ink Shield below 70%); Ink Shield with Squirgs and ink trails; Monkey Mines on both difficulties (https://wildstar.fandom.com/wiki/Bury_the_Bosun); the first Ink Shield is the ability's, 3 s into the phase",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Hookshot",
+       "spell4_id": 31283,
+       "first_ms": 12000,
+       "every_ms": 32000,
+       "jitter_ms": 2000,
+       "target": "random_player",
+       "phases": [
+        1,
+        2
+       ],
+       "basis": "derived (spell: a 60 m line, pulls the target, stun 2 s via 63298) / reference (always followed by Shred) / guess (cadence); Spell4 31283 \"e323 - Bosun Octog - Harpoon - Skullcano - Base\"; the module casts Shred 41850 at the player it pulled",
+       "provenance": "guess"
+      },
+      {
+       "name": "Scab Stab",
+       "spell4_id": 41443,
+       "first_ms": 20000,
+       "every_ms": 26000,
+       "jitter_ms": 2000,
+       "target": "random_player",
+       "phases": [
+        1,
+        2
+       ],
+       "basis": "derived (spell: a 10 m x 100 m line, knockdown) / reference (Scab the parrot's swoop) / guess (cadence); Spell4 41443 \"e323 - Bosun Octog - Scab Stab - Base\"; https://wildstaronline-archive.fandom.com/wiki/Skullcano",
+       "provenance": "guess"
+      },
+      {
+       "name": "Chain Scab Stabs",
+       "spell4_id": 44425,
+       "first_ms": 40000,
+       "every_ms": 52000,
+       "jitter_ms": 2000,
+       "target": "random_player",
+       "phases": [
+        1,
+        2
+       ],
+       "difficulty": "veteran",
+       "basis": "derived (spell: \"Chain Scab Stabs\") / reference (veteran) / guess (cadence); Spell4 44425 \"e323 - Bosun Octog - Chain Scab Stabs - Boss - Skullcano\"",
+       "provenance": "guess"
+      },
+      {
+       "name": "Radio Dispatch",
+       "spell4_id": 41455,
+       "first_ms": 26000,
+       "every_ms": 44000,
+       "jitter_ms": 2000,
+       "target": "random_player",
+       "phases": [
+        1,
+        2
+       ],
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 11500,
+        "level": {
+         "normal": 35,
+         "veteran": 50
+        },
+        "faction": 691,
+        "damage_scale": 0.08
+       },
+       "basis": "derived (spell 41455: a 12.5 m circle, chan 11.2 s, knockdown) / reference (Razooki drops in a pod) / guess (cadence; the pod is a hazard unit on the player); Spell4 41454 / 41455 \"e323 - Bosun Octog - Radio Dispatch / Drop Pod Proxy - Monkey\"; the module sends Razooki (39419 / 56779) to land there",
+       "provenance": "guess"
+      },
+      {
+       "name": "Monkey Mines",
+       "spell4_id": null,
+       "first_ms": 18000,
+       "every_ms": 30000,
+       "jitter_ms": 2000,
+       "target": "self",
+       "phases": [
+        1
+       ],
+       "actions": [
+        {
+         "spawn": 33556,
+         "count": 3,
+         "radius": 16.0,
+         "tag": "mines",
+         "faction": 856,
+         "level": {
+          "normal": 35,
+          "veteran": 50
+         }
+        }
+       ],
+       "difficulty": "veteran",
+       "basis": "derived (Spell4 63339 / 74586 \"Razooki Throw Mine\": summon c33556) / reference (veteran phase 1) / guess (three, cadence); The mines are spawned by the script",
+       "provenance": "guess"
+      },
+      {
+       "name": "Monkey Mines",
+       "spell4_id": null,
+       "first_ms": 10000,
+       "every_ms": 22000,
+       "jitter_ms": 2000,
+       "target": "self",
+       "phases": [
+        2
+       ],
+       "actions": [
+        {
+         "spawn": 33556,
+         "count": 3,
+         "radius": 16.0,
+         "tag": "mines",
+         "faction": 856,
+         "level": {
+          "normal": 35,
+          "veteran": 50
+         }
+        }
+       ],
+       "basis": "derived (Spell4 63339 / 74586: summon c33556) / reference (the mines that spawn after phase 2, https://wildstar.fandom.com/wiki/Bury_the_Bosun) / guess (three, cadence); The mines are spawned by the script",
+       "provenance": "guess"
+      },
+      {
+       "name": "Ink Shield",
+       "spell4_id": 41872,
+       "first_ms": 3000,
+       "every_ms": 95000,
+       "jitter_ms": 0,
+       "target": "self",
+       "phases": [
+        2
+       ],
+       "actions": [
+        {
+         "spawn": {
+          "normal": 38426,
+          "veteran": 56952
+         },
+         "count": {
+          "normal": 3,
+          "veteran": 4
+         },
+         "radius": 14.0,
+         "tag": "squirgs",
+         "faction": 390,
+         "level": {
+          "normal": 35,
+          "veteran": 50
+         }
+        }
+       ],
+       "basis": "derived (spell: \"Ink Shield - Dance 2\", chan 45 s) / reference (below 70%; the Squirgs grow and explode) / guess (that he is untouchable until the Squirgs are dead, 45 s at most; 95 s apart); Spell4 41872, 41503 \"e323 - Bosun Octog - Ink Shield - Damage Reduction Proxy\" (an aura a script cannot take off a creature, so the module makes him invulnerable instead), 83307 \"Ink Shield End\"; the Squirgs (Creature2 38426 / 56952, three, four on veteran) come with the cast and the shield breaks when the last is dead (Scripts.Skullcano.Octog)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Ink Bomb",
+       "spell4_id": 36613,
+       "first_ms": 14000,
+       "every_ms": 16000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "phases": [
+        2
+       ],
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 10500,
+        "level": {
+         "normal": 35,
+         "veteran": 50
+        },
+        "faction": 691,
+        "damage_scale": 0.08
+       },
+       "burst": {
+        "count": {
+         "normal": 1,
+         "veteran": 2
+        },
+        "every_ms": 1500
+       },
+       "basis": "derived (spell: a 2.5 m circle that leaves Noxious Ink 36614, 10 s; Blind 10 s on veteran) / reference (ink trails) / guess (cadence); Spell4 36613 / 36614 \"e323 - Bosun Octog - Ink Bomb\"",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   },
+   "role": "boss"
   },
   {
    "id": "gruhar",
@@ -6252,7 +9677,118 @@
      "provenance": "derived"
     }
    ],
-   "sources": []
+   "sources": [],
+   "script": {
+    "module": "Skullcano.Gruhar",
+    "basis": "derived (spells, telegraphs) / reference (Kneecap then Dead Eye, Fatal Shot on veteran, 3 interrupt armor) / guess (cadence, health); Optional miniboss, objective 440. Spell4 \"Miniboss - Quartermaster Gruh - ...\" rows (derived); https://wildstaronline-archive.fandom.com/wiki/Skullcano: Kneecap (7 s snare) then Dead Eye; veteran Fatal Shot disarms everyone and kills its target unless interrupted. health: normal https://wildstar.fandom.com/wiki/ boss page (reference) except Gruh'ar (guess, a third of a boss: no figure exists); veteran three times normal (guess: no veteran figure found); damage scale 0.08 on normal (GitHub #169), veteran untuned",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 120000,
+       "damage_scale": 0.08
+      },
+      "veteran": {
+       "health": 360000
+      }
+     },
+     "leash_range": 70.0,
+     "auto_attack": [
+      70210,
+      70211
+     ],
+     "interrupt_armor": 3,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "gruhar"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "gruhar"
+       }
+      }
+     ],
+     "on_death": [
+      {
+       "signal": "map",
+       "name": "boss_down",
+       "data": {
+        "boss": "gruhar"
+       }
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase (https://wildstaronline-archive.fandom.com/wiki/Skullcano)",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Kneecap",
+       "spell4_id": 80251,
+       "first_ms": 6000,
+       "every_ms": 22000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell: 1 s cast, 7 s snare) / reference / guess (cadence); Spell4 80251 \"Miniboss - Gruh - Kneecap\"",
+       "provenance": "guess"
+      },
+      {
+       "name": "Dead Eye",
+       "spell4_id": 41899,
+       "first_ms": 9000,
+       "every_ms": 22000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell: a 0.5 m x 40 m line, 2 s cast, tech 4) / reference (follows Kneecap) / guess (cadence); Spell4 41899 \"Trash - Dead Eye (Pistols)\"; the miniboss row for it is not named, the trash pistols spell is the line the guide describes",
+       "provenance": "guess"
+      },
+      {
+       "name": "Debilitating Barrage",
+       "spell4_id": 70217,
+       "first_ms": 14000,
+       "every_ms": 26000,
+       "jitter_ms": 2000,
+       "target": "target",
+       "basis": "derived (spell: a 14 m 60 degree cone, 4.1 s cast, snare) / guess (cadence); Spell4 70217 \"Miniboss - Quartermaster Gruh - Debilitating Barrage - Base\"",
+       "provenance": "guess"
+      },
+      {
+       "name": "Roundhouse",
+       "spell4_id": 63673,
+       "first_ms": 20000,
+       "every_ms": 32000,
+       "jitter_ms": 2000,
+       "target": "self",
+       "basis": "derived (spell: a 10 m circle, 0.4 s cast, knockback, subdue 5 s) / guess (cadence); Spell4 63673 \"Miniboss - Quartermaster Gruh - Roundhouse\"",
+       "provenance": "guess"
+      },
+      {
+       "name": "Fatal Shot",
+       "spell4_id": 63677,
+       "first_ms": 16000,
+       "every_ms": 40000,
+       "jitter_ms": 2000,
+       "target": "random_player",
+       "difficulty": "veteran",
+       "basis": "derived (spell: 3 s cast + 6 s channel, tech 1.2) / reference (veteran: disarms the group and kills its target unless interrupted) / guess (cadence); Spell4 63677 / 63682 \"Miniboss - Quartermaster Gruh - Fatal Shot\"; the module kills the target when the channel ends uninterrupted",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   },
+   "role": "miniboss"
   },
   {
    "id": "mordechai",
@@ -7209,7 +10745,339 @@
      "provenance": "derived"
     }
    ],
-   "sources": []
+   "sources": [],
+   "script": {
+    "module": "Skullcano.Mordechai",
+    "basis": "derived (spells, telegraphs, Moment of Opportunity, texts) / reference (phases, lasers, overcharge, Big Bang, Vicious Barrage) / guess (cadence, laser geometry as crosses in turn, health, phase thresholds); Spell4 \"e324 - Mordechai - ...\" rows. https://wildstaronline-archive.fandom.com/wiki/Skullcano: a laser phase (the X of four beams rotating from the central Terraformer, a lava pit in the middle that kills, Gold Swells), then the boss phase; the Terraformer overcharges and blinds whoever faces it, and Mordechai too if he faces it (a Moment of Opportunity); after the second laser phase Vicious Barrage. The client has no rotating telegraph, so each beam is a Molten Torrent cross cast in turn by an invisible unit at the Terraformer. health: normal https://wildstar.fandom.com/wiki/ boss page (reference) except Gruh'ar (guess, a third of a boss: no figure exists); veteran three times normal (guess: no veteran figure found); damage scale 0.08 on normal (GitHub #169), veteran untuned",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 354700,
+       "damage_scale": 0.08
+      },
+      "veteran": {
+       "health": 1064100
+      }
+     },
+     "leash_range": 150.0,
+     "auto_attack": [
+      38532,
+      38536
+     ],
+     "interrupt_armor": 2,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "mordechai"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "mordechai"
+       }
+      },
+      {
+       "despawn": "turrets"
+      }
+     ],
+     "on_death": [
+      {
+       "signal": "map",
+       "name": "boss_down",
+       "data": {
+        "boss": "mordechai"
+       }
+      },
+      {
+       "despawn": "turrets"
+      }
+     ],
+     "phases": [
+      {
+       "id": "L1",
+       "health_below": 100,
+       "basis": "Laser phase 1: he leaves, the Terraformer fires Molten Torrent crosses 30 s, one every 2.0 s; Molten Gold swells; the centre kills (https://wildstaronline-archive.fandom.com/wiki/Skullcano)",
+       "on_enter": [
+        {
+         "flags": {
+          "invulnerable": true,
+          "stationary": true
+         }
+        },
+        {
+         "yell": 322512
+        },
+        {
+         "signal": {
+          "normal": 24489,
+          "veteran": 24895
+         },
+         "name": "laser_start",
+         "data": {
+          "ms": 30000,
+          "step": 2000
+         }
+        },
+        {
+         "set_phase_after": 30000,
+         "phase": "B1"
+        }
+       ],
+       "provenance": "reference"
+      },
+      {
+       "id": "L2",
+       "health_below": 75,
+       "basis": "reference (about 3 laser phases) / guess (75% and 45%); Laser phase 2: he leaves, the Terraformer fires Molten Torrent crosses 24 s, one every 1.6 s; Molten Gold swells; the centre kills (https://wildstaronline-archive.fandom.com/wiki/Skullcano)",
+       "on_enter": [
+        {
+         "flags": {
+          "invulnerable": true,
+          "stationary": true
+         }
+        },
+        {
+         "yell": 322512
+        },
+        {
+         "signal": {
+          "normal": 24489,
+          "veteran": 24895
+         },
+         "name": "laser_start",
+         "data": {
+          "ms": 24000,
+          "step": 1600
+         }
+        },
+        {
+         "set_phase_after": 24000,
+         "phase": "B2"
+        }
+       ],
+       "provenance": "guess"
+      },
+      {
+       "id": "L3",
+       "health_below": 45,
+       "basis": "reference (about 3 laser phases) / guess (75% and 45%); Laser phase 3: he leaves, the Terraformer fires Molten Torrent crosses 20 s, one every 1.2 s; Molten Gold swells; the centre kills (https://wildstaronline-archive.fandom.com/wiki/Skullcano)",
+       "on_enter": [
+        {
+         "flags": {
+          "invulnerable": true,
+          "stationary": true
+         }
+        },
+        {
+         "yell": 322512
+        },
+        {
+         "signal": {
+          "normal": 24489,
+          "veteran": 24895
+         },
+         "name": "laser_start",
+         "data": {
+          "ms": 20000,
+          "step": 1200
+         }
+        },
+        {
+         "set_phase_after": 20000,
+         "phase": "B3"
+        }
+       ],
+       "provenance": "guess"
+      },
+      {
+       "id": "B1",
+       "health_below": 0.0,
+       "basis": "Boss phase (entered when the lasers end): Cross Shot, Turret Grenade, Big Bang, the Terraformer overcharge, Vicious Barrage after the second laser phase",
+       "on_enter": [
+        {
+         "flags": {
+          "invulnerable": false,
+          "stationary": false
+         }
+        },
+        {
+         "signal": {
+          "normal": 24489,
+          "veteran": 24895
+         },
+         "name": "laser_stop",
+         "data": {}
+        },
+        {
+         "threat_reset": true
+        }
+       ],
+       "provenance": "reference"
+      },
+      {
+       "id": "B2",
+       "health_below": 0.0,
+       "basis": "Boss phase (entered when the lasers end): Cross Shot, Turret Grenade, Big Bang, the Terraformer overcharge, Vicious Barrage after the second laser phase",
+       "on_enter": [
+        {
+         "flags": {
+          "invulnerable": false,
+          "stationary": false
+         }
+        },
+        {
+         "signal": {
+          "normal": 24489,
+          "veteran": 24895
+         },
+         "name": "laser_stop",
+         "data": {}
+        },
+        {
+         "threat_reset": true
+        }
+       ],
+       "provenance": "reference"
+      },
+      {
+       "id": "B3",
+       "health_below": 0.0,
+       "basis": "Boss phase (entered when the lasers end): Cross Shot, Turret Grenade, Big Bang, the Terraformer overcharge, Vicious Barrage after the second laser phase",
+       "on_enter": [
+        {
+         "flags": {
+          "invulnerable": false,
+          "stationary": false
+         }
+        },
+        {
+         "signal": {
+          "normal": 24489,
+          "veteran": 24895
+         },
+         "name": "laser_stop",
+         "data": {}
+        },
+        {
+         "threat_reset": true
+        }
+       ],
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Molten Gold",
+       "spell4_id": 38567,
+       "first_ms": 3000,
+       "every_ms": 9000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "phases": [
+        "L1",
+        "L2",
+        "L3"
+       ],
+       "hazard": {
+        "creature": {
+         "normal": 34670,
+         "veteran": 56758
+        },
+        "linger_ms": 20500,
+        "level": {
+         "normal": 35,
+         "veteran": 50
+        },
+        "faction": 691,
+        "damage_scale": 0.08
+       },
+       "burst": {
+        "count": 2,
+        "every_ms": 1500
+       },
+       "basis": "derived (spell 38567: a 3.8 m field, 20 s, damage over time; 42228 snares 3 s on normal and stuns 4 s on veteran) / reference (Gold Swells throughout the laser phases) / guess (cadence); Spell4 38725 / 38560 / 38567 \"e324 - Mordechai - Molten Gold\"; a unit on the player casts the field (the telegraph is at the caster)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Turret Grenade",
+       "spell4_id": 39492,
+       "first_ms": 6000,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "phases": [
+        "B1",
+        "B2",
+        "B3"
+       ],
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 3200,
+        "level": {
+         "normal": 35,
+         "veteran": 50
+        },
+        "faction": 691,
+        "damage_scale": 0.08
+       },
+       "basis": "derived (spell: a 3 m circle, 1 s cast + 1.5 s channel) / reference (Turret Grenade) / guess (cadence); Spell4 39492 \"e324 - Mordechai - Turret Grenade - Auto Attack - Base\"; hazard units on players",
+       "provenance": "guess"
+      },
+      {
+       "name": "Big Bang",
+       "spell4_id": 39481,
+       "first_ms": 16000,
+       "every_ms": 30000,
+       "jitter_ms": 2000,
+       "target": "random_player",
+       "phases": [
+        "B1",
+        "B2",
+        "B3"
+       ],
+       "basis": "derived (spell: Pin, he jumps on the player and stuns 4 s (6 s on veteran); Big Bang 39491 is a 6 m x 65 m line, 3 s cast) / reference (interrupt) / guess (cadence); Spell4 39481 / 39491 \"e324 - Mordechai - Pin / Big Bang\"; https://wildstaronline-archive.fandom.com/wiki/Skullcano",
+       "provenance": "guess"
+      },
+      {
+       "name": "Vicious Barrage",
+       "spell4_id": 38465,
+       "first_ms": 22000,
+       "every_ms": 38000,
+       "jitter_ms": 2000,
+       "target": "self",
+       "phases": [
+        "B2",
+        "B3"
+       ],
+       "basis": "derived (spell: a rotating X of 40 m cones, 7 s channel) / reference (after the second laser phase; interrupt) / guess (cadence); Spell4 38465 / 38461 \"e324 - Mordechai - Vicious Barrage\"",
+       "provenance": "guess"
+      },
+      {
+       "name": "Overcharge",
+       "spell4_id": null,
+       "first_ms": 20000,
+       "every_ms": 42000,
+       "jitter_ms": 0,
+       "target": "self",
+       "phases": [
+        "B1",
+        "B2",
+        "B3"
+       ],
+       "basis": "derived (Spell4 39501 Combustion, 63397 Seared Eyes; texts 323047 and 323151) / reference (look away; he is stunned into a Moment of Opportunity if he faces it) / guess (6 s warning, facing within 80 degrees, cadence); The module reads who faces the Terraformer when it goes off (Scripts.Skullcano.Mordechai)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   },
+   "role": "boss"
   }
  ],
  "sources": [
@@ -7229,7 +11097,1491 @@
  },
  "lockout": {
   "period": "none",
-  "basis": "Dungeons had no lockout: they could be run repeatedly (rewards were gated by medals and daily queue bonuses, not saves).",
+  "basis": "Dungeons had no lockout: they could be run repeatedly (rewards were gated by medals and the daily queue bonus, not saves). Killing a boss saves nothing; an instance is bound to the group while it runs and closes empty after 10 minutes (Instances.Rules).",
   "provenance": "reference"
+ },
+ "trash": [
+  {
+   "id": "tugga-totem",
+   "name": "Magma Totem (Tugga)",
+   "role": "trash",
+   "creature_id": {
+    "normal": 32664,
+    "veteran": 38592
+   },
+   "basis": "Creature2 32664 / 38592 \"e321 - Tugga - Magma Totem\"; 25,000 health on normal (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano), veteran a guess",
+   "script": {
+    "basis": "derived (spells) / reference (kit, interrupt armor) / guess (cadence); Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": false,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Magma Plume",
+       "spell4_id": {
+        "normal": 36005,
+        "veteran": 63345
+       },
+       "first_ms": 3000,
+       "every_ms": 7000,
+       "jitter_ms": 1500,
+       "target": "self",
+       "basis": "derived (spell: an X-shaped cross, 2.3 s cast, knockdown) / reference (25,000 health) / guess (cadence); Spell4 {\"normal\":36005,\"veteran\":63345}; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: adds and trash have no thresholds",
+       "provenance": "derived"
+      }
+     ],
+     "stationary": true,
+     "tuning": {
+      "normal": {
+       "health": 25000,
+       "damage_scale": 0.08
+      },
+      "veteran": {
+       "health": 60000
+      }
+     }
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  },
+  {
+   "id": "thunderfoot-mushroom",
+   "name": "Colossal Mushroom",
+   "role": "trash",
+   "creature_id": {
+    "normal": 33071
+   },
+   "basis": "Creature2 33071 \"e322 - Thunderfoot - Mushroom Unit\": invulnerable (his attacks destroy it, the module); left alone it ruptures",
+   "script": {
+    "basis": "derived (spells) / reference (kit, interrupt armor) / guess (cadence); Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": false,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Antigen Rupture",
+       "spell4_id": 36386,
+       "first_ms": 32000,
+       "every_ms": null,
+       "jitter_ms": 1500,
+       "target": "self",
+       "basis": "derived (spell: a 20 m circle, 1.35 / 4.25) / guess (it bursts 32 s after it appears when nobody used it); Spell4 36386; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: adds and trash have no thresholds",
+       "provenance": "derived"
+      }
+     ],
+     "stationary": true,
+     "on_spawn": [
+      {
+       "flags": {
+        "invulnerable": true,
+        "passive": true
+       }
+      }
+     ]
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  },
+  {
+   "id": "thunderfoot-spore",
+   "name": "Spore Cloud",
+   "role": "trash",
+   "creature_id": {
+    "normal": 33079,
+    "veteran": 59974
+   },
+   "basis": "Creature2 33079 / 59974 \"Thunderfoot - Invisible Unit\": the cloud itself",
+   "script": {
+    "basis": "derived (spells) / reference (kit, interrupt armor) / guess (cadence); Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": false,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Spore Cloud",
+       "spell4_id": 36320,
+       "first_ms": 1500,
+       "every_ms": 9000,
+       "jitter_ms": 1500,
+       "target": "self",
+       "basis": "derived (spell: two 4 m circles, 3 s cast + 5 s channel, damage over time) / reference (Spore Clouds) / guess (cadence); Spell4 36320; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: adds and trash have no thresholds",
+       "provenance": "derived"
+      }
+     ],
+     "stationary": true,
+     "on_spawn": [
+      {
+       "flags": {
+        "invulnerable": true,
+        "passive": true
+       }
+      }
+     ]
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  },
+  {
+   "id": "thunderfoot-sacrificer",
+   "name": "Grim-Grim Sacrificer",
+   "role": "trash",
+   "creature_id": {
+    "normal": 33164,
+    "veteran": 33172
+   },
+   "basis": "Creature2 33164 / 33172 \"e322 - Grim-Grim Sacrificer - Summoned Unit for Thunderfoot\"",
+   "script": {
+    "basis": "derived (spells) / reference (kit, interrupt armor) / guess (cadence); Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": true,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Fire Storm",
+       "spell4_id": 36339,
+       "first_ms": 5000,
+       "every_ms": 9000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell: two 4 m circles, 1.5 s cast + 2.5 s channel) / guess (cadence); Spell4 36339; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      },
+      {
+       "name": "Mystical Bolt",
+       "spell4_id": 52852,
+       "first_ms": 2000,
+       "every_ms": 3500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell: 0.333 s cast) / guess (cadence); Spell4 52852; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: adds and trash have no thresholds",
+       "provenance": "derived"
+      }
+     ]
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  },
+  {
+   "id": "thunderfoot-doomcaller",
+   "name": "Grim-Grim Doomcaller (arena)",
+   "role": "trash",
+   "creature_id": {
+    "normal": 33084,
+    "veteran": 33140
+   },
+   "basis": "Creature2 33084 / 33140 \"e322 - Grim-Grim Doomcaller - Environmental Hazard - Thunderfoot\"",
+   "script": {
+    "basis": "derived (spells) / reference (kit, interrupt armor) / guess (cadence); Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": true,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Condemnation",
+       "spell4_id": 41657,
+       "first_ms": 6000,
+       "every_ms": 17000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell: a cross 2.5 m x 18 m, 2 s cast, knockdown) / reference (Doomcaller hazard) / guess (cadence); Spell4 41657; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      },
+      {
+       "name": "Mystical Bolt",
+       "spell4_id": 52852,
+       "first_ms": 2000,
+       "every_ms": 3500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell) / guess (cadence); Spell4 52852; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: adds and trash have no thresholds",
+       "provenance": "derived"
+      }
+     ],
+     "interrupt_armor": 2
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  },
+  {
+   "id": "octog-razooki",
+   "name": "Razooki",
+   "role": "trash",
+   "creature_id": {
+    "normal": 39419,
+    "veteran": 56779
+   },
+   "basis": "Creature2 39419 / 56779 \"e323 - Razooki - Bosun Octog\": dropped by Radio Dispatch",
+   "script": {
+    "basis": "derived (spells) / reference (kit, interrupt armor) / guess (cadence); Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": true,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Razooki Slash",
+       "spell4_id": 41851,
+       "first_ms": 3000,
+       "every_ms": 9000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell: a 10 m 90 degree cone, 2.3 s cast + 3.2 s channel, knockdown) / reference (cleaves) / guess (cadence); Spell4 41851; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      },
+      {
+       "name": "Aerial Bombardment",
+       "spell4_id": 52949,
+       "first_ms": 11000,
+       "every_ms": 16000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell: 4 s cast, circles of 3 m) / reference (flings excrement unless killed) / guess (cadence); Spell4 52949; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: adds and trash have no thresholds",
+       "provenance": "derived"
+      }
+     ]
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  },
+  {
+   "id": "octog-squirg",
+   "name": "Squirgling Offspring",
+   "role": "trash",
+   "creature_id": {
+    "normal": 38426,
+    "veteran": 56952
+   },
+   "basis": "Creature2 38426 / 56952 \"e323 - Bosun Octog - Squirgling\": killed before its Squirgsplosion lands it never goes off",
+   "script": {
+    "basis": "derived (spells) / reference (kit, interrupt armor) / guess (cadence); Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": false,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Growing Squirgsplosion",
+       "spell4_id": 44387,
+       "first_ms": 300,
+       "every_ms": null,
+       "jitter_ms": 1500,
+       "target": "self",
+       "basis": "derived (spell 44387 casts Squirgsplosion 44380: a 10 m circle, 10 s cast, tech 10 + magic 22.5, and Slow Grow 44403 together) / reference (grow and explode) / guess (that it begins at once); Spell4 44387; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: adds and trash have no thresholds",
+       "provenance": "derived"
+      }
+     ],
+     "stationary": true
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  },
+  {
+   "id": "grim-blightmask",
+   "name": "Grim-Grim Blightmask",
+   "role": "trash",
+   "creature_id": {
+    "normal": 24499,
+    "veteran": 24902
+   },
+   "basis": "Creature2 {\"normal\": 24499, \"veteran\": 24902}; kit from the Spell4 \"Trash - ...\" rows named for it (derived), assigned by https://wildstaronline-archive.fandom.com/wiki/Skullcano",
+   "script": {
+    "basis": "derived (spells) / reference (kit, interrupt armor) / guess (cadence); Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": true,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Blightbrush",
+       "spell4_id": 41617,
+       "first_ms": 5000,
+       "every_ms": 15000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat); Spell4 41617; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: adds and trash have no thresholds",
+       "provenance": "derived"
+      }
+     ],
+     "interrupt_armor": 1
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  },
+  {
+   "id": "grim-curseblade",
+   "name": "Grim-Grim Curseblade",
+   "role": "trash",
+   "creature_id": {
+    "normal": 24498,
+    "veteran": 24901
+   },
+   "basis": "Creature2 {\"normal\": 24498, \"veteran\": 24901}; kit from the Spell4 \"Trash - ...\" rows named for it (derived), assigned by https://wildstaronline-archive.fandom.com/wiki/Skullcano",
+   "script": {
+    "basis": "derived (spells) / reference (kit, interrupt armor) / guess (cadence); Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": true,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Umbra Slash",
+       "spell4_id": 41605,
+       "first_ms": 6000,
+       "every_ms": 14000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat); Spell4 41605; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: adds and trash have no thresholds",
+       "provenance": "derived"
+      }
+     ],
+     "interrupt_armor": 1
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  },
+  {
+   "id": "razorbeak",
+   "name": "Ravenous Razorbeak",
+   "role": "trash",
+   "creature_id": {
+    "normal": 25564,
+    "veteran": 25565
+   },
+   "basis": "Creature2 {\"normal\": 25564, \"veteran\": 25565}; kit from the Spell4 \"Trash - ...\" rows named for it (derived), assigned by https://wildstaronline-archive.fandom.com/wiki/Skullcano",
+   "script": {
+    "basis": "derived (spells) / reference (kit, interrupt armor) / guess (cadence); Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": true,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Ravenous Rush",
+       "spell4_id": 41378,
+       "first_ms": 6000,
+       "every_ms": 16000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat); Spell4 41378; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      },
+      {
+       "name": "Booming Screech",
+       "spell4_id": 53188,
+       "first_ms": 12000,
+       "every_ms": 22000,
+       "jitter_ms": 1500,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat); Spell4 53188; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      },
+      {
+       "name": "Ravenous Frenzy",
+       "spell4_id": 41390,
+       "first_ms": 20000,
+       "every_ms": 40000,
+       "jitter_ms": 1500,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat); Spell4 41390; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: adds and trash have no thresholds",
+       "provenance": "derived"
+      }
+     ]
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  },
+  {
+   "id": "grim-hexweaver",
+   "name": "Grim-Grim Hexweaver",
+   "role": "trash",
+   "creature_id": {
+    "normal": 24495,
+    "veteran": 24900
+   },
+   "basis": "Creature2 {\"normal\": 24495, \"veteran\": 24900}; kit from the Spell4 \"Trash - ...\" rows named for it (derived), assigned by https://wildstaronline-archive.fandom.com/wiki/Skullcano",
+   "script": {
+    "basis": "derived (spells) / reference (kit, interrupt armor) / guess (cadence); Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": true,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Essence Drain",
+       "spell4_id": 41394,
+       "first_ms": 5000,
+       "every_ms": 18000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat); Spell4 41394; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      },
+      {
+       "name": "Necrotic Bolt",
+       "spell4_id": 52572,
+       "first_ms": 1500,
+       "every_ms": 3500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat); Spell4 52572; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: adds and trash have no thresholds",
+       "provenance": "derived"
+      }
+     ],
+     "interrupt_armor": 1
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  },
+  {
+   "id": "grim-doomcaller",
+   "name": "Grim-Grim Doomcaller",
+   "role": "trash",
+   "creature_id": {
+    "normal": 24494,
+    "veteran": 24899
+   },
+   "basis": "Creature2 {\"normal\": 24494, \"veteran\": 24899}; kit from the Spell4 \"Trash - ...\" rows named for it (derived), assigned by https://wildstaronline-archive.fandom.com/wiki/Skullcano",
+   "script": {
+    "basis": "derived (spells) / reference (kit, interrupt armor) / guess (cadence); Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": true,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Condemnation",
+       "spell4_id": 41657,
+       "first_ms": 6000,
+       "every_ms": 16000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat); Spell4 41657; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      },
+      {
+       "name": "Mystical Bolt",
+       "spell4_id": 52852,
+       "first_ms": 1500,
+       "every_ms": 3500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat); Spell4 52852; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      },
+      {
+       "name": "Conjure Spirits",
+       "spell4_id": null,
+       "first_ms": 9000,
+       "every_ms": 34000,
+       "jitter_ms": 2000,
+       "target": "self",
+       "actions": [
+        {
+         "spawn": 39833,
+         "count": 2,
+         "radius": 5.0,
+         "tag": "spirits",
+         "attack": true,
+         "faction": 868,
+         "level": {
+          "normal": 35,
+          "veteran": 50
+         }
+        }
+       ],
+       "basis": "reference (Conjure Spirits, [SCW]; no Spell4 row of that name) / derived (Creature2 39833 \"Trash - Grim-Grim Spirit\") / guess (two spirits, cadence); The spirits are spawned by the script",
+       "provenance": "guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: adds and trash have no thresholds",
+       "provenance": "derived"
+      }
+     ],
+     "interrupt_armor": 2,
+     "on_death": [
+      {
+       "despawn": "spirits"
+      }
+     ],
+     "on_reset": [
+      {
+       "despawn": "spirits"
+      }
+     ]
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  },
+  {
+   "id": "chasm-wave",
+   "name": "Magma Wave",
+   "role": "trash",
+   "creature_id": {
+    "normal": 51470,
+    "veteran": 57188
+   },
+   "basis": "Creature2 51470 / 57188 \"e329 - Molten Chasm - Magma Wave\": Molten Wave 52347 (six 5 m x 4 m squares, a 60 s channel)",
+   "script": {
+    "basis": "derived (spells) / reference (kit, interrupt armor) / guess (cadence); Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": false,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Molten Wave",
+       "spell4_id": 52347,
+       "first_ms": 3000,
+       "every_ms": 56000,
+       "jitter_ms": 1500,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat); Spell4 52347; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: adds and trash have no thresholds",
+       "provenance": "derived"
+      }
+     ]
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  },
+  {
+   "id": "redmoon-jailor",
+   "name": "Redmoon Jailor",
+   "role": "trash",
+   "creature_id": {
+    "normal": 24510,
+    "veteran": 24908
+   },
+   "basis": "Creature2 24510 / 24908; the guide's Enslave tether is a script: its prisoners turn on the group when it is pulled and are freed when it dies (Skullcano.Jailor)",
+   "script": {
+    "basis": "derived (spells) / reference (kit, interrupt armor) / guess (cadence); Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": true,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Arcane Bolt",
+       "spell4_id": 70196,
+       "first_ms": 2000,
+       "every_ms": 3000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat); Spell4 70196; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: adds and trash have no thresholds",
+       "provenance": "derived"
+      }
+     ],
+     "interrupt_armor": 2
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  },
+  {
+   "id": "redmoon-guardian",
+   "name": "Redmoon Gold Guardian",
+   "role": "trash",
+   "creature_id": {
+    "normal": 24512,
+    "veteran": 24910
+   },
+   "basis": "Creature2 {\"normal\": 24512, \"veteran\": 24910}; kit from the Spell4 \"Trash - ...\" rows named for it (derived), assigned by https://wildstaronline-archive.fandom.com/wiki/Skullcano",
+   "script": {
+    "basis": "derived (spells) / reference (kit, interrupt armor) / guess (cadence); Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": true,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Marauder Cleave",
+       "spell4_id": 41874,
+       "first_ms": 5000,
+       "every_ms": 13000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat); Spell4 41874; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: adds and trash have no thresholds",
+       "provenance": "derived"
+      }
+     ],
+     "interrupt_armor": 1
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  },
+  {
+   "id": "redmoon-hoarder",
+   "name": "Redmoon Gold Hoarder",
+   "role": "trash",
+   "creature_id": {
+    "normal": 24514,
+    "veteran": 24911
+   },
+   "basis": "Creature2 {\"normal\": 24514, \"veteran\": 24911}; kit from the Spell4 \"Trash - ...\" rows named for it (derived), assigned by https://wildstaronline-archive.fandom.com/wiki/Skullcano",
+   "script": {
+    "basis": "derived (spells) / reference (kit, interrupt armor) / guess (cadence); Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": true,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Debilitating Barrage",
+       "spell4_id": {
+        "normal": 41847,
+        "veteran": 63589
+       },
+       "first_ms": 6000,
+       "every_ms": 18000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat); Spell4 {\"normal\":41847,\"veteran\":63589}; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      },
+      {
+       "name": "Molten Whip",
+       "spell4_id": 41885,
+       "first_ms": 12000,
+       "every_ms": 22000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat); Spell4 41885; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: adds and trash have no thresholds",
+       "provenance": "derived"
+      }
+     ],
+     "interrupt_armor": 1
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  },
+  {
+   "id": "redmoon-cannoneer",
+   "name": "Redmoon Cannoneer",
+   "role": "trash",
+   "creature_id": {
+    "normal": 24578,
+    "veteran": 24913
+   },
+   "basis": "Creature2 {\"normal\": 24578, \"veteran\": 24913}; kit from the Spell4 \"Trash - ...\" rows named for it (derived), assigned by https://wildstaronline-archive.fandom.com/wiki/Skullcano",
+   "script": {
+    "basis": "derived (spells) / reference (kit, interrupt armor) / guess (cadence); Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": true,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Marauder Mortar",
+       "spell4_id": 46782,
+       "first_ms": 5000,
+       "every_ms": 14000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat); Spell4 46782; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: adds and trash have no thresholds",
+       "provenance": "derived"
+      }
+     ],
+     "interrupt_armor": 1
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  },
+  {
+   "id": "redmoon-razortail",
+   "name": "Redmoon Razortail",
+   "role": "trash",
+   "creature_id": {
+    "normal": 25561,
+    "veteran": 25562
+   },
+   "basis": "Creature2 {\"normal\": 25561, \"veteran\": 25562}; kit from the Spell4 \"Trash - ...\" rows named for it (derived), assigned by https://wildstaronline-archive.fandom.com/wiki/Skullcano",
+   "script": {
+    "basis": "derived (spells) / reference (kit, interrupt armor) / guess (cadence); Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": true,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Clawing Frenzy",
+       "spell4_id": 41717,
+       "first_ms": 4000,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat); Spell4 41717; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      },
+      {
+       "name": "Pounce",
+       "spell4_id": 41720,
+       "first_ms": 8000,
+       "every_ms": 18000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat); Spell4 41720; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: adds and trash have no thresholds",
+       "provenance": "derived"
+      }
+     ]
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  },
+  {
+   "id": "redmoon-wrestler",
+   "name": "Redmoon Wrestler",
+   "role": "trash",
+   "creature_id": {
+    "normal": 37751,
+    "veteran": 37752
+   },
+   "basis": "Creature2 37751 / 37752; no interrupt armor (the guide says to stun it): Fixation 41769 leads into Trample 41770, here cast at its target",
+   "script": {
+    "basis": "derived (spells) / reference (kit, interrupt armor) / guess (cadence); Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": true,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Trample",
+       "spell4_id": 41770,
+       "first_ms": 8000,
+       "every_ms": 28000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat); Spell4 41770; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      },
+      {
+       "name": "Pile Driver",
+       "spell4_id": 41767,
+       "first_ms": 14000,
+       "every_ms": 20000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat); Spell4 41767; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: adds and trash have no thresholds",
+       "provenance": "derived"
+      }
+     ]
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  },
+  {
+   "id": "redmoon-crusher",
+   "name": "Redmoon Crusher",
+   "role": "trash",
+   "creature_id": {
+    "normal": 24618,
+    "veteran": 24920
+   },
+   "basis": "Creature2 {\"normal\": 24618, \"veteran\": 24920}; kit from the Spell4 \"Trash - ...\" rows named for it (derived), assigned by https://wildstaronline-archive.fandom.com/wiki/Skullcano",
+   "script": {
+    "basis": "derived (spells) / reference (kit, interrupt armor) / guess (cadence); Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": true,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Concussion Blitz",
+       "spell4_id": 41753,
+       "first_ms": 5000,
+       "every_ms": 16000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat); Spell4 41753; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      },
+      {
+       "name": "Twinkle Toes",
+       "spell4_id": 52661,
+       "first_ms": 10000,
+       "every_ms": 18000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat); Spell4 52661; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: adds and trash have no thresholds",
+       "provenance": "derived"
+      }
+     ],
+     "interrupt_armor": 1
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  },
+  {
+   "id": "redmoon-furyspitter",
+   "name": "Redmoon Furyspitter",
+   "role": "trash",
+   "creature_id": {
+    "normal": 24580,
+    "veteran": 24916
+   },
+   "basis": "Creature2 {\"normal\": 24580, \"veteran\": 24916}; kit from the Spell4 \"Trash - ...\" rows named for it (derived), assigned by https://wildstaronline-archive.fandom.com/wiki/Skullcano",
+   "script": {
+    "basis": "derived (spells) / reference (kit, interrupt armor) / guess (cadence); Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": true,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Gold Swell",
+       "spell4_id": 41738,
+       "first_ms": 5000,
+       "every_ms": 20000,
+       "jitter_ms": 1500,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat); Spell4 41738; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      },
+      {
+       "name": "Meteor",
+       "spell4_id": 52705,
+       "first_ms": 9000,
+       "every_ms": 16000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat); Spell4 52705; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      },
+      {
+       "name": "Firebolt",
+       "spell4_id": 52704,
+       "first_ms": 1500,
+       "every_ms": 3500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat); Spell4 52704; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: adds and trash have no thresholds",
+       "provenance": "derived"
+      }
+     ],
+     "interrupt_armor": 1
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  },
+  {
+   "id": "redmoon-necromancer",
+   "name": "Redmoon Necromancer",
+   "role": "trash",
+   "creature_id": {
+    "normal": 24581,
+    "veteran": 24919
+   },
+   "basis": "Creature2 {\"normal\": 24581, \"veteran\": 24919}; kit from the Spell4 \"Trash - ...\" rows named for it (derived), assigned by https://wildstaronline-archive.fandom.com/wiki/Skullcano",
+   "script": {
+    "basis": "derived (spells) / reference (kit, interrupt armor) / guess (cadence); Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": true,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Vitae Siphon",
+       "spell4_id": 41715,
+       "first_ms": 6000,
+       "every_ms": 20000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat); Spell4 41715; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      },
+      {
+       "name": "Necrotic Bolt",
+       "spell4_id": 52572,
+       "first_ms": 1500,
+       "every_ms": 3500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat); Spell4 52572; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: adds and trash have no thresholds",
+       "provenance": "derived"
+      }
+     ],
+     "interrupt_armor": 2
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  },
+  {
+   "id": "redmoon-sniper",
+   "name": "Redmoon Sniper",
+   "role": "trash",
+   "creature_id": {
+    "normal": 24579,
+    "veteran": 24914
+   },
+   "basis": "Creature2 {\"normal\": 24579, \"veteran\": 24914}; kit from the Spell4 \"Trash - ...\" rows named for it (derived), assigned by https://wildstaronline-archive.fandom.com/wiki/Skullcano",
+   "script": {
+    "basis": "derived (spells) / reference (kit, interrupt armor) / guess (cadence); Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": true,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Deadeye",
+       "spell4_id": {
+        "normal": 80250,
+        "veteran": 41752
+       },
+       "first_ms": 6000,
+       "every_ms": 14000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat); Spell4 {\"normal\":80250,\"veteran\":41752}; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      },
+      {
+       "name": "Plasma Shot",
+       "spell4_id": 70207,
+       "first_ms": 1500,
+       "every_ms": 3500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat); Spell4 70207; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: adds and trash have no thresholds",
+       "provenance": "derived"
+      }
+     ],
+     "interrupt_armor": 1
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  },
+  {
+   "id": "flame-crazed-grim",
+   "name": "Flame-Crazed Grim-Grim",
+   "role": "trash",
+   "creature_id": {
+    "normal": 39336,
+    "veteran": 57126
+   },
+   "basis": "Creature2 39336 / 57126 \"e328 - Lava Tube - Flame-Crazed Grim-Grim\": runs at the group and leaves Flame Trail (41316, a circle on the floor, 30 s)",
+   "script": {
+    "basis": "derived (spells) / reference (kit, interrupt armor) / guess (cadence); Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": true,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Flame Trail",
+       "spell4_id": 41315,
+       "first_ms": 3000,
+       "every_ms": 9000,
+       "jitter_ms": 1500,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat); Spell4 41315; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: adds and trash have no thresholds",
+       "provenance": "derived"
+      }
+     ]
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  },
+  {
+   "id": "lava-tube-vent",
+   "name": "Heat Vent",
+   "role": "trash",
+   "creature_id": {
+    "normal": 39161
+   },
+   "basis": "Creature2 39161 \"e328 - Heat Vent - Lava Tube\": a rect 5 m x 15 m, 5.5 s channel; the dodge lesson of the Molten Cavern",
+   "script": {
+    "basis": "derived (spells) / reference (kit, interrupt armor) / guess (cadence); Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": false,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Heat Vent",
+       "spell4_id": 41293,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat); Spell4 41293 (veteran 63697); the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "veteran_spell4_id": 63697,
+       "provenance": "guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: adds and trash have no thresholds",
+       "provenance": "derived"
+      }
+     ]
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  },
+  {
+   "id": "lava-tube-cave-in",
+   "name": "Cave In",
+   "role": "trash",
+   "creature_id": {
+    "normal": 39211
+   },
+   "basis": "Creature2 39211 \"e328 - Cave In - Lava Tube\": a 3.2 m circle on a player, 3 s cast, knockdown",
+   "script": {
+    "basis": "derived (spells) / reference (kit, interrupt armor) / guess (cadence); Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": false,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Collapse",
+       "spell4_id": 41339,
+       "first_ms": 3000,
+       "every_ms": 10000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat); Spell4 41339 (veteran 63698); the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "veteran_spell4_id": 63698,
+       "provenance": "guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: adds and trash have no thresholds",
+       "provenance": "derived"
+      }
+     ]
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  },
+  {
+   "id": "chasm-fissure",
+   "name": "Volcanic Fissure",
+   "role": "trash",
+   "creature_id": {
+    "normal": 51943,
+    "veteran": 57189
+   },
+   "basis": "Creature2 51943 / 57189 \"e329 - Molten Chasm - Fissure\": Lava Spike (a 2.5 m circle under a player, knockback)",
+   "script": {
+    "basis": "derived (spells) / reference (kit, interrupt armor) / guess (cadence); Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": false,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Lava Spike",
+       "spell4_id": 41332,
+       "first_ms": 3000,
+       "every_ms": 6000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat); Spell4 41332; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: adds and trash have no thresholds",
+       "provenance": "derived"
+      }
+     ]
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  },
+  {
+   "id": "chasm-totem",
+   "name": "Magma Totem (Molten Chasm)",
+   "role": "trash",
+   "creature_id": {
+    "normal": 51380,
+    "veteran": 51382
+   },
+   "basis": "Creature2 51380 / 51382 \"e329 - Magma Totem - Chasm\": a Magma Plume cross (10 / 30 coefficient, the heaviest hit of the gauntlet)",
+   "script": {
+    "basis": "derived (spells) / reference (kit, interrupt armor) / guess (cadence); Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": false,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Magma Plume",
+       "spell4_id": 51946,
+       "first_ms": 4000,
+       "every_ms": 9000,
+       "jitter_ms": 1500,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat); Spell4 51946; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "provenance": "guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: adds and trash have no thresholds",
+       "provenance": "derived"
+      }
+     ]
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  },
+  {
+   "id": "chasm-laveka",
+   "name": "Laveka the Dark-Hearted (Molten Chasm)",
+   "role": "trash",
+   "creature_id": {
+    "normal": 24488,
+    "veteran": 34551
+   },
+   "basis": "Creature2 24488 / 34551 \"e329 - Laveka the Dark-Hearted - Flavor\": she throws Dark Fireballs at players' feet from her platform (challenge 839); the fireball is cast from the player's position by a unit, see the hazard abilities",
+   "script": {
+    "basis": "derived (spells) / reference (kit, interrupt armor) / guess (cadence); Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 45.0,
+     "auto_attack": false,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Dark Fireball",
+       "spell4_id": 31067,
+       "first_ms": 4000,
+       "every_ms": 7000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph) / reference (that this mob uses it) / guess (first cast, repeat); Spell4 31067; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 800,
+        "level": {
+         "normal": 35,
+         "veteran": 50
+        },
+        "faction": 691,
+        "damage_scale": 1.0
+       },
+       "burst": {
+        "count": 2,
+        "every_ms": 1200
+       },
+       "provenance": "guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: adds and trash have no thresholds",
+       "provenance": "derived"
+      }
+     ],
+     "stationary": true,
+     "on_spawn": [
+      {
+       "flags": {
+        "invulnerable": true
+       }
+      }
+     ]
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  }
+ ],
+ "medals": {
+  "event_id": 148,
+  "timer_minutes": 45,
+  "basis": "Launch medals (https://wildstaronline-archive.fandom.com/wiki/Skullcano): bronze = all optional objectives; silver = within 45 minutes; gold = silver plus all challenges and no deaths. Implemented as medal \"points\" in public_event_dungeons.json.",
+  "provenance": "reference"
+ },
+ "notes": [
+  "Level 2 (docs/research/2026-10-12-skullcano.md): encounter scripts, trash kits, objects, event 148 definition: tools/research/skullcano.py"
+ ],
+ "routes": {
+  "cavern": {
+   "points": [
+    [
+     -42.0,
+     -904.22,
+     -460.54
+    ],
+    [
+     -143.42,
+     -868.3,
+     -453.51
+    ],
+    [
+     -243.25,
+     -868.67,
+     -488.53
+    ],
+    [
+     -255.72,
+     -869.57,
+     -534.15
+    ],
+    [
+     -324.68,
+     -849.5,
+     -511.62
+    ],
+    [
+     -309.91,
+     -850.3,
+     -620.87
+    ],
+    [
+     -298.67,
+     -831.12,
+     -672.47
+    ],
+    [
+     -295.15,
+     -835.77,
+     -734.13
+    ]
+   ],
+   "provenance": "guess",
+   "basis": "Chief Kaskalak's walk through the Molten Cavern: the unassigned anchors of the lava tube (WL18273 his post, 19563, 19566, 19562, 19572, 19574, 19581, 19582; positions derived, WorldLocation2) in the order that leads from his post to the Redmoon shipping (guess)"
+  },
+  "chasm_end": {
+   "position": [
+    -149.51,
+    -851.09,
+    -974.52
+   ],
+   "provenance": "guess",
+   "basis": "Where the Molten Chasm ends and the way to the Redmoon Central Shipping begins: the unassigned anchor WL40969 on the line to the Jailors' area (position derived, use a guess); reaching it finishes objective 329"
+  }
  }
 }

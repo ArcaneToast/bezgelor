@@ -357,12 +357,20 @@ defmodule BezgelorWorld.Script.Encounter do
         [
           # A portal explodes; it does not fight (no aggro, no swings, nothing to kill).
           {:set_flags, {:spawned, tag}, %{passive: true, stationary: true, invulnerable: true}},
-          {:auto_attack, {:spawned, tag}, false},
-          {:cast, {:spawned, tag}, ability.spell4_id, {:spawned, tag}},
-          {:timer, {:hazard, tag}, hazard.linger_ms}
-        ] ++ extra(ability, List.first(targets), ctx)
+          {:auto_attack, {:spawned, tag}, false}
+        ] ++
+          hazard_scale(hazard, tag) ++
+          [
+            {:cast, {:spawned, tag}, ability.spell4_id, {:spawned, tag}},
+            {:timer, {:hazard, tag}, hazard.linger_ms}
+          ] ++ extra(ability, List.first(targets), ctx)
     end
   end
+
+  # A hazard's own damage scale (opt-in: `hazard.damage_scale`), so a boss's attack from a unit on the player is
+  # tuned like the boss's own.
+  defp hazard_scale(%{damage_scale: x}, tag) when is_number(x) and x != 1, do: [{:set_damage_scale, {:spawned, tag}, x}]
+  defp hazard_scale(_hazard, _tag), do: []
 
   # An ability's own actions; `:ability_target` / `:random_player` in a fixate are the player it was aimed at / any.
   defp extra(%{actions: actions}, target, ctx) do

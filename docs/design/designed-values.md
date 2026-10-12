@@ -4088,6 +4088,133 @@ its own label and basis.
   (`group_elite`); no dungeon-specific tables exist in the client.** Basis:
   F5's designed rates (see Loot). Status: designed.
 
+## Skullcano (dungeon, Level 1 and 2)
+
+Data and scripts: `skullcano.json` (written by `tools/research/skullcano.py`),
+`public_event_dungeons.json` (event 148), `Scripts.Skullcano` and
+`Scripts.Skullcano.*`, `Script.Encounter`. Research:
+`docs/research/2026-10-12-skullcano.md`, `docs/dungeons/skullcano.md`. The rule
+is the one of Kel Voreth: the client tables name a boss's spells ("e321 -
+Tugga - ...", "e322 - Thunderfoot - ...", "e323 - Bosun Octog - ...", "e324 -
+Mordechai - ..."), their casts, telegraphs and coefficients; the walkthrough
+([SCW]) gives the phases and the mechanics; **the cadence, first casts,
+geometry and the way a mechanic is built are ours.** Every phase, ability and
+spawn carries its own label and basis.
+
+- **Medals by points (`medal: "points"`): thresholds bronze 6300, silver 8800,
+  gold 10600, the same on both paths.** Basis: derived points (bosses 3 x 500;
+  optionals Tugga 500, Gruh'ar 500, six of 300 and Kill Enemies 2000 = 4800;
+  timer bonus 2500; challenges 300 each: 841, 941-944 and the path's own
+  838 / 839 = 1800; 840 has no points); the chasm's (337, 839) and the cavern's
+  (338, 838) objectives are worth the same, so the thresholds do not depend on
+  the branch. The launch rule is guess ([SCW]): bronze = every boss and optional,
+  silver = bronze + the 45-minute bonus, gold = silver + the challenges. Where:
+  `public_event_dungeons.json`. Status: designed (to tune with the medal window).
+- **The branch (339 Molten Chasm / 340 Molten Cavern) is chosen at random when
+  Thunderfoot dies; `!script signal branch_chasm|branch_cavern` forces it.** Basis:
+  guess (the research does not know whether retail chose by the group or at
+  random; the two Branch Doors are objectives 339 and 340). Where:
+  `Scripts.Skullcano`. Status: designed.
+- **The path's creatures are the event's phase 1 (chasm) or 2 (cavern), spawned
+  when 339 / 340 succeed; the other path's creatures never exist.** Basis: designed
+  (saves the zone from an unreachable area's creatures). Where: `phase_on` of
+  event 148, `Skullcano.Event`.
+- **Challenges hold unless a script fails them (failing one is final and an
+  `encounter.mechanic` event, `challenge N`, failed).** 840: a player death; 838:
+  a death while the cavern's gauntlet runs; 839: a Dark Fireball (31067 / 39422)
+  that hit a player; 941: Tugga ate a piece of meat, or he was not killed
+  (optional boss); 942: a Seismic Tremor hit a player who was not in the air; 943:
+  Octog died with fewer than ten Broken Armor; 944: a player was blinded by the
+  overcharge, or an overload did not blind Mordechai; 841: the objective's own
+  600 s timer (derived failureTimeMs) started when Mordechai is pulled, passed
+  by his death. Objectives 820, 362, 372, 376, 364, 1989 and 5179 (no points)
+  are not built. Basis: derived objectives, designed scripts. Status: designed.
+- **The timer bonus (3203) is earned when Mordechai falls within 45 minutes of
+  the zone loading** (derived: the objective's text; the clock starts at the load,
+  as in Stormtalon's Lair and Kel Voreth). His death completes his objective and
+  the event; `instance.completed` is emitted per player.
+- **Kill Enemies (5345, 19, 2000 points): every trash kill counts.** Basis:
+  designed (the table's target group is a Soulfrost Canister of a later live event,
+  as in Stormtalon's Lair). A Redmoon Jailor's death frees its three prisoners:
+  three credits of 336 (13 wanted; five Jailor packs stand). Where: map script.
+- **Tuning (`tuning` of each boss): normal health the wiki's launch figures
+  (Tugga 349,600, Thunderfoot 355,700, Octog 327,000, Mordechai 354,700),
+  Gruh'ar 120,000 (guess: a third of a boss), veteran three times normal (guess:
+  no veteran figure was found); damage scale 0.08 on normal, veteran untuned.**
+  Basis: reference (health, [WF]); the 0.08 is the same finding as Stormtalon's
+  Lair and Kel Voreth (GitHub #169; not re-measured at level 35: the simulator
+  has no Skullcano strategy yet). Hazard units that stand for a boss's attack (Octog's pod and ink, Mordechai's
+  Molten Gold, grenades and beams) carry the boss's scale (`hazard.damage_scale`, opt-in).
+  Trash and adds keep the client's numbers (as in Kel Voreth). Where: JSON `tuning`.
+- **Tugga: Into the Stew roots the victim for the spell's 20 s when the 1.5 s cast
+  completes (an interrupt that gets through stops it); the quick-time break is not
+  built. Feeding Frenzy at 75%: interrupt armor 0, +1 per interrupt that gets through
+  (back to 0 after 20 s). Devour Flesh is cast only when meat is on the floor and
+  eats the nearest piece 2.1 s later (the heal is the spell's own; a piece a player
+  used first is not his). A player who uses a piece gets Feeling... full? (80371).
+  Four pieces per Meat Wave, two totems (three in the frenzy), 25,000 health each
+  (reference).** Basis: derived spells and texts, reference mechanics, guess the
+  numbers and cadence. Where: `Skullcano.Tugga`, `Skullcano.Meat`.
+- **Thunderfoot: a Thunder Pound (16 m in front of him) or a Pulverize (15 m round its
+  player) that reaches a Colossal Mushroom destroys it and gives him the Moment
+  of Opportunity (31147, 5 s Vulnerability) and a 5 s stand-still; two mushrooms at
+  the pull, one more every 40 s on normal, none on veteran; a mushroom left alone
+  ruptures after 32 s (Antigen Rupture 36386). A player counts as in the air for a
+  Seismic Tremor when their height is 0.8 m above where they stood when the
+  attack began; the spell still hits everyone. Enraging Fury every 44 s (28 s below
+  50%), the spores in the second half, three Moodies on veteran.** Basis: derived
+  spells, reference mechanics, guess the geometry, heights and numbers (the jump is
+  a question for the client). Where: `Skullcano.Thunderfoot`.
+- **Octog: he has no interrupt armor except 1 while he casts Shred, which always
+  follows Hookshot 2.2 s later on the player pulled; Radio Dispatch's pod falls on a
+  player (a hazard unit) and Razooki lands there 4 s later; three Monkey Mines every
+  22 s below 70% (every 30 s on veteran in the first phase); a mine he stands in
+  stacks Broken Armor (63273). The Ink Shield (every 95 s below 70%) makes him
+  untouchable until its three Squirgs (four on veteran) are dead or 45 s have passed;
+  breaking it gives the Moment of Opportunity (83306).** Basis: derived spells,
+  reference mechanics, guess the shield's rule (the table's 41503 is an aura a script
+  cannot take off a creature), cadence and counts. Where: `Skullcano.Octog`,
+  `Skullcano.Squirg`, `Skullcano.MonkeyMine`.
+- **Quartermaster Gruh'ar: 3 interrupt armor (reference); veteran Fatal Shot kills
+  its target 9.3 s after it starts unless an interrupt got through.** Basis:
+  reference, derived spell, guess cadence. Where: `Skullcano.Gruhar`.
+- **Mordechai: three laser phases (at the pull, 75%, 45%) of 30, 24 and 20 s, each
+  followed by a boss phase; a Molten Torrent cross (39391, veteran 63328) from an
+  invisible unit on the Terraformer every 2.0, 1.6 and 1.2 s, each turned 22.5 degrees
+  from the last (the direction alternates) and gone after 5.5 s; the lava pit (6 m)
+  kills; Molten Gold falls on two players every 9 s. The overcharge (every 42 s in the boss
+  phases): a warning, 6 s later whoever looks within 80 degrees of the Terraformer is blinded
+  (63397), a tenth of everyone's health is lost, and if he looks at it he is blinded
+  and stands still 5 s. The Terraformer stands at the unassigned anchor WL26951 (128 m
+  radius) as the arena's centre.** Basis: derived spells, texts and the Moment of
+  Opportunity, reference mechanics, guess the geometry (the client has no rotating
+  telegraph), thresholds, durations and the facing test (the client's yaw
+  convention is assumed). Where: `Skullcano.Mordechai`.
+- **The Molten Cavern: Kaskalak walks a route of the lava tube's unassigned anchors
+  (the order is a guess) at 3.5 m/s when a player is within 30 m, waits otherwise, starts
+  when one comes within 15 m; a player more than 10 m from him gains heat and, after 4 s,
+  loses 6% of their health a second (Molten Heat, whose own coefficient is 0).
+  Vents and cave-ins are creatures with their spells; the arrival finishes 328.** Basis:
+  derived places and spells, reference mechanics, guess the numbers. Where: `Scripts.Skullcano`.
+- **The Molten Chasm: Laveka's Dark Fireballs fall on players' feet from a unit (two, 1.2 s
+  apart, every 7 s); the fissures, totems and Flame Walls (sweeping 40 m back and forth)
+  are creatures with their spells; the far end is the anchor WL40969, reaching it within 25 m
+  finishes 329; a Primal Fire Essence within 4 m is gathered (the jump is not read).**
+  Basis: derived spells and places, guess the geometry. Where: `Scripts.Skullcano`, `Skullcano.Essence`,
+  `Skullcano.FlameWall`.
+- **Doors: the Branch Doors (24695, 24694) and Mordechai's door (32943, 20 m east of his
+  anchor) stand closed; the chosen path's opens when Thunderfoot dies, Mordechai's when
+  Octog does.** Basis: guess (the geometry is unknown). Where: map script, `doors`.
+- **Entry and exit: the Whitevale boat 32444 (InstancePortal 28), the exit portal 40772
+  behind Mordechai and the boat 32419 at the landing; no lockout.** Basis: derived
+  portals, guess the exit places. Veteran creatures use the veteran Creature2 rows.
+- **Trash: each kit's abilities are the "Trash - ..." spells named in the walkthrough, cast
+  on a guessed cadence; interrupt armor from it (Doomcaller, Jailor, Necromancer 2; the
+  rest 1; Wrestler none). Packs stand on the route between derived anchors and in the
+  areas of the optional objectives (five Jailor packs, enough Redmoon in the Entrenchment
+  and around that 334 can reach 35).** Basis: derived spells, reference armor, guess
+  the places and cadence.
+
 ## Battlegrounds (Walatiki Temple, Halls of the Bloodsworn)
 
 Rated and unrated battlegrounds in the group finder (`Matching.Pvp`,

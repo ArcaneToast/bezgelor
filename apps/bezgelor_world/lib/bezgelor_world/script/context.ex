@@ -160,6 +160,7 @@ defmodule BezgelorWorld.Script.Context do
       character_id: Map.get(character, :id),
       name: Map.get(character, :name) || e.name,
       position: e.position,
+      rotation: e.rotation,
       level: e.level,
       faction: (Map.get(info, :pvp_team) && BezgelorWorld.Pvp.Rules.team_faction(info.pvp_team)) || Map.get(character, :faction_id),
       team: Map.get(info, :pvp_team),

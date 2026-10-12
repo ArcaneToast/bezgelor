@@ -226,6 +226,125 @@
       ],
       "provenance": "guess",
       "basis": "designed. Objectives, their texts, categories, counts, medal points and target groups are the client tables (derived); the order (Blood Pit, Grond, Drokk, Trogun) follows https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth and the anchors; which creature credits which objective comes from the target groups (derived). Medals by points like the other dungeons (medal \"points\"): the bosses are 3 x 500 = 1500, the optional objectives 6 x 375 + Gurka 500 = 2750, the timer bonus 2500, the four challenges that can be built 4 x 400 = 1600 (845 has no points in the table; 846 and 5344, 400 and 2000, are not built). Thresholds (guess, from the launch rule of https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/: bronze = optionals, silver = in time, gold = challenges): bronze 4250 = every boss and every optional; silver 6750 = bronze + the timer bonus (40 min); gold 8350 = silver + the four challenges. The briefing (1695) completes on entry (guess: the hologram NPCs are not spawned)."
+    },
+    {
+      "id": 148,
+      "name": "No Merrier Place Than Hell (Skullcano, world 1263)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "medal": "points",
+      "thresholds": [
+        6300,
+        8800,
+        10600
+      ],
+      "sequence": [
+        [
+          322
+        ],
+        [
+          323
+        ],
+        [
+          324
+        ]
+      ],
+      "bonus": [
+        321,
+        333,
+        334,
+        335,
+        336,
+        365,
+        440,
+        3203,
+        5345,
+        840,
+        941,
+        942,
+        943,
+        944
+      ],
+      "hold_unless_failed": [
+        838,
+        839,
+        840,
+        941,
+        942,
+        943,
+        944
+      ],
+      "counts": {
+        "3203": 1,
+        "339": 1,
+        "340": 1,
+        "5345": 19
+      },
+      "credit": {
+        "334": {
+          "kill": [
+            37751,
+            24578,
+            24579,
+            24580,
+            24581,
+            24618,
+            37752,
+            24913,
+            24914,
+            24916,
+            24919,
+            24920,
+            24512,
+            24510,
+            24514,
+            25561,
+            24910,
+            24908,
+            24911,
+            25562,
+            24486,
+            24894,
+            24490,
+            24896
+          ]
+        },
+        "335": {
+          "activate": [
+            24679
+          ]
+        },
+        "333": {
+          "activate": [
+            24675
+          ]
+        },
+        "365": {
+          "activate": [
+            25230
+          ]
+        },
+        "338": {
+          "kill": [
+            24680,
+            24921
+          ]
+        }
+      },
+      "phase_on": [
+        {
+          "phase": 1,
+          "on": "succeeded:339"
+        },
+        {
+          "phase": 2,
+          "on": "succeeded:340"
+        }
+      ],
+      "provenance": "guess",
+      "basis": "designed. Objectives, their texts, categories, counts, medal points and target groups are the client tables (derived); the order (Thunderfoot, a branch, Octog, Mordechai) follows https://wildstaronline-archive.fandom.com/wiki/Skullcano and the anchors. Medals by points like the other dungeons: bosses 3 x 500 = 1500; optionals 321 Tugga 500, 440 Gruh'ar 500, six of 300 (333, 334, 335, 336, 365 and the path's own 337 or 338) and Kill Enemies 5345 2000 = 4800; the timer bonus 3203 2500; challenges 300 each: 841, 941-944 and the path's 838 or 839 = 1800 (840 has no points in the table). The two paths are worth the same, so the thresholds do not depend on the branch (guess: bronze = every boss and optional, the launch rule of https://wildstaronline-archive.fandom.com/wiki/Skullcano): bronze 6300; silver 8800 = bronze + the 45-minute bonus; gold 10600 = silver + the challenges. The branch (339 Chasm / 340 Cavern) is chosen at random when Thunderfoot dies (the research does not know how retail chose; guess) and its objectives, the other path's challenge failing, follow."
     }
   ]
 }

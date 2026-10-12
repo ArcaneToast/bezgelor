@@ -104,6 +104,8 @@ defmodule BezgelorWorld.Script.EncounterSpec do
       `{"hurt": "players", "amount": n}`, `{"push": "players", "to": [x, y, z]}`
       and `spawn` options `at` (a position, or a list of positions: one creature
       on each) and `cast` (a Spell4 it casts on itself when it appears).
+    * `hazard.damage_scale` (Skullcano): the damage scale of the hazard creature, so
+      that the boss's attack from a unit on the player is tuned like the boss's own.
 
   `parse_encounter/1` turns a JSON block (string keys) into the spec map the
   runner uses; it also accepts the same shape with atom keys, so an encounter
@@ -372,7 +374,8 @@ defmodule BezgelorWorld.Script.EncounterSpec do
       creature: get(h, :creature),
       linger_ms: get(h, :linger_ms, 3_000),
       level: get(h, :level),
-      faction: get(h, :faction)
+      faction: get(h, :faction),
+      damage_scale: get(h, :damage_scale)
     }
   end
 
