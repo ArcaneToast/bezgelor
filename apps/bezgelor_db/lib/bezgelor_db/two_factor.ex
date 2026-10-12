@@ -399,6 +399,17 @@ defmodule BezgelorDb.TwoFactor do
   loaded (it fires the telemetry itself), else `:telemetry` directly
   (`[:bezgelor, :login, :"2fa_..."]`).
   """
+  @telemetry_names %{
+    login_2fa_required: [:bezgelor, :login, :"2fa_required"],
+    login_2fa_succeeded: [:bezgelor, :login, :"2fa_succeeded"],
+    login_2fa_failed: [:bezgelor, :login, :"2fa_failed"],
+    login_2fa_locked: [:bezgelor, :login, :"2fa_locked"],
+    login_2fa_trusted_ip: [:bezgelor, :login, :"2fa_trusted_ip"],
+    login_2fa_enabled: [:bezgelor, :login, :"2fa_enabled"],
+    login_2fa_disabled: [:bezgelor, :login, :"2fa_disabled"],
+    login_2fa_reset: [:bezgelor, :login, :"2fa_reset"]
+  }
+
   @spec emit(atom(), map()) :: :ok
   def emit(name, attrs) do
     attrs = attrs |> Enum.reject(fn {_k, v} -> is_nil(v) end) |> Map.new()
@@ -406,8 +417,10 @@ defmodule BezgelorDb.TwoFactor do
     if Code.ensure_loaded?(Bezgelor.Events) and function_exported?(Bezgelor.Events, :emit, 2) do
       apply(Bezgelor.Events, :emit, [name, attrs])
     else
-      "login_" <> event = Atom.to_string(name)
-      :telemetry.execute([:bezgelor, :login, String.to_atom(event)], %{count: 1}, attrs)
+      case Map.fetch(@telemetry_names, name) do
+        {:ok, event} -> :telemetry.execute(event, %{count: 1}, attrs)
+        :error -> :ok
+      end
     end
 
     :ok
