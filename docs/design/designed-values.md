@@ -344,6 +344,18 @@ Within each area the most gameplay-relevant entries come first.
   patrolling creature stop at every waypoint. Where: `BezgelorCore.AI`
   `waypoint_run/3`, `Zone.Creatures.tick` `move_tick`. Status: designed.
 
+- **Idle creatures far from every player sleep (#93):** a creature that is idle,
+  patrolling or wandering runs its aggro scan and idle AI only when it is
+  within **200 units of a player** (the players' view range, so nothing a
+  player can see freezes, and far more than the 15-unit aggro range). The test
+  is a grid: cells of 100 units, awake when within 2 cells of a player's cell
+  (conservative: 200-250 units). Creatures in combat or evading never sleep. A
+  sleeper keeps its state and moves on when a player comes near. Basis:
+  Alizar's 24,873 creatures made every idle tick ~40 ms with one player
+  (docs/community/test-reports/zone-tick-alizar-2026-10-11.md); retail's
+  continents are streamed per area. Where: `zone/creature_activity.ex`
+  `@default_range`, `config :bezgelor_world, :creature_activity_range`.
+  Status: designed; raise it if something needs idle creatures to act out of sight.
 - **Aggro range shrinks with the player's level advantage:** 80/60/40% at
   1/2/3 levels above the creature, none at 4+ (grey, the client's trivial
   con). Retail: "Creatures will now aggro less often if you are of a much
