@@ -112,8 +112,10 @@ defmodule BezgelorDb.Storefront do
       nil ->
         rows =
           for id <- ids do
-            {:ok, row} = AccountItems.add(account_id, id, character_id: p[:bound_character_id])
-            row
+            case AccountItems.add(account_id, id, character_id: p[:bound_character_id]) do
+              {:ok, row} -> row
+              {:error, changeset} -> Repo.rollback({:account_item, changeset})
+            end
           end
 
         {rows, []}
@@ -123,8 +125,10 @@ defmodule BezgelorDb.Storefront do
 
         rows =
           for id <- ids do
-            {:ok, row} = AccountItems.add_pending(recipient, id, group_id: group, giftable: false)
-            row
+            case AccountItems.add_pending(recipient, id, group_id: group, giftable: false) do
+              {:ok, row} -> row
+              {:error, changeset} -> Repo.rollback({:pending_item, changeset})
+            end
           end
 
         {[], rows}

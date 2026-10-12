@@ -1,0 +1,287 @@
+defmodule BezgelorWorld.Rewards.RewardsTest do
+  @moduledoc """
+  Reward tracks (rules and claims over the database), the daily login reward and the
+  2-Step Verification reward.
+  """
+  use BezgelorDb.DataCase
+
+  alias BezgelorDb.{AccountItems, DailyLogins, RewardTracks, Titles, TwoFactor}
+  alias BezgelorDb.Entitlements, as: EntitlementsDb
+  alias BezgelorProtocol.Packets.World
+  alias BezgelorWorld.Account.{Currencies, EntitlementEffects, TwoStepReward}
+  alias BezgelorWorld.Rewards.{DailyLogin, TrackRules, Tracks}
+
+  @loyalty 8
+
+  describe "track rules" do
+    test "the eight Cosmic Rewards tiers chain by parent and take their last cost in points" do
+      tiers = TrackRules.loyalty_tiers()
+      assert Enum.map(tiers, & &1.track_id) == [9, 10, 11, 12, 13, 14, 38, 39]
+      assert hd(tiers) == %{track_id: 9, max: 4_000, offset: 0}
+      assert Enum.at(tiers, 1) == %{track_id: 10, max: 5_000, offset: 4_000}
+      assert Enum.at(tiers, 2).offset == 9_000
+    end
+
+    test "Cosmic Reward Points fill the tiers in order and the last takes the overflow" do
+      assert %{9 => 0, 10 => 0} = TrackRules.loyalty_progress(0)
+      assert TrackRules.loyalty_active(0) == 9
+
+      progress = TrackRules.loyalty_progress(4_500)
+      assert progress[9] == 4_000 and progress[10] == 500
+      assert TrackRules.loyalty_active(4_500) == 10
+
+      huge = TrackRules.loyalty_progress(10_000_000)
+      assert huge[9] == 4_000 and huge[39] > 600_000
+      assert TrackRules.loyalty_active(10_000_000) == 39
+    end
+
+    test "rewards are unlocked by the costs reached" do
+      assert TrackRules.unlocked_mask([800, 1600, 2400], 1_700) == 0b011
+      assert TrackRules.unlocked_mask([800, 1600, 2400], 0) == 0
+    end
+
+    test "a row's cost index is its point flag's bit" do
+      track = TrackRules.get(9)
+      assert track.costs == [800, 1600, 2400, 3200, 3200, 4000]
+      assert track.rows |> Map.keys() |> Enum.sort() == [0, 1, 2, 3, 4, 5]
+      assert %{index: 5, choices: [%{type: 1, id: 104, count: 1}]} = TrackRules.row(279)
+    end
+
+    test "a challenge track offers one row per cost, chosen stably per character" do
+      track = TrackRules.get(17)
+      rows = TrackRules.select_rows(track, 1)
+      assert length(rows) == 4
+      assert Enum.map(rows, & &1.index) == [0, 1, 2, 3]
+      assert rows == TrackRules.select_rows(track, 1)
+    end
+
+    test "class variants: only the rows whose prerequisite is met" do
+      track = TrackRules.get(5)
+      warrior = fn id -> id == 3 end
+      rows = TrackRules.select_rows(track, 1, warrior)
+      assert rows != []
+      assert Enum.all?(rows, &(&1.prerequisite_id in [0, 3]))
+      assert Enum.any?(rows, &(&1.prerequisite_id == 3))
+    end
+  end
+
+  describe "claiming" do
+    setup do
+      {account, character} = account_with_character()
+      ctx = %{account_id: account.id, character_id: character.id, character: character}
+      {:ok, ctx: ctx, account: account, character: character}
+    end
+
+    test "Cosmic Reward Points unlock a tier's rewards and a claim puts the account item in the inventory", %{ctx: ctx} do
+      {:ok, _, _} = Currencies.grant(ctx.account_id, @loyalty, 800, "gm")
+
+      # reward row 276 (cost index 0 of tier 1): account item 103
+      {packets, _} = Tracks.claim(ctx, 276, 0)
+
+      assert Enum.any?(packets, &match?(%World.ServerAccountItemAdd{item: %{account_item_id: 103}}, &1))
+      assert Enum.any?(packets, &match?(%World.ServerRewardTrackUpdate{track_id: 9, points: 800, claimed: 1, unlocked: 1}, &1))
+      assert [%{account_item_id: 103}] = AccountItems.list(ctx.account_id)
+      assert %{claimed: 1} = RewardTracks.get(ctx.account_id, nil, 9)
+    end
+
+    test "a reward can be claimed once", %{ctx: ctx} do
+      {:ok, _, _} = Currencies.grant(ctx.account_id, @loyalty, 800, "gm")
+      {_, _} = Tracks.claim(ctx, 276, 0)
+      {packets, _} = Tracks.claim(ctx, 276, 0)
+
+      assert packets == []
+      assert length(AccountItems.list(ctx.account_id)) == 1
+    end
+
+    test "a reward needs its cost in points", %{ctx: ctx} do
+      {:ok, _, _} = Currencies.grant(ctx.account_id, @loyalty, 799, "gm")
+      {packets, _} = Tracks.claim(ctx, 276, 0)
+
+      assert [%World.ServerRewardTrackUpdate{claimed: 0}] = packets
+      assert AccountItems.list(ctx.account_id) == []
+    end
+
+    test "a choice that doesn't exist and an unknown row are refused", %{ctx: ctx} do
+      {:ok, _, _} = Currencies.grant(ctx.account_id, @loyalty, 800, "gm")
+      assert {[], _} = Tracks.claim(ctx, 999_999, 0)
+      {packets, _} = Tracks.claim(ctx, 276, 5)
+      assert packets == []
+      assert RewardTracks.get(ctx.account_id, nil, 9) == nil
+    end
+
+    test "a track of the next tier is claimable once the tier before is full", %{ctx: ctx} do
+      {:ok, _, _} = Currencies.grant(ctx.account_id, @loyalty, 4_000 + 1_000, "gm")
+      # tier 2 (track 10): cost index 0 needs 1,000 points of the tier; row 282
+      {packets, _} = Tracks.claim(ctx, 282, 0)
+      assert Enum.any?(packets, &match?(%World.ServerAccountItemAdd{item: %{account_item_id: 168}}, &1))
+    end
+
+    test "points on a challenge track and a claim of an item reward", %{ctx: ctx, character: character} do
+      assert {:ok, [%World.ServerRewardTrackUpdate{track_id: 17, points: 300, unlocked: 1}]} =
+               Tracks.add_points(ctx, 17, 300, :challenge)
+
+      row = ctx |> Map.put(:character_id, character.id) |> then(fn _ -> hd(TrackRules.select_rows(TrackRules.get(17), character.id)) end)
+      {packets, effects} = Tracks.claim(ctx, row.id, 0)
+
+      assert :items_changed in effects
+      assert Enum.any?(packets, &match?(%World.ServerItemAdd{}, &1))
+      assert %{claimed: 1} = RewardTracks.get(ctx.account_id, character.id, 17)
+    end
+
+    test "choosing a track makes it the only active one of its type", %{ctx: ctx} do
+      {_, _} = Tracks.choose(ctx, 17)
+      {packets, _} = Tracks.choose(ctx, 18)
+
+      assert Enum.sort(Enum.map(packets, &{&1.track_id, &1.active})) == [{17, false}, {18, true}]
+      assert %{active: true} = RewardTracks.get(ctx.account_id, ctx.character_id, 18)
+      assert %{active: false} = RewardTracks.get(ctx.account_id, ctx.character_id, 17)
+    end
+
+    test "the login packet lists the Cosmic tiers (one active) and the challenge tracks", %{ctx: ctx} do
+      %World.ServerRewardTracksReload{tracks: tracks} = Tracks.login_packet(ctx)
+      ids = Enum.map(tracks, & &1.track_id)
+
+      assert Enum.all?([9, 10, 11, 12, 13, 14, 38, 39, 17, 18], &(&1 in ids))
+      assert Enum.count(tracks, &(&1.track_id in [9, 10, 11, 12, 13, 14, 38, 39] and &1.active)) == 1
+      assert %{reward_ids: [276, _, _, _, _, _]} = Enum.find(tracks, &(&1.track_id == 9))
+    end
+
+    test "a purchase's points are told to the client as track updates", %{ctx: ctx} do
+      packets = Tracks.loyalty_changed(ctx.account_id, 3_900, 4_100, ctx)
+      by_id = Map.new(packets, &{&1.track_id, &1})
+
+      assert %{points: 4_000, active: false} = by_id[9]
+      assert %{points: 100, active: true} = by_id[10]
+    end
+
+    test "challenge completion adds 100 points per tier to the named track", %{ctx: ctx, character: character} do
+      :ok = Tracks.challenge_completed(character.id, 17, 1, 2)
+
+      eventually(fn -> RewardTracks.get(ctx.account_id, character.id, 17) end, &match?(%{points: 200}, &1))
+    end
+  end
+
+  describe "the daily login" do
+    setup do
+      {account, character} = account_with_character()
+      {:ok, ctx: %{account_id: account.id, character_id: character.id}, account: account}
+    end
+
+    test "the table has the 365 rewards, the milestones among them" do
+      assert map_size(DailyLogin.rewards()) == 365
+      assert DailyLogin.reward(1) == %{account_item_id: 180, tier: 0}
+      assert DailyLogin.reward(10).tier == 1
+    end
+
+    test "a world entry counts the day once", %{ctx: ctx} do
+      day = ~D[2026-10-12]
+      assert %World.ServerDailyLoginUpdate{login_days_total: 1, streak_days: 1, rewards_available: 1} =
+               DailyLogin.world_entry(ctx.account_id, ctx.character_id, day)
+
+      assert %World.ServerDailyLoginUpdate{login_days_total: 1, rewards_available: 1} =
+               DailyLogin.world_entry(ctx.account_id, ctx.character_id, day)
+
+      assert %World.ServerDailyLoginUpdate{login_days_total: 2, streak_days: 2, rewards_available: 2} =
+               DailyLogin.world_entry(ctx.account_id, ctx.character_id, Date.add(day, 1))
+
+      # a day missed: the total goes on, the streak starts again
+      assert %World.ServerDailyLoginUpdate{login_days_total: 3, streak_days: 1} =
+               DailyLogin.world_entry(ctx.account_id, ctx.character_id, Date.add(day, 5))
+    end
+
+    test "a claim hands over every waiting day to the account inventory, once", %{ctx: ctx} do
+      for d <- 0..2, do: DailyLogin.world_entry(ctx.account_id, ctx.character_id, Date.add(~D[2026-10-12], d))
+
+      {packets, _} = DailyLogin.claim(ctx)
+
+      assert Enum.count(packets, &match?(%World.ServerAccountItemAdd{}, &1)) == 3
+      assert Enum.any?(packets, &match?(%World.ServerDailyLoginUpdate{login_days_total: 3, rewards_available: 0}, &1))
+      assert Enum.any?(packets, &match?(%World.ServerAccountOperationResult{operation: 16, result: 0}, &1))
+      assert Enum.map(AccountItems.list(ctx.account_id), & &1.account_item_id) == [180, 612, 607]
+
+      {again, _} = DailyLogin.claim(ctx)
+      assert Enum.any?(again, &match?(%World.ServerAccountOperationResult{operation: 16, result: 1}, &1))
+      assert length(AccountItems.list(ctx.account_id)) == 3
+    end
+
+    test "nothing is given past day 365", %{ctx: ctx} do
+      DailyLogins.set(ctx.account_id, %{total_days: 400, claimed_through: 364, last_login_on: Date.utc_today()})
+      {packets, _} = DailyLogin.claim(ctx)
+      assert Enum.count(packets, &match?(%World.ServerAccountItemAdd{}, &1)) == 1
+      assert DailyLogin.available(DailyLogins.get(ctx.account_id)) == 0
+    end
+
+    test "the next reward is at midnight UTC" do
+      assert DailyLogin.ms_until_reset(~U[2026-10-12 23:00:00Z]) == 3_600_000
+    end
+  end
+
+  describe "the 2-Step Verification reward (#119)" do
+    setup do
+      {account, character} = account_with_character()
+      {:ok, account: account, character: character}
+    end
+
+    defp enable_2fa(account) do
+      {:ok, account} = TwoFactor.enable(account, :crypto.strong_rand_bytes(20), ["hash"])
+      account
+    end
+
+    test "with 2FA the character gets entitlement 9 and the title; without, it loses them", %{account: account, character: character} do
+      assert :unchanged = TwoStepReward.sync(character)
+      assert EntitlementsDb.list_character(character.id)[9] in [nil, 0]
+
+      enable_2fa(account)
+      assert :granted = TwoStepReward.sync(character)
+      assert EntitlementsDb.list_character(character.id)[9] == 1
+      assert %{revoked: false} = Enum.find(Titles.list(character.id), &(&1.title_id == 294))
+
+      # idempotent
+      assert :unchanged = TwoStepReward.sync(character)
+
+      {:ok, _} = TwoFactor.disable(BezgelorDb.Repo.get!(BezgelorDb.Schema.Account, account.id))
+      assert :revoked = TwoStepReward.sync(character)
+      assert EntitlementsDb.list_character(character.id)[9] == 0
+      assert %{revoked: true} = Enum.find(Titles.list(character.id), &(&1.title_id == 294))
+    end
+
+    test "the active title goes when the reward is revoked", %{account: account, character: character} do
+      enable_2fa(account)
+      TwoStepReward.sync(character)
+      Titles.set_active(character.id, 294)
+
+      {:ok, _} = TwoFactor.disable(BezgelorDb.Repo.get!(BezgelorDb.Schema.Account, account.id))
+      TwoStepReward.sync(character)
+      assert Titles.active(character.id) == 0
+    end
+
+    test "the entitlement names the buff, which gives 5 percent XP" do
+      assert {:ok, %{spell4IdPersistentBuff: 70_391, characterTitleId: 294}} = BezgelorData.Store.get_entitlement(9)
+      assert_in_delta EntitlementEffects.xp_bonus([70_391]), 0.05, 0.0001
+      assert EntitlementEffects.xp_bonus([]) == 0.0
+      assert EntitlementEffects.apply_xp(100, 0.05) == 105
+      assert EntitlementEffects.apply_xp(100, 0.0) == 100
+      assert EntitlementEffects.apply_xp(3, 0.05) == 3
+    end
+
+    test "the buff spells follow the entitlements held", %{account: account, character: character} do
+      assert EntitlementEffects.persistent_spells(character.id, account.id) == []
+      enable_2fa(account)
+      TwoStepReward.sync(character)
+      assert EntitlementEffects.persistent_spells(character.id, account.id) == [70_391]
+    end
+  end
+
+  defp eventually(fun, check, tries \\ 50) do
+    result = fun.()
+
+    cond do
+      check.(result) -> assert check.(result)
+      tries == 0 -> flunk("condition not met: #{inspect(result)}")
+      true ->
+        Process.sleep(40)
+        eventually(fun, check, tries - 1)
+    end
+  end
+
+end

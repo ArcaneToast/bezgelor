@@ -1,0 +1,276 @@
+defmodule BezgelorWorld.Storefront.StorefrontTest do
+  @moduledoc """
+  Buying from the store over the database: paid and free mode, the checks, the account items
+  and Cosmic Reward Points a purchase puts in, gifts, staff changes and atomicity.
+  """
+  use BezgelorDb.DataCase
+
+  alias BezgelorDb.{AccountCurrencies, AccountItems, Repo, Storefront}
+  alias BezgelorDb.Schema.StorePurchase
+  alias BezgelorProtocol.Packets.World
+  alias BezgelorWorld.Account.Currencies
+  alias BezgelorWorld.Storefront, as: Shop
+  alias BezgelorWorld.Storefront.{Catalog, Mode}
+
+  @protobucks 11
+  @omnibits 6
+  @loyalty 8
+
+  setup do
+    {account, character} = account_with_character()
+    ctx = %{account_id: account.id, character_id: character.id, character: character}
+    # a mount (kind :mount, quality-scaled price), found by kind so the test doesn't pin a name
+    offer = Catalog.offers() |> Enum.find(&(&1.kind == :mount and &1.premium_price == 18))
+
+    on_exit(fn -> Mode.put(:paid) end)
+    Mode.put(:paid)
+    {:ok, account: account, character: character, ctx: ctx, offer: offer}
+  end
+
+  defp request(offer, overrides \\ %{}) do
+    Map.merge(
+      %{
+        offer_id: offer.id,
+        currency_id: @protobucks,
+        price: offer.premium_price / 1,
+        category_id: offer.category_id,
+        quantity: 1,
+        character_id: 0,
+        friend_id: 0,
+        gift_name: ""
+      },
+      overrides
+    )
+  end
+
+  defp result(packets), do: Enum.find(packets, &match?(%World.ServerStorePurchaseOfferResult{}, &1))
+
+  describe "paid mode" do
+    test "a purchase without the currency is refused and changes nothing", %{ctx: ctx, offer: offer} do
+      {packets, _} = Shop.purchase(ctx, request(offer))
+
+      assert %{success: false, reason: 3} = result(packets)
+      assert AccountItems.list(ctx.account_id) == []
+      assert Storefront.purchases(ctx.account_id) == []
+      assert Currencies.balances(ctx.account_id) == %{}
+    end
+
+    test "after a GM grant the purchase spends the coins, adds the account item and earns Cosmic points", %{ctx: ctx, offer: offer} do
+      {:ok, 100, _} = Currencies.grant(ctx.account_id, @protobucks, 100, "gm")
+
+      {packets, []} = Shop.purchase(ctx, request(offer))
+
+      assert %{success: true} = result(packets)
+      assert Enum.any?(packets, &match?(%World.ServerAccountItemAdd{item: %{account_item_id: id}} when id == offer.account_item_id, &1))
+      # the store UI waits for this to confirm
+      assert Enum.any?(packets, &match?(%World.ServerAccountCurrencyGrant{type: @protobucks, new_amount: 82}, &1))
+      # 2 Cosmic Reward Points per premium coin of the list price
+      assert Enum.any?(packets, &match?(%World.ServerAccountCurrencyGrant{type: @loyalty, new_amount: 36}, &1))
+
+      assert %{@protobucks => 82, @loyalty => 36} = Currencies.balances(ctx.account_id)
+      assert [%{account_item_id: id}] = AccountItems.list(ctx.account_id)
+      assert id == offer.account_item_id
+
+      assert [%StorePurchase{price: 18, list_price: 18, mode: "paid", quantity: 1, status: "completed", loyalty_points: 36}] =
+               Storefront.purchases(ctx.account_id)
+    end
+
+    test "Omnibits pay at the alternative price", %{ctx: ctx, offer: offer} do
+      {:ok, _, _} = Currencies.grant(ctx.account_id, @omnibits, 5_000, "gm")
+      req = request(offer, %{currency_id: @omnibits, price: offer.alternative_price / 1})
+
+      {packets, _} = Shop.purchase(ctx, req)
+      assert %{success: true} = result(packets)
+      assert Currencies.balances(ctx.account_id)[@omnibits] == 5_000 - offer.alternative_price
+    end
+
+    test "NCoin is the same price as the other premium currency", %{ctx: ctx, offer: offer} do
+      {:ok, _, _} = Currencies.grant(ctx.account_id, 7, 18, "gm")
+      {packets, _} = Shop.purchase(ctx, request(offer, %{currency_id: 7}))
+      assert %{success: true} = result(packets)
+      assert Currencies.balances(ctx.account_id)[7] == 0
+    end
+
+    test "a stale price (the client's catalog is older) is refused", %{ctx: ctx, offer: offer} do
+      {:ok, _, _} = Currencies.grant(ctx.account_id, @protobucks, 100, "gm")
+      {packets, _} = Shop.purchase(ctx, request(offer, %{price: 1.0}))
+      assert %{success: false, reason: 3} = result(packets)
+      assert Currencies.balances(ctx.account_id)[@protobucks] == 100
+    end
+
+    test "an unknown or switched off offer is InvalidOffer", %{ctx: ctx, offer: offer} do
+      {packets, _} = Shop.purchase(ctx, request(%{offer | id: 999_999}))
+      assert %{success: false, reason: 2} = result(packets)
+
+      {:ok, _} = Storefront.put_setting(offer.id, %{active: false}, "test")
+      {packets, _} = Shop.purchase(ctx, request(offer))
+      assert %{success: false, reason: 2} = result(packets)
+    end
+
+    test "staff prices apply to the catalog and to the check", %{ctx: ctx, offer: offer} do
+      {:ok, _} = Storefront.put_setting(offer.id, %{premium_price: 5, alternative_price: 50}, "test")
+      {:ok, _, _} = Currencies.grant(ctx.account_id, @protobucks, 5, "gm")
+
+      assert Shop.offer(offer.id).premium_price == 5
+      {packets, _} = Shop.purchase(ctx, request(offer, %{price: 5.0}))
+      assert %{success: true} = result(packets)
+      assert Currencies.balances(ctx.account_id)[@protobucks] == 0
+      # loyalty points follow the list price in force
+      assert Currencies.balances(ctx.account_id)[@loyalty] == 10
+    end
+
+    test "a quantity buys several account items for the total", %{ctx: ctx, offer: offer} do
+      {:ok, _, _} = Currencies.grant(ctx.account_id, @protobucks, 100, "gm")
+      {packets, _} = Shop.purchase(ctx, request(offer, %{quantity: 3, price: offer.premium_price * 3.0}))
+      assert %{success: true} = result(packets)
+      assert length(AccountItems.list(ctx.account_id)) == 3
+      assert Currencies.balances(ctx.account_id)[@protobucks] == 100 - 54
+    end
+
+    test "a character purchase binds the item to that character", %{ctx: ctx, offer: offer, character: character} do
+      {:ok, _, _} = Currencies.grant(ctx.account_id, @protobucks, 100, "gm")
+      {packets, _} = Shop.purchase(ctx, request(offer, %{character_id: character.id}))
+      assert %{success: true} = result(packets)
+      assert [%{character_id: id}] = AccountItems.list(ctx.account_id)
+      assert id == character.id
+    end
+
+    test "two purchases at once can't spend the same coins", %{ctx: ctx, offer: offer} do
+      {:ok, _, _} = Currencies.grant(ctx.account_id, @protobucks, 18, "gm")
+      parent = self()
+
+      tasks =
+        for _ <- 1..2 do
+          Task.async(fn ->
+            Ecto.Adapters.SQL.Sandbox.allow(Repo, parent, self())
+            Shop.purchase(ctx, request(offer))
+          end)
+        end
+
+      results = for t <- tasks, {packets, _} = Task.await(t), do: result(packets).success
+      assert Enum.sort(results) == [false, true]
+      assert Currencies.balances(ctx.account_id)[@protobucks] == 0
+      assert length(AccountItems.list(ctx.account_id)) == 1
+    end
+  end
+
+  describe "free mode" do
+    test "prices show as 0, nothing is charged and the purchase is granted", %{ctx: ctx, offer: offer} do
+      Mode.put(:free)
+
+      [_, %World.ServerStoreOffers{offer_groups: groups}, _] = Shop.catalog_packets()
+      group = Enum.find(groups, &(&1.id == offer.id))
+      [wire] = group.offers
+      assert wire.price_premium == 0.0 and wire.price_alternative == 0.0
+      assert Enum.all?(wire.currency_data, &(&1.price == 0.0))
+
+      {packets, _} = Shop.purchase(ctx, request(offer, %{price: 0.0}))
+
+      assert %{success: true} = result(packets)
+      # the UI still gets its currency update
+      assert Enum.any?(packets, &match?(%World.ServerAccountCurrencyGrant{type: @protobucks, new_amount: 0}, &1))
+      assert [%StorePurchase{price: 0, list_price: 18, mode: "free"}] = Storefront.purchases(ctx.account_id)
+      assert Currencies.balances(ctx.account_id)[@loyalty] == 36
+    end
+
+    test "the paid price is stale in free mode", %{ctx: ctx, offer: offer} do
+      Mode.put(:free)
+      {packets, _} = Shop.purchase(ctx, request(offer, %{price: 18.0}))
+      assert %{success: false} = result(packets)
+    end
+  end
+
+  describe "gifts" do
+    test "a gift goes to the recipient's pending items", %{ctx: ctx, offer: offer} do
+      other = create_account("gift")
+      friend = create_character!(other.id, %{name: "Giftee#{System.unique_integer([:positive])}"})
+      {:ok, _, _} = Currencies.grant(ctx.account_id, @protobucks, 100, "gm")
+
+      {packets, _} = Shop.purchase(ctx, request(offer, %{gift_name: friend.name}))
+
+      assert %{success: true} = result(packets)
+      # nothing for the buyer's inventory, one pending item for the friend
+      assert AccountItems.list(ctx.account_id) == []
+      assert [%{account_item_id: id}] = AccountItems.pending(other.id)
+      assert id == offer.account_item_id
+      assert [%StorePurchase{gift_to_account_id: gift_to, gift_to_character: name}] = Storefront.purchases(ctx.account_id)
+      assert gift_to == other.id and name == friend.name
+    end
+
+    test "your own characters and unknown names are not valid recipients", %{ctx: ctx, offer: offer, character: character} do
+      {:ok, _, _} = Currencies.grant(ctx.account_id, @protobucks, 100, "gm")
+
+      for name <- [character.name, "Nobody Here"] do
+        {packets, _} = Shop.purchase(ctx, request(offer, %{gift_name: name}))
+        assert %{success: false, reason: 17} = result(packets)
+      end
+
+      assert Currencies.balances(ctx.account_id)[@protobucks] == 100
+    end
+  end
+
+  describe "the database step" do
+    test "a failure after the spend rolls everything back", %{ctx: ctx, offer: offer} do
+      {:ok, _, _} = Currencies.grant(ctx.account_id, @protobucks, 100, "gm")
+
+      params = %{
+        offer_id: offer.id,
+        offer_name: offer.name,
+        quantity: 1,
+        currency_id: @protobucks,
+        price: 18,
+        list_price: 18,
+        mode: :paid,
+        # AccountItem rows are plain integers; this one is not, so the item insert fails
+        account_item_ids: ["not an id"],
+        loyalty_points: 36
+      }
+
+      assert {:error, {:account_item, _changeset}} = Storefront.purchase(ctx.account_id, params)
+      assert AccountCurrencies.balance(ctx.account_id, @protobucks) == 100
+      assert AccountCurrencies.balance(ctx.account_id, @loyalty) == 0
+      assert Storefront.purchases(ctx.account_id) == []
+    end
+
+    test "insufficient funds roll back and report it", %{ctx: ctx, offer: offer} do
+      params = %{
+        offer_id: offer.id,
+        offer_name: offer.name,
+        quantity: 1,
+        currency_id: @protobucks,
+        price: 18,
+        list_price: 18,
+        mode: :paid,
+        account_item_ids: [offer.account_item_id],
+        loyalty_points: 36
+      }
+
+      assert {:error, :insufficient_funds} = Storefront.purchase(ctx.account_id, params)
+      assert AccountItems.list(ctx.account_id) == []
+    end
+  end
+
+  describe "the catalog packets" do
+    test "categories, offers and finalise; switched off offers are left out", %{offer: offer} do
+      {:ok, _} = Storefront.put_setting(offer.id, %{active: false}, "test")
+
+      [%World.ServerStoreCategories{categories: categories}, %World.ServerStoreOffers{offer_groups: groups}, %World.ServerStoreFinalise{}] =
+        Shop.catalog_packets()
+
+      refute Enum.any?(groups, &(&1.id == offer.id))
+      assert length(groups) == Shop.active_count()
+      assert Enum.any?(categories, &(&1.category_id == 31 and &1.visible))
+      assert Enum.all?(groups, fn g -> match?([{_cat, i}] when i > 0, g.categories) end)
+    end
+
+    test "the purchase history lists the account's purchases", %{ctx: ctx, offer: offer} do
+      {:ok, _, _} = Currencies.grant(ctx.account_id, @protobucks, 100, "gm")
+      {_, _} = Shop.purchase(ctx, request(offer))
+
+      assert %World.ServerStorePurchaseHistory{purchases: [%{name: name, price: 18, currency_id: @protobucks}]} =
+               Shop.history_packet(ctx.account_id)
+
+      assert name == offer.name
+    end
+  end
+end

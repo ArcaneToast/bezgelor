@@ -70,24 +70,46 @@ defmodule BezgelorDb.RewardTracks do
   end
 
   @doc """
-  Claim reward point `index` (0-based): sets the bit only if it is clear. Returns
-  `{:ok, row}` or `{:error, :already_claimed | :no_progress}`.
+  Claim reward point `index` (0-based): sets the bit only if it is clear (creating the row
+  when the track has no stored progress yet, as the Loyalty tiers don't). Returns
+  `{:ok, row}` or `{:error, :already_claimed}`. One statement: two claims at once can't
+  both succeed.
   """
   @spec claim(integer(), integer() | nil, integer(), non_neg_integer()) ::
-          {:ok, RewardTrackState.t()} | {:error, :already_claimed | :no_progress}
+          {:ok, RewardTrackState.t()} | {:error, :already_claimed}
   def claim(account_id, character_id, track_id, index) do
     bit = 1 <<< index
+    now = now()
 
-    {n, rows} =
-      RewardTrackState
-      |> scope(account_id, character_id)
-      |> where([s], s.track_id == ^track_id and fragment("(? & ?) = 0", s.claimed, ^bit))
-      |> select([s], s)
-      |> Repo.update_all(set: [updated_at: now()], inc: [claimed: bit])
+    only_if_clear =
+      from(s in RewardTrackState,
+        where: fragment("(? & ?) = 0", s.claimed, ^bit),
+        update: [inc: [claimed: ^bit], set: [updated_at: ^now]]
+      )
 
-    case {n, rows} do
+    {count, rows} =
+      Repo.insert_all(
+        RewardTrackState,
+        [
+          %{
+            account_id: account_id,
+            character_id: character_id,
+            track_id: track_id,
+            points: 0,
+            claimed: bit,
+            active: false,
+            inserted_at: now,
+            updated_at: now
+          }
+        ],
+        on_conflict: only_if_clear,
+        conflict_target: conflict_target(character_id),
+        returning: true
+      )
+
+    case {count, rows} do
       {1, [row]} -> {:ok, row}
-      _ -> if get(account_id, character_id, track_id), do: {:error, :already_claimed}, else: {:error, :no_progress}
+      _ -> {:error, :already_claimed}
     end
   end
 
