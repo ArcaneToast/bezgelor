@@ -1426,6 +1426,8 @@ defmodule BezgelorWorld.Zone.Instance do
     GroupHooks.entered({state.zone_id, state.instance_id}, entity, character, connection)
     SocialHooks.entered({state.zone_id, state.instance_id}, entity, character, connection)
     state = BezgelorWorld.Zone.HousingHooks.entered(state, entity.guid, connection)
+    # Entitlement buffs (the 2-Step Verification reward) and the XP bonus they give.
+    state = BezgelorWorld.Zone.EntitlementHooks.entered(state, entity.guid)
 
     # The path episodes of the player's zone (the map entry's ServerPathInitialise
     # cleared the client's).

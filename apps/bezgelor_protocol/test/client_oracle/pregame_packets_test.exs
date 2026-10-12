@@ -19,7 +19,7 @@ defmodule BezgelorProtocol.ClientOracle.PregamePacketsTest do
     ServerStoreOffers
   }
 
-  # The packets CharacterListHandler and StorefrontRequestHandler send.
+  # The packets CharacterListHandler and BezgelorWorld.Handler.StorefrontHandler.RequestCatalog sends.
   cases = [
     {:server_account_currency_set, ServerAccountCurrencySet,
      quote(do: %ServerAccountCurrencySet{currencies: []})},

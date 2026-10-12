@@ -425,9 +425,19 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     {Map.delete(info, :reward_source), out}
   end
 
-  @doc "Grant experience (NexusForever `XpManager.GrantXp`), with level ups."
+  # ExpReason.Cheat: GM grants are not boosted.
+  @xp_reason_cheat 1
+
+  @doc "Grant experience (NexusForever `XpManager.GrantXp`), with level ups and the entitlement XP bonus."
   @spec grant_xp(map(), non_neg_integer(), non_neg_integer()) :: {map(), outbound()}
   def grant_xp(info, amount, reason) do
+    # The XP bonus of an entitlement buff (2-Step Verification: +5%), except for GM grants
+    # (reason 1, Cheat).
+    amount =
+      if reason == @xp_reason_cheat,
+        do: amount,
+        else: BezgelorWorld.Account.EntitlementEffects.apply_xp(amount, Map.get(info, :xp_bonus, 0.0))
+
     character = info.character
     level = Map.get(character, :level) || 1
     total = Map.get(character, :total_xp) || 0

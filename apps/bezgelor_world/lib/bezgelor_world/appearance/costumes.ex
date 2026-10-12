@@ -242,14 +242,10 @@ defmodule BezgelorWorld.Appearance.Costumes do
   # {:ok, charge, effects}: charge is :none, {:credits, n, packets} or {:tokens, n, packets}.
   defp charge(_ctx, 0, _use_tokens), do: {:ok, :none, []}
 
+  # Service tokens work like the store's premium currency: free in :free storefront mode
+  # (BezgelorWorld.Storefront.Mode), a game master grant in :paid mode.
   defp charge(ctx, _credits, true) do
-    price = CostumeRules.service_token_price()
-
-    case Currencies.spend(ctx.account_id, @service_token, price, "costume_dyes", actor: "character #{ctx.character.id}") do
-      {:ok, _balance, packets} -> {:ok, {:tokens, price, packets}, []}
-      {:error, :insufficient_funds} -> {:error, :not_enough_tokens}
-      {:error, _} -> {:error, :unknown_error}
-    end
+    if BezgelorWorld.Storefront.Mode.free?(), do: {:ok, :none, []}, else: charge_tokens(ctx)
   end
 
   defp charge(ctx, credits, false) do
@@ -265,6 +261,16 @@ defmodule BezgelorWorld.Appearance.Costumes do
 
       {:error, _} ->
         {:error, :unknown_error}
+    end
+  end
+
+  defp charge_tokens(ctx) do
+    price = CostumeRules.service_token_price()
+
+    case Currencies.spend(ctx.account_id, @service_token, price, "costume_dyes", actor: "character #{ctx.character.id}") do
+      {:ok, _balance, packets} -> {:ok, {:tokens, price, packets}, []}
+      {:error, :insufficient_funds} -> {:error, :not_enough_tokens}
+      {:error, _} -> {:error, :unknown_error}
     end
   end
 

@@ -44,8 +44,10 @@ defmodule BezgelorWorld.HandlerRegistration do
     QuestHandler,
     RapidTransportHandler,
     RepairHandler,
+    RewardHandler,
     PathMissionHandler,
     SocialHandler,
+    StorefrontHandler,
     StuckHandler,
     SpecHandler,
     TaxiHandler,
@@ -260,6 +262,16 @@ defmodule BezgelorWorld.HandlerRegistration do
     {:client_account_item_gift_by_identity, AccountHandler.GiftByIdentity},
     {:client_account_item_gift_to_account_friend, AccountHandler.GiftToFriend},
     {:client_item_generic_unlock, AccountHandler.GenericUnlock},
+    # The storefront (BezgelorWorld.Storefront); replaces the protocol layer's empty catalog
+    {:client_storefront_request_catalog, StorefrontHandler.RequestCatalog},
+    {:client_storefront_purchase_account, StorefrontHandler.PurchaseAccount},
+    {:client_storefront_purchase_character, StorefrontHandler.PurchaseCharacter},
+    {:client_storefront_request_history, StorefrontHandler.RequestHistory},
+    # Reward tracks, rotations and the daily login reward (BezgelorWorld.Rewards)
+    {:client_reward_track_claim_reward_point, RewardHandler.Claim},
+    {:client_reward_track_choose_track, RewardHandler.Choose},
+    {:client_reward_rotations_request_update, RewardHandler.RotationsRequest},
+    {:client_daily_login_rewards_request, RewardHandler.DailyRequest},
     # Costumes (NexusForever Handler/Costume; BezgelorWorld.Appearance.Costumes)
     {:client_costume_save, CostumeHandler.Save},
     {:client_costume_set, CostumeHandler.Set},

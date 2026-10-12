@@ -271,6 +271,12 @@ defmodule BezgelorWorld.Zone.PlayerChallenges do
           world_id: state.zone_id
         })
 
+    # Points on the reward track the challenge names (Zone.Rewards: off the zone process).
+    if p do
+      track = with %{reward_track: track} <- Challenge.info(id), do: track
+      BezgelorWorld.Rewards.Tracks.challenge_completed(p.character_id, track, id, tiers)
+    end
+
     effect.(state, {:reward, guid, actions})
   end
 

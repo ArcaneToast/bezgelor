@@ -144,7 +144,6 @@ defmodule BezgelorProtocol.PacketRegistry do
       client_packed_world: Handler.PackedWorldHandler,
       client_packed: Handler.PackedHandler,
       client_pregame_keep_alive: Handler.KeepAliveHandler,
-      client_storefront_request_catalog: Handler.StorefrontRequestHandler,
       client_character_list: Handler.CharacterListHandler,
       client_character_create: Handler.CharacterCreateHandler,
       client_character_select: Handler.CharacterSelectHandler,
@@ -190,7 +189,6 @@ defmodule BezgelorProtocol.PacketRegistry do
       client_request_owned_item_auctions: Handler.ItemAuctionsHandler,
       # Unknown opcodes (for investigation)
       client_unknown_0x0269: Handler.Unknown0x0269Handler,
-      client_unknown_0x07CC: Handler.Unknown0x07CCHandler,
       client_unknown_0x00D5: Handler.Unknown0x00D5Handler,
       client_unknown_0x00FB: Handler.Unknown0x00FBHandler,
       client_unknown_0x0635: Handler.Unknown0x0635Handler

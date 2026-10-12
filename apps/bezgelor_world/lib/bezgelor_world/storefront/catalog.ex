@@ -1,0 +1,304 @@
+defmodule BezgelorWorld.Storefront.Catalog do
+  @moduledoc """
+  The storefront catalog, **designed from the client's tables**.
+
+  The client has no offers or prices; the retail server read them from a database
+  (NexusForever keeps them in its world database, which is empty). What the client
+  data does have is the *things a store sells*: `AccountItem.tbl` (2,219 rows: an item,
+  an entitlement, an account currency or a generic unlock set that a purchase puts in
+  the account inventory), `Item2.tbl` for their names, qualities and tooltips,
+  `StoreDisplayInfo.tbl` for the preview models, and `StoreLink.tbl` for the category ids
+  the client deep-links to (Pets 78, Mounts 31, Dyes 39). The catalog is built from them:
+
+    * one **offer** per AccountItem that a store would sell: items, the entitlements of
+      `Pricing.sold_entitlements/0` and the currency bundles of `Pricing.sold_currencies/0`;
+      not the items that only a reward track or the daily login hands out, and not the
+      premium currencies themselves;
+    * **categories** designed here (`categories/0`), with the client's own ids where
+      `StoreLink` gives them;
+    * **prices** from `Storefront.Pricing` (designed), in premium currency and Omnibits;
+    * each offer's **display info** (the preview model) when a `StoreDisplayInfo` row has
+      the item's exact name.
+
+  The result is built once and kept in `:persistent_term` (a few thousand small maps);
+  `reload/0` rebuilds it. Staff changes (`store_offer_settings`) are applied on top by
+  `Storefront.catalog/0`, not here, so this module is pure.
+  """
+
+  alias BezgelorData.Store
+  alias BezgelorWorld.Storefront.Pricing
+
+  @key {__MODULE__, :catalog}
+
+  # Category tree, [id, parent, name, description]. 31 Mounts, 78 Pets and 39 Dyes are the
+  # ids StoreLink.tbl gives; the rest are designed.
+  @categories [
+    {31, 0, "Mounts", "Ground mounts and hoverboards."},
+    {32, 31, "Mount Flair", "Front, side and rear flair for your mounts."},
+    {78, 0, "Pets", "Vanity companions that follow you around."},
+    {40, 0, "Style", "Make your character look the way you like."},
+    {39, 40, "Dyes", "Colours for your costumes."},
+    {41, 40, "Costume Pieces", "Single armour and weapon appearances."},
+    {42, 40, "Costume Kits", "Whole outfits."},
+    {43, 40, "Titles", "Show off with a title."},
+    {44, 40, "Disguises", "Dress up as something else."},
+    {50, 0, "Housing", "Decor, sky and ground remodels, and homes."},
+    {51, 50, "Decor", "Furnishings for your home."},
+    {52, 50, "Homes and Remodels", "Houses, sky and ground remodels and FABkits."},
+    {53, 50, "Decor Bags", "Surprise bags of decor."},
+    {60, 0, "Account", "Upgrades that apply to your whole account."},
+    {61, 60, "Account Upgrades", "Slots, unlocks and conveniences."},
+    {62, 60, "Services and Tokens", "Service tokens, renames, transfers and boosts."},
+    {70, 0, "Fun and Utility", "Toys, bags and other helpful things."}
+  ]
+
+  # Item2 type_id => {kind, category id}. The type ids are the client's (the survey of the
+  # 2,121 item AccountItems is in docs/research/2026-10-12-storefront.md).
+  @type_kinds %{
+    183 => {:mount, 31},
+    367 => {:mount, 31},
+    368 => {:mount_flair, 32},
+    369 => {:mount_flair, 32},
+    370 => {:mount_flair, 32},
+    372 => {:mount_flair, 32},
+    373 => {:mount_flair, 32},
+    374 => {:mount_flair, 32},
+    136 => {:pet, 78},
+    332 => {:dye, 39},
+    450 => {:dye_bag, 39},
+    184 => {:costume_piece, 41},
+    185 => {:costume_piece, 41},
+    186 => {:costume_piece, 41},
+    187 => {:costume_piece, 41},
+    188 => {:costume_piece, 41},
+    189 => {:costume_piece, 41},
+    192 => {:costume_weapon, 41},
+    449 => {:costume_kit, 42},
+    212 => {:costume_kit, 42},
+    143 => {:title, 43},
+    496 => {:disguise, 44},
+    155 => {:decor, 51},
+    142 => {:house, 52},
+    553 => {:remodel, 52},
+    164 => {:fabkit, 52},
+    451 => {:decor_bag, 53},
+    462 => {:boost, 62},
+    554 => {:toy, 70},
+    134 => {:bag, 70},
+    153 => {:lockbox_key, 70}
+  }
+
+  @type offer :: %{
+          id: pos_integer(),
+          account_item_id: pos_integer(),
+          name: String.t(),
+          description: String.t(),
+          kind: atom(),
+          category_id: pos_integer(),
+          quality: integer() | nil,
+          premium_price: pos_integer(),
+          alternative_price: pos_integer(),
+          display_info_id: non_neg_integer(),
+          display_flags: non_neg_integer(),
+          items: [%{account_item_id: pos_integer(), amount: pos_integer()}]
+        }
+
+  @type t :: %{
+          categories: [map()],
+          offers: %{pos_integer() => offer()},
+          by_category: %{pos_integer() => [pos_integer()]}
+        }
+
+  @doc "The catalog (built on first use)."
+  @spec get() :: t()
+  def get do
+    case :persistent_term.get(@key, nil) do
+      nil -> reload()
+      catalog -> catalog
+    end
+  end
+
+  @doc "Rebuild the catalog from the loaded tables."
+  @spec reload() :: t()
+  def reload do
+    catalog = build()
+    :persistent_term.put(@key, catalog)
+    catalog
+  end
+
+  @doc "The category tree, `[%{id, parent_id, name, description, index}]`."
+  @spec categories() :: [map()]
+  def categories, do: get().categories
+
+  @doc "One offer by id (the AccountItem id), or nil."
+  @spec offer(integer()) :: offer() | nil
+  def offer(id), do: Map.get(get().offers, id)
+
+  @doc "Every offer, sorted by id."
+  @spec offers() :: [offer()]
+  def offers, do: get().offers |> Map.values() |> Enum.sort_by(& &1.id)
+
+  @doc "The category ids a category contains (itself and its children), for browsing."
+  @spec descendants(integer()) :: [integer()]
+  def descendants(id), do: [id | for({cid, parent, _, _} <- @categories, parent == id, do: cid)]
+
+  @doc "AccountItem ids that only a reward track or the daily login hands out."
+  @spec reward_only() :: MapSet.t()
+  def reward_only do
+    tracks =
+      for r <- Store.list(:reward_track_rewards),
+          i <- 0..2,
+          Map.get(r, :"rewardTrackRewardTypeEnum0#{i}", 0) == 1,
+          id = Map.get(r, :"rewardChoiceId0#{i}", 0),
+          id > 0,
+          do: id
+
+    daily = for r <- Store.list(:daily_login_rewards), do: r.rewardObjectValue
+    MapSet.new(tracks ++ daily)
+  end
+
+  # -- building ------------------------------------------------------------------------
+
+  @doc false
+  @spec build() :: t()
+  def build do
+    reward_only = reward_only()
+    display = display_infos()
+
+    offers =
+      Store.list(:account_items)
+      |> Enum.sort_by(& &1.id)
+      |> Enum.reject(&MapSet.member?(reward_only, &1.id))
+      |> Enum.flat_map(fn entry ->
+        case offer_for(entry, display) do
+          nil -> []
+          offer -> [offer]
+        end
+      end)
+      |> Map.new(&{&1.id, &1})
+
+    by_category =
+      offers
+      |> Map.values()
+      |> Enum.group_by(& &1.category_id)
+      |> Map.new(fn {cat, list} -> {cat, list |> Enum.sort_by(&{&1.name, &1.id}) |> Enum.map(& &1.id)} end)
+
+    categories =
+      @categories
+      |> Enum.with_index(1)
+      |> Enum.map(fn {{id, parent, name, description}, index} ->
+        %{id: id, parent_id: parent, name: name, description: description, index: index}
+      end)
+
+    %{categories: categories, offers: offers, by_category: by_category}
+  end
+
+  # An offer for an AccountItem row, or nil when the store doesn't sell it.
+  defp offer_for(%{instantEventEnum: instant}, _display) when instant not in [0, nil], do: nil
+
+  defp offer_for(%{item2Id: item_id} = entry, display) when item_id not in [0, nil] do
+    with {:ok, item} <- Store.get(:items, item_id),
+         name when name != "" <- text(item.name_text_id),
+         {kind, category} <- Map.get(@type_kinds, item.type_id, {:misc, 70}) do
+      premium = Pricing.item(kind, item.quality_id)
+
+      build_offer(entry, %{
+        name: name,
+        description: item |> Map.get(:tooltip_text_id) |> text() |> String.slice(0, 240),
+        kind: kind,
+        category_id: category,
+        quality: item.quality_id,
+        premium: premium,
+        display_info_id: Map.get(display, name, 0)
+      })
+    else
+      _ -> nil
+    end
+  end
+
+  defp offer_for(%{entitlementId: ent_id} = entry, _display) when ent_id not in [0, nil] do
+    with price when is_integer(price) <- Pricing.entitlement(ent_id, entry.entitlementCount),
+         {:ok, ent} <- Store.get_entitlement(ent_id),
+         name when name != "" <- text(Map.get(ent, :localizedTextIdName, 0)) do
+      build_offer(entry, %{
+        name: name,
+        description: "",
+        kind: :entitlement,
+        category_id: 61,
+        quality: nil,
+        premium: price,
+        display_info_id: 0
+      })
+    else
+      _ -> nil
+    end
+  end
+
+  defp offer_for(%{accountCurrencyEnum: currency, accountCurrencyAmount: amount} = entry, _display)
+       when currency not in [0, nil] and amount > 0 do
+    if currency in Pricing.sold_currencies() do
+      with {:ok, type} <- Store.get_account_currency_type(currency),
+           name when name != "" <- text(Map.get(type, :localizedTextId, 0)) do
+        build_offer(entry, %{
+          name: if(amount == 1, do: name, else: "#{amount} x #{name}"),
+          description: "",
+          kind: :currency,
+          category_id: 62,
+          quality: nil,
+          premium: Pricing.currency_bundle(currency, amount),
+          display_info_id: 0
+        })
+      else
+        _ -> nil
+      end
+    end
+  end
+
+  defp offer_for(_entry, _display), do: nil
+
+  defp build_offer(entry, attrs) do
+    %{
+      id: entry.id,
+      account_item_id: entry.id,
+      name: attrs.name,
+      description: attrs.description,
+      kind: attrs.kind,
+      category_id: attrs.category_id,
+      quality: attrs.quality,
+      premium_price: attrs.premium,
+      alternative_price: Pricing.alternative(attrs.premium),
+      display_info_id: attrs.display_info_id,
+      display_flags: 0,
+      items: [%{account_item_id: entry.id, amount: 1}]
+    }
+  end
+
+  # %{name => StoreDisplayInfo id} for the rows whose name text matches an item's name.
+  defp display_infos do
+    for info <- Store.list(:store_display_infos),
+        name = text(info.localizedTextIdName),
+        name != "",
+        reduce: %{} do
+      acc -> Map.put_new(acc, name, info.id)
+    end
+  end
+
+  @doc false
+  # A client text with its markup removed ("{p:Flasks of Riches}" plural forms, "$(item=..)").
+  def text(id) when is_integer(id) and id > 0 do
+    case BezgelorData.get_text(id) do
+      {:ok, text} when is_binary(text) -> clean(text)
+      _ -> ""
+    end
+  end
+
+  def text(_), do: ""
+
+  defp clean(text) do
+    text
+    |> String.replace(~r/\{[a-zA-Z]:[^}]*\}/, "")
+    |> String.replace(~r/\$\([^)]*\)/, "")
+    |> String.replace(~r/<[^>]*>/, "")
+    |> String.trim()
+  end
+end

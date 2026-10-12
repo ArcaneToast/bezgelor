@@ -281,6 +281,12 @@ defmodule BezgelorData.Store do
     :dye_color_ramps,
     :item_display_dyes,
     :pet_flairs,
+    # Storefront, reward tracks and the daily login reward
+    :store_display_infos,
+    :store_links,
+    :reward_tracks,
+    :reward_track_rewards,
+    :daily_login_rewards,
     # Instance portals (InstancePortal.tbl, F4)
     :instance_portals,
     # Matching (group finder): MatchingGameMap / MatchingGameType / MatchingRandomReward
@@ -1694,6 +1700,24 @@ defmodule BezgelorData.Store do
   @spec get_pet_flair(non_neg_integer()) :: {:ok, map()} | :error
   def get_pet_flair(id), do: get(:pet_flairs, id)
 
+  # -- Storefront, reward tracks, daily login (client tables) -------------------------
+
+  @doc "StoreDisplayInfo row (`displayType`, `displayValue`, `localizedTextIdName`) by id."
+  @spec get_store_display_info(non_neg_integer()) :: {:ok, map()} | :error
+  def get_store_display_info(id), do: get(:store_display_infos, id)
+
+  @doc "RewardTrack row (type, prerequisite, `rewardPointCost00..09`, parent track, flags) by id."
+  @spec get_reward_track(non_neg_integer()) :: {:ok, map()} | :error
+  def get_reward_track(id), do: get(:reward_tracks, id)
+
+  @doc "RewardTrackRewards row (track id, reward point flags, up to three choices) by id."
+  @spec get_reward_track_reward(non_neg_integer()) :: {:ok, map()} | :error
+  def get_reward_track_reward(id), do: get(:reward_track_rewards, id)
+
+  @doc "DailyLoginReward row (`loginDay`, `rewardObjectValue` = AccountItem id, tier) by id."
+  @spec get_daily_login_reward(non_neg_integer()) :: {:ok, map()} | :error
+  def get_daily_login_reward(id), do: get(:daily_login_rewards, id)
+
   @doc """
   GuildPerk row by id (`purchaseInfluenceCost`, `activateInfluenceCost`,
   `spell4IdActivate`, `guildPerkIdRequired00..02`, `achievementIdRequired`,
@@ -2411,6 +2435,11 @@ defmodule BezgelorData.Store do
       fn -> load_client_table(:dye_color_ramps, "DyeColorRamp.json", "dyecolorramp") end,
       fn -> load_client_table(:item_display_dyes, "ItemDisplayDye.json", "itemdisplaydye") end,
       fn -> load_client_table(:pet_flairs, "PetFlair.json", "petflair") end,
+      fn -> load_client_table(:store_display_infos, "StoreDisplayInfo.json", "storedisplayinfo") end,
+      fn -> load_client_table(:store_links, "StoreLink.json", "storelink") end,
+      fn -> load_client_table(:reward_tracks, "RewardTrack.json", "rewardtrack") end,
+      fn -> load_client_table(:reward_track_rewards, "RewardTrackRewards.json", "rewardtrackrewards") end,
+      fn -> load_client_table(:daily_login_rewards, "DailyLoginReward.json", "dailyloginreward") end,
       fn -> load_client_table(:instance_portals, "InstancePortal.json", "instanceportal") end,
       fn -> load_client_table(:matching_game_maps, "MatchingGameMap.json", "matchinggamemap") end,
       fn -> load_client_table(:matching_game_types, "MatchingGameType.json", "matchinggametype") end,

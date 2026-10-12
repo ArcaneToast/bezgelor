@@ -1,0 +1,473 @@
+defmodule BezgelorWorld.Storefront do
+  @moduledoc """
+  The in-game store (the client's `Storefront` window, `StorefrontLib`).
+
+  ## What the client does
+
+  It asks for the catalog (`ClientStorefrontRequestCatalog`, at the character list and
+  whenever the store opens) and gets `ServerStoreCategories`, `ServerStoreOffers` and
+  `ServerStoreFinalise`. A purchase is `ClientStorefrontPurchaseAccount` (an item for the
+  account, or a gift) or `ClientStorefrontPurchaseCharacter` (bound to one character);
+  the store UI waits for `ServerStorePurchaseOfferResult` **and** a
+  `ServerAccountCurrencyGrant` before it shows "purchase confirmed", so a successful
+  purchase always sends the currency grant, even when it cost nothing. What is bought
+  lands in the **account inventory**: the character *takes* it (`BezgelorWorld.Account.Items`).
+
+  ## Rules (all designed; see `docs/research/2026-10-12-storefront.md`)
+
+    * The mode (`BezgelorWorld.Storefront.Mode`, `config :bezgelor_world, :storefront_mode`):
+      `:paid` charges the offer's price from the account's premium currency
+      (`premium_currencies/0`) or Omnibits (`alternative_currency/0`); `:free` shows prices as
+      0 and charges nothing.
+    * The price the client sends must be the current price (a stale catalog is refused as
+      InvalidPrice).
+    * A purchase is one Postgres transaction (`BezgelorDb.Storefront.purchase/2`): price,
+      account items, Cosmic Reward Points, purchase row. Insufficient funds change nothing.
+    * Every purchase earns the buyer Cosmic Reward Points: 2 per premium coin of the list
+      price (a retail rule; `loyalty_per_premium/0`), also in free mode.
+    * A **gift** (a recipient character name) puts the items in the recipient account's
+      pending items, to be claimed; the recipient must be another account's character.
+    * Staff can switch an offer off or change its prices and flags (the portal's store page,
+      `BezgelorDb.Storefront.put_setting/3`).
+  """
+
+  alias BezgelorData.Store
+  alias BezgelorDb.{Characters, Storefront}
+  alias BezgelorProtocol.Packets.World
+  alias BezgelorWorld.Account.{Currencies, Delivery}
+  alias BezgelorWorld.Rewards
+  alias BezgelorWorld.Storefront.{Catalog, Mode}
+
+  require Logger
+
+  # AccountCurrencyType ids
+  @omnibits 6
+  @loyalty 8
+
+  # StoreError values (ServerStoreError / ServerStorePurchaseOfferResult.reason)
+  @err_invalid_offer 2
+  @err_invalid_price 3
+  @err_generic 4
+  @err_ineligible_recipient 17
+
+  # How many of an offer one purchase may buy.
+  @max_quantity 10
+
+  @type ctx :: %{required(:account_id) => integer(), optional(:character_id) => integer() | nil, optional(any()) => any()}
+
+  # -- configuration ---------------------------------------------------------------------
+
+  @doc "Premium currencies the store prices in (AccountCurrencyType ids: Protobucks 11, NCoin 7)."
+  @spec premium_currencies() :: [integer()]
+  def premium_currencies, do: Application.get_env(:bezgelor_world, :storefront_premium_currencies, [11, 7])
+
+  @doc "The alternative currency: Omnibits."
+  def alternative_currency, do: @omnibits
+
+  @doc "Cosmic Reward Points per premium coin of list price spent (retail: 2 per NCoin)."
+  def loyalty_per_premium, do: Application.get_env(:bezgelor_world, :storefront_loyalty_per_premium, 2)
+
+  # -- the catalog -------------------------------------------------------------------------
+
+  @doc """
+  The catalog with staff changes applied: `%{categories, offers}`, offers sorted by id,
+  each with `:active` and its current list prices.
+  """
+  @spec catalog(map()) :: %{categories: [map()], offers: [map()]}
+  def catalog(settings \\ nil) do
+    settings = settings || Storefront.settings()
+    base = Catalog.get()
+
+    offers =
+      for offer <- Catalog.offers() do
+        apply_setting(offer, Map.get(settings, offer.id))
+      end
+
+    %{categories: base.categories, offers: offers}
+  end
+
+  @doc "One offer with staff changes applied, or nil."
+  @spec offer(integer()) :: map() | nil
+  def offer(id) do
+    case Catalog.offer(id) do
+      nil -> nil
+      offer -> apply_setting(offer, Storefront.setting(id))
+    end
+  end
+
+  defp apply_setting(offer, nil), do: Map.put(offer, :active, true)
+
+  defp apply_setting(offer, setting) do
+    offer
+    |> Map.put(:active, setting.active != false)
+    |> put_if(:premium_price, setting.premium_price)
+    |> put_if(:alternative_price, setting.alternative_price)
+    |> put_if(:display_flags, setting.display_flags)
+  end
+
+  defp put_if(map, _key, nil), do: map
+  defp put_if(map, key, value), do: Map.put(map, key, value)
+
+  @doc """
+  The price of an offer in a currency under the current mode: `{:ok, price}` or `:error`
+  when the offer isn't priced in that currency. 0 in `:free` mode.
+  """
+  @spec price(map(), integer()) :: {:ok, non_neg_integer()} | :error
+  def price(offer, currency_id) do
+    cond do
+      currency_id in premium_currencies() -> {:ok, shown(offer.premium_price)}
+      currency_id == @omnibits -> {:ok, shown(offer.alternative_price)}
+      true -> :error
+    end
+  end
+
+  defp shown(price), do: if(Mode.free?(), do: 0, else: price)
+
+  # -- packets -----------------------------------------------------------------------------
+
+  @doc """
+  The packets of a catalog request: categories, offers, finalise. Only active offers are
+  sent; a category that has no active offer in it or its children isn't visible.
+  """
+  @spec catalog_packets() :: [struct()]
+  def catalog_packets do
+    %{categories: categories, offers: offers} = catalog()
+    active = Enum.filter(offers, & &1.active)
+    used = MapSet.new(active, & &1.category_id)
+
+    visible_parents =
+      for c <- categories, c.parent_id != 0, c.id in used, into: MapSet.new(), do: c.parent_id
+
+    categories_packet =
+      %World.ServerStoreCategories{
+        categories:
+          for c <- categories do
+            %{
+              name: c.name,
+              description: c.description,
+              category_id: c.id,
+              parent_category_id: c.parent_id,
+              index: c.index,
+              visible: c.id in used or c.id in visible_parents
+            }
+          end,
+        real_currency: 0,
+        currency_packages: []
+      }
+
+    index = category_indexes(active)
+
+    groups =
+      for offer <- active do
+        %{
+          id: offer.id,
+          name: offer.name,
+          description: offer.description,
+          display_flags: offer.display_flags,
+          display_info_override: offer.display_info_id,
+          offers: [wire_offer(offer)],
+          categories: [{offer.category_id, Map.fetch!(index, offer.id)}]
+        }
+      end
+
+    [categories_packet, %World.ServerStoreOffers{offer_groups: groups}, %World.ServerStoreFinalise{}]
+  end
+
+  # 1-based position of each offer in its category (sorted by name).
+  defp category_indexes(offers) do
+    offers
+    |> Enum.group_by(& &1.category_id)
+    |> Enum.flat_map(fn {_cat, list} ->
+      list |> Enum.sort_by(&{&1.name, &1.id}) |> Enum.with_index(1) |> Enum.map(fn {o, i} -> {o.id, i} end)
+    end)
+    |> Map.new()
+  end
+
+  defp wire_offer(offer) do
+    premium = shown(offer.premium_price)
+    alternative = shown(offer.alternative_price)
+
+    currency_data =
+      for(c <- premium_currencies(), do: %{currency_id: c, price: premium / 1}) ++
+        [%{currency_id: @omnibits, price: alternative / 1}]
+
+    %{
+      id: offer.id,
+      name: offer.name,
+      description: offer.description,
+      price_premium: premium / 1,
+      price_alternative: alternative / 1,
+      display_flags: offer.display_flags,
+      currency_data: currency_data,
+      items: offer.items
+    }
+  end
+
+  @doc "ServerStorePurchaseHistory for an account."
+  @spec history_packet(integer()) :: struct()
+  def history_packet(account_id) do
+    purchases =
+      for p <- Storefront.purchases(account_id, limit: 100) do
+        %{
+          purchase_id: p.id,
+          offer_id: p.offer_id,
+          currency_id: p.currency_id,
+          price: p.price,
+          name: p.offer_name,
+          timestamp: DateTime.to_unix(DateTime.from_naive!(NaiveDateTime.truncate(p.inserted_at, :second), "Etc/UTC")),
+          quantity: p.quantity
+        }
+      end
+
+    %World.ServerStorePurchaseHistory{purchases: purchases}
+  end
+
+  # -- purchasing ---------------------------------------------------------------------------
+
+  @doc """
+  Buy an offer for the player described by `ctx` (`account_id`, `character_id`) from a
+  storefront purchase request (`BezgelorProtocol.Packets.World.ClientStorefront` map).
+
+  Returns `{packets, effects}` for the buyer's client: on success the new account items,
+  the currency grants and a successful result; on a refusal only a failed result. Packets
+  for a gift recipient who is online are pushed to them directly.
+  """
+  @spec purchase(ctx(), map()) :: {[struct()], [atom()]}
+  def purchase(ctx, request) do
+    with {:ok, offer} <- fetch_offer(request),
+         {:ok, quantity} <- quantity(request),
+         {:ok, currency, unit_price} <- check_price(offer, request, quantity),
+         {:ok, gift} <- recipient(ctx, offer, request),
+         {:ok, bound} <- bound_character(ctx, request, gift) do
+      run_purchase(ctx, request, offer, quantity, currency, unit_price, gift, bound)
+    else
+      {:error, reason} -> refuse(ctx, request, reason)
+    end
+  end
+
+  defp fetch_offer(request) do
+    case offer(request.offer_id) do
+      %{active: true} = offer -> {:ok, offer}
+      _ -> {:error, :invalid_offer}
+    end
+  end
+
+  defp quantity(%{quantity: q}) when q in 1..@max_quantity, do: {:ok, q}
+  defp quantity(_), do: {:error, :generic}
+
+  # The client may pay in either of an offer's currencies; its price must be the current one
+  # (for one item, or the total for the quantity).
+  defp check_price(offer, request, quantity) do
+    case price(offer, request.currency_id) do
+      {:ok, unit} ->
+        sent = request.price
+
+        if sent_matches?(sent, unit, quantity),
+          do: {:ok, request.currency_id, unit},
+          else: {:error, :invalid_price}
+
+      :error ->
+        {:error, :invalid_price}
+    end
+  end
+
+  defp sent_matches?(sent, unit, quantity) do
+    Enum.any?([unit, unit * quantity], fn expected -> abs(sent - expected) < 0.5 end)
+  end
+
+  # A gift names a character of another account.
+  defp recipient(ctx, offer, request) do
+    name = request |> Map.get(:gift_name, "") |> String.trim()
+
+    cond do
+      name == "" ->
+        {:ok, nil}
+
+      offer.kind in [:entitlement, :currency] ->
+        {:error, :generic}
+
+      true ->
+        case Characters.get_character_by_name(name) do
+          %{account_id: account_id} = character when account_id != ctx.account_id ->
+            {:ok, %{account_id: account_id, character_id: character.id, name: character.name}}
+
+          _ ->
+            {:error, :ineligible_recipient}
+        end
+    end
+  end
+
+  # `ClientStorefrontPurchaseCharacter`: the item is bound to one of the buyer's characters.
+  defp bound_character(_ctx, _request, gift) when not is_nil(gift), do: {:ok, nil}
+
+  defp bound_character(ctx, %{character_id: character_id}, _gift) when character_id not in [0, nil] do
+    case Characters.get_character(ctx.account_id, character_id) do
+      %{id: id} -> {:ok, id}
+      _ -> {:error, :generic}
+    end
+  end
+
+  defp bound_character(_ctx, _request, _gift), do: {:ok, nil}
+
+  defp run_purchase(ctx, request, offer, quantity, currency, unit_price, gift, bound) do
+    mode = Mode.current()
+    {:ok, list_unit} = list_price(offer, currency)
+    price = unit_price * quantity
+    list_price = list_unit * quantity
+    loyalty = loyalty_points(offer, quantity)
+
+    params = %{
+      offer_id: offer.id,
+      offer_name: offer.name,
+      category_id: request.category_id,
+      quantity: quantity,
+      currency_id: currency,
+      price: price,
+      list_price: list_price,
+      mode: mode,
+      account_item_ids: Enum.map(offer.items, & &1.account_item_id),
+      character_id: ctx[:character_id],
+      bound_character_id: bound,
+      gift_to_account_id: gift && gift.account_id,
+      gift_to_character: gift && gift.name,
+      loyalty_points: loyalty,
+      actor: "player #{ctx[:character_id] || ctx.account_id}"
+    }
+
+    case Storefront.purchase(ctx.account_id, params) do
+      {:ok, result} ->
+        success(ctx, offer, params, result, gift)
+
+      {:error, :insufficient_funds} ->
+        refuse(ctx, request, :insufficient_funds)
+
+      {:error, reason} ->
+        Logger.error("[Store] purchase of offer #{offer.id} failed: #{inspect(reason)}", account_id: ctx.account_id)
+        refuse(ctx, request, :generic)
+    end
+  end
+
+  # The list price in the currency, ignoring the mode (what a free purchase would have cost).
+  defp list_price(offer, currency) do
+    cond do
+      currency in premium_currencies() -> {:ok, offer.premium_price}
+      currency == @omnibits -> {:ok, offer.alternative_price}
+    end
+  end
+
+  # 2 points per premium coin of list price; Omnibit purchases count their premium price too.
+  defp loyalty_points(offer, quantity), do: offer.premium_price * quantity * loyalty_per_premium()
+
+  defp success(ctx, offer, params, result, gift) do
+    Logger.info(
+      "[Store] #{ctx.account_id} bought #{params.quantity}x #{offer.name} (#{offer.id}) for #{params.price} of currency #{params.currency_id} (#{params.mode})",
+      account_id: ctx.account_id,
+      character_id: ctx[:character_id]
+    )
+
+    :telemetry.execute([:bezgelor, :store, :purchased], %{price: params.price, quantity: params.quantity}, %{
+      offer_id: offer.id,
+      currency_id: params.currency_id,
+      mode: params.mode,
+      gift: gift != nil
+    })
+
+    Bezgelor.Events.emit(:store_purchased, %{
+      account_id: ctx.account_id,
+      character_id: ctx[:character_id],
+      offer_id: offer.id,
+      offer_name: offer.name,
+      kind: offer.kind,
+      category_id: params.category_id,
+      quantity: params.quantity,
+      currency_id: params.currency_id,
+      price: params.price,
+      list_price: params.list_price,
+      mode: params.mode,
+      gift: gift != nil,
+      gift_account_id: gift && gift.account_id
+    })
+
+    if params.price > 0,
+      do: BezgelorWorld.EconomyEvents.account_currency(ctx.account_id, params.currency_id, -params.price, result.balance, :store)
+
+    BezgelorWorld.EconomyEvents.account_currency(ctx.account_id, @loyalty, params.loyalty_points, result.loyalty_balance, :store)
+
+    rewards = Rewards.Tracks.loyalty_changed(ctx.account_id, result.loyalty_balance - params.loyalty_points, result.loyalty_balance, ctx)
+
+    if gift, do: notify_recipient(gift, offer, result.pending)
+
+    packets =
+      Enum.map(result.items, &%World.ServerAccountItemAdd{item: wire_item(&1)}) ++
+        [%World.ServerAccountCurrencyGrant{type: params.currency_id, new_amount: result.balance}] ++
+        loyalty_grant(result.loyalty_balance) ++
+        rewards ++
+        [%World.ServerStorePurchaseOfferResult{success: true, reason: 0}]
+
+    {packets, []}
+  end
+
+  defp loyalty_grant(nil), do: []
+  defp loyalty_grant(balance), do: [%World.ServerAccountCurrencyGrant{type: @loyalty, new_amount: balance}]
+
+  defp notify_recipient(gift, offer, pending) do
+    Logger.info("[Store] gift of #{offer.name} for account #{gift.account_id}", account_id: gift.account_id)
+
+    packets =
+      Enum.map(pending, fn row ->
+        %World.ServerPendingAccountItemAdd{
+          item: %{
+            transaction_id: row.transaction_id,
+            account_item_id: row.account_item_id,
+            group_id: row.group_id,
+            giftable: row.giftable
+          }
+        }
+      end)
+
+    Delivery.push_to_account(gift.account_id, packets)
+  end
+
+  defp wire_item(row), do: %{id: row.id, account_item_id: row.account_item_id, character_id: row.character_id}
+
+  @reasons %{
+    invalid_offer: @err_invalid_offer,
+    invalid_price: @err_invalid_price,
+    insufficient_funds: @err_invalid_price,
+    generic: @err_generic,
+    ineligible_recipient: @err_ineligible_recipient
+  }
+
+  defp refuse(ctx, request, reason) do
+    Logger.warning("[Store] purchase of offer #{request.offer_id} refused: #{reason}",
+      account_id: ctx.account_id,
+      character_id: ctx[:character_id]
+    )
+
+    :telemetry.execute([:bezgelor, :store, :purchase_refused], %{count: 1}, %{reason: reason})
+
+    Bezgelor.Events.emit(:store_purchase_refused, %{
+      account_id: ctx.account_id,
+      character_id: ctx[:character_id],
+      offer_id: request.offer_id,
+      reason: reason
+    })
+
+    # The store UI rejects at once on a failed result; no wallet update is needed.
+    {[%World.ServerStorePurchaseOfferResult{success: false, reason: Map.fetch!(@reasons, reason)}], []}
+  end
+
+  @doc "The wallet's balance of the premium currencies and Omnibits: `%{currency_id => amount}`."
+  @spec wallet(integer()) :: %{integer() => non_neg_integer()}
+  def wallet(account_id) do
+    balances = Currencies.balances(account_id)
+    for id <- [@omnibits | premium_currencies()], into: %{}, do: {id, Map.get(balances, id, 0)}
+  end
+
+  @doc "Number of active offers, for logs and the portal."
+  @spec active_count() :: non_neg_integer()
+  def active_count, do: catalog().offers |> Enum.count(& &1.active)
+
+  @doc false
+  def known_currency?(id), do: Store.get_account_currency_type(id) != :error
+end
