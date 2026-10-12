@@ -240,16 +240,40 @@ defmodule BezgelorWorld.Zone.Loot do
   @doc """
   A harvest node was gathered (`BezgelorWorld.Zone.Harvest`): its `drops`
   (`%{kind: :item, item_id, count, quality, source: :harvest}`) appear as
-  pinatas around the node for the harvester alone (designed: the gatherer
-  owns the yield; the group harvest rule is not applied yet). Picking one up
-  puts a supply satchel material in the satchel when it has room.
+  pinatas around the node. Who may take them follows the harvester's group
+  **harvest rule** (GroupLib.HarvestLootRule, set in the group window):
+
+    * **FirstTagger** (1, the default, shown as "Free for All"), or no group:
+      the harvester alone;
+    * **RoundRobin** (0): the group members near the node take the drops in
+      turn, one drop each as the counter runs (a drop belongs to its turn's
+      member for `round_robin_ffa_after_ms`, then anyone in the party).
+
+  Picking one up puts a supply satchel material in the satchel when it has room.
   """
   @spec harvested(map(), non_neg_integer(), Entity.t(), [map()]) :: map()
   def harvested(state, _guid, _node, []), do: state
 
   def harvested(state, guid, %Entity{} = node, drops) do
-    party = %{key: {:solo, guid}, group_id: nil, members: [guid], settings: nil}
-    place_drops(state, party, drops, node, Config.get(), %{tier: :harvest, creature_id: node.creature_id, name: node.name, level: node.level})
+    config = Config.get()
+    {party, rule} = harvest_party(state, guid, node.position, config)
+    place_drops(state, party, drops, node, config, %{tier: :harvest, creature_id: node.creature_id, name: node.name, level: node.level}, rule)
+  end
+
+  @doc """
+  The party that shares a harvest at `position` and the rule it uses (nil: by
+  the item's quality, for a solo harvester). Pure given the zone state.
+  """
+  def harvest_party(state, guid, position, config) do
+    solo = %{key: {:solo, guid}, group_id: nil, members: [guid], settings: nil}
+    group_id = current_group(state, guid)
+
+    with true <- group_id not in [0, nil],
+         %{settings: %{harvest_rule: 0}} = party <- party_of(state, guid, group_id, position, config) do
+      {party, :round_robin}
+    else
+      _ -> {solo, nil}
+    end
   end
 
   defp drop_for_party(state, party, profile, creature, config) do
@@ -258,12 +282,12 @@ defmodule BezgelorWorld.Zone.Loot do
     place_drops(state, party, drops, creature, config, profile)
   end
 
-  defp place_drops(state, party, drops, creature, config, profile) do
+  defp place_drops(state, party, drops, creature, config, profile, rule_override \\ nil) do
     now = now()
 
     {entries, rr} =
       Enum.map_reduce(drops, Map.get(loot(state).round_robin, party.group_id, 0), fn drop, rr ->
-        rule = Rules.rule_for(if(drop.kind == :cash, do: :cash, else: drop.quality), party.settings)
+        rule = rule_override || Rules.rule_for(if(drop.kind == :cash, do: :cash, else: drop.quality), party.settings)
         master = leader_guid(party)
 
         {rule_state, rr} =

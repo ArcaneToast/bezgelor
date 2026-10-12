@@ -2598,6 +2598,39 @@ repeats and rewards them. Added: the objective and reward types they need.
   money type from the cost it computes. Where: `Tradeskills.reset_talents/2`.
   Status: derived; client check (that the reset window shows vouchers).
 
+### Gathering tools and group harvest (#115)
+
+Research: `docs/research/2026-10-11-crafting.md`, section 13. The tools are
+the client's items (Item2Types 201, 272, 273, 538; five tiers of power level
+10 to 50; the Tool slot, EquippedItem 6) with a gathering spell per tier
+(15% damage a pulse to the node for the Novice tool, 25% for the Expert one).
+
+- **Mining, Survivalist and Relic Hunter nodes can be gathered only with a
+  matching tool in the Tool slot** (the Multi-Tool matches all three);
+  farming needs none. Basis: each tool's activate spell is the "Harvesting"
+  spell of its tier, so nothing can be gathered without one; the client has no
+  separate rule. Where: `Harvest.Tools.check/2`. Status: derived; client
+  check (does the gather work for the user's Tester with a pickaxe, and is
+  there a cast bar). Off with `config :bezgelor_world, :require_gathering_tool, false`.
+- **A tool gathers nodes up to its tier (power level / 10).** Basis: the five
+  tool tiers match the five node tiers (Iron to Galactium); the spells are
+  per tier. Where: `Harvest.Tools.tier/1`. Status: designed.
+- **Gathering stays instant**: the tools' channel (up to 10 s, a pulse a
+  second damaging the node) is not modelled; the node goes at once. Status:
+  open (the first client check in the research doc).
+- **The tools' own Prerequisites are not enforced when equipping**: they are
+  chains of tradeskill rows with Equal comparisons whose meaning is unclear.
+  Status: open.
+- **A refused gather tells the player why in chat** ("You need a Laser
+  Pickaxe equipped...", "...too weak for this node"). Where: `Zone.Harvest`.
+  Status: designed.
+- **The group harvest rule is applied**: FirstTagger (1, the default) leaves
+  the yield to the harvester; RoundRobin (0) shares the drops among the group
+  members near the node in turn (the loot round-robin: a drop belongs to its
+  turn's member for `round_robin_ffa_after_ms`, then anyone in the party).
+  Basis: GroupLib.HarvestLootRule and the loot rules' own definitions. Where:
+  `Zone.Loot.harvest_party/4`. Status: designed.
+
 ## Marketplace: commodity exchange (CX) and auction house (AH)
 
 Research: `docs/research/2026-10-12-marketplace.md` (every rule labelled

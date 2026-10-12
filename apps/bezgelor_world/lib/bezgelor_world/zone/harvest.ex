@@ -35,7 +35,7 @@ defmodule BezgelorWorld.Zone.Harvest do
   alias BezgelorData.Tradeskills, as: Data
   alias BezgelorProtocol.Connection
   alias BezgelorWorld.{Interaction, Tradeskills}
-  alias BezgelorWorld.Harvest.Yields
+  alias BezgelorWorld.Harvest.{Tools, Yields}
   alias BezgelorWorld.Spell.Prerequisite
   alias BezgelorWorld.Tradeskills.Rules
   alias BezgelorWorld.Zone.{Creatures, HousingPlugs, Loot}
@@ -78,6 +78,7 @@ defmodule BezgelorWorld.Zone.Harvest do
          true <- Interaction.distance(position, node.position) <= Interaction.range() || {:error, :out_of_range},
          tiers = Tradeskills.tiers(cid),
          true <- can_harvest?(info, character, tiers) || {:error, :tradeskill_tier},
+         :ok <- tool_check(cid, info),
          :ok <- HousingPlugs.permit(state, guid, spawn_def) do
       state = credit.(state, guid, node.guid)
       zone_creatures = Creatures.remove(state.zone_creatures, node.guid)
@@ -118,12 +119,44 @@ defmodule BezgelorWorld.Zone.Harvest do
         cid = state.player_info |> Map.get(guid, %{}) |> Map.get(:character) |> then(&(&1 && Map.get(&1, :id)))
         Logger.warning("[Harvest] #{cid || guid} can't gather #{node.creature_id} (#{node.guid}): #{reason}", zone_id: state.zone_id)
         Events.emit(:harvest_refused, %{character_id: cid, creature_id: node.creature_id, reason: reason})
+        tell(state, guid, reason, info)
         state
 
       _ ->
         state
     end
   end
+
+  # The tool in the Tool slot must be one for the node's tradeskill, of its tier
+  # (BezgelorWorld.Harvest.Tools; off with `:require_gathering_tool` false).
+  defp tool_check(cid, info) do
+    if Tools.required?() do
+      equipped = BezgelorDb.Inventory.get_items(cid, :equipped)
+      Tools.check(info, Tools.equipped_tool(equipped))
+    else
+      :ok
+    end
+  end
+
+  # Tell the player why a node refused them when the reason is theirs to fix.
+  defp tell(state, guid, reason, info) when reason in [:no_tool, :tool_tier] do
+    text =
+      case reason do
+        :no_tool -> "You need a #{tool_name(info)} equipped in your tool slot to gather this."
+        :tool_tier -> "Your #{tool_name(info)} is too weak for this node (tier #{info.tier})."
+      end
+
+    with %{connection: conn} <- state.player_info[guid] do
+      send_packet(conn, BezgelorProtocol.Packets.World.Chat.ServerChat.system(text))
+    end
+  end
+
+  defp tell(_state, _guid, _reason, _info), do: :ok
+
+  defp tool_name(%{tradeskill_id: 13}), do: "Laser Pickaxe"
+  defp tool_name(%{tradeskill_id: 15}), do: "Laser Chainsaw"
+  defp tool_name(%{tradeskill_id: 18}), do: "Relic Blaster"
+  defp tool_name(_), do: "gathering tool"
 
   @doc """
   Can a character (`%{level}`) with these tradeskill tiers gather a node
