@@ -38,7 +38,7 @@ defmodule BezgelorWorld.Quest.QuestLog do
     ServerQuestStateChange
   }
 
-  alias BezgelorWorld.Quest.{Communicator, Info, Relations}
+  alias BezgelorWorld.Quest.{Communicator, Info, ObjectiveRules, Relations}
   alias BezgelorData.Store
 
   # QuestState
@@ -231,10 +231,26 @@ defmodule BezgelorWorld.Quest.QuestLog do
       class != 0 and Map.get(ctx, :class) != class -> false
       Map.get(ctx, :level, 1) < Info.field(info, :preq_level) -> false
       not prerequisite_quests_met?(log, info) -> false
+      excluded?(log, info) -> false
       not prerequisite_met?(info, ctx) -> false
-      not Info.contract?(info) and length(active(log)) > max_active_quests() -> false
+      not Info.contract?(info) and counted_active(log) >= max_active_quests() -> false
       true -> true
     end
+  end
+
+  # Quest2 questIdExclusionPreq0-2: alternatives that shut each other out ("From
+  # the Wreckage" 3479 and "Reporting for Duty" 3480: the two ways into the same
+  # chain). A quest is refused while one of its exclusions is in the log, in
+  # progress or completed; an abandoned one doesn't exclude. NexusForever and
+  # the earlier port ignored the columns (136 of the 427 quests the Exile
+  # 1-15 path offers have one), so both alternatives could be taken and paid.
+  defp excluded?(log, info) do
+    Enum.any?(~w(questIdExclusionPreq0 questIdExclusionPreq1 questIdExclusionPreq2)a, fn key ->
+      case Info.field(info, key) do
+        0 -> false
+        other -> quest_state(log, other) in [@accepted, @achieved, @completed]
+      end
+    end)
   end
 
   defp prerequisite_quests_met?(_log, %Info{prerequisite_quests: []}), do: true
@@ -253,6 +269,25 @@ defmodule BezgelorWorld.Quest.QuestLog do
       id -> Map.get(ctx, :meets_prerequisite, fn _ -> false end).(id)
     end
   end
+
+  @doc """
+  The active quests that count against the quest log's limit: every one but
+  contracts ("Contracts no longer count against the player's maximum active
+  quest limit", Carbine patch notes 05/19/2015).
+  """
+  @spec counted_active(t()) :: non_neg_integer()
+  def counted_active(log) do
+    Enum.count(active(log), fn quest ->
+      case Info.get(quest.id) do
+        {:ok, info} -> not Info.contract?(info)
+        :error -> true
+      end
+    end)
+  end
+
+  @doc "The most quests a log can hold (GameFormula 655; the client hard codes 40 without it)."
+  @spec max_active() :: pos_integer()
+  def max_active, do: max_active_quests()
 
   # GameFormula 655 (the client also hard codes 40 if it doesn't exist).
   defp max_active_quests do
@@ -407,6 +442,7 @@ defmodule BezgelorWorld.Quest.QuestLog do
       end)
 
     {quest, events} = complete_optional_objectives(quest, info, events)
+    {quest, events} = complete_paired_events(quest, info, events)
 
     {quest, events} =
       if all_complete?(quest, info) do
@@ -422,13 +458,20 @@ defmodule BezgelorWorld.Quest.QuestLog do
   # Achieved quests don't progress.
   defp quest_objective_update(quest, _info, _match?, _progress_fun), do: {quest, []}
 
-  @doc "Whether objective `index` can progress: a sequential objective waits for those before it."
+  @doc """
+  Whether objective `index` can progress: a sequential objective waits for the
+  required objectives before it. NexusForever waits for every earlier one, but an
+  optional objective is one the player may skip ("Join Rogum as he gives you a
+  tour" ahead of "Use the Woodhaven Taxi Stand", Touring Woodhaven 9087), so an
+  unfinished optional objective doesn't hold the next steps back (designed;
+  docs/design/designed-values.md, Quests).
+  """
   def can_update?(quest, info, objective, index) do
     if Info.sequential?(objective) do
       info.objectives
       |> Enum.take(index)
       |> Enum.with_index()
-      |> Enum.all?(fn {o, i} -> complete?(o, Enum.at(quest.objectives, i)) end)
+      |> Enum.all?(fn {o, i} -> Info.optional?(o) or complete?(o, Enum.at(quest.objectives, i)) end)
     else
       true
     end
@@ -460,6 +503,28 @@ defmodule BezgelorWorld.Quest.QuestLog do
     else
       {quest, events}
     end
+  end
+
+  # A CompleteEvent objective with no event to run and no map marker
+  # ("Defend the Primal Siphon against Torine", Primal Extraction 6995) follows
+  # the objective before it: the step that starts the defence ("signal the
+  # extraction crew") completes it too (a designed stand-in, see
+  # `BezgelorWorld.Quest.ObjectiveRules.paired_event?/1`).
+  defp complete_paired_events(quest, info, events) do
+    info.objectives
+    |> Enum.with_index()
+    |> Enum.reduce({quest, events}, fn {o, i}, {quest, events} ->
+      previous_done? =
+        i > 0 and complete?(Enum.at(info.objectives, i - 1), Enum.at(quest.objectives, i - 1))
+
+      if previous_done? and ObjectiveRules.paired_event?(o) and not complete?(o, Enum.at(quest.objectives, i)) do
+        max = Info.max_progress(o)
+        quest = %{quest | objectives: List.replace_at(quest.objectives, i, max)}
+        {quest, events ++ [objective_packet(quest, i, max)]}
+      else
+        {quest, events}
+      end
+    end)
   end
 
   defp all_complete?(quest, info) do

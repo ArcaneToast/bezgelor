@@ -1113,7 +1113,7 @@ defmodule BezgelorWorld.Zone.Creatures do
           name: template.name,
           display_info: display_info,
           outfit_info: outfit_info,
-          faction: spawn_def[:faction1] || faction_to_int(template.faction),
+          faction: spawn_def[:faction1] || creature2_faction(creature_id) || faction_to_int(template.faction),
           level: level,
           position: position,
           creature_id: creature_id,
@@ -1412,6 +1412,18 @@ defmodule BezgelorWorld.Zone.Creatures do
   defp archetype_to_ai_type(30), do: :passive
   defp archetype_to_ai_type(31), do: :defensive
   defp archetype_to_ai_type(_), do: :aggressive
+
+  # The Faction2 of the creature's own Creature2 row, for a spawn that names none
+  # (a script's wave, an event's units): without it the entity had faction 0, which
+  # `ServerEntityCreate.creature_factions/1` turns into 219, friendly to everyone:
+  # the Soldier holdouts' attackers and the public events' units could not be hurt
+  # (the first day-one run: 20 to 30 fights a run that did no damage for 60 s).
+  defp creature2_faction(creature_id) do
+    case BezgelorData.Store.get_creature_full(creature_id) do
+      {:ok, %{factionId: faction}} when is_integer(faction) and faction > 0 -> faction
+      _ -> nil
+    end
+  end
 
   defp faction_to_int(:hostile), do: 0
   defp faction_to_int(:neutral), do: 1

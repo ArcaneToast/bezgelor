@@ -77,7 +77,8 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   @spec finish(map(), non_neg_integer()) :: {map(), outbound()}
   def finish(info, quest_id) do
     ctx = info |> check_ctx(%{}) |> Map.put(:scripted, true)
-    run(info, :finish, quest_id, QuestLog.complete(log(info), quest_id, 0, false, ctx))
+    result = QuestLog.complete(log(info), quest_id, 0, false, ctx)
+    atomically(info, quest_id, fn -> run(info, :finish, quest_id, result) end)
   end
 
   @doc "ClientQuestAbandon."
@@ -90,7 +91,53 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
           {map(), outbound()}
   def complete(info, quest_id, reward, communicator, ctx) do
     result = QuestLog.complete(log(info), quest_id, reward, communicator, check_ctx(info, ctx))
-    run(info, :complete, quest_id, result)
+    atomically(info, quest_id, fn -> run(info, :complete, quest_id, result) end)
+  end
+
+  # A turn-in is one unit: the completion record, the experience, the credits
+  # and the items are written in one database transaction, so a crash or a failed
+  # write half way leaves the quest Achieved and nothing granted (the player can
+  # turn it in again), and a finished turn-in can't be repeated: the rewards are
+  # granted exactly once (designed; docs/design/designed-values.md, "Quests").
+  # With the in-memory store (tests, no database) there is nothing to roll back.
+  defp atomically(info, quest_id, fun) do
+    impl = Store.impl()
+
+    if Code.ensure_loaded?(impl) and function_exported?(impl, :transactional?, 0) and impl.transactional?() and
+         Process.get(:quest_tx) == nil do
+      Process.put(:quest_tx, true)
+
+      try do
+        case BezgelorDb.Repo.transaction(fun) do
+          {:ok, result} ->
+            # Reputation commands wait for the commit (Progress writes on its own).
+            for {character_id, event} <- Enum.reverse(Process.get(:quest_tx_publish, [])),
+                do: BezgelorWorld.Progress.publish(character_id, event)
+
+            result
+
+          {:error, reason} ->
+            rolled_back(info, quest_id, reason)
+        end
+      rescue
+        error -> rolled_back(info, quest_id, Exception.message(error))
+      after
+        Process.delete(:quest_tx)
+        Process.delete(:quest_tx_publish)
+      end
+    else
+      fun.()
+    end
+  end
+
+  defp rolled_back(info, quest_id, reason) do
+    Logger.error(
+      "[Quest] Character #{Map.get(info.character, :id)} turn-in of #{quest_id} rolled back: #{inspect(reason)}; nothing was granted"
+    )
+
+    :telemetry.execute([:bezgelor, :quest, :turn_in_rolled_back], %{count: 1}, %{quest_id: quest_id})
+    emit(info, :quest_turn_in_rolled_back, %{quest_id: quest_id, reason: inspect(reason)})
+    {info, []}
   end
 
   @doc "ClientQuestSetTracked."
@@ -168,7 +215,11 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   Fragments" from Loftite Crystals, TargetGroup 7534; "Tooth of Chompy" from
   Chompy the Devourer). No client table or NexusForever data says what drops
   quest items or how often, so this is a design: every kill or activation of
-  a named source gives one until the objective has its count.
+  a named source gives one until the objective has its count. Tougher
+  creatures give more ("Tougher enemies now drop additional quest items for
+  faster quest progression", Carbine patch 02/03/2015): the creature's
+  XpMultiplier rounded (a Superior 2, a Prime 3), never more than the
+  objective still needs.
   """
   @spec quest_drops(map(), non_neg_integer()) :: [{non_neg_integer(), pos_integer()}]
   def quest_drops(info, creature_id) do
@@ -179,7 +230,12 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
         o.type == @collect_item and o.target_group != 0 and o.target_group in groups,
         Enum.at(quest.objectives, index, 0) < o.count,
         uniq: true,
-        do: {o.data, 1}
+        do: {o.data, min(drop_count(creature_id), o.count - Enum.at(quest.objectives, index, 0))}
+  end
+
+  # 1 for creatures of ordinary rank, more for the tougher ones (see `quest_drops/2`).
+  defp drop_count(creature_id) do
+    max(1, round(BezgelorWorld.CreatureProperties.property(creature_id, 1, 131)))
   end
 
   @doc """
@@ -680,6 +736,8 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
               "[Quest] Currency #{currency_type} x#{amount} not added: #{inspect(reason)}"
             )
 
+            # Inside a turn-in the whole turn-in is undone (`atomically/3`).
+            if Process.get(:quest_tx), do: raise("currency #{currency_type} x#{amount} not added: #{inspect(reason)}")
             {info, []}
         end
     end
@@ -727,7 +785,11 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   end
 
   # A reward command for BezgelorWorld.Progress (reputation).
-  defp publish(info, event), do: BezgelorWorld.Progress.publish(character_id(info), event)
+  defp publish(info, event) do
+    if Process.get(:quest_tx),
+      do: Process.put(:quest_tx_publish, [{character_id(info), event} | Process.get(:quest_tx_publish, [])]),
+      else: BezgelorWorld.Progress.publish(character_id(info), event)
+  end
 
   # A stream event (Bezgelor.Events) for this character; Progress.Feed passes
   # the ones that count on to achievements.

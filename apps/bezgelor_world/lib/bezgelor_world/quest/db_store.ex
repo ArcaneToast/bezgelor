@@ -18,6 +18,9 @@ defmodule BezgelorWorld.Quest.DbStore do
   # CurrencyType ids: 1 Credits, 5 Prestige (PvP matches), 7 Glory
   @currency_fields %{1 => :gold, 5 => :prestige, 7 => :glory}
 
+  @doc "Writes can be undone together: a turn-in runs in one database transaction."
+  def transactional?, do: true
+
   @impl true
   def load(character_id) do
     active =
@@ -118,16 +121,24 @@ defmodule BezgelorWorld.Quest.DbStore do
     error -> {:error, Exception.message(error)}
   end
 
+  # Errors are logged, not raised, so a failed write doesn't take the zone down;
+  # inside a turn-in (`Zone.PlayerQuests.complete/5` sets :quest_tx) they are
+  # raised instead, which rolls the turn-in's transaction back.
   defp safely(what, fun) do
     case fun.() do
-      {:error, reason} -> Logger.error("Quest store: could not #{what}: #{inspect(reason)}")
-      _ -> :ok
+      {:error, reason} ->
+        Logger.error("Quest store: could not #{what}: #{inspect(reason)}")
+        if Process.get(:quest_tx), do: raise("could not #{what}: #{inspect(reason)}")
+
+      _ ->
+        :ok
     end
 
     :ok
   rescue
     error ->
       Logger.error("Quest store: could not #{what}: #{Exception.message(error)}")
+      if Process.get(:quest_tx), do: reraise(error, __STACKTRACE__)
       :ok
   end
 end

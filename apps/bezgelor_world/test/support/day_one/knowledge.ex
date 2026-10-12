@@ -15,6 +15,8 @@ defmodule BezgelorWorld.DayOne.Knowledge do
     * `{:talk, creature_ids}` - interact (TalkTo, TalkToTargetGroup)
     * `{:location, [{world, position}]}` - go there (EnterArea, marker objectives)
     * `{:zone, world_zone_id}` - enter a WorldZone (EnterZone)
+    * `{:training_room, world_zone_id}` - enter a Combat Training Room through its teleporter
+    * `{:follows_previous, event_id}` - a CompleteEvent that completes with the step before it
     * `{:spell, spell4_id, creature_ids}` - cast a spell (SpellSuccess)
     * `{:quest, quest_id}` - complete another quest (CompleteQuest)
     * `{:event, data}` - a public event (CompleteEvent)
@@ -94,7 +96,7 @@ defmodule BezgelorWorld.DayOne.Knowledge do
           creatures = for sp <- Map.get(data, :creature_spawns, []), do: Map.put(sp, :live, true)
 
           # Object spawns the zone spawns: CollectableUnit 8, MailBox 12,
-          # BindPoint 19 (Zone.Creatures); the others (HarvestUnit 5, Simple
+          # BindPoint 19, HarvestUnit 5 and InstancePortal 14 (Zone.Creatures); the others (Simple
           # 10, doors, ...) aren't spawned.
           objects =
             for sp <- Map.get(data, :object_spawns, []),
@@ -102,7 +104,7 @@ defmodule BezgelorWorld.DayOne.Knowledge do
                   Map.put(
                     sp,
                     :live,
-                    Map.get(sp, :entity_type) in [8, 12, 19, 5]
+                    Map.get(sp, :entity_type) in [8, 12, 19, 5, 14]
                   )
 
           # Designed spawns (BezgelorWorld.DesignedSpawns) for quest creatures the capture lacks.
@@ -202,6 +204,19 @@ defmodule BezgelorWorld.DayOne.Knowledge do
 
   # -- objectives --------------------------------------------------------------------
 
+  # WorldZones of the Combat Training Room's rooms: Tanking 4819 and 4820, Healing 4821 and 4822.
+  @training_zones [4819, 4820, 4821, 4822]
+
+  @doc "The Combat Training Room WorldZone a Support Training quest sends the player to, or nil."
+  def support_room(quest_id) do
+    with %{} = info <- info(quest_id),
+         o when not is_nil(o) <- Enum.find(info.objectives, &(&1.type == 17 and &1.data in @training_zones)) do
+      o.data
+    else
+      _ -> nil
+    end
+  end
+
   @doc "What to do for an objective (see the moduledoc)."
   def plan(%{type: type, data: data} = o) do
     tg = Map.get(o, :target_group, 0)
@@ -226,6 +241,8 @@ defmodule BezgelorWorld.DayOne.Knowledge do
       type == 3 -> {:talk, named}
       type == 18 -> {:talk, group_members(data)}
       type == 22 -> location_plan(o)
+      # The Combat Training Room's rooms are entered through a teleporter (an instance portal).
+      type == 17 and data in @training_zones -> {:training_room, data}
       type == 17 -> {:zone, data}
       type in [11, 13, 35, 36] -> {:spell, data, group_members(tg)}
       type == 24 -> {:quest, data}
@@ -235,6 +252,8 @@ defmodule BezgelorWorld.DayOne.Knowledge do
       type == 4 -> {:unsupported, "CollectItem #{data} without a TargetGroup (gathering, salvage or crafting)"}
       # CompleteEvent: an event the server doesn't run is stood in for by its map marker.
       type == 25 and o[:locations] not in [nil, []] and BezgelorWorld.Quest.ObjectiveRules.event_stand_in?(o) -> location_plan(o)
+      # ... and with no marker either, it follows the step before it (QuestLog).
+      type == 25 and BezgelorWorld.Quest.ObjectiveRules.paired_event?(o) -> {:follows_previous, data}
       type == 25 -> {:event, data}
       type in [33, 38] -> {:unsupported, "tradeskill objective (type #{type})"}
       true -> {:unsupported, "objective type #{type}, data #{data}, TargetGroup #{tg}"}
@@ -253,7 +272,19 @@ defmodule BezgelorWorld.DayOne.Knowledge do
   # VirtualCollect: from objects (activate) or monsters (kill), whichever the group holds.
   defp virtual_collect(tg) do
     members = group_members(tg)
-    if Enum.any?(members, &activatable?/1), do: {:activate, members}, else: {:kill, members}
+    if Enum.any?(members, &usable?/1), do: {:activate, members}, else: {:kill, members}
+  end
+
+  @doc """
+  Can the creature be used, with or without an activate spell? A unit with
+  activation text but no spell ("Collecting" on a Murdered Aurin) is pressed F on.
+  """
+  def usable?(creature_id) do
+    activatable?(creature_id) or
+      case creature(creature_id) do
+        nil -> false
+        c -> Map.get(c, :localizedTextIdActivateSpellText, 0) != 0
+      end
   end
 
   @doc "Does the creature have an activate spell (an object to use)?"

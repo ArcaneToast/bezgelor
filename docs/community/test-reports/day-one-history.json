@@ -145,6 +145,72 @@
         103
       ],
       "report": "day-one-esper-fast-2026-10-12.json"
+    },
+    {
+      "date": "2026-10-12",
+      "commit": "4875267b",
+      "class": "warrior",
+      "faction": "Exile",
+      "mode": "fast",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 2400,
+      "runtime_s": 2404.5,
+      "result": "stopped",
+      "final_level": 9,
+      "deaths": 6,
+      "quests_completed": 69,
+      "quests_attempted": 79,
+      "blockers": 23,
+      "issues": [
+        102,
+        178
+      ],
+      "report": "day-one-warrior-fast-2026-10-12-rerun2.json"
+    },
+    {
+      "date": "2026-10-12",
+      "commit": "4875267b",
+      "class": "esper",
+      "faction": "Exile",
+      "mode": "fast",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 2400,
+      "runtime_s": 2460.2,
+      "result": "stopped",
+      "final_level": 10,
+      "deaths": 15,
+      "quests_completed": 86,
+      "quests_attempted": 99,
+      "blockers": 31,
+      "issues": [
+        102,
+        178
+      ],
+      "report": "day-one-esper-fast-2026-10-12-rerun2.json"
+    },
+    {
+      "date": "2026-10-12",
+      "commit": "4875267b",
+      "class": "esper",
+      "faction": "Exile",
+      "mode": "fast",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 5400,
+      "runtime_s": 4419.3,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 42,
+      "quests_completed": 140,
+      "quests_attempted": 161,
+      "blockers": 48,
+      "issues": [
+        102,
+        178
+      ],
+      "report": "day-one-esper-fast-2026-10-12-90min.json"
     }
   ]
 }

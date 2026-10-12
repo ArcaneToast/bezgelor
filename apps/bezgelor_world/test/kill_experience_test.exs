@@ -3,18 +3,33 @@ defmodule BezgelorWorld.KillExperienceTest do
 
   alias BezgelorWorld.KillExperience
 
-  # Famished Boreal Snowstalker: Creature2Difficulty 4 (standard, weight 0.8).
+  # Famished Boreal Snowstalker: a Challenger (Creature2Difficulty 4, XpMultiplier 1.0).
   @snowstalker 11441
+  # Yeti Frostclaw: a Grunt (XpMultiplier 0.5).
+  @frostclaw 11948
 
-  test "a same-level standard creature: a fifth of a quest at its level, weighted" do
-    # XpPerLevel[3].baseQuestXpPerLevel = 152: 152 x 0.2 x 0.8
-    assert KillExperience.for_kill(@snowstalker, 3, 3) == 24
+  test "a same-level Challenger: 1% of the player's level (retail: about 1% of the bar)" do
+    # XpPerLevel: level 3 needs 2860 - 1710 = 1150 to reach level 4.
+    assert KillExperience.level_span(3) == 1150
+    assert KillExperience.for_kill(@snowstalker, 3, 3) == 12
+    # Level 15: 101,530 -> 131,820, about 1% = 303 (a measured level 15 kill: 1.00%).
+    assert KillExperience.for_kill(@snowstalker, 15, 15) == 303
+  end
+
+  test "the creature's rank scales it by its XpMultiplier (a Grunt is half a Challenger)" do
+    assert KillExperience.for_kill(@frostclaw, 15, 15) == 151
+    assert KillExperience.for_kill(@frostclaw, 15, 15) * 2 <= KillExperience.for_kill(@snowstalker, 15, 15) + 1
+  end
+
+  test "there is no kill XP at the level cap (the bar is Elder Points)" do
+    assert KillExperience.level_span(50) == 0
+    assert KillExperience.for_kill(@snowstalker, 50, 50) == 0
   end
 
   test "higher creatures are worth more, lower ones less, grey ones nothing" do
     same = KillExperience.for_kill(@snowstalker, 5, 5)
-    assert KillExperience.for_kill(@snowstalker, 5, 3) > KillExperience.for_kill(@snowstalker, 5, 5)
-    assert KillExperience.for_kill(@snowstalker, 5, 7) < same
+    assert KillExperience.for_kill(@snowstalker, 7, 5) > same
+    assert KillExperience.for_kill(@snowstalker, 3, 5) < same
     assert KillExperience.for_kill(@snowstalker, 5, 11) == 0
     # The client's grey con starts four levels below.
     assert KillExperience.for_kill(@snowstalker, 5, 9) == 0

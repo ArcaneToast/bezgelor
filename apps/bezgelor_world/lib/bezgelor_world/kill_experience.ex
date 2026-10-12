@@ -3,13 +3,13 @@ defmodule BezgelorWorld.KillExperience do
   Experience for killing a creature.
 
   Neither NexusForever ("TODO: Reward XP" in `UnitEntity.OnDeath`) nor the
-  client tables say how much a kill is worth, so this is designed from the
-  tables that do exist, scaled to quest experience:
+  client tables give the amount of a kill, so it is designed from what Carbine
+  said and players measured (docs/research/2026-10-12-quest-audit.md):
 
-      xp = XpPerLevel[creature level].baseQuestXpPerLevel
-           x #{0.2} (a kill is worth a fifth of a quest at that level)
-           x Creature2Difficulty.clusterContributionValueDifficulty
-             (0.2 minion ... 0.8 standard ... 1.8 prime; group ranks more)
+      xp = (XP the player's level needs to reach the next) x 1%
+           x the creature's XpMultiplier (UnitProperty2 131, from its
+             Creature2Difficulty, Tier and ArcheType: Fodder 0.2, Minion 0.3,
+             Grunt 0.5, Challenger 1.0, Superior 1.75, Prime 3.2, ...)
            x level difference (creature level minus player level, the
              client's `GetLevelDifferential`): +10% per level above, up to
              +4 (the client's last band, "Superior"); -20% per level below
@@ -18,16 +18,28 @@ defmodule BezgelorWorld.KillExperience do
              `karConInfo`; LevelDifferentialAttribute.tbl has the nine bands
              -4..+4, -4 is "XP Award: None")
 
-  A standard level 3 creature is worth 24 to a level 3 player (36 while the
-  character has rested experience, applied by `Quest.Experience`).
+  Retail evidence: a Carbine developer ("CRB_Beepz", 2014): "Challengers are
+  effectively the baseline for a solo creature ... A Fodder is worth about 20%
+  of a regular creature, both in difficulty and XP reward ... Superiors are
+  worth about 75% more XP than Challengers", and "a bit of a boost in XP for
+  tackling higher level creatures, but the difficulty of the creature has far
+  more of an impact": the XpMultiplier column matches exactly. Players measured
+  about 1% of the bar for a level 15 creature at level 15 (1.2% for a level 19
+  one) and 0.7-1.2% per kill at level 35, so the base is a flat 1% of the
+  level's span.
+
+  A Challenger of the player's level at level 3 is worth 12 (1% of 1,150).
   """
 
   alias BezgelorData.Store
 
-  @kill_fraction 0.2
+  # A Challenger's worth, as a share of the XP the player's level needs.
+  @span_fraction 0.01
   # The client's nine bands (LevelDifferentialAttribute.tbl): -4 and below give no XP.
   @grey_diff -4
   @max_diff 4
+  # UnitProperty2 131
+  @xp_multiplier 131
 
   @doc "Experience a player at `player_level` earns for killing `creature_id` at `creature_level`."
   @spec for_kill(non_neg_integer() | nil, pos_integer(), pos_integer()) :: non_neg_integer()
@@ -37,9 +49,9 @@ defmodule BezgelorWorld.KillExperience do
     diff = creature_level - player_level
 
     with true <- diff > @grey_diff,
-         {:ok, %{baseQuestXpPerLevel: base}} <- Store.get_xp_per_level(creature_level),
-         weight when weight > 0 <- difficulty_weight(creature_id) do
-      round(base * @kill_fraction * weight * level_modifier(diff))
+         span when span > 0 <- level_span(player_level),
+         weight when weight > 0 <- xp_weight(creature_id, creature_level) do
+      round(span * @span_fraction * weight * level_modifier(diff))
     else
       _ -> 0
     end
@@ -54,11 +66,24 @@ defmodule BezgelorWorld.KillExperience do
   @spec grey?(integer()) :: boolean()
   def grey?(diff), do: diff <= @grey_diff
 
-  defp difficulty_weight(creature_id) do
-    with {:ok, creature} <- Store.get(:creatures, creature_id),
-         {:ok, difficulty} <- Store.get(:creature_difficulties, Map.get(creature, :difficulty_id)) do
-      Map.get(difficulty, :clusterContributionValueDifficulty) || 0.0
+  @doc "The XP a level needs to reach the next (XpPerLevel.MinXpForLevel); 0 at the cap (50)."
+  @spec level_span(pos_integer()) :: non_neg_integer()
+  def level_span(level) when level >= 50, do: 0
+
+  def level_span(level) do
+    with {:ok, this} <- Store.get_xp_per_level(level),
+         {:ok, next} <- Store.get_xp_per_level(level + 1) do
+      max(next.minXpForLevel - this.minXpForLevel, 0)
     else
+      _ -> 0
+    end
+  end
+
+  # The creature's XpMultiplier (Creature2Difficulty x Tier x ArcheType); 0 when
+  # the creature is unknown (nothing to kill).
+  defp xp_weight(creature_id, level) do
+    case Store.get(:creatures, creature_id) do
+      {:ok, _} -> BezgelorWorld.CreatureProperties.property(creature_id, level, @xp_multiplier)
       _ -> 0.0
     end
   end

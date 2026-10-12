@@ -12,11 +12,13 @@ defmodule BezgelorProtocol.RestedXpTest do
     assert RestedXp.accrue(0, 3, 1000 * 3600) == 1725
   end
 
-  test "kills take their 50% bonus from the pool, no more than it holds" do
+  test "kills and quests take their 50% bonus from the pool, no more than it holds" do
     assert %{rest_used: 12, packet: %{total_xp_gained: 36}} = Experience.grant(3, 1710, 24, 2, 100)
     assert %{rest_used: 5, packet: %{total_xp_gained: 29}} = Experience.grant(3, 1710, 24, 2, 5)
     assert %{rest_used: 0, packet: %{total_xp_gained: 24}} = Experience.grant(3, 1710, 24, 2, 0)
-    # Quest experience never uses rest.
-    assert %{rest_used: 0} = Experience.grant(3, 1710, 152, 3, 100)
+    # Quest experience takes it too (the wiki: rested XP "boosts experience gains on quests and kills").
+    assert %{rest_used: 76, packet: %{total_xp_gained: 228}} = Experience.grant(3, 1710, 152, 3, 100)
+    # Other sources (a GM grant, reason 1) never do.
+    assert %{rest_used: 0} = Experience.grant(3, 1710, 152, 1, 100)
   end
 end

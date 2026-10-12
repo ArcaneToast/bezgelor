@@ -430,6 +430,14 @@ Within each area the most gameplay-relevant entries come first.
   live. Where: `zone/creatures.ex` `build_template_from_data/3`,
   `tier_to_level/1`, `calculate_max_health/3`, `calculate_damage/2`. Status:
   designed placeholders.
+- **A creature spawned without a faction takes its Creature2 row's `factionId`**
+  (a script's wave, an event's units, a holdout's attackers); only with no row
+  either does it fall back to the template's. Before, faction 0 became 219
+  ("friendly to everyone") at entity creation, so players could not hurt them.
+  Basis: the client's own table; NexusForever spawns from Creature2 too. Where:
+  `zone/creatures.ex` `creature2_faction/1`. Status: bug fix (found by the
+  day-one pace analysis, #129).
+
 ## Death, corpses, respawn
 
 - **Respawn by rank when the spawn has the importer's 300 s placeholder**
@@ -465,21 +473,32 @@ Within each area the most gameplay-relevant entries come first.
 
 ## Experience and progression
 
-- **Kill XP** = BaseQuestXpPerLevel (of the creature's level) x 0.2 x
-  Creature2Difficulty `clusterContributionValueDifficulty` x level modifier,
-  where the modifier follows the client's level-differential bands (creature
-  level minus player level): **+10% per level above, up to +4 (140%); -20% per
-  level below (-1 80%, -2 60%, -3 40%); nothing at -4 or lower** (the client's
-  "Trivial" con, "No XP"). A standard level 3 creature gives 24 XP to a level
-  3 player. Basis: the band edges are the client's (TargetFrame.lua
-  `karConInfo`, LevelDifferentialAttribute.tbl's nine bands -4..+4; #111
-  confirmed them, replacing the earlier "6 levels below" cut-off); the
-  percentages and the kill fraction are ours (no kill-XP data exists; NF TODO).
-  Where: `kill_experience.ex` `@kill_fraction`, `@grey_diff`, `@max_diff`,
-  `level_modifier/1`. Status: edges client, percentages designed, to tune.
+- **Kill XP** = the XP the player's level needs to reach the next
+  (XpPerLevel span) x **1%** x the creature's XpMultiplier (UnitProperty2 131
+  through Creature2Difficulty, Tier and ArcheType: Fodder 0.2, Minion 0.3, Grunt
+  0.5, Challenger 1.0, Superior 1.75, Prime 3.2) x the level modifier, where the
+  modifier follows the client's level-differential bands (creature level minus
+  player level): **+10% per level above, up to +4 (140%); -20% per level below
+  (-1 80%, -2 60%, -3 40%); nothing at -4 or lower** (the client's "Trivial"
+  con, "No XP"). A same-level Challenger gives 12 XP to a level 3 player (1% of
+  1,150) and 303 to a level 15 one. Basis: the rank weights are the client's
+  XpMultiplier column, which matches a Carbine developer's statement exactly
+  (Fodder 20%, Superior +75%, Challenger the baseline; `reddit.com/r/WildStar`
+  2k7l9u, 2014); the 1% is two player measurements (a level 15 creature at level
+  15: 1.00% of the bar, a level 19 one 1.2%; level 35 Wilderrun: 0.7-1.2%); the
+  band edges are the client's (TargetFrame.lua `karConInfo`,
+  LevelDifferentialAttribute.tbl); the percentages per level are ours. It
+  replaced `base quest XP x 0.2 x clusterContributionValueDifficulty` (24 XP at
+  level 3, 0.55% at level 15, and the wrong rank weights: Challenger 0.8,
+  Prime 1.8). Where: `kill_experience.ex` `@span_fraction`, `@grey_diff`,
+  `@max_diff`, `level_modifier/1`. Status: designed, anchored on two retail
+  measurements; the level-3 to 10 values have no retail evidence (client check).
 - **Rested XP:** 5% of the current level's span per hour offline, after the
-  first 15 minutes, capped at 1.5 levels' worth. Kills take NF's 50% bonus out
-  of the pool (NF gives the bonus unconditionally); quest XP doesn't use it.
+  first 15 minutes, capped at 1.5 levels' worth (the cap is retail: "150% of a
+  level", fan wiki). Kills and quests take NF's 50% bonus out of the pool (NF
+  gives the kill bonus unconditionally and quests none; the fan wiki says rested
+  experience "boosts experience gains on quests and kills" and the Flask of Rest
+  XP promises "an extra 50% experience as you adventure": client string 719977).
   Rest areas (cities, housing) aren't distinguished. Where:
   `bezgelor_protocol/rested_xp.ex` `@per_hour`, `@grace_seconds`,
   `@cap_levels`; `quest/experience.ex`. Status: designed.
@@ -752,6 +771,68 @@ table or NF data has drop rates) and **to tune**.
   Where: `quest/objective_rules.ex` (`@csi_objective`). Status: designed,
   client check pending (does the cage show a CSI window?).
 
+- **An unfinished optional objective doesn't hold back later sequential
+  objectives** (NF waits for every earlier objective). Basis: optional means
+  skippable, and "Touring Woodhaven" (9087) puts the optional "Join Rogum for a
+  tour" (a scripted escort we do not have) ahead of the sequential "Use the
+  Taxi Kiosk"; 26 quests up to level 16 have a sequential objective after an
+  optional one. NF's own comment says the client "also checks objective flags 1
+  and 8" in this function, which we have not decompiled. Where:
+  `quest/quest_log.ex` `can_update?/4`. Status: designed (#128), client check
+  pending.
+- **ClientActivateUnit (press F) on a unit with an activation prompt but no
+  activate spell credits its quest and path objectives**, as an activation does; units with an activate
+  spell are still credited by ClientActivateUnitCast only (never twice).
+  Basis: "Murdered Aurin" (Stitched Together 6623, VirtualCollect) have
+  activation text "Collecting" but no spell, so ClientActivateUnitCast can
+  never arrive for them; NF credits objectives only on the cast message. Where:
+  `zone/instance.ex` `plain_activation_credit/3`, `quest/objective_rules.ex`
+  `spell_less?/1`. Status: designed (#127), client check pending (does the
+  client send ClientActivateUnit for these?).
+- **A CompleteEvent objective with no event to run and no map marker completes
+  with the objective before it** ("Primal Extraction" 6995: each "Defend the
+  Primal Siphon against Torine" follows its "signal the extraction crew"
+  beacon). Basis: events 336-338 are housing-dungeon events; the defence starts
+  where the beacon is signalled. Where: `quest/quest_log.ex`
+  `complete_paired_events/3`, `quest/objective_rules.ex` `paired_event?/1`.
+  Status: designed stand-in (#95), the real defences are not built.
+
+- **The quest log holds at most 40 counted quests** (GameFormula 655; the
+  client hard codes 40 without it): the 41st accept is refused. Contracts don't
+  count ("Contracts no longer count against the player's maximum active quest
+  limit", patch 05/19/2015). The earlier check allowed a 41st (`>`). Where:
+  `quest/quest_log.ex` `counted_active/1`, `meets_prerequisites?/3`. Status:
+  client value, boundary fixed (client check: is the 40th accepted and the 41st
+  refused?).
+- **A turn-in is atomic.** The completion record, the experience, the credits and
+  the items are written in one database transaction; any failed write or crash
+  undoes all of them and the quest stays Achieved, so rewards come exactly once
+  (before, the completion was written last, so a crash after the experience
+  left the quest turn-in-able again: a second payout). Reputation commands wait
+  for the commit. Where: `zone/player_quests.ex` `atomically/3`,
+  `quest/db_store.ex` `safely/2`. Status: designed (reliability).
+- **Quest Training dummies are credited by their room's script only.** Pressing
+  F on or talking to M.A.C. or a Holo-Assailant doesn't heal or taunt it. Where:
+  `quest/objective_rules.ex` `@scripted_dummies`. Status: designed.
+- **A heal reaches a living creature the caster cannot attack** (M.A.C. in the
+  Combat Training Room); before, heals landed on players only. Where:
+  `spell/support_effects.ex` `healable?/2`. Status: designed (#103).
+
+- **A quest is refused while one of its exclusive alternatives is active or
+  done** (Quest2 `questIdExclusionPreq0-2`; Accepted, Achieved or Completed
+  count, Abandoned does not). Basis: the columns pair alternate versions of one
+  chain ("From the Wreckage" 3479 / "Reporting for Duty" 3480), crafting
+  trainers by city and daily variants; 136 of the 427 quests the Exile 1-15 path
+  offers have one; neither the client Lua nor NexusForever spells the rule, so
+  this is the reading that fits the pairs. Where: `quest/quest_log.ex`
+  `excluded?/2`. Status: designed (client check: is the alternative offered
+  while the first is in the log?).
+- **Quest items drop in the creature's XpMultiplier, rounded** (a Superior 2, a
+  Prime 3, ordinary ranks 1), never more than the objective still needs. Basis:
+  "Tougher enemies now drop additional quest items for faster quest
+  progression" (PN-02/03/2015); no drop table exists. Where: `zone/player_quests.ex`
+  `drop_count/1`. Status: designed.
+
 ## Designed spawns (#102)
 
 Quest creatures that the NexusForever world data (retail captures) doesn't
@@ -852,6 +933,19 @@ script.
   as well as ClientZoneChange does. Status: designed.
 - **Not driven:** the headless day-one bot has no support actions, so it
   stops at these objectives; the quests are playable by hand.
+
+- **The Holo-Assailants never hit back** (`{:auto_attack, :self, false}`): a
+  level 50 target killed level 8 players who hit it in the first headless
+  scenario run. They keep the passive and stationary flags. Basis: none for
+  retail (the scripts are server side); the quest asks only to taunt and draw
+  attention. Where: `scripts/combat_training_room.ex` `Tanking`. Status: designed,
+  client check (should they hurt a little?).
+- **The headless bot's support actions** (test support only): the Tanking room
+  is done by hitting the dummies until the objective moves (a hit is a taunt
+  for the script); the Healing room only by classes whose slotted abilities
+  have a Heal effect (Esper, Medic, Spellslinger at level 6). The Celestion
+  rooms (WorldZones 4820, 4822) are left alone (#158).
+
 
 ## Paths
 

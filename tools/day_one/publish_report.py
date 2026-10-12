@@ -18,7 +18,7 @@ in ISSUES below; add a rule when a new issue is filed.
 
 Usage:
   python3 tools/day_one/publish_report.py tmp/day_one/warrior-fast.json \\
-      [--out docs/community/test-reports] [--date YYYY-MM-DD] [--command "..."] [--commit SHA]
+      [--out docs/community/test-reports] [--date YYYY-MM-DD] [--label NAME] [--command "..."] [--commit SHA]
 """
 import argparse
 import datetime
@@ -35,9 +35,12 @@ REPO_ISSUES = "https://github.com/jrimmer/bezgelor/issues/"
 QUEST_ISSUES = {
     8953: 94,  # reputation objective
     4520: 96,  # objective type 28, cages
-    10043: 103, 10070: 103, 10071: 103, 10072: 103,  # Combat Training Room
+    10037: 158, 10069: 158, 10073: 158, 10074: 158,  # Combat Training Room, Celestion rooms
     3668: 102, 3673: 102, 4536: 102, 4949: 102,  # creatures with no spawn
     6674: 92,  # quest ability
+    3487: 178, 4536: 178, 6662: 178, 6999: 178, 7022: 178, 6968: 178, 6667: 178, 4952: 178, 3765: 178,  # still stuck after the quest audit
+    3780: 102,  # no spawn
+    9087: 128, 6623: 127,
 }
 
 # Blocker kinds and the issue that explains them.
@@ -245,6 +248,7 @@ def main():
     ap.add_argument("--out", default="docs/community/test-reports")
     ap.add_argument("--date", default=datetime.date.today().isoformat())
     ap.add_argument("--command", default=None)
+    ap.add_argument("--label", default="", help="a suffix for the file names (e.g. 90min), so a second run of the same class and mode on one day keeps both")
     ap.add_argument("--commit", default=None, help="the commit the run ran on (default: HEAD)")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
@@ -263,7 +267,7 @@ def main():
             "mix test test/e2e/day_one_test.exs --include day_one"
         )
         r = convert(run, args.date, command, commit)
-        base = os.path.join(args.out, f"day-one-{r['class']}-{r['mode']}-{args.date}")
+        base = os.path.join(args.out, f"day-one-{r['class']}-{r['mode']}-{args.date}" + (f"-{args.label}" if args.label else ""))
         json.dump(r, open(base + ".json", "w"), indent=2, ensure_ascii=False)
         open(base + ".md", "w").write(markdown(r))
         summary = {k: r[k] for k in ("date", "commit", "class", "faction", "mode", "start", "target_level", "time_budget_s",
@@ -271,8 +275,10 @@ def main():
         summary["blockers"] = len(r["blockers"])
         summary["issues"] = sorted({b["issue"] for b in r["blockers"] if b["issue"]})
         summary["report"] = os.path.basename(base) + ".json"
-        key = (summary["date"], summary["class"], summary["mode"], summary["commit"])
-        history["runs"] = [h for h in history["runs"] if (h["date"], h["class"], h["mode"], h["commit"]) != key] + [summary]
+        key = (summary["date"], summary["class"], summary["mode"], summary["commit"], summary["time_budget_s"])
+        history["runs"] = [
+            h for h in history["runs"] if (h["date"], h["class"], h["mode"], h["commit"], h.get("time_budget_s")) != key
+        ] + [summary]
         print(base + ".json", base + ".md")
 
     json.dump(history, open(history_path, "w"), indent=2, ensure_ascii=False)

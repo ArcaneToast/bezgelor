@@ -21,18 +21,18 @@ Data records: **reference 231, derived 9952, guess 944** (11127 records).
 
 | Game area | reference | derived | guess | chosen in code (guess / all) |
 |---|---:|---:|---:|---:|
-| Instances and bosses | 226 | 9662 | 567 | 29 / 163 |
+| Instances and bosses | 226 | 9662 | 567 | 29 / 165 |
 | Open world and spawns | 2 | 125 | 25 | 2 / 49 |
-| Quests, paths and progression | 0 | 107 | 235 | 11 / 99 |
+| Quests, paths and progression | 0 | 107 | 235 | 10 / 108 |
 | New player experience | 0 | 43 | 94 | 5 / 23 |
 | PvP | 2 | 12 | 18 | 24 / 63 |
 | Housing | 0 | 1 | 0 | 1 / 27 |
 | Crafting | 0 | 0 | 0 | 12 / 68 |
 | Economy and items | 1 | 2 | 5 | 17 / 156 |
-| Combat and classes | 0 | 0 | 0 | 16 / 112 |
+| Combat and classes | 0 | 0 | 0 | 16 / 113 |
 | Social | 0 | 0 | 0 | 12 / 93 |
 | Server and tooling | 0 | 0 | 0 | 4 / 71 |
-| **All** | 231 | 9952 | 944 | 133 / 924 |
+| **All** | 231 | 9952 | 944 | 132 / 936 |
 
 ## Instances and bosses
 
@@ -703,9 +703,9 @@ Guesses (16 of 547 records; reference 62, derived 469, guess 16):
 
 ### Chosen in code
 
-163 entries in the designed-values register: 29 guess or to tune, 109 designed with a stated basis, 13 deviations from NexusForever, 12 taken from the client.
+165 entries in the designed-values register: 29 guess or to tune, 111 designed with a stated basis, 13 deviations from NexusForever, 12 taken from the client.
 
-**Combat Training Room (#103)**: 7 entries, 1 guess or to tune.
+**Combat Training Room (#103)**: 9 entries, 1 guess or to tune.
 
 * The teleporters take the player straight in, with no game mode dialog, (designed (the dialog and the group rule are guesses))
 
@@ -1067,7 +1067,7 @@ Guesses (235 of 342 records; reference 0, derived 107, guess 235):
 
 ### Chosen in code
 
-99 entries in the designed-values register: 11 guess or to tune, 70 designed with a stated basis, 12 deviations from NexusForever, 6 taken from the client.
+108 entries in the designed-values register: 10 guess or to tune, 79 designed with a stated basis, 12 deviations from NexusForever, 7 taken from the client.
 
 **Achievements, titles and reputation**: 19 entries, 4 guess or to tune.
 
@@ -1080,9 +1080,7 @@ Guesses (235 of 342 records; reference 0, derived 107, guess 235):
 
 * Combat challenges with flag 0x20 start on a qualifying kill in their area (designed (guess))
 
-**Experience and progression**: 6 entries, 1 guess or to tune.
-
-* Kill XP (edges client, percentages designed, to tune)
+**Experience and progression**: 6 entries, 0 guess or to tune.
 
 **Lore, exploration and tutorials**: 14 entries, 1 guess or to tune.
 
@@ -1095,7 +1093,7 @@ Guesses (235 of 342 records; reference 0, derived 107, guess 235):
 * Holdout attackers (derived (creatures), guess (sizes))
 * Scan targets (derived / guess per mission (labelled in the JSON))
 
-**Quests**: 22 entries, 0 guess or to tune.
+**Quests**: 31 entries, 0 guess or to tune.
 
 ## New player experience
 
@@ -1414,7 +1412,7 @@ Guesses (2 of 3 records; reference 1, derived 0, guess 2):
 
 ### Chosen in code
 
-112 entries in the designed-values register: 16 guess or to tune, 76 designed with a stated basis, 13 deviations from NexusForever, 7 taken from the client.
+113 entries in the designed-values register: 16 guess or to tune, 77 designed with a stated basis, 13 deviations from NexusForever, 7 taken from the client.
 
 **Abilities: action sets, tiers, AMPs, stance**: 17 entries, 3 guess or to tune.
 
@@ -1427,7 +1425,7 @@ Guesses (2 of 3 records; reference 1, derived 0, guess 2):
 * Spell Power (designed, to tune)
 * Resource decay out of combat (designed, to tune)
 
-**Combat: creatures**: 21 entries, 4 guess or to tune.
+**Combat: creatures**: 22 entries, 4 guess or to tune.
 
 * Aggro range shrinks with the player's level advantage (designed, to tune)
 * Aggro range: 15 units (to tune)

@@ -1309,6 +1309,7 @@ defmodule BezgelorWorld.Zone.Instance do
       {:noreply,
        state
        |> LoreHooks.activated(guid, unit_id, :plain)
+       |> plain_activation_credit(guid, unit_id)
        |> ScriptHooks.unit_used(guid, :plain, unit_id, &script_effect/2)
        |> BezgelorWorld.Zone.Harvest.used(guid, unit_id, &unit_activated/3)}
 
@@ -3342,6 +3343,24 @@ defmodule BezgelorWorld.Zone.Instance do
     |> ActivityHooks.used(guid, :activate, unit_id, &script_effect/2)
     |> ScriptHooks.unit_used(guid, :activate, unit_id, &script_effect/2)
     |> path_unit(guid, unit_id)
+  end
+
+  # ClientActivateUnit (press F) is how a unit with no activate spell is used
+  # ("Collecting" on a Murdered Aurin, Stitched Together 6623): its quest and
+  # path objectives count, as an activation does. Units that have an activate
+  # spell are credited by ClientActivateUnitCast instead, never twice.
+  defp plain_activation_credit(state, guid, unit_id) do
+    with %Entity{} = entity <- state.entities[guid],
+         creature_id when is_integer(creature_id) <- visible_creature_id(state, entity, unit_id),
+         true <- BezgelorWorld.Quest.ObjectiveRules.spell_less?(creature_id) do
+      Logger.debug("[Quest] plain activation of creature #{creature_id} by #{guid}")
+
+      state
+      |> update_quests(guid, fn info, _entity -> PlayerQuests.activated(info, creature_id) end)
+      |> update_quests(guid, fn info, _entity -> PlayerPaths.activated(info, creature_id, unit_id) end)
+    else
+      _ -> state
+    end
   end
 
   # A unit activated or interacted with, for the path mission systems (PathHooks).

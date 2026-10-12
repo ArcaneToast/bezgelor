@@ -13,7 +13,11 @@ defmodule BezgelorWorld.Quest.Experience do
   Signature (subscriber) bonus experience is never given (no subscriptions).
   Rest experience: NexusForever's 50% bonus on creature kills, but only out of
   the character's rested pool (`rest_pool`; NexusForever gives it always),
-  which it uses up (see `BezgelorProtocol.RestedXp` for how it fills).
+  which it uses up (see `BezgelorProtocol.RestedXp` for how it fills). Quest
+  experience takes it too: the fan wiki says rested experience "boosts
+  experience gains on quests and kills", and the Flask of Rest XP's text
+  promises "an extra 50% experience as you adventure on Nexus" (client string
+  719977).
   """
 
   alias BezgelorData.Store
@@ -21,6 +25,7 @@ defmodule BezgelorWorld.Quest.Experience do
 
   @max_level 50
   @reason_kill_creature 2
+  @reason_quest 3
 
   @type result :: %{
           packet: ServerExperienceGained.t() | nil,
@@ -43,7 +48,9 @@ defmodule BezgelorWorld.Quest.Experience do
       signature_xp = 0
 
       rest_xp =
-        if reason == @reason_kill_creature, do: min(trunc(earned * 0.5), max(rest_pool, 0)), else: 0
+        if reason in [@reason_kill_creature, @reason_quest],
+          do: min(trunc(earned * 0.5), max(rest_pool, 0)),
+          else: 0
 
       gained = earned + signature_xp + rest_xp
       new_total = total_xp + gained
