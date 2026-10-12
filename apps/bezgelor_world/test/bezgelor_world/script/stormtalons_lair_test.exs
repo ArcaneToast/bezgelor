@@ -144,6 +144,20 @@ defmodule BezgelorWorld.Script.StormtalonsLairTest do
     assert eventually(fn -> objective(zone, 312) == :succeeded end, 2_000)
   end
 
+  test "tuning: a damage scale reaches the boss's spell unit (damage-dealt multipliers 141-143)" do
+    zone = start_lair()
+    bw = one!(zone, @blade_wind)
+    base = BezgelorWorld.Spell.Unit.from_creature(bw).properties[143]
+    trigger(zone, "StormtalonsLair", :on_signal, [:noop, nil])
+
+    Instance.update_creature(zone, bw.entity.guid, fn c ->
+      %{c | entity: Map.put(c.entity, :properties, %{141 => 0.5, 142 => 0.5, 143 => 0.5})}
+    end)
+
+    scaled = BezgelorWorld.Spell.Unit.from_creature(Instance.get_creature(zone, bw.entity.guid)).properties[143]
+    assert_in_delta scaled, base * 0.5, 0.001
+  end
+
   test "a strike that misses the Channelers in phase 2 loses Stormchaser" do
     zone = start_lair()
     player = warrior(zone, 1, {-80.0, -11.5, 123.0})

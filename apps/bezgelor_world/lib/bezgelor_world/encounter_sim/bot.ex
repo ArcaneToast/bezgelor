@@ -1,0 +1,204 @@
+defmodule BezgelorWorld.EncounterSim.Bot do
+  @moduledoc """
+  An encounter-simulator bot's decision for one tick, as data (pure, unit
+  tested): given the bot, a snapshot of the fight (`EncounterSim.snapshot/3`)
+  and the encounter's strategy (`EncounterSim.Strategy`), what it does now:
+
+    * `{:move, position}` - one step towards where it wants to be (players
+      can't cast while moving, so a tick that moves doesn't cast);
+    * `{:cast, spell4_base_id, target_guid}` - an ability.
+
+  The role logic is deliberately simple, the way a competent pick-up group
+  plays (designed, docs/design/designed-values.md "Encounter simulator"):
+
+    1. **Dodge**: standing in a telegraph that will land (a hostile creature's
+       pending cast), the bot steps out with probability `dodge` (rolled once
+       per telegraph), unless the strategy wants it to stay.
+    2. **Interrupt**: the target is casting a spell with a cast time and its
+       interrupt armor isn't infinite: a bot with an interrupt ability ready
+       uses it (tank and damage dealers; the healer keeps healing).
+    3. **Position**: the strategy's spot for its role (tank in front, melee
+       behind, ranged at range, or a mechanic's spot).
+    4. **Act**: the healer heals the most hurt ally under 95%, else attacks;
+       the others cast their damage abilities in turn at the strategy's target.
+  """
+
+  alias BezgelorCore.Telegraph
+
+  @run_speed 7.0
+  @heal_below 0.95
+  @arrive 1.5
+  # A telegraph is dodged only if its cast gives this long to react (designed).
+  @react_ms 500
+
+  @type bot :: %{
+          guid: integer(),
+          role: :tank | :healer | :dps,
+          class: integer(),
+          index: non_neg_integer(),
+          kit: map(),
+          range: float()
+        }
+
+  @doc "What `bot` does this tick (`dt_ms` since the last one). `rolls` maps `{guid, cast_id}` to a 0..1 roll."
+  @spec decide(bot(), map(), module(), map()) :: [tuple()]
+  def decide(bot, snap, strategy, opts) do
+    me = snap.players[bot.guid]
+
+    cond do
+      me == nil or not me.alive? -> []
+      engaged_wait?(bot, snap, opts) -> move_or_stay(me, strategy.start_position(bot, snap), opts)
+      escape = dodge(bot, me, snap, strategy, opts) -> [{:move, step(me.position, escape, opts)}]
+      cast = interrupt(bot, me, snap, strategy) -> [cast]
+      true -> position_then_act(bot, me, snap, strategy, opts)
+    end
+  end
+
+  # Damage dealers and the healer wait for the tank to engage (2 s, designed).
+  defp engaged_wait?(%{role: :tank}, _snap, _opts), do: false
+
+  defp engaged_wait?(_bot, snap, opts) do
+    case snap.engaged_at do
+      nil -> true
+      at -> snap.now - at < Map.get(opts, :engage_delay_ms, 2_000)
+    end
+  end
+
+  defp move_or_stay(_me, nil, _opts), do: []
+
+  defp move_or_stay(me, target, opts) do
+    if Telegraph.distance(me.position, target) > @arrive, do: [{:move, step(me.position, target, opts)}], else: []
+  end
+
+  # -- dodge ------------------------------------------------------------------------
+
+  defp dodge(bot, me, snap, strategy, opts) do
+    threats =
+      for t <- snap.telegraphs,
+          # Instant swings and casts leave no time to react.
+          Map.get(t, :cast_time, 1_000) >= @react_ms,
+          Telegraph.inside?(t.telegraph, me.position, 0.5),
+          strategy.dodge?(bot, t, snap),
+          roll(opts, bot.guid, t.cast_id) < Map.get(opts, :dodge, 0.7),
+          do: t
+
+    if threats != [], do: escape_point(me.position, snap.telegraphs), else: nil
+  end
+
+  defp roll(opts, guid, cast_id) do
+    seed = Map.get(opts, :seed, 1)
+    :erlang.phash2({seed, guid, cast_id}, 10_000) / 10_000
+  end
+
+  # The nearest spot (4-16 m away, 8 directions) outside every pending telegraph.
+  defp escape_point({x, y, z}, telegraphs) do
+    candidates =
+      for d <- [4.0, 7.0, 10.0, 13.0, 16.0], k <- 0..7 do
+        a = k * :math.pi() / 4
+        {x + d * :math.cos(a), y, z + d * :math.sin(a)}
+      end
+
+    # (None: nowhere to go, e.g. a ring that will cover the room: interrupt it instead.)
+    Enum.find(candidates, fn p -> not Enum.any?(telegraphs, &Telegraph.inside?(&1.telegraph, p, 0.5)) end)
+  end
+
+  # -- interrupt ----------------------------------------------------------------------
+
+  defp interrupt(%{role: :healer}, _me, _snap, _strategy), do: nil
+
+  defp interrupt(bot, me, snap, strategy) do
+    with %{} = target <- strategy.interrupt_target(bot, snap),
+         true <- target.interruptible?,
+         [_ | _] = ready <- Enum.filter(bot.kit.interrupt, &ready?(me, bot, &1, snap.now)),
+         true <- Telegraph.distance(me.position, target.position) <= bot.range + 4.0 do
+      {:cast, hd(ready), target.guid}
+    else
+      _ -> nil
+    end
+  end
+
+  # Cooldowns are kept by Spell4 id (the ability's tier-1 row).
+  # (Monotonic time can be negative: no entry means ready.)
+  defp ready?(me, bot, base, now) do
+    case Map.get(me.cooldowns, Map.get(bot.kit.spell4, base, base)) do
+      until when is_integer(until) -> until <= now
+      _ -> true
+    end
+  end
+
+  # -- position and act -------------------------------------------------------------
+
+  # Its spot is a preference unless the strategy says the mechanic needs it
+  # there: in reach of its target, it acts where it stands.
+  defp position_then_act(bot, me, snap, strategy, opts) do
+    spot = strategy.position(bot, snap)
+    target = strategy.target(bot, snap)
+
+    cond do
+      spot == nil ->
+        act(bot, me, snap, strategy)
+
+      Telegraph.distance(me.position, spot) <= @arrive ->
+        act(bot, me, snap, strategy)
+
+      not strategy.must_position?(bot, snap) and in_reach?(bot, me, target) ->
+        act(bot, me, snap, strategy)
+
+      true ->
+        next = step(me.position, spot, opts)
+
+        # Don't walk back into a telegraph that is about to land.
+        if danger?(next, snap) and not danger?(me.position, snap),
+          do: act(bot, me, snap, strategy),
+          else: [{:move, next}]
+    end
+  end
+
+  defp danger?(position, snap) do
+    Enum.any?(snap.telegraphs, &(Map.get(&1, :cast_time, 1_000) >= @react_ms and Telegraph.inside?(&1.telegraph, position, 0.5)))
+  end
+
+  # Within its range of the target (plus a big creature's body, 3 m).
+  defp in_reach?(_bot, _me, nil), do: false
+  defp in_reach?(%{role: :healer}, _me, _target), do: true
+  defp in_reach?(bot, me, target), do: Telegraph.distance(me.position, target.position) <= bot.range + 3.0
+
+  defp act(%{role: :healer} = bot, me, snap, strategy) do
+    hurt =
+      snap.players
+      |> Map.values()
+      |> Enum.filter(&(&1.alive? and &1.health < &1.max_health * @heal_below))
+      |> Enum.min_by(&(&1.health / max(&1.max_health, 1)), fn -> nil end)
+
+    case {hurt, Enum.filter(bot.kit.heal, &ready?(me, bot, &1, snap.now))} do
+      {%{guid: guid}, [_ | _] = heals} -> [{:cast, Enum.at(heals, rem(snap.tick + bot.index, length(heals))), guid}]
+      _ -> attack(bot, me, snap, strategy)
+    end
+  end
+
+  defp act(bot, me, snap, strategy), do: attack(bot, me, snap, strategy)
+
+  defp attack(bot, me, snap, strategy) do
+    with %{guid: target} <- strategy.target(bot, snap),
+         abilities = if(bot.kit.damage == [], do: bot.kit.all, else: bot.kit.damage),
+         [_ | _] = ready <- Enum.filter(abilities, &ready?(me, bot, &1, snap.now)) do
+      [{:cast, Enum.at(ready, rem(snap.tick + bot.index, length(ready))), target}]
+    else
+      _ -> []
+    end
+  end
+
+  @doc "One run step (`@run_speed` m/s over the tick) from `from` towards `to`."
+  def step({fx, fy, fz} = from, {tx, ty, tz} = to, opts) do
+    dt = Map.get(opts, :tick_ms, 400) / 1000
+    d = Telegraph.distance(from, to)
+    max_step = @run_speed * dt
+
+    if d <= max_step do
+      to
+    else
+      f = max_step / d
+      {fx + (tx - fx) * f, fy + (ty - fy) * f, fz + (tz - fz) * f}
+    end
+  end
+end

@@ -220,9 +220,15 @@ defmodule BezgelorWorld.Scripts.StormtalonsLair.Channeler do
   @blade_wind [17_160, 33_405]
   @vulnerable_ms 8_500
 
+  # Normal health: designed (the client's formula gives 59,493, Jabbithole's
+  # launch value 70,956; tuned with the encounter simulator so the barrier
+  # phase takes about a minute, docs/design/designed-values.md).
+  @health %{17_173 => 30_000}
+
   @impl true
-  def on_load(_ctx) do
-    {[{:set_flags, :self, %{invulnerable: true, stationary: true, passive: true}}, {:auto_attack, :self, false}], %{}}
+  def on_load(ctx) do
+    health = for(%{creature_id: id} <- [owner(ctx)], h = @health[id], h != nil, do: {:set_max_health, :self, h})
+    {[{:set_flags, :self, %{invulnerable: true, stationary: true, passive: true}}, {:auto_attack, :self, false}] ++ health, %{}}
   end
 
   @impl true

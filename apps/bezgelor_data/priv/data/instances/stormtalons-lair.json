@@ -5463,8 +5463,8 @@
        "spell4_id": 38786,
        "veteran_spell4_id": 63231,
        "target": "target",
-       "first_ms": 12000,
-       "every_ms": 20000,
+       "first_ms": 15000,
+       "every_ms": 30000,
        "jitter_ms": 2000,
        "phases": [
         1,
