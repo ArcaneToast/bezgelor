@@ -10,16 +10,68 @@
 #   LIMIT_CPU      CPU quota (default 400% = 4 cores)
 #   LIMIT_SCHED    Erlang schedulers (default 4)
 #   ORACLE_WORKERS client-oracle batch workers (default 1, ~1.4 GB each)
-#   LIMIT_HEAVY=1  a heavy job (full suite, e2e batch, soak): first take the
-#                  machine-wide lock shared with other sessions on this host
-#                  (<LIMIT_LOCK_PREFIX>.lock), so only one heavy job runs at a time
+#   LIMIT_HEAVY=1  a heavy job (full suite, e2e batch, soak): first take a
+#                  heavy-job slot shared with other sessions on this host.
+#                  Slot 1 is <LIMIT_LOCK_PREFIX>.lock (other sessions `flock` it
+#                  directly); slots 2..LIMIT_SLOTS are <LIMIT_LOCK_PREFIX>.lock.N and
+#                  are only taken while the machine has room: at least
+#                  LIMIT_RESERVE plus LIMIT_EXPECT of memory available, and a
+#                  1-minute load under LIMIT_MAX_LOAD. Waiting jobs retry every
+#                  LIMIT_POLL seconds and print which slot they got.
+#   LIMIT_SLOTS    heavy-job slots (default 3)
+#   LIMIT_RESERVE  memory to leave free for everyone else (default 8, GB)
+#   LIMIT_EXPECT   memory a heavy job really uses (default 3, GB; LIMIT_MEM is
+#                  only its ceiling)
+#   LIMIT_MAX_LOAD extra slots open only below this load (default 12)
+#   LIMIT_POLL     seconds between attempts while waiting (default 15)
 #   LIMIT_TIMEOUT  heavy jobs are killed after this long (default 60m), so an
-#                  orphaned run (its agent gone) can't hold the shared lock forever
+#                  orphaned run (its agent gone) can't hold a slot forever
+#
+#   scripts/limited.sh --status   shows who holds each slot and who is waiting
 set -euo pipefail
 
+slot_file() { if [ "$1" = 1 ]; then echo "${HOME}/.heavy.lock"; else echo "${HOME}/.heavy.lock.$1"; fi; }
+
+if [ "${1:-}" = "--status" ]; then
+  for n in $(seq 1 "${LIMIT_SLOTS:-3}"); do
+    f="$(slot_file "$n")"
+    echo "slot $n ($f):"
+    lslocks -n -o PID,BLOCKER,PATH 2>/dev/null | awk -v f="$f" '$NF == f {print $1, (NF == 3 ? "waiting" : "holds")}' | sort -u -k1,1 |
+      while read -r pid state; do
+        echo "  $state  pid $pid  up $(ps -o etime= -p "$pid" | tr -d ' ')  $(readlink "/proc/$pid/cwd" 2>/dev/null)"
+      done
+  done
+  echo "memory available: $(awk '/MemAvailable/ {printf "%d GB", $2/1048576}' /proc/meminfo); load: $(cut -d' ' -f1 /proc/loadavg)"
+  exit 0
+fi
+
+# Room for one more heavy job beside the ones already running?
+room() {
+  local avail_kb load
+  avail_kb=$(awk '/MemAvailable/ {print $2}' /proc/meminfo)
+  load=$(cut -d' ' -f1 /proc/loadavg)
+  [ "$avail_kb" -ge $(( (${LIMIT_RESERVE:-8} + ${LIMIT_EXPECT:-3}) * 1048576 )) ] &&
+    awk -v l="$load" -v m="${LIMIT_MAX_LOAD:-12}" 'BEGIN { exit !(l < m) }'
+}
+
 if [ "${LIMIT_HEAVY:-0}" = "1" ] && [ -z "${LIMIT_SLOT_HELD:-}" ]; then
-  export LIMIT_SLOT_HELD=1
-  exec flock "${HOME}/.heavy.lock" timeout --kill-after=60s "${LIMIT_TIMEOUT:-60m}" "$0" "$@"
+  waited=0
+  while :; do
+    for n in $(seq 1 "${LIMIT_SLOTS:-3}"); do
+      [ "$n" = 1 ] || room || continue
+      exec {slot_fd}>>"$(slot_file "$n")"
+      if flock -n "$slot_fd"; then
+        # The lock stays held by this fd, inherited through exec by the job.
+        export LIMIT_SLOT_HELD="$n"
+        echo "[limited.sh] heavy slot $n taken after ${waited}s" >&2
+        exec timeout --kill-after=60s "${LIMIT_TIMEOUT:-60m}" "$0" "$@"
+      fi
+      exec {slot_fd}>&-
+    done
+    [ "$waited" = 0 ] && echo "[limited.sh] waiting for a heavy slot (scripts/limited.sh --status)" >&2
+    sleep "${LIMIT_POLL:-15}"
+    waited=$((waited + ${LIMIT_POLL:-15}))
+  done
 fi
 
 mem="${LIMIT_MEM:-6G}"
