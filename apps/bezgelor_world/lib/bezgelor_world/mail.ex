@@ -289,7 +289,7 @@ defmodule BezgelorWorld.Mail do
       {:ok, {packets, mail, attachment}} ->
         mail_events(:taken, ctx, mail, nil, %{items: 1, credits: 0})
         # Loot that came by mail because the bags were full still counts as loot.
-        reason = if loot_mail?(mail), do: :loot, else: :mail
+        reason = taken_reason(mail)
         EconomyEvents.items(ctx.character_id, [{attachment.item_id, attachment.quantity}], reason, %{mail_id: mail.id})
 
         Logger.info(
@@ -341,7 +341,7 @@ defmodule BezgelorWorld.Mail do
     case result do
       {:ok, {amount, balance, mail}} ->
         mail_events(:taken, ctx, mail, nil, %{items: 0, credits: amount})
-        EconomyEvents.currency(ctx.character_id, @credits, amount, balance, :mail, %{mail_id: mail.id})
+        EconomyEvents.currency(ctx.character_id, @credits, amount, balance, taken_reason(mail), %{mail_id: mail.id})
 
         Logger.info(
           "[Mail] #{ctx.character_name} (#{ctx.character_id}) took #{amount} credits from mail #{mail_id}"
@@ -880,4 +880,17 @@ defmodule BezgelorWorld.Mail do
   end
 
   defp loot_mail?(mail), do: mail.sender_type != Rules.sender_player() and mail.sender_name == "Loot"
+
+  # Proceeds, refunds and goods from the commodity exchange and auction house are
+  # `market` on the event stream (the credits and items they paid in were `sink: market`).
+  defp market_mail?(mail),
+    do: mail.sender_type != Rules.sender_player() and mail.sender_name in BezgelorWorld.Marketplace.sender_names()
+
+  defp taken_reason(mail) do
+    cond do
+      loot_mail?(mail) -> :loot
+      market_mail?(mail) -> :market
+      true -> :mail
+    end
+  end
 end

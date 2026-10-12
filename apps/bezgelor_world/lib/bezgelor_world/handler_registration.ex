@@ -316,5 +316,12 @@ defmodule BezgelorWorld.HandlerRegistration do
   # Tradeskills, crafting and the supply satchel (BezgelorWorld.Tradeskills,
   # Crafting, SupplySatchel; designed from the client, not in NexusForever
   # except the satchel moves).
-  def registrations, do: @registrations ++ BezgelorWorld.Handler.TradeskillHandler.registrations()
+  #
+  # The commodity exchange and auction house (BezgelorWorld.Marketplace; designed
+  # from the client, NexusForever has the models only).
+  def registrations do
+    @registrations ++
+      BezgelorWorld.Handler.TradeskillHandler.registrations() ++
+      BezgelorWorld.Handler.MarketplaceHandler.registrations()
+  end
 end

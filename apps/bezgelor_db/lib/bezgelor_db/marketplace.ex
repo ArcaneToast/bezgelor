@@ -962,7 +962,8 @@ defmodule BezgelorDb.Marketplace do
   or `nil` is no constraint), `:quality` (`{min, max}`), `:level` (`{min, max}`),
   `:buyout_max`, `:sort` (`:min_bid | :buyout | :time_left | :property`),
   `:reverse?`, `:page` (0-based), `:page_size` (30), `:post_filter` (a function
-  on an auction, for the filters the database cannot evaluate; applied to at
+  on an auction, for the filters the database cannot evaluate), `:sort_key` (a
+  function on an auction, for a sort the database cannot do; both work on at
   most 2000 candidates), `:now`.
 
   Returns `{total, auctions_of_the_page}`.
@@ -980,8 +981,19 @@ defmodule BezgelorDb.Marketplace do
 
     ordered = sorted(base, Keyword.get(opts, :sort, :min_bid), Keyword.get(opts, :reverse?, false))
 
-    if post do
-      rows = ordered |> limit(2000) |> Repo.all() |> Enum.filter(post)
+    key = Keyword.get(opts, :sort_key)
+
+    if post || key do
+      rows = ordered |> limit(2000) |> Repo.all() |> Enum.filter(post || fn _ -> true end)
+
+      rows =
+        if key do
+          sorted = Enum.sort_by(rows, &{key.(&1), &1.id})
+          if Keyword.get(opts, :reverse?, false), do: Enum.reverse(sorted), else: sorted
+        else
+          rows
+        end
+
       {length(rows), rows |> Enum.drop(page * size) |> Enum.take(size)}
     else
       total = Repo.aggregate(base, :count)

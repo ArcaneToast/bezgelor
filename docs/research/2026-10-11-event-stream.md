@@ -144,6 +144,17 @@ in a player's own view and export; "staff" types never do.
 | `repair.done` | economy | 1 |  | player | Items repaired at a vendor. `amount` (copper), `items`. |
 | `bank.slot_bought` | economy | 1 |  | player | A bank bag slot bought. `amount` (copper), `slot`. |
 | `durability.lost` | economy | 1 |  | player | Equipped items lost durability on death. `percent`, `items`. |
+| `market.order_placed` | economy | 1 | item | player | A commodity exchange order was posted. `order_id`, `side` (buy, sell), `quantity`, `unit_price`, `immediate` (Buy Now / Sell Now), `rests` (units left resting), `amount` (credits the resting part holds). |
+| `market.trade` | economy | 1 | item | player | Units changed hands on the commodity exchange (the price history). `quantity`, `unit_price`, `amount` (total), `fee` (the seller's cut), `buyer_character_id`, `seller_character_id`, `buy_order_id`, `sell_order_id`. The actor is the incoming order's owner, the resting order's owner a participant. |
+| `market.order_cancelled` | economy | 1 | item | player | A commodity order was cancelled (by its owner or staff). `order_id`, `side`, `remaining`, `unit_price`, `amount` (credits or the value of items returned), `admin_account_id`. |
+| `market.order_expired` | economy | 1 | item | player | A commodity order ran out its seven days. `order_id`, `side`, `remaining`, `unit_price`, `amount`. |
+| `market.auction_listed` | economy | 1 | item | player | An item was listed on the auction house. `auction_id`, `quantity`, `min_bid`, `buyout`, `amount` (the listing fee). |
+| `market.auction_bid` | economy | 1 | item | player | A bid or buyout on an auction. `auction_id`, `amount` (the bid), `buyout` (true when it bought the item out). The seller and an outbid leader are participants. |
+| `market.auction_sold` | economy | 1 | item | player | An auction ended with a buyer (bought out or won). `auction_id`, `quantity`, `amount` (the price), `fee` (the seller's cut), `buyer_character_id`, `seller_character_id`, `bids`. |
+| `market.auction_expired` | economy | 1 | item | player | An auction ended with no bidder; the item went back to the seller. `auction_id`, `quantity`. |
+| `market.auction_cancelled` | economy | 1 | item | player | An auction was cancelled (by its seller, or by staff). `auction_id`, `quantity`, `amount` (the bid returned), `admin_account_id`. |
+| `market.fee` | economy | 1 | item | player | Credits the marketplace destroyed: a sink. `kind` (buy_tax when a buy order is posted, commodity_cut and auction_cut when a sale completes, listing when an item is listed), `amount`, `sink: market`. |
+| `market.status_changed` | economy | 1 |  | admin | Staff switched the commodity exchange or the auction house on or off. `disabled` (the list of switched-off exchanges). |
 | `friend.added` | social | 1 |  | player | A friendship was made. The other character is a participant. |
 | `friend.removed` | social | 1 |  | player | A friendship was removed. |
 | `group.joined` | social | 1 | group | player | A character joined a group. `size`. |

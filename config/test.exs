@@ -60,6 +60,9 @@ config :bezgelor_world, initialize_zones: false
 # zone tests see only the packets they cause (tests of passives turn it on).
 config :bezgelor_world, innate_passives: false
 
+# The marketplace sweeper ends orders from its own process; tests call it themselves.
+config :bezgelor_world, marketplace_sweep: false
+
 # The guild manager loads its guilds from its own process, which a test's sandbox
 # cannot cover (tests reload it); a registrar and a banker in reach are checked
 # by the tests that exercise those rules.

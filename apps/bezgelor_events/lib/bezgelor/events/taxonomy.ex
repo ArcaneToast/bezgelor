@@ -196,6 +196,41 @@ defmodule Bezgelor.Events.Taxonomy do
      subject: :trade,
      doc: "A trade exchanged items and credits. `trade_id`, `target_character_id`, `items_out` and `items_in` (`[[item_id, quantity]]` for the actor), `credits_out`, `credits_in`, `duration_s`. `amount` is the credits that changed hands."},
 
+    # Marketplace (commodity exchange and auction house; docs/research/2026-10-12-marketplace.md).
+    # Credits a player pays in are `currency.changed` with `sink: market`, what comes back by mail is
+    # collected as `source: market`; items sold from the bags are `item.removed` with `sink: market`,
+    # bought or returned ones `item.acquired` with `source: market`.
+    {:market_order_placed, "market.order_placed", :economy, :event,
+     subject: :item,
+     doc:
+       "A commodity exchange order was posted. `order_id`, `side` (buy, sell), `quantity`, `unit_price`, `immediate` (Buy Now / Sell Now), `rests` (units left resting), `amount` (credits the resting part holds)."},
+    {:market_trade, "market.trade", :economy, :event,
+     subject: :item,
+     doc:
+       "Units changed hands on the commodity exchange (the price history). `quantity`, `unit_price`, `amount` (total), `fee` (the seller's cut), `buyer_character_id`, `seller_character_id`, `buy_order_id`, `sell_order_id`. The actor is the incoming order's owner, the resting order's owner a participant."},
+    {:market_order_cancelled, "market.order_cancelled", :economy, :event,
+     subject: :item,
+     doc: "A commodity order was cancelled (by its owner or staff). `order_id`, `side`, `remaining`, `unit_price`, `amount` (credits or the value of items returned), `admin_account_id`."},
+    {:market_order_expired, "market.order_expired", :economy, :event,
+     subject: :item, doc: "A commodity order ran out its seven days. `order_id`, `side`, `remaining`, `unit_price`, `amount`."},
+    {:market_auction_listed, "market.auction_listed", :economy, :event,
+     subject: :item, doc: "An item was listed on the auction house. `auction_id`, `quantity`, `min_bid`, `buyout`, `amount` (the listing fee)."},
+    {:market_auction_bid, "market.auction_bid", :economy, :event,
+     subject: :item, doc: "A bid or buyout on an auction. `auction_id`, `amount` (the bid), `buyout` (true when it bought the item out). The seller and an outbid leader are participants."},
+    {:market_auction_sold, "market.auction_sold", :economy, :event,
+     subject: :item,
+     doc: "An auction ended with a buyer (bought out or won). `auction_id`, `quantity`, `amount` (the price), `fee` (the seller's cut), `buyer_character_id`, `seller_character_id`, `bids`."},
+    {:market_auction_expired, "market.auction_expired", :economy, :event,
+     subject: :item, doc: "An auction ended with no bidder; the item went back to the seller. `auction_id`, `quantity`."},
+    {:market_auction_cancelled, "market.auction_cancelled", :economy, :event,
+     subject: :item, doc: "An auction was cancelled (by its seller, or by staff). `auction_id`, `quantity`, `amount` (the bid returned), `admin_account_id`."},
+    {:market_fee, "market.fee", :economy, :event,
+     subject: :item,
+     doc:
+       "Credits the marketplace destroyed: a sink. `kind` (buy_tax when a buy order is posted, commodity_cut and auction_cut when a sale completes, listing when an item is listed), `amount`, `sink: market`."},
+    {:market_status_changed, "market.status_changed", :economy, :event,
+     visibility: :admin, doc: "Staff switched the commodity exchange or the auction house on or off. `disabled` (the list of switched-off exchanges)."},
+
     # ---- social --------------------------------------------------------------------------
     {:friend_added, "friend.added", :social, :event, doc: "A friendship was made. The other character is a participant."},
     {:friend_removed, "friend.removed", :social, :event, doc: "A friendship was removed."},
