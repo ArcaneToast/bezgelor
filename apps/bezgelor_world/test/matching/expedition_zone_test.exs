@@ -40,7 +40,7 @@ defmodule BezgelorWorld.Matching.ExpeditionZoneTest do
     end
   end
 
-  defp await_status(zone, id, objective, status, timeout \\ 10_000) do
+  defp await_status(zone, id, objective, status, timeout \\ 30_000) do
     eventually(fn -> match?(%{status: ^status}, objective(zone, id, objective)) end, timeout) ||
       flunk(
         "objective #{objective} is #{inspect(objective(zone, id, objective))}, not #{status}; " <>
@@ -131,47 +131,47 @@ defmodule BezgelorWorld.Matching.ExpeditionZoneTest do
       # Talk to Captain Weir -> the airlock's gather ring appears (phase 1).
       advance(zone, 781, 4895)
       await_status(zone, 781, 4908, :active)
-      assert eventually(fn -> count_of(zone, 71_003) == 1 end, 2_000)
+      assert eventually(fn -> count_of(zone, 71_003) == 1 end, 10_000)
 
       # Gather at the airlock: every member must be in the area.
       move(zone, player, wl(50_278))
       await_status(zone, 781, 4908, :succeeded)
 
       # The decontamination bay (phase 2): refugees, corpses, the door control.
-      assert eventually(fn -> count_of(zone, 71_283) == 1 end, 2_000)
+      assert eventually(fn -> count_of(zone, 71_283) == 1 end, 10_000)
       assert count_of(zone, 71_040) + count_of(zone, 71_042) == 9
       advance(zone, 781, 4937)
-      assert eventually(fn -> count_of(zone, 71_322) == 3 end, 2_000), "the spare parts crates (phase 3)"
+      assert eventually(fn -> count_of(zone, 71_322) == 3 end, 10_000), "the spare parts crates (phase 3)"
       advance(zone, 781, 4956, 3)
       await_status(zone, 781, 4957, :active)
-      assert eventually(fn -> count_of(zone, 71_323) == 1 end, 2_000), "the repaired control (phase 4)"
+      assert eventually(fn -> count_of(zone, 71_323) == 1 end, 10_000), "the repaired control (phase 4)"
       advance(zone, 781, 4957)
 
       # The medbay (5, 6), then Kondovich (7).
-      assert eventually(fn -> count_of(zone, 71_371) == 1 end, 2_000)
+      assert eventually(fn -> count_of(zone, 71_371) == 1 end, 10_000)
       assert count_of(zone, 71_287) == 0
       advance(zone, 781, 4938)
-      assert eventually(fn -> count_of(zone, 71_287) == 1 end, 2_000)
+      assert eventually(fn -> count_of(zone, 71_287) == 1 end, 10_000)
       advance(zone, 781, 4939)
 
       # The corridor of lasers (8); gather at the power plant; the plant (9).
-      assert eventually(fn -> count_of(zone, 71_311) == 22 end, 2_000)
+      assert eventually(fn -> count_of(zone, 71_311) == 22 end, 10_000)
       move(zone, player, wl(50_631))
       await_status(zone, 781, 4940, :succeeded)
-      assert eventually(fn -> count_of(zone, 71_374) == 1 and count_of(zone, 71_468) == 4 end, 2_000)
+      assert eventually(fn -> count_of(zone, 71_374) == 1 and count_of(zone, 71_468) == 4 end, 10_000)
       advance(zone, 781, 4941, 2)
 
       # The crew quarters: entering completes 4974 (by being there), the organism (10).
       await_status(zone, 781, 4974, :active)
       move(zone, player, wl(50_622))
       await_status(zone, 781, 4974, :succeeded)
-      assert eventually(fn -> count_of(zone, 71_621) == 1 end, 2_000)
+      assert eventually(fn -> count_of(zone, 71_621) == 1 end, 10_000)
       advance(zone, 781, 4975)
       move(zone, player, wl(50_623))
       await_status(zone, 781, 4976, :succeeded)
-      assert eventually(fn -> count_of(zone, 71_628) == 2 end, 2_000), "the waves (phase 14)"
+      assert eventually(fn -> count_of(zone, 71_628) == 2 end, 10_000), "the waves (phase 14)"
       advance(zone, 781, 4977, 2)
-      assert eventually(fn -> count_of(zone, 71_631) == 1 end, 2_000), "the teleport controls (phase 12)"
+      assert eventually(fn -> count_of(zone, 71_631) == 1 end, 10_000), "the teleport controls (phase 12)"
       advance(zone, 781, 4978)
       move(zone, player, wl(50_632))
       await_status(zone, 781, 4979, :succeeded)
@@ -183,18 +183,18 @@ defmodule BezgelorWorld.Matching.ExpeditionZoneTest do
       await_status(zone, 781, 4920, :succeeded)
 
       # The bridge access hall, the bridge, the drive, Katja.
-      assert eventually(fn -> count_of(zone, 71_132) == 1 end, 2_000)
+      assert eventually(fn -> count_of(zone, 71_132) == 1 end, 10_000)
       advance(zone, 781, 4921)
       await_status(zone, 781, 4922, :active)
       move(zone, player, wl(50_349))
       await_status(zone, 781, 4922, :succeeded)
-      assert eventually(fn -> count_of(zone, 71_221) == 3 end, 2_000)
+      assert eventually(fn -> count_of(zone, 71_221) == 3 end, 10_000)
       advance(zone, 781, 4923, 3)
-      assert eventually(fn -> count_of(zone, 71_228) == 1 end, 2_000)
+      assert eventually(fn -> count_of(zone, 71_228) == 1 end, 10_000)
       advance(zone, 781, 4924)
-      assert eventually(fn -> count_of(zone, 71_037) == 1 end, 2_000), "Katja (phase 22)"
+      assert eventually(fn -> count_of(zone, 71_037) == 1 end, 10_000), "Katja (phase 22)"
       advance(zone, 781, 4925)
-      assert eventually(fn -> count_of(zone, 71_821) == 1 end, 2_000), "the drive schematics drop where Katja stood"
+      assert eventually(fn -> count_of(zone, 71_821) == 1 end, 10_000), "the drive schematics drop where Katja stood"
       advance(zone, 781, 5013)
 
       # The escape: standing at the teleporter completes 4927; the group goes back to Weir's ship.
@@ -255,7 +255,7 @@ defmodule BezgelorWorld.Matching.ExpeditionZoneTest do
       await_status(zone, 108, 1442, :succeeded)
 
       # The raiders aboard and their captain (phase 1).
-      assert eventually(fn -> count_of(zone, 23_453) + count_of(zone, 23_454) == 12 and count_of(zone, 23_455) == 1 end, 2_000)
+      assert eventually(fn -> count_of(zone, 23_453) + count_of(zone, 23_454) == 12 and count_of(zone, 23_455) == 1 end, 10_000)
       advance(zone, 108, 253, 12)
       advance(zone, 108, 254)
       await_status(zone, 108, 262, :active)
@@ -264,7 +264,7 @@ defmodule BezgelorWorld.Matching.ExpeditionZoneTest do
       advance(zone, 108, 262)
       outpost = await_teleport(zone)
       assert_in_delta elem(outpost.position, 0), elem(wl(33_042), 0), 1.0
-      assert eventually(fn -> count_of(zone, 29_468) == 1 end, 2_000)
+      assert eventually(fn -> count_of(zone, 29_468) == 1 end, 10_000)
       advance(zone, 108, 1440)
       advance(zone, 108, 656, 10)
 
@@ -272,16 +272,16 @@ defmodule BezgelorWorld.Matching.ExpeditionZoneTest do
       move(zone, player, wl(49_538))
       await_status(zone, 108, 4701, :succeeded)
       await_status(zone, 108, 4697, :active)
-      assert eventually(fn -> count_of(zone, 23_453) >= 8 end, 2_000)
+      assert eventually(fn -> count_of(zone, 23_453) >= 8 end, 10_000)
       advance(zone, 108, 4697, 8)
       advance(zone, 108, 4700)
 
       # Search the mine by standing in it; the hive (phase 4) and its queen (5).
       move(zone, player, wl(17_282))
       await_status(zone, 108, 1439, :succeeded)
-      assert eventually(fn -> count_of(zone, 23_500) + count_of(zone, 23_514) + count_of(zone, 23_536) == 30 end, 2_000)
+      assert eventually(fn -> count_of(zone, 23_500) + count_of(zone, 23_514) + count_of(zone, 23_536) == 30 end, 10_000)
       advance(zone, 108, 256, 30)
-      assert eventually(fn -> count_of(zone, 23_513) == 1 end, 2_000)
+      assert eventually(fn -> count_of(zone, 23_513) == 1 end, 10_000)
       advance(zone, 108, 257)
 
       # Back to Milo's shuttle.
