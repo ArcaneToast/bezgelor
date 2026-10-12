@@ -7,14 +7,20 @@ defmodule BezgelorWorld.Quest.Relations do
       questIdReceive00-24 (NexusForever `GlobalQuestManager.InitialiseQuestRelations`);
     * the target groups a creature belongs to, from TargetGroup entries of type
       CreatureIdGroup (1) (NexusForever `AssetManager.CacheCreatureTargetGroups`)
-      and of type 11, groups of groups (e.g. 3980 = groups 3981, 9109, ...),
-      which NexusForever doesn't expand.
+      and type 9 (creature lists too), and of types 10 (OtherTargetGroup) and
+      11, groups of groups (e.g. 3980 = groups 3981, 9109, ...), which
+      NexusForever doesn't expand.
   """
 
   alias BezgelorData.Store
 
-  @creature_id_group 1
-  @group_id_group 11
+  # TargetGroup types listing creatures: CreatureIdGroup (1) and type 9
+  # (NexusForever "Unknown9"), whose members are Creature2 ids too (790 of its
+  # 1,223 members are; the rest name deleted creatures). 51 objectives use a
+  # type 9 group, e.g. "Rescue Trapped Aurin" (11515: 3665 = Frazzle 30923).
+  @creature_id_groups [1, 9]
+  # Types listing other groups: OtherTargetGroup (10) and 11.
+  @group_id_groups [10, 11]
 
   @doc "Creature ids that give `quest_id`."
   @spec givers(non_neg_integer()) :: [non_neg_integer()]
@@ -99,10 +105,10 @@ defmodule BezgelorWorld.Quest.Relations do
         members = for i <- 0..6, m = Map.get(group, :"data#{i}", 0), m != 0, do: m
 
         case Map.get(group, :type) do
-          @creature_id_group ->
+          type when type in @creature_id_groups ->
             members
 
-          @group_id_group ->
+          type when type in @group_id_groups ->
             if MapSet.member?(seen, id),
               do: [],
               else: Enum.flat_map(members, &creatures_of(&1, by_id, MapSet.put(seen, id)))

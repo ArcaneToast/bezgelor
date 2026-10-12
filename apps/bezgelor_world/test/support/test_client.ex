@@ -17,7 +17,22 @@ defmodule BezgelorWorld.TestClient do
   alias BezgelorCrypto.PacketCrypt
   alias BezgelorProtocol.{ClientOracle, Framing, Opcode, PacketWriter}
 
-  defstruct socket: nil, crypt: nil, buffer: <<>>, inbox: [], oracle?: false, oracle_skip: []
+  defstruct socket: nil,
+            crypt: nil,
+            buffer: <<>>,
+            inbox: [],
+            oracle?: false,
+            oracle_skip: [],
+            # `record_failures/1`: oracle rejections and unknown opcodes are kept
+            # here ({opcode, payload, reason}) instead of failing the test.
+            failures: nil,
+            # Verdicts already given, by {opcode, payload} hash: identical bytes
+            # get the same verdict, so they're checked once.
+            checked: MapSet.new(),
+            # `oracle_sample/3`: {first, every} - per opcode, check the first
+            # `first` distinct packets, then one in `every`; and the counts.
+            sample: nil,
+            seen_by_opcode: %{}
 
   @type t :: %__MODULE__{}
 
@@ -93,6 +108,25 @@ defmodule BezgelorWorld.TestClient do
   """
   def skip_oracle(client, opcodes), do: %{client | oracle_skip: opcodes}
 
+  @doc """
+  Keep oracle rejections and unknown opcodes in `failures` instead of failing
+  (a long-running bot reports them as findings and goes on).
+  """
+  def record_failures(client), do: %{client | failures: []}
+
+  @doc """
+  Bound the oracle's work on a long session: per opcode, the first `first`
+  distinct packets are checked, then one in `every` (every opcode is still
+  checked, and identical bytes once). A day-one run receives ~100 packets a
+  second in a busy zone, mostly creature movement, more than one oracle
+  worker checks.
+  """
+  def oracle_sample(client, first, every), do: %{client | sample: {first, every}}
+
+  @doc "Take the recorded failures (oldest first) and clear them."
+  def take_failures(%{failures: nil} = client), do: {client, []}
+  def take_failures(client), do: {%{client | failures: []}, Enum.reverse(client.failures)}
+
   @doc "Drop what's in the inbox."
   def clear(client), do: %{client | inbox: []}
 
@@ -131,15 +165,55 @@ defmodule BezgelorWorld.TestClient do
 
     # One emulator process per check: run a batch's checks side by side (a
     # zone sends hundreds of entities on entry).
-    packets
-    |> Task.async_stream(fn {name, payload} -> {name, check(client, name, payload)} end,
-      max_concurrency: String.to_integer(System.get_env("ORACLE_WORKERS", "1")),
-      timeout: :infinity
-    )
-    |> Enum.each(fn {:ok, {name, result}} -> assert {^name, :ok} = {name, result} end)
+    {fresh, checked, seen} =
+      Enum.reduce(packets, {[], client.checked, client.seen_by_opcode}, fn {name, payload} = packet, {fresh, checked, seen} ->
+        key = :erlang.phash2({name, payload})
 
-    %{client | buffer: rest, inbox: client.inbox ++ packets}
+        cond do
+          MapSet.member?(checked, key) ->
+            {fresh, checked, seen}
+
+          sampled_out?(client.sample, Map.get(seen, name, 0) + 1) ->
+            {fresh, checked, Map.update(seen, name, 1, &(&1 + 1))}
+
+          true ->
+            {[packet | fresh], MapSet.put(checked, key), Map.update(seen, name, 1, &(&1 + 1))}
+        end
+      end)
+
+    client = %{client | seen_by_opcode: seen}
+
+    results =
+      fresh
+      |> Enum.reverse()
+      |> Task.async_stream(fn {name, payload} -> {name, payload, check(client, name, payload)} end,
+        max_concurrency: String.to_integer(System.get_env("ORACLE_WORKERS", "1")),
+        timeout: :infinity
+      )
+      |> Enum.map(fn {:ok, result} -> result end)
+
+    client =
+      Enum.reduce(results, client, fn
+        {_name, _payload, :ok}, client ->
+          client
+
+        {name, payload, result}, %{failures: failures} = client when is_list(failures) ->
+          %{client | failures: [{name, payload, result} | failures]}
+
+        {name, _payload, result}, client ->
+          assert {^name, :ok} = {name, result}
+          client
+      end)
+
+    # A rejected packet is checked again if it comes again (it isn't cached as fine).
+    rejected = for {name, payload, result} <- results, result != :ok, do: :erlang.phash2({name, payload})
+    checked = Enum.reduce(rejected, checked, &MapSet.delete(&2, &1))
+
+    %{client | buffer: rest, inbox: client.inbox ++ packets, checked: checked}
   end
+
+  defp sampled_out?(nil, _n), do: false
+  defp sampled_out?({first, every}, n), do: n > first and rem(n, every) != 0
 
   # Like the real client, accept nothing on the world connection that isn't
   # inside ServerRealmEncrypted ("message from [id] without wrapper").

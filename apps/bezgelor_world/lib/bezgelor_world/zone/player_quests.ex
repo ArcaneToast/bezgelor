@@ -115,16 +115,17 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   @spec creature_killed(map(), non_neg_integer()) :: {map(), outbound()}
   def creature_killed(info, creature_id) do
     {info, out} = creature_event(info, {:kill, creature_id})
-
-    {info, drops} =
-      info
-      |> quest_drops(creature_id)
-      |> Enum.reduce({info, []}, fn {item_id, count}, {info, acc} ->
-        {info, more} = perform(info, {:quest_drop, item_id, count})
-        {info, acc ++ more}
-      end)
-
+    {info, drops} = give_drops(info, creature_id)
     {info, out ++ drops}
+  end
+
+  defp give_drops(info, creature_id) do
+    info
+    |> quest_drops(creature_id)
+    |> Enum.reduce({info, []}, fn {item_id, count}, {info, acc} ->
+      {info, more} = perform(info, {:quest_drop, item_id, count})
+      {info, acc ++ more}
+    end)
   end
 
   @doc """
@@ -145,7 +146,14 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   and the other rules of `BezgelorWorld.Quest.ObjectiveRules`.
   """
   @spec activated(map(), non_neg_integer()) :: {map(), outbound()}
-  def activated(info, creature_id), do: creature_event(info, {:activate, creature_id})
+  def activated(info, creature_id) do
+    {info, out} = creature_event(info, {:activate, creature_id})
+    # Collecting from a source is also a way to get its quest item: the
+    # Loftite Crystals of "By Leaps and Bounds" (faction 219, not attackable)
+    # are collected "by jumping through" them, never killed.
+    {info, drops} = give_drops(info, creature_id)
+    {info, out ++ drops}
+  end
 
   defp creature_event(info, {kind, creature_id} = event) do
     groups = MapSet.new(Relations.target_groups(creature_id))
@@ -159,8 +167,8 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   creature, while the objective is short of items ("Collect Pure Loftite
   Fragments" from Loftite Crystals, TargetGroup 7534; "Tooth of Chompy" from
   Chompy the Devourer). No client table or NexusForever data says what drops
-  quest items or how often, so this is a design: every kill of a named source
-  drops one until the objective has its count.
+  quest items or how often, so this is a design: every kill or activation of
+  a named source gives one until the objective has its count.
   """
   @spec quest_drops(map(), non_neg_integer()) :: [{non_neg_integer(), pos_integer()}]
   def quest_drops(info, creature_id) do

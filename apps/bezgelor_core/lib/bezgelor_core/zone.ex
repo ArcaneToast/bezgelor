@@ -50,15 +50,18 @@ defmodule BezgelorCore.Zone do
   }
 
   # Veteran starts (NexusForever character_create, creationStart 3), each beside
-  # the receiver of the New Player Experience's Bon Voyage in that zone.
-  @northern_wilds %{world_id: 426, zone_id: 0, position: {4110.71, -658.6249, -5145.48}, rotation: {0.317613, 0.0, 0.0}}
-  @everstar_grove %{world_id: 990, zone_id: 0, position: {-771.823, -904.2852, -2269.56}, rotation: {-1.1214035, 0.0, 0.0}}
-  @levian_bay %{world_id: 1387, zone_id: 0, position: {-3835.341, -980.2174, -6050.524}, rotation: {-0.45682, 0.0, 0.0}}
-  @crimson_isle %{world_id: 870, zone_id: 0, position: {-8261.398, -995.471, -242.3648}, rotation: {-2.215535, 0.0, 0.0}}
+  # the receiver of the New Player Experience's Bon Voyage in that zone. Zone
+  # ids are the WorldZones there: Landing Site, Greenleaf Glade, Stormcaller
+  # Landing, Mondo's Beachhead; the capitals' Champion's Corner and
+  # Conqueror's Square.
+  @northern_wilds %{world_id: 426, zone_id: 648, position: {4110.71, -658.6249, -5145.48}, rotation: {0.317613, 0.0, 0.0}}
+  @everstar_grove %{world_id: 990, zone_id: 1417, position: {-771.823, -904.2852, -2269.56}, rotation: {-1.1214035, 0.0, 0.0}}
+  @levian_bay %{world_id: 1387, zone_id: 1411, position: {-3835.341, -980.2174, -6050.524}, rotation: {-0.45682, 0.0, 0.0}}
+  @crimson_isle %{world_id: 870, zone_id: 1236, position: {-8261.398, -995.471, -242.3648}, rotation: {-2.215535, 0.0, 0.0}}
 
   # Level 50 starts: the capitals (NexusForever character_create, creationStart 5).
-  @exile_level50_start %{world_id: 51, zone_id: 1, position: {4074.34, -797.8368, -2399.37}, rotation: {0.0, 0.0, 0.0}}
-  @dominion_level50_start %{world_id: 22, zone_id: 2, position: {-3343.58, -887.4646, -536.03}, rotation: {-0.7632219, 0.0, 0.0}}
+  @exile_level50_start %{world_id: 51, zone_id: 4959, position: {4074.34, -797.8368, -2399.37}, rotation: {0.0, 0.0, 0.0}}
+  @dominion_level50_start %{world_id: 22, zone_id: 4957, position: {-3343.58, -887.4646, -536.03}, rotation: {-0.7632219, 0.0, 0.0}}
 
   # Faction2 and Race ids (NexusForever Faction / Race)
   @faction_dominion 166

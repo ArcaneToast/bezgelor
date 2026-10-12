@@ -1,0 +1,106 @@
+{
+  "schema": "bezgelor.day_one.history.v1",
+  "runs": [
+    {
+      "date": "2026-10-11",
+      "commit": "41297cb",
+      "class": "warrior",
+      "faction": "Exile",
+      "mode": "fast",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 1500,
+      "runtime_s": 1501.7,
+      "result": "stopped",
+      "final_level": 7,
+      "deaths": 0,
+      "quests_completed": 30,
+      "quests_attempted": 40,
+      "blockers": 31,
+      "issues": [
+        91,
+        92,
+        94,
+        96,
+        102,
+        103
+      ],
+      "report": "day-one-warrior-fast-2026-10-11.json"
+    },
+    {
+      "date": "2026-10-11",
+      "commit": "41297cb",
+      "class": "esper",
+      "faction": "Exile",
+      "mode": "fast",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 1500,
+      "runtime_s": 1502.2,
+      "result": "stopped",
+      "final_level": 7,
+      "deaths": 2,
+      "quests_completed": 30,
+      "quests_attempted": 40,
+      "blockers": 31,
+      "issues": [
+        91,
+        92,
+        94,
+        96,
+        102,
+        103
+      ],
+      "report": "day-one-esper-fast-2026-10-11.json"
+    },
+    {
+      "date": "2026-10-11",
+      "commit": "fa3f1d9",
+      "class": "warrior",
+      "faction": "Exile",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 1500,
+      "runtime_s": 1502.6,
+      "result": "stopped",
+      "final_level": 5,
+      "deaths": 0,
+      "quests_completed": 23,
+      "quests_attempted": 29,
+      "blockers": 13,
+      "issues": [
+        94,
+        96,
+        102
+      ],
+      "report": "day-one-warrior-strict-2026-10-11.json"
+    },
+    {
+      "date": "2026-10-11",
+      "commit": "fa3f1d9",
+      "class": "esper",
+      "faction": "Exile",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 1500,
+      "runtime_s": 1502.1,
+      "result": "stopped",
+      "final_level": 6,
+      "deaths": 3,
+      "quests_completed": 30,
+      "quests_attempted": 39,
+      "blockers": 26,
+      "issues": [
+        91,
+        92,
+        94,
+        96,
+        102,
+        103
+      ],
+      "report": "day-one-esper-strict-2026-10-11.json"
+    }
+  ]
+}

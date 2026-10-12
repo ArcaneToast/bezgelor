@@ -1,0 +1,2026 @@
+defmodule BezgelorWorld.DayOne.Bot do
+  @moduledoc """
+  A headless player for the day-one test: it creates a character through the
+  real protocol (`BezgelorWorld.TestClient`, every server packet checked by
+  the client's parser) and plays it - quests, combat with the class's
+  abilities, loot, equipment, path missions, public events, level-ups, tier
+  points and AMPs - until it reaches the target level, runs out of content or
+  out of time. Every point where progress stops is recorded in the report
+  (`BezgelorWorld.DayOne.Report`) as a blocker, with what the server logged.
+
+  It acts only through client messages. To decide what to do it reads what a
+  player would know: the client's tables (`BezgelorWorld.DayOne.Knowledge`),
+  the spawn list (a guide's map), its own quest log as the server stores it,
+  and the live positions of the creatures around (`Zone.Instance`, as the
+  client would see them).
+
+  Modes:
+
+    * `:strict` - no GM commands but `!teleport` (travel is not content).
+    * `:fast` - GM commands where content runs out: `!character xp` to reach the
+      level the next quests need, `!character level` when nothing is left.
+  """
+
+  require Logger
+
+  alias BezgelorWorld.DayOne.{Knowledge, LogCapture, Report, Wire}
+  alias BezgelorWorld.TestClient
+  alias BezgelorWorld.Zone.Instance
+  alias BezgelorWorld.Quest.{QuestLog, Store}
+
+  # QuestState
+  @accepted 1
+  @achieved 2
+  @completed 3
+
+  defstruct client: nil,
+            config: %{},
+            report: nil,
+            account: nil,
+            character_id: nil,
+            guid: nil,
+            world: nil,
+            world_zone: 0,
+            position: {0.0, 0.0, 0.0},
+            seq: 1,
+            started_ms: 0,
+            deadline_ms: 0,
+            level: 1,
+            # Quests given up on (blocked), and objectives that didn't move.
+            given_up: MapSet.new(),
+            attempts: %{},
+            # LAS: the Spell4Base ids slotted, and the zone's ability list (bag index order).
+            las: [],
+            abilities: [],
+            tiers: %{},
+            amps: [],
+            las_dirty: true,
+            # Casts: bag index of each client cast id, and when each bag index may
+            # be tried again (after a refusal: cooldown, resource, global cooldown).
+            cast_slots: %{},
+            ready_at: %{},
+            busy_until: nil,
+            # Loot notifies not yet vacuumed.
+            loot: [],
+            deaths: 0,
+            visited_worlds: [],
+            last_progress_ms: 0,
+            # Every packet received, numbered (newest first, the last 4000), so
+            # a wait can look back past packets a nested pump already took.
+            pkt_seq: 0,
+            recent: [],
+            # Quests to hand in in another world: %{quest_id => world}.
+            deferred: %{},
+            # Log mark at the start of the current step (blockers carry the
+            # server's warnings since).
+            step_mark: 0,
+            packets: 0
+
+  @type t :: %__MODULE__{}
+
+  # -- entry point ----------------------------------------------------------------------
+
+  @doc """
+  Play a character from creation. `config`:
+
+    * `:port` - the world listener
+    * `:account`, `:session_key`, `:email` - an account with a session key
+    * `:creation_id` - CharacterCreation row (race, class, sex, faction, start)
+    * `:class`, `:faction` - for the report and quest checks
+    * `:path` - 0 Soldier, 1 Settler, 2 Scientist, 3 Explorer
+    * `:mode` - `:strict` or `:fast`
+    * `:target_level` (15), `:time_budget_s` (3600)
+    * `:worlds` - the open worlds to play through, in order, after the start
+  """
+  def run(config) do
+    mark = LogCapture.mark()
+    now = now_ms()
+
+    s0 = %__MODULE__{
+      config: config,
+      report: Report.new(Map.drop(config, [:account, :session_key])),
+      account: config.account,
+      started_ms: now,
+      deadline_ms: now + config.time_budget_s * 1000,
+      last_progress_ms: now
+    }
+
+    Process.delete(:day_one_last)
+
+    s =
+      try do
+        s0
+        |> connect()
+        |> create_character()
+        |> enter_world()
+        |> play()
+      rescue
+        e ->
+          trace = Exception.format(:error, e, __STACKTRACE__)
+          IO.puts(trace)
+          s = Process.get(:day_one_last) || s0
+
+          report = Report.blocker(s.report, :crash, detail: Exception.message(e) |> String.slice(0, 500), logs: [String.slice(trace, 0, 1500)] ++ LogCapture.problems(mark))
+          %{s | report: Report.note(report, "run stopped by an exception")}
+      catch
+        :throw, {:day_one_budget, s} ->
+          note(s, "time budget (#{s.config.time_budget_s} s) spent during a step at level #{current_level(s)}: stopped")
+
+        kind, reason ->
+          s = Process.get(:day_one_last) || s0
+          %{s | report: Report.blocker(s.report, :crash, detail: "#{kind}: #{inspect(reason) |> String.slice(0, 500)}", logs: LogCapture.problems(mark))}
+      end
+
+    s = server_log_summary(s, mark)
+    content = safe(fn -> Knowledge.readiness(config.worlds, config.target_level, config.faction) end) || []
+    s = %{s | report: %{s.report | content: content}}
+    finish(s)
+  end
+
+  # The server's warnings and errors over the run, counted by [Tag], and its
+  # alerts (zone tick overruns, ...) as findings.
+  defp server_log_summary(s, mark) do
+    problems = LogCapture.problems(mark)
+
+    tags =
+      problems
+      |> Enum.map(fn text ->
+        case Regex.run(~r/^\[([A-Za-z]+)\]/, text) do
+          [_, tag] -> tag
+          _ -> "untagged"
+        end
+      end)
+      |> Enum.frequencies()
+
+    report = %{s.report | counters: Map.put(s.report.counters, :server_warnings_by_tag, tags)}
+
+    alerts =
+      problems
+      |> Enum.filter(&String.starts_with?(&1, "[Alert]"))
+      |> Enum.map(&Regex.replace(~r/[0-9.]+ ms/, &1, "N ms"))
+      |> Enum.frequencies()
+
+    report =
+      Enum.reduce(alerts, report, fn {text, n}, report ->
+        Enum.reduce(1..n, report, fn _, r -> Report.blocker(r, :server_alert, detail: text, logs: []) end)
+      end)
+
+    %{s | report: report}
+  end
+
+  defp finish(s) do
+    level = current_level(s)
+    s = %{s | level: level}
+    result = if level >= s.config.target_level, do: :reached_target, else: :stopped
+
+    character = %{
+      id: s.character_id,
+      level: level,
+      class: s.config.class,
+      faction: s.config.faction,
+      world: s.world,
+      deaths: s.deaths
+    }
+
+    report =
+      %{s.report | character: character}
+      |> Report.count(:client_packets_received, s.packets)
+      |> Report.finish(result, elapsed_s(s))
+
+    if s.client, do: TestClient.close(s.client)
+    report
+  end
+
+  # -- session --------------------------------------------------------------------------
+
+  defp connect(s) do
+    c = s.config
+
+    client =
+      c.port
+      |> TestClient.connect()
+      |> TestClient.record_failures()
+      # Every opcode is checked; a busy zone's stream (creature movement) is
+      # sampled so the oracle keeps up (see TestClient.oracle_sample/3).
+      |> TestClient.oracle_sample(200, 50)
+      |> TestClient.hello_realm(c.account.id, c.session_key, c.email)
+      |> TestClient.send_packet(:client_character_list, <<>>)
+      |> TestClient.expect(:server_character_list)
+      |> elem(0)
+
+    client = if Map.get(c, :oracle, true), do: client, else: %{client | oracle?: false}
+    %{s | client: client}
+  end
+
+  defp create_character(s) do
+    c = s.config
+    name = c[:name] || "Day#{rem(System.unique_integer([:positive]), 100_000_000)}"
+    s = send_msg(s, :client_character_create, Wire.character_create(c.creation_id, name, c.path))
+
+    case await(s, &match?({:server_character_create, _}, &1), 15_000) do
+      {s, {_, data}} ->
+        case Wire.character_created(data) do
+          {id, world, 3} when id > 0 ->
+            report = Report.note(s.report, "created #{name} (character #{id}) from CharacterCreation #{c.creation_id}; ServerCharacterCreate world #{world}")
+            %{s | character_id: id, guid: BezgelorCore.EntityId.player(id), report: report}
+
+          other ->
+            raise "character creation failed: #{inspect(other)}"
+        end
+
+      {_s, nil} ->
+        raise "no ServerCharacterCreate"
+    end
+  end
+
+  defp enter_world(s) do
+    s = send_msg(s, :client_character_select, Wire.character_select(s.character_id))
+    {s, _} = expect!(s, :server_player_create, 120_000)
+    character = BezgelorDb.Characters.get_character(s.character_id)
+    s = send_msg(s, :client_entered_world, Wire.entered_world(character.world_zone_id || 0))
+    {s, _} = expect!(s, :server_player_entered_world, 300_000)
+
+    s = %{
+      s
+      | world: character.world_id,
+        world_zone: character.world_zone_id || 0,
+        position: {character.location_x, character.location_y, character.location_z}
+    }
+
+    s = %{s | level: current_level(s)}
+    s = entered(s)
+    report = Report.level(s.report, s.level, elapsed_s(s))
+    %{s | report: report}
+  end
+
+  # After entering a world: record it, settle, refresh abilities; quests to
+  # hand in here can be tried again.
+  defp entered(s) do
+    {s, _} = pump(s, 1_500)
+    {here, rest} = Enum.split_with(s.deferred, fn {_q, w} -> w == s.world end)
+    s = %{s | deferred: Map.new(rest), given_up: Enum.reduce(here, s.given_up, fn {q, _}, acc -> MapSet.delete(acc, {:turn_in, q}) end)}
+    s = %{s | visited_worlds: Enum.uniq(s.visited_worlds ++ [s.world])}
+    s = %{s | report: Report.world(s.report, s.world, elapsed_s(s), current_level(s))}
+    refresh_abilities(s)
+  end
+
+  # -- packets --------------------------------------------------------------------------
+
+  defp send_msg(s, opcode, payload), do: %{s | client: TestClient.send_packet(s.client, opcode, payload)}
+
+  defp chat(s, text) do
+    s = send_msg(s, :client_chat, Wire.chat("!" <> text))
+    note_gm(s, text)
+  end
+
+  defp note_gm(s, text) do
+    if s.config.mode == :strict and not String.starts_with?(text, "tele"),
+      do: raise("strict mode used a GM command: #{text}")
+
+    %{s | report: Report.count(s.report, :gm_commands)}
+  end
+
+  # Receive for `ms`, take what came: global handling (oracle failures, deaths,
+  # loot, world changes, level), returns {s, packets}.
+  defp pump(s, ms) do
+    # Past the budget (plus a minute's grace for the step in hand): stop here,
+    # whatever the step, rather than overrun.
+    if now_ms() > s.deadline_ms + 60_000, do: throw({:day_one_budget, s})
+
+    {client, packets} = TestClient.collect(s.client, ms)
+    client = TestClient.clear(client)
+    {client, failures} = TestClient.take_failures(client)
+    s = %{s | client: client, packets: s.packets + length(packets)}
+
+    {recent, seq} =
+      Enum.reduce(packets, {s.recent, s.pkt_seq}, fn {op, data}, {acc, n} -> {[{n + 1, op, data} | acc], n + 1} end)
+
+    s = %{s | recent: Enum.take(recent, 4000), pkt_seq: seq}
+    s = Enum.reduce(failures, s, &oracle_failure(&2, &1))
+    s = Enum.reduce(packets, s, &handle_packet(&2, &1))
+    Process.put(:day_one_last, s)
+    {s, packets}
+  end
+
+  # Pump until a packet matches `pred` (also among the ones just taken).
+  defp await(s, pred, timeout) do
+    deadline = now_ms() + timeout
+    do_await(s, pred, deadline)
+  end
+
+  # The same, also matching packets received since packet mark `since`
+  # (`s.pkt_seq` taken earlier), which nested pumps may already have taken.
+  defp await_since(s, since, pred, timeout) do
+    case seen(s, since, pred) do
+      nil -> await(s, pred, timeout)
+      found -> {s, found}
+    end
+  end
+
+  defp seen(s, since, pred) do
+    Enum.find_value(s.recent, fn {n, op, data} -> if n > since and pred.({op, data}), do: {op, data} end)
+  end
+
+  defp do_await(s, pred, deadline) do
+    {s, packets} = pump(s, 150)
+
+    case Enum.find(packets, pred) do
+      nil -> if now_ms() >= deadline, do: {s, nil}, else: do_await(s, pred, deadline)
+      found -> {s, found}
+    end
+  end
+
+  defp expect!(s, opcode, timeout) do
+    case await(s, &match?({^opcode, _}, &1), timeout) do
+      {s, {_, data}} -> {s, data}
+      {_s, nil} -> raise "no #{opcode} within #{timeout} ms"
+    end
+  end
+
+  defp oracle_failure(s, {name, payload, reason}) do
+    kind = if is_atom(name), do: :oracle_rejected, else: :unknown_opcode
+
+    blocker(s, kind,
+      detail: "#{inspect(name)}: #{inspect(reason) |> String.slice(0, 300)}",
+      logs: ["payload #{Base.encode16(binary_part(payload, 0, min(byte_size(payload), 64)))}"]
+    )
+  end
+
+  defp handle_packet(s, {:server_loot_notify, data}) do
+    {owner, items} = Wire.loot_notify(data)
+    mine = Enum.filter(items, & &1.can_loot)
+    s = %{s | report: Report.count(s.report, :loot_offered, length(mine))}
+    if mine == [], do: s, else: %{s | loot: s.loot ++ [{owner, mine}]}
+  end
+
+  defp handle_packet(s, {:server_spell_cast_result, data}) do
+    <<cast_id::little-32, _::bits>> = data
+    {:ok, _spell, r} = BezgelorProtocol.PacketReader.read_bits(BezgelorProtocol.PacketReader.new(binary_part(data, 4, byte_size(data) - 4)), 18)
+    {:ok, result, _} = BezgelorProtocol.PacketReader.read_bits(r, 9)
+    s = %{s | report: Report.count(s.report, :"cast_refused_0x#{Integer.to_string(result, 16)}")}
+
+    case Map.pop(s.cast_slots, cast_id) do
+      {nil, _} ->
+        s
+
+      {slot, rest} ->
+        # Global cooldown: soon; spell cooldown or no charges: a while; resources and the rest: a little.
+        wait = case result do
+          0x0E -> 300
+          r when r in [0x0F, 0xB6] -> 4_000
+          _ -> 1_500
+        end
+
+        %{s | cast_slots: rest, ready_at: Map.put(s.ready_at, slot, now_ms() + wait)}
+    end
+  end
+
+  defp handle_packet(s, {:server_action_set, data}) do
+    case Wire.action_set(data) do
+      %{spec: 0, result: 1, abilities: abilities} -> %{s | las: for({slot, id} <- abilities, slot < 8, do: id)}
+      _ -> s
+    end
+  end
+
+  defp handle_packet(s, {:server_loot_grant, _}), do: %{s | report: Report.count(s.report, :loot_granted)}
+
+  # A cast of ours started: its ability is on cooldown (Spell4 cooldown) and
+  # the next press waits for its cast time.
+  defp handle_packet(s, {:server_spell_start, data}) do
+    s = %{s | report: Report.count(s.report, :spells_started)}
+    r = BezgelorProtocol.PacketReader.new(data)
+    {:ok, _cast, r} = BezgelorProtocol.PacketReader.read_uint32(r)
+    {:ok, spell4, r} = BezgelorProtocol.PacketReader.read_bits(r, 18)
+    {:ok, root, r} = BezgelorProtocol.PacketReader.read_bits(r, 18)
+    {:ok, _parent, r} = BezgelorProtocol.PacketReader.read_bits(r, 18)
+    {:ok, caster, _} = BezgelorProtocol.PacketReader.read_uint32(r)
+
+    # Only our own top-level casts (not procs, passives' pulses or others' spells).
+    with true <- caster == s.guid and root in [0, spell4],
+         {:ok, spell} <- BezgelorData.Store.get(:spells, spell4),
+         slot when is_integer(slot) <- Enum.find_index(s.abilities, &(&1 == spell.base_spell_id)) do
+      now = now_ms()
+      %{s | ready_at: Map.put(s.ready_at, slot, now + (spell.cooldown || 0)), busy_until: now + max(spell.cast_time || 0, 600)}
+    else
+      _ -> s
+    end
+  end
+  defp handle_packet(s, {:server_combat_log, _}), do: %{s | report: Report.count(s.report, :combat_log_entries)}
+
+  defp handle_packet(s, {:server_resurrection_show, _}) do
+    s = %{s | deaths: s.deaths + 1, report: Report.count(s.report, :deaths)}
+    send_msg(s, :client_resurrect_accept, Wire.resurrect_accept(s.guid, 1))
+  end
+
+  defp handle_packet(s, {:server_change_world, _}) do
+    Process.put(:day_one_change_world, true)
+    s
+  end
+
+  defp handle_packet(s, {:server_quest_state_change, data}) do
+    {quest, state} = Wire.quest_state(data)
+
+    case state do
+      @achieved -> report_quest(s, quest, :achieved)
+      _ -> s
+    end
+  end
+
+  defp handle_packet(s, {:server_chat, data}) do
+    case Wire.chat_text(data) do
+      text when is_binary(text) ->
+        if String.contains?(text, ["Unknown command", "Usage", "permission", "not found", "not a valid"]),
+          do: blocker(s, :gm_command_refused, detail: text),
+          else: s
+
+      _ ->
+        s
+    end
+  end
+
+  defp handle_packet(s, _), do: s
+
+  # A world change the bot didn't ask for (a spell's teleport): finish loading.
+  defp settle_world_change(s) do
+    if Process.delete(:day_one_change_world) do
+      s = send_msg(s, :client_entered_world, Wire.entered_world(0))
+      {s, _} = expect!(s, :server_player_entered_world, 300_000)
+      s = locate(s)
+      entered(s)
+    else
+      s
+    end
+  end
+
+  # Which world the player is in now, and where.
+  defp locate(s) do
+    found =
+      Enum.find_value(BezgelorWorld.Zone.InstanceSupervisor.list_instances(), fn {world, instance, _pid} ->
+        case safe(fn -> Instance.get_entity({world, instance}, s.guid) end) do
+          {:ok, entity} -> {world, entity.position}
+          _ -> nil
+        end
+      end)
+
+    case found do
+      {world, position} -> %{s | world: world, position: position}
+      nil -> s
+    end
+  end
+
+  # -- reading the world ------------------------------------------------------------------
+
+  defp zone(s), do: {s.world, 1}
+
+  defp me(s) do
+    case safe(fn -> Instance.get_entity(zone(s), s.guid) end) do
+      {:ok, entity} -> entity
+      _ -> nil
+    end
+  end
+
+  defp current_level(s) do
+    case me(s) do
+      %{level: level} when is_integer(level) -> level
+      _ -> s.level
+    end
+  end
+
+  defp quest_log(s), do: QuestLog.new(Store.impl().load(s.character_id))
+
+  defp quest_state(log, quest_id), do: QuestLog.quest_state(log, quest_id)
+
+  defp creatures_near(s, position, range, include_dead \\ false) do
+    safe(fn -> Instance.creatures_in_range(zone(s), position, range, include_dead) end) || []
+  end
+
+  defp creature(s, guid), do: safe(fn -> Instance.get_creature(zone(s), guid) end)
+
+  defp alive?(nil), do: false
+  defp alive?(c), do: not BezgelorCore.AI.dead?(c.ai) and c.entity.health > 0
+
+  # The Ability list in bag index order, as the connection keeps it (casts name a
+  # bag index; level-ups append).
+  defp refresh_abilities(s) do
+    case connection_session(s) do
+      %{abilities: abilities} when is_list(abilities) -> %{s | abilities: abilities}
+      _ -> s
+    end
+  end
+
+  defp connection_session(s) do
+    with %{connection_pid: pid} when is_pid(pid) <- BezgelorWorld.WorldManager.get_session_by_character(s.character_id),
+         %{session_data: session} <- :sys.get_state(pid, 5_000) do
+      session
+    else
+      other ->
+        _ = other
+        nil
+    end
+  catch
+    _, _ -> nil
+  end
+
+  # -- moving ---------------------------------------------------------------------------
+
+  # Walk (ClientEntityCommand SetPosition) to a point of this world, facing `face`.
+  defp move_to(s, position, face \\ nil) do
+    yaw =
+      case face do
+        nil -> nil
+        {fx, _, fz} -> yaw_towards(position, {fx, 0.0, fz})
+      end
+
+    time = rem(now_ms() - s.started_ms, 4_000_000_000)
+    s = send_msg(s, :client_entity_command, Wire.move(time, position, yaw))
+    %{s | position: position}
+  end
+
+  defp yaw_towards({x, _, z}, {tx, _, tz}), do: :math.atan2(-(tx - x), -(tz - z))
+
+  # Travel to a point, in this world or another (GM teleport for other worlds
+  # and long distances; travel isn't content).
+  defp travel(s, world, position) do
+    s = settle_world_change(s)
+
+    cond do
+      world != s.world ->
+        teleport(s, world, position)
+
+      Knowledge.distance(s.position, position) > 600 ->
+        teleport(s, world, position)
+
+      true ->
+        s = step_towards(s, position)
+        {s, _} = pump(s, 250)
+        zone_check(s)
+    end
+  end
+
+  # The client reports the WorldZone it walks into (ClientZoneChange): path
+  # episodes, EnterZone objectives and communicator calls follow it.
+  defp zone_check(s) do
+    case Knowledge.area_at(s.world, s.position) do
+      area when is_integer(area) and area != s.world_zone ->
+        s = send_msg(s, :client_zone_change, Wire.zone_change(s.world_zone || 0, area))
+        {s, _} = pump(s, 200)
+        %{s | world_zone: area, report: Report.count(s.report, :zone_changes)}
+
+      _ ->
+        s
+    end
+  end
+
+  # Hops of at most 60 units, so the zone sees the way (areas, visibility).
+  defp step_towards(s, target) do
+    d = Knowledge.distance(s.position, target)
+
+    if d <= 60 do
+      move_to(s, target)
+    else
+      {x, y, z} = s.position
+      {tx, ty, tz} = target
+      f = 60 / d
+      s = move_to(s, {x + (tx - x) * f, y + (ty - y) * f, z + (tz - z) * f})
+      {s, _} = pump(s, 30)
+      step_towards(s, target)
+    end
+  end
+
+  defp teleport(s, world, {x, y, z}) do
+    s = %{s | report: Report.count(s.report, :teleports)}
+    since = s.pkt_seq
+    s = send_msg(s, :client_chat, Wire.chat("!teleport coordinates #{f(x)} #{f(y + 1.0)} #{f(z)} #{world}"))
+
+    case await(s, &match?({:server_change_world, _}, &1), 45_000) do
+      {s, {_, _}} ->
+        Process.delete(:day_one_change_world)
+        s = send_msg(s, :client_entered_world, Wire.entered_world(0))
+        {s, _} = expect!(s, :server_player_entered_world, 300_000)
+        s = %{s | world: world, position: {x, y + 1.0, z}}
+        s = if world in s.visited_worlds, do: refresh_abilities(elem(pump(s, 500), 0)), else: entered(s)
+        zone_check(s)
+
+      {s, nil} ->
+        replies =
+          for {n, op, data} <- s.recent, n > since, op in [:server_chat, :server_generic_error],
+              do: if(op == :server_chat, do: Wire.chat_text(data), else: "ServerGenericError #{Base.encode16(data)}")
+
+        blocker(s, :teleport_failed, detail: "no ServerChangeWorld for world #{world} #{inspect({x, y, z})}; server said #{inspect(replies)}")
+    end
+  end
+
+  defp f(n), do: :erlang.float_to_binary(n * 1.0, decimals: 2)
+
+  # -- the main loop ------------------------------------------------------------------------
+
+  defp play(s) do
+    s = settle_world_change(s)
+    s = maybe_level_up(s)
+    level = current_level(s)
+
+    cond do
+      level >= s.config.target_level ->
+        note(s, "reached level #{level}")
+
+      now_ms() > s.deadline_ms ->
+        note(s, "time budget (#{s.config.time_budget_s} s) spent at level #{level}")
+
+      true ->
+        case next_step(s) do
+          {:ok, s} -> play(s)
+          {:done, s} -> s
+        end
+    end
+  end
+
+  # One thing to do: turn in, work on a quest, pick up quests, move on.
+  defp next_step(s) do
+    s = %{s | step_mark: LogCapture.mark()}
+    log = quest_log(s)
+    s = %{s | level: current_level(s)}
+    s = recover(s)
+
+    s = if s.config.mode == :fast, do: fast_catch_up(s, log), else: s
+
+    cond do
+      (q = turn_in_candidate(s, log)) != nil -> {:ok, turn_in(s, q)}
+      (q = work_candidate(s, log)) != nil -> {:ok, work_on(s, q, log)}
+      (offer = accept_candidate(s, log)) != nil -> {:ok, accept(s, offer)}
+      true -> move_on(s, log)
+    end
+  end
+
+  # Not dead, health back before the next fight.
+  defp recover(s) do
+    case me(s) do
+      %{health: h, max_health: m} when m > 0 and h < m * 0.5 ->
+        {s, _} = pump(s, 3_000)
+        if now_ms() < s.deadline_ms, do: recover_wait(s, 8), else: s
+
+      _ ->
+        s
+    end
+  end
+
+  defp recover_wait(s, 0), do: s
+
+  defp recover_wait(s, n) do
+    case me(s) do
+      %{health: h, max_health: m} when m > 0 and h < m * 0.8 ->
+        {s, _} = pump(s, 2_000)
+        recover_wait(s, n - 1)
+
+      _ ->
+        s
+    end
+  end
+
+  # -- quests: what to do ---------------------------------------------------------------------
+
+  defp active(log), do: QuestLog.active(log)
+
+  defp turn_in_candidate(s, log) do
+    log
+    |> active()
+    |> Enum.filter(&(&1.state == @achieved and not MapSet.member?(s.given_up, {:turn_in, &1.id})))
+    |> Enum.sort_by(& &1.id)
+    |> List.first()
+  end
+
+  defp work_candidate(s, log) do
+    log
+    |> active()
+    |> Enum.filter(&(&1.state == @accepted and not MapSet.member?(s.given_up, &1.id)))
+    |> Enum.sort_by(fn q -> {quest_level_of(q.id), q.id} end)
+    |> List.first()
+  end
+
+  defp quest_level_of(quest_id) do
+    case Knowledge.info(quest_id) do
+      nil -> 99
+      info -> quest_level(info)
+    end
+  end
+
+  defp quest_level(info), do: BezgelorWorld.Quest.Info.field(info, :conLevel)
+
+  # The nearest quest this character may take, offered by a creature of this world.
+  defp accept_candidate(s, log) do
+    ctx = prerequisite_ctx(s)
+
+    Knowledge.quests_offered(s.world)
+    |> Enum.filter(fn {quest_id, _givers} ->
+      not MapSet.member?(s.given_up, {:accept, quest_id}) and
+        quest_state(log, quest_id) in [nil, 5, 6] and
+        eligible?(log, quest_id, ctx)
+    end)
+    |> Enum.map(fn {quest_id, givers} ->
+      {cid, pos} = Enum.min_by(givers, fn {_c, p} -> Knowledge.distance(p, s.position) end)
+      info = Knowledge.info(quest_id)
+      {quest_id, cid, pos, quest_level(info)}
+    end)
+    |> Enum.sort_by(fn {_q, _c, pos, level} -> {level, Knowledge.distance(pos, s.position)} end)
+    |> List.first()
+  end
+
+  defp prerequisite_ctx(s) do
+    %{level: s.level, race: s.config.race, class: s.config.class, faction: s.config.faction, meets_prerequisite: fn id -> prerequisite_met?(s, id) end}
+  end
+
+  defp prerequisite_met?(s, id) do
+    BezgelorWorld.Spell.Prerequisite.met?(id, %{race: s.config.race, class: s.config.class, level: s.level, quests: quest_log(s)})
+  rescue
+    _ -> true
+  end
+
+  defp eligible?(log, quest_id, ctx) do
+    case Knowledge.info(quest_id) do
+      nil ->
+        false
+
+      info ->
+        # Skip contracts, dailies and tradeskill quests (not the levelling chain).
+        repeat = BezgelorWorld.Quest.Info.repeat_period(info)
+        type = BezgelorWorld.Quest.Info.field(info, :type)
+
+        repeat == 0 and type != 5 and not BezgelorWorld.Quest.Info.contract?(info) and
+          QuestLog.meets_prerequisites?(log, info, ctx)
+    end
+  rescue
+    _ -> false
+  end
+
+  # -- quests: doing --------------------------------------------------------------------------
+
+  defp accept(s, {quest_id, giver_cid, giver_pos, level}) do
+    title = Knowledge.title(quest_id)
+    mark = LogCapture.mark()
+    s = %{s | report: Report.quest(s.report, quest_id, :offered, %{title: title, level: level})}
+    s = travel(s, s.world, near(giver_pos, s.position, 3.0))
+
+    case find_unit(s, giver_cid, giver_pos, 40.0) do
+      nil ->
+        s
+        |> blocker(:no_spawn, quest: quest_id, quest_title: title, detail: "quest giver #{giver_cid} (#{Knowledge.creature_name(giver_cid)}) not found live near #{inspect(round_pos(giver_pos))}")
+        |> give_up({:accept, quest_id})
+
+      unit ->
+        s = move_to(s, near(unit.entity.position, s.position, 3.0), unit.entity.position)
+        s = send_msg(s, :client_entity_interact, Wire.interact(unit.entity.guid))
+        {s, dialog} = await(s, &match?({:server_dialog_start, _}, &1), 12_000)
+        s = if dialog, do: s, else: blocker(s, :no_dialog, quest: quest_id, detail: "no ServerDialogStart from #{giver_cid}")
+        s = send_msg(s, :client_quest_accept, Wire.quest_accept(quest_id))
+
+        case await(s, &quest_state?(&1, quest_id, [@accepted, @achieved]), 15_000) do
+          {s, {_, _}} ->
+            s = %{s | report: Report.quest(s.report, quest_id, :accepted), last_progress_ms: now_ms()}
+            maybe_auto_complete(s, quest_id, unit)
+
+          {s, nil} ->
+            s
+            |> blocker(:accept_refused, quest: quest_id, quest_title: title, detail: "no ServerQuestStateChange Accepted from #{Knowledge.creature_name(giver_cid)} (#{giver_cid})", logs: LogCapture.problems(mark))
+            |> give_up({:accept, quest_id})
+        end
+    end
+  end
+
+  # Quests without objectives are achieved at once: hand them in while there.
+  defp maybe_auto_complete(s, _quest_id, _unit), do: s
+
+  defp turn_in(s, %{id: quest_id}) do
+    title = Knowledge.title(quest_id)
+    mark = LogCapture.mark()
+
+    case receiver_location(s, quest_id) do
+      :communicator ->
+        complete(s, quest_id, title, true, mark)
+
+      {:world, world} ->
+        # Handed in where the story goes on: when the bot gets there.
+        note(s, "#{quest_id} #{inspect(title)} is turned in in world #{world}")
+        |> give_up({:turn_in, quest_id})
+        |> Map.update!(:deferred, &Map.put(&1, quest_id, world))
+
+      :none ->
+        others = BezgelorWorld.Quest.Relations.receivers(quest_id)
+
+        blocker(s, :no_receiver, quest: quest_id, quest_title: title,
+          detail: "receivers #{inspect(others)} (#{Enum.map_join(others, ", ", &inspect(Knowledge.creature_name(&1)))}) have no spawn in any world played (#{inspect(s.config.worlds)}) and the quest can't be turned in by communicator"
+        )
+        |> give_up({:turn_in, quest_id})
+
+      {:here, cid, pos} ->
+        s = travel(s, s.world, near(pos, s.position, 3.0))
+
+        case find_unit(s, cid, pos, 40.0) do
+          nil ->
+            blocker(s, :no_spawn, quest: quest_id, quest_title: title, detail: "receiver #{cid} (#{Knowledge.creature_name(cid)}) not found live near #{inspect(round_pos(pos))}")
+            |> give_up({:turn_in, quest_id})
+
+          unit ->
+            s = move_to(s, near(unit.entity.position, s.position, 3.0), unit.entity.position)
+            s = send_msg(s, :client_entity_interact, Wire.interact(unit.entity.guid))
+            {s, _} = await(s, &match?({:server_dialog_start, _}, &1), 10_000)
+            complete(s, quest_id, title, false, mark)
+        end
+    end
+  end
+
+  # Where a quest is handed in: a receiver spawned in this world, else in
+  # another world played, else by communicator (Quest2 flag 0x08).
+  defp receiver_location(s, quest_id) do
+    here = Knowledge.receivers_in(s.world, quest_id)
+    info = Knowledge.info(quest_id)
+    communicator? = info != nil and BezgelorWorld.Quest.Info.communicator_received?(info)
+
+    cond do
+      here != [] ->
+        {cid, pos} = Enum.min_by(here, fn {_c, p} -> Knowledge.distance(p, s.position) end)
+        {:here, cid, pos}
+
+      communicator? ->
+        :communicator
+
+      (world = Enum.find(s.config.worlds, &(Knowledge.receivers_in(&1, quest_id) != []))) != nil ->
+        {:world, world}
+
+      true ->
+        :none
+    end
+  end
+
+  defp complete(s, quest_id, title, communicator, mark) do
+    reward = choose_reward(s, quest_id)
+    s = send_msg(s, :client_quest_complete, Wire.quest_complete(quest_id, reward, communicator))
+
+    case await(s, &quest_state?(&1, quest_id, [@completed]), 15_000) do
+      {s, {_, _}} ->
+        s = %{s | report: Report.quest(s.report, quest_id, :completed, %{title: title}), last_progress_ms: now_ms()}
+        s = %{s | report: Report.count(s.report, :quests_completed)}
+        s |> vacuum() |> equip_upgrades()
+
+      {s, nil} ->
+        blocker(s, :turn_in_refused, quest: quest_id, quest_title: title, detail: "no ServerQuestStateChange Completed", logs: LogCapture.problems(mark))
+        |> give_up({:turn_in, quest_id})
+    end
+  end
+
+  # A reward the class can use, when the quest offers a choice.
+  defp choose_reward(s, quest_id) do
+    case Knowledge.info(quest_id) do
+      nil ->
+        0
+
+      info ->
+        choices = info.rewards |> Map.values() |> Enum.filter(&(Map.get(&1, :flags, 0) != 0)) |> Enum.sort_by(& &1.id)
+
+        usable =
+          Enum.find(choices, fn r ->
+            Map.get(r, :quest2RewardTypeId) == 1 and usable_item?(s, r.objectId)
+          end)
+
+        case usable || List.first(choices) do
+          nil -> 0
+          r -> r.id
+        end
+    end
+  end
+
+  defp quest_state?({:server_quest_state_change, data}, quest_id, states) do
+    {q, state} = Wire.quest_state(data)
+    q == quest_id and state in states
+  end
+
+  defp quest_state?(_, _, _), do: false
+
+  defp report_quest(s, quest_id, event), do: %{s | report: Report.quest(s.report, quest_id, event)}
+
+  # Work on the first objective of the quest that isn't done (in order: the
+  # sequential ones gate the rest).
+  defp work_on(s, quest, log) do
+    info = Knowledge.info(quest.id)
+    title = Knowledge.title(quest.id)
+
+    open =
+      info.objectives
+      |> Enum.with_index()
+      |> Enum.reject(fn {o, i} -> done?(o, Enum.at(quest.objectives, i, 0)) end)
+      |> Enum.reject(fn {o, i} -> MapSet.member?(s.given_up, {quest.id, i}) or optional?(o) end)
+
+    case open do
+      [] ->
+        # Only optional or given-up objectives left and still not achieved.
+        stuck = for {o, i} <- Enum.with_index(info.objectives), not done?(o, Enum.at(quest.objectives, i, 0)), do: {o, i}
+
+        s
+        |> blocker(:quest_not_achieved, quest: quest.id, quest_title: title, detail: "objectives left: #{Enum.map_join(stuck, ", ", fn {o, i} -> "##{i} #{o.id} (type #{o.type})" end)}")
+        |> give_up(quest.id)
+
+      [{objective, index} | _] ->
+        _ = log
+        attempt(s, quest, info, title, objective, index)
+    end
+  end
+
+  defp optional?(o), do: Bitwise.band(o.flags, 0x20) != 0
+  defp done?(o, progress), do: progress >= BezgelorWorld.Quest.Info.max_progress(o)
+
+  # Try an objective once more; after three attempts without progress, give up on it.
+  defp attempt(s, quest, _info, title, objective, index) do
+    key = {quest.id, index}
+    before = progress_of(s, quest.id, index)
+    mark = LogCapture.mark()
+    plan = Knowledge.plan(objective)
+    started = now_ms()
+    s = do_objective(s, quest, objective, index, plan)
+    after_progress = progress_of(s, quest.id, index)
+    s = %{s | report: Report.count(s.report, :objective_attempts)}
+
+    if after_progress > before or quest_state(quest_log(s), quest.id) != @accepted do
+      %{s | attempts: Map.delete(s.attempts, key), last_progress_ms: now_ms()}
+    else
+      n = Map.get(s.attempts, key, 0) + 1
+      s = %{s | attempts: Map.put(s.attempts, key, n)}
+
+      if n >= 3 or match?({:unsupported, _}, plan) do
+        detail = "#{describe_plan(plan)}; objective text: #{Knowledge.objective_text(objective.id) |> inspect()}; progress #{after_progress}/#{BezgelorWorld.Quest.Info.max_progress(objective)} after #{n} attempts (#{div(now_ms() - started, 1000)} s last)"
+        kind = if match?({:unsupported, _}, plan), do: :unsupported_objective, else: :objective_stuck
+
+        s
+        |> blocker(kind, quest: quest.id, quest_title: title, objective: objective.id, objective_type: objective.type, detail: detail, logs: LogCapture.problems(mark))
+        |> give_up(key)
+        |> then(fn s -> if Bitwise.band(objective.flags, 0x02) != 0, do: give_up(s, quest.id), else: s end)
+      else
+        s
+      end
+    end
+  end
+
+  defp progress_of(s, quest_id, index) do
+    case Map.get(quest_log(s).quests, quest_id) do
+      nil -> 0
+      %{state: state} when state in [@achieved, @completed] -> 1_000_000
+      q -> Enum.at(q.objectives, index, 0)
+    end
+  end
+
+  defp describe_plan({kind, list}) when is_list(list), do: "#{kind} #{inspect(Enum.take(list, 8))}"
+  defp describe_plan(plan), do: inspect(plan)
+
+  # -- objectives ---------------------------------------------------------------------------
+
+  defp do_objective(s, quest, objective, index, {:kill, ids}), do: kill_for(s, quest, objective, index, ids)
+
+  defp do_objective(s, quest, objective, index, {:activate, ids}), do: use_for(s, quest, objective, index, ids, :activate)
+
+  defp do_objective(s, quest, objective, index, {:talk, ids}), do: use_for(s, quest, objective, index, ids, :talk)
+
+  defp do_objective(s, _quest, _objective, _index, {:location, places}) do
+    Enum.reduce(places, s, fn {world, pos}, s ->
+      s = travel(s, world, pos)
+      {s, _} = pump(s, 600)
+      s
+    end)
+  end
+
+  defp do_objective(s, quest, _objective, _index, {:zone, zone_id}) do
+    case Knowledge.place_in_zone(s.world, zone_id) do
+      nil ->
+        blocker(s, :no_place, quest: quest.id, detail: "no marker or spawn in WorldZone #{zone_id} of world #{s.world}")
+
+      pos ->
+        s = travel(s, s.world, pos)
+        s = send_msg(s, :client_zone_change, Wire.zone_change(s.world_zone, zone_id))
+        {s, _} = pump(s, 800)
+        %{s | world_zone: zone_id}
+    end
+  end
+
+  defp do_objective(s, quest, objective, _index, {:spell, spell4_id, ids}) do
+    base = spell_base(spell4_id)
+
+    case Enum.find_index(s.abilities, &(&1 == base)) do
+      nil ->
+        blocker(s, :spell_not_known, quest: quest.id, objective: objective.id, detail: "SpellSuccess needs Spell4 #{spell4_id} (base #{inspect(base)}), not in the ability list")
+
+      bag_index ->
+        target =
+          case nearest_live(s, ids, 400.0) do
+            nil -> 0
+            c -> c.entity.guid
+          end
+
+        s = if target != 0, do: approach(s, creature(s, target)), else: s
+        s = cast(s, bag_index, target)
+        {s, _} = pump(s, 2_000)
+        s
+    end
+  end
+
+  defp do_objective(s, _quest, _objective, _index, {:quest, _quest_id}), do: s
+
+  defp do_objective(s, quest, objective, _index, {:event, data}),
+    do: blocker(s, :event_objective, quest: quest.id, objective: objective.id, detail: "CompleteEvent #{data}: public event objective")
+
+  defp do_objective(s, _quest, _objective, _index, {:unsupported, _}), do: s
+
+  defp spell_base(spell4_id) do
+    case BezgelorData.Store.get(:spells, spell4_id) do
+      {:ok, spell} -> Map.get(spell, :base_spell_id) || Map.get(spell, :spell4BaseIdBaseSpell)
+      :error -> nil
+    end
+  end
+
+  # Kill creatures of `ids` until the objective moves (up to its count, within a budget).
+  defp kill_for(s, quest, objective, index, ids) do
+    budget = now_ms() + objective_budget(s)
+    needed = BezgelorWorld.Quest.Info.max_progress(objective)
+    kill_loop(s, quest, objective, index, ids, needed, budget, 0)
+  end
+
+  defp kill_loop(s, quest, objective, index, ids, needed, budget, kills) do
+    progress = progress_of(s, quest.id, index)
+
+    cond do
+      progress >= needed -> s
+      now_ms() > budget -> s
+      kills >= 30 -> s
+      true ->
+        case target_for(s, quest, objective, ids) do
+          {:error, s} ->
+            s
+
+          {:ok, s, target} ->
+            s = fight(s, target)
+            s = s |> vacuum() |> equip_upgrades() |> manage_bags()
+            kill_loop(s, quest, objective, index, ids, needed, budget, kills + 1)
+        end
+    end
+  end
+
+  # A live creature of `ids`: near the objective's markers, else the nearest spawn.
+  defp target_for(s, quest, objective, ids) do
+    ids = Enum.uniq(ids)
+
+    case nearest_live(s, ids, 150.0) do
+      nil ->
+        {all_spawns, spawns} = live_spawns(s, ids)
+        markers = for {w, p} <- Knowledge.locations(objective), w == s.world, do: p
+
+        places =
+          case markers do
+            [] -> spawns |> Enum.map(fn {_c, sp} -> sp.position end) |> Enum.sort_by(&Knowledge.distance(&1, s.position)) |> Enum.take(6)
+            _ -> markers
+          end
+
+        cond do
+          all_spawns != [] and spawns == [] ->
+            {:error, not_spawned(s, quest, objective, all_spawns)}
+
+          spawns == [] and markers == [] ->
+            {:error, blocker(s, :no_spawn, quest: quest.id, objective: objective.id, detail: "no spawn of #{inspect(Enum.take(ids, 8))} (#{Enum.map_join(Enum.take(ids, 3), ", ", &inspect(Knowledge.creature_name(&1)))}) in world #{s.world}")}
+
+          true ->
+            search(s, places, ids, quest, objective)
+        end
+
+      c ->
+        {:ok, s, c}
+    end
+  end
+
+  # Spawns of `ids` in this world, and the ones the server makes.
+  defp live_spawns(s, ids) do
+    all = Knowledge.spawns_of(s.world, ids)
+    {all, Enum.filter(all, fn {_c, sp} -> sp.live end)}
+  end
+
+  defp not_spawned(s, quest, objective, all_spawns) do
+    types = all_spawns |> Enum.map(fn {_c, sp} -> sp.entity_type end) |> Enum.uniq()
+    ids = all_spawns |> Enum.map(&elem(&1, 0)) |> Enum.uniq()
+
+    blocker(s, :object_not_spawned,
+      quest: quest.id,
+      objective: objective.id,
+      detail: "#{inspect(ids)} (#{Enum.map_join(Enum.take(ids, 3), ", ", &inspect(Knowledge.creature_name(&1)))}) are only object spawns of entity types #{inspect(types)} (5 HarvestUnit, 10 Simple, ...), which the zone doesn't make"
+    )
+  end
+
+  defp search(s, [], ids, quest, objective) do
+    # All spawns dead or missing: wait a little for respawns once.
+    {s, _} = pump(s, 5_000)
+
+    case nearest_live(s, ids, 150.0) do
+      nil -> {:error, blocker(s, :no_live_target, quest: quest.id, objective: objective.id, detail: "no live #{inspect(Enum.take(ids, 8))} near their spawns in world #{s.world}")}
+      c -> {:ok, s, c}
+    end
+  end
+
+  defp search(s, [place | rest], ids, quest, objective) do
+    s = travel(s, s.world, place)
+
+    case nearest_live(s, ids, 150.0) do
+      nil -> search(s, rest, ids, quest, objective)
+      c -> {:ok, s, c}
+    end
+  end
+
+  defp nearest_live(s, ids, range) do
+    set = MapSet.new(ids)
+
+    s
+    |> creatures_near(s.position, range)
+    |> Enum.filter(&(MapSet.member?(set, &1.entity.creature_id) and alive?(&1)))
+    |> Enum.min_by(&Knowledge.distance(&1.entity.position, s.position), fn -> nil end)
+  end
+
+  defp find_unit(s, creature_id, position, range) do
+    s
+    |> creatures_near(position, range, true)
+    |> Enum.filter(&(&1.entity.creature_id == creature_id))
+    |> Enum.min_by(&Knowledge.distance(&1.entity.position, position), fn -> nil end)
+  end
+
+  # Use (activate) or talk to creatures of `ids` until the objective moves.
+  defp use_for(s, quest, objective, index, ids, how) do
+    budget = now_ms() + objective_budget(s)
+    needed = BezgelorWorld.Quest.Info.max_progress(objective)
+    use_loop(s, quest, objective, index, ids, how, needed, budget, MapSet.new())
+  end
+
+  defp use_loop(s, quest, objective, index, ids, how, needed, budget, used) do
+    progress = progress_of(s, quest.id, index)
+
+    cond do
+      progress >= needed or now_ms() > budget or MapSet.size(used) >= 25 ->
+        s
+
+      true ->
+        case usable_target(s, quest, objective, ids, used) do
+          {:error, s} ->
+            s
+
+          {:ok, s, c} ->
+            s = approach(s, c)
+            s = use_unit(s, c, how)
+
+            # Not an object and nothing moved: a creature to defeat ("free",
+            # "rescue" and escort objectives also count kills).
+            s =
+              if how == :activate and progress_of(s, quest.id, index) == progress and alive?(creature(s, c.entity.guid)) and
+                   not Knowledge.activatable?(c.entity.creature_id),
+                 do: fight(s, c),
+                 else: s
+
+            use_loop(s, quest, objective, index, ids, how, needed, budget, MapSet.put(used, c.entity.guid))
+        end
+    end
+  end
+
+  defp usable_target(s, quest, objective, ids, used) do
+    set = MapSet.new(ids)
+
+    near =
+      s
+      |> creatures_near(s.position, 150.0)
+      |> Enum.filter(&(MapSet.member?(set, &1.entity.creature_id) and not MapSet.member?(used, &1.entity.guid)))
+      |> Enum.min_by(&Knowledge.distance(&1.entity.position, s.position), fn -> nil end)
+
+    case near do
+      nil ->
+        {all_spawns, spawns} = live_spawns(s, ids)
+
+        far =
+          spawns
+          |> Enum.map(fn {_c, sp} -> sp.position end)
+          |> Enum.sort_by(&Knowledge.distance(&1, s.position))
+          |> Enum.find(fn p -> Knowledge.distance(p, s.position) > 100 end)
+
+        cond do
+          all_spawns != [] and spawns == [] ->
+            {:error, not_spawned(s, quest, objective, all_spawns)}
+
+          spawns == [] ->
+            {:error, blocker(s, :no_spawn, quest: quest.id, objective: objective.id, detail: "no spawn of #{inspect(Enum.take(ids, 8))} (#{Enum.map_join(Enum.take(ids, 3), ", ", &inspect(Knowledge.creature_name(&1)))}) in world #{s.world}")}
+
+          far == nil ->
+            {:error, s}
+
+          true ->
+            s = travel(s, s.world, far)
+            usable_target(s, quest, objective, ids, used)
+        end
+
+      c ->
+        {:ok, s, c}
+    end
+  end
+
+  defp approach(s, nil), do: s
+
+  defp approach(s, c) do
+    target = c.entity.position
+    s = if Knowledge.distance(s.position, target) > 100, do: travel(s, s.world, near(target, s.position, 2.5)), else: s
+    move_to(s, near(target, s.position, 2.5), target)
+  end
+
+  defp use_unit(s, c, :talk) do
+    s = send_msg(s, :client_entity_interact, Wire.interact(c.entity.guid))
+    {s, _} = pump(s, 700)
+    s
+  end
+
+  defp use_unit(s, c, :activate) do
+    begin_use(s, c)
+  end
+
+  defp begin_use(s, c) do
+    if false do
+      s
+    else
+      s = send_msg(s, :client_activate_unit_cast, Wire.activate_unit(s.seq, c.entity.guid))
+      s = %{s | seq: s.seq + 1, report: Report.count(s.report, :activations)}
+      # Activations have a cast time (Creature2 activateSpellCastTime).
+      cast_time = Map.get(Knowledge.creature(c.entity.creature_id) || %{}, :activateSpellCastTime, 0)
+      {s, _} = pump(s, min(cast_time, 10_000) + 900)
+      # Some objectives are talked through rather than used.
+      s = send_msg(s, :client_entity_interact, Wire.interact(c.entity.guid))
+      {s, _} = pump(s, 300)
+      s
+    end
+  end
+
+  defp objective_budget(s), do: if(s.config.mode == :fast, do: 90_000, else: 180_000)
+
+  # -- combat ----------------------------------------------------------------------------
+
+  # Fight a creature with the class's abilities until it dies (or we do).
+  defp fight(s, c) do
+    guid = c.entity.guid
+    s = approach(s, c)
+    s = send_msg(s, :client_entity_select, Wire.entity_select(guid))
+    started = now_ms()
+    s = fight_loop(s, guid, started + fight_budget(s), 0)
+    s = %{s | report: Report.count(s.report, :fight_seconds, div(now_ms() - started, 1000))}
+
+    if alive?(creature(s, guid)) do
+      %{s | report: Report.count(s.report, :fights_unfinished)}
+    else
+      # Its pinatas come with the death: take them while still in reach.
+      s = %{s | report: Report.count(s.report, :kills)}
+
+      if Enum.any?(s.loot, &(elem(&1, 0) == guid)) do
+        vacuum(s)
+      else
+        {s, _} = await(s, &loot_of?(&1, guid), 1_500)
+        vacuum(s)
+      end
+    end
+  end
+
+  defp loot_of?({:server_loot_notify, <<owner::little-32, _::bits>>}, guid), do: owner == guid
+  defp loot_of?(_, _), do: false
+
+  defp fight_budget(_s), do: 60_000
+
+  defp fight_loop(s, guid, deadline, n) do
+    c = creature(s, guid)
+    s = settle_world_change(s)
+
+    cond do
+      not alive?(c) -> s
+      now_ms() > deadline -> s
+      dead?(s) -> s
+      true ->
+        target = c.entity.position
+        # Only move when the target got away (moving cancels a cast).
+        s = if Knowledge.distance(s.position, target) > 4.5, do: move_to(s, near(target, s.position, 2.5), target), else: s
+        s = rotation_cast(s, guid, n)
+        {s, _} = pump(s, 250)
+        fight_loop(s, guid, deadline, n + 1)
+    end
+  end
+
+  defp dead?(s) do
+    case me(s) do
+      %{health: h} when h <= 0 -> true
+      %{is_dead: true} -> true
+      _ -> false
+    end
+  end
+
+  # Press the next ability of the action set (round robin); the default attack in between.
+  defp rotation_cast(s, guid, n) do
+    slotted =
+      for base <- s.las, i = Enum.find_index(s.abilities, &(&1 == base)), i != nil, do: i
+
+    slotted = if slotted == [], do: Enum.to_list(0..(min(length(s.abilities), 4) - 1)//1), else: slotted
+    now = now_ms()
+    ready = Enum.filter(slotted, &(Map.get(s.ready_at, &1, now) <= now))
+    ready = if is_integer(s.busy_until) and now < s.busy_until, do: [], else: ready
+
+    case ready do
+      [] when slotted == [] ->
+        send_msg(s, :client_cast_default_attack, Wire.default_attack())
+
+      [] ->
+        s
+
+      _ ->
+        cast(s, Enum.at(ready, rem(n, length(ready))), guid)
+    end
+  end
+
+  defp cast(s, bag_index, target) do
+    s = send_msg(s, :client_cast_spell, Wire.cast_spell(s.seq, bag_index, target, true))
+    s = send_msg(s, :client_cast_spell, Wire.cast_spell(s.seq, bag_index, target, false))
+    %{s | seq: s.seq + 1, cast_slots: Map.put(s.cast_slots, s.seq, bag_index), report: Report.count(s.report, :casts)}
+  end
+
+  # -- loot and items ------------------------------------------------------------------------
+
+  defp vacuum(%{loot: []} = s), do: s
+
+  defp vacuum(s) do
+    s = send_msg(%{s | loot: []}, :client_loot_vacuum, <<>>)
+    {s, _} = pump(s, 800)
+    %{s | report: Report.count(s.report, :vacuums)}
+  end
+
+  defp usable_item?(s, item_id) do
+    case BezgelorData.Store.get(:items, item_id) do
+      {:ok, item} -> item.class_required in [0, s.config.class] and (item.required_level || 0) <= s.level
+      :error -> false
+    end
+  end
+
+  # Equip bag items better than what's worn in the same slot (same item type, a
+  # class may wear it, higher power level or quality).
+  defp equip_upgrades(s) do
+    items = BezgelorDb.Inventory.get_items(s.character_id)
+    equipped = for i <- items, i.container_type == :equipped, into: %{}, do: {i.slot, i}
+    bag = for i <- items, i.container_type == :bag, do: i
+
+    Enum.reduce(bag, s, fn item, s ->
+      case upgrade_slot(s, item, equipped) do
+        nil ->
+          s
+
+        slot ->
+          s = send_msg(s, :client_item_move, Wire.item_move({1, item.slot}, {0, slot}))
+
+          case await(s, &(elem(&1, 0) in [:server_item_move, :server_item_swap, :server_item_error]), 3_000) do
+            {s, {:server_item_error, data}} ->
+              blocker(s, :equip_refused, detail: "item #{item.item_id} (bag #{item.slot}) to equipped slot #{slot}: ServerItemError #{Base.encode16(data)}")
+
+            {s, {_, _}} ->
+              %{s | report: Report.count(s.report, :equipped_upgrades)}
+
+            {s, nil} ->
+              blocker(s, :equip_refused, detail: "item #{item.item_id} (bag #{item.slot}) to equipped slot #{slot}: no answer")
+          end
+      end
+    end)
+  end
+
+  defp upgrade_slot(s, item, equipped) do
+    with {:ok, data} <- BezgelorData.Store.get(:items, item.item_id),
+         true <- data.class_required in [0, s.config.class] and (data.required_level || 0) <= s.level,
+         slot_type when is_integer(slot_type) and slot_type > 0 <- BezgelorData.Store.get_item_slot(item.item_id),
+         [index | _] <- BezgelorProtocol.EquippedSlot.indexes(slot_type),
+         %{item_id: worn_id} <- Map.get(equipped, index),
+         {:ok, worn} <- BezgelorData.Store.get(:items, worn_id),
+         true <- worn.type_id == data.type_id,
+         true <- {data.power_level, data.quality_id} > {worn.power_level, worn.quality_id} do
+      index
+    else
+      _ -> nil
+    end
+  end
+
+  # Full bags: delete the junk (quality 1) to make room.
+  defp manage_bags(s) do
+    items = BezgelorDb.Inventory.get_items(s.character_id, :bag)
+    free = bag_capacity(s) - length(items)
+
+    if free <= 2 do
+      junk =
+        for i <- items, {:ok, d} <- [BezgelorData.Store.get(:items, i.item_id)], d.quality_id <= 1, do: i
+
+      s = %{s | report: Report.count(s.report, :bags_full)}
+
+      Enum.reduce(Enum.take(junk, 4), s, fn i, s ->
+        s = send_msg(s, :client_item_delete, Wire.item_delete({1, i.slot}))
+        {s, _} = pump(s, 200)
+        %{s | report: Report.count(s.report, :junk_deleted)}
+      end)
+    else
+      s
+    end
+  end
+
+  defp bag_capacity(s) do
+    BezgelorDb.Inventory.capacity(s.character_id, :bag)
+  rescue
+    _ -> 16
+  catch
+    _, _ -> 16
+  end
+
+  # -- level ups ------------------------------------------------------------------------------
+
+  defp maybe_level_up(s) do
+    level = current_level(s)
+
+    s =
+      if level > s.level do
+        s = %{s | level: level, report: Report.level(s.report, level, elapsed_s(s)), las_dirty: true}
+        refresh_abilities(s)
+      else
+        s
+      end
+
+    if s.las_dirty, do: update_action_set(s), else: s
+  end
+
+  # Slot the class abilities known (as many as the open LAS slots), spend the
+  # tier points on the first one, take the AMPs the power allows (level 10+).
+  defp update_action_set(s) do
+    level = s.level
+    known = class_abilities(s)
+    open = Enum.count(0..7, &BezgelorData.Abilities.slot_unlocked?(&1, level))
+    current = Enum.filter(s.las, &(&1 in known))
+    las = Enum.take(current ++ (known -- current), open)
+    tiers = spend_tiers(las, level, Map.take(s.tiers, las))
+    amps = choose_amps(s, level)
+    new_amps = amps -- s.amps
+
+    if las == s.las and tiers == s.tiers and new_amps == [] do
+      %{s | las_dirty: false}
+    else
+      s = send_msg(s, :client_request_action_set_changes, Wire.action_set_changes(las, 0, Map.to_list(tiers), new_amps))
+
+      case await(s, &match?({:server_action_set, _}, &1), 5_000) do
+        {s, {_, data}} ->
+          case Wire.action_set(data) do
+            %{result: 1} ->
+              s = %{s | tiers: tiers, amps: s.amps ++ new_amps, las_dirty: false}
+              s = %{s | report: s.report |> Report.count(:action_set_updates) |> Report.count(:amps_taken, length(new_amps))}
+              note(s, "action set: #{inspect(las)}, tiers #{inspect(tiers)}, AMPs #{inspect(s.amps)}")
+
+            %{result: 0x1E} ->
+              # In combat: the client wouldn't send it; try again later.
+              %{s | report: Report.count(s.report, :action_set_in_combat)}
+
+            %{result: result} ->
+              blocker(s, :action_set_refused, detail: "ClientRequestActionSetChanges refused (result 0x#{Integer.to_string(result, 16)}): las #{inspect(las)} tiers #{inspect(tiers)} amps #{inspect(new_amps)}")
+          end
+
+        {s, nil} ->
+          blocker(s, :action_set_refused, detail: "no ServerActionSet after ClientRequestActionSetChanges")
+      end
+    end
+  end
+
+  # Class abilities (SpellLevel, by level learned) the character knows.
+  defp class_abilities(s) do
+    for entry <- BezgelorData.Store.get_class_spell_levels(s.config.class),
+        entry.characterLevel <= s.level,
+        entry.prerequisiteId == 0,
+        base = spell_base(entry.spell4Id),
+        base in s.abilities,
+        uniq: true,
+        do: base
+  end
+
+  defp spend_tiers([], _level, tiers), do: tiers
+
+  defp spend_tiers([first | _], level, tiers) do
+    points = BezgelorData.Abilities.tier_points(level) - BezgelorData.Abilities.spent_tier_points(tiers)
+    raise_tier(first, Map.get(tiers, first, 1), points, level, tiers)
+  end
+
+  defp raise_tier(base, tier, points, level, tiers) do
+    next = tier + 1
+    cost = BezgelorData.Abilities.tier_cost(base, next)
+
+    if next <= BezgelorData.Abilities.max_tier(base) and BezgelorData.Abilities.tier_level(next) <= level and cost <= points and cost > 0 do
+      raise_tier(base, next, points - cost, level, Map.put(tiers, base, next))
+    else
+      tiers
+    end
+  end
+
+  # Greedy: the cheapest AMPs of the lowest category tiers, while they validate.
+  defp choose_amps(s, level) when level < 10, do: s.amps
+
+  defp choose_amps(s, level) do
+    ctx = %{class: s.config.class, level: level, bonus_power: 0, unlocked: []}
+
+    BezgelorData.Amps.catalog(s.config.class)
+    |> Enum.filter(&(&1.powerCost > 0 and &1.spell4IdAugment != 0))
+    |> Enum.sort_by(&{&1.categoryTier, &1.powerCost, &1.id})
+    |> Enum.reduce(s.amps, fn amp, taken ->
+      if amp.id in taken or BezgelorData.Amps.validate(taken ++ [amp.id], ctx) != :ok,
+        do: taken,
+        else: taken ++ [amp.id]
+    end)
+  end
+
+  # -- moving on ---------------------------------------------------------------------------
+
+  defp move_on(s, log) do
+    case side_content(s) do
+      {:did, s} -> {:ok, s}
+      {:none, s} -> leave_world(s, log)
+    end
+  end
+
+  # Before leaving a world: its public events and the path episode's missions
+  # (one thing per step, so the loop stays responsive).
+  defp side_content(s) do
+    cond do
+      s.world not in s.config.worlds -> {:none, s}
+      (event = next_event(s)) != nil -> {:did, public_event(s, event)}
+      (mission = next_path_mission(s)) != nil -> {:did, path_mission(s, mission)}
+      true -> {:none, s}
+    end
+  end
+
+  defp leave_world(s, log) do
+    worlds = s.config.worlds
+    next = Enum.find(worlds, &(&1 not in s.visited_worlds))
+    s = if s.world not in worlds, do: start_world_done(s, log), else: s
+
+    back = Enum.find_value(s.deferred, fn {_q, w} -> if w != s.world and w in s.visited_worlds, do: w end)
+
+    cond do
+      back != nil ->
+        s = note(s, "back to world #{back} to hand in quests")
+        s = %{s | visited_worlds: s.visited_worlds -- [back]}
+        {:ok, travel(s, back, world_entry_point(s, back, log))}
+
+      next != nil ->
+        case first_offer_in(s, next, log) do
+          nil ->
+            s = note(s, "world #{next}: no quest available on arrival at level #{s.level}")
+            {:ok, %{s | visited_worlds: s.visited_worlds ++ [next]}}
+
+          {_q, _cid, pos, _lvl} ->
+            s = note(s, "moving on to world #{next} at level #{s.level}")
+            {:ok, travel(s, next, pos)}
+        end
+
+      s.config.mode == :fast and s.level < s.config.target_level ->
+        {:ok, fast_forward(s, log)}
+
+      true ->
+        {:done, note(s, "no quest left to accept, work on or turn in at level #{s.level} (worlds #{inspect(s.visited_worlds)})") |> list_unfinished(log)}
+    end
+  end
+
+  # Leaving the start world (the New Player Experience): if its quest chain
+  # never started, that's the tutorial stall.
+  defp start_world_done(s, log) do
+    done_here = for {id, q} <- s.report.quests, Map.has_key?(q, :completed_ms), do: id
+    starters = tutorial_starters(s.world, s.config.faction)
+
+    if done_here == [] and Enum.all?(starters, &(quest_state(log, &1) == nil)) do
+      detail =
+        "world #{s.world}: the tutorial chain's first quests #{Enum.map_join(starters, ", ", &"#{&1} #{inspect(Knowledge.title(&1))}")} " <>
+          "have no quest giver (Creature2), no communicator call delivers them and nothing on the server starts them; " <>
+          "the chain (A Claim to Stake, Lots in Store!, Servicing Circuitry, Deconstruct the Construct, Bon Voyage) needs them completed"
+
+      s
+      |> blocker(:npe_stalled, detail: detail)
+      |> note("the New Player Experience can't be played: going on to the faction's Nexus start, as Bon Voyage would")
+    else
+      s
+    end
+  end
+
+  # Quests of the world's zones that nothing gives (no giver creature, level 1):
+  # the tutorial's auto-started steps.
+  defp tutorial_starters(world, faction) do
+    zones =
+      world
+      |> Knowledge.spawns()
+      |> Enum.flat_map(fn {_c, spawns} -> Enum.map(spawns, & &1.area_id) end)
+      |> Enum.uniq()
+      |> Enum.flat_map(&zone_and_parents/1)
+      |> MapSet.new()
+
+    for q <- BezgelorData.Store.list(:quests),
+        Map.get(q, :worldZoneId, 0) != 0,
+        MapSet.member?(zones, Map.get(q, :worldZoneId)),
+        Knowledge.title(q.id) not in [nil, ""],
+        Map.get(q, :conLevel) == 1,
+        BezgelorWorld.Quest.Relations.givers(q.id) == [],
+        Map.get(q, :questPlayerFactionEnum) == if(faction == 167, do: 0, else: 1),
+        do: q.id
+  end
+
+  defp zone_and_parents(0), do: []
+
+  defp zone_and_parents(zone_id) do
+    case BezgelorData.Store.get(:zones, zone_id) do
+      {:ok, %{parent_zone_id: parent}} when is_integer(parent) and parent != zone_id -> [zone_id | zone_and_parents(parent)]
+      _ -> [zone_id]
+    end
+  end
+
+  # Where to arrive in a world: a receiver of a quest to hand in there, else
+  # the giver of the first quest offered.
+  defp world_entry_point(s, world, log) do
+    receiver =
+      Enum.find_value(s.deferred, fn {q, w} ->
+        if w == world, do: Knowledge.receivers_in(world, q) |> List.first()
+      end)
+
+    case receiver do
+      {_cid, pos} ->
+        pos
+
+      nil ->
+        case first_offer_in(s, world, log) do
+          {_q, _cid, pos, _lvl} -> pos
+          nil -> s.position
+        end
+    end
+  end
+
+  defp first_offer_in(s, world, log) do
+    %{s | world: world, position: {0.0, 0.0, 0.0}} |> accept_candidate(log)
+  end
+
+  # Fast mode: the next quests need a higher level, or there are none: GM experience.
+  defp fast_forward(s, log) do
+    ctx = prerequisite_ctx(s)
+
+    next_level =
+      s.visited_worlds
+      |> Enum.flat_map(fn w -> Map.keys(Knowledge.quests_offered(w)) end)
+      |> Enum.uniq()
+      |> Enum.filter(&(quest_state(log, &1) == nil and not MapSet.member?(s.given_up, {:accept, &1})))
+      |> Enum.map(&Knowledge.info/1)
+      |> Enum.reject(&is_nil/1)
+      |> Enum.filter(&QuestLog.meets_prerequisites?(log, &1, %{ctx | level: 50}))
+      |> Enum.map(&BezgelorWorld.Quest.Info.field(&1, :preq_level))
+      |> Enum.filter(&(&1 > s.level))
+      |> Enum.min(fn -> s.level + 1 end)
+
+    level = min(next_level, s.config.target_level)
+    s = chat(s, "character level #{level}")
+    {s, _} = pump(s, 1_500)
+    s = note(s, "fast: levelled to #{level} with !character level (no quest available at #{s.level})")
+    # Quests whose level now fits can be tried again.
+    %{s | given_up: MapSet.reject(s.given_up, &match?({:accept, _}, &1))}
+  end
+
+  # Fast mode: keep the character at the level of the world's quests (the
+  # skipped tutorial would have given the first levels; grinding is skipped).
+  defp fast_catch_up(s, log) do
+    if s.world in s.config.worlds do
+      ctx = %{prerequisite_ctx(s) | level: 50}
+
+      content =
+        Knowledge.quests_offered(s.world)
+        |> Map.keys()
+        |> Enum.filter(&(quest_state(log, &1) == nil and not MapSet.member?(s.given_up, {:accept, &1})))
+        |> Enum.filter(&eligible?(log, &1, ctx))
+        |> Enum.map(&quest_level_of/1)
+        |> Enum.min(fn -> 0 end)
+
+      target = min(content, s.config.target_level)
+
+      if target > s.level do
+        s = chat(s, "character level #{target}")
+        {s, _} = pump(s, 1_500)
+        s = note(s, "fast: !character level #{target} (the world's next quests are level #{content})")
+        maybe_level_up(s)
+      else
+        s
+      end
+    else
+      s
+    end
+  end
+
+  defp list_unfinished(s, log) do
+    open = for q <- active(log), do: "#{q.id} #{Knowledge.title(q.id)} (state #{q.state})"
+    if open == [], do: s, else: note(s, "quests left in the log: #{Enum.join(open, "; ")}")
+  end
+
+  # -- public events ---------------------------------------------------------------------------
+
+  # The next event of this world started by walking up to it (a boss in its camp).
+  defp next_event(s) do
+    BezgelorWorld.PublicEvent.Definitions.for_world(s.world)
+    |> Enum.filter(&proximity_event?/1)
+    |> Enum.filter(&(Map.get(&1, :anchor) != nil and not MapSet.member?(s.given_up, {:event, &1.id})))
+    |> Enum.sort_by(&Knowledge.distance(anchor(&1), s.position))
+    |> List.first()
+  end
+
+  defp proximity_event?(d) do
+    case Map.get(d, :start) do
+      %{kind: kind} -> kind in [:proximity, "proximity"]
+      _ -> false
+    end
+  end
+
+  defp anchor(%{anchor: {_, _, _} = a}), do: a
+  defp anchor(%{anchor: [x, y, z]}), do: {x * 1.0, y * 1.0, z * 1.0}
+
+  # Go to the event, join it (ServerPublicEventStart), fight its units until it ends.
+  defp public_event(s, d) do
+    s = give_up(s, {:event, d.id})
+    name = Map.get(d, :name) || "event #{d.id}"
+    since = s.pkt_seq
+    s = travel(s, s.world, anchor(d))
+    {s, start} = await_since(s, since, &match?({:server_public_event_start, _}, &1), 8_000)
+
+    # Already a member (the bot passed by the camp while questing): no new Start.
+    running? = match?(%{status: :active}, Map.get(safe(fn -> Instance.scripts(zone(s), :public_events) end) || %{}, d.id))
+    start = start || if(running?, do: :already_joined)
+
+    if start == nil do
+      s = %{s | report: Report.count(s.report, :events_not_started)}
+      units = event_units(d)
+      alive = for c <- creatures_near(s, anchor(d), (Map.get(d, :radius) || 100) * 1.0), c.entity.creature_id in units, alive?(c), do: c.entity.creature_id
+      running = safe(fn -> Instance.scripts(zone(s), :public_events) end)
+      detail = "public event #{d.id} (#{name}) didn't start on arrival: its units alive within the radius #{inspect(alive)} (of #{inspect(units)}); events in the zone #{inspect(running) |> String.slice(0, 300)}"
+
+      if alive != [],
+        do: blocker(s, :event_not_started, detail: detail),
+        else: note(s, detail)
+    else
+      s = %{s | report: Report.count(s.report, :events_joined)}
+      units = event_units(d)
+      started = now_ms()
+      {s, outcome} = event_loop(s, d, units, started + 240_000, since)
+      s = %{s | report: Report.count(s.report, :"events_#{outcome}")}
+      s = note(s, "public event #{d.id} (#{name}): #{outcome} after #{div(now_ms() - started, 1000)} s")
+
+      if outcome == :timeout,
+        do: blocker(s, :event_not_finished, detail: "public event #{d.id} (#{name}) joined but not finished in 4 minutes (units #{inspect(units)})"),
+        else: s
+    end
+  end
+
+  defp event_units(d) do
+    from_units = for u <- Map.get(d, :units) || [], id <- Map.get(u, :creature_ids) || [], do: id
+    from_spawns = for sp <- Map.get(d, :spawns) || [], do: Map.get(sp, :creature_id)
+    from_objectives = for {_o, list} <- Map.get(d, :objective_spawns) || %{}, sp <- list, do: Map.get(sp, :creature_id)
+    Enum.uniq(Enum.reject(from_objectives ++ from_spawns ++ from_units, &is_nil/1))
+  end
+
+  defp event_loop(s, d, units, deadline, since) do
+    {s, _packets} = pump(s, 300)
+
+    cond do
+      seen(s, since, &match?({:server_public_event_end, _}, &1)) ->
+        {s, :finished}
+
+      now_ms() > deadline ->
+        {s, :timeout}
+
+      dead?(s) ->
+        event_loop(elem(pump(s, 2_000), 0), d, units, deadline, since)
+
+      true ->
+        case nearest_live(%{s | position: anchor(d)}, units, (Map.get(d, :radius) || 100) * 1.5) do
+          nil -> event_loop(s, d, units, deadline, since)
+          c -> event_loop(s |> fight(c) |> vacuum(), d, units, deadline, since)
+        end
+    end
+  end
+
+  # -- path missions ---------------------------------------------------------------------------
+
+  # The WorldZone the player is in: the area of the nearest spawn.
+  defp current_area(s) do
+    s.world
+    |> Knowledge.spawns()
+    |> Enum.flat_map(fn {_c, spawns} -> spawns end)
+    |> Enum.filter(&(&1.area_id != 0))
+    |> Enum.min_by(&Knowledge.distance(&1.position, s.position), fn -> %{area_id: s.world_zone} end)
+    |> Map.get(:area_id)
+  end
+
+  # The next open mission of the path episode of the zone the player is in.
+  defp next_path_mission(s) do
+    with episode when not is_nil(episode) <- BezgelorData.Paths.episode_for_zone(s.config.path, current_area(s)) do
+      state = BezgelorWorld.Path.Store.impl().load(s.character_id, s.config.path)
+
+      BezgelorData.Paths.episode_missions(episode.id, s.config.faction)
+      |> Enum.reject(fn m -> match?(%{completed: true}, Map.get(state.missions, m.id)) end)
+      |> Enum.reject(&MapSet.member?(s.given_up, {:path, &1.id}))
+      |> List.first()
+    end
+  end
+
+  defp path_mission(s, m) do
+    s = give_up(s, {:path, m.id})
+    type = m.pathMissionTypeEnum
+    before = path_completed?(s, m.id)
+    s = %{s | report: Report.count(s.report, :path_missions_tried)}
+
+    s =
+      case type do
+        0 -> holdout(s, m)
+        t when t in [4, 7] -> path_kill(s, m)
+        t when t in [5, 6, 17] -> path_activate(s, m)
+        _ -> blocker(s, :path_mission_unsupported, detail: "path mission #{m.id} type #{type}: the bot doesn't drive this type")
+      end
+
+    cond do
+      path_completed?(s, m.id) and not before ->
+        %{s | report: Report.count(s.report, :path_missions_completed)}
+
+      type in [0, 4, 5, 6, 7, 17] ->
+        blocker(s, :path_mission_stuck, detail: "path mission #{m.id} (type #{type}, object #{m.objectId}) not completed")
+
+      true ->
+        s
+    end
+  end
+
+  defp path_completed?(s, id) do
+    state = BezgelorWorld.Path.Store.impl().load(s.character_id, s.config.path)
+    match?(%{completed: true}, Map.get(state.missions, id))
+  end
+
+  defp path_targets(m) do
+    case BezgelorData.Paths.target(m) do
+      nil ->
+        []
+
+      row ->
+        c = Map.get(row, :creature2Id, 0)
+        tg = Map.get(row, :targetGroupId, 0)
+        Enum.reject([c], &(&1 == 0)) ++ if(tg != 0, do: BezgelorData.Paths.target_group_creatures(tg), else: [])
+    end
+  end
+
+  defp path_kill(s, m) do
+    ids = path_targets(m)
+    path_kill_loop(s, m, ids, now_ms() + objective_budget(s), 0)
+  end
+
+  defp path_kill_loop(s, m, ids, deadline, n) do
+    cond do
+      ids == [] ->
+        blocker(s, :no_target, detail: "path mission #{m.id}: no target creatures")
+
+      path_completed?(s, m.id) or now_ms() > deadline or n >= 25 ->
+        s
+
+      true ->
+        case target_for(s, %{id: {:path, m.id}}, %{id: m.id, locations: []}, ids) do
+          {:error, s} -> s
+          {:ok, s, c} -> path_kill_loop(s |> fight(c) |> vacuum(), m, ids, deadline, n + 1)
+        end
+    end
+  end
+
+  defp path_activate(s, m) do
+    ids = path_targets(m)
+    path_activate_loop(s, m, ids, now_ms() + objective_budget(s), MapSet.new())
+  end
+
+  defp path_activate_loop(s, m, ids, deadline, used) do
+    cond do
+      ids == [] ->
+        blocker(s, :no_target, detail: "path mission #{m.id}: no target creatures")
+
+      path_completed?(s, m.id) or now_ms() > deadline or MapSet.size(used) >= 20 ->
+        s
+
+      true ->
+        case usable_target(s, %{id: {:path, m.id}}, %{id: m.id}, ids, used) do
+          {:error, s} ->
+            s
+
+          {:ok, s, c} ->
+            s = s |> approach(c) |> use_unit(c, :activate)
+            path_activate_loop(s, m, ids, deadline, MapSet.put(used, c.entity.guid))
+        end
+    end
+  end
+
+  # Soldier holdout: activate its beacon, fight the waves until it ends.
+  defp holdout(s, m) do
+    case BezgelorData.Paths.holdout(m.id) do
+      %{beacons: beacons, location: %{position: pos}} = h ->
+        s = travel(s, s.world, pos)
+
+        case nearest_any(s, beacons, 80.0) do
+          nil ->
+            blocker(s, :no_spawn, detail: "holdout #{m.id}: no beacon #{inspect(beacons)} near #{inspect(round_pos(pos))}")
+
+          beacon ->
+            since = s.pkt_seq
+            s = s |> approach(beacon) |> use_unit(beacon, :activate)
+            {s, status} = await_since(s, since, &match?({:server_path_soldier_holdout_status, _}, &1), 15_000)
+
+            if status == nil do
+              blocker(s, :holdout_not_started, detail: "holdout #{m.id}: activating beacon #{beacon.entity.creature_id} sent no ServerPathSoldierHoldoutStatus")
+            else
+              attackers =
+                Enum.uniq(for(w <- Map.get(h, :waves) || [], {cid, _} <- spawns_of_wave(w), do: cid) ++ (Map.get(h, :boss) || []))
+
+              holdout_loop(s, beacon.entity.position, attackers, now_ms() + (Map.get(h, :max_event_time) || 180_000) + 30_000, since)
+            end
+        end
+
+      _ ->
+        blocker(s, :path_mission_unsupported, detail: "holdout #{m.id}: no holdout data")
+    end
+  end
+
+  defp spawns_of_wave(w) do
+    for spawn <- Map.get(w, :spawns) || [] do
+      case spawn do
+        [cid, n] -> {cid, n}
+        {cid, n} -> {cid, n}
+        %{creature_id: cid, count: n} -> {cid, n}
+        %{} = m -> {Map.get(m, :creature_id) || Map.get(m, "creature_id"), Map.get(m, :count, 1)}
+      end
+    end
+  end
+
+  defp holdout_loop(s, pos, attackers, deadline, since) do
+    {s, _packets} = pump(s, 300)
+
+    cond do
+      (ended = seen(s, since, &match?({:server_path_soldier_holdout_end, _}, &1))) != nil ->
+        {_, data} = ended
+        r = BezgelorProtocol.PacketReader.new(data)
+        {:ok, _event, r} = BezgelorProtocol.PacketReader.read_bits(r, 14)
+        {:ok, reason, _} = BezgelorProtocol.PacketReader.read_bits(r, 32)
+        deaths = Enum.count(s.recent, fn {n, op, _} -> n > since and op == :server_path_soldier_holdout_death end)
+        waves = Enum.count(s.recent, fn {n, op, _} -> n > since and op == :server_path_soldier_hold_out_next_wave end)
+        s = %{s | report: Report.count(s.report, :holdouts_ended)}
+        # PlayerPathSoldierResult: Success 9; 1 FailTimeOut, 2 FailDefenceDeath, 5 FailLeaveArea, 6 FailDeath ...
+        note(s, "holdout at #{inspect(round_pos(pos))} ended: PlayerPathSoldierResult #{reason} after #{waves} waves, #{deaths} participant deaths")
+
+      now_ms() > deadline ->
+        blocker(s, :holdout_not_finished, detail: "holdout at #{inspect(round_pos(pos))} didn't end")
+
+      true ->
+        case nearest_live(%{s | position: pos}, attackers, 60.0) do
+          nil -> holdout_loop(s, pos, attackers, deadline, since)
+          c -> holdout_loop(fight(s, c), pos, attackers, deadline, since)
+        end
+    end
+  end
+
+  defp nearest_any(s, ids, range) do
+    set = MapSet.new(ids)
+
+    s
+    |> creatures_near(s.position, range, true)
+    |> Enum.filter(&MapSet.member?(set, &1.entity.creature_id))
+    |> Enum.min_by(&Knowledge.distance(&1.entity.position, s.position), fn -> nil end)
+  end
+
+
+  # -- helpers ----------------------------------------------------------------------------------
+
+  defp give_up(s, key), do: %{s | given_up: MapSet.put(s.given_up, key)}
+
+  defp blocker(s, kind, attrs) do
+    attrs = Keyword.put_new_lazy(attrs, :logs, fn -> LogCapture.problems(s.step_mark) end)
+    attrs = Keyword.put_new(attrs, :level, current_level(s)) |> Keyword.put_new(:world, s.world) |> Keyword.put_new(:at_s, Float.round(elapsed_s(s), 1))
+    %{s | report: Report.blocker(s.report, kind, attrs)}
+  end
+
+  defp note(s, text), do: %{s | report: Report.note(s.report, "[#{round(elapsed_s(s))} s, level #{s.level}] " <> text)}
+
+  # A point `d` units from `target` towards `from`.
+  defp near({tx, ty, tz} = target, {fx, _fy, fz}, d) do
+    dist = :math.sqrt((fx - tx) ** 2 + (fz - tz) ** 2)
+
+    if dist < 0.01 do
+      {tx + d, ty, tz}
+    else
+      _ = target
+      {tx + (fx - tx) / dist * d, ty, tz + (fz - tz) / dist * d}
+    end
+  end
+
+  defp round_pos({x, y, z}), do: {round(x), round(y), round(z)}
+
+  defp elapsed_s(s), do: (now_ms() - s.started_ms) / 1000
+  defp now_ms, do: System.monotonic_time(:millisecond)
+
+  defp safe(fun) do
+    fun.()
+  rescue
+    _ -> nil
+  catch
+    :exit, _ -> nil
+  end
+end

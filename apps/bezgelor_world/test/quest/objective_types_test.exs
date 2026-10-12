@@ -401,6 +401,26 @@ defmodule BezgelorWorld.Quest.ObjectiveTypesTest do
       assert [%{objectives: [125]}] = QuestLog.active(info.quests)
     end
 
+    test "TargetGroup type 9 lists creatures: Rescue Trapped Aurin (A Fiery Escape 6671, 11515)" do
+      # TalkToTargetGroup 3665, a type 9 group = Frazzle (30923). Found by the
+      # day-one run: type 9 groups weren't expanded, so 51 objectives never moved.
+      assert 3665 in Relations.target_groups(30923)
+      info = info([%{id: 6671, state: 1, objectives: [0, 0, 0, 0, 0, 0]}])
+      {info, out} = PlayerQuests.interacted(info, 30923)
+      assert sent_types(out) == [:server_quest_objective_update]
+      assert [%{objectives: [0, 1, 0, 0, 0, 0]}] = QuestLog.active(info.quests)
+    end
+
+    test "ActivateEntity whose data isn't a creature counts its TargetGroup: By Leaps and Bounds (3777)" do
+      # 5076 "Collect a Loftite Crystal by jumping through it": data 6952 (no
+      # Creature2 row), TargetGroup 7534 = Loftite Crystal 13120. The client
+      # matches ActivateEntity by the group. Found by the day-one run.
+      info = info([%{id: 3777, state: 1, objectives: [1, 0, 0]}])
+      {info, out} = PlayerQuests.activated(info, 13120)
+      assert :server_quest_objective_update in sent_types(out)
+      assert [%{objectives: [1, 1, _]}] = QuestLog.active(info.quests)
+    end
+
     test "QuestAdvanceObjective advances an objective by id" do
       info = info([%{id: 3651, state: 1, objectives: [0]}])
       {info, out} = PlayerQuests.objective_advanced(info, 4718, 2)

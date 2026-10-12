@@ -360,6 +360,12 @@ Within each area the most gameplay-relevant entries come first.
   `handler/client_chat_handler.ex`. Status: NF deviation.
 - **Persistence of XP is immediate** (quest log writes go through at once); NF
   saves on a timer. Status: NF deviation.
+- **A new character's level is the highest its CharacterCreation `xp`
+  reaches** (XpPerLevel MinXpForLevel <= xp); NF takes the first level whose
+  minimum is at least the experience. The same for the table's values (0 and
+  1710 = level 3); NF's would round any other value up. Where:
+  `bezgelor_protocol/handler/character_create_handler.ex` `starting_progress/1`.
+  Status: NF deviation (found by the day-one run).
 ## Loot
 
 Tables are generated from the client tables (`tools/loot/generate_loot_tables.py`
@@ -507,9 +513,12 @@ table or NF data has drop rates) and **to tune**.
   `@min_height`. Status: designed, ask for client feedback.
 - **Trigger volumes from WorldLocation2:** radius <= 1.0 is widened to 3.0.
   Where: `trigger_manager.ex` `@default_radius`. Status: designed.
-- **CollectItem drops:** each kill of a creature in the objective's target
-  group drops 1 quest item while the objective is short. Basis: no drop data.
-  Where: `zone/player_quests.ex` `quest_drops/2`. Status: designed.
+- **CollectItem drops:** each kill **or activation** of a creature in the
+  objective's target group gives 1 quest item while the objective is short.
+  Basis: no drop data; some sources can't be killed (the Loftite Crystals of
+  "By Leaps and Bounds", faction 219, collected "by jumping through" them;
+  activation added after the day-one run). Where: `zone/player_quests.ex`
+  `quest_drops/2`, `activated/2`. Status: designed.
 - **Turn-in takes the collected items** (NF doesn't). Where:
   `quest/quest_log.ex` `complete/5`. Status: NF deviation.
 - **CollectItem progress is the bag count** and can fall while the quest is
@@ -545,6 +554,17 @@ table or NF data has drop rates) and **to tune**.
   `group/quest_share.ex` `@offer_ms`. Status: designed.
 - **Quest view range 200 units** for givers/receivers and interactions. Where:
   `zone/instance.ex` `@quest_view_range`. Status: designed.
+- **TargetGroup type 9 is a creature list** (like CreatureIdGroup 1) and
+  **type 10 (OtherTargetGroup) a group of groups** (like 11). Basis: 790 of
+  type 9's 1,223 members are Creature2 ids and the others name deleted
+  creatures; its 51 objective uses name those creatures ("Rescue Trapped
+  Aurin", 3665 = Frazzle). NF leaves both unexpanded. Where:
+  `quest/relations.ex`. Status: designed (found by the day-one run).
+- **ActivateEntity counts a member of its TargetGroup** whatever `data` names
+  (NF matches `data` only). Basis: the client's marker matcher (0x140550c50)
+  ignores `data` for ActivateEntity; "By Leaps and Bounds" (5076) names a
+  deleted creature in `data`. Where: `quest/objective_rules.ex`. Status:
+  client-derived (found by the day-one run).
 
 ## Paths
 

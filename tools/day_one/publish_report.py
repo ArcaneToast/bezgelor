@@ -1,0 +1,283 @@
+#!/usr/bin/env python3
+"""Publish a day-one run as a community test report.
+
+The day-one test (apps/bezgelor_world/test/e2e/day_one_test.exs) writes a run
+report to tmp/day_one/<class>-<mode>.json. This turns it into the published
+form in docs/community/test-reports/:
+
+  day-one-<class>-<mode>-<date>.json   one run, schema "bezgelor.day_one.v1"
+  day-one-<class>-<mode>-<date>.md     the same, readable
+  day-one-history.json                 every published run, one summary each,
+                                       schema "bezgelor.day_one.history.v1";
+                                       new runs are appended (a run with the
+                                       same date, class, mode and commit
+                                       replaces its earlier entry)
+
+Blockers are matched to their GitHub issues (Bezgelor/bezgelor) by the rules
+in ISSUES below; add a rule when a new issue is filed.
+
+Usage:
+  python3 tools/day_one/publish_report.py tmp/day_one/warrior-fast.json \\
+      [--out docs/community/test-reports] [--date YYYY-MM-DD] [--command "..."] [--commit SHA]
+"""
+import argparse
+import datetime
+import json
+import os
+import subprocess
+import sys
+
+SCHEMA = "bezgelor.day_one.v1"
+HISTORY_SCHEMA = "bezgelor.day_one.history.v1"
+REPO_ISSUES = "https://github.com/jrimmer/bezgelor/issues/"
+
+# Quests whose blockers belong to an issue, whatever the blocker kind.
+QUEST_ISSUES = {
+    8953: 94,  # reputation objective
+    4520: 96,  # objective type 28, cages
+    10043: 103, 10070: 103, 10071: 103, 10072: 103,  # Combat Training Room
+    3668: 102, 3673: 102, 4536: 102, 4949: 102,  # creatures with no spawn
+    6674: 92,  # quest ability
+}
+
+# Blocker kinds and the issue that explains them.
+KIND_ISSUES = {
+    "npe_stalled": 90,
+    "object_not_spawned": 91,
+    "spell_not_known": 92,
+    "event_objective": 95,
+    "no_spawn": 102,
+}
+
+# What each kind of blocker means (the cause in general; the detail says more).
+KIND_CAUSES = {
+    "npe_stalled": "the New Player Experience's first quests have no starter",
+    "no_spawn": "a creature the quest needs has no spawn in the world data",
+    "no_live_target": "no live creature of the objective near its spawns (dead, despawned or never spawned)",
+    "object_not_spawned": "the target exists only as an object type the zone doesn't spawn",
+    "objective_stuck": "the objective didn't advance in three tries",
+    "quest_not_achieved": "only blocked or optional objectives were left",
+    "unsupported_objective": "an objective type nothing drives",
+    "spell_not_known": "the quest ability the objective needs is never granted",
+    "accept_refused": "the server didn't accept the quest",
+    "turn_in_refused": "the server didn't complete the quest",
+    "no_dialog": "no ServerDialogStart after talking to the giver",
+    "no_receiver": "no receiver spawned in the worlds played",
+    "no_place": "no map marker or spawn in the WorldZone to enter",
+    "event_objective": "a public event objective (CompleteEvent)",
+    "event_not_started": "a public event didn't start on arrival",
+    "event_not_finished": "a joined public event didn't finish",
+    "holdout_not_started": "a holdout didn't start from its beacon",
+    "holdout_not_finished": "a holdout didn't end",
+    "path_mission_stuck": "a path mission wasn't completed",
+    "path_mission_unsupported": "a path mission type the bot doesn't drive",
+    "teleport_failed": "a GM teleport was refused",
+    "equip_refused": "an equipment move was refused",
+    "action_set_refused": "an action set change was refused",
+    "oracle_rejected": "the client's parser rejected a server packet",
+    "unknown_opcode": "a server packet with an opcode the client doesn't know",
+    "server_alert": "the server raised an alert",
+    "crash": "the run stopped on an exception",
+}
+
+
+def issue_for(blocker, by_quest):
+    quest = blocker.get("quest")
+    if isinstance(quest, int) and quest in QUEST_ISSUES:
+        return QUEST_ISSUES[quest]
+    kind = blocker.get("kind")
+    if kind in KIND_ISSUES:
+        return KIND_ISSUES[kind]
+    if kind == "server_alert" and "zone 51/" in (blocker.get("detail") or ""):
+        return 93
+    if blocker.get("objective_type") in (11, 13, 35, 36):
+        return 92
+    if "objective type 28" in (blocker.get("detail") or ""):
+        return 96
+    # Stuck objectives inherit the issue of another blocker of the same quest.
+    if isinstance(quest, int):
+        return by_quest.get(quest)
+    return None
+
+
+def git_commit():
+    try:
+        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+    except Exception:
+        return None
+
+
+def convert(run, date, command, commit):
+    config = run.get("config", {})
+    character = run.get("character", {})
+    quests = []
+    for q in run.get("quests", []):
+        events = q.get("events", [])
+        at = {e["event"]: e.get("at_s") for e in events}
+        state = events[-1]["event"] if events else None
+        quests.append({
+            "id": q["id"],
+            "title": q.get("title"),
+            "level": q.get("level"),
+            "state": state,
+            "accepted_at_s": at.get("accepted"),
+            "completed_at_s": at.get("completed"),
+            "duration_s": q.get("duration_s"),
+        })
+
+    first_pass = {}
+    for b in run.get("blockers", []):
+        i = issue_for(b, {})
+        if i and isinstance(b.get("quest"), int):
+            first_pass.setdefault(b["quest"], i)
+
+    blockers = []
+    for b in run.get("blockers", []):
+        i = issue_for(b, first_pass)
+        blockers.append({
+            "kind": b.get("kind"),
+            "count": b.get("count", 1),
+            "quest": b.get("quest"),
+            "quest_title": b.get("quest_title"),
+            "objective": b.get("objective"),
+            "level": b.get("level"),
+            "world": b.get("world"),
+            "at_s": b.get("at_s"),
+            "cause": KIND_CAUSES.get(b.get("kind"), ""),
+            "detail": b.get("detail"),
+            "issue": i,
+        })
+
+    counters = {k: v for k, v in run.get("counters", {}).items()}
+    completed = [q for q in quests if q["state"] == "completed"]
+    return {
+        "schema": SCHEMA,
+        "date": date,
+        "commit": commit,
+        "class": config.get("class_name"),
+        "faction": config.get("faction_name"),
+        "mode": config.get("mode"),
+        "start": {3: "veteran", 4: "novice"}.get(config.get("start"), config.get("start")),
+        "target_level": config.get("target_level"),
+        "time_budget_s": config.get("time_budget_s"),
+        "oracle": config.get("oracle"),
+        "runtime_s": run.get("runtime_s"),
+        "result": run.get("result"),
+        "final_level": character.get("level"),
+        "deaths": character.get("deaths"),
+        "quests_completed": len(completed),
+        "quests_attempted": len([q for q in quests if q["accepted_at_s"] is not None or q["state"] == "completed"]),
+        "levels": run.get("levels", []),
+        "worlds": run.get("worlds", []),
+        "quests": quests,
+        "blockers": blockers,
+        "counters": counters,
+        "notes": run.get("notes", []),
+        "command": command,
+    }
+
+
+def fmt(v):
+    return "" if v is None else str(v)
+
+
+def markdown(r):
+    lines = []
+    lines.append(f"# Day one: {r['class']} ({r['faction']}), {r['mode']} mode, {r['date']}")
+    lines.append("")
+    lines.append(
+        "A headless client created a new character through the real protocol and played it from its "
+        "starting zone towards level " + fmt(r["target_level"]) + ": quests, combat with the class's abilities, "
+        "loot, equipment, public events and path missions. Every server packet was checked by the game client's "
+        "own message parser. Synthetic data from a test run; see `docs/research/2026-10-11-day-one.md` for the method."
+    )
+    lines.append("")
+    lines.append("| | |")
+    lines.append("|---|---|")
+    lines.append(f"| Commit | `{fmt(r['commit'])}` |")
+    lines.append(f"| Start | {fmt(r['start'])} |")
+    lines.append(f"| Result | {fmt(r['result'])}, level {fmt(r['final_level'])} of {fmt(r['target_level'])} |")
+    lines.append(f"| Runtime | {fmt(r['runtime_s'])} s (budget {fmt(r['time_budget_s'])} s) |")
+    lines.append(f"| Quests | {r['quests_completed']} completed of {r['quests_attempted']} attempted |")
+    lines.append(f"| Deaths | {fmt(r['deaths'])} |")
+    lines.append("")
+    lines.append("## Reproduce")
+    lines.append("")
+    lines.append("```bash")
+    lines.append(r["command"])
+    lines.append("```")
+    lines.append("")
+    lines.append("## Levels over time")
+    lines.append("")
+    lines.append("| Level | At (s) |")
+    lines.append("|---|---|")
+    for l in r["levels"]:
+        lines.append(f"| {l['level']} | {l['at_s']} |")
+    lines.append("")
+    lines.append("## Quests")
+    lines.append("")
+    lines.append("| Quest | Title | Level | State | Accepted (s) | Completed (s) | Took (s) |")
+    lines.append("|---|---|---|---|---|---|---|")
+    for q in sorted(r["quests"], key=lambda q: (q["accepted_at_s"] is None, q["accepted_at_s"] or 0)):
+        lines.append(f"| {q['id']} | {fmt(q['title'])} | {fmt(q['level'])} | {fmt(q['state'])} | {fmt(q['accepted_at_s'])} | {fmt(q['completed_at_s'])} | {fmt(q['duration_s'])} |")
+    lines.append("")
+    lines.append("## Blockers")
+    lines.append("")
+    lines.append("| Kind | Times | Quest | Cause | Detail | Issue |")
+    lines.append("|---|---|---|---|---|---|")
+    for b in r["blockers"]:
+        quest = f"{b['quest']} {fmt(b['quest_title'])}" if b["quest"] else ""
+        issue = f"[#{b['issue']}]({REPO_ISSUES}{b['issue']})" if b["issue"] else ""
+        detail = (b["detail"] or "").replace("|", "/").replace("\n", " ")[:300]
+        lines.append(f"| {b['kind']} | {b['count']} | {quest} | {b['cause']} | {detail} | {issue} |")
+    lines.append("")
+    lines.append("## Counters")
+    lines.append("")
+    for k, v in sorted(r["counters"].items()):
+        lines.append(f"- {k}: {v}")
+    lines.append("")
+    return "\n".join(lines)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("runs", nargs="+")
+    ap.add_argument("--out", default="docs/community/test-reports")
+    ap.add_argument("--date", default=datetime.date.today().isoformat())
+    ap.add_argument("--command", default=None)
+    ap.add_argument("--commit", default=None, help="the commit the run ran on (default: HEAD)")
+    args = ap.parse_args()
+    os.makedirs(args.out, exist_ok=True)
+    commit = args.commit or git_commit()
+    history_path = os.path.join(args.out, "day-one-history.json")
+    history = {"schema": HISTORY_SCHEMA, "runs": []}
+    if os.path.exists(history_path):
+        history = json.load(open(history_path))
+
+    for path in args.runs:
+        run = json.load(open(path))
+        config = run.get("config", {})
+        command = args.command or (
+            f"cd apps/bezgelor_world && DAY_ONE_CLASSES={config.get('class_name')} DAY_ONE_MODES={config.get('mode')} "
+            f"DAY_ONE_TIME_BUDGET={config.get('time_budget_s')} LIMIT_HEAVY=1 ../../scripts/limited.sh "
+            "mix test test/e2e/day_one_test.exs --include day_one"
+        )
+        r = convert(run, args.date, command, commit)
+        base = os.path.join(args.out, f"day-one-{r['class']}-{r['mode']}-{args.date}")
+        json.dump(r, open(base + ".json", "w"), indent=2, ensure_ascii=False)
+        open(base + ".md", "w").write(markdown(r))
+        summary = {k: r[k] for k in ("date", "commit", "class", "faction", "mode", "start", "target_level", "time_budget_s",
+                                     "runtime_s", "result", "final_level", "deaths", "quests_completed", "quests_attempted")}
+        summary["blockers"] = len(r["blockers"])
+        summary["issues"] = sorted({b["issue"] for b in r["blockers"] if b["issue"]})
+        summary["report"] = os.path.basename(base) + ".json"
+        key = (summary["date"], summary["class"], summary["mode"], summary["commit"])
+        history["runs"] = [h for h in history["runs"] if (h["date"], h["class"], h["mode"], h["commit"]) != key] + [summary]
+        print(base + ".json", base + ".md")
+
+    json.dump(history, open(history_path, "w"), indent=2, ensure_ascii=False)
+    print(history_path)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

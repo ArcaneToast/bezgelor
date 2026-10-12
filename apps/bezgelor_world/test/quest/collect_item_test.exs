@@ -67,7 +67,7 @@ defmodule BezgelorWorld.Quest.CollectItemTest do
     end)
   end
 
-  defp spawn_creature(zone, creature_id, health) do
+  defp spawn_creature(zone, creature_id, health, faction \\ 171) do
     {:ok, guid} = Instance.spawn_creature(zone, 1, @pos)
 
     :ok =
@@ -78,7 +78,7 @@ defmodule BezgelorWorld.Quest.CollectItemTest do
 
         c
         |> Map.put(:entity, entity)
-        |> Map.put(:spawn_def, %{faction1: 171, faction2: 171, entity_type: 0})
+        |> Map.put(:spawn_def, %{faction1: faction, faction2: faction, entity_type: 0})
       end)
 
     guid
@@ -153,5 +153,36 @@ defmodule BezgelorWorld.Quest.CollectItemTest do
     Process.sleep(200)
     assert fragments(character.id) == 0
     assert MemoryStore.dump(character.id).quests[@quest].state == 3
+  end
+
+  test "the crystals as spawned (faction 219, not attackable) give their fragment when collected", %{
+    character: character,
+    zone: zone
+  } do
+    # Found by the day-one run: the real crystals can't be killed, so a
+    # kill-only drop never came ("collect ... by jumping through it").
+    MemoryStore.save_quest(character.id, %{id: @quest, state: 1, flags: 2, objectives: [1, 1, 0], reset: nil})
+
+    player = %Entity{
+      guid: EntityId.player(character.id),
+      type: :player,
+      name: character.name,
+      level: 6,
+      position: @pos,
+      rotation: {0.0, 0.0, 0.0},
+      health: 600,
+      max_health: 600
+    }
+
+    char = %{id: character.id, class: 1, race: 1, level: 6, total_xp: 5000, faction_id: 167}
+    :ok = Instance.enter(zone, player, char, fake_connection())
+
+    for n <- 1..2 do
+      crystal = spawn_creature(zone, @crystal, 916, 219)
+      Instance.activate_unit(zone, player.guid, crystal)
+      assert {@quest, 2, ^n} = objective_update()
+    end
+
+    assert fragments(character.id) == 2
   end
 end
