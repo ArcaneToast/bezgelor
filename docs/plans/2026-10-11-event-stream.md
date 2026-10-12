@@ -51,7 +51,9 @@ Bezgelor.Events.emit(:quest_completed, %{character_id: 42, quest_id: 3480, xp: 1
    - btree indexes on character, account and type;
    - JSONB data.
 
-   Other sinks can be added later (files, DuckDB/Parquet export).
+   Other sinks can be added later. An optional ClickHouse copy for analytics
+   is the fallback if Postgres analytics get slow (#107). The published open
+   data is Parquet, written by a job outside the server (master plan §12b).
 
 ### Three tiers
 
