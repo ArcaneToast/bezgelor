@@ -13,7 +13,7 @@
 #   LIMIT_HEAVY=1  a heavy job (full suite, e2e batch, soak): first take a
 #                  heavy-job slot shared with other sessions on this host.
 #                  Slot 1 is <LIMIT_LOCK_PREFIX>.lock (other sessions `flock` it
-#                  directly); slots 2..LIMIT_SLOTS are <LIMIT_LOCK_PREFIX>.lock.N and
+#                  directly, so ours try it last); slots 2..LIMIT_SLOTS are <LIMIT_LOCK_PREFIX>.lock.N and
 #                  are only taken while the machine has room: at least
 #                  LIMIT_RESERVE plus LIMIT_EXPECT of memory available, and a
 #                  1-minute load under LIMIT_MAX_LOAD. Waiting jobs retry every
@@ -57,7 +57,9 @@ room() {
 if [ "${LIMIT_HEAVY:-0}" = "1" ] && [ -z "${LIMIT_SLOT_HELD:-}" ]; then
   waited=0
   while :; do
-    for n in $(seq 1 "${LIMIT_SLOTS:-3}"); do
+    # The extra slots first: other sessions on this host flock slot 1 directly,
+    # so ours take slot 1 only when no extra slot has room.
+    for n in $(seq 2 "${LIMIT_SLOTS:-3}") 1; do
       [ "$n" = 1 ] || room || continue
       exec {slot_fd}>>"$(slot_file "$n")"
       if flock -n "$slot_fd"; then
