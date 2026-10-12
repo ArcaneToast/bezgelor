@@ -1083,8 +1083,8 @@ defmodule BezgelorWorld.Zone.HousingHooks do
   # and the usable-decor units (the portal's inspector and the tests).
   defp do_call(state, _r, {:plug_nodes, index}) do
     nodes =
-      for %{entity: e, spawn_def: %{housing: h}} <- HousingPlugs.nodes(state, index),
-          do: %{guid: e.guid, creature_id: e.creature_id, position: e.position, plug_item_id: h.plug_id, kind: h.kind}
+      for %{entity: e, spawn_def: %{housing: h} = spawn_def} <- HousingPlugs.nodes(state, index),
+          do: %{guid: e.guid, creature_id: e.creature_id, position: e.position, plug_item_id: h.plug_id, kind: h.kind, spawn_def: spawn_def}
 
     {{:ok, nodes}, state}
   end

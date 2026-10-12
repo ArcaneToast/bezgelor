@@ -314,6 +314,24 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
     assert length(packets) == 1 + 7
   end
 
+  test "a respawn timer of a removed plug does not add a node to its replacement", %{owner: owner, state: state} do
+    {state, key, pid} = at_home(state, owner)
+
+    {_, state} = Commands.run(["plug", "#{@mining_plot}", "#{@mining_plug}"], state)
+    wait_until(fn -> length(nodes(key)) == 4 end, 3_000)
+    [%{spawn_def: old} | _] = nodes(key)
+
+    {_, state} = Commands.run(["unplug", "#{@mining_plot}"], state)
+    wait_until(fn -> nodes(key) == [] end, 3_000)
+    {_, _state} = Commands.run(["plug", "#{@mining_plot}", "#{@mining_plug}"], state)
+    wait_until(fn -> length(nodes(key)) == 4 end, 3_000)
+
+    # The old plug's pending respawn finds a newer generation and does nothing.
+    send(pid, {:harvest_respawn, old})
+    Instance.loot_list(pid)
+    assert length(nodes(key)) == 4
+  end
+
   test "a garden set to owner only shuts neighbours out", %{owner: owner, visitor: visitor, state: state} do
     Bezgelor.Events.TestHelpers.subscribe([:harvest_refused])
     {state, key, pid} = at_home(state, owner)

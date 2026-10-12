@@ -26,7 +26,7 @@ defmodule BezgelorWorld.Zone.HousingPlugs do
   client sees `upkeep_time` 0 (its Repair). Paying the upkeep cost (the plug
   update's Repair operation) starts a new period.
 
-  The state lives under `state.housing` (`nodes`: plot index => plug id whose
+  The state lives under `state.housing` (`nodes`: plot index => `{plug id, generation}` whose
   nodes were spawned; `decays`: plot index => timer).
   """
 
@@ -89,13 +89,20 @@ defmodule BezgelorWorld.Zone.HousingPlugs do
     wanted = wanted(r, now)
     have = Map.get(state.housing, :nodes, %{})
 
-    removed = for {index, plug} <- have, Map.get(wanted, index) != plug, do: index
-    added = for {index, plug} <- wanted, Map.get(have, index) != plug, do: {index, plug}
+    removed = for {index, {plug, _gen}} <- have, Map.get(wanted, index) != plug, do: index
+    kept = Map.drop(have, removed)
+    added = for {index, plug} <- wanted, not Map.has_key?(kept, index), do: {index, plug}
 
     state = Enum.reduce(removed, state, &despawn(&2, &1))
-    state = Enum.reduce(added, state, fn {index, plug}, st -> spawn_nodes(st, r, index, plug) end)
 
-    put_in(state.housing[:nodes], wanted)
+    {state, spawned} =
+      Enum.reduce(added, {state, %{}}, fn {index, plug}, {st, acc} ->
+        # A generation per spawn: a respawn timer of an earlier plug on this plot finds another one.
+        gen = System.unique_integer([:positive])
+        {spawn_nodes(st, r, index, plug, gen), Map.put(acc, index, {plug, gen})}
+      end)
+
+    put_in(state.housing[:nodes], Map.merge(kept, spawned))
   end
 
   def sync(state), do: state
@@ -117,11 +124,11 @@ defmodule BezgelorWorld.Zone.HousingPlugs do
 
   def decayed?(_plot, _now), do: false
 
-  defp spawn_nodes(state, r, index, plug) do
+  defp spawn_nodes(state, r, index, plug, gen) do
     anchor = Plugs.anchor(r.property_info_id, index)
 
     {guids, creatures} =
-      Enum.reduce(Plugs.node_spawns(r.id, index, plug, anchor), {[], state.zone_creatures}, fn spawn_def, {guids, cs} ->
+      Enum.reduce(node_spawns(r, index, plug, gen, anchor), {[], state.zone_creatures}, fn spawn_def, {guids, cs} ->
         case Creatures.spawn_dynamic(cs, spawn_def) do
           {{:ok, guid}, cs} ->
             {[guid | guids], cs}
@@ -140,6 +147,11 @@ defmodule BezgelorWorld.Zone.HousingPlugs do
     %{state | zone_creatures: creatures}
   end
 
+  defp node_spawns(r, index, plug, gen, anchor) do
+    for spawn_def <- Plugs.node_spawns(r.id, index, plug, anchor),
+        do: put_in(spawn_def.housing[:gen], gen)
+  end
+
   defp despawn(state, index) do
     guids =
       for %{spawn_def: %{housing: %{plot: ^index}}, entity: %{guid: guid}} <- Creatures.list(state.zone_creatures), do: guid
@@ -155,8 +167,8 @@ defmodule BezgelorWorld.Zone.HousingPlugs do
 
   @doc "A gathered node comes back (the `{:harvest_respawn, spawn_def}` timer), unless its plug is gone or decayed."
   @spec respawn(map(), map()) :: map()
-  def respawn(state, %{housing: %{plot: index, plug_id: plug}} = spawn_def) do
-    if get_in(state, [:housing, :nodes, index]) == plug do
+  def respawn(state, %{housing: %{plot: index, plug_id: plug} = h} = spawn_def) do
+    if get_in(state, [:housing, :nodes, index]) == {plug, Map.get(h, :gen)} do
       {_, creatures} = Creatures.spawn_dynamic(state.zone_creatures, spawn_def)
       %{state | zone_creatures: creatures}
     else
