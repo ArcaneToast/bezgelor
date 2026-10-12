@@ -110,6 +110,9 @@ defmodule BezgelorPortalWeb.Router do
       # Economy Management
       live "/economy", EconomyLive, :index
 
+      # Marketplace: commodity exchange and auction house, volumes, prices, GM cancels
+      live "/marketplace", MarketplaceLive, :index
+
       # Role Management
       live "/roles", RolesLive, :index
       live "/roles/:id/edit", RoleEditLive, :edit

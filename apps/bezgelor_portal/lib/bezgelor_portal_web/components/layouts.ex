@@ -213,7 +213,8 @@ defmodule BezgelorPortalWeb.Layouts do
           links={[
             %{href: "/admin/economy", label: "Economy Overview", permission: "economy.view_stats"},
             %{href: "/admin/loot", label: "Loot", permission: "loot.view"},
-            %{href: "/admin/trades", label: "Trades", permission: "trades.view"}
+            %{href: "/admin/trades", label: "Trades", permission: "trades.view"},
+            %{href: "/admin/marketplace", label: "Marketplace", permission: "market.view"}
           ]}
         />
 

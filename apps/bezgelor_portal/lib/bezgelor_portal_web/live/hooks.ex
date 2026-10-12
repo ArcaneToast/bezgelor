@@ -153,6 +153,7 @@ defmodule BezgelorPortalWeb.Live.Hooks do
     "mail.view_log",
     "loot.view",
     "guilds.view",
+    "market.view",
     "stream.view",
     "trades.view"
   ]

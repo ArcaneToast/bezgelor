@@ -1036,6 +1036,14 @@ defmodule BezgelorDb.Marketplace do
   # Totals (conservation checks, the portal)
   # ============================================================================
 
+  @doc "Names of characters by id, `%{id => name}` (the portal)."
+  @spec character_names([integer()]) :: %{integer() => String.t()}
+  def character_names([]), do: %{}
+
+  def character_names(ids) do
+    from(c in Character, where: c.id in ^ids, select: {c.id, c.name}) |> Repo.all() |> Map.new()
+  end
+
   @doc """
   What the marketplace holds right now: `credits` (open buy orders' escrow plus
   open auctions' leading bids), `items` (`%{item_id => units}` in open sell
