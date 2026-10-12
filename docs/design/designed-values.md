@@ -430,6 +430,14 @@ Within each area the most gameplay-relevant entries come first.
   live. Where: `zone/creatures.ex` `build_template_from_data/3`,
   `tier_to_level/1`, `calculate_max_health/3`, `calculate_damage/2`. Status:
   designed placeholders.
+- **A creature spawned without a faction takes its Creature2 row's `factionId`**
+  (a script's wave, an event's units, a holdout's attackers); only with no row
+  either does it fall back to the template's. Before, faction 0 became 219
+  ("friendly to everyone") at entity creation, so players could not hurt them.
+  Basis: the client's own table; NexusForever spawns from Creature2 too. Where:
+  `zone/creatures.ex` `creature2_faction/1`. Status: bug fix (found by the
+  day-one pace analysis, #129).
+
 ## Death, corpses, respawn
 
 - **Respawn by rank when the spawn has the importer's 300 s placeholder**
