@@ -136,6 +136,8 @@ in a player's own view and export; "staff" types never do.
 | `encounter.defeated` | combat | 1 |  | player | A scripted encounter (boss) was defeated. `name`, `creature_id` (the boss), `world_id` and `instance_id` (where), `phase`, `health_pct`, `fight_ms`, `players` (in the zone). |
 | `encounter.reset` | combat | 1 |  | player | A scripted encounter reset (a wipe or leash). `name`, `creature_id` (the boss), `world_id` and `instance_id` (where), `phase`, `health_pct`, `fight_ms`, `players` (in the zone). |
 | `encounter.enrage` | combat | 1 |  | player | A scripted encounter enraged. `name`, `creature_id` (the boss), `world_id` and `instance_id` (where), `phase`, `health_pct`, `fight_ms`, `players` (in the zone). |
+| `encounter.engaged` | combat | 1 |  | player | A scripted encounter (boss) was pulled. `name`, `difficulty`. |
+| `encounter.mechanic` | combat | 1 |  | player | A boss mechanic resolved in a dungeon: an interrupt window broken or completed, a wipe mechanic, a challenge lost. `name`, `mechanic`, `outcome`. |
 | `combat.cast` | combat | 2 | spell4 | player | A player cast a spell (client request accepted). Debug rows carry `spell4_id`, `target`. |
 | `combat.damage_dealt` | combat | 2 |  | player | Damage a player dealt (overkill excluded). Debug rows carry `target_type`, `target_id`, `spell4_id`. |
 | `combat.damage_taken` | combat | 2 |  | player | Damage a player took. Debug rows carry `source_type`, `source_id`. |
@@ -185,6 +187,7 @@ in a player's own view and export; "staff" types never do.
 | `challenge.completed` | content | 1 | challenge | player | A challenge was completed. `tier` (medal), `first_gold`. |
 | `loot.roll` | content | 1 | item | player | A need/greed roll resolved. The actor is the winner (none if all passed); participants are every roller. `rolls`, `mode`. |
 | `instance.lockout` | content | 1 |  | player | A character got an instance lockout. `encounter`, `expires_at`. |
+| `instance.completed` | content | 1 |  | player | A character finished a dungeon run (its last boss died). `world_id`, `difficulty`, `duration_s`, `medal` (0-3), `medal_points`, `deaths`, `challenges` (won). |
 | `matching.queued` | content | 1 |  | player | A character's request was queued for the group finder (once per request: the participants are its members). `match_type`, `party`, `random`, `solo_match`. |
 | `matching.refused` | content | 1 |  | player | A queue request was refused. `match_type`, `reason`. |
 | `matching.left_queue` | content | 1 |  | player | A request left its queue. `match_type`, `reason` (left, declined, removed_by_server...), `waited_ms`. |

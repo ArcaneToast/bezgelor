@@ -1,0 +1,274 @@
+defmodule BezgelorWorld.Scripts.StormtalonsLair.BladeWind do
+  @moduledoc """
+  Blade-Wind the Invoker (objective 312; Creature2 17160 / 33405): the
+  encounter block in `stormtalons-lair.json` (phases, rotation, tuning) plus
+  what data can't say. Research: `docs/dungeons/stormtalons-lair.md`.
+
+    * **Phase 1** (100% to the phase-2 threshold): the four Thundercall
+      Channelers (17173 / 34702) are invulnerable and channel into him; he casts
+      Lightning Strike on a random player and Thunder Cross (interruptible,
+      interrupt armor 2: reference [BW]).
+    * **Phase 2**: he disarms the group (Static Discharge 26633), puts up his
+      barrier (Sonic Barrier 36601) and is invulnerable. A Lightning Strike that
+      lands within its 5 m circle (TelegraphDamage 1829, derived) of a Channeler
+      breaks that Channeler's barrier for 8.5 s (Spell4 63171 Vulnerability,
+      derived): the group kills them one by one. Each death adds a ring of Static
+      Wisps (counts reference; radii and speeds guess). A strike that hits no
+      Channeler loses the Stormchaser challenge (2380).
+    * **Phase 3** (the last Channeler dead): a second disarm, a threat reset and
+      Electrostatic Pulse instead of Thunder Cross; his barrier is down.
+    * **A wipe** resets him: the wisps go, dead Channelers come back.
+
+  Signals: `:channeler_down` (a Channeler's script). Telemetry and events:
+  the runner's `encounter.*`, plus `encounter.mechanic` for the Channelers.
+  """
+  use BezgelorWorld.Script.Encounter
+
+  require Logger
+
+  alias BezgelorWorld.Script.{Context, Encounter}
+
+  @lightning_strike 38_751
+  @static_discharge 26_633
+  @channelers [17_173, 34_702]
+  @wisp %{"normal" => 36_598, "veteran" => 67_379}
+  @channeler %{"normal" => 17_173, "veteran" => 34_702}
+  # TelegraphDamage 1829: circle r5; Spell4 38751 cast 2 s (derived).
+  @strike_radius 5.0
+  @strike_land_ms 2_000
+  # Wisp rings per Channeler death: {count (reference [BW]/[DU]), radius, speed} (radius and speed guess).
+  @rings [{2, 24.0, 4.0}, {5, 32.0, 5.0}, {1, 6.0, 2.0}, {1, 14.0, 3.0}]
+  # The four Channeler posts (WorldLocation2 28625-28628, derived positions; their use is a guess).
+  @posts [{-70.09, -9.51, 118.23}, {-79.96, -9.4, 141.83}, {-104.06, -9.37, 132.8}, {-94.56, -9.26, 108.9}]
+
+  @doc "The Channeler posts (WorldLocation2 28625-28628)."
+  def posts, do: @posts
+
+  @impl true
+  def on_load(ctx) do
+    Encounter.chain(super(ctx), ctx, fn ctx -> {[], Map.merge(state(ctx), %{down: 0, strike: nil})} end)
+  end
+
+  # A Lightning Strike cast by the rotation: remember where it will land.
+  @impl true
+  def on_timer({:ability, _} = name, data, ctx) do
+    result = super(name, data, ctx)
+
+    Encounter.chain(result, ctx, fn ctx ->
+      case Enum.find(ctx_actions(result), &match?({:cast, :self, @lightning_strike, _}, &1)) do
+        {:cast, :self, _, target} ->
+          case target_position(ctx, target) do
+            nil -> :ok
+            position -> [{:timer, :strike_land, @strike_land_ms, position}]
+          end
+
+        nil ->
+          :ok
+      end
+    end)
+  end
+
+  def on_timer(:strike_land, position, ctx) do
+    s = state(ctx)
+
+    struck =
+      for c <- live_channelers(ctx), Context.distance(c.position, position) <= @strike_radius + 1.0, do: c.guid
+
+    cond do
+      s.phase != 2 ->
+        :ok
+
+      struck == [] ->
+        [{:signal, :map, :strike_missed, nil}]
+
+      true ->
+        Logger.info("[Script] Blade-Wind's Lightning Strike broke #{length(struck)} Channeler barrier(s)", zone_id: ctx.world_id)
+        Bezgelor.Events.emit(:encounter_mechanic, %{character_id: nil, name: "Blade-Wind the Invoker", mechanic: "channeler_struck", outcome: "barrier_down"})
+        for guid <- struck, do: {:signal, {:creature, guid}, :struck, nil}
+    end
+  end
+
+  def on_timer(name, data, ctx), do: super(name, data, ctx)
+
+  defp ctx_actions(result) do
+    case result do
+      {actions, _} when is_list(actions) -> actions
+      actions when is_list(actions) -> actions
+      _ -> []
+    end
+  end
+
+  defp target_position(ctx, :target) do
+    with %{target: guid} when is_integer(guid) <- owner(ctx), do: target_position(ctx, guid), else: (_ -> nil)
+  end
+
+  defp target_position(ctx, guid) when is_integer(guid) do
+    case Context.player(ctx, guid) do
+      %{position: p} -> p
+      _ -> nil
+    end
+  end
+
+  defp target_position(_ctx, _), do: nil
+
+  defp live_channelers(ctx), do: Enum.flat_map(@channelers, &Context.creatures(ctx, &1)) |> Enum.filter(& &1.alive?)
+
+  # Phase 2 with no Channeler left (a wipe after they all died is reset below, so
+  # this is only a safety): straight to phase 3.
+  @impl true
+  def on_damaged(attacker, amount, ctx) do
+    Encounter.chain(super(attacker, amount, ctx), ctx, fn ctx ->
+      if state(ctx).phase == 2 and live_channelers(ctx) == [] and state(ctx).down < 4, do: phase_three(ctx), else: :ok
+    end)
+  end
+
+  @impl true
+  def on_signal(:channeler_down, _guid, ctx) do
+    s = state(ctx)
+    down = s.down + 1
+    {count, radius, speed} = Enum.at(@rings, min(down, length(@rings)) - 1)
+    Logger.info("[Script] Blade-Wind: Channeler #{down} of 4 down, #{count} Static Wisp(s)", zone_id: ctx.world_id)
+    Bezgelor.Events.emit(:encounter_mechanic, %{character_id: nil, name: "Blade-Wind the Invoker", mechanic: "channeler_down", outcome: "#{down}"})
+    wisps = wisp_ring(ctx, down, count, radius, speed)
+    ctx = %{ctx | state: %{s | down: down}}
+
+    if down >= 4 or live_channelers(ctx) == [],
+      do: Encounter.chain({wisps, ctx.state}, ctx, &phase_three/1),
+      else: {wisps, ctx.state}
+  end
+
+  def on_signal(name, data, ctx), do: super(name, data, ctx)
+
+  # The last Channeler: phase 3 (the runner's), a disarm, a threat reset, his barrier down.
+  defp phase_three(ctx) do
+    Encounter.chain(Encounter.on_signal(:phase, 3, ctx), ctx, fn _ctx ->
+      [
+        {:set_flags, :self, %{invulnerable: false}},
+        {:cast, :self, @static_discharge, :self},
+        {:threat_reset, :self}
+      ]
+    end)
+  end
+
+  # `count` wisps on a circle of `radius` around him, each patrolling it.
+  defp wisp_ring(ctx, ring, count, radius, speed) do
+    case owner(ctx) do
+      %{position: {cx, cy, cz}} ->
+        id = @wisp[Encounter.difficulty(ctx)] || @wisp["normal"]
+        steps = 12
+
+        Enum.flat_map(0..(count - 1), fn i ->
+          start = 2 * :math.pi() * i / count
+          tag = {:wisp, ring, i}
+
+          points =
+            for k <- 0..(steps - 1) do
+              a = start + 2 * :math.pi() * k / steps
+              {cx + radius * :math.cos(a), cy, cz + radius * :math.sin(a)}
+            end
+
+          [
+            {:spawn, id, hd(points), %{tag: tag}},
+            {:patrol, {:spawned, tag}, tl(points) ++ [hd(points)], speed: speed, mode: :cyclic}
+          ]
+        end)
+
+      _ ->
+        []
+    end
+  end
+
+  # A wipe: the runner resets; the wisps go; dead Channelers come back at their posts.
+  @impl true
+  def on_evade(ctx) do
+    Encounter.chain(super(ctx), ctx, fn ctx -> reset_room(ctx) end)
+  end
+
+  @impl true
+  def on_death(killer, ctx) do
+    Encounter.chain(super(killer, ctx), ctx, fn ctx ->
+      {despawn_wisps(ctx), Map.merge(state(ctx), %{down: 0, strike: nil})}
+    end)
+  end
+
+  defp reset_room(ctx) do
+    live = live_channelers(ctx)
+    id = @channeler[Encounter.difficulty(ctx)] || @channeler["normal"]
+
+    respawn =
+      for post <- @posts, not Enum.any?(live, &(Context.distance(&1.position, post) < 3.0)),
+          do: {:spawn, id, post, %{tag: :channelers}}
+
+    {despawn_wisps(ctx) ++ respawn, Map.merge(state(ctx), %{down: 0, strike: nil})}
+  end
+
+  defp despawn_wisps(ctx) do
+    for {{:wisp, _, _} = tag, _} <- ctx.spawned, do: {:despawn, {:spawned, tag}}
+  end
+end
+
+defmodule BezgelorWorld.Scripts.StormtalonsLair.Channeler do
+  @moduledoc """
+  Thundercall Channeler (Creature2 17173 / 34702), Blade-Wind's adds: they
+  stand at their posts channelling into him, invulnerable (Sonic Barrier 26613,
+  derived) until one of his Lightning Strikes lands on them (`:struck`, from
+  `StormtalonsLair.BladeWind`), which drops the barrier for 8.5 s (Spell4
+  63171, derived). Their deaths tell Blade-Wind.
+  """
+  use BezgelorWorld.Script, creature: [17_173, 34_702]
+
+  @blade_wind [17_160, 33_405]
+  @vulnerable_ms 8_500
+
+  @impl true
+  def on_load(_ctx) do
+    {[{:set_flags, :self, %{invulnerable: true, stationary: true, passive: true}}, {:auto_attack, :self, false}], %{}}
+  end
+
+  @impl true
+  def on_signal(:struck, _data, _ctx),
+    do: [{:set_flags, :self, %{invulnerable: false}}, {:timer, :barrier, @vulnerable_ms}]
+
+  def on_signal(_name, _data, _ctx), do: :ok
+
+  @impl true
+  def on_timer(:barrier, _data, ctx) do
+    case owner(ctx) do
+      %{alive?: true} -> [{:set_flags, :self, %{invulnerable: true}}]
+      _ -> :ok
+    end
+  end
+
+  def on_timer(_name, _data, _ctx), do: :ok
+
+  @impl true
+  def on_death(_killer, ctx), do: for(id <- @blade_wind, do: {:signal, {:creature_id, id}, :channeler_down, ctx.owner})
+end
+
+defmodule BezgelorWorld.Scripts.StormtalonsLair.StaticWisp do
+  @moduledoc """
+  Static Wisp (Creature2 36598 / 67379), spawned in rings by Blade-Wind's
+  Channeler deaths: it patrols its ring, can't be hurt and doesn't fight; a
+  player it touches (3.5 m: Jolt's circles, TelegraphDamage 2321, derived)
+  takes Jolt (Spell4 39916: damage and a 3 s stun, derived), at most once
+  every 3 s each (guess).
+  """
+  use BezgelorWorld.Script, creature: [36_598, 67_379], range: 3.5
+
+  @jolt 39_916
+  @per_player_ms 3_000
+
+  @impl true
+  def on_load(_ctx) do
+    {[{:set_flags, :self, %{invulnerable: true, passive: true}}, {:auto_attack, :self, false}], %{}}
+  end
+
+  @impl true
+  def on_enter_range(player, ctx) do
+    s = state(ctx) || %{}
+
+    if player.alive? and now(ctx) - Map.get(s, player.guid, -@per_player_ms) >= @per_player_ms,
+      do: {[{:cast, :self, @jolt, player.guid}], Map.put(s, player.guid, now(ctx))},
+      else: :ok
+  end
+end

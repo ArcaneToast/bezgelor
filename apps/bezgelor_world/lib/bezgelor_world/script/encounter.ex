@@ -58,24 +58,101 @@ defmodule BezgelorWorld.Script.Encounter do
   @impl true
   def on_load(ctx) do
     spec = args(ctx)
-    {[], %{phase: nil, engaged_at: nil, entered: MapSet.new()}} |> with_setup(spec)
+    {tuning(spec, ctx), %{phase: nil, engaged_at: nil, entered: MapSet.new()}} |> with_setup(spec)
   end
+
+  @doc """
+  The instance's difficulty for this encounter: `"normal"` or `"veteran"`
+  (an open-world encounter is normal).
+  """
+  def difficulty(ctx) do
+    case Context.instance(ctx) do
+      %{difficulty: d} -> d |> BezgelorWorld.Instances.Rules.difficulty_name() |> Atom.to_string()
+      _ -> "normal"
+    end
+  end
+
+  # The spec's `tuning` at the instance's difficulty: maximum health and damage scale.
+  defp tuning(spec, ctx) do
+    case Map.get(spec, :tuning, %{})[difficulty(ctx)] do
+      %{} = t ->
+        if(is_integer(t.health) and t.health > 0, do: [{:set_max_health, :self, t.health}], else: []) ++
+          if(is_number(t.damage_scale) and t.damage_scale != 1, do: [{:set_damage_scale, :self, t.damage_scale}], else: [])
+
+      _ ->
+        []
+    end
+  end
+
+  @doc """
+  For an encounter module with bespoke mechanics (bound by `script.module` in
+  the instance JSON): `use BezgelorWorld.Script.Encounter` makes every hook of
+  the generic runner the module's own (overridable; call `super` for the
+  runner's part and `chain/3` to add to it).
+  """
+  defmacro __using__(_opts) do
+    quote do
+      use BezgelorWorld.Script
+
+      alias BezgelorWorld.Script.Encounter
+
+      @impl true
+      def on_load(ctx), do: Encounter.on_load(ctx)
+      @impl true
+      def on_enter_combat(target, ctx), do: Encounter.on_enter_combat(target, ctx)
+      @impl true
+      def on_damaged(attacker, amount, ctx), do: Encounter.on_damaged(attacker, amount, ctx)
+      @impl true
+      def on_timer(name, data, ctx), do: Encounter.on_timer(name, data, ctx)
+      @impl true
+      def on_evade(ctx), do: Encounter.on_evade(ctx)
+      @impl true
+      def on_death(killer, ctx), do: Encounter.on_death(killer, ctx)
+      @impl true
+      def on_signal(name, data, ctx), do: Encounter.on_signal(name, data, ctx)
+
+      defoverridable on_load: 1, on_enter_combat: 2, on_damaged: 3, on_timer: 3, on_evade: 1, on_death: 2, on_signal: 3
+    end
+  end
+
+  @doc """
+  Run `fun` after a hook's `result`, with the state it left: the two results
+  combined (`{actions, state}`). For encounter modules adding to the runner.
+  """
+  def chain(result, ctx, fun) do
+    {actions, state} = normalize(result, ctx.state)
+    {more, state} = normalize(fun.(%{ctx | state: state}), state)
+    {actions ++ more, state}
+  end
+
+  defp normalize(nil, state), do: {[], state}
+  defp normalize(:ok, state), do: {[], state}
+  defp normalize(actions, state) when is_list(actions), do: {actions, state}
+  defp normalize({actions, state}, _old) when is_list(actions), do: {actions, state}
 
   defp with_setup({actions, state}, spec) do
     flags =
       %{stationary: spec.stationary}
       |> then(&if(spec.aggro_range, do: Map.put(&1, :aggro_range, spec.aggro_range), else: &1))
 
-    setup =
-      [
-        {:set_flags, :self, flags},
-        {:set_leash, :self, spec.leash_range},
-        {:auto_attack, :self, spec.auto_attack}
-      ] ++
-        if(spec.interrupt_armor, do: [{:set_interrupt_armor, :self, spec.interrupt_armor}], else: []) ++
-        spec.on_spawn
+    {actions ++ setup_actions(spec, flags) ++ spec.on_spawn, state}
+  end
 
-    {actions ++ setup, state}
+  defp setup_actions(spec) do
+    flags =
+      %{stationary: spec.stationary}
+      |> then(&if(spec.aggro_range, do: Map.put(&1, :aggro_range, spec.aggro_range), else: &1))
+
+    setup_actions(spec, flags)
+  end
+
+  defp setup_actions(spec, flags) do
+    [
+      {:set_flags, :self, flags},
+      {:set_leash, :self, spec.leash_range},
+      {:auto_attack, :self, spec.auto_attack}
+    ] ++
+      if(spec.interrupt_armor, do: [{:set_interrupt_armor, :self, spec.interrupt_armor}], else: [])
   end
 
   @impl true
@@ -85,6 +162,8 @@ defmodule BezgelorWorld.Script.Encounter do
     first = hd(spec.phases)
 
     {phase_actions, state} = enter_phase(first, spec, state, ctx)
+    Logger.info("[Script] #{spec.name} engaged", zone_id: ctx.world_id)
+    emit(:encounter_engaged, %{ctx | state: state}, %{difficulty: difficulty(ctx)})
 
     enrage =
       case spec.enrage do
@@ -159,7 +238,10 @@ defmodule BezgelorWorld.Script.Encounter do
       emit(:encounter_reset, ctx)
 
       despawn = if spec.despawn_on_reset, do: [{:despawn, :self}], else: []
-      {[{:cancel_timers}] ++ hazards_gone(spec) ++ spec.on_reset ++ despawn, reset_state(state(ctx))}
+      # Back to how it spawned: a phase may have made it invulnerable, passive
+      # or silent (an encounter module's shield phase).
+      restore = [{:set_flags, :self, %{invulnerable: false, passive: false}}, {:hold, :self, 0} | setup_actions(spec)]
+      {[{:cancel_timers}] ++ hazards_gone(spec) ++ restore ++ spec.on_reset ++ despawn, reset_state(state(ctx))}
     end
   end
 
@@ -209,8 +291,11 @@ defmodule BezgelorWorld.Script.Encounter do
   defp active_in?(%{phases: phases}, phase), do: phase in phases
 
   # What an ability does when its timer fires.
-  defp cast_actions(%{hazard: nil} = ability, ctx),
-    do: [{:cast, :self, ability.spell4_id, resolve_target(ability.target, ctx)}]
+  defp cast_actions(%{hazard: nil} = ability, ctx) do
+    # A spell with a veteran row of its own (Thunder Cross 38786 / 63231).
+    spell = if ability[:veteran_spell4_id] && difficulty(ctx) == "veteran", do: ability.veteran_spell4_id, else: ability.spell4_id
+    [{:cast, :self, spell, resolve_target(ability.target, ctx)}]
+  end
 
   defp cast_actions(%{hazard: hazard} = ability, ctx) do
     with guid when is_integer(guid) <- resolve_target(ability.target, ctx),
@@ -276,18 +361,20 @@ defmodule BezgelorWorld.Script.Encounter do
   defp delay(ms, jitter) when is_integer(jitter) and jitter > 0, do: max(ms - jitter + :rand.uniform(2 * jitter + 1) - 1, 0)
   defp delay(ms, _), do: max(ms, 0)
 
-  defp resolve_target(:self, _ctx), do: :self
-  defp resolve_target(:target, _ctx), do: :target
+  def resolve_target(:self, _ctx), do: :self
+  def resolve_target(:target, _ctx), do: :target
 
-  defp resolve_target(kind, ctx) when kind in [:random_player, :nearest, :farthest] do
+  def resolve_target(kind, ctx) when kind in [:random_player, :random_other, :nearest, :farthest] do
     case owner(ctx) do
-      %{position: position} ->
+      %{position: position} = me ->
         players = Context.players_in_range(ctx, position, EncounterSpec.random_player_range())
 
         pick =
           case {kind, players} do
             {_, []} -> nil
             {:random_player, ps} -> Enum.random(ps)
+            # Anyone but its current target (the tank), when there is someone else.
+            {:random_other, ps} -> Enum.random(Enum.reject(ps, &(&1.guid == me.target)) |> then(&if(&1 == [], do: ps, else: &1)))
             {:nearest, ps} -> Enum.min_by(ps, &Context.distance(&1.position, position))
             {:farthest, ps} -> Enum.max_by(ps, &Context.distance(&1.position, position))
           end

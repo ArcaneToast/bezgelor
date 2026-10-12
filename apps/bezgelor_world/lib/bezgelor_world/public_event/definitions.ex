@@ -36,8 +36,10 @@ defmodule BezgelorWorld.PublicEvent.Definitions do
       (an expedition's event), not only those near the anchor;
     * `bonus` - objectives active from the start whatever the sequence (medal
       objectives: the timer, the crew logs);
-    * `medal` - `"bonus"`: the medal is earned from the bonus objectives
-      (see `PublicEvent.medal_tier/2`); `hold_unless_failed` - optional
+    * `medal` - `"bonus"`: the medal is earned from the bonus objectives;
+      `"points"`: from the medal points of every objective the group passed,
+      against `thresholds` (a dungeon; see `PublicEvent.medal_tier/2`);
+      `hold_unless_failed` - optional
       objectives that succeed at the end unless a script failed them;
     * `counts` - `%{objective_id => n}`: how many a count-less objective needs
       (its dynamic maximum: "kill the marauders" with the number we spawn);
@@ -65,6 +67,8 @@ defmodule BezgelorWorld.PublicEvent.Definitions do
   @expeditions_file "public_event_expeditions.json"
   # The battlegrounds' events (matching, instanced, two teams by faction).
   @pvp_file "public_event_pvp.json"
+  # The dungeons' events (instanced, one per run; medals by the group's medal points).
+  @dungeons_file "public_event_dungeons.json"
   @default_radius 100.0
 
   @doc "Every definition, by event id."
@@ -111,7 +115,7 @@ defmodule BezgelorWorld.PublicEvent.Definitions do
   def parse(%{"events" => events}), do: Map.new(events, &{&1["id"], parse_event(&1)})
 
   defp load do
-    Enum.reduce([@file_name, @expeditions_file, @pvp_file], %{}, fn file, acc ->
+    Enum.reduce([@file_name, @expeditions_file, @pvp_file, @dungeons_file], %{}, fn file, acc ->
       path = Path.join(:code.priv_dir(:bezgelor_data), "data/" <> file)
 
       with {:ok, body} <- File.read(path),
@@ -150,7 +154,7 @@ defmodule BezgelorWorld.PublicEvent.Definitions do
         end),
       may_fail: e["may_fail"] || [],
       scope: if(e["scope"] == "instance", do: :instance, else: :area),
-      medal: if(e["medal"] == "bonus", do: :bonus, else: :contribution),
+      medal: Map.get(%{"bonus" => :bonus, "points" => :points}, e["medal"], :contribution),
       bonus: e["bonus"] || [],
       hold_unless_failed: e["hold_unless_failed"] || [],
       enter: e["enter"] || [],

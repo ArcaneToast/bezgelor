@@ -147,6 +147,10 @@ defmodule Bezgelor.Events.Taxonomy do
     {:encounter_defeated, "encounter.defeated", :combat, :event, doc: "A scripted encounter (boss) was defeated. `name`, `creature_id` (the boss), `world_id` and `instance_id` (where), `phase`, `health_pct`, `fight_ms`, `players` (in the zone)."},
     {:encounter_reset, "encounter.reset", :combat, :event, doc: "A scripted encounter reset (a wipe or leash). `name`, `creature_id` (the boss), `world_id` and `instance_id` (where), `phase`, `health_pct`, `fight_ms`, `players` (in the zone)."},
     {:encounter_enrage, "encounter.enrage", :combat, :event, doc: "A scripted encounter enraged. `name`, `creature_id` (the boss), `world_id` and `instance_id` (where), `phase`, `health_pct`, `fight_ms`, `players` (in the zone)."},
+    {:encounter_engaged, "encounter.engaged", :combat, :event,
+     doc: "A scripted encounter (boss) was pulled. `name`, `difficulty`."},
+    {:encounter_mechanic, "encounter.mechanic", :combat, :event,
+     doc: "A boss mechanic resolved in a dungeon: an interrupt window broken or completed, a wipe mechanic, a challenge lost. `name`, `mechanic`, `outcome`."},
 
     # ---- combat (per-minute rollups) -----------------------------------------------------
     {:combat_cast, "combat.cast", :combat, :rollup,
@@ -296,6 +300,8 @@ defmodule Bezgelor.Events.Taxonomy do
      subject: :item,
      doc: "A need/greed roll resolved. The actor is the winner (none if all passed); participants are every roller. `rolls`, `mode`."},
     {:instance_lockout, "instance.lockout", :content, :event, doc: "A character got an instance lockout. `encounter`, `expires_at`."},
+    {:instance_completed, "instance.completed", :content, :event,
+     doc: "A character finished a dungeon run (its last boss died). `world_id`, `difficulty`, `duration_s`, `medal` (0-3), `medal_points`, `deaths`, `challenges` (won)."},
     {:matching_queued, "matching.queued", :content, :event, doc: "A character's request was queued for the group finder (once per request: the participants are its members). `match_type`, `party`, `random`, `solo_match`."},
     {:matching_refused, "matching.refused", :content, :event, doc: "A queue request was refused. `match_type`, `reason`."},
     {:matching_left_queue, "matching.left_queue", :content, :event, doc: "A request left its queue. `match_type`, `reason` (left, declined, removed_by_server...), `waited_ms`."},

@@ -43,10 +43,24 @@ defmodule BezgelorWorld.Spell.InterruptArmor do
   def value(unit), do: max(Map.get(unit, :interrupt_armor, 0) || 0, 0)
 
   @doc """
+  Does the unit's armor block an interrupting CC? With points left, or with
+  infinite armor: base -1, the client's value for a unit that can't be
+  interrupted (a boss outside its interrupt windows; Spell4 63627 Storm
+  Shield sets InterruptArmor -1).
+  """
+  @spec blocks?(map()) :: boolean()
+  def blocks?(unit) do
+    armor = Map.get(unit, :interrupt_armor, 0) || 0
+    armor > 0 or armor < 0
+  end
+
+  @doc """
   An interrupting CC hit a unit with `base` armor and `auras`: take a point.
   Returns `{:blocked, base, auras}` or `{:applies, base, auras}` (no armor).
   """
   @spec hit(non_neg_integer(), map()) :: {:blocked | :applies, non_neg_integer(), map()}
+  def hit(base, auras) when base < 0, do: {:blocked, base, auras}
+
   def hit(base, auras) do
     case BezgelorWorld.Spell.Auras.spend_interrupt_armor(auras) do
       {:ok, auras} -> {:blocked, base, auras}

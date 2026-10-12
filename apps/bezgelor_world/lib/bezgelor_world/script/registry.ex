@@ -137,12 +137,14 @@ defmodule BezgelorWorld.Script.Registry do
     boss_bindings =
       for {slug, boss} <- world_bosses, binding <- boss_binding(slug, boss), do: binding
 
+    # One binding per difficulty's creature; a `script.module` runs the
+    # encounter instead of the generic runner (a boss with bespoke mechanics).
     encounter_bindings =
       for {source, spec} <- EncounterSpec.load_instance_encounters(),
           do: %{
             type: :creature,
             id: spec.creature_id,
-            module: BezgelorWorld.Script.Encounter,
+            module: spec.module || BezgelorWorld.Script.Encounter,
             args: spec,
             source: source,
             name: spec.name,

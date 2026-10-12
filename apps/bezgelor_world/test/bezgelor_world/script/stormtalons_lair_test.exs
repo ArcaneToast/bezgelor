@@ -1,0 +1,289 @@
+defmodule BezgelorWorld.Script.StormtalonsLairTest do
+  @moduledoc """
+  Stormtalon's Lair in a real zone instance of world 382 (normal): the map
+  script, the encounter modules and their JSON blocks, public event 145. The
+  bosses are driven with damage and real crowd control (Warrior Kick) rather
+  than waiting for their rotations; every packet the fake players receive is
+  checked by the client oracle when it is available.
+  """
+  use BezgelorWorld.ScriptCase, async: false
+
+  import BezgelorWorld.CombatCase, only: [cast: 4]
+
+  alias BezgelorWorld.Script.{Encounter, Registry}
+  alias BezgelorWorld.Scripts.StormtalonsLair
+  alias BezgelorWorld.Scripts.StormtalonsLair.{Aethros, BladeWind}
+
+  @world 382
+  @blade_wind 17_160
+  @aethros 17_166
+  @stormtalon 17_163
+  @channeler 17_173
+  @gust 17_316
+  @wisp 36_598
+  @kick 38_017
+  @bound [17_160, 33_405, 17_166, 32_703, 17_163, 33_406, 24_474, 34_711, 33_361, 33_362, 17_173, 34_702, 36_598, 67_379, 17_316, 34_707,
+          31_592, 34_712, 36_707]
+
+  defp start_lair(opts \\ []) do
+    creature_bindings = for id <- @bound, {m, a} <- Registry.lookup(:creature, id), do: {:creature, [id], m, a}
+    map = {:map, [@world], StormtalonsLair, %{miniboss: Keyword.get(opts, :miniboss, :breeze_binder)}}
+
+    start_zone(
+      world_id: @world,
+      instance_id: 900_000 + System.unique_integer([:positive]),
+      instance: %{kind: :dungeon, difficulty: 0, owner: {:solo, 1}},
+      scripts: [map | creature_bindings]
+    )
+  end
+
+  defp alive(zone, id, position \\ {0.0, 0.0, 150.0}) do
+    zone |> creatures_of(id, position, 2_000.0) |> Enum.filter(&(&1.ai.state != :dead))
+  end
+
+  defp one!(zone, id) do
+    [c] = eventually(fn -> match(alive(zone, id)) end, 3_000) || flunk("no live #{id}")
+    c
+  end
+
+  defp match([_ | _] = list), do: list
+  defp match(_), do: nil
+
+  defp health_to(zone, guid, player, pct) do
+    c = Instance.get_creature(zone, guid)
+    target = trunc(c.entity.max_health * pct / 100)
+    {:ok, _, _} = damage(zone, guid, player, c.entity.health - target)
+  end
+
+  defp kill(zone, guid, player) do
+    c = Instance.get_creature(zone, guid)
+    damage(zone, guid, player, c.entity.health + 10)
+  end
+
+  defp state_of(zone, guid) do
+    id = Enum.find(script_list(zone), &(&1.owner == guid and &1.module != BezgelorWorld.Scripts.StormtalonsLair.Channeler)).id
+    {:ok, state} = Instance.scripts(zone, {:state, id})
+    state
+  end
+
+  defp objective(zone, id) do
+    case public_events(zone)[145] do
+      %{objective_states: states} -> Enum.find_value(states, &(&1.id == id && &1.status))
+      _ -> nil
+    end
+  end
+
+  defp flags(zone, guid), do: Map.get(Instance.get_creature(zone, guid), :script_flags, %{})
+
+  defp warrior(zone, n, position),
+    do: enter(zone, connection(), id: 7_800 + n, position: position, login: false, character: [level: 20, class: 1])
+
+  test "the data: encounter modules and tuning bound to both difficulties, event 145 defined" do
+    assert [{BladeWind, %{tuning: %{"normal" => %{health: 117_600}}}}] = Registry.lookup(:creature, 17_160)
+    assert [{BladeWind, _}] = Registry.lookup(:creature, 33_405)
+    assert [{Aethros, _}] = Registry.lookup(:creature, 32_703)
+    assert [{Encounter, %{name: "Arcanist Breeze-Binder" <> _}}] = Registry.lookup(:creature, 24_474)
+    definition = BezgelorWorld.PublicEvent.Definitions.get(145)
+    assert definition.medal == :points
+    assert definition.scope == :instance
+    assert 842 in definition.hold_unless_failed
+  end
+
+  test "an instance loads: event 145 runs, one miniboss, doors, no Stormtalon yet, Blade-Wind at his tuned health" do
+    zone = start_lair(miniboss: :drift_catcher)
+    _player = warrior(zone, 1, {15.8, 8.9, -5.3})
+
+    assert eventually(fn -> match?(%{145 => %{status: :active}}, public_events(zone)) end, 3_000)
+    assert objective(zone, 539) == :active
+    assert objective(zone, 3201) == :active
+    assert objective(zone, 842) == :active
+
+    assert [_] = alive(zone, 33_361)
+    assert alive(zone, 24_474) == []
+    assert alive(zone, @stormtalon) == []
+    for door <- [35_180, 36_078, 36_079, 40_735], do: assert([_] = alive(zone, door))
+
+    blade_wind = one!(zone, @blade_wind)
+    assert blade_wind.entity.max_health == 117_600
+    for c <- alive(zone, @channeler), do: assert(flags(zone, c.entity.guid)[:invulnerable])
+  end
+
+  test "Blade-Wind: barrier at 60%, strikes break Channeler barriers, wisps, phase 3, the door and the miniboss" do
+    zone = start_lair()
+    player = warrior(zone, 1, {-80.0, -11.5, 123.0})
+    bw = one!(zone, @blade_wind).entity.guid
+
+    {:ok, :damaged, _} = damage(zone, bw, player, 1)
+    assert eventually(fn -> state_of(zone, bw).phase == 1 end, 2_000)
+
+    health_to(zone, bw, player, 59)
+    assert state_of(zone, bw).phase == 2
+    assert flags(zone, bw)[:invulnerable]
+    assert_action(zone, {:cast, :self, 36_601, _})
+
+    channelers = alive(zone, @channeler)
+    assert length(channelers) == 4
+
+    for {c, n} <- Enum.with_index(channelers, 1) do
+      guid = c.entity.guid
+      # A strike lands on the Channeler: its barrier drops for 8.5 s.
+      trigger(zone, "Blade-Wind the Invoker", :on_timer, [:strike_land, c.entity.position])
+      assert eventually(fn -> not Map.get(flags(zone, guid), :invulnerable, false) end, 1_000)
+      {:ok, :killed, _} = kill(zone, guid, player)
+      assert eventually(fn -> state_of(zone, bw).down == n end, 2_000)
+    end
+
+    # 2 + 5 + 1 + 1 wisps (reference counts).
+    assert eventually(fn -> length(alive(zone, @wisp)) == 9 end, 2_000)
+    assert state_of(zone, bw).phase == 3
+    refute flags(zone, bw)[:invulnerable]
+
+    {:ok, :killed, _} = kill(zone, bw, player)
+    assert eventually(fn -> Instance.get_creature(zone, hd(alive(zone, 35_180)).entity.guid)[:door_open] end, 2_000)
+    assert eventually(fn -> objective(zone, 556) == :active end, 2_000)
+    assert eventually(fn -> objective(zone, 312) == :succeeded end, 2_000)
+  end
+
+  test "a strike that misses the Channelers in phase 2 loses Stormchaser" do
+    zone = start_lair()
+    player = warrior(zone, 1, {-80.0, -11.5, 123.0})
+    bw = one!(zone, @blade_wind).entity.guid
+    {:ok, :damaged, _} = damage(zone, bw, player, 1)
+    health_to(zone, bw, player, 59)
+
+    trigger(zone, "Blade-Wind the Invoker", :on_timer, [:strike_land, {-60.0, -11.5, 160.0}])
+    assert eventually(fn -> objective(zone, 2380) == :failed end, 2_000)
+  end
+
+  test "Aethros: Air Shift and Gusts, Tempest broken by interrupts, the second cycle's twisters, his death opens the way" do
+    zone = start_lair()
+    {ax, ay, az} = aethros_at = {-52.71, -48.69, 220.79}
+    players = for n <- 1..6, do: warrior(zone, n, {ax - 2.0 - n * 0.3, ay, az})
+    [p1 | _] = players
+    {first, second} = Enum.split(players, 3)
+    a = one!(zone, @aethros).entity.guid
+
+    {:ok, :damaged, _} = damage(zone, a, p1, 1)
+    health_to(zone, a, p1, 74)
+    assert state_of(zone, a).stage == :gusts
+    assert flags(zone, a)[:invulnerable]
+    assert eventually(fn -> length(alive(zone, @gust, aethros_at)) == 3 end, 2_000)
+    assert eventually(fn -> objective(zone, 2487) == :active end, 2_000)
+
+    for g <- alive(zone, @gust, aethros_at), do: kill(zone, g.entity.guid, p1)
+    assert eventually(fn -> state_of(zone, a).stage == :tempest end, 2_000)
+    assert_action(zone, {:cast, :self, 39_682, _})
+    assert_action(zone, {:push, _, _})
+
+    # Three Kicks: two take his interrupt armor (2), the third interrupts.
+    interrupt(zone, first, a)
+    assert eventually(fn -> state_of(zone, a).stage == :fight end, 3_000)
+    assert state_of(zone, a).phase == 3
+
+    # 25%: the second cycle, then the twisters.
+    health_to(zone, a, p1, 24)
+    assert state_of(zone, a).stage == :gusts
+    for g <- eventually(fn -> match(alive(zone, @gust, aethros_at)) end, 2_000), do: kill(zone, g.entity.guid, p1)
+    assert eventually(fn -> state_of(zone, a).stage == :tempest end, 2_000)
+    # (Kick's cooldown: the other three.)
+    interrupt(zone, second, a)
+    assert eventually(fn -> state_of(zone, a).phase == 5 end, 3_000)
+    assert eventually(fn -> length(alive(zone, 31_592, aethros_at)) == 2 end, 2_000)
+
+    {:ok, :killed, _} = kill(zone, a, p1)
+    assert eventually(fn -> alive(zone, 31_592, aethros_at) == [] end, 2_000)
+    assert eventually(fn -> objective(zone, 313) == :succeeded end, 2_000)
+    assert script_state(zone, "StormtalonsLair").aethros_dead
+  end
+
+  defp interrupt(zone, players, boss) do
+    {bx, by, bz} = Instance.get_creature(zone, boss).entity.position
+    offset = BezgelorWorld.CombatCase.ahead({0.0, 0.0, 0.0}, 0.0, 2.5)
+
+    for p <- players do
+      {ox, _, oz} = offset
+      Instance.player_moved(zone, p, {bx - ox, by, bz - oz}, {0.0, 0.0, 0.0})
+    end
+
+    Process.sleep(100)
+    for p <- players, do: cast(zone, p, @kick, boss)
+  end
+
+  test "a completed Tempest wipes the group" do
+    zone = start_lair()
+    {ax, ay, az} = {-52.71, -48.69, 220.79}
+    p1 = warrior(zone, 1, {ax - 3.0, ay, az})
+    a = one!(zone, @aethros).entity.guid
+    {:ok, :damaged, _} = damage(zone, a, p1, 1)
+    health_to(zone, a, p1, 74)
+    for g <- eventually(fn -> match(alive(zone, @gust, {ax, ay, az})) end, 2_000), do: kill(zone, g.entity.guid, p1)
+    assert eventually(fn -> state_of(zone, a).stage == :tempest end, 2_000)
+
+    trigger(zone, "Aethros", :on_timer, [:tempest_end, nil])
+    assert eventually(fn -> match?({:ok, %{health: 0}}, Instance.get_entity(zone, p1)) end, 2_000)
+    assert eventually(fn -> objective(zone, 842) == :failed end, 2_000)
+  end
+
+  test "Stormtalon: summoned in the arena, Static Wave interrupted or exploding, Eye of the Storm, the end" do
+    zone = start_lair()
+    arena = StormtalonsLair.arena()
+    {x, y, z} = arena
+    players = for n <- 1..4, do: warrior(zone, n, {x - 40.0 - n, y, z})
+    [p1 | _] = players
+
+    # Not before Aethros dies.
+    trigger(zone, "StormtalonsLair", :on_signal, [:arena_entered, p1])
+    assert alive(zone, @stormtalon, arena) == []
+    a = one!(zone, @aethros).entity.guid
+    {:ok, :killed, _} = kill(zone, a, p1)
+
+    # Walking into the arena volume summons him (objective 540).
+    Instance.player_moved(zone, p1, {x + 5.0, y, z}, {0.0, 0.0, 0.0})
+    st = eventually(fn -> match(alive(zone, @stormtalon, arena)) end, 5_000) || flunk("Stormtalon was not summoned")
+    st = hd(st).entity.guid
+    assert eventually(fn -> objective(zone, 540) == :succeeded end, 2_000)
+    assert eventually(fn -> objective(zone, 314) == :active end, 2_000)
+
+    {:ok, :damaged, _} = damage(zone, st, p1, 1)
+    health_to(zone, st, p1, 86)
+    assert state_of(zone, st).wave
+    assert_action(zone, {:cast, :self, 39_633, _})
+    assert_action(zone, {:cast, :self, 39_681, _}, 5_000)
+
+    # Four Kicks against interrupt armor 3.
+    interrupt(zone, players, st)
+    assert eventually(fn -> not state_of(zone, st).wave end, 3_000)
+
+    # The second wave runs out: the explosion.
+    health_to(zone, st, p1, 60)
+    assert state_of(zone, st).wave
+    trigger(zone, "Stormtalon", :on_timer, [:wave_end, nil])
+    assert_action(zone, {:cast, :self, 40_014, _})
+    refute state_of(zone, st).wave
+
+    # Bring the dead back for the end.
+    for p <- players, match?({:ok, %{health: 0}}, Instance.get_entity(zone, p)), do: Instance.resurrect(zone, p, 1)
+
+    health_to(zone, st, p1, 49)
+    assert state_of(zone, st).eye
+    assert_action(zone, {:auto_attack, :self, false})
+
+    {:ok, :killed, _} = kill(zone, st, p1)
+    assert eventually(fn -> match?(%{145 => %{status: :success}}, public_events(zone)) or public_events(zone)[145] == nil end, 3_000)
+    assert eventually(fn -> match(alive(zone, 40_770, arena)) end, 2_000)
+    assert script_state(zone, "StormtalonsLair").complete
+  end
+
+  test "challenges: Stormtalon's Lightning Strike and the twisters lose theirs" do
+    zone = start_lair()
+    player = warrior(zone, 1, {15.8, 8.9, -5.3})
+    caster = %{guid: 1, type: :creature, creature_id: @stormtalon}
+
+    trigger(zone, "StormtalonsLair", :on_creature_spell, [caster, 39_596, [player]])
+    trigger(zone, "StormtalonsLair", :on_creature_spell, [caster, 39_648, [player]])
+    assert eventually(fn -> objective(zone, 2382) == :failed and objective(zone, 844) == :failed end, 2_000)
+    # A spell that hit nobody changes nothing.
+    trigger(zone, "StormtalonsLair", :on_creature_spell, [caster, 39_596, []])
+    assert objective(zone, 2381) == :active
+  end
+end

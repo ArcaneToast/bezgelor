@@ -793,6 +793,7 @@ defmodule BezgelorWorld.Spell.Caster do
                 parent_spell4_id: spell4.id,
                 root_spell4_id: root_spell4_id(cast, spell4)
               })
+              |> with_target_position(unit, world)
 
             {caster, actions} = cast(caster, request, unit, now)
             {caster, acc ++ actions}
@@ -1042,7 +1043,8 @@ defmodule BezgelorWorld.Spell.Caster do
     # shown with ServerSpellStart, so players see where a boss ability will land
     # and can leave it; execution hits whoever is inside them then. Players'
     # telegraphs are placed at execution.
-    start_telegraphs = if Map.get(unit, :type) == :creature, do: telegraphs(spell4, unit), else: []
+    start_telegraphs =
+      if Map.get(unit, :type) == :creature, do: telegraphs(spell4, unit, Map.get(request, :target_position)), else: []
 
     cast = %{
       spell4: spell4,
@@ -1930,13 +1932,43 @@ defmodule BezgelorWorld.Spell.Caster do
 
   defp initial_position(unit), do: %{unit_id: unit.guid, position: unit.position, yaw: yaw(unit)}
 
-  @doc "The spell's telegraphs placed for `unit` (position and yaw), as `BezgelorCore.Telegraph`s."
+  # TelegraphDamage.targetTypeFlags 0x2: the shape is placed on the spell's
+  # target, not its caster (designed reading of the client table: 1 on cones
+  # and rings around a boss, 2 on the circles that land under a player -
+  # Lightning Strike 38751/39596, Torrent 36042, Lightning Rod 39796). Only a
+  # creature's cast with a known target position uses it.
+  @telegraph_at_target 0x2
+
+  @doc """
+  The spell's telegraphs placed for `unit` (position and yaw), as
+  `BezgelorCore.Telegraph`s; those whose TelegraphDamage targets the spell's
+  target (targetTypeFlags 0x2) at `target_position` when it is given.
+  """
   @spec telegraphs(map(), map()) :: [BezgelorCore.Telegraph.t()]
-  def telegraphs(spell4, unit) do
+  def telegraphs(spell4, unit, target_position \\ nil) do
     spell4.id
     |> Store.get_spell4_telegraphs()
-    |> Enum.map(&BezgelorCore.Telegraph.new(&1, unit.position, yaw(unit)))
+    |> Enum.map(fn td ->
+      if target_position != nil and Bitwise.band(Map.get(td, :targetTypeFlags) || 0, @telegraph_at_target) != 0,
+        do: BezgelorCore.Telegraph.new(td, target_position, yaw(unit)),
+        else: BezgelorCore.Telegraph.new(td, unit.position, yaw(unit))
+    end)
   end
+
+  # A proxy a creature casts at a unit its spell hit: where that unit stands
+  # (for telegraphs placed on the target).
+  defp with_target_position(%{target_id: id} = request, %{type: :creature} = unit, world)
+       when is_integer(id) and id != 0 do
+    with false <- id == unit.guid,
+         lookup when is_function(lookup, 1) <- Map.get(world || %{}, :unit),
+         %{position: {_, _, _} = position} <- lookup.(id) do
+      Map.put(request, :target_position, position)
+    else
+      _ -> request
+    end
+  end
+
+  defp with_target_position(request, _unit, _world), do: request
 
   defp telegraph_position(%BezgelorCore.Telegraph{} = t, unit) do
     %{

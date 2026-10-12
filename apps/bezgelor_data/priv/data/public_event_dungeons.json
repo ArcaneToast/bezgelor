@@ -1,0 +1,23 @@
+{
+  "_comment": "How each dungeon's public event runs (BezgelorWorld.PublicEvent.Definitions). The objectives, their types, counts, failure timers, WorldLocation2 anchors and medal points are the client tables (derived, PublicEvent / PublicEventObjective). Their order, which objectives are active from the start, which ones a script holds or fails, the medal thresholds and the counts given to count-less script objectives are designs, labelled per event; see docs/dungeons/<slug>.md and docs/design/designed-values.md ('Dungeons').",
+  "events": [
+    {
+      "id": 145,
+      "name": "The Birth of a Corrupted God (Stormtalon's Lair, world 382)",
+      "label": "designed. Objectives, counts, failure timers (843: 900 s, 2487: 15 s) and medal points are PublicEventObjective rows (derived). The boss order is the dungeon's linear layout (reference, wildstaronline-archive Stormtalon's Lair walkthrough). Active from the start: the timer bonus 3201, the base-population kills 5343, the Pell kill objectives 557/843, the prisoner cages 464, the launch pads 559 and the five challenges (guess: the walkthrough says optionals were revealed progressively; the order is not recorded). Challenges hold unless the map script fails them. Medal thresholds (guess): bronze 1500 = every boss; silver 6000 = bosses + timer bonus (40 min) + base kills; gold 7600 = silver + 1600 points of optionals and challenges (the 2014 rule was bronze = optionals, silver = under 30 min, gold = all challenges and no deaths; the later points rule's thresholds are not in the client).",
+      "start": {"kind": "script"},
+      "scope": "instance",
+      "medal": "points",
+      "thresholds": [1500, 6000, 7600],
+      "sequence": [[539], [312], [313], [540], [314]],
+      "bonus": [3201, 5343, 557, 843, 464, 559, 842, 844, 2380, 2381, 2382],
+      "hold_unless_failed": [842, 844, 2380, 2381, 2382],
+      "counts": {"540": 1, "3201": 1, "2487": 1},
+      "credit": {
+        "464": {"activate": [17191]},
+        "559": {"activate": [31587]},
+        "555": {"activate": [24314]}
+      }
+    }
+  ]
+}
