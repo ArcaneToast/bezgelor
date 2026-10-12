@@ -19,13 +19,19 @@ defmodule BezgelorWorld.E2E.SlaughterdomeSessionTest do
   Red, completed; MatchFinished) and pays Prestige (60 for the win and 3 for each
   kill; 20 for the loss), both players leave with the Leave button and the match
   closes.
+
+  A second test takes the player's own way in: both queue for the open 2v2 arena
+  with the client's queue message (match type 6), the finder makes a short 1v1
+  after the fill timeout, both accept, are taken in; Beta leaves the match under
+  way with the Leave button: it is a deserter (the penalty message, out of the
+  arena queue for 15 minutes), Alpha wins by forfeit.
   """
   use BezgelorDb.DataCase
 
   alias BezgelorDb.{Accounts, Characters, Realms}
   alias BezgelorProtocol.{PacketWriter, TcpListener}
   alias BezgelorWorld.{Instances, TestClient}
-  alias BezgelorWorld.Matching.Manager
+  alias BezgelorWorld.Matching.{Core, Manager}
   alias BezgelorWorld.Zone.Instance
 
   @moduletag timeout: 900_000
@@ -54,9 +60,10 @@ defmodule BezgelorWorld.E2E.SlaughterdomeSessionTest do
     Application.put_env(:bezgelor_world, :pvp_prep_ms, 600)
     Application.put_env(:bezgelor_world, :pvp_respawn_ms, 700)
     Application.put_env(:bezgelor_world, :pvp_arena_pool, 2)
+    Application.put_env(:bezgelor_world, :pvp_fill_timeout_ms, 300)
 
     on_exit(fn ->
-      for k <- [:gm_commands_for_all, :pvp_prep_ms, :pvp_respawn_ms, :pvp_arena_pool],
+      for k <- [:gm_commands_for_all, :pvp_prep_ms, :pvp_respawn_ms, :pvp_arena_pool, :pvp_fill_timeout_ms],
           do: Application.delete_env(:bezgelor_world, k)
 
       :sys.replace_state(Manager, fn s -> %{s | core: BezgelorWorld.Matching.Core.new()} end)
@@ -157,6 +164,21 @@ defmodule BezgelorWorld.E2E.SlaughterdomeSessionTest do
     end)
     |> Enum.find(fn v -> v != nil or System.monotonic_time(:millisecond) > deadline end)
   end
+
+  # ClientMatchingQueue for one map of the open arena match type (6).
+  defp queue_payload(map_id) do
+    PacketWriter.new()
+    |> PacketWriter.write_bits(6, 5)
+    |> PacketWriter.write_bits(1, 32)
+    |> PacketWriter.write_bits(map_id, 32)
+    |> PacketWriter.write_bits(0, 14)
+    |> PacketWriter.write_bits(0, 32)
+    |> PacketWriter.write_bits(0, 32)
+    |> PacketWriter.write_bits(0, 32)
+    |> PacketWriter.to_binary()
+  end
+
+  defp bit(value), do: PacketWriter.new() |> PacketWriter.write_bits(value, 1) |> PacketWriter.to_binary()
 
   # The pool figures (two u32) of every pool message in a client's inbox so far.
   defp pools(client), do: for({:server_matching_match_pvp_pool_updated, <<a::little-32, b::little-32>>} <- client.inbox, do: {a, b})
@@ -304,6 +326,69 @@ defmodule BezgelorWorld.E2E.SlaughterdomeSessionTest do
     _ = Manager.sync()
     assert Manager.snapshot().matches == []
 
+    Enum.each([a, b], &TestClient.close/1)
+  end
+
+  test "the player's own way: queue for the open 2v2, a short 1v1 after the fill timeout, accept, enter; Beta deserts and is closed out of the queue", ctx do
+    [pa, pb] = ctx.players
+    a = enter(ctx.port, pa)
+    b = enter(ctx.port, pb)
+    cid_a = pa.character.id
+    cid_b = pb.character.id
+
+    a = TestClient.send_packet(a, :client_matching_queue, queue_payload(@map))
+    {a, _} = TestClient.expect(a, :server_matching_queue_join)
+    b = TestClient.send_packet(b, :client_matching_queue, queue_payload(@map))
+    {b, _} = TestClient.expect(b, :server_matching_queue_join)
+
+    # The finder offers the match: one ally (the other player is an enemy), the popup counts them.
+    {a, _} = TestClient.expect(a, :server_matching_match_ready, 20_000)
+    {b, _} = TestClient.expect(b, :server_matching_match_ready, 20_000)
+    assert [%{how: :short}] = Manager.snapshot().proposals
+    assert [%{sides: %{^cid_a => 0, ^cid_b => 1}}] = Map.values(Manager.state().proposals)
+
+    a = TestClient.send_packet(a, :client_matching_match_ready_response, bit(1))
+    b = TestClient.send_packet(b, :client_matching_match_ready_response, bit(1))
+
+    {a, <<joined::little-16>>} = TestClient.expect(a, :server_matching_match_joined, 20_000)
+    assert Bitwise.band(joined, 0x3FFF) == @map
+    {b, _} = TestClient.expect(b, :server_matching_match_joined, 20_000)
+    {a, @slaughterdome} = change_world(a)
+    {b, @slaughterdome} = change_world(b)
+    a = loaded(a)
+    b = loaded(b)
+    {a, _} = TestClient.expect(a, :server_matching_match_entered, 30_000)
+    {b, _} = TestClient.expect(b, :server_matching_match_entered, 30_000)
+    {a, <<ta, _::binary>>} = TestClient.expect(a, :server_matching_match_pvp_state_initial, 30_000)
+    {b, <<tb, _::binary>>} = TestClient.expect(b, :server_matching_match_pvp_state_initial, 30_000)
+    assert {Bitwise.band(ta, 3), Bitwise.band(tb, 3)} == {0, 1}
+    {a, _} = TestClient.expect(a, :server_matching_match_pvp_pool_updated, 30_000)
+
+    [instance] = Enum.filter(Instances.list(), &(&1.world_id == @slaughterdome))
+    assert eventually(fn -> Instance.pvp_info(instance.key).state == :in_progress end, 15_000)
+
+    # Beta presses Leave while the match is under way: a deserter (the penalty message), out of the match.
+    b = TestClient.send_packet(b, :client_matching_match_leave, <<>>)
+    {b, _} = TestClient.expect(b, :server_matching_penalty_updated, 15_000)
+    {b, _} = TestClient.expect(b, :server_matching_match_left, 30_000)
+    {b, 426} = change_world(b)
+    assert Core.penalty_times(Manager.state(), cid_b, System.monotonic_time(:millisecond)) != []
+
+    # Alpha's side is the only one left: it wins by forfeit.
+    {a, <<w, _::binary>>} = TestClient.expect(a, :server_matching_match_pvp_finished, 30_000)
+    assert Bitwise.band(w, 3) == 0, "Red won"
+    assert Bitwise.band(Bitwise.bsr(w, 2), 7) == 1, "by forfeit"
+
+    # The deserter cannot queue for the arena again.
+    b = TestClient.send_packet(b, :client_matching_queue, queue_payload(@map))
+    {b, <<result::little-16>>} = TestClient.expect(b, :server_matching_queue_result_announce, 15_000)
+    assert Bitwise.band(result, 0x3F) == BezgelorWorld.Matching.Result.code(:unable_to_queue)
+
+    a = TestClient.send_packet(a, :client_matching_match_leave, <<>>)
+    {a, _} = TestClient.expect(a, :server_matching_match_left, 30_000)
+    {a, 426} = change_world(a)
+    _ = Manager.sync()
+    assert Manager.snapshot().matches == []
     Enum.each([a, b], &TestClient.close/1)
   end
 end

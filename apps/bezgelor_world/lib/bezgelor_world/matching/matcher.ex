@@ -156,15 +156,36 @@ defmodule BezgelorWorld.Matching.Matcher do
           first_n == map.team_size and second_n == map.team_size ->
             {:ok, map, mark(first, 0) ++ mark(second, 1), :full}
 
-          opts.now - anchor.queued_at >= timeout and first_n >= minimum and second_n >= minimum ->
-            n = min(first_n, second_n)
-            {:ok, map, mark(trim(first, first_n, n), 0) ++ mark(trim(second, second_n, n), 1), :short}
+          opts.now - anchor.queued_at >= timeout ->
+            # Short: the requests are shared out between the sides first (two solo players of one
+            # faction both fit the first team: one goes over), then the larger side is trimmed.
+            {first, first_n, second, second_n} = balance(map, first, first_n, second, second_n, opts)
+
+            if first_n >= minimum and second_n >= minimum do
+              n = min(first_n, second_n)
+              {:ok, map, mark(trim(first, first_n, n), 0) ++ mark(trim(second, second_n, n), 1), :short}
+            end
 
           true ->
             nil
         end
       end
     end)
+  end
+
+  # Move the newest request of the first side to the second while that evens the sides out and the
+  # second side (one faction) takes it.
+  defp balance(map, first, first_n, second, second_n, opts) do
+    with [_, _ | _] <- first,
+         last = List.last(first),
+         size = length(last.members),
+         true <- abs(first_n - second_n - 2 * size) < abs(first_n - second_n),
+         true <- second_n + size <= map.team_size,
+         true <- second == [] or compatible?(map, second, last, opts) do
+      balance(map, Enum.drop(first, -1), first_n - size, second ++ [last], second_n + size, opts)
+    else
+      _ -> {first, first_n, second, second_n}
+    end
   end
 
   defp arena_second(_map, [], _opts), do: {[], 0}

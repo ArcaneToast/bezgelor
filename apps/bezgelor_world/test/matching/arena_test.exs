@@ -132,6 +132,31 @@ defmodule BezgelorWorld.Matching.ArenaTest do
       assert Core.queued_types(state, 2) == [6], "the trimmed request is still queued"
     end
 
+    test "two solo players of one faction make a 1v1 after the fill timeout (one goes over to the second side)" do
+      {state, _} = queue_all(Core.new(), [player(1, @exile), player(2, @exile)], 0)
+      {state, _} = Core.sweep(state, 59_000)
+      assert state.proposals == %{}
+      {state, _} = Core.sweep(state, 60_000)
+      assert [%{how: :short, sides: sides}] = Map.values(state.proposals)
+      assert sides == %{1 => 0, 2 => 1}
+    end
+
+    test "players of both factions: a short match keeps each team to one faction" do
+      players = [player(1, @exile), player(2, @dominion), player(3, @exile)]
+      {state, _} = queue_all(Core.new(), players, 0)
+      {state, _} = Core.sweep(state, 60_000)
+      assert [%{sides: sides}] = Map.values(state.proposals)
+      assert sides == %{1 => 0, 2 => 1}
+    end
+
+    test "the client queues a game type (39 is the 2v2 of levels 30-49), which resolves to the map" do
+      p = player(1, @exile)
+      request = %{req(p) | kind: :maps, map_ids: [], game_type_id: 39}
+      {state, ef} = Core.queue(Core.new(), request, 0)
+      assert [%W.ServerMatchingQueueJoin{}] = of_type(ef, 1, W.ServerMatchingQueueJoin)
+      assert Core.queued_types(state, 1) == [6]
+    end
+
     test "one player alone never starts" do
       {state, _} = queue_all(Core.new(), [player(1, @exile)], 0)
       {state, _} = Core.sweep(state, 10_000_000)
