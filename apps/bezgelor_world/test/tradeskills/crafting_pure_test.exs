@@ -1,0 +1,148 @@
+defmodule BezgelorWorld.Crafting.PureTest do
+  @moduledoc "The pure crafting rules: grid results, hot/cold, discovery points, material plans (with a conservation property), harvest yields."
+  use ExUnit.Case, async: true
+  use ExUnitProperties
+
+  alias BezgelorData.Tradeskills, as: Data
+  alias BezgelorWorld.Crafting.{Grid, Materials}
+  alias BezgelorWorld.Harvest.Yields
+  alias BezgelorWorld.Zone.Harvest
+
+  describe "grid" do
+    test "an additive moves the cursor by its vector (radius 0: exactly)" do
+      assert {1.0, 2.0} = Grid.apply_additive({0.0, 0.0}, %{vectorX: 1.0, vectorY: 2.0, radius: 0.0}, fn -> 0.5 end)
+    end
+
+    test "an additive lands within its radius of the estimate" do
+      for _ <- 1..200 do
+        {x, y} = Grid.apply_additive({1.0, 1.0}, %{vectorX: 0.0, vectorY: 0.75, radius: 0.25})
+        assert Grid.distance({x, y}, {1.0, 1.75}) <= 0.25 + 1.0e-9
+      end
+    end
+
+    test "the first child in table order whose circle holds the cursor wins" do
+      a = %{id: 10, radius: 1.0, flags: 0}
+      b = %{id: 11, radius: 1.0, flags: 2}
+      centres = %{10 => {2.0, 0.0}, 11 => {2.5, 0.0}}
+      centre = &Map.get(centres, &1.id)
+
+      assert {:known, %{id: 10}} = Grid.result({2.4, 0.0}, [b, a], fn _ -> true end, centre)
+      # An undiscovered discoverable child is found
+      assert {:discovered, %{id: 11}} = Grid.result({3.2, 0.0}, [a, b], &(&1.id == 10), centre)
+      # An unknown, non-discoverable child is never hit
+      assert :miss = Grid.result({2.0, 0.0}, [a], fn _ -> false end, centre)
+      assert :miss = Grid.result({-5.0, 0.0}, [a, b], fn _ -> true end, centre)
+      # A discoverable child without a coordinate can't be hit
+      assert :miss = Grid.result({2.5, 0.0}, [b], fn _ -> false end, fn _ -> nil end)
+    end
+
+    test "hot and cold towards the nearest undiscovered child" do
+      child = %{id: 1, radius: 0.5}
+      assert {2, 3} = Grid.hot_cold({0.0, 0.0}, [{child, {1.0, 0.0}}])
+      assert {1, 1} = Grid.hot_cold({0.0, 0.0}, [{child, {0.0, 2.5}}])
+      assert {0, 7} = Grid.hot_cold({0.0, 0.0}, [{child, {-6.0, 0.0}}])
+      assert {0, 0} = Grid.hot_cold({0.0, 0.0}, [])
+    end
+
+    test "directions: N 1 ... NW 8, north is +Y" do
+      o = {0.0, 0.0}
+      assert [1, 2, 3, 4, 5, 6, 7, 8] ==
+               Enum.map([{0, 1}, {1, 1}, {1, 0}, {1, -1}, {0, -1}, {-1, -1}, {-1, 0}, {-1, 1}], &Grid.direction(o, &1))
+
+      assert Grid.direction(o, o) == 0
+    end
+
+    property "a discovery point lies in its band and sector" do
+      check all inner <- float(min: 0.5, max: 5.0),
+                width <- float(min: 0.0, max: 2.0),
+                angle <- member_of([0.0, 45.0, 90.0, 135.0, 180.0, 270.0]) do
+        child = %{vectorX: inner, vectorY: inner + width, discoverableAngle: angle}
+        {x, y} = Grid.discovery_point(child)
+        d = Grid.distance({x, y}, {0.0, 0.0})
+        assert d >= inner - 0.01 and d <= inner + width + 0.01
+        bearing = :math.atan2(y, x) * 180 / :math.pi()
+        diff = abs(rem(trunc(bearing - angle + 540), 360) - 180)
+        assert diff <= 23
+      end
+    end
+
+    test "real data: cooking 1098's variant 1099 is discoverable with a band" do
+      [child | _] = Enum.filter(Data.variants(1098), &(&1.id == 1099))
+      assert Data.discoverable?(child)
+      {x, y} = Grid.discovery_point(child)
+      assert Grid.distance({x, y}, {0.0, 0.0}) <= 3.25 + 0.01
+    end
+  end
+
+  describe "materials" do
+    test "satchel first, then bags; exact amounts" do
+      material_of = fn 100 -> 7; _ -> nil end
+      assert {:ok, %{satchel: %{7 => 3}, bags: %{100 => 2, 200 => 1}}} =
+               Materials.plan([{100, 5}, {200, 1}], %{100 => 9, 200 => 1}, %{7 => 3}, material_of)
+
+      assert {:error, {:missing, 200, 1}} = Materials.plan([{200, 2}], %{200 => 1}, %{}, material_of)
+      assert Materials.needs([{100, 2}, {200, 1}, {100, 1}], 3) == [{100, 9}, {200, 3}]
+      assert Materials.craftable([{100, 2}], %{100 => 3}, %{7 => 2}, material_of) == 2
+    end
+
+    property "conservation: a plan takes exactly what the recipe needs" do
+      check all recipe <- list_of(tuple({integer(1..6), integer(1..5)}), min_length: 1, max_length: 5),
+                count <- integer(1..10),
+                bag_counts <- list_of(integer(0..80), length: 6),
+                satchel_counts <- list_of(integer(0..80), length: 3) do
+        bag_stock = bag_counts |> Enum.with_index(1) |> Map.new(fn {n, i} -> {i, n} end)
+        satchel_stock = satchel_counts |> Enum.with_index(1) |> Map.new(fn {n, i} -> {i, n} end)
+        material_of = fn item -> if item <= 3, do: item, else: nil end
+        needs = Materials.needs(recipe, count)
+
+        case Materials.plan(needs, bag_stock, satchel_stock, material_of) do
+          {:ok, plan} ->
+            taken = Materials.taken(plan, & &1)
+            assert taken == Map.new(needs)
+            # never more than the stock
+            for {m, n} <- plan.satchel, do: assert(n <= Map.get(satchel_stock, m, 0))
+            for {i, n} <- plan.bags, do: assert(n <= Map.get(bag_stock, i, 0))
+
+          {:error, {:missing, item, short}} ->
+            need = needs |> Map.new() |> Map.fetch!(item)
+            have = Map.get(bag_stock, item, 0) + if(material_of.(item), do: Map.get(satchel_stock, item, 0), else: 0)
+            assert short > 0 and have < need
+        end
+      end
+    end
+  end
+
+  describe "harvest yields" do
+    test "mining tier 1 gives iron chunks, sometimes a crystal or a gem" do
+      node = Data.harvest_node(18_563)
+      [primary | _] = Yields.roll(node, fn -> 0.0 end)
+      assert %{item_id: 81_821, count: 2, source: :harvest} = primary
+      assert [%{item_id: 81_821}, %{item_id: 81_822}, %{item_id: 81_823}] = Yields.roll(node, fn -> 0.01 end)
+      assert [%{item_id: 81_821, count: 4}] = Yields.roll(node, fn -> 0.99 end)
+    end
+
+    test "relic hunter, survivalist and farming nodes" do
+      assert %{item_id: 14_781} = hd(Yields.roll(Data.harvest_node(26_369)))
+      assert %{item_id: 14_700} = hd(Yields.roll(Data.harvest_node(24_861)))
+      assert %{item_id: 12_816} = hd(Yields.roll(Data.harvest_node(20_528)))
+      assert [%{item_id: 12_816, count: c}] = Yields.roll(Data.harvest_node(26_130), fn -> 0.0 end)
+      assert c == 3
+    end
+
+    test "the Fallen Trees give nothing and need no tradeskill" do
+      node = Data.harvest_node(30_796)
+      assert Yields.roll(node) == []
+      assert Harvest.can_harvest?(node, %{level: 6}, %{})
+    end
+
+    test "prerequisites: Mining tier 1 for iron, tier 2 and level above 15 for titanium" do
+      iron = Data.harvest_node(18_563)
+      titanium = Data.harvest_node(20_408)
+      refute Harvest.can_harvest?(iron, %{level: 20}, %{})
+      assert Harvest.can_harvest?(iron, %{level: 3}, %{13 => 1})
+      refute Harvest.can_harvest?(titanium, %{level: 20}, %{13 => 1})
+      refute Harvest.can_harvest?(titanium, %{level: 15}, %{13 => 2})
+      assert Harvest.can_harvest?(titanium, %{level: 16}, %{13 => 2})
+    end
+  end
+end

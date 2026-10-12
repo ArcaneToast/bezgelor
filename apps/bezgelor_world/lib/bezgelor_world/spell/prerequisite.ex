@@ -31,6 +31,11 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       list). NexusForever has the type but no handler. It gates resource
       builders: Flak Cannon's and Pulse Blast's Volatility (903), Mind Over
       Body's Psi Point (5060), so they build only in combat as in WildStar.
+    * 19 TradeSkillProfession ("You must have the correct tradeskill tier") -
+      `objectId` is a TradeskillTier row; the condition's value is 1 when the
+      unit's tier in that row's tradeskill (`:tradeskills`, `%{tradeskill_id =>
+      tier}`) is at least the row's tier, else 0, compared with `value` (the
+      harvest nodes use "> 0"). NexusForever names the type but has no check.
     * 179 - the unit's Creature2Difficulty id compared with `objectId`
       (NexusForever "Unknown179"). Prerequisites of this type test exactly the
       ids 1-12 of Creature2Difficulty, and they gate creature auto-attack damage
@@ -44,6 +49,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   require Logger
 
   @type_level 1
+  @type_tradeskill_profession 19
   @type_race 2
   @type_class 3
   @type_quest_state 6
@@ -157,6 +163,18 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       nil -> false
       actual -> compare_value(comparison, actual, difficulty)
     end
+  end
+
+  defp condition_met?({@type_tradeskill_profession, comparison, tier_id, value}, unit) do
+    known = Map.get(unit, :tradeskills, %{})
+
+    actual =
+      case BezgelorData.Tradeskills.tier_row(tier_id) do
+        %{tradeSkillId: ts, tier: tier} -> if Map.get(known, ts, 0) >= tier, do: 1, else: 0
+        nil -> 0
+      end
+
+    compare_value(comparison, actual, value)
   end
 
   # NexusForever PrerequisiteCheckLevel / Race / Class (race and class are on

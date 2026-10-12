@@ -22,7 +22,10 @@ defmodule BezgelorProtocol.MapEntry do
               BezgelorWorld.Recall,
               BezgelorWorld.Housing.Login,
               BezgelorWorld.Account.Login,
-              BezgelorWorld.Spell.PlayerProperties
+              BezgelorWorld.Spell.PlayerProperties,
+              BezgelorWorld.SupplySatchel,
+              BezgelorWorld.Tradeskills,
+              BezgelorWorld.Crafting
             ]}
 
   alias BezgelorProtocol.AbilityPackets
@@ -134,6 +137,7 @@ defmodule BezgelorProtocol.MapEntry do
                reputations(character.id),
                BezgelorWorld.Account.Login.character_entitlements(character.id)
              )
+             |> Map.put(:tradeskill_materials, satchel_slots(character.id))
            )},
           # NexusForever sends TitleManager.SendTitles right after ServerPlayerCreate.
           {:server_titles, encode(titles(character.id))}
@@ -151,6 +155,8 @@ defmodule BezgelorProtocol.MapEntry do
              )
            )}
         ] ++
+        # Tradeskills (ServerProfessionsLoad) and a craft in progress (BezgelorWorld.Tradeskills, Crafting).
+        account_packets(tradeskill_packets(character.id)) ++
         # A residence's state goes with the map entry: the client keeps a housing
         # world's loading screen until it has it (NexusForever ResidenceMapInstance.AddEntity).
         housing.residence
@@ -232,6 +238,15 @@ defmodule BezgelorProtocol.MapEntry do
   end
 
   # Packet structs as `{opcode, payload}`.
+  defp satchel_slots(character_id) do
+    character_id |> BezgelorWorld.SupplySatchel.load() |> BezgelorWorld.SupplySatchel.slots()
+  rescue
+    _ -> []
+  end
+
+  defp tradeskill_packets(character_id),
+    do: BezgelorWorld.Tradeskills.enter_world(character_id) ++ BezgelorWorld.Crafting.resume(character_id)
+
   defp account_packets(packets), do: Enum.map(packets, &{&1.__struct__.opcode(), encode(&1)})
 
   defp encode(%module{} = packet) do

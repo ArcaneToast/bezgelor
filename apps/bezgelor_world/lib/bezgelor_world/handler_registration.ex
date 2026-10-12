@@ -288,7 +288,7 @@ defmodule BezgelorWorld.HandlerRegistration do
   """
   @spec register_all() :: :ok
   def register_all do
-    {live, unknown} = Enum.split_with(@registrations, fn {opcode, _} -> Opcode.known?(opcode) end)
+    {live, unknown} = Enum.split_with(registrations(), fn {opcode, _} -> Opcode.known?(opcode) end)
 
     :ok = PacketRegistry.register_many(live)
 
@@ -303,5 +303,8 @@ defmodule BezgelorWorld.HandlerRegistration do
   end
 
   @doc "All declared `{opcode, handler}` registrations."
-  def registrations, do: @registrations
+  # Tradeskills, crafting and the supply satchel (BezgelorWorld.Tradeskills,
+  # Crafting, SupplySatchel; designed from the client, not in NexusForever
+  # except the satchel moves).
+  def registrations, do: @registrations ++ BezgelorWorld.Handler.TradeskillHandler.registrations()
 end

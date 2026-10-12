@@ -1158,7 +1158,8 @@ defmodule BezgelorWorld.Zone.Instance do
      end)
      |> ActivityHooks.used(guid, :interact, unit_id, &script_effect/2)
      |> ScriptHooks.unit_used(guid, :interact, unit_id, &script_effect/2)
-     |> path_unit(guid, unit_id)}
+     |> path_unit(guid, unit_id)
+     |> BezgelorWorld.Zone.Harvest.used(guid, unit_id)}
   end
 
   @impl true
@@ -1246,7 +1247,8 @@ defmodule BezgelorWorld.Zone.Instance do
       {:noreply,
        state
        |> LoreHooks.activated(guid, unit_id, :plain)
-       |> ScriptHooks.unit_used(guid, :plain, unit_id, &script_effect/2)}
+       |> ScriptHooks.unit_used(guid, :plain, unit_id, &script_effect/2)
+       |> BezgelorWorld.Zone.Harvest.used(guid, unit_id, &unit_activated/3)}
 
   # A unit whose activate spell is a ClientSideInteraction: the player casts it
   # (ServerSpellStart opens the client's window) and the activation counts when
@@ -1254,7 +1256,7 @@ defmodule BezgelorWorld.Zone.Instance do
   def handle_cast({:activate_unit, guid, unit_id, :cast}, state) do
     case ClientSideInteractions.spell(state.zone_creatures, unit_id) do
       nil ->
-        {:noreply, unit_activated(state, guid, unit_id)}
+        {:noreply, state |> unit_activated(guid, unit_id) |> BezgelorWorld.Zone.Harvest.used(guid, unit_id)}
 
       spell4_id ->
         request = ClientSideInteractions.request(spell4_id, unit_id)
@@ -1789,6 +1791,7 @@ defmodule BezgelorWorld.Zone.Instance do
   # Public events and challenges (BezgelorWorld.Zone.ActivityHooks).
   def handle_info(:activity_tick, state), do: {:noreply, ActivityHooks.tick(state, &script_effect/2)}
   def handle_info({:housing, msg}, state), do: {:noreply, BezgelorWorld.Zone.HousingHooks.info(state, msg)}
+  def handle_info({:harvest_respawn, spawn_def}, state), do: {:noreply, BezgelorWorld.Zone.Harvest.respawn(state, spawn_def)}
 
   def handle_info(_msg, state), do: {:noreply, state}
 
