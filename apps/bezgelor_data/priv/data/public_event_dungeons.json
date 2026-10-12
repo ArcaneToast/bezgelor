@@ -226,6 +226,237 @@
       ],
       "provenance": "guess",
       "basis": "designed. Objectives, their texts, categories, counts, medal points and target groups are the client tables (derived); the order (Blood Pit, Grond, Drokk, Trogun) follows https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth and the anchors; which creature credits which objective comes from the target groups (derived). Medals by points like the other dungeons (medal \"points\"): the bosses are 3 x 500 = 1500, the optional objectives 6 x 375 + Gurka 500 = 2750, the timer bonus 2500, the four challenges that can be built 4 x 400 = 1600 (845 has no points in the table; 846 and 5344, 400 and 2000, are not built). Thresholds (guess, from the launch rule of https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/: bronze = optionals, silver = in time, gold = challenges): bronze 4250 = every boss and every optional; silver 6750 = bronze + the timer bonus (40 min); gold 8350 = silver + the four challenges. The briefing (1695) completes on entry (guess: the hologram NPCs are not spawned)."
+    },
+    {
+      "id": 166,
+      "name": "The Sanctuary Defiled (Sanctuary of the Swordmaiden, world 1271)",
+      "provenance": "guess",
+      "basis": "designed. Objectives, their texts, categories, counts, medal points and target groups are the client tables (derived). The flow: the Approach and Shallaos, then the three wings in any order (Ondu, Skash, Rayna: objectives 480, 483, 486; the three relics 481 are collected from their bosses, a fourth is spare), the relics are placed (482), the Spiritual Revival ritual (event 202, hidden objective 655) and Selene (492) follow the wings (https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden, reference; https://wildstar.fandom.com/wiki/Patch_09/29/2015 left one wing out: not built, GitHub issue). Medals by points like the other dungeons (medal \"points\"): the bosses are 5 x 400 = 2000, the 18 optional objectives we build 18 x 300 = 5400, the timer bonus 2200, the nine challenges we build, eight of which carry 300 points (1506 Deathless in the Dungeon has none in the table): 8 x 300 = 2400 (1503 and 5346 are not built; 628 and 5180 have no points). Thresholds (guess, from the launch rule of https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden: bronze = optionals, silver = in time, gold = challenges): bronze 7400 = every boss and every optional; silver 9600 = bronze + the timer bonus (60 min); gold 12000 = silver + the eight challenges with points (and no deaths). Challenges hold unless a script fails them; 1504 is started by Skash's engagement (its 1200 s limit is the objective's own). Kill credit of the cluster objectives names its creatures (the cluster target groups, types 9 and 11, have no creature list we can read).",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "medal": "points",
+      "thresholds": [
+        7400,
+        9600,
+        12000
+      ],
+      "sequence": [
+        [
+          479
+        ],
+        [
+          480,
+          483,
+          486,
+          481
+        ],
+        [
+          482
+        ],
+        [
+          655
+        ],
+        [
+          492
+        ]
+      ],
+      "bonus": [
+        3204,
+        613,
+        614,
+        615,
+        493,
+        494,
+        495,
+        496,
+        497,
+        499,
+        500,
+        501,
+        502,
+        503,
+        504,
+        505,
+        627,
+        629,
+        630,
+        639,
+        641,
+        1366,
+        1506,
+        2211,
+        2212,
+        2383,
+        2384,
+        2385,
+        2386,
+        2387
+      ],
+      "hold_unless_failed": [
+        1506,
+        2211,
+        2212,
+        2383,
+        2384,
+        2385,
+        2386,
+        2387
+      ],
+      "enter": [
+        613,
+        614,
+        615
+      ],
+      "counts": {
+        "3204": 1,
+        "655": 1,
+        "481": 3,
+        "482": 3
+      },
+      "credit": {
+        "493": {
+          "kill": [
+            28985,
+            28986
+          ]
+        },
+        "494": {
+          "kill": [
+            28992,
+            28993
+          ]
+        },
+        "495": {
+          "kill": [
+            28647
+          ]
+        },
+        "500": {
+          "kill": [
+            28995,
+            28996
+          ]
+        },
+        "501": {
+          "kill": [
+            28665,
+            28666,
+            28780,
+            28781,
+            28795,
+            28796
+          ]
+        },
+        "502": {
+          "kill": [
+            28878,
+            28892,
+            28929,
+            28930,
+            41203,
+            41204
+          ]
+        },
+        "503": {
+          "kill": [
+            29248,
+            29249,
+            29251,
+            29252
+          ]
+        },
+        "504": {
+          "kill": [
+            29254,
+            29255
+          ]
+        },
+        "505": {
+          "kill": [
+            29266,
+            29267,
+            29303,
+            29304,
+            29222,
+            29223,
+            72983,
+            72995,
+            72984,
+            72997,
+            72985,
+            72998,
+            28985,
+            28986,
+            28992,
+            28993,
+            28995,
+            28996,
+            28733,
+            28732,
+            28735,
+            28736
+          ]
+        },
+        "629": {
+          "kill": [
+            28774,
+            28775
+          ]
+        },
+        "630": {
+          "kill": [
+            28801,
+            28829
+          ]
+        },
+        "639": {
+          "kill": [
+            29198,
+            29199
+          ]
+        },
+        "641": {
+          "kill": [
+            30208,
+            30209,
+            72992,
+            73001
+          ]
+        },
+        "1366": {
+          "kill": [
+            41219,
+            41220
+          ]
+        }
+      }
+    },
+    {
+      "id": 202,
+      "name": "Spiritual Revival (Sanctuary of the Swordmaiden)",
+      "provenance": "guess",
+      "basis": "designed. Speak to Selene's Echo (678), then defend her while she charges four totems (677: one every 50 s, designed), a wave of the Revival (holdout creatures) with each: a wave not cleared when its totem finishes hurts the Echo. Each cleared wave gives a buff (Blademother's Prowess, Blademother's Luck, Vitara's Benevolence, Selene's Tenacity: Spell4 54578..54583 / 81636..81639, derived). The waves are https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); the timers and the Echo's damage are guesses. The map script drives it (Scripts.SanctuaryOfTheSwordmaiden).",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "sequence": [
+        [
+          678
+        ],
+        [
+          677
+        ]
+      ],
+      "bonus": [
+        489
+      ],
+      "counts": {
+        "489": 1
+      },
+      "no_reward": true
     }
   ]
 }
