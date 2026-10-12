@@ -1374,6 +1374,8 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
   end
 
   defp text(text) when is_binary(text), do: text
+  # A list of lines (a boss's pool of cries): one at random.
+  defp text([_ | _] = lines), do: lines |> Enum.random() |> text()
 
   defp spawn(state, key, creature_id, where, opts, effect) do
     count = Map.get(opts, :count, 1)

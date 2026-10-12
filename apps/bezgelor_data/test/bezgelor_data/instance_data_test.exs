@@ -55,7 +55,14 @@ defmodule BezgelorData.InstancesTest do
     assert %{world_id: 51} = Instances.open_world_entrance(efte)
     assert %{slug: "evil-from-the-ether", world_id: 3404, direction: :enter} = Instances.portals()[70_993]
     assert %{direction: :exit} = Instances.portals()[70_992]
-    assert Instances.encounter_creatures(efte) == %{71_287 => "kondovich", 71_037 => "katja"}
+    assert Instances.encounter_creatures(efte) == %{
+             71_287 => "kondovich",
+             71_288 => "kondovich",
+             71_467 => "crew_chief",
+             71_472 => "crew_chief",
+             71_037 => "katja",
+             71_039 => "katja"
+           }
   end
 
   test "Outpost M-13: designed spawns by phase, entrance, boss encounters" do
@@ -64,7 +71,15 @@ defmodule BezgelorData.InstancesTest do
     assert Instances.validate(m13) == []
     assert %{world_location_id: 16_970} = Instances.start(m13)
     assert Instances.phases(m13) == [0, 1, 2, 3, 4, 5, 6]
-    assert Instances.encounter_creatures(m13) == %{23_455 => "rorgh", 23_513 => "hive_queen"}
+    assert Instances.encounter_creatures(m13) == %{23_455 => "rorgh", 23_513 => "hive_queen", 69_078 => "hive_queen"}
+
+    # Four open-world doors (Creature2 "Transport to Steady Traveler", InstancePortal 15 and 29).
+    assert Enum.sort(for(%{"kind" => "open_world_portal", "creature_id" => id} <- m13["entrances"], do: id)) == [23_765, 36_642, 51_752, 51_805]
+    assert %{slug: "outpost-m-13", world_id: 1319, direction: :enter, instance_portal_id: 29} = Instances.portals()[36_642]
+    assert %{instance_portal_id: 15} = Instances.portals()[23_765]
+
+    # Every spawn has the faction of its Creature2 row (without one a creature stands neutral, faction 219).
+    for s <- Instances.spawns(m13, :normal), s.creature_id != 11_470, do: assert(s.faction1 in [395, 448, 383, 513, 514, 245, 466], "#{s.id} #{s.creature_id}")
   end
 
   test "validation names what is missing" do

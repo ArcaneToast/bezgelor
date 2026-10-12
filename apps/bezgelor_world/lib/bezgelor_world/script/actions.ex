@@ -19,7 +19,7 @@ defmodule BezgelorWorld.Script.Actions do
       players within `r` of the owner
 
   Text is a string or `{:text_id, id}` (a localized text from the client's
-  tables, English).
+  tables, English), or a list of those (one is picked at random each time).
 
   ## Talk
 

@@ -143,10 +143,10 @@ defmodule Bezgelor.Events.Taxonomy do
      subject: :duel,
      doc: "A duel ended. The actor is the winner (none on a draw); `loser_id`, `reason`, `duration_ms`."},
     {:encounter_phase, "encounter.phase", :combat, :event,
-     doc: "A scripted encounter changed phase. `name`, `phase` (the location columns: where)."},
-    {:encounter_defeated, "encounter.defeated", :combat, :event, doc: "A scripted encounter (boss) was defeated. `name`."},
-    {:encounter_reset, "encounter.reset", :combat, :event, doc: "A scripted encounter reset (a wipe or leash). `name`."},
-    {:encounter_enrage, "encounter.enrage", :combat, :event, doc: "A scripted encounter enraged. `name`."},
+     doc: "A scripted encounter changed phase. `name`, `creature_id` (the boss), `world_id` and `instance_id` (where), `phase`, `health_pct`, `fight_ms`, `players` (in the zone); `from_phase`."},
+    {:encounter_defeated, "encounter.defeated", :combat, :event, doc: "A scripted encounter (boss) was defeated. `name`, `creature_id` (the boss), `world_id` and `instance_id` (where), `phase`, `health_pct`, `fight_ms`, `players` (in the zone)."},
+    {:encounter_reset, "encounter.reset", :combat, :event, doc: "A scripted encounter reset (a wipe or leash). `name`, `creature_id` (the boss), `world_id` and `instance_id` (where), `phase`, `health_pct`, `fight_ms`, `players` (in the zone)."},
+    {:encounter_enrage, "encounter.enrage", :combat, :event, doc: "A scripted encounter enraged. `name`, `creature_id` (the boss), `world_id` and `instance_id` (where), `phase`, `health_pct`, `fight_ms`, `players` (in the zone)."},
 
     # ---- combat (per-minute rollups) -----------------------------------------------------
     {:combat_cast, "combat.cast", :combat, :rollup,

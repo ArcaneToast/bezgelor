@@ -37,11 +37,28 @@ defmodule BezgelorWorld.Script.EncounterSpec do
   Targets: `target` (its current target), `self`, `random_player` (a live
   player within 40 units), `nearest`, `farthest`.
 
+  `creature_id` may be one id or a map by difficulty (`{"normal": 71287,
+  "veteran": 71288}`): the script binds to each id.
+
+  An ability with a `hazard` is not cast by the boss itself: the telegraph of
+  a spell is placed where its caster stands, and the retail hazards (the
+  exploding portals of Evil from the Ether) explode where the player was. So a
+  `hazard` creature is spawned on the chosen player's position, casts the
+  spell on itself and is despawned `linger_ms` later (the spell's cast time
+  plus a little):
+
+      {"name": "Etheric Burst", "spell4_id": 81986, "target": "random_player",
+       "hazard": {"creature": 71132, "linger_ms": 3300}, "every_ms": 12000, ...}
+
+  Text (`say`, `yell`) is a string, a text id (the client's own localized text,
+  an integer) or a list of either, of which one is picked each time.
+
   JSON actions (each an object with one verb key):
 
     * `{"cast": id, "target": t}`
     * `{"say": text}`, `{"yell": text}`, `{"emote": emote_id}`
-    * `{"spawn": creature_id, "count": n, "radius": r, "tag": "adds", "attack": true}`
+    * `{"spawn": creature_id, "count": n, "radius": r, "tag": "adds", "attack": true, "faction": f, "level": l}`
+      (a spawned creature has no faction of its own: name the Creature2 row's, or it is neutral)
     * `{"despawn": "adds"}` (a tag) or `{"despawn": "self"}`
     * `{"signal": "map", "name": "boss_reset"}` (to the zone's map scripts)
     * `{"flags": {"invulnerable": true, "passive": false, "stationary": true}}`
@@ -126,15 +143,17 @@ defmodule BezgelorWorld.Script.EncounterSpec do
   @doc """
   `{source, spec}` for every `encounters[].script.encounter` block of the
   instances (not world bosses) in `BezgelorData.Instances`; `source` is
-  `"<file>#<encounter id>"`.
+  `"<file>#<encounter id>"`. An encounter with several creature ids (normal
+  and veteran) gives one entry per id.
   """
   @spec load_instance_encounters() :: [{String.t(), map()}]
   def load_instance_encounters do
     for %{"kind" => kind} = instance <- BezgelorData.Instances.all(),
         kind != "world_boss",
         %{"script" => %{"encounter" => %{} = enc}} = encounter <- List.wrap(instance["encounters"]),
-        spec = enc |> Map.put_new("creature_id", encounter_creature(encounter)) |> Map.put_new("name", encounter["name"]),
-        is_integer(spec["creature_id"]) do
+        creature_id <- encounter_creatures(encounter),
+        is_integer(creature_id),
+        spec = enc |> Map.put("creature_id", creature_id) |> Map.put_new("name", encounter["name"]) do
       file = BezgelorData.Instances.source_file(instance["slug"]) || "#{instance["slug"]}.json"
       {"#{file}##{encounter["id"] || encounter["name"]}", parse_encounter(spec)}
     end
@@ -147,6 +166,16 @@ defmodule BezgelorWorld.Script.EncounterSpec do
   defp encounter_creature(%{"creature_id" => %{"normal" => id}}), do: id
   defp encounter_creature(%{"creature_id" => id}) when is_integer(id), do: id
   defp encounter_creature(_), do: nil
+
+  # Every Creature2 id of an encounter (normal first, then veteran): the same
+  # script binds to each.
+  defp encounter_creatures(%{"creature_id" => %{} = ids}) do
+    ids
+    |> Enum.sort_by(fn {difficulty, _} -> if difficulty == "normal", do: 0, else: 1 end)
+    |> Enum.map(&elem(&1, 1))
+  end
+
+  defp encounter_creatures(encounter), do: List.wrap(encounter_creature(encounter))
 
   # -- parsing --------------------------------------------------------------------------
 
@@ -197,7 +226,19 @@ defmodule BezgelorWorld.Script.EncounterSpec do
       jitter_ms: get(a, :jitter_ms, 0),
       target: target(get(a, :target, "target")),
       phases: get(a, :phases),
+      hazard: hazard(get(a, :hazard)),
       label: get(a, :label)
+    }
+  end
+
+  defp hazard(nil), do: nil
+
+  defp hazard(h) do
+    %{
+      creature: get(h, :creature),
+      linger_ms: get(h, :linger_ms, 3_000),
+      level: get(h, :level),
+      faction: get(h, :faction)
     }
   end
 
@@ -214,8 +255,8 @@ defmodule BezgelorWorld.Script.EncounterSpec do
 
     cond do
       Map.has_key?(a, "cast") -> [{:cast, :self, a["cast"], target(a["target"] || "target")}]
-      Map.has_key?(a, "say") -> [{:say, :self, a["say"]}]
-      Map.has_key?(a, "yell") -> [{:yell, :self, a["yell"]}]
+      Map.has_key?(a, "say") -> [{:say, :self, text(a["say"])}]
+      Map.has_key?(a, "yell") -> [{:yell, :self, text(a["yell"])}]
       Map.has_key?(a, "emote") -> [{:emote, :self, a["emote"]}]
       Map.has_key?(a, "spawn") -> [spawn_action(a)]
       Map.has_key?(a, "despawn") -> [{:despawn, despawn_target(a["despawn"])}]
@@ -228,12 +269,18 @@ defmodule BezgelorWorld.Script.EncounterSpec do
     end
   end
 
+  defp text(id) when is_integer(id), do: {:text_id, id}
+  defp text(list) when is_list(list), do: Enum.map(list, &text/1)
+  defp text(string) when is_binary(string), do: string
+
   defp spawn_action(a) do
     opts =
       [
         tag: a["tag"],
         count: a["count"] || 1,
-        aggro: a["attack"] == true
+        aggro: a["attack"] == true,
+        faction: a["faction"],
+        level: a["level"]
       ]
       |> Enum.reject(fn {_, v} -> is_nil(v) end)
 

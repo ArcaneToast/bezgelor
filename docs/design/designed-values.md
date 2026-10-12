@@ -3458,12 +3458,105 @@ Expeditions (`Scripts.Expedition`, `public_event_expeditions.json`,
 - **Phase 16 teleports the group to WorldLocation2 50343 (the upper deck),
   phase 25 back to the start (50210); Drive Schematics (71821) drop where
   Katja stood.** Status: designed.
-- **Outpost M-13: all creature positions are placed around the objectives'
-  WorldLocation2 anchors (NF has none), creature level 14, the Exit Panel
-  moves the group to WorldLocation2 33042, the "Novaburn Leader" is a
-  Plunderer, 30 hive creatures stand along the mine between two anchors, the
-  mining-charge medal (4696) is not offered (no objects).** Status: designed
-  (guess labels in the data).
+- **Outpost M-13: creature positions are placed around the objectives'
+  WorldLocation2 anchors (NF has none), except the eight raiders outside the
+  mine and the ten dead miners, which stand on WorldLocation2 rows of world
+  1319 that no objective uses (see "Boss encounters" below); creature level 14,
+  the Exit Panel moves the group to WorldLocation2 33042, the "Novaburn
+  Leader" is a Plunderer, 30 hive creatures stand along the mine between two
+  anchors, the mining-charge medal (4696) is not offered (no objects).**
+  Status: designed (guess labels in the data).
+
+### Boss encounters (Evil from the Ether, Outpost M-13)
+
+The five bosses' scripts are data (`encounters[].script` of
+`evil-from-the-ether.json` and `outpost-m-13.json`, written by
+`tools/research/expedition_encounters.py`, run by `Script.Encounter`); every
+phase and ability carries a label (derived / reference / guess) and a basis in
+the JSON. What the client tables hold: the Spell4 rows whose developer
+description names the encounter, their cooldowns, cast times, damage
+multipliers and telegraphs, the texts of Creature2ActionText, and the
+transformation of Katja. What they do not: Creature2 links to no spell, so
+**which spells a boss used, in which order, and at which health are ours.**
+
+- **Kondovich has one phase and one ability, Security Sweep (Spell4 87229, a
+  9 s whirlwind with a 10 m telegraph around him): first cast 9 s after the
+  pull, then every 20 s (the spell's 10 s cooldown plus the 9 s whirlwind,
+  rounded), cast on himself.** Basis: the tables hold nothing else for the
+  Security Chief; the spell is named for a Security Guard and he is the only
+  Security creature in the map (that he casts it is a guess). Where:
+  `evil-from-the-ether.json` kondovich. Status: designed (to tune).
+- **Katja Zarkhov: two phases, the second at 50% health ("turned ravenous"
+  with the client's text 690850 and Spell4 81706, Scale x1.4); phase 1 Etheric
+  Burst every 14 s (first at 8 s); phase 2 Etheric Burst every 9 s and
+  Ravenous Burst (82855: a 15 m circle, knockback, 5 s knockdown) every 25 s
+  (first at 6 s); leash 80 m.** Basis: the two spells and the transformation
+  are tabled; the threshold and the cadences are not. Where: katja. Status:
+  designed (to tune).
+- **An Etheric Burst comes from a portal (Creature2 71132, faction 218, level
+  23) spawned on the chosen player's position, passive, stationary and
+  invulnerable, which casts the spell on itself and is despawned 3.3 s later
+  (the 2.5 s cast and a margin).** Basis: a spell's telegraph is placed where
+  its caster stands, and the retail hazards exploded on the players' feet (the
+  "exploding etheric portals" of the medal objective 4942); the table names a
+  positional-AoE helper creature (4064) that the server does not model. Where:
+  `Script.Encounter` (`hazard`), `EncounterSpec`. Status: designed.
+- **The Insane Crew Chief has no ability: it fights with the default creature
+  AI, with its Creature2ActionText 1103 lines and the encounter events.** Basis:
+  no Spell4 row names the Zarkhov crew and no Mordesh engineer kit exists in the
+  tables. Where: crew_chief. Status: designed.
+- **"Ransacker" Rorgh uses the old "[Juggernaut] Grund" kit (the D4-7 rows, for
+  a difficulty 5 creature): Sunder Armor (first 4 s, then its 15 s cooldown),
+  Crushing Blow (9 s, 30 s), Bash (16 s, 30 s); from 50% health also Grab at
+  the player furthest away (6 s, 30 s) and Sweeping Strike (12 s, 25 s);
+  leash 50 m.** Basis: Rorgh is a Grund with a two-handed sword ("Boss - 2H
+  Sword") and that is the kit for it; nothing links the creature to the spells.
+  The Spell4 "W1319 - Encounter Scaling Buff" (34359: health x2.25, assault and
+  support power x4) is not applied: what it was applied to is not in the tables.
+  Where: rorgh. Status: designed (to tune; the kit is a guess).
+- **The Hive Queen uses the old "[Brawler] Skug Queen" kit (D4-7 rows): Belly
+  Flop (first 8 s, 20 s cooldown), Toxic Spew (14 s, 30 s); from 66% health
+  Toxic Sludge (10 s, 45 s) and three Infected Miners (Creature2 23500, faction
+  513, level 14, attacking); from 33% Royal Flop (12 s, 40 s) and three more
+  miners; the miners go when she resets or dies; leash 60 m.** Basis: her
+  model is the Skug Queen; the miners are what the mine's Hive Pods grow into
+  (Spell4 30225). Thirds and cadences are guesses. Where: hive_queen. Status:
+  designed (to tune).
+- **No expedition boss has an enrage.** Basis: no source gives a time limit
+  (the 20 minute medal is the clock). The format supports one (`enrage`). Where:
+  `EncounterSpec`. Status: designed.
+- **Bosses always speak the lines of their Creature2ActionText (one of the
+  four at random on the pull and on death), where the table gives a 40% or 50%
+  chance (Rorgh: 100%); kill lines are not said.** Where: the `on_aggro` and
+  `on_death` of the scripts; `Script.Actions` (text lists). Status: designed.
+- **The veteran creature rows (Kondovich 71288, Katja 71039, Crew Chief 71472,
+  Hive Queen 69078) are bound to the same script; the veteran Etheric Burst
+  (Spell4 82773) is not swapped in.** Basis: the Prime expeditions are not
+  built. Where: `EncounterSpec.load_instance_encounters/0`. Status: designed.
+- **The `encounter.phase`, `.enrage`, `.reset` and `.defeated` events carry
+  the boss (`name`, `creature_id`), where (`world_id`, `instance_id`) and the
+  fight (`phase`, `health_pct`, `fight_ms`, `players`; the phase event also
+  `from_phase`).** Where: `Script.Encounter.emit/3`. Status: designed.
+- **Outpost M-13's spawns carry the Creature2 faction (Novaburn Corsair 448,
+  Plunderer 395, Rorgh 383, hive 513/514/245, crew and miners 466).** Basis: a
+  spawn with no faction stands neutral (219) and the pirates did not fight;
+  NF has no spawns for this map. Where: `expedition_definitions.py`
+  (`M13_FACTIONS`). Status: designed (derived from the table).
+- **Outpost M-13's eight raiders stand on WorldLocation2 17257-17260 and
+  17313-17316 (two waves of four around the anchor of 4697, 4733, 4734) and its
+  ten dead miners on 17261-17268, 17129 and 49828; the rows are in the
+  world's table, named by no objective.** Basis: eight and ten are the
+  numbers of the objectives, the raiders' rows lie within 30 m of their anchor,
+  the miners' rows have varied facings like corpses; that these rows are those
+  creatures' places is a guess, the positions are the table's. Replaces a ring
+  around the anchor. Where: `expedition_definitions.py` (`CAMP_POINTS`,
+  `MINER_POINTS`). Status: designed (to check in the client).
+- **Outpost M-13 has four open-world doors: Creature2 36642 and 51805 in
+  Algoroc (Exile), 23765 and 51752 in Auroria (Dominion), InstancePortal 29 and
+  15, levels 12-16.** Basis: found by listing the Creature2 rows that name W1319;
+  the units stand in the static spawn data. No exit portal is placed: its
+  Creature2 rows (23596, 23611, 36660) are in no capture. Where:
+  `outpost-m-13.json` entrances. Status: designed (derived from the tables).
 
 ## Battlegrounds (Walatiki Temple, Halls of the Bloodsworn)
 
