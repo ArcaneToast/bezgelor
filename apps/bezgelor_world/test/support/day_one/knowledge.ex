@@ -207,7 +207,9 @@ defmodule BezgelorWorld.DayOne.Knowledge do
       type == 17 -> {:zone, data}
       type in [11, 13, 35, 36] -> {:spell, data, group_members(tg)}
       type == 24 -> {:quest, data}
-      type == 4 and tg != 0 -> {:kill, group_members(tg)}
+      # CollectItem: use the source (activation gives the item; a creature that
+      # isn't used is fought, see Bot.use_loop).
+      type == 4 and tg != 0 -> {:activate, group_members(tg)}
       type == 4 -> {:unsupported, "CollectItem #{data} without a TargetGroup (gathering, salvage or crafting)"}
       type == 25 -> {:event, data}
       type in [33, 38] -> {:unsupported, "tradeskill objective (type #{type})"}

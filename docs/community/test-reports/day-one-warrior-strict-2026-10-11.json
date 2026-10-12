@@ -1,0 +1,529 @@
+{
+  "schema": "bezgelor.day_one.v1",
+  "date": "2026-10-11",
+  "commit": "fa3f1d9",
+  "class": "warrior",
+  "faction": "Exile",
+  "mode": "strict",
+  "start": "veteran",
+  "target_level": 15,
+  "time_budget_s": 1500,
+  "oracle": true,
+  "runtime_s": 1502.6,
+  "result": "stopped",
+  "final_level": 5,
+  "deaths": 0,
+  "quests_completed": 23,
+  "quests_attempted": 29,
+  "levels": [
+    {
+      "at_s": 2.6,
+      "level": 3
+    },
+    {
+      "at_s": 196.2,
+      "level": 4
+    },
+    {
+      "at_s": 492.9,
+      "level": 5
+    }
+  ],
+  "worlds": [
+    {
+      "at_s": 2.6,
+      "level": 3,
+      "world_id": 426
+    },
+    {
+      "at_s": 4.4,
+      "level": 3,
+      "world_id": 426
+    },
+    {
+      "at_s": 872.5,
+      "level": 5,
+      "world_id": 51
+    }
+  ],
+  "quests": [
+    {
+      "id": 3480,
+      "title": "Reporting for Duty",
+      "level": 3,
+      "state": "completed",
+      "accepted_at_s": 5.1,
+      "completed_at_s": 103.5,
+      "duration_s": 98.5
+    },
+    {
+      "id": 3667,
+      "title": "The Tower",
+      "level": 3,
+      "state": "completed",
+      "accepted_at_s": 104.1,
+      "completed_at_s": 106.1,
+      "duration_s": 2.0
+    },
+    {
+      "id": 3486,
+      "title": "Empowered Tower",
+      "level": 3,
+      "state": "completed",
+      "accepted_at_s": 106.6,
+      "completed_at_s": 168.3,
+      "duration_s": 61.6
+    },
+    {
+      "id": 8961,
+      "title": "Wreckage Refuge",
+      "level": 3,
+      "state": "completed",
+      "accepted_at_s": 169.2,
+      "completed_at_s": 169.8,
+      "duration_s": 0.6
+    },
+    {
+      "id": 10138,
+      "title": "Stormy Weather",
+      "level": 3,
+      "state": "completed",
+      "accepted_at_s": 170.6,
+      "completed_at_s": 171.2,
+      "duration_s": 0.6
+    },
+    {
+      "id": 3689,
+      "title": "Body in the Snow",
+      "level": 3,
+      "state": "completed",
+      "accepted_at_s": 172.1,
+      "completed_at_s": 172.6,
+      "duration_s": 0.6
+    },
+    {
+      "id": 3671,
+      "title": "Setting Up Camp",
+      "level": 4,
+      "state": "completed",
+      "accepted_at_s": 173.5,
+      "completed_at_s": 174.0,
+      "duration_s": 0.6
+    },
+    {
+      "id": 3668,
+      "title": "Indigenous Intelligence",
+      "level": 4,
+      "state": "accepted",
+      "accepted_at_s": 174.6,
+      "completed_at_s": null,
+      "duration_s": null
+    },
+    {
+      "id": 3712,
+      "title": "Final Farewell",
+      "level": 4,
+      "state": "completed",
+      "accepted_at_s": 195.6,
+      "completed_at_s": 196.2,
+      "duration_s": 0.6
+    },
+    {
+      "id": 4526,
+      "title": "Spatial Anomaly",
+      "level": 4,
+      "state": "completed",
+      "accepted_at_s": 197.2,
+      "completed_at_s": 200.5,
+      "duration_s": 3.3
+    },
+    {
+      "id": 3741,
+      "title": "Scattered Supplies",
+      "level": 4,
+      "state": "completed",
+      "accepted_at_s": 201.0,
+      "completed_at_s": 221.6,
+      "duration_s": 20.6
+    },
+    {
+      "id": 3797,
+      "title": "Securing the Area",
+      "level": 4,
+      "state": "completed",
+      "accepted_at_s": 222.2,
+      "completed_at_s": 442.6,
+      "duration_s": 220.4
+    },
+    {
+      "id": 3886,
+      "title": "Fiery Distraction",
+      "level": 4,
+      "state": "completed",
+      "accepted_at_s": 443.3,
+      "completed_at_s": 457.6,
+      "duration_s": 14.3
+    },
+    {
+      "id": 3673,
+      "title": "Contact with Thayd",
+      "level": 4,
+      "state": "accepted",
+      "accepted_at_s": 458.4,
+      "completed_at_s": null,
+      "duration_s": null
+    },
+    {
+      "id": 8960,
+      "title": "Finding the Primal Disruptor",
+      "level": 4,
+      "state": "completed",
+      "accepted_at_s": 459.3,
+      "completed_at_s": 459.9,
+      "duration_s": 0.6
+    },
+    {
+      "id": 3781,
+      "title": "Captives of the Dominion",
+      "level": 5,
+      "state": "completed",
+      "accepted_at_s": 461.2,
+      "completed_at_s": 466.7,
+      "duration_s": 5.6
+    },
+    {
+      "id": 8962,
+      "title": "A Banner Day",
+      "level": 5,
+      "state": "completed",
+      "accepted_at_s": 467.4,
+      "completed_at_s": 467.9,
+      "duration_s": 0.6
+    },
+    {
+      "id": 9153,
+      "title": "A Widow's Closure",
+      "level": 4,
+      "state": "completed",
+      "accepted_at_s": 873.2,
+      "completed_at_s": 873.8,
+      "duration_s": 0.6
+    },
+    {
+      "id": 4949,
+      "title": "Tree Hugger",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 875.3,
+      "completed_at_s": 882.8,
+      "duration_s": 7.5
+    },
+    {
+      "id": 4948,
+      "title": "Release the Hounds ",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 883.8,
+      "completed_at_s": 894.5,
+      "duration_s": 10.7
+    },
+    {
+      "id": 4544,
+      "title": "Sweep and Clear",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 895.1,
+      "completed_at_s": 905.4,
+      "duration_s": 10.3
+    },
+    {
+      "id": 4609,
+      "title": "The Loftite Hunt Begins",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 906.1,
+      "completed_at_s": 906.7,
+      "duration_s": 0.6
+    },
+    {
+      "id": 4541,
+      "title": "Troublesome Tremors",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 907.3,
+      "completed_at_s": 918.4,
+      "duration_s": 11.1
+    },
+    {
+      "id": 3777,
+      "title": "By Leaps and Bounds",
+      "level": 6,
+      "state": "accepted",
+      "accepted_at_s": 919.0,
+      "completed_at_s": null,
+      "duration_s": null
+    },
+    {
+      "id": 8953,
+      "title": "The Algoroc Accord",
+      "level": 6,
+      "state": "accepted",
+      "accepted_at_s": 1463.8,
+      "completed_at_s": null,
+      "duration_s": null
+    },
+    {
+      "id": 4523,
+      "title": "Local Loftite Discoveries",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 1467.8,
+      "completed_at_s": 1472.1,
+      "duration_s": 4.3
+    },
+    {
+      "id": 4520,
+      "title": "Tremor Ridge Kidnappings",
+      "level": 6,
+      "state": "accepted",
+      "accepted_at_s": 1472.7,
+      "completed_at_s": null,
+      "duration_s": null
+    },
+    {
+      "id": 9164,
+      "title": "Touring Tremor Ridge",
+      "level": 6,
+      "state": "completed",
+      "accepted_at_s": 1479.7,
+      "completed_at_s": 1484.5,
+      "duration_s": 4.8
+    },
+    {
+      "id": 3780,
+      "title": "Deadstar Annihilation",
+      "level": 6,
+      "state": "accepted",
+      "accepted_at_s": 1486.1,
+      "completed_at_s": null,
+      "duration_s": null
+    }
+  ],
+  "blockers": [
+    {
+      "kind": "no_spawn",
+      "count": 3,
+      "quest": 3668,
+      "quest_title": null,
+      "objective": 4744,
+      "level": 3,
+      "world": 426,
+      "at_s": 174.6,
+      "cause": "a creature the quest needs has no spawn in the world data",
+      "detail": "no spawn of [12484] (\"Scientist Lusk\") in world 426",
+      "issue": 102
+    },
+    {
+      "kind": "objective_stuck",
+      "count": 1,
+      "quest": 3668,
+      "quest_title": "Indigenous Intelligence",
+      "objective": 4744,
+      "level": 3,
+      "world": 426,
+      "at_s": 174.6,
+      "cause": "the objective didn't advance in three tries",
+      "detail": "talk [12484]; objective text: \"Find $(creature=12484)\"; progress 0/1 after 3 attempts (0 s last)",
+      "issue": 102
+    },
+    {
+      "kind": "objective_stuck",
+      "count": 1,
+      "quest": 3668,
+      "quest_title": "Indigenous Intelligence",
+      "objective": 4745,
+      "level": 3,
+      "world": 426,
+      "at_s": 194.8,
+      "cause": "the objective didn't advance in three tries",
+      "detail": "activate [14124]; objective text: \"Rescue Exile Prisoners\"; progress 0/5 after 3 attempts (6 s last)",
+      "issue": 102
+    },
+    {
+      "kind": "no_spawn",
+      "count": 3,
+      "quest": 3673,
+      "quest_title": null,
+      "objective": 4748,
+      "level": 4,
+      "world": 426,
+      "at_s": 458.4,
+      "cause": "a creature the quest needs has no spawn in the world data",
+      "detail": "no spawn of [12521, 13150, 13151] (\"Signal Flare\", \"Signal Flare\", \"Signal Flare\") in world 426",
+      "issue": 102
+    },
+    {
+      "kind": "objective_stuck",
+      "count": 1,
+      "quest": 3673,
+      "quest_title": "Contact with Thayd",
+      "objective": 4748,
+      "level": 4,
+      "world": 426,
+      "at_s": 458.4,
+      "cause": "the objective didn't advance in three tries",
+      "detail": "activate [12521, 13150, 13151]; objective text: \"Light the $m(creature=12521)\"; progress 0/3 after 3 attempts (0 s last)",
+      "issue": 102
+    },
+    {
+      "kind": "unsupported_objective",
+      "count": 1,
+      "quest": 3673,
+      "quest_title": "Contact with Thayd",
+      "objective": 13391,
+      "level": 4,
+      "world": 426,
+      "at_s": 458.4,
+      "cause": "an objective type nothing drives",
+      "detail": "{:unsupported, \"location objective without a map marker\"}; objective text: nil; progress 0/1 after 1 attempts (0 s last)",
+      "issue": 102
+    },
+    {
+      "kind": "quest_not_achieved",
+      "count": 1,
+      "quest": 3673,
+      "quest_title": "Contact with Thayd",
+      "objective": null,
+      "level": 4,
+      "world": 426,
+      "at_s": 458.4,
+      "cause": "only blocked or optional objectives were left",
+      "detail": "objectives left: #0 4748 (type 14), #1 4888 (type 12), #2 4889 (type 12), #3 4890 (type 12), #4 13391 (type 5)",
+      "issue": 102
+    },
+    {
+      "kind": "path_mission_stuck",
+      "count": 1,
+      "quest": null,
+      "quest_title": null,
+      "objective": null,
+      "level": 5,
+      "world": 426,
+      "at_s": 624.8,
+      "cause": "a path mission wasn't completed",
+      "detail": "path mission 33 (type 0, object 12) not completed",
+      "issue": null
+    },
+    {
+      "kind": "path_mission_stuck",
+      "count": 1,
+      "quest": null,
+      "quest_title": null,
+      "objective": null,
+      "level": 5,
+      "world": 426,
+      "at_s": 870.2,
+      "cause": "a path mission wasn't completed",
+      "detail": "path mission 156 (type 0, object 2) not completed",
+      "issue": null
+    },
+    {
+      "kind": "objective_stuck",
+      "count": 1,
+      "quest": 3777,
+      "quest_title": "By Leaps and Bounds",
+      "objective": 4859,
+      "level": 5,
+      "world": 51,
+      "at_s": 1462.9,
+      "cause": "the objective didn't advance in three tries",
+      "detail": "kill [13120]; objective text: \"Collect $m(item=6998)\"; progress 0/8 after 3 attempts (180 s last)",
+      "issue": null
+    },
+    {
+      "kind": "objective_stuck",
+      "count": 1,
+      "quest": 8953,
+      "quest_title": "The Algoroc Accord",
+      "objective": 16083,
+      "level": 5,
+      "world": 51,
+      "at_s": 1467.2,
+      "cause": "the objective didn't advance in three tries",
+      "detail": "location [{51, {3766.480469, -1018.84375, -4650.808594}}]; objective text: \"Gain 1000 Algoroc Accord Reputation\"; progress 1/1000 after 3 attempts (0 s last)",
+      "issue": 94
+    },
+    {
+      "kind": "quest_not_achieved",
+      "count": 1,
+      "quest": 8953,
+      "quest_title": "The Algoroc Accord",
+      "objective": null,
+      "level": 5,
+      "world": 51,
+      "at_s": 1467.2,
+      "cause": "only blocked or optional objectives were left",
+      "detail": "objectives left: #0 16083 (type 5)",
+      "issue": 94
+    },
+    {
+      "kind": "unsupported_objective",
+      "count": 1,
+      "quest": 4520,
+      "quest_title": "Tremor Ridge Kidnappings",
+      "objective": 6181,
+      "level": 5,
+      "world": 51,
+      "at_s": 1478.7,
+      "cause": "an objective type nothing drives",
+      "detail": "{:unsupported, \"objective type 28, data 217, TargetGroup 4578\"}; objective text: \"Rescue Kidnapped Rustics\"; progress 0/6 after 1 attempts (0 s last)",
+      "issue": 96
+    }
+  ],
+  "counters": {
+    "action_set_in_combat": 3,
+    "action_set_updates": 2,
+    "activations": 38,
+    "amps_taken": 0,
+    "bags_full": 15,
+    "cast_refused_0x33": 93,
+    "cast_refused_0xF": 78,
+    "casts": 2755,
+    "client_packets_received": 29696,
+    "combat_log_entries": 479,
+    "equipped_upgrades": 5,
+    "events_finished": 1,
+    "events_joined": 1,
+    "fight_seconds": 1242,
+    "fights_unfinished": 13,
+    "holdouts_ended": 3,
+    "junk_deleted": 5,
+    "kills": 28,
+    "loot_granted": 56,
+    "loot_offered": 66,
+    "objective_attempts": 49,
+    "path_missions_completed": 1,
+    "path_missions_tried": 3,
+    "quests_completed": 23,
+    "server_warnings_by_tag": {
+      "Ability": 3,
+      "Challenge": 2
+    },
+    "spells_started": 4848,
+    "teleports": 5,
+    "vacuums": 28,
+    "zone_changes": 33
+  },
+  "notes": [
+    "created Day1714 (character 29) from CharacterCreation 339; ServerCharacterCreate world 426",
+    "[200 s, level 4] action set: [18309, 37968, 38017, 18359], tiers %{}, AMPs []",
+    "[493 s, level 4] public event 154 (Dominion Ultrabot (Northern Wilds, Camp Icefury)): finished after 16 s",
+    "[493 s, level 5] action set: [18309, 37968, 38017, 18359, 19778], tiers %{}, AMPs []",
+    "[625 s, level 5] holdout at {4643, -728, -5725} ended: PlayerPathSoldierResult 5 after 3 waves, 0 participant deaths",
+    "[688 s, level 5] holdout at {4565, -724, -5305} ended: PlayerPathSoldierResult 9 after 3 waves, 0 participant deaths",
+    "[870 s, level 5] holdout at {4157, -744, -5536} ended: PlayerPathSoldierResult 1 after 4 waves, 0 participant deaths",
+    "[870 s, level 5] moving on to world 51 at level 5",
+    "[1502 s, level 5] time budget (1500 s) spent at level 5"
+  ],
+  "command": "cd apps/bezgelor_world && DAY_ONE_CLASSES=warrior DAY_ONE_MODES=strict DAY_ONE_TIME_BUDGET=1500 LIMIT_HEAVY=1 ../../scripts/limited.sh mix test test/e2e/day_one_test.exs --include day_one"
+}
