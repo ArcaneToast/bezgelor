@@ -10,8 +10,8 @@ defmodule BezgelorDb.Repo.Migrations.AddCircuitAndRunesToInventoryItems do
 
   def change do
     alter table(:inventory_items) do
-      add :circuit, :map
-      add :runes, {:array, :integer}
+      add_if_not_exists :circuit, :map
+      add_if_not_exists :runes, {:array, :integer}
     end
   end
 end
