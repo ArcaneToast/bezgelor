@@ -4449,7 +4449,7 @@ the battleground machinery above. Sources are labelled **derived**,
 - **A dead member who logs out and in is alive again, taking a respawn if there is
   one (a free comeback if not, logged as a warning).** Basis: guess; the server
   cannot restore the ghost state of a character that reconnects. Where:
-  `PvpHooks.arena_entered/2`. Status: to tune (issue filed).
+  `PvpHooks.arena_entered/2`. Status: to tune (#190).
 - **Teams are built from whole queue requests (solo players and groups) of one
   faction each; the two teams may be of either faction.** Basis: the client lets a
   solo player queue for an open arena (MatchMaker.lua, only rated arenas need an
