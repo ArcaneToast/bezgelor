@@ -7,9 +7,11 @@ defmodule BezgelorWorld.Matching.Data do
 
   A map is **available** when this server can put a team into it: an
   instanced world with instance data and a start position (the F4b instance
-  documents), and not PvP (battlegrounds, arenas and warplots are not built;
+  documents). PvP maps are available when they are unrated battlegrounds whose
+  instance data has a `pvp` block and a start for each team (Walatiki Temple);
+  rated battlegrounds, arenas and warplots are not built.
   NexusForever's `MatchingQueueValidator` refuses the same way, with
-  UnableToQueue, for a world without a map entrance). The portal lists the
+  UnableToQueue, for a world without a map entrance. The portal lists the
   unavailable ones so it is clear what is missing.
 
   Names come from the client's text table.
@@ -64,8 +66,9 @@ defmodule BezgelorWorld.Matching.Data do
   def maps_for_match_type(match_type), do: Enum.filter(maps(), &(&1.match_type == match_type))
 
   @doc """
-  Can the server run a team in this map? Instance data with a start position,
-  and not PvP.
+  Can the server run a team in this map? Instance data with a start position;
+  a PvP map also needs the `pvp` block and a start per team (unrated
+  battlegrounds only).
   """
   @spec available?(map_info()) :: boolean()
   def available?(%{match_type: mt, world_id: world_id}) do

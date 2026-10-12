@@ -27,6 +27,49 @@ defmodule BezgelorProtocol.ClientOracle.PvpPacketsTest do
 
   defp hex32(n), do: <<n::little-32>> |> Base.encode16(case: :lower)
 
+  describe "what a battleground sends a player (the values of docs/research/2026-10-12-battlegrounds.md)" do
+    test "PvpStateInitial: the team (2 bits), the state (3) and how long it has lasted (32): 37 bits" do
+      for {team, state} <- [{0, 0}, {1, 1}, {0, 2}, {1, 3}] do
+        {payload, _} = check(%W.ServerMatchingMatchPvpStateInitial{team: team, state: state, time_elapsed_ms: 12_345})
+        assert byte_size(payload) == 5
+      end
+    end
+
+    test "PvpStateUpdated: the state (3 bits) and the time (32): 35 bits" do
+      for state <- 0..3 do
+        {payload, _} = check(%W.ServerMatchingMatchPvpStateUpdated{state: state, time_elapsed_ms: 0})
+        assert byte_size(payload) == 5
+      end
+    end
+
+    test "PvpFinished: the winner (2 bits: Red, Blue, Draw), the reason (3) and the rating changes (a u64): 69 bits" do
+      for {winner, reason} <- [{0, 0}, {1, 0}, {2, 2}, {0, 1}] do
+        {payload, _} = check(%W.ServerMatchingMatchPvpFinished{winner: winner, reason: reason, results: 0})
+        assert byte_size(payload) == 9
+      end
+    end
+
+    test "the kill notice between two players: ids, class (5 bits), the victim's team and the reason" do
+      {payload, _} =
+        check(%W.ServerMatchingPvpKillNotification{killer: {:player, 1, 17, 1}, victim: {:player, 1, 18, 5}, victim_team: 1, death_reason: 0})
+
+      # 2 + 14 + 64 + 5, twice, then 2 + 3 bits
+      assert byte_size(payload) == 22
+    end
+
+    test "the temporary team factions (Matching Team 1 and 2) in ServerEntityFaction" do
+      for faction <- [391, 392] do
+        check(%W.ServerEntityFaction{unit_id: 536_870_924, faction: faction})
+      end
+    end
+
+    test "the inactivity alert and the deserter penalty list" do
+      check(%W.ServerMatchingPvpInactivityAlert{remaining_time_ms: 120_000})
+      {payload, _} = check(%W.ServerMatchingPenaltyUpdated{penalty_times_ms: [900_000] ++ List.duplicate(0, 15)})
+      assert byte_size(payload) == 64
+    end
+  end
+
   describe "ServerQuestLuaEvent (0x0359), the client's LuaEvent" do
     test "PvP_CTF_FlagSocketed (56) with one int: the client has the event id and the count" do
       {payload, struct} = check(%W.ServerQuestLuaEvent{event_id: 56, args: [1]})
