@@ -22,7 +22,7 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   }
 
   alias BezgelorWorld.Inventory
-  alias BezgelorWorld.Quest.{Communicator, Experience, Info, ObjectiveRules, QuestLog, Relations, Store}
+  alias BezgelorWorld.Quest.{Abilities, Communicator, Experience, Info, ObjectiveRules, QuestLog, Relations, Store}
   alias BezgelorWorld.Spell.{PlayerProperties, Prerequisite}
 
   require Logger
@@ -340,6 +340,21 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   end
 
   @doc """
+  The player's standing with `faction` is `amount` (BezgelorWorld.Progress):
+  reputation objectives ("Raise your Reputation with the Algoroc Accord", 1000)
+  are the standing itself, capped at their count; see
+  `BezgelorWorld.Quest.ObjectiveRules.reputation_objective?/1`.
+  """
+  @spec reputation_standing(map(), non_neg_integer(), number()) :: {map(), outbound()}
+  def reputation_standing(info, faction, amount) do
+    match? = fn _q, o -> ObjectiveRules.reputation_objective?(o) and o.reputation_faction == faction end
+
+    if Enum.any?(accepted_quests(log(info)), fn {_q, info_q} -> Enum.any?(info_q.objectives, &match?.(nil, &1)) end),
+      do: run(info, :reputation, faction, QuestLog.objective_set(log(info), match?, max(trunc(amount), 0))),
+      else: {info, []}
+  end
+
+  @doc """
   A QuestAdvanceObjective spell effect (SpellEffectType 0x2A: dataBits00 the
   QuestObjective id, dataBits02 the amount) hit the player (NexusForever
   `QuestManager.ObjectiveUpdate(id, progress)`).
@@ -387,6 +402,11 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
       {:ok, info_q} ->
         items = for o <- info_q.objectives, o.type == @collect_item, do: o.data
         {info, out} = if items == [], do: {info, []}, else: items_changed(info, items)
+
+        # Reputation objectives start at the standing the player already has:
+        # BezgelorWorld.Progress answers with the zone's reputation_standing.
+        for o <- info_q.objectives, ObjectiveRules.reputation_objective?(o),
+            do: publish(info, {:reputation_sync, o.reputation_faction})
 
         done =
           for o <- info_q.objectives,
@@ -569,13 +589,50 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   end
 
   defp run(info, _op, _id, {:ok, log, events}) do
-    info = Map.put(info, :quests, log)
+    # The quest abilities the client has been told about (`Abilities`): what
+    # the log called for before this change, unless an earlier change of this
+    # player already recorded it.
+    shown = Map.get(info, :quest_spells) || Abilities.wanted(log(info))
+    info = info |> Map.put(:quest_spells, shown) |> Map.put(:quests, log)
 
-    Enum.reduce(events, {info, []}, fn event, {info, out} ->
-      {info, more} = perform(info, event)
-      {info, out ++ more}
-    end)
+    {info, out} =
+      Enum.reduce(events, {info, []}, fn event, {info, out} ->
+        {info, more} = perform(info, event)
+        {info, out ++ more}
+      end)
+
+    {info, shortcuts} = sync_quest_abilities(info)
+    {info, out ++ shortcuts}
   end
+
+  # ServerQuestSpellShortcut for the change in the quest abilities the log
+  # calls for. Nested runs (a state change that updates objectives) update
+  # `:quest_spells` first, so nothing is sent twice.
+  defp sync_quest_abilities(info) do
+    shown = Map.get(info, :quest_spells) || MapSet.new()
+    wanted = Abilities.wanted(log(info))
+
+    if MapSet.equal?(shown, wanted) do
+      {info, []}
+    else
+      for {spell, objective} <- MapSet.difference(wanted, shown) do
+        Logger.info(
+          "[Quest] Character #{Map.get(info.character, :id)} quest ability #{spell} for objective #{objective}"
+        )
+
+        emit(info, :quest_ability_granted, %{spell4_id: spell, objective_id: objective})
+      end
+
+      {Map.put(info, :quest_spells, wanted), Abilities.packets(shown, wanted)}
+    end
+  end
+
+  @doc """
+  Whether `spell4_id` is a quest ability the player has now (an unfinished
+  SpellSuccess objective of an Accepted quest): ClientCastObjectiveAbility.
+  """
+  @spec quest_ability?(map(), non_neg_integer()) :: boolean()
+  def quest_ability?(info, spell4_id), do: Abilities.allowed?(log(info), spell4_id)
 
   # A state change also runs what follows from it (`state_changed/3`).
   defp perform(info, {:send, %ServerQuestStateChange{quest_id: id, state: state} = packet}) do

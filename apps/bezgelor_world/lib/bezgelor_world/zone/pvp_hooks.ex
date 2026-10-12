@@ -97,7 +97,7 @@ defmodule BezgelorWorld.Zone.PvpHooks do
   @doc "The team start for `team`: `%{position, yaw}` from the map's instance data."
   def start_of(state, team) do
     world = get(state)[:world_id] || state.zone_id
-    BezgelorData.Instances.start(BezgelorData.Instances.for_world(world), team)
+    BezgelorData.Instances.team_start(BezgelorData.Instances.for_world(world), team)
   end
 
   # -- messages from the Matching.Manager -------------------------------------------------------

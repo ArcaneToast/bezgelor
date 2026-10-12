@@ -1,0 +1,244 @@
+{
+ "schema": "bezgelor.instance.v2",
+ "generated_by": "hand-written for #103 (Support Training quests), from the client tables: World 3406 Map/CombatRolesTraining, WorldZone 4818-4821, WorldLocation2 50254 50336 50337 50571 50572, Creature2 70967 70970 70975 71123 71124 71386, InstancePortal 230 231",
+ "slug": "combat-training-room",
+ "name": "Combat Training Room",
+ "kind": "micro",
+ "level": {
+  "normal_creature_level": 6,
+  "portal_level_range": [
+   6,
+   50
+  ]
+ },
+ "world_id": 3406,
+ "world_asset": "Map/CombatRolesTraining",
+ "zone_ids": [
+  4818,
+  4819,
+  4821
+ ],
+ "public_event_ids": [],
+ "group_size": {
+  "max": 5,
+  "source": "guess",
+  "basis": "a micro instance's default (Instances.Rules); the quests are individual, the room fits a group"
+ },
+ "lockout": {
+  "period": "none",
+  "source": "guess",
+  "basis": "a training room: no lockout"
+ },
+ "entrances": [
+  {
+   "kind": "open_world_portal",
+   "label": "Teleporter to Combat Training Room (Healing), Tremor Ridge and Glenview's Bulwark",
+   "world_id": 51,
+   "creature_id": 71123,
+   "instance_portal_id": 230,
+   "position": [
+    3718.261,
+    -1022.48,
+    -4639.043
+   ],
+   "dialog": false,
+   "source": "derived",
+   "basis": "Creature2 71123 'Combat Training Room Teleporter - Exile Healing' (instancePortalId 230, type 0), object spawns at (3718, -1022, -4639) Tremor Ridge and (983, -899, -3053) Glenview's Bulwark in the NexusForever world database; no game mode dialog (guess: the room has no difficulties)"
+  },
+  {
+   "kind": "open_world_portal",
+   "label": "Teleporter to Combat Training Room (Tanking), Tremor Ridge and Glenview's Bulwark",
+   "world_id": 51,
+   "creature_id": 71124,
+   "instance_portal_id": 231,
+   "position": [
+    3727.801,
+    -1022.485,
+    -4638.762
+   ],
+   "dialog": false,
+   "source": "derived",
+   "basis": "Creature2 71124 'Combat Training Room Teleporter - Exile Tanking' (instancePortalId 231, type 0), object spawns at (3728, -1022, -4639) and (986, -899, -3062) in the NexusForever world database; no game mode dialog (guess)"
+  },
+  {
+   "kind": "start",
+   "label": "Healing room",
+   "for_portal": 71123,
+   "position": [
+    199.89,
+    -118.071,
+    -242.872
+   ],
+   "yaw": 0,
+   "world_location_id": 50337,
+   "source": "derived",
+   "basis": "WorldZone 4821's exit location WorldLocation2 50337 (the room's teleporter)"
+  },
+  {
+   "kind": "start",
+   "label": "Tanking room",
+   "for_portal": 71124,
+   "position": [
+    -282.047,
+    -118.071,
+    -242.814
+   ],
+   "yaw": 0,
+   "world_location_id": 50336,
+   "source": "derived",
+   "basis": "WorldZone 4819's exit location WorldLocation2 50336 (the room's teleporter)"
+  },
+  {
+   "kind": "exit_portal",
+   "label": "Teleporter out of the Healing room",
+   "world_id": 3406,
+   "creature_id": 70970,
+   "position": [
+    199.89,
+    -118.071,
+    -238.872
+   ],
+   "source": "guess",
+   "basis": "Creature2 70970 is the other 'Teleporter to Combat Training Room' (InstancePortal creation type, no portal row); WorldZone 4821's exit location 50337, four units to the side so that arrivals do not stand on it"
+  },
+  {
+   "kind": "exit_portal",
+   "label": "Teleporter out of the Tanking room",
+   "world_id": 3406,
+   "creature_id": 70970,
+   "position": [
+    -282.047,
+    -118.071,
+    -238.814
+   ],
+   "source": "guess",
+   "basis": "as above, WorldZone 4819's exit location 50336"
+  }
+ ],
+ "spawns": [
+  {
+   "id": "mac-healing",
+   "label": "M.A.C. (healing target)",
+   "creature_id": 70967,
+   "position": [
+    214.9,
+    -118.071,
+    -242.872
+   ],
+   "yaw": 90,
+   "role": "helper",
+   "display_info": 37571,
+   "source": "guess",
+   "basis": "Creature2 70967 'M.A.C. - Healing Training - Exile', the healing quests' TargetGroup 14053; WorldLocation2 50254 (the objective's place, centre 199.7/-242.9, radius 57) is the whole room, so it stands 15 units from the arrival",
+   "faction1": 171,
+   "faction2": 171
+  },
+  {
+   "id": "holo-blue-1",
+   "label": "Holo-Assailant (blue, taunt)",
+   "creature_id": 70975,
+   "position": [
+    -256.258,
+    -118.78,
+    -249.5
+   ],
+   "yaw": 90,
+   "role": "helper",
+   "level": 50,
+   "source": "guess",
+   "basis": "Creature2 70975, the tanking quests' TargetGroup 14054; WorldLocation2 50571 (centre -256.3/-243.5, radius 34) is the objective's place; level 50 so that it outlasts a level 6 player's hits",
+   "display_info": 25687,
+   "faction1": 170,
+   "faction2": 170
+  },
+  {
+   "id": "holo-blue-2",
+   "label": "Holo-Assailant (blue, taunt)",
+   "creature_id": 70975,
+   "position": [
+    -256.258,
+    -118.78,
+    -237.5
+   ],
+   "yaw": 90,
+   "role": "helper",
+   "level": 50,
+   "source": "guess",
+   "basis": "as above",
+   "display_info": 25687,
+   "faction1": 170,
+   "faction2": 170
+  },
+  {
+   "id": "holo-red-1",
+   "label": "Tenacious Holo-Assailant (red, draw attention)",
+   "creature_id": 71386,
+   "position": [
+    -308.723,
+    -118.78,
+    -249.0
+   ],
+   "yaw": 270,
+   "role": "helper",
+   "level": 50,
+   "source": "guess",
+   "basis": "Creature2 71386, the tanking quests' TargetGroup 14085; WorldLocation2 50572 (centre -308.7/-243.0, radius 37)",
+   "display_info": 30639,
+   "faction1": 170,
+   "faction2": 170
+  },
+  {
+   "id": "holo-red-2",
+   "label": "Tenacious Holo-Assailant (red, draw attention)",
+   "creature_id": 71386,
+   "position": [
+    -308.723,
+    -118.78,
+    -237.0
+   ],
+   "yaw": 270,
+   "role": "helper",
+   "level": 50,
+   "source": "guess",
+   "basis": "as above",
+   "display_info": 30639,
+   "faction1": 170,
+   "faction2": 170
+  },
+  {
+   "id": "exit-healing",
+   "label": "Exit teleporter, Healing room",
+   "creature_id": 70970,
+   "position": [
+    199.89,
+    -118.071,
+    -238.872
+   ],
+   "yaw": 0,
+   "role": "portal",
+   "source": "guess",
+   "basis": "see the exit_portal entrance",
+   "display_info": 30081,
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "exit-tanking",
+   "label": "Exit teleporter, Tanking room",
+   "creature_id": 70970,
+   "position": [
+    -282.047,
+    -118.071,
+    -238.814
+   ],
+   "yaw": 0,
+   "role": "portal",
+   "source": "guess",
+   "basis": "see the exit_portal entrance",
+   "display_info": 30081,
+   "faction1": 219,
+   "faction2": 219
+  }
+ ],
+ "encounters": []
+}

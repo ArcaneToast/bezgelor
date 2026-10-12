@@ -18,6 +18,7 @@ defmodule BezgelorProtocol.ClientOracle.QuestPacketsTest do
     ServerExperienceGained,
     ServerQuestList,
     ServerQuestObjectiveUpdate,
+    ServerQuestSpellShortcut,
     ServerQuestStateChange
   }
 
@@ -27,6 +28,24 @@ defmodule BezgelorProtocol.ClientOracle.QuestPacketsTest do
   test "ServerDialogStart (0x0357)" do
     accepts(ServerDialogStart, %ServerDialogStart{dialog_unit_id: 0x4000_1234})
     accepts(ServerDialogStart, %ServerDialogStart{dialog_unit_id: 0xFFFF_FFFF, unused: true})
+  end
+
+  describe "ServerQuestSpellShortcut (0x0176)" do
+    test "a quest ability added to and removed from an objective" do
+      for add <- [true, false] do
+        accepts(ServerQuestSpellShortcut, %ServerQuestSpellShortcut{
+          spell4_id: 34448,
+          reason: ServerQuestSpellShortcut.reason_objective(),
+          source_id: 10349,
+          add: add
+        })
+      end
+    end
+
+    test "quest and path reasons, the largest Spell4 id" do
+      accepts(ServerQuestSpellShortcut, %ServerQuestSpellShortcut{spell4_id: 0x3FFFF, reason: 1, source_id: 0xFFFF_FFFF})
+      accepts(ServerQuestSpellShortcut, %ServerQuestSpellShortcut{spell4_id: 1, reason: 0, source_id: 1, add: false})
+    end
   end
 
   describe "ServerQuestStateChange (0x035C)" do

@@ -80,17 +80,34 @@ defmodule BezgelorData.Instances do
   y, z}, yaw: radians, world_location_id, source}`, or nil.
   """
   @spec start(instance() | nil) :: map() | nil
-  def start(instance), do: instance |> entrances("start") |> List.first() |> location()
+  def start(instance), do: start(instance, nil)
+
+  @doc """
+  The start for players who came through the portal unit `portal_creature_id`:
+  the `start` entrance whose `for_portal` names it (the Combat Training Room's
+  Healing and Tanking teleporters lead to different rooms of one map), else the
+  first `start`.
+  """
+  @spec start(instance() | nil, non_neg_integer() | nil) :: map() | nil
+  def start(instance, portal_creature_id) do
+    starts = entrances(instance, "start")
+
+    entrance =
+      Enum.find(starts, fn e -> portal_creature_id != nil and e["for_portal"] == portal_creature_id end) ||
+        List.first(starts)
+
+    location(entrance)
+  end
 
   @doc """
   The start of one team of a PvP map (`team` 0 Red, 1 Blue: an entrance's
   `team`, as NexusForever's `map_entrance` rows); the first start when the
-  instance has none for the team.
+  instance has none for the team, or `team` is nil.
   """
-  @spec start(instance() | nil, non_neg_integer() | nil) :: map() | nil
-  def start(instance, nil), do: start(instance)
+  @spec team_start(instance() | nil, non_neg_integer() | nil) :: map() | nil
+  def team_start(instance, nil), do: start(instance)
 
-  def start(instance, team) do
+  def team_start(instance, team) do
     starts = entrances(instance, "start")
     (Enum.find(starts, &(&1["team"] == team)) || List.first(starts)) |> location()
   end
@@ -151,7 +168,8 @@ defmodule BezgelorData.Instances do
         display_info: s["display_info"],
         outfit_info: s["outfit_info"],
         faction1: s["faction1"],
-        faction2: s["faction2"]
+        faction2: s["faction2"],
+        level: s["level"]
       }
     end
   end
@@ -304,7 +322,10 @@ defmodule BezgelorData.Instances do
          slug: i["slug"],
          world_id: i["world_id"],
          direction: if(e["kind"] == "exit_portal", do: :exit, else: :enter),
-         instance_portal_id: e["instance_portal_id"]
+         instance_portal_id: e["instance_portal_id"],
+         # `"dialog": false`: the portal takes the player in without the game
+         # mode dialog (the Combat Training Room has no difficulties).
+         dialog: e["dialog"] != false
        }}
     end
   end

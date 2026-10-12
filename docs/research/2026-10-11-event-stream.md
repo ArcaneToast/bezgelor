@@ -116,6 +116,8 @@ in a player's own view and export; "staff" types never do.
 | `quest.accepted` | progression | 1 | quest | player | A quest was accepted. |
 | `quest.completed` | progression | 1 | quest | player | A quest was turned in. `xp`, `credits` (rewards). |
 | `quest.abandoned` | progression | 1 | quest | player | A quest was abandoned. |
+| `quest.ability_granted` | progression | 1 | quest | player | A quest ability (SpellSuccess objective spell) was put on the tracker. `spell4_id`, `objective_id`. |
+| `quest.ability_cast` | progression | 1 |  | player | A quest ability was cast with the CastObjectiveAbility key. `spell4_id`, `allowed` (false when it was not on the tracker). |
 | `achievement.completed` | progression | 1 | achievement | player | An achievement was completed. `points`. |
 | `title.granted` | progression | 1 | title | player | A title was granted. `source`. |
 | `title.revoked` | progression | 1 | title | player | A title was removed or expired. |

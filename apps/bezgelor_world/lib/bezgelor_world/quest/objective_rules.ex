@@ -29,6 +29,14 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
       has an activate spell): progresses on activation.
     * **GatheResource (21)**, data a creature to harvest or destroy: on
       activation or kill.
+    * **ClientSideInteraction (28)**, `data` a ClientSideInteraction id (217:
+      interactionType 5, 5 taps in 3 s; 218: hold 8 s), TargetGroup the units
+      to do it to ("Rescue Kidnapped Rustics from the cages in Deadstar
+      Ravine": the Marauder Cages, whose activate spell is the generic
+      instant activation 1817, not a CSI). What starts the interaction on the
+      client is not in the client tables (the QuestObjective names the CSI,
+      the cage's own spell doesn't), so activating a unit of the TargetGroup
+      is the designed reading: it counts like ActivateEntity does.
     * **Unknown15 (15)**, "kill named creatures": like KillCreature, with data
       a creature or a TargetGroup.
 
@@ -56,6 +64,8 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   @talk_to_target_group 18
   @gather_resource 21
   @enter_area 22
+  @csi_objective 28
+  @complete_event 25
   @activate_target_group 23
   @virtual_collect 32
   @kill_creature2 46
@@ -92,6 +102,9 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
       {:activate, @unknown10} -> data == creature_id or in_group?.(data)
       {:activate, @virtual_collect} -> in_group?.(tg)
       {:activate, @gather_resource} -> data == creature_id
+      # SucceedCSI by group (28): see the moduledoc.
+      {:activate, @csi_objective} -> in_group?.(tg)
+      {:interact, @csi_objective} -> false
       # NexusForever ClientEntityInteractionHandler: ActivateEntity, TalkTo, TalkToTargetGroup.
       {:interact, @activate_entity} -> activate_names?
       {:interact, @talk_to} -> names_creature?
@@ -119,8 +132,35 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
     Map.get(objective, :locations, []) != [] and
       (objective.type == @enter_area or
          (objective.type == @activate_entity and objective.data == 0 and
-            Map.get(objective, :target_group, 0) == 0))
+            Map.get(objective, :target_group, 0) == 0 and not reputation_objective?(objective)) or
+         event_stand_in?(objective))
   end
+
+  @doc """
+  CompleteEvent (25) objective whose public event the server doesn't run: the
+  seven Exile 1-15 quests that name one ("Gallow's Departed" 4023 event 92,
+  "Rowsdower at Stake" 316, "Ghost Intel" 314, "Coming in Hot!" 99, "The
+  Lifeblood Pool" 319, "Ravenous Dusk" 334, "Primal Extraction" 336) point at
+  events that are missing from PublicEvent.tbl (92, 316), have no objectives
+  (99) or belong to housing-dungeon maps (314, 319, 334, 336), and their
+  objectives' map markers are in Algoroc. With no event to run, being in the
+  marker stands in for it (a designed stand-in, see designed-values.md); an
+  event with a definition (`BezgelorWorld.PublicEvent.Definitions`) credits the
+  objective when it ends in success (`Zone.PublicEvents`) instead.
+  """
+  def event_stand_in?(objective) do
+    objective.type == @complete_event and Map.get(objective, :locations, []) != [] and
+      not event_defined?(objective.data)
+  end
+
+  @doc """
+  A reputation threshold objective (see `BezgelorWorld.Quest.Info`): progress
+  is the character's standing with `reputation_faction`
+  (`BezgelorWorld.Zone.PlayerQuests.reputation_standing/3`), not a place.
+  """
+  def reputation_objective?(objective), do: Map.get(objective, :reputation_faction, 0) not in [nil, 0]
+
+  defp event_defined?(event_id), do: Map.has_key?(BezgelorWorld.PublicEvent.Definitions.all(), event_id)
 
   @doc """
   Whether `position` in world `world_id` is inside one of the objective's map

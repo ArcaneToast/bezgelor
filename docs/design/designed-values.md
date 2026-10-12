@@ -695,6 +695,163 @@ table or NF data has drop rates) and **to tune**.
   ignores `data` for ActivateEntity; "By Leaps and Bounds" (5076) names a
   deleted creature in `data`. Where: `quest/objective_rules.ex`. Status:
   client-derived (found by the day-one run).
+- **Quest abilities (#92): every unfinished SpellSuccess objective of an
+  Accepted quest puts its spell on the quest tracker** with
+  ServerQuestSpellShortcut (reason 2, source = the QuestObjective id), and
+  takes it off when the objective is done or the quest ends; sequential
+  objectives show theirs when those before are done. ClientCastObjectiveAbility
+  (the `CastObjectiveAbility` key) casts it, and only if an objective calls for
+  it. Basis: no client table says how the player gets these spells (none of
+  the 123 SpellSuccess spells is in a Creature2, Item2, ItemSpecial or Quest2
+  column; few are in an ActionBarShortcutSet), but the client's handler for
+  0x0176 (0x1403b9fb0) files the spell under (spell, reason, source), fires
+  `AddSpellShortcut`, and the quest tracker draws the "Use quest ability"
+  button with that key; reason 1/2 are a quest/objective by the handler's
+  lookups. The reason (objective rather than quest) and the moment (while the
+  objective is open) are our choice. NF has both messages and no code for
+  them. Where: `quest/abilities.ex`, `zone/player_quests.ex`
+  (`sync_quest_abilities`), `handler/quest_handler.ex` `CastObjectiveAbility`.
+  Status: designed, client check pending (is the button drawn, does the key
+  cast?).
+- **Reputation objectives (#94):** an ActivateEntity objective with no data, no
+  TargetGroup, count **1000 or more** and flag **0x400** is a reputation
+  threshold for the faction the quest rewards reputation with
+  (`faction2IdRewardReputation00`); its progress is the character's standing
+  with that faction (capped at the count), set when the quest is accepted and
+  on every reputation change, and it is no longer a "be at the marker"
+  objective. Basis: the three such objectives in the client data (8260 "Gain
+  1000 reputation with the Deradune Watch", 15915 "Earn a positive reputation
+  in Celestion", 16083 "Raise your Reputation with the Algoroc Accord") have
+  those counts and flags and a reward faction that matches their text; the
+  count and flag are our reading of the shape. Where: `quest/info.ex`
+  `put_reputation_faction`, `zone/player_quests.ex` `reputation_standing/3`,
+  `progress/engine.ex` (`:zone_reputation`). Status: designed.
+- **CompleteEvent objectives for events the server doesn't run (#95)** are
+  stood in for by their map marker: being inside the marker completes the
+  objective, as for an area objective. Applies when the PublicEvent has no
+  definition in `public_event_definitions.json` and the objective has a
+  WorldLocation2 marker (6 of the 7 quests of #95; "Primal Extraction" 6995
+  has none and stays blocked). Basis: the events they name are missing from
+  PublicEvent.tbl (92, 316), have no objectives (99) or belong to
+  housing-dungeon maps (314, 319, 334, 336), while their markers are in
+  Algoroc; no data says what happens there. Where:
+  `quest/objective_rules.ex` `event_stand_in?/1`. Status: designed stand-in
+  until the events exist.
+- **A successful public event credits CompleteEvent (25) objectives** (data =
+  the event id) of every participant who gets the reward (NF has no event
+  system feeding quests). Where: `zone/public_events.ex` (the `:reward` item).
+  Status: designed.
+- **ClientSideInteraction objectives (type 28, #96)** advance when the player
+  activates a unit of the objective's TargetGroup (like ActivateEntity). Basis:
+  `data` is a ClientSideInteraction id (217: interactionType 5, 5 taps in 3 s;
+  218: hold 8 s; "Rescue Kidnapped Rustics from the cages": TargetGroups 4578
+  and 7243 = Marauder Cage 13677 / 20263), but the cage's own activate spell is
+  the generic instant activation (Spell4 1817, no CSI), and nothing in the
+  client tables says what starts the interaction on the client; counting the
+  activation is the simplest reading and is what the objective text asks for.
+  Where: `quest/objective_rules.ex` (`@csi_objective`). Status: designed,
+  client check pending (does the cage show a CSI window?).
+
+## Designed spawns (#102)
+
+Quest creatures that the NexusForever world data (retail captures) doesn't
+have: 64 quests of Northern Wilds (426) and Algoroc (51), levels up to 15, name
+creatures with no spawn (quest NPCs, objects to use, monsters to kill,
+receivers). `tools/designed_spawns/generate.py` places them from the client
+tables into `apps/bezgelor_data/priv/data/designed_spawns.json` (checked in so
+each position can be read and edited; `BezgelorWorld.DesignedSpawns` loads it
+and `Zone.Creatures` spawns the entries with the captured ones). Re-run the
+tool after changing a rule below. Every entry's `label` says which rule gave
+its position.
+
+- **A creature is missing when it has no spawn in the quest's world.** The
+  capture puts some on another continent (Frazzle and Frizz, the Trapped Aurin
+  of "A Fiery Escape", are only in world 22). An objective with a marker in
+  the world gets its creatures there; one without a marker, or a receiver
+  without a receiver location, is only filled (beside the quest giver, a
+  labelled guess) when the creature exists nowhere. Status: designed.
+- **Receivers stand at the quest's receiver location** (Quest2
+  `WorldLocation2IdReceiver`, else an alternate receiver location in the same
+  world); with none, **4 units beside the quest giver's spawn**. Basis: the
+  client's own pointer to where the turn-in is; the fallback is a guess
+  (labelled). Status: designed.
+- **Objective targets stand at the objective's map markers** (QuestObjective
+  `worldLocationsIdIndicator00-03`, WorldLocation2) in the world of the quest:
+  one creature per marker in turn, the objective's count of them (at most
+  **12**), or one per creature when it names several; talk targets only one of
+  each. Several on one marker stand on a ring of radius **half the marker's
+  radius, between 3 and 12 units**. An objective without a marker places its
+  creatures **around the quest giver** (ring of 20 units; labelled guess), only
+  if the markered objectives of the quest haven't placed them already. Basis:
+  the markers are where the quest log draws the objective; nothing says
+  exactly where the creatures stood. Status: designed.
+- **Kill targets and objects to use respawn after 60 s; NPCs don't.** The
+  same creature is not placed twice within **40 units** (a creature that is
+  both a receiver and a talk target). Status: designed.
+- **Faction and level come from Creature2** (`factionId` for both factions;
+  the level stat is `maxLevel`, else `minLevel`, else the quest level); display
+  id is the first entry of the creature's display group; no outfit. Entity type
+  is NonPlayer (0) for all, also for objects. Status: designed; client check
+  pending for the objects (Signal Flares, Radar Dishes: do they look right and
+  can they be used?).
+- **Placed givers offer their quests**, so the tool repeats until nothing new
+  is placed (a placed Safety Avatar offers "A Taste of Augmentation", whose
+  receiver is placed in turn). Status: designed.
+- **The Combat Training Room's creatures (M.A.C. 70967, Holo-Assailants 70975
+  and 71386) are not placed in the open world**: they belong to the instance
+  (see "Combat Training Room (#103)"). Status: designed.
+- **Still blocked after this:** 14 of 301 quests in the static check, none for
+  want of a spawn: the Support Training quests until #103, six objectives of
+  types 10/14 that name no creature, four location objectives without a map
+  marker, and "Primal Extraction" (CompleteEvent without a marker).
+
+## Combat Training Room (#103)
+
+The four level 6 "Support Training" quests (Healing 10043/10072, Tanking
+10070/10071) send the player through a teleporter at Tremor Ridge or
+Glenview's Bulwark into World 3406 (`Map/CombatRolesTraining`), one room per
+role. The map, its WorldZones (4819 Tanking, 4821 Healing), the teleporter
+objects (Creature2 71123 Healing, 71124 Tanking; InstancePortal objects in the
+world data, next to the M.A.C. quest givers 70962 and 71109) and the training
+targets' Creature2 rows are in the client tables and the world database; the
+room's contents and behaviour are not (retail ran them in server scripts).
+`apps/bezgelor_data/priv/data/instances/combat-training-room.json` is the
+instance (kind micro, F4), `BezgelorWorld.Scripts.CombatTrainingRoom` its
+script.
+
+- **The teleporters take the player straight in, with no game mode dialog,**
+  into a micro instance of the group (or the player alone). Basis: the room
+  has no difficulties; the portal rows are type 0 (which opens the dialog for
+  dungeons), so the entrance says `"dialog": false`. Arrival is at the room's
+  exit marker (WorldLocation2 50337 Healing, 50336 Tanking, from WorldZone
+  `worldLocation2IdExit`), chosen by the teleporter used (`for_portal`). Where:
+  `instances.ex` (`use_portal`, `located`), `BezgelorData.Instances.start/2`.
+  Status: designed (the dialog and the group rule are guesses).
+- **Group size 5, no lockout.** Basis: a micro instance's default. Status:
+  designed.
+- **The way out is Creature2 70970 ("Teleporter to Combat Training Room",
+  no portal row), standing 4 units from the arrival marker** in each room.
+  Basis: it is the only other teleporter creature of the room; the position is
+  a guess. Status: designed, client check pending (is it usable as an exit?).
+- **M.A.C. (70967) stands 15 units from the Healing arrival, hurt to 25% of
+  his health; healed to full (checked each second), everybody within 80 units
+  gets the healing objectives (19143, 19174) and he is hurt again.** Basis: the
+  objective says "heal M.A.C. to full health" 4 times; nothing says how often
+  or how he is hurt. Healing a friendly creature is new (`Creatures.heal/3`,
+  the Heal effect on a creature target). Where: `scripts/combat_training_room.ex`
+  `Healing`. Status: designed.
+- **Holo-Assailants (70975 blue, 71386 red; two of each, level 50 so that
+  they outlast the player, passive and stationary) credit the taunt objectives
+  (19170/19172, 19307/19308) on a player's first hit or threat, and forget
+  their attackers 2.5 s later.** Basis: "Taunt blue Holo-Assailant" 3 times,
+  "generate threat on red" 3 times; the credit on any threat (not only a
+  Taunt) is a simplification. Positions are the objectives' markers
+  (WorldLocation2 50571 and 50572) with two assailants a few units apart.
+  Status: designed.
+- **Arrival credits EnterZone** (4821 Healing, 4819 Tanking, by the sign of x)
+  as well as ClientZoneChange does. Status: designed.
+- **Not driven:** the headless day-one bot has no support actions, so it
+  stops at these objectives; the quests are playable by hand.
 
 ## Paths
 

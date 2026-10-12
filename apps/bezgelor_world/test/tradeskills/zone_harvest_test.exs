@@ -72,9 +72,10 @@ defmodule BezgelorWorld.Tradeskills.ZoneHarvestTest do
       max_health: 600
     }
 
+    # The real character is an Ecto struct (no Access): a zone that indexes into it crashes (found by the day-one run).
     character = %{
-      id: c.id, name: c.name, class: c.class, race: 1, level: 10, total_xp: 0, faction_id: 167,
-      active_path: 0, world_id: elem(zone, 0), world_zone_id: 0, title: 0
+      c
+      | race: 1, level: 10, total_xp: 0, faction_id: 167, active_path: 0, world_id: elem(zone, 0), world_zone_id: 0, title: 0
     }
 
     :ok = Instance.enter(zone, entity, character, conn)

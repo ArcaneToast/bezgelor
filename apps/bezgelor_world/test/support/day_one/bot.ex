@@ -62,6 +62,8 @@ defmodule BezgelorWorld.DayOne.Bot do
             busy_until: nil,
             # Loot notifies not yet vacuumed.
             loot: [],
+            # Quest abilities on the tracker (ServerQuestSpellShortcut): %{{spell4_id, objective_id} => true}.
+            quest_spells: MapSet.new(),
             deaths: 0,
             visited_worlds: [],
             last_progress_ms: 0,
@@ -351,6 +353,17 @@ defmodule BezgelorWorld.DayOne.Bot do
     mine = Enum.filter(items, & &1.can_loot)
     s = %{s | report: Report.count(s.report, :loot_offered, length(mine))}
     if mine == [], do: s, else: %{s | loot: s.loot ++ [{owner, mine}]}
+  end
+
+  # A quest ability on, or off, the tracker (reason 2 = a quest objective).
+  defp handle_packet(s, {:server_quest_spell_shortcut, data}) do
+    {:ok, spell, r} = BezgelorProtocol.PacketReader.read_bits(BezgelorProtocol.PacketReader.new(data), 18)
+    {:ok, _reason, r} = BezgelorProtocol.PacketReader.read_bits(r, 3)
+    {:ok, source, r} = BezgelorProtocol.PacketReader.read_uint32(r)
+    {:ok, add, _} = BezgelorProtocol.PacketReader.read_bits(r, 1)
+    key = {spell, source}
+    s = %{s | report: Report.count(s.report, if(add == 1, do: :quest_abilities_granted, else: :quest_abilities_removed))}
+    %{s | quest_spells: if(add == 1, do: MapSet.put(s.quest_spells, key), else: MapSet.delete(s.quest_spells, key))}
   end
 
   defp handle_packet(s, {:server_spell_cast_result, data}) do
@@ -997,28 +1010,41 @@ defmodule BezgelorWorld.DayOne.Bot do
     end
   end
 
+  # SpellSuccess: the quest ability key (ClientCastObjectiveAbility) when the
+  # server put the spell on the tracker for this objective; a class ability of
+  # the action set otherwise (the Spell4 may be one of the player's own).
   defp do_objective(s, quest, objective, _index, {:spell, spell4_id, ids}) do
     base = spell_base(spell4_id)
 
-    case Enum.find_index(s.abilities, &(&1 == base)) do
-      nil ->
-        blocker(s, :spell_not_known, quest: quest.id, objective: objective.id, detail: "SpellSuccess needs Spell4 #{spell4_id} (base #{inspect(base)}), not in the ability list")
+    target =
+      case nearest_live(s, ids, 400.0) do
+        nil -> 0
+        c -> c.entity.guid
+      end
 
-      bag_index ->
-        target =
-          case nearest_live(s, ids, 400.0) do
-            nil -> 0
-            c -> c.entity.guid
-          end
+    cond do
+      MapSet.member?(s.quest_spells, {spell4_id, objective.id}) ->
+        s = if target != 0, do: approach(s, creature(s, target)), else: s
+        s = %{s | report: Report.count(s.report, :quest_ability_casts)}
+        s = send_msg(s, :client_cast_objective_ability, Wire.cast_objective_ability(s.seq, spell4_id, target))
+        {s, _} = pump(s, 2_600)
+        s
 
+      bag_index = Enum.find_index(s.abilities, &(&1 == base)) ->
         s = if target != 0, do: approach(s, creature(s, target)), else: s
         s = cast(s, bag_index, target)
         {s, _} = pump(s, 2_000)
         s
+
+      true ->
+        blocker(s, :spell_not_known, quest: quest.id, objective: objective.id, detail: "SpellSuccess needs Spell4 #{spell4_id} (base #{inspect(base)}): not on the quest tracker, not in the ability list")
     end
   end
 
   defp do_objective(s, _quest, _objective, _index, {:quest, _quest_id}), do: s
+
+  # Reputation thresholds follow the standing (quests and kills raise it); nothing to do here.
+  defp do_objective(s, _quest, _objective, _index, {:reputation, _faction}), do: s
 
   defp do_objective(s, quest, objective, _index, {:event, data}),
     do: blocker(s, :event_objective, quest: quest.id, objective: objective.id, detail: "CompleteEvent #{data}: public event objective")
@@ -1561,6 +1587,15 @@ defmodule BezgelorWorld.DayOne.Bot do
         s = %{s | visited_worlds: s.visited_worlds -- [back]}
         {:ok, travel(s, back, world_entry_point(s, back, log))}
 
+      # A quest objective took the run out of its worlds (an expedition's
+      # entrance, a marker elsewhere): the quests of its own worlds are still
+      # there. Without this the run stayed stranded and levelled with GM experience.
+      s.world not in worlds and worlds != [] ->
+        home = Enum.find(Enum.reverse(s.visited_worlds), &(&1 in worlds)) || hd(worlds)
+        s = note(s, "back to world #{home} (the run was taken to world #{s.world})")
+        s = %{s | visited_worlds: s.visited_worlds -- [home]}
+        {:ok, travel(s, home, home_point(s, home, log))}
+
       next != nil ->
         case first_offer_in(s, next, log) do
           nil ->
@@ -1647,6 +1682,23 @@ defmodule BezgelorWorld.DayOne.Bot do
           {_q, _cid, pos, _lvl} -> pos
           nil -> s.position
         end
+    end
+  end
+
+  # Where to arrive in one of the run's own worlds: its first quest giver.
+  defp home_point(s, world, log) do
+    case first_offer_in(s, world, log) do
+      {_q, _cid, pos, _lvl} ->
+        pos
+
+      nil ->
+        world
+        |> Knowledge.quests_offered()
+        |> Map.values()
+        |> List.flatten()
+        |> Enum.map(&elem(&1, 1))
+        |> List.first()
+        |> Kernel.||(s.position)
     end
   end
 

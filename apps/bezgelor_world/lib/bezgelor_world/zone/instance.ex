@@ -349,6 +349,14 @@ defmodule BezgelorWorld.Zone.Instance do
   def quest_share_result({zone_id, instance_id}, guid, quest_id, accept),
     do: GenServer.cast(via_tuple(zone_id, instance_id), {:quest_share_result, guid, quest_id, accept})
 
+  @doc """
+  ClientCastObjectiveAbility: cast a quest ability (`request` has `:spell4_id`,
+  `:target_id`, `:client_cast_id`); refused unless the quest log calls for it
+  (`BezgelorWorld.Quest.Abilities`).
+  """
+  def cast_objective_ability({zone_id, instance_id}, guid, request),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:cast_objective_ability, guid, request})
+
   @doc "ClientQuestAbandon."
   def quest_abandon({zone_id, instance_id}, guid, quest_id),
     do: GenServer.cast(via_tuple(zone_id, instance_id), {:quest_abandon, guid, quest_id})
@@ -441,6 +449,14 @@ defmodule BezgelorWorld.Zone.Instance do
   @spec title_changed({non_neg_integer(), instance_id()}, non_neg_integer(), non_neg_integer()) :: :ok
   def title_changed({zone_id, instance_id}, guid, title_id),
     do: GenServer.cast(via_tuple(zone_id, instance_id), {:title_changed, guid, title_id})
+
+  @doc """
+  The player's standing with `faction` is `amount` (a reputation change or the
+  answer to a `{:reputation_sync, faction}`): reputation objectives of its
+  quests follow it (`BezgelorWorld.Zone.PlayerQuests.reputation_standing/3`).
+  """
+  def reputation_standing({zone_id, instance_id}, guid, faction, amount),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:reputation_standing, guid, faction, amount})
 
   @doc """
   A player said something on a local channel (Say, Yell, Emote: players within
@@ -1148,6 +1164,24 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
+  def handle_cast({:cast_objective_ability, guid, %{spell4_id: spell4_id} = request}, state) do
+    info = state.player_info[guid]
+    allowed = info != nil and PlayerQuests.quest_ability?(info, spell4_id)
+
+    Bezgelor.Events.emit(:quest_ability_cast, %{
+      character_id: info && Map.get(info.character, :id),
+      spell4_id: spell4_id,
+      allowed: allowed
+    })
+
+    if allowed do
+      handle_cast({:cast_spell, guid, request}, state)
+    else
+      Logger.warning("[Quest] Player #{guid} cast #{spell4_id} as a quest ability but no objective calls for it")
+      {:noreply, state}
+    end
+  end
+
   def handle_cast({:quest_abandon, guid, quest_id}, state),
     do: {:noreply, update_quests(state, guid, &PlayerQuests.abandon(&1, quest_id))}
 
@@ -1224,6 +1258,9 @@ defmodule BezgelorWorld.Zone.Instance do
     send_packet_to_players(state, packet, exclude_guid)
     {:noreply, state}
   end
+
+  def handle_cast({:reputation_standing, guid, faction, amount}, state),
+    do: {:noreply, update_quests(state, guid, &PlayerQuests.reputation_standing(&1, faction, amount))}
 
   def handle_cast({:title_changed, guid, title_id}, state) do
     case state.player_info do
@@ -2021,7 +2058,15 @@ defmodule BezgelorWorld.Zone.Instance do
     state
   end
 
-  defp apply_state_action(state, guid, {:heal, target, amount}), do: heal_player(state, target, amount, guid)
+  defp apply_state_action(state, guid, {:heal, target, amount}) do
+    if Map.has_key?(state.player_info, target) do
+      heal_player(state, target, amount, guid)
+    else
+      # A friendly creature (the Combat Training Room's M.A.C.).
+      {_health, creatures} = Creatures.heal(state.zone_creatures, target, amount)
+      %{state | zone_creatures: creatures}
+    end
+  end
 
   # Threat from a heal or absorb, split among the creatures that list the target (Zone.HealThreat).
   defp apply_state_action(state, _guid, {:heal_threat, healer, target, threat}),

@@ -1,0 +1,87 @@
+defmodule BezgelorWorld.DesignedSpawns do
+  @moduledoc """
+  Spawns for quest creatures the NexusForever world data (retail captures)
+  doesn't have: quest NPCs that were phased, objects a script spawned, monsters
+  a capture missed (#102). `tools/designed_spawns/generate.py` places them from
+  the client's own tables (the quest's receiver location, the objective's map
+  markers) into `apps/bezgelor_data/priv/data/designed_spawns.json`; every
+  entry has a `label` saying where its position comes from, and the whole set
+  is a designed value (docs/design/designed-values.md, "Designed spawns").
+
+  `for_world/1` returns a world's entries as spawn definitions in the shape of
+  `creature_spawns.json` (`BezgelorWorld.Zone.Creatures` spawns them with the
+  captured ones), flagged `designed: true`. Missing file: no designed spawns.
+  """
+
+  require Logger
+
+  @file_name "designed_spawns.json"
+
+  @doc "Spawn definitions of the designed spawns in `world_id`."
+  @spec for_world(non_neg_integer()) :: [map()]
+  def for_world(world_id), do: Map.get(all(), world_id, [])
+
+  @doc "Every world's designed spawns: `%{world_id => [spawn_def]}`."
+  @spec all() :: %{non_neg_integer() => [map()]}
+  def all do
+    case :persistent_term.get({__MODULE__, :all}, nil) do
+      nil ->
+        spawns = load()
+        :persistent_term.put({__MODULE__, :all}, spawns)
+        spawns
+
+      spawns ->
+        spawns
+    end
+  end
+
+  @doc "The creature ids of a world's designed spawns."
+  @spec creature_ids(non_neg_integer()) :: MapSet.t(non_neg_integer())
+  def creature_ids(world_id), do: for(s <- for_world(world_id), into: MapSet.new(), do: s.creature_id)
+
+  @doc false
+  def parse(%{"spawns" => spawns}) do
+    spawns
+    |> Enum.map(&spawn_def/1)
+    |> Enum.group_by(& &1.world_id)
+  end
+
+  def parse(_), do: %{}
+
+  defp spawn_def(e) do
+    %{
+      world_id: e["world_id"],
+      entity_type: 0,
+      creature_id: e["creature_id"],
+      quest_checklist_idx: 0,
+      position: Enum.map(e["position"], &(&1 * 1.0)),
+      rotation: Enum.map(e["rotation"] || [0.0, 0.0, 0.0], &(&1 * 1.0)),
+      area_id: e["area_id"] || 0,
+      display_info: e["display_info"] || 0,
+      outfit_info: 0,
+      faction1: e["faction1"],
+      faction2: e["faction2"],
+      respawn_time_ms: e["respawn_time_ms"] || 0,
+      patrol_path_id: nil,
+      stat_overrides: [%{stat_id: 10, value: (e["level"] || 1) * 1.0}],
+      designed: true,
+      quest_id: e["quest_id"],
+      label: e["label"]
+    }
+  end
+
+  defp load do
+    path = Path.join(:code.priv_dir(:bezgelor_data), "data/" <> @file_name)
+
+    with {:ok, body} <- File.read(path),
+         {:ok, json} <- Jason.decode(body) do
+      spawns = parse(json)
+      Logger.info("[Spawns] #{Enum.sum(for {_, l} <- spawns, do: length(l))} designed spawns")
+      spawns
+    else
+      error ->
+        Logger.warning("[Spawns] No designed spawns (#{path}): #{inspect(error)}")
+        %{}
+    end
+  end
+end

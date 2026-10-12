@@ -98,9 +98,17 @@ defmodule BezgelorWorld.DayOne.Knowledge do
           # 10, doors, ...) aren't spawned.
           objects =
             for sp <- Map.get(data, :object_spawns, []),
-                do: Map.put(sp, :live, Map.get(sp, :entity_type) in [8, 12, 19])
+                do:
+                  Map.put(
+                    sp,
+                    :live,
+                    Map.get(sp, :entity_type) in [8, 12, 19, 5]
+                  )
 
-          (creatures ++ objects)
+          # Designed spawns (BezgelorWorld.DesignedSpawns) for quest creatures the capture lacks.
+          designed = for sp <- BezgelorWorld.DesignedSpawns.for_world(world_id), do: Map.put(sp, :live, true)
+
+          (creatures ++ objects ++ designed)
           |> Enum.filter(&is_integer(Map.get(&1, :creature_id)))
           |> Enum.group_by(& &1.creature_id, fn s ->
             %{
@@ -111,8 +119,19 @@ defmodule BezgelorWorld.DayOne.Knowledge do
             }
           end)
 
+        # An instanced world: the spawns of its instance data (Combat Training Room).
         :error ->
-          %{}
+          case BezgelorData.Instances.for_world(world_id) do
+            nil ->
+              %{}
+
+            instance ->
+              instance
+              |> BezgelorData.Instances.spawns(:normal)
+              |> Enum.group_by(& &1.creature_id, fn s ->
+                %{position: s.position, area_id: 0, entity_type: 0, live: true}
+              end)
+          end
       end
     end)
   end
@@ -192,6 +211,8 @@ defmodule BezgelorWorld.DayOne.Knowledge do
       type in @kill_types -> {:kill, [data]}
       type in @kill_group_types -> {:kill, group_members(data)}
       type == 15 -> {:kill, if(creature(data), do: [data], else: group_members(data))}
+      # A reputation threshold ("Raise your Reputation with ...") is the standing itself.
+      BezgelorWorld.Quest.ObjectiveRules.reputation_objective?(o) -> {:reputation, o.reputation_faction}
       # ActivateEntity without data or group: a map marker ("Investigate ...").
       type == 5 and data == 0 and tg == 0 -> location_plan(o)
       # ActivateEntity also counts its TargetGroup (as the client's marker matcher).
@@ -200,6 +221,7 @@ defmodule BezgelorWorld.DayOne.Knowledge do
       type in @activate_group_types -> {:activate, group_members(data)}
       type == 10 -> {:activate, if(creature(data), do: [data], else: group_members(data))}
       type == 21 -> {:activate, [data]}
+      type == 28 and tg != 0 -> {:activate, group_members(tg)}
       type == 32 and tg != 0 -> virtual_collect(tg)
       type == 3 -> {:talk, named}
       type == 18 -> {:talk, group_members(data)}
@@ -211,6 +233,8 @@ defmodule BezgelorWorld.DayOne.Knowledge do
       # isn't used is fought, see Bot.use_loop).
       type == 4 and tg != 0 -> {:activate, group_members(tg)}
       type == 4 -> {:unsupported, "CollectItem #{data} without a TargetGroup (gathering, salvage or crafting)"}
+      # CompleteEvent: an event the server doesn't run is stood in for by its map marker.
+      type == 25 and o[:locations] not in [nil, []] and BezgelorWorld.Quest.ObjectiveRules.event_stand_in?(o) -> location_plan(o)
       type == 25 -> {:event, data}
       type in [33, 38] -> {:unsupported, "tradeskill objective (type #{type})"}
       true -> {:unsupported, "objective type #{type}, data #{data}, TargetGroup #{tg}"}
@@ -297,7 +321,9 @@ defmodule BezgelorWorld.DayOne.Knowledge do
   """
   def readiness(worlds, max_level, faction) do
     enum = if faction == 167, do: 0, else: 1
-    all_worlds = Enum.map(BezgelorData.Store.get_all_spawn_zones(), & &1.world_id)
+    all_worlds =
+      Enum.map(BezgelorData.Store.get_all_spawn_zones(), & &1.world_id) ++
+        Enum.map(BezgelorData.Instances.all(), & &1["world_id"])
 
     worlds
     |> Enum.flat_map(&Map.keys(quests_offered(&1)))
@@ -336,11 +362,14 @@ defmodule BezgelorWorld.DayOne.Knowledge do
       {kind, ids} when kind in [:kill, :activate, :talk] ->
         if spawned?.(ids), do: nil, else: "objective #{o.id} (type #{o.type}): #{inspect(Enum.take(ids, 4))} have no spawn the server makes"
 
-      {:spell, spell, _} ->
-        "objective #{o.id}: SpellSuccess #{spell} (a quest ability the client gets from elsewhere)"
+      # Quest abilities are put on the tracker by the server (Quest.Abilities).
+      {:spell, _spell, _} ->
+        nil
 
       {:event, data} ->
-        "objective #{o.id}: CompleteEvent #{data}"
+        if Map.has_key?(BezgelorWorld.PublicEvent.Definitions.all(), data),
+          do: nil,
+          else: "objective #{o.id}: CompleteEvent #{data} (no public event, no map marker)"
 
       {:unsupported, reason} ->
         if hidden?, do: nil, else: "objective #{o.id}: #{reason}"

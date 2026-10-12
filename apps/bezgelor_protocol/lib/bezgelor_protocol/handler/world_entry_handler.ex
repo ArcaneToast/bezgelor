@@ -30,6 +30,7 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
             [
               BezgelorWorld.Zone.PlayerQuests,
               BezgelorWorld.Quest.QuestLog,
+              BezgelorWorld.Quest.Abilities,
               BezgelorWorld.Mail.Service,
               BezgelorWorld.Guild.Manager,
               BezgelorWorld.Marketplace,
@@ -112,6 +113,8 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
     # instance loads the same log from the quest store when the player enters.
     quest_log = PlayerQuests.load(character)
     quest_packet_data = encode(QuestLog.init_packet(quest_log))
+    # The Accepted quests' SpellSuccess objectives put their spells on the tracker.
+    quest_ability_packets = BezgelorWorld.Quest.Abilities.entry_packets(quest_log)
 
     account_id = session[:account_id]
 
@@ -213,9 +216,10 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
     final_packets =
       creature_packets ++
         [
-          {:server_quest_list, quest_packet_data},
-          {:server_player_entered_world, encode(%ServerPlayerEnteredWorld{})}
-        ]
+          {:server_quest_list, quest_packet_data}
+        ] ++
+        quest_ability_packets ++
+        [{:server_player_entered_world, encode(%ServerPlayerEnteredWorld{})}]
 
     {:reply_multi_world_encrypted, final_packets, state}
   end

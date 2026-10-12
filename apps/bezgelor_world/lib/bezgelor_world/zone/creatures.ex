@@ -76,9 +76,10 @@ defmodule BezgelorWorld.Zone.Creatures do
   defp load_world_spawns(%__MODULE__{world_id: world_id} = cs, exclude) do
     case Store.get_creature_spawns(world_id) do
       {:ok, zone_data} ->
-        spawns = excluding(zone_data.creature_spawns ++ collectables(zone_data), exclude)
+        designed = BezgelorWorld.DesignedSpawns.for_world(world_id)
+        spawns = excluding(zone_data.creature_spawns ++ collectables(zone_data) ++ designed, exclude)
         {count, cs} = spawn_from_definitions(cs, spawns)
-        Logger.info("Loaded #{count} creature spawns for world #{world_id}")
+        Logger.info("Loaded #{count} creature spawns for world #{world_id} (#{length(designed)} designed)")
         {count, %{cs | loaded: true}}
 
       :error ->
@@ -294,6 +295,27 @@ defmodule BezgelorWorld.Zone.Creatures do
   end
 
   # -- damage and death -------------------------------------------------------------
+
+  @doc """
+  Heal a living creature by `amount` (a Heal effect on a friendly unit: the
+  Combat Training Room's M.A.C.), up to its maximum, and tell its viewers
+  (ServerEntityHealthUpdate). Returns `{new_health, creatures}`; a dead or
+  unknown creature is left alone (`nil`).
+  """
+  @spec heal(t(), non_neg_integer(), non_neg_integer()) :: {non_neg_integer() | nil, t()}
+  def heal(%__MODULE__{} = cs, guid, amount) do
+    case Map.get(cs.creatures, guid) do
+      %{entity: %{health: health, max_health: max}, ai: %{state: state}} = creature
+      when state != :dead and is_integer(health) and health > 0 and is_integer(max) ->
+        new = min(health + max(amount, 0), max)
+
+        if new != health, do: broadcast_to_viewers(guid, health_update(guid, new))
+        {new, put(cs, put_in(creature.entity.health, new))}
+
+      _ ->
+        {nil, cs}
+    end
+  end
 
   @doc """
   Take `amount` health from a creature and tell its viewers

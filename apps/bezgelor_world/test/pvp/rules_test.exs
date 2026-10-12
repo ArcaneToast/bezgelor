@@ -60,8 +60,8 @@ defmodule BezgelorWorld.Pvp.RulesTest do
       doc = BezgelorData.Instances.for_world(797)
       assert BezgelorData.Instances.validate(doc) == []
       assert BezgelorData.Instances.kind(doc) == :pvp
-      red = BezgelorData.Instances.start(doc, 0)
-      blue = BezgelorData.Instances.start(doc, 1)
+      red = BezgelorData.Instances.team_start(doc, 0)
+      blue = BezgelorData.Instances.team_start(doc, 1)
       assert elem(red.position, 2) < 0
       assert elem(blue.position, 2) > 250
       assert BezgelorData.Instances.start(doc, nil) == red
