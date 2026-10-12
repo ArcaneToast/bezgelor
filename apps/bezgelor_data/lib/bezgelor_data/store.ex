@@ -250,6 +250,11 @@ defmodule BezgelorData.Store do
     :item_budgets,
     :item_stats,
     :item_support_power,
+    # Salvage, item qualities and rune sockets (BezgelorData.Tradeskills)
+    :salvage,
+    :salvage_exceptions,
+    :item_qualities,
+    :item_rune_instances,
     # Vendor prices (Item2 currency costs) and NexusForever world-DB vendors
     # (entity_vendor*, keyed by creature id)
     :item_vendor_prices,
@@ -2416,6 +2421,10 @@ defmodule BezgelorData.Store do
       fn -> load_client_table(:item_budgets, "ItemBudget.json", "itembudget") end,
       fn -> load_client_table(:item_stats, "ItemStat.json", "itemstat") end,
       fn -> load_client_table(:item_support_power, "Item2SupportPower.json", "item2supportpower") end,
+      fn -> load_client_table(:salvage, "Salvage.json", "salvage") end,
+      fn -> load_client_table(:salvage_exceptions, "SalvageException.json", "salvageexception") end,
+      fn -> load_client_table(:item_qualities, "ItemQuality.json", "itemquality") end,
+      fn -> load_client_table(:item_rune_instances, "ItemRuneInstance.json", "itemruneinstance") end,
       fn -> load_client_table(:item_vendor_prices, "Item2VendorPrice.json", "item2vendorprice") end,
       fn -> load_client_table(:entity_vendors, "entity_vendors.json", "entity_vendors") end,
       fn -> load_client_table(:account_currency_types, "AccountCurrencyType.json", "accountcurrencytype") end,

@@ -28,6 +28,8 @@ defmodule BezgelorProtocol.Packets.World.NetworkItem do
   @reasons %{
     stack_split: 0x00,
     consume_charge: 0x01,
+    # Salvage: the item broken down and the materials it gave
+    salvage: 0x05,
     vendor: 0x07,
     quest: 0x08,
     path_reward: 0x0B,

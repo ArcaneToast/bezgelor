@@ -2505,6 +2505,32 @@ code); only the choices below are designed.
 - **Maker's marks** (bonus type 13) are stored in the item's circuit data
   (`maker`); no known wire field shows them. Status: open.
 
+### Salvage (#115)
+
+Research: `docs/research/2026-10-11-crafting.md`, section 10. What can be
+salvaged (Salvage and SalvageException) and the crit chance
+(ItemQuality.salvageCritChance) are the client's; the yield is not.
+
+- **The yield is a material family by item type and a tier by power level**:
+  heavy armour, weapons, shields and attachments give ore; medium armour
+  leather; light armour cloth; support systems and implants Omni-Plasm; decor
+  wood; exceptions follow their type (ore when it has none). Basis: the
+  satchel's material categories and the crafting tradeskills that use them
+  (Armorer and Weaponsmith ore, Outfitter leather, Tailor cloth). Where:
+  `Crafting.Salvage.family/1`. Status: designed.
+- **The tier starts at the Weaponsmith's `itemLevelMin` of each tier** (20,
+  30, 40, 50), capped at 5 (no sixth-tier materials). Where:
+  `Crafting.Salvage.tier_for_level/1`. Status: derived.
+- **Counts: primary 1 or 2 (+1 for excellent items and better), secondary
+  30% (1), rare 5% (1); a crit doubles every count.** Where:
+  `Crafting.Salvage.roll/2`. Status: designed; to tune.
+- **Salvaging a stack takes one item; materials go to the satchel while it
+  has room, the rest to the bags, and a full bag cancels the whole order.**
+  Where: `Crafting.Salvage.salvage/3`. Status: designed.
+- **The client's salvage message is unidentified** (the Salvage button and
+  "salvage all" are native confirm-button actions); salvage is run by
+  `!tradeskill salvage <itemId>` until it is found. Status: open.
+
 ## Marketplace: commodity exchange (CX) and auction house (AH)
 
 Research: `docs/research/2026-10-12-marketplace.md` (every rule labelled

@@ -119,6 +119,17 @@ defmodule BezgelorProtocol.ClientOracle.TradeskillPacketsTest do
       assert NetworkItem.circuit_fields(nil) == %{}
     end
 
+    test "ServerItemDelete (0x0148) with the Salvage reason, and the materials' ServerItemAdd" do
+      alias BezgelorProtocol.Packets.World.{ServerItemAdd, ServerItemDelete}
+      payload = ClientOracle.encode(ServerItemDelete, %ServerItemDelete{guid: 77, reason: :salvage})
+      assert :ok = ClientOracle.accepts?(:server_item_delete, payload)
+      assert {:error, _} = ClientOracle.accepts?(:server_item_delete, cut(payload))
+
+      add = ServerItemAdd.from_db(%{id: 78, item_id: 81_821, container_type: :bag, slot: 2, quantity: 2, charges: 0, durability: 100}, :salvage)
+      payload = ClientOracle.encode(ServerItemAdd, add)
+      assert :ok = ClientOracle.accepts?(:server_item_add, payload)
+    end
+
     test "ServerCraftingFinish (0x0853): a pass with returned materials, and a fail" do
       check(%P.ServerCraftingFinish{
         pass: true,

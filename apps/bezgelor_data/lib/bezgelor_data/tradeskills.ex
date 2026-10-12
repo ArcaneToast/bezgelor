@@ -266,6 +266,47 @@ defmodule BezgelorData.Tradeskills do
   @doc "All satchel materials with an item."
   def materials_list, do: :tradeskill_materials |> Store.list() |> Enum.filter(&(&1.item2IdStatRevolution != 0)) |> Enum.sort_by(& &1.id)
 
+  # -- salvage, item qualities, rune sockets ---------------------------------------------
+
+  @doc """
+  Can an item be salvaged by its type and power level? True when a Salvage row
+  has its Item2Type at that power level, or when SalvageException names the
+  item (any level). The table lists 30 item types (armour, weapons, shields,
+  attachments, support systems, implants, decor) at power levels 5 to 120.
+  """
+  @spec salvageable?(non_neg_integer(), non_neg_integer(), non_neg_integer()) :: boolean()
+  def salvageable?(item_id, type_id, power_level) do
+    MapSet.member?(salvage_index().levels, {type_id, power_level}) or Map.has_key?(salvage_index().exceptions, item_id)
+  end
+
+  @doc "The SalvageException row of an item, or nil (`flags` 0, 1, 3 or 5)."
+  @spec salvage_exception(non_neg_integer()) :: map() | nil
+  def salvage_exception(item_id), do: Map.get(salvage_index().exceptions, item_id)
+
+  defp salvage_index do
+    case :persistent_term.get({__MODULE__, :salvage_index}, nil) do
+      nil ->
+        index = %{
+          levels: for(r <- Store.list(:salvage), r.item2TypeId != 0, into: MapSet.new(), do: {r.item2TypeId, r.level}),
+          exceptions: Map.new(Store.list(:salvage_exceptions), &{&1.item2Id, &1})
+        }
+
+        if index.levels != MapSet.new(), do: :persistent_term.put({__MODULE__, :salvage_index}, index)
+        index
+
+      index ->
+        index
+    end
+  end
+
+  @doc "ItemQuality row (`salvageCritChance`, `runeCostMultiplier`, `defaultRunes`, `maxRunes`), or nil."
+  @spec item_quality(non_neg_integer()) :: map() | nil
+  def item_quality(id), do: row(:item_qualities, id)
+
+  @doc "ItemRuneInstance row (`definedSocketCount`, `definedSocketType00..07`, `itemSetId`, `socketCountMax`), or nil."
+  @spec rune_instance(non_neg_integer()) :: map() | nil
+  def rune_instance(id), do: row(:item_rune_instances, id)
+
   # -- harvesting, stations, trainers ------------------------------------------------
 
   @doc """
