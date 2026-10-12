@@ -136,6 +136,7 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     )
 
     :telemetry.execute([:bezgelor, :quest, :turn_in_rolled_back], %{count: 1}, %{quest_id: quest_id})
+    emit(info, :quest_turn_in_rolled_back, %{quest_id: quest_id, reason: inspect(reason)})
     {info, []}
   end
 
@@ -214,7 +215,11 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   Fragments" from Loftite Crystals, TargetGroup 7534; "Tooth of Chompy" from
   Chompy the Devourer). No client table or NexusForever data says what drops
   quest items or how often, so this is a design: every kill or activation of
-  a named source gives one until the objective has its count.
+  a named source gives one until the objective has its count. Tougher
+  creatures give more ("Tougher enemies now drop additional quest items for
+  faster quest progression", Carbine patch 02/03/2015): the creature's
+  XpMultiplier rounded (a Superior 2, a Prime 3), never more than the
+  objective still needs.
   """
   @spec quest_drops(map(), non_neg_integer()) :: [{non_neg_integer(), pos_integer()}]
   def quest_drops(info, creature_id) do
@@ -225,7 +230,12 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
         o.type == @collect_item and o.target_group != 0 and o.target_group in groups,
         Enum.at(quest.objectives, index, 0) < o.count,
         uniq: true,
-        do: {o.data, 1}
+        do: {o.data, min(drop_count(creature_id), o.count - Enum.at(quest.objectives, index, 0))}
+  end
+
+  # 1 for creatures of ordinary rank, more for the tougher ones (see `quest_drops/2`).
+  defp drop_count(creature_id) do
+    max(1, round(BezgelorWorld.CreatureProperties.property(creature_id, 1, 131)))
   end
 
   @doc """

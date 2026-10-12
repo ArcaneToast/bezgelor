@@ -116,6 +116,7 @@ in a player's own view and export; "staff" types never do.
 | `quest.accepted` | progression | 1 | quest | player | A quest was accepted. |
 | `quest.completed` | progression | 1 | quest | player | A quest was turned in. `xp`, `credits` (rewards). |
 | `quest.abandoned` | progression | 1 | quest | player | A quest was abandoned. |
+| `quest.turn_in_rolled_back` | progression | 1 | quest | player | A turn-in failed half way and was undone: nothing was granted, the quest stays Achieved. `reason`. |
 | `quest.ability_granted` | progression | 1 | quest | player | A quest ability (SpellSuccess objective spell) was put on the tracker. `spell4_id`, `objective_id`. |
 | `quest.ability_cast` | progression | 1 |  | player | A quest ability was cast with the CastObjectiveAbility key. `spell4_id`, `allowed` (false when it was not on the tracker). |
 | `achievement.completed` | progression | 1 | achievement | player | An achievement was completed. `points`. |
