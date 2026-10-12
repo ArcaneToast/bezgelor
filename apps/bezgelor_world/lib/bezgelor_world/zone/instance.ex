@@ -958,7 +958,8 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   @impl true
-  def handle_cast({:duel, guid, request}, state), do: {:noreply, DuelHooks.request(state, guid, request)}
+  def handle_cast({:duel, guid, request}, state),
+    do: {:noreply, duel_hook(state, &DuelHooks.request(&1, guid, request))}
 
   def handle_cast({:activity, guid, request}, state),
     do: {:noreply, ActivityHooks.request(state, guid, request, &script_effect/2)}
@@ -1108,7 +1109,7 @@ defmodule BezgelorWorld.Zone.Instance do
               state
               |> update_caster(guid, fn caster -> Caster.moved(caster) end)
               |> quest_event(guid, {:moved, position})
-              |> DuelHooks.moved(guid, position)
+              |> duel_hook(&DuelHooks.moved(&1, guid, position))
               |> PathHooks.moved(guid, position, &script_effect/2)
               |> LoreHooks.moved(guid, position),
             else: state
@@ -1322,7 +1323,7 @@ defmodule BezgelorWorld.Zone.Instance do
     case {Map.get(state.entities, guid), Map.get(state.player_info, guid)} do
       {%Entity{type: :player} = entity, %{caster: caster}} ->
         cooldowns = Caster.remaining_cooldowns(caster, System.monotonic_time(:millisecond))
-        state = DuelHooks.left(state, guid, :teleport)
+        state = duel_hook(state, &DuelHooks.left(&1, guid, :teleport))
         {:reply, {:ok, entity, cooldowns}, drop_player(state, guid, :disconnect)}
 
       _ ->
@@ -1665,7 +1666,9 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   def handle_call({:duels, {:end, id}}, _from, state) do
-    {result, state} = DuelHooks.gm_end(state, id)
+    {result, state} =
+      with_duel_result(state, &DuelHooks.gm_end(&1, id))
+
     {:reply, result, state}
   end
 
@@ -1811,7 +1814,9 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
-  def handle_info({:duel_timer, id, kind}, state), do: {:noreply, DuelHooks.timer(state, id, kind)}
+  def handle_info({:duel_timer, id, kind}, state),
+    do: {:noreply, duel_hook(state, &DuelHooks.timer(&1, id, kind))}
+
   def handle_info({:pvp, :wave}, state), do: {:noreply, PvpHooks.wave(state, &script_effect/2)}
 
   def handle_info({:script_timer, key, name, token, data}, state),
@@ -1829,7 +1834,7 @@ defmodule BezgelorWorld.Zone.Instance do
   # Remove a player and tell the remaining players it's gone.
   defp drop_player(state, guid, reason) do
     state = PvpHooks.left(state, guid)
-    state = DuelHooks.left(state, guid, if(reason == :reenter, do: :reenter, else: :logout))
+    state = duel_hook(state, &DuelHooks.left(&1, guid, if(reason == :reenter, do: :reenter, else: :logout)))
     state = Pets.dismiss_all(state, guid)
     state = ScriptHooks.player_removed(state, guid, &script_effect/2)
     state = ActivityHooks.removed(state, guid, reason, &script_effect/2)
@@ -2689,6 +2694,22 @@ defmodule BezgelorWorld.Zone.Instance do
     end)
   end
 
+  # A duel event (DuelHooks): duellists count as in combat while their duel is
+  # active, so when the event started or ended a duel the set of players in
+  # combat is brought up to date now, not on the next creature tick (up to
+  # 250 ms later). Otherwise a duel that had just ended still refused an
+  # immediate rematch (player_in_combat), and the clients heard late.
+  defp duel_hook(state, fun) do
+    {_, state} = with_duel_result(state, &{nil, fun.(&1)})
+    state
+  end
+
+  defp with_duel_result(state, fun) do
+    before = DuelHooks.in_combat(state)
+    {result, state} = fun.(state)
+    {result, if(DuelHooks.in_combat(state) == before, do: state, else: update_players_in_combat(state))}
+  end
+
   # Players are in combat while on a creature's threat list (NexusForever's
   # threat is mutual); everyone is told when that changes.
   defp update_players_in_combat(state) do
@@ -2750,7 +2771,7 @@ defmodule BezgelorWorld.Zone.Instance do
             send_packet_to_players(state, %ServerEntityHealthUpdate{unit_id: guid, health: health}, guid)
 
             cond do
-              outcome == :defeated -> DuelHooks.defeated(state, guid, attacker)
+              outcome == :defeated -> duel_hook(state, &DuelHooks.defeated(&1, guid, attacker))
               health == 0 -> player_died(state, guid, attacker)
               true -> state
             end
@@ -2771,7 +2792,7 @@ defmodule BezgelorWorld.Zone.Instance do
   defp player_died(state, guid, attacker) do
     Logger.info("Player #{guid} died in zone #{state.zone_id}")
     BezgelorWorld.Zone.EventHooks.died(state, guid, attacker)
-    state = DuelHooks.died(state, guid)
+    state = duel_hook(state, &DuelHooks.died(&1, guid))
     state = PvpHooks.died(state, guid, attacker, &script_effect/2)
     state = ScriptHooks.player_died(state, guid, attacker, &script_effect/2)
     state = ActivityHooks.died(state, guid)
