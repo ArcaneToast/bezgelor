@@ -273,7 +273,9 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
           # keep pace instead of stopping, or the creature stops at the edge of
           # reach, the target steps out, and it starts again (move, stop, move,
           # stop; 2026-10-11 client test).
-          not attack_ready?(c, now) and moving?(velocity) and not under?(cc, @cc_root) and
+          # (Only while it moves away: one closing in would drag the creature
+          # backwards along its own path; seen with the encounter simulator.)
+          not attack_ready?(c, now) and moving_away?(velocity, position, target.position) and not under?(cc, @cc_root) and
               not Map.get(flags, :stationary, false) ->
             {keep_pace(c, position, velocity, profile, now), []}
 
@@ -457,6 +459,8 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   defp speed({vx, _vy, vz}), do: :math.sqrt(vx * vx + vz * vz)
 
   defp moving?({vx, _vy, vz}), do: vx * vx + vz * vz > @moving_speed * @moving_speed
+
+  defp moving_away?({vx, _, vz} = v, {fx, _, fz}, {tx, _, tz}), do: moving?(v) and vx * (tx - fx) + vz * (tz - fz) > 0
 
   defp lead({x, y, z}, {vx, vy, vz}, s), do: {x + vx * s, y + vy * s, z + vz * s}
 

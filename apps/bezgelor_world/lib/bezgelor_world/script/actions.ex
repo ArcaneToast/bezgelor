@@ -73,7 +73,7 @@ defmodule BezgelorWorld.Script.Actions do
       in ServerEntityPropertiesUpdate and ServerEntityHealthUpdate to viewers
       (an encounter's `tuning`)
     * `{:set_damage_scale, who, x}` - its damage-dealt multipliers (properties
-      140-142) times `x` (an encounter's `tuning`)
+      141-143) times `x` (an encounter's `tuning`)
     * `{:hurt, who, amount, source}` - damage a creature or a player directly
       (`source`: the attacker's unit id or nil; a hazard, or a battleground's
       scripted kill)

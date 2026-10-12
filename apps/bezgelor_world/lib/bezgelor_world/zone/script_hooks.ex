@@ -47,9 +47,9 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
   @npc_whisper 22
   # Stat InterruptArmour; StandState State0 (closed) / State1 (open)
   @stat_interrupt_armor 21
-  # Property BaseHealth; DamageDealtMultiplier Physical / Tech / Magic
+  # Property BaseHealth; the damage-dealt multipliers DamageCalculator reads (140 + damageType: Physical 1, Tech 2, Magic 3)
   @property_base_health 7
-  @damage_dealt_properties [140, 141, 142]
+  @damage_dealt_properties [141, 142, 143]
   @door_closed 3
   @door_open 4
   # ClientCinematicState: Ended
@@ -1081,7 +1081,7 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
   end
 
   # Encounter tuning: scale a creature's damage (its damage-dealt multipliers,
-  # properties 140-142: physical, tech, magic; Spell.DamageCalculator).
+  # properties 141-143: physical, tech, magic; Spell.DamageCalculator).
   defp apply_action(state, key, {:set_damage_scale, who, scale}, _e) when is_number(scale) and scale > 0 do
     update_creatures(state, units(state, key, who), fn c ->
       base = BezgelorWorld.CreatureProperties.properties(c.entity.creature_id || 0, c.entity.level || 1)
