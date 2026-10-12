@@ -86,7 +86,7 @@ defmodule BezgelorPortal.MixProject do
       # Email
       {:swoosh, "~> 1.17"},
       {:gen_smtp, "~> 1.0"},
-      {:hackney, "~> 1.9"},
+      {:hackney, "~> 4.0"},
 
       # Rate limiting
       {:hammer, "~> 6.2"},

@@ -37,28 +37,78 @@ defmodule BezgelorPortalWeb.CommunityDocs.Markdown do
     end
   end
 
+  # Earmark 1.4.49 has an unfixed advisory (EEF-CVE-2026-48591: attribute values
+  # are written without escaping) and passes raw HTML through. The input is
+  # trusted (allowlisted files of this repository), but the output is sanitised
+  # anyway: tags and attributes are allowlisted, URLs are restricted to safe
+  # schemes and every attribute value is escaped here, before Earmark writes it.
+  # See docs/security/dependency-advisories.md.
+  @allowed_tags ~w(p br hr h1 h2 h3 h4 h5 h6 ul ol li blockquote pre code em strong del
+                   a img table thead tbody tfoot tr th td)
+  @drop_with_children ~w(script style iframe object embed form input textarea button)
+  @safe_schemes ["http", "https", "mailto"]
+
   @doc false
   def render(file, base, slugs) do
     {_status, ast, _messages} = file |> File.read!() |> Earmark.Parser.as_ast(gfm: true)
-    ast |> walk(base, slugs) |> Earmark.Transform.transform()
+    ast |> walk(base, slugs) |> List.flatten() |> Earmark.Transform.transform()
   end
 
   defp walk(nodes, base, slugs) when is_list(nodes), do: Enum.map(nodes, &walk(&1, base, slugs))
 
-  defp walk({"a", attrs, children, meta}, base, slugs) do
-    attrs =
-      Enum.map(attrs, fn
-        {"href", h} -> {"href", rewrite_href(h, base, slugs)}
-        other -> other
-      end)
+  defp walk({tag, _attrs, _children, _meta}, _base, _slugs) when tag in @drop_with_children,
+    do: []
 
-    {"a", attrs, walk(children, base, slugs), meta}
+  defp walk({tag, attrs, children, meta}, base, slugs) do
+    children = walk(children, base, slugs)
+
+    if tag in @allowed_tags do
+      attrs =
+        attrs
+        |> Enum.map(fn {k, v} -> clean_attr(tag, k, to_string(v), base, slugs) end)
+        |> Enum.reject(&is_nil/1)
+
+      {tag, attrs, children, meta}
+    else
+      # Unknown (raw HTML) element: keep its text, drop the element and attributes.
+      children
+    end
   end
 
-  defp walk({tag, attrs, children, meta}, base, slugs),
-    do: {tag, attrs, walk(children, base, slugs), meta}
-
   defp walk(text, _base, _slugs) when is_binary(text), do: text
+  defp walk(_other, _base, _slugs), do: []
+
+  defp clean_attr("a", "href", v, base, slugs), do: url_attr("href", rewrite_href(v, base, slugs))
+  defp clean_attr("a", "title", v, _, _), do: {"title", escape(v)}
+  defp clean_attr("img", "src", v, _, _), do: url_attr("src", v)
+  defp clean_attr("img", "alt", v, _, _), do: {"alt", escape(v)}
+  defp clean_attr("img", "title", v, _, _), do: {"title", escape(v)}
+  defp clean_attr("ol", "start", v, _, _), do: if(v =~ ~r/\A\d{1,6}\z/, do: {"start", v})
+  defp clean_attr("code", "class", v, _, _), do: if(v =~ ~r/\A[\w\- ]{1,64}\z/, do: {"class", v})
+
+  defp clean_attr(t, "style", v, _, _) when t in ["th", "td"],
+    do: if(v =~ ~r/\Atext-align: (left|right|center);?\z/, do: {"style", v})
+
+  defp clean_attr(_tag, _name, _value, _base, _slugs), do: nil
+
+  # Relative URLs and http(s)/mailto only; anything else (javascript:, data:, ...)
+  # becomes an inert fragment.
+  defp url_attr(name, url) do
+    scheme = URI.parse(url).scheme
+
+    if scheme == nil or String.downcase(scheme) in @safe_schemes,
+      do: {name, escape(url)},
+      else: {name, "#"}
+  end
+
+  defp escape(v) do
+    v
+    |> String.replace("&", "&amp;")
+    |> String.replace("\"", "&quot;")
+    |> String.replace("'", "&#39;")
+    |> String.replace("<", "&lt;")
+    |> String.replace(">", "&gt;")
+  end
 
   @doc false
   def title(file) do
