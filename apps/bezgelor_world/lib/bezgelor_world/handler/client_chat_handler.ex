@@ -249,6 +249,14 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
       ["item" | args] ->
         if allowed?(state), do: item(args, state), else: denied(state)
 
+      # The storefront economy (BezgelorWorld.Storefront.Commands): account currencies,
+      # the store, reward tracks and the daily login.
+      ["currency", "account" | _] = parts ->
+        if allowed?(state), do: economy_command("currency", tl(parts), state), else: denied(state)
+
+      [category | args] when category in ["store", "rewardtrack", "dailylogin"] ->
+        if allowed?(state), do: economy_command(category, args, state), else: denied(state)
+
       ["currency" | args] ->
         if allowed?(state), do: currency(args, state), else: denied(state)
 
@@ -345,7 +353,8 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
             "activate <path> | unlock <path>] | !mount unlock|summon <spell4Id> | !mount dismount | " <>
             "!achievement grant|revoke|progress|info | !title add|revoke|set|clear|all|none|list | " <>
             "!reputation add|set|reset|list | " <>
-            "!account currency|item|entitlement ... | " <>
+            "!account currency|item|entitlement ... | !currency account add|remove|set <currency> <amount> | " <>
+            "!store mode|list|info|on|off|price|reset|buy ... | !rewardtrack list|points|reset | !dailylogin [set|claim|reset] | " <>
             "!costume unlock|forget|list|wear|clear | !dye unlock|list | !pet flair|vanity|summon|dismiss|list | " <>
             "!script list|errors|reload|signal <name>|cinematic <name>|damage <percent> | " <>
             "!event list|start <id>|stop <id>|advance <id> <obj> [n]|activate <id> <obj> | " <>
@@ -617,6 +626,17 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
   defp appearance_command(category, args, state) do
     ctx = BezgelorWorld.Appearance.Session.ctx(state)
     {text, packets, effects} = BezgelorWorld.Appearance.Commands.run(category, args, ctx)
+
+    Enum.each(effects, fn effect ->
+      BezgelorWorld.Appearance.Session.effect(effect, state.session_data)
+    end)
+
+    {Enum.map(packets, &BezgelorWorld.Account.Delivery.encode/1) ++ system(text), state}
+  end
+
+  defp economy_command(category, args, state) do
+    ctx = BezgelorWorld.Appearance.Session.ctx(state)
+    {text, packets, effects} = BezgelorWorld.Storefront.Commands.run(category, args, ctx)
 
     Enum.each(effects, fn effect ->
       BezgelorWorld.Appearance.Session.effect(effect, state.session_data)

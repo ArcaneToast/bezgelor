@@ -9,7 +9,8 @@ defmodule BezgelorWorld.Account.Login do
     * **after it:** the pet flair and customisations (`PetCustomisationManager`),
       the account currencies (`Account.CurrencyManager.SendInitialPackets`), the
       reward properties (`RewardPropertyManager`) and, ours, the account
-      inventory and pending items.
+      inventory and pending items, the reward tracks and the daily login update
+      (`BezgelorWorld.Rewards.Login`).
 
   ServerPlayerCreate itself carries the active costume index and the
   character's entitlements (`character_entitlements/1`).
@@ -42,7 +43,8 @@ defmodule BezgelorWorld.Account.Login do
     [pet_customisation_list(character)] ++
       Currencies.initial_packets(character.account_id) ++
       [Rewards.packet(Tier.of(character.account_id), Entitlements.counts(ctx))] ++
-      Items.initial_packets(character.account_id)
+      Items.initial_packets(character.account_id) ++
+      BezgelorWorld.Rewards.Login.packets(character)
   end
 
   @doc "The character's entitlement counts, `[{id, count}]`, for ServerPlayerCreate."

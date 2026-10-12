@@ -1342,11 +1342,11 @@ decompiled client, the values below are ours.
   `game_token_issued_at`. Status: designed, to check in the client (reconnects).
 ## Economy
 
-- **Storefront mode toggle**, defaulting to **paid**, with currency granted
-  by GM command; service tokens work the same way. Status: user decision.
-  *Basis unknown in code: no `:storefront_mode` key or reference exists
-  anywhere in `apps/` or `config/` at the time of this sweep, so it is
-  recorded intent, not an implemented toggle.*
+- **Storefront mode toggle** (`config :bezgelor_world, :storefront_mode`),
+  defaulting to **paid**, with currency granted by GM command; service tokens
+  work the same way. Status: user decision, now implemented (see "Storefront,
+  reward tracks and daily login" below).
+
 ## Trade (player to player)
 
 `docs/research/2026-10-11-trade.md`. NexusForever has the 13 messages and no
@@ -2518,6 +2518,137 @@ as choices; only what we picked is here.
   items, dyes and pets** (`!account`, `!costume`, `!dye`, `!pet`) to the invoker;
   they are open to every player when `gm_commands_for_all` is on. Status: user
   decision (master plan decision 3) for the currency.
+
+## Storefront, reward tracks and daily login
+
+Research: `docs/research/2026-10-12-storefront.md` (each item there is labelled
+reference, derived or guess). The client has **no offers, no prices and no reward
+rules**; everything below is ours.
+
+**Storefront mode**
+
+- **`:storefront_mode` is `:paid` by default; `:free` shows every price as 0 and
+  grants purchases.** In `:paid` mode the premium currencies (Protobucks 11, NCoin 7)
+  and service tokens exist only by GM grant (`!currency account add`, the portal's
+  account page). In `:free` mode costume dye saves with service tokens are free too.
+  Purchases are recorded in both modes (with the list price); they earn Cosmic
+  Reward Points on the list price in both. Where: `Storefront.Mode`, config key
+  `storefront_mode` (env `STOREFRONT_MODE=free`). Status: user decision (the toggle),
+  designed (what free means).
+- **Two premium currencies are offered at the same price (Protobucks and NCoin).**
+  The client decides which one is "premium" in C++ (`AccountItemLib.GetPremiumCurrency`);
+  both exist in AccountCurrencyType.tbl. The alternative currency is Omnibits (6).
+  Where: `Storefront.premium_currencies/0`, config `storefront_premium_currencies`.
+  Status: designed (to confirm in the client).
+
+**Catalog and prices**
+
+- **One offer (and one offer group) per AccountItem that a store would sell**,
+  its id the AccountItem id. Not sold: items only a reward track or the daily login
+  hands out (about 100), the premium currencies themselves, CREDD, instant events,
+  tester and internal entitlements. Where: `Storefront.Catalog`. Status: designed.
+- **Categories**: the client's ids where `StoreLink.tbl` gives them (Mounts 31,
+  Pets 78, Dyes 39), the rest ours (Mount Flair 32, Style 40, Costume Pieces 41,
+  Costume Kits 42, Titles 43, Disguises 44, Housing 50-53, Account 60-62, Fun and
+  Utility 70); an offer's kind comes from its Item2 type id. Where:
+  `Storefront.Catalog` (`@categories`, `@type_kinds`). Status: designed.
+- **Base premium price by kind**: mount 18, mount flair 4, pet 8, costume piece 3,
+  weapon 4, costume kit 9, dye 2, dye bag 5, title 4, house 30, remodel 6, FABkit 8,
+  decor 2, decor bag 6, disguise 5, toy 6, boost 10, bag 5, lockbox key 2, other 4.
+  Where: `Storefront.Pricing` (`@base`). Status: designed, to tune.
+- **Quality factor** for mounts, pets, costume pieces and kits, decor, houses, dyes
+  and titles: quality 1-3 x1, 4 x1.5, 5 x2, 6 x3, 7+ x4, rounded up. Where:
+  `Storefront.Pricing`. Status: designed, to tune.
+- **Omnibit price = 100 x the premium price.** Where: `Pricing.omnibits_per_premium/0`.
+  Status: designed, to tune.
+- **Entitlements sold** (character, costume, auction, commodity, decor, bank,
+  display slots, Chua Warrior, Aurin Engineer, satchel, shared realm bank) at unit
+  prices (character slot 8, costume slot 6, bank slot 3, race/class unlock 15, ...)
+  times the count the account item grants; **currency bundles sold** (realm transfer
+  12, rename 6, fortune coin 1, boost token 25, service tokens 0.1 each). Where:
+  `Pricing` (`@entitlement_unit`, `@currency_unit`). Status: designed, to tune.
+- **Preview model**: an offer's `StoreDisplayInfo` is the row whose name text equals
+  the item's name (about 990 of the offers match). Where: `Catalog.display_infos/0`.
+  Status: derived.
+- **New offers carry no display flags** (New, Recommended, Popular, Limited time);
+  staff can set them per offer. Status: designed.
+
+**Purchases**
+
+- **The price the client sends must equal the current price** (within 0.5), for one
+  item or for the quantity; otherwise InvalidPrice. Quantity 1 to 10. Where:
+  `Storefront.purchase/2`. Status: designed.
+- **A purchase puts the account item in the account inventory** (the character takes
+  it, `Account.Items`); a gift goes to the recipient account's pending items, for
+  another account's character only, items only (not entitlements or currency).
+  Status: designed (the UI's "Open inventory" button implies it).
+- **Cosmic Reward Points: 2 per premium coin of the list price** (Omnibit purchases
+  count their premium list price). Retail's rate was 2 per NCoin spent (third-party
+  report). Where: `Storefront.loyalty_per_premium/0`, config
+  `storefront_loyalty_per_premium`. Status: reference (rate), designed (Omnibits,
+  free mode).
+- **A failed purchase sends only the failed result**; a free purchase still sends
+  the currency grant (balance unchanged), because the UI waits for it. Status: designed.
+- **Purchases work at the character list** (no character: nothing is bound).
+  Status: designed.
+- **Wire names inferred**, not known: 0x098A is the store error (5 bits), 0x098C the
+  purchase result, 0x098E the history, 0x082E the history request; the error values
+  follow the order of the client's Lua error table (IneligibleGiftRecipient = 17).
+  Status: designed (inferred from the unpack shapes and Lua events; client test).
+- **Purchase history: the last 100 purchases.** Status: designed.
+- **Staff changes** (offer off, prices, flags) are rows in `store_offer_settings`;
+  GM `!store ...` commands and the portal write them and the audit log. Status: designed.
+
+**Reward tracks**
+
+- **The eight Cosmic Rewards tiers are derived from the account's Cosmic Reward
+  Points** (account currency 8): each tier takes its last cost in points, the first
+  tier that is not full is active, and the last tier takes the overflow. The tiers
+  chain by `rewardTrackIdParent` (reference). Where: `Rewards.TrackRules`. Status:
+  designed.
+- **A character is offered one row per cost**: of several rows at a cost, those
+  whose prerequisite is met (class prerequisites are evaluated; unknown types are
+  trusted), then one picked by a hash of (character, track, cost). The offered rows
+  are what `RewardTrackRewardsIds` lists. Status: designed (the table does not say
+  how alternatives are picked).
+- **A claim takes one choice of the row** (the client sends the choice index): an
+  Item2 into the bags, an AccountItem into the account inventory, plus the row's
+  credits. `Unlocked` in the track messages is the mask of costs reached. Status:
+  designed.
+- **Challenge track points: 100 per medal tier of a completed challenge**, on the
+  track the challenge names. Where: `Rewards.Tracks.points_per_tier/0`. Status:
+  designed, to tune.
+- **Contract tracks (PvP, PvE) and the currency track (4) have no point source**;
+  GMs can add points. **Reward rotations are always empty.** Status: designed (see
+  the follow-up issues).
+- **`ChooseTrack` activates a non-Loyalty track exclusively within its type.**
+  Status: designed.
+
+**Daily login**
+
+- **A login day is a UTC calendar day on which any character of the account enters
+  the world, counted once; missing a day does not reset the total.** The streak is
+  kept but earns nothing. Where: `Rewards.DailyLogin`, `BezgelorDb.DailyLogins`.
+  Status: designed.
+- **Rewards are claimed, not given; one claim hands over every waiting day (up to
+  day 365) to the account inventory.** No rewards past day 365 (no wrap). Status:
+  designed.
+- **The lockbox key status is always Disabled (5).** Status: designed.
+- **`ServerDailyLoginUpdate` field order**: total, streak, rewards available,
+  (milestone days, 0), milliseconds to the next UTC midnight. The streak and the
+  rewards-available positions are guessed. Status: designed (client test).
+
+**2-Step Verification reward (#119)**
+
+- **The entitlement and title mirror the account's 2FA state at every world entry,
+  both ways**: on grants entitlement 9 (count 1) and title 294; off revokes both.
+  A GM-granted entitlement 9 on an account without 2FA is revoked at the next entry.
+  Where: `Account.TwoStepReward`. Status: designed.
+- **The buff (spell 70391) is cast on the player when it enters a zone, from any
+  held entitlement with `spell4IdPersistentBuff`; its XP part (+5%) multiplies kill,
+  quest and event XP, not GM grants.** The Prestige and Renown parts (+5%) and the PvP
+  XP property are not applied. Where: `Zone.EntitlementHooks`,
+  `Account.EntitlementEffects`, `Zone.PlayerQuests.grant_xp/3`. Status: designed.
 
 ## Observability (F9)
 

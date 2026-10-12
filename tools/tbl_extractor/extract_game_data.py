@@ -302,6 +302,40 @@ TABLE_CONFIG = {
             for r in records if r.get('dyeChannelFlags')],
         'compact': True
     },
+    # Storefront, reward tracks and the daily login reward (BezgelorWorld.Storefront,
+    # BezgelorWorld.Rewards). The client has no offers or prices: the catalog is
+    # designed from AccountItem + Item2 + StoreDisplayInfo.
+    'StoreDisplayInfo.tbl': {
+        'output': 'StoreDisplayInfo.json',
+        'key': 'storedisplayinfo',
+        'transform': lambda records: records,
+        'compact': True
+    },
+    'StoreLink.tbl': {
+        'output': 'StoreLink.json',
+        'key': 'storelink',
+        'transform': lambda records: records,
+        'compact': True
+    },
+    'RewardTrack.tbl': {
+        'output': 'RewardTrack.json',
+        'key': 'rewardtrack',
+        'transform': lambda records: records,
+        'compact': True
+    },
+    'RewardTrackRewards.tbl': {
+        'output': 'RewardTrackRewards.json',
+        'key': 'rewardtrackrewards',
+        'transform': lambda records: records,
+        'compact': True
+    },
+    # DailyLoginReward has a lower-case `id` column; the loader wants `ID`.
+    'DailyLoginReward.tbl': {
+        'output': 'DailyLoginReward.json',
+        'key': 'dailyloginreward',
+        'transform': lambda records: [dict({'ID': r['id']}, **{k: v for k, v in r.items() if k != 'id'}) for r in records],
+        'compact': True
+    },
     # Vanity pet flair (NexusForever PetCustomisationManager)
     'PetFlair.tbl': {
         'output': 'PetFlair.json',

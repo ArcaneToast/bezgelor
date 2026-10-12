@@ -88,21 +88,6 @@ defmodule BezgelorProtocol.Handler.Unknown0x0269Handler do
   end
 end
 
-defmodule BezgelorProtocol.Handler.Unknown0x07CCHandler do
-  @moduledoc "Handler for unknown opcode 0x07CC"
-  @behaviour BezgelorProtocol.Handler
-  require Logger
-
-  @impl true
-  def handle(payload, state) do
-    # This is sent frequently, so only log at debug level
-    if byte_size(payload) > 0 do
-      Logger.debug("[Unknown:0x07CC] Periodic packet (#{byte_size(payload)} bytes)")
-    end
-    {:ok, state}
-  end
-end
-
 defmodule BezgelorProtocol.Handler.Unknown0x00D5Handler do
   @moduledoc "Handler for unknown opcode 0x00D5 (related to instance settings)"
   @behaviour BezgelorProtocol.Handler

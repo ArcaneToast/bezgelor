@@ -175,6 +175,32 @@ defmodule Bezgelor.Events.Taxonomy do
      subject: :item, doc: "Items entered a character's inventory. `amount` (count), `source` (loot, quest, vendor, mail, admin, ...)."},
     {:item_removed, "item.removed", :economy, :event,
      subject: :item, doc: "Items left a character's inventory. `amount` (count), `sink` (vendor, destroy, mail, consumed, ...)."},
+    # The storefront (BezgelorWorld.Storefront), the reward tracks and the daily login
+    # reward (BezgelorWorld.Rewards). Currency changes of a purchase come as
+    # currency.changed with `sink: store`, a reward's as `source: reward`.
+    {:store_purchased, "store.purchased", :economy, :event,
+     subject: :offer,
+     doc:
+       "A storefront purchase went through. `offer_id`, `offer_name`, `kind`, `category_id`, `quantity`, `currency_id`, `price` (charged; 0 in free mode), `list_price`, `mode` (paid or free), `gift` and `gift_account_id`."},
+    {:store_purchase_refused, "store.purchase_refused", :economy, :event,
+     subject: :offer,
+     doc: "A purchase was refused and nothing changed. `offer_id`, `reason` (invalid_offer, invalid_price, insufficient_funds, ineligible_recipient, generic)."},
+    {:store_catalog_opened, "store.catalog_opened", :economy, :rollup,
+     rollup: [kind: :counter, scopes: [:global], fields: []],
+     doc: "The storefront catalog was sent to a client (the character list and the in-game store both ask). `mode`."},
+    {:reward_track_points, "reward.track_points", :progression, :event,
+     doc:
+       "Reward track points were earned. `track_type` (0 contract PvP, 1 contract PvE, 2 Loyalty, 3 Challenge), `track_id` (not for Loyalty, whose tiers follow the balance), `amount`, `balance`, `source` (store, challenge, admin)."},
+    {:reward_track_claimed, "reward.track_claimed", :progression, :event,
+     doc:
+       "A reward point of a track was claimed. `track_id`, `track_type`, `rewards_id`, `cost_index`, `reward_type` (0 item, 1 account item), `reward_id`; `source` reward."},
+    {:reward_track_chosen, "reward.track_chosen", :progression, :event, doc: "A track was made the active one of its type. `track_id`."},
+    {:reward_daily_login, "reward.daily_login", :progression, :event,
+     doc: "An account's login day was counted (the first world entry of a UTC day). `total_days`, `streak_days`."},
+    {:reward_daily_claimed, "reward.daily_claimed", :progression, :event,
+     doc: "Daily login rewards were claimed. `from_day`, `to_day`, `account_item_ids`; `source` reward."},
+    {:reward_two_step, "reward.two_step", :progression, :event,
+     doc: "The 2-Step Verification reward (entitlement 9, title 294) was granted or revoked at world entry to match the account's 2FA state. `result` (granted, revoked)."},
     {:repair_done, "repair.done", :economy, :event, doc: "Items repaired at a vendor. `amount` (copper), `items`."},
     {:bank_slot_bought, "bank.slot_bought", :economy, :event, doc: "A bank bag slot bought. `amount` (copper), `slot`."},
     {:durability_lost, "durability.lost", :economy, :event, doc: "Equipped items lost durability on death. `percent`, `items`."},

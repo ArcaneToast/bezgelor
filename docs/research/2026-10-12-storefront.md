@@ -1,0 +1,199 @@
+# Storefront, reward tracks, daily login and the 2-Step Verification reward (2026-10-12)
+
+Master plan Wave D: "storefront and reward track (F6)", decision 3 ("Economy": a toggle,
+`config :bezgelor_world, :storefront_mode`, default **paid**, currency by GM command, service tokens
+the same). GitHub #119 (the 2-Step Verification reward). This builds on the account layer
+(`docs/research/2026-10-11-appearance.md`): account currencies, entitlements, account items.
+
+Every source below is labelled **reference** (a client table, the decompiled client, the client's Lua
+or a retail record), **derived** (worked out from those) or **guess** (our choice; each is also in
+`docs/design/designed-values.md`, "Storefront, reward tracks and daily login").
+
+## What the client has, and what it lacks
+
+| Question | Answer | Source |
+|---|---|---|
+| Does the client data have offers or prices? | **No.** `StoreDisplayInfo` (1,023 preview models), `StoreKeyword` (search words), `StoreLink` (20 deep-link ids) and `AccountItem` (2,219 things a purchase grants) are all there is. NexusForever keeps offers in its world database, which is empty. | tables; NF `Storefront/*` | reference |
+| What can an offer grant? | An `AccountItem` row: an Item2 (2,121 rows: 556 decor, 287 mounts + 347 mount flair, 287 costume pieces, 158 costume kits, 97 pets, 74 titles, 68 dyes ...), an entitlement (51), an account currency (about 40) or a generic unlock set. | `AccountItem.tbl`, `Item2.tbl` | reference |
+| Which category ids does the client know? | Pets 78, Mounts 31, Dyes 39, Friends of Rotostar 134, Signature Bundles 206; the other deep links name an AccountItem directly (bank slots 93, costume slots 78, service tokens 250 ...). | `StoreLink.tbl` | reference |
+| What does the store UI do on a purchase? | `StorefrontLib.PurchaseOffer(offerId, price, categoryId, quantity, friendId, giftCharacterName)`; waits for `StorePurchaseOfferResult(success, reason)` **and** `AccountCurrencyChanged`; then "Open inventory" (`AccountInventory`). The items are in the account inventory. | Lua `Storefront.lua` 1973-2030 | reference |
+| Which message is which? | Pack functions for 0x0828 (account purchase), 0x082A (character purchase), 0x082D (catalog request) are decoded; 0x082E (no payload) is the history request, 0x098A (5 bits) the store error, 0x098C (1 + 5 bits) the purchase result, 0x098E (a list) the history. The last four are **inferred** from the unpack shapes and the Lua events (`StoreError`, `StorePurchaseOfferResult`, `StorePurchaseHistoryReady`, `StorefrontLib.RequestHistory`). | decompiled `0x1400acf80`, `0x1400a15b0`, `Msg_098e`, `0x14007e8f0`, Lua | reference (layouts), guess (names) |
+| NexusForever's models? | Its `ServerStoreCategories/Offers` agree with the client. Its `ClientStorefrontPurchaseCharacter` reads 20-bit ids; the client's pack function writes **32-bit** ones (offer id u32, currency u5, price f32, category u14, quantity u32, Identity, u32), so the reader here follows the client. `ClientStorefrontPurchaseAccount` (absent in NF) is that body plus a u32, an Identity and the gift recipient's name. | decompiled pack functions | reference |
+| Reward tracks? | 32 tracks: types ContractPvP 0, ContractPvE 1, **Loyalty 2** (eight Cosmic Rewards tiers, chained by `rewardTrackIdParent`), **Challenge 3** (one per zone, 18), a currency track 4. 446 reward rows; a row has a cost index (a single bit in `rewardPointFlags`), up to three choices (Item2 or AccountItem + count), credits and a prerequisite. Several rows at one cost are class variants (prerequisites 3, 4, 5, 6, 7, 9 = "class is ..."; Contract tracks) or alternatives (Challenge tracks). Challenges name their track (`Challenge.rewardTrackId`). | `RewardTrack.tbl`, `RewardTrackRewards.tbl`, `Challenge.tbl`, `Prerequisite.tbl` | reference |
+| How are Cosmic points earned? | Retail: **2 Cosmic Reward Points per NCoin spent in the Item Shop**, plus points for subscriptions, game time cards and CREDD (a third-party record of the F2P launch). Account currency 8 is "Cosmic Reward Point". | web search (dtgre.com, 2015); `AccountCurrencyType.tbl` | reference (rate) |
+| Daily login? | `DailyLoginReward.tbl`: 365 rows, login day 1 to 365 -> an AccountItem (330 Normal, 35 Milestone days: Nexus Survival Kit, Hefty Sack of Service Tokens, flasks, Satchel of OmniBits, decor bags ...). The Welcome Window marks days up to `nLoginDaysTotal` as taken, offers a Claim button when `nRewardsAvailable > 0` and sends `ClientDailyLoginRewardsRequest`; the answer is `DailyLoginUpdate`. | table; Lua `DailyRewards.lua` | reference |
+| 2FA reward? | Entitlement 9 "2-Step Verification Dividends" (character scope, max 1): buff spell 70391 ("2-Factor Auth Reward - XP, Prestige, Renown Bonus", effects: RewardPropertyModifier for property 1 XP = +5%, two more for currencies 2 and 5, a UnitPropertyModifier for PvP XP) and title 294. | `Entitlement.tbl`, `Spell4Effects.tbl` | reference |
+| Omnibits? | "Earned from normal world loot drops, spent in the In-Game Store." The Omnibit drop chance is a reward property (8). | client text 719429; `RewardProperty` | reference |
+
+## What was built
+
+**Catalog** (`BezgelorWorld.Storefront.Catalog`, `Pricing`; designed from the tables). 2,073 offers
+from the 2,219 AccountItems: decor 544, mount flair 347, mounts 287, costume pieces 287, kits 158, pets
+97, titles 74, dyes 68, costume weapons 49, remodels 30, currency bundles 25, houses 22, entitlements
+16, disguises 15, toys 15, FABkits 11, and a few others. Not sold: the 100 items only a reward track or
+the daily login hands out, the premium currencies, CREDD, tester and internal entitlements. Premium
+prices run 1 to 80 (median 5), Omnibits 100 times that. 997 offers have a preview model
+(`StoreDisplayInfo` with the same name). The whole offer list is 616 KB on the wire (one packet;
+`ServerStoreOffers`), sent at the character list and when the store opens.
+
+**Modes** (`Storefront.Mode`). `:paid` (default): the premium currencies (Protobucks 11 and NCoin 7, offered
+at the same price because the client's C++ decides which is "premium") and service tokens exist only by
+GM grant. `:free`: every price is 0 and purchases are granted; costume dyes paid in service tokens are free
+too. Both record the purchase (with the list price) and pay Cosmic points on the list price.
+
+**Purchases** (`Storefront.purchase/2`, `BezgelorDb.Storefront.purchase/2`). One Postgres transaction: the
+balance row is locked and charged (never below 0), the account items are added (or the recipient's
+pending items for a gift), the Cosmic points are added, the purchase row is written; any failure rolls all
+of it back. Checks: the offer exists and is on sale; the currency is one it is priced in; the price the
+client sends is the current one (a stale catalog is refused); quantity 1 to 10; a gift names a character of
+another account and is an item. The answer is the account item(s), the currency grants and the success
+result (the UI waits for both), or just a failed result. Works at the character list too (no character,
+nothing bound).
+
+**Messages**: catalog request (-> categories, offers, finalise), account and character purchase, history
+request (-> history). The protocol layer's old empty catalog is replaced.
+
+**Reward tracks** (`Rewards.TrackRules`, `Rewards.Tracks`, `BezgelorDb.RewardTracks`). Six messages:
+`ServerRewardTracksReload` at world entry (the eight Cosmic tiers, the 18 challenge tracks and any track with
+progress), `ServerRewardTrackUpdate` on changes, `ClientRewardTrackClaimRewardPoint`,
+`ClientRewardTrackChooseTrack`; `ServerRewardTrackAdd/Remove` are written and oracle-tested for tools.
+- *Cosmic Rewards* are **derived** from the account's Cosmic Reward Points: the tiers fill in order (4,000,
+  5,000, 15,000, 56,000, 70,000, 150,000, 300,000, 600,000 points), the first unfilled tier is active, the
+  last takes the overflow. Purchases earn the points (2 per premium coin of the list price); `!account
+  currency add loyalty N` or the account page grants them. A grant tells a connected client.
+- *Challenge tracks*: a completed challenge adds 100 points per medal tier to its track.
+- A **claim** checks the row is one the character is offered, the cost is reached and the choice exists,
+  sets the claimed bit atomically, then grants the choice (an item into the bags, an account item into the
+  account inventory, plus the row's credits); a failed grant clears the bit.
+- Contract tracks have no point source (the Contracts feature is not built); GMs can add points.
+- *Reward rotations*: `ClientRewardRotationsRequestUpdate` is answered with empty rotation and locked lists
+  (the five rotation messages are oracle-tested; the schedule is a follow-up).
+
+**Daily login** (`Rewards.DailyLogin`). The first world entry of a UTC day counts one login day for the
+account (atomic, once per day, whichever character enters first) and sends `ServerDailyLoginUpdate`; the
+Claim button (`ClientDailyLoginRewardsRequest`) hands every waiting day's AccountItem to the account
+inventory, once, and answers with the update, the new items and `AccountOperationResult(RequestDailyLoginRewards,
+Ok)`. No rewards past day 365; the lockbox key is reported Disabled.
+
+**2-Step Verification reward** (`Account.TwoStepReward`, `Zone.EntitlementHooks`, #119). At every world entry the
+character's entitlement 9 and title 294 follow the account's 2FA state (`BezgelorDb.TwoFactor.enabled?`), both
+ways and idempotently. When the character enters a zone, every entitlement it holds that names a persistent
+buff has that spell cast on it (70391 here); the XP bonus of the buff's RewardPropertyModifier row (+5%) is
+read once and multiplies kill, quest and event XP (not GM grants).
+
+**GM commands** (`Storefront.Commands`): `!currency account add|remove|set <currency> <amount> [<character>]`
+(audited in the admin audit log as `gm.currency_*`, and in the currency trail), `!store mode|list|info|on|off|price|reset|buy`,
+`!rewardtrack list|points|reset`, `!dailylogin [set|claim|reset]`.
+
+**Fix on the way**: `NetworkItem` had no ItemUpdateReason for `:account_item`, so taking an account item
+that holds an Item2 into the bags crashed the connection; it is mapped now (and `:reward`).
+
+## Admin portal
+
+- **`/admin/store`** (`store.view`; changes need `store.manage`, both seeded for the admin roles):
+  *Catalog* (search by name or id, category, kind and sale state; per offer the sold count, premium and
+  Omnibit price and an on-sale switch, Save and Reset; every change in the audit log as `store.offer_update` /
+  `store.offer_reset`), *Purchases* (the log with buyer, price, list price, mode, gift; totals by currency
+  and mode; filters by account and mode), *Rewards* (an account's Cosmic points, the tiers and the daily
+  login counters). The mode is shown at the top; it is configuration.
+- **The account page** (`/admin/users/:id`) already grants premium currency (`economy.grant_currency`,
+  audited); it now lists the account's store purchases.
+- **The player portal** (`/characters/:id`, tab Account): the player's own purchase history.
+
+## Observability
+
+Log tags `[Store]`, `[RewardTrack]`, `[DailyLogin]`, `[TwoStep]`, `[Entitlement]` (info for changes, warning for
+refusals with the reason). Telemetry `[:bezgelor, :store, :purchased | :purchase_refused | :catalog_requested]`,
+`[:bezgelor, :reward, :track_points | :track_claimed | :track_chosen | :claim_refused | :daily_login | :daily_claimed]`,
+`[:bezgelor, :account, :two_step_reward]`. Events (taxonomy): `store.purchased`, `store.purchase_refused`,
+`store.catalog_opened` (rollup), `reward.track_points`, `reward.track_claimed`, `reward.track_chosen`,
+`reward.daily_login`, `reward.daily_claimed`, `reward.two_step`; currency changes of a purchase are
+`currency.changed` with `sink: store` (and `source: store` for the Cosmic points), a claim's credits `source: reward`.
+
+## Tests
+
+`catalog_test` (shape of the 2,073-offer catalog), `storefront_test` (paid and free purchases, checks, gifts,
+staff prices, concurrency, rollback), `rewards_test` (tiers, claims, daily login, 2FA, XP bonus), `oracle_test` (the real
+catalog in slices, paid and free), `e2e/store_session_test` (headless client: catalog at the character list, world
+entry packets, a refused purchase, a GM grant, a purchase, taking the item, history, free mode, daily claim, a track
+claim, 2FA at world entry with the buff), protocol oracle tests for all 17 packets, `store_live_test` (portal).
+The whole offer list does not fit the oracle's 10-million-instruction budget, so the end-to-end test skips the
+oracle for that one packet and `oracle_test` checks 15-group slices of the real catalog.
+
+## Open questions (need the client)
+
+1. Does the store open at all, and does the **616 KB offer list** load without a visible pause at the character
+   list? (If it does, the catalog can be split by category.)
+2. Which currency is "premium" in the UI (Protobucks or NCoin)? Both are priced; the wallet shows the one the
+   client picks, and the GM must grant that one.
+3. Is **0x098C** really the purchase result, **0x098A** the error, **0x082E** the history request and **0x098E**
+   the history? A purchase that never completes (spinner) points at 0x098C.
+4. `ServerDailyLoginUpdate`: which of the two middle values is `nRewardsAvailable`? We put it third.
+5. Do the Cosmic Rewards tiers show the right progress bar with `Unlocked` = the mask of costs reached, and does
+   a Challenge track list the right rewards with `RewardTrackRewardsIds` = one row per cost?
+6. Does the character list show the new "Store" content with the Featured category absent
+   (`StorefrontLib.GetFeaturedCategoryId` is a client constant we don't know)?
+7. Does the 2FA buff show in the buff bar (only its UnitPropertyModifier part is a real aura here) and does the XP
+   bonus show in the combat log numbers? The title 294 should appear in the title list.
+
+## Client test checklist
+
+As Tester (Exile Warrior, level 3, Northern Wilds); GM commands in Say (the dev server has `gm_commands_for_all` on).
+Start with `storefront_mode` :paid (the default).
+
+**Store, paid mode**
+
+1. Log in and wait at the **character list**: expect the list to appear (the client waits for the store
+   finalise). Note any pause. Open the in-game store (default key or the Store button) after entering the world.
+2. Browse: Mounts, Pets, Style > Dyes, Housing > Decor. Expect categories with offers, names, preview models for
+   many, prices (small numbers; Omnibits in the hundreds). Search for "hover".
+3. Pick a cheap dye and click Buy: expect it to fail (not enough funds), nothing taken.
+4. `!currency account add protobucks 100`. Expect the wallet to show 100 (if the premium currency shown is NCoin
+   instead, also `!currency account add ncoins 100` and report which one the wallet shows).
+5. Buy the dye with the premium currency. Expect the spinner, then the confirmation with "Open inventory"; the
+   wallet drops by the price; a Cosmic Reward Points notice (+2 per coin). Open the account inventory (Interface menu):
+   the dye is there; Take it: it goes to your bags/dye list.
+6. Open the store's **purchase history**: the purchase is listed with name, date and price.
+7. Buy with Omnibits: `!account currency add omnibits 5000`, choose the Omnibit price on a pet. Expect the same flow.
+8. **Gift**: `!store buy` is for you; to test a gift create a second character on another account and gift to its name
+   from the purchase dialog's Gift button. Expect "purchase confirmed"; the other account sees a pending item to
+   claim. Gifting to your own character should say the recipient is ineligible.
+9. `!store off 18` (or the portal): reopen the store: that offer is gone. `!store price 18 3`: the price changed.
+   `!store reset 18`.
+10. Report: any "Unhandled network message", a purchase that spins forever, missing categories/offers, wrong prices.
+
+**Store, free mode**
+
+11. Restart the dev server with `STOREFRONT_MODE=free` (or `!store mode free`; no restart needed). Reopen the store:
+    every price is 0. Buy a mount: expect it granted with no charge and no funds needed; the wallet unchanged.
+    `!store mode paid` to switch back. In the costume editor, a dye saved "with service tokens" costs nothing in free mode.
+
+**Reward tracks and Cosmic Rewards**
+
+12. Open the Cosmic Rewards (Store > the Cosmic/Loyalty page, or the Welcome window). Expect tier 1 with your points
+    (the purchases above gave a few).
+13. `!account currency add loyalty 800`: the first milestone unlocks; claim it: expect a notice and the item in the
+    account inventory. `!account currency add loyalty 4000` and the second tier becomes active.
+14. Challenge log: pick a zone's reward track (Choose), complete a challenge: expect points on the track
+    (`!rewardtrack list` shows them), and a reward claimable at 300 points (`!rewardtrack points 17 300` to hurry).
+
+**Daily login**
+
+15. Open the Welcome window > Daily Rewards (Interface menu): expect "Day 1" with a reward waiting. Claim: the item
+    arrives in the account inventory; the button greys out. `!dailylogin set 10` then reopen: 10 days waiting,
+    claim all; milestone days are marked.
+16. Log out and in the same day: no new day. `!dailylogin reset` for a clean slate.
+
+**2-Step Verification reward (#119)**
+
+17. In the portal (http://localhost:4000) turn on 2-Step Verification for the account, then log in to the game
+    (with the keypad code if asked). Expect the title list to include title 294 (the 2FA title) and, with the
+    title active, your name tag to show it; the buff bar shows a buff on entry. Kill a creature: XP is 5% higher
+    than before (compare with 2FA off).
+18. Turn 2FA off and log in again: the title is gone, the buff is not applied.
+
+**Portal**: `/admin/store` (Catalog, Purchases, Rewards tabs), `/admin/users/<id>` (Store purchases), `/characters/<id>` tab
+Account (your purchases).
+
+Report: missing or stuck windows, "Unhandled network message" lines in the client log, server log lines starting
+`[Store]`, `[RewardTrack]`, `[DailyLogin]`, `[TwoStep]`.

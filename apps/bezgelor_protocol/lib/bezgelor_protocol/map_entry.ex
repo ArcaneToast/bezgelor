@@ -68,6 +68,10 @@ defmodule BezgelorProtocol.MapEntry do
     player_guid = BezgelorCore.EntityId.player(character.id)
     cooldowns = recall_cooldowns(character, cooldowns)
 
+    # The 2-Step Verification reward (entitlement 9 and its title) follows the account's
+    # 2FA state; synced before the entitlements and titles below are read (#119).
+    BezgelorWorld.Account.TwoStepReward.sync(character)
+
     # The active title can change during a session (ClientTitleSet, GM commands);
     # the stored one is what the entity shows.
     character = Map.put(character, :title, Titles.active(character.id))

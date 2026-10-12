@@ -117,7 +117,12 @@ config :bezgelor_world,
   chat_log_retention_days: String.to_integer(System.get_env("CHAT_LOG_RETENTION_DAYS", "7")),
   # Channel types that are logged: say 4, yell 5, whisper 6, party 7, zone 9, trade 11,
   # custom 18, nexus 33, account whisper 34. Take 6 and 34 out to keep private messages unlogged.
-  chat_log_channels: [4, 5, 6, 7, 9, 11, 18, 33, 34]
+  chat_log_channels: [4, 5, 6, 7, 9, 11, 18, 33, 34],
+  # The in-game store (docs/research/2026-10-12-storefront.md): :paid (the default; the premium
+  # currencies and service tokens come only from game master grants) or :free (every price shows
+  # as 0 and purchases are granted). Override per environment, or with STOREFRONT_MODE=free
+  # (config/runtime.exs).
+  storefront_mode: :paid
 
 # Loot rates and rules: any key of BezgelorWorld.Loot.Config.defaults/0 (tiers
 # merge per tier and key); documented in docs/design/designed-values.md (Loot).

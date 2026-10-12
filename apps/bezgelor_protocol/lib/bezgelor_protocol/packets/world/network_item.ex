@@ -41,6 +41,11 @@ defmodule BezgelorProtocol.Packets.World.NetworkItem do
     mail: 0x14,
     trade: 0x17,
     player_requested: 0x15,
+    # An account inventory item taken into the bags (the player asked for it); a reward
+    # track claim (RewardTrack) and a reward rotation payout.
+    account_item: 0x15,
+    reward: 0x27,
+    reward_rotation: 0x30,
     no_reason: 0x31
   }
 
