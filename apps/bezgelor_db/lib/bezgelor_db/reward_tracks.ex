@@ -11,8 +11,15 @@ defmodule BezgelorDb.RewardTracks do
   alias BezgelorDb.Repo
   alias BezgelorDb.Schema.RewardTrackState
 
-  @doc "The rows a character has: its own plus the account-wide ones."
-  @spec list(integer(), integer()) :: [RewardTrackState.t()]
+  @doc "The rows a character has: its own plus the account-wide ones (without a character, the account-wide ones)."
+  @spec list(integer(), integer() | nil) :: [RewardTrackState.t()]
+  def list(account_id, nil) do
+    RewardTrackState
+    |> where([s], s.account_id == ^account_id and is_nil(s.character_id))
+    |> order_by([s], s.track_id)
+    |> Repo.all()
+  end
+
   def list(account_id, character_id) do
     RewardTrackState
     |> where([s], s.account_id == ^account_id and (is_nil(s.character_id) or s.character_id == ^character_id))

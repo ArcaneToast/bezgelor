@@ -49,7 +49,8 @@ defmodule BezgelorPortalWeb.Admin.AccountLayerComponent do
       definitions: Portal.entitlement_definitions(),
       items: Portal.account_items(account.id),
       choices: if(socket.assigns.viewer == :admin, do: Portal.account_item_choices(), else: []),
-      characters: BezgelorDb.Characters.list_characters(account.id)
+      characters: BezgelorDb.Characters.list_characters(account.id),
+      purchases: Portal.store_purchases(account_id: account.id, limit: 25)
     )
   end
 
@@ -185,6 +186,26 @@ defmodule BezgelorPortalWeb.Admin.AccountLayerComponent do
             </select>
             <button class="btn btn-sm btn-outline">Give</button>
           </form>
+        </div>
+      </div>
+
+      <div class="card bg-base-100 shadow">
+        <div class="card-body">
+          <h2 class="card-title">Store purchases</h2>
+          <p :if={@purchases == []} id="no-purchases" class="text-base-content/50">Nothing bought in the store yet.</p>
+          <table :if={@purchases != []} id="store-purchases" class="table table-sm">
+            <thead><tr><th>When (UTC)</th><th>Offer</th><th>Qty</th><th>Paid</th><th>Mode</th><th>Gift to</th></tr></thead>
+            <tbody>
+              <tr :for={p <- @purchases} id={"store-purchase-#{p.id}"}>
+                <td class="whitespace-nowrap font-mono text-xs">{Calendar.strftime(p.at, "%Y-%m-%d %H:%M")}</td>
+                <td>{p.offer_name}</td>
+                <td>{p.quantity}</td>
+                <td>{p.price} <span class="text-xs">{p.currency}</span><span :if={p.mode == "free"} class="text-xs text-base-content/50"> (list {p.list_price})</span></td>
+                <td>{p.mode}</td>
+                <td class="text-xs">{p.gift_to}</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </div>

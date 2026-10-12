@@ -181,6 +181,17 @@ defmodule BezgelorPortalWeb.Router do
     end
   end
 
+  # The storefront catalog, purchase log and account reward state
+  # (docs/research/2026-10-12-storefront.md).
+  live_session :admin_store,
+    on_mount: [{BezgelorPortalWeb.Live.Hooks, {:require_permission, "store.view"}}] do
+    scope "/admin", BezgelorPortalWeb.Admin do
+      pipe_through :browser
+
+      live "/store", StoreLive, :index
+    end
+  end
+
   scope "/", BezgelorPortalWeb do
     pipe_through :browser
 

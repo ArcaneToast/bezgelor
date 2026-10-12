@@ -95,6 +95,10 @@ permissions = [
   # Player-to-player trade (docs/research/2026-10-11-trade.md)
   %{key: "trades.view", category: "trades", description: "View the trade log (completed, cancelled and refused trades) and the trades in progress"},
 
+  # The storefront (docs/research/2026-10-12-storefront.md)
+  %{key: "store.view", category: "store", description: "View the store catalog, the purchase log and the reward state of an account"},
+  %{key: "store.manage", category: "store", description: "Switch store offers on or off and change their prices and flags (audited)"},
+
   # Chat moderation (docs/research/2026-10-11-social.md)
   %{key: "chat.view_logs", category: "chat", description: "Search the chat log (whispers included); searches are audited"},
   %{key: "chat.mute", category: "chat", description: "Silence and unsilence characters, close custom chat channels"},

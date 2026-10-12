@@ -1257,4 +1257,35 @@ defmodule BezgelorWorld.Portal do
     {total_ms, _since_last} = :erlang.statistics(:wall_clock)
     div(total_ms, 1000)
   end
+
+  # ============================================================================
+  # The storefront (BezgelorWorld.Storefront.Admin)
+  # ============================================================================
+
+  @doc "The storefront mode, `:paid | :free` (`config :bezgelor_world, :storefront_mode`)."
+  defdelegate store_mode, to: BezgelorWorld.Storefront.Admin, as: :mode
+
+  @doc "The store's category tree."
+  defdelegate store_categories, to: BezgelorWorld.Storefront.Admin, as: :categories
+
+  @doc "Offers with their sale state; see `BezgelorWorld.Storefront.Admin.offers/1`."
+  defdelegate store_offers(opts \\ []), to: BezgelorWorld.Storefront.Admin, as: :offers
+
+  @doc "The kinds of offer."
+  defdelegate store_kinds, to: BezgelorWorld.Storefront.Admin, as: :kinds
+
+  @doc "Change an offer's sale state, prices or flags."
+  defdelegate store_update_offer(offer_id, attrs, actor), to: BezgelorWorld.Storefront.Admin, as: :update_offer
+
+  @doc "Put an offer back to the catalog defaults."
+  defdelegate store_reset_offer(offer_id), to: BezgelorWorld.Storefront.Admin, as: :reset_offer
+
+  @doc "The store's purchase log."
+  defdelegate store_purchases(opts \\ []), to: BezgelorWorld.Storefront.Admin, as: :purchases
+
+  @doc "What was spent in the store, by currency and mode."
+  defdelegate store_totals, to: BezgelorWorld.Storefront.Admin, as: :totals
+
+  @doc "An account's daily login, Cosmic Reward Points and reward tiers."
+  defdelegate account_rewards(account_id), to: BezgelorWorld.Storefront.Admin
 end

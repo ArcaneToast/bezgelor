@@ -116,6 +116,9 @@ roles_config = [
       "stream.view",
       # Player-to-player trade log
       "trades.view",
+      # The storefront
+      "store.view",
+      "store.manage",
       # Chat moderation
       "chat.view_logs",
       "chat.mute",

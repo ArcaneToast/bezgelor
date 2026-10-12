@@ -216,5 +216,29 @@ defmodule BezgelorPortalWeb.Admin.AccountLayerTest do
       refute has_element?(view, "#item-form")
       refute html =~ "Read only"
     end
+
+    test "the Account tab lists the player's store purchases", %{conn: conn, admin: admin} do
+      character = character(admin)
+      offer = Enum.find(BezgelorWorld.Storefront.Catalog.offers(), &(&1.kind == :mount and &1.premium_price == 18))
+      {:ok, _, _} = BezgelorWorld.Account.Currencies.grant(admin.id, 11, 50, "gm")
+
+      {_, _} =
+        BezgelorWorld.Storefront.purchase(%{account_id: admin.id, character_id: character.id}, %{
+          offer_id: offer.id,
+          currency_id: 11,
+          price: 18.0,
+          category_id: offer.category_id,
+          quantity: 1,
+          character_id: 0,
+          friend_id: 0,
+          gift_name: ""
+        })
+
+      {:ok, view, _html} = live(conn, ~p"/characters/#{character.id}")
+      view |> element(".tab", "Account") |> render_click()
+
+      assert has_element?(view, "#store-purchases", offer.name)
+      refute has_element?(view, "#store-purchases", admin.email)
+    end
   end
 end
