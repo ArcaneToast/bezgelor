@@ -62,6 +62,8 @@ defmodule BezgelorWorld.DayOne.Bot do
             busy_until: nil,
             # Loot notifies not yet vacuumed.
             loot: [],
+            # Quest abilities on the tracker (ServerQuestSpellShortcut): %{{spell4_id, objective_id} => true}.
+            quest_spells: MapSet.new(),
             deaths: 0,
             visited_worlds: [],
             last_progress_ms: 0,
@@ -351,6 +353,17 @@ defmodule BezgelorWorld.DayOne.Bot do
     mine = Enum.filter(items, & &1.can_loot)
     s = %{s | report: Report.count(s.report, :loot_offered, length(mine))}
     if mine == [], do: s, else: %{s | loot: s.loot ++ [{owner, mine}]}
+  end
+
+  # A quest ability on, or off, the tracker (reason 2 = a quest objective).
+  defp handle_packet(s, {:server_quest_spell_shortcut, data}) do
+    {:ok, spell, r} = BezgelorProtocol.PacketReader.read_bits(BezgelorProtocol.PacketReader.new(data), 18)
+    {:ok, _reason, r} = BezgelorProtocol.PacketReader.read_bits(r, 3)
+    {:ok, source, r} = BezgelorProtocol.PacketReader.read_uint32(r)
+    {:ok, add, _} = BezgelorProtocol.PacketReader.read_bits(r, 1)
+    key = {spell, source}
+    s = %{s | report: Report.count(s.report, if(add == 1, do: :quest_abilities_granted, else: :quest_abilities_removed))}
+    %{s | quest_spells: if(add == 1, do: MapSet.put(s.quest_spells, key), else: MapSet.delete(s.quest_spells, key))}
   end
 
   defp handle_packet(s, {:server_spell_cast_result, data}) do
@@ -997,24 +1010,34 @@ defmodule BezgelorWorld.DayOne.Bot do
     end
   end
 
+  # SpellSuccess: the quest ability key (ClientCastObjectiveAbility) when the
+  # server put the spell on the tracker for this objective; a class ability of
+  # the action set otherwise (the Spell4 may be one of the player's own).
   defp do_objective(s, quest, objective, _index, {:spell, spell4_id, ids}) do
     base = spell_base(spell4_id)
 
-    case Enum.find_index(s.abilities, &(&1 == base)) do
-      nil ->
-        blocker(s, :spell_not_known, quest: quest.id, objective: objective.id, detail: "SpellSuccess needs Spell4 #{spell4_id} (base #{inspect(base)}), not in the ability list")
+    target =
+      case nearest_live(s, ids, 400.0) do
+        nil -> 0
+        c -> c.entity.guid
+      end
 
-      bag_index ->
-        target =
-          case nearest_live(s, ids, 400.0) do
-            nil -> 0
-            c -> c.entity.guid
-          end
+    cond do
+      MapSet.member?(s.quest_spells, {spell4_id, objective.id}) ->
+        s = if target != 0, do: approach(s, creature(s, target)), else: s
+        s = %{s | report: Report.count(s.report, :quest_ability_casts)}
+        s = send_msg(s, :client_cast_objective_ability, Wire.cast_objective_ability(s.seq, spell4_id, target))
+        {s, _} = pump(s, 2_600)
+        s
 
+      bag_index = Enum.find_index(s.abilities, &(&1 == base)) ->
         s = if target != 0, do: approach(s, creature(s, target)), else: s
         s = cast(s, bag_index, target)
         {s, _} = pump(s, 2_000)
         s
+
+      true ->
+        blocker(s, :spell_not_known, quest: quest.id, objective: objective.id, detail: "SpellSuccess needs Spell4 #{spell4_id} (base #{inspect(base)}): not on the quest tracker, not in the ability list")
     end
   end
 

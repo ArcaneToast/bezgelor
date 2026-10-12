@@ -336,8 +336,9 @@ defmodule BezgelorWorld.DayOne.Knowledge do
       {kind, ids} when kind in [:kill, :activate, :talk] ->
         if spawned?.(ids), do: nil, else: "objective #{o.id} (type #{o.type}): #{inspect(Enum.take(ids, 4))} have no spawn the server makes"
 
-      {:spell, spell, _} ->
-        "objective #{o.id}: SpellSuccess #{spell} (a quest ability the client gets from elsewhere)"
+      # Quest abilities are put on the tracker by the server (Quest.Abilities).
+      {:spell, _spell, _} ->
+        nil
 
       {:event, data} ->
         "objective #{o.id}: CompleteEvent #{data}"

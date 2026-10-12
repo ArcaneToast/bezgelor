@@ -107,6 +107,29 @@ defmodule BezgelorWorld.Handler.QuestHandler do
     end
   end
 
+  defmodule CastObjectiveAbility do
+    @moduledoc """
+    ClientCastObjectiveAbility (0x009D): the quest ability key. NexusForever
+    has the message and no handler; the zone casts the spell if a quest
+    objective of the player calls for it (`BezgelorWorld.Quest.Abilities`).
+    """
+    @behaviour BezgelorProtocol.Handler
+
+    alias BezgelorProtocol.Packets.World.ClientCastObjectiveAbility
+    alias BezgelorWorld.Handler.QuestHandler
+
+    @impl true
+    def handle(payload, state) do
+      QuestHandler.dispatch(ClientCastObjectiveAbility, payload, state, fn zone, guid, packet ->
+        ZoneInstance.cast_objective_ability(zone, guid, %{
+          spell4_id: packet.spell4_id,
+          target_id: packet.target_unit_id,
+          client_cast_id: packet.client_cast_id
+        })
+      end)
+    end
+  end
+
   @doc false
   # ClientQuestShare / ClientQuestShareResult (read with ClientGroup's readers).
   def dispatch_share(opcode, payload, state, fun) do

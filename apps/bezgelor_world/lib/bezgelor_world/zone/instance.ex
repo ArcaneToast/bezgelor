@@ -347,6 +347,14 @@ defmodule BezgelorWorld.Zone.Instance do
   def quest_share_result({zone_id, instance_id}, guid, quest_id, accept),
     do: GenServer.cast(via_tuple(zone_id, instance_id), {:quest_share_result, guid, quest_id, accept})
 
+  @doc """
+  ClientCastObjectiveAbility: cast a quest ability (`request` has `:spell4_id`,
+  `:target_id`, `:client_cast_id`); refused unless the quest log calls for it
+  (`BezgelorWorld.Quest.Abilities`).
+  """
+  def cast_objective_ability({zone_id, instance_id}, guid, request),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:cast_objective_ability, guid, request})
+
   @doc "ClientQuestAbandon."
   def quest_abandon({zone_id, instance_id}, guid, quest_id),
     do: GenServer.cast(via_tuple(zone_id, instance_id), {:quest_abandon, guid, quest_id})
@@ -1122,6 +1130,24 @@ defmodule BezgelorWorld.Zone.Instance do
 
       {:ignore, state} ->
         {:noreply, state}
+    end
+  end
+
+  def handle_cast({:cast_objective_ability, guid, %{spell4_id: spell4_id} = request}, state) do
+    info = state.player_info[guid]
+    allowed = info != nil and PlayerQuests.quest_ability?(info, spell4_id)
+
+    Bezgelor.Events.emit(:quest_ability_cast, %{
+      character_id: get_in(state.player_info, [guid, :character, :id]),
+      spell4_id: spell4_id,
+      allowed: allowed
+    })
+
+    if allowed do
+      handle_cast({:cast_spell, guid, request}, state)
+    else
+      Logger.warning("[Quest] Player #{guid} cast #{spell4_id} as a quest ability but no objective calls for it")
+      {:noreply, state}
     end
   end
 

@@ -422,7 +422,8 @@ defmodule BezgelorWorld.Quest.QuestLog do
   # Achieved quests don't progress.
   defp quest_objective_update(quest, _info, _match?, _progress_fun), do: {quest, []}
 
-  defp can_update?(quest, info, objective, index) do
+  @doc "Whether objective `index` can progress: a sequential objective waits for those before it."
+  def can_update?(quest, info, objective, index) do
     if Info.sequential?(objective) do
       info.objectives
       |> Enum.take(index)

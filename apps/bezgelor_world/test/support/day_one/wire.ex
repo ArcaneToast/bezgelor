@@ -68,6 +68,18 @@ defmodule BezgelorWorld.DayOne.Wire do
     |> PacketWriter.to_binary()
   end
 
+  @doc "ClientCastObjectiveAbility: ClientSpellCastUniqueId u32, Spell4Id 18 bits, TargetUnitId u32, a 96-bit position."
+  def cast_objective_ability(cast_id, spell4_id, target) do
+    PacketWriter.new()
+    |> PacketWriter.write_uint32(cast_id)
+    |> PacketWriter.write_bits(spell4_id, 18)
+    |> PacketWriter.write_uint32(target)
+    |> PacketWriter.write_bits(0, 32)
+    |> PacketWriter.write_bits(0, 32)
+    |> PacketWriter.write_bits(0, 32)
+    |> PacketWriter.to_binary()
+  end
+
   @doc "ClientEntitySelect: UnitId u32."
   def entity_select(unit), do: <<unit::little-32>>
 

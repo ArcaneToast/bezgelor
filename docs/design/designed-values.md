@@ -695,6 +695,24 @@ table or NF data has drop rates) and **to tune**.
   ignores `data` for ActivateEntity; "By Leaps and Bounds" (5076) names a
   deleted creature in `data`. Where: `quest/objective_rules.ex`. Status:
   client-derived (found by the day-one run).
+- **Quest abilities (#92): every unfinished SpellSuccess objective of an
+  Accepted quest puts its spell on the quest tracker** with
+  ServerQuestSpellShortcut (reason 2, source = the QuestObjective id), and
+  takes it off when the objective is done or the quest ends; sequential
+  objectives show theirs when those before are done. ClientCastObjectiveAbility
+  (the `CastObjectiveAbility` key) casts it, and only if an objective calls for
+  it. Basis: no client table says how the player gets these spells (none of
+  the 123 SpellSuccess spells is in a Creature2, Item2, ItemSpecial or Quest2
+  column; few are in an ActionBarShortcutSet), but the client's handler for
+  0x0176 (0x1403b9fb0) files the spell under (spell, reason, source), fires
+  `AddSpellShortcut`, and the quest tracker draws the "Use quest ability"
+  button with that key; reason 1/2 are a quest/objective by the handler's
+  lookups. The reason (objective rather than quest) and the moment (while the
+  objective is open) are our choice. NF has both messages and no code for
+  them. Where: `quest/abilities.ex`, `zone/player_quests.ex`
+  (`sync_quest_abilities`), `handler/quest_handler.ex` `CastObjectiveAbility`.
+  Status: designed, client check pending (is the button drawn, does the key
+  cast?).
 
 ## Paths
 
