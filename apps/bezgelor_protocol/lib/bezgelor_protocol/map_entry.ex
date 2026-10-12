@@ -88,16 +88,11 @@ defmodule BezgelorProtocol.MapEntry do
     # same properties when the player enters).
     entity_spawn =
       entity_spawn(character, spawn, Enum.filter(items, &(&1.container_type == :equipped)))
-
     settings = Map.get(spawn, :instance) || %{}
-    # In a residence: its residences, plots and decor follow the player packets
-    # (NexusForever ResidenceMapInstance.AddEntity).
+    # ServerHousingBasics and ServerHousingNeighbours; in a residence, its
+    # residences, plots, decor and the housing bar (BezgelorWorld.Housing.Login).
     housing = BezgelorWorld.Housing.Login.packets(character, spawn)
 
-    # ServerHousingBasics (the player's residence: the House recall entry)
-    # and ServerHousingNeighbours (BezgelorWorld.Housing.Login).
-    # The costumes and the account's unlocked costume items come before ServerPlayerCreate.
-    # Pet flair, account currencies, reward properties and the account inventory follow.
     packets =
       [
         {:server_world_enter, encode(ServerWorldEnter.from_spawn(spawn))},
@@ -105,8 +100,7 @@ defmodule BezgelorProtocol.MapEntry do
         # settings, IgnoreDuelRequests (GameLib.IsIgnoringDuelRequests).
         {:server_character_flags_updated,
          encode(%ServerCharacterFlagsUpdated{flags: Map.get(character, :flags) || 0})},
-        {:server_entity_create,
-         encode(ServerEntityCreate.from_character(character, entity_spawn))},
+        {:server_entity_create, encode(ServerEntityCreate.from_character(character, entity_spawn))},
         {:server_set_unit_path_type,
          encode(%ServerSetUnitPathType{unit_id: player_guid, path: character.active_path || 0})},
         {:server_player_changed, encode(%ServerPlayerChanged{guid: player_guid, unknown1: 1})},
@@ -116,18 +110,19 @@ defmodule BezgelorProtocol.MapEntry do
       ] ++
         housing.basics ++
         [
-          # The instance's difficulty, prime level and flags (level scaling);
-          # zeros in the open world (NexusForever always sends zeros).
-          {:server_instance_settings,
-           encode(%ServerInstanceSettings{
-             difficulty: Map.get(settings, :difficulty, 0),
-             prime_level: Map.get(settings, :prime_level, 0),
-             flags: Map.get(settings, :flags, 0),
-             client_entity_send_update_interval: 125
-           })},
-          {:server_movement_control,
-           encode(%ServerMovementControl{ticket: 1, immediate: true, unit_id: player_guid})}
-        ] ++
+        # The instance's difficulty, prime level and flags (level scaling);
+        # zeros in the open world (NexusForever always sends zeros).
+        {:server_instance_settings,
+         encode(%ServerInstanceSettings{
+           difficulty: Map.get(settings, :difficulty, 0),
+           prime_level: Map.get(settings, :prime_level, 0),
+           flags: Map.get(settings, :flags, 0),
+           client_entity_send_update_interval: 125
+         })},
+        {:server_movement_control,
+         encode(%ServerMovementControl{ticket: 1, immediate: true, unit_id: player_guid})}
+      ] ++
+        # The costumes and the account's unlocked costume items come before ServerPlayerCreate.
         account_packets(BezgelorWorld.Account.Login.before_player_create(character)) ++
         [
           {:server_player_create,
@@ -144,6 +139,7 @@ defmodule BezgelorProtocol.MapEntry do
           {:server_titles, encode(titles(character.id))}
         ] ++
         AbilityPackets.initial_packets(character, cooldowns, spec) ++
+        # Pet flair, account currencies, reward properties and the account inventory follow.
         account_packets(BezgelorWorld.Account.Login.after_player_create(character)) ++
         [
           # The bank bag slots the bank window unlocks (GameLib.GetNumBankBagSlots). Last, so
@@ -154,7 +150,10 @@ defmodule BezgelorProtocol.MapEntry do
                BezgelorWorld.Bank.bag_slots(Map.get(character, :bank_slots_bought) || 0)
              )
            )}
-        ] ++ housing.residence
+        ] ++
+        # A residence's state goes with the map entry: the client keeps a housing
+        # world's loading screen until it has it (NexusForever ResidenceMapInstance.AddEntity).
+        housing.residence
 
     session_data =
       Map.merge(state.session_data, %{
