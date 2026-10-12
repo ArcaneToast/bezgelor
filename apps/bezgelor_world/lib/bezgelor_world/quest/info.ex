@@ -276,6 +276,27 @@ defmodule BezgelorWorld.Quest.Info do
       Map.get(objective, :locations, []) == []
   end
 
+  # QuestObjectiveType: CollectItem (data = item), ObtainSchematic (data = a tradeskill
+  # schematic: the player must hold what it makes; "Obtain ... for the Logistic Officers").
+  @collect_item 4
+  @obtain_schematic 38
+
+  @doc """
+  The item a CollectItem or ObtainSchematic objective wants the player to hold
+  (the schematic's output for the latter), or nil for other objectives.
+  """
+  @spec collect_item(objective()) :: non_neg_integer() | nil
+  def collect_item(%{type: @collect_item, data: item_id}), do: item_id
+
+  def collect_item(%{type: @obtain_schematic, data: schematic_id}) do
+    case BezgelorData.Tradeskills.schematic(schematic_id) do
+      %{item2IdOutput: item} when item != 0 -> item
+      _ -> nil
+    end
+  end
+
+  def collect_item(_), do: nil
+
   @doc "The progress at which the objective is complete."
   def max_progress(objective), do: if(dynamic?(objective), do: 1000, else: objective.count)
 

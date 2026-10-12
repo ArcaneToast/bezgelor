@@ -205,7 +205,7 @@ defmodule BezgelorWorld.Tradeskills.FlowTest do
       assert Tradeskills.modifiers(cid) == []
       Db.put_tradeskill(cid, @weaponsmith, %{active: true})
 
-      {:ok, _} = BezgelorDb.Inventory.modify_currency(cid, :gold, 1_000)
+      {:ok, _} = BezgelorDb.Inventory.modify_currency(cid, :crafting_vouchers, 1_000)
       assert {:ok, packets} = Tradeskills.reset_talents(c, @weaponsmith)
       assert %P.ServerProfessionModifiers{modifiers: []} = Enum.find(packets, &match?(%P.ServerProfessionModifiers{}, &1))
       assert Tradeskills.modifiers(cid) == []
@@ -314,10 +314,15 @@ defmodule BezgelorWorld.Tradeskills.FlowTest do
       assert {:ok, [%P.ServerProfessionUpdate{profession: %{talents: [360 | _]}} = u, %P.ServerProfessionModifiers{}]} = Tradeskills.pick_talent(c, @weaponsmith, 360)
       encodes!([u])
       assert {:error, :insufficient_funds} = Tradeskills.reset_talents(c, @weaponsmith)
-      {:ok, _} = BezgelorDb.Inventory.modify_currency(cid, :gold, 150)
+      # Resetting costs crafting vouchers (the tier's respecCost: 100 for the Weaponsmith's first tier)
+      {:ok, _} = BezgelorDb.Inventory.modify_currency(cid, :gold, 10_000)
+      assert {:error, :insufficient_funds} = Tradeskills.reset_talents(c, @weaponsmith)
+      {:ok, _} = BezgelorDb.Inventory.modify_currency(cid, :crafting_vouchers, 150)
       assert {:ok, packets} = Tradeskills.reset_talents(c, @weaponsmith)
       encodes!(packets)
-      assert BezgelorDb.Inventory.get_currency(cid, :gold) == 50
+      assert Enum.any?(packets, &match?(%BezgelorProtocol.Packets.World.ServerCombatReward{stat: 3, new_value: 50}, &1))
+      assert BezgelorDb.Inventory.get_currency(cid, :crafting_vouchers) == 50
+      assert BezgelorDb.Inventory.get_currency(cid, :gold) == 10_000
       assert %{talents: []} = Enum.find(Tradeskills.list(cid), &(&1.tradeskill_id == @weaponsmith))
     end
   end

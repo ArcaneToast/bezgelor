@@ -34,6 +34,7 @@ defmodule BezgelorWorld.Tradeskills do
   require Logger
 
   @currency_credits 1
+  @currency_vouchers 4
 
   # -- reads -----------------------------------------------------------------------
 
@@ -214,14 +215,16 @@ defmodule BezgelorWorld.Tradeskills do
     end
   end
 
-  defp pay(cid, cost, reason \\ :tradeskill_relearn)
-  defp pay(_cid, 0, _reason), do: {:ok, []}
+  # Pay in credits (:gold, CurrencyType 1) or crafting vouchers (CurrencyType 4).
+  defp pay(cid, cost, reason \\ :tradeskill_relearn, field \\ :gold, currency_type \\ @currency_credits)
+  defp pay(_cid, 0, _reason, _field, _type), do: {:ok, []}
 
-  defp pay(cid, cost, reason) do
-    case BezgelorDb.Inventory.modify_currency(cid, :gold, -cost) do
+  defp pay(cid, cost, reason, field, currency_type) do
+    case BezgelorDb.Inventory.modify_currency(cid, field, -cost) do
       {:ok, currency} ->
-        BezgelorWorld.EconomyEvents.currency(cid, @currency_credits, -cost, currency.gold, reason)
-        {:ok, [ServerCombatReward.currency(@currency_credits, currency.gold)]}
+        balance = Map.fetch!(currency, field)
+        BezgelorWorld.EconomyEvents.currency(cid, currency_type, -cost, balance, reason)
+        {:ok, [ServerCombatReward.currency(currency_type, balance)]}
 
       {:error, :insufficient_funds} ->
         {:error, :insufficient_funds}
@@ -295,14 +298,19 @@ defmodule BezgelorWorld.Tradeskills do
     end
   end
 
-  @doc "ClientTradeskillResetTalents: `{:ok, packets}` or `{:error, reason}`."
+  @doc """
+  ClientTradeskillResetTalents: `{:ok, packets}` or `{:error, reason}`. A reset
+  costs the highest picked tier's `respecCost` in **crafting vouchers** (the
+  client's work order text: "crafting vouchers are used to reset tradeskill
+  talents"; work orders give them).
+  """
   @spec reset_talents(map(), non_neg_integer()) :: {:ok, [struct()]} | {:error, atom()}
   def reset_talents(%{id: cid}, tradeskill_id) do
     with %{} = entry <- Enum.find(list(cid), &(&1.tradeskill_id == tradeskill_id)) || {:error, :not_known},
-         {:ok, entry, cost} <- Rules.reset_talents(entry, BezgelorDb.Inventory.get_currency(cid, :gold)),
-         {:ok, currency_packets} <- pay(cid, cost, :tradeskill_respec) do
+         {:ok, entry, cost} <- Rules.reset_talents(entry, BezgelorDb.Inventory.get_currency(cid, :crafting_vouchers)),
+         {:ok, currency_packets} <- pay(cid, cost, :tradeskill_respec, :crafting_vouchers, @currency_vouchers) do
       Db.put_tradeskill(cid, tradeskill_id, %{talents: []})
-      Logger.info("[Tradeskill] Character #{cid} reset #{Data.name(tradeskill_id)} talents (#{cost})", character_id: cid)
+      Logger.info("[Tradeskill] Character #{cid} reset #{Data.name(tradeskill_id)} talents (#{cost} vouchers)", character_id: cid)
       Events.emit(:tradeskill_talents_reset, %{character_id: cid, tradeskill_id: tradeskill_id, cost: cost})
       {:ok, currency_packets ++ [%P.ServerProfessionUpdate{profession: Rules.profession(entry)}, modifiers_packet(cid)]}
     else

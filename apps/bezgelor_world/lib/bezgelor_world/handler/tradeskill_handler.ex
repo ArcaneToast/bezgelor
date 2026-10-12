@@ -99,8 +99,12 @@ defmodule BezgelorWorld.Handler.TradeskillHandler do
   end
 
   @doc false
-  def run(ctx, :client_tradeskill_learn, %{learn: learn, drop: drop}),
-    do: Tradeskills.learn(ctx.character, learn, drop)
+  def run(ctx, :client_tradeskill_learn, %{learn: learn, drop: drop}) do
+    with {:ok, _} = ok <- Tradeskills.learn(ctx.character, learn, drop) do
+      BezgelorWorld.Tradeskills.QuestHooks.learned(ctx.session)
+      ok
+    end
+  end
 
   def run(ctx, :client_tradeskill_pick_talent, %{tradeskill_id: ts, bonus_id: bonus}),
     do: Tradeskills.pick_talent(ctx.character, ts, bonus)

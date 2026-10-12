@@ -2403,8 +2403,9 @@ prerequisites, the satchel stack limit 250 of RewardPropertyPremiumModifier
   crafting station** (no engraving station or Master Craftsman is spawned).
   Where: `Crafting.station_ok?/3`. Status: designed.
 - **A talent reset costs the respecCost of the highest talent tier picked**
-  (the client asks the server for the cost; the table gives one per tier).
-  Where: `Tradeskills.Rules.reset_talents/2`. Status: designed.
+  (the client asks the server for the cost; the table gives one per tier), in
+  Crafting Vouchers (see "Work orders"). Where: `Tradeskills.Rules.reset_talents/2`.
+  Status: derived.
 - **A talent pick's tier is the one holding the picked bonus**; the
   message's tier number is not trusted. Where:
   `Tradeskills.Rules.pick_talent/2`. Status: designed.
@@ -2567,6 +2568,35 @@ schematics (their cost in credits is not charged).
   conversion is not known. Status: open; client check.
 - **Set bonuses of set runes are not modelled** (ItemSetBonus); installed runes
   give their own properties while the item is equipped. Status: open.
+
+### Work orders: tradeskill quests (#115)
+
+Research: `docs/research/2026-10-11-crafting.md`, section 12. Work orders are
+the 681 Quest2 rows of category 53 (type 5), 567 of them daily; the quest
+system already offers (Creature2 givers: the Work Order Boards and officers),
+repeats and rewards them. Added: the objective and reward types they need.
+
+- **Reward type 4 is tradeskill XP**: objectId a TradeskillTier (its
+  tradeskill gets the XP), objectAmount the XP; reward type 3 with currency 4
+  is Crafting Vouchers. Basis: the rows (objectId 34 is Technologist tier 1,
+  amounts 100 to 316) and the client text "fill work orders to gain
+  experience and crafting vouchers". An inactive tradeskill gets nothing.
+  Where: `Quest.QuestLog.reward_entry/1`, `Zone.PlayerQuests`. Status:
+  derived.
+- **ObtainSchematic (38) counts the schematic's output item in the bags,
+  like CollectItem, and the turn-in takes the items.** Basis: the objective
+  text "Obtain (schematic) for (NPC)"; the CollectItem rule. Where:
+  `Quest.Info.collect_item/1`. Status: derived.
+- **CraftSchematic (33) advances on each craft of the schematic (or the
+  variant made); LearnTradeskill (37) on learning one.** Where:
+  `Tradeskills.QuestHooks`. Status: derived.
+- **Objective type 31 (257 objectives, 150 quests, no text) is not driven**:
+  those quests cannot progress. Status: open; client check.
+- **Resetting talents costs Crafting Vouchers, the tier's respecCost**
+  (100 to 12,800), not credits. Basis: the work order text "crafting
+  vouchers are used to reset tradeskill talents"; the client takes the
+  money type from the cost it computes. Where: `Tradeskills.reset_talents/2`.
+  Status: derived; client check (that the reset window shows vouchers).
 
 ## Marketplace: commodity exchange (CX) and auction house (AH)
 

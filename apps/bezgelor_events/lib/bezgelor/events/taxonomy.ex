@@ -392,7 +392,7 @@ defmodule Bezgelor.Events.Taxonomy do
      subject: :tradeskill, doc: "A tradeskill reached a new tier. `tier`, `xp`."},
     {:tradeskill_xp_gained, "tradeskill.xp_gained", :progression, :rollup,
      rollup: [kind: :counter, scopes: [:character, :global], fields: [:amount]],
-     doc: "Tradeskill XP earned. `tradeskill_id`, `amount`, `source` (craft, harvest, fail)."},
+     doc: "Tradeskill XP earned. `tradeskill_id`, `amount`, `source` (craft, harvest, fail, quest)."},
     {:tradeskill_schematic_learned, "tradeskill.schematic_learned", :progression, :event,
      subject: :schematic, doc: "A schematic was taught or discovered. `tradeskill_id`, `how` (taught, discovered, admin)."},
     {:tradeskill_talent_picked, "tradeskill.talent_picked", :progression, :event,

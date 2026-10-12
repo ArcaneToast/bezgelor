@@ -192,9 +192,10 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     wanted =
       for {_quest, info_q} <- accepted_quests(log(info)),
           o <- info_q.objectives,
-          o.type == @collect_item and (item_ids == :all or o.data in item_ids),
+          item = Info.collect_item(o),
+          item != nil and (item_ids == :all or item in item_ids),
           uniq: true,
-          do: o.data
+          do: item
 
     case {wanted, character_id(info)} do
       {[], _} ->
@@ -208,7 +209,7 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
 
         Enum.reduce(wanted, {info, []}, fn item_id, {info, out} ->
           count = Inventory.item_count(model, item_id)
-          match? = fn _q, o -> o.type == @collect_item and o.data == item_id end
+          match? = fn _q, o -> Info.collect_item(o) == item_id end
           {info, more} = run(info, :collect, item_id, QuestLog.objective_set(log(info), match?, count))
           {info, out ++ more}
         end)
@@ -400,7 +401,7 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   defp quest_accepted(info, quest_id) do
     case Info.get(quest_id) do
       {:ok, info_q} ->
-        items = for o <- info_q.objectives, o.type == @collect_item, do: o.data
+        items = for o <- info_q.objectives, item = Info.collect_item(o), item != nil, do: item
         {info, out} = if items == [], do: {info, []}, else: items_changed(info, items)
 
         # Reputation objectives start at the standing the player already has:
@@ -689,6 +690,17 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     packets = BezgelorWorld.Quest.ItemRewards.handle(kind, character_id(info), item_id, count)
     {info, more} = items_changed(info, [item_id])
     {info, Enum.map(packets, &player/1) ++ more}
+  end
+
+  # Tradeskill XP (a work order's reward): the tier's tradeskill gets it when the character has it active.
+  defp perform(info, {:tradeskill_xp, tier_id, amount}) do
+    with id when is_integer(id) <- character_id(info),
+         %{tradeSkillId: tradeskill_id} <- BezgelorData.Tradeskills.tier_row(tier_id) do
+      {_gained, packets} = BezgelorWorld.Tradeskills.award_xp(id, tradeskill_id, amount, :quest)
+      {info, Enum.map(packets, &player/1)}
+    else
+      _ -> {info, []}
+    end
   end
 
   # Quest2 reputation rewards (Info.reward_reputations): the tracker applies them.

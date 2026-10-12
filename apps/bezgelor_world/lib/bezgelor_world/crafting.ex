@@ -446,7 +446,11 @@ defmodule BezgelorWorld.Crafting do
     result = Map.get(order, :result, :pass)
 
     # Crafted items count for the tradeskill achievements (type 35); a failed craft's scrap does not
-    if output_item != 0 and result == :pass, do: BezgelorWorld.Progress.publish(cid, {:craft, output_item, output_count})
+    if output_item != 0 and result == :pass do
+      BezgelorWorld.Progress.publish(cid, {:craft, output_item, output_count})
+      # Tradeskill quests (CraftSchematic, ObtainSchematic, CollectItem objectives)
+      BezgelorWorld.Tradeskills.QuestHooks.crafted(Map.get(ctx, :session, %{}), order.base.id, order.schematic.id, order.count)
+    end
 
     finish = Map.get(order, :finish)
     discovery_packets = discover(cid, finish)
