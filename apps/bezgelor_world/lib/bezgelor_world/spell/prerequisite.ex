@@ -279,8 +279,10 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   # OtherPrerequisite: another entry met, or not met with NotEqual. The client
   # (FUN_1404a2100, case 11) negates only for comparison 2 and reads every other
   # comparison, 0 included (22 rows), as Equal; NexusForever fails those.
-  defp condition_met?({@type_other_prerequisite, @not_equal, id, _value}, unit), do: not met?(id, unit)
-  defp condition_met?({@type_other_prerequisite, _comparison, id, _value}, unit), do: met?(id, unit)
+  # A nested id that names no row (0 in 2457, 2461, ...) is not met: the client
+  # looks it up and fails, where met?/2 treats 0 as "no prerequisite".
+  defp condition_met?({@type_other_prerequisite, @not_equal, id, _value}, unit), do: not nested_met?(id, unit)
+  defp condition_met?({@type_other_prerequisite, _comparison, id, _value}, unit), do: nested_met?(id, unit)
 
   # QuestState: the quest's state equal / not equal to the value. Needs the
   # player's quest log on the unit (`:quests`, a `BezgelorWorld.Quest.QuestLog`).
@@ -327,6 +329,9 @@ defmodule BezgelorWorld.Spell.Prerequisite do
     Logger.debug("Unhandled prerequisite type #{type}")
     :unhandled
   end
+
+  defp nested_met?(id, _unit) when id in [0, nil], do: false
+  defp nested_met?(id, unit), do: met?(id, unit)
 
   defp client_quest_state(state) when state in [1, 2, 3], do: state
   defp client_quest_state(_state), do: 0
