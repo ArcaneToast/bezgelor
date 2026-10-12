@@ -79,7 +79,8 @@ defmodule BezgelorWorld.Script.EncounterSpec do
     * `{"despawn": "adds"}` (a tag) or `{"despawn": "self"}`
     * `{"signal": "map", "name": "boss_reset"}` (to the zone's map scripts)
     * `{"flags": {"invulnerable": true, "passive": false, "stationary": true}}`
-    * `{"interrupt_armor": n}`, `{"threat_reset": true}`
+    * `{"interrupt_armor": n}`, `{"threat_reset": true}`, `{"damage_scale": x}` (its damage
+      multiplier, absolute: a soft enrage)
     * `{"public_event": "advance", "event": id, "objective": id, "amount": 1}`,
       `{"public_event": "complete", "event": id, "result": "success"}`
 
@@ -405,6 +406,7 @@ defmodule BezgelorWorld.Script.EncounterSpec do
       Map.has_key?(a, "flags") -> [{:set_flags, :self, Map.new(a["flags"], fn {k, v} -> {String.to_atom(k), v} end)}]
       Map.has_key?(a, "interrupt_armor") -> [{:set_interrupt_armor, :self, a["interrupt_armor"]}]
       Map.has_key?(a, "threat_reset") -> [{:threat_reset, :self}]
+      Map.has_key?(a, "damage_scale") -> [{:set_damage_scale, :self, a["damage_scale"] / 1}]
       Map.has_key?(a, "public_event") -> [public_event_action(a)]
       # (the target is resolved by the encounter when the ability fires)
       Map.has_key?(a, "fixate") ->

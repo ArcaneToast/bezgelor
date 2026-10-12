@@ -53,7 +53,8 @@ defmodule BezgelorWorld.Loot.Profile do
     case Store.get(:creatures, creature_id) do
       {:ok, creature} ->
         difficulty_id = Map.get(creature, :difficulty_id) || 0
-        family = Loot.family_for_model(Map.get(creature, :model_info_id))
+        {rank, group} = rank_group(difficulty_id)
+        family = Loot.family_for_model(Map.get(creature, :model_info_id)) || fallback_family(creature, rank)
 
         body =
           cond do
@@ -61,8 +62,6 @@ defmodule BezgelorWorld.Loot.Profile do
             family -> get_in(Loot.family(family) || %{}, [:body])
             true -> nil
           end
-
-        {rank, group} = rank_group(difficulty_id)
 
         %__MODULE__{
           creature_id: creature_id,
@@ -82,6 +81,16 @@ defmodule BezgelorWorld.Loot.Profile do
         nil
     end
   end
+
+  # Designed: a ranked creature whose Creature2 row names no model (model_info_id 0: the Torine
+  # sisters of the Sanctuary of the Swordmaiden, Shallaos, Rayna, Selene, Torian, Moldjaw, the
+  # swordmaidens) is a humanoid for loot, so that dungeon bosses and trash drop something;
+  # objects (no rank) still drop nothing. docs/design/designed-values.md ("Loot").
+  defp fallback_family(creature, rank) when rank != nil do
+    if Map.get(creature, :model_info_id) in [nil, 0], do: "humanoid"
+  end
+
+  defp fallback_family(_creature, _rank), do: nil
 
   @doc "`{rank, group}` of a Creature2Difficulty id, `{nil, nil}` for 0 or unknown."
   @spec rank_group(non_neg_integer()) :: {atom() | nil, atom() | nil}
