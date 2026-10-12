@@ -14,8 +14,8 @@ defmodule BezgelorData.AchievementIndexTest do
     assert AchievementIndex.count() > 1000
     # nothing is a guild achievement
     assert Enum.all?(all, &(Bitwise.band(&1.flags, 4) == 0))
-    # nothing of an unreachable type
-    refute Enum.any?(all, &(&1.type_id in [12, 35, 87]))
+    # nothing of an unreachable type (35, craft an item, is implemented by tradeskills)
+    refute Enum.any?(all, &(&1.type_id in [12, 87]))
   end
 
   test "a creature kill finds its achievement by creature id" do
