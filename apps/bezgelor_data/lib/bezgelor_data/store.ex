@@ -82,12 +82,22 @@ defmodule BezgelorData.Store do
     :item_housing_decor,
     :character_titles,
     :character_title_categories,
-    :tradeskill_professions,
+    # Tradeskills, crafting and gathering (client tables, BezgelorData.Tradeskills)
+    :tradeskills,
+    :tradeskill_tiers,
     :tradeskill_schematics,
-    :tradeskill_talents,
     :tradeskill_additives,
-    :tradeskill_nodes,
-    :tradeskill_work_orders,
+    :tradeskill_catalysts,
+    :tradeskill_catalyst_orderings,
+    :tradeskill_talent_tiers,
+    :tradeskill_bonuses,
+    :tradeskill_harvesting_infos,
+    :tradeskill_materials,
+    :tradeskill_material_categories,
+    :tradeskill_proficiencies,
+    :tradeskill_achievement_rewards,
+    :item_tradeskill,
+    :tradeskill_creatures,
     # Public events (client tables)
     :public_events,
     :public_event_objectives,
@@ -189,8 +199,6 @@ defmodule BezgelorData.Store do
     # Prerequisites
     :prerequisites,
     # Loot data
-    # Harvest node loot
-    :harvest_loot,
     # Character creation templates
     :character_creations,
     # Character customization (label/value -> slot/displayId mapping)
@@ -290,10 +298,7 @@ defmodule BezgelorData.Store do
   # Secondary index tables for efficient lookups by foreign key
   # Maps: foreign_key_value -> [primary_id, ...]
   @index_tables [
-    :schematics_by_profession,
-    :talents_by_profession,
-    :nodes_by_profession,
-    :work_orders_by_profession,
+    :schematics_by_tradeskill,
     :public_events_by_world,
     :public_event_objectives_by_event,
     # Quest indexes
@@ -487,144 +492,10 @@ defmodule BezgelorData.Store do
     GenServer.call(__MODULE__, :reload)
   end
 
-  # Tradeskill-specific queries
-
-  @doc """
-  Get a profession by ID.
-  """
-  @spec get_profession(non_neg_integer()) :: {:ok, map()} | :error
-  def get_profession(id), do: get(:tradeskill_professions, id)
-
-  @doc """
-  Get all professions of a specific type.
-  """
-  @spec get_professions_by_type(atom()) :: [map()]
-  def get_professions_by_type(type) when type in [:crafting, :gathering] do
-    type_str = Atom.to_string(type)
-
-    list(:tradeskill_professions)
-    |> Enum.filter(fn p -> p.type == type_str end)
-  end
-
-  @doc """
-  Get a schematic by ID.
-  """
-  @spec get_schematic(non_neg_integer()) :: {:ok, map()} | :error
-  def get_schematic(id), do: get(:tradeskill_schematics, id)
-
-  @doc """
-  Get all schematics for a profession.
-
-  Uses secondary index for O(1) lookup instead of scanning all schematics.
-  """
-  @spec get_schematics_for_profession(non_neg_integer()) :: [map()]
-  def get_schematics_for_profession(profession_id) do
-    ids = lookup_index(:schematics_by_profession, profession_id)
-    fetch_by_ids(:tradeskill_schematics, ids)
-  end
-
-  @doc """
-  Get schematics available at a skill level.
-  """
-  @spec get_available_schematics(non_neg_integer(), non_neg_integer()) :: [map()]
-  def get_available_schematics(profession_id, skill_level) do
-    list(:tradeskill_schematics)
-    |> Enum.filter(fn s ->
-      s.profession_id == profession_id and s.min_level <= skill_level
-    end)
-  end
-
-  @doc """
-  Get a talent by ID.
-  """
-  @spec get_talent(non_neg_integer()) :: {:ok, map()} | :error
-  def get_talent(id), do: get(:tradeskill_talents, id)
-
-  @doc """
-  Get all talents for a profession.
-
-  Uses secondary index for O(1) lookup instead of scanning all talents.
-  """
-  @spec get_talents_for_profession(non_neg_integer()) :: [map()]
-  def get_talents_for_profession(profession_id) do
-    ids = lookup_index(:talents_by_profession, profession_id)
-
-    fetch_by_ids(:tradeskill_talents, ids)
-    |> Enum.sort_by(fn t -> {t.tier, t.id} end)
-  end
-
-  @doc """
-  Get an additive by ID.
-  """
-  @spec get_additive(non_neg_integer()) :: {:ok, map()} | :error
-  def get_additive(id), do: get(:tradeskill_additives, id)
-
-  @doc """
-  Get additive by item ID.
-  """
-  @spec get_additive_by_item(non_neg_integer()) :: {:ok, map()} | :error
-  def get_additive_by_item(item_id) do
-    case Enum.find(list(:tradeskill_additives), fn a -> a.item_id == item_id end) do
-      nil -> :error
-      additive -> {:ok, additive}
-    end
-  end
-
-  @doc """
-  Get a node type by ID.
-  """
-  @spec get_node_type(non_neg_integer()) :: {:ok, map()} | :error
-  def get_node_type(id), do: get(:tradeskill_nodes, id)
-
-  @doc """
-  Get all node types for a profession.
-
-  Uses secondary index for O(1) lookup instead of scanning all nodes.
-  """
-  @spec get_node_types_for_profession(non_neg_integer()) :: [map()]
-  def get_node_types_for_profession(profession_id) do
-    ids = lookup_index(:nodes_by_profession, profession_id)
-    fetch_by_ids(:tradeskill_nodes, ids)
-  end
-
-  @doc """
-  Get node types for a level range.
-  """
-  @spec get_node_types_for_level(non_neg_integer(), non_neg_integer()) :: [map()]
-  def get_node_types_for_level(profession_id, level) do
-    list(:tradeskill_nodes)
-    |> Enum.filter(fn n ->
-      n.profession_id == profession_id and n.min_level <= level and n.max_level >= level
-    end)
-  end
-
-  @doc """
-  Get a work order template by ID.
-  """
-  @spec get_work_order_template(non_neg_integer()) :: {:ok, map()} | :error
-  def get_work_order_template(id), do: get(:tradeskill_work_orders, id)
-
-  @doc """
-  Get all work order templates for a profession.
-
-  Uses secondary index for O(1) lookup instead of scanning all work orders.
-  """
-  @spec get_work_orders_for_profession(non_neg_integer()) :: [map()]
-  def get_work_orders_for_profession(profession_id) do
-    ids = lookup_index(:work_orders_by_profession, profession_id)
-    fetch_by_ids(:tradeskill_work_orders, ids)
-  end
-
-  @doc """
-  Get available work order templates at a skill level.
-  """
-  @spec get_available_work_orders(non_neg_integer(), non_neg_integer()) :: [map()]
-  def get_available_work_orders(profession_id, skill_level) do
-    list(:tradeskill_work_orders)
-    |> Enum.filter(fn wo ->
-      wo.profession_id == profession_id and wo.min_level <= skill_level
-    end)
-  end
+  @doc "The TradeskillSchematic2 rows of a tradeskill (BezgelorData.Tradeskills)."
+  @spec get_schematics_for_tradeskill(non_neg_integer()) :: [map()]
+  def get_schematics_for_tradeskill(tradeskill_id),
+    do: fetch_by_ids(:tradeskill_schematics, lookup_index(:schematics_by_tradeskill, tradeskill_id))
 
   # Public Events queries (client tables PublicEvent, PublicEventObjective, ...;
   # see BezgelorData.PublicEvents)
@@ -1609,37 +1480,6 @@ defmodule BezgelorData.Store do
   @spec get_prerequisite(non_neg_integer()) :: {:ok, map()} | :error
   def get_prerequisite(id), do: get(:prerequisites, id)
 
-  # Harvest node loot queries
-
-  @doc """
-  Get harvest node loot data by creature ID.
-
-  Returns loot configuration for a harvest node including:
-  - tradeskill_id: The gathering profession (13=Mining, 15=Survivalist, 18=Relic Hunter, 20=Farming)
-  - tradeskill_name: Human-readable profession name
-  - tier: Skill tier (1-5)
-  - loot: Map with :primary and :secondary drop lists
-  """
-  @spec get_harvest_loot(non_neg_integer()) :: {:ok, map()} | :error
-  def get_harvest_loot(creature_id), do: get(:harvest_loot, creature_id)
-
-  @doc """
-  Get all harvest loot mappings.
-  """
-  @spec get_all_harvest_loot() :: [map()]
-  def get_all_harvest_loot, do: list(:harvest_loot)
-
-  @doc """
-  Get harvest loot by tradeskill ID.
-  """
-  @spec get_harvest_loot_by_tradeskill(non_neg_integer()) :: [map()]
-  def get_harvest_loot_by_tradeskill(tradeskill_id) do
-    list(:harvest_loot)
-    |> Enum.filter(fn data ->
-      Map.get(data, :tradeskill_id) == tradeskill_id
-    end)
-  end
-
   # Character Creation API
 
   @doc """
@@ -2418,12 +2258,27 @@ defmodule BezgelorData.Store do
       fn -> load_client_table(:character_titles, "CharacterTitle.json", "charactertitle") end,
       fn -> load_client_table(:character_title_categories, "CharacterTitleCategory.json", "charactertitlecategory") end,
       # Tradeskill data
-      fn -> load_table(:tradeskill_professions, "tradeskill_professions.json", "professions") end,
-      fn -> load_table(:tradeskill_schematics, "tradeskill_schematics.json", "schematics") end,
-      fn -> load_table(:tradeskill_talents, "tradeskill_talents.json", "talents") end,
-      fn -> load_table(:tradeskill_additives, "tradeskill_additives.json", "additives") end,
-      fn -> load_table(:tradeskill_nodes, "tradeskill_nodes.json", "node_types") end,
-      fn -> load_table(:tradeskill_work_orders, "tradeskill_work_orders.json", "work_order_templates") end,
+      fn -> load_client_table(:tradeskills, "Tradeskill.json", "tradeskill") end,
+      fn -> load_client_table(:tradeskill_tiers, "TradeskillTier.json", "tradeskilltier") end,
+      fn -> load_client_table(:tradeskill_schematics, "TradeskillSchematic2.json", "tradeskillschematic2") end,
+      fn -> load_client_table(:tradeskill_additives, "TradeskillAdditive.json", "tradeskilladditive") end,
+      fn -> load_client_table(:tradeskill_catalysts, "TradeskillCatalyst.json", "tradeskillcatalyst") end,
+      fn ->
+        load_client_table(:tradeskill_catalyst_orderings, "TradeskillCatalystOrdering.json", "tradeskillcatalystordering")
+      end,
+      fn -> load_client_table(:tradeskill_talent_tiers, "TradeskillTalentTier.json", "tradeskilltalenttier") end,
+      fn -> load_client_table(:tradeskill_bonuses, "TradeskillBonus.json", "tradeskillbonus") end,
+      fn -> load_client_table(:tradeskill_harvesting_infos, "TradeskillHarvestingInfo.json", "tradeskillharvestinginfo") end,
+      fn -> load_client_table(:tradeskill_materials, "TradeskillMaterial.json", "tradeskillmaterial") end,
+      fn ->
+        load_client_table(:tradeskill_material_categories, "TradeskillMaterialCategory.json", "tradeskillmaterialcategory")
+      end,
+      fn -> load_client_table(:tradeskill_proficiencies, "TradeskillProficiency.json", "tradeskillproficiency") end,
+      fn -> load_client_table(:item_tradeskill, "Item2Tradeskill.json", "item2tradeskill") end,
+      fn ->
+        load_client_table(:tradeskill_achievement_rewards, "TradeskillAchievementReward.json", "tradeskillachievementreward")
+      end,
+      fn -> load_client_table(:tradeskill_creatures, "TradeskillCreatures.json", "tradeskillcreatures") end,
       # Public events data (client tables)
       fn -> load_client_table(:public_events, "public_events.json", "publicevent") end,
       fn -> load_client_table(:public_event_objectives, "public_event_objectives.json", "publiceventobjective") end,
@@ -2533,7 +2388,6 @@ defmodule BezgelorData.Store do
       # Prerequisites
       fn -> load_client_table(:prerequisites, "prerequisites.json", "prerequisite") end,
       # Harvest node loot
-      fn -> load_harvest_loot() end,
       # Character creation templates
       fn -> load_client_table(:character_creations, "CharacterCreation.json", "charactercreation") end,
       fn -> load_client_table(:classes, "Class.json", "class") end,
@@ -3013,38 +2867,6 @@ defmodule BezgelorData.Store do
     Logger.debug("Loaded #{length(results)} full creature records from #{length(part_files)} parts (parallel)")
   end
 
-  defp load_harvest_loot do
-    table_name = table_name(:harvest_loot)
-
-    # Clear existing data
-    :ets.delete_all_objects(table_name)
-
-    json_path = Path.join(data_directory(), "harvest_loot.json")
-
-    case load_json_raw(json_path) do
-      {:ok, data} ->
-        # Data is a map of creature_id (string) -> loot info
-        count =
-          Enum.reduce(data, 0, fn {key, loot_data}, acc ->
-            # Convert string key to integer
-            creature_id =
-              cond do
-                is_integer(key) -> key
-                is_binary(key) -> String.to_integer(key)
-                is_atom(key) -> key |> Atom.to_string() |> String.to_integer()
-              end
-
-            :ets.insert(table_name, {creature_id, loot_data})
-            acc + 1
-          end)
-
-        Logger.debug("Loaded #{count} harvest node loot mappings")
-
-      {:error, reason} ->
-        Logger.warning("Failed to load harvest loot: #{inspect(reason)}")
-    end
-  end
-
   defp load_character_customizations do
     table_name = table_name(:character_customizations)
 
@@ -3177,7 +2999,6 @@ defmodule BezgelorData.Store do
   # Check if enriched ETF cache is newer than all source files
   # Must check ALL files that contribute to enriched data:
   # - creature_spawns.json (spawn positions)
-  # - harvest_spawns.json (resource spawns)
   # - entity_splines.json (creature->spline mappings)
   # - Spline2.json (spline definitions)
   # - Spline2Node.json (spline waypoints)
@@ -3188,7 +3009,6 @@ defmodule BezgelorData.Store do
     Logger.debug("  Data dir: #{data_dir}")
 
     json_path = Path.join(data_dir, "creature_spawns.json")
-    harvest_path = Path.join(data_dir, "harvest_spawns.json")
     entity_splines_path = Path.join(data_dir, "entity_splines.json")
     spline2_path = Path.join(data_dir, "Spline2.json")
     spline2_nodes_path = Path.join(data_dir, "Spline2Node.json")
@@ -3197,7 +3017,6 @@ defmodule BezgelorData.Store do
          {:ok, json_stat} <- File.stat(json_path),
          true <- etf_stat.mtime >= json_stat.mtime,
          # Check all optional source files
-         true <- file_not_newer?(harvest_path, etf_stat.mtime),
          true <- file_not_newer?(entity_splines_path, etf_stat.mtime),
          true <- file_not_newer?(spline2_path, etf_stat.mtime),
          true <- file_not_newer?(spline2_nodes_path, etf_stat.mtime) do
@@ -3278,38 +3097,24 @@ defmodule BezgelorData.Store do
   defp load_creature_spawns_from_json(table_name) do
     json_path = Path.join(data_directory(), "creature_spawns.json")
 
-    # Also load harvest spawns from separate file
-    harvest_path = Path.join(data_directory(), "harvest_spawns.json")
-    harvest_by_world = load_harvest_spawns(harvest_path)
-
     case load_json_raw(json_path) do
       {:ok, data} ->
         # Load zone spawn data, keyed by world_id
         zone_spawns = Map.get(data, :zone_spawns, [])
 
         for zone_data <- zone_spawns do
-          world_id = zone_data.world_id
-
-          # Merge harvest spawns into resource_spawns
-          harvest_spawns = Map.get(harvest_by_world, world_id, [])
-          merged_zone_data = Map.put(zone_data, :resource_spawns, harvest_spawns)
-
-          :ets.insert(table_name, {world_id, merged_zone_data})
+          # Gathering nodes are HarvestUnit (5) object spawns (BezgelorWorld.Zone.Harvest).
+          :ets.insert(table_name, {zone_data.world_id, Map.put_new(zone_data, :resource_spawns, [])})
         end
 
         total_creatures =
           Enum.reduce(zone_spawns, 0, fn z, acc -> acc + length(z.creature_spawns) end)
 
-        total_resources =
-          Enum.reduce(zone_spawns, 0, fn z, acc ->
-            acc + length(Map.get(harvest_by_world, z.world_id, []))
-          end)
-
         total_objects =
           Enum.reduce(zone_spawns, 0, fn z, acc -> acc + length(z.object_spawns) end)
 
         Logger.debug(
-          "Loaded #{length(zone_spawns)} zone spawn data (#{total_creatures} creatures, #{total_resources} resources, #{total_objects} objects)"
+          "Loaded #{length(zone_spawns)} zone spawn data (#{total_creatures} creatures, #{total_objects} objects)"
         )
 
         :from_json
@@ -3494,25 +3299,6 @@ defmodule BezgelorData.Store do
   defp spline_mode_to_atom(8), do: :cyclic
   defp spline_mode_to_atom(_), do: :cyclic
 
-  # Load harvest spawns from separate file and merge by world_id
-  defp load_harvest_spawns(path) do
-    case load_json_raw(path) do
-      {:ok, data} ->
-        zone_spawns = Map.get(data, :zone_spawns, [])
-
-        # Multiple zones can have the same world_id, so merge their spawns
-        Enum.reduce(zone_spawns, %{}, fn zone_data, acc ->
-          world_id = zone_data.world_id
-          spawns = Map.get(zone_data, :harvest_spawns, [])
-          existing = Map.get(acc, world_id, [])
-          Map.put(acc, world_id, existing ++ spawns)
-        end)
-
-      {:error, _reason} ->
-        %{}
-    end
-  end
-
   # Load patrol paths for creature movement (uses string keys like "entrance_patrol_1")
   defp load_patrol_paths do
     table_name = table_name(:patrol_paths)
@@ -3687,10 +3473,7 @@ defmodule BezgelorData.Store do
     # All index builds are independent - run them in parallel
     index_builders = [
       # Profession-based indexes
-      fn -> build_index(:tradeskill_schematics, :schematics_by_profession, :profession_id) end,
-      fn -> build_index(:tradeskill_talents, :talents_by_profession, :profession_id) end,
-      fn -> build_index(:tradeskill_nodes, :nodes_by_profession, :profession_id) end,
-      fn -> build_index(:tradeskill_work_orders, :work_orders_by_profession, :profession_id) end,
+      fn -> build_index(:tradeskill_schematics, :schematics_by_tradeskill, :tradeSkillId) end,
       # Public event indexes
       fn -> build_index(:public_events, :public_events_by_world, :worldId) end,
       fn -> build_index(:public_event_objectives, :public_event_objectives_by_event, :publicEventId) end,

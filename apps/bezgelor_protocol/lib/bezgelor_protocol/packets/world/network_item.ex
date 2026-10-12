@@ -31,7 +31,12 @@ defmodule BezgelorProtocol.Packets.World.NetworkItem do
     vendor: 0x07,
     quest: 0x08,
     path_reward: 0x0B,
+    # ResourceConversion: out of the supply satchel; MaterialBagConversion: into it
+    satchel: 0x0E,
+    satchel_out: 0x0C,
     loot: 0x0F,
+    # Crafting: a craft's materials taken and its output made
+    craft: 0x11,
     buyback: 0x10,
     mail: 0x14,
     player_requested: 0x15,

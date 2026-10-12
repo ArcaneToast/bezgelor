@@ -303,4 +303,21 @@ defmodule BezgelorWorld.Quest.ZoneQuestTest do
 
     drain_and_check()
   end
+
+  # #91: "A Fiery Escape" (6671) asks to destroy the Fallen Trees (GatheResource
+  # objectives 10356, 10360, 10361); they are HarvestUnit (5) objects, now spawned.
+  test "a Fallen Tree (HarvestUnit) counts its GatheResource objective", %{zone: zone, world_id: w} do
+    conn = fake_connection()
+    MemoryStore.save_quest(@character_id, %{id: 6671, state: 1, flags: 2, objectives: [0, 0, 0, 0, 0, 0], reset: nil})
+    {x, y, z} = @durek_pos
+
+    tree =
+      spawn_creature(w, 30_796, @durek_pos, 1, %{entity_type: 5, creature_id: 30_796, position: [x, y, z]})
+
+    guid = enter(zone, conn, %{level: 6})
+    Instance.activate_unit(zone, guid, tree, :plain)
+
+    assert %{quest_id: 6671, index: 0, completed: 1} = receive_packet(:server_quest_objective_update)
+    drain_and_check()
+  end
 end

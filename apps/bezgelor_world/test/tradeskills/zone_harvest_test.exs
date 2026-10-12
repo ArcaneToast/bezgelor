@@ -1,0 +1,146 @@
+defmodule BezgelorWorld.Tradeskills.ZoneHarvestTest do
+  @moduledoc """
+  Gathering through a real zone instance and the database: the tradeskill
+  prerequisite, the node going away for its viewers, the yield as loot
+  pinatas, the pickup into the supply satchel, the XP, the respawn, and the
+  Fallen Tree of "A Fiery Escape" (#91) that needs no tradeskill.
+  """
+  use ExUnit.Case, async: false
+
+  import BezgelorWorld.MailFixtures, only: [player: 2]
+
+  alias BezgelorCore.{Entity, EntityId}
+  alias BezgelorProtocol.ClientOracle
+  alias BezgelorWorld.{CreatureManager, SupplySatchel, Tradeskills}
+  alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
+
+  @moduletag :database
+
+  @position {3606.116, -844.536, -2145.469}
+  @iron_node 18_563
+  @fallen_tree 30_796
+
+  setup do
+    BezgelorDb.DataCase.checkout_sandbox(%{async: false})
+    world_id = 970_000 + System.unique_integer([:positive])
+    {:ok, pid} = InstanceSupervisor.start_instance(world_id, 1, %{id: world_id, name: "HarvestTest"})
+    on_exit(fn -> InstanceSupervisor.stop_instance(world_id, 1) end)
+    {:ok, zone: {world_id, 1}, world_id: world_id, pid: pid}
+  end
+
+  defp node(world_id, creature_id) do
+    {:ok, guid} = CreatureManager.spawn_creature(1, @position, world_id)
+    {x, y, z} = @position
+    spawn_def = %{entity_type: 5, creature_id: creature_id, position: [x, y, z], display_info: 27_356}
+
+    :ok =
+      Instance.update_creature({world_id, 1}, guid, fn c ->
+        %{c | entity: %{c.entity | creature_id: creature_id, name: "Node"}} |> Map.put(:spawn_def, spawn_def)
+      end)
+
+    {guid, spawn_def}
+  end
+
+  defp connection(tag) do
+    test = self()
+
+    spawn_link(fn ->
+      loop = fn loop ->
+        receive do
+          {:"$gen_cast", {:send_packet, opcode, data}} -> send(test, {:sent, tag, opcode, data})
+        end
+
+        loop.(loop)
+      end
+
+      loop.(loop)
+    end)
+  end
+
+  defp join(zone, p, tag) do
+    c = p.character
+    conn = connection(tag)
+
+    entity = %Entity{
+      guid: EntityId.player(c.id),
+      type: :player,
+      name: c.name,
+      level: 10,
+      position: @position,
+      rotation: {0.0, 0.0, 0.0},
+      health: 600,
+      max_health: 600
+    }
+
+    character = %{
+      id: c.id, name: c.name, class: c.class, race: 1, level: 10, total_xp: 0, faction_id: 167,
+      active_path: 0, world_id: elem(zone, 0), world_zone_id: 0, title: 0
+    }
+
+    :ok = Instance.enter(zone, entity, character, conn)
+    %{guid: entity.guid, cid: c.id, conn: conn, tag: tag, name: c.name, character: character}
+  end
+
+  defp packet(tag, opcode, timeout \\ 5_000) do
+    assert_receive {:sent, ^tag, ^opcode, data}, timeout
+    if ClientOracle.available?(), do: assert(:ok = ClientOracle.accepts?(opcode, data))
+    data
+  end
+
+  defp sync(pid), do: Instance.loot_list(pid)
+
+  test "without Mining the iron node stays; with it, it is gathered into pinatas, the satchel and XP", ctx do
+    p = player("Miner", level: 10)
+    a = join(ctx.zone, p, :a)
+    {guid, spawn_def} = node(ctx.world_id, @iron_node)
+
+    Instance.activate_unit(ctx.zone, a.guid, guid, :plain)
+    sync(ctx.pid)
+    assert Instance.get_creature(ctx.zone, guid) != nil
+    assert Instance.loot_list(ctx.pid).drops == []
+
+    {:ok, _} = Tradeskills.learn(%{id: a.cid, name: a.name}, 13, 0)
+    Instance.activate_unit(ctx.zone, a.guid, guid, :plain)
+    sync(ctx.pid)
+
+    assert Instance.get_creature(ctx.zone, guid) == nil
+    [primary | _] = drops = Instance.loot_list(ctx.pid).drops
+    assert Enum.all?(drops, &(&1.members == [a.guid] and &1.drop.source == :harvest))
+    assert Enum.any?(drops, &(&1.drop.item_id == 81_821))
+    packet(:a, :server_profession_update)
+    assert %{xp: 60} = Enum.find(Tradeskills.list(a.cid), &(&1.tradeskill_id == 13))
+
+    # Picking up the iron puts it in the satchel
+    iron = Enum.find(drops, &(&1.drop.item_id == 81_821)) || primary
+    Instance.loot(ctx.zone, a.guid, {:loot_item, iron.id})
+    sync(ctx.pid)
+    packet(:a, :server_supply_satchel_update)
+    assert SupplySatchel.count(SupplySatchel.load(a.cid), 81_821) == iron.drop.count
+
+    # The respawn timer brings it back
+    send(ctx.pid, {:harvest_respawn, spawn_def})
+    sync(ctx.pid)
+    assert Instance.creatures_in_range(ctx.zone, @position, 5.0) |> Enum.any?(&(&1.entity.creature_id == @iron_node))
+  end
+
+  test "a Fallen Tree needs no tradeskill and gives no loot", ctx do
+    p = player("Lumber", level: 6)
+    a = join(ctx.zone, p, :a)
+    {guid, _} = node(ctx.world_id, @fallen_tree)
+    Instance.activate_unit(ctx.zone, a.guid, guid, :plain)
+    sync(ctx.pid)
+    assert Instance.get_creature(ctx.zone, guid) == nil
+    assert Instance.loot_list(ctx.pid).drops == []
+  end
+
+  test "a node out of reach is refused", ctx do
+    p = player("Faraway", level: 10)
+    a = join(ctx.zone, p, :a)
+    {:ok, _} = Tradeskills.learn(%{id: a.cid, name: a.name}, 13, 0)
+    {guid, _} = node(ctx.world_id, @iron_node)
+    :ok = Instance.update_creature(ctx.zone, guid, fn c -> put_in(c.entity.position, {0.0, 0.0, 0.0}) end)
+    Instance.activate_unit(ctx.zone, a.guid, guid, :plain)
+    sync(ctx.pid)
+    assert Instance.get_creature(ctx.zone, guid) != nil
+  end
+end

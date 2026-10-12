@@ -1158,7 +1158,8 @@ defmodule BezgelorWorld.Zone.Instance do
      end)
      |> ActivityHooks.used(guid, :interact, unit_id, &script_effect/2)
      |> ScriptHooks.unit_used(guid, :interact, unit_id, &script_effect/2)
-     |> path_unit(guid, unit_id)}
+     |> path_unit(guid, unit_id)
+     |> BezgelorWorld.Zone.Harvest.used(guid, unit_id)}
   end
 
   @impl true
@@ -1246,7 +1247,8 @@ defmodule BezgelorWorld.Zone.Instance do
       {:noreply,
        state
        |> LoreHooks.activated(guid, unit_id, :plain)
-       |> ScriptHooks.unit_used(guid, :plain, unit_id, &script_effect/2)}
+       |> ScriptHooks.unit_used(guid, :plain, unit_id, &script_effect/2)
+       |> BezgelorWorld.Zone.Harvest.used(guid, unit_id, &unit_activated/3)}
 
   # A unit whose activate spell is a ClientSideInteraction: the player casts it
   # (ServerSpellStart opens the client's window) and the activation counts when
@@ -1254,7 +1256,7 @@ defmodule BezgelorWorld.Zone.Instance do
   def handle_cast({:activate_unit, guid, unit_id, :cast}, state) do
     case ClientSideInteractions.spell(state.zone_creatures, unit_id) do
       nil ->
-        {:noreply, unit_activated(state, guid, unit_id)}
+        {:noreply, state |> unit_activated(guid, unit_id) |> BezgelorWorld.Zone.Harvest.used(guid, unit_id)}
 
       spell4_id ->
         request = ClientSideInteractions.request(spell4_id, unit_id)
@@ -1789,6 +1791,7 @@ defmodule BezgelorWorld.Zone.Instance do
   # Public events and challenges (BezgelorWorld.Zone.ActivityHooks).
   def handle_info(:activity_tick, state), do: {:noreply, ActivityHooks.tick(state, &script_effect/2)}
   def handle_info({:housing, msg}, state), do: {:noreply, BezgelorWorld.Zone.HousingHooks.info(state, msg)}
+  def handle_info({:harvest_respawn, spawn_def}, state), do: {:noreply, BezgelorWorld.Zone.Harvest.respawn(state, spawn_def)}
 
   def handle_info(_msg, state), do: {:noreply, state}
 
@@ -1932,6 +1935,7 @@ defmodule BezgelorWorld.Zone.Instance do
   defp state_action?({:quest_advance, _, _, _}), do: true
   defp state_action?({:summon_mount, _, _}), do: true
   defp state_action?({:unlock_mount, _, _}), do: true
+  defp state_action?({:give_schematic, _, _}), do: true
   defp state_action?({:spec_grant, _, _}), do: true
   defp state_action?({:title_grant, _, _}), do: true
   defp state_action?({:appearance_effect, _, _, _}), do: true
@@ -1967,6 +1971,9 @@ defmodule BezgelorWorld.Zone.Instance do
 
   defp apply_state_action(state, _guid, {:unlock_mount, target, spell4_id}),
     do: unlock_player_mount(state, target, spell4_id)
+
+  defp apply_state_action(state, _guid, {:give_schematic, target, schematic_id}),
+    do: BezgelorWorld.Zone.TradeskillHooks.give_schematic(state, target, schematic_id)
 
   # UnlockActionBar, UnlockInlaidAugment and GiveAbilityPointsToPlayer effects.
   defp apply_state_action(state, _guid, {:spec_grant, target, grant}),

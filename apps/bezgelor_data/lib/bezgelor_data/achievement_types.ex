@@ -62,6 +62,12 @@ defmodule BezgelorData.AchievementTypes do
     137 => %{kind: :currency, style: :count, zero: :skip, alt: :equal},
     # "unlocked all major taxi kiosks": checklist rows hold TaxiNode ids
     101 => %{kind: :taxi, style: :checklist, zero: :skip, alt: :equal},
+    # Tradeskills (BezgelorWorld.Tradeskills, Crafting): "You learned how to make
+    # X by crafting 3 Y": objectId = the Item2 crafted, value = how many
+    35 => %{kind: :craft_item, style: :count, zero: :skip, alt: :equal},
+    # "You became a Weaponsmith" / "You reached Journeyman Armorer": objectId =
+    # the TradeskillTier reached (value 1)
+    37 => %{kind: :tradeskill_tier, style: :count, zero: :skip, alt: :equal},
     # "You joined a group"
     107 => %{kind: :group_joined, style: :count, zero: :any, alt: :equal},
     # "You joined a guild" (objectId 1) / "a circle" (objectId 2): the guild type
@@ -100,10 +106,9 @@ defmodule BezgelorData.AchievementTypes do
     79 => {:script, "no description; objectId is a script id"},
     9 => {:script, "mixed quest/creature checklists with scripted conditions"},
     38 => {:script, "pre-order and edition unlocks (entitlements)"},
-    # Tradeskills (crafting, salvaging, schematics): no tradeskill system yet.
+    # Tradeskills: crafted items (35) and tiers (37) are implemented; salvage,
+    # sets and the mixed checklists are not.
     33 => {:tradeskill, "salvaged items"},
-    35 => {:tradeskill, "crafted items (797 achievements)"},
-    37 => {:tradeskill, "reached a tradeskill tier"},
     40 => {:tradeskill, "crafted every piece of a set"},
     44 => {:tradeskill, "learned schematics (mixed checklist)"},
     76 => {:tradeskill, "crafting counts"},

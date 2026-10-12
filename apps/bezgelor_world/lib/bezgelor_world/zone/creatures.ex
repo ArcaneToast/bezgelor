@@ -101,19 +101,32 @@ defmodule BezgelorWorld.Zone.Creatures do
   @collectable_unit 8
   @mailbox 12
   @bind_point 19
+  # HarvestUnit objects (entity type 5): gathering nodes (mining, survivalist,
+  # relic hunter, farming) and quest objects to destroy, such as the Fallen
+  # Trees of "A Fiery Escape" (BezgelorWorld.Zone.Harvest).
+  @harvest_unit 5
   # InstancePortal objects (entity type 14): the way into an instanced map
   # (Stormtalon's Lair's in Galeras) or out of it (BezgelorWorld.Instances).
   @instance_portal 14
+  @plain_object_types [@mailbox, @bind_point, @instance_portal, @harvest_unit]
 
   defp collectables(zone_data) do
     known =
       MapSet.new(zone_data.creature_spawns, fn s -> {s.creature_id, rounded(s.position)} end)
 
     for s <- Map.get(zone_data, :object_spawns, []),
-        Map.get(s, :entity_type) in [@collectable_unit, @mailbox, @bind_point, @instance_portal],
+        Map.get(s, :entity_type) in [@collectable_unit, @mailbox, @bind_point, @instance_portal, @harvest_unit] or
+          crafting_station?(s),
         not MapSet.member?(known, {s.creature_id, rounded(s.position)}),
-        do: s
+        do: if(crafting_station?(s), do: Map.put(s, :plain, true), else: s)
   end
+
+  # Crafting stations (Simple objects, entity type 10, whose creature has a
+  # Creature2.tradeSkillIdStation: the Crafting Stations and Cooking Grills of the
+  # cities and hubs): the client opens its crafting windows near one and names it
+  # in its craft messages (BezgelorWorld.Crafting).
+  defp crafting_station?(%{entity_type: 10, creature_id: id}), do: BezgelorData.Tradeskills.station(id) != nil
+  defp crafting_station?(_), do: false
 
   defp rounded(position), do: Enum.map(position, &Float.round(&1 / 1, 1))
 
@@ -855,6 +868,11 @@ defmodule BezgelorWorld.Zone.Creatures do
 
     Enum.reduce(cs.creatures, {cs, []}, fn {_guid, creature_state}, {cs, casts} ->
       cond do
+        # Plain world objects (mailboxes, bind points, harvest nodes, portals)
+        # have no AI: nothing to tick, no aggro scan.
+        plain_object?(creature_state) ->
+          {cs, casts}
+
         active?(creature_state.ai) ->
           before = creature_state.ai.state
           creature_state = recharge_armor(creature_state, now)
@@ -884,6 +902,10 @@ defmodule BezgelorWorld.Zone.Creatures do
   end
 
   defp active?(ai), do: ai.state in [:combat, :evade]
+
+  defp plain_object?(%{spawn_def: %{plain: true}}), do: true
+  defp plain_object?(%{spawn_def: %{entity_type: type}}) when type in @plain_object_types, do: true
+  defp plain_object?(_), do: false
 
   # A creature that just started to evade resets: its auras go (debuffs, crowd
   # control and DoTs from the fight, told to its viewers) and its base

@@ -516,6 +516,23 @@ checklist"). In short:
 6. Portal `/admin/housing`: detail, add/remove decor, privacy, teleport,
    reset; character Housing tabs; audit log.
 
+## X. Tradeskills, gathering and crafting (new)
+
+Full steps in `docs/research/2026-10-11-crafting.md` ("Client test
+checklist"). In short:
+
+1. `!teleport coordinates 4205 -1041.9 -3980.8 51` (Gallow station).
+   Tradeskills window: Cooking, Farmer, Runecrafting known.
+2. Learn Mining and Relic Hunter (trainer or `!tradeskill learn 13`, `18`);
+   swap and relearn (progress kept, cost, 24 h cooldown).
+3. Gather the iron node, a relic node and Yellowbell near Gallow: pinatas,
+   satchel, XP; refused without the tradeskill; respawn in 3-5 minutes.
+4. Craft Yellowbell Serum (Technologist) at the station; a cooking grid craft
+   (cursor, additives, hot/cold, discovery); a Weaponsmith circuit craft.
+5. Talents (`!tradeskill points 1 6`): pick, refuse a second pick, reset.
+6. Relog mid-craft (resume); portal tabs; the Fallen Trees of "A Fiery
+   Escape" (#91).
+
 ## Not in this round
 
 - Loot tables: kills give credits and, half the time, a family junk item

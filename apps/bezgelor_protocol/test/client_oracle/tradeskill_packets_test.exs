@@ -1,0 +1,195 @@
+defmodule BezgelorProtocol.ClientOracle.TradeskillPacketsTest do
+  @moduledoc """
+  Tradeskills, crafting and the supply satchel: every server message, checked
+  against the client's own parser (accepted whole, rejected when cut short),
+  the HarvestUnit entity, and the readers of the client's messages, built from
+  the decompiled pack layouts (docs/community/protocol/families/tradeskills.md,
+  docs/research/2026-10-11-crafting.md).
+  """
+  use ExUnit.Case, async: true
+
+  @moduletag :client_oracle
+
+  alias BezgelorProtocol.{ClientOracle, PacketWriter}
+  alias BezgelorProtocol.Packets.World.{ClientTradeskills, ServerEntityCreate}
+  alias BezgelorProtocol.Packets.World.Tradeskills, as: P
+
+  defp cut(payload), do: binary_part(payload, 0, byte_size(payload) - 1)
+
+  defp check(packet) do
+    module = packet.__struct__
+    payload = ClientOracle.encode(module, packet)
+    assert :ok = ClientOracle.accepts?(module.opcode(), payload), "#{inspect(module)} rejected"
+
+    if byte_size(payload) > 0,
+      do: assert({:error, _} = ClientOracle.accepts?(module.opcode(), cut(payload)))
+
+    payload
+  end
+
+  @mining %{tradeskill_id: 13, xp: 1250, active: true, proficiency_flags: 0, talent_points: 0, talents: []}
+  @weaponsmith %{tradeskill_id: 1, xp: 300, active: true, proficiency_flags: 0, talent_points: 2, talents: [155, 0, 157]}
+
+  describe "server messages" do
+    test "ServerProfessionsLoad (0x0856): professions, schematics, discoveries, cooldown" do
+      payload =
+        check(%P.ServerProfessionsLoad{
+          professions: [@mining, @weaponsmith, %{@mining | tradeskill_id: 2, active: false}],
+          learned: [32, 982, 1100],
+          discovered: [{1099, 2.5, 1.75}, {983, -1.0, 0.5}],
+          discovered_flags: [1, 0],
+          relearn_cooldown: 3600
+        })
+
+      assert <<3::little-32, 13::little-32, 1250::little-32, 1::little-32, _::binary>> = payload
+      check(%P.ServerProfessionsLoad{})
+    end
+
+    test "ServerProfessionUpdate (0x0860): one profession, 60 bytes" do
+      payload = check(%P.ServerProfessionUpdate{profession: @weaponsmith})
+      assert byte_size(payload) == 60
+      assert <<1::little-32, 300::little-32, 1::little-32, 0::little-32, 2::little-32, 155::little-32, 0::little-32, 157::little-32, _::binary>> = payload
+    end
+
+    test "ServerSchematicAddLearned (0x085F) and ServerSchematicRemoveLearned (0x085E)" do
+      payload = check(%P.ServerSchematicAddLearned{tradeskill_id: 2, schematic_id: 1099, discovery_x: 2.5, discovery_y: -1.25})
+      assert <<2::little-32, 1099::little-32, 2.5::little-float-32, -1.25::little-float-32>> = payload
+      assert <<1::little-32, 77::little-32>> = check(%P.ServerSchematicRemoveLearned{tradeskill_id: 1, schematic_id: 77})
+    end
+
+    test "ServerTradeskillRelearnCooldown (0x0861)" do
+      assert <<86_400::little-32>> = check(%P.ServerTradeskillRelearnCooldown{cooldown: 86_400})
+    end
+
+    test "ServerProfessionModifiers (0x084C): none, and one" do
+      check(%P.ServerProfessionModifiers{modifiers: []})
+
+      check(%P.ServerProfessionModifiers{
+        modifiers: [%{type: 1, tradeskill_id: 2, item_type_id: 0, item_material_id: 0, coefficient: 1.1, fixed_value: 0}]
+      })
+    end
+
+    test "ServerCraftingCurrentCraft (0x0854)" do
+      check(%P.ServerCraftingCurrentCraft{
+        schematic_id: 1098,
+        schematic_count: 1,
+        additive_count: 2,
+        item_modifiers: [14_649],
+        item_id: 18_520,
+        discovery_x: 1.5,
+        discovery_y: 0.75
+      })
+    end
+
+    test "ServerCraftingFinish (0x0853): a pass with returned materials, and a fail" do
+      check(%P.ServerCraftingFinish{
+        pass: true,
+        schematic_id: 1099,
+        item_id: 18_521,
+        hot_or_cold: 2,
+        direction: 3,
+        earned_xp: 10,
+        materials_returned: [14_273, 14_649]
+      })
+
+      check(%P.ServerCraftingFinish{pass: false, schematic_id: 1098, item_id: 0, earned_xp: 2})
+    end
+
+    test "ServerTradeskillSigilResult (0x085D): 4 bits" do
+      check(%P.ServerTradeskillSigilResult{result: 3})
+    end
+
+    test "ServerSupplySatchelUpdate (0x0199): material 14 bits, count 16" do
+      payload = check(%P.ServerSupplySatchelUpdate{material_id: 189, stack_count: 250})
+      <<v::little-32>> = payload
+      assert Bitwise.band(v, 0x3FFF) == 189
+      assert Bitwise.bsr(v, 14) |> Bitwise.band(0xFFFF) == 250
+    end
+  end
+
+  describe "entities" do
+    test "ServerEntityCreate of a HarvestUnit (5): creature id model, no unit stats" do
+      state = %{
+        entity: %BezgelorCore.Entity{
+          guid: 0x4000_0010,
+          type: :creature,
+          name: "Iron Node",
+          level: 10,
+          position: {3606.116, -844.536, -2145.469},
+          rotation: {0.0, 0.0, 0.0},
+          health: 1,
+          max_health: 1,
+          creature_id: 18_563,
+          faction: 219
+        },
+        template: %{display_info: 27_356, max_health: 1, level: 10, faction: :neutral},
+        ai: BezgelorCore.AI.new({3606.116, -844.536, -2145.469}, wander_enabled: false),
+        spawn_def: %{entity_type: 5, creature_id: 18_563, display_info: 27_356, faction1: 219, faction2: 219},
+        world_id: 51
+      }
+
+      packet = ServerEntityCreate.from_creature(state)
+      assert packet.entity_type == 5
+      assert packet.stats == []
+
+      payload = ClientOracle.encode(ServerEntityCreate, packet)
+      assert :ok = ClientOracle.accepts?(:server_entity_create, payload)
+      assert {:error, _} = ClientOracle.accepts?(:server_entity_create, binary_part(payload, 0, byte_size(payload) - 4))
+    end
+  end
+
+  describe "client messages" do
+    defp bin(fields) do
+      fields
+      |> Enum.reduce(PacketWriter.new(), fn {v, n}, w -> PacketWriter.write_bits(w, v, n) end)
+      |> PacketWriter.flush_bits()
+      |> PacketWriter.to_binary()
+    end
+
+    test "ClientTradeskillLearn (0x0857)" do
+      assert {:ok, %{learn: 13, drop: 0}} = ClientTradeskills.read(:client_tradeskill_learn, bin([{13, 32}, {0, 32}]))
+      assert {:ok, %{learn: 15, drop: 18}} = ClientTradeskills.read(:client_tradeskill_learn, bin([{15, 32}, {18, 32}]))
+    end
+
+    test "ClientCraftingSimpleCraft (0x0850), CraftItem (0x0851), AutoCraft (0x0852)" do
+      assert {:ok, %{spellcast_id: 7, station_unit_id: 900, schematic_id: 32}} =
+               ClientTradeskills.read(:client_crafting_simple_craft, bin([{7, 32}, {900, 32}, {32, 32}]))
+
+      assert {:ok, %{schematic_id: 1098, count: 1, catalyst_item_id: 0x2_0001}} =
+               ClientTradeskills.read(:client_crafting_craft_item, bin([{1, 32}, {900, 32}, {1098, 32}, {1, 32}, {0x2_0001, 18}]))
+
+      assert {:ok, %{schematic_id: 32, count: 5}} =
+               ClientTradeskills.read(:client_crafting_craft_item_auto_craft, bin([{1, 32}, {900, 32}, {32, 32}, {5, 32}]))
+    end
+
+    test "ClientCraftingAdditive (0x084A) and ClientCraftingAbandon (0x084D)" do
+      assert {:ok, %{station_unit_id: 900, additive_item_id: 18_647, catalyst_item_id: 0}} =
+               ClientTradeskills.read(:client_crafting_additive, bin([{900, 32}, {18_647, 18}, {0, 18}]))
+
+      assert {:ok, %{}} = ClientTradeskills.read(:client_crafting_abandon, <<>>)
+    end
+
+    test "ClientCraftingComplexCraft (0x084F)" do
+      assert {:ok, %{schematic_id: 77, power_core_item_id: 1234, ap_sp_split_delta: 5, charge_counts: [1, 2]}} =
+               ClientTradeskills.read(
+                 :client_crafting_complex_craft,
+                 bin([{1, 32}, {900, 32}, {77, 32}, {0, 64}, {1234, 18}, {5, 32}, {2, 3}, {1, 32}, {2, 32}])
+               )
+    end
+
+    test "talents: ClientTradeskillPickTalent (0x084E), ClientTradeskillResetTalents (0x0858)" do
+      assert {:ok, %{tradeskill_id: 2, tier: 43, bonus_id: 155}} =
+               ClientTradeskills.read(:client_tradeskill_pick_talent, bin([{2, 32}, {43, 32}, {155, 32}]))
+
+      assert {:ok, %{tradeskill_id: 2}} = ClientTradeskills.read(:client_tradeskill_reset_talents, bin([{2, 32}]))
+    end
+
+    test "supply satchel: ClientItemMoveToSupplySatchel (0x012A), ClientItemMoveFromSupplySatchel (0x0184)" do
+      assert {:ok, %{item_guid: 99, amount: 20}} =
+               ClientTradeskills.read(:client_item_move_to_supply_satchel, bin([{99, 64}, {20, 32}]))
+
+      assert {:ok, %{material_id: 189, amount: 5, location: 1, bag_index: 3}} =
+               ClientTradeskills.read(:client_item_move_from_supply_satchel, bin([{189, 14}, {5, 32}, {1, 9}, {3, 32}]))
+    end
+  end
+end

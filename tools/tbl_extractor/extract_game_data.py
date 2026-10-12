@@ -309,6 +309,76 @@ TABLE_CONFIG = {
         'transform': lambda records: records,
         'compact': True
     },
+    # Tradeskills, crafting and gathering (BezgelorData.Tradeskills; designed
+    # from the client, NexusForever has the table models only).
+    'Tradeskill.tbl': {'output': 'Tradeskill.json', 'key': 'tradeskill',
+                       'transform': lambda records: records, 'compact': True},
+    'TradeskillTier.tbl': {'output': 'TradeskillTier.json', 'key': 'tradeskilltier',
+                           'transform': lambda records: records, 'compact': True},
+    # Each schematic gets `taughtBySpell`: some Spell4Effects GiveSchematic (38)
+    # effect teaches it (a schematic item, a vendor recipe, a quest reward), so it
+    # is not learned automatically with its tier.
+    'TradeskillSchematic2.tbl': {'output': 'TradeskillSchematic2.json', 'key': 'tradeskillschematic2',
+                                 'transform': lambda records: transform_schematics(records), 'compact': True},
+    'TradeskillAdditive.tbl': {'output': 'TradeskillAdditive.json', 'key': 'tradeskilladditive',
+                               'transform': lambda records: records, 'compact': True},
+    'TradeskillCatalyst.tbl': {'output': 'TradeskillCatalyst.json', 'key': 'tradeskillcatalyst',
+                               'transform': lambda records: records, 'compact': True},
+    'TradeskillCatalystOrdering.tbl': {'output': 'TradeskillCatalystOrdering.json',
+                                       'key': 'tradeskillcatalystordering',
+                                       'transform': lambda records: records, 'compact': True},
+    'TradeskillTalentTier.tbl': {'output': 'TradeskillTalentTier.json', 'key': 'tradeskilltalenttier',
+                                 'transform': lambda records: records, 'compact': True},
+    'TradeskillBonus.tbl': {
+        'output': 'TradeskillBonus.json',
+        'key': 'tradeskillbonus',
+        # The icon is UI only.
+        'transform': lambda records: [{k: v for k, v in r.items() if k != 'iconPath'} for r in records],
+        'compact': True
+    },
+    'TradeskillHarvestingInfo.tbl': {'output': 'TradeskillHarvestingInfo.json', 'key': 'tradeskillharvestinginfo',
+                                     'transform': lambda records: records, 'compact': True},
+    'TradeskillMaterial.tbl': {'output': 'TradeskillMaterial.json', 'key': 'tradeskillmaterial',
+                               'transform': lambda records: records, 'compact': True},
+    'TradeskillMaterialCategory.tbl': {'output': 'TradeskillMaterialCategory.json',
+                                       'key': 'tradeskillmaterialcategory',
+                                       'transform': lambda records: records, 'compact': True},
+    # Tradeskill achievement rewards: talent points and schematics
+    'TradeskillAchievementReward.tbl': {'output': 'TradeskillAchievementReward.json',
+                                        'key': 'tradeskillachievementreward',
+                                        'transform': lambda records: records, 'compact': True},
+    'TradeskillProficiency.tbl': {'output': 'TradeskillProficiency.json', 'key': 'tradeskillproficiency',
+                                  'transform': lambda records: records, 'compact': True},
+    # The items that are crafting additives or catalysts (Item2.tradeskillAdditiveId,
+    # tradeskillCatalystId), with their category (materials are looked up through
+    # TradeskillMaterial).
+    'Item2Tradeskill': {
+        'source': 'Item2.tbl',
+        'output': 'Item2Tradeskill.json',
+        'key': 'item2tradeskill',
+        'transform': lambda records: [
+            select_fields(r, ['ID', 'tradeskillAdditiveId', 'tradeskillCatalystId', 'item2CategoryId',
+                              'powerLevel', 'itemQualityId'])
+            for r in records if r.get('tradeskillAdditiveId') or r.get('tradeskillCatalystId')],
+        'compact': True
+    },
+    # The creatures tradeskills use: harvest nodes (tradeskillHarvestingInfoId),
+    # crafting stations (tradeSkillIdStation) and tradeskill trainers
+    # (tradeSkillIdTrainer).
+    'TradeskillCreatures': {
+        'source': 'Creature2.tbl',
+        'output': 'TradeskillCreatures.json',
+        'key': 'tradeskillcreatures',
+        'transform': lambda records: [
+            {'ID': r['ID'], 'tradeskillHarvestingInfoId': r['tradeskillHarvestingInfoId'],
+             'tradeSkillIdStation': r['tradeSkillIdStation'], 'tradeSkillIdTrainer': r['tradeSkillIdTrainer'],
+             'localizedTextIdName': r['localizedTextIdName'], 'minLevel': r['minLevel'], 'maxLevel': r['maxLevel'],
+             'spell4IdActivate00': r['spell4IdActivate00'], 'activateSpellCastTime': r['activateSpellCastTime'],
+             'activateSpellMaxRange': r['activateSpellMaxRange']}
+            for r in records
+            if r.get('tradeskillHarvestingInfoId') or r.get('tradeSkillIdStation') or r.get('tradeSkillIdTrainer')],
+        'compact': True
+    },
     # Housing (NexusForever Game/Housing, BezgelorWorld.Housing): decor, plots,
     # plugs (FABkits), properties, residences, remodel options, contributions,
     # neighbourhoods, housing maps, decor limits and plug build timings.
@@ -1141,6 +1211,15 @@ COMBATANT_ASSET_FOLDERS = ('creature', 'mount') + HUMANOID_ASSET_FOLDERS
 
 
 SPELL_EFFECT_SUMMON_MOUNT = 0x24
+
+
+SPELL_EFFECT_GIVE_SCHEMATIC = 0x26
+
+
+def transform_schematics(records: list) -> list:
+    taught = {e['dataBits00'] for e in TblExtractor(str(TBL_DIR / 'Spell4Effects.tbl')).extract()
+              if e['effectType'] == SPELL_EFFECT_GIVE_SCHEMATIC}
+    return [dict(r, taughtBySpell=r['ID'] in taught) for r in records]
 
 
 def transform_mount_creatures(effects: list) -> list:

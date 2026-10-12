@@ -171,6 +171,10 @@ defmodule BezgelorWorld.Progress.Engine do
        %{character_id: state.character_id, achievement_id: id, type_id: definition.type_id}}
     ]
 
+    # Tradeskill achievements reward talent points and schematics
+    # (TradeskillAchievementReward; BezgelorWorld.Tradeskills.achievement_reward/2)
+    effects = effects ++ [{:tradeskill_reward, id}]
+
     # type 116 is "Realm First: ..." (announced to the realm when nobody completed it before)
     effects = if definition.type_id == 116, do: effects ++ [{:realm_first, id}], else: effects
 
@@ -279,6 +283,9 @@ defmodule BezgelorWorld.Progress.Engine do
   def probes({:activate, creature_id, _idx, _mode}), do: [{:interact, creature_id, 0, 1}]
   # the whole zone map revealed: objectId = MapZone id
   def probes({:map_complete, map_zone_id}), do: [{:map_complete, map_zone_id, 0, 1}]
+  # tradeskills: items crafted (objectId = Item2), a TradeskillTier reached
+  def probes({:craft, item_id, count}), do: [{:craft_item, item_id, 0, count}]
+  def probes({:tradeskill_tier, tier_id}), do: [{:tradeskill_tier, tier_id, 0, 1}]
   def probes(_event), do: []
 
   # The unit Prerequisite.tbl entries are checked against.

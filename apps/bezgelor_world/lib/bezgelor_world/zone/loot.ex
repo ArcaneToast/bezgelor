@@ -237,9 +237,28 @@ defmodule BezgelorWorld.Zone.Loot do
     end
   end
 
+  @doc """
+  A harvest node was gathered (`BezgelorWorld.Zone.Harvest`): its `drops`
+  (`%{kind: :item, item_id, count, quality, source: :harvest}`) appear as
+  pinatas around the node for the harvester alone (designed: the gatherer
+  owns the yield; the group harvest rule is not applied yet). Picking one up
+  puts a supply satchel material in the satchel when it has room.
+  """
+  @spec harvested(map(), non_neg_integer(), Entity.t(), [map()]) :: map()
+  def harvested(state, _guid, _node, []), do: state
+
+  def harvested(state, guid, %Entity{} = node, drops) do
+    party = %{key: {:solo, guid}, group_id: nil, members: [guid], settings: nil}
+    place_drops(state, party, drops, node, Config.get(), %{tier: :harvest, creature_id: node.creature_id, name: node.name, level: node.level})
+  end
+
   defp drop_for_party(state, party, profile, creature, config) do
     classes = for g <- party.members, c = char_field(state, g, :class), do: c
     drops = Roller.roll(profile, config: config, classes: classes)
+    place_drops(state, party, drops, creature, config, profile)
+  end
+
+  defp place_drops(state, party, drops, creature, config, profile) do
     now = now()
 
     {entries, rr} =
@@ -564,14 +583,22 @@ defmodule BezgelorWorld.Zone.Loot do
 
   defp deliver(state, %{drop: %{kind: :item, item_id: item_id, count: count, quality: _q}} = entry, recipient, how) do
     with %{character: %{id: cid} = character, connection: conn} <- state.player_info[recipient] do
+      # Crafting materials go to the supply satchel while it has room (retail:
+      # gathering and looting fill the satchel); the rest to the bags.
+      {count, satchel_packets} = to_satchel(cid, item_id, count, Map.get(entry.drop, :source))
+      Enum.each(satchel_packets, &send_packet(conn, &1))
       model = BezgelorWorld.Inventory.load(cid)
 
       result =
-        with {:ok, model} <- BezgelorWorld.Inventory.create(model, item_id, count, :loot),
-             {:ok, packets} <- BezgelorWorld.Inventory.commit(model) do
+        with true <- count > 0 || :satchel,
+             {:ok, model} <- BezgelorWorld.Inventory.create(model, item_id, count, :loot),
+             {:ok, packets} <-
+               BezgelorWorld.Inventory.commit(model, reason: if(Map.get(entry.drop, :source) == :harvest, do: :harvest, else: :loot)) do
           Enum.each(packets, &send_packet(conn, &1))
           :bag
         end
+
+      result = if result == :satchel, do: :bag, else: result
 
       case result do
         :bag ->
@@ -589,6 +616,27 @@ defmodule BezgelorWorld.Zone.Loot do
     else
       _ -> {:error, :not_here}
     end
+  end
+
+  # Put what fits of a material in the satchel: `{left_for_bags, packets}`.
+  defp to_satchel(cid, item_id, count, source) do
+    alias BezgelorWorld.SupplySatchel
+
+    satchel = SupplySatchel.load(cid)
+
+    case SupplySatchel.add(satchel, item_id, count) do
+      {_, 0, _} ->
+        {count, []}
+
+      {satchel2, added, rest} ->
+        packets = SupplySatchel.save(cid, satchel, satchel2)
+        BezgelorWorld.EconomyEvents.items(cid, [{item_id, added}], if(source == :harvest, do: :harvest, else: :loot))
+        {rest, packets}
+    end
+  rescue
+    error ->
+      Logger.warning("[Loot] Satchel for #{cid} failed: #{Exception.message(error)}")
+      {count, []}
   end
 
   # Bags full: the item comes by mail.

@@ -130,6 +130,8 @@ defmodule BezgelorPortalWeb.Router do
       # Housing: residences, decor, plugs, privacy, neighbours, GM actions
       live "/housing", HousingLive, :index
       live "/housing/:id", HousingLive, :show
+      # Tradeskills: schematics and gathering node spawns
+      live "/tradeskills", TradeskillsLive, :index
 
       # Zone scripts (F3)
       live "/scripts", ScriptsLive, :index

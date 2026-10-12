@@ -71,7 +71,10 @@ defmodule BezgelorProtocol.Packets.World.ServerPlayerCreate do
             # BindPoint.tbl id the character is bound to (0 = none)
             bind_point_id: 0,
             # [{Entitlement id, count}] (NexusForever CharacterEntitlementManager)
-            entitlements: []
+            entitlements: [],
+            # Supply satchel: the count of each TradeskillMaterial id (index), up to 512
+            # (NexusForever SupplySatchelManager.BuildNetworkPacket; BezgelorWorld.SupplySatchel)
+            tradeskill_materials: []
 
   @type t :: %__MODULE__{
           xp: non_neg_integer(),
@@ -143,7 +146,7 @@ defmodule BezgelorProtocol.Packets.World.ServerPlayerCreate do
       # Known dyes count (6 bits)
       |> PacketWriter.write_bits(0, 6)
       # Tradeskill materials[512] - all zeros
-      |> write_tradeskill_materials()
+      |> write_tradeskill_materials(packet.tradeskill_materials)
       # Gear score (float)
       |> PacketWriter.write_float32_bits(packet.gear_score)
       # Is PvP server (bool)
@@ -182,11 +185,10 @@ defmodule BezgelorProtocol.Packets.World.ServerPlayerCreate do
     end)
   end
 
-  # Write 512 uint16 values for tradeskill materials (all zero)
-  defp write_tradeskill_materials(writer) do
-    Enum.reduce(1..512, writer, fn _i, w ->
-      PacketWriter.write_bits(w, 0, 16)
-    end)
+  # 512 uint16 supply satchel counts, by TradeskillMaterial id.
+  defp write_tradeskill_materials(writer, counts) do
+    counts = (counts || []) |> Enum.concat(List.duplicate(0, 512)) |> Enum.take(512)
+    Enum.reduce(counts, writer, fn n, w -> PacketWriter.write_bits(w, min(n, 0xFFFF), 16) end)
   end
 
   # Write signed int32 using two's complement
