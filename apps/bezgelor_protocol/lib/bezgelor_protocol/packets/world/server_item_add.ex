@@ -26,6 +26,7 @@ defmodule BezgelorProtocol.Packets.World.ServerItemAdd do
     dynamic_flags: 0,
     expiration_time_left: 0,
     effective_item_level: 0,
+    core_item_id: 0,
     microchips: [],
     glyphs: [],
     reason: :no_reason

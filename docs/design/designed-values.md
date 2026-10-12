@@ -2475,12 +2475,13 @@ code); only the choices below are designed.
   output and failXp. Basis: the fail output and failXp columns exist; retail
   accounts (a failed circuit craft loses everything). Where:
   `Crafting.circuit_completion/6`. Status: designed.
-- **A crafted item takes the power level of its core** (stored in the item's
-  circuit data and sent as EffectiveItemLevel; the stats formulas use it
-  instead of the item row's level). Basis: the client's window shows the core's
-  power level beside its name and passes the core to its preview; no table
-  links the two. Where: `ItemProperties.properties/2`. Status: derived; client
-  check.
+- **A crafted item takes the power level of its core**: the item message
+  carries the core's item id (the client hands it to its stat calculation), and
+  the server's stats formulas use the core's power level instead of the item
+  row's. Basis: the item message field and the circuit window's core
+  selection (reference); the server-side use of the level is derived. Where:
+  `ItemProperties.properties/2`, `NetworkItem.circuit_fields/1`. Status:
+  derived; client check.
 - **A failure is rolled once, against the chance the client displays.**
   Where: `Circuit.fails?/2`. Status: designed.
 - **The expected budget the failure ratio divides by is the sum of the slots'
@@ -2492,10 +2493,12 @@ code); only the choices below are designed.
   failure chance.** Basis: the client skips the core for `bIsUniversal`
   and clears `bIsValidCraft` for any chance on a one-use schematic. Where:
   `Circuit.evaluate/1`. Status: derived.
-- **Microchips do not exist in this client**: its CraftingLib marks them
-  deprecated; the item message's Microchips array carries the per-slot charge
-  steps instead. Where: `Packets.World.NetworkItem.circuit_fields/1`. Status:
-  derived; client check (the crafted item's tooltip).
+- **Microchips do not exist in this client** (CraftingLib marks them
+  deprecated); the item message's Microchips array carries the five stat
+  multipliers as float32 (the client's item construction defaults missing
+  entries to 1.0 and passes the array to its stat calculation). Where:
+  `Packets.World.NetworkItem.circuit_fields/1`. Status: derived from the
+  decompiled item code; client check (the crafted item's tooltip).
 - **No credits are charged for a circuit craft** (the client shows a cost
   field when one exists; no table gives an amount). Where: `Crafting`.
   Status: designed.

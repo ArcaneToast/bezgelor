@@ -76,8 +76,8 @@ defmodule BezgelorProtocol.Packets.World.NetworkItem do
   Write an `Item`. Keys: `:guid`, `:item_id`, `:location`, `:bag_index`,
   `:stack_count`, `:charges`, `:durability` (0.0-1.0, or 0-100), and optional
   `:random_circuit_data`, `:random_glyph_data`, `:threshold_data`, `:dye_data`,
-  `:dynamic_flags`, `:expiration_time_left`, `:microchips`, `:glyphs`,
-  `:effective_item_level`.
+  `:dynamic_flags`, `:expiration_time_left`, `:core_item_id`, `:microchips`,
+  `:glyphs`, `:effective_item_level`.
   """
   @spec write_item(PacketWriter.t(), map()) :: PacketWriter.t()
   def write_item(writer, item) do
@@ -102,7 +102,7 @@ defmodule BezgelorProtocol.Packets.World.NetworkItem do
     |> PacketWriter.write_uint32(item[:expiration_time_left] || 0)
     |> write_unknown58()
     |> write_unknown58()
-    |> PacketWriter.write_bits(0, 18)
+    |> PacketWriter.write_bits(item[:core_item_id] || 0, 18)
     |> PacketWriter.write_bits(length(microchips), 3)
     |> then(fn w -> Enum.reduce(microchips, w, &PacketWriter.write_uint32(&2, &1)) end)
     |> PacketWriter.write_bits(length(glyphs), 4)
@@ -169,27 +169,39 @@ defmodule BezgelorProtocol.Packets.World.NetworkItem do
     * `RandomCircuitData`: the property chosen for each socket in bytes 0-4 and
       the Assault/Support position (0-255) in byte 6 (the client's
       `FUN_1405924b0` copies exactly these from the craft's stats);
-    * `Microchips`: the charge steps of each slot, signed, as u32 (the client
-      reads them back as the item's per-stat charges);
-    * `EffectiveItemLevel`: the power level of the core it was made with.
+    * `Microchips`: five float32 multipliers, one per stat slot (1.0 for a slot
+      that is not a socket): the client hands this array, as is, to the same
+      stat calculation its circuit window uses (decompiled `FUN_14056aa20`,
+      `FUN_14056a430`, `FUN_1405918a0`; missing entries default to 1.0);
+    * the 18-bit field after the expiry data (`core_item_id`): the power core
+      the item was made with, which sets its power.
 
-  Basis: the client reads the circuit state of an item from those fields
-  (derived; open client check, see the crafting research doc).
+  Basis: reference (decompiled item construction); the exact on-screen result
+  is a client check.
   """
   @spec circuit_fields(map() | nil) :: map()
   def circuit_fields(nil), do: %{}
 
-  def circuit_fields(%{"props" => props, "charges" => charges} = data) do
+  def circuit_fields(%{"props" => props} = data) do
     props_bits =
       props |> Enum.with_index() |> Enum.reduce(0, fn {p, i}, acc -> Bitwise.bor(acc, Bitwise.bsl(Bitwise.band(p, 0xFF), 8 * i)) end)
 
     max = max(Map.get(data, "apsp_max", 1), 1)
     apsp_byte = round(Map.get(data, "apsp", 0) / max * 255)
 
+    mults =
+      (Map.get(data, "mults") || [])
+      |> Enum.take(5)
+      |> then(&(&1 ++ List.duplicate(1.0, 5 - length(&1))))
+      |> Enum.map(fn m ->
+        <<bits::unsigned-little-32>> = <<m * 1.0::float-little-32>>
+        bits
+      end)
+
     %{
       random_circuit_data: Bitwise.bor(props_bits, Bitwise.bsl(Bitwise.band(apsp_byte, 0xFF), 48)),
-      microchips: Enum.map(charges, &Bitwise.band(&1, 0xFFFFFFFF)),
-      effective_item_level: Map.get(data, "level", 0)
+      microchips: mults,
+      core_item_id: Map.get(data, "core", 0)
     }
   end
 

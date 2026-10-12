@@ -213,14 +213,15 @@ defmodule BezgelorWorld.Crafting.CircuitTest do
       assert %{"core" => 13_940, "level" => 12, "charges" => [1, -2, 0, 0, 0]} = data
     end
 
-    test "the item message fields: properties in bytes 0-4, apsp in byte 6, charges as u32" do
-      data = %{"props" => [34, 32, 0, 0, 0], "charges" => [1, -2, 0, 0, 0], "apsp" => 1, "apsp_max" => 2, "level" => 12}
+    test "the item message fields: properties in bytes 0-4, apsp in byte 6, float multipliers, the core" do
+      data = %{"props" => [34, 32, 0, 0, 0], "mults" => [1.0625, 0.875], "apsp" => 1, "apsp_max" => 2, "core" => 13_940}
       f = BezgelorProtocol.Packets.World.NetworkItem.circuit_fields(data)
       assert Bitwise.band(f.random_circuit_data, 0xFF) == 34
       assert Bitwise.band(Bitwise.bsr(f.random_circuit_data, 8), 0xFF) == 32
       assert Bitwise.band(Bitwise.bsr(f.random_circuit_data, 48), 0xFF) == round(255 / 2)
-      assert f.microchips == [1, 0xFFFFFFFE, 0, 0, 0]
-      assert f.effective_item_level == 12
+      floats = for <<m::float-little-32 <- for(b <- f.microchips, into: <<>>, do: <<b::little-32>>)>>, do: m
+      assert floats == [1.0625, 0.875, 1.0, 1.0, 1.0]
+      assert f.core_item_id == 13_940
       assert BezgelorProtocol.Packets.World.NetworkItem.circuit_fields(nil) == %{}
     end
   end

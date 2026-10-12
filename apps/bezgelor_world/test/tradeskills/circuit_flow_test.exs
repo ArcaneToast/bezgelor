@@ -81,8 +81,11 @@ defmodule BezgelorWorld.Crafting.CircuitFlowTest do
 
     add = Enum.find(packets, &match?(%BezgelorProtocol.Packets.World.ServerItemAdd{item_id: 81_281}, &1))
     assert Bitwise.band(add.random_circuit_data, 0xFF) == @crit
-    assert add.microchips == [1, 0, 0, 0, 0]
-    assert add.effective_item_level == 12
+    # five float multipliers: 1.0625 for the charged socket, 1.0 for the rest
+    <<one::little-32>> = <<1.0::float-little-32>>
+    <<charged::little-32>> = <<1.0625::float-little-32>>
+    assert add.microchips == [charged, one, one, one, one]
+    assert add.core_item_id == 13_940
 
     assert count(cid, 81_281) == 1
     assert count(cid, 81_821) == 0

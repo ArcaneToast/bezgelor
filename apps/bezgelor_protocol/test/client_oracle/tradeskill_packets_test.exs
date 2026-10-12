@@ -92,7 +92,7 @@ defmodule BezgelorProtocol.ClientOracle.TradeskillPacketsTest do
       assert byte_size(payload) == 69
     end
 
-    test "ServerItemAdd (0x0111) of crafted gear: circuit data, five charge steps, the core's level" do
+    test "ServerItemAdd (0x0111) of crafted gear: circuit data, five stat multipliers, the power core" do
       alias BezgelorProtocol.Packets.World.{NetworkItem, ServerItemAdd}
 
       stored = %{
@@ -103,12 +103,14 @@ defmodule BezgelorProtocol.ClientOracle.TradeskillPacketsTest do
         quantity: 1,
         charges: 0,
         durability: 100,
-        circuit: %{"props" => [34, 32, 0, 0, 0], "charges" => [1, -2, 0, 0, 0], "apsp" => 1, "apsp_max" => 2, "level" => 22}
+        circuit: %{"props" => [34, 32, 0, 0, 0], "mults" => [1.0625, 0.875], "apsp" => 1, "apsp_max" => 2, "core" => 13_940}
       }
 
       packet = ServerItemAdd.from_db(stored, :craft)
-      assert packet.microchips == [1, 0xFFFFFFFE, 0, 0, 0]
-      assert packet.effective_item_level == 22
+      <<charged::little-32>> = <<1.0625::float-little-32>>
+      assert hd(packet.microchips) == charged
+      assert length(packet.microchips) == 5
+      assert packet.core_item_id == 13_940
       assert Bitwise.band(packet.random_circuit_data, 0xFFFF) == 34 + Bitwise.bsl(32, 8)
 
       payload = ClientOracle.encode(ServerItemAdd, packet)
