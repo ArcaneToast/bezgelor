@@ -101,7 +101,7 @@ for 20. Full account: `docs/research/2026-10-12-kraggar.md`; the run:
 | Rending Tremor | 83030: 3.5 x assault power, range 200 | on a completed Collapse | derived values, designed delivery |
 | Seized Earth | 83070: circle 4 m, 45 s, 2.0 x assault power per 0.5 s, snare | under each Rock Toss; invisible cloud 26762 casts it, the script ticks | derived values, designed delivery |
 | Level 50 on spawn, health 14,264,587 | Creature2 26732, CreatureLevel 50 x Raid Prime x tier 6 | scripted spawns had a random level (he was level 11) | derived |
-| Damage scale 0.4, leash 100 | | simulator (20 bots, 7 minute kill, 5 deaths) | guess |
+| Damage scale 0.4, leash 100 | | simulator (20 bots: 6:32 kill, 6 deaths) | guess |
 
 Not built: Seismic Wave (66691, 83033), Landslide adds (72079), the Seized Earth
 unit (72117) (#180); the Data Cache summon and a respawn timer that survives a
@@ -113,5 +113,5 @@ long ground telegraphs (#182).
 - Ability cooldowns and phase thresholds (every cadence is a guess; no guide gives one).
 - Exact natural respawn distribution.
 - Loot tables (not in client data).
-- Retail kill time and deaths for a 20-player group (none published; the simulator's 7 minutes is a target, not a measurement).
+- Retail kill time and deaths for a 20-player group (none published; the simulator's 6:32 is a target, not a measurement).
 - What Seismic Wave's "Movement Targeting Spell" selects, and when Landslides appear (#180).
