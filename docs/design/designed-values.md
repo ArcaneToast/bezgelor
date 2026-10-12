@@ -755,7 +755,7 @@ table or NF data has drop rates) and **to tune**.
 ## Designed spawns (#102)
 
 Quest creatures that the NexusForever world data (retail captures) doesn't
-have: 61 quests of Northern Wilds (426) and Algoroc (51), levels up to 15, name
+have: 64 quests of Northern Wilds (426) and Algoroc (51), levels up to 15, name
 creatures with no spawn (quest NPCs, objects to use, monsters to kill,
 receivers). `tools/designed_spawns/generate.py` places them from the client
 tables into `apps/bezgelor_data/priv/data/designed_spawns.json` (checked in so
@@ -764,6 +764,12 @@ and `Zone.Creatures` spawns the entries with the captured ones). Re-run the
 tool after changing a rule below. Every entry's `label` says which rule gave
 its position.
 
+- **A creature is missing when it has no spawn in the quest's world.** The
+  capture puts some on another continent (Frazzle and Frizz, the Trapped Aurin
+  of "A Fiery Escape", are only in world 22). An objective with a marker in
+  the world gets its creatures there; one without a marker, or a receiver
+  without a receiver location, is only filled (beside the quest giver, a
+  labelled guess) when the creature exists nowhere. Status: designed.
 - **Receivers stand at the quest's receiver location** (Quest2
   `WorldLocation2IdReceiver`, else an alternate receiver location in the same
   world); with none, **4 units beside the quest giver's spawn**. Basis: the

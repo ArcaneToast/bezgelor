@@ -11,7 +11,7 @@ Room).
 | Issue | Quests | Fix |
 |---|---|---|
 | #92 quest abilities | 13 in levels 1-15 | `ServerQuestSpellShortcut` puts the objective's spell on the tracker; `ClientCastObjectiveAbility` casts it |
-| #102 no spawn | 61 (the issue counted 53) | `tools/designed_spawns/generate.py` places 132 creatures from receiver locations and objective markers |
+| #102 no spawn | 64 (the issue counted 53) | `tools/designed_spawns/generate.py` places 139 creatures from receiver locations and objective markers |
 | #95 public events | 7 | a successful event credits CompleteEvent; events the server doesn't run are stood in for by their marker |
 | #103 Combat Training Room | 4 | World 3406 as a micro instance, the teleporters, designed M.A.C. and Holo-Assailants |
 | #91 HarvestUnit | 1+ | done on main (crafting branch); not part of this branch |
@@ -81,9 +81,9 @@ Quest2 `WorldLocation2IdReceiver` for a receiver, the objective's
 
 **Built.** `tools/designed_spawns/generate.py` (reads the repo's data and the
 client's Creature2DisplayGroupEntry) writes
-`apps/bezgelor_data/priv/data/designed_spawns.json`: 132 spawns for 61 quests
-(69 activate, 30 kill, 18 receiver, 15 talk; 121 at a marker or receiver
-location, 11 beside the quest giver as a labelled guess). Each entry has a
+`apps/bezgelor_data/priv/data/designed_spawns.json`: 139 spawns for 64 quests
+(70 activate, 31 kill, 21 receiver, 17 talk; 125 at a marker or receiver
+location, 14 beside the quest giver as a labelled guess). Each entry has a
 `label`. It repeats until nothing new is placed, because a placed giver offers
 quests of its own. `BezgelorWorld.DesignedSpawns` loads it; `Zone.Creatures`
 spawns the entries with the captured ones. Counts, spreads, rings and

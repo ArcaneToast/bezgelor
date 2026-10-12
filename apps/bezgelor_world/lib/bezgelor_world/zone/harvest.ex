@@ -98,7 +98,7 @@ defmodule BezgelorWorld.Zone.Harvest do
       :telemetry.execute([:bezgelor, :harvest, :gathered], %{count: 1, xp: xp}, %{tradeskill_id: ts, tier: tier})
 
       Logger.info(
-        "[Harvest] #{character[:name] || cid} gathered #{node.name || node.creature_id} (#{node.guid}): " <>
+        "[Harvest] #{Map.get(character, :name) || cid} gathered #{node.name || node.creature_id} (#{node.guid}): " <>
           "#{length(drops)} drops, #{xp} XP",
         character_id: cid,
         zone_id: state.zone_id

@@ -1760,6 +1760,54 @@
   },
   {
    "world_id": 51,
+   "creature_id": 30923,
+   "position": [
+    1177.796,
+    -933.233,
+    -3078.573
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1641,
+   "display_info": 28125,
+   "faction1": 363,
+   "faction2": 363,
+   "level": 7,
+   "respawn_time_ms": 0,
+   "quest_id": 6671,
+   "role": "talk",
+   "name": "Frazzle",
+   "label": "objective 11515 marker WorldLocation2 24392 (talk of 1)"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 30924,
+   "position": [
+    1367.512,
+    -930.567,
+    -3019.622
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1640,
+   "display_info": 28123,
+   "faction1": 363,
+   "faction2": 363,
+   "level": 7,
+   "respawn_time_ms": 0,
+   "quest_id": 6671,
+   "role": "talk",
+   "name": "Frizz",
+   "label": "objective 11516 marker WorldLocation2 24393 (talk of 1)"
+  },
+  {
+   "world_id": 51,
    "creature_id": 30875,
    "position": [
     1559.467,
@@ -3104,6 +3152,54 @@
   },
   {
    "world_id": 426,
+   "creature_id": 12959,
+   "position": [
+    4486.465,
+    -724.843,
+    -5391.258
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 597,
+   "display_info": 26124,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 3670,
+   "role": "receiver",
+   "name": "Deadeye Brightland",
+   "label": "quest 3670 receiver location (WorldLocation2 29526)"
+  },
+  {
+   "world_id": 426,
+   "creature_id": 16622,
+   "position": [
+    4486.465,
+    -724.843,
+    -5391.258
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 597,
+   "display_info": 26124,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 3670,
+   "role": "receiver",
+   "name": "Deadeye Brightland",
+   "label": "quest 3670 receiver location (WorldLocation2 29526)"
+  },
+  {
+   "world_id": 426,
    "creature_id": 12521,
    "position": [
     4385.998,
@@ -3173,6 +3269,78 @@
    "role": "activate",
    "name": "Signal Flare",
    "label": "objective 4890 marker WorldLocation2 8869 (activate of 1)"
+  },
+  {
+   "world_id": 426,
+   "creature_id": 13147,
+   "position": [
+    4492.465,
+    -724.843,
+    -5391.258
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 23728,
+   "faction1": 797,
+   "faction2": 797,
+   "level": 8,
+   "respawn_time_ms": 60000,
+   "quest_id": 3770,
+   "role": "kill",
+   "name": "Captain Thokov",
+   "label": "objective 4869 has no marker: around the quest giver 16622: guess"
+  },
+  {
+   "world_id": 426,
+   "creature_id": 13306,
+   "position": [
+    4492.465,
+    -724.843,
+    -5391.258
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 23553,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 3770,
+   "role": "activate",
+   "name": "Skull's Eye Escape Pod Terminal",
+   "label": "objective 4871 has no marker: around the quest giver 16622: guess"
+  },
+  {
+   "world_id": 426,
+   "creature_id": 21263,
+   "position": [
+    4490.465,
+    -724.843,
+    -5387.258
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26732,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 6,
+   "respawn_time_ms": 0,
+   "quest_id": 3782,
+   "role": "receiver",
+   "name": "Sergeant Kormak",
+   "label": "beside the quest giver 16622 (no receiver location in Quest2): guess"
   }
  ]
 }

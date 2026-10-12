@@ -84,7 +84,8 @@ def main():
     # Spawns the server makes: creatures, and the object kinds Zone.Creatures
     # spawns (8, 12, 19, 14, and HarvestUnits quests are about, which count as
     # spawned here when any exists).
-    spawned_ids = set()
+    # (per world: a creature the capture put on another continent is still missing here)
+    spawned_ids = collections.defaultdict(set)
     in_world = collections.defaultdict(lambda: collections.defaultdict(list))
     for z in json.load(open(DATA + 'creature_spawns.json'))['zone_spawns']:
         for kind in ('creature_spawns', 'object_spawns', 'resource_spawns'):
@@ -92,7 +93,9 @@ def main():
                 cid = s['creature_id']
                 in_world[z['world_id']][cid].append(s['position'])
                 if kind == 'creature_spawns' or s.get('entity_type') in (8, 12, 19, 14, 5):
-                    spawned_ids.add(cid)
+                    spawned_ids[z['world_id']].add(cid)
+
+    any_spawned = set().union(*spawned_ids.values())
 
     def name(cid):
         c = creatures.get(cid)
@@ -193,7 +196,7 @@ def main():
             if math.dist(p, pos) < NEARBY and role != 'kill':
                 return
         placed[(world, cid)].append(pos)
-        spawned_ids.add(cid)
+        spawned_ids[world].add(cid)
         in_world[world][cid].append(list(pos))
         c = creatures[cid]
         level = c.get('maxLevel') or c.get('minLevel') or quests[quest_id]['conLevel']
@@ -233,7 +236,7 @@ def main():
 
                 # receivers
                 rec = [r for r in receivers.get(qid, []) if r in creatures and r not in TRAINING_ROOM]
-                if rec and not any(r in spawned_ids for r in rec) and not (q.get('flags', 0) & 0x8):
+                if rec and not any(r in spawned_ids[world] for r in rec) and not (q.get('flags', 0) & 0x8):
                     locs = [wl.get(q.get('WorldLocation2IdReceiver', 0))] + [wl.get(q.get('worldLocation2IdAltReceiver0%d' % i, 0)) for i in range(3)]
                     locs = [w for w in locs if w and w['worldId'] == world]
                     for cid in rec:
@@ -241,6 +244,8 @@ def main():
                             w = locs[0]
                             place(world, cid, (w['position0'], w['position1'], w['position2']), w['worldZoneId'], qid, 'receiver',
                                   'quest %d receiver location (WorldLocation2 %d)' % (qid, w['ID']), 0)
+                        elif cid in any_spawned:
+                            continue  # handed in on another continent, where it stands
                         else:
                             pos = (giver_pos[0] + 4.0, giver_pos[1], giver_pos[2] + 4.0)
                             place(world, cid, pos, 0, qid, 'receiver',
@@ -255,9 +260,14 @@ def main():
                     if not role or not ids:
                         continue
                     ids = [i for i in dict.fromkeys(ids) if i in creatures and i not in TRAINING_ROOM]
-                    if not ids or any(i in spawned_ids for i in ids):
+                    if not ids or any(i in spawned_ids[world] for i in ids):
                         continue
                     mk = [m for m in markers(o) if m['worldId'] == world]
+                    # Without a marker here the creatures are only invented when they
+                    # exist nowhere (a guess beside the quest giver); with one, when
+                    # they are missing from this world.
+                    if not mk and any(i in any_spawned for i in ids):
+                        continue
                     if not mk and all(placed[(world, i)] for i in ids):
                         continue
                     if not mk:
