@@ -1276,7 +1276,13 @@ defmodule BezgelorWorld.DayOne.Bot do
     end
   end
 
-  defp usable_target(s, quest, objective, ids, used) do
+  # Looks for a target near, then walks to the nearest spawn more than 100 away, at
+  # most four times: with every target of the nearest cluster used (or dead), walking
+  # back and forth between two clusters went on for 2,000 s of the first Warrior run
+  # of this audit ("Shellshock!", the Dominion cannons of Camp Icefury).
+  @max_hops 4
+
+  defp usable_target(s, quest, objective, ids, used, hops \\ 0) do
     set = MapSet.new(ids)
 
     near =
@@ -1302,12 +1308,12 @@ defmodule BezgelorWorld.DayOne.Bot do
           spawns == [] ->
             {:error, blocker(s, :no_spawn, quest: quest.id, objective: objective.id, detail: "no spawn of #{inspect(Enum.take(ids, 8))} (#{Enum.map_join(Enum.take(ids, 3), ", ", &inspect(Knowledge.creature_name(&1)))}) in world #{s.world}")}
 
-          far == nil ->
+          far == nil or hops >= @max_hops ->
             {:error, s}
 
           true ->
             s = travel(s, s.world, far)
-            usable_target(s, quest, objective, ids, used)
+            usable_target(s, quest, objective, ids, used, hops + 1)
         end
 
       c ->
@@ -1484,6 +1490,7 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   defp fight_untimed(s, c, until) do
     guid = c.entity.guid
+    s = await_alive(s)
     s = approach(s, c)
     s = send_msg(s, :client_entity_select, Wire.entity_select(guid))
     started = now_ms()
@@ -1551,7 +1558,9 @@ defmodule BezgelorWorld.DayOne.Bot do
       note(
         s,
         "fight #{outcome}: creature #{c0.entity.creature_id} #{inspect(Knowledge.creature_name(c0.entity.creature_id))} L#{c0.entity.level} hp #{hp.(c0)} -> #{hp.(c1)} " <>
-          "after #{secs} s, #{casts} casts; we #{(me && "#{me.health}/#{me.max_health}") || "?"}; distance #{round(Knowledge.distance(s.position, c0.entity.position))}"
+          "after #{secs} s, #{casts} casts; we #{(me && "#{me.health}/#{me.max_health}") || "?"}; distance #{round(Knowledge.distance(s.position, c0.entity.position))}; " <>
+          "ai #{inspect(c1 && c1.ai && Map.get(c1.ai, :state))}, faction #{inspect(c1 && c1.entity.faction)}, flags #{inspect(c1 && Map.get(c1, :script_flags))}, " <>
+          "shield #{inspect(c1 && Map.get(c1.entity, :shield))}"
       )
     else
       s
@@ -1580,6 +1589,18 @@ defmodule BezgelorWorld.DayOne.Bot do
         s = rotation_cast(s, guid, n)
         {s, _} = pump(s, 250)
         fight_loop(s, guid, deadline, n + 1, until)
+    end
+  end
+
+  # Dead: the resurrection offer comes with ServerResurrectionShow (answered in
+  # handle_packet); wait for it to take. Without this a dead bot spent each of
+  # its next fights ending at once (30 in the same second in the first run).
+  defp await_alive(s, waited \\ 0) do
+    if dead?(s) and waited < 40_000 and now_ms() < s.deadline_ms + 60_000 do
+      {s, _} = Clock.within(:recover, fn -> pump(s, 500) end)
+      await_alive(s, waited + 500)
+    else
+      s
     end
   end
 

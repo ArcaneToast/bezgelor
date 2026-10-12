@@ -162,4 +162,36 @@ defmodule BezgelorWorld.Quest.AuditFixesTest do
 
     assert_receive {:sent, :server_quest_state_change, _}, 1_000
   end
+
+  describe "creatures a script spawns without a faction" do
+    alias BezgelorWorld.Faction
+    alias BezgelorWorld.Spell.Unit
+    alias BezgelorWorld.Zone.Creatures
+
+    # The Soldier holdouts' waves and the public events' units are spawned by scripts
+    # with no faction: they took faction 219 (friendly to everyone) and could not be
+    # hurt. They have their Creature2 row's faction now.
+    test "a wave creature has its Creature2 faction and can be attacked by an Exile" do
+      cs = Creatures.new(950_000 + System.unique_integer([:positive]))
+
+      # 14054 Fierce Skeech Scratcher (Creature2 factionId 1084), 14118 Fierce Dominion Seer (170).
+      for {creature_id, faction} <- [{14_054, 1084}, {14_118, 170}] do
+        {{:ok, guid}, cs} = Creatures.spawn_dynamic(cs, %{creature_id: creature_id, position: [0.0, 0.0, 0.0]})
+        creature = cs.creatures[guid]
+        assert creature.entity.faction == faction
+        unit = Unit.from_creature(creature)
+        assert unit.faction == faction
+        assert Faction.can_attack?(unit.faction, 167), "an Exile can't attack #{creature_id}"
+      end
+    end
+
+    test "a spawn that names its faction keeps it" do
+      cs = Creatures.new(950_000 + System.unique_integer([:positive]))
+
+      {{:ok, guid}, cs} =
+        Creatures.spawn_dynamic(cs, %{creature_id: 70_967, position: [0.0, 0.0, 0.0], faction1: 171, faction2: 171})
+
+      assert cs.creatures[guid].entity.faction == 171
+    end
+  end
 end
