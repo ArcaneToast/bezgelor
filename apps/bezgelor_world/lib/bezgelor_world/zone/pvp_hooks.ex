@@ -415,10 +415,21 @@ defmodule BezgelorWorld.Zone.PvpHooks do
           finished: pvp.finished,
           teams: pvp.teams,
           members: for({guid, %{pvp_team: t, character: c}} <- state.player_info, t != nil, do: %{guid: guid, character_id: c.id, name: c.name, team: t}),
-          stats: pvp.stats
+          stats: pvp.stats,
+          # The scoreboard's objectives (Walatiki: the masks each team has placed).
+          objectives: objectives(state, pvp)
         }
     end
   end
+
+  defp objectives(state, %{event_id: id}) when is_integer(id) do
+    case PublicEvents.summaries(state)[id] do
+      %{objective_states: states} -> for o <- states, do: %{id: o.id, count: o.count, required: o.required}
+      _ -> []
+    end
+  end
+
+  defp objectives(_state, _pvp), do: []
 
   # -- helpers -----------------------------------------------------------------------------------
 

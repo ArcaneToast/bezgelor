@@ -1164,11 +1164,37 @@ defmodule BezgelorWorld.Portal do
   @spec matching_snapshot() :: map()
   def matching_snapshot do
     case BezgelorWorld.Matching.Manager.snapshot() do
-      %{stats: _} = snapshot -> snapshot
+      %{stats: _} = snapshot -> with_battleground_state(snapshot)
       _ -> @empty_matching_snapshot
     end
   catch
     :exit, _ -> @empty_matching_snapshot
+  end
+
+  # A battleground's live numbers come from its zone (the finder never calls a zone): `live` on the
+  # match is `Zone.PvpHooks.info/1` (state, members and teams, stats, objectives), or nil.
+  defp with_battleground_state(snapshot) do
+    matches =
+      Enum.map(snapshot.matches, fn m ->
+        live =
+          with %{} <- Map.get(m, :pvp), {_, _} = key <- m.instance do
+            try do
+              BezgelorWorld.Zone.Instance.pvp_info(key)
+            catch
+              :exit, _ -> nil
+            end
+          else
+            _ -> nil
+          end
+
+        Map.put(m, :live, live)
+      end)
+
+    %{snapshot | matches: matches}
+  rescue
+    _ -> snapshot
+  catch
+    :exit, _ -> snapshot
   end
 
   @doc """

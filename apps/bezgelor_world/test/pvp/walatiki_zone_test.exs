@@ -175,6 +175,8 @@ defmodule BezgelorWorld.Pvp.WalatikiZoneTest do
       # collected (55) and socketed (56) reached the match
       assert [55, 56] -- lua_ids(collect_packets(500)) == []
       assert Instance.pvp_info(zone).stats[@red_cid].objectives == 1
+      # (the admin page reads the same numbers)
+      assert %{count: 1, required: 5} = Enum.find(Instance.pvp_info(zone).objectives, &(&1.id == 775))
     end
 
     test "a player too far from the mask cannot pick it up", %{zone: zone, red: red} do

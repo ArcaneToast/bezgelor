@@ -11,7 +11,7 @@ defmodule BezgelorPortalWeb.Admin.MatchingLiveTest do
     maps = Portal.matching_maps()
 
     # An available map every team size can use (no role composition to satisfy).
-    map = Enum.find(maps, &(&1.available? and &1.team_size >= 2 and not Rules.composition_enforced?(&1.match_type)))
+    map = Enum.find(maps, &(&1.available? and &1.team_size >= 2 and not Rules.composition_enforced?(&1.match_type) and not Rules.pvp?(&1.match_type)))
     assert map, "the game data has a runnable group finder map"
 
     on_exit(fn -> :sys.replace_state(Manager, fn s -> %{s | core: Core.new([])} end) end)
@@ -213,6 +213,59 @@ defmodule BezgelorPortalWeb.Admin.MatchingLiveTest do
     {:ok, _view, html} = live(conn, ~p"/admin/matching")
     assert html =~ "/admin/matching"
     assert html =~ "Group Finder"
+  end
+
+  describe "battlegrounds" do
+    # A running Walatiki Temple match of two players (Red and Blue), in preparation.
+    defp seed_battleground do
+      :sys.replace_state(Manager, fn state ->
+        now = System.monotonic_time(:millisecond)
+        map = BezgelorWorld.Matching.Data.map(27)
+        core = Core.new(map: fn id -> if id == map.id, do: map end, available?: fn _ -> true end, shuffle: & &1)
+
+        {core, effects} = Core.force_match(core, [player(20, 1, "Redfang", 10), player(21, 1, "Bluebolt", 10)], map.id, now)
+        [{:form_match, match_id}] = Enum.filter(effects, &match?({:form_match, _}, &1))
+        {core, _} = Match.ready(core, match_id, nil, {map.world_id, 4343}, now)
+        {core, _} = Match.member_entered(core, 20, {map.world_id, 4343}, now)
+        {core, _} = Match.member_entered(core, 21, {map.world_id, 4343}, now)
+        %{state | core: core}
+      end)
+
+      Manager.sync()
+    end
+
+    test "a battleground shows its state, the teams and, once over, the winner", %{conn: conn} do
+      seed_battleground()
+      {:ok, view, _html} = live(conn, ~p"/admin/matching")
+
+      assert has_element?(view, "#matches", "Walatiki Temple")
+      assert has_element?(view, "#matches .badge-error", "Red")
+      assert has_element?(view, "#matches .badge-info", "Blue")
+      assert has_element?(view, "[id^=battleground-]", "preparation")
+
+      [%{id: id}] = Portal.matching_snapshot().matches
+      :sys.replace_state(Manager, fn state ->
+        {core, _} = Match.pvp_finished(state.core, {797, 4343}, 1, :completed, System.monotonic_time(:millisecond))
+        %{state | core: core}
+      end)
+
+      send(view.pid, :refresh)
+      assert render(view) =~ "winner: Blue (completed)"
+      assert has_element?(view, "#match-#{id}")
+    end
+
+    test "close match works for a battleground", %{conn: conn} do
+      seed_battleground()
+      {:ok, view, _html} = live(conn, ~p"/admin/matching")
+      [%{id: id}] = Portal.matching_snapshot().matches
+      view |> element("#match-#{id} button", "Close match") |> render_click()
+      assert Portal.matching_snapshot().matches == []
+    end
+
+    test "the live numbers are nil when the zone is not running (the page still renders)" do
+      seed_battleground()
+      assert [%{live: nil, pvp: %{state: :preparation}}] = Portal.matching_snapshot().matches
+    end
   end
 
   describe "Portal" do
