@@ -120,7 +120,8 @@ defmodule BezgelorWorld.PublicEvent do
            finished_at: nil,
            busy: false,
            mode: 0,
-           health: nil
+           health: nil,
+           owner: nil
          }}
       end)
 
@@ -482,6 +483,49 @@ defmodule BezgelorWorld.PublicEvent do
   end
 
   def advance(e, _objective_id, _amount, _now, _guid), do: {e, []}
+
+  @doc """
+  A script sets an active objective's count (a battleground's victory points,
+  which start again every round) without the success check `advance/5` makes:
+  the objective stays active at or past its required count.
+  """
+  @spec set_count(t(), non_neg_integer(), non_neg_integer(), integer()) :: {t(), out()}
+  def set_count(%__MODULE__{status: :active} = e, objective_id, count, _now) do
+    case e.objectives[objective_id] do
+      %{status: :active} = o when o.count != count ->
+        e = update_objective(e, objective_id, &%{&1 | count: count, ratio: ratio(&1, count)})
+        {mark(e, objective_id), []}
+
+      _ ->
+        {e, []}
+    end
+  end
+
+  def set_count(e, _objective_id, _count, _now), do: {e, []}
+
+  @doc """
+  A script names the team that owns an active objective (the client's
+  `GetOwningTeam`: a round's winner, a captured point). `team` is a public
+  event team (6 Red, 7 Blue), or 0 for nobody. Capture point objectives send it
+  as their status data.
+  """
+  @spec set_owner(t(), non_neg_integer(), non_neg_integer(), integer()) :: {t(), out()}
+  def set_owner(%__MODULE__{status: :active} = e, objective_id, team, _now) do
+    case e.objectives[objective_id] do
+      %{status: :active} = o ->
+        if Map.get(o, :owner) == team do
+          {e, []}
+        else
+          e = update_objective(e, objective_id, &Map.put(&1, :owner, team))
+          {mark(e, objective_id), []}
+        end
+
+      _ ->
+        {e, []}
+    end
+  end
+
+  def set_owner(e, _objective_id, _team, _now), do: {e, []}
 
   @doc "Activate an objective (NF `ActivateObjective`), with a dynamic max (0: the table's count)."
   @spec activate(t(), non_neg_integer(), integer(), non_neg_integer()) :: {t(), out()}
@@ -1119,6 +1163,18 @@ defmodule BezgelorWorld.PublicEvent do
   defp status_view(%{health: {hp, max}} = o) when max > 0,
     do: %{status: o.status, count: hp, dynamic_max: max, ratio: hp / max}
 
+  # A capture point objective carries its owning team as status data (type 2,
+  # `PublicEventData`): 0 nobody, 6 Red, 7 Blue (Warplots.lua, MatchTracker.lua).
+  defp status_view(%{def: %{type: type}} = o) when type in [:capture_point, :capture_point_defend],
+    do: %{
+      status: o.status,
+      count: o.count,
+      dynamic_max: o.dynamic_max,
+      ratio: o.ratio,
+      data_type: if(type == :capture_point, do: 2, else: 1),
+      team: Map.get(o, :owner) || 0
+    }
+
   defp status_view(o), do: %{status: o.status, count: o.count, dynamic_max: o.dynamic_max, ratio: o.ratio}
 
   @doc "A summary for the portal and tests."
@@ -1136,7 +1192,7 @@ defmodule BezgelorWorld.PublicEvent do
         e.objectives
         |> Map.values()
         |> Enum.sort_by(&{&1.def.display_order, &1.id})
-        |> Enum.map(&%{id: &1.id, status: &1.status, count: &1.count, required: required(&1), type: &1.def.type, category: &1.def.category}),
+        |> Enum.map(&%{id: &1.id, status: &1.status, count: &1.count, required: required(&1), owner: Map.get(&1, :owner), type: &1.def.type, category: &1.def.category}),
       contributions: Map.new(e.participants, fn {cid, p} -> {cid, trunc(Map.get(p.stats, :contributions, 0))} end),
       medals: if(e.status == :success, do: Map.new(e.participants, fn {cid, p} -> {cid, medal_tier(e, trunc(Map.get(p.stats, :contributions, 0)))} end), else: %{}),
       bonus:

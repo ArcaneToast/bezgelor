@@ -1,0 +1,142 @@
+{
+  "schema": "bezgelor.instance.v2",
+  "generated_by": "hand-written for docs/research/2026-10-12-battlegrounds.md",
+  "slug": "halls-of-the-bloodsworn",
+  "name": "Halls of the Bloodsworn",
+  "kind": "pvp",
+  "world_id": 3449,
+  "world_asset": "Map/BattlegroundHallsoftheBloodsworn",
+  "zone_ids": [1888, 2177, 4472],
+  "public_event_ids": [877, 876],
+  "matching_game_map_ids": [99, 104, 105],
+  "level": {
+    "portal_level_range": [15, 50],
+    "source": "derived",
+    "basis": "MatchingGameType 72 and 76 (levels 15-29 and 30-49) and the rated type 77 (level 50), all match type Battleground (rated is not built)"
+  },
+  "group_size": {
+    "max": 20,
+    "source": "derived",
+    "basis": "MatchingGameType 72 teamSize 10, two teams"
+  },
+  "lockout": {
+    "period": "none",
+    "source": "reference",
+    "basis": "Battlegrounds had no lockout."
+  },
+  "spawn_source": "instance",
+  "labels": "source is derived (a client table gives it), reference (public record) or guess",
+  "entrances": [
+    {
+      "kind": "start",
+      "team": 0,
+      "label": "Start A (the north end of the hall); Red in rounds 1 and 3, Blue in round 2",
+      "world_id": 3449,
+      "world_location_id": 51426,
+      "position": [-1136.390015, -902.590088, 1305.030029],
+      "yaw": 180.0,
+      "source": "guess",
+      "basis": "WorldLocation2 51426 lies at the north end of the hall (z=1305, the corridor runs along z from 600 to 1305); which end is the first team's, the facing (the row's own faces away from the hall) and that the sides swap each round are guesses. The 'team' of an entrance is the START (0 or 1), not the colour: the script swaps who uses which each round."
+    },
+    {
+      "kind": "start",
+      "team": 1,
+      "label": "Start B (the south end of the hall); Blue in rounds 1 and 3, Red in round 2",
+      "world_id": 3449,
+      "world_location_id": 51431,
+      "position": [-1137.780029, -905.715088, 600.054016],
+      "yaw": 0.0,
+      "source": "guess",
+      "basis": "WorldLocation2 51431 lies at the south end of the hall (z=600), the mirror of 51426."
+    }
+  ],
+  "pvp": {
+    "kind": "hold_the_line",
+    "rounds": {
+      "to_win": 2,
+      "max": 3,
+      "source": "derived",
+      "basis": "MatchingGameMap text 742596: 'The first team to win two rounds wins the match!'; PublicEventObjective 5173, 5174 and 5203 'Rounds 1', 'Rounds 2' and 'Rounds 3' (event 876)"
+    },
+    "victory_pool": {
+      "value": 1000,
+      "source": "derived",
+      "basis": "PublicEventObjective 5170 'Red Team Points' and 5171 'Blue Team Points' (victory pool, count 1000, teams 6 and 7); text 742164: 'Each Control Point owned generates Victory Points!'"
+    },
+    "control_points": [
+      {
+        "id": "center",
+        "label": "Center Control Point",
+        "objective_id": 5162,
+        "position": [-1136.4, -905.0, 952.5],
+        "radius": 10.0,
+        "source": "guess",
+        "basis": "The creature is Creature2 73161 'Control Point' and the objective PublicEventObjective 5162 (derived). The client's tables give no position for it: the middle of the hall, halfway between WorldLocation2 51426 (z=1305) and 51431 (z=600). The radius is a guess; text 742164 says 'the team with more people on the Control Point owns it'."
+      },
+      {
+        "id": "east",
+        "label": "East Control Point",
+        "objective_id": 5163,
+        "position": [-1057.5, -905.0, 952.5],
+        "radius": 10.0,
+        "source": "guess",
+        "basis": "PublicEventObjective 5163. The east-west spread (79 units either side of the hall's axis) is taken from WorldLocation2 52751 and 52752 (x=-1057.5 and x=-1215.7, radius 1), whose z (745 and 692) differ and are not symmetric between the two ends, so the points are mirrored to the hall's middle instead (a guess; the first thing to check in the client)."
+      },
+      {
+        "id": "west",
+        "label": "West Control Point",
+        "objective_id": 5164,
+        "position": [-1215.7, -905.0, 952.5],
+        "radius": 10.0,
+        "source": "guess",
+        "basis": "PublicEventObjective 5164; see the East Control Point."
+      }
+    ],
+    "ejector_panels": [
+      {
+        "point": "center",
+        "label": "Central Ejector Panel",
+        "position": [-1136.4, -905.0, 962.5],
+        "source": "guess",
+        "basis": "Creature2 73162 'Ejector Panel' (activation: Spell4 38404, 3 s, range 5; texts 'The Central Ejector Panel has initialized!'). Its place 10 units from the point's centre is a guess."
+      },
+      {
+        "point": "east",
+        "label": "East Ejector Panel",
+        "position": [-1057.5, -905.0, 962.5],
+        "source": "guess",
+        "basis": "As the Central Ejector Panel."
+      },
+      {
+        "point": "west",
+        "label": "West Ejector Panel",
+        "position": [-1215.7, -905.0, 962.5],
+        "source": "guess",
+        "basis": "As the Central Ejector Panel."
+      }
+    ],
+    "creatures": {
+      "control_point": 73161,
+      "ejector_panel": 73162,
+      "source": "derived",
+      "basis": "Creature2 73161 'Control Point' (activate text 'Activating Objective 1', no activation spell: it is captured by standing on it) and 73162 'Ejector Panel' (spell4IdActivate 38404, activateSpellCastTime 3000, max range 5, text 'Activating Ejector Panel')"
+    },
+    "ejector": {
+      "push_metres": 30.0,
+      "source": "derived",
+      "basis": "Spell4 84056 (Spell4Base 59276 'Ejector'): effect 3 ForcedMove, kind 12 (away from the caster), 30.0 metres over 1000 ms, aimed at enemies by 84055 (Spell4Base 59275 'Ejector', 1 s cast, area 629, proxy range 60)"
+    },
+    "pickup": {
+      "spell4_id": 38404,
+      "cast_ms": 3000,
+      "range": 5.0,
+      "source": "derived",
+      "basis": "Creature2 73162: spell4IdActivate 38404 'Generic Battleground Spell - PvP Instant Activate', activateSpellCastTime 3000, max range 5"
+    }
+  },
+  "objectives": [],
+  "spawns": [],
+  "encounters": [],
+  "notes": "Halls of the Bloodsworn: Reloaded (the version the client's tables describe) is world 3449 (asset BattlegroundHallsoftheBloodsworn). Mechanics are in the map script BezgelorWorld.Scripts.HallsOfTheBloodsworn and the pure rules in BezgelorWorld.Pvp.Hold; the values chosen are in docs/design/designed-values.md under Battlegrounds.",
+  "sources": ["Client tables: MatchingGameMap, MatchingGameType, PublicEvent, PublicEventObjective, PublicEventCustomStat, Creature2, Spell4, Spell4Base, Spell4Effects, WorldLocation2, LuaEvent, the text table", "Client Lua: MatchTracker.lua"]
+}

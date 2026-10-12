@@ -321,7 +321,7 @@ defmodule Bezgelor.Events.Taxonomy do
      doc: "A player killed another in a battleground. The actor is the killer; `victim_character_id`, `match_id`, `killer_team`, `assists` (character ids)."},
     {:pvp_objective, "pvp.objective", :content, :event,
      subject: :match,
-     doc: "An objective event in a battleground. `match_id`, `objective` (mask_picked_up, mask_stolen, mask_dropped, mask_recovered, mask_placed), `team`, `score` (the team's after it)."},
+     doc: "An objective event in a battleground. `match_id`, `objective` (Walatiki Temple: mask_picked_up, mask_stolen, mask_dropped, mask_recovered, mask_placed; Halls of the Bloodsworn: point_captured, ejector, round_started, round_won), `team`, `score` (the team's after it; for Halls the point captured, the burst, or the round). Round events have no player."},
     {:pvp_reward, "pvp.reward", :economy, :event,
      subject: :match, doc: "A battleground reward was paid. `match_id`, `result` (win, loss, draw), `prestige`."},
     {:pvp_deserter, "pvp.deserter", :social, :event,
