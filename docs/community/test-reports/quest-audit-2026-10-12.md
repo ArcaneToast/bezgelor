@@ -32,8 +32,8 @@ left no evidence the value stays designed and is listed, with its basis, in
 
 What the evidence settled:
 - **Quest experience matches the client tables exactly, and the tables match
-  retail.** Five launch-build rewards on the wiki are the table's values divided
-  by 1.15, which is Carbine's "quests from level 6 to 49: +15% experience"
+  retail.** Four of the five launch-build rewards we could compare on the wiki are the table's values divided
+  by 1.15 (or equal, below level 6), which is Carbine's "quests from level 6 to 49: +15% experience"
   (patch 02/03/2015). The level curve is the client's.
 - **Quest money is 20% to 50% lower on the launch wiki** than the table gives
   (the exponent 1.70 fits where the table has 1.93, and the gap grows with the
