@@ -85,7 +85,7 @@ defmodule BezgelorWorld.Matching.Manager do
   def snapshot, do: call(:snapshot)
 
   @doc "GM and portal: put these online players into a match for `map_id` now."
-  def force_match(cids, map_id), do: call({:force_match, cids, map_id})
+  def force_match(cids, map_id, opts \\ []), do: call({:force_match, cids, map_id, opts})
 
   @doc "GM and portal: take a character out of every queue, role check and proposal."
   def force_remove(cid), do: call({:force_remove, cid})
@@ -177,14 +177,14 @@ defmodule BezgelorWorld.Matching.Manager do
 
   def handle_call({:tick, now}, _from, state), do: {:reply, :ok, run_at(state, now, &Core.tick(&1, &2))}
 
-  def handle_call({:force_match, cids, map_id}, _from, state) do
+  def handle_call({:force_match, cids, map_id, opts}, _from, state) do
     players = for cid <- cids, p = player_facts(cid), do: p
 
     if players == [] do
       {:reply, {:error, :no_players}, state}
     else
       before = map_size(state.core.matches)
-      state = run(state, &Core.force_match(&1, players, map_id, &2))
+      state = run(state, &Core.force_match(&1, players, map_id, &2, opts))
       result = if map_size(state.core.matches) > before, do: :ok, else: {:error, :refused}
       {:reply, result, state}
     end

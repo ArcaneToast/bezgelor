@@ -58,9 +58,9 @@ defmodule BezgelorWorld.Matching.Pvp do
       state: :initialized,
       since: now,
       ends_at: now + PvpRules.entry_wait_ms(),
-      prep_ms: PvpRules.prep_ms(map),
-      match_ms: PvpRules.match_ms(map),
-      wave_ms: PvpRules.wave_ms(map),
+      prep_ms: opt(match, :prep_ms) || PvpRules.prep_ms(map),
+      match_ms: opt(match, :match_ms) || PvpRules.match_ms(map),
+      wave_ms: opt(match, :wave_ms) || PvpRules.wave_ms(map),
       started_at: nil,
       expiring_at: nil,
       winner: nil,
@@ -71,6 +71,8 @@ defmodule BezgelorWorld.Matching.Pvp do
       world_id: match.world_id
     }
   end
+
+  defp opt(match, key), do: match |> Map.get(:pvp_opts, %{}) |> Map.get(key)
 
   @doc "What the zone needs to know about the match, sent when it is made (`{:setup, setup}`)."
   def setup(match) do

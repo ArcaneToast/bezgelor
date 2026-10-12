@@ -526,7 +526,7 @@ defmodule BezgelorWorld.Matching.Core do
   are replaced, everyone counts as having accepted. Refused (a log line) when
   the map is unknown or not available.
   """
-  def force_match(state, players, map_id, now) do
+  def force_match(state, players, map_id, now, opts \\ []) do
     map = state.opts.map.(map_id)
 
     cond do
@@ -591,7 +591,8 @@ defmodule BezgelorWorld.Matching.Core do
           responses: Map.new(members, &{&1.cid, true}),
           created_at: now,
           expires_at: now + Rules.proposal_ms(),
-          match_id: nil
+          match_id: nil,
+          opts: Map.new(opts)
         }
 
         state = put_proposal(state, proposal, [entry])

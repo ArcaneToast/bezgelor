@@ -107,7 +107,9 @@ defmodule BezgelorWorld.Matching.Match do
       disband_cooldowns: %{},
       empty_since: nil,
       # The PvP half (Matching.Pvp), made when the instance is.
-      pvp: nil
+      pvp: nil,
+      # A GM match's overrides (`prep_ms`, `match_ms`, `wave_ms`) for the PvP half.
+      pvp_opts: Map.get(p, :opts, %{})
     }
   end
 
