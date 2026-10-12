@@ -323,6 +323,24 @@ defmodule BezgelorDb.MarketplaceTest do
     end
   end
 
+  describe "numbers from a hostile client" do
+    @u64 18_446_744_073_709_551_615
+
+    test "ids and amounts beyond the database's range are refused, not crashed on" do
+      p = MarketLedger.player(1_000)
+      assert {:error, :not_found} = Marketplace.cancel_order(@u64, p.id, opts())
+      assert {:error, :not_found} = Marketplace.cancel_auction(@u64, p.id, opts())
+      assert {:error, :not_found} = Marketplace.bid(@u64, p.id, 5, opts())
+      assert {:error, :bid_too_high} = Marketplace.bid(1, p.id, @u64, opts())
+      assert Marketplace.get_order(@u64) == nil
+      assert Marketplace.get_auction(@u64) == nil
+      assert {:error, :order_too_big} = buy(p, 1, @u64)
+      assert {:error, :order_too_big} = sell(p, 1, @u64)
+      assert {:error, :bid_too_high} = Marketplace.post_auction(%{seller_id: p.id, item: item(), min_bid: @u64, buyout: 0, fee: 0}, opts(escrow: fn -> :ok end))
+      assert MarketLedger.gold(p.id) == 1_000
+    end
+  end
+
   describe "conservation" do
     test "credits and items are neither created nor lost across a mixed session" do
       players = for _ <- 1..4, do: MarketLedger.player(1_000_000)

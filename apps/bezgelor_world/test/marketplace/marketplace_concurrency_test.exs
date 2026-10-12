@@ -25,14 +25,20 @@ defmodule BezgelorWorld.MarketplaceConcurrencyTest do
     item = 900_000 + :rand.uniform(90_000)
     items = Enum.to_list(item..(item + 30))
     {:ok, created} = Agent.start(fn -> [] end)
+    realms_before = Repo.all(from(r in BezgelorDb.Schema.Realm, select: r.id))
 
     on_exit(fn ->
       Ecto.Adapters.SQL.Sandbox.mode(Repo, :auto)
       made = Agent.get(created, & &1)
       ids = for {:character, id} <- made, do: id
       accounts = for {:account, id} <- made, do: id
+      # the mail log and the system senders have no foreign keys: they would outlive the test
+      Repo.delete_all(from(l in BezgelorDb.Schema.MailLog, where: l.recipient_id in ^ids))
+      Repo.delete_all(from(s in BezgelorDb.Schema.MailSender, where: s.name in ["Commodities Exchange", "Auction House"]))
       Repo.delete_all(from(c in Character, where: c.id in ^ids))
       Repo.delete_all(from(a in Account, where: a.id in ^accounts))
+      # the test database starts with no realm: take away the one the players needed
+      Repo.delete_all(from(r in BezgelorDb.Schema.Realm, where: r.id not in ^realms_before))
       Repo.delete_all(from(t in MarketTrade, where: t.item_id in ^items))
       Agent.stop(created)
       Ecto.Adapters.SQL.Sandbox.mode(Repo, :manual)

@@ -51,6 +51,12 @@ defmodule BezgelorDb.Marketplace do
   # holds at least one: more than this many resting orders are never needed.
   @book_depth 250
 
+  # The client sends 64-bit numbers; a column is a signed 64-bit integer and a purse cannot
+  # hold more than this many copper anyway (a billion platinum). Anything above is refused
+  # before the database sees it.
+  @max_amount 1_000_000_000_000_000
+  @max_id 9_223_372_036_854_775_807
+
   @type result :: {:ok, map()} | {:error, term()}
 
   # ============================================================================
@@ -95,7 +101,7 @@ defmodule BezgelorDb.Marketplace do
 
     cond do
       quantity < 1 or limit < 1 -> rollback(:item_bad_id)
-      quantity > s.max_quantity -> rollback(:order_too_big)
+      quantity > s.max_quantity or limit > @max_amount -> rollback(:order_too_big)
       true -> :ok
     end
 
@@ -320,7 +326,12 @@ defmodule BezgelorDb.Marketplace do
   open order of that character (already filled, cancelled or expired).
   """
   @spec cancel_order(integer(), integer() | :any, keyword()) :: result()
-  def cancel_order(order_id, character_id, opts \\ []) do
+  def cancel_order(order_id, character_id, opts \\ [])
+
+  def cancel_order(order_id, _character_id, _opts) when not is_integer(order_id) or order_id < 0 or order_id > @max_id,
+    do: {:error, :not_found}
+
+  def cancel_order(order_id, character_id, opts) do
     s = Keyword.get(opts, :settings, %Settings{})
     now = Keyword.get(opts, :now, DateTime.utc_now())
     reason = Keyword.get(opts, :reason, :cancelled)
@@ -498,7 +509,8 @@ defmodule BezgelorDb.Marketplace do
   end
 
   @doc "An order by id (any status), or nil."
-  def get_order(id), do: Repo.get(MarketOrder, id)
+  def get_order(id) when is_integer(id) and id >= 0 and id <= @max_id, do: Repo.get(MarketOrder, id)
+  def get_order(_id), do: nil
 
   @doc """
   Trades of a commodity from `since`, summed per `bucket` (`"hour"` or `"day"`):
@@ -586,6 +598,7 @@ defmodule BezgelorDb.Marketplace do
 
       cond do
         min_bid < 1 -> rollback(:bid_too_low)
+        min_bid > @max_amount or buyout > @max_amount -> rollback(:bid_too_high)
         buyout != 0 and buyout < min_bid -> rollback(:bid_too_high)
         item.quantity < 1 -> rollback(:item_bad_id)
         true -> :ok
@@ -663,7 +676,14 @@ defmodule BezgelorDb.Marketplace do
   `:not_enough_cash`.
   """
   @spec bid(integer(), integer(), non_neg_integer(), keyword()) :: result()
-  def bid(auction_id, bidder_id, amount, opts \\ []) do
+  def bid(auction_id, bidder_id, amount, opts \\ [])
+
+  def bid(auction_id, _bidder_id, _amount, _opts) when not is_integer(auction_id) or auction_id < 0 or auction_id > @max_id,
+    do: {:error, :not_found}
+
+  def bid(_auction_id, _bidder_id, amount, _opts) when amount > @max_amount, do: {:error, :bid_too_high}
+
+  def bid(auction_id, bidder_id, amount, opts) do
     s = Keyword.get(opts, :settings, %Settings{})
     now = Keyword.get(opts, :now, DateTime.utc_now())
 
@@ -821,7 +841,12 @@ defmodule BezgelorDb.Marketplace do
   mail; the listing fee is not refunded.
   """
   @spec cancel_auction(integer(), integer() | :any, keyword()) :: result()
-  def cancel_auction(auction_id, seller_id, opts \\ []) do
+  def cancel_auction(auction_id, seller_id, opts \\ [])
+
+  def cancel_auction(auction_id, _seller_id, _opts) when not is_integer(auction_id) or auction_id < 0 or auction_id > @max_id,
+    do: {:error, :not_found}
+
+  def cancel_auction(auction_id, seller_id, opts) do
     s = Keyword.get(opts, :settings, %Settings{})
     now = Keyword.get(opts, :now, DateTime.utc_now())
     admin? = seller_id == :any
@@ -950,7 +975,8 @@ defmodule BezgelorDb.Marketplace do
   end
 
   @doc "An auction by id (any status), or nil."
-  def get_auction(id), do: Repo.get(MarketAuction, id)
+  def get_auction(id) when is_integer(id) and id >= 0 and id <= @max_id, do: Repo.get(MarketAuction, id)
+  def get_auction(_id), do: nil
 
   @doc "A character's open auctions as seller and the ones they lead (the client's \"my auctions\"), with the time left unchecked."
   @spec owned_auctions(integer(), DateTime.t()) :: [MarketAuction.t()]

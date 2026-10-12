@@ -35,7 +35,7 @@ defmodule BezgelorWorld.Marketplace.Wire do
       item_id: req.item_id,
       quantity: req.quantity,
       price_per_unit: req.price_per_unit,
-      price: req.quantity * req.price_per_unit,
+      price: min(req.quantity * req.price_per_unit, 0xFFFF_FFFF_FFFF_FFFF),
       buy?: req.buy?,
       force_immediate?: req.force_immediate?,
       listed_at: now,

@@ -152,6 +152,25 @@ defmodule BezgelorWorld.MarketplaceTest do
       assert credits(b) == 100_000
     end
 
+    test "absurd 64-bit numbers from a client are refused and the reply still encodes", %{buyer: b} do
+      u64 = 18_446_744_073_709_551_615
+      [reply] = order(b, true, 200, u64)
+      assert %ServerCommodityOrderResult{result: :order_too_big} = reply
+      assert {:ok, _} = BezgelorProtocol.Packets.World.ServerCommodityOrderResult.write(reply, BezgelorProtocol.PacketWriter.new())
+
+      [bid] = Marketplace.bid(mctx(b), %{item_id: @weapon, auction_id: 1, amount: u64})
+      assert %ServerAuctionBidResult{result: :bid_too_high} = bid
+      assert {:ok, _} = ServerAuctionBidResult.write(bid, BezgelorProtocol.PacketWriter.new())
+
+      [bid] = Marketplace.bid(mctx(b), %{item_id: @weapon, auction_id: u64, amount: 5})
+      assert %ServerAuctionBidResult{result: :not_found} = bid
+      assert {:ok, _} = ServerAuctionBidResult.write(bid, BezgelorProtocol.PacketWriter.new())
+
+      [cancel] = Marketplace.cancel_auction(mctx(b), %{item_id: @weapon, auction_id: u64})
+      assert %ServerAuctionCancelResult{result: :not_found} = cancel
+      assert credits(b) == 100_000
+    end
+
     test "three orders a side is the free limit", %{buyer: b} do
       for _ <- 1..3, do: assert(%{result: :ok} = result(order(b, true, 1, 100), ServerCommodityOrderResult))
       assert %{result: :too_many_orders} = result(order(b, true, 1, 100), ServerCommodityOrderResult)

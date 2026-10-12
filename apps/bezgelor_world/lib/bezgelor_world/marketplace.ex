@@ -226,7 +226,7 @@ defmodule BezgelorWorld.Marketplace do
   end
 
   # What the client is told was posted: the resting order, or (id 0) what filled at once.
-  defp result_order(%{order: %{} = resting}, _req), do: Wire.order(resting)
+  defp result_order(%{order: %{} = resting}, req), do: Wire.order(resting, quantity: req.quantity, immediate?: req.force_immediate?)
 
   defp result_order(%{posted: posted}, req) do
     Wire.order(posted, quantity: req.quantity, order_id: 0, immediate?: req.force_immediate?)
