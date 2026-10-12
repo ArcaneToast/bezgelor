@@ -177,6 +177,12 @@ in a player's own view and export; "staff" types never do.
 | `matching.match_closed` | content | 1 | match | player | A match closed and its instance was reset. `match_id`, `reason` (closed, empty, idle, disbanded, gm). |
 | `matching.backfilled` | content | 1 | match | player | Replacement players joined a running match. `match_id`. |
 | `matching.vote_kick` | content | 1 | match | player | A vote to kick a match member started, passed or failed. `match_id`, `result` (started, kicked, failed); the participants are initiator and target. |
+| `pvp.state` | content | 1 | match | player | A battleground changed state. `match_id`, `map_id`, `state` (initialized, preparation, in_progress, finished). |
+| `pvp.finished` | content | 1 | match | player | A battleground ended. `match_id`, `map_id`, `winner` (0 Red, 1 Blue, draw), `reason` (completed, forfeit, time_expired, cancelled), `duration_ms`. |
+| `pvp.kill` | combat | 1 | match | player | A player killed another in a battleground. The actor is the killer; `victim_character_id`, `match_id`, `killer_team`, `assists` (character ids). |
+| `pvp.objective` | content | 1 | match | player | An objective event in a battleground. `match_id`, `objective` (mask_picked_up, mask_stolen, mask_dropped, mask_recovered, mask_placed), `team`, `score` (the team's after it). |
+| `pvp.reward` | economy | 1 | match | player | A battleground reward was paid. `match_id`, `result` (win, loss, draw), `prestige`. |
+| `pvp.deserter` | social | 1 | match | player | A player left a battleground under way and was closed out of the queue. `match_id`. |
 | `expedition.phase` | content | 1 |  | player | An expedition's public event began a phase (a new room). `event_id`, `phase`, `instance_id`. |
 | `housing.claimed` | content | 1 | residence | player | A character got its residence (its plot). `property_info_id`, `reason` (level, command, admin, visit). |
 | `housing.entered` | content | 1 | residence | player | A character entered a residence: a visit or going home. `relation` (owner, roommate, neighbour, visitor); the owner is a participant. |

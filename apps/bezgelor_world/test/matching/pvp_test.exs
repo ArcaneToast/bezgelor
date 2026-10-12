@@ -159,6 +159,47 @@ defmodule BezgelorWorld.Matching.PvpTest do
     end
   end
 
+  describe "the client's own random battleground queue (real data)" do
+    defp random_req(player) do
+      %{kind: :random, party?: false, player: player, members: [player], match_type: 0, flags: 0, roles: Roles.eligible(player.class), prime_level: 0}
+    end
+
+    test "players of a bracket are matched into that bracket's Walatiki Temple, both factions" do
+      Application.put_env(:bezgelor_world, :pvp_fill_timeout_ms, 1_000)
+      players = [player(1, @dominion), player(2, @dominion), player(3, @exile), player(4, @exile)]
+
+      {state, _} =
+        Enum.reduce(players, {Core.new(), []}, fn p, {s, ef} ->
+          {s, more} = Core.queue(s, random_req(p), 0)
+          {s, ef ++ more}
+        end)
+
+      {state, _} = Core.sweep(state, 2_000)
+      assert [%{map_id: 27, how: :short, sides: sides}] = Map.values(state.proposals)
+      assert sides == %{1 => 0, 2 => 0, 3 => 1, 4 => 1}
+    end
+
+    test "a level 20 player is in the next bracket and does not meet level 10 players" do
+      Application.put_env(:bezgelor_world, :pvp_fill_timeout_ms, 1_000)
+      players = [player(1, @dominion, 10), player(2, @dominion, 20), player(3, @exile, 10), player(4, @exile, 10)]
+
+      {state, _} =
+        Enum.reduce(players, {Core.new(), []}, fn p, {s, ef} ->
+          {s, more} = Core.queue(s, random_req(p), 0)
+          {s, ef ++ more}
+        end)
+
+      {state, _} = Core.sweep(state, 2_000)
+      assert state.proposals == %{}
+    end
+
+    test "a level 50 player cannot queue (the unrated brackets stop at 49; rated battlegrounds are not built)" do
+      {_s, ef} = Core.queue(Core.new(), random_req(player(1, @dominion, 50)), 0)
+      assert [%W.ServerMatchingQueueResultAnnounce{result: r}] = of_type(ef, 1, W.ServerMatchingQueueResultAnnounce)
+      assert Result.name(r) == :unable_to_queue
+    end
+  end
+
   describe "a match starts" do
     test "teams by faction (Dominion Red 0, Exile Blue 1); the zone is told before anyone is sent in" do
       {state, id, ef} = started()

@@ -1269,7 +1269,6 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
       })
     end
 
-    :telemetry.execute([:bezgelor, :pvp, :objective], %{count: 1}, %{kind: kind, team: team})
     state
   end
 
