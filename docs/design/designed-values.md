@@ -513,9 +513,12 @@ table or NF data has drop rates) and **to tune**.
   `@min_height`. Status: designed, ask for client feedback.
 - **Trigger volumes from WorldLocation2:** radius <= 1.0 is widened to 3.0.
   Where: `trigger_manager.ex` `@default_radius`. Status: designed.
-- **CollectItem drops:** each kill of a creature in the objective's target
-  group drops 1 quest item while the objective is short. Basis: no drop data.
-  Where: `zone/player_quests.ex` `quest_drops/2`. Status: designed.
+- **CollectItem drops:** each kill **or activation** of a creature in the
+  objective's target group gives 1 quest item while the objective is short.
+  Basis: no drop data; some sources can't be killed (the Loftite Crystals of
+  "By Leaps and Bounds", faction 219, collected "by jumping through" them;
+  activation added after the day-one run). Where: `zone/player_quests.ex`
+  `quest_drops/2`, `activated/2`. Status: designed.
 - **Turn-in takes the collected items** (NF doesn't). Where:
   `quest/quest_log.ex` `complete/5`. Status: NF deviation.
 - **CollectItem progress is the bag count** and can fall while the quest is
