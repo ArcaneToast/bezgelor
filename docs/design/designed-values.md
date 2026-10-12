@@ -1672,6 +1672,11 @@ are in `stormtalons-lair.json` (`script` blocks, labelled) and
 - `Intro rush zealots keep their Creature2 faction 587 (neutral): they don't rush the group on their own` — derived faction; the rush AI is not built (enhancement issue) — `stormtalons-lair.json` — derived (open question)
 - `Telegraph shapes Ring (1) and Cross (3) hit: a ring is the band between param00 and param01; a cross is two centred arms param00 wide and param02 long at right angles (full sizes)` — NF hits nothing with them, so Static Wave, Lightning Rod and Thunder Cross hit nobody; Thunder Cross's 34 m cross continued by 10 m tiles centred at 23, 35 and 47 m fits full sizes (a square of NF's reading, ±param00 by ±param02, would be twice that: client check) — `BezgelorCore.Telegraph.inside?/3` — designed reading (client test)
 - `A creature keeps pace with its target only while the target moves away; one closing in no longer drags it backwards` — the keep-pace rule (2026-10-11 client test) followed the target's velocity whatever its direction: a tank running in pushed a boss across the room (found with the encounter simulator) — `Zone.CreatureCombat` (`moving_away?/3`) — designed (fix)
+- `A multiphase spell's telegraphs belong to phases like its effects (TelegraphDamage.phaseFlags bit = the execution's phase; 0xFFFFFFFF all)` — Static Wave's ten rings close in one per second and Thunder Cross's X grows outwards; without it every ring hit at every step — `Spell.Caster` (execution, `CastMethod.in_phase?/2`) — designed reading of the client table
+- `Static Wave starts when Thunder Call executes (39633 proxies 39681); its interrupt window (armor 2 normal / 4 veteran) and its 10.3 s fuse start then; if Thunder Call didn't execute within 2.6 s the wave is cast directly` — derived proxy; the fallback is designed — `StormtalonsLair.Stormtalon` — derived / designed
+- `Boss damage scale 0.08 on normal for Blade-Wind, Aethros, Stormtalon and both minibosses; health the reference values; veteran untuned` — the encounter simulator: at 1.0 the client's CreatureLevel x Group Prime damage killed a level-20 group in quest gear within 20-90 s whatever it did (a finding about the creature damage formula, GitHub enhancement); at 0.08 the simulated group clears every boss — `stormtalons-lair.json` (`tuning`) — designed (sim-tuned, client test)
+- `Thunder Cross every 30 s (first at 15 s), not 20` — with the X growing to 52 m it lands on the group every time it is not interrupted; 30 s leaves the barrier phase readable — `stormtalons-lair.json` (blade_wind) — guess
+- `Thundercall Channeler health 30,000 on normal (client formula 59,493, Jabbithole 70,956)` — at full health the barrier phase alone took 3.5 minutes in the simulator — `StormtalonsLair.Channeler` — designed (sim-tuned)
 
 ## Instanced maps (F4) and world entry (F7)
 
@@ -3888,6 +3893,17 @@ the values are `Pvp.Rules.hold/0` (config `:pvp_hold` overrides each).
   online characters (the caller first); `fast` shortens the preparation to 10 s,
   the match to 10 minutes and the wave to 10 s.** Basis: designed for testing
   with few players. Where: `Matching.Commands`. Status: designed.
+
+## Encounter simulator
+
+`BezgelorWorld.EncounterSim` (Wave E Level 3 tooling); research doc
+`docs/research/2026-10-12-stormtalons-lair.md`.
+
+- `The group: Warrior tank, Medic healer, Stalker, Spellslinger and Engineer damage dealers at the instance's creature level` — one of each kind of role and range; the group finder's 1/1/3 — `EncounterSim.default_group/0` — designed
+- `Bots wear one level (level-2..level) green (else blue) item per armor slot of the class's armor type (light 1-6, medium 8-13, heavy 15-20) and a weapon of its type, lowest item id` — the quest gear a level-appropriate player wears — `EncounterSim.Kit.gear/2` — designed
+- `Bots have unlimited resources, act every 400 ms, run at 7 m/s, wait 2 s after the tank engages, step out of a telegraph with chance 0.7 when its cast gives 0.5 s or more, heal below 95%, interrupt whatever they attack when its interrupt armor isn't infinite` — a competent pick-up group's habits; resources unlimited so output is paced by cooldowns and cast times — `EncounterSim.Bot` — designed
+- `A wipe: the boss resets (up to 20 s), the bots wake at full health at their start; up to 3 pulls of 10 minutes` — `EncounterSim.run/1` — designed
+- `Kill targets for the published Stormtalon's Lair run: Blade-Wind 5 min, Aethros and Stormtalon 6 min, minibosses 4 min` — retail normal kills took 1.5-4 minutes; the bots are not players — `test/encounter_sim/stormtalons_lair_sim_test.exs` — designed
 
 ## Logging, testing and tooling
 

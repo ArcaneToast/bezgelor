@@ -144,18 +144,15 @@ defmodule BezgelorWorld.Script.StormtalonsLairTest do
     assert eventually(fn -> objective(zone, 312) == :succeeded end, 2_000)
   end
 
-  test "tuning: a damage scale reaches the boss's spell unit (damage-dealt multipliers 141-143)" do
+  test "tuning: the JSON's damage scale reaches the boss's spell unit (damage-dealt multipliers 141-143)" do
     zone = start_lair()
     bw = one!(zone, @blade_wind)
-    base = BezgelorWorld.Spell.Unit.from_creature(bw).properties[143]
-    trigger(zone, "StormtalonsLair", :on_signal, [:noop, nil])
+    default = BezgelorWorld.CreatureProperties.properties(@blade_wind, 20)[143]
+    scale = Registry.lookup(:creature, @blade_wind) |> hd() |> elem(1) |> get_in([:tuning, "normal", :damage_scale])
+    assert scale < 1.0
 
-    Instance.update_creature(zone, bw.entity.guid, fn c ->
-      %{c | entity: Map.put(c.entity, :properties, %{141 => 0.5, 142 => 0.5, 143 => 0.5})}
-    end)
-
-    scaled = BezgelorWorld.Spell.Unit.from_creature(Instance.get_creature(zone, bw.entity.guid)).properties[143]
-    assert_in_delta scaled, base * 0.5, 0.001
+    for p <- [141, 142, 143],
+        do: assert_in_delta(BezgelorWorld.Spell.Unit.from_creature(bw).properties[p], default * scale, 0.001)
   end
 
   test "a strike that misses the Channelers in phase 2 loses Stormchaser" do
@@ -242,7 +239,7 @@ defmodule BezgelorWorld.Script.StormtalonsLairTest do
     zone = start_lair()
     arena = StormtalonsLair.arena()
     {x, y, z} = arena
-    players = for n <- 1..4, do: warrior(zone, n, {x - 40.0 - n, y, z})
+    players = for n <- 1..6, do: warrior(zone, n, {x - 40.0 - n, y, z})
     [p1 | _] = players
 
     # Not before Aethros dies.
@@ -262,15 +259,22 @@ defmodule BezgelorWorld.Script.StormtalonsLairTest do
     health_to(zone, st, p1, 86)
     assert state_of(zone, st).wave
     assert_action(zone, {:cast, :self, 39_633, _})
-    assert_action(zone, {:cast, :self, 39_681, _}, 5_000)
+    # Thunder Call proxies Static Wave: its window opens when it executes.
+    assert eventually(fn -> state_of(zone, st).wave == true end, 5_000)
 
-    # Four Kicks against interrupt armor 3.
-    interrupt(zone, players, st)
-    assert eventually(fn -> not state_of(zone, st).wave end, 3_000)
+    # Three Kicks against interrupt armor 2 (a fourth to spare).
+    # (A Kick can miss while he turns: two spare players kick if the wave still runs.)
+    {first, spare} = Enum.split(players, 4)
+    interrupt(zone, first, st)
+
+    unless eventually(fn -> state_of(zone, st).wave == false end, 2_000),
+      do: interrupt(zone, spare, st)
+
+    assert eventually(fn -> state_of(zone, st).wave == false end, 3_000)
 
     # The second wave runs out: the explosion.
     health_to(zone, st, p1, 60)
-    assert state_of(zone, st).wave
+    assert eventually(fn -> state_of(zone, st).wave == true end, 5_000)
     trigger(zone, "Stormtalon", :on_timer, [:wave_end, nil])
     assert_action(zone, {:cast, :self, 40_014, _})
     refute state_of(zone, st).wave

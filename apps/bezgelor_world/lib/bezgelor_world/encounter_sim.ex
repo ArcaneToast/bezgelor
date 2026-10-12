@@ -525,7 +525,12 @@ defmodule BezgelorWorld.EncounterSim do
     flags = Map.get(c, :script_flags, %{})
     armor = Map.get(c, :interrupt_armor) || stat_armor(c)
     pending = (state.creature_casters[guid] && state.creature_casters[guid].pending) || %{}
-    casting = Enum.find_value(pending, fn {_id, %{spell4: s}} -> if (s.cast_time || 0) > 0, do: s end)
+    # The longest cast in progress (a boss's 10 s Static Wave beside its swings).
+    casting =
+      pending
+      |> Enum.map(fn {_id, %{spell4: s}} -> s end)
+      |> Enum.filter(&((&1.cast_time || 0) > 0))
+      |> Enum.max_by(& &1.cast_time, fn -> nil end)
 
     %{
       guid: guid,

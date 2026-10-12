@@ -56,7 +56,10 @@ defmodule BezgelorWorld.Scripts.StormtalonsLair.Stormtalon do
   @impl true
   def on_signal("static_wave", _data, ctx) do
     Logger.info("[Script] Stormtalon: Static Wave", zone_id: ctx.world_id)
-    {[{:cast, :self, @thunder_call, :self}, {:timer, :wave_start, @thunder_call_ms}], %{state(ctx) | wave: true}}
+    # Thunder Call proxies Static Wave itself (Spell4 39633 -> 39681, derived):
+    # the window opens when it executes (on_spell_hit), or after
+    # @thunder_call_ms if it didn't (then the wave is cast directly).
+    {[{:cast, :self, @thunder_call, :self}, {:timer, :wave_start, @thunder_call_ms}], %{state(ctx) | wave: :calling}}
   end
 
   def on_signal("eye_of_the_storm", _data, ctx) do
@@ -69,19 +72,13 @@ defmodule BezgelorWorld.Scripts.StormtalonsLair.Stormtalon do
 
   @impl true
   def on_timer(:wave_start, _data, ctx) do
-    armor = @wave_armor[Encounter.difficulty(ctx)]
-
-    if state(ctx).wave,
-      do: [
-        {:set_interrupt_armor, :self, armor},
-        {:cast, :self, @static_wave, :self},
-        {:timer, :wave_end, @static_wave_ms + 300}
-      ],
+    if state(ctx).wave == :calling,
+      do: {[{:cast, :self, @static_wave, :self} | wave_window(ctx)], %{state(ctx) | wave: true}},
       else: :ok
   end
 
   def on_timer(:wave_end, _data, ctx) do
-    if state(ctx).wave do
+    if state(ctx).wave == true do
       Logger.info("[Script] Stormtalon: Static Wave completed: the explosion", zone_id: ctx.world_id)
       Bezgelor.Events.emit(:encounter_mechanic, %{character_id: nil, name: "Stormtalon", mechanic: "static_wave", outcome: "completed"})
 
@@ -102,7 +99,7 @@ defmodule BezgelorWorld.Scripts.StormtalonsLair.Stormtalon do
 
   @impl true
   def on_interrupted(spell4_ids, ctx) do
-    if state(ctx).wave and @static_wave in spell4_ids do
+    if state(ctx).wave == true and @static_wave in spell4_ids do
       Logger.info("[Script] Stormtalon: Static Wave interrupted", zone_id: ctx.world_id)
       Bezgelor.Events.emit(:encounter_mechanic, %{character_id: nil, name: "Stormtalon", mechanic: "static_wave", outcome: "interrupted"})
       {[{:cancel_timer, :wave_end}, {:set_interrupt_armor, :self, -1}], %{state(ctx) | wave: false}}
@@ -111,12 +108,20 @@ defmodule BezgelorWorld.Scripts.StormtalonsLair.Stormtalon do
     end
   end
 
-  # Static Charge stacks; Lightning Rod's target (for the group to stack on).
+  # Static Wave's interrupt window: its interrupt armor, and the explosion if it runs out.
+  defp wave_window(ctx),
+    do: [{:set_interrupt_armor, :self, @wave_armor[Encounter.difficulty(ctx)]}, {:timer, :wave_end, @static_wave_ms + 300}]
+
+  # Thunder Call executed (its Static Wave starts); Static Charge stacks;
+  # Lightning Rod's target (for the group to stack on).
   @impl true
   def on_spell_hit(spell4_id, hit, ctx) do
     s = state(ctx)
 
     cond do
+      spell4_id == @thunder_call and s.wave == :calling ->
+        {[{:cancel_timer, :wave_start} | wave_window(ctx)], %{s | wave: true}}
+
       spell4_id in @static_charge and s.stacks + 1 >= @stacks_for_storm ->
         {[{:cast, :self, @lightning_storm, Encounter.resolve_target(:random_player, ctx)}], %{s | stacks: 0}}
 

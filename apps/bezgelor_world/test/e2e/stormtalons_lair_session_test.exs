@@ -1,0 +1,336 @@
+defmodule BezgelorWorld.E2E.StormtalonsLairSessionTest do
+  @moduledoc """
+  Stormtalon's Lair end to end with five headless clients (Wave E, Level 3):
+  they log in, group up, enter the group's instance of world 382 by command,
+  and clear it: Blade-Wind (his barrier phase and the four Channelers), the
+  miniboss of the run, Aethros (both Air Shifts, Gusts, Tempests), the walk
+  into the arena that summons Stormtalon, his Static Waves and the Eye of the
+  Storm. Public event 145 ends in success with a medal; the leader leaves by
+  the exit portal (ClientEntityInteract on Creature2 40770).
+
+  The bosses are brought down with the GM damage command on the selected
+  unit (`!script damage`); the mechanics that need a strike or an interrupt
+  (a Lightning Strike landing on a Channeler, a Kick breaking Tempest or
+  Static Wave) are triggered on the zone's scripts. The real fights, with
+  every ability on both sides, are the encounter simulator's
+  (`test/encounter_sim/`). The clients' packets are checked by the client
+  oracle, sampled (`TestClient.oracle_sample/3`: the first 3 distinct
+  packets of each message, then one in 25).
+  """
+  use BezgelorDb.DataCase
+
+  alias BezgelorDb.{Accounts, Characters, Realms}
+  alias BezgelorProtocol.{PacketWriter, TcpListener}
+  alias BezgelorWorld.{Instances, TestClient}
+  alias BezgelorWorld.Zone.Instance
+
+  @moduletag timeout: 900_000
+
+  @position {4150.8, -724.1, -5382.8}
+  @world 382
+  @arena {54.27, -11.57, 257.23}
+
+  setup_all do
+    {:ok, _} =
+      TcpListener.start_link(
+        port: 0,
+        handler: BezgelorProtocol.Connection,
+        handler_opts: [connection_type: :world],
+        name: :e2e_stormtalon_listener
+      )
+
+    on_exit(fn -> TcpListener.stop(:e2e_stormtalon_listener) end)
+    {:ok, port: TcpListener.get_port(:e2e_stormtalon_listener)}
+  end
+
+  setup do
+    Application.put_env(:bezgelor_world, :gm_commands_for_all, true)
+
+    on_exit(fn ->
+      Application.delete_env(:bezgelor_world, :gm_commands_for_all)
+      for i <- Instances.list(), do: Instances.force_reset(i.key)
+    end)
+
+    {:ok, players: for(n <- 1..5, do: player("Storm", n))}
+  end
+
+  defp player(prefix, n) do
+    {x, y, z} = @position
+    email = "e2e#{System.unique_integer([:positive])}@test.com"
+    {:ok, account} = Accounts.create_account(email, "password123")
+    session_key = :crypto.strong_rand_bytes(16)
+    {:ok, account} = Accounts.update_session_key(account, Base.encode16(session_key))
+
+    realm =
+      List.first(Realms.list_realms()) ||
+        elem(Realms.create_realm(%{name: "E2E", address: "127.0.0.1", port: 24000, type: :pve}), 1)
+
+    suffix = System.unique_integer([:positive]) |> Integer.to_string() |> String.to_charlist() |> Enum.map(&(&1 + 49)) |> to_string()
+
+    {:ok, character} =
+      Characters.create_character(account.id, %{
+        realm_id: realm.id,
+        name: prefix <> suffix,
+        sex: 0,
+        race: 1,
+        class: 1,
+        level: 20,
+        faction_id: 167,
+        world_id: 426,
+        world_zone_id: 647,
+        location_x: x + n * 2.0,
+        location_y: y,
+        location_z: z
+      })
+
+    %{account: account, email: email, session_key: session_key, character: character}
+  end
+
+  defp enter(port, p) do
+    client =
+      port
+      |> TestClient.connect()
+      |> TestClient.oracle_sample(3, 25)
+      |> TestClient.skip_oracle([:server_item_add])
+      |> TestClient.hello_realm(p.account.id, p.session_key, p.email)
+      |> TestClient.send_packet(:client_character_list, <<>>)
+      |> TestClient.expect(:server_character_list)
+      |> elem(0)
+
+    select = PacketWriter.new() |> PacketWriter.write_uint64(p.character.id) |> PacketWriter.to_binary()
+    client = TestClient.send_packet(client, :client_character_select, select)
+    {client, _} = TestClient.expect(client, :server_player_create, 60_000)
+    loaded(client)
+  end
+
+  defp loaded(client) do
+    client = TestClient.send_packet(client, :client_entered_world, <<0::little-16>>)
+    {client, _} = TestClient.expect(client, :server_player_entered_world, 120_000)
+    {client, _} = TestClient.collect(client, 300)
+    TestClient.clear(client)
+  end
+
+  defp chat(client, text) do
+    payload =
+      PacketWriter.new()
+      |> PacketWriter.write_bits(1, 14)
+      |> PacketWriter.write_uint64(0)
+      |> PacketWriter.write_wide_string(text)
+      |> PacketWriter.write_bits(0, 5)
+      |> PacketWriter.write_uint16(0)
+      |> PacketWriter.to_binary()
+
+    client = TestClient.send_packet(client, :client_chat, payload)
+    Process.sleep(150)
+    client
+  end
+
+  defp change_world(client) do
+    {client, <<low, high, _::binary>>} = TestClient.expect(client, :server_change_world, 60_000)
+    {client, Bitwise.band(low + high * 256, 0x7FFF)}
+  end
+
+  defp invite(leader, member, member_name) do
+    invite = PacketWriter.new() |> PacketWriter.write_wide_string(member_name) |> PacketWriter.write_wide_string("") |> PacketWriter.to_binary()
+    leader = TestClient.send_packet(leader, :client_group_invite, invite)
+    {member, <<group::little-64, _::bits>>} = TestClient.expect(member, :server_group_invite_received)
+
+    response = PacketWriter.new() |> PacketWriter.write_uint64(group) |> PacketWriter.write_bits(1, 1) |> PacketWriter.write_uint32(0) |> PacketWriter.to_binary()
+    member = TestClient.send_packet(member, :client_group_invite_response, response)
+    {member, _} = TestClient.expect(member, :server_group_join)
+    {leader, _} = TestClient.expect(leader, :server_group_member_add)
+    BezgelorWorld.Group.Manager.sync()
+    {leader, member}
+  end
+
+  defp select(client, guid), do: TestClient.send_packet(client, :client_entity_select, <<guid::little-32>>)
+
+  defp move(client, {x, y, z}) do
+    payload =
+      PacketWriter.new()
+      |> PacketWriter.write_uint32(1000)
+      |> PacketWriter.write_uint32(1)
+      |> PacketWriter.write_bits(2, 5)
+      |> PacketWriter.write_vector3({x, y, z})
+      |> PacketWriter.write_bits(0, 1)
+      |> PacketWriter.to_binary()
+
+    client = TestClient.send_packet(client, :client_entity_command, payload)
+    Process.sleep(100)
+    client
+  end
+
+  defp interact(client, unit, type) do
+    payload = PacketWriter.new() |> PacketWriter.write_uint32(unit) |> PacketWriter.write_bits(type, 7) |> PacketWriter.to_binary()
+    TestClient.send_packet(client, :client_entity_interact, payload)
+  end
+
+  # Server-side views (as the other e2e tests do): creatures, script state, triggers.
+  defp alive(zone, ids) do
+    ids = List.wrap(ids)
+
+    zone
+    |> Instance.creatures_in_range({0.0, 0.0, 150.0}, 2_000.0, false)
+    |> Enum.filter(&(&1.entity.creature_id in ids and &1.ai.state != :dead))
+  end
+
+  defp wait_alive(zone, ids, n \\ 1) do
+    Enum.find_value(1..60, fn _ ->
+      list = alive(zone, ids)
+      if length(list) >= n, do: list, else: (Process.sleep(100) && nil)
+    end) || flunk("no live #{inspect(ids)}")
+  end
+
+  defp script_of(zone, guid, module) do
+    Instance.scripts(zone, :list) |> Enum.find(&(&1.owner == guid and &1.module == module))
+  end
+
+  defp state_of(zone, guid, module) do
+    {:ok, state} = Instance.scripts(zone, {:state, script_of(zone, guid, module).id})
+    state
+  end
+
+  defp trigger(zone, guid, module, hook, args), do: Instance.scripts(zone, {:trigger, script_of(zone, guid, module).id, hook, args})
+
+  defp until(fun, what) do
+    Enum.find_value(1..100, fn _ -> fun.() || (Process.sleep(100) && nil) end) || flunk("timed out waiting for #{what}")
+  end
+
+  defp damage(client, guid, pct) do
+    client |> select(guid) |> chat("!script damage #{pct}")
+  end
+
+  defp event_objective(zone, id) do
+    case Instance.scripts(zone, :public_events)[145] do
+      %{objective_states: states} -> Enum.find_value(states, &(&1.id == id && &1.status))
+      _ -> nil
+    end
+  end
+
+  test "five headless clients group up, enter Stormtalon's Lair and clear it", ctx do
+    [p1 | others] = ctx.players
+    leader = enter(ctx.port, p1)
+    members = for p <- others, do: enter(ctx.port, p)
+
+    {leader, members} =
+      Enum.zip(members, others)
+      |> Enum.reduce({leader, []}, fn {m, p}, {leader, acc} ->
+        {leader, m} = invite(leader, m, p.character.name)
+        {leader, acc ++ [m]}
+      end)
+
+    # Everyone in: the group's instance of world 382.
+    clients =
+      for c <- [leader | members] do
+        c = chat(c, "!instance enter #{@world}")
+        {c, @world} = change_world(c)
+        {c, _} = TestClient.expect(c, :server_instance_settings)
+        loaded(c)
+      end
+
+    [leader | members] = clients
+    _ = Instances.Manager.call(:list)
+    ids = Enum.map(ctx.players, & &1.character.id)
+    keys = for id <- ids, do: Enum.find_value(Instances.list(), &(Map.has_key?(&1.occupants, id) && &1.key))
+    assert [{@world, instance_id}] = Enum.uniq(keys)
+    zone = {@world, instance_id}
+
+    # The fights below are driven by GM damage: give the group room to survive the bosses' swings.
+    for id <- ids, do: :ok = Instance.update_entity(zone, BezgelorCore.EntityId.player(id), &%{&1 | health: 50_000_000, max_health: 50_000_000})
+
+    assert until(fn -> match?(%{145 => %{status: :active}}, Instance.scripts(zone, :public_events)) end, "event 145")
+    map = BezgelorWorld.Scripts.StormtalonsLair
+
+    # -- Blade-Wind: 59%, the barrier; a strike on each Channeler, then them, then him.
+    [bw] = wait_alive(zone, [17_160])
+    bw = bw.entity.guid
+    blade_wind = BezgelorWorld.Scripts.StormtalonsLair.BladeWind
+    leader = damage(leader, bw, 41)
+    until(fn -> state_of(zone, bw, blade_wind).phase == 2 end, "Blade-Wind's barrier phase")
+
+    leader =
+      Enum.reduce(alive(zone, [17_173]), leader, fn c, leader ->
+        trigger(zone, bw, blade_wind, :on_timer, [:strike_land, c.entity.position])
+        Process.sleep(200)
+        damage(leader, c.entity.guid, 100)
+      end)
+
+    until(fn -> state_of(zone, bw, blade_wind).phase == 3 end, "Blade-Wind's last phase")
+    leader = damage(leader, bw, 100)
+    until(fn -> event_objective(zone, 312) == :succeeded end, "objective 312")
+
+    # -- the miniboss of this run.
+    [mini] = wait_alive(zone, [24_474, 33_361])
+    leader = damage(leader, mini.entity.guid, 100)
+
+    # -- Aethros: two Air Shifts with their Gusts and Tempests.
+    [ae] = wait_alive(zone, [17_166])
+    ae = ae.entity.guid
+    aethros = BezgelorWorld.Scripts.StormtalonsLair.Aethros
+
+    leader =
+      Enum.reduce([26, 50], leader, fn pct, leader ->
+        leader = damage(leader, ae, pct)
+        until(fn -> state_of(zone, ae, aethros).stage == :gusts end, "Air Shift")
+        leader = Enum.reduce(wait_alive(zone, [17_316], 3), leader, fn g, l -> damage(l, g.entity.guid, 100) end)
+        until(fn -> state_of(zone, ae, aethros).stage == :tempest end, "Tempest")
+        trigger(zone, ae, aethros, :on_interrupted, [[39_682]])
+        until(fn -> state_of(zone, ae, aethros).stage == :fight end, "Tempest broken")
+        leader
+      end)
+
+    leader = damage(leader, ae, 100)
+    until(fn -> event_objective(zone, 313) == :succeeded end, "objective 313")
+
+    # -- the arena: the leader walks in (ClientEntityCommand), Stormtalon is summoned.
+    {x, y, z} = @arena
+    leader = move(leader, {x + 5.0, y, z})
+    [st] = wait_alive(zone, [17_163])
+    st = st.entity.guid
+    stormtalon = BezgelorWorld.Scripts.StormtalonsLair.Stormtalon
+
+    leader =
+      Enum.reduce([14, 26], leader, fn pct, leader ->
+        leader = damage(leader, st, pct)
+        until(fn -> state_of(zone, st, stormtalon).wave end, "Static Wave")
+        Process.sleep(3_000)
+        trigger(zone, st, stormtalon, :on_interrupted, [[39_681]])
+        until(fn -> not state_of(zone, st, stormtalon).wave end, "Static Wave broken")
+        leader
+      end)
+
+    leader = damage(leader, st, 11)
+    until(fn -> state_of(zone, st, stormtalon).eye end, "Eye of the Storm")
+    leader = damage(leader, st, 100)
+
+    # The event ends in success for every member, with a medal.
+    {leader, _end} = TestClient.expect(leader, :server_public_event_end, 30_000)
+    assert until(fn -> match?(%{status: :success}, Instance.scripts(zone, :public_events)[145]) end, "event 145 succeeded")
+    {:ok, map_state} = Instance.scripts(zone, {:state, Enum.find(Instance.scripts(zone, :list), &(&1.module == map)).id})
+    assert map_state.complete
+    assert map_state.deaths == 0
+
+    members =
+      for m <- members do
+        {m, _} = TestClient.expect(m, :server_public_event_end, 30_000)
+        m
+      end
+
+    # The leader leaves by the exit portal; the others by command.
+    [portal] = wait_alive(zone, [40_770])
+    {px, py, pz} = portal.entity.position
+    leader = move(leader, {px - 2.0, py, pz})
+    leader = interact(leader, portal.entity.guid, 0x24)
+    {leader, 426} = change_world(leader)
+    leader = loaded(leader)
+
+    members =
+      for m <- members do
+        m = chat(m, "!instance leave")
+        {m, 426} = change_world(m)
+        loaded(m)
+      end
+
+    Enum.each([leader | members], &TestClient.close/1)
+  end
+end

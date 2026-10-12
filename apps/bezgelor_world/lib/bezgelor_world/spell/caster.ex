@@ -729,6 +729,11 @@ defmodule BezgelorWorld.Spell.Caster do
         # position and facing (NexusForever SelectTargets -> InitialiseTelegraphs);
         # a creature's were placed when its cast started.
         telegraphs = Map.get(cast, :telegraphs) || telegraphs(spell4, unit)
+
+        # A multiphase spell's telegraphs, like its effects, belong to phases
+        # (TelegraphDamage.phaseFlags: Static Wave's ring closing in a step per
+        # second, Thunder Cross's X growing outwards).
+        telegraphs = Enum.filter(telegraphs, &CastMethod.in_phase?(&1.telegraph_damage, step.phase))
         targets = select_targets(cast, unit, telegraphs, world)
 
         params = %{taxi_node: Map.get(cast, :taxi_node), phase: step.phase, emm: emm}
