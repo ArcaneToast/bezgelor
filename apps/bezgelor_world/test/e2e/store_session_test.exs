@@ -277,6 +277,33 @@ defmodule BezgelorWorld.E2E.StoreSessionTest do
     TestClient.close(client)
   end
 
+  test "2-Step Verification reward (#119): entitlement 9, title 294 and the buff at world entry", ctx do
+    {:ok, _} = BezgelorDb.TwoFactor.enable(ctx.account, :crypto.strong_rand_bytes(20), ["hash"])
+
+    client = ctx |> log_in() |> enter_world(ctx.character)
+    {client, packets} = TestClient.collect(client, 800)
+    ops = Enum.map(packets, &elem(&1, 0))
+    assert :server_titles in ops
+
+    assert BezgelorDb.Entitlements.list_character(ctx.character.id)[9] == 1
+    assert %{revoked: false} = Enum.find(BezgelorDb.Titles.list(ctx.character.id), &(&1.title_id == 294))
+
+    # the zone put the entitlement's buff (spell 70391) on the player
+    guid = BezgelorCore.EntityId.player(ctx.character.id)
+    state = BezgelorWorld.Zone.Instance.spell_state({426, 1}, guid)
+    assert Enum.any?(state.auras, &(&1.spell4_id == 70_391))
+    TestClient.close(client)
+  end
+
+  test "an account without 2-Step Verification gets no reward", ctx do
+    client = ctx |> log_in() |> enter_world(ctx.character)
+    {client, _} = TestClient.collect(client, 300)
+
+    assert BezgelorDb.Entitlements.list_character(ctx.character.id)[9] in [nil, 0]
+    assert Enum.all?(BezgelorDb.Titles.list(ctx.character.id), &(&1.title_id != 294))
+    TestClient.close(client)
+  end
+
   defp gm_audit(account_id) do
     import Ecto.Query
     BezgelorDb.Repo.all(from a in BezgelorDb.Schema.AdminAuditLog, where: a.admin_account_id == ^account_id, order_by: a.id)

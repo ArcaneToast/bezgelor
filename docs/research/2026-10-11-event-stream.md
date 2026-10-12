@@ -141,6 +141,15 @@ in a player's own view and export; "staff" types never do.
 | `currency.changed` | economy | 1 | currency | player | A character's or account's currency changed. `amount` (signed), `balance`, `source` (gains: loot, quest, vendor_sell, mail, admin, refund, ...) or `sink` (costs: vendor_buy, repair, mail_postage, cod, bank_slot, taxi, respec, ...). |
 | `item.acquired` | economy | 1 | item | player | Items entered a character's inventory. `amount` (count), `source` (loot, quest, vendor, mail, admin, ...). |
 | `item.removed` | economy | 1 | item | player | Items left a character's inventory. `amount` (count), `sink` (vendor, destroy, mail, consumed, ...). |
+| `store.purchased` | economy | 1 | offer | player | A storefront purchase went through. `offer_id`, `offer_name`, `kind`, `category_id`, `quantity`, `currency_id`, `price` (charged; 0 in free mode), `list_price`, `mode` (paid or free), `gift` and `gift_account_id`. |
+| `store.purchase_refused` | economy | 1 | offer | player | A purchase was refused and nothing changed. `offer_id`, `reason` (invalid_offer, invalid_price, insufficient_funds, ineligible_recipient, generic). |
+| `store.catalog_opened` | economy | 2 |  | staff | The storefront catalog was sent to a client. `mode`. |
+| `reward.track_points` | progression | 1 |  | player | Reward track points were earned. `track_type`, `track_id`, `amount`, `balance`, `source` (store, challenge, admin). |
+| `reward.track_claimed` | progression | 1 |  | player | A reward point of a track was claimed. `track_id`, `track_type`, `rewards_id`, `cost_index`, `reward_type`, `reward_id`; `source` reward. |
+| `reward.track_chosen` | progression | 1 |  | player | A track was made the active one of its type. `track_id`. |
+| `reward.daily_login` | progression | 1 |  | player | An account's login day was counted. `total_days`, `streak_days`. |
+| `reward.daily_claimed` | progression | 1 |  | player | Daily login rewards were claimed. `from_day`, `to_day`, `account_item_ids`; `source` reward. |
+| `reward.two_step` | progression | 1 |  | player | The 2-Step Verification reward (entitlement 9, title 294) was granted or revoked at world entry. `result`. |
 | `repair.done` | economy | 1 |  | player | Items repaired at a vendor. `amount` (copper), `items`. |
 | `bank.slot_bought` | economy | 1 |  | player | A bank bag slot bought. `amount` (copper), `slot`. |
 | `durability.lost` | economy | 1 |  | player | Equipped items lost durability on death. `percent`, `items`. |

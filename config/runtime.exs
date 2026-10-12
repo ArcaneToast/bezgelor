@@ -33,6 +33,15 @@ if System.get_env("LOG_FORMAT") == "json" do
     metadata: :all
 end
 
+# The in-game store's economy mode: STOREFRONT_MODE=free shows every price as 0 and grants
+# purchases; unset or "paid" (the default) charges, with the premium currencies by GM grant
+# (docs/research/2026-10-12-storefront.md).
+case System.get_env("STOREFRONT_MODE") do
+  "free" -> config :bezgelor_world, storefront_mode: :free
+  "paid" -> config :bezgelor_world, storefront_mode: :paid
+  _ -> :ok
+end
+
 # The event stream's IP hash salt (docs/research/2026-10-11-event-stream.md). Unset: a
 # random salt generated once and kept in the event_settings table.
 if salt = System.get_env("EVENTS_IP_SALT") do

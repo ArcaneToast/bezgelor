@@ -194,7 +194,8 @@ defmodule BezgelorWorld.Storefront do
     %{
       id: offer.id,
       name: offer.name,
-      description: offer.description,
+      # The group carries the description; repeating it here would add a third to the packet.
+      description: "",
       price_premium: premium / 1,
       price_alternative: alternative / 1,
       display_flags: offer.display_flags,

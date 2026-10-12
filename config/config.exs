@@ -120,8 +120,9 @@ config :bezgelor_world,
   chat_log_channels: [4, 5, 6, 7, 9, 11, 18, 33, 34],
   # The in-game store (docs/research/2026-10-12-storefront.md): :paid (the default; the premium
   # currencies and service tokens come only from game master grants) or :free (every price shows
-  # as 0 and purchases are granted). Override per environment, or with STOREFRONT_MODE=free.
-  storefront_mode: (if System.get_env("STOREFRONT_MODE") == "free", do: :free, else: :paid)
+  # as 0 and purchases are granted). Override per environment, or with STOREFRONT_MODE=free
+  # (config/runtime.exs).
+  storefront_mode: :paid
 
 # Loot rates and rules: any key of BezgelorWorld.Loot.Config.defaults/0 (tiers
 # merge per tier and key); documented in docs/design/designed-values.md (Loot).
