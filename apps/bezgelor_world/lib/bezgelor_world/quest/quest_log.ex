@@ -38,7 +38,7 @@ defmodule BezgelorWorld.Quest.QuestLog do
     ServerQuestStateChange
   }
 
-  alias BezgelorWorld.Quest.{Communicator, Info, Relations}
+  alias BezgelorWorld.Quest.{Communicator, Info, ObjectiveRules, Relations}
   alias BezgelorData.Store
 
   # QuestState
@@ -407,6 +407,7 @@ defmodule BezgelorWorld.Quest.QuestLog do
       end)
 
     {quest, events} = complete_optional_objectives(quest, info, events)
+    {quest, events} = complete_paired_events(quest, info, events)
 
     {quest, events} =
       if all_complete?(quest, info) do
@@ -422,13 +423,20 @@ defmodule BezgelorWorld.Quest.QuestLog do
   # Achieved quests don't progress.
   defp quest_objective_update(quest, _info, _match?, _progress_fun), do: {quest, []}
 
-  @doc "Whether objective `index` can progress: a sequential objective waits for those before it."
+  @doc """
+  Whether objective `index` can progress: a sequential objective waits for the
+  required objectives before it. NexusForever waits for every earlier one, but an
+  optional objective is one the player may skip ("Join Rogum as he gives you a
+  tour" ahead of "Use the Woodhaven Taxi Stand", Touring Woodhaven 9087), so an
+  unfinished optional objective doesn't hold the next steps back (designed;
+  docs/design/designed-values.md, Quests).
+  """
   def can_update?(quest, info, objective, index) do
     if Info.sequential?(objective) do
       info.objectives
       |> Enum.take(index)
       |> Enum.with_index()
-      |> Enum.all?(fn {o, i} -> complete?(o, Enum.at(quest.objectives, i)) end)
+      |> Enum.all?(fn {o, i} -> Info.optional?(o) or complete?(o, Enum.at(quest.objectives, i)) end)
     else
       true
     end
@@ -460,6 +468,28 @@ defmodule BezgelorWorld.Quest.QuestLog do
     else
       {quest, events}
     end
+  end
+
+  # A CompleteEvent objective with no event to run and no map marker
+  # ("Defend the Primal Siphon against Torine", Primal Extraction 6995) follows
+  # the objective before it: the step that starts the defence ("signal the
+  # extraction crew") completes it too (a designed stand-in, see
+  # `BezgelorWorld.Quest.ObjectiveRules.paired_event?/1`).
+  defp complete_paired_events(quest, info, events) do
+    info.objectives
+    |> Enum.with_index()
+    |> Enum.reduce({quest, events}, fn {o, i}, {quest, events} ->
+      previous_done? =
+        i > 0 and complete?(Enum.at(info.objectives, i - 1), Enum.at(quest.objectives, i - 1))
+
+      if previous_done? and ObjectiveRules.paired_event?(o) and not complete?(o, Enum.at(quest.objectives, i)) do
+        max = Info.max_progress(o)
+        quest = %{quest | objectives: List.replace_at(quest.objectives, i, max)}
+        {quest, events ++ [objective_packet(quest, i, max)]}
+      else
+        {quest, events}
+      end
+    end)
   end
 
   defp all_complete?(quest, info) do

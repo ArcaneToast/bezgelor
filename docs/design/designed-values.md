@@ -752,6 +752,32 @@ table or NF data has drop rates) and **to tune**.
   Where: `quest/objective_rules.ex` (`@csi_objective`). Status: designed,
   client check pending (does the cage show a CSI window?).
 
+- **An unfinished optional objective doesn't hold back later sequential
+  objectives** (NF waits for every earlier objective). Basis: optional means
+  skippable, and "Touring Woodhaven" (9087) puts the optional "Join Rogum for a
+  tour" (a scripted escort we do not have) ahead of the sequential "Use the
+  Taxi Kiosk"; 26 quests up to level 16 have a sequential objective after an
+  optional one. NF's own comment says the client "also checks objective flags 1
+  and 8" in this function, which we have not decompiled. Where:
+  `quest/quest_log.ex` `can_update?/4`. Status: designed (#128), client check
+  pending.
+- **ClientActivateUnit (press F) on a unit with no activate spell credits its
+  quest and path objectives**, as an activation does; units with an activate
+  spell are still credited by ClientActivateUnitCast only (never twice).
+  Basis: "Murdered Aurin" (Stitched Together 6623, VirtualCollect) have
+  activation text "Collecting" but no spell, so ClientActivateUnitCast can
+  never arrive for them; NF credits objectives only on the cast message. Where:
+  `zone/instance.ex` `plain_activation_credit/3`, `quest/objective_rules.ex`
+  `spell_less?/1`. Status: designed (#127), client check pending (does the
+  client send ClientActivateUnit for these?).
+- **A CompleteEvent objective with no event to run and no map marker completes
+  with the objective before it** ("Primal Extraction" 6995: each "Defend the
+  Primal Siphon against Torine" follows its "signal the extraction crew"
+  beacon). Basis: events 336-338 are housing-dungeon events; the defence starts
+  where the beacon is signalled. Where: `quest/quest_log.ex`
+  `complete_paired_events/3`, `quest/objective_rules.ex` `paired_event?/1`.
+  Status: designed stand-in (#95), the real defences are not built.
+
 ## Designed spawns (#102)
 
 Quest creatures that the NexusForever world data (retail captures) doesn't

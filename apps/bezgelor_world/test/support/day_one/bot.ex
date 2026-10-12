@@ -1046,6 +1046,9 @@ defmodule BezgelorWorld.DayOne.Bot do
   # Reputation thresholds follow the standing (quests and kills raise it); nothing to do here.
   defp do_objective(s, _quest, _objective, _index, {:reputation, _faction}), do: s
 
+  # Completes with the step before it (a designed stand-in, QuestLog).
+  defp do_objective(s, _quest, _objective, _index, {:follows_previous, _data}), do: s
+
   defp do_objective(s, quest, objective, _index, {:event, data}),
     do: blocker(s, :event_objective, quest: quest.id, objective: objective.id, detail: "CompleteEvent #{data}: public event objective")
 
@@ -1195,7 +1198,7 @@ defmodule BezgelorWorld.DayOne.Bot do
             # "rescue" and escort objectives also count kills).
             s =
               if how == :activate and progress_of(s, quest.id, index) == progress and alive?(creature(s, c.entity.guid)) and
-                   not Knowledge.activatable?(c.entity.creature_id),
+                   not Knowledge.usable?(c.entity.creature_id),
                  do: fight(s, c),
                  else: s
 
@@ -1265,7 +1268,13 @@ defmodule BezgelorWorld.DayOne.Bot do
     if false do
       s
     else
-      s = send_msg(s, :client_activate_unit_cast, Wire.activate_unit(s.seq, c.entity.guid))
+      # A unit with an activate spell is used by casting it (ClientActivateUnitCast);
+      # one without ("Collecting" a Murdered Aurin) by pressing F (ClientActivateUnit).
+      s =
+        if Knowledge.activatable?(c.entity.creature_id),
+          do: send_msg(s, :client_activate_unit_cast, Wire.activate_unit(s.seq, c.entity.guid)),
+          else: send_msg(s, :client_activate_unit, Wire.activate_plain(c.entity.guid))
+
       s = %{s | seq: s.seq + 1, report: Report.count(s.report, :activations)}
       # Activations have a cast time (Creature2 activateSpellCastTime).
       cast_time = Map.get(Knowledge.creature(c.entity.creature_id) || %{}, :activateSpellCastTime, 0)

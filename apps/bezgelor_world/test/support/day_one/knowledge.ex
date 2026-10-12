@@ -235,6 +235,8 @@ defmodule BezgelorWorld.DayOne.Knowledge do
       type == 4 -> {:unsupported, "CollectItem #{data} without a TargetGroup (gathering, salvage or crafting)"}
       # CompleteEvent: an event the server doesn't run is stood in for by its map marker.
       type == 25 and o[:locations] not in [nil, []] and BezgelorWorld.Quest.ObjectiveRules.event_stand_in?(o) -> location_plan(o)
+      # ... and with no marker either, it follows the step before it (QuestLog).
+      type == 25 and BezgelorWorld.Quest.ObjectiveRules.paired_event?(o) -> {:follows_previous, data}
       type == 25 -> {:event, data}
       type in [33, 38] -> {:unsupported, "tradeskill objective (type #{type})"}
       true -> {:unsupported, "objective type #{type}, data #{data}, TargetGroup #{tg}"}
@@ -253,7 +255,19 @@ defmodule BezgelorWorld.DayOne.Knowledge do
   # VirtualCollect: from objects (activate) or monsters (kill), whichever the group holds.
   defp virtual_collect(tg) do
     members = group_members(tg)
-    if Enum.any?(members, &activatable?/1), do: {:activate, members}, else: {:kill, members}
+    if Enum.any?(members, &usable?/1), do: {:activate, members}, else: {:kill, members}
+  end
+
+  @doc """
+  Can the creature be used, with or without an activate spell? A unit with
+  activation text but no spell ("Collecting" on a Murdered Aurin) is pressed F on.
+  """
+  def usable?(creature_id) do
+    activatable?(creature_id) or
+      case creature(creature_id) do
+        nil -> false
+        c -> Map.get(c, :localizedTextIdActivateSpellText, 0) != 0
+      end
   end
 
   @doc "Does the creature have an activate spell (an object to use)?"

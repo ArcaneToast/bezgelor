@@ -70,6 +70,18 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   @virtual_collect 32
   @kill_creature2 46
 
+  @doc """
+  Does the creature have no activate spell (Creature2 `spell4IdActivate00-03` all
+  0)? Such a unit is used with ClientActivateUnit rather than ClientActivateUnitCast.
+  """
+  @spec spell_less?(non_neg_integer()) :: boolean()
+  def spell_less?(creature_id) do
+    case Store.get_creature_full(creature_id) do
+      {:ok, creature} -> Enum.all?(0..3, &((Map.get(creature, String.to_atom("spell4IdActivate0#{&1}")) || 0) == 0))
+      _ -> false
+    end
+  end
+
   @doc "Whether `event` advances `objective` (a `BezgelorWorld.Quest.Info` objective)."
   @spec matches?(map(), {atom(), non_neg_integer()}, [non_neg_integer()] | MapSet.t()) ::
           boolean()
@@ -150,6 +162,17 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   """
   def event_stand_in?(objective) do
     objective.type == @complete_event and Map.get(objective, :locations, []) != [] and
+      not event_defined?(objective.data)
+  end
+
+  @doc """
+  CompleteEvent (25) objective that has neither an event to run nor a map
+  marker: "Primal Extraction" (6995)'s three defences (events 336-338 live in
+  housing dungeons). It completes with the objective before it
+  (`BezgelorWorld.Quest.QuestLog`), which is where the defence would begin.
+  """
+  def paired_event?(objective) do
+    objective.type == @complete_event and Map.get(objective, :locations, []) == [] and
       not event_defined?(objective.data)
   end
 

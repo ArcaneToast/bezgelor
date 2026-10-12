@@ -58,6 +58,9 @@ defmodule BezgelorWorld.DayOne.Wire do
   @doc "ClientActivateUnitCast: ClientCastId u32, UnitId u32."
   def activate_unit(cast_id, unit), do: <<cast_id::little-32, unit::little-32>>
 
+  @doc "ClientActivateUnit (press F on a unit with no activate spell)."
+  def activate_plain(unit), do: <<unit::little-32>>
+
   @doc "ClientCastSpell: ClientSpellCastUniqueId u32, BagIndex u16, TargetUnitId u32, ButtonPressed 1."
   def cast_spell(cast_id, bag_index, target, pressed \\ true) do
     PacketWriter.new()
