@@ -20,6 +20,8 @@ defmodule BezgelorWorld.Scripts.CombatTrainingRoom do
   """
   use BezgelorWorld.Script, map: 3406, kind: :instanced_map
 
+  require Logger
+
   # WorldZones: the Healing room and the Tanking room (positive x is Healing).
   @healing_zone 4821
   @tanking_zone 4819
@@ -45,7 +47,14 @@ defmodule BezgelorWorld.Scripts.CombatTrainingRoom do
 
   @doc "Credit actions for `players` (unit ids) on the objectives about `creature_id`."
   def credit(players, creature_id) do
-    for guid <- players, id <- objective_ids(creature_id), do: {:advance_objective, guid, id, 1}
+    ids = objective_ids(creature_id)
+
+    if players != [] do
+      Logger.info("[Instance] Combat Training Room: #{length(players)} player(s) credited for creature #{creature_id} (objectives #{inspect(ids)})")
+      :telemetry.execute([:bezgelor, :training_room, :credit], %{count: length(players)}, %{creature_id: creature_id})
+    end
+
+    for guid <- players, id <- ids, do: {:advance_objective, guid, id, 1}
   end
 
   @impl true

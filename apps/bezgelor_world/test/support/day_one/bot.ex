@@ -1587,6 +1587,15 @@ defmodule BezgelorWorld.DayOne.Bot do
         s = %{s | visited_worlds: s.visited_worlds -- [back]}
         {:ok, travel(s, back, world_entry_point(s, back, log))}
 
+      # A quest objective took the run out of its worlds (an expedition's
+      # entrance, a marker elsewhere): the quests of its own worlds are still
+      # there. Without this the run stayed stranded and levelled with GM experience.
+      s.world not in worlds and worlds != [] ->
+        home = Enum.find(Enum.reverse(s.visited_worlds), &(&1 in worlds)) || hd(worlds)
+        s = note(s, "back to world #{home} (the run was taken to world #{s.world})")
+        s = %{s | visited_worlds: s.visited_worlds -- [home]}
+        {:ok, travel(s, home, home_point(s, home, log))}
+
       next != nil ->
         case first_offer_in(s, next, log) do
           nil ->
@@ -1673,6 +1682,23 @@ defmodule BezgelorWorld.DayOne.Bot do
           {_q, _cid, pos, _lvl} -> pos
           nil -> s.position
         end
+    end
+  end
+
+  # Where to arrive in one of the run's own worlds: its first quest giver.
+  defp home_point(s, world, log) do
+    case first_offer_in(s, world, log) do
+      {_q, _cid, pos, _lvl} ->
+        pos
+
+      nil ->
+        world
+        |> Knowledge.quests_offered()
+        |> Map.values()
+        |> List.flatten()
+        |> Enum.map(&elem(&1, 1))
+        |> List.first()
+        |> Kernel.||(s.position)
     end
   end
 

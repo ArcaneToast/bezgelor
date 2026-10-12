@@ -18,8 +18,9 @@ defmodule BezgelorWorld.Quest.Abilities do
   So the design (docs/design/designed-values.md, "Quest abilities"): while a
   quest is Accepted, every unfinished SpellSuccess objective of it
   (QuestObjectiveType 11, 13, 35, 36; `data` the Spell4 id) is a shortcut on
-  that objective; the shortcut goes when the objective is done or the quest
-  ends. ClientCastObjectiveAbility casts the spell only if it is one of those.
+  that objective (a sequential objective waits until those before it are
+  done); the shortcut goes when the objective is done or the quest ends.
+  ClientCastObjectiveAbility casts the spell only if it is one of those.
 
   Pure: `wanted/1` is the set of `{spell4_id, objective_id}` a quest log
   calls for; `packets/2` turns a change of that set into packets.
