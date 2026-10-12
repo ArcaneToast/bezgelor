@@ -77,6 +77,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   # NexusForever EntityType values (NexusForever.Game.Static/Entity/EntityType.cs)
   @entity_type_nonplayer 0
   @entity_type_door 4
+  @entity_type_harvest_unit 5
   @entity_type_mount 7
   @entity_type_collectable_unit 8
   @entity_type_simple 10
@@ -116,6 +117,14 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   stats or properties of a unit.
   """
   def mailbox_type, do: @entity_type_mailbox
+
+  @doc """
+  EntityType HarvestUnit (5): a gathering node (mining, survivalist, relic
+  hunter, farming) or a quest object to destroy (BezgelorWorld.Zone.Harvest).
+  Spawned through the creature pipeline like a mailbox, with the same model
+  (CreatureId 18 bits, NexusForever `HarvestUnitEntityModel`) and no unit stats.
+  """
+  def harvest_unit_type, do: @entity_type_harvest_unit
 
   @doc "EntityType Door (NexusForever DoorEntity)."
   def door_type, do: @entity_type_door
@@ -376,9 +385,10 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
     write_nonplayer_entity_model(writer, packet)
   end
 
-  # NexusForever MailboxEntityModel, DoorEntityModel and BindpointEntityModel: CreatureId 18 bits.
+  # NexusForever MailboxEntityModel, DoorEntityModel, BindpointEntityModel and
+  # HarvestUnitEntityModel: CreatureId 18 bits.
   defp write_entity_model(writer, %{entity_type: type} = packet)
-       when type in [@entity_type_mailbox, @entity_type_door, @entity_type_bind_point] do
+       when type in [@entity_type_mailbox, @entity_type_door, @entity_type_bind_point, @entity_type_harvest_unit] do
     PacketWriter.write_bits(writer, packet.creature_id, 18)
   end
 
@@ -1063,11 +1073,16 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
     level = entity.level || template.level || 1
 
     mailbox? =
-      spawn_def[:entity_type] in [@entity_type_mailbox, @entity_type_bind_point, @entity_type_instance_portal]
+      spawn_def[:entity_type] in [
+        @entity_type_mailbox,
+        @entity_type_bind_point,
+        @entity_type_instance_portal,
+        @entity_type_harvest_unit
+      ]
     door? = spawn_def[:entity_type] == @entity_type_door
 
-    # A mailbox or a bind point is a plain world entity (NexusForever MailboxEntity,
-    # BindPointEntity): only the stats captured with its spawn, no health, level or
+    # A mailbox, a bind point or a harvest node is a plain world entity (NexusForever
+    # MailboxEntity, BindPointEntity, HarvestUnitEntity): only the stats captured with its spawn, no health, level or
     # properties. A door (NexusForever DoorEntity) has 101 health ("sniffs showed all
     # doors had 101hp") and its StandState: State0 (3) closed, State1 (4) open.
     stats =
@@ -1179,6 +1194,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       @entity_type_pet -> @entity_type_pet
       @entity_type_door -> @entity_type_door
       @entity_type_bind_point -> @entity_type_bind_point
+      @entity_type_harvest_unit -> @entity_type_harvest_unit
       @entity_type_instance_portal -> @entity_type_instance_portal
       _ -> @entity_type_nonplayer
     end
