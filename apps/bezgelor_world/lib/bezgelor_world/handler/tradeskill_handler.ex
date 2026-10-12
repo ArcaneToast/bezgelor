@@ -71,10 +71,12 @@ defmodule BezgelorWorld.Handler.TradeskillHandler do
   @doc false
   def handle(opcode, payload, state) do
     with {:ok, message} <- ClientTradeskills.read(opcode, payload),
-         %{id: cid} = character when is_integer(cid) <- state.session_data[:character],
+         %{id: cid} = stored when is_integer(cid) <- state.session_data[:character],
          true <- state.session_data[:entity_guid] != nil do
-      Logger.metadata(character_id: cid, character: character[:name])
-      Logger.debug("[Tradeskill] #{opcode} from #{character[:name]}: #{inspect(message, limit: 12)}")
+      # The session's character may be a schema struct: a plain map for the rest.
+      character = %{id: cid, name: Map.get(stored, :name), level: Map.get(stored, :level, 1)}
+      Logger.metadata(character_id: cid, character: character.name)
+      Logger.debug("[Tradeskill] #{opcode} from #{character.name}: #{inspect(message, limit: 12)}")
       ctx = %{character: character, session: state.session_data}
       ctx |> run(opcode, message) |> reply(state)
     else

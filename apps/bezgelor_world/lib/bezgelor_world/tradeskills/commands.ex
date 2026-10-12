@@ -28,8 +28,9 @@ defmodule BezgelorWorld.Tradeskills.Commands do
   @doc "Run `!tradeskill <args>`."
   @spec run([String.t()], map()) :: {list(), map()}
   def run(args, state) do
-    character = state.session_data[:character]
-    Logger.info("[GM] #{character[:name]}: !tradeskill #{Enum.join(args, " ")}", character_id: character[:id])
+    stored = state.session_data[:character]
+    character = %{id: stored.id, name: Map.get(stored, :name), level: Map.get(stored, :level, 1)}
+    Logger.info("[GM] #{character.name}: !tradeskill #{Enum.join(args, " ")}", character_id: character.id)
     do_run(args, character, state)
   end
 

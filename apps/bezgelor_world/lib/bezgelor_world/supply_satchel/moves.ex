@@ -55,7 +55,7 @@ defmodule BezgelorWorld.SupplySatchel.Moves do
                BezgelorData.Tradeskills.material(material_id) || {:error, :unknown_material},
              true <- amount > 0 || {:error, :no_amount},
              {:ok, satchel2} <- SupplySatchel.take(satchel, material_id, amount),
-             {:ok, model} <- Inventory.create(model, item_id, amount, :satchel),
+             {:ok, model} <- Inventory.create(model, item_id, amount, :satchel_out),
              {:ok, packets} <- Inventory.commit(model, emit: false) do
           packets ++ SupplySatchel.save(cid, satchel, satchel2)
         else

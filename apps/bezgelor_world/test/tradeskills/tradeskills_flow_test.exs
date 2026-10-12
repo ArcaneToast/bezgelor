@@ -31,6 +31,12 @@ defmodule BezgelorWorld.Tradeskills.FlowTest do
 
   defp count(cid, item_id), do: cid |> Inventory.load() |> Inventory.item_count(item_id)
 
+  # Every packet must encode (item reasons, widths) as the handler would send it.
+  defp encodes!(packets) do
+    for p <- packets, do: assert({_op, bin} = BezgelorWorld.Housing.encode(p)) && is_binary(bin)
+    packets
+  end
+
   describe "learning" do
     test "world entry grants the hobbies and sends ProfessionsLoad", %{cid: cid} do
       assert [%P.ServerProfessionsLoad{professions: profs, relearn_cooldown: 0}] = Tradeskills.enter_world(cid)
@@ -86,6 +92,7 @@ defmodule BezgelorWorld.Tradeskills.FlowTest do
       give(cid, 14_426, 12)
 
       assert {:ok, packets} = Crafting.auto_craft(ctx(c), %{schematic_id: 2958, station_unit_id: 1, count: 2})
+      encodes!(packets)
       assert Enum.any?(packets, &match?(%P.ServerCraftingFinish{pass: true, item_id: 14_978}, &1))
       assert Enum.any?(packets, &match?(%P.ServerSupplySatchelUpdate{stack_count: 6}, &1))
       assert SupplySatchel.count(SupplySatchel.load(cid), 14_781) == 6
@@ -159,6 +166,7 @@ defmodule BezgelorWorld.Tradeskills.FlowTest do
       Db.put_current_craft(cid, %{craft | "x" => x, "y" => y})
 
       assert {:ok, packets} = Crafting.complete(ctx(c), :grid, %{schematic_id: 1098, station_unit_id: nil})
+      encodes!(packets)
       assert Enum.any?(packets, &match?(%P.ServerSchematicAddLearned{schematic_id: 1099}, &1))
       assert %P.ServerCraftingFinish{schematic_id: 1099, item_id: 18_521, hot_or_cold: 3} = List.last(packets)
       assert %{learned: true} = Enum.find(Db.list_schematics(cid), &(&1.schematic_id == 1099))
@@ -204,10 +212,12 @@ defmodule BezgelorWorld.Tradeskills.FlowTest do
       give(cid, 81_821, 30)
       [item] = cid |> Inventory.load() |> Inventory.items() |> Enum.filter(&(&1.item_id == 81_821))
       assert {:ok, packets} = Moves.to_satchel(c, %{item_guid: item.id, amount: 20})
+      encodes!(packets)
       assert Enum.any?(packets, &match?(%P.ServerSupplySatchelUpdate{material_id: 165, stack_count: 20}, &1))
       assert count(cid, 81_821) == 10
 
-      assert {:ok, _} = Moves.from_satchel(c, %{material_id: 165, amount: 5, location: 1, bag_index: 0})
+      assert {:ok, packets} = Moves.from_satchel(c, %{material_id: 165, amount: 5, location: 1, bag_index: 0})
+      encodes!(packets)
       assert count(cid, 81_821) == 15
       assert SupplySatchel.load(cid) == %{165 => 15}
       assert {:error, :not_enough} = Moves.from_satchel(c, %{material_id: 165, amount: 99, location: 1, bag_index: 0})
