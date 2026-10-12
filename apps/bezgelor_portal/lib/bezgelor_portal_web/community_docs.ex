@@ -23,7 +23,9 @@ defmodule BezgelorPortalWeb.CommunityDocs do
     {"wildstar-delta", "wildstar-delta.md",
      "Where Bezgelor differs from retail WildStar, and how sure we are of each piece of data."},
     {"on-fidelity", "on-fidelity.md",
-     "Our view of a community essay on AI and MMO emulation, where it applies to us, and what we are doing about fidelity."}
+     "Our view of a community essay on AI and MMO emulation, where it applies to us, and what we are doing about fidelity."},
+    {"ground-truth", "ground-truth.md",
+     "What still exists of how retail WildStar behaved, what each source can settle, and how to help with footage, memory or a citation."}
   ]
 
   @report_files @root

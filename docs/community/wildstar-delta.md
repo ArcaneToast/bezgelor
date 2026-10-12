@@ -1847,7 +1847,7 @@ Guesses (3 of 5 records; reference 0, derived 2, guess 3):
 
 **loot/families.json** (`loot/families.json`):
 
-* `(whole file)`: Drop pools per creature family are built by rule from Item2, Creature2 and Quest2Reward rows; which creature drops which pool, and the rates, are designed (docs/design/designed-values.md, Loot).
+* `(whole file)`: Drop pools per creature family are built by rule from Item2, Creature2 and Quest2Reward rows; which creature drops which pool, and the rates, are designed (docs/design/designed-values.md, Loot). Archived Jabbithole creature pages (crowd-sourced by an addon, 2014-2016) list what a creature dropped...
 
 **loot/gear.json** (`loot/gear.json`):
 
@@ -1867,7 +1867,7 @@ Guesses (2 of 3 records; reference 1, derived 0, guess 2):
 
 **vendor_inventories.json** (`vendor_inventories.json`):
 
-* `(whole file)`: What each vendor sells is chosen by vendor type and item family (tools/vendor_inventory_generator.py); retail stock lists are not in the client.
+* `(whole file)`: What each vendor sells is chosen by vendor type and item family (tools/vendor_inventory_generator.py); retail stock lists are not in the client. Checked against one vendor: Jabbithole listed 16 level 10-11 armor items for Amylee Silverstand (creature 312), our generated stock has 100 other items,...
 
 ### Chosen in code
 
