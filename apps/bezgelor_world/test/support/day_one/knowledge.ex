@@ -15,6 +15,8 @@ defmodule BezgelorWorld.DayOne.Knowledge do
     * `{:talk, creature_ids}` - interact (TalkTo, TalkToTargetGroup)
     * `{:location, [{world, position}]}` - go there (EnterArea, marker objectives)
     * `{:zone, world_zone_id}` - enter a WorldZone (EnterZone)
+    * `{:training_room, world_zone_id}` - enter a Combat Training Room through its teleporter
+    * `{:follows_previous, event_id}` - a CompleteEvent that completes with the step before it
     * `{:spell, spell4_id, creature_ids}` - cast a spell (SpellSuccess)
     * `{:quest, quest_id}` - complete another quest (CompleteQuest)
     * `{:event, data}` - a public event (CompleteEvent)
@@ -94,7 +96,7 @@ defmodule BezgelorWorld.DayOne.Knowledge do
           creatures = for sp <- Map.get(data, :creature_spawns, []), do: Map.put(sp, :live, true)
 
           # Object spawns the zone spawns: CollectableUnit 8, MailBox 12,
-          # BindPoint 19 (Zone.Creatures); the others (HarvestUnit 5, Simple
+          # BindPoint 19, HarvestUnit 5 and InstancePortal 14 (Zone.Creatures); the others (Simple
           # 10, doors, ...) aren't spawned.
           objects =
             for sp <- Map.get(data, :object_spawns, []),
@@ -102,7 +104,7 @@ defmodule BezgelorWorld.DayOne.Knowledge do
                   Map.put(
                     sp,
                     :live,
-                    Map.get(sp, :entity_type) in [8, 12, 19, 5]
+                    Map.get(sp, :entity_type) in [8, 12, 19, 5, 14]
                   )
 
           # Designed spawns (BezgelorWorld.DesignedSpawns) for quest creatures the capture lacks.
@@ -202,6 +204,19 @@ defmodule BezgelorWorld.DayOne.Knowledge do
 
   # -- objectives --------------------------------------------------------------------
 
+  # WorldZones of the Combat Training Room's rooms: Tanking 4819 and 4820, Healing 4821 and 4822.
+  @training_zones [4819, 4820, 4821, 4822]
+
+  @doc "The Combat Training Room WorldZone a Support Training quest sends the player to, or nil."
+  def support_room(quest_id) do
+    with %{} = info <- info(quest_id),
+         o when not is_nil(o) <- Enum.find(info.objectives, &(&1.type == 17 and &1.data in @training_zones)) do
+      o.data
+    else
+      _ -> nil
+    end
+  end
+
   @doc "What to do for an objective (see the moduledoc)."
   def plan(%{type: type, data: data} = o) do
     tg = Map.get(o, :target_group, 0)
@@ -226,6 +241,8 @@ defmodule BezgelorWorld.DayOne.Knowledge do
       type == 3 -> {:talk, named}
       type == 18 -> {:talk, group_members(data)}
       type == 22 -> location_plan(o)
+      # The Combat Training Room's rooms are entered through a teleporter (an instance portal).
+      type == 17 and data in @training_zones -> {:training_room, data}
       type == 17 -> {:zone, data}
       type in [11, 13, 35, 36] -> {:spell, data, group_members(tg)}
       type == 24 -> {:quest, data}

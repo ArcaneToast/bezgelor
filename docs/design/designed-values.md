@@ -761,8 +761,8 @@ table or NF data has drop rates) and **to tune**.
   and 8" in this function, which we have not decompiled. Where:
   `quest/quest_log.ex` `can_update?/4`. Status: designed (#128), client check
   pending.
-- **ClientActivateUnit (press F) on a unit with no activate spell credits its
-  quest and path objectives**, as an activation does; units with an activate
+- **ClientActivateUnit (press F) on a unit with an activation prompt but no
+  activate spell credits its quest and path objectives**, as an activation does; units with an activate
   spell are still credited by ClientActivateUnitCast only (never twice).
   Basis: "Murdered Aurin" (Stitched Together 6623, VirtualCollect) have
   activation text "Collecting" but no spell, so ClientActivateUnitCast can

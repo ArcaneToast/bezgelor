@@ -70,21 +70,36 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   @virtual_collect 32
   @kill_creature2 46
 
+  # The Combat Training Room's dummies are credited by the room's script, not by
+  # pressing F on or talking to them (BezgelorWorld.Scripts.CombatTrainingRoom.dummies/0).
+  @scripted_dummies [70_966, 70_967, 70_968, 70_975, 71_382, 71_386]
+
   @doc """
-  Does the creature have no activate spell (Creature2 `spell4IdActivate00-03` all
-  0)? Such a unit is used with ClientActivateUnit rather than ClientActivateUnitCast.
+  Is the creature used by pressing F with no activate spell (Creature2
+  `spell4IdActivate00-03` all 0) but an activation prompt (`localizedTextIdActivateSpellText`,
+  "Collecting")? Such a unit is used with ClientActivateUnit rather than
+  ClientActivateUnitCast. Units with neither (a quest giver, a training dummy)
+  can't be activated at all.
   """
   @spec spell_less?(non_neg_integer()) :: boolean()
   def spell_less?(creature_id) do
     case Store.get_creature_full(creature_id) do
-      {:ok, creature} -> Enum.all?(0..3, &((Map.get(creature, String.to_atom("spell4IdActivate0#{&1}")) || 0) == 0))
-      _ -> false
+      {:ok, creature} ->
+        Enum.all?(0..3, &((Map.get(creature, String.to_atom("spell4IdActivate0#{&1}")) || 0) == 0)) and
+          (Map.get(creature, :localizedTextIdActivateSpellText) || 0) != 0
+
+      _ ->
+        false
     end
   end
 
   @doc "Whether `event` advances `objective` (a `BezgelorWorld.Quest.Info` objective)."
   @spec matches?(map(), {atom(), non_neg_integer()}, [non_neg_integer()] | MapSet.t()) ::
           boolean()
+  def matches?(_objective, {kind, creature_id}, _groups)
+      when kind in [:activate, :interact] and creature_id in @scripted_dummies,
+      do: false
+
   def matches?(objective, {kind, creature_id}, groups) do
     data = objective.data
     tg = Map.get(objective, :target_group, 0)

@@ -327,9 +327,10 @@ defmodule BezgelorWorld.Spell.SupportEffects do
   end
 
   @doc """
-  Can `caster` heal (or shield) `target`? Itself, or a living player it can't
-  attack (players can't attack players yet, as in NexusForever). Creatures
-  aren't healed.
+  Can `caster` heal (or shield) `target`? Itself, a living player it can't
+  attack (players can't attack players yet, as in NexusForever), or a living
+  creature it can't attack (the Combat Training Room's M.A.C.: "heal M.A.C. to
+  full health"; a heal is refused on an enemy creature).
   """
   @spec healable?(map(), map()) :: boolean()
   def healable?(target, caster) do
@@ -339,7 +340,7 @@ defmodule BezgelorWorld.Spell.SupportEffects do
       not BezgelorWorld.Pvp.Combat.opposed?(target, caster) and
       Map.get(target, :alive?, true) and (Map.get(target, :health, 1) || 0) > 0 and
       (target.guid == caster.guid or
-         (Map.get(target, :type) == :player and
+         (Map.get(target, :type) in [:player, :creature] and
             not Faction.can_attack?(Map.get(target, :faction, 166), Map.get(caster, :faction, 166))) or
          (Map.get(target, :type) == :player and Map.get(caster, :type) == :player))
   end

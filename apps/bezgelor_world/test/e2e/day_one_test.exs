@@ -26,6 +26,12 @@ defmodule BezgelorWorld.E2E.DayOneTest do
     * `DAY_ONE_TARGET_LEVEL` (15), `DAY_ONE_TIME_BUDGET` (seconds per run,
       2400: a run stops within a minute of it, so one class and mode fits the
       shared host's 60-minute heavy-job limit)
+    * `DAY_ONE_START_AT` - a scenario instead of a whole day: `world:x,y,z:level`
+      (fast mode: the character is levelled and teleported there), with
+      `DAY_ONE_ONLY_QUESTS` (comma list of quest ids to take) and
+      `DAY_ONE_STOP_AFTER` (comma list; the run ends when these are completed),
+      e.g. Support Training: Tanking at Tremor Ridge:
+      `DAY_ONE_START_AT=51:3722,-1022,-4636:8 DAY_ONE_ONLY_QUESTS=10070 DAY_ONE_STOP_AFTER=10070`
     * `DAY_ONE_REPORT_DIR` (default `tmp/day_one` under the umbrella root)
     * `DAY_ONE_ORACLE` - `0` to skip the client parser (faster; default on
       when the client is installed)
@@ -149,6 +155,8 @@ defmodule BezgelorWorld.E2E.DayOneTest do
           oracle: oracle
         }
 
+        config = Map.merge(config, scenario())
+
         report =
           try do
             Bot.run(config)
@@ -165,6 +173,26 @@ defmodule BezgelorWorld.E2E.DayOneTest do
       assert report.character[:id], "no character was created"
       refute Enum.any?(report.blockers, &(&1.kind == :crash)), "the run crashed: #{inspect(Enum.find(report.blockers, &(&1.kind == :crash)))}"
     end
+  end
+
+  # DAY_ONE_START_AT, DAY_ONE_ONLY_QUESTS, DAY_ONE_STOP_AFTER: one mechanic under test.
+  defp scenario do
+    ids = fn name -> name |> System.get_env("") |> String.split(",", trim: true) |> Enum.map(&String.to_integer(String.trim(&1))) end
+
+    start_at =
+      case System.get_env("DAY_ONE_START_AT") do
+        nil ->
+          %{}
+
+        text ->
+          [world, xyz, level] = String.split(text, ":")
+          [x, y, z] = xyz |> String.split(",") |> Enum.map(&(&1 |> String.trim() |> Float.parse() |> elem(0)))
+          %{start_at: {String.to_integer(world), {x, y, z}, String.to_integer(level)}}
+      end
+
+    only = if ids.("DAY_ONE_ONLY_QUESTS") == [], do: %{}, else: %{only_quests: ids.("DAY_ONE_ONLY_QUESTS")}
+    stop = if ids.("DAY_ONE_STOP_AFTER") == [], do: %{}, else: %{stop_after: ids.("DAY_ONE_STOP_AFTER")}
+    start_at |> Map.merge(only) |> Map.merge(stop)
   end
 
   defp env_list(name, default), do: name |> System.get_env(default) |> String.split(",", trim: true) |> Enum.map(&String.trim/1)

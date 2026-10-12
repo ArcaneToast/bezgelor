@@ -129,6 +129,16 @@ defmodule BezgelorWorld.Quest.AuditFixesTest do
     assert {3741, 0, 1} = objective_update()
   end
 
+  test "pressing F on a unit with no activation prompt (a training dummy) credits nothing", %{zone: zone} do
+    # M.A.C. (70967) has neither an activate spell nor an activation prompt.
+    seed(10043, 1, [1, 0])
+    guid = enter(zone, @aurin_pos)
+    mac = spawn_creature(zone, 70967, @aurin_pos, %{faction1: 171, faction2: 171})
+
+    Instance.activate_unit(zone, guid, mac, :plain)
+    refute_receive {:sent, :server_quest_objective_update, _}, 300
+  end
+
   test "Touring Woodhaven (9087): the Taxi Kiosk counts without the optional tour", %{zone: zone} do
     # The mailbox (index 1) is done; the tour (index 0, optional) is not.
     seed(9087, 1, [0, 1, 0, 0, 0, 0])

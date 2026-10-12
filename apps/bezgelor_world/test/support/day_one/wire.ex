@@ -183,6 +183,16 @@ defmodule BezgelorWorld.DayOne.Wire do
     {quest, index, completed}
   end
 
+  @doc "ServerExperienceGained -> {total gained, rest bonus, ExpReason}."
+  def experience(data) do
+    r = PacketReader.new(data)
+    {:ok, total, r} = PacketReader.read_uint32(r)
+    {:ok, rest, r} = PacketReader.read_uint32(r)
+    {:ok, _signature, r} = PacketReader.read_uint32(r)
+    {:ok, reason, _} = PacketReader.read_uint32(r)
+    {total, rest, reason}
+  end
+
   @doc "ServerEntityDeathState: UnitId u32 first."
   def death_unit(<<unit::little-32, _::bits>>), do: unit
 

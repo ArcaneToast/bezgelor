@@ -232,7 +232,7 @@ defmodule BezgelorWorld.Quest.QuestLog do
       Map.get(ctx, :level, 1) < Info.field(info, :preq_level) -> false
       not prerequisite_quests_met?(log, info) -> false
       not prerequisite_met?(info, ctx) -> false
-      not Info.contract?(info) and length(active(log)) > max_active_quests() -> false
+      not Info.contract?(info) and counted_active(log) >= max_active_quests() -> false
       true -> true
     end
   end
@@ -253,6 +253,25 @@ defmodule BezgelorWorld.Quest.QuestLog do
       id -> Map.get(ctx, :meets_prerequisite, fn _ -> false end).(id)
     end
   end
+
+  @doc """
+  The active quests that count against the quest log's limit: every one but
+  contracts ("Contracts no longer count against the player's maximum active
+  quest limit", Carbine patch notes 05/19/2015).
+  """
+  @spec counted_active(t()) :: non_neg_integer()
+  def counted_active(log) do
+    Enum.count(active(log), fn quest ->
+      case Info.get(quest.id) do
+        {:ok, info} -> not Info.contract?(info)
+        :error -> true
+      end
+    end)
+  end
+
+  @doc "The most quests a log can hold (GameFormula 655; the client hard codes 40 without it)."
+  @spec max_active() :: pos_integer()
+  def max_active, do: max_active_quests()
 
   # GameFormula 655 (the client also hard codes 40 if it doesn't exist).
   defp max_active_quests do

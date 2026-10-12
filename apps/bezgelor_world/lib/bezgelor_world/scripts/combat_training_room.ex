@@ -27,6 +27,13 @@ defmodule BezgelorWorld.Scripts.CombatTrainingRoom do
   @tanking_zone 4819
   @enter_zone 17
 
+  @doc """
+  The training dummies (M.A.C. of the healing rooms, the Holo-Assailants of the
+  tanking rooms). Their objectives are credited by this script alone: talking to
+  or pressing F on one doesn't count as healing or taunting it.
+  """
+  def dummies, do: [70_966, 70_967, 70_968, 70_975, 71_382, 71_386]
+
   @doc "The Support Training quests."
   def quests, do: [10043, 10072, 10070, 10071]
 
