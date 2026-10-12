@@ -165,15 +165,9 @@ defmodule BezgelorWorld.Matching.Rules do
   @doc "Penalty for declining a proposal or not answering it (designed: none; 0)."
   def decline_penalty_ms, do: Application.get_env(:bezgelor_world, :matching_decline_penalty_ms, 0)
 
-  @doc "A match is looking for replacements only while it has this many members or fewer than its size."
-  def replacement_min_members, do: 1
-
   @doc "The wait time the client shows before any request has been matched (NexusForever: 10 minutes)."
   def default_average_wait_ms, do: 600_000
 
   @doc "How many queue time samples the average keeps (NexusForever: 10)."
   def wait_samples, do: 10
-
-  @doc "The chance a queued request is retried by the sweep (ms between full sweeps)."
-  def sweep_ms, do: Application.get_env(:bezgelor_world, :matching_sweep_ms, 1_000)
 end
