@@ -20,3 +20,10 @@ have not opened issues or pull requests anywhere ourselves.
   event, which addons use them, and which server message fires each event.
 - [oracle/](oracle/README.md): the client oracle, a way to test a server's
   packet encoders against the client's own parser.
+- [instance-testing.md](instance-testing.md): how dungeons, expeditions and
+  bosses are built, tested headless and tuned, how we compare with retail
+  (exactly), and a results table per boss. Generated in part by
+  `tools/community/instance_results.py`.
+- [wildstar-delta.md](wildstar-delta.md): where Bezgelor differs from retail
+  WildStar and how sure we are.
+- [test-reports/](test-reports/README.md): published, reproducible test runs.

@@ -235,7 +235,8 @@ def render():
       'where most creatures stood, how every boss fought, what each vendor sold, what dropped from what. '
       'Where that is missing we fill the gap, and this document says where and how sure we are. '
       'It is for players who want to know what to expect, for contributors who want to improve a gap, '
-      'and for testers who want to check the weakest parts first.')
+      'and for testers who want to check the weakest parts first. '
+      'How instances and bosses are tested and tuned, with results, is in [instance-testing.md](instance-testing.md).')
     w('')
     w('## How to read it')
     w('')

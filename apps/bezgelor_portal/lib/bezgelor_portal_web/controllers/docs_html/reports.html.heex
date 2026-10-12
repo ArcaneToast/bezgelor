@@ -1,0 +1,20 @@
+<Layouts.gaming flash={@flash} current_account={@current_account}>
+  <.doc_styles />
+  <section class="section-gaming" style="background: var(--gaming-bg-dark); padding-top: 6rem;">
+    <div class="max-w-4xl mx-auto">
+      <p class="mb-6 text-sm">
+        <a class="text-[var(--gaming-cyan)] underline" href={~p"/community/docs"}>All community documents</a>
+      </p>
+      <article class="doc-prose">{raw(@intro)}</article>
+      <div :for={{group, reports} <- @groups} class="doc-prose mt-8">
+        <h2>{group}</h2>
+        <ul>
+          <li :for={r <- reports}>
+            <a href={~p"/community/docs/reports/#{r.slug}"}>{r.title}</a>
+            <span class="text-white/40 text-sm">({r.slug})</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</Layouts.gaming>

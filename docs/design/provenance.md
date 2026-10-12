@@ -90,3 +90,10 @@ new data file must be added to `priv/provenance.json`. Run
 `docs/community/wildstar-delta.md` with the change. A value chosen in code
 still goes in `designed-values.md`; give it status `guess` (or `to tune`) when
 nothing retail supports it, so it appears in the delta document.
+
+Instance and boss work (a new simulator run, a `tuning` change, an instance
+reaching a new level) must also regenerate `docs/community/instance-testing.md`
+with `python3 -I tools/community/instance_results.py` (`--check` reports it
+stale). It picks the newest simulator report of each instance. Describe retail
+comparisons exactly: kill-time references taken from video need a person to read them, so they are
+guesses unless a source states the time.
