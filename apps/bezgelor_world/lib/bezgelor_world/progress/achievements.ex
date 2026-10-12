@@ -154,6 +154,13 @@ defmodule BezgelorWorld.Progress.Achievements do
     save(state, definition, row, %{row | data0: data0}, data0 >= need, now)
   end
 
+  # a counter over the objects of the checklist rows
+  defp progress(state, %{style: :checklist_count} = definition, _checklist_row, row, amount, now) do
+    need = max(definition.value, 1)
+    data0 = min(row.data0 + amount, need)
+    save(state, definition, row, %{row | data0: data0}, data0 >= need, now)
+  end
+
   defp progress(state, %{style: :reach} = definition, nil, row, amount, now) do
     need = max(definition.value, 1)
     data0 = max(row.data0, min(amount, need))
@@ -222,6 +229,7 @@ defmodule BezgelorWorld.Progress.Achievements do
 
       row =
         case definition.checklist do
+          _ when definition.style == :checklist_count -> %{row | data0: max(definition.value, 1)}
           [] -> %{row | data0: max(definition.value, 1)}
           rows -> Enum.reduce(rows, row, fn r, acc -> set_bit(acc, r.bit) end)
         end

@@ -241,6 +241,7 @@ defmodule BezgelorWorld.Crafting.Salvage do
     })
 
     # Salvaged items count for the tradeskill achievements (types 33, 44, 77)
+    BezgelorWorld.Progress.publish(cid, {:tradeskill_tiers, BezgelorWorld.Tradeskills.tiers(cid)})
     BezgelorWorld.Progress.publish(cid, {:salvage, done.item.item_id, 1})
 
     :telemetry.execute([:bezgelor, :craft, :salvaged], %{count: 1, materials: Enum.sum(Enum.map(done.yield, &elem(&1, 1)))}, %{type_id: done.info.type_id})

@@ -377,6 +377,8 @@ defmodule BezgelorWorld.Tradeskills do
         if Db.learn_schematic(cid, schematic_id, ts) do
           {x, y} = discovery_of(cid, schematic_id)
           Events.emit(:tradeskill_schematic_learned, %{character_id: cid, schematic_id: schematic_id, tradeskill_id: ts, how: how})
+          # "learned every schematic of ..." achievements (type 44)
+          BezgelorWorld.Progress.publish(cid, {:schematic_learned, schematic_id})
           Logger.info("[Tradeskill] Character #{cid} learned schematic #{schematic_id} (#{how})", character_id: cid)
           {:ok, [%P.ServerSchematicAddLearned{tradeskill_id: ts, schematic_id: schematic_id, discovery_x: x || 0.0, discovery_y: y || 0.0}]}
         else

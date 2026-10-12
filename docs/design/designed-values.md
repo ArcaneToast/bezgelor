@@ -2631,6 +2631,32 @@ the client's items (Item2Types 201, 272, 273, 538; five tiers of power level
   Basis: GroupLib.HarvestLootRule and the loot rules' own definitions. Where:
   `Zone.Loot.harvest_party/4`. Status: designed.
 
+### Tradeskill achievements (#115)
+
+Research: `docs/research/2026-10-11-crafting.md`, section 14. The client has no
+table for what an achievement type counts; these are read from the data
+(`BezgelorData.AchievementTypes`).
+
+- **76 (crafting counts) and 77 (salvage counts) are counters over the
+  checklist's items**: every craft (or salvage) of an item in the checklist
+  adds to one counter that completes at `value`; the checklist rows are a
+  filter, not bits (rows 2 with value 4 would be impossible as bits). Basis:
+  the data (`value` is larger than the number of checklist rows in 23 of the 73
+  type 76 achievements and in all 33 of type 77). Where: style
+  `:checklist_count`. Status: derived.
+- **40 (crafted every piece) is a bit checklist over the Item2 crafted** and
+  **44 (learned every schematic) over the schematic ids**, both completing
+  with the last bit. Only schematics learned from now on count; ones already
+  known do not. Status: derived (44's retroactive count: designed).
+- **33 (salvaged N items) counts the items that meet the achievement's
+  `prerequisiteIdObjective`**, for the Prerequisite types 133 (Item2Family),
+  134 (Item2Category) and 137 (item level = the item's power level, compared
+  with the Prerequisite's comparison, 4 = greater). The 23 objective
+  prerequisites that use other types (136, 146, 11, 19) never match, so their
+  achievements do not advance. Status: derived; the types 136 and 146 are open.
+- **Type 7 (a mixed checklist of schematics and quests) stays unreachable**:
+  its ids cannot be told apart. Status: open.
+
 ## Marketplace: commodity exchange (CX) and auction house (AH)
 
 Research: `docs/research/2026-10-12-marketplace.md` (every rule labelled
