@@ -23,7 +23,7 @@ defmodule BezgelorWorld.Script.KelVorethTest do
   alias BezgelorData.Instances
   alias BezgelorWorld.PublicEvent
   alias BezgelorWorld.PublicEvent.Definitions
-  alias BezgelorWorld.Script.{Encounter, EncounterSpec, Registry}
+  alias BezgelorWorld.Script.{Encounter, Registry}
   alias BezgelorWorld.Script.KelVorethTest.Spawner
   alias BezgelorWorld.Scripts.RuinsOfKelVoreth, as: Dungeon
 
@@ -224,7 +224,7 @@ defmodule BezgelorWorld.Script.KelVorethTest do
 
   # -- the zone: shared helpers --------------------------------------------------------------------
 
-  defp spec(creature_id, opts \\ []) do
+  defp spec(creature_id, opts) do
     spec = spec_for(creature_id)
     first = Keyword.get(opts, :first, 150)
     every = Keyword.get(opts, :every, 1_500)
@@ -385,7 +385,7 @@ defmodule BezgelorWorld.Script.KelVorethTest do
 
     test "normal Scratch Itch brings three fleas" do
       spec = spec(@grond, abilities: ["Scratch Itch"], first: 150, every: 60_000)
-      {zone, player, guid} = fight(@grond, spec, {0.0, 0.0, 0.0}, {4.0, 0.0, 0.0}) |> pull()
+      {zone, player, _guid} = fight(@grond, spec, {0.0, 0.0, 0.0}, {4.0, 0.0, 0.0}) |> pull()
       assert eventually(fn -> length(creatures_of(zone, 33_837, {0.0, 0.0, 0.0}, 60.0)) == 3 end, 8_000)
       assert player_health(zone, player) > 0
     end
@@ -561,7 +561,7 @@ defmodule BezgelorWorld.Script.KelVorethTest do
 
     test "a player's death loses Deathless in the Dungeon (845), once; the timer bonus (3202) is lost after 40 minutes" do
       zone = dungeon_zone()
-      player = join(zone, position: {0.0, 0.0, 0.0}, health: 50)
+      _player = join(zone, position: {0.0, 0.0, 0.0}, health: 50)
       assert eventually(fn -> public_events(zone)[161] end, 3_000)
       refute lost?(zone, 845)
       Instance.scripts(zone, {:signal_maps, :hurt, {5_000, nil}})
