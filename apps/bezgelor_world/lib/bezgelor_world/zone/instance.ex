@@ -1146,7 +1146,7 @@ defmodule BezgelorWorld.Zone.Instance do
     allowed = info != nil and PlayerQuests.quest_ability?(info, spell4_id)
 
     Bezgelor.Events.emit(:quest_ability_cast, %{
-      character_id: get_in(state.player_info, [guid, :character, :id]),
+      character_id: info && Map.get(info.character, :id),
       spell4_id: spell4_id,
       allowed: allowed
     })

@@ -159,7 +159,8 @@ defmodule BezgelorWorld.Quest.QuestAbilitiesTest do
         max_health: 600
       }
 
-      character = %{id: @character_id, class: 1, race: 1, level: 8, total_xp: 9000, faction_id: 167}
+      # The real character is an Ecto struct (no Access): the zone must not index into it.
+      character = %BezgelorDb.Schema.Character{id: @character_id, name: "Tester", class: 1, race: 1, level: 8, total_xp: 9000, faction_id: 167}
       :ok = Instance.enter(zone, player, character, fake_connection())
       EntityId.player(@character_id)
     end
