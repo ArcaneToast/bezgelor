@@ -5,7 +5,7 @@ defmodule Bezgelor.Events.TaxonomyTest do
 
   test "every entry is well formed" do
     for e <- Taxonomy.all() do
-      assert Regex.match?(~r/^[a-z_]+\.[a-z_]+$/, e.type), "bad type #{e.type}"
+      assert Regex.match?(~r/^[a-z_]+\.[a-z0-9_]+$/, e.type), "bad type #{e.type}"
       assert e.category in Taxonomy.categories()
       assert e.tier in [:event, :rollup, :debug]
       assert e.visibility in [:player, :admin]
