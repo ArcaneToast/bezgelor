@@ -534,13 +534,36 @@ placement **guess** (JSON spawns with a `pack` field).
   Achievement category 172 (derived).
 - Loot tables are not in the client.
 
+## Implementation status (2026-10-12)
+
+Built to **Level 2** (`docs/research/2026-10-12-kel-voreth.md`; data and
+generator: `ruins-of-kel-voreth.json`, `tools/research/kel_voreth.py`; the
+choices: `docs/design/designed-values.md`, "Ruins of Kel Voreth").
+
+| Part | Built as |
+|---|---|
+| Entry and exit | portal 33528 (Auroria) and `!instance enter 1336 [veteran]`; exit portal 40771 beside Trogun; no lockout (reference) |
+| Event 161 | `public_event_dungeons.json`: sequence 445 -> 444 -> 446 -> 449, optional objectives credited by kills and activations, medal rule "dungeon" (bronze all optionals, silver 40-minute timer bonus, gold all challenges) |
+| Grond | encounter script (normal 2 phases, veteran 1; veteran 4 interrupt armor, Bellow, four fleas, soft enrage 7 min = guess); Bone Cages by the map script (clamp 40784 on players and fleas, spent 25 s, challenge 975) |
+| Gurka | hazard circles under each player x5, Afflicted Soil lines, Blinding Dark (veteran below 30%); interrupt armor 2 / 4 |
+| Drokk | interrupt armor 2 and his own Moment of Opportunity 39290; Homing Barrage circles; 80% / 83% Bombshell interlude; Enslave with units; Suppression Wave; the 40% / 63% / 25% chases with Destructo Constructs and Reorient; veteran Lockdown |
+| Trogun | invulnerable opening (17.6 s), Volcanic Strike (63106 veteran), Inferno, Forgemaster's Call with six spheres (challenge 977), forge phase at 60% (50% veteran), Exanite Shards, Molten Breath; Moment of Opportunity 51596 |
+| Trash | 17 kits (`trash[]`), interrupt armor from the guides, optional-objective creatures added to reach the counts |
+| Challenges | 845 death, 847 exo-lab blast, 975 cage, 976 Homing Barrage, 977 sphere on Trogun; timer bonus 3202 |
+
+Not built (labelled in the data, filed as enhancement issues): Bloodburst
+splitting of veteran fleas, Drokk's veteran room-wide shockwave, Gurka's launch
+bug, the Osun elimination challenge (846), the Comm Call holograms, the Blood
+Pit entry gate, and any position that is not an anchor of the tables (rings in
+the objective areas are guesses).
+
 ## Open questions
 
 1. Normal vs veteran thresholds (Grond's Mutilate, Trogun's forge phase at 60 or
    50%, Drokk's 5 vs 8 phases).
 2. Positions of the Bone Cages, the satellite dishes and platforms, the forges
    (6), war supplies (10), data storage (6) and all trash.
-3. Gurka's Afflicted Ground spell id.
+3. Gurka's Afflicted Ground spell id (mapped to Afflicted Soil 44303 / 63506, whose 17 circles match four lines: guess).
 4. Which anchors in the Drokk and Trogun grids are construct spawns, missile
    targets or sphere lanes.
 5. Where the second Blood Pit zone (2429, WL25150) leads.
