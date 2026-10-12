@@ -83,8 +83,12 @@ defmodule BezgelorWorld.Zone.Scripts do
 
   @doc "Add an instance (not yet loaded: call its `on_load` with `invoke/5`)."
   def add(%__MODULE__{} = s, key, type, module, args, owner) do
+    # (An on-demand script such as a path holdout may not be loaded yet: the
+    # registry loads the script modules when it is first built, which a zone
+    # started with an explicit script list never does. Unloaded, the instance
+    # got the module name and no range instead of the script's declared ones.)
     binding =
-      if function_exported?(module, :__script__, 0),
+      if Code.ensure_loaded?(module) and function_exported?(module, :__script__, 0),
         do: module.__script__(),
         else: %{range: nil, name: inspect(module)}
 

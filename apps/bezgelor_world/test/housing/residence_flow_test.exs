@@ -217,7 +217,9 @@ defmodule BezgelorWorld.Housing.ResidenceFlowTest do
 
     state = enter_world(state)
     assert {@house, _} = key = state.session_data.zone_key
-    assert [%{key: ^key, kind: :residence, owner: {:residence, ^rid}}] = Instances.list()
+    # (Only this residence's instance: other tests may leave theirs running.)
+    assert [%{kind: :residence, owner: {:residence, ^rid}}] =
+             Enum.filter(Instances.list(), &(&1.key == key))
     assert_receive {:"$gen_cast", {:send_packet, :server_housing_ownership, <<_::binary>>}}, 2_000
     # The Construction Yard plug entity.
     assert_receive {:"$gen_cast", {:send_packet, :server_entity_create, _}}, 2_000

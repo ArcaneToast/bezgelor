@@ -232,6 +232,37 @@ defmodule BezgelorWorld.Zone.DuelTest do
     assert health(zone, @b) > 1
   end
 
+  # The zone's creature tick (250 ms) used to be the only thing that updated the
+  # set of players in combat, so a duel that had just ended still counted both
+  # players as in combat: an immediate rematch was refused (player_in_combat)
+  # and the clients were told they left combat a quarter second late.
+  test "the duellists leave combat the moment the duel ends: a rematch is not refused", %{
+    zone: zone,
+    pid: pid
+  } do
+    three(zone)
+    challenge_and_start(zone, pid)
+    assert MapSet.subset?(MapSet.new([@a, @b]), :sys.get_state(pid).players_in_combat)
+
+    Instance.duel(zone, @b, :forfeit)
+    assert_receive {:sent, @a, :server_duel_result, <<@a::little-32, @b::little-32, 2>>}, 5_000
+
+    # Right now, not on the next tick.
+    refute MapSet.member?(:sys.get_state(pid).players_in_combat, @a)
+    refute MapSet.member?(:sys.get_state(pid).players_in_combat, @b)
+    # ... and the clients are told at once (ServerUnitEnteredCombat, in_combat bit 0).
+    assert_receive {:sent, @c, :server_unit_entered_combat, <<@a::little-32, flags, _::binary>>},
+                   1_000
+
+    assert Bitwise.band(flags, 1) == 0
+
+    flush()
+    Instance.set_target(zone, @a, @b)
+    Instance.duel(zone, @a, :initiate)
+    assert_receive {:sent, @b, :server_duel_challenge, <<@a::little-32, @b::little-32>>}, 5_000
+    refute_received {:sent, @a, :server_duel_failure, _}
+  end
+
   test "leaving the area warns, coming back clears it, staying out forfeits", %{
     zone: zone,
     pid: pid
