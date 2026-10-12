@@ -496,7 +496,7 @@ The full audit and its 11-item checklist (C1-C11) are in
    then, within 10 s, Plasma Blast (5 s) on the same creature. The second
    taunt lasts 75% (about 3.75 s).
 
-## V. Housing core: residence, decor, remodel, privacy, plugs, neighbours (new)
+## W. Housing core: residence, decor, remodel, privacy, plugs, neighbours (new)
 
 Full steps in `docs/research/2026-10-11-housing.md` ("Client test
 checklist"). In short:
