@@ -643,11 +643,42 @@ Redmoon Cannoneer 24913, Sniper 24914) and are listed in the creature table.
 - Normal loot named: Thunderfoot's Panzershockers, Thunderzooka; Ink-Covered
   Chestplate, Overclocked Ink Needlers (reference, [WF]).
 
+## Implementation status (2026-10-12)
+
+Built to **Level 2** (`docs/research/2026-10-12-skullcano.md`; data and
+generator: `skullcano.json`, `tools/research/skullcano.py`; the choices:
+`docs/design/designed-values.md`, "Skullcano").
+
+| Part | Built as |
+|---|---|
+| Entry and exit | the Whitevale boat 32444 (InstancePortal 28) and `!instance enter 1263 [veteran]`; exit portal 40772 behind Mordechai and the boat 32419 at the landing; no lockout (reference) |
+| Event 148 | `public_event_dungeons.json`: sequence 322 -> 323 -> 324 (Thunderfoot, Octog, Mordechai), the optional objectives credited by kills, activations and scripts, medal rule "points" (bronze 6300 all bosses and optionals, silver 8800 with the 45-minute bonus, gold 10600 with the challenges) |
+| The branch | at Thunderfoot's death the Molten Chasm (339) or the Molten Cavern (340) opens at random (guess; a GM can force it); the path's creatures arrive as the event's phase 1 or 2 |
+| Tugga (optional) | encounter script + module: Molten Rain, Magma Totems (25,000 health), Into the Stew (root unless interrupted), Feeding Frenzy at 75% (armor 0, +1 per interrupt), Blast Force, Meat Wave and Devour Flesh (the meat; challenge 941) |
+| Thunderfoot | encounter script + module: Swipe autos, Thunder Pound, Pulverize, Seismic Tremor (challenge 942 from the height), mushrooms that give the Moment of Opportunity when destroyed, Enraging Fury, spores, veteran Moodies and no new mushrooms |
+| Octog | Hookshot then Shred (interruptible), Scab Stab lines, Radio Dispatch (the pod, Razooki), Monkey Mines and Broken Armor (challenge 943), the Ink Shield with Squirgs below 70%, ink trails |
+| Gruh'ar (optional) | 3 interrupt armor, Kneecap, Dead Eye, Debilitating Barrage, Roundhouse, veteran Fatal Shot (kills unless interrupted) |
+| Mordechai | three laser phases (crosses cast in turn from the Terraformer, the lava pit, Molten Gold) and three boss phases (Cross Shot, Turret Grenade, Big Bang, the overcharge with facing and blinding, Vicious Barrage after the second laser phase); challenges 841 (600 s) and 944 |
+| Molten Cavern | Chief Kaskalak walks a route of the lava tube's anchors with the group, the heat outside his field, vents, cave-ins, Flame-Crazed Grim-Grim, ten lava nodes (338), challenge 838 |
+| Molten Chasm | Laveka's Dark Fireballs on players' feet (challenge 839), fissures, totems, Flame Walls, Magma Waves, seven essences (337), the far end finishes 329 |
+| Trash | 29 kits (`trash[]`) for the packs, adds and hazards; interrupt armor from the walkthrough; five Jailor packs (the prisoners turn on the group and are freed, 336); Redmoon in the Entrenchment for 334; objects for 333, 335, 365 |
+| Challenges | 838 / 839 per path, 840 any death, 841, 941-944; timer bonus 3203; Kill Enemies 5345 from trash |
+
+Not built (labelled in the data, filed as enhancement issues): the quick-time
+break of Into the Stew, a jump-aware Seismic Tremor and essences, a rotating
+laser, Mordechai's Plasma Ball, Evasive Maneuver, Chaingun and the veteran
+counter-rotating beams, the chasm's Molten Tide, Scorching Embers and Blazing
+Slag, the Environmental Hazard mushrooms and Ammunition Deposits, Kaskalak's
+talk-to (820) and the objectives without points (362, 372, 376, 364, 1989,
+5179), the Comm Call holograms, the datacubes, veteran health and interrupt
+armor (the numbers are guesses), and any position that is not an anchor of
+the tables.
+
 ## Open questions
 
 1. Veteran HP and interrupt armor for every boss.
 2. How the branch is chosen (objectives 339/340 are scripts: random, or the
-   group's choice?).
+   group's choice?). Built as random at Thunderfoot's death (guess).
 3. Trash placement throughout; the 8 Foe Sacks, 5 treasures, 3 missile consoles,
    10 lava cores, 7 fire essences.
 4. Laser-phase rotation speeds and the interval schedule.

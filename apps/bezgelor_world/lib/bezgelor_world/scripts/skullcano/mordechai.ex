@@ -75,11 +75,12 @@ defmodule BezgelorWorld.Scripts.Skullcano.Mordechai do
     Logger.info("[Script] Mordechai: laser phase #{s.lasers_done + 1} (#{ms} ms, a beam every #{step} ms)", zone_id: ctx.world_id)
     Bezgelor.Events.emit(:encounter_mechanic, %{character_id: nil, name: "Mordechai Redmoon", mechanic: "laser_phase", outcome: "#{s.lasers_done + 1}"})
 
-    {[{:timer, :beam, 600}, {:timer, :laser_over, ms}],
+    # (he "leaves": no swings while the lasers run)
+    {[{:hold, :self, ms}, {:timer, :beam, 600}, {:timer, :laser_over, ms}],
      %{s | laser: %{ends: now(ctx) + ms, step: step, angle: 0.0}, direction: dir, lasers_done: s.lasers_done + 1}}
   end
 
-  def on_signal("laser_stop", _data, ctx), do: {laser_off(), %{state(ctx) | laser: nil}}
+  def on_signal("laser_stop", _data, ctx), do: {[{:hold, :self, 0} | laser_off()], %{state(ctx) | laser: nil}}
   def on_signal(name, data, ctx), do: super(name, data, ctx)
 
   @impl true
