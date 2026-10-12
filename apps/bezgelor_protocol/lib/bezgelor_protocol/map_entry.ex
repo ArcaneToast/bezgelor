@@ -73,6 +73,9 @@ defmodule BezgelorProtocol.MapEntry do
     # 2FA state; synced before the entitlements and titles below are read (#119).
     BezgelorWorld.Account.TwoStepReward.sync(character)
 
+    # A gatherer who owns no tool for its tradeskill gets the Novice one before the items are read.
+    BezgelorWorld.Harvest.StarterTools.backfill(character.id)
+
     # The active title can change during a session (ClientTitleSet, GM commands);
     # the stored one is what the entity shows.
     character = Map.put(character, :title, Titles.active(character.id))

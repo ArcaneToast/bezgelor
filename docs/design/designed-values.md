@@ -2661,6 +2661,27 @@ the client's items (Item2Types 201, 272, 273, 538; five tiers of power level
 - **A refused gather tells the player why in chat** ("You need a Laser
   Pickaxe equipped...", "...too weak for this node"). Where: `Zone.Harvest`.
   Status: designed.
+- **Learning Mining, Survivalist or Relic Hunter grants its Novice tool** (12631
+  Laser Pickaxe, 16051 Laser Chainsaw, 17978 Relic Blaster) into the bags,
+  unless the character already owns a tool for that tradeskill (any tier or
+  the Multi-Tool; equipped, bags or bank). The same grant runs once at world
+  entry for every active gathering tradeskill the character knows but has no
+  tool for (existing characters). A full bag mails the tool. Basis: retail gave
+  the Novice tool not at the trainer but through the tradeskill's first
+  mission (the "<Zone> Mining/Survivalist/Relic Hunter Expedition" quests,
+  type 5, in the Tradeskill Hub: "Talk to <NPC> to get your Novice's Laser
+  Pickaxe", "Equip the ...", then collect 5 ore; the completion text says the
+  NPC "gave you a shiny new" tool); this server grants it at learning so
+  gathering does not depend on those hub quests being playable. The player
+  equips the tool, as in retail. Where: `Harvest.StarterTools`
+  (`Tradeskills.learn/3`, `MapEntry.add_to_map/4`). Status: designed; client
+  check (learn Mining at a trainer, see the pickaxe in the bags, equip it,
+  gather). Off together with the tool rule by `:require_gathering_tool` false.
+- **Nodes without TradeskillHarvestingInfo (quest Fallen Trees, farming plants
+  of quests) need no tool.** Basis: the tool rule applies to nodes of a
+  tradeskill that has tools; the retail quest "Mining Basics" says to
+  "harvest ore from iron nodes by attacking it". Where: `Harvest.Tools.check/2`.
+  Status: derived.
 - **The group harvest rule is applied**: FirstTagger (1, the default) leaves
   the yield to the harvester; RoundRobin (0) shares the drops among the group
   members near the node in turn (the loot round-robin: a drop belongs to its

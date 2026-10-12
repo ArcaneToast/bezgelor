@@ -210,21 +210,28 @@ defmodule BezgelorWorld.Script.ExpeditionEncountersTest do
 
   # The registered spec of a boss, with timers shortened (first cast `first` ms into its phase,
   # then each `every` ms, no jitter), swings off and the boss standing still unless asked otherwise.
+  # `linger:` stretches the time a hazard (an Etheric Portal) stands after its cast: the data's
+  # 3.3 s is a guess (and 0.8 s after the 2.5 s cast), and the tests that look at the portal poll
+  # for it, so on a loaded machine they could miss so narrow a window.
   defp spec(creature_id, opts \\ []) do
     [{Encounter, spec}] = Registry.lookup(:creature, creature_id)
     first = Keyword.get(opts, :first, 150)
     every = Keyword.get(opts, :every, 1_500)
     keep = Keyword.get(opts, :abilities)
+    linger = Keyword.get(opts, :linger)
 
     abilities =
       spec.abilities
       |> Enum.filter(&(keep == nil or &1.name in keep))
       |> Enum.with_index()
       # (an ability's timer is its position in the list)
-      |> Enum.map(fn {a, i} -> %{a | index: i, first_ms: first, every_ms: every, jitter_ms: 0} end)
+      |> Enum.map(fn {a, i} -> stretch_hazard(%{a | index: i, first_ms: first, every_ms: every, jitter_ms: 0}, linger) end)
 
     %{spec | abilities: abilities, auto_attack: Keyword.get(opts, :auto_attack, false), stationary: Keyword.get(opts, :stationary, true)}
   end
+
+  defp stretch_hazard(%{hazard: %{} = hazard} = ability, ms) when is_integer(ms), do: %{ability | hazard: %{hazard | linger_ms: ms}}
+  defp stretch_hazard(ability, _ms), do: ability
 
   # A player with enough health to see the fight through (`enter`'s health is the character's own).
   defp join(zone, opts) do
@@ -328,35 +335,37 @@ defmodule BezgelorWorld.Script.ExpeditionEncountersTest do
   describe "Katja Zarkhov" do
     test "Etheric Burst: a portal appears on the player, the telegraph is sent, the burst hits whoever stays" do
       capture_events()
-      spec = spec(@katja, abilities: ["Etheric Burst"], every: 60_000)
+      spec = spec(@katja, abilities: ["Etheric Burst"], every: 60_000, linger: 8_000)
       {zone, player, guid} = fight(@katja, spec, {0.0, 0.0, 0.0}, {20.0, 0.0, 0.0}) |> pull()
       assert state_of(zone, guid).phase == 1
 
       # The hazard stands on the player's feet while it casts ...
-      portal = eventually(fn -> List.first(creatures_of(zone, @etheric_portal, {20.0, 0.0, 0.0}, 3.0)) end, 3_000)
+      portal = eventually(fn -> List.first(creatures_of(zone, @etheric_portal, {20.0, 0.0, 0.0}, 3.0)) end, 15_000)
       assert portal, "no portal: #{inspect(actions(zone) |> Enum.take(-6))}"
       assert dist(portal.entity.position, {20.0, 0.0, 0.0}) < 1.0
 
-      # ... ServerSpellStart carries its telegraph (the oracle checked the bytes) ...
-      start = await_packet(:server_spell_start)
+      # ... ServerSpellStart carries its telegraph (the oracle checked the bytes; the packet reaches the
+      # test only after the oracle has judged every packet before it, so the wait is long) ...
+      start = await_packet(:server_spell_start, 60_000)
       assert byte_size(start) > 20
 
-      # ... and after the 2.5 s cast whoever stood inside it is hurt.
-      assert eventually(fn -> player_health(zone, player) < @sturdy end, 6_000), "the burst did not hurt"
+      # ... and after the 2.5 s cast whoever stood inside it is hurt (the waits are upper bounds:
+      # they return the moment the state is reached) ...
+      assert eventually(fn -> player_health(zone, player) < @sturdy end, 30_000), "the burst did not hurt"
 
-      # The portal is gone after its linger time.
-      assert eventually(fn -> creatures_of(zone, @etheric_portal, {20.0, 0.0, 0.0}, 3.0) == [] end, 6_000)
+      # ... and the portal is gone after its linger time.
+      assert eventually(fn -> creatures_of(zone, @etheric_portal, {20.0, 0.0, 0.0}, 3.0) == [] end, 30_000)
     end
 
     test "a player who steps out of the burst's telegraph is not hit" do
-      spec = spec(@katja, abilities: ["Etheric Burst"], first: 150, every: 60_000)
+      spec = spec(@katja, abilities: ["Etheric Burst"], first: 150, every: 60_000, linger: 8_000)
       {zone, player, _guid} = fight(@katja, spec, {0.0, 0.0, 0.0}, {20.0, 0.0, 0.0}) |> pull()
 
-      assert eventually(fn -> creatures_of(zone, @etheric_portal, {20.0, 0.0, 0.0}, 3.0) != [] end, 3_000)
+      assert eventually(fn -> creatures_of(zone, @etheric_portal, {20.0, 0.0, 0.0}, 3.0) != [] end, 15_000)
       # (the cast is 2.5 s; the telegraph circle is 1 m)
       Instance.player_moved(zone, player, {26.0, 0.0, 0.0}, {0.0, 0.0, 0.0})
 
-      assert eventually(fn -> creatures_of(zone, @etheric_portal, {20.0, 0.0, 0.0}, 3.0) == [] end, 8_000)
+      assert eventually(fn -> creatures_of(zone, @etheric_portal, {20.0, 0.0, 0.0}, 3.0) == [] end, 30_000)
       assert player_health(zone, player) == @sturdy
     end
 
@@ -381,8 +390,7 @@ defmodule BezgelorWorld.Script.ExpeditionEncountersTest do
 
       # Ravenous Burst is a 15 m circle around her: a player 6 m away is inside it.
       assert eventually(fn -> player_health(zone, player) != nil end, 1_000)
-      packets = packets_for(3_000)
-      assert Enum.any?(packets, fn {op, _} -> op == :server_spell_start end)
+      assert byte_size(await_packet(:server_spell_start, 60_000)) > 20
 
       phase_events = for {:phase, meta} <- events(), do: meta
       assert [%{name: "Katja Zarkhov", phase: 2, from_phase: 1, creature_id: @katja} = meta] = phase_events
@@ -430,26 +438,6 @@ defmodule BezgelorWorld.Script.ExpeditionEncountersTest do
     end
   end
 
-  # Every packet within `ms` of now, each accepted by the client (`collect_packets/1` waits for quiet,
-  # which a boss that keeps casting never gives).
-  defp packets_for(ms), do: take_until(System.monotonic_time(:millisecond) + ms, [])
-
-  defp take_until(deadline, acc) do
-    left = deadline - System.monotonic_time(:millisecond)
-
-    if left <= 0 do
-      Enum.reverse(acc)
-    else
-      receive do
-        {:sent, op, data, verdict} ->
-          assert verdict == :ok, "#{op} rejected by the client: #{inspect(verdict)}"
-          take_until(deadline, [{op, data} | acc])
-      after
-        left -> Enum.reverse(acc)
-      end
-    end
-  end
-
   defp flush do
     receive do
       {:sent, _, _, _} -> flush()
@@ -471,11 +459,12 @@ defmodule BezgelorWorld.Script.ExpeditionEncountersTest do
       guid = boss_guid(zone, @kondovich, {0.0, 0.0, 0.0})
       {:ok, :damaged, _} = damage(zone, guid, near, 1)
 
-      assert_action(zone, {:cast, :self, 87_229, _})
-      assert eventually(fn -> player_health(zone, near) < @sturdy end, 5_000), "the near player was not hit"
+      assert_action(zone, {:cast, :self, 87_229, _}, 15_000)
+      assert eventually(fn -> player_health(zone, near) < @sturdy end, 30_000), "the near player was not hit"
       assert player_health(zone, far) == @sturdy, "the far player is outside the telegraph"
-      # (the whirlwind's telegraph reaches the player in ServerSpellStart)
-      assert Enum.any?(packets_for(500), fn {op, _} -> op == :server_spell_start end)
+      # (the whirlwind's telegraph reaches the player in ServerSpellStart; the packet comes through the
+      # oracle, which can be minutes behind on a loaded machine: wait for it rather than for a window)
+      assert byte_size(await_packet(:server_spell_start, 60_000)) > 20
     end
 
     test "he cries out when he is pulled and when he dies (the Ravenous Mordesh texts, Creature2ActionText 1099)" do

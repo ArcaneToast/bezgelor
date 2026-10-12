@@ -98,6 +98,13 @@ defmodule BezgelorWorld.Tradeskills.ZoneHarvestTest do
     {:ok, _} = BezgelorDb.Inventory.move_item(item, :equipped, 0, 6)
   end
 
+  # Equip the Novice tool that learning the tradeskill granted (as a player would from the bags).
+  defp equip_granted(cid, item_id) do
+    item = cid |> BezgelorDb.Inventory.get_items(:bag) |> Enum.find(&(&1.item_id == item_id))
+    assert item, "learning the tradeskill should have granted item #{item_id}"
+    {:ok, _} = BezgelorDb.Inventory.move_item(item, :equipped, 0, 6)
+  end
+
   test "without Mining the iron node stays; with it, it is gathered into pinatas, the satchel and XP", ctx do
     p = player("Miner", level: 10)
     a = join(ctx.zone, p, :a)
@@ -116,7 +123,7 @@ defmodule BezgelorWorld.Tradeskills.ZoneHarvestTest do
     assert Instance.get_creature(ctx.zone, guid) != nil
     assert_receive {:sent, :a, :server_chat, _}, 2_000
 
-    equip_tool(a.cid, 12_631)
+    equip_granted(a.cid, 12_631)
     Instance.activate_unit(ctx.zone, a.guid, guid, :plain)
     sync(ctx.pid)
 

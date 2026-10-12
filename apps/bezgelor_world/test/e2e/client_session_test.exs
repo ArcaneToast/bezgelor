@@ -292,8 +292,24 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
 
     assert BezgelorDb.Inventory.get_currency(ctx.character.id, :gold) == credits + cash.amount
 
+    # Where an item goes follows its kind (#166): a crafting material goes to the supply satchel
+    # (Zone.Loot, "gathering and looting fill the satchel"), the rest to the bags. The yeti's loot is
+    # rolled, and about one kill in twelve drops a satchel material (pelt, meat, bone): the test used to
+    # look for every item in the bags, so it failed on those kills, whatever ran before it.
+    satchel = BezgelorWorld.SupplySatchel.load(ctx.character.id)
+    bag = BezgelorDb.Inventory.get_items(ctx.character.id, :bag)
+
     for item <- items, item.type == 0 do
-      assert Enum.any?(BezgelorDb.Inventory.get_items(ctx.character.id, :bag), &(&1.item_id == item.item_id))
+      case BezgelorWorld.SupplySatchel.material_id(item.item_id) do
+        nil ->
+          assert Enum.any?(bag, &(&1.item_id == item.item_id)), "item #{item.item_id} is not in the bags"
+
+        material ->
+          assert Map.get(satchel, material, 0) >= item.amount,
+                 "material #{item.item_id} (satchel slot #{material}) is not in the supply satchel: #{inspect(satchel)}"
+
+          refute Enum.any?(bag, &(&1.item_id == item.item_id)), "material #{item.item_id} should not be in the bags"
+      end
     end
 
     TestClient.close(client)
