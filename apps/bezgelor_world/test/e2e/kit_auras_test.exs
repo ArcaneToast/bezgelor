@@ -18,11 +18,17 @@ defmodule BezgelorWorld.E2E.KitAurasTest do
   alias BezgelorDb.{Accounts, Characters, Realms, Repo}
   alias BezgelorProtocol.{AbilityPackets, PacketReader, PacketWriter, TcpListener}
   alias BezgelorWorld.TestClient
+  alias BezgelorWorld.Zone.Instance
+
+  import BezgelorWorld.TestHelpers, only: [wait_until: 2]
 
   @moduletag :database
   @moduletag timeout: 1_800_000
 
   @level 15
+  @zone {426, 1}
+  # ClientResurrectAccept: Wake Here.
+  @rez_wake_here 0x01
   @position {4150.8, -724.1, -5382.8}
   @yetis [11945, 11948, 51126]
   @resources [{6, 1000}, {8, 100}, {9, 100}, {15, 1000}]
@@ -205,7 +211,9 @@ defmodule BezgelorWorld.E2E.KitAurasTest do
 
   # Press an ability (release a ChargeRelease one after its first stage);
   # returns the client, the outcome and the ops that followed.
-  defp cast(client, n, {_base, spell4, index}, target) do
+  defp cast(client, n, {_base, spell4, index}, target, player) do
+    keep_alive(player)
+
     client =
       Enum.reduce(@resources, client, fn {vital, amount}, client -> chat(client, "!character resource #{vital} #{amount}") end)
 
@@ -242,8 +250,31 @@ defmodule BezgelorWorld.E2E.KitAurasTest do
     end
   end
 
+  # The yeti fights back, and the kit includes abilities that cost health: a
+  # class that dies mid-run becomes a ghost, and a ghost's casts are dropped
+  # without an answer (Zone.Instance.update_caster/3), so every later ability
+  # "timed out" after 180 s (the Warrior, Spellslinger and Engineer failures in
+  # full-suite runs: the cast before the first timeout always held the
+  # ServerEntityDeathState and ServerResurrectionShow). Before each cast the
+  # player wakes up if dead and is back at full health.
+  defp keep_alive(player) do
+    zone = @zone
+
+    case Instance.get_entity(zone, player) do
+      {:ok, %{health: 0}} ->
+        Instance.resurrect(zone, player, @rez_wake_here)
+        wait_until(fn -> match?({:ok, %{health: h}} when h > 0, Instance.get_entity(zone, player)) end, 5_000)
+
+      _ ->
+        :ok
+    end
+
+    :ok = Instance.update_entity(zone, player, &%{&1 | health: &1.max_health})
+  end
+
   defp run_class(ctx, class, name) do
     character = create(ctx, class)
+    player = BezgelorCore.EntityId.player(character.id)
     client = log_in(ctx, character)
     {client, initial} = TestClient.collect(client, 2_000)
     client = TestClient.clear(client)
@@ -254,7 +285,7 @@ defmodule BezgelorWorld.E2E.KitAurasTest do
       |> kit()
       |> Enum.with_index(1)
       |> Enum.map_reduce(client, fn {{base, spell4, _} = ability, n}, client ->
-        {client, outcome, packets} = cast(client, n, ability, target)
+        {client, outcome, packets} = cast(client, n, ability, target, player)
         {{base, spell4.id, spell4.description, outcome, packets}, client}
       end)
 
@@ -266,6 +297,11 @@ defmodule BezgelorWorld.E2E.KitAurasTest do
     end
 
     TestClient.close(client)
+
+    # The connection saves the character on its way out: let it finish while
+    # this test's sandbox is still open (it logged DBConnection.OwnershipError
+    # when the test ended first).
+    wait_until(fn -> Instance.get_entity(@zone, player) == :error end, 15_000)
     {character, initial, outcomes}
   end
 
