@@ -23,6 +23,8 @@ defmodule BezgelorWorld.Spell.Caster do
       effect (0x2A) hit a unit: that player's QuestObjective advances
     * `{:summon_mount, player_guid, effect}` - a SummonMount effect: the zone
       summons the player's mount (`BezgelorWorld.Zone.Mounts`), after ServerSpellGo
+    * `{:give_schematic, player_guid, schematic_id}` - a GiveSchematic effect:
+      the player learns a TradeskillSchematic2 (BezgelorWorld.Tradeskills).
     * `{:unlock_mount, player_guid, spell4_id}` - an UnlockMount effect: the
       mount spell joins the player's spells
     * `{:spec_grant, player_guid, grant}` - an UnlockActionBar (0x14),
@@ -153,6 +155,8 @@ defmodule BezgelorWorld.Spell.Caster do
   @effect_housing_escape 0x74
   @effect_summon_mount 0x24
   @effect_unlock_mount 0x7D
+  # GiveSchematic (NexusForever SpellEffectType 0x26): dataBits00 the TradeskillSchematic2
+  @effect_give_schematic 0x26
   @effect_title_grant 0x42
   # Limited Action Set progress: UnlockActionBar (dataBits00 the action set; the
   # "Class - Action Set N Unlock" spells), GiveAbilityPointsToPlayer (dataBits00
@@ -1255,7 +1259,7 @@ defmodule BezgelorWorld.Spell.Caster do
               else: acc
           end)
 
-        type in [@effect_summon_mount, @effect_unlock_mount] ->
+        type in [@effect_summon_mount, @effect_unlock_mount, @effect_give_schematic] ->
           effect_id = next_effect_id(world)
 
           targets
@@ -1486,6 +1490,10 @@ defmodule BezgelorWorld.Spell.Caster do
 
           @effect_unlock_mount ->
             {:unlock_mount, t.unit.guid, Map.get(effect, :dataBits00, 0)}
+
+          # A schematic item or recipe (BezgelorWorld.Zone.TradeskillHooks)
+          @effect_give_schematic ->
+            {:give_schematic, t.unit.guid, Map.get(effect, :dataBits00, 0)}
         end
 
       {targets, actions ++ [action], proxies}

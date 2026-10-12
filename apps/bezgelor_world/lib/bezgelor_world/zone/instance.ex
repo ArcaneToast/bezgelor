@@ -1935,6 +1935,7 @@ defmodule BezgelorWorld.Zone.Instance do
   defp state_action?({:quest_advance, _, _, _}), do: true
   defp state_action?({:summon_mount, _, _}), do: true
   defp state_action?({:unlock_mount, _, _}), do: true
+  defp state_action?({:give_schematic, _, _}), do: true
   defp state_action?({:spec_grant, _, _}), do: true
   defp state_action?({:title_grant, _, _}), do: true
   defp state_action?({:appearance_effect, _, _, _}), do: true
@@ -1970,6 +1971,9 @@ defmodule BezgelorWorld.Zone.Instance do
 
   defp apply_state_action(state, _guid, {:unlock_mount, target, spell4_id}),
     do: unlock_player_mount(state, target, spell4_id)
+
+  defp apply_state_action(state, _guid, {:give_schematic, target, schematic_id}),
+    do: BezgelorWorld.Zone.TradeskillHooks.give_schematic(state, target, schematic_id)
 
   # UnlockActionBar, UnlockInlaidAugment and GiveAbilityPointsToPlayer effects.
   defp apply_state_action(state, _guid, {:spec_grant, target, grant}),
