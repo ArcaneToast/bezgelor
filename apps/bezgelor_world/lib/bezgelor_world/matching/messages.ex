@@ -107,5 +107,30 @@ defmodule BezgelorWorld.Matching.Messages do
   @doc "ServerMatchingPenaltyUpdated: the ms each match type's queue stays closed (16 entries)."
   def penalties(times_ms), do: %W.ServerMatchingPenaltyUpdated{penalty_times_ms: times_ms}
 
+  # -- PvP (battlegrounds) --------------------------------------------------------------------
+
+  @doc """
+  ServerMatchingMatchPvpStateInitial: sent to a player entering a PvP match: its
+  team (0 Red, 1 Blue), the match state (0 Initialized .. 3 Finished) and how
+  long the state has lasted.
+  """
+  def pvp_state_initial(team, state, elapsed_ms),
+    do: %W.ServerMatchingMatchPvpStateInitial{team: team, state: state, time_elapsed_ms: elapsed_ms}
+
+  @doc "ServerMatchingMatchPvpStateUpdated: the match entered `state`."
+  def pvp_state_updated(state, elapsed_ms \\ 0),
+    do: %W.ServerMatchingMatchPvpStateUpdated{state: state, time_elapsed_ms: elapsed_ms}
+
+  @doc """
+  ServerMatchingMatchPvpFinished: `winner` 0 Red, 1 Blue, 2 Draw; `reason` 0
+  Completed, 1 Forfeit, 2 TimeExpired, 3 Cancelled; the rating changes of the two
+  teams (u32 each, one u64 on the wire; 0 unrated).
+  """
+  def pvp_finished(winner, reason, rating1 \\ 0, rating2 \\ 0),
+    do: %W.ServerMatchingMatchPvpFinished{winner: winner, reason: reason, results: Bitwise.bor(rating1, Bitwise.bsl(rating2, 32))}
+
+  @doc "ServerMatchingPvpInactivityAlert: the player is idle and will be removed in `ms`."
+  def pvp_inactivity(ms), do: %W.ServerMatchingPvpInactivityAlert{remaining_time_ms: ms}
+
   def none, do: @none
 end

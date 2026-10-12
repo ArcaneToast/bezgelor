@@ -7,9 +7,11 @@ defmodule BezgelorWorld.Matching.Data do
 
   A map is **available** when this server can put a team into it: an
   instanced world with instance data and a start position (the F4b instance
-  documents), and not PvP (battlegrounds, arenas and warplots are not built;
+  documents). PvP maps are available when they are unrated battlegrounds whose
+  instance data has a `pvp` block and a start for each team (Walatiki Temple);
+  rated battlegrounds, arenas and warplots are not built.
   NexusForever's `MatchingQueueValidator` refuses the same way, with
-  UnableToQueue, for a world without a map entrance). The portal lists the
+  UnableToQueue, for a world without a map entrance. The portal lists the
   unavailable ones so it is clear what is missing.
 
   Names come from the client's text table.
@@ -64,12 +66,19 @@ defmodule BezgelorWorld.Matching.Data do
   def maps_for_match_type(match_type), do: Enum.filter(maps(), &(&1.match_type == match_type))
 
   @doc """
-  Can the server run a team in this map? Instance data with a start position,
-  and not PvP.
+  Can the server run a team in this map? Instance data with a start position;
+  a PvP map also needs the `pvp` block and a start per team (unrated
+  battlegrounds only).
   """
   @spec available?(map_info()) :: boolean()
   def available?(%{match_type: mt, world_id: world_id}) do
-    not Rules.pvp?(mt) and Instances.start(Instances.for_world(world_id)) != nil
+    instance = Instances.for_world(world_id)
+
+    if Rules.pvp?(mt),
+      # A battleground: its instance data has a start for each team and a PvP
+      # block the map script reads; rated play, arenas and warplots are not built.
+      do: Rules.pvp_built?(mt) and Instances.kind(instance) == :pvp and is_map(instance["pvp"]) and Instances.start(instance, 0) != nil,
+      else: Instances.start(instance) != nil
   end
 
   @doc """
@@ -129,7 +138,10 @@ defmodule BezgelorWorld.Matching.Data do
         veteran?: Bitwise.band(flags, Rules.flag(:type_veteran)) != 0,
         prerequisite_id: Map.get(row, :prerequisiteId, 0),
         prep_ms: Map.get(type, :preparationTimeMS, 0),
-        match_ms: Map.get(type, :matchTimeMS, 0)
+        match_ms: Map.get(type, :matchTimeMS, 0),
+        # MatchRules (1 WaveRespawn, 2 DeathmatchPool); WaveRespawn's data0 is the wave interval.
+        rules: Map.get(type, :matchingRulesEnum, 0),
+        wave_ms: if(Map.get(type, :matchingRulesEnum, 0) == 1, do: Map.get(type, :matchingRulesData00, 0), else: nil)
       }
     end
     |> Enum.sort_by(& &1.id)

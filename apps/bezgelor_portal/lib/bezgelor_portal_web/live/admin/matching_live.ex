@@ -137,6 +137,22 @@ defmodule BezgelorPortalWeb.Admin.MatchingLive do
 
   defp map_name(id, maps_by_id), do: (maps_by_id[id] && maps_by_id[id].name) || "map #{id}"
 
+  # Battlegrounds: teams (0 Red, 1 Blue), the scoreboard's objectives and totals.
+  defp team_label(0), do: "Red"
+  defp team_label(1), do: "Blue"
+  defp team_label(_), do: "-"
+  defp team_class(0), do: "badge-error"
+  defp team_class(1), do: "badge-info"
+  defp team_class(_), do: "badge-ghost"
+  defp winner_label(:draw), do: "draw"
+  defp winner_label(team), do: team_label(team)
+  # PublicEventObjective 775 and 776 (Walatiki Temple's masks).
+  defp objective_label(775), do: "Red masks"
+  defp objective_label(776), do: "Blue masks"
+  defp objective_label(id), do: "objective #{id}"
+  defp total(stats, key), do: stats |> Map.values() |> Enum.map(&Map.get(&1, key, 0)) |> Enum.sum()
+  defp now_ms, do: System.monotonic_time(:millisecond)
+
   defp response_label(nil), do: "waiting"
   defp response_label(true), do: "accepted"
   defp response_label(false), do: "declined"
@@ -334,7 +350,8 @@ defmodule BezgelorPortalWeb.Admin.MatchingLive do
                     <td>
                       <div :for={{cid, member} <- m.members} class="flex items-center gap-2">
                         <a href={"/admin/characters/#{cid}"} class="link link-hover">{member.name}</a>
-                        <span class="badge badge-outline badge-sm">{roles_label(member.role)}</span>
+                        <span :if={Map.get(member, :team) == nil} class="badge badge-outline badge-sm">{roles_label(member.role)}</span>
+                        <span :if={Map.get(member, :team) != nil} class={"badge badge-sm #{team_class(member.team)}"}>{team_label(member.team)}</span>
                         <span :if={member.in_instance} class="badge badge-success badge-sm">inside</span>
                       </div>
                     </td>
@@ -344,6 +361,18 @@ defmodule BezgelorPortalWeb.Admin.MatchingLive do
                       <span :if={m.looking} class="badge badge-sm badge-info">looking for {roles_label(m.looking.roles)}</span>
                       <span :if={m.vote} class="badge badge-sm badge-warning">vote: {m.vote}</span>
                       <span :if={m.closes_in_ms} class="badge badge-sm badge-ghost">closes in {seconds(m.closes_in_ms)}</span>
+                      <div :if={m.pvp} id={"battleground-#{m.id}"} class="mt-1 space-y-1">
+                        <span class="badge badge-sm badge-primary">{String.replace(to_string(m.pvp.state), "_", " ")}</span>
+                        <span :if={m.pvp.ends_at} class="badge badge-sm badge-ghost">{seconds(max(m.pvp.ends_at - now_ms(), 0))} left in this state</span>
+                        <span :if={m.pvp.winner != nil} class="badge badge-sm badge-success">
+                          winner: {winner_label(m.pvp.winner)} ({m.pvp.reason})
+                        </span>
+                        <div :if={m.live} class="text-xs text-base-content/70">
+                          <span :for={o <- m.live.objectives} class="mr-2">{objective_label(o.id)} {o.count}/{o.required}</span>
+                          <span class="mr-2">kills {total(m.live.stats, :kills)}</span>
+                          <span>deaths {total(m.live.stats, :deaths)}</span>
+                        </div>
+                      </div>
                     </td>
                     <td>
                       <button

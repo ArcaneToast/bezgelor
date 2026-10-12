@@ -14,7 +14,11 @@ defmodule BezgelorWorld.Matching.Commands do
     * `!matching leave` - leave every queue
     * `!matching exit` - leave your match (as the client's Leave button)
     * `!matching enter` - teleport (back) into your match
-    * `!matching force <mapId>` - start a match for you and your group in a map now
+    * `!matching force <mapId> [fast] [name ...]` - start a match for you, your group and the
+      named online characters in a map now. For a battleground the players take the
+      two sides in turn (you first, Red), whatever their faction, so
+      `!matching force 27 fast Tester2` starts a 1v1 in Walatiki Temple; `fast` shortens
+      the preparation to 10 seconds, the match to 10 minutes and the respawn wave to 10 s
     * `!matching close` - close your match: everyone leaves
 
   Run in the player's connection; return `{packets, state}`.
@@ -28,7 +32,7 @@ defmodule BezgelorWorld.Matching.Commands do
   require Logger
 
   @usage "Usage: !matching status | queue <mapId> [group] [solo] | random <matchType> [group] [veteran] | maps [matchType] | " <>
-           "role <tank|healer|dps> | accept | decline | leave | exit | enter | force <mapId> | close"
+           "role <tank|healer|dps> | accept | decline | leave | exit | enter | force <mapId> [fast] [name ...] | close"
 
   def run(["status"], state) do
     cid = state.session_data[:character_id]
@@ -121,19 +125,26 @@ defmodule BezgelorWorld.Matching.Commands do
     reply(state, "Entering your match.")
   end
 
-  def run(["force", map], state) do
+  def run(["force", map | args], state) do
     cid = state.session_data[:character_id]
+    {fast, names} = Enum.split_with(args, &(&1 == "fast"))
+    opts = if fast == [], do: [], else: [prep_ms: 10_000, match_ms: 600_000, wave_ms: 10_000]
 
     with {map_id, ""} <- Integer.parse(map) do
+      named = for name <- names, {_account, %{character_id: id}} <- [BezgelorWorld.WorldManager.find_session_by_name(name)], do: id
+
       cids =
         case Group.Manager.group_info(cid) do
           %{members: members} -> Enum.map(members, & &1.cid)
           _ -> [cid]
         end
+        |> Kernel.++(named)
+        |> Enum.uniq()
+        |> then(&[cid | List.delete(&1, cid)])
 
       Logger.info("[Matching] GM #{state.session_data[:character_name]} forces a match in map #{map_id} for #{inspect(cids)}")
 
-      case Manager.force_match(cids, map_id) do
+      case Manager.force_match(cids, map_id, opts) do
         :ok -> reply(state, "Match started in map #{map_id}.")
         {:error, reason} -> reply(state, "Can't start a match: #{inspect(reason)}")
       end

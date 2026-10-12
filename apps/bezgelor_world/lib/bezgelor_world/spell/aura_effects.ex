@@ -387,6 +387,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
     BezgelorWorld.Spell.Unit.attackable?(target) and Map.get(target, :alive?, true) and
       (Map.get(target, :health, 1) || 0) > 0 and target.guid != caster.guid and
       (BezgelorWorld.Zone.Duels.hostile?(target, caster) or
+         BezgelorWorld.Pvp.Combat.hostile?(target, caster) or
          (not (Map.get(target, :type) == :player and Map.get(caster, :type) == :player) and
             Faction.can_attack?(Map.get(target, :faction, 166), Map.get(caster, :faction, 166))))
   end

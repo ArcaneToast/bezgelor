@@ -48,11 +48,11 @@ defmodule BezgelorData.Instances do
   @spec source_file(String.t()) :: String.t() | nil
   def source_file(slug), do: Map.get(data().files, slug)
 
-  @doc "The kind as an atom (`:dungeon`, `:adventure`, `:expedition`, `:raid`, `:world_boss`, `:micro`, `:tutorial`)."
+  @doc "The kind as an atom (`:dungeon`, `:adventure`, `:expedition`, `:raid`, `:world_boss`, `:micro`, `:tutorial`, `:pvp`)."
   @spec kind(instance() | nil) :: atom() | nil
   def kind(nil), do: nil
-  def kind(%{"kind" => kind}) when kind in ~w(dungeon adventure expedition raid world_boss micro tutorial),
-    do: String.to_existing_atom(kind)
+  def kind(%{"kind" => kind}) when kind in ~w(dungeon adventure expedition raid world_boss micro tutorial pvp),
+    do: String.to_atom(kind)
 
   def kind(_), do: nil
 
@@ -81,6 +81,19 @@ defmodule BezgelorData.Instances do
   """
   @spec start(instance() | nil) :: map() | nil
   def start(instance), do: instance |> entrances("start") |> List.first() |> location()
+
+  @doc """
+  The start of one team of a PvP map (`team` 0 Red, 1 Blue: an entrance's
+  `team`, as NexusForever's `map_entrance` rows); the first start when the
+  instance has none for the team.
+  """
+  @spec start(instance() | nil, non_neg_integer() | nil) :: map() | nil
+  def start(instance, nil), do: start(instance)
+
+  def start(instance, team) do
+    starts = entrances(instance, "start")
+    (Enum.find(starts, &(&1["team"] == team)) || List.first(starts)) |> location()
+  end
 
   @doc "The open-world portal leading in (its world and position), or nil."
   @spec open_world_entrance(instance() | nil) :: map() | nil

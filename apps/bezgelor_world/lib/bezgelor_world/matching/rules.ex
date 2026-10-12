@@ -66,8 +66,14 @@ defmodule BezgelorWorld.Matching.Rules do
   def flag(:veteran), do: @flag_veteran
   def flag(:type_veteran), do: @type_flag_veteran
 
-  @doc "Is the match type PvP (battlegrounds, arenas, warplots)? None of them is built yet."
+  @doc "Is the match type PvP (battlegrounds, arenas, warplots)? Only the battlegrounds are built."
   def pvp?(match_type), do: match_type in @pvp
+
+  @doc """
+  Can the server run the PvP match type? Unrated battlegrounds (0). Rated
+  battlegrounds (5) need ratings, arenas (3, 6) and warplots (4) their own maps.
+  """
+  def pvp_built?(match_type), do: match_type == 0
 
   @doc """
   Are roles enforced (one tank, one healer, three damage dealers) for the

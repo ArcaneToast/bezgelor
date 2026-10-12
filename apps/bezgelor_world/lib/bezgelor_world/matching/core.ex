@@ -526,7 +526,7 @@ defmodule BezgelorWorld.Matching.Core do
   are replaced, everyone counts as having accepted. Refused (a log line) when
   the map is unknown or not available.
   """
-  def force_match(state, players, map_id, now) do
+  def force_match(state, players, map_id, now, opts \\ []) do
     map = state.opts.map.(map_id)
 
     cond do
@@ -546,6 +546,14 @@ defmodule BezgelorWorld.Matching.Core do
           end)
 
         members = for p <- players, do: member(p, Roles.eligible(p.class), [map])
+
+        # A battleground: the players take the sides in turns (a 1v1 test needs
+        # two players of the same faction on opposite teams).
+        members =
+          if Rules.pvp?(map.match_type),
+            do: members |> Enum.with_index() |> Enum.map(fn {m, i} -> Map.put(m, :team, rem(i, 2)) end),
+            else: members
+
         id = state.seq + 1
 
         entry = %{
@@ -583,7 +591,8 @@ defmodule BezgelorWorld.Matching.Core do
           responses: Map.new(members, &{&1.cid, true}),
           created_at: now,
           expires_at: now + Rules.proposal_ms(),
-          match_id: nil
+          match_id: nil,
+          opts: Map.new(opts)
         }
 
         state = put_proposal(state, proposal, [entry])
@@ -633,6 +642,12 @@ defmodule BezgelorWorld.Matching.Core do
     id = state.seq + 1
     cids = Enum.flat_map(entries, fn e -> Enum.map(e.members, & &1.cid) end)
 
+    # A battleground: who is on whose side (allies and enemies in the popup).
+    sides =
+      if Rules.pvp?(map.match_type),
+        do: for(e <- entries, m <- e.members, into: %{}, do: {m.cid, BezgelorWorld.Matching.Pvp.team_of_faction(m.faction)}),
+        else: %{}
+
     proposal = %{
       id: id,
       kind: :new,
@@ -641,6 +656,7 @@ defmodule BezgelorWorld.Matching.Core do
       how: how,
       entry_ids: Enum.map(entries, & &1.id),
       responses: Map.new(cids, &{&1, nil}),
+      sides: sides,
       created_at: now,
       expires_at: now + Rules.proposal_ms(),
       match_id: nil
@@ -650,8 +666,10 @@ defmodule BezgelorWorld.Matching.Core do
 
     effects =
       Enum.flat_map(cids, fn cid ->
+        {allies, enemies} = ally_counts(sides, cid, length(cids))
+
         [
-          {:send, cid, Messages.match_ready(map.match_type, length(cids))},
+          {:send, cid, Messages.match_ready(map.match_type, allies, enemies)},
           {:send, cid, Messages.queue_status(:waiting_accept, queued_types(state, cid), Messages.none(), map.match_type)}
         ]
       end) ++
@@ -661,6 +679,15 @@ defmodule BezgelorWorld.Matching.Core do
         ]
 
     {state, effects}
+  end
+
+  # {allies, enemies} a member is shown: everyone on a PvE proposal is an ally.
+  defp ally_counts(sides, _cid, total) when map_size(sides) == 0, do: {total, 0}
+
+  defp ally_counts(sides, cid, _total) do
+    mine = sides[cid]
+    allies = Enum.count(sides, fn {_c, s} -> s == mine end)
+    {allies, map_size(sides) - allies}
   end
 
   @doc false
@@ -699,7 +726,12 @@ defmodule BezgelorWorld.Matching.Core do
         else
           p = %{p | responses: Map.put(p.responses, cid, true)}
           state = %{state | proposals: Map.put(state.proposals, p.id, p)}
-          updates = for other <- Map.keys(p.responses), do: {:send, other, Messages.participant_count(other != cid)}
+          # The count each member sees moves for an ally (the same side) or an enemy.
+          sides = Map.get(p, :sides, %{})
+
+          updates =
+            for other <- Map.keys(p.responses),
+                do: {:send, other, Messages.participant_count(other != cid and (sides == %{} or sides[other] == sides[cid]))}
 
           if Enum.all?(Map.values(p.responses), &(&1 == true)),
             do: proposal_success(state, p, updates, now),

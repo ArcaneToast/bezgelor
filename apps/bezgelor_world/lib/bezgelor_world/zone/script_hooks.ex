@@ -256,6 +256,16 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
     end
   end
 
+  @doc """
+  A battleground's state changed (`:initialized`, `:preparation`, `:in_progress`,
+  `:finished`, or `:time_expired` when the clock ran out): the map scripts'
+  `on_pvp_match_state/2` (NF `IContentPvpMapScript.OnPvpMatchState`).
+  """
+  def pvp_state(state, new_state, effect), do: fire_type(state, :map, :on_pvp_match_state, [new_state], effect)
+
+  @doc "The match is over (`winner` 0, 1 or `:draw`): `on_pvp_match_finish/3` (NF `OnPvpMatchFinish`)."
+  def pvp_finish(state, winner, reason, effect), do: fire_type(state, :map, :on_pvp_match_finish, [winner, reason], effect)
+
   @doc "ClientZoneChange: map and player on_enter_zone (NF IWorldEntityScript.OnEnterZone)."
   def zone_entered(state, guid, world_zone_id, effect) do
     case player_view(state, guid) do
@@ -1054,6 +1064,12 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
     end)
   end
 
+  defp apply_action(state, key, {:hurt, who, amount, source}, effect) when is_integer(amount) do
+    Enum.reduce(units(state, key, who), state, fn guid, state ->
+      effect.(state, {:damage, guid, amount, if(source, do: one(state, key, source))})
+    end)
+  end
+
   defp apply_action(state, key, {:kill, who}, effect) do
     Enum.reduce(units(state, key, who), state, fn guid, state ->
       case creature(state, guid) do
@@ -1216,9 +1232,55 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
     state
   end
 
+  # A client LuaEvent (LuaEvent.tbl) to players: `{:lua_event, who, event_id, args}`.
+  defp apply_action(state, key, {:lua_event, who, event_id, args}, _e) do
+    packet = %World.ServerQuestLuaEvent{event_id: event_id, args: args}
+    for guid <- units(state, key, who), do: send_packet(state, guid, packet)
+    state
+  end
+
+  # Take an aura off players: `{:remove_aura, who, spell4_id}`.
+  defp apply_action(state, key, {:remove_aura, who, spell4_id}, effect) do
+    Enum.reduce(units(state, key, who), state, fn guid, state ->
+      if Map.has_key?(state.player_info, guid), do: effect.(state, {:remove_aura, guid, spell4_id}), else: state
+    end)
+  end
+
+  # A battleground stat of a player: `{:pvp, :stat, player, stat, amount}`.
+  defp apply_action(state, key, {:pvp, :stat, who, stat, amount}, _e) do
+    Enum.reduce(units(state, key, who), state, &BezgelorWorld.Zone.PvpHooks.add_stat(&2, &1, stat, amount))
+  end
+
+  # An objective event for the stream: `{:pvp, :objective, player, kind, team, score}`.
+  defp apply_action(state, key, {:pvp, :objective, who, kind, team, score}, _e) do
+    pvp = BezgelorWorld.Zone.PvpHooks.get(state)
+
+    for guid <- units(state, key, who) do
+      cid = get_in(state, [:player_info, guid, :character, Access.key(:id)])
+
+      Bezgelor.Events.emit(:pvp_objective, %{
+        character_id: cid,
+        match_id: pvp && pvp.match_id,
+        objective: kind,
+        team: team,
+        score: score,
+        world_id: state.zone_id,
+        instance_id: state.instance_id
+      })
+    end
+
+    state
+  end
+
   # A path mission step for a player (BezgelorWorld.Zone.PlayerPaths.advance/3).
   defp apply_action(state, _key, {:path_mission, player, mission_id, step}, effect),
     do: effect.(state, {:path_mission, player, mission_id, step})
+
+  # A battleground's winner (the map script): BezgelorWorld.Matching.Manager.
+  defp apply_action(state, _key, {:match, :finish, {:pvp, winner, reason}}, _e) do
+    BezgelorWorld.Matching.Manager.pvp_finished({state.zone_id, state.instance_id}, winner, reason)
+    state
+  end
 
   # The zone's instance is a group finder match and it is over (an expedition
   # script reporting its public event's end): BezgelorWorld.Matching.Manager.

@@ -192,7 +192,7 @@ defmodule BezgelorProtocol.ClientOracle.MatchingPacketsTest do
     end
   end
 
-  describe "PvP (not sent yet)" do
+  describe "PvP (battlegrounds: pvp_packets_test.exs checks the values a match sends)" do
     test "pool, inactivity alert, rating, state" do
       check(%W.ServerMatchingMatchPvpPoolUpdated{pool: 0x0000_0005_0000_0003})
       {_, struct} = check(%W.ServerMatchingPvpInactivityAlert{remaining_time_ms: 30_000})

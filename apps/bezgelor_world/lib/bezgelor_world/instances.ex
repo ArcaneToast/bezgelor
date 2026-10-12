@@ -197,7 +197,10 @@ defmodule BezgelorWorld.Instances do
   defp located(location, instance) do
     location =
       if location[:position] == :entrance do
-        case BezgelorData.Instances.start(BezgelorData.Instances.for_world(instance.world_id)) do
+        # A PvP map has a start per team (opts.team 0 Red, 1 Blue; NF map_entrance).
+        team = with %{} = opts <- location[:instance], do: Map.get(opts, :team)
+
+        case BezgelorData.Instances.start(BezgelorData.Instances.for_world(instance.world_id), team) do
           %{position: position, yaw: yaw} -> %{location | position: position} |> Map.put(:rotation, {yaw, 0.0, 0.0})
           nil -> %{location | position: fallback_entrance(instance.world_id)}
         end

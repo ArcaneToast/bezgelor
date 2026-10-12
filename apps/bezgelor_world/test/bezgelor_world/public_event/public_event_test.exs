@@ -33,8 +33,8 @@ defmodule BezgelorWorld.PublicEventTest do
     test "every starting-zone event with a definition has a template in its world" do
       for {id, d} <- Definitions.all() do
         assert %{world_id: w} = Data.template(id), "event #{id}"
-        # (the expeditions: 3404 Evil from the Ether, 1319 Outpost M-13)
-        assert w in [22, 51, 426, 870, 990, 1387, 3404, 1319], "event #{id} in world #{w}"
+        # (the expeditions: 3404 Evil from the Ether, 1319 Outpost M-13; the battleground 797 Walatiki Temple)
+        assert w in [22, 51, 426, 870, 990, 1387, 3404, 1319, 797], "event #{id} in world #{w}"
         assert d.start.kind in [:proximity, :timer, :zone, :script]
       end
     end

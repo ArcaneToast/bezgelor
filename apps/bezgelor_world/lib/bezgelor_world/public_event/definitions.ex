@@ -47,6 +47,11 @@ defmodule BezgelorWorld.PublicEvent.Definitions do
       "succeeded:<objective>"}]`: phases that begin at those moments (the
       script of the event spawns that phase's creatures);
     * `thresholds` - bronze, silver, gold contribution (default 25, 50, 100).
+    * `faction_teams` - `%{faction id => public event team}`: which team a
+      member joins by its faction (a battleground's temporary team factions,
+      391 Red -> team 6 and 392 Blue -> team 7);
+    * `no_reward` - the event pays no public event reward (a battleground's
+      reward comes from the group finder, `Pvp.Rewards`).
     * `cooldown_ms` - before a proximity or zone event can start again
       (default #{60_000}).
     * `idle_reset_ms` - an event nobody is in ends quietly after this
@@ -58,6 +63,8 @@ defmodule BezgelorWorld.PublicEvent.Definitions do
   @file_name "public_event_definitions.json"
   # The expeditions' events (instanced, group finder): written by tools/research/expedition_definitions.py.
   @expeditions_file "public_event_expeditions.json"
+  # The battlegrounds' events (matching, instanced, two teams by faction).
+  @pvp_file "public_event_pvp.json"
   @default_radius 100.0
 
   @doc "Every definition, by event id."
@@ -104,7 +111,7 @@ defmodule BezgelorWorld.PublicEvent.Definitions do
   def parse(%{"events" => events}), do: Map.new(events, &{&1["id"], parse_event(&1)})
 
   defp load do
-    Enum.reduce([@file_name, @expeditions_file], %{}, fn file, acc ->
+    Enum.reduce([@file_name, @expeditions_file, @pvp_file], %{}, fn file, acc ->
       path = Path.join(:code.priv_dir(:bezgelor_data), "data/" <> file)
 
       with {:ok, body} <- File.read(path),
@@ -150,6 +157,8 @@ defmodule BezgelorWorld.PublicEvent.Definitions do
       counts: int_map(e["counts"], & &1),
       phase_on: Enum.map(e["phase_on"] || [], &phase_on/1),
       thresholds: e["thresholds"] || [25, 50, 100],
+      faction_teams: int_map(e["faction_teams"], & &1),
+      no_reward: e["no_reward"] == true,
       cooldown_ms: e["cooldown_ms"] || 60_000,
       idle_reset_ms: e["idle_reset_ms"] || 180_000
     }

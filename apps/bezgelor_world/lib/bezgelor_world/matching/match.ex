@@ -39,7 +39,7 @@ defmodule BezgelorWorld.Matching.Match do
   yes and the run ends. PvP surrender waits for the PvP matches.
   """
 
-  alias BezgelorWorld.Matching.{Core, Data, Messages, Result, Roles, Rules}
+  alias BezgelorWorld.Matching.{Core, Data, Messages, Pvp, Result, Roles, Rules}
 
   @idle_close_ms 660_000
 
@@ -61,6 +61,13 @@ defmodule BezgelorWorld.Matching.Match do
       end
 
     first = hd(entries)
+
+    # A PvP match puts each member on a team: the one given (a GM match), else
+    # by faction (Dominion Red, Exile Blue; Pvp.Rules).
+    members =
+      if Rules.pvp?(map.match_type),
+        do: Enum.map(members, fn m -> Map.put(m, :team, Map.get(m, :team) || Pvp.team_of_faction(m.faction)) end),
+        else: members
 
     %{
       id: state.seq + 1,
@@ -98,7 +105,11 @@ defmodule BezgelorWorld.Matching.Match do
       kick_cooldowns: %{},
       kick_global_until: 0,
       disband_cooldowns: %{},
-      empty_since: nil
+      empty_since: nil,
+      # The PvP half (Matching.Pvp), made when the instance is.
+      pvp: nil,
+      # A GM match's overrides (`prep_ms`, `match_ms`, `wave_ms`) for the PvP half.
+      pvp_opts: Map.get(p, :opts, %{})
     }
   end
 
@@ -152,16 +163,26 @@ defmodule BezgelorWorld.Matching.Match do
               end)
         }
 
+        # A PvP match: the zone is told the teams before anyone is sent in.
+        {match, setup} =
+          if Rules.pvp?(match.match_type) do
+            match = %{match | pvp: Pvp.init(match, state.opts.map.(match.map_id), now)}
+            {match, [{:zone_pvp, instance_key, {:setup, Pvp.setup(match)}}]}
+          else
+            {match, []}
+          end
+
         state = update(state, match)
 
         effects =
-          Enum.flat_map(Map.keys(match.members), fn cid ->
-            [
-              {:send, cid, Messages.joined(match.map_id)},
-              {:send, cid, Messages.queue_status(:match_joined, Core.queued_types(state, cid), match.match_type)},
-              {:teleport_in, cid, match.id}
-            ]
-          end) ++
+          setup ++
+            Enum.flat_map(Map.keys(match.members), fn cid ->
+              [
+                {:send, cid, Messages.joined(match.map_id)},
+                {:send, cid, Messages.queue_status(:match_joined, Core.queued_types(state, cid), match.match_type)},
+                {:teleport_in, cid, match.id}
+              ]
+            end) ++
             [
               {:log, :info, "match #{match.id} (#{match.map_name}) started with #{map_size(match.members)} players in group #{group_id}, instance #{inspect(instance_key)}"},
               {:telemetry, [:bezgelor, :matching, :match_started], %{count: map_size(match.members)},
@@ -209,19 +230,26 @@ defmodule BezgelorWorld.Matching.Match do
   A member is now in the instance `key` (the zone reported it). Sends
   MatchEntered (NexusForever `ContentMapInstance.AddEntity` -> `MatchEnter`).
   """
-  def member_entered(state, cid, key, _now) do
+  def member_entered(state, cid, key, now) do
     with %{} = match <- Core.match_of(state, cid),
          true <- match.instance == key,
          %{in_instance: false} = m <- match.members[cid] do
       m = %{m | in_instance: true, tele_next_at: nil, tele_deadline: nil}
       match = %{match | members: Map.put(match.members, cid, m), empty_since: nil}
+      state = update(state, match)
 
-      {update(state, match),
-       [
-         {:send, cid, Messages.entered(match.map_id)},
-         {:log, :info, "#{m.name} entered match #{match.id}"},
-         {:telemetry, [:bezgelor, :matching, :member_entered], %{count: 1}, %{match_type: match.match_type, map_id: match.map_id, match_id: match.id, characters: [cid]}}
-       ]}
+      entered = [
+        {:send, cid, Messages.entered(match.map_id)},
+        {:log, :info, "#{m.name} entered match #{match.id}"},
+        {:telemetry, [:bezgelor, :matching, :member_entered], %{count: 1}, %{match_type: match.match_type, map_id: match.map_id, match_id: match.id, characters: [cid]}}
+      ]
+
+      if match.pvp != nil do
+        {state, pvp} = Pvp.entered(state, match, cid, now)
+        {state, entered ++ pvp}
+      else
+        {state, entered}
+      end
     else
       _ -> {state, []}
     end
@@ -314,6 +342,7 @@ defmodule BezgelorWorld.Matching.Match do
       m ->
         {state, cancelled} = cancel_votes_of(state, match, cid)
         match = state.matches[match.id] || match
+        before = match
 
         match = %{match | members: Map.delete(match.members, cid)}
         state = update(state, match)
@@ -343,7 +372,9 @@ defmodule BezgelorWorld.Matching.Match do
           {state, effects ++ close}
         else
           {state, vac} = after_vacancy(state, match)
-          {state, effects ++ vac}
+          # A battleground: deserters, and a side with nobody left forfeits.
+          {state, pvp} = if before.pvp != nil, do: Pvp.left(state, before, cid, reason, now), else: {state, []}
+          {state, effects ++ vac ++ pvp}
         end
     end
   end
@@ -437,6 +468,26 @@ defmodule BezgelorWorld.Matching.Match do
   end
 
   @doc """
+  The map script of a battleground's instance names the winner (`0` Red, `1`
+  Blue or `:draw`) and why (`:completed`, `:time_expired`, `:forfeit`,
+  `:cancelled`). See `Matching.Pvp.finish/5`.
+  """
+  def pvp_finished(state, key, winner, reason, now) do
+    case by_instance(state, key) do
+      %{pvp: %{}} = match -> Pvp.finish(state, match, winner, reason, now)
+      _ -> {state, []}
+    end
+  end
+
+  @doc "The zone's final stats of a battleground (`Matching.Pvp.report/4`): pays the rewards."
+  def pvp_report(state, key, stats, now) do
+    case by_instance(state, key) do
+      %{pvp: %{state: :finished}} = match -> Pvp.report(state, match, stats, now)
+      _ -> {state, []}
+    end
+  end
+
+  @doc """
   Close a match: every member leaves it (MatchLeft, out of the instance), the
   instance is reset. `reason`: `:closed` (the timer), `:empty`, `:idle`,
   `:disbanded`, `:gm`.
@@ -501,10 +552,12 @@ defmodule BezgelorWorld.Matching.Match do
         close(state, match, :idle, now)
 
       true ->
+        {state, pvp} = if match.pvp != nil, do: Pvp.tick(state, match, now), else: {state, []}
+        match = state.matches[match.id] || match
         {state, retries} = retry_teleports(state, match, now)
         match = state.matches[match.id] || match
         {state, votes} = tick_votes(state, match, now)
-        {state, retries ++ votes}
+        {state, pvp ++ retries ++ votes}
     end
   end
 
@@ -537,6 +590,10 @@ defmodule BezgelorWorld.Matching.Match do
     case Core.match_of(state, cid) do
       %{status: :in_progress} = match ->
         cond do
+          # No replacements in a battleground (a deserter's place stays empty).
+          Rules.pvp?(match.match_type) ->
+            {state, [{:send, cid, Messages.result(Result.code(:requires_full_group), 0)}]}
+
           vacancies(match) == 0 ->
             {state, [{:send, cid, Messages.result(Result.code(:requires_full_group), 0)}]}
 
@@ -734,6 +791,7 @@ defmodule BezgelorWorld.Matching.Match do
       cond do
         match == nil -> {:refuse, :not_queued, 0}
         match.status != :in_progress -> {:refuse, :vote_kick_disabled, 0}
+        Rules.pvp?(match.match_type) -> {:refuse, :vote_kick_disabled, 0}
         cid == target -> {:refuse, :cannot_kick_yourself, 0}
         not Map.has_key?(match.members, target) -> {:refuse, :invalid_team_member, 0}
         map_size(match.members) < Rules.kick_min_members() -> {:refuse, :vote_kick_disabled, 0}

@@ -111,7 +111,6 @@ defmodule BezgelorData.Store do
     :virtual_items,
     :mythic_affixes,
     # PvP data
-    :battlegrounds,
     :arenas,
     :warplot_plugs,
     # Spawn data
@@ -579,36 +578,6 @@ defmodule BezgelorData.Store do
   def get_weekly_affix_rotation(_week), do: nil
 
   # PvP queries
-
-  @doc """
-  Get a battleground definition by ID.
-  """
-  @spec get_battleground(non_neg_integer()) :: {:ok, map()} | :error
-  def get_battleground(id), do: get(:battlegrounds, id)
-
-  @doc """
-  Get all battlegrounds.
-  """
-  @spec get_all_battlegrounds() :: [map()]
-  def get_all_battlegrounds, do: list(:battlegrounds)
-
-  @doc """
-  Get battlegrounds available for a player level.
-  """
-  @spec get_available_battlegrounds(non_neg_integer()) :: [map()]
-  def get_available_battlegrounds(player_level) do
-    list(:battlegrounds)
-    |> Enum.filter(fn bg -> bg.min_level <= player_level and bg.max_level >= player_level end)
-  end
-
-  @doc """
-  Get battlegrounds by type.
-  """
-  @spec get_battlegrounds_by_type(String.t()) :: [map()]
-  def get_battlegrounds_by_type(type) do
-    list(:battlegrounds)
-    |> Enum.filter(fn bg -> bg.type == type end)
-  end
 
   @doc """
   Get an arena definition by ID.
@@ -2299,7 +2268,6 @@ defmodule BezgelorData.Store do
       # Instance/dungeon data
       fn -> load_mythic_affixes() end,
       # PvP data
-      fn -> load_battlegrounds() end,
       fn -> load_arenas() end,
       fn -> load_warplot_plugs() end,
       # Spawn data
@@ -2718,37 +2686,6 @@ defmodule BezgelorData.Store do
     File.write(etf_path, etf_content)
   rescue
     _ -> :ok  # Silently ignore cache write failures
-  end
-
-  defp load_battlegrounds do
-    table_name = table_name(:battlegrounds)
-
-    # Clear existing data
-    :ets.delete_all_objects(table_name)
-
-    json_path = Path.join(data_directory(), "battlegrounds.json")
-
-    case load_json_raw(json_path) do
-      {:ok, data} ->
-        # Load regular battlegrounds
-        battlegrounds = Map.get(data, :battlegrounds, [])
-
-        for bg <- battlegrounds do
-          :ets.insert(table_name, {bg.id, bg})
-        end
-
-        # Load rated battlegrounds (with offset IDs starting at 100)
-        rated_bgs = Map.get(data, :rated_battlegrounds, [])
-
-        for rbg <- rated_bgs do
-          :ets.insert(table_name, {rbg.id, rbg})
-        end
-
-        Logger.debug("Loaded #{length(battlegrounds) + length(rated_bgs)} battlegrounds")
-
-      {:error, reason} ->
-        Logger.warning("Failed to load battlegrounds: #{inspect(reason)}")
-    end
   end
 
   defp load_arenas do

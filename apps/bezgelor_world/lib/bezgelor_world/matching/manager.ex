@@ -72,11 +72,20 @@ defmodule BezgelorWorld.Matching.Manager do
   @doc "The map script of instance `key` reports the match over (`result` `:success` or `:failure`)."
   def match_finished(key, result), do: cast({:match_finished, key, result})
 
+  @doc """
+  The map script of a battleground's instance names the winner (`0` Red, `1`
+  Blue, `:draw`) and why (`:completed`, `:time_expired`, `:forfeit`, `:cancelled`).
+  """
+  def pvp_finished(key, winner, reason), do: cast({:pvp_finished, key, winner, reason})
+
+  @doc "The zone's final stats of a battleground: `cid => %{kills, deaths, assists, damage, healed, objectives}`."
+  def pvp_report(key, stats), do: cast({:pvp_report, key, stats})
+
   @doc "Everything the portal shows (see `snapshot/1`)."
   def snapshot, do: call(:snapshot)
 
   @doc "GM and portal: put these online players into a match for `map_id` now."
-  def force_match(cids, map_id), do: call({:force_match, cids, map_id})
+  def force_match(cids, map_id, opts \\ []), do: call({:force_match, cids, map_id, opts})
 
   @doc "GM and portal: take a character out of every queue, role check and proposal."
   def force_remove(cid), do: call({:force_remove, cid})
@@ -153,6 +162,14 @@ defmodule BezgelorWorld.Matching.Manager do
     {:noreply, run(state, &Match.finished(&1, key, result, &2))}
   end
 
+  def handle_cast({:pvp_finished, key, winner, reason}, state) do
+    {:noreply, run(state, &Match.pvp_finished(&1, key, winner, reason, &2))}
+  end
+
+  def handle_cast({:pvp_report, key, stats}, state) do
+    {:noreply, run(state, &Match.pvp_report(&1, key, stats, &2))}
+  end
+
   @impl true
   def handle_call(:snapshot, _from, state), do: {:reply, snapshot(state), state}
   def handle_call(:sync, _from, state), do: {:reply, :ok, state}
@@ -160,14 +177,14 @@ defmodule BezgelorWorld.Matching.Manager do
 
   def handle_call({:tick, now}, _from, state), do: {:reply, :ok, run_at(state, now, &Core.tick(&1, &2))}
 
-  def handle_call({:force_match, cids, map_id}, _from, state) do
+  def handle_call({:force_match, cids, map_id, opts}, _from, state) do
     players = for cid <- cids, p = player_facts(cid), do: p
 
     if players == [] do
       {:reply, {:error, :no_players}, state}
     else
       before = map_size(state.core.matches)
-      state = run(state, &Core.force_match(&1, players, map_id, &2))
+      state = run(state, &Core.force_match(&1, players, map_id, &2, opts))
       result = if map_size(state.core.matches) > before, do: :ok, else: {:error, :refused}
       {:reply, result, state}
     end
@@ -266,9 +283,11 @@ defmodule BezgelorWorld.Matching.Manager do
 
   defp effect(state, {:teleport_in, cid, match_id}, _now) do
     case state.core.matches[match_id] do
-      %{instance: {world_id, instance_id}} ->
+      %{instance: {world_id, instance_id}} = match ->
         key = {world_id, instance_id}
-        run_in(state, cid, {:teleport_in, cid, match_id}, &BezgelorWorld.Matching.Hooks.teleport_in(&1, key))
+        # A battleground sends each team to its own start.
+        team = get_in(match, [:members, cid, :team])
+        run_in(state, cid, {:teleport_in, cid, match_id}, &BezgelorWorld.Matching.Hooks.teleport_in(&1, key, team))
 
       _ ->
         state
@@ -291,6 +310,33 @@ defmodule BezgelorWorld.Matching.Manager do
 
   defp effect(state, {:group_leave, group_id, cid}, _now) do
     Group.Manager.leave_group(cid, group_id)
+    state
+  end
+
+  # The zone is told about a battleground: its teams, the state changes, the end.
+  defp effect(state, {:zone_pvp, key, message}, _now) do
+    BezgelorWorld.Zone.Instance.pvp(key, message)
+    state
+  end
+
+  # A battleground's reward: Prestige and experience, paid in the match's zone.
+  defp effect(state, {:pvp_reward, match_id, cid, reward}, _now) do
+    with %{instance: key} = match when key != nil <- state.core.matches[match_id],
+         %{} = m <- match.members[cid] do
+      actions = BezgelorWorld.Pvp.Rewards.actions(reward, m.level)
+
+      Logger.info("[Matching] #{m.name} #{reward.result} match #{match.id}: #{inspect(actions)}")
+      BezgelorWorld.Zone.Instance.grant_reward(key, cid, actions)
+
+      Bezgelor.Events.emit(:pvp_reward, %{
+        character_id: cid,
+        match_id: match.id,
+        map_id: match.map_id,
+        result: reward.result,
+        prestige: reward.prestige
+      })
+    end
+
     state
   end
 
@@ -324,6 +370,15 @@ defmodule BezgelorWorld.Matching.Manager do
     state
   end
 
+  # A battleground's events: `pvp.*` on the stream.
+  defp effect(state, {:telemetry, [:bezgelor, :pvp, name], measurements, metadata}, _now) do
+    {characters, attrs} = Map.pop(metadata, :characters, [])
+    attrs = attrs |> Map.merge(Map.drop(measurements, [:count])) |> Map.put(:participant_character_ids, characters)
+    attrs = if match?([_], characters), do: Map.put(attrs, :character_id, hd(characters)), else: attrs
+    Bezgelor.Events.emit(:"pvp_#{name}", attrs)
+    state
+  end
+
   defp effect(state, {:log, level, message}, _now) do
     Logger.log(level, "[Matching] #{message}")
     state
@@ -339,7 +394,8 @@ defmodule BezgelorWorld.Matching.Manager do
     match = state.core.matches[match_id]
     cids = [match.leader | Map.keys(match.members) -- [match.leader]] |> Enum.filter(&Map.has_key?(match.members, &1))
 
-    with {:ok, group_id} <- Group.Manager.form_group(cids, match.leader),
+    # A battleground has two teams and no group: its instance belongs to the match.
+    with {:ok, group_id} <- match_group(match, cids),
          {:ok, instance} <- make_instance(match, group_id) do
       run_at(state, now, &Match.ready(&1, match_id, group_id, instance.key, &2))
     else
@@ -353,7 +409,13 @@ defmodule BezgelorWorld.Matching.Manager do
       run_at(state, now, &Match.form_failed(&1, match_id, reason, &2))
   end
 
+  defp match_group(%{match_type: mt} = match, cids) do
+    if Rules.pvp?(mt), do: {:ok, nil}, else: Group.Manager.form_group(cids, match.leader)
+  end
+
   defp make_instance(match, group_id) do
+    pvp? = Rules.pvp?(match.match_type)
+
     req = %{
       character_id: match.leader,
       group_id: group_id,
@@ -362,7 +424,8 @@ defmodule BezgelorWorld.Matching.Manager do
       difficulty: match.difficulty,
       prime_level: match.prime_level,
       rally: false,
-      max_players: max(Instances.Rules.max_players(match.world_id), match.team_size),
+      max_players: if(pvp?, do: 2 * match.team_size, else: max(Instances.Rules.max_players(match.world_id), match.team_size)),
+      owner: if(pvp?, do: {:match, match.id}),
       lockout: Instances.Rules.lockout_period(match.world_id),
       bypass_limit: true,
       fresh: true,

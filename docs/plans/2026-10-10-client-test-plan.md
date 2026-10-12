@@ -533,6 +533,23 @@ checklist"). In short:
 6. Relog mid-craft (resume); portal tabs; the Fallen Trees of "A Fiery
    Escape" (#91).
 
+## Y. Battlegrounds: Walatiki Temple (new)
+
+Full steps in `docs/research/2026-10-12-battlegrounds.md` ("Client test
+checklist"). Needs two clients. In short:
+
+1. `!character level 10` on both; client 1: `!matching force 27 fast <name of 2>`.
+   Both load into Walatiki Temple on opposite teams (Red/Blue) with a 10 s
+   preparation; no damage in the preparation; the other player is an enemy.
+2. In the match: take the neutral mask from a bowl (3 s cast, carrier buff, no
+   sprint), place it at your totem (+1), steal the other totem's mask, drop one
+   by dying, the other side takes or returns it; the tracker icons follow.
+3. Fight: damage, the kill notice, no Death window, back at the base with the
+   next wave (10 s with `fast`).
+4. Five masks: scoreboard first, then the Victory/Defeat banner; Prestige paid;
+   Leave works; leaving early blocks the queue for 15 minutes.
+5. `/admin/matching`: teams, state, masks, kills; Close match; Force match.
+
 ## Not in this round
 
 - Loot tables: kills give credits and, half the time, a family junk item

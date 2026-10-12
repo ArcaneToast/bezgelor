@@ -148,6 +148,8 @@ counts are `%{count: n}`; durations are native time units (convert with
 | `[:bezgelor, :instance, :created / :entered / :left / :unloaded / :refused / :reset / :lockout / :lockout_reset / :removal]` | `count` | `world_id`, `kind`, `reason`, `result`, `encounter` (`Instances.Manager`, `Instances.Admin`) |
 | `[:bezgelor, :alert, :raised / :cleared]` (stream) | `count` | `rule`, `severity`, the abuse key as actor |
 | `[:bezgelor, :matching, :queued / :refused / :left_queue / :role_check / :proposal / :accepted / :declined / :match_started / :member_entered / :member_left / :match_finished / :match_closed / :backfilled / :vote_kick]` | `count`, `waited_ms`, `duration_ms` | `match_type`, `map_id`, `world_id`, `reason`, `result`, `party`, `random`, `solo_match` (`Matching.Core`, `Matching.Match`, run by `Matching.Manager`; the game event stream's source for the group finder) |
+| `[:bezgelor, :pvp, :state / :finished / :objective / :kill / :reward / :deserter]` | `count`, `duration_ms` | `match_id`, `map_id`, `state`, `winner`, `reason`, `objective`, `team`, `score`, `result`, `prestige` (battlegrounds: `Matching.Pvp`, `Zone.PvpHooks`, `Scripts.WalatikiTemple`; the game event stream's `pvp.*` types) |
+| `[:bezgelor, :pvp, :death / :wave]` | `count` (the wave: players brought back) | `match_id`, `killed_by_player` (`Zone.PvpHooks`) |
 | `[:bezgelor, :alert, :raised / :cleared]` | `count` | `rule`, `severity` |
 | `[:bezgelor, :logging, :level_set]` | `count`, `modules` | `subsystem`, `level` |
 

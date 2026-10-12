@@ -69,6 +69,9 @@ defmodule BezgelorWorld.Script.Actions do
     * `{:evade, who}` - drop all threat: it resets
     * `{:set_health, who, value | {:pct, p}}`, `{:kill, who}` (the kill path:
       credit to whoever is on its threat list)
+    * `{:hurt, who, amount, source}` - damage a creature or a player directly
+      (`source`: the attacker's unit id or nil; a hazard, or a battleground's
+      scripted kill)
     * `{:door, who, :open | :close}` - a door's StandState (State1 open, State0
       closed; NF `DoorEntity`)
 
@@ -120,6 +123,20 @@ defmodule BezgelorWorld.Script.Actions do
       (an expedition's map script, on its public event finishing): members get
       MatchFinished, the instance closes after the close timer
       (`BezgelorWorld.Matching.Match.finished/4`)
+    * `{:match, :finish, {:pvp, winner, reason}}` - a battleground's end: `winner`
+      0 Red, 1 Blue or `:draw`; `reason` `:completed`, `:time_expired`, `:forfeit`
+      or `:cancelled` (`BezgelorWorld.Matching.Pvp.finish/5`)
+
+  ## Battlegrounds
+
+    * `{:lua_event, who, event_id, args}` - a LuaEvent for the client's UI
+      (`LuaEvent.tbl`; `ServerQuestLuaEvent`); `args` is a list of ints, bools or
+      `{type, value}`
+    * `{:remove_aura, who, spell4_id}` - take an aura off a player
+    * `{:pvp, :stat, who, stat, amount}` - add to a scoreboard stat (`:objectives`,
+      or a stat of `PublicEventData`)
+    * `{:pvp, :objective, who, kind, team, score}` - an objective event for the
+      event stream (`pvp.objective`)
 
   ## Other
 
@@ -131,7 +148,7 @@ defmodule BezgelorWorld.Script.Actions do
             set_faction set_flags set_leash auto_attack set_interrupt_armor fixate threat_reset
             evade set_health kill door advance_objective quest_objective teleport cinematic
             public_event set_phase world_phase timer cancel_timer cancel_timers signal packet log
-            path_mission finish quest_push quest_finish tutorial match)a
+            path_mission finish quest_push quest_finish tutorial match lua_event remove_aura pvp hurt)a
 
   @doc "Every action verb."
   def verbs, do: @verbs

@@ -1,0 +1,113 @@
+{
+  "schema": "bezgelor.instance.v2",
+  "generated_by": "hand-written for docs/research/2026-10-12-battlegrounds.md",
+  "slug": "walatiki-temple",
+  "name": "Walatiki Temple",
+  "kind": "pvp",
+  "world_id": 797,
+  "world_asset": "Map/KevinVortexQuarry",
+  "zone_ids": [2176, 4471, 2430],
+  "public_event_ids": [217, 366],
+  "matching_game_map_ids": [27, 28, 29, 38],
+  "level": {
+    "portal_level_range": [6, 50],
+    "source": "derived",
+    "basis": "MatchingGameType 20, 21, 22 (levels 6-14, 15-29, 30-49) and the rated type 31 (level 50), all match type Battleground"
+  },
+  "group_size": {
+    "max": 20,
+    "source": "derived",
+    "basis": "MatchingGameType 20 teamSize 10, two teams"
+  },
+  "lockout": {
+    "period": "none",
+    "source": "reference",
+    "basis": "Battlegrounds had no lockout."
+  },
+  "spawn_source": "instance",
+  "labels": "source is derived (a client table gives it), reference (public record) or guess",
+  "entrances": [
+    {
+      "kind": "start",
+      "team": 0,
+      "label": "Red team spawn (behind the south base)",
+      "world_id": 797,
+      "world_location_id": 7190,
+      "position": [574.792175, -521.084473, -45.283596],
+      "yaw": 0.0,
+      "source": "guess",
+      "basis": "WorldLocation2 7190 sits just behind the base at z=-40 (WorldLocation2 25090, radius 8.5); that the Red team starts here, and which end is which team, is a guess. The map is symmetric about z=127."
+    },
+    {
+      "kind": "start",
+      "team": 1,
+      "label": "Blue team spawn (behind the north base)",
+      "world_id": 797,
+      "world_location_id": 7191,
+      "position": [578.033752, -522.74231, 300.408051],
+      "yaw": 180.0,
+      "source": "guess",
+      "basis": "WorldLocation2 7191 sits just behind the base at z=294 (WorldLocation2 25091, radius 8.5), the mirror of 7190."
+    }
+  ],
+  "pvp": {
+    "kind": "capture_the_mask",
+    "masks_to_win": {
+      "value": 5,
+      "source": "derived",
+      "basis": "PublicEventObjective 775 and 776 (Red and Blue Team Moodie Masks Collected) count 5; 'Collect Five Moodie Masks' is event 217"
+    },
+    "totems": [
+      {
+        "team": 0,
+        "creature_id": 10459,
+        "mask_creature_id": 3010,
+        "position": [574.868835, -524.495239, -40.617622],
+        "radius": 8.5,
+        "world_location_id": 25090,
+        "source": "guess",
+        "basis": "Creature2 10459 is the 'Red Team Moodie Totem' (stolen mask 3010, 'Red Team Moodie Mask'); its place at the south base centre is a guess from WorldLocation2 25090"
+      },
+      {
+        "team": 1,
+        "creature_id": 10416,
+        "mask_creature_id": 3011,
+        "position": [575.663879, -523.089294, 294.342285],
+        "radius": 8.5,
+        "world_location_id": 25091,
+        "source": "guess",
+        "basis": "Creature2 10416 is the 'Blue Team Moodie Totem' (stolen mask 3011); its place at the north base centre is a guess from WorldLocation2 25091"
+      }
+    ],
+    "neutral_mask": {
+      "creature_id": 3009,
+      "spawns": [
+        {"world_location_id": 7192, "position": [576.031372, -544.336609, 126.536789]},
+        {"world_location_id": 24576, "position": [627.023621, -544.520325, 127.295151]},
+        {"world_location_id": 24577, "position": [524.705505, -543.930542, 126.922485]},
+        {"world_location_id": 24578, "position": [576.935303, -517.191162, 126.878296]}
+      ],
+      "source": "guess",
+      "basis": "Four WorldLocation2 circles (radius 12) around the map centre at z=127; the public record says a mask appears 'at one of four locations around the bridge and bowl' (Ten Ton Hammer, 10 Walatiki Temple Tips)"
+    },
+    "carrier_spells": {
+      "neutral": 39857,
+      "stolen_from_red": 1490,
+      "stolen_from_blue": 1488,
+      "source": "derived",
+      "basis": "PublicEventObjectiveGatherResource 6 (Blue) and 7 (Red): spell4IdResource 39857 'Moodie Mask Carrier'; the stolen spells are 1490 'Exile Moodie Mask Carrier' (row 7, Red's totem) and 1488 'Dominion Moodie Mask Carrier' (row 6, Blue's): the thief of Red's mask is an Exile, so Red is the Dominion team and Blue the Exile team. All three read: 'You are carrying an objective in PvP. Sprint and Dash are disabled.'"
+    },
+    "pickup": {
+      "spell4_id": 38404,
+      "cast_ms": 3000,
+      "range": 5.0,
+      "source": "derived",
+      "basis": "Creature2 3009, 3010, 3011, 10416, 10459: spell4IdActivate 38404 'Generic Battleground Spell - PvP Instant Activate', activateSpellCastTime 3000, max range 5; the texts 'Picking Up Moodie Mask' and 'Detaching Moodie Mask'"
+    }
+  },
+  "objectives": [],
+  "spawns": [],
+  "encounters": [],
+  "notes": "Walatiki Temple is world 797 (asset KevinVortexQuarry). Mechanics are in the map script BezgelorWorld.Scripts.WalatikiTemple; the values chosen are in docs/design/designed-values.md under Battlegrounds.",
+  "sources": ["Client tables: MatchingGameMap, MatchingGameType, PublicEvent, PublicEventObjective, PublicEventObjectiveGatherResource, Creature2, Spell4, WorldLocation2, LuaEvent", "Ten Ton Hammer, 10 Walatiki Temple Tips (2014)"]
+}
