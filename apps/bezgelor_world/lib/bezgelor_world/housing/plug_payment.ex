@@ -87,7 +87,7 @@ defmodule BezgelorWorld.Housing.PlugPayment do
 
     with {:ok, plan} <- plan(needs, bags, satchel),
          {:ok, satchel2} <- take_satchel(satchel, plan.satchel),
-         model = Enum.reduce(plan.bags, model, fn {item, n}, m -> Inventory.remove_count(m, item, n, :housing) end),
+         model = Enum.reduce(plan.bags, model, fn {item, n}, m -> Inventory.remove_count(m, item, n, :player_requested) end),
          {:ok, packets} <- Inventory.commit(model, emit: false) do
       satchel_deltas = for {material, n} <- plan.satchel, do: {material_item(material), -n}
       deltas = Inventory.item_deltas(model) ++ satchel_deltas

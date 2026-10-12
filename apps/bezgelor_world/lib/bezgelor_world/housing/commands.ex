@@ -12,6 +12,8 @@ defmodule BezgelorWorld.Housing.Commands do
     * `!house privacy public|neighbours|roommates|private`
     * `!house plug <plotIndex> <plugItemId> [facing 0-3]` - place a plug (in your residence)
     * `!house unplug <plotIndex>` - remove a plug (in your residence)
+    * `!house decay <plotIndex> [seconds]` - a plug's upkeep runs out in `seconds` (default now)
+    * `!house here` - your position (to place a plot's harvest anchor), and the plot anchors
     * `!house neighbour <name> [roommate]` - make someone your neighbour at once
     * `!house reset [keep]` - reset your residence (keep: crate the decor instead of deleting it)
 
@@ -28,6 +30,7 @@ defmodule BezgelorWorld.Housing.Commands do
 
   @usage "Usage: !house [home] | visit <name> | leave | info | decor add <id> [count] | decor lookup <text> | " <>
            "privacy public|neighbours|roommates|private | plug <plot> <plug> [facing] | unplug <plot> | " <>
+           "decay <plot> [seconds] | here | " <>
            "neighbour <name> [roommate] | reset [keep]"
 
   @privacy %{"public" => 0, "neighbours" => 1, "neighbors" => 1, "roommates" => 2, "private" => 3}
@@ -177,6 +180,57 @@ defmodule BezgelorWorld.Housing.Commands do
       {:error, text} -> reply(state, text)
       _ -> reply(state, @usage)
     end
+  end
+
+  def run(["decay", plot | rest], state) do
+    with {index, ""} <- Integer.parse(plot),
+         {:ok, _r, _plot_info_id} <- own_plot(state, index) do
+      seconds = rest |> List.first() |> int() || 0
+      log(state, "decay #{index} #{seconds}")
+      Housing.zone_request(state.session_data, {:admin_upkeep, index, seconds})
+      reply(state, "Plot #{index}'s plug runs out of upkeep in #{seconds} s.")
+    else
+      {:error, text} -> reply(state, text)
+      _ -> reply(state, @usage)
+    end
+  end
+
+  # Where the player stands, and where each plot's harvest ring is drawn around (the designed
+  # anchors, or a configured override): to check the nodes against the real plots.
+  def run(["here"], state) do
+    session = state.session_data
+    character = session[:character]
+    residence = Housing.residence_of(character.id)
+
+    position =
+      with world when is_integer(world) <- session[:world_id],
+           guid when is_integer(guid) <- session[:entity_guid],
+           %{position: position} <- BezgelorWorld.Zone.Instance.get_entity({world, session[:instance_id] || 1}, guid) do
+        position
+      else
+        _ -> nil
+      end
+
+    anchors =
+      if residence do
+        entrance = Data.entrance(residence.property_info_id)
+
+        for plot <- Data.plots_for_property(residence.property_info_id) do
+          {x, y, z} = BezgelorWorld.Housing.Plugs.anchor(residence.property_info_id, plot.housingPropertyPlotIndex, entrance)
+          "plot #{plot.housingPropertyPlotIndex}: (#{Float.round(x * 1.0, 1)}, #{Float.round(y * 1.0, 1)}, #{Float.round(z * 1.0, 1)})"
+        end
+      else
+        []
+      end
+
+    here =
+      case position do
+        {x, y, z} -> "You are at (#{Float.round(x * 1.0, 1)}, #{Float.round(y * 1.0, 1)}, #{Float.round(z * 1.0, 1)})."
+        _ -> "Your position isn't known."
+      end
+
+    log(state, "here")
+    {Enum.flat_map([here | anchors], &system/1), state}
   end
 
   def run(["neighbour", name | rest], state), do: neighbour(state, name, rest)

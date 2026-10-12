@@ -442,6 +442,24 @@ defmodule BezgelorWorld.Zone.HousingHooks do
     %{state | housing: %{h | edit_mode: edit}}
   end
 
+  # A GM sets a plug's remaining upkeep (`!house decay`): the plot decays in `seconds`.
+  defp handle(state, r, ctx, {:admin_upkeep, index, seconds}) do
+    # (Only the GM chat command sends this: the client's messages can't.)
+    with %{plug_item_id: plug} when plug > 0 <- r.plots[index],
+         true <- Plugs.upkeep(Data.plug(plug)) != nil || {:error, 35} do
+      at = DateTime.utc_now() |> DateTime.add(max(seconds, 0), :second) |> DateTime.truncate(:second)
+      set_plot(state, r, index, %{upkeep_expires_at: at}, ctx.character.name)
+    else
+      {:error, code} ->
+        refuse(ctx, r, code, "upkeep of plot #{index}")
+        state
+
+      _ ->
+        refuse(ctx, r, 35, "upkeep of plot #{index}: no plug with upkeep")
+        state
+    end
+  end
+
   defp handle(state, _r, _ctx, request) do
     Logger.warning("[Housing] unknown request #{inspect(request, limit: 5)}")
     state
@@ -1060,6 +1078,19 @@ defmodule BezgelorWorld.Zone.HousingHooks do
           do: %{guid: e.guid, creature_id: e.creature_id, position: e.position, plug_item_id: h.plug_id, kind: h.kind}
 
     {{:ok, nodes}, state}
+  end
+
+  # A GM repair: the plug's upkeep starts over without its cost (Housing.Admin.repair_plug/2).
+  defp do_call(state, r, {:admin_repair, index}) do
+    with %{plug_item_id: plug} when plug > 0 <- r.plots[index],
+         %{} = row <- Data.plug(plug),
+         at when not is_nil(at) <- HousingPlugs.new_expiry(row, DateTime.utc_now()) do
+      state = set_plot(state, r, index, %{upkeep_expires_at: at}, "admin")
+      Bezgelor.Events.emit(:housing_plug_repaired, %{residence_id: r.id, plug_item_id: plug, plot: index, admin: true})
+      {:ok, state}
+    else
+      _ -> {{:error, :no_upkeep}, state}
+    end
   end
 
   defp do_call(state, _r, :interior), do: {{:ok, Map.get(state.housing, :buffs, %{})}, state}

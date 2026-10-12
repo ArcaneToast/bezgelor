@@ -11,7 +11,8 @@ defmodule BezgelorPortalWeb.Admin.HousingLive do
   GM actions (audited): send an online character into the residence
   (`characters.teleport`, `housing.teleport`), reset it (`housing.manage`,
   `housing.reset`), add decor to its crate (`housing.decor_grant`) or remove a
-  decor (`housing.decor_remove`), set its privacy (`housing.privacy`).
+  decor (`housing.decor_remove`), set its privacy (`housing.privacy`), repair a decayed
+  plug (`housing.plug_repair`).
   """
   use BezgelorPortalWeb, :live_view
 
@@ -48,6 +49,11 @@ defmodule BezgelorPortalWeb.Admin.HousingLive do
   end
 
   def handle_params(_params, _uri, socket), do: {:noreply, load_list(socket)}
+
+  defp upkeep_left({:running, seconds}) do
+    days = div(seconds, 86_400)
+    if days > 0, do: "#{days} d left", else: "#{div(seconds, 3600)} h #{rem(div(seconds, 60), 60)} min left"
+  end
 
   defp view?(socket), do: "housing.view" in socket.assigns.permissions
   defp manage?(socket), do: "housing.manage" in socket.assigns.permissions
@@ -169,6 +175,26 @@ defmodule BezgelorPortalWeb.Admin.HousingLive do
 
       other ->
         {:noreply, assign(socket, notice: {:error, "Can't set privacy: #{inspect(other)}"})}
+    end
+  end
+
+  def handle_event("repair_plug", %{"index" => index}, socket) do
+    with true <- manage?(socket) || {:error, "Needs housing.manage"},
+         %{id: rid} <- socket.assigns.residence,
+         {i, ""} <- Integer.parse(index),
+         :ok <- Portal.repair_residence_plug(rid, i) do
+      Authorization.log_action(
+        socket.assigns.current_account,
+        "housing.plug_repair",
+        "residence",
+        rid,
+        %{plot: i}
+      )
+
+      {:noreply, socket |> load_residence(rid) |> assign(notice: {:ok, "Plot #{i} repaired"})}
+    else
+      {:error, text} when is_binary(text) -> {:noreply, assign(socket, notice: {:error, text})}
+      other -> {:noreply, assign(socket, notice: {:error, "Can't repair: #{inspect(other)}"})}
     end
   end
 
@@ -385,14 +411,29 @@ defmodule BezgelorPortalWeb.Admin.HousingLive do
                 <th>Plot info</th>
                 <th>Plug</th>
                 <th>Build state</th>
+                <th>Upkeep</th>
               </tr>
             </thead>
             <tbody>
-              <tr :for={p <- @residence.plots}>
+              <tr :for={p <- @residence.plots} id={"plot-#{p.index}"}>
                 <td>{p.index}</td>
                 <td>{p.plot_info_id}</td>
                 <td>{if p.plug_item_id > 0, do: "#{p.plug_name} (#{p.plug_item_id})", else: "-"}</td>
                 <td>{p.build_state}</td>
+                <td>
+                  <span :if={p.upkeep == :none}>-</span>
+                  <span :if={match?({:running, _}, p.upkeep)}>{upkeep_left(p.upkeep)}</span>
+                  <span :if={p.upkeep == :decayed} class="text-warning">Needs repair</span>
+                  <button
+                    :if={p.upkeep == :decayed and @manage}
+                    id={"plot-repair-#{p.index}"}
+                    class="btn btn-xs btn-outline ml-2"
+                    phx-click="repair_plug"
+                    phx-value-index={p.index}
+                  >
+                    Repair
+                  </button>
+                </td>
               </tr>
             </tbody>
           </table>

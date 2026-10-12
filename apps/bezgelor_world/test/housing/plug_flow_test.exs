@@ -217,6 +217,31 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
     assert plot(rid).upkeep_expires_at == nil
   end
 
+  test "an item price: the Water Well takes the item the client contributes, from the bags", %{owner: owner, state: state} do
+    Bezgelor.Events.TestHelpers.subscribe([:housing_plug_paid, :housing_refused, :item_removed])
+    {state, key, _pid} = at_home(state, owner)
+    rid = Housing.residence_of(owner.id).id
+    owner_id = owner.id
+    well = 4
+    item = 20_747
+    one = [[1, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]
+
+    # Without the item: refused, nothing built.
+    plug_request(state, rid, well, 1, one)
+    _ = summary(key)
+    assert_receive {:event, :housing_refused, %{residence_id: ^rid, result: 34}}
+    assert plot(rid).plug_item_id != well
+
+    {:ok, _} = BezgelorDb.Inventory.add_item(owner.id, item, 3)
+    plug_request(state, rid, well, 1, one)
+    _ = summary(key)
+
+    assert_receive {:event, :housing_plug_paid, %{character_id: ^owner_id, plug_item_id: ^well, items: [[^item, 1]], credits: 0}}
+    assert_receive {:event, :item_removed, %{character_id: ^owner_id, item_id: ^item, sink: :housing}}
+    assert BezgelorDb.Inventory.count_item(owner.id, item) == 2
+    assert %{plug_item_id: ^well} = plot(rid)
+  end
+
   test "the owner gathers a node; a visitor may not; a neighbour does and the owner is mailed its share", %{owner: owner, visitor: visitor, state: state} do
     Bezgelor.Events.TestHelpers.subscribe([:housing_harvest_shared, :harvest_gathered, :harvest_refused])
     {state, key, pid} = at_home(state, owner)
@@ -270,6 +295,24 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
     Instance.loot_list(pid)
     refute Enum.any?(nodes(key), &(&1.guid == second.guid))
     assert BezgelorDb.Mail.count(owner.id) == mail_before
+  end
+
+  test "!house decay runs a plug out at once; !house here lists the position and the anchors", %{owner: owner, state: state} do
+    Bezgelor.Events.TestHelpers.subscribe([:housing_plug_decayed])
+    {state, key, _pid} = at_home(state, owner)
+    rid = Housing.residence_of(owner.id).id
+
+    {_, state} = Commands.run(["plug", "#{@mining_plot}", "#{@mining_plug}"], state)
+    wait_until(fn -> length(nodes(key)) == 4 end, 3_000)
+
+    {packets, state} = Commands.run(["decay", "#{@mining_plot}", "0"], state)
+    assert [_ | _] = packets
+    assert_receive {:event, :housing_plug_decayed, %{residence_id: ^rid, plot: @mining_plot}}, 3_000
+    assert nodes(key) == []
+    assert plot(rid).upkeep_expires_at != nil
+
+    {packets, _state} = Commands.run(["here"], state)
+    assert length(packets) == 1 + 7
   end
 
   test "a garden set to owner only shuts neighbours out", %{owner: owner, visitor: visitor, state: state} do

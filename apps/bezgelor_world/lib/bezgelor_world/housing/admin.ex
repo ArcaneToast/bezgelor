@@ -12,7 +12,7 @@ defmodule BezgelorWorld.Housing.Admin do
   alias BezgelorData.Housing, as: Data
   alias BezgelorDb.Housing, as: Db
   alias BezgelorWorld.{Housing, Services}
-  alias BezgelorWorld.Housing.Rules
+  alias BezgelorWorld.Housing.{Plugs, Rules}
 
   require Logger
 
@@ -86,7 +86,8 @@ defmodule BezgelorWorld.Housing.Admin do
                 plug_item_id: p.plug_item_id,
                 plug_name:
                   if(p.plug_item_id > 0, do: Data.name(Data.plug(p.plug_item_id)), else: ""),
-                build_state: p.build_state
+                build_state: p.build_state,
+                upkeep: upkeep(p)
               }
             end,
           neighbours:
@@ -186,6 +187,53 @@ defmodule BezgelorWorld.Housing.Admin do
         end
     end
   end
+
+  @doc """
+  A plot's plug upkeep for the portal: `:none` (no plug or no upkeep), `{:running,
+  seconds_left}` or `:decayed` (it needs repair).
+  """
+  @spec upkeep(map()) :: :none | :decayed | {:running, non_neg_integer()}
+  def upkeep(%{plug_item_id: plug} = plot) when plug > 0 do
+    cond do
+      Plugs.upkeep(Data.plug(plug)) == nil -> :none
+      plot.build_state != 1 -> :none
+      match?(%DateTime{}, Map.get(plot, :upkeep_expires_at)) ->
+        left = DateTime.diff(plot.upkeep_expires_at, DateTime.utc_now())
+        if left > 0, do: {:running, left}, else: :decayed
+
+      true ->
+        :none
+    end
+  end
+
+  def upkeep(_plot), do: :none
+
+  @doc """
+  Repair a plot's plug without its upkeep cost (a GM action): the plug's upkeep
+  period starts again. Through the residence's zone when it runs, else in the
+  database.
+  """
+  @spec repair_plug(integer(), non_neg_integer()) :: :ok | {:error, term()}
+  def repair_plug(residence_id, index) do
+    case Housing.call_zone(residence_id, {:admin_repair, index}) do
+      {:error, :not_running} ->
+        with %{} = plot <- safe(fn -> Db.load(residence_id) end) |> plot_of(index),
+             %{} = plug <- Data.plug(plot.plug_item_id),
+             %{seconds: seconds} <- Plugs.upkeep(plug),
+             at = DateTime.utc_now() |> DateTime.add(seconds, :second) |> DateTime.truncate(:second),
+             :ok <- Db.put_plot(residence_id, index, %{upkeep_expires_at: at}) do
+          :ok
+        else
+          _ -> {:error, :no_upkeep}
+        end
+
+      other ->
+        other
+    end
+  end
+
+  defp plot_of(%{plots: plots}, index), do: Enum.find(plots, &(&1.index == index))
+  defp plot_of(_, _), do: nil
 
   @doc "Send an online character (a GM) into a residence, at its entrance, whatever its privacy."
   @spec teleport_into(integer(), integer()) :: :ok | {:error, term()}

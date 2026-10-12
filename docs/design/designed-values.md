@@ -2218,14 +2218,14 @@ are not listed.
   `Housing.Residence.set_wallpaper/3`. Status: designed.
 - **Plugs: house plugs (HousingPlotType 42-45) only on plot 0 (type 42), any
   other plug only on a plot of its own type; offered on the plug vendor unless
-  flagged 0x2; free; built in HousingBuild's pre-delay plus build times
-  (InProgress, then Complete); a build interrupted by an unload is complete on
+  flagged 0x2; built in HousingBuild's pre-delay plus build times
+  (InProgress, then Complete; `config :bezgelor_world, :housing_build_ms` shortens it for tests); a build interrupted by an unload is complete on
   reload; removing plot 0's plug brings the Construction Yard back and crates
-  the plot's decor (ServerHousingCrateAllDecorOnPlot). Repair, upkeep,
-  contributions, harvests, buffs and challenges are stubs.** NF's SetPlug is a
-  TODO and its plug handler empty. Where: `Housing.Rules.plug_fits?/2`,
-  `build_ms/1`, `vendor_plug?/1`, `Zone.HousingHooks.plug_request/5`.
-  Status: designed; plug prices to design with the economy.
+  the plot's decor (ServerHousingCrateAllDecorOnPlot). Prices, upkeep, harvest
+  nodes and buffs are in the entries below; challenge and expedition plugs
+  are still stubs.** NF's SetPlug is a TODO and its plug handler empty. Where:
+  `Housing.Rules.plug_fits?/2`, `build_ms/1`, `vendor_plug?/1`,
+  `Zone.HousingHooks.plug_request/5`. Status: designed.
 - **A plug entity's world is the plug's `worldIdPlug0n` for its facing
   (n = 0..3)**; NF always uses 00. Where: `Zone.HousingHooks.plug_entity/3`.
   Status: designed; client check.
@@ -2256,6 +2256,84 @@ are not listed.
   placed plugs end Complete.** The client keeps a housing world's loading
   screen until each plot's internal state allows it; NF's values are known to
   load. Status: designed; client check (loading screen).
+
+- **Plug prices are the plug's HousingContributionInfo rows, paid in full at
+  placement** (the client shows `tCostRequirements` from the same rows and
+  disables Place when it can't be met): a Money row costs
+  `contributionPointRequirement` copper credits, a Renown row that much renown
+  (CurrencyType 2), an Item row a requirement in points paid with the tier
+  counts the client sends in ClientHousingPlugUpdate's 5 x 5 u32 contributions
+  (`contributionPointValueTier00..04` points per item of `item2IdTier00..04`),
+  taken from the bags first and the supply satchel second; a War Coins row
+  (warplot plugs) can't be paid (Plug_PrereqNotMet 32); too little is
+  Plug_CannotAfford 34. Designed: **the whole price is taken at placement, not
+  contributed over time** (the client has no contribution message for private
+  residences; ClientHousingCommunityDonate 0x04F5 is the community one); **an
+  item slot sent without counts is paid with the first tier**; **no refund on
+  removal**; the GM commands place free; the vendor list's `cost` is the credit
+  total. Where: `Housing.Plugs.cost/1`, `charges/2`, `Housing.PlugPayment`,
+  `Housing.vendor_list/0`. Status: designed; client check (the cost list and
+  the Place button).
+- **Upkeep: a plug with `housingUpkeepTypeEnum` 1 and `upkeepTime` N decays N
+  days after it was built or repaired** (30 days for the mining, relic and
+  thicket plugs; gardens and houses have none). The enum's meaning is not
+  named in the client (the Lua branches on Permanent, Decay, StructurePoints,
+  Timed, Charged, TimedCharged; value 1 with a time and an upkeep cost is read
+  as Decay) and `upkeepTime` is read as days (the Lua formats the plot's
+  `GetTimeRemaining` in seconds). The plot's `upkeep_time` in
+  ServerHousingPlots is the seconds left (0.0 once decayed, the plot then needs
+  repair); a decayed plug's nodes stop; Repair (plug operation 4) is allowed
+  only then, costs the plug's upkeep cost
+  (`housingContributionInfoIdUpkeepCost00..04`) and starts a new period. A
+  finished plug without an expiry (older rows) gets its first period at load.
+  `config :bezgelor_world, :housing_upkeep_seconds` overrides the period.
+  Where: `Housing.Plugs.upkeep/1`, `Zone.HousingPlugs`, migration
+  `20261019090000`. Status: designed; client check (the plot detail panel).
+- **Harvest plug nodes: 4 HarvestUnits (6 for gardens) in a ring of 6 m around
+  the plot's anchor, of the plug tier's gathering creature** (Mining: Iron to
+  Galactium nodes; Relic: Standard to Kinetic relic nodes; Thicket:
+  Azure Ash to Grimgrove trees; Garden: Spirovine and Honeywheat alternating;
+  Elite = tier 5). The client's plug worlds hold the real nodes and no
+  server table has their positions, so the set and the **anchors are designed:
+  plot `i`'s anchor is on an arc 14 m in front of the property entrance, one
+  every 40 degrees** (`config :bezgelor_world, :housing_plot_anchors` overrides
+  one once its real position is known). The nodes use the ordinary harvest
+  flow (yields, XP, 3 to 5 min respawn). Where: `Housing.Plugs.node_spawns/4`,
+  `anchor/3`, `Zone.HousingPlugs`. Status: designed; client check (where the
+  nodes stand relative to the plug).
+- **Who may harvest, and the neighbour split.** The owner, roommates and
+  neighbours may harvest a residence's nodes, a plain visitor may not; a
+  neighbour's yield is divided by the residence's split: harvest 0..4 = owner
+  keeps 100/75/50/25/0 %, garden 0..4 the same and **5 = owner only** (the
+  HousingRemodel dropdowns). **The owner's part is rounded down per item and
+  mailed to the owner** ("Harvest from your plot", system mail), and the
+  harvester gets ServerHousingHarvestItemsSentToOwner (0x04FE). Where:
+  `Zone.HousingPlugs.permit/3`, `harvested/4`, `Housing.Plugs.split/2`.
+  Status: designed (NF: neither exists); client check (the message text).
+- **Interior buffs are a rested bonus.** `spell4IdInteriorBuff` (506 decor) names
+  15 spells of one RestedXpDecorBonus effect (109, a float 0.2 / 0.4 / 0.6 by
+  size, five categories Comfort, Lighting, Aroma, Ambience, Pride). Designed:
+  **all placed decor counts (the tables don't say which is inside); a player
+  inside the house (position x and z below -10,000, the interiors being at
+  about -20,000 to -31,000) has the distinct spells cast on it as lasting
+  passives; per category the best counts, the categories add up (at most
+  3.0); its rested pool grows at the offline rate (5 % of the level's XP span
+  per hour) times 1 + bonus, up to 1.5 levels, checked every 30 s and saved with
+  the character** (the client sees the pool at its next login: it has no live
+  update). There are no plug buffs: the plug rows' provided and prerequisite
+  HousingResource ids are all 0. Where: `Housing.Buffs`, `Zone.HousingBuffs`,
+  `BezgelorProtocol.RestedXp.online_gain/3`
+  (`config :bezgelor_world, :housing_buff_tick_ms`,
+  `:housing_rest_seconds_per_tick`). Status: designed; client check.
+- **Usable decor spawns its `creature2IdActiveProp`** (537 creatures, 684
+  decor) at the decor's position `{1472 + x, y, 1440 + z}` (the placement
+  convention), as a passive creature, and removes it when the decor is crated,
+  destroyed or moved (re-spawned at the new position);
+  ServerHousingAttachUnitToDecorItem (unit id 32 bits: the client reads 32,
+  NF writes 64) tells the client. Display infos are the first display-group
+  entry (`tools/housing/generate_props.py`). ClientHousingPlaceDecor (0x04E6)
+  is logged only: what the client sends it for is unknown. Where:
+  `Zone.HousingProps`, `Housing.Props`. Status: designed; client check.
 
 ## Tradeskills, gathering and crafting
 
