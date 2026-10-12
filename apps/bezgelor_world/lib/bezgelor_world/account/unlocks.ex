@@ -59,6 +59,7 @@ defmodule BezgelorWorld.Account.Unlocks do
           [_] ->
             Logger.info("[Unlock] entry #{entry_id} unlocked", account_id: account_id)
             :telemetry.execute([:bezgelor, :account, :unlock], %{count: 1}, %{entry_id: entry_id})
+            unlocked(account_id, [entry_id])
             {:ok, [%ServerGenericUnlockAccount{entry_id: entry_id}, result(:granted)]}
         end
     end
@@ -83,6 +84,7 @@ defmodule BezgelorWorld.Account.Unlocks do
             {:already, [result(:already_unlocked)]}
 
           fresh ->
+            unlocked(account_id, fresh)
             {:ok, Enum.map(fresh, &%ServerGenericUnlockAccount{entry_id: &1}) ++ [result(:granted)]}
         end
     end
@@ -94,7 +96,32 @@ defmodule BezgelorWorld.Account.Unlocks do
     ids =
       for e <- Store.list(:generic_unlock_entries), e.genericUnlockTypeEnum == type, do: e.id
 
-    account_id |> Db.unlock(ids) |> Enum.map(&%ServerGenericUnlockAccount{entry_id: &1})
+    fresh = Db.unlock(account_id, ids)
+    unlocked(account_id, fresh)
+    Enum.map(fresh, &%ServerGenericUnlockAccount{entry_id: &1})
+  end
+
+  # dye.unlocked (a dye entry) or collection.unlocked on the event stream, per new entry.
+  defp unlocked(account_id, entry_ids) do
+    for id <- entry_ids do
+      case Store.get_generic_unlock_entry(id) do
+        {:ok, %{genericUnlockTypeEnum: @dye}} ->
+          Bezgelor.Events.emit(:dye_unlocked, %{account_id: account_id, character_id: nil, dye_id: id})
+
+        {:ok, entry} ->
+          Bezgelor.Events.emit(:collection_unlocked, %{
+            account_id: account_id,
+            character_id: nil,
+            kind: Map.get(entry, :genericUnlockTypeEnum),
+            id: id
+          })
+
+        _ ->
+          :ok
+      end
+    end
+
+    :ok
   end
 
   @doc "Take an entry away (admin). The client learns of it at the next login."

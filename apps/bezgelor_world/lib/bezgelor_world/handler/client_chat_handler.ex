@@ -53,6 +53,14 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
         unit_id: state.session_data[:entity_guid] || 0
       })
 
+    # gm.command on the event stream: the verb only, never the arguments' text.
+    Bezgelor.Events.emit(:gm_command, %{
+      character_id: state.session_data[:character_id],
+      account_id: state.session_data[:account_id],
+      command: command |> String.split() |> List.first(),
+      allowed: allowed?(state)
+    })
+
     {packets, state} = command(command, state)
     {:reply_multi_world_encrypted, [{:server_chat_accept, accept} | packets], state}
   end
@@ -184,7 +192,15 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
   end
 
   defp accept(chat, player, state) do
-    Social.telemetry(:chat_line, %{count: 1}, %{channel: chat.channel_type})
+    # chat.message on the event stream: the channel and length, never the text.
+    Bezgelor.Events.emit(:chat_message, %{
+      character_id: player.character_id,
+      account_id: player[:account_id],
+      channel: chat.channel_type,
+      chat_id: chat.chat_id,
+      length: String.length(chat.message || ""),
+      recipient_kind: recipient_kind(chat.channel_type)
+    })
 
     packet =
       packet(%ServerChatAccept{
@@ -196,6 +212,11 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
 
     {:reply_multi_world_encrypted, [packet], state}
   end
+
+  defp recipient_kind(@party_channel), do: :group
+  defp recipient_kind(channel) when channel in @local_channels, do: :nearby
+  defp recipient_kind(@zone_channel), do: :zone
+  defp recipient_kind(_), do: :channel
 
   # ServerChatResult: the client prints its own wording of the result.
   defp refuse(chat, reason, state) do
@@ -230,6 +251,12 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
 
       ["currency" | args] ->
         if allowed?(state), do: currency(args, state), else: denied(state)
+
+      # The event stream's debug tier (F12): BezgelorWorld.EventStreamCommands.
+      ["events" | args] ->
+        if allowed?(state),
+          do: reply(state, BezgelorWorld.EventStreamCommands.run(args, state.session_data)),
+          else: denied(state)
 
       ["mount" | args] ->
         if allowed?(state), do: mount(args, state), else: denied(state)
@@ -384,7 +411,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
          character_id when is_integer(character_id) <- state.session_data[:character_id],
          model = BezgelorWorld.Inventory.load(character_id),
          {:ok, model} <- BezgelorWorld.Inventory.create(model, item_id, count, :player_requested),
-         {:ok, packets} <- BezgelorWorld.Inventory.commit(model) do
+         {:ok, packets} <- BezgelorWorld.Inventory.commit(model, reason: :gm) do
       zone_cast(state, &Instance.items_changed(&1, &2, [item_id]))
 
       {Enum.map(packets, &{&1.__struct__.opcode(), encode(&1)}) ++
@@ -403,6 +430,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
     with {n, ""} when n > 0 <- Integer.parse(amount),
          character_id when is_integer(character_id) <- state.session_data[:character_id],
          {:ok, currency} <- BezgelorDb.Inventory.modify_currency(character_id, :gold, n) do
+      BezgelorWorld.EconomyEvents.currency(character_id, 1, n, currency.gold, :gm)
       update = ServerCombatReward.currency(1, currency.gold)
       {[{:server_combat_reward, encode(update)}] ++ system("Added #{n} credits."), state}
     else
@@ -640,7 +668,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
   end
 
   defp start_teleport(state, location) do
-    case Teleport.teleport_to(state, location) do
+    case Teleport.teleport_to(state, Map.put(location, :source, :gm)) do
       {:ok, packets, state} ->
         {packets, state}
 

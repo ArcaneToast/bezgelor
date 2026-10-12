@@ -123,6 +123,19 @@ config :bezgelor_world,
 #   pinata_lifetime_ms: 180_000,
 #   tiers: %{standard: %{junk: 0.65, gear: [{5, 0.0005}, {4, 0.006}, {3, 0.04}]}}
 
+# The game event stream (foundation F12, docs/plans/2026-10-11-event-stream.md and
+# docs/research/2026-10-11-event-stream.md). Retention: tiers 1 and 2 forever, the
+# debug tier 14 days, raw IPs 30 days (the salted hash forever).
+config :bezgelor_events,
+  sink: Bezgelor.Events.Sink.Postgres,
+  buffer: [max_pending: 50_000, batch_size: 500, flush_ms: 1_000],
+  rollup_flush_ms: 10_000,
+  debug_retention_days: 14,
+  debug_default_hours: 24,
+  raw_ip_days: 30,
+  partition_months_ahead: 2,
+  maintenance: true
+
 # Import environment specific config. This must remain at the bottom
 # of this file so it overrides the configuration defined above.
 import_config "#{config_env()}.exs"

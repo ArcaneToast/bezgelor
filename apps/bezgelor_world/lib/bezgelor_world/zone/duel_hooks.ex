@@ -382,7 +382,14 @@ defmodule BezgelorWorld.Zone.DuelHooks do
 
   defp event(state, :started, s) do
     log(:info, "#{s.challenger_name} vs #{s.opponent_name}: fight", s, state)
-    telemetry(:started, %{count: 1}, s, state)
+
+    Bezgelor.Events.emit(:duel_started, %{
+      character_id: s.challenger_id,
+      participant_character_ids: [s.opponent_id],
+      duel_id: s.id,
+      world_id: state.zone_id,
+      instance_id: state.instance_id
+    })
   end
 
   defp event(state, :left_area, s) do
@@ -399,10 +406,30 @@ defmodule BezgelorWorld.Zone.DuelHooks do
       end
 
     log(:info, text, s, state)
-    telemetry(:finished, %{count: 1, duration_ms: s.duration_ms}, s, state)
+    duel_finished(state, s)
 
     # Duels that got as far as the countdown go in the history.
     if s.phase in [:countdown, :active], do: record(state, s)
+  end
+
+  # duel.finished on the event stream: the winner is the actor (none when cancelled).
+  defp duel_finished(state, s) do
+    ids = %{s.challenger => s.challenger_id, s.opponent => s.opponent_id}
+    winner = s.winner && Map.get(ids, s.winner)
+    loser = s.loser && Map.get(ids, s.loser)
+
+    Bezgelor.Events.emit(:duel_finished, %{
+      character_id: winner,
+      participant_character_ids: [s.challenger_id, s.opponent_id],
+      loser_character_id: loser,
+      duel_id: s.id,
+      reason: s.reason,
+      cause: s.cause,
+      phase: s.phase,
+      duration_ms: s.duration_ms,
+      world_id: state.zone_id,
+      instance_id: state.instance_id
+    })
   end
 
   defp record(state, s) do

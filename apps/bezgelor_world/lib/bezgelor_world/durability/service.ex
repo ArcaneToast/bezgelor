@@ -74,11 +74,12 @@ defmodule BezgelorWorld.Durability.Service do
             "#{percent}% (#{reason})"
         )
 
-        :telemetry.execute(
-          [:bezgelor, :durability, :lost],
-          %{items: length(changes), percent: percent},
-          %{character_id: character_id, reason: reason}
-        )
+        Bezgelor.Events.emit(:durability_lost, %{
+          character_id: character_id,
+          items: length(changes),
+          percent: percent,
+          reason: reason
+        })
 
         packets = for {item, _old, new} <- changes, do: update_packet(item.id, new)
 

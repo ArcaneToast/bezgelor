@@ -1141,7 +1141,7 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
         zone_id: state.zone_id
       )
 
-      send(c, {:teleport_to, location})
+      send(c, {:teleport_to, Map.put(location, :source, :script)})
     end
 
     state

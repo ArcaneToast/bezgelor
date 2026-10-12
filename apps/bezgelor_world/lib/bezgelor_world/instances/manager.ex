@@ -246,7 +246,13 @@ defmodule BezgelorWorld.Instances.Manager do
       ref = Process.monitor(connection)
       dir = Directory.entered(state.dir, key, character_id, connection)
       Logger.info("[Instance] character #{character_id} entered #{inspect(key)}")
-      :telemetry.execute([:bezgelor, :instance, :entered], %{count: 1}, %{world_id: elem(key, 0), instance_id: elem(key, 1)})
+      Bezgelor.Events.emit(:instance_entered, %{
+        character_id: character_id,
+        world_id: elem(key, 0),
+        instance_id: elem(key, 1),
+        kind: get_in(state.dir.instances, [key, Access.key(:kind)]),
+        difficulty: get_in(state.dir.instances, [key, Access.key(:difficulty)])
+      })
       {:noreply, %{state | dir: dir, monitors: Map.put(state.monitors, ref, {key, character_id})}}
     else
       Logger.warning("[Instance] character #{character_id} entered unknown instance #{inspect(key)}")
@@ -288,6 +294,15 @@ defmodule BezgelorWorld.Instances.Manager do
             end)
 
             Logger.info("[Instance] character #{cid} saved to #{inspect(key)} until #{expires_at}")
+
+            Bezgelor.Events.emit(:instance_lockout, %{
+              character_id: cid,
+              world_id: instance.world_id,
+              instance_id: instance.instance_id,
+              encounter: encounter,
+              difficulty: instance.difficulty,
+              expires_at: expires_at
+            })
           end
 
           :telemetry.execute([:bezgelor, :instance, :lockout], %{count: map_size(instance.occupants)}, %{
@@ -370,7 +385,12 @@ defmodule BezgelorWorld.Instances.Manager do
   defp player_left(state, key, character_id, reason) do
     if Directory.alive?(state.dir, key) do
       Logger.info("[Instance] character #{character_id} left #{inspect(key)} (#{reason})")
-      :telemetry.execute([:bezgelor, :instance, :left], %{count: 1}, %{world_id: elem(key, 0), reason: reason})
+      Bezgelor.Events.emit(:instance_left, %{
+        character_id: character_id,
+        world_id: elem(key, 0),
+        instance_id: elem(key, 1),
+        reason: reason
+      })
     end
 
     %{state | dir: Directory.left(state.dir, key, character_id, now())}

@@ -455,16 +455,30 @@ defmodule BezgelorDb.Authorization do
   @spec log_action(Account.t(), String.t(), String.t() | nil, integer() | nil, map(), String.t() | nil) ::
           {:ok, AdminAuditLog.t()} | {:error, Ecto.Changeset.t()}
   def log_action(admin, action, target_type \\ nil, target_id \\ nil, details \\ %{}, ip_address \\ nil) do
-    %AdminAuditLog{}
-    |> AdminAuditLog.changeset(%{
-      admin_account_id: admin.id,
-      action: action,
-      target_type: target_type,
-      target_id: target_id,
-      details: details,
-      ip_address: ip_address
-    })
-    |> Repo.insert()
+    result =
+      %AdminAuditLog{}
+      |> AdminAuditLog.changeset(%{
+        admin_account_id: admin.id,
+        action: action,
+        target_type: target_type,
+        target_id: target_id,
+        details: details,
+        ip_address: ip_address
+      })
+      |> Repo.insert()
+
+    # The event stream mirrors the audit log as admin.action (Bezgelor.Events.AuditBridge
+    # turns this into an emit; this app sits below the stream and cannot call it).
+    with {:ok, _entry} <- result do
+      :telemetry.execute([:bezgelor, :admin, :audit], %{count: 1}, %{
+        admin_account_id: admin.id,
+        action: action,
+        target_type: target_type,
+        target_id: target_id
+      })
+    end
+
+    result
   end
 
   @doc """

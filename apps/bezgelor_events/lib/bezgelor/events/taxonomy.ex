@@ -1,0 +1,321 @@
+defmodule Bezgelor.Events.Taxonomy do
+  @moduledoc """
+  Every event type the game emits, in one place (foundation F12). There is no
+  other list: `Bezgelor.Events.emit/2` refuses a name that is not here, the
+  `:telemetry` event it fires is derived from the type, and the portal's
+  filters, the player view and the catalogue in
+  `docs/research/2026-10-11-event-stream.md` are generated from it.
+
+  ## An entry
+
+      {name, type, category, tier, opts}
+
+  - `name`: the atom passed to `emit/2` (`:quest_completed`).
+  - `type`: `"<feature>.<event>"` (`"quest.completed"`), stored in the row.
+    The `:telemetry` event is `[:bezgelor, :<feature>, :<event>]`, which is
+    F9's naming convention, so F9's metrics and handlers subscribe to the
+    same names.
+  - `category`: the classification of the design: `:session`, `:character`,
+    `:progression`, `:combat`, `:economy`, `:social`, `:content`,
+    `:collection`, `:system`.
+  - `tier`:
+    - `:event`: one `game_events` row per occurrence, kept forever;
+    - `:rollup`: high-frequency activity; never a row of its own, summed per
+      minute into `event_rollups` (forever). With a character in the
+      attributes and that character's debug toggle on, also a
+      `game_events_debug` row;
+    - `:debug`: only written while the character's (or the global) debug
+      toggle is on, to `game_events_debug` (14 days).
+  - `opts`:
+    - `:subject`: the kind of the thing acted on; the attribute
+      `<subject>_id` fills the `subject_type`/`subject_id` columns
+      (`subject: :quest` takes `quest_id`).
+    - `:visibility`: `:player` (default) when the actor or a participant may
+      see the event in their own portal page and export; `:admin` for
+      staff-only types (moderation, abuse, audit, system, technical).
+    - `:rollup`: for `:rollup` types, `kind` (`:counter`: count and integer
+      sums, updated lock-free by the emitter; `:gauge`: samples, with min,
+      max and mean per minute), `scopes` (`:character`, `:zone`, `:global`)
+      and `fields` (the measured attributes; `[]` counts occurrences).
+    - `:doc`: what it means and the attributes it carries.
+
+  Version: `version/0` is the schema version stamped on every row (`v`).
+  Bump it when an existing type changes the meaning of its attributes; add
+  new types freely.
+  """
+
+  @version 1
+
+  @categories ~w(session character progression combat economy social content collection system)a
+
+  # credo:disable-for-next-line
+  @entries [
+    # ---- session -------------------------------------------------------------------------
+    {:session_connected, "session.connected", :session, :event,
+     visibility: :admin, doc: "A client TCP connection was accepted. `server` (auth, realm, world), `ip`."},
+    {:session_login, "session.login", :session, :event,
+     doc: "An account logged in with its password at the auth server (STS). `server`, `ip`. (The realm and world token hand-overs are not separate logins; their failures are `session.login_failed`.)"},
+    {:session_login_failed, "session.login_failed", :session, :event,
+     visibility: :admin, doc: "A login was refused. `server`, `reason`, `email_hash` when the account is unknown, `ip`."},
+    {:session_world_entered, "session.world_entered", :session, :event,
+     doc: "A character entered the world (character select, or a relog). `level`, location columns."},
+    {:session_logout, "session.logout", :session, :event,
+     doc: "A character left the world. `reason` (logout, disconnect, kick, timeout), `played_s` (this session)."},
+    {:session_disconnected, "session.disconnected", :session, :event,
+     visibility: :admin, doc: "A world connection closed. `reason`, `duration_s`, `packets_in`."},
+    {:session_zone_changed, "session.zone_changed", :session, :event,
+     doc: "A character moved to another map. `from_world_id`; the location columns are the destination."},
+    {:session_teleported, "session.teleported", :session, :event,
+     doc: "A teleport. `kind` (gm, recall, portal, spell, taxi, instance), `from_world_id`, destination in the location columns."},
+    {:taxi_flight, "taxi.flight", :session, :event,
+     subject: :taxi_node, doc: "A taxi flight bought. `taxi_node_id` is the origin; `destination`, `cost`, `kind`."},
+    {:instance_entered, "instance.entered", :session, :event,
+     doc: "A character entered an instanced map. `kind`, `difficulty`, location columns."},
+    {:instance_left, "instance.left", :session, :event, doc: "A character left an instanced map. `reason`."},
+
+    # ---- character -----------------------------------------------------------------------
+    {:character_created, "character.created", :character, :event,
+     doc: "A character was created. `race`, `class`, `sex`, `faction`, `path`, `name`."},
+    {:character_deleted, "character.deleted", :character, :event, doc: "A character was deleted. `level`, `name`."},
+    {:character_renamed, "character.renamed", :character, :event, doc: "A character was renamed. `from`, `to`."},
+    {:character_level_up, "character.level_up", :character, :event, doc: "A character reached a level. `level`, `from`."},
+    {:path_changed, "path.changed", :character, :event, doc: "The active path changed. `path`, `from`."},
+    {:ability_spec_switch, "ability.spec_switch", :character, :event,
+     doc: "The active action set (LAS spec) changed. `spec`."},
+    {:ability_committed, "ability.committed", :character, :event,
+     doc: "Ability tiers and AMPs were committed. `spec`, `tiers`, `amps`, `added`, `removed`."},
+
+    # ---- progression ---------------------------------------------------------------------
+    {:quest_accepted, "quest.accepted", :progression, :event, subject: :quest, doc: "A quest was accepted."},
+    {:quest_completed, "quest.completed", :progression, :event,
+     subject: :quest, doc: "A quest was turned in. `xp`, `credits` (rewards)."},
+    {:quest_abandoned, "quest.abandoned", :progression, :event, subject: :quest, doc: "A quest was abandoned."},
+    {:achievement_completed, "achievement.completed", :progression, :event,
+     subject: :achievement, doc: "An achievement was completed. `points`."},
+    {:title_granted, "title.granted", :progression, :event, subject: :title, doc: "A title was granted. `source`."},
+    {:title_revoked, "title.revoked", :progression, :event, subject: :title, doc: "A title was removed or expired."},
+    {:reputation_changed, "reputation.changed", :progression, :event,
+     subject: :faction, doc: "Reputation with a faction changed. `amount` (delta), `total`, `source`."},
+    {:path_mission_completed, "path.mission_completed", :progression, :event,
+     subject: :path_mission, doc: "A path mission was completed. `path`, `mission_type`."},
+    {:path_level_up, "path.level_up", :progression, :event, doc: "A path level was reached. `path`, `level`."},
+    {:datacube_found, "datacube.found", :progression, :event,
+     subject: :datacube, doc: "A datacube or journal volume (part) was found. `kind`, `complete`, `progress`."},
+    {:zone_map_completed, "zone.map_completed", :progression, :event,
+     subject: :map_zone, doc: "A character revealed the whole map of a zone (exploration)."},
+    {:zone_entered, "zone.entered", :progression, :event,
+     doc: "A character entered a sub-zone (WorldZone; the `world_zone_id` column). `parents` (the enclosing zones)."},
+
+    # ---- combat (outcomes) ---------------------------------------------------------------
+    {:combat_kill, "combat.kill", :combat, :event,
+     subject: :creature,
+     doc:
+       "A creature died to players. The actor is the killing blow's player (if any); `participant_character_ids` are every credited character (threat list and group). `level`, `faction`, `group_id`."},
+    {:combat_death, "combat.death", :combat, :event,
+     doc: "A player died. `killer_type` (creature, player, environment, script), `killer_id`."},
+    {:combat_resurrected, "combat.resurrected", :combat, :event,
+     doc: "A dead player came back. `method` (here, holocrypt, spell, gm)."},
+    {:duel_started, "duel.started", :combat, :event,
+     subject: :duel, doc: "A duel started. Participants are both duellists."},
+    {:duel_finished, "duel.finished", :combat, :event,
+     subject: :duel,
+     doc: "A duel ended. The actor is the winner (none on a draw); `loser_id`, `reason`, `duration_ms`."},
+    {:encounter_phase, "encounter.phase", :combat, :event,
+     doc: "A scripted encounter changed phase. `name`, `phase` (the location columns: where)."},
+    {:encounter_defeated, "encounter.defeated", :combat, :event, doc: "A scripted encounter (boss) was defeated. `name`."},
+    {:encounter_reset, "encounter.reset", :combat, :event, doc: "A scripted encounter reset (a wipe or leash). `name`."},
+    {:encounter_enrage, "encounter.enrage", :combat, :event, doc: "A scripted encounter enraged. `name`."},
+
+    # ---- combat (per-minute rollups) -----------------------------------------------------
+    {:combat_cast, "combat.cast", :combat, :rollup,
+     subject: :spell4,
+     rollup: [kind: :counter, scopes: [:character, :zone, :global], fields: []],
+     doc: "A player cast a spell (client request accepted). Debug rows carry `spell4_id`, `target`."},
+    {:combat_damage_dealt, "combat.damage_dealt", :combat, :rollup,
+     rollup: [kind: :counter, scopes: [:character, :zone, :global], fields: [:amount]],
+     doc: "Damage a player dealt (overkill excluded). Debug rows carry `target_type`, `target_id`, `spell4_id`."},
+    {:combat_damage_taken, "combat.damage_taken", :combat, :rollup,
+     rollup: [kind: :counter, scopes: [:character, :zone, :global], fields: [:amount]],
+     doc: "Damage a player took. Debug rows carry `source_type`, `source_id`."},
+    {:combat_healing, "combat.healing", :combat, :rollup,
+     rollup: [kind: :counter, scopes: [:character, :zone, :global], fields: [:amount]],
+     doc: "Healing a player received (effective)."},
+
+    # ---- economy -------------------------------------------------------------------------
+    {:currency_changed, "currency.changed", :economy, :event,
+     subject: :currency,
+     doc:
+       "A character's or account's currency changed. `amount` (signed), `balance`, `source` (gains: loot, quest, vendor_sell, mail, admin, refund, ...) or `sink` (costs: vendor_buy, repair, mail_postage, cod, bank_slot, taxi, respec, ...)."},
+    {:item_acquired, "item.acquired", :economy, :event,
+     subject: :item, doc: "Items entered a character's inventory. `amount` (count), `source` (loot, quest, vendor, mail, admin, ...)."},
+    {:item_removed, "item.removed", :economy, :event,
+     subject: :item, doc: "Items left a character's inventory. `amount` (count), `sink` (vendor, destroy, mail, consumed, ...)."},
+    {:repair_done, "repair.done", :economy, :event, doc: "Items repaired at a vendor. `amount` (copper), `items`."},
+    {:bank_slot_bought, "bank.slot_bought", :economy, :event, doc: "A bank bag slot bought. `amount` (copper), `slot`."},
+    {:durability_lost, "durability.lost", :economy, :event, doc: "Equipped items lost durability on death. `percent`, `items`."},
+
+    # ---- social --------------------------------------------------------------------------
+    {:friend_added, "friend.added", :social, :event, doc: "A friendship was made. The other character is a participant."},
+    {:friend_removed, "friend.removed", :social, :event, doc: "A friendship was removed."},
+    {:group_joined, "group.joined", :social, :event, subject: :group, doc: "A character joined a group. `size`."},
+    {:group_left, "group.left", :social, :event, subject: :group, doc: "A character left a group. `reason`."},
+    {:guild_created, "guild.created", :social, :event,
+     subject: :guild, doc: "A guild or circle was registered. The founder is the actor. `type` (GuildType)."},
+    {:guild_joined, "guild.joined", :social, :event, doc: "A character joined a guild or circle (or founded it). `type`."},
+    {:guild_left, "guild.left", :social, :event,
+     subject: :guild, doc: "A character left a guild or circle. `reason` (quit, kicked, admin), `type`."},
+    {:guild_disbanded, "guild.disbanded", :social, :event,
+     subject: :guild, doc: "A guild or circle was disbanded. Participants are its members. `type`."},
+    {:mail_sent, "mail.sent", :social, :event,
+     subject: :mail,
+     doc: "A mail was sent. `kind` (player, system, admin), `credits`, `items`, `cod`. The recipient is a participant."},
+    {:mail_taken, "mail.taken", :social, :event, subject: :mail, doc: "Mail attachments taken. `credits`, `items`."},
+    {:chat_message, "chat.message", :social, :event,
+     doc: "A chat line was accepted. `channel`, `length`, `recipient_kind` (channel, character, group, guild). Never the text."},
+    {:social_emote, "social.emote", :social, :event,
+     subject: :creature, doc: "An emote aimed at a creature. `emote_id`."},
+    {:social_mute, "social.mute", :social, :event,
+     visibility: :admin, doc: "A character was muted. `by`, `duration_s`, `reason`."},
+    {:social_unmute, "social.unmute", :social, :event, visibility: :admin, doc: "A mute was lifted. `by`."},
+
+    # ---- content -------------------------------------------------------------------------
+    {:public_event_joined, "public_event.joined", :content, :event,
+     subject: :public_event, doc: "A character joined a public event."},
+    {:public_event_finished, "public_event.finished", :content, :event,
+     subject: :public_event, doc: "A public event ended for a character. `tier` (medal 0-3), `outcome`."},
+    {:challenge_completed, "challenge.completed", :content, :event,
+     subject: :challenge, doc: "A challenge was completed. `tier` (medal), `first_gold`."},
+    {:loot_roll, "loot.roll", :content, :event,
+     subject: :item,
+     doc: "A need/greed roll resolved. The actor is the winner (none if all passed); participants are every roller. `rolls`, `mode`."},
+    {:instance_lockout, "instance.lockout", :content, :event, doc: "A character got an instance lockout. `encounter`, `expires_at`."},
+
+    # ---- collection ----------------------------------------------------------------------
+    {:mount_unlocked, "mount.unlocked", :collection, :event, subject: :spell4, doc: "A mount was unlocked."},
+    {:mount_summoned, "mount.summoned", :collection, :event, subject: :spell4, doc: "A mount was summoned."},
+    {:pet_unlocked, "pet.unlocked", :collection, :event, subject: :spell4, doc: "A vanity pet was unlocked."},
+    {:pet_summoned, "pet.summoned", :collection, :event, subject: :creature, doc: "A vanity pet was summoned."},
+    {:costume_saved, "costume.saved", :collection, :event, doc: "A costume slot was saved. `slot`, `cost`."},
+    {:dye_unlocked, "dye.unlocked", :collection, :event, subject: :dye, doc: "A dye colour was learned."},
+    {:collection_unlocked, "collection.unlocked", :collection, :event,
+     doc: "Another collectable unlocked (pet flair, generic unlock). `kind`, `id`."},
+
+    # ---- system --------------------------------------------------------------------------
+    {:server_started, "server.started", :system, :event, visibility: :admin, doc: "A server started. `server`, `version`."},
+    {:server_stopped, "server.stopped", :system, :event, visibility: :admin, doc: "A server stopped. `server`, `reason`."},
+    {:zone_started, "zone.started", :system, :event, visibility: :admin, doc: "A zone instance process started. `kind`."},
+    {:zone_stopped, "zone.stopped", :system, :event,
+     visibility: :admin, doc: "A zone instance process stopped. `reason`, `uptime_s`."},
+    {:script_error, "script.error", :system, :event, visibility: :admin, doc: "A zone script hook raised. `module`, `hook`."},
+    {:alert_raised, "alert.raised", :system, :event,
+     visibility: :admin, doc: "An F9 alert started firing (including abuse detectors). `rule`, `severity`, `message`, `key`."},
+    {:alert_cleared, "alert.cleared", :system, :event, visibility: :admin, doc: "An alert stopped firing. `rule`."},
+    {:packet_unhandled, "packet.unhandled", :system, :event,
+     visibility: :admin, doc: "A client message with no handler. `opcode`, `server`."},
+    {:admin_action, "admin.action", :system, :event,
+     visibility: :admin,
+     doc: "A portal admin action (the audit log's twin). `action`, `target_type`, `target_id`; the actor account is the admin."},
+    {:gm_command, "gm.command", :system, :event,
+     visibility: :admin, doc: "A GM chat command was run. `command` (the verb only), `allowed`."},
+
+    # ---- system (per-minute performance rollups; same names as F9's polled events) -------
+    {:zone_population, "zone.population", :system, :rollup,
+     visibility: :admin,
+     rollup: [
+       kind: :gauge,
+       scopes: [:zone],
+       fields: [:players, :creatures, :queue_len, :tick_p50_ms, :tick_p95_ms, :tick_max_ms]
+     ],
+     doc: "Per zone instance, sampled every 10 s by F9's poller."},
+    {:world_online, "world.online", :system, :rollup,
+     visibility: :admin,
+     rollup: [kind: :gauge, scopes: [:global], fields: [:players, :zones]],
+     doc: "Players online and running zone instances."},
+    {:connection_queues, "connection.queues", :system, :rollup,
+     visibility: :admin,
+     rollup: [kind: :gauge, scopes: [:global], fields: [:count, :total, :max]],
+     doc: "World connection send queues (mailbox lengths)."},
+    {:packet_totals, "packet.totals", :system, :rollup,
+     visibility: :admin,
+     rollup: [kind: :gauge, scopes: [:global], fields: [:packets, :bytes]],
+     doc: "Packets and bytes sent since start (monotonic: a minute's traffic is the difference of maxima)."},
+    {:vm_system, "vm.system", :system, :rollup,
+     visibility: :admin,
+     rollup: [kind: :gauge, scopes: [:global], fields: [:memory_mb, :process_count, :run_queue, :ets_tables]],
+     doc: "BEAM numbers."},
+
+    # ---- debug tier (only while toggled on) ----------------------------------------------
+    {:debug_position, "debug.position", :system, :debug,
+     doc: "A position sample (every 2 s while moving). `x`, `y`, `z`, `rotation`."},
+    {:debug_packet, "debug.packet", :system, :debug, doc: "A client message received. `opcode`, `bytes`."}
+  ]
+
+  @by_name Map.new(@entries, fn {name, type, category, tier, opts} ->
+             [feature, event] = String.split(type, ".", parts: 2)
+             subject = Keyword.get(opts, :subject)
+
+             {name,
+              %{
+                name: name,
+                type: type,
+                category: category,
+                tier: tier,
+                subject: subject && Atom.to_string(subject),
+                subject_key: subject && String.to_atom("#{subject}_id"),
+                visibility: Keyword.get(opts, :visibility, :player),
+                rollup: opts |> Keyword.get(:rollup) |> then(&(&1 && Map.new(&1))),
+                telemetry: [:bezgelor, String.to_atom(feature), String.to_atom(event)],
+                doc: Keyword.fetch!(opts, :doc)
+              }}
+           end)
+
+  if map_size(@by_name) != length(@entries), do: raise("duplicate event names in the taxonomy")
+
+  types = Enum.map(@entries, &elem(&1, 1))
+  if length(Enum.uniq(types)) != length(types), do: raise("duplicate event types in the taxonomy")
+
+  for {_, _, category, _, _} <- @entries, category not in @categories,
+      do: raise("unknown category #{inspect(category)}")
+
+  @by_type Map.new(@by_name, fn {_name, entry} -> {entry.type, entry} end)
+
+  @doc "The schema version stamped on every row."
+  @spec version() :: pos_integer()
+  def version, do: @version
+
+  @doc "The categories, in the order of the design."
+  @spec categories() :: [atom()]
+  def categories, do: @categories
+
+  @doc "The entry for an event name, or `nil`."
+  @spec fetch(atom()) :: map() | nil
+  def fetch(name), do: Map.get(@by_name, name)
+
+  @doc "The entry for a stored type string, or `nil`."
+  @spec by_type(String.t()) :: map() | nil
+  def by_type(type), do: Map.get(@by_type, type)
+
+  @doc "Every entry, in the order of the catalogue."
+  @spec all() :: [map()]
+  def all, do: Enum.map(@entries, fn {name, _, _, _, _} -> Map.fetch!(@by_name, name) end)
+
+  @doc "Every event name."
+  @spec names() :: [atom()]
+  def names, do: Enum.map(@entries, &elem(&1, 0))
+
+  @doc "The types of a tier (`:event`, `:rollup`, `:debug`)."
+  @spec types(atom()) :: [String.t()]
+  def types(tier), do: for(e <- all(), e.tier == tier, do: e.type)
+
+  @doc "The tier-1 types a player may see in their own view (`visibility: :player`)."
+  @spec player_types() :: [String.t()]
+  def player_types, do: for(e <- all(), e.tier == :event, e.visibility == :player, do: e.type)
+
+  @doc "The `:telemetry` event names of every entry (F9's handlers attach to these)."
+  @spec telemetry_events() :: [[atom()]]
+  def telemetry_events, do: Enum.map(all(), & &1.telemetry)
+
+  @doc "The `:telemetry` event name of an event name (raises on an unknown one)."
+  @spec telemetry_event(atom()) :: [atom()]
+  def telemetry_event(name), do: Map.fetch!(@by_name, name).telemetry
+end

@@ -17,7 +17,7 @@ defmodule BezgelorWorld.Zone.PlayerChallenges do
 
   alias BezgelorCore.{Entity, EntityId}
   alias BezgelorProtocol.{Connection, PacketWriter}
-  alias BezgelorWorld.{Challenge, Progress}
+  alias BezgelorWorld.Challenge
   alias BezgelorWorld.Group.Manager, as: Groups
   alias BezgelorWorld.PublicEvent.Rewards
   alias BezgelorWorld.Quest.Relations
@@ -261,12 +261,15 @@ defmodule BezgelorWorld.Zone.PlayerChallenges do
     level = (state.entities[guid] && state.entities[guid].level) || 1
     class = state.player_info |> Map.get(guid, %{}) |> Map.get(:character, %{}) |> Map.get(:class)
     actions = Rewards.for_challenge(tiers, level) ++ Rewards.loot(:challenge, tiers, level, class)
-    Progress.publish(p && p.character_id, {:challenge, id, tiers, first_gold?})
-
-    :telemetry.execute([:bezgelor, :challenge, :completed], %{count: 1, tiers: tiers}, %{
-      challenge_id: id,
-      zone_id: state.zone_id
-    })
+    if p,
+      do:
+        Bezgelor.Events.emit(:challenge_completed, %{
+          character_id: p.character_id,
+          challenge_id: id,
+          tiers: tiers,
+          first_gold: first_gold?,
+          world_id: state.zone_id
+        })
 
     effect.(state, {:reward, guid, actions})
   end

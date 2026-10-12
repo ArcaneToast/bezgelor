@@ -80,6 +80,7 @@ defmodule BezgelorWorld.Appearance.Costumes do
       {:ok, costume, charged, effects} ->
         Logger.info("[Costume] costume #{request.index} saved", character_id: character.id)
         telemetry(:saved, %{charged: charged_amount(charged)})
+        Bezgelor.Events.emit(:costume_saved, %{character_id: character.id, slot: request.index, cost: charged_amount(charged)})
 
         {charged_packets(charged) ++
            [
@@ -254,6 +255,8 @@ defmodule BezgelorWorld.Appearance.Costumes do
   defp charge(ctx, credits, false) do
     case Inventory.modify_currency(ctx.character.id, :gold, -credits) do
       {:ok, currency} ->
+        BezgelorWorld.EconomyEvents.currency(ctx.character.id, 1, -credits, currency.gold, :dye)
+
         {:ok, {:credits, credits, [BezgelorProtocol.Packets.World.ServerCombatReward.currency(1, currency.gold)]},
          [:currency_changed]}
 
@@ -396,7 +399,10 @@ defmodule BezgelorWorld.Appearance.Costumes do
       {:ok, []}
     else
       case Inventory.modify_currency(ctx.character.id, :gold, -cost) do
-        {:ok, currency} -> {:ok, [BezgelorProtocol.Packets.World.ServerCombatReward.currency(1, currency.gold)]}
+        {:ok, currency} ->
+          BezgelorWorld.EconomyEvents.currency(ctx.character.id, 1, -cost, currency.gold, :costume)
+          {:ok, [BezgelorProtocol.Packets.World.ServerCombatReward.currency(1, currency.gold)]}
+
         {:error, :insufficient_funds} -> {:error, :insufficient_credits}
         {:error, _} -> {:error, :unknown_failure}
       end

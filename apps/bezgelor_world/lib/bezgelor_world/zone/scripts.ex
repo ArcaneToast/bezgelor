@@ -244,11 +244,13 @@ defmodule BezgelorWorld.Zone.Scripts do
       zone_id: zone.zone_id
     )
 
-    :telemetry.execute([:bezgelor, :script, :error], %{count: 1}, %{
+    Bezgelor.Events.emit(:script_error, %{
+      character_id: nil,
       module: instance.module,
       name: instance.name,
       hook: where,
-      zone_id: zone.zone_id
+      world_id: zone.zone_id,
+      instance_id: zone.instance_id
     })
 
     error = %{

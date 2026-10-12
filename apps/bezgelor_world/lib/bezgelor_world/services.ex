@@ -195,9 +195,7 @@ defmodule BezgelorWorld.Services do
           "[Bank] character #{character_id} bought bank bag slot #{bought + 1} for #{price}"
         )
 
-        :telemetry.execute([:bezgelor, :bank, :slot_bought], %{copper: price}, %{
-          character_id: character_id
-        })
+        Bezgelor.Events.emit(:bank_slot_bought, %{character_id: character_id, amount: price, slot: bought + 1})
 
         packets = DurabilityService.encode(rewards ++ slot_packets(bought + 1))
 
@@ -236,7 +234,7 @@ defmodule BezgelorWorld.Services do
 
   defp charge_and_unlock(character_id, price, bought) do
     BezgelorDb.Repo.transaction(fn ->
-      rewards = Vendor.apply_currency(character_id, [{1, -price}])
+      rewards = Vendor.apply_currency(character_id, [{1, -price}], :bank_slot)
 
       case CharacterServices.set_bank_slots_bought(character_id, bought) do
         :ok -> rewards

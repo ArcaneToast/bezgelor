@@ -562,7 +562,7 @@ defmodule BezgelorWorld.Zone.Loot do
     {:ok, state}
   end
 
-  defp deliver(state, %{drop: %{kind: :item, item_id: item_id, count: count, quality: q}} = entry, recipient, how) do
+  defp deliver(state, %{drop: %{kind: :item, item_id: item_id, count: count, quality: _q}} = entry, recipient, how) do
     with %{character: %{id: cid} = character, connection: conn} <- state.player_info[recipient] do
       model = BezgelorWorld.Inventory.load(cid)
 
@@ -576,8 +576,8 @@ defmodule BezgelorWorld.Zone.Loot do
       case result do
         :bag ->
           log_item(state, character, entry, how)
+          # Inventory.commit emitted item.acquired (source loot): achievements count it.
           GenServer.cast(self(), {:quest_event, recipient, {:items_changed, [item_id]}})
-          BezgelorWorld.Progress.publish(cid, {:loot, item_id, count, q})
           {:ok, state}
 
         {:error, :item_inventory_full} ->
@@ -592,7 +592,7 @@ defmodule BezgelorWorld.Zone.Loot do
   end
 
   # Bags full: the item comes by mail.
-  defp overflow(state, character, %{drop: %{item_id: item_id, count: count, quality: q}} = entry, how) do
+  defp overflow(state, character, %{drop: %{item_id: item_id, count: count, quality: _q}} = entry, how) do
     case BezgelorWorld.Mail.send_system(character.id,
            sender: {:name, "Loot"},
            subject: "Loot: your bags were full",
@@ -606,8 +606,8 @@ defmodule BezgelorWorld.Zone.Loot do
         )
 
         :telemetry.execute([:bezgelor, :loot, :overflow], %{count: count}, %{item_id: item_id})
+        # Counted (item.acquired, source loot) when the mail is taken (Mail.take_attachment).
         log_item(state, character, entry, {:mail, how})
-        BezgelorWorld.Progress.publish(character.id, {:loot, item_id, count, q})
         {:ok, state}
 
       {:error, reason} ->
@@ -621,7 +621,7 @@ defmodule BezgelorWorld.Zone.Loot do
     with %{character: %{id: cid} = character, connection: conn} <- state.player_info[guid] do
       case BezgelorDb.Inventory.modify_currency(cid, :gold, amount) do
         {:ok, currency} ->
-          BezgelorWorld.Progress.publish(cid, {:currency, @currency_credits, amount})
+          BezgelorWorld.EconomyEvents.currency(cid, @currency_credits, amount, currency.gold, :loot)
           send_packet(conn, %ServerChannelUpdateLoot{currency_id: @currency_credits, amount: amount})
           send_packet(conn, ServerCombatReward.currency(@currency_credits, currency.gold))
 
@@ -688,6 +688,7 @@ defmodule BezgelorWorld.Zone.Loot do
         })
 
         :telemetry.execute([:bezgelor, :loot, :winner], %{count: 1}, %{outcome: :all_passed})
+        roll_event(state, entry, nil, rolls)
         to_ffa(state, entry)
 
       guid ->
@@ -701,11 +702,25 @@ defmodule BezgelorWorld.Zone.Loot do
         })
 
         :telemetry.execute([:bezgelor, :loot, :winner], %{count: 1}, %{outcome: :won})
+        roll_event(state, entry, guid, rolls)
         Logger.info("[Loot] #{guid} won #{describe(entry.drop)} (#{elem(won, 1)} #{elem(won, 2)})")
         entry = %{entry | state: :open, can_loot: MapSet.new([guid])}
         state = put_drop(state, entry)
         grant(state, entry, guid, :roll)
     end
+  end
+
+  # loot.roll on the event stream: the winner is the actor, every roller a participant.
+  defp roll_event(state, entry, winner, rolls) do
+    Bezgelor.Events.emit(:loot_roll, %{
+      character_id: winner && character_id(winner),
+      participant_character_ids: rolls |> Enum.map(&character_id(elem(&1, 0))) |> Enum.reject(&(&1 == 0)),
+      item_id: entry.drop.item_id,
+      quality: entry.drop.quality,
+      rolls: Enum.map(rolls, fn {_guid, action, value} -> [action, value] end),
+      world_id: state.zone_id,
+      instance_id: state.instance_id
+    })
   end
 
   # The drop becomes free for all in its party.

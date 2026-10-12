@@ -74,9 +74,37 @@ defmodule BezgelorProtocol.Handler.MovementHandler do
       state
       |> put_in([Access.key(:session_data), :entity], updated_entity)
       |> maybe_save_position(state.session_data[:character_id], updated_entity)
+      |> maybe_sample_position(new_position, rotation)
       |> check_trigger_volumes(old_position, new_position)
     else
       state
+    end
+  end
+
+  # The event stream's debug tier: a position sample at most every 2 s while the
+  # character's debug recording is on (one :persistent_term read otherwise).
+  @debug_sample_ms 2_000
+
+  defp maybe_sample_position(state, {x, y, z}, rotation) do
+    cid = state.session_data[:character_id]
+
+    with true <- is_integer(cid) and Bezgelor.Events.debug?(cid),
+         now = System.monotonic_time(:millisecond),
+         true <- now - (state.session_data[:last_debug_sample] || 0) >= @debug_sample_ms do
+      Bezgelor.Events.emit(:debug_position, %{
+        character_id: cid,
+        world_id: state.session_data[:world_id],
+        world_zone_id: state.session_data[:zone_id],
+        instance_id: state.session_data[:instance_id],
+        x: x,
+        y: y,
+        z: z,
+        rotation: elem(rotation, 0)
+      })
+
+      put_in(state.session_data[:last_debug_sample], now)
+    else
+      _ -> state
     end
   end
 

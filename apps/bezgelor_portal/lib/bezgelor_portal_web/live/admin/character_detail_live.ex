@@ -202,7 +202,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
       <!-- Tabs -->
       <div role="tablist" class="tabs tabs-boxed bg-base-100 p-1 w-fit">
         <button
-          :for={tab <- [:overview, :inventory, :currencies, :duels, :guilds, :events, :achievements, :titles, :reputation, :lore, :zones, :tutorials, :npe, :abilities, :spells, :paths, :bank, :durability, :bind_point, :instances, :wardrobe, :pets]}
+          :for={tab <- [:overview, :timeline, :inventory, :currencies, :duels, :guilds, :events, :achievements, :titles, :reputation, :lore, :zones, :tutorials, :npe, :abilities, :spells, :paths, :bank, :durability, :bind_point, :instances, :wardrobe, :pets]}
           type="button"
           role="tab"
           class={"tab #{if @active_tab == tab, do: "tab-active"}"}
@@ -285,6 +285,14 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
                 admin={@current_account}
                 permissions={@permissions}
                 section={section}
+              />
+            <% :timeline -> %>
+              <.live_component
+                module={BezgelorPortalWeb.Admin.CharacterTimelineComponent}
+                id="timeline-tab"
+                character={@character}
+                admin={@current_account}
+                permissions={@permissions}
               />
             <% :instances -> %>
               <.live_component
@@ -960,6 +968,14 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
           new_name: new_name
         })
 
+        Bezgelor.Events.emit(:character_renamed, %{
+          character_id: character.id,
+          account_id: character.account_id,
+          from: old_name,
+          to: new_name,
+          by: :admin
+        })
+
         {:noreply,
          socket
          |> put_flash(:info, "Character renamed to #{new_name}")
@@ -985,10 +1001,14 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
          {amount, ""} <- Integer.parse(amount_str),
          currency_type when not is_nil(currency_type) <- currency_id_to_atom(currency_id) do
       case Inventory.modify_currency(character.id, currency_type, amount) do
-        {:ok, _} ->
+        {:ok, currency} ->
           Authorization.log_action(admin, "character.grant_currency", "character", character.id, %{
             currency_type: currency_type,
             amount: amount
+          })
+
+          BezgelorWorld.EconomyEvents.currency(character.id, currency_type, amount, Map.get(currency, currency_type), :admin, %{
+            by_account_id: admin.id
           })
 
           {:noreply,
@@ -1187,6 +1207,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
   defp load_tab_data(socket, tab) when tab in [:bank, :durability, :bind_point, :paths, :instances], do: socket
   # Costumes, dyes and pets load themselves (CharacterAppearanceComponent).
   defp load_tab_data(socket, tab) when tab in [:wardrobe, :pets, :npe], do: socket
+  defp load_tab_data(socket, :timeline), do: socket
 
   defp load_tab_data(socket, :currencies) do
     character_id = socket.assigns.character.id
@@ -1202,6 +1223,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
   end
 
   defp tab_label(:spells), do: "Spells"
+  defp tab_label(:timeline), do: "Timeline"
   defp tab_label(:overview), do: "Overview"
   defp tab_label(:inventory), do: "Inventory"
   defp tab_label(:currencies), do: "Currencies"

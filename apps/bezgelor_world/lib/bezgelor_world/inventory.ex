@@ -778,9 +778,15 @@ defmodule BezgelorWorld.Inventory do
   @doc """
   Persist `model` and return `{:ok, packets}` (packet structs in order, new
   items with their database guid), or `{:error, reason}`.
+
+  The item counts that changed go on the event stream (`item.acquired` /
+  `item.removed`, `BezgelorWorld.EconomyEvents`) with `opts[:reason]` as the
+  source or sink; without one, the reason of the operation's item packets
+  (`:loot`, `:quest`, `:mail`, ...) or `:unknown`. Moves between bags and the
+  bank change no count and emit nothing.
   """
-  @spec commit(%__MODULE__{}) :: {:ok, [struct()]} | {:error, term()}
-  def commit(%__MODULE__{} = model) do
+  @spec commit(%__MODULE__{}, keyword()) :: {:ok, [struct()]} | {:error, term()}
+  def commit(%__MODULE__{} = model, opts \\ []) do
     with {:ok, inserted} <- Db.apply_changes(changes(model)) do
       ids = model.new_items |> Enum.zip(inserted) |> Map.new()
 
@@ -790,7 +796,42 @@ defmodule BezgelorWorld.Inventory do
           packet -> packet
         end)
 
+      # Inside a transaction that may still roll back, the caller emits after it
+      # commits (`emit: false`, then `EconomyEvents.items/4` with `item_deltas/1`).
+      if Keyword.get(opts, :emit, true) do
+        BezgelorWorld.EconomyEvents.items(
+          model.character_id,
+          item_deltas(model),
+          Keyword.get_lazy(opts, :reason, fn -> packet_reason(model) end)
+        )
+      end
+
       {:ok, packets}
     end
+  end
+
+  @doc "How many of each item id the model gained or lost since it was loaded: `[{item_id, delta}]` (pure)."
+  @spec item_deltas(%__MODULE__{}) :: [{non_neg_integer(), integer()}]
+  def item_deltas(%__MODULE__{} = model) do
+    count = fn items ->
+      Enum.reduce(items, %{}, fn i, acc -> Map.update(acc, i.item_id, i.quantity, &(&1 + i.quantity)) end)
+    end
+
+    before = count.(Map.values(model.original))
+    now = count.(items(model))
+
+    (Map.keys(before) ++ Map.keys(now))
+    |> Enum.uniq()
+    |> Enum.map(&{&1, Map.get(now, &1, 0) - Map.get(before, &1, 0)})
+    |> Enum.reject(fn {_id, delta} -> delta == 0 end)
+    |> Enum.sort()
+  end
+
+  defp packet_reason(model) do
+    Enum.find_value(model.packets, :unknown, fn
+      {:item_add, _ref, reason} when reason not in [nil, :no_reason] -> reason
+      %{reason: reason} when is_atom(reason) and reason not in [nil, :no_reason] -> reason
+      _ -> nil
+    end)
   end
 end

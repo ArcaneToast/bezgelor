@@ -230,7 +230,7 @@ defmodule BezgelorWorld.Portal do
 
       with {:ok, model} <-
              BezgelorWorld.Inventory.create(model, item_id, count, :player_requested),
-           {:ok, _packets} <- BezgelorWorld.Inventory.commit(model) do
+           {:ok, _packets} <- BezgelorWorld.Inventory.commit(model, reason: :admin) do
         Logger.info("[Portal] Granted item #{item_id} x#{count} to character #{character_id}")
 
         :telemetry.execute([:bezgelor, :portal, :grant_item], %{count: count}, %{

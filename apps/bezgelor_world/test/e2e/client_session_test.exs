@@ -648,6 +648,67 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
     TestClient.close(client)
   end
 
+  # The game event stream (F12): a login, a kill, a quest and a logout over the
+  # wire produce the expected rows (the test sink keeps them in memory).
+  test "the event stream records the session, the kill, the quest and the logout", ctx do
+    alias Bezgelor.Events.Sink.Memory
+    cid = ctx.character.id
+
+    client = ctx |> log_in() |> enter_world(ctx.character)
+    {client, _} = TestClient.collect(client, 500)
+    client = TestClient.clear(client)
+
+    accept =
+      PacketWriter.new()
+      |> PacketWriter.write_bits(300, 9)
+      |> PacketWriter.write_uint32(0)
+      |> PacketWriter.write_bits(3480, 15)
+      |> PacketWriter.to_binary()
+
+    client = TestClient.send_packet(client, :client_quest_accept, accept)
+    {client, _} = TestClient.expect(client, :server_quest_state_change)
+
+    player = BezgelorCore.EntityId.player(cid)
+
+    yeti =
+      BezgelorWorld.CreatureManager.get_creatures_in_range(426, @position, 150.0)
+      |> Enum.find(&(&1.entity.creature_id in @yetis))
+
+    {:ok, :killed, _} = BezgelorWorld.CreatureManager.damage_creature(426, yeti.entity.guid, player, 1_000_000)
+    {client, _} = TestClient.expect(client, :server_quest_objective_update)
+
+    {client, _} = TestClient.expect(client, :server_experience_gained)
+    TestClient.close(client)
+
+    # The connection notices the close, leaves the world and logs out.
+    wait = fn wait, n ->
+      Bezgelor.Events.flush()
+
+      if Memory.events(account_id: ctx.account.id, type: "session.disconnected") == [] and n > 0 do
+        Process.sleep(100)
+        wait.(wait, n - 1)
+      end
+    end
+
+    wait.(wait, 100)
+    types = Memory.events(character_id: cid) |> Enum.map(& &1.type)
+
+    # (Turning a quest in is covered by BezgelorWorld.Events.ZoneEventsTest.)
+    for type <- ~w(session.world_entered quest.accepted combat.kill achievement.completed session.logout),
+        do: assert(type in types, "#{type} missing from #{inspect(types)}")
+
+    [kill] = Memory.events(character_id: cid, type: "combat.kill")
+    assert kill.world_id == 426 and kill.subject_type == "creature"
+
+    [logout] = Memory.events(character_id: cid, type: "session.logout")
+    assert logout.account_id == ctx.account.id
+    assert logout.data["reason"] in ["closed", "disconnect"]
+    assert is_integer(logout.data["played_s"])
+
+    assert [_] = Memory.events(account_id: ctx.account.id, type: "session.disconnected")
+    assert Enum.any?(Memory.rollups(type: "combat.damage_dealt", scope: "character", scope_key: Integer.to_string(cid)))
+  end
+
   defp expect_destroy(client, guid) do
     {client, destroy} = TestClient.expect(client, :server_entity_destroy)
 

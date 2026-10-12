@@ -117,6 +117,8 @@ defmodule BezgelorWorld.Account.Currencies do
       currency_id: currency_id,
       reason: reason
     })
+
+    BezgelorWorld.EconomyEvents.account_currency(account_id, currency_id, delta, balance, reason)
   end
 
   defp signed(n) when n >= 0, do: "+#{n}"

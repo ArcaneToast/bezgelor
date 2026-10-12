@@ -786,7 +786,21 @@ defmodule BezgelorWorld.Guild.Manager do
   defp deliver_one(_state, {:perk_buff, gid, perk, onoff}),
     do: Logger.debug("[Guild] perk #{perk} of #{gid} is #{onoff} (its buff spell is not applied)")
 
+  # Joining, leaving, founding and disbanding are event stream facts (F12); the
+  # stream's guild.joined reaches achievements through Progress.Feed.
+  defp deliver_one(_state, {:progress, cid, {:guild_joined, type}}),
+    do: Bezgelor.Events.emit(:guild_joined, %{character_id: cid, type: type})
+
   defp deliver_one(_state, {:progress, cid, event}), do: publish_progress(cid, event)
+
+  # (guild.joined above fires this telemetry event.)
+  defp deliver_one(_state, {:telemetry, [:bezgelor, :guild, :joined], _measurements, _metadata}), do: :ok
+
+  defp deliver_one(_state, {:telemetry, [:bezgelor, :guild, event], measurements, metadata})
+       when event in [:created, :left, :disbanded] do
+    Bezgelor.Events.emit(:"guild_#{event}", measurements |> Map.delete(:count) |> Map.merge(metadata))
+  end
+
   defp deliver_one(_state, {:disbanded, _guild}), do: :ok
   defp deliver_one(_state, {:telemetry, name, measurements, metadata}), do: :telemetry.execute(name, measurements, metadata)
 

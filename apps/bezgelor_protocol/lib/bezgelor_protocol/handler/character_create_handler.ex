@@ -213,6 +213,18 @@ defmodule BezgelorProtocol.Handler.CharacterCreateHandler do
       {:ok, character} ->
         Logger.info("Created character '#{character.name}' (ID: #{character.id}) for account #{account_id} in world #{character.world_id}")
 
+        Bezgelor.Events.emit(:character_created, %{
+          account_id: account_id,
+          character_id: character.id,
+          name: character.name,
+          race: race,
+          class: class,
+          sex: sex,
+          faction: faction_id,
+          path: packet.path,
+          world_id: character.world_id
+        })
+
         # Initialize inventory bags and add starting gear
         Inventory.init_bags(character.id)
         add_starting_gear(character.id, creation_entry)

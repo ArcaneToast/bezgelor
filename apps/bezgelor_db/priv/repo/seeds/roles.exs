@@ -107,6 +107,8 @@ roles_config = [
       # Server
       "server.view_logs",
       "server.view_metrics",
+      # Event stream (F12)
+      "stream.view",
       # Chat moderation
       "chat.view_logs",
       "chat.mute",

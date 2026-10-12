@@ -10,8 +10,13 @@ defmodule BezgelorWorld.Telemetry.Alerts do
   | `:zone_stalled` | a zone that was ticking has not ticked for `zone_stalled_ms` | 5 s |
   | `:script_errors` | zone script hook errors in the last minute exceed the threshold | 5 per minute |
 
-  A rule that starts firing is *raised*: a `[Alert]` warning in the log, a
-  `[:bezgelor, :alert, :raised]` telemetry event, and an entry in `active/0`,
+  | `:events_dropped` | the event stream dropped events (buffer overflow) since the last check | any |
+  | `:events_lost` | the event stream's sink failed and lost rows since the last check | any |
+  | `:abuse_*` | a gross abuse detector is over its threshold (`BezgelorWorld.Telemetry.Abuse`) | per detector |
+
+  A rule that starts firing is *raised*: a `[Alert]` warning in the log, an
+  `alert.raised` stream event (`Bezgelor.Events`, which fires
+  `[:bezgelor, :alert, :raised]`), and an entry in `active/0`,
   which the portal's admin dashboard shows as a banner. When it stops firing it
   is cleared (info log, `[:bezgelor, :alert, :cleared]`). Raising happens once
   per episode, not every check.
@@ -24,7 +29,8 @@ defmodule BezgelorWorld.Telemetry.Alerts do
 
   require Logger
 
-  alias BezgelorWorld.Telemetry.Store
+  alias Bezgelor.Events
+  alias BezgelorWorld.Telemetry.{Abuse, Store}
 
   @table :bezgelor_alerts
 
@@ -133,6 +139,49 @@ defmodule BezgelorWorld.Telemetry.Alerts do
     end
   end
 
+  @doc """
+  The event stream's own health (pure): stream stats at the previous and this
+  check in, alerts out. Drops mean the buffer overflowed; lost rows mean the
+  sink failed.
+  """
+  @spec stream_alerts(map() | nil, map()) :: [map()]
+  def stream_alerts(nil, _stats), do: []
+
+  def stream_alerts(prev, stats) do
+    dropped = stats.dropped - prev.dropped
+    failed = stats.failed - prev.failed
+
+    drop =
+      if dropped > 0,
+        do: [
+          %{
+            id: :events_dropped,
+            rule: :events_dropped,
+            severity: :critical,
+            message: "event stream: #{dropped} events dropped (buffer full, #{stats.pending} pending)",
+            value: dropped,
+            threshold: 0
+          }
+        ],
+        else: []
+
+    lost =
+      if failed > 0,
+        do: [
+          %{
+            id: :events_lost,
+            rule: :events_lost,
+            severity: :critical,
+            message: "event stream: the sink failed and lost #{failed} rows",
+            value: failed,
+            threshold: 0
+          }
+        ],
+        else: []
+
+    drop ++ lost
+  end
+
   defp fmt(n) when is_float(n), do: :erlang.float_to_binary(n, decimals: 1)
   defp fmt(n), do: to_string(n)
 
@@ -145,7 +194,7 @@ defmodule BezgelorWorld.Telemetry.Alerts do
     Logger.metadata(service: :alerts)
     interval = Keyword.get(opts, :check_ms) || settings()[:check_ms]
     Process.send_after(self(), :check, interval)
-    {:ok, %{interval: interval, active: %{}}}
+    {:ok, %{interval: interval, active: %{}, stream: nil}}
   end
 
   @impl true
@@ -163,8 +212,11 @@ defmodule BezgelorWorld.Telemetry.Alerts do
   def handle_info(_msg, state), do: {:noreply, state}
 
   defp run_check(state) do
+    stream = Events.stats()
+
     firing =
-      evaluate(Enum.filter(Store.zone_stats(), &Store.zone_running?/1), Store.history(14), settings())
+      (evaluate(Enum.filter(Store.zone_stats(), &Store.zone_running?/1), Store.history(14), settings()) ++
+         stream_alerts(state.stream, stream) ++ abuse())
       |> Map.new(&{&1.id, &1})
 
     raised = Map.drop(firing, Map.keys(state.active))
@@ -172,12 +224,12 @@ defmodule BezgelorWorld.Telemetry.Alerts do
 
     Enum.each(raised, fn {_id, alert} ->
       Logger.warning("[Alert] #{alert.message}")
-      :telemetry.execute([:bezgelor, :alert, :raised], %{count: 1}, %{rule: alert.rule, severity: alert.severity})
+      Events.emit(:alert_raised, alert_attrs(alert, %{severity: alert.severity, message: alert.message}))
     end)
 
     Enum.each(cleared, fn {_id, alert} ->
       Logger.info("[Alert] cleared: #{alert.message}")
-      :telemetry.execute([:bezgelor, :alert, :cleared], %{count: 1}, %{rule: alert.rule})
+      Events.emit(:alert_cleared, alert_attrs(alert, %{}))
     end)
 
     now = System.system_time(:millisecond)
@@ -189,6 +241,25 @@ defmodule BezgelorWorld.Telemetry.Alerts do
       end)
 
     :ets.insert(@table, {:active, active |> Map.values() |> Enum.sort_by(&{&1.severity != :critical, &1.since})})
-    %{state | active: active}
+    %{state | active: active, stream: stream}
+  end
+
+  defp abuse do
+    Abuse.firing()
+  catch
+    _, _ -> []
+  end
+
+  # An abuse alert's key (account, character or IP hash) is the stream row's actor.
+  defp alert_attrs(alert, extra) do
+    subject =
+      case Map.get(alert, :subject, %{}) do
+        %{ip_hash: h} -> %{key: h}
+        other -> other
+      end
+
+    %{rule: alert.rule, value: alert[:value], threshold: alert[:threshold], character_id: nil}
+    |> Map.merge(subject)
+    |> Map.merge(extra)
   end
 end

@@ -152,7 +152,8 @@ defmodule BezgelorPortalWeb.Live.Hooks do
     "mail.send_system",
     "mail.view_log",
     "loot.view",
-    "guilds.view"
+    "guilds.view",
+    "stream.view"
   ]
 
   defp has_admin_access?(account) do

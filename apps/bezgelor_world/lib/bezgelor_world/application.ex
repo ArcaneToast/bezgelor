@@ -99,8 +99,13 @@ defmodule BezgelorWorld.Application do
     BezgelorWorld.Social.Tables.init()
     BezgelorWorld.Spell.EffectCoverage.init_table()
     BezgelorProtocol.PacketStats.init()
+    # Achievements consume the event stream (F12).
+    BezgelorWorld.Progress.Feed.attach()
 
     result = Supervisor.start_link(children, opts)
+
+    if match?({:ok, _}, result) and Application.get_env(:bezgelor_world, :start_server, true),
+      do: Bezgelor.Events.emit(:server_started, %{server: :world, port: Application.get_env(:bezgelor_world, :port, 24000)})
 
     # Build the quest giver/receiver and target group lookups now rather than on
     # the first quest packet (scanning Creature2 takes ~0.5 s).
@@ -123,5 +128,13 @@ defmodule BezgelorWorld.Application do
     end
 
     result
+  end
+
+  @impl true
+  def prep_stop(state) do
+    if Application.get_env(:bezgelor_world, :start_server, true),
+      do: Bezgelor.Events.emit(:server_stopped, %{server: :world, reason: :shutdown})
+
+    state
   end
 end

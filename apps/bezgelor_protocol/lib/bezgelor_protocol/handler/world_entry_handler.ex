@@ -134,7 +134,8 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
             zone_id: zone_id,
             world_id: world_id,
             instance_id: instance_id,
-            zone_key: zone_key
+            zone_key: zone_key,
+            world_entered_at: if(login?, do: System.monotonic_time(:second), else: session[:world_entered_at])
           })
     }
 
@@ -143,6 +144,17 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
         "zone_id=#{zone_id} world_id=#{world_id} instance=#{instance_id} at #{inspect(entity.position)} " <>
         "with #{map_size(quest_log.quests)} quests#{if login?, do: "", else: " (re-entry)"}"
     )
+
+    if login?,
+      do:
+        Bezgelor.Events.emit(:session_world_entered, %{
+          account_id: account_id,
+          character_id: character.id,
+          world_id: world_id,
+          world_zone_id: zone_id,
+          instance_id: instance_id,
+          level: character.level
+        })
 
     # WorldManager's session (replaced on re-entry) for chat, whispers and the portal.
     WorldManager.register_session(account_id, character.id, character.name, self())

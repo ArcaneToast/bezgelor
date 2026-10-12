@@ -53,10 +53,11 @@ defmodule BezgelorProtocol.Handler.EncryptedHandler do
       with {:ok, encrypted_data} <- extract_encrypted_data(payload),
            {:ok, decrypted} <- decrypt_payload(cipher, encrypted_data),
            {:ok, inner_opcode, inner_payload} <- parse_inner_packet(decrypted),
-           {:ok, handler} <- lookup_handler(inner_opcode) do
+           {:ok, handler} <- lookup_handler(inner_opcode, state) do
         # Log with same format as Connection - shows the actual opcode being handled
         server_name = server_name_from_state(state)
         Logger.debug("[#{server_name}] Recv: #{Opcode.name(inner_opcode)} (#{byte_size(inner_payload)} bytes)")
+        BezgelorProtocol.PacketEvents.received(state, inner_opcode, byte_size(inner_payload))
 
         handler.handle(inner_payload, state)
       end
@@ -125,10 +126,11 @@ defmodule BezgelorProtocol.Handler.EncryptedHandler do
   end
 
   # Look up the handler for the inner opcode
-  defp lookup_handler(opcode) do
+  defp lookup_handler(opcode, state) do
     case PacketRegistry.lookup(opcode) do
       nil ->
         Logger.warning("EncryptedHandler: no handler for inner opcode #{opcode}")
+        BezgelorProtocol.PacketEvents.unhandled(state, opcode)
         {:error, {:no_handler, opcode}}
 
       handler ->

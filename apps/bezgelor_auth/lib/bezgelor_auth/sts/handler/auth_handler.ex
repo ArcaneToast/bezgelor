@@ -33,6 +33,7 @@ defmodule BezgelorAuth.Sts.Handler.AuthHandler do
           case Accounts.get_by_email(email) do
             nil ->
               Logger.debug("[STS] Account not found: #{email}")
+              failed(session, :unknown_account, %{email_hash: Bezgelor.Events.Ip.hash_value(email)})
               {:error, 400, "Invalid credentials", session}
 
             account ->
@@ -40,10 +41,12 @@ defmodule BezgelorAuth.Sts.Handler.AuthHandler do
               case Accounts.check_suspension(account) do
                 {:error, :account_banned} ->
                   Logger.debug("[STS] Account is banned: #{email}")
+                  failed(session, :banned, %{account_id: account.id})
                   {:error, 403, "Account banned", session}
 
                 {:error, {:account_suspended, days}} ->
                   Logger.debug("[STS] Account is suspended: #{email} (#{days} days remaining)")
+                  failed(session, :suspended, %{account_id: account.id, days: days})
                   {:error, 403, "Account suspended", session}
 
                 :ok ->
@@ -58,6 +61,11 @@ defmodule BezgelorAuth.Sts.Handler.AuthHandler do
           {:error, 400, "Bad Request", session}
       end
     end
+  end
+
+  # A refused login on the event stream (gross abuse detection counts these).
+  defp failed(session, reason, attrs) do
+    Bezgelor.Events.emit(:session_login_failed, Map.merge(attrs, %{server: :auth, reason: reason, ip: session.client_ip}))
   end
 
   @doc """
@@ -79,6 +87,7 @@ defmodule BezgelorAuth.Sts.Handler.AuthHandler do
               {:ok_init_encryption, response, new_session}
 
             {:error, :invalid_proof} ->
+              failed(session, :bad_password, %{account_id: session.account && session.account.id})
               Logger.warning("[STS] Invalid client proof M1 - SRP6 authentication failed")
               Logger.warning("[STS] This usually means the password is wrong or the account was created with incompatible SRP6 credentials")
               {:error, 401, "Invalid credentials", session}
@@ -104,6 +113,12 @@ defmodule BezgelorAuth.Sts.Handler.AuthHandler do
   def handle_login_finish(_packet, session) do
     case Session.finish_login(session) do
       {:ok, new_session} ->
+        Bezgelor.Events.emit(:session_login, %{
+          server: :auth,
+          account_id: new_session.account.id,
+          ip: new_session.client_ip
+        })
+
         # Return location and user info
         response = build_login_finish_response(new_session.account)
         {:ok, response, new_session}

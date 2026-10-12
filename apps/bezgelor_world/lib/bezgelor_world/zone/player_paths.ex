@@ -401,9 +401,12 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
 
     if new.completed and not old.completed do
       Logger.info("[Path] Character #{character_id(info)} completed path mission #{row.id}")
-      publish(info, {:path_mission_completed, info.path.active, row.pathMissionTypeEnum})
-      # (the Galactic Archive opens Scientist lore entries for particular missions)
-      publish(info, {:path_mission_done, row.id})
+      # Progress.Feed passes it on (and the Galactic Archive opens Scientist lore entries for particular missions)
+      emit(info, :path_mission_completed, %{
+        path_mission_id: row.id,
+        path: info.path.active,
+        mission_type: row.pathMissionTypeEnum
+      })
       {info, reward_out} = mission_completed(info, row)
       {info, [update | reward_out]}
     else
@@ -495,7 +498,7 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
       end)
 
     info = put_in(info.path.entries[path].level_rewarded, Enum.max(levels))
-    publish(info, {:path_level, path, Enum.max(levels)})
+    emit(info, :path_level_up, %{path: path, level: Enum.max(levels)})
     {info, ability_out} = add_abilities(info, spells)
     {info, out ++ ability_out}
   end
@@ -565,7 +568,7 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
   # client's) and its abilities.
   defp activate_path(info, path, now) do
     Logger.info("[Path] Character #{character_id(info)} changed path to #{path}")
-    publish(info, {:path_changed, path})
+    emit(info, :path_changed, %{path: path, from: info.path.active})
     store(info, &Store.impl().set_active_path(&1, path, now))
 
     entries = Map.update!(info.path.entries, path, &%{&1 | unlocked: true})
@@ -792,6 +795,12 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
 
   # A progression event for BezgelorWorld.Progress (achievements, titles, reputation).
   defp publish(info, event), do: BezgelorWorld.Progress.publish(character_id(info), event)
+
+  # A stream event (Bezgelor.Events); Progress.Feed passes path events on to achievements.
+  defp emit(info, name, attrs) do
+    if id = character_id(info), do: Bezgelor.Events.emit(name, Map.put(attrs, :character_id, id))
+    :ok
+  end
 
   defp character_id(info) do
     case Map.get(info.character, :id) do

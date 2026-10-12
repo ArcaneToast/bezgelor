@@ -155,6 +155,18 @@ defmodule BezgelorWorld.Social.Whisper do
     Logger.debug("[Whisper] #{sender.name} to #{recipient.name}#{if ignored?, do: " (ignored)", else: ""}")
     Social.telemetry(:whisper, %{count: 1}, %{ignored: ignored?})
 
+    # A whisper is a chat.message to a character on the event stream (never the text).
+    Bezgelor.Events.emit(:chat_message, %{
+      character_id: sender.character_id,
+      account_id: sender[:account_id],
+      channel: type,
+      length: String.length(params.message || ""),
+      recipient_kind: :character,
+      participant_character_ids: [recipient.character_id],
+      recipient_character_id: recipient.character_id,
+      ignored: ignored?
+    })
+
     [
       %ServerChatAccept{
         chat_message_id: params.chat_message_id,

@@ -159,7 +159,12 @@ defmodule BezgelorWorld.Lore.Events do
     ]
 
     if complete? do
-      {state, effects ++ [{:log, :info, "[Lore] #{state.name} revealed the whole map of zone #{map_zone}"}], [{:map_complete, map_zone}]}
+      {state,
+       effects ++
+         [
+           {:log, :info, "[Lore] #{state.name} revealed the whole map of zone #{map_zone}"},
+           {:telemetry, [:bezgelor, :zone, :map_completed], %{count: 1}, %{character_id: state.character_id, map_zone_id: map_zone}}
+         ], [{:map_complete, map_zone}]}
     else
       {state, effects, []}
     end

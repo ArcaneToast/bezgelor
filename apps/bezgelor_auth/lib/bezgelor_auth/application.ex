@@ -55,7 +55,12 @@ defmodule BezgelorAuth.Application do
       end
 
     opts = [strategy: :one_for_one, name: BezgelorAuth.Supervisor]
-    Supervisor.start_link(children, opts)
+    result = Supervisor.start_link(children, opts)
+
+    if match?({:ok, _}, result) and children != [],
+      do: Bezgelor.Events.emit(:server_started, %{server: :auth, port: Application.get_env(:bezgelor_auth, :port, 6600)})
+
+    result
   end
 
   defp build_socket_opts(host, port) do

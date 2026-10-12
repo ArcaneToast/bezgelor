@@ -25,7 +25,6 @@ defmodule BezgelorWorld.Social.Presence do
 
   use GenServer
 
-  alias BezgelorWorld.Social
   alias BezgelorWorld.Social.Tables
 
   require Logger
@@ -194,8 +193,8 @@ defmodule BezgelorWorld.Social.Presence do
     state = monitor(state, cid, record.connection)
 
     if event == :login do
+      # (World entry and logout are the event stream's session events.)
       Logger.info("[Social] #{record.name} (#{cid}) online in zone #{record.world_zone_id}")
-      Social.telemetry(:login, %{count: 1}, %{character_id: cid})
     end
 
     dispatch(event, record, old)
@@ -208,7 +207,6 @@ defmodule BezgelorWorld.Social.Presence do
         remove(record)
         state = demonitor(state, cid, pid)
         Logger.info("[Social] #{record.name} (#{cid}) offline")
-        Social.telemetry(:logout, %{count: 1}, %{character_id: cid})
         dispatch(:logout, record, record)
         {:noreply, state}
 

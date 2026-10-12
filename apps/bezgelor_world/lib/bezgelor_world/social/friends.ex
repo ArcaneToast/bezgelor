@@ -290,7 +290,6 @@ defmodule BezgelorWorld.Social.Friends do
   defp do_add(player, other, _existing, type, _note) do
     add_entry(player.character_id, other.id, type)
     Logger.info("[Friends] #{player.name} listed #{other.name} as type #{type}")
-    Social.telemetry(:friend_added, %{count: 1}, %{type: type})
   end
 
   # A new friend or rival who is online: tell the owner it is, and where.
@@ -399,16 +398,29 @@ defmodule BezgelorWorld.Social.Friends do
         mirror(owner_id, other_id, new_type, friendship.id)
         send_to(owner_id, %Packet.Add{friend: friend_data(friendship)})
         announce_entry(owner_id, other_id, new_type)
+        friend_event(:friend_added, owner_id, other_id, new_type)
 
       {:update, new_type} ->
         {:ok, friendship} = Friendships.set_type(existing, new_type)
         mirror(owner_id, other_id, new_type, friendship.id)
         send_to(owner_id, %Packet.TypeUpdate{id: friendship.id, type: new_type})
         announce_entry(owner_id, other_id, new_type)
+        friend_event(:friend_added, owner_id, other_id, new_type)
 
       :unchanged ->
         :ok
     end
+  end
+
+  # friend.added / friend.removed on the event stream (`type`: FriendshipType, so
+  # friends, rivals and ignores). The other character is a participant.
+  defp friend_event(name, owner_id, other_id, type) do
+    Bezgelor.Events.emit(name, %{
+      character_id: owner_id,
+      participant_character_ids: [other_id],
+      other_character_id: other_id,
+      type: type
+    })
   end
 
   defp drop_invite(invite) do
@@ -460,7 +472,7 @@ defmodule BezgelorWorld.Social.Friends do
       end
 
       Logger.info("[Friends] #{player.name} removed #{other.name} (type #{type})")
-      Social.telemetry(:friend_removed, %{count: 1}, %{type: type})
+      friend_event(:friend_removed, cid, other.id, type)
     else
       {:error, reason} -> refuse(player, reason, type)
       nil -> result(player, :player_not_friend)

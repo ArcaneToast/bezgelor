@@ -363,7 +363,7 @@ defmodule BezgelorWorld.Instances do
     if (session[:instance_id] || 1) == @open_world do
       {{:error, :not_in_instance}, [], state}
     else
-      location = Map.take(exit_location(session), [:world_id, :zone_id, :position, :rotation])
+      location = exit_location(session) |> Map.take([:world_id, :zone_id, :position, :rotation]) |> Map.put(:source, :instance)
       Logger.info("[Instance] #{session[:character_name]} leaves #{inspect(session[:zone_key])} (#{reason})")
 
       case BezgelorProtocol.Teleport.teleport_to(state, location) do
@@ -520,7 +520,7 @@ defmodule BezgelorWorld.Instances do
   """
   @spec teleport_in(map(), non_neg_integer(), map()) :: {list(), map()}
   def teleport_in(state, world_id, opts) do
-    location = %{world_id: world_id, position: :entrance, instance: opts}
+    location = %{world_id: world_id, position: :entrance, instance: opts, source: :instance}
 
     case BezgelorProtocol.Teleport.teleport_to(state, location) do
       {:ok, packets, state} ->

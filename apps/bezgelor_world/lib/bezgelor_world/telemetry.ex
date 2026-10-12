@@ -43,6 +43,7 @@ defmodule BezgelorWorld.Telemetry do
          {BezgelorWorld.Telemetry.Poller, :vm, []}
        ],
        period: Keyword.get(opts, :poll_ms, 10_000)},
+      BezgelorWorld.Telemetry.Abuse,
       {Alerts, opts}
     ]
 
@@ -64,22 +65,22 @@ defmodule BezgelorWorld.Telemetry do
     gameplay_metrics() ++ performance_metrics() ++ vm_metrics()
   end
 
+  # Gameplay counters on the event stream's names (F12: `Bezgelor.Events.emit/2`
+  # fires these telemetry events; one taxonomy, `Bezgelor.Events.Taxonomy`).
   defp gameplay_metrics do
     [
-      counter("bezgelor.social.login.count", description: "Characters entering the world"),
-      counter("bezgelor.spell.cast_request.count", tags: [:zone_id], description: "Spell casts requested by clients"),
-      sum("bezgelor.combat.damage.amount", tags: [:zone_id], description: "Damage dealt to creatures"),
+      counter("bezgelor.session.world_entered.count", description: "Characters entering the world"),
+      counter("bezgelor.session.login.count", tags: [:server], description: "Account logins"),
+      counter("bezgelor.combat.cast.count", tags: [:zone_id], description: "Spell casts requested by players"),
+      sum("bezgelor.combat.damage_dealt.amount", tags: [:zone_id], description: "Damage dealt by players"),
+      sum("bezgelor.combat.damage_taken.amount", tags: [:zone_id], description: "Damage taken by players"),
       counter("bezgelor.combat.kill.count", tags: [:zone_id], description: "Creatures killed"),
       counter("bezgelor.combat.death.count", tags: [:zone_id], description: "Players killed"),
-      counter("bezgelor.quest.completed.count",
-        event_name: "bezgelor.progress.event",
-        keep: &(&1[:kind] == :quest_complete),
-        description: "Quests completed"
-      ),
+      counter("bezgelor.quest.completed.count", description: "Quests completed"),
       sum("bezgelor.loot.drop.count", tags: [:tier], description: "Items and currency dropped"),
       counter("bezgelor.mail.sent.count", description: "Mails sent by players and the system"),
       counter("bezgelor.mail.admin_sent.count", description: "Mail batches sent from the portal"),
-      counter("bezgelor.social.chat_line.count", tags: [:channel], description: "Accepted chat lines"),
+      counter("bezgelor.chat.message.count", tags: [:channel], description: "Accepted chat lines"),
       counter("bezgelor.duel.started.count", tags: [:zone_id], description: "Duels started"),
       counter("bezgelor.script.error.count", tags: [:zone_id], description: "Zone script hook errors"),
       counter("bezgelor.instance.created.count", tags: [:kind], description: "Instanced map instances created"),

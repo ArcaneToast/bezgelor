@@ -33,6 +33,12 @@ if System.get_env("LOG_FORMAT") == "json" do
     metadata: :all
 end
 
+# The event stream's IP hash salt (docs/research/2026-10-11-event-stream.md). Unset: a
+# random salt generated once and kept in the event_settings table.
+if salt = System.get_env("EVENTS_IP_SALT") do
+  config :bezgelor_events, ip_salt: salt
+end
+
 if config_env() == :prod and System.get_env("LOG_LEVEL") in ~w(debug info notice warning error) do
   config :logger, level: String.to_existing_atom(System.get_env("LOG_LEVEL"))
 end

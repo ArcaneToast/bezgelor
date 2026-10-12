@@ -211,7 +211,7 @@ defmodule BezgelorWorld.Zone.SpecHooks do
         ])
 
         Logger.info("[Ability] #{name(info)} switched action set #{from} -> #{to}", character_id: info.character.id)
-        telemetry(:spec_switch, %{}, state)
+        stream(:ability_spec_switch, info, state, %{spec: to, from: from})
         reconcile(state, guid, info, spec, new, ctx)
 
       {:error, error, reason} ->
@@ -267,6 +267,13 @@ defmodule BezgelorWorld.Zone.SpecHooks do
       )
 
       telemetry(:respec, %{removed: length(changes.removed), price: changes.price}, state)
+
+      stream(:ability_committed, info, state, %{
+        kind: :respec,
+        spec: packet.spec_index,
+        removed: length(changes.removed),
+        price: changes.price
+      })
       reconcile(state, guid, info, spec, new, ctx)
     else
       {:error, :insufficient} ->
@@ -295,6 +302,14 @@ defmodule BezgelorWorld.Zone.SpecHooks do
       )
 
       telemetry(:commit, %{added: length(changes.added), removed: length(changes.removed), price: changes.price}, state)
+
+      stream(:ability_committed, info, state, %{
+        kind: :amps,
+        spec: new.active,
+        added: length(changes.added),
+        removed: length(changes.removed),
+        price: changes.price
+      })
       reconcile(state, guid, info, spec, new, ctx)
     else
       {:error, :insufficient} ->
@@ -545,6 +560,11 @@ defmodule BezgelorWorld.Zone.SpecHooks do
   defp refuse(state, info, what, reason) do
     Logger.warning("[Ability] #{name(info)}: #{what} refused: #{inspect(reason)}", character_id: info.character.id)
     :telemetry.execute([:bezgelor, :ability, :refused], %{count: 1}, %{what: what, reason: reason, zone_id: state.zone_id})
+  end
+
+  # A stream event (Bezgelor.Events) for the character; it fires the telemetry too.
+  defp stream(name, info, state, attrs) do
+    Bezgelor.Events.emit(name, Map.merge(attrs, %{character_id: info.character.id, world_id: state.zone_id}))
   end
 
   defp telemetry(what, measurements, state) do

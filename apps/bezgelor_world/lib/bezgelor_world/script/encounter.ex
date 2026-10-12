@@ -130,7 +130,7 @@ defmodule BezgelorWorld.Script.Encounter do
   def on_timer(:enrage, _data, ctx) do
     if state(ctx).phase do
       Logger.info("[Script] #{args(ctx).name} enrages", zone_id: ctx.world_id)
-      :telemetry.execute([:bezgelor, :script, :encounter, :enrage], %{count: 1}, %{name: args(ctx).name})
+      Bezgelor.Events.emit(:encounter_enrage, %{character_id: nil, name: args(ctx).name, world_id: ctx.world_id})
       args(ctx).enrage.actions
     end
   end
@@ -143,7 +143,7 @@ defmodule BezgelorWorld.Script.Encounter do
 
     if state(ctx).phase do
       Logger.info("[Script] #{spec.name} reset (wipe or leash)", zone_id: ctx.world_id)
-      :telemetry.execute([:bezgelor, :script, :encounter, :reset], %{count: 1}, %{name: spec.name})
+      Bezgelor.Events.emit(:encounter_reset, %{character_id: nil, name: spec.name, world_id: ctx.world_id})
 
       despawn = if spec.despawn_on_reset, do: [{:despawn, :self}], else: []
       {[{:cancel_timers}] ++ spec.on_reset ++ despawn, reset_state(state(ctx))}
@@ -154,7 +154,7 @@ defmodule BezgelorWorld.Script.Encounter do
   def on_death(_killer, ctx) do
     spec = args(ctx)
     Logger.info("[Script] #{spec.name} defeated", zone_id: ctx.world_id)
-    :telemetry.execute([:bezgelor, :script, :encounter, :defeated], %{count: 1}, %{name: spec.name})
+    Bezgelor.Events.emit(:encounter_defeated, %{character_id: nil, name: spec.name, world_id: ctx.world_id})
     {[{:cancel_timers}] ++ spec.on_death, reset_state(state(ctx))}
   end
 
@@ -186,7 +186,7 @@ defmodule BezgelorWorld.Script.Encounter do
 
     if state.phase != nil do
       Logger.info("[Script] #{spec.name} enters phase #{phase.id} (from #{state.phase})")
-      :telemetry.execute([:bezgelor, :script, :encounter, :phase], %{count: 1}, %{name: spec.name, phase: phase.id})
+      Bezgelor.Events.emit(:encounter_phase, %{character_id: nil, name: spec.name, phase: phase.id})
     end
 
     {stop ++ start ++ phase.on_enter, %{state | phase: phase.id, entered: MapSet.put(state.entered, phase.id)}}

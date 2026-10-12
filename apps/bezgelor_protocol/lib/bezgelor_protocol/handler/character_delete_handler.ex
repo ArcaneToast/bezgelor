@@ -58,6 +58,13 @@ defmodule BezgelorProtocol.Handler.CharacterDeleteHandler do
         # Take the character out of its guilds (a leader is refused above).
         BezgelorWorld.Guild.Manager.character_deleted(character_id)
 
+        Bezgelor.Events.emit(:character_deleted, %{
+          account_id: account_id,
+          character_id: character_id,
+          name: deleted_char.original_name,
+          level: Map.get(deleted_char, :level)
+        })
+
         # Send delete success result
         response = ServerCharacterDeleteResult.success()
         {:reply_world_encrypted, :server_character_delete_result, encode_packet(response), state}

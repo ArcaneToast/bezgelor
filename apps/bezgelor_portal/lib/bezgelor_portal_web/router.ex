@@ -76,6 +76,8 @@ defmodule BezgelorPortalWeb.Router do
       live "/dashboard", DashboardLive, :index
       live "/characters", CharactersLive, :index
       live "/characters/:id", CharacterDetailLive, :show
+      # A player's own event stream data (F12): dashboard and export
+      live "/activity", ActivityLive, :index
       live "/settings", SettingsLive, :index
       live "/settings/totp/setup", TotpSetupLive, :index
       live "/settings/totp/disable", TotpDisableLive, :index
@@ -145,6 +147,26 @@ defmodule BezgelorPortalWeb.Router do
       # Analytics
       live "/analytics", AnalyticsLive, :index
     end
+  end
+
+  # The game event stream (F12): explorer, dashboards, abuse alerts, debug recording.
+  live_session :admin_stream,
+    on_mount: [{BezgelorPortalWeb.Live.Hooks, {:require_permission, "stream.view"}}] do
+    scope "/admin", BezgelorPortalWeb.Admin do
+      pipe_through :browser
+
+      live "/event-stream", EventStreamLive, :index
+      live "/event-stream/debug", EventDebugLive, :index
+      live "/insights", InsightsLive, :index
+      live "/abuse", AbuseLive, :index
+    end
+  end
+
+  scope "/", BezgelorPortalWeb do
+    pipe_through :browser
+
+    get "/admin/event-stream/export", EventStreamExportController, :admin
+    get "/activity/export/:format", EventStreamExportController, :player
   end
 
   # Phoenix LiveDashboard (metrics, request logger, processes, ETS, Ecto stats):
