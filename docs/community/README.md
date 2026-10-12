@@ -28,4 +28,6 @@ have not opened issues or pull requests anywhere ourselves.
   WildStar and how sure we are.
 - [on-fidelity.md](on-fidelity.md): our view of a community essay on AI and
   MMO emulation, where it applies to us, and what we are doing about fidelity.
+- [ground-truth.md](ground-truth.md): what survives of how retail WildStar behaved, what each source
+  can settle, and how to help with footage, memory or a citation.
 - [test-reports/](test-reports/README.md): published, reproducible test runs.

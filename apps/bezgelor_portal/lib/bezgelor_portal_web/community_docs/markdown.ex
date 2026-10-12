@@ -27,6 +27,9 @@ defmodule BezgelorPortalWeb.CommunityDocs.Markdown do
         rel == "on-fidelity.md" ->
           "/community/docs/on-fidelity" <> frag
 
+        rel == "ground-truth.md" ->
+          "/community/docs/ground-truth" <> frag
+
         rel in ["test-reports", "test-reports/README.md"] ->
           "/community/docs/test-reports" <> frag
 
