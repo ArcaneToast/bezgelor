@@ -165,7 +165,7 @@ defmodule BezgelorWorld.Matching.Match do
             [
               {:log, :info, "match #{match.id} (#{match.map_name}) started with #{map_size(match.members)} players in group #{group_id}, instance #{inspect(instance_key)}"},
               {:telemetry, [:bezgelor, :matching, :match_started], %{count: map_size(match.members)},
-               %{match_type: match.match_type, map_id: match.map_id, world_id: match.world_id}}
+               %{match_type: match.match_type, map_id: match.map_id, world_id: match.world_id, match_id: match.id, characters: Map.keys(match.members)}}
             ]
 
         {state, effects}
@@ -220,7 +220,7 @@ defmodule BezgelorWorld.Matching.Match do
        [
          {:send, cid, Messages.entered(match.map_id)},
          {:log, :info, "#{m.name} entered match #{match.id}"},
-         {:telemetry, [:bezgelor, :matching, :member_entered], %{count: 1}, %{match_type: match.match_type, map_id: match.map_id}}
+         {:telemetry, [:bezgelor, :matching, :member_entered], %{count: 1}, %{match_type: match.match_type, map_id: match.map_id, match_id: match.id, characters: [cid]}}
        ]}
     else
       _ -> {state, []}
@@ -335,7 +335,7 @@ defmodule BezgelorWorld.Matching.Match do
               {:send, cid, Messages.left(match.match_type)},
               {:send, cid, Messages.queue_status(:not_in_queue, Core.queued_types(state, cid))},
               {:log, :info, "#{m.name} left match #{match.id} (#{reason})"},
-              {:telemetry, [:bezgelor, :matching, :member_left], %{count: 1}, %{match_type: match.match_type, reason: reason}}
+              {:telemetry, [:bezgelor, :matching, :member_left], %{count: 1}, %{match_type: match.match_type, reason: reason, match_id: match.id, characters: [cid]}}
             ]
 
         if map_size(match.members) == 0 do
@@ -426,7 +426,7 @@ defmodule BezgelorWorld.Matching.Match do
             [
               {:log, :info, "match #{match.id} (#{match.map_name}) finished: #{result}; closing in #{div(Rules.close_after_finish_ms(), 1000)} s"},
               {:telemetry, [:bezgelor, :matching, :match_finished],
-               %{count: length(cids), duration_ms: now - (match.started_at || now)}, %{match_type: match.match_type, map_id: match.map_id, result: result}}
+               %{count: length(cids), duration_ms: now - (match.started_at || now)}, %{match_type: match.match_type, map_id: match.map_id, result: result, match_id: match.id, characters: cids}}
             ]
 
         {state, effects}
@@ -455,7 +455,7 @@ defmodule BezgelorWorld.Matching.Match do
         (if match.instance, do: [{:close_instance, match.instance, reason}], else: []) ++
         [
           {:log, :info, "match #{match.id} (#{match.map_name}) closed (#{reason})"},
-          {:telemetry, [:bezgelor, :matching, :match_closed], %{count: map_size(match.members)}, %{match_type: match.match_type, reason: reason}}
+          {:telemetry, [:bezgelor, :matching, :match_closed], %{count: map_size(match.members)}, %{match_type: match.match_type, reason: reason, match_id: match.id, characters: Map.keys(match.members)}}
         ]
 
     {drop(state, match), effects}
@@ -712,7 +712,7 @@ defmodule BezgelorWorld.Matching.Match do
            full ++
            [
              {:log, :info, "#{length(cids)} replacements joined match #{match.id}"},
-             {:telemetry, [:bezgelor, :matching, :backfilled], %{count: length(cids)}, %{match_type: match.match_type, map_id: match.map_id}}
+             {:telemetry, [:bezgelor, :matching, :backfilled], %{count: length(cids)}, %{match_type: match.match_type, map_id: match.map_id, match_id: match.id, characters: cids}}
            ]}
 
       _ ->
@@ -758,7 +758,7 @@ defmodule BezgelorWorld.Matching.Match do
           Enum.map(voters, &{:send, &1, Messages.vote_kick_begin(cid, target)}) ++
             [
               {:log, :info, "match #{match.id}: #{match.members[cid].name} started a vote to kick #{match.members[target].name}"},
-              {:telemetry, [:bezgelor, :matching, :vote_kick], %{count: 1}, %{match_type: match.match_type, result: :started}}
+              {:telemetry, [:bezgelor, :matching, :vote_kick], %{count: 1}, %{match_type: match.match_type, result: :started, match_id: match.id, characters: [cid, target]}}
             ]
 
         resolve_kick(state, match, effects, now)
@@ -812,7 +812,7 @@ defmodule BezgelorWorld.Matching.Match do
        Enum.map(others, &{:send, &1, Messages.vote_kick_succeeded()}) ++
        left ++
        pen ++
-       [{:telemetry, [:bezgelor, :matching, :vote_kick], %{count: 1}, %{match_type: match.match_type, result: :kicked}}]}
+       [{:telemetry, [:bezgelor, :matching, :vote_kick], %{count: 1}, %{match_type: match.match_type, result: :kicked, match_id: match.id, characters: [vote.initiator, vote.target]}}]}
   end
 
   defp kick_failed(state, %{kick: vote} = match, effects, now) do
@@ -823,7 +823,7 @@ defmodule BezgelorWorld.Matching.Match do
        Enum.map(vote.voters, &{:send, &1, Messages.vote_kick_failed()}) ++
        [
          {:send, vote.initiator, Messages.kick_cooldown(Result.code(:personal_kick_cooldown), Rules.kick_personal_cooldown_ms())},
-         {:telemetry, [:bezgelor, :matching, :vote_kick], %{count: 1}, %{match_type: match.match_type, result: :failed}}
+         {:telemetry, [:bezgelor, :matching, :vote_kick], %{count: 1}, %{match_type: match.match_type, result: :failed, match_id: match.id, characters: [vote.initiator, vote.target]}}
        ]}
   end
 

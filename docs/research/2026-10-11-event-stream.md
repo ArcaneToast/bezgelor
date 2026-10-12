@@ -163,6 +163,21 @@ in a player's own view and export; "staff" types never do.
 | `challenge.completed` | content | 1 | challenge | player | A challenge was completed. `tier` (medal), `first_gold`. |
 | `loot.roll` | content | 1 | item | player | A need/greed roll resolved. The actor is the winner (none if all passed); participants are every roller. `rolls`, `mode`. |
 | `instance.lockout` | content | 1 |  | player | A character got an instance lockout. `encounter`, `expires_at`. |
+| `matching.queued` | content | 1 |  | player | A character's request was queued for the group finder (once per request: the participants are its members). `match_type`, `party`, `random`, `solo_match`. |
+| `matching.refused` | content | 1 |  | player | A queue request was refused. `match_type`, `reason`. |
+| `matching.left_queue` | content | 1 |  | player | A request left its queue. `match_type`, `reason` (left, declined, removed_by_server...), `waited_ms`. |
+| `matching.role_check` | content | 1 |  | player | A group's role check started, ended or expired. `match_type`, `result`. |
+| `matching.proposal` | content | 1 |  | player | A team was found and offered to its members. `match_type`, `map_id`, `how` (full, short, solo, forced, backfill). |
+| `matching.accepted` | content | 1 |  | player | Every member accepted a proposal; the match is made. `match_type`, `map_id`. |
+| `matching.declined` | content | 1 |  | player | A proposal fell through. `match_type`, `reason`; the participants are the players who declined or did not answer. |
+| `matching.match_started` | content | 1 | match | player | A match started: its group and instance exist, the members are sent in. `match_id`, `match_type`, `map_id`, `world_id`. |
+| `matching.member_entered` | content | 1 | match | player | A match member entered the match's instance. `match_id`, `match_type`, `map_id`. |
+| `matching.member_left` | content | 1 | match | player | A member left a match. `match_id`, `reason` (left, exited, kicked, left_group, ...). |
+| `matching.match_finished` | content | 1 | match | player | A match's content was finished. `match_id`, `result` (success, failure), `duration_ms`. |
+| `matching.match_closed` | content | 1 | match | player | A match closed and its instance was reset. `match_id`, `reason` (closed, empty, idle, disbanded, gm). |
+| `matching.backfilled` | content | 1 | match | player | Replacement players joined a running match. `match_id`. |
+| `matching.vote_kick` | content | 1 | match | player | A vote to kick a match member started, passed or failed. `match_id`, `result` (started, kicked, failed); the participants are initiator and target. |
+| `expedition.phase` | content | 1 |  | player | An expedition's public event began a phase (a new room). `event_id`, `phase`, `instance_id`. |
 | `mount.unlocked` | collection | 1 | spell4 | player | A mount was unlocked. |
 | `mount.summoned` | collection | 1 | spell4 | player | A mount was summoned. |
 | `pet.unlocked` | collection | 1 | spell4 | player | A vanity pet was unlocked. |

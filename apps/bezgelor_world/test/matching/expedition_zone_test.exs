@@ -25,6 +25,12 @@ defmodule BezgelorWorld.Matching.ExpeditionZoneTest do
   defp m13_zone,
     do: start_zone(scripts: [{:map, :all, OutpostM13, nil}, {:public_event, [108], OutpostM13.Event, nil}])
 
+  # A hook of the expedition's map script (found by module).
+  defp map_trigger(zone, hook, args) do
+    %{id: id} = Enum.find(script_list(zone), &(&1.module == EvilFromTheEther))
+    Instance.scripts(zone, {:trigger, id, hook, args})
+  end
+
   defp event(zone, id), do: public_events(zone)[id]
 
   defp objective(zone, id, objective) do
@@ -38,7 +44,7 @@ defmodule BezgelorWorld.Matching.ExpeditionZoneTest do
     eventually(fn -> match?(%{status: ^status}, objective(zone, id, objective)) end, timeout) ||
       flunk(
         "objective #{objective} is #{inspect(objective(zone, id, objective))}, not #{status}; " <>
-          "player at #{inspect(Instance.get_entity(zone, player_guid()) |> then(fn {:ok, e} -> e.position; o -> o end))}, " <>
+          "player at #{inspect(Instance.get_entity(zone, player_guid()) |> then(fn {:ok, e} -> {e.position, e.health}; o -> o end))}, " <>
           "members #{inspect(event(zone, id) && event(zone, id).members)}"
       )
   end
@@ -113,7 +119,7 @@ defmodule BezgelorWorld.Matching.ExpeditionZoneTest do
     test "from the first talk to the last: rooms appear as their phase begins, a gold medal for all bonus objectives" do
       zone = efte_zone()
       conn = connection()
-      player = enter(zone, conn, position: wl(50_210), id: 7_701)
+      player = enter(zone, conn, position: wl(50_210), id: 7_701, health: 100_000_000)
       flush()
 
       assert eventually(fn -> event(zone, 781) end, 3_000)
@@ -210,13 +216,13 @@ defmodule BezgelorWorld.Matching.ExpeditionZoneTest do
 
     test "missing the crew logs and getting hit on the bridge leaves a bronze medal" do
       zone = efte_zone()
-      player = enter(zone, connection(), position: wl(50_210), id: 7_701)
+      player = enter(zone, connection(), position: wl(50_210), id: 7_701, health: 100_000_000)
       flush()
       assert eventually(fn -> event(zone, 781) end, 3_000)
 
       # The bridge phase arms the "don't get hit" medal; a death there loses it.
-      :ok = trigger(zone, "EvilFromTheEther", :on_signal, [:bridge, nil])
-      :ok = trigger(zone, "EvilFromTheEther", :on_unit_death, [%{type: :player, guid: player}, nil])
+      :ok = map_trigger(zone, :on_signal, [:bridge, nil])
+      :ok = map_trigger(zone, :on_unit_death, [%{type: :player, guid: player}, nil])
       await_status(zone, 781, 4942, :failed)
 
       assert :ok = activity(zone, {:stop, 781, :success})
@@ -236,7 +242,7 @@ defmodule BezgelorWorld.Matching.ExpeditionZoneTest do
     test "from Captain Milo to the shuttle: the airlock moves the group, the mine fills as objectives open" do
       zone = m13_zone()
       conn = connection()
-      player = enter(zone, conn, position: wl(16_970), id: 7_701)
+      player = enter(zone, conn, position: wl(16_970), id: 7_701, health: 100_000_000)
       flush()
 
       assert eventually(fn -> event(zone, 108) end, 3_000)

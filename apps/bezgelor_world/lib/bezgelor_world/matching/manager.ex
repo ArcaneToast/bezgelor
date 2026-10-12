@@ -309,8 +309,18 @@ defmodule BezgelorWorld.Matching.Manager do
     state
   end
 
-  defp effect(state, {:telemetry, event, measurements, metadata}, _now) do
-    :telemetry.execute(event, measurements, metadata)
+  # The core's events go onto the game event stream (F12, Bezgelor.Events.Taxonomy:
+  # `matching.*`), which fires the same [:bezgelor, :matching, ...] telemetry.
+  defp effect(state, {:telemetry, [:bezgelor, :matching, name], measurements, metadata}, _now) do
+    {characters, attrs} = Map.pop(metadata, :characters, [])
+
+    attrs =
+      attrs
+      |> Map.merge(Map.drop(measurements, [:count]))
+      |> Map.put(:participant_character_ids, characters)
+      |> then(&if(match?([_], characters), do: Map.put(&1, :character_id, hd(characters)), else: &1))
+
+    Bezgelor.Events.emit(:"matching_#{name}", attrs)
     state
   end
 

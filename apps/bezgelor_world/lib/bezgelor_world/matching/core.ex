@@ -146,7 +146,7 @@ defmodule BezgelorWorld.Matching.Core do
   end
 
   defp refusal_telemetry(req, code),
-    do: [{:telemetry, [:bezgelor, :matching, :refused], %{count: 1}, %{match_type: req.match_type, reason: code}}]
+    do: [{:telemetry, [:bezgelor, :matching, :refused], %{count: 1}, %{match_type: req.match_type, reason: code, characters: [req.player.cid]}}]
 
   defp member(player, roles, maps) do
     # Where roles aren't enforced and none was given, the class's roles stand in.
@@ -290,7 +290,7 @@ defmodule BezgelorWorld.Matching.Core do
       end) ++
         [
           {:log, :info, "role check #{id} for #{length(members)} players (match type #{req.match_type}) started by #{req.player.name}"},
-          {:telemetry, [:bezgelor, :matching, :role_check], %{count: length(members)}, %{match_type: req.match_type, result: :started}}
+          {:telemetry, [:bezgelor, :matching, :role_check], %{count: length(members)}, %{match_type: req.match_type, result: :started, characters: members}}
         ]
 
     {state, effects}
@@ -376,7 +376,7 @@ defmodule BezgelorWorld.Matching.Core do
      effects ++
        [
          {:log, :info, "role check #{rc.id} cancelled: #{note}"},
-         {:telemetry, [:bezgelor, :matching, :role_check], %{count: map_size(rc.answers)}, %{match_type: rc.req.match_type, result: why}}
+         {:telemetry, [:bezgelor, :matching, :role_check], %{count: map_size(rc.answers)}, %{match_type: rc.req.match_type, result: why, characters: Map.keys(rc.answers)}}
        ]}
   end
 
@@ -419,7 +419,7 @@ defmodule BezgelorWorld.Matching.Core do
         [
           {:log, :info, "queued #{entry_label(entry)} for match type #{entry.match_type} (maps #{inspect(entry.map_ids)})"},
           {:telemetry, [:bezgelor, :matching, :queued], %{count: length(entry.members)},
-           %{match_type: entry.match_type, party: entry.party?, random: entry.random?, solo_match: entry.solo_match?}}
+           %{match_type: entry.match_type, party: entry.party?, random: entry.random?, solo_match: entry.solo_match?, characters: Enum.map(entry.members, & &1.cid)}}
         ]
 
     {state, more} = sweep(state, now)
@@ -463,7 +463,7 @@ defmodule BezgelorWorld.Matching.Core do
         [
           {:log, :info, "removed #{entry_label(entry)} from the #{entry.match_type} queue (#{reason})"},
           {:telemetry, [:bezgelor, :matching, :left_queue], %{count: length(entry.members), waited_ms: max(now - entry.queued_at, 0)},
-           %{match_type: entry.match_type, reason: reason}}
+           %{match_type: entry.match_type, reason: reason, characters: Enum.map(entry.members, & &1.cid)}}
         ]
 
     {state, cancel ++ effects}
@@ -657,7 +657,7 @@ defmodule BezgelorWorld.Matching.Core do
       end) ++
         [
           {:log, :info, "proposal #{id}: #{map.name} (#{map.id}) for #{length(cids)} players (#{how})"},
-          {:telemetry, [:bezgelor, :matching, :proposal], %{count: length(cids)}, %{match_type: map.match_type, map_id: map.id, how: how}}
+          {:telemetry, [:bezgelor, :matching, :proposal], %{count: length(cids)}, %{match_type: map.match_type, map_id: map.id, how: how, characters: cids}}
         ]
 
     {state, effects}
@@ -729,7 +729,7 @@ defmodule BezgelorWorld.Matching.Core do
            [
              {:form_match, match.id},
              {:log, :info, "proposal #{p.id} accepted: match #{match.id} (#{match.map_name})"},
-             {:telemetry, [:bezgelor, :matching, :accepted], %{count: map_size(match.members)}, %{match_type: p.match_type, map_id: p.map_id}}
+             {:telemetry, [:bezgelor, :matching, :accepted], %{count: map_size(match.members)}, %{match_type: p.match_type, map_id: p.map_id, characters: Map.keys(match.members)}}
            ]}
 
       :backfill ->
@@ -820,7 +820,7 @@ defmodule BezgelorWorld.Matching.Core do
        more ++
        [
          {:log, :info, "proposal #{p.id} #{reason} by #{inspect(decliners)}"},
-         {:telemetry, [:bezgelor, :matching, :declined], %{count: length(decliners)}, %{match_type: p.match_type, reason: reason}}
+         {:telemetry, [:bezgelor, :matching, :declined], %{count: length(decliners)}, %{match_type: p.match_type, reason: reason, characters: decliners}}
        ]}
   end
 

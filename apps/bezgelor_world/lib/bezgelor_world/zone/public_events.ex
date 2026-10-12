@@ -675,6 +675,12 @@ defmodule BezgelorWorld.Zone.PublicEvents do
         Logger.debug("[PublicEvent] #{id} objective #{oid} #{status} (#{count})")
         :telemetry.execute([:bezgelor, :public_event, :objective], %{count: 1}, %{event_id: id, objective_id: oid, status: status})
 
+      {:phase, phase} ->
+        # An expedition's next room (event stream: expedition.phase).
+        if match?(%{scope: :instance}, get(state).events[id] && get(state).events[id].definition) do
+          Bezgelor.Events.emit(:expedition_phase, %{event_id: id, phase: phase, world_id: state.zone_id, instance_id: state.instance_id})
+        end
+
       _ ->
         :ok
     end)
