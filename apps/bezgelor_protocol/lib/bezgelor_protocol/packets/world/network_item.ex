@@ -159,7 +159,41 @@ defmodule BezgelorProtocol.Packets.World.NetworkItem do
       charges: item.charges || 0,
       durability: item.durability
     }
+    |> Map.merge(circuit_fields(Map.get(item, :circuit)))
   end
+
+  @doc """
+  The item message fields of a crafted item's circuit data
+  (`inventory_items.circuit`, built by `BezgelorWorld.Crafting.Circuit`):
+
+    * `RandomCircuitData`: the property chosen for each socket in bytes 0-4 and
+      the Assault/Support position (0-255) in byte 6 (the client's
+      `FUN_1405924b0` copies exactly these from the craft's stats);
+    * `Microchips`: the charge steps of each slot, signed, as u32 (the client
+      reads them back as the item's per-stat charges);
+    * `EffectiveItemLevel`: the power level of the core it was made with.
+
+  Basis: the client reads the circuit state of an item from those fields
+  (derived; open client check, see the crafting research doc).
+  """
+  @spec circuit_fields(map() | nil) :: map()
+  def circuit_fields(nil), do: %{}
+
+  def circuit_fields(%{"props" => props, "charges" => charges} = data) do
+    props_bits =
+      props |> Enum.with_index() |> Enum.reduce(0, fn {p, i}, acc -> Bitwise.bor(acc, Bitwise.bsl(Bitwise.band(p, 0xFF), 8 * i)) end)
+
+    max = max(Map.get(data, "apsp_max", 1), 1)
+    apsp_byte = round(Map.get(data, "apsp", 0) / max * 255)
+
+    %{
+      random_circuit_data: Bitwise.bor(props_bits, Bitwise.bsl(Bitwise.band(apsp_byte, 0xFF), 48)),
+      microchips: Enum.map(charges, &Bitwise.band(&1, 0xFFFFFFFF)),
+      effective_item_level: Map.get(data, "level", 0)
+    }
+  end
+
+  def circuit_fields(_), do: %{}
 
   defp write_unknown58(writer) do
     writer

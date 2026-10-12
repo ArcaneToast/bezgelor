@@ -105,7 +105,7 @@ defmodule BezgelorWorld.Spell.PlayerProperties do
     equipment =
       items
       |> Enum.reject(&BezgelorWorld.Durability.broken?/1)
-      |> Enum.map(& &1.item_id)
+      |> Enum.map(&%{item_id: &1.item_id, circuit: Map.get(&1, :circuit)})
       |> BezgelorWorld.ItemProperties.sum()
     Map.merge(base, equipment, fn _property, a, b -> a + b end)
   end

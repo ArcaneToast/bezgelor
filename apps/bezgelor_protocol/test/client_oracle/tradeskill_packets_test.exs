@@ -81,6 +81,42 @@ defmodule BezgelorProtocol.ClientOracle.TradeskillPacketsTest do
       })
     end
 
+    test "ServerCraftingCurrentCraft (0x0854) of a circuit craft: the sockets' groups in GlyphData" do
+      # low byte 1, then 3 bits per socket: Fire, Air, Life
+      glyph = 1 + Bitwise.bsl(4, 8) + Bitwise.bsl(1, 11) + Bitwise.bsl(6, 14)
+
+      payload =
+        check(%P.ServerCraftingCurrentCraft{schematic_id: 5599, schematic_count: 1, glyph_data: glyph})
+
+      # schematic 15 bits, CraftStats 64, then GlyphData 32 (bit-packed, not byte aligned)
+      assert byte_size(payload) == 69
+    end
+
+    test "ServerItemAdd (0x0111) of crafted gear: circuit data, five charge steps, the core's level" do
+      alias BezgelorProtocol.Packets.World.{NetworkItem, ServerItemAdd}
+
+      stored = %{
+        id: 91,
+        item_id: 81_281,
+        container_type: :bag,
+        slot: 0,
+        quantity: 1,
+        charges: 0,
+        durability: 100,
+        circuit: %{"props" => [34, 32, 0, 0, 0], "charges" => [1, -2, 0, 0, 0], "apsp" => 1, "apsp_max" => 2, "level" => 22}
+      }
+
+      packet = ServerItemAdd.from_db(stored, :craft)
+      assert packet.microchips == [1, 0xFFFFFFFE, 0, 0, 0]
+      assert packet.effective_item_level == 22
+      assert Bitwise.band(packet.random_circuit_data, 0xFFFF) == 34 + Bitwise.bsl(32, 8)
+
+      payload = ClientOracle.encode(ServerItemAdd, packet)
+      assert :ok = ClientOracle.accepts?(:server_item_add, payload)
+      assert {:error, _} = ClientOracle.accepts?(:server_item_add, cut(payload))
+      assert NetworkItem.circuit_fields(nil) == %{}
+    end
+
     test "ServerCraftingFinish (0x0853): a pass with returned materials, and a fail" do
       check(%P.ServerCraftingFinish{
         pass: true,

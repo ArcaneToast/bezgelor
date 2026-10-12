@@ -414,7 +414,7 @@ defmodule Bezgelor.Events.Taxonomy do
      subject: :schematic,
      doc: "An item was crafted. `tradeskill_id`, `item_id`, `count`, `materials` (item ids and counts consumed), `xp`, `variant_schematic_id` for a grid craft, `additives`."},
     {:craft_failed, "craft.failed", :economy, :event,
-     subject: :schematic, doc: "A grid craft missed every schematic. `tradeskill_id`, `item_id` (the fail output, 0 if none), `xp`."},
+     subject: :schematic, doc: "A craft failed: a circuit craft lost its roll (the fail output and failXp are given). `tradeskill_id`, `item_id` (the fail output, 0 if none), `xp`, `kind`, `fail_chance`."},
     {:craft_discovered, "craft.discovered", :progression, :event,
      subject: :schematic, doc: "A grid craft found an undiscovered variant. `tradeskill_id`, `parent_schematic_id`."},
     {:craft_refused, "craft.refused", :economy, :rollup,

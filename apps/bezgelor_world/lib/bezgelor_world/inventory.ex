@@ -50,7 +50,7 @@ defmodule BezgelorWorld.Inventory do
 
   # Item state an item keeps when it leaves and re-enters the inventory (mail):
   # saved with a new item when its `stored` map has them.
-  @carried_attrs [:max_durability, :charges, :random_seed, :enchant_id, :gem_ids]
+  @carried_attrs [:max_durability, :charges, :random_seed, :enchant_id, :gem_ids, :circuit, :runes]
   @locations %{equipped: @equipped, bag: @inventory, bank: @bank}
 
   defstruct character_id: nil, bags: %{}, original: %{}, new_items: [], packets: [], next_ref: 1
@@ -515,17 +515,20 @@ defmodule BezgelorWorld.Inventory do
   `{:error, :item_inventory_full}`.
 
   `location:` (an InventoryLocation, the Inventory by default) puts the item
-  elsewhere, e.g. the PlayerBank for a grant by an admin.
+  elsewhere, e.g. the PlayerBank for a grant by an admin. `attrs:` (a map of
+  stored item state: `circuit`, `runes`, ...) goes with each new stack, for
+  crafted gear.
   """
   @spec create(t(), non_neg_integer(), pos_integer(), atom(), keyword()) ::
           {:ok, t()} | {:error, atom()}
   def create(model, item_id, count, reason \\ :no_reason, opts \\ []) do
     location = Keyword.get(opts, :location, @inventory)
+    attrs = Keyword.get(opts, :attrs, %{})
     info = item_info(item_id)
     max = if info.stackable?, do: info.max_stack, else: 1
 
     partial =
-      if info.stackable? do
+      if info.stackable? and attrs == %{} do
         model.bags[location].items
         |> Enum.sort_by(fn {index, _} -> index end)
         |> Enum.map(fn {_, item} -> item end)
@@ -552,19 +555,19 @@ defmodule BezgelorWorld.Inventory do
           end
         end)
 
-      {:ok, add_stacks(model, item_id, info, count, max, reason, location)}
+      {:ok, add_stacks(model, item_id, info, count, max, reason, location, attrs)}
     end
   end
 
-  defp add_stacks(model, _item_id, _info, 0, _max, _reason, _location), do: model
+  defp add_stacks(model, _item_id, _info, 0, _max, _reason, _location, _attrs), do: model
 
-  defp add_stacks(model, item_id, info, count, max, reason, location) do
+  defp add_stacks(model, item_id, info, count, max, reason, location, attrs) do
     quantity = min(count, max)
 
     model =
-      add_new(model, item_id, info, quantity, first_available(model, location), reason, %{}, location)
+      add_new(model, item_id, info, quantity, first_available(model, location), reason, attrs, location)
 
-    add_stacks(model, item_id, info, count - quantity, max, reason, location)
+    add_stacks(model, item_id, info, count - quantity, max, reason, location, attrs)
   end
 
   @doc """

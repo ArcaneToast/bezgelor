@@ -46,17 +46,31 @@ defmodule BezgelorWorld.ItemProperties do
   @family_26 26
   @family_runes 33
 
-  @doc "Summed properties (`%{property_id => value}`) of equipped Item2 ids."
-  @spec sum([non_neg_integer()]) :: %{non_neg_integer() => float()}
-  def sum(item_ids) do
-    item_ids
-    |> Enum.map(&properties/1)
+  @doc """
+  Summed properties (`%{property_id => value}`) of equipped items: Item2 ids,
+  or stored items (`%{item_id, circuit}`; crafted gear's circuit choices and
+  the power level of the core it was made with count).
+  """
+  @spec sum([non_neg_integer() | map()]) :: %{non_neg_integer() => float()}
+  def sum(items) do
+    items
+    |> Enum.map(fn
+      %{item_id: id} = item -> properties(id, Map.get(item, :circuit))
+      id -> properties(id)
+    end)
     |> Enum.reduce(%{}, fn props, acc -> Map.merge(acc, props, fn _k, a, b -> a + b end) end)
   end
 
-  @doc "Properties (`%{property_id => value}`) an Item2 id gives when equipped."
-  @spec properties(non_neg_integer()) :: %{non_neg_integer() => float()}
-  def properties(item_id) do
+  @doc """
+  Properties (`%{property_id => value}`) an Item2 id gives when equipped.
+  `circuit` is a crafted item's stored circuit data
+  (`BezgelorWorld.Crafting.Circuit.crafted_data/3`): its sockets give the
+  properties the maker chose, scaled by their charge, at the power level of
+  the core it was made with, and its Assault/Support split replaces the
+  item's own.
+  """
+  @spec properties(non_neg_integer(), map() | nil) :: %{non_neg_integer() => float()}
+  def properties(item_id, circuit \\ nil) do
     with {:ok, item} <- Store.get(:items, item_id),
          {:ok, family} <- Store.get(:item_families, item.family_id),
          {:ok, category} <- Store.get(:item_categories, item.category_id),
@@ -67,18 +81,21 @@ defmodule BezgelorWorld.ItemProperties do
           :error -> nil
         end
 
+      circuit = circuit_info(item_id, circuit)
+
       info = %{
         item: item,
+        circuit: circuit,
         family_id: family.id,
         category: category,
         slot: slot,
-        power_level: item.power_level || 0,
+        power_level: circuit_level(circuit) || item.power_level || 0,
         secondary_flags:
           Bitwise.bor(
             Bitwise.bor(Map.get(family, :flags, 0), Map.get(category, :flags, 0)),
             Map.get(type, :flags, 0)
           ),
-        support: support_power(item_id)
+        support: circuit_support(circuit) || support_power(item_id)
       }
 
       info = Map.put(info, :item_power, item_power(info))
@@ -119,6 +136,11 @@ defmodule BezgelorWorld.ItemProperties do
 
   # -- explicit stats (ItemBudget x ItemStat) -------------------------------------
 
+  defp explicit(%{circuit: {circuit_info, data}} = info) do
+    budgets = BezgelorWorld.Crafting.Circuit.stat_budgets(circuit_info, data)
+    {property_values(budgets, info), budgets}
+  end
+
   defp explicit(info) do
     with {:ok, budget} <- Store.get(:item_budgets, Map.get(info.item, :budget_id, 0)),
          {:ok, stat} <- Store.get(:item_stats, Map.get(info.item, :stat_id, 0)) do
@@ -130,19 +152,35 @@ defmodule BezgelorWorld.ItemProperties do
           _, acc -> acc
         end)
 
-      properties =
-        for {property, amount} <- budgets,
-            property not in @shield_properties,
-            {:ok, entry} <- [Store.get(:unit_properties, property)],
-            Bitwise.band(Map.get(entry, :flags, 0), @property_budgeted) != 0,
-            into: %{},
-            do: {property, amount * info.item_power * (Map.get(entry, :valuePerPoint, 0) / 1)}
-
-      {properties, budgets}
+      {property_values(budgets, info), budgets}
     else
       _ -> {%{}, %{}}
     end
   end
+
+  defp property_values(budgets, info) do
+    for {property, amount} <- budgets,
+        property not in @shield_properties,
+        {:ok, entry} <- [Store.get(:unit_properties, property)],
+        Bitwise.band(Map.get(entry, :flags, 0), @property_budgeted) != 0,
+        into: %{},
+        do: {property, amount * info.item_power * (Map.get(entry, :valuePerPoint, 0) / 1)}
+  end
+
+  # A crafted item's circuit data with the circuit info of its item (nil without either).
+  defp circuit_info(_item_id, nil), do: nil
+
+  defp circuit_info(item_id, data) when is_map(data) do
+    case BezgelorWorld.Crafting.Circuit.item(item_id) do
+      nil -> nil
+      info -> {info, data}
+    end
+  end
+
+  defp circuit_level({_info, %{"level" => level}}) when is_integer(level) and level > 0, do: level
+  defp circuit_level(_), do: nil
+  defp circuit_support({info, data}), do: BezgelorWorld.Crafting.Circuit.support(info, data)
+  defp circuit_support(_), do: nil
 
   # -- implicit properties ---------------------------------------------------------
 

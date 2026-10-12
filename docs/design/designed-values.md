@@ -2399,10 +2399,6 @@ prerequisites, the satchel stack limit 250 of RewardPropertyPremiumModifier
 - **A refused completion ends the client's craft with a fail (no item, no
   XP)**, so its window doesn't wait. Where: `Handler.TradeskillHandler`.
   Status: designed.
-- **Circuit (gear) crafts make the base item**: the circuit's stat choices,
-  microchips and overcharge failure are not modelled; a power core is taken
-  if the player has one. Where: `Crafting.complete/3`. Status: designed
-  (remaining work).
 - **Runecrafting and universal (Master Craftsman) schematics take any
   crafting station** (no engraving station or Master Craftsman is spawned).
   Where: `Crafting.station_ok?/3`. Status: designed.
@@ -2462,6 +2458,49 @@ apply).
 - **Maker's marks (type 13), personal stations (4), extra catalysts and
   ingredient access (27, 28) are not applied.** Where: `Modifiers` moduledoc.
   Status: open.
+
+### Circuit crafting (#115)
+
+Research: `docs/research/2026-10-11-crafting.md`, section 9. The arithmetic is
+the client's (GameFormula 1229, 1246, 1247, 1253 and the decompiled circuit
+code); only the choices below are designed.
+
+- **The server chooses each socket's crafting group at the start of a
+  craft**, uniformly among the groups its ItemStat slot allows, without the
+  groups the character's talents removed (bonus type 12; kept if that would
+  leave none). The client has the field (GlyphData) but no table says how
+  they are picked. Where: `Crafting.Circuit.pick_groups/4`. Status: designed.
+- **A power core is consumed on every circuit craft, pass or fail**, and a
+  failed craft also consumes the materials and gives the schematic's fail
+  output and failXp. Basis: the fail output and failXp columns exist; retail
+  accounts (a failed circuit craft loses everything). Where:
+  `Crafting.circuit_completion/6`. Status: designed.
+- **A crafted item takes the power level of its core** (stored in the item's
+  circuit data and sent as EffectiveItemLevel; the stats formulas use it
+  instead of the item row's level). Basis: the client's window shows the core's
+  power level beside its name and passes the core to its preview; no table
+  links the two. Where: `ItemProperties.properties/2`. Status: derived; client
+  check.
+- **A failure is rolled once, against the chance the client displays.**
+  Where: `Circuit.fails?/2`. Status: designed.
+- **The expected budget the failure ratio divides by is the sum of the slots'
+  budget shares (1).** The client's own denominator is a computed field we
+  could not trace; the craft logs the ratio, chance and cap so the numbers
+  can be compared with the window. Where: `Circuit.evaluate/1`. Status:
+  derived; client check.
+- **A universal schematic (one-use, tier 0) needs no core and accepts no
+  failure chance.** Basis: the client skips the core for `bIsUniversal`
+  and clears `bIsValidCraft` for any chance on a one-use schematic. Where:
+  `Circuit.evaluate/1`. Status: derived.
+- **Microchips do not exist in this client**: its CraftingLib marks them
+  deprecated; the item message's Microchips array carries the per-slot charge
+  steps instead. Where: `Packets.World.NetworkItem.circuit_fields/1`. Status:
+  derived; client check (the crafted item's tooltip).
+- **No credits are charged for a circuit craft** (the client shows a cost
+  field when one exists; no table gives an amount). Where: `Crafting`.
+  Status: designed.
+- **Maker's marks** (bonus type 13) are stored in the item's circuit data
+  (`maker`); no known wire field shows them. Status: open.
 
 ## Marketplace: commodity exchange (CX) and auction house (AH)
 

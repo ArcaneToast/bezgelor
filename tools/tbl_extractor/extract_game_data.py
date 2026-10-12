@@ -130,7 +130,7 @@ TABLE_CONFIG = {
     'UnitProperty2.tbl': {
         'output': 'UnitProperty2.json',
         'key': 'unitproperty2',
-        'transform': lambda records: [select_fields(r, ['ID', 'enumName', 'defaultValue', 'flags', 'valuePerPoint']) for r in records],
+        'transform': lambda records: [select_fields(r, ['ID', 'enumName', 'defaultValue', 'flags', 'valuePerPoint', 'localizedTextId', 'itemCraftingGroupFlagBitMask', 'equippedSlotFlags']) for r in records],
         'compact': True
     },
     # Creature default properties: CreatureLevel values x archetype, difficulty

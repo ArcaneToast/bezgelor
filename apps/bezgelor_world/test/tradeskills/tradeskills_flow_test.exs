@@ -276,22 +276,6 @@ defmodule BezgelorWorld.Tradeskills.FlowTest do
     end
   end
 
-  describe "circuit crafts (weaponsmith)" do
-    test "start and complete crafts the base item", %{character: c, cid: cid} do
-      {:ok, _} = Tradeskills.learn(c, @weaponsmith, 0)
-      # 5599: 4 Iron Chunk + 2 Iron Wiring -> 81281
-      give(cid, 81_821, 4)
-      give(cid, 81_866, 2)
-      assert {:ok, [%P.ServerCraftingCurrentCraft{schematic_id: 5599}]} =
-               Crafting.auto_craft(ctx(c), %{spellcast_id: 0, schematic_id: 5599, station_unit_id: 1, count: 1})
-
-      assert {:ok, packets} = Crafting.complete(ctx(c), :circuit, %{schematic_id: 5599, station_unit_id: 1, power_core_item_id: 0})
-      assert %P.ServerCraftingFinish{pass: true, item_id: 81_281, earned_xp: 10} = List.last(packets)
-      assert count(cid, 81_281) == 1
-      assert count(cid, 81_821) == 0
-    end
-  end
-
   describe "supply satchel moves" do
     test "to the satchel and back", %{character: c, cid: cid} do
       give(cid, 81_821, 30)
