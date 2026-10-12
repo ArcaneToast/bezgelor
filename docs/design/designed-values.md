@@ -1301,6 +1301,106 @@ decompiled client, the values below are ours.
   *Basis unknown in code: no `:storefront_mode` key or reference exists
   anywhere in `apps/` or `config/` at the time of this sweep, so it is
   recorded intent, not an implemented toggle.*
+## Trade (player to player)
+
+`docs/research/2026-10-11-trade.md`. NexusForever has the 13 messages and no
+trade. "Rules" is `BezgelorWorld.Trade.Rules`, "Core" the state machine
+`BezgelorWorld.Trade.Core`, "Server" the per-pair process
+`BezgelorWorld.Trade.Server`. Tunable values are under
+`config :bezgelor_world, :trade, key: value`.
+
+- **Lock and accept are the client's one Commit message.** The first Commit
+  locks a player's offer, the second player's Commit accepts and runs the
+  exchange; a repeated Commit from a locked player takes it back. The client
+  has no other message (its button reads "Commit", then "Accept" once the
+  partner has committed). Where: `Core.commit/2`. Status: designed from the
+  client's Lua and unpack handlers.
+- **Any change to either offer unlocks both players.** The client clears both
+  commit flags itself on every item and money message; the server also sends
+  the two `...UnCommitted` results first so the flags can't disagree. Where:
+  `Core.unlock_and/2`. Status: designed.
+- **Terminal results carry the Cancelled bit.** The client frees its trade and
+  fires `P2PCancelTrade` only when the bit is set (decoded handler), so every
+  ending (decline, cancel, range, logout, success) sets it. Who is told: a
+  decline goes to the initiator only; a cancel, range, death, combat, zone
+  change and timeout to both; a logout to the partner only. Where:
+  `Core.cancel/3`, `Core.decline_invite/2`. Status: designed.
+- **Result codes for endings**: cancel, death, combat, timeout: PlayerCanceled
+  (2); range, zone change, target gone: MissingPlayer (5); logout: PlayerLogOut
+  (1); a start refused for the initiator's own state: ErrorInitiating (0,
+  the client's error dialog); refused for the target's: TargetNotAllowedToTrade
+  (17, "Trading is disabled for that player"); target in another trade:
+  TargetBusy (16). The client prints "Trade failed." in system chat for all of
+  these except 3, 6 to 9 and 18, and "Trade completed successfully." for 11.
+  Where: `Core`, `Server.check_start/3`. Status: designed.
+- **An item the server refuses to add gets ErrorAddingItem (14) without the
+  Cancelled bit**, so the window stays open (the client shows "Trade failed.").
+  Where: `Server.refuse_request/4`. Status: designed.
+- **Trade range: invite within 15 m, cancel beyond 25 m, checked every
+  second** (and once more at the exchange). The client has a TargetRangeMax
+  check of its own but no number in its tables; mail's 20 m
+  (GameFormula 237) was the nearest precedent. Where: `Rules` `:invite_range`,
+  `:cancel_range`, `:probe_ms`. Status: designed, to tune.
+- **An unanswered invite expires after 30 s; an open window with no activity
+  closes after 10 minutes.** Where: `:invite_timeout_ms`, `:idle_timeout_ms`.
+  Status: designed, to tune.
+- **Death, entering combat and leaving the zone (teleport, relog) cancel an
+  open trade, and a trade can't start in those states.** The client has
+  P2PTradeError_InCombat / _Dead but no server rule is known. Where:
+  `Server.failure/2`, `Zone.TradeHooks`. Status: designed.
+- **Players of the two factions can't trade** (the client has
+  P2PTradeError_TargetFaction). Where: `Server.check_start/3`. Status:
+  designed (period knowledge: Exiles and Dominion couldn't trade).
+- **A player who has the initiator on their ignore list isn't invited**: the
+  initiator gets TargetNotAllowedToTrade. Where: `Server.ignoring?/2`. Status:
+  designed.
+- **Soulbound items can't be traded**: an item row with `bound` set, or an Item2
+  `bind_flags` with bit 0x08 (mask `:bop_mask`). The bits aren't named in any
+  table we have; sampling Item2 shows 0x08 on PvP and boss gear (bind on
+  pickup) and 0x10 on crafted and bind-on-equip gear, which therefore trades
+  until equipping sets `bound` (nothing sets it yet). Where: `Rules.tradable/1`.
+  Status: designed, **basis weak: check in the client (see the research doc)**.
+- **Quest items can't be traded**: any item a quest pushes (Quest2
+  `pushed_itemId*`) or collects (QuestObjective type 4 `data`). Where:
+  `Rules.quest_items/0`. Status: designed.
+- **Items the tables don't know can't be traded.** Where: `Rules.tradable/1`.
+  Status: designed.
+- **Limits**: 8 items and 2147483648 credits per player are the client's own
+  constants (`knMaxTradeItems`, `knMaxCopperTrade`); not designed, listed so
+  the config keys aren't mistaken for tuning. A credit offer is clamped to the
+  player's balance (as the client's cash box does). Where: `Rules.max_items/0`,
+  `Rules.max_credits/0`, `Server.handle_request/3`. Status: client constants.
+- **Offers live in memory, not in the database.** The exchange is one
+  transaction at the end, so a restart or crash cancels the trade with nothing
+  half done (the `:trade` inventory container stays unused). Where:
+  `Trade.Server`, `BezgelorDb.Trades`. Status: designed.
+- **Items change owner in place and are never merged into the receiver's
+  stacks.** The inventory row keeps its id (the guid both clients know), its
+  durability and enchantment, and goes to the receiver's first free bag slots
+  (as mail attachments do). Where: `BezgelorDb.Trades.land!/3`. Status:
+  designed.
+- **Room for the exchange counts the slots a player's own outgoing items
+  free**, so a one-for-one swap works with two full bags. Where:
+  `BezgelorDb.Trades.placements!/3`. Status: designed.
+- **A refused exchange keeps the window open where the players can fix it**,
+  with both unlocked: a full bag tells that player ("inventory full") and
+  changes nothing; an item that moved, was used or changed size since it was
+  offered is dropped from the offer; credits spent since are reset to zero in
+  the offer; a clash with another write is retried by pressing Commit again.
+  Anything else (a database error) cancels with DbFailed (13). Where:
+  `Core.refused/2`. Status: designed.
+- **The Add Item wire value is read as the item's guid (its database id)**; a
+  value that is no item's id and below 1024 is read as a bag slot, in case the
+  client sends its inventory location. Where: `Server.offerable/2`. Status:
+  designed, to confirm in the client.
+- **Item economy events are per item id and quantity; currency is one net
+  event per player** (credits received minus credits given), all with
+  source or sink `trade`, the `trade_id` and the counterparty. Where:
+  `Server.deliver_exchange/3`. Status: designed.
+- **Trade ids** are milliseconds since the epoch times 1024 plus 10 bits of
+  counter, so they are unique across restarts and fit a bigint (the event
+  stream's subject id). Where: `Trade.trade_id/0`. Status: designed.
+
 ## Instances, dungeons and raids
 
 The per-instance choices live in `docs/dungeons/`, `docs/raids/` and
