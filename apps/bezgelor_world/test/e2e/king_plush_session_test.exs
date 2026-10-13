@@ -57,7 +57,7 @@ defmodule BezgelorWorld.E2E.KingPlushSessionTest do
       Application.delete_env(:bezgelor_world, :loot)
     end)
 
-    {:ok, players: for(n <- 1..6, do: player(n))}
+    {:ok, players: for(n <- 1..5, do: player(n))}
   end
 
   defp player(n) do
