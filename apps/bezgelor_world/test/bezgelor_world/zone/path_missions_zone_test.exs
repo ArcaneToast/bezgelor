@@ -47,6 +47,20 @@ defmodule BezgelorWorld.Zone.PathMissionsZoneTest do
     :ok
   end
 
+  # A holdout beacon unit at the Yeti holdout's place.
+  defp spawn_beacon(zone, creature_id) do
+    position = {4157.45, -744.21, -5536.05}
+    {:ok, guid} = Instance.spawn_creature(zone, 1, position)
+
+    :ok =
+      Instance.update_creature(zone, guid, fn c ->
+        entity = %{c.entity | creature_id: creature_id, health: 100, position: position}
+        c |> Map.put(:entity, entity) |> Map.put(:spawn_def, %{faction1: 171, faction2: 171, entity_type: 10})
+      end)
+
+    guid
+  end
+
   defp start(path, id) do
     MemoryStore.reset(id)
     on_exit(fn -> MemoryStore.reset(id) end)
@@ -135,6 +149,15 @@ defmodule BezgelorWorld.Zone.PathMissionsZoneTest do
       assert %{completed: true} = await_mission(@holdout_yeti)
       assert eventually(fn -> script(zone, "PathHoldout") == nil end, 2_000)
       assert MemoryStore.dump(9_101_001).missions[@holdout_yeti].completed
+    end
+
+    test "pressing F on the beacon (ClientActivateUnit) starts the holdout" do
+      # The real client sends ClientActivateUnit, not ClientActivateUnitCast, for a
+      # holdout beacon ("Press F to activate"): a tester's F did nothing before.
+      {zone, guid} = start(0, 9_101_009)
+      beacon = spawn_beacon(zone, 12_508)
+      Instance.activate_unit(zone, guid, beacon, :plain)
+      assert is_binary(await_packet(:server_path_soldier_holdout_status, 30_000))
     end
 
     test "a Timed holdout is won by lasting its time" do

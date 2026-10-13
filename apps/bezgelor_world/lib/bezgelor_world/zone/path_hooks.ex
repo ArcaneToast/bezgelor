@@ -247,12 +247,18 @@ defmodule BezgelorWorld.Zone.PathHooks do
   # -- Soldier holdouts ------------------------------------------------------------------
 
   defp holdout_beacon(state, guid, info, unit_id, creature_id, effect) do
-    with mission when is_integer(mission) <- PathData.holdout_for_beacon(creature_id),
-         true <-
-           Enum.any?(PlayerPaths.open_missions(info, [0]), fn {row, _} -> row.id == mission end) do
-      start_holdout(state, guid, mission, unit_id, effect)
-    else
-      _ -> state
+    case PathData.holdout_for_beacon(creature_id) do
+      mission when is_integer(mission) ->
+        if Enum.any?(PlayerPaths.open_missions(info, [0]), fn {row, _} -> row.id == mission end) do
+          start_holdout(state, guid, mission, unit_id, effect)
+        else
+          # Not silent: a beacon that does nothing is the first thing a tester reports.
+          Logger.info("[Path] #{guid} used the beacon of holdout #{mission} (creature #{creature_id}), but the mission isn't open for them")
+          state
+        end
+
+      _ ->
+        state
     end
   end
 

@@ -495,7 +495,8 @@ defmodule BezgelorWorld.Zone.Instance do
 
   @doc """
   A player activated (used) a unit: ClientActivateUnitCast (`:cast`, credits
-  quest and path objectives and lore) or ClientActivateUnit (`:plain`, lore only).
+  quest and path objectives and lore) or ClientActivateUnit (`:plain`: lore, the
+  objectives of units without an activate spell, and path missions such as holdouts).
   """
   @spec activate_unit({non_neg_integer(), instance_id()}, non_neg_integer(), non_neg_integer(), :cast | :plain) ::
           :ok
@@ -1315,6 +1316,10 @@ defmodule BezgelorWorld.Zone.Instance do
        state
        |> LoreHooks.activated(guid, unit_id, :plain)
        |> plain_activation_credit(guid, unit_id)
+       # Path missions started by using a unit (a Soldier holdout's beacon: "Press F
+       # to activate") arrive as ClientActivateUnit too; the client sends one or the
+       # other for a unit, never both, so this can't start a mission twice.
+       |> path_unit(guid, unit_id)
        |> ScriptHooks.unit_used(guid, :plain, unit_id, &script_effect/2)
        |> BezgelorWorld.Zone.Harvest.used(guid, unit_id, &unit_activated/3)}
 
