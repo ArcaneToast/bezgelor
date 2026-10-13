@@ -4456,6 +4456,68 @@ way a mechanic is built are ours.** Every phase, ability and spawn carries its o
   Botherbot (4519); more than six Melee Mechs at once (4934).** Basis: derived (the challenge texts name the spells); 4437 stands
   for "incapacitated longer than 5 s" because the tether and the disarm are timed by the script. Status: designed.
 
+## Ultimate Protogames (dungeon, Level 1 and 2)
+
+Data and scripts: `ultimate-protogames.json` (written by `tools/research/ultimate_protogames.py`; `routes.rooms`,
+`script` blocks, `trash` kits), `public_event_dungeons.json` (event 594), `Scripts.UltimateProtogames` and
+`Scripts.UltimateProtogames.*`, `Script.Encounter`. Research: `docs/research/2026-10-12-ultimate-protogames.md`,
+`docs/dungeons/ultimate-protogames.md`. The client tables name every spell ("e2680 - Vending Machine - ...", "Slimy Feast - ...",
+"e2675 - Hut-Hut - ...", "e2674 - ...", "e2678 - Sneaky Prison - ...", "e2673 - Crate Destruction - ...", "Squirg - ...",
+"e2676 - Tank ...", "e2677 - Super Smash - ...", "[UP] Critter - ..."), its cast, telegraph and interrupt armor, and every
+objective (text, count, failure time); archived Jabbithole pages give the level 50 health and the ability names. No guide
+or walkthrough survives, so **the order, cadence and thresholds of every fight, every wave, and the score are ours.**
+Sources: [D4] the Drop 4 patch notes (2015-02-03, the Wayback copy of the forum post), the patch notes of 2015-03-03 and 2015-09-29.
+
+- **Boss health (one difficulty): Hut-Hut 2,400,000; Bev-O-Rage 2,538,856; Slimy Feast 2,500,014; Elemental Master
+  1,302,657; Warden 830,314; Mondo's Monstrosity 1,369,030; Bubbles 1,430,014; Incinerator 1,000,000; Ruffles 3,420,014;
+  red tank 1,563,977; light marauder 62,700.** Basis: reference (archived Jabbithole pages, Drop 4 and 5, level 50, Group;
+  fact store). The Gatekeeper's 900,000 and every wave/kit health (70,000 a wave unit, 12,000 a critter, 3,000 a crate,
+  4,000 a food unit) are guesses. Where: `tuning`. Status: reference / guess (untuned: Level 3, #250).
+- **Damage scale 0.08.** Basis: #169. Status: designed.
+- **Soft enrage after 10 minutes (damage scale x3) on every boss.** Basis: guess (no source; the longest optional time of a
+  room is Chronophobia's 10 minutes). Where: `enrage`. Status: guess.
+- **The run: rooms 2, 4, 6 are Bev-O-Rage, Slimy Feast and Hut-Hut; rooms 1, 3, 5 are three distinct draws from the seven
+  built event rooms; Proto-Plunge is not drawn.** Basis: reference for "6 rooms, 1/3/5 random" and "randomly selected event
+  rooms" ([D4]), derived for the three boss slots ("Boss 1/2/3 Medal Holder", 4660-4662), reference for Hut-Hut being the
+  final boss; the assignment is a guess. Where: `routes.order`, `Scripts.UltimateProtogames.plan/1`. Status: guess.
+- **Between rooms: the group is put at the next start 20 s after a boss room is done (6 s after an event room), the room
+  begins 6 s later; the turnstile objectives 3271-3275 count the transfers.** Basis: guess (the teleporters are not
+  captured; the same as the Academy). Where: `routes.transfer`. Status: guess.
+- **A room that fails (the Derby's 180 s, the marauders' 300 s) does not end the run; it gives no points.** Basis: guess.
+  Status: guess.
+- **A wipe: the group is put back at the room's start 15 s after the last player died.** Basis: reference for the rule
+  (2015-03-03: "Players now respawn inside of the starter ring upon a wipe"), guess for 15 s. Where: `@regroup_ms`. Status: guess.
+- **Medal points: room 1000, boss room 1500, optional 500, challenge 250; bronze 6500, silver 10000, gold 14000.** Basis:
+  guess (every `medalPointValue` of event 594 is 0; [D4]: optionals add bonus points, challenges are point multipliers,
+  written here as a flat bonus; the six rooms are 7500). Where: `points` and `thresholds` of event 594, the new `points`
+  field of `PublicEvent.Definitions` (`PublicEvent.new/3` gives the objectives these points). Status: guess.
+- **Objectives with a failure time are activated only when the script decides them.** Basis: designed (the event's own
+  clock wins a TimedWin objective when it runs out, which is the opposite of "defeat him in under five minutes").
+  Where: `rule.timed`, `activate_main`. Status: designed.
+- **Objectives the rooms do not build are failed when the room begins, so that they give no points.** Basis: designed (the
+  same rule as the other dungeons). Where: `kind: "unbuilt"` rules. Status: designed.
+- **Interrupt armor casts (`extra.armored`): Carbonated Destruction armor 0, Gastric Rupture armor 0, Devour 1, Burrowed Pursuit 1,
+  Shield 0, Pulverize 1, Squirg Onslaught 0; a cast that completes costs everyone 50% (Carbonated Destruction) or 70%
+  (Gastric Rupture) of their health.** Basis: derived for the armor ("InterruptArmor=0" in the spells; the others are guesses)
+  and the Moments of Opportunity (79329, 72392, 72820, 76675), guess for the punishments. Where: `extra.armored`. Status: guess.
+- **Bev-O-Rage: Carbonated Destruction every 60 s (40 s at 25%), three interrupts are the 75 coins of "Make It Rain" (25 each);
+  the Anti-Theft shield is not cast; Reboot at 50%.** Basis: guess (the shield is a 75 s cast the script cannot end). Status: guess.
+- **Slimy Feast: food every 24 / 18 / 14 s by phase, one in five a bomb, eaten 9 s after it lands unless destroyed, buffs 40 s,
+  Gastric Rupture 1.5 s after a bomb.** Basis: guess (the objectives name the rules: 30 s without food, ten in a row, a bomb,
+  all three buffs). Where: `extra.food`. Status: guess.
+- **Hut-Hut: a charge every 45 s (32 s in the last phase), the absorb shield is 3.5% of his health to break in 35 s
+  (Fumble), else he scores and dances 5 s.** Basis: derived (the spells: shield 35 s, Butterfingers, Touchdown Vulnerability
+  15 s, Celebration Dance 5 s), guess (the shield's size and the replacement of the football by damage). Where: `extra.charge`. Status: guess.
+- **The Elemental Master: eight forms of 22 s (fire, water, air, earth, twice), every form below 20%.** Basis: guess. Status: guess.
+- **Bubbles: Pulverize pounds fifteen times, one a second on random players; the Ink Shield at 66% and 33% with four
+  squirglings, 40 s at most.** Basis: derived (15 pounds: objective 3200; Pulverize's spells), reference (the Ink Shield exists:
+  2015-09-29), guess (the rest). Where: `extra.pounds`, `extra.ink`. Status: guess.
+- **Waves: Elemental Hospital five waves, each 6 s after the one before is down; Lost and Found 4 x 20 crates (80, derived), the big
+  crate releases Mondo's Monstrosity; Squirgnasium six waves 35 s apart, Bubbles with the fourth; Derby three tanks; Pest Control
+  waves every 12 s for 180 s, Ruffles with the seventh; Phineas waves every 9 s, 100 kills in 300 s (a kick is a kill).**
+  Basis: derived for the counts and times in the objective rows, guess for the rest. Where: `routes.rooms[].waves`. Status: guess.
+- **Fuse creatures (Squirg Bomber 4 s, Explosive Splorg 5 s, special teams 24 s).** Basis: guess. Where: `extra.fuse`. Status: guess.
+
 ## Battlegrounds (Walatiki Temple, Halls of the Bloodsworn)
 
 Rated and unrated battlegrounds in the group finder (`Matching.Pvp`,

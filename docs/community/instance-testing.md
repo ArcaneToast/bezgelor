@@ -211,6 +211,26 @@ Fidelity level 2. **Not simulated yet.**
 
 Issues: [#223](https://github.com/jrimmer/bezgelor/issues/223) (client test); #227 Level 3, #224 veteran, #225 interactions, #226 unguided fights.
 
+### Ultimate Protogames (dungeon, level 50)
+
+Fidelity level 2. **Not simulated yet.**
+
+| Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
+|---|---:|---:|---:|---|---|---|---|
+| Bev-O-Rage (vending machine) | 2 | 2,538,856 | 0.08 | not simulated yet |  | none recorded | #246, #250, #247, #248, #249 |
+| Slimy Feast | 2 | 2,500,014 | 0.08 | not simulated yet |  | none recorded | #246, #250, #247, #248, #249 |
+| Hut-Hut (football) | 2 | 2,400,000 | 0.08 | not simulated yet |  | none recorded | #246, #250, #247, #248, #249 |
+| Elemental Master (Elemental Hospital) | 2 | 1,302,657 | 0.08 | not simulated yet |  | none recorded | #246, #250, #247, #248, #249 |
+| The Gatekeeper (Sneaky Prison) | 2 | 900,000 | 0.08 | not simulated yet |  | none recorded | #246, #250, #247, #248, #249 |
+| The Warden (Sneaky Prison) | 2 | 830,314 | 0.08 | not simulated yet |  | none recorded | #246, #250, #247, #248, #249 |
+| Mondo's Monstrosity (Lost and Found) | 2 | 1,369,030 | 0.08 | not simulated yet |  | none recorded | #246, #250, #247, #248, #249 |
+| Bubbles (Squirgnasium) | 2 | 1,430,014 | 0.08 | not simulated yet |  | none recorded | #246, #250, #247, #248, #249 |
+| The Incinerator (Destruct-O-Derby) | 2 | 1,000,000 | 0.08 | not simulated yet |  | none recorded | #246, #250, #247, #248, #249 |
+| Ruffles (Protostar Petting Zoo) | 2 | 3,420,014 | 0.08 | not simulated yet |  | none recorded | #246, #250, #247, #248, #249 |
+| Grimvoid marauders (H.M.S. Phineas) | 2 | 62,700 | 0.08 | not simulated yet |  | none recorded | #246, #250, #247, #248, #249 |
+
+Issues: [#246](https://github.com/jrimmer/bezgelor/issues/246) (client test); #250 Level 3, #247 player-action rooms, #248 stealth, #249 unbuilt challenges.
+
 ## Expeditions
 
 ### Evil from the Ether (expedition, level 20 to 26)
@@ -269,7 +289,6 @@ These have client data and a research doc (labelled reference, derived or guess)
 | The Malgrave Trail | adventure | 3 |
 | Redmoon Terror | raid | 7 |
 | The Siege of Tempest Refuge | adventure | 2 |
-| Ultimate Protogames | dungeon | 10 |
 | War of the Wilds | adventure | 5 |
 
 World bosses with the same status: Metal Maw, Metal Maw Prime, King Honeygrave, Dreamspore, Grendelus the Guardian, Zoetic, Mechathorn, King Plush, Gargantua, Scorchwing, Tower-Engineer Renhakul, Sulak the Xenophage.

@@ -5521,6 +5521,33 @@
      ],
      "issue": "#243",
      "reason": "A battleground or arena script names objectives 739 (type 25, Main), 740 (type 9, Main) of event 205 by id and advances, activates, fails or reads it by hand; the data (type, count, TargetGroup) gives no way to know that this id is the one the script means."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/ultimate_protogames.ex",
+     "match": "@start_objective 3250",
+     "ids": [
+      3250
+     ],
+     "issue": "#242",
+     "reason": "A dungeon or expedition script names objective 3250 (the Start Button) of event 594 by id and advances, activates, fails or reads it by hand; the data (type, count, TargetGroup) gives no way to know that this id is the one the script means."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/ultimate_protogames.ex",
+     "match": "{:public_event, :advance, @event, 4669, 1}",
+     "ids": [
+      4669
+     ],
+     "issue": "#242",
+     "reason": "A dungeon or expedition script names objective 4669 of event 594 by id and advances, activates, fails or reads it by hand; the data (type, count, TargetGroup) gives no way to know that this id is the one the script means."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/ultimate_protogames.ex",
+     "match": "m != 4669",
+     "ids": [
+      4669
+     ],
+     "issue": "#242",
+     "reason": "A dungeon or expedition script names objective 4669 of event 594 by id and advances, activates, fails or reads it by hand; the data (type, count, TargetGroup) gives no way to know that this id is the one the script means."
     }
    ],
    "next_experiment": "",

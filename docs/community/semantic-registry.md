@@ -13,7 +13,7 @@ Statuses: **established** (the client's code or several independent sources agre
 | Quest objective types | 40 | 8 | 18 | 10 | 4 | 7717 of 10031 (77%) | 1 |
 | Prerequisites | 273 | 15 | 9 | 197 | 52 | 25361 of 49184 (52%) | 0 |
 | Spell effects | 151 | 15 | 29 | 16 | 91 | 106928 of 131010 (82%) | 2 |
-| Public event objectives | 33 | 11 | 16 | 6 | 0 | 1208 of 3703 (33%) | 111 |
+| Public event objectives | 33 | 11 | 16 | 6 | 0 | 1208 of 3703 (33%) | 114 |
 
 ## Quest objective types
 
@@ -724,7 +724,7 @@ Coverage (data rows our implementation handles generically, from the generalisat
 
 * all rows: **1208 of 3703** (33%);
 * rows of established or probable values: **1158 of 3581** (32%);
-* special cases: **111** registered; the lint finds 111 per-id code paths in the implementation (0 unlisted).
+* special cases: **114** registered; the lint finds 114 per-id code paths in the implementation (0 unlisted).
 
 Handled means our code has a generic route that could complete the row; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
 
@@ -980,6 +980,9 @@ Every type's used columns have an entry in the registry (with the data's statist
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/the_slaughterdome.ex:37` | event objective id in a content script `2 => %{event: 209, prepare: 766, fight: 767},` | 766, 767 | #243 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/the_slaughterdome.ex:38` | event objective id in a content script `3 => %{event: 210, prepare: 768, fight: 769},` | 768, 769 | #243 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/the_slaughterdome.ex:39` | event objective id in a content script `5 => %{event: 211, prepare: 770, fight: 771}` | 770, 771 | #243 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/ultimate_protogames.ex:34` | event objective id in a content script `@start_objective 3250` | 3250 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/ultimate_protogames.ex:392` | event objective id in a content script `extra = if enc == "", do: [{:public_event, :advance, @event, 4669, 1}], else: []` | 4669 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/ultimate_protogames.ex:637` | event objective id in a content script `counted_done and room.kills <= done_kills[""] -> for(m <- cfg[""] \|\| [], m != 4669, do: {:public_event, :advance, @event, m, 1})` | 4669 | #242 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/walatiki_temple.ex:36` | event objective id in a content script `@objective %{0 => 775, 1 => 776}` | 775, 776 | #243 |
 
 ### Client differential
