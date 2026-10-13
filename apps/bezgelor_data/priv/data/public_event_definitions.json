@@ -131,6 +131,26 @@
       "radius": 150,
       "units": [{"objective": 506, "creature_ids": [26732]}],
       "may_fail": [507]
+    },
+    {
+      "id": 150,
+      "name": "Metal Maw (Deradune, Bloodfire Savannah)",
+      "provenance": "guess", "basis": "started by the WorldBoss script (docs/world-bosses/metal-maw.md); the area is a 150 m circle round the boss's WorldLocation2 18104 (radius 1), widened for the fight and to take in its Progenitor Data Cache (guess); the kill objective 327 is the boss's, the arrival countdown 326 may fail without failing the event (derived from the objective types)",
+      "start": {"kind": "script"},
+      "anchor": [-5148.4, -974.6, -839.9],
+      "radius": 150,
+      "units": [{"objective": 327, "creature_ids": [24740]}],
+      "may_fail": [326]
+    },
+    {
+      "id": 177,
+      "name": "Metal Maw Prime (Whitevale, Deepfreeze Containment)",
+      "provenance": "guess", "basis": "started by the WorldBoss script (docs/world-bosses/metal-maw-prime.md); the area is a 150 m circle round the boss's WorldLocation2 19382 (radius 50), widened for the fight and to take in its Progenitor Data Cache (guess); the kill objective 578 is the boss's, the arrival countdown 2685 may fail without failing the event (derived from the objective types)",
+      "start": {"kind": "script"},
+      "anchor": [1967.8, -971.2, 363.1],
+      "radius": 150,
+      "units": [{"objective": 578, "creature_ids": [26190]}],
+      "may_fail": [2685]
     }
   ]
 }
