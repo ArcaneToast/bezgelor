@@ -44,6 +44,38 @@ We found no combat-log parsing site for WildStar.
 | Boss ability cadences (Stormtalon, Blade-Wind, Kraggar) | No archived text gives them. They stay guesses |
 | Creature aggro radius and leash | We found no archived statement. They stay guesses |
 
+## What we have harvested
+
+The first harvest turned the archived pages into a fact base the whole project can use. Every fact is a number or a list with its
+source (an archived page, with the snapshot time), the game version the source records, and the label *reference*; nothing is copied
+from the pages themselves. The facts are in `apps/bezgelor_data/priv/data/ground_truth/` (ask them with `tools/ground_truth/query.py`),
+and the tools that make and check them are in `tools/ground_truth/`: a polite, resumable Wayback harvester, a parser, a fact builder and a
+reconciler. The pages themselves stay in a cache outside the repository.
+
+This pass has facts for 362 of the 4,690 creatures in the levelling zones and built instances (every boss and miniboss of a built
+instance among them), the stock of 66 vendors, 654 quests and 54 guide and patch-note facts. The harvest is resumable and still
+running, so these numbers will grow. [The reconciliation](ground-truth-reconciliation.md) compares our data with the facts, creature by
+creature, vendor by vendor and quest by quest, and says for each whether we agree (*confirmed*), disagree (*contradicted*, both values
+shown), had nothing (*filled*) or the sources are silent (*no source*). What it shows so far:
+
+* **Quests match.** Of the 654 quests with an archived page, the level agrees for 652, the minimum level for 652, the experience for 653, the credits for 535
+  of 536 with a value, and the giver for 537 of 539: the quest formulas we ported are right. Reward items differ for 64, where the archived list
+  names an item we lack; Reloaded revised quest rewards, so most of those are version differences.
+* **Vendor stock does not.** Of the 66 vendors with a retail list, 56 differ from ours and 33 share no item with ours. The retail lists are now
+  facts, ready to replace the generated stock ([#213](https://github.com/jrimmer/bezgelor/issues/213)).
+* **Creature health needs a decision.** Two retail sources, the spawn captures in the NexusForever world database and the archived
+  Jabbithole pages, give the same health for the same creature at the same level (112 of 120 comparisons). It is higher than our
+  client-table formula gives for most open-world creatures (median ours/retail 0.80). Why is open: the archive pages predate WildStar:
+  Reloaded (2015), our client tables are from the final build.
+* **Bosses.** Dulfy's veteran guides give the same interrupt armor as our encounter data for 7 of 8 bosses checked, and different
+  numbers for a few mechanics (for example Aethros's Tempest is a 15-second cast in the guide). The retail health of 53 raid creatures
+  replaced our formula estimates.
+* **Rules from patch notes.** A Carbine post of July 2014 states the dungeon loot rule (20% for the final boss to roll the superb
+  table, 10% per bonus medal roll); Reloaded made wildlife neutral in Northern Wilds, Algoroc, Celestion, Crimson Isle and Everstar Grove;
+  and it put Kel Voreth at level 25 (an older archive page says 20).
+* **Abilities.** The archive lists what each creature could cast, with Spell4 ids (all of them exist in our table). Creatures with no
+  ability list in our data now have one to build on.
+
 ## How you can help
 
 You do not need to code. A source and a number are enough.

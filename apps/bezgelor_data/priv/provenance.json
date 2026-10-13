@@ -143,6 +143,31 @@
    "area": "Instances and bosses: Dungeons",
    "provenance": "guess",
    "basis": "Mythic affixes are a Bezgelor design (WildStar had no keystone system); every number is chosen."
+  },
+  "ground_truth/jabbithole_creatures.json": {
+   "area": "Open world and spawns: Retail facts (ground truth)",
+   "provenance": "reference",
+   "basis": "Level, health range, rank, eliteness, reaction and ability list of NPC pages of Jabbithole (crowd-sourced database, 2014-2017) as archived by the Wayback Machine; one entry per Creature2 id, each fact with its snapshot URL, snapshot time and the game version Jabbithole records (tools/ground_truth/build_facts.py)."
+  },
+  "ground_truth/jabbithole_drops.json": {
+   "area": "Open world and spawns: Retail facts (ground truth)",
+   "provenance": "reference",
+   "basis": "Recorded drops per creature from archived Jabbithole NPC pages: item id, how many of the recorded drops were that item, and the total recorded. Shares of recorded drops, not per-kill rates (tools/ground_truth/build_facts.py)."
+  },
+  "ground_truth/jabbithole_vendors.json": {
+   "area": "Open world and spawns: Retail facts (ground truth)",
+   "provenance": "reference",
+   "basis": "Vendor stock (item id and price) per vendor creature from archived Jabbithole NPC pages (tools/ground_truth/build_facts.py)."
+  },
+  "ground_truth/jabbithole_quests.json": {
+   "area": "Open world and spawns: Retail facts (ground truth)",
+   "provenance": "reference",
+   "basis": "Level, minimum level, XP, givers, receivers and reward items of archived Jabbithole quest pages, keyed by Quest2 id (tools/ground_truth/build_facts.py)."
+  },
+  "ground_truth/guide_facts.json": {
+   "area": "Open world and spawns: Retail facts (ground truth)",
+   "provenance": "reference",
+   "basis": "Boss health, interrupt armor, thresholds and loot rules read from Dulfy guides and patch notes (July 2014) as archived by the Wayback Machine; a fact is kept only when the cited page contains the number (tools/ground_truth/guide_facts.py)."
   }
  },
  "excluded": {

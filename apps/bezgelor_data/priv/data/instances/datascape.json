@@ -2510,9 +2510,11 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 13,
      "archetype_id": 17,
-     "est_max_health": 20542713,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-     "provenance": "derived"
+     "est_max_health": 28350000,
+     "est_max_health_label": "reference: Jabbithole (archived) health 28,350,000 at level 50: https://web.archive.org/web/20210307015716/http://www.jabbithole.com/npcs/maelstrom-authority-120 (snapshot 2021-03-07T01:57:16Z, Jabbithole last seen in: Drop 5); the client-table formula gives 20,542,713",
+     "provenance": "reference",
+     "computed_max_health": 20542713,
+     "basis": "Jabbithole (archived) health 28,350,000 at level 50: https://web.archive.org/web/20210307015716/http://www.jabbithole.com/npcs/maelstrom-authority-120 (snapshot 2021-03-07T01:57:16Z, Jabbithole last seen in: Drop 5); the client-table formula gives 20,542,713"
     }
    ],
    "adds": [
@@ -6157,9 +6159,11 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 13,
      "archetype_id": 17,
-     "est_max_health": 20542713,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-     "provenance": "derived"
+     "est_max_health": 21000014,
+     "est_max_health_label": "reference: Jabbithole (archived) health 21,000,014 at level 50: https://web.archive.org/web/20200117002103/http://www.jabbithole.com/npcs/gloomclaw-111 (snapshot 2020-01-17T00:21:03Z, Jabbithole last seen in: Drop 5); the client-table formula gives 20,542,713",
+     "provenance": "reference",
+     "computed_max_health": 20542713,
+     "basis": "Jabbithole (archived) health 21,000,014 at level 50: https://web.archive.org/web/20200117002103/http://www.jabbithole.com/npcs/gloomclaw-111 (snapshot 2020-01-17T00:21:03Z, Jabbithole last seen in: Drop 5); the client-table formula gives 20,542,713"
     }
    ],
    "adds": [
@@ -28746,9 +28750,11 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 11,
      "archetype_id": 17,
-     "est_max_health": 19436284,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-     "provenance": "derived"
+     "est_max_health": 15950014,
+     "est_max_health_label": "reference: Jabbithole (archived) health 15,950,014 at level 50: https://web.archive.org/web/20200131045335/http://www.jabbithole.com/npcs/optimized-memory-probe-p2-z-104 (snapshot 2020-01-31T04:53:35Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284",
+     "provenance": "reference",
+     "computed_max_health": 19436284,
+     "basis": "Jabbithole (archived) health 15,950,014 at level 50: https://web.archive.org/web/20200131045335/http://www.jabbithole.com/npcs/optimized-memory-probe-p2-z-104 (snapshot 2020-01-31T04:53:35Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284"
     },
     {
      "creature_id": 48826,
@@ -29443,9 +29449,11 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 11,
      "archetype_id": 17,
-     "est_max_health": 19436284,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-     "provenance": "derived"
+     "est_max_health": 18000000,
+     "est_max_health_label": "reference: Jabbithole (archived) health 18,000,000 at level 50: https://web.archive.org/web/20200117034736/http://www.jabbithole.com/npcs/bio-enhanced-broodmother-108 (snapshot 2020-01-17T03:47:36Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284",
+     "provenance": "reference",
+     "computed_max_health": 19436284,
+     "basis": "Jabbithole (archived) health 18,000,000 at level 50: https://web.archive.org/web/20200117034736/http://www.jabbithole.com/npcs/bio-enhanced-broodmother-108 (snapshot 2020-01-17T03:47:36Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284"
     }
    ],
    "abilities": [
@@ -29954,9 +29962,11 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 11,
      "archetype_id": 17,
-     "est_max_health": 19436284,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-     "provenance": "derived"
+     "est_max_health": 22280014,
+     "est_max_health_label": "reference: Jabbithole (archived) health 22,280,014 at level 50: https://web.archive.org/web/20220121134016/http://www.jabbithole.com/npcs/fully-optimized-canimid-108 (snapshot 2022-01-21T13:40:16Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284",
+     "provenance": "reference",
+     "computed_max_health": 19436284,
+     "basis": "Jabbithole (archived) health 22,280,014 at level 50: https://web.archive.org/web/20220121134016/http://www.jabbithole.com/npcs/fully-optimized-canimid-108 (snapshot 2022-01-21T13:40:16Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284"
     }
    ],
    "abilities": []
@@ -29997,9 +30007,11 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 11,
      "archetype_id": 17,
-     "est_max_health": 19436284,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-     "provenance": "derived"
+     "est_max_health": 12350014,
+     "est_max_health_label": "reference: Jabbithole (archived) health 12,350,014 at level 50: https://web.archive.org/web/20200116205658/http://www.jabbithole.com/npcs/logic-guided-rockslide-108 (snapshot 2020-01-16T20:56:58Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284",
+     "provenance": "reference",
+     "computed_max_health": 19436284,
+     "basis": "Jabbithole (archived) health 12,350,014 at level 50: https://web.archive.org/web/20200116205658/http://www.jabbithole.com/npcs/logic-guided-rockslide-108 (snapshot 2020-01-16T20:56:58Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284"
     }
    ],
    "abilities": [
@@ -31157,9 +31169,11 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 11,
      "archetype_id": 17,
-     "est_max_health": 19436284,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-     "provenance": "derived"
+     "est_max_health": 14500014,
+     "est_max_health_label": "reference: Jabbithole (archived) health 14,500,014 at level 50: https://web.archive.org/web/20260615051328/http://www.jabbithole.com/npcs/frost-boulder-avalanche-109 (snapshot 2026-06-15T05:13:28Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284",
+     "provenance": "reference",
+     "computed_max_health": 19436284,
+     "basis": "Jabbithole (archived) health 14,500,014 at level 50: https://web.archive.org/web/20260615051328/http://www.jabbithole.com/npcs/frost-boulder-avalanche-109 (snapshot 2026-06-15T05:13:28Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284"
     },
     {
      "creature_id": 56200,
@@ -31174,9 +31188,11 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 11,
      "archetype_id": 17,
-     "est_max_health": 19436284,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-     "provenance": "derived"
+     "est_max_health": 14500014,
+     "est_max_health_label": "reference: Jabbithole (archived) health 14,500,014 at level 50: https://web.archive.org/web/20260615051328/http://www.jabbithole.com/npcs/frost-boulder-avalanche-109 (snapshot 2026-06-15T05:13:28Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284",
+     "provenance": "reference",
+     "computed_max_health": 19436284,
+     "basis": "Jabbithole (archived) health 14,500,014 at level 50: https://web.archive.org/web/20260615051328/http://www.jabbithole.com/npcs/frost-boulder-avalanche-109 (snapshot 2026-06-15T05:13:28Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284"
     }
    ],
    "abilities": [
@@ -31924,9 +31940,11 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 11,
      "archetype_id": 17,
-     "est_max_health": 19436284,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-     "provenance": "derived"
+     "est_max_health": 15900000,
+     "est_max_health_label": "reference: Jabbithole (archived) health 15,900,000 at level 50: https://web.archive.org/web/20260615052634/http://www.jabbithole.com/npcs/frostbringer-warlock-109 (snapshot 2026-06-15T05:26:34Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284",
+     "provenance": "reference",
+     "computed_max_health": 19436284,
+     "basis": "Jabbithole (archived) health 15,900,000 at level 50: https://web.archive.org/web/20260615052634/http://www.jabbithole.com/npcs/frostbringer-warlock-109 (snapshot 2026-06-15T05:26:34Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284"
     }
    ],
    "abilities": []
@@ -31967,9 +31985,11 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 11,
      "archetype_id": 17,
-     "est_max_health": 19436284,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-     "provenance": "derived"
+     "est_max_health": 12500000,
+     "est_max_health_label": "reference: Jabbithole (archived) health 12,500,000 at level 50: https://web.archive.org/web/20260615044034/http://www.jabbithole.com/npcs/warmonger-agratha-110 (snapshot 2026-06-15T04:40:34Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284",
+     "provenance": "reference",
+     "computed_max_health": 19436284,
+     "basis": "Jabbithole (archived) health 12,500,000 at level 50: https://web.archive.org/web/20260615044034/http://www.jabbithole.com/npcs/warmonger-agratha-110 (snapshot 2026-06-15T04:40:34Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284"
     }
    ],
    "abilities": [
@@ -32746,9 +32766,11 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 11,
      "archetype_id": 17,
-     "est_max_health": 19436284,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-     "provenance": "derived"
+     "est_max_health": 12500000,
+     "est_max_health_label": "reference: Jabbithole (archived) health 12,500,000 at level 50: https://web.archive.org/web/20260615045648/http://www.jabbithole.com/npcs/warmonger-chuna-110 (snapshot 2026-06-15T04:56:48Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284",
+     "provenance": "reference",
+     "computed_max_health": 19436284,
+     "basis": "Jabbithole (archived) health 12,500,000 at level 50: https://web.archive.org/web/20260615045648/http://www.jabbithole.com/npcs/warmonger-chuna-110 (snapshot 2026-06-15T04:56:48Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284"
     }
    ],
    "abilities": []
@@ -32789,9 +32811,11 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 11,
      "archetype_id": 17,
-     "est_max_health": 19436284,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-     "provenance": "derived"
+     "est_max_health": 12500000,
+     "est_max_health_label": "reference: Jabbithole (archived) health 12,500,000 at level 50: https://web.archive.org/web/20200117003141/http://www.jabbithole.com/npcs/warmonger-talarii-110 (snapshot 2020-01-17T00:31:41Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284",
+     "provenance": "reference",
+     "computed_max_health": 19436284,
+     "basis": "Jabbithole (archived) health 12,500,000 at level 50: https://web.archive.org/web/20200117003141/http://www.jabbithole.com/npcs/warmonger-talarii-110 (snapshot 2020-01-17T00:31:41Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284"
     }
    ],
    "abilities": []
@@ -32832,9 +32856,11 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 11,
      "archetype_id": 17,
-     "est_max_health": 19436284,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-     "provenance": "derived"
+     "est_max_health": 14500000,
+     "est_max_health_label": "reference: Jabbithole (archived) health 14,500,000 at level 50: https://web.archive.org/web/20200116205449/http://www.jabbithole.com/npcs/grand-warmonger-targresh-110 (snapshot 2020-01-16T20:54:49Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284",
+     "provenance": "reference",
+     "computed_max_health": 19436284,
+     "basis": "Jabbithole (archived) health 14,500,000 at level 50: https://web.archive.org/web/20200116205449/http://www.jabbithole.com/npcs/grand-warmonger-targresh-110 (snapshot 2020-01-16T20:54:49Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284"
     },
     {
      "creature_id": 49665,
@@ -32849,9 +32875,11 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 11,
      "archetype_id": 17,
-     "est_max_health": 19436284,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-     "provenance": "derived"
+     "est_max_health": 14500000,
+     "est_max_health_label": "reference: Jabbithole (archived) health 14,500,000 at level 50: https://web.archive.org/web/20200116205449/http://www.jabbithole.com/npcs/grand-warmonger-targresh-110 (snapshot 2020-01-16T20:54:49Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284",
+     "provenance": "reference",
+     "computed_max_health": 19436284,
+     "basis": "Jabbithole (archived) health 14,500,000 at level 50: https://web.archive.org/web/20200116205449/http://www.jabbithole.com/npcs/grand-warmonger-targresh-110 (snapshot 2020-01-16T20:54:49Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284"
     }
    ],
    "abilities": []
@@ -32874,9 +32902,11 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 11,
      "archetype_id": 17,
-     "est_max_health": 19436284,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-     "provenance": "derived"
+     "est_max_health": 10980000,
+     "est_max_health_label": "reference: Jabbithole (archived) health 10,980,000 at level 50: https://web.archive.org/web/20260615042713/http://www.jabbithole.com/npcs/abstract-augmentation-algorithm-112 (snapshot 2026-06-15T04:27:13Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284",
+     "provenance": "reference",
+     "computed_max_health": 19436284,
+     "basis": "Jabbithole (archived) health 10,980,000 at level 50: https://web.archive.org/web/20260615042713/http://www.jabbithole.com/npcs/abstract-augmentation-algorithm-112 (snapshot 2026-06-15T04:27:13Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284"
     }
    ],
    "abilities": [
@@ -32974,9 +33004,11 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 13,
      "archetype_id": 17,
-     "est_max_health": 20542713,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-     "provenance": "derived"
+     "est_max_health": 21330000,
+     "est_max_health_label": "reference: Jabbithole (archived) health 21,330,000 at level 50: https://web.archive.org/web/20200116235852/http://www.jabbithole.com/npcs/hyper-accelerated-skeledroid-111 (snapshot 2020-01-16T23:58:52Z, Jabbithole last seen in: Drop 5); the client-table formula gives 20,542,713",
+     "provenance": "reference",
+     "computed_max_health": 20542713,
+     "basis": "Jabbithole (archived) health 21,330,000 at level 50: https://web.archive.org/web/20200116235852/http://www.jabbithole.com/npcs/hyper-accelerated-skeledroid-111 (snapshot 2020-01-16T23:58:52Z, Jabbithole last seen in: Drop 5); the client-table formula gives 20,542,713"
     }
    ],
    "abilities": [
@@ -34161,9 +34193,11 @@
      "difficulty": "Raid Minion (20 Man)",
      "tier_id": 11,
      "archetype_id": 13,
-     "est_max_health": 1665301,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-     "provenance": "derived"
+     "est_max_health": 2021004,
+     "est_max_health_label": "reference: Jabbithole (archived) health 2,021,004 at level 50: https://web.archive.org/web/20150417163908/http://www.jabbithole.com/npcs/augmented-servitor-of-avatus-112 (snapshot 2015-04-17T16:39:08Z, Jabbithole last seen in: Drop 4); the client-table formula gives 1,665,301",
+     "provenance": "reference",
+     "computed_max_health": 1665301,
+     "basis": "Jabbithole (archived) health 2,021,004 at level 50: https://web.archive.org/web/20150417163908/http://www.jabbithole.com/npcs/augmented-servitor-of-avatus-112 (snapshot 2015-04-17T16:39:08Z, Jabbithole last seen in: Drop 4); the client-table formula gives 1,665,301"
     }
    ],
    "abilities": [
@@ -34482,9 +34516,11 @@
    "difficulty": "Raid Grunt (20 Man)",
    "tier_id": 11,
    "archetype_id": 20,
-   "est_max_health": 2627786,
-   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-   "provenance": "derived"
+   "est_max_health": 1750000,
+   "est_max_health_label": "reference: Jabbithole (archived) health 1,750,000 at level 50: https://web.archive.org/web/20220808051044/http://www.jabbithole.com/npcs/anti-viral-core-protector-104 (snapshot 2022-08-08T05:10:44Z, Jabbithole last seen in: Drop 5); the client-table formula gives 2,627,786",
+   "provenance": "reference",
+   "computed_max_health": 2627786,
+   "basis": "Jabbithole (archived) health 1,750,000 at level 50: https://web.archive.org/web/20220808051044/http://www.jabbithole.com/npcs/anti-viral-core-protector-104 (snapshot 2022-08-08T05:10:44Z, Jabbithole last seen in: Drop 5); the client-table formula gives 2,627,786"
   },
   {
    "creature_id": 31670,
@@ -34584,9 +34620,11 @@
    "difficulty": "Raid Grunt (20 Man)",
    "tier_id": 11,
    "archetype_id": 10,
-   "est_max_health": 2425648,
-   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-   "provenance": "derived"
+   "est_max_health": 1880000,
+   "est_max_health_label": "reference: Jabbithole (archived) health 1,880,000 at level 50: https://web.archive.org/web/20221205184210/http://www.jabbithole.com/npcs/bonechewer-rockhorde-108 (snapshot 2022-12-05T18:42:10Z, Jabbithole last seen in: Drop 5); the client-table formula gives 2,425,648",
+   "provenance": "reference",
+   "computed_max_health": 2425648,
+   "basis": "Jabbithole (archived) health 1,880,000 at level 50: https://web.archive.org/web/20221205184210/http://www.jabbithole.com/npcs/bonechewer-rockhorde-108 (snapshot 2022-12-05T18:42:10Z, Jabbithole last seen in: Drop 5); the client-table formula gives 2,425,648"
   },
   {
    "creature_id": 48167,
@@ -34703,9 +34741,11 @@
    "difficulty": "Raid Fodder (20 Man)",
    "tier_id": 11,
    "archetype_id": 10,
-   "est_max_health": 1679295,
-   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-   "provenance": "derived"
+   "est_max_health": 1250000,
+   "est_max_health_label": "reference: Jabbithole (archived) health 1,250,000 at level 50: https://web.archive.org/web/20231202022623/http://www.jabbithole.com/npcs/bio-enhanced-arachnid-108 (snapshot 2023-12-02T02:26:23Z, Jabbithole last seen in: Drop 5); the client-table formula gives 1,679,295",
+   "provenance": "reference",
+   "computed_max_health": 1679295,
+   "basis": "Jabbithole (archived) health 1,250,000 at level 50: https://web.archive.org/web/20231202022623/http://www.jabbithole.com/npcs/bio-enhanced-arachnid-108 (snapshot 2023-12-02T02:26:23Z, Jabbithole last seen in: Drop 5); the client-table formula gives 1,679,295"
   },
   {
    "creature_id": 48176,
@@ -34737,9 +34777,11 @@
    "difficulty": "Raid Grunt (20 Man)",
    "tier_id": 11,
    "archetype_id": 10,
-   "est_max_health": 2425648,
-   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-   "provenance": "derived"
+   "est_max_health": 1750000,
+   "est_max_health_label": "reference: Jabbithole (archived) health 1,750,000 at level 50: https://web.archive.org/web/20200112061201/http://www.jabbithole.com/npcs/blazing-firesoul-110 (snapshot 2020-01-12T06:12:01Z, Jabbithole last seen in: Drop 5); the client-table formula gives 2,425,648",
+   "provenance": "reference",
+   "computed_max_health": 2425648,
+   "basis": "Jabbithole (archived) health 1,750,000 at level 50: https://web.archive.org/web/20200112061201/http://www.jabbithole.com/npcs/blazing-firesoul-110 (snapshot 2020-01-12T06:12:01Z, Jabbithole last seen in: Drop 5); the client-table formula gives 2,425,648"
   },
   {
    "creature_id": 48180,
@@ -34754,9 +34796,11 @@
    "difficulty": "Raid Grunt (20 Man)",
    "tier_id": 11,
    "archetype_id": 10,
-   "est_max_health": 2425648,
-   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-   "provenance": "derived"
+   "est_max_health": 1750000,
+   "est_max_health_label": "reference: Jabbithole (archived) health 1,750,000 at level 50: https://web.archive.org/web/20200112061201/http://www.jabbithole.com/npcs/blazing-firesoul-110 (snapshot 2020-01-12T06:12:01Z, Jabbithole last seen in: Drop 5); the client-table formula gives 2,425,648",
+   "provenance": "reference",
+   "computed_max_health": 2425648,
+   "basis": "Jabbithole (archived) health 1,750,000 at level 50: https://web.archive.org/web/20200112061201/http://www.jabbithole.com/npcs/blazing-firesoul-110 (snapshot 2020-01-12T06:12:01Z, Jabbithole last seen in: Drop 5); the client-table formula gives 2,425,648"
   },
   {
    "creature_id": 48193,
@@ -34805,9 +34849,11 @@
    "difficulty": "Raid Challenger (20 Man)",
    "tier_id": 11,
    "archetype_id": 10,
-   "est_max_health": 2612237,
-   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-   "provenance": "derived"
+   "est_max_health": 1500000,
+   "est_max_health_label": "reference: Jabbithole (archived) health 1,500,000 at level 50: https://web.archive.org/web/20211128234017/http://www.jabbithole.com/npcs/absolute-zero-manifestation-109 (snapshot 2021-11-28T23:40:17Z, Jabbithole last seen in: Drop 5); the client-table formula gives 2,612,237",
+   "provenance": "reference",
+   "computed_max_health": 2612237,
+   "basis": "Jabbithole (archived) health 1,500,000 at level 50: https://web.archive.org/web/20211128234017/http://www.jabbithole.com/npcs/absolute-zero-manifestation-109 (snapshot 2021-11-28T23:40:17Z, Jabbithole last seen in: Drop 5); the client-table formula gives 2,612,237"
   },
   {
    "creature_id": 48364,
