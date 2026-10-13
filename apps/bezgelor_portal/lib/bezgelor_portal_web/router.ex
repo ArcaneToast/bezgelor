@@ -190,6 +190,16 @@ defmodule BezgelorPortalWeb.Router do
     end
   end
 
+  # Login notices: server messages at character select and in game (docs/design/login-notices.md).
+  live_session :admin_notices,
+    on_mount: [{BezgelorPortalWeb.Live.Hooks, {:require_permission, "events.broadcast_message"}}] do
+    scope "/admin", BezgelorPortalWeb.Admin do
+      pipe_through :browser
+
+      live "/notices", NoticesLive, :index
+    end
+  end
+
   # The player-to-player trade log (docs/research/2026-10-11-trade.md).
   live_session :admin_trades,
     on_mount: [{BezgelorPortalWeb.Live.Hooks, {:require_permission, "trades.view"}}] do
