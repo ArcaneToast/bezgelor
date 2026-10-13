@@ -13,6 +13,7 @@ defmodule BezgelorWorld.Quest.Info do
   alias BezgelorData.Store
 
   @type objective :: %{
+          optional(:quest_worlds) => [non_neg_integer()],
           id: non_neg_integer(),
           type: non_neg_integer(),
           data: non_neg_integer(),
@@ -99,6 +100,8 @@ defmodule BezgelorWorld.Quest.Info do
           |> put_reputation_faction(entry)
         end
 
+      objectives = put_quest_worlds(objectives, entry)
+
       rewards =
         quest_id
         |> Store.get_quest_rewards()
@@ -113,6 +116,27 @@ defmodule BezgelorWorld.Quest.Info do
            for(k <- @prerequisite_keys, q = Map.get(entry, k, 0), q != 0, do: q),
          rewards: rewards
        }}
+    end
+  end
+
+  # The worlds a quest is done in: those of its objectives' map markers and of its receiver's location.
+  # CompleteEvent objectives carry them as `quest_worlds` (see `ObjectiveRules.paired_event?/1`).
+  defp put_quest_worlds(objectives, entry) do
+    if Enum.any?(objectives, &(&1.type == 25)) do
+      receivers = for k <- [:WorldLocation2IdReceiver, :worldLocation2IdReceiver], l = Map.get(entry, k, 0), l != 0, do: l
+
+      worlds =
+        for l <- receivers ++ Enum.flat_map(objectives, & &1.locations),
+            {:ok, %{worldId: world}} <- [Store.get_world_location(l)],
+            uniq: true,
+            do: world
+
+      Enum.map(objectives, fn
+        %{type: 25} = o -> Map.put(o, :quest_worlds, worlds)
+        o -> o
+      end)
+    else
+      objectives
     end
   end
 
