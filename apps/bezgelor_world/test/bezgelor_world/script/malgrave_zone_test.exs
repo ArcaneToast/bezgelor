@@ -202,10 +202,10 @@ defmodule BezgelorWorld.Script.MalgraveZoneTest do
   defp map_state(zone), do: script_state(zone, "MalgraveTrail")
   defp caravan(zone), do: map_state(zone).caravan
 
-  defp adventure_zone(difficulty \\ 0) do
+  defp adventure_zone(difficulty \\ 0, extra \\ []) do
     zone =
       start_zone(
-        scripts: [{:map, :all, Driver, nil}, {:map, :all, Adventure, nil}, {:public_event, @event_ids, Event, nil}],
+        scripts: [{:map, :all, Driver, nil}, {:map, :all, Adventure, nil}, {:public_event, @event_ids, Event, nil}] ++ extra,
         instance: %{kind: :adventure, owner: nil, difficulty: difficulty, defeated: []}
       )
 
@@ -383,6 +383,46 @@ defmodule BezgelorWorld.Script.MalgraveZoneTest do
       c = caravan(zone)
       assert c.feed - before.feed >= 24 and c.water - before.water >= 24 and c.food - before.food >= 24
       assert map_state(zone).vote == 7
+    end
+  end
+
+  describe "a boss whose kill wins its sub-event" do
+    @horror 20_584
+
+    # The Elemental Horror is the last step of Seaview Plateau's event (77): killing it credits the step, the event is won and its creatures
+    # go. The kill is credited before the horror's death hooks run: it must still be defeated (`encounter.defeated`).
+    test "the Elemental Horror: the event is won and its encounter is still defeated" do
+      test = self()
+      id = "malgrave-defeated-#{System.unique_integer([:positive])}"
+
+      :telemetry.attach(
+        id,
+        [:bezgelor, :encounter, :defeated],
+        fn _event, _m, meta, _ -> send(test, {:encounter_event, :defeated, meta}) end,
+        nil
+      )
+
+      on_exit(fn -> :telemetry.detach(id) end)
+
+      zone = adventure_zone(0, [{:creature, [@horror], Encounter, spec_for(@horror)}])
+      player = join(zone, position: {2468.0, -821.0, 3119.0})
+      play_intro(zone)
+      reach(zone, "seaview")
+      step_until(zone, fn -> status_of(zone, 77, 28) == :active end, "the summoning")
+      advance(zone, 77, 28, 1)
+      step_until(zone, fn -> status_of(zone, 77, 172) == :active end, "the Elemental Horror")
+
+      guid = eventually(fn -> with [c | _] <- creatures_of(zone, @horror, {1446.27, -909.48, 3967.63}, 5.0), do: c.entity.guid end, 3_000)
+      assert guid, "the Elemental Horror arrives with the step"
+
+      assert {:ok, :killed, _} = damage(zone, guid, player, 1_000_000_000)
+      step_until(zone, fn -> public_events(zone)[77][:status] == :success end, "the event is won")
+
+      assert_receive {:encounter_event, :defeated, %{creature_id: @horror, name: name}}, 2_000
+      assert is_binary(name)
+
+      # the rest of the step's creatures (the Pell) still go
+      assert eventually(fn -> creatures_of(zone, 20_706, {1456.27, -909.48, 3966.7}, 40.0) == [] end, 3_000), "its creatures are removed"
     end
   end
 

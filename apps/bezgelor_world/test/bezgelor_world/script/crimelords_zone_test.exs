@@ -259,10 +259,10 @@ defmodule BezgelorWorld.Script.CrimelordsZoneTest do
     state
   end
 
-  defp adventure_zone(difficulty \\ 0) do
+  defp adventure_zone(difficulty \\ 0, extra \\ []) do
     zone =
       start_zone(
-        scripts: [{:map, :all, Driver, nil}, {:map, :all, Adventure, nil}, {:public_event, @event_ids, Event, nil}],
+        scripts: [{:map, :all, Driver, nil}, {:map, :all, Adventure, nil}, {:public_event, @event_ids, Event, nil}] ++ extra,
         instance: %{kind: :adventure, owner: nil, difficulty: difficulty, defeated: []}
       )
 
@@ -396,6 +396,43 @@ defmodule BezgelorWorld.Script.CrimelordsZoneTest do
       assert eventually(fn -> length(creatures_of(zone, 40_047, {4181.06, -942.38, -848.86}, 40.0)) == 1 end, 3_000)
       Instance.scripts(zone, {:trigger, event_script(zone, 289).id, :on_timer, [{:deadline, 1}, nil]})
       step_until(zone, fn -> public_events(zone)[289] == nil or public_events(zone)[289][:status] in [:failure, :failed] end, "the event is lost")
+    end
+  end
+
+  describe "a boss whose kill wins its sub-event" do
+    @kozrek 39_096
+
+    # Assassin Kozrek is the whole of "Big Trouble in Little Mikros" (301): killing him credits the last step, the event is won and its
+    # creatures go. The kill is credited before his death hooks run: he must still be defeated (`encounter.defeated`).
+    test "Assassin Kozrek: the event is won and his encounter is still defeated" do
+      test = self()
+      id = "crimelords-defeated-#{System.unique_integer([:positive])}"
+
+      :telemetry.attach(
+        id,
+        [:bezgelor, :encounter, :defeated],
+        fn _event, _m, meta, _ -> send(test, {:encounter_event, :defeated, meta}) end,
+        nil
+      )
+
+      on_exit(fn -> :telemetry.detach(id) end)
+
+      zone = adventure_zone(0, [{:creature, [@kozrek], Encounter, spec_for(@kozrek)}])
+      player = join(zone, position: {4171.0, -940.0, -857.0})
+      signal(zone, "event_301")
+      step_until(zone, fn -> status_of(zone, 301, 1142) == :active end, "find and kill Kozrek")
+
+      guid = eventually(fn -> with [c | _] <- creatures_of(zone, @kozrek, {4171.76, -941.83, -857.95}, 5.0), do: c.entity.guid end, 3_000)
+      assert guid, "Kozrek arrives with the step"
+
+      assert {:ok, :killed, _} = damage(zone, guid, player, 1_000_000_000)
+      step_until(zone, fn -> public_events(zone)[301][:status] == :success end, "the event is won")
+
+      assert_receive {:encounter_event, :defeated, %{creature_id: @kozrek, name: name}}, 2_000
+      assert is_binary(name)
+
+      # the rest of the step's creatures (the medical station) still go
+      assert eventually(fn -> creatures_of(zone, 39_099, {4183.76, -941.83, -857.95}, 5.0) == [] end, 3_000), "its creatures are removed"
     end
   end
 

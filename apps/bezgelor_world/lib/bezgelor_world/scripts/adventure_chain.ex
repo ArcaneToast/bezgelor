@@ -5,7 +5,7 @@ defmodule BezgelorWorld.Scripts.AdventureChain do
   An adventure's map script starts a sub-event and tells its event script which **variant** to play (`:begin`); a variant is a chain of
   steps, each a list of objectives that are active together. When every objective of a step has succeeded the next step's objectives
   activate and its creatures arrive (the instance spawns of the step's phase, `Scripts.Expedition.phase_actions/3`); the last step done
-  wins the event; a deadline (a failure time the tables give the event as a whole) loses it; when the event ends its creatures go.
+  wins the event; a deadline (a failure time the tables give the event as a whole) loses it; when the event ends its living creatures go.
 
   The event scripts are thin: they bind the adventure's event ids and call these functions with `cfg`:
 
@@ -80,10 +80,14 @@ defmodule BezgelorWorld.Scripts.AdventureChain do
     end
   end
 
-  @doc "The event ended: its creatures go."
+  @doc """
+  The event ended: its creatures go, except the dead. The kill that completed the last step is credited before the dying creature's own
+  death hooks run (`encounter.defeated`, on-death reactions); despawning it here would unload them unseen. A corpse leaves with the
+  zone's corpse decay.
+  """
   def ended(ctx) do
     s = Context.state(ctx)
-    {for(phase <- s.phases, do: {:despawn, {:spawned, :"phase_#{phase}"}}), %{s | done: true}}
+    {for(phase <- s.phases, do: {:despawn, {:alive, {:spawned, :"phase_#{phase}"}}}), %{s | done: true}}
   end
 
   @doc "The status of an objective of a running event (`nil` when unknown)."
