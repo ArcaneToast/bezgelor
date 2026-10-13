@@ -1,24 +1,30 @@
 defmodule BezgelorWorld.Combat.TelegraphRowsTest do
   @moduledoc """
-  A spell with several Spell4Telegraph rows of one shape (the hidden damage row and the decals the
-  client draws for the caster, allies and enemies) hits a unit once per effect, not once per row.
+  Which Spell4Telegraph rows of a cast hit (`BezgelorWorld.Spell.TelegraphRows`): when an execution
+  has rows with TelegraphDamageFlags 0x40 (rows the client never draws) those are its hit areas and
+  the rest are decals; otherwise every row hits, rows of identical geometry as one target.
 
   The day-one levelling runs (docs/research/2026-10-12-day-one.md) found the Esper killing 2.7 times
   faster than the Warrior and Spellslinger: Telekinetic Strike (three rows of one shape) hit a lone
-  creature three times per cast and Mind Burst (two rows) twice per effect. Warrior and Spellslinger
-  builders have one row.
+  creature three times per cast. docs/research/2026-10-13-telegraph-rows.md has the client evidence
+  for the flag rule.
   """
   use BezgelorDb.DataCase
 
   import BezgelorWorld.CombatCase
 
+  alias BezgelorCore.Telegraph
+  alias BezgelorData.Store
   alias BezgelorProtocol.PacketReader
+  alias BezgelorWorld.Spell.{Caster, CastMethod, TelegraphRows, Unit}
+  alias BezgelorWorld.Zone.Instance
 
   @moduletag timeout: 60_000
 
   @pos {1000.0, 10.0, 1000.0}
   @telekinetic_strike 19102
   @relentless_strikes 18309
+  @resources [{6, 1_000}, {8, 100}, {9, 100}, {15, 1_000}]
 
   setup do
     packet_log(false)
@@ -55,18 +61,51 @@ defmodule BezgelorWorld.Combat.TelegraphRowsTest do
 
   defp connection_of(zone, guid), do: zone_state(zone).player_info[guid].connection
 
-  # The damage entries one cast of `base` by a level 7 character of `class` puts on a lone creature.
-  defp hits_of_one_cast(ctx, id, class, base) do
-    player = enter_player(ctx.zone, id, class: class, level: 7, position: @pos, yaw: 0.0, health: 2_000)
+  # The damage entries one cast of `spell` (a Spell4Base id or `{:spell4, id}`) by a level 7
+  # character of `class` puts on a lone creature 3 units ahead.
+  defp hits_of_one_cast(ctx, id, class, spell) do
+    {player, creature} = place(ctx, id, class)
+    hits(ctx, id, player, creature, spell)
+  end
+
+  defp place(ctx, id, class) do
+    player =
+      enter_player(ctx.zone, id, class: class, level: 7, position: @pos, yaw: 0.0, health: 2_000)
+
     creature = spawn_creature(ctx.world_id, ahead(@pos, 0.0, 3.0), health: 1_000_000, level: 7)
     view(creature, connection_of(ctx.zone, player))
+
+    # Full class resources (Volatility, Actuators, Suit Power, Spell Power, Focus): as class_kits_test.
+    for {vital, amount} <- @resources, do: Instance.change_vital(ctx.zone, player, vital, amount)
+    {player, creature}
+  end
+
+  defp hits(ctx, id, player, creature, spell) do
     flush_sent()
-    cast(ctx.zone, player, base, creature, 1)
+    cast(ctx.zone, player, spell, creature, 1)
 
     id
-    |> then(&collect(2_500, &1))
+    |> then(&collect(3_000, &1))
     |> damage_entries()
     |> Enum.filter(fn {caster, target, _, _} -> caster == player and target == creature end)
+  end
+
+  # Per execution of `spell4_id` cast from @pos facing yaw 0: the rows (placed as the caster
+  # places them) that contain the creature, all rows and the hit areas.
+  defp rows_containing(ctx, spell4_id, creature) do
+    {:ok, spell4} = Store.get(:spells, spell4_id)
+    target = Unit.from_creature(creature(ctx.zone, creature))
+    placed = Caster.telegraphs(spell4, %{position: @pos, rotation: {0.0, 0.0, 0.0}})
+
+    for step <- spell4 |> CastMethod.schedule(0) |> Map.fetch!(:steps) do
+      active = Enum.filter(placed, &CastMethod.in_phase?(&1.telegraph_damage, step.phase))
+
+      inside = fn rows ->
+        Enum.filter(rows, &Telegraph.inside?(&1, target.position, target.hit_radius))
+      end
+
+      %{all: inside.(active), hit_areas: inside.(TelegraphRows.hit_areas(active))}
+    end
   end
 
   test "Telekinetic Strike (three telegraph rows of one shape) hits a lone creature once", ctx do
@@ -83,5 +122,44 @@ defmodule BezgelorWorld.Combat.TelegraphRowsTest do
     # Telekinetic Strike at level 7: a base value of 137 (the client's formula, DamageCalculator),
     # 95-103% variance, a level 7 creature's armor, a crit up to 1.5x: well under twice that.
     assert damage < 137 * 2
+  end
+
+  test "Hyper Wave (a hidden row and two preview decals, displayFlags 1 and 2) hits once", ctx do
+    assert [{_, _, 41275, _}] = hits_of_one_cast(ctx, 2, 2, 25472)
+  end
+
+  test "Zap (a hidden row and a decal drawn 1 unit ahead of it) hits once", ctx do
+    # The geometry stop-gap counted the decal as a second area: two hits.
+    assert [{_, _, 41438, _}] = hits_of_one_cast(ctx, 2, 2, 25635)
+  end
+
+  test "Precision Strike (two identical rows, no hidden row: the stop-gap) hits once", ctx do
+    assert [{_, _, 38989, _}] = hits_of_one_cast(ctx, 5, 5, {:spell4, 38989})
+  end
+
+  test "Gamma Rays (three lanes, no hidden row) hits once per lane the creature stands in", ctx do
+    {player, creature} = place(ctx, 4, 4)
+    [%{hit_areas: lanes}] = rows_containing(ctx, 29874, creature)
+    assert length(lanes) >= 2
+
+    hits =
+      ctx |> hits(4, player, creature, {:spell4, 29874}) |> Enum.filter(&(elem(&1, 2) == 29874))
+
+    assert length(hits) == length(lanes)
+  end
+
+  test "Bolt Caster (three drawn lanes, one hidden lane per phase) hits once per phase whose hidden lane holds the creature",
+       ctx do
+    {player, creature} = place(ctx, 2, 2)
+    phases = rows_containing(ctx, 34836, creature)
+    expected = phases |> Enum.map(&length(&1.hit_areas)) |> Enum.sum()
+    every_lane = phases |> Enum.map(&length(&1.all)) |> Enum.sum()
+    # The drawn lanes would add hits: the rule matters here.
+    assert expected >= 1 and expected < every_lane
+
+    hits =
+      ctx |> hits(2, player, creature, {:spell4, 34836}) |> Enum.filter(&(elem(&1, 2) == 34836))
+
+    assert length(hits) == expected
   end
 end

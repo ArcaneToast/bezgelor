@@ -8,7 +8,9 @@ defmodule BezgelorWorld.E2E.ClassAbilitiesTest do
   (ServerSpellStart). ChargeRelease spells are pressed, held and released.
 
   The outcome of each cast is printed (`mix test ... --include database`) for
-  the research notes.
+  the research notes. The Esper's and Engineer's abilities with several
+  Spell4Telegraph rows hit the yeti once per execution, not once per row
+  (`BezgelorWorld.Spell.TelegraphRows`, #286).
   """
   use BezgelorDb.DataCase
 
@@ -181,7 +183,8 @@ defmodule BezgelorWorld.E2E.ClassAbilitiesTest do
 
   defp charge_release?(spell4), do: BezgelorWorld.Spell.CastMethod.of(spell4) == 7
 
-  # Cast every ability; returns [{base, spell4_id, description, outcome, ops}].
+  # Cast every ability; returns [{base, spell4_id, description, outcome, ops, hits}]: `hits` the
+  # Spell4 ids of the damage and deflect combat-log entries from the player to the yeti.
   # A class that dies mid-run becomes a ghost, and a ghost's casts get no answer
   # (Zone.Instance.update_caster/3), so every later ability would time out after
   # 180 s (as in kit_auras_test). Before each cast the player wakes up if dead
@@ -207,6 +210,8 @@ defmodule BezgelorWorld.E2E.ClassAbilitiesTest do
   end
 
   defp cast_all(client, character, target) do
+    player = BezgelorCore.EntityId.player(character.id)
+
     character
     |> class_abilities()
     |> Enum.with_index(1)
@@ -239,11 +244,48 @@ defmodule BezgelorWorld.E2E.ClassAbilitiesTest do
       Process.sleep(3_500)
       {client, packets} = TestClient.collect(client, 2_000)
       ops = charged ++ Enum.map(packets, &elem(&1, 0))
-      {{base, spell4.id, spell4.description, outcome, ops}, TestClient.clear(client)}
+      hits = for {:server_combat_log, data} <- packets, {^player, ^target, id} <- [hit(data)], do: id
+      {{base, spell4.id, spell4.description, outcome, ops, hits}, TestClient.clear(client)}
     end)
   end
 
   defp now_ms, do: System.monotonic_time(:millisecond)
+
+  # A CombatLogDamage (type 3) or CombatLogDeflect (17) entry: {caster, target, spell4}.
+  defp hit(data) do
+    reader = PacketReader.new(data)
+
+    with {:ok, type, reader} when type in [3, 17] <- PacketReader.read_bits(reader, 6),
+         {:ok, reader} <- skip_to_cast_data(type, reader),
+         {:ok, caster, reader} <- PacketReader.read_uint32(reader),
+         {:ok, target, reader} <- PacketReader.read_uint32(reader),
+         {:ok, spell4, _} <- PacketReader.read_bits(reader, 18) do
+      {caster, target, spell4}
+    else
+      _ -> nil
+    end
+  end
+
+  # Damage: six uint32 amounts and 14 bits of flags and types; deflect: the multi-hit bit.
+  defp skip_to_cast_data(3, reader) do
+    Enum.reduce_while(1..6, {:ok, reader}, fn _, {:ok, r} ->
+      case PacketReader.read_uint32(r) do
+        {:ok, _, r} -> {:cont, {:ok, r}}
+        error -> {:halt, error}
+      end
+    end)
+    |> case do
+      {:ok, r} -> with {:ok, _, r} <- PacketReader.read_bits(r, 14), do: {:ok, r}
+      error -> error
+    end
+  end
+
+  defp skip_to_cast_data(17, reader), do: with({:ok, _, r} <- PacketReader.read_bits(reader, 1), do: {:ok, r})
+
+  defp hits_of(outcomes, base, spell4_id) do
+    {_, _, _, _, _, hits} = Enum.find(outcomes, &(elem(&1, 0) == base))
+    Enum.count(hits, &(&1 == spell4_id))
+  end
 
   # Until a ServerSpellStart for `spell4_id` (uint32 cast id, then the Spell4
   # id in 18 bits) or a ServerSpellCastResult for client cast `n`.
@@ -279,7 +321,7 @@ defmodule BezgelorWorld.E2E.ClassAbilitiesTest do
   defp report(class_name, outcomes) do
     IO.puts("\n#{class_name}:")
 
-    for {base, id, description, outcome, ops} <- outcomes do
+    for {base, id, description, outcome, ops, _hits} <- outcomes do
       extra =
         [:server_spell_go, :server_spell_finish, :server_spell_threshold_start, :server_spell_threshold_update,
          :server_spell_threshold_clear, :server_spell_ability_charges, :server_combat_log,
@@ -304,7 +346,7 @@ defmodule BezgelorWorld.E2E.ClassAbilitiesTest do
     report(name, outcomes)
     TestClient.close(client)
 
-    for {_base, _id, description, outcome, _ops} <- outcomes,
+    for {_base, _id, description, outcome, _ops, _hits} <- outcomes,
         do: assert({description, :started} == {description, outcome})
 
     {initial, outcomes}
@@ -313,9 +355,14 @@ defmodule BezgelorWorld.E2E.ClassAbilitiesTest do
   test "Engineer", ctx do
     {_initial, outcomes} = run_class(ctx, 2, "Engineer")
     # Electrocute channels: a ServerSpellGo per pulse and ServerSpellFinish.
-    {_, _, _, _, ops} = Enum.find(outcomes, &(elem(&1, 0) == 25473))
+    {_, _, _, _, ops, _} = Enum.find(outcomes, &(elem(&1, 0) == 25473))
     assert Enum.count(ops, &(&1 == :server_spell_go)) >= 4
     assert :server_spell_finish in ops
+    # Telegraph rows (#286): Zap and Hyper Wave have a hidden row and decals (Hyper Wave two
+    # preview decals): one hit each. Electrocute (a hidden row and a decal) hits once per pulse at most.
+    assert hits_of(outcomes, 25635, 41438) == 1
+    assert hits_of(outcomes, 25472, 41275) == 1
+    assert hits_of(outcomes, 25473, 41276) <= Enum.count(ops, &(&1 == :server_spell_go))
   end
 
   test "Esper", ctx do
@@ -323,14 +370,16 @@ defmodule BezgelorWorld.E2E.ClassAbilitiesTest do
     # Focus (Stat 1) full on entry; Concentrated Blade's two charges.
     assert :server_entity_stat_update_float in initial
     assert :server_spell_ability_charges in initial
-    {_, _, _, _, ops} = Enum.find(outcomes, &(elem(&1, 0) == 28756))
+    {_, _, _, _, ops, _} = Enum.find(outcomes, &(elem(&1, 0) == 28756))
     assert :server_spell_ability_charges in ops
+    # Telegraph rows (#286): Telekinetic Strike's three rows (a hidden row and two decals) hit once.
+    assert hits_of(outcomes, 19102, 32893) == 1
   end
 
   test "Medic", ctx do
     {_initial, outcomes} = run_class(ctx, 4, "Medic")
     # Discharge channels.
-    {_, _, _, _, ops} = Enum.find(outcomes, &(elem(&1, 0) == 38201))
+    {_, _, _, _, ops, _} = Enum.find(outcomes, &(elem(&1, 0) == 38201))
     assert :server_spell_finish in ops
   end
 
@@ -344,12 +393,12 @@ defmodule BezgelorWorld.E2E.ClassAbilitiesTest do
   test "Spellslinger", ctx do
     {_initial, outcomes} = run_class(ctx, 7, "Spellslinger")
     # Charged Shot: charge (Start, an Update after 1 s), release (Clear).
-    {_, _, _, _, ops} = Enum.find(outcomes, &(elem(&1, 0) == 20684))
+    {_, _, _, _, ops, _} = Enum.find(outcomes, &(elem(&1, 0) == 20684))
     assert :server_spell_threshold_start in ops
     assert :server_spell_threshold_update in ops
     assert :server_spell_threshold_clear in ops
     # Gate's blink.
-    {_, _, _, _, ops} = Enum.find(outcomes, &(elem(&1, 0) == 20325))
+    {_, _, _, _, ops, _} = Enum.find(outcomes, &(elem(&1, 0) == 20325))
     assert :server_entity_command in ops
   end
 end
