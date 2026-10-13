@@ -211,6 +211,138 @@
         178
       ],
       "report": "day-one-esper-fast-2026-10-12-90min.json"
+    },
+    {
+      "date": "2026-10-13",
+      "commit": "316a4a4d",
+      "class": "warrior",
+      "faction": "Exile",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 7200,
+      "runtime_s": 7260.2,
+      "result": "stopped",
+      "final_level": 13,
+      "deaths": 186,
+      "quests_completed": 142,
+      "quests_attempted": 163,
+      "blockers": 49,
+      "issues": [
+        102,
+        178
+      ],
+      "report": "day-one-warrior-strict-2026-10-13-waveb-strict-2h.json"
+    },
+    {
+      "date": "2026-10-13",
+      "commit": "316a4a4d",
+      "class": "esper",
+      "faction": "Exile",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 7200,
+      "runtime_s": 6591.9,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 84,
+      "quests_completed": 158,
+      "quests_attempted": 184,
+      "blockers": 68,
+      "issues": [
+        102,
+        178
+      ],
+      "report": "day-one-esper-strict-2026-10-13-waveb-strict-2h.json"
+    },
+    {
+      "date": "2026-10-13",
+      "commit": "316a4a4d",
+      "class": "spellslinger",
+      "faction": "Exile",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 7200,
+      "runtime_s": 7260.3,
+      "result": "stopped",
+      "final_level": 12,
+      "deaths": 147,
+      "quests_completed": 120,
+      "quests_attempted": 140,
+      "blockers": 48,
+      "issues": [
+        102,
+        178
+      ],
+      "report": "day-one-spellslinger-strict-2026-10-13-waveb-strict-2h.json"
+    },
+    {
+      "date": "2026-10-13",
+      "commit": "316a4a4d",
+      "class": "stalker",
+      "faction": "Exile",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 7200,
+      "runtime_s": 6778.2,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 168,
+      "quests_completed": 158,
+      "quests_attempted": 183,
+      "blockers": 60,
+      "issues": [
+        102,
+        178
+      ],
+      "report": "day-one-stalker-strict-2026-10-13-waveb-strict-2h.json"
+    },
+    {
+      "date": "2026-10-13",
+      "commit": "316a4a4d",
+      "class": "engineer",
+      "faction": "Exile",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 7200,
+      "runtime_s": 7228.4,
+      "result": "stopped",
+      "final_level": 14,
+      "deaths": 248,
+      "quests_completed": 159,
+      "quests_attempted": 183,
+      "blockers": 57,
+      "issues": [
+        102,
+        178
+      ],
+      "report": "day-one-engineer-strict-2026-10-13-waveb-strict-2h.json"
+    },
+    {
+      "date": "2026-10-13",
+      "commit": "316a4a4d",
+      "class": "medic",
+      "faction": "Exile",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 7200,
+      "runtime_s": 5987.9,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 54,
+      "quests_completed": 161,
+      "quests_attempted": 185,
+      "blockers": 59,
+      "issues": [
+        102,
+        178
+      ],
+      "report": "day-one-medic-strict-2026-10-13-waveb-strict-2h.json"
     }
   ]
 }
