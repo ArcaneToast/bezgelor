@@ -56,21 +56,32 @@ Within each area the most gameplay-relevant entries come first.
 - **Proxied casts are not blocked by the global cooldown**; only the cast the
   player started is. NF blocks them. Where: `spell/caster.ex`
   `check_global_cooldown/4`. Status: NF deviation.
-- **Telegraph rows of one geometry are one target: a unit inside several
-  Spell4Telegraph rows with the same shape, parameters, placement and facing
-  is hit once per effect, not once per row.** A spell often has a hidden
-  damage row and decal rows (display flags 7, 14, 15) of the same shape for
-  the caster, allies and enemies: Telekinetic Strike has three, Mind Burst
-  two, and a lone creature took three Telekinetic Strikes per cast, so the
-  Esper killed 2.7 times faster than the Warrior and Spellslinger, whose
-  builders have one row (day-one grind, docs/research/2026-10-12-day-one.md;
-  measured: one cast, three combat-log hits of 86, 123 and 87, now one).
-  Rows of different geometry still hit separately, as in NF (which adds one
-  target per row and unit). Basis: the data (row patterns by class) and the
-  classes' builders being tuned alike; no retail source states it. Where:
-  `spell/caster.ex` `select_targets/4`, `geometry_key/1`; test
-  `test/combat/telegraph_rows_test.exs`. Status: NF deviation, to confirm in
-  the client.
+- **Telegraph rows: the rows the client never draws are the hit areas.** In
+  one execution (after the phase filter), when any Spell4Telegraph row has
+  TelegraphDamageFlags 0x40, only those rows select targets; the other rows
+  are decals. Without a 0x40 row every row is a hit area. Telekinetic Strike
+  (rows 64, 1568, 4640) and Mind Burst (64, 9760) hit once; Bolt Caster hits
+  with its phase's hidden lane, not with the three drawn lanes; Ice Field and
+  Trample hit with the advancing segment, not with the long decal in every
+  phase. Basis: the client never draws a 0x40 row (cast-time spawner
+  0x140542d90 skips 0x40 and 0x100; both targeting previews 0x1405ca010 and
+  0x1405ca390 skip 0x40), so it exists only for the server; over the data, no
+  0x40 row has bit 0x20 and 77% of the other rows of those spells do, and the
+  hidden rows never repeat a geometry (docs/research/2026-10-13-telegraph-rows.md).
+  NF adds one target per row and unit. Where: `spell/telegraph_rows.ex`
+  `hit_areas/1`, called by `spell/caster.ex` `select_targets/4`; tests
+  `test/combat/telegraph_rows_test.exs`, `test/spell/telegraph_rows_test.exs`.
+  Status: NF deviation (derived from the client's draw code; the server rule
+  itself is not in the client).
+- **Without a hidden row, rows of identical geometry are one target** (shape,
+  parameters, placement and facing): two preview decals (displayFlags 1 and
+  2), a placement reticle (0x100) and its decal, duplicated data (Precision
+  Strike, Whirling Dervish, Artillery Pulse). Rows of different geometry still
+  hit separately, as in NF (Gamma Rays' three lanes). 820 of 7,753 multi-row
+  executions need this. Basis: the classes' builders being tuned alike; no
+  client code or retail source states it. Where: `spell/telegraph_rows.ex`
+  `geometry_key/1`, `merge_identical?/1`. Status: guess (stop-gap), to confirm
+  in the client.
 - **Caster vital requirements and costs are checked** (Spell4
   `casterInnateRequirement`, innate costs) before the global cooldown, so an
   unaffordable cast is not queued. NF doesn't check them. Where:

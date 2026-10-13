@@ -107,7 +107,7 @@
         },
         "4": {
           "name": "Telegraph",
-          "meaning": "Units inside the cast's telegraphs. A unit inside several Spell4Telegraph rows of the same geometry (the hidden damage row and the decals drawn for caster, allies and enemies) is one target and is hit once per effect.",
+          "meaning": "Units inside the hit areas of the execution's telegraphs. When any of the execution's Spell4Telegraph rows (after the phase filter) has TelegraphDamageFlags 0x40, a row the client never draws, those rows are the hit areas and the others are decals; otherwise every row is a hit area, and rows of identical geometry are one target (stop-gap). A unit inside two different hit areas is selected twice.",
           "status": "probable",
           "evidence": [
             {
@@ -116,49 +116,95 @@
               "note": "0x04"
             },
             {
+              "kind": "client-decompile",
+              "address": "0x140542d90",
+              "source": "WildStar64.exe 1.7.8.16042 FUN_140542d90, the filter of the cast-time telegraph spawner FUN_140546e60 (which walks the spell's TelegraphDamage rows)",
+              "note": "returns 0 for a row with telegraphDamageFlags & 0x140 before looking at displayFlags (0x4 in spell state 2, 0x8 in state 3) and prerequisiteIdCaster: rows with 0x40 (or the placement reticle 0x100) are never drawn during a cast"
+            },
+            {
+              "kind": "client-decompile",
+              "address": "0x1405ca010",
+              "source": "WildStar64.exe 1.7.8.16042 FUN_1405ca010 and FUN_1405ca390, the two targeting previews",
+              "note": "each draws a row only when (telegraphDamageFlags & 0x40) == 0 and displayFlags has 0x1 (FUN_1405ca010) or 0x2 (FUN_1405ca390); the ground-placement preview FUN_14053a210 skips 0x40 and draws only 0x100 rows. A scan of the executable for direct tests of the field (test/bt on [reg+0x44]) finds bit 0x40 in these three functions only; bits 0x20, 0x80, 0x400, 0x800, 0x8000, 0x10000 and 0x20000 are never tested by the client's telegraph code"
+            },
+            {
               "kind": "data-correlation",
-              "source": "Spell4Telegraph rows of the levelling classes' abilities",
-              "note": "Telekinetic Strike has three rows of one shape (flags 64 display 0; 1568 display 15; 4640 display 14), Mind Burst two (64 display 0; 9760 display 7), Electrocute, Zap, Punish, Frenzy and Flash Freeze two each (a display-0 row plus a decal); the Warrior and Spellslinger builders one. Treating each row as a target hit a lone creature three times per Telekinetic Strike (86, 123, 87), three times the damage of the other classes' builders."
+              "source": "TelegraphDamage.tbl and Spell4Telegraph.tbl (12,085 rows; 3,894 spells with several rows)",
+              "note": "0x40 and 0x20 exclude each other (3 of 12,085 rows have both); in spells with a 0x40 row, 77% of the other rows have 0x20 and none of the 0x40 rows; a 0x40 row always has displayFlags 0. Patterns: one hidden row under decals of the same shape (Telekinetic Strike 64 / 1568 / 4640; Mind Burst 64 / 9760), hidden segments that advance phase by phase under one long decal (Ice Field, Lateral Slice, Trample, Pulse Blast 37302), narrow hidden cones under wide drawn cones (Rending Wave 4 against 15 degrees), one hidden lane per phase under three drawn lanes (Bolt Caster)"
+            },
+            {
+              "kind": "data-correlation",
+              "source": "apps/bezgelor_world/test/spell/telegraph_rows_test.exs (generalisation), every execution of every Spell4 with several rows",
+              "note": "7,753 multi-row executions: 3,417 decided by the 0x40 rule (the hidden rows never repeat a geometry), 3,516 whose rows are all different areas (every row hits, nothing to decide), 820 that repeat a geometry without a 0x40 row and need the stop-gap (two preview decals, a placement reticle and its decal, duplicated rows); 89% without a special case"
             },
             {
               "kind": "observation",
               "source": "docs/research/2026-10-12-day-one.md",
-              "note": "Day-one grind at level 7: Esper 264 damage per second against Warrior 99 and Spellslinger 94 with a hit per row; 121, 113 and 90 with one hit per distinct geometry."
+              "note": "Day-one grind at level 7: Esper 264 damage per second against Warrior 99 and Spellslinger 94 with a hit per row; 121, 113 and 90 with one hit per distinct geometry (the flag rule gives the same for the levelling kits)."
             }
           ],
           "consumers": [
-            "BezgelorWorld.Spell.Caster"
+            "BezgelorWorld.Spell.TelegraphRows.hit_areas/1",
+            "BezgelorWorld.Spell.Caster (select_targets)"
           ],
           "tests": [
-            "apps/bezgelor_world/test/combat/telegraph_rows_test.exs"
+            "apps/bezgelor_world/test/combat/telegraph_rows_test.exs",
+            "apps/bezgelor_world/test/spell/telegraph_rows_test.exs",
+            "apps/bezgelor_world/test/e2e/class_abilities_test.exs"
           ],
           "hypotheses": [
             {
-              "statement": "A unit is hit once per effect however many telegraph rows contain it (the rows with display flags are decals of the damage row).",
+              "statement": "Rows with TelegraphDamageFlags 0x40 are the hit areas of their execution; the other rows of that execution are decals and select no targets.",
               "confidence": "medium",
               "evidence": [
-                {
-                  "kind": "design",
-                  "source": "the classes' builders are tuned alike; the one-row builders (Relentless Strikes, Quick Draw) deal about a third of the old Esper figure"
-                }
+                "the client never draws a 0x40 row (FUN_140542d90, FUN_1405ca010, FUN_1405ca390), so it exists only for the server",
+                "where a spell has one, the drawn rows are the same area (1,005 spells) or a larger or wider area over it (hidden segments under one long decal, 4-degree hidden cones under 15-degree drawn ones); with drawn rows hitting too, the hidden rows would add nothing",
+                "per execution, not per spell: Trample's last phase has only its impact circle (no 0x40) and its damage, crowd control and knockback rows run in that phase"
               ],
-              "counter_evidence": []
+              "counter_evidence": [
+                "the rule is the server's, and the server is not in the client: the evidence is what the client draws, not what the server hit"
+              ]
+            },
+            {
+              "statement": "Rows with TelegraphDamageFlags 0x20 are display-only (do not hit).",
+              "confidence": "low",
+              "evidence": [
+                "0x20 is never on a 0x40 row and is on 77% of the decals beside one; the client never tests it, so it would be a server-side bit"
+              ],
+              "counter_evidence": [
+                "1,076 spells have one row only and it has 0x20: Stalker Tactical Strike (1056), Shred Armor, Spellslinger True Shot (1568), Medic Vortex; these must hit"
+              ]
+            },
+            {
+              "statement": "Without a 0x40 row, rows of identical geometry are one target (the stop-gap).",
+              "confidence": "low",
+              "evidence": [
+                "the duplicates are preview decals (displayFlags 1 and 2, with 0x8000 / 0x10000), a placement reticle (0x100) and its decal, or repeated data"
+              ],
+              "counter_evidence": [
+                "no client code or retail source states it; the server might count each row"
+              ]
+            },
+            {
+              "statement": "TelegraphDamage rows carry an ally or enemy restriction.",
+              "confidence": "low",
+              "evidence": [],
+              "counter_evidence": [
+                "the client picks colour and visibility from the caster's relation to the viewer (FUN_14054cf70: self, ally, enemy, harmless) and the spell.*TelegraphDisplay options, not from a row bit; no bit separates the rows of harmful and helpful spells in the data"
+              ]
             },
             {
               "statement": "Each row is a separate hit (NexusForever adds one target per row and unit).",
               "confidence": "low",
               "evidence": [
-                {
-                  "kind": "nf",
-                  "source": "NexusForever Spell.cs: one SpellTargetInfo per telegraph and unit"
-                }
+                "NexusForever Spell.cs: one SpellTargetInfo per telegraph and unit"
               ],
               "counter_evidence": [
                 "Telekinetic Strike would deal three times the damage of the other classes' builders at level 1"
               ]
             }
           ],
-          "next_experiment": "Cast Telekinetic Strike at a training dummy in the client and read the combat log: one damage line per cast (matches) or three.",
+          "next_experiment": "In the client: one Telekinetic Strike at a training dummy (one combat-log line or three); a Bolt Caster or similar lane spell with the target between lanes; a Stalker Precision Strike or Engineer Whirling Dervish (no hidden row, two identical rows: one line or two).",
           "special_cases": []
         },
         "8": {

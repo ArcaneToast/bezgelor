@@ -108,6 +108,7 @@ defmodule BezgelorWorld.Spell.Caster do
     EffectCoverage,
     Prerequisite,
     SupportEffects,
+    TelegraphRows,
     Unit,
     Vital
   }
@@ -1186,8 +1187,7 @@ defmodule BezgelorWorld.Spell.Caster do
 
   # -- targets and effects (NexusForever SelectTargets / ExecuteEffects) --------
 
-  # Targets in selection order: %{flags, unit, effects: []}. A unit inside two
-  # telegraphs is selected twice, as in NexusForever.
+  # Targets in selection order: %{flags, unit, effects: []}.
   defp select_targets(cast, unit, telegraphs, world) do
     primary =
       with id when is_integer(id) and id != 0 <- cast.target_id,
@@ -1199,25 +1199,28 @@ defmodule BezgelorWorld.Spell.Caster do
         _ -> []
       end
 
-    # A spell often has several Spell4Telegraph rows of one shape: the hidden damage row and the
-    # decals the client draws for the caster, allies and enemies (Telekinetic Strike has three, Mind
-    # Burst two). A unit inside rows of the same geometry is one target, hit once per effect: an
-    # Esper's Telekinetic Strike hit a lone creature three times (one hit per row), three times the
-    # damage of the other classes' builders
-    # (docs/research/2026-10-12-day-one.md).
-    # Rows of different geometry stay separate (a spell with two shapes hits a unit in both twice,
-    # as NexusForever does).
+    # A spell often has several Spell4Telegraph rows: hit areas and decals for the client to draw.
+    # Rows with TelegraphDamageFlags 0x40 are never drawn by the client; when an execution has any,
+    # they are its hit areas and the rest are decals (Telekinetic Strike: one hidden row, two decals,
+    # one hit). Without one, every row is a hit area, and rows of identical geometry are one target
+    # (a stop-gap: two preview decals, a placement reticle and its decal). See
+    # BezgelorWorld.Spell.TelegraphRows and docs/research/2026-10-13-telegraph-rows.md.
+    hit_areas = TelegraphRows.hit_areas(telegraphs)
+
     telegraphed =
-      for t <- telegraphs,
+      for t <- hit_areas,
           candidate <- units_near(world, t.position, Telegraph.search_radius(t) + @search_margin),
           candidate.guid != unit.guid,
           Telegraph.inside?(t, candidate.position, Map.get(candidate, :hit_radius, 1.0)),
-          do: {geometry_key(t), candidate.guid, target(@target_telegraph, candidate)}
+          do: {t, candidate.guid, target(@target_telegraph, candidate)}
 
+    # A unit inside two different hit areas is selected twice, as in NexusForever.
     telegraphed =
-      telegraphed
-      |> Enum.uniq_by(fn {geometry, guid, _target} -> {geometry, guid} end)
-      |> Enum.map(fn {_geometry, _guid, target} -> target end)
+      if TelegraphRows.merge_identical?(hit_areas),
+        do: Enum.uniq_by(telegraphed, fn {t, guid, _target} -> {TelegraphRows.geometry_key(t), guid} end),
+        else: telegraphed
+
+    telegraphed = Enum.map(telegraphed, fn {_t, _guid, target} -> target end)
 
     # A creature's spell with no telegraph at all whose effects aim at
     # "telegraph" targets (the Bruiser Bot's Crush: a channel proxying its hit,
@@ -1238,11 +1241,6 @@ defmodule BezgelorWorld.Spell.Caster do
          else: {@target_caster, primary}
 
     [target(caster_flags, unit) | primary] ++ telegraphed
-  end
-
-  # What makes two telegraph rows the same area: shape, its parameters, placement and facing.
-  defp geometry_key(%Telegraph{telegraph_damage: td, position: position, yaw: yaw}) do
-    {Map.get(td, :damageShapeEnum), for(i <- 0..5, do: Map.get(td, :"param0#{i}")), position, yaw}
   end
 
   @target_mechanic_self_or_ally 4

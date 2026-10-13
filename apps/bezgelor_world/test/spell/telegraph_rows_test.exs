@@ -1,0 +1,162 @@
+defmodule BezgelorWorld.Spell.TelegraphRowsTest do
+  @moduledoc """
+  The telegraph-row rule (`BezgelorWorld.Spell.TelegraphRows`): which Spell4Telegraph rows of an
+  execution are hit areas. Pure tests on synthetic rows, and the generalisation measure over every
+  spell in the client tables: how many multi-row executions the flag rule decides, how many have
+  rows of different geometry only (each a hit area, nothing to decide) and how many still need the
+  identical-geometry stop-gap.
+  """
+  use ExUnit.Case, async: true
+
+  alias BezgelorCore.Telegraph
+  alias BezgelorData.Store
+  alias BezgelorWorld.Spell.{CastMethod, TelegraphRows}
+
+  defp row(id, flags, opts \\ []) do
+    Map.merge(
+      %{
+        id: id,
+        damageShapeEnum: 0,
+        param00: 5.0,
+        param01: 0.0,
+        param02: 0.0,
+        param03: 0.0,
+        param04: 0.0,
+        param05: 0.0,
+        xPositionOffset: 0.0,
+        yPositionOffset: 0.0,
+        zPositionOffset: 0.0,
+        rotationDegrees: 0.0,
+        telegraphDamageFlags: flags,
+        displayFlags: 0,
+        targetTypeFlags: 1,
+        phaseFlags: 0xFFFF_FFFF
+      },
+      Map.new(opts)
+    )
+  end
+
+  defp placed(rows), do: Enum.map(rows, &Telegraph.new(&1, {0.0, 0.0, 0.0}, 0.0))
+  defp ids(telegraphs), do: Enum.map(telegraphs, & &1.telegraph_damage.id)
+
+  describe "hit_areas/1" do
+    test "one row is the hit area, hidden or not" do
+      assert [1] = [row(1, 64)] |> placed() |> TelegraphRows.hit_areas() |> ids()
+
+      assert [1] =
+               [row(1, 544, displayFlags: 14)] |> placed() |> TelegraphRows.hit_areas() |> ids()
+    end
+
+    test "Telekinetic Strike's rows: the hidden row (64) is the hit area, the decals (1568, 4640) are not" do
+      rows = [row(133, 4640, displayFlags: 14), row(125, 1568, displayFlags: 15), row(2169, 64)]
+      assert [2169] = rows |> placed() |> TelegraphRows.hit_areas() |> ids()
+      refute rows |> placed() |> TelegraphRows.hit_areas() |> TelegraphRows.merge_identical?()
+    end
+
+    test "rows of different geometry: the hidden ones are hit areas, a larger decal is not" do
+      # Ice Field: hidden 4-long segments under one 16-long decal.
+      rows = [
+        row(10, 0x5040, damageShapeEnum: 2, param02: 4.0, zPositionOffset: 2.0),
+        row(11, 0x5040, damageShapeEnum: 2, param02: 4.0, zPositionOffset: 6.0),
+        row(14, 0x4020, damageShapeEnum: 2, param02: 16.0, zPositionOffset: 8.0, displayFlags: 14)
+      ]
+
+      assert [10, 11] = rows |> placed() |> TelegraphRows.hit_areas() |> ids()
+    end
+
+    test "no hidden row: every row is a hit area, and identical geometry is merged" do
+      # Gamma Rays: three lanes. Precision Strike: two identical rows.
+      lanes = [
+        row(310, 512),
+        row(311, 544, xPositionOffset: 1.2),
+        row(312, 544, xPositionOffset: -1.2)
+      ]
+
+      assert [310, 311, 312] = lanes |> placed() |> TelegraphRows.hit_areas() |> ids()
+      assert lanes |> placed() |> TelegraphRows.merge_identical?()
+    end
+
+    test "display flags (the previews for caster and others) do not decide anything" do
+      # Hyper Wave: a hidden row and two preview decals (displayFlags 1 and 2).
+      rows = [
+        row(2813, 34_336, displayFlags: 1),
+        row(2814, 64),
+        row(4011, 66_080, displayFlags: 2)
+      ]
+
+      assert [2814] = rows |> placed() |> TelegraphRows.hit_areas() |> ids()
+      # Without the hidden row both previews are hit areas of one geometry (merged as one target).
+      previews = [row(153, 34_336, displayFlags: 1), row(1333, 66_080, displayFlags: 2)]
+      assert [153, 1333] = previews |> placed() |> TelegraphRows.hit_areas() |> ids()
+      assert TelegraphRows.classify(previews) == :identical_geometry
+    end
+  end
+
+  describe "classify/1" do
+    test "single, flag rule, distinct, identical geometry" do
+      assert TelegraphRows.classify([row(1, 64)]) == :single
+      assert TelegraphRows.classify([row(1, 64), row(2, 1568)]) == :flag_rule
+      assert TelegraphRows.classify([row(1, 32), row(2, 32, param00: 7.0)]) == :distinct
+      assert TelegraphRows.classify([row(1, 32), row(2, 4096)]) == :identical_geometry
+    end
+  end
+
+  # The phases a cast executes (a channel's pulses are one: they use the same rows).
+  defp executions(spell4),
+    do: spell4 |> CastMethod.schedule(0) |> Map.fetch!(:steps) |> Enum.uniq_by(& &1.phase)
+
+  defp geometry(td) do
+    Map.take(
+      td,
+      [:damageShapeEnum, :param00, :param01, :param02, :param03, :param04, :param05] ++
+        [:xPositionOffset, :yPositionOffset, :zPositionOffset, :rotationDegrees, :targetTypeFlags]
+    )
+  end
+
+  # Every execution (each phase of a multiphase spell, the one execution of the others) of every
+  # Spell4 with Spell4Telegraph rows, classified by the rule. Recorded in the semantic registry
+  # (spell_effects.json, targetFlags 4) and docs/research/2026-10-13-telegraph-rows.md.
+  test "generalisation: how many multi-row executions the flag rule decides" do
+    counts =
+      for spell4 <- Store.list(:spells),
+          rows = Store.get_spell4_telegraphs(spell4.id),
+          length(rows) > 1,
+          step <- executions(spell4),
+          active = Enum.filter(rows, &CastMethod.in_phase?(&1, step.phase)),
+          reduce: %{} do
+        acc -> Map.update(acc, TelegraphRows.classify(active), 1, &(&1 + 1))
+      end
+
+    multi = counts |> Map.delete(:single) |> Map.values() |> Enum.sum()
+    decided = Map.get(counts, :flag_rule, 0) + Map.get(counts, :distinct, 0)
+
+    IO.puts(
+      "\ntelegraph rows: #{multi} multi-row executions; flag rule #{counts[:flag_rule]}, " <>
+        "distinct geometry #{counts[:distinct]}, identical geometry (stop-gap) #{counts[:identical_geometry]}"
+    )
+
+    # docs/research/2026-10-13-telegraph-rows.md: 7,753 executions, 3,417 decided by the flag,
+    # 3,516 of different geometry only, 820 with the stop-gap (89% without a special case).
+    assert counts[:flag_rule] == 3_417
+    assert counts[:distinct] == 3_516
+    assert counts[:identical_geometry] == 820
+    assert decided / multi > 0.85
+  end
+
+  test "an execution with hidden rows never repeats a geometry among them (no stop-gap needed there)" do
+    repeats =
+      for spell4 <- Store.list(:spells),
+          spell4.id != 0,
+          rows = Store.get_spell4_telegraphs(spell4.id),
+          Enum.any?(rows, &TelegraphRows.hidden?/1),
+          step <- executions(spell4),
+          hidden =
+            rows
+            |> Enum.filter(&CastMethod.in_phase?(&1, step.phase))
+            |> Enum.filter(&TelegraphRows.hidden?/1),
+          hidden |> Enum.uniq_by(&geometry/1) |> length() < length(hidden),
+          do: spell4.id
+
+    assert repeats == []
+  end
+end
