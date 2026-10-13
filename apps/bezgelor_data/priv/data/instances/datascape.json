@@ -24,7 +24,7 @@
   "provenance": "reference"
  },
  "meta": {
-  "description": "Datascape: client-derived encounter data. Labels: derived = client tables (row ids given); reference = public record (see docs/raids/datascape.md); guess = extrapolation. Wired into code: tools/research/datascape.py, BezgelorWorld.Scripts.Datascape. Wired into code: tools/research/datascape.py, BezgelorWorld.Scripts.Datascape. Wired into code: tools/research/datascape.py, BezgelorWorld.Scripts.Datascape. Wired into code: tools/research/datascape.py, BezgelorWorld.Scripts.Datascape.",
+  "description": "Datascape: client-derived encounter data. Labels: derived = client tables (row ids given); reference = public record (see docs/raids/datascape.md); guess = extrapolation. Wired into code: tools/research/datascape.py, BezgelorWorld.Scripts.Datascape.",
   "generated_from": "wildstar-re/data/DB/*.tbl via tools/tbl_extractor",
   "doc": "docs/raids/datascape.md"
  },

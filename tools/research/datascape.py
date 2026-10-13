@@ -575,8 +575,8 @@ OCULUS = (618.0, -196.0, -174.0)
 def main():
     doc = json.load(open(DOC_PATH))
     doc['generated_by'] = 'tools/research/gen_raid.py (research), tools/research/datascape.py (Levels 1-2)'
-    doc['meta']['description'] = doc['meta']['description'].replace(' Not wired into code.', '') + \
-        ' Wired into code: tools/research/datascape.py, BezgelorWorld.Scripts.Datascape.'
+    wired = ' Wired into code: tools/research/datascape.py, BezgelorWorld.Scripts.Datascape.'
+    doc['meta']['description'] = doc['meta']['description'].replace(' Not wired into code.', '').replace(wired, '') + wired
 
     # health of the creatures as the file has them (retail where the ground-truth harvester set it)
     # the research record of the six guardians (the encounter `elemental_pairs` of the first run, kept for the next ones)
