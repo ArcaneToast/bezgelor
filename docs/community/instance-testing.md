@@ -335,6 +335,21 @@ Fidelity level 2. **Not simulated yet.**
 
 Issues: [#295](https://github.com/jrimmer/bezgelor/issues/295) (client test); #298 Level 3, #296 boss mechanics, #297 lanes, troop numbers, vignette, achievements.
 
+### War of the Wilds (adventure, level 25)
+
+Fidelity level 2. **Not simulated yet.**
+
+| Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
+|---|---:|---:|---:|---|---|---|---|
+| Lord Hoarfrost (neutral shrine boss, the middle) | 2 | 255,850 | 0.08 | not simulated yet |  | none recorded | #319, #318, #313, #314, #315, #316, #317 |
+| The Frozen Corrupter (neutral shrine boss, the north) | 2 | 242,850 | 0.08 | not simulated yet |  | none recorded | #319, #318, #313, #314, #315, #316, #317 |
+| Glaciax (neutral shrine boss, the south) | 2 | 264,520 | 0.08 | not simulated yet |  | none recorded | #319, #318, #313, #314, #315, #316, #317 |
+| Samu-Samu Chieftain (the Moodie shaman on the Giant Totem) | 2 | 115,114 | 0.08 | not simulated yet |  | none recorded | #319, #318, #313, #314, #315, #316, #317 |
+| Giant Moodie Totem | 2 | 285,761 | 1.0 (default) | not simulated yet |  | none recorded | #319, #318, #313, #314, #315, #316, #317 |
+| Giant Skeech Totem | 2 | 285,761 | 1.0 (default) | not simulated yet |  | none recorded | #319, #318, #313, #314, #315, #316, #317 |
+
+Issues: [#319](https://github.com/jrimmer/bezgelor/issues/319) (client test); #318 Level 3, #313 map: control points, lanes, #314 armies, promotions, level, #315 champion kits, #316 boss mechanics, #317 rookie challenge, achievements, rewards.
+
 ## Expeditions
 
 ### Evil from the Ether (expedition, level 20 to 26)
@@ -592,7 +607,6 @@ These have client data and a research doc (labelled reference, derived or guess)
 | Bay of Betrayal | adventure | 4 |
 | Initialization Core Y-83 | raid | 1 |
 | Redmoon Terror | raid | 7 |
-| War of the Wilds | adventure | 5 |
 
 Every world boss with an encounter in the data has a script (Level 2 or 3).
 

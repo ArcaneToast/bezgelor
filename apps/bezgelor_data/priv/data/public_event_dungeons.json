@@ -2767,6 +2767,47 @@
       "basis": "designed. Objectives, texts, counts and anchors are the client tables (derived, PublicEvent 157 / PublicEventObjective 377-4663). The order follows the guides (reference, https://wildstar.fandom.com/wiki/Datascape): the System Daemons guard the way into the Oculus (385), then the three elemental pairs (395-397: Megalith, Hydroflux and Visceralus with their weekly partners), then Avatus (399); the three branch bosses, the wings' minibosses, the Oculus probes and the challenges are bonus objectives (any order). Challenges are held by the map script (Datascape) and advanced when their boss dies unless failed. The meters (Firewall Power 1465, Weather Cycle 1619, Corruption Shield 1557, Exit Power 1817, Dehydration 2609 and the essences) are set by the bosses' scripts. No medal: raids had none."
     },
     {
+      "id": 158,
+      "name": "War of the Wilds (adventure)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "medal": "points",
+      "thresholds": [
+        1000,
+        2000,
+        3000
+      ],
+      "bonus": [
+        5228,
+        5229,
+        5230
+      ],
+      "hold_unless_failed": [
+        5228,
+        5229,
+        5230
+      ],
+      "may_fail": [
+        5228,
+        5229,
+        5230
+      ],
+      "points": {
+        "5228": 1000,
+        "5229": 1000,
+        "5230": 1000
+      },
+      "counts": {
+        "462": 1
+      },
+      "provenance": "guess",
+      "basis": "The adventure's own event: the three resource bars (408 \"Destroy the Giant Moodie Totem\", 1658 \"Skeech Totem Health\", 1659 \"Moodie Totem Health\", ResourcePool of 100; derived) driven by the map script, the optional \"Request Assistance\" (462), the rookie challenge (5185, not built) and three unnamed initial objectives 5228-5230 (derived: flags 0x2000205, no text, no target) taken for the bronze, silver and gold medal (guess, as the Malgrave Trail's 5222-5224): bronze holds for completion, silver unless the conditions below are missed, gold unless the second optional is missed; each is worth 1000 points against the thresholds 1000 / 2000 / 3000 (designed). The reference: bronze completion, silver 5 more champion kills than team deaths, all 13 totems and one optional objective, gold two ([OC]; [AW] words the bronze differently)"
+    },
+    {
       "id": 159,
       "name": "From Archives into Armies (Genetic Archives, world 1462)",
       "start": {
@@ -3112,6 +3153,21 @@
       "basis": "designed. Objectives, their texts, categories, counts, medal points and target groups are the client tables (derived); the order (Blood Pit, Grond, Drokk, Trogun) follows https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth and the anchors; which creature credits which objective comes from the target groups (derived). Medals by points like the other dungeons (medal \"points\"): the bosses are 3 x 500 = 1500, the optional objectives 6 x 375 + Gurka 500 = 2750, the timer bonus 2500, the four challenges that can be built 4 x 400 = 1600 (845 has no points in the table; 846 and 5344, 400 and 2000, are not built). Thresholds (guess, from the launch rule of https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/: bronze = optionals, silver = in time, gold = challenges): bronze 4250 = every boss and every optional; silver 6750 = bronze + the timer bonus (40 min); gold 8350 = silver + the four challenges. The briefing (1695) completes on entry (guess: the hologram NPCs are not spawned)."
     },
     {
+      "id": 165,
+      "name": "Assist Your Ally! (War of the Wilds)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "counts": {
+        "443": 1
+      },
+      "basis": "Objectives, counts, failure times, flags and texts: PublicEventObjective rows (derived). Creatures and places: ours where the tables give none (guess); the way the map script drives the events is designed: see the adventure block of war-of-the-wilds.json and docs/research/2026-10-13-war-of-the-wilds.md. \"An Ally has requested your assistance\" (derived: objective 443, a Script objective of count 1 with a 25 s limit): started when a player requests assistance (Spell4 31967), advanced when one answers (Spell4 31962)."
+    },
+    {
       "id": 166,
       "name": "The Sanctuary Defiled (Sanctuary of the Swordmaiden, world 1271)",
       "provenance": "guess",
@@ -3318,6 +3374,122 @@
       }
     },
     {
+      "id": 170,
+      "name": "The Short Straw (War of the Wilds, exile)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts, failure times, flags and texts: PublicEventObjective rows (derived). Creatures and places: ours where the tables give none (guess); the way the map script drives the events is designed: see the adventure block of war-of-the-wilds.json and docs/research/2026-10-13-war-of-the-wilds.md. Order: the objectives in id order, which is the story's: meet the professor, kill the rootbrutes, build the first totem, observe, kill the Moodies, follow, retake the control point, kill the warrior, meet the commander, the 41 s briefing. the client's own addon UI/AdventureNorthernWilds (AdventureNorthernWilds.lua)",
+      "credit": {
+        "508": {
+          "interact": [
+            26867
+          ]
+        },
+        "509": {
+          "kill": [
+            25961,
+            52511
+          ]
+        },
+        "510": {
+          "activate": [
+            26916
+          ]
+        },
+        "511": {
+          "interact": [
+            26867
+          ]
+        },
+        "514": {
+          "activate": [
+            26889
+          ]
+        },
+        "515": {
+          "kill": [
+            26961
+          ]
+        },
+        "516": {
+          "interact": [
+            26868
+          ]
+        }
+      },
+      "counts": {
+        "508": 1,
+        "509": 3,
+        "511": 1
+      },
+      "enter": [
+        513
+      ]
+    },
+    {
+      "id": 171,
+      "name": "The Short Straw (War of the Wilds, dominion)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts, failure times, flags and texts: PublicEventObjective rows (derived). Creatures and places: ours where the tables give none (guess); the way the map script drives the events is designed: see the adventure block of war-of-the-wilds.json and docs/research/2026-10-13-war-of-the-wilds.md. Order: the objectives in id order, which is the story's: meet the professor, kill the rootbrutes, build the first totem, observe, kill the Moodies, follow, retake the control point, kill the warrior, meet the commander, the 41 s briefing. the client's own addon UI/AdventureNorthernWilds (AdventureNorthernWilds.lua)",
+      "credit": {
+        "542": {
+          "interact": [
+            27056
+          ]
+        },
+        "543": {
+          "kill": [
+            25961,
+            52511
+          ]
+        },
+        "544": {
+          "activate": [
+            26916
+          ]
+        },
+        "545": {
+          "interact": [
+            27056
+          ]
+        },
+        "549": {
+          "activate": [
+            26889
+          ]
+        },
+        "550": {
+          "kill": [
+            27102
+          ]
+        },
+        "551": {
+          "interact": [
+            27057
+          ]
+        }
+      },
+      "counts": {
+        "542": 1,
+        "543": 3,
+        "545": 1
+      },
+      "enter": [
+        547
+      ]
+    },
+    {
       "id": 173,
       "name": "The Siege of Tempest Refuge (Exile defend)",
       "start": {
@@ -3392,6 +3564,42 @@
       },
       "provenance": "guess",
       "basis": "The adventure's own event. The three unnamed initial objectives 5234-5236 (derived: flags 0x2000205, no text, no target) are taken for the bronze, silver and gold medal (guess, as the Malgrave Trail's 5222-5224): gold holds unless the first generator drops to 90 percent (95 on veteran) or less, silver unless it falls, bronze unless the adventure is lost; each is worth 1000 points against the thresholds 1000 / 2000 / 3000 (designed). The reference: gold above 90 percent, silver above 1 percent, bronze for completion ([ML], [GS])."
+    },
+    {
+      "id": 175,
+      "name": "(Optional) Execute Commander Breza's Strategy (War of the Wilds)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "sequence": [],
+      "counts": {
+        "570": 1,
+        "567": 4,
+        "571": 1
+      },
+      "basis": "Objectives, counts, failure times, flags and texts: PublicEventObjective rows (derived). Creatures and places: ours where the tables give none (guess); the way the map script drives the events is designed: see the adventure block of war-of-the-wilds.json and docs/research/2026-10-13-war-of-the-wilds.md. The seven strategy objectives (derived: 566, 567, 568, 569, 570, 571, 2219; every one has the completes-the-event flag 0x10 and a failure time) are started one at a time by the map script (the order is designed: [AW], [OC]); the Script objectives (kill champions, the targeted champion) are advanced by the map script, the others are credited by the engine (the Energy Node and shrine activations, Moodie kills)."
+    },
+    {
+      "id": 176,
+      "name": "(Optional) Execute Colonel Rakaar's Strategy (War of the Wilds)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "sequence": [],
+      "counts": {
+        "576": 1,
+        "573": 4,
+        "577": 1
+      },
+      "basis": "Objectives, counts, failure times, flags and texts: PublicEventObjective rows (derived). Creatures and places: ours where the tables give none (guess); the way the map script drives the events is designed: see the adventure block of war-of-the-wilds.json and docs/research/2026-10-13-war-of-the-wilds.md. The seven strategy objectives (derived: 572, 573, 574, 575, 576, 577, 2220; every one has the completes-the-event flag 0x10 and a failure time) are started one at a time by the map script (the order is designed: [AW], [OC]); the Script objectives (kill champions, the targeted champion) are advanced by the map script, the others are credited by the engine (the Energy Node and shrine activations, Moodie kills)."
     },
     {
       "id": 202,
