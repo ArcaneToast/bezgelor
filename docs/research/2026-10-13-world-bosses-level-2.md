@@ -163,6 +163,10 @@ summon | spawn_now | despawn [boss]`, `!script damage <percent>`. Logs `[Script]
 3. Scorchwing's cycle: is it Fixated 120 s then egg 60 s? What do Burning Cinders and the Flickering Flames look like?
 4. Dreamspore: do the pods fall where the six circles were drawn, and does the vegetable appear for the victim?
 5. Kill time for 20: none of the four has a published or simulated figure.
+6. Interrupt armor: none of the four kits has a Moment of Opportunity spell of its own (the Spell4 descriptions were
+   searched for "MoO" and "Ignore CC": Kraggar has two, these four none; the client has only generic
+   `[SPELL](ct) MoO - 2s ... 4s` rows, 30332 to 30337 and 69876, that name no boss), so every cast has infinite armor
+   here. Whether Wind Buffet's 20 s cast or Net of Thorns' 6.5 s can be interrupted needs the client or footage.
 
 ## Client test checklist
 
