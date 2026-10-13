@@ -437,7 +437,7 @@ These have client data and a research doc (labelled reference, derived or guess)
 | The Siege of Tempest Refuge | adventure | 2 |
 | War of the Wilds | adventure | 5 |
 
-World bosses with the same status: King Honeygrave, Grendelus the Guardian, Zoetic, Mechathorn, King Plush, Gargantua, Tower-Engineer Renhakul, Sulak the Xenophage.
+World bosses with the same status: Zoetic, King Plush, Tower-Engineer Renhakul, Sulak the Xenophage.
 
 <!-- results:end -->
 
