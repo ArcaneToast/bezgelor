@@ -114,17 +114,17 @@ Day-one runs used (2026-10-13): [engineer](test-reports/day-one-engineer-strict-
 | **Levian Bay** (starting zone, 3 to 5, Dominion) | 0+ | Creatures and quests are in (retail captures); the day-one bot only plays Exile so far. | [numbers](#zone-measurements), [archive](ground-truth-reconciliation.md), [events](wildstar-delta.md#public-events) | A Dominion day-one run ([#308](https://github.com/jrimmer/bezgelor/issues/308)). |
 | **Deradune** (levelling zone, 6 to 13, Dominion) | 0+ | Creatures are captured and two public events run here; no Dominion playthrough yet. | [numbers](#zone-measurements), [archive](ground-truth-reconciliation.md), [events](wildstar-delta.md#public-events) | A Dominion day-one run ([#308](https://github.com/jrimmer/bezgelor/issues/308)). |
 | **Ellevar** (levelling zone, 6 to 12, Dominion) | 0+ | Creatures are captured and one public event runs here; no Dominion playthrough yet. | [numbers](#zone-measurements), [archive](ground-truth-reconciliation.md), [events](wildstar-delta.md#public-events) | A Dominion day-one run ([#308](https://github.com/jrimmer/bezgelor/issues/308)). |
-| **Galeras** (levelling zone, 14 to 21, Exile) | 0+ | Partly played: the runs that reached level 14 completed 32 of its quests, up to level 18, and 5 stopped. Creature health agrees with the retail captures. | [numbers](#zone-measurements), [day one](test-reports/day-one-engineer-strict-2026-10-13-waveb-strict-2h.md) | A levelling run through to 21 ([#308](https://github.com/jrimmer/bezgelor/issues/308)) and the stopped quests ([#178](https://github.com/jrimmer/bezgelor/issues/178)). |
+| **Galeras** (levelling zone, 14 to 21, Exile) | 0+ | Partly played: the runs that reached level 14 completed 32 of its quests, up to level 18, and 5 stopped. Creature health agrees with the retail captures. | [numbers](#zone-measurements), [day one](test-reports/day-one-engineer-strict-2026-10-13-waveb-strict-2h.md), [events](wildstar-delta.md#public-events) | A levelling run through to 21 ([#308](https://github.com/jrimmer/bezgelor/issues/308)) and the stopped quests ([#178](https://github.com/jrimmer/bezgelor/issues/178)). |
 | **Auroria** (levelling zone, 15 to 21, Dominion) | 0+ | Creatures and quests are in; no character has levelled this far in a test. | [numbers](#zone-measurements), [events](wildstar-delta.md#public-events) | A levelling run past 15 ([#308](https://github.com/jrimmer/bezgelor/issues/308)). |
 | **Whitevale** (levelling zone, 15 to 28, both) | 0+ | Creatures and quests are in; no character has levelled this far in a test. | [numbers](#zone-measurements), [day one](test-reports/day-one-engineer-strict-2026-10-13-waveb-strict-2h.md), [archive](ground-truth-reconciliation.md), [events](wildstar-delta.md#public-events) | A levelling run past 15 ([#308](https://github.com/jrimmer/bezgelor/issues/308)). |
 | **Farside** (levelling zone, 25 to 34, both) | 0 | The client has its 270 quests, but there is no spawn data: only the Mechathorn world boss is placed. | [numbers](#zone-measurements), [events](wildstar-delta.md#public-events) | Spawns for Farside: no retail capture survives, so they would have to be derived from the client tables ([#309](https://github.com/jrimmer/bezgelor/issues/309)). |
-| **Wilderrun** (levelling zone, 25 to 40, both) | 0+ | Creatures and quests are in; no character has levelled this far in a test. | [numbers](#zone-measurements), [archive](ground-truth-reconciliation.md) | A levelling run past 15 ([#308](https://github.com/jrimmer/bezgelor/issues/308)). |
+| **Wilderrun** (levelling zone, 25 to 40, both) | 0+ | Creatures and quests are in; no character has levelled this far in a test. | [numbers](#zone-measurements), [archive](ground-truth-reconciliation.md), [events](wildstar-delta.md#public-events) | A levelling run past 15 ([#308](https://github.com/jrimmer/bezgelor/issues/308)). |
 | **Malgrave** (levelling zone, 35 to 45, both) | 0+ | Creatures and quests are in; no character has levelled this far in a test. | [numbers](#zone-measurements), [archive](ground-truth-reconciliation.md) | A levelling run past 15 ([#308](https://github.com/jrimmer/bezgelor/issues/308)). |
 | **Grimvault** (levelling zone: Western and Southern Grimvault, Blighthaven, the Defile, 45 to 50, both) | 0+ | Creatures and quests are in; no character has levelled this far in a test. | [numbers](#zone-measurements), [archive](ground-truth-reconciliation.md), [events](wildstar-delta.md#public-events) | A levelling run past 15 ([#308](https://github.com/jrimmer/bezgelor/issues/308)). |
 | **Northern Wastes** (level 50 zone, level 50, both) | 0 | The client has its quests (under its own branch of the zone tree); there is no spawn data. | [numbers](#zone-measurements) | Spawns derived from the client tables ([#309](https://github.com/jrimmer/bezgelor/issues/309)). |
 | **Crimson Badlands** (level 50 zone, level 50, both) | 0 | The client has its quests (under its own branch of the zone tree); there is no spawn data. | [numbers](#zone-measurements) | Spawns derived from the client tables ([#309](https://github.com/jrimmer/bezgelor/issues/309)). |
 | **Star-Comm Basin** (level 50 zone, level 50, both) | 0 | The client has its quests; there is no spawn data. | [numbers](#zone-measurements) | Spawns derived from the client tables ([#309](https://github.com/jrimmer/bezgelor/issues/309)). |
-| **Arcterra** (level 50 zone, level 50, both) | 0 | The client has its quests and public events; there is no spawn data. | [numbers](#zone-measurements) | Spawns derived from the client tables ([#309](https://github.com/jrimmer/bezgelor/issues/309)). |
+| **Arcterra** (level 50 zone, level 50, both) | 0 | The client has its quests and public events; there is no spawn data. | [numbers](#zone-measurements), [events](wildstar-delta.md#public-events) | Spawns derived from the client tables ([#309](https://github.com/jrimmer/bezgelor/issues/309)). |
 | **Thayd** (Exile capital, 10 to 50, Exile) | 0+ | Captured vendors, trainers and services stand where they did; the runs completed 7 capital quests, most were not tried. | [numbers](#zone-measurements), [day one](test-reports/day-one-engineer-strict-2026-10-13-waveb-strict-2h.md), [archive](ground-truth-reconciliation.md) | A run through the capital quests ([#308](https://github.com/jrimmer/bezgelor/issues/308)); vendor stock from the archive ([#213](https://github.com/jrimmer/bezgelor/issues/213)). |
 | **Illium** (Dominion capital, 10 to 50, Dominion) | 0+ | Captured vendors, trainers and services stand where they did; the capital quests have not been played through. | [numbers](#zone-measurements), [archive](ground-truth-reconciliation.md) | A run through the capital quests; vendor stock from the archive ([#213](https://github.com/jrimmer/bezgelor/issues/213)). |
 
@@ -148,17 +148,17 @@ Day-one runs used (2026-10-13): [engineer](test-reports/day-one-engineer-strict-
 | Levian Bay | 37 | 1383 (0) | 0 / 0 (—) | 28 of 28 (100%) | 3 of 9 (33%) | 117 of 117 (100%) | 0 of 3 (0%) | 1 of 1 | 0+ |
 | Deradune | 190 | 4442 (0) | 0 / 0 (—) | — | — | 518 of 519 (100%) | 0 of 2 (0%) | 4 of 7 | 0+ |
 | Ellevar | 168 | 4373 (0) | 0 / 0 (—) | — | — | 358 of 361 (99%) | 0 of 2 (0%) | 2 of 7 | 0+ |
-| Galeras | 168 | 5134 (22) | 32 / 5 (18) | — | — | 601 of 616 (98%) | — | 0 of 6 | 0+ |
+| Galeras | 168 | 5134 (22) | 32 / 5 (18) | — | — | 601 of 616 (98%) | — | 1 of 6 | 0+ |
 | Auroria | 198 | 5502 (0) | 0 / 0 (—) | — | — | 641 of 648 (99%) | — | 1 of 7 | 0+ |
 | Whitevale | 314 | 7262 (0) | 0 / 1 (—) | 270 of 270 (100%) | 44 of 54 (81%) | 730 of 733 (100%) | 9 of 30 (30%) | 1 of 7 | 0+ |
 | Farside | 270 | 0 (0) | 0 / 0 (—) | — | — | — | — | 1 of 4 | 0 |
-| Wilderrun | 223 | 4861 (0) | 0 / 0 (—) | — | — | 534 of 553 (97%) | 0 of 2 (0%) | 0 of 4 | 0+ |
+| Wilderrun | 223 | 4861 (0) | 0 / 0 (—) | — | — | 534 of 553 (97%) | 0 of 2 (0%) | 1 of 4 | 0+ |
 | Malgrave | 218 | 7819 (0) | 0 / 0 (—) | — | — | 611 of 620 (99%) | 0 of 2 (0%) | 0 of 14 | 0+ |
 | Grimvault | 366 | 11630 (0) | 0 / 0 (—) | — | — | 1050 of 1075 (98%) | 0 of 2 (0%) | 2 of 20 | 0+ |
 | Northern Wastes | 42 | 0 (0) | 0 / 0 (—) | — | — | — | — | 0 of 0 | 0 |
 | Crimson Badlands | 44 | 0 (0) | 0 / 0 (—) | — | — | — | — | 0 of 1 | 0 |
 | Star-Comm Basin | 19 | 0 (0) | 0 / 0 (—) | — | — | — | — | 0 of 3 | 0 |
-| Arcterra | 63 | 0 (0) | 0 / 0 (—) | — | — | — | — | 0 of 16 | 0 |
+| Arcterra | 63 | 0 (0) | 0 / 0 (—) | — | — | — | — | 1 of 16 | 0 |
 | Thayd | 145 | 1768 (20) | 7 / 1 (14) | — | — | 383 of 384 (100%) | 0 of 2 (0%) | 0 of 2 | 0+ |
 | Illium | 144 | 1211 (0) | 0 / 0 (—) | — | — | 310 of 313 (99%) | 0 of 2 (0%) | 0 of 2 | 0+ |
 
@@ -187,11 +187,20 @@ These are the levels of [the instance page](instance-testing.md), copied by `too
 | Evil from the Ether (expedition, level 20 to 26) | 1 to 2 | [#167](https://github.com/jrimmer/bezgelor/issues/167) |
 | Outpost M-13 (expedition, level 12 and up) | 1 to 2 | [#167](https://github.com/jrimmer/bezgelor/issues/167) |
 | Datascape (raid, level 50, 20 players) | 2 | [#261](https://github.com/jrimmer/bezgelor/issues/261) |
+| Genetic Archives (raid, level 50, 20 players) | 2 | [#241](https://github.com/jrimmer/bezgelor/issues/241) |
 | Dreamspore (world boss, level 50) | 2 | [#279](https://github.com/jrimmer/bezgelor/issues/279) |
+| Gargantua (world boss, level 50) | 2 | [#288](https://github.com/jrimmer/bezgelor/issues/288) |
+| Grendelus the Guardian (world boss, level 50) | 2 | [#288](https://github.com/jrimmer/bezgelor/issues/288) |
+| King Honeygrave (world boss, level 50) | 2 | [#288](https://github.com/jrimmer/bezgelor/issues/288) |
+| King Plush (world boss, level 50) | 2 | [#304](https://github.com/jrimmer/bezgelor/issues/304) |
 | Kraggar the Earth-Render (world boss, level 50) | 3 | [#184](https://github.com/jrimmer/bezgelor/issues/184) |
+| Mechathorn (world boss, level 50) | 2 | [#288](https://github.com/jrimmer/bezgelor/issues/288) |
 | Metal Maw (world boss, level 50) | 2 | [#279](https://github.com/jrimmer/bezgelor/issues/279) |
 | Metal Maw Prime (world boss, level 50) | 2 | [#279](https://github.com/jrimmer/bezgelor/issues/279) |
 | Scorchwing (world boss, level 50) | 2 | [#279](https://github.com/jrimmer/bezgelor/issues/279) |
+| Sulak the Xenophage (world boss, level 50) | 2 | [#304](https://github.com/jrimmer/bezgelor/issues/304) |
+| Tower-Engineer Renhakul (world boss, level 50) | 2 | [#304](https://github.com/jrimmer/bezgelor/issues/304) |
+| Zoetic (world boss, level 50) | 2 | [#304](https://github.com/jrimmer/bezgelor/issues/304) |
 
 <!-- instances:end -->
 

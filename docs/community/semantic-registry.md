@@ -13,7 +13,7 @@ Statuses: **established** (the client's code or several independent sources agre
 | Quest objective types | 40 | 8 | 18 | 10 | 4 | 7717 of 10031 (77%) | 1 |
 | Prerequisites | 273 | 15 | 9 | 197 | 52 | 25361 of 49184 (52%) | 0 |
 | Spell effects | 151 | 15 | 29 | 16 | 91 | 106928 of 131010 (82%) | 2 |
-| Public event objectives | 33 | 11 | 16 | 6 | 0 | 1208 of 3703 (33%) | 156 |
+| Public event objectives | 33 | 11 | 16 | 6 | 0 | 1209 of 3703 (33%) | 156 |
 | Creature default properties (max health) | 2 | 2 | 0 | 0 | 0 | 8616 of 8734 (99%) | 0 |
 
 ## Quest objective types
@@ -723,8 +723,8 @@ Registry: [`apps/bezgelor_data/priv/semantics/public_event_objectives.json`](../
 
 Coverage (data rows our implementation handles generically, from the generalisation test):
 
-* all rows: **1208 of 3703** (33%);
-* rows of established or probable values: **1158 of 3581** (32%);
+* all rows: **1209 of 3703** (33%);
+* rows of established or probable values: **1159 of 3581** (32%);
 * special cases: **156** registered; the lint finds 156 per-id code paths in the implementation (0 unlisted).
 
 Handled means our code has a generic route that could complete the row; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
@@ -736,14 +736,14 @@ Coverage by kind of event (an event belongs to the first definition file that na
 | battleground_arena | 7 | 26 | 3 | 18 | 0 | 5 |
 | dungeon | 131 | 1018 | 389 | 139 | 0 | 490 |
 | expedition | 2 | 51 | 31 | 1 | 0 | 19 |
-| no_definition | 415 | 2443 | 718 | 0 | 0 | 1725 |
+| no_definition | 411 | 2427 | 703 | 0 | 0 | 1724 |
 | no_event_row | 16 | 93 | 0 | 0 | 93 | 0 |
-| open_world | 18 | 72 | 67 | 0 | 0 | 5 |
+| open_world | 22 | 88 | 83 | 0 | 0 | 5 |
 
 | publicEventObjectiveTypeEnum | name | status | rows | handled | scripted | consumers |
 |---:|---|---|---:|---:|---:|---|
 | 0 | KillTargetGroup | established | 269 | 85% | 0 | `BezgelorWorld.PublicEvent.unit_killed/6`, `BezgelorWorld.Quest.Relations.target_groups/1` +2 |
-| 1 | KillEventUnit | probable | 26 | 4% | 0 | `BezgelorWorld.PublicEvent.unit_killed/6`, `BezgelorWorld.PublicEvent.add_unit/4` |
+| 1 | KillEventUnit | probable | 26 | 8% | 0 | `BezgelorWorld.PublicEvent.unit_killed/6`, `BezgelorWorld.PublicEvent.add_unit/4` |
 | 2 | CollectItem | hypothesis | 6 | 0% | 0 | `BezgelorWorld.PublicEvent.credit/4` |
 | 3 | ActivateTargetGroup | established | 253 | 93% | 0 | `BezgelorWorld.PublicEvent.credit/4`, `BezgelorWorld.Zone.PublicEvents.creature_used/5` |
 | 4 | ActivateTargetGroupChecklist | established | 102 | 88% | 3 | `BezgelorWorld.PublicEvent.credit/4`, `BezgelorWorld.ClientObjectiveDisplay` |
@@ -844,7 +844,7 @@ Every type's used columns have an entry in the registry (with the data's statist
 | publicEventObjectiveTypeEnum | name | unhandled | errors | sample ids |
 |---:|---|---:|---:|---|
 | 0 | KillTargetGroup | 25 of 269 | 0 | 519, 521, 523, 525, 526, 527, 532, 533 |
-| 1 | KillEventUnit | 23 of 26 | 0 | 748, 789, 965, 984, 1053, 1054, 1055, 1056 |
+| 1 | KillEventUnit | 22 of 26 | 0 | 748, 789, 965, 984, 1053, 1054, 1055, 1056 |
 | 3 | ActivateTargetGroup | 15 of 253 | 0 | 407, 528, 529, 530, 531, 536, 537, 538 |
 | 4 | ActivateTargetGroupChecklist | 3 of 102 | 0 | 403, 404, 3079 |
 | 5 | Script | 936 of 1068 | 0 | 35, 36, 41, 42, 43, 44, 54, 60 |
