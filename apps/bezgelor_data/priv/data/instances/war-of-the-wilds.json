@@ -7558,6 +7558,12 @@
    "activate": 1817
   },
   "timeout_ms": 5400000,
+  "sides_provenance": "derived",
+  "sides_basis": "Creature2 ids and objective ids per side from the client: Professor Darven 26867 / Director Gigasta 27056, Commander Breza 26868 / Colonel Rakaar 27057, the intro warriors Panzara 26961 / Flint 27102, events 170 / 171 and 175 / 176 with their objectives (PublicEventObjective), the champions' factions 170 / 171 (Faction2Relationship: NPC 170 is hostile to Exile players, 171 to Dominion players)",
+  "creatures_provenance": "derived",
+  "creatures_basis": "Creature2 rows: Energy Node 25429 / 52464 (TargetGroup 2727), Skeech Totem 26291, Moodie Totem 26292, Giant Skeech Totem 25956, Giant Moodie Totem 25952, Coldburrow Queen 25957, Samu-Samu Chieftain 25958, the huts 26704-26706, the pads 26482 / 26485, the Guardian auras 54646 / 54647, Rootbrute Deathcap 25961, Yeti Snowstalker 25960, Wilds Shadowling 46709",
+  "spells_provenance": "derived",
+  "spells_basis": "Spell4 rows: Building Skeech Totem 31568 / 54657 / 32230 / 55248, Capture Control Point 43691 / 33822, Promote to ... 31725-31733 and 31785-31790, Request Assistance 31967 (player) / 32069 (AI), Assist Ally 31962, Capture Hero Point 32061, Giant Moodie Totem Explosion 62931, the shrine action bar auras 31782-31784, the generic Activate 1817",
   "events": {
    "170": {
     "name": "The Short Straw (exile)",

@@ -26,6 +26,8 @@ defmodule BezgelorWorld.Scripts.WarOfTheWilds do
   GM signals (`!script signal <name>`): `skip_intro`, `capture_<n>`, `moodie_<n>` (give control point n to a side), `level_<n>`, `points_<n>`, `strategy`, `strategy_<key>`,
   `kills_<n>`, `deaths_<n>`, `shrine_<key>` (kill that shrine's boss, then take its shrine), `muster` (every source of soldiers is due), `squad_at` (a Moodie soldier at a position), `win`, `lose`.
 
+  Test knobs (`Application` env of `:bezgelor_world`): `:wotw_side` ("exile" or "dominion") fixes the side, `:wotw_team` (a list of champion class keys) the champions.
+
   Logging `[Dungeon] War of the Wilds`; events `encounter.mechanic` (`start`, `war`, `captured`, `recaptured`, `level`, `shrine`, `champion down`, `strategy`, `promoted`,
   `assist`, `won`, `lost`), `instance.completed`. The HUD gets the client's own LuaEvents (`NWADV_*`, LuaEvent.tbl 64-72 and 87).
   """
@@ -809,6 +811,7 @@ defmodule BezgelorWorld.Scripts.WarOfTheWilds do
     Enum.reduce(s.nodes, {[], s}, fn {idx, n}, {acts, s} ->
       case n.owner do
         :skeech -> recapture(s, idx, n, live, players, t, cfg, ctx, acts)
+        :neutral -> claim(s, idx, n, live, players, t, cfg, ctx, acts)
         _ -> regarrison(s, idx, n, live, players, t, cfg, ctx, acts)
       end
     end)
@@ -839,6 +842,34 @@ defmodule BezgelorWorld.Scripts.WarOfTheWilds do
 
       true ->
         {acts, %{s | recapture: Map.delete(s.recapture, idx)}}
+    end
+  end
+
+  # A neutral control point goes to the Moodies when one of their soldiers or champions has stood at it for 24 s (twice the time of taking one back) with no Skeech unit and no
+  # player near ([AW]: "the enemy team will use the time to get more totems than you").
+  defp claim(s, idx, n, live, players, t, cfg, ctx, acts) do
+    rc = cfg["recapture"]
+    key = {:claim, idx}
+    moodies = Enum.any?(live, &(&1.side == :moodie and &1.kind in [:unit, :champion] and Army.dist(&1.pos, n.pos) <= rc["range"]))
+    contested = Enum.any?(live, &(&1.side == :skeech and Army.dist(&1.pos, n.pos) <= rc["safe_range"])) or Enum.any?(players, &(Army.dist(&1.position, n.pos) <= rc["safe_range"]))
+
+    cond do
+      moodies and not contested ->
+        since = Map.get(s.recapture, key, t)
+
+        if t - since >= rc["ms"] * 2 do
+          {a, s} = put_node(s, idx, :moodie, ctx)
+          s = %{s | recapture: Map.delete(s.recapture, key)}
+          Logger.info("[Dungeon] War of the Wilds: the Moodies took control point #{idx}", zone_id: @world)
+          mechanic("claimed", "control point #{idx}")
+          {more, s} = after_change(s, ctx)
+          {acts ++ a ++ more, s}
+        else
+          {acts, %{s | recapture: Map.put(s.recapture, key, since)}}
+        end
+
+      true ->
+        {acts, %{s | recapture: Map.delete(s.recapture, key)}}
     end
   end
 
@@ -930,12 +961,11 @@ defmodule BezgelorWorld.Scripts.WarOfTheWilds do
     end
   end
 
-  # The champions roam as a group to an open shrine, else to the Skeech-held control point nearest their lair (the Skeech base when there is none); one that stands at
+  # The champions roam as a group to an open shrine, else to the control point they do not hold that is nearest their lair (the Skeech base when there is none); one that stands at
   # something it can take stays there until it has (or is driven off); they heal each other.
   defp champions_tick(s, t, ctx) do
     cfg = champion_cfg()
-    nodes = owners(s)
-    goal = champion_goal(s, Control.moodie_front(nodes), ctx)
+    goal = champion_goal(s, ctx)
 
     live =
       for {key, ch} <- s.champions, ch.guid, v = Context.creature(ctx, ch.guid), v.alive?, do: {key, ch, v}
@@ -960,7 +990,7 @@ defmodule BezgelorWorld.Scripts.WarOfTheWilds do
   defp capturing?(s, position, ctx) do
     rc = army_cfg()["recapture"]["range"]
 
-    Enum.any?(s.nodes, fn {_i, n} -> n.owner == :skeech and Army.dist(n.pos, position) <= rc end) or
+    Enum.any?(s.nodes, fn {_i, n} -> n.owner in [:skeech, :neutral] and Army.dist(n.pos, position) <= rc end) or
       Enum.any?(s.st.shrines, fn {_k, sh} ->
         sh.state in [:open, :skeech] and sh.shrine != nil and
           case Context.creature(ctx, sh.shrine) do
@@ -970,17 +1000,23 @@ defmodule BezgelorWorld.Scripts.WarOfTheWilds do
       end)
   end
 
-  # An open shrine (its boss is down and nobody has taken it) is worth more than a control point; else the Skeech point nearest the lair.
-  defp champion_goal(s, front, ctx) do
+  # An open shrine (its boss is down and nobody has taken it) is worth more than a control point; else the point they do not hold that is nearest their lair (a neutral one is
+  # claimed, a Skeech one taken back); the Skeech base when they hold them all.
+  defp champion_goal(s, ctx) do
     open =
       Enum.find_value(s.st.shrines, fn {_k, sh} ->
         if sh.state == :open and sh.shrine != nil, do: Context.creature(ctx, sh.shrine)
       end)
 
     cond do
-      open -> open.position
-      front == :base -> pos(places()["skeech_base"]["totem"])
-      true -> s.nodes[front].pos
+      open ->
+        open.position
+
+      idx = s.nodes |> Enum.filter(fn {_i, n} -> n.owner != :moodie end) |> Enum.map(&elem(&1, 0)) |> Enum.max(fn -> nil end) ->
+        s.nodes[idx].pos
+
+      true ->
+        pos(places()["skeech_base"]["totem"])
     end
   end
 
@@ -1188,6 +1224,8 @@ defmodule BezgelorWorld.Scripts.WarOfTheWilds do
   end
 
   defp strategy_finished(_result, s, ctx), do: strategy_failed(s, ctx)
+
+  defp strategy_failed(%{strategy: %{running: false}} = s, _ctx), do: {[], s}
 
   defp strategy_failed(s, ctx) do
     st = s.strategy

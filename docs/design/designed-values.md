@@ -5089,7 +5089,7 @@ how big an army is, what raises the level and how the sides fight are ours.**
 - **The exchange of blows (every 2 s, damage a second 330 / 420 / 560 by tier, ranges 9 to 26, a Queen of 900 at 50 and a Chieftain of 700 at 60, champions 640 at 20; veteran units hit
   and are 2.8 times as strong).** Basis: guess (health is the archived pages' (reference); the creature AI fights players, not creatures, so the fight is scripted, as the Siege's defence).
   Where: `army`, `Army.exchange/2`. Status: guess (#314).
-- **Moodies that stand 12 s at a Skeech control point or an open shrine, with no Skeech unit or player within 16 m, take it; a Moodie point's guards come back after 90 s if nobody is near.**
+- **Moodies that stand 12 s at a Skeech control point or an open shrine, with no Skeech unit or player within 16 m, take it (a neutral point after 24 s); a Moodie point's guards come back after 90 s if nobody is near.**
   Basis: guess ([AW]: "get some totems and get back some from the Moodies"; [OC]: the enemy champions cap the shrine). Where: `army.recapture`, `army.guard`. Status: guess.
 - **The Skeech army marches on the Giant Moodie Totem only when the group holds all 13 points; players can attack it at any time.** Basis: guess ([AW]: "the big army of Skeech
   literally destroys ... the big Totem"; the Shaman one-shots anyone early). Status: guess.
@@ -5114,7 +5114,7 @@ how big an army is, what raises the level and how the sides fight are ours.**
 - **Five champions: the Warrior and the Medic always, a second healer (the CC Esper or the Healer Spellslinger), two more at random; Dominion-named for an Exile group, Exile-named for a Dominion one.**
   Basis: [AW] ("always Flint or Panzera and at least two that heal, generally the Esper and the Medic"), derived (Faction2Relationship: NPC 170 hostile to Exile players, 171 to Dominion players).
   Where: `champions`, `pick_team/3`. Status: reference / guess (the medic as the always-present healer).
-- **Champions roam as a group to an open shrine or the Skeech point nearest their lair, stay where they take something, and come back 60 s after they fall; the Medic heals the weakest champion
+- **Champions roam as a group to an open shrine or the control point they do not hold that is nearest their lair (a neutral one is claimed, a Skeech one taken back), stay where they take something, and come back 60 s after they fall; the Medic heals the weakest champion
   within 30 m for 7 percent of its health every 4 s, the Healer Spellslinger 5 (scripted); interrupt armor 2; every champion casts Request Assistance (Spell4 32069, 5 s, 45 s cooldown) and the others
   run to the pad at 16 units a second.** Basis: [AW] ("every enemy champion can be interrupted, but they have IA"; Request Assistance must be interrupted), derived (the spell), guess (the rest).
   Where: `champions`, `champions_tick/3`, `.Champion`. Status: guess (#315).

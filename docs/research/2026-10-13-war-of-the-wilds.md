@@ -33,7 +33,7 @@ writes events 158, 165, 170, 171, 175 and 176 into `public_event_dungeons.json` 
 * Archived Jabbithole NPC pages (Wayback Machine, Drop 4 and 5, snapshots 2014-2025, zone "War of the Wilds", suffix `-32`): 153 pages for this work, fetched politely
   (one request every 2.5 s) into `$XDG_DATA_HOME/bezgelor/re/ground-truth-cache/jabbithole/npcs`, never committed: **health, level, rank and ability lists with Spell4 ids** of
   the bosses, the Chieftain, the Giant Totems, 20 champions (10 with veteran pages for the Exile-named side, 10 for the Dominion-named) and the Moodie and Skeech units
-  (`tools/research/wotw_jh.py` keeps the facts and the citation, not the pages). The fact store (`tools/ground_truth/query.py`) held 35 of them and agrees.
+  (`tools/research/wotw_jh.py` keeps the facts and the citation, not the pages). The fact store (`tools/ground_truth/query.py`) held 32 of them and agrees.
 * [AW] the archive wiki (boss abilities, champions, the optional objectives, medals), [TTH] Ten Ton Hammer's guide (the 13 totems, the route, the optionals, the bosses'
   places), [OC] OwnedCore's veteran guide with the 2014-06-17 patch notes (medals with exact numbers, the timing and rules of the optionals), [JH] Jabbithole's event pages
   (objective strings, NPC lists). Cached outside the repository, cited by URL in the data.
@@ -60,7 +60,7 @@ raises the level, how the sides fight or any server behaviour (the retail server
 * **Level and promotions.** Points from captures, holding, shrines and champion kills make the level (100 a level, ten levels) and the Chieftain's Dark Energy factor
   (1, 0.95, 0.8, 0.65, 0.5, 0.35: derived). A hut promotes a basic Skeech soldier to the line's tier 2 for 5 points, to tier 3 for 10 once the line's shrine is held.
 * **Champions.** Five of ten classes (Warrior and Medic always, a second healer, two more), Dominion-named for an Exile group; the archived kits plus Request Assistance
-  (Spell4 32069, interrupt it). They roam as a group to an open shrine or the Skeech point nearest their lair, stay to take it, heal each other (scripted), come back after 60 s.
+  (Spell4 32069, interrupt it). They roam as a group to an open shrine or the point they do not hold that is nearest their lair (a neutral one is claimed after 24 s, a Skeech one taken back after 12), stay to take it, heal each other (scripted), come back after 60 s.
 * **Shrines.** Each shrine boss (the spider in the north, the giant in the middle, the crystal guardian in the south) drops its Ancient Shrine when it dies; taking it gives
   a line of upgrades (Battle, Magic, Hunt), 1 or 2 chosen by activating again; a champion at it for 12 s with nobody near takes it for the Moodies.
 * **Strategy objectives.** After 10 and 15 captures (5 and 10 on veteran) or ten minutes, one of seven timed objectives (180 to 300 s); the commander announces it (and names the
@@ -91,7 +91,7 @@ Telemetry and game events: `encounter.mechanic` (`start`, `war`, `captured`, `re
 * `apps/bezgelor_world/test/bezgelor_world/script/war_of_the_wilds_test.exs` (27): the data (every boss, champion and kit labelled and bound once, spells and creatures exist,
   health matches the archived figures, the roster, the intro's chains against the client's objectives, the 13 places, Level 1 facts, the numbers that come from the client) and
   the pure parts (levels, fronts, caps, the exchange, the Moodie squad, when and which strategy objective, the medals, the team).
-* `apps/bezgelor_world/test/bezgelor_world/script/war_of_the_wilds_zone_test.exs` (35): zone tests with the client oracle on every packet: all 30 bosses and champions cast their
+* `apps/bezgelor_world/test/bezgelor_world/script/war_of_the_wilds_zone_test.exs` (46): zone tests with the client oracle on every packet: all 30 bosses and champions cast their
   rotations (telegraphs accepted); Call of Darkness's adds; Request Assistance; the opening for both sides and the intro chain; the war's start (13 points, guards, champions, the
   Giant Totems) and the HUD's LuaEvents; capture refused and taken; the armies spawn, march and hurt; recapture; a champion falls and returns, healing, the K:D; a shrine boss, its
   shrine, the upgrades, the Moodies taking it back; promotions; the strategy objectives; the level and the Chieftain's damage; the win with gold and with bronze, the loss;

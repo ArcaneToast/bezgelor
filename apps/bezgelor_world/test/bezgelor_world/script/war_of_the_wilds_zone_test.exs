@@ -378,6 +378,22 @@ defmodule BezgelorWorld.Script.WarOfTheWildsZoneTest do
     end
   end
 
+  describe "neutral control points" do
+    test "a champion that stands 24 s at a neutral point with nobody near claims it for the Moodies (it stays there meanwhile); the champions are sent to the one nearest their lair" do
+      {zone, _player} = adventure_zone()
+      begin_war(zone)
+      assert map_state(zone).nodes[5].owner == :neutral
+      champ = map_state(zone).champions["warrior"].guid
+      :ok = Instance.update_creature(zone, champ, &put_in(&1.entity.position, node_pos(5)))
+      step_until(zone, fn -> map_state(zone).recapture[{:claim, 5}] end, "the clock starts", 6_000)
+      step_until(zone, fn -> map_state(zone).nodes[5].owner == :moodie end, "claimed", 40_000)
+      assert map_state(zone).reported[:moodie] == [7]
+      tick(zone)
+      # the champions' goal is the point they do not hold that is nearest their lair: the seventh
+      assert eventually(fn -> Enum.any?(actions(zone), fn {_, a} -> match?({:move_to, _, {x, _, _}, 6.5} when x > 4300.0 and x < 4600.0, a) end) end, 3_000)
+    end
+  end
+
   describe "the champions" do
     test "a champion falls to a player: a tagged kill, the K:D HUD, the points; it is back after the respawn timer" do
       {zone, player} = adventure_zone()
