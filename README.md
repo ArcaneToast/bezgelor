@@ -172,6 +172,7 @@ Application.started_applications()
 | `REALM_PORT` | 23115 | Realm server port |
 | `WORLD_HOST` | 0.0.0.0 | World server bind address |
 | `WORLD_PORT` | 24000 | World server port |
+| `DISCORD_INVITE_URL` | unset | Discord invite shown on the website; unset hides every Discord link |
 
 ### Config Files
 

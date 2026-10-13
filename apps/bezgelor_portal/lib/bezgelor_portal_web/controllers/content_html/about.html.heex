@@ -93,11 +93,16 @@
       <div id="contact" class="card-gaming p-8 animate-on-scroll">
         <h2 class="text-2xl font-bold text-white mb-4">Contact</h2>
         <p class="text-white/70 mb-4">
-          The best way to reach us is our Discord server. For bug reports and feature requests, please use
-          GitHub issues, or type <code class="text-[var(--gaming-cyan)]">!bug</code> in the game.
+          <%= if Community.discord?() do %>
+            The best way to reach us is our Discord server. For bug reports and feature requests, please use
+            GitHub issues, or type <code class="text-[var(--gaming-cyan)]">!bug</code> in the game.
+          <% else %>
+            For bug reports and feature requests, please use GitHub issues, or type
+            <code class="text-[var(--gaming-cyan)]">!bug</code> in the game.
+          <% end %>
         </p>
         <div class="flex flex-wrap gap-4">
-          <a href="https://discord.gg/bezgelor" target="_blank" rel="noopener"
+          <a :if={Community.discord?()} href={Community.discord_url()} target="_blank" rel="noopener"
              class="btn-gaming text-sm">
             Join Discord
           </a>

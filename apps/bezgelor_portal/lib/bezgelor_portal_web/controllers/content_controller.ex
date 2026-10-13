@@ -1,30 +1,70 @@
 defmodule BezgelorPortalWeb.ContentController do
   use BezgelorPortalWeb, :controller
 
+  alias BezgelorPortalWeb.News
+
   def about(conn, _params) do
-    render(conn, :about, current_account: conn.assigns[:current_account])
+    render_page(
+      conn,
+      :about,
+      "About",
+      "What Bezgelor is, who it builds on (NexusForever, Carbine's WildStar) and how to contribute."
+    )
   end
 
   def terms(conn, _params) do
-    render(conn, :terms, current_account: conn.assigns[:current_account])
+    render_page(
+      conn,
+      :terms,
+      "Terms of Service",
+      "Draft terms for playing on Bezgelor, an unfinished, unofficial WildStar fan server."
+    )
   end
 
   def privacy(conn, _params) do
-    render(conn, :privacy, current_account: conn.assigns[:current_account])
+    render_page(
+      conn,
+      :privacy,
+      "Privacy Policy",
+      "Draft privacy policy: what Bezgelor records, how long it keeps it and what is published."
+    )
   end
 
   def download(conn, _params) do
-    render(conn, :download, current_account: conn.assigns[:current_account])
+    render_page(
+      conn,
+      :download,
+      "Download",
+      "What you need to connect to Bezgelor: your own WildStar client, an account and the launcher."
+    )
   end
 
   def community(conn, _params) do
-    render(conn, :community, current_account: conn.assigns[:current_account])
+    render_page(
+      conn,
+      :community,
+      "Community",
+      if(BezgelorPortalWeb.Community.discord?(),
+        do: "Talk with other Bezgelor players and testers on Discord and follow development on GitHub.",
+        else: "Follow Bezgelor's development on GitHub and help us get it right."
+      )
+    )
   end
 
   def news(conn, _params) do
-    render(conn, :news,
-      current_account: conn.assigns[:current_account],
-      posts: BezgelorPortalWeb.News.all()
+    render_page(
+      conn,
+      :news,
+      "News",
+      "News from Bezgelor: what has been built, what has been tested and what we are still guessing.",
+      posts: News.all()
     )
+  end
+
+  defp render_page(conn, template, title, description, extra \\ []) do
+    conn
+    |> assign(:page_title, title)
+    |> assign(:meta_description, description)
+    |> render(template, [current_account: conn.assigns[:current_account]] ++ extra)
   end
 end

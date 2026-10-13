@@ -273,7 +273,7 @@ defmodule BezgelorPortalWeb.PublicPagesTest do
 
     test "community offers Discord and GitHub, not forums or other networks", %{conn: conn} do
       html = conn |> get("/community") |> html_response(200)
-      assert html =~ "https://discord.gg/bezgelor"
+      assert html =~ "https://discord.gg/test-invite"
       assert html =~ "https://github.com/jrimmer/bezgelor"
       assert html =~ ~s(id="chat")
       assert html =~ "help us get it right"
@@ -317,6 +317,68 @@ defmodule BezgelorPortalWeb.PublicPagesTest do
       assert html =~ ~s(id="open-data")
       assert html =~ "at least 13 years old, or the age of digital consent"
       refute html =~ "December 2024"
+    end
+  end
+
+  describe "titles and meta" do
+    @titles %{
+      "/" => "A community server for WildStar · Bezgelor",
+      "/features" => "Features · Bezgelor",
+      "/features/races" => "Playable races · Features · Bezgelor",
+      "/features/classes" => "Combat classes · Features · Bezgelor",
+      "/features/combat" => "Action combat · Features · Bezgelor",
+      "/features/housing" => "Player housing · Features · Bezgelor",
+      "/features/paths" => "Paths · Features · Bezgelor",
+      "/features/dungeons" => "Dungeons and raids · Features · Bezgelor",
+      "/about" => "About · Bezgelor",
+      "/terms" => "Terms of Service · Bezgelor",
+      "/privacy" => "Privacy Policy · Bezgelor",
+      "/download" => "Download · Bezgelor",
+      "/community" => "Community · Bezgelor",
+      "/news" => "News · Bezgelor",
+      "/community/docs" => "Workshop · Bezgelor",
+      "/community/docs/fidelity-map" => "Fidelity map: how close each part of Bezgelor is to WildStar · Workshop · Bezgelor",
+      "/community/docs/test-reports" => "Test reports · Workshop · Bezgelor",
+      "/login" => "Sign in · Bezgelor",
+      "/register" => "Create account · Bezgelor"
+    }
+
+    test "every public page has its own title, not the account portal's", %{conn: conn} do
+      for {path, title} <- @titles do
+        html = conn |> get(path) |> html_response(200)
+        [_, found] = Regex.run(~r/<title[^>]*>([^<]*)<\/title>/, html)
+        assert String.trim(found) |> Phoenix.HTML.html_escape() |> Phoenix.HTML.safe_to_string() ==
+                 title |> Phoenix.HTML.html_escape() |> Phoenix.HTML.safe_to_string(),
+               "#{path}: title is #{inspect(found)}"
+        refute html =~ "Account Portal", path
+      end
+    end
+
+    test "every public page has a meta description; pages with their own say something specific", %{conn: conn} do
+      descriptions =
+        for path <- ~w(/ /features /features/races /about /download /community /news /privacy /terms) do
+          html = conn |> get(path) |> html_response(200)
+          [_, d] = Regex.run(~r/<meta name="description" content="([^"]+)"/, html)
+          assert String.length(d) > 40, path
+          d
+        end
+
+      assert length(Enum.uniq(descriptions)) == length(descriptions)
+    end
+
+    test "robots.txt keeps search engines out of the account and admin pages", %{conn: conn} do
+      body = conn |> get("/robots.txt") |> response(200)
+
+      for path <- ~w(/admin /dashboard /settings /activity) do
+        assert body =~ "Disallow: #{path}"
+      end
+
+      refute body =~ ~r/^Disallow: \/$/m
+    end
+
+    test "the login page tells people who forgot their password what to do", %{conn: conn} do
+      html = conn |> get("/login") |> html_response(200)
+      assert html =~ "Forgot your password?"
     end
   end
 

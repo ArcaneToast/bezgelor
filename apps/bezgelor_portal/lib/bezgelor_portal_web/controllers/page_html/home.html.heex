@@ -218,7 +218,7 @@
 
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 stagger-children">
         <!-- Discord -->
-        <a href="https://discord.gg/bezgelor" target="_blank" rel="noopener"
+        <a :if={Community.discord?()} href={Community.discord_url()} target="_blank" rel="noopener"
            class="card-gaming p-8 text-center group hover:border-[#5865F2]">
           <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-[#5865F2]/20 flex items-center justify-center group-hover:bg-[#5865F2]/30 transition-colors">
             <svg aria-hidden="true" class="w-8 h-8 text-[#5865F2]" fill="currentColor" viewBox="0 0 24 24">

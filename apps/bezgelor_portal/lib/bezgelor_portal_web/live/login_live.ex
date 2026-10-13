@@ -18,7 +18,7 @@ defmodule BezgelorPortalWeb.LoginLive do
       {:ok, push_navigate(socket, to: ~p"/dashboard")}
     else
       form = to_form(%{"email" => "", "password" => ""}, as: :login)
-      {:ok, assign(socket, form: form, error: nil)}
+      {:ok, assign(socket, form: form, error: nil, page_title: "Sign in")}
     end
   end
 
@@ -62,6 +62,10 @@ defmodule BezgelorPortalWeb.LoginLive do
     <p class="text-center text-sm text-base-content/70">
       Don't have an account?
       <.link href="/register" class="link link-primary">Create one</.link>
+    </p>
+    <p id="forgot-password" class="text-center text-sm text-base-content/70 mt-2">
+      Forgot your password? There is no reset yet. Ask via
+      <BezgelorPortalWeb.SiteComponents.contact_links class="link link-primary" bug={false} />.
     </p>
     """
   end

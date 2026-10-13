@@ -9,7 +9,13 @@ defmodule BezgelorPortalWeb.DocsController do
   alias BezgelorPortalWeb.CommunityDocs
 
   def index(conn, _params) do
-    render(conn, :index,
+    conn
+    |> assign(:page_title, "Workshop")
+    |> assign(
+      :meta_description,
+      "How Bezgelor is built and tested: the fidelity map, instance results, where we differ from WildStar and every published test report."
+    )
+    |> render(:index,
       current_account: conn.assigns[:current_account],
       pages: CommunityDocs.pages()
     )
@@ -22,7 +28,13 @@ defmodule BezgelorPortalWeb.DocsController do
       |> Enum.sort_by(fn {g, _} -> g end)
       |> Enum.map(fn {g, rs} -> {g, Enum.sort_by(rs, & &1.slug, :desc)} end)
 
-    render(conn, :reports,
+    conn
+    |> assign(:page_title, "Test reports · Workshop")
+    |> assign(
+      :meta_description,
+      "Published, reproducible test runs of Bezgelor: levelling, combat and quest audits, soak tests and the encounter simulator."
+    )
+    |> render(:reports,
       current_account: conn.assigns[:current_account],
       intro: CommunityDocs.reports_intro(),
       developer_notes: CommunityDocs.reports_developer_notes(),
@@ -33,15 +45,22 @@ defmodule BezgelorPortalWeb.DocsController do
   def show(conn, %{"slug" => slug}) do
     case CommunityDocs.page(slug) do
       nil -> not_found(conn)
-      page -> render(conn, :show, current_account: conn.assigns[:current_account], page: page)
+      page -> show_page(conn, page, "Workshop")
     end
   end
 
   def report(conn, %{"name" => name}) do
     case CommunityDocs.report(name) do
       nil -> not_found(conn)
-      page -> render(conn, :show, current_account: conn.assigns[:current_account], page: page)
+      page -> show_page(conn, page, "Test reports · Workshop")
     end
+  end
+
+  defp show_page(conn, page, section) do
+    conn
+    |> assign(:page_title, "#{page.title} · #{section}")
+    |> assign(:meta_description, page[:summary] || "#{page.title}, from the Bezgelor Workshop.")
+    |> render(:show, current_account: conn.assigns[:current_account], page: page)
   end
 
   defp not_found(conn) do

@@ -40,13 +40,23 @@
     <div class="gaming-mesh"></div>
     <div class="max-w-2xl mx-auto text-center relative z-10 animate-on-scroll">
       <h2 class="text-2xl font-bold text-white mb-4">Stay Updated</h2>
-      <p class="text-white/70 mb-6">
-        Join our Discord to follow updates and to talk with the people who build and test the server.
-      </p>
-      <a href="https://discord.gg/bezgelor" target="_blank" rel="noopener"
-         class="btn-gaming btn-gaming-primary btn-shimmer">
-        Join Discord
-      </a>
+      <%= if Community.discord?() do %>
+        <p class="text-white/70 mb-6">
+          Join our Discord to follow updates and to talk with the people who build and test the server.
+        </p>
+        <a href={Community.discord_url()} target="_blank" rel="noopener"
+           class="btn-gaming btn-gaming-primary btn-shimmer">
+          Join Discord
+        </a>
+      <% else %>
+        <p class="text-white/70 mb-6">
+          Follow development on GitHub, where changes and issues are public.
+        </p>
+        <a href={Community.repo_url()} target="_blank" rel="noopener"
+           class="btn-gaming btn-gaming-primary btn-shimmer">
+          Follow on GitHub
+        </a>
+      <% end %>
     </div>
   </section>
 </Layouts.gaming>

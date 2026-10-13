@@ -10,7 +10,7 @@ the original game behaved and code are all welcome.
   window. The report reaches the developers with some context about your character and what you were doing.
 * **On GitHub:** open an [issue](https://github.com/jrimmer/bezgelor/issues) with what you did, what you
   expected and what happened. Say which character, zone or quest if you can.
-* **On Discord:** the link is on the [website](https://discord.gg/bezgelor); the community talks there.
+* **On Discord:** the community talks there; the current invite is on the website's Community page.
 
 ## If you played WildStar
 

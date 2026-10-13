@@ -6,7 +6,7 @@ defmodule BezgelorPortalWeb.SiteComponents do
   """
   use Phoenix.Component
 
-  alias BezgelorPortalWeb.{News, ServerStatus}
+  alias BezgelorPortalWeb.{Community, News, ServerStatus}
 
   @doc """
   The server status line: what the world server reports, or "status
@@ -127,6 +127,25 @@ defmodule BezgelorPortalWeb.SiteComponents do
   defp tone_class(_), do: "bg-white/10 text-white/70"
 
   @doc """
+  Inline "where to ask" words: `Discord or a GitHub issue` while a Discord invite is set,
+  `a GitHub issue` (and, with `bug`, `!bug` in the game) while it is not. Reads
+  `BezgelorPortalWeb.Community`.
+  """
+  attr :class, :string, default: "underline"
+  attr :bug, :boolean, default: true, doc: "mention the in-game !bug command when there is no Discord"
+
+  def contact_links(assigns) do
+    ~H"""
+    <%= if url = Community.discord_url() do %>
+      <a href={url} class={@class} target="_blank" rel="noopener">Discord</a>
+      or a <a href={Community.issues_url()} class={@class} rel="noopener">GitHub issue</a>
+    <% else %>
+      a <a href={Community.issues_url()} class={@class} rel="noopener">GitHub issue</a><%= if @bug do %>, or <code>!bug</code> in the game<% end %>
+    <% end %>
+    """
+  end
+
+  @doc """
   The banner on the privacy policy and terms: both are drafts until they have
   been reviewed.
   """
@@ -136,10 +155,8 @@ defmodule BezgelorPortalWeb.SiteComponents do
       <p class="text-[var(--gaming-orange)] font-bold">Draft, pending legal review</p>
       <p class="text-white/70 text-sm mt-1">
         This text describes what the server does today, in plain words. It has not been reviewed by a
-        lawyer and may change before the public realm opens. If something here worries you, ask on
-        <a href="https://discord.gg/bezgelor" class="underline" rel="noopener">Discord</a>
-        or in a
-        <a href="https://github.com/jrimmer/bezgelor/issues" class="underline" rel="noopener">GitHub issue</a>.
+        lawyer and may change before the public realm opens. If something here worries you, ask via
+        <.contact_links bug={false} />.
       </p>
     </div>
     """
