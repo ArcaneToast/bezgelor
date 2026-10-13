@@ -63,6 +63,7 @@ defmodule BezgelorWorld.Scripts.MalgraveTrail do
       leg_roads: 0,
       roads_seen: [],
       pending_event: nil,
+      warned: [],
       camps: 0,
       deaths: 0,
       complete: false,
@@ -87,6 +88,20 @@ defmodule BezgelorWorld.Scripts.MalgraveTrail do
 
   # An objective of a destination's event moved: the resources it gathers.
   defp signal("progress", %{event: event, objective: objective, count: count}, state, _ctx), do: gather(state, event, objective, count)
+
+  # One of the Bash Brothers fell: the other mourns and is Confused with Rage (vulnerable) (Spell4 39529, 39382).
+  defp signal("boss_down", data, state, _ctx) do
+    boss = (is_map(data) && (data["boss"] || data[:boss])) || nil
+
+    case adventure()["boss_links"][to_string(boss)] do
+      %{"other" => other, "mourning" => mourning, "rage" => rage} ->
+        mechanic("mourning", boss)
+        {[{:cast, {:creature_id, other}, mourning, :self}, {:apply_aura, {:creature_id, other}, rage}], state}
+
+      _ ->
+        {[], state}
+    end
+  end
 
   defp signal("skip", _data, %{current: event} = state, _ctx) when is_integer(event), do: {[{:public_event, :complete, event, :success}], state}
   defp signal("arrive", _data, %{dest: dest, step: :travel} = state, ctx), do: arrive(dest, state, ctx)
@@ -219,7 +234,7 @@ defmodule BezgelorWorld.Scripts.MalgraveTrail do
 
     pushes = if leg && (leg["kind"] == "ship" || leg["kind"] == "teleporter"), do: carried(ctx, leg, {x, y, z}), else: []
 
-    base = [{:cancel_timer, {:arrive, dest}}, {:cancel_timer, {:road, 1}}, {:cancel_timer, {:road, 2}}] ++ pushes ++ caravan_units(adv, {x, y, z}, state.caravan)
+    base = [{:cancel_timer, {:arrive, dest}}, {:cancel_timer, {:road, 1}}, {:cancel_timer, {:road, 2}}] ++ pushes ++ caravan_units(adv, {x, y, z}, state.caravan) ++ [report(state, node["name"])]
 
     case node["pre_vote"] do
       # Fort Westwatch: the caravan is home
@@ -379,6 +394,29 @@ defmodule BezgelorWorld.Scripts.MalgraveTrail do
     end
   end
 
+  # Braithwait tells the group how the caravan stands.
+  defp report(state, place) do
+    c = state.caravan
+
+    {:say, {:creature_id, adventure()["caravan_units"]["master"]},
+     "#{place}: #{c.members} of 30 are with us. Food #{Caravan.amount(c, :food)}, water #{Caravan.amount(c, :water)}, kurg feed #{Caravan.amount(c, :feed)}; fatigue #{round(c.fatigue)}."}
+  end
+
+  # A resource that runs low is said once (again after it has been filled up to 30).
+  defp warnings(state) do
+    c = state.caravan
+    low = for r <- Caravan.resources(), Caravan.amount(c, r) < 20, r not in state.warned, do: r
+    ok = for r <- state.warned, Caravan.amount(c, r) >= 30, do: r
+    state = %{state | warned: (state.warned ++ low) -- ok}
+
+    say =
+      for r <- low do
+        {:say, {:creature_id, adventure()["caravan_units"]["master"]}, "We are running low on #{if r == :feed, do: "kurg feed", else: r}!"}
+      end
+
+    {say, state}
+  end
+
   # -- camp ------------------------------------------------------------------------------------------------
 
   defp offer_camp(effects, state) do
@@ -428,9 +466,12 @@ defmodule BezgelorWorld.Scripts.MalgraveTrail do
     s = state(ctx)
     fire = adventure()["camp"]["fire_event"]
 
-    if s.step in [:camping, :break_vote],
-      do: {begin(fire, 0, nil), %{s | step: :camp_fire, current: fire}},
-      else: :ok
+    if s.step in [:camping, :break_vote] do
+      [x, y, z] = adventure()["nodes"][s.node]["anchor"]
+      {begin(fire, 0, {x, y, z}), %{s | step: :camp_fire, current: fire}}
+    else
+      :ok
+    end
   end
 
   def on_timer(_name, _data, _ctx), do: :ok
@@ -504,7 +545,8 @@ defmodule BezgelorWorld.Scripts.MalgraveTrail do
 
       {fails, state} = medal_failures(state)
       {end_actions, state} = check_lost(state, ctx)
-      {[{:timer, :tick, @tick_ms}] ++ fails ++ end_actions, state}
+      {said, state} = warnings(state)
+      {[{:timer, :tick, @tick_ms}] ++ fails ++ end_actions ++ said, state}
     end
   end
 
