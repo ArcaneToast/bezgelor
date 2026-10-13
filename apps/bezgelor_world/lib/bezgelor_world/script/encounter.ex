@@ -208,7 +208,7 @@ defmodule BezgelorWorld.Script.Encounter do
       state.phase == nil or ability == nil or not active_in?(ability, state.phase) ->
         :ok
 
-      busy?(ctx) ->
+      busy?(ctx) and not Map.get(ability, :while_casting, false) ->
         [{:timer, {:ability, index}, @busy_retry_ms}]
 
       true ->

@@ -105,6 +105,8 @@ defmodule BezgelorWorld.Script.EncounterSpec do
       `{"hurt": "players", "amount": n}`, `{"push": "players", "to": [x, y, z]}`
       and `spawn` options `at` (a position, or a list of positions: one creature
       on each) and `cast` (a Spell4 it casts on itself when it appears).
+    * ability `while_casting` (Protogames Academy): the ability fires even while the boss is in the middle of a
+      cast (the meteors that fall during Wrathbone's 30 s Meteor Storm); without it a busy boss waits.
     * `hazard.damage_scale` (Skullcano): the damage scale of the hazard creature, so
       that the boss's attack from a unit on the player is tuned like the boss's own.
 
@@ -360,6 +362,7 @@ defmodule BezgelorWorld.Script.EncounterSpec do
       phases: get(a, :phases),
       hazard: hazard(get(a, :hazard)),
       burst: burst(get(a, :burst)),
+      while_casting: get(a, :while_casting, false) == true,
       actions: actions(get(a, :actions, [])),
       label: get(a, :provenance)
     }

@@ -1,0 +1,938 @@
+defmodule BezgelorWorld.Script.ProtogamesAcademyTest.Spawner do
+  @moduledoc false
+  use BezgelorWorld.Script
+
+  @impl true
+  def on_signal(:spawn, {creature_id, position, level}, _ctx),
+    do: [{:spawn, creature_id, position, tag: :boss, level: level, faction: 691}]
+
+  def on_signal(:spawn_add, {creature_id, position}, _ctx),
+    do: [{:spawn, creature_id, position, tag: :add, level: 10, faction: 219}]
+
+  def on_signal(:hurt, {amount, source}, _ctx), do: [{:hurt, :players, amount, source}]
+  def on_signal(_name, _data, _ctx), do: :ok
+end
+
+defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
+  @moduledoc """
+  Protogames Academy to Level 2: the data (every boss, kit, objective and medal rule), the encounter
+  scripts run in a real zone with the client oracle on every packet (`BezgelorWorld.ScriptCase`), the
+  dungeon's map script (the gauntlet, challenges, timer bonus, finish) and the event's medal rule. The
+  data's timers are shortened where a test would wait for them; spells, targets, phases and thresholds are
+  the JSON's.
+  """
+  use BezgelorWorld.ScriptCase, async: false
+
+  alias BezgelorData.Instances
+  alias BezgelorWorld.PublicEvent
+  alias BezgelorWorld.PublicEvent.Definitions
+  alias BezgelorWorld.Script.{Encounter, Registry}
+  alias BezgelorWorld.Script.ProtogamesAcademyTest.Spawner
+  alias BezgelorWorld.Scripts.ProtogamesAcademy, as: Dungeon
+  alias BezgelorWorld.Scripts.ProtogamesAcademy.{FlameWave, Flameling, Generator, Gromka, Invulnotron, Iruki, SeekNSlaughter, Shrapnel, SuperInvulnotron, Wrathbone}
+
+  @invulnotron 67_475
+  @invulnotron_vet 71_082
+  @gromka 67_594
+  @gromka_vet 71_319
+  @iruki 67_663
+  @iruki_vet 71_538
+  @seek 67_668
+  @seek_vet 71_203
+  @icebox 67_757
+  @icebox_vet 71_205
+  @super 68_096
+  @super_vet 71_209
+  @wrathbone 67_944
+  @wrathbone_vet 71_226
+  @bosses [@invulnotron, @gromka, @iruki, @seek, @icebox, @super, @wrathbone]
+  @sturdy 100_000_000
+
+  defp doc, do: Instances.for_world(3173)
+  defp script_of(e), do: get_in(e, ["script", "encounter"])
+  defp labelled?(label), do: is_binary(label) and Regex.match?(~r/^(derived|reference|guess)/, label)
+
+  defp modules, do: [Invulnotron, Gromka, Iruki, SeekNSlaughter, SuperInvulnotron, Wrathbone]
+
+  # -- the data ------------------------------------------------------------------------------------
+
+  describe "the data" do
+    test "the seven bosses and every kit have a labelled encounter script, bound to both difficulties" do
+      assert Enum.map(doc()["encounters"], & &1["id"]) ==
+               ["invulnotron", "gromka", "iruki", "seek_n_slaughter", "icebox", "super_invulnotron", "wrathbone"]
+
+      for e <- doc()["encounters"] ++ doc()["trash"] do
+        assert labelled?(e["script"]["provenance"]), "#{e["id"]} label"
+        assert is_binary(e["script"]["basis"]) and e["script"]["basis"] != ""
+        assert is_map(script_of(e)), "#{e["id"]} has no script"
+
+        expected = if e["script"]["module"], do: Module.concat(BezgelorWorld.Scripts, e["script"]["module"]), else: Encounter
+
+        for id <- Map.values(e["creature_id"]) do
+          bound = Enum.filter(Registry.lookup(:creature, id), fn {m, _} -> m in [Encounter | modules()] end)
+          assert [{^expected, %{creature_id: ^id}}] = bound, "creature #{id} unbound: #{inspect(bound)}"
+        end
+      end
+    end
+
+    test "every phase and ability carries a label and a basis; phase and ability names agree" do
+      for e <- doc()["encounters"] ++ doc()["trash"], enc = script_of(e) do
+        ids = Enum.map(enc["phases"], & &1["id"])
+
+        for p <- enc["phases"], do: assert(labelled?(p["provenance"]) and is_binary(p["basis"]), "#{e["id"]} phase #{p["id"]}")
+
+        for a <- enc["abilities"] do
+          assert labelled?(a["provenance"]) and is_binary(a["basis"]), "#{e["id"]} ability #{a["name"]}"
+          assert a["target"] in ["target", "self", "random_player", "nearest", "farthest", "all_players"]
+          for ph <- a["phases"] || [], do: assert(ph in ids, "#{e["id"]} #{a["name"]} names phase #{inspect(ph)}")
+        end
+      end
+    end
+
+    test "the spells the scripts cast exist and belong to the encounter the basis names" do
+      belong = %{
+        "invulnotron" => ~r/e4342 - Invulnotron/,
+        "gromka" => ~r/e4496 - Gromka|Fire Totem/,
+        "iruki" => ~r/e4495 - Iruki/,
+        "seek_n_slaughter" => ~r/e4497 - Seek-N-Slaughter/,
+        "icebox" => ~r/e4498 - Icebox Mk. 2/,
+        "super_invulnotron" => ~r/e4499 - Super-Invulnotron/,
+        "wrathbone" => ~r/e4346 - Room 3/
+      }
+
+      for e <- doc()["encounters"], a <- script_of(e)["abilities"], spell <- spells_of(a["spell4_id"]), spell != nil do
+        assert {:ok, row} = BezgelorData.Store.get(:spells, spell), "spell #{spell}"
+        assert row.description =~ belong[e["id"]], "#{e["id"]} #{a["name"]}: #{row.description}"
+      end
+
+      # the cycle, the donuts and the extras
+      for e <- doc()["encounters"], v <- get_in(script_of(e), ["extra", "cycle", "variants"]) |> Kernel.||(%{}) |> Map.values(), spell <- spells_of(v["spell"]) do
+        assert {:ok, row} = BezgelorData.Store.get(:spells, spell), "cycle spell #{spell}"
+        assert row.description =~ belong[e["id"]], "#{e["id"]} cycle: #{row.description}"
+      end
+
+      for t <- doc()["trash"], a <- script_of(t)["abilities"], spell <- spells_of(a["spell4_id"]) do
+        assert {:ok, row} = BezgelorData.Store.get(:spells, spell), "spell #{spell}"
+        assert row.description =~ ~r/e4496|e4497|e4498|e4499|e4346/, "#{t["id"]} #{a["name"]}: #{row.description}"
+      end
+    end
+
+    test "creatures, hazards, adds, spawns and routes exist in the client data" do
+      for e <- doc()["encounters"], enc = script_of(e) do
+        for a <- enc["abilities"], hz = a["hazard"], do: assert({:ok, _} = BezgelorData.Store.get_creature_full(first_id(hz["creature"])))
+
+        for a <- walk(enc) ++ Enum.flat_map(enc["abilities"], &(&1["actions"] || [])), id = a["spawn"], do: assert({:ok, _} = BezgelorData.Store.get_creature_full(first_id(id)))
+      end
+
+      for s <- doc()["spawns"], do: assert({:ok, _} = BezgelorData.Store.get_creature_full(first_id(s["creature_id"])), "spawn #{s["id"]}")
+      assert {:ok, _} = BezgelorData.Store.get_creature_full(get_in(iruki_extra(), ["annihilate", "anchor"]))
+      assert {:ok, _} = BezgelorData.Store.get_creature_full(get_in(wrathbone_extra(), ["shards", "creature"]))
+
+      transfers = doc()["routes"]["transfers"]["positions"]
+      assert Map.keys(transfers) |> Enum.sort() == ["gromka", "iruki", "review", "seminar"]
+      assert [_, _, _] = doc()["routes"]["gromka_room"]["center"]
+    end
+
+    test "difficulty maps resolve per creature: interrupt armor, spells, cast times, thresholds" do
+      assert spec_for(@invulnotron).moo_spell == 76_107 and spec_for(@gromka).moo_spell == 76_204 and spec_for(@iruki).moo_spell == 76_303
+      assert spec_for(@icebox).interrupt_armor == 2 and spec_for(@invulnotron).interrupt_armor == -1
+
+      assert get_in(spec_for(@invulnotron).extra, ["cycle", "variants", "1", "spell"]) == 76_101
+      assert get_in(spec_for(@invulnotron_vet).extra, ["cycle", "variants", "1", "spell"]) == 81_673
+      assert get_in(spec_for(@invulnotron).extra, ["cycle", "variants", "1", "cast_ms"]) == 30_000
+      assert get_in(spec_for(@invulnotron_vet).extra, ["cycle", "variants", "1", "cast_ms"]) == 25_000
+      assert get_in(spec_for(@gromka).extra, ["cycle", "variants", "1", "cast_ms"]) == 35_000
+      assert get_in(spec_for(@iruki).extra, ["annihilate", "donuts", "4", "cast_ms"]) == 10_000
+      assert get_in(spec_for(@wrathbone).extra, ["ground_and_pound", "armor"]) == 2
+      assert get_in(spec_for(@wrathbone_vet).extra, ["ground_and_pound", "armor"]) == 5
+
+      # the cycle is a variant per phase: knockdown, tether, subdue, basic
+      assert for(k <- ~w(1 2 3 4), do: get_in(spec_for(@invulnotron).extra, ["cycle", "variants", k, "spell"])) == [76_101, 76_109, 76_111, 76_164]
+      assert get_in(spec_for(@invulnotron).extra, ["cycle", "variants", "2", "start_aura"]) == 76_110
+      assert get_in(spec_for(@invulnotron).extra, ["cycle", "variants", "3", "start_aura"]) == 76_112
+
+      # Gromka's stages and the phases of Iruki and Wrathbone
+      assert Enum.map(spec_for(@gromka).phases, &{&1.id, &1.health_below}) == [{1, 100.0}, {2, 66.0}, {3, 33.0}]
+      assert Enum.map(spec_for(@iruki).phases, & &1.health_below) == [100.0, 75.0, 50.0, 25.0]
+      assert spec_for(@wrathbone).phases |> Enum.map(& &1.id) |> Enum.sort() == ["F", "P1", "P2", "P3", "S1", "S2"]
+
+      # veteran only: Disintegrate, Kinetic Lance, Ice Spikes, Demon's Step
+      assert "Disintegrate" in names(spec_for(@invulnotron_vet)) and "Disintegrate" not in names(spec_for(@invulnotron))
+      assert "Kinetic Lance" in names(spec_for(@super_vet)) and "Kinetic Lance" not in names(spec_for(@super))
+      assert "Ice Spikes" in names(spec_for(@icebox_vet)) and "Ice Spikes" not in names(spec_for(@icebox))
+      assert "Demon's Step" in names(spec_for(@gromka_vet)) and "Demon's Step" not in names(spec_for(@gromka))
+      assert ability(@seek, "Barrage").spell4_id == 76_262 and ability(@seek_vet, "Barrage").spell4_id == 81_647
+      assert ability(@iruki_vet, "Meteor Fire") != nil and ability(@wrathbone_vet, "Ground and Pound").spell4_id == 82_381
+    end
+
+    test "tuning: the archived Jabbithole health, eight times on veteran, and a 0.08 damage scale on normal (the same finding as #169)" do
+      for {normal, vet, health} <- [
+            {@invulnotron, @invulnotron_vet, 49_350},
+            {@gromka, @gromka_vet, 65_690},
+            {@iruki, @iruki_vet, 65_690},
+            {@seek, @seek_vet, 105_000},
+            {@icebox, @icebox_vet, 105_000},
+            {@super, @super_vet, 110_000},
+            {@wrathbone, @wrathbone_vet, 130_690}
+          ] do
+        v_health = health * 8
+        assert %{"normal" => %{health: ^health, damage_scale: 0.08}, "veteran" => %{health: ^v_health}} = spec_for(normal).tuning
+        assert spec_for(vet).tuning == spec_for(normal).tuning
+      end
+
+      for a <- spec_for(@gromka_vet).abilities, a.hazard, do: assert(a.hazard.damage_scale == 0.08)
+    end
+
+    test "Level 1: the exits, the start, no lockout, one boss per phase and the loot tier of a group boss" do
+      kinds = Enum.map(doc()["entrances"], & &1["kind"])
+      assert "start" in kinds and "open_world_portal" in kinds and "exit_portal" in kinds
+      assert doc()["lockout"]["period"] == "none"
+      assert {:ok, %{direction: :enter, world_id: 3173}} = BezgelorWorld.Instances.portal(67_845)
+      assert {:ok, %{direction: :exit}} = BezgelorWorld.Instances.portal(69_790)
+
+      for id <- ["pa-exit", "pa-exit-start"] do
+        assert %{entity_type: 14} = Enum.find(Instances.spawns(doc(), :normal), &(&1.id == id)), "exit portal unit #{id}"
+      end
+
+      for id <- @bosses, do: assert(%{tier: :group_boss} = BezgelorWorld.Loot.Profile.for_creature(id, 10), "creature #{id}")
+
+      boss_phase = for s <- Instances.spawns(doc(), :normal), s.role == "boss", do: {s.encounter, s.phase}
+
+      assert boss_phase ==
+               [{"invulnotron", 0}, {"gromka", 1}, {"iruki", 2}, {"seek_n_slaughter", 3}, {"icebox", 4}, {"super_invulnotron", 5}, {"wrathbone", 6}]
+
+      assert Instances.phases(doc()) == [0, 1, 2, 3, 4, 5, 6]
+      assert Enum.map(Dungeon.order(), &elem(&1, 0)) == Enum.map(doc()["encounters"], & &1["id"])
+    end
+  end
+
+  defp iruki_extra, do: spec_for(@iruki).extra
+  defp wrathbone_extra, do: spec_for(@wrathbone).extra
+
+  defp spells_of(%{} = by), do: Map.values(by)
+  defp spells_of(nil), do: []
+  defp spells_of(id), do: [id]
+
+  defp first_id(%{} = ids), do: ids["normal"] || ids["veteran"]
+  defp first_id(id), do: id
+
+  defp walk(enc) do
+    (enc["on_aggro"] || []) ++ (enc["on_death"] || []) ++ (enc["on_reset"] || []) ++ Enum.flat_map(enc["phases"], &(&1["on_enter"] || []))
+  end
+
+  defp names(spec), do: Enum.map(spec.abilities, & &1.name)
+
+  defp ability(creature_id, name, phases \\ nil) do
+    Enum.find(spec_for(creature_id).abilities, &(&1.name == name and (phases == nil or &1.phases == phases)))
+  end
+
+  defp spec_for(creature_id) do
+    [{_module, spec}] = Registry.lookup(:creature, creature_id) |> Enum.filter(fn {m, _} -> m in [Encounter | modules()] end)
+    spec
+  end
+
+  # -- the medals --------------------------------------------------------------------------------
+
+  describe "the event's medals (points, like the other dungeons)" do
+    defp event(statuses) do
+      {e, _} = PublicEvent.new(BezgelorData.PublicEvents.template(667), Definitions.get(667), 0)
+
+      objectives =
+        Enum.reduce(statuses, e.objectives, fn {id, status}, acc -> Map.update!(acc, id, &%{&1 | status: status}) end)
+
+      %{e | objectives: objectives}
+    end
+
+    @boss_objectives [4342, 4496, 4495, 4497, 4498, 4499, 4346]
+    defp done(ids), do: for(id <- ids, do: {id, :succeeded})
+
+    test "the thresholds follow the launch rule: bronze every boss, silver + the 23-minute bonus, gold + no deaths" do
+      assert Definitions.get(667).thresholds == [4000, 6500, 10_000]
+      assert PublicEvent.medal_points(event(done(@boss_objectives))) == 4000
+      assert PublicEvent.medal_points(event(done(@boss_objectives ++ [4960]))) == 6500
+      assert PublicEvent.medal_points(event(done(@boss_objectives ++ [4960, 4436]))) == 10_000
+
+      assert PublicEvent.medal_tier(event(done(Enum.drop(@boss_objectives, 1))), 0) == 0
+      assert PublicEvent.medal_tier(event(done(@boss_objectives)), 0) == 1
+      assert PublicEvent.medal_tier(event(done(@boss_objectives ++ [4960])), 0) == 2
+      assert PublicEvent.medal_tier(event(done(@boss_objectives ++ [4960, 4436])), 0) == 3
+      # a late clear with no deaths is silver (4000 + 3500): the timer bonus is what gold needs
+      assert PublicEvent.medal_tier(event(done(@boss_objectives ++ [4436])), 0) == 2
+      # the veteran challenges (500 each) can stand in for a death
+      assert PublicEvent.medal_tier(event(done(@boss_objectives ++ [4960] ++ Enum.to_list(4930..4936))), 0) == 3
+    end
+
+    test "the definition holds the challenges unless a script fails them; the sequence" do
+      d = Definitions.get(667)
+      assert d.medal == :points
+      assert Enum.sort(d.hold_unless_failed) == Enum.sort([4436, 4437, 4438, 4439, 4487, 4517, 4518, 4519, 4930, 4931, 4933, 4934, 5156])
+      assert d.sequence == [[4341], [4342], [4496], [4495], [4497], [4498], [4499], [4346]]
+      assert Definitions.get(148).medal == :points and Definitions.get(161).medal == :points
+    end
+  end
+
+  # -- the zone: shared helpers --------------------------------------------------------------------
+
+  defp spec(creature_id, opts) do
+    spec = spec_for(creature_id)
+    first = Keyword.get(opts, :first, 150)
+    every = Keyword.get(opts, :every, 1_500)
+    keep = Keyword.get(opts, :abilities)
+
+    abilities =
+      spec.abilities
+      |> Enum.filter(&(keep == nil or &1.name in keep))
+      |> Enum.with_index()
+      |> Enum.map(fn {a, i} -> %{a | index: i, first_ms: first + i * Keyword.get(opts, :stagger, 0), every_ms: every, jitter_ms: 0} end)
+
+    %{spec | abilities: abilities, auto_attack: Keyword.get(opts, :auto_attack, false), stationary: Keyword.get(opts, :stationary, true)}
+  end
+
+  # the cycle starts at once and again 150 ms after a phase begins
+  defp quick(spec) do
+    update_in(spec.extra["cycle"], &Map.merge(&1, %{"first_ms" => 150, "gap_ms" => 150, "retry_ms" => 150}))
+  end
+
+  defp module_of(creature_id), do: Registry.lookup(:creature, creature_id) |> Enum.find_value(fn {m, _} -> if m in [Encounter | modules()], do: m end)
+
+  defp join(zone, opts) do
+    guid = enter(zone, connection(), opts)
+    health = Keyword.get(opts, :health, @sturdy)
+    :ok = Instance.update_entity(zone, guid, &%{&1 | health: health, max_health: health})
+    guid
+  end
+
+  defp fight(creature_id, spec, boss_at, player_at, opts \\ []) do
+    scripts = [{:map, :all, Spawner, nil}, {:creature, [creature_id], module_of(creature_id), spec}] ++ Keyword.get(opts, :extra, [])
+    zone = start_zone(scripts: scripts)
+    player = join(zone, position: player_at, health: Keyword.get(opts, :health, @sturdy))
+    Instance.scripts(zone, {:signal_maps, :spawn, {creature_id, boss_at, Keyword.get(opts, :level, 10)}})
+
+    guid =
+      eventually(
+        fn ->
+          case creatures_of(zone, creature_id, boss_at, 5.0) do
+            [c | _] -> c.entity.guid
+            _ -> nil
+          end
+        end,
+        3_000
+      )
+
+    assert guid, "the boss did not spawn: #{inspect(script_errors(zone), limit: 3)}"
+    {zone, player, guid}
+  end
+
+  defp pull({zone, player, guid}) do
+    {:ok, :damaged, _} = damage(zone, guid, player, 1)
+    {zone, player, guid}
+  end
+
+  defp health_pct(zone, guid, player, pct) do
+    c = Instance.get_creature(zone, guid)
+    target = trunc(c.entity.max_health * pct / 100)
+    {:ok, _, _} = damage(zone, guid, player, max(c.entity.health - target, 1))
+  end
+
+  defp boss_script(zone, guid), do: Enum.find(script_list(zone), &(&1.owner == guid and boss_module?(&1.module)))
+  defp boss_module?(module), do: Module.concat([module]) in [Encounter | modules()]
+
+  defp state_of(zone, guid) do
+    {:ok, state} = Instance.scripts(zone, {:state, boss_script(zone, guid).id})
+    state
+  end
+
+  defp script_name(zone, guid), do: boss_script(zone, guid).name
+
+  defp player_health(zone, player) do
+    {:ok, e} = Instance.get_entity(zone, player)
+    e.health
+  end
+
+  defp armor_of(zone, guid) do
+    Instance.get_creature(zone, guid).spawn_def
+    |> Map.get(:stat_overrides, [])
+    |> Enum.find_value(&if(&1.stat_id == 21, do: &1.value))
+  end
+
+  defp untouchable?(zone, guid), do: Instance.get_creature(zone, guid).script_flags |> Map.get(:invulnerable, false)
+
+  defp casts(zone), do: for({_, {:cast, :self, spell, _}} <- actions(zone), do: spell)
+  defp casts_at_spawned(zone), do: for({_, {:cast, {:spawned, _}, spell, _}} <- actions(zone), do: spell)
+  # (one id per creature a spawn action makes: a count, or a list of places)
+  defp spawned_ids(zone) do
+    for {_, {:spawn, id, where, opts}} <- actions(zone), _ <- 1..if(is_list(where), do: length(where), else: Keyword.get(opts, :count, 1)), do: id
+  end
+
+  defp capture_events(types \\ ~w(phase defeated reset enrage mechanic)a) do
+    id = "protogames-#{System.unique_integer([:positive])}"
+    test = self()
+
+    :telemetry.attach_many(
+      id,
+      for(t <- types, do: [:bezgelor, :encounter, t]),
+      fn event, _m, meta, _ -> send(test, {:encounter_event, List.last(event), meta}) end,
+      nil
+    )
+
+    on_exit(fn -> :telemetry.detach(id) end)
+  end
+
+  defp packets_for(ms), do: take_until(System.monotonic_time(:millisecond) + ms, [])
+
+  defp take_until(deadline, acc) do
+    left = deadline - System.monotonic_time(:millisecond)
+
+    if left <= 0 do
+      Enum.reverse(acc)
+    else
+      receive do
+        {:sent, op, data, verdict} ->
+          assert verdict == :ok, "#{op} rejected by the client: #{inspect(verdict)}"
+          take_until(deadline, [{op, data} | acc])
+      after
+        left -> Enum.reverse(acc)
+      end
+    end
+  end
+
+  # -- Invulnotron ---------------------------------------------------------------------------------
+
+  describe "Invulnotron" do
+    test "pulled: he shields himself with 3 points of interrupt armor and casts Shield and Destroy through the spell pipeline" do
+      capture_events()
+      spec = quick(spec(@invulnotron, abilities: []))
+      {zone, player, guid} = fight(@invulnotron, spec, {0.0, 0.0, 0.0}, {4.0, 0.0, 0.0}) |> pull()
+      assert armor_of(zone, guid) == -1
+      assert Instance.get_creature(zone, guid).script_flags.moo_spell == 76_107
+
+      assert eventually(fn -> 76_101 in casts(zone) end, 4_000), "Shield and Destroy: #{inspect(casts(zone))}"
+      assert armor_of(zone, guid) == 3
+      assert untouchable?(zone, guid)
+      assert match?({:error, _}, damage(zone, guid, player, 1)), "untouchable while the shield is up"
+      assert Enum.any?(packets_for(300), fn {op, _} -> op == :server_spell_start end)
+      assert %{cycle: %{spell: 76_101}} = state_of(zone, guid)
+    end
+
+    test "an interrupt that gets through stops the cast: the shield is down, no armor, he can be hurt" do
+      capture_events()
+      spec = quick(spec(@invulnotron, abilities: []))
+      {zone, player, guid} = fight(@invulnotron, spec, {0.0, 0.0, 0.0}, {4.0, 0.0, 0.0}) |> pull()
+      assert eventually(fn -> 76_101 in casts(zone) end, 4_000)
+
+      trigger(zone, script_name(zone, guid), :on_interrupted, [[76_101]])
+      assert armor_of(zone, guid) == -1
+      refute untouchable?(zone, guid)
+      assert state_of(zone, guid).cycle == nil
+      assert_receive {:encounter_event, :mechanic, %{name: "Invulnotron", mechanic: "shield", outcome: "interrupted"}}, 2_000
+      assert {:ok, :damaged, _} = damage(zone, guid, player, 1)
+
+      # the cast that completes after an interrupt does nothing
+      before = player_health(zone, player)
+      trigger(zone, script_name(zone, guid), :on_timer, [:cycle_end, nil])
+      assert player_health(zone, player) == before
+    end
+
+    test "a cast that completes hurts everyone by 60%, the second time kills; the map script hears of it and he casts again" do
+      capture_events()
+      spec = quick(spec(@invulnotron, abilities: []))
+      {zone, player, guid} = fight(@invulnotron, spec, {0.0, 0.0, 0.0}, {4.0, 0.0, 0.0}) |> pull()
+      assert eventually(fn -> 76_101 in casts(zone) end, 4_000)
+
+      trigger(zone, script_name(zone, guid), :on_timer, [:cycle_end, nil])
+      assert_action(zone, {:hurt, ^player, 60_000_000, nil})
+      assert_action(zone, {:signal, :map, "shield_failed", %{"boss" => "invulnotron"}})
+      assert_receive {:encounter_event, :mechanic, %{mechanic: "shield", outcome: "failed"}}, 2_000
+      assert state_of(zone, guid).fails == 1
+      assert untouchable?(zone, guid), "the shield stays"
+
+      # he tries again (150 ms in the test)
+      n = length(Enum.filter(casts(zone), &(&1 == 76_101)))
+      assert eventually(fn -> length(Enum.filter(casts(zone), &(&1 == 76_101))) > n end, 3_000), "a second Shield and Destroy"
+      trigger(zone, script_name(zone, guid), :on_timer, [:cycle_end, nil])
+      assert eventually(fn -> player_health(zone, player) <= 0 end, 3_000), "the second failure kills"
+    end
+
+    test "below 75% the cast is the tether: every player is tethered when it begins and freed when the effect ends; below 50% the disarm" do
+      spec = quick(spec(@invulnotron, abilities: []))
+      {zone, player, guid} = fight(@invulnotron, spec, {0.0, 0.0, 0.0}, {4.0, 0.0, 0.0}) |> pull()
+      assert eventually(fn -> 76_101 in casts(zone) end, 4_000)
+      trigger(zone, script_name(zone, guid), :on_interrupted, [[76_101]])
+      health_pct(zone, guid, player, 74)
+      assert state_of(zone, guid).phase == 2
+
+      assert eventually(fn -> 76_109 in casts(zone) end, 4_000), "the tether cast"
+      assert_action(zone, {:apply_aura, ^player, 76_110})
+      assert armor_of(zone, guid) == 3
+      trigger(zone, script_name(zone, guid), :on_timer, [:cycle_release, nil])
+      assert_action(zone, {:remove_aura, ^player, 76_110})
+
+      # an interrupt ends it all; below 50% the disarm
+      trigger(zone, script_name(zone, guid), :on_interrupted, [[76_109]])
+      assert_action(zone, {:remove_aura, ^player, 76_110})
+      health_pct(zone, guid, player, 49)
+      assert eventually(fn -> 76_111 in casts(zone) end, 4_000), "the subdue cast"
+      assert_action(zone, {:apply_aura, ^player, 76_112})
+    end
+
+    test "a wipe resets the cycle: no shield, no armor, no timers" do
+      spec = quick(spec(@invulnotron, abilities: []))
+      {zone, _player, guid} = fight(@invulnotron, spec, {0.0, 0.0, 0.0}, {4.0, 0.0, 0.0}) |> pull()
+      assert eventually(fn -> 76_101 in casts(zone) end, 4_000)
+      trigger(zone, script_name(zone, guid), :on_evade, [])
+      refute untouchable?(zone, guid)
+      assert state_of(zone, guid).cycle == nil
+      assert armor_of(zone, guid) == -1
+    end
+  end
+
+  # -- Gromka --------------------------------------------------------------------------------------
+
+  describe "Gromka the Flamewitch" do
+    test "stage 1: three Fire Totems around her, aimed at players in bursts, and a Shield and Destroy of 35 s with 3 points of armor" do
+      spec = quick(spec(@gromka, abilities: []))
+      {zone, _player, guid} = fight(@gromka, spec, {0.0, 0.0, 0.0}, {30.0, 0.0, 0.0}) |> pull()
+      assert eventually(fn -> 76_201 in casts(zone) end, 4_000), "Shield and Destroy: #{inspect(casts(zone))}"
+      assert armor_of(zone, guid) == 3
+      assert eventually(fn -> length(creatures_of(zone, 67_609, {0.0, 0.0, 0.0}, 30.0)) == 3 end, 3_000), "three totems"
+      assert eventually(fn -> 76_209 in casts_at_spawned(zone) end, 8_000), "the totems aim"
+      assert Enum.any?(packets_for(300), fn {op, _} -> op == :server_spell_start end)
+    end
+
+    test "below 66% she dashes to the other end, the totems go and a new Shield and Destroy begins; below 33% back, with totems aimed less often" do
+      spec = quick(spec(@gromka, abilities: []))
+      {zone, player, guid} = fight(@gromka, spec, {0.0, 0.0, 0.0}, {30.0, 0.0, 0.0}) |> pull()
+      assert eventually(fn -> 76_201 in casts(zone) end, 4_000)
+      trigger(zone, script_name(zone, guid), :on_interrupted, [[76_201]])
+      health_pct(zone, guid, player, 65)
+      assert state_of(zone, guid).phase == 2
+
+      bottom = {-24_510.5, -974.72, -28_862.3}
+      assert_action(zone, {:move_to, :self, ^bottom, 120.0})
+      assert_action(zone, {:despawn, {:spawned, "totems"}})
+      before = length(Enum.filter(casts(zone), &(&1 == 76_201)))
+      assert eventually(fn -> length(Enum.filter(casts(zone), &(&1 == 76_201))) > before end, 5_000), "the second Shield and Destroy"
+      assert creatures_of(zone, 67_609, {0.0, 0.0, 0.0}, 60.0) == [], "no totems in stage 2"
+
+      trigger(zone, script_name(zone, guid), :on_interrupted, [[76_201]])
+      health_pct(zone, guid, player, 32)
+      assert state_of(zone, guid).phase == 3
+      top = {-24_424.6, -974.09, -28_788.1}
+      assert_action(zone, {:move_to, :self, ^top, 120.0})
+      assert eventually(fn -> length(creatures_of(zone, 67_609, {0.0, 0.0, 0.0}, 60.0)) == 3 end, 5_000), "the totems return in the last stage"
+    end
+
+    test "the Flame Waves: two units cross the room, each to the mirror point of where it began, casting the field on the way" do
+      spec = spec(@gromka, abilities: ["Flame Wave"], first: 150, every: 60_000)
+      extra = [{:creature, [67_620], FlameWave, nil}]
+      {zone, player, guid} = fight(@gromka, spec, {0.0, 0.0, 0.0}, {30.0, 0.0, 0.0}, extra: extra) |> pull()
+      trigger(zone, script_name(zone, guid), :on_signal, [:phase, 2])
+      assert eventually(fn -> length(Enum.filter(spawned_ids(zone), &(&1 == 67_620))) == 2 end, 4_000), "two waves"
+      assert eventually(fn -> Enum.count(actions(zone), &match?({_, {:move_to, :self, _, speed}} when is_float(speed) and speed > 1.0 and speed < 20.0, &1)) >= 2 end, 3_000)
+      assert eventually(fn -> 76_221 in casts(zone) end, 3_000), "the field"
+      assert state_of(zone, guid).phase == 2
+      _ = player
+    end
+  end
+
+  # -- Iruki Boldbeard -----------------------------------------------------------------------------
+
+  describe "Iruki Boldbeard" do
+    test "Shield and Destroy (15 s, armor 2); the interrupt that gets through gives a Moment of Opportunity, and 4 s later Annihilate begins" do
+      spec = quick(spec(@iruki, abilities: []))
+      {zone, _player, guid} = fight(@iruki, spec, {0.0, 0.0, 0.0}, {4.0, 0.0, 0.0}) |> pull()
+      assert eventually(fn -> 76_300 in casts(zone) end, 4_000), "Shield and Destroy"
+      assert armor_of(zone, guid) == 2 and untouchable?(zone, guid)
+
+      trigger(zone, script_name(zone, guid), :on_interrupted, [[76_300]])
+      refute untouchable?(zone, guid)
+      assert eventually(fn -> 76_292 in casts_at_spawned(zone) end, 6_000), "the first donut (19 s) cast by the anchor"
+      assert untouchable?(zone, guid), "untouchable during Annihilate"
+      assert 67_690 in spawned_ids(zone)
+      assert %{donut: %{radius: 10.0}} = state_of(zone, guid)
+      assert Enum.any?(packets_for(300), fn {op, _} -> op == :server_spell_start end)
+    end
+
+    test "when the donut ends everyone outside the 10 m bubble loses all health; whoever stands in it is safe" do
+      capture_events()
+      spec = quick(spec(@iruki, abilities: []))
+      {zone, safe, guid} = fight(@iruki, spec, {0.0, 0.0, 0.0}, {4.0, 0.0, 0.0}) |> pull()
+      outside = join(zone, id: 7_702, position: {0.0, 0.0, 0.0})
+      assert eventually(fn -> 76_300 in casts(zone) end, 4_000)
+      trigger(zone, script_name(zone, guid), :on_interrupted, [[76_300]])
+      assert eventually(fn -> state_of(zone, guid).donut != nil end, 6_000)
+
+      %{donut: %{position: bubble}} = state_of(zone, guid)
+      {bx, by, bz} = bubble
+      assert_in_delta :math.sqrt(bx * bx + bz * bz), 38.0, 0.5
+      Instance.player_moved(zone, safe, {bx + 3.0, by, bz}, {0.0, 0.0, 0.0})
+
+      trigger(zone, script_name(zone, guid), :on_timer, [:annihilate_end, nil])
+      assert eventually(fn -> player_health(zone, outside) <= 0 end, 3_000), "the player outside is wiped"
+      assert player_health(zone, safe) == @sturdy
+      refute untouchable?(zone, guid)
+      assert_receive {:encounter_event, :mechanic, %{mechanic: "annihilate", outcome: "wiped_1"}}, 2_000
+      assert state_of(zone, guid).donut == nil
+    end
+
+    test "Meteor Fire puts a circle on every player, from a unit on each" do
+      spec = spec(@iruki, abilities: ["Meteor Fire"], first: 150, every: 60_000)
+      {zone, _player, _guid} = fight(@iruki, spec, {0.0, 0.0, 0.0}, {4.0, 0.0, 0.0}) |> pull()
+      assert eventually(fn -> 76_269 in casts_at_spawned(zone) end, 4_000), "Meteor Fire from a unit on the player"
+      assert 67_838 in spawned_ids(zone)
+      assert Enum.any?(packets_for(300), fn {op, _} -> op == :server_spell_start end)
+    end
+
+    test "each phase has its donut (19, 16, 13, 10 s) and its own direction" do
+      spec = quick(spec(@iruki, abilities: []))
+      {zone, player, guid} = fight(@iruki, spec, {0.0, 0.0, 0.0}, {4.0, 0.0, 0.0}) |> pull()
+      assert eventually(fn -> 76_300 in casts(zone) end, 4_000)
+      trigger(zone, script_name(zone, guid), :on_interrupted, [[76_300]])
+      health_pct(zone, guid, player, 74)
+      assert state_of(zone, guid).phase == 2
+      trigger(zone, script_name(zone, guid), :on_timer, [:annihilate, nil])
+      assert_action(zone, {:cast, {:spawned, :donut}, 76_324, {:spawned, :donut}})
+    end
+  end
+
+  # -- Seek-N-Slaughter ----------------------------------------------------------------------------
+
+  describe "Seek-N-Slaughter" do
+    test "no armor to break, except during Barrage (2 points, the tank's 8 s cast); an interrupt that gets through cancels it" do
+      capture_events()
+      spec = spec(@seek, abilities: ["Barrage"], first: 150, every: 60_000)
+      {zone, _player, guid} = fight(@seek, spec, {0.0, 0.0, 0.0}, {4.0, 0.0, 0.0}) |> pull()
+      assert armor_of(zone, guid) == -1
+      assert eventually(fn -> 76_262 in casts(zone) end, 4_000), "Barrage"
+      assert armor_of(zone, guid) == 2
+      assert Enum.any?(packets_for(300), fn {op, _} -> op == :server_spell_start end)
+
+      trigger(zone, script_name(zone, guid), :on_interrupted, [[76_262]])
+      assert armor_of(zone, guid) == -1
+      assert_receive {:encounter_event, :mechanic, %{mechanic: "barrage", outcome: "interrupted"}}, 2_000
+
+    end
+
+    test "when the cast runs its course the armor closes by itself" do
+      spec = spec(@seek, abilities: ["Barrage"], first: 150, every: 60_000)
+      {zone, _player, guid} = fight(@seek, spec, {0.0, 0.0, 0.0}, {4.0, 0.0, 0.0}) |> pull()
+      assert eventually(fn -> armor_of(zone, guid) == 2 end, 4_000)
+      trigger(zone, script_name(zone, guid), :on_timer, [:barrage_end, nil])
+      assert armor_of(zone, guid) == -1
+      assert state_of(zone, guid).barrage == false
+    end
+
+    test "the Homing Missile circle falls from a unit on a player; the bomb is a creature that explodes (Explosion, 20 s) unless killed" do
+      spec = spec(@seek, abilities: ["Homing Missile", "Spawn Battlebot"], first: 150, every: 60_000, stagger: 500)
+      {zone, _player, _guid} = fight(@seek, spec, {0.0, 0.0, 0.0}, {10.0, 0.0, 0.0}) |> pull()
+      assert eventually(fn -> 76_282 in casts_at_spawned(zone) end, 5_000), "Homing Missile from a hazard unit"
+      assert eventually(fn -> 67_724 in spawned_ids(zone) end, 5_000), "a Bomb-O-Tron"
+      assert eventually(fn -> length(creatures_of(zone, 67_724, {0.0, 0.0, 0.0}, 30.0)) == 1 end, 3_000)
+
+      bomb_spec = spec(67_724, abilities: ["Explosion"], first: 150, every: 60_000)
+      zone2 = start_zone(scripts: [{:map, :all, Spawner, nil}, {:creature, [67_724], Encounter, bomb_spec}])
+      player2 = join(zone2, position: {4.0, 0.0, 0.0})
+      Instance.scripts(zone2, {:signal_maps, :spawn, {67_724, {0.0, 0.0, 0.0}, 10}})
+      bomb = eventually(fn -> with [c | _] <- creatures_of(zone2, 67_724, {0.0, 0.0, 0.0}, 5.0), do: c.entity.guid end, 3_000)
+      {:ok, :damaged, _} = damage(zone2, bomb, player2, 1)
+      assert eventually(fn -> 76_342 in casts(zone2) end, 4_000), "the fuse is the 20 s Explosion cast"
+    end
+  end
+
+  # -- Icebox Mk. 2 --------------------------------------------------------------------------------
+
+  describe "Icebox Mk. 2" do
+    test "pulled: a Frost Machine appears and blasts a player with a quarter pie; the probes come; below half a second machine" do
+      spec = spec(@icebox, abilities: ["Blast", "Melee Mech Probes"], first: 150, every: 60_000, stagger: 400)
+      {zone, player, guid} = fight(@icebox, spec, {0.0, 0.0, 0.0}, {4.0, 0.0, 0.0}) |> pull()
+      assert armor_of(zone, guid) == 2
+      assert eventually(fn -> 67_738 in spawned_ids(zone) end, 3_000), "the Frost Machine"
+      assert eventually(fn -> 76_460 in casts(zone) end, 4_000), "Blast"
+      assert eventually(fn -> length(Enum.filter(spawned_ids(zone), &(&1 == 68_242))) == 2 end, 4_000), "two probes"
+      health_pct(zone, guid, player, 49)
+      assert state_of(zone, guid).phase == 2
+      assert eventually(fn -> length(Enum.filter(spawned_ids(zone), &(&1 == 67_738))) == 2 end, 3_000), "a second Frost Machine"
+    end
+
+    test "the Frost Machine casts Frost Blast (10 s) at a player; the probe detonates (Detonate, 18 m)" do
+      machine = spec(67_738, abilities: ["Frost Blast"], first: 150, every: 60_000)
+      mech = spec(68_242, abilities: ["Detonate"], first: 150, every: 60_000)
+      scripts = [{:map, :all, Spawner, nil}, {:creature, [67_738], Encounter, machine}, {:creature, [68_242], Encounter, mech}]
+      zone = start_zone(scripts: scripts)
+      player = join(zone, position: {10.0, 0.0, 0.0})
+
+      for id <- [67_738, 68_242] do
+        Instance.scripts(zone, {:signal_maps, :spawn, {id, {0.0, 0.0, 0.0}, 10}})
+        guid = eventually(fn -> with [c | _] <- creatures_of(zone, id, {0.0, 0.0, 0.0}, 5.0), do: c.entity.guid end, 3_000)
+        assert guid
+        damage(zone, guid, player, 1)
+      end
+
+      assert eventually(fn -> 79_253 in casts(zone) end, 4_000), "Frost Blast"
+      assert eventually(fn -> 81_891 in casts(zone) end, 4_000), "Detonate"
+    end
+  end
+
+  # -- Super-Invulnotron ---------------------------------------------------------------------------
+
+  describe "Super-Invulnotron" do
+    test "shielded from the first wave: a generator and three Botherbots arrive; destroying the generator shatters the shield and gives the Moment of Opportunity" do
+      capture_events()
+      spec = spec(@super, abilities: [])
+      spec = update_in(spec.extra, &Map.put(&1, "first_ms", 150))
+      extra = [{:creature, [68_062], Generator, nil}]
+      {zone, player, guid} = fight(@super, spec, {0.0, 0.0, 0.0}, {30.0, 0.0, 0.0}, extra: extra) |> pull()
+
+      assert eventually(fn -> untouchable?(zone, guid) end, 3_000), "the shield"
+      assert match?({:error, _}, damage(zone, guid, player, 1))
+      assert eventually(fn -> length(creatures_of(zone, 68_062, {0.0, 0.0, 0.0}, 30.0)) == 1 end, 3_000), "a generator"
+      assert length(creatures_of(zone, 68_101, {0.0, 0.0, 0.0}, 40.0)) == 3, "three Botherbots"
+
+      [generator] = creatures_of(zone, 68_062, {0.0, 0.0, 0.0}, 30.0)
+      damage(zone, generator.entity.guid, player, 1_000_000_000)
+      assert eventually(fn -> not untouchable?(zone, guid) end, 3_000), "the shield is gone"
+      assert_action(zone, {:cast, :self, 77_002, :self})
+      assert_action(zone, {:signal, :map, "shield_broken", _})
+      assert_receive {:encounter_event, :mechanic, %{mechanic: "shield", outcome: "broken"}}, 2_000
+      assert {:ok, :damaged, _} = damage(zone, guid, player, 1)
+      refute state_of(zone, guid).shield
+
+      # the next wave comes with the timer
+      trigger(zone, script_name(zone, guid), :on_timer, [:wave, nil])
+      assert untouchable?(zone, guid)
+      assert state_of(zone, guid).wave == 2
+    end
+  end
+
+  # -- Wrathbone -----------------------------------------------------------------------------------
+
+  describe "Wrathbone" do
+    test "Ground and Pound is a 30 s channel with 2 points of armor for its length only; an interrupt that gets through stops it" do
+      capture_events()
+      spec = spec(@wrathbone, abilities: ["Ground and Pound"], first: 150, every: 60_000)
+      {zone, _player, guid} = fight(@wrathbone, spec, {0.0, 0.0, 0.0}, {4.0, 0.0, 0.0}) |> pull()
+      assert armor_of(zone, guid) == -1
+      assert eventually(fn -> 76_742 in casts(zone) end, 4_000), "Ground and Pound"
+      assert armor_of(zone, guid) == 2
+      assert Enum.any?(packets_for(300), fn {op, _} -> op == :server_spell_start end)
+
+      trigger(zone, script_name(zone, guid), :on_interrupted, [[76_742]])
+      assert armor_of(zone, guid) == -1
+      assert_receive {:encounter_event, :mechanic, %{mechanic: "ground_and_pound", outcome: "interrupted"}}, 2_000
+    end
+
+    test "Magma Rock: the circle falls on a player from a unit, then eight Magma Shards fly outward" do
+      spec = spec(@wrathbone, abilities: ["Magma Rock"], first: 150, every: 60_000)
+      extra = [{:creature, [68_095], Shrapnel, nil}]
+      {zone, _player, _guid} = fight(@wrathbone, spec, {0.0, 0.0, 0.0}, {10.0, 0.0, 0.0}, extra: extra) |> pull()
+      assert eventually(fn -> 76_999 in casts_at_spawned(zone) end, 4_000), "Magma Rock from a unit on the player"
+      assert 68_086 in spawned_ids(zone)
+      assert eventually(fn -> length(Enum.filter(spawned_ids(zone), &(&1 == 68_095))) == 8 end, 9_000), "eight shards"
+      assert eventually(fn -> 77_004 in casts(zone) end, 4_000), "a shard casts its circle"
+    end
+
+    test "below 66%: untouchable, Elemental Swarm and six Flamelings, and he jumps to the middle; the last Flameling ends the shield" do
+      capture_events()
+      spec = spec(@wrathbone, abilities: [])
+      extra = [{:creature, [67_977], Flameling, nil}]
+      {zone, player, guid} = fight(@wrathbone, spec, {0.0, 0.0, 0.0}, {10.0, 0.0, 0.0}, extra: extra) |> pull()
+      health_pct(zone, guid, player, 65)
+      assert state_of(zone, guid).phase == "S1"
+      assert_receive {:encounter_event, :phase, %{name: "Wrathbone", phase: "S1", from_phase: "P1"}}, 3_000
+      assert untouchable?(zone, guid)
+      assert_action(zone, {:cast, :self, 76_982, :self})
+      assert eventually(fn -> length(creatures_of(zone, 67_977, {0.0, 0.0, 0.0}, 40.0)) == 6 end, 3_000), "six Flamelings"
+      assert match?({:error, _}, damage(zone, guid, player, 1))
+
+      for c <- creatures_of(zone, 67_977, {0.0, 0.0, 0.0}, 40.0), do: damage(zone, c.entity.guid, player, 1_000_000_000)
+      assert eventually(fn -> state_of(zone, guid).phase == "P2" end, 4_000), "the swarm is over"
+      refute untouchable?(zone, guid)
+    end
+
+    test "the transition ends by itself after 33 s and the Flamelings that live detonate" do
+      spec = spec(@wrathbone, abilities: [])
+      extra = [{:creature, [67_977], Flameling, nil}]
+      {zone, player, guid} = fight(@wrathbone, spec, {0.0, 0.0, 0.0}, {10.0, 0.0, 0.0}, extra: extra) |> pull()
+      health_pct(zone, guid, player, 65)
+      assert eventually(fn -> length(creatures_of(zone, 67_977, {0.0, 0.0, 0.0}, 40.0)) == 6 end, 3_000)
+      trigger(zone, script_name(zone, guid), :on_timer, [{:enter_phase, "P2"}, nil])
+      assert state_of(zone, guid).phase == "P2"
+      assert eventually(fn -> 76_781 in casts(zone) end, 3_000), "the Flamelings detonate"
+    end
+
+    test "below 33%: untouchable for 30 s of Meteor Storm with meteors falling on players while he casts; then the fight goes on" do
+      spec = spec(@wrathbone, abilities: ["Meteor Strike"], first: 150, every: 60_000)
+      {zone, player, guid} = fight(@wrathbone, spec, {0.0, 0.0, 0.0}, {10.0, 0.0, 0.0}) |> pull()
+      trigger(zone, script_name(zone, guid), :on_signal, [:phase, "P2"])
+      health_pct(zone, guid, player, 32)
+      assert state_of(zone, guid).phase == "S2"
+      assert untouchable?(zone, guid)
+      assert_action(zone, {:cast, :self, 76_975, :self})
+      assert eventually(fn -> 76_820 in casts_at_spawned(zone) end, 4_000), "Meteor Strike from a unit on a player, during his cast"
+      assert 68_025 in spawned_ids(zone)
+
+      trigger(zone, script_name(zone, guid), :on_timer, [{:enter_phase, "P3"}, nil])
+      assert state_of(zone, guid).phase == "P3"
+      refute untouchable?(zone, guid)
+    end
+
+    test "below 12%: Inevitable Destruction puts a bomb on every player and they go off when the cast ends; he is Growing Weary" do
+      spec = spec(@wrathbone, abilities: ["Inevitable Destruction"], first: 150, every: 60_000)
+      {zone, player, guid} = fight(@wrathbone, spec, {0.0, 0.0, 0.0}, {10.0, 0.0, 0.0}) |> pull()
+      health_pct(zone, guid, player, 11)
+      assert state_of(zone, guid).phase == "F"
+      assert eventually(fn -> 76_991 in casts(zone) end, 4_000), "Inevitable Destruction"
+      assert eventually(fn -> 68_079 in spawned_ids(zone) end, 2_000), "a bomb on the player"
+
+      trigger(zone, script_name(zone, guid), :on_timer, [:detonate, nil])
+      assert_action(zone, {:cast, {:spawned, "bombs"}, 76_994, :self})
+      assert_action(zone, {:apply_aura, :self, 83_872})
+    end
+  end
+
+  # -- the dungeon's map script -------------------------------------------------------------------
+
+  defp status_of(zone, objective) do
+    case public_events(zone)[667] do
+      %{objective_states: states} -> Enum.find_value(states, &if(&1.id == objective, do: &1.status))
+      _ -> nil
+    end
+  end
+
+  defp count_of(zone, objective), do: public_events(zone)[667].objectives[objective]
+  defp lost?(zone, objective), do: status_of(zone, objective) == :failed
+
+  defp dungeon_zone(difficulty \\ 0, extra \\ []) do
+    zone =
+      start_zone(
+        scripts: [{:map, :all, Spawner, nil}, {:map, :all, Dungeon, nil}] ++ extra,
+        instance: %{kind: :dungeon, owner: nil, difficulty: difficulty, defeated: []}
+      )
+
+    assert eventually(fn -> public_events(zone)[667] end, 3_000),
+           "event 667 did not start: #{inspect(script_errors(zone), limit: 4)} #{inspect(script_list(zone), limit: 6)}"
+
+    zone
+  end
+
+  defp boss_down(zone, boss), do: Instance.scripts(zone, {:signal_maps, "boss_down", %{"boss" => boss}})
+
+  describe "the map script" do
+    test "starts the event: the initiation is done, Invulnotron's objective opens the sequence, the challenges and the timer bonus are active" do
+      zone = dungeon_zone()
+      assert eventually(fn -> status_of(zone, 4341) == :succeeded end, 3_000)
+      assert status_of(zone, 4342) == :active
+      for id <- [4436, 4437, 4438, 4439, 4487, 4517, 4518, 4519, 4960, 5156], do: assert(status_of(zone, id) == :active, "objective #{id}")
+    end
+
+    test "normal: the seven veteran-only challenges are failed at the start; veteran: the four whose mechanics are not built" do
+      zone = dungeon_zone(0)
+      for id <- 4930..4936, do: assert(eventually(fn -> lost?(zone, id) end, 3_000), "#{id} on normal")
+
+      zone = dungeon_zone(1)
+      for id <- 4930..4933, do: assert(eventually(fn -> lost?(zone, id) end, 3_000), "#{id} on veteran")
+      for id <- 4934..4936, do: refute(lost?(zone, id), "#{id} stays on veteran")
+    end
+
+    test "a boss down completes its objective; the group is put at the next gather point after the loot time and the next boss appears 6 s later" do
+      zone = dungeon_zone()
+      _player = join(zone, position: {0.0, 0.0, 0.0})
+      boss_down(zone, "invulnotron")
+      assert eventually(fn -> status_of(zone, 4342) == :succeeded and status_of(zone, 4496) == :active end, 3_000)
+
+      trigger(zone, "ProtogamesAcademy", :on_timer, [{:next, 1}, nil])
+      gather = {-24_504.9, -974.7, -28_857.5}
+      {ex, ey, ez} = gather
+
+      assert eventually(
+               fn -> Enum.any?(actions(zone), &match?({_, {:push, :players, {x, y, z}}} when abs(x - ex) < 0.2 and abs(y - ey) < 0.2 and abs(z - ez) < 0.2, &1)) end,
+               3_000
+             ),
+             "the group is put at Gromka's gather volume"
+      assert creatures_of(zone, @gromka, {-24_424.6, -974.09, -28_788.1}, 5.0) == [], "she has not appeared yet"
+
+      trigger(zone, "ProtogamesAcademy", :on_timer, [{:appear, 1}, nil])
+      assert eventually(fn -> creatures_of(zone, @gromka, {-24_424.6, -974.09, -28_788.1}, 5.0) != [] end, 3_000), "Gromka appears at her anchor"
+      assert [boss] = creatures_of(zone, @gromka, {-24_424.6, -974.09, -28_788.1}, 5.0)
+      assert boss.entity.level == 10
+    end
+
+    test "bosses 5 and 6 appear in the Seminar arena at once, without a transfer; Wrathbone after a transfer to the Review Zone" do
+      zone = dungeon_zone()
+      _player = join(zone, position: {0.0, 0.0, 0.0})
+      trigger(zone, "ProtogamesAcademy", :on_timer, [{:next, 4}, nil])
+      assert eventually(fn -> creatures_of(zone, @icebox, {-19_777.14, -946.84, -29_457.42}, 5.0) != [] end, 3_000), "Icebox Mk. 2"
+      refute Enum.any?(actions(zone), &match?({_, {:push, :players, _}}, &1))
+      trigger(zone, "ProtogamesAcademy", :on_timer, [{:next, 6}, nil])
+      assert eventually(fn -> Enum.any?(actions(zone), &match?({_, {:push, :players, _}}, &1)) end, 3_000)
+    end
+
+    test "a death loses Immortal (4436) and Deathless in the Dungeon (5156), once" do
+      zone = dungeon_zone()
+      _player = join(zone, position: {0.0, 0.0, 0.0}, health: 50)
+      refute lost?(zone, 4436)
+      Instance.scripts(zone, {:signal_maps, :hurt, {5_000, nil}})
+      assert eventually(fn -> lost?(zone, 4436) and lost?(zone, 5156) end, 3_000), "4436 and 5156 lost"
+      assert eventually(fn -> script_state(zone, "ProtogamesAcademy").deaths == 1 end, 2_000)
+    end
+
+    test "the challenges from the bosses: a completed Shield and Destroy, and the spells that hit a player" do
+      zone = dungeon_zone()
+      player = join(zone, position: {0.0, 0.0, 0.0})
+
+      refute lost?(zone, 4437)
+      Instance.scripts(zone, {:signal_maps, "shield_failed", %{"boss" => "invulnotron"}})
+      assert eventually(fn -> lost?(zone, 4437) end, 3_000)
+
+      for {spell, objective} <- [{76_221, 4438}, {76_532, 4439}, {77_006, 4487}, {76_342, 4517}, {76_576, 4518}, {77_081, 4519}] do
+        refute lost?(zone, objective)
+        # a hit on nobody does not count
+        trigger(zone, "ProtogamesAcademy", :on_creature_spell, [%{guid: 1}, spell, [99_999]])
+        refute lost?(zone, objective)
+        trigger(zone, "ProtogamesAcademy", :on_creature_spell, [%{guid: 1}, spell, [player]])
+        assert eventually(fn -> lost?(zone, objective) end, 3_000), "#{objective} lost by spell #{spell}"
+      end
+    end
+
+    test "Scrapyard Cleanup: more than six Melee Mechs at once lose 4934 on veteran" do
+      zone = dungeon_zone(1, [{:creature, [71_208], Encounter, spec(71_208, abilities: [])}])
+      _player = join(zone, position: {0.0, 0.0, 0.0})
+      for n <- 1..8, do: Instance.scripts(zone, {:signal_maps, :spawn_add, {71_208, {n * 1.0, 0.0, 0.0}}})
+      assert eventually(fn -> length(creatures_of(zone, 71_208, {0.0, 0.0, 0.0}, 30.0)) == 8 end, 3_000)
+      assert eventually(fn -> lost?(zone, 4934) end, 3_000), "4934 lost"
+
+      zone = dungeon_zone(1)
+      _player = join(zone, position: {0.0, 0.0, 0.0})
+      for n <- 1..6, do: Instance.scripts(zone, {:signal_maps, :spawn_add, {71_208, {n * 1.0, 0.0, 0.0}}})
+      Process.sleep(500)
+      refute lost?(zone, 4934)
+    end
+
+    test "veteran: five Botherbots destroyed finish 4935; fifteen Flamelings within ten seconds finish 4936" do
+      zone = dungeon_zone(1)
+      player = join(zone, position: {0.0, 0.0, 0.0})
+
+      for n <- 1..5, do: Instance.scripts(zone, {:signal_maps, :spawn_add, {71_213, {n * 1.0, 0.0, 0.0}}})
+      assert eventually(fn -> length(creatures_of(zone, 71_213, {0.0, 0.0, 0.0}, 30.0)) == 5 end, 3_000)
+      for c <- creatures_of(zone, 71_213, {0.0, 0.0, 0.0}, 30.0), do: damage(zone, c.entity.guid, player, 1_000_000_000)
+      assert eventually(fn -> count_of(zone, 4935) == 5 end, 4_000), "five Botherbots"
+
+      for n <- 1..15, do: Instance.scripts(zone, {:signal_maps, :spawn_add, {71_229, {n * 1.0, 0.0, 0.0}}})
+      assert eventually(fn -> length(creatures_of(zone, 71_229, {0.0, 0.0, 0.0}, 30.0)) == 15 end, 3_000)
+      for c <- creatures_of(zone, 71_229, {0.0, 0.0, 0.0}, 30.0), do: damage(zone, c.entity.guid, player, 1_000_000_000)
+      assert eventually(fn -> status_of(zone, 4936) == :succeeded end, 4_000), "4936"
+    end
+
+    test "Wrathbone down within 23 minutes completes the event with the timer bonus; the medal carries the points" do
+      Bezgelor.Events.TestHelpers.subscribe([:instance_completed])
+      zone = dungeon_zone()
+      _player = join(zone, position: {0.0, 0.0, 0.0})
+      boss_down(zone, "wrathbone")
+      assert eventually(fn -> public_events(zone)[667].status == :success end, 5_000), "the event did not complete"
+      assert status_of(zone, 4346) == :succeeded and status_of(zone, 4960) == :succeeded, "timer bonus"
+      assert status_of(zone, 4436) == :succeeded and status_of(zone, 5156) == :succeeded, "held challenges succeed"
+      assert_receive {:event, :instance_completed, %{world_id: _, medal: medal, medal_points: points, deaths: 0, outcome: "success"}}, 5_000
+      assert points >= 500 + 2500 + 3500 and medal in 0..3
+    end
+  end
+end
