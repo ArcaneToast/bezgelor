@@ -21,18 +21,18 @@ Data records: **reference 374, derived 10105, guess 1994** (12473 records).
 
 | Game area | reference | derived | guess | chosen in code (guess / all) |
 |---|---:|---:|---:|---:|
-| Instances and bosses | 362 | 9804 | 1605 | 30 / 178 |
+| Instances and bosses | 362 | 9804 | 1605 | 30 / 179 |
 | Open world and spawns | 7 | 125 | 25 | 2 / 52 |
 | Quests, paths and progression | 0 | 107 | 235 | 10 / 108 |
 | New player experience | 0 | 43 | 94 | 5 / 23 |
 | PvP | 4 | 23 | 30 | 24 / 63 |
 | Housing | 0 | 1 | 0 | 1 / 27 |
 | Crafting | 0 | 0 | 0 | 12 / 70 |
-| Economy and items | 1 | 2 | 5 | 18 / 158 |
+| Economy and items | 1 | 2 | 5 | 18 / 159 |
 | Combat and classes | 0 | 0 | 0 | 17 / 117 |
 | Social | 0 | 0 | 0 | 12 / 93 |
 | Server and tooling | 0 | 0 | 0 | 60 / 206 |
-| **All** | 374 | 10105 | 1994 | 191 / 1095 |
+| **All** | 374 | 10105 | 1994 | 191 / 1097 |
 
 ## Instances and bosses
 
@@ -1741,7 +1741,7 @@ Guesses (18 of 549 records; reference 62, derived 469, guess 18):
 
 ### Chosen in code
 
-178 entries in the designed-values register: 30 guess or to tune, 123 designed with a stated basis, 13 deviations from NexusForever, 12 taken from the client.
+179 entries in the designed-values register: 30 guess or to tune, 124 designed with a stated basis, 13 deviations from NexusForever, 12 taken from the client.
 
 **Combat Training Room (#103)**: 9 entries, 1 guess or to tune.
 
@@ -1788,7 +1788,7 @@ Guesses (18 of 549 records; reference 62, derived 469, guess 18):
 
 * Medals by points, like the other dungeons (`medal: "points"`): thresholds bronze 4250, silver 6750, gold 8350. (designed (to tune with the client's medal window))
 
-**Zone scripting (F3) and encounters**: 31 entries, 3 guess or to tune.
+**Zone scripting (F3) and encounters**: 32 entries, 3 guess or to tune.
 
 * Encounter targets random_player, nearest and farthest search live players within 40 units of the boss (designed, to tune per encounter)
 * A wiped world boss despawns and reforms after the same countdown, at full health (guess)
@@ -2364,7 +2364,7 @@ None.
 
 ### Chosen in code
 
-27 entries in the designed-values register: 1 guess or to tune, 24 designed with a stated basis, 2 deviations from NexusForever, 0 taken from the client.
+27 entries in the designed-values register: 1 guess or to tune, 23 designed with a stated basis, 2 deviations from NexusForever, 1 taken from the client.
 
 **Housing**: 27 entries, 1 guess or to tune.
 
@@ -2425,7 +2425,7 @@ Guesses (2 of 3 records; reference 1, derived 0, guess 2):
 
 ### Chosen in code
 
-158 entries in the designed-values register: 18 guess or to tune, 110 designed with a stated basis, 17 deviations from NexusForever, 13 taken from the client.
+159 entries in the designed-values register: 18 guess or to tune, 111 designed with a stated basis, 17 deviations from NexusForever, 13 taken from the client.
 
 **Account layer, costumes, dyes and pets**: 26 entries, 2 guess or to tune.
 
@@ -2442,7 +2442,7 @@ Guesses (2 of 3 records; reference 1, derived 0, guess 2):
 
 **Inventory and vendors**: 14 entries, 0 guess or to tune.
 
-**Loot**: 20 entries, 4 guess or to tune.
+**Loot**: 21 entries, 4 guess or to tune.
 
 * A ranked creature whose Creature2 row names no model (model_info_id 0) is a "humanoid" for loot; unranked objects still drop nothing. (guess)
 * Credits per kill (designed, to tune (replaces KillLoot's 2 + level^1.6 x 2 x weight))
