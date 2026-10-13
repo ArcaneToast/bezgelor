@@ -13,7 +13,7 @@ Statuses: **established** (the client's code or several independent sources agre
 | Quest objective types | 40 | 8 | 18 | 10 | 4 | 7717 of 10031 (77%) | 1 |
 | Prerequisites | 273 | 15 | 9 | 197 | 52 | 25361 of 49184 (52%) | 0 |
 | Spell effects | 151 | 15 | 29 | 16 | 91 | 106928 of 131010 (82%) | 2 |
-| Public event objectives | 33 | 11 | 16 | 6 | 0 | 1208 of 3703 (33%) | 114 |
+| Public event objectives | 33 | 11 | 16 | 6 | 0 | 1208 of 3703 (33%) | 156 |
 | Creature default properties (max health) | 2 | 2 | 0 | 0 | 0 | 8616 of 8734 (99%) | 0 |
 
 ## Quest objective types
@@ -725,7 +725,7 @@ Coverage (data rows our implementation handles generically, from the generalisat
 
 * all rows: **1208 of 3703** (33%);
 * rows of established or probable values: **1158 of 3581** (32%);
-* special cases: **114** registered; the lint finds 114 per-id code paths in the implementation (0 unlisted).
+* special cases: **156** registered; the lint finds 156 per-id code paths in the implementation (0 unlisted).
 
 Handled means our code has a generic route that could complete the row; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
 
@@ -871,6 +871,48 @@ Every type's used columns have an entry in the registry (with the data's statist
 
 | where | kind | ids | issue |
 |---|---|---|---|
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:93` | event objective id in a content script `@vortex_objective %{alpha: 395, beta: 396, delta: 397}` | 395, 396, 397 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:94` | event objective id in a content script `@datacore %{alpha: 386, beta: 2048, delta: 2049}` | 386, 2048, 2049 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:95` | event objective id in a content script `@memory_core 398` | 398 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:96` | event objective id in a content script `@immortal_guardian %{earth: 2584, water: 2585, fire: 2586, logic: 2587, air: 2651, life: 2652}` | 2584, 2585, 2586, 2587, 2651, 2652 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:99` | event objective id in a content script `{:earth, :air} => 2506,` | 2506 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:100` | event objective id in a content script `{:earth, :fire} => 2507,` | 2507 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:101` | event objective id in a content script `{:earth, :logic} => 2508,` | 2508 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:102` | event objective id in a content script `{:water, :air} => 2509,` | 2509 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:103` | event objective id in a content script `{:water, :fire} => 2510,` | 2510 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:104` | event objective id in a content script `{:water, :logic} => 2511,` | 2511 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:105` | event objective id in a content script `{:life, :air} => 2523,` | 2523 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:106` | event objective id in a content script `{:life, :fire} => 2524,` | 2524 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:107` | event objective id in a content script `{:life, :logic} => 2525` | 2525 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:112` | event objective id in a content script `"" => {385, [2503], 2579},` | 385, 2503, 2579 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:113` | event objective id in a content script `"" => {390, [2504], 2580},` | 390, 2504, 2580 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:114` | event objective id in a content script `"" => {393, [2505], 2581},` | 393, 2505, 2581 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:115` | event objective id in a content script `"" => {394, [2522], 2588},` | 394, 2522, 2588 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:116` | event objective id in a content script `"" => {392, [], 2589},` | 392, 2589 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:117` | event objective id in a content script `"" => {399, [2512], 2583}` | 399, 2512, 2583 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:119` | event objective id in a content script `@probe_anchors [{{618.86, -204.5, -508.14}, 648}, {{952.0, -205.0, -174.0}, 649}, {{619.0, -205.0, 159.0}, 650}]` | 648, 649, 650 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:123` | event objective id in a content script `@havok_objective 2521` | 2521 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:125` | event objective id in a content script `@cool_running 2518` | 2518 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:127` | event objective id in a content script `@defy_perspective 2526` | 2526 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:129` | event objective id in a content script `@firewalker 2519` | 2519 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:183` | event objective id in a content script `(if daemons?, do: [{:public_event, :advance, @event, 385, 1}] ++ oculus_gear(), else: []) ++` | 385 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:483` | event objective id in a content script `spell4_id == @ragnarok -> fail(ctx, 2507, "")` | 2507 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape/avatus.ex:43` | event objective id in a content script `@rooms_75 [{:yellow, 46_267, 2513}, {:green, 32_272, 2516}]` | 2513, 2516 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape/avatus.ex:44` | event objective id in a content script `@rooms_50 [{:red, 46_268, 2515}, {:blue, 46_266, 2514}]` | 2515, 2514 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape/avatus.ex:47` | event objective id in a content script `@room_amount %{2516 => 18}` | 2516 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape/avatus.ex:48` | event objective id in a content script `@tactical_strike 2515` | 2515 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape/gloomclaw.ex:39` | event objective id in a content script `@shield_objective 1557` | 1557 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape/gloomclaw.ex:40` | event objective id in a content script `@clock_objective 1572` | 1572 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape/gloomclaw.ex:41` | event objective id in a content script `@essence_objectives [1570, 1571, 1582, 1583]` | 1570, 1571, 1582, 1583 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape/gloomclaw.ex:175` | event objective id in a content script `{:signal, :map, :challenge_failed, %{objective: 2505, why: ""}},` | 2505 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape/gloomclaw.ex:222` | event objective id in a content script `{raid ++ [{:signal, :map, :challenge_failed, %{objective: 2505, why: ""}}], %{s \| corruption: clock, ruptures: s.ruptures + 1}}` | 2505 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape/limbo_infomatrix.ex:50` | event objective id in a content script `@dehydration_objective 2609` | 2609 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape/maelstrom_authority.ex:37` | event objective id in a content script `@meter_objective 1619` | 1619 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape/maelstrom_authority.ex:217` | event objective id in a content script `{:signal, :map, :challenge_failed, %{objective: 2504, why: ""}},` | 2504 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape/system_daemons.ex:64` | event objective id in a content script `@firewall_objective 1465` | 1465 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape/system_daemons.ex:567` | event objective id in a content script `do: [{:signal, :map, :challenge_failed, %{objective: 2503, why: "" <> why}}],` | 2503 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape/volatility_lattice.ex:37` | event objective id in a content script `@power_objective 1817` | 1817 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape/volatility_lattice.ex:189` | event objective id in a content script `{[{:despawn, {:spawned, tag}}, {:signal, :map, :challenge_failed, %{objective: 2522, why: ""}}] ++ fallen,` | 2522 | #242 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/evil_from_the_ether.ex:23` | event objective id in a content script `@dont_get_hit 4942` | 4942 | #242 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/genetic_archives.ex:58` | event objective id in a content script `@seal %{56_174 => 2388, 56_106 => 2389, 54_935 => 2390, 55_066 => 2391}` | 2388, 2389, 2390, 2391 | #242 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/genetic_archives.ex:62` | event objective id in a content script `"" => {410, [2702], 2572},` | 410, 2702, 2572 | #242 |

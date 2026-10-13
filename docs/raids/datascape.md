@@ -362,4 +362,4 @@ cooldowns or a kill time.
 - 40-player mechanics (the client only has 20-player tuning).
 - Ability cadences other than the addon timers above. Enrage for Daemons, Maelstrom, Gloomclaw and Avatus.
 - Spawn positions for Limbo and Lattice adds, Maelstrom platform layouts (105 anchors in zone 1607 to classify), and Avatus's colour-room arenas (zones 2371-2373 and Avatus helper units).
-- Avatus HP: the formula gives 21.7M against the wiki's 72M; the archived Jabbithole page agrees with the wiki, so the data uses 72,000,016 (applied by hand, #230). Why the formula is 3.3 times lower (a Prime multiplier?) is open.
+- Avatus HP: the formula gives 21.7M against the wiki's 72M; the archived Jabbithole page agrees with the wiki, so the data uses 72,000,016. The corrected creature formula (BaseHealth + 14 x Stamina, with Creature2OverrideProperties; #229/#230) now gives 72,000,014, so the 3.3 times is explained.

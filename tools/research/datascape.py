@@ -328,6 +328,7 @@ def guardian_script(key, health):
         'auto_attack': True,
         'interrupt_armor': -1,
         'events': False,
+        **engaged('guardian_' + key),
         'phases': phases,
         'abilities': abilities,
     }
@@ -581,19 +582,6 @@ def main():
     # the research record of the six guardians (the encounter `elemental_pairs` of the first run, kept for the next ones)
     if 'pair_research' not in doc:
         doc['pair_research'] = next(e for e in doc['encounters'] if e['id'] == 'elemental_pairs')
-    # Avatus: tools/ground_truth/apply_facts.py leaves it for review (the archive's 72,000,016 is 3.3x the formula's 21,678,643). Reviewed by hand:
-    # the archive and the wiki (docs/raids/datascape.md, "7. Avatus") agree on 72,000,016 for 20 players, so it is applied as the tool applies a figure.
-    for e in doc['encounters']:
-        for c in e.get('creatures', []):
-            if c['creature_id'] == 30505 and 'computed_max_health' not in c:
-                cite = ('Jabbithole (archived) health 72,000,016 at level 50: https://web.archive.org/web/20200131050336/http://www.jabbithole.com/npcs/avatus-104 '
-                        '(snapshot 2020-01-31, Drop 5); the wiki gives the same 72,000,016 for 20 players (https://wildstar.fandom.com/wiki/Avatus); the client-table formula gives '
-                        '21,678,643 (3.3x lower; reviewed by hand)')
-                c['computed_max_health'] = c['est_max_health']
-                c['est_max_health'] = 72000016
-                c['est_max_health_label'] = 'reference: ' + cite
-                c['provenance'] = 'reference'
-                c['basis'] = cite
     est = {}
     for e in [e for e in doc['encounters'] if 'creatures' in e] + [doc['pair_research']]:
         for c in e['creatures'] + e['adds']:
@@ -752,6 +740,8 @@ def main():
              ab('Shock Bola', 45222, 12000, 22000, 'random_player', SPELL + ' / reference / ' + CADENCE, 'Spell4 45222'),
              ab('Energized Shrapnel', 45119, 18000, 30000, 'self', SPELL + ' / reference (eight angles) / ' + CADENCE, 'Spell4 45119')])},
     ]
+    units.append({'id': 'frost_boulder_avalanche_2', 'name': 'Frost-Boulder Avalanche', 'creature_id': {'normal': 56200}, 'encounter': 'frost_boulder_avalanche',
+                  'script': mk['frost_boulder_avalanche']})
     for key in ('earth', 'water', 'life', 'air', 'fire', 'logic'):
         cid, name = GUARDIANS[key]
         units.append({'id': 'guardian_' + key, 'name': name, 'creature_id': {'normal': cid}, 'encounter': None, 'script': guardian_script(key, h(cid))})

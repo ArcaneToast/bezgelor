@@ -264,10 +264,10 @@ Fidelity level 2. **Not simulated yet.**
 
 | Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
 |---|---:|---:|---:|---|---|---|---|
-| System Daemons | 2 | 8,746,328 | 0.1 | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
+| System Daemons | 2 | 6,480,006 | 0.1 | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
 | Maelstrom Authority | 2 | 12,757,500 | 0.1 | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
 | Gloomclaw | 2 | 9,450,006 | 0.1 | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
-| Volatility Lattice | 2 | 8,396,475 | 1.0 (default) | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
+| Volatility Lattice | 2 | 9,939,589 | 1.0 (default) | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
 | Avatus | 2 | 32,400,007 | 0.1 | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
 | Limbo Infomatrix | 2 | client formula | 1.0 (default) | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
 | Elemental Pair, Vortex Alpha (Megalith and its weekly partner) | 1+ | client formula | 1.0 (default) | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
@@ -285,7 +285,7 @@ Fidelity level 2. **Not simulated yet.**
 | Grand Warmonger Tar'gresh (miniboss) | 1 | 6,525,000 | 0.1 | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
 | Abstract Augmentation Algorithm (miniboss) | 1 | 4,941,000 | 0.1 | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
 | Hyper-Accelerated Skeledroid (miniboss) | 1 | 9,598,500 | 0.1 | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
-| Augmented Herald of Avatus (miniboss) | 1 | 6,559,746 | 0.1 | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
+| Augmented Herald of Avatus (miniboss) | 1 | 4,104,000 | 0.1 | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
 
 Issues: [#261](https://github.com/jrimmer/bezgelor/issues/261) (client test); #256 pairs, #257 minibosses and trash, #258 geometry and menu, #259 unbuilt mechanics, #260 Level 3.
 

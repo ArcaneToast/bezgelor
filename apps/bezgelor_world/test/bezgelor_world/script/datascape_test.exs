@@ -146,7 +146,7 @@ defmodule BezgelorWorld.Script.DatascapeTest do
       end
 
       avatus = Enum.find(doc()["encounters"], &(&1["id"] == "avatus"))
-      # Jabbithole (archived): 72,000,016 at level 50
+      # Jabbithole (archived): 72,000,016 at level 50 (the corrected formula gives 72,000,014)
       assert avatus["script"]["encounter"]["tuning"]["normal"]["health"] == round(72_000_016 * 0.45)
     end
   end
@@ -802,7 +802,7 @@ defmodule BezgelorWorld.Script.DatascapeTest do
       assert fixed == :earth
       megalith = guardian(zone, :earth, :alpha)
       partner = guardian(zone, floating, :alpha)
-      assert Instance.get_creature(zone, megalith).entity.max_health == round(20_542_713 * 0.45)
+      assert Instance.get_creature(zone, megalith).entity.max_health == round(est_health(30_499) * 0.45)
 
       {:ok, :damaged, _} = damage(zone, megalith, player, 10)
       assert eventually(fn -> sstate(zone, ElementalGuardian, megalith).partner == floating end, 2_000), "paired with #{floating}"

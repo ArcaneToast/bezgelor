@@ -27,9 +27,8 @@ that are rooms (Limbo, the Lattice).
   75061-75090, Teleport effect), one of which (47472) is the start.
 * **Fact store** (`tools/ground_truth/query.py`): archived Jabbithole health for
   the creatures (Maelstrom Authority 28,350,000, Gloomclaw 21,000,014, the
-  minibosses; applied to the data by `tools/ground_truth/apply_facts.py`, kept).
-  Avatus (72,000,016) was refused by the tool (3.3 times the formula) and is
-  applied by hand: the wiki gives the same figure for 20 players.
+  minibosses and Avatus's 72,000,016, which the corrected creature formula (main, #229/#230) now
+  matches; applied to the data by `tools/ground_truth/apply_facts.py`, kept).
 * **RaidCore** (`Encounters/DS`, archived on GitHub): the timers (Disconnect 41 /
   60 / 85 s, the pillar sequences at 70 and 30 %, Gloomclaw's Rupture 35 s then 39-43,
   shield thresholds 100/85/65/45/25/16, the Lattice's 576 s, Avatus's 26 s / 37 s and
@@ -165,4 +164,4 @@ Filed (`enhancement`): #256 the pairs' own mechanics; #257 minibosses and trash 
 Level 2; #258 geometry from the map and the action-bar menu; #259 unbuilt boss
 mechanics; #260 Level 3 (simulator strategy and tuning). Client test: #261. Related:
 #169 (tuning kept per encounter), #171, #212 (simulator follow-ups), #230 (retail
-health against the formula: Avatus is 3.3 times it), #209 (action bars).
+health against the formula: fixed on main; Avatus matches now), #209 (action bars).
