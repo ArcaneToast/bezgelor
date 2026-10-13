@@ -733,9 +733,9 @@ Coverage by kind of event (an event belongs to the first definition file that na
 | events | event rows | objectives | handled generically | scripted | no event row | not handled |
 |---|---:|---:|---:|---:|---:|---:|
 | battleground_arena | 7 | 26 | 3 | 18 | 0 | 5 |
-| dungeon | 7 | 223 | 103 | 86 | 0 | 34 |
+| dungeon | 8 | 346 | 130 | 87 | 0 | 129 |
 | expedition | 2 | 51 | 31 | 1 | 0 | 19 |
-| no_definition | 547 | 3270 | 1035 | 0 | 0 | 2235 |
+| no_definition | 546 | 3147 | 1008 | 0 | 0 | 2139 |
 | no_event_row | 16 | 93 | 0 | 0 | 93 | 0 |
 | open_world | 10 | 40 | 36 | 0 | 0 | 4 |
 
@@ -746,7 +746,7 @@ Coverage by kind of event (an event belongs to the first definition file that na
 | 2 | CollectItem | hypothesis | 6 | 0% | 0 | `BezgelorWorld.PublicEvent.credit/4` |
 | 3 | ActivateTargetGroup | established | 253 | 93% | 0 | `BezgelorWorld.PublicEvent.credit/4`, `BezgelorWorld.Zone.PublicEvents.creature_used/5` |
 | 4 | ActivateTargetGroupChecklist | established | 102 | 88% | 0 | `BezgelorWorld.PublicEvent.credit/4`, `BezgelorWorld.ClientObjectiveDisplay` |
-| 5 | Script | established | 1068 | 0% | 78 | `BezgelorWorld.PublicEvent.advance/5`, `BezgelorWorld.Zone.PublicEvents.script_op/5` +1 |
+| 5 | Script | established | 1068 | 0% | 79 | `BezgelorWorld.PublicEvent.advance/5`, `BezgelorWorld.Zone.PublicEvents.script_op/5` +1 |
 | 6 | ParticipantsInTriggerVolume | established | 245 | 67% | 0 | `BezgelorWorld.PublicEvent.tick/3`, `BezgelorWorld.Zone.PublicEvents.presence/2` |
 | 7 | InteractDepot | established | 45 | 93% | 0 | `BezgelorWorld.PublicEvent.credit/4`, `BezgelorWorld.Zone.PublicEvents.creature_used/5` |
 | 8 | KillEventObjectiveUnit | probable | 268 | 2% | 0 | `BezgelorWorld.PublicEvent.unit_killed/6`, `BezgelorWorld.PublicEvent.add_unit/4` +1 |
@@ -846,7 +846,7 @@ Every type's used columns have an entry in the registry (with the data's statist
 | 1 | KillEventUnit | 23 of 26 | 0 | 748, 789, 965, 984, 1053, 1054, 1055, 1056 |
 | 3 | ActivateTargetGroup | 15 of 253 | 0 | 407, 528, 529, 530, 531, 536, 537, 538 |
 | 4 | ActivateTargetGroupChecklist | 6 of 102 | 0 | 403, 404, 2504, 2522, 2523, 3079 |
-| 5 | Script | 969 of 1068 | 0 | 35, 36, 41, 42, 43, 44, 54, 60 |
+| 5 | Script | 968 of 1068 | 0 | 35, 36, 41, 42, 43, 44, 54, 60 |
 | 6 | ParticipantsInTriggerVolume | 80 of 245 | 0 | 267, 790, 1273, 1438, 1456, 1489, 1585, 1615 |
 | 8 | KillEventObjectiveUnit | 257 of 268 | 0 | 13, 37, 53, 179, 185, 194, 202, 218 |
 | 9 | ScriptWithoutCount | 126 of 132 | 0 | 275, 309, 392, 395, 396, 397, 489, 814 |
