@@ -8,13 +8,13 @@ This page compares what Bezgelor holds with the facts harvested from archived re
 
 | What | Count |
 |---|---:|
-| creatures in scope | 5,216 |
-| creatures with a fact | 2,628 |
-| creatures in scope with no name in our texts (cannot be matched) | 9 |
+| creatures in scope | 5,258 |
+| creatures with a fact | 2,656 |
+| creatures in scope with no name in our texts (cannot be matched) | 15 |
 | built-instance bosses and minibosses | 427 |
 | of those, with a fact | 316 |
-| built-instance creatures in scope | 1,701 |
-| built-instance creatures with a fact | 895 |
+| built-instance creatures in scope | 1,743 |
+| built-instance creatures with a fact | 923 |
 | vendors in scope (vendor_inventories.json) | 92 |
 | vendors with retail stock | 78 |
 | all vendors in vendor_inventories.json | 881 |
@@ -27,22 +27,22 @@ This page compares what Bezgelor holds with the facts harvested from archived re
 
 Scope of this pass: every creature spawned in Northern Wilds, Algoroc, Celestion, Everstar Grove, Crimson Isle, Levian Bay and Whitevale, every creature of a built instance, the vendors among them, and the quests of those zones. "Items our data touches" are the items in the stock of those vendors, the junk, material and meat pools of those creatures, and the reward items of those quests. Pages not yet fetched count as **no source**; the harvest is resumable (`tools/ground_truth/harvest.py`).
 
-The ids in the facts are the client's: ability rows: 7,568; ability spell ids that exist in Spell4: 7,566; ability names equal to the Spell4Base name: 7,527; distinct item ids in drops, stock and rewards: 9,857; of those, ids that exist in Item2: 9,857.
+The ids in the facts are the client's: ability rows: 7,651; ability spell ids that exist in Spell4: 7,649; ability names equal to the Spell4Base name: 7,610; distinct item ids in drops, stock and rewards: 9,857; of those, ids that exist in Item2: 9,857.
 
 ## Summary by area
 
 | Area | confirmed | contradicted | filled | no source |
 |---|---:|---:|---:|---:|
-| creature level | 2351 | 94 | 59 | 2712 |
-| creature health | 1878 | 608 | 0 | 2730 |
-| creature abilities | 79 | 54 | 1569 | 3514 |
-| creature health vs retail capture | 2242 | 15 | 0 | 2959 |
+| creature level | 2378 | 95 | 59 | 2726 |
+| creature health | 1892 | 622 | 0 | 2744 |
+| creature abilities | 77 | 50 | 1597 | 3534 |
+| creature health vs retail capture | 2242 | 15 | 0 | 3001 |
 | guide numbers (Dulfy, patch notes) | 12 | 12 | 30 | 0 |
-| instance creature level | 811 | 3 | 3 | 884 |
-| instance creature health | 484 | 329 | 0 | 888 |
-| instance creature abilities | 79 | 54 | 686 | 882 |
+| instance creature level | 838 | 4 | 3 | 898 |
+| instance creature health | 498 | 343 | 0 | 902 |
+| instance creature abilities | 77 | 50 | 714 | 902 |
 | vendor stock | 9 | 56 | 13 | 14 |
-| drop pools | 21 | 748 | 446 | 4001 |
+| drop pools | 22 | 748 | 446 | 4042 |
 | quest level | 652 | 2 | 0 | 145 |
 | quest minimum level | 652 | 2 | 0 | 145 |
 | quest giver | 537 | 2 | 50 | 210 |
@@ -76,15 +76,15 @@ The server gives a creature `CreatureProperties.max_health(creature, level)` and
 
 ## Health: the formula against the archive (Jabbithole)
 
-3060 comparisons at the source's own levels; median ratio ours/retail 1.000; 2404 within 1.5%.
+3089 comparisons at the source's own levels; median ratio ours/retail 1.000; 2418 within 1.5%.
 
 | Level band | comparisons | median ours/retail |
 |---|---:|---:|
-| 1-10 | 1010 | 1.0 |
+| 1-10 | 1012 | 1.0 |
 | 11-20 | 439 | 1.0 |
-| 21-30 | 888 | 1.0 |
+| 21-30 | 913 | 1.0 |
 | 31-40 | 154 | 1.0 |
-| 41-50 | 521 | 1.0 |
+| 41-50 | 523 | 1.0 |
 | 51-60 | 45 | 1.0 |
 | 61-70 | 2 | 1.0 |
 | 71-80 | 1 | 0.501 |
@@ -93,9 +93,9 @@ By the game version each page records (its era):
 
 | Where | Jabbithole version | confirmed | contradicted |
 |---|---:|---:|---:|
-| built instance | Drop 3 | 7 | 3 |
-| built instance | Drop 4 | 29 | 18 |
-| built instance | Drop 5 | 403 | 294 |
+| built instance | Drop 3 | 11 | 3 |
+| built instance | Drop 4 | 31 | 22 |
+| built instance | Drop 5 | 411 | 304 |
 | built instance | launch | 9 | 7 |
 | built instance | live | 35 | 6 |
 | built instance | open beta | 1 | 1 |
@@ -113,7 +113,7 @@ Tracked in [#230](https://github.com/jrimmer/bezgelor/issues/230) (health) and [
 
 ### Health contradicted
 
-329 contradicted.
+343 contradicted.
 
 | Creature | Instance | Level (retail) | Ours at that level | Retail health | Era (Jabbithole version) |
 |---|---:|---:|---:|---:|---:|
@@ -178,28 +178,27 @@ Tracked in [#230](https://github.com/jrimmer/bezgelor/issues/230) (health) and [
 | Redmoon Prisoner (24907) | skullcano | 50-50 | 185,666 | 180,778 | Drop 5 |
 | Redmoon Jailor (24908) | skullcano | 50-50 | 390,130 | 325,066 | Drop 5 |
 
-... 269 more in the JSON.
+... 283 more in the JSON.
 
 ### Level contradicted
 
-3 contradicted.
+4 contradicted.
 
 | Creature | Instance | Ours | Retail |
 |---|---:|---:|---:|
 | Merchant Andus (24192) | crimelords-of-whitevale | [40, 50] | 27-27 |
 | Quartermaster Hillary (24194) | crimelords-of-whitevale | [40, 50] | 27-27 |
+| Rootbrute Deathcap (25961) | war-of-the-wilds | [25, 50] | 4-5 |
 | Foreman Krause (29468) | outpost-m-13 | [14] | 13-13 |
 
 ### Abilities in the source that our encounter data lacks
 
-54 contradicted.
+50 contradicted.
 
 | Creature | Instance | Retail abilities not in ours |
 |---|---:|---:|
 | Quartermaster Gruh'ar (24490) | skullcano | Dead Eye |
 | Quartermaster Gruh'ar (24896) | skullcano | Dead Eye, Debilitating Fusillade |
-| Panzera (25710) | war-of-the-wilds | Leap, Plasma Whip, Whirlwind |
-| Lord Hoarfrost (25967) | war-of-the-wilds | Pound, Rock Throw, Swipe |
 | Kraggar the Earth-Render (26732) | world-bosses | Crush, Earth Shocks, Granite Club, Kraggar Bonus Damage, Landslide, Maelstrom, Smash, Strain Bomb |
 | Maelstrom Authority (30497) | datascape | Maelstrom Bolt |
 | Megalith (30499) | datascape | Pound, Rock Pillar Explosion |
@@ -224,8 +223,6 @@ Tracked in [#230](https://github.com/jrimmer/bezgelor/issues/230) (health) and [
 | Datascape (48907) | datascape | Spell Name Missing |
 | Experiment X-89 (49198) | genetic-archives | Deadly Bite, Forceful Smash |
 | Abstract Augmentation Algorithm (49985) | datascape | Data Deconstruction |
-| Panzera (52436) | war-of-the-wilds | Leap, Plasma Whip, Whirlwind |
-| Lord Hoarfrost (52497) | war-of-the-wilds | Pound, Rock Throw, Swipe |
 | Fleshmonger Vratorg (52964) | genetic-archives | Bite |
 | Terax Blightweaver (52968) | genetic-archives | Vile Bolt |
 | Kuralak the Defiler (52969) | genetic-archives | Corruption Shock |
@@ -387,7 +384,7 @@ Our vendor stock is generated (a guess, [#213](https://github.com/jrimmer/bezgel
 
 ## Drops
 
-1215 creatures have a retail drop list (76,860 items in all). For those, the share of recorded drops our pools can produce: 27% (junk, materials, meat), a further 2% are gear a level-based pool covers, 71% are items no pool of ours produces (quest items, path items, schematics, and so on).
+1216 creatures have a retail drop list (76,862 items in all). For those, the share of recorded drops our pools can produce: 27% (junk, materials, meat), a further 2% are gear a level-based pool covers, 71% are items no pool of ours produces (quest items, path items, schematics, and so on).
 
 ### Relative weights: what the recorded drops were made of
 
@@ -395,7 +392,7 @@ Per loot tier (Creature2Difficulty rank and group size, as `BezgelorWorld.Loot.P
 
 | Tier | creatures | recorded drops | junk (retail / ours) | material | sign | gear | other (retail) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| minor | 189 | 432897 | 37% / 70% | 9% / 26% | 4% / 2% | 0% / 2% | 49% |
+| minor | 190 | 432978 | 37% / 70% | 9% / 26% | 4% / 2% | 0% / 2% | 49% |
 | standard | 351 | 1046656 | 29% / 67% | 14% / 26% | 4% / 2% | 1% / 5% | 53% |
 | elite | 182 | 256018 | 21% / 56% | 18% / 33% | 6% / 3% | 1% / 8% | 54% |
 | prime | 31 | 25938 | 16% / 38% | 32% / 29% | 9% / 4% | 2% / 29% | 40% |
