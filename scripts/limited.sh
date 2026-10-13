@@ -58,6 +58,16 @@ if [ "${1:-}" = "--status" ]; then
   exit 0
 fi
 
+# A timeout spec (60m, 2h, 7200s, 7200) in minutes.
+limit_minutes() {
+  case "$1" in
+    *h) echo $(( ${1%h} * 60 )) ;;
+    *m) echo "${1%m}" ;;
+    *s) echo $(( ${1%s} / 60 )) ;;
+    *) echo $(( $1 / 60 )) ;;
+  esac
+}
+
 # Room for one more heavy job beside the ones already running?
 room() {
   local avail_kb load
@@ -91,6 +101,9 @@ if [ "${LIMIT_HEAVY:-0}" = "1" ] && [ -z "${LIMIT_SLOT_HELD:-}" ]; then
     # a last resort.
     for n in 2 $(seq 4 "${LIMIT_SLOTS:-3}") 1 3; do
       [ "$n" -le "${LIMIT_SLOTS:-3}" ] || continue
+      # A long job (timeout over 90 minutes) never takes slot 1: other sessions
+      # queue only there, and a multi-hour run would block them for hours.
+      [ "$n" = 1 ] && [ "$(limit_minutes "${LIMIT_TIMEOUT:-60m}")" -gt 90 ] && continue
       [ "$n" = 1 ] || room || continue
       exec {slot_fd}>>"$(slot_file "$n")"
       if flock -n "$slot_fd"; then
