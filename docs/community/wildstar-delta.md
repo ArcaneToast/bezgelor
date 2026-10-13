@@ -31,8 +31,8 @@ Data records: **reference 374, derived 10105, guess 1994** (12473 records).
 | Economy and items | 1 | 2 | 5 | 18 / 157 |
 | Combat and classes | 0 | 0 | 0 | 17 / 117 |
 | Social | 0 | 0 | 0 | 12 / 93 |
-| Server and tooling | 0 | 0 | 0 | 57 / 191 |
-| **All** | 374 | 10105 | 1994 | 188 / 1079 |
+| Server and tooling | 0 | 0 | 0 | 60 / 206 |
+| **All** | 374 | 10105 | 1994 | 191 / 1094 |
 
 ## Instances and bosses
 
@@ -2544,7 +2544,7 @@ Guesses (2 of 3 records; reference 1, derived 0, guess 2):
 
 ### Chosen in code
 
-191 entries in the designed-values register: 57 guess or to tune, 130 designed with a stated basis, 1 deviations from NexusForever, 3 taken from the client.
+206 entries in the designed-values register: 60 guess or to tune, 142 designed with a stated basis, 1 deviations from NexusForever, 3 taken from the client.
 
 **Account security: 2-Step Verification (#21)**: 12 entries, 1 guess or to tune.
 
@@ -2589,6 +2589,12 @@ Guesses (2 of 3 records; reference 1, derived 0, guess 2):
 * Speed anti-cheat (basis unknown (checked against no client data))
 
 **Observability (F9)**: 7 entries, 0 guess or to tune.
+
+**Player bug reports (`!bug`, the client windows, the br tracker)**: 15 entries, 3 guess or to tune.
+
+* Rate limit per account (designed, to tune)
+* ClientReportBug field order (guess, check in the client test)
+* ClientIncidentReport (Report Player) (guess (numbers), designed (no action yet))
 
 **Protogames Academy (dungeon, Level 1 and 2)**: 21 entries, 13 guess or to tune.
 

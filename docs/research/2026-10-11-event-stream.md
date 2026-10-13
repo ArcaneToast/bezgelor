@@ -183,6 +183,7 @@ in a player's own view and export; "staff" types never do.
 | `social.emote` | social | 1 | creature | player | An emote aimed at a creature. `emote_id`. |
 | `social.mute` | social | 1 |  | staff | A character was muted. `by`, `duration_s`, `reason`. |
 | `social.unmute` | social | 1 |  | staff | A mute was lifted. `by`. |
+| `player.reported` | social | 1 |  | staff | A player used the client's Report Player window (ClientIncidentReport). `reason` (spam, bot, cheat, afk), `source`, `target_character_id`, `ignore`. |
 | `public_event.joined` | content | 1 | public_event | player | A character joined a public event. |
 | `public_event.finished` | content | 1 | public_event | player | A public event ended for a character. `tier` (medal 0-3), `outcome`. |
 | `challenge.completed` | content | 1 | challenge | player | A challenge was completed. `tier` (medal), `first_gold`. |
@@ -243,6 +244,12 @@ in a player's own view and export; "staff" types never do.
 | `packet.unhandled` | system | 1 |  | staff | A client message with no handler. `opcode`, `server`. |
 | `admin.action` | system | 1 |  | staff | A portal admin action (the audit log's twin). `action`, `target_type`, `target_id`; the actor account is the admin. |
 | `gm.command` | system | 1 |  | staff | A GM chat command was run. `command` (the verb only), `allowed`. |
+| `bug.reported` | system | 1 | bug_report | player | A player filed a bug report. `source` (chat, client_window), `area`, `quest_id`, `length` (never the text). |
+| `bug.cancelled` | system | 1 |  | staff | A `!bug` conversation ended without a report. `reason` (cancelled, expired), `step`. |
+| `bug.refused` | system | 1 |  | staff | A bug report was refused. `source`, `reason` (rate_limited, too_soon, empty, too_long). |
+| `bug.filed` | system | 1 | bug_report | staff | The sync job created a bead for a report. `bead_id`, `area`. |
+| `bug.status_changed` | system | 1 | bug_report | player | A report's status changed with its bead. `from`, `to`, `bead_id`. |
+| `bug.reply_sent` | system | 1 | bug_report | player | The player was mailed the reply to a report. `status`, `mail_id`. |
 | `zone.population` | system | 2 |  | staff | Per zone instance, sampled every 10 s by F9's poller. |
 | `world.online` | system | 2 |  | staff | Players online and running zone instances. |
 | `connection.queues` | system | 2 |  | staff | World connection send queues (mailbox lengths). |

@@ -154,6 +154,8 @@ counts are `%{count: n}`; durations are native time units (convert with
 | `[:bezgelor, :pvp, :death / :wave]` | `count` (the wave: players brought back) | `match_id`, `killed_by_player` (`Zone.PvpHooks`) |
 | `[:bezgelor, :alert, :raised / :cleared]` | `count` | `rule`, `severity` |
 | `[:bezgelor, :logging, :level_set]` | `count`, `modules` | `subsystem`, `level` |
+| `[:bezgelor, :bug, :reported / :cancelled / :refused / :filed / :status_changed / :reply_sent]` (stream) | `count` (+ `length` for reported) | `bug_report_id`, `source`, `area`, `quest_id`, `reason`, `bead_id`, `from`, `to` (never the text; `docs/design/bug-reports.md`) |
+| `[:bezgelor, :bug, :sync]` | `count`, `filed`, `adopted`, `changed`, `mailed`, `mail_failed`, `duration_ms` | (none) (`BugReport.Sync.run/1`, every 5 minutes in dev) |
 
 Normalised in F9: `[:bezgelor, :pets, :summon]` is now `[:bezgelor, :pet, :summon]`
 (features are singular). Nothing else needed renaming; the event-name lint test

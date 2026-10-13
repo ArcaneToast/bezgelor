@@ -19,7 +19,7 @@ defmodule BezgelorProtocol.Handler.CastSpellHandler do
   """
 
   @behaviour BezgelorProtocol.Handler
-  @compile {:no_warn_undefined, [BezgelorWorld.Zone.Instance]}
+  @compile {:no_warn_undefined, [BezgelorWorld.Zone.Instance, BezgelorWorld.BugReport.Activity]}
 
   alias BezgelorProtocol.{Opcode, PacketReader}
   alias BezgelorWorld.Zone.Instance, as: ZoneInstance
@@ -95,6 +95,9 @@ defmodule BezgelorProtocol.Handler.CastSpellHandler do
         spell4_base_id: base,
         target: cast.target_id
       })
+
+      # The last casts, for a bug report's context (BezgelorWorld.BugReport.Activity).
+      BezgelorWorld.BugReport.Activity.cast(session[:character_id], base, cast.target_id)
 
       ZoneInstance.cast_spell({world_id, session[:instance_id] || 1}, guid, %{
         spell4_base_id: base,

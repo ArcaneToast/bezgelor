@@ -291,6 +291,9 @@ defmodule Bezgelor.Events.Taxonomy do
     {:social_mute, "social.mute", :social, :event,
      visibility: :admin, doc: "A character was muted. `by`, `duration_s`, `reason`."},
     {:social_unmute, "social.unmute", :social, :event, visibility: :admin, doc: "A mute was lifted. `by`."},
+    {:player_reported, "player.reported", :social, :event,
+     visibility: :admin,
+     doc: "A player used the client's Report Player window (ClientIncidentReport). `reason` (spam, bot, cheat, afk), `source`, `target_character_id`, `ignore`."},
 
     # ---- content -------------------------------------------------------------------------
     {:public_event_joined, "public_event.joined", :content, :event,
@@ -475,6 +478,21 @@ defmodule Bezgelor.Events.Taxonomy do
      doc: "A portal admin action (the audit log's twin). `action`, `target_type`, `target_id`; the actor account is the admin."},
     {:gm_command, "gm.command", :system, :event,
      visibility: :admin, doc: "A GM chat command was run. `command` (the verb only), `allowed`."},
+
+    # ---- player bug reports (BezgelorWorld.BugReport; docs/design/bug-reports.md) ----------
+    {:bug_reported, "bug.reported", :system, :event,
+     subject: :bug_report,
+     doc: "A player filed a bug report. `source` (chat, client_window), `area`, `quest_id`, `length` (never the text)."},
+    {:bug_cancelled, "bug.cancelled", :system, :event,
+     visibility: :admin, doc: "A `!bug` conversation ended without a report. `reason` (cancelled, expired), `step`."},
+    {:bug_refused, "bug.refused", :system, :event,
+     visibility: :admin, doc: "A bug report was refused. `source`, `reason` (rate_limited, too_soon, empty, too_long)."},
+    {:bug_filed, "bug.filed", :system, :event,
+     visibility: :admin, subject: :bug_report, doc: "The sync job created a bead for a report. `bead_id`, `area`."},
+    {:bug_status_changed, "bug.status_changed", :system, :event,
+     subject: :bug_report, doc: "A report's status changed with its bead. `from`, `to`, `bead_id`."},
+    {:bug_reply_sent, "bug.reply_sent", :system, :event,
+     subject: :bug_report, doc: "The player was mailed the reply to a report. `status`, `mail_id`."},
 
     # ---- system (per-minute performance rollups; same names as F9's polled events) -------
     {:zone_population, "zone.population", :system, :rollup,

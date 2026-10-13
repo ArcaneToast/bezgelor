@@ -1,0 +1,145 @@
+defmodule BezgelorWorld.BugReport.Reports do
+  @moduledoc """
+  Filing a bug report (docs/design/bug-reports.md): the one place that both doors, the `!bug`
+  conversation and the client's Report a Bug window, go through.
+
+  `file/3` checks the rate limit, captures the context (`BezgelorWorld.BugReport.Context`),
+  stores the report (`BezgelorDb.BugReports`), emits `bug.reported` and logs it. It never calls
+  the `br` tracker: the sync job picks the report up later (`BezgelorWorld.BugReport.Sync`).
+
+  ## Rate limit (designed values)
+
+  Per account, counted from the stored reports so it survives restarts and several
+  characters:
+
+  * at least `min_gap_s` seconds between two reports (default 30);
+  * at most `max_per_hour` reports in any hour (default 5).
+
+  Both are `config :bezgelor_world, :bug_reports, min_gap_s: .., max_per_hour: ..`.
+  """
+
+  alias BezgelorDb.BugReports
+  alias BezgelorDb.Schema.BugReport
+  alias BezgelorWorld.BugReport.Context
+
+  require Logger
+
+  @default_min_gap_s 30
+  @default_max_per_hour 5
+
+  @doc "The rate limit in force: `%{min_gap_s: .., max_per_hour: ..}`."
+  @spec limits() :: %{min_gap_s: pos_integer(), max_per_hour: pos_integer()}
+  def limits do
+    config = Application.get_env(:bezgelor_world, :bug_reports, [])
+
+    %{
+      min_gap_s: Keyword.get(config, :min_gap_s, @default_min_gap_s),
+      max_per_hour: Keyword.get(config, :max_per_hour, @default_max_per_hour)
+    }
+  end
+
+  @doc """
+  Check whether an account may file a report now: `:ok` or `{:error, :too_soon | :rate_limited}`.
+  """
+  @spec check_rate(integer(), DateTime.t()) :: :ok | {:error, :too_soon | :rate_limited}
+  def check_rate(account_id, now \\ DateTime.utc_now()) do
+    %{min_gap_s: gap, max_per_hour: per_hour} = limits()
+
+    cond do
+      BugReports.count_since(account_id, DateTime.add(now, -3600, :second)) >= per_hour -> {:error, :rate_limited}
+      too_soon?(BugReports.last_filed_at(account_id), now, gap) -> {:error, :too_soon}
+      true -> :ok
+    end
+  end
+
+  defp too_soon?(nil, _now, _gap), do: false
+  defp too_soon?(last, now, gap), do: DateTime.diff(now, last, :second) < gap
+
+  @doc """
+  File a report for the player whose connection session is `session`.
+
+  `attrs` (atom keys): `:source` (`"chat"` or `"client_window"`), `:area`, `:issue`,
+  `:subcategory_id`, `:quest_id`, `:target_creature_id`, `:ability_id`, `:description`.
+  Returns `{:ok, report}` or `{:error, :too_soon | :rate_limited | :empty | :too_long | :no_account}`.
+  """
+  @spec file(map(), map(), keyword()) :: {:ok, BugReport.t()} | {:error, atom()}
+  def file(session, attrs, opts \\ []) do
+    account_id = session[:account_id]
+    source = Map.get(attrs, :source, "chat")
+    description = attrs |> Map.get(:description, "") |> to_string() |> String.trim()
+
+    with :ok <- check_account(account_id),
+         :ok <- check_text(description, attrs),
+         :ok <- check_rate(account_id, Keyword.get(opts, :now, DateTime.utc_now())) do
+      store(session, attrs, source, description, opts)
+    else
+      {:error, reason} = error ->
+        Logger.warning("[BugReport] report refused: #{reason}")
+
+        Bezgelor.Events.emit(:bug_refused, %{
+          account_id: account_id,
+          character_id: session[:character_id],
+          source: source,
+          reason: reason
+        })
+
+        error
+    end
+  end
+
+  defp check_account(account_id) when is_integer(account_id), do: :ok
+  defp check_account(_), do: {:error, :no_account}
+
+  defp check_text(description, attrs) do
+    cond do
+      String.length(description) > BugReport.max_description() -> {:error, :too_long}
+      description == "" and !(attrs[:quest_id] || attrs[:issue] || attrs[:subcategory_id]) -> {:error, :empty}
+      true -> :ok
+    end
+  end
+
+  defp store(session, attrs, source, description, opts) do
+    context = Keyword.get_lazy(opts, :context, fn -> Context.capture(session, quest_id: attrs[:quest_id], ability_id: attrs[:ability_id]) end)
+
+    row = %{
+      account_id: session[:account_id],
+      character_id: session[:character_id],
+      character_name: session[:character_name],
+      source: source,
+      area: to_string(Map.get(attrs, :area, :other)),
+      issue: attrs[:issue] && to_string(attrs[:issue]),
+      subcategory_id: attrs[:subcategory_id],
+      quest_id: attrs[:quest_id],
+      target_creature_id: attrs[:target_creature_id] || get_in(context, ["target", "creature_id"]),
+      ability_id: attrs[:ability_id],
+      description: description,
+      world_id: session[:world_id],
+      zone_id: get_in(context, ["world", "zone_id"]) || session[:zone_id],
+      context: context
+    }
+
+    case BugReports.create(row) do
+      {:ok, report} ->
+        Logger.info(
+          "[BugReport] report #{report.id} filed (#{source}, #{report.area}" <>
+            if(report.quest_id, do: ", quest #{report.quest_id}", else: "") <> ")"
+        )
+
+        Bezgelor.Events.emit(:bug_reported, %{
+          account_id: report.account_id,
+          character_id: report.character_id,
+          bug_report_id: report.id,
+          source: source,
+          area: report.area,
+          quest_id: report.quest_id,
+          length: String.length(description)
+        })
+
+        {:ok, report}
+
+      {:error, changeset} ->
+        Logger.warning("[BugReport] report could not be stored: #{inspect(changeset.errors)}")
+        {:error, :invalid}
+    end
+  end
+end

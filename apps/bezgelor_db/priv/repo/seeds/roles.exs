@@ -118,6 +118,9 @@ roles_config = [
       "stream.view",
       # Player-to-player trade log
       "trades.view",
+      # Player bug reports
+      "bugs.view",
+      "bugs.manage",
       # The storefront
       "store.view",
       "store.manage",

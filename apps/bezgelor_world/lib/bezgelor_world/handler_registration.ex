@@ -67,6 +67,9 @@ defmodule BezgelorWorld.HandlerRegistration do
     # Chat (NexusForever ClientChatHandler: ! commands, local and zone channels;
     # emotes are BezgelorProtocol.Handler.EmoteHandler)
     {:client_chat, ClientChatHandler},
+    # The client's Report a Bug and Report Player windows (BezgelorWorld.BugReport)
+    {:client_report_bug, BezgelorWorld.Handler.BugReportHandler.Window},
+    {:client_incident_report, BezgelorWorld.Handler.BugReportHandler.Incident},
     # Inventory (NexusForever Handler/Item)
     {:client_item_move, ItemMoveHandler},
     {:client_item_split, ItemSplitHandler},
