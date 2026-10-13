@@ -320,6 +320,54 @@ defmodule BezgelorPortalWeb.PublicPagesTest do
     end
   end
 
+  describe "accessibility and no-JavaScript" do
+    test "the menu buttons are labelled and report their state; the navs have names", %{conn: conn} do
+      for path <- ~w(/ /features /download /community/docs) do
+        html = conn |> get(path) |> html_response(200)
+        assert html =~ ~s(aria-label="Open menu"), path
+        assert html =~ ~s(aria-label="Close menu"), path
+        assert html =~ ~s(aria-expanded="false"), path
+        assert html =~ ~s(aria-controls="mobile-menu"), path
+        assert html =~ ~s(aria-label="Main"), path
+        assert html =~ ~s(aria-label="Footer"), path
+        assert html =~ ~s(aria-label="Mobile"), path
+        # the mobile menu opens through :target without JavaScript
+        assert html =~ ~s(href="#mobile-menu"), path
+        # footer headings are real headings, in order after the page's own
+        assert html =~ "<h2>Legal</h2>", path
+        refute html =~ "<h4>", path
+        # contrast: nothing set in white at 40 per cent
+        refute html =~ "text-white/40", path
+      end
+    end
+
+    test "decorative emoji and icons are hidden from screen readers", %{conn: conn} do
+      html = conn |> get("/features") |> html_response(200)
+      refute html =~ ~r/<span class="[^"]*">\s*(⚔️|🔫|🛡️|🔧|✨|💚)\s*<\/span>/u
+      assert html =~ ~s(aria-hidden="true")
+    end
+
+    test "the page marks itself as JavaScript-enabled and the CSS hides animated content only then" do
+      layout =
+        Path.expand("../../../lib/bezgelor_portal_web/components/layouts/root.html.heex", __DIR__) |> File.read!()
+
+      assert layout =~ ~S|document.documentElement.classList.add("js")|
+
+      css = Path.expand("../../../assets/css/app.css", __DIR__) |> File.read!()
+      assert css =~ ".js .animate-on-scroll {"
+      assert css =~ ".js .stagger-children > * {"
+      refute css =~ ~r/^\.animate-on-scroll \{/m
+      refute css =~ ~r/^\.stagger-children > \* \{/m
+      assert css =~ "prefers-reduced-motion: reduce"
+    end
+
+    test "app.js closes the menu on Escape" do
+      js = Path.expand("../../../assets/js/app.js", __DIR__) |> File.read!()
+      assert js =~ "e.key === 'Escape'"
+      assert js =~ "aria-expanded"
+    end
+  end
+
   defp all_listed do
     InstanceCatalog.dungeons() ++ InstanceCatalog.adventures() ++ InstanceCatalog.expeditions() ++ InstanceCatalog.raids()
   end
