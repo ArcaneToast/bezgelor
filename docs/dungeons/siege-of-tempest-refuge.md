@@ -830,12 +830,39 @@ generator on arrival). Creature ids are in the table below (tag "Galeras Adventu
   https://mein-mmo.de/en/wildstar-thinks-olympic-gold-is-not-everything,12716).
   Achievement category 85 (derived).
 
+## Implementation status (2026-10-13)
+
+Built to **Level 2** (`docs/research/2026-10-13-siege-of-tempest-refuge.md`; client test #295, leftovers #296-#298; data and generator:
+`siege-of-tempest-refuge.json`, `tools/research/siege.py`; the choices: `docs/design/designed-values.md`, "The Siege of Tempest Refuge").
+
+**What the tables settled that this document had as open questions (derived).** The anchors give the geography: the generator (WorldLocation2 16199 and
+QuestDirectionEntry 3690), **a second generator at Skywatch** (QuestDirectionEntry 3691, which the guides' "first generator" implies), three groups of three
+anchors in "Western Siege" (4122) and two in "Eastern Siege" (4127), five anchors beside each generator (44031-44035, 44036-44040), the start at Kit Brinny's
+place (49783). The creature table gives the troopers' tree (Spell4 34372-34395: Vanguard, Commando, Grenadier, then Engineer or Shock Troop, Sniper or
+Demolitionist, Pyro or Medic), the Rally Points (30713 / 30714: the flags), the turrets, the generator, the Saboteur's charge. The divisions' objectives are in the
+order of their ids: four waves (two of them 30 s "Avoid" windows in most divisions) and the boss.
+
+| Part | Level | What stops it there |
+|---|---|---|
+| Entry (`!instance enter 1233`, Sim Core 51593 in Whitevale), start at Kit Brinny's place, no lockout | 1 | the start is an anchor beside the intro NPC (guess) |
+| The adventure (the side, Position Your Troops, five rounds, the regroup, the finale, the debriefing, the bridge and the second generator, medals) | 2 | lanes, flags and wave sizes are our reading of the anchors and the guides (guess) |
+| The defence (troopers and their classes, turrets, tanks, saboteurs and bombs, Bunker Busters, integrity, morale, fatigue) | 2 | every number is a guess (#297) |
+| The 26 bosses with the kits of their archived pages and the client's spells | 2 | cadences and thresholds are guesses; position switch, tether and overcharge not built (#296) |
+| Trash (22 attacker kits, helpers, mines) | 2 | cadences are guesses |
+| Medals | 2 | gold above 90 percent (veteran 95), silver while the first generator stands, bronze: three held objectives (guess that 5231-5233 are the medals) |
+| Loot (group boss tier) | 1 | no dungeon tables exist in the client; Catalog data is #217 |
+| Veteran | 2 | health from the archived veteran pages; the Dominion units have no veteran rows |
+
+Not built (labelled in the data, filed): the position switch of Face in the Crowd, the Shadow Mine's tether, the Overcharge boost, no resurrection during boss
+fights (#296); the ending vignette (Creature2 47087, 47093, 47109, Friendly Fire 45737), the rookie challenge (5196 / 5197), achievements (category 85), the
+Signal Repeater, whether being hit fails an "Avoid" window (#297).
+
 ## Open questions
 
-1. Flag positions, entrance lanes and the generator position (objectives carry no
-   anchors; walk the map).
-2. Wave compositions per division and timers between waves.
-3. Turret mechanics and the trooper upgrade tree costs.
+1. Flag positions, entrance lanes and the generator position: the generator is settled (16199); the entrances and flags are the anchors used as described above (#297).
+2. Wave compositions per division and timers between waves: the objectives give the kinds; sizes and lanes are designed (#297).
+3. Turret mechanics and the trooper upgrade tree costs: the tree is the training spells'; costs are none (a level-up is free once per regroup) (#297).
+4. The guides' boss health (264k, 153k, ...) is lower than the archived Drop 5 pages' (422k, 244k, ...): the pages are used.
 
 ## Appendix: other derived abilities
 

@@ -4925,6 +4925,116 @@ caravan survive (the guide page is not in the Wayback Machine, the research doc'
 - **Not built (filed): Path-gated actions, carrying, virtual items (#282); mechanics beyond the ability lists (#283); the Abandoned Mine, stills,
   hellfire flowers, veteran food, the resource bar, the rookie challenge (5187), achievements, a walking caravan (#284).** Status: open.
 
+## The Siege of Tempest Refuge (adventure, Level 1 and 2)
+
+Data and scripts: `siege-of-tempest-refuge.json` (written by `tools/research/siege.py` and its modules; `encounters`, `trash`, `spawns`, `adventure`),
+`public_event_dungeons.json` (events 173, 174, the 20 divisions 57-76, 78, 83, 84, 90, 91 and 204), `Scripts.SiegeOfTempestRefuge` (map script),
+`.Event` (one script per running division, on `Scripts.AdventureChain`), `.Troops`, `.Morale` and `.Defence` (pure functions), `.Training` (the level-up
+spells), `Script.Encounter` and `HycrestInsurrection.Mine` (mines and traps). Research: `docs/research/2026-10-13-siege-of-tempest-refuge.md`,
+`docs/dungeons/siege-of-tempest-refuge.md`. The client tables give the 28 events with their objectives, the 26 bosses and 40 other creatures with their
+descriptions, and every spell ("... - Galeras Adventure"). Archived Jabbithole pages (115 fetched for this work into `$XDG_DATA_HOME/bezgelor/re/ground-truth-cache`,
+never committed; `tools/research/siege_jh.py` keeps the facts and the citation) give the level 30 and 50 health and the ability lists. [ML] is the
+mmorpg-life guide, [GS] GameSkinny, [JH] Jabbithole. **Where the flags are, how big a wave is, how the troopers fight and every number of the defence
+are ours: no source publishes them (the doc's open questions 1 to 3).**
+
+- **The side is the first player's faction: an Exile group is attacked by the Dominion (events 173, divisions 57-66, debriefing 90, bridge 83), a
+  Dominion group by the Exile (174, 67-76, 91, 84).** Basis: derived (the texts of objectives 564 / 565 "Defeat waves of Dominion / Exile attackers"
+  and of the divisions' "Kill Dominion Rocket Troopers"; the table's `parentPublicEventId` is the other way round and the texts win). Where:
+  `adventure.sides`. Status: derived.
+- **Five rounds, five of the side's ten divisions at random, none twice.** Basis: reference ([ML]: five of ten per run; objective 564 counts 5). Where:
+  `adventure.rounds`, `pick_rounds/2`. Status: reference.
+- **A division is four waves and a boss in the order of the objective ids: Exterminate waves and the two 30 s "Avoid" windows (artillery barrage, land
+  mines), then the objective of the division's boss; the objectives 4468-4471 (added after launch) come with the first wave; "Survive Waves of
+  Enemies" (count 4) counts the four waves.** Basis: derived (ids, counts, texts, failure times), designed (the order of the steps: ids ascend with the
+  texts' order in every division). Where: `adventure.events`, `AdventureChain`. Status: designed.
+- **Wave sizes: six Rocket Troopers, Riflemen, Specialists or Shocktroopers, four Saboteurs or Snipers, one Assault Tank with two Enforcers, one Hellfire
+  Tank with two Riflemen, one Bunker Buster with two Bomb Guardians (credited: "the Bunker Buster and its Bomb Guardians"); a wave comes down the three
+  lanes in turn, deterministic per event and step; the boss through the middle lane; a Bunker Buster down the north or south lane.** Basis: reference
+  ([ML], [GS]: the middle lane for the boss, the unit types), guess (every size and the lane order). Where: `SIZES`, `ESCORT`, `lane_pattern` in
+  `siege_events.py`. Status: guess (#297).
+- **Lanes, flags and places.** The three entrances are the three groups of three WorldLocation2 anchors in "Western Siege" (4122: 38160-38162,
+  38163-38165, 38166-38168), the fallback's two the groups in "Eastern Siege" (4127: 38233-38235, 38236-38238); the generator is 16199; the
+  second generator is QuestDirectionEntry 3691 (48744, r 8, in Skywatch); the flags are 32 m from the generator toward each entrance; the troopers
+  stand on the five anchors beside the generator (44031-44035; at Skywatch 44036-44040); the start is Kit Brinny's place (49783); the bridge is 15788. The
+  names North, Mid and South follow the order of the anchors in z. Basis: derived (the anchors, their zones, the generators), guess (that the groups
+  are entrances and what the five anchors are; the flags). Where: `adventure.places`. Status: guess (#297).
+- **The attackers are spawned with faction 170 (Dominion) or 171 (Exile), hostile to the defenders' players (Faction2Relationship: 170 hostile to 167
+  Exile players, 171 to 166); the creature rows carry 171 on both sides, which is friendly to the Exile.** Basis: derived (Faction2Relationship 686,
+  687, 685, 771). Where: `spawns[].faction1`, `ATTACK_FACTION`. Status: derived.
+- **Boss health: the archived pages (Drop 5, 2016): Warbots and Berserkers 422,570 / 933,400; Tanks 271,050 / 1,191,950; Esper bosses 371,600 /
+  751,920; Elementalists 397,610 / 823,200; Stalkers 388,780 / 895,000; Engineers 400,460 / 925,430; Spellslingers 423,800 / 851,070; Sonic bosses
+  244,400 / 764,500; the A-team members 155,910 to 167,940 / 516,020 to 531,800.** The Exile bosses' own pages pool the two levels (a low and a high
+  health) or were archived once; their counterparts' single pages are used (the Warbots, Berserkers and Tanks agree to the digit). The guides' figures
+  ([ML]: Vizrek 264k, Aria 153k, Vermilius 250k, Moko 212k, Razios 243k, Decimus 265k) are earlier and lower; they are in the delta as
+  disagreements. Basis: reference (Jabbithole), guess (a veteran figure where none exists: none needed). Where: `tuning`. Status: reference (untuned:
+  Level 3, #298).
+- **Damage scale 0.08 on normal for the bosses, veteran untouched; the trash kits keep their damage.** Basis: #169 (the other dungeons). Status: designed.
+- **Trash health: the archived pages' figures at both difficulties (Rocket Trooper 62,320 / 85,980; Rifleman 29,072 / 67,730; Sniper 32,456 / 53,040; Saboteur
+  30,676 / 52,306; Specialist 69,780 / 129,300; Shocktrooper 48,940 / 93,490; Enforcer 63,220; Assault and Hellfire Tank 140,860 / 286,180; Bunker Buster 388,230 /
+  884,800; Bomb Guardian 29,072 / 67,730; the probes, tunnellers, turrets and bots from their own pages), the Dominion page for both sides.** The formula
+  gives these rows far less (a Dominion Enforcer 11,015 against 63,220: the ground-truth reconciliation lists them), so `tuning` states the retail figure.
+  The Exile pages pool the two levels or were archived once; the Dominion pages hold the same figures one level each. Basis: reference (Jabbithole, Drop 5).
+  Where: `trash[].script.encounter.tuning`. Status: reference (untuned: Level 3, #298).
+- **Cadences: the first cast of an ability 5 to 12 s after the pull, repeating every 14 to 30 s, in the order of the archived list; interrupt armor 2 for
+  the Warbots, 1 for the Esper, Berserker, Stalker, Engineer, Spellslinger and Sonic bosses, none for the Elementalists, Tanks and the A-team.** Basis:
+  guess (no source gives a cooldown or an armor count; the spells' own cast, channel and cooldown are respected). Where: `abilities[]`. Status: guess.
+- **Abilities the archived lists lack and the client's spell rows give: the Warbot's Exterminate (a 5.75 s tracking laser, the "VFX Proxy" row is the cast)
+  and Missile Swarm; the Esper's Face in the Crowd (three projections, Creature2 22288 / 22289, a tenth of her health) and Shadow Quake; the Elementalist's
+  Flame Shield and Living Fireball; the Stalker's Shadow Blink, Shadow Mine (a mine that blasts after 6 s) and, veteran, shadow traps; the Engineer's
+  Construct Turret, Overcharge (the cast only: the boost is not applied, #296) and the Uplink bots; the Tank's Assault Probes (veteran); the Sonic
+  boss's Sound Tunnel and Sound Blast (veteran); the Medic's medpacks.** Basis: derived (Spell4 rows and their descriptions, Creature2 rows), guess
+  (that the boss uses it, counts and cadences). Where: `encounters[]`. Status: guess (#296).
+- **The A-team: when one falls, the others get Enraged In Memoriam (Spell4 52873, damage x1.25).** Basis: derived (the spell), guess (that it is the
+  reaction to a death). Where: `adventure.ateam`, the map script's `boss_down`. Status: guess.
+- **The attackers' behaviour (`adventure.behaviour`, `combat`): infantry march to the flag of their lane and stop at their weapon's range (24 m
+  rifles and rockets, 34 m snipers, 3 m melee); tanks do too and then shell the generator (0.45 percent a tick Assault, 0.40 Hellfire); infantry hit
+  the generator at 0.05 to 0.06 percent a tick when no defender is in reach; bosses 0.8; damage a second 220 to 300 for infantry, 420 to 520 tanks, 1100
+  bosses, 520 minibosses, times 1.5 on veteran; a tick is 2 s; they walk at 5.5 m/s (saboteurs 15 percent faster); a Bunker Buster takes 75 s from
+  its entrance; an attacker that stopped is sent on again after 6 s.** Basis: reference ([ML]: tanks rush the generator, saboteurs plant bombs, Busters
+  destroy the generator on arrival), guess (every number). Where: `siege.py` `behaviours()`. Status: guess (#297, #298).
+- **A Bunker Buster within 12 m of the generator destroys it; a Saboteur within 14 m plants one bomb (Creature2 22105, whose Time Bomb 29218 is a 10 s
+  cast) that costs 6 percent when it goes off and nothing when a player activates it first; a Saboteur within 24 m of a turret disables it for 30 s
+  (Sabotaged! 44807).** Basis: reference ([ML]), derived (the spells and their times), guess (the ranges and the 6 percent). Where: `saboteur`,
+  `combat`. Status: guess.
+- **Troopers: five Tempest Refuge Grunts (Creature2 30725 / 45995 Exile, 30738 / 45997 Dominion; 9,535 health, the archived page), 300 damage a
+  second; the tree is Grunt, Vanguard / Commando / Grenadier, then Engineer or Shock Troop / Sniper or Demolitionist / Pyro or Medic with health
+  x1.15 and x1.6 (the spells' property 42) and damage x1.5 to 3.0; reach 6 m melee, 22 to 44 m ranged; a Medic heals the others 8 percent a tick.**
+  Basis: derived (the tree and the spells 34372-34395), reference ([ML]: the classes), guess (damage, reach, the multipliers other than health).
+  Where: `adventure.troops`. Status: guess (#297).
+- **Troopers are commanded by activating them and sent to a flag (a Rally Point, Creature2 30713 / 30714) by activating the flag; the flag alone sends the
+  next one; five deployed completes Position Your Troops. In the regroup a trooper's activation levels it up along the default path (Vanguard then
+  Engineer, Commando then Sniper, Grenadier then Pyro), or the training spell the player casts (34332-34342) chooses; the dead are replaced by Grunts and
+  every survivor is healed.** Basis: derived (objectives 685, 1515, 173; the spells), guess (the interaction: how the client delivers a command is not
+  known). Where: `Scripts.SiegeOfTempestRefuge`. Status: guess (#297).
+- **Turrets: two Defense Turrets (Creature2 30746 Exile, 21633 Dominion) at each flag, 520 damage a tick to the nearest attacker within 42 m.** Basis:
+  derived (the creatures, Turret Blast 29412), guess (the numbers and the places). Where: `adventure.turrets`, `combat`. Status: guess.
+- **Generator integrity: 100 points (objective 1701 / 1702); gold lost at 90 percent or less (veteran 95), silver lost when the first generator falls,
+  bronze for completion; the second generator at Skywatch starts at 100 and its fall loses the adventure.** Basis: reference ([ML], [GS]: 90, 1 and
+  completion; the forum thread: veteran 95, unconfirmed), guess (the second generator's rules, that gold is lost for good at the first drop under the
+  threshold: nothing repairs). Where: `adventure.generator`. Status: reference / guess.
+- **Medals: the three unnamed initial objectives 5231-5233 (174: 5234-5236) are bronze, silver and gold; each holds unless failed; 1000 points each,
+  thresholds 1000 / 2000 / 3000.** Basis: derived (flags 0x2000205, no text), guess (that they are the medals, as the other adventures'). Where:
+  `public_event_dungeons.json` events 173 and 174. Status: guess.
+- **"Avoid the Artillery Barrage": two Artillery Strikes (Spell4 29023, circle r10) on random players every 1.8 s for the 30 s window; "Avoid Land Mines":
+  two Land Mines (Creature2 21736, Detonate 72802) near random players every 3 s, eight at most. A timed window with a table count of 0 gets 1 so that
+  a script (the GM's skip) can end it early.** Basis: derived (the spells, the 30 s), guess (rates; whether being hit fails the objective, which is not
+  built). Where: `adventure.hazards`, `counts`. Status: guess.
+- **Morale starts at 100, drains 0.04 a second (Exhausted after about 42 minutes) and 4 points a death; Weary, Haggard and Exhausted at 60, 30 and 0 with the
+  effects of the difficulty (Spell4 53269-53271 normal, 53261-53263 veteran).** Basis: reference ([ML]: thresholds and effects), derived (the spells),
+  guess (drain and cost). Where: `adventure.morale`. Status: guess.
+- **A player back on their feet after a death gets Combat Fatigue (Spell4 44992-44994: Stun 8 / 16 / 24 s by the number of deaths) and Second Wind
+  (63704, 63706, 63707); "no resurrection during boss fights" is not enforced.** Basis: reference ([ML]), derived (the spells), guess (the
+  application: the client's rez limiter is not known). Where: `adventure.fatigue`. Status: guess (#296).
+- **The finale: "Fall back to the Generator" (20 s) with one Artillery Strike every 2 s, "Hold out against the Assault" (25 s) with three every 1.2 s, two attack
+  ships overhead (Creature2 22163 / 21495); nothing is lost by standing elsewhere.** Basis: derived (the objectives and times), reference ([ML], [GS]: an
+  airstrike), guess (rates, no penalty). Where: `adventure.finale`. Status: guess.
+- **The debriefing is a chain: talk to Kit Brinny (Lieutenant Feraakh), report to the commander at the generator, listen for 34 s.** Basis: derived
+  (objectives 1513 / 216 / 2203 and 1514 / 217 / 2202; the 34 s completes the event), guess (the order). Where: `adventure.debrief`. Status: guess.
+- **If the generator falls the group crosses the bridge (83 / 84, all members in the volume, with a barrage), the troopers keep their classes, the
+  interrupted division starts again at Skywatch against the same waves from the east; bronze at best.** Basis: reference ([ML]: Skywatch, bronze),
+  derived (events 83 / 84, the second generator's anchor), guess (the restart and the waves from the east). Where: `crossed/2`. Status: guess (#297).
+- **Expected completion 35 minutes.** Basis: guess (no guide gives a time). Where: `expected_completion_minutes`. Status: guess.
+
 ## Battlegrounds (Walatiki Temple, Halls of the Bloodsworn)
 
 Rated and unrated battlegrounds in the group finder (`Matching.Pvp`,

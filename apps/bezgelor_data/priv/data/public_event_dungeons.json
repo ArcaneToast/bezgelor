@@ -743,6 +743,965 @@
       ]
     },
     {
+      "id": 57,
+      "name": "Dominion Cybernetics Corps (Siege of Tempest Refuge)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: read from the objective texts (\"Kill Dominion Rocket Troopers\") and the creature table (derived); the sizes of the waves and the lanes are designed (guess): see the adventure block of siege-of-tempest-refuge.json and docs/research/2026-10-13-siege-of-tempest-refuge.md. Order: four waves and the boss, as the guides describe ([ML]). Destroy the Dominion Warbot",
+      "credit": {
+        "75": {
+          "kill": [
+            22205
+          ]
+        },
+        "77": {
+          "kill": [
+            22202
+          ]
+        },
+        "155": {
+          "kill": [
+            22244
+          ]
+        }
+      },
+      "counts": {
+        "75": 6,
+        "77": 6,
+        "78": 1,
+        "155": 1
+      },
+      "bonus": [
+        1531
+      ]
+    },
+    {
+      "id": 58,
+      "name": "DRED Tactical Squad (Siege of Tempest Refuge)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: read from the objective texts (\"Kill Dominion Rocket Troopers\") and the creature table (derived); the sizes of the waves and the lanes are designed (guess): see the adventure block of siege-of-tempest-refuge.json and docs/research/2026-10-13-siege-of-tempest-refuge.md. Order: four waves and the boss, as the guides describe ([ML]). Kill Esper Moko",
+      "credit": {
+        "79": {
+          "kill": [
+            22162
+          ]
+        },
+        "80": {
+          "kill": [
+            22203
+          ]
+        },
+        "81": {
+          "kill": [
+            22162
+          ]
+        },
+        "156": {
+          "kill": [
+            22166
+          ]
+        }
+      },
+      "counts": {
+        "79": 4,
+        "80": 4,
+        "81": 4,
+        "156": 1
+      },
+      "bonus": [
+        1532
+      ]
+    },
+    {
+      "id": 59,
+      "name": "Dominion Incendiaries Division (Siege of Tempest Refuge)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: read from the objective texts (\"Kill Dominion Rocket Troopers\") and the creature table (derived); the sizes of the waves and the lanes are designed (guess): see the adventure block of siege-of-tempest-refuge.json and docs/research/2026-10-13-siege-of-tempest-refuge.md. Order: four waves and the boss, as the guides describe ([ML]). Kill Elementalist Vermilius",
+      "credit": {
+        "83": {
+          "kill": [
+            22206
+          ]
+        },
+        "84": {
+          "kill": [
+            22253,
+            22247
+          ]
+        },
+        "85": {
+          "kill": [
+            22198
+          ]
+        },
+        "86": {
+          "kill": [
+            22206
+          ]
+        },
+        "157": {
+          "kill": [
+            22167
+          ]
+        },
+        "4468": {
+          "kill": [
+            22205
+          ]
+        }
+      },
+      "counts": {
+        "83": 6,
+        "84": 3,
+        "85": 1,
+        "86": 6,
+        "157": 1,
+        "4468": 6
+      },
+      "bonus": [
+        1533
+      ]
+    },
+    {
+      "id": 60,
+      "name": "Dominion Armored Division (Siege of Tempest Refuge)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: read from the objective texts (\"Kill Dominion Rocket Troopers\") and the creature table (derived); the sizes of the waves and the lanes are designed (guess): see the adventure block of siege-of-tempest-refuge.json and docs/research/2026-10-13-siege-of-tempest-refuge.md. Order: four waves and the boss, as the guides describe ([ML]). Destroy the Legion Assault Tank",
+      "credit": {
+        "88": {
+          "kill": [
+            22197
+          ]
+        },
+        "89": {
+          "kill": [
+            22205
+          ]
+        },
+        "90": {
+          "kill": [
+            22198
+          ]
+        },
+        "158": {
+          "kill": [
+            22199
+          ]
+        }
+      },
+      "counts": {
+        "88": 1,
+        "89": 6,
+        "90": 1,
+        "158": 1
+      },
+      "bonus": [
+        1534
+      ]
+    },
+    {
+      "id": 61,
+      "name": "Dominion Anti-Infantry Division (Siege of Tempest Refuge)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: read from the objective texts (\"Kill Dominion Rocket Troopers\") and the creature table (derived); the sizes of the waves and the lanes are designed (guess): see the adventure block of siege-of-tempest-refuge.json and docs/research/2026-10-13-siege-of-tempest-refuge.md. Order: four waves and the boss, as the guides describe ([ML]). Kill Corporal Vizrek",
+      "credit": {
+        "91": {
+          "kill": [
+            22204
+          ]
+        },
+        "92": {
+          "kill": [
+            22197
+          ]
+        },
+        "93": {
+          "kill": [
+            22162
+          ]
+        },
+        "94": {
+          "kill": [
+            22204
+          ]
+        },
+        "176": {
+          "kill": [
+            22168
+          ]
+        }
+      },
+      "counts": {
+        "91": 6,
+        "92": 1,
+        "93": 4,
+        "94": 6,
+        "176": 1
+      },
+      "bonus": [
+        1535
+      ]
+    },
+    {
+      "id": 62,
+      "name": "Royal Flying Corps (Siege of Tempest Refuge)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: read from the objective texts (\"Kill Dominion Rocket Troopers\") and the creature table (derived); the sizes of the waves and the lanes are designed (guess): see the adventure block of siege-of-tempest-refuge.json and docs/research/2026-10-13-siege-of-tempest-refuge.md. Order: four waves and the boss, as the guides describe ([ML]). Kill Agent Razios",
+      "credit": {
+        "96": {
+          "kill": [
+            22202
+          ]
+        },
+        "97": {
+          "kill": [
+            22162
+          ]
+        },
+        "159": {
+          "kill": [
+            22169
+          ]
+        }
+      },
+      "counts": {
+        "96": 6,
+        "97": 4,
+        "159": 1
+      },
+      "bonus": [
+        1536
+      ]
+    },
+    {
+      "id": 63,
+      "name": "Dominion Sappers Division (Siege of Tempest Refuge)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: read from the objective texts (\"Kill Dominion Rocket Troopers\") and the creature table (derived); the sizes of the waves and the lanes are designed (guess): see the adventure block of siege-of-tempest-refuge.json and docs/research/2026-10-13-siege-of-tempest-refuge.md. Order: four waves and the boss, as the guides describe ([ML]). Kill Chief Engineer Vortec",
+      "credit": {
+        "100": {
+          "kill": [
+            22205
+          ]
+        },
+        "101": {
+          "kill": [
+            22206
+          ]
+        },
+        "102": {
+          "kill": [
+            22253,
+            22247
+          ]
+        },
+        "160": {
+          "kill": [
+            22170
+          ]
+        }
+      },
+      "counts": {
+        "100": 6,
+        "101": 6,
+        "102": 3,
+        "160": 1
+      },
+      "bonus": [
+        1537
+      ]
+    },
+    {
+      "id": 64,
+      "name": "Ranged Assault Division (Siege of Tempest Refuge)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: read from the objective texts (\"Kill Dominion Rocket Troopers\") and the creature table (derived); the sizes of the waves and the lanes are designed (guess): see the adventure block of siege-of-tempest-refuge.json and docs/research/2026-10-13-siege-of-tempest-refuge.md. Order: four waves and the boss, as the guides describe ([ML]). Kill Marksman Decimus",
+      "credit": {
+        "104": {
+          "kill": [
+            22202
+          ]
+        },
+        "105": {
+          "kill": [
+            22203
+          ]
+        },
+        "106": {
+          "kill": [
+            22202
+          ]
+        },
+        "177": {
+          "kill": [
+            22171
+          ]
+        }
+      },
+      "counts": {
+        "103": 1,
+        "104": 6,
+        "105": 4,
+        "106": 6,
+        "177": 1
+      },
+      "bonus": [
+        1538
+      ]
+    },
+    {
+      "id": 65,
+      "name": "Jaeger Guard (Siege of Tempest Refuge)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: read from the objective texts (\"Kill Dominion Rocket Troopers\") and the creature table (derived); the sizes of the waves and the lanes are designed (guess): see the adventure block of siege-of-tempest-refuge.json and docs/research/2026-10-13-siege-of-tempest-refuge.md. Order: four waves and the boss, as the guides describe ([ML]). Kill Physician Astius, Bruiser Shuni, Bloodshaman Vakaza, and Saboteur Arminex",
+      "credit": {
+        "107": {
+          "kill": [
+            22197
+          ]
+        },
+        "108": {
+          "kill": [
+            22204
+          ]
+        },
+        "109": {
+          "kill": [
+            22203
+          ]
+        },
+        "110": {
+          "kill": [
+            22253,
+            22247
+          ]
+        },
+        "161": {
+          "kill": [
+            22172,
+            22173,
+            22174,
+            22175
+          ]
+        },
+        "4470": {
+          "kill": [
+            22162
+          ]
+        }
+      },
+      "counts": {
+        "107": 1,
+        "108": 6,
+        "109": 4,
+        "110": 3,
+        "161": 4,
+        "4470": 4
+      },
+      "bonus": [
+        1539
+      ]
+    },
+    {
+      "id": 66,
+      "name": "Dominion Special Tactics Division (Siege of Tempest Refuge)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: read from the objective texts (\"Kill Dominion Rocket Troopers\") and the creature table (derived); the sizes of the waves and the lanes are designed (guess): see the adventure block of siege-of-tempest-refuge.json and docs/research/2026-10-13-siege-of-tempest-refuge.md. Order: four waves and the boss, as the guides describe ([ML]). Kill Siren Aria",
+      "credit": {
+        "111": {
+          "kill": [
+            22198
+          ]
+        },
+        "112": {
+          "kill": [
+            22162
+          ]
+        },
+        "113": {
+          "kill": [
+            22202
+          ]
+        },
+        "162": {
+          "kill": [
+            22176
+          ]
+        }
+      },
+      "counts": {
+        "111": 1,
+        "112": 4,
+        "113": 6,
+        "162": 1
+      },
+      "bonus": [
+        1540
+      ]
+    },
+    {
+      "id": 67,
+      "name": "FCON Combat Engineers (Siege of Tempest Refuge)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: read from the objective texts (\"Kill Dominion Rocket Troopers\") and the creature table (derived); the sizes of the waves and the lanes are designed (guess): see the adventure block of siege-of-tempest-refuge.json and docs/research/2026-10-13-siege-of-tempest-refuge.md. Order: four waves and the boss, as the guides describe ([ML]). Destroy the Exile Warbot",
+      "credit": {
+        "115": {
+          "kill": [
+            21499,
+            51539
+          ]
+        },
+        "117": {
+          "kill": [
+            21284,
+            51532
+          ]
+        },
+        "163": {
+          "kill": [
+            21544,
+            51576
+          ]
+        }
+      },
+      "counts": {
+        "115": 6,
+        "117": 6,
+        "163": 1
+      },
+      "bonus": [
+        1541
+      ]
+    },
+    {
+      "id": 68,
+      "name": "FCON Light Arms (Siege of Tempest Refuge)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: read from the objective texts (\"Kill Dominion Rocket Troopers\") and the creature table (derived); the sizes of the waves and the lanes are designed (guess): see the adventure block of siege-of-tempest-refuge.json and docs/research/2026-10-13-siege-of-tempest-refuge.md. Order: four waves and the boss, as the guides describe ([ML]). Kill Esper Alderblade",
+      "credit": {
+        "119": {
+          "kill": [
+            21292,
+            51535
+          ]
+        },
+        "120": {
+          "kill": [
+            21287,
+            51534
+          ]
+        },
+        "121": {
+          "kill": [
+            21292,
+            51535
+          ]
+        },
+        "164": {
+          "kill": [
+            21545,
+            51577
+          ]
+        }
+      },
+      "counts": {
+        "119": 4,
+        "120": 4,
+        "121": 4,
+        "164": 1
+      },
+      "bonus": [
+        1542
+      ]
+    },
+    {
+      "id": 69,
+      "name": "FCON Pyrotechs (Siege of Tempest Refuge)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: read from the objective texts (\"Kill Dominion Rocket Troopers\") and the creature table (derived); the sizes of the waves and the lanes are designed (guess): see the adventure block of siege-of-tempest-refuge.json and docs/research/2026-10-13-siege-of-tempest-refuge.md. Order: four waves and the boss, as the guides describe ([ML]). Kill Elementalist Blazewood",
+      "credit": {
+        "123": {
+          "kill": [
+            21512,
+            51540
+          ]
+        },
+        "124": {
+          "kill": [
+            21568,
+            51541,
+            22231,
+            51542
+          ]
+        },
+        "125": {
+          "kill": [
+            21497,
+            51538
+          ]
+        },
+        "126": {
+          "kill": [
+            21512,
+            51540
+          ]
+        },
+        "165": {
+          "kill": [
+            21546,
+            51578
+          ]
+        },
+        "4469": {
+          "kill": [
+            21499,
+            51539
+          ]
+        }
+      },
+      "counts": {
+        "123": 6,
+        "124": 3,
+        "125": 1,
+        "126": 6,
+        "165": 1,
+        "4469": 6
+      },
+      "bonus": [
+        1543
+      ]
+    },
+    {
+      "id": 70,
+      "name": "Tanks'n'Guns Brigade (Siege of Tempest Refuge)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: read from the objective texts (\"Kill Dominion Rocket Troopers\") and the creature table (derived); the sizes of the waves and the lanes are designed (guess): see the adventure block of siege-of-tempest-refuge.json and docs/research/2026-10-13-siege-of-tempest-refuge.md. Order: four waves and the boss, as the guides describe ([ML]). Destroy the FCON Defense Tank",
+      "credit": {
+        "128": {
+          "kill": [
+            21496,
+            51537
+          ]
+        },
+        "129": {
+          "kill": [
+            21499,
+            51539
+          ]
+        },
+        "130": {
+          "kill": [
+            21497,
+            51538
+          ]
+        },
+        "166": {
+          "kill": [
+            21547,
+            51579
+          ]
+        }
+      },
+      "counts": {
+        "128": 1,
+        "129": 6,
+        "130": 1,
+        "166": 1
+      },
+      "bonus": [
+        1544
+      ]
+    },
+    {
+      "id": 71,
+      "name": "Groundbreakers Brigade (Siege of Tempest Refuge)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: read from the objective texts (\"Kill Dominion Rocket Troopers\") and the creature table (derived); the sizes of the waves and the lanes are designed (guess): see the adventure block of siege-of-tempest-refuge.json and docs/research/2026-10-13-siege-of-tempest-refuge.md. Order: four waves and the boss, as the guides describe ([ML]). Kill Sergeant Berog",
+      "credit": {
+        "131": {
+          "kill": [
+            21478,
+            51536
+          ]
+        },
+        "132": {
+          "kill": [
+            21496,
+            51537
+          ]
+        },
+        "133": {
+          "kill": [
+            21292,
+            51535
+          ]
+        },
+        "134": {
+          "kill": [
+            21478,
+            51536
+          ]
+        },
+        "167": {
+          "kill": [
+            21549,
+            51580
+          ]
+        }
+      },
+      "counts": {
+        "131": 6,
+        "132": 1,
+        "133": 4,
+        "134": 6,
+        "167": 1
+      },
+      "bonus": [
+        1545
+      ]
+    },
+    {
+      "id": 72,
+      "name": "FCON Bombers (Siege of Tempest Refuge)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: read from the objective texts (\"Kill Dominion Rocket Troopers\") and the creature table (derived); the sizes of the waves and the lanes are designed (guess): see the adventure block of siege-of-tempest-refuge.json and docs/research/2026-10-13-siege-of-tempest-refuge.md. Order: four waves and the boss, as the guides describe ([ML]). Kill Agent Blackwatch",
+      "credit": {
+        "136": {
+          "kill": [
+            21284,
+            51532
+          ]
+        },
+        "137": {
+          "kill": [
+            21292,
+            51535
+          ]
+        },
+        "178": {
+          "kill": [
+            21550,
+            51582
+          ]
+        }
+      },
+      "counts": {
+        "136": 6,
+        "137": 4,
+        "178": 1
+      },
+      "bonus": [
+        1546
+      ]
+    },
+    {
+      "id": 73,
+      "name": "FCON Demolitions (Siege of Tempest Refuge)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: read from the objective texts (\"Kill Dominion Rocket Troopers\") and the creature table (derived); the sizes of the waves and the lanes are designed (guess): see the adventure block of siege-of-tempest-refuge.json and docs/research/2026-10-13-siege-of-tempest-refuge.md. Order: four waves and the boss, as the guides describe ([ML]). Kill \"Dynamite\" Dax",
+      "credit": {
+        "140": {
+          "kill": [
+            21499,
+            51539
+          ]
+        },
+        "141": {
+          "kill": [
+            21512,
+            51540
+          ]
+        },
+        "142": {
+          "kill": [
+            21568,
+            51541,
+            22231,
+            51542
+          ]
+        },
+        "168": {
+          "kill": [
+            21551,
+            51583
+          ]
+        }
+      },
+      "counts": {
+        "140": 6,
+        "141": 6,
+        "142": 3,
+        "168": 1
+      },
+      "bonus": [
+        1547
+      ]
+    },
+    {
+      "id": 74,
+      "name": "Sparky's Rangers (Siege of Tempest Refuge)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: read from the objective texts (\"Kill Dominion Rocket Troopers\") and the creature table (derived); the sizes of the waves and the lanes are designed (guess): see the adventure block of siege-of-tempest-refuge.json and docs/research/2026-10-13-siege-of-tempest-refuge.md. Order: four waves and the boss, as the guides describe ([ML]). Kill Sharpshooter Sparks",
+      "credit": {
+        "144": {
+          "kill": [
+            21284,
+            51532
+          ]
+        },
+        "145": {
+          "kill": [
+            21287,
+            51534
+          ]
+        },
+        "146": {
+          "kill": [
+            21284,
+            51532
+          ]
+        },
+        "169": {
+          "kill": [
+            21552,
+            51584
+          ]
+        }
+      },
+      "counts": {
+        "144": 6,
+        "145": 4,
+        "146": 6,
+        "169": 1
+      },
+      "bonus": [
+        1548
+      ]
+    },
+    {
+      "id": 75,
+      "name": "FCON Commandos (Siege of Tempest Refuge)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: read from the objective texts (\"Kill Dominion Rocket Troopers\") and the creature table (derived); the sizes of the waves and the lanes are designed (guess): see the adventure block of siege-of-tempest-refuge.json and docs/research/2026-10-13-siege-of-tempest-refuge.md. Order: four waves and the boss, as the guides describe ([ML]). Kill Medic Springwell, Trooper Bashok, Elementalist Frostleaf, and Reaper Ludov",
+      "credit": {
+        "147": {
+          "kill": [
+            21496,
+            51537
+          ]
+        },
+        "148": {
+          "kill": [
+            21478,
+            51536
+          ]
+        },
+        "149": {
+          "kill": [
+            21287,
+            51534
+          ]
+        },
+        "150": {
+          "kill": [
+            21568,
+            51541,
+            22231,
+            51542
+          ]
+        },
+        "170": {
+          "kill": [
+            21553,
+            51586,
+            21554,
+            51587,
+            21555,
+            51588,
+            21556,
+            51589
+          ]
+        },
+        "4471": {
+          "kill": [
+            21292,
+            51535
+          ]
+        }
+      },
+      "counts": {
+        "147": 1,
+        "148": 6,
+        "149": 4,
+        "150": 3,
+        "170": 4,
+        "4471": 4
+      },
+      "bonus": [
+        1549
+      ]
+    },
+    {
+      "id": 76,
+      "name": "FCON Special Forces (Siege of Tempest Refuge)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: read from the objective texts (\"Kill Dominion Rocket Troopers\") and the creature table (derived); the sizes of the waves and the lanes are designed (guess): see the adventure block of siege-of-tempest-refuge.json and docs/research/2026-10-13-siege-of-tempest-refuge.md. Order: four waves and the boss, as the guides describe ([ML]). Kill Evoker Peale",
+      "credit": {
+        "151": {
+          "kill": [
+            21497,
+            51538
+          ]
+        },
+        "152": {
+          "kill": [
+            21292,
+            51535
+          ]
+        },
+        "153": {
+          "kill": [
+            21284,
+            51532
+          ]
+        },
+        "171": {
+          "kill": [
+            21557,
+            51590
+          ]
+        }
+      },
+      "counts": {
+        "151": 1,
+        "152": 4,
+        "153": 6,
+        "171": 1
+      },
+      "bonus": [
+        1550
+      ]
+    },
+    {
       "id": 77,
       "name": "Seaview Plateau (Malgrave Trail)",
       "start": {
@@ -769,6 +1728,18 @@
       "counts": {
         "172": 1
       }
+    },
+    {
+      "id": 78,
+      "name": "Regroup (Siege of Tempest Refuge)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts, failure times, flags and texts: PublicEventObjective rows (derived); the way the script drives them is designed (guess): see the adventure block of siege-of-tempest-refuge.json and docs/research/2026-10-13-siege-of-tempest-refuge.md. \"Level up surviving Troopers and redeploy your forces\" (derived: 173, a Script objective of count 5 that completes the event): the script advances it with every trooper levelled and redeployed."
     },
     {
       "id": 79,
@@ -854,6 +1825,78 @@
         "181": 1,
         "880": 1
       }
+    },
+    {
+      "id": 83,
+      "name": "Cross the Bridge to Skywatch (Siege of Tempest Refuge)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts, failure times, flags and texts: PublicEventObjective rows (derived); the way the script drives them is designed (guess): see the adventure block of siege-of-tempest-refuge.json and docs/research/2026-10-13-siege-of-tempest-refuge.md. The first generator has fallen: every member crosses the bridge (WorldLocation2 15788, derived: objective 182 / 183, a gather objective) while a barrage falls (30 s timed win, 221 / 222)."
+    },
+    {
+      "id": 84,
+      "name": "Cross the Bridge to Skywatch (Siege of Tempest Refuge)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts, failure times, flags and texts: PublicEventObjective rows (derived); the way the script drives them is designed (guess): see the adventure block of siege-of-tempest-refuge.json and docs/research/2026-10-13-siege-of-tempest-refuge.md. The first generator has fallen: every member crosses the bridge (WorldLocation2 15788, derived: objective 182 / 183, a gather objective) while a barrage falls (30 s timed win, 221 / 222)."
+    },
+    {
+      "id": 90,
+      "name": "Debriefing (Siege of Tempest Refuge)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "credit": {
+        "216": {
+          "interact": [
+            22266
+          ]
+        },
+        "1513": {
+          "interact": [
+            22276
+          ]
+        }
+      },
+      "basis": "Objectives, counts, failure times, flags and texts: PublicEventObjective rows (derived); the way the script drives them is designed (guess): see the adventure block of siege-of-tempest-refuge.json and docs/research/2026-10-13-siege-of-tempest-refuge.md. Report to the commander at the generator, talk to the scout, listen for 34 s (derived: TalkTo 216 / 217 and 1513 / 1514, TimedWin 2203 / 2202 completes the event)."
+    },
+    {
+      "id": 91,
+      "name": "Debriefing (Siege of Tempest Refuge)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "credit": {
+        "217": {
+          "interact": [
+            22268
+          ]
+        },
+        "1514": {
+          "interact": [
+            22471
+          ]
+        }
+      },
+      "basis": "Objectives, counts, failure times, flags and texts: PublicEventObjective rows (derived); the way the script drives them is designed (guess): see the adventure block of siege-of-tempest-refuge.json and docs/research/2026-10-13-siege-of-tempest-refuge.md. Report to the commander at the generator, talk to the scout, listen for 34 s (derived: TalkTo 216 / 217 and 1513 / 1514, TimedWin 2203 / 2202 completes the event)."
     },
     {
       "id": 101,
@@ -2275,6 +3318,82 @@
       }
     },
     {
+      "id": 173,
+      "name": "The Siege of Tempest Refuge (Exile defend)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "medal": "points",
+      "thresholds": [
+        1000,
+        2000,
+        3000
+      ],
+      "bonus": [
+        5231,
+        5232,
+        5233
+      ],
+      "hold_unless_failed": [
+        5231,
+        5232,
+        5233
+      ],
+      "may_fail": [
+        5231,
+        5232,
+        5233
+      ],
+      "points": {
+        "5231": 1000,
+        "5232": 1000,
+        "5233": 1000
+      },
+      "provenance": "guess",
+      "basis": "The adventure's own event. The three unnamed initial objectives 5231-5233 (derived: flags 0x2000205, no text, no target) are taken for the bronze, silver and gold medal (guess, as the Malgrave Trail's 5222-5224): gold holds unless the first generator drops to 90 percent (95 on veteran) or less, silver unless it falls, bronze unless the adventure is lost; each is worth 1000 points against the thresholds 1000 / 2000 / 3000 (designed). The reference: gold above 90 percent, silver above 1 percent, bronze for completion ([ML], [GS])."
+    },
+    {
+      "id": 174,
+      "name": "The Siege of Tempest Refuge (Dominion defend)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "medal": "points",
+      "thresholds": [
+        1000,
+        2000,
+        3000
+      ],
+      "bonus": [
+        5234,
+        5235,
+        5236
+      ],
+      "hold_unless_failed": [
+        5234,
+        5235,
+        5236
+      ],
+      "may_fail": [
+        5234,
+        5235,
+        5236
+      ],
+      "points": {
+        "5234": 1000,
+        "5235": 1000,
+        "5236": 1000
+      },
+      "provenance": "guess",
+      "basis": "The adventure's own event. The three unnamed initial objectives 5234-5236 (derived: flags 0x2000205, no text, no target) are taken for the bronze, silver and gold medal (guess, as the Malgrave Trail's 5222-5224): gold holds unless the first generator drops to 90 percent (95 on veteran) or less, silver unless it falls, bronze unless the adventure is lost; each is worth 1000 points against the thresholds 1000 / 2000 / 3000 (designed). The reference: gold above 90 percent, silver above 1 percent, bronze for completion ([ML], [GS])."
+    },
+    {
       "id": 202,
       "name": "Spiritual Revival (Sanctuary of the Swordmaiden)",
       "provenance": "guess",
@@ -2298,6 +3417,32 @@
         "489": 1
       },
       "no_reward": true
+    },
+    {
+      "id": 204,
+      "name": "Position Your Troops (Siege of Tempest Refuge)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "credit": {
+        "1515": {
+          "activate": [
+            30725,
+            45995,
+            30738,
+            45997,
+            51543,
+            51594,
+            51544,
+            51595
+          ]
+        }
+      },
+      "basis": "Objectives, counts, failure times, flags and texts: PublicEventObjective rows (derived); the way the script drives them is designed (guess): see the adventure block of siege-of-tempest-refuge.json and docs/research/2026-10-13-siege-of-tempest-refuge.md. The five troopers are commanded (activated) and sent to a flag: both objectives count the five (derived: 685 \"Deploy your Forces\" completes the event, 1515 \"Command your Troops\" is ActivateTargetGroup TG7703)."
     },
     {
       "id": 219,
