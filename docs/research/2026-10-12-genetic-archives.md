@@ -199,5 +199,10 @@ twenty: use `!script damage` to move along).
 
 ## Issues
 
-Filed as `enhancement` with the final report (see the master plan's issue
-list): see "Leftovers" in the build status of the raid doc.
+Filed (`enhancement`): #208 X-89's platforms and Ohmna's tiles from the map;
+#209 the Prototypes' phase realm (ChangePhase) and Phage Maw's action-bar
+throw and harpoons; #210 minibosses and trash to Level 2, positions from a
+capture; #211 Kuralak's laser spin and contamination, Convergence leftovers,
+timings against video; #212 simulator: damage per spell, healer bots, raid
+falls, and the Convergence and Ohmna kills. Related: #169 (tuning kept per
+encounter), #171 (simulator follow-ups).
